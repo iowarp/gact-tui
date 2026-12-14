@@ -469,7 +469,7 @@ export function RunsExplorer({
         const children = childrenByParent.get(row.handleId);
         if (children) expanded.push(...children);
       }
-      return [{ group, rows: expanded }];
+      return [{ group, rows: expanded, count: sorted.length }];
     });
   }, [now, shownHandles, shownRows]);
   const listedRow = selectedHandle
@@ -534,10 +534,16 @@ export function RunsExplorer({
       />
     );
   };
-  // Every chip counts its own filter over the same loaded run list, so selecting
-  // one filter never changes another chip's count.
-  const stateCount = (value: string) =>
-    rows.filter((row) => matchesRunState(row.state, value)).length;
+  // Every chip counts its own filter over the same loaded run list, excluding
+  // nested relay job rows whose parent is also in that filter so chips and
+  // group headers count the exact same top-level items.
+  const stateCount = (value: string) => {
+    const matched = rows.filter((row) => matchesRunState(row.state, value));
+    const matchedHandles = new Set(matched.map((row) => row.handleId));
+    return matched.filter(
+      (row) => !(row.isRelayJobChild && row.parentHandle && matchedHandles.has(row.parentHandle)),
+    ).length;
+  };
   const stateOptions = runStateOptions().map((option) => ({
     ...option,
     count: option.value === 'all' ? undefined : stateCount(option.value),
@@ -735,7 +741,7 @@ export function RunsExplorer({
             <StateView kind="empty" title={t`No runs match the current search and filters.`} />
           )
         ) : (
-          groups.map(({ group, rows: groupRows }, groupIndex) => (
+          groups.map(({ group, rows: groupRows, count }, groupIndex) => (
             <section
               // i18n-ignore: element id
               aria-labelledby={`runs-group-${group}`}
@@ -747,7 +753,7 @@ export function RunsExplorer({
                 id={`runs-group-${group}`}
               >
                 <span>{runGroupLabel(group)}</span>
-                <span className="font-normal tabular-nums">{groupRows.length}</span>
+                <span className="font-normal tabular-nums">{count}</span>
                 {groupIndex === 0 ? (
                   <span className="ml-auto font-normal text-faint">{t`Updated`}</span>
                 ) : null}

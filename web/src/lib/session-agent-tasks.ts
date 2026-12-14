@@ -11,6 +11,8 @@ export function matchesRunState(state: RunState, filter: string): boolean {
   return (
     filter === 'all' ||
     state === filter ||
+    (filter === 'waiting_user' &&
+      (state === 'waiting_user' || state === 'waiting_permission')) ||
     (filter === 'active' &&
       ![
         'completed',
@@ -23,9 +25,7 @@ export function matchesRunState(state: RunState, filter: string): boolean {
         'waiting_permission',
       ].includes(state)) ||
     (filter === 'attention' &&
-      ['failed', 'interrupted', 'waiting_permission', 'waiting_user', 'task_state_uncertain'].includes(
-        state,
-      ))
+      ['failed', 'interrupted', 'task_state_uncertain', 'recovery_required'].includes(state))
   );
 }
 

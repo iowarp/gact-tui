@@ -126,6 +126,7 @@ export function StopComputeJobButton({
 export function ComputeJobRow({
   job,
   displayLabel,
+  statusOverride,
   selected = false,
   showSite = true,
   showConversation = true,
@@ -133,6 +134,7 @@ export function ComputeJobRow({
 }: {
   job: ComputeJob;
   displayLabel?: string;
+  statusOverride?: string;
   selected?: boolean;
   showSite?: boolean;
   showConversation?: boolean;
@@ -140,7 +142,7 @@ export function ComputeJobRow({
 }) {
   const effectiveState = effectiveComputeJobState(job);
   const runState = computeJobRunState(effectiveState);
-  const stateLabel = computeJobStateLabel(effectiveState);
+  const stateLabel = statusOverride ?? computeJobStateLabel(effectiveState);
   const timeUsage = formatJobTimeUsage(job.time_used_s, job.time_limit_s);
   const units = formatChargedUnits(job.charged_units, job.charged_unit_label);
   const active = isComputeJobActive(job);
@@ -309,9 +311,13 @@ export function ComputeJobDetail({
   const stepText = formatComputeJobStep(job.step, job);
   const siteLabel = job.site_label || job.site_id || undefined;
   const clocks = job.clocks ?? snapshot?.clocks ?? null;
+  const schedulerState = job.native_state ?? snapshot?.native_state ?? null;
+  const jarvisState = job.jarvis_state ?? snapshot?.jarvis_state ?? null;
 
   const facts: KeyValueItem[] = [
     { label: t`State`, value: computeJobStateLabel(effectiveState) },
+    ...(schedulerState ? [{ label: t`Scheduler state`, value: schedulerState, mono: true }] : []),
+    ...(jarvisState ? [{ label: t`JARVIS state`, value: jarvisState }] : []),
     ...(job.job_id ? [{ label: t`Job`, value: `#${job.job_id}`, mono: true }] : []),
     ...(job.site_label ? [{ label: t`Site`, value: job.site_label }] : []),
     ...(job.scheduler ? [{ label: t`Scheduler`, value: job.scheduler }] : []),

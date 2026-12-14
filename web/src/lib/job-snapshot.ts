@@ -200,6 +200,7 @@ export const jobSnapshotSchema = z.object({
   outcome: optionalText,
   exit_code: z.number().int().nullish().catch(null),
   native_state: optionalText,
+  jarvis_state: optionalText,
   partition: optionalText,
   account: optionalText,
   qos: optionalText,

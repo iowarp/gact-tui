@@ -335,7 +335,6 @@ export const RunListRow = memo(function RunListRow({
     row.jobDurationMs >= 0
       ? row.jobDurationMs
       : undefined;
-  const isNeedsDecision = row.state === 'completed' && row.jobOutcome === 'needs_decision';
   return (
     <ListRow
       className={cn(
@@ -394,10 +393,7 @@ export const RunListRow = memo(function RunListRow({
             </span>
           )}
           <span
-            className={cn(
-              'shrink-0 truncate text-caption text-muted-foreground tabular-nums',
-              isNeedsDecision ? 'max-w-[116px]' : rail ? 'w-[56px]' : 'w-[64px]',
-            )}
+            className="shrink-0 text-caption whitespace-nowrap text-muted-foreground tabular-nums"
             data-slot="run-state-word"
             data-hint={progress ?? stateLabel}
           >

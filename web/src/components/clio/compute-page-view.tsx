@@ -25,8 +25,11 @@ import { StatusIndicator, type StatusTone } from '@/components/clio/primitives/s
 import {
   computeJobKey,
   disambiguateComputeJobLabels,
+  groupComputeJobsByOperation,
   isComputeJobActive,
   isComputeJobUnchecked,
+  isOperationNotFoundError,
+  type ComputeOperationGroup,
 } from '@/lib/compute-job-helpers';
 import { PluginPageView } from '@/components/clio/plugin-page-view';
 import { useRepository } from '@/hooks/use-repository';
@@ -320,14 +323,7 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
 
   const activeJobs = useMemo(() => jobs.filter(isComputeJobActive), [jobs]);
   const jobLabels = useMemo(() => disambiguateComputeJobLabels(jobs), [jobs]);
-  const uncheckedJobs = useMemo(
-    () => jobs.filter((job) => !isComputeJobActive(job) && isComputeJobUnchecked(job)),
-    [jobs],
-  );
-  const recentJobs = useMemo(
-    () => jobs.filter((job) => !isComputeJobActive(job) && !isComputeJobUnchecked(job)),
-    [jobs],
-  );
+  const opGroups = useMemo(() => groupComputeJobsByOperation(jobs), [jobs]);
 
   const selectedJob = useMemo(
     () => (selectedJobId ? jobs.find((job) => computeJobKey(job) === selectedJobId) ?? null : null),
@@ -355,9 +351,50 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
 
   const liveStreaming = liveJobsQuery.isFetching;
   const liveError = liveJobsQuery.data?.live_error ?? null;
-  const siteErrors: ComputeSiteError[] = liveJobsQuery.data?.site_errors ?? [];
+  const siteErrors: ComputeSiteError[] = useMemo(
+    () => liveJobsQuery.data?.site_errors ?? [],
+    [liveJobsQuery.data?.site_errors],
+  );
 
-  const unreachableBanner = (() => {
+  const missingOpErrorsBySite = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const entry of siteErrors) {
+      if (isOperationNotFoundError(entry.error)) {
+        map.set(entry.site_id.trim().toLowerCase(), entry.error.trim());
+      }
+    }
+    return map;
+  }, [siteErrors]);
+
+  const { activeOpGroups, missingOpGroups, unreachableOpGroups, recentOpGroups } = useMemo(() => {
+    const active: ComputeOperationGroup[] = [];
+    const missing: ComputeOperationGroup[] = [];
+    const unreachable: ComputeOperationGroup[] = [];
+    const recent: ComputeOperationGroup[] = [];
+    for (const group of opGroups) {
+      if (group.jobs.some(isComputeJobActive)) {
+        active.push(group);
+      } else if (group.jobs.some(isComputeJobUnchecked)) {
+        const isMissing = group.jobs.some(
+          (job) =>
+            isOperationNotFoundError(job.step) ||
+            (job.site_id && missingOpErrorsBySite.has(job.site_id.trim().toLowerCase())),
+        );
+        if (isMissing) missing.push(group);
+        else unreachable.push(group);
+      } else {
+        recent.push(group);
+      }
+    }
+    return {
+      activeOpGroups: active,
+      missingOpGroups: missing,
+      unreachableOpGroups: unreachable,
+      recentOpGroups: recent,
+    };
+  }, [missingOpErrorsBySite, opGroups]);
+
+  const statusBanners = (() => {
     const resolveSiteName = (siteId: string, siteLabel?: string): string => {
       const needle = siteId.trim().toLowerCase();
       if (needle) {
@@ -368,35 +405,122 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
       return siteId.trim();
     };
 
+    const messages: string[] = [];
     const validErrors = siteErrors.filter((entry) => entry.error.trim().length > 0);
-    if (validErrors.length === 1) {
-      const only = validErrors[0]!;
+    const unreachableErrors = validErrors.filter((entry) => !isOperationNotFoundError(entry.error));
+    const missingErrors = validErrors.filter((entry) => isOperationNotFoundError(entry.error));
+
+    if (unreachableErrors.length === 1) {
+      const only = unreachableErrors[0]!;
       const siteName = resolveSiteName(only.site_id, only.site_label);
-      if (siteName) {
-        return t`Couldn't reach ${siteName} just now: ${only.error}. Showing what was last recorded.`;
-      }
-      return t`Couldn't reach this site just now: ${only.error}. Showing what was last recorded.`;
-    }
-    if (validErrors.length > 1) {
-      const names = validErrors
+      messages.push(
+        siteName
+          ? t`Couldn't reach ${siteName} just now: ${only.error}. Showing what was last recorded.`
+          : t`Couldn't reach this site just now: ${only.error}. Showing what was last recorded.`,
+      );
+    } else if (unreachableErrors.length > 1) {
+      const names = unreachableErrors
         .map((entry) => resolveSiteName(entry.site_id, entry.site_label))
         .filter(Boolean);
-      const details = validErrors
+      const details = unreachableErrors
         .map((entry) => {
           const name = resolveSiteName(entry.site_id, entry.site_label);
           return name ? `${name}: ${entry.error}` : entry.error;
         })
         .join('; ');
       const target = names.length > 0 ? names.join(', ') : t`compute sites`;
-      return t`Couldn't reach ${target} just now: ${details}. Showing what was last recorded.`;
+      messages.push(
+        t`Couldn't reach ${target} just now: ${details}. Showing what was last recorded.`,
+      );
     }
-    if (!liveError) return null;
-    if (selectedSite !== 'all') {
-      const siteName = resolveSiteName(selectedSite);
-      return t`Couldn't reach ${siteName} just now: ${liveError}. Showing what was last recorded.`;
+
+    for (const entry of missingErrors) {
+      const siteName = resolveSiteName(entry.site_id, entry.site_label);
+      messages.push(
+        siteName
+          ? t`${siteName} reported a missing operation (${entry.error}). Showing what was last recorded.`
+          : t`A tracked operation was not found on the site (${entry.error}). Showing what was last recorded.`,
+      );
     }
-    return t`Couldn't reach compute sites just now: ${liveError}. Showing what was last recorded.`;
+
+    if (messages.length === 0 && liveError) {
+      if (isOperationNotFoundError(liveError)) {
+        messages.push(
+          t`A tracked operation was not found on the site (${liveError}). Showing what was last recorded.`,
+        );
+      } else if (selectedSite !== 'all') {
+        const siteName = resolveSiteName(selectedSite);
+        messages.push(
+          t`Couldn't reach ${siteName} just now: ${liveError}. Showing what was last recorded.`,
+        );
+      } else {
+        messages.push(
+          t`Couldn't reach compute sites just now: ${liveError}. Showing what was last recorded.`,
+        );
+      }
+    }
+    return messages;
   })();
+
+  const renderOperationGroups = (
+    groups: readonly ComputeOperationGroup[],
+    options?: { missingOnSite?: boolean },
+  ) => (
+    <div className="flex flex-col gap-1.5">
+      {groups.map((group) => {
+        const missingOverride = (job: ComputeJob) =>
+          options?.missingOnSite && isComputeJobUnchecked(job) ? t`Not found on site` : undefined;
+        if (group.jobs.length === 1) {
+          const job = group.jobs[0]!;
+          const key = computeJobKey(job);
+          return (
+            <ComputeJobRow
+              displayLabel={jobLabels.get(key)}
+              job={job}
+              key={key}
+              onSelect={(chosen) => setSelectedJobId(computeJobKey(chosen))}
+              selected={selectedJobId === key}
+              showConversation
+              showSite={selectedSite === 'all'}
+              statusOverride={missingOverride(job)}
+            />
+          );
+        }
+        return (
+          <div
+            className="flex flex-col gap-1 rounded-md border border-border/70 bg-muted/15 p-2"
+            data-slot="compute-op-group"
+            key={group.operationId}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1.5 py-0.5 text-caption text-muted-foreground">
+              <span className="truncate font-medium text-foreground">{group.label}</span>
+              <span className="flex shrink-0 items-center gap-2 tabular-nums">
+                {group.siteLabel && selectedSite === 'all' ? <span>{group.siteLabel}</span> : null}
+                <span>{group.jobs.length}</span>
+              </span>
+            </div>
+            <div className="ml-2 flex flex-col gap-1 border-l border-border pl-2.5">
+              {group.jobs.map((job) => {
+                const key = computeJobKey(job);
+                return (
+                  <ComputeJobRow
+                    displayLabel={jobLabels.get(key)}
+                    job={job}
+                    key={key}
+                    onSelect={(chosen) => setSelectedJobId(computeJobKey(chosen))}
+                    selected={selectedJobId === key}
+                    showConversation={false}
+                    showSite={false}
+                    statusOverride={missingOverride(job)}
+                  />
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
@@ -504,45 +628,52 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
                 </div>
               ) : null}
 
-              {unreachableBanner ? (
-                <div className="rounded-md border border-border bg-muted/40 px-3.5 py-2.5 text-caption text-muted-foreground">
-                  {unreachableBanner}
+              {statusBanners.length > 0 ? (
+                <div className="flex flex-col gap-2">
+                  {statusBanners.map((banner) => (
+                    <div
+                      className="rounded-md border border-border bg-muted/40 px-3.5 py-2.5 text-caption text-muted-foreground"
+                      key={banner}
+                    >
+                      {banner}
+                    </div>
+                  ))}
                 </div>
               ) : null}
 
-              {activeJobs.length > 0 || uncheckedJobs.length === 0 ? (
+              {activeOpGroups.length > 0 ||
+              (missingOpGroups.length === 0 && unreachableOpGroups.length === 0) ? (
                 <section aria-label={t`Running jobs`} className="flex flex-col gap-2">
                   <h2 className="font-heading text-h3 font-semibold text-foreground">
                     {t`Running and queued jobs`}
                   </h2>
-                  {activeJobs.length === 0 ? (
+                  {activeOpGroups.length === 0 ? (
                     <div className="rounded-md border border-dashed px-4 py-6 text-center text-ui text-muted-foreground">
                       {sites.length === 0
                         ? t`No compute sites connected yet. Open the Sites tab to connect a cluster or local scheduler.`
                         : t`No jobs are running or queued right now.`}
                     </div>
                   ) : (
-                    <div className="flex flex-col gap-1">
-                      {activeJobs.map((job) => {
-                        const key = computeJobKey(job);
-                        return (
-                          <ComputeJobRow
-                            displayLabel={jobLabels.get(key)}
-                            job={job}
-                            key={key}
-                            onSelect={(chosen) => setSelectedJobId(computeJobKey(chosen))}
-                            selected={selectedJobId === key}
-                            showConversation
-                            showSite={selectedSite === 'all'}
-                          />
-                        );
-                      })}
-                    </div>
+                    renderOperationGroups(activeOpGroups)
                   )}
                 </section>
               ) : null}
 
-              {uncheckedJobs.length > 0 ? (
+              {missingOpGroups.length > 0 ? (
+                <section aria-label={t`Not found on site`} className="flex flex-col gap-2">
+                  <div className="flex items-center gap-2 px-1 py-1">
+                    <h2 className="font-heading text-h3 font-semibold text-foreground">
+                      {t`Not found on site`}
+                    </h2>
+                    <span className="rounded-full bg-muted px-2 py-0.5 text-caption text-muted-foreground tabular-nums">
+                      {missingOpGroups.length}
+                    </span>
+                  </div>
+                  {renderOperationGroups(missingOpGroups, { missingOnSite: true })}
+                </section>
+              ) : null}
+
+              {unreachableOpGroups.length > 0 ? (
                 <section
                   aria-label={t`Not checked: site unreachable`}
                   className="flex flex-col gap-2"
@@ -552,29 +683,14 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
                       {t`Not checked: site unreachable`}
                     </h2>
                     <span className="rounded-full bg-muted px-2 py-0.5 text-caption text-muted-foreground tabular-nums">
-                      {uncheckedJobs.length}
+                      {unreachableOpGroups.length}
                     </span>
                   </div>
-                  <div className="flex flex-col gap-1">
-                    {uncheckedJobs.map((job) => {
-                      const key = computeJobKey(job);
-                      return (
-                        <ComputeJobRow
-                          displayLabel={jobLabels.get(key)}
-                          job={job}
-                          key={key}
-                          onSelect={(chosen) => setSelectedJobId(computeJobKey(chosen))}
-                          selected={selectedJobId === key}
-                          showConversation
-                          showSite={selectedSite === 'all'}
-                        />
-                      );
-                    })}
-                  </div>
+                  {renderOperationGroups(unreachableOpGroups)}
                 </section>
               ) : null}
 
-              {recentJobs.length > 0 ? (
+              {recentOpGroups.length > 0 ? (
                 <section aria-label={t`Recent jobs`} className="flex flex-col gap-2">
                   <button
                     aria-expanded={recentExpanded}
@@ -591,27 +707,10 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
                       {t`Past jobs`}
                     </span>
                     <span className="rounded-full bg-muted px-2 py-0.5 text-caption text-muted-foreground tabular-nums">
-                      {recentJobs.length}
+                      {recentOpGroups.length}
                     </span>
                   </button>
-                  {recentExpanded ? (
-                    <div className="flex flex-col gap-1">
-                      {recentJobs.map((job) => {
-                        const key = computeJobKey(job);
-                        return (
-                          <ComputeJobRow
-                            displayLabel={jobLabels.get(key)}
-                            job={job}
-                            key={key}
-                            onSelect={(chosen) => setSelectedJobId(computeJobKey(chosen))}
-                            selected={selectedJobId === key}
-                            showConversation
-                            showSite={selectedSite === 'all'}
-                          />
-                        );
-                      })}
-                    </div>
-                  ) : null}
+                  {recentExpanded ? renderOperationGroups(recentOpGroups) : null}
                 </section>
               ) : null}
             </div>
