@@ -21,7 +21,9 @@ import {
   useTelemetryStatus,
 } from '@/hooks/use-policy-telemetry';
 import { ph, t } from '@lingui/core/macro';
-import { redactionRuleLabel } from './policy-display-labels';
+import { InfoTip } from './info-tip';
+import { formatRemovedItemsSummary, redactionRuleLabel } from './policy-display-labels';
+import { PolicyPayloadPreview } from './policy-payload-preview';
 import { StatusIndicator } from './primitives/status-indicator';
 
 interface SanitizedCaseBundleDialogProps {
@@ -177,9 +179,14 @@ export function SanitizedCaseBundleDialog({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3">
-            <p className="text-xs text-muted-foreground">
-              {t`Preview runs Redactor v2 locally so you can verify every removed item before sending.`}
-            </p>
+            <div className="flex items-center gap-1.5">
+              <p className="text-xs text-muted-foreground">
+                {t`Preview checks your notes locally so you can verify every removed item before sending.`}
+              </p>
+              <InfoTip label={t`About privacy check`}>
+                {t`Checked by the local privacy filter (Redactor v2) before anything leaves this computer.`}
+              </InfoTip>
+            </div>
             <Button
               className="cursor-pointer"
               disabled={previewMutation.isPending}
@@ -189,7 +196,7 @@ export function SanitizedCaseBundleDialog({
               variant="outline"
             >
               <EyeIcon aria-hidden="true" className="size-3.5" />
-              {previewMutation.isPending ? t`Sanitizing…` : t`Preview sanitized bundle`}
+              {previewMutation.isPending ? t`Checking…` : t`Preview what gets sent`}
             </Button>
           </div>
 
@@ -200,29 +207,17 @@ export function SanitizedCaseBundleDialog({
                   icon={<ShieldCheckIcon aria-hidden="true" className="size-3.5 text-primary" />}
                   label={
                     ruleCounts.length
-                      ? t`Redactor v2 sanitized sensitive fields`
-                      : t`Redactor v2 verified no sensitive patterns found`
+                      ? t`Removed ${ph({ items: formatRemovedItemsSummary(ruleCounts) })}`
+                      : t`No personal details or secrets found`
                   }
                   tone="success"
                 />
               </div>
 
-              {ruleCounts.length ? (
-                <div className="flex flex-wrap gap-2">
-                  {ruleCounts.map(([rule, count]) => (
-                    <span
-                      className="rounded-md border border-border bg-background px-2 py-0.5 text-xs text-foreground"
-                      key={rule}
-                    >
-                      {t`${ph({ rule: redactionRuleLabel(rule) })}: ${ph({ count })}`}
-                    </span>
-                  ))}
-                </div>
-              ) : null}
-
-              <pre className="max-h-52 overflow-auto rounded-md border border-border/70 bg-background p-2.5 font-mono text-xs leading-relaxed text-foreground">
-                {JSON.stringify(preview.redacted_payload ?? {}, null, 2)}
-              </pre>
+              <PolicyPayloadPreview
+                payload={preview.redacted_payload ?? {}}
+                title={t`Fields that will be sent`}
+              />
             </div>
           ) : null}
 
@@ -237,9 +232,9 @@ export function SanitizedCaseBundleDialog({
               </p>
               {hubRuleCounts.length ? (
                 <p className="text-xs text-muted-foreground">
-                  {t`Hub defense-in-depth redactions: ${ph({
+                  {t`Also removed on arrival: ${ph({
                     summary: hubRuleCounts
-                      .map(([rule, count]) => `${redactionRuleLabel(rule)} (${count})`)
+                      .map(([rule, count]) => `${count} ${redactionRuleLabel(rule)}`)
                       .join(', '),
                   })}`}
                 </p>
@@ -248,7 +243,7 @@ export function SanitizedCaseBundleDialog({
           ) : null}
         </div>
 
-        <DialogFooter className="border-t border-border/70 pt-3">
+        <DialogFooter className="flex flex-row items-center justify-end gap-2 border-t border-border/70 pt-3">
           <Button
             className="cursor-pointer"
             onClick={() => onOpenChange(false)}
@@ -264,7 +259,7 @@ export function SanitizedCaseBundleDialog({
             type="button"
           >
             <SendIcon aria-hidden="true" className="size-3.5" />
-            {submitMutation.isPending ? t`Submitting…` : t`Submit sanitized bundle`}
+            {submitMutation.isPending ? t`Submitting…` : t`Submit support bundle`}
           </Button>
         </DialogFooter>
       </DialogContent>

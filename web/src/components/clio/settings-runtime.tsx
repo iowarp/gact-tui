@@ -18,6 +18,7 @@ import { connectionScope } from '@/lib/connection-scope';
 import { RetryIcon } from '@/lib/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { organizationDisplayName } from './policy-display-labels';
 import { PolicyLockBadge } from './policy-lock-badge';
 import { IconButton } from './primitives/icon-button';
 import { SaveBar } from './primitives/save-bar';
@@ -269,14 +270,11 @@ export function RuntimeSettingsPanel({
             const rowNote = resetting ? (
               t`Will inherit after saving`
             ) : isPolicyLocked ? (
-              <span className="inline-flex flex-wrap items-center gap-2">
-                <PolicyLockBadge
-                  contactEmail={policyProfile?.contact_email}
-                  policyName={policyProfile?.name}
-                  reason={lockReason}
-                />
-                {lockReason ? <span>{lockReason}</span> : null}
-              </span>
+              <PolicyLockBadge
+                contactEmail={policyProfile?.contact_email}
+                organizationName={organizationDisplayName(policyProfile)}
+                reason={lockReason}
+              />
             ) : (
               (setting.reason ?? undefined)
             );
