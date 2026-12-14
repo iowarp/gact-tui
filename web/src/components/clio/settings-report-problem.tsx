@@ -1,7 +1,7 @@
 import { brand } from '@brand';
 import type { ProblemReport } from '@clio/core/v3';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { CheckIcon, CopyIcon, DownloadIcon } from 'lucide-react';
+import { CheckIcon, CopyIcon, DownloadIcon, SendIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -21,6 +21,7 @@ import { inTauri } from '@/lib/transport/tauri-runtime';
 import { cn } from '@/lib/utils';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { StateView } from './primitives/state-view';
+import { SanitizedCaseBundleDialog } from './sanitized-case-bundle-dialog';
 import { ReportPreview } from './settings-report-problem-preview';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { SettingsSectionHeading } from './settings-section-heading';
@@ -58,6 +59,7 @@ export function ReportProblemSettings({
   const [includeMessages, setIncludeMessages] = useState(false);
   const [lines, setLines] = useState(FIRST_LINES);
   const [copied, setCopied] = useState(false);
+  const [bundleOpen, setBundleOpen] = useState(false);
   const includeId = useId();
   const client = inTauri() ? 'desktop' : 'web';
   const report = useQuery({
@@ -187,6 +189,31 @@ export function ReportProblemSettings({
           setLines((current) => Math.min(current * 2, data?.logs.max_lines ?? current))
         }
         refreshing={report.isFetching && !report.isPending}
+      />
+      <SettingsGroupLabel
+        info={t`Optionally redact and submit a sanitized diagnostic bundle to your organization Hub.`}
+      >
+        {t`Organization Hub`}
+      </SettingsGroupLabel>
+      <SettingsRow
+        description={t`Runs Redactor v2 locally so you can inspect every removed item before submitting.`}
+        title={t`Sanitized case bundle`}
+      >
+        <Button
+          className="cursor-pointer"
+          onClick={() => setBundleOpen(true)}
+          size="sm"
+          type="button"
+          variant="outline"
+        >
+          <SendIcon aria-hidden="true" className="size-3.5" />
+          {t`Submit sanitized bundle`}
+        </Button>
+      </SettingsRow>
+      <SanitizedCaseBundleDialog
+        initialSessionId={conversationId}
+        onOpenChange={setBundleOpen}
+        open={bundleOpen}
       />
     </div>
   );

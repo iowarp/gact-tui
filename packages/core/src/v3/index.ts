@@ -70,6 +70,8 @@ export * from './mcp-app-repository.js';
 export * from './search-repository.js';
 export * from './search-settings-repository.js';
 export * from './runtime-packages-repository.js';
+export * from './policy-telemetry-domain.js';
+export * from './policy-telemetry-repository.js';
 export * from './context-repository.js';
 export * from './administration-repository.js';
 export * from './attention-domain.js';

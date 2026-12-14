@@ -2449,6 +2449,10 @@ msgstr "{count} × {label}"
 msgid "{count} awaiting review"
 msgstr "{count} awaiting review"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "{count} B"
+msgstr "{count} B"
+
 #: src/components/clio/infrastructure-overview.tsx
 msgid "{count} connected"
 msgstr "{count} connected"
@@ -2461,9 +2465,21 @@ msgstr "{count} downloads"
 msgid "{count} failed"
 msgstr "{count} failed"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "{count} GB"
+msgstr "{count} GB"
+
 #: src/components/clio/flow-railroad.ts
 msgid "{count} in parallel"
 msgstr "{count} in parallel"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "{count} KB"
+msgstr "{count} KB"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "{count} MB"
+msgstr "{count} MB"
 
 #: src/components/clio/primitives/nav-tabs.tsx
 #: src/components/clio/structured-result-reading.ts
@@ -4409,6 +4425,11 @@ msgstr "{rounded}% {beforeLabel}, {afterRounded}% {afterLabel}"
 msgid "{rule} for {path}"
 msgstr "{rule} for {path}"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "{rule}: {count}"
+msgstr "{rule}: {count}"
+
 #: src/components/clio/tool-operation.ts
 msgid "{running, plural, one {# running} other {# running}}"
 msgstr "{running, plural, one {# running} other {# running}}"
@@ -4628,6 +4649,10 @@ msgstr "{shown} of {total} models shown"
 #: src/components/clio/image-reach.ts
 msgid "{shown} of {total} shown to the model"
 msgstr "{shown} of {total} shown to the model"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "{signals} ({mode})"
+msgstr "{signals} ({mode})"
 
 #. placeholder {0}: String(job.job_id)
 #: src/components/clio/job-card.tsx
@@ -5278,6 +5303,10 @@ msgstr "{updates, plural, one {received # update} other {received # updates}}"
 msgid "{used} / {max} tokens"
 msgstr "{used} / {max} tokens"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "{used} of {cap} MB ({segments} segments)"
+msgstr "{used} of {cap} MB ({segments} segments)"
+
 #: src/lib/compute-job-helpers.ts
 msgid "{used} of {limit}"
 msgstr "{used} of {limit}"
@@ -5589,6 +5618,10 @@ msgstr "~{count} tokens"
 #: src/components/clio/install-expectation-model.ts
 msgid "~{minutes} min"
 msgstr "~{minutes} min"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "0 B"
+msgstr "0 B"
 
 #: src/components/clio/flow-timeline.tsx
 msgid "0s"
@@ -6005,6 +6038,10 @@ msgstr "A view from {name} was not shown"
 msgid "A working copy is open; stable saves become revisions."
 msgstr "A working copy is open; stable saves become revisions."
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "A[0-9]{8}, IIT-[0-9]+"
+msgstr "A[0-9]{8}, IIT-[0-9]+"
+
 #: src/gallery-skill-dialog.tsx
 msgid "A2UI Basic"
 msgstr "A2UI Basic"
@@ -6084,6 +6121,10 @@ msgstr "About access rules"
 msgid "About agent follow-ups"
 msgstr "About agent follow-ups"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "About agentic provenance"
+msgstr "About agentic provenance"
+
 #: src/components/clio/service-management-panel.tsx
 msgid "About applying service configuration"
 msgstr "About applying service configuration"
@@ -6091,6 +6132,10 @@ msgstr "About applying service configuration"
 #: src/components/clio/source-files-browser.tsx
 msgid "About approved inputs"
 msgstr "About approved inputs"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "About artifact provenance"
+msgstr "About artifact provenance"
 
 #: src/components/clio/obsidian-source-form.tsx
 msgid "About attached vaults"
@@ -6180,6 +6225,10 @@ msgstr "About image attention"
 msgid "About Instructions"
 msgstr "About Instructions"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "About live wire preview"
+msgstr "About live wire preview"
+
 #: src/components/clio/model-acquisition.tsx
 msgid "About model destination"
 msgstr "About model destination"
@@ -6207,6 +6256,10 @@ msgstr "About private Flowcept settings"
 #: src/components/clio/connected-source-auth.tsx
 msgid "About private sign in"
 msgstr "About private sign in"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "About production telemetry"
+msgstr "About production telemetry"
 
 #: src/components/clio/service-management-facts.tsx
 msgid "About provenance verification"
@@ -6269,6 +6322,10 @@ msgstr "Above every rule"
 #: src/components/clio/workspace-terminal-panel.tsx
 msgid "Absolute path"
 msgstr "Absolute path"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Academic disclosure footer"
+msgstr "Academic disclosure footer"
 
 #: src/components/clio/memory-inbox.tsx
 msgid "Accept"
@@ -6462,17 +6519,33 @@ msgstr "active"
 msgid "Active"
 msgstr "Active"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Active {active}, rotated {rotated} ({segments} files), cap {cap} MB, retention {days} days"
+msgstr "Active {active}, rotated {rotated} ({segments} files), cap {cap} MB, retention {days} days"
+
 #: src/components/clio/agent-plugin-menu.tsx
 msgid "Active from {activeFrom}"
 msgstr "Active from {activeFrom}"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Active governance profile, approved model providers, and settings locked by your organization."
+msgstr "Active governance profile, approved model providers, and settings locked by your organization."
 
 #: src/components/clio/settings-about.tsx
 msgid "Active model"
 msgstr "Active model"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Active OpenTelemetry signals and seat identity mode."
+msgstr "Active OpenTelemetry signals and seat identity mode."
+
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Active plugins"
 msgstr "Active plugins"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Active policy"
+msgstr "Active policy"
 
 #: src/components/clio/session-rail.tsx
 msgid "Active work, questions, files, and context usage appear here as this conversation runs."
@@ -7090,6 +7163,14 @@ msgstr "Adjust region"
 msgid "Admin"
 msgstr "Admin"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Administrator contact email"
+msgstr "Administrator contact email"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Administrator contact: {email}"
+msgstr "Administrator contact: {email}"
+
 #: src/components/clio/mcp-connection-dialog.tsx
 #: src/components/clio/settings-response-settings.tsx
 #: src/components/clio/settings-web-search.tsx
@@ -7361,6 +7442,19 @@ msgstr "Agent unavailable"
 msgid "Agent, tools and application changes shipped in this release."
 msgstr "Agent, tools and application changes shipped in this release."
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Agentic provenance remote cap"
+msgstr "Agentic provenance remote cap"
+
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Agentic provenance store"
+msgstr "Agentic provenance store"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Agentic provenance tier"
+msgstr "Agentic provenance tier"
+
 #: src/components/clio/agent-switch-menu.tsx
 #: src/components/clio/catalog-tool-bundles.ts
 #: src/components/clio/composer-references.tsx
@@ -7406,6 +7500,18 @@ msgstr "Agents to switch to"
 msgid "Agents unavailable"
 msgstr "Agents unavailable"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "AI & Provenance Disclosure"
+msgstr "AI & Provenance Disclosure"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "AI & Provenance Disclosure copied to clipboard."
+msgstr "AI & Provenance Disclosure copied to clipboard."
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "AI and provenance disclosure"
+msgstr "AI and provenance disclosure"
+
 #: src/components/clio/session-behavior-options.ts
 msgid "AI review"
 msgstr "AI review"
@@ -7417,6 +7523,10 @@ msgstr "AI reviews"
 #: src/components/clio/model-picker-provider-families.tsx
 msgid "ALCF inference"
 msgstr "ALCF inference"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "ALCF Inference Endpoints"
+msgstr "ALCF Inference Endpoints"
 
 #: src/lib/tool-domain-labels.ts
 msgid "Alerts"
@@ -7572,6 +7682,10 @@ msgstr "All services"
 msgid "All set"
 msgstr "All set"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "All settings are controlled locally on this workstation. Use the policy wizard to build and export an organization deployment pack."
+msgstr "All settings are controlled locally on this workstation. Use the policy wizard to build and export an organization deployment pack."
+
 #: src/lib/shortcuts/catalog.ts
 msgid "All shortcuts"
 msgstr "All shortcuts"
@@ -7648,6 +7762,22 @@ msgstr "Allow access to this collection"
 msgid "Allow changes to original files"
 msgstr "Allow changes to original files"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Allow developer provenance factory"
+msgstr "Allow developer provenance factory"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Allow external collectors"
+msgstr "Allow external collectors"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Allow external OTLP collectors"
+msgstr "Allow external OTLP collectors"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Allow external URLs"
+msgstr "Allow external URLs"
+
 #: src/components/clio/sandbox-boundary-notice.tsx
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Allow folder"
@@ -7672,6 +7802,14 @@ msgstr "Allow notifications for this app in System Settings › Notifications."
 #: src/components/clio/settings-notifications.tsx
 msgid "Allow notifications for this site in your browser settings."
 msgstr "Allow notifications for this site in your browser settings."
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Allow opt-in case bundle uploads"
+msgstr "Allow opt-in case bundle uploads"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Allow shell execution"
+msgstr "Allow shell execution"
 
 #: src/lib/health-messages.ts
 msgid "Allow unprivileged user namespaces on this computer (run {command}), then restart {agent}."
@@ -7928,6 +8066,10 @@ msgstr "Angle"
 msgid "Announced to the agent"
 msgstr "Announced to the agent"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Anonymous"
+msgstr "Anonymous"
+
 #: src/lib/health-messages.ts
 msgid "Another {agent} is using your conversation data."
 msgstr "Another {agentNameType, select, common {agent} other {{agent}}} is using your conversation data."
@@ -8119,6 +8261,10 @@ msgstr "Answers questions and finds conversations, messages, and files. Press Ta
 msgid "Answers with {model}"
 msgstr "Answers with {model}"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Anthropic"
+msgstr "Anthropic"
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Any {scope}"
 msgstr "Any {scope}"
@@ -8126,6 +8272,10 @@ msgstr "Any {scope}"
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Any {workspace}"
 msgstr "Any {workspace}"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Any configured provider"
+msgstr "Any configured provider"
 
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-access-rule-model.ts
@@ -8152,6 +8302,10 @@ msgstr "API key"
 #: src/lib/provider-availability.ts
 msgid "API key needed"
 msgstr "API key needed"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "API keys and tokens"
+msgstr "API keys and tokens"
 
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "API sign-in"
@@ -8448,6 +8602,15 @@ msgstr "Approved in {mode}"
 msgid "Approved in {mode}, context cleared"
 msgstr "Approved in {mode}, context cleared"
 
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Approved model providers"
+msgstr "Approved model providers"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Approved model providers: {providers}"
+msgstr "Approved model providers: {providers}"
+
 #: src/components/clio/use-tool-duration.ts
 msgid "Approved once"
 msgstr "Approved once"
@@ -8499,6 +8662,10 @@ msgstr "Arena run"
 msgid "Arena run, restarted"
 msgstr "Arena run, restarted"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Argonne Leadership Computing Facility hosted scientific models."
+msgstr "Argonne Leadership Computing Facility hosted scientific models."
+
 #: src/components/clio/permission-response.tsx
 msgid "Argument {key}"
 msgstr "Argument {key}"
@@ -8532,6 +8699,15 @@ msgstr "Artifact lineage graph"
 #: src/components/clio/artifact-card.tsx
 msgid "Artifact provenance"
 msgstr "Artifact provenance"
+
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Artifact provenance provider"
+msgstr "Artifact provenance provider"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Artifact provenance remote cap"
+msgstr "Artifact provenance remote cap"
 
 #: src/components/clio/observability-provenance.tsx
 msgid "Artifact provider: {provider}"
@@ -9002,6 +9178,10 @@ msgstr "Attention verified"
 msgid "Attention view is unavailable"
 msgstr "Attention view is unavailable"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Attributed seat"
+msgstr "Attributed seat"
+
 #: src/components/clio/hdf5-viewer-frame.tsx
 msgid "Attributes"
 msgstr "Attributes"
@@ -9264,6 +9444,7 @@ msgstr "Azure OpenAI API version."
 #: src/components/clio/model-picker-facet-panel.tsx
 #: src/components/clio/ndp-source-picker.tsx
 #: src/components/clio/obsidian-source-form.tsx
+#: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/question-bundle-response.tsx
 #: src/components/clio/school/school-overlay.tsx
 #: src/components/clio/source-edit-form.tsx
@@ -9890,6 +10071,10 @@ msgstr "Bucket and prefix"
 msgid "Budget"
 msgstr "Budget"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Buffered OTLP batches waiting for delivery to the collector or Hub."
+msgstr "Buffered OTLP batches waiting for delivery to the collector or Hub."
+
 #: src/components/clio/latex-workspace.tsx
 #: src/components/clio/run-record.tsx
 msgid "Build"
@@ -9898,6 +10083,10 @@ msgstr "Build"
 #: src/components/clio/source-provider-info.tsx
 msgid "Build a knowledge graph from Markdown notes, links, tags and aliases. Create a new vault in {agent} or connect an existing notes folder; no Obsidian installation or account is required. Obsidian is a popular knowledge app you can use to open and review the same vault and graph. Its optional paid cross-device Sync service can also be managed by {agent}."
 msgstr "Build a knowledge graph from Markdown notes, links, tags and aliases. Create a new vault in {agentNameType, select, common {the agent} other {{agent}}} or connect an existing notes folder; no Obsidian installation or account is required. Obsidian is a popular knowledge app you can use to open and review the same vault and graph. Its optional paid cross-device Sync service can also be managed by {agentNameType, select, common {the agent} other {{agent}}}."
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Build a managed governance policy, verify what crosses the wire, and export platform deployment files."
+msgstr "Build a managed governance policy, verify what crosses the wire, and export platform deployment files."
 
 #: src/components/clio/tool-presentation.ts
 msgid "Build LaTeX paper"
@@ -9971,6 +10160,10 @@ msgstr "Built-in"
 msgid "Built-in {agent} records"
 msgstr "Built-in {agentNameType, select, common {agent} other {{agent}}} records"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Built-in artifact registry stored alongside each workspace session."
+msgstr "Built-in artifact registry stored alongside each workspace session."
+
 #: src/components/clio/memory-document-helpers.ts
 msgid "Built-in Core"
 msgstr "Built-in Core"
@@ -9986,6 +10179,10 @@ msgstr "Built-in Core memory, but the Core token budget is full so it is listed 
 #: src/lib/config-source-label.ts
 msgid "Built-in default"
 msgstr "Built-in default"
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Bundle delivered to organization Hub"
+msgstr "Bundle delivered to organization Hub"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Bundled"
@@ -10197,6 +10394,10 @@ msgstr "Can't sign in to the running {agentNameType, select, common {agent} othe
 msgid "Can't start"
 msgstr "Can't start"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Canary ring"
+msgstr "Canary ring"
+
 #: src/components/clio/comments/comment-editor.tsx
 #: src/components/clio/composer-queue-row.tsx
 #: src/components/clio/connected-account-actions.tsx
@@ -10228,6 +10429,7 @@ msgstr "Can't start"
 #: src/components/clio/provider-endpoint-editor.tsx
 #: src/components/clio/reply-failure-recovery.tsx
 #: src/components/clio/response-feedback-comment.tsx
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
 #: src/components/clio/save-user-agent-dialog.tsx
 #: src/components/clio/service-management-confirm-dialog.tsx
 #: src/components/clio/session-history-confirm-dialog.tsx
@@ -11557,6 +11759,10 @@ msgstr "Choose another service"
 msgid "Choose at least {count}."
 msgstr "Choose at least {count}."
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Choose at least one approved provider to continue."
+msgstr "Choose at least one approved provider to continue."
+
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Choose at least one skill, plugin or MCP connection"
 msgstr "Choose at least one skill, plugin or MCP connection"
@@ -11828,6 +12034,10 @@ msgstr "Claude Code format"
 msgid "Claude Code still needs setup"
 msgstr "Claude Code still needs setup"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Claude models through an institutional or API key agreement."
+msgstr "Claude models through an institutional or API key agreement."
+
 #: src/components/clio/settings-folders-model.ts
 msgid "Clay"
 msgstr "Clay"
@@ -12037,6 +12247,7 @@ msgstr "close"
 #: src/components/clio/memory-scope-picker.tsx
 #: src/components/clio/model-acquisition.tsx
 #: src/components/clio/model-picker-catalog.tsx
+#: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/primitives/shortcut-sheet.tsx
 #: src/components/clio/window-controls.tsx
@@ -12342,6 +12553,10 @@ msgstr "Collapsed"
 msgid "Collect"
 msgstr "Collect"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Collect product performance metrics"
+msgstr "Collect product performance metrics"
+
 #: src/components/clio/tool-result-presentation.tsx
 msgid "Collected child output"
 msgstr "Collected child output"
@@ -12369,6 +12584,22 @@ msgstr "Collection UUID"
 #: src/components/clio/settings-data-sources.tsx
 msgid "Collections and transfers through Globus"
 msgstr "Collections and transfers through Globus"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Collector & Privacy"
+msgstr "Collector & Privacy"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Collector and governance guardrails"
+msgstr "Collector and governance guardrails"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Collector endpoint"
+msgstr "Collector endpoint"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Collector reachable (Hub mode disabled)"
+msgstr "Collector reachable (Hub mode disabled)"
 
 #: src/components/clio/a2ui-mesh-viewport.tsx
 #: src/components/clio/layered-map-category-legend.tsx
@@ -12563,6 +12794,11 @@ msgstr "Commit changes to git"
 msgid "Commit ID"
 msgstr "Commit ID"
 
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Common Metadata Framework (CMF)"
+msgstr "Common Metadata Framework (CMF)"
+
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "Communication details"
 msgstr "Communication details"
@@ -12678,9 +12914,25 @@ msgstr "Compare stations"
 msgid "Compares multiple draft answers and picks or refines the best one."
 msgstr "Compares multiple draft answers and picks or refines the best one."
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Compares the allow-listed metadata telemetry payload against a Redactor v2 sanitized case bundle using a real backend pass."
+msgstr "Compares the allow-listed metadata telemetry payload against a Redactor v2 sanitized case bundle using a real backend pass."
+
 #: src/components/clio/service-management-facts.tsx
 msgid "Compatibility profile"
 msgstr "Compatibility profile"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Compile and download deployment pack"
+msgstr "Compile and download deployment pack"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Compile deployment pack"
+msgstr "Compile deployment pack"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Compiling…"
+msgstr "Compiling…"
 
 #: src/components/clio/composer-attachments.tsx
 #: src/components/clio/resource-availability.ts
@@ -12847,6 +13099,10 @@ msgstr "Computer capabilities"
 msgid "Computer details"
 msgstr "Computer details"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Computer Science"
+msgstr "Computer Science"
+
 #: src/lib/model-capability-tags.ts
 msgid "Computer use"
 msgstr "Computer use"
@@ -12898,6 +13154,10 @@ msgstr "Confidence"
 #: src/components/clio/science-log-views.tsx
 msgid "Confidence: {confidence}"
 msgstr "Confidence: {confidence}"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Confidential"
+msgstr "Confidential"
 
 #: src/components/clio/settings-health-load-error.tsx
 msgid "configuration"
@@ -12954,6 +13214,14 @@ msgstr "Configure hop {hop}"
 msgid "Configure jump host {number}"
 msgstr "Configure jump host {number}"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Configure organization policy"
+msgstr "Configure organization policy"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Configure policy"
+msgstr "Configure policy"
+
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Configure provider"
 msgstr "Configure provider"
@@ -12993,6 +13261,10 @@ msgstr "Confirmations"
 #: src/components/clio/agent-tab-run-settings.tsx
 msgid "Confirmations updated"
 msgstr "Confirmations updated"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Confirmed"
+msgstr "Confirmed"
 
 #: src/components/clio/science-log-model.ts
 msgid "Conflict"
@@ -13306,6 +13578,10 @@ msgstr "Connected to {agentNameType, select, common {the agent} other {{agent}}}
 msgid "Connected to {agent} again"
 msgstr "Connected to {agentNameType, select, common {the agent} other {{agent}}} again"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Connected to organization Hub"
+msgstr "Connected to organization Hub"
+
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Connected to your remote agent"
 msgstr "Connected to your remote agent"
@@ -13521,6 +13797,10 @@ msgstr "Connectors, plugins, marketplaces and skills for your agents."
 #: src/components/clio/sftp-authentication-fields.tsx
 msgid "Connects from {hostLabel}. A selected key or password is sent privately to this {agent} and kept in memory until disconnect or restart. It is never included in the conversation. Without a selected key, this host's configured keys or SSH agent are used. Interactive Duo/2FA, security-key prompts and Kerberos require {product}."
 msgstr "Connects from {hostLabel}. A selected key or password is sent privately to this {agentNameType, select, common {agent} other {{agent}}} and kept in memory until disconnect or restart. It is never included in the conversation. Without a selected key, this host's configured keys or SSH agent are used. Interactive Duo/2FA, security-key prompts and Kerberos require {product}."
+
+#: src/components/clio/policy-lock-badge.tsx
+msgid "Contact {email}"
+msgstr "Contact {email}"
 
 #: src/components/clio/settings-web-search.tsx
 msgid "Contact email"
@@ -14083,6 +14363,7 @@ msgstr "Cool"
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/provider-auth-panel.tsx
 #: src/components/clio/settings-report-problem.tsx
+#: src/components/clio/settings-telemetry-policy.tsx
 #: src/components/clio/share-session-dialog.tsx
 #: src/components/clio/surface-toolbar.tsx
 #: src/components/clio/text-file-copy-action.tsx
@@ -14094,6 +14375,7 @@ msgid "Copied"
 msgstr "Copied"
 
 #: src/components/clio/file-copy-dialog.tsx
+#: src/components/clio/policy-wizard-dialog.tsx
 msgid "Copied {name}"
 msgstr "Copied {name}"
 
@@ -14175,6 +14457,7 @@ msgstr "Copied: {folder}"
 #: src/components/clio/a2ui-message-draft.tsx
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/file-viewer-take.tsx
+#: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/provider-auth-panel.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-operation-result.tsx
@@ -14207,6 +14490,10 @@ msgstr "Copy {name}"
 #: src/components/clio/tool-technical-details.tsx
 msgid "Copy {section}"
 msgstr "Copy {section}"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Copy a concise attribution statement summarizing the active governance profile and provenance stores."
+msgstr "Copy a concise attribution statement summarizing the active governance profile and provenance stores."
 
 #: src/components/clio/browser-frame.tsx
 msgid "Copy a link with its title"
@@ -14272,6 +14559,10 @@ msgstr "Copy detail"
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Copy diff"
 msgstr "Copy diff"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Copy disclosure"
+msgstr "Copy disclosure"
 
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Copy effective prompt"
@@ -14582,6 +14873,10 @@ msgstr "Could not check this connection. Retry Connect data."
 msgid "Could not collect"
 msgstr "Could not collect"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Could not compile policy deployment pack."
+msgstr "Could not compile policy deployment pack."
+
 #: src/components/clio/use-source-draft-lifecycle.ts
 msgid "Could not confirm attachment storage"
 msgstr "Could not confirm attachment storage"
@@ -14665,6 +14960,14 @@ msgstr "Could not export marketplace"
 msgid "Could not finish signing in"
 msgstr "Could not finish signing in"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Could not flush telemetry spool."
+msgstr "Could not flush telemetry spool."
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Could not generate sanitized preview."
+msgstr "Could not generate sanitized preview."
+
 #: src/components/clio/managed-services.tsx
 msgid "Could not inspect {executionHostLabel}"
 msgstr "Could not inspect {executionHostLabel}"
@@ -14700,6 +15003,10 @@ msgstr "Could not load"
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "Could not load items."
 msgstr "Could not load items."
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Could not load live wire preview."
+msgstr "Could not load live wire preview."
 
 #: src/components/clio/script-run-body.tsx
 msgid "Could not load the rest: {error}"
@@ -14764,9 +15071,17 @@ msgstr "Could not open the workspace terminal"
 msgid "Could not open this finding."
 msgstr "Could not open this finding."
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Could not prune rotated provenance journals."
+msgstr "Could not prune rotated provenance journals."
+
 #: src/components/clio/compute-job-components.tsx
 msgid "Could not pull result."
 msgstr "Could not pull result."
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Could not reach collector endpoint"
+msgstr "Could not reach collector endpoint"
 
 #: src/components/clio/associated-application-items.tsx
 msgid "Could not read associated apps"
@@ -14788,6 +15103,10 @@ msgstr "Could not read this setting. {error}"
 #: src/components/clio/settings-runtime.tsx
 msgid "Could not refresh configuration."
 msgstr "Could not refresh configuration."
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Could not refresh policy status."
+msgstr "Could not refresh policy status."
 
 #: src/components/clio/ndp-organization-filter.tsx
 msgid "Could not refresh. Showing saved organizations."
@@ -14880,6 +15199,10 @@ msgstr "Could not start signing in"
 #: src/components/clio/rail-runs.tsx
 msgid "Could not stop {label}: {message}"
 msgstr "Could not stop {label}: {message}"
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Could not submit sanitized case bundle."
+msgstr "Could not submit sanitized case bundle."
 
 #: src/hooks/use-clio-menu-connections.ts
 msgid "Could not switch agent service"
@@ -15712,6 +16035,10 @@ msgstr "Default agents aren’t installed"
 msgid "Default branch"
 msgstr "Default branch"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Default data classification applied to new workspaces."
+msgstr "Default data classification applied to new workspaces."
+
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "Default in {mode}: {permission}. Choose a value to override it."
 msgstr "Default in {mode}: {permission}. Choose a value to override it."
@@ -15737,6 +16064,14 @@ msgstr "Default permission policy"
 #: src/components/clio/settings-schema-copy.ts
 msgid "Default tool timeout"
 msgstr "Default tool timeout"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Default workspace classification"
+msgstr "Default workspace classification"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Default workspace data classification"
+msgstr "Default workspace data classification"
 
 #: src/components/clio/github-revision-picker.tsx
 msgid "Default: {defaultBranch}"
@@ -16027,6 +16362,10 @@ msgctxt "answer to an ask"
 msgid "Deny"
 msgstr "Deny"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Department or organization unit"
+msgstr "Department or organization unit"
+
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/school/stages/deploy-stage.tsx
 #: src/routes/connection-page.tsx
@@ -16045,9 +16384,17 @@ msgstr "Deploy and connect an agent over SSH on a cluster or remote workstation.
 msgid "Deploy installs an agent on a lab workstation or cluster login node over SSH and connects through a private tunnel."
 msgstr "Deploy installs an agent on a lab workstation or cluster login node over SSH and connects through a private tunnel."
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Deploy through Jamf, Kandji, or Apple Business Manager."
+msgstr "Deploy through Jamf, Kandji, or Apple Business Manager."
+
 #: src/lib/school/catalog.ts
 msgid "Deploy to a remote machine"
 msgstr "Deploy to a remote machine"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Deploy under HKLM\\SOFTWARE\\Policies via Group Policy or Intune."
+msgstr "Deploy under HKLM\\SOFTWARE\\Policies via Group Policy or Intune."
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Deploying to {host}…"
@@ -16064,6 +16411,14 @@ msgstr "Deployment cancelled"
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Deployment failed"
 msgstr "Deployment failed"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Deployment mode"
+msgstr "Deployment mode"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Deployment mode and rollout ring reported by the connected service."
+msgstr "Deployment mode and rollout ring reported by the connected service."
 
 #: src/components/clio/deploy-progress.tsx
 msgid "Deployment progress"
@@ -16187,6 +16542,10 @@ msgstr "Destination"
 msgid "Destination on {hostLabel}"
 msgstr "Destination on {hostLabel}"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Destination OTLP endpoint receiving metadata-only batches."
+msgstr "Destination OTLP endpoint receiving metadata-only batches."
+
 #: src/components/clio/file-copy-dialog.tsx
 msgid "Destination workspace"
 msgstr "Destination workspace"
@@ -16281,6 +16640,10 @@ msgstr "Development only: every color is red, so anything else skips the theme."
 #: src/components/clio/connection-availability.tsx
 msgid "Diagnostic details"
 msgstr "Diagnostic details"
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Diagnostic notes or error excerpt"
+msgstr "Diagnostic notes or error excerpt"
 
 #: src/components/clio/a2ui-presentation.ts
 #: src/components/clio/file-text-view.tsx
@@ -16418,9 +16781,14 @@ msgstr "Directory"
 msgid "Directory (removed if empty)"
 msgstr "Directory (removed if empty)"
 
+#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-health-views.tsx
 msgid "Disabled"
 msgstr "Disabled"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Disabled (local only)"
+msgstr "Disabled (local only)"
 
 #: src/components/clio/primitives/save-bar.tsx
 #: src/components/clio/source-review-panel.tsx
@@ -16705,6 +17073,7 @@ msgstr "done"
 #: src/components/clio/model-picker-catalog.tsx
 #: src/components/clio/operation-progress.tsx
 #: src/components/clio/run-list-row.tsx
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
 #: src/components/clio/school/school-overlay.tsx
 #: src/components/clio/science-log-model.ts
 #: src/components/clio/settings-add-server-dialog.tsx
@@ -16756,6 +17125,7 @@ msgstr "Dot files and folders"
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/mcp-server-log-viewer.tsx
 #: src/components/clio/memory-document-dialog.tsx
+#: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/resource-states.tsx
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/settings-app-updates.tsx
@@ -16802,6 +17172,10 @@ msgstr "Download a model"
 #: src/components/clio/connected-source-detail.tsx
 msgid "Download all"
 msgstr "Download all"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Download all 4 files"
+msgstr "Download all 4 files"
 
 #: src/components/clio/source-download-attachment.tsx
 msgid "Download cancelled"
@@ -16923,6 +17297,10 @@ msgstr "Download ZIP"
 #: src/components/clio/source-files-browser.tsx
 msgid "Downloaded"
 msgstr "Downloaded"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Downloaded all four deployment pack files."
+msgstr "Downloaded all four deployment pack files."
 
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/model-download-progress.tsx
@@ -17532,6 +17910,10 @@ msgstr "Element"
 msgid "Email"
 msgstr "Email"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Email addresses"
+msgstr "Email addresses"
+
 #: src/components/clio/knowledge-note-body.tsx
 msgid "Embedded"
 msgstr "Embedded"
@@ -17605,10 +17987,15 @@ msgstr "Enable all"
 
 #: src/components/clio/connector-offer-response.tsx
 #: src/components/clio/discover-catalog.tsx
+#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-health-views.tsx
 #: src/lib/extension-library-entries.ts
 msgid "Enabled"
 msgstr "Enabled"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Enabled (metadata only)"
+msgstr "Enabled (metadata only)"
 
 #: src/components/clio/connector-pane.tsx
 msgid "Enabled. Add {name} to a conversation from its plugins; other conversations don’t carry its tools."
@@ -17858,6 +18245,14 @@ msgstr "Enter to reconnect."
 #: src/components/clio/settings-response-setting-error.ts
 msgid "Enter up to {maximum}."
 msgstr "Enter up to {maximum}."
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Enterprise and academic seat-backed models via GitHub authentication."
+msgstr "Enterprise and academic seat-backed models via GitHub authentication."
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Enterprise managed"
+msgstr "Enterprise managed"
 
 #: src/components/clio/settings-prompt-editor.tsx
 #: src/components/clio/settings-prompt-scope.ts
@@ -18450,6 +18845,10 @@ msgstr "Export all memory"
 #: src/widget-gallery-demos.ts
 msgid "Export and open a saved conversation"
 msgstr "Export and open a saved conversation"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Export artifact lineage to an institutional CMF metadata repository."
+msgstr "Export artifact lineage to an institutional CMF metadata repository."
 
 #: src/widget-gallery-demos.ts
 msgid "Export the conversation when you need a saved review to share."
@@ -19415,6 +19814,23 @@ msgstr "Flow: {state}"
 msgid "Flow: {state} — {progress}"
 msgstr "Flow: {state} — {progress}"
 
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Flowcept"
+msgstr "Flowcept"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Flowcept database persistence confirmation before local spool retirement."
+msgstr "Flowcept database persistence confirmation before local spool retirement."
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Flowcept database status"
+msgstr "Flowcept database status"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Flowcept write-ahead spool"
+msgstr "Flowcept write-ahead spool"
+
 #: src/components/clio/agent-package-items.ts
 #: src/components/clio/agent-plugin-tree.tsx
 #: src/components/clio/catalog-tool-bundles.ts
@@ -19427,6 +19843,18 @@ msgstr "Flows"
 #: src/components/clio/runs-load-state.tsx
 msgid "Flows couldn't be loaded"
 msgstr "Flows couldn't be loaded"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Flush spool"
+msgstr "Flush spool"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Flushed telemetry spool: {exported} exported, {drained} drained from disk."
+msgstr "Flushed telemetry spool: {exported} exported, {drained} drained from disk."
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Flushing…"
+msgstr "Flushing…"
 
 #: src/components/clio/a2ui-workflow-catalog.tsx
 msgid "Focus {focusLabel}"
@@ -20094,6 +20522,11 @@ msgstr "Full log, shown above as its start and end"
 msgid "Full log:"
 msgstr "Full log:"
 
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Full provenance"
+msgstr "Full provenance"
+
 #: src/components/clio/plugin-check-report.tsx
 msgid "Full report"
 msgstr "Full report"
@@ -20138,12 +20571,20 @@ msgstr "Gap recovery failed: authoritative snapshot unavailable"
 msgid "gateway or alice@gateway.example.edu:2222"
 msgstr "gateway or alice@gateway.example.edu:2222"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Gemini models via Google AI or Vertex institutional credentials."
+msgstr "Gemini models via Google AI or Vertex institutional credentials."
+
 #: src/components/clio/settings-general.tsx
 #: src/components/clio/tool-operation-result.tsx
 #: src/components/clio/tool-presentation.ts
 #: src/lib/application-destinations.ts
 msgid "General"
 msgstr "General"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "General availability"
+msgstr "General availability"
 
 #: src/components/clio/science-log-explorer.ts
 msgid "General study entries"
@@ -20250,6 +20691,10 @@ msgstr "GitHub archive downloads used to install plugins and skills"
 #: src/lib/managed-packages-preparation.ts
 msgid "GitHub command-line tool"
 msgstr "GitHub command-line tool"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "GitHub Copilot"
+msgstr "GitHub Copilot"
 
 #: src/components/clio/github-source-auth.tsx
 msgid "GitHub did not return a sign-in code. Try again."
@@ -20460,9 +20905,29 @@ msgstr "Google Drive"
 msgid "Google Drive folder link"
 msgstr "Google Drive folder link"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Google Gemini"
+msgstr "Google Gemini"
+
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Got it"
 msgstr "Got it"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Governance"
+msgstr "Governance"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Governance profile: {policy} ({org})"
+msgstr "Governance profile: {policy} ({org})"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Government IDs"
+msgstr "Government IDs"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "GPT and reasoning models through an institutional API agreement."
+msgstr "GPT and reasoning models through an institutional API agreement."
 
 #: src/components/clio/managed-service-gpus.ts
 msgid "GPU"
@@ -21098,6 +21563,14 @@ msgstr "HTTP {status}"
 msgid "http://host:port or a pairing link"
 msgstr "http://host:port or a pairing link"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "https://clio-hub.example.edu/v1/otel"
+msgstr "https://clio-hub.example.edu/v1/otel"
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Hub defense-in-depth redactions: {summary}"
+msgstr "Hub defense-in-depth redactions: {summary}"
+
 #: src/components/clio/activity-projection-labels.ts
 msgid "Human interaction"
 msgstr "Human interaction"
@@ -21166,6 +21639,14 @@ msgstr "If required"
 #: src/components/clio/job-card.tsx
 msgid "If this is wrong"
 msgstr "If this is wrong"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Illinois Institute of Technology"
+msgstr "Illinois Institute of Technology"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Illinois Tech Research Pilot"
+msgstr "Illinois Tech Research Pilot"
 
 #: src/widget-gallery-demos.ts
 msgid "Illustrative load field"
@@ -21548,6 +22029,10 @@ msgstr "Include a letter or number in the connection name"
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Include a letter or number in the extension name"
 msgstr "Include a letter or number in the extension name"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Include academic AI disclosure footer"
+msgstr "Include academic AI disclosure footer"
 
 #: src/components/clio/a2ui-profile-stack.tsx
 msgid "Include all"
@@ -22312,6 +22797,22 @@ msgstr "Instance logs"
 msgid "Instance name"
 msgstr "Instance name"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Institutional Flowcept provenance database with local write-ahead spooling until confirmed."
+msgstr "Institutional Flowcept provenance database with local write-ahead spooling until confirmed."
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Institutional ID patterns to redact (comma-separated regex)"
+msgstr "Institutional ID patterns to redact (comma-separated regex)"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Institutional ID redaction patterns"
+msgstr "Institutional ID redaction patterns"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Institutional identifiers"
+msgstr "Institutional identifiers"
+
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "Instruction"
 msgstr "Instruction"
@@ -22529,6 +23030,10 @@ msgstr "Invalid result fragment boundary."
 #: src/components/clio/flow-step-details.tsx
 msgid "Investigates"
 msgstr "Investigates"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "IP addresses"
+msgstr "IP addresses"
 
 #: src/components/reui/date-selector.tsx
 msgctxt "date filter"
@@ -22906,6 +23411,18 @@ msgstr "Jobs on {name}"
 msgid "Jobs, cluster runs and working conversations appear here while they run."
 msgstr "Jobs, cluster runs and working conversations appear here while they run."
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Journal cap (MB)"
+msgstr "Journal cap (MB)"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Journal prune skipped: {reason}"
+msgstr "Journal prune skipped: {reason}"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Journal retention (days)"
+msgstr "Journal retention (days)"
+
 #: src/components/clio/a2ui-chart.tsx
 msgid "JPG image"
 msgstr "JPG image"
@@ -22959,6 +23476,10 @@ msgstr "Jump to latest"
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Just finished"
 msgstr "Just finished"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "JWT tokens"
+msgstr "JWT tokens"
 
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Kafka topic"
@@ -23346,6 +23867,10 @@ msgstr "Layout and media"
 msgid "Leave a field empty to keep the engine’s default. After it starts, the values actually in force are shown here."
 msgstr "Leave a field empty to keep the engine’s default. After it starts, the values actually in force are shown here."
 
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Leave blank to use the connected service"
+msgstr "Leave blank to use the connected service"
+
 #: src/components/clio/source-s3-fields.tsx
 msgid "Leave it empty for Amazon S3. For an S3-compatible store such as MinIO, Ceph or the Open Storage Network, enter its address."
 msgstr "Leave it empty for Amazon S3. For an S3-compatible store such as MinIO, Ceph or the Open Storage Network, enter its address."
@@ -23621,6 +24146,10 @@ msgstr "Links to {name}, {selector}"
 msgid "Linux / macOS shell"
 msgstr "Linux / macOS shell"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Linux system policy"
+msgstr "Linux system policy"
+
 #: src/components/clio/tool-operation-contract.ts
 #: src/components/clio/tool-presentation.ts
 msgctxt "verb: tool action"
@@ -23709,6 +24238,10 @@ msgstr "Live terminal output"
 #: src/routes/activity-page.tsx
 msgid "Live view"
 msgstr "Live view"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Live wire preview"
+msgstr "Live wire preview"
 
 #: src/components/clio/table-query-rows.ts
 msgid "Live, last update {last}."
@@ -24465,6 +24998,10 @@ msgstr "Loading table…"
 msgid "Loading task choices…"
 msgstr "Loading task choices…"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Loading telemetry and policy status…"
+msgstr "Loading telemetry and policy status…"
+
 #: src/components/clio/flow-step-details.tsx
 msgid "Loading the answer…"
 msgstr "Loading the answer…"
@@ -24613,6 +25150,10 @@ msgstr "Local"
 msgid "Local {agent} could not start"
 msgstr "Local {agentNameType, select, common {agent} other {{agent}}} could not start"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Local / On-Premises"
+msgstr "Local / On-Premises"
+
 #: src/components/clio/private-local-details.tsx
 msgid "Local agent definition"
 msgstr "Local agent definition"
@@ -24638,6 +25179,10 @@ msgstr "local file"
 msgid "Local file"
 msgstr "Local file"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Local home paths"
+msgstr "Local home paths"
+
 #: src/components/clio/infrastructure-hosts.tsx
 msgid "Local is the connected {agent} computer. Other computers run services for this agent through Desktop SSH. Adding one does not switch your agent connection."
 msgstr "Local is the connected {agentNameType, select, common {agent} other {{agent}}} computer. Other computers run services for this agent through Desktop SSH. Adding one does not switch your agent connection."
@@ -24658,9 +25203,29 @@ msgstr "Local or free"
 msgid "Local profile"
 msgstr "Local profile"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Local provenance with production telemetry disabled for an individual workstation."
+msgstr "Local provenance with production telemetry disabled for an individual workstation."
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Local rotating journals on disk, capped by size and retention window."
+msgstr "Local rotating journals on disk, capped by size and retention window."
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Local rotating journals on the workstation with built-in retention and pruning."
+msgstr "Local rotating journals on the workstation with built-in retention and pruning."
+
 #: src/tauri/desktop-updater.ts
 msgid "Local runtime unavailable: {runtimeIssue}"
 msgstr "Local runtime unavailable: {runtimeIssue}"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Local write-ahead spool held until Flowcept confirms persistence."
+msgstr "Local write-ahead spool held until Flowcept confirms persistence."
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Local-only classifications"
+msgstr "Local-only classifications"
 
 #: src/components/clio/a2ui-artifact.tsx
 msgid "Locating this file on the connected service…"
@@ -24686,6 +25251,18 @@ msgstr "Locations list"
 #: src/components/clio/host-storage-settings.tsx
 msgid "Locations saved for new deployments."
 msgstr "Locations saved for new deployments."
+
+#: src/components/clio/settings-runtime.tsx
+msgid "Locked by organization policy"
+msgstr "Locked by organization policy"
+
+#: src/components/clio/policy-lock-badge.tsx
+msgid "Locked by policy"
+msgstr "Locked by policy"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Locked settings"
+msgstr "Locked settings"
 
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
@@ -24732,6 +25309,7 @@ msgstr "Logging in…"
 msgid "Logging out…"
 msgstr "Logging out…"
 
+#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/service-management-panel.tsx
 msgid "Logs"
 msgstr "Logs"
@@ -24829,6 +25407,10 @@ msgstr "Machine: {where}, agent {agent}, {status}. Switch or connect a machine"
 #: src/components/clio/machines/machines-menu.tsx
 msgid "Machines"
 msgstr "Machines"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "macOS MDM configuration profile"
+msgstr "macOS MDM configuration profile"
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Made by {by}, {age} ago. Opens this version in a tab."
@@ -24959,9 +25541,21 @@ msgstr "Manage SSH hosts"
 msgid "Managed"
 msgstr "Managed"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Managed by {org}"
+msgstr "Managed by {org}"
+
+#: src/components/clio/policy-lock-badge.tsx
+msgid "Managed by {policy}"
+msgstr "Managed by {policy}"
+
 #: src/components/clio/managed-service-form.tsx
 msgid "Managed by {product}"
 msgstr "Managed by {product}"
+
+#: src/components/clio/policy-lock-badge.tsx
+msgid "Managed by organization policy"
+msgstr "Managed by organization policy"
 
 #: src/components/clio/automations-explorer.tsx
 msgid "Manual"
@@ -25161,9 +25755,17 @@ msgstr "Maximize"
 msgid "Maximize canvas"
 msgstr "Maximize canvas"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Maximum iterations per turn"
+msgstr "Maximum iterations per turn"
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Maximum nesting depth"
 msgstr "Maximum nesting depth"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Maximum parallel subagents"
+msgstr "Maximum parallel subagents"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Maximum reserved or in-flight child model calls at each nesting level. Tools and waits release permits. Agent-specific inference limits may be lower."
@@ -25787,6 +26389,8 @@ msgstr "Messaging"
 msgid "Metadata"
 msgstr "Metadata"
 
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/resource-processing-presentation.ts
 msgid "Metadata only"
 msgstr "Metadata only"
@@ -25801,6 +26405,7 @@ msgid "Metric"
 msgstr "Metric"
 
 #: src/components/clio/a2ui-presentation.ts
+#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-operations.tsx
 msgid "Metrics"
 msgstr "Metrics"
@@ -25980,6 +26585,10 @@ msgstr "Model providers"
 msgid "Model providers and servers"
 msgstr "Model providers and servers"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Model providers approved under the current governance profile."
+msgstr "Model providers approved under the current governance profile."
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Model request timeout"
 msgstr "Model request timeout"
@@ -26035,6 +26644,7 @@ msgstr "Model: {modelText}, changed for this conversation"
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/infrastructure-topology.tsx
 #: src/components/clio/model-storage-locations.tsx
+#: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/settings-models.tsx
 #: src/lib/application-destinations.ts
 msgid "Models"
@@ -26470,6 +27080,15 @@ msgstr "National Data Platform"
 msgid "Native"
 msgstr "Native"
 
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Native {agent}"
+msgstr "Native {agent}"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Native provenance journals"
+msgstr "Native provenance journals"
+
 #: src/components/clio/map-initial-view.ts
 msgid "Natural Earth coarse land outline"
 msgstr "Natural Earth coarse land outline"
@@ -26875,6 +27494,7 @@ msgid "Newest entry"
 msgstr "Newest entry"
 
 #: src/components/clio/a2ui-steps.tsx
+#: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/school/school-overlay.tsx
 #: src/components/clio/source-files-browser.tsx
 #: src/components/clio/tool-operation-search.tsx
@@ -28404,6 +29024,7 @@ msgid "Nodes {first} to {last}"
 msgstr "Nodes {first} to {last}"
 
 #: src/components/clio/agent-tab-values.ts
+#: src/components/clio/policy-display-labels.ts
 msgid "None"
 msgstr "None"
 
@@ -28562,6 +29183,7 @@ msgstr "Not checked yet"
 msgid "Not checked: site unreachable"
 msgstr "Not checked: site unreachable"
 
+#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-about.tsx
 msgid "Not configured"
 msgstr "Not configured"
@@ -28831,6 +29453,7 @@ msgid "Not sent"
 msgstr "Not sent"
 
 #: src/components/clio/a2ui-choice-table.tsx
+#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/settings-runtime-control.tsx
 msgid "Not set"
@@ -29171,6 +29794,10 @@ msgstr "Nothing to offer yet."
 msgid "Nothing to remember"
 msgstr "Nothing to remember"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "nothing to remove"
+msgstr "nothing to remove"
+
 #: src/components/clio/memory-inbox.tsx
 msgid "Nothing to review"
 msgstr "Nothing to review"
@@ -29356,6 +29983,11 @@ msgstr "Off"
 msgctxt "search source state"
 msgid "Off"
 msgstr "Off"
+
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Off (local only)"
+msgstr "Off (local only)"
 
 #: src/components/clio/managed-service-access.tsx
 msgid "Off: {agent} protects it with a key it makes and sends for you."
@@ -30241,6 +30873,10 @@ msgstr "Open run in conversation"
 msgid "Open runs"
 msgstr "Open runs"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Open runtime settings"
+msgstr "Open runtime settings"
+
 #: src/components/ai-elements/sources.tsx
 msgid "Open saved artifact"
 msgstr "Open saved artifact"
@@ -30467,6 +31103,10 @@ msgstr "Open workspace resource"
 msgid "Open your folder in Google Drive, copy the address from your browser, and paste it here. A folder ID works too, and the My Drive address connects your whole Drive. The link does not change sharing."
 msgstr "Open your folder in Google Drive, copy the address from your browser, and paste it here. A folder ID works too, and the My Drive address connects your whole Drive. The link does not change sharing."
 
+#: src/components/clio/policy-display-labels.ts
+msgid "OpenAI"
+msgstr "OpenAI"
+
 #: src/components/clio/settings-model-server-details.tsx
 msgid "OpenAI-compatible server"
 msgstr "OpenAI-compatible server"
@@ -30644,6 +31284,26 @@ msgstr "Operating-system protection isn't set up; the agent still follows worksp
 msgid "Operation"
 msgstr "Operation"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Operational signals"
+msgstr "Operational signals"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Operational telemetry is always capped at metadata-only allow-listed scalars."
+msgstr "Operational telemetry is always capped at metadata-only allow-listed scalars."
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Opt-in diagnostic bundles and ready-to-paste attribution statements for publications."
+msgstr "Opt-in diagnostic bundles and ready-to-paste attribution statements for publications."
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Opt-in diagnostic upload to your organization Hub. Secrets, personal identifiers, and local home paths are stripped before you review and again on arrival."
+msgstr "Opt-in diagnostic upload to your organization Hub. Secrets, personal identifiers, and local home paths are stripped before you review and again on arrival."
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Opt-in sanitized case bundle (Redactor v2)"
+msgstr "Opt-in sanitized case bundle (Redactor v2)"
+
 #: src/components/clio/settings-fleet.tsx
 msgid "Optimize"
 msgstr "Optimize"
@@ -30690,6 +31350,10 @@ msgstr "Optional. Leave unchanged to use the service default."
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Optional. The source keeps its own name without one."
 msgstr "Optional. The source keeps its own name without one."
+
+#: src/components/clio/settings-report-problem.tsx
+msgid "Optionally redact and submit a sanitized diagnostic bundle to your organization Hub."
+msgstr "Optionally redact and submit a sanitized diagnostic bundle to your organization Hub."
 
 #: src/components/clio/a2ui-choice-picker.tsx
 #: src/components/clio/flow-run-parts.tsx
@@ -30743,12 +31407,46 @@ msgstr "Orbiting here moves every linked view, and they share one color scale."
 
 #: src/components/clio/model-picker-anchors.tsx
 #: src/components/clio/ndp-workflow-form.tsx
+#: src/components/clio/policy-wizard-dialog.tsx
 msgid "Organization"
 msgstr "Organization"
 
 #: src/components/clio/ndp-organization-filter.tsx
 msgid "Organization filter"
 msgstr "Organization filter"
+
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/settings-report-problem.tsx
+msgid "Organization Hub"
+msgstr "Organization Hub"
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Organization Hub address"
+msgstr "Organization Hub address"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Organization Hub management with locked redaction, sandbox, and approved provider rules."
+msgstr "Organization Hub management with locked redaction, sandbox, and approved provider rules."
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Organization Hub policy"
+msgstr "Organization Hub policy"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Organization name"
+msgstr "Organization name"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "organization policy"
+msgstr "organization policy"
+
+#: src/components/clio/settings-runtime.tsx
+msgid "Organization policy default"
+msgstr "Organization policy default"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Organization unit"
+msgstr "Organization unit"
 
 #: src/components/clio/model-download-search.tsx
 #: src/components/clio/ndp-endpoint-data.ts
@@ -30854,6 +31552,14 @@ msgstr "other tries"
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Otherwise, include this connection in a plugin and add it to selected agents."
 msgstr "Otherwise, include this connection in a plugin and add it to selected agents."
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "OTLP collector or Hub endpoint"
+msgstr "OTLP collector or Hub endpoint"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "OTLP spool cap (MB)"
+msgstr "OTLP spool cap (MB)"
 
 #: src/components/clio/connected-source-labels.ts
 msgid "Out of date"
@@ -31250,6 +31956,10 @@ msgstr "Paste access token"
 msgid "Paste as source after"
 msgstr "Paste as source after"
 
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Paste error messages or notes here. Emails, keys, tokens, and home paths are redacted in the preview below."
+msgstr "Paste error messages or notes here. Emails, keys, tokens, and home paths are redacted in the preview below."
+
 #: src/components/clio/a2ui-source-sign-in.tsx
 msgid "Paste the code or redirect URL"
 msgstr "Paste the code or redirect URL"
@@ -31438,6 +32148,10 @@ msgstr "Pending"
 msgid "Pending attachments"
 msgstr "Pending attachments"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Pending database check"
+msgstr "Pending database check"
+
 #: src/components/clio/ask-card.tsx
 msgid "Pending requests"
 msgstr "Pending requests"
@@ -31544,9 +32258,25 @@ msgstr "Permissions: {permissions}, changed for this conversation"
 msgid "Personal"
 msgstr "Personal"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Personal default"
+msgstr "Personal default"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Personal mode (no managed policy)"
+msgstr "Personal mode (no managed policy)"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Personal workstation"
+msgstr "Personal workstation"
+
 #: src/components/clio/model-inventory-row.tsx
 msgid "Phase"
 msgstr "Phase"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Phone numbers"
+msgstr "Phone numbers"
 
 #: src/lib/shortcuts/catalog.ts
 msgid "Pick"
@@ -31607,6 +32337,10 @@ msgstr "Picture unavailable: {alt}"
 #: src/components/clio/run-record.tsx
 msgid "Pilot"
 msgstr "Pilot"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Pilot ring"
+msgstr "Pilot ring"
 
 #: src/components/clio/session-management-menu.tsx
 #: src/components/clio/workbench-tab-row.tsx
@@ -31688,6 +32422,10 @@ msgstr "Pinned, in last request"
 #: src/components/clio/a2ui-layered-map.tsx
 msgid "Place a point"
 msgstr "Place a point"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Place at /etc/clio/policy.yaml on managed Linux workstations."
+msgstr "Place at /etc/clio/policy.yaml on managed Linux workstations."
 
 #: src/widget-gallery-demos.ts
 msgid "Place the base plate"
@@ -32065,6 +32803,22 @@ msgstr "Point to a message in the rail to see its title and context, then open i
 msgid "Policy"
 msgstr "Policy"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Policy {name} ({ring})"
+msgstr "Policy {name} ({ring})"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Policy and telemetry status refreshed."
+msgstr "Policy and telemetry status refreshed."
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Policy deployment pack compiled."
+msgstr "Policy deployment pack compiled."
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Policy name"
+msgstr "Policy name"
+
 #: src/components/clio/model-acquisition.tsx
 msgid "Popular text models on Hugging Face"
 msgstr "Popular text models on Hugging Face"
@@ -32137,6 +32891,10 @@ msgstr "Practice settings sections"
 #: src/components/clio/school/stages/side-panel-stage.tsx
 msgid "Practice side panel"
 msgstr "Practice side panel"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Preconfigured institutional governance profile."
+msgstr "Preconfigured institutional governance profile."
 
 #: src/components/clio/memory-presentation.ts
 msgid "Preferences"
@@ -32355,6 +33113,10 @@ msgstr "Preview"
 msgid "Preview {name}"
 msgstr "Preview {name}"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Preview & Export"
+msgstr "Preview & Export"
+
 #: src/components/clio/comments/file-comments.tsx
 msgid "Preview and comment"
 msgstr "Preview and comment"
@@ -32370,6 +33132,18 @@ msgstr "Preview needs the document runtime"
 #: src/components/clio/document-workspace.tsx
 msgid "Preview only"
 msgstr "Preview only"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Preview Redactor v2 counts and send a sanitized diagnostic bundle to your organization Hub."
+msgstr "Preview Redactor v2 counts and send a sanitized diagnostic bundle to your organization Hub."
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Preview runs Redactor v2 locally so you can verify every removed item before sending."
+msgstr "Preview runs Redactor v2 locally so you can verify every removed item before sending."
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Preview sanitized bundle"
+msgstr "Preview sanitized bundle"
 
 #: src/components/clio/composer-attachments.tsx
 #: src/components/clio/document-workspace.tsx
@@ -32513,6 +33287,10 @@ msgstr "Priority {rank}"
 msgid "Private broker profile path"
 msgstr "Private broker profile path"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Private keys"
+msgstr "Private keys"
+
 #: src/lib/extension-library-entries.ts
 msgid "Private local marketplace"
 msgstr "Private local marketplace"
@@ -32595,6 +33373,31 @@ msgstr "Product"
 #: src/components/clio/settings-about.tsx
 msgid "Product website"
 msgstr "Product website"
+
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Production telemetry"
+msgstr "Production telemetry"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Production telemetry (metadata only)"
+msgstr "Production telemetry (metadata only)"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Production telemetry is currently disabled; no spool to flush."
+msgstr "Production telemetry is currently disabled; no spool to flush."
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Production telemetry is strictly separate from provenance and capped at metadata (cost, tokens, cache hits, latency, and error counts). Prompts and code never leave the workstation."
+msgstr "Production telemetry is strictly separate from provenance and capped at metadata (cost, tokens, cache hits, latency, and error counts). Prompts and code never leave the workstation."
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Production telemetry: disabled (all operational records remain local)."
+msgstr "Production telemetry: disabled (all operational records remain local)."
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Production telemetry: metadata-only operational metrics (no prompts, outputs, or source code transmitted)."
+msgstr "Production telemetry: metadata-only operational metrics (no prompts, outputs, or source code transmitted)."
 
 #: src/components/clio/memory-presentation.ts
 #: src/components/clio/settings-profile.tsx
@@ -32898,6 +33701,7 @@ msgid "Protection has not been verified on this computer. Complete setup before 
 msgstr "Protection has not been verified on this computer. Complete setup before retrying commands."
 
 #: src/components/clio/service-management-facts.tsx
+#: src/components/clio/settings-telemetry-policy.tsx
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Provenance"
 msgstr "Provenance"
@@ -32905,6 +33709,10 @@ msgstr "Provenance"
 #: src/components/clio/science-log-panel.tsx
 msgid "Provenance & connections"
 msgstr "Provenance & connections"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Provenance & Telemetry"
+msgstr "Provenance & Telemetry"
 
 #: src/components/clio/provenance-connections.tsx
 msgid "Provenance connections"
@@ -32921,6 +33729,18 @@ msgstr "Provenance for {displayName}"
 #: src/components/clio/provenance-connections.tsx
 msgid "Provenance records"
 msgstr "Provenance records"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Provenance records semantic workflow steps and scientific artifact lineage locally or in an institutional provenance store."
+msgstr "Provenance records semantic workflow steps and scientific artifact lineage locally or in an institutional provenance store."
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Provenance tracking: {agentic} for agentic steps; {artifacts} for scientific artifacts."
+msgstr "Provenance tracking: {agentic} for agentic steps; {artifacts} for scientific artifacts."
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Provenance tracks semantic workflow steps, tool calls, and reasoning lineage. Choose one store exclusively."
+msgstr "Provenance tracks semantic workflow steps, tool calls, and reasoning lineage. Choose one store exclusively."
 
 #: src/components/clio/managed-service-identity.tsx
 msgid "Provenance verified"
@@ -33014,6 +33834,19 @@ msgstr "Providers and models column"
 msgid "Providers lists the local or cluster model servers you run and opens the model picker for cloud accounts. Everything here is scripted."
 msgstr "Providers lists the local or cluster model servers you run and opens the model picker for cloud accounts. Everything here is scripted."
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Prune rotated journals"
+msgstr "Prune rotated journals"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Pruning…"
+msgstr "Pruning…"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Pseudonymous cohort"
+msgstr "Pseudonymous cohort"
+
+#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/source-s3-fields.tsx
 msgid "Public"
 msgstr "Public"
@@ -33273,6 +34106,10 @@ msgstr "Queued"
 msgctxt "run state"
 msgid "Queued"
 msgstr "Queued"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Queued {queued} of {cap} MB, exported {exported}, failed {failed}"
+msgstr "Queued {queued} of {cap} MB, exported {exported}, failed {failed}"
 
 #: src/components/clio/mcp-app-surface.tsx
 msgid "Queued for the agent"
@@ -34065,6 +34902,10 @@ msgstr "Recall"
 msgid "Recall earlier messages, separate from saved memories. Retrieved text can add model usage; no background jobs."
 msgstr "Recall earlier messages, separate from saved memories. Retrieved text can add model usage; no background jobs."
 
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Receipt reference: {id}"
+msgstr "Receipt reference: {id}"
+
 #: src/components/clio/transcript-activity-summary.ts
 msgid "received a task notice"
 msgstr "received a task notice"
@@ -34181,9 +35022,14 @@ msgid "Recent turns kept verbatim"
 msgstr "Recent turns kept verbatim"
 
 #: src/components/clio/plan-decision-controls.tsx
+#: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/question-choice-card.tsx
 msgid "Recommended"
 msgstr "Recommended"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Recompile pack"
+msgstr "Recompile pack"
 
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Recompute this selection from its existing capture."
@@ -34370,6 +35216,31 @@ msgstr "Recovering recorded work"
 msgid "Recovery checkpoint {checkpoint}"
 msgstr "Recovery checkpoint {checkpoint}"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Redact institutional IDs"
+msgstr "Redact institutional IDs"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Redact local home paths"
+msgstr "Redact local home paths"
+
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Redacted provenance"
+msgstr "Redacted provenance"
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Redactor v2 sanitized sensitive fields"
+msgstr "Redactor v2 sanitized sensitive fields"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Redactor v2 stripped sensitive patterns"
+msgstr "Redactor v2 stripped sensitive patterns"
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Redactor v2 verified no sensitive patterns found"
+msgstr "Redactor v2 verified no sensitive patterns found"
+
 #: src/components/clio/provider-auth-panel.tsx
 msgid "Redirect URL or code"
 msgstr "Redirect URL or code"
@@ -34463,6 +35334,7 @@ msgstr "Reframe"
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/ndp-endpoint-browser.tsx
 #: src/components/clio/provider-panel-footer.tsx
+#: src/components/clio/settings-telemetry-policy.tsx
 msgid "Refresh"
 msgstr "Refresh"
 
@@ -34507,6 +35379,10 @@ msgstr "Refresh model catalogs"
 msgid "Refresh the reference and try again."
 msgstr "Refresh the reference and try again."
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Refresh wire preview"
+msgstr "Refresh wire preview"
+
 #: src/components/clio/provider-panel-footer.tsx
 msgid "Refresh: check connection, sign-in and models"
 msgstr "Refresh: check connection, sign-in and models"
@@ -34524,8 +35400,10 @@ msgid "Refreshing organizations…"
 msgstr "Refreshing organizations…"
 
 #: src/components/clio/ndp-source-picker.tsx
+#: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/refresh-button.tsx
 #: src/components/clio/service-management-panel.tsx
+#: src/components/clio/settings-telemetry-policy.tsx
 msgid "Refreshing…"
 msgstr "Refreshing…"
 
@@ -34914,6 +35792,10 @@ msgstr "Remote MCP servers expose tools running on a lab server, cluster login n
 msgid "Remote platform"
 msgstr "Remote platform"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Remote provenance ceiling"
+msgstr "Remote provenance ceiling"
+
 #: src/lib/school/tutorials/relay.ts
 msgid "Remote server connected"
 msgstr "Remote server connected"
@@ -35264,6 +36146,10 @@ msgstr "Removed"
 #: src/components/clio/agent-plugin-menu.tsx
 msgid "Removed (select to add back)"
 msgstr "Removed (select to add back)"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Removed {count} rotated journal files and reclaimed {size}."
+msgstr "Removed {count} rotated journal files and reclaimed {size}."
 
 #: src/components/clio/agent-composition-view.tsx
 #: src/components/clio/settings-connection.tsx
@@ -35789,6 +36675,20 @@ msgstr "Requesting…"
 msgid "Requests"
 msgstr "Requests"
 
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Require approved providers"
+msgstr "Require approved providers"
+
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Require sandbox execution"
+msgstr "Require sandbox execution"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Require workspace data classification"
+msgstr "Require workspace data classification"
+
 #: src/components/clio/tool-schema-section.tsx
 msgid "required"
 msgstr "required"
@@ -35813,6 +36713,10 @@ msgstr "Required by another plugin"
 #: src/components/clio/managed-service-form.tsx
 msgid "Required for this service."
 msgstr "Required for this service."
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Required rollout ring"
+msgstr "Required rollout ring"
 
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Requires"
@@ -35857,6 +36761,10 @@ msgstr "Research question & framing"
 #: src/components/clio/flow-run-parts.tsx
 msgid "Research was blocked"
 msgstr "Research was blocked"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "research-it@example.edu"
+msgstr "research-it@example.edu"
 
 #: src/components/clio/tool-operation-result.tsx
 msgid "Researcher"
@@ -36265,6 +37173,14 @@ msgstr "Restoring {target}"
 #: src/components/clio/local-setup-status.tsx
 msgid "Restoring your local workspace"
 msgstr "Restoring your local workspace"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Restrict hooks to organization-managed hooks only"
+msgstr "Restrict hooks to organization-managed hooks only"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Restricted research"
+msgstr "Restricted research"
 
 #: src/components/clio/memory-source.tsx
 msgid "Rests on a tool result: review before it applies"
@@ -36711,6 +37627,10 @@ msgstr "Review {file} and its plugin"
 msgid "Review action"
 msgstr "Review action"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Review active organization governance, locked settings, local provenance storage, and metadata-only production telemetry."
+msgstr "Review active organization governance, locked settings, local provenance storage, and metadata-only production telemetry."
+
 #: src/components/clio/source-review-panel.tsx
 #: src/components/clio/workbench-sources-list.tsx
 msgid "Review and publish"
@@ -36871,6 +37791,11 @@ msgstr "Risks"
 #: src/lib/model-facets.ts
 msgid "Role"
 msgstr "Role"
+
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Rollout ring"
+msgstr "Rollout ring"
 
 #: src/components/clio/science-log-model.ts
 msgid "root"
@@ -37376,6 +38301,10 @@ msgstr "Runs on: {label}, {status}"
 msgid "Runs open beside a conversation. Add a workspace first."
 msgstr "Runs open beside a conversation. Add a workspace first."
 
+#: src/components/clio/settings-report-problem.tsx
+msgid "Runs Redactor v2 locally so you can inspect every removed item before submitting."
+msgstr "Runs Redactor v2 locally so you can inspect every removed item before submitting."
+
 #: src/components/clio/settings-fleet.tsx
 msgid "Runs the read-only explore helper that searches files and data. A fast model keeps wide surveys quick."
 msgstr "Runs the read-only explore helper that searches files and data. A fast model keeps wide surveys quick."
@@ -37550,6 +38479,19 @@ msgstr "Sandbox off"
 #: src/components/clio/sandbox-boundary-notice.tsx
 msgid "Sandbox: {folders}"
 msgstr "Sandbox: {folders}"
+
+#: src/components/clio/settings-report-problem.tsx
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Sanitized case bundle"
+msgstr "Sanitized case bundle"
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Sanitized case bundle received by organization Hub."
+msgstr "Sanitized case bundle received by organization Hub."
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Sanitizing…"
+msgstr "Sanitizing…"
 
 #: src/components/clio/settings-schedule-time.ts
 msgid "Saturday"
@@ -38670,6 +39612,11 @@ msgstr "Searching..."
 msgid "Searching…"
 msgstr "Searching…"
 
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Seat identity mode"
+msgstr "Seat identity mode"
+
 #: src/widget-gallery-demos.ts
 msgid "Seat the M6 hex heads on the base and upright faces and torque evenly."
 msgstr "Seat the M6 hex heads on the base and upright faces and torque evenly."
@@ -38861,6 +39808,10 @@ msgstr "Select an entry to see it"
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "Select any agent node or link in the graph to inspect its prompt, result, and timing."
 msgstr "Select any agent node or link in the graph to inspect its prompt, result, and timing."
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Select at least one approved model provider in Step 2 before compiling this policy."
+msgstr "Select at least one approved model provider in Step 2 before compiling this policy."
 
 #: src/lib/health-messages.ts
 msgid "Select Check provider in Settings to confirm the sign-in."
@@ -39056,6 +40007,10 @@ msgstr "Selections list"
 #: src/widget-preview-app.tsx
 msgid "Selections travel between views of the same observations. Play the walkthrough, then try the map, curves, and table yourself."
 msgstr "Selections travel between views of the same observations. Play the walkthrough, then try the map, curves, and table yourself."
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Self-hosted OpenAI-compatible or vLLM endpoints inside your network."
+msgstr "Self-hosted OpenAI-compatible or vLLM endpoints inside your network."
 
 #: src/components/clio/child-conversation-followup.tsx
 #: src/components/clio/composer-submit-controls.tsx
@@ -39253,6 +40208,10 @@ msgstr "Sent to the agent as an instruction. Its system prompt updates at the ne
 #: src/components/clio/settings-schema-copy.ts
 msgid "Separate browser"
 msgstr "Separate browser"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Separate from provenance: tracks operational cost, tokens, cache hits, latency, and error counts. Always capped at metadata; prompts and code are never sent."
+msgstr "Separate from provenance: tracks operational cost, tokens, cache hits, latency, and error counts. Always capped at metadata; prompts and code are never sent."
 
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Separate values with commas"
@@ -39711,6 +40670,10 @@ msgstr "Settings file {name}"
 msgid "Settings file on {host}"
 msgstr "Settings file on {host}"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Settings locked by your organization cannot be changed locally; attempts to modify them are refused."
+msgstr "Settings locked by your organization cannot be changed locally; attempts to modify them are refused."
+
 #: src/routes/settings-page.tsx
 msgid "Settings page not found"
 msgstr "Settings page not found"
@@ -39855,6 +40818,10 @@ msgstr "Shipped with the service"
 #: src/components/clio/runtime-package-row.tsx
 msgid "Ships with {agent}. It is installed when this environment is first prepared."
 msgstr "Ships with {agentNameType, select, common {the agent} other {{agent}}}. It is installed when this environment is first prepared."
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Short description of the issue or workflow"
+msgstr "Short description of the issue or workflow"
 
 #: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/composer-queue.tsx
@@ -40718,6 +41685,10 @@ msgstr "Sign-in stays private. The agent receives status and approved source ref
 msgid "sign-in tokens and API keys"
 msgstr "sign-in tokens and API keys"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Signals and identity"
+msgstr "Signals and identity"
+
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/connector-need-rows.tsx
@@ -40750,6 +41721,10 @@ msgstr "Signed in to GitHub."
 msgid "Signed in to Obsidian, client {version}"
 msgstr "Signed in to Obsidian, client {version}"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Signed JSON envelope served by {agent} Hub to enrolled seats."
+msgstr "Signed JSON envelope served by {agent} Hub to enrolled seats."
+
 #: src/components/clio/settings-data-sources.tsx
 msgid "Signed out"
 msgstr "Signed out"
@@ -40767,6 +41742,14 @@ msgstr "Signing out…"
 #: src/components/clio/job-card.tsx
 msgid "Since"
 msgstr "Since"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Single active provider for scientific artifact lineage."
+msgstr "Single active provider for scientific artifact lineage."
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Single active store for agentic step lineage."
+msgstr "Single active store for agentic step lineage."
 
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/job-card.tsx
@@ -41160,6 +42143,10 @@ msgstr "Source file"
 msgid "Source file: {file}"
 msgstr "Source file: {file}"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Source file: {path}"
+msgstr "Source file: {path}"
+
 #: src/components/clio/source-files-browser.tsx
 msgid "Source files"
 msgstr "Source files"
@@ -41263,6 +42250,10 @@ msgstr "Spending: {policy}"
 #: src/components/clio/session-usage-readout.tsx
 msgid "Spent here, including delegated work"
 msgstr "Spent here, including delegated work"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Spool retention (days)"
+msgstr "Spool retention (days)"
 
 #: src/hooks/use-spotter-quarantine.tsx
 msgid "SPOTTER detected a danger"
@@ -42327,6 +43318,10 @@ msgstr "Strength"
 msgid "Strict"
 msgstr "Strict"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Strict sandbox and local-only classification guardrails for national laboratory environments."
+msgstr "Strict sandbox and local-only classification guardrails for national laboratory environments."
+
 #: src/lib/shortcuts/catalog.ts
 msgid "Strip icon by position"
 msgstr "Strip icon by position"
@@ -42475,9 +43470,22 @@ msgstr "Submission response"
 msgid "Submit"
 msgstr "Submit"
 
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Submit a sanitized case bundle"
+msgstr "Submit a sanitized case bundle"
+
 #: src/components/clio/question-bundle-response.tsx
 msgid "Submit all answers"
 msgstr "Submit all answers"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Submit case bundle"
+msgstr "Submit case bundle"
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+#: src/components/clio/settings-report-problem.tsx
+msgid "Submit sanitized bundle"
+msgstr "Submit sanitized bundle"
 
 #: src/components/clio/question-form-shapes.ts
 msgid "Submits to the {queue} queue on {allocation}."
@@ -42516,6 +43524,10 @@ msgstr "Submitted"
 #: src/components/clio/job-card.tsx
 msgid "Submitted, waiting for the scheduler"
 msgstr "Submitted, waiting for the scheduler"
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Submitting…"
+msgstr "Submitting…"
 
 #: src/lib/fleet-usage.ts
 msgid "Subscription"
@@ -42635,6 +43647,14 @@ msgstr "Superseded by your next message"
 #: src/components/clio/session-behavior-options.ts
 msgid "Supervised review"
 msgstr "Supervised review"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Support and attribution"
+msgstr "Support and attribution"
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Support case bundle"
+msgstr "Support case bundle"
 
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
@@ -43038,6 +44058,51 @@ msgstr "Technical details for task {title}"
 msgid "Technical details: <0>{0}</0>"
 msgstr "Technical details: <0>{0}</0>"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+#: src/lib/application-destinations.ts
+msgid "Telemetry and policy"
+msgstr "Telemetry and policy"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Telemetry and policy status unavailable."
+msgstr "Telemetry and policy status unavailable."
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Telemetry collector endpoint"
+msgstr "Telemetry collector endpoint"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Telemetry privacy cap"
+msgstr "Telemetry privacy cap"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Telemetry privacy tier"
+msgstr "Telemetry privacy tier"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Telemetry signals"
+msgstr "Telemetry signals"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Telemetry signals defaulted to Metrics and Logs to avoid step-span overlap with Flowcept. Local spool segments are kept until Flowcept confirms database persistence."
+msgstr "Telemetry signals defaulted to Metrics and Logs to avoid step-span overlap with Flowcept. Local spool segments are kept until Flowcept confirms database persistence."
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Telemetry spool"
+msgstr "Telemetry spool"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Telemetry spool cap"
+msgstr "Telemetry spool cap"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Telemetry spool retention"
+msgstr "Telemetry spool retention"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Telemetry status"
+msgstr "Telemetry status"
+
 #: src/components/clio/plugin-change-dialog.tsx
 msgid "Tells the agent now; the prompt changes at the next compaction. Added tools are announced, not listed; removed plugins stay visible to the agent until then."
 msgstr "Tells the agent now; the prompt changes at the next compaction. Added tools are announced, not listed; removed plugins stay visible to the agent until then."
@@ -43089,6 +44154,7 @@ msgctxt "verb: test the connection"
 msgid "Test"
 msgstr "Test"
 
+#: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Test connection"
 msgstr "Test connection"
@@ -43097,6 +44163,7 @@ msgstr "Test connection"
 msgid "Testing connection…"
 msgstr "Testing connection…"
 
+#: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Testing…"
 msgstr "Testing…"
@@ -46439,6 +47506,10 @@ msgstr "This session has not recorded an effective {agentNameType, select, commo
 msgid "This session is not part of a study"
 msgstr "This session is not part of a study"
 
+#: src/components/clio/settings-runtime.tsx
+msgid "This setting is locked by your organization's policy and cannot be changed locally."
+msgstr "This setting is locked by your organization's policy and cannot be changed locally."
+
 #: src/components/clio/connected-data-setup-link.tsx
 msgid "This setup belongs to a different {agent}. Reconnect to the original host."
 msgstr "This setup belongs to a different {agentNameType, select, common {agent} other {{agent}}}. Reconnect to the original host."
@@ -47239,6 +48310,10 @@ msgstr "Trace upload, processing, and model delivery"
 msgid "Trace what produced this"
 msgstr "Trace what produced this"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Traces"
+msgstr "Traces"
+
 #: src/components/clio/science-log-tab.tsx
 msgid "Tracing thread:"
 msgstr "Tracing thread:"
@@ -47250,6 +48325,10 @@ msgstr "Track artifact lineage."
 #: src/components/clio/use-source-tracking-session.tsx
 msgid "Track work in"
 msgstr "Track work in"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Tracks dataset lineage, generated files, and model outputs. Choose one provider exclusively."
+msgstr "Tracks dataset lineage, generated files, and model outputs. Choose one provider exclusively."
 
 #: src/lib/model-capability-tags.ts
 msgid "Transcriber"
@@ -47911,6 +48990,10 @@ msgstr "Uninstalled {name}"
 msgid "units {unit}"
 msgstr "units {unit}"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "University pilot governance with metadata-only telemetry and institution-selected model providers."
+msgstr "University pilot governance with metadata-only telemetry and institution-selected model providers."
+
 #: src/components/clio/observability-provenance.tsx
 #: src/components/clio/tool-result-primitives.tsx
 #: src/components/clio/workbench-activity-model.ts
@@ -48053,6 +49136,7 @@ msgstr "Unpin from Core"
 msgid "Unpriced (no price stated)"
 msgstr "Unpriced (no price stated)"
 
+#: src/components/clio/policy-display-labels.ts
 #: src/lib/provider-availability.ts
 msgid "Unreachable"
 msgstr "Unreachable"
@@ -48594,6 +49678,10 @@ msgstr "URL"
 msgid "URL consent request"
 msgstr "URL consent request"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "URL credentials"
+msgstr "URL credentials"
+
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "URLs cannot contain spaces."
 msgstr "URLs cannot contain spaces."
@@ -48897,6 +49985,10 @@ msgstr "User message"
 #: src/components/clio/context-canvas-panel.tsx
 msgid "User request"
 msgstr "User request"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "User-selected providers"
+msgstr "User-selected providers"
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Username"
@@ -49895,6 +50987,10 @@ msgstr "What happened"
 msgid "What happened, in order ({count})"
 msgstr "What happened, in order ({count})"
 
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "What happened?"
+msgstr "What happened?"
+
 #: src/components/clio/connector-plugin-contents.tsx
 msgid "What it brings"
 msgstr "What it brings"
@@ -50077,6 +51173,10 @@ msgstr "where it was asked"
 msgid "where it was proposed"
 msgstr "where it was proposed"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Where should production telemetry and spool limits point?"
+msgstr "Where should production telemetry and spool limits point?"
+
 #: src/components/clio/settings-connection.tsx
 msgid "Where this app reaches {agent}. It reconnects to the last address when it opens."
 msgstr "Where this app reaches {agentNameType, select, common {the agent} other {{agent}}}. It reconnects to the last address when it opens."
@@ -50097,9 +51197,25 @@ msgstr "Whether the agent runs this tool without asking in {mode}. Choose a valu
 msgid "Which browser"
 msgstr "Which browser"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Which governance preset should you start from?"
+msgstr "Which governance preset should you start from?"
+
 #: src/components/clio/offer-list-row.tsx
 msgid "Which installed plugins and connectors can be suggested when a conversation needs them."
 msgstr "Which installed plugins and connectors can be suggested when a conversation needs them."
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Which model providers are approved for your institution?"
+msgstr "Which model providers are approved for your institution?"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Which provider should track scientific artifacts?"
+msgstr "Which provider should track scientific artifacts?"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Which store should record agentic provenance?"
+msgstr "Which store should record agentic provenance?"
 
 #: src/components/clio/attention-center.tsx
 msgid "While you were away"
@@ -50199,6 +51315,10 @@ msgstr "Window"
 msgctxt "menu bar"
 msgid "Window"
 msgstr "Window"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Windows Group Policy registry"
+msgstr "Windows Group Policy registry"
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Windows PowerShell"
@@ -50422,6 +51542,10 @@ msgstr "Workspace canvas"
 #: src/routes/workspace-page.tsx
 msgid "Workspace canvas loading"
 msgstr "Workspace canvas loading"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Workspace classification"
+msgstr "Workspace classification"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "Workspace configuration"
