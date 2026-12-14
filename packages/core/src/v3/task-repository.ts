@@ -24,6 +24,7 @@ export const taskSnapshotSchema = z.object({
     parent_handle: z.string().nullable(),
   }),
   label: z.string(),
+  wake_trigger: z.string().nullable().optional(),
   description: z.string().nullable(),
   description_missing: z.boolean(),
   description_reference: coreReferenceSchema.nullable(),

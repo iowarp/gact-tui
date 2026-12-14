@@ -18,6 +18,7 @@ export interface AgentTaskRecord {
   expert_id: string;
   run_index: number;
   run_label: string;
+  wake_trigger?: string;
   /** Effective status supplied by the conversation owner. */
   status: string;
   /** Finer live state while running (e.g. `waiting` for a standing watcher between checks). */
@@ -38,6 +39,7 @@ export const agentTaskRecordSchema = z
     agent_ref: z.record(z.unknown()).nullish(),
     run_index: z.number().int().nonnegative().nullish(),
     run_label: z.string().nullish(),
+    wake_trigger: z.string().nullish(),
     status: z.string().nullish(),
     live_state: z.string().nullish(),
     error_reason: z.string().nullish(),
@@ -56,6 +58,7 @@ export const agentTaskRecordSchema = z
       expert_id: typeof task.agent_ref?.expert_id === 'string' ? task.agent_ref.expert_id : '',
       run_index: task.run_index ?? 0,
       run_label: task.run_label ?? '',
+      ...(task.wake_trigger ? { wake_trigger: task.wake_trigger } : {}),
       status: task.status ?? '',
       live_state: task.live_state ?? '',
       error_reason: task.error_reason ?? '',

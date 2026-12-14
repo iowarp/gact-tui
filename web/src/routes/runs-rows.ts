@@ -417,6 +417,11 @@ function runName(run: TaskSnapshot, targetSession?: Session): string {
     return t`Automation`;
   }
   if (run.kind === 'Session') {
+    const wake = run.wake_trigger?.trim();
+    if (wake && !isGenericOrRawSessionLabel(wake)) {
+      const firstLine = stripInlineMarkdown(wake.split(/\r?\n/u)[0]?.trim() || wake);
+      return truncate(firstLine, 80);
+    }
     const prompt = run.description_missing ? undefined : run.description?.trim();
     if (prompt && !isGenericOrRawSessionLabel(prompt)) {
       const firstLine = stripInlineMarkdown(prompt.split(/\r?\n/u)[0]?.trim() || prompt);
