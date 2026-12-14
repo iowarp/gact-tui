@@ -193,6 +193,10 @@ export const operationalRunSchema = z.object({
   }),
 });
 
+export const conversationModeSchema = forwardCompatibleEnum(['science', 'coding']);
+
+export type ConversationMode = z.infer<typeof conversationModeSchema>;
+
 export const sessionSchema = z.object({
   id: z.string(),
   workspace_id: z.string(),
@@ -223,6 +227,7 @@ export const sessionSchema = z.object({
   agent_id: z.string().optional(),
   metadata: z.record(z.string(), z.unknown()).optional(),
   mode: forwardCompatibleEnum(['plan', 'edit', 'architect']).default('edit'),
+  conversation_mode: conversationModeSchema.default('science'),
   edit_mode: forwardCompatibleEnum(['diff', 'whole', 'patch']).default('diff'),
   routing_mode: forwardCompatibleEnum(['auto', 'chat', 'experts', 'reasoning_only']).default(
     'auto',
@@ -254,6 +259,7 @@ export const sessionDefaultsSchema = z.object({
     .nullish()
     .transform((value) => value ?? undefined),
   mode: forwardCompatibleEnum(['plan', 'edit', 'architect']).default('edit'),
+  conversation_mode: conversationModeSchema.default('science'),
   edit_mode: forwardCompatibleEnum(['diff', 'whole', 'patch']).default('diff'),
   routing_mode: forwardCompatibleEnum(['auto', 'chat', 'experts', 'reasoning_only']).default(
     'auto',
@@ -453,6 +459,30 @@ export const mcpServerPreparationSchema = z.object({
   elapsed_s: z.number().nonnegative().optional(),
 });
 
+/** A stdio server's run log (`McpServerStderrLog`); absent until this agent has started it. */
+export const mcpServerLogRunSchema = z.object({
+  run_id: z.string(),
+  bytes: z.number().nonnegative().default(0),
+  started_at: z.string().default(''),
+  modified_at: z.string().default(''),
+  current: z.boolean().default(false),
+});
+
+export const mcpServerLogRunsSchema = z.object({
+  server: z.string(),
+  current_run_id: z.string().default(''),
+  runs: z.array(mcpServerLogRunSchema).default([]),
+});
+
+export const mcpServerStderrLogSchema = z.object({
+  path: z.string(),
+  tail: z.string().default(''),
+  bytes: z.number().nonnegative().default(0),
+  truncated: z.boolean().default(false),
+  run_id: z.string().optional().catch(undefined),
+  runs: z.array(mcpServerLogRunSchema).optional().catch(undefined),
+});
+
 export const mcpServerDefinitionSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -471,6 +501,7 @@ export const mcpServerDefinitionSchema = z.object({
   agent_ref: z.string().optional(),
   session_id: z.string().optional(),
   spec: z.record(z.string(), z.unknown()).default({}),
+  stderr_log: mcpServerStderrLogSchema.optional().catch(undefined),
 });
 
 export const promptProfileDefinitionSchema = z.object({
@@ -830,6 +861,7 @@ export const infrastructureDependencySchema = z.object({
   reason: z.string().optional(),
   retry_in_ms: z.number().int().nonnegative().optional(),
   tool_count: z.number().int().nonnegative().optional(),
+  background: z.boolean().optional(),
 });
 
 export const scopeSchema = z.object({

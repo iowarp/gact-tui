@@ -7,6 +7,7 @@ import type {
 import type { ElkExtendedEdge, ElkNode, ElkPoint } from 'elkjs/lib/elk-api';
 import { vocab } from '@/lib/brand-vocabulary';
 import { formatBytes } from '@/lib/format';
+import { formatCompactRelativeTime } from '@/lib/relative-time';
 import { plural, t, ph } from '@lingui/core/macro';
 
 export type LineageNodeKind = 'file' | 'action' | 'gap' | 'self';
@@ -78,15 +79,10 @@ const MARGIN = LINEAGE_MARGIN;
 
 const OK_STATES = new Set(['ok', 'success', 'succeeded', 'completed', 'done']);
 
-/** "40m", "2h", "3d": the age a node can show in its short line. */
+/** "40m", "2h", "Tue": the age a node can show in its short line. */
 export function shortAge(iso: string | undefined, now = Date.now()): string {
-  const at = iso ? Date.parse(iso) : Number.NaN;
-  if (Number.isNaN(at)) return '';
-  const minutes = Math.max(0, Math.round((now - at) / 60_000));
-  if (minutes < 1) return 'now';
-  if (minutes < 60) return `${minutes}m`;
-  const hours = Math.round(minutes / 60);
-  return hours < 48 ? `${hours}h` : `${Math.round(hours / 24)}d`;
+  if (!iso || Number.isNaN(Date.parse(iso))) return '';
+  return formatCompactRelativeTime(iso, now);
 }
 
 /** How far a layout spreads into its pane. The default is the compact drawing. */

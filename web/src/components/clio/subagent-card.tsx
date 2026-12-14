@@ -8,7 +8,7 @@ import { formatDuration } from '@/lib/format';
 import { getChildAgentAssignment } from './child-agent-presentation';
 import { clioStatusLabel } from './status';
 import { SubagentModel } from './subagent-model';
-import { useTranscriptDisclosure } from './transcript-disclosure-context';
+import { useActivityReveal, useTranscriptDisclosure } from './transcript-disclosure-context';
 import { BoundedResult } from './bounded-result';
 import { GroundedMessageResponse } from './grounded-message-response';
 import { useTranscriptPreviewLines } from '@/providers/appearance-provider';
@@ -218,7 +218,14 @@ export function ClioDelegateRow({
   onOpen?: OpenSubagent;
   disclosureKey?: string;
 }) {
-  const [open, setOpen] = useTranscriptDisclosure(disclosureKey);
+  const activityReveal = useActivityReveal();
+  const containsReveal = Boolean(
+    activityReveal &&
+      subagent &&
+      (activityReveal.ids.has(subagent.id) ||
+        Boolean(subagent.child_session_id && activityReveal.sessionIds.has(subagent.child_session_id))),
+  );
+  const [open, setOpen] = useTranscriptDisclosure(disclosureKey, false, containsReveal);
   const [details, setDetails] = useState(false);
   const runState = state ?? subagent?.state ?? 'running';
   const tone = delegateTone(runState);

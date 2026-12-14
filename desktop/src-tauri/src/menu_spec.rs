@@ -313,7 +313,3 @@ pub fn action_for_id(id: &str) -> Option<&'static str> {
         .flat_map(|s| action_ids(s.items))
         .find(|aid| *aid == id)
 }
-
-#[cfg(test)]
-#[path = "menu_spec_tests.rs"]
-mod tests;

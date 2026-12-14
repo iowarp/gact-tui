@@ -39,7 +39,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { dirname, resolve } from 'node:path';
+import { dirname, isAbsolute, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { resolveBrandConfig } from '../../branding/brand-config.mjs';
@@ -115,9 +115,53 @@ function readJson(path) {
   return JSON.parse(readFileSync(path, 'utf8'));
 }
 
+// The config fields that name a file the bundler reads. Tauri resolves a relative
+// one against desktop/src-tauri, never against the overlay that declared it.
+const OVERLAY_ASSET_FIELDS = [
+  ['bundle', 'icon'],
+  ['bundle', 'licenseFile'],
+  ['bundle', 'windows', 'nsis', 'headerImage'],
+  ['bundle', 'windows', 'nsis', 'sidebarImage'],
+  ['bundle', 'windows', 'nsis', 'installerIcon'],
+  ['bundle', 'windows', 'nsis', 'installerHooks'],
+  ['bundle', 'windows', 'wix', 'bannerPath'],
+  ['bundle', 'windows', 'wix', 'dialogImagePath'],
+  ['bundle', 'macOS', 'dmg', 'background'],
+];
+
+/**
+ * Point an overlay's relative asset paths at the files beside it.
+ *
+ * A brand overlay lives in its own branding root with its art next to it
+ * ("installer/header.bmp"). Handed to Tauri as written, those paths resolve
+ * against src-tauri, so a local build failed unless someone copied the art in
+ * first, while CI copied it. A relative path whose file exists beside the overlay
+ * becomes that absolute path; anything else is left for Tauri to resolve as before.
+ */
+export function rebaseOverlayAssets(overlay, overlayDir) {
+  if (resolve(overlayDir) === tauriDir) return overlay;
+  const rebase = (value) => {
+    if (typeof value !== 'string' || !value || isAbsolute(value)) return value;
+    const local = resolve(overlayDir, value);
+    return existsSync(local) ? local : value;
+  };
+  const result = structuredClone(overlay);
+  for (const field of OVERLAY_ASSET_FIELDS) {
+    const parent = field.slice(0, -1).reduce((node, key) => node?.[key], result);
+    const key = field.at(-1);
+    if (!parent || typeof parent !== 'object' || !(key in parent)) continue;
+    parent[key] = Array.isArray(parent[key]) ? parent[key].map(rebase) : rebase(parent[key]);
+  }
+  return result;
+}
+
 /** Merge an ordered list of overlay files (each read fresh) into one object. */
 export function mergeOverlayPaths(paths) {
-  return paths.reduce((current, path) => mergeConfig(current, readJson(path)), {});
+  return paths.reduce(
+    (current, path) =>
+      mergeConfig(current, rebaseOverlayAssets(readJson(path), dirname(resolve(path)))),
+    {},
+  );
 }
 
 export function materializeMergedOverlay(paths, outputPath) {
@@ -270,9 +314,11 @@ function main(argv) {
   const overlays = resolveOverlayPaths({ extraOverlayPaths, platform: process.platform });
   signBundledRuntime(tauriArgs, overlays);
   let configArgs = [];
-  if (overlays.length === 1) {
+  // One overlay that lives in src-tauri is passed through as written; any
+  // other chain is merged so each overlay's asset paths point at its own files.
+  if (overlays.length === 1 && dirname(overlays[0]) === tauriDir) {
     configArgs = ['--config', overlays[0]];
-  } else if (overlays.length > 1) {
+  } else if (overlays.length > 0) {
     const generated = materializeMergedOverlay(
       overlays,
       resolve(tauriDir, 'gen', 'tauri-brand-merged.conf.json'),

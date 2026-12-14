@@ -2,7 +2,7 @@
   "name": "Agent Workspace",
   "wordmark": "Workspace",
   "agentName": "Agent",
-  "tagline": "A product-neutral agent workspace",
+  "tagline": "",
   "markGlyph": "W",
   "landing": {
     "eyebrow": "Agent Workspace",
@@ -20,9 +20,13 @@
   "desktopReleaseUrl": "https://github.com/iowarp/gact-tui/releases",
   "agentReleaseUrl": "https://github.com/iowarp/gact-tui/releases",
   "locales": {
+    "en": {
+      "agentNameType": "common"
+    },
     "es": {
       "wordmark": "Espacio de trabajo",
-      "tagline": "Un espacio de trabajo para agentes, sin marca de producto",
+      "agentName": "Agente",
+      "agentNameType": "common",
       "landing": {
         "eyebrow": "Espacio de trabajo para agentes",
         "headline": "Tu trabajo con agentes, en un solo lugar.",
@@ -34,7 +38,7 @@
     },
     "ja": {
       "wordmark": "ワークスペース",
-      "tagline": "製品ブランドに依存しないエージェントワークスペース",
+      "agentName": "エージェント",
       "landing": {
         "eyebrow": "エージェントワークスペース",
         "headline": "エージェントとの作業を、ひとつの場所に。",
@@ -46,7 +50,8 @@
     },
     "el": {
       "wordmark": "Χώρος εργασίας",
-      "tagline": "Ένας ουδέτερος χώρος εργασίας για πράκτορες",
+      "agentName": "Πράκτορας",
+      "agentNameType": "common",
       "landing": {
         "eyebrow": "Χώρος εργασίας πρακτόρων",
         "headline": "Η δουλειά σας με πράκτορες, σε ένα σημείο.",

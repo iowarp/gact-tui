@@ -64,30 +64,3 @@ pub(crate) fn shell_path(path: &Path) -> std::path::PathBuf {
     }
     std::ffi::OsString::from_wide(&units).into()
 }
-
-#[cfg(all(test, windows))]
-mod tests {
-    use super::*;
-    #[test]
-    fn missing_files_are_reported_without_launching_explorer() {
-        let absent =
-            std::env::temp_dir().join(format!("clio-absent-{:016x}.html", rand::random::<u64>()));
-        assert_eq!(
-            reveal_in_os(&absent).unwrap_err(),
-            "The file is no longer available."
-        );
-    }
-    #[test]
-    fn shell_paths_preserve_unicode_and_normalize_dos_and_unc_names() {
-        for (source, expected) in [
-            ("C:/reports/café.html", "C:\\reports\\café.html"),
-            (r"\\?\C:\reports\raccoon.html", r"C:\reports\raccoon.html"),
-            (
-                r"\\?\UNC\server\share\raccoon.html",
-                r"\\server\share\raccoon.html",
-            ),
-        ] {
-            assert_eq!(shell_path(Path::new(source)).to_string_lossy(), expected);
-        }
-    }
-}

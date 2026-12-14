@@ -193,7 +193,7 @@ export function WebSearchSettings() {
             title={t`This service doesn’t offer web search settings.`}
           />
         ) : (
-          <div title={view.error?.message}>
+          <div data-hint={view.error?.message}>
             <StateView
               action={{ label: t`Retry`, onClick: () => void view.refetch() }}
               kind="error"
@@ -387,6 +387,7 @@ export function WebSearchSettings() {
                 error={errors.service_url}
                 id="web-search-service-url"
                 onSave={(value) => patch({ service_url: value }, 'service_url')}
+                // i18n-ignore: an example value in the field's own syntax, not words
                 placeholder="https://search.example.org"
                 saving={update.isPending && update.variables?.area === 'service_url'}
                 title={t`Search service address`}

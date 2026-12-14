@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type {
+  ClosedViewRecord,
   McpAppCall,
   McpAppDescriptor,
   McpAppDisplayMode,
@@ -14,6 +15,7 @@ import type {
   FileViewFile,
 } from './mcp-app-domain.js';
 import { InteractionRepository } from './interaction-repository.js';
+import { readBytesPath } from './artifact-custody.js';
 import { decodeMcpAppReopen, type McpAppReopenResult } from './mcp-app-reopen.js';
 import { requestViewCall } from './view-call-pending.js';
 
@@ -71,6 +73,84 @@ const appToolsAcknowledgementSchema = z.object({
 });
 const serverToolsSchema = z.array(z.string()).default([]);
 
+const closedViewReasonSchema = z
+  .enum(['run_ended', 'server_stopped', 'replaced', 'expired', 'closed'])
+  .catch('closed');
+
+export const closedViewFrameSchema = z.object({
+  frame_id: z.string(),
+  index: z.number().int().nonnegative().default(0),
+  captured_at: z.string().default(''),
+  mime_type: z.string().default('image/png'),
+  width: z.number().int().positive().nullable().optional(),
+  height: z.number().int().positive().nullable().optional(),
+  bytes: z.number().int().nonnegative().nullable().optional(),
+  source: z.string().optional(),
+  url: z.string(),
+});
+
+const closedViewSupportingFileSchema = z.object({
+  path: z.string(),
+  label: z
+    .string()
+    .nullish()
+    .transform((value) => value ?? ''),
+});
+
+export const closedViewRecordSchema = z.object({
+  app_instance_id: z.string().default(''),
+  service_name: z.string().default(''),
+  tool_name: z.string().default(''),
+  label: z.string().default(''),
+  site: z
+    .string()
+    .nullish()
+    .transform((value) => value ?? ''),
+  data_paths: z.array(z.string()).default([]),
+  supporting_files: z.array(closedViewSupportingFileSchema).default([]),
+  view_details: z.record(z.string(), z.string()).default({}),
+  run_id: z
+    .string()
+    .nullish()
+    .transform((value) => value ?? ''),
+  reason: closedViewReasonSchema,
+  reason_code: z.string().default('mcp_app_closed'),
+  message: z.string().default(''),
+  can_reopen: z.boolean().optional(),
+  closed_at: z.string().default(''),
+  frames: z.array(closedViewFrameSchema).default([]),
+  last_frame: closedViewFrameSchema.nullable().default(null),
+  frames_cap: z.number().int().nonnegative().optional(),
+  frames_dropped: z.number().int().nonnegative().optional(),
+});
+
+const closedViewEnvelopeSchema = z.object({
+  closed_view: closedViewRecordSchema,
+});
+
+/**
+ * Extract a typed `ClosedViewRecord` from an error's `details` payload
+ * (`{ closed_view: ... }`), an SSE event payload, or a raw record object.
+ */
+export function extractClosedViewRecord(value: unknown): ClosedViewRecord | undefined {
+  if (!value || typeof value !== 'object') return undefined;
+  const candidate =
+    'closed_view' in value ? (value as { closed_view?: unknown }).closed_view : value;
+  if (!candidate || typeof candidate !== 'object') return undefined;
+  // Require at least one defining closed-view field so unrelated error details don't match.
+  const rec = candidate as Record<string, unknown>;
+  if (
+    typeof rec.reason !== 'string' &&
+    typeof rec.reason_code !== 'string' &&
+    typeof rec.service_name !== 'string' &&
+    typeof rec.app_instance_id !== 'string'
+  ) {
+    return undefined;
+  }
+  const parsed = closedViewRecordSchema.safeParse(candidate);
+  return parsed.success ? parsed.data : undefined;
+}
+
 function appPath(identity: McpAppIdentity, suffix = ''): string {
   const session = encodeURIComponent(identity.sessionId);
   const app = encodeURIComponent(identity.appInstanceId);
@@ -94,6 +174,24 @@ export class McpAppRepository extends InteractionRepository {
       decode: (value) => descriptorSchema.parse(value),
       signal,
     });
+  }
+
+  /** Read the typed closed-view record (and kept frames) for an ended MCP App view. */
+  public closedMcpApp(
+    identity: McpAppIdentity,
+    signal?: AbortSignal,
+  ): Promise<ClosedViewRecord> {
+    return this.transport.request({
+      method: 'GET',
+      path: appPath(identity, '/closed'),
+      decode: (value) => closedViewEnvelopeSchema.parse(value).closed_view,
+      signal,
+    });
+  }
+
+  /** Fetch one kept frame's bytes through the authenticated session transport. */
+  public closedMcpAppFrameBytes(url: string, signal?: AbortSignal): Promise<Uint8Array> {
+    return readBytesPath(this.transport, url, signal);
   }
 
   public callMcpAppTool(

@@ -41,6 +41,7 @@ import { useWaitingViewLook } from './mcp-app-look-waiting';
 import { ViewLookWaiting } from './mcp-app-look-waiting-notice';
 import { withPermissionDecision } from './agent-answer-domain';
 import { ActivityInfoButton } from './activity-row';
+import { useActivityReveal, useTranscriptDisclosure } from './transcript-disclosure-context';
 import { TechnicalDetailsLink, ToolTechnicalDetailsDialog } from './tool-technical-details';
 import { useToolTiming } from './use-tool-duration';
 import { sandboxBoundary } from './sandbox-boundary';
@@ -68,8 +69,8 @@ import { ToolOperationResult } from './tool-operation-result';
 import {
   ToolCallArguments,
   ToolEmptyResult,
-  toolCallShowsCommand,
 } from './tool-call-details';
+import { toolCallShowsCommand } from './tool-call-details-model';
 import { operationInput, operationOutput } from './tool-operation-data';
 import { withOperationOutcome } from './tool-operation-outcome';
 import { ToolJobCards } from './tool-job-cards';
@@ -123,11 +124,21 @@ export function ClioToolInvocation({
   }, [open]);
   // A script's call starts closed wherever it first paints: it may mount as a lone row
   // before its script's row claims it, and must not flash its result open on the way.
-  const [resultOpen, setResultOpen] = useState(
+  const activityReveal = useActivityReveal();
+  const isRevealAncestor = Boolean(
+    surface !== 'evidence' &&
+      tool &&
+      activityReveal &&
+      activityReveal.ids.has(tool.id) &&
+      activityReveal.targetId !== tool.id,
+  );
+  const [resultOpen, setResultOpen] = useTranscriptDisclosure(
+    surface !== 'evidence' && tool ? `tool-result:${tool.id}` : undefined,
     defaultOpen ??
       (!compact &&
         !tool?.parent_call_id &&
         !['cancelled', 'interrupted'].includes(tool?.state ?? '')),
+    isRevealAncestor,
   );
   const timing = useToolTiming(tool);
   const duration = timing.runMs;
@@ -247,9 +258,41 @@ export function ClioToolInvocation({
       if (startedBy) return callerName(startedBy);
       for (const call of tools) {
         if (call.id === tool.id) continue;
+        const inp = operationInput(call);
+        const inputSpawns = Array.isArray(inp?.spawns)
+          ? inp.spawns
+          : Array.isArray(inp?.tasks)
+            ? inp.tasks
+            : [];
+        const blocks = call.presentation?.blocks ?? [];
+        // Match spawn_agents_parallel / spawn_agent_task via presentation identity blocks.
+        const idBlock = blocks.find((b) => b.detail === handle || b.uri === handle);
+        if (idBlock) {
+          const idxMatch = /^task-(\d+)-/u.exec(idBlock.id);
+          const idx = idxMatch ? Number(idxMatch[1]) : 0;
+          const spawnRec = asRecord(inputSpawns[idx]);
+          const spawnName =
+            (typeof spawnRec?.name === 'string' && spawnRec.name.trim()) ||
+            (typeof inp.name === 'string' && inp.name.trim()) ||
+            (typeof idBlock.title === 'string' && idBlock.title.trim());
+          if (spawnName) return spawnName;
+        }
+        // Match another wait_tasks call whose wait-task-N block recorded this handle's title.
+        if (call.name === 'wait_tasks' && Array.isArray(inp?.tasks)) {
+          const waitIdx = inp.tasks.indexOf(handle);
+          if (waitIdx >= 0) {
+            const waitBlock = blocks.find((b) => b.id === `wait-task-${waitIdx}`);
+            const waitTitle =
+              (typeof waitBlock?.title === 'string' && waitBlock.title.trim()) ||
+              (typeof waitBlock?.text === 'string' &&
+                waitBlock.text.trim().length <= 120 &&
+                !waitBlock.text.includes('\n') &&
+                waitBlock.text.trim());
+            if (waitTitle && waitTitle !== handle) return waitTitle;
+          }
+        }
         const out = asRecord(operationOutput(call));
         if (!out) continue;
-        const inp = operationInput(call);
         if (
           (out.handle === handle || out.task_id === handle) &&
           typeof inp.name === 'string' &&
@@ -262,7 +305,6 @@ export function ClioToolInvocation({
           : Array.isArray(out.results)
             ? out.results
             : [];
-        const inputTasks = Array.isArray(inp?.tasks) ? inp.tasks : [];
         const idx = rawList.findIndex((item) => {
           const rec = asRecord(item);
           return rec?.handle === handle || rec?.task_id === handle;
@@ -271,8 +313,8 @@ export function ClioToolInvocation({
           const matched = asRecord(rawList[idx]);
           const matchedName =
             (typeof matched?.name === 'string' && matched.name.trim()) ||
-            (typeof asRecord(inputTasks[idx])?.name === 'string' &&
-              String(asRecord(inputTasks[idx])?.name).trim());
+            (typeof asRecord(inputSpawns[idx])?.name === 'string' &&
+              String(asRecord(inputSpawns[idx])?.name).trim());
           if (matchedName) return matchedName;
         }
       }
@@ -447,6 +489,7 @@ export function ClioToolInvocation({
           surface={surface}
           recapTitle={recapTitle}
           recapLeads={Boolean(scriptRecap || reach || isRunPythonTool(tool.name))}
+          nestedFailedCount={scriptRecap?.failedCount ?? 0}
           waiting={
             waitingFor || tool.state === 'pending' ? (
               <WaitingForYou interaction={waitingFor} />

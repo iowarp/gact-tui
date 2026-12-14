@@ -319,7 +319,7 @@ export const FrameCrumbs = memo(function FrameCrumbs({
   return (
     <nav
       aria-label={t`Location`}
-      title={full}
+      data-hint={full}
       className={cn(
         'flex min-w-0 items-center gap-1 text-menu group-data-[fold-where]/frame:hidden',
         className,

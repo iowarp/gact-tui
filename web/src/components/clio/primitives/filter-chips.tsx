@@ -46,7 +46,11 @@ function FilterChipsImpl<Value extends string>({
   return (
     <ToggleGroup
       aria-label={label}
-      className={cn('flex shrink-0 items-center gap-1.5', className)}
+      className={cn(
+        'flex items-center gap-1.5',
+        showLabels ? 'min-w-0 flex-wrap' : 'shrink-0',
+        className,
+      )}
       data-slot="filter-chips"
       onValueChange={(next) => onValueChange((next || none) as Value)}
       spacing={0}

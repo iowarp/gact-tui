@@ -37,15 +37,12 @@ export function SourceAttachmentCard({
               aria-label={
                 folder ? t`Open attached folder ${label}` : t`Open attached file ${label}`
               }
-              title={label}
               className="block max-w-full truncate text-left text-sm font-medium hover:underline"
             >
               {label}
             </button>
           ) : (
-            <p className="truncate text-sm font-medium" title={label}>
-              {label}
-            </p>
+            <p className="truncate text-sm font-medium">{label}</p>
           )}
           <p className="text-xs text-muted-foreground">{detail}</p>
           {children}

@@ -38,7 +38,7 @@ export function DelegationSwitch({
       id={id}
       onCheckedChange={(checked) => toggle.mutate(checked)}
       size={size}
-      title={t`${ph({ agent: vocab.agent })} may use this account for delegated work`}
+      data-hint={t`${ph({ agent: vocab.agent })} may use this account for delegated work`}
     />
   );
 }

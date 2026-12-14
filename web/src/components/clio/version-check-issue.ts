@@ -13,7 +13,7 @@ import { t, ph } from '@lingui/core/macro';
  * update whose signature did not match.
  */
 export interface VersionCheckIssue {
-  state: 'unavailable' | 'error';
+  state: 'unavailable' | 'mismatch' | 'error';
   text: string;
 }
 
@@ -63,11 +63,10 @@ export function desktopCheckIssue(snapshot: DesktopUpdateSnapshot): VersionCheck
         text: t`Could not check for updates: no update is published for this computer yet.`,
       };
     case 'release_not_published':
-      return {
-        state: 'unavailable',
-        // The updater's own English sentence, continued after the colon.
-        text: t`Could not check for updates: ${ph({ message: `${snapshot.message.charAt(0).toLowerCase()}${snapshot.message.slice(1)}` })}`,
-      };
+      // The check finished: nothing newer exists and this app's own release
+      // is not published to restore the runtime from. A version mismatch,
+      // not a check that failed.
+      return { state: 'mismatch', text: snapshot.message };
     default:
       return {
         state: 'unavailable',
@@ -87,18 +86,27 @@ export type SystemVersionStatus = ReturnType<typeof useSystemVersionStatus>;
 
 /**
  * What the bell says about updates: an actionable "Update ready" only for a
- * newer release, and a check that could not finish said once without an
- * action -- there is nothing to install, so it is not counted in the badge.
+ * newer release; a runtime older than this app as its own row, counted only
+ * when a repair is offered; and a check that could not finish said once
+ * without an action -- there is nothing to install, so it is not counted.
  */
 export function attentionUpdate(versions: SystemVersionStatus): {
   updateReady: boolean;
+  mismatch: string | undefined;
   checkIssue: string | undefined;
   shown: boolean;
 } {
-  const updateReady = versions.state === 'available';
+  const mismatch = versions.state === 'mismatch' ? versions.message : undefined;
+  const updateReady =
+    versions.state === 'available' || Boolean(mismatch && versions.mismatch?.repairAvailable);
   const checkIssue =
     versions.state === 'unavailable' && versions.message
       ? versionCheckIssueDetail(versions.message)
       : undefined;
-  return { updateReady, checkIssue, shown: updateReady || checkIssue !== undefined };
+  return {
+    updateReady,
+    mismatch,
+    checkIssue,
+    shown: updateReady || mismatch !== undefined || checkIssue !== undefined,
+  };
 }

@@ -21,11 +21,25 @@ export function artifactDeliverables(artifacts: readonly Artifact[]): Artifact[]
 
 export type ArtifactEvidenceKind = 'input' | 'preview' | 'intermediate' | 'verification' | 'output';
 
+const INTERNAL_HARNESS_BASENAME_RE =
+  /^(?:view-descriptor\.v\d+\.json|package-contract\.v\d+\.json|flushwrap\.py|selftest\.py|spec\.py|runtime\.py)$/iu;
+const INTERNAL_HARNESS_PATH_RE = /(?:^|[\\/])(?:\.clio|\.clio-relay|__pycache__)(?:[\\/]|$)/iu;
+
+/** Internal relay/harness/contract plumbing files should not appear as user-facing Output chips. */
+export function isInternalHarnessArtifact(artifact: Artifact): boolean {
+  const purpose = artifact.producer?.['purpose'];
+  if (purpose === 'intermediate' || purpose === 'internal') return true;
+  const candidate = artifact.uri || artifact.name || '';
+  if (INTERNAL_HARNESS_PATH_RE.test(candidate)) return true;
+  const basename = candidate.split(/[\\/]+/u).at(-1) ?? '';
+  return INTERNAL_HARNESS_BASENAME_RE.test(basename);
+}
+
 /** Classify retained evidence from explicit producer intent, never file extensions. */
 export function artifactEvidenceKind(artifact: Artifact): ArtifactEvidenceKind {
   if (artifact.session_relation === 'used') return 'input';
   if (isDocumentPreview(artifact)) return 'preview';
-  if (artifact.producer?.['purpose'] === 'intermediate') return 'intermediate';
+  if (isInternalHarnessArtifact(artifact)) return 'intermediate';
   if (
     artifact.producer?.['purpose'] === 'verification' ||
     artifact.producer?.['designation'] === 'a2ui_visual_capture'
@@ -58,7 +72,7 @@ export function latestResponseArtifacts(artifacts: readonly Artifact[]): Artifac
   const selected = new Map<string, Artifact>();
   // A paper's sources are shown inside it, not as cards beside it.
   for (const artifact of withoutPaperMembers(artifacts)) {
-    if (isDocumentPreview(artifact)) continue;
+    if (isDocumentPreview(artifact) || isInternalHarnessArtifact(artifact)) continue;
     const producer = artifact.producer;
     const owner = producer?.['session_id'];
     const key =

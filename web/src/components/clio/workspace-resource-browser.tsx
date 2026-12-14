@@ -126,7 +126,7 @@ export function WorkspaceResourceBrowser({
                   onOpenResource(resource);
                 }}
                 size="icon-sm"
-                title={t`Pin as a canvas tab`}
+                data-hint={t`Pin as a canvas tab`}
                 variant="ghost"
               >
                 <PanelRightOpenIcon aria-hidden="true" />

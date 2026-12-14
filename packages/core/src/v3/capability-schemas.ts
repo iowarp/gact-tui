@@ -28,6 +28,8 @@ export const capabilityMarketplaceVersionSchema = z.object({
 export const capabilityVersionsSchema = z.object({
   clio_agent: z.string().optional(),
   backend_build: z.string().optional(),
+  source_commit: z.string().nullable().optional().catch(undefined),
+  source_branch: z.string().nullable().optional().catch(undefined),
   python: z.string().optional(),
   gact_contract: z.string().optional(),
   marketplace: capabilityMarketplaceVersionSchema.nullable().default(null),

@@ -128,7 +128,7 @@ export function AttentionLookupResults({
                   <span
                     key={token.step}
                     className={`rounded border px-1 font-mono text-xs ${token.retained_tokens ? (token.intensity > 0.75 ? 'bg-primary/40' : token.intensity > 0.4 ? 'bg-primary/25' : 'bg-primary/10') : ''}`}
-                    title={t`Output token ${ph({ step: token.step })}. Retained source mass ${ph({ mass: formatSharePercent(token.mass) })}. Score ${ph({ score: token.score.toPrecision(4) })}. Intensity ${ph({ intensity: token.intensity.toFixed(3) })}.`}
+                    data-hint={t`Output token ${ph({ step: token.step })}. Retained source mass ${ph({ mass: formatSharePercent(token.mass) })}. Score ${ph({ score: token.score.toPrecision(4) })}. Intensity ${ph({ intensity: token.intensity.toFixed(3) })}.`}
                   >
                     {token.text || '∅'}
                   </span>

@@ -66,6 +66,11 @@ export interface Tutorial<Scene = unknown, Event extends string = string> {
   id: TutorialId;
   placement: Placement;
   stage?: ComponentType<StageProps<Scene, Event>>;
+  /**
+   * Runs over the real app instead of a practice stage: the spotlighted control
+   * stays usable and the scrim keeps the rest of the window out of reach.
+   */
+  live?: boolean;
   steps: readonly Step<Scene, Event>[];
 }
 
@@ -77,6 +82,8 @@ export interface CatalogEntry {
   minutes: number;
   requires?: 'desktop';
   placement: Placement;
+  /** The real page a live tutorial runs on; starting it opens that page first. */
+  route?: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   load: () => Promise<{ tutorial: Tutorial<any, any> }>;
 }
@@ -94,6 +101,4 @@ export interface SchoolRecord {
   tutorials: Partial<Record<TutorialId, TutorialRecordEntry>>;
 }
 
-export type Resume =
-  | { to: string; state?: unknown }
-  | (() => void);
+export type Resume = { to: string; state?: unknown } | (() => void);

@@ -26,7 +26,7 @@ export function CheckReport({
       ref={section}
     >
       <div className="flex min-w-0 items-center gap-2.5">
-        <h2 className="min-w-0 truncate font-medium" title={report.source}>
+        <h2 className="min-w-0 truncate font-medium" data-hint={report.source}>
           {t`Plugin check: ${ph({ source: report.source })}`}
         </h2>
         <StatusIndicator

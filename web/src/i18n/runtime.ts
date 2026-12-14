@@ -1,7 +1,8 @@
+import { agentNameTypeIn } from '@brand';
 import type { Messages } from '@lingui/core';
 import { i18n } from './instance';
 import {
-  interfaceLanguage,
+  applyDocumentLocale,
   LOCALE_QUERY_PARAMETER,
   readLocalePreference,
   resolveLocale,
@@ -13,21 +14,17 @@ import {
 type CatalogModule = { messages: Messages };
 
 // One lazily loaded chunk per language; English ships inside the components.
+// A brand that names its agent with a common noun in English ("the agent")
+// also loads the English catalog, whose messages carry that grammar.
 const catalogs = import.meta.glob<CatalogModule>('../locales/*/messages.po');
 
 function catalogLoader(locale: string): (() => Promise<CatalogModule>) | undefined {
   return catalogs[`../locales/${locale}/messages.po`];
 }
 
-/** Put the language and its direction on <html> for screen readers, fonts and layout. */
-export function applyDocumentLocale(root: HTMLElement, locale: string): void {
-  root.lang = locale === 'pseudo' ? 'en-XA' : locale;
-  root.dir = interfaceLanguage(locale).direction;
-}
-
 /** Load a language's catalog and make it the active one. */
 export async function activateLocale(locale: string): Promise<void> {
-  if (locale !== SOURCE_LOCALE) {
+  if (locale !== SOURCE_LOCALE || agentNameTypeIn(locale) === 'common') {
     const load = catalogLoader(locale);
     if (!load) throw new Error(`No message catalog for ${locale}`);
     const { messages } = await load();

@@ -50,7 +50,6 @@ export function AgentPackageItemDetail({
           className="min-w-0 truncate font-medium text-foreground outline-none"
           ref={heading}
           tabIndex={-1}
-          title={item.id}
         >
           {item.id}
         </h3>

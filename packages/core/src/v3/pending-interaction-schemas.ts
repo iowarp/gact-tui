@@ -5,7 +5,8 @@ const pendingInteractionFieldSchema = z
   .object({
     name: z.string(),
     type: forwardCompatibleEnum(['string', 'number', 'integer', 'boolean', 'array']),
-    title: z.string(),
+    title: z.string().optional(),
+    label: z.string().optional(),
     description: z.string().optional(),
     required: z.boolean().optional(),
     default: z.unknown().optional(),
@@ -49,7 +50,11 @@ const pendingInteractionFieldSchema = z
       .nullish()
       .transform((value) => value ?? undefined),
   })
-  .passthrough();
+  .passthrough()
+  .transform((field) => ({
+    ...field,
+    title: field.title?.trim() || field.label?.trim() || field.name,
+  }));
 
 export const pendingInteractionSchema = z.object({
   id: z.string(),
@@ -227,6 +232,7 @@ export const pendingInteractionSchema = z.object({
 const unknownPendingInteractionSchema = z
   .object({
     id: z.string(),
+    kind: z.string().optional(),
     owner_session_id: z.string().optional(),
     attended_session_id: z.string().optional(),
     created_at: z.string().optional(),
@@ -235,6 +241,7 @@ const unknownPendingInteractionSchema = z
   .transform((value) => ({
     id: value.id,
     kind: 'unknown' as const,
+    raw_kind: value.kind?.trim() || undefined,
     owner_session_id: value.owner_session_id ?? value.id,
     attended_session_id: value.attended_session_id ?? value.owner_session_id ?? value.id,
     status: 'pending' as const,

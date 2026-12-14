@@ -99,8 +99,12 @@ export function DeployClioDialog({
 
   // Reconcile practice dialog state when advancing via Next so each step's
   // target controls and progress stages exist even without prior clicks.
-  useEffect(() => {
-    if (!practiceStep) return;
+  const [reconciledPractice, setReconciledPractice] = useState<{
+    step?: string;
+    host?: SshHost;
+  }>({});
+  if (reconciledPractice.step !== practiceStep || reconciledPractice.host !== practiceHost) {
+    setReconciledPractice({ step: practiceStep, host: practiceHost });
     if (
       practiceStep === 'choose-host' ||
       practiceStep === 'review-options' ||
@@ -119,6 +123,8 @@ export function DeployClioDialog({
       setRoute({ emptyRows: [] });
       setRouteError(undefined);
     }
+  }
+  useEffect(() => {
     if (practiceStep === 'watch-progress' && practiceHost && remote.phase === 'idle') {
       const deployHost = host ?? practiceHost;
       void remote.deploy(deployHost, (customName ?? deployHost.label).trim(), {
@@ -237,7 +243,7 @@ export function DeployClioDialog({
                   disabled={running}
                   onClick={() => setManagingHosts(true)}
                   size="icon"
-                  title={t`Manage SSH hosts`}
+                  data-hint={t`Manage SSH hosts`}
                   type="button"
                   variant="ghost"
                 >
@@ -392,7 +398,7 @@ function TargetOption({
     <FieldLabel
       className={`flex w-full cursor-pointer items-center gap-3 rounded-xl border p-3 transition-colors hover:border-primary/60 ${selected ? 'border-primary bg-primary/8' : ''}`}
       htmlFor={`deploy-clio-${value}`}
-      title={title}
+      data-hint={title}
     >
       <RadioGroupItem className="sr-only" id={`deploy-clio-${value}`} value={value} />
       <span className="grid size-8 place-items-center rounded-full bg-muted text-muted-foreground">

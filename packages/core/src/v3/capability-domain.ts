@@ -23,6 +23,10 @@ export interface CapabilityNegotiation {
 export interface CapabilityVersions {
   clio_agent?: string;
   backend_build?: string;
+  /** The commit a build from source runs; null for a published release, absent on older services. */
+  source_commit?: string | null;
+  /** The checkout's branch, when the service can name one. */
+  source_branch?: string | null;
   python?: string;
   gact_contract?: string;
   marketplace: {

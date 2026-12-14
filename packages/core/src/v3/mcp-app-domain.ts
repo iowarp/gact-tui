@@ -155,3 +155,50 @@ export interface McpAppCall {
 
 /** A view opened from a call (the reopen answer), with the server tools the view may call. */
 export type McpAppOpenFromCallResult = McpAppReopenResult & { serverTools: string[] };
+
+/** Typed reason a live view or service-backed asset disconnected. */
+export type ClosedViewReason = 'run_ended' | 'server_stopped' | 'replaced' | 'expired' | 'closed';
+
+/** One image frame captured by CLIO while a view or service was live. */
+export interface ClosedViewFrame {
+  frame_id: string;
+  index: number;
+  captured_at: string;
+  mime_type: string;
+  width?: number | null;
+  height?: number | null;
+  bytes?: number | null;
+  source?: string;
+  url: string;
+}
+
+export interface ClosedViewSupportingFile {
+  path: string;
+  label?: string;
+}
+
+/**
+ * Typed record of a closed MCP App view or disconnected service-backed file,
+ * carrying its identity, site, data paths, closed reason, and any kept frames.
+ */
+export interface ClosedViewRecord {
+  app_instance_id: string;
+  service_name: string;
+  tool_name: string;
+  label: string;
+  site: string;
+  data_paths: string[];
+  supporting_files?: ClosedViewSupportingFile[];
+  view_details?: Record<string, string>;
+  run_id: string;
+  reason: ClosedViewReason;
+  reason_code: string;
+  message: string;
+  can_reopen?: boolean;
+  closed_at: string;
+  frames: ClosedViewFrame[];
+  last_frame: ClosedViewFrame | null;
+  frames_cap?: number;
+  frames_dropped?: number;
+}
+

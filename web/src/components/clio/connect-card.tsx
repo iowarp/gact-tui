@@ -1,7 +1,8 @@
-import { CheckIcon, Loader2Icon, SlidersHorizontalIcon, XIcon } from 'lucide-react';
+import { CheckIcon, Loader2Icon } from 'lucide-react';
 import type { MouseEvent, ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { CloseIcon, ManageIcon } from '@/lib/icon-vocabulary';
 import { useSendConversationMessage } from '@/lib/conversation-message-sender';
 import { signInBrowserTooltip } from '@/lib/open-link';
 import { cn } from '@/lib/utils';
@@ -87,7 +88,7 @@ export function ConnectSignInButton({
   };
   const tip = signInBrowserTooltip();
   return (
-    <TooltipProvider delayDuration={150}>
+    <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
@@ -143,7 +144,7 @@ export function ConnectCardRow({ item }: { item: ConnectCardItem }) {
             {item.connected ? (
               <span
                 aria-hidden="true"
-                className="absolute -right-1 -bottom-1 flex size-4 items-center justify-center rounded-full bg-emerald-500 text-white ring-2 ring-card"
+                className="absolute -right-1 -bottom-1 flex size-4 items-center justify-center rounded-full bg-success text-background ring-2 ring-card"
                 data-slot="connect-card-connected-badge"
               >
                 <CheckIcon className="size-2.5 stroke-[3]" />
@@ -157,7 +158,7 @@ export function ConnectCardRow({ item }: { item: ConnectCardItem }) {
             </div>
             {item.connected ? (
               <div
-                className="break-words text-xs leading-snug font-medium text-emerald-600 dark:text-emerald-400"
+                className="break-words text-xs leading-snug font-medium text-success"
                 data-slot="connect-card-status"
               >
                 {item.connectedLabel ?? t`Connected`}
@@ -241,7 +242,7 @@ export function ConnectCard({
                   type="button"
                   variant="ghost"
                 >
-                  <SlidersHorizontalIcon className="size-3.5" />
+                  <ManageIcon className="size-3.5" />
                 </Button>
               ) : null}
               {onDismiss ? (
@@ -253,7 +254,7 @@ export function ConnectCard({
                   type="button"
                   variant="ghost"
                 >
-                  <XIcon className="size-3.5" />
+                  <CloseIcon className="size-3.5" />
                 </Button>
               ) : null}
             </div>

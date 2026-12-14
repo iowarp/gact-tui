@@ -4,12 +4,14 @@ import { defaultRemarkPlugins, Streamdown, type ExtraProps } from 'streamdown';
 import { ExternalLink } from '@/components/ui/external-link';
 import { deferredModule } from '@/lib/deferred-chunk';
 import { isCodeOnlyCell } from '@/lib/markdown-cells';
+import { normalizeLiteralStarsInStrong } from '@/lib/markdown-literal-stars';
 import { pendingMathPlugin } from '@/lib/pending-math';
 import {
   normalizeMathMarkdown,
   parseMathMarkdownBlocks,
   remarkStandardMath,
 } from '@/lib/remark-standard-math';
+import { hintProps } from '@/lib/hover-hint';
 import { cn } from '@/lib/utils';
 import { markdownCode } from './markdown-code';
 
@@ -54,12 +56,14 @@ function MarkdownLink({
   className,
   href,
   node: _node,
+  title,
   ...props
 }: ComponentProps<'a'> & ExtraProps) {
-  if (!href) return <a {...props} />;
+  if (!href) return <a {...props} {...hintProps(title)} />;
   return (
     <ExternalLink
       {...props}
+      data-hint={title}
       className={cn('wrap-anywhere font-medium text-link underline', className)}
       href={href}
     />
@@ -111,11 +115,15 @@ function MarkdownOrderedList({
 
 export function MarkdownText({
   components,
+  isAnimating = false,
+  parseIncompleteMarkdown,
   remarkPlugins,
   ...props
 }: ComponentProps<typeof Streamdown>) {
   const markdown =
-    typeof props.children === 'string' ? normalizeMathMarkdown(props.children) : props.children;
+    typeof props.children === 'string'
+      ? normalizeLiteralStarsInStrong(normalizeMathMarkdown(props.children))
+      : props.children;
   const plugins = useMathPlugins(typeof markdown !== 'string' || MATH_SYNTAX.test(markdown));
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -150,6 +158,12 @@ export function MarkdownText({
         // Streamdown memoises blocks by content, so math arriving needs one remount.
         key={plugins === pendingPlugins ? 'pending' : 'math'}
         components={{ ...streamdownComponents, ...components }}
+        isAnimating={isAnimating}
+        // Only run Streamdown's incomplete-markdown repair (remend) while a
+        // message is actively streaming; finished prose, reasoning, and history
+        // render as standard CommonMark so literal stars (CO₂*, x * y, p* < 0.05)
+        // never get synthetic closing `*` / `***` appended.
+        parseIncompleteMarkdown={parseIncompleteMarkdown ?? Boolean(isAnimating)}
         plugins={plugins}
         parseMarkdownIntoBlocksFn={parseMathMarkdownBlocks}
         remarkPlugins={[

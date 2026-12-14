@@ -50,7 +50,7 @@ export const Tag = memo(function Tag({
     <span
       data-slot="tag"
       data-tone={tone}
-      title={title ?? (typeof children === 'string' ? children : undefined)}
+      data-hint={title ?? (typeof children === 'string' ? children : undefined)}
       className={cn(
         'inline-flex h-[18px] shrink-0 items-center justify-center overflow-hidden rounded-[4px] border px-1.5 text-[0.65625rem] leading-none font-medium whitespace-nowrap',
         width === 'fixed' ? 'w-[58px]' : 'w-fit',
@@ -77,7 +77,7 @@ export const MetaValue = memo(function MetaValue({
   return (
     <span
       data-slot="meta-value"
-      title={typeof children === 'string' ? children : undefined}
+      data-hint={typeof children === 'string' ? children : undefined}
       className={cn(
         'text-right font-mono text-caption text-muted-foreground tabular-nums',
         width === 'auto'

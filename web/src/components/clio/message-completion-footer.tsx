@@ -3,14 +3,14 @@ import type { ReactNode } from 'react';
 import { formatClockTime, formatDateTime } from '@/lib/locale-format';
 import { cn } from '@/lib/utils';
 import { MessageReplyCard } from './message-reply-card';
-import { replyDuration, replyModelIcon, replyTokens } from './message-reply-facts';
+import { replyDuration, replyModelIcon } from './message-reply-facts';
 import { t } from '@lingui/core/macro';
 
 /**
- * The 24px line under a finished answer: the model, its tokens and time on the
- * left (hover for what the reply used), then on hover the message's actions and
- * clock time at the right. Success carries no word; only Stopped or Failed do, unless
- * an inline reply line above already names the outcome.
+ * The 24px line under a finished answer: Failed or Stopped stays visible when
+ * interrupted (unless an inline reply line above already names it); model,
+ * duration, reply-details popover trigger, actions and clock time reveal on
+ * hover/focus so raw telemetry never clutters every turn.
  * End-of-message facts come from the message, never the session's cumulative usage.
  */
 export function MessageCompletionFooter({
@@ -34,10 +34,9 @@ export function MessageCompletionFooter({
   const reason = message.stop_reason?.toLowerCase() ?? '';
   const failed = ['error', 'failed'].includes(reason);
   const interrupted = reason === 'cancelled' || reason === 'interrupted' || failed;
-  const tokens = replyTokens(message);
   const duration = replyDuration(message);
   const word = interrupted && !outcomeShown;
-  const facts = Boolean(message.model || tokens || duration);
+  const facts = Boolean(message.model || duration);
   // With nothing to say beyond the reply line's own outcome, the hover actions share
   // that line's row instead of leaving an empty one under it.
   const actionsOnly = outcomeShown && !word && !facts;
@@ -58,7 +57,11 @@ export function MessageCompletionFooter({
           message={message}
         >
           <button
-            className="flex min-h-6 min-w-0 max-w-full flex-wrap items-center gap-x-3 rounded-[5px] py-0.5 text-left leading-5 outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            className={cn(
+              'flex min-h-6 min-w-0 max-w-full flex-wrap items-center gap-x-3 rounded-[5px] py-0.5 text-left leading-5 outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+              !word &&
+                'sm:pointer-events-none sm:opacity-0 sm:group-hover/reply:pointer-events-auto sm:group-hover/reply:opacity-100 sm:group-focus-within/reply:pointer-events-auto sm:group-focus-within/reply:opacity-100 sm:aria-expanded:pointer-events-auto sm:aria-expanded:opacity-100',
+            )}
             data-slot="message-reply-meta"
             type="button"
           >
@@ -83,8 +86,6 @@ export function MessageCompletionFooter({
                 </span>
               </span>
             ) : null}
-            {/* Whole on its line when it fits; alone on a line too narrow, it wraps at its spaces. */}
-            {tokens ? <span className="min-w-0 max-w-full whitespace-normal">{tokens}</span> : null}
             {duration ? <span className="shrink-0">{duration}</span> : null}
             {!word && !facts ? <span className="truncate">{t`Reply details`}</span> : null}
           </button>
@@ -101,7 +102,7 @@ export function MessageCompletionFooter({
         data-slot="message-actions"
       >
         {children}
-        <time className="ml-2 shrink-0" dateTime={timestamp} title={formatDateTime(timestamp)}>
+        <time className="ml-2 shrink-0" dateTime={timestamp} data-hint={formatDateTime(timestamp)}>
           {formatClockTime(timestamp)}
         </time>
       </div>

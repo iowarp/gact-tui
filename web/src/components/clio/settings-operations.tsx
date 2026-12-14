@@ -21,35 +21,31 @@ import { HooksGroup, MetricsGroup, StorageGroup } from './settings-health-views'
 import { SettingsGroupLabel } from './settings-row';
 import { SettingsSectionHeading } from './settings-section-heading';
 import { integrationTitle, statusOf, statusValue } from './settings-health-labels';
+import { healthNextAction, healthSummary } from '@/lib/health-messages';
+import {
+  preparationNotStartedCopy,
+  preparationRetryable,
+  preparationStalled,
+  preparationStatus,
+} from '@/lib/managed-packages-preparation';
+import { useHealthWhilePreparing } from '@/hooks/use-office-preparation';
+import { ManagedPackagesRetry } from './managed-packages-repair';
+import { PreparationProgress, PreparationProgressLine } from './managed-packages-progress';
 import { t, ph } from '@lingui/core/macro';
 
+/** The row's sentence and next step in the interface language, by the server's message keys. */
 function integrationCopy(integration: ServiceIntegrationHealth) {
-  const fallbackSummary = integration.summary ?? integration.detail ?? t`No detail reported.`;
-  if (integration.name === 'arc' && statusValue(integration.status) === 'degraded') {
-    return {
-      summary: t`Conversation memory is using a limited local store. Some retention and cross-session recall features may be unavailable.`,
-      nextAction: t`Use the standard memory service when you need complete retention and recall.`,
-      fallbackSummary,
-    };
-  }
-  if (integration.name === 'child_parentage' && statusValue(integration.status) === 'degraded') {
-    return {
-      summary: t`Some background work is no longer attached to this service and may continue after the service stops.`,
-      nextAction: t`Review and stop orphaned background work, then restart the affected task.`,
-      fallbackSummary,
-    };
-  }
+  const notStarted = preparationNotStartedCopy(integration);
+  if (notStarted) return notStarted;
+  const stalled = preparationStalled(integration);
   return {
-    summary: fallbackSummary,
-    nextAction: integration.next_action,
-    fallbackSummary,
+    summary:
+      stalled?.summary ??
+      healthSummary(integration) ??
+      integration.detail ??
+      t`No detail reported.`,
+    nextAction: healthNextAction(integration) ?? stalled?.nextAction,
   };
-}
-
-function recordedAction(integration: ServiceIntegrationHealth) {
-  return integration.next_action && integration.next_action !== 'No action required.'
-    ? integration.next_action
-    : undefined;
 }
 
 /** One integration's summary, what to do next and the reported technical details. */
@@ -61,13 +57,15 @@ function IntegrationDetail({
   onClose: () => void;
 }) {
   const copy = integrationCopy(integration);
-  const recorded = recordedAction(integration);
-  const status = statusOf(integration.status);
-  const hasTechnicalDetails =
-    copy.summary !== copy.fallbackSummary ||
-    copy.nextAction !== recorded ||
-    Boolean(integration.endpoint);
-  const next = copy.nextAction && copy.nextAction !== 'No action required.' ? copy.nextAction : '';
+  const status = preparationStatus(integration) ?? statusOf(integration.status);
+  const preparing = status.tone === 'running';
+  const retry = preparationRetryable(integration);
+  useHealthWhilePreparing(preparing);
+  // A failed preparation reads its plain sentence; the service's own report (its cause and
+  // the command behind Retry) stays technical.
+  const report = preparationStalled(integration) ? integration.summary : undefined;
+  const hasTechnicalDetails = Boolean(report || integration.detail || integration.endpoint);
+  const next = copy.nextAction;
   return (
     <DetailPane
       icon={<HeartPulseIcon />}
@@ -76,13 +74,18 @@ function IntegrationDetail({
     >
       <div className="grid gap-3 pt-1 leading-5">
         <StatusIndicator label={status.label} tone={status.tone} />
-        <p className="text-muted-foreground">{copy.summary}</p>
+        {preparing ? (
+          <PreparationProgress integration={integration} withProgress />
+        ) : (
+          <p className="text-muted-foreground">{copy.summary}</p>
+        )}
         {next ? (
           <div>
             <SettingsGroupLabel className="mt-0">{t`What to do next`}</SettingsGroupLabel>
             <p>{next}</p>
           </div>
         ) : null}
+        {retry ? <ManagedPackagesRetry /> : null}
         {hasTechnicalDetails ? (
           <Collapsible>
             <CollapsibleTrigger asChild>
@@ -95,8 +98,12 @@ function IntegrationDetail({
               </Button>
             </CollapsibleTrigger>
             <CollapsibleContent className="mt-1 grid gap-1.5 border-l border-border pl-3 text-xs text-muted-foreground">
-              <p>{copy.fallbackSummary}</p>
-              {recorded ? <p>{t`Recorded next action: ${recorded}`}</p> : null}
+              {report && report !== integration.detail ? (
+                <p className="whitespace-pre-wrap break-words">{report}</p>
+              ) : null}
+              {integration.detail ? (
+                <p className="whitespace-pre-wrap break-words">{integration.detail}</p>
+              ) : null}
               {integration.endpoint ? (
                 <p className="font-mono break-all">{integration.endpoint}</p>
               ) : null}
@@ -123,12 +130,8 @@ function IntegrationList({
         <ItemList label={t`Integrations`}>
           {integrations.map((integration) => {
             const copy = integrationCopy(integration);
-            const status = statusOf(integration.status);
-            const next = recordedAction(integration) ?? copy.nextAction;
-            const meta =
-              next && next !== 'No action required.'
-                ? next
-                : (integration.summary ?? integration.detail);
+            const status = preparationStatus(integration) ?? statusOf(integration.status);
+            const meta = copy.nextAction ?? copy.summary;
             const toggle = () =>
               setOpenName((current) =>
                 current === integration.name ? undefined : integration.name,
@@ -139,7 +142,13 @@ function IntegrationList({
                 className="cursor-pointer"
                 icon={<HeartPulseIcon />}
                 key={integration.name}
-                meta={meta ? <span title={meta}>{meta}</span> : undefined}
+                meta={
+                  status.tone === 'running' ? (
+                    <PreparationProgressLine integration={integration} />
+                  ) : meta ? (
+                    <span>{meta}</span>
+                  ) : undefined
+                }
                 onClick={toggle}
                 onKeyDown={(event) => {
                   if (event.key !== 'Enter' && event.key !== ' ') return;

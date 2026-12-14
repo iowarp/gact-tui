@@ -79,10 +79,11 @@ export function WorkbenchListResizeHandle({
       aria-valuenow={Math.round(share * 100)}
       aria-valuetext={t`${ph({ percent: Math.round(share * 100) })}% of the canvas`}
       className={cn(
-        // A 12 px grip centred on the 1 px border; only hover and focus show it.
+        // A 12 px grip centred on the 1 px border with a subtle visible drag pill.
         'group/list-resize absolute inset-y-0 -left-1.5 z-10 w-3 cursor-col-resize touch-none outline-none',
         'before:absolute before:inset-y-0 before:left-1/2 before:w-px before:-translate-x-1/2 before:bg-transparent before:transition-colors motion-reduce:before:transition-none',
-        'hover:before:w-0.5 hover:before:bg-primary/50 focus-visible:before:w-0.5 focus-visible:before:bg-primary/70',
+        'after:absolute after:top-1/2 after:left-1/2 after:h-7 after:w-1 after:-translate-x-1/2 after:-translate-y-1/2 after:rounded-full after:bg-border after:transition-colors motion-reduce:after:transition-none',
+        'hover:before:w-0.5 hover:before:bg-primary/50 hover:after:bg-primary/70 focus-visible:before:w-0.5 focus-visible:before:bg-primary/70 focus-visible:after:bg-primary/80',
       )}
       data-slot="workbench-list-resize"
       onDoubleClick={reset}

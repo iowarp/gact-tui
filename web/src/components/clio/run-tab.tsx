@@ -22,7 +22,6 @@ import {
   RUNNING_STATES,
   elapsedSince,
   runConversationHref,
-  runKindName,
 } from '@/components/clio/run-presentation';
 import { taskProgressLabel } from '@/components/clio/task-progress-label';
 import { RunRecord } from '@/components/clio/run-record';
@@ -35,7 +34,7 @@ import { useCountedTaskProgress } from '@/hooks/use-count-up';
 import { formatLocale } from '@/lib/locale-format';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { isScheduledTask, runSourceLabel, type RunRow } from '@/routes/runs-rows';
+import { isScheduledTask, type RunRow } from '@/routes/runs-rows';
 import { plural, t, ph } from '@lingui/core/macro';
 
 const FlowRunView = lazy(() =>
@@ -70,19 +69,25 @@ function readableProgress(raw: string): { text?: string; steps?: string } {
 }
 /** One `.tsk` line: the row's own status mark, the words and a faint fact. */
 function RunLine({ row, text, meta }: { row: RunRow; text: string; meta?: string }) {
+  const longMeta = Boolean(meta && meta.length > 36);
   return (
     <div className="flex min-h-[30px] min-w-0 items-start gap-2.5 py-1 text-menu text-foreground/90">
       <span className="mt-[3px] shrink-0">
         <RunStatusMark cancelRequested={Boolean(row.cancelRequested)} row={row} />
       </span>
-      <span className="min-w-0 flex-1 break-words whitespace-normal" title={text}>
-        {text}
-      </span>
-      {meta ? (
-        <span className="mt-[2px] shrink-0 text-caption whitespace-nowrap text-faint tabular-nums">
-          {meta}
-        </span>
-      ) : null}
+      <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 items-baseline justify-between gap-2">
+          <span className="min-w-0 break-words whitespace-normal">{text}</span>
+          {meta && !longMeta ? (
+            <span className="shrink-0 text-caption whitespace-nowrap text-faint tabular-nums">
+              {meta}
+            </span>
+          ) : null}
+        </div>
+        {meta && longMeta ? (
+          <p className="mt-0.5 break-words text-caption text-faint">{meta}</p>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -206,12 +211,20 @@ export function RunSummary({
   if (row.state === 'completed') {
     const end = row.terminalAt ? Date.parse(row.terminalAt) : Number.NaN;
     const time = duration ?? (Number.isNaN(end) ? undefined : elapsedSince(row.createdAt, end));
+    const finishedText =
+      row.jobOutcome === 'needs_decision'
+        ? time
+          ? t`Finished in ${time}. Awaiting your decision.`
+          : t`Finished. Awaiting your decision.`
+        : time
+          ? t`Finished in ${time}.`
+          : t`Finished.`;
     // The progress message is the last in-flight status ("Working"), not a result.
     return (
       <div className="grid gap-4 px-4 py-3.5">
         <section className="grid text-menu">
           <h3 className="mb-1.5 font-heading text-h3 font-semibold text-foreground">{t`Result`}</h3>
-          <RunLine meta={progress} row={row} text={time ? t`Finished in ${time}.` : t`Finished.`} />
+          <RunLine meta={row.isRelayJobChild ? undefined : progress} row={row} text={finishedText} />
         </section>
         <RunRecord row={row} />
       </div>
@@ -250,10 +263,7 @@ export function RunSummary({
       <div className="grid gap-2">
         <RunLine meta={meta} row={row} text={headline} />
         {secondaryReason ? (
-          <p
-            className="-mt-1 mb-1 ml-6 break-words text-label text-destructive-text"
-            title={secondaryReason}
-          >
+          <p className="-mt-1 mb-1 ml-6 break-words text-label text-destructive-text">
             {secondaryReason}
           </p>
         ) : null}
@@ -408,14 +418,9 @@ export function RunTab({
           format={stopButton}
           rule={Boolean(stopButton)}
           what={
-            <>
-              <span className="shrink-0" data-frame-position="">
-                <RunStateWord duration={duration} row={row} stateLabel={stateLabel} />
-              </span>
-              <span>
-                {row.taskKind ? runKindName(row.taskKind, row) : runSourceLabel(row.source)}
-              </span>
-            </>
+            <span className="shrink-0" data-frame-position="">
+              <RunStateWord duration={duration} row={row} stateLabel={stateLabel} />
+            </span>
           }
           where={
             <FrameCrumbs

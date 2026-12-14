@@ -180,7 +180,7 @@ export function ClioSubagentCanvasView({
             </span>
           ) : null}
           {entities.stream === 'live' ? null : (
-            <span title={t`Child transcript connection`}>{streamWord(entities.stream)}</span>
+            <span data-hint={t`Child transcript connection`}>{streamWord(entities.stream)}</span>
           )}
         </>
       }

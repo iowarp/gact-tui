@@ -224,7 +224,7 @@ export function WorkspaceFileComments({
             disabled={register.isPending || target.isPending}
             onClick={() => register.mutate()}
             size="sm"
-            title={register.error?.message}
+            data-hint={register.error?.message}
             variant="ghost"
           >
             <MessageSquarePlusIcon aria-hidden="true" />
@@ -270,14 +270,15 @@ export function officeMediaType(path: string): string | undefined {
  * comments belong to an artifact version, so in a conversation the file is registered as
  * one when it opens and shows straight away as its rendered preview, with its comments
  * and threads. Registering is idempotent: a file already registered keeps its version.
- * Outside a conversation, or when registering fails, the file reads as `fallback`, and
- * Preview and comment tries again.
+ * Outside a conversation an unregistered file shows as `noSessionFallback` (its sessionless
+ * preview); when registering fails, it reads as `fallback`, and Preview and comment tries again.
  */
 export function WorkspaceDocumentView({
   workspaceId,
   path,
   mediaType,
   fallback,
+  noSessionFallback,
   loading,
   documentView,
 }: {
@@ -285,6 +286,8 @@ export function WorkspaceDocumentView({
   path: string;
   mediaType: string;
   fallback: ReactNode;
+  /** Shown when no conversation is active and the file has no artifact yet: its preview. */
+  noSessionFallback?: ReactNode;
   /** Shown while the file's artifact version is found or registered. */
   loading: ReactNode;
   documentView: (artifact: Artifact) => ReactNode;
@@ -296,7 +299,6 @@ export function WorkspaceDocumentView({
   const target = useQuery({
     queryKey: queryKeys.key('comment-threads', settings.endpoint, 'target', workspaceId, path),
     queryFn: ({ signal }) => repository.commentTarget(workspaceId, path, signal),
-    enabled: Boolean(sessionId),
     retry: false,
   });
   const register = useMutation({
@@ -309,9 +311,10 @@ export function WorkspaceDocumentView({
   useEffect(() => {
     if (autoRegister) registerTarget();
   }, [autoRegister, registerTarget]);
-  if (sessionId && !known && (target.isPending || register.isPending || autoRegister))
+  if (!known && (target.isPending || (sessionId && (register.isPending || autoRegister))))
     return loading;
-  if (!sessionId || !known) {
+  if (!known) {
+    const emptyBody = !sessionId && noSessionFallback ? noSessionFallback : fallback;
     if (inFrame)
       return (
         <>
@@ -327,7 +330,7 @@ export function WorkspaceDocumentView({
               <FrameCommentsUnavailable reason={t`Open a conversation to comment`} />
             )}
           </FrameCommentsPortal>
-          {fallback}
+          {emptyBody}
         </>
       );
     return (
@@ -338,7 +341,7 @@ export function WorkspaceDocumentView({
               disabled={register.isPending || target.isPending}
               onClick={() => register.mutate()}
               size="sm"
-              title={register.error?.message}
+              data-hint={register.error?.message}
               variant="secondary"
             >
               <MessageSquarePlusIcon aria-hidden="true" />
@@ -346,7 +349,7 @@ export function WorkspaceDocumentView({
             </Button>
           </div>
         ) : null}
-        {fallback}
+        {emptyBody}
       </div>
     );
   }

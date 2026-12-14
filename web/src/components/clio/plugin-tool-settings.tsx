@@ -40,7 +40,7 @@ export function PluginToolSettings({ reference }: { reference: string }) {
     return <StateView kind="loading" size="row" title={t`Loading tool settings…`} />;
   if (view.error) {
     return (
-      <div title={view.error.message}>
+      <div data-hint={view.error.message}>
         <StateView
           action={{ label: t`Retry`, onClick: () => void view.refetch() }}
           kind="error"
@@ -169,7 +169,7 @@ export function ToolSettingsBody({
       {unknownFlags ? (
         <p
           className="truncate text-xs text-muted-foreground"
-          title={t`A tool's read-only flag and default callers are known once a conversation has used it. Until then it is listed as a write tool.`}
+          data-hint={t`A tool's read-only flag and default callers are known once a conversation has used it. Until then it is listed as a write tool.`}
         >
           {t`Some tools are listed as write tools until a conversation loads them.`}
         </p>

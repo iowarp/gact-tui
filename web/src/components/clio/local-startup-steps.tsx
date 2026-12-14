@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
 import { formatDuration } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { StepList, type StepListStep } from './primitives/step-list';
 import { TechnicalDetails } from './technical-details';
 import { t } from '@lingui/core/macro';
+import { useStepClock, type StepClock } from './use-step-clock';
 
 const STEPS = [
   { id: 'checking', label: t`Checking the local service` },
@@ -11,47 +11,6 @@ const STEPS = [
   { id: 'starting', label: t`Starting the local service` },
   { id: 'opening', label: t`Opening the workspace` },
 ] as const;
-
-interface StepClock {
-  /** Milliseconds each step has been current, before the current stretch. */
-  spent: Record<number, number>;
-  current: number;
-  /** When the current stretch began. */
-  since: number;
-}
-
-/**
- * The time each step has been current, and a clock that ticks while one runs. Steps do
- * not always advance in order: the service is checked, briefly started, sent back to
- * prepare its runtime, then checked and started again. Each step is charged only for
- * the time it was the current one, so the install shows under Preparing, not under a
- * step that flashed past before or after it.
- */
-function useStepClock(current: number, running: boolean) {
-  const [clock, setClock] = useState<StepClock>(() => ({
-    spent: {},
-    current,
-    since: Date.now(),
-  }));
-  const [now, setNow] = useState(() => Date.now());
-  // A change of step is recorded in the render that first shows it.
-  if (clock.current !== current)
-    setClock((previous) => {
-      if (previous.current === current) return previous;
-      const at = Date.now();
-      const spent = {
-        ...previous.spent,
-        [previous.current]: (previous.spent[previous.current] ?? 0) + (at - previous.since),
-      };
-      return { spent, current, since: at };
-    });
-  useEffect(() => {
-    if (!running) return;
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, [running]);
-  return { clock, now };
-}
 
 function startupSteps({
   current,
@@ -105,10 +64,13 @@ export function LocalStartupSteps({
   log,
   detail,
   progress,
+  timing,
   className,
 }: {
   /** The index of the current step: see `STARTUP_STEP_OF`. */
   current: number;
+  /** A clock kept by a parent that outlives this list (a details popover opened later). */
+  timing?: ReturnType<typeof useStepClock>;
   /** What the current step is doing, under it. */
   progress?: StartupStepProgress;
   running: boolean;
@@ -118,7 +80,8 @@ export function LocalStartupSteps({
   detail?: string;
   className?: string;
 }) {
-  const { clock, now } = useStepClock(current, running);
+  const ownTiming = useStepClock(current, running && !timing);
+  const { clock, now } = timing ?? ownTiming;
   const steps = startupSteps({ current, failed, clock, now, progress });
   return (
     <div className={cn('flex min-w-0 flex-col', className)}>

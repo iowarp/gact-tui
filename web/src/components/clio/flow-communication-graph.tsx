@@ -38,7 +38,7 @@ import {
   summarizeTranscriptMetrics,
   useFlowMembersTranscripts,
   type MemberOutcome,
-} from './flow-member-transcript';
+} from './flow-member-transcript-model';
 import { FlowParallelTimeline } from './flow-timeline';
 import { ClioStatus } from './status';
 import type { SubagentOpenTarget } from './subagent-card';
@@ -178,20 +178,17 @@ function CommNodeCard({ data }: NodeProps<CommFlowNode>) {
       />
       <p
         className="line-clamp-2 text-sm font-semibold leading-snug text-foreground"
-        title={node.fullRole || node.label}
+        data-hint={node.fullRole || node.label}
       >
         {node.label}
       </p>
       {showRole ? (
-        <p
-          className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-muted-foreground"
-          title={node.fullRole}
-        >
+        <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-muted-foreground">
           {node.fullRole}
         </p>
       ) : null}
       {showAgent ? (
-        <p className="mt-0.5 truncate text-[11px] text-muted-foreground" title={node.agent}>
+        <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
           {node.agent}
         </p>
       ) : null}
@@ -206,7 +203,7 @@ function CommNodeCard({ data }: NodeProps<CommFlowNode>) {
             {toolCount && toolCount > 0 ? (
               <span
                 className="inline-flex items-center gap-0.5 tabular-nums"
-                title={
+                data-hint={
                   failedToolCount && failedToolCount > 0
                     ? t`${plural(toolCount, { one: '# tool', other: '# tools' })}, ${plural(failedToolCount, { one: '# failed', other: '# failed' })}`
                     : plural(toolCount, { one: '# tool call', other: '# tool calls' })
@@ -395,13 +392,15 @@ export function FlowCommunicationView({
     return distinct.size === 1 ? [...distinct][0] : undefined;
   }, [model.nodes]);
 
-  const edgeLegend = useMemo(() => {
-    const kinds = new Set(model.edges.map((edge) => edge.kind));
-    if (kinds.has('delegation') && kinds.has('result')) return t`Delegates → Returns`;
-    if (kinds.has('delegation')) return t`Delegates`;
-    if (kinds.has('result')) return t`Returns`;
-    return undefined;
-  }, [model.edges]);
+  const edgeKinds = new Set(model.edges.map((edge) => edge.kind));
+  const edgeLegend =
+    edgeKinds.has('delegation') && edgeKinds.has('result')
+      ? t`Delegates → Returns`
+      : edgeKinds.has('delegation')
+        ? t`Delegates`
+        : edgeKinds.has('result')
+          ? t`Returns`
+          : undefined;
 
   const memberTranscriptRequests = useMemo(
     () =>
@@ -571,7 +570,7 @@ export function FlowCommunicationView({
             <span className="text-muted-foreground/80">{edgeLegend}</span>
           ) : null}
           {sharedAgent ? (
-            <span className="truncate text-muted-foreground/85" title={sharedAgent}>
+            <span className="truncate text-muted-foreground/85">
               {sharedAgent}
             </span>
           ) : null}

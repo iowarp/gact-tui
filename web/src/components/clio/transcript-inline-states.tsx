@@ -3,7 +3,7 @@ import { memo, type PointerEvent, useCallback, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import type { EarlierMessagesControl } from './conversation-types';
+import type { EarlierMessagesControl, LaterMessagesControl } from './conversation-types';
 import { DialogReturnChip } from './dialog-return-chip';
 import { IconButton } from './primitives/icon-button';
 import { StateView } from './primitives/state-view';
@@ -52,6 +52,47 @@ export const EarlierMessagesRow = memo(function EarlierMessagesRow({
 });
 
 /**
+ * One quiet 28px line below the newest loaded message when newer pages were
+ * evicted from the sliding window: reloads on scroll-down or click.
+ */
+export const LaterMessagesRow = memo(function LaterMessagesRow({
+  later,
+  className,
+}: {
+  later: LaterMessagesControl;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn('mx-auto w-full px-(--conversation-gutter) pb-2', className)}
+      data-slot="later-messages"
+    >
+      {later.loading ? (
+        <StateView kind="loading" size="row" title={t`Loading newer messages…`} />
+      ) : later.error ? (
+        <StateView
+          action={{ label: t`Retry`, onClick: later.load }}
+          className="w-fit max-w-full"
+          kind="error"
+          size="row"
+          title={t`Newer messages didn’t load`}
+        />
+      ) : (
+        <Button
+          className="h-7 gap-2 px-1.5 text-menu font-normal text-muted-foreground hover:bg-hover hover:text-foreground"
+          onClick={later.load}
+          type="button"
+          variant="ghost"
+        >
+          <ArrowDownIcon aria-hidden="true" className="size-3.5" />
+          {t`Load newer messages`}
+        </Button>
+      )}
+    </div>
+  );
+});
+
+/**
  * The empty transcript while its first page is on the way, centred where the
  * messages (or their load error) will appear.
  */
@@ -85,11 +126,14 @@ export function TranscriptLoadError({ error, onRetry }: { error: string; onRetry
   );
 }
 
-/** A background refresh, as a small pill that never takes layout space. */
-export function TranscriptSyncing() {
+/** A quiet, side-aligned history catch-up status that never crowds the scroll button. */
+export function TranscriptSyncing({ className }: { className?: string }) {
   return (
     <StateView
-      className="w-fit rounded-full bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/15 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-100"
+      className={cn(
+        'pointer-events-auto w-fit rounded-full border border-border bg-popover px-2.5 py-0.5 text-popover-foreground shadow-sm motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-150',
+        className,
+      )}
       kind="loading"
       size="row"
       title={t`Syncing history…`}
@@ -101,16 +145,14 @@ export function TranscriptSyncing() {
 export const TRANSCRIPT_SYNC_REVEAL_MS = 1000;
 
 /**
- * A long background refresh while no control lane is shown. The slot is a
- * zero-height sticky box at the start of the scroller, and the pill hangs down
- * from the top edge of the view, away from the newest row. Showing or hiding it
- * never changes the transcript's height, so the history never jumps while syncs
- * come and go.
+ * A long history catch-up while no control lane is shown. The slot is a
+ * zero-height sticky box at the start of the scroller, aligned quietly to the
+ * trailing edge rather than centred over the transcript.
  */
 export const TranscriptSyncOverlay = memo(function TranscriptSyncOverlay() {
   return (
     <div className="pointer-events-none sticky top-0 z-20 h-0" data-slot="transcript-sync-overlay">
-      <div className="absolute inset-x-0 top-2 flex justify-center">
+      <div className="absolute inset-x-0 top-2 flex justify-end px-4">
         <TranscriptSyncing />
       </div>
     </div>
@@ -118,40 +160,42 @@ export const TranscriptSyncOverlay = memo(function TranscriptSyncOverlay() {
 });
 
 /** Height of the lane above the composer that holds the transcript's floating controls. */
-export const TRANSCRIPT_CONTROL_LANE_PX = 40;
+export const TRANSCRIPT_CONTROL_LANE_PX = 56;
 
 /**
- * The lane above the composer for "Jump to latest" and the way back to a
- * dialog waiting aside. It is a sticky, opaque
- * band at the end of the scroller, resting at its foot when the transcript is
- * shorter than the view: scrolled up, transcript text passes behind
- * it like behind the composer instead of under a floating button; at the end,
- * its own height keeps the last line clear of it. Being inside the scroller, a
- * wheel over it still scrolls the transcript and reaches the intent handlers.
- * Sticky offsets are measured inside the scroller's padding, which already
- * holds the composer inset. A two-line way back grows it rather than being cut.
+ * The floating overlay anchored flush above the composer for "Jump to latest"
+ * and the way back to a dialog waiting aside. A short bottom fade dissolves
+ * scrolled-up content softly into the composer instead of hard-clipping it.
  */
 export const TranscriptControlLane = memo(function TranscriptControlLane({
+  bottomInset = 0,
   onJump,
   syncing,
   returnTo,
 }: {
+  /** Height of the docked composer below this lane so the fade sits flush on its top edge. */
+  bottomInset?: number;
   /** Present while the reader is away from the latest message. */
   onJump?: () => void;
-  /** A long background refresh of the history is in flight. */
+  /** A real history catch-up (first load, reconnect, or jump) is in flight. */
   syncing?: boolean;
   /** The title of a dialog waiting aside for a page it opened. */
   returnTo?: string;
 }) {
   return (
     <div
-      className="sticky bottom-0 z-20 mt-auto flex items-center justify-center gap-3 bg-background px-3 py-1"
+      className="pointer-events-none absolute inset-x-0 z-20 grid grid-cols-[1fr_auto_1fr] items-end gap-2 bg-gradient-to-t from-background from-20% via-background/85 via-55% to-transparent px-3 pt-4 pb-2.5"
       data-slot="transcript-control-lane"
-      style={{ minHeight: TRANSCRIPT_CONTROL_LANE_PX }}
+      style={{ bottom: bottomInset, minHeight: TRANSCRIPT_CONTROL_LANE_PX }}
     >
-      {syncing ? <TranscriptSyncing /> : null}
-      {returnTo ? <DialogReturnChip className="min-w-0" title={returnTo} /> : null}
-      {onJump ? <JumpToLatestButton onJump={onJump} /> : null}
+      <div className="min-w-0 justify-self-start">
+        {syncing ? <TranscriptSyncing /> : null}
+      </div>
+      <div className="col-start-2 flex items-center justify-center gap-3">
+        {returnTo ? <DialogReturnChip className="pointer-events-auto min-w-0" title={returnTo} /> : null}
+        {onJump ? <JumpToLatestButton onJump={onJump} /> : null}
+      </div>
+      <div aria-hidden="true" />
     </div>
   );
 });
@@ -203,7 +247,7 @@ function JumpToLatestButton({ onJump }: { onJump: () => void }) {
   return (
     <TooltipProvider>
       <IconButton
-        className="rounded-full border border-border bg-background shadow-sm"
+        className="pointer-events-auto rounded-full shadow-md"
         icon={<ArrowDownIcon aria-hidden="true" />}
         label={t`Jump to latest`}
         onClick={onClick}
@@ -212,6 +256,7 @@ function JumpToLatestButton({ onJump }: { onJump: () => void }) {
         onPointerUp={onPointerUp}
         tooltipSide="top"
         type="button"
+        variant="raised"
       />
     </TooltipProvider>
   );

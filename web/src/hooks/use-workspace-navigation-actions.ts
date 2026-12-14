@@ -212,6 +212,7 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
       },
       undoSession: async (targetSessionId) => {
         const result = await repository.undoSession(targetSessionId);
+        useLiveStore.getState().removeSessionMessages(targetSessionId, result.deleted_message_ids);
         await refreshTranscript(targetSessionId);
         toast.success(
           plural(result.deleted_message_ids.length, {

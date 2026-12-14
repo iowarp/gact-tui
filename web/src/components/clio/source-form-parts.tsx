@@ -159,7 +159,7 @@ export function ChoiceRows<T extends string>({
               key={row.value}
               value={row.value}
               disabled={Boolean(reason)}
-              title={reason ?? (row.detail ? `${row.label}: ${row.detail}` : row.label)}
+              data-hint={reason ?? (row.detail ? `${row.label}: ${row.detail}` : row.label)}
               className="group flex min-h-[30px] w-full items-center gap-[9px] rounded-[6px] px-2 py-[3px] text-left text-menu whitespace-nowrap text-foreground outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:text-faint disabled:hover:bg-transparent"
             >
               <span
@@ -218,7 +218,7 @@ export function FolderFace({
     <div className="flex h-[30px] min-w-0 items-center gap-2 rounded-[7px] border border-input pr-1 pl-2.5 text-menu dark:bg-input/30">
       <span
         role="status"
-        title={path || undefined}
+        data-hint={path || undefined}
         className="flex min-w-0 flex-1 items-baseline gap-2 whitespace-nowrap"
       >
         {path ? (
@@ -286,8 +286,8 @@ export function SourceStatusLine({
         </span>
       ) : null}
       <span
-        className="line-clamp-2 min-w-0 flex-1 leading-[1.35] [overflow-wrap:anywhere]"
-        title={typeof children === 'string' ? children : undefined}
+        className="min-w-0 flex-1 leading-[1.35] [overflow-wrap:anywhere]"
+        data-hint={typeof children === 'string' ? children : undefined}
       >
         {children}
       </span>
@@ -315,10 +315,11 @@ export function ProviderSwitch({
 }) {
   return (
     <SourceField label={t`Source`} aside={aside}>
-      <div className="flex min-w-0 items-center gap-1.5">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5">
         <SegmentedControl
           label={t`Source`}
           iconOnly
+          wrap
           value={value}
           onValueChange={onChange}
           options={options.map((option) => ({
@@ -327,7 +328,7 @@ export function ProviderSwitch({
             icon: <SourceProviderGlyph provider={option.id} />,
           }))}
         />
-        <span className="ml-1.5 line-clamp-2 min-w-0 text-menu leading-[1.3] text-foreground">
+        <span className="line-clamp-2 min-w-0 text-menu leading-[1.3] text-foreground">
           {options.find((option) => option.id === value)?.name}
         </span>
       </div>

@@ -45,7 +45,7 @@ export function ModelCapabilityTags({
 }: ModelCapabilityTagsProps) {
   if (!tags.length) return null;
   return (
-    <TooltipProvider delayDuration={250}>
+    <TooltipProvider>
       <span
         className={cn('flex min-w-0 flex-wrap items-center gap-1', className)}
         data-slot="model-capability-tags"

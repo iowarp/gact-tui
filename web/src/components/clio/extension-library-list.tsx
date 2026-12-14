@@ -28,7 +28,6 @@ import {
   type ExtensionType,
 } from '@/lib/extension-library-entries';
 import { DeleteIcon, RefreshIcon } from '@/lib/icon-vocabulary';
-import { tourAnchor } from '@/lib/school/anchors';
 import { serviceTarget } from '@/lib/mcp-service-presentation';
 import { ConnectorLogo } from './connector-need-rows';
 import { ExtensionRow, SlotButton } from './extension-parts';
@@ -40,6 +39,7 @@ import { ItemList } from './primitives/item-row';
 import { RowConfirm } from './primitives/row-confirm';
 import { StateView } from './primitives/state-view';
 import { ph, plural, t } from '@lingui/core/macro';
+import { vocab } from '@/lib/brand-vocabulary';
 
 export type ExtensionDetail =
   | { kind: 'connector'; id: string }
@@ -213,11 +213,7 @@ export function ExtensionLibraryYours({
               </SlotButton>
             ) : undefined
           }
-          status={
-            unavailablePage
-              ? { tone: 'error', label: t`Page unavailable` }
-              : entry.status
-          }
+          status={unavailablePage ? { tone: 'error', label: t`Page unavailable` } : entry.status}
           actions={
             marketplace && marketplace.name !== LOCAL_MARKETPLACE ? (
               <IconButton
@@ -280,13 +276,13 @@ export function ExtensionLibraryYours({
       const updateNeeds =
         updateStatus?.status === 'incompatible'
           ? updateStatus.min_clio_version
-            ? t`Update requires CLIO ${ph({ version: updateStatus.min_clio_version })}`
-            : t`Update requires a newer CLIO version`
+            ? t`Update requires ${ph({ agent: vocab.agent })} ${ph({ version: updateStatus.min_clio_version })}`
+            : t`Update requires a newer ${ph({ agent: vocab.agent })} version`
           : updateStatus?.status === 'error' && updateStatus.message
             ? updateStatus.message
             : undefined;
       return (
-        <div key={entry.key} {...(!local ? tourAnchor('marketplace-row') : undefined)}>
+        <div key={entry.key}>
           <ExtensionRow
             icon={<BoxIcon />}
             meta={entry.meta}
@@ -476,9 +472,7 @@ export function ExtensionLibraryYours({
           {marketplaceUpdatesFetching && !marketplaceUpdatesHasData ? (
             <span>{t`Checking for updates…`}</span>
           ) : marketplaceUpdatesError ? (
-            <span className="truncate" title={marketplaceUpdatesError.message}>
-              {marketplaceUpdatesError.message}
-            </span>
+            <span className="truncate">{marketplaceUpdatesError.message}</span>
           ) : updatableMarketplaces.length > 0 ? (
             <span className="font-medium text-foreground">
               {plural(updatableMarketplaces.length, {
@@ -489,13 +483,11 @@ export function ExtensionLibraryYours({
           ) : incompatibleMarketplace ? (
             <span>
               {incompatibleRequiredVersion
-                ? t`Update held: requires CLIO ${ph({ version: incompatibleRequiredVersion })}`
-                : t`Update held: requires a newer CLIO version`}
+                ? t`Update held: requires ${ph({ agent: vocab.agent })} ${ph({ version: incompatibleRequiredVersion })}`
+                : t`Update held: requires a newer ${ph({ agent: vocab.agent })} version`}
             </span>
           ) : failedMarketplaceCheck ? (
-            <span className="truncate" title={failedMarketplaceMessage}>
-              {failedMarketplaceMessage}
-            </span>
+            <span className="truncate">{failedMarketplaceMessage}</span>
           ) : (
             <span>{t`Up to date`}</span>
           )}
@@ -527,7 +519,7 @@ export function ExtensionLibraryYours({
 
   if (loadError) {
     return (
-      <div title={loadError.message}>
+      <div data-hint={loadError.message}>
         <StateView
           action={{ label: t`Retry`, onClick: onRetryLoad }}
           kind="error"
@@ -602,10 +594,7 @@ export function ExtensionLibraryYours({
         </div>
       ) : null}
       {allOptionalPlugins.length ? (
-        <div
-          className={operationalPlugins.length ? 'mt-4' : ''}
-          data-slot="optional-plugins-group"
-        >
+        <div className={operationalPlugins.length ? 'mt-4' : ''} data-slot="optional-plugins-group">
           <div className="mb-1 px-1 py-1 text-meta font-medium text-muted-foreground">
             {optionalHeading}
           </div>

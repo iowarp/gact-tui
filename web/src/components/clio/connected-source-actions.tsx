@@ -66,7 +66,7 @@ export function ConnectedSourceActions({
               variant="ghost"
               size="icon"
               aria-label={t`Edit source`}
-              title={t`Edit source`}
+              data-hint={t`Edit source`}
               onClick={onEdit}
             >
               <EditIcon aria-hidden="true" />
@@ -76,7 +76,7 @@ export function ConnectedSourceActions({
             variant="ghost"
             size="icon"
             aria-label={t`Discard source and close`}
-            title={t`Discard source and close`}
+            data-hint={t`Discard source and close`}
             disabled={remove.isPending}
             onClick={requestRemove}
           >

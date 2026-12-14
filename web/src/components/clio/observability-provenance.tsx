@@ -124,7 +124,7 @@ export function ProvenanceSourceBar({
             <PopoverTrigger asChild>
               <Button
                 aria-label={issue?.label ?? t`About evidence records`}
-                title={issue?.label ?? t`About evidence records`}
+                data-hint={issue?.label ?? t`About evidence records`}
                 size={issue ? 'sm' : 'icon-xs'}
                 variant="ghost"
                 className={

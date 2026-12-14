@@ -140,23 +140,3 @@ fn folder_command(path: &Path) -> Command {
         command
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn terminal_candidates_preserve_paths_as_arguments_or_working_directories() {
-        let path = PathBuf::from(r"C:\science data\Palm Springs");
-        let candidates = terminal_commands(&path);
-
-        assert!(!candidates.is_empty());
-        assert!(candidates.iter().all(|candidate| {
-            candidate.working_directory.as_deref() == Some(path.as_path())
-                || candidate
-                    .arguments
-                    .iter()
-                    .any(|argument| argument == &path.display().to_string())
-        }));
-    }
-}

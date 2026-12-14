@@ -9,7 +9,7 @@ import { ToolbarAction } from './viewer-toolbar';
 import { FileViewerActionRegistry, useFileViewerActions } from './file-viewer-action-context';
 import { t } from '@lingui/core/macro';
 
-type RefreshProps = Omit<ComponentProps<typeof Button>, 'onClick'> & {
+type RefreshProps = Omit<ComponentProps<typeof Button>, 'onClick' | 'title'> & {
   label: string;
   onRefresh: () => unknown | Promise<unknown>;
   refreshing?: boolean;
@@ -59,18 +59,20 @@ export function RefreshButton({
   children,
   idleIcon: IdleIcon,
   iconOnly = false,
-  ...props
+  hint,
+  ...buttonProps
 }: RefreshProps & {
   idleIcon?: LucideIcon;
+  /** A fuller hover hint than the label. */
+  hint?: string;
   /** Show only the icon; the label becomes its hover name. */
   iconOnly?: boolean;
 }) {
   const { busy, refresh } = useRefresh(onRefresh, refreshing);
-  const { title, ...buttonProps } = props;
   const button = (
     <Button
       {...buttonProps}
-      title={iconOnly ? undefined : title}
+      data-hint={iconOnly ? undefined : hint}
       aria-label={label}
       aria-busy={busy}
       disabled={disabled || busy}
@@ -87,7 +89,7 @@ export function RefreshButton({
   );
   if (!iconOnly) return button;
   return (
-    <NamedTooltip label={title ?? label} side="top">
+    <NamedTooltip label={hint ?? label} side="top">
       {button}
     </NamedTooltip>
   );

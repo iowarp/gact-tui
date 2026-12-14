@@ -1,4 +1,11 @@
-import type { Message, ScienceBranch, ScienceEntry, ScienceStudy } from '@clio/core/v3';
+import {
+  parseCallReference,
+  type Message,
+  type ScienceBranch,
+  type ScienceEntry,
+  type ScienceStudy,
+  type ToolInvocation,
+} from '@clio/core/v3';
 import { t, ph, plural } from '@lingui/core/macro';
 
 /**
@@ -18,12 +25,18 @@ export interface ScienceState {
 export interface StudyNode {
   /** Unique among the tree's nodes. */
   key: string;
-  kind: 'question' | 'hypothesis' | 'reframe' | 'branch';
+  kind: 'question' | 'hypothesis' | 'reframe' | 'branch' | 'entry' | 'observation-group';
+  /** For `kind === 'entry'`, the underlying science entry type. */
+  entryType?: ScienceEntry['type'];
+  /** For `kind === 'observation-group'`, the shared group id (`group:<experiment-or-branch>`). */
+  groupId?: string;
   /** The branch (session) whose entries selecting this node opens. */
   branch: string;
-  /** The entry this node stands for (questions, hypotheses, reframes). */
+  /** The entry this node stands for (questions, hypotheses, reframes, entries). */
   entry?: string;
   title: string;
+  /** Hover hint describing the node's full content without repeating unrelated text. */
+  hint?: string;
   /** How the node relates to its parent, in text: "fork of …", "step draft", "delegated". */
   relation?: string;
   /** A branch node's relation as the server names it. */
@@ -42,17 +55,74 @@ export interface StudyNode {
 
 const RUNNING = new Set(['running', 'queued', 'accepted', 'dispatching', 'pending', 'started']);
 
+/** Whether an experiment is marked running while its branch has no active run. */
+export function isStaleRunningExperiment(
+  entry: Pick<ScienceEntry, 'status' | 'type' | 'status_stale' | 'branch'>,
+  branches?: readonly ScienceBranch[],
+): boolean {
+  if (entry.type !== 'experiment' || !RUNNING.has(entry.status.trim())) return false;
+  if (entry.status_stale) return true;
+  if (!branches?.length) return false;
+  const branch = branches.find((b) => b.session_id === entry.branch);
+  if (!branch) return false;
+  const task = branch.task_status.trim().toLowerCase();
+  if (!task) return false;
+  return !RUNNING.has(task) && task !== 'working' && task !== 'active';
+}
+
+/** Whether an experiment has an active or recorded run that can be inspected. */
+export function hasExperimentRun(
+  entry: Pick<ScienceEntry, 'status' | 'type' | 'status_stale' | 'branch' | 'fields'>,
+  branches?: readonly ScienceBranch[],
+): boolean {
+  if (entry.type !== 'experiment') return false;
+  if (isStaleRunningExperiment(entry, branches)) return false;
+  const status = entry.status.trim().toLowerCase();
+  if (status === 'planned') return false;
+  const runId = entry.fields?.['run_id'] ?? entry.fields?.['job_id'];
+  if (typeof runId === 'string' && runId.trim()) return true;
+  const branch = branches?.find((b) => b.session_id === entry.branch);
+  if (branch?.handle?.trim()) return true;
+  return (
+    RUNNING.has(status) ||
+    status === 'done' ||
+    status === 'completed' ||
+    status === 'succeeded' ||
+    status === 'failed' ||
+    status === 'abandoned'
+  );
+}
+
+function capitalizeStatus(raw: string): string {
+  const cleaned = raw.replaceAll('_', ' ').trim();
+  return cleaned ? cleaned.charAt(0).toUpperCase() + cleaned.slice(1) : '';
+}
+
 /** An entry's status as text; hypotheses use the log's own vocabulary. */
-export function entryState(entry: Pick<ScienceEntry, 'status' | 'type'>): ScienceState {
-  const status = entry.status.trim();
-  if (status === 'supported') return { label: t`supported`, tone: 'supported' };
-  if (status === 'refuted') return { label: t`refuted`, tone: 'refuted' };
-  if (status === 'superseded') return { label: t`superseded`, tone: 'superseded' };
-  if (RUNNING.has(status)) return { label: t`running`, tone: 'running' };
-  if (status) return { label: status.replaceAll('_', ' '), tone: 'neutral' };
+export function entryState(
+  entry: Pick<ScienceEntry, 'status' | 'type' | 'status_stale' | 'branch'>,
+  branches?: readonly ScienceBranch[],
+): ScienceState {
+  if (isStaleRunningExperiment(entry, branches)) {
+    return { label: t`No active run`, tone: 'superseded' };
+  }
+  const status = entry.status.trim().toLowerCase();
+  if (status === 'supported') return { label: t`Supported`, tone: 'supported' };
+  if (status === 'refuted') return { label: t`Refuted`, tone: 'refuted' };
+  if (status === 'superseded') return { label: t`Superseded`, tone: 'superseded' };
+  if (RUNNING.has(status)) return { label: t`Running`, tone: 'running' };
+  if (status === 'open') return { label: t({ message: 'Open', context: 'status' }), tone: 'neutral' };
+  if (status === 'recorded') return { label: t`Recorded`, tone: 'neutral' };
+  if (status === 'planned') return { label: t`Planned`, tone: 'neutral' };
+  if (status === 'done') return { label: t`Done`, tone: 'supported' };
+  if (status === 'abandoned') return { label: t`Abandoned`, tone: 'superseded' };
+  if (status === 'answered') return { label: t`Answered`, tone: 'supported' };
+  if (status === 'withdrawn') return { label: t`Withdrawn`, tone: 'superseded' };
+  if (status === 'resolved') return { label: t`Resolved`, tone: 'supported' };
+  if (status) return { label: capitalizeStatus(status), tone: 'neutral' };
   if (entry.type === 'hypothesis')
-    return { label: t({ message: 'open', context: 'status' }), tone: 'neutral' };
-  return { label: entry.type === 'question' ? t`question` : t`recorded`, tone: 'neutral' };
+    return { label: t({ message: 'Open', context: 'status' }), tone: 'neutral' };
+  return { label: entry.type === 'question' ? t`Question` : t`Recorded`, tone: 'neutral' };
 }
 
 /**
@@ -62,9 +132,9 @@ export function entryState(entry: Pick<ScienceEntry, 'status' | 'type'>): Scienc
  */
 export function branchState(branch: ScienceBranch): ScienceState {
   const task = branch.task_status.trim();
-  if (RUNNING.has(task)) return { label: t`running`, tone: 'running' };
-  if (task) return { label: task.replaceAll('_', ' '), tone: 'neutral' };
-  return { label: t`no task status`, tone: 'neutral' };
+  if (RUNNING.has(task)) return { label: t`Running`, tone: 'running' };
+  if (task) return { label: capitalizeStatus(task), tone: 'neutral' };
+  return { label: t`No task status`, tone: 'neutral' };
 }
 
 /** How a branch relates to its parent, in text. */
@@ -101,22 +171,26 @@ function text(value: unknown): string {
 /** The text an entry is about: its statement, claim, method, interpretation, or first text field. */
 export function entrySummary(entry: ScienceEntry): string {
   const fields = entry.fields;
-  const key: Record<string, string> = {
-    question: 'statement',
-    hypothesis: 'claim',
-    experiment: 'method',
-    observation: 'result',
-    evidence: 'interpretation',
-    reframe: 'rationale',
-    conflict: 'description',
-    view: 'title',
+  const preferredKeys: Record<string, readonly string[]> = {
+    question: ['statement', 'question', 'ask', 'claim', 'summary', 'title'],
+    hypothesis: ['claim', 'summary', 'title'],
+    experiment: ['title', 'method', 'summary'],
+    observation: ['result', 'summary', 'finding', 'claim'],
+    evidence: ['interpretation', 'summary', 'result'],
+    reframe: ['rationale', 'summary', 'reason'],
+    conflict: ['description', 'summary', 'details'],
+    view: ['title', 'purpose'],
   };
-  const preferred = text(fields[key[entry.type] ?? '']);
-  if (preferred) return preferred;
+  for (const fieldKey of preferredKeys[entry.type] ?? []) {
+    const val = text(fields[fieldKey]);
+    if (val) return val;
+  }
   if (entry.type === 'conclusion') {
     const claims = Array.isArray(fields['claims']) ? fields['claims'] : [];
     const first = claims.map((claim) => text((claim as Record<string, unknown>)?.['text']))[0];
     if (first) return first;
+    const fallback = text(fields['claim']) || text(fields['summary']) || text(fields['result']);
+    if (fallback) return fallback;
   }
   if (entry.type === 'observation') {
     const count = measurements(entry).length;
@@ -229,6 +303,73 @@ export function sourceFiles(entry: ScienceEntry): SourceFile[] {
   });
 }
 
+export interface FromCall {
+  callId: string;
+  session: string;
+  raw: string;
+}
+
+/** An observation's recorded `from_calls` references, normalized and deduplicated by call id. */
+export function fromCalls(entry: ScienceEntry): FromCall[] {
+  const raw = entry.fields['from_calls'];
+  const values = Array.isArray(raw) ? raw : typeof raw === 'string' ? [raw] : [];
+  const seen = new Set<string>();
+  const result: FromCall[] = [];
+  for (const item of values) {
+    if (typeof item !== 'string' || !item.trim()) continue;
+    const parsed = parseCallReference(item.trim());
+    const callId = parsed.callId || item.trim();
+    if (!callId || seen.has(callId)) continue;
+    seen.add(callId);
+    result.push({
+      callId,
+      session: parsed.session || entry.session || entry.branch,
+      raw: item.trim(),
+    });
+  }
+  return result;
+}
+
+/** Full hover hint for any science-log entry (full text plus key hypothesis fields). */
+export function entryHoverHint(entry: ScienceEntry): string {
+  const kind = ENTRY_TYPE_LABELS[entry.type];
+  const summary = entrySummary(entry) || entry.id;
+  const lines = [t`${kind}: ${summary}`];
+  if (entry.type === 'hypothesis') {
+    const refuting = text(entry.fields['refuting_prediction']);
+    const formula = text(entry.fields['formula']);
+    if (refuting) lines.push(t`Refuted if: ${refuting}`);
+    if (formula) lines.push(t`Formula: ${formula}`);
+  }
+  return lines.join('\n');
+}
+
+/** Group key for an observation: grouped by its experiment link, or by its branch. */
+export function observationGroupKey(entry: ScienceEntry): string {
+  const experiment = entry.links.find((link) => link.relation === 'experiment')?.to;
+  return `group:${experiment || entry.branch}`;
+}
+
+/** Descriptive hover hint for a folded observation group (never repeats the study question). */
+export function observationGroupHint(
+  members: readonly { title: string }[],
+  stateLabel: string,
+  expanded = false,
+): string {
+  const countLabel = plural(members.length, { one: '# observation', other: '# observations' });
+  const lines = [`${countLabel} (${stateLabel})`];
+  const preview = members.slice(0, 3);
+  for (const member of preview) {
+    const clean = member.title.trim();
+    if (!clean) continue;
+    lines.push(clean.length > 96 ? `${clean.slice(0, 93)}…` : clean);
+  }
+  const rest = members.length - preview.length;
+  if (rest > 0) lines.push(plural(rest, { one: '+# more observation', other: '+# more observations' }));
+  lines.push(expanded ? t`Click to collapse` : t`Click to expand`);
+  return lines.join('\n');
+}
+
 /** The entry ids an observation derives from. */
 export function derivedFrom(entry: ScienceEntry): string[] {
   const raw = entry.fields['derived_from'];
@@ -330,25 +471,80 @@ export function studyTree(study: ScienceStudy): StudyNode {
         : branch.parent_session_id;
     return parent && parent !== branch.session_id && known.has(parent) ? parent : root;
   };
-  const entryNodes = (branch: string): StudyNode[] =>
-    branchEntries(entries, branch)
-      .filter(
-        (entry) =>
-          entry.type === 'hypothesis' ||
-          entry.type === 'reframe' ||
-          (entry.type === 'question' && entry.id !== study.study),
-      )
-      .map((entry) => ({
+  const entryNodes = (branch: string): StudyNode[] => {
+    const ordered = branchEntries(entries, branch).filter(
+      (entry) => !(entry.type === 'question' && entry.id === study.study) && entry.type !== 'view',
+    );
+    const obsByGroup = new Map<string, ScienceEntry[]>();
+    for (const entry of ordered) {
+      if (entry.type !== 'observation') continue;
+      const key = observationGroupKey(entry);
+      obsByGroup.set(key, [...(obsByGroup.get(key) ?? []), entry]);
+    }
+    const emittedGroups = new Set<string>();
+    const nodes: StudyNode[] = [];
+    for (const entry of ordered) {
+      if (entry.type === 'observation') {
+        const groupKey = observationGroupKey(entry);
+        const groupMembers = obsByGroup.get(groupKey) ?? [];
+        if (groupMembers.length >= 2) {
+          if (emittedGroups.has(groupKey)) continue;
+          emittedGroups.add(groupKey);
+          const childNodes: StudyNode[] = groupMembers.map((obs) => ({
+            key: `entry:${obs.id}`,
+            kind: 'entry',
+            entryType: 'observation',
+            branch,
+            entry: obs.id,
+            title: entrySummary(obs) || ENTRY_TYPE_LABELS.observation,
+            hint: entryHoverHint(obs),
+            state: entryState(obs),
+            derivedFrom: [],
+            children: [],
+          }));
+          const labels = new Set(childNodes.map((child) => child.state.label));
+          const [first] = childNodes;
+          const groupState: ScienceState =
+            labels.size === 1 && first
+              ? { ...first.state, label: t`all ${ph({ state: first.state.label })}` }
+              : { label: t`mixed`, tone: 'neutral' };
+          nodes.push({
+            key: groupKey,
+            kind: 'observation-group',
+            groupId: groupKey,
+            branch,
+            title: plural(childNodes.length, { one: '# observation', other: '# observations' }),
+            hint: observationGroupHint(childNodes, groupState.label),
+            state: groupState,
+            derivedFrom: [],
+            children: childNodes,
+          });
+          continue;
+        }
+      }
+      const isTopic =
+        entry.type === 'hypothesis' || entry.type === 'reframe' || entry.type === 'question';
+      nodes.push({
         key: `entry:${entry.id}`,
-        kind: entry.type === 'hypothesis' ? 'hypothesis' : 'reframe',
+        kind:
+          entry.type === 'hypothesis'
+            ? 'hypothesis'
+            : entry.type === 'reframe' || entry.type === 'question'
+              ? 'reframe'
+              : 'entry',
+        ...(isTopic ? {} : { entryType: entry.type }),
         branch,
         entry: entry.id,
         title: entrySummary(entry) || ENTRY_TYPE_LABELS[entry.type],
-        ...(entry.type === 'hypothesis' ? {} : { relation: 'reframe' }),
+        hint: entryHoverHint(entry),
+        ...(entry.type === 'reframe' || entry.type === 'question' ? { relation: 'reframe' } : {}),
         state: entryState(entry),
         derivedFrom: [],
         children: [],
-      }));
+      });
+    }
+    return nodes;
+  };
   const derivations = (branch: string) =>
     branchEntries(entries, branch).flatMap((entry) =>
       derivedFrom(entry).flatMap((id) => {
@@ -403,7 +599,7 @@ export function studyTree(study: ScienceStudy): StudyNode {
     key: `question:${study.study || root}`,
     kind: 'question',
     branch: root,
-    ...(question ? { entry: question.id } : {}),
+    ...(question ? { entry: question.id, hint: entryHoverHint(question) } : {}),
     title: (question && entrySummary(question)) || t`Study question`,
     relation: rootBranch ? t`asked in ${ph({ branch: branchTitle(rootBranch) })}` : undefined,
     // The question's own status; the root branch's task state only when no question is logged.
@@ -421,10 +617,14 @@ export function studyTree(study: ScienceStudy): StudyNode {
 
 /** The study's name: the root branch's title, else its question. */
 export function studyName(study: ScienceStudy): string {
+  const question =
+    study.entries.find((entry) => entry.id === study.study) ??
+    study.entries.find((entry) => entry.type === 'question');
+  const questionText = question ? entrySummary(question).trim() : '';
+  if (questionText) return questionText;
   const root = study.root_session_id || study.branches[0]?.session_id || study.session_id;
   const branch = study.branches.find((candidate) => candidate.session_id === root);
-  const question = study.entries.find((entry) => entry.id === study.study);
-  return (branch?.title ?? '').trim() || (question && entrySummary(question)) || t`Study`;
+  return (branch?.title ?? '').trim() || t`Study`;
 }
 
 /** One row of the study list: a tree node flattened with its depth and the entries it narrows the log to. */
@@ -450,6 +650,10 @@ function topicEntries(
   );
   if (node.kind === 'question') return ordered.map((entry) => entry.id);
   if (node.kind === 'branch') return branchEntries(entries, node.branch).map((entry) => entry.id);
+  if (node.kind === 'observation-group')
+    return node.children
+      .map((child) => child.entry)
+      .filter((id): id is string => Boolean(id));
   if (!node.entry) return [];
   const reached = new Set([node.entry]);
   const queue = [node.entry];
@@ -481,12 +685,24 @@ export function entryText(entry: ScienceEntry): string {
   const lines = [
     `${ENTRY_TYPE_LABELS[entry.type]} (${entryState(entry).label}): ${entrySummary(entry)}`,
   ];
+  if (entry.type === 'hypothesis') {
+    const refuting = text(entry.fields['refuting_prediction']);
+    const formula = text(entry.fields['formula']);
+    if (refuting) lines.push(t`Refuted if: ${refuting}`);
+    if (formula) lines.push(t`Formula: ${formula}`);
+  }
   for (const row of measurements(entry))
     lines.push(
-      [`${row.metric}: ${row.value} ${row.unit}`.trim(), row.conditions && `(${row.conditions})`]
+      [
+        `${row.metric}: ${row.value} ${row.unit}`.trim(),
+        row.conditions && `(${row.conditions})`,
+        row.source && `[${row.source}]`,
+      ]
         .filter(Boolean)
         .join(' '),
     );
+  const calls = fromCalls(entry);
+  if (calls.length) lines.push(t`From calls: ${calls.map((c) => c.callId).join(', ')}`);
   if (entry.status_reason) lines.push(t`Status reason: ${ph({ reason: entry.status_reason })}`);
   return lines.join('\n');
 }
@@ -501,15 +717,27 @@ export function scienceEntryDomId(entryId: string): string {
   return `science-entry-${entryId}`;
 }
 
-/** The message whose tool block is the call `callId`, among one session's messages. */
+/** The message whose tool block holds `callId` (directly or via a nested parent call). */
 export function messageForCall(
   messages: readonly Message[],
   sessionId: string,
   callId: string,
+  tools?: Readonly<Record<string, ToolInvocation>>,
 ): string | undefined {
+  const targets = new Set<string>([callId]);
+  if (tools) {
+    let cursor: string | undefined = callId;
+    while (cursor) {
+      const tool: ToolInvocation | undefined = tools[cursor];
+      const parent: string | undefined = tool?.parent_call_id?.trim();
+      if (!parent || targets.has(parent)) break;
+      targets.add(parent);
+      cursor = parent;
+    }
+  }
   return messages.find(
     (message) =>
       message.session_id === sessionId &&
-      message.blocks.some((block) => block.type === 'tool' && block.tool_id === callId),
+      message.blocks.some((block) => block.type === 'tool' && targets.has(block.tool_id)),
   )?.id;
 }

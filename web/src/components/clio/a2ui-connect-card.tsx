@@ -84,7 +84,7 @@ export const connectCardSchema = z
   .strict()
   .describe(
     // i18n-ignore: agent-facing A2UI schema description
-    'Card listing remote MCP servers or storage sources with real app icons, human names, descriptions or Connected status, and Connect (click for CLIO browser, Shift-click for system browser) or Use buttons.',
+    'Card listing remote MCP servers or storage sources with real app icons, human names, descriptions or Connected status, and Connect (click for the in-app browser, Shift-click for system browser) or Use buttons.',
   );
 
 /**
@@ -141,6 +141,7 @@ export function ProviderConnectRow({
     }
     if (
       authState === 'complete' ||
+      authState === 'signed_in' ||
       (wasWaiting.current && !isWaiting && preset?.is_authenticated)
     ) {
       setSignedInHere(true);
@@ -309,7 +310,7 @@ export const ClioConnectCardCatalogComponent = createComponentImplementation(
           description: item.description ?? sourceProviderTagline(item.id),
           connected,
           connectedLabel: provider?.account_name
-            ? t`Connected · ${ph({ account: provider.account_name })}`
+            ? t`Connected as ${ph({ account: provider.account_name })}`
             : undefined,
           onConnect: isSignInProvider(item.id)
             ? () => {

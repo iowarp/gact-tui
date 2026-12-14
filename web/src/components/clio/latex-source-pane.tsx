@@ -135,18 +135,16 @@ export function LatexSourcePane({
                             <CircleAlertIcon
                               aria-label={detail}
                               className="size-3.5 text-destructive"
+                              data-hint={detail}
                               role="img"
-                            >
-                              <title>{detail}</title>
-                            </CircleAlertIcon>
+                            />
                           ) : (
                             <TriangleAlertIcon
                               aria-label={detail}
                               className="size-3.5 text-warning"
+                              data-hint={detail}
                               role="img"
-                            >
-                              <title>{detail}</title>
-                            </TriangleAlertIcon>
+                            />
                           )
                         ) : null}
                       </span>

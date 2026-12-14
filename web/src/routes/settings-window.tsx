@@ -223,12 +223,8 @@ export function SettingsWindow() {
     if (inPractice) return;
     if (section !== 'providers' && section !== 'plugins') return;
     const tutorialId = section === 'providers' ? 'providers' : 'marketplace';
-    if (school.intercept(tutorialId, { to: `/settings/${section}`, state: location.state })) {
-      const step = settingsCloseStep(openedAt, historyIndex());
-      if (step !== undefined) void navigate(step);
-      else void navigate(background ?? workspaceRoute, { replace: true });
-    }
-  }, [background, inPractice, location.state, navigate, openedAt, school, section, workspaceRoute]);
+    school.offer(tutorialId);
+  }, [inPractice, school, section]);
   const SECTION_ALIASES: Record<string, string> = {
     desktop: 'general',
     automations: 'schedules',

@@ -88,6 +88,7 @@ function HoverCardTrigger({
     <HoverCardPrimitive.Trigger
       asChild
       data-slot="hover-card-trigger"
+      data-hover-card-trigger=""
       ref={composedRef}
       {...props}
     >

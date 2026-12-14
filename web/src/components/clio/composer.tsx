@@ -30,6 +30,7 @@ import {
   unreadableReply,
 } from './composer-failure';
 import { ComposerStoreRefusal } from './composer-store-refusal';
+import { BackgroundMcpStatus } from './background-mcp-status';
 import { ClioComposerAttachments, type ResourceUploadFailure } from './composer-attachments';
 import { ClioComposerQueue } from './composer-queue';
 import { ComposerRunAnnouncer } from './composer-run-announcer';
@@ -128,6 +129,9 @@ export function ClioComposer({
   onAnnotationsChange,
   focusRequestKey,
   autoFocus = false,
+  sendOnArrival = false,
+  onHeldChange,
+  initiallyHeld = false,
   variant = 'docked',
   placeholder = variant === 'welcome'
     ? welcomePlaceholder()
@@ -138,9 +142,22 @@ export function ClioComposer({
   const spotterAvailability = useSpotterAvailability(workspaceId);
   const {
     missing: missingModel,
-    selectedOption,
+    selectedOption: resolvedSelectedOption,
     selectModel,
   } = useComposerModelSelection(modelOptions, provider, model, connecting, picks);
+  // While the catalog is still loading for a conversation that already ran on a
+  // model, keep displaying that model rather than flashing "Choose a model".
+  const selectedOption =
+    resolvedSelectedOption ??
+    (modelCatalogStatus === 'loading' && missingModel
+      ? {
+          providerId: missingModel.providerId,
+          providerName: missingModel.providerId,
+          id: missingModel.modelId,
+          label: compactModelName(missingModel.modelId, missingModel.modelId),
+          available: true,
+        }
+      : undefined);
   // Never a bare "Choose a model" when we know why there is none.
   const modelProblem =
     modelCatalogStatus === 'error' && !selectedOption
@@ -218,12 +235,40 @@ export function ClioComposer({
   const offline = stream === 'offline' || stream === 'reconnecting' || stream === 'gapped';
   const streamOpening = stream === 'connecting';
   const awaitingService = connecting || offline || streamOpening;
-  const heldSend = useComposerHeldSend(awaitingService, rootRef, nextDeliveryRef);
+  const heldSend = useComposerHeldSend(awaitingService, rootRef, nextDeliveryRef, initiallyHeld);
+  const onHeldChangeRef = useRef(onHeldChange);
+  useEffect(() => {
+    onHeldChangeRef.current = onHeldChange;
+  }, [onHeldChange]);
+  useEffect(() => {
+    onHeldChangeRef.current?.(heldSend.held);
+  }, [heldSend.held]);
+  // A first message sent while the local service was starting goes out once, as soon
+  // as the composer can send it.
+  // It is checked after every render until the send square is enabled, because
+  // the model catalog and the session defaults can finish after the service is ready.
+  const arrivalSendRef = useRef(sendOnArrival);
+  const [arrivalPending, setArrivalPending] = useState(sendOnArrival);
+  // Sent without a model, the service refuses it: the message waits for the pick instead.
+  const arrivalNeedsModel = !selectedOption;
+  useEffect(() => {
+    if (!arrivalSendRef.current || awaitingService || arrivalNeedsModel) return;
+    const frame = window.requestAnimationFrame(() => {
+      const form = rootRef.current?.querySelector('form');
+      const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (!arrivalSendRef.current || !form || !submit || submit.disabled) return;
+      arrivalSendRef.current = false;
+      setArrivalPending(false);
+      nextDeliveryRef.current = composerDelivery(state, false);
+      form.requestSubmit();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  });
   const retrySend = (delivery: MessageDelivery | 'queued' | undefined) => {
     const form = rootRef.current?.querySelector('form');
     const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
     if (!form || !submit) return;
-    if (submit.disabled) {
+    if (submit.disabled || awaitingService) {
       if (awaitingService) heldSend.hold(delivery ?? composerDelivery(state, false));
       return;
     }
@@ -446,6 +491,7 @@ export function ClioComposer({
           savedDrafts={savedDrafts}
         />
       ) : null}
+      {sessionId ? <BackgroundMcpStatus sessionId={sessionId} /> : null}
       <PromptInput
         data-evidence-composer
         data-slot="clio-composer"
@@ -629,7 +675,7 @@ export function ClioComposer({
             const form = event.currentTarget.closest('form');
             const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
             // No submit square (Stop shows while work runs with nothing typed): nothing to send.
-            if (!submit || submit.disabled) {
+            if (!submit || submit.disabled || awaitingService) {
               const delivery = composerDelivery(state, event.ctrlKey || event.metaKey);
               if (submit && awaitingService && !draftEmpty) heldSend.hold(delivery);
               return;
@@ -638,7 +684,7 @@ export function ClioComposer({
             form?.requestSubmit();
           }}
         />
-        <TooltipProvider delayDuration={450}>
+        <TooltipProvider>
           <PromptInputFooter
             className="@container/composer mt-3 -ml-1.5 min-h-[30px] w-[calc(100%+0.375rem)] min-w-0 cursor-default flex-nowrap justify-start gap-[2px] p-0 font-normal group-has-[>input]/input-group:pb-0"
             data-slot="composer-toolbar"
@@ -685,6 +731,9 @@ export function ClioComposer({
               offline={offline}
               sending={sendingSlow && !uploadProgress}
               preparing={catalogPreparing && state !== 'running'}
+              waitingForModel={
+                arrivalPending && arrivalNeedsModel && modelCatalogStatus !== 'loading'
+              }
             />
             <ComposerSubmitControls
               state={state}
@@ -692,14 +741,20 @@ export function ClioComposer({
               referenced={selectedReferences.length > 0 || annotations.length > 0}
               disabled={
                 controlsDisabled ||
-                offline ||
-                streamOpening ||
                 (catalogPreparing && state !== 'running') ||
                 connectedSources.pending ||
                 removingAttachment
               }
               onSubmit={(event) => {
-                nextDeliveryRef.current = composerDelivery(state, event.ctrlKey || event.metaKey);
+                const delivery = composerDelivery(state, event.ctrlKey || event.metaKey);
+                // Send while the service is starting or reconnecting keeps the message
+                // and sends it once the service can take it, as Enter does.
+                if (awaitingService) {
+                  event.preventDefault();
+                  heldSend.hold(delivery);
+                  return;
+                }
+                nextDeliveryRef.current = delivery;
               }}
               onStop={onStop}
             />

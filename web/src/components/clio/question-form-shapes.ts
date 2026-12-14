@@ -1,6 +1,9 @@
 import type { PendingInteraction, PendingInteractionField } from '@clio/core/v3';
 import { answerWord, binaryPair, type BinaryOption, type BinaryPair } from '@/lib/binary-answers';
 import { withDeclaredChoices } from '@/lib/declared-choices';
+import { formatDuration } from '@/lib/format';
+import { formatJobCharge } from '@/lib/job-charge';
+import type { JobSnapshot } from '@/lib/job-snapshot';
 import type { QuestionChoice } from './question-choice-card';
 import { ph, plural, t } from '@lingui/core/macro';
 
@@ -9,11 +12,51 @@ import { ph, plural, t } from '@lingui/core/macro';
 const APPROVES = /^(approve[ds]?|allow(ed)?)\b/iu;
 
 /**
+ * Build a localized spend summary for a planned relay job from its structured fields
+ * (queue/partition, time limit, and relay's structured `charge`). Never invents node-hours
+ * client-side when `charge` is absent.
+ */
+export function jobApprovalCost(job?: JobSnapshot | null): string | undefined {
+  if (!job) return undefined;
+  const queue = job.partition?.trim();
+  const rawLimit = job.charge?.walltime_s ?? job.time_limit_s;
+  const limitSeconds = rawLimit != null && rawLimit > 0 ? rawLimit : null;
+  const limit = limitSeconds != null ? formatDuration(limitSeconds * 1000) : undefined;
+  const allocation = formatJobCharge(job);
+
+  if (queue && limit && allocation) {
+    return t`Submits to the ${ph({ queue })} queue; may use up to ${ph({ limit })} on ${ph({ allocation })}.`;
+  }
+  if (!queue && limit && allocation) {
+    return t`Submits to the compute queue; may use up to ${ph({ limit })} on ${ph({ allocation })}.`;
+  }
+  if (queue && limit) {
+    return t`Submits to the ${ph({ queue })} queue; may use up to ${ph({ limit })}.`;
+  }
+  if (!queue && limit) {
+    return t`Submits to the compute queue; may use up to ${ph({ limit })}.`;
+  }
+  if (queue && allocation) {
+    return t`Submits to the ${ph({ queue })} queue on ${ph({ allocation })}.`;
+  }
+  if (!queue && allocation) {
+    return t`Submits to the compute queue on ${ph({ allocation })}.`;
+  }
+  if (queue) {
+    return t`Submits to the ${ph({ queue })} queue.`;
+  }
+  return undefined;
+}
+
+/**
  * A choice that approves or declines an action (relay's run approval): answered on the spec's
  * decision bar, [Decline] [Approve once], with what approving spends as the cost line in place
  * of the option's own description. Nothing is preselected and Enter approves nothing.
  */
-export function approvalPair(field: PendingInteractionField):
+export function approvalPair(
+  field: PendingInteractionField,
+  job?: JobSnapshot | null,
+):
   | {
       accept: { value: unknown; label: string };
       decline: { value: unknown; label: string };
@@ -27,7 +70,7 @@ export function approvalPair(field: PendingInteractionField):
   if (!pair) return undefined;
   if (!APPROVES.test(String(pair.accept.value).trim()) && !APPROVES.test(pair.accept.label.trim()))
     return undefined;
-  const cost = field.enum_descriptions?.[pair.accept.index]?.trim();
+  const cost = jobApprovalCost(job) ?? field.enum_descriptions?.[pair.accept.index]?.trim();
   const once = /^approve$/iu.test(pair.accept.label.trim());
   return {
     accept: {

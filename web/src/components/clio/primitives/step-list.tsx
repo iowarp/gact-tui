@@ -93,9 +93,5 @@ export const StepList = memo(function StepList({
 });
 
 function StepLog({ line }: { line: string }) {
-  return (
-    <p title={line} className="mt-1.5 ml-6 truncate font-mono text-label text-muted-foreground">
-      {line}
-    </p>
-  );
+  return <p className="mt-1.5 ml-6 truncate font-mono text-label text-muted-foreground">{line}</p>;
 }

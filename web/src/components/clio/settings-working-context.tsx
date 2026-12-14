@@ -34,7 +34,7 @@ export function WorkingContextRow({ state }: { state: WorkingContextState }) {
       }
       note={
         inForce !== undefined ? (
-          <span data-slot="context-effective" title={effective?.reason}>
+          <span data-slot="context-effective" data-hint={effective?.reason}>
             {t`In force: ${ph({ tokens: formatTokens(inForce) })} tokens`}
           </span>
         ) : undefined

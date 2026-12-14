@@ -81,7 +81,7 @@ export function RelaySettings() {
     list = <StateView kind="loading" size="row" title={t`Loading remote MCP servers…`} />;
   else if (servers.error)
     list = (
-      <div title={servers.error.message}>
+      <div data-hint={servers.error.message}>
         <StateView
           action={{ label: t`Retry`, onClick: () => void servers.refetch() }}
           kind="error"

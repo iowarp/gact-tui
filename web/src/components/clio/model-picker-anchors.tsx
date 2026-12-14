@@ -139,7 +139,7 @@ function AnchorFilter({
             'inline-flex h-[26px] min-w-0 shrink items-center gap-1 overflow-hidden rounded-[6px] border border-border px-1.5 text-meta font-normal whitespace-nowrap text-foreground outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring/50 @max-[300px]/anchors:[&>svg:first-child]:hidden',
             on.length && 'border-ring/60 bg-accent text-accent-foreground hover:bg-accent',
           )}
-          title={on.length ? on.join(', ') : undefined}
+          data-hint={on.length ? on.join(', ') : undefined}
           type="button"
         >
           <Icon aria-hidden="true" className="size-[13px] shrink-0 text-muted-foreground" />
@@ -226,7 +226,6 @@ export function ModelPickerFieldTokens({
             className="inline-flex h-5 max-w-[11rem] min-w-[3.5rem] shrink items-center gap-1 rounded-[4px] bg-accent ps-[7px] pe-0.5 text-caption text-accent-foreground"
             data-token={token}
             key={token}
-            title={name}
           >
             <span className="min-w-0 truncate">{name}</span>
             <button

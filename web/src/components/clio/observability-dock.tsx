@@ -516,7 +516,6 @@ function ObservabilityTab({
     <TabsTrigger
       aria-label={label}
       className="h-full min-w-max flex-none shrink-0 gap-1 px-2 text-xs focus-visible:ring-inset group-data-horizontal/tabs:after:bottom-0"
-      title={label}
       value={value}
     >
       {icon}

@@ -1,0 +1,301 @@
+{
+  "placeholders": {},
+  "messages": {
+    "{0, plural, one {# write; keeps the newest {window}.} other {# writes; keeps the newest {window}.}}": {
+      "placeholders": [
+        "window"
+      ],
+      "reason": "{window} is a formatted number; τις agrees with implied εγγραφές"
+    },
+    "{agent} update is incomplete: the app is {installed}, expected {target}.": {
+      "placeholders": [
+        "target"
+      ],
+      "reason": "{target} is a version number; η agrees with the implied έκδοση"
+    },
+    "{agent} update is incomplete: the runtime is {runtime}, expected {target}.": {
+      "placeholders": [
+        "target"
+      ],
+      "reason": "{target} is a version number; η agrees with the implied έκδοση"
+    },
+    "{label} is installed but did not respond. Check again in a moment.": {
+      "placeholders": [
+        "label"
+      ],
+      "reason": "{label} is RUNTIME_NAMES (Docker/Podman/Apptainer), fixed software names, neuter as in 'Το Docker είναι εγκατεστημένο'"
+    },
+    "{label} is installed but is not working.": {
+      "placeholders": [
+        "label"
+      ],
+      "reason": "{label} is Docker/Podman/Apptainer from RUNTIME_NAMES; neuter fixed"
+    },
+    "{label} is installed but not running.": {
+      "placeholders": [
+        "label"
+      ],
+      "reason": "{label} is Docker/Podman/Apptainer from RUNTIME_NAMES; neuter fixed"
+    },
+    "{label} is installed but not running. {hint}": {
+      "placeholders": [
+        "label"
+      ],
+      "reason": "{label} is Docker/Podman/Apptainer from RUNTIME_NAMES; neuter fixed"
+    },
+    "{label} is installed but your account is not allowed to use it.": {
+      "placeholders": [
+        "label"
+      ],
+      "reason": "{label} is Docker/Podman/Apptainer from RUNTIME_NAMES; neuter fixed"
+    },
+    "{repeatCaption} at {time}": {
+      "placeholders": [
+        "time"
+      ],
+      "reason": "{time} is an HH:MM caption; στις is fixed"
+    },
+    "{size} is too large to show here": {
+      "placeholders": [
+        "size"
+      ],
+      "reason": "head noun αρχείο for the subject; των before the byte quantity is fixed genitive plural"
+    },
+    "Allowance used up until {time}": {
+      "placeholders": [
+        "time"
+      ],
+      "reason": "{time} is formatClockTime; τις is fixed"
+    },
+    "As of {observed}": {
+      "placeholders": [
+        "observed"
+      ],
+      "reason": "{observed} is a localTime clock time; Στις is fixed"
+    },
+    "at {nodes} nodes": {
+      "placeholders": [
+        "nodes"
+      ],
+      "reason": "{nodes} is a count; στους agrees with following κόμβους"
+    },
+    "Captured at {when} while live; showing the entries it had then.": {
+      "placeholders": [
+        "when"
+      ],
+      "reason": "{when} is toLocaleTimeString; στις is fixed"
+    },
+    "Click a point to select it. {primary}-click selects its curve. Shift-click toggles a point; {primaryShift}-click merges or removes a curve. Drag selects points; {primary}-drag selects curves. {alt}-drag pans and {primary}-scroll zooms.": {
+      "placeholders": [
+        "primary",
+        "primaryShift"
+      ],
+      "reason": "Το agrees with the compound noun {primary}+κλικ (το κλικ), fixed neuter"
+    },
+    "Click a point to select it. {primary}-click selects its track. Shift-click toggles a point; {primaryShift}-click merges or removes a track. Drag selects points; {primary}-drag selects tracks.": {
+      "placeholders": [
+        "primary",
+        "primaryShift"
+      ],
+      "reason": "Το agrees with the compound noun {primary}+κλικ (το κλικ), fixed neuter"
+    },
+    "Closed at {when}; showing its last entries.": {
+      "placeholders": [
+        "when"
+      ],
+      "reason": "{when} is toLocaleTimeString; στις is fixed"
+    },
+    "Context token composition: {percent} of the window used": {
+      "placeholders": [
+        "percent"
+      ],
+      "reason": "{percent} is a percentage; neuter το is fixed for percentages"
+    },
+    "Could not install {target}": {
+      "placeholders": [
+        "target"
+      ],
+      "reason": "{target} is a package phrase built in code ('… (πακέτο Python/npm)' or Chromium), neuter fixed"
+    },
+    "Could not remove {target}": {
+      "placeholders": [
+        "target"
+      ],
+      "reason": "{target} is a package phrase built in code (πακέτο / Chromium), neuter fixed"
+    },
+    "Could not restore {target}": {
+      "placeholders": [
+        "target"
+      ],
+      "reason": "{target} is a package phrase built in code (πακέτο / Chromium), neuter fixed"
+    },
+    "Estimated usage for the last request at {time}": {
+      "placeholders": [
+        "time"
+      ],
+      "reason": "{time} is formatClockTime; στις is fixed"
+    },
+    "Exported {exportedAt}": {
+      "placeholders": [
+        "exportedAt"
+      ],
+      "reason": "{exportedAt} is formatDateTime output; στις before a date-time is fixed"
+    },
+    "GitHub's limit for update checks from this network is used up until {time}.": {
+      "placeholders": [
+        "time"
+      ],
+      "reason": "{time} is toLocaleTimeString; τις is fixed"
+    },
+    "Install {target}": {
+      "placeholders": [
+        "target"
+      ],
+      "reason": "{target} is a package phrase built in code (πακέτο / Chromium), neuter fixed"
+    },
+    "Installed {target}": {
+      "placeholders": [
+        "target"
+      ],
+      "reason": "{target} is a package phrase built in code (πακέτο / Chromium), neuter fixed"
+    },
+    "Installing {target}": {
+      "placeholders": [
+        "target"
+      ],
+      "reason": "{target} is a package phrase built in code (πακέτο / Chromium), neuter fixed"
+    },
+    "Limited until {time}": {
+      "placeholders": [
+        "time"
+      ],
+      "reason": "{time} is formatClockTime; τις is fixed"
+    },
+    "Open this artifact to read the full {size} result.": {
+      "placeholders": [
+        "size"
+      ],
+      "reason": "{size} is formatBytes (e.g. 3,4 GB); genitive plural των before a quantity"
+    },
+    "Paused after errors until {time}": {
+      "placeholders": [
+        "time"
+      ],
+      "reason": "{time} is formatClockTime; τις is fixed"
+    },
+    "Previews stop at {limit} to keep the panel quick. {ways} {agentName} can still read all of it.": {
+      "placeholders": [
+        "limit"
+      ],
+      "reason": "agent name fixed; {limit} is a formatted byte size (e.g. 2 MB), στα agrees with the implied bytes/megabytes"
+    },
+    "Provider-reported usage for the last request at {time}": {
+      "placeholders": [
+        "time"
+      ],
+      "reason": "{time} is formatClockTime; στις is fixed"
+    },
+    "Remove {target}": {
+      "placeholders": [
+        "target"
+      ],
+      "reason": "{target} is a package phrase built in code (πακέτο / Chromium), neuter fixed"
+    },
+    "Removed {target}": {
+      "placeholders": [
+        "target"
+      ],
+      "reason": "{target} is a package phrase built in code (πακέτο / Chromium), neuter fixed"
+    },
+    "Removing {target}": {
+      "placeholders": [
+        "target"
+      ],
+      "reason": "{target} is a package phrase built in code (πακέτο / Chromium), neuter fixed"
+    },
+    "Restore {target}": {
+      "placeholders": [
+        "target"
+      ],
+      "reason": "{target} is a package phrase built in code (πακέτο / Chromium), neuter fixed"
+    },
+    "Restored {target}": {
+      "placeholders": [
+        "target"
+      ],
+      "reason": "{target} is a package phrase built in code (πακέτο / Chromium), neuter fixed"
+    },
+    "Restoring {target}": {
+      "placeholders": [
+        "target"
+      ],
+      "reason": "{target} is a package phrase built in code (πακέτο / Chromium), neuter fixed"
+    },
+    "Selection limit of {max} reached": {
+      "placeholders": [
+        "max"
+      ],
+      "reason": "{max} is a number; genitive plural των before a count"
+    },
+    "Show all {calls}": {
+      "placeholders": [
+        "calls"
+      ],
+      "reason": "{calls} is a numeric call count; genitive plural των before a count"
+    },
+    "Show all {count}": {
+      "placeholders": [
+        "count"
+      ],
+      "reason": "{count} is a number (calls.length / chip count); genitive plural των before a count"
+    },
+    "Show all {hidden}": {
+      "placeholders": [
+        "hidden"
+      ],
+      "reason": "{hidden} is a count; genitive plural των before a count"
+    },
+    "Show all {sessionTotal}": {
+      "placeholders": [
+        "sessionTotal"
+      ],
+      "reason": "{sessionTotal} is a count; genitive plural των before a count"
+    },
+    "Show all {total}": {
+      "placeholders": [
+        "total"
+      ],
+      "reason": "{total} is a count; genitive plural των before a count"
+    },
+    "The service stopped the graph at {nodes} nodes. Later steps aren't shown.": {
+      "placeholders": [
+        "nodes"
+      ],
+      "reason": "{nodes} is a count; στους agrees with following κόμβους"
+    },
+    "The service stopped the graph at {nodes} nodes. Older steps aren't shown.": {
+      "placeholders": [
+        "nodes"
+      ],
+      "reason": "{nodes} is a count; στους agrees with following κόμβους"
+    },
+    "Waiting to install {target}": {
+      "placeholders": [
+        "target"
+      ],
+      "reason": "{target} is a package phrase built in code (πακέτο / Chromium), neuter fixed"
+    },
+    "Waiting to remove {target}": {
+      "placeholders": [
+        "target"
+      ],
+      "reason": "{target} is a package phrase built in code (πακέτο / Chromium), neuter fixed"
+    },
+    "Waiting to restore {target}": {
+      "placeholders": [
+        "target"
+      ],
+      "reason": "{target} is a package phrase built in code (πακέτο / Chromium), neuter fixed"
+    }
+  }
+}

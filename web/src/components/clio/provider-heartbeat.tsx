@@ -46,7 +46,7 @@ export const ProviderHeartbeat = memo(function ProviderHeartbeat({
           data-state={stage ? 'checking' : group.health}
           onClick={(event) => event.stopPropagation()}
           role="img"
-          title={t`${ph({ name: group.name })} status: ${ph({ status: presentation.label })}`}
+          data-hint={t`${ph({ name: group.name })} status: ${ph({ status: presentation.label })}`}
         >
           <span aria-hidden="true" className="size-[7px] rounded-full bg-current" />
         </span>

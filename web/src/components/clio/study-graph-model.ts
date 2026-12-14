@@ -1,8 +1,11 @@
 import type { ScienceStudy } from '@clio/core/v3';
 import {
   branchTitle,
+  entryHoverHint,
   entryState,
   entrySummary,
+  observationGroupHint,
+  observationGroupKey,
   outgoing,
   type ScienceState,
 } from './science-log-model';
@@ -12,6 +15,8 @@ export interface StudyGraphNode {
   id: string;
   kind: string;
   title: string;
+  /** Full hover hint for this node (never repeats the study question for observation groups). */
+  hint: string;
   branch: string;
   state: ScienceState;
   missing: boolean;
@@ -41,11 +46,12 @@ export function studyGraph(study: ScienceStudy): StudyGraphModel {
     id: entry.id,
     kind: entry.type,
     title: entrySummary(entry) || entry.id,
+    hint: entryHoverHint(entry),
     branch: titles.get(entry.branch) || entry.branch,
-    state: entryState(entry),
+    state: entryState(entry, study.branches),
     missing: false,
   }));
-  const missing = new Set<string>();
+  const missingMeta = new Map<string, { relation: string; fromBranch: string }>();
   const edges: StudyGraphEdge[] = [];
   for (const entry of entries.values()) {
     for (const link of outgoing(entry)) {
@@ -56,16 +62,28 @@ export function studyGraph(study: ScienceStudy): StudyGraphModel {
         target: link.to,
         relation: link.relation.replaceAll('_', ' '),
       });
-      if (!entries.has(link.to)) missing.add(link.to);
+      if (!entries.has(link.to) && !missingMeta.has(link.to)) {
+        missingMeta.set(link.to, {
+          relation: link.relation.replaceAll('_', ' '),
+          fromBranch: titles.get(entry.branch) || entry.branch,
+        });
+      }
     }
   }
-  for (const id of missing) {
+  for (const [id, meta] of missingMeta) {
+    const title = meta.relation
+      ? t`Referenced ${ph({ role: meta.relation })} not loaded`
+      : t`Referenced entry not loaded`;
+    const branch = meta.fromBranch
+      ? t`Cited from ${ph({ branch: meta.fromBranch })}`
+      : t`Outside loaded branches`;
     nodes.push({
       id,
       kind: 'unknown',
-      title: t`Unavailable entry ${id}`,
-      branch: '',
-      state: { label: t`unavailable`, tone: 'neutral' },
+      title,
+      hint: t`${ph({ title })} (${ph({ branch })})`,
+      branch,
+      state: { label: t`Not loaded`, tone: 'neutral' },
       missing: true,
     });
   }
@@ -93,41 +111,50 @@ export function observationGroups(study: ScienceStudy): Map<string, string[]> {
   const groups = new Map<string, string[]>();
   for (const entry of study.entries) {
     if (entry.type !== 'observation') continue;
-    const experiment = entry.links.find((link) => link.relation === 'experiment')?.to;
-    const key = `group:${experiment || entry.branch}`;
+    const key = observationGroupKey(entry);
     groups.set(key, [...(groups.get(key) ?? []), entry.id]);
   }
   for (const [key, ids] of groups) if (ids.length < 2) groups.delete(key);
   return groups;
 }
 
-/** The whole study at a readable size: each experiment's observations drawn as one node. */
+/**
+ * The whole study at a readable size: each experiment's observations drawn as one node,
+ * except for any group ids in `expandedGroups`, which stay expanded in place.
+ */
 export function studyGraphOverview(
   study: ScienceStudy,
   graph: StudyGraphModel = studyGraph(study),
+  expandedGroups?: ReadonlySet<string>,
 ): StudyGraphModel {
   const groups = observationGroups(study);
   const groupOf = new Map<string, string>();
-  for (const [key, ids] of groups) for (const id of ids) groupOf.set(id, key);
+  for (const [key, ids] of groups) {
+    if (expandedGroups?.has(key)) continue;
+    for (const id of ids) groupOf.set(id, key);
+  }
   const byId = new Map(graph.nodes.map((node) => [node.id, node]));
   const nodes = graph.nodes.filter((node) => !groupOf.has(node.id));
   for (const [key, ids] of groups) {
+    if (expandedGroups?.has(key)) continue;
     const members = ids.map((id) => byId.get(id)).filter((node) => node !== undefined);
     const labels = new Set(members.map((node) => node.state.label));
     const branches = new Set(members.map((node) => node.branch));
     const [first] = members;
+    const state: ScienceState =
+      labels.size === 1 && first
+        ? { ...first.state, label: t`All ${ph({ state: first.state.label.toLowerCase() })}` }
+        : { label: t`Mixed`, tone: 'neutral' };
     nodes.push({
       id: key,
       kind: 'observations',
       title: plural(ids.length, { one: '# observation', other: '# observations' }),
+      hint: observationGroupHint(members, state.label),
       branch:
         branches.size === 1
           ? (first?.branch ?? '')
           : plural(branches.size, { one: '# branch', other: '# branches' }),
-      state:
-        labels.size === 1 && first
-          ? { ...first.state, label: t`all ${ph({ state: first.state.label })}` }
-          : { label: t`mixed`, tone: 'neutral' },
+      state,
       missing: false,
       members: ids,
     });

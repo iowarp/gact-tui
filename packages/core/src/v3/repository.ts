@@ -65,8 +65,8 @@ import {
   type CursorPage,
   type CursorPageOptions,
 } from './transport.js';
-import { mergeA2uiClientMetadata } from './a2ui/index.js';
-import { SearchSettingsRepository } from './search-settings-repository.js';
+import { resolveA2uiClientMetadata } from './a2ui/index.js';
+import { RuntimePackagesRepository } from './runtime-packages-repository.js';
 import { decodeCapabilities } from './capability-negotiation.js';
 import { decodeTranscript } from './transcript-decoder.js';
 
@@ -83,7 +83,7 @@ const ARTIFACT_PAGE_SIZE = 200;
  * silently swallowed.
  */
 const MAX_ARTIFACT_PAGES = 100;
-export class ClioRepository extends SearchSettingsRepository {
+export class ClioRepository extends RuntimePackagesRepository {
   public constructor(transport: ClioTransport) {
     super(transport);
   }
@@ -220,6 +220,7 @@ export class ClioRepository extends SearchSettingsRepository {
       /** Plugin changes the session's agent starts with. */
       agent_delta?: AgentDelta;
       mode?: 'plan' | 'edit' | 'architect';
+      conversation_mode?: 'science' | 'coding';
       routing_mode?: 'auto' | 'chat' | 'experts' | 'reasoning_only';
       approval_mode?: 'ask' | 'auto-edits' | 'bypass' | 'ai-review' | 'spotter-ai';
       /** The fleet model (`<account>/<model>`) SPOTTER review runs on; omitted uses the conversation's. */
@@ -250,6 +251,7 @@ export class ClioRepository extends SearchSettingsRepository {
               },
             }),
         ...(input.mode ? { mode: input.mode } : {}),
+        ...(input.conversation_mode ? { conversation_mode: input.conversation_mode } : {}),
         ...(input.routing_mode ? { routing_mode: input.routing_mode } : {}),
         ...(input.approval_mode ? { approval_mode: input.approval_mode } : {}),
       },
@@ -271,6 +273,9 @@ export class ClioRepository extends SearchSettingsRepository {
         ...sessionMetadataPatch(input),
         ...(input.archived === undefined ? {} : { archived: input.archived }),
         ...(input.mode === undefined ? {} : { mode: input.mode }),
+        ...(input.conversation_mode === undefined
+          ? {}
+          : { conversation_mode: input.conversation_mode }),
         ...(input.edit_mode === undefined ? {} : { edit_mode: input.edit_mode }),
         ...(input.routing_mode === undefined ? {} : { routing_mode: input.routing_mode }),
         ...(input.approval_mode === undefined ? {} : { approval_mode: input.approval_mode }),
@@ -670,7 +675,7 @@ export class ClioRepository extends SearchSettingsRepository {
     return decodeTranscript(value, signal);
   }
 
-  public retryTurn(
+  public async retryTurn(
     sessionId: string,
     messageId: string,
     input: {
@@ -681,7 +686,7 @@ export class ClioRepository extends SearchSettingsRepository {
     } = {},
     signal?: AbortSignal,
   ): Promise<TurnAttempt> {
-    const metadata = mergeA2uiClientMetadata(sessionId, undefined);
+    const metadata = await resolveA2uiClientMetadata(sessionId, undefined);
     return this.transport.request({
       method: 'POST',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/messages/${encodeURIComponent(messageId)}/retry`,

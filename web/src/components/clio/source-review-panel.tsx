@@ -63,9 +63,7 @@ export function SourceReviewPanel({
                     )
                   }
                 />
-                <span className="min-w-0 flex-1 truncate font-mono text-meta" title={change.path}>
-                  {change.path}
-                </span>
+                <span className="min-w-0 flex-1 truncate font-mono text-meta">{change.path}</span>
                 <Tag
                   width="auto"
                   tone={change.conflict || change.kind === 'delete' ? 'off' : 'neutral'}
@@ -173,7 +171,7 @@ export function SourceUnpublishedEdits({
       }
     >
       <span
-        title={
+        data-hint={
           source.provider === 'github'
             ? t`Edits stay in ${agent} until you publish them. Selected edits are published together in one commit.`
             : t`Edits stay in ${agent} until you publish them.`

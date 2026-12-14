@@ -325,6 +325,7 @@ function ConnectDialog({
               id="provenance-url"
               type="url"
               required
+              // i18n-ignore: an example value in the field's own syntax, not words
               placeholder={flowcept ? 'http://host:8008' : 'http://host:8380'}
               value={draft.url}
               onChange={(event) => setDraft({ ...draft, url: event.target.value })}

@@ -3,7 +3,7 @@ import type { StatusTone } from '@/components/clio/primitives/status-indicator';
 import { clioStatusLabel } from '@/components/clio/status';
 import { isScheduledTask, type RunRow } from '@/routes/runs-rows';
 import { formatDuration } from '@/lib/format';
-import { formatLocale } from '@/lib/locale-format';
+import { formatRelativeTimeAgo } from '@/lib/relative-time';
 import { t } from '@lingui/core/macro';
 
 /** The width of the hover action column every run row reserves. */
@@ -39,6 +39,8 @@ export function runKindName(kind: string, row?: Pick<RunRow, 'task'>): string {
       return t`Download`;
     case 'Indexing':
       return t`Indexing`;
+    case 'ComputeSignIn':
+      return t`Compute`;
     default:
       return kind;
   }
@@ -91,18 +93,7 @@ export function runGroup(
 
 /** "now", "4m ago", "3h ago", "Tue", "Mar 3": unmistakable age vs elapsed duration. */
 export function compactWhen(iso: string, now: number = Date.now()): string {
-  const at = Date.parse(iso);
-  if (Number.isNaN(at)) return '—';
-  const minutes = Math.max(0, Math.floor((now - at) / 60_000));
-  if (minutes < 1) return t`now`;
-  if (minutes < 60) return t`${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (minutes < 24 * 60) return t`${hours}h ago`;
-  const date = new Date(at);
-  if (minutes < 6 * 24 * 60) {
-    return new Intl.DateTimeFormat(formatLocale(), { weekday: 'short' }).format(date);
-  }
-  return new Intl.DateTimeFormat(formatLocale(), { month: 'short', day: 'numeric' }).format(date);
+  return formatRelativeTimeAgo(iso, now);
 }
 
 /** A stop was asked for and the run has not settled yet. */
@@ -110,14 +101,29 @@ export function runCancelPending(row: Pick<RunRow, 'state'>, cancelRequested: bo
   return cancelRequested && !SETTLED.includes(row.state);
 }
 
-export function runStateLabel(row: Pick<RunRow, 'state'>, cancelRequested: boolean): string {
+export function runStateLabel(
+  row: Pick<RunRow, 'state' | 'computeSignInSiteId' | 'jobOutcome'>,
+  cancelRequested: boolean,
+): string {
+  if (row.computeSignInSiteId) return t`Sign-in needed`;
+  if (row.state === 'completed' && row.jobOutcome === 'needs_decision') {
+    return t`Done, decision needed`;
+  }
   return runCancelPending(row, cancelRequested)
     ? t`Cancellation requested`
     : clioStatusLabel(row.state);
 }
 
 /** The mark tone and the one word a run's state column shows, resolved in the active locale. */
-export function runLook(row: Pick<RunRow, 'state'>): { tone: StatusTone; word: string } {
+export function runLook(
+  row: Pick<RunRow, 'state' | 'computeSignInSiteId' | 'jobOutcome'>,
+): { tone: StatusTone; word: string } {
+  if (row.computeSignInSiteId) {
+    return { tone: 'waiting', word: t({ message: 'Sign in', context: 'run state' }) };
+  }
+  if (row.state === 'completed' && row.jobOutcome === 'needs_decision') {
+    return { tone: 'success', word: t({ message: 'Done, question', context: 'run state' }) };
+  }
   switch (row.state) {
     case 'running':
       return { tone: 'running', word: t({ message: 'Running', context: 'run state' }) };

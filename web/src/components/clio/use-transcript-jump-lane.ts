@@ -49,7 +49,9 @@ export function useTranscriptJumpLane({
     const pressed = pressedRef.current;
     pressedRef.current = null;
     const element = scrollRef.current;
-    const lane = element?.querySelector('[data-slot="transcript-control-lane"]');
+    const lane =
+      element?.parentElement?.querySelector('[data-slot="transcript-control-lane"]') ??
+      element?.querySelector('[data-slot="transcript-control-lane"]');
     if (!pressed?.isConnected || !element || !lane) return;
     const overlap = pressed.getBoundingClientRect().bottom - lane.getBoundingClientRect().top;
     if (overlap <= 0) return;

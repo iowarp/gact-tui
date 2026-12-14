@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { Vec3 } from './cad-parts';
 import { CadOverlays } from './cad-scene-overlays';
 import { CadSectionCaps } from './cad-scene-section';
@@ -9,6 +8,7 @@ import { fitBoxDistance } from './mesh-viewport-framing';
 import type { ParsedFeaMesh } from './mesh-viewport-mesh';
 import type { MeshUpAxis } from './mesh-viewport-scene';
 import type { MeshBounds } from './mesh-viewport-sync';
+import { OrbitCameraControls, safeOrbitDirection } from './orbit-camera-controls';
 
 export type Projection = 'perspective' | 'orthographic';
 
@@ -53,7 +53,7 @@ export class CadScene {
   private orthoHeight = 1;
   /** Pixels a sheet covers along the bottom; the view's centre moves up by half of it. */
   private inset = 0;
-  private readonly controls: OrbitControls;
+  private readonly controls: OrbitCameraControls;
   private readonly light = new THREE.DirectionalLight(0xffffff, 1.6);
   private readonly edgeMaterial = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.7 });
   private readonly selectedEdgeMaterial = new THREE.LineBasicMaterial();
@@ -82,9 +82,9 @@ export class CadScene {
     this.light.position.set(1, 1.4, 2);
     for (const camera of [this.perspective, this.orthographic]) this.root.add(camera);
     this.perspective.add(this.light);
-    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    this.controls.enableDamping = false;
-    this.controls.addEventListener('change', () => this.requestRender());
+    this.controls = new OrbitCameraControls(this.camera, this.renderer.domElement, () =>
+      this.requestRender(),
+    );
     this.overlays = new CadOverlays(this.root);
     this.section = new CadSectionCaps(this.root);
     this.resize = new ResizeObserver(() => this.fitCanvas());
@@ -238,7 +238,7 @@ export class CadScene {
     this.camera.up.copy(from.up);
     this.light.removeFromParent();
     this.camera.add(this.light);
-    this.controls.object = this.camera;
+    this.controls.setCamera(this.camera);
     this.updateProjection();
     this.controls.update();
     this.requestRender();
@@ -246,12 +246,19 @@ export class CadScene {
 
   /**
    * Frame `bounds` looking along `-direction` (unit, from the centre towards the camera)
-   * with `up` as the screen's up. The camera moves at once: there is no animation.
+   * with `up` as the orbit axis (and optional `screenUpHint` when looking down a pole).
+   * The camera moves at once: there is no animation.
    */
-  public frameFrom(bounds: MeshBounds, direction: THREE.Vector3, up: THREE.Vector3): void {
+  public frameFrom(
+    bounds: MeshBounds,
+    direction: THREE.Vector3,
+    up: THREE.Vector3,
+    screenUpHint?: THREE.Vector3,
+  ): void {
+    const viewDirection = safeOrbitDirection(direction, up, screenUpHint);
     const { center, distance, radius } = fitBoxDistance(
       bounds,
-      direction,
+      viewDirection,
       up,
       FOV,
       this.perspective.aspect,
@@ -262,8 +269,8 @@ export class CadScene {
     this.orthographic.zoom = 1;
     this.orthographic.near = -(distance + radius) * 50;
     this.orthographic.far = (distance + radius) * 50;
-    this.camera.up.copy(up);
-    this.camera.position.copy(center).addScaledVector(direction, distance);
+    this.controls.setUp(up);
+    this.camera.position.copy(center).addScaledVector(viewDirection, distance);
     this.controls.target.copy(center);
     this.updateProjection();
     this.controls.update();
@@ -492,6 +499,7 @@ export class CadScene {
     this.renderer.domElement.style.width = '100%';
     this.renderer.domElement.style.height = '100%';
     this.perspective.aspect = width / height;
+    this.controls.setCanvasSize(width, height);
     this.updateProjection();
     this.requestRender();
   }

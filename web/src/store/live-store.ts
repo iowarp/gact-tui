@@ -1,4 +1,4 @@
-import { withoutSessionData } from '@/lib/session-entity-retention';
+import { pruneSessionTranscriptWindow, withoutSessionData } from '@/lib/session-entity-retention';
 import {
   createEntityState,
   mergeVariantRuns,
@@ -51,6 +51,24 @@ interface LiveStore {
    * live ones: what the stream wrote wins, the trace fills what it never saw.
    */
   hydrateVariantRuns: (runs: VariantRuns) => void;
+  /**
+   * Sessions whose transcript window has scrolled back past the live tail
+   * (newer pages were evicted). While detached, incoming live tail messages are
+   * not appended to the old window so the reader never sees a disconnected gap.
+   */
+  detachedTranscriptSessions: Record<string, true>;
+  setTranscriptWindowDetached: (sessionId: string, detached: boolean) => void;
+  /**
+   * Evict messages of `sessionId` outside `keepMessageIds` along with their
+   * unreferenced tools/tasks/subagents/surfaces so memory stays bounded.
+   */
+  pruneSessionTranscript: (sessionId: string, keepMessageIds: ReadonlySet<string>) => void;
+  /**
+   * Remove messages the service deleted (undo, rewind). The stream owns rows it
+   * wrote, so a transcript refetch alone would keep them; the service's GACT 0.3
+   * stream carries no message deletion.
+   */
+  removeSessionMessages: (sessionId: string, messageIds: readonly string[]) => void;
   dropSessionData: (sessionId: string) => void;
   reset: () => void;
 }
@@ -120,8 +138,23 @@ function mergeEntityMap(
       'updated_at' in previous &&
       String(entity.updated_at) >= String(previous.updated_at);
     const executionSnapshot = mapKey === 'tools' && isToolExecutionSnapshot(previous, entity);
+    // A branch copies its parent's rows with the same ids. Stream ownership
+    // covers the session the stream wrote, so the snapshot of another session
+    // takes the row; otherwise the branch shows an empty conversation.
+    const otherSessionSnapshot =
+      typeof entity === 'object' &&
+      entity !== null &&
+      typeof previous === 'object' &&
+      previous !== null &&
+      'session_id' in entity &&
+      'session_id' in previous &&
+      entity.session_id !== previous.session_id;
     merged[id] =
-      streamOwned.has(id) && id in current && !terminalSessionSnapshot && !executionSnapshot
+      streamOwned.has(id) &&
+      id in current &&
+      !terminalSessionSnapshot &&
+      !executionSnapshot &&
+      !otherSessionSnapshot
         ? previous
         : entity;
   }
@@ -203,6 +236,7 @@ export const useLiveStore = create<LiveStore>((set) => ({
   entities: unconnectedEntities(),
   frameGaps: [],
   streamOwners: 0,
+  detachedTranscriptSessions: {},
   // The first claim starts the stream at "Connecting" in the same write, so no reader
   // ever sees an open stream with a state that no attempt of its own produced.
   claimStream: () =>
@@ -218,7 +252,27 @@ export const useLiveStore = create<LiveStore>((set) => ({
   applyFrames: (frames) => {
     let refused: TransportGap[] = [];
     set((state) => {
-      const { entities, gaps } = reduceFramesContained(state.entities, frames);
+      const detachedIds = Object.keys(state.detachedTranscriptSessions);
+      const keptByDetached =
+        detachedIds.length > 0
+          ? new Map(
+              detachedIds.map((sid) => [
+                sid,
+                new Set(
+                  Object.values(state.entities.messages)
+                    .filter((message) => message.session_id === sid)
+                    .map((message) => message.id),
+                ),
+              ]),
+            )
+          : null;
+      const { entities: reduced, gaps } = reduceFramesContained(state.entities, frames);
+      let entities = reduced;
+      if (keptByDetached) {
+        for (const [sid, keepIds] of keptByDetached) {
+          entities = pruneSessionTranscriptWindow(entities, sid, keepIds);
+        }
+      }
       refused = gaps;
       return {
         entities,
@@ -237,6 +291,14 @@ export const useLiveStore = create<LiveStore>((set) => ({
       entities: {
         ...state.entities,
         ...snapshot,
+        // Drop transient connecting/retrying infrastructure spinners on reconnect so
+        // an already-finished server whose ready event was missed during the gap never
+        // stays stuck spinning; keep ready/failed state intact.
+        infrastructure: Object.fromEntries(
+          Object.entries(snapshot.infrastructure ?? state.entities.infrastructure).filter(
+            ([, dependency]) => dependency.state === 'ready' || dependency.state === 'failed',
+          ),
+        ),
         a2ui_action_lifecycles: markNonTerminalA2uiLifecyclesUnknown(
           state.entities.a2ui_action_lifecycles,
         ),
@@ -259,7 +321,46 @@ export const useLiveStore = create<LiveStore>((set) => ({
         variant_runs: mergeVariantRuns(state.entities.variant_runs, runs),
       },
     })),
+  setTranscriptWindowDetached: (sessionId, detached) =>
+    set((state) => {
+      const currently = Boolean(state.detachedTranscriptSessions[sessionId]);
+      if (currently === detached) return state;
+      const next = { ...state.detachedTranscriptSessions };
+      if (detached) next[sessionId] = true;
+      else delete next[sessionId];
+      return { detachedTranscriptSessions: next };
+    }),
+  pruneSessionTranscript: (sessionId, keepMessageIds) =>
+    set((state) => {
+      const next = pruneSessionTranscriptWindow(state.entities, sessionId, keepMessageIds);
+      return next === state.entities ? state : { entities: next };
+    }),
+  removeSessionMessages: (sessionId, messageIds) =>
+    set((state) => {
+      if (messageIds.length === 0) return state;
+      const deleted = new Set(messageIds);
+      const keep = new Set(
+        Object.values(state.entities.messages)
+          .filter((message) => message.session_id === sessionId && !deleted.has(message.id))
+          .map((message) => message.id),
+      );
+      const next = pruneSessionTranscriptWindow(state.entities, sessionId, keep);
+      return next === state.entities ? state : { entities: next };
+    }),
   dropSessionData: (sessionId) =>
-    set((state) => ({ entities: withoutSessionData(state.entities, sessionId) })),
-  reset: () => set({ entities: unconnectedEntities(), frameGaps: [], error: undefined }),
+    set((state) => {
+      const nextDetached = { ...state.detachedTranscriptSessions };
+      delete nextDetached[sessionId];
+      return {
+        entities: withoutSessionData(state.entities, sessionId),
+        detachedTranscriptSessions: nextDetached,
+      };
+    }),
+  reset: () =>
+    set({
+      entities: unconnectedEntities(),
+      frameGaps: [],
+      error: undefined,
+      detachedTranscriptSessions: {},
+    }),
 }));

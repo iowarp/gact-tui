@@ -86,7 +86,7 @@ function ClioColumnValueCell<TData extends ClioDataRow>({
     // value stays reachable in the tooltip and by widening the column.
     <span
       className={cn('block truncate text-xs', typeof value === 'number' && 'tabular-nums')}
-      title={exactDataCell(value)}
+      data-hint={exactDataCell(value)}
     >
       {formatDataCell(value, column.id)}
     </span>
@@ -399,10 +399,7 @@ export function ClioDataTable({
             )}
           >
             {showLabel ? (
-              <h3
-                className="min-w-0 flex-1 line-clamp-2 text-sm font-medium leading-snug"
-                title={label}
-              >
+              <h3 className="min-w-0 flex-1 line-clamp-2 text-sm font-medium leading-snug">
                 {label}
               </h3>
             ) : (

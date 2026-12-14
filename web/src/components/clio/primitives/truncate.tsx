@@ -3,8 +3,9 @@ import { splitForMiddleTruncation } from '@/lib/middle-truncate';
 import { cn } from '@/lib/utils';
 
 /**
- * One line that ends in an ellipsis instead of wrapping; the full text is the
- * hover name. Nothing in the interface wraps to a second line by accident.
+ * One line that ends in an ellipsis instead of wrapping; while it is cut, the
+ * full text is its hover hint. Nothing in the interface wraps to a second line
+ * by accident.
  */
 export const TruncatedText = memo(function TruncatedText({
   children,
@@ -19,7 +20,7 @@ export const TruncatedText = memo(function TruncatedText({
   return (
     <span
       data-slot="truncated-text"
-      title={title ?? children}
+      data-hint={title ?? children}
       className={cn('block min-w-0 truncate', className)}
     >
       {children}
@@ -44,7 +45,7 @@ export const MiddleTruncate = memo(function MiddleTruncate({
   return (
     <span
       data-slot="middle-truncate"
-      title={children}
+      data-hint={children}
       aria-label={children}
       className={cn('flex min-w-0 whitespace-nowrap', className)}
     >

@@ -34,7 +34,7 @@ export function OfferListRow() {
           disabled={!list.data}
           onClick={() => setOpen(true)}
           size="sm"
-          title={list.error?.message}
+          data-hint={list.error?.message}
           variant="outline"
         >
           {t`Choose…`}

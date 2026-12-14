@@ -10,7 +10,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CpuIcon, LinkIcon, PlugIcon } from 'lucide-react';
 import { RefreshButton } from './refresh-button';
 import { useEffect, useRef, useState, type ComponentProps } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
+import {
+  returnRouteFromState,
+  sessionIdFromRoute,
+  workspaceIdFromRoute,
+} from '@/lib/workspace-route-memory';
 import { useInfrastructureState } from '@/hooks/use-infrastructure-state';
 import { useInfrastructureTargetSelection } from '@/hooks/use-infrastructure-target-selection';
 import { useRegisterInfrastructureTarget } from '@/hooks/use-register-infrastructure-target';
@@ -20,6 +25,7 @@ import { AddIcon, InfoIcon } from '@/lib/icon-vocabulary';
 import { useRepository } from '@/hooks/use-repository';
 import { useSavedServers } from '@/hooks/use-saved-servers';
 import { vocab } from '@/lib/brand-vocabulary';
+import { connectionIsLocal } from '@/lib/connection';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ToolsSettings } from './settings-tools';
 import {
@@ -129,6 +135,8 @@ export function ManagedServices({
   // The latest operation per service, kept past its end for the failure view.
   const lastOperations = useRef<Record<string, string>>({});
   const [searchParams, setSearchParams] = useSearchParams();
+  // The conversation Infrastructure was opened from also lists its agent's plugin servers.
+  const returnRoute = returnRouteFromState(useLocation().state, settings.endpoint);
   const requestedTarget = searchParams.get('target');
   const requestedModel = searchParams.get('model');
   const appliedModelLink = useRef('');
@@ -144,8 +152,8 @@ export function ManagedServices({
     target === 'local'
       ? t`Local`
       : targets.data?.find((row) => row.id === targetId)?.label || targetLabel(target, sshHost);
-  // The NSIS installer's Infrastructure page records a llama.cpp request as a
-  // PREFERENCE only — it never installs a runtime itself. When set, this
+  // Ticking llama.cpp on the NSIS installer's Model providers page records a
+  // runtime request as a PREFERENCE only — it never installs a runtime itself. When set, this
   // finishes that intent by pointing the user at the model-runtime controls
   // already on this page instead of leaving the choice stranded.
   const installerLlamaCpp = useQuery({
@@ -434,8 +442,12 @@ export function ManagedServices({
     transportStatus?.state ??
     targets.data?.find((row) => row.id === targetId)?.transport_state ??
     'state_unknown';
-  const mcpComputerLabel =
-    connectedAgentLocation || targets.data?.find((item) => item.kind === 'local')?.label;
+  // The agent's own computer is named in the interface language, never by the service's
+  // English target label; a remote connection keeps the name the person gave it.
+  const mcpOnThisComputer = connectionIsLocal(settings, isManagedConnection);
+  const mcpComputerLabel = mcpOnThisComputer
+    ? undefined
+    : connectedAgentLocation?.trim() || undefined;
   const startInstall = () => {
     setSelectedProvider('');
     setDeploying(true);
@@ -611,9 +623,11 @@ export function ManagedServices({
       <DialogFrame
         className="w-[clamp(360px,52vw,720px)]"
         description={
-          mcpComputerLabel
-            ? t`Model Context Protocol services the ${ph({ agent: vocab.agent })} on ${mcpComputerLabel} uses.`
-            : t`Model Context Protocol services the ${ph({ agent: vocab.agent })} on this computer uses.`
+          mcpOnThisComputer
+            ? t`Model Context Protocol services the ${ph({ agent: vocab.agent })} on this computer uses.`
+            : mcpComputerLabel
+              ? t`Model Context Protocol services the ${ph({ agent: vocab.agent })} on ${mcpComputerLabel} uses.`
+              : t`Model Context Protocol services the ${ph({ agent: vocab.agent })} uses.`
         }
         icon={<PlugIcon />}
         onOpenChange={setMcpOpen}
@@ -621,7 +635,13 @@ export function ManagedServices({
         title={t`MCP services`}
       >
         <div className="clio-scrollbar max-h-[60dvh] overflow-y-auto">
-          <ToolsSettings embedded computerLabel={mcpComputerLabel} />
+          <ToolsSettings
+            embedded
+            computerLabel={mcpComputerLabel}
+            onThisComputer={mcpOnThisComputer}
+            initialSessionId={sessionIdFromRoute(returnRoute)}
+            initialWorkspaceId={workspaceIdFromRoute(returnRoute)}
+          />
         </div>
       </DialogFrame>
       <DialogFrame

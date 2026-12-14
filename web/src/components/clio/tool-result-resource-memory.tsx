@@ -247,9 +247,7 @@ export function ResourceFacts({ blocks }: { blocks: ToolPresentationBlock[] }) {
         {facts.map((fact) => (
           <div className="min-w-0 bg-muted/90 px-2 py-1.5" key={fact.label}>
             <dt className="text-xs text-muted-foreground">{fact.label}</dt>
-            <dd className="break-words text-sm font-medium" title={fact.value}>
-              {fact.value}
-            </dd>
+            <dd className="break-words text-sm font-medium">{fact.value}</dd>
           </div>
         ))}
       </dl>

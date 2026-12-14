@@ -37,7 +37,6 @@ export function ArtifactRailRow({ artifact, onOpen }: { artifact: Artifact; onOp
         variant="ghost"
         onClick={onOpen}
         aria-label={t`Open ${name}`}
-        title={name}
         className="h-8 min-w-0 flex-1 justify-start gap-2 px-1 text-xs font-normal"
       >
         <ArtifactTypeIcon artifact={artifact} className="size-4 shrink-0" />
@@ -54,7 +53,7 @@ export function ArtifactRailRow({ artifact, onOpen }: { artifact: Artifact; onOp
         size="icon-sm"
         className="size-7 shrink-0 text-muted-foreground"
         aria-label={t`Download ${name}`}
-        title={t`Download ${name}`}
+        data-hint={t`Download ${name}`}
         disabled={pending}
         onClick={() => void download()}
       >

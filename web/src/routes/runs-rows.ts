@@ -1,10 +1,20 @@
 /** Run rows for the Runs page: tasks and flow runs, built from snapshots (pure). */
-import type { RunState, Session, TaskSnapshot, TranscriptSnapshot, Workspace } from '@clio/core/v3';
+import type {
+  ClioRepository,
+  RunState,
+  Session,
+  TaskPage,
+  TaskSnapshot,
+  TranscriptSnapshot,
+  Workspace,
+} from '@clio/core/v3';
 import { operationalRunStateSchema } from '@clio/core/v3';
+import type { ComputeEndpoint } from '@/components/clio/machines/machine-compute-surface';
 import { flowToolDescriptor } from '@/components/clio/flow-tool-presentation';
 import { TOOL_OPERATIONS } from '@/components/clio/tool-operation-contract';
 import { capitalize, vocab } from '@/lib/brand-vocabulary';
 import { stripInlineMarkdown, truncate } from '@/lib/format';
+import { jobFromTask } from '@/lib/job-snapshot';
 import { formatClockTime } from '@/lib/locale-format';
 import { RUN_REASON_TRUNCATE_CHARS } from '@/lib/runtime-limits';
 import {
@@ -45,8 +55,45 @@ export interface RunRow {
   elapsedMs?: number;
   /** The task handle of a flow run, opened in its conversation with `?flow=`. */
   flowHandle?: string;
+  /** Compute site ID when this row represents a site needing sign-in. */
+  computeSignInSiteId?: string;
+  /** Parent task handle when this row is nested under an owning operation. */
+  parentHandle?: string;
+  /** True when this row is a per-job child projected from a relay operation. */
+  isRelayJobChild?: boolean;
+  /** Structured relay job outcome (e.g. `succeeded`, `needs_decision`, `failed`, `cancelled`). */
+  jobOutcome?: string;
+  /** Scheduler job ID (e.g. Slurm job number) when the row is a relay job. */
+  jobId?: string;
+  /** Chronological index of this job within its parent operation. */
+  jobIndex?: number;
+  /** Run duration in milliseconds reported by the job snapshot. */
+  jobDurationMs?: number;
   /** The task snapshot the row was built from, for its job, backend and call facts. */
   task?: TaskSnapshot;
+}
+
+/** Build Needs-you rows for Compute sites that currently require the person's sign-in. */
+export function buildSiteSignInRows(endpoints: readonly ComputeEndpoint[]): RunRow[] {
+  const computeLabel = t`Compute`;
+  return endpoints.map((endpoint) => ({
+    handleId: `compute-sign-in:${endpoint.id}`,
+    taskId: endpoint.id,
+    taskKind: 'ComputeSignIn',
+    label: t`Sign in to ${ph({ site: endpoint.title })}`,
+    state: 'waiting_user',
+    reportedStatus: 'needs_sign_in',
+    statusReason: endpoint.caption || t`Sign-in needed to use this compute site`,
+    source: 'mcp_task',
+    host: endpoint.title,
+    placement: 'remote',
+    workspaceLabel: computeLabel,
+    workspaceLabelFields: { name: computeLabel, qualifiers: [] },
+    createdAt: endpoint.statusChangedAt,
+    updatedAt: endpoint.statusChangedAt ?? '',
+    cancellable: false,
+    computeSignInSiteId: endpoint.id,
+  }));
 }
 
 export function runSourceLabel(source: RunSource): string {
@@ -92,23 +139,122 @@ export function conciseReason(reason: string | undefined): string | undefined {
   return truncate(reason, RUN_REASON_TRUNCATE_CHARS);
 }
 
+function isRemoteOrRelayJob(run: TaskSnapshot): boolean {
+  if (run.kind !== 'MCP') return false;
+  if (run.backend?.placement === 'remote') return true;
+  if (run.backend?.server === 'relay') return true;
+  if (run.tool === 'relay_run' || run.tool?.startsWith('relay_')) return true;
+  return Boolean(
+    run.metadata &&
+      typeof run.metadata === 'object' &&
+      ('job' in run.metadata || 'io.iowarp.clio-relay/job' in run.metadata),
+  );
+}
+
+const TASK_RAW_PAGE_LIMIT = 200;
+/** Minimum visible top-level runs to accumulate per page before stopping. */
+const TARGET_VISIBLE_RUNS = 50;
+/** Safety cap on raw backend pages scanned per step so a huge history stays bounded. */
+const MAX_RAW_PAGES_PER_STEP = 10;
+
+function isActiveQuestionTask(run: TaskSnapshot): boolean {
+  return (
+    run.kind === 'Question' &&
+    !run.terminal_at &&
+    !['completed', 'failed', 'cancelled', 'stopped'].includes(run.status)
+  );
+}
+
+/** Whether a raw task appears as its own row in the Runs list (not folded under a parent). */
+export function isTopLevelRun(run: TaskSnapshot): boolean {
+  return (
+    isRemoteOrRelayJob(run) ||
+    isActiveQuestionTask(run) ||
+    !(
+      (run.kind === 'Code' ||
+        run.kind === 'Shell' ||
+        run.kind === 'Question' ||
+        run.kind === 'MCP') &&
+      run.owner.parent_handle
+    )
+  );
+}
+
+/**
+ * Fetch enough raw `/v1/tasks/query` pages to accumulate a batch of visible top-level
+ * runs, so routine child tool calls never push finished runs off the Runs list.
+ */
+export async function fetchVisibleTasksPage(
+  repository: Pick<ClioRepository, 'queryTasks'>,
+  options: { cursor?: string; activeOnly?: boolean },
+  signal?: AbortSignal,
+): Promise<TaskPage> {
+  const seen = new Set<string>();
+  const tasks: TaskSnapshot[] = [];
+  let visibleCount = 0;
+  let cursor = options.cursor;
+  let total: number | null = null;
+  let revision = 0;
+  for (let i = 0; i < MAX_RAW_PAGES_PER_STEP; i += 1) {
+    const page = await repository.queryTasks(
+      { cursor, activeOnly: options.activeOnly, order: 'newest', limit: TASK_RAW_PAGE_LIMIT },
+      signal,
+    );
+    if (i === 0) {
+      total = page.total;
+      revision = page.revision;
+    }
+    for (const task of page.tasks) {
+      if (seen.has(task.handle)) continue;
+      seen.add(task.handle);
+      tasks.push(task);
+      if (isTopLevelRun(task)) visibleCount += 1;
+    }
+    cursor = page.cursor ?? undefined;
+    if (!cursor || visibleCount >= TARGET_VISIBLE_RUNS) break;
+  }
+  return {
+    tasks,
+    total,
+    cursor: cursor ?? null,
+    revision,
+  };
+}
+
 export function buildRows(
   runs: readonly TaskSnapshot[],
   sessions: readonly Session[],
   workspaces: readonly Workspace[],
+  options?: { includeChildTasks?: boolean },
 ): RunRow[] {
   const labels = workspaceLabels(workspaces);
   const sessionsById = new Map(sessions.map((session) => [session.id, session]));
-  const topLevelRuns = runs.filter(
-    (run) =>
-      !(
-        (run.kind === 'Code' ||
-          run.kind === 'Shell' ||
-          run.kind === 'Question' ||
-          run.kind === 'MCP') &&
-        run.owner.parent_handle
-      ),
-  );
+  const sessionsAwaitingAnswer = new Set<string>();
+  for (const run of runs) {
+    if (
+      run.kind === 'Question' &&
+      !run.terminal_at &&
+      run.owner.session_id &&
+      !['completed', 'failed', 'cancelled', 'stopped'].includes(run.status)
+    ) {
+      sessionsAwaitingAnswer.add(run.owner.session_id);
+    }
+  }
+  const topLevelRuns = options?.includeChildTasks
+    ? [...runs]
+    : runs.filter(isTopLevelRun);
+  const sessionsWithActiveQuestion = new Set<string>();
+  const parentsWithActiveQuestion = new Set<string>();
+  const parentsWithRelayJobChildren = new Set<string>();
+  for (const run of topLevelRuns) {
+    if (isActiveQuestionTask(run)) {
+      if (run.owner.session_id) sessionsWithActiveQuestion.add(run.owner.session_id);
+      if (run.owner.parent_handle) parentsWithActiveQuestion.add(run.owner.parent_handle);
+    }
+    if (run.owner.parent_handle && run.handle.includes(':job:') && jobFromTask(run)) {
+      parentsWithRelayJobChildren.add(run.owner.parent_handle);
+    }
+  }
   const rows: RunRow[] = topLevelRuns.map((run) => {
     const targetSessionId = run.owner.session_id;
     const targetSession = targetSessionId ? sessionsById.get(targetSessionId) : undefined;
@@ -122,6 +268,43 @@ export function buildRows(
     const statusDetail = ['failed', 'task_state_uncertain'].includes(run.status)
       ? run.progress.message || undefined
       : undefined;
+    const baseState = taskState(run);
+    // An active Question task already appears in "Needs you"; do not duplicate it
+    // by also placing its parent Session in "Needs you". Non-Session operations
+    // (such as a relay install waiting on a decision) keep their waiting state so
+    // they appear under "Needs you" rather than as Idle under Recent.
+    const hasOwnQuestionRow = Boolean(
+      targetSessionId && sessionsWithActiveQuestion.has(targetSessionId),
+    );
+    const hasChildQuestionRow =
+      run.kind === 'Session' && parentsWithActiveQuestion.has(run.handle);
+    const state: RunState =
+      hasChildQuestionRow &&
+      (baseState === 'waiting_user' || baseState === 'waiting_permission' || baseState === 'queued')
+        ? 'yielded'
+        : run.kind === 'Session' &&
+            !run.terminal_at &&
+            !hasOwnQuestionRow &&
+            (baseState === 'yielded' || baseState === 'completed')
+          ? targetSession?.state === 'waiting_user' || targetSession?.state === 'waiting_permission'
+            ? targetSession.state
+            : targetSessionId && sessionsAwaitingAnswer.has(targetSessionId)
+              ? 'waiting_user'
+              : baseState
+          : baseState;
+    const job = jobFromTask(run);
+    const parentHandle = run.owner.parent_handle || undefined;
+    const isRelayJobChild = Boolean(job && parentHandle && run.handle.includes(':job:'));
+    const parsedJobSpan =
+      job?.started_at && job?.ended_at
+        ? Date.parse(job.ended_at) - Date.parse(job.started_at)
+        : Number.NaN;
+    const jobDurationMs =
+      job?.duration_s != null && Number.isFinite(job.duration_s)
+        ? job.duration_s * 1000
+        : Number.isFinite(parsedJobSpan) && parsedJobSpan >= 0
+          ? parsedJobSpan
+          : undefined;
     return {
       handleId: run.handle,
       taskKind: run.kind,
@@ -133,8 +316,10 @@ export function buildRows(
       cancelRequested: Boolean(run.cancellation_requested_at),
       cancellable: run.supported_actions.includes('cancel'),
       taskId: run.handle,
-      label: runName(run, targetSession),
-      state: taskState(run),
+      label: runName(run, targetSession, {
+        omitJobId: parentsWithRelayJobChildren.has(run.handle),
+      }),
+      state,
       reportedStatus: run.raw_status || run.status,
       statusReason: conciseReason(statusDetail),
       statusDetail,
@@ -148,10 +333,31 @@ export function buildRows(
       updatedAt: run.updated_at,
       createdAt: run.created_at || undefined,
       terminalAt: run.terminal_at || undefined,
+      parentHandle,
+      isRelayJobChild,
+      jobOutcome: job?.outcome ?? undefined,
+      jobId: job?.job_id != null ? String(job.job_id) : undefined,
+      jobIndex: job?.job_index ?? undefined,
+      jobDurationMs,
       task: run,
     };
   });
-  return disambiguateSessionRunLabels(rows);
+  return disambiguateSessionRunLabels(deduplicateActiveQuestions(rows));
+}
+
+/**
+ * Keep one row per pending question in a conversation so a question recorded
+ * under both its ask handle and a session-scoped question task never appears twice.
+ */
+function deduplicateActiveQuestions(rows: RunRow[]): RunRow[] {
+  const seen = new Set<string>();
+  return rows.filter((row) => {
+    if (row.taskKind !== 'Question' || row.state !== 'waiting_user') return true;
+    const key = `${row.ownerSessionId ?? ''}\0${row.label.trim().toLowerCase()}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 /**
@@ -258,7 +464,11 @@ export function isScheduledTask(
  * shell or built-in tool reported by its id ("bash", "write_file") takes its
  * operation's name; anything else keeps the label its producer gave it.
  */
-function runName(run: TaskSnapshot, targetSession?: Session): string {
+function runName(
+  run: TaskSnapshot,
+  targetSession?: Session,
+  options?: { omitJobId?: boolean },
+): string {
   if (isScheduledTask(run)) {
     const instruction = run.description_missing ? undefined : run.description?.trim();
     if (instruction && !isGenericOrRawSessionLabel(instruction)) {
@@ -276,10 +486,27 @@ function runName(run: TaskSnapshot, targetSession?: Session): string {
     return t`Automation`;
   }
   if (run.kind === 'Session') {
+    const wake = run.wake_trigger?.trim();
+    if (wake && !isGenericOrRawSessionLabel(wake)) {
+      const firstLine = stripInlineMarkdown(wake.split(/\r?\n/u)[0]?.trim() || wake);
+      return truncate(firstLine, 80);
+    }
     const prompt = run.description_missing ? undefined : run.description?.trim();
     if (prompt && !isGenericOrRawSessionLabel(prompt)) {
       const firstLine = stripInlineMarkdown(prompt.split(/\r?\n/u)[0]?.trim() || prompt);
       return truncate(firstLine, 80);
+    }
+  }
+  const job = jobFromTask(run);
+  if (job) {
+    const jobLabel =
+      job.label?.trim() ||
+      job.components
+        .map((component) => component.label?.trim() || component.id?.trim())
+        .filter((name): name is string => Boolean(name))
+        .join(', ');
+    if (jobLabel) {
+      return job.job_id && !options?.omitJobId ? `${jobLabel} (#${job.job_id})` : jobLabel;
     }
   }
   return humanRunLabel(run.label, {
@@ -293,6 +520,9 @@ function taskState(task: TaskSnapshot): RunState {
   if (task.terminal_at || task.status === 'task_state_uncertain')
     return operationalRunStateSchema.parse(task.status);
   if (task.cancellation_requested_at) return 'cancellation_requested';
+  if (task.kind === 'Question' || task.status === 'input_required') return 'waiting_user';
+  const job = jobFromTask(task);
+  if (job?.phase === 'queued') return 'queued';
   const activity: Record<string, string> = {
     busy: 'running',
     executing: 'running',

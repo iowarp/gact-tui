@@ -1,4 +1,4 @@
-import type { RunState, Session, Workspace } from '@clio/core/v3';
+import type { RunState, Session, SubagentRun, Workspace } from '@clio/core/v3';
 import type { SessionAttention } from '@/lib/session-attention';
 import type { NotificationReads } from '@/lib/notification-reads';
 import { workspaceName } from '@/lib/workspace-labels';
@@ -7,16 +7,20 @@ import { select, t } from '@lingui/core/macro';
 export type AwayTone = 'success' | 'error' | 'warning' | 'stopped';
 
 /** What happened to the run, as a stable id; `awaySentence` words it. */
-export type AwayVerb = 'finished' | 'stopped' | 'needsRecovery' | 'paused';
+export type AwayVerb = 'finished' | 'stopped' | 'cancelled' | 'needsRecovery' | 'paused';
 
-/** The conversation's name with what happened to it: "Survey finished". */
+/**
+ * The conversation's name set apart from what happened to it: "Survey: finished".
+ * The name is never the sentence's subject, so no locale agrees a gender with it.
+ */
 export function awaySentence(verb: AwayVerb, title: string): string {
   return select(verb, {
-    finished: `${title} finished`,
-    stopped: `${title} stopped`,
-    needsRecovery: `${title} needs recovery`,
-    paused: `${title} paused`,
-    other: `${title} stopped`,
+    finished: `${title}: finished`,
+    stopped: `${title}: stopped`,
+    cancelled: `${title}: cancelled`,
+    needsRecovery: `${title}: needs recovery`,
+    paused: `${title}: paused`,
+    other: `${title}: stopped`,
   });
 }
 
@@ -67,7 +71,7 @@ const AWAY_KINDS: Partial<Record<RunState, AwayKind>> = {
     ended: false,
   },
   stopped: { verb: 'stopped', detail: t`The run was stopped`, tone: 'stopped', ended: true },
-  cancelled: { verb: 'stopped', detail: t`The run was cancelled`, tone: 'stopped', ended: true },
+  cancelled: { verb: 'cancelled', detail: t`The run was cancelled`, tone: 'stopped', ended: true },
 };
 
 export interface AwayRow {
@@ -93,21 +97,44 @@ function time(value: string | undefined): number {
  * first. The open conversation, archived ones and those that need a response
  * (already in Needs you) are left out.
  */
+function effectiveAwayState(
+  session: Session,
+  subagentsBySession: ReadonlyMap<string, SubagentRun>,
+): RunState {
+  const subagent = subagentsBySession.get(session.id);
+  if (
+    subagent &&
+    (subagent.state === 'cancelled' ||
+      subagent.state === 'failed' ||
+      subagent.state === 'stopped' ||
+      subagent.state === 'interrupted')
+  ) {
+    return subagent.state;
+  }
+  return session.state;
+}
+
 export function awayRows(
   sessions: readonly Session[],
   attentions: Readonly<Record<string, SessionAttention>>,
   activeSessionId: string,
   reads: NotificationReads,
   workspaces: readonly Workspace[] = [],
+  subagents: Readonly<Record<string, SubagentRun>> = {},
 ): AwayRow[] {
   const since = time(reads.since);
   const readThrough = time(reads.readThrough);
   const names = new Map(workspaces.map((workspace) => [workspace.id, workspaceName(workspace)]));
+  const subagentsBySession = new Map<string, SubagentRun>();
+  for (const run of Object.values(subagents)) {
+    if (run.child_session_id) subagentsBySession.set(run.child_session_id, run);
+  }
   const rows: AwayRow[] = [];
   for (const session of sessions) {
     if (session.archived || session.id === activeSessionId) continue;
     if (attentions[session.id]?.total) continue;
-    const kind = AWAY_KINDS[session.state];
+    const state = effectiveAwayState(session, subagentsBySession);
+    const kind = AWAY_KINDS[state];
     if (!kind) continue;
     const ended = time(session.updated_at);
     if (ended <= since || ended <= time(reads.seen[session.id])) continue;

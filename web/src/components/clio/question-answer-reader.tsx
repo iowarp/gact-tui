@@ -1,4 +1,4 @@
-import { CheckIcon, PencilIcon } from 'lucide-react';
+import { CheckIcon, TextQuoteIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { QuestionReading } from './question-tool-presentation';
 import { t, ph } from '@lingui/core/macro';
@@ -55,10 +55,7 @@ export function QuestionAnswerReader({ reading }: { reading: QuestionReading }) 
                     </span>
                     <span className="shrink-0">{option.label}</span>
                     {option.description ? (
-                      <span
-                        className="min-w-0 truncate text-label text-muted-foreground"
-                        title={option.description}
-                      >
+                      <span className="min-w-0 truncate text-label text-muted-foreground">
                         {option.description}
                       </span>
                     ) : null}
@@ -70,7 +67,7 @@ export function QuestionAnswerReader({ reading }: { reading: QuestionReading }) 
             {last && reading.written.length ? (
               <div className="mx-1 mb-1 flex min-h-[26px] min-w-0 items-start gap-2 rounded-[6px] bg-hover px-1.5 py-1 text-foreground">
                 <span className="grid h-[18px] w-4 shrink-0 place-items-center">
-                  <PencilIcon aria-hidden="true" className="size-3.5 text-muted-foreground" />
+                  <TextQuoteIcon aria-hidden="true" className="size-3.5 text-muted-foreground" />
                 </span>
                 <span className="sr-only">{t`Your answer:`} </span>
                 <span className="min-w-0 leading-4.5 whitespace-pre-wrap [overflow-wrap:anywhere]">

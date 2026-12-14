@@ -143,8 +143,12 @@ export class TauriClioTransport implements ClioTransport {
         retryAfterMs(headerValue(response.headers, 'Retry-After'), error.retryAfterS),
       );
     }
+    request.onResponse?.({
+      status: response.status,
+      etag: headerValue(response.headers, 'ETag'),
+    });
     const value =
-      response.status === 204 || response.body === ''
+      response.status === 204 || response.status === 304 || response.body === ''
         ? undefined
         : request.responseType === 'bytes'
           ? decodeResponseBytes(response)
@@ -328,13 +332,16 @@ function decodeErrorBody(body: string): {
   retryAfterS?: unknown;
 } {
   try {
+    type Envelope = { error?: unknown; message?: unknown; details?: unknown; retry_after_s?: unknown };
     const value = JSON.parse(body) as {
-      detail?: unknown;
-      error?: { error?: unknown; message?: unknown; details?: unknown; retry_after_s?: unknown };
+      detail?: string | { error?: Envelope } | null;
+      error?: Envelope;
     };
     // A plain HTTP error states its reason as a bare `detail` string.
     if (typeof value.detail === 'string' && !value.error) return { message: value.detail };
-    const envelope = value.error;
+    const envelope =
+      value.error ??
+      (value.detail && typeof value.detail === 'object' ? value.detail.error : undefined);
     if (!envelope || typeof envelope !== 'object') return {};
     return {
       code: typeof envelope.error === 'string' ? envelope.error : undefined,

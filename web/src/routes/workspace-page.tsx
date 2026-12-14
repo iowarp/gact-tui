@@ -49,6 +49,7 @@ import { useQueryFetching } from '@/lib/query-notify';
 import { useComposerDraft } from '@/hooks/use-composer-draft';
 import { useAddToChatSelectionAction } from '@/hooks/use-add-to-chat-selection-action';
 import { useReferenceThisSelectionAction } from '@/hooks/use-reference-this-selection-action';
+import { useComposerDraftInsertion } from '@/lib/composer-draft-actions';
 import { useWorkbenchNavigation } from '@/hooks/use-workbench-navigation';
 import { useKnowledgeAttachment } from '@/hooks/use-knowledge-attachment';
 import { useWorkspaceResourceMap } from '@/hooks/use-workspace-resource-map';
@@ -88,6 +89,7 @@ export function WorkspacePage() {
   const focusComposerForAnswer = useCallback(() => setComposerFocusKey((key) => key + 1), []);
   useAddToChatSelectionAction(composerDraft, focusComposerForAnswer);
   useReferenceThisSelectionAction(composerDraft, focusComposerForAnswer);
+  useComposerDraftInsertion(composerDraft, focusComposerForAnswer);
   const [dockedComposerHeight, setDockedComposerHeight] = useState(0);
   const [startedSessionId, setStartedSessionId] = useState<string | undefined>(undefined);
   // Whether the Files tab is mounted: gates workspaceFiles' poll (use-workspace-data.ts)
@@ -112,10 +114,26 @@ export function WorkspacePage() {
     transcriptError,
     workspaces,
   } = data;
-  const navigationSessions = useMemo(
-    () => allSessions.data ?? sessions.data ?? [],
-    [allSessions.data, sessions.data],
-  );
+  const navigationSessions = useMemo(() => {
+    const base = allSessions.data ?? sessions.data ?? [];
+    if (base.length === 0) return base;
+    const next = base.map((item) => {
+      const live = entities.sessions[item.id];
+      if (!live || live === item) return item;
+      if (live.updated_at < item.updated_at) return item;
+      if (
+        live.title === item.title &&
+        live.state === item.state &&
+        live.conversation_mode === item.conversation_mode &&
+        live.updated_at === item.updated_at &&
+        live.last_interaction_at === item.last_interaction_at
+      ) {
+        return item;
+      }
+      return { ...item, ...live };
+    });
+    return next.some((item, index) => item !== base[index]) ? next : base;
+  }, [allSessions.data, entities.sessions, sessions.data]);
   const activeWorkspace = workspaces.data?.find((workspace) => workspace.id === workspaceId);
   const sessionAttentions = useMemo(
     () => buildSessionAttentionMap(navigationSessions, attentionInteractions),

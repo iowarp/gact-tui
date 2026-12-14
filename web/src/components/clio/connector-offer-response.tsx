@@ -285,13 +285,13 @@ export function ConnectorOfferResponse({
                 aria-label={t`How it joins this turn`}
                 className="h-8 w-auto max-w-56 text-xs"
                 data-slot="connector-offer-join"
-                title={JOIN_CHOICES.find((choice) => choice.apply === joinMode)?.hint}
+                data-hint={JOIN_CHOICES.find((choice) => choice.apply === joinMode)?.hint}
               >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent align="start">
                 {JOIN_CHOICES.map((choice) => (
-                  <SelectItem key={choice.apply} title={choice.hint} value={choice.apply}>
+                  <SelectItem key={choice.apply} data-hint={choice.hint} value={choice.apply}>
                     {choice.label}
                   </SelectItem>
                 ))}
@@ -305,7 +305,6 @@ export function ConnectorOfferResponse({
             <span
               className="min-w-0 shrink truncate text-xs text-muted-foreground"
               data-slot="connector-offer-contents"
-              title={contents}
             >
               {contents}
             </span>

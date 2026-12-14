@@ -68,10 +68,10 @@ import {
 } from './mcp-app-frame-menu';
 import { McpAppLinkFollower, useMcpAppRejoin, type McpAppLinkStatus } from './mcp-app-link';
 import {
-  reportedStopped,
-  reportedUndrawn,
+  reportedPaint,
   watchFirstPaint,
   type PaintVerdict,
+  type ReportedPaint,
 } from './mcp-app-first-paint';
 import { t } from '@lingui/core/macro';
 import { formatClockTime } from '@/lib/locale-format';
@@ -214,10 +214,8 @@ const McpAppSurfaceInstance = forwardRef<
   const [ended, setEnded] = useState(false);
   const [ready, setReady] = useState(false);
   const [paint, setPaint] = useState<PaintVerdict>('pending');
-  // What the view itself last said it shows nothing for (FP-D9): its own word outranks a look.
-  const [undrawn, setUndrawn] = useState<string | null>(null);
-  // What the view last said about its service stopping, even over a kept last picture.
-  const [stopped, setStopped] = useState<string | null>(null);
+  // What the view itself last reported about its drawing state (FP-D9): its own word outranks a look.
+  const [reported, setReported] = useState<ReportedPaint | null>(null);
   const [requestedHeight, setRequestedHeight] = useState(props.height ?? 420);
   const [viewportHeight, setViewportHeight] = useState(() => window.innerHeight);
   const channel = useRef<ViewChannel>(newChannel());
@@ -423,8 +421,7 @@ const McpAppSurfaceInstance = forwardRef<
       if (message.method === 'ui/notifications/initialized') {
         initialized = true;
         setReady(true);
-        setUndrawn(null);
-        setStopped(null);
+        setReported(null);
         post({
           jsonrpc: '2.0',
           method: 'ui/notifications/tool-input',
@@ -482,9 +479,8 @@ const McpAppSurfaceInstance = forwardRef<
       void bridgeRequest(latest.current.repository, identity, message, {
         onModelContext: (context) => {
           contextRef.current = context;
-          setUndrawn(reportedUndrawn(context));
-          setStopped(reportedStopped(context));
-          // A view that reports a new state may have drawn since it read blank (FP-D9).
+          setReported(reportedPaint(context));
+          // A view that reports a new state may have drawn since the last look (FP-D9).
           firstPaint?.recheck();
           latest.current.onModelContext?.(context);
         },
@@ -573,7 +569,7 @@ const McpAppSurfaceInstance = forwardRef<
         ) : descriptor?.service_refusal ? (
           <ClioStatus label={t`Service unavailable`} value="unavailable" />
         ) : (
-          <McpAppPaintStatus paint={paint} ready={ready} stopped={stopped} undrawn={undrawn} />
+          <McpAppPaintStatus paint={paint} ready={ready} reported={reported} />
         )}
         {comments ? (
           <McpAppCommentsIcon disabledReason={ready ? undefined : t`The view is still loading.`} />
@@ -606,8 +602,8 @@ const McpAppSurfaceInstance = forwardRef<
               </p>
             ) : null}
             <div className={cn('relative min-w-0', fill && 'min-h-0 flex-1')}>
-              {/* A view that says it shows nothing explains why in its own page. */}
-              {ready && paint === 'blank' && undrawn === null && stopped === null ? (
+              {/* A view that reports its own state explains it in its own page. */}
+              {ready && paint === 'waiting' && reported === null ? (
                 <McpAppBlankNotice onReload={props.onReload} />
               ) : null}
               <iframe
@@ -621,7 +617,7 @@ const McpAppSurfaceInstance = forwardRef<
                 sandbox="allow-scripts allow-same-origin"
                 src={descriptor.sandbox_url}
                 style={fill ? undefined : { height: frameHeight }}
-                title={t`${displayName}, interactive view`}
+                aria-label={t`${displayName}, interactive view`}
               />
               {comments ? <McpAppRegionLayer /> : null}
             </div>

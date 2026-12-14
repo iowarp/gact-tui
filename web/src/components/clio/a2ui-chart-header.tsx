@@ -28,25 +28,13 @@ export function ChartHeader({
       {dashboard ? (
         // A narrow pane wraps the title and units to a second line between words.
         <div className="min-w-0 flex-1 @max-[24rem]/dashboard:basis-full">
-          <h3 className="line-clamp-2 text-ui font-medium leading-snug" title={heading}>
-            {heading}
-          </h3>
+          <h3 className="line-clamp-2 text-ui font-medium leading-snug">{heading}</h3>
           {caption ? (
-            <p
-              className="line-clamp-2 text-label leading-snug text-muted-foreground"
-              title={caption}
-            >
-              {caption}
-            </p>
+            <p className="line-clamp-2 text-label leading-snug text-muted-foreground">{caption}</p>
           ) : null}
         </div>
       ) : (
-        <h3
-          className="min-w-0 flex-1 line-clamp-2 text-sm font-medium leading-snug"
-          title={heading}
-        >
-          {heading}
-        </h3>
+        <h3 className="min-w-0 flex-1 line-clamp-2 text-sm font-medium leading-snug">{heading}</h3>
       )}
       <div
         className={cn(

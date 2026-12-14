@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { XIcon } from 'lucide-react';
 import { useModalFocusReturn } from './modal-focus';
 import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
+import { pressKeepsDialog } from '@/lib/school/live-host';
 import { t } from '@lingui/core/macro';
 
 function Dialog({ modal, ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
@@ -82,22 +83,14 @@ function DialogContent({
           onFocusOutside?.(event);
         }}
         onInteractOutside={(event) => {
-          if (
-            inPractice &&
-            event.target instanceof Element &&
-            event.target.closest('[data-tour-card]')
-          ) {
+          if (pressKeepsDialog(event.target)) {
             event.preventDefault();
             return;
           }
           onInteractOutside?.(event);
         }}
         onPointerDownOutside={(event) => {
-          if (
-            inPractice &&
-            event.target instanceof Element &&
-            event.target.closest('[data-tour-card]')
-          ) {
+          if (pressKeepsDialog(event.target)) {
             event.preventDefault();
             return;
           }

@@ -36,7 +36,7 @@ export function SshAuthentication({ prompt, sessionId }: { prompt: SshPrompt; se
         {PROMPT_LABELS[prompt.kind]}
         <span
           className="text-muted-foreground"
-          title={t`Sent only to this OpenSSH process; ${ph({ agent: vocab.agent })} never saves it.`}
+          data-hint={t`Sent only to this OpenSSH process; ${ph({ agent: vocab.agent })} never saves it.`}
         >
           <LockIcon aria-label={t`Not saved`} className="size-3.5" />
         </span>

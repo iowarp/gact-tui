@@ -322,7 +322,7 @@ export function ClioRasterViewport({
         className={`size-7 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 max-sm:opacity-100 ${boxMode ? 'opacity-100' : ''}`}
         onClick={() => setBoxMode(!boxMode)}
         size="icon"
-        title={t`Box select. Drag a rectangle to select a region.`}
+        data-hint={t`Box select. Drag a rectangle to select a region.`}
         variant={boxMode ? 'secondary' : 'ghost'}
       >
         <MousePointerSquareDashedIcon aria-hidden="true" className="size-3.5" />
@@ -337,7 +337,7 @@ export function ClioRasterViewport({
             setBoxMode(false);
           }}
           size="icon"
-          title={t`Zoom to selection`}
+          data-hint={t`Zoom to selection`}
           variant="ghost"
         >
           <ZoomInIcon className="size-3.5" />
@@ -352,7 +352,7 @@ export function ClioRasterViewport({
             setSelectedExtent(undefined);
           }}
           size="icon"
-          title={t`Reset zoom`}
+          data-hint={t`Reset zoom`}
           variant="ghost"
         >
           <RetryIcon className="size-3.5" />
@@ -371,12 +371,7 @@ export function ClioRasterViewport({
       style={weight ? { flex: weight } : undefined}
     >
       <div className="mb-2 flex items-center gap-2">
-        <h3
-          className="min-w-0 flex-1 line-clamp-2 text-sm font-medium leading-snug"
-          title={heading}
-        >
-          {heading}
-        </h3>
+        <h3 className="min-w-0 flex-1 line-clamp-2 text-sm font-medium leading-snug">{heading}</h3>
         {data?.frame?.length ? (
           <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
             {data.frame

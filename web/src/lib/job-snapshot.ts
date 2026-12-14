@@ -13,8 +13,28 @@ export const JOB_META_KEY = 'io.iowarp.clio-relay/job';
  * announces it updated on each change, also after the task that started the job
  * has ended, so a card read here follows the job to its end.
  */
-export function jobResourceUri(job: { operation_id: string; resource?: string | null }): string {
-  return job.resource || `relay://jobs/${encodeURIComponent(job.operation_id)}`;
+export function jobResourceUri(job: { operation_id: string; resource?: string | null }): string;
+export function jobResourceUri(job: {
+  operation_id?: string | null;
+  resource?: string | null;
+}): string | null;
+export function jobResourceUri(job: {
+  operation_id?: string | null;
+  resource?: string | null;
+}): string | null {
+  if (job.resource) return job.resource;
+  return job.operation_id ? `relay://jobs/${encodeURIComponent(job.operation_id)}` : null;
+}
+
+/**
+ * What tells one job's snapshots apart from another's: its operation, else the command a
+ * planned card is bound to, else the planned card itself.
+ */
+export function jobKey(
+  job: Pick<JobSnapshot, 'operation_id' | 'argv_sha256' | 'revision'>,
+): string {
+  if (job.operation_id) return job.operation_id;
+  return job.argv_sha256 ? `plan:${job.argv_sha256}` : `plan:${job.revision}`;
 }
 
 /** The card a job resource read carries: its first JSON text. */
@@ -33,6 +53,84 @@ export function jobFromResource(value: { contents: Array<{ text?: string }> }): 
 
 const optionalText = z.string().nullish().catch(null);
 const optionalCount = z.number().int().nonnegative().nullish().catch(null);
+const optionalPositiveInt = z.number().int().positive().nullish().catch(null);
+const optionalNonNegativeNumber = z.number().nonnegative().nullish().catch(null);
+
+const jobChargeSchema = z.object({
+  nodes: optionalCount,
+  exclusive: z.boolean().nullish().catch(null),
+  cores_claimed: optionalPositiveInt,
+  cores_per_node: optionalPositiveInt,
+  threads_per_node: optionalPositiveInt,
+  walltime_s: optionalNonNegativeNumber,
+  amount: optionalNonNegativeNumber,
+  unit: optionalText,
+  node_hours: optionalNonNegativeNumber,
+  billing: optionalText,
+  billing_source: optionalText,
+  summary: optionalText,
+});
+
+/** Which clock a timestamp was read from (`scheduler`, `compute_node`, or `here`). */
+const jobClockSchema = z.object({
+  clock: z.string(),
+  label: z.string(),
+  host: optionalText,
+});
+
+/** One captured output stream on an ended job: head and tail windows, plus its full remote path. */
+const jobEndOutputStreamSchema = z.object({
+  path: z.string(),
+  size: optionalCount,
+  head: optionalText,
+  head_to: optionalCount,
+  from: optionalCount,
+  text: optionalText,
+});
+
+const jobEndOutputSchema = z
+  .record(z.string(), z.unknown())
+  .nullish()
+  .catch(null)
+  .transform((record) => {
+    if (!record) return null;
+    const out: Record<string, z.infer<typeof jobEndOutputStreamSchema>> = {};
+    for (const [key, value] of Object.entries(record)) {
+      const parsed = jobEndOutputStreamSchema.safeParse(value);
+      if (parsed.success) out[key] = parsed.data;
+    }
+    return Object.keys(out).length ? out : null;
+  });
+
+const jobEndSchema = z.object({
+  how: optionalText,
+  headline: optionalText,
+  sentence: optionalText,
+  output: jobEndOutputSchema,
+});
+
+const jobHealthSchema = z.object({
+  state: optionalText,
+  reason: optionalText,
+  message: optionalText,
+  since: optionalText,
+  seen_at: optionalText,
+  clock: jobClockSchema.nullish().catch(null),
+});
+
+const jobClocksSchema = z
+  .record(z.string(), z.unknown())
+  .nullish()
+  .catch(null)
+  .transform((record) => {
+    if (!record) return null;
+    const out: Record<string, z.infer<typeof jobClockSchema>> = {};
+    for (const [key, value] of Object.entries(record)) {
+      const parsed = jobClockSchema.safeParse(value);
+      if (parsed.success) out[key] = parsed.data;
+    }
+    return Object.keys(out).length ? out : null;
+  });
 
 const componentSchema = z.object({
   id: z.string(),
@@ -79,26 +177,55 @@ const advisoriesSchema = z
 
 export const jobSnapshotSchema = z.object({
   version: z.number().nullish().catch(null),
-  operation_id: z.string(),
+  /**
+   * Relay's operation for the job. A guarded command's planned card (`kind` `exec_plan`)
+   * comes before any operation exists, so it has none; `argv_sha256` binds it instead.
+   */
+  operation_id: z.string().min(1).nullish().catch(null),
+  parent_operation_id: optionalText,
+  argv_sha256: optionalText,
   job_id: z.union([z.string(), z.number()]).nullish().catch(null),
   revision: z.number().catch(0),
   updated_at: optionalText,
   /** The job's name, when its producer gives one ("LAMMPS install"). */
   label: optionalText,
-  /** What the job does: `run`, `serve` or `install`. */
+  /** What the job does: `run`, `serve`, `check`, or `install`. */
   kind: optionalText,
   /** `jarvis` when JARVIS planned the job; `relay` when relay filled it from the spec. */
   source: optionalText,
   site: z.object({ id: z.string(), label: optionalText }).nullish().catch(null),
   scheduler: optionalText,
   phase: z.string(),
+  state: optionalText,
   outcome: optionalText,
+  exit_code: z.number().int().nullish().catch(null),
+  native_state: optionalText,
+  jarvis_state: optionalText,
   partition: optionalText,
   account: optionalText,
   qos: optionalText,
   time_limit_s: z.number().nonnegative().nullish().catch(null),
+  nodes: optionalPositiveInt,
+  cores: optionalPositiveInt,
+  exclusive: z.boolean().nullish().catch(null),
+  charge: jobChargeSchema.nullish().catch(null),
+  submitted_at: optionalText,
   started_at: optionalText,
   ended_at: optionalText,
+  bound_ended_at: optionalText,
+  duration_s: optionalNonNegativeNumber,
+  /** Clock provenance for `submitted_at`, `started_at`, `ended_at`, and `bound_ended_at`. */
+  clocks: jobClocksSchema,
+  /** Remote log path recorded for this job. */
+  log: optionalText,
+  /** Whether this job is the operation's current job. */
+  current: z.boolean().nullish().catch(null),
+  /** Chronological index of this job within its parent operation. */
+  job_index: optionalCount,
+  /** How the job ended, including captured stdout/stderr head and tail windows on failed runs. */
+  end: jobEndSchema.nullish().catch(null),
+  /** Service/job health state, message, timestamps, and the clock they were read from. */
+  health: jobHealthSchema.nullish().catch(null),
   queue: z
     .object({
       reason: optionalText,
@@ -131,10 +258,15 @@ export const jobSnapshotSchema = z.object({
     .catch(null),
 });
 
+export type JobCharge = z.infer<typeof jobChargeSchema>;
 export type JobSnapshot = z.infer<typeof jobSnapshotSchema>;
 export type JobAdvisory = JobSnapshot['advisories'][number];
+export type JobClock = z.infer<typeof jobClockSchema>;
 export type JobComponent = JobSnapshot['components'][number];
 export type JobCoupling = JobSnapshot['couplings'][number];
+export type JobEnd = z.infer<typeof jobEndSchema>;
+export type JobEndOutputStream = z.infer<typeof jobEndOutputStreamSchema>;
+export type JobHealth = z.infer<typeof jobHealthSchema>;
 
 function record(value: unknown): Record<string, unknown> | null {
   return value && typeof value === 'object' && !Array.isArray(value)
@@ -143,7 +275,9 @@ function record(value: unknown): Record<string, unknown> | null {
 }
 
 export function readJob(value: unknown): JobSnapshot | null {
-  const parsed = jobSnapshotSchema.safeParse(value);
+  const obj = record(value);
+  if (!obj || typeof obj.phase !== 'string') return null;
+  const parsed = jobSnapshotSchema.safeParse(obj);
   return parsed.success ? parsed.data : null;
 }
 
@@ -186,7 +320,7 @@ export function withPlannedNode(job: JobSnapshot, label: string): JobSnapshot {
   const node: JobComponent = {
     id: job.operation_id || 'job',
     label,
-    nodes: 1,
+    nodes: job.nodes ?? job.charge?.nodes ?? 1,
     role: job.kind === 'install' ? 'install' : null,
     ...standInState(job),
   };
@@ -203,7 +337,7 @@ function standInState(job: JobSnapshot): Partial<JobComponent> {
     case 'ending':
       return { state: 'running', nodes_allocated: 1, nodes_running: 1 };
     case 'ended':
-      if (job.outcome === 'succeeded') return { state: 'done' };
+      if (job.outcome === 'succeeded' || job.outcome === 'needs_decision') return { state: 'done' };
       if (job.outcome === 'failed' || job.outcome === 'timed_out') return { state: 'failed' };
       return job.outcome === 'cancelled' ? { state: 'cancelled' } : {};
     default:
@@ -211,10 +345,15 @@ function standInState(job: JobSnapshot): Partial<JobComponent> {
   }
 }
 
+const EMPTY_TOOL_JOBS: JobSnapshot[] = [];
+const toolOutputJobsCache = new WeakMap<object, JobSnapshot[]>();
+
 /** Jobs a tool result carries: `structuredContent.job` or `structuredContent.jobs[]`. */
 export function jobsFromToolOutput(output: unknown): JobSnapshot[] {
   const root = record(output);
-  if (!root) return [];
+  if (!root) return EMPTY_TOOL_JOBS;
+  const cached = toolOutputJobsCache.get(root);
+  if (cached) return cached;
   const content = record(root.structuredContent) ?? record(root.structured_content) ?? root;
   const jobs: JobSnapshot[] = [];
   const single = readJob(content.job);
@@ -227,7 +366,9 @@ export function jobsFromToolOutput(output: unknown): JobSnapshot[] {
   }
   const meta = jobFromMeta(content._meta) ?? jobFromMeta(root._meta);
   if (meta) jobs.push(meta);
-  return jobs;
+  const result = jobs.length ? jobs : EMPTY_TOOL_JOBS;
+  toolOutputJobsCache.set(root, result);
+  return result;
 }
 
 /**
@@ -276,8 +417,9 @@ export function latestJobs(jobs: Iterable<JobSnapshot | null | undefined>): JobS
   const latest = new Map<string, JobSnapshot>();
   for (const job of jobs) {
     if (!job) continue;
-    const current = latest.get(job.operation_id);
-    if (!current || job.revision >= current.revision) latest.set(job.operation_id, job);
+    const key = jobKey(job);
+    const current = latest.get(key);
+    if (!current || job.revision >= current.revision) latest.set(key, job);
   }
   return [...latest.values()];
 }

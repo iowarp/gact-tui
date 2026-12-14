@@ -135,7 +135,7 @@ export function MemoryImportDialog({
               <span
                 // Wraps whole at narrow widths: a file name breaks anywhere, "No file" between words.
                 className="flex min-h-[1.875rem] min-w-0 flex-1 items-center rounded-md border border-input bg-input/30 px-2.5 py-1 font-mono text-meta leading-snug text-foreground"
-                title={file?.name}
+                data-hint={file?.name}
               >
                 {file ? (
                   <span className="min-w-0 [overflow-wrap:anywhere]">{file.name}</span>
@@ -237,11 +237,7 @@ export function MemoryImportDialog({
           </div>
         ) : null}
         {error ? (
-          <p
-            className="flex min-w-0 items-center gap-1.5 pt-2 text-destructive"
-            role="alert"
-            title={memoryErrorText(error)}
-          >
+          <p className="flex min-w-0 items-center gap-1.5 pt-2 text-destructive" role="alert">
             <CircleAlertIcon aria-hidden="true" className="size-3.5 shrink-0" />
             <span className="truncate">{memoryErrorText(error)}</span>
           </p>

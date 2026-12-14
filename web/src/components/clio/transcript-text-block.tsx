@@ -1,5 +1,6 @@
 import type { MessageBlock, WorkspaceReference } from '@clio/core/v3';
 import { useMemo } from 'react';
+import type { GroundedMessageSource } from '@/lib/grounded-message-sources';
 import { GroundedMessageResponse } from './grounded-message-response';
 import { SentReferenceMessage } from './sent-reference-message';
 import { AGENT_PROSE_CLASS } from './agent-prose';
@@ -13,12 +14,14 @@ import { contentRevision } from '@/lib/content-revision';
 export function TranscriptTextBlock({
   block,
   messageId,
+  additionalSources,
   compactReferences,
   inlineReferences,
   onOpenReference,
 }: {
   block: Extract<MessageBlock, { type: 'text' }>;
   messageId?: string;
+  additionalSources?: readonly GroundedMessageSource[];
   compactReferences?: boolean;
   inlineReferences?: readonly InlineReferenceBlock[];
   onOpenReference?: (reference: WorkspaceReference) => void;
@@ -63,7 +66,9 @@ export function TranscriptTextBlock({
           text={block.text}
         />
       ) : (
-        <GroundedMessageResponse>{block.text}</GroundedMessageResponse>
+        <GroundedMessageResponse additionalSources={additionalSources}>
+          {block.text}
+        </GroundedMessageResponse>
       )}
     </div>
   );

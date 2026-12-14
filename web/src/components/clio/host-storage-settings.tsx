@@ -187,7 +187,6 @@ function StorageForm({
               <label
                 htmlFor={`storage-${name}`}
                 className="flex min-h-[25px] min-w-0 items-center gap-2 whitespace-nowrap text-muted-foreground"
-                title={labels[name]}
               >
                 <FolderIcon aria-hidden="true" className="size-[13px] shrink-0" />
                 <span className="truncate">{labels[name]}</span>
@@ -197,7 +196,7 @@ function StorageForm({
                 className={overrideInputClass}
                 value={draft[name] || ''}
                 placeholder={inherited[name]}
-                title={draft[name] || inherited[name]}
+                data-hint={draft[name] || inherited[name]}
                 disabled={save.isPending}
                 onChange={(event) => change(name, event.target.value)}
               />

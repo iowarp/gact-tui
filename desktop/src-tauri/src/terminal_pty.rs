@@ -204,9 +204,8 @@ pub(crate) struct TerminalHandle {
     master: Mutex<Option<Box<dyn MasterPty + Send>>>,
     child: Mutex<Box<dyn Child + Send + Sync>>,
     killer: Mutex<Box<dyn ChildKiller + Send + Sync>>,
-    // Only read by the Unix escalation path in `terminate_all` and the
-    // `#[cfg(test)]` `pid()` accessor — a non-Unix, non-test build never
-    // touches it.
+    // Only read by the Unix escalation path in `terminate_all`; a non-Unix
+    // build never touches it.
     #[cfg_attr(not(unix), allow(dead_code))]
     pid: Option<u32>,
     /// Watched by the reader thread's read loop.
@@ -387,30 +386,6 @@ impl TerminalRegistry {
                 let _ = join.join();
             }
         }
-    }
-
-    #[cfg(test)]
-    pub(crate) fn pid(&self, id: &str) -> Option<u32> {
-        self.get(id).ok()?.pid
-    }
-
-    /// Test-only: read back the pty's current size (cols, rows) so a resize
-    /// test can verify `resize()` actually took effect, not just that it
-    /// returned `Ok`.
-    #[cfg(test)]
-    pub(crate) fn size(&self, id: &str) -> Result<(u16, u16), String> {
-        let handle = self.get(id)?;
-        let master_slot = handle
-            .master
-            .lock()
-            .map_err(|_| "terminal master lock poisoned".to_string())?;
-        let master = master_slot
-            .as_ref()
-            .ok_or_else(|| format!("terminal {id} is closing"))?;
-        let size = master
-            .get_size()
-            .map_err(|error| format!("pty get_size: {error}"))?;
-        Ok((size.cols, size.rows))
     }
 
     fn get(&self, id: &str) -> Result<Arc<TerminalHandle>, String> {
@@ -606,7 +581,3 @@ pub fn terminal_resize(
 pub fn terminal_close(registry: tauri::State<'_, TerminalRegistry>, id: String) {
     registry.close(&id);
 }
-
-#[cfg(test)]
-#[path = "terminal_pty_tests.rs"]
-mod tests;

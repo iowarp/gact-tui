@@ -11,6 +11,7 @@ import { CheckReport } from './plugin-check-report';
 import { PluginMarketplaceDialog, type PluginMarketplaceInput } from './plugin-marketplace-dialog';
 import { DialogFrame } from './primitives/dialog-frame';
 import { t, ph, plural } from '@lingui/core/macro';
+import { vocab } from '@/lib/brand-vocabulary';
 
 type Confirm = { kind: 'trust' | 'uninstall'; marketplace: PluginMarketplace };
 
@@ -96,8 +97,8 @@ export function useMarketplaceManager(options?: {
     if (summary.updated === false && summary.held_reason === 'clio_version_too_old') {
       toast.info(t`Update held for ${ph({ name: summary.marketplace })}`, {
         description: summary.required_clio_version
-          ? t`Requires CLIO ${ph({ required: summary.required_clio_version })} (installed: ${ph({ current: summary.clio_version ?? '' })}).`
-          : summary.message || t`Requires a newer CLIO version.`,
+          ? t`Requires ${ph({ agent: vocab.agent })} ${ph({ required: summary.required_clio_version })} (installed: ${ph({ current: summary.clio_version ?? '' })}).`
+          : summary.message || t`Requires a newer ${ph({ agent: vocab.agent })} version.`,
       });
       return;
     }
@@ -228,7 +229,7 @@ export function useMarketplaceManager(options?: {
               : t`Its plugins and agents leave the + menu. Conversations already running keep their pinned plugins until they end.`}
           </p>
           {target?.source ? (
-            <p className="mt-2 truncate font-mono text-xs text-faint" title={target.source}>
+            <p className="mt-2 truncate font-mono text-xs text-faint">
               {target.source}
             </p>
           ) : null}

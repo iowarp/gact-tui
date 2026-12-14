@@ -124,7 +124,7 @@ function VariantPickCard({ view, onPick }: { view: VariantRunView; onPick: Varia
       icon={GitForkIcon}
       kind="verify"
       meta={
-        <span title={expires ? t`Drafts expire ${ph({ full: expires.full })}` : undefined}>
+        <span data-hint={expires ? t`Drafts expire ${ph({ full: expires.full })}` : undefined}>
           {expires ? t`${strategy}, drafts expire ${ph({ day: expires.day })}` : strategy}
         </span>
       }
@@ -168,7 +168,7 @@ function VariantPickCard({ view, onPick }: { view: VariantRunView; onPick: Varia
             disabled={responding}
             number={2}
             onClick={() => respond(true)}
-            title={
+            data-hint={
               trimmed
                 ? undefined
                 : t`Write what should change in ${ph({ label: current.label })} first`
@@ -195,7 +195,7 @@ function VariantPickCard({ view, onPick }: { view: VariantRunView; onPick: Varia
         {steps > 0 ? (
           <AskHint
             onClick={() => openTries(view, current.tryIndex)}
-            title={t`Open ${ph({ label: current.label })} in the workbench`}
+            data-hint={t`Open ${ph({ label: current.label })} in the workbench`}
           >
             <ListTreeIcon aria-hidden="true" className="mr-1.5 inline size-[13px] align-[-2px]" />
             {plural(steps, { one: '# step', other: '# steps' })}
@@ -208,7 +208,7 @@ function VariantPickCard({ view, onPick }: { view: VariantRunView; onPick: Varia
               aria-label={previousLabel}
               className="inline-flex rounded-[5px] outline-none hover:text-foreground focus-visible:[box-shadow:0_0_0_1.5px_var(--ring)]"
               onClick={() => step(-1)}
-              title={previousLabel}
+              data-hint={previousLabel}
               type="button"
             >
               <AskKeyChip askKey="[" />
@@ -218,7 +218,7 @@ function VariantPickCard({ view, onPick }: { view: VariantRunView; onPick: Varia
               aria-label={nextLabel}
               className="inline-flex rounded-[5px] outline-none hover:text-foreground focus-visible:[box-shadow:0_0_0_1.5px_var(--ring)]"
               onClick={() => step(1)}
-              title={nextLabel}
+              data-hint={nextLabel}
               type="button"
             >
               <AskKeyChip askKey="]" />

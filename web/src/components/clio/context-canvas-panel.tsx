@@ -107,7 +107,7 @@ export function ClioContextCanvasPanel({
                 {latest.items.map((item, index) => {
                   const row = frameItemRow(item);
                   return (
-                    <li key={index} className="min-w-0" title={row.title}>
+                    <li key={index} className="min-w-0" data-hint={row.title}>
                       {item.path && onOpenFile ? (
                         <button
                           className="break-words text-left hover:underline"

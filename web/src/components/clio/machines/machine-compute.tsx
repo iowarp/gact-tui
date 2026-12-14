@@ -334,7 +334,7 @@ export function MachineAddComputeView({
     try {
       await startAddingCompute(await repository(), site);
       onClose();
-      navigate(pluginPageRoute(data.page));
+      navigate(`${pluginPageRoute(data.page)}?tab=sites&manage=1`);
     } catch (error) {
       toast.error(t`Couldn't start adding compute`, { description: errorText(error) });
       setOpening(undefined);

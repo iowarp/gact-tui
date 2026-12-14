@@ -60,8 +60,12 @@ function fragmentIds(resolution: AgentResolution): string[] {
   );
 }
 
-function listed(values: readonly string[]): string {
-  return values.length ? values.join(', ') : t`None`;
+function summarizedList(values: readonly string[]): string {
+  if (!values.length) return t`None`;
+  if (values.length <= 3) return values.join(', ');
+  const head = values.slice(0, 2).join(', ');
+  const rest = values.length - 2;
+  return t`${head} and ${rest} more`;
 }
 
 /**
@@ -80,7 +84,7 @@ export function agentUseValues(
   const toolCount = tools.length;
   const setupToolCount = setupTools?.length ?? 0;
   const toolsText = !toolsChanged
-    ? t`All ${toolCount}`
+    ? plural(toolCount, { one: '# tool', other: '# tools' })
     : subset
       ? t`${toolCount} of ${setupToolCount}`
       : t`${toolCount}, the setup has ${setupToolCount}`;
@@ -98,11 +102,11 @@ export function agentUseValues(
   return {
     tools: { text: toolsText, changed: toolsChanged },
     subagents: {
-      text: listed(subagents),
+      text: summarizedList(subagents),
       changed: Boolean(setup && !sameSet(subagents, names(setup.subagents))),
     },
     skills: {
-      text: listed(skills),
+      text: summarizedList(skills),
       changed: Boolean(setup && !sameSet(skills, names(setup.skills))),
     },
     instructions: {

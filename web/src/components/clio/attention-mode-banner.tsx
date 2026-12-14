@@ -56,7 +56,7 @@ export function AttentionModeBanner({
         where={
           <span
             className="flex min-w-0 shrink-0 items-center gap-1.5 text-menu"
-            title={t`Attention mode: ${quote}`}
+            data-hint={t`Attention mode: ${quote}`}
           >
             <RadarIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
             {/* A phone keeps the radar (its name on hover) so the heat segments fit whole. */}
@@ -70,11 +70,11 @@ export function AttentionModeBanner({
           state.status === 'loading' ? (
             <span role="status">{t`Loading`}</span>
           ) : state.status === 'unavailable' ? (
-            <span title={state.message}>{t`No heat`}</span>
+            <span data-hint={state.message}>{t`No heat`}</span>
           ) : dominant ? (
-            <span title={t`Tool results lead captured content`}>{t`tool results first`}</span>
+            <span data-hint={t`Tool results lead captured content`}>{t`tool results first`}</span>
           ) : (
-            <span className="truncate" title={state.selection.text}>
+            <span className="truncate" data-hint={state.selection.text}>
               {quote}
             </span>
           )

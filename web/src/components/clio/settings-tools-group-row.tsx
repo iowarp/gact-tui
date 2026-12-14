@@ -143,7 +143,7 @@ export const GroupRow = memo(function GroupRow({
         )}
       >
         <span className="grid min-w-0 gap-0.5">
-          <h3 className="truncate text-ui font-semibold text-foreground" title={section.hint}>
+          <h3 className="truncate text-ui font-semibold text-foreground" data-hint={section.hint}>
             {section.title}
           </h3>
           {section.notice || meta.length || summary ? (
@@ -161,7 +161,7 @@ export const GroupRow = memo(function GroupRow({
                   {section.notice.text ? (
                     <span
                       className="min-w-0 truncate"
-                      title={section.notice.title ?? section.notice.text}
+                      data-hint={section.notice.title ?? section.notice.text}
                     >
                       {section.notice.text}
                     </span>
@@ -176,7 +176,6 @@ export const GroupRow = memo(function GroupRow({
                         index === 0 && meta.length > 1 ? 'max-w-full min-w-0 truncate' : 'shrink-0',
                       )}
                       key={part}
-                      title={part}
                     >
                       {part}
                     </span>

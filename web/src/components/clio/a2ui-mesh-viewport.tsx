@@ -21,6 +21,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { IMMUTABLE_QUERY } from '@/lib/runtime-limits';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useThemeKey } from '@/theme/runtime';
+import { A2UI_VIEWERS_RECONNECTED_EVENT } from './a2ui-viewer-reporter';
 import {
   a2uiAccessibilityLabel,
   a2uiAccessibilityProps,
@@ -171,6 +172,26 @@ export function ClioMeshViewport({
   useEffect(() => {
     sceneRef.current?.setEdgeColor(edgeColorForTheme());
   }, [theme]);
+  const meshIsError = mesh.isError;
+  const refetchMesh = mesh.refetch;
+  useEffect(() => {
+    const onRecover = () => {
+      if (meshIsError) {
+        void refetchMesh();
+        return;
+      }
+      sceneRef.current?.redraw();
+    };
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') onRecover();
+    };
+    window.addEventListener(A2UI_VIEWERS_RECONNECTED_EVENT, onRecover);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener(A2UI_VIEWERS_RECONNECTED_EVENT, onRecover);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [meshIsError, refetchMesh]);
   const [legend, setLegend] = useState<MeshLegendState>();
   const [visibleCells, setVisibleCells] = useState<number>();
   const [probe, setProbe] = useState<{ value?: number; x: number; y: number }>();
@@ -634,7 +655,7 @@ export function ClioMeshViewport({
             }
           }}
           size="icon-sm"
-          title={t`Zoom to selection`}
+          data-hint={t`Zoom to selection`}
           variant="ghost"
         >
           <ZoomInIcon aria-hidden="true" className="size-3.5" />
@@ -645,7 +666,7 @@ export function ClioMeshViewport({
           aria-label={t`Reset zoom`}
           onClick={() => resetRef.current?.()}
           size="icon-sm"
-          title={t`Reset zoom`}
+          data-hint={t`Reset zoom`}
           variant="ghost"
         >
           <RetryIcon aria-hidden="true" className="size-3.5" />
@@ -669,10 +690,7 @@ export function ClioMeshViewport({
         role="group"
       >
         <div className="mb-2 flex min-w-0 items-start gap-3">
-          <h3
-            className="min-w-0 flex-1 line-clamp-2 text-sm font-medium leading-snug"
-            title={heading}
-          >
+          <h3 className="min-w-0 flex-1 line-clamp-2 text-sm font-medium leading-snug">
             {heading}
           </h3>
           {syncGroup ? (

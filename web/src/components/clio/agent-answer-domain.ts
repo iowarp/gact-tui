@@ -1,4 +1,5 @@
 import type { PendingInteraction, ToolInvocation, ToolPresentationBlock } from '@clio/core/v3';
+import { jobFromInteraction, jobsFromToolOutput } from '@/lib/job-snapshot';
 import { isVariantPickInteraction } from '@/lib/variant-runs';
 import { t } from '@lingui/core/macro';
 
@@ -249,6 +250,7 @@ export function askedQuestionsForTool(
   tool: ToolInvocation,
 ): PendingInteraction[] {
   if (tool.name === 'ask_user') return [];
+  const toolHasJob = jobsFromToolOutput(tool.output).length > 0;
   return splitWaitingQuestion(
     questionInteractionsForTool(interactions, tool.id),
     tool.name,
@@ -256,7 +258,8 @@ export function askedQuestionsForTool(
     (interaction) =>
       interaction.kind !== 'connector_setup' &&
       !isVariantPickInteraction(interaction) &&
-      interaction.source.tool_name !== 'plan_exit',
+      interaction.source.tool_name !== 'plan_exit' &&
+      !(toolHasJob && jobFromInteraction(interaction.payload)),
   );
 }
 

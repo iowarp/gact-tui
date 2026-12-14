@@ -1,4 +1,4 @@
-import type { ProviderAuthStart } from '@clio/core/v3';
+import type { ProviderAuthStart, ProviderAuthStatus } from '@clio/core/v3';
 import { CheckIcon, CopyIcon, ExternalLinkIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -21,7 +21,7 @@ interface ProviderAuthPanelProps {
   launchError: string;
   onLaunchError: (message: string) => void;
   /** Kept for callers; the running steps already say the flow is waiting. */
-  pollingState?: 'pending' | 'complete' | 'failed';
+  pollingState?: ProviderAuthStatus['state'];
 }
 
 /**
@@ -80,7 +80,7 @@ export function ProviderAuthPanel({
             )}
             <span>{copied ? t`Copied` : t`Copy`}</span>
           </Button>
-          <TooltipProvider delayDuration={150}>
+          <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button asChild size="sm" variant="outline">
@@ -99,7 +99,7 @@ export function ProviderAuthPanel({
       ) : null}
       {browser ? (
         <div className="flex items-center gap-1.5">
-          <TooltipProvider delayDuration={150}>
+          <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button asChild size="sm" variant="outline">

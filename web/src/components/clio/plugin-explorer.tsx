@@ -703,7 +703,7 @@ function SourceNodes({ files, prefix = '' }: { files: SourceFile[]; prefix?: str
             />
           </FileTreeFolder>
         ) : (
-          <FileTreeFile key={path} name={name} path={path} title={path} />
+          <FileTreeFile key={path} name={name} path={path} data-hint={path} />
         );
       })}
     </>

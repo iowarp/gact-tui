@@ -190,7 +190,7 @@ export function SshHostsManagerDialog({
                       <span className="truncate text-sm font-medium">{host.label}</span>
                       <div className="flex items-center gap-1.5">
                         <Badge
-                          title={
+                          data-hint={
                             host.managed
                               ? t`Saved by this app`
                               : t`From your OpenSSH configuration (read-only)`
@@ -210,7 +210,7 @@ export function SshHostsManagerDialog({
                           setConfigureOpen(true);
                         }}
                         size="icon"
-                        title={t`Configure ${ph({ label: host.label })}`}
+                        data-hint={t`Configure ${ph({ label: host.label })}`}
                         type="button"
                         variant="ghost"
                       >
@@ -228,7 +228,7 @@ export function SshHostsManagerDialog({
                       disabled={deleting === host.profile}
                       onClick={() => void toggleHidden(host, !isHidden)}
                       size="sm"
-                      title={
+                      data-hint={
                         isHidden
                           ? t`Show ${ph({ label: host.label })} in pickers`
                           : t`Hide ${ph({ label: host.label })} from pickers`
@@ -252,7 +252,7 @@ export function SshHostsManagerDialog({
                         setRemoveTarget(host);
                       }}
                       size="sm"
-                      title={t`Remove ${ph({ label: host.label })} from ${product}`}
+                      data-hint={t`Remove ${ph({ label: host.label })} from ${product}`}
                       type="button"
                       variant="ghost"
                     >

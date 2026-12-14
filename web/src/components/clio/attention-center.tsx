@@ -9,10 +9,12 @@ import {
   CircleIcon,
   LayoutTemplateIcon,
   MessageCircleQuestionIcon,
+  PlugIcon,
+  ServerIcon,
   ShieldQuestionIcon,
   TextCursorInputIcon,
   TriangleAlertIcon,
-  XIcon,
+  CircleAlertIcon,
   type LucideIcon,
 } from 'lucide-react';
 import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
@@ -20,6 +22,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
 import { useAttentionResponse } from '@/hooks/use-attention-response';
+import {
+  computeSignInPath,
+  useComputeSitesNeedingSignIn,
+} from '@/hooks/use-compute-sites-needing-sign-in';
 import { useRepository } from '@/hooks/use-repository';
 import { useSystemVersionStatus } from '@/hooks/use-system-version-status';
 import { PROTOCOL, vocab } from '@/lib/brand-vocabulary';
@@ -31,6 +37,7 @@ import { markAllNotificationsRead, useNotificationReads } from '@/lib/notificati
 import type { SessionAttention } from '@/lib/session-attention';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { useLiveStore } from '@/store/live-store';
 import { cn } from '@/lib/utils';
 import { useNotificationPreferences } from '@/providers/notification-preferences-provider';
 import { type AwayTone, awaySentence, awayRows } from './attention-away';
@@ -41,6 +48,7 @@ import { attentionUpdate } from './version-check-issue';
 import { IconButton } from './primitives/icon-button';
 import { ListRow } from './primitives/list-row';
 import { permissionCommand, permissionTitle } from './permission-operation-labels';
+import { plainQuestionText } from './question-card-model';
 import { ClioRelativeTime } from './relative-time';
 import { plural, select, t, ph } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
@@ -62,7 +70,7 @@ const AWAY_PAGE = 30;
 
 const AWAY_ICON: Record<AwayTone, ReactNode> = {
   success: <CheckIcon className="text-accent-foreground" />,
-  error: <XIcon className="text-destructive-text" />,
+  error: <CircleAlertIcon className="text-destructive-text" />,
   warning: <TriangleAlertIcon className="text-warning" />,
   stopped: <CircleIcon className="text-muted-foreground" />,
 };
@@ -85,22 +93,30 @@ function suggestedFrom(sessionIds: readonly string[], sessions: readonly Session
 type AttentionVerb =
   | 'approval'
   | 'question'
+  | 'plan'
   | 'value'
   | 'form'
+  | 'setup'
   | 'request'
   | 'command'
   | 'needsYou';
 
-/** The conversation's name with what it waits on: "Survey wants approval". */
+/**
+ * The conversation's name set apart from what it waits on: "Survey: wants approval".
+ * The name is never the sentence's subject, so no locale has to agree an article,
+ * gender or case with a title it cannot know.
+ */
 function attentionSentence(verb: AttentionVerb, title: string): string {
   return select(verb, {
-    approval: `${title} wants approval`,
-    question: `${title} asked a question`,
-    value: `${title} needs a value`,
-    form: `${title} shows a form`,
-    request: `${title} sent a request`,
-    command: `${title} wants to run a command`,
-    other: `${title} needs you`,
+    approval: `${title}: wants approval`,
+    question: `${title}: asked a question`,
+    plan: `${title}: wants plan review`,
+    value: `${title}: needs a value`,
+    form: `${title}: shows a form`,
+    setup: `${title}: needs a connection`,
+    request: `${title}: sent a request`,
+    command: `${title}: wants to run a command`,
+    other: `${title}: needs you`,
   });
 }
 
@@ -141,6 +157,7 @@ function attentionSummary(attention: SessionAttention): { words: string; kind: A
   const questions = attention.questionIds.length;
   const taskInputs = attention.mcpTaskInputIds.length;
   const surfaces = attention.a2uiIds.length;
+  const setups = attention.connectorSetupIds?.length ?? 0;
   const unknown = attention.unknownIds.length;
   const a2ui = PROTOCOL.a2ui;
   add(approvals, plural(approvals, { one: '# approval', other: '# approvals' }), {
@@ -163,6 +180,11 @@ function attentionSummary(attention: SessionAttention): { words: string; kind: A
     verb: 'form',
     action: t`Open`,
   });
+  add(setups, plural(setups, { one: '# connection', other: '# connections' }), {
+    icon: PlugIcon,
+    verb: 'setup',
+    action: t`Open`,
+  });
   add(
     unknown,
     plural(unknown, { one: '# unrecognized request', other: '# unrecognized requests' }),
@@ -178,12 +200,27 @@ function attentionSummary(attention: SessionAttention): { words: string; kind: A
   };
 }
 
-const REQUEST_KINDS: Readonly<Record<string, AttentionKind>> = {
-  permission: { icon: ShieldQuestionIcon, verb: 'approval', action: t`Open` },
-  question: { icon: MessageCircleQuestionIcon, verb: 'question', action: t`Answer` },
-  mcp_task_input: { icon: TextCursorInputIcon, verb: 'value', action: t`Open` },
-  a2ui: { icon: LayoutTemplateIcon, verb: 'form', action: t`Open` },
-};
+function requestKindFor(kind: string): AttentionKind | undefined {
+  if (kind === 'permission') return { icon: ShieldQuestionIcon, verb: 'approval', action: t`Open` };
+  if (kind === 'question') return { icon: MessageCircleQuestionIcon, verb: 'question', action: t`Answer` };
+  if (kind === 'mcp_task_input') return { icon: TextCursorInputIcon, verb: 'value', action: t`Open` };
+  if (kind === 'a2ui') return { icon: LayoutTemplateIcon, verb: 'form', action: t`Open` };
+  if (kind === 'connector_setup') return { icon: PlugIcon, verb: 'setup', action: t`Open` };
+  return undefined;
+}
+
+/**
+ * Default English type labels the server attaches to interaction titles when a
+ * ask has no specific subject. The row's localized sentence already names the
+ * ask kind, so showing these raw labels would duplicate it in English.
+ */
+const GENERIC_ASK_TITLES =
+  /^(?:question(?:\s+from\s+agent)?|permission\s+required|interactive\s+surface|review\s+(?:the\s+|execution\s+)?plan|connector\s+setup)$/iu;
+
+function nonGenericText(value: string | undefined): string {
+  const trimmed = value?.trim() ?? '';
+  return trimmed && !GENERIC_ASK_TITLES.test(trimmed) ? trimmed : '';
+}
 
 interface NeedRow {
   key: string;
@@ -197,12 +234,35 @@ interface NeedRow {
   permission?: PendingInteraction;
 }
 
+function plainUnknownKind(rawKind: string | undefined): string {
+  const normalized = rawKind?.trim().toLowerCase() ?? '';
+  if (!normalized || normalized === 'unknown') return '';
+  if (normalized === 'question') return t`question`;
+  if (normalized === 'permission') return t`permission`;
+  if (normalized === 'a2ui') return t`form`;
+  if (normalized === 'mcp_task_input') return t`input`;
+  if (normalized === 'connector_setup') return t`connection`;
+  return normalized.replace(/[_-]+/g, ' ');
+}
+
 /** One row for one pending request: its own verb, what it asks, and its action. */
 function requestRow(session: Session, request: PendingInteraction): NeedRow {
   const row = { key: request.id, session, timestamp: request.created_at };
-  const kind = REQUEST_KINDS[request.kind];
+  // A question-backed ask is never a permission, even if an upstream payload carries permission fields.
+  const effectiveKind =
+    request.kind === 'permission' && request.payload?.question_id ? 'question' : request.kind;
+  const kind = requestKindFor(effectiveKind);
   if (!kind) {
-    const detail = t`This version can't show it.`;
+    const rawKind =
+      request.kind === 'unknown'
+        ? 'raw_kind' in request && typeof request.raw_kind === 'string'
+          ? request.raw_kind
+          : undefined
+        : request.kind;
+    const kindLabel = plainUnknownKind(rawKind);
+    const detail = kindLabel
+      ? t`This version can't show this ${ph({ kind: kindLabel })} request.`
+      : t`This version can't show this request.`;
     return {
       ...row,
       kind: { icon: InfoIcon, verb: 'request', action: t`Open` },
@@ -210,7 +270,7 @@ function requestRow(session: Session, request: PendingInteraction): NeedRow {
       detailText: detail,
     };
   }
-  if (request.kind === 'permission') {
+  if (effectiveKind === 'permission') {
     const actions = request.actions ?? [];
     const permission = actions.includes('allow') && actions.includes('deny') ? request : undefined;
     const { command, computer } = permissionCommand(request);
@@ -230,11 +290,66 @@ function requestRow(session: Session, request: PendingInteraction): NeedRow {
         permission,
       };
     }
-    const detail = permissionTitle(request) || request.prompt || '';
+    const detail = nonGenericText(permissionTitle(request)) || plainQuestionText(request.prompt || '');
     return { ...row, kind, detail, detailText: detail, permission };
   }
-  const detail = request.prompt || request.title;
+  if (effectiveKind === 'question') {
+    const isPlanExit =
+      request.source.tool_name === 'plan_exit' || Boolean(request.payload?.plan_exit);
+    if (isPlanExit) {
+      const detail =
+        plainQuestionText(request.payload?.plan_exit?.summary || request.prompt || '') ||
+        nonGenericText(request.title);
+      return {
+        ...row,
+        kind: { icon: MessageCircleQuestionIcon, verb: 'plan', action: t`Review` },
+        detail,
+        detailText: detail,
+      };
+    }
+    if (request.payload?.mode === 'form') {
+      const detail = plainQuestionText(request.prompt || '') || nonGenericText(request.title);
+      return {
+        ...row,
+        kind: { icon: LayoutTemplateIcon, verb: 'form', action: t`Answer` },
+        detail,
+        detailText: detail,
+      };
+    }
+    const detail = plainQuestionText(request.prompt || '') || nonGenericText(request.title);
+    return { ...row, kind, detail, detailText: detail };
+  }
+  const detail = plainQuestionText(request.prompt || '') || nonGenericText(request.title);
   return { ...row, kind, detail, detailText: detail };
+}
+
+/**
+ * Collapse re-asks of the same question or form within one conversation,
+ * keeping the newest pending ask so the inbox does not repeat it.
+ */
+function collapseRepeatedAsks(rows: NeedRow[]): NeedRow[] {
+  const bySignature = new Map<string, NeedRow>();
+  const ordered: NeedRow[] = [];
+  for (const row of rows) {
+    const normalized = row.detailText.trim().toLowerCase().replace(/\s+/g, ' ');
+    if (row.permission || !normalized) {
+      ordered.push(row);
+      continue;
+    }
+    const signature = `${row.kind.verb}:${normalized}`;
+    const existing = bySignature.get(signature);
+    if (!existing) {
+      bySignature.set(signature, row);
+      ordered.push(row);
+      continue;
+    }
+    if (row.timestamp >= existing.timestamp) {
+      bySignature.set(signature, row);
+      const index = ordered.indexOf(existing);
+      if (index !== -1) ordered[index] = row;
+    }
+  }
+  return ordered;
 }
 
 /**
@@ -251,9 +366,10 @@ function needRows(session: Session, attention: SessionAttention): NeedRow[] {
     questionIds: rest(attention.questionIds),
     mcpTaskInputIds: rest(attention.mcpTaskInputIds),
     a2uiIds: rest(attention.a2uiIds),
+    connectorSetupIds: rest(attention.connectorSetupIds ?? []),
     unknownIds: rest(attention.unknownIds),
   };
-  const rows = requests.map((request) => requestRow(session, request));
+  const rows = collapseRepeatedAsks(requests.map((request) => requestRow(session, request)));
   if (attention.total > requests.length) {
     const summary = attentionSummary(remainder);
     rows.push({
@@ -305,11 +421,12 @@ export function ClioAttentionCenter({
         .map((session) => ({ session, attention: attentions[session.id]! })),
     [attentions, sessions],
   );
-  const responseCount = entries.reduce((total, entry) => total + entry.attention.total, 0);
   const rows = useMemo(
     () => entries.flatMap(({ session, attention }) => needRows(session, attention)),
     [entries],
   );
+  const sitesNeedingSignIn = useComputeSitesNeedingSignIn();
+  const responseCount = rows.length + sitesNeedingSignIn.length;
   // The page's sessions are the open conversation's family and those waiting on a
   // person; runs that ended elsewhere come from one bounded newest-first page,
   // read while the bell is open. The page's own copies are fresher, so they win.
@@ -328,13 +445,14 @@ export function ClioAttentionCenter({
     return [...byId.values()];
   }, [recent.data, sessions]);
   const { finishedWork } = useNotificationPreferences();
+  const subagents = useLiveStore((state) => state.entities.subagents);
   // Finished work off: runs that finished or stopped stay out; paused and recovery still need a person.
   const away = useMemo(
     () =>
-      awayRows(known, attentions, activeSessionId, reads, workspaces).filter(
+      awayRows(known, attentions, activeSessionId, reads, workspaces, subagents).filter(
         (row) => finishedWork !== 'off' || !row.ended,
       ),
-    [activeSessionId, attentions, finishedWork, known, reads, workspaces],
+    [activeSessionId, attentions, finishedWork, known, reads, subagents, workspaces],
   );
   const queryClient = useQueryClient();
   // Retry in place, as the conversation does: the newest reply, when it is an
@@ -388,9 +506,14 @@ export function ClioAttentionCenter({
   const earlier = away.length - shownAway.length;
   const unread = away.some((row) => !row.read);
   const empty =
-    rows.length === 0 && away.length === 0 && !updateShown && memoryCount === 0 && !askPending;
-  const firstTitle = entries[0]?.session.title ?? '';
-  const sessionCount = entries.length;
+    rows.length === 0 &&
+    sitesNeedingSignIn.length === 0 &&
+    away.length === 0 &&
+    !updateShown &&
+    memoryCount === 0 &&
+    !askPending;
+  const firstTitle = entries[0]?.session.title ?? sitesNeedingSignIn[0]?.title ?? '';
+  const sessionCount = entries.length + sitesNeedingSignIn.length;
   const agentName = vocab.agent;
   const memoryTitle = plural(memoryCount, {
     one: '# memory to review',
@@ -498,12 +621,51 @@ export function ClioAttentionCenter({
           onKeyDown={moveFocus}
           ref={listRef}
         >
-          {rows.length > 0 ? (
+          {rows.length > 0 || sitesNeedingSignIn.length > 0 ? (
             <section aria-labelledby="attention-needs-you">
               <h3 className={cn('flex items-center gap-1.5', groupLabel)} id="attention-needs-you">
                 <span>{t`Needs you`}</span>
                 <span className="text-faint tabular-nums">{responseCount}</span>
               </h3>
+              {sitesNeedingSignIn.map((site) => {
+                const title = t`Sign in to ${ph({ site: site.title })}`;
+                const detail = site.caption || t`Sign-in needed to use this compute site`;
+                return (
+                  <div
+                    className={rowFrame}
+                    data-slot="attention-compute-sign-in"
+                    key={`compute-sign-in:${site.id}`}
+                  >
+                    <Link
+                      aria-label={`${title}, ${detail}`}
+                      className="block outline-none"
+                      onClick={() => setOpen(false)}
+                      to={computeSignInPath(site.id)}
+                    >
+                      <ListRow
+                        description={detail}
+                        hoverText={{ title, description: detail }}
+                        icon={<ServerIcon aria-hidden="true" className="text-warning" />}
+                        meta={
+                          site.statusChangedAt ? (
+                            <ClioRelativeTime
+                              className="text-caption text-faint"
+                              compact
+                              label={t`Link lost`}
+                              timestamp={site.statusChangedAt}
+                            />
+                          ) : undefined
+                        }
+                        primaryAction={t`Sign in`}
+                        title={
+                          <span className="font-semibold text-foreground">{title}</span>
+                        }
+                        variant="notice"
+                      />
+                    </Link>
+                  </div>
+                );
+              })}
               {rows.map((row) => {
                 const KindIcon = row.kind.icon;
                 const { session } = row;
@@ -539,16 +701,20 @@ export function ClioAttentionCenter({
                     {(expanded) => (
                       <>
                         <Link
-                          aria-label={`${attentionSentence(row.kind.verb, session.title)}: ${row.detailText}`}
+                          aria-label={
+                            row.detailText
+                              ? `${attentionSentence(row.kind.verb, session.title)}, ${row.detailText}`
+                              : attentionSentence(row.kind.verb, session.title)
+                          }
                           className="block outline-none"
                           onClick={() => setOpen(false)}
                           to={to}
                         >
                           <ListRow
-                            description={row.detail}
+                            description={row.detail || undefined}
                             hoverText={{
                               title: attentionSentence(row.kind.verb, session.title),
-                              description: row.detailText,
+                              ...(row.detailText ? { description: row.detailText } : {}),
                             }}
                             icon={<KindIcon aria-hidden="true" className="text-warning" />}
                             meta={
@@ -614,7 +780,7 @@ export function ClioAttentionCenter({
                   {(expanded) => (
                     <>
                       <Link
-                        aria-label={`${awaySentence(row.verb, row.session.title)}: ${row.detail}`}
+                        aria-label={`${awaySentence(row.verb, row.session.title)}, ${row.detail}`}
                         className="block outline-none"
                         onClick={() => setOpen(false)}
                         to={sessionPath(row.session)}

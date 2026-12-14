@@ -122,7 +122,7 @@ export function FileViewerActions({
                     checked={selected}
                     onSelect={onSelect}
                     disabled={disabled}
-                    title={description}
+                    data-hint={description}
                   >
                     {row}
                   </DropdownMenuCheckboxItem>
@@ -133,7 +133,7 @@ export function FileViewerActions({
                     onSelect={onSelect}
                     disabled={disabled}
                     aria-busy={actionPending}
-                    title={description}
+                    data-hint={description}
                   >
                     {row}
                   </DropdownMenuItem>

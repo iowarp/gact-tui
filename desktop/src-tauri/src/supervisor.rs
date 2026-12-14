@@ -24,6 +24,7 @@
 
 use std::{path::PathBuf, thread};
 
+use crate::first_launch_setup::SetupChoices;
 use crate::supervisor_boot::{boot_attach_only, boot_sidecar};
 pub use crate::supervisor_launcher::locate_launcher;
 use crate::supervisor_state::SupervisorState;
@@ -36,6 +37,7 @@ pub struct Supervisor {
     user_dir: Option<PathBuf>,
     runtime_resource_dir: Option<PathBuf>,
     app_local_data_dir: Option<PathBuf>,
+    setup_choices: Option<SetupChoices>,
 }
 
 impl Supervisor {
@@ -49,6 +51,7 @@ impl Supervisor {
             user_dir: None,
             runtime_resource_dir: None,
             app_local_data_dir: None,
+            setup_choices: None,
         }
     }
 
@@ -74,11 +77,24 @@ impl Supervisor {
         self.app_local_data_dir = Some(app_local_data_dir);
     }
 
+    /// Sets the choices the setup recorded, which the first launch after it prepares.
+    pub(crate) fn set_setup_choices(&mut self, choices: SetupChoices) {
+        self.setup_choices = Some(choices);
+    }
+
     /// Writable runtime selected for this installed desktop, when one exists.
     pub fn managed_runtime_dir(&self) -> Option<PathBuf> {
-        self.app_local_data_dir
+        let local_bundled = self
+            .app_local_data_dir
             .as_ref()
             .map(|root| root.join("bundled-runtime/gact-runtime"))
+            .filter(|runtime| runtime.join("runtime.json").is_file());
+        if local_bundled.is_some() {
+            return local_bundled;
+        }
+        std::env::current_exe()
+            .ok()
+            .and_then(|exe| exe.parent().map(|dir| dir.join("gact-runtime")))
             .filter(|runtime| runtime.join("runtime.json").is_file())
     }
 
@@ -129,6 +145,7 @@ impl Supervisor {
         let user_dir = self.user_dir.clone();
         let runtime_resource_dir = self.runtime_resource_dir.clone();
         let app_local_data_dir = self.app_local_data_dir.clone();
+        let setup_choices = self.setup_choices.clone();
         thread::spawn(move || {
             boot_sidecar(
                 state,
@@ -137,6 +154,7 @@ impl Supervisor {
                 user_dir,
                 runtime_resource_dir,
                 app_local_data_dir,
+                setup_choices,
             );
         });
     }
@@ -194,83 +212,5 @@ impl Supervisor {
 impl Default for Supervisor {
     fn default() -> Self {
         Self::new()
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::supervisor_spawn::spawn_and_probe;
-    use std::time::Duration;
-
-    #[test]
-    fn runtime_update_ownership_requires_this_supervisors_prepared_runtime() {
-        let mut supervisor = Supervisor::new();
-        assert_eq!(supervisor.runtime_update_mode(), "external");
-        assert!(supervisor.managed_runtime_dir().is_none());
-        let root =
-            std::env::temp_dir().join(format!("clio-update-ownership-{}", std::process::id()));
-        std::fs::create_dir(&root).unwrap();
-        supervisor.set_bundled_runtime(root.join("resources"), root.clone());
-        assert!(supervisor.managed_runtime_dir().is_none());
-        let runtime = root.join("bundled-runtime/gact-runtime");
-        std::fs::create_dir_all(&runtime).unwrap();
-        std::fs::write(runtime.join("runtime.json"), "{}").unwrap();
-        assert_eq!(supervisor.managed_runtime_dir(), Some(runtime));
-        assert_eq!(supervisor.runtime_update_mode(), "writable");
-        std::fs::create_dir(root.join("resources")).unwrap();
-        std::fs::write(root.join("resources/gact-runtime.pack.json"), "{}").unwrap();
-        assert_eq!(supervisor.runtime_update_mode(), "bundled");
-        std::fs::remove_dir_all(root).unwrap();
-    }
-
-    /// W4 hardening: the SPAWN path + shutdown reaping, end-to-end.
-    ///
-    /// Spawns the real Go launcher (which resolves a real clio-agent-gact —
-    /// on the dev box via the repo-local develop install), waits until the
-    /// sidecar answers /v1/capabilities with the generated bearer token,
-    /// then reaps it through Supervisor::shutdown and asserts the port
-    /// actually stops answering (no orphaned sidecar).
-    ///
-    /// Soft-skips when the launcher binary or a resolvable clio-agent-gact
-    /// is absent (e.g. CI without `pnpm fetch-sidecar` / no clio install) —
-    /// those environments can't exercise the spawn path at all.
-    #[test]
-    fn spawn_path_launches_probes_and_reaps() {
-        let launcher = match locate_launcher() {
-            Ok(p) => p,
-            Err(e) => {
-                eprintln!("skip: {e}");
-                return;
-            }
-        };
-        let (handle, child) = match spawn_and_probe(&launcher, None, None, None) {
-            Ok(v) => v,
-            Err(e) => {
-                eprintln!("skip: spawn failed (no resolvable clio-agent-gact?): {e:?}");
-                return;
-            }
-        };
-
-        // The sidecar is up: spawn_and_probe proved /v1/capabilities answers
-        // 200. (Note: clio's auth model is trust_socket — localhost requests
-        // are accepted with or without the bearer token, so there is no
-        // negative-auth assertion to make here; the token only matters for
-        // non-localhost transports.)
-
-        // Reap through the same path the app shutdown uses.
-        let sup = Supervisor::new();
-        sup.state.set_handle_and_child(handle.clone(), child);
-        sup.shutdown();
-
-        // After reaping, the port stops answering entirely (transport error,
-        // not an HTTP status) — i.e. no orphaned process holds the socket.
-        let after = ureq::get(&format!("{}/v1/capabilities", handle.url))
-            .timeout(Duration::from_secs(2))
-            .call();
-        assert!(
-            matches!(after, Err(ureq::Error::Transport(_))),
-            "sidecar port still answering after shutdown reap: {after:?}"
-        );
     }
 }

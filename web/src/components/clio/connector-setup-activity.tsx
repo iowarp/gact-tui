@@ -1,6 +1,7 @@
 import { connectorSetupPayload, type PendingInteraction } from '@clio/core/v3';
 import { PuzzleIcon } from 'lucide-react';
 import { useConnector } from '@/hooks/use-connectors';
+import { ActivityRow } from './activity-row';
 import { WaitingForYou } from './agent-answer-activity';
 import { ConnectorLogo } from './connector-need-rows';
 import { humanizePluginId } from '@/lib/plugin-presentation';
@@ -41,35 +42,37 @@ export function ConnectorSetupActivity({ interaction }: { interaction: PendingIn
     : (connector?.name ?? payload?.connector_name ?? (id || 'a connector'));
   const offer = payload?.intent === 'enable' || plugin;
   const needs = payload?.intent === 'agent_needs';
+  const title = needs
+    ? t`Enable ${payload?.connector_name || t`what this agent uses`}`
+    : offer
+      ? t`Add ${name} to this conversation`
+      : t`Set up ${name}`;
+  const outcome =
+    (needs ? NEEDS_OUTCOME : offer ? OFFER_OUTCOME : OUTCOME)[interaction.status] ??
+    interaction.status;
   return (
-    <div
-      className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground"
-      data-interaction-kind="connector_setup"
-      data-slot="connector-setup-activity"
-    >
-      {plugin ? (
-        <PuzzleIcon aria-hidden="true" className="size-4 shrink-0" />
-      ) : (
-        <ConnectorLogo
-          className="size-4 text-[8px]"
-          connector={connector ?? { id, name, logo_url: null }}
-        />
-      )}
-      <span className="min-w-0 truncate text-foreground/80">
-        {needs
-          ? t`Enable ${payload?.connector_name || t`what this agent uses`}`
-          : offer
-            ? t`Add ${name} to this conversation`
-            : t`Set up ${name}`}
-      </span>
-      {interaction.status === 'pending' ? (
-        <WaitingForYou interaction={interaction} />
-      ) : (
-        <span>
-          {(needs ? NEEDS_OUTCOME : offer ? OFFER_OUTCOME : OUTCOME)[interaction.status] ??
-            interaction.status}
-        </span>
-      )}
+    <div data-interaction-kind="connector_setup" data-slot="connector-setup-activity">
+      <ActivityRow
+        icon={
+          plugin ? (
+            <PuzzleIcon aria-hidden="true" className="size-3.5" />
+          ) : (
+            <ConnectorLogo
+              className="size-3.5 text-[8px]"
+              connector={connector ?? { id, name, logo_url: null }}
+            />
+          )
+        }
+        name={title}
+        outcome={
+          interaction.status === 'pending' ? (
+            <WaitingForYou interaction={interaction} />
+          ) : (
+            outcome
+          )
+        }
+        outcomeTone={interaction.status === 'pending' ? 'warning' : 'muted'}
+      />
     </div>
   );
 }

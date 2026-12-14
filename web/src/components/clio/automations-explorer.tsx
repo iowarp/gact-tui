@@ -826,7 +826,7 @@ function ScheduleRunRow({
       <button
         className="flex w-full cursor-pointer flex-col gap-1 text-left transition-colors hover:opacity-85"
         onClick={onOpen}
-        title={hasTurnLink ? t`Open run in conversation` : undefined}
+        data-hint={hasTurnLink ? t`Open run in conversation` : undefined}
         type="button"
       >
         <div className="flex flex-wrap items-center justify-between gap-1.5">

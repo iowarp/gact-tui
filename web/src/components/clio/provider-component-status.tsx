@@ -90,7 +90,7 @@ export function ProviderComponentStatus({
         <span
           className="min-w-0 truncate"
           data-slot="provider-client-fact"
-          title={clientDetails || details}
+          data-hint={clientDetails || details}
         >
           {version ? t`Version ${version}` : label}
         </span>
@@ -128,18 +128,14 @@ export function ProviderComponentStatus({
           data-slot="provider-update-available"
           disabled={busy}
           onClick={state.update}
-          title={details}
+          data-hint={details}
         >
           <CircleArrowUpIcon aria-hidden="true" />
           {t`Update to ${ph({ version: components.target_version })}`}
         </StatusLink>
       ) : null}
       {noCompatibleRelease ? (
-        <span
-          className="min-w-0 truncate"
-          role="status"
-          title={t`No compatible client update is available yet.`}
-        >
+        <span className="min-w-0 truncate" role="status">
           {t`No compatible client update is available yet.`}
         </span>
       ) : state.checkError || components?.error?.message ? (
@@ -147,7 +143,7 @@ export function ProviderComponentStatus({
         <span
           className="min-w-0 truncate text-destructive"
           role="alert"
-          title={state.checkError || components?.error?.message}
+          data-hint={state.checkError || components?.error?.message}
         >
           {t`Can't check updates`}
         </span>

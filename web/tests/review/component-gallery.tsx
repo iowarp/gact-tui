@@ -726,7 +726,7 @@ function Gallery() {
   return (
     <ForcedTheme theme={theme}>
       <KeyPlatformContext.Provider value={platform}>
-        <TooltipProvider delayDuration={0}>
+        <TooltipProvider>
           <main className="mx-auto max-w-5xl space-y-5 bg-background p-4 text-foreground">
             <header className="space-y-1">
               <h1 className="text-[15px] font-medium">Shared component gallery</h1>

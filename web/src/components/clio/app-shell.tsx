@@ -1,4 +1,4 @@
-import { PanelRightIcon } from 'lucide-react';
+import { PanelLeftIcon, PanelRightIcon } from 'lucide-react';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { PanelImperativeHandle } from 'react-resizable-panels';
 import { cn } from '@/lib/utils';
@@ -13,12 +13,11 @@ import {
 import {
   SidebarInset,
   SidebarProvider,
-  SidebarTrigger,
   storedSidebarOpen,
   useSidebar,
 } from '@/components/ui/sidebar';
 import { useMediaQuery } from '@/hooks/use-media-query';
-import { useShortcut, useShortcutPresentation } from '@/lib/shortcuts/hooks';
+import { useShortcut } from '@/lib/shortcuts/hooks';
 import { useRegionShortcuts } from '@/lib/shortcuts/regions';
 import { useMenuAction } from '@/tauri/menu-actions';
 import { OPEN_LEFT_SHEET_EVENT, requestClioMenuOnMount } from '@/lib/clio-menu-request';
@@ -35,12 +34,11 @@ import { useWorkbenchSlotBounds, useWorkbenchSplitDrag } from './workbench-keepe
 import { OPEN_TERMINAL_EVENT } from './workspace-canvas-visibility-context';
 import { WindowBandLead } from './app-window-band';
 import { useOwnWindowBand } from './window-band-store';
-import { ToolbarAction } from './viewer-toolbar';
 import { TopBarEndHost } from './top-bar-end-context';
-import { NamedTooltip } from './primitives/icon-button';
+import { HeaderIconButton } from './primitives/icon-button';
 import { useUpdatePane } from './update-page-host';
 import { UpdatePage } from './update-restart-overlay';
-import { HeldKeyBadge, HeldKeysScrim } from './primitives/key-chip';
+import { HeldKeysScrim } from './primitives/key-chip';
 import { SPLIT_WORKBENCH_QUERY } from './workbench-shared';
 import { ConversationRailDockContext, dockedRailWidth } from './conversation-rail-dock';
 import {
@@ -61,22 +59,19 @@ import { t } from '@lingui/core/macro';
 
 /** The left bar carries its hide control while open; collapsed, or as a phone sheet, the top bar shows it. */
 function TopBarSidebarTrigger() {
-  const { isMobile, openMobile, state } = useSidebar();
-  const leftPocketKey = useShortcutPresentation('left-pocket');
+  const { isMobile, openMobile, state, toggleSidebar } = useSidebar();
   if (!isMobile && state === 'expanded') return null;
   const hiddenByOpenSheet = isMobile && openMobile;
   return (
-    <span className="inline-flex">
-      <NamedTooltip label={t`Show the left bar`} shortcut="left-pocket">
-        {/* Closed or a phone sheet, the left bar is this toggle: the tour points here instead. */}
-        <SidebarTrigger
-          aria-keyshortcuts={leftPocketKey?.aria}
-          data-tour={hiddenByOpenSheet ? undefined : 'workspace-navigation settings'}
-          className="size-7 text-muted-foreground hover:bg-hover hover:text-foreground"
-        />
-      </NamedTooltip>
-      <HeldKeyBadge id="left-pocket" />
-    </span>
+    /* Closed or a phone sheet, the left bar is this toggle: the tour points here instead. */
+    <HeaderIconButton
+      data-sidebar="trigger"
+      data-tour={hiddenByOpenSheet ? undefined : 'workspace-navigation settings'}
+      icon={<PanelLeftIcon aria-hidden="true" />}
+      label={t`Show the left bar`}
+      onClick={toggleSidebar}
+      shortcut="left-pocket"
+    />
   );
 }
 
@@ -443,15 +438,14 @@ export function ClioAppShell({
           <Fragment key="status-strip">{updating ? null : statusStrip}</Fragment>
           <Fragment key="toolbar-actions">{updating ? null : toolbarActions}</Fragment>
           {hasWorkbench && !updating && (
-            <ToolbarAction
+            <HeaderIconButton
+              aria-pressed={workbenchOpen}
+              data-tour="workbench-lists side-panel-toggle"
+              icon={<PanelRightIcon aria-hidden="true" />}
               label={workbenchOpen ? t`Hide the workbench` : t`Show the workbench`}
               onClick={toggleWorkbench}
               shortcut="right-pocket"
-              aria-pressed={workbenchOpen}
-              data-tour="workbench-lists side-panel-toggle"
-            >
-              <PanelRightIcon aria-hidden="true" />
-            </ToolbarAction>
+            />
           )}
           <div className="flex shrink-0 items-center empty:hidden" ref={setTopBarEnd} />
         </header>
@@ -502,13 +496,13 @@ export function ClioAppShell({
       >
         {hasWorkbench && desktopWorkbench ? (
           <ResizablePanelGroup className="h-full" orientation="horizontal">
-            <ResizablePanel minSize="400px">{sessionSurface}</ResizablePanel>
+            <ResizablePanel minSize="320px">{sessionSurface}</ResizablePanel>
             <ResizableHandle
               aria-label={t`Resize workspace canvas`}
               // Collapsed, the handle sits on the window edge and its 12 px grip
               // would cover the toolbar's last button; the toolbar toggle opens it.
               className={cn(
-                'z-20 bg-border/60 after:w-3 hover:bg-primary/50 focus-visible:bg-primary/60',
+                'z-20 cursor-col-resize bg-border/80 after:w-3 hover:bg-primary/50 focus-visible:bg-primary/60',
                 (!workbenchOpen) && 'pointer-events-none',
                 '[body[data-canvas-maximized]_&]:pointer-events-none [body[data-canvas-maximized]_&]:invisible',
               )}
@@ -516,6 +510,7 @@ export function ClioAppShell({
               inert={!workbenchOpen}
               onKeyUp={synchronizeWorkbenchPanel}
               onPointerUp={synchronizeWorkbenchPanel}
+              withHandle={workbenchOpen}
             />
             {/* A stable default retains the resized width across collapse/expand. */}
             <ResizablePanel
@@ -524,7 +519,7 @@ export function ClioAppShell({
               defaultSize={workbenchDefaultSize}
               groupResizeBehavior="preserve-pixel-size"
               inert={!workbenchOpen}
-              maxSize="70%"
+              maxSize="82%"
               minSize="320px"
               panelRef={workbenchPanelRef}
             >
@@ -591,7 +586,9 @@ export function ClioAppShell({
               if (
                 appDock ||
                 originalEvent === workbenchKeeperPressRef.current ||
-                (target instanceof Node && workbenchKeeperRef.current?.contains(target))
+                (target instanceof Node && workbenchKeeperRef.current?.contains(target)) ||
+                (target instanceof Element &&
+                  Boolean(target.closest('[data-radix-popper-content-wrapper]')))
               )
                 event.preventDefault();
             }}

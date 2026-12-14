@@ -43,9 +43,9 @@ export function SchoolSettings() {
       />
       <SettingsRow
         htmlFor="school-auto-start"
-        info={t`Opens a short walkthrough the first time you visit a section. You can always start or replay any tutorial below.`}
+        info={t`Offers a short walkthrough the first time you visit a section. You can always start or replay any tutorial below.`}
         inlineControl
-        title={t`Start tutorials automatically on first visit`}
+        title={t`Offer a tutorial on first visit`}
       >
         <Switch
           checked={school.record.autoStart}
@@ -74,7 +74,8 @@ export function SchoolSettings() {
                   data-school-launch={entry.id}
                   onClick={() => {
                     school.start(entry.id);
-                    close?.();
+                    // A page tutorial opens its own Settings page; others run over a workspace.
+                    if (!entry.route) close?.();
                   }}
                   size="sm"
                   variant="outline"

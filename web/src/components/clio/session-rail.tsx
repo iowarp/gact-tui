@@ -57,7 +57,7 @@ export function SessionRail({
     .filter(({ ids }) => ids.length);
   const customize = <SessionRailCustomize layout={layout} onChange={save} onReset={reset} />;
   return (
-    <TooltipProvider delayDuration={150}>
+    <TooltipProvider>
       <div className="flex min-w-0 flex-col" data-slot="session-rail" onKeyDown={moveRailFocus}>
         {header ? header(customize) : <div className="flex justify-end px-1">{customize}</div>}
         <div className="px-1.5 pb-2">

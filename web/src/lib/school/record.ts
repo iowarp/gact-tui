@@ -169,7 +169,10 @@ export function firstRunStep(
   prior: boolean | undefined = priorAppData,
   storage: Storage | undefined = safeStorage(),
 ): FirstRunStep {
-  if (record) return record.install === 'new' && !record.tutorials.basics ? 'check-service' : 'never';
+  if (record)
+    return record.autoStart && record.install === 'new' && !record.tutorials.basics
+      ? 'check-service'
+      : 'never';
   if (prior !== false) {
     if (prior === true) writeSchoolRecord(defaultSchoolRecord('existing'), storage);
     return 'never';
@@ -185,5 +188,10 @@ export function isTriggerDue(
   requires?: 'desktop',
 ): boolean {
   if (requires === 'desktop' && !desktopAvailable) return false;
+  // Never auto-offer first-run tips on an established installation.
+  if (record.install !== 'new') return false;
+  // Skipping the basics tour declines the guided introduction as a whole, so
+  // the feature walkthroughs never offer themselves afterwards.
+  if (id !== 'basics' && record.tutorials.basics?.status === 'dismissed') return false;
   return record.autoStart && !record.tutorials[id];
 }

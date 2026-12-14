@@ -2,17 +2,13 @@ import type { ClioRepository } from '@clio/core/v3';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState, type ReactNode, type RefObject } from 'react';
 import { useLocation } from 'react-router-dom';
-import {
-  SettingsNavigation,
-  SettingsSectionPicker,
-} from '@/components/clio/settings-navigation';
+import { SettingsNavigation, SettingsSectionPicker } from '@/components/clio/settings-navigation';
 import { settingsDestinations } from '@/lib/application-destinations';
 import { SettingsScopeContext, type SettingsScope } from '@/lib/settings-scope-context';
 import { SettingsWindowCloseContext } from '@/lib/settings-window-close';
 import { SettingsSection } from '@/routes/settings-page';
 import { createPracticeRepository } from '@/lib/school/practice/practice-repository';
 import { createProvidersPractice } from '@/lib/school/tutorials/data/providers-data';
-import { createMarketplacePractice } from '@/lib/school/tutorials/data/marketplace-data';
 import type { StageProps } from '@/lib/school/types';
 import { modelPickerCatalog } from '@/components/clio/model-picker-catalog-loader';
 import { vocab } from '@/lib/brand-vocabulary';
@@ -215,141 +211,6 @@ export function ProvidersStage({ step, stageRef, onEvent }: StageProps) {
           ensureKeyAdded={practice.ensureKeyAdded}
           ensureServerAdded={practice.ensureServerAdded}
           ensureServerDefault={practice.ensureServerDefault}
-          stageRef={stageRef}
-          stepId={step.id}
-        />
-      }
-    />
-  );
-}
-
-function clickVisibleSegment(root: HTMLElement | null, value: string): boolean {
-  if (!root) return false;
-  const candidates = root.querySelectorAll<HTMLButtonElement>(
-    `button[data-segment-value="${value}"]`,
-  );
-  let fallback: HTMLButtonElement | undefined;
-  for (const btn of candidates) {
-    fallback ??= btn;
-    const rect = btn.getBoundingClientRect();
-    if (rect.width > 0 && rect.height > 0) {
-      if (btn.getAttribute('aria-checked') !== 'true' && btn.dataset.state !== 'on') {
-        btn.click();
-      }
-      return true;
-    }
-  }
-  if (fallback) {
-    if (fallback.getAttribute('aria-checked') !== 'true' && fallback.dataset.state !== 'on') {
-      fallback.click();
-    }
-    return true;
-  }
-  return false;
-}
-
-function MarketplaceStepSync({
-  stepId,
-  stageRef,
-  ensureMarketplaceInstalled,
-  ensureMarketplaceTrusted,
-  ensureConnectorEnabled,
-}: {
-  stepId: string;
-  stageRef: RefObject<HTMLElement | null>;
-  ensureMarketplaceInstalled: () => void;
-  ensureMarketplaceTrusted: () => void;
-  ensureConnectorEnabled: () => void;
-}) {
-  const queryClient = useQueryClient();
-
-  useEffect(() => {
-    const root = stageRef.current;
-    if (stepId === 'install-marketplace') {
-      const timer = window.setTimeout(() => {
-        if (!root || root.querySelector('[data-tour="marketplace-install"]')) return;
-        clickVisibleSegment(root, 'marketplaces');
-        window.setTimeout(() => {
-          if (root.querySelector('[data-tour="marketplace-install"]')) return;
-          const addBtn = root.querySelector<HTMLButtonElement>(
-            '[data-tour="extensions-add"] button:not([data-slot="split-chevron"])',
-          );
-          addBtn?.click();
-        }, 50);
-      }, 60);
-      return () => window.clearTimeout(timer);
-    }
-    if (stepId === 'trust-marketplace') {
-      root?.querySelector<HTMLButtonElement>('[data-slot="dialog-close"]')?.click();
-      ensureMarketplaceInstalled();
-      void queryClient.invalidateQueries();
-      const timer = window.setTimeout(() => {
-        clickVisibleSegment(root, 'installed');
-        clickVisibleSegment(root, 'marketplaces');
-      }, 60);
-      return () => window.clearTimeout(timer);
-    }
-    if (stepId === 'open-discover') {
-      ensureMarketplaceTrusted();
-      void queryClient.invalidateQueries();
-    } else if (stepId === 'enable-connector') {
-      ensureMarketplaceTrusted();
-      void queryClient.invalidateQueries();
-      const timer = window.setTimeout(() => {
-        clickVisibleSegment(root, 'discover');
-        window.setTimeout(() => clickVisibleSegment(root, 'connectors'), 50);
-      }, 60);
-      return () => window.clearTimeout(timer);
-    } else if (stepId === 'review-installed') {
-      ensureConnectorEnabled();
-      void queryClient.invalidateQueries();
-      const timer = window.setTimeout(() => {
-        clickVisibleSegment(root, 'installed');
-      }, 60);
-      return () => window.clearTimeout(timer);
-    }
-  }, [
-    stepId,
-    stageRef,
-    ensureMarketplaceInstalled,
-    ensureMarketplaceTrusted,
-    ensureConnectorEnabled,
-    queryClient,
-  ]);
-
-  return null;
-}
-
-export function MarketplaceStage({ step, stageRef, onEvent }: StageProps) {
-  const dispatch = useEventSink(onEvent);
-
-  const practice = useMemo(() => createMarketplacePractice(dispatch), [dispatch]);
-  const repository = useMemo(() => createPracticeRepository(practice.transport), [practice]);
-
-  useEffect(() => {
-    const root = stageRef.current;
-    if (!root) return;
-    let wasOpen = Boolean(root.querySelector('[data-tour="marketplace-install"]'));
-    const observer = new MutationObserver(() => {
-      const isOpen = Boolean(root.querySelector('[data-tour="marketplace-install"]'));
-      if (isOpen && !wasOpen) dispatch('marketplace-dialog-opened');
-      wasOpen = isOpen;
-    });
-    observer.observe(root, { childList: true, subtree: true });
-    return () => observer.disconnect();
-  }, [dispatch, stageRef]);
-
-  return (
-    <SettingsStageFrame
-      allowedSections={['plugins']}
-      initialSection="plugins"
-      repository={repository}
-      stageRef={stageRef}
-      sync={
-        <MarketplaceStepSync
-          ensureConnectorEnabled={practice.ensureConnectorEnabled}
-          ensureMarketplaceInstalled={practice.ensureMarketplaceInstalled}
-          ensureMarketplaceTrusted={practice.ensureMarketplaceTrusted}
           stageRef={stageRef}
           stepId={step.id}
         />

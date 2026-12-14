@@ -171,7 +171,7 @@ function NoteCard({ data }: NodeProps<NoteNode>) {
           focus && 'border-primary ring-1 ring-primary/40',
         )}
         onClick={() => data.onSelect(card.id)}
-        title={`${card.title} (${links})`}
+        data-hint={`${card.title} (${links})`}
         type="button"
       >
         <FileTextIcon aria-hidden="true" className="row-span-2 size-3.5 text-muted-foreground" />

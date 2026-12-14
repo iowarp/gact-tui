@@ -326,13 +326,13 @@ export function WorkspaceStatusStrip({
     : t`No recovery checkpoint was reported`;
   return (
     <div
-      className="flex shrink-0 items-center gap-1 text-meta whitespace-nowrap text-muted-foreground"
+      className="flex shrink-0 items-center gap-1 text-meta whitespace-nowrap text-muted-foreground empty:hidden"
       data-slot="top-bar-status"
     >
       {recoveryLabel ? (
         <span
           className={cn('flex items-center gap-1 px-1', offline && 'text-destructive')}
-          title={offline ? recoveryLabel : recoveryDetail}
+          data-hint={offline ? recoveryLabel : recoveryDetail}
         >
           <StatusIndicator
             display="column"

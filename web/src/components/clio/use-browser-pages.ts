@@ -2,7 +2,7 @@ import type { BrowserPage } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { livePollInterval, useLiveStreamHealthy } from '@/hooks/use-live-poll-interval';
+import { useLiveStreamHealthy } from '@/hooks/use-live-poll-interval';
 import { t } from '@lingui/core/macro';
 
 /** The query key of one session's browser pages; `browser.page.*` events invalidate it. */
@@ -19,7 +19,7 @@ export function useBrowserPages(sessionId: string) {
     queryKey: browserPagesKey(settings.endpoint, sessionId),
     queryFn: ({ signal }) => repository.browserPages(sessionId, signal),
     enabled: Boolean(sessionId),
-    refetchInterval: livePollInterval(10_000, streamHealthy),
+    refetchInterval: streamHealthy ? false : 10_000,
   });
 }
 

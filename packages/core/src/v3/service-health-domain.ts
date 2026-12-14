@@ -9,6 +9,12 @@ export interface ServiceIntegrationHealth {
   summary?: string;
   config_source?: string;
   next_action?: string;
+  /** Stable key of `summary` (`health.<row family>.<reason or state>`), for translation. */
+  summary_key?: string;
+  /** Stable key of `next_action` (`health.no_action`, `health.next.<id>`); absent when uncovered. */
+  next_action_key?: string;
+  /** Values (paths, commands, settings, a provider's name) the next action's sentence fills in. */
+  next_action_params?: Record<string, string>;
   endpoint?: string;
   required?: boolean;
   /** Typed reason token (e.g. `codex_not_installed`); the `sandbox` row's, absent once ready. */
@@ -19,6 +25,13 @@ export interface ServiceIntegrationHealth {
   acknowledgement_required?: boolean;
   /** `sandbox` row only: the warning to show, present exactly when acknowledgement is required. */
   warning?: string;
+  /** Stable key of `warning` (`health.sandbox.warning.<id>`), for translation. */
+  warning_key?: string;
+  /**
+   * A long setup's progress while it runs; only `managed_packages` while it prepares:
+   * phase, completed_count, total_count, components and started_at (epoch seconds).
+   */
+  progress?: Record<string, unknown>;
 }
 
 export interface ServiceHealth {

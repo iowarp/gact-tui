@@ -41,7 +41,7 @@ brand overlay declares:
 
 | Build                  | Published by                   | Updater endpoint                                  |
 | ---------------------- | ------------------------------ | ------------------------------------------------- |
-| GACT Desktop (neutral) | gact-tui `desktop-release.yml` | gact-tui `releases/latest/download/latest.json`   |
+| GACT Desktop (neutral) | not published                  | gact-tui `releases/latest/download/latest.json`   |
 | CLIO Desktop (bundled) | clio-agent `clio-bundles.yml`  | clio-agent `releases/latest/download/latest.json` |
 
 CLIO publishes only the bundled desktop, so both of its manifests serve the
@@ -112,10 +112,11 @@ each platform, signs the artifacts with the secrets above, and — because
 `createUpdaterArtifacts: true` is set in `bundle` — produces and uploads
 `latest.json` (the marker the client polls).
 
-`.github/workflows/desktop-release.yml` is the maintained version of this
-job. It builds macOS per architecture and adds the signing steps described in
-[macOS signing and notarization](#macos-signing-and-notarization). The
-original sketch, for orientation:
+clio-agent's `clio-bundles.yml` is the maintained version of this job; gact-tui
+no longer publishes Desktop builds. It builds macOS per architecture and adds the
+signing steps described in
+[macOS signing and notarization](#macos-signing-and-notarization). The original
+sketch, for orientation:
 
 ```yaml
 name: desktop-release

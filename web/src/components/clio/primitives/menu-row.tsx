@@ -96,7 +96,7 @@ export const MenuRow = memo(function MenuRow({
             <JumpLabel label={label} letter={accelerator} />
           </span>
           <span
-            title={wrapDetail ? undefined : detail}
+            data-hint={wrapDetail ? undefined : detail}
             className={cn(
               'text-caption text-muted-foreground',
               wrapDetail ? 'whitespace-normal' : 'truncate',
@@ -117,7 +117,7 @@ export const MenuRow = memo(function MenuRow({
           </span>
           {description ? (
             <span
-              title={wrapDescription ? undefined : description}
+              data-hint={wrapDescription ? undefined : description}
               className={cn(
                 'min-w-0 text-meta text-muted-foreground',
                 wrapDescription ? 'leading-[1.35] whitespace-normal' : 'truncate',

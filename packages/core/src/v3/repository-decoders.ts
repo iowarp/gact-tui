@@ -196,6 +196,7 @@ export const cursorPageMetadataSchema = z.object({
   cursor: z.string().nullable().default(null),
   total: z.number().int().nullable().default(null),
   revision: z.number().int().default(0),
+  latest_updated_at: z.string().nullable().optional(),
 });
 export const questionListSchema = cursorPageMetadataSchema.extend({
   questions: z.array(userQuestionSchema).default([]),
@@ -203,6 +204,8 @@ export const questionListSchema = cursorPageMetadataSchema.extend({
 export const pendingInteractionListSchema = z.object({
   interactions: z.array(pendingInteractionOrDegradedSchema).default([]),
   degradations: z.array(z.object({ reason: z.string(), detail: z.string() })).default([]),
+  cursor: z.string().optional(),
+  unchanged: z.boolean().optional(),
 });
 export const operationalRunListSchema = z.object({
   runs: z.array(operationalRunSchema).default([]),

@@ -83,7 +83,7 @@ export function ClioChildSessionFooter({
               className="h-auto min-h-7 w-full shrink-0 py-1 whitespace-normal text-balance sm:w-auto"
               onClick={onReturnToParent}
               size="sm"
-              title={t`Return to ${parentTitle}`}
+              data-hint={t`Return to ${parentTitle}`}
               type="button"
               variant="outline"
             >

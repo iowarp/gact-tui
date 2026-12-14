@@ -224,7 +224,7 @@ function StatusCell({ value }: { value?: Option }) {
   if (!value) return <span className="text-meta text-muted-foreground">{t`Not set`}</span>;
   const icon = namedGlyph(value.icon, cn('size-3.5', TONE_TEXT[value.tone ?? 'neutral']));
   return (
-    <span className="flex min-w-0" title={value.description || value.label}>
+    <span className="flex min-w-0" data-hint={value.description || value.label}>
       <StatusIndicator
         icon={icon ?? undefined}
         label={value.label}
@@ -359,7 +359,7 @@ function RowMenu({ name, actions }: { name: string; actions: readonly MenuEntry[
         <button
           aria-label={t`More for ${ph({ name })}`}
           className="grid size-6 place-items-center rounded-md text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring data-[state=open]:bg-hover"
-          title={t`More for ${ph({ name })}`}
+          data-hint={t`More for ${ph({ name })}`}
           type="button"
         >
           <MoreIcon className="size-4" />
@@ -372,9 +372,7 @@ function RowMenu({ name, actions }: { name: string; actions: readonly MenuEntry[
             onSelect={action.onSelect}
             variant={action.destructive ? 'destructive' : 'default'}
           >
-            <span className="truncate" title={action.label}>
-              {action.label}
-            </span>
+            <span className="truncate">{action.label}</span>
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>
@@ -385,6 +383,27 @@ function RowMenu({ name, actions }: { name: string; actions: readonly MenuEntry[
 interface MenuEntry extends PickerAction {
   id: string;
   destructive?: boolean;
+}
+
+const PRIMARY_ATTENTION_ACTION = /^(connect|sign[_-]?in|log[_-]?in|auth|reconnect)$/i;
+
+/**
+ * When a row's read-only status signals warning/negative attention (e.g. Sign-in
+ * needed), promote its Connect / Sign-in action onto the row so it is one click
+ * away instead of hidden inside the row's overflow or Choices menu.
+ */
+function primaryRowAction(
+  columns: readonly Column[],
+  values: Record<string, string>,
+  menu: readonly MenuEntry[],
+): MenuEntry | undefined {
+  const needsAttention = columns.some((column) => {
+    if (column.editable !== false) return false;
+    const tone = column.options.find((entry) => entry.value === values[column.id])?.tone;
+    return tone === 'warning' || tone === 'negative';
+  });
+  if (!needsAttention) return undefined;
+  return menu.find((item) => !item.destructive && PRIMARY_ATTENTION_ACTION.test(item.id));
 }
 
 function TableRow({
@@ -414,6 +433,20 @@ function TableRow({
     name: row.title,
     onChoose,
   };
+  const primary = primaryRowAction(columns, row.values, menu);
+  const overflowMenu = primary ? menu.filter((item) => item.id !== primary.id) : menu;
+  const primaryButton = primary ? (
+    <Button
+      className="h-6 shrink-0 cursor-pointer px-2 text-xs"
+      data-row-action={primary.id}
+      onClick={primary.onSelect}
+      size="xs"
+      type="button"
+      variant="outline"
+    >
+      {primary.label}
+    </Button>
+  ) : null;
   return (
     <li
       className={cn(
@@ -428,22 +461,16 @@ function TableRow({
         {namedGlyph(row.icon, 'size-4')}
       </span>
       <span className="grid min-w-0 gap-0.5">
-        <span className="truncate text-menu font-medium text-foreground" title={row.title}>
-          {row.title}
-        </span>
+        <span className="truncate text-menu font-medium text-foreground">{row.title}</span>
         {row.subtitle || row.caption || !wide ? (
           // Each part stays whole and takes a line of its own when the ones before it fill this one.
           <span className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
             {row.subtitle ? (
-              <span className="max-w-full min-w-0 truncate font-mono" title={row.subtitle}>
-                {row.subtitle}
-              </span>
+              <span className="max-w-full min-w-0 truncate font-mono">{row.subtitle}</span>
             ) : null}
             {wide ? null : <FoldedValues {...cells} />}
             {row.caption ? (
-              <span className="max-w-full min-w-0 truncate" title={row.caption}>
-                {row.caption}
-              </span>
+              <span className="max-w-full min-w-0 truncate">{row.caption}</span>
             ) : null}
           </span>
         ) : null}
@@ -456,24 +483,30 @@ function TableRow({
       {wide ? (
         <>
           <WideCells {...cells} />
-          <span className="grid size-6 place-items-center">
-            <RowMenu actions={menu} name={row.title} />
+          <span className="flex items-center justify-end gap-1.5">
+            {primaryButton}
+            <span className="grid size-6 place-items-center">
+              <RowMenu actions={overflowMenu} name={row.title} />
+            </span>
           </span>
         </>
       ) : (
-        <SummaryPicker
-          actions={menu}
-          detail={
-            <>
-              <span className="text-foreground">{row.title}</span>
-              {row.subtitle ? <span className="font-mono">{row.subtitle}</span> : null}
-              {row.caption ? <span>{row.caption}</span> : null}
-            </>
-          }
-          groups={summaryGroups(cells)}
-          name={t`Choices for ${ph({ name: row.title })}`}
-          search={t`Choices for ${ph({ name: row.title })}`}
-        />
+        <span className="flex items-center justify-end gap-1.5">
+          {primaryButton}
+          <SummaryPicker
+            actions={overflowMenu}
+            detail={
+              <>
+                <span className="text-foreground">{row.title}</span>
+                {row.subtitle ? <span className="font-mono">{row.subtitle}</span> : null}
+                {row.caption ? <span>{row.caption}</span> : null}
+              </>
+            }
+            groups={summaryGroups(cells)}
+            name={t`Choices for ${ph({ name: row.title })}`}
+            search={t`Choices for ${ph({ name: row.title })}`}
+          />
+        </span>
       )}
     </li>
   );
@@ -510,10 +543,7 @@ function DefaultsRow({
         <AdjustIcon className="size-4" />
       </span>
       <span className="grid min-w-0 gap-0.5">
-        <span
-          className="line-clamp-2 text-ui leading-snug font-semibold break-words text-foreground"
-          title={title}
-        >
+        <span className="line-clamp-2 text-ui leading-snug font-semibold break-words text-foreground">
           {title}
         </span>
         {wide ? null : (
@@ -633,10 +663,6 @@ export function ClioChoiceTable({ props, context }: { props: Props; context: Tab
   const cells = columns.map(cellRem);
   const cellsRem = cells.reduce((total, cell) => total + cell, 0);
   const wide = width === undefined || width >= (NAME_REM + cellsRem + 4) * rem;
-  const template = wide
-    ? `20px minmax(0,1fr) ${cells.map((cell) => `${cell}rem`).join(' ')} 24px`
-    : '20px minmax(0,1fr) 24px';
-
   const menuFor = (entry: Row, index: number): MenuEntry[] => {
     const own = entry.menu !== undefined;
     const items = own ? entry.menu! : (props.rowMenu ?? []);
@@ -648,6 +674,13 @@ export function ClioChoiceTable({ props, context }: { props: Props; context: Tab
       onSelect: () => fire(context, rawItems?.[at]?.action, { row: entry.id }),
     }));
   };
+  const hasPrimaryAction = rows.some((entry, index) =>
+    Boolean(primaryRowAction(columns, shown(entry.id, entry.values), menuFor(entry, index))),
+  );
+  const trailingSlot = hasPrimaryAction ? 'auto' : '24px';
+  const template = wide
+    ? `20px minmax(0,1fr) ${cells.map((cell) => `${cell}rem`).join(' ')} ${trailingSlot}`
+    : `20px minmax(0,1fr) ${trailingSlot}`;
 
   const inheritable = useMemo(
     () => new Set(rows.flatMap((entry) => entry.inherited ?? [])),

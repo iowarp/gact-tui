@@ -128,6 +128,18 @@ export interface ClioComposerProps extends ComposerQueueControls {
    * on touch screens so arriving on the page doesn't raise the on-screen keyboard.
    */
   autoFocus?: boolean;
+  /**
+   * Send the text it opens with once, as soon as sending is possible: a first message
+   * typed and sent while the local service was still starting.
+   */
+  sendOnArrival?: boolean;
+  /**
+   * A send is being held until the service can take it (Enter or Send while the
+   * service is starting or reconnecting), or no longer is.
+   */
+  onHeldChange?: (held: boolean) => void;
+  /** Mount with a send already held, as a remounted draft that kept one. */
+  initiallyHeld?: boolean;
   variant?: 'docked' | 'welcome';
   /**
    * Hint shown in the empty editor. Defaults to steering copy in a conversation

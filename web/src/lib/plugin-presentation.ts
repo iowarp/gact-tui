@@ -22,6 +22,7 @@ import { ph, plural, t } from '@lingui/core/macro';
 export function provenanceLabel(
   provenance: PluginProvenance,
   resolveAgentName?: (id: string) => string,
+  resolvePluginName?: (id: string) => string,
 ): string {
   switch (provenance.source) {
     case 'core':
@@ -32,12 +33,20 @@ export function provenanceLabel(
         : '';
       return via ? t`From ${ph({ via })}` : t`From the agent`;
     }
+    case 'mode':
+      if (provenance.via === 'science') return t`From Science mode`;
+      if (provenance.via === 'coding') return t`From Coding mode`;
+      return provenance.via
+        ? t`From ${ph({ via: provenance.via })} mode`
+        : t`From conversation mode`;
     case 'pack':
       return provenance.via ? t`In pack ${ph({ via: provenance.via })}` : t`In a pack`;
-    case 'required':
-      return provenance.via
-        ? t`Required by ${ph({ via: provenance.via })}`
-        : t`Required by another plugin`;
+    case 'required': {
+      const via = provenance.via
+        ? (resolvePluginName?.(provenance.via) ?? provenance.via)
+        : '';
+      return via ? t`Required by ${ph({ via })}` : t`Required by another plugin`;
+    }
     case 'user':
       return t`Added by you`;
     case 'connector':
@@ -62,8 +71,9 @@ export function resolvedPluginName(
 export function resolvedPluginOrigin(
   plugin: Pick<ResolvedPlugin, 'id' | 'provenance' | 'connector'>,
   resolveAgentName?: (id: string) => string,
+  resolvePluginName?: (id: string) => string,
 ) {
-  const label = provenanceLabel(plugin.provenance, resolveAgentName);
+  const label = provenanceLabel(plugin.provenance, resolveAgentName, resolvePluginName);
   if (!plugin.connector || !plugin.id.startsWith(CONNECTOR_CARRIER_PREFIX)) return label;
   return plugin.provenance.source === 'user'
     ? t`Connector you added`
@@ -74,7 +84,10 @@ export function resolvedPluginOrigin(
 const CONNECTOR_CARRIER_PREFIX = 'connector-';
 
 /** A longer explanation for the provenance badge's tooltip. */
-export function provenanceDetail(provenance: PluginProvenance): string {
+export function provenanceDetail(
+  provenance: PluginProvenance,
+  resolvePluginName?: (id: string) => string,
+): string {
   switch (provenance.source) {
     case 'core':
       return t`Every agent carries the core plugin. It cannot be removed.`;
@@ -82,14 +95,28 @@ export function provenanceDetail(provenance: PluginProvenance): string {
       return provenance.via
         ? t`The ${ph({ via: provenance.via })} agent layer selects this plugin.`
         : t`The agent layer selects this plugin.`;
+    case 'mode':
+      if (provenance.via === 'science') {
+        return t`Science mode adds this plugin to the conversation.`;
+      }
+      if (provenance.via === 'coding') {
+        return t`Coding mode adds this plugin to the conversation.`;
+      }
+      return provenance.via
+        ? t`${ph({ via: provenance.via })} mode adds this plugin to the conversation.`
+        : t`The conversation mode adds this plugin.`;
     case 'pack':
       return provenance.via
         ? t`A member of the ${ph({ via: provenance.via })} pack. Removing it keeps the rest of the pack.`
         : t`A member of a pack. Removing it keeps the rest of the pack.`;
-    case 'required':
-      return provenance.via
-        ? t`${ph({ via: provenance.via })} needs this plugin. Removing it also removes what needs it.`
+    case 'required': {
+      const via = provenance.via
+        ? (resolvePluginName?.(provenance.via) ?? provenance.via)
+        : '';
+      return via
+        ? t`${ph({ via })} needs this plugin. Removing it also removes what needs it.`
         : t`Another plugin needs this plugin. Removing it also removes what needs it.`;
+    }
     case 'user':
       return t`You added this plugin to the conversation.`;
     case 'connector':

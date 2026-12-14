@@ -75,7 +75,7 @@ export function ModelsSettings() {
       {configuration.data ? (
         <ModelsSettingsContent configuration={configuration.data} key={settings.endpoint} />
       ) : configuration.error ? (
-        <div className="w-full" title={configuration.error.message}>
+        <div className="w-full" data-hint={configuration.error.message}>
           <StateView
             action={{ label: t`Retry`, onClick: () => void configuration.refetch() }}
             kind="error"

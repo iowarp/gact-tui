@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils';
 import type { QueryKey } from '@tanstack/react-query';
+import { SessionJobRowsProvider } from '@/hooks/use-job-snapshots';
 import { useQueryFetching } from '@/lib/query-notify';
 import { useContext } from 'react';
 import { useInRouterContext, useLocation } from 'react-router-dom';
@@ -10,6 +11,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ConversationEmptyState } from '@/components/ai-elements/conversation';
 import {
   EarlierMessagesRow,
+  LaterMessagesRow,
   TranscriptLoadError,
   TranscriptLoading,
   TRANSCRIPT_CONTROL_LANE_PX,
@@ -41,6 +43,7 @@ import type { ClioConversationProps } from './conversation-types';
 import {
   foldA2UIRevisionBlocks,
   conversationResponseContinuity,
+  isHarnessContinuationMessage,
   isProjectionOnlyA2UIMessage,
   isProjectedQuestionResumeEnvelope,
   mcpAppResponsesForMessages,
@@ -61,10 +64,18 @@ import {
   type TranscriptReadingAnchor,
 } from './use-transcript-reading-position';
 
-const VIRTUALIZATION_THRESHOLD = 80;
+const VIRTUALIZATION_THRESHOLD = 30;
+/**
+ * Virtualize even shorter transcripts once their total markdown text is large
+ * (for example a 30-message 1.3 MB session), so the initial commit only mounts
+ * visible rows instead of parsing every message synchronously.
+ */
+const VIRTUALIZATION_TEXT_CHARS = 24_000;
 const ESTIMATED_ROW_PX = 180;
 /** The spec's `.tr` top padding: the first message never sits against the top bar. */
 const TRANSCRIPT_TOP_INSET_PX = 28;
+/** The spec's `.tr` bottom padding: the last row ends with a clear gap above the composer. */
+const TRANSCRIPT_BOTTOM_INSET_PX = 32;
 export type { ClioConversationProps, ConversationMessageRowProps } from './conversation-types';
 
 import { ConversationMessageRow } from './conversation-message-row';
@@ -77,12 +88,20 @@ import {
   placeContinuedActivity,
   liveActivityIterationId,
 } from './conversation-activity-placement';
-import { loadMarkdownText } from '@/components/ai-elements/markdown-text-loader';
 import { t } from '@lingui/core/macro';
 
-// Message text reflows once the markdown renderer arrives; request it with the
-// transcript instead of after the first rows mount, so the tail paints formatted.
-void loadMarkdownText();
+function hasLargeTranscriptText(messages: ClioConversationProps['messages']): boolean {
+  let chars = 0;
+  for (const message of messages) {
+    for (const block of message.blocks) {
+      if (block.type === 'text' || block.type === 'reasoning') {
+        chars += block.text.length;
+        if (chars >= VIRTUALIZATION_TEXT_CHARS) return true;
+      }
+    }
+  }
+  return false;
+}
 
 /** Within this distance of the top, a paged transcript reads its next older page. */
 const EARLIER_LOAD_THRESHOLD_PX = 600;
@@ -90,21 +109,24 @@ const EARLIER_LOAD_THRESHOLD_PX = 600;
 export function ClioConversation(props: ClioConversationProps) {
   const inRouter = useInRouterContext();
   const navigation = usePresentationNavigation(props);
+  const effectiveSessionId = props.sessionId ?? props.messages[0]?.session_id;
   return (
     <PresentationNavigation.Provider value={navigation}>
-      <TranscriptDisclosures sessionId={props.sessionId ?? props.messages[0]?.session_id}>
-        <TranscriptMessagesContext.Provider value={props.messages}>
-          {inRouter ? <RoutedConversationBody {...props} /> : <ConversationBody {...props} />}
-        </TranscriptMessagesContext.Provider>
-      </TranscriptDisclosures>
+      <SessionJobRowsProvider sessionId={effectiveSessionId}>
+        <TranscriptDisclosures sessionId={effectiveSessionId}>
+          <TranscriptMessagesContext.Provider value={props.messages}>
+            {inRouter ? <RoutedConversationBody {...props} /> : <ConversationBody {...props} />}
+          </TranscriptMessagesContext.Provider>
+        </TranscriptDisclosures>
+      </SessionJobRowsProvider>
     </PresentationNavigation.Provider>
   );
 }
 
-/** A history refresh that has run for a second; shorter syncs show nothing. */
-function useTranscriptSyncing(loading?: boolean, queryKey?: QueryKey) {
-  const fetching = useQueryFetching(queryKey);
-  return useHeldFlag(Boolean(loading || fetching), TRANSCRIPT_SYNC_REVEAL_MS);
+/** A real history catch-up that has run for a second; routine polls stay silent. */
+function useTranscriptSyncing(loading?: boolean, catchUp?: boolean, queryKey?: QueryKey) {
+  const fetching = useQueryFetching(queryKey, Boolean(catchUp));
+  return useHeldFlag(Boolean(loading || (catchUp && fetching)), TRANSCRIPT_SYNC_REVEAL_MS);
 }
 
 /**
@@ -113,23 +135,42 @@ function useTranscriptSyncing(loading?: boolean, queryKey?: QueryKey) {
  * shows in the lane only when the lane is already there.
  */
 function TranscriptControls({
+  bottomInset,
+  catchUp,
   loading,
   onJump,
   queryKey,
   returnTo,
 }: {
+  bottomInset?: number;
+  catchUp?: boolean;
   loading?: boolean;
   onJump?: () => void;
   queryKey?: QueryKey;
   returnTo?: string;
 }) {
-  const syncing = useTranscriptSyncing(loading, queryKey);
-  return <TranscriptControlLane onJump={onJump} returnTo={returnTo} syncing={syncing} />;
+  const syncing = useTranscriptSyncing(loading, catchUp, queryKey);
+  return (
+    <TranscriptControlLane
+      bottomInset={bottomInset}
+      onJump={onJump}
+      returnTo={returnTo}
+      syncing={syncing}
+    />
+  );
 }
 
-/** Without the lane, a long refresh floats at the top of the view and takes no space. */
-function TranscriptSyncStatus({ loading, queryKey }: { loading?: boolean; queryKey?: QueryKey }) {
-  const syncing = useTranscriptSyncing(loading, queryKey);
+/** Without the lane, a long catch-up floats quietly on the side and takes no space. */
+function TranscriptSyncStatus({
+  catchUp,
+  loading,
+  queryKey,
+}: {
+  catchUp?: boolean;
+  loading?: boolean;
+  queryKey?: QueryKey;
+}) {
+  const syncing = useTranscriptSyncing(loading, catchUp, queryKey);
   return syncing ? <TranscriptSyncOverlay /> : null;
 }
 function RoutedConversationBody(props: ClioConversationProps) {
@@ -141,10 +182,12 @@ function ConversationBody({
   messages: sourceMessages,
   loading,
   loadingQueryKey,
+  catchUpSyncing,
   awaitingFirstPage,
   error,
   onReload,
   earlier,
+  later,
   bottomInset = 0,
   compactions,
   preparation,
@@ -164,6 +207,7 @@ function ConversationBody({
             sourceMessages.filter(
               (message) =>
                 !isProjectionOnlyA2UIMessage(message) &&
+                !isHarnessContinuationMessage(message) &&
                 !isProjectedQuestionResumeEnvelope(message, entities.interactions),
             ),
           ),
@@ -317,12 +361,18 @@ function ConversationBody({
           ),
       )
     : -1;
-  // A paged transcript is a window onto a longer history: mount only its
-  // visible tail instead of laying out the whole first page. Latched so the
-  // last older page does not switch every row back into the document flow.
+  // A paged or text-heavy transcript mounts only its visible tail instead of
+  // laying out the whole first page. Latched so loading the last older page
+  // does not switch every row back into the document flow.
   const [paged, setPaged] = useState(Boolean(earlier?.hasEarlier));
   if (earlier?.hasEarlier && !paged) setPaged(true);
-  const virtualized = messages.length >= VIRTUALIZATION_THRESHOLD || paged;
+  const [largeTranscript, setLargeTranscript] = useState(
+    () => messages.length >= VIRTUALIZATION_THRESHOLD || hasLargeTranscriptText(messages),
+  );
+  if (!largeTranscript && (messages.length >= VIRTUALIZATION_THRESHOLD || hasLargeTranscriptText(messages))) {
+    setLargeTranscript(true);
+  }
+  const virtualized = largeTranscript || paged;
   // oxlint-disable-next-line react/incompatible-library -- TanStack owns these functions.
   const virtualizer = useVirtualizer({
     count: messages.length,
@@ -335,9 +385,10 @@ function ConversationBody({
     // update instead of trying to flush another render inside that commit.
     useFlushSync: false,
     estimateSize: () => ESTIMATED_ROW_PX,
+    getItemKey: useCallback((index: number) => messages[index]?.id ?? index, [messages]),
     paddingStart: TRANSCRIPT_TOP_INSET_PX,
     getScrollElement: () => scrollRef.current,
-    overscan: 7,
+    overscan: 5,
     rangeExtractor: useCallback(
       (range) => {
         const indexes = defaultRangeExtractor(range);
@@ -388,9 +439,23 @@ function ConversationBody({
     const element = scrollRef.current;
     if (!element) return;
     onAutoscroll();
-    // Reaching the top of a paged transcript reads its next older page.
-    if (earlier?.hasEarlier && !earlier.loading && element.scrollTop < EARLIER_LOAD_THRESHOLD_PX)
+    // Reaching the top of a paged transcript reads its next older page, once
+    // the reader has disengaged from following the bottom (never on initial
+    // mount before scroll-to-bottom settles).
+    if (
+      !followingRef.current &&
+      earlier?.hasEarlier &&
+      !earlier.loading &&
+      element.scrollTop < EARLIER_LOAD_THRESHOLD_PX
+    )
       earlier.load();
+    // Reaching the bottom of a scrolled-back window refetches the next newer evicted page.
+    if (
+      later?.hasLater &&
+      !later.loading &&
+      element.scrollHeight - element.scrollTop - element.clientHeight < EARLIER_LOAD_THRESHOLD_PX
+    )
+      later.load();
     if (followingRef.current) {
       readingAnchorRef.current = null;
       setActiveMessageIndex(messages.length - 1);
@@ -403,7 +468,7 @@ function ConversationBody({
     // Layout scrolls after expanding a disclosure must retain its exact row.
     // New wheel/key/pointer navigation clears the anchor before this handler.
     if (!readingAnchorRef.current?.disclosure) captureReadingAnchor();
-  }, [messages.length, virtualizer, captureReadingAnchor, onAutoscroll, followingRef, earlier]);
+  }, [messages.length, virtualizer, captureReadingAnchor, onAutoscroll, followingRef, earlier, later]);
 
   const jumpToMessage = useCallback(
     (index: number) => {
@@ -442,6 +507,7 @@ function ConversationBody({
   const conversationViewportWidth = useTranscriptWidth({
     virtualized,
     scrollRef,
+    messagesContainerRef,
     pinnedToBottomRef: followingRef,
     readingAnchorRef,
     scrollIntentVersionRef,
@@ -471,9 +537,16 @@ function ConversationBody({
     messages,
     virtualizer,
     scrollRef,
+    engaged: autoscroll.engaged,
+    followingRef,
     markUserScrollIntent,
     disengage,
     revealDisclosure,
+    revealActivity: disclosure?.revealActivity,
+    clearActivityReveal: disclosure?.clearActivityReveal,
+    tools: entities.tools,
+    subagents: entities.subagents,
+    activityPlacement,
     searchHash,
     searchKey,
     setTurnDisplayMode,
@@ -493,10 +566,18 @@ function ConversationBody({
     scrollRef,
     captureReadingAnchor,
   });
+  const effectiveJumpVisible = jumpVisible || Boolean(later?.hasLater);
+  const handleJumpToLatest = useCallback(() => {
+    if (later?.hasLater) {
+      void later.jumpToLatest().then(() => autoscroll.engage());
+      return;
+    }
+    autoscroll.engage();
+  }, [autoscroll, later]);
   // A dialog that stepped aside for a page waits in the lane, clear of the
   // composer, whatever the conversation shows (a surface alone included).
   const returnTo = useDialogReturnHost();
-  const laneShown = (messages.length > 0 && jumpVisible) || returnTo !== undefined;
+  const laneShown = (messages.length > 0 && effectiveJumpVisible) || returnTo !== undefined;
 
   // An empty list is only "no messages" once the transcript actually arrived.
   // A load error outranks everything, including a running turn's preparation.
@@ -596,13 +677,20 @@ function ConversationBody({
         ref={scrollRef}
         role="log"
         style={{
-          paddingBottom: bottomInset,
-          scrollPaddingBottom: bottomInset + (laneShown ? TRANSCRIPT_CONTROL_LANE_PX : 0),
+          paddingBottom: bottomInset + TRANSCRIPT_BOTTOM_INSET_PX,
+          scrollPaddingBottom:
+            bottomInset +
+            TRANSCRIPT_BOTTOM_INSET_PX +
+            (laneShown ? TRANSCRIPT_CONTROL_LANE_PX : 0),
         }}
         tabIndex={0}
       >
         {messages.length > 0 && !laneShown ? (
-          <TranscriptSyncStatus loading={loading} queryKey={loadingQueryKey} />
+          <TranscriptSyncStatus
+            catchUp={catchUpSyncing}
+            loading={loading}
+            queryKey={loadingQueryKey}
+          />
         ) : null}
         {emptyTranscript === 'error' && error ? (
           <TranscriptLoadError error={error} onRetry={onReload} />
@@ -699,6 +787,12 @@ function ConversationBody({
                 );
               })}
             </div>
+            {later && (later.hasLater || later.loading || later.error) ? (
+              <LaterMessagesRow
+                className={conversationWidth === 'wide' ? 'max-w-6xl' : 'max-w-4xl'}
+                later={later}
+              />
+            ) : null}
           </>
         )}
         {detachedSurfaces.length > 0 || surfaceRefusals.length > 0 ? (
@@ -753,15 +847,17 @@ function ConversationBody({
             ))}
           </div>
         ) : null}
-        {laneShown ? (
-          <TranscriptControls
-            loading={loading}
-            onJump={messages.length > 0 && jumpVisible ? autoscroll.engage : undefined}
-            queryKey={loadingQueryKey}
-            returnTo={returnTo}
-          />
-        ) : null}
       </div>
+      {laneShown ? (
+        <TranscriptControls
+          bottomInset={bottomInset}
+          catchUp={catchUpSyncing}
+          loading={loading}
+          onJump={messages.length > 0 && effectiveJumpVisible ? handleJumpToLatest : undefined}
+          queryKey={loadingQueryKey}
+          returnTo={returnTo}
+        />
+      ) : null}
     </div>
   );
 }

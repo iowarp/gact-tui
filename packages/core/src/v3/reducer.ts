@@ -1,4 +1,4 @@
-import type { EntityState, Message, MessageBlock, TransportGap } from './domain.js';
+import type { EntityState, Message, MessageBlock, Session, TransportGap } from './domain.js';
 import type { UsageSnapshot } from './usage-domain.js';
 import type { EventEnvelope } from './schemas.js';
 import { mergeToolInvocation, taskUpdateSchema } from './tool-execution.js';
@@ -73,6 +73,80 @@ export function createEntityState(): EntityState {
     processed_cursors: [],
     gaps: [],
   };
+}
+
+const NON_RUNNING_SESSION_STATUSES = new Set([
+  'idle',
+  'waiting_user',
+  'waiting_permission',
+  'input_required',
+  'awaiting_input',
+  'yielded',
+  'completed',
+  'failed',
+  'cancelled',
+  'interrupted',
+  'stopped',
+]);
+
+function settleSessionInfrastructure(
+  infrastructure: EntityState['infrastructure'],
+  sessionId: string,
+): EntityState['infrastructure'] {
+  return Object.fromEntries(
+    Object.entries(infrastructure)
+      .filter(
+        ([, dependency]) =>
+          dependency.session_id !== sessionId ||
+          dependency.state === 'failed' ||
+          dependency.state === 'ready',
+      )
+      .map(([id, dependency]) => [
+        id,
+        dependency.session_id === sessionId
+          ? { ...dependency, observed_active: false }
+          : dependency,
+      ]),
+  );
+}
+
+function upsertSessionSnapshot(
+  base: EntityState,
+  revisions: EntityState['revisions'],
+  session: Session,
+): EntityState {
+  // The session snapshot carries the server's own cumulative rollup --
+  // absent entirely until the session has exchanged a message, matching
+  // this reducer's other "not populated yet" fields. Sync it in as the
+  // authoritative baseline; message.completed then keeps it live.
+  const usage: Record<string, UsageSnapshot> =
+    session.tokens_input === undefined && session.tokens_output === undefined
+      ? base.usage
+      : {
+          ...base.usage,
+          [session.id]: {
+            session_id: session.id,
+            input_tokens: session.tokens_input ?? 0,
+            output_tokens: session.tokens_output ?? 0,
+            cost_usd: session.cost_usd ?? undefined,
+          },
+        };
+  if (NON_RUNNING_SESSION_STATUSES.has(session.state)) {
+    return {
+      ...base,
+      revisions,
+      sessions: { ...base.sessions, [session.id]: session },
+      usage,
+      active_turns: Object.fromEntries(
+        Object.entries(base.active_turns).filter(([id]) => id !== session.id),
+      ),
+      responded_turns: Object.fromEntries(
+        Object.entries(base.responded_turns).filter(([id]) => id !== session.id),
+      ),
+      infrastructure: settleSessionInfrastructure(base.infrastructure, session.id),
+    };
+  }
+  return { ...base, revisions, sessions: { ...base.sessions, [session.id]: session }, usage };
 }
 
 /**
@@ -178,13 +252,28 @@ function markRespondedTurn(
     : state.responded_turns;
 }
 
+function ensureLiveMessage(
+  base: EntityState,
+  envelope: EventEnvelope,
+  messageId: string,
+): Message | undefined {
+  const existing = base.messages[messageId];
+  if (existing) return existing;
+  const sessionId = envelope.scope.session_id;
+  if (!sessionId) return undefined;
+  return {
+    id: messageId,
+    session_id: sessionId,
+    run_id: envelope.scope.run_id,
+    role: 'assistant',
+    blocks: [],
+    created_at: envelope.occurred_at,
+  };
+}
+
 function upsertCompletedReasoning(message: Message, blockId: string, value: unknown): Message {
   const block = messageBlockSchema.parse(value);
-  if (
-    block.id !== blockId ||
-    block.type !== 'reasoning' ||
-    !message.blocks.some((part) => part.id === blockId && part.type === 'reasoning')
-  )
+  if (block.id !== blockId || block.type !== 'reasoning')
     throw new Error('Invalid completed reasoning identity');
   return upsertBlock(message, block);
 }
@@ -257,24 +346,14 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
       };
     }
     case 'session.upserted': {
-      const session = sessionSchema.parse(envelope.payload);
-      // The session snapshot carries the server's own cumulative rollup --
-      // absent entirely until the session has exchanged a message, matching
-      // this reducer's other "not populated yet" fields. Sync it in as the
-      // authoritative baseline; message.completed then keeps it live.
-      const usage: Record<string, UsageSnapshot> =
-        session.tokens_input === undefined && session.tokens_output === undefined
-          ? base.usage
-          : {
-              ...base.usage,
-              [session.id]: {
-                session_id: session.id,
-                input_tokens: session.tokens_input ?? 0,
-                output_tokens: session.tokens_output ?? 0,
-                cost_usd: session.cost_usd ?? undefined,
-              },
-            };
-      return { ...base, revisions, sessions: { ...base.sessions, [session.id]: session }, usage };
+      return upsertSessionSnapshot(base, revisions, sessionSchema.parse(envelope.payload));
+    }
+    case 'session.updated': {
+      // `session.updated` carries either a full Session snapshot (e.g. fast
+      // auto-title updates) or a lightweight metadata notice (e.g. plugin_updated).
+      const parsed = sessionSchema.safeParse(envelope.payload);
+      if (!parsed.success) return { ...base, revisions };
+      return upsertSessionSnapshot(base, revisions, parsed.data);
     }
     case 'message.block.upserted': {
       const payload = envelope.payload as {
@@ -283,7 +362,7 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
         subagent?: unknown;
       };
       if (typeof payload.message_id !== 'string') throw new Error('Invalid message block owner');
-      const message = base.messages[payload.message_id];
+      const message = ensureLiveMessage(base, envelope, payload.message_id);
       if (!message) {
         return recordMissingEntity(
           base,
@@ -327,7 +406,7 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
       ) {
         throw new Error('Invalid message.block.delta payload');
       }
-      const message = base.messages[payload.message_id];
+      const message = ensureLiveMessage(base, envelope, payload.message_id);
       if (!message) {
         return recordMissingEntity(
           base,
@@ -361,7 +440,7 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
       ) {
         throw new Error('Invalid message.block.completed payload');
       }
-      const message = base.messages[payload.message_id];
+      const message = ensureLiveMessage(base, envelope, payload.message_id);
       if (!message) {
         return recordMissingEntity(
           base,
@@ -402,7 +481,7 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
       ) {
         throw new Error('Invalid message.canvas payload');
       }
-      const message = base.messages[payload.message_id];
+      const message = ensureLiveMessage(base, envelope, payload.message_id);
       if (!message) {
         return recordMissingEntity(
           base,
@@ -427,7 +506,7 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
     }
     case 'message.completed': {
       const payload = messageCompletionSchema.parse(envelope.payload);
-      const message = base.messages[payload.message_id];
+      const message = ensureLiveMessage(base, envelope, payload.message_id);
       if (!message) {
         return recordMissingEntity(
           base,
@@ -539,12 +618,9 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
       if (typeof payload.id !== 'string') throw new Error('Invalid resolved approval id');
       const approval = base.approvals[payload.id];
       if (!approval) {
-        return recordMissingEntity(
-          base,
-          frame,
-          envelope,
-          `Approval ${payload.id} is not resident for its resolution`,
-        );
+        // Resolving an approval that is not resident (e.g. loaded only via REST pending
+        // polling or resolved across a reconnect) is a benign no-op, not a stream gap.
+        return base;
       }
       const status =
         payload.status === 'approved' ||
@@ -639,16 +715,37 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
           Object.entries(base.responded_turns).filter(([id]) => id !== sessionId),
         ),
         infrastructure: Object.fromEntries(
-          Object.entries(base.infrastructure).filter(
-            ([, dependency]) => dependency.session_id !== sessionId,
-          ),
+          Object.entries(base.infrastructure)
+            .filter(
+              ([, dependency]) =>
+                dependency.session_id !== sessionId || dependency.state === 'ready',
+            )
+            .map(([id, dependency]) => [
+              id,
+              dependency.session_id === sessionId
+                ? { ...dependency, observed_active: false }
+                : dependency,
+            ]),
         ),
       };
     }
     case 'session.status_changed': {
       const sessionId = envelope.scope.session_id;
       const payload = envelope.payload as { status?: unknown; prev_status?: unknown };
-      if (!sessionId || !(payload.status === 'running' && payload.prev_status === 'idle')) {
+      if (!sessionId) return base;
+      if (typeof payload.status === 'string' && NON_RUNNING_SESSION_STATUSES.has(payload.status)) {
+        return {
+          ...base,
+          active_turns: Object.fromEntries(
+            Object.entries(base.active_turns).filter(([id]) => id !== sessionId),
+          ),
+          responded_turns: Object.fromEntries(
+            Object.entries(base.responded_turns).filter(([id]) => id !== sessionId),
+          ),
+          infrastructure: settleSessionInfrastructure(base.infrastructure, sessionId),
+        };
+      }
+      if (!(payload.status === 'running' && payload.prev_status === 'idle')) {
         return base;
       }
       return {
@@ -664,6 +761,14 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
     case 'infrastructure.dependency.changed': {
       const dependency = infrastructureDependencySchema.parse(envelope.payload);
       const previous = base.infrastructure[dependency.id];
+      // Once a server is already ready in this session, a speculative or replayed
+      // connecting/retrying event must not regress it back to a connecting spinner.
+      if (
+        previous?.state === 'ready' &&
+        (dependency.state === 'running' || dependency.state === 'retrying')
+      ) {
+        return { ...base, revisions };
+      }
       const projected = {
         ...dependency,
         observed_active:
@@ -689,12 +794,8 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
       if (typeof payload.surface_id !== 'string') throw new Error('Invalid deleted surface id');
       const surface = base.surfaces[payload.surface_id];
       if (!surface) {
-        return recordMissingEntity(
-          base,
-          frame,
-          envelope,
-          `A2UI surface ${payload.surface_id} is not resident for its deletion`,
-        );
+        // Deleting a surface that is not resident is an idempotent no-op, not a stream gap.
+        return base;
       }
       return {
         ...base,

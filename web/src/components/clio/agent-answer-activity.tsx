@@ -86,7 +86,7 @@ export function WaitingForYou({ interaction }: { interaction?: PendingInteractio
       className="rounded-[4px] text-warning outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/50"
       data-slot="activity-waiting"
       onClick={() => revealPendingInteraction(interaction.id)}
-      title={verb}
+      data-hint={verb}
       type="button"
     >
       {t`waiting for you`}
@@ -473,7 +473,9 @@ function QuestionRow({
             onClick={() => setOpen(!open)}
           />
         }
-        elapsed={elapsed ? <span title={t`Time the agent took to answer`}>{elapsed}</span> : null}
+        elapsed={
+          elapsed ? <span data-hint={t`Time the agent took to answer`}>{elapsed}</span> : null
+        }
         icon={<MessageCircleQuestionIcon aria-hidden="true" />}
         name={name}
         onOpenChange={setOpen}

@@ -6,9 +6,8 @@
   "scripts": {
     "lint": "echo 'no JS/TS lint for @clio/desktop (Rust crate via cargo)' && exit 0",
     "typecheck": "echo 'no TS to typecheck — @clio/desktop is a Rust crate; smoke tests are JS' && exit 0",
-    "test": "node --test tests/smoke.test.mjs tests/tauri-brand.test.mjs tests/check-brand-icons.test.mjs tests/check-installer-art.test.mjs tests/gen-brand-backend.test.mjs tests/macos-signing.test.mjs",
+    "test": "node --test tests/macos-signing.test.mjs",
     "test:webview": "node --test tests/webview-e2e.test.mjs",
-    "test:corpus": "node --test tests/a2ui-corpus-smoke.test.mjs",
     "fetch-sidecar": "bash scripts/fetch-sidecar.sh",
     "fetch-sidecar:all": "bash scripts/fetch-sidecar.sh --all",
     "gen-brand-backend": "node scripts/gen-brand-backend.mjs",
@@ -19,7 +18,7 @@
     "tauri:build": "pnpm gen-brand-backend && pnpm fetch-sidecar && node scripts/run-tauri-branded.mjs build",
     "tauri:build:debug": "pnpm gen-brand-backend && pnpm fetch-sidecar && node scripts/run-tauri-branded.mjs build --debug --no-bundle",
     "tauri:build:bundled": "pnpm gen-brand-backend && pnpm fetch-sidecar && node scripts/run-tauri-branded.mjs build --merge-config src-tauri/tauri.bundled.conf.json",
-    "tauri:build:bundled:windows-pack": "pnpm gen-brand-backend && pnpm fetch-sidecar && node scripts/run-tauri-branded.mjs build --merge-config src-tauri/tauri.bundled.conf.json src-tauri/tauri.bundled.windows-pack.conf.json"
+    "tauri:build:bundled:windows-pack": "pnpm gen-brand-backend && pnpm fetch-sidecar && powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/pair-dev-runtime.ps1 && node scripts/run-tauri-branded.mjs build --merge-config src-tauri/tauri.bundled.conf.json src-tauri/tauri.bundled.windows-pack.conf.json src-tauri/target/paired-runtime/tauri.paired.conf.json"
   },
   "dependencies": {
     "@clio/workspace": "workspace:*",

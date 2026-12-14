@@ -30,7 +30,7 @@ export function InfrastructureInventory({
   localAttention?: string[];
   overview?: Omit<
     ComponentProps<typeof InfrastructureOverview>,
-    'data' | 'targetId' | 'onReconnect' | 'reconnecting' | 'reconnectError'
+    'data' | 'targetId' | 'onReconnect' | 'onConnectComputer' | 'reconnecting' | 'reconnectError'
   >;
 }) {
   const repository = useRepository();
@@ -151,6 +151,7 @@ export function InfrastructureInventory({
       data={data}
       targetId={targetId}
       onReconnect={canConnectComputer ? connectComputer : undefined}
+      onConnectComputer={canConnectComputer ? connectComputer : undefined}
       reconnecting={registerTarget.isPending}
       reconnectError={registerTarget.error?.message}
     />

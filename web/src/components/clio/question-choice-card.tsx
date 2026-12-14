@@ -73,7 +73,7 @@ export function QuestionChoiceRows({
             number={index + 1}
             onClick={() => onChoose(choice.value)}
             role={mode === 'answer' ? undefined : mode === 'pick' ? 'radio' : 'checkbox'}
-            title={detail ? `${text}: ${detail}` : text}
+            data-hint={detail ? `${text}: ${detail}` : text}
           />
         );
       })}

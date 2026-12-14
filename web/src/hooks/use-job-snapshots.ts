@@ -1,11 +1,22 @@
 import type { TaskSnapshot, ToolInvocation } from '@clio/core/v3';
 import { useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query';
-import { useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
+import {
+  createContext,
+  createElement,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { PresentationNavigation } from '@/components/clio/presentation-navigation';
 import { useRepository } from '@/hooks/use-repository';
 import {
   jobFromResource,
   jobFromTask,
+  jobKey,
   jobResourceUri,
   jobsFromToolOutput,
   latestJobs,
@@ -177,20 +188,22 @@ function jobResourceRefs(found: TaskJob[], seen: SeenJob[] = []): JobResourceRef
   }
   const newest = new Map(
     latestJobs([...found.map(({ job }) => job), ...seen.map(({ job }) => job)]).map((job) => [
-      job.operation_id,
+      jobKey(job),
       job,
     ]),
   );
   const followedByTask = new Set(
-    found.filter(({ task }) => !task.terminal_at).map(({ job }) => job.operation_id),
+    found.filter(({ task }) => !task.terminal_at).map(({ job }) => jobKey(job)),
   );
   const refs = new Map<string, JobResourceRef>();
   const follow = (sessionId: string, job: JobSnapshot, server?: string) => {
-    const latest = newest.get(job.operation_id) ?? job;
-    if (followedByTask.has(job.operation_id) || !jobInFlight(latest)) return;
+    const latest = newest.get(jobKey(job)) ?? job;
+    if (followedByTask.has(jobKey(job)) || !jobInFlight(latest)) return;
     const namespace = server || bySession.get(sessionId) || anyServer;
     if (!namespace) return;
-    const ref = { sessionId, namespace, uri: jobResourceUri(latest) };
+    const uri = jobResourceUri(latest);
+    if (!uri) return;
+    const ref = { sessionId, namespace, uri };
     refs.set(resourceKey(ref), ref);
   };
   for (const { task, job } of found) follow(task.owner.session_id, job, task.backend?.server);
@@ -267,7 +280,7 @@ function useJobResources(found: TaskJob[], seen?: SeenJob[]): JobSnapshot[] {
 }
 
 /** The transcript row a call shows under: its outermost caller (a run_code script). */
-function topLevelId(tools: Record<string, ToolInvocation>, call: ToolInvocation): string {
+function topLevelId(tools: Readonly<Record<string, ToolInvocation>>, call: ToolInvocation): string {
   let current = call;
   for (let depth = 0; current.parent_call_id && depth < 8; depth += 1) {
     const parent = tools[current.parent_call_id];
@@ -290,12 +303,36 @@ interface SessionJobs {
   taskRunning: boolean;
 }
 
+const EMPTY_TOOLS: Record<string, ToolInvocation> = {};
+const EMPTY_JOB_ROWS = new Map<string, JobSnapshot[]>();
+const EMPTY_SESSION_JOBS: SessionJobs = {
+  jobs: [],
+  owners: new Map<string, string>(),
+  rowOf: new Map<string, string>(),
+  taskRefs: [],
+  taskRunning: false,
+};
+
+const sessionJobsCache = new WeakMap<
+  Readonly<Record<string, ToolInvocation>>,
+  Map<string, SessionJobs>
+>();
+
 function sessionJobs(
-  tools: Record<string, ToolInvocation>,
+  tools: Readonly<Record<string, ToolInvocation>>,
   sessionId: string | undefined,
 ): SessionJobs {
+  if (!sessionId) return EMPTY_SESSION_JOBS;
+  let bySession = sessionJobsCache.get(tools);
+  if (bySession) {
+    const cached = bySession.get(sessionId);
+    if (cached) return cached;
+  } else {
+    bySession = new Map<string, SessionJobs>();
+    sessionJobsCache.set(tools, bySession);
+  }
   const calls = Object.values(tools)
-    .filter((call) => sessionId && call.session_id === sessionId)
+    .filter((call) => call.session_id === sessionId)
     .sort((a, b) => (a.started_at ?? '').localeCompare(b.started_at ?? ''));
   const owners = new Map<string, string>();
   const rowOf = new Map<string, string>();
@@ -305,17 +342,90 @@ function sessionJobs(
   for (const call of calls) {
     const row = topLevelId(tools, call);
     rowOf.set(call.id, row);
-    if (call.execution_task && sessionId) {
+    if (call.execution_task) {
       taskRefs.push({ sessionId, handle: call.execution_task.handle });
       rowOf.set(call.execution_task.handle, row);
       if (call.state === 'running' || call.state === 'pending') taskRunning = true;
     }
     for (const job of jobsFromToolOutput(call.output)) {
-      if (!owners.has(job.operation_id)) owners.set(job.operation_id, row);
+      if (!owners.has(jobKey(job))) owners.set(jobKey(job), row);
       found.push(job);
     }
   }
-  return { jobs: latestJobs(found), owners, rowOf, taskRefs, taskRunning };
+  const computed: SessionJobs = {
+    jobs: latestJobs(found),
+    owners,
+    rowOf,
+    taskRefs,
+    taskRunning,
+  };
+  bySession.set(sessionId, computed);
+  return computed;
+}
+
+interface SessionJobRowsContextValue {
+  sessionId: string | undefined;
+  rows: Map<string, JobSnapshot[]>;
+}
+
+const SessionJobRowsContext = createContext<SessionJobRowsContextValue | null>(null);
+
+function useSessionJobRowsComputed(
+  sessionId: string | undefined,
+  enabled: boolean,
+): Map<string, JobSnapshot[]> {
+  const activeSessionId = enabled ? sessionId : undefined;
+  const provided = useContext(PresentationNavigation)?.tools;
+  const live = useLiveStore((state) => (activeSessionId && !provided ? state.entities.tools : EMPTY_TOOLS));
+  const tools = activeSessionId ? (provided ?? live) : EMPTY_TOOLS;
+  const session = useMemo(() => sessionJobs(tools, activeSessionId), [tools, activeSessionId]);
+  const following = session.taskRunning || session.jobs.some(jobInFlight);
+  const byHandle = useTaskRefJobs(session.taskRefs);
+  const open = useSessionTaskJobs(activeSessionId, following, session.rowOf.size > 0);
+  const seen = useMemo(
+    () => (activeSessionId ? session.jobs.map((job) => ({ sessionId: activeSessionId, job })) : []),
+    [session, activeSessionId],
+  );
+  const combinedTasks = useMemo(() => [...byHandle, ...open], [byHandle, open]);
+  const fromResources = useJobResources(combinedTasks, seen);
+  return useMemo(() => {
+    if (!activeSessionId) return EMPTY_JOB_ROWS;
+    const owners = new Map(session.owners);
+    const fromTasks: JobSnapshot[] = [];
+    for (const { task, job } of combinedTasks) {
+      const row =
+        session.rowOf.get(task.invocation_id) ??
+        session.rowOf.get(task.handle) ??
+        (owners.has(jobKey(job)) ? owners.get(jobKey(job)) : undefined);
+      if (!row) continue;
+      if (!owners.has(jobKey(job))) owners.set(jobKey(job), row);
+      fromTasks.push(job);
+    }
+    const rows = new Map<string, JobSnapshot[]>();
+    for (const job of latestJobs([...session.jobs, ...fromTasks, ...fromResources])) {
+      const row = owners.get(jobKey(job));
+      // A planned job's card belongs to the question that asks to submit it.
+      if (row && job.phase !== 'planned') rows.set(row, [...(rows.get(row) ?? []), job]);
+    }
+    return rows;
+  }, [activeSessionId, session, combinedTasks, fromResources]);
+}
+
+/**
+ * Provides one shared job-row index for an entire conversation so every
+ * `ConversationTurn` and `ClioToolInvocation` reads from context instead of
+ * mounting its own store subscription, task queries, and resource watches.
+ */
+export function SessionJobRowsProvider({
+  sessionId,
+  children,
+}: {
+  sessionId: string | undefined;
+  children: ReactNode;
+}) {
+  const rows = useSessionJobRowsComputed(sessionId, Boolean(sessionId));
+  const value = useMemo(() => ({ sessionId, rows }), [sessionId, rows]);
+  return createElement(SessionJobRowsContext.Provider, { value }, children);
 }
 
 /**
@@ -325,41 +435,11 @@ function sessionJobs(
  * the task it runs as.
  */
 export function useSessionJobRows(sessionId: string | undefined): Map<string, JobSnapshot[]> {
-  const provided = useContext(PresentationNavigation)?.tools;
-  const live = useLiveStore((state) => state.entities.tools);
-  const tools = provided ?? live;
-  const session = useMemo(() => sessionJobs(tools, sessionId), [tools, sessionId]);
-  const following = session.taskRunning || session.jobs.some(jobInFlight);
-  const byHandle = useTaskRefJobs(session.taskRefs);
-  const open = useSessionTaskJobs(sessionId, following, session.rowOf.size > 0);
-  const seen = useMemo(
-    () => (sessionId ? session.jobs.map((job) => ({ sessionId, job })) : []),
-    [session, sessionId],
-  );
-  const fromResources = useJobResources(
-    useMemo(() => [...byHandle, ...open], [byHandle, open]),
-    seen,
-  );
-  return useMemo(() => {
-    const owners = new Map(session.owners);
-    const fromTasks: JobSnapshot[] = [];
-    for (const { task, job } of [...byHandle, ...open]) {
-      const row =
-        session.rowOf.get(task.invocation_id) ??
-        session.rowOf.get(task.handle) ??
-        (owners.has(job.operation_id) ? owners.get(job.operation_id) : undefined);
-      if (!row) continue;
-      if (!owners.has(job.operation_id)) owners.set(job.operation_id, row);
-      fromTasks.push(job);
-    }
-    const rows = new Map<string, JobSnapshot[]>();
-    for (const job of latestJobs([...session.jobs, ...fromTasks, ...fromResources])) {
-      const row = owners.get(job.operation_id);
-      // A planned job's card belongs to the question that asks to submit it.
-      if (row && job.phase !== 'planned') rows.set(row, [...(rows.get(row) ?? []), job]);
-    }
-    return rows;
-  }, [session, byHandle, open, fromResources]);
+  const shared = useContext(SessionJobRowsContext);
+  const canUseShared = Boolean(shared && (!sessionId || shared.sessionId === sessionId));
+  const computed = useSessionJobRowsComputed(sessionId, Boolean(sessionId) && !canUseShared);
+  if (!sessionId) return EMPTY_JOB_ROWS;
+  return canUseShared && shared ? shared.rows : computed;
 }
 
 const NO_JOBS: JobSnapshot[] = [];
@@ -379,9 +459,7 @@ export function useAllJobs(): JobSnapshot[] {
     () =>
       Object.values(tools).flatMap((call) => {
         const sessionId = call.session_id;
-        return sessionId
-          ? jobsFromToolOutput(call.output).map((job) => ({ sessionId, job }))
-          : [];
+        return sessionId ? jobsFromToolOutput(call.output).map((job) => ({ sessionId, job })) : [];
       }),
     [tools],
   );

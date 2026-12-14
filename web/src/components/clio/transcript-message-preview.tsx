@@ -16,10 +16,7 @@ export function TranscriptMessagePreview({
   return (
     <>
       <div className="flex items-start gap-2">
-        <p
-          className="min-w-0 flex-1 line-clamp-1 text-xs font-semibold leading-5"
-          title={preview.title}
-        >
+        <p className="min-w-0 flex-1 line-clamp-1 text-xs font-semibold leading-5">
           {preview.title}
         </p>
         {onMark ? (

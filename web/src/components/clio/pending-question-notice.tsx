@@ -43,7 +43,7 @@ export function PendingQuestionNotice({
         role="status"
       >
         <Icon aria-hidden="true" className="size-3.5 shrink-0 text-action" />
-        <p className="min-w-0 flex-1 truncate" title={prompt}>
+        <p className="min-w-0 flex-1 truncate" data-hint={prompt}>
           {answering ? (
             <>
               <span className="font-medium">{t`Answering:`} </span>

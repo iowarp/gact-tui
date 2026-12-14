@@ -13,6 +13,9 @@ import { inTauri } from '@/lib/transport/tauri-runtime';
 import { cn } from '@/lib/utils';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { TechnicalDetails } from './technical-details';
+import { WebUpdateCheckRow } from './settings-app-updates';
+import { useSystemVersionStatus, type VersionState } from '@/hooks/use-system-version-status';
+import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
 import { StateView } from './primitives/state-view';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { SettingsSectionHeading } from './settings-section-heading';
@@ -36,6 +39,11 @@ export function AboutSettings() {
       <SettingsGroupLabel>{t`This app`}</SettingsGroupLabel>
       <AboutValue label={t`Product`} value={brand.name} />
       <AboutValue label={t`Runtime`} value={inTauri() ? t`Desktop application` : t`Web browser`} />
+      {inTauri() ? (
+        <DesktopVersionRows />
+      ) : (
+        <WebUpdateCheckRow runtimeVersion={data?.service?.version} />
+      )}
       {brand.homeUrl ? (
         <SettingsRow title={t`Website`}>
           <Button asChild className="shrink-0" size="sm" variant="outline">
@@ -118,6 +126,53 @@ export function AboutSettings() {
   );
 }
 
+const VERSION_TONE: Record<VersionState, StatusTone> = {
+  unknown: 'idle',
+  checking: 'running',
+  starting: 'running',
+  current: 'success',
+  source: 'info',
+  available: 'info',
+  mismatch: 'warning',
+  unavailable: 'warning',
+  error: 'error',
+};
+
+/** The app's own version and whether it and its runtime agree, in the desktop app. */
+function DesktopVersionRows() {
+  const versions = useSystemVersionStatus();
+  const appVersion = versions.displayedDesktopVersion;
+  const repair = versions.state === 'mismatch' && versions.mismatch?.repairAvailable;
+  return (
+    <>
+      <AboutValue label={t`App version`} mono value={appVersion ?? t`Loading…`} />
+      <SettingsRow
+        note={versions.state === 'mismatch' ? versions.message : undefined}
+        title={t`Version status`}
+      >
+        <span aria-label={t`Version status`} className="inline-flex min-w-0" role="status">
+          <StatusIndicator
+            className="text-xs text-muted-foreground"
+            label={versions.statusLabel}
+            tone={VERSION_TONE[versions.state]}
+          />
+        </span>
+        {repair && versions.desktopShell ? (
+          <Button
+            className="shrink-0"
+            disabled={versions.updating}
+            onClick={versions.updateAll}
+            size="sm"
+            variant="outline"
+          >
+            {t`Repair`}
+          </Button>
+        ) : null}
+      </SettingsRow>
+    </>
+  );
+}
+
 function endpointHost(endpoint: string): string {
   try {
     return new URL(endpoint).host || endpoint;
@@ -179,7 +234,6 @@ function AboutValue({
               : 'text-menu text-muted-foreground',
         )}
         data-slot="settings-value"
-        title={value}
       >
         {value}
       </span>

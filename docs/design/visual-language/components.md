@@ -200,7 +200,7 @@ above while redesigning the surface; the change is not mechanical.
 - Use one component per concept. Before adding a component, check this page
   and `docs/design/frontend-component-reuse.md`.
 - Use theme tokens only. `scripts/check_theme_colors.mjs` rejects color literals
-  and palette classes outside `web/src/theme/`.
+  and palette classes in CSS, class strings and style values outside `web/src/theme/`.
 - Never show status with color alone. `StatusIndicator` pairs each state with
   a shape and a word, and `column` display keeps the word for assistive
   technology.
@@ -218,7 +218,21 @@ above while redesigning the surface; the change is not mechanical.
 - Give trailing columns fixed widths and hide hover actions with
   `visibility`, so nothing moves on hover.
 - Keep every line to one line. Use `truncate`, `TruncatedText` or
-  `MiddleTruncate`, and put the full text in `title`.
+  `MiddleTruncate`. The hover hint layer shows the full text, but only while
+  the text is cut.
+- One hover hint, one look, one delay. A control with its name on hover uses
+  `NamedTooltip` or `Tooltip` (`ui/tooltip.tsx`). Any other hover text goes in
+  `data-hint` (`hintProps` in `lib/hover-hint.ts`). The hint layer that every
+  `TooltipProvider` mounts shows it on the shared tooltip surface
+  (`ui/tooltip-surface.ts`). A hint that only repeats the element's own text
+  shows only while that text is cut. Inside a tooltip or hover-card trigger the
+  layer stays quiet, so hints never stack. Never write a native `title`, an SVG
+  `<title>` or a `delayDuration` override: the browser's tooltip would show
+  beside ours. `scripts/check_native_title_hints.mjs` (in `pnpm lint`) rejects
+  them. When the hint was also the accessible name, add `aria-label`. A `title`
+  that arrives from markdown, a library or a generated drawing becomes a
+  `data-hint` when the pointer reaches it. An iframe names itself with
+  `aria-label`.
 - Mount menus, popovers, dialogs and the shortcut sheet only while open.
 - Portal overlays into `useOverlayContainer()` (`ui/overlay-container.ts`), never
   `document.body`: inserting a body child restyles every element under the app

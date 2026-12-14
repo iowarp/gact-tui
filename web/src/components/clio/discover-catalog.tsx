@@ -203,7 +203,6 @@ export function DiscoverCard({
         <p
           className="line-clamp-2 text-xs leading-4 text-muted-foreground"
           data-slot="discover-card-description"
-          title={entry.description}
         >
           {entry.description}
         </p>

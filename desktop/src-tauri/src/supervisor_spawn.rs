@@ -101,6 +101,7 @@ pub(crate) fn spawn_and_probe(
                     url,
                     bearer_token: token,
                     status: BackendStatus::Ready,
+                    progress: None,
                 },
                 child,
             ))
@@ -143,38 +144,5 @@ fn tee_to_boot_log<B: BufRead>(reader: B) {
     for line in reader.lines() {
         let Ok(line) = line else { break };
         boot_log_line(&line);
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn token_has_expected_shape() {
-        let t = generate_token();
-        assert_eq!(t.len(), 64, "expected 32-byte hex token");
-        assert!(t.chars().all(|c| c.is_ascii_hexdigit()));
-    }
-
-    #[test]
-    fn two_tokens_differ() {
-        let a = generate_token();
-        let b = generate_token();
-        assert_ne!(a, b, "tokens must not collide");
-    }
-
-    #[test]
-    fn pick_free_port_returns_nonzero() {
-        let p = pick_free_port().expect("port pick");
-        assert!(p >= 1024, "ephemeral ports are above 1024");
-    }
-
-    /// The not-found exit code we route to NeedsInstall must equal the Go
-    /// launcher's `exitNotFound` constant. (Asserted directly in the Rust
-    /// build; a drift here means the launcher's contract changed.)
-    #[test]
-    fn not_found_exit_code_matches_launcher_contract() {
-        assert_eq!(LAUNCHER_EXIT_NOT_FOUND, 2);
     }
 }

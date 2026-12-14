@@ -10,10 +10,15 @@ import { dispatchMcpAppLookFrame } from '@/components/clio/mcp-app-look';
 import { dispatchMcpAppToolCallFrame } from '@/components/clio/mcp-app-view-tools';
 import { dispatchPluginTabFrame } from '@/lib/a2ui/plugin-tab-store';
 import { dispatchServerSurfaceRefusalFrame } from '@/lib/a2ui/server-surface-refusals';
+import { dispatchMemoryChangeFrame } from '@/lib/streaming/memory-events';
 import { dispatchWorkbenchRevealFrame } from '@/lib/streaming/workbench-reveal';
 
 /** Route one session SSE frame to the live UI surface/view dispatchers. */
-export function dispatchSessionUiFrames(frame: TransportFrame, sessionId: string): void {
+export function dispatchSessionUiFrames(
+  frame: TransportFrame,
+  sessionId: string,
+  options: { live?: boolean; connectedAt?: number } = {},
+): void {
   dispatchMcpAppToolCallFrame(frame);
   dispatchMcpAppLookFrame(frame);
   dispatchFileViewLookFrame(frame);
@@ -24,4 +29,5 @@ export function dispatchSessionUiFrames(frame: TransportFrame, sessionId: string
   dispatchPluginTabFrame(frame, sessionId);
   dispatchWorkbenchRevealFrame(frame, sessionId);
   dispatchServerSurfaceRefusalFrame(frame, sessionId);
+  dispatchMemoryChangeFrame(frame, options);
 }

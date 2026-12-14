@@ -67,7 +67,7 @@ export const ArtifactAction = ({
       aria-label={accessibleName}
       className={cn('size-8 p-0 text-muted-foreground hover:text-foreground', className)}
       size={size}
-      title={tooltip || label}
+      data-hint={tooltip || label}
       type="button"
       variant={variant}
       {...props}
@@ -79,7 +79,7 @@ export const ArtifactAction = ({
 
   if (tooltip) {
     return (
-      <TooltipProvider delayDuration={200}>
+      <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>{button}</TooltipTrigger>
           <TooltipContent>

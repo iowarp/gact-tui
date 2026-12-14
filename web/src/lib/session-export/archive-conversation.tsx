@@ -14,6 +14,7 @@ import { ConversationMessageRow } from '@/components/clio/conversation-message-r
 import { PresentationNavigation } from '@/components/clio/presentation-navigation';
 import {
   foldA2UIRevisionBlocks,
+  isHarnessContinuationMessage,
   isProjectionOnlyA2UIMessage,
   projectA2UIActionMessages,
   isProjectedQuestionResumeEnvelope,
@@ -94,6 +95,7 @@ export function ArchiveConversation({
           .filter(
             (message) =>
               !isProjectionOnlyA2UIMessage(message) &&
+              !isHarnessContinuationMessage(message) &&
               !isProjectedQuestionResumeEnvelope(message, interactions),
           ),
       ),

@@ -1,3 +1,5 @@
+import { archiveLocaleScript } from '@/i18n/archive-locale';
+
 /** Read the renderer shipped with this frontend; no credentials enter the archive. */
 export async function loadSessionReviewRenderer(): Promise<{
   javascript: string;
@@ -15,5 +17,6 @@ export async function loadSessionReviewRenderer(): Promise<{
     read('offline-review.js'),
     read('offline-review.css'),
   ]);
-  return { javascript, stylesheet };
+  // The archive opens in the language in use here.
+  return { javascript: archiveLocaleScript() + javascript, stylesheet };
 }

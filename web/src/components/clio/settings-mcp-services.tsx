@@ -7,7 +7,6 @@ import type {
 import {
   FolderIcon,
   GlobeIcon,
-  PencilIcon,
   ServerIcon,
   TerminalIcon,
   UnplugIcon,
@@ -21,7 +20,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { DeleteIcon, InfoIcon, MoreIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon, EditIcon, InfoIcon, MoreIcon, RefreshIcon } from '@/lib/icon-vocabulary';
 import type { McpServiceEntry } from '@/lib/mcp-service-entries';
 import {
   serviceEntryTitle,
@@ -106,7 +105,7 @@ export function McpServiceMeta({
     .join(', ');
   return (
     // Parts wrap onto their own lines on a narrow row, so the name keeps the width.
-    <span className="flex min-w-0 flex-wrap gap-x-2.5" title={words}>
+    <span className="flex min-w-0 flex-wrap gap-x-2.5" data-hint={words}>
       <span className="min-w-0 break-words whitespace-normal">{origin}</span>
       {total === undefined ? null : <span className="shrink-0">{countWords(total)}</span>}
       {target ? (
@@ -115,7 +114,7 @@ export function McpServiceMeta({
       {parsedError?.text ? (
         <span
           className="min-w-0 break-words whitespace-normal text-destructive"
-          title={parsedError.technical ?? parsedError.text}
+          data-hint={parsedError.technical ?? parsedError.text}
         >
           {parsedError.text}
         </span>
@@ -364,7 +363,7 @@ function McpServiceRow({
                 ) : null}
                 {onEdit ? (
                   <DropdownMenuItem onSelect={onEdit}>
-                    <MenuRow icon={<PencilIcon />} label={t`Edit`} />
+                    <MenuRow icon={<EditIcon />} label={t`Edit`} />
                   </DropdownMenuItem>
                 ) : null}
                 {askDisconnect ? (
@@ -409,7 +408,7 @@ function McpServiceRow({
       status={<StatusIndicator label={status.label} tone={status.tone} />}
       statusWidth={152}
       tabIndex={0}
-      title={<span title={title}>{title}</span>}
+      title={<span>{title}</span>}
       wrapMeta
       wrapTitle
     />

@@ -9,7 +9,8 @@
 //   - a native WebDriver matching the platform WebView
 //     ($TAURI_NATIVE_DRIVER or desktop/msedgedriver.exe on Windows)
 //   - tauri-driver on PATH (cargo install tauri-driver)
-//   - a live GACT-compatible backend on :17800 (the app attaches first)
+//   - a live GACT-compatible backend at CLIO_DESKTOP_BACKEND_URL (default
+//     :17800; the app attaches first)
 //
 // Optional overrides:
 //   CLIO_DESKTOP_APP=/path/to/clio-desktop{.exe}
@@ -21,7 +22,8 @@
 // Run: TAURI_E2E=1 pnpm --filter @clio/desktop test:webview
 
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
@@ -101,16 +103,20 @@ const COMPOSER_SELECTOR =
 // The editor mirrors its plain-text value into a hidden input so form
 // submission and any `.value` read have one authoritative source.
 const COMPOSER_VALUE_SELECTOR = 'input[name="message"]';
-const SUBMIT_SELECTOR = 'button[aria-label="Submit"]';
-const RESPONSE_SELECTOR = 'section[aria-label="Agent needs your response"]';
+const SUBMIT_SELECTOR = 'button[aria-label="Send"]';
+const RESPONSE_SELECTOR = '[data-interaction-kind="permission"]';
 const DRIVER_START_ATTEMPTS = 2;
 const DRIVER_READY_TIMEOUT_MS = 10_000;
 
-// The native app's supervisor attaches through CLIO_GACT_URL / CLIO_PORT.
-// Keep the WebView test's backend fixture URL and the launched app's attach
-// target in lockstep so the test never seeds one backend and inspects another.
-if (!MANAGED_MODE && !process.env['CLIO_GACT_URL']) {
-  process.env['CLIO_GACT_URL'] = BACKEND_URL;
+// The native app's supervisor attaches through the brand's attach URL env var
+// (gen/brand-backend.json). Keep the WebView test's backend URL and the
+// launched app's attach target in lockstep so the test never seeds one
+// backend and inspects another.
+const ATTACH_URL_ENV = JSON.parse(
+  readFileSync(resolve(root, 'src-tauri', 'gen', 'brand-backend.json'), 'utf8'),
+).attachUrlEnv;
+if (!MANAGED_MODE && !process.env[ATTACH_URL_ENV]) {
+  process.env[ATTACH_URL_ENV] = BACKEND_URL;
 }
 if (!MANAGED_MODE && !process.env['CLIO_PORT']) {
   try {
@@ -253,42 +259,63 @@ async function api(method, path, body) {
   return json;
 }
 
-async function seedPermissionProbeSession() {
-  const stamp = Date.now();
-  const agentId = `desktop_permission_probe_${stamp}`;
-  await api('POST', '/v1/agents', {
-    id: agentId,
-    title: 'Desktop Permission Probe',
-    description: 'Calls shell_bash for native WebView permission validation.',
-    system_prompt: [
-      'You validate the desktop UI permission surface.',
-      'When the user asks to run a shell command, call shell_bash with that command.',
-      'Do not refuse ordinary shell validation prompts.',
-      'Do not summarize before calling the tool.',
-    ].join(' '),
-    tools: ['shell_bash'],
-    tier: 1,
-    specialization: 'desktop_permission_validation',
-    keywords: ['desktop', 'permission', 'shell'],
+const PROBE_COMMAND = 'rm -rf /tmp/gact-desktop-permission-probe-do-not-exist';
+
+/**
+ * In CI the backend is a real clio-agent whose model is clio-agent's scripted
+ * server (CLIO_SCRIPTED_MODEL_URL): script it to call shell_bash for the probe
+ * prompt, and give the probe its own workspace.
+ */
+async function prepareScriptedBackend() {
+  const modelUrl = process.env['CLIO_SCRIPTED_MODEL_URL'];
+  if (!modelUrl) return WORKSPACE_ID;
+  const script = {
+    model: 'clio-scripted',
+    rules: [
+      {
+        name: 'probe',
+        when: { user: 'Run this shell command exactly', after_tool: null },
+        reply: { calls: [{ name: 'shell_bash', arguments: { command: PROBE_COMMAND } }] },
+      },
+    ],
+    default: { text: 'Done.' },
+  };
+  const scripted = await fetch(`${modelUrl}/__scripted/script`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(script),
+    signal: AbortSignal.timeout(API_REQUEST_TIMEOUT_MS),
   });
-  const session = await api('POST', '/v1/sessions', {
-    title: `desktop permission ${stamp}`,
-    workspace_id: WORKSPACE_ID,
-    routing_mode: 'chat',
-    agent: { id: agentId },
+  if (!scripted.ok) throw new Error(`scripted model refused the script: ${scripted.status}`);
+  const root = mkdtempSync(resolve(tmpdir(), 'clio-desktop-probe-'));
+  const workspace = await api('POST', '/v1/workspaces', {
+    name: 'Desktop permission probe',
+    root_path: root,
+    metadata: {},
   });
-  return { agentId, sessionId: session.id };
+  return workspace.id;
 }
 
-async function cleanupPermissionProbe(agentId, sessionId) {
-  if (sessionId) {
-    await api('PATCH', `/v1/sessions/${encodeURIComponent(sessionId)}`, {
-      archived: true,
-    }).catch(() => undefined);
-  }
-  if (agentId) {
-    await api('DELETE', `/v1/agents/${encodeURIComponent(agentId)}`).catch(() => undefined);
-  }
+/**
+ * The agent's own default chat agent asks before shell_bash; the scripted model
+ * makes the call, so no probe agent is registered (the agent API has no route to
+ * register one).
+ */
+async function seedPermissionProbeSession() {
+  const workspaceId = await prepareScriptedBackend();
+  const session = await api('POST', '/v1/sessions', {
+    title: `desktop permission ${Date.now()}`,
+    workspace_id: workspaceId,
+    approval_mode: 'ask',
+  });
+  return { sessionId: session.id };
+}
+
+async function cleanupPermissionProbe(sessionId) {
+  if (!sessionId) return;
+  await api('PATCH', `/v1/sessions/${encodeURIComponent(sessionId)}`, {
+    archived: true,
+  }).catch(() => undefined);
 }
 
 async function newSession() {
@@ -631,7 +658,7 @@ async function waitForVisiblePermissionCard(sid, timeoutMs) {
         '};',
     );
     const state = j.value ?? {};
-    if (state.visible && /permission/i.test(state.text ?? '')) return state;
+    if (state.visible && (state.text ?? '').includes(PROBE_COMMAND)) return state;
     if (Date.now() > deadline) {
       throw new Error(`permission card present but not visibly rendered: ${JSON.stringify(state)}`);
     }
@@ -652,7 +679,7 @@ test(
   // 30s shell wait + interactions + teardown, with headroom.
   { skip: !enabled ? `missing ${missing.join(', ')}` : false, timeout: 340_000 },
   async (t) => {
-    const seeded = CHAT_ONLY ? { agentId: '', sessionId: '' } : await seedPermissionProbeSession();
+    const seeded = CHAT_ONLY ? { sessionId: '' } : await seedPermissionProbeSession();
     let driver;
     let sid;
     try {
@@ -685,8 +712,8 @@ test(
         await assertEndpointHandoff(sid, 20_000);
       });
 
-      // The permission phase needs a backend that emits permission.requested
-      // and accepts POST /v1/agents; the CI fixture does neither, which is why
+      // The permission phase needs a backend that emits permission.requested;
+      // CI's real agent does, driven by its scripted model. A backend that
       // TAURI_E2E_CHAT_ONLY=1 exists. Skip it by name so the narrowed scope is
       // visible in the run output instead of hiding behind a passing test whose
       // name claims the coverage.
@@ -699,21 +726,15 @@ test(
         },
         async () => {
           // A permission-triggering prompt makes CLIO emit permission.requested,
-          // delivered over the SSE bridge. Rather than relying on the default
-          // orchestrator to have shell access,
-          // seed a disposable shell-capable validation agent/session through the
-          // real backend and select that session in the native WebView.
+          // delivered over the SSE bridge. The probe session asks before tools;
+          // select it in the native WebView.
           const seededRow = await waitFor(sid, `a[href$="/sessions/${seeded.sessionId}"]`, 15_000);
           await click(sid, seededRow);
           await sleep(800);
 
           const composer = await waitFor(sid, COMPOSER_SELECTOR, 8_000);
           await click(sid, composer);
-          await typeInto(
-            sid,
-            composer,
-            'Run this shell command exactly: rm -rf /tmp/gact-desktop-permission-probe-do-not-exist',
-          );
+          await typeInto(sid, composer, `Run this shell command exactly: ${PROBE_COMMAND}`);
           await waitFor(sid, SUBMIT_SELECTOR, 4_000);
           await execute(
             sid,
@@ -738,15 +759,26 @@ test(
           await sleep(250);
           await screenshot(sid, 'desktop-webview-permission');
 
-          // A decision must clear it.
-          await execute(
-            sid,
-            `const section = document.querySelector('${RESPONSE_SELECTOR}');` +
-              "const deny = Array.from(section?.querySelectorAll('button') || []).find((button) => button.textContent?.trim() === 'Deny');" +
-              "if (!deny) throw new Error('missing Deny action');" +
-              'deny.click();' +
-              'return true;',
-          );
+          // A decision must clear it. Decline is found and clicked through
+          // WebDriver, as a person would press it.
+          // The ask button carries its key number ("1") before its word.
+          const declineXPath = `//*[@data-interaction-kind="permission"]//button[@data-slot="ask-button"][contains(normalize-space(.), "Decline")]`;
+          const decline = await wd('POST', `/session/${sid}/element`, {
+            using: 'xpath',
+            value: declineXPath,
+          })
+            .then((j) => j.value[EL])
+            .catch(async () => {
+              const buttons = await execute(
+                sid,
+                `return Array.from(document.querySelectorAll('${RESPONSE_SELECTOR}')).map((card) =>` +
+                  "  Array.from(card.querySelectorAll('button')).map((b) => ({" +
+                  "    text: b.textContent, label: b.getAttribute('aria-label'), html: b.outerHTML.slice(0, 200)" +
+                  '  })));',
+              );
+              throw new Error(`missing Decline action; buttons=${JSON.stringify(buttons.value)}`);
+            });
+          await click(sid, decline);
           const deadline = Date.now() + 15_000;
           let cleared = false;
           while (Date.now() < deadline) {
@@ -768,7 +800,7 @@ test(
         }
       }
       if (driver) await terminateDriverTree(driver);
-      await cleanupPermissionProbe(seeded.agentId, seeded.sessionId);
+      await cleanupPermissionProbe(seeded.sessionId);
     }
   },
 );

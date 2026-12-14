@@ -150,7 +150,7 @@ function EditRow({
       <p className="min-w-0 [overflow-wrap:anywhere]">
         <span className="font-medium">{editOutcomeText(edit)}</span>
         {edit.reason ? (
-          <span className="ml-1.5 font-mono text-muted-foreground" title={t`Recorded reason`}>
+          <span className="ml-1.5 font-mono text-muted-foreground" data-hint={t`Recorded reason`}>
             ({edit.reason})
           </span>
         ) : null}

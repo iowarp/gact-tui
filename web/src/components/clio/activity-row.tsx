@@ -62,6 +62,8 @@ export interface ActivityRowProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   status?: ReactNode;
   /** Fixed 26px ⓘ; rows without one (thinking) keep the space. */
   info?: ReactNode;
+  /** Allow the row's name and trailing outcome to wrap at narrow widths (run summaries). */
+  wrapName?: boolean;
   /** Opening or closing from the row (click on empty space, → and ←). */
   onOpenChange?: (open: boolean) => void;
   open?: boolean;
@@ -106,6 +108,7 @@ export const ActivityRow = memo(
       elapsed,
       status,
       info,
+      wrapName = false,
       onOpenChange,
       open,
       className,
@@ -206,7 +209,7 @@ export const ActivityRow = memo(
       [onClick, onOpenChange, open],
     );
     return (
-      <TooltipProvider delayDuration={450}>
+      <TooltipProvider>
         <ListRow
           ref={ref}
           variant="activity"
@@ -216,8 +219,9 @@ export const ActivityRow = memo(
           leading={disclosure}
           icon={icon}
           title={name}
-          titleCollapses={hasTarget}
+          titleCollapses={false}
           titleHolds={hasTarget}
+          wrapTitle={wrapName}
           description={
             hasTarget || hasRecap || hasOutcome ? (
               <>
@@ -231,7 +235,7 @@ export const ActivityRow = memo(
                 {argument !== undefined && argument !== null && argument !== '' ? (
                   <span
                     data-slot="activity-argument"
-                    title={argumentTitle}
+                    data-hint={argumentTitle}
                     // Every row splits function and input the same way: the name in the
                     // foreground, the input in the spec's argument style, with no separator.
                     // The target takes the room before a count recap beside it does.
@@ -243,7 +247,7 @@ export const ActivityRow = memo(
                 {hasRecap ? (
                   <span
                     data-slot="activity-metadata"
-                    title={recapTitle}
+                    data-hint={recapTitle}
                     // Secondary detail folds first (conversation-states, "When space is
                     // narrow"): it takes what the target leaves, and a narrow row drops it.
                     // A leading recap keeps its natural width (up to most of the row).
@@ -259,7 +263,7 @@ export const ActivityRow = memo(
                 {hasOutcome ? (
                   <span
                     data-slot="activity-outcome"
-                    title={outcomeTitle}
+                    data-hint={outcomeTitle}
                     className={cn(
                       'flex shrink-0 items-center gap-2 text-label',
                       OUTCOME_TONE[outcomeTone],
@@ -321,7 +325,7 @@ export function ActivityDisclosure({
       disabled={disabled}
       onClick={onClick}
       data-slot="activity-disclosure"
-      className="size-auto h-7 w-3 rounded-[3px] p-0 text-faint hover:bg-transparent hover:text-foreground focus-visible:border-transparent focus-visible:text-foreground focus-visible:ring-0 disabled:opacity-0 aria-expanded:bg-transparent aria-expanded:text-faint aria-expanded:hover:text-foreground dark:hover:bg-transparent"
+      className="relative size-auto h-4.5 w-3 rounded-[3px] p-0 text-faint before:absolute before:-inset-1.5 hover:bg-transparent hover:text-foreground focus-visible:border-transparent focus-visible:text-foreground focus-visible:ring-0 disabled:opacity-0 aria-expanded:bg-transparent aria-expanded:text-faint aria-expanded:hover:text-foreground dark:hover:bg-transparent"
     >
       <ChevronRightIcon
         aria-hidden="true"

@@ -36,6 +36,15 @@ export interface EarlierMessagesControl {
   load: () => void;
 }
 
+/** Newer evicted pages of a windowed transcript, refetched on scroll-down or jump to latest. */
+export interface LaterMessagesControl {
+  hasLater: boolean;
+  loading: boolean;
+  error?: string;
+  load: () => void;
+  jumpToLatest: () => Promise<void>;
+}
+
 export interface ClioConversationProps {
   messages: readonly DomainMessage[];
   loading?: boolean;
@@ -44,6 +53,12 @@ export interface ClioConversationProps {
    * indicators that show it subscribe, so a background refetch leaves the turns alone.
    */
   loadingQueryKey?: QueryKey;
+  /**
+   * True only during a real catch-up the reader is waiting on (first load with
+   * placeholder data, reconnect reconciliation, or manual reload). Routine
+   * background polls leave this false so "Syncing history…" stays silent.
+   */
+  catchUpSyncing?: boolean;
   /** No transcript page has arrived yet, so an empty list is not yet a fact. */
   awaitingFirstPage?: boolean;
   error?: string;
@@ -51,6 +66,8 @@ export interface ClioConversationProps {
   onReload?: () => void;
   /** Present when the transcript is paged and older messages can be read. */
   earlier?: EarlierMessagesControl;
+  /** Present when newer pages were evicted and can be refetched on scroll-down. */
+  later?: LaterMessagesControl;
   /**
    * The workspace this transcript is rendering, so a presentation block that
    * does not carry its own `workspace_id` (or a caller composing a message

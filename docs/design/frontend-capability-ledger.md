@@ -173,7 +173,7 @@ companion of clio-agent#1374/#1363; row stays "Implemented, not accepted" — S9
   forever after a reconnect (`web/src/store/live-store.ts`, `live-store.test.ts`).
 - Desktop JS smoke: the exact bundle directory `tauri.conf.json`'s `build.frontendDist` names
   renders all 43 examples in a real (non-jsdom) browser with zero console errors
-  (`desktop/tests/a2ui-corpus-smoke.test.mjs`, `pnpm --filter @clio/desktop test:corpus`, verified
+  (then `desktop/tests/a2ui-corpus-smoke.test.mjs`, now `web/e2e/a2ui-corpus.spec.ts`, verified
   passing twice locally). The real native-WebView smoke (`webview-e2e.test.mjs`, `TAURI_E2E=1`)
   needs a built `clio-desktop{.exe}` and `tauri-driver`, which this local environment did not have;
   on PR #411 (merge `3619a715`) CI ran it: the job "native WebView proof · fixture-backed" and

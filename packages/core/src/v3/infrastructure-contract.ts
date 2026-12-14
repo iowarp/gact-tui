@@ -23,6 +23,11 @@ export const sshRouteSchema = z.object({
 export const infrastructureTargetSchema = z.object({
   id: z.string(),
   label: z.string(),
+  // A label the client translates (infrastructure.target.local); label is its English.
+  label_key: z
+    .string()
+    .nullish()
+    .transform((value) => value ?? undefined),
   kind: z.enum(['local', 'ssh', 'direct']),
   install_root: z.string().default(''),
   ssh: sshRouteSchema.nullish().transform((value) => value ?? undefined),
@@ -80,6 +85,10 @@ export const gpuFactSchema = z.object({
 export const targetFactsSchema = z.object({
   target_id: z.string(),
   label: z.string(),
+  label_key: z
+    .string()
+    .nullish()
+    .transform((value) => value ?? undefined),
   os: z.string(),
   arch: z.string(),
   identity: targetIdentitySchema.optional(),
@@ -292,16 +301,36 @@ export const operationStepStateSchema = z
   .enum(['pending', 'running', 'succeeded', 'reused', 'skipped', 'failed', 'cancelled'])
   .catch('pending');
 
+/** Values a translated sentence fills in (`{ecosystem, name, version}`); others are dropped. */
+const textParamsSchema = z
+  .record(z.string(), z.unknown())
+  .nullish()
+  .catch(undefined)
+  .transform((value) =>
+    value
+      ? Object.fromEntries(
+          Object.entries(value).filter(
+            (entry): entry is [string, string] => typeof entry[1] === 'string',
+          ),
+        )
+      : undefined,
+  );
+
 /** One ordered step of a long infrastructure operation. */
 export const operationStepSchema = z.object({
   id: z.string(),
   label: z.string(),
+  /** Names the label for translation; the English `label` stays the fallback. */
+  label_key: nullishString,
+  label_params: textParamsSchema,
   state: operationStepStateSchema.default('pending'),
   started_at: nullishString,
   finished_at: nullishString,
   elapsed_seconds: nullishNumber,
   progress: operationStepProgressSchema.nullish().transform((value) => value ?? undefined),
   message: z.string().default(''),
+  message_key: nullishString,
+  message_params: textParamsSchema,
 });
 
 /** A verified install step the reuse preflight skipped. */
@@ -322,7 +351,13 @@ export const infrastructureOperationSchema = z.object({
   target_id: z.string(),
   action: z.string(),
   state: z.enum(['queued', 'running', 'succeeded', 'failed', 'cancelled']),
+  /** The service's English title; `title_key` names it for translation. */
+  title: nullishString,
+  title_key: nullishString,
+  title_params: textParamsSchema,
   progress: z.string(),
+  progress_key: nullishString,
+  progress_params: textParamsSchema,
   logs: z.string(),
   error: z
     .string()
@@ -354,9 +389,7 @@ export const operationLogLineSchema = z.object({
 export const operationLogPageSchema = z.object({
   operation_id: z.string(),
   state: z.string(),
-  lines: z.array(
-    operationLogLineSchema.extend({ id: z.number(), at: z.string().default('') }),
-  ),
+  lines: z.array(operationLogLineSchema.extend({ id: z.number(), at: z.string().default('') })),
   next_cursor: z.number(),
   truncated: z.boolean().default(false),
   complete: z.boolean().default(false),
@@ -367,6 +400,8 @@ export const operationProgressPatchSchema = infrastructureOperationSchema
   .pick({
     state: true,
     progress: true,
+    progress_key: true,
+    progress_params: true,
     steps: true,
     current_step: true,
     reused: true,

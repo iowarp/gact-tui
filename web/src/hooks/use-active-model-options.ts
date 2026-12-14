@@ -1,4 +1,4 @@
-import type { Session } from '@clio/core/v3';
+import type { Message, Session } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 import { cachedModelFacts } from '@/components/clio/model-picker-fact-cache';
@@ -12,6 +12,38 @@ import type { useWorkspaceCapabilities } from './use-workspace-capabilities';
 
 type WorkspaceCapabilities = ReturnType<typeof useWorkspaceCapabilities>;
 
+function nonEmpty(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : undefined;
+}
+
+/** Find the last model this conversation actually ran on, from its messages. */
+function lastConversationModel(
+  messages: readonly Message[] | undefined,
+): { providerId: string; modelId: string } | undefined {
+  if (!messages?.length) return undefined;
+  for (let i = messages.length - 1; i >= 0; i -= 1) {
+    const message = messages[i];
+    if (!message) continue;
+    const directProvider = nonEmpty(message.model?.provider_id);
+    const directModel = nonEmpty(message.model?.model_id);
+    if (directProvider && directModel) {
+      return { providerId: directProvider, modelId: directModel };
+    }
+    const effective = message.metadata?.effective_model;
+    if (effective && typeof effective === 'object' && !Array.isArray(effective)) {
+      const record = effective as Record<string, unknown>;
+      const metaProvider =
+        typeof record.provider_id === 'string' ? nonEmpty(record.provider_id) : undefined;
+      const metaModel = typeof record.model_id === 'string' ? nonEmpty(record.model_id) : undefined;
+      if (metaProvider && metaModel) {
+        return { providerId: metaProvider, modelId: metaModel };
+      }
+    }
+  }
+  return undefined;
+}
+
 /**
  * The conversation's provider, model and effort, and the model choices the
  * composer offers for them: the active provider's catalog joined with the
@@ -19,22 +51,29 @@ type WorkspaceCapabilities = ReturnType<typeof useWorkspaceCapabilities>;
  */
 export function useActiveModelOptions({
   capabilities,
+  messages,
   modelConfiguration,
   session,
-}: WorkspaceCapabilities & { session: Session | undefined }) {
+}: WorkspaceCapabilities & {
+  session: Session | undefined;
+  messages?: readonly Message[];
+}) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const messageModel = useMemo(() => lastConversationModel(messages), [messages]);
   // provider_id only -- never modelConfiguration.data?.provider, which is the
   // wire KIND ("openai") that nine presets share (bedrock, llama_cpp, ...),
   // not an identity (#1418).
   const activeProvider =
-    session?.provider_id ??
-    modelConfiguration.data?.provider_id ??
-    capabilities.data?.active_model?.provider_id;
+    nonEmpty(session?.provider_id) ??
+    messageModel?.providerId ??
+    nonEmpty(modelConfiguration.data?.provider_id) ??
+    nonEmpty(capabilities.data?.active_model?.provider_id);
   const activeModel =
-    session?.model_id ??
-    modelConfiguration.data?.model ??
-    capabilities.data?.active_model?.model_id;
+    nonEmpty(session?.model_id) ??
+    messageModel?.modelId ??
+    nonEmpty(modelConfiguration.data?.model) ??
+    nonEmpty(capabilities.data?.active_model?.model_id);
   // Only a level a person chose for this session is sent with messages; the
   // configured global level is displayed by the composer and applied server-side.
   const activeEffort = session?.effort;

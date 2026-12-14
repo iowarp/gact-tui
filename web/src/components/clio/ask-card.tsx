@@ -255,7 +255,7 @@ export function AskCard({
           )}
           data-slot="pending-interaction-title"
           id={`${id}-title`}
-          title={titleText}
+          data-hint={titleText}
         >
           {wrapTitle && typeof title === 'string' ? identifierBreaks(title) : title}
         </h2>
@@ -453,8 +453,9 @@ export function AskFooter({ className, ...props }: ComponentProps<'div'>) {
   return (
     <AskSection
       className={cn(
-        // Hints that don't fit side by side take their own lines; a hint wider than the card wraps.
-        'mt-2.5 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-label whitespace-nowrap text-muted-foreground',
+        // Hints that don't fit side by side take their own lines; a hint wider than the card wraps
+        // with right-edge breathing room so localized copy never runs flush into the card border.
+        'mt-2.5 flex w-full min-w-0 flex-wrap items-center gap-x-4 gap-y-1 pr-3 text-label text-muted-foreground',
         className,
       )}
       data-slot="ask-footer"
@@ -474,14 +475,14 @@ export function AskHint({
     <button
       {...askKeyAttributes(askKey ? [askKey] : [])}
       className={cn(
-        'inline-flex min-w-0 items-center gap-1.5 rounded-[5px] outline-none hover:text-foreground focus-visible:[box-shadow:0_0_0_1.5px_var(--ring)] disabled:opacity-50',
+        'flex min-w-0 max-w-full items-start gap-1.5 rounded-[5px] text-start outline-none hover:text-foreground focus-visible:[box-shadow:0_0_0_1.5px_var(--ring)] disabled:opacity-50',
         className,
       )}
       type="button"
       {...props}
     >
       {askKey ? <AskKeyChip askKey={askKey} /> : null}
-      <span className="min-w-0 text-start whitespace-normal">{children}</span>
+      <span className="min-w-0 flex-1 break-words text-start whitespace-normal">{children}</span>
     </button>
   );
 }
@@ -582,9 +583,7 @@ export function AskError({ error, className }: { error?: Error; className?: stri
       role="alert"
     >
       <span className="shrink-0 font-medium">{t`Response unavailable`}</span>
-      <span className="min-w-0 truncate text-destructive/85" title={reason}>
-        {reason}
-      </span>
+      <span className="min-w-0 truncate text-destructive/85">{reason}</span>
     </AskSection>
   );
 }

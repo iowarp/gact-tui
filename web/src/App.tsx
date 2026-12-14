@@ -29,6 +29,7 @@ import { UpdateRestartOverlay } from '@/components/clio/update-restart-overlay';
 import { UpdateRestartRecovery } from '@/components/clio/update-restart-recovery';
 import { returnRouteFromState } from '@/lib/workspace-route-memory';
 import { isSettingsRoute, settingsBackgroundRoute } from '@/lib/settings-window-route';
+import { MemoryEventNotification } from '@/components/clio/memory-event-notification';
 import { SandboxSetupNotification } from '@/components/clio/sandbox-setup-notification';
 import { DefaultAgentsBanner } from '@/components/clio/default-agents-banner';
 import { SandboxInactiveBanner } from '@/components/clio/sandbox-inactive-banner';
@@ -36,6 +37,8 @@ import { ConnectionAnnouncer } from '@/components/clio/connection-announcer';
 import { McpOAuthReturn } from '@/routes/mcp-oauth-return';
 import { reportProblemRoute, useReportProblemRequests } from '@/hooks/use-open-report-problem';
 import { SchoolProvider } from '@/components/clio/school/school-provider';
+import { LOCAL_SERVICE_SNAPSHOT, useFollowLaunchSnapshot } from '@/lib/launch-snapshot';
+import { useSchool } from '@/lib/school/context';
 import {
   installRoutePrefetch,
   loadedRouteChunk,
@@ -105,6 +108,33 @@ function ProviderCatalogWarmup() {
   return null;
 }
 
+/** Quiet time after the last first-run guide before the update check may toast. */
+const UPDATE_CHECK_SETTLE_MS = 5_000;
+
+/**
+ * The recurring background update check, held while a first-run guide is
+ * deciding, pending or running so its toast never stacks on the tutorial.
+ * `enabled` means the boot-time connection resolution has finished; the
+ * checker itself is a no-op outside the installed app.
+ */
+function BackgroundUpdateChecks({ enabled }: { enabled: boolean }) {
+  const { holdPrompts } = useSchool();
+  useEffect(() => {
+    if (!enabled || holdPrompts) return;
+    let cleanup: (() => void) | undefined;
+    // A tutorial briefly releases the hold between its request and its first
+    // step while its module loads; the settle delay spans that gap.
+    const timer = window.setTimeout(() => {
+      cleanup = scheduleBackgroundUpdateCheck();
+    }, UPDATE_CHECK_SETTLE_MS);
+    return () => {
+      window.clearTimeout(timer);
+      cleanup?.();
+    };
+  }, [enabled, holdPrompts]);
+  return null;
+}
+
 /** The app's own routes, re-rendered only when the location they show changes. */
 const BackgroundRoutes = memo(
   function BackgroundRoutes({ location, children }: { location: Location; children: ReactNode }) {
@@ -126,7 +156,7 @@ export default function App() {
   const navigate = useNavigate();
   const location = useLiveLocation();
   const desktopHost = inTauri();
-  const { credentialsReady, settings } = useConnectionSettings();
+  const { credentialsReady, isManagedConnection, settings } = useConnectionSettings();
   const settingsReturnState = {
     endpoint: settings.endpoint,
     from: location.pathname.startsWith('/workspaces/')
@@ -155,17 +185,14 @@ export default function App() {
       : location;
   if (routesLocation !== behindSettings) setBehindSettings(routesLocation);
   useNativeMenuBridge();
+  // The desktop opens its next launch from what the left bar lists now.
+  useFollowLaunchSnapshot(
+    settings.endpoint,
+    desktopHost && credentialsReady,
+    isManagedConnection ? LOCAL_SERVICE_SNAPSHOT : undefined,
+  );
   // Secondary routes load on idle or link hover, not on their first visit.
   useEffect(() => installRoutePrefetch(), []);
-  useEffect(() => {
-    // "Connected" here means the boot-time connection resolution (managed
-    // backend wait, or the immediate ready state for a manual/browser
-    // connection) has finished — not tied to any one workspace route, so it
-    // survives navigating between sessions without rescheduling. The checker
-    // itself is a no-op outside the installed app.
-    if (!desktopHost || !credentialsReady) return;
-    return scheduleBackgroundUpdateCheck();
-  }, [credentialsReady, desktopHost]);
   const openSettings = () =>
     navigate('/settings/general', {
       state: settingsReturnState,
@@ -196,7 +223,9 @@ export default function App() {
 
   const appContent = (
     <SchoolProvider>
+      <BackgroundUpdateChecks enabled={desktopHost && credentialsReady} />
       <ProviderCatalogWarmup />
+      <MemoryEventNotification />
       <SandboxSetupNotification />
       <UpdateRestartRecovery />
       <div className="flex h-full min-h-0 flex-col">

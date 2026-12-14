@@ -145,6 +145,7 @@ export function SettingsAddServerDialog({
               data-initial-focus=""
               id="add-server-address"
               onChange={(event) => setDraft(event.target.value)}
+              // i18n-ignore: an example value in the field's own syntax, not words
               placeholder={runtime?.api_base || 'http://my-server:8000/v1'}
               value={draft}
             />
@@ -155,7 +156,7 @@ export function SettingsAddServerDialog({
               {t`Adding and checking…`}
             </p>
           ) : save.error ? (
-            <p className="truncate pt-2 text-destructive" role="alert" title={save.error.message}>
+            <p className="truncate pt-2 text-destructive" role="alert">
               {save.error.message}
             </p>
           ) : null}

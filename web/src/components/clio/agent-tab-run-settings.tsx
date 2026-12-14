@@ -277,7 +277,7 @@ function RunSettingRows({
               }}
               variant="destructive"
             >
-              {t`Bypass checks`}
+              {t`Run without asking`}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -305,7 +305,7 @@ function FixedValue({
           ? 'flex min-w-0 items-center gap-[7px] text-changed'
           : 'flex min-w-0 items-center gap-[7px]'
       }
-      title={title}
+      data-hint={title}
     >
       {icon ? (
         <span aria-hidden="true" className="flex size-3.5 shrink-0 items-center">

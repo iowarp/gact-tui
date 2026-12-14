@@ -105,7 +105,7 @@ export function Carousel({
       }}
     >
       <div
-        aria-roledescription="carousel"
+        aria-roledescription={t`carousel`}
         className={cn('relative', className)}
         data-slot="carousel"
         onKeyDownCapture={handleKeyDown}
@@ -134,7 +134,7 @@ export function CarouselItem({ className, ...props }: React.ComponentProps<'div'
   const { orientation } = useCarousel();
   return (
     <div
-      aria-roledescription="slide"
+      aria-roledescription={t`slide`}
       className={cn(
         'min-w-0 shrink-0 grow-0 basis-full',
         orientation === 'horizontal' ? 'pl-4' : 'pt-4',

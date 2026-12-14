@@ -114,7 +114,7 @@ function ConnectorSetupCard({
     >
       <AskBody>
         <AskSection className="mt-1.5 grid gap-2">
-          <p className="truncate leading-5 text-muted-foreground" title={tool || undefined}>
+          <p className="truncate leading-5 text-muted-foreground" data-hint={tool || undefined}>
             {tool ? (
               <>
                 <Trans>

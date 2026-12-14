@@ -60,7 +60,10 @@ export function ChoiceEvidence({ context }: { context: DeclaredChoiceContext }) 
       </button>
       {open ? (
         <div className="mt-1 space-y-1 ps-[1.125rem] text-foreground/85" id={id}>
-          {context.detail ? <p className="break-words">{context.detail}</p> : null}
+          {context.detail ? (
+            // The ask's detail keeps its own line breaks: a list of facts stays a list.
+            <p className="break-words whitespace-pre-line">{context.detail}</p>
+          ) : null}
           {context.evidence.length ? (
             <ul className="space-y-0.5 text-muted-foreground">
               {context.evidence.map((line, index) => (

@@ -4,27 +4,18 @@ import { Link } from 'react-router-dom';
 import { ExternalLinkIcon, SearchIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
-import { infrastructureServiceName } from '@/lib/infrastructure-service-labels';
+import { activityHistory, activityHosts, activityStateLabel } from './infrastructure-activity-model';
 import { InfrastructureActivityRow } from './infrastructure-activity-row';
 import { InfraFilterMenu, InfraSearchField } from './infrastructure-filter-menu';
 import { InfraList } from './infrastructure-row';
 import { InfraTabActions } from './infrastructure-tab-actions';
 import { MenuRow } from './primitives/menu-row';
 import { StateView } from './primitives/state-view';
-import { t, ph } from '@lingui/core/macro';
+import { t } from '@lingui/core/macro';
 
 type ActivityFilter = 'all' | 'active' | 'failed' | 'completed';
 const activeStates = new Set(['queued', 'running']);
 const completedStates = new Set(['succeeded', 'ready']);
-const stateLabels: Record<string, string> = {
-  succeeded: t`Completed`,
-  ready: t`Completed`,
-  running: t`Running`,
-  queued: t`Queued`,
-  failed: t`Failed`,
-  cancelled: t`Cancelled`,
-  removed: t`Removed`,
-};
 const filterLabels: Record<ActivityFilter, string> = {
   all: t`All`,
   active: t`In progress`,
@@ -33,32 +24,6 @@ const filterLabels: Record<ActivityFilter, string> = {
 };
 
 const SEARCH_LABEL = t`Search actions, computers or results`;
-
-const sentence = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
-
-/** "Start vLLM": the agent's operation verbs in words, its own wording for any other. */
-function operationTitle(action: string, serviceId: string): string {
-  const name = infrastructureServiceName(serviceId);
-  switch (action) {
-    case 'install':
-      return t`Install ${ph({ label: name })}`;
-    case 'start':
-      return t`Start ${ph({ label: name })}`;
-    case 'stop':
-      return t`Stop ${ph({ label: name })}`;
-    case 'restart':
-      return t`Restart ${ph({ label: name })}`;
-    case 'update':
-    case 'upgrade':
-      return t`Update ${ph({ label: name })}`;
-    case 'remove':
-    case 'uninstall':
-      return t`Remove ${ph({ label: name })}`;
-    default:
-      return sentence(`${action.replaceAll('_', ' ')} ${name}`);
-  }
-}
-
 /** Recent operations in one timeline; host and result stay visible before opening details. */
 export function InfrastructureActivity({ data }: { data: InfrastructureInventory }) {
   const [search, setSearch] = useState('');
@@ -66,39 +31,12 @@ export function InfrastructureActivity({ data }: { data: InfrastructureInventory
   const narrowSearch = useRef<HTMLDivElement>(null);
   const searchShown = searchOpen || Boolean(search);
   const [filter, setFilter] = useState<ActivityFilter>('all');
-  const hosts = new Map(
-    data.targets.map((host) => [host.id, host.kind === 'local' ? t`Local` : host.label]),
+  const hosts = activityHosts(data);
+  const history = activityHistory(data).filter((row) =>
+    `${row.title} ${activityStateLabel(row.state)} ${hosts.get(row.target)} ${row.detail}`
+      .toLocaleLowerCase()
+      .includes(search.trim().toLocaleLowerCase()),
   );
-  const history = [
-    ...data.operations.map((operation) => ({
-      id: operation.id,
-      target: operation.target_id,
-      title: operationTitle(operation.action.toLocaleLowerCase(), operation.service_id),
-      state: operation.state,
-      time: new Date(operation.updated_at).getTime(),
-      detail: operation.error || operation.progress,
-      logs: operation.logs,
-      model: undefined,
-      operation,
-    })),
-    ...data.model_acquisitions.map((model) => ({
-      id: model.id,
-      target: model.target_id || 'local',
-      title: t`Download ${ph({ repository: model.repository })}`,
-      state: model.state,
-      time: model.updated_at * 1000,
-      detail: model.error || model.phase,
-      logs: undefined,
-      model,
-      operation: undefined,
-    })),
-  ]
-    .sort((a, b) => b.time - a.time)
-    .filter((row) =>
-      `${row.title} ${stateLabels[row.state] || row.state} ${hosts.get(row.target)} ${row.detail}`
-        .toLocaleLowerCase()
-        .includes(search.trim().toLocaleLowerCase()),
-    );
   const matchesFilter = (state: string, selected: ActivityFilter) =>
     selected === 'all' ||
     (selected === 'active'
@@ -206,7 +144,7 @@ export function InfrastructureActivity({ data }: { data: InfrastructureInventory
               key={row.target + ':' + row.id}
               row={row}
               host={hosts.get(row.target) || row.target}
-              status={stateLabels[row.state] || row.state}
+              status={activityStateLabel(row.state)}
             />
           ))}
         </InfraList>

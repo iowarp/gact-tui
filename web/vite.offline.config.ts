@@ -35,6 +35,9 @@ export default defineConfig(async () => {
     define: {
       ...base.define,
       'process.env.NODE_ENV': JSON.stringify('production'),
+      // An iife has no import.meta, and Vite would leave `{}.url`; inlined
+      // data: assets (the 3D decoders) still need a valid base to resolve against.
+      'import.meta.url': 'document.baseURI',
       'import.meta.env.VITE_CLIO_ARCHIVE_MAP_WORKER': JSON.stringify(workerChunk.code),
     },
     plugins: [

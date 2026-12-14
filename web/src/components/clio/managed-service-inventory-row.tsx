@@ -190,7 +190,7 @@ export function ManagedServiceInventoryRow({
     <DropdownMenuItem
       disabled={connection.pending || Boolean(connection.blockedReason)}
       onSelect={connection.onSelect}
-      title={connection.blockedReason}
+      data-hint={connection.blockedReason}
     >
       <MenuRow
         description={connection.blockedReason}
@@ -241,9 +241,9 @@ export function ManagedServiceInventoryRow({
       className="cursor-pointer"
       description={
         <>
-          <span title={service.description}>{status.reason ?? serviceSummary(service)}</span>
+          <span data-hint={service.description}>{status.reason ?? serviceSummary(service)}</span>
           {devices ? (
-            <span className="ml-2" title={t`The GPUs this deployment may use`}>
+            <span className="ml-2" data-hint={t`The GPUs this deployment may use`}>
               {devices}
             </span>
           ) : null}
@@ -273,7 +273,7 @@ export function ManagedServiceInventoryRow({
       icon={<ServiceGroupIcon category={service.category} />}
       meta={
         port ? (
-          <span className="text-muted-foreground" title={t`Port ${port}`}>
+          <span className="text-muted-foreground" data-hint={t`Port ${port}`}>
             {t`port ${port}`}
           </span>
         ) : undefined

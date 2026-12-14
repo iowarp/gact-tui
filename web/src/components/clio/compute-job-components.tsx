@@ -1,13 +1,13 @@
 import type { ComputeJob, ComputeJobResultItem } from '@clio/core/v3';
-import { t } from '@lingui/core/macro';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { plural, t } from '@lingui/core/macro';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  CircleDashedIcon,
   DownloadIcon,
   ExternalLinkIcon,
   FolderOpenIcon,
   Loader2Icon,
   SquareIcon,
-  XIcon,
 } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -22,18 +22,24 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { JobCard } from '@/components/clio/job-card';
+import { ClockedTime, JobCard } from '@/components/clio/job-card';
 import { RunProgressBar, RunStatusMark } from '@/components/clio/run-list-row';
 import { KeyValueGrid, type KeyValueItem } from '@/components/clio/primitives/key-value-grid';
 import { useRepository } from '@/hooks/use-repository';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import {
   computeJobRunState,
   computeJobStateLabel,
+  effectiveComputeJobState,
   formatChargedUnits,
+  formatComputeJobStep,
   formatJobTimeUsage,
   isComputeJobActive,
+  isComputeJobUnchecked,
 } from '@/lib/compute-job-helpers';
+import { CloseIcon, HelpIcon } from '@/lib/icon-vocabulary';
 import { readJob } from '@/lib/job-snapshot';
+import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
 
 function conversationHref(job: ComputeJob): string | null {
@@ -119,22 +125,30 @@ export function StopComputeJobButton({
 
 export function ComputeJobRow({
   job,
+  displayLabel,
+  statusOverride,
   selected = false,
   showSite = true,
   showConversation = true,
   onSelect,
 }: {
   job: ComputeJob;
+  displayLabel?: string;
+  statusOverride?: string;
   selected?: boolean;
   showSite?: boolean;
   showConversation?: boolean;
   onSelect: (job: ComputeJob) => void;
 }) {
-  const runState = computeJobRunState(job.state);
-  const stateLabel = computeJobStateLabel(job.state);
+  const effectiveState = effectiveComputeJobState(job);
+  const runState = computeJobRunState(effectiveState);
+  const stateLabel = statusOverride ?? computeJobStateLabel(effectiveState);
   const timeUsage = formatJobTimeUsage(job.time_used_s, job.time_limit_s);
   const units = formatChargedUnits(job.charged_units, job.charged_unit_label);
   const active = isComputeJobActive(job);
+  const unchecked = isComputeJobUnchecked(job);
+  const stepText = formatComputeJobStep(job.step, job);
+  const label = displayLabel ?? job.label;
 
   return (
     <div
@@ -153,16 +167,26 @@ export function ComputeJobRow({
       tabIndex={0}
     >
       <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-        <RunStatusMark cancelRequested={false} className="size-3.5 shrink-0" row={{ state: runState }} />
+        {unchecked ? (
+          <HelpIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+        ) : effectiveState === 'not_submitted' ? (
+          <CircleDashedIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+        ) : (
+          <RunStatusMark
+            cancelRequested={false}
+            className="size-3.5 shrink-0"
+            row={{ state: runState, jobOutcome: job.outcome ?? undefined }}
+          />
+        )}
         <span className="min-w-0 flex-1 truncate text-ui font-medium text-foreground">
-          {job.label}
+          {label}
         </span>
         <span
           className={cn(
             'shrink-0 text-meta font-medium',
             active
               ? 'text-accent-foreground'
-              : job.state === 'failed' || job.state === 'timed_out'
+              : effectiveState === 'failed' || effectiveState === 'timed_out'
                 ? 'text-destructive-text'
                 : 'text-muted-foreground',
           )}
@@ -173,6 +197,11 @@ export function ComputeJobRow({
       </div>
 
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 pl-6 text-caption text-muted-foreground">
+        {job.job_id ? (
+          <span className="font-mono tabular-nums">#{job.job_id}</span>
+        ) : effectiveState !== 'not_submitted' ? (
+          <span>{t`Not submitted`}</span>
+        ) : null}
         {showSite && job.site_label ? (
           <span className="truncate">{job.site_label}</span>
         ) : null}
@@ -183,9 +212,10 @@ export function ComputeJobRow({
         {units ? <span className="tabular-nums">{units}</span> : null}
         {job.results.length > 0 ? (
           <span>
-            {job.results.length === 1
-              ? t`1 result`
-              : t`${job.results.length} results`}
+            {plural(job.results.length, {
+              one: '# output file',
+              other: '# output files',
+            })}
           </span>
         ) : null}
       </div>
@@ -196,12 +226,12 @@ export function ComputeJobRow({
           <span className="text-caption text-muted-foreground tabular-nums">
             {job.progress.percent}%
           </span>
-          {job.step ? (
-            <span className="min-w-0 truncate text-caption text-muted-foreground">{job.step}</span>
+          {stepText ? (
+            <span className="min-w-0 truncate text-caption text-muted-foreground">{stepText}</span>
           ) : null}
         </div>
-      ) : job.step ? (
-        <div className="truncate pl-6 text-caption text-muted-foreground">{job.step}</div>
+      ) : stepText ? (
+        <div className="truncate pl-6 text-caption text-muted-foreground">{stepText}</div>
       ) : null}
     </div>
   );
@@ -209,17 +239,49 @@ export function ComputeJobRow({
 
 export function ComputeJobDetail({
   job,
+  displayLabel,
   onClose,
 }: {
   job: ComputeJob;
+  displayLabel?: string;
   onClose?: () => void;
 }) {
   const repository = useRepository();
+  const { settings } = useConnectionSettings();
   const [pulledResult, setPulledResult] = useState<{
     label: string;
     content: string;
   } | null>(null);
   const [pullError, setPullError] = useState<string | null>(null);
+
+  const jobLogQuery = useQuery({
+    queryKey: queryKeys.key(
+      'run-log',
+      settings.endpoint,
+      'compute-job-log',
+      job.operation_id,
+      job.job_id ?? '',
+      job.log ?? '',
+    ),
+    enabled: Boolean(job.log),
+    queryFn: async ({ signal }) => {
+      const response = await repository.pullComputeJobResults(
+        job.operation_id,
+        {
+          site: job.site_id || undefined,
+          path: job.log || undefined,
+          job_id: job.job_id || undefined,
+          handle: job.handle || undefined,
+        },
+        signal,
+      );
+      if (typeof response.content === 'string') return response.content;
+      const structured = response.structured;
+      if (structured && typeof structured.text === 'string') return structured.text;
+      throw new Error(t`The job log could not be read.`);
+    },
+    retry: false,
+  });
 
   const pullMutation = useMutation({
     mutationFn: (item: ComputeJobResultItem) =>
@@ -243,15 +305,62 @@ export function ComputeJobDetail({
 
   const snapshot = job.snapshot ? readJob(job.snapshot) : null;
   const href = conversationHref(job);
+  const effectiveState = effectiveComputeJobState(job);
   const timeUsage = formatJobTimeUsage(job.time_used_s, job.time_limit_s);
   const units = formatChargedUnits(job.charged_units, job.charged_unit_label);
+  const stepText = formatComputeJobStep(job.step, job);
+  const siteLabel = job.site_label || job.site_id || undefined;
+  const clocks = job.clocks ?? snapshot?.clocks ?? null;
+  const schedulerState = job.native_state ?? snapshot?.native_state ?? null;
+  const jarvisState = job.jarvis_state ?? snapshot?.jarvis_state ?? null;
 
   const facts: KeyValueItem[] = [
-    { label: t`State`, value: computeJobStateLabel(job.state) },
+    { label: t`State`, value: computeJobStateLabel(effectiveState) },
+    ...(schedulerState ? [{ label: t`Scheduler state`, value: schedulerState, mono: true }] : []),
+    ...(jarvisState ? [{ label: t`JARVIS state`, value: jarvisState }] : []),
+    ...(job.job_id ? [{ label: t`Job`, value: `#${job.job_id}`, mono: true }] : []),
     ...(job.site_label ? [{ label: t`Site`, value: job.site_label }] : []),
     ...(job.scheduler ? [{ label: t`Scheduler`, value: job.scheduler }] : []),
     ...(job.partition ? [{ label: t`Queue`, value: job.partition }] : []),
     ...(job.account ? [{ label: t`Account`, value: job.account }] : []),
+    ...(job.submitted_at
+      ? [
+          {
+            label: t`Submitted`,
+            value: (
+              <ClockedTime
+                clock={clocks?.submitted_at}
+                iso={job.submitted_at}
+                siteLabel={siteLabel}
+              />
+            ),
+          },
+        ]
+      : []),
+    ...(job.started_at
+      ? [
+          {
+            label: t`Started`,
+            value: (
+              <ClockedTime
+                clock={clocks?.started_at}
+                iso={job.started_at}
+                siteLabel={siteLabel}
+              />
+            ),
+          },
+        ]
+      : []),
+    ...(job.ended_at
+      ? [
+          {
+            label: t`Ended`,
+            value: (
+              <ClockedTime clock={clocks?.ended_at} iso={job.ended_at} siteLabel={siteLabel} />
+            ),
+          },
+        ]
+      : []),
     ...(timeUsage ? [{ label: t`Time`, value: timeUsage }] : []),
     ...(units ? [{ label: t`Charged units`, value: units }] : []),
   ];
@@ -261,17 +370,21 @@ export function ComputeJobDetail({
       <div className="flex items-start justify-between gap-2 pb-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <RunStatusMark
-              cancelRequested={false}
-              className="size-4 shrink-0"
-              row={{ state: computeJobRunState(job.state) }}
-            />
+            {isComputeJobUnchecked(job) ? (
+              <HelpIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+            ) : (
+              <RunStatusMark
+                cancelRequested={false}
+                className="size-4 shrink-0"
+                row={{ state: computeJobRunState(effectiveState) }}
+              />
+            )}
             <h2 className="truncate font-heading text-h2 font-semibold text-foreground">
-              {job.label}
+              {displayLabel ?? job.label}
             </h2>
           </div>
-          {job.step ? (
-            <p className="mt-1 text-caption text-muted-foreground">{job.step}</p>
+          {stepText ? (
+            <p className="mt-1 text-caption text-muted-foreground">{stepText}</p>
           ) : null}
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -293,7 +406,7 @@ export function ComputeJobDetail({
               type="button"
               variant="ghost"
             >
-              <XIcon aria-hidden="true" className="size-4" />
+              <CloseIcon aria-hidden="true" className="size-4" />
             </Button>
           ) : null}
         </div>
@@ -308,6 +421,39 @@ export function ComputeJobDetail({
       <div className="mb-4">
         <KeyValueGrid items={facts} />
       </div>
+
+      {job.log ? (
+        <section className="mb-4 grid gap-2" data-slot="compute-job-log">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-heading text-h3 font-semibold text-foreground">{t`Log`}</h3>
+            {jobLogQuery.isError ? (
+              <Button
+                className="cursor-pointer"
+                disabled={jobLogQuery.isFetching}
+                onClick={() => void jobLogQuery.refetch()}
+                size="xs"
+                type="button"
+                variant="ghost"
+              >
+                {t`Retry`}
+              </Button>
+            ) : null}
+          </div>
+          {jobLogQuery.isPending ? (
+            <p className="text-caption text-muted-foreground">{t`Reading the log`}</p>
+          ) : jobLogQuery.isError ? (
+            <p className="text-caption text-destructive-text">
+              {t`The log could not be read: ${jobLogQuery.error.message}`}
+            </p>
+          ) : jobLogQuery.data?.trim() ? (
+            <pre className="clio-scrollbar max-h-72 overflow-auto rounded-md border bg-muted/40 p-3 font-mono text-caption whitespace-pre-wrap wrap-anywhere text-foreground">
+              {jobLogQuery.data}
+            </pre>
+          ) : (
+            <p className="text-caption text-muted-foreground">{t`No output recorded`}</p>
+          )}
+        </section>
+      ) : null}
 
       <section className="grid gap-2">
         <h3 className="font-heading text-h3 font-semibold text-foreground">{t`Results`}</h3>

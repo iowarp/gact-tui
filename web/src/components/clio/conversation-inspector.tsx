@@ -122,7 +122,7 @@ function PreviewMessage({ message, copied }: { message: Message; copied?: boolea
         <span>{message.role === 'user' ? t`You` : vocab.agent}</span>
         {copied ? <span>{t`Copied`}</span> : null}
       </div>
-      <div className="line-clamp-2 leading-5 [&_p]:my-0 [&_pre]:hidden" title={text}>
+      <div className="line-clamp-2 leading-5 [&_p]:my-0 [&_pre]:hidden">
         <MarkdownText mode="static">{text}</MarkdownText>
       </div>
     </div>

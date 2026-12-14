@@ -168,7 +168,7 @@ const CommandOption = memo(function CommandOption({
       onMouseDown={keepFocus}
       onMouseEnter={() => onHover(commandKey(command))}
       role="option"
-      title={summary ? `${command.id}\n${summary}` : command.id}
+      data-hint={summary ? `${command.id}\n${summary}` : command.id}
     >
       <span
         className={cn(

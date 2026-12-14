@@ -42,7 +42,7 @@ export function settingsSearchRows(): readonly SettingsSearchRow[] {
     },
     { label: t`Hide dot files and folders`, section: 'general', keywords: 'hidden dotfiles files' },
     {
-      label: t`Start tutorials automatically on first visit`,
+      label: t`Offer a tutorial on first visit`,
       section: 'school',
       keywords: 'school tour tutorial onboarding walkthrough introduction help',
     },

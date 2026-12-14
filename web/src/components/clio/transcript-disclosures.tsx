@@ -1,5 +1,8 @@
 import { useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
-import { TranscriptDisclosureContext } from './transcript-disclosure-context';
+import {
+  TranscriptDisclosureContext,
+  type TranscriptActivityReveal,
+} from './transcript-disclosure-context';
 
 type TranscriptDisclosuresProps = { children: ReactNode; sessionId?: string };
 
@@ -19,25 +22,63 @@ export function TranscriptDisclosures({ children, sessionId }: TranscriptDisclos
   );
 }
 
-type SessionChoices = { sessionId?: string; choices: ReadonlyMap<string, boolean> };
+type SessionChoices = {
+  sessionId?: string;
+  choices: ReadonlyMap<string, boolean>;
+  choiceSeqs: ReadonlyMap<string, number>;
+  seq: number;
+  activityReveal: TranscriptActivityReveal | null;
+};
+
+function emptyChoices(sessionId?: string): SessionChoices {
+  return {
+    sessionId,
+    choices: new Map(),
+    choiceSeqs: new Map(),
+    seq: 0,
+    activityReveal: null,
+  };
+}
 
 function SessionDisclosures({ children, sessionId }: TranscriptDisclosuresProps) {
-  const [state, setState] = useState<SessionChoices>(() => ({ sessionId, choices: new Map() }));
+  const [state, setState] = useState<SessionChoices>(() => emptyChoices(sessionId));
   let current = state;
   if (state.sessionId !== sessionId) {
-    current = { sessionId, choices: new Map() };
+    current = emptyChoices(sessionId);
     setState(current);
   }
-  const { choices } = current;
+  const { choices, choiceSeqs, activityReveal } = current;
   const setOpen = useCallback((id: string, open: boolean) => {
-    setState((current) => {
-      if (current.choices.get(id) === open) return current;
-      const next = new Map(current.choices);
+    setState((prev) => {
+      if (prev.choices.get(id) === open && prev.choiceSeqs.get(id) === prev.seq) return prev;
+      const next = new Map(prev.choices);
       next.set(id, open);
-      return { sessionId: current.sessionId, choices: next };
+      const nextSeqs = new Map(prev.choiceSeqs);
+      nextSeqs.set(id, prev.seq);
+      return { ...prev, choices: next, choiceSeqs: nextSeqs };
     });
   }, []);
-  const value = useMemo(() => ({ sessionId, choices, setOpen }), [sessionId, choices, setOpen]);
+  const revealActivity = useCallback((reveal: Omit<TranscriptActivityReveal, 'seq'>) => {
+    setState((prev) => {
+      const seq = prev.seq + 1;
+      return { ...prev, seq, activityReveal: { ...reveal, seq } };
+    });
+  }, []);
+  const clearActivityReveal = useCallback(() => {
+    setState((prev) => (prev.activityReveal === null ? prev : { ...prev, activityReveal: null }));
+  }, []);
+  const value = useMemo(
+    () => ({
+      sessionId,
+      choices,
+      choiceSeqs,
+      activityReveal,
+      setOpen,
+      revealActivity,
+      clearActivityReveal,
+    }),
+    [sessionId, choices, choiceSeqs, activityReveal, setOpen, revealActivity, clearActivityReveal],
+  );
   return (
     <TranscriptDisclosureContext.Provider value={value}>
       {children}

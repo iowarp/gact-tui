@@ -5,7 +5,7 @@ import {
   CircleIcon,
   MinusIcon,
   TriangleAlertIcon,
-  XIcon,
+  CircleAlertIcon,
 } from 'lucide-react';
 import { useNow } from '@/hooks/use-now';
 import {
@@ -43,7 +43,7 @@ const STATE_LABELS: Record<DeployStageState, string> = {
 function StageIcon({ state }: { state: DeployStageState }) {
   if (state === 'running') return <Spinner aria-hidden="true" className="size-3" />;
   if (state === 'done') return <CheckIcon aria-hidden="true" className="size-3" />;
-  if (state === 'failed') return <XIcon aria-hidden="true" className="size-3" />;
+  if (state === 'failed') return <CircleAlertIcon aria-hidden="true" className="size-3" />;
   if (state === 'cancelled') return <BanIcon aria-hidden="true" className="size-3" />;
   if (state === 'skipped') return <MinusIcon aria-hidden="true" className="size-3" />;
   return <CircleIcon aria-hidden="true" className="size-2" />;
@@ -109,13 +109,9 @@ export function DeployStageList({ progress }: { progress: DeployProgress }) {
               </span>
             </TimelineHeader>
             {stage.detail && (stage.state === 'running' || stage.state === 'done') ? (
-              <TimelineContent className="truncate text-xs" title={stage.detail}>
-                {stage.detail}
-              </TimelineContent>
+              <TimelineContent className="truncate text-xs">{stage.detail}</TimelineContent>
             ) : stage.state === 'skipped' && stage.skipReason ? (
-              <TimelineContent className="truncate text-xs" title={stage.skipReason}>
-                {stage.skipReason}
-              </TimelineContent>
+              <TimelineContent className="truncate text-xs">{stage.skipReason}</TimelineContent>
             ) : null}
           </TimelineItem>
         );

@@ -17,8 +17,7 @@ import { t } from '@lingui/core/macro';
 
 /**
  * Catalog FUNCTIONS the kernel renderer implements — split out of
- * `kernel-catalog.tsx` (which owns the JSX component implementations) purely
- * for file size (the 800-line CI ratchet, `scripts/check_frontend_file_size.mjs`).
+ * `kernel-catalog.tsx`, which owns the JSX component implementations.
  */
 
 const openArtifactFunction = createFunctionImplementation(

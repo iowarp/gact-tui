@@ -187,7 +187,7 @@ export function SourcesList({
               size="row"
               title={
                 <span
-                  title={
+                  data-hint={
                     sources.error
                       ? connectedSourceErrorMessage(sources.error).replace(
                           / Try again in a moment\.$/u,
@@ -306,7 +306,7 @@ const ConnectedSourceRow = memo(function ConnectedSourceRow({
   const status = sourceStatus(source);
   const parts = sourceSublineParts(source);
   return (
-    <div role="listitem" title={[source.label, ...parts, status.label].join(', ')}>
+    <div role="listitem" data-hint={[source.label, ...parts, status.label].join(', ')}>
       <ListRow
         actions={
           <span
@@ -470,7 +470,7 @@ function UploadRow({
                   : sentenceCase(resource.state),
           };
   return (
-    <div role="listitem" title={`${name}, ${parts.join(', ')}`}>
+    <div role="listitem" data-hint={`${name}, ${parts.join(', ')}`}>
       <ListRow
         actions={null}
         actionsWidth={SOURCE_ACTIONS_WIDTH}

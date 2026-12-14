@@ -92,7 +92,7 @@ function Place({
   return (
     <span
       className={cn('inline-flex min-w-0 items-center gap-1.5', fixed && 'max-w-[40%] shrink-0')}
-      title={title ?? children}
+      data-hint={title ?? children}
     >
       {icon ? (
         <span aria-hidden="true" className="shrink-0 text-muted-foreground [&_svg]:size-3.5">
@@ -393,7 +393,7 @@ function PermissionEditPreview({ change }: { change: PermissionEditChange }) {
         {removed.truncated ? <div className="px-1.5 text-muted-foreground">…</div> : null}
         {added.lines.map((line, index) => (
           <div
-            className="rounded-xs bg-emerald-500/10 px-1.5 py-0.5 text-foreground [overflow-wrap:anywhere]"
+            className="rounded-xs bg-success/10 px-1.5 py-0.5 text-foreground [overflow-wrap:anywhere]"
             key={`new-${index}`}
           >
             <span aria-hidden="true" className="mr-1.5 select-none opacity-75">

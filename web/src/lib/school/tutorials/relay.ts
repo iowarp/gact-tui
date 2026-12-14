@@ -8,7 +8,7 @@ const getSteps = localizedSteps<Step>(() => [
     id: 'intro',
     anchor: 'remote-tools',
     title: t`Reach tools on another machine`,
-    body: t`Remote MCP servers expose tools running on a lab server, cluster login node, or relay gateway over HTTPS.`,
+    body: t`Remote MCP servers expose tools running on a lab server, cluster login node, or remote gateway over HTTPS.`,
   },
   {
     id: 'open-add',

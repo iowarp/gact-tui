@@ -96,7 +96,7 @@ export function ScriptRunBody({
   ];
   const shownPaths = new Set(shown.map((block) => block.path ?? block.text?.trim()));
   return (
-    <TooltipProvider delayDuration={200}>
+    <TooltipProvider>
       <div className="grid min-w-0 gap-2.5" data-slot="script-run-body">
         {script?.text ? <ScriptSource block={script} onOpen={full ? undefined : onOpen} full={full} /> : null}
         {taskLink ? (
@@ -165,7 +165,7 @@ function ShownToModel({ blocks }: { blocks: readonly ToolPresentationBlock[] }) 
             {others.map((block) => {
               const path = block.path ?? block.text?.trim() ?? '';
               return (
-                <li key={block.id} className="flex min-w-0 items-center gap-1.5" title={path}>
+                <li key={block.id} className="flex min-w-0 items-center gap-1.5" data-hint={path}>
                   <FileIcon
                     aria-hidden="true"
                     className="size-3.5 shrink-0 text-muted-foreground"
@@ -386,7 +386,7 @@ function PrintedOutput({
                   <span
                     key={`${image.path}-${at}`}
                     className="inline-flex min-w-0 items-center gap-1.5"
-                    title={image.path}
+                    data-hint={image.path}
                   >
                     <ImageIcon
                       aria-hidden="true"

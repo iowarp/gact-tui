@@ -61,7 +61,7 @@ export function NDPOrganizationFilter({
           aria-expanded={open}
           className={cn(
             sourceInputClass,
-            'inline-flex max-w-full items-center gap-2 border bg-background text-left outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
+            'inline-flex max-w-full items-center gap-2 border border-input bg-transparent text-left transition-colors outline-none hover:bg-input/20 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30 dark:hover:bg-input/50',
           )}
         >
           <span className="truncate">{value?.id || t`All organizations`}</span>

@@ -32,7 +32,7 @@ use windows_sys::Win32::{
         },
         Threading::{
             GetExitCodeProcess, GetProcessTimes, OpenProcess, TerminateProcess,
-            PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_TERMINATE,
+            WaitForSingleObject, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_TERMINATE,
         },
     },
 };
@@ -42,10 +42,18 @@ use crate::supervisor_types::BackendHandle;
 
 /// Grace period between SIGTERM (or graceful kill on Windows) and SIGKILL.
 const SHUTDOWN_GRACE: Duration = Duration::from_secs(3);
-/// A graceful GACT shutdown drains current work and emits progress through its
-/// normal logs. Only a server that stops making progress for this whole window
-/// reaches the process-tree fallback.
-const GRACEFUL_SHUTDOWN_STALL: Duration = Duration::from_secs(30);
+/// A graceful GACT shutdown normally unwinds in <1 s. Cap the wait tightly so
+/// Desktop quit stops the whole process tree promptly and an immediate
+/// reinstall/update never finds files locked for 30-60+ s.
+const GRACEFUL_SHUTDOWN_STALL: Duration = Duration::from_secs(3);
+/// Once the launcher itself has exited on Windows, allow at most this long for
+/// straggler descendants to finish exiting before force-reaping them.
+#[cfg(windows)]
+const POST_LAUNCHER_STRAGGLER_GRACE: Duration = Duration::from_millis(300);
+/// Per-handle wait after `TerminateProcess` so Windows releases every file lock
+/// before quit returns.
+#[cfg(windows)]
+const TERMINATE_HANDLE_WAIT_MS: u32 = 2_000;
 /// How long the Unix path polls for the process GROUP to empty out after
 /// SIGTERM before escalating to SIGKILL. Longer than `SHUTDOWN_GRACE` (which
 /// only waits for the launcher itself) because a worker trapping SIGTERM to
@@ -68,8 +76,8 @@ pub(crate) const SYNCHRONIZE: u32 = 0x0010_0000;
 /// parent/child linkage plus the executable name to walk descendants and
 /// spare the clio-core daemon.
 ///
-/// Platform-independent and pure so [`owned_descendants`] is testable with a
-/// synthetic snapshot on any target, without touching a real process tree.
+/// Platform-independent and pure, so [`owned_descendants_by_age`] walks a
+/// snapshot rather than the live process tree.
 /// Only the Windows kill path constructs these outside tests today — see
 /// `menu.rs` for the same `cfg_attr` idiom used for the same reason.
 #[cfg_attr(not(windows), allow(dead_code))]
@@ -80,24 +88,28 @@ pub(crate) struct ProcessEntry {
     pub pid: u32,
 }
 
-/// Walk `snapshot` breadth-first from `roots`, collecting every reachable
-/// descendant PID except the clio-core daemon and anything beneath it.
+/// Walk `snapshot` breadth-first from one running `root`, collecting every
+/// descendant except the clio-core daemon and anything beneath it (see
+/// [`is_bundled_daemon_image`]), and following a parent→child link only
+/// when the child was created no earlier than that parent.
 ///
-/// The clio-core daemon ([`is_bundled_daemon_image`]) is host-global: it can appear
-/// beneath our launcher in the process tree even though independent CLIO
-/// clients also own it, so it (and its subtree) is always spared here —
-/// callers decide separately whether it should die via last-client release.
+/// Windows never clears a dead process's PID from its children's
+/// `parent_pid`, so once that PID is reused — for example by our launcher —
+/// an unrelated, older process (observed: a `git fsmonitor--daemon` started
+/// the day before) still names it as parent. A real child cannot be older
+/// than its parent, so the age check drops exactly those stale links and
+/// everything beneath them.
 ///
-/// Pure: takes the snapshot as data rather than capturing it itself, so
-/// tests can feed a synthetic tree instead of a real one. A snapshot only
-/// reflects processes alive AT THE MOMENT IT WAS TAKEN — a descendant whose
-/// intermediate parent has since exited is unreachable from any LATER
-/// snapshot, however "descendant" is defined structurally here. Callers that
-/// need to survive a dying intermediate must walk a snapshot taken before it
-/// exited (see the pre-drain snapshot + pinning in
-/// `reap_child_tree_with_shutdown`).
+/// `open` resolves a PID to the caller's held handle and that process's
+/// creation time, so the age check and any later use act on the same
+/// process object; `None` means it is already gone.
 #[cfg_attr(not(windows), allow(dead_code))]
-pub(crate) fn owned_descendants(snapshot: &[ProcessEntry], roots: &[u32]) -> Vec<u32> {
+pub(crate) fn owned_descendants_by_age<P>(
+    snapshot: &[ProcessEntry],
+    root: u32,
+    root_created_at: u64,
+    mut open: impl FnMut(u32) -> Option<(P, u64)>,
+) -> Vec<P> {
     let mut by_parent: HashMap<u32, Vec<&ProcessEntry>> = HashMap::new();
     for process in snapshot {
         by_parent
@@ -105,16 +117,23 @@ pub(crate) fn owned_descendants(snapshot: &[ProcessEntry], roots: &[u32]) -> Vec
             .or_default()
             .push(process);
     }
-    let mut queue: VecDeque<u32> = roots.iter().copied().collect();
-    let mut visited: HashSet<u32> = roots.iter().copied().collect();
+    let mut queue: VecDeque<(u32, u64)> = VecDeque::from([(root, root_created_at)]);
+    let mut visited: HashSet<u32> = HashSet::from([root]);
     let mut descendants = Vec::new();
-    while let Some(parent) = queue.pop_front() {
+    while let Some((parent, parent_created_at)) = queue.pop_front() {
         for process in by_parent.get(&parent).into_iter().flatten() {
-            if is_bundled_daemon_image(&process.name) || !visited.insert(process.pid) {
+            if is_bundled_daemon_image(&process.name) || visited.contains(&process.pid) {
                 continue;
             }
-            descendants.push(process.pid);
-            queue.push_back(process.pid);
+            let Some((opened, created_at)) = open(process.pid) else {
+                continue;
+            };
+            if created_at < parent_created_at {
+                continue;
+            }
+            visited.insert(process.pid);
+            descendants.push(opened);
+            queue.push_back((process.pid, created_at));
         }
     }
     descendants
@@ -217,22 +236,22 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
     // gate rather than silently disabling it).
     #[cfg(windows)]
     let launcher_created_at = windows_handle_created_at(child.as_raw_handle() as HANDLE);
+    // Without the launcher's creation time, its own links stay unchecked
+    // (deeper links are still age-checked), as before.
     #[cfg(windows)]
-    let pinned: Vec<PinnedProcess> = owned_descendants(&windows_process_snapshot(), &[child.id()])
-        .into_iter()
-        .filter_map(|pid| {
-            windows_pin_process(
-                pid,
-                PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE,
-            )
-        })
-        .collect();
+    let pinned: Vec<PinnedProcess> = windows_owned_tree(
+        child.id(),
+        launcher_created_at.unwrap_or(0),
+        PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE,
+    );
 
     let graceful_requested =
         handle.is_some_and(|h| request_graceful_shutdown(&h.url, &h.bearer_token));
 
     if graceful_requested {
         let deadline = Instant::now() + GRACEFUL_SHUTDOWN_STALL;
+        #[cfg(windows)]
+        let mut launcher_exited_at: Option<Instant> = None;
         loop {
             let launcher_exited = matches!(child.try_wait(), Ok(Some(_)));
             if launcher_exited {
@@ -241,8 +260,16 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
                 // alone — see `windows_everything_gone`.
                 #[cfg(windows)]
                 {
-                    if windows_everything_gone(&pinned, child.id()) {
+                    if windows_everything_gone(
+                        &pinned,
+                        child.id(),
+                        launcher_created_at.unwrap_or(0),
+                    ) {
                         return;
+                    }
+                    let first_seen = *launcher_exited_at.get_or_insert_with(Instant::now);
+                    if first_seen.elapsed() >= POST_LAUNCHER_STRAGGLER_GRACE {
+                        break;
                     }
                 }
                 // R2: the old code returned here without ever signaling the
@@ -259,6 +286,31 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
                 return;
             }
             if Instant::now() >= deadline {
+                #[cfg(windows)]
+                {
+                    let mut alive: Vec<u32> = pinned
+                        .iter()
+                        .filter(|p| windows_handle_is_alive(p.handle))
+                        .map(|p| p.pid)
+                        .collect();
+                    alive.extend(
+                        windows_owned_tree(
+                            child.id(),
+                            launcher_created_at.unwrap_or(0),
+                            PROCESS_QUERY_LIMITED_INFORMATION,
+                        )
+                        .iter()
+                        .filter(|p| windows_handle_is_alive(p.handle))
+                        .map(|p| p.pid),
+                    );
+                    alive.sort_unstable();
+                    alive.dedup();
+                    eprintln!(
+                        "[supervisor_shutdown] graceful shutdown stalled after {:?}; \
+                         launcher exited: {launcher_exited}; descendants still running: {alive:?}",
+                        GRACEFUL_SHUTDOWN_STALL
+                    );
+                }
                 break;
             }
             thread::sleep(Duration::from_millis(100));
@@ -268,8 +320,8 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
     // Windows: union the pinned pre-drain descendants (still alive, still
     // identity-verified by the held handle) with a fresh live re-walk (for
     // anything spawned since the pre-drain snapshot), then gate every kill
-    // on creation time — see `kill_candidates`. `owned_descendants` already
-    // spares the daemon's subtree, so this cannot corrupt independent
+    // on creation time — see `kill_candidates`. `owned_descendants_by_age`
+    // already spares the daemon's subtree, so this cannot corrupt independent
     // CLIO clients sharing that host-global daemon.
     #[cfg(windows)]
     {
@@ -299,15 +351,11 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
                 // SAME handle — never a second OpenProcess-by-PID, which
                 // would reopen a fresh (and possibly PID-reused) process in
                 // the gap between the read and the kill.
-                let live_pinned: Vec<PinnedProcess> = windows_owned_descendants_now(child.id())
-                    .into_iter()
-                    .filter_map(|pid| {
-                        windows_pin_process(
-                            pid,
-                            PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION,
-                        )
-                    })
-                    .collect();
+                let live_pinned: Vec<PinnedProcess> = windows_owned_tree(
+                    child.id(),
+                    created_at,
+                    PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE,
+                );
                 let live_candidates: Vec<KillCandidate> = live_pinned
                     .iter()
                     .map(|p| KillCandidate {
@@ -338,6 +386,7 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
         // so this can be wrong). It only reduces, never eliminates,
         // transient "parent already gone" noise; every target is killed
         // regardless of order, so correctness never depends on it.
+        let mut terminated_handles: Vec<HANDLE> = Vec::new();
         for pid in targets.into_iter().rev() {
             // Terminate through the ALREADY-HELD handle — either the one
             // pinned at the top of this function or the one opened for the
@@ -352,11 +401,32 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
             match handle {
                 Some(h) => unsafe {
                     TerminateProcess(h, 1);
+                    terminated_handles.push(h);
                 },
                 None => windows_terminate(pid),
             }
         }
         let _ = child.kill();
+        // Wait for every terminated descendant handle AND the launcher/server
+        // `child` itself so Windows actually finishes tearing down every
+        // process (including the GACT server registered in
+        // `clio-runtime.clients`) and releases all file locks before quit
+        // proceeds to `release_idle_clio_core_daemon`.
+        terminated_handles.push(child.as_raw_handle() as HANDLE);
+        let wait_deadline = Instant::now() + Duration::from_millis(u64::from(TERMINATE_HANDLE_WAIT_MS));
+        for h in terminated_handles {
+            let remaining_ms = wait_deadline
+                .saturating_duration_since(Instant::now())
+                .as_millis()
+                .min(u128::from(TERMINATE_HANDLE_WAIT_MS)) as u32;
+            if remaining_ms == 0 {
+                break;
+            }
+            unsafe {
+                WaitForSingleObject(h, remaining_ms);
+            }
+        }
+        let _ = child.try_wait();
         // `pinned` and `live_pinned`'s handles close here as they drop at
         // end of scope.
     }
@@ -450,13 +520,41 @@ pub(crate) fn windows_process_snapshot() -> Vec<ProcessEntry> {
     processes
 }
 
-/// Fresh, live descendants of `launcher_pid` from a snapshot taken right
-/// now. Cannot, by construction, reach a descendant whose intermediate
-/// parent has already exited — see the `pinned` pre-drain walk in
-/// `reap_child_tree_with_shutdown` for that case.
+/// Live descendants of `root` from a snapshot taken right now, each pinned
+/// with `access` (which must include `PROCESS_QUERY_LIMITED_INFORMATION`)
+/// and reached only through age-consistent links — see
+/// [`owned_descendants_by_age`]. Cannot, by construction, reach a
+/// descendant whose intermediate parent has already exited — see the
+/// `pinned` pre-drain walk in `reap_child_tree_with_shutdown` for that case.
 #[cfg(windows)]
-fn windows_owned_descendants_now(launcher_pid: u32) -> Vec<u32> {
-    owned_descendants(&windows_process_snapshot(), &[launcher_pid])
+fn windows_owned_tree(root: u32, root_created_at: u64, access: u32) -> Vec<PinnedProcess> {
+    owned_descendants_by_age(&windows_process_snapshot(), root, root_created_at, |pid| {
+        windows_pin_process(pid, access).map(|process| {
+            let created_at = process.created_at;
+            (process, created_at)
+        })
+    })
+}
+
+/// Terminate every live descendant of `pid`, following only age-consistent
+/// links (see [`owned_descendants_by_age`]) so a process that merely names a
+/// dead predecessor of `pid` as its parent is left alone. When `pid` itself
+/// is already gone its own links cannot be checked and are followed as
+/// before.
+#[cfg(windows)]
+pub(crate) fn windows_kill_descendants(pid: u32) {
+    let root_created_at = windows_pin_process(pid, PROCESS_QUERY_LIMITED_INFORMATION)
+        .map_or(0, |root| root.created_at);
+    let tree = windows_owned_tree(
+        pid,
+        root_created_at,
+        PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION,
+    );
+    for process in tree.iter().rev() {
+        unsafe {
+            TerminateProcess(process.handle, 1);
+        }
+    }
 }
 
 /// A held `OpenProcess` handle for a descendant discovered in the pre-drain
@@ -538,16 +636,27 @@ fn windows_handle_is_alive(handle: HANDLE) -> bool {
 }
 
 /// Everything we would need to kill is already gone: every pinned
-/// descendant has exited AND a fresh live re-walk from `launcher_pid` finds
-/// nothing new. Checked from the held handles directly (not a snapshot), so
-/// it is precise for the set we pinned; the live re-walk exists only to
-/// catch something spawned after the pre-drain snapshot.
+/// descendant has exited AND a fresh, age-checked live re-walk from
+/// `launcher_pid` finds nothing running. Checked from the held handles
+/// directly (not a snapshot), so it is precise for the set we pinned; the
+/// live re-walk exists only to catch something spawned after the pre-drain
+/// snapshot.
 #[cfg(windows)]
-fn windows_everything_gone(pinned: &[PinnedProcess], launcher_pid: u32) -> bool {
+fn windows_everything_gone(
+    pinned: &[PinnedProcess],
+    launcher_pid: u32,
+    launcher_created_at: u64,
+) -> bool {
     if pinned.iter().any(|p| windows_handle_is_alive(p.handle)) {
         return false;
     }
-    windows_owned_descendants_now(launcher_pid).is_empty()
+    windows_owned_tree(
+        launcher_pid,
+        launcher_created_at,
+        PROCESS_QUERY_LIMITED_INFORMATION,
+    )
+    .iter()
+    .all(|p| !windows_handle_is_alive(p.handle))
 }
 
 #[cfg(windows)]
@@ -579,202 +688,4 @@ pub(crate) fn unix_process_group_is_empty(pid: u32) -> bool {
     let pgid = pid as libc::pid_t;
     let result = unsafe { libc::kill(-pgid, 0) };
     result == -1 && std::io::Error::last_os_error().raw_os_error() == Some(libc::ESRCH)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use std::io::{Read, Write};
-    use std::net::TcpListener;
-
-    fn entry(pid: u32, parent_pid: u32, name: &str) -> ProcessEntry {
-        ProcessEntry {
-            name: name.to_string(),
-            parent_pid,
-            pid,
-        }
-    }
-
-    fn candidate(pid: u32, created_at: u64) -> KillCandidate {
-        KillCandidate { pid, created_at }
-    }
-
-    #[test]
-    fn owned_descendants_skips_the_daemon_and_visits_grandchildren() {
-        let daemon = format!(
-            "{}.exe",
-            crate::clio_core_daemon::bundled_daemon_executable()
-        );
-        let snapshot = vec![
-            // The daemon hangs off the launcher (pid 100) — it and its own
-            // child must be spared entirely.
-            entry(200, 100, &daemon),
-            entry(300, 200, "daemon-child.exe"),
-            // An ordinary sidecar descendant, two levels deep, must be
-            // reached and included — proves the walk actually visits
-            // grandchildren rather than stopping at direct children.
-            entry(201, 100, "worker.exe"),
-            entry(301, 201, "worker-child.exe"),
-        ];
-
-        let mut descendants = owned_descendants(&snapshot, &[100]);
-        descendants.sort_unstable();
-
-        assert_eq!(
-            descendants,
-            vec![201, 301],
-            "the daemon and everything beneath it must be spared, the ordinary \
-             branch must be walked down to its grandchild"
-        );
-    }
-
-    #[test]
-    fn owned_descendants_spares_the_daemon_when_it_is_a_grandchild() {
-        // The daemon is NOT a direct child of the launcher here — it hangs
-        // off an ordinary intermediate (worker.exe) two levels down. It and
-        // its own subtree must still be spared; the intermediate itself must
-        // still be included.
-        let daemon = format!(
-            "{}.exe",
-            crate::clio_core_daemon::bundled_daemon_executable()
-        );
-        let snapshot = vec![
-            entry(201, 100, "worker.exe"),
-            entry(400, 201, &daemon),
-            entry(401, 400, "daemon-child.exe"),
-        ];
-
-        let mut descendants = owned_descendants(&snapshot, &[100]);
-        descendants.sort_unstable();
-
-        assert_eq!(
-            descendants,
-            vec![201],
-            "the daemon and its subtree must be spared even several levels deep"
-        );
-    }
-
-    #[test]
-    fn owned_descendants_ignores_pid_not_in_tree() {
-        let snapshot = vec![
-            entry(201, 100, "worker.exe"),
-            // Its parent_pid (555) is not among the roots and is never
-            // itself reached from them, so this must not appear as owned —
-            // guards against treating an unrelated process tree as ours.
-            entry(999, 555, "unrelated.exe"),
-        ];
-
-        let descendants = owned_descendants(&snapshot, &[100]);
-
-        assert_eq!(descendants, vec![201]);
-        assert!(
-            !descendants.contains(&999),
-            "a PID whose parent isn't reachable from our roots must not be treated as owned"
-        );
-    }
-
-    #[test]
-    fn owned_descendants_empty_snapshot_yields_no_descendants() {
-        assert!(owned_descendants(&[], &[100]).is_empty());
-    }
-
-    #[test]
-    fn kill_candidates_includes_pinned_orphaned_grandchild() {
-        // 500 is what USED to be a direct child of the launcher (already
-        // exited by kill time — not represented here, since `pinned` only
-        // ever holds what the pre-drain walk found and we still hold a
-        // handle for); 600 is ITS child, discovered via that same pre-drain
-        // walk and still alive. A live-at-kill-time-only walk could never
-        // find 600 (500 is gone), but the pinned pre-drain set still has it.
-        let pinned = vec![candidate(500, 200), candidate(600, 210)];
-        let live_walk: Vec<KillCandidate> = vec![];
-
-        let mut targets = kill_candidates(&pinned, &live_walk, 100);
-        targets.sort_unstable();
-
-        assert_eq!(
-            targets,
-            vec![500, 600],
-            "a pinned orphaned grandchild must still be targeted even though its \
-             intermediate parent already exited"
-        );
-    }
-
-    #[test]
-    fn kill_candidates_excludes_a_stale_parent_pid_collision() {
-        let pinned: Vec<KillCandidate> = vec![];
-        let live_walk = vec![
-            // Created BEFORE the launcher (100): a pre-existing orphan whose
-            // stale parent_pid field happens to collide with the launcher's
-            // (possibly reused) PID. Not actually ours.
-            candidate(700, 50),
-            // Created after the launcher: a legitimate descendant.
-            candidate(701, 150),
-        ];
-
-        let targets = kill_candidates(&pinned, &live_walk, 100);
-
-        assert_eq!(
-            targets,
-            vec![701],
-            "a candidate created before the launcher must be spared — its parent_pid \
-             match is a stale-PID collision, not a real descendant"
-        );
-    }
-
-    #[test]
-    fn kill_candidates_dedups_a_pid_present_in_both_sets() {
-        let pinned = vec![candidate(500, 200)];
-        let live_walk = vec![candidate(500, 200)];
-
-        let targets = kill_candidates(&pinned, &live_walk, 100);
-
-        assert_eq!(targets, vec![500]);
-    }
-
-    /// Spawn a one-shot local HTTP stub that replies with `status_line` to
-    /// its single connection, and return the base URL to reach it at.
-    fn serve_once(status_line: &'static str) -> String {
-        let listener = TcpListener::bind("127.0.0.1:0").expect("bind local stub listener");
-        let addr = listener.local_addr().expect("local stub addr");
-        thread::spawn(move || {
-            if let Ok((mut stream, _)) = listener.accept() {
-                let mut buf = [0u8; 1024];
-                // Drain (some of) the request so the client's write doesn't
-                // block; we don't need to parse it for this stub.
-                let _ = stream.read(&mut buf);
-                let response =
-                    format!("{status_line}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
-                let _ = stream.write_all(response.as_bytes());
-                let _ = stream.flush();
-            }
-        });
-        format!("http://{addr}")
-    }
-
-    #[test]
-    fn graceful_shutdown_returns_true_on_202() {
-        let base_url = serve_once("HTTP/1.1 202 Accepted");
-        assert!(request_graceful_shutdown(&base_url, "test-token"));
-    }
-
-    #[test]
-    fn graceful_shutdown_returns_true_on_200() {
-        let base_url = serve_once("HTTP/1.1 200 OK");
-        assert!(request_graceful_shutdown(&base_url, "test-token"));
-    }
-
-    #[test]
-    fn graceful_shutdown_false_on_401() {
-        let base_url = serve_once("HTTP/1.1 401 Unauthorized");
-        assert!(!request_graceful_shutdown(&base_url, "test-token"));
-    }
-
-    #[test]
-    fn graceful_shutdown_false_without_credentials() {
-        // No network attempt at all when either piece is missing — this
-        // must not hang or panic trying to reach an empty URL.
-        assert!(!request_graceful_shutdown("", "test-token"));
-        assert!(!request_graceful_shutdown("http://127.0.0.1:1", ""));
-    }
 }

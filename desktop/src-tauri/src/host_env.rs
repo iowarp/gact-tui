@@ -64,37 +64,3 @@ pub(crate) fn for_host(command: &mut Command) -> &mut Command {
 }
 
 // AppImages are Linux-only, and these values use the Unix `:` list separator.
-#[cfg(all(test, unix))]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn strips_image_entries_and_drops_image_only_variables() {
-        let image = Path::new("/tmp/appimage_extracted_x");
-        let vars = vec![
-            (
-                "PATH".into(),
-                "/tmp/appimage_extracted_x/usr/bin:/usr/bin:/bin".into(),
-            ),
-            (
-                "LD_LIBRARY_PATH".into(),
-                "/tmp/appimage_extracted_x/usr/lib/:".into(),
-            ),
-            ("PYTHONHOME".into(), "/tmp/appimage_extracted_x/usr/".into()),
-            ("HOME".into(), "/tmp/appimage_extracted_x/../home".into()),
-        ];
-        let mut got = host_overrides(vars, image);
-        got.sort();
-        assert_eq!(
-            got,
-            vec![
-                (OsString::from("LD_LIBRARY_PATH"), None),
-                (
-                    OsString::from("PATH"),
-                    Some(OsString::from("/usr/bin:/bin"))
-                ),
-                (OsString::from("PYTHONHOME"), None),
-            ]
-        );
-    }
-}

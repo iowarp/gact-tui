@@ -84,6 +84,28 @@ export const computeJobProgressSchema = z.object({
 
 export type ComputeJobProgress = z.infer<typeof computeJobProgressSchema>;
 
+export const computeJobClockSchema = z.object({
+  clock: z.string(),
+  label: z.string(),
+  host: optionalString,
+});
+
+export type ComputeJobClock = z.infer<typeof computeJobClockSchema>;
+
+const computeJobClocksSchema = z
+  .record(z.string(), z.unknown())
+  .nullish()
+  .catch(null)
+  .transform((record) => {
+    if (!record) return null;
+    const out: Record<string, ComputeJobClock> = {};
+    for (const [key, value] of Object.entries(record)) {
+      const parsed = computeJobClockSchema.safeParse(value);
+      if (parsed.success) out[key] = parsed.data;
+    }
+    return Object.keys(out).length ? out : null;
+  });
+
 export const computeJobSchema = z.object({
   operation_id: z.string(),
   job_id: optionalString,
@@ -101,11 +123,22 @@ export const computeJobSchema = z.object({
   kind: optionalString,
   phase: z.string().catch('unknown'),
   outcome: optionalString,
+  exit_code: z.number().int().nullish().catch(null),
+  native_state: optionalString,
+  jarvis_state: optionalString,
   state: z.string().catch('unknown'),
+  state_source: optionalString,
+  last_seen_state: optionalString,
+  last_seen_at: optionalString,
+  state_label: optionalString,
   step: optionalString,
   progress: computeJobProgressSchema.nullish().catch(null),
+  submitted_at: optionalString,
   started_at: optionalString,
   ended_at: optionalString,
+  clocks: computeJobClocksSchema,
+  log: optionalString,
+  current: z.boolean().nullish().catch(null),
   updated_at: optionalString,
   time_used_s: optionalNumber,
   time_limit_s: optionalNumber,
@@ -117,10 +150,19 @@ export const computeJobSchema = z.object({
 
 export type ComputeJob = z.infer<typeof computeJobSchema>;
 
+export const computeSiteErrorSchema = z.object({
+  site_id: z.string().catch(''),
+  site_label: z.string().catch(''),
+  error: z.string().catch(''),
+});
+
+export type ComputeSiteError = z.infer<typeof computeSiteErrorSchema>;
+
 export const computeJobsResponseSchema = z.object({
   site: optionalString,
   live: z.boolean().catch(false),
   live_error: optionalString,
+  site_errors: z.array(computeSiteErrorSchema).catch([]),
   jobs: z.array(computeJobSchema).catch([]),
 });
 

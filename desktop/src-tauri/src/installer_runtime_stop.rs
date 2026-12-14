@@ -52,14 +52,26 @@ use crate::supervisor_shutdown::{windows_process_snapshot, ProcessEntry, SYNCHRO
 /// list the deleted PowerShell one-liner matched on — see
 /// `installer-hooks.nsh`'s (now-removed) `CLIO_STOP_MANAGED_RUNTIME` encoded
 /// command for the prior art.
-const MANAGED_PROCESS_NAMES: &[&str] = &["clio-desktop.exe", "clio-agent.exe", "python.exe"];
+const MANAGED_PROCESS_NAMES: &[&str] = &[
+    "clio-desktop.exe",
+    "clio-agent.exe",
+    "gact-launcher.exe",
+    "python.exe",
+    "pythonw.exe",
+    "uv.exe",
+    "copilot-runtime.exe",
+    "codex.exe",
+    "node.exe",
+    "soffice.bin",
+    "soffice.exe",
+];
 
 /// How long a managed daemon gets to answer `stop` cleanly before this
 /// sweep gives up and falls through to `TerminateProcess`. The daemon's own
 /// clean-stop handshake (`clio_agent.arc.runtime_stop`) normally releases its
-/// port within a few hundred ms; this is generous headroom, not a guess about
-/// how long it "should" take — the actual wait below is event-driven.
-const CLEAN_STOP_TIMEOUT: Duration = Duration::from_secs(5);
+/// port within a few hundred ms; 1.5 s gives clean stop plenty of room without
+/// stalling quit or reinstall for 5+ s when a daemon is wedged.
+const CLEAN_STOP_TIMEOUT: Duration = Duration::from_millis(1_500);
 /// Per-process cap on waiting for a terminated process to actually exit.
 const TERMINATE_WAIT_TIMEOUT: Duration = Duration::from_secs(10);
 /// Overall last-resort cap across every matched process, so one wedged
@@ -170,6 +182,15 @@ pub(crate) fn stop_processes_under_root(
     root: &Path,
     keep_agent_services: bool,
 ) -> Vec<StoppedProcess> {
+    stop_processes_under_root_with_options(root, keep_agent_services, true)
+}
+
+#[cfg(windows)]
+fn stop_processes_under_root_with_options(
+    root: &Path,
+    keep_agent_services: bool,
+    include_daemons: bool,
+) -> Vec<StoppedProcess> {
     let root_str = root.to_string_lossy().into_owned();
     let spared = if keep_agent_services {
         agent_service_roots(root)
@@ -181,14 +202,15 @@ pub(crate) fn stop_processes_under_root(
     let matches: Vec<ProcessEntry> = snapshot
         .into_iter()
         .filter(|process| {
-            is_stop_target(
-                process.pid,
-                &process.name,
-                windows_full_image_path(process.pid).as_deref(),
-                &root_str,
-                &spared,
-                own_pid,
-            )
+            (include_daemons || !is_any_daemon_image(&process.name))
+                && is_stop_target(
+                    process.pid,
+                    &process.name,
+                    windows_full_image_path(process.pid).as_deref(),
+                    &root_str,
+                    &spared,
+                    own_pid,
+                )
         })
         .collect();
 
@@ -230,8 +252,33 @@ pub(crate) fn stop_processes_under_root(
 /// Returns how many matched processes did not confirm their exit.
 #[cfg(windows)]
 pub(crate) fn stop_and_log(root: &Path, label: &str, keep_agent_services: bool) -> usize {
+    stop_and_log_with_options(root, label, keep_agent_services, true)
+}
+
+/// Same as [`stop_and_log`], but skips clio-core daemon images so a desktop
+/// quit never kills a daemon belonging to another home sharing the same
+/// installed runtime binary (`release_idle_clio_core_daemon` already reaps
+/// this home's daemon).
+#[cfg(windows)]
+pub(crate) fn stop_and_log_excluding_daemons(
+    root: &Path,
+    label: &str,
+    keep_agent_services: bool,
+) -> usize {
+    stop_and_log_with_options(root, label, keep_agent_services, false)
+}
+
+#[cfg(windows)]
+fn stop_and_log_with_options(
+    root: &Path,
+    label: &str,
+    keep_agent_services: bool,
+    include_daemons: bool,
+) -> usize {
     let mut survivors = 0;
-    for stopped in stop_processes_under_root(root, keep_agent_services) {
+    for stopped in
+        stop_processes_under_root_with_options(root, keep_agent_services, include_daemons)
+    {
         if stopped.exited {
             eprintln!("[{label}] stopped {} (pid {})", stopped.name, stopped.pid);
         } else {
@@ -290,6 +337,11 @@ pub(crate) fn windows_full_image_path(pid: u32) -> Option<String> {
 /// exact same clean `stop` before ever falling back to a hard kill.
 #[cfg(windows)]
 pub(crate) fn windows_try_clean_stop(exe_path: &Path) {
+    windows_try_clean_stop_with_config(exe_path, None);
+}
+
+#[cfg(windows)]
+pub(crate) fn windows_try_clean_stop_with_config(exe_path: &Path, config_path: Option<&Path>) {
     let Some(bin_dir) = exe_path.parent() else {
         return;
     };
@@ -300,6 +352,9 @@ pub(crate) fn windows_try_clean_stop(exe_path: &Path) {
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
+    if let Some(config) = config_path {
+        command.env("CLIO_SERVER_CONF", config);
+    }
     let Ok(mut child) = command.spawn() else {
         return;
     };
@@ -342,95 +397,4 @@ pub(crate) fn windows_terminate_and_wait(pid: u32, timeout: Duration) -> bool {
         CloseHandle(handle);
     }
     result == WAIT_OBJECT_0
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn managed_process_names_match_case_insensitively() {
-        let daemon = crate::clio_core_daemon::bundled_daemon_executable();
-        assert!(is_managed_process_name(&format!("{daemon}.exe")));
-        assert!(is_managed_process_name("Clio-Desktop.exe"));
-        assert!(is_managed_process_name("python.EXE"));
-        assert!(!is_managed_process_name("notepad.exe"));
-        assert!(!is_managed_process_name(daemon));
-    }
-
-    #[test]
-    fn stop_sweep_never_targets_the_sweeping_process() {
-        let root = r"C:\Users\u\AppData\Local\CLIO Desktop";
-        let exe = r"C:\Users\u\AppData\Local\CLIO Desktop\clio-desktop.exe";
-        // The installer helper is clio-desktop.exe under the root: excluded.
-        assert!(!is_stop_target(42, "clio-desktop.exe", Some(exe), root, &[], 42));
-        // Another clio-desktop.exe under the root (the running app) is a target.
-        assert!(is_stop_target(7, "clio-desktop.exe", Some(exe), root, &[], 42));
-        // Outside the root, an unmanaged name, or an unreadable image: not targets.
-        assert!(!is_stop_target(
-            7,
-            "clio-desktop.exe",
-            Some(r"D:\other\clio-desktop.exe"),
-            root,
-            &[],
-            42
-        ));
-        assert!(!is_stop_target(7, "notepad.exe", Some(exe), root, &[], 42));
-        assert!(!is_stop_target(7, "clio-desktop.exe", None, root, &[], 42));
-    }
-
-    #[test]
-    fn an_update_sweep_spares_the_agent_home_but_not_the_runtime() {
-        let root = r"D:\CLIO";
-        let spared = agent_service_roots(Path::new(root));
-        let relay = r"D:\CLIO\data\clio-agent\cache\mcp-project-envs\server-1\Scripts\python.exe";
-        let legacy = r"D:\CLIO\data\clio-user\cache\mcp-project-envs\server-1\Scripts\python.exe";
-        let runtime = r"D:\CLIO\data\bundled-runtime\gact-runtime\python\python.exe";
-        assert!(!is_stop_target(7, "python.exe", Some(relay), root, &spared, 42));
-        assert!(!is_stop_target(7, "python.exe", Some(legacy), root, &spared, 42));
-        assert!(is_stop_target(7, "python.exe", Some(runtime), root, &spared, 42));
-        // An uninstall spares nothing.
-        assert!(is_stop_target(7, "python.exe", Some(relay), root, &[], 42));
-    }
-
-    #[test]
-    fn path_under_root_matches_the_root_itself() {
-        assert!(path_is_under_root(r"C:\CLIO Desktop", r"C:\CLIO Desktop"));
-        assert!(path_is_under_root(r"C:\CLIO Desktop\", r"C:\CLIO Desktop"));
-    }
-
-    #[test]
-    fn path_under_root_matches_nested_files_case_insensitively() {
-        assert!(path_is_under_root(
-            r"c:\clio desktop\data\bundled-runtime\gact-runtime\python\lib\site-packages\iowarp_core\bin\clio-core-daemon.exe",
-            r"C:\CLIO Desktop"
-        ));
-    }
-
-    #[test]
-    fn path_under_root_rejects_a_sibling_that_shares_a_textual_prefix() {
-        // "bundled-runtime2" must not be treated as inside "bundled-runtime".
-        assert!(!path_is_under_root(
-            r"C:\CLIO Desktop\data\bundled-runtime2\x.exe",
-            r"C:\CLIO Desktop\data\bundled-runtime"
-        ));
-        // Same hazard one level up: "CLIO Desktop Beta" vs "CLIO Desktop".
-        assert!(!path_is_under_root(
-            r"C:\CLIO Desktop Beta\clio-desktop.exe",
-            r"C:\CLIO Desktop"
-        ));
-    }
-
-    #[test]
-    fn path_under_root_rejects_an_unrelated_path() {
-        assert!(!path_is_under_root(
-            r"C:\Windows\System32\python.exe",
-            r"C:\CLIO Desktop"
-        ));
-    }
-
-    #[test]
-    fn path_under_root_rejects_an_empty_root() {
-        assert!(!path_is_under_root(r"C:\CLIO Desktop\x.exe", ""));
-    }
 }

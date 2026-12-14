@@ -16,7 +16,7 @@ export function ViewLookWaiting({ look }: { look: WaitingViewLook }) {
       <button
         className="rounded-[4px] underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         onClick={look.reveal}
-        title={t`The view is not on screen. Show it so the agent can see it.`}
+        data-hint={t`The view is not on screen. Show it so the agent can see it.`}
         type="button"
       >
         {t`Show it`}

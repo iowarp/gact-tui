@@ -170,13 +170,13 @@ export function BrowserSurface({
         facts={
           <>
             {state?.agent_acting ? (
-              <span title={state.last_action || undefined}>{t`Agent acting`}</span>
+              <span data-hint={state.last_action || undefined}>{t`Agent acting`}</span>
             ) : null}
             {state?.view_only ? (
-              <span title={t`Another window is using this page`}>{t`View only`}</span>
+              <span data-hint={t`Another window is using this page`}>{t`View only`}</span>
             ) : null}
             {state?.sandbox_off ? (
-              <span title={state.sandbox_reason || undefined}>{t`Sandbox off`}</span>
+              <span data-hint={state.sandbox_reason || undefined}>{t`Sandbox off`}</span>
             ) : null}
           </>
         }
