@@ -119,13 +119,14 @@ export function jobNodesFact(job: JobSnapshot): string | undefined {
   return exclusive ? t`${ph({ count: formatted })} (exclusive)` : formatted;
 }
 
-/** Header-row Cores fact value (e.g. "1 of 20", "1", or "20" on an exclusive node). */
+/** Header-row Cores fact value (e.g. "1 of 20", "1", "20", or "20 (40 threads)" on an exclusive node). */
 export function jobCoresFact(job: JobSnapshot): string | undefined {
   const nodes =
     job.nodes ?? (job.charge?.nodes != null && job.charge.nodes > 0 ? job.charge.nodes : null);
   const exclusive = job.exclusive ?? job.charge?.exclusive ?? false;
   const coresClaimed = job.cores ?? job.charge?.cores_claimed ?? null;
   const coresPerNode = job.charge?.cores_per_node ?? null;
+  const threadsPerNode = job.charge?.threads_per_node ?? null;
 
   if (!exclusive && coresClaimed != null && coresClaimed > 0) {
     if (coresPerNode != null && coresPerNode > 0 && nodes != null && nodes > 0) {
@@ -136,7 +137,17 @@ export function jobCoresFact(job: JobSnapshot): string | undefined {
     return formatInteger(coresClaimed);
   }
   if (exclusive && coresPerNode != null && coresPerNode > 0 && nodes != null && nodes > 0) {
-    return formatInteger(nodes * coresPerNode);
+    const totalCores = nodes * coresPerNode;
+    const formattedCores = formatInteger(totalCores);
+    if (threadsPerNode != null && threadsPerNode > coresPerNode) {
+      const totalThreads = nodes * threadsPerNode;
+      const threads = plural(totalThreads, {
+        one: '# thread',
+        other: '# threads',
+      });
+      return t`${ph({ cores: formattedCores })} (${ph({ threads })})`;
+    }
+    return formattedCores;
   }
   return undefined;
 }

@@ -11,7 +11,17 @@ export function matchesRunState(state: RunState, filter: string): boolean {
   return (
     filter === 'all' ||
     state === filter ||
-    (filter === 'active' && !['completed', 'failed', 'cancelled', 'interrupted'].includes(state)) ||
+    (filter === 'active' &&
+      ![
+        'completed',
+        'failed',
+        'cancelled',
+        'interrupted',
+        'yielded',
+        'stopped',
+        'waiting_user',
+        'waiting_permission',
+      ].includes(state)) ||
     (filter === 'attention' &&
       ['failed', 'interrupted', 'waiting_permission', 'waiting_user', 'task_state_uncertain'].includes(
         state,

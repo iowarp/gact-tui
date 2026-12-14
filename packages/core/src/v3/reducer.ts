@@ -75,6 +75,41 @@ export function createEntityState(): EntityState {
   };
 }
 
+const NON_RUNNING_SESSION_STATUSES = new Set([
+  'idle',
+  'waiting_user',
+  'waiting_permission',
+  'input_required',
+  'awaiting_input',
+  'yielded',
+  'completed',
+  'failed',
+  'cancelled',
+  'interrupted',
+  'stopped',
+]);
+
+function settleSessionInfrastructure(
+  infrastructure: EntityState['infrastructure'],
+  sessionId: string,
+): EntityState['infrastructure'] {
+  return Object.fromEntries(
+    Object.entries(infrastructure)
+      .filter(
+        ([, dependency]) =>
+          dependency.session_id !== sessionId ||
+          dependency.state === 'failed' ||
+          dependency.state === 'ready',
+      )
+      .map(([id, dependency]) => [
+        id,
+        dependency.session_id === sessionId
+          ? { ...dependency, observed_active: false }
+          : dependency,
+      ]),
+  );
+}
+
 function upsertSessionSnapshot(
   base: EntityState,
   revisions: EntityState['revisions'],
@@ -96,6 +131,21 @@ function upsertSessionSnapshot(
             cost_usd: session.cost_usd ?? undefined,
           },
         };
+  if (NON_RUNNING_SESSION_STATUSES.has(session.state)) {
+    return {
+      ...base,
+      revisions,
+      sessions: { ...base.sessions, [session.id]: session },
+      usage,
+      active_turns: Object.fromEntries(
+        Object.entries(base.active_turns).filter(([id]) => id !== session.id),
+      ),
+      responded_turns: Object.fromEntries(
+        Object.entries(base.responded_turns).filter(([id]) => id !== session.id),
+      ),
+      infrastructure: settleSessionInfrastructure(base.infrastructure, session.id),
+    };
+  }
   return { ...base, revisions, sessions: { ...base.sessions, [session.id]: session }, usage };
 }
 
@@ -683,7 +733,7 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
       const sessionId = envelope.scope.session_id;
       const payload = envelope.payload as { status?: unknown; prev_status?: unknown };
       if (!sessionId) return base;
-      if (payload.status === 'idle') {
+      if (typeof payload.status === 'string' && NON_RUNNING_SESSION_STATUSES.has(payload.status)) {
         return {
           ...base,
           active_turns: Object.fromEntries(
@@ -692,21 +742,7 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
           responded_turns: Object.fromEntries(
             Object.entries(base.responded_turns).filter(([id]) => id !== sessionId),
           ),
-          infrastructure: Object.fromEntries(
-            Object.entries(base.infrastructure)
-              .filter(
-                ([, dependency]) =>
-                  dependency.session_id !== sessionId ||
-                  dependency.state === 'failed' ||
-                  dependency.state === 'ready',
-              )
-              .map(([id, dependency]) => [
-                id,
-                dependency.session_id === sessionId
-                  ? { ...dependency, observed_active: false }
-                  : dependency,
-              ]),
-          ),
+          infrastructure: settleSessionInfrastructure(base.infrastructure, sessionId),
         };
       }
       if (!(payload.status === 'running' && payload.prev_status === 'idle')) {
