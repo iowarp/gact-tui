@@ -85,11 +85,19 @@ const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
   },
   {
     id: 'telemetry-policy',
-    label: t`Telemetry and policy`,
+    label: t`Telemetry`,
     icon: ShieldCheckIcon,
     group: 'App',
     keywords:
-      'telemetry policy governance organization locked settings wizard provenance flowcept cmf otel spool redaction case bundle',
+      'telemetry policy governance organization locked settings provenance flowcept cmf otel spool redaction case bundle',
+  },
+  {
+    id: 'hub-admin',
+    label: t`Organization Hub`,
+    icon: ServerIcon,
+    group: 'App',
+    keywords:
+      'hub admin organization policy wizard enrollment telemetry deployment pack support bundles',
   },
   {
     id: 'about',
@@ -263,9 +271,15 @@ const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
   },
 ];
 /** Settings and global search use the same host-specific destinations. */
-export function settingsDestinations(desktop: boolean): ApplicationDestination[] {
+export function settingsDestinations(
+  desktop: boolean,
+  isHub = false,
+): ApplicationDestination[] {
+  const visible = isHub
+    ? SETTINGS_DESTINATIONS
+    : SETTINGS_DESTINATIONS.filter((item) => item.id !== 'hub-admin');
   return desktop
-    ? SETTINGS_DESTINATIONS.map((item) =>
+    ? visible.map((item) =>
         item.id === 'general'
           ? {
               ...item,
@@ -274,7 +288,7 @@ export function settingsDestinations(desktop: boolean): ApplicationDestination[]
             }
           : item,
       )
-    : SETTINGS_DESTINATIONS;
+    : visible;
 }
 
 export type InfrastructureSection =

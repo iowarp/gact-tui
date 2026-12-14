@@ -15,6 +15,7 @@ import {
 } from '@/components/clio/settings-navigation';
 import { SettingsResults } from '@/components/clio/settings-results';
 import { useConnectionIndicatorState } from '@/hooks/use-connection-indicator-state';
+import { useTelemetryStatus } from '@/hooks/use-policy-telemetry';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
 import { useSettingsAgentName } from '@/hooks/use-settings-agent-name';
@@ -74,7 +75,9 @@ export function SettingsWindow() {
   const offline = connection === 'offline';
   // The history entry the window opened on; closing goes back past it.
   const [openedAt] = useState(historyIndex);
-  const destinations = settingsDestinations(inTauri());
+  const telemetryStatus = useTelemetryStatus();
+  const isHub = telemetryStatus.data?.deployment_mode === 'hub';
+  const destinations = settingsDestinations(inTauri(), isHub);
   const repository = useRepository();
   const memory = useQuery({
     queryKey: ['memory', 'summary'],

@@ -12,7 +12,7 @@ import {
   ShieldCheckIcon,
   WifiIcon,
 } from 'lucide-react';
-import { RefreshIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, DeleteIcon, RefreshIcon } from '@/lib/icon-vocabulary';
 import { useId, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import {
@@ -62,12 +62,15 @@ const { agent } = vocab;
 import { InfoTip } from './info-tip';
 import {
   classificationLabel,
+  formatRemovedItemsSummary,
   getProviderOptions,
   identityModeLabel,
-  redactionRuleLabel,
+  presetDescription,
+  presetName,
   rolloutRingLabel,
   telemetrySignalLabel,
 } from './policy-display-labels';
+import { PolicyPayloadPreview } from './policy-payload-preview';
 import { StatusIndicator } from './primitives/status-indicator';
 import { Tag } from './primitives/tag';
 import { downloadText } from './surface-export';
@@ -79,11 +82,11 @@ interface PolicyWizardDialogProps {
 }
 
 const DEFAULT_PROFILE: PolicyProfile = {
-  profile_id: 'iit-university-pilot',
+  profile_id: '',
   version: '1.0.0',
-  name: 'Illinois Tech Pilot',
-  organization: 'Illinois Institute of Technology',
-  description: 'Academic pilot profile with metadata-only telemetry and explicit provider approval.',
+  name: '',
+  organization: '',
+  description: '',
   contact_email: '',
   models: {
     allowed_providers: [],
@@ -145,12 +148,23 @@ function cloneProfile(profile: PolicyProfile): PolicyProfile {
 
 /**
  * Normalize a preset when selected in Step 1.
- * The Illinois Tech pilot preset must never pre-fill an approved model list:
- * Step 2 always asks the institution to choose its approved providers.
+ * Keep organization name, policy name, and contact email empty unless already
+ * entered by the administrator, and never pre-fill approved providers on a
+ * university preset so Step 2 explicitly asks the institution to choose them.
  */
-function preparePresetProfile(preset: PolicyProfile): PolicyProfile {
+function preparePresetProfile(preset: PolicyProfile, current: PolicyProfile): PolicyProfile {
   const next = cloneProfile(preset);
-  if (next.profile_id === 'iit-university-pilot') {
+  next.organization = current.organization?.trim() ? current.organization : '';
+  next.name = current.name?.trim() ? current.name : '';
+  next.contact_email = current.contact_email?.trim() ? current.contact_email : '';
+  next.reason = current.reason?.trim() ? current.reason : '';
+  if (next.telemetry) {
+    next.telemetry = {
+      ...next.telemetry,
+      org_unit: current.telemetry?.org_unit?.trim() ? current.telemetry.org_unit : '',
+    };
+  }
+  if (next.profile_id.includes('university')) {
     next.models = {
       ...next.models,
       allowed_providers: [],
@@ -160,21 +174,38 @@ function preparePresetProfile(preset: PolicyProfile): PolicyProfile {
   return next;
 }
 
-function presetDescription(preset: PolicyProfile): string {
-  if (preset.description) return preset.description;
-  if (preset.profile_id === 'personal-default') {
-    return t`Local provenance with production telemetry disabled for an individual workstation.`;
-  }
-  if (preset.profile_id === 'iit-university-pilot') {
-    return t`University pilot governance with metadata-only telemetry and institution-selected model providers.`;
-  }
-  if (preset.profile_id === 'national-lab-restricted') {
-    return t`Strict sandbox and local-only classification guardrails for national laboratory environments.`;
-  }
-  if (preset.profile_id === 'enterprise-regulated') {
-    return t`Organization Hub management with locked redaction, sandbox, and approved provider rules.`;
-  }
-  return t`Preconfigured institutional governance profile.`;
+interface OrgIdPatternRow {
+  id: number;
+  label: string;
+  pattern: string;
+}
+
+let nextOrgPatternRowId = 1;
+
+function parseOrgIdPatternRows(rawPatterns: string[] | undefined): OrgIdPatternRow[] {
+  if (!rawPatterns?.length) return [];
+  return rawPatterns.map((entry) => {
+    const idx = entry.indexOf('::');
+    if (idx !== -1) {
+      return {
+        id: nextOrgPatternRowId++,
+        label: entry.slice(0, idx).trim(),
+        pattern: entry.slice(idx + 2).trim(),
+      };
+    }
+    return { id: nextOrgPatternRowId++, label: '', pattern: entry.trim() };
+  });
+}
+
+function serializeOrgIdPatternRows(rows: OrgIdPatternRow[]): string[] {
+  return rows
+    .map((row) => {
+      const pattern = row.pattern.trim();
+      if (!pattern) return '';
+      const label = row.label.trim();
+      return label ? `${label}::${pattern}` : pattern;
+    })
+    .filter(Boolean);
 }
 
 function compileErrorMessage(error: unknown): string {
@@ -188,9 +219,9 @@ function compileErrorMessage(error: unknown): string {
 }
 
 /**
- * Five-step Organization Policy & Telemetry Wizard.
- * Strictly separates Provenance (agentic store + artifact provider, exclusive single-choice)
- * from Production Telemetry (metadata-only operational metrics).
+ * Five-step Organization Policy & Telemetry Wizard (Hub admin tool).
+ * Strictly separates workflow history & file lineage (two exclusive single-choice selectors)
+ * from operational telemetry (summary metrics only).
  */
 export function PolicyWizardDialog({
   open,
@@ -206,8 +237,8 @@ export function PolicyWizardDialog({
   const [profile, setProfile] = useState<PolicyProfile>(() =>
     initialProfile ? cloneProfile(initialProfile) : cloneProfile(DEFAULT_PROFILE),
   );
-  const [orgPatternsText, setOrgPatternsText] = useState(
-    (initialProfile?.privacy?.org_id_patterns ?? []).join(', '),
+  const [orgIdRows, setOrgIdRows] = useState<OrgIdPatternRow[]>(() =>
+    parseOrgIdPatternRows(initialProfile?.privacy?.org_id_patterns),
   );
   const [compiled, setCompiled] = useState<CompiledPolicyBundle | null>(null);
   const [wirePreview, setWirePreview] = useState<WirePreviewComparison | null>(null);
@@ -221,7 +252,6 @@ export function PolicyWizardDialog({
   const spoolDaysId = useId();
   const nativeMbId = useId();
   const nativeDaysId = useId();
-  const patternsId = useId();
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (!nextOpen) {
@@ -232,7 +262,7 @@ export function PolicyWizardDialog({
       probeMutation.reset();
       if (initialProfile) {
         setProfile(cloneProfile(initialProfile));
-        setOrgPatternsText((initialProfile.privacy?.org_id_patterns ?? []).join(', '));
+        setOrgIdRows(parseOrgIdPatternRows(initialProfile.privacy?.org_id_patterns));
       }
     }
     onOpenChange(nextOpen);
@@ -257,9 +287,9 @@ export function PolicyWizardDialog({
   const identityMode = profile.telemetry?.identity_mode ?? 'anonymous';
 
   const selectPreset = (preset: PolicyProfile) => {
-    const prepared = preparePresetProfile(preset);
+    const prepared = preparePresetProfile(preset, profile);
     setProfile(prepared);
-    setOrgPatternsText((prepared.privacy?.org_id_patterns ?? []).join(', '));
+    setOrgIdRows(parseOrgIdPatternRows(prepared.privacy?.org_id_patterns));
     setCompiled(null);
   };
 
@@ -346,22 +376,16 @@ export function PolicyWizardDialog({
     setCompiled(null);
   };
 
-  const parsePatterns = (raw: string): string[] =>
-    raw
-      .split(',')
-      .map((item) => item.trim())
-      .filter(Boolean);
-
   const runWirePreview = async () => {
-    const patterns = parsePatterns(orgPatternsText);
+    const patterns = serializeOrgIdPatternRows(orgIdRows);
     try {
       const result = await previewMutation.mutateAsync({
         event_type: 'turn_completed',
         status: 'ok',
-        summary: 'Analyzed beamline dataset for researcher@iit.edu using /Users/alex/project',
+        summary: 'Analyzed beamline dataset for researcher@example.org using /Users/alex/project',
         payload: {
           prompt_excerpt: 'Run analysis with key sk-proj-1234567890abcdef1234567890abcdef',
-          contact: 'researcher@iit.edu',
+          contact: 'researcher@example.org',
           workspace_path: '/Users/alex/research/beamline',
           model_provider: allowedProviders[0] ?? 'copilot',
           tokens_in: 1840,
@@ -372,12 +396,12 @@ export function PolicyWizardDialog({
       });
       setWirePreview(result);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t`Could not load live wire preview.`);
+      toast.error(error instanceof Error ? error.message : t`Could not load preview.`);
     }
   };
 
   const runCompile = async () => {
-    const patterns = parsePatterns(orgPatternsText);
+    const patterns = serializeOrgIdPatternRows(orgIdRows);
     const payload: PolicyProfile = {
       ...profile,
       privacy: {
@@ -449,8 +473,8 @@ export function PolicyWizardDialog({
   const steps = [
     { step: 1, title: t`Organization` },
     { step: 2, title: t`Models` },
-    { step: 3, title: t`Provenance & Telemetry` },
-    { step: 4, title: t`Collector & Privacy` },
+    { step: 3, title: t`History & Telemetry` },
+    { step: 4, title: t`Receiver & Privacy` },
     { step: 5, title: t`Preview & Export` },
   ];
 
@@ -464,7 +488,7 @@ export function PolicyWizardDialog({
         <DialogHeader>
           <DialogTitle>{t`Configure organization policy`}</DialogTitle>
           <DialogDescription>
-            {t`Build a managed governance policy, verify what crosses the wire, and export platform deployment files.`}
+            {t`Build a managed governance policy, preview what gets sent, and export platform deployment files.`}
           </DialogDescription>
         </DialogHeader>
 
@@ -474,22 +498,29 @@ export function PolicyWizardDialog({
           onValueChange={(next) => goToStep(next)}
           value={step}
         >
-          <StepperNav className="shrink-0 overflow-x-auto pb-1">
-            {steps.map((item, idx) => (
-              <StepperItem
-                className="min-w-0 flex-1"
-                completed={step > item.step}
-                key={item.step}
-                step={item.step}
-              >
-                <StepperTrigger className="cursor-pointer gap-2 text-left">
-                  <StepperIndicator>{item.step}</StepperIndicator>
-                  <StepperTitle className="hidden text-xs sm:inline">{item.title}</StepperTitle>
-                </StepperTrigger>
-                {idx < steps.length - 1 ? <StepperSeparator /> : null}
-              </StepperItem>
-            ))}
-          </StepperNav>
+          <div className="grid shrink-0 gap-1.5">
+            <StepperNav>
+              {steps.map((item, idx) => (
+                <StepperItem
+                  className={idx < steps.length - 1 ? 'min-w-0 flex-1' : 'min-w-0 shrink-0'}
+                  completed={step > item.step}
+                  key={item.step}
+                  step={item.step}
+                >
+                  <StepperTrigger className="cursor-pointer gap-2 text-left">
+                    <StepperIndicator>{item.step}</StepperIndicator>
+                    <StepperTitle className="hidden text-xs whitespace-nowrap sm:inline">
+                      {item.title}
+                    </StepperTitle>
+                  </StepperTrigger>
+                  {idx < steps.length - 1 ? <StepperSeparator /> : null}
+                </StepperItem>
+              ))}
+            </StepperNav>
+            <p className="text-xs font-medium text-foreground sm:hidden">
+              {steps.find((item) => item.step === step)?.title}
+            </p>
+          </div>
 
           <StepperPanel className="min-h-0 flex-1 overflow-y-auto pr-1">
             {/* STEP 1: Organization & Preset */}
@@ -501,7 +532,6 @@ export function PolicyWizardDialog({
                 <div className="grid gap-2.5 sm:grid-cols-2">
                   {presets.map((preset) => {
                     const selected = profile.profile_id === preset.profile_id;
-                    const recommended = preset.profile_id === 'iit-university-pilot';
                     return (
                       <button
                         className={cn(
@@ -515,8 +545,9 @@ export function PolicyWizardDialog({
                         type="button"
                       >
                         <div className="flex w-full items-center justify-between gap-2">
-                          <span className="text-sm font-medium text-foreground">{preset.name}</span>
-                          {recommended ? <Tag tone="chip" width="auto">{t`Recommended`}</Tag> : null}
+                          <span className="text-sm font-medium text-foreground">
+                            {presetName(preset)}
+                          </span>
                         </div>
                         <p className="text-xs leading-relaxed text-muted-foreground">
                           {presetDescription(preset)}
@@ -535,7 +566,7 @@ export function PolicyWizardDialog({
                     onChange={(event) =>
                       setProfile((prev) => ({ ...prev, organization: event.target.value }))
                     }
-                    placeholder={t`Illinois Institute of Technology`}
+                    placeholder={t`Example University`}
                     value={profile.organization ?? ''}
                   />
                 </div>
@@ -546,7 +577,7 @@ export function PolicyWizardDialog({
                     onChange={(event) =>
                       setProfile((prev) => ({ ...prev, name: event.target.value }))
                     }
-                    placeholder={t`Illinois Tech Research Pilot`}
+                    placeholder={t`Research Computing Policy`}
                     value={profile.name}
                   />
                 </div>
@@ -557,7 +588,7 @@ export function PolicyWizardDialog({
                     onChange={(event) =>
                       setProfile((prev) => ({ ...prev, contact_email: event.target.value }))
                     }
-                    placeholder={t`research-it@example.edu`}
+                    placeholder={t`it-security@example.org`}
                     type="email"
                     value={profile.contact_email ?? ''}
                   />
@@ -734,16 +765,16 @@ export function PolicyWizardDialog({
               </div>
             </StepperContent>
 
-            {/* STEP 3: Provenance (two exclusive single-choice selectors) & Telemetry (separate section) */}
+            {/* STEP 3: Workflow History & File Lineage (two exclusive single-choice selectors) + Operational Telemetry (separate section) */}
             <StepperContent className="grid gap-5" value={3}>
               {/* Provenance: Agentic store (exclusive single choice) */}
               <div className="grid gap-2.5">
                 <div className="flex items-center gap-1.5">
                   <h4 className="text-sm font-medium text-foreground">
-                    {t`Which store should record agentic provenance?`}
+                    {t`Where should workflow history be stored?`}
                   </h4>
-                  <InfoTip label={t`About agentic provenance`}>
-                    {t`Provenance tracks semantic workflow steps, tool calls, and reasoning lineage. Choose one store exclusively.`}
+                  <InfoTip label={t`About workflow history store`}>
+                    {t`Technical key: provenance.agentic.store. Records step-by-step agent actions and tool calls. Choose one store exclusively.`}
                   </InfoTip>
                 </div>
                 <RadioGroup
@@ -766,7 +797,7 @@ export function PolicyWizardDialog({
                         <Tag tone="chip" width="auto">{t`Recommended`}</Tag>
                       </div>
                       <p className="text-xs text-muted-foreground">
-                        {t`Local rotating journals on the workstation with built-in retention and pruning.`}
+                        {t`Built-in local history files on this computer with automatic cleanup; no external database required.`}
                       </p>
                     </div>
                   </label>
@@ -783,7 +814,7 @@ export function PolicyWizardDialog({
                     <div className="grid gap-1">
                       <span className="text-sm font-medium">{t`Flowcept`}</span>
                       <p className="text-xs text-muted-foreground">
-                        {t`Institutional Flowcept provenance database with local write-ahead spooling until confirmed.`}
+                        {t`Shared Flowcept database with local buffering until storage is confirmed.`}
                       </p>
                     </div>
                   </label>
@@ -791,7 +822,7 @@ export function PolicyWizardDialog({
 
                 {agenticStore === 'flowcept' ? (
                   <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-                    {t`Telemetry signals defaulted to Metrics and Logs to avoid step-span overlap with Flowcept. Local spool segments are kept until Flowcept confirms database persistence.`}
+                    {t`Traces were turned off automatically because Flowcept already records workflow steps. Unsent local batches stay on disk until Flowcept confirms storage.`}
                   </p>
                 ) : null}
               </div>
@@ -800,10 +831,10 @@ export function PolicyWizardDialog({
               <div className="grid gap-2.5 border-t border-border/70 pt-4">
                 <div className="flex items-center gap-1.5">
                   <h4 className="text-sm font-medium text-foreground">
-                    {t`Which provider should track scientific artifacts?`}
+                    {t`How should generated files and datasets be tracked?`}
                   </h4>
-                  <InfoTip label={t`About artifact provenance`}>
-                    {t`Tracks dataset lineage, generated files, and model outputs. Choose one provider exclusively.`}
+                  <InfoTip label={t`About file lineage tracker`}>
+                    {t`Technical key: provenance.artifacts.provider. Tracks dataset lineage, generated files, and model outputs. Choose one provider exclusively.`}
                   </InfoTip>
                 </div>
                 <RadioGroup
@@ -826,7 +857,7 @@ export function PolicyWizardDialog({
                         <Tag tone="chip" width="auto">{t`Recommended`}</Tag>
                       </div>
                       <p className="text-xs text-muted-foreground">
-                        {t`Built-in artifact registry stored alongside each workspace session.`}
+                        {t`Built-in file registry stored alongside each workspace; no external repository required.`}
                       </p>
                     </div>
                   </label>
@@ -845,22 +876,22 @@ export function PolicyWizardDialog({
                         {t`Common Metadata Framework (CMF)`}
                       </span>
                       <p className="text-xs text-muted-foreground">
-                        {t`Export artifact lineage to an institutional CMF metadata repository.`}
+                        {t`Send file and dataset lineage to an institutional CMF repository.`}
                       </p>
                     </div>
                   </label>
                 </RadioGroup>
               </div>
 
-              {/* Separate Production Telemetry section (capped at metadata) */}
+              {/* Separate Operational Telemetry section (capped at summary metrics) */}
               <div className="grid gap-3 border-t border-border/70 pt-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <h4 className="text-sm font-medium text-foreground">
-                      {t`Production telemetry (metadata only)`}
+                      {t`Operational telemetry (summary metrics only)`}
                     </h4>
-                    <InfoTip label={t`About production telemetry`}>
-                      {t`Separate from provenance: tracks operational cost, tokens, cache hits, latency, and error counts. Always capped at metadata; prompts and code are never sent.`}
+                    <InfoTip label={t`About operational telemetry`}>
+                      {t`Separate from workflow history (OpenTelemetry / OTLP, capped at metadata): tracks cost, tokens, cache hits, latency, and error counts. Prompts and code are never sent.`}
                     </InfoTip>
                   </div>
                   <Switch
@@ -881,7 +912,12 @@ export function PolicyWizardDialog({
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="grid gap-1.5">
-                    <Label>{t`Remote provenance ceiling`}</Label>
+                    <div className="flex items-center gap-1.5">
+                      <Label>{t`Remote workflow history limit`}</Label>
+                      <InfoTip label={t`About remote workflow history limit`}>
+                        {t`Technical key: provenance.agentic.max_remote_tier. Caps how much workflow history can leave this computer.`}
+                      </InfoTip>
+                    </div>
                     <Select
                       onValueChange={(value) =>
                         setProfile((prev) => ({
@@ -901,10 +937,10 @@ export function PolicyWizardDialog({
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="off">{t`Off (local only)`}</SelectItem>
-                        <SelectItem value="metadata">{t`Metadata only`}</SelectItem>
-                        <SelectItem value="redacted">{t`Redacted provenance`}</SelectItem>
-                        <SelectItem value="full">{t`Full provenance`}</SelectItem>
+                        <SelectItem value="off">{t`Off (this computer only)`}</SelectItem>
+                        <SelectItem value="metadata">{t`Summary metrics only`}</SelectItem>
+                        <SelectItem value="redacted">{t`Privacy-cleaned history`}</SelectItem>
+                        <SelectItem value="full">{t`Full history`}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -966,15 +1002,20 @@ export function PolicyWizardDialog({
               </div>
             </StepperContent>
 
-            {/* STEP 4: Collector, Spool & Privacy Redaction */}
+            {/* STEP 4: Receiver, Offline Buffer & Privacy */}
             <StepperContent className="grid gap-5" value={4}>
               <div className="grid gap-3">
                 <h4 className="text-sm font-medium text-foreground">
-                  {t`Where should production telemetry and spool limits point?`}
+                  {t`Where should operational telemetry be sent, and how much should be kept locally?`}
                 </h4>
 
                 <div className="grid gap-1.5">
-                  <Label htmlFor={collectorUrlId}>{t`OTLP collector or Hub endpoint`}</Label>
+                  <div className="flex items-center gap-1.5">
+                    <Label htmlFor={collectorUrlId}>{t`Telemetry receiver or Hub address`}</Label>
+                    <InfoTip label={t`About telemetry receiver`}>
+                      {t`OpenTelemetry (OTLP) receiver URL or organization Hub address.`}
+                    </InfoTip>
+                  </div>
                   <div className="flex flex-wrap gap-2">
                     <Input
                       className="min-w-0 flex-1"
@@ -985,7 +1026,7 @@ export function PolicyWizardDialog({
                           telemetry: { ...prev.telemetry, collector_url: event.target.value },
                         }))
                       }
-                      placeholder={t`https://clio-hub.example.edu/v1/otel`}
+                      placeholder={t`https://clio-hub.example.org/v1/otel`}
                       spellCheck={false}
                       type="url"
                       value={profile.telemetry?.collector_url ?? ''}
@@ -1006,7 +1047,7 @@ export function PolicyWizardDialog({
                       label={
                         probeMutation.data.hub_enabled
                           ? t`Connected to organization Hub`
-                          : t`Collector reachable (Hub mode disabled)`
+                          : t`Receiver reachable (Hub mode disabled)`
                       }
                       tone="success"
                     />
@@ -1016,15 +1057,15 @@ export function PolicyWizardDialog({
                       label={
                         probeMutation.error instanceof Error
                           ? probeMutation.error.message
-                          : t`Could not reach collector endpoint`
+                          : t`Could not reach receiver address`
                       }
                       tone="error"
                     />
                   ) : null}
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="grid gap-1.5">
+                <div className="grid gap-3">
+                  <div className="grid gap-1.5 sm:max-w-sm">
                     <Label htmlFor={orgUnitId}>{t`Department or organization unit`}</Label>
                     <Input
                       id={orgUnitId}
@@ -1038,23 +1079,100 @@ export function PolicyWizardDialog({
                       value={profile.telemetry?.org_unit ?? ''}
                     />
                   </div>
-                  <div className="grid gap-1.5">
-                    <Label htmlFor={patternsId}>
-                      {t`Institutional ID patterns to redact (comma-separated regex)`}
-                    </Label>
-                    <Input
-                      id={patternsId}
-                      onChange={(event) => setOrgPatternsText(event.target.value)}
-                      placeholder={t`A[0-9]{8}, IIT-[0-9]+`}
-                      spellCheck={false}
-                      value={orgPatternsText}
-                    />
+
+                  <div className="grid gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5">
+                        <Label>{t`Institutional ID patterns to remove`}</Label>
+                        <InfoTip label={t`About institutional ID patterns`}>
+                          {t`Add a short label and regular expression for each campus, employee, or grant ID format to strip before any bundle is shared.`}
+                        </InfoTip>
+                      </div>
+                      <Button
+                        className="cursor-pointer"
+                        onClick={() => {
+                          setOrgIdRows((prev) => [
+                            ...prev,
+                            { id: nextOrgPatternRowId++, label: '', pattern: '' },
+                          ]);
+                          setCompiled(null);
+                        }}
+                        size="sm"
+                        type="button"
+                        variant="outline"
+                      >
+                        <AddIcon aria-hidden="true" className="size-3.5" />
+                        {t`Add ID pattern`}
+                      </Button>
+                    </div>
+                    {orgIdRows.length === 0 ? (
+                      <p className="text-xs text-muted-foreground">
+                        {t`No custom ID patterns configured. Add one to strip organization-specific identifiers automatically.`}
+                      </p>
+                    ) : (
+                      <div className="grid gap-2">
+                        {orgIdRows.map((row) => (
+                          <div
+                            className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_auto] items-center gap-2"
+                            key={row.id}
+                          >
+                            <Input
+                              aria-label={t`ID pattern label`}
+                              onChange={(event) => {
+                                const val = event.target.value;
+                                setOrgIdRows((prev) =>
+                                  prev.map((item) =>
+                                    item.id === row.id ? { ...item, label: val } : item,
+                                  ),
+                                );
+                                setCompiled(null);
+                              }}
+                              placeholder={t`Campus ID`}
+                              value={row.label}
+                            />
+                            <Input
+                              aria-label={t`ID regular expression`}
+                              onChange={(event) => {
+                                const val = event.target.value;
+                                setOrgIdRows((prev) =>
+                                  prev.map((item) =>
+                                    item.id === row.id ? { ...item, pattern: val } : item,
+                                  ),
+                                );
+                                setCompiled(null);
+                              }}
+                              placeholder={t`ID-[0-9]{6}`}
+                              spellCheck={false}
+                              value={row.pattern}
+                            />
+                            <Button
+                              aria-label={t`Remove ID pattern`}
+                              className="cursor-pointer"
+                              onClick={() => {
+                                setOrgIdRows((prev) => prev.filter((item) => item.id !== row.id));
+                                setCompiled(null);
+                              }}
+                              size="icon-sm"
+                              type="button"
+                              variant="ghost"
+                            >
+                              <DeleteIcon aria-hidden="true" className="size-3.5" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-4">
                   <div className="grid gap-1.5">
-                    <Label htmlFor={spoolMbId}>{t`OTLP spool cap (MB)`}</Label>
+                    <div className="flex items-center gap-1.5">
+                      <Label htmlFor={spoolMbId}>{t`Offline buffer limit (MB)`}</Label>
+                      <InfoTip label={t`About offline buffer limit`}>
+                        {t`Maximum disk space reserved for unsent OpenTelemetry (OTLP) batches.`}
+                      </InfoTip>
+                    </div>
                     <Input
                       id={spoolMbId}
                       min={1}
@@ -1075,7 +1193,7 @@ export function PolicyWizardDialog({
                     />
                   </div>
                   <div className="grid gap-1.5">
-                    <Label htmlFor={spoolDaysId}>{t`Spool retention (days)`}</Label>
+                    <Label htmlFor={spoolDaysId}>{t`Buffer retention (days)`}</Label>
                     <Input
                       id={spoolDaysId}
                       min={1}
@@ -1096,7 +1214,7 @@ export function PolicyWizardDialog({
                     />
                   </div>
                   <div className="grid gap-1.5">
-                    <Label htmlFor={nativeMbId}>{t`Journal cap (MB)`}</Label>
+                    <Label htmlFor={nativeMbId}>{t`Local history limit (MB)`}</Label>
                     <Input
                       id={nativeMbId}
                       min={16}
@@ -1120,7 +1238,7 @@ export function PolicyWizardDialog({
                     />
                   </div>
                   <div className="grid gap-1.5">
-                    <Label htmlFor={nativeDaysId}>{t`Journal retention (days)`}</Label>
+                    <Label htmlFor={nativeDaysId}>{t`History retention (days)`}</Label>
                     <Input
                       id={nativeDaysId}
                       min={1}
@@ -1148,10 +1266,15 @@ export function PolicyWizardDialog({
 
               <div className="grid gap-2.5 border-t border-border/70 pt-4">
                 <h4 className="text-sm font-medium text-foreground">
-                  {t`Collector and governance guardrails`}
+                  {t`Receiver and governance guardrails`}
                 </h4>
                 <label className="flex cursor-pointer items-center justify-between gap-3 text-sm">
-                  <span>{t`Allow external OTLP collectors`}</span>
+                  <span className="flex items-center gap-1.5">
+                    {t`Allow external telemetry receivers`}
+                    <InfoTip label={t`About external telemetry receivers`}>
+                      {t`Allows sending OpenTelemetry (OTLP) data to endpoints outside your organization Hub.`}
+                    </InfoTip>
+                  </span>
                   <Switch
                     checked={Boolean(profile.telemetry?.allow_external_collectors)}
                     onCheckedChange={(checked) =>
@@ -1189,16 +1312,16 @@ export function PolicyWizardDialog({
               </div>
             </StepperContent>
 
-            {/* STEP 5: Live Wire Preview & Deployment Pack Export */}
+            {/* STEP 5: Preview What Gets Sent & Deployment Pack Export */}
             <StepperContent className="grid gap-5" value={5}>
               <div className="grid gap-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <h4 className="text-sm font-medium text-foreground">
-                      {t`Live wire preview`}
+                      {t`Preview what gets sent`}
                     </h4>
-                    <InfoTip label={t`About live wire preview`}>
-                      {t`Compares the allow-listed metadata telemetry payload against a Redactor v2 sanitized case bundle using a real backend pass.`}
+                    <InfoTip label={t`About outgoing data preview`}>
+                      {t`Runs a live backend pass comparing summary-only operational telemetry against an opt-in support bundle cleaned by Redactor v2.`}
                     </InfoTip>
                   </div>
                   <Button
@@ -1210,49 +1333,31 @@ export function PolicyWizardDialog({
                     variant="outline"
                   >
                     <EyeIcon aria-hidden="true" className="size-3.5" />
-                    {previewMutation.isPending ? t`Refreshing…` : t`Refresh wire preview`}
+                    {previewMutation.isPending ? t`Refreshing…` : t`Refresh preview`}
                   </Button>
                 </div>
 
                 {wirePreview ? (
                   <div className="grid gap-3">
                     {redactionCounts.length ? (
-                      <div className="flex flex-wrap items-center gap-2">
-                        <StatusIndicator
-                          icon={
-                            <ShieldCheckIcon aria-hidden="true" className="size-3.5 text-primary" />
-                          }
-                          label={t`Redactor v2 stripped sensitive patterns`}
-                          tone="success"
-                        />
-                        {redactionCounts.map(([rule, count]) => (
-                          <span
-                            className="rounded-md border border-border bg-muted/40 px-2 py-0.5 text-xs"
-                            key={rule}
-                          >
-                            {t`${ph({ rule: redactionRuleLabel(rule) })}: ${ph({ count })}`}
-                          </span>
-                        ))}
-                      </div>
+                      <StatusIndicator
+                        icon={
+                          <ShieldCheckIcon aria-hidden="true" className="size-3.5 text-primary" />
+                        }
+                        label={t`Removed ${ph({ items: formatRemovedItemsSummary(redactionCounts) })}`}
+                        tone="success"
+                      />
                     ) : null}
 
                     <div className="grid gap-3 lg:grid-cols-2">
-                      <div className="grid gap-1.5 rounded-lg border border-border p-3">
-                        <span className="text-xs font-medium text-foreground">
-                          {t`Production telemetry (metadata only)`}
-                        </span>
-                        <pre className="max-h-48 overflow-auto rounded-md bg-muted/40 p-2 font-mono text-xs leading-relaxed">
-                          {JSON.stringify(wirePreview.metadata_payload ?? {}, null, 2)}
-                        </pre>
-                      </div>
-                      <div className="grid gap-1.5 rounded-lg border border-border p-3">
-                        <span className="text-xs font-medium text-foreground">
-                          {t`Opt-in sanitized case bundle (Redactor v2)`}
-                        </span>
-                        <pre className="max-h-48 overflow-auto rounded-md bg-muted/40 p-2 font-mono text-xs leading-relaxed">
-                          {JSON.stringify(wirePreview.redacted_payload ?? {}, null, 2)}
-                        </pre>
-                      </div>
+                      <PolicyPayloadPreview
+                        payload={wirePreview.metadata_payload ?? {}}
+                        title={t`Operational telemetry (summary metrics only)`}
+                      />
+                      <PolicyPayloadPreview
+                        payload={wirePreview.redacted_payload ?? {}}
+                        title={t`Opt-in privacy-cleaned support bundle`}
+                      />
                     </div>
                   </div>
                 ) : null}
@@ -1359,7 +1464,7 @@ export function PolicyWizardDialog({
           </StepperPanel>
         </Stepper>
 
-        <DialogFooter className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3 sm:justify-between">
+        <DialogFooter className="flex flex-row items-center justify-between gap-2 border-t border-border/70 pt-3">
           <Button
             className="cursor-pointer"
             disabled={step <= 1}
