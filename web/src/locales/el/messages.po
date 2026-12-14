@@ -4645,7 +4645,7 @@ msgstr "{site}, εργασία {0}"
 
 #: src/components/clio/job-card.tsx
 msgid "{site}'s scheduler clock"
-msgstr "Ρολόι χρονοπρογραμματιστή του {site}"
+msgstr "Ρολόι χρονοπρογραμματιστή του ιστότοπου {site}"
 
 #: src/lib/model-capability-tags.ts
 msgid "{size} configured"
@@ -40504,7 +40504,7 @@ msgstr "Συνδεθείτε στον πάροχο {providerLabel} για να �
 #: src/components/clio/attention-center.tsx
 #: src/routes/runs-rows.ts
 msgid "Sign in to {site}"
-msgstr "Σύνδεση στο {site}"
+msgstr "Σύνδεση στον ιστότοπο {site}"
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Sign in to a model provider or add a model server so {agent} can answer."
