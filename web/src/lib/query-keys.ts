@@ -67,6 +67,7 @@ export type ClioQueryNamespace =
   | 'policy-wire-preview'
   | 'telemetry-status'
   | 'org-reports'
+  | 'org-reports'
   | 'prompt'
   | 'prompts'
   | 'provider-models'

@@ -18,7 +18,6 @@ export function getProviderOptions(): ProviderOption[] {
       id: 'copilot',
       label: t`GitHub Copilot`,
       description: t`Enterprise and academic seat-backed models via GitHub authentication.`,
-      recommended: true,
     },
     {
       id: 'alcf',
@@ -48,6 +47,54 @@ export function getProviderOptions(): ProviderOption[] {
   ];
 }
 
+export function presetName(preset: PolicyProfile): string {
+  if (preset.profile_id === 'personal-default' || preset.profile_id === 'personal') {
+    return t`Personal workstation`;
+  }
+  if (preset.profile_id.includes('university')) {
+    return t`University`;
+  }
+  if (
+    preset.profile_id === 'national-lab-restricted' ||
+    preset.profile_id === 'national-lab'
+  ) {
+    return t`National laboratory`;
+  }
+  if (
+    preset.profile_id === 'enterprise-regulated' ||
+    preset.profile_id === 'enterprise'
+  ) {
+    return t`Enterprise`;
+  }
+  return preset.name;
+}
+
+export function presetDescription(preset: PolicyProfile): string {
+  if (preset.profile_id === 'personal-default' || preset.profile_id === 'personal') {
+    return t`Keep all history and files on this computer, with operational telemetry turned off.`;
+  }
+  if (preset.profile_id.includes('university')) {
+    return t`Academic profile with summary-only operational metrics and institution-approved model providers.`;
+  }
+  if (
+    preset.profile_id === 'national-lab-restricted' ||
+    preset.profile_id === 'national-lab'
+  ) {
+    return t`Strict sandbox isolation and local-only data rules for restricted research facilities.`;
+  }
+  if (
+    preset.profile_id === 'enterprise-regulated' ||
+    preset.profile_id === 'enterprise'
+  ) {
+    return t`Central organization Hub with locked privacy redaction, sandbox execution, and approved model providers.`;
+  }
+  return preset.description || t`Preconfigured organization governance profile.`;
+}
+
+export function organizationDisplayName(profile: PolicyProfile | null | undefined): string {
+  return profile?.organization?.trim() || profile?.name?.trim() || t`your organization`;
+}
+
 export function providerLabel(id: string): string {
   const match = getProviderOptions().find((item) => item.id === id);
   return match ? match.label : id;
@@ -64,10 +111,10 @@ export function artifactsProviderLabel(provider: string | undefined): string {
 }
 
 export function provenanceTierLabel(tier: string | undefined): string {
-  if (tier === 'full') return t`Full provenance`;
-  if (tier === 'redacted') return t`Redacted provenance`;
-  if (tier === 'off') return t`Off (local only)`;
-  return t`Metadata only`;
+  if (tier === 'full') return t`Full history`;
+  if (tier === 'redacted') return t`Privacy-cleaned history`;
+  if (tier === 'off') return t`Off (this computer only)`;
+  return t`Summary metrics only`;
 }
 
 export function telemetrySignalLabel(signal: string): string {
@@ -101,6 +148,13 @@ export function deploymentModeLabel(mode: string | undefined): string {
   return t`Personal workstation`;
 }
 
+export function collectorSourceLabel(source: string | undefined): string {
+  if (source === 'policy') return t`Organization policy`;
+  if (source === 'environment') return t`System environment`;
+  if (source === 'hub_enrollment') return t`Hub enrollment`;
+  return t`Not configured`;
+}
+
 export function flowceptConfirmationLabel(status: string | undefined): string {
   if (status === 'confirmed') return t`Confirmed`;
   if (status === 'pending') return t`Pending database check`;
@@ -109,62 +163,79 @@ export function flowceptConfirmationLabel(status: string | undefined): string {
 }
 
 export function redactionRuleLabel(rule: string): string {
+  if (rule.startsWith('org_id:')) {
+    const label = rule.slice('org_id:'.length).replace(/_/gu, ' ').trim();
+    return label ? t`${ph({ label })} IDs` : t`institutional IDs`;
+  }
   const map: Record<string, string> = {
-    email: t`Email addresses`,
-    email_address: t`Email addresses`,
-    api_key: t`API keys and tokens`,
-    token_shape: t`API keys and tokens`,
-    jwt: t`JWT tokens`,
-    private_key: t`Private keys`,
+    email: t`email addresses`,
+    email_address: t`email addresses`,
+    api_key: t`API keys or tokens`,
+    token_shape: t`API keys or tokens`,
+    jwt: t`sign-in tokens`,
+    private_key: t`private keys`,
     ip_address: t`IP addresses`,
-    phone: t`Phone numbers`,
-    ssn: t`Government IDs`,
-    home_path: t`Local home paths`,
-    arbitrary_user_path: t`Local home paths`,
-    org_id: t`Institutional identifiers`,
-    iit_campus_id: t`Institutional identifiers`,
-    url_credentials: t`URL credentials`,
+    phone: t`phone numbers`,
+    ssn: t`government IDs`,
+    home_path: t`local folder paths`,
+    arbitrary_user_path: t`local folder paths`,
+    org_id: t`institutional IDs`,
+    custom_org_id: t`institutional IDs`,
+    url_credentials: t`web address passwords`,
   };
+  if (rule.endsWith('_id') || rule.includes('campus_id')) return t`institutional IDs`;
   return map[rule] ?? rule.replace(/_/gu, ' ');
+}
+
+export function formatRemovedItemsSummary(ruleCounts: Array<[string, number]>): string {
+  return ruleCounts
+    .map(([rule, count]) => t`${ph({ count })} ${ph({ item: redactionRuleLabel(rule) })}`)
+    .join(', ');
 }
 
 export function policyKeyLabel(key: string): string {
   const map: Record<string, string> = {
-    'telemetry.enabled': t`Production telemetry`,
-    'telemetry.tier': t`Telemetry privacy tier`,
-    'telemetry.max_tier': t`Telemetry privacy cap`,
-    'telemetry.collector_url': t`Telemetry collector endpoint`,
-    'telemetry.signals': t`Telemetry signals`,
+    'telemetry.enabled': t`Operational telemetry`,
+    'telemetry.tier': t`Telemetry detail level`,
+    'telemetry.max_tier': t`Telemetry detail limit`,
+    'telemetry.collector_url': t`Telemetry receiver address`,
+    'telemetry.signals': t`Telemetry data types`,
     'telemetry.identity_mode': t`Seat identity mode`,
-    'telemetry.org_unit': t`Organization unit`,
-    'telemetry.allow_external_collectors': t`Allow external collectors`,
-    'telemetry.spool.max_mb': t`Telemetry spool cap`,
-    'telemetry.spool.max_age_days': t`Telemetry spool retention`,
-    'provenance.agentic.store': t`Agentic provenance store`,
-    'provenance.agentic.tier': t`Agentic provenance tier`,
-    'provenance.agentic.max_remote_tier': t`Agentic provenance remote cap`,
-    'provenance.agentic.allow_dev_factory': t`Allow developer provenance factory`,
-    'provenance.artifacts.provider': t`Artifact provenance provider`,
-    'provenance.artifacts.max_remote_tier': t`Artifact provenance remote cap`,
+    'telemetry.org_unit': t`Department or unit`,
+    'telemetry.allow_external_collectors': t`Allow external telemetry receivers`,
+    'telemetry.spool.max_mb': t`Offline buffer limit`,
+    'telemetry.spool.max_age_days': t`Offline buffer retention`,
+    'provenance.agentic.store': t`Workflow history store`,
+    'provenance.agentic.tier': t`Workflow history detail level`,
+    'provenance.agentic.max_remote_tier': t`Remote workflow history limit`,
+    'provenance.agentic.allow_dev_factory': t`Allow custom history backends`,
+    'provenance.artifacts.provider': t`File lineage tracker`,
+    'provenance.artifacts.max_remote_tier': t`Remote file lineage limit`,
     'models.allowed_providers': t`Approved model providers`,
     'models.require_approved_providers': t`Require approved providers`,
-    'models.local_only_classifications': t`Local-only classifications`,
+    'models.local_only_classifications': t`Local-only data classifications`,
     'workspace.default_classification': t`Default workspace classification`,
-    'workspace.allow_external_urls': t`Allow external URLs`,
+    'workspace.allow_external_urls': t`Allow external web addresses`,
     'security.sandbox_required': t`Require sandbox execution`,
     'sandbox.enabled': t`Require sandbox execution`,
-    'security.allow_shell_execution': t`Allow shell execution`,
-    'privacy.redact_home_paths': t`Redact local home paths`,
-    'privacy.redact_org_ids': t`Redact institutional IDs`,
-    'privacy.org_id_patterns': t`Institutional ID redaction patterns`,
-    'privacy.allow_case_bundle_upload': t`Allow opt-in case bundle uploads`,
+    'security.allow_shell_execution': t`Allow shell commands`,
+    'privacy.redact_home_paths': t`Remove local folder paths`,
+    'privacy.redact_org_ids': t`Remove institutional IDs`,
+    'privacy.org_id_patterns': t`Institutional ID patterns`,
+    'privacy.allow_case_bundle_upload': t`Allow opt-in support bundle uploads`,
     'academic.disclosure_footer': t`Academic disclosure footer`,
     'rollout.ring': t`Rollout ring`,
     'rollout.ring_required': t`Required rollout ring`,
+    'agent_tasks.max_concurrent': t`Concurrent subagents`,
+    'agent_tasks.max_depth': t`Maximum nesting depth`,
     'execution.max_iterations': t`Maximum iterations per turn`,
     'execution.max_subagents': t`Maximum parallel subagents`,
   };
   return map[key] ?? key.replace(/[._]/gu, ' ');
+}
+
+export function policyKeyTechnicalHint(key: string): string {
+  return t`Policy setting: ${ph({ key })}`;
 }
 
 export function formatPolicyValue(key: string, value: unknown): string {

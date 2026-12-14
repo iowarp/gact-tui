@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useApplyModelConfiguration } from '@/hooks/use-apply-model-configuration';
+import { useEffectivePolicy } from '@/hooks/use-policy-telemetry';
 import { useProviderGroups } from '@/hooks/use-provider-groups';
 import { useSavedServers } from '@/hooks/use-saved-servers';
 import { vocab } from '@/lib/brand-vocabulary';
@@ -12,6 +13,8 @@ import { SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { tourAnchor } from '@/lib/school/anchors';
 import { ClioModelPicker } from './model-picker';
 import type { ProviderGroup } from './model-picker-model';
+import { organizationDisplayName, providerLabel } from './policy-display-labels';
+import { PolicyLockBadge } from './policy-lock-badge';
 import { ListDetailLayout } from './primitives/detail-pane';
 import { ItemList } from './primitives/item-row';
 import { StateView } from './primitives/state-view';
@@ -39,7 +42,14 @@ export function ProvidersSettings() {
   const [adding, setAdding] = useState(false);
   const [detailsId, setDetailsId] = useState<string>();
   const { catalog, configuration, groups, options, presets } = useProviderGroups();
+  const effectivePolicy = useEffectivePolicy();
   const { servers } = useSavedServers();
+  const policyProfile = effectivePolicy.data?.envelope?.profile;
+  const lockedProvidersEntry = effectivePolicy.data?.effective?.['models.allowed_providers'];
+  const providersLocked = Boolean(lockedProvidersEntry?.locked);
+  const approvedProviders = Array.isArray(lockedProvidersEntry?.value)
+    ? lockedProvidersEntry.value.map((item) => providerLabel(String(item)))
+    : (policyProfile?.models?.allowed_providers ?? []).map(providerLabel);
   const saved = servers.data ?? [];
   const apply = useApplyModelConfiguration();
   const loading =
@@ -201,6 +211,28 @@ export function ProvidersSettings() {
       ) : null}
       <div className="@container" data-slot="cloud-providers" {...tourAnchor('provider-cloud')}>
         <SettingsGroupLabel className="mt-6">{t`Cloud and subscription providers`}</SettingsGroupLabel>
+        {providersLocked ? (
+          <SettingsRow
+            description={
+              approvedProviders.length
+                ? t`Approved under your organization policy: ${ph({ providers: approvedProviders.join(', ') })}.`
+                : t`Model provider choices are managed by your organization.`
+            }
+            fullWidth
+            note={
+              <PolicyLockBadge
+                contactEmail={policyProfile?.contact_email}
+                organizationName={organizationDisplayName(policyProfile)}
+                reason={lockedProvidersEntry?.reason}
+              />
+            }
+            title={t`Approved providers`}
+          >
+            <span className="text-sm text-foreground">
+              {approvedProviders.length ? approvedProviders.join(', ') : t`Managed by policy`}
+            </span>
+          </SettingsRow>
+        ) : null}
         <SettingsRow
           fullWidth
           info={t`Cloud and subscription providers are set up from the model picker.`}

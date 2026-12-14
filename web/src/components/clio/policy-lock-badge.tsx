@@ -5,7 +5,7 @@ import { StatusIndicator } from './primitives/status-indicator';
 
 interface PolicyLockBadgeProps {
   reason?: string | null;
-  policyName?: string | null;
+  organizationName?: string | null;
   contactEmail?: string | null;
   className?: string;
 }
@@ -13,19 +13,21 @@ interface PolicyLockBadgeProps {
 /** Shared indicator for a setting locked by an organization policy. */
 export function PolicyLockBadge({
   reason,
-  policyName,
+  organizationName,
   contactEmail,
   className,
 }: PolicyLockBadgeProps) {
   const parts: string[] = [];
-  if (policyName) {
-    parts.push(t`Managed by ${ph({ policy: policyName })}`);
+  if (organizationName) {
+    parts.push(t`Managed by ${ph({ org: organizationName })}`);
   } else {
     parts.push(t`Managed by organization policy`);
   }
-  if (reason) parts.push(reason);
+  if (reason && (!organizationName || !reason.includes(organizationName))) {
+    parts.push(reason);
+  }
   if (contactEmail) parts.push(t`Contact ${ph({ email: contactEmail })}`);
-  const hoverText = parts.join(' — ');
+  const hoverText = parts.join('. ');
 
   return (
     <StatusIndicator

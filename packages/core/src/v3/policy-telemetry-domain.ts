@@ -111,6 +111,11 @@ export const telemetryRuntimeStatusSchema = z
     otel_spool_max_age_days: z.number().int().nonnegative().default(7),
     free_disk_mb: z.number().nonnegative().default(0),
     collector_url: z.string().default(''),
+    collector_source: z
+      .enum(['policy', 'environment', 'hub_enrollment', 'none'])
+      .default('none'),
+    otlp_protocol: z.string().default(''),
+    signal_endpoints: z.record(z.string(), z.string()).default({}),
     signals: z.array(z.string()).default([]),
     identity_mode: z.string().default('anonymous'),
     org_unit: z.string().default(''),
