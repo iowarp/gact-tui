@@ -4635,6 +4635,10 @@ msgstr ""
 msgid "{site}, job {0}"
 msgstr ""
 
+#: src/components/clio/job-card.tsx
+msgid "{site}'s scheduler clock"
+msgstr ""
+
 #: src/lib/model-capability-tags.ts
 msgid "{size} configured"
 msgstr ""
@@ -16709,6 +16713,22 @@ msgstr ""
 msgid "Done in {time}"
 msgstr ""
 
+#: src/components/clio/run-list-row.tsx
+msgid "Done in {time}, decision needed"
+msgstr ""
+
+#: src/components/clio/job-card.tsx
+#: src/components/clio/run-list-row.tsx
+#: src/components/clio/run-presentation.ts
+#: src/lib/compute-job-helpers.ts
+msgid "Done, decision needed"
+msgstr ""
+
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
+msgid "Done, question"
+msgstr ""
+
 #: src/components/clio/school/school-overlay.tsx
 msgid "Done. Keep exploring, or press Next."
 msgstr ""
@@ -17596,6 +17616,7 @@ msgid "End time"
 msgstr ""
 
 #: src/components/clio/attention-center.tsx
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/run-record.tsx
 msgid "Ended"
@@ -19187,6 +19208,10 @@ msgstr ""
 msgid "Finished in {time}."
 msgstr ""
 
+#: src/components/clio/run-tab.tsx
+msgid "Finished in {time}. Awaiting your decision."
+msgstr ""
+
 #: src/components/clio/settings-notifications.tsx
 #: src/lib/settings-search-rows.ts
 msgid "Finished work"
@@ -19194,6 +19219,10 @@ msgstr ""
 
 #: src/components/clio/run-tab.tsx
 msgid "Finished."
+msgstr ""
+
+#: src/components/clio/run-tab.tsx
+msgid "Finished. Awaiting your decision."
 msgstr ""
 
 #: src/components/clio/job-card.tsx
@@ -22806,6 +22835,7 @@ msgstr ""
 msgid "JARVIS notes"
 msgstr ""
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/interaction-frame-header.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/run-record.tsx
@@ -24622,6 +24652,7 @@ msgstr ""
 msgid "Locations saved for new deployments."
 msgstr ""
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/latex-list.tsx
 #: src/components/clio/run-record.tsx
@@ -27799,6 +27830,7 @@ msgstr ""
 msgid "No output files"
 msgstr ""
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/run-record.tsx
 msgid "No output recorded"
 msgstr ""
@@ -33764,6 +33796,7 @@ msgstr ""
 msgid "Reading the conversation"
 msgstr ""
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/run-record.tsx
 msgid "Reading the log"
 msgstr ""
@@ -36337,6 +36370,7 @@ msgstr ""
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/composer-references.tsx
 #: src/components/clio/composer.tsx
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/connect-address.tsx
 #: src/components/clio/conversation-message-blocks.tsx
 #: src/components/clio/default-agents-banner.tsx
@@ -36380,6 +36414,7 @@ msgstr ""
 #: src/components/clio/relay-settings.tsx
 #: src/components/clio/reply-failure.ts
 #: src/components/clio/resource-states.tsx
+#: src/components/clio/run-record.tsx
 #: src/components/clio/runs-load-state.tsx
 #: src/components/clio/script-run-body.tsx
 #: src/components/clio/session-work.tsx
@@ -41465,6 +41500,7 @@ msgctxt "flow step state"
 msgid "started"
 msgstr ""
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/job-card.tsx
@@ -42415,6 +42451,12 @@ msgstr ""
 
 #: src/components/clio/question-form-shapes.ts
 msgid "Submits to the compute queue; may use up to {limit}."
+msgstr ""
+
+#: src/components/clio/compute-job-components.tsx
+#: src/components/clio/job-card.tsx
+#: src/components/clio/run-record.tsx
+msgid "Submitted"
 msgstr ""
 
 #: src/components/clio/job-card.tsx
@@ -43972,6 +44014,11 @@ msgstr ""
 msgid "The JavaScript packages {agent}'s document tools use."
 msgstr ""
 
+#: src/components/clio/compute-job-components.tsx
+#: src/components/clio/run-record.tsx
+msgid "The job log could not be read."
+msgstr ""
+
 #: src/components/clio/flow-run-parts.tsx
 msgid "The judge chose entry {winner}"
 msgstr ""
@@ -44100,7 +44147,10 @@ msgstr ""
 msgid "The local runtime is unavailable. Restore the app and runtime to the same release."
 msgstr ""
 
+#. placeholder {0}: jobLogQuery.error.message
 #. placeholder {0}: log.error.message
+#. placeholder {0}: remoteJobLog.error.message
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/run-record.tsx
 msgid "The log could not be read: {0}"
 msgstr ""

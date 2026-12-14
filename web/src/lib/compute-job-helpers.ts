@@ -6,6 +6,11 @@ import type { RunRow } from '@/routes/runs-rows';
 
 const ACTIVE_STATES = new Set(['running', 'queued', 'ending']);
 
+/** Stable key per submitted job so multiple jobs under one relay operation never collide. */
+export function computeJobKey(job: Pick<ComputeJob, 'operation_id' | 'job_id'>): string {
+  return job.job_id ? `${job.operation_id}:${job.job_id}` : job.operation_id;
+}
+
 export function isComputeJobActive(job: ComputeJob): boolean {
   return ACTIVE_STATES.has(job.state);
 }
@@ -55,6 +60,13 @@ export function isNeverSubmittedComputeJob(job: ComputeJob): boolean {
 
 export function effectiveComputeJobState(job: ComputeJob): string {
   if (isNeverSubmittedComputeJob(job)) return 'not_submitted';
+  if (
+    job.outcome === 'needs_decision' &&
+    !isComputeJobActive(job) &&
+    !isComputeJobUnchecked(job)
+  ) {
+    return 'needs_decision';
+  }
   return isTimeCappedServeJob(job) ? 'cancelled' : job.state;
 }
 
@@ -66,6 +78,7 @@ export function computeJobRunState(state: string): RunRow['state'] {
     case 'ending':
       return 'running';
     case 'completed':
+    case 'needs_decision':
       return 'completed';
     case 'failed':
     case 'timed_out':
@@ -87,6 +100,8 @@ export function computeJobStateLabel(state: string): string {
       return t`Finishing`;
     case 'completed':
       return t`Finished`;
+    case 'needs_decision':
+      return t`Done, decision needed`;
     case 'failed':
       return t`Failed`;
     case 'cancelled':
@@ -173,8 +188,9 @@ export function disambiguateComputeJobLabels(
   }
   const labels = new Map<string, string>();
   for (const job of jobs) {
+    const key = computeJobKey(job);
     if ((counts.get(job.label) ?? 0) <= 1) {
-      labels.set(job.operation_id, job.label);
+      labels.set(key, job.label);
       continue;
     }
     const stamp = job.started_at || job.updated_at;
@@ -183,7 +199,7 @@ export function disambiguateComputeJobLabels(
       : stamp
         ? formatClockTime(stamp)
         : t`Not submitted`;
-    labels.set(job.operation_id, `${job.label} (${suffix})`);
+    labels.set(key, `${job.label} (${suffix})`);
   }
   return labels;
 }

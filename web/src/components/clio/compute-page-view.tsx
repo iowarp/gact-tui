@@ -23,6 +23,7 @@ import {
 } from '@/components/clio/machines/machine-compute-surface';
 import { StatusIndicator, type StatusTone } from '@/components/clio/primitives/status-indicator';
 import {
+  computeJobKey,
   disambiguateComputeJobLabels,
   isComputeJobActive,
   isComputeJobUnchecked,
@@ -327,7 +328,7 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
   );
 
   const selectedJob = useMemo(
-    () => (selectedJobId ? jobs.find((job) => job.operation_id === selectedJobId) ?? null : null),
+    () => (selectedJobId ? jobs.find((job) => computeJobKey(job) === selectedJobId) ?? null : null),
     [jobs, selectedJobId],
   );
 
@@ -520,17 +521,20 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
                     </div>
                   ) : (
                     <div className="flex flex-col gap-1">
-                      {activeJobs.map((job) => (
-                        <ComputeJobRow
-                          displayLabel={jobLabels.get(job.operation_id)}
-                          job={job}
-                          key={job.operation_id}
-                          onSelect={(chosen) => setSelectedJobId(chosen.operation_id)}
-                          selected={selectedJobId === job.operation_id}
-                          showConversation
-                          showSite={selectedSite === 'all'}
-                        />
-                      ))}
+                      {activeJobs.map((job) => {
+                        const key = computeJobKey(job);
+                        return (
+                          <ComputeJobRow
+                            displayLabel={jobLabels.get(key)}
+                            job={job}
+                            key={key}
+                            onSelect={(chosen) => setSelectedJobId(computeJobKey(chosen))}
+                            selected={selectedJobId === key}
+                            showConversation
+                            showSite={selectedSite === 'all'}
+                          />
+                        );
+                      })}
                     </div>
                   )}
                 </section>
@@ -550,17 +554,20 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
                     </span>
                   </div>
                   <div className="flex flex-col gap-1">
-                    {uncheckedJobs.map((job) => (
-                      <ComputeJobRow
-                        displayLabel={jobLabels.get(job.operation_id)}
-                        job={job}
-                        key={job.operation_id}
-                        onSelect={(chosen) => setSelectedJobId(chosen.operation_id)}
-                        selected={selectedJobId === job.operation_id}
-                        showConversation
-                        showSite={selectedSite === 'all'}
-                      />
-                    ))}
+                    {uncheckedJobs.map((job) => {
+                      const key = computeJobKey(job);
+                      return (
+                        <ComputeJobRow
+                          displayLabel={jobLabels.get(key)}
+                          job={job}
+                          key={key}
+                          onSelect={(chosen) => setSelectedJobId(computeJobKey(chosen))}
+                          selected={selectedJobId === key}
+                          showConversation
+                          showSite={selectedSite === 'all'}
+                        />
+                      );
+                    })}
                   </div>
                 </section>
               ) : null}
@@ -587,17 +594,20 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
                   </button>
                   {recentExpanded ? (
                     <div className="flex flex-col gap-1">
-                      {recentJobs.map((job) => (
-                        <ComputeJobRow
-                          displayLabel={jobLabels.get(job.operation_id)}
-                          job={job}
-                          key={job.operation_id}
-                          onSelect={(chosen) => setSelectedJobId(chosen.operation_id)}
-                          selected={selectedJobId === job.operation_id}
-                          showConversation
-                          showSite={selectedSite === 'all'}
-                        />
-                      ))}
+                      {recentJobs.map((job) => {
+                        const key = computeJobKey(job);
+                        return (
+                          <ComputeJobRow
+                            displayLabel={jobLabels.get(key)}
+                            job={job}
+                            key={key}
+                            onSelect={(chosen) => setSelectedJobId(computeJobKey(chosen))}
+                            selected={selectedJobId === key}
+                            showConversation
+                            showSite={selectedSite === 'all'}
+                          />
+                        );
+                      })}
                     </div>
                   ) : null}
                 </section>
@@ -608,7 +618,7 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
           {selectedJob ? (
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
               <ComputeJobDetail
-                displayLabel={jobLabels.get(selectedJob.operation_id)}
+                displayLabel={jobLabels.get(computeJobKey(selectedJob))}
                 job={selectedJob}
                 onClose={() => setSelectedJobId(null)}
               />

@@ -107,6 +107,7 @@ const RunsPageRow = memo(function RunsPageRow({
   canStop,
   pending,
   selected,
+  nested = false,
   onSelect,
   onCancel,
 }: {
@@ -115,6 +116,7 @@ const RunsPageRow = memo(function RunsPageRow({
   canStop: boolean;
   pending: boolean;
   selected: boolean;
+  nested?: boolean;
   onSelect: (row: RunRow) => void;
   onCancel: (row: RunRow) => void;
 }) {
@@ -130,6 +132,7 @@ const RunsPageRow = memo(function RunsPageRow({
         )
       }
       cancelRequested={cancelRequested}
+      nested={nested}
       onSelect={onSelect}
       onTitleKeyDown={(event) => {
         if (event.key !== 'Delete' || !canStop) return;
@@ -419,9 +422,31 @@ export function RunsExplorer({
     onStopWaiting: stopWaiting,
   });
   const now = useSharedNow(true, { periodMs: 60_000 });
+  const shownHandles = useMemo(() => new Set(shownRows.map((row) => row.handleId)), [shownRows]);
   const groups = useMemo(() => {
-    const byGroup = new Map<RunGroup, RunRow[]>();
+    const childrenByParent = new Map<string, RunRow[]>();
+    const topRows: RunRow[] = [];
     for (const row of shownRows) {
+      if (row.isRelayJobChild && row.parentHandle && shownHandles.has(row.parentHandle)) {
+        const list = childrenByParent.get(row.parentHandle);
+        if (list) list.push(row);
+        else childrenByParent.set(row.parentHandle, [row]);
+      } else {
+        topRows.push(row);
+      }
+    }
+    for (const list of childrenByParent.values()) {
+      list.sort((a, b) => {
+        if (a.jobIndex !== undefined && b.jobIndex !== undefined && a.jobIndex !== b.jobIndex) {
+          return a.jobIndex - b.jobIndex;
+        }
+        const at = Date.parse(a.createdAt || a.updatedAt || '') || 0;
+        const bt = Date.parse(b.createdAt || b.updatedAt || '') || 0;
+        return at - bt;
+      });
+    }
+    const byGroup = new Map<RunGroup, RunRow[]>();
+    for (const row of topRows) {
       const group = runGroup(row.state, row.updatedAt || row.terminalAt || row.createdAt, now);
       const list = byGroup.get(group);
       if (list) list.push(row);
@@ -431,15 +456,22 @@ export function RunsExplorer({
       const groupRows = byGroup.get(group);
       if (!groupRows) return [];
       const sorted = [...groupRows].sort((a, b) => {
-        const signInOrder = Number(Boolean(b.computeSignInSiteId)) - Number(Boolean(a.computeSignInSiteId));
+        const signInOrder =
+          Number(Boolean(b.computeSignInSiteId)) - Number(Boolean(a.computeSignInSiteId));
         if (signInOrder !== 0) return signInOrder;
         const at = Date.parse(a.updatedAt || a.terminalAt || a.createdAt || '') || 0;
         const bt = Date.parse(b.updatedAt || b.terminalAt || b.createdAt || '') || 0;
         return bt - at;
       });
-      return [{ group, rows: sorted }];
+      const expanded: RunRow[] = [];
+      for (const row of sorted) {
+        expanded.push(row);
+        const children = childrenByParent.get(row.handleId);
+        if (children) expanded.push(...children);
+      }
+      return [{ group, rows: expanded }];
     });
-  }, [now, shownRows]);
+  }, [now, shownHandles, shownRows]);
   const listedRow = selectedHandle
     ? (executionRows.find((row) => row.handleId === selectedHandle) ??
       flowRows.find((row) => row.handleId === selectedHandle))
@@ -727,6 +759,9 @@ export function RunsExplorer({
                     Boolean(row.cancelRequested) || requestedCancellation.has(row.handleId)
                   }
                   key={row.handleId}
+                  nested={Boolean(
+                    row.isRelayJobChild && row.parentHandle && shownHandles.has(row.parentHandle),
+                  )}
                   onCancel={confirmCancel}
                   onSelect={selectRun}
                   pending={cancel.isPending && cancel.variables?.handleId === row.handleId}

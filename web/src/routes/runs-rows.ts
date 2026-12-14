@@ -57,6 +57,18 @@ export interface RunRow {
   flowHandle?: string;
   /** Compute site ID when this row represents a site needing sign-in. */
   computeSignInSiteId?: string;
+  /** Parent task handle when this row is nested under an owning operation. */
+  parentHandle?: string;
+  /** True when this row is a per-job child projected from a relay operation. */
+  isRelayJobChild?: boolean;
+  /** Structured relay job outcome (e.g. `succeeded`, `needs_decision`, `failed`, `cancelled`). */
+  jobOutcome?: string;
+  /** Scheduler job ID (e.g. Slurm job number) when the row is a relay job. */
+  jobId?: string;
+  /** Chronological index of this job within its parent operation. */
+  jobIndex?: number;
+  /** Run duration in milliseconds reported by the job snapshot. */
+  jobDurationMs?: number;
   /** The task snapshot the row was built from, for its job, backend and call facts. */
   task?: TaskSnapshot;
 }
@@ -132,7 +144,11 @@ function isRemoteOrRelayJob(run: TaskSnapshot): boolean {
   if (run.backend?.placement === 'remote') return true;
   if (run.backend?.server === 'relay') return true;
   if (run.tool === 'relay_run' || run.tool?.startsWith('relay_')) return true;
-  return Boolean(run.metadata && typeof run.metadata === 'object' && 'job' in run.metadata);
+  return Boolean(
+    run.metadata &&
+      typeof run.metadata === 'object' &&
+      ('job' in run.metadata || 'io.iowarp.clio-relay/job' in run.metadata),
+  );
 }
 
 const TASK_RAW_PAGE_LIMIT = 200;
@@ -270,6 +286,19 @@ export function buildRows(
               ? 'waiting_user'
               : baseState
           : baseState;
+    const job = jobFromTask(run);
+    const parentHandle = run.owner.parent_handle || undefined;
+    const isRelayJobChild = Boolean(job && parentHandle && run.handle.includes(':job:'));
+    const parsedJobSpan =
+      job?.started_at && job?.ended_at
+        ? Date.parse(job.ended_at) - Date.parse(job.started_at)
+        : Number.NaN;
+    const jobDurationMs =
+      job?.duration_s != null && Number.isFinite(job.duration_s)
+        ? job.duration_s * 1000
+        : Number.isFinite(parsedJobSpan) && parsedJobSpan >= 0
+          ? parsedJobSpan
+          : undefined;
     return {
       handleId: run.handle,
       taskKind: run.kind,
@@ -296,6 +325,12 @@ export function buildRows(
       updatedAt: run.updated_at,
       createdAt: run.created_at || undefined,
       terminalAt: run.terminal_at || undefined,
+      parentHandle,
+      isRelayJobChild,
+      jobOutcome: job?.outcome ?? undefined,
+      jobId: job?.job_id != null ? String(job.job_id) : undefined,
+      jobIndex: job?.job_index ?? undefined,
+      jobDurationMs,
       task: run,
     };
   });

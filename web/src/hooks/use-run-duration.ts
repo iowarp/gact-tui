@@ -95,9 +95,15 @@ export function useRunDuration(row: RunRow, live: boolean): string | undefined {
       ? { ...lastAssistant, created_at: firstAssistant.created_at }
       : lastAssistant;
   const turnTook = turnMessage ? replyDuration(turnMessage) : undefined;
+  if (turnTook) return turnTook;
+  if (row.jobDurationMs !== undefined && Number.isFinite(row.jobDurationMs) && row.jobDurationMs >= 0) {
+    const seconds = Math.round(row.jobDurationMs / 1000);
+    return seconds > 0
+      ? formatDuration(seconds * 1000, 'short')
+      : formatDuration(row.jobDurationMs, 'short');
+  }
   const started = row.createdAt ? Date.parse(row.createdAt) : Number.NaN;
   const ended = row.terminalAt ? Date.parse(row.terminalAt) : Number.NaN;
-  if (turnTook) return turnTook;
   if (!Number.isNaN(started) && !Number.isNaN(ended) && ended >= started) {
     const seconds = Math.round((ended - started) / 1000);
     return seconds > 0 ? formatDuration(seconds * 1000, 'short') : formatDuration(ended - started, 'short');

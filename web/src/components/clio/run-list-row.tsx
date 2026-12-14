@@ -92,7 +92,7 @@ export function RunStatusMark({
   cancelRequested,
   className,
 }: {
-  row: Pick<RunRow, 'state'>;
+  row: Pick<RunRow, 'state' | 'computeSignInSiteId' | 'jobOutcome'>;
   cancelRequested: boolean;
   className?: string;
 }) {
@@ -125,7 +125,7 @@ export function RunStateWord({
   stateLabel,
   duration,
 }: {
-  row: Pick<RunRow, 'state' | 'createdAt' | 'terminalAt' | 'host' | 'source'>;
+  row: Pick<RunRow, 'state' | 'createdAt' | 'terminalAt' | 'host' | 'source' | 'jobOutcome'>;
   stateLabel: string;
   /** Preferred run duration so header, Result, and Details show the same number. */
   duration?: string;
@@ -149,6 +149,9 @@ export function RunStateWord({
   if (row.state === 'completed') {
     const end = row.terminalAt ? Date.parse(row.terminalAt) : Number.NaN;
     const time = duration ?? (Number.isNaN(end) ? undefined : elapsedSince(row.createdAt, end));
+    if (row.jobOutcome === 'needs_decision') {
+      return <span>{time ? t`Done in ${time}, decision needed` : t`Done, decision needed`}</span>;
+    }
     return <span>{time ? t`Done in ${time}` : t`Done`}</span>;
   }
   const tone = runLook(row).tone;
@@ -259,6 +262,8 @@ export interface RunListRowProps {
   onOpen?: (event: MouseEvent<HTMLButtonElement>) => void;
   /** Keys on the run's name while it has focus (the rail's Delete and Shift+Enter). */
   onTitleKeyDown?: (event: KeyboardEvent<HTMLButtonElement>) => void;
+  /** Indent this row as a child nested beneath its owning operation row. */
+  nested?: boolean;
   /**
    * `rail` sizes for a narrow conversation rail: the state word always shows, so the
    * status mark is never the only cue; outcomes draw as glyphs (✓, ⚠); the source
@@ -283,6 +288,7 @@ export const RunListRow = memo(function RunListRow({
   showWorkspace = true,
   onOpen,
   onTitleKeyDown,
+  nested = false,
   density = 'page',
 }: RunListRowProps) {
   const rail = density === 'rail';
@@ -323,6 +329,13 @@ export const RunListRow = memo(function RunListRow({
     if (target.closest('[data-slot=list-row-actions]')) return;
     onSelect?.(row);
   };
+  const jobDuration =
+    row.jobDurationMs !== undefined &&
+    Number.isFinite(row.jobDurationMs) &&
+    row.jobDurationMs >= 0
+      ? row.jobDurationMs
+      : undefined;
+  const isNeedsDecision = row.state === 'completed' && row.jobOutcome === 'needs_decision';
   return (
     <ListRow
       className={cn(
@@ -331,7 +344,9 @@ export const RunListRow = memo(function RunListRow({
         'has-[[data-run-title]:focus-visible]:ring-1 has-[[data-run-title]:focus-visible]:ring-ring has-[[data-run-title]:focus-visible]:ring-inset',
         // A narrow list doesn't reserve the hover actions' column: they cover the time instead.
         !rail && NARROW_ACTIONS_OVERLAY,
+        nested && 'pl-6',
       )}
+      data-run-child={nested ? '' : undefined}
       data-run-state={row.state}
       layout={reason ? 'stacked' : 'inline'}
       onClick={select}
@@ -380,14 +395,23 @@ export const RunListRow = memo(function RunListRow({
           )}
           <span
             className={cn(
-              'w-[64px] shrink-0 truncate text-caption text-muted-foreground tabular-nums',
-              rail && 'w-[56px]',
+              'shrink-0 truncate text-caption text-muted-foreground tabular-nums',
+              isNeedsDecision ? 'max-w-[116px]' : rail ? 'w-[56px]' : 'w-[64px]',
             )}
             data-slot="run-state-word"
             data-hint={progress ?? stateLabel}
           >
             {counted ?? word}
           </span>
+          {!rail && jobDuration !== undefined && runningFor === undefined ? (
+            <span
+              className="hidden w-[44px] shrink-0 text-right text-caption text-muted-foreground tabular-nums @[380px]/runs:inline"
+              data-hint={t`Ran for ${ph({ duration: formatDuration(jobDuration) })}`}
+              data-slot="run-job-duration"
+            >
+              {formatDuration(jobDuration, 'compact')}
+            </span>
+          ) : null}
           {rail ? null : (
             <NamedTooltip label={source}>
               <span className="hidden w-3.5 shrink-0 text-muted-foreground @[560px]/runs:flex">

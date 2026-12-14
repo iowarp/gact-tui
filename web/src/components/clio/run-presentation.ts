@@ -113,10 +113,13 @@ export function runCancelPending(row: Pick<RunRow, 'state'>, cancelRequested: bo
 }
 
 export function runStateLabel(
-  row: Pick<RunRow, 'state' | 'computeSignInSiteId'>,
+  row: Pick<RunRow, 'state' | 'computeSignInSiteId' | 'jobOutcome'>,
   cancelRequested: boolean,
 ): string {
   if (row.computeSignInSiteId) return t`Sign-in needed`;
+  if (row.state === 'completed' && row.jobOutcome === 'needs_decision') {
+    return t`Done, decision needed`;
+  }
   return runCancelPending(row, cancelRequested)
     ? t`Cancellation requested`
     : clioStatusLabel(row.state);
@@ -124,10 +127,13 @@ export function runStateLabel(
 
 /** The mark tone and the one word a run's state column shows, resolved in the active locale. */
 export function runLook(
-  row: Pick<RunRow, 'state' | 'computeSignInSiteId'>,
+  row: Pick<RunRow, 'state' | 'computeSignInSiteId' | 'jobOutcome'>,
 ): { tone: StatusTone; word: string } {
   if (row.computeSignInSiteId) {
     return { tone: 'waiting', word: t({ message: 'Sign in', context: 'run state' }) };
+  }
+  if (row.state === 'completed' && row.jobOutcome === 'needs_decision') {
+    return { tone: 'success', word: t({ message: 'Done, question', context: 'run state' }) };
   }
   switch (row.state) {
     case 'running':
