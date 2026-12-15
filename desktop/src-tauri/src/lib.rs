@@ -62,6 +62,7 @@ mod sse_message;
 mod sse_parse;
 mod sse_registry;
 mod sse_stream;
+mod ssh_ephemeral_key;
 mod ssh_profile_blocks;
 mod ssh_profile_resolve;
 mod ssh_profiles;
@@ -284,6 +285,8 @@ pub fn run() {
             credentials::provider_credential_read,
             credentials::provider_credential_delete,
             credentials::ssh_identity_store,
+            credentials::delete_remote_ssh_identity,
+            credentials::purge_all_desktop_credentials,
             gact_http::gact_http,
             update_channel::check_release_update,
             downloads::open_downloads,
@@ -665,10 +668,54 @@ pub fn prepare_runtime_command() -> Result<(), String> {
     }
 }
 
+/// Discover any per-home clio-agent keyring service names recorded under
+/// `<resource_dir>/data/*/config/storage-auth/home_scope.json` so the
+/// uninstaller's "remove all data" option clears both desktop and agent
+/// credentials for this installation before deleting `data/`.
+fn discover_managed_agent_keyring_services(resource_dir: &std::path::Path) -> Vec<String> {
+    let data_dir = resource_dir.join("data");
+    let mut services = Vec::new();
+    for home_name in ["clio-user", "clio-agent"] {
+        let home_dir = data_dir.join(home_name);
+        for scope_path in [
+            home_dir
+                .join("config")
+                .join("storage-auth")
+                .join("home_scope.json"),
+            home_dir.join("storage-auth").join("home_scope.json"),
+        ] {
+            let Ok(raw) = std::fs::read_to_string(&scope_path) else {
+                continue;
+            };
+            let Ok(parsed) = serde_json::from_str::<serde_json::Value>(&raw) else {
+                continue;
+            };
+            if let Some(service) = parsed.get("service").and_then(|value| value.as_str()) {
+                let trimmed = service.trim();
+                if !trimmed.is_empty() && !services.iter().any(|existing| existing == trimmed) {
+                    services.push(trimmed.to_string());
+                }
+            }
+        }
+    }
+    services
+}
+
+/// Remove every desktop credential saved in the OS keyring (`--purge-desktop-credentials`).
+pub fn purge_desktop_credentials_command() -> Result<(), String> {
+    let extra_services = std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(discover_managed_agent_keyring_services))
+        .unwrap_or_default();
+    let _ = credentials::purge_all_desktop_credentials_sync(&extra_services)?;
+    Ok(())
+}
+
 /// Remove installer-owned runtime, CTE, and model-cache storage without
 /// making NSIS interpret each file in the expanded Python environment.
-/// `include_user_data` also removes the install-folder data directory, for
-/// the uninstaller's "Also delete my settings and conversations".
+/// `include_user_data` also clears OS-keyring credentials for this install
+/// and removes the install-folder data directory, for the uninstaller's
+/// "Also delete my settings, saved credentials, and conversations".
 #[cfg(windows)]
 pub fn remove_managed_storage_for_uninstall(include_user_data: bool) -> Result<(), String> {
     let executable = std::env::current_exe()
@@ -676,6 +723,13 @@ pub fn remove_managed_storage_for_uninstall(include_user_data: bool) -> Result<(
     let resource_dir = executable
         .parent()
         .ok_or_else(|| format!("installed desktop executable has no parent: {executable:?}"))?;
+    if include_user_data {
+        let agent_services = discover_managed_agent_keyring_services(resource_dir);
+        if let Err(error) = credentials::purge_all_desktop_credentials_sync(&agent_services) {
+            // Best-effort so an unavailable OS keyring never blocks uninstalling files.
+            eprintln!("CLIO credential purge during uninstall reported an error: {error}");
+        }
+    }
     runtime_pack::remove_managed_install_storage(resource_dir, include_user_data)
 }
 

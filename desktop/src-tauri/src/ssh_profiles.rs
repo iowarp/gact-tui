@@ -5,6 +5,7 @@
 //! visibility and forgotten-host preferences in its app configuration directory.
 
 use crate::blocking_command::off_main;
+use crate::credentials;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::env;
@@ -303,7 +304,7 @@ fn save_profile(
     if let Some(previous) = orphaned_identity {
         // Only after the profile is written: it no longer uses the key CLIO
         // stored for it (a new key was pasted, or the user chose their own).
-        remove_unreferenced_identity(&previous, &blocks, &paths.identity_directory)?;
+        remove_unreferenced_identity(&previous, &blocks, &preferences, &paths.identity_directory)?;
     }
     Ok(managed_profile(
         &request.name,
@@ -377,7 +378,7 @@ pub(crate) fn remove_profile(paths: &ProfilePaths, name: &str) -> Result<(), Str
     preferences.removed.insert(name.to_ascii_lowercase());
     write_preferences(&paths.preferences, &preferences)?;
     if let Some(identity) = owned_identity {
-        remove_unreferenced_identity(&identity, &blocks, &paths.identity_directory)?;
+        remove_unreferenced_identity(&identity, &blocks, &preferences, &paths.identity_directory)?;
     }
     Ok(())
 }
@@ -387,16 +388,21 @@ pub(crate) fn remove_profile(paths: &ProfilePaths, name: &str) -> Result<(), Str
 mod removal_tests;
 
 /// Delete a stored key only when no remaining CLIO computer still declares it
-/// (another profile may have been pointed at the same stored file).
+/// (another profile may have been pointed at the same stored file or keyring key).
 fn remove_unreferenced_identity(
     identity: &str,
     remaining_blocks: &[String],
+    preferences: &ProfilePreferences,
     identity_directory: &Path,
 ) -> Result<(), String> {
-    let still_used = remaining_blocks
+    let still_used_in_config = remaining_blocks
         .iter()
         .any(|block| declared_profile(block).identity_file.as_deref() == Some(identity));
-    if still_used {
+    let still_used_in_metadata = preferences
+        .metadata
+        .values()
+        .any(|metadata| metadata.owned_identity.as_deref() == Some(identity));
+    if still_used_in_config || still_used_in_metadata {
         boot_log_line(&format!(
             "ssh-profile: kept key {identity}: reason=still_used_by_another_profile"
         ));
@@ -405,9 +411,13 @@ fn remove_unreferenced_identity(
     remove_owned_identity(identity, identity_directory)
 }
 
-/// Delete a key CLIO stored, and only a file inside CLIO's identity directory:
-/// a user's own key that a profile happens to reference is never deleted.
+/// Delete a key CLIO stored: either from the OS keyring (`clio-keyring:<id>`)
+/// or (for legacy profiles saved before keyring storage) a file inside CLIO's
+/// identity directory. A user's own key file is never deleted.
 fn remove_owned_identity(identity: &str, identity_directory: &Path) -> Result<(), String> {
+    if let Some(account) = credentials::ssh_keyring_account(identity) {
+        return credentials::ssh_identity_delete_sync(account);
+    }
     if !is_inside_identity_directory(Path::new(identity), identity_directory) {
         boot_log_line(&format!(
             "ssh-profile: kept key {identity}: reason=outside_clio_identity_directory"
@@ -578,13 +588,18 @@ fn managed_block<'a>(blocks: &'a [String], name: &str) -> Option<&'a str> {
 /// A CLIO-saved profile exactly as CLIO declared it (see `ssh_profile_blocks`).
 fn managed_profile(name: &str, block: &str, metadata: Option<&ProfileMetadata>) -> SshProfile {
     let declared = declared_profile(block);
+    let identity_file = declared.identity_file.or_else(|| {
+        metadata
+            .and_then(|value| value.owned_identity.clone())
+            .filter(|value| credentials::is_ssh_keyring_ref(value))
+    });
     SshProfile {
         name: name.into(),
         label: metadata.and_then(|value| some_value(&value.label)),
         hostname: declared.hostname,
         user: declared.user,
         port: declared.port.unwrap_or_else(default_port),
-        identity_file: declared.identity_file,
+        identity_file,
         jump_hosts: declared.jump_hosts,
         platform: metadata
             .and_then(|value| some_value(&value.platform))
@@ -671,7 +686,9 @@ fn render_profile(request: &SaveSshProfileRequest) -> String {
     if !request.user.is_empty() {
         lines.push(format!("  User {}", quoted(&request.user)));
     }
-    if !request.identity_file.is_empty() {
+    if !request.identity_file.is_empty()
+        && !credentials::is_ssh_keyring_ref(&request.identity_file)
+    {
         lines.push(format!("  IdentityFile {}", quoted(&request.identity_file)));
     }
     if !request.jump_hosts.is_empty() {

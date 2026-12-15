@@ -1123,6 +1123,11 @@ msgstr ""
 msgid "{0, plural, one {Messages from # background script} other {Messages from # background scripts}}"
 msgstr ""
 
+#. placeholder {0}: result.total_migrated
+#: src/components/clio/settings-security.tsx
+msgid "{0, plural, one {Moved # saved credential into the active store.} other {Moved # saved credentials into the active store.}}"
+msgstr ""
+
 #. placeholder {0}: items.length
 #: src/components/clio/agent-needs-response.tsx
 msgid "{0, plural, one {Not now: {agent} works without it and can offer it later.} other {Not now: {agent} works without them and can offer them later.}}"
@@ -6185,6 +6190,10 @@ msgstr ""
 msgid "About Core and Index token budgets"
 msgstr ""
 
+#: src/components/clio/credential-location-row.tsx
+msgid "About credential storage"
+msgstr ""
+
 #: src/components/clio/ndp-source-picker.tsx
 msgid "About datasets"
 msgstr ""
@@ -6565,6 +6574,10 @@ msgstr ""
 
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Active plugins"
+msgstr ""
+
+#: src/components/clio/settings-security.tsx
+msgid "Active store"
 msgstr ""
 
 #: src/components/clio/session-rail.tsx
@@ -7841,6 +7854,7 @@ msgstr ""
 #: src/components/clio/run-record.tsx
 #: src/components/clio/settings-access-rule-model.ts
 #: src/components/clio/settings-permissions-requests.tsx
+#: src/components/clio/settings-security.tsx
 msgid "Allowed"
 msgstr ""
 
@@ -9785,6 +9799,7 @@ msgstr ""
 #: src/components/clio/settings-access-rule-model.ts
 #: src/components/clio/settings-health-views.tsx
 #: src/components/clio/settings-permissions-requests.tsx
+#: src/components/clio/settings-security.tsx
 msgid "Blocked"
 msgstr ""
 
@@ -9798,6 +9813,10 @@ msgstr ""
 
 #: src/components/clio/permission-request-text.ts
 msgid "Blocked by an access rule"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Blocked by organization policy"
 msgstr ""
 
 #: src/components/clio/sandbox-boundary-notice.tsx
@@ -9814,6 +9833,10 @@ msgstr ""
 
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Blocked by you"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Blocked by your organization's policy"
 msgstr ""
 
 #: src/components/clio/plugin-tool-settings-text.ts
@@ -10419,6 +10442,7 @@ msgstr ""
 #: src/components/clio/connected-account-actions.tsx
 #: src/components/clio/connected-source-actions.tsx
 #: src/components/clio/context-compaction-controls.tsx
+#: src/components/clio/credential-location-row.tsx
 #: src/components/clio/date-time-field.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/desktop-window-lifecycle.tsx
@@ -11294,6 +11318,10 @@ msgstr ""
 #: src/components/clio/session-work.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "checking completion"
+msgstr ""
+
+#: src/components/clio/settings-security.tsx
+msgid "Checking credential storage…"
 msgstr ""
 
 #: src/components/clio/document-workspace.tsx
@@ -13260,6 +13288,18 @@ msgstr ""
 msgid "Configured and locked by your organization's managed policy."
 msgstr ""
 
+#: src/lib/credential-location.ts
+msgid "Configured to keep credentials in memory for the current session only."
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Configured to store credentials in a file readable only by your user account."
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Configured to use a passphrase-protected encrypted vault."
+msgstr ""
+
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Confirm"
 msgstr ""
@@ -14071,6 +14111,10 @@ msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Controls which computers receive this policy first, such as an early test or pilot group before everyone (technical key: rollout.ring_required)."
+msgstr ""
+
+#: src/components/clio/settings-security.tsx
+msgid "Controls which credential stores are allowed on this device."
 msgstr ""
 
 #: src/lib/composer-reference-domain.ts
@@ -15037,6 +15081,10 @@ msgstr ""
 msgid "Could not load the terminal."
 msgstr ""
 
+#: src/components/clio/settings-security.tsx
+msgid "Could not migrate saved credentials."
+msgstr ""
+
 #: src/lib/composer-reference-navigation.ts
 msgid "Could not open {kind} reference"
 msgstr ""
@@ -15243,6 +15291,10 @@ msgstr ""
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "Could not trust source"
+msgstr ""
+
+#: src/components/clio/credential-location-row.tsx
+msgid "Could not unlock the credential vault."
 msgstr ""
 
 #: src/components/clio/marketplace-manager.tsx
@@ -15642,13 +15694,55 @@ msgstr ""
 msgid "Creation log"
 msgstr ""
 
+#: src/components/clio/relay-settings.tsx
+#: src/components/clio/settings-data-sources.tsx
+#: src/components/clio/settings-providers.tsx
+#: src/components/clio/settings-security.tsx
+#: src/lib/health-integration-title.ts
+msgid "Credential storage"
+msgstr ""
+
+#: src/components/clio/credential-location-row.tsx
+msgid "Credential storage is blocked by your organization's policy"
+msgstr ""
+
+#: src/components/clio/settings-security.tsx
+msgid "Credential storage status could not be loaded."
+msgstr ""
+
+#: src/components/clio/connected-source-detail.tsx
+#: src/components/clio/mcp-connection-details.tsx
 #: src/components/clio/settings-model-server-details.tsx
 #: src/lib/provider-availability.ts
 msgid "Credentials"
 msgstr ""
 
+#: src/lib/credential-location.ts
+msgid "Credentials are encrypted on disk with your vault passphrase."
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Credentials are protected by this device's built-in credential store."
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Credentials are saved in a file restricted to your user account because no system credential store was available."
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Credentials are saved in your operating system's credential store rather than plain text files."
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Credentials are stored in an encrypted vault protected by a passphrase."
+msgstr ""
+
 #: src/lib/provider-availability.ts
 msgid "Credentials needed"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Credentials stay in memory for this session and are cleared when it stops."
 msgstr ""
 
 #: src/lib/fleet-usage.ts
@@ -18035,6 +18129,10 @@ msgstr ""
 msgid "Enabling needs a newer agent service"
 msgstr ""
 
+#: src/lib/credential-location.ts
+msgid "Encrypted vault"
+msgstr ""
+
 #: src/lib/health-messages.ts
 msgid "End the leftover processes named in the technical details, or restart this computer."
 msgstr ""
@@ -18213,6 +18311,10 @@ msgstr ""
 msgid "Enter Full Screen"
 msgstr ""
 
+#: src/components/clio/credential-location-row.tsx
+msgid "Enter passphrase"
+msgstr ""
+
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Enter the agent’s address."
 msgstr ""
@@ -18277,6 +18379,14 @@ msgstr ""
 msgid "Enter up to {maximum}."
 msgstr ""
 
+#: src/components/clio/credential-location-row.tsx
+msgid "Enter your vault passphrase to read and save credentials for this session."
+msgstr ""
+
+#: src/components/clio/credential-location-row.tsx
+msgid "Enter your vault passphrase."
+msgstr ""
+
 #: src/components/clio/policy-display-labels.ts
 msgid "Enterprise"
 msgstr ""
@@ -18308,7 +18418,12 @@ msgid "Entry {number}"
 msgstr ""
 
 #: src/components/clio/science-log-sources.tsx
+#: src/lib/credential-location.ts
 msgid "Environment"
+msgstr ""
+
+#: src/components/clio/settings-security.tsx
+msgid "Environment credentials"
 msgstr ""
 
 #: src/components/clio/settings-runtime.tsx
@@ -18953,6 +19068,10 @@ msgstr ""
 
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "External (0)"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "External sign-in tool"
 msgstr ""
 
 #: src/components/clio/message-reply-facts.tsx
@@ -23524,6 +23643,10 @@ msgstr ""
 msgid "Kafka topic"
 msgstr ""
 
+#: src/lib/credential-location.ts
+msgid "KDE Wallet"
+msgstr ""
+
 #: src/components/clio/a2ui-profile-stack.tsx
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/primitives/row-confirm.tsx
@@ -23684,6 +23807,10 @@ msgstr ""
 
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Kept in"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Kept in memory for this session"
 msgstr ""
 
 #: src/components/clio/search-source-key-dialog.tsx
@@ -23978,6 +24105,10 @@ msgstr ""
 msgid "Left with its pack {because}"
 msgstr ""
 
+#: src/components/clio/settings-security.tsx
+msgid "Legacy credential files"
+msgstr ""
+
 #: src/components/clio/settings-response-settings.tsx
 msgid "Length"
 msgstr ""
@@ -24191,6 +24322,10 @@ msgstr ""
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Linux / macOS shell"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Linux Secret Service"
 msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
@@ -25288,6 +25423,10 @@ msgstr ""
 msgid "Locations saved for new deployments."
 msgstr ""
 
+#: src/components/clio/settings-security.tsx
+msgid "Lock vault"
+msgstr ""
+
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Locked"
 msgstr ""
@@ -25300,9 +25439,17 @@ msgstr ""
 msgid "Locked by policy"
 msgstr ""
 
+#: src/lib/credential-location.ts
+msgid "Locked in encrypted vault"
+msgstr ""
+
 #: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Locked settings"
+msgstr ""
+
+#: src/components/clio/settings-security.tsx
+msgid "Locking…"
 msgstr ""
 
 #: src/components/clio/compute-job-components.tsx
@@ -25449,6 +25596,10 @@ msgstr ""
 msgid "Machines"
 msgstr ""
 
+#: src/lib/credential-location.ts
+msgid "macOS Keychain"
+msgstr ""
+
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "macOS MDM configuration profile"
 msgstr ""
@@ -25486,6 +25637,10 @@ msgstr ""
 
 #: src/components/clio/science-log-explorer.ts
 msgid "Main study"
+msgstr ""
+
+#: src/components/clio/settings-security.tsx
+msgid "Maintenance"
 msgstr ""
 
 #: src/components/clio/subagent-canvas-view.tsx
@@ -25533,6 +25688,10 @@ msgstr ""
 
 #: src/components/clio/composer-behavior-controls.tsx
 msgid "Manage access rules…"
+msgstr ""
+
+#: src/components/clio/credential-location-row.tsx
+msgid "Manage account access"
 msgstr ""
 
 #: src/components/clio/settings-connection.tsx
@@ -25592,12 +25751,20 @@ msgstr ""
 msgid "Managed by {product}"
 msgstr ""
 
+#: src/lib/credential-location.ts
+msgid "Managed by {storeName}"
+msgstr ""
+
 #: src/components/clio/policy-lock-badge.tsx
 msgid "Managed by organization policy"
 msgstr ""
 
 #: src/components/clio/settings-providers.tsx
 msgid "Managed by policy"
+msgstr ""
+
+#: src/components/clio/credential-location-row.tsx
+msgid "Managed by your organization's policy."
 msgstr ""
 
 #: src/components/clio/automations-explorer.tsx
@@ -26131,6 +26298,10 @@ msgstr ""
 msgid "Memory metadata log"
 msgstr ""
 
+#: src/lib/credential-location.ts
+msgid "Memory only"
+msgstr ""
+
 #: src/components/clio/memory-event-notification.tsx
 msgid "Memory ready for review"
 msgstr ""
@@ -26462,6 +26633,14 @@ msgstr ""
 
 #: src/components/clio/job-card.tsx
 msgid "Middle of file omitted"
+msgstr ""
+
+#: src/components/clio/settings-security.tsx
+msgid "Migrate saved credentials"
+msgstr ""
+
+#: src/components/clio/settings-security.tsx
+msgid "Migrating…"
 msgstr ""
 
 #: src/components/clio/settings-runtime-number.tsx
@@ -26984,6 +27163,10 @@ msgstr ""
 
 #: src/components/clio/comments/comment-controls.tsx
 msgid "Move capture controls"
+msgstr ""
+
+#: src/components/clio/settings-security.tsx
+msgid "Move credentials saved by earlier versions into the active credential store and remove the legacy files."
 msgstr ""
 
 #: src/components/clio/permission-operation-labels.ts
@@ -28246,6 +28429,10 @@ msgstr ""
 msgid "No key needed"
 msgstr ""
 
+#: src/components/clio/settings-security.tsx
+msgid "No legacy credential files needed to be moved."
+msgstr ""
+
 #: src/lib/fleet-usage.ts
 msgid "No limits"
 msgstr ""
@@ -28953,6 +29140,10 @@ msgstr ""
 
 #: src/components/clio/infrastructure-agent-hosts.tsx
 msgid "No supporting-component details were reported."
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "No system credential store is available on this machine."
 msgstr ""
 
 #: src/components/clio/github-revision-picker.tsx
@@ -30063,6 +30254,10 @@ msgstr ""
 
 #: src/components/clio/obsidian-account-settings.tsx
 msgid "Obsidian account email"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Obsidian Headless CLI"
 msgstr ""
 
 #: src/components/clio/knowledge-vault-actions.tsx
@@ -31462,6 +31657,7 @@ msgstr ""
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-add-server-dialog.tsx
 #: src/components/clio/settings-profile.tsx
+#: src/components/clio/settings-security.tsx
 #: src/components/clio/source-fields.tsx
 #: src/components/clio/source-s3-fields.tsx
 #: src/gallery-skill-dialog.tsx
@@ -31846,6 +32042,10 @@ msgstr ""
 
 #: src/lib/plugin-presentation.ts
 msgid "Owner not reported"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Owner-only file"
 msgstr ""
 
 #: src/components/clio/plugin-explorer.tsx
@@ -32584,6 +32784,10 @@ msgstr ""
 
 #: src/components/clio/memory-documents.tsx
 msgid "Placement for {title}: {placement}"
+msgstr ""
+
+#: src/components/clio/settings-security.tsx
+msgid "Plaintext file fallback"
 msgstr ""
 
 #: src/components/clio/workbench-activity-model.ts
@@ -33881,6 +34085,10 @@ msgstr ""
 msgid "Provide its query API URL and a Flowcept settings file already on this {agent} host. The file contains its Redis/Mongo connection settings. The external collector remains the sole persistence owner; this client does not start another collector."
 msgstr ""
 
+#: src/lib/credential-location.ts
+msgid "Provided by the {variableName} environment variable."
+msgstr ""
+
 #: src/components/clio/provider-model-refresh.ts
 msgid "provider"
 msgstr ""
@@ -34577,6 +34785,10 @@ msgstr ""
 
 #: src/components/clio/permission-operation-labels.ts
 msgid "Read files"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Read from environment"
 msgstr ""
 
 #: src/components/clio/plugin-review-dialog.tsx
@@ -36330,6 +36542,14 @@ msgstr ""
 msgid "Removed plugins"
 msgstr ""
 
+#: src/lib/credential-location.ts
+msgid "Removed saved access from this device, but could not reach the provider to revoke it remotely."
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Removed saved access from this device. If you also want to end the grant with the provider, revoke it from your account security page."
+msgstr ""
+
 #: src/components/clio/tool-result-presentation.tsx
 msgid "Removed todos"
 msgstr ""
@@ -36837,6 +37057,7 @@ msgid "required"
 msgstr ""
 
 #: src/components/clio/connector-need-rows.tsx
+#: src/components/clio/settings-security.tsx
 #: src/gallery-skill-dialog.tsx
 msgid "Required"
 msgstr ""
@@ -37544,6 +37765,7 @@ msgstr ""
 #: src/components/clio/settings-providers.tsx
 #: src/components/clio/settings-report-problem.tsx
 #: src/components/clio/settings-schedules.tsx
+#: src/components/clio/settings-security.tsx
 #: src/components/clio/settings-session-defaults.tsx
 #: src/components/clio/settings-tool-detail.tsx
 #: src/components/clio/settings-tool-permissions.tsx
@@ -37893,6 +38115,10 @@ msgstr ""
 
 #: src/components/clio/session-access.tsx
 msgid "Revoke"
+msgstr ""
+
+#: src/components/clio/settings-security.tsx
+msgid "Revoke access on sign out"
 msgstr ""
 
 #: src/components/clio/message-history-actions.tsx
@@ -39813,6 +40039,11 @@ msgstr ""
 
 #: src/tauri/secure-credentials.ts
 msgid "Secure credential storage is unavailable."
+msgstr ""
+
+#: src/components/clio/settings-security.tsx
+#: src/lib/application-destinations.ts
+msgid "Security"
 msgstr ""
 
 #: src/components/clio/flow-step-details.tsx
@@ -41870,6 +42101,10 @@ msgstr ""
 msgid "sign-in tokens and API keys"
 msgstr ""
 
+#: src/components/clio/settings-security.tsx
+msgid "Sign-in tokens, provider API keys, and connected service credentials use this store."
+msgstr ""
+
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/connector-need-rows.tsx
@@ -41908,6 +42143,10 @@ msgstr ""
 
 #: src/components/clio/settings-data-sources.tsx
 msgid "Signed out"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Signed out and revoked saved access."
 msgstr ""
 
 #: src/components/clio/a2ui-connect-card.tsx
@@ -43370,6 +43609,10 @@ msgstr ""
 msgid "Storage on {hostLabel}"
 msgstr ""
 
+#: src/components/clio/settings-security.tsx
+msgid "Storage policy"
+msgstr ""
+
 #: src/components/clio/host-storage-settings.tsx
 #: src/components/clio/model-storage-locations.tsx
 msgid "Storage root"
@@ -43385,6 +43628,22 @@ msgstr ""
 
 #: src/components/clio/settings-context-history.tsx
 msgid "Stored conversations"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Stored in {storeName}"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Stored in an owner-only file"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Stored in encrypted vault"
+msgstr ""
+
+#: src/components/clio/ssh-host-dialog.tsx
+msgid "Stored in your system credential store"
 msgstr ""
 
 #: src/lib/health-integration-title.ts
@@ -44040,6 +44299,22 @@ msgstr ""
 msgid "System ({systemName})"
 msgstr ""
 
+#: src/lib/credential-location.ts
+msgid "System credential store"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "System credential store or encrypted vault"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "System credential store preferred"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "System credential store required"
+msgstr ""
+
 #: src/components/clio/policy-display-labels.ts
 msgid "System environment"
 msgstr ""
@@ -44446,6 +44721,10 @@ msgstr ""
 
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "That looks like a command rather than a URL."
+msgstr ""
+
+#: src/components/clio/credential-location-row.tsx
+msgid "That passphrase did not unlock the vault. Check it and try again."
 msgstr ""
 
 #: src/components/clio/extension-add-dialog.tsx
@@ -45057,6 +45336,14 @@ msgstr ""
 
 #: src/components/clio/settings-connection.tsx
 msgid "The desktop app carries every request."
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "The desktop keyring is locked. Unlock it to store credentials."
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "The desktop secret service is not reachable in this session."
 msgstr ""
 
 #: src/components/clio/flow-diagram.tsx
@@ -47233,6 +47520,10 @@ msgstr ""
 msgid "This conversation’s saved history couldn’t be read."
 msgstr ""
 
+#: src/lib/credential-location.ts
+msgid "This credential is supplied by your environment rather than stored locally."
+msgstr ""
+
 #: src/components/clio/ndp-nested-fields.tsx
 msgid "This deeply nested field is available in Advanced API tools."
 msgstr ""
@@ -47725,6 +48016,10 @@ msgstr ""
 
 #: src/components/clio/a2ui-source-sign-in.tsx
 msgid "This sign-in action could not be checked against the connected {agent}."
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "This sign-in is managed externally by its own command-line tool."
 msgstr ""
 
 #: src/components/clio/settings-data-sources.tsx
@@ -49299,6 +49594,26 @@ msgstr ""
 msgid "Unlink"
 msgstr ""
 
+#: src/components/clio/credential-location-row.tsx
+msgid "Unlock"
+msgstr ""
+
+#: src/components/clio/credential-location-row.tsx
+msgid "Unlock credential vault"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Unlock the encrypted vault to read or save credentials."
+msgstr ""
+
+#: src/components/clio/credential-location-row.tsx
+msgid "Unlock vault"
+msgstr ""
+
+#: src/components/clio/credential-location-row.tsx
+msgid "Unlocking…"
+msgstr ""
+
 #: src/components/clio/message-mark-button.tsx
 msgid "Unmark message"
 msgstr ""
@@ -50350,6 +50665,10 @@ msgstr ""
 msgid "Vault or notes folder"
 msgstr ""
 
+#: src/components/clio/credential-location-row.tsx
+msgid "Vault passphrase"
+msgstr ""
+
 #: src/components/clio/knowledge-source-view.tsx
 msgid "Vault views"
 msgstr ""
@@ -51387,6 +51706,10 @@ msgstr ""
 msgid "Where a finished or stopped run tells you. Desktop alert also shows a system notice while the app is in the background."
 msgstr ""
 
+#: src/components/clio/settings-security.tsx
+msgid "Where credentials are stored on this device, whether an encrypted vault is locked, and which storage rules your organization enforces."
+msgstr ""
+
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Where it is sent"
 msgstr ""
@@ -51417,6 +51740,18 @@ msgstr ""
 
 #: src/components/clio/settings-folders.tsx
 msgid "Where this workspace’s conversations start and which other folders their commands may change. Colour and icon are kept on this device."
+msgstr ""
+
+#: src/components/clio/settings-security.tsx
+msgid "Whether an unencrypted file may be used when no system credential store is available."
+msgstr ""
+
+#: src/components/clio/settings-security.tsx
+msgid "Whether sign-in tokens may be read from process environment variables."
+msgstr ""
+
+#: src/components/clio/settings-security.tsx
+msgid "Whether signing out attempts to revoke tokens with the provider as well as clearing them locally."
 msgstr ""
 
 #: src/components/clio/settings-tools-header.tsx
@@ -51536,6 +51871,10 @@ msgstr ""
 #: src/tauri/native-copy.ts
 msgctxt "menu bar"
 msgid "Window"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Windows Credential Manager"
 msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
@@ -52352,6 +52691,26 @@ msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
 msgid "your organization"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Your organization's policy blocks reading credentials from environment variables."
+msgstr ""
+
+#: src/components/clio/credential-location-row.tsx
+msgid "Your organization's policy blocks unlocking the encrypted vault on this device."
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Your organization's policy forbids falling back to unencrypted credential files."
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Your organization's policy requires a system credential store, and none is available here."
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Your organization's security policy blocks storing credentials with the available options on this device."
 msgstr ""
 
 #: src/lib/search-source-text.ts

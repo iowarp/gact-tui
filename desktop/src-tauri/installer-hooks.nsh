@@ -551,7 +551,7 @@ FunctionEnd
   !verbose pop
   Function un.ClioConfirmShow
     Call ${CLIO_TAURI_CONFIRM_SHOW}
-    SendMessage $DeleteAppDataCheckbox ${WM_SETTEXT} 0 "STR:Also delete my settings and conversations"
+    SendMessage $DeleteAppDataCheckbox ${WM_SETTEXT} 0 "STR:Also delete my settings, saved credentials, and conversations"
     FindWindow $1 "#32770" "" $HWNDPARENT
     System::Call "user32::GetDpiForWindow(p r1) i .r2"
     System::Call '*(i 0, i 0, i 0, i 0) p .r8'
@@ -562,7 +562,7 @@ FunctionEnd
     IntOp $5 $5 / 96
     IntOp $7 90 * $2
     IntOp $7 $7 / 96
-    System::Call 'user32::CreateWindowEx(i 0, w "STATIC", w "The CLIO program and its runtime are always removed.$\r$\n$\r$\nLeave the box unchecked to keep your settings and conversations (in $INSTDIR\data) for a later reinstall. Folders you opened as workspaces from elsewhere are never touched.", i 0x50000000, i 0, i r5, i r6, i r7, p r1, i 0, i 0, i 0) p .r3'
+    System::Call 'user32::CreateWindowEx(i 0, w "STATIC", w "The CLIO program and its runtime are always removed.$\r$\n$\r$\nLeave the box unchecked to keep your settings, saved credentials, and conversations (in $INSTDIR\data) for a later reinstall. Folders you opened as workspaces from elsewhere are never touched.", i 0x50000000, i 0, i r5, i r6, i r7, p r1, i 0, i 0, i 0) p .r3'
     SendMessage $HWNDPARENT ${WM_GETFONT} 0 0 $4
     SendMessage $3 ${WM_SETFONT} $4 1
   FunctionEnd

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { connectedSourceGeneratedSchema } from '../generated/clio-schemas/connected-source.schema.js';
+import { optionalCredentialLocationSchema } from './secret-storage-domain.js';
 
 export const globusDestinationSchema = z.object({
   collection_id: z.string().uuid(),
@@ -51,6 +52,7 @@ export const connectedSourceStateSchema = z
     pending_edits: z.number().optional(),
     download_available: z.boolean().optional(),
     indexing_operation: z.lazy(() => sourceOperationSchema).optional(),
+    credential_location: optionalCredentialLocationSchema,
   })
   .passthrough()
   .transform(
@@ -72,6 +74,7 @@ export const connectedSourceStateSchema = z
       pending_edits,
       download_available,
       indexing_operation,
+      credential_location,
       ...source
     }) => ({
       ...connectedSourceGeneratedSchema.parse(source),
@@ -92,6 +95,7 @@ export const connectedSourceStateSchema = z
       pending_edits,
       download_available,
       indexing_operation,
+      credential_location,
     }),
   );
 export type ConnectedSourceState = z.infer<typeof connectedSourceStateSchema>;
@@ -101,6 +105,7 @@ export interface SftpCredentials {
   password?: string;
   private_key?: string;
   passphrase?: string;
+  remember?: boolean;
 }
 export interface S3Credentials {
   access_key_id: string;
@@ -125,6 +130,7 @@ export const sourceProviderSchema = z.object({
   authenticated: z.boolean().optional(),
   account_url: z.string().url().optional(),
   account_name: z.string().optional(),
+  credential_location: optionalCredentialLocationSchema,
   capabilities: z
     .object({
       supported_modes: z.array(z.enum(['read_only', 'working_copy', 'write_enabled'])),

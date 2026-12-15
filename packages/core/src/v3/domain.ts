@@ -11,6 +11,7 @@ import type { PendingCompaction } from './compaction-domain.js';
 import type { VariantRun } from './variant-domain.js';
 import type { UsageSnapshot } from './usage-domain.js';
 import type { McpServerPreparation, McpServerStderrLog } from './mcp-preparation-domain.js';
+import type { CredentialLocationInfo } from './secret-storage-domain.js';
 import type { RunState } from './run-domain.js';
 export type { RunState } from './run-domain.js';
 
@@ -556,6 +557,7 @@ export interface RelayStatus {
   checked_at?: string;
   reason?: string;
   detail?: string;
+  credential_location?: CredentialLocationInfo;
   details: Record<string, unknown>;
 }
 
@@ -606,6 +608,7 @@ export interface McpServerDefinition {
   session_id?: string;
   spec: Record<string, unknown>;
   stderr_log?: McpServerStderrLog;
+  credential_location?: CredentialLocationInfo;
 }
 
 export interface McpUserConfiguration {

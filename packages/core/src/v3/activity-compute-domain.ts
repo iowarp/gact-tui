@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { optionalCredentialLocationSchema } from './secret-storage-domain.js';
 
 const optionalString = z.string().nullish().catch(null);
 const optionalNumber = z.number().nullish().catch(null);
@@ -51,6 +52,7 @@ export const computeSiteSummarySchema = z.object({
   security: optionalString,
   spending: optionalString,
   local: z.boolean().catch(false),
+  credential_location: optionalCredentialLocationSchema,
 });
 
 export type ComputeSiteSummary = z.infer<typeof computeSiteSummarySchema>;

@@ -25,6 +25,12 @@ import {
   type WirePreviewRequest,
 } from './policy-telemetry-domain.js';
 import { RuntimePackagesRepository } from './runtime-packages-repository.js';
+import {
+  secretMigrationResultSchema,
+  secretStorePostureSchema,
+  type SecretMigrationResult,
+  type SecretStorePosture,
+} from './secret-storage-domain.js';
 
 export class PolicyTelemetryRepository extends RuntimePackagesRepository {
   public effectivePolicy(
@@ -147,6 +153,43 @@ export class PolicyTelemetryRepository extends RuntimePackagesRepository {
       method: 'GET',
       path: '/v1/org/reports',
       decode: (value) => orgCaseReportListSchema.parse(value),
+      signal,
+    });
+  }
+
+  public authPosture(signal?: AbortSignal): Promise<SecretStorePosture> {
+    return this.transport.request({
+      method: 'GET',
+      path: '/v1/auth/posture',
+      decode: (value) => secretStorePostureSchema.parse(value),
+      signal,
+    });
+  }
+
+  public unlockAuthVault(passphrase: string, signal?: AbortSignal): Promise<SecretStorePosture> {
+    return this.transport.request({
+      method: 'POST',
+      path: '/v1/auth/vault/unlock',
+      body: { passphrase },
+      decode: (value) => secretStorePostureSchema.parse(value),
+      signal,
+    });
+  }
+
+  public lockAuthVault(signal?: AbortSignal): Promise<SecretStorePosture> {
+    return this.transport.request({
+      method: 'POST',
+      path: '/v1/auth/vault/lock',
+      decode: (value) => secretStorePostureSchema.parse(value),
+      signal,
+    });
+  }
+
+  public migrateAuthSecrets(signal?: AbortSignal): Promise<SecretMigrationResult> {
+    return this.transport.request({
+      method: 'POST',
+      path: '/v1/auth/migrate',
+      decode: (value) => secretMigrationResultSchema.parse(value),
       signal,
     });
   }

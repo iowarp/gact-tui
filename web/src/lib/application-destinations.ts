@@ -16,6 +16,7 @@ import {
   HardDriveIcon,
   HeartPulseIcon,
   HistoryIcon,
+  KeyRoundIcon,
   PackageIcon,
   LifeBuoyIcon,
   LayoutDashboardIcon,
@@ -209,6 +210,13 @@ const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
     icon: ShieldCheckIcon,
     group: 'Agent',
     keywords: 'approvals requests access rules policy',
+  },
+  {
+    id: 'security',
+    label: t`Security`,
+    icon: KeyRoundIcon,
+    group: 'Agent',
+    keywords: 'security credentials tokens vault passphrase keyring policy storage',
   },
   {
     id: 'prompts',

@@ -1,4 +1,5 @@
 import type { Provenance } from './domain.js';
+import type { CredentialLocationInfo } from './secret-storage-domain.js';
 
 export interface ProviderState {
   provider_id: string;
@@ -14,6 +15,7 @@ export interface ProviderDefinition {
   default_model?: string;
   api_base?: string;
   description?: string;
+  credential_location?: CredentialLocationInfo;
   metadata: Record<string, unknown>;
 }
 
@@ -98,6 +100,7 @@ export interface LanguageModelPreset {
    * `auth_method`, which cannot tell Claude Code's own CLI subscription
    * apart from Codex's or ALCF's CLIO-owned one). */
   supports_logout?: boolean;
+  credential_location?: CredentialLocationInfo;
 }
 
 export interface LanguageModelConfiguration {
