@@ -11,7 +11,7 @@ import {
   type Location,
 } from 'react-router-dom';
 import { useLiveLocation } from '@/lib/live-location';
-import { Skeleton } from '@/components/ui/skeleton';
+import { RingSpinner } from '@/components/clio/primitives/ring-spinner';
 import { Toaster } from '@/components/ui/sonner';
 import { useMenuAction, useNativeMenuBridge } from '@/tauri/menu-actions';
 import { openMachinesMenu } from '@/lib/clio-menu-request';
@@ -86,17 +86,27 @@ const InfrastructurePage = lazyRoute('infrastructure', (module) => module.Infras
 const PluginPageRoute = lazyRoute('pluginPage', (module) => module.PluginPageRoute);
 
 function RouteFallback() {
+  const label = t`Loading workspace…`;
   return (
-    <main
+    <div
+      aria-busy="true"
       aria-label={t`Loading ${ph({ name: brand.name })}`}
-      className="grid h-full min-h-0 place-items-center bg-background p-8"
+      className="flex h-full min-h-0 w-full bg-background"
+      data-slot="route-fallback-frame"
     >
-      <div className="w-full max-w-md space-y-3">
-        <Skeleton className="h-8 w-40" />
-        <Skeleton className="h-24 w-full" />
-        <p className="text-sm text-muted-foreground">{t`Loading workspace…`}</p>
+      <aside aria-hidden="true" className="hidden w-14 shrink-0 border-r bg-sidebar sm:block" />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-14 shrink-0 items-center border-b bg-background/90 px-4">
+          <span className="text-sm font-medium text-muted-foreground">{label}</span>
+        </header>
+        <main className="grid min-h-0 flex-1 place-items-center p-6">
+          <div className="flex flex-col items-center gap-3 text-center" role="status">
+            <RingSpinner className="size-4" />
+            <p className="text-sm text-muted-foreground">{label}</p>
+          </div>
+        </main>
       </div>
-    </main>
+    </div>
   );
 }
 
