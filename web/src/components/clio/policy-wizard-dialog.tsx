@@ -56,6 +56,8 @@ import { InfoTip } from './info-tip';
 import {
   formatRemovedItemsSummary,
   getProviderOptions,
+  policyKeyLabel,
+  providerLabel,
   telemetrySignalLabel,
 } from './policy-display-labels';
 import { PolicyPayloadPreview } from './policy-payload-preview';
@@ -168,6 +170,7 @@ export function PolicyWizardDialog({
       : cloneWithoutLegacyFields(DEFAULT_TEMPLATE),
   );
   const [compiled, setCompiled] = useState<CompiledPolicyBundle | null>(null);
+  const [showLockedKeys, setShowLockedKeys] = useState(false);
   const [wirePreview, setWirePreview] = useState<WirePreviewComparison | null>(null);
   const dirtyRef = useRef(false);
 
@@ -951,13 +954,77 @@ export function PolicyWizardDialog({
 
                 {compiled ? (
                   <div className="grid gap-3">
-                    {compiled.human_summary.length ? (
-                      <ul className="grid gap-1 rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground">
-                        {compiled.human_summary.map((line, index) => (
-                          <li key={index}>{line}</li>
-                        ))}
-                      </ul>
-                    ) : null}
+                    {(() => {
+                      const compiledProfile = compiled.envelope?.profile ?? profile;
+                      const compiledOrg = compiledProfile.organization?.trim() || t`Organization`;
+                      const compiledStore =
+                        compiledProfile.provenance?.agentic?.store ?? 'native';
+                      const compiledTelemetryOn = compiledProfile.telemetry?.enabled !== false;
+                      const compiledProviders = compiledProfile.models?.allowed_providers ?? [];
+                      const compiledRequireProviders = Boolean(
+                        compiledProfile.models?.require_approved_providers,
+                      );
+                      const compiledSandbox = Boolean(compiledProfile.security?.sandbox_required);
+                      const lockedKeys = Object.keys(compiled.envelope?.locked ?? {});
+
+                      return (
+                        <div className="grid gap-2 rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground">
+                          <ul className="grid gap-1">
+                            <li>{t`Organization: ${ph({ org: compiledOrg })}`}</li>
+                            <li>
+                              {compiledStore === 'flowcept'
+                                ? t`Run records: sent to your central server.`
+                                : t`Run records: kept on each computer; only summaries can leave.`}
+                            </li>
+                            <li>
+                              {compiledTelemetryOn
+                                ? t`Operational telemetry: on (summary data only; prompts and code never leave).`
+                                : t`Operational telemetry: off.`}
+                            </li>
+                            <li>
+                              {compiledRequireProviders
+                                ? t`Approved model providers: ${ph({ providers: compiledProviders.map(providerLabel).join(', ') })}.`
+                                : t`Model providers: any provider allowed.`}
+                            </li>
+                            <li>
+                              {compiledSandbox
+                                ? t`Sandbox: required, people cannot turn it off.`
+                                : t`Sandbox: optional.`}
+                            </li>
+                          </ul>
+
+                          {lockedKeys.length > 0 ? (
+                            <div className="grid gap-1.5 border-t border-border/60 pt-2">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="font-medium text-foreground">
+                                  {t`${ph({ count: lockedKeys.length })} settings locked for people`}
+                                </span>
+                                <Button
+                                  className="h-7 cursor-pointer px-2 text-xs"
+                                  onClick={() => setShowLockedKeys((prev) => !prev)}
+                                  size="sm"
+                                  type="button"
+                                  variant="ghost"
+                                >
+                                  {showLockedKeys
+                                    ? t`Hide locked settings`
+                                    : t`Show locked settings`}
+                                </Button>
+                              </div>
+                              {showLockedKeys ? (
+                                <ul className="grid gap-1 pl-4 text-xs text-muted-foreground sm:grid-cols-2">
+                                  {lockedKeys.map((key) => (
+                                    <li className="list-disc" key={key}>
+                                      {policyKeyLabel(key)}
+                                    </li>
+                                  ))}
+                                </ul>
+                              ) : null}
+                            </div>
+                          ) : null}
+                        </div>
+                      );
+                    })()}
 
                     <div className="grid gap-2.5 sm:grid-cols-2">
                       {artifactFiles.map((file) => (

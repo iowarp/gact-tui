@@ -11,29 +11,56 @@ interface PolicyPayloadPreviewProps {
 
 function humanFieldLabel(key: string): string {
   const map: Record<string, string> = {
+    schema_version: t`Format version`,
+    event_id: t`Event ID`,
     event_type: t`Event type`,
     status: t`Status`,
     summary: t`Summary`,
     title: t`Title`,
     notes: t`Notes`,
     session_id: t`Session`,
+    workspace_id: t`Workspace`,
+    turn_id: t`Turn`,
+    trace_id: t`Trace`,
+    span_id: t`Step ID`,
+    parent_span_id: t`Parent step`,
+    actor: t`Actor`,
+    tool_name: t`Tool`,
     model_provider: t`Model provider`,
     provider: t`Model provider`,
     model: t`Model`,
     tokens_in: t`Input tokens`,
+    input_tokens: t`Input tokens`,
     tokens_out: t`Output tokens`,
+    output_tokens: t`Output tokens`,
+    cache_read_tokens: t`Cache read tokens`,
+    cache_write_tokens: t`Cache write tokens`,
     latency_ms: t`Response time (ms)`,
+    duration_ms: t`Response time (ms)`,
     cost_usd: t`Estimated cost`,
     workspace_path: t`Workspace folder`,
+    file_path: t`File path`,
+    cwd: t`Working folder`,
     contact: t`Contact`,
+    email: t`Email`,
+    api_key: t`API key`,
     prompt_excerpt: t`Prompt excerpt`,
+    user_prompt: t`Prompt`,
+    prompt: t`Prompt`,
+    assistant_response: t`Reply`,
+    response: t`Reply`,
+    error_code: t`Error code`,
+    error_message: t`Error message`,
     client_version: t`Client`,
     org_unit: t`Department`,
     timestamp: t`Timestamp`,
+    created_at: t`Timestamp`,
     tier: t`Privacy level`,
     payload: t`Details`,
   };
-  return map[key] ?? key.replace(/[._]/gu, ' ');
+  if (map[key]) return map[key];
+  const spaced = key.replace(/[._]/gu, ' ');
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
 
 function isRedactedMarker(value: string): boolean {
