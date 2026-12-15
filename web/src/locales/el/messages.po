@@ -12112,6 +12112,10 @@ msgstr "Ταξινομητής"
 msgid "Classifiers can't hold a conversation."
 msgstr "Οι ταξινομητές δεν μπορούν να διεξάγουν συνομιλία."
 
+#: src/lib/credential-location.ts
+msgid "Claude Code CLI"
+msgstr "Claude Code CLI"
+
 #: src/lib/extension-library-entries.ts
 msgid "Claude Code format"
 msgstr "Μορφή Claude Code"
@@ -12563,6 +12567,10 @@ msgstr "Μόνο κώδικας: το σχήμα του μένει εκτός τ
 #: src/lib/a2ui/kernel-catalog.tsx
 msgid "Code unavailable"
 msgstr "Ο κώδικας δεν είναι διαθέσιμος"
+
+#: src/lib/credential-location.ts
+msgid "Codex CLI"
+msgstr "Codex CLI"
 
 #: src/components/clio/machines/pocket-mode-toggle.tsx
 msgid "Coding mode"
@@ -29788,6 +29796,26 @@ msgstr "Χωρίς σύνδεση"
 msgid "Not signed in."
 msgstr "Δεν έχετε συνδεθεί."
 
+#: src/lib/credential-location.ts
+msgid "Not signed in. Credentials would be kept in memory for this session"
+msgstr "Δεν έχετε συνδεθεί. Τα διαπιστευτήρια θα διατηρούνταν στη μνήμη για αυτή τη συνεδρία"
+
+#: src/lib/credential-location.ts
+msgid "Not signed in. Credentials would be saved in {storeName}"
+msgstr "Δεν έχετε συνδεθεί. Τα διαπιστευτήρια θα αποθηκεύονταν σε: {storeName}"
+
+#: src/lib/credential-location.ts
+msgid "Not signed in. Credentials would be saved in an owner-only file"
+msgstr "Δεν έχετε συνδεθεί. Τα διαπιστευτήρια θα αποθηκεύονταν σε αρχείο μόνο για τον κάτοχο"
+
+#: src/lib/credential-location.ts
+msgid "Not signed in. Credentials would be saved in encrypted vault"
+msgstr "Δεν έχετε συνδεθεί. Τα διαπιστευτήρια θα αποθηκεύονταν στο κρυπτογραφημένο θησαυροφυλάκιο"
+
+#: src/lib/credential-location.ts
+msgid "Not signed in. Managed by {storeName}"
+msgstr "Δεν έχετε συνδεθεί. Διαχείριση από: {storeName}"
+
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-school.tsx
@@ -34806,6 +34834,10 @@ msgstr "Ανάγνωση αρχείων"
 #: src/lib/credential-location.ts
 msgid "Read from environment"
 msgstr "Ανάγνωση από το περιβάλλον"
+
+#: src/lib/credential-location.ts
+msgid "Read from environment ({variable})"
+msgstr "Ανάγνωση από το περιβάλλον ({variable})"
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Read from its code."

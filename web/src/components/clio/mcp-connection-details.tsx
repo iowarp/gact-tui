@@ -2,15 +2,24 @@ import type { CredentialLocationInfo, McpServerDefinition } from '@clio/core/v3'
 import { ph, t } from '@lingui/core/macro';
 import { CredentialLocationRow } from './credential-location-row';
 
+const MCP_UNAUTHENTICATED_STATUSES = new Set(['auth_required', 'needs_auth', 'unauthorized']);
+
 /** Inspect the connection separately from the service inventory, without exposing process secrets. */
 export function McpConnectionDetails({
   server,
   credentialLocation,
+  authenticated,
 }: {
-  server: Pick<McpServerDefinition, 'spec' | 'transport' | 'credential_location'>;
+  server: Pick<McpServerDefinition, 'spec' | 'transport' | 'credential_location'> & {
+    status?: string;
+  };
   credentialLocation?: CredentialLocationInfo;
+  authenticated?: boolean;
 }) {
   const effectiveCredentialLocation = credentialLocation ?? server.credential_location;
+  const effectiveAuthenticated =
+    authenticated ??
+    (server.status && MCP_UNAUTHENTICATED_STATUSES.has(server.status) ? false : undefined);
   const spec = server.spec;
   const fields = [
     [t`Transport`, server.transport, false],
@@ -65,7 +74,10 @@ export function McpConnectionDetails({
         <div className="min-w-0">
           <dt className="font-medium">{t`Credentials`}</dt>
           <dd className="mt-1 min-w-0">
-            <CredentialLocationRow location={effectiveCredentialLocation} />
+            <CredentialLocationRow
+              authenticated={effectiveAuthenticated}
+              location={effectiveCredentialLocation}
+            />
           </dd>
         </div>
       ) : null}
