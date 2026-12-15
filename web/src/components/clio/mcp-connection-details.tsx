@@ -1,12 +1,16 @@
-import type { McpServerDefinition } from '@clio/core/v3';
+import type { CredentialLocationInfo, McpServerDefinition } from '@clio/core/v3';
 import { ph, t } from '@lingui/core/macro';
+import { CredentialLocationRow } from './credential-location-row';
 
 /** Inspect the connection separately from the service inventory, without exposing process secrets. */
 export function McpConnectionDetails({
   server,
+  credentialLocation,
 }: {
-  server: Pick<McpServerDefinition, 'spec' | 'transport'>;
+  server: Pick<McpServerDefinition, 'spec' | 'transport' | 'credential_location'>;
+  credentialLocation?: CredentialLocationInfo;
 }) {
+  const effectiveCredentialLocation = credentialLocation ?? server.credential_location;
   const spec = server.spec;
   const fields = [
     [t`Transport`, server.transport, false],
@@ -54,6 +58,14 @@ export function McpConnectionDetails({
           <dt className="font-medium">{t`Process settings`}</dt>
           <dd className="mt-1 [overflow-wrap:anywhere]">
             {t`${ph({ names: environment.join(', ') })}. Values are hidden.`}
+          </dd>
+        </div>
+      ) : null}
+      {effectiveCredentialLocation ? (
+        <div className="min-w-0">
+          <dt className="font-medium">{t`Credentials`}</dt>
+          <dd className="mt-1 min-w-0">
+            <CredentialLocationRow location={effectiveCredentialLocation} />
           </dd>
         </div>
       ) : null}

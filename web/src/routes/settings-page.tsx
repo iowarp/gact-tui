@@ -7,6 +7,7 @@ import { RelaySettings } from '@/components/clio/relay-settings';
 import { AgentSettings } from '@/components/clio/settings-agents';
 import { SystemSettings } from '@/components/clio/settings-operations';
 import { PermissionsSettings } from '@/components/clio/settings-permissions';
+import { SecuritySettings } from '@/components/clio/settings-security';
 import { ToolsSettings } from '@/components/clio/settings-tools';
 import { ScheduleSettings } from '@/components/clio/settings-schedules';
 import { SessionDefaultsSettings } from '@/components/clio/settings-session-defaults';
@@ -77,6 +78,7 @@ export function SettingsSection({
   if (section === 'prompts') return <PromptsCommandsSettings initialWorkspaceId={workspaceId} />;
   if (section === 'schedules') return <ScheduleSettings initialSessionId={sessionId} />;
   if (section === 'permissions') return <PermissionsSettings workspaceId={workspaceId} />;
+  if (section === 'security') return <SecuritySettings />;
   if (section === 'memory') return <MemorySettings workspaceId={workspaceId} />;
   if (section === 'folders') return <FoldersSettings initialWorkspaceId={workspaceId} />;
   if (section === 'profile') return <ProfileSettings />;

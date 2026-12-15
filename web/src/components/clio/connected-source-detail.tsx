@@ -17,6 +17,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ConnectedSourceAuth } from './connected-source-auth';
 import { sourceAccessNames, sourceSublineParts } from './connected-source-labels';
+import { CredentialLocationRow } from './credential-location-row';
 import { InfoTip } from './info-tip';
 import { useSourceFolderReference } from './use-source-folder-reference';
 import { useSourceFileReference } from './use-source-file-reference';
@@ -607,6 +608,12 @@ function SourceManage({
         <GlobusReceivingStorageControl hostLabel={hostLabel} />
       ) : null}
       <KeyValueGrid items={details} actionColumn aria-label={t`Source details`} />
+      {source.credential_location ? (
+        <CredentialLocationRow
+          label={t`Credentials`}
+          location={source.credential_location}
+        />
+      ) : null}
       {confirmRemove ? (
         <RowConfirm
           question={

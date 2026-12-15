@@ -3,14 +3,17 @@ import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useApplyModelConfiguration } from '@/hooks/use-apply-model-configuration';
+import { useAuthPosture, useProviderCredentialLocations } from '@/hooks/use-auth-posture';
 import { useEffectivePolicy } from '@/hooks/use-policy-telemetry';
 import { useProviderGroups } from '@/hooks/use-provider-groups';
 import { useSavedServers } from '@/hooks/use-saved-servers';
 import { vocab } from '@/lib/brand-vocabulary';
+import { postureToCredentialLocation } from '@/lib/credential-location';
 import { CUSTOM_SERVER_PRESET_ID, isLocalServerPreset } from '@/lib/local-servers';
 import type { ClioModelOption } from '@/lib/model-options';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { tourAnchor } from '@/lib/school/anchors';
+import { CredentialLocationRow } from './credential-location-row';
 import { ClioModelPicker } from './model-picker';
 import type { ProviderGroup } from './model-picker-model';
 import { organizationDisplayName, providerLabel } from './policy-display-labels';
@@ -42,6 +45,8 @@ export function ProvidersSettings() {
   const [adding, setAdding] = useState(false);
   const [detailsId, setDetailsId] = useState<string>();
   const { catalog, configuration, groups, options, presets } = useProviderGroups();
+  const authPosture = useAuthPosture();
+  const providerLocations = useProviderCredentialLocations();
   const effectivePolicy = useEffectivePolicy();
   const { servers } = useSavedServers();
   const policyProfile = effectivePolicy.data?.envelope?.profile;
@@ -152,6 +157,20 @@ export function ProvidersSettings() {
   }
 
   const requestedCloud = cloud.find((preset) => preset.id === requestedProvider);
+  const cloudCredentialRows = (providerLocations.data ?? []).filter(
+    (provider) =>
+      provider.credential_location &&
+      (provider.is_authenticated ||
+        provider.credential_location.locked ||
+        provider.credential_location.backend === 'policy_blocked' ||
+        provider.id === active?.id ||
+        provider.id === requestedCloud?.id),
+  );
+  const showPostureRow =
+    authPosture.data &&
+    (authPosture.data.locked ||
+      authPosture.data.active_backend === 'policy_blocked' ||
+      cloudCredentialRows.length === 0);
 
   const list = (
     // Lists fill the pane, as on every list page (spec 1722); beside an open
@@ -263,6 +282,22 @@ export function ProvidersSettings() {
             }
           />
         </SettingsRow>
+        {showPostureRow && authPosture.data ? (
+          <SettingsRow fullWidth title={t`Credential storage`}>
+            <CredentialLocationRow location={postureToCredentialLocation(authPosture.data)} />
+          </SettingsRow>
+        ) : null}
+        {cloudCredentialRows.map((provider) =>
+          provider.credential_location ? (
+            <SettingsRow
+              fullWidth
+              key={provider.id}
+              title={provider.name || providerLabel(provider.id)}
+            >
+              <CredentialLocationRow location={provider.credential_location} />
+            </SettingsRow>
+          ) : null,
+        )}
       </div>
     </div>
   );
@@ -298,6 +333,10 @@ export function ProvidersSettings() {
                 catalogEntry={catalog.data?.providers.find(
                   (entry) => entry.id === opened.preset.id,
                 )}
+                credentialLocation={
+                  providerLocations.byProviderId.get(opened.preset.id) ??
+                  opened.preset.credential_location
+                }
                 group={groups.find((group) => group.id === opened.preset.id)}
                 isDefault={opened.isDefault}
                 applying={apply.isPending}

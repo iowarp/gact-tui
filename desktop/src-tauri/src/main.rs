@@ -31,6 +31,13 @@ fn main() {
         }
         return;
     }
+    if std::env::args_os().any(|arg| arg == "--purge-desktop-credentials") {
+        if let Err(error) = clio_desktop_lib::purge_desktop_credentials_command() {
+            eprintln!("CLIO credential purge failed: {error}");
+            std::process::exit(1);
+        }
+        return;
+    }
     #[cfg(windows)]
     if std::env::args_os().any(|arg| arg == "--remove-managed-storage") {
         let include_user_data = std::env::args_os().any(|arg| arg == "--include-user-data");

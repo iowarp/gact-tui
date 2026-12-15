@@ -685,7 +685,10 @@ function McpServerDetailPane({
       ) : (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-2 py-1">
           {server || entry.saved ? (
-            <McpConnectionDetails server={(server ?? entry.saved)!} />
+            <McpConnectionDetails
+              credentialLocation={entry.saved?.credential_location ?? server?.credential_location}
+              server={(server ?? entry.saved)!}
+            />
           ) : null}
           <McpServerOutput
             log={server?.stderr_log ?? checked?.stderr_log ?? entry.saved?.stderr_log}

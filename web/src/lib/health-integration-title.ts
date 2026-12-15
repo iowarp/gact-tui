@@ -41,6 +41,7 @@ function knownTitles(): Record<string, string> {
     ripgrep: t`File search`,
     sandbox: t`Protected execution`,
     sandbox_conformance: t`Execution protection coverage`,
+    secret_store: t`Credential storage`,
     store_migrations: t`Data upgrades`,
   };
 }

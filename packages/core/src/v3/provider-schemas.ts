@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { optionalWireString } from './schema-utils.js';
+import { optionalCredentialLocationSchema } from './secret-storage-domain.js';
 
 export const providerDefinitionSchema = z.object({
   id: z.string(),
@@ -9,6 +10,7 @@ export const providerDefinitionSchema = z.object({
   default_model: optionalWireString(),
   api_base: optionalWireString(),
   description: optionalWireString(),
+  credential_location: optionalCredentialLocationSchema,
   metadata: z.record(z.string(), z.unknown()).default({}),
 });
 
@@ -78,6 +80,7 @@ export const languageModelPresetSchema = z.object({
   supports_runtime_sizing: z.boolean().default(false),
   managed_service_id: optionalWireString(),
   supports_logout: z.boolean().default(false),
+  credential_location: optionalCredentialLocationSchema,
 });
 
 export const languageModelConfigurationSchema = z.object({

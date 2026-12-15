@@ -471,10 +471,20 @@ export function SshHostDialog({
                 </Button>
                 <NamedTooltip
                   align="start"
-                  label={identityFile || t`Or use your SSH agent / OpenSSH configuration`}
+                  label={
+                    identityFile
+                      ? identityFile.startsWith('clio-keyring:')
+                        ? t`Stored in your system credential store`
+                        : identityFile
+                      : t`Or use your SSH agent / OpenSSH configuration`
+                  }
                 >
                   <span className="min-w-0 truncate text-xs text-muted-foreground">
-                    {identityFile || t`Or use your SSH agent / OpenSSH configuration`}
+                    {identityFile
+                      ? identityFile.startsWith('clio-keyring:')
+                        ? t`Stored in your system credential store`
+                        : identityFile
+                      : t`Or use your SSH agent / OpenSSH configuration`}
                   </span>
                 </NamedTooltip>
                 {identityFile ? (

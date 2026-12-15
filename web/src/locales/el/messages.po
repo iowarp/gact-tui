@@ -1124,6 +1124,11 @@ msgstr "{0, plural, one {Συνημμένο μηνύματος} other {# συν�
 msgid "{0, plural, one {Messages from # background script} other {Messages from # background scripts}}"
 msgstr "{0, plural, one {Μηνύματα από # σενάριο παρασκηνίου} other {Μηνύματα από # σενάρια παρασκηνίου}}"
 
+#. placeholder {0}: result.total_migrated
+#: src/components/clio/settings-security.tsx
+msgid "{0, plural, one {Moved # saved credential into the active store.} other {Moved # saved credentials into the active store.}}"
+msgstr "{0, plural, one {Μετακινήθηκε # αποθηκευμένο διαπιστευτήριο στον ενεργό χώρο αποθήκευσης.} other {Μετακινήθηκαν # αποθηκευμένα διαπιστευτήρια στον ενεργό χώρο αποθήκευσης.}}"
+
 #. placeholder {0}: items.length
 #: src/components/clio/agent-needs-response.tsx
 msgid "{0, plural, one {Not now: {agent} works without it and can offer it later.} other {Not now: {agent} works without them and can offer them later.}}"
@@ -6193,6 +6198,10 @@ msgstr "Σχετικά με την αποθήκευση εικόνων κοντ�
 msgid "About Core and Index token budgets"
 msgstr "Σχετικά με τα όρια tokens Core και Ευρετηρίου"
 
+#: src/components/clio/credential-location-row.tsx
+msgid "About credential storage"
+msgstr "Σχετικά με την αποθήκευση διαπιστευτηρίων"
+
 #: src/components/clio/ndp-source-picker.tsx
 msgid "About datasets"
 msgstr "Σχετικά με τα σύνολα δεδομένων"
@@ -6574,6 +6583,10 @@ msgstr "Ενεργό μοντέλο"
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Active plugins"
 msgstr "Ενεργά πρόσθετα"
+
+#: src/components/clio/settings-security.tsx
+msgid "Active store"
+msgstr "Ενεργός χώρος αποθήκευσης"
 
 #: src/components/clio/session-rail.tsx
 msgid "Active work, questions, files, and context usage appear here as this conversation runs."
@@ -7849,6 +7862,7 @@ msgstr "Το όριο εξαντλήθηκε έως τις {time}"
 #: src/components/clio/run-record.tsx
 #: src/components/clio/settings-access-rule-model.ts
 #: src/components/clio/settings-permissions-requests.tsx
+#: src/components/clio/settings-security.tsx
 msgid "Allowed"
 msgstr "Επιτρέπεται"
 
@@ -9793,6 +9807,7 @@ msgstr "αποκλεισμένο"
 #: src/components/clio/settings-access-rule-model.ts
 #: src/components/clio/settings-health-views.tsx
 #: src/components/clio/settings-permissions-requests.tsx
+#: src/components/clio/settings-security.tsx
 msgid "Blocked"
 msgstr "Αποκλεισμένο"
 
@@ -9807,6 +9822,10 @@ msgstr "Αποκλείστηκε από άγκιστρο"
 #: src/components/clio/permission-request-text.ts
 msgid "Blocked by an access rule"
 msgstr "Αποκλείστηκε από κανόνα πρόσβασης"
+
+#: src/lib/credential-location.ts
+msgid "Blocked by organization policy"
+msgstr "Αποκλείστηκε από την πολιτική οργανισμού"
 
 #: src/components/clio/sandbox-boundary-notice.tsx
 msgid "Blocked by the sandbox"
@@ -9823,6 +9842,10 @@ msgstr "Αποκλείστηκε από την προεπιλεγμένη άδε
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Blocked by you"
 msgstr "Αποκλείστηκε από εσάς"
+
+#: src/lib/credential-location.ts
+msgid "Blocked by your organization's policy"
+msgstr "Αποκλείστηκε από την πολιτική του οργανισμού σας"
 
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Blocked everywhere"
@@ -10427,6 +10450,7 @@ msgstr "Δεν είναι δυνατή η εκκίνηση"
 #: src/components/clio/connected-account-actions.tsx
 #: src/components/clio/connected-source-actions.tsx
 #: src/components/clio/context-compaction-controls.tsx
+#: src/components/clio/credential-location-row.tsx
 #: src/components/clio/date-time-field.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/desktop-window-lifecycle.tsx
@@ -11303,6 +11327,10 @@ msgstr "Έλεγχος για ενημερώσεις πελάτη…"
 #: src/components/clio/workbench-activity-model.ts
 msgid "checking completion"
 msgstr "έλεγχος ολοκλήρωσης"
+
+#: src/components/clio/settings-security.tsx
+msgid "Checking credential storage…"
+msgstr "Έλεγχος αποθήκευσης διαπιστευτηρίων…"
 
 #: src/components/clio/document-workspace.tsx
 msgid "Checking document capabilities…"
@@ -13268,6 +13296,18 @@ msgstr "Ρύθμιση αυτής της σύνδεσης"
 msgid "Configured and locked by your organization's managed policy."
 msgstr "Ρυθμισμένο και κλειδωμένο από τη διαχειριζόμενη πολιτική του οργανισμού σας."
 
+#: src/lib/credential-location.ts
+msgid "Configured to keep credentials in memory for the current session only."
+msgstr "Ρυθμισμένο να διατηρεί τα διαπιστευτήρια στη μνήμη μόνο για την τρέχουσα συνεδρία."
+
+#: src/lib/credential-location.ts
+msgid "Configured to store credentials in a file readable only by your user account."
+msgstr "Ρυθμισμένο να αποθηκεύει τα διαπιστευτήρια σε αρχείο αναγνώσιμο μόνο από τον λογαριασμό χρήστη σας."
+
+#: src/lib/credential-location.ts
+msgid "Configured to use a passphrase-protected encrypted vault."
+msgstr "Ρυθμισμένο να χρησιμοποιεί κρυπτογραφημένο θησαυροφυλάκιο προστατευμένο με φράση πρόσβασης."
+
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Confirm"
 msgstr "Επιβεβαίωση"
@@ -14080,6 +14120,10 @@ msgstr "Χειριστήρια"
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Controls which computers receive this policy first, such as an early test or pilot group before everyone (technical key: rollout.ring_required)."
 msgstr "Ελέγχει ποιοι υπολογιστές λαμβάνουν πρώτοι αυτή την πολιτική, όπως μια ομάδα πρώιμων δοκιμών ή πιλοτική ομάδα πριν από όλους (τεχνικό κλειδί: rollout.ring_required)."
+
+#: src/components/clio/settings-security.tsx
+msgid "Controls which credential stores are allowed on this device."
+msgstr "Ελέγχει ποιοι χώροι αποθήκευσης διαπιστευτηρίων επιτρέπονται σε αυτή τη συσκευή."
 
 #: src/lib/composer-reference-domain.ts
 msgid "conversation"
@@ -15045,6 +15089,10 @@ msgstr "Δεν ήταν δυνατή η φόρτωση του υπολοίπου
 msgid "Could not load the terminal."
 msgstr "Δεν ήταν δυνατή η φόρτωση του τερματικού."
 
+#: src/components/clio/settings-security.tsx
+msgid "Could not migrate saved credentials."
+msgstr "Δεν ήταν δυνατή η μεταφορά των αποθηκευμένων διαπιστευτηρίων."
+
 #: src/lib/composer-reference-navigation.ts
 msgid "Could not open {kind} reference"
 msgstr "Δεν ήταν δυνατό το άνοιγμα της αναφοράς {kind}"
@@ -15252,6 +15300,10 @@ msgstr "Δεν ήταν δυνατή η εναλλαγή. Αυτός ο πράκ
 #: src/components/clio/plugin-explorer.tsx
 msgid "Could not trust source"
 msgstr "Δεν ήταν δυνατή η εμπιστοσύνη στην πηγή"
+
+#: src/components/clio/credential-location-row.tsx
+msgid "Could not unlock the credential vault."
+msgstr "Δεν ήταν δυνατό το ξεκλείδωμα του θησαυροφυλακίου διαπιστευτηρίων."
 
 #: src/components/clio/marketplace-manager.tsx
 msgid "Could not update marketplace settings"
@@ -15650,14 +15702,56 @@ msgstr "Δημιουργία…"
 msgid "Creation log"
 msgstr "Αρχείο καταγραφής δημιουργίας"
 
+#: src/components/clio/relay-settings.tsx
+#: src/components/clio/settings-data-sources.tsx
+#: src/components/clio/settings-providers.tsx
+#: src/components/clio/settings-security.tsx
+#: src/lib/health-integration-title.ts
+msgid "Credential storage"
+msgstr "Αποθήκευση διαπιστευτηρίων"
+
+#: src/components/clio/credential-location-row.tsx
+msgid "Credential storage is blocked by your organization's policy"
+msgstr "Η αποθήκευση διαπιστευτηρίων αποκλείεται από την πολιτική του οργανισμού σας"
+
+#: src/components/clio/settings-security.tsx
+msgid "Credential storage status could not be loaded."
+msgstr "Δεν ήταν δυνατή η φόρτωση της κατάστασης αποθήκευσης διαπιστευτηρίων."
+
+#: src/components/clio/connected-source-detail.tsx
+#: src/components/clio/mcp-connection-details.tsx
 #: src/components/clio/settings-model-server-details.tsx
 #: src/lib/provider-availability.ts
 msgid "Credentials"
 msgstr "Διαπιστευτήρια"
 
+#: src/lib/credential-location.ts
+msgid "Credentials are encrypted on disk with your vault passphrase."
+msgstr "Τα διαπιστευτήρια είναι κρυπτογραφημένα στον δίσκο με τη φράση πρόσβασης του θησαυροφυλακίου σας."
+
+#: src/lib/credential-location.ts
+msgid "Credentials are protected by this device's built-in credential store."
+msgstr "Τα διαπιστευτήρια προστατεύονται από τον ενσωματωμένο χώρο αποθήκευσης διαπιστευτηρίων αυτής της συσκευής."
+
+#: src/lib/credential-location.ts
+msgid "Credentials are saved in a file restricted to your user account because no system credential store was available."
+msgstr "Τα διαπιστευτήρια αποθηκεύονται σε αρχείο περιορισμένο στον λογαριασμό χρήστη σας επειδή δεν υπήρχε διαθέσιμος χώρος αποθήκευσης συστήματος."
+
+#: src/lib/credential-location.ts
+msgid "Credentials are saved in your operating system's credential store rather than plain text files."
+msgstr "Τα διαπιστευτήρια αποθηκεύονται στον χώρο αποθήκευσης του λειτουργικού σας συστήματος αντί για αρχεία απλού κειμένου."
+
+#: src/lib/credential-location.ts
+msgid "Credentials are stored in an encrypted vault protected by a passphrase."
+msgstr "Τα διαπιστευτήρια αποθηκεύονται σε κρυπτογραφημένο θησαυροφυλάκιο προστατευμένο με φράση πρόσβασης."
+
 #: src/lib/provider-availability.ts
 msgid "Credentials needed"
 msgstr "Απαιτούνται διαπιστευτήρια"
+
+#: src/lib/credential-location.ts
+msgid "Credentials stay in memory for this session and are cleared when it stops."
+msgstr "Τα διαπιστευτήρια παραμένουν στη μνήμη για αυτή τη συνεδρία και διαγράφονται όταν τερματιστεί."
 
 #: src/lib/fleet-usage.ts
 msgid "Credit"
@@ -18043,6 +18137,10 @@ msgstr "Ενεργοποίηση: {names}…"
 msgid "Enabling needs a newer agent service"
 msgstr "Η ενεργοποίηση χρειάζεται νεότερη υπηρεσία πράκτορα"
 
+#: src/lib/credential-location.ts
+msgid "Encrypted vault"
+msgstr "Κρυπτογραφημένο θησαυροφυλάκιο"
+
 #: src/lib/health-messages.ts
 msgid "End the leftover processes named in the technical details, or restart this computer."
 msgstr "Τερματίστε τις διεργασίες που απέμειναν και αναφέρονται στις τεχνικές λεπτομέρειες ή επανεκκινήστε αυτόν τον υπολογιστή."
@@ -18221,6 +18319,10 @@ msgstr "Εισαγάγετε τουλάχιστον {minimum}."
 msgid "Enter Full Screen"
 msgstr "Είσοδος σε πλήρη οθόνη"
 
+#: src/components/clio/credential-location-row.tsx
+msgid "Enter passphrase"
+msgstr "Εισαγωγή φράσης πρόσβασης"
+
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Enter the agent’s address."
 msgstr "Εισαγάγετε τη διεύθυνση του πράκτορα."
@@ -18285,6 +18387,14 @@ msgstr "Πατήστε Enter για επανασύνδεση."
 msgid "Enter up to {maximum}."
 msgstr "Εισαγάγετε έως {maximum}."
 
+#: src/components/clio/credential-location-row.tsx
+msgid "Enter your vault passphrase to read and save credentials for this session."
+msgstr "Εισαγάγετε τη φράση πρόσβασης του θησαυροφυλακίου για ανάγνωση και αποθήκευση διαπιστευτηρίων σε αυτή τη συνεδρία."
+
+#: src/components/clio/credential-location-row.tsx
+msgid "Enter your vault passphrase."
+msgstr "Εισαγάγετε τη φράση πρόσβασης του θησαυροφυλακίου σας."
+
 #: src/components/clio/policy-display-labels.ts
 msgid "Enterprise"
 msgstr "Επιχείρηση"
@@ -18316,8 +18426,13 @@ msgid "Entry {number}"
 msgstr "Καταχώριση {number}"
 
 #: src/components/clio/science-log-sources.tsx
+#: src/lib/credential-location.ts
 msgid "Environment"
 msgstr "Περιβάλλον"
+
+#: src/components/clio/settings-security.tsx
+msgid "Environment credentials"
+msgstr "Διαπιστευτήρια περιβάλλοντος"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "Environment default"
@@ -18962,6 +19077,10 @@ msgstr "Εξωτερικά ({count})"
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "External (0)"
 msgstr "Εξωτερικά (0)"
+
+#: src/lib/credential-location.ts
+msgid "External sign-in tool"
+msgstr "Εξωτερικό εργαλείο σύνδεσης"
 
 #: src/components/clio/message-reply-facts.tsx
 #: src/lib/reasoning-levels.ts
@@ -23541,6 +23660,10 @@ msgstr "Μόλις ολοκληρώθηκαν"
 msgid "Kafka topic"
 msgstr "Θέμα Kafka"
 
+#: src/lib/credential-location.ts
+msgid "KDE Wallet"
+msgstr "KDE Wallet"
+
 #: src/components/clio/a2ui-profile-stack.tsx
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/primitives/row-confirm.tsx
@@ -23702,6 +23825,10 @@ msgstr "{agentNameType, select, common {Το φυλάσσει ο πράκτορ�
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Kept in"
 msgstr "Φυλάσσεται σε"
+
+#: src/lib/credential-location.ts
+msgid "Kept in memory for this session"
+msgstr "Διατηρείται στη μνήμη για αυτή τη συνεδρία"
 
 #: src/components/clio/search-source-key-dialog.tsx
 msgid "Key"
@@ -23995,6 +24122,10 @@ msgstr "Αποσύρθηκε μαζί με μια απαίτηση που αφα
 msgid "Left with its pack {because}"
 msgstr "Αποσύρθηκε μαζί με το πακέτο {because} στο οποίο ανήκε"
 
+#: src/components/clio/settings-security.tsx
+msgid "Legacy credential files"
+msgstr "Παλαιά αρχεία διαπιστευτηρίων"
+
 #: src/components/clio/settings-response-settings.tsx
 msgid "Length"
 msgstr "Μήκος"
@@ -24209,6 +24340,10 @@ msgstr "Συνδέεται με {name}, {selector}"
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Linux / macOS shell"
 msgstr "Κέλυφος Linux / macOS"
+
+#: src/lib/credential-location.ts
+msgid "Linux Secret Service"
+msgstr "Linux Secret Service"
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Linux system policy"
@@ -25305,6 +25440,10 @@ msgstr "Λίστα τοποθεσιών"
 msgid "Locations saved for new deployments."
 msgstr "Οι τοποθεσίες αποθηκεύτηκαν για νέες αναπτύξεις."
 
+#: src/components/clio/settings-security.tsx
+msgid "Lock vault"
+msgstr "Κλείδωμα θησαυροφυλακίου"
+
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Locked"
 msgstr "Κλειδωμένο"
@@ -25317,10 +25456,18 @@ msgstr "Κλειδωμένο από πολιτική οργανισμού"
 msgid "Locked by policy"
 msgstr "Κλειδωμένο από πολιτική"
 
+#: src/lib/credential-location.ts
+msgid "Locked in encrypted vault"
+msgstr "Κλειδωμένο σε κρυπτογραφημένο θησαυροφυλάκιο"
+
 #: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Locked settings"
 msgstr "Κλειδωμένες ρυθμίσεις"
+
+#: src/components/clio/settings-security.tsx
+msgid "Locking…"
+msgstr "Κλείδωμα…"
 
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
@@ -25466,6 +25613,10 @@ msgstr "Μηχάνημα: {where}, πράκτορας {agent}, {status}. Ενα�
 msgid "Machines"
 msgstr "Μηχανήματα"
 
+#: src/lib/credential-location.ts
+msgid "macOS Keychain"
+msgstr "Κλειδοθήκη macOS"
+
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "macOS MDM configuration profile"
 msgstr "Προφίλ ρύθμισης MDM για macOS"
@@ -25504,6 +25655,10 @@ msgstr "Κύρια διαδικασία"
 #: src/components/clio/science-log-explorer.ts
 msgid "Main study"
 msgstr "Κύρια μελέτη"
+
+#: src/components/clio/settings-security.tsx
+msgid "Maintenance"
+msgstr "Συντήρηση"
 
 #: src/components/clio/subagent-canvas-view.tsx
 msgid "Make central"
@@ -25551,6 +25706,10 @@ msgstr "Διαχείριση κανόνων πρόσβασης"
 #: src/components/clio/composer-behavior-controls.tsx
 msgid "Manage access rules…"
 msgstr "Διαχείριση κανόνων πρόσβασης…"
+
+#: src/components/clio/credential-location-row.tsx
+msgid "Manage account access"
+msgstr "Διαχείριση πρόσβασης λογαριασμού"
 
 #: src/components/clio/settings-connection.tsx
 msgid "Manage agents…"
@@ -25609,6 +25768,10 @@ msgstr "Διαχείριση από: {org}"
 msgid "Managed by {product}"
 msgstr "Διαχειρίζεται από {product}"
 
+#: src/lib/credential-location.ts
+msgid "Managed by {storeName}"
+msgstr "Διαχείριση από: {storeName}"
+
 #: src/components/clio/policy-lock-badge.tsx
 msgid "Managed by organization policy"
 msgstr "Διαχείριση από πολιτική οργανισμού"
@@ -25616,6 +25779,10 @@ msgstr "Διαχείριση από πολιτική οργανισμού"
 #: src/components/clio/settings-providers.tsx
 msgid "Managed by policy"
 msgstr "Διαχειρίζεται από πολιτική"
+
+#: src/components/clio/credential-location-row.tsx
+msgid "Managed by your organization's policy."
+msgstr "Διαχειρίζεται από την πολιτική του οργανισμού σας."
 
 #: src/components/clio/automations-explorer.tsx
 msgid "Manual"
@@ -26148,6 +26315,10 @@ msgstr "{agentNameType, select, common {Η μνήμη αποθηκεύεται �
 msgid "Memory metadata log"
 msgstr "Αρχείο καταγραφής μεταδεδομένων μνήμης"
 
+#: src/lib/credential-location.ts
+msgid "Memory only"
+msgstr "Μόνο μνήμη"
+
 #: src/components/clio/memory-event-notification.tsx
 msgid "Memory ready for review"
 msgstr "Μνήμη έτοιμη για έλεγχο"
@@ -26480,6 +26651,14 @@ msgstr "Μικροσκόπιο"
 #: src/components/clio/job-card.tsx
 msgid "Middle of file omitted"
 msgstr "Το μεσαίο τμήμα του αρχείου παραλείπεται"
+
+#: src/components/clio/settings-security.tsx
+msgid "Migrate saved credentials"
+msgstr "Μεταφορά αποθηκευμένων διαπιστευτηρίων"
+
+#: src/components/clio/settings-security.tsx
+msgid "Migrating…"
+msgstr "Μεταφορά…"
 
 #: src/components/clio/settings-runtime-number.tsx
 msgid "milliseconds"
@@ -27002,6 +27181,10 @@ msgstr "Μετακίνηση μεταξύ κόμβων"
 #: src/components/clio/comments/comment-controls.tsx
 msgid "Move capture controls"
 msgstr "Μετακίνηση στοιχείων ελέγχου λήψης"
+
+#: src/components/clio/settings-security.tsx
+msgid "Move credentials saved by earlier versions into the active credential store and remove the legacy files."
+msgstr "Μετακινεί τα διαπιστευτήρια παλαιότερων εκδόσεων στον ενεργό χώρο αποθήκευσης και διαγράφει τα παλαιά αρχεία."
 
 #: src/components/clio/permission-operation-labels.ts
 msgid "Move file"
@@ -28263,6 +28446,10 @@ msgstr "Καμία εργασία σε εκτέλεση"
 msgid "No key needed"
 msgstr "Δεν χρειάζεται κλειδί"
 
+#: src/components/clio/settings-security.tsx
+msgid "No legacy credential files needed to be moved."
+msgstr "Δεν χρειάστηκε να μετακινηθούν παλαιά αρχεία διαπιστευτηρίων."
+
 #: src/lib/fleet-usage.ts
 msgid "No limits"
 msgstr "Χωρίς όρια"
@@ -28971,6 +29158,10 @@ msgstr "Δεν ήταν δυνατή η εκκίνηση κανενός υποσ
 #: src/components/clio/infrastructure-agent-hosts.tsx
 msgid "No supporting-component details were reported."
 msgstr "Δεν αναφέρθηκαν λεπτομέρειες υποστηρικτικών στοιχείων."
+
+#: src/lib/credential-location.ts
+msgid "No system credential store is available on this machine."
+msgstr "Δεν υπάρχει διαθέσιμος χώρος αποθήκευσης διαπιστευτηρίων συστήματος σε αυτό το μηχάνημα."
 
 #: src/components/clio/github-revision-picker.tsx
 msgid "No tags found."
@@ -30081,6 +30272,10 @@ msgstr "παρατηρήθηκε μόλις τώρα"
 #: src/components/clio/obsidian-account-settings.tsx
 msgid "Obsidian account email"
 msgstr "Email λογαριασμού Obsidian"
+
+#: src/lib/credential-location.ts
+msgid "Obsidian Headless CLI"
+msgstr "Obsidian Headless CLI"
 
 #: src/components/clio/knowledge-vault-actions.tsx
 #: src/hooks/use-knowledge-attachment.ts
@@ -31479,6 +31674,7 @@ msgstr "προαιρετικό"
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-add-server-dialog.tsx
 #: src/components/clio/settings-profile.tsx
+#: src/components/clio/settings-security.tsx
 #: src/components/clio/source-fields.tsx
 #: src/components/clio/source-s3-fields.tsx
 #: src/gallery-skill-dialog.tsx
@@ -31864,6 +32060,10 @@ msgstr "Κάτοχος"
 #: src/lib/plugin-presentation.ts
 msgid "Owner not reported"
 msgstr "Ο κάτοχος δεν αναφέρθηκε"
+
+#: src/lib/credential-location.ts
+msgid "Owner-only file"
+msgstr "Αρχείο μόνο για τον κάτοχο"
 
 #: src/components/clio/plugin-explorer.tsx
 #: src/lib/extension-library-entries.ts
@@ -32602,6 +32802,10 @@ msgstr "Τοποθέτηση"
 #: src/components/clio/memory-documents.tsx
 msgid "Placement for {title}: {placement}"
 msgstr "Θέση για {title}: {placement}"
+
+#: src/components/clio/settings-security.tsx
+msgid "Plaintext file fallback"
+msgstr "Εναλλακτική σε αρχείο απλού κειμένου"
 
 #: src/components/clio/workbench-activity-model.ts
 #: src/lib/composer-reference-domain.ts
@@ -33898,6 +34102,10 @@ msgstr "Η προέλευση επαληθεύτηκε"
 msgid "Provide its query API URL and a Flowcept settings file already on this {agent} host. The file contains its Redis/Mongo connection settings. The external collector remains the sole persistence owner; this client does not start another collector."
 msgstr "{agentNameType, select, common {Δώστε το URL του API ερωτημάτων και ένα αρχείο ρυθμίσεων Flowcept που υπάρχει ήδη σε αυτόν τον κεντρικό υπολογιστή του πράκτορα. Το αρχείο περιέχει τις ρυθμίσεις σύνδεσης Redis/Mongo. Ο εξωτερικός συλλέκτης παραμένει ο μόνος υπεύθυνος για τη διατήρηση δεδομένων· αυτός ο πελάτης δεν εκκινεί άλλον συλλέκτη.} other {Δώστε το URL του API ερωτημάτων και ένα αρχείο ρυθμίσεων Flowcept που υπάρχει ήδη σε αυτόν τον κεντρικό υπολογιστή {agent}. Το αρχείο περιέχει τις ρυθμίσεις σύνδεσης Redis/Mongo. Ο εξωτερικός συλλέκτης παραμένει ο μόνος υπεύθυνος για τη διατήρηση δεδομένων· αυτός ο πελάτης δεν εκκινεί άλλον συλλέκτη.}}"
 
+#: src/lib/credential-location.ts
+msgid "Provided by the {variableName} environment variable."
+msgstr "Παρέχεται από τη μεταβλητή περιβάλλοντος {variableName}."
+
 #: src/components/clio/provider-model-refresh.ts
 msgid "provider"
 msgstr "πάροχος"
@@ -34595,6 +34803,10 @@ msgstr "διάβασε αρχεία"
 #: src/components/clio/permission-operation-labels.ts
 msgid "Read files"
 msgstr "Ανάγνωση αρχείων"
+
+#: src/lib/credential-location.ts
+msgid "Read from environment"
+msgstr "Ανάγνωση από το περιβάλλον"
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Read from its code."
@@ -36347,6 +36559,14 @@ msgstr "Αφαιρέθηκε σε αυτή τη συνομιλία"
 msgid "Removed plugins"
 msgstr "Αφαιρεμένα πρόσθετα"
 
+#: src/lib/credential-location.ts
+msgid "Removed saved access from this device, but could not reach the provider to revoke it remotely."
+msgstr "Η αποθηκευμένη πρόσβαση αφαιρέθηκε από αυτή τη συσκευή, αλλά δεν ήταν δυνατή η επικοινωνία με τον πάροχο για απομακρυσμένη ανάκληση."
+
+#: src/lib/credential-location.ts
+msgid "Removed saved access from this device. If you also want to end the grant with the provider, revoke it from your account security page."
+msgstr "Η αποθηκευμένη πρόσβαση αφαιρέθηκε από αυτή τη συσκευή. Αν θέλετε να τερματίσετε την άδεια και στον πάροχο, ανακαλέστε την από τη σελίδα ασφαλείας του λογαριασμού σας."
+
 #: src/components/clio/tool-result-presentation.tsx
 msgid "Removed todos"
 msgstr "Εκκρεμότητες που αφαιρέθηκαν"
@@ -36854,6 +37074,7 @@ msgid "required"
 msgstr "υποχρεωτικό"
 
 #: src/components/clio/connector-need-rows.tsx
+#: src/components/clio/settings-security.tsx
 #: src/gallery-skill-dialog.tsx
 msgid "Required"
 msgstr "Υποχρεωτικό"
@@ -37561,6 +37782,7 @@ msgstr "Ανάκτηση"
 #: src/components/clio/settings-providers.tsx
 #: src/components/clio/settings-report-problem.tsx
 #: src/components/clio/settings-schedules.tsx
+#: src/components/clio/settings-security.tsx
 #: src/components/clio/settings-session-defaults.tsx
 #: src/components/clio/settings-tool-detail.tsx
 #: src/components/clio/settings-tool-permissions.tsx
@@ -37911,6 +38133,10 @@ msgstr "Είδος αναθεώρησης"
 #: src/components/clio/session-access.tsx
 msgid "Revoke"
 msgstr "Ανάκληση"
+
+#: src/components/clio/settings-security.tsx
+msgid "Revoke access on sign out"
+msgstr "Ανάκληση πρόσβασης κατά την αποσύνδεση"
 
 #: src/components/clio/message-history-actions.tsx
 msgid "Rewind this conversation?"
@@ -39831,6 +40057,11 @@ msgstr "Ενότητες"
 #: src/tauri/secure-credentials.ts
 msgid "Secure credential storage is unavailable."
 msgstr "Ο ασφαλής χώρος αποθήκευσης διαπιστευτηρίων δεν είναι διαθέσιμος."
+
+#: src/components/clio/settings-security.tsx
+#: src/lib/application-destinations.ts
+msgid "Security"
+msgstr "Ασφάλεια"
 
 #: src/components/clio/flow-step-details.tsx
 msgid "See {name}'s conversation"
@@ -41887,6 +42118,10 @@ msgstr "διακριτικά σύνδεσης"
 msgid "sign-in tokens and API keys"
 msgstr "διακριτικά σύνδεσης και κλειδιά API"
 
+#: src/components/clio/settings-security.tsx
+msgid "Sign-in tokens, provider API keys, and connected service credentials use this store."
+msgstr "Τα διακριτικά σύνδεσης, τα κλειδιά API παρόχων και τα διαπιστευτήρια συνδεδεμένων υπηρεσιών χρησιμοποιούν αυτόν τον χώρο."
+
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/connector-need-rows.tsx
@@ -41926,6 +42161,10 @@ msgstr "Υπογεγραμμένος φάκελος JSON που παρέχετα
 #: src/components/clio/settings-data-sources.tsx
 msgid "Signed out"
 msgstr "Αποσυνδεθήκατε"
+
+#: src/lib/credential-location.ts
+msgid "Signed out and revoked saved access."
+msgstr "Έγινε αποσύνδεση και ανάκληση της αποθηκευμένης πρόσβασης."
 
 #: src/components/clio/a2ui-connect-card.tsx
 #: src/components/clio/obsidian-account-settings.tsx
@@ -43388,6 +43627,10 @@ msgstr "Αποθήκευση στον υπολογιστή {host_label}"
 msgid "Storage on {hostLabel}"
 msgstr "Αποθήκευση ({hostLabel})"
 
+#: src/components/clio/settings-security.tsx
+msgid "Storage policy"
+msgstr "Πολιτική αποθήκευσης"
+
 #: src/components/clio/host-storage-settings.tsx
 #: src/components/clio/model-storage-locations.tsx
 msgid "Storage root"
@@ -43404,6 +43647,22 @@ msgstr "Τα στατιστικά αποθήκευσης δεν είναι δι�
 #: src/components/clio/settings-context-history.tsx
 msgid "Stored conversations"
 msgstr "Αποθηκευμένες συνομιλίες"
+
+#: src/lib/credential-location.ts
+msgid "Stored in {storeName}"
+msgstr "Αποθηκευμένο σε: {storeName}"
+
+#: src/lib/credential-location.ts
+msgid "Stored in an owner-only file"
+msgstr "Αποθηκευμένο σε αρχείο μόνο για τον κάτοχο"
+
+#: src/lib/credential-location.ts
+msgid "Stored in encrypted vault"
+msgstr "Αποθηκευμένο σε κρυπτογραφημένο θησαυροφυλάκιο"
+
+#: src/components/clio/ssh-host-dialog.tsx
+msgid "Stored in your system credential store"
+msgstr "Αποθηκευμένο στον χώρο διαπιστευτηρίων συστήματος"
 
 #: src/lib/health-integration-title.ts
 msgid "Stored memory capacity"
@@ -44058,6 +44317,22 @@ msgstr "Σύστημα"
 msgid "System ({systemName})"
 msgstr "Σύστημα ({systemName})"
 
+#: src/lib/credential-location.ts
+msgid "System credential store"
+msgstr "Χώρος διαπιστευτηρίων συστήματος"
+
+#: src/lib/credential-location.ts
+msgid "System credential store or encrypted vault"
+msgstr "Χώρος διαπιστευτηρίων συστήματος ή κρυπτογραφημένο θησαυροφυλάκιο"
+
+#: src/lib/credential-location.ts
+msgid "System credential store preferred"
+msgstr "Προτίμηση χώρου διαπιστευτηρίων συστήματος"
+
+#: src/lib/credential-location.ts
+msgid "System credential store required"
+msgstr "Απαιτείται χώρος διαπιστευτηρίων συστήματος"
+
 #: src/components/clio/policy-display-labels.ts
 msgid "System environment"
 msgstr "Περιβάλλον συστήματος"
@@ -44465,6 +44740,10 @@ msgstr "Αυτός ο φάκελος δεν υπάρχει στον κεντρι
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "That looks like a command rather than a URL."
 msgstr "Αυτό μοιάζει με εντολή και όχι με URL."
+
+#: src/components/clio/credential-location-row.tsx
+msgid "That passphrase did not unlock the vault. Check it and try again."
+msgstr "Αυτή η φράση πρόσβασης δεν ξεκλείδωσε το θησαυροφυλάκιο. Ελέγξτε την και δοκιμάστε ξανά."
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "That repository couldn’t be fetched."
@@ -45076,6 +45355,14 @@ msgstr "Η περιγραφή του αρχείου «{file}»"
 #: src/components/clio/settings-connection.tsx
 msgid "The desktop app carries every request."
 msgstr "Η εφαρμογή υπολογιστή μεταφέρει κάθε αίτημα."
+
+#: src/lib/credential-location.ts
+msgid "The desktop keyring is locked. Unlock it to store credentials."
+msgstr "Η κλειδοθήκη επιφάνειας εργασίας είναι κλειδωμένη. Ξεκλειδώστε την για αποθήκευση διαπιστευτηρίων."
+
+#: src/lib/credential-location.ts
+msgid "The desktop secret service is not reachable in this session."
+msgstr "Η υπηρεσία μυστικών επιφάνειας εργασίας δεν είναι προσβάσιμη σε αυτή τη συνεδρία."
 
 #: src/components/clio/flow-diagram.tsx
 msgid "The diagram could not be drawn; the workflow below carries the same steps."
@@ -47251,6 +47538,10 @@ msgstr "Η πρόοδος αυτής της συνομιλίας δεν ήταν
 msgid "This conversation’s saved history couldn’t be read."
 msgstr "Το αποθηκευμένο ιστορικό αυτής της συνομιλίας δεν ήταν δυνατό να διαβαστεί."
 
+#: src/lib/credential-location.ts
+msgid "This credential is supplied by your environment rather than stored locally."
+msgstr "Αυτό το διαπιστευτήριο παρέχεται από το περιβάλλον σας αντί να αποθηκεύεται τοπικά."
+
 #: src/components/clio/ndp-nested-fields.tsx
 msgid "This deeply nested field is available in Advanced API tools."
 msgstr "Αυτό το πεδίο με βαθιά ένθεση είναι διαθέσιμο στα Προηγμένα εργαλεία API."
@@ -47744,6 +48035,10 @@ msgstr "Αυτή η έκδοση δεν μπορεί να διαβάσει το 
 #: src/components/clio/a2ui-source-sign-in.tsx
 msgid "This sign-in action could not be checked against the connected {agent}."
 msgstr "{agentNameType, select, common {Δεν ήταν δυνατός ο έλεγχος αυτής της ενέργειας σύνδεσης με τον συνδεδεμένο πράκτορα.} other {Δεν ήταν δυνατός ο έλεγχος αυτής της ενέργειας σύνδεσης με τον συνδεδεμένο {agent}.}}"
+
+#: src/lib/credential-location.ts
+msgid "This sign-in is managed externally by its own command-line tool."
+msgstr "Αυτή η σύνδεση διαχειρίζεται εξωτερικά από το δικό της εργαλείο γραμμής εντολών."
 
 #: src/components/clio/settings-data-sources.tsx
 msgid "This signs you out across all workspaces on this {agent}."
@@ -49317,6 +49612,26 @@ msgstr "Απεριόριστο {setting}"
 msgid "Unlink"
 msgstr "Κατάργηση διασύνδεσης"
 
+#: src/components/clio/credential-location-row.tsx
+msgid "Unlock"
+msgstr "Ξεκλείδωμα"
+
+#: src/components/clio/credential-location-row.tsx
+msgid "Unlock credential vault"
+msgstr "Ξεκλείδωμα θησαυροφυλακίου διαπιστευτηρίων"
+
+#: src/lib/credential-location.ts
+msgid "Unlock the encrypted vault to read or save credentials."
+msgstr "Ξεκλειδώστε το κρυπτογραφημένο θησαυροφυλάκιο για ανάγνωση ή αποθήκευση διαπιστευτηρίων."
+
+#: src/components/clio/credential-location-row.tsx
+msgid "Unlock vault"
+msgstr "Ξεκλείδωμα θησαυροφυλακίου"
+
+#: src/components/clio/credential-location-row.tsx
+msgid "Unlocking…"
+msgstr "Ξεκλείδωμα…"
+
 #: src/components/clio/message-mark-button.tsx
 msgid "Unmark message"
 msgstr "Κατάργηση σήμανσης μηνύματος"
@@ -50368,6 +50683,10 @@ msgstr "Θησαυροφυλάκιο ή φάκελος μέσα σε αυτό"
 msgid "Vault or notes folder"
 msgstr "Θησαυροφυλάκιο ή φάκελος σημειώσεων"
 
+#: src/components/clio/credential-location-row.tsx
+msgid "Vault passphrase"
+msgstr "Φράση πρόσβασης θησαυροφυλακίου"
+
 #: src/components/clio/knowledge-source-view.tsx
 msgid "Vault views"
 msgstr "Προβολές θησαυροφυλακίου"
@@ -51405,6 +51724,10 @@ msgstr "{agentNameType, select, common {Από πού προέρχονται τ�
 msgid "Where a finished or stopped run tells you. Desktop alert also shows a system notice while the app is in the background."
 msgstr "Πού σας ενημερώνει μια ολοκληρωμένη ή διακοπείσα εκτέλεση. Η ειδοποίηση υπολογιστή εμφανίζει επίσης ειδοποίηση συστήματος ενώ η εφαρμογή βρίσκεται στο παρασκήνιο."
 
+#: src/components/clio/settings-security.tsx
+msgid "Where credentials are stored on this device, whether an encrypted vault is locked, and which storage rules your organization enforces."
+msgstr "Πού αποθηκεύονται τα διαπιστευτήρια σε αυτή τη συσκευή, αν ένα κρυπτογραφημένο θησαυροφυλάκιο είναι κλειδωμένο και ποιους κανόνες αποθήκευσης επιβάλλει ο οργανισμός σας."
+
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Where it is sent"
 msgstr "Πού αποστέλλεται"
@@ -51436,6 +51759,18 @@ msgstr "Πού εκτελούνται οι υπηρεσίες και τα μον
 #: src/components/clio/settings-folders.tsx
 msgid "Where this workspace’s conversations start and which other folders their commands may change. Colour and icon are kept on this device."
 msgstr "Πού ξεκινούν οι συνομιλίες αυτού του χώρου εργασίας και ποιους άλλους φακέλους μπορούν να αλλάξουν οι εντολές τους. Το χρώμα και το εικονίδιο διατηρούνται σε αυτή τη συσκευή."
+
+#: src/components/clio/settings-security.tsx
+msgid "Whether an unencrypted file may be used when no system credential store is available."
+msgstr "Αν μπορεί να χρησιμοποιηθεί μη κρυπτογραφημένο αρχείο όταν δεν υπάρχει διαθέσιμος χώρος διαπιστευτηρίων συστήματος."
+
+#: src/components/clio/settings-security.tsx
+msgid "Whether sign-in tokens may be read from process environment variables."
+msgstr "Αν μπορούν να αναγνωστούν διακριτικά σύνδεσης από μεταβλητές περιβάλλοντος διεργασίας."
+
+#: src/components/clio/settings-security.tsx
+msgid "Whether signing out attempts to revoke tokens with the provider as well as clearing them locally."
+msgstr "Αν η αποσύνδεση επιχειρεί ανάκληση διακριτικών στον πάροχο εκτός από την τοπική διαγραφή."
 
 #: src/components/clio/settings-tools-header.tsx
 msgid "Whether the agent runs this tool without asking in {mode}. Choose a value to override the default."
@@ -51555,6 +51890,10 @@ msgstr "Παράθυρο"
 msgctxt "menu bar"
 msgid "Window"
 msgstr "Παράθυρο"
+
+#: src/lib/credential-location.ts
+msgid "Windows Credential Manager"
+msgstr "Διαχείριση διαπιστευτηρίων των Windows"
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Windows Group Policy registry"
@@ -52371,6 +52710,26 @@ msgstr "Ο νέος απομακρυσμένος πράκτορας εμφανί
 #: src/components/clio/policy-display-labels.ts
 msgid "your organization"
 msgstr "ο οργανισμός σας"
+
+#: src/lib/credential-location.ts
+msgid "Your organization's policy blocks reading credentials from environment variables."
+msgstr "Η πολιτική του οργανισμού σας αποκλείει την ανάγνωση διαπιστευτηρίων από μεταβλητές περιβάλλοντος."
+
+#: src/components/clio/credential-location-row.tsx
+msgid "Your organization's policy blocks unlocking the encrypted vault on this device."
+msgstr "Η πολιτική του οργανισμού σας αποκλείει το ξεκλείδωμα του κρυπτογραφημένου θησαυροφυλακίου σε αυτή τη συσκευή."
+
+#: src/lib/credential-location.ts
+msgid "Your organization's policy forbids falling back to unencrypted credential files."
+msgstr "Η πολιτική του οργανισμού σας απαγορεύει τη χρήση μη κρυπτογραφημένων αρχείων διαπιστευτηρίων."
+
+#: src/lib/credential-location.ts
+msgid "Your organization's policy requires a system credential store, and none is available here."
+msgstr "Η πολιτική του οργανισμού σας απαιτεί χώρο διαπιστευτηρίων συστήματος και δεν υπάρχει διαθέσιμος εδώ."
+
+#: src/lib/credential-location.ts
+msgid "Your organization's security policy blocks storing credentials with the available options on this device."
+msgstr "Η πολιτική ασφαλείας του οργανισμού σας αποκλείει την αποθήκευση διαπιστευτηρίων με τις διαθέσιμες επιλογές σε αυτή τη συσκευή."
 
 #: src/lib/search-source-text.ts
 msgid "Your own monthly allowance, and deeper search modes."
