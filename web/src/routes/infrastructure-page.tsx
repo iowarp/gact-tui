@@ -38,6 +38,7 @@ import {
   workspaceIdFromRoute,
 } from '@/lib/workspace-route-memory';
 import { InfrastructureAgentHosts } from '@/components/clio/infrastructure-agent-hosts';
+import { InfrastructureTelemetry } from '@/components/clio/infrastructure-telemetry';
 import { ph, t } from '@lingui/core/macro';
 
 const { workspace } = vocab;
@@ -278,6 +279,8 @@ export function InfrastructurePage() {
               {currentSection === 'packages' ? <InfrastructureRuntimePackages /> : null}
 
               {currentSection === 'agent' ? <InfrastructureAgentHosts health={health} /> : null}
+
+              {currentSection === 'telemetry' ? <InfrastructureTelemetry /> : null}
             </section>
           </div>
         </AgentUnansweredProvider>
