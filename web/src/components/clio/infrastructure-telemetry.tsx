@@ -7,6 +7,7 @@ import {
   ShieldCheckIcon,
   ShieldOffIcon,
   UploadIcon,
+  UsersIcon,
 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -46,6 +47,18 @@ function identityModePlainSentence(mode: string | null | undefined): string {
     case 'anonymous':
     default:
       return t`Your identity is not attached to telemetry batches.`;
+  }
+}
+
+function identityModeShortValue(mode: string | null | undefined): string {
+  switch (mode) {
+    case 'pseudonymous_cohort':
+      return t`Your team`;
+    case 'attributed':
+      return t`Named person`;
+    case 'anonymous':
+    default:
+      return t`No one`;
   }
 }
 
@@ -293,7 +306,7 @@ export function InfrastructureTelemetry() {
         <InfraRow
           description={
             enabled && signals.length > 0
-              ? identityModePlainSentence(status?.identity_mode)
+              ? t`Summary operational records included in each telemetry batch.`
               : t`Nothing is exported while telemetry is off.`
           }
           icon={<DatabaseIcon />}
@@ -307,6 +320,18 @@ export function InfrastructureTelemetry() {
           }
           title={t`Data types`}
         />
+
+        {enabled ? (
+          <InfraRow
+            description={identityModePlainSentence(status?.identity_mode)}
+            icon={<UsersIcon />}
+            status={{
+              tone: 'idle',
+              label: identityModeShortValue(status?.identity_mode),
+            }}
+            title={t`Who is counted`}
+          />
+        ) : null}
 
         <InfraRow
           description={t`Prompts, replies, source code, file contents, and personal file paths are stripped and never leave this computer. Only summary operational counts and timings (cost, tokens, cache hits, latency, and error counts) can be sent.`}

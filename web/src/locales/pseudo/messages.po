@@ -1496,10 +1496,6 @@ msgstr ""
 msgid "{agent} already on {conflictLabel}"
 msgstr ""
 
-#: src/components/clio/settings-app-updates.tsx
-msgid "{agent} app"
-msgstr ""
-
 #: src/components/clio/observability-provenance.tsx
 msgid "{agent} artifact registry"
 msgstr ""
@@ -1788,10 +1784,6 @@ msgstr ""
 msgid "{agent} update is incomplete: the runtime is {runtime}, expected {target}."
 msgstr ""
 
-#: src/components/clio/settings-app-updates.tsx
-msgid "{agent} updates"
-msgstr ""
-
 #: src/components/clio/sandbox-inactive-banner.tsx
 msgid "{agent} will run commands without OS isolation."
 msgstr ""
@@ -1937,9 +1929,17 @@ msgstr ""
 msgid "{brand} ({count})"
 msgstr ""
 
+#: src/components/clio/settings-app-updates.tsx
+msgid "{brandName} app"
+msgstr ""
+
 #: src/components/clio/settings-school.tsx
 #: src/lib/application-destinations.ts
 msgid "{brandName} School"
+msgstr ""
+
+#: src/components/clio/settings-app-updates.tsx
+msgid "{brandName} updates"
 msgstr ""
 
 #: src/components/clio/local-setup-status.tsx
@@ -2087,6 +2087,10 @@ msgstr ""
 msgid "{count, plural, one {{plugin} brings this tool} other {{plugin} brings these tools}}"
 msgstr ""
 
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# API key or token} other {# API keys or tokens}}"
+msgstr ""
+
 #: src/components/clio/offer-list-row.tsx
 msgid "{count, plural, one {# available to suggest, chosen by you} other {# available to suggest, chosen by you}}"
 msgstr ""
@@ -2168,6 +2172,10 @@ msgstr ""
 msgid "{count, plural, one {# done} other {# done}}"
 msgstr ""
 
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# email address} other {# email addresses}}"
+msgstr ""
+
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# entry} other {# entries}}"
@@ -2191,6 +2199,10 @@ msgstr ""
 msgid "{count, plural, one {# flow} other {# flows}}"
 msgstr ""
 
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# government ID} other {# government IDs}}"
+msgstr ""
+
 #: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# hit} other {# hits}}"
 msgstr ""
@@ -2198,6 +2210,10 @@ msgstr ""
 #: src/components/clio/agent-package-items.ts
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# hook} other {# hooks}}"
+msgstr ""
+
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# IP address} other {# IP addresses}}"
 msgstr ""
 
 #: src/components/clio/tool-operation.ts
@@ -2212,6 +2228,10 @@ msgstr ""
 
 #: src/components/clio/knowledge-vault-stats.ts
 msgid "{count, plural, one {# link} other {# links}}"
+msgstr ""
+
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# local folder path} other {# local folder paths}}"
 msgstr ""
 
 #: src/components/clio/tool-operation.ts
@@ -2270,6 +2290,14 @@ msgstr ""
 msgid "{count, plural, one {# partial} other {# partial}}"
 msgstr ""
 
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# phone number} other {# phone numbers}}"
+msgstr ""
+
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# private key} other {# private keys}}"
+msgstr ""
+
 #: src/components/clio/latex-frame-controls.tsx
 msgid "{count, plural, one {# problem} other {# problems}}"
 msgstr ""
@@ -2316,6 +2344,10 @@ msgstr ""
 
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "{count, plural, one {# service} other {# services}}"
+msgstr ""
+
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# sign-in token} other {# sign-in tokens}}"
 msgstr ""
 
 #: src/components/clio/agent-package-items.ts
@@ -2365,6 +2397,10 @@ msgstr ""
 
 #: src/components/clio/flow-run-presentation.ts
 msgid "{count, plural, one {# waiting} other {# waiting}}"
+msgstr ""
+
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# web address password} other {# web address passwords}}"
 msgstr ""
 
 #: src/components/clio/comments/comment-session.tsx
@@ -27244,6 +27280,7 @@ msgstr ""
 msgid "Named in the prompt; the agent loads their details with a tool search before using them."
 msgstr ""
 
+#: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Named person"
 msgstr ""
@@ -28631,6 +28668,10 @@ msgstr ""
 
 #: src/components/clio/chart-data-notice.tsx
 msgid "No observations match this view."
+msgstr ""
+
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "No one"
 msgstr ""
 
 #: src/components/clio/infrastructure-telemetry.tsx
@@ -44004,6 +44045,10 @@ msgstr ""
 msgid "Summary operational data is sent from this computer."
 msgstr ""
 
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Summary operational records included in each telemetry batch."
+msgstr ""
+
 #: src/components/clio/summon-chip.tsx
 msgid "Summoned agent {target}"
 msgstr ""
@@ -49749,13 +49794,16 @@ msgctxt "verb: tool action"
 msgid "Update"
 msgstr ""
 
-#: src/components/clio/settings-app-updates.tsx
 #: src/tauri/desktop-updater.ts
 msgid "Update {agent}"
 msgstr ""
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Update {agent} to see, add and remove the packages its tools use."
+msgstr ""
+
+#: src/components/clio/settings-app-updates.tsx
+msgid "Update {brandName}"
 msgstr ""
 
 #: src/components/clio/infrastructure-activity-model.ts
@@ -51728,6 +51776,10 @@ msgstr ""
 msgid "Who"
 msgstr ""
 
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Who is counted"
+msgstr ""
+
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Who is identified in telemetry?"
 msgstr ""
@@ -52746,6 +52798,10 @@ msgstr ""
 
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Your SSH connection is authenticated separately."
+msgstr ""
+
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Your team"
 msgstr ""
 
 #: src/components/clio/knowledge-source-view.tsx

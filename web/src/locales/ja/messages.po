@@ -1497,10 +1497,6 @@ msgstr "{agent}はこのアプリ自身のウインドウからのSSH接続の�
 msgid "{agent} already on {conflictLabel}"
 msgstr "{agent}はすでに{conflictLabel}で使用中です"
 
-#: src/components/clio/settings-app-updates.tsx
-msgid "{agent} app"
-msgstr "{agent}アプリ"
-
 #: src/components/clio/observability-provenance.tsx
 msgid "{agent} artifact registry"
 msgstr "{agent}の成果物レジストリ"
@@ -1789,10 +1785,6 @@ msgstr "{agent}のアップデートが完了していません。アプリは{i
 msgid "{agent} update is incomplete: the runtime is {runtime}, expected {target}."
 msgstr "{agent}のアップデートが完了していません。ランタイムは{runtime}ですが、{target}である必要があります。"
 
-#: src/components/clio/settings-app-updates.tsx
-msgid "{agent} updates"
-msgstr "{agent} の更新"
-
 #: src/components/clio/sandbox-inactive-banner.tsx
 msgid "{agent} will run commands without OS isolation."
 msgstr "{agent}はOSによる分離なしでコマンドを実行します。"
@@ -1938,10 +1930,18 @@ msgstr "{branch} の {short}、{branch} の最新"
 msgid "{brand} ({count})"
 msgstr "{brand}（{count}）"
 
+#: src/components/clio/settings-app-updates.tsx
+msgid "{brandName} app"
+msgstr "{brandName} アプリ"
+
 #: src/components/clio/settings-school.tsx
 #: src/lib/application-destinations.ts
 msgid "{brandName} School"
 msgstr "{brandName}スクール"
+
+#: src/components/clio/settings-app-updates.tsx
+msgid "{brandName} updates"
+msgstr "{brandName} の更新"
 
 #: src/components/clio/local-setup-status.tsx
 msgid "{brief}, {percent}%"
@@ -2088,6 +2088,10 @@ msgstr "{count, plural, one {{plugin}が提供するサブエージェント} ot
 msgid "{count, plural, one {{plugin} brings this tool} other {{plugin} brings these tools}}"
 msgstr "{count, plural, one {{plugin}が提供するツール} other {{plugin}が提供するツール}}"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# API key or token} other {# API keys or tokens}}"
+msgstr "{count, plural, other {API キーまたはトークン # 件}}"
+
 #: src/components/clio/offer-list-row.tsx
 msgid "{count, plural, one {# available to suggest, chosen by you} other {# available to suggest, chosen by you}}"
 msgstr "{count, plural, other {提案可能 # 件（手動選択）}}"
@@ -2169,6 +2173,10 @@ msgstr "{count, plural, other {ドキュメント # 件}}"
 msgid "{count, plural, one {# done} other {# done}}"
 msgstr "{count, plural, one {# 件完了} other {# 件完了}}"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# email address} other {# email addresses}}"
+msgstr "{count, plural, other {メールアドレス # 件}}"
+
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# entry} other {# entries}}"
@@ -2192,6 +2200,10 @@ msgstr "{count, plural, one {#個のファイル} other {#個のファイル}}"
 msgid "{count, plural, one {# flow} other {# flows}}"
 msgstr "{count, plural, one {#個のフロー} other {#個のフロー}}"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# government ID} other {# government IDs}}"
+msgstr "{count, plural, other {公的 ID # 件}}"
+
 #: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# hit} other {# hits}}"
 msgstr "{count, plural, other {#件の一致}}"
@@ -2200,6 +2212,10 @@ msgstr "{count, plural, other {#件の一致}}"
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# hook} other {# hooks}}"
 msgstr "{count, plural, one {#個のフック} other {#個のフック}}"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# IP address} other {# IP addresses}}"
+msgstr "{count, plural, other {IP アドレス # 件}}"
 
 #: src/components/clio/tool-operation.ts
 #: src/components/clio/workbench-file-tree.tsx
@@ -2214,6 +2230,10 @@ msgstr "{count, plural, other {#行}}"
 #: src/components/clio/knowledge-vault-stats.ts
 msgid "{count, plural, one {# link} other {# links}}"
 msgstr "{count, plural, one {#件のリンク} other {#件のリンク}}"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# local folder path} other {# local folder paths}}"
+msgstr "{count, plural, other {ローカルフォルダーパス # 件}}"
 
 #: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# match} other {# matches}}"
@@ -2271,6 +2291,14 @@ msgstr "{count, plural, one {#ページ} other {#ページ}}"
 msgid "{count, plural, one {# partial} other {# partial}}"
 msgstr "{count, plural, one {# 件一部完了} other {# 件一部完了}}"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# phone number} other {# phone numbers}}"
+msgstr "{count, plural, other {電話番号 # 件}}"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# private key} other {# private keys}}"
+msgstr "{count, plural, other {秘密鍵 # 件}}"
+
 #: src/components/clio/latex-frame-controls.tsx
 msgid "{count, plural, one {# problem} other {# problems}}"
 msgstr "{count, plural, one {#件の問題} other {#件の問題}}"
@@ -2318,6 +2346,10 @@ msgstr "{count, plural, other {セクション # 件}}"
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "{count, plural, one {# service} other {# services}}"
 msgstr "{count, plural, one {#件のサービス} other {#件のサービス}}"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# sign-in token} other {# sign-in tokens}}"
+msgstr "{count, plural, other {サインイントークン # 件}}"
 
 #: src/components/clio/agent-package-items.ts
 #: src/lib/plugin-presentation.ts
@@ -2367,6 +2399,10 @@ msgstr "{count, plural, other {バージョン # 件}}"
 #: src/components/clio/flow-run-presentation.ts
 msgid "{count, plural, one {# waiting} other {# waiting}}"
 msgstr "{count, plural, one {# 件待機中} other {# 件待機中}}"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# web address password} other {# web address passwords}}"
+msgstr "{count, plural, other {Web アドレスのパスワード # 件}}"
 
 #: src/components/clio/comments/comment-session.tsx
 msgid "{count, plural, one {Add # mark to message} other {Add # marks to message}}"
@@ -27261,6 +27297,7 @@ msgstr "この呼び出しで指定"
 msgid "Named in the prompt; the agent loads their details with a tool search before using them."
 msgstr "プロンプトで名前のみ示されます。エージェントは使用前にツール検索で詳細を読み込みます。"
 
+#: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Named person"
 msgstr "個人を特定"
@@ -28649,6 +28686,10 @@ msgstr "一致するオブジェクトはありません。"
 #: src/components/clio/chart-data-notice.tsx
 msgid "No observations match this view."
 msgstr "この表示に一致する観測値はありません。"
+
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "No one"
+msgstr "なし"
 
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "No operational telemetry is sent from this computer."
@@ -44022,6 +44063,10 @@ msgstr "サマリーのみ"
 msgid "Summary operational data is sent from this computer."
 msgstr "このコンピューターから要約された運用データが送信されます。"
 
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Summary operational records included in each telemetry batch."
+msgstr "各テレメトリバッチに含まれる運用サマリー記録。"
+
 #: src/components/clio/summon-chip.tsx
 msgid "Summoned agent {target}"
 msgstr "呼び出したエージェント{target}"
@@ -49767,7 +49812,6 @@ msgctxt "verb: tool action"
 msgid "Update"
 msgstr "アップデート"
 
-#: src/components/clio/settings-app-updates.tsx
 #: src/tauri/desktop-updater.ts
 msgid "Update {agent}"
 msgstr "{agent}をアップデート"
@@ -49775,6 +49819,10 @@ msgstr "{agent}をアップデート"
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Update {agent} to see, add and remove the packages its tools use."
 msgstr "{agent}を更新すると、そのツールが使うパッケージを確認、追加、削除できます。"
+
+#: src/components/clio/settings-app-updates.tsx
+msgid "Update {brandName}"
+msgstr "{brandName} を更新"
 
 #: src/components/clio/infrastructure-activity-model.ts
 msgid "Update {label}"
@@ -51746,6 +51794,10 @@ msgstr "離席中の出来事"
 msgid "Who"
 msgstr "対象"
 
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Who is counted"
+msgstr "集計対象"
+
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Who is identified in telemetry?"
 msgstr "テレメトリで誰を識別しますか？"
@@ -52765,6 +52817,10 @@ msgstr "ソース"
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Your SSH connection is authenticated separately."
 msgstr "SSH接続は別途認証されます。"
+
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Your team"
+msgstr "チーム"
 
 #: src/components/clio/knowledge-source-view.tsx
 msgid "Your vault is ready"
