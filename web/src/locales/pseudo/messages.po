@@ -1336,6 +1336,11 @@ msgstr ""
 msgid "{0}: {streamError}"
 msgstr ""
 
+#. placeholder {0}: desktopFactText(desktop)
+#: src/components/clio/managed-service-target-utils.ts
+msgid "{0}. {agent} cannot reach it from here."
+msgstr ""
+
 #: src/components/clio/conversation-message-blocks.tsx
 msgid "{a2ui} surface"
 msgstr ""
@@ -4712,6 +4717,10 @@ msgstr ""
 
 #: src/components/clio/auth-grants-panel.tsx
 msgid "{services}. {reason}"
+msgstr ""
+
+#: src/components/clio/managed-service-target-utils.ts
+msgid "{session}, not reachable"
 msgstr ""
 
 #: src/components/clio/attention-center.tsx
@@ -16792,6 +16801,10 @@ msgstr ""
 msgid "Design file"
 msgstr ""
 
+#: src/components/clio/infrastructure-host-inspection.tsx
+msgid "Desktop"
+msgstr ""
+
 #: src/components/clio/settings-notifications.tsx
 msgid "Desktop alert"
 msgstr ""
@@ -16834,6 +16847,10 @@ msgstr ""
 
 #: src/components/clio/settings-notifications.tsx
 msgid "Desktop notifications were not enabled"
+msgstr ""
+
+#: src/components/clio/managed-service-target-utils.ts
+msgid "Desktop session"
 msgstr ""
 
 #: src/components/clio/permission-operation-details.tsx
@@ -23410,6 +23427,10 @@ msgstr ""
 msgid "It can't run here right now."
 msgstr ""
 
+#: src/components/clio/connector-pane.tsx
+msgid "It cannot be enabled on this computer."
+msgstr ""
+
 #: src/components/clio/composer-queue.tsx
 msgid "It changed before your edit was saved."
 msgstr ""
@@ -25790,6 +25811,10 @@ msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "macOS MDM configuration profile"
+msgstr ""
+
+#: src/components/clio/managed-service-target-utils.ts
+msgid "macOS session"
 msgstr ""
 
 #: src/components/clio/artifact-lineage-layout.ts
@@ -28427,6 +28452,10 @@ msgstr ""
 msgid "No derived representations have been recorded for this resource."
 msgstr ""
 
+#: src/components/clio/managed-service-target-utils.ts
+msgid "No desktop session"
+msgstr ""
+
 #: src/components/clio/settings-operations.tsx
 msgid "No detail reported."
 msgstr ""
@@ -29025,6 +29054,10 @@ msgstr ""
 
 #: src/components/clio/settings-permissions-requests.tsx
 msgid "No pending or recorded requests on this connection."
+msgstr ""
+
+#: src/components/clio/tool-operation.ts
+msgid "No person to ask"
 msgstr ""
 
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
@@ -29652,6 +29685,7 @@ msgstr ""
 
 #: src/components/clio/science-log-take.tsx
 #: src/components/clio/settings-notifications.tsx
+#: src/lib/connector-presentation.ts
 msgid "Not available here"
 msgstr ""
 
@@ -29665,6 +29699,19 @@ msgstr ""
 
 #: src/components/clio/settings-connection.tsx
 msgid "Not available on this agent"
+msgstr ""
+
+#: src/components/clio/agent-plugin-menu.tsx
+#: src/components/clio/tool-operation.ts
+msgid "Not available on this computer"
+msgstr ""
+
+#: src/lib/connector-presentation.ts
+msgid "Not available on this computer."
+msgstr ""
+
+#: src/lib/connector-presentation.ts
+msgid "Not available on this computer. {message}"
 msgstr ""
 
 #: src/lib/health-messages.ts
@@ -45335,6 +45382,10 @@ msgstr ""
 msgid "The agent service stopped before this reply finished. Your request was kept."
 msgstr ""
 
+#: src/components/clio/connector-need-rows.tsx
+msgid "The agent suggested this value."
+msgstr ""
+
 #: src/components/clio/agent-composition-view.tsx
 msgid "The agent was not changed"
 msgstr ""
@@ -47444,6 +47495,10 @@ msgstr ""
 msgid "There are no notes yet. Ask {agent} to create notes in this vault, or add Markdown files to the folder and choose Refresh."
 msgstr ""
 
+#: src/components/clio/settings-tools-section.ts
+msgid "There is no program at ‘{path}’."
+msgstr ""
+
 #: src/lib/health-messages.ts
 msgid "There is no protection to check because it isn't set up."
 msgstr ""
@@ -47815,6 +47870,14 @@ msgstr ""
 
 #: src/components/clio/machines/machines-menu.tsx
 msgid "This computer's own agent can't be removed"
+msgstr ""
+
+#: src/lib/mcp-preparation.ts
+msgid "This computer’s security policy refused to run ‘{file}’. {agent} cannot override that."
+msgstr ""
+
+#: src/lib/mcp-preparation.ts
+msgid "This computer’s security policy refused to run the program. {agent} cannot override that."
 msgstr ""
 
 #: src/providers/connection-provider.tsx
@@ -51830,6 +51893,10 @@ msgstr ""
 msgid "watching this session"
 msgstr ""
 
+#: src/components/clio/managed-service-target-utils.ts
+msgid "Wayland session"
+msgstr ""
+
 #: src/components/reui/date-selector.tsx
 msgctxt "Wednesday, two letters"
 msgid "We"
@@ -52336,6 +52403,10 @@ msgstr ""
 msgid "Windows PowerShell"
 msgstr ""
 
+#: src/components/clio/managed-service-target-utils.ts
+msgid "Windows session"
+msgstr ""
+
 #: src/components/clio/primitives/shortcut-sheet.tsx
 msgid "Windows, Linux"
 msgstr ""
@@ -52834,6 +52905,10 @@ msgstr ""
 
 #: src/components/clio/comments/comment-model.ts
 msgid "x {xRange}, y {yRange}"
+msgstr ""
+
+#: src/components/clio/managed-service-target-utils.ts
+msgid "X11 session"
 msgstr ""
 
 #: src/components/clio/a2ui-map-data-source.tsx

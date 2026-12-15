@@ -1337,6 +1337,11 @@ msgstr "Κωδικός σύνδεσης {0}"
 msgid "{0}: {streamError}"
 msgstr "{0}: {streamError}"
 
+#. placeholder {0}: desktopFactText(desktop)
+#: src/components/clio/managed-service-target-utils.ts
+msgid "{0}. {agent} cannot reach it from here."
+msgstr ""
+
 #: src/components/clio/conversation-message-blocks.tsx
 msgid "{a2ui} surface"
 msgstr "Επιφάνεια {a2ui}"
@@ -4721,6 +4726,10 @@ msgstr "{services}. {lifetime}"
 #: src/components/clio/auth-grants-panel.tsx
 msgid "{services}. {reason}"
 msgstr "{services}. {reason}"
+
+#: src/components/clio/managed-service-target-utils.ts
+msgid "{session}, not reachable"
+msgstr ""
 
 #: src/components/clio/attention-center.tsx
 msgid "{setups, plural, one {# connection} other {# connections}}"
@@ -16800,6 +16809,10 @@ msgstr "Η περιγραφή δεν είναι διαθέσιμη για αυτ
 msgid "Design file"
 msgstr "Αρχείο σχεδίασης"
 
+#: src/components/clio/infrastructure-host-inspection.tsx
+msgid "Desktop"
+msgstr ""
+
 #: src/components/clio/settings-notifications.tsx
 msgid "Desktop alert"
 msgstr "Ειδοποίηση επιφάνειας εργασίας"
@@ -16843,6 +16856,10 @@ msgstr "Οι ειδοποιήσεις επιφάνειας εργασίας δε
 #: src/components/clio/settings-notifications.tsx
 msgid "Desktop notifications were not enabled"
 msgstr "Οι ειδοποιήσεις επιφάνειας εργασίας δεν ενεργοποιήθηκαν"
+
+#: src/components/clio/managed-service-target-utils.ts
+msgid "Desktop session"
+msgstr ""
 
 #: src/components/clio/permission-operation-details.tsx
 #: src/components/clio/ssh-route-marker.tsx
@@ -23427,6 +23444,10 @@ msgstr "Ανήκει σε σύνδεσμο που ενεργοποιήσατε �
 msgid "It can't run here right now."
 msgstr "Δεν μπορεί να εκτελεστεί εδώ αυτή τη στιγμή."
 
+#: src/components/clio/connector-pane.tsx
+msgid "It cannot be enabled on this computer."
+msgstr ""
+
 #: src/components/clio/composer-queue.tsx
 msgid "It changed before your edit was saved."
 msgstr "Άλλαξε πριν αποθηκευτεί η επεξεργασία σας."
@@ -25808,6 +25829,10 @@ msgstr "Κλειδοθήκη macOS"
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "macOS MDM configuration profile"
 msgstr "Προφίλ ρύθμισης MDM για macOS"
+
+#: src/components/clio/managed-service-target-utils.ts
+msgid "macOS session"
+msgstr ""
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Made by {by}, {age} ago. Opens this version in a tab."
@@ -28444,6 +28469,10 @@ msgstr "Δεν υπάρχουν παράγωγα"
 msgid "No derived representations have been recorded for this resource."
 msgstr "Δεν έχουν καταγραφεί παράγωγες αναπαραστάσεις για αυτόν τον πόρο."
 
+#: src/components/clio/managed-service-target-utils.ts
+msgid "No desktop session"
+msgstr ""
+
 #: src/components/clio/settings-operations.tsx
 msgid "No detail reported."
 msgstr "Δεν αναφέρθηκαν λεπτομέρειες."
@@ -29043,6 +29072,10 @@ msgstr "Χωρίς PDF: η μεταγλώττιση σταμάτησε πριν 
 #: src/components/clio/settings-permissions-requests.tsx
 msgid "No pending or recorded requests on this connection."
 msgstr "Δεν υπάρχουν εκκρεμή ή καταγεγραμμένα αιτήματα σε αυτή τη σύνδεση."
+
+#: src/components/clio/tool-operation.ts
+msgid "No person to ask"
+msgstr ""
 
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "No personal details or secrets found"
@@ -29669,6 +29702,7 @@ msgstr "Δεν είναι διαθέσιμο για αυτή τη μορφή"
 
 #: src/components/clio/science-log-take.tsx
 #: src/components/clio/settings-notifications.tsx
+#: src/lib/connector-presentation.ts
 msgid "Not available here"
 msgstr "Δεν είναι διαθέσιμο εδώ"
 
@@ -29683,6 +29717,19 @@ msgstr "{agentNameType, select, common {Δεν είναι διαθέσιμο ε�
 #: src/components/clio/settings-connection.tsx
 msgid "Not available on this agent"
 msgstr "Μη διαθέσιμο σε αυτόν τον πράκτορα"
+
+#: src/components/clio/agent-plugin-menu.tsx
+#: src/components/clio/tool-operation.ts
+msgid "Not available on this computer"
+msgstr ""
+
+#: src/lib/connector-presentation.ts
+msgid "Not available on this computer."
+msgstr ""
+
+#: src/lib/connector-presentation.ts
+msgid "Not available on this computer. {message}"
+msgstr ""
 
 #: src/lib/health-messages.ts
 msgid "Not available; the technical details say why."
@@ -45353,6 +45400,10 @@ msgstr "Η υπηρεσία του πράκτορα επανεκκινήθηκε
 msgid "The agent service stopped before this reply finished. Your request was kept."
 msgstr "Η υπηρεσία του πράκτορα σταμάτησε πριν ολοκληρωθεί αυτή η απάντηση. Το αίτημά σας διατηρήθηκε."
 
+#: src/components/clio/connector-need-rows.tsx
+msgid "The agent suggested this value."
+msgstr ""
+
 #: src/components/clio/agent-composition-view.tsx
 msgid "The agent was not changed"
 msgstr "Ο πράκτορας δεν άλλαξε"
@@ -47462,6 +47513,10 @@ msgstr "Δεν υπάρχουν ακόμη σημειώσεις. Προσθέσ�
 msgid "There are no notes yet. Ask {agent} to create notes in this vault, or add Markdown files to the folder and choose Refresh."
 msgstr "{agentNameType, select, common {Δεν υπάρχουν ακόμη σημειώσεις. Ζητήστε από τον πράκτορα να δημιουργήσει σημειώσεις σε αυτό το θησαυροφυλάκιο ή προσθέστε αρχεία Markdown στον φάκελο και επιλέξτε Ανανέωση.} other {Δεν υπάρχουν ακόμη σημειώσεις. Ζητήστε από τον πράκτορα {agent} να δημιουργήσει σημειώσεις σε αυτό το θησαυροφυλάκιο ή προσθέστε αρχεία Markdown στον φάκελο και επιλέξτε Ανανέωση.}}"
 
+#: src/components/clio/settings-tools-section.ts
+msgid "There is no program at ‘{path}’."
+msgstr ""
+
 #: src/lib/health-messages.ts
 msgid "There is no protection to check because it isn't set up."
 msgstr "Δεν υπάρχει προστασία για έλεγχο, επειδή δεν έχει ρυθμιστεί."
@@ -47834,6 +47889,14 @@ msgstr "ρολόι αυτού του υπολογιστή"
 #: src/components/clio/machines/machines-menu.tsx
 msgid "This computer's own agent can't be removed"
 msgstr "Ο πράκτορας αυτού του υπολογιστή δεν μπορεί να αφαιρεθεί"
+
+#: src/lib/mcp-preparation.ts
+msgid "This computer’s security policy refused to run ‘{file}’. {agent} cannot override that."
+msgstr ""
+
+#: src/lib/mcp-preparation.ts
+msgid "This computer’s security policy refused to run the program. {agent} cannot override that."
+msgstr ""
 
 #: src/providers/connection-provider.tsx
 msgid "This connection"
@@ -51848,6 +51911,10 @@ msgstr "Παρακολούθηση"
 msgid "watching this session"
 msgstr "παρακολουθεί αυτήν τη συνεδρία"
 
+#: src/components/clio/managed-service-target-utils.ts
+msgid "Wayland session"
+msgstr ""
+
 #: src/components/reui/date-selector.tsx
 msgctxt "Wednesday, two letters"
 msgid "We"
@@ -52354,6 +52421,10 @@ msgstr "Μητρώο πολιτικής ομάδας Windows"
 msgid "Windows PowerShell"
 msgstr "Windows PowerShell"
 
+#: src/components/clio/managed-service-target-utils.ts
+msgid "Windows session"
+msgstr ""
+
 #: src/components/clio/primitives/shortcut-sheet.tsx
 msgid "Windows, Linux"
 msgstr "Windows, Linux"
@@ -52853,6 +52924,10 @@ msgstr "Εγγραφή του αρχείου «{file}»"
 #: src/components/clio/comments/comment-model.ts
 msgid "x {xRange}, y {yRange}"
 msgstr "x {xRange}, y {yRange}"
+
+#: src/components/clio/managed-service-target-utils.ts
+msgid "X11 session"
+msgstr ""
 
 #: src/components/clio/a2ui-map-data-source.tsx
 #: src/components/reui/date-selector.tsx
