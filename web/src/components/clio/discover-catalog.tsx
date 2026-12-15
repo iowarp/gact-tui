@@ -3,6 +3,7 @@ import { ArrowRightIcon, CheckIcon } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
 import { useConnectorActions, useConnectorChanges } from '@/hooks/use-connectors';
 import { useNow } from '@/hooks/use-now';
+import { unavailableWords } from '@/lib/connector-presentation';
 import { groupCatalogEntries } from '@/lib/connector-groups';
 import {
   cardRequiresWords,
@@ -158,6 +159,7 @@ export function DiscoverCard({
   const now = useNow(connector.state.status === 'starting');
   const action = discoverCardAction(connector, change, now);
   const requires = cardRequiresWords(connector);
+  const gone = unavailableWords(connector);
   const titleId = useId();
   return (
     <article
@@ -212,7 +214,12 @@ export function DiscoverCard({
           {action.needs}
         </p>
       ) : null}
-      {requires ? (
+      {gone ? (
+        <p className="text-xs leading-4" data-slot="discover-card-unavailable">
+          {gone}
+        </p>
+      ) : null}
+      {requires && !gone ? (
         <p className="text-xs leading-4" data-slot="discover-card-requires">
           <span className="text-muted-foreground">{t`On this machine`}</span> {requires}
         </p>
@@ -259,6 +266,7 @@ function CardAction({
         onClick={action.kind === 'setup' ? onSetup : onEnable}
       />
     );
+  if (action.kind === 'unavailable') return null;
   if (action.kind === 'busy')
     return (
       <span

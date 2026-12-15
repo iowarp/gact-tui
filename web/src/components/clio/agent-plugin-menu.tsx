@@ -59,6 +59,8 @@ function availability(
   if (plugin.connector && !plugin.connector.enabled) {
     const id = plugin.connector.id;
     const connector = connectors?.find((row) => row.id === id);
+    if (connector?.unavailable ?? plugin.connector.unavailable)
+      return { selectable: false, label: t`Not available on this computer` };
     const needs = connector ? cardNeedsWords(connector) : '';
     return { selectable: true, label: needs || t`Not enabled (Add turns it on)` };
   }

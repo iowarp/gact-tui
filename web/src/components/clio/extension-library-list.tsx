@@ -150,7 +150,10 @@ export function ExtensionLibraryYours({
   const row = (entry: ExtensionEntry) => {
     if (entry.kind === 'connector') {
       const target: ExtensionDetail = { kind: 'connector', id: entry.connector.id };
-      const canEnable = !entry.connector.enabled && entry.connector.state.status !== 'starting';
+      const canEnable =
+        !entry.connector.enabled &&
+        !entry.connector.unavailable &&
+        entry.connector.state.status !== 'starting';
       return (
         <ExtensionRow
           icon={<ConnectorLogo className="size-5 text-[9px]" connector={entry.connector} />}

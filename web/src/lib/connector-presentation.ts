@@ -5,6 +5,7 @@
 import type { Connector, ConnectorNeed, ConnectorState, PluginConnector } from '@clio/core/v3';
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
 import { plural, t } from '@lingui/core/macro';
+import { formatStructuredError } from '@/components/clio/settings-tools-section';
 import { formatDuration } from '@/lib/format';
 import { formatList } from '@/lib/locale-format';
 
@@ -91,6 +92,31 @@ function checkWords(check: ConnectorCheck, now: number): ConnectorStatusWords {
   return { tone: check.stalled ? 'warning' : 'running', label, detail };
 }
 
+/**
+ * A start failure the person can act on, from its typed code: the program is missing (the
+ * path named) or this computer's security policy refused it (the file named). Null for any
+ * other failure, which keeps the service's own reason.
+ */
+function startFailureSentence(state: ConnectorState): string | null {
+  const code = state.error?.code;
+  return code === 'launcher_missing' || code === 'blocked_by_system_policy'
+    ? formatStructuredError(state.error, state.reason ?? undefined).text
+    : null;
+}
+
+/**
+ * Why a connector cannot run on this computer, as one readable sentence: our words, then the
+ * service's own sentence about this computer. '' when it can run here.
+ */
+export function unavailableWords(connector: Pick<Connector, 'unavailable'>): string {
+  const unavailable = connector.unavailable;
+  if (!unavailable) return '';
+  const message = unavailable.message.trim();
+  return message
+    ? t`Not available on this computer. ${message}`
+    : t`Not available on this computer.`;
+}
+
 export function connectorStatus(
   connector: Connector,
   change?: ConnectorChange,
@@ -107,6 +133,12 @@ export function connectorStatus(
     };
   if (change === 'turning-off')
     return { tone: 'running', label: t`Turning off…`, detail: t`Turning off…` };
+  if (!connector.enabled && connector.unavailable)
+    return {
+      tone: 'inactive',
+      label: t`Not available here`,
+      detail: unavailableWords(connector),
+    };
   if (!connector.enabled)
     return { tone: 'inactive', label: t`Not enabled`, detail: t`Not enabled` };
   if (state.status === 'ready') {
@@ -124,7 +156,7 @@ export function connectorStatus(
       tone: 'error',
       label: t`Can’t be reached`,
       // The reason is already a sentence ("Nothing answered at …"): shown once, under the label.
-      detail: state.reason ?? t`Can’t be reached`,
+      detail: startFailureSentence(state) ?? state.reason ?? t`Can’t be reached`,
     };
   return {
     tone: 'idle',
@@ -141,7 +173,7 @@ export function pluginConnectorStatus(
   connector: PluginConnector,
   { counted = false, now = Date.now() }: { counted?: boolean; now?: number } = {},
 ): string {
-  if (!connector.enabled) return t`Not enabled`;
+  if (!connector.enabled) return connector.unavailable ? t`Not available here` : t`Not enabled`;
   if (connector.status === 'starting') return checkWords(connector, now).label;
   if (connector.status === 'ready')
     return connector.tool_count === null || counted
