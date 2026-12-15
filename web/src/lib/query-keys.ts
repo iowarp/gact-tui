@@ -22,6 +22,7 @@ export type ClioQueryNamespace =
   | 'artifact-table-query'
   | 'artifact-text'
   | 'artifact-text-probe'
+  | 'auth-grants'
   | 'auth-posture'
   | 'capabilities'
   | 'source-build-comparison'

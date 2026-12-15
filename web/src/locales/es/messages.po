@@ -829,7 +829,9 @@ msgid "{0, plural, one {# selected workflow step} other {# selected workflow ste
 msgstr "{0, plural, one {# paso de flujo de trabajo seleccionado} other {# pasos de flujo de trabajo seleccionados}}"
 
 #. placeholder {0}: selected.length
+#. placeholder {0}: selectedProviderIds.length
 #: src/components/clio/a2ui-choice-picker.tsx
+#: src/components/clio/auth-grants-panel.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# seleccionado} other {# seleccionados}}"
 
@@ -1193,6 +1195,11 @@ msgstr "{0, plural, one {Listo, # herramienta} other {Listo, # herramientas}}"
 #: src/lib/model-capability-tags.ts
 msgid "{0, plural, one {Released in the last # month.} other {Released in the last # months.}}"
 msgstr "{0, plural, one {Publicado en el último mes.} other {Publicado en los últimos # meses.}}"
+
+#. placeholder {0}: inactiveGrants.length
+#: src/components/clio/auth-grants-panel.tsx
+msgid "{0, plural, one {Revoked and expired (#)} other {Revoked and expired (#)}}"
+msgstr "{0, plural, one {Revocados y vencidos (#)} other {Revocados y vencidos (#)}}"
 
 #. placeholder {0}: models.length
 #: src/lib/local-servers.ts
@@ -2616,6 +2623,14 @@ msgstr "{cut, plural, one {Mensaje (el registro conservó el inicio; se recortó
 msgid "{danglingEdges, plural, one {# relationship references missing nodes} other {# relationships reference missing nodes}}"
 msgstr "{danglingEdges, plural, one {# relación hace referencia a nodos inexistentes} other {# relaciones hacen referencia a nodos inexistentes}}"
 
+#: src/lib/auth-grants.ts
+msgid "{days, plural, one {# day} other {# days}}"
+msgstr "{days, plural, one {# día} other {# días}}"
+
+#: src/lib/auth-grants.ts
+msgid "{days} {hours}"
+msgstr "{days} {hours}"
+
 #: src/components/clio/provider-panel-footer.tsx
 msgid "{days}d"
 msgstr "{days} d"
@@ -2684,6 +2699,10 @@ msgstr "{downloaded} descargado"
 #: src/components/ai-elements/reasoning.tsx
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {Pensó durante # segundo} other {Pensó durante # segundos}}"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "{duration} (up to {cap} active)"
+msgstr "{duration} (hasta {cap} de uso activo)"
 
 #: src/components/clio/observability-dock.tsx
 msgid "{duration} elapsed"
@@ -2758,6 +2777,10 @@ msgstr "{errors, plural, one {# problema} other {# problemas}}"
 #: src/components/clio/science-log-views.tsx
 msgid "{expCount, plural, one {# experiment} other {# experiments}}"
 msgstr "{expCount, plural, one {# experimento} other {# experimentos}}"
+
+#: src/lib/auth-grants.ts
+msgid "{expiry} (up to {cap} active)"
+msgstr "{expiry} (hasta {cap} de uso activo)"
 
 #: src/lib/agent-needs.ts
 msgid "{failed, plural, one {# could not be enabled} other {# could not be enabled}}"
@@ -2990,6 +3013,14 @@ msgstr "{host}, Modelos"
 #: src/components/clio/infrastructure-activity-row.tsx
 msgid "{host}, Services"
 msgstr "{host}, Servicios"
+
+#: src/lib/auth-grants.ts
+msgid "{hours, plural, one {# hour} other {# hours}}"
+msgstr "{hours, plural, one {# hora} other {# horas}}"
+
+#: src/lib/auth-grants.ts
+msgid "{hours} {minutes}"
+msgstr "{hours} {minutes}"
 
 #. A duration in whole hours
 #: src/lib/format.ts
@@ -4337,6 +4368,10 @@ msgstr "{ready, plural, one {# modelo disponible} other {# modelos disponibles}}
 msgid "{ready} of {total} ready"
 msgstr "{ready} de {total} listos"
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "{reason} ({time})"
+msgstr "{reason} ({time})"
+
 #: src/lib/connector-presentation.ts
 msgid "{reason} {elapsed} so far."
 msgstr "{reason} Lleva {elapsed}."
@@ -4396,6 +4431,14 @@ msgstr "Quedan {remaining}"
 #: src/components/clio/session-usage-readout.tsx
 msgid "{remaining} left of {limit}"
 msgstr "Quedan {remaining} de {limit}"
+
+#: src/lib/auth-grants.ts
+msgid "{remHours, plural, one {# hour} other {# hours}}"
+msgstr "{remHours, plural, one {# hora} other {# horas}}"
+
+#: src/lib/auth-grants.ts
+msgid "{remMinutes, plural, one {# minute} other {# minutes}}"
+msgstr "{remMinutes, plural, one {# minuto} other {# minutos}}"
 
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "{removed, plural, =0 {No secrets were found to remove. Your home folder is shown as ~.} one {Removed before showing: # secret. Your home folder is shown as ~.} other {Removed before showing: # secrets. Your home folder is shown as ~.}}"
@@ -4514,6 +4557,10 @@ msgstr "{runtime} no está instalado."
 #: src/components/clio/managed-service-target-utils.ts
 msgid "{runtime} is ready."
 msgstr "{runtime} está listo."
+
+#: src/lib/auth-grants.ts
+msgid "{safe, plural, one {# second} other {# seconds}}"
+msgstr "{safe, plural, one {# segundo} other {# segundos}}"
 
 #: src/components/clio/composer-queue.tsx
 msgid "{saved, plural, one {# saved draft} other {# saved drafts}}"
@@ -4646,6 +4693,15 @@ msgstr "Variante {method} de {service}"
 msgid "{service} variant"
 msgstr "Variante de {service}"
 
+#: src/components/clio/auth-grants-panel.tsx
+#: src/lib/auth-grants.ts
+msgid "{service}: {actions}"
+msgstr "{service}: {actions}"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "{service}: {actions} ({scope})"
+msgstr "{service}: {actions} ({scope})"
+
 #: src/components/clio/managed-service-parameters.tsx
 msgid "{serviceLabel} created resources"
 msgstr "Recursos creados por {serviceLabel}"
@@ -4657,6 +4713,14 @@ msgstr "GPU de {serviceLabel}"
 #: src/components/clio/managed-service-parameters.tsx
 msgid "{serviceLabel} parameters in force"
 msgstr "Parámetros vigentes de {serviceLabel}"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "{services}. {lifetime}"
+msgstr "{services}. {lifetime}"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "{services}. {reason}"
+msgstr "{services}. {reason}"
 
 #: src/components/clio/attention-center.tsx
 msgid "{setups, plural, one {# connection} other {# connections}}"
@@ -4920,6 +4984,10 @@ msgstr "{success}, pero la conversación no se compactó ({failure}). El cambio 
 #: src/components/clio/chart-view-helpers.ts
 msgid "{summary} ({count})"
 msgstr "{summary} ({count})"
+
+#: src/lib/auth-grants.ts
+msgid "{summary} {detail}"
+msgstr "{summary} {detail}"
 
 #: src/components/clio/marketplace-manager.tsx
 msgid "{summary}. Changed executable parts wait for the trust step."
@@ -5302,6 +5370,10 @@ msgstr "{total}, {failed}"
 #: src/components/clio/science-log-filter-bar.tsx
 msgid "{totalCount, plural, one {# entry} other {# entries}}"
 msgstr "{totalCount, plural, one {# entrada} other {# entradas}}"
+
+#: src/lib/auth-grants.ts
+msgid "{totalMinutes, plural, one {# minute} other {# minutes}}"
+msgstr "{totalMinutes, plural, one {# minuto} other {# minutos}}"
 
 #: src/components/clio/chart-zone-description.ts
 msgid "{totalRows, plural, one {the filtered current view (# row)} other {the filtered current view (# rows)}}"
@@ -6444,6 +6516,10 @@ msgstr "ID de clave de acceso"
 msgid "Access repositories, files, and pull requests on GitHub"
 msgstr "Accede a repositorios, archivos y solicitudes de cambio en GitHub"
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Access revoked for {site}"
+msgstr "Acceso revocado para {site}"
+
 #: src/components/clio/settings-permissions.tsx
 #: src/components/clio/settings-session-defaults.tsx
 msgid "Access rules"
@@ -6456,6 +6532,10 @@ msgstr "Las reglas de acceso deciden qué acciones se ejecutan, cuáles pregunta
 #: src/components/clio/settings-permissions.tsx
 msgid "Access rules saved"
 msgstr "Reglas de acceso guardadas"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Access summary"
+msgstr "Resumen de acceso"
 
 #: src/components/clio/session-access.tsx
 msgid "Access to other sessions"
@@ -6583,13 +6663,22 @@ msgstr "activo"
 
 #: src/components/clio/agent-plugin-menu.tsx
 #: src/components/clio/session-work.tsx
+#: src/lib/auth-grants.ts
 #: src/routes/runs-page-copy.tsx
 msgid "Active"
 msgstr "Activo"
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Active compute limit"
+msgstr "Límite de cómputo activo"
+
 #: src/components/clio/agent-plugin-menu.tsx
 msgid "Active from {activeFrom}"
 msgstr "Activo desde {activeFrom}"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Active grants"
+msgstr "Permisos activos"
 
 #: src/components/clio/settings-about.tsx
 msgid "Active model"
@@ -6598,6 +6687,10 @@ msgstr "Modelo activo"
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Active plugins"
 msgstr "Complementos activos"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Active remote access grants"
+msgstr "Permisos activos de acceso remoto"
 
 #: src/components/clio/settings-security.tsx
 msgid "Active store"
@@ -7790,6 +7883,14 @@ msgstr "Permitir"
 msgid "Allow {0}"
 msgstr "Permitir {0}"
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Allow a remote agent to use your services?"
+msgstr "¿Permitir que un agente remoto use tus servicios?"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Allow access"
+msgstr "Permitir acceso"
+
 #: src/components/clio/session-access.tsx
 msgid "Allow access to"
 msgstr "Permitir acceso a"
@@ -7797,6 +7898,10 @@ msgstr "Permitir acceso a"
 #: src/components/clio/connected-source-auth.tsx
 msgid "Allow access to this collection"
 msgstr "Permitir el acceso a esta colección"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Allow agent on {site} to use your services?"
+msgstr "¿Permitir que el agente en {site} use tus servicios?"
 
 #: src/components/clio/source-detail-access.tsx
 msgid "Allow changes to original files"
@@ -7848,6 +7953,10 @@ msgstr "Permitir solo hooks administrados por la organización"
 msgid "Allow opt-in support bundle uploads"
 msgstr "Permitir envíos opcionales de paquetes de soporte"
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Allow remote access"
+msgstr "Permitir acceso remoto"
+
 #: src/components/clio/policy-display-labels.ts
 msgid "Allow shell commands"
 msgstr "Permitir comandos de shell"
@@ -7873,6 +7982,7 @@ msgstr "Permite, pide confirmación o bloquea herramientas, rutas, comandos y si
 msgid "Allowance used up until {time}"
 msgstr "Cuota agotada hasta las {time}"
 
+#: src/components/clio/auth-grants-panel.tsx
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/settings-access-rule-model.ts
@@ -7942,6 +8052,11 @@ msgstr "Permitido en una conversación"
 msgid "Allowed in one workspace"
 msgstr "Permitido en un espacio de trabajo"
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Allowed issuing locations"
+msgstr "Ubicaciones de emisión permitidas"
+
+#: src/components/clio/auth-grants-panel.tsx
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Allowing…"
 msgstr "Permitiendo…"
@@ -7973,6 +8088,10 @@ msgstr "También eliminado al recibir: {summary}"
 #: src/components/clio/runtime-package-row.tsx
 msgid "Also requested by"
 msgstr "También solicitado por"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Also revoke the upstream token with the provider"
+msgstr "Revocar también el token original con el proveedor"
 
 #: src/components/clio/flow-step-details.tsx
 msgid "Also waits on its forks"
@@ -8148,6 +8267,10 @@ msgstr "Hay otra acción del catálogo en curso"
 #: src/lib/plugin-presentation.ts
 msgid "Another plugin needs this plugin. Removing it also removes what needs it."
 msgstr "Otro complemento necesita este complemento. Quitarlo también quita lo que lo necesita."
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Another remote site…"
+msgstr "Otro sitio remoto…"
 
 #: src/lib/mcp-preparation.ts
 msgid "Another server’s installation held up this one for too long."
@@ -8894,6 +9017,10 @@ msgstr "Pide al agente que lo vuelva a dibujar para verlo de nuevo."
 #: src/lib/shortcuts/catalog.ts
 msgid "Ask the search assistant, and back"
 msgstr "Preguntar al asistente de búsqueda, y volver"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Ask your IT team if you need remote access grants enabled."
+msgstr "Consulta con tu equipo de TI si necesitas habilitar los permisos de acceso remoto."
 
 #: src/components/clio/credential-location-row.tsx
 msgid "Ask your IT team to install a system credential store, or to change this policy."
@@ -9828,6 +9955,7 @@ msgctxt "flow step state"
 msgid "blocked"
 msgstr "bloqueado"
 
+#: src/components/clio/auth-grants-panel.tsx
 #: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/plugin-tool-settings-text.ts
@@ -10329,6 +10457,10 @@ msgstr "Argumentos de la llamada"
 msgid "Call ID"
 msgstr "ID de llamada"
 
+#: src/lib/auth-grants.ts
+msgid "Call tools"
+msgstr "Ejecutar herramientas"
+
 #: src/components/clio/settings-tool-detail.tsx
 #: src/components/clio/settings-tools-group-row.tsx
 #: src/components/clio/settings-tools-header.tsx
@@ -10465,6 +10597,7 @@ msgstr "No se puede iniciar sesión en el {agentNameType, select, common {agente
 msgid "Can't start"
 msgstr "No se puede iniciar"
 
+#: src/components/clio/auth-grants-panel.tsx
 #: src/components/clio/comments/comment-editor.tsx
 #: src/components/clio/composer-queue-row.tsx
 #: src/components/clio/connected-account-actions.tsx
@@ -11414,6 +11547,10 @@ msgstr "Comprobando direcciones de NDP"
 msgid "Checking Obsidian Sync…"
 msgstr "Comprobando Obsidian Sync…"
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Checking plan…"
+msgstr "Comprobando plan…"
+
 #: src/components/clio/deploy-progress-model.ts
 msgid "Checking saved {agent} installs"
 msgstr "Comprobando instalaciones guardadas {agentNameType, select, common {del agente} other {de {agent}}}"
@@ -11640,6 +11777,10 @@ msgstr "Elige un equipo"
 msgid "Choose a computer for hop {hop}, or remove it."
 msgstr "Elige un equipo para el salto {hop} o quítalo."
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Choose a connected site"
+msgstr "Elige un sitio conectado"
+
 #: src/components/clio/source-sftp-target.tsx
 msgid "Choose a connection"
 msgstr "Elige una conexión"
@@ -11746,6 +11887,10 @@ msgstr "Elige primero un proveedor."
 #: src/components/clio/connected-source-picker.tsx
 msgid "Choose a provider to bring its files or datasets into this workspace."
 msgstr "Elige un proveedor para traer sus archivos o conjuntos de datos a este espacio de trabajo."
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Choose a remote site"
+msgstr "Elige un sitio remoto"
 
 #. placeholder {0}: model.repository
 #: src/components/clio/managed-service-inventory.tsx
@@ -12515,6 +12660,10 @@ msgstr "Clúster {name}"
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Cluster jobs"
 msgstr "Trabajos del clúster"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "cluster.example.org"
+msgstr "cluster.example.org"
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Clusters"
@@ -13735,6 +13884,7 @@ msgstr "¿Conectando?"
 msgid "Connecting..."
 msgstr "Conectando..."
 
+#: src/components/clio/auth-grants-panel.tsx
 #: src/components/clio/composer-toolbar-status.tsx
 #: src/components/clio/compute-page-view.tsx
 #: src/components/clio/connect-card.tsx
@@ -13891,6 +14041,10 @@ msgstr "Contacto: {email}"
 #: src/components/clio/credential-location-row.tsx
 msgid "Contact {email} to install a system credential store, or to change this policy."
 msgstr "Contacta con {email} para instalar un almacén de credenciales del sistema o cambiar esta política."
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Contact {email} to request a change to this policy."
+msgstr "Comunícate con {email} para solicitar un cambio en esta política."
 
 #: src/components/clio/settings-web-search.tsx
 msgid "Contact email"
@@ -14128,6 +14282,10 @@ msgstr "Controlada por el agente principal"
 #: src/widget-gallery-demos.ts
 msgid "Controls"
 msgstr "Controles"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Controls whether agents running on remote machines can request short-lived access from this machine. Your tokens stay on this machine."
+msgstr "Controla si los agentes que se ejecutan en equipos remotos pueden solicitar acceso temporal desde este equipo. Tus tokens permanecen en este equipo."
 
 #: src/components/clio/settings-security.tsx
 msgid "Controls which credential stores are allowed on this device."
@@ -14905,6 +15063,10 @@ msgstr "No se pudo añadir esta selección"
 msgid "Could not allow {name} again"
 msgstr "No se pudo volver a permitir {name}"
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Could not approve remote access."
+msgstr "No se pudo aprobar el acceso remoto."
+
 #: src/components/clio/a2ui-mcp-app.tsx
 msgid "Could not change {key}: {message}"
 msgstr "No se pudo cambiar {key}: {message}"
@@ -14944,6 +15106,10 @@ msgstr "No se pudieron buscar actualizaciones: no se pudo contactar con el servi
 #: src/components/clio/version-check-issue.ts
 msgid "Could not check for updates: the update server could not be reached."
 msgstr "No se pudieron buscar actualizaciones: no se pudo contactar con el servidor de actualizaciones."
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Could not check the access plan."
+msgstr "No se pudo comprobar el plan de acceso."
 
 #: src/components/clio/provider-install-jobs.ts
 msgid "Could not check the provider."
@@ -15256,6 +15422,10 @@ msgstr "No se pudo restaurar {target}"
 #: src/components/clio/run-retry.tsx
 msgid "Could not retry {0}: {1}"
 msgstr "No se pudo reintentar {0}: {1}"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Could not revoke this grant."
+msgstr "No se pudo revocar este permiso."
 
 #: src/hooks/use-message-marks.ts
 msgid "Could not save message mark"
@@ -15730,6 +15900,7 @@ msgstr "La política de tu organización bloquea el almacenamiento de credencial
 msgid "Credential storage status could not be loaded."
 msgstr "No se pudo cargar el estado del almacenamiento de credenciales."
 
+#: src/components/clio/auth-grants-panel.tsx
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/mcp-connection-details.tsx
 #: src/components/clio/settings-model-server-details.tsx
@@ -16349,6 +16520,7 @@ msgstr "Delegaciones y mensajes"
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/memory-documents.tsx
 #: src/components/clio/settings-schedule-row.tsx
+#: src/lib/auth-grants.ts
 msgid "Delete"
 msgstr "Eliminar"
 
@@ -17047,6 +17219,10 @@ msgstr "Descartar"
 msgid "Dismiss close prompt"
 msgstr "Descartar el aviso de cierre"
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Dismiss notice"
+msgstr "Cerrar aviso"
+
 #: src/components/clio/interaction-frame-header.tsx
 msgid "Dismiss question"
 msgstr "Descartar la pregunta"
@@ -17721,6 +17897,10 @@ msgstr "Descartadas"
 #: src/components/clio/settings-access-rule-row.tsx
 msgid "Duplicate rule"
 msgstr "Duplicar regla"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Duration"
+msgstr "Duración"
 
 #: src/components/clio/infrastructure-activity-row.tsx
 msgid "Duration: {seconds} seconds"
@@ -18948,9 +19128,14 @@ msgstr "caducada"
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/question-tool-presentation.ts
 #: src/components/clio/run-record.tsx
+#: src/lib/auth-grants.ts
 #: src/lib/variant-runs.ts
 msgid "Expired"
 msgstr "Caducada"
+
+#: src/lib/auth-grants.ts
+msgid "Expires in {duration}"
+msgstr "Vence en {duration}"
 
 #: src/components/clio/cad-model-view.tsx
 msgid "Explode"
@@ -21669,6 +21854,10 @@ msgstr "Cómo se ejecutó"
 msgid "How long"
 msgstr "Durante cuánto tiempo"
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "How long access lasts"
+msgstr "Duración del acceso"
+
 #: src/components/clio/model-picker-filter-ranges.ts
 msgid "How long ago the model was released"
 msgstr "Cuánto tiempo hace que se publicó el modelo"
@@ -23705,6 +23894,10 @@ msgstr "Guardar un resultado"
 msgid "Keep a separate transcript file alongside conversation storage. Existing files are retained."
 msgstr "Guarda un archivo de transcripción aparte junto al almacenamiento de conversaciones. Los archivos existentes se conservan."
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Keep access"
+msgstr "Mantener acceso"
+
 #: src/components/clio/agent-tab-run-settings.tsx
 #: src/components/clio/composer-behavior-controls.tsx
 #: src/components/clio/plan-decision-controls.tsx
@@ -24340,6 +24533,10 @@ msgstr "Servicio de secretos de Linux"
 msgid "Linux system policy"
 msgstr "Política del sistema Linux"
 
+#: src/lib/auth-grants.ts
+msgid "List"
+msgstr "Listar"
+
 #: src/components/clio/tool-operation-contract.ts
 #: src/components/clio/tool-presentation.ts
 msgctxt "verb: tool action"
@@ -24424,6 +24621,10 @@ msgstr "Registro en vivo"
 #: src/components/clio/bounded-result.tsx
 msgid "Live terminal output"
 msgstr "Salida del terminal en directo"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Live updates"
+msgstr "Actualizaciones en vivo"
 
 #: src/routes/activity-page.tsx
 msgid "Live view"
@@ -25064,6 +25265,10 @@ msgstr "Cargando los modelos restantes…"
 msgid "Loading reminders…"
 msgstr "Cargando recordatorios…"
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Loading remote access grants…"
+msgstr "Cargando permisos de acceso remoto…"
+
 #: src/components/clio/relay-settings.tsx
 msgid "Loading remote MCP servers…"
 msgstr "Cargando servidores MCP remotos…"
@@ -25398,6 +25603,10 @@ msgstr "Perfil local"
 msgid "Local runtime unavailable: {runtimeIssue}"
 msgstr "Entorno de ejecución local no disponible: {runtimeIssue}"
 
+#: src/lib/auth-grants.ts
+msgid "Local session"
+msgstr "Sesión local"
+
 #: src/components/clio/policy-display-labels.ts
 msgid "Local-only data classifications"
 msgstr "Clasificaciones de datos solo locales"
@@ -25517,6 +25726,10 @@ msgstr "Las conversaciones largas se pueden resumir para ahorrar espacio."
 #: src/components/clio/settings-models-form.ts
 msgid "Longest reply"
 msgstr "Respuesta más larga"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Longest time a remote access grant may remain valid."
+msgstr "Tiempo máximo durante el cual un permiso de acceso remoto puede permanecer vigente."
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Look at view"
@@ -25772,6 +25985,10 @@ msgstr "Gestionado por política"
 msgid "Managed by your organization's policy."
 msgstr "Administrado por la política de tu organización."
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Managed by your organization's secret-storage policy."
+msgstr "Administrado por la política de almacenamiento de secretos de tu organización."
+
 #: src/components/clio/automations-explorer.tsx
 msgid "Manual"
 msgstr "Manual"
@@ -25970,6 +26187,14 @@ msgstr "Maximizar"
 msgid "Maximize canvas"
 msgstr "Maximizar lienzo"
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Maximum duration allowed by policy: {duration}"
+msgstr "Duración máxima permitida por la política: {duration}"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Maximum grant duration"
+msgstr "Duración máxima del permiso"
+
 #: src/components/clio/policy-display-labels.ts
 msgid "Maximum iterations per turn"
 msgstr "Máximo de iteraciones por turno"
@@ -26074,6 +26299,7 @@ msgid "MCP servers you add yourself"
 msgstr "Servidores MCP que añades tú"
 
 #: src/components/clio/managed-services.tsx
+#: src/lib/auth-grants.ts
 msgid "MCP services"
 msgstr "Servicios MCP"
 
@@ -26742,6 +26968,10 @@ msgstr "Modo: {modeLabel}"
 msgid "Model"
 msgstr "Modelo"
 
+#: src/lib/auth-grants.ts
+msgid "Model API gateway"
+msgstr "Pasarela de API de modelos"
+
 #: src/components/clio/attention-lookup-results.tsx
 msgid "Model call {call}"
 msgstr "Llamada al modelo {call}"
@@ -27324,6 +27554,7 @@ msgstr "Espacio de nombres"
 
 #: src/components/clio/ndp-source-picker.tsx
 #: src/components/clio/permission-operation-details.tsx
+#: src/lib/auth-grants.ts
 msgid "National Data Platform"
 msgstr "National Data Platform"
 
@@ -27910,6 +28141,10 @@ msgstr "No hay proveedores de cuentas disponibles en este servicio."
 msgid "No account-limit reading available"
 msgstr "No hay lectura de límites de cuenta disponible"
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "No active remote access grants."
+msgstr "No hay permisos activos de acceso remoto."
+
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
 msgid "No active run"
@@ -28137,6 +28372,10 @@ msgstr "Ningún equipo coincide"
 #: src/components/clio/science-log-views.tsx
 msgid "No conclusion recorded yet"
 msgstr "Aún no se ha registrado ninguna conclusión"
+
+#: src/lib/auth-grants.ts
+msgid "No connected remote sites needed notification."
+msgstr "No hubo sitios remotos conectados que notificar."
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "No connected sources."
@@ -28437,6 +28676,10 @@ msgstr "No necesita clave"
 #: src/components/clio/settings-security.tsx
 msgid "No legacy credential files needed to be moved."
 msgstr "No hubo archivos de credenciales heredados que mover."
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "No limit"
+msgstr "Sin límite"
 
 #: src/lib/fleet-usage.ts
 msgid "No limits"
@@ -29082,6 +29325,10 @@ msgstr "Ningún servicio coincide con “{0}”"
 msgid "No services returned by this Endpoint."
 msgstr "Esta dirección no devolvió ningún servicio."
 
+#: src/lib/auth-grants.ts
+msgid "No services selected"
+msgstr "Ningún servicio seleccionado"
+
 #: src/components/clio/settings-results.tsx
 msgid "No settings match “{query}”"
 msgstr "Ningún ajuste coincide con “{query}”"
@@ -29223,6 +29470,10 @@ msgstr "Aún no se ha publicado ningún manifiesto de actualización"
 msgid "No update published for this platform"
 msgstr "No hay ninguna actualización publicada para esta plataforma"
 
+#: src/lib/auth-grants.ts
+msgid "No upstream token needed provider revocation."
+msgstr "No fue necesario revocar ningún token original con el proveedor."
+
 #: src/components/clio/fleet-usage.tsx
 #: src/components/clio/session-usage-readout.tsx
 msgid "No usage limits"
@@ -29314,6 +29565,7 @@ msgstr "Nodos {first} a {last}"
 #: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/policy-display-labels.ts
 #: src/components/clio/policy-payload-preview.tsx
+#: src/lib/auth-grants.ts
 msgid "None"
 msgstr "Ninguno"
 
@@ -30174,6 +30426,11 @@ msgstr "Notificaciones: activa las alertas"
 #: src/components/clio/attention-center.tsx
 msgid "Notifications: update ready"
 msgstr "Notificaciones: actualización lista"
+
+#: src/components/clio/auth-grants-panel.tsx
+#: src/lib/auth-grants.ts
+msgid "Notified sites: {sites}"
+msgstr "Sitios notificados: {sites}"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Notify parent about"
@@ -31784,6 +32041,10 @@ msgstr "Organización y telemetría"
 msgid "Organization filter"
 msgstr "Filtro de organización"
 
+#: src/lib/auth-grants.ts
+msgid "Organization hub"
+msgstr "Centro de la organización"
+
 #: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-hub-admin.tsx
 #: src/components/clio/settings-report-problem.tsx
@@ -32532,6 +32793,7 @@ msgstr "pendiente"
 #: src/components/clio/status.tsx
 #: src/components/clio/tool-result-primitives.tsx
 #: src/components/clio/workbench-plan-tab.tsx
+#: src/lib/auth-grants.ts
 msgid "Pending"
 msgstr "Pendiente"
 
@@ -34712,6 +34974,10 @@ msgstr "Llega a {destination} a través de {hops}. Tu ~/.ssh/config se lee, nunc
 msgid "Reaches something this version cannot name ({reach})"
 msgstr "Accede a algo que esta versión no puede nombrar ({reach})"
 
+#: src/lib/auth-grants.ts
+msgid "Read"
+msgstr "Lectura"
+
 #: src/components/clio/science-log-sources.tsx
 msgctxt "past tense"
 msgid "Read"
@@ -35190,6 +35456,10 @@ msgstr "Listo y funcionando"
 #: src/components/clio/composer-attachments.tsx
 msgid "Ready locally"
 msgstr "Listo localmente"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Ready to issue"
+msgstr "Listo para emitir"
 
 #: src/lib/school/tutorials/providers.ts
 msgid "Ready to switch anytime"
@@ -36093,9 +36363,37 @@ msgstr "Recordatorios"
 msgid "Reminders couldn’t be loaded."
 msgstr "No se pudieron cargar los recordatorios."
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Remote access"
+msgstr "Acceso remoto"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Remote access allowed for {site}"
+msgstr "Acceso remoto permitido para {site}"
+
 #: src/lib/config-source-label.ts
 msgid "Remote access check"
 msgstr "Comprobación del acceso remoto"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Remote access forwarding"
+msgstr "Reenvío de acceso remoto"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Remote access grants"
+msgstr "Permisos de acceso remoto"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Remote access grants are blocked by your organization's policy"
+msgstr "Los permisos de acceso remoto están bloqueados por la política de tu organización"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Remote access grants are disabled by your organization's policy."
+msgstr "Los permisos de acceso remoto están deshabilitados por la política de tu organización."
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Remote access grants could not be loaded."
+msgstr "No se pudieron cargar los permisos de acceso remoto."
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Remote agent port"
@@ -37720,6 +38018,7 @@ msgstr "Recuperación"
 #: src/components/clio/artifact-lineage-view.tsx
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
+#: src/components/clio/auth-grants-panel.tsx
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/child-conversation-followup.tsx
@@ -38139,13 +38438,46 @@ msgstr "Revisión {revision}"
 msgid "Revision kind"
 msgstr "Tipo de revisión"
 
+#: src/components/clio/auth-grants-panel.tsx
 #: src/components/clio/session-access.tsx
 msgid "Revoke"
 msgstr "Revocar"
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Revoke access"
+msgstr "Revocar acceso"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Revoke access for {site}?"
+msgstr "¿Revocar acceso para {site}?"
+
 #: src/components/clio/settings-security.tsx
 msgid "Revoke access on sign out"
 msgstr "Revocar acceso al cerrar sesión"
+
+#: src/lib/auth-grants.ts
+msgid "Revoked"
+msgstr "Revocado"
+
+#: src/lib/auth-grants.ts
+msgid "Revoked after key rotation"
+msgstr "Revocado tras la rotación de claves"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Revoked and expired grants"
+msgstr "Permisos revocados y vencidos"
+
+#: src/lib/auth-grants.ts
+msgid "Revoked by organization policy"
+msgstr "Revocado por política de la organización"
+
+#: src/lib/auth-grants.ts
+msgid "Revoked by you"
+msgstr "Revocado por ti"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Revoking…"
+msgstr "Revocando…"
 
 #: src/components/clio/message-history-actions.tsx
 msgid "Rewind this conversation?"
@@ -38679,6 +39011,7 @@ msgstr "Se ejecuta en segundo plano como la tarea «{name}». Puedes seguir su p
 msgid "Runs in this conversation"
 msgstr "Ejecuciones en esta conversación"
 
+#: src/components/clio/auth-grants-panel.tsx
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/permission-operation-details.tsx
 msgid "Runs on"
@@ -38777,6 +39110,10 @@ msgstr "entorno v{runtime}, aplicación v{app}"
 #: src/hooks/use-system-version-status.ts
 msgid "Runtime version"
 msgstr "Versión del entorno de ejecución"
+
+#: src/lib/auth-grants.ts
+msgid "S3 Object Storage"
+msgstr "Almacenamiento de objetos S3"
 
 #: src/components/reui/date-selector.tsx
 msgctxt "Saturday, two letters"
@@ -39475,6 +39812,7 @@ msgstr "Sustituto científico"
 msgid "Scientific surrogates can't hold a conversation."
 msgstr "Los sustitutos científicos no pueden mantener una conversación."
 
+#: src/components/clio/auth-grants-panel.tsx
 #: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Scope"
@@ -39483,6 +39821,14 @@ msgstr "Alcance"
 #: src/components/clio/tool-invocation.tsx
 msgid "Scope: <0/>"
 msgstr "Ámbito: <0/>"
+
+#: src/lib/auth-grants.ts
+msgid "Scoped access"
+msgstr "Acceso limitado"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Scoped, temporary access for agents on remote sites. Your tokens stay on this machine."
+msgstr "Acceso temporal y limitado para agentes en sitios remotos. Tus tokens permanecen en este equipo."
 
 #: src/lib/variant-try-tabs.ts
 msgid "score {score}"
@@ -40795,11 +41141,16 @@ msgstr "Servicio no disponible"
 msgid "Service URL from this {agent}"
 msgstr "URL del servicio desde este {agentNameType, select, common {agente} other {{agent}}}"
 
+#: src/components/clio/auth-grants-panel.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/ndp-endpoint-data.ts
 #: src/lib/application-destinations.ts
 msgid "Services"
 msgstr "Servicios"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Services and allowed actions"
+msgstr "Servicios y acciones permitidas"
 
 #: src/components/clio/managed-service-inventory.tsx
 msgid "Services on {hostLabel}"
@@ -41271,6 +41622,10 @@ msgstr "Viene con {agentNameType, select, common {el agente} other {{agent}}}. S
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "Short description of the issue or workflow"
 msgstr "Descripción breve del problema o flujo de trabajo"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Short-lived, scoped access is issued from this machine. Your tokens stay on this machine."
+msgstr "Desde este equipo se emite acceso temporal y limitado. Tus tokens permanecen en este equipo."
 
 #: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/composer-queue.tsx
@@ -46203,6 +46558,10 @@ msgstr "Falta el destino de la versión. Vuelve a buscar actualizaciones."
 msgid "The reminder wasn’t changed. Try again."
 msgstr "No se cambió el recordatorio. Vuelve a intentarlo."
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "The remote agent loses access immediately. Your tokens stay on this machine."
+msgstr "El agente remoto pierde el acceso de inmediato. Tus tokens permanecen en este equipo."
+
 #: src/components/clio/use-remote-deployment.ts
 msgid "The remote command could not be interrupted: {error}"
 msgstr "No se pudo interrumpir el comando remoto: {error}"
@@ -46950,6 +47309,14 @@ msgstr "El servicio local actualizado no estuvo listo a tiempo."
 #: src/components/clio/composer-attachments.tsx
 msgid "The upload failed."
 msgstr "La subida falló."
+
+#: src/lib/auth-grants.ts
+msgid "The upstream token was also revoked with the provider."
+msgstr "También se revocó el token original con el proveedor."
+
+#: src/lib/auth-grants.ts
+msgid "The upstream token was not revoked with the provider."
+msgstr "No se revocó el token original con el proveedor."
 
 #: src/hooks/use-connectors.ts
 msgid "The values were not saved"
@@ -47723,6 +48090,14 @@ msgstr "Esta vista en vivo se cerró cuando se detuvo el servicio conectado."
 msgid "This live view was closed and is no longer connected."
 msgstr "Esta vista en vivo se cerró y ya no está conectada."
 
+#: src/lib/auth-grants.ts
+msgid "This machine"
+msgstr "Este equipo"
+
+#: src/lib/auth-grants.ts
+msgid "This machine (local)"
+msgstr "Este equipo (local)"
+
 #: src/components/clio/navigation-plugin-pages.tsx
 msgid "This machine needs Relay to reach compute"
 msgstr "Esta máquina necesita Relay para usar recursos de cómputo"
@@ -47855,6 +48230,10 @@ msgstr "Esta referencia no nombra ninguna conversación que abrir."
 msgid "This reference names no workspace path."
 msgstr "Esta referencia no nombra ninguna ruta del espacio de trabajo."
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "This remote access request is not allowed."
+msgstr "Esta solicitud de acceso remoto no está permitida."
+
 #: src/components/clio/runtime-package-row.tsx
 msgid "This removes it from {agent}'s {place}. You can install it again."
 msgstr "Esto lo quita de {place} {agentNameType, select, common {del agente} other {de {agent}}}. Puedes volver a instalarlo."
@@ -47980,6 +48359,10 @@ msgstr "Este servicio no indicó si la ficha del modelo está completa."
 #: src/components/clio/agent-composition-view.tsx
 msgid "This service does not compose agents from plugins."
 msgstr "Este servicio no compone agentes a partir de complementos."
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "This service does not support remote access grants."
+msgstr "Este servicio no admite permisos de acceso remoto."
 
 #: src/components/clio/settings-health-load-error.tsx
 msgid "This service doesn’t offer {part}."
@@ -48942,6 +49325,10 @@ msgstr "Esquema de la transcripción con atención"
 #: src/lib/settings-search-rows.ts
 msgid "Transcript preview lines"
 msgstr "Líneas de vista previa de la transcripción"
+
+#: src/lib/auth-grants.ts
+msgid "Transfer"
+msgstr "Transferencia"
 
 #: src/components/clio/source-operation-status.tsx
 msgid "Transfer progress"
@@ -50048,6 +50435,14 @@ msgstr "Actualizado {name} a {version}"
 msgid "updated context"
 msgstr "contexto actualizado"
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Updated from live revocation event."
+msgstr "Actualizado mediante un evento de revocación en vivo."
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Updated live"
+msgstr "Actualizado en vivo"
+
 #: src/components/clio/transcript-activity-summary.ts
 msgid "updated memory"
 msgstr "actualizó la memoria"
@@ -50392,6 +50787,10 @@ msgstr "Usar la memoria"
 #: src/components/clio/document-working-copy.tsx
 msgid "Use mine"
 msgstr "Usar la mía"
+
+#: src/lib/auth-grants.ts
+msgid "Use model"
+msgstr "Usar modelo"
 
 #: src/components/clio/settings-session-defaults.tsx
 msgid "Use model from Models settings"
@@ -51785,9 +52184,17 @@ msgstr "dónde se preguntó"
 msgid "where it was proposed"
 msgstr "dónde se propuso"
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Where short-lived credentials may be issued for remote agents."
+msgstr "Dónde se pueden emitir credenciales temporales para agentes remotos."
+
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Where should run tracking be stored?"
 msgstr "¿Dónde debe guardarse el seguimiento de ejecuciones?"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Where the agent runs"
+msgstr "Dónde se ejecuta el agente"
 
 #: src/components/clio/settings-connection.tsx
 msgid "Where this app reaches {agent}. It reconnects to the last address when it opens."
@@ -52369,6 +52776,10 @@ msgstr "Se refutaría si:"
 msgid "Wrap long lines"
 msgstr "Ajustar líneas largas"
 
+#: src/lib/auth-grants.ts
+msgid "Write"
+msgstr "Escritura"
+
 #: src/components/clio/memory-create.tsx
 msgid "Write a memory"
 msgstr "Escribir una memoria"
@@ -52778,6 +53189,10 @@ msgstr "Tu organización puede ver qué persona envió cada lote."
 msgid "Your organization can see which person sent it."
 msgstr "Tu organización puede ver qué persona lo envió."
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "Your organization does not allow forwarding scoped access to remote machines."
+msgstr "Tu organización no permite reenviar acceso limitado a equipos remotos."
+
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Your organization's OpenTelemetry (OTLP) collector or Hub URL (technical key: telemetry.collector_url)."
 msgstr "URL del recopilador OpenTelemetry (OTLP) o Hub de tu organización (clave técnica: telemetry.collector_url)."
@@ -52865,6 +53280,14 @@ msgstr "Tu conexión SSH se autentica por separado."
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Your team"
 msgstr "Tu equipo"
+
+#: src/lib/auth-grants.ts
+msgid "Your tokens stay on this machine"
+msgstr "Tus tokens permanecen en este equipo"
+
+#: src/lib/auth-grants.ts
+msgid "Your tokens stay on this machine (issued by organization hub)"
+msgstr "Tus tokens permanecen en este equipo (emitido por el concentrador de la organización)"
 
 #: src/components/clio/knowledge-source-view.tsx
 msgid "Your vault is ready"
