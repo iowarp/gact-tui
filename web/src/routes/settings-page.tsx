@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { StateView } from '@/components/clio/primitives/state-view';
 import { ToolsSettingsTabs } from '@/components/clio/settings-tools-tabs';
 import { t } from '@lingui/core/macro';
@@ -20,7 +20,6 @@ import { WebSearchSettings } from '@/components/clio/settings-web-search';
 import { GeneralSettings } from '@/components/clio/settings-general';
 import { SchoolSettings } from '@/components/clio/settings-school';
 import { AboutSettings } from '@/components/clio/settings-about';
-import { TelemetryPolicySettings } from '@/components/clio/settings-telemetry-policy';
 import { HubAdminSettings } from '@/components/clio/settings-hub-admin';
 import { ReportProblemSettingsRoute } from '@/components/clio/settings-report-problem';
 import { PromptsCommandsSettings } from '@/components/clio/settings-prompts';
@@ -85,7 +84,7 @@ export function SettingsSection({
   if (section === 'notifications') return <NotificationSettings />;
   if (section === 'school') return <SchoolSettings />;
   if (section === 'general') return <GeneralSettings />;
-  if (section === 'telemetry-policy') return <TelemetryPolicySettings />;
+  if (section === 'telemetry-policy') return <Navigate replace to="/infrastructure/telemetry" />;
   if (section === 'hub-admin') return <HubAdminSettings />;
   if (section === 'about') return <AboutSettings />;
   if (section === 'report-problem') return <ReportProblemSettingsRoute />;
