@@ -4,8 +4,24 @@ import { isLoopbackAddress } from '@/lib/local-servers';
 import { t } from '@lingui/core/macro';
 
 /**
- * The bare product/agent name for Settings groups (e.g. "CLIO" matching "CLIO local"):
- * the connected default agent's name, falling back to the brand's agent noun.
+ * The connected default agent's own name when known (e.g. "CLIO"), or
+ * `undefined` until the service supplies one.
+ */
+export function resolvedAgentName({
+  defaultAgentRef,
+  agents,
+}: {
+  defaultAgentRef?: string;
+  agents?: readonly AgentEntry[];
+}): string | undefined {
+  const agent = defaultAgentRef ? agents?.find((row) => row.ref === defaultAgentRef) : undefined;
+  return agent?.name?.trim() || undefined;
+}
+
+/**
+ * The bare product/agent name for Settings (e.g. "CLIO" for "CLIO School" and
+ * "CLIO local"): the connected default agent's name, falling back to the
+ * brand's agent noun.
  */
 export function agentBaseName({
   defaultAgentRef,
@@ -14,8 +30,30 @@ export function agentBaseName({
   defaultAgentRef?: string;
   agents?: readonly AgentEntry[];
 }): string {
-  const agent = defaultAgentRef ? agents?.find((row) => row.ref === defaultAgentRef) : undefined;
-  return agent?.name || vocab.agent;
+  return resolvedAgentName({ defaultAgentRef, agents }) || vocab.agent;
+}
+
+/**
+ * Format an already-resolved base product/agent name into the Settings
+ * Agent-scope label ("CLIO local", "CLIO on gpu-01", or the connection's own
+ * label).
+ */
+export function formatAgentScopeName({
+  label,
+  endpoint,
+  name,
+}: {
+  label?: string;
+  endpoint: string;
+  name: string;
+}): string {
+  if (label) return label;
+  if (isLoopbackAddress(endpoint)) return t`${name} local`;
+  try {
+    return `${name} on ${new URL(endpoint).hostname}`;
+  } catch {
+    return name;
+  }
 }
 
 /**
@@ -34,14 +72,11 @@ export function agentScopeName({
   defaultAgentRef?: string;
   agents?: readonly AgentEntry[];
 }): string {
-  if (label) return label;
-  const name = agentBaseName({ defaultAgentRef, agents });
-  if (isLoopbackAddress(endpoint)) return t`${name} local`;
-  try {
-    return `${name} on ${new URL(endpoint).hostname}`;
-  } catch {
-    return name;
-  }
+  return formatAgentScopeName({
+    label,
+    endpoint,
+    name: agentBaseName({ defaultAgentRef, agents }),
+  });
 }
 
 /**

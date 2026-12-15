@@ -1674,7 +1674,6 @@ msgid "{agent} keeps a dedicated copy on {hostLabel}. Direction is separate from
 msgstr "{agentNameType, select, common {El agente} other {{agent}}} mantiene una copia dedicada en {hostLabel}. La dirección de sincronización es independiente de la edición."
 
 #: src/components/clio/connection-names.ts
-#: src/components/clio/school/stages/settings-stage.tsx
 msgid "{agent} local"
 msgstr "{agentNameType, select, common {Agente local} other {{agent} local}}"
 

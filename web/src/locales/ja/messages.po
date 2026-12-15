@@ -1674,7 +1674,6 @@ msgid "{agent} keeps a dedicated copy on {hostLabel}. Direction is separate from
 msgstr "{agent}は{hostLabel}に専用のコピーを保持します。同期の方向は編集とは別に設定します。"
 
 #: src/components/clio/connection-names.ts
-#: src/components/clio/school/stages/settings-stage.tsx
 msgid "{agent} local"
 msgstr "{agent}（ローカル）"
 

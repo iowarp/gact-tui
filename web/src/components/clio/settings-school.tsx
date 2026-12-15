@@ -1,7 +1,7 @@
-import { brand } from '@brand';
 import { CheckCircle2Icon, CircleDashedIcon, CircleSlashIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
+import { useSettingsBrandName } from '@/hooks/use-settings-agent-name';
 import { schoolCatalog } from '@/lib/school/catalog';
 import { useSchool } from '@/lib/school/context';
 import type { TutorialStatus } from '@/lib/school/types';
@@ -31,7 +31,7 @@ function StatusIcon({ status }: { status: TutorialStatus | undefined }) {
  * interactive tutorial in its isolated practice stage.
  */
 export function SchoolSettings() {
-  const { name: brandName } = brand;
+  const brandName = useSettingsBrandName();
   const school = useSchool();
   const close = useCloseSettingsWindow();
 
