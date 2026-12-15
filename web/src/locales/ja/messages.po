@@ -8895,6 +8895,10 @@ msgstr "もう一度表示するには、エージェントに再描画を依頼
 msgid "Ask the search assistant, and back"
 msgstr "検索アシスタントに質問、戻る"
 
+#: src/components/clio/credential-location-row.tsx
+msgid "Ask your IT team to install a system credential store, or to change this policy."
+msgstr "システムの認証情報ストアをインストールするか、このポリシーを変更するよう IT チームに依頼してください。"
+
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Ask your other assistant this, then paste its answer below."
 msgstr "もう一方のアシスタントにこれを尋ね、その回答を下に貼り付けてください。"
@@ -13884,6 +13888,10 @@ msgstr "連絡先"
 msgid "Contact {email}"
 msgstr "連絡先: {email}"
 
+#: src/components/clio/credential-location-row.tsx
+msgid "Contact {email} to install a system credential store, or to change this policy."
+msgstr "システムの認証情報ストアのインストールまたはこのポリシーの変更については、{email} に連絡してください。"
+
 #: src/components/clio/settings-web-search.tsx
 msgid "Contact email"
 msgstr "連絡先メールアドレス"
@@ -15713,6 +15721,10 @@ msgstr "認証情報の保存"
 #: src/components/clio/credential-location-row.tsx
 msgid "Credential storage is blocked by your organization's policy"
 msgstr "組織のポリシーにより認証情報の保存がブロックされています"
+
+#: src/components/clio/settings-security.tsx
+msgid "Credential storage is blocked by your organization's policy."
+msgstr "組織のポリシーにより認証情報の保存がブロックされています。"
 
 #: src/components/clio/settings-security.tsx
 msgid "Credential storage status could not be loaded."
@@ -20864,6 +20876,10 @@ msgstr "Gitリポジトリまたはホストのフォルダー"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "GitHub archive downloads used to install plugins and skills"
 msgstr "プラグインやスキルのインストールに使用される GitHub アーカイブのダウンロード"
+
+#: src/lib/credential-location.ts
+msgid "GitHub CLI"
+msgstr "GitHub CLI"
 
 #: src/lib/managed-packages-preparation.ts
 msgid "GitHub command-line tool"
@@ -44792,6 +44808,10 @@ msgstr "{noun}はスクロールして表示されたときに読み込まれま
 msgid "The {plugin} plugin"
 msgstr "{plugin}プラグイン"
 
+#: src/lib/credential-location.ts
+msgid "The {variable} environment variable is ignored by your organization's policy."
+msgstr "環境変数 {variable} は組織のポリシーにより無視されます。"
+
 #: src/lib/plugin-presentation.ts
 msgid "The {via} agent layer selects this plugin."
 msgstr "{via}エージェントレイヤーがこのプラグインを選択しています。"
@@ -49613,6 +49633,10 @@ msgstr "ロック解除"
 #: src/components/clio/credential-location-row.tsx
 msgid "Unlock credential vault"
 msgstr "認証情報ボールトのロックを解除"
+
+#: src/components/clio/settings-security.tsx
+msgid "Unlock the credential vault before migrating saved credentials."
+msgstr "保存された認証情報を移行する前に、認証情報ボールトのロックを解除してください。"
 
 #: src/lib/credential-location.ts
 msgid "Unlock the encrypted vault to read or save credentials."

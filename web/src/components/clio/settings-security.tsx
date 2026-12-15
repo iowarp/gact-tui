@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { LockIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import {
   useAuthPosture,
   useLockAuthVault,
@@ -50,11 +51,14 @@ export function SecuritySettings() {
   const postureLocation = posture ? postureToCredentialLocation(posture) : undefined;
   const canLockVault =
     posture?.active_backend === 'encrypted_file' && !posture.locked;
-  const migrationDisabled =
-    migrate.isPending ||
-    !posture ||
-    posture.active_backend === 'policy_blocked' ||
-    posture.locked;
+  const migrationDisabledReason = !posture
+    ? null
+    : posture.active_backend === 'policy_blocked'
+      ? t`Credential storage is blocked by your organization's policy.`
+      : posture.locked
+        ? t`Unlock the credential vault before migrating saved credentials.`
+        : null;
+  const migrationDisabled = migrate.isPending || !posture || migrationDisabledReason !== null;
 
   const runMigration = () => {
     setMigrationNote(null);
@@ -131,6 +135,7 @@ export function SecuritySettings() {
           {posture.active_backend === 'policy_blocked' ? (
             <div className={SETTINGS_COLUMN}>
               <PolicyBlockedCredentialNotice
+                contactEmail={contactEmail}
                 detail={posture.host_reason}
                 className="my-2"
               />
@@ -217,15 +222,35 @@ export function SecuritySettings() {
             note={migrationNote ?? undefined}
             title={t`Legacy credential files`}
           >
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={migrationDisabled}
-              onClick={runMigration}
-            >
-              {migrate.isPending ? t`Migrating…` : t`Migrate saved credentials`}
-            </Button>
+            {migrationDisabledReason ? (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="inline-flex" data-slot="migrate-disabled-trigger" tabIndex={0}>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={migrationDisabled}
+                      onClick={runMigration}
+                      className="pointer-events-none"
+                    >
+                      {migrate.isPending ? t`Migrating…` : t`Migrate saved credentials`}
+                    </Button>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>{migrationDisabledReason}</TooltipContent>
+              </Tooltip>
+            ) : (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={migrationDisabled}
+                onClick={runMigration}
+              >
+                {migrate.isPending ? t`Migrating…` : t`Migrate saved credentials`}
+              </Button>
+            )}
           </SettingsRow>
         </div>
       ) : null}

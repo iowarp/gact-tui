@@ -8894,6 +8894,10 @@ msgstr "Ask the agent to redraw it to see it again."
 msgid "Ask the search assistant, and back"
 msgstr "Ask the search assistant, and back"
 
+#: src/components/clio/credential-location-row.tsx
+msgid "Ask your IT team to install a system credential store, or to change this policy."
+msgstr "Ask your IT team to install a system credential store, or to change this policy."
+
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Ask your other assistant this, then paste its answer below."
 msgstr "Ask your other assistant this, then paste its answer below."
@@ -13883,6 +13887,10 @@ msgstr "Contact"
 msgid "Contact {email}"
 msgstr "Contact {email}"
 
+#: src/components/clio/credential-location-row.tsx
+msgid "Contact {email} to install a system credential store, or to change this policy."
+msgstr "Contact {email} to install a system credential store, or to change this policy."
+
 #: src/components/clio/settings-web-search.tsx
 msgid "Contact email"
 msgstr "Contact email"
@@ -15712,6 +15720,10 @@ msgstr "Credential storage"
 #: src/components/clio/credential-location-row.tsx
 msgid "Credential storage is blocked by your organization's policy"
 msgstr "Credential storage is blocked by your organization's policy"
+
+#: src/components/clio/settings-security.tsx
+msgid "Credential storage is blocked by your organization's policy."
+msgstr "Credential storage is blocked by your organization's policy."
 
 #: src/components/clio/settings-security.tsx
 msgid "Credential storage status could not be loaded."
@@ -20863,6 +20875,10 @@ msgstr "Git repository or host folder"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "GitHub archive downloads used to install plugins and skills"
 msgstr "GitHub archive downloads used to install plugins and skills"
+
+#: src/lib/credential-location.ts
+msgid "GitHub CLI"
+msgstr "GitHub CLI"
 
 #: src/lib/managed-packages-preparation.ts
 msgid "GitHub command-line tool"
@@ -44791,6 +44807,10 @@ msgstr "The {noun} loads when it scrolls into view."
 msgid "The {plugin} plugin"
 msgstr "The {plugin} plugin"
 
+#: src/lib/credential-location.ts
+msgid "The {variable} environment variable is ignored by your organization's policy."
+msgstr "The {variable} environment variable is ignored by your organization's policy."
+
 #: src/lib/plugin-presentation.ts
 msgid "The {via} agent layer selects this plugin."
 msgstr "The {via} agent layer selects this plugin."
@@ -49612,6 +49632,10 @@ msgstr "Unlock"
 #: src/components/clio/credential-location-row.tsx
 msgid "Unlock credential vault"
 msgstr "Unlock credential vault"
+
+#: src/components/clio/settings-security.tsx
+msgid "Unlock the credential vault before migrating saved credentials."
+msgstr "Unlock the credential vault before migrating saved credentials."
 
 #: src/lib/credential-location.ts
 msgid "Unlock the encrypted vault to read or save credentials."

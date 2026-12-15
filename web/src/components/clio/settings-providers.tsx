@@ -163,6 +163,9 @@ export function ProvidersSettings() {
       (provider.is_authenticated ||
         provider.credential_location.locked ||
         provider.credential_location.backend === 'policy_blocked' ||
+        provider.credential_location.backend === 'environment' ||
+        (provider.credential_location.policy_locked &&
+          Boolean(provider.credential_location.detail)) ||
         provider.id === active?.id ||
         provider.id === requestedCloud?.id),
   );

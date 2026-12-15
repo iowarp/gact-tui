@@ -6,7 +6,7 @@ import type {
   SecretStorePosture,
 } from '@clio/core/v3';
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 
 /** Translate well-known backend labels into localized plain words. */
 export function localizeStoreLabel(storeLabel: string, backend: SecretBackendKind): string {
@@ -32,6 +32,7 @@ export function localizeStoreLabel(storeLabel: string, backend: SecretBackendKin
   if (normalized.startsWith('external cli (')) {
     const inner = storeLabel.trim().slice('external cli ('.length, -1).trim();
     if (!inner || /[\\/]/.test(inner)) return t`External sign-in tool`;
+    if (inner.toLowerCase() === 'gh auth token') return t`GitHub CLI`;
     return inner;
   }
   if (backend === 'external_cli' && /[\\/]/.test(storeLabel)) {
@@ -120,6 +121,12 @@ export function formatSecretStoreDetail(
   if (backend === 'environment' && envMatch) {
     const variableName = envMatch[1];
     return t`Provided by the ${variableName} environment variable.`;
+  }
+
+  const ignoredEnvMatch = /Environment variable ([A-Z][A-Z0-9_]+) ignored:/i.exec(trimmed);
+  if (ignoredEnvMatch) {
+    const variable = ignoredEnvMatch[1];
+    return t`The ${ph({ variable })} environment variable is ignored by your organization's policy.`;
   }
 
   if (trimmed.startsWith('secret_store_policy_blocked')) {

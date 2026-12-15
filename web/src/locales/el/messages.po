@@ -8895,6 +8895,10 @@ msgstr "Ζητήστε από τον πράκτορα να το σχεδιάσε
 msgid "Ask the search assistant, and back"
 msgstr "Ερώτηση στον βοηθό αναζήτησης, και επιστροφή"
 
+#: src/components/clio/credential-location-row.tsx
+msgid "Ask your IT team to install a system credential store, or to change this policy."
+msgstr "Ζητήστε από την ομάδα πληροφορικής να εγκαταστήσει έναν χώρο αποθήκευσης διαπιστευτηρίων συστήματος ή να αλλάξει αυτή την πολιτική."
+
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Ask your other assistant this, then paste its answer below."
 msgstr "Ρωτήστε αυτό τον άλλο βοηθό σας και, στη συνέχεια, επικολλήστε την απάντησή του παρακάτω."
@@ -13884,6 +13888,10 @@ msgstr "Επικοινωνία"
 msgid "Contact {email}"
 msgstr "Επικοινωνία: {email}"
 
+#: src/components/clio/credential-location-row.tsx
+msgid "Contact {email} to install a system credential store, or to change this policy."
+msgstr "Επικοινωνήστε με {email} για να εγκαταστήσετε έναν χώρο αποθήκευσης διαπιστευτηρίων συστήματος ή να αλλάξετε αυτή την πολιτική."
+
 #: src/components/clio/settings-web-search.tsx
 msgid "Contact email"
 msgstr "Email επικοινωνίας"
@@ -15713,6 +15721,10 @@ msgstr "Αποθήκευση διαπιστευτηρίων"
 #: src/components/clio/credential-location-row.tsx
 msgid "Credential storage is blocked by your organization's policy"
 msgstr "Η αποθήκευση διαπιστευτηρίων αποκλείεται από την πολιτική του οργανισμού σας"
+
+#: src/components/clio/settings-security.tsx
+msgid "Credential storage is blocked by your organization's policy."
+msgstr "Η αποθήκευση διαπιστευτηρίων αποκλείεται από την πολιτική του οργανισμού σας."
 
 #: src/components/clio/settings-security.tsx
 msgid "Credential storage status could not be loaded."
@@ -20864,6 +20876,10 @@ msgstr "Αποθετήριο Git ή φάκελος κεντρικού υπολο
 #: src/components/clio/settings-access-rule-model.ts
 msgid "GitHub archive downloads used to install plugins and skills"
 msgstr "Λήψεις αρχείων GitHub για την εγκατάσταση προσθέτων και δεξιοτήτων"
+
+#: src/lib/credential-location.ts
+msgid "GitHub CLI"
+msgstr "GitHub CLI"
 
 #: src/lib/managed-packages-preparation.ts
 msgid "GitHub command-line tool"
@@ -44792,6 +44808,10 @@ msgstr "Το στοιχείο ({noun}) φορτώνεται όταν εμφαν�
 msgid "The {plugin} plugin"
 msgstr "Το πρόσθετο {plugin}"
 
+#: src/lib/credential-location.ts
+msgid "The {variable} environment variable is ignored by your organization's policy."
+msgstr "Η μεταβλητή περιβάλλοντος {variable} αγνοείται από την πολιτική του οργανισμού σας."
+
 #: src/lib/plugin-presentation.ts
 msgid "The {via} agent layer selects this plugin."
 msgstr "Το επίπεδο πράκτορα {via} επιλέγει αυτό το πρόσθετο."
@@ -49613,6 +49633,10 @@ msgstr "Ξεκλείδωμα"
 #: src/components/clio/credential-location-row.tsx
 msgid "Unlock credential vault"
 msgstr "Ξεκλείδωμα θησαυροφυλακίου διαπιστευτηρίων"
+
+#: src/components/clio/settings-security.tsx
+msgid "Unlock the credential vault before migrating saved credentials."
+msgstr "Ξεκλειδώστε το θησαυροφυλάκιο διαπιστευτηρίων πριν από τη μετεγκατάσταση των αποθηκευμένων διαπιστευτηρίων."
 
 #: src/lib/credential-location.ts
 msgid "Unlock the encrypted vault to read or save credentials."
