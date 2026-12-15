@@ -24,6 +24,7 @@ import { checkForDesktopUpdate, scheduleBackgroundUpdateCheck } from '@/tauri/de
 import { openLink } from '@/lib/open-link';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useProviderCatalogWarmup } from '@/hooks/use-provider-catalog';
+import { useSettingsBrandName } from '@/hooks/use-settings-agent-name';
 import { ClioSelectionActionToolbar } from '@/components/clio/selection-actions';
 import { UpdateRestartOverlay } from '@/components/clio/update-restart-overlay';
 import { UpdateRestartRecovery } from '@/components/clio/update-restart-recovery';
@@ -105,6 +106,7 @@ function UnknownRouteRedirect() {
 
 function ProviderCatalogWarmup() {
   useProviderCatalogWarmup();
+  useSettingsBrandName();
   return null;
 }
 

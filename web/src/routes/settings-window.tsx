@@ -18,8 +18,8 @@ import { useConnectionIndicatorState } from '@/hooks/use-connection-indicator-st
 import { useTelemetryStatus } from '@/hooks/use-policy-telemetry';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
-import { useSettingsAgentName } from '@/hooks/use-settings-agent-name';
-import { agentScopeHeading } from '@/lib/settings-agent-name';
+import { useSettingsBrandName } from '@/hooks/use-settings-agent-name';
+import { agentScopeHeading, formatAgentScopeName } from '@/lib/settings-agent-name';
 import { useSettingsWorkspaceName } from '@/hooks/use-settings-workspace-name';
 import { useUnavailableSettingsSections } from '@/hooks/use-unavailable-settings-sections';
 import { settingsDestinations } from '@/lib/application-destinations';
@@ -77,7 +77,13 @@ export function SettingsWindow() {
   const [openedAt] = useState(historyIndex);
   const telemetryStatus = useTelemetryStatus();
   const isHub = telemetryStatus.data?.deployment_mode === 'hub';
-  const destinations = settingsDestinations(inTauri(), isHub);
+  const brandName = useSettingsBrandName();
+  const agentName = formatAgentScopeName({
+    label: settings.label,
+    endpoint: settings.endpoint,
+    name: brandName,
+  });
+  const destinations = settingsDestinations(inTauri(), isHub, brandName);
   const repository = useRepository();
   const memory = useQuery({
     queryKey: ['memory', 'summary'],
@@ -117,7 +123,6 @@ export function SettingsWindow() {
   const sessionId =
     workspaceId === routeWorkspaceId ? sessionIdFromRoute(workspaceRoute) : undefined;
   const workspaceName = useSettingsWorkspaceName(workspaceId);
-  const agentName = useSettingsAgentName();
   const destination = destinations.find((item) => item.id === section);
   const scopeLabels = {
     App: t`App`,

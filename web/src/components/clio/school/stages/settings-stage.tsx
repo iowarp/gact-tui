@@ -11,11 +11,12 @@ import { createPracticeRepository } from '@/lib/school/practice/practice-reposit
 import { createProvidersPractice } from '@/lib/school/tutorials/data/providers-data';
 import type { StageProps } from '@/lib/school/types';
 import { modelPickerCatalog } from '@/components/clio/model-picker-catalog-loader';
-import { vocab } from '@/lib/brand-vocabulary';
+import { useSettingsBrandName } from '@/hooks/use-settings-agent-name';
+import { formatAgentScopeName } from '@/lib/settings-agent-name';
 import { PracticeLayer } from '../practice-layer';
 import { PracticeRouter } from '../practice-router';
 import { PracticeWindow } from '../practice-window';
-import { ph, t } from '@lingui/core/macro';
+import { t } from '@lingui/core/macro';
 
 function SettingsStageContent({
   initialSection,
@@ -28,6 +29,7 @@ function SettingsStageContent({
   stageRef: RefObject<HTMLElement | null>;
   title?: string;
 }) {
+  const brandName = useSettingsBrandName();
   const practiceScope: SettingsScope = {
     group: 'Agent',
     line: t`Practice agent, scripted. Nothing is saved.`,
@@ -36,12 +38,12 @@ function SettingsStageContent({
   const practiceScopeLabels: Record<string, string> = {
     App: t`App`,
     Workspace: t`Conversations`,
-    Agent: t`${ph({ agent: vocab.agent })} local`,
+    Agent: formatAgentScopeName({ endpoint: 'http://127.0.0.1', name: brandName }),
   };
   const location = useLocation();
   const match = location.pathname.match(/^\/settings\/([^/?#]+)/);
   const activeSection = match?.[1] ?? initialSection;
-  const sections = useMemo(() => settingsDestinations(false), []);
+  const sections = useMemo(() => settingsDestinations(false, false, brandName), [brandName]);
   const unavailable = useMemo(() => {
     const allowed = new Set(allowedSections);
     const map: Record<string, string> = {};

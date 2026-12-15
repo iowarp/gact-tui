@@ -1674,7 +1674,6 @@ msgid "{agent} keeps a dedicated copy on {hostLabel}. Direction is separate from
 msgstr "{agentNameType, select, common {Ο πράκτορας διατηρεί ένα αποκλειστικό αντίγραφο ({hostLabel}). Η κατεύθυνση συγχρονισμού είναι ανεξάρτητη από την επεξεργασία.} other {Ο πράκτορας {agent} διατηρεί ένα αποκλειστικό αντίγραφο ({hostLabel}). Η κατεύθυνση συγχρονισμού είναι ανεξάρτητη από την επεξεργασία.}}"
 
 #: src/components/clio/connection-names.ts
-#: src/components/clio/school/stages/settings-stage.tsx
 msgid "{agent} local"
 msgstr "{agentNameType, select, common {Τοπικός πράκτορας} other {{agent} (τοπικό)}}"
 

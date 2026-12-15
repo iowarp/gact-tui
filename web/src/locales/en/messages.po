@@ -1673,7 +1673,6 @@ msgid "{agent} keeps a dedicated copy on {hostLabel}. Direction is separate from
 msgstr "{agentNameType, select, common {The agent} other {{agent}}} keeps a dedicated copy on {hostLabel}. Direction is separate from editing."
 
 #: src/components/clio/connection-names.ts
-#: src/components/clio/school/stages/settings-stage.tsx
 msgid "{agent} local"
 msgstr "{agentNameType, select, common {Local agent} other {{agent} local}}"
 

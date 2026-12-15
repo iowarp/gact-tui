@@ -32,7 +32,6 @@ import {
 } from 'lucide-react';
 import { AdjustIcon, InfoIcon, SettingsIcon } from '@/lib/icon-vocabulary';
 import { vocab } from '@/lib/brand-vocabulary';
-import { brand } from '@brand';
 import { t } from '@lingui/core/macro';
 
 /** Shared names and search terms for application navigation. */
@@ -47,7 +46,6 @@ export interface ApplicationDestination {
 }
 
 const { agent } = vocab;
-const { name: brandName } = brand;
 
 const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
   {
@@ -80,7 +78,8 @@ const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
   },
   {
     id: 'school',
-    label: t`${brandName} School`,
+    // Populated dynamically by settingsDestinations() from the resolved product/agent name.
+    label: '',
     icon: GraduationCapIcon,
     group: 'App',
     keywords: 'school tutorials walkthrough tour onboarding learn practice',
@@ -275,21 +274,24 @@ const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
 export function settingsDestinations(
   desktop: boolean,
   isHub = false,
+  brandName = vocab.agent,
 ): ApplicationDestination[] {
   const visible = isHub
     ? SETTINGS_DESTINATIONS
     : SETTINGS_DESTINATIONS.filter((item) => item.id !== 'hub-admin');
-  return desktop
-    ? visible.map((item) =>
-        item.id === 'general'
-          ? {
-              ...item,
-              // i18n-ignore: search keywords, kept in English like every other destination's keywords
-              keywords: `${item.keywords} app updates beta release channel`,
-            }
-          : item,
-      )
-    : visible;
+  return visible.map((item) => {
+    if (item.id === 'school') {
+      return { ...item, label: t`${brandName} School` };
+    }
+    if (desktop && item.id === 'general') {
+      return {
+        ...item,
+        // i18n-ignore: search keywords, kept in English like every other destination's keywords
+        keywords: `${item.keywords} app updates beta release channel`,
+      };
+    }
+    return item;
+  });
 }
 
 export type InfrastructureSection =
