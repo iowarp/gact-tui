@@ -412,5 +412,235 @@
         }
       ]
     }
+  },
+  {
+    "id": "offer-with-values",
+    "name": "offer_plugin",
+    "session_id": "parent",
+    "state": "succeeded",
+    "input": {
+      "connector": "example-driver",
+      "reason": "Look at the window the person is asking about",
+      "values": {
+        "driver": "/opt/example/bin/example-driver"
+      }
+    },
+    "output": {
+      "connector": "example-driver",
+      "connector_name": "Example driver",
+      "enabled_now": true,
+      "already_on": false,
+      "message": "Example driver was turned on and added to this conversation.",
+      "tools": [
+        "AX",
+        "GUI"
+      ],
+      "desktop": {
+        "kind": "x11",
+        "reachable": true
+      },
+      "values": {
+        "driver": "/opt/example/bin/example-driver"
+      }
+    },
+    "presentation": {
+      "action": "Offer",
+      "subject": "connector",
+      "summary": "Example driver was turned on and added to this conversation.",
+      "blocks": [
+        {
+          "id": "connector",
+          "type": "text",
+          "text": "Example driver"
+        },
+        {
+          "id": "reason",
+          "type": "text",
+          "text": "Look at the window the person is asking about",
+          "label": "Why"
+        },
+        {
+          "id": "values",
+          "type": "text",
+          "text": "Where the driver is: /opt/example/bin/example-driver",
+          "label": "Suggested"
+        },
+        {
+          "id": "outcome",
+          "type": "text",
+          "text": "Turned on and added",
+          "label": "Answer"
+        },
+        {
+          "id": "scope",
+          "type": "text",
+          "text": "This conversation",
+          "label": "Where"
+        },
+        {
+          "id": "desktop",
+          "type": "text",
+          "text": "X11 session",
+          "label": "Desktop"
+        },
+        {
+          "id": "tools",
+          "type": "text",
+          "text": "AX\nGUI",
+          "label": "Tools (2)"
+        }
+      ]
+    }
+  },
+  {
+    "id": "offer-not-available",
+    "name": "offer_plugin",
+    "session_id": "parent",
+    "state": "succeeded",
+    "input": {
+      "connector": "example-driver",
+      "reason": "Look at the window the person is asking about"
+    },
+    "output": {
+      "refusal": "connector_not_available_on_this_computer",
+      "connector": "example-driver",
+      "connector_name": "Example driver",
+      "reason": "desktop_kind_not_supported",
+      "message": "Example driver cannot be added on this computer. This computer runs a Wayland session, and this connector works on X11, Windows and macOS.",
+      "desktop": {
+        "kind": "wayland",
+        "reachable": true
+      },
+      "supports": [
+        "x11",
+        "windows",
+        "macos"
+      ]
+    },
+    "presentation": {
+      "action": "Offer",
+      "subject": "connector",
+      "summary": "Example driver cannot be added on this computer. This computer runs a Wayland session, and this connector works on X11, Windows and macOS.",
+      "blocks": [
+        {
+          "id": "connector",
+          "type": "text",
+          "text": "Example driver"
+        },
+        {
+          "id": "reason",
+          "type": "text",
+          "text": "Look at the window the person is asking about",
+          "label": "Why"
+        },
+        {
+          "id": "outcome",
+          "type": "text",
+          "text": "Example driver cannot be added on this computer. This computer runs a Wayland session, and this connector works on X11, Windows and macOS.",
+          "label": "Not offered",
+          "severity": "warning",
+          "detail": "desktop_kind_not_supported"
+        }
+      ]
+    }
+  },
+  {
+    "id": "offer-unattended",
+    "name": "offer_plugin",
+    "session_id": "child",
+    "state": "succeeded",
+    "input": {
+      "connector": "example-driver",
+      "reason": "Look at the window the person is asking about"
+    },
+    "output": {
+      "refusal": "unattended_no_person",
+      "connector": "example-driver",
+      "connector_name": "Example driver",
+      "reason": "unattended_no_person",
+      "message": "Example driver is not turned on, and this run has nobody to ask. A person has to add it first."
+    },
+    "presentation": {
+      "action": "Offer",
+      "subject": "connector",
+      "summary": "Example driver is not turned on, and this run has nobody to ask. A person has to add it first.",
+      "blocks": [
+        {
+          "id": "connector",
+          "type": "text",
+          "text": "Example driver"
+        },
+        {
+          "id": "reason",
+          "type": "text",
+          "text": "Look at the window the person is asking about",
+          "label": "Why"
+        },
+        {
+          "id": "outcome",
+          "type": "text",
+          "text": "Example driver is not turned on, and this run has nobody to ask. A person has to add it first.",
+          "label": "Not offered",
+          "severity": "warning",
+          "detail": "unattended_no_person"
+        }
+      ]
+    }
+  },
+  {
+    "id": "offer-blocked-by-policy",
+    "name": "offer_plugin",
+    "session_id": "parent",
+    "state": "succeeded",
+    "input": {
+      "connector": "example-driver",
+      "reason": "Look at the window the person is asking about",
+      "values": {
+        "driver": "C:\\Tools\\example\\example-driver.exe"
+      }
+    },
+    "output": {
+      "error": "blocked_by_system_policy",
+      "connector": "example-driver",
+      "connector_name": "Example driver",
+      "message": "This computer’s security policy refused to run ‘C:\\Tools\\example\\example-driver.exe’. CLIO cannot override that.",
+      "desktop": {
+        "kind": "windows",
+        "reachable": true
+      }
+    },
+    "presentation": {
+      "action": "Offer",
+      "subject": "connector",
+      "status": "failed",
+      "summary": "This computer’s security policy refused to run ‘C:\\Tools\\example\\example-driver.exe’. CLIO cannot override that.",
+      "blocks": [
+        {
+          "id": "connector",
+          "type": "text",
+          "text": "Example driver"
+        },
+        {
+          "id": "reason",
+          "type": "text",
+          "text": "Look at the window the person is asking about",
+          "label": "Why"
+        },
+        {
+          "id": "outcome",
+          "type": "text",
+          "text": "This computer’s security policy refused to run ‘C:\\Tools\\example\\example-driver.exe’. CLIO cannot override that.",
+          "label": "Not offered",
+          "severity": "error",
+          "detail": "blocked_by_system_policy"
+        },
+        {
+          "id": "desktop",
+          "type": "text",
+          "text": "Windows session",
+          "label": "Desktop"
+        }
+      ]
+    }
   }
 ]

@@ -740,6 +740,13 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
     const summary = tool.presentation?.summary?.trim();
     if (summary && /^(?:\d|No\b|Nothing\b|Lines?\b|Empty\b)/iu.test(summary))
       operation.metadata = countSummary(summary);
+    // An offer that was refused is a typed result, not a success the row can leave unsaid.
+    if (tool.name === 'offer_plugin' && !operation.metadata) {
+      const refusal = text(result?.refusal);
+      if (refusal === 'connector_not_available_on_this_computer')
+        operation.metadata = tx`Not available on this computer`;
+      else if (refusal === 'unattended_no_person') operation.metadata = tx`No person to ask`;
+    }
     if (!meaningful && output !== undefined && !endedWithoutOutput(tool, output)) {
       operation.kind = 'value';
       operation.value = output;
