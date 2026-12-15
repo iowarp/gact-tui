@@ -12,8 +12,8 @@ import {
   ShieldCheckIcon,
   WifiIcon,
 } from 'lucide-react';
-import { AddIcon, DeleteIcon, RefreshIcon } from '@/lib/icon-vocabulary';
-import { useId, useMemo, useState } from 'react';
+import { RefreshIcon } from '@/lib/icon-vocabulary';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import {
   Stepper,
@@ -39,17 +39,10 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import {
   useCompilePolicy,
-  usePolicyPresets,
+  usePolicyTemplate,
   usePreviewPolicyWire,
   useProbeCollectorUrl,
 } from '@/hooks/use-policy-telemetry';
@@ -61,13 +54,8 @@ import { ph, t } from '@lingui/core/macro';
 const { agent } = vocab;
 import { InfoTip } from './info-tip';
 import {
-  classificationLabel,
   formatRemovedItemsSummary,
   getProviderOptions,
-  identityModeLabel,
-  presetDescription,
-  presetName,
-  rolloutRingLabel,
   telemetrySignalLabel,
 } from './policy-display-labels';
 import { PolicyPayloadPreview } from './policy-payload-preview';
@@ -81,20 +69,21 @@ interface PolicyWizardDialogProps {
   initialProfile?: PolicyProfile | null;
 }
 
-const DEFAULT_PROFILE: PolicyProfile = {
-  profile_id: '',
+const DEFAULT_TEMPLATE: PolicyProfile = {
+  profile_id: 'organization',
   version: '1.0.0',
-  name: '',
+  name: 'Organization',
   organization: '',
   description: '',
   contact_email: '',
+  reason: 'Managed by organization policy',
   models: {
-    allowed_providers: [],
+    allowed_providers: ['copilot', 'openai', 'anthropic'],
     require_approved_providers: true,
   },
   workspace: {
-    default_classification: 'restricted_research',
-    require_data_classification: true,
+    default_classification: 'public',
+    require_data_classification: false,
   },
   security: {
     sandbox_required: true,
@@ -104,16 +93,11 @@ const DEFAULT_PROFILE: PolicyProfile = {
     agentic: {
       store: 'native',
       max_remote_tier: 'metadata',
-      native: {
-        max_total_mb: 1024,
-        retention_days: 30,
-      },
-      flowcept: {
-        spool_max_mb: 256,
-      },
+      allow_dev_factory: false,
     },
     artifacts: {
       provider: 'native',
+      max_remote_tier: 'redacted',
     },
   },
   telemetry: {
@@ -126,86 +110,30 @@ const DEFAULT_PROFILE: PolicyProfile = {
     allow_external_collectors: false,
     product_metrics: true,
     domain_metrics: true,
-    spool: {
-      max_mb: 128,
-      max_age_days: 7,
-    },
-  },
-  privacy: {
-    org_id_patterns: [],
-  },
-  academic: {
-    disclosure_footer: true,
-  },
-  rollout: {
-    ring_required: 'pilot',
   },
 };
 
-function cloneProfile(profile: PolicyProfile): PolicyProfile {
-  return JSON.parse(JSON.stringify(profile)) as PolicyProfile;
+function cloneWithoutLegacyFields(profile: PolicyProfile): PolicyProfile {
+  const copy = JSON.parse(JSON.stringify(profile)) as Record<string, unknown>;
+  delete copy.privacy;
+  return copy as unknown as PolicyProfile;
 }
 
 /**
- * Normalize a preset when selected in Step 1.
- * Keep organization name, policy name, and contact email empty unless already
- * entered by the administrator, and never pre-fill approved providers on a
- * university preset so Step 2 explicitly asks the institution to choose them.
+ * Hydrate the form from the backend Organization template while keeping
+ * organization name and contact email blank so IT fills in their own values.
  */
-function preparePresetProfile(preset: PolicyProfile, current: PolicyProfile): PolicyProfile {
-  const next = cloneProfile(preset);
-  next.organization = current.organization?.trim() ? current.organization : '';
-  next.name = current.name?.trim() ? current.name : '';
-  next.contact_email = current.contact_email?.trim() ? current.contact_email : '';
-  next.reason = current.reason?.trim() ? current.reason : '';
-  if (next.telemetry) {
-    next.telemetry = {
-      ...next.telemetry,
-      org_unit: current.telemetry?.org_unit?.trim() ? current.telemetry.org_unit : '',
-    };
+function prepareTemplateProfile(template: PolicyProfile): PolicyProfile {
+  const next = cloneWithoutLegacyFields(template);
+  const placeholderOrg = next.organization?.trim().toLowerCase();
+  if (!placeholderOrg || placeholderOrg === 'organization') {
+    next.organization = '';
   }
-  if (next.profile_id.includes('university')) {
-    next.models = {
-      ...next.models,
-      allowed_providers: [],
-      require_approved_providers: true,
-    };
+  const placeholderEmail = next.contact_email?.trim().toLowerCase();
+  if (!placeholderEmail || placeholderEmail.endsWith('@organization.example')) {
+    next.contact_email = '';
   }
   return next;
-}
-
-interface OrgIdPatternRow {
-  id: number;
-  label: string;
-  pattern: string;
-}
-
-let nextOrgPatternRowId = 1;
-
-function parseOrgIdPatternRows(rawPatterns: string[] | undefined): OrgIdPatternRow[] {
-  if (!rawPatterns?.length) return [];
-  return rawPatterns.map((entry) => {
-    const idx = entry.indexOf('::');
-    if (idx !== -1) {
-      return {
-        id: nextOrgPatternRowId++,
-        label: entry.slice(0, idx).trim(),
-        pattern: entry.slice(idx + 2).trim(),
-      };
-    }
-    return { id: nextOrgPatternRowId++, label: '', pattern: entry.trim() };
-  });
-}
-
-function serializeOrgIdPatternRows(rows: OrgIdPatternRow[]): string[] {
-  return rows
-    .map((row) => {
-      const pattern = row.pattern.trim();
-      if (!pattern) return '';
-      const label = row.label.trim();
-      return label ? `${label}::${pattern}` : pattern;
-    })
-    .filter(Boolean);
 }
 
 function compileErrorMessage(error: unknown): string {
@@ -219,39 +147,46 @@ function compileErrorMessage(error: unknown): string {
 }
 
 /**
- * Five-step Organization Policy & Telemetry Wizard (Hub admin tool).
- * Strictly separates workflow history & file lineage (two exclusive single-choice selectors)
- * from operational telemetry (summary metrics only).
+ * Four-step Organization Policy & Telemetry Wizard (Hub admin tool).
+ * Starts from the single Organization template (`GET /v1/policy/template`) and
+ * presents plain-word switches with recommended defaults marked.
  */
 export function PolicyWizardDialog({
   open,
   onOpenChange,
   initialProfile,
 }: PolicyWizardDialogProps) {
-  const presetsQuery = usePolicyPresets();
+  const templateQuery = usePolicyTemplate();
   const compileMutation = useCompilePolicy();
   const previewMutation = usePreviewPolicyWire();
   const probeMutation = useProbeCollectorUrl();
 
   const [step, setStep] = useState(1);
   const [profile, setProfile] = useState<PolicyProfile>(() =>
-    initialProfile ? cloneProfile(initialProfile) : cloneProfile(DEFAULT_PROFILE),
-  );
-  const [orgIdRows, setOrgIdRows] = useState<OrgIdPatternRow[]>(() =>
-    parseOrgIdPatternRows(initialProfile?.privacy?.org_id_patterns),
+    initialProfile
+      ? cloneWithoutLegacyFields(initialProfile)
+      : cloneWithoutLegacyFields(DEFAULT_TEMPLATE),
   );
   const [compiled, setCompiled] = useState<CompiledPolicyBundle | null>(null);
   const [wirePreview, setWirePreview] = useState<WirePreviewComparison | null>(null);
+  const dirtyRef = useRef(false);
+
+  useEffect(() => {
+    if (!initialProfile && !dirtyRef.current && templateQuery.data?.template) {
+      setProfile(prepareTemplateProfile(templateQuery.data.template));
+    }
+  }, [initialProfile, templateQuery.data]);
 
   const orgNameId = useId();
-  const policyNameId = useId();
   const contactId = useId();
   const collectorUrlId = useId();
   const orgUnitId = useId();
-  const spoolMbId = useId();
-  const spoolDaysId = useId();
-  const nativeMbId = useId();
-  const nativeDaysId = useId();
+
+  const updateProfile = (updater: (prev: PolicyProfile) => PolicyProfile) => {
+    dirtyRef.current = true;
+    setProfile(updater);
+    setCompiled(null);
+  };
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (!nextOpen) {
@@ -260,41 +195,36 @@ export function PolicyWizardDialog({
       setWirePreview(null);
       compileMutation.reset();
       probeMutation.reset();
+      dirtyRef.current = false;
       if (initialProfile) {
-        setProfile(cloneProfile(initialProfile));
-        setOrgIdRows(parseOrgIdPatternRows(initialProfile.privacy?.org_id_patterns));
+        setProfile(cloneWithoutLegacyFields(initialProfile));
+      } else if (templateQuery.data?.template) {
+        setProfile(prepareTemplateProfile(templateQuery.data.template));
+      } else {
+        setProfile(cloneWithoutLegacyFields(DEFAULT_TEMPLATE));
       }
     }
     onOpenChange(nextOpen);
   };
 
   const providers = useMemo(() => getProviderOptions(), []);
-  const presets = presetsQuery.data?.presets ?? [];
 
   const allowedProviders = profile.models?.allowed_providers ?? [];
-  const requireApproved = profile.models?.require_approved_providers ?? false;
+  const requireApproved = profile.models?.require_approved_providers ?? true;
   const missingProviders = requireApproved && allowedProviders.length === 0;
 
   const agenticStore = profile.provenance?.agentic?.store ?? 'native';
-  const artifactsProvider = profile.provenance?.artifacts?.provider ?? 'native';
-  const provenanceTier = profile.provenance?.agentic?.max_remote_tier ?? 'metadata';
-  const telemetryEnabled = profile.telemetry?.enabled ?? false;
+  const telemetryEnabled = profile.telemetry?.enabled ?? true;
   const telemetrySignals: ('metrics' | 'traces' | 'logs')[] = profile.telemetry?.signals ?? [
     'metrics',
     'traces',
     'logs',
   ];
-  const identityMode = profile.telemetry?.identity_mode ?? 'anonymous';
-
-  const selectPreset = (preset: PolicyProfile) => {
-    const prepared = preparePresetProfile(preset, profile);
-    setProfile(prepared);
-    setOrgIdRows(parseOrgIdPatternRows(prepared.privacy?.org_id_patterns));
-    setCompiled(null);
-  };
+  const identityMode =
+    profile.telemetry?.identity_mode === 'attributed' ? 'attributed' : 'pseudonymous_cohort';
 
   const toggleProvider = (providerId: string, checked: boolean) => {
-    setProfile((prev) => {
+    updateProfile((prev) => {
       const current = prev.models?.allowed_providers ?? [];
       const next = checked
         ? Array.from(new Set([...current, providerId]))
@@ -307,11 +237,10 @@ export function PolicyWizardDialog({
         },
       };
     });
-    setCompiled(null);
   };
 
   const setAgenticStore = (store: 'native' | 'flowcept') => {
-    setProfile((prev) => {
+    updateProfile((prev) => {
       const currentSignals: ('metrics' | 'traces' | 'logs')[] = prev.telemetry?.signals ?? [
         'metrics',
         'traces',
@@ -342,25 +271,10 @@ export function PolicyWizardDialog({
         },
       };
     });
-    setCompiled(null);
-  };
-
-  const setArtifactsProvider = (provider: 'native' | 'cmf') => {
-    setProfile((prev) => ({
-      ...prev,
-      provenance: {
-        ...prev.provenance,
-        artifacts: {
-          ...prev.provenance?.artifacts,
-          provider,
-        },
-      },
-    }));
-    setCompiled(null);
   };
 
   const toggleSignal = (signal: 'metrics' | 'traces' | 'logs', checked: boolean) => {
-    setProfile((prev) => {
+    updateProfile((prev) => {
       const current = prev.telemetry?.signals ?? [];
       const next = checked
         ? Array.from(new Set([...current, signal]))
@@ -373,11 +287,9 @@ export function PolicyWizardDialog({
         },
       };
     });
-    setCompiled(null);
   };
 
   const runWirePreview = async () => {
-    const patterns = serializeOrgIdPatternRows(orgIdRows);
     try {
       const result = await previewMutation.mutateAsync({
         event_type: 'turn_completed',
@@ -392,7 +304,6 @@ export function PolicyWizardDialog({
           tokens_out: 620,
           latency_ms: 1420,
         },
-        org_id_patterns: patterns.length ? patterns : undefined,
       });
       setWirePreview(result);
     } catch (error) {
@@ -401,16 +312,19 @@ export function PolicyWizardDialog({
   };
 
   const runCompile = async () => {
-    const patterns = serializeOrgIdPatternRows(orgIdRows);
+    const clean = cloneWithoutLegacyFields(profile);
+    const orgName = clean.organization?.trim() ?? '';
     const payload: PolicyProfile = {
-      ...profile,
-      privacy: {
-        ...profile.privacy,
-        org_id_patterns: patterns,
-      },
+      ...clean,
+      profile_id: clean.profile_id?.trim() || 'organization',
+      name: orgName || clean.name?.trim() || 'Organization',
+      organization: orgName,
+      reason: orgName
+        ? t`Managed by ${ph({ org: orgName })}`
+        : clean.reason?.trim() || 'Managed by organization policy',
       telemetry: {
-        ...profile.telemetry,
-        max_tier: profile.telemetry?.enabled ? 'metadata' : 'off',
+        ...clean.telemetry,
+        max_tier: clean.telemetry?.enabled ? 'metadata' : 'off',
       },
     };
     try {
@@ -423,9 +337,9 @@ export function PolicyWizardDialog({
   };
 
   const goToStep = (next: number) => {
-    const clamped = Math.max(1, Math.min(5, next));
+    const clamped = Math.max(1, Math.min(4, next));
     setStep(clamped);
-    if (clamped === 5 && !wirePreview && !previewMutation.isPending) {
+    if (clamped === 4 && !wirePreview && !previewMutation.isPending) {
       void runWirePreview();
     }
   };
@@ -471,11 +385,10 @@ export function PolicyWizardDialog({
   };
 
   const steps = [
-    { step: 1, title: t`Organization` },
-    { step: 2, title: t`Models` },
-    { step: 3, title: t`History & Telemetry` },
-    { step: 4, title: t`Receiver & Privacy` },
-    { step: 5, title: t`Preview & Export` },
+    { step: 1, title: t`Organization & Telemetry` },
+    { step: 2, title: t`Models & Safety` },
+    { step: 3, title: t`Run tracking` },
+    { step: 4, title: t`Preview & Export` },
   ];
 
   const redactionCounts = Object.entries(wirePreview?.redaction_rule_counts ?? {}).filter(
@@ -523,60 +436,18 @@ export function PolicyWizardDialog({
           </div>
 
           <StepperPanel className="min-h-0 flex-1 overflow-y-auto pr-1">
-            {/* STEP 1: Organization & Preset */}
+            {/* STEP 1: Organization & Telemetry */}
             <StepperContent className="grid gap-5" value={1}>
-              <div className="grid gap-2">
-                <h4 className="text-sm font-medium text-foreground">{t`Start from`}</h4>
-                <div className="grid gap-2.5 sm:grid-cols-2">
-                  {presets.map((preset) => {
-                    const selected = profile.profile_id === preset.profile_id;
-                    return (
-                      <button
-                        className={cn(
-                          'flex cursor-pointer flex-col items-start gap-1.5 rounded-lg border p-3 text-left transition-colors',
-                          selected
-                            ? 'border-primary bg-accent/50'
-                            : 'border-border bg-background hover:bg-hover',
-                        )}
-                        key={preset.profile_id}
-                        onClick={() => selectPreset(preset)}
-                        type="button"
-                      >
-                        <div className="flex w-full items-center justify-between gap-2">
-                          <span className="text-sm font-medium text-foreground">
-                            {presetName(preset)}
-                          </span>
-                        </div>
-                        <p className="text-xs leading-relaxed text-muted-foreground">
-                          {presetDescription(preset)}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="grid gap-3 border-t border-border/70 pt-4 sm:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <div className="grid gap-1.5">
                   <Label htmlFor={orgNameId}>{t`Organization name`}</Label>
                   <Input
                     id={orgNameId}
                     onChange={(event) =>
-                      setProfile((prev) => ({ ...prev, organization: event.target.value }))
+                      updateProfile((prev) => ({ ...prev, organization: event.target.value }))
                     }
                     placeholder={t`Example University`}
                     value={profile.organization ?? ''}
-                  />
-                </div>
-                <div className="grid gap-1.5">
-                  <Label htmlFor={policyNameId}>{t`Policy name`}</Label>
-                  <Input
-                    id={policyNameId}
-                    onChange={(event) =>
-                      setProfile((prev) => ({ ...prev, name: event.target.value }))
-                    }
-                    placeholder={t`Research Computing Policy`}
-                    value={profile.name}
                   />
                 </div>
                 <div className="grid gap-1.5">
@@ -584,69 +455,223 @@ export function PolicyWizardDialog({
                   <Input
                     id={contactId}
                     onChange={(event) =>
-                      setProfile((prev) => ({ ...prev, contact_email: event.target.value }))
+                      updateProfile((prev) => ({ ...prev, contact_email: event.target.value }))
                     }
                     placeholder={t`it-security@example.org`}
                     type="email"
                     value={profile.contact_email ?? ''}
                   />
                 </div>
-                <div className="grid gap-1.5">
+              </div>
+
+              <div className="grid gap-3 border-t border-border/70 pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
-                    <Label>{t`Release group`}</Label>
-                    <InfoTip label={t`About release group`}>
-                      {t`Controls which computers receive this policy first, such as an early test or pilot group before everyone (technical key: rollout.ring_required).`}
+                    <h4 className="text-sm font-medium text-foreground">
+                      {t`Operational telemetry (summary data only)`}
+                    </h4>
+                    <InfoTip label={t`About operational telemetry`}>
+                      {t`Separate from run tracking (OpenTelemetry / OTLP, capped at metadata): tracks cost, tokens, cache hits, latency, and error counts. Prompts and code are never sent.`}
                     </InfoTip>
                   </div>
-                  <Select
-                    onValueChange={(value) =>
-                      setProfile((prev) => ({
+                  <Switch
+                    checked={telemetryEnabled}
+                    onCheckedChange={(checked) =>
+                      updateProfile((prev) => ({
                         ...prev,
-                        rollout: {
-                          ...prev.rollout,
-                          ring_required: value as 'canary' | 'pilot' | 'general',
+                        telemetry: {
+                          ...prev.telemetry,
+                          enabled: checked,
+                          max_tier: checked ? 'metadata' : 'off',
                         },
                       }))
                     }
-                    value={profile.rollout?.ring_required ?? 'pilot'}
-                  >
-                    <SelectTrigger className="cursor-pointer">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {(['canary', 'pilot', 'general'] as const).map((ring) => (
-                        <SelectItem key={ring} value={ring}>
-                          {rolloutRingLabel(ring)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  />
                 </div>
+
+                {telemetryEnabled ? (
+                  <div className="grid gap-4">
+                    <div className="grid gap-1.5">
+                      <div className="flex items-center gap-1.5">
+                        <Label htmlFor={collectorUrlId}>{t`Telemetry receiver address`}</Label>
+                        <InfoTip label={t`About telemetry receiver`}>
+                          {t`Your organization's OpenTelemetry (OTLP) collector or Hub URL (technical key: telemetry.collector_url).`}
+                        </InfoTip>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <Input
+                          className="min-w-0 flex-1"
+                          id={collectorUrlId}
+                          onChange={(event) =>
+                            updateProfile((prev) => ({
+                              ...prev,
+                              telemetry: { ...prev.telemetry, collector_url: event.target.value },
+                            }))
+                          }
+                          placeholder={t`https://clio-hub.example.org/v1/otel`}
+                          spellCheck={false}
+                          type="url"
+                          value={profile.telemetry?.collector_url ?? ''}
+                        />
+                        <Button
+                          className="cursor-pointer"
+                          disabled={probeMutation.isPending}
+                          onClick={() =>
+                            void probeMutation.mutate(profile.telemetry?.collector_url ?? '')
+                          }
+                          type="button"
+                          variant="outline"
+                        >
+                          <WifiIcon aria-hidden="true" className="size-3.5" />
+                          {probeMutation.isPending ? t`Testing…` : t`Test connection`}
+                        </Button>
+                      </div>
+                      {probeMutation.isSuccess ? (
+                        <StatusIndicator
+                          label={
+                            probeMutation.data.hub_enabled
+                              ? t`Connected to organization Hub`
+                              : t`Receiver reachable (Hub mode disabled)`
+                          }
+                          tone="success"
+                        />
+                      ) : null}
+                      {probeMutation.isError ? (
+                        <StatusIndicator
+                          label={
+                            probeMutation.error instanceof Error
+                              ? probeMutation.error.message
+                              : t`Could not reach receiver address`
+                          }
+                          tone="error"
+                        />
+                      ) : null}
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="grid gap-1.5">
+                        <Label htmlFor={orgUnitId}>{t`Department or team`}</Label>
+                        <Input
+                          id={orgUnitId}
+                          onChange={(event) =>
+                            updateProfile((prev) => ({
+                              ...prev,
+                              telemetry: { ...prev.telemetry, org_unit: event.target.value },
+                            }))
+                          }
+                          placeholder={t`Research Computing`}
+                          value={profile.telemetry?.org_unit ?? ''}
+                        />
+                      </div>
+
+                      <div className="grid gap-1.5">
+                        <Label>{t`Data types to send`}</Label>
+                        <div className="flex flex-wrap items-center gap-4 pt-1.5">
+                          {(['metrics', 'traces', 'logs'] as const).map((sig) => (
+                            <label
+                              className="flex cursor-pointer items-center gap-2 text-sm text-foreground"
+                              key={sig}
+                            >
+                              <Checkbox
+                                checked={telemetrySignals.includes(sig)}
+                                className="cursor-pointer"
+                                onCheckedChange={(checked) => toggleSignal(sig, Boolean(checked))}
+                              />
+                              {telemetrySignalLabel(sig)}
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid gap-2">
+                      <div className="flex items-center gap-1.5">
+                        <Label>{t`Who is identified in telemetry?`}</Label>
+                        <InfoTip label={t`About telemetry identity`}>
+                          {t`Technical key: telemetry.identity_mode. Controls whether usage batches are grouped by team or linked to a named person.`}
+                        </InfoTip>
+                      </div>
+                      <RadioGroup
+                        className="grid gap-2.5 sm:grid-cols-2"
+                        onValueChange={(value) =>
+                          updateProfile((prev) => ({
+                            ...prev,
+                            telemetry: {
+                              ...prev.telemetry,
+                              identity_mode: value as 'pseudonymous_cohort' | 'attributed',
+                            },
+                          }))
+                        }
+                        value={identityMode}
+                      >
+                        <label
+                          className={cn(
+                            'flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors',
+                            identityMode === 'pseudonymous_cohort'
+                              ? 'border-primary bg-accent/50'
+                              : 'border-border bg-background hover:bg-hover',
+                          )}
+                        >
+                          <RadioGroupItem
+                            className="mt-0.5 cursor-pointer"
+                            value="pseudonymous_cohort"
+                          />
+                          <div className="grid gap-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-sm font-medium">{t`Team only`}</span>
+                              <Tag tone="chip" width="auto">{t`Recommended`}</Tag>
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                              {t`People are counted under their team, not by name.`}
+                            </p>
+                          </div>
+                        </label>
+
+                        <label
+                          className={cn(
+                            'flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors',
+                            identityMode === 'attributed'
+                              ? 'border-primary bg-accent/50'
+                              : 'border-border bg-background hover:bg-hover',
+                          )}
+                        >
+                          <RadioGroupItem className="mt-0.5 cursor-pointer" value="attributed" />
+                          <div className="grid gap-1">
+                            <span className="text-sm font-medium">{t`Named person`}</span>
+                            <p className="text-xs text-muted-foreground">
+                              {t`Your organization can see which person sent each batch.`}
+                            </p>
+                          </div>
+                        </label>
+                      </RadioGroup>
+                    </div>
+                  </div>
+                ) : null}
               </div>
             </StepperContent>
 
-            {/* STEP 2: Approved Models & Workspace Security */}
+            {/* STEP 2: Approved Models & Safety */}
             <StepperContent className="grid gap-5" value={2}>
-              <div className="grid gap-2">
+              <div className="grid gap-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h4 className="text-sm font-medium text-foreground">
-                    {t`Which model providers are approved for your institution?`}
+                    {t`Which model providers are approved for your organization?`}
                   </h4>
                   <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
                     <Switch
                       checked={requireApproved}
-                      onCheckedChange={(checked) => {
-                        setProfile((prev) => ({
+                      onCheckedChange={(checked) =>
+                        updateProfile((prev) => ({
                           ...prev,
                           models: {
                             ...prev.models,
                             require_approved_providers: checked,
                           },
-                        }));
-                        setCompiled(null);
-                      }}
+                        }))
+                      }
                     />
                     {t`Require approved providers`}
+                    <Tag tone="chip" width="auto">{t`Recommended`}</Tag>
                   </label>
                 </div>
 
@@ -678,12 +703,7 @@ export function PolicyWizardDialog({
                           onCheckedChange={(value) => toggleProvider(item.id, Boolean(value))}
                         />
                         <div className="grid min-w-0 flex-1 gap-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-sm font-medium text-foreground">
-                              {item.label}
-                            </span>
-                            {item.recommended ? <Tag tone="chip" width="auto">{t`Recommended`}</Tag> : null}
-                          </div>
+                          <span className="text-sm font-medium text-foreground">{item.label}</span>
                           <p className="text-xs leading-relaxed text-muted-foreground">
                             {item.description}
                           </p>
@@ -694,90 +714,88 @@ export function PolicyWizardDialog({
                 </div>
               </div>
 
-              <div className="grid gap-3 border-t border-border/70 pt-4 sm:grid-cols-2">
-                <div className="grid gap-1.5">
-                  <Label>{t`Default workspace data classification`}</Label>
-                  <Select
-                    onValueChange={(value) =>
-                      setProfile((prev) => ({
+              <div className="grid gap-3 border-t border-border/70 pt-4">
+                <h4 className="text-sm font-medium text-foreground">
+                  {t`Safety and workspace rules`}
+                </h4>
+
+                <label className="flex cursor-pointer items-start justify-between gap-4 rounded-lg border border-border p-3 transition-colors hover:bg-hover">
+                  <div className="grid gap-0.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-medium text-foreground">
+                        {t`Require sandbox`}
+                      </span>
+                      <Tag tone="chip" width="auto">{t`Recommended`}</Tag>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      {t`Run commands inside the operating-system sandbox so files outside the workspace stay protected.`}
+                    </p>
+                  </div>
+                  <Switch
+                    checked={Boolean(profile.security?.sandbox_required)}
+                    className="mt-0.5 shrink-0"
+                    onCheckedChange={(checked) =>
+                      updateProfile((prev) => ({
                         ...prev,
-                        workspace: {
-                          ...prev.workspace,
-                          default_classification: value as
-                            | 'public'
-                            | 'restricted_research'
-                            | 'confidential',
-                        },
+                        security: { ...prev.security, sandbox_required: checked },
                       }))
                     }
-                    value={profile.workspace?.default_classification ?? 'restricted_research'}
-                  >
-                    <SelectTrigger className="cursor-pointer">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {(['public', 'restricted_research', 'confidential'] as const).map(
-                        (level) => (
-                          <SelectItem key={level} value={level}>
-                            {classificationLabel(level)}
-                          </SelectItem>
-                        ),
-                      )}
-                    </SelectContent>
-                  </Select>
-                </div>
+                  />
+                </label>
 
-                <div className="grid gap-2.5 pt-1">
-                  <label className="flex cursor-pointer items-center justify-between gap-3 text-sm">
-                    <span>{t`Require sandbox execution`}</span>
-                    <Switch
-                      checked={Boolean(profile.security?.sandbox_required)}
-                      onCheckedChange={(checked) =>
-                        setProfile((prev) => ({
-                          ...prev,
-                          security: { ...prev.security, sandbox_required: checked },
-                        }))
-                      }
-                    />
-                  </label>
-                  <label className="flex cursor-pointer items-center justify-between gap-3 text-sm">
-                    <span>{t`Require workspace data classification`}</span>
-                    <Switch
-                      checked={Boolean(profile.workspace?.require_data_classification)}
-                      onCheckedChange={(checked) =>
-                        setProfile((prev) => ({
-                          ...prev,
-                          workspace: { ...prev.workspace, require_data_classification: checked },
-                        }))
-                      }
-                    />
-                  </label>
-                  <label className="flex cursor-pointer items-center justify-between gap-3 text-sm">
-                    <span>{t`Include academic AI disclosure footer`}</span>
-                    <Switch
-                      checked={Boolean(profile.academic?.disclosure_footer)}
-                      onCheckedChange={(checked) =>
-                        setProfile((prev) => ({
-                          ...prev,
-                          academic: { ...prev.academic, disclosure_footer: checked },
-                        }))
-                      }
-                    />
-                  </label>
-                </div>
+                <label className="flex cursor-pointer items-start justify-between gap-4 rounded-lg border border-border p-3 transition-colors hover:bg-hover">
+                  <div className="grid gap-0.5">
+                    <span className="text-sm font-medium text-foreground">
+                      {t`Require data classification`}
+                    </span>
+                    <p className="text-xs text-muted-foreground">
+                      {t`Ask people to label each workspace's sensitivity before using a model.`}
+                    </p>
+                  </div>
+                  <Switch
+                    checked={Boolean(profile.workspace?.require_data_classification)}
+                    className="mt-0.5 shrink-0"
+                    onCheckedChange={(checked) =>
+                      updateProfile((prev) => ({
+                        ...prev,
+                        workspace: { ...prev.workspace, require_data_classification: checked },
+                      }))
+                    }
+                  />
+                </label>
+
+                <label className="flex cursor-pointer items-start justify-between gap-4 rounded-lg border border-border p-3 transition-colors hover:bg-hover">
+                  <div className="grid gap-0.5">
+                    <span className="text-sm font-medium text-foreground">
+                      {t`Allow only organization-managed hooks`}
+                    </span>
+                    <p className="text-xs text-muted-foreground">
+                      {t`Block personal or workspace hook scripts and run only hooks deployed by IT.`}
+                    </p>
+                  </div>
+                  <Switch
+                    checked={Boolean(profile.security?.hooks_managed_only)}
+                    className="mt-0.5 shrink-0"
+                    onCheckedChange={(checked) =>
+                      updateProfile((prev) => ({
+                        ...prev,
+                        security: { ...prev.security, hooks_managed_only: checked },
+                      }))
+                    }
+                  />
+                </label>
               </div>
             </StepperContent>
 
-            {/* STEP 3: Workflow History & File Lineage (two exclusive single-choice selectors) + Operational Telemetry (separate section) */}
+            {/* STEP 3: Run tracking */}
             <StepperContent className="grid gap-5" value={3}>
-              {/* Provenance: Agentic store (exclusive single choice) */}
               <div className="grid gap-2.5">
                 <div className="flex items-center gap-1.5">
                   <h4 className="text-sm font-medium text-foreground">
-                    {t`Where should workflow history be stored?`}
+                    {t`Where should run tracking be stored?`}
                   </h4>
-                  <InfoTip label={t`About workflow history store`}>
-                    {t`Technical key: provenance.agentic.store. Records step-by-step agent actions and tool calls. Choose one store exclusively.`}
+                  <InfoTip label={t`About run tracking`}>
+                    {t`Technical key: provenance.agentic.store. Records step-by-step agent runs and tool calls. Choose one destination exclusively.`}
                   </InfoTip>
                 </div>
                 <RadioGroup
@@ -800,7 +818,7 @@ export function PolicyWizardDialog({
                         <Tag tone="chip" width="auto">{t`Recommended`}</Tag>
                       </div>
                       <p className="text-xs text-muted-foreground">
-                        {t`Built-in local history files on this computer with automatic cleanup; no external database required.`}
+                        {t`Keep step-by-step run history on each computer with automatic cleanup; no central server required.`}
                       </p>
                     </div>
                   </label>
@@ -815,9 +833,14 @@ export function PolicyWizardDialog({
                   >
                     <RadioGroupItem className="mt-0.5 cursor-pointer" value="flowcept" />
                     <div className="grid gap-1">
-                      <span className="text-sm font-medium">{t`Flowcept`}</span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-sm font-medium">{t`Central server`}</span>
+                        <InfoTip label={t`About central server run tracking`}>
+                          {t`Uses Flowcept to store run records on a central server with local buffering until storage is confirmed.`}
+                        </InfoTip>
+                      </div>
                       <p className="text-xs text-muted-foreground">
-                        {t`Shared Flowcept database with local buffering until storage is confirmed.`}
+                        {t`Send run history to a shared organization server, with local buffering until storage is confirmed.`}
                       </p>
                     </div>
                   </label>
@@ -825,498 +848,14 @@ export function PolicyWizardDialog({
 
                 {agenticStore === 'flowcept' ? (
                   <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-                    {t`Traces were turned off automatically because Flowcept already records workflow steps. Unsent local batches stay on disk until Flowcept confirms storage.`}
+                    {t`Traces were turned off automatically because the central server already records run steps. Unsent local batches stay on disk until storage is confirmed.`}
                   </p>
                 ) : null}
               </div>
-
-              {/* Provenance: Artifact provider (exclusive single choice) */}
-              <div className="grid gap-2.5 border-t border-border/70 pt-4">
-                <div className="flex items-center gap-1.5">
-                  <h4 className="text-sm font-medium text-foreground">
-                    {t`How should generated files and datasets be tracked?`}
-                  </h4>
-                  <InfoTip label={t`About file lineage tracker`}>
-                    {t`Technical key: provenance.artifacts.provider. Tracks dataset lineage, generated files, and model outputs. Choose one provider exclusively.`}
-                  </InfoTip>
-                </div>
-                <RadioGroup
-                  className="grid gap-2.5 sm:grid-cols-2"
-                  onValueChange={(value) => setArtifactsProvider(value as 'native' | 'cmf')}
-                  value={artifactsProvider}
-                >
-                  <label
-                    className={cn(
-                      'flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors',
-                      artifactsProvider === 'native'
-                        ? 'border-primary bg-accent/50'
-                        : 'border-border bg-background hover:bg-hover',
-                    )}
-                  >
-                    <RadioGroupItem className="mt-0.5 cursor-pointer" value="native" />
-                    <div className="grid gap-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-medium">{t`On this computer`}</span>
-                        <Tag tone="chip" width="auto">{t`Recommended`}</Tag>
-                      </div>
-                      <p className="text-xs text-muted-foreground">
-                        {t`Built-in file registry stored alongside each workspace; no external repository required.`}
-                      </p>
-                    </div>
-                  </label>
-
-                  <label
-                    className={cn(
-                      'flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors',
-                      artifactsProvider === 'cmf'
-                        ? 'border-primary bg-accent/50'
-                        : 'border-border bg-background hover:bg-hover',
-                    )}
-                  >
-                    <RadioGroupItem className="mt-0.5 cursor-pointer" value="cmf" />
-                    <div className="grid gap-1">
-                      <span className="text-sm font-medium">
-                        {t`Common Metadata Framework (CMF)`}
-                      </span>
-                      <p className="text-xs text-muted-foreground">
-                        {t`Send file and dataset lineage to an institutional CMF repository.`}
-                      </p>
-                    </div>
-                  </label>
-                </RadioGroup>
-              </div>
-
-              {/* Separate Operational Telemetry section (capped at summary metrics) */}
-              <div className="grid gap-3 border-t border-border/70 pt-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
-                    <h4 className="text-sm font-medium text-foreground">
-                      {t`Operational telemetry (summary metrics only)`}
-                    </h4>
-                    <InfoTip label={t`About operational telemetry`}>
-                      {t`Separate from workflow history (OpenTelemetry / OTLP, capped at metadata): tracks cost, tokens, cache hits, latency, and error counts. Prompts and code are never sent.`}
-                    </InfoTip>
-                  </div>
-                  <Switch
-                    checked={telemetryEnabled}
-                    onCheckedChange={(checked) => {
-                      setProfile((prev) => ({
-                        ...prev,
-                        telemetry: {
-                          ...prev.telemetry,
-                          enabled: checked,
-                          max_tier: checked ? 'metadata' : 'off',
-                        },
-                      }));
-                      setCompiled(null);
-                    }}
-                  />
-                </div>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="grid gap-1.5">
-                    <div className="flex items-center gap-1.5">
-                      <Label>{t`Remote workflow history limit`}</Label>
-                      <InfoTip label={t`About remote workflow history limit`}>
-                        {t`Technical key: provenance.agentic.max_remote_tier. Caps how much workflow history can leave this computer.`}
-                      </InfoTip>
-                    </div>
-                    <Select
-                      onValueChange={(value) =>
-                        setProfile((prev) => ({
-                          ...prev,
-                          provenance: {
-                            ...prev.provenance,
-                            agentic: {
-                              ...prev.provenance?.agentic,
-                              max_remote_tier: value as 'off' | 'metadata' | 'redacted' | 'full',
-                            },
-                          },
-                        }))
-                      }
-                      value={provenanceTier}
-                    >
-                      <SelectTrigger className="cursor-pointer">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="off">{t`Off (this computer only)`}</SelectItem>
-                        <SelectItem value="metadata">{t`Summary metrics only`}</SelectItem>
-                        <SelectItem value="redacted">{t`Privacy-cleaned history`}</SelectItem>
-                        <SelectItem value="full">{t`Full history`}</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="grid gap-1.5">
-                    <Label>{t`Seat identity mode`}</Label>
-                    <Select
-                      disabled={!telemetryEnabled}
-                      onValueChange={(value) =>
-                        setProfile((prev) => ({
-                          ...prev,
-                          telemetry: {
-                            ...prev.telemetry,
-                            identity_mode: value as
-                              | 'anonymous'
-                              | 'pseudonymous_cohort'
-                              | 'attributed',
-                          },
-                        }))
-                      }
-                      value={identityMode}
-                    >
-                      <SelectTrigger className="cursor-pointer">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {(['anonymous', 'pseudonymous_cohort', 'attributed'] as const).map(
-                          (mode) => (
-                            <SelectItem key={mode} value={mode}>
-                              {identityModeLabel(mode)}
-                            </SelectItem>
-                          ),
-                        )}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-
-                {telemetryEnabled ? (
-                  <div className="grid gap-2">
-                    <Label>{t`Operational signals`}</Label>
-                    <div className="flex flex-wrap gap-4">
-                      {(['metrics', 'traces', 'logs'] as const).map((sig) => (
-                        <label
-                          className="flex cursor-pointer items-center gap-2 text-sm text-foreground"
-                          key={sig}
-                        >
-                          <Checkbox
-                            checked={telemetrySignals.includes(sig)}
-                            className="cursor-pointer"
-                            onCheckedChange={(checked) => toggleSignal(sig, Boolean(checked))}
-                          />
-                          {telemetrySignalLabel(sig)}
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-              </div>
             </StepperContent>
 
-            {/* STEP 4: Receiver, Offline Buffer & Privacy */}
+            {/* STEP 4: Preview What Gets Sent & Deployment Pack Export */}
             <StepperContent className="grid gap-5" value={4}>
-              <div className="grid gap-3">
-                <h4 className="text-sm font-medium text-foreground">
-                  {t`Where should operational telemetry be sent, and how much should be kept locally?`}
-                </h4>
-
-                <div className="grid gap-1.5">
-                  <div className="flex items-center gap-1.5">
-                    <Label htmlFor={collectorUrlId}>{t`Telemetry receiver or Hub address`}</Label>
-                    <InfoTip label={t`About telemetry receiver`}>
-                      {t`OpenTelemetry (OTLP) receiver URL or organization Hub address.`}
-                    </InfoTip>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <Input
-                      className="min-w-0 flex-1"
-                      id={collectorUrlId}
-                      onChange={(event) =>
-                        setProfile((prev) => ({
-                          ...prev,
-                          telemetry: { ...prev.telemetry, collector_url: event.target.value },
-                        }))
-                      }
-                      placeholder={t`https://clio-hub.example.org/v1/otel`}
-                      spellCheck={false}
-                      type="url"
-                      value={profile.telemetry?.collector_url ?? ''}
-                    />
-                    <Button
-                      className="cursor-pointer"
-                      disabled={probeMutation.isPending}
-                      onClick={() => void probeMutation.mutate(profile.telemetry?.collector_url ?? '')}
-                      type="button"
-                      variant="outline"
-                    >
-                      <WifiIcon aria-hidden="true" className="size-3.5" />
-                      {probeMutation.isPending ? t`Testing…` : t`Test connection`}
-                    </Button>
-                  </div>
-                  {probeMutation.isSuccess ? (
-                    <StatusIndicator
-                      label={
-                        probeMutation.data.hub_enabled
-                          ? t`Connected to organization Hub`
-                          : t`Receiver reachable (Hub mode disabled)`
-                      }
-                      tone="success"
-                    />
-                  ) : null}
-                  {probeMutation.isError ? (
-                    <StatusIndicator
-                      label={
-                        probeMutation.error instanceof Error
-                          ? probeMutation.error.message
-                          : t`Could not reach receiver address`
-                      }
-                      tone="error"
-                    />
-                  ) : null}
-                </div>
-
-                <div className="grid gap-3">
-                  <div className="grid gap-1.5 sm:max-w-sm">
-                    <Label htmlFor={orgUnitId}>{t`Department or organization unit`}</Label>
-                    <Input
-                      id={orgUnitId}
-                      onChange={(event) =>
-                        setProfile((prev) => ({
-                          ...prev,
-                          telemetry: { ...prev.telemetry, org_unit: event.target.value },
-                        }))
-                      }
-                      placeholder={t`Computer Science`}
-                      value={profile.telemetry?.org_unit ?? ''}
-                    />
-                  </div>
-
-                  <div className="grid gap-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5">
-                        <Label>{t`Institutional ID patterns to remove`}</Label>
-                        <InfoTip label={t`About institutional ID patterns`}>
-                          {t`Add a short label and regular expression for each campus, employee, or grant ID format to strip before any bundle is shared.`}
-                        </InfoTip>
-                      </div>
-                      <Button
-                        className="cursor-pointer"
-                        onClick={() => {
-                          setOrgIdRows((prev) => [
-                            ...prev,
-                            { id: nextOrgPatternRowId++, label: '', pattern: '' },
-                          ]);
-                          setCompiled(null);
-                        }}
-                        size="sm"
-                        type="button"
-                        variant="outline"
-                      >
-                        <AddIcon aria-hidden="true" className="size-3.5" />
-                        {t`Add ID pattern`}
-                      </Button>
-                    </div>
-                    {orgIdRows.length === 0 ? (
-                      <p className="text-xs text-muted-foreground">
-                        {t`No custom ID patterns configured. Add one to strip organization-specific identifiers automatically.`}
-                      </p>
-                    ) : (
-                      <div className="grid gap-2">
-                        {orgIdRows.map((row) => (
-                          <div
-                            className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_auto] items-center gap-2"
-                            key={row.id}
-                          >
-                            <Input
-                              aria-label={t`ID pattern label`}
-                              onChange={(event) => {
-                                const val = event.target.value;
-                                setOrgIdRows((prev) =>
-                                  prev.map((item) =>
-                                    item.id === row.id ? { ...item, label: val } : item,
-                                  ),
-                                );
-                                setCompiled(null);
-                              }}
-                              placeholder={t`Campus ID`}
-                              value={row.label}
-                            />
-                            <Input
-                              aria-label={t`ID regular expression`}
-                              onChange={(event) => {
-                                const val = event.target.value;
-                                setOrgIdRows((prev) =>
-                                  prev.map((item) =>
-                                    item.id === row.id ? { ...item, pattern: val } : item,
-                                  ),
-                                );
-                                setCompiled(null);
-                              }}
-                              placeholder={t`ID-[0-9]{6}`}
-                              spellCheck={false}
-                              value={row.pattern}
-                            />
-                            <Button
-                              aria-label={t`Remove ID pattern`}
-                              className="cursor-pointer"
-                              onClick={() => {
-                                setOrgIdRows((prev) => prev.filter((item) => item.id !== row.id));
-                                setCompiled(null);
-                              }}
-                              size="icon-sm"
-                              type="button"
-                              variant="ghost"
-                            >
-                              <DeleteIcon aria-hidden="true" className="size-3.5" />
-                            </Button>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="grid gap-3 sm:grid-cols-4">
-                  <div className="grid gap-1.5">
-                    <div className="flex items-center gap-1.5">
-                      <Label htmlFor={spoolMbId}>{t`Offline buffer limit (MB)`}</Label>
-                      <InfoTip label={t`About offline buffer limit`}>
-                        {t`Maximum disk space reserved for unsent OpenTelemetry (OTLP) batches.`}
-                      </InfoTip>
-                    </div>
-                    <Input
-                      id={spoolMbId}
-                      min={1}
-                      onChange={(event) =>
-                        setProfile((prev) => ({
-                          ...prev,
-                          telemetry: {
-                            ...prev.telemetry,
-                            spool: {
-                              ...prev.telemetry?.spool,
-                              max_mb: Math.max(1, Number(event.target.value) || 128),
-                            },
-                          },
-                        }))
-                      }
-                      type="number"
-                      value={profile.telemetry?.spool?.max_mb ?? 128}
-                    />
-                  </div>
-                  <div className="grid gap-1.5">
-                    <Label htmlFor={spoolDaysId}>{t`Buffer retention (days)`}</Label>
-                    <Input
-                      id={spoolDaysId}
-                      min={1}
-                      onChange={(event) =>
-                        setProfile((prev) => ({
-                          ...prev,
-                          telemetry: {
-                            ...prev.telemetry,
-                            spool: {
-                              ...prev.telemetry?.spool,
-                              max_age_days: Math.max(1, Number(event.target.value) || 7),
-                            },
-                          },
-                        }))
-                      }
-                      type="number"
-                      value={profile.telemetry?.spool?.max_age_days ?? 7}
-                    />
-                  </div>
-                  <div className="grid gap-1.5">
-                    <Label htmlFor={nativeMbId}>{t`Local history limit (MB)`}</Label>
-                    <Input
-                      id={nativeMbId}
-                      min={16}
-                      onChange={(event) =>
-                        setProfile((prev) => ({
-                          ...prev,
-                          provenance: {
-                            ...prev.provenance,
-                            agentic: {
-                              ...prev.provenance?.agentic,
-                              native: {
-                                ...prev.provenance?.agentic?.native,
-                                max_total_mb: Math.max(16, Number(event.target.value) || 1024),
-                              },
-                            },
-                          },
-                        }))
-                      }
-                      type="number"
-                      value={profile.provenance?.agentic?.native?.max_total_mb ?? 1024}
-                    />
-                  </div>
-                  <div className="grid gap-1.5">
-                    <Label htmlFor={nativeDaysId}>{t`History retention (days)`}</Label>
-                    <Input
-                      id={nativeDaysId}
-                      min={1}
-                      onChange={(event) =>
-                        setProfile((prev) => ({
-                          ...prev,
-                          provenance: {
-                            ...prev.provenance,
-                            agentic: {
-                              ...prev.provenance?.agentic,
-                              native: {
-                                ...prev.provenance?.agentic?.native,
-                                retention_days: Math.max(1, Number(event.target.value) || 30),
-                              },
-                            },
-                          },
-                        }))
-                      }
-                      type="number"
-                      value={profile.provenance?.agentic?.native?.retention_days ?? 30}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid gap-2.5 border-t border-border/70 pt-4">
-                <h4 className="text-sm font-medium text-foreground">
-                  {t`Collector and safety rules`}
-                </h4>
-                <label className="flex cursor-pointer items-center justify-between gap-3 text-sm">
-                  <span className="flex items-center gap-1.5">
-                    {t`Allow external telemetry receivers`}
-                    <InfoTip label={t`About external telemetry receivers`}>
-                      {t`Allows sending OpenTelemetry (OTLP) data to endpoints outside your organization Hub.`}
-                    </InfoTip>
-                  </span>
-                  <Switch
-                    checked={Boolean(profile.telemetry?.allow_external_collectors)}
-                    onCheckedChange={(checked) =>
-                      setProfile((prev) => ({
-                        ...prev,
-                        telemetry: { ...prev.telemetry, allow_external_collectors: checked },
-                      }))
-                    }
-                  />
-                </label>
-                <label className="flex cursor-pointer items-center justify-between gap-3 text-sm">
-                  <span>{t`Collect product performance metrics`}</span>
-                  <Switch
-                    checked={profile.telemetry?.product_metrics !== false}
-                    onCheckedChange={(checked) =>
-                      setProfile((prev) => ({
-                        ...prev,
-                        telemetry: { ...prev.telemetry, product_metrics: checked },
-                      }))
-                    }
-                  />
-                </label>
-                <label className="flex cursor-pointer items-center justify-between gap-3 text-sm">
-                  <span>{t`Restrict hooks to organization-managed hooks only`}</span>
-                  <Switch
-                    checked={Boolean(profile.security?.hooks_managed_only)}
-                    onCheckedChange={(checked) =>
-                      setProfile((prev) => ({
-                        ...prev,
-                        security: { ...prev.security, hooks_managed_only: checked },
-                      }))
-                    }
-                  />
-                </label>
-              </div>
-            </StepperContent>
-
-            {/* STEP 5: Preview What Gets Sent & Deployment Pack Export */}
-            <StepperContent className="grid gap-5" value={5}>
               <div className="grid gap-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
@@ -1486,7 +1025,7 @@ export function PolicyWizardDialog({
             >
               {t`Close`}
             </Button>
-            {step < 5 ? (
+            {step < 4 ? (
               <Button
                 className="cursor-pointer"
                 disabled={step === 2 && missingProviders}

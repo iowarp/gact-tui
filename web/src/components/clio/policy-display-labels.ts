@@ -44,50 +44,6 @@ export function getProviderOptions(): ProviderOption[] {
   ];
 }
 
-export function presetName(preset: PolicyProfile): string {
-  if (preset.profile_id === 'personal-default' || preset.profile_id === 'personal') {
-    return t`Personal workstation`;
-  }
-  if (preset.profile_id.includes('university')) {
-    return t`University`;
-  }
-  if (
-    preset.profile_id === 'national-lab-restricted' ||
-    preset.profile_id === 'national-lab'
-  ) {
-    return t`National laboratory`;
-  }
-  if (
-    preset.profile_id === 'enterprise-regulated' ||
-    preset.profile_id === 'enterprise'
-  ) {
-    return t`Enterprise`;
-  }
-  return preset.name;
-}
-
-export function presetDescription(preset: PolicyProfile): string {
-  if (preset.profile_id === 'personal-default' || preset.profile_id === 'personal') {
-    return t`Keep all history and files on this computer, with operational telemetry turned off.`;
-  }
-  if (preset.profile_id.includes('university')) {
-    return t`Academic profile with summary-only operational metrics and institution-approved model providers.`;
-  }
-  if (
-    preset.profile_id === 'national-lab-restricted' ||
-    preset.profile_id === 'national-lab'
-  ) {
-    return t`Strict sandbox isolation and local-only data rules for restricted research facilities.`;
-  }
-  if (
-    preset.profile_id === 'enterprise-regulated' ||
-    preset.profile_id === 'enterprise'
-  ) {
-    return t`Central organization Hub with locked privacy redaction, sandbox execution, and approved model providers.`;
-  }
-  return preset.description || t`Preconfigured organization policy.`;
-}
-
 export function organizationDisplayName(profile: PolicyProfile | null | undefined): string {
   return profile?.organization?.trim() || profile?.name?.trim() || t`your organization`;
 }
@@ -98,7 +54,7 @@ export function providerLabel(id: string): string {
 }
 
 export function agenticStoreLabel(store: string | undefined): string {
-  if (store === 'flowcept') return t`Flowcept`;
+  if (store === 'flowcept') return t`Central server`;
   return t`On this computer`;
 }
 
@@ -160,10 +116,6 @@ export function flowceptConfirmationLabel(status: string | undefined): string {
 }
 
 export function redactionRuleLabel(rule: string): string {
-  if (rule.startsWith('org_id:')) {
-    const label = rule.slice('org_id:'.length).replace(/_/gu, ' ').trim();
-    return label ? t`${ph({ label })} IDs` : t`institutional IDs`;
-  }
   const map: Record<string, string> = {
     email: t`email addresses`,
     email_address: t`email addresses`,
@@ -176,11 +128,8 @@ export function redactionRuleLabel(rule: string): string {
     ssn: t`government IDs`,
     home_path: t`local folder paths`,
     arbitrary_user_path: t`local folder paths`,
-    org_id: t`institutional IDs`,
-    custom_org_id: t`institutional IDs`,
     url_credentials: t`web address passwords`,
   };
-  if (rule.endsWith('_id') || rule.includes('campus_id')) return t`institutional IDs`;
   return map[rule] ?? rule.replace(/_/gu, ' ');
 }
 
@@ -216,9 +165,9 @@ export function policyKeyLabel(key: string): string {
     'security.sandbox_required': t`Require sandbox execution`,
     'sandbox.enabled': t`Require sandbox execution`,
     'security.allow_shell_execution': t`Allow shell commands`,
+    'hooks.allow_managed_only': t`Allow only organization-managed hooks`,
+    'workspace.require_data_classification': t`Require workspace data classification`,
     'privacy.redact_home_paths': t`Remove local folder paths`,
-    'privacy.redact_org_ids': t`Remove institutional IDs`,
-    'privacy.org_id_patterns': t`Institutional ID patterns`,
     'privacy.allow_case_bundle_upload': t`Allow opt-in support bundle uploads`,
     'academic.disclosure_footer': t`Academic disclosure footer`,
     'rollout.ring': t`Release group`,
