@@ -8895,6 +8895,10 @@ msgstr "Pide al agente que lo vuelva a dibujar para verlo de nuevo."
 msgid "Ask the search assistant, and back"
 msgstr "Preguntar al asistente de búsqueda, y volver"
 
+#: src/components/clio/credential-location-row.tsx
+msgid "Ask your IT team to install a system credential store, or to change this policy."
+msgstr "Pide a tu equipo de TI que instale un almacén de credenciales del sistema o que cambie esta política."
+
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Ask your other assistant this, then paste its answer below."
 msgstr "Pregúntale esto a tu otro asistente y pega su respuesta abajo."
@@ -13884,6 +13888,10 @@ msgstr "Contacto"
 msgid "Contact {email}"
 msgstr "Contacto: {email}"
 
+#: src/components/clio/credential-location-row.tsx
+msgid "Contact {email} to install a system credential store, or to change this policy."
+msgstr "Contacta con {email} para instalar un almacén de credenciales del sistema o cambiar esta política."
+
 #: src/components/clio/settings-web-search.tsx
 msgid "Contact email"
 msgstr "Correo de contacto"
@@ -15713,6 +15721,10 @@ msgstr "Almacenamiento de credenciales"
 #: src/components/clio/credential-location-row.tsx
 msgid "Credential storage is blocked by your organization's policy"
 msgstr "El almacenamiento de credenciales está bloqueado por la política de tu organización"
+
+#: src/components/clio/settings-security.tsx
+msgid "Credential storage is blocked by your organization's policy."
+msgstr "La política de tu organización bloquea el almacenamiento de credenciales."
 
 #: src/components/clio/settings-security.tsx
 msgid "Credential storage status could not be loaded."
@@ -20864,6 +20876,10 @@ msgstr "Repositorio Git o carpeta del host"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "GitHub archive downloads used to install plugins and skills"
 msgstr "Descargas de archivos de GitHub usadas para instalar complementos y habilidades"
+
+#: src/lib/credential-location.ts
+msgid "GitHub CLI"
+msgstr "GitHub CLI"
 
 #: src/lib/managed-packages-preparation.ts
 msgid "GitHub command-line tool"
@@ -44792,6 +44808,10 @@ msgstr "El {noun} se carga cuando aparece al desplazarte."
 msgid "The {plugin} plugin"
 msgstr "El complemento {plugin}"
 
+#: src/lib/credential-location.ts
+msgid "The {variable} environment variable is ignored by your organization's policy."
+msgstr "La política de tu organización ignora la variable de entorno {variable}."
+
 #: src/lib/plugin-presentation.ts
 msgid "The {via} agent layer selects this plugin."
 msgstr "La capa de agente {via} selecciona este complemento."
@@ -49613,6 +49633,10 @@ msgstr "Desbloquear"
 #: src/components/clio/credential-location-row.tsx
 msgid "Unlock credential vault"
 msgstr "Desbloquear bóveda de credenciales"
+
+#: src/components/clio/settings-security.tsx
+msgid "Unlock the credential vault before migrating saved credentials."
+msgstr "Desbloquea la bóveda de credenciales antes de migrar las credenciales guardadas."
 
 #: src/lib/credential-location.ts
 msgid "Unlock the encrypted vault to read or save credentials."

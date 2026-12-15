@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useUnlockAuthVault } from '@/hooks/use-auth-posture';
+import { useEffectivePolicy } from '@/hooks/use-policy-telemetry';
 import {
   credentialLocationPhrase,
   credentialLocationTone,
@@ -16,7 +17,7 @@ import { cn } from '@/lib/utils';
 import { InfoTip } from './info-tip';
 import { DialogFrame } from './primitives/dialog-frame';
 import { StatusIndicator } from './primitives/status-indicator';
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 
 function unlockErrorMessage(error: unknown): string {
   const raw = error instanceof Error ? error.message : String(error ?? '');
@@ -132,14 +133,25 @@ export function VaultUnlockSheet({
  */
 export function PolicyBlockedCredentialNotice({
   detail,
+  contactEmail,
   className,
 }: {
   detail?: string;
+  contactEmail?: string | null;
   className?: string;
 }) {
+  const effectivePolicy = useEffectivePolicy();
+  const resolvedContact = (
+    contactEmail ??
+    effectivePolicy.data?.envelope?.profile?.contact_email ??
+    ''
+  ).trim();
   const reason =
     (detail && formatSecretStoreDetail(detail, 'policy_blocked')) ||
     defaultBackendExplanation('policy_blocked');
+  const nextStep = resolvedContact
+    ? t`Contact ${ph({ email: resolvedContact })} to install a system credential store, or to change this policy.`
+    : t`Ask your IT team to install a system credential store, or to change this policy.`;
   return (
     <div
       role="status"
@@ -150,9 +162,10 @@ export function PolicyBlockedCredentialNotice({
       )}
     >
       <ShieldAlertIcon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-destructive" />
-      <div className="min-w-0 space-y-0.5">
+      <div className="min-w-0 space-y-1">
         <p className="font-medium text-foreground">{t`Credential storage is blocked by your organization's policy`}</p>
         <p className="text-muted-foreground">{reason}</p>
+        <p className="text-muted-foreground">{nextStep}</p>
       </div>
     </div>
   );
@@ -191,10 +204,15 @@ export function CredentialLocationRow({
 
   const phrase = credentialLocationPhrase(location);
   const tone = credentialLocationTone(location);
+  const formattedDetail = formatSecretStoreDetail(location.detail, location.backend);
   const detailText =
-    formatSecretStoreDetail(location.detail, location.backend) ??
+    formattedDetail ??
+    (location.backend === 'environment' && location.scope
+      ? formatSecretStoreDetail(location.scope, 'environment')
+      : undefined) ??
     defaultBackendExplanation(location.backend);
   const isPolicyBlocked = location.backend === 'policy_blocked';
+  const showInlinePolicyDetail = !isPolicyBlocked && location.policy_locked && Boolean(formattedDetail);
   const showUnlock = location.locked && location.backend === 'encrypted_file';
 
   return (
@@ -236,6 +254,12 @@ export function CredentialLocationRow({
 
       {isPolicyBlocked && showPolicyNotice ? (
         <PolicyBlockedCredentialNotice detail={location.detail} />
+      ) : null}
+
+      {showInlinePolicyDetail ? (
+        <p data-slot="credential-policy-detail" className="text-xs text-muted-foreground">
+          {formattedDetail}
+        </p>
       ) : null}
 
       {unlockOpen ? (

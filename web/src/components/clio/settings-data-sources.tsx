@@ -147,7 +147,8 @@ export function DataSourceSettings() {
         (account.authenticated ||
           account.credential_location.locked ||
           account.credential_location.backend === 'policy_blocked' ||
-          account.credential_location.backend === 'environment'),
+          account.credential_location.backend === 'environment' ||
+          (account.credential_location.policy_locked && Boolean(account.credential_location.detail))),
     );
     const metaNode =
       showLocation && account.credential_location ? (
