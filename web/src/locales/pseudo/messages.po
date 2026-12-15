@@ -3180,10 +3180,6 @@ msgstr ""
 msgid "{label} has nothing to show yet"
 msgstr ""
 
-#: src/components/clio/policy-display-labels.ts
-msgid "{label} IDs"
-msgstr ""
-
 #: src/lib/a2ui/kernel-catalog.tsx
 msgid "{label} indeterminate"
 msgstr ""
@@ -6170,6 +6166,10 @@ msgstr ""
 msgid "About capture and profile identity"
 msgstr ""
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "About central server run tracking"
+msgstr ""
+
 #: src/components/clio/infrastructure-hosts.tsx
 msgid "About computers"
 msgstr ""
@@ -6214,14 +6214,6 @@ msgstr ""
 msgid "About evidence records"
 msgstr ""
 
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "About external telemetry receivers"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "About file lineage tracker"
-msgstr ""
-
 #: src/components/clio/globus-receiving-storage.tsx
 msgid "About Globus receiving storage"
 msgstr ""
@@ -6232,10 +6224,6 @@ msgstr ""
 
 #: src/components/clio/a2ui-region-capture.tsx
 msgid "About image attention"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "About institutional ID patterns"
 msgstr ""
 
 #: src/components/clio/settings-prompt-editor.tsx
@@ -6256,10 +6244,6 @@ msgstr ""
 
 #: src/components/clio/model-acquisition.tsx
 msgid "About model search"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "About offline buffer limit"
 msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
@@ -6290,20 +6274,16 @@ msgstr ""
 msgid "About provenance verification"
 msgstr ""
 
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "About release group"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "About remote workflow history limit"
-msgstr ""
-
 #: src/components/clio/settings-permissions-requests.tsx
 msgid "About requests"
 msgstr ""
 
 #: src/components/clio/source-review-panel.tsx
 msgid "About reviewed updates"
+msgstr ""
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "About run tracking"
 msgstr ""
 
 #: src/components/clio/managed-service-form.tsx
@@ -6316,6 +6296,10 @@ msgstr ""
 
 #: src/components/clio/host-storage-settings.tsx
 msgid "About storage locations"
+msgstr ""
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "About telemetry identity"
 msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
@@ -6346,10 +6330,6 @@ msgstr ""
 msgid "About unmapped attention content"
 msgstr ""
 
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "About workflow history store"
-msgstr ""
-
 #: src/components/clio/settings-profile.tsx
 #: src/lib/settings-search-rows.ts
 msgid "About you"
@@ -6366,10 +6346,6 @@ msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Academic disclosure footer"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Academic profile with summary-only operational metrics and institution-approved model providers."
 msgstr ""
 
 #: src/components/clio/memory-inbox.tsx
@@ -6771,10 +6747,6 @@ msgstr ""
 msgid "Add a remote server by URL"
 msgstr ""
 
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Add a short label and regular expression for each campus, employee, or grant ID format to strip before any bundle is shared."
-msgstr ""
-
 #: src/components/clio/machines/machine-report-view.tsx
 msgid "Add a title first"
 msgstr ""
@@ -6877,10 +6849,6 @@ msgstr ""
 
 #: src/components/clio/ssh-connection-route.tsx
 msgid "Add hop"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Add ID pattern"
 msgstr ""
 
 #: src/components/clio/ndp-nested-fields.tsx
@@ -7788,7 +7756,6 @@ msgid "Allow custom history backends"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
-#: src/components/clio/policy-wizard-dialog.tsx
 msgid "Allow external telemetry receivers"
 msgstr ""
 
@@ -7819,6 +7786,11 @@ msgstr ""
 
 #: src/components/clio/settings-notifications.tsx
 msgid "Allow notifications for this site in your browser settings."
+msgstr ""
+
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Allow only organization-managed hooks"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
@@ -7921,10 +7893,6 @@ msgstr ""
 
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Allowing…"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Allows sending OpenTelemetry (OTLP) data to endpoints outside your organization Hub."
 msgstr ""
 
 #: src/components/clio/settings-folders-model.ts
@@ -8859,6 +8827,10 @@ msgstr ""
 msgid "Ask for data"
 msgstr ""
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Ask people to label each workspace's sensitivity before using a model."
+msgstr ""
+
 #: src/components/clio/a2ui-time-series-fallback.tsx
 msgid "Ask the agent to redraw it to see it again."
 msgstr ""
@@ -9786,6 +9758,10 @@ msgstr ""
 msgid "Block"
 msgstr ""
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Block personal or workspace hook scripts and run only hooks deployed by IT."
+msgstr ""
+
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/flow-run-presentation.ts
 msgctxt "flow step state"
@@ -10110,10 +10086,6 @@ msgstr ""
 msgid "Budget"
 msgstr ""
 
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Buffer retention (days)"
-msgstr ""
-
 #: src/components/clio/latex-workspace.tsx
 #: src/components/clio/run-record.tsx
 msgid "Build"
@@ -10209,14 +10181,6 @@ msgstr ""
 
 #: src/lib/config-source-label.ts
 msgid "Built-in default"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Built-in file registry stored alongside each workspace; no external repository required."
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Built-in local history files on this computer with automatic cleanup; no external database required."
 msgstr ""
 
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
@@ -10344,10 +10308,6 @@ msgstr ""
 
 #: src/components/clio/a2ui-mesh-viewport.tsx
 msgid "Camera and color scale linked with other views"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Campus ID"
 msgstr ""
 
 #: src/components/clio/session-export-menu.tsx
@@ -10906,7 +10866,8 @@ msgid "Cells of {name}"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
-msgid "Central organization Hub with locked privacy redaction, sandbox execution, and approved model providers."
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Central server"
 msgstr ""
 
 #: src/widget-gallery-demos.ts
@@ -12614,10 +12575,6 @@ msgstr ""
 msgid "Collect"
 msgstr ""
 
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Collect product performance metrics"
-msgstr ""
-
 #: src/components/clio/tool-result-presentation.tsx
 msgid "Collected child output"
 msgstr ""
@@ -12644,10 +12601,6 @@ msgstr ""
 
 #: src/components/clio/settings-data-sources.tsx
 msgid "Collections and transfers through Globus"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Collector and safety rules"
 msgstr ""
 
 #: src/components/clio/a2ui-mesh-viewport.tsx
@@ -12844,7 +12797,6 @@ msgid "Commit ID"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
-#: src/components/clio/policy-wizard-dialog.tsx
 msgid "Common Metadata Framework (CMF)"
 msgstr ""
 
@@ -13142,10 +13094,6 @@ msgstr ""
 
 #: src/components/clio/managed-services.tsx
 msgid "Computer details"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Computer Science"
 msgstr ""
 
 #: src/lib/model-capability-tags.ts
@@ -14107,10 +14055,6 @@ msgstr ""
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/widget-gallery-demos.ts
 msgid "Controls"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Controls which computers receive this policy first, such as an early test or pilot group before everyone (technical key: rollout.ring_required)."
 msgstr ""
 
 #: src/components/clio/settings-security.tsx
@@ -15975,6 +15919,10 @@ msgstr ""
 msgid "Data types and identity"
 msgstr ""
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Data types to send"
+msgstr ""
+
 #: src/lib/health-integration-title.ts
 msgid "Data upgrades"
 msgstr ""
@@ -16194,10 +16142,6 @@ msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Default workspace classification"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Default workspace data classification"
 msgstr ""
 
 #: src/components/clio/github-revision-picker.tsx
@@ -16494,7 +16438,7 @@ msgid "Department"
 msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
-msgid "Department or organization unit"
+msgid "Department or team"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
@@ -18388,10 +18332,6 @@ msgid "Enter your vault passphrase."
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
-msgid "Enterprise"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
 msgid "Enterprise and academic seat-backed models via GitHub authentication."
 msgstr ""
 
@@ -20000,11 +19940,6 @@ msgstr ""
 msgid "Flow: {state} — {progress}"
 msgstr ""
 
-#: src/components/clio/policy-display-labels.ts
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Flowcept"
-msgstr ""
-
 #: src/components/clio/agent-package-items.ts
 #: src/components/clio/agent-plugin-tree.tsx
 #: src/components/clio/catalog-tool-bundles.ts
@@ -20673,7 +20608,6 @@ msgid "Full copy. {agent} works on its own copy, and your originals stay untouch
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
-#: src/components/clio/policy-wizard-dialog.tsx
 msgid "Full history"
 msgstr ""
 
@@ -21476,10 +21410,6 @@ msgstr ""
 msgid "History"
 msgstr ""
 
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "History & Telemetry"
-msgstr ""
-
 #: src/components/clio/conversation-fork-checkpoint.tsx
 msgid "History above was copied. Continue independently below."
 msgstr ""
@@ -21506,10 +21436,6 @@ msgstr ""
 
 #: src/components/clio/task-activity-row.tsx
 msgid "History recording is unconfirmed. Check the task before retrying."
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "History retention (days)"
 msgstr ""
 
 #. A key cap: keep the key held down
@@ -21661,10 +21587,6 @@ msgstr ""
 msgid "How much of the conversation this model is given each turn. This model's provider sets it, so it can't be changed here."
 msgstr ""
 
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "How should generated files and datasets be tracked?"
-msgstr ""
-
 #: src/components/clio/settings-connection.tsx
 msgid "How the app reaches the agent. Set by where the app runs: Direct in a browser, Bridge in the desktop app, SSH for an Infrastructure route."
 msgstr ""
@@ -21770,18 +21692,6 @@ msgstr ""
 
 #: src/lib/a2ui/kernel-catalog-icon.tsx
 msgid "Icon: {rawName}"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "ID pattern label"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "ID regular expression"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "ID-[0-9]{6}"
 msgstr ""
 
 #: src/components/clio/settings-access-rule-row.tsx
@@ -22198,10 +22108,6 @@ msgstr ""
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Include a letter or number in the extension name"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Include academic AI disclosure footer"
 msgstr ""
 
 #: src/components/clio/a2ui-profile-stack.tsx
@@ -22971,18 +22877,6 @@ msgstr ""
 msgid "Instance name"
 msgstr ""
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Institutional ID patterns"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Institutional ID patterns to remove"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "institutional IDs"
-msgstr ""
-
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "Instruction"
 msgstr ""
@@ -23697,10 +23591,6 @@ msgstr ""
 msgid "Keep a separate transcript file alongside conversation storage. Existing files are retained."
 msgstr ""
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Keep all history and files on this computer, with operational telemetry turned off."
-msgstr ""
-
 #: src/components/clio/agent-tab-run-settings.tsx
 #: src/components/clio/composer-behavior-controls.tsx
 #: src/components/clio/plan-decision-controls.tsx
@@ -23775,6 +23665,10 @@ msgstr ""
 
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Keep source resource"
+msgstr ""
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Keep step-by-step run history on each computer with automatic cleanup; no central server required."
 msgstr ""
 
 #: src/components/clio/diff-canvas-view.tsx
@@ -25362,10 +25256,6 @@ msgstr ""
 msgid "local folder paths"
 msgstr ""
 
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Local history limit (MB)"
-msgstr ""
-
 #: src/components/clio/infrastructure-hosts.tsx
 msgid "Local is the connected {agent} computer. Other computers run services for this agent through Desktop SSH. Adding one does not switch your agent connection."
 msgstr ""
@@ -25744,6 +25634,7 @@ msgstr ""
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/policy-lock-badge.tsx
+#: src/components/clio/policy-wizard-dialog.tsx
 msgid "Managed by {org}"
 msgstr ""
 
@@ -25963,10 +25854,6 @@ msgstr ""
 
 #: src/components/clio/workbench.tsx
 msgid "Maximize canvas"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Maximum disk space reserved for unsent OpenTelemetry (OTLP) batches."
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
@@ -26878,10 +26765,13 @@ msgstr ""
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/infrastructure-topology.tsx
 #: src/components/clio/model-storage-locations.tsx
-#: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/settings-models.tsx
 #: src/lib/application-destinations.ts
 msgid "Models"
+msgstr ""
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Models & Safety"
 msgstr ""
 
 #: src/components/clio/infrastructure-overview.tsx
@@ -27305,6 +27195,10 @@ msgstr ""
 msgid "Named in the prompt; the agent loads their details with a tool search before using them."
 msgstr ""
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Named person"
+msgstr ""
+
 #: src/components/clio/a2ui-surface.tsx
 msgid "Namespace"
 msgstr ""
@@ -27312,10 +27206,6 @@ msgstr ""
 #: src/components/clio/ndp-source-picker.tsx
 #: src/components/clio/permission-operation-details.tsx
 msgid "National Data Platform"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "National laboratory"
 msgstr ""
 
 #: src/components/clio/service-installation-method.tsx
@@ -28170,10 +28060,6 @@ msgstr ""
 
 #: src/components/clio/desktop-folder-upload.tsx
 msgid "No custody receipt was returned for {path}"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "No custom ID patterns configured. Add one to strip organization-specific identifiers automatically."
 msgstr ""
 
 #: src/lib/search-source-text.ts
@@ -30290,7 +30176,6 @@ msgid "Off"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
-#: src/components/clio/policy-wizard-dialog.tsx
 msgid "Off (this computer only)"
 msgstr ""
 
@@ -30372,10 +30257,6 @@ msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Offline buffer limit"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Offline buffer limit (MB)"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
@@ -31592,10 +31473,6 @@ msgstr ""
 msgid "OpenSSH disconnected from {host}."
 msgstr ""
 
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "OpenTelemetry (OTLP) receiver URL or organization Hub address."
-msgstr ""
-
 #: src/lib/plugin-presentation.ts
 msgid "Operating guidelines"
 msgstr ""
@@ -31612,12 +31489,12 @@ msgstr ""
 msgid "Operation"
 msgstr ""
 
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Operational signals"
-msgstr ""
-
 #: src/components/clio/policy-display-labels.ts
 msgid "Operational telemetry"
+msgstr ""
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Operational telemetry (summary data only)"
 msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
@@ -31744,8 +31621,11 @@ msgstr ""
 
 #: src/components/clio/model-picker-anchors.tsx
 #: src/components/clio/ndp-workflow-form.tsx
-#: src/components/clio/policy-wizard-dialog.tsx
 msgid "Organization"
+msgstr ""
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Organization & Telemetry"
 msgstr ""
 
 #: src/components/clio/ndp-organization-filter.tsx
@@ -32511,6 +32391,10 @@ msgstr ""
 msgid "People"
 msgstr ""
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "People are counted under their team, not by name."
+msgstr ""
+
 #: src/components/clio/settings-tools-group-row.tsx
 msgid "Per tool"
 msgstr ""
@@ -33158,10 +33042,6 @@ msgstr ""
 msgid "Policy deployment pack compiled."
 msgstr ""
 
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Policy name"
-msgstr ""
-
 #: src/components/clio/policy-display-labels.ts
 msgid "Policy setting: {key}"
 msgstr ""
@@ -33237,10 +33117,6 @@ msgstr ""
 
 #: src/components/clio/school/stages/side-panel-stage.tsx
 msgid "Practice side panel"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Preconfigured organization policy."
 msgstr ""
 
 #: src/components/clio/memory-presentation.ts
@@ -33632,7 +33508,6 @@ msgid "Privacy level"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
-#: src/components/clio/policy-wizard-dialog.tsx
 msgid "Privacy-cleaned history"
 msgstr ""
 
@@ -33912,10 +33787,6 @@ msgstr ""
 
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Prompts, replies, source code, file contents, and personal file paths are stripped and never leave this computer. Only summary operational counts and timings (cost, tokens, cache hits, latency, and error counts) can be sent."
-msgstr ""
-
-#: src/components/clio/infrastructure-telemetry.tsx
-msgid "Prompts, replies, source code, file contents, personal file paths, and {orgIdPatternCount, plural, one {# organization ID pattern} other {# organization ID patterns}} are stripped and never leave this computer. Only summary operational counts and timings (cost, tokens, cache hits, latency, and error counts) can be sent."
 msgstr ""
 
 #: src/components/clio/tool-invocation.tsx
@@ -35299,10 +35170,6 @@ msgid "received your answer"
 msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
-msgid "Receiver & Privacy"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
 msgid "Receiver reachable (Hub mode disabled)"
 msgstr ""
 
@@ -35930,7 +35797,6 @@ msgid "Release"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
-#: src/components/clio/policy-wizard-dialog.tsx
 msgid "Release group"
 msgstr ""
 
@@ -36168,7 +36034,6 @@ msgid "Remote tools ready"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
-#: src/components/clio/policy-wizard-dialog.tsx
 msgid "Remote workflow history limit"
 msgstr ""
 
@@ -36355,14 +36220,6 @@ msgstr ""
 
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 msgid "Remove host"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Remove ID pattern"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Remove institutional IDs"
 msgstr ""
 
 #: src/components/clio/ndp-nested-fields.tsx
@@ -37043,12 +36900,19 @@ msgstr ""
 msgid "Require approved providers"
 msgstr ""
 
-#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/policy-wizard-dialog.tsx
-msgid "Require sandbox execution"
+msgid "Require data classification"
 msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
+msgid "Require sandbox"
+msgstr ""
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Require sandbox execution"
+msgstr ""
+
+#: src/components/clio/policy-display-labels.ts
 msgid "Require workspace data classification"
 msgstr ""
 
@@ -37115,7 +36979,7 @@ msgid "Rerankers can't hold a conversation."
 msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
-msgid "Research Computing Policy"
+msgid "Research Computing"
 msgstr ""
 
 #: src/components/clio/science-log-filter-bar.tsx
@@ -37540,10 +37404,6 @@ msgstr ""
 
 #: src/components/clio/local-setup-status.tsx
 msgid "Restoring your local workspace"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Restrict hooks to organization-managed hooks only"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
@@ -38284,6 +38144,10 @@ msgstr ""
 msgid "Run Command Prompt"
 msgstr ""
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Run commands inside the operating-system sandbox so files outside the workspace stay protected."
+msgstr ""
+
 #: src/components/clio/composer-run-announcer.tsx
 msgid "Run failed"
 msgstr ""
@@ -38372,6 +38236,10 @@ msgstr ""
 #: src/components/clio/tool-technical-details.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Run time"
+msgstr ""
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Run tracking"
 msgstr ""
 
 #: src/components/clio/memory-creation-log.tsx
@@ -38747,6 +38615,10 @@ msgstr ""
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Safely parsing XML inside Office documents will stop working."
+msgstr ""
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Safety and workspace rules"
 msgstr ""
 
 #: src/components/clio/settings-access-rule-model.ts
@@ -39977,7 +39849,6 @@ msgid "Searching…"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
-#: src/components/clio/policy-wizard-dialog.tsx
 msgid "Seat identity mode"
 msgstr ""
 
@@ -40435,10 +40306,6 @@ msgstr ""
 msgid "Send failed"
 msgstr ""
 
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Send file and dataset lineage to an institutional CMF repository."
-msgstr ""
-
 #: src/components/clio/tool-operation-contract.ts
 msgid "Send message"
 msgstr ""
@@ -40462,6 +40329,10 @@ msgstr ""
 #: src/components/clio/question-choice-card.tsx
 #: src/components/clio/question-interaction-forms.tsx
 msgid "Send response"
+msgstr ""
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Send run history to a shared organization server, with local buffering until storage is confirmed."
 msgstr ""
 
 #: src/lib/school/tutorials/basics.ts
@@ -40605,7 +40476,7 @@ msgid "Separate browser"
 msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
-msgid "Separate from workflow history (OpenTelemetry / OTLP, capped at metadata): tracks cost, tokens, cache hits, latency, and error counts. Prompts and code are never sent."
+msgid "Separate from run tracking (OpenTelemetry / OTLP, capped at metadata): tracks cost, tokens, cache hits, latency, and error counts. Prompts and code are never sent."
 msgstr ""
 
 #: src/components/clio/ndp-workflow-form.tsx
@@ -41159,10 +41030,6 @@ msgstr ""
 
 #: src/components/clio/model-inventory-row.tsx
 msgid "Shared cache, managed outside {agent}"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Shared Flowcept database with local buffering until storage is confirmed."
 msgstr ""
 
 #: src/components/clio/agent-packages.tsx
@@ -42875,10 +42742,6 @@ msgstr ""
 msgid "Start flow"
 msgstr ""
 
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Start from"
-msgstr ""
-
 #: src/components/clio/tool-operation-contract.ts
 msgid "Start goal"
 msgstr ""
@@ -43747,10 +43610,6 @@ msgstr ""
 msgid "Strict"
 msgstr ""
 
-#: src/components/clio/policy-display-labels.ts
-msgid "Strict sandbox isolation and local-only data rules for restricted research facilities."
-msgstr ""
-
 #: src/lib/shortcuts/catalog.ts
 msgid "Strip icon by position"
 msgstr ""
@@ -44038,7 +43897,6 @@ msgid "Summary"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
-#: src/components/clio/policy-wizard-dialog.tsx
 msgid "Summary metrics only"
 msgstr ""
 
@@ -44457,6 +44315,10 @@ msgstr ""
 msgid "Tasks and processes"
 msgstr ""
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Team only"
+msgstr ""
+
 #: src/components/clio/a2ui-surface.tsx
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/artifact-lineage-view.tsx
@@ -44522,15 +44384,11 @@ msgid "Technical details: <0>{0}</0>"
 msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
-msgid "Technical key: provenance.agentic.max_remote_tier. Caps how much workflow history can leave this computer."
+msgid "Technical key: provenance.agentic.store. Records step-by-step agent runs and tool calls. Choose one destination exclusively."
 msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
-msgid "Technical key: provenance.agentic.store. Records step-by-step agent actions and tool calls. Choose one store exclusively."
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Technical key: provenance.artifacts.provider. Tracks dataset lineage, generated files, and model outputs. Choose one provider exclusively."
+msgid "Technical key: telemetry.identity_mode. Controls whether usage batches are grouped by team or linked to a named person."
 msgstr ""
 
 #: src/components/clio/infrastructure-overview.tsx
@@ -44560,15 +44418,12 @@ msgid "Telemetry is off; nothing waiting to send."
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
 msgid "Telemetry receiver address"
 msgstr ""
 
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Telemetry receiver address, data types accepted by this Hub, and privacy-cleaned support bundles submitted by enrolled computers."
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Telemetry receiver or Hub address"
 msgstr ""
 
 #: src/components/clio/infrastructure-telemetry.tsx
@@ -48820,7 +48675,7 @@ msgid "Traces"
 msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
-msgid "Traces were turned off automatically because Flowcept already records workflow steps. Unsent local batches stay on disk until Flowcept confirms storage."
+msgid "Traces were turned off automatically because the central server already records run steps. Unsent local batches stay on disk until storage is confirmed."
 msgstr ""
 
 #: src/components/clio/science-log-tab.tsx
@@ -49493,10 +49348,6 @@ msgstr ""
 
 #: src/components/clio/a2ui-mesh-view-state.ts
 msgid "units {unit}"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "University"
 msgstr ""
 
 #: src/components/clio/observability-provenance.tsx
@@ -50525,6 +50376,10 @@ msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Uses background model calls, which count toward model usage. Models are set in Fleet."
+msgstr ""
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Uses Flowcept to store run records on a central server with local buffering until storage is confirmed."
 msgstr ""
 
 #: src/components/clio/plugin-tool-settings-text.ts
@@ -51723,11 +51578,7 @@ msgid "where it was proposed"
 msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
-msgid "Where should operational telemetry be sent, and how much should be kept locally?"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Where should workflow history be stored?"
+msgid "Where should run tracking be stored?"
 msgstr ""
 
 #: src/components/clio/settings-connection.tsx
@@ -51767,7 +51618,7 @@ msgid "Which installed plugins and connectors can be suggested when a conversati
 msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
-msgid "Which model providers are approved for your institution?"
+msgid "Which model providers are approved for your organization?"
 msgstr ""
 
 #: src/components/clio/attention-center.tsx
@@ -51777,6 +51628,10 @@ msgstr ""
 #: src/components/clio/settings-folders-dialogs.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Who"
+msgstr ""
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Who is identified in telemetry?"
 msgstr ""
 
 #: src/components/clio/infrastructure-telemetry.tsx
@@ -52691,6 +52546,14 @@ msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
 msgid "your organization"
+msgstr ""
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Your organization can see which person sent each batch."
+msgstr ""
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Your organization's OpenTelemetry (OTLP) collector or Hub URL (technical key: telemetry.collector_url)."
 msgstr ""
 
 #: src/lib/credential-location.ts

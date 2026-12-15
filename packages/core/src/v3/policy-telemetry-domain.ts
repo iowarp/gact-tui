@@ -44,12 +44,11 @@ export const effectivePolicyResponseSchema = z.object({
 
 export type EffectivePolicyResponse = z.infer<typeof effectivePolicyResponseSchema>;
 
-export const policyPresetsResponseSchema = z.object({
-  presets: z.array(z.custom<PolicyProfile>()),
-  count: z.number().int().nonnegative(),
+export const policyTemplateResponseSchema = z.object({
+  template: z.custom<PolicyProfile>(),
 });
 
-export type PolicyPresetsResponse = z.infer<typeof policyPresetsResponseSchema>;
+export type PolicyTemplateResponse = z.infer<typeof policyTemplateResponseSchema>;
 
 export const compiledPolicyBundleSchema = z.object({
   envelope: z.custom<PolicyEnvelope>(),
@@ -72,7 +71,6 @@ export interface WirePreviewRequest {
   status?: string;
   summary?: string;
   payload?: Record<string, unknown>;
-  org_id_patterns?: string[];
 }
 
 export const wirePreviewComparisonSchema = z.custom<WirePreviewComparison>(
