@@ -20,7 +20,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { RefreshIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
 import { brand } from '@brand';
-import { ph, plural, t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 import { INFRA_WRAPPED_TEXT, InfraList, InfraRow, type InfraStatus } from './infrastructure-row';
 import { InfraTabActions } from './infrastructure-tab-actions';
 import {
@@ -153,7 +153,6 @@ export function InfrastructureTelemetry() {
   const hasFailures = Boolean(lastError) || failedBatches > 0;
   const telemetryLockEntry =
     policy?.effective?.['telemetry.enabled'] ?? policy?.effective?.['telemetry.collector_url'];
-  const orgIdPatternCount = profile?.privacy?.org_id_patterns?.length ?? 0;
 
   const sendStatus: InfraStatus = hasFailures
     ? { tone: 'error', label: t`Send failed` }
@@ -308,11 +307,7 @@ export function InfrastructureTelemetry() {
         />
 
         <InfraRow
-          description={
-            orgIdPatternCount > 0
-              ? t`Prompts, replies, source code, file contents, personal file paths, and ${plural(orgIdPatternCount, { one: '# organization ID pattern', other: '# organization ID patterns' })} are stripped and never leave this computer. Only summary operational counts and timings (cost, tokens, cache hits, latency, and error counts) can be sent.`
-              : t`Prompts, replies, source code, file contents, and personal file paths are stripped and never leave this computer. Only summary operational counts and timings (cost, tokens, cache hits, latency, and error counts) can be sent.`
-          }
+          description={t`Prompts, replies, source code, file contents, and personal file paths are stripped and never leave this computer. Only summary operational counts and timings (cost, tokens, cache hits, latency, and error counts) can be sent.`}
           icon={<ShieldCheckIcon />}
           status={{ tone: 'success', label: t`Summary only` }}
           title={t`What is stripped`}

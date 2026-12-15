@@ -24,12 +24,12 @@ export function useEffectivePolicy() {
   });
 }
 
-export function usePolicyPresets() {
+export function usePolicyTemplate() {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
   return useQuery({
-    queryKey: queryKeys.key('policy-presets', connectionScope(settings)),
-    queryFn: ({ signal }) => repository.policyPresets(signal),
+    queryKey: queryKeys.key('policy-template', connectionScope(settings)),
+    queryFn: ({ signal }) => repository.policyTemplate(signal),
     staleTime: 60_000,
     retry: false,
   });

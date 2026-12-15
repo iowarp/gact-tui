@@ -5,7 +5,7 @@ import {
   orgCaseReportReceiptSchema,
   orgPolicyResponseSchema,
   otelHealthResponseSchema,
-  policyPresetsResponseSchema,
+  policyTemplateResponseSchema,
   provenancePruneResultSchema,
   telemetryRuntimeStatusSchema,
   telemetrySpoolFlushResultSchema,
@@ -16,8 +16,8 @@ import {
   type OrgCaseReportReceipt,
   type OrgPolicyResponse,
   type OtelHealthResponse,
-  type PolicyPresetsResponse,
   type PolicyProfile,
+  type PolicyTemplateResponse,
   type ProvenancePruneResult,
   type TelemetryRuntimeStatus,
   type TelemetrySpoolFlushResult,
@@ -40,11 +40,11 @@ export class PolicyTelemetryRepository extends RuntimePackagesRepository {
     });
   }
 
-  public policyPresets(signal?: AbortSignal): Promise<PolicyPresetsResponse> {
+  public policyTemplate(signal?: AbortSignal): Promise<PolicyTemplateResponse> {
     return this.transport.request({
       method: 'GET',
-      path: '/v1/policy/presets',
-      decode: (value) => policyPresetsResponseSchema.parse(value),
+      path: '/v1/policy/template',
+      decode: (value) => policyTemplateResponseSchema.parse(value),
       signal,
     });
   }
