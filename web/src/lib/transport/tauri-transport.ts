@@ -187,12 +187,16 @@ export class TauriClioTransport implements ClioTransport {
       if (message.kind === 'event' && message.data !== undefined) {
         try {
           const data = JSON.parse(message.data) as unknown;
+          const record =
+            data && typeof data === 'object'
+              ? (data as { type?: unknown; kind?: unknown })
+              : undefined;
           const eventName =
-            data &&
-            typeof data === 'object' &&
-            typeof (data as { type?: unknown }).type === 'string'
-              ? (data as { type: string }).type
-              : '';
+            typeof record?.type === 'string'
+              ? record.type
+              : typeof record?.kind === 'string'
+                ? record.kind
+                : '';
           if (!eventName) throw new Error('Native SSE frame has no event type');
           queued.push({
             cursor: message.id ?? '',
@@ -332,7 +336,14 @@ function decodeErrorBody(body: string): {
   retryAfterS?: unknown;
 } {
   try {
-    type Envelope = { error?: unknown; message?: unknown; details?: unknown; retry_after_s?: unknown };
+    type Envelope = {
+      error?: unknown;
+      code?: unknown;
+      message?: unknown;
+      details?: unknown;
+      detail?: unknown;
+      retry_after_s?: unknown;
+    };
     const value = JSON.parse(body) as {
       detail?: string | { error?: Envelope } | null;
       error?: Envelope;
@@ -344,9 +355,14 @@ function decodeErrorBody(body: string): {
       (value.detail && typeof value.detail === 'object' ? value.detail.error : undefined);
     if (!envelope || typeof envelope !== 'object') return {};
     return {
-      code: typeof envelope.error === 'string' ? envelope.error : undefined,
+      code:
+        typeof envelope.error === 'string'
+          ? envelope.error
+          : typeof envelope.code === 'string'
+            ? envelope.code
+            : undefined,
       message: typeof envelope.message === 'string' ? envelope.message : undefined,
-      details: envelope.details,
+      details: envelope.details ?? envelope.detail,
       retryAfterS: envelope.retry_after_s,
     };
   } catch {

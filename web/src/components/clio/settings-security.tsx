@@ -17,6 +17,7 @@ import {
   CredentialLocationRow,
   PolicyBlockedCredentialNotice,
 } from './credential-location-row';
+import { AuthGrantsSection } from './auth-grants-panel';
 import { organizationDisplayName } from './policy-display-labels';
 import { PolicyLockBadge } from './policy-lock-badge';
 import { StateView } from './primitives/state-view';
@@ -213,6 +214,8 @@ export function SecuritySettings() {
               </span>
             </SettingsRow>
           ) : null}
+
+          <AuthGrantsSection showPolicyRows />
 
           <SettingsGroupLabel className="mt-6">{t`Maintenance`}</SettingsGroupLabel>
 

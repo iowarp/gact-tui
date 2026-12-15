@@ -23,6 +23,7 @@ import { MoreIcon } from '@/lib/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ConnectedAccountSignIn } from './connected-source-auth';
+import { AuthGrantsSection } from './auth-grants-panel';
 import {
   CredentialLocationRow,
   RevocationOutcomeNotice,
@@ -261,6 +262,7 @@ export function DataSourceSettings() {
           />
         )}
       </ItemList>
+      <AuthGrantsSection hideWhenUnsupported showPolicyRows={false} />
     </div>
   );
 
