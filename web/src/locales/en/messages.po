@@ -8267,10 +8267,6 @@ msgstr "Another marketplace action is running"
 msgid "Another plugin needs this plugin. Removing it also removes what needs it."
 msgstr "Another plugin needs this plugin. Removing it also removes what needs it."
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Another remote site…"
-msgstr "Another remote site…"
-
 #: src/lib/mcp-preparation.ts
 msgid "Another server’s installation held up this one for too long."
 msgstr "Another server’s installation held up this one for too long."
@@ -11887,10 +11883,6 @@ msgstr "Choose a provider first."
 msgid "Choose a provider to bring its files or datasets into this workspace."
 msgstr "Choose a provider to bring its files or datasets into this workspace."
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Choose a remote site"
-msgstr "Choose a remote site"
-
 #. placeholder {0}: model.repository
 #: src/components/clio/managed-service-inventory.tsx
 msgid "Choose a runtime for <0>{0}</0>. Model files stay on {hostLabel}."
@@ -12659,10 +12651,6 @@ msgstr "Cluster {name}"
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Cluster jobs"
 msgstr "Cluster jobs"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "cluster.example.org"
-msgstr "cluster.example.org"
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Clusters"
@@ -29173,6 +29161,14 @@ msgstr "No release to compare with."
 msgid "No remote MCP servers yet."
 msgstr "No remote MCP servers yet."
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "No remote site connected"
+msgstr "No remote site connected"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "No remote sites are connected right now. Connect a site through your relay first."
+msgstr "No remote sites are connected right now. Connect a site through your relay first."
+
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "No replies yet."
 msgstr "No replies yet."
@@ -39811,7 +39807,6 @@ msgstr "Scientific surrogate"
 msgid "Scientific surrogates can't hold a conversation."
 msgstr "Scientific surrogates can't hold a conversation."
 
-#: src/components/clio/auth-grants-panel.tsx
 #: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Scope"

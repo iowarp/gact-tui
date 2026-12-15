@@ -8268,10 +8268,6 @@ msgstr "Hay otra acción del catálogo en curso"
 msgid "Another plugin needs this plugin. Removing it also removes what needs it."
 msgstr "Otro complemento necesita este complemento. Quitarlo también quita lo que lo necesita."
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Another remote site…"
-msgstr "Otro sitio remoto…"
-
 #: src/lib/mcp-preparation.ts
 msgid "Another server’s installation held up this one for too long."
 msgstr "La instalación de otro servidor retrasó esta durante demasiado tiempo."
@@ -11888,10 +11884,6 @@ msgstr "Elige primero un proveedor."
 msgid "Choose a provider to bring its files or datasets into this workspace."
 msgstr "Elige un proveedor para traer sus archivos o conjuntos de datos a este espacio de trabajo."
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Choose a remote site"
-msgstr "Elige un sitio remoto"
-
 #. placeholder {0}: model.repository
 #: src/components/clio/managed-service-inventory.tsx
 msgid "Choose a runtime for <0>{0}</0>. Model files stay on {hostLabel}."
@@ -12660,10 +12652,6 @@ msgstr "Clúster {name}"
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Cluster jobs"
 msgstr "Trabajos del clúster"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "cluster.example.org"
-msgstr "cluster.example.org"
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Clusters"
@@ -29174,6 +29162,14 @@ msgstr "No hay ninguna versión con la que comparar."
 msgid "No remote MCP servers yet."
 msgstr "Aún no hay servidores MCP remotos."
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "No remote site connected"
+msgstr "Ningún sitio remoto conectado"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "No remote sites are connected right now. Connect a site through your relay first."
+msgstr "No hay sitios remotos conectados en este momento. Conecta primero un sitio mediante tu relé."
+
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "No replies yet."
 msgstr "Todavía no hay respuestas."
@@ -39812,7 +39808,6 @@ msgstr "Sustituto científico"
 msgid "Scientific surrogates can't hold a conversation."
 msgstr "Los sustitutos científicos no pueden mantener una conversación."
 
-#: src/components/clio/auth-grants-panel.tsx
 #: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Scope"

@@ -8268,10 +8268,6 @@ msgstr "別のマーケットプレイス操作が実行中です"
 msgid "Another plugin needs this plugin. Removing it also removes what needs it."
 msgstr "別のプラグインがこのプラグインを必要としています。削除すると、これを必要とするものも削除されます。"
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Another remote site…"
-msgstr "別のリモートサイト…"
-
 #: src/lib/mcp-preparation.ts
 msgid "Another server’s installation held up this one for too long."
 msgstr "別のサーバーのインストールにより、このサーバーが長時間待たされました。"
@@ -11888,10 +11884,6 @@ msgstr "先にプロバイダーを選択してください。"
 msgid "Choose a provider to bring its files or datasets into this workspace."
 msgstr "プロバイダーを選択して、そのファイルやデータセットをこのワークスペースに取り込みます。"
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Choose a remote site"
-msgstr "リモートサイトを選択"
-
 #. placeholder {0}: model.repository
 #: src/components/clio/managed-service-inventory.tsx
 msgid "Choose a runtime for <0>{0}</0>. Model files stay on {hostLabel}."
@@ -12660,10 +12652,6 @@ msgstr "クラスター {name}"
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Cluster jobs"
 msgstr "クラスターのジョブ"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "cluster.example.org"
-msgstr "cluster.example.org"
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Clusters"
@@ -29174,6 +29162,14 @@ msgstr "比較するリリースがありません。"
 msgid "No remote MCP servers yet."
 msgstr "リモートMCPサーバーはまだありません。"
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "No remote site connected"
+msgstr "リモートサイトが接続されていません"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "No remote sites are connected right now. Connect a site through your relay first."
+msgstr "現在接続されているリモートサイトはありません。まずリレー経由でサイトを接続してください。"
+
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "No replies yet."
 msgstr "まだ返信はありません。"
@@ -39812,7 +39808,6 @@ msgstr "科学サロゲート"
 msgid "Scientific surrogates can't hold a conversation."
 msgstr "科学サロゲートは会話できません。"
 
-#: src/components/clio/auth-grants-panel.tsx
 #: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Scope"

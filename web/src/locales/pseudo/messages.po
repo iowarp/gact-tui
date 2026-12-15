@@ -8260,10 +8260,6 @@ msgstr ""
 msgid "Another plugin needs this plugin. Removing it also removes what needs it."
 msgstr ""
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Another remote site…"
-msgstr ""
-
 #: src/lib/mcp-preparation.ts
 msgid "Another server’s installation held up this one for too long."
 msgstr ""
@@ -11880,10 +11876,6 @@ msgstr ""
 msgid "Choose a provider to bring its files or datasets into this workspace."
 msgstr ""
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Choose a remote site"
-msgstr ""
-
 #. placeholder {0}: model.repository
 #: src/components/clio/managed-service-inventory.tsx
 msgid "Choose a runtime for <0>{0}</0>. Model files stay on {hostLabel}."
@@ -12651,10 +12643,6 @@ msgstr ""
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Cluster jobs"
-msgstr ""
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "cluster.example.org"
 msgstr ""
 
 #: src/components/clio/infrastructure-overview-sections.tsx
@@ -29157,6 +29145,14 @@ msgstr ""
 msgid "No remote MCP servers yet."
 msgstr ""
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "No remote site connected"
+msgstr ""
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "No remote sites are connected right now. Connect a site through your relay first."
+msgstr ""
+
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "No replies yet."
 msgstr ""
@@ -39795,7 +39791,6 @@ msgstr ""
 msgid "Scientific surrogates can't hold a conversation."
 msgstr ""
 
-#: src/components/clio/auth-grants-panel.tsx
 #: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Scope"

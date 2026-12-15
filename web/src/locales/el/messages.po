@@ -8268,10 +8268,6 @@ msgstr "Εκτελείται άλλη ενέργεια αγοράς"
 msgid "Another plugin needs this plugin. Removing it also removes what needs it."
 msgstr "Ένα άλλο πρόσθετο χρειάζεται αυτό το πρόσθετο. Η αφαίρεσή του αφαιρεί επίσης ό,τι το χρειάζεται."
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Another remote site…"
-msgstr "Άλλος απομακρυσμένος ιστότοπος…"
-
 #: src/lib/mcp-preparation.ts
 msgid "Another server’s installation held up this one for too long."
 msgstr "Η εγκατάσταση άλλου διακομιστή καθυστέρησε αυτόν για πολύ μεγάλο διάστημα."
@@ -11888,10 +11884,6 @@ msgstr "Επιλέξτε πρώτα πάροχο."
 msgid "Choose a provider to bring its files or datasets into this workspace."
 msgstr "Επιλέξτε έναν πάροχο για να φέρετε τα αρχεία ή τα σύνολα δεδομένων του σε αυτόν τον χώρο εργασίας."
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Choose a remote site"
-msgstr "Επιλέξτε απομακρυσμένο ιστότοπο"
-
 #. placeholder {0}: model.repository
 #: src/components/clio/managed-service-inventory.tsx
 msgid "Choose a runtime for <0>{0}</0>. Model files stay on {hostLabel}."
@@ -12660,10 +12652,6 @@ msgstr "Συστοιχία {name}"
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Cluster jobs"
 msgstr "Εργασίες συστοιχίας"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "cluster.example.org"
-msgstr "cluster.example.org"
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Clusters"
@@ -29174,6 +29162,14 @@ msgstr "Δεν υπάρχει έκδοση για σύγκριση."
 msgid "No remote MCP servers yet."
 msgstr "Δεν υπάρχουν ακόμη απομακρυσμένοι διακομιστές MCP."
 
+#: src/components/clio/auth-grants-panel.tsx
+msgid "No remote site connected"
+msgstr "Δεν έχει συνδεθεί απομακρυσμένος ιστότοπος"
+
+#: src/components/clio/auth-grants-panel.tsx
+msgid "No remote sites are connected right now. Connect a site through your relay first."
+msgstr "Δεν υπάρχουν συνδεδεμένοι απομακρυσμένοι ιστότοποι αυτή τη στιγμή. Συνδέστε πρώτα έναν ιστότοπο μέσω της αναμετάδοσης."
+
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "No replies yet."
 msgstr "Δεν υπάρχουν ακόμη απαντήσεις."
@@ -39812,7 +39808,6 @@ msgstr "Επιστημονικό υποκατάστατο"
 msgid "Scientific surrogates can't hold a conversation."
 msgstr "Τα επιστημονικά υποκατάστατα δεν μπορούν να διεξάγουν συνομιλία."
 
-#: src/components/clio/auth-grants-panel.tsx
 #: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Scope"
