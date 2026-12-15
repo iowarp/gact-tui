@@ -2540,6 +2540,10 @@ msgstr ""
 msgid "{count} selected"
 msgstr ""
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "{count} settings locked for people"
+msgstr ""
+
 #: src/components/clio/science-log-filter-bar.tsx
 msgid "{count} supported"
 msgstr ""
@@ -6632,6 +6636,10 @@ msgstr ""
 msgid "Activity: {list}"
 msgstr ""
 
+#: src/components/clio/policy-payload-preview.tsx
+msgid "Actor"
+msgstr ""
+
 #: src/lib/shortcuts/catalog.ts
 msgid "Actual size"
 msgstr ""
@@ -8290,6 +8298,7 @@ msgstr ""
 msgid "Anywhere"
 msgstr ""
 
+#: src/components/clio/policy-payload-preview.tsx
 #: src/lib/provider-availability.ts
 msgid "API key"
 msgstr ""
@@ -8604,6 +8613,10 @@ msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Approved model providers: {providers}"
+msgstr ""
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Approved model providers: {providers}."
 msgstr ""
 
 #: src/components/clio/use-tool-duration.ts
@@ -10243,6 +10256,14 @@ msgstr ""
 
 #: src/components/clio/settings-context-history.tsx
 msgid "Cache misses"
+msgstr ""
+
+#: src/components/clio/policy-payload-preview.tsx
+msgid "Cache read tokens"
+msgstr ""
+
+#: src/components/clio/policy-payload-preview.tsx
+msgid "Cache write tokens"
 msgstr ""
 
 #: src/components/clio/run-record.tsx
@@ -17973,6 +17994,7 @@ msgstr ""
 msgid "Element"
 msgstr ""
 
+#: src/components/clio/policy-payload-preview.tsx
 #: src/components/clio/settings-profile.tsx
 #: src/lib/settings-search-rows.ts
 msgid "Email"
@@ -18394,6 +18416,10 @@ msgstr ""
 msgid "Error"
 msgstr ""
 
+#: src/components/clio/policy-payload-preview.tsx
+msgid "Error code"
+msgstr ""
+
 #: src/components/clio/app-error-boundary.tsx
 #: src/components/clio/workbench-tab-error-boundary.tsx
 msgid "Error detail"
@@ -18401,6 +18427,10 @@ msgstr ""
 
 #: src/components/clio/job-card.tsx
 msgid "Error details"
+msgstr ""
+
+#: src/components/clio/policy-payload-preview.tsx
+msgid "Error message"
 msgstr ""
 
 #: src/components/clio/tool-operation-value.tsx
@@ -18437,6 +18467,10 @@ msgstr ""
 
 #: src/widget-gallery-demos.ts
 msgid "Event centres"
+msgstr ""
+
+#: src/components/clio/policy-payload-preview.tsx
+msgid "Event ID"
 msgstr ""
 
 #: src/components/clio/policy-payload-preview.tsx
@@ -19299,6 +19333,10 @@ msgstr ""
 #: src/components/clio/settings-access-rule-model.ts
 #: src/components/clio/source-files-browser.tsx
 msgid "File location"
+msgstr ""
+
+#: src/components/clio/policy-payload-preview.tsx
+msgid "File path"
 msgstr ""
 
 #: src/components/clio/science-log-explorer.ts
@@ -20293,6 +20331,10 @@ msgstr ""
 #: src/components/clio/settings-plugins.tsx
 #: src/components/clio/tool-result-resource-memory.tsx
 msgid "Format"
+msgstr ""
+
+#: src/components/clio/policy-payload-preview.tsx
+msgid "Format version"
 msgstr ""
 
 #: src/components/clio/science-log-panel.tsx
@@ -21317,6 +21359,10 @@ msgstr ""
 
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 msgid "Hide keeps a host here so you can show it again. Remove forgets it from this app."
+msgstr ""
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Hide locked settings"
 msgstr ""
 
 #: src/tauri/native-copy.ts
@@ -26710,6 +26756,10 @@ msgstr ""
 msgid "Model providers approved under this organization policy."
 msgstr ""
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Model providers: any provider allowed."
+msgstr ""
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Model request timeout"
 msgstr ""
@@ -29901,6 +29951,10 @@ msgstr ""
 msgid "Nothing is selected for this {noun} yet."
 msgstr ""
 
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Nothing leaves this computer"
+msgstr ""
+
 #: src/components/clio/memory-scope-picker.tsx
 msgid "Nothing matches"
 msgstr ""
@@ -31505,6 +31559,14 @@ msgstr ""
 msgid "Operational telemetry data types accepted by this Hub and how seats are identified."
 msgstr ""
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Operational telemetry: off."
+msgstr ""
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Operational telemetry: on (summary data only; prompts and code never leave)."
+msgstr ""
+
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "Opt-in diagnostic upload to your organization Hub. Secrets, personal identifiers, and local home paths are stripped before you review and again on arrival."
 msgstr ""
@@ -31621,6 +31683,7 @@ msgstr ""
 
 #: src/components/clio/model-picker-anchors.tsx
 #: src/components/clio/ndp-workflow-form.tsx
+#: src/components/clio/policy-wizard-dialog.tsx
 msgid "Organization"
 msgstr ""
 
@@ -31677,6 +31740,10 @@ msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Organization policy: {policy} ({org})"
+msgstr ""
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Organization: {org}"
 msgstr ""
 
 #: src/components/clio/model-download-search.tsx
@@ -32057,6 +32124,10 @@ msgstr ""
 
 #: src/components/clio/source-files-browser.tsx
 msgid "Parent source folder"
+msgstr ""
+
+#: src/components/clio/policy-payload-preview.tsx
+msgid "Parent step"
 msgstr ""
 
 #: src/lib/health-messages.ts
@@ -33675,6 +33746,7 @@ msgstr ""
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/memory-import-dialog.tsx
+#: src/components/clio/policy-payload-preview.tsx
 msgid "Prompt"
 msgstr ""
 
@@ -36695,6 +36767,7 @@ msgid "Replies at once"
 msgstr ""
 
 #: src/components/clio/composer.tsx
+#: src/components/clio/policy-payload-preview.tsx
 #: src/lib/transcript-message-preview.ts
 msgid "Reply"
 msgstr ""
@@ -38203,6 +38276,14 @@ msgstr ""
 msgid "Run Python"
 msgstr ""
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Run records: kept on each computer; only summaries can leave."
+msgstr ""
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Run records: sent to your central server."
+msgstr ""
+
 #: src/components/clio/tool-operation-contract.ts
 msgid "Run remote command"
 msgstr ""
@@ -38719,6 +38800,14 @@ msgstr ""
 
 #: src/components/clio/sandbox-boundary-notice.tsx
 msgid "Sandbox: {folders}"
+msgstr ""
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Sandbox: optional."
+msgstr ""
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Sandbox: required, people cannot turn it off."
 msgstr ""
 
 #: src/components/clio/settings-report-problem.tsx
@@ -39850,10 +39939,6 @@ msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Seat identity mode"
-msgstr ""
-
-#: src/components/clio/infrastructure-telemetry.tsx
-msgid "Seat identity: {mode}."
 msgstr ""
 
 #: src/widget-gallery-demos.ts
@@ -41377,6 +41462,10 @@ msgstr ""
 msgid "Show locations list"
 msgstr ""
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Show locked settings"
+msgstr ""
+
 #: src/components/clio/bounded-result.tsx
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/ndp-dataset-row.tsx
@@ -42483,7 +42572,6 @@ msgstr ""
 msgid "source, {relation}"
 msgstr ""
 
-#: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/observability-provenance.tsx
 msgid "Source: {source}"
 msgstr ""
@@ -43148,6 +43236,10 @@ msgstr ""
 
 #: src/components/clio/a2ui-steps.tsx
 msgid "Step {stepNumber} of {totalSteps}"
+msgstr ""
+
+#: src/components/clio/policy-payload-preview.tsx
+msgid "Step ID"
 msgstr ""
 
 #: src/components/clio/agent-subagent-facts.tsx
@@ -43910,7 +44002,7 @@ msgid "Summary only"
 msgstr ""
 
 #: src/components/clio/infrastructure-telemetry.tsx
-msgid "Summary operational metrics are sent from this computer."
+msgid "Summary operational data is sent from this computer."
 msgstr ""
 
 #: src/components/clio/summon-chip.tsx
@@ -44395,6 +44487,10 @@ msgstr ""
 #: src/components/clio/infrastructure-telemetry.tsx
 #: src/lib/application-destinations.ts
 msgid "Telemetry"
+msgstr ""
+
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Telemetry batches are delivered to the address below."
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
@@ -47030,10 +47126,6 @@ msgstr ""
 msgid "This {agent} version has no fast model"
 msgstr ""
 
-#: src/components/clio/infrastructure-telemetry.tsx
-msgid "This {brand}"
-msgstr ""
-
 #: src/components/clio/viewer-file-gate.tsx
 msgid "This {noun} lost its graphics context; the browser keeps only a few open at once."
 msgstr ""
@@ -47255,6 +47347,7 @@ msgstr ""
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/deploy-name.ts
 #: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/machines/machine-identity.ts
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/permission-operation-details.tsx
@@ -48322,6 +48415,7 @@ msgstr ""
 #: src/components/clio/command-menu-work-groups.tsx
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/plugin-review-dialog.tsx
+#: src/components/clio/policy-payload-preview.tsx
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/run-record.tsx
 #: src/components/clio/science-log-sources.tsx
@@ -48646,6 +48740,7 @@ msgstr ""
 msgid "Totals since the agent started."
 msgstr ""
 
+#: src/components/clio/policy-payload-preview.tsx
 #: src/components/clio/science-log-views.tsx
 msgid "Trace"
 msgstr ""
@@ -48927,6 +49022,10 @@ msgstr ""
 
 #: src/components/clio/settings-schedule-time.ts
 msgid "Tuesday"
+msgstr ""
+
+#: src/components/clio/policy-payload-preview.tsx
+msgid "Turn"
 msgstr ""
 
 #: src/components/clio/workbench-activity-model.ts
@@ -51899,6 +51998,7 @@ msgstr ""
 
 #: src/components/clio/connection-empty-service.tsx
 #: src/components/clio/permission-response.tsx
+#: src/components/clio/policy-payload-preview.tsx
 #: src/components/clio/tool-call-details.tsx
 msgid "Working folder"
 msgstr ""
@@ -51940,6 +52040,7 @@ msgstr ""
 
 #: src/components/clio/command-menu-result-groups.tsx
 #: src/components/clio/connection-empty-service.tsx
+#: src/components/clio/policy-payload-preview.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/settings-folders.tsx
 #: src/components/clio/settings-prompt-scope.ts
@@ -52315,6 +52416,10 @@ msgstr ""
 msgid "You approved the plan. The agent may now change files, asking before each action."
 msgstr ""
 
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "You are counted under your team, not by name."
+msgstr ""
+
 #: src/components/clio/conversation-summoned-work.tsx
 msgid "You asked for {target} on this message"
 msgstr ""
@@ -52516,6 +52621,10 @@ msgstr ""
 msgid "Your email address. OpenAlex sends the key’s activation link there."
 msgstr ""
 
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Your identity is not attached to telemetry batches."
+msgstr ""
+
 #: src/lib/search-source-status.ts
 msgid "Your key"
 msgstr ""
@@ -52550,6 +52659,10 @@ msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Your organization can see which person sent each batch."
+msgstr ""
+
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Your organization can see which person sent it."
 msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
