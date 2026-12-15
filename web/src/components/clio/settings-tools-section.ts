@@ -1,5 +1,6 @@
 import type { StructuredError, ToolSetting } from '@clio/core/v3';
 import { ph, t } from '@lingui/core/macro';
+import { BLOCKED_BY_SYSTEM_POLICY, blockedBySystemPolicySentence } from '@/lib/mcp-preparation';
 import type { StatusTone } from './primitives/status-indicator';
 
 export interface ToolTableSection {
@@ -49,6 +50,12 @@ function summaryStderrLine(text: string): string {
     return lines[lines.length - 1] ?? '';
   }
   return lines[0] ?? '';
+}
+
+const PATH_LIKE = /^(?:[A-Za-z]:[\\/]|\\\\|\/|~[\\/])/u;
+
+function firstLine(text: string): string {
+  return text.split(/\r?\n/u)[0]?.trim() ?? '';
 }
 
 function compactLine(text: string): string {
@@ -105,6 +112,16 @@ export function formatStructuredError(
     return trimmed;
   };
 
+  if (code === BLOCKED_BY_SYSTEM_POLICY) {
+    const text = blockedBySystemPolicySentence(detail);
+    return { text, technical: dedupedTechnical(text, rawMessage || undefined) };
+  }
+  // A program given by path names that path: "no program at …", not the whole sentence in quotes.
+  const missingPath = code === 'launcher_missing' ? firstLine(detail) : '';
+  if (missingPath && PATH_LIKE.test(missingPath)) {
+    const text = t`There is no program at ‘${ph({ path: missingPath })}’.`;
+    return { text, technical: dedupedTechnical(text, rawMessage || undefined) };
+  }
   if (missingLauncherCommand) {
     const text = t`‘${ph({ command: missingLauncherCommand })}’ is not installed or not on PATH.`;
     const redundantDetail =
