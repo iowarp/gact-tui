@@ -173,6 +173,12 @@ export function PolicyBlockedCredentialNotice({
 
 export interface CredentialLocationRowProps {
   location: CredentialLocationInfo | undefined;
+  /**
+   * Whether a credential is currently active/stored for this subject.
+   * When `false`, renders unauthenticated phrasing with no check mark.
+   * Omit for service-wide posture rows (e.g. Settings -> Security).
+   */
+  authenticated?: boolean;
   /** Optional leading label (e.g. "Credential storage"). Omit in compact rows where context already names it. */
   label?: string;
   /** Render the expanded policy-blocked notice inline beneath the row when policy blocks storage. */
@@ -193,6 +199,7 @@ export interface CredentialLocationRowProps {
  */
 export function CredentialLocationRow({
   location,
+  authenticated,
   label,
   showPolicyNotice = true,
   trailingAction,
@@ -202,8 +209,8 @@ export function CredentialLocationRow({
 
   if (!location) return null;
 
-  const phrase = credentialLocationPhrase(location);
-  const tone = credentialLocationTone(location);
+  const phrase = credentialLocationPhrase(location, { authenticated });
+  const tone = credentialLocationTone(location, { authenticated });
   const formattedDetail = formatSecretStoreDetail(location.detail, location.backend);
   const detailText =
     formattedDetail ??
@@ -219,13 +226,20 @@ export function CredentialLocationRow({
     <div
       data-slot="credential-location-row"
       data-credential-backend={location.backend}
+      data-credential-authenticated={
+        authenticated === undefined ? undefined : String(authenticated)
+      }
       data-credential-locked={location.locked ? 'true' : undefined}
       className={cn('grid gap-2', className)}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           {label ? <span className="text-muted-foreground">{label}</span> : null}
-          <StatusIndicator tone={tone} label={phrase} />
+          <StatusIndicator
+            className="whitespace-normal [&>span:last-child]:overflow-visible [&>span:last-child]:whitespace-normal"
+            tone={tone}
+            label={phrase}
+          />
           <InfoTip label={t`About credential storage`}>
             <div className="grid gap-1">
               <p>{detailText}</p>

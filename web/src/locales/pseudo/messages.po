@@ -12104,6 +12104,10 @@ msgstr ""
 msgid "Classifiers can't hold a conversation."
 msgstr ""
 
+#: src/lib/credential-location.ts
+msgid "Claude Code CLI"
+msgstr ""
+
 #: src/lib/extension-library-entries.ts
 msgid "Claude Code format"
 msgstr ""
@@ -12554,6 +12558,10 @@ msgstr ""
 
 #: src/lib/a2ui/kernel-catalog.tsx
 msgid "Code unavailable"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Codex CLI"
 msgstr ""
 
 #: src/components/clio/machines/pocket-mode-toggle.tsx
@@ -29771,6 +29779,26 @@ msgstr ""
 msgid "Not signed in."
 msgstr ""
 
+#: src/lib/credential-location.ts
+msgid "Not signed in. Credentials would be kept in memory for this session"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Not signed in. Credentials would be saved in {storeName}"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Not signed in. Credentials would be saved in an owner-only file"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Not signed in. Credentials would be saved in encrypted vault"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Not signed in. Managed by {storeName}"
+msgstr ""
+
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-school.tsx
@@ -34788,6 +34816,10 @@ msgstr ""
 
 #: src/lib/credential-location.ts
 msgid "Read from environment"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Read from environment ({variable})"
 msgstr ""
 
 #: src/components/clio/plugin-review-dialog.tsx

@@ -12112,6 +12112,10 @@ msgstr "Clasificador"
 msgid "Classifiers can't hold a conversation."
 msgstr "Los clasificadores no pueden mantener una conversación."
 
+#: src/lib/credential-location.ts
+msgid "Claude Code CLI"
+msgstr "Claude Code CLI"
+
 #: src/lib/extension-library-entries.ts
 msgid "Claude Code format"
 msgstr "Formato Claude Code"
@@ -12563,6 +12567,10 @@ msgstr "Solo código: su esquema queda fuera de la instrucción"
 #: src/lib/a2ui/kernel-catalog.tsx
 msgid "Code unavailable"
 msgstr "Código no disponible"
+
+#: src/lib/credential-location.ts
+msgid "Codex CLI"
+msgstr "Codex CLI"
 
 #: src/components/clio/machines/pocket-mode-toggle.tsx
 msgid "Coding mode"
@@ -29788,6 +29796,26 @@ msgstr "Sin iniciar sesión"
 msgid "Not signed in."
 msgstr "No has iniciado sesión."
 
+#: src/lib/credential-location.ts
+msgid "Not signed in. Credentials would be kept in memory for this session"
+msgstr "Sin sesión iniciada. Las credenciales se mantendrían en memoria durante esta sesión"
+
+#: src/lib/credential-location.ts
+msgid "Not signed in. Credentials would be saved in {storeName}"
+msgstr "Sin sesión iniciada. Las credenciales se guardarían en {storeName}"
+
+#: src/lib/credential-location.ts
+msgid "Not signed in. Credentials would be saved in an owner-only file"
+msgstr "Sin sesión iniciada. Las credenciales se guardarían en un archivo solo para el propietario"
+
+#: src/lib/credential-location.ts
+msgid "Not signed in. Credentials would be saved in encrypted vault"
+msgstr "Sin sesión iniciada. Las credenciales se guardarían en la bóveda cifrada"
+
+#: src/lib/credential-location.ts
+msgid "Not signed in. Managed by {storeName}"
+msgstr "Sin sesión iniciada. Administrado por {storeName}"
+
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-school.tsx
@@ -34806,6 +34834,10 @@ msgstr "Leer archivos"
 #: src/lib/credential-location.ts
 msgid "Read from environment"
 msgstr "Leído del entorno"
+
+#: src/lib/credential-location.ts
+msgid "Read from environment ({variable})"
+msgstr "Leído del entorno ({variable})"
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Read from its code."

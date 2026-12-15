@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { ExternalLink } from '@/components/ui/external-link';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { hasActiveEnvironmentCredential } from '@/lib/credential-location';
 import { ConnectedSourceAuth } from './connected-source-auth';
 import { sourceAccessNames, sourceSublineParts } from './connected-source-labels';
 import { CredentialLocationRow } from './credential-location-row';
@@ -153,7 +154,9 @@ function SourceManage({
   const ready =
     Boolean(source.local_path) &&
     ['ready', 'stale', 'transferring'].includes(source.materialization ?? '');
-  const canAccessSource = source.authenticated || Boolean(source.access_without_signin);
+  const signedIn =
+    source.authenticated || hasActiveEnvironmentCredential(source.credential_location);
+  const canAccessSource = signedIn || Boolean(source.access_without_signin);
   const queryPrefix = ['connected-storage', connectionScope(settings), workspaceId];
   const browsingCopies =
     ready &&
@@ -610,6 +613,7 @@ function SourceManage({
       <KeyValueGrid items={details} actionColumn aria-label={t`Source details`} />
       {source.credential_location ? (
         <CredentialLocationRow
+          authenticated={signedIn}
           label={t`Credentials`}
           location={source.credential_location}
         />

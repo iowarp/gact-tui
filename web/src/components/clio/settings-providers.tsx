@@ -8,7 +8,10 @@ import { useEffectivePolicy } from '@/hooks/use-policy-telemetry';
 import { useProviderGroups } from '@/hooks/use-provider-groups';
 import { useSavedServers } from '@/hooks/use-saved-servers';
 import { vocab } from '@/lib/brand-vocabulary';
-import { postureToCredentialLocation } from '@/lib/credential-location';
+import {
+  hasActiveEnvironmentCredential,
+  postureToCredentialLocation,
+} from '@/lib/credential-location';
 import { CUSTOM_SERVER_PRESET_ID, isLocalServerPreset } from '@/lib/local-servers';
 import type { ClioModelOption } from '@/lib/model-options';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
@@ -296,8 +299,15 @@ export function ProvidersSettings() {
               fullWidth
               key={provider.id}
               title={provider.name || providerLabel(provider.id)}
+              wideControl
             >
-              <CredentialLocationRow location={provider.credential_location} />
+              <CredentialLocationRow
+                authenticated={
+                  provider.is_authenticated ||
+                  hasActiveEnvironmentCredential(provider.credential_location)
+                }
+                location={provider.credential_location}
+              />
             </SettingsRow>
           ) : null,
         )}

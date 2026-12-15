@@ -12112,6 +12112,10 @@ msgstr "分類器"
 msgid "Classifiers can't hold a conversation."
 msgstr "分類器は会話できません。"
 
+#: src/lib/credential-location.ts
+msgid "Claude Code CLI"
+msgstr "Claude Code CLI"
+
 #: src/lib/extension-library-entries.ts
 msgid "Claude Code format"
 msgstr "Claude Code形式"
@@ -12563,6 +12567,10 @@ msgstr "コードのみ: スキーマはプロンプトに含まれません"
 #: src/lib/a2ui/kernel-catalog.tsx
 msgid "Code unavailable"
 msgstr "コードは利用できません"
+
+#: src/lib/credential-location.ts
+msgid "Codex CLI"
+msgstr "Codex CLI"
 
 #: src/components/clio/machines/pocket-mode-toggle.tsx
 msgid "Coding mode"
@@ -29788,6 +29796,26 @@ msgstr "未サインイン"
 msgid "Not signed in."
 msgstr "サインインしていません。"
 
+#: src/lib/credential-location.ts
+msgid "Not signed in. Credentials would be kept in memory for this session"
+msgstr "未サインイン。認証情報はこのセッション中メモリに保持されます"
+
+#: src/lib/credential-location.ts
+msgid "Not signed in. Credentials would be saved in {storeName}"
+msgstr "未サインイン。認証情報は {storeName} に保存されます"
+
+#: src/lib/credential-location.ts
+msgid "Not signed in. Credentials would be saved in an owner-only file"
+msgstr "未サインイン。認証情報は所有者専用ファイルに保存されます"
+
+#: src/lib/credential-location.ts
+msgid "Not signed in. Credentials would be saved in encrypted vault"
+msgstr "未サインイン。認証情報は暗号化ボールトに保存されます"
+
+#: src/lib/credential-location.ts
+msgid "Not signed in. Managed by {storeName}"
+msgstr "未サインイン。{storeName} で管理"
+
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-school.tsx
@@ -34806,6 +34834,10 @@ msgstr "ファイルを読み取る"
 #: src/lib/credential-location.ts
 msgid "Read from environment"
 msgstr "環境変数から読み取り"
+
+#: src/lib/credential-location.ts
+msgid "Read from environment ({variable})"
+msgstr "環境変数から読み取り ({variable})"
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Read from its code."

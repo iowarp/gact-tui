@@ -8,8 +8,72 @@ import type {
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
 import { ph, t } from '@lingui/core/macro';
 
+const ENV_VAR_PATTERN = /^(?:env:)?([A-Z][A-Z0-9_]{2,})$/;
+const ENV_STORE_LABEL_PATTERN = /^Environment\s*\(([A-Z][A-Z0-9_]{2,})\)$/i;
+
+/** Extract the environment variable name supplying a credential, when reported by the backend. */
+export function environmentVariableName(
+  location: Pick<CredentialLocationInfo, 'backend' | 'store_label' | 'scope' | 'detail'>,
+): string | undefined {
+  if (location.backend !== 'environment') return undefined;
+  const fromScope = ENV_VAR_PATTERN.exec(location.scope.trim());
+  if (fromScope) return fromScope[1];
+  const fromLabel = ENV_STORE_LABEL_PATTERN.exec(location.store_label.trim());
+  if (fromLabel) return fromLabel[1];
+  const fromDetail = ENV_VAR_PATTERN.exec(location.detail.trim());
+  if (fromDetail) return fromDetail[1];
+  return undefined;
+}
+
+/** True when an active environment variable supplies the credential. */
+export function hasActiveEnvironmentCredential(
+  location: CredentialLocationInfo | undefined,
+): boolean {
+  return Boolean(location && location.backend === 'environment' && !location.locked);
+}
+
+function inferExternalCliLabel(
+  storeLabel: string,
+  context?: { scope?: string; detail?: string },
+): string {
+  const trimmed = storeLabel.trim();
+  const normalized = trimmed.toLowerCase();
+  const inner =
+    normalized.startsWith('external cli (') && trimmed.endsWith(')')
+      ? trimmed.slice('external cli ('.length, -1).trim()
+      : '';
+  const hints = [inner, trimmed, context?.scope ?? '', context?.detail ?? '']
+    .map((part) => part.trim().toLowerCase())
+    .filter(Boolean);
+
+  for (const hint of hints) {
+    if (/(?:^|[/\\.\s_-])gh(?:\s+auth\s+token)?(?:$|[/\\.\s_-])/.test(hint)) {
+      return t`GitHub CLI`;
+    }
+    if (/(?:^|[/\\.\s_-])codex(?:$|[/\\.\s_-])/.test(hint)) {
+      return t`Codex CLI`;
+    }
+    if (/(?:^|[/\\.\s_-])claude(?:[-_\s]?code)?(?:$|[/\\.\s_-])/.test(hint)) {
+      return t`Claude Code CLI`;
+    }
+    if (/(?:^|[/\\.\s_-])obsidian(?:$|[/\\.\s_-])/.test(hint)) {
+      return t`Obsidian Headless CLI`;
+    }
+  }
+
+  if (inner && !/[\\/]/.test(inner)) return inner;
+  if (trimmed && !normalized.startsWith('external cli') && !/[\\/]/.test(trimmed)) {
+    return trimmed;
+  }
+  return t`External sign-in tool`;
+}
+
 /** Translate well-known backend labels into localized plain words. */
-export function localizeStoreLabel(storeLabel: string, backend: SecretBackendKind): string {
+export function localizeStoreLabel(
+  storeLabel: string,
+  backend: SecretBackendKind,
+  context?: { scope?: string; detail?: string },
+): string {
   const normalized = storeLabel.trim().toLowerCase();
   if (normalized === 'windows credential manager') return t`Windows Credential Manager`;
   if (normalized === 'macos keychain') return t`macOS Keychain`;
@@ -29,14 +93,8 @@ export function localizeStoreLabel(storeLabel: string, backend: SecretBackendKin
   if (normalized.startsWith('obsidian headless cli')) {
     return t`Obsidian Headless CLI`;
   }
-  if (normalized.startsWith('external cli (')) {
-    const inner = storeLabel.trim().slice('external cli ('.length, -1).trim();
-    if (!inner || /[\\/]/.test(inner)) return t`External sign-in tool`;
-    if (inner.toLowerCase() === 'gh auth token') return t`GitHub CLI`;
-    return inner;
-  }
-  if (backend === 'external_cli' && /[\\/]/.test(storeLabel)) {
-    return t`External sign-in tool`;
+  if (backend === 'external_cli' || normalized.startsWith('external cli (')) {
+    return inferExternalCliLabel(storeLabel, context);
   }
   if (storeLabel.trim()) return storeLabel.trim();
   switch (backend) {
@@ -50,29 +108,53 @@ export function localizeStoreLabel(storeLabel: string, backend: SecretBackendKin
       return t`Memory only`;
     case 'environment':
       return t`Environment`;
-    case 'external_cli':
-      return t`External sign-in tool`;
     case 'policy_blocked':
       return t`Blocked by organization policy`;
   }
 }
 
 /** One plain-words sentence describing where a credential lives or why it cannot be stored. */
-export function credentialLocationPhrase(location: CredentialLocationInfo): string {
-  const storeName = localizeStoreLabel(location.store_label, location.backend);
+export function credentialLocationPhrase(
+  location: CredentialLocationInfo,
+  options?: { authenticated?: boolean },
+): string {
+  const storeName = localizeStoreLabel(location.store_label, location.backend, {
+    scope: location.scope,
+    detail: location.detail,
+  });
+  if (location.backend === 'policy_blocked') {
+    return t`Blocked by your organization's policy`;
+  }
+  if (location.backend === 'environment') {
+    const variable = environmentVariableName(location);
+    return variable
+      ? t`Read from environment (${ph({ variable })})`
+      : t`Read from environment`;
+  }
+  if (location.backend === 'encrypted_file' && location.locked) {
+    return t`Locked in encrypted vault`;
+  }
+  if (options?.authenticated === false) {
+    switch (location.backend) {
+      case 'os_keyring':
+        return t`Not signed in. Credentials would be saved in ${storeName}`;
+      case 'encrypted_file':
+        return t`Not signed in. Credentials would be saved in encrypted vault`;
+      case 'owner_file':
+        return t`Not signed in. Credentials would be saved in an owner-only file`;
+      case 'memory':
+        return t`Not signed in. Credentials would be kept in memory for this session`;
+      case 'external_cli':
+        return t`Not signed in. Managed by ${storeName}`;
+    }
+  }
   switch (location.backend) {
-    case 'policy_blocked':
-      return t`Blocked by your organization's policy`;
-    case 'environment':
-      return t`Read from environment`;
     case 'memory':
       return t`Kept in memory for this session`;
     case 'external_cli':
       return t`Managed by ${storeName}`;
     case 'encrypted_file':
-      return location.locked
-        ? t`Locked in encrypted vault`
-        : t`Stored in encrypted vault`;
+      return t`Stored in encrypted vault`;
     case 'owner_file':
       return t`Stored in an owner-only file`;
     case 'os_keyring':
@@ -93,9 +175,13 @@ export function postureToCredentialLocation(posture: SecretStorePosture): Creden
 }
 
 /** Semantic tone for the shared `StatusIndicator` (never color alone). */
-export function credentialLocationTone(location: CredentialLocationInfo): StatusTone {
+export function credentialLocationTone(
+  location: CredentialLocationInfo,
+  options?: { authenticated?: boolean },
+): StatusTone {
   if (location.backend === 'policy_blocked') return 'error';
   if (location.locked) return 'warning';
+  if (options?.authenticated === false) return 'idle';
   switch (location.backend) {
     case 'os_keyring':
     case 'encrypted_file':

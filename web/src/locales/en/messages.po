@@ -12111,6 +12111,10 @@ msgstr "Classifier"
 msgid "Classifiers can't hold a conversation."
 msgstr "Classifiers can't hold a conversation."
 
+#: src/lib/credential-location.ts
+msgid "Claude Code CLI"
+msgstr "Claude Code CLI"
+
 #: src/lib/extension-library-entries.ts
 msgid "Claude Code format"
 msgstr "Claude Code format"
@@ -12562,6 +12566,10 @@ msgstr "Code only: its schema stays out of the prompt"
 #: src/lib/a2ui/kernel-catalog.tsx
 msgid "Code unavailable"
 msgstr "Code unavailable"
+
+#: src/lib/credential-location.ts
+msgid "Codex CLI"
+msgstr "Codex CLI"
 
 #: src/components/clio/machines/pocket-mode-toggle.tsx
 msgid "Coding mode"
@@ -29787,6 +29795,26 @@ msgstr "Not signed in"
 msgid "Not signed in."
 msgstr "Not signed in."
 
+#: src/lib/credential-location.ts
+msgid "Not signed in. Credentials would be kept in memory for this session"
+msgstr "Not signed in. Credentials would be kept in memory for this session"
+
+#: src/lib/credential-location.ts
+msgid "Not signed in. Credentials would be saved in {storeName}"
+msgstr "Not signed in. Credentials would be saved in {storeName}"
+
+#: src/lib/credential-location.ts
+msgid "Not signed in. Credentials would be saved in an owner-only file"
+msgstr "Not signed in. Credentials would be saved in an owner-only file"
+
+#: src/lib/credential-location.ts
+msgid "Not signed in. Credentials would be saved in encrypted vault"
+msgstr "Not signed in. Credentials would be saved in encrypted vault"
+
+#: src/lib/credential-location.ts
+msgid "Not signed in. Managed by {storeName}"
+msgstr "Not signed in. Managed by {storeName}"
+
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-school.tsx
@@ -34805,6 +34833,10 @@ msgstr "Read files"
 #: src/lib/credential-location.ts
 msgid "Read from environment"
 msgstr "Read from environment"
+
+#: src/lib/credential-location.ts
+msgid "Read from environment ({variable})"
+msgstr "Read from environment ({variable})"
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Read from its code."
