@@ -19,7 +19,9 @@ export function draftValues(
       if (typed) values[need.key] = typed;
       continue;
     }
-    if (typed === (need.value ?? '')) continue;
+    // An offered value is what Add applies when the person sends nothing, so it is the
+    // baseline: typing the saved value back over it is a change to send.
+    if (typed === (need.offered ?? need.value ?? '')) continue;
     values[need.key] = typed || null;
   }
   return values;
@@ -32,7 +34,7 @@ export function unfilledRequired(needs: readonly ConnectorNeed[], draft: Connect
     if (need.kind === 'sign-in') return !need.has_value;
     const typed = draft[need.key];
     if (typed !== undefined) return !typed.trim() && !(need.kind === 'secret' && need.has_value);
-    return !need.has_value && !need.value;
+    return !need.has_value && !need.value && !need.offered;
   });
 }
 
@@ -50,12 +52,17 @@ export function conversationAnswer(
   const keys: string[] = [];
   for (const need of needs) {
     if (!saveAsDefault[need.key] || !perConversation(need)) continue;
-    const value = need.key in values ? values[need.key] : need.value;
+    const value = need.key in values ? values[need.key] : (need.offered ?? need.value);
     if (!value) continue;
     values[need.key] = value;
     keys.push(need.key);
   }
   return { values, save_as_default: keys };
+}
+
+/** What an address or value row shows before anything is typed: the offer over the saved value. */
+export function shownValue(need: ConnectorNeed): string {
+  return need.offered ?? need.value ?? '';
 }
 
 /** An address or value need: set per conversation, with a "Save as default" choice. */
