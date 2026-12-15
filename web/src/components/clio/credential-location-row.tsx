@@ -10,6 +10,7 @@ import {
   credentialLocationPhrase,
   credentialLocationTone,
   defaultBackendExplanation,
+  externalCliCredentialsPath,
   formatRevocationOutcome,
   formatSecretStoreDetail,
 } from '@/lib/credential-location';
@@ -212,6 +213,7 @@ export function CredentialLocationRow({
   const phrase = credentialLocationPhrase(location, { authenticated });
   const tone = credentialLocationTone(location, { authenticated });
   const formattedDetail = formatSecretStoreDetail(location.detail, location.backend);
+  const externalCliPath = externalCliCredentialsPath(location);
   const detailText =
     formattedDetail ??
     (location.backend === 'environment' && location.scope
@@ -243,8 +245,13 @@ export function CredentialLocationRow({
           <InfoTip label={t`About credential storage`}>
             <div className="grid gap-1">
               <p>{detailText}</p>
+              {externalCliPath ? (
+                <p className="[overflow-wrap:anywhere] opacity-80">
+                  {t`Credentials file: ${ph({ path: externalCliPath })}`}
+                </p>
+              ) : null}
               {location.policy_locked ? (
-                <p className="text-muted-foreground">
+                <p className="opacity-80">
                   {t`Managed by your organization's policy.`}
                 </p>
               ) : null}

@@ -8,10 +8,7 @@ import { useEffectivePolicy } from '@/hooks/use-policy-telemetry';
 import { useProviderGroups } from '@/hooks/use-provider-groups';
 import { useSavedServers } from '@/hooks/use-saved-servers';
 import { vocab } from '@/lib/brand-vocabulary';
-import {
-  hasActiveEnvironmentCredential,
-  postureToCredentialLocation,
-} from '@/lib/credential-location';
+import { postureToCredentialLocation } from '@/lib/credential-location';
 import { CUSTOM_SERVER_PRESET_ID, isLocalServerPreset } from '@/lib/local-servers';
 import type { ClioModelOption } from '@/lib/model-options';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
@@ -302,10 +299,7 @@ export function ProvidersSettings() {
               wideControl
             >
               <CredentialLocationRow
-                authenticated={
-                  provider.is_authenticated ||
-                  hasActiveEnvironmentCredential(provider.credential_location)
-                }
+                authenticated={provider.is_authenticated}
                 location={provider.credential_location}
               />
             </SettingsRow>
