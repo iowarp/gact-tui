@@ -312,10 +312,35 @@ export function formatGrantStatus(status: GrantStatus): { tone: StatusTone; labe
   }
 }
 
-/** Plain-words site label for where the remote agent runs. */
-export function formatGrantSite(targetSite: string | null | undefined): string {
+const GENERIC_SITE_ACRONYMS = new Set(['hpc', 'gpu', 'cpu', 'vm', 'ssh', 'mpi']);
+
+/** Human-readable fallback for a lowercase hyphen/underscore site id when no relay name is registered. */
+function humanizeSiteId(siteId: string): string {
+  if (/[\s.]|[A-Z]/.test(siteId)) return siteId;
+  if (!/[-_]/.test(siteId)) {
+    return siteId.charAt(0).toUpperCase() + siteId.slice(1);
+  }
+  return siteId
+    .split(/[-_]+/)
+    .filter(Boolean)
+    .map((part) => {
+      const lower = part.toLowerCase();
+      if (GENERIC_SITE_ACRONYMS.has(lower)) return lower.toUpperCase();
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    })
+    .join(' ');
+}
+
+/** Plain-words site label for where the remote agent runs, preferring the relay's human name. */
+export function formatGrantSite(
+  targetSite: string | null | undefined,
+  siteNames?: ReadonlyMap<string, string>,
+): string {
   const trimmed = targetSite?.trim();
-  return trimmed ? trimmed : t`Local session`;
+  if (!trimmed) return t`Local session`;
+  const configured = siteNames?.get(trimmed) ?? siteNames?.get(trimmed.toLowerCase());
+  if (configured?.trim()) return configured.trim();
+  return humanizeSiteId(trimmed);
 }
 
 /** Plain-words expiration summary (relative time when active, local timestamp when helpful). */
@@ -420,7 +445,13 @@ export function describeGrantServiceAccess(
     const actions = Array.from(
       new Set(perms.flatMap((p) => p.actions.map((action) => formatGrantAction(action)))),
     );
-    const resources = Array.from(new Set(perms.map((p) => p.resource).filter(Boolean)));
+    const resources = Array.from(
+      new Set(
+        perms
+          .map((p) => p.resource.trim())
+          .filter((resource) => Boolean(resource) && !resource.endsWith(':*')),
+      ),
+    );
     rows.push({
       key,
       serviceName: grantProviderDisplayName(provider, specs),
@@ -470,11 +501,17 @@ export function formatRevocationReason(reason: string | null | undefined): strin
 }
 
 /** Plain-words summary of a grant revocation response (notified sites + upstream status). */
-export function formatGrantRevokeOutcome(result: RevokeAuthGrantResponse): {
+export function formatGrantRevokeOutcome(
+  result: RevokeAuthGrantResponse,
+  siteNames?: ReadonlyMap<string, string>,
+): {
   sitesLine: string;
   upstreamLine: string;
 } {
-  const sites = result.notified_sites.filter((site) => site.trim().length > 0);
+  const sites = result.notified_sites
+    .map((site) => site.trim())
+    .filter((site) => site.length > 0)
+    .map((site) => formatGrantSite(site, siteNames));
   const sitesLine = sites.length
     ? t`Notified sites: ${ph({ sites: sites.join(', ') })}`
     : t`No connected remote sites needed notification.`;

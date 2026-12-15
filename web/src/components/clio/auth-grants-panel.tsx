@@ -15,12 +15,12 @@ import {
   ShieldAlertIcon,
   ShieldCheckIcon,
 } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 import { CloseIcon } from '@/lib/icon-vocabulary';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -39,6 +39,10 @@ import {
   useRevokeAuthGrant,
 } from '@/hooks/use-auth-grants';
 import { useEffectivePolicy } from '@/hooks/use-policy-telemetry';
+import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
+import { queryKeys } from '@/lib/query-keys';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import {
   ACTIVE_CAP_PRESETS_S,
   describeGrantServiceAccess,
@@ -69,11 +73,6 @@ import { StatusIndicator } from './primitives/status-indicator';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { ph, plural, t } from '@lingui/core/macro';
 
-interface SelectedServiceDraft {
-  resource: string;
-  actions: string[];
-}
-
 interface RevokeReceipt {
   grantId: string;
   site: string;
@@ -84,7 +83,6 @@ interface RevokeReceipt {
 
 const DEFAULT_CALENDAR_TTL_S = 14400;
 const DEFAULT_ACTIVE_CAP_S = 3600;
-const CUSTOM_SITE_VALUE = '__custom__';
 
 function durationOptions(maxAllowedS: number | null | undefined): number[] {
   const set = new Set<number>();
@@ -115,6 +113,7 @@ export function GrantApprovalSheet({
   open,
   onOpenChange,
   connectedSites,
+  siteNames,
   policy,
   organizationName,
   contactEmail,
@@ -124,6 +123,7 @@ export function GrantApprovalSheet({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   connectedSites: readonly string[];
+  siteNames?: ReadonlyMap<string, string>;
   policy?: AuthGrantsPolicy;
   organizationName?: string | null;
   contactEmail?: string | null;
@@ -133,12 +133,9 @@ export function GrantApprovalSheet({
   const maxTtlS = policy?.max_remote_grant_ttl_s ?? null;
   const ttlChoices = useMemo(() => durationOptions(maxTtlS), [maxTtlS]);
 
-  const [siteMode, setSiteMode] = useState<string>(() =>
-    connectedSites.length > 0 ? connectedSites[0]! : CUSTOM_SITE_VALUE,
-  );
-  const [customSite, setCustomSite] = useState('');
-  const [selectedServices, setSelectedServices] = useState<Record<string, SelectedServiceDraft>>({
-    github: { resource: 'github:*', actions: ['read'] },
+  const [selectedSite, setSelectedSite] = useState<string>(() => connectedSites[0] ?? '');
+  const [selectedServices, setSelectedServices] = useState<Record<string, string[]>>({
+    github: ['read'],
   });
   const [calendarTtlS, setCalendarTtlS] = useState<number>(() => defaultDuration(maxTtlS));
   const [activeCapS, setActiveCapS] = useState<number>(() =>
@@ -152,8 +149,10 @@ export function GrantApprovalSheet({
   const approveMutation = useApproveAuthGrant();
   const planSequenceRef = useRef(0);
 
-  const targetSite =
-    siteMode === CUSTOM_SITE_VALUE ? customSite.trim() : siteMode.trim();
+  const targetSite = connectedSites.includes(selectedSite)
+    ? selectedSite
+    : (connectedSites[0] ?? '');
+  const siteDisplayName = targetSite ? formatGrantSite(targetSite, siteNames) : '';
 
   const selectedProviderIds = useMemo(
     () => Object.keys(selectedServices),
@@ -163,13 +162,13 @@ export function GrantApprovalSheet({
   const permissions = useMemo<GrantPermission[]>(
     () =>
       selectedProviderIds.map((providerId) => {
-        const draft = selectedServices[providerId]!;
+        const actions = selectedServices[providerId] ?? [];
         const fallbackOption = GRANT_SERVICE_OPTIONS.find((item) => item.providerId === providerId);
         return {
-          resource: draft.resource.trim() || fallbackOption?.defaultResource || `${providerId}:*`,
+          resource: fallbackOption?.defaultResource ?? `${providerId}:*`,
           actions:
-            draft.actions.length > 0
-              ? draft.actions
+            actions.length > 0
+              ? actions
               : [...(fallbackOption?.defaultActions ?? ['read'])],
         };
       }),
@@ -227,10 +226,7 @@ export function GrantApprovalSheet({
       const option = GRANT_SERVICE_OPTIONS.find((item) => item.providerId === providerId);
       return {
         ...current,
-        [providerId]: {
-          resource: option?.defaultResource ?? `${providerId}:*`,
-          actions: [...(option?.defaultActions ?? ['read'])],
-        },
+        [providerId]: [...(option?.defaultActions ?? ['read'])],
       };
     });
   };
@@ -241,24 +237,12 @@ export function GrantApprovalSheet({
       const existing = current[providerId];
       if (!existing) return current;
       const nextActions = checked
-        ? Array.from(new Set([...existing.actions, action]))
-        : existing.actions.filter((item) => item !== action);
+        ? Array.from(new Set([...existing, action]))
+        : existing.filter((item) => item !== action);
       if (nextActions.length === 0) return current;
       return {
         ...current,
-        [providerId]: { ...existing, actions: nextActions },
-      };
-    });
-  };
-
-  const updateResource = (providerId: string, resource: string) => {
-    setApproveError(null);
-    setSelectedServices((current) => {
-      const existing = current[providerId];
-      if (!existing) return current;
-      return {
-        ...current,
-        [providerId]: { ...existing, resource },
+        [providerId]: nextActions,
       };
     });
   };
@@ -302,8 +286,8 @@ export function GrantApprovalSheet({
     );
   };
 
-  const title = targetSite
-    ? t`Allow agent on ${ph({ site: targetSite })} to use your services?`
+  const title = siteDisplayName
+    ? t`Allow agent on ${ph({ site: siteDisplayName })} to use your services?`
     : t`Allow a remote agent to use your services?`;
 
   const durationText = formatGrantDuration(calendarTtlS);
@@ -314,7 +298,7 @@ export function GrantApprovalSheet({
       {
         label: t`Runs on`,
         icon: <ServerIcon aria-hidden="true" />,
-        value: targetSite || t`Choose a remote site`,
+        value: siteDisplayName || t`No remote site connected`,
         wrap: true,
       },
       {
@@ -341,7 +325,7 @@ export function GrantApprovalSheet({
       },
     ];
   }, [
-    targetSite,
+    siteDisplayName,
     selectedProviderIds,
     permissions,
     activePlanResult?.providers,
@@ -378,56 +362,43 @@ export function GrantApprovalSheet({
         disabled: !canApprove,
         onConfirm: handleConfirm,
       }}
+      className="w-[clamp(340px,50vw,640px)]"
       contentProps={{ 'data-grant-dialog': 'approval' }}
     >
-      <div className="grid max-h-[60dvh] gap-4 overflow-y-auto pr-0.5">
+      <div className="grid max-h-[78dvh] gap-3 overflow-y-auto pr-0.5">
         <div className="grid gap-1.5">
-          <Label htmlFor="clio-grant-site-input">{t`Where the agent runs`}</Label>
+          <Label htmlFor={connectedSites.length > 0 ? 'clio-grant-site-select' : undefined}>
+            {t`Where the agent runs`}
+          </Label>
           {connectedSites.length > 0 ? (
-            <div className="grid gap-2">
-              <Select
-                value={siteMode}
-                onValueChange={(value) => {
-                  setSiteMode(value);
-                  setApproveError(null);
-                }}
-              >
-                <SelectTrigger className="w-full" id="clio-grant-site-select">
-                  <SelectValue placeholder={t`Choose a connected site`} />
-                </SelectTrigger>
-                <SelectContent>
-                  {connectedSites.map((site) => (
-                    <SelectItem key={site} value={site}>
-                      {site}
-                    </SelectItem>
-                  ))}
-                  <SelectItem value={CUSTOM_SITE_VALUE}>{t`Another remote site…`}</SelectItem>
-                </SelectContent>
-              </Select>
-              {siteMode === CUSTOM_SITE_VALUE ? (
-                <Input
-                  id="clio-grant-site-input"
-                  data-initial-focus=""
-                  value={customSite}
-                  placeholder={t`cluster.example.org`}
-                  onChange={(event) => {
-                    setCustomSite(event.target.value);
-                    setApproveError(null);
-                  }}
-                />
-              ) : null}
-            </div>
-          ) : (
-            <Input
-              id="clio-grant-site-input"
-              data-initial-focus=""
-              value={customSite}
-              placeholder={t`cluster.example.org`}
-              onChange={(event) => {
-                setCustomSite(event.target.value);
+            <Select
+              value={targetSite}
+              onValueChange={(value) => {
+                setSelectedSite(value);
                 setApproveError(null);
               }}
-            />
+            >
+              <SelectTrigger className="w-full" data-initial-focus="" id="clio-grant-site-select">
+                <SelectValue placeholder={t`Choose a connected site`} />
+              </SelectTrigger>
+              <SelectContent>
+                {connectedSites.map((site) => (
+                  <SelectItem key={site} value={site}>
+                    {formatGrantSite(site, siteNames)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          ) : (
+            <div
+              className="flex items-start gap-2 rounded-md border border-border/80 bg-muted/30 px-3 py-2.5 text-sm text-muted-foreground"
+              data-slot="grant-no-connected-sites"
+            >
+              <ServerIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              <span>
+                {t`No remote sites are connected right now. Connect a site through your relay first.`}
+              </span>
+            </div>
           )}
         </div>
 
@@ -442,16 +413,19 @@ export function GrantApprovalSheet({
             </span>
           </div>
           <div
-            className="grid max-h-44 divide-y divide-border/70 overflow-y-auto rounded-md border border-border"
+            className="grid grid-cols-1 overflow-hidden rounded-md border border-border sm:grid-cols-2"
             data-slot="grant-service-picker"
           >
             {GRANT_SERVICE_OPTIONS.map((option) => {
-              const draft = selectedServices[option.providerId];
-              const checked = Boolean(draft);
+              const actions = selectedServices[option.providerId];
+              const checked = Boolean(actions);
               const label = grantProviderDisplayName(option.providerId, activePlanResult?.providers);
               const checkboxId = `clio-grant-svc-${option.providerId}`;
               return (
-                <div className="grid gap-2 px-3 py-2" key={option.providerId}>
+                <div
+                  className="grid content-start gap-1.5 border-b border-border/60 px-2.5 py-1.5 last:border-b-0 sm:odd:border-r"
+                  key={option.providerId}
+                >
                   <div className="flex items-center justify-between gap-2">
                     <label
                       className="flex min-w-0 cursor-pointer items-center gap-2 text-sm text-foreground"
@@ -472,48 +446,28 @@ export function GrantApprovalSheet({
                       </span>
                     ) : null}
                   </div>
-                  {checked && draft ? (
-                    <div className="grid gap-2 pl-6">
-                      {option.availableActions.length > 1 ? (
-                        <div className="flex flex-wrap items-center gap-3">
-                          {option.availableActions.map((action) => {
-                            const actionId = `${checkboxId}-${action}`;
-                            const actionChecked = draft.actions.includes(action);
-                            return (
-                              <label
-                                className="flex cursor-pointer items-center gap-1.5 text-xs text-foreground"
-                                htmlFor={actionId}
-                                key={action}
-                              >
-                                <Checkbox
-                                  id={actionId}
-                                  checked={actionChecked}
-                                  onCheckedChange={(value) =>
-                                    toggleAction(option.providerId, action, value === true)
-                                  }
-                                />
-                                <span>{formatGrantAction(action)}</span>
-                              </label>
-                            );
-                          })}
-                        </div>
-                      ) : null}
-                      <div className="flex items-center gap-2">
-                        <Label
-                          className="shrink-0 text-xs font-normal text-muted-foreground"
-                          htmlFor={`${checkboxId}-scope`}
-                        >
-                          {t`Scope`}
-                        </Label>
-                        <Input
-                          id={`${checkboxId}-scope`}
-                          className="h-7 font-mono text-xs"
-                          value={draft.resource}
-                          onChange={(event) =>
-                            updateResource(option.providerId, event.target.value)
-                          }
-                        />
-                      </div>
+                  {checked && actions && option.availableActions.length > 1 ? (
+                    <div className="flex flex-wrap items-center gap-3 pl-6">
+                      {option.availableActions.map((action) => {
+                        const actionId = `${checkboxId}-${action}`;
+                        const actionChecked = actions.includes(action);
+                        return (
+                          <label
+                            className="flex cursor-pointer items-center gap-1.5 text-xs text-foreground"
+                            htmlFor={actionId}
+                            key={action}
+                          >
+                            <Checkbox
+                              id={actionId}
+                              checked={actionChecked}
+                              onCheckedChange={(value) =>
+                                toggleAction(option.providerId, action, value === true)
+                              }
+                            />
+                            <span>{formatGrantAction(action)}</span>
+                          </label>
+                        );
+                      })}
                     </div>
                   ) : null}
                 </div>
@@ -648,10 +602,12 @@ export function GrantApprovalSheet({
  */
 function GrantRevokeDialog({
   grant,
+  siteNames,
   onClose,
   onRevoked,
 }: {
   grant: GrantSummary | null;
+  siteNames?: ReadonlyMap<string, string>;
   onClose: () => void;
   onRevoked: (grant: GrantSummary, response: RevokeAuthGrantResponse) => void;
 }) {
@@ -661,7 +617,7 @@ function GrantRevokeDialog({
 
   if (!grant) return null;
 
-  const site = formatGrantSite(grant.target_site);
+  const site = formatGrantSite(grant.target_site, siteNames);
   const facts: KeyValueItem[] = [
     {
       label: t`Runs on`,
@@ -791,16 +747,18 @@ function GrantRevokeReceiptNotice({
 
 function GrantListEntry({
   grant,
+  siteNames,
   expanded,
   onToggle,
   onRequestRevoke,
 }: {
   grant: GrantSummary;
+  siteNames?: ReadonlyMap<string, string>;
   expanded: boolean;
   onToggle: () => void;
   onRequestRevoke?: (grant: GrantSummary) => void;
 }) {
-  const site = formatGrantSite(grant.target_site);
+  const site = formatGrantSite(grant.target_site, siteNames);
   const status = formatGrantStatus(grant.status);
   const servicesSummary = formatGrantServicesSummary(grant.providers, grant.permissions);
   const serviceRows = describeGrantServiceAccess(grant.providers, grant.permissions);
@@ -911,6 +869,28 @@ export function AuthGrantsSection({
 }) {
   const grantsQuery = useAuthGrants({ includeImplicit: false });
   const effectivePolicy = useEffectivePolicy();
+  const repository = useRepository();
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
+  const computeSitesQuery = useQuery({
+    queryKey: queryKeys.key('compute-sites', settings.endpoint, scope),
+    queryFn: ({ signal }) => repository.computeSites(signal),
+    staleTime: 10_000,
+    retry: false,
+  });
+  const siteNames = useMemo<ReadonlyMap<string, string>>(() => {
+    const map = new Map<string, string>();
+    for (const site of computeSitesQuery.data?.sites ?? []) {
+      const id = site.id.trim();
+      const name = site.name.trim();
+      if (id && name) {
+        map.set(id, name);
+        map.set(id.toLowerCase(), name);
+      }
+    }
+    return map;
+  }, [computeSitesQuery.data?.sites]);
+
   const [approvalOpen, setApprovalOpen] = useState(false);
   const [revokingGrant, setRevokingGrant] = useState<GrantSummary | null>(null);
   const [receipt, setReceipt] = useState<RevokeReceipt | null>(null);
@@ -920,24 +900,27 @@ export function AuthGrantsSection({
 
   const unsupported = isAuthGrantsUnsupported(grantsQuery.error);
 
-  const handleLiveRevoked = useCallback((event: GrantRevokedEvent) => {
-    setShowInactive(true);
-    setReceipt((current) => {
-      if (current && current.grantId === event.grant_id) {
-        return { ...current, confirmedLive: true };
-      }
-      const site = formatGrantSite(event.target_site);
-      return {
-        grantId: event.grant_id,
-        site,
-        sitesLine: event.target_site
-          ? t`Notified sites: ${ph({ sites: event.target_site })}`
-          : t`Updated from live revocation event.`,
-        upstreamLine: formatRevocationReason(event.reason),
-        confirmedLive: true,
-      };
-    });
-  }, []);
+  const handleLiveRevoked = useCallback(
+    (event: GrantRevokedEvent) => {
+      setShowInactive(true);
+      setReceipt((current) => {
+        if (current && current.grantId === event.grant_id) {
+          return { ...current, confirmedLive: true };
+        }
+        const site = formatGrantSite(event.target_site, siteNames);
+        return {
+          grantId: event.grant_id,
+          site,
+          sitesLine: event.target_site
+            ? t`Notified sites: ${ph({ sites: site })}`
+            : t`Updated from live revocation event.`,
+          upstreamLine: formatRevocationReason(event.reason),
+          confirmedLive: true,
+        };
+      });
+    },
+    [siteNames],
+  );
 
   const { streamState } = useAuthGrantEvents({
     enabled: !unsupported,
@@ -995,13 +978,13 @@ export function AuthGrantsSection({
     : null;
 
   const handleApproved = (summary: GrantSummary) => {
-    const site = formatGrantSite(summary.target_site);
+    const site = formatGrantSite(summary.target_site, siteNames);
     toast.success(t`Remote access allowed for ${ph({ site })}`);
   };
 
   const handleRevoked = (grant: GrantSummary, response: RevokeAuthGrantResponse) => {
-    const site = formatGrantSite(grant.target_site);
-    const { sitesLine, upstreamLine } = formatGrantRevokeOutcome(response);
+    const site = formatGrantSite(grant.target_site, siteNames);
+    const { sitesLine, upstreamLine } = formatGrantRevokeOutcome(response, siteNames);
     setShowInactive(true);
     setReceipt((current) => ({
       grantId: response.grant_id,
@@ -1036,7 +1019,10 @@ export function AuthGrantsSection({
       variant="outline"
       className="shrink-0"
       disabled={grantsQuery.isPending || unsupported}
-      onClick={() => setApprovalOpen(true)}
+      onClick={() => {
+        void grantsQuery.refetch();
+        setApprovalOpen(true);
+      }}
     >
       {t`Allow remote access`}
     </Button>
@@ -1197,6 +1183,7 @@ export function AuthGrantsSection({
                   <GrantListEntry
                     key={grant.grant_id}
                     grant={grant}
+                    siteNames={siteNames}
                     expanded={!collapsedIds[grant.grant_id]}
                     onToggle={() =>
                       setCollapsedIds((current) => ({
@@ -1242,6 +1229,7 @@ export function AuthGrantsSection({
                       <GrantListEntry
                         key={grant.grant_id}
                         grant={grant}
+                        siteNames={siteNames}
                         expanded={Boolean(expandedInactiveIds[grant.grant_id])}
                         onToggle={() =>
                           setExpandedInactiveIds((current) => ({
@@ -1264,6 +1252,7 @@ export function AuthGrantsSection({
           open={approvalOpen}
           onOpenChange={setApprovalOpen}
           connectedSites={data?.connected_sites ?? []}
+          siteNames={siteNames}
           policy={policy}
           organizationName={orgName}
           contactEmail={contactEmail}
@@ -1276,6 +1265,7 @@ export function AuthGrantsSection({
         <GrantRevokeDialog
           key={revokingGrant.grant_id}
           grant={revokingGrant}
+          siteNames={siteNames}
           onClose={() => setRevokingGrant(null)}
           onRevoked={handleRevoked}
         />
