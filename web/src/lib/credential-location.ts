@@ -10,6 +10,7 @@ import { ph, t } from '@lingui/core/macro';
 
 const ENV_VAR_PATTERN = /^(?:env:)?([A-Z][A-Z0-9_]{2,})$/;
 const ENV_STORE_LABEL_PATTERN = /^Environment\s*\(([A-Z][A-Z0-9_]{2,})\)$/i;
+const FILE_PATH_PATTERN = /^(?:\/|~\/|~\\|\\\\|[A-Za-z]:[\\/])/;
 
 /** Extract the environment variable name supplying a credential, when reported by the backend. */
 export function environmentVariableName(
@@ -25,56 +26,25 @@ export function environmentVariableName(
   return undefined;
 }
 
-/** True when an active environment variable supplies the credential. */
-export function hasActiveEnvironmentCredential(
-  location: CredentialLocationInfo | undefined,
-): boolean {
-  return Boolean(location && location.backend === 'environment' && !location.locked);
-}
-
-function inferExternalCliLabel(
-  storeLabel: string,
-  context?: { scope?: string; detail?: string },
-): string {
-  const trimmed = storeLabel.trim();
-  const normalized = trimmed.toLowerCase();
-  const inner =
-    normalized.startsWith('external cli (') && trimmed.endsWith(')')
-      ? trimmed.slice('external cli ('.length, -1).trim()
-      : '';
-  const hints = [inner, trimmed, context?.scope ?? '', context?.detail ?? '']
-    .map((part) => part.trim().toLowerCase())
-    .filter(Boolean);
-
-  for (const hint of hints) {
-    if (/(?:^|[/\\.\s_-])gh(?:\s+auth\s+token)?(?:$|[/\\.\s_-])/.test(hint)) {
-      return t`GitHub CLI`;
-    }
-    if (/(?:^|[/\\.\s_-])codex(?:$|[/\\.\s_-])/.test(hint)) {
-      return t`Codex CLI`;
-    }
-    if (/(?:^|[/\\.\s_-])claude(?:[-_\s]?code)?(?:$|[/\\.\s_-])/.test(hint)) {
-      return t`Claude Code CLI`;
-    }
-    if (/(?:^|[/\\.\s_-])obsidian(?:$|[/\\.\s_-])/.test(hint)) {
-      return t`Obsidian Headless CLI`;
-    }
-  }
-
-  if (inner && !/[\\/]/.test(inner)) return inner;
-  if (trimmed && !normalized.startsWith('external cli') && !/[\\/]/.test(trimmed)) {
-    return trimmed;
-  }
-  return t`External sign-in tool`;
+/** Return the credentials file path from `scope` when an external CLI reports one. */
+export function externalCliCredentialsPath(
+  location: Pick<CredentialLocationInfo, 'backend' | 'scope'>,
+): string | undefined {
+  if (location.backend !== 'external_cli') return undefined;
+  const scope = location.scope.trim();
+  return FILE_PATH_PATTERN.test(scope) ? scope : undefined;
 }
 
 /** Translate well-known backend labels into localized plain words. */
 export function localizeStoreLabel(
   storeLabel: string,
   backend: SecretBackendKind,
-  context?: { scope?: string; detail?: string },
 ): string {
-  const normalized = storeLabel.trim().toLowerCase();
+  const trimmed = storeLabel.trim();
+  if (backend === 'external_cli') {
+    return trimmed || t`External sign-in tool`;
+  }
+  const normalized = trimmed.toLowerCase();
   if (normalized === 'windows credential manager') return t`Windows Credential Manager`;
   if (normalized === 'macos keychain') return t`macOS Keychain`;
   if (normalized === 'linux secret service') return t`Linux Secret Service`;
@@ -90,13 +60,7 @@ export function localizeStoreLabel(
     return t`Blocked by organization policy`;
   }
   if (normalized === 'environment') return t`Environment`;
-  if (normalized.startsWith('obsidian headless cli')) {
-    return t`Obsidian Headless CLI`;
-  }
-  if (backend === 'external_cli' || normalized.startsWith('external cli (')) {
-    return inferExternalCliLabel(storeLabel, context);
-  }
-  if (storeLabel.trim()) return storeLabel.trim();
+  if (trimmed) return trimmed;
   switch (backend) {
     case 'os_keyring':
       return t`System credential store`;
@@ -118,10 +82,7 @@ export function credentialLocationPhrase(
   location: CredentialLocationInfo,
   options?: { authenticated?: boolean },
 ): string {
-  const storeName = localizeStoreLabel(location.store_label, location.backend, {
-    scope: location.scope,
-    detail: location.detail,
-  });
+  const storeName = localizeStoreLabel(location.store_label, location.backend);
   if (location.backend === 'policy_blocked') {
     return t`Blocked by your organization's policy`;
   }

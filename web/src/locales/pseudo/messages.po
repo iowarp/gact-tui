@@ -12104,10 +12104,6 @@ msgstr ""
 msgid "Classifiers can't hold a conversation."
 msgstr ""
 
-#: src/lib/credential-location.ts
-msgid "Claude Code CLI"
-msgstr ""
-
 #: src/lib/extension-library-entries.ts
 msgid "Claude Code format"
 msgstr ""
@@ -12558,10 +12554,6 @@ msgstr ""
 
 #: src/lib/a2ui/kernel-catalog.tsx
 msgid "Code unavailable"
-msgstr ""
-
-#: src/lib/credential-location.ts
-msgid "Codex CLI"
 msgstr ""
 
 #: src/components/clio/machines/pocket-mode-toggle.tsx
@@ -15755,6 +15747,10 @@ msgstr ""
 
 #: src/lib/credential-location.ts
 msgid "Credentials are stored in an encrypted vault protected by a passphrase."
+msgstr ""
+
+#: src/components/clio/credential-location-row.tsx
+msgid "Credentials file: {path}"
 msgstr ""
 
 #: src/lib/provider-availability.ts
@@ -20875,10 +20871,6 @@ msgstr ""
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "GitHub archive downloads used to install plugins and skills"
-msgstr ""
-
-#: src/lib/credential-location.ts
-msgid "GitHub CLI"
 msgstr ""
 
 #: src/lib/managed-packages-preparation.ts
@@ -30278,10 +30270,6 @@ msgstr ""
 
 #: src/components/clio/obsidian-account-settings.tsx
 msgid "Obsidian account email"
-msgstr ""
-
-#: src/lib/credential-location.ts
-msgid "Obsidian Headless CLI"
 msgstr ""
 
 #: src/components/clio/knowledge-vault-actions.tsx

@@ -12112,10 +12112,6 @@ msgstr "Ταξινομητής"
 msgid "Classifiers can't hold a conversation."
 msgstr "Οι ταξινομητές δεν μπορούν να διεξάγουν συνομιλία."
 
-#: src/lib/credential-location.ts
-msgid "Claude Code CLI"
-msgstr "Claude Code CLI"
-
 #: src/lib/extension-library-entries.ts
 msgid "Claude Code format"
 msgstr "Μορφή Claude Code"
@@ -12567,10 +12563,6 @@ msgstr "Μόνο κώδικας: το σχήμα του μένει εκτός τ
 #: src/lib/a2ui/kernel-catalog.tsx
 msgid "Code unavailable"
 msgstr "Ο κώδικας δεν είναι διαθέσιμος"
-
-#: src/lib/credential-location.ts
-msgid "Codex CLI"
-msgstr "Codex CLI"
 
 #: src/components/clio/machines/pocket-mode-toggle.tsx
 msgid "Coding mode"
@@ -15764,6 +15756,10 @@ msgstr "Τα διαπιστευτήρια αποθηκεύονται στον χ
 #: src/lib/credential-location.ts
 msgid "Credentials are stored in an encrypted vault protected by a passphrase."
 msgstr "Τα διαπιστευτήρια αποθηκεύονται σε κρυπτογραφημένο θησαυροφυλάκιο προστατευμένο με φράση πρόσβασης."
+
+#: src/components/clio/credential-location-row.tsx
+msgid "Credentials file: {path}"
+msgstr "Αρχείο διαπιστευτηρίων: {path}"
 
 #: src/lib/provider-availability.ts
 msgid "Credentials needed"
@@ -20884,10 +20880,6 @@ msgstr "Αποθετήριο Git ή φάκελος κεντρικού υπολο
 #: src/components/clio/settings-access-rule-model.ts
 msgid "GitHub archive downloads used to install plugins and skills"
 msgstr "Λήψεις αρχείων GitHub για την εγκατάσταση προσθέτων και δεξιοτήτων"
-
-#: src/lib/credential-location.ts
-msgid "GitHub CLI"
-msgstr "GitHub CLI"
 
 #: src/lib/managed-packages-preparation.ts
 msgid "GitHub command-line tool"
@@ -30296,10 +30288,6 @@ msgstr "παρατηρήθηκε μόλις τώρα"
 #: src/components/clio/obsidian-account-settings.tsx
 msgid "Obsidian account email"
 msgstr "Email λογαριασμού Obsidian"
-
-#: src/lib/credential-location.ts
-msgid "Obsidian Headless CLI"
-msgstr "Obsidian Headless CLI"
 
 #: src/components/clio/knowledge-vault-actions.tsx
 #: src/hooks/use-knowledge-attachment.ts

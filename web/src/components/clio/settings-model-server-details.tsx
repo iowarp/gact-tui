@@ -7,7 +7,6 @@ import type {
 import { CircleCheckIcon, ServerIcon } from 'lucide-react';
 import { useSavedServers } from '@/hooks/use-saved-servers';
 import { useServerCheck } from '@/hooks/use-server-check';
-import { hasActiveEnvironmentCredential } from '@/lib/credential-location';
 import { RefreshIcon } from '@/lib/icon-vocabulary';
 import { isLoopbackAddress, serverStatus, serverStatusWords } from '@/lib/local-servers';
 import { providerConnectionLabel, providerCredentialStateLabel } from '@/lib/provider-availability';
@@ -160,12 +159,7 @@ export function ModelServerDetails({
           <div className="mt-2">
             <CredentialLocationRow
               authenticated={
-                preset.requires_api_key
-                  ? Boolean(
-                      preset.is_authenticated ||
-                        hasActiveEnvironmentCredential(credentialLocation),
-                    )
-                  : undefined
+                preset.requires_api_key ? Boolean(preset.is_authenticated) : undefined
               }
               label={t`Credentials`}
               location={credentialLocation}

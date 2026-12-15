@@ -18,10 +18,7 @@ import { useAuthPosture } from '@/hooks/use-auth-posture';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
 import { connectionScope } from '@/lib/connection-scope';
-import {
-  hasActiveEnvironmentCredential,
-  postureToCredentialLocation,
-} from '@/lib/credential-location';
+import { postureToCredentialLocation } from '@/lib/credential-location';
 import { MoreIcon } from '@/lib/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -72,13 +69,9 @@ function AccountLogo({ provider }: { provider: SourceProvider['id'] }) {
   );
 }
 
-function accountSignedIn(row: SourceProvider): boolean {
-  return row.authenticated || hasActiveEnvironmentCredential(row.credential_location);
-}
-
 function accountState(row: SourceProvider): { tone: StatusTone; label: string } | null {
   if (row.id === 'obsidian') return { tone: 'idle', label: t`Local` };
-  if (accountSignedIn(row)) return { tone: 'success', label: t`Signed in` };
+  if (row.authenticated) return { tone: 'success', label: t`Signed in` };
   if (!row.configured) return { tone: 'warning', label: t`Setup needed` };
   return { tone: 'idle', label: t`Signed out` };
 }
@@ -147,12 +140,11 @@ export function DataSourceSettings() {
 
   const row = (account: SourceProvider) => {
     const state = accountState(account);
-    const signedIn = accountSignedIn(account);
     const obsidian = account.id === 'obsidian';
     const baseMeta = accountMeta(account);
     const showLocation = Boolean(
       account.credential_location &&
-        (signedIn ||
+        (account.authenticated ||
           account.credential_location.locked ||
           account.credential_location.backend === 'policy_blocked' ||
           (account.credential_location.policy_locked && Boolean(account.credential_location.detail))),
@@ -162,7 +154,7 @@ export function DataSourceSettings() {
         <span className="flex min-w-0 flex-col gap-0.5">
           {baseMeta ? <span>{baseMeta}</span> : null}
           <CredentialLocationRow
-            authenticated={signedIn}
+            authenticated={account.authenticated}
             location={account.credential_location}
           />
         </span>
@@ -214,7 +206,7 @@ export function DataSourceSettings() {
         slot={
           obsidian ? (
             <SlotButton onClick={() => connect(account, 'new')}>{t`New vault`}</SlotButton>
-          ) : signedIn ? null : (
+          ) : account.authenticated ? null : (
             <SlotButton
               disabled={!account.configured}
               label={t`Sign in to ${ph({ name: account.name })}`}

@@ -12112,10 +12112,6 @@ msgstr "分類器"
 msgid "Classifiers can't hold a conversation."
 msgstr "分類器は会話できません。"
 
-#: src/lib/credential-location.ts
-msgid "Claude Code CLI"
-msgstr "Claude Code CLI"
-
 #: src/lib/extension-library-entries.ts
 msgid "Claude Code format"
 msgstr "Claude Code形式"
@@ -12567,10 +12563,6 @@ msgstr "コードのみ: スキーマはプロンプトに含まれません"
 #: src/lib/a2ui/kernel-catalog.tsx
 msgid "Code unavailable"
 msgstr "コードは利用できません"
-
-#: src/lib/credential-location.ts
-msgid "Codex CLI"
-msgstr "Codex CLI"
 
 #: src/components/clio/machines/pocket-mode-toggle.tsx
 msgid "Coding mode"
@@ -15764,6 +15756,10 @@ msgstr "認証情報は平文ファイルではなく、OS の認証情報スト
 #: src/lib/credential-location.ts
 msgid "Credentials are stored in an encrypted vault protected by a passphrase."
 msgstr "認証情報はパスフレーズで保護された暗号化ボールトに保存されます。"
+
+#: src/components/clio/credential-location-row.tsx
+msgid "Credentials file: {path}"
+msgstr "認証情報ファイル: {path}"
 
 #: src/lib/provider-availability.ts
 msgid "Credentials needed"
@@ -20884,10 +20880,6 @@ msgstr "Gitリポジトリまたはホストのフォルダー"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "GitHub archive downloads used to install plugins and skills"
 msgstr "プラグインやスキルのインストールに使用される GitHub アーカイブのダウンロード"
-
-#: src/lib/credential-location.ts
-msgid "GitHub CLI"
-msgstr "GitHub CLI"
 
 #: src/lib/managed-packages-preparation.ts
 msgid "GitHub command-line tool"
@@ -30296,10 +30288,6 @@ msgstr "たった今確認"
 #: src/components/clio/obsidian-account-settings.tsx
 msgid "Obsidian account email"
 msgstr "Obsidianアカウントのメールアドレス"
-
-#: src/lib/credential-location.ts
-msgid "Obsidian Headless CLI"
-msgstr "Obsidian Headless CLI"
 
 #: src/components/clio/knowledge-vault-actions.tsx
 #: src/hooks/use-knowledge-attachment.ts
