@@ -3559,10 +3559,6 @@ msgstr "{milliseconds} ms"
 msgid "{milliseconds}ms"
 msgstr "{milliseconds}ms"
 
-#: src/lib/auth-grants.ts
-msgid "{minutes, plural, one {# minute} other {# minutes}}"
-msgstr "{minutes, plural, one {# minute} other {# minutes}}"
-
 #: src/components/clio/transcript-reasoning-passage.tsx
 msgid "{minutes, plural, one {Thought for # minute} other {Thought for # minutes}}"
 msgstr "{minutes, plural, one {Thought for # minute} other {Thought for # minutes}}"
@@ -5373,6 +5369,10 @@ msgstr "{total}, {failed}"
 #: src/components/clio/science-log-filter-bar.tsx
 msgid "{totalCount, plural, one {# entry} other {# entries}}"
 msgstr "{totalCount, plural, one {# entry} other {# entries}}"
+
+#: src/lib/auth-grants.ts
+msgid "{totalMinutes, plural, one {# minute} other {# minutes}}"
+msgstr "{totalMinutes, plural, one {# minute} other {# minutes}}"
 
 #: src/components/clio/chart-zone-description.ts
 msgid "{totalRows, plural, one {the filtered current view (# row)} other {the filtered current view (# rows)}}"
@@ -15899,6 +15899,7 @@ msgstr "Credential storage is blocked by your organization's policy."
 msgid "Credential storage status could not be loaded."
 msgstr "Credential storage status could not be loaded."
 
+#: src/components/clio/auth-grants-panel.tsx
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/mcp-connection-details.tsx
 #: src/components/clio/settings-model-server-details.tsx
@@ -43642,10 +43643,6 @@ msgstr "Status unavailable"
 msgid "Status unknown"
 msgstr "Status unknown"
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Stay on this machine (issued from {location})"
-msgstr "Stay on this machine (issued from {location})"
-
 #: src/components/clio/settings-profile.tsx
 msgid "Stays local. Saved only on this computer."
 msgstr "Stays local. Saved only on this computer."
@@ -48092,7 +48089,6 @@ msgstr "This live view closed when its connected service stopped."
 msgid "This live view was closed and is no longer connected."
 msgstr "This live view was closed and is no longer connected."
 
-#: src/components/clio/auth-grants-panel.tsx
 #: src/lib/auth-grants.ts
 msgid "This machine"
 msgstr "This machine"
@@ -48878,7 +48874,6 @@ msgid "Token usage unavailable"
 msgstr "Token usage unavailable"
 
 #: src/components/clio/attention-heat-view-controls.tsx
-#: src/components/clio/auth-grants-panel.tsx
 #: src/components/clio/context-control.tsx
 #: src/components/clio/message-reply-facts.tsx
 #: src/components/clio/settings-health-views.tsx
@@ -53284,6 +53279,14 @@ msgstr "Your SSH connection is authenticated separately."
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Your team"
 msgstr "Your team"
+
+#: src/lib/auth-grants.ts
+msgid "Your tokens stay on this machine"
+msgstr "Your tokens stay on this machine"
+
+#: src/lib/auth-grants.ts
+msgid "Your tokens stay on this machine (issued by organization hub)"
+msgstr "Your tokens stay on this machine (issued by organization hub)"
 
 #: src/components/clio/knowledge-source-view.tsx
 msgid "Your vault is ready"

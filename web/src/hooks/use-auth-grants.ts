@@ -1,5 +1,5 @@
 import {
-  grantRevokedEventSchema,
+  extractGrantRevokedEvent,
   TransportError,
   type ApproveAuthGrantRequest,
   type AuthGrantsResponse,
@@ -218,15 +218,32 @@ export function useAuthGrantEvents({
               setActiveStreamState('live');
             }
             if (frame.cursor) lastCursor = frame.cursor;
-            if (frame.eventName === 'grant_revoked' || frame.eventName === 'message') {
-              const parsed = grantRevokedEventSchema.safeParse(frame.data);
-              if (
-                parsed.success &&
-                (frame.eventName === 'grant_revoked' || parsed.data.kind === 'grant_revoked')
-              ) {
-                applyRevokedEventToCache(queryClient, settings.endpoint, parsed.data);
-                setLastEvent(parsed.data);
-                onRevokedRef.current?.(parsed.data);
+            if (frame.eventName === 'ready') {
+              const readyRecord =
+                frame.data && typeof frame.data === 'object'
+                  ? (frame.data as { connected_sites?: unknown })
+                  : undefined;
+              if (Array.isArray(readyRecord?.connected_sites)) {
+                const sites = readyRecord.connected_sites.filter(
+                  (item): item is string => typeof item === 'string',
+                );
+                queryClient.setQueriesData<AuthGrantsResponse>(
+                  { queryKey: queryKeys.key('auth-grants', settings.endpoint) },
+                  (current) => (current ? { ...current, connected_sites: sites } : current),
+                );
+              }
+              continue;
+            }
+            if (
+              frame.eventName === 'grant_revoked' ||
+              frame.eventName === 'push' ||
+              frame.eventName === 'message'
+            ) {
+              const parsed = extractGrantRevokedEvent(frame.data);
+              if (parsed) {
+                applyRevokedEventToCache(queryClient, settings.endpoint, parsed);
+                setLastEvent(parsed);
+                onRevokedRef.current?.(parsed);
                 void queryClient.invalidateQueries({
                   queryKey: queryKeys.key('auth-grants', settings.endpoint),
                 });

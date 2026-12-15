@@ -51,7 +51,7 @@ import {
   formatGrantSite,
   formatGrantStatus,
   formatGrantTimestamp,
-  formatIssuerLocation,
+  formatGrantTokensNote,
   formatRevocationReason,
   GRANT_DURATION_PRESETS_S,
   GRANT_SERVICE_OPTIONS,
@@ -310,9 +310,6 @@ export function GrantApprovalSheet({
   const activeCapText = formatGrantDuration(effectiveActiveCapS);
 
   const reviewFacts = useMemo<KeyValueItem[]>(() => {
-    const issuerText = activePlanResult?.issuer_location
-      ? formatIssuerLocation(activePlanResult.issuer_location)
-      : t`This machine`;
     return [
       {
         label: t`Runs on`,
@@ -337,9 +334,9 @@ export function GrantApprovalSheet({
         wrap: true,
       },
       {
-        label: t`Tokens`,
+        label: t`Credentials`,
         icon: <ShieldCheckIcon aria-hidden="true" />,
-        value: t`Stay on this machine (issued from ${ph({ location: issuerText })})`,
+        value: formatGrantTokensNote(activePlanResult?.issuer_location),
         wrap: true,
       },
     ];
@@ -381,7 +378,7 @@ export function GrantApprovalSheet({
         disabled: !canApprove,
         onConfirm: handleConfirm,
       }}
-      contentProps={{ 'data-slot': 'grant-approval-sheet' }}
+      contentProps={{ 'data-grant-dialog': 'approval' }}
     >
       <div className="grid max-h-[60dvh] gap-4 overflow-y-auto pr-0.5">
         <div className="grid gap-1.5">
@@ -725,7 +722,7 @@ function GrantRevokeDialog({
         tone: 'destructive',
         onConfirm: submit,
       }}
-      contentProps={{ 'data-slot': 'grant-revoke-dialog' }}
+      contentProps={{ 'data-grant-dialog': 'revoke' }}
     >
       <div className="grid gap-3">
         <KeyValueGrid items={facts} variant="facts" />
@@ -840,8 +837,8 @@ function GrantListEntry({
       wrap: true,
     },
     {
-      label: t`Tokens`,
-      value: t`Stay on this machine (issued from ${ph({ location: formatIssuerLocation(grant.issuer_location) })})`,
+      label: t`Credentials`,
+      value: formatGrantTokensNote(grant.issuer_location),
       wrap: true,
     },
   ];
@@ -961,10 +958,12 @@ export function AuthGrantsSection({
   const issuerLocationsEntry = effective['secrets.allowed_issuer_locations'];
 
   const forwardingAllowed = policy?.allow_remote_grant_forwarding ?? true;
-  const forwardingLocked = Boolean(policy?.policy_locked || forwardingEntry?.locked);
+  const forwardingLocked = Boolean(
+    policy?.policy_locked || forwardingEntry?.locked || !forwardingAllowed,
+  );
   const forwardingReason =
     forwardingEntry?.reason ||
-    (policy?.policy_locked
+    (policy?.policy_locked || !forwardingAllowed
       ? t`Managed by your organization's secret-storage policy.`
       : undefined);
 
@@ -1004,19 +1003,19 @@ export function AuthGrantsSection({
     const site = formatGrantSite(grant.target_site);
     const { sitesLine, upstreamLine } = formatGrantRevokeOutcome(response);
     setShowInactive(true);
-    setReceipt({
+    setReceipt((current) => ({
       grantId: response.grant_id,
       site,
       sitesLine,
       upstreamLine,
-      confirmedLive: false,
-    });
+      confirmedLive: current?.grantId === response.grant_id ? current.confirmedLive : false,
+    }));
   };
 
   const allowButton = grantDisabledReason ? (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span className="inline-flex" data-slot="grant-allow-disabled-trigger" tabIndex={0}>
+        <span className="inline-flex shrink-0" data-slot="grant-allow-disabled-trigger" tabIndex={0}>
           <Button
             type="button"
             size="sm"
@@ -1035,6 +1034,7 @@ export function AuthGrantsSection({
       type="button"
       size="sm"
       variant="outline"
+      className="shrink-0"
       disabled={grantsQuery.isPending || unsupported}
       onClick={() => setApprovalOpen(true)}
     >
@@ -1166,7 +1166,7 @@ export function AuthGrantsSection({
 
           <div className={cn(SETTINGS_COLUMN, 'mt-2 grid min-w-0 gap-2')}>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="grid min-w-0 gap-0.5">
+              <div className="grid min-w-0 flex-1 gap-0.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-medium text-foreground">
                     {t`Active grants`}

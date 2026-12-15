@@ -235,16 +235,16 @@ export function formatGrantDuration(seconds: number): string {
       other: '# seconds',
     });
   }
-  if (safe < 3600) {
-    const minutes = Math.round(safe / 60);
-    return plural(minutes, {
+  const totalMinutes = Math.round(safe / 60);
+  if (totalMinutes < 60) {
+    return plural(totalMinutes, {
       one: '# minute',
       other: '# minutes',
     });
   }
-  if (safe < 86400) {
-    const hours = Math.floor(safe / 3600);
-    const remMinutes = Math.round((safe % 3600) / 60);
+  if (totalMinutes < 24 * 60) {
+    const hours = Math.floor(totalMinutes / 60);
+    const remMinutes = totalMinutes % 60;
     const hoursText = plural(hours, {
       one: '# hour',
       other: '# hours',
@@ -256,8 +256,9 @@ export function formatGrantDuration(seconds: number): string {
     });
     return t`${ph({ hours: hoursText })} ${ph({ minutes: minutesText })}`;
   }
-  const days = Math.floor(safe / 86400);
-  const remHours = Math.round((safe % 86400) / 3600);
+  const totalHours = Math.round(safe / 3600);
+  const days = Math.floor(totalHours / 24);
+  const remHours = totalHours % 24;
   const daysText = plural(days, {
     one: '# day',
     other: '# days',
@@ -268,6 +269,14 @@ export function formatGrantDuration(seconds: number): string {
     other: '# hours',
   });
   return t`${ph({ days: daysText })} ${ph({ hours: hoursText })}`;
+}
+
+/** Plain-words statement that long-lived tokens stay on this machine. */
+export function formatGrantTokensNote(location?: IssuerLocation | null): string {
+  if (location === 'org_hub') {
+    return t`Your tokens stay on this machine (issued by organization hub)`;
+  }
+  return t`Your tokens stay on this machine`;
 }
 
 /** Plain-words description of where a grant is issued from. */
@@ -471,16 +480,24 @@ export function formatGrantRevokeOutcome(result: RevokeAuthGrantResponse): {
     : t`No connected remote sites needed notification.`;
 
   let upstreamLine: string;
-  if (result.upstream_revoked === true) {
+  if (
+    result.upstream_revoked === true ||
+    (typeof result.upstream_revoked === 'number' && result.upstream_revoked > 0)
+  ) {
     upstreamLine = t`The upstream token was also revoked with the provider.`;
-  } else if (result.upstream_revoked === false) {
+  } else if (result.upstream_revoked === false || result.upstream_revoked === 0) {
     upstreamLine = t`The upstream token was not revoked with the provider.`;
   } else {
     upstreamLine = t`No upstream token needed provider revocation.`;
   }
 
   const trimmedDetail = result.detail.trim();
-  if (trimmedDetail && !upstreamLine.toLowerCase().includes(trimmedDetail.toLowerCase())) {
+  const isRawCode = /^[a-z0-9_]+$/.test(trimmedDetail);
+  if (
+    trimmedDetail &&
+    !isRawCode &&
+    !upstreamLine.toLowerCase().includes(trimmedDetail.toLowerCase())
+  ) {
     upstreamLine = t`${ph({ summary: upstreamLine })} ${ph({ detail: trimmedDetail })}`;
   }
 

@@ -202,7 +202,7 @@ export const revokeAuthGrantResponseSchema = z
     grant_id: z.string(),
     revoked: z.boolean(),
     revoked_at: z.string().nullable().optional(),
-    upstream_revoked: z.boolean().nullable().optional(),
+    upstream_revoked: z.union([z.boolean(), z.number().int()]).nullable().optional(),
     detail: z.string().default(''),
     summary: grantSummarySchema.nullable().optional(),
     notified_sites: z.array(z.string()).default([]),
@@ -215,6 +215,7 @@ export const grantRevokedEventSchema = z
   .object({
     kind: z.literal('grant_revoked').optional(),
     grant_id: z.string(),
+    epoch: z.number().int().nonnegative().optional(),
     revoked_at: z.string().nullable().optional(),
     reason: z.string().nullable().optional(),
     target_site: z.string().nullable().optional(),
@@ -222,3 +223,27 @@ export const grantRevokedEventSchema = z
   .passthrough();
 
 export type GrantRevokedEvent = z.infer<typeof grantRevokedEventSchema>;
+
+/**
+ * Unwrap a `grant_revoked` event from either an `IssuerWireFrame` SSE push
+ * (`{ frame_type: "push", push_kind: "grant_revoked", payload: { ... } }`)
+ * or a direct `GrantRevokedPush` object.
+ */
+export function extractGrantRevokedEvent(raw: unknown): GrantRevokedEvent | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const record = raw as {
+    frame_type?: unknown;
+    push_kind?: unknown;
+    payload?: unknown;
+  };
+  if (
+    record.payload &&
+    typeof record.payload === 'object' &&
+    (record.push_kind === 'grant_revoked' || record.frame_type === 'push')
+  ) {
+    const parsedPayload = grantRevokedEventSchema.safeParse(record.payload);
+    if (parsedPayload.success) return parsedPayload.data;
+  }
+  const direct = grantRevokedEventSchema.safeParse(raw);
+  return direct.success ? direct.data : null;
+}

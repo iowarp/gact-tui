@@ -189,14 +189,23 @@ export class TauriClioTransport implements ClioTransport {
           const data = JSON.parse(message.data) as unknown;
           const record =
             data && typeof data === 'object'
-              ? (data as { type?: unknown; kind?: unknown })
+              ? (data as {
+                  type?: unknown;
+                  kind?: unknown;
+                  push_kind?: unknown;
+                  connected_sites?: unknown;
+                })
               : undefined;
           const eventName =
             typeof record?.type === 'string'
               ? record.type
               : typeof record?.kind === 'string'
                 ? record.kind
-                : '';
+                : typeof record?.push_kind === 'string'
+                  ? record.push_kind
+                  : Array.isArray(record?.connected_sites)
+                    ? 'ready'
+                    : '';
           if (!eventName) throw new Error('Native SSE frame has no event type');
           queued.push({
             cursor: message.id ?? '',

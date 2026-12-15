@@ -3559,10 +3559,6 @@ msgstr ""
 msgid "{milliseconds}ms"
 msgstr ""
 
-#: src/lib/auth-grants.ts
-msgid "{minutes, plural, one {# minute} other {# minutes}}"
-msgstr ""
-
 #: src/components/clio/transcript-reasoning-passage.tsx
 msgid "{minutes, plural, one {Thought for # minute} other {Thought for # minutes}}"
 msgstr ""
@@ -5365,6 +5361,10 @@ msgstr ""
 
 #: src/components/clio/science-log-filter-bar.tsx
 msgid "{totalCount, plural, one {# entry} other {# entries}}"
+msgstr ""
+
+#: src/lib/auth-grants.ts
+msgid "{totalMinutes, plural, one {# minute} other {# minutes}}"
 msgstr ""
 
 #: src/components/clio/chart-zone-description.ts
@@ -15892,6 +15892,7 @@ msgstr ""
 msgid "Credential storage status could not be loaded."
 msgstr ""
 
+#: src/components/clio/auth-grants-panel.tsx
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/mcp-connection-details.tsx
 #: src/components/clio/settings-model-server-details.tsx
@@ -43625,10 +43626,6 @@ msgstr ""
 msgid "Status unknown"
 msgstr ""
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Stay on this machine (issued from {location})"
-msgstr ""
-
 #: src/components/clio/settings-profile.tsx
 msgid "Stays local. Saved only on this computer."
 msgstr ""
@@ -48075,7 +48072,6 @@ msgstr ""
 msgid "This live view was closed and is no longer connected."
 msgstr ""
 
-#: src/components/clio/auth-grants-panel.tsx
 #: src/lib/auth-grants.ts
 msgid "This machine"
 msgstr ""
@@ -48861,7 +48857,6 @@ msgid "Token usage unavailable"
 msgstr ""
 
 #: src/components/clio/attention-heat-view-controls.tsx
-#: src/components/clio/auth-grants-panel.tsx
 #: src/components/clio/context-control.tsx
 #: src/components/clio/message-reply-facts.tsx
 #: src/components/clio/settings-health-views.tsx
@@ -53266,6 +53261,14 @@ msgstr ""
 
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Your team"
+msgstr ""
+
+#: src/lib/auth-grants.ts
+msgid "Your tokens stay on this machine"
+msgstr ""
+
+#: src/lib/auth-grants.ts
+msgid "Your tokens stay on this machine (issued by organization hub)"
 msgstr ""
 
 #: src/components/clio/knowledge-source-view.tsx
