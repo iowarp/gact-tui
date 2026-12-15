@@ -4,4 +4,9 @@
  *   node schemas-to-ts.mjs --in <schema-dir> --out <ts-dir>
  */
 
-export type { ConnectedSource, ResourceOwner, SourceCapabilities } from './_models';
+export type {
+  ConnectedSource,
+  CredentialLocationInfo,
+  ResourceOwner,
+  SourceCapabilities,
+} from './_models';

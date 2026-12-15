@@ -19,7 +19,6 @@ import {
 import { useRepository } from '@/hooks/use-repository';
 import { RefreshIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
-import { brand } from '@brand';
 import { ph, t } from '@lingui/core/macro';
 import { INFRA_WRAPPED_TEXT, InfraList, InfraRow, type InfraStatus } from './infrastructure-row';
 import { InfraTabActions } from './infrastructure-tab-actions';
@@ -27,11 +26,9 @@ import {
   collectorSourceLabel,
   formatBytes,
   formatPolicyValue,
-  identityModeLabel,
   organizationDisplayName,
   policyKeyLabel,
   policyKeyTechnicalHint,
-  rolloutRingLabel,
   telemetrySignalLabel,
 } from './policy-display-labels';
 import { PolicyLockBadge } from './policy-lock-badge';
@@ -40,7 +37,17 @@ import { InfoTip } from './info-tip';
 import { StateView } from './primitives/state-view';
 import { StatusIndicator } from './primitives/status-indicator';
 
-const { name: brandName } = brand;
+function identityModePlainSentence(mode: string | null | undefined): string {
+  switch (mode) {
+    case 'pseudonymous_cohort':
+      return t`You are counted under your team, not by name.`;
+    case 'attributed':
+      return t`Your organization can see which person sent it.`;
+    case 'anonymous':
+    default:
+      return t`Your identity is not attached to telemetry batches.`;
+  }
+}
 
 function formatExportTimestamp(iso: string | null | undefined): string {
   if (!iso) return t`None yet`;
@@ -172,16 +179,11 @@ export function InfrastructureTelemetry() {
           className="flex flex-col gap-2 rounded-lg border border-border bg-muted/30 p-4"
           data-slot="infra-telemetry-managed-banner"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <StatusIndicator
-              icon={<ShieldCheckIcon aria-hidden="true" className="size-3.5 text-primary" />}
-              label={t`Managed by ${ph({ org: orgName })}`}
-              tone="success"
-            />
-            <span className="text-xs text-muted-foreground">
-              {rolloutRingLabel(status?.rollout_ring ?? profile?.rollout?.ring_required)}
-            </span>
-          </div>
+          <StatusIndicator
+            icon={<ShieldCheckIcon aria-hidden="true" className="size-3.5 text-primary" />}
+            label={t`Managed by ${ph({ org: orgName })}`}
+            tone="success"
+          />
           <p className="text-xs text-muted-foreground">
             {t`Read-only on this computer. Your organization controls these telemetry settings.`}
             {profile?.contact_email
@@ -191,9 +193,9 @@ export function InfrastructureTelemetry() {
         </div>
       ) : null}
 
-      {/* 1. This CLIO: On/off, Who set it, Where it is sent */}
+      {/* 1. This computer: On/off, Who set it, Where it is sent */}
       <InfraList
-        heading={t`This ${ph({ brand: brandName })}`}
+        heading={t`This computer`}
         meta={0}
         pinned={false}
         status={148}
@@ -201,7 +203,7 @@ export function InfrastructureTelemetry() {
         <InfraRow
           description={
             enabled
-              ? t`Summary operational metrics are sent from this computer.`
+              ? t`Summary operational data is sent from this computer.`
               : t`No operational telemetry is sent from this computer.`
           }
           icon={<ActivityIcon />}
@@ -248,7 +250,7 @@ export function InfrastructureTelemetry() {
         <InfraRow
           description={
             collectorUrl
-              ? t`Source: ${ph({ source: collectorSourceLabel(collectorSource) })}`
+              ? t`Telemetry batches are delivered to the address below.`
               : t`No telemetry receiver address is configured.`
           }
           details={
@@ -286,12 +288,12 @@ export function InfrastructureTelemetry() {
         heading={t`What leaves this computer`}
         meta={0}
         pinned={false}
-        status={148}
+        status={180}
       >
         <InfraRow
           description={
             enabled && signals.length > 0
-              ? t`Seat identity: ${ph({ mode: identityModeLabel(status?.identity_mode) })}.`
+              ? identityModePlainSentence(status?.identity_mode)
               : t`Nothing is exported while telemetry is off.`
           }
           icon={<DatabaseIcon />}
@@ -308,8 +310,12 @@ export function InfrastructureTelemetry() {
 
         <InfraRow
           description={t`Prompts, replies, source code, file contents, and personal file paths are stripped and never leave this computer. Only summary operational counts and timings (cost, tokens, cache hits, latency, and error counts) can be sent.`}
-          icon={<ShieldCheckIcon />}
-          status={{ tone: 'success', label: t`Summary only` }}
+          icon={enabled ? <ShieldCheckIcon /> : <ShieldOffIcon />}
+          status={
+            enabled
+              ? { tone: 'success', label: t`Summary only` }
+              : { tone: 'inactive', label: t`Nothing leaves this computer` }
+          }
           title={t`What is stripped`}
         />
       </InfraList>

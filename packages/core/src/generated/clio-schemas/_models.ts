@@ -348,6 +348,37 @@ export type Search = boolean;
 export type SupportedModes = ('read_only' | 'working_copy' | 'write_enabled')[];
 export type WritableFolder = boolean;
 export type Connection = 'provider' | 'local_vault' | 'headless_sync';
+/**
+ * Backend or external source holding this credential.
+ */
+export type Backend =
+  | 'os_keyring'
+  | 'encrypted_file'
+  | 'owner_file'
+  | 'memory'
+  | 'environment'
+  | 'external_cli'
+  | 'policy_blocked';
+/**
+ * Optional plain-language detail or remediation note (never a secret value).
+ */
+export type Detail1 = string;
+/**
+ * True when the underlying encrypted vault is currently locked.
+ */
+export type Locked = boolean;
+/**
+ * True when a managed policy governs or blocks this credential's backend.
+ */
+export type PolicyLocked = boolean;
+/**
+ * Non-secret scope key, environment variable name, or external CLI path identifying provenance.
+ */
+export type Scope = string;
+/**
+ * Human-readable store label shown in UI and diagnostics.
+ */
+export type StoreLabel = string;
 export type Id = string;
 export type Label1 = string;
 export type LocalPath = string | null;
@@ -615,7 +646,7 @@ export type ToolId = string;
 export type Type2 = 'tool';
 export type AgentId3 = string | null;
 export type Channel3 = string | null;
-export type Detail1 = string | null;
+export type Detail2 = string | null;
 export type Id4 = string;
 export type Sequence3 = number | null;
 export type StreamSource3 = string | null;
@@ -651,7 +682,7 @@ export type Label2 = string;
 export type Actions = ActionCardAction[];
 export type AgentId7 = string | null;
 export type Channel7 = string | null;
-export type Detail2 = string | null;
+export type Detail3 = string | null;
 export type Id9 = string;
 export type Sequence7 = number | null;
 export type Severity = string | null;
@@ -694,7 +725,7 @@ export type StreamSource11 = string | null;
 export type Type11 = 'error';
 export type AgentId12 = string | null;
 export type Channel12 = string | null;
-export type Detail3 = string | null;
+export type Detail4 = string | null;
 export type Id14 = string;
 export type Label4 = string;
 export type Sequence12 = number | null;
@@ -1118,11 +1149,7 @@ export type Name6 = string;
  */
 export type Organization = string;
 /**
- * Additional institutional identifier regex patterns scrubbed by Redactor v2 (for example campus IDs).
- */
-export type OrgIdPatterns = string[];
-/**
- * Stable profile identifier (for example iit-university-pilot).
+ * Stable profile identifier (for example org-policy).
  */
 export type ProfileId = string;
 /**
@@ -1153,6 +1180,22 @@ export type HooksManagedOnly = boolean;
  * When true, OS sandbox enforcement cannot be disabled by users or workspaces.
  */
 export type SandboxRequired = boolean;
+/**
+ * When true, credentials may be seeded from environment variables (for example GH_TOKEN in isolated test homes).
+ */
+export type AllowEnvCredentialSeeding = boolean;
+/**
+ * When true, unencrypted owner-only file fallback is forbidden (compiles to at least encrypted_or_os).
+ */
+export type ForbidPlaintextFileFallback = boolean;
+/**
+ * Allowed secret storage mode: os_preferred (OS store with headless file fallback), encrypted_or_os (OS store or passphrase-encrypted vault only), or os_required (verified OS store required; fails closed otherwise).
+ */
+export type Mode1 = 'os_preferred' | 'encrypted_or_os' | 'os_required';
+/**
+ * When true, sign-out attempts upstream token revocation before purging local state.
+ */
+export type RequireRevokeOnSignout = boolean;
 /**
  * Whether telemetry may be sent outside the institution-configured collector endpoint.
  */
@@ -1252,6 +1295,65 @@ export type Path6 = string;
 export type EdgeRole = 'used' | 'generated';
 export type Sha2563 = string | null;
 export type Version6 = number | null;
+/**
+ * Optional non-secret diagnostic note explaining a partial or offline outcome.
+ */
+export type Detail5 = string;
+/**
+ * True once local secret chunks, metadata, and materialized grant files are removed.
+ */
+export type LocalPurged = boolean;
+/**
+ * Optional provider account URL where the user can revoke a public-client grant manually.
+ */
+export type ManageUrl = string | null;
+/**
+ * Provider identifier that was signed out (for example github, globus, ndp).
+ */
+export type Provider2 = string;
+/**
+ * Upstream revocation outcome: revoked, local_purged_public_client, or network_failed_local_purged.
+ */
+export type Status2 = 'revoked' | 'local_purged_public_client' | 'network_failed_local_purged';
+/**
+ * Count of upstream tokens revoked (including Globus child collection tokens).
+ */
+export type TokensRevoked = number;
+/**
+ * Active secret storage backend, or policy_blocked when fail-closed.
+ */
+export type ActiveBackend =
+  | 'os_keyring'
+  | 'encrypted_file'
+  | 'owner_file'
+  | 'memory'
+  | 'environment'
+  | 'external_cli'
+  | 'policy_blocked';
+/**
+ * Deterministic CLIO home isolation scope (default or home-<12hex>).
+ */
+export type HomeScope = string;
+/**
+ * Structured or plain-language reason explaining fallback or policy block on this host.
+ */
+export type HostReason = string;
+/**
+ * True when an encrypted file vault is locked and requires passphrase unlock.
+ */
+export type Locked2 = boolean;
+/**
+ * True when the secret storage policy is locked by a managed policy.
+ */
+export type PolicyLocked1 = boolean;
+/**
+ * Effective secret storage policy mode governing this host.
+ */
+export type PolicyMode = 'os_preferred' | 'encrypted_or_os' | 'os_required';
+/**
+ * Human-readable label for the active store (for example Windows Credential Manager or Owner-Only File).
+ */
+export type StoreLabel1 = string;
 /**
  * Active exclusive execution provenance store.
  */
@@ -1387,7 +1489,7 @@ export type ReasoningTokens1 = number;
 /**
  * Rollup scope: local (This CLIO) or organization (Hub aggregator).
  */
-export type Scope = 'local' | 'organization';
+export type Scope1 = 'local' | 'organization';
 /**
  * Share of turns completing successfully (0.0 to 1.0).
  */
@@ -1546,6 +1648,7 @@ export interface ClioSchemaRegistry {
   CatalogSidecar?: CatalogSidecar;
   ConnectedSource?: ConnectedSource;
   ContentSelection?: ContentSelection;
+  CredentialLocationInfo?: CredentialLocationInfo;
   EnvironmentRecord?: EnvironmentRecord;
   FailureHotspotRow?: FailureHotspotRow;
   FleetClientRow?: FleetClientRow;
@@ -1563,6 +1666,9 @@ export interface ClioSchemaRegistry {
   PolicyEnvelope?: PolicyEnvelope;
   PolicyProfile?: PolicyProfile;
   ProvEdge?: ProvEdge;
+  RevocationOutcome?: RevocationOutcome;
+  SecretStoragePolicy?: SecretStoragePolicy;
+  SecretStorePosture?: SecretStorePosture;
   TelemetryPolicy?: TelemetryPolicy;
   TelemetryStorageStatus?: TelemetryStorageStatus;
   TelemetrySummary?: TelemetrySummary;
@@ -2038,6 +2144,10 @@ export interface _Trust {
 export interface ConnectedSource {
   capabilities: SourceCapabilities;
   connection?: Connection;
+  /**
+   * Non-secret provenance describing where this source's credential is stored.
+   */
+  credential_location?: CredentialLocationInfo | null;
   id: Id;
   label: Label1;
   local_path?: LocalPath;
@@ -2074,6 +2184,17 @@ export interface SourceCapabilities {
 }
 export interface UnavailableReasons {
   [k: string]: string | undefined;
+}
+/**
+ * Non-secret provenance describing where one credential is stored or resolved.
+ */
+export interface CredentialLocationInfo {
+  backend: Backend;
+  detail?: Detail1;
+  locked?: Locked;
+  policy_locked?: PolicyLocked;
+  scope?: Scope;
+  store_label: StoreLabel;
 }
 /**
  * The connected CLIO and execution host that own a resource or operation.
@@ -2269,7 +2390,7 @@ export interface ToolMessageBlock {
 export interface PlanMessageBlock {
   agent_id?: AgentId3;
   channel?: Channel3;
-  detail?: Detail1;
+  detail?: Detail2;
   id: Id4;
   sequence?: Sequence3;
   stream_source?: StreamSource3;
@@ -2319,7 +2440,7 @@ export interface ActionCardMessageBlock {
   actions: Actions;
   agent_id?: AgentId7;
   channel?: Channel7;
-  detail?: Detail2;
+  detail?: Detail3;
   id: Id9;
   sequence?: Sequence7;
   severity?: Severity;
@@ -2405,7 +2526,7 @@ export interface ErrorMessageBlock {
 export interface RoutingMessageBlock {
   agent_id?: AgentId12;
   channel?: Channel12;
-  detail?: Detail3;
+  detail?: Detail4;
   id: Id14;
   label: Label4;
   sequence?: Sequence12;
@@ -2750,7 +2871,7 @@ export interface PolicyEnvelope {
   enrollment_url?: EnrollmentUrl;
   issued_at?: IssuedAt;
   lock_reasons?: LockReasons;
-  locked?: Locked;
+  locked?: Locked1;
   profile: PolicyProfile;
   schema_id?: SchemaId1;
   sha256?: Sha2562;
@@ -2772,7 +2893,7 @@ export interface LockReasons {
 /**
  * Compiled dot-path config keys unconditionally locked by this policy.
  */
-export interface Locked {
+export interface Locked1 {
   [k: string]: unknown | undefined;
 }
 /**
@@ -2785,7 +2906,6 @@ export interface PolicyProfile {
   models?: ModelGovernancePolicy;
   name: Name6;
   organization?: Organization;
-  privacy?: PrivacyRedactionPolicy;
   profile_id: ProfileId;
   provenance?: ProvenancePolicy;
   reason?: Reason2;
@@ -2817,12 +2937,6 @@ export interface ByClassification {
   [k: string]: string[] | undefined;
 }
 /**
- * Additional deterministic redaction rules for Redactor v2.
- */
-export interface PrivacyRedactionPolicy {
-  org_id_patterns?: OrgIdPatterns;
-}
-/**
  * Plane A scientific and execution provenance policy.
  */
 export interface ProvenancePolicy {
@@ -2845,11 +2959,21 @@ export interface CohortOverrides {
   [k: string]: 'canary' | 'pilot' | 'general' | undefined;
 }
 /**
- * OS sandbox and hook enforcement rules.
+ * OS sandbox, hook, and secret-storage enforcement rules.
  */
 export interface SecurityGovernancePolicy {
   hooks_managed_only?: HooksManagedOnly;
   sandbox_required?: SandboxRequired;
+  secret_storage?: SecretStoragePolicy;
+}
+/**
+ * Managed policy constraints governing how CLIO stores user secrets.
+ */
+export interface SecretStoragePolicy {
+  allow_env_credential_seeding?: AllowEnvCredentialSeeding;
+  forbid_plaintext_file_fallback?: ForbidPlaintextFileFallback;
+  mode?: Mode1;
+  require_revoke_on_signout?: RequireRevokeOnSignout;
 }
 /**
  * Plane B operational and capability telemetry policy (top-level telemetry.*).
@@ -2907,6 +3031,29 @@ export interface ProvEdge {
   version?: Version6;
 }
 /**
+ * Result of a sign-out attempt covering upstream revocation and local purge.
+ */
+export interface RevocationOutcome {
+  detail?: Detail5;
+  local_purged?: LocalPurged;
+  manage_url?: ManageUrl;
+  provider: Provider2;
+  status: Status2;
+  tokens_revoked?: TokensRevoked;
+}
+/**
+ * Current runtime posture of the host secret store.
+ */
+export interface SecretStorePosture {
+  active_backend: ActiveBackend;
+  home_scope?: HomeScope;
+  host_reason?: HostReason;
+  locked?: Locked2;
+  policy_locked?: PolicyLocked1;
+  policy_mode?: PolicyMode;
+  store_label: StoreLabel1;
+}
+/**
  * Local provenance store rotation, Flowcept WAL spool, and OTLP spool status.
  */
 export interface TelemetryStorageStatus {
@@ -2947,7 +3094,7 @@ export interface TelemetrySummary {
   llm_latency_p95_ms?: LlmLatencyP95Ms;
   output_tokens?: OutputTokens1;
   reasoning_tokens?: ReasoningTokens1;
-  scope: Scope;
+  scope: Scope1;
   success_rate?: SuccessRate1;
   successful_turns?: SuccessfulTurns;
   total_tokens?: TotalTokens;
