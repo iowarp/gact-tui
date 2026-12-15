@@ -4024,7 +4024,6 @@ msgid "{opened} Stable saves become immutable revisions."
 msgstr "{opened}安定した保存は変更不可のリビジョンになります。"
 
 #: src/components/clio/settings-hub-admin.tsx
-#: src/components/clio/settings-telemetry-policy.tsx
 msgid "{org} policy ({ring})"
 msgstr "{org} のポリシー（{ring}）"
 
@@ -4668,7 +4667,6 @@ msgid "{shown} of {total} shown to the model"
 msgstr "{total}件中{shown}件をモデルに表示"
 
 #: src/components/clio/settings-hub-admin.tsx
-#: src/components/clio/settings-telemetry-policy.tsx
 msgid "{signals} ({mode})"
 msgstr "{signals}（{mode}）"
 
@@ -5320,10 +5318,6 @@ msgstr "{updates, plural, one {#件の更新を受信} other {#件の更新を�
 #: src/components/clio/memory-documents.tsx
 msgid "{used} / {max} tokens"
 msgstr "{used} / {max} トークン"
-
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "{used} of {cap} MB ({segments} segments)"
-msgstr "{used} / {cap} MB（{segments} セグメント）"
 
 #: src/lib/compute-job-helpers.ts
 msgid "{used} of {limit}"
@@ -6100,6 +6094,10 @@ msgstr "{modelId}について"
 msgid "About {name}"
 msgstr "{name}について"
 
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "About {setting}"
+msgstr "{setting} について"
+
 #: src/components/clio/install-expectation-model.ts
 msgid "About {size} to download."
 msgstr "ダウンロードサイズは約{size}です。"
@@ -6564,14 +6562,6 @@ msgstr "アクティブ"
 #: src/routes/runs-page-copy.tsx
 msgid "Active"
 msgstr "有効"
-
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Active {active}, rotated {rotated} ({segments} files), limit {cap} MB, retention {days} days"
-msgstr "アクティブ {active}、ローテーション済み {rotated}（{segments} ファイル）、上限 {cap} MB、保持 {days} 日"
-
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Active destination address for each operational telemetry data type."
-msgstr "各運用テレメトリデータ種別の有効な送信先アドレス。"
 
 #: src/components/clio/agent-plugin-menu.tsx
 msgid "Active from {activeFrom}"
@@ -7177,10 +7167,6 @@ msgstr "アドレス"
 msgid "Address copied"
 msgstr "アドレスをコピーしました"
 
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Address receiving summary-only operational telemetry batches (OpenTelemetry / OTLP)."
-msgstr "要約のみの運用テレメトリバッチを受信するアドレス（OpenTelemetry / OTLP）。"
-
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Address where enrolled computers fetch policy updates and send summary-only operational telemetry."
 msgstr "登録済みコンピューターがポリシー更新を取得し、要約のみの運用テレメトリを送信するアドレスです。"
@@ -7221,8 +7207,8 @@ msgstr "管理者"
 msgid "Administrator contact email"
 msgstr "管理者連絡先メールアドレス"
 
+#: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/settings-hub-admin.tsx
-#: src/components/clio/settings-telemetry-policy.tsx
 msgid "Administrator contact: {email}"
 msgstr "管理者連絡先: {email}"
 
@@ -7545,14 +7531,6 @@ msgstr "エージェントを利用できません"
 #: src/components/clio/policy-display-labels.ts
 msgid "AI & Provenance Disclosure"
 msgstr "AI および来歴の開示"
-
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "AI & Provenance Disclosure copied to clipboard."
-msgstr "AI および来歴の開示文をクリップボードにコピーしました。"
-
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "AI and provenance disclosure"
-msgstr "AI と来歴の開示"
 
 #: src/components/clio/session-behavior-options.ts
 msgid "AI review"
@@ -9697,6 +9675,10 @@ msgstr "{parent}と{added}がベース、{removed}を除く"
 msgid "Based on {parent}, without {removed}"
 msgstr "{parent}がベース、{removed}を除く"
 
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Batches sent: {exported}. Waiting on disk: {queued} of {cap} MB."
+msgstr "送信済みバッチ: {exported}。ディスク上で待機中: {queued} / {cap} MB。"
+
 #: src/components/clio/resource-dialogs.tsx
 msgid "Becomes the {workspace} boundary. Files aren’t moved."
 msgstr "{workspace}の境界になります。ファイルは移動されません。"
@@ -11402,6 +11384,10 @@ msgstr "観測点のカバー範囲を確認中"
 #: src/components/clio/knowledge-source-view.tsx
 msgid "Checking sync"
 msgstr "同期を確認中"
+
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Checking telemetry status…"
+msgstr "テレメトリの状態を確認中…"
 
 #: src/components/clio/discover-catalog.tsx
 #: src/components/clio/extension-add-dialog.tsx
@@ -13278,6 +13264,10 @@ msgstr "接続先を設定"
 msgid "Configure this connection"
 msgstr "この接続を設定"
 
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Configured and locked by your organization's managed policy."
+msgstr "組織の管理ポリシーにより設定およびロックされています。"
+
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Confirm"
 msgstr "確認"
@@ -14415,7 +14405,6 @@ msgstr "クール"
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/provider-auth-panel.tsx
 #: src/components/clio/settings-report-problem.tsx
-#: src/components/clio/settings-telemetry-policy.tsx
 #: src/components/clio/share-session-dialog.tsx
 #: src/components/clio/surface-toolbar.tsx
 #: src/components/clio/text-file-copy-action.tsx
@@ -14543,10 +14532,6 @@ msgstr "{name}をコピー"
 msgid "Copy {section}"
 msgstr "{section}をコピー"
 
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Copy a concise attribution statement summarizing the active history stores and telemetry setup."
-msgstr "現在の履歴ストアとテレメトリ設定をまとめた簡潔な開示文をコピーします。"
-
 #: src/components/clio/browser-frame.tsx
 msgid "Copy a link with its title"
 msgstr "タイトル付きでリンクをコピー"
@@ -14611,10 +14596,6 @@ msgstr "詳細をコピー"
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Copy diff"
 msgstr "差分をコピー"
-
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Copy disclosure"
-msgstr "開示文をコピー"
 
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Copy effective prompt"
@@ -15119,10 +15100,6 @@ msgstr "ワークスペースのターミナルを開けませんでした"
 msgid "Could not open this finding."
 msgstr "この検出事項を開けませんでした。"
 
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Could not prune rotated provenance journals."
-msgstr "ローテーション済み来歴ジャーナルを削除できませんでした。"
-
 #: src/components/clio/compute-job-components.tsx
 msgid "Could not pull result."
 msgstr "結果を取得できませんでした。"
@@ -15156,7 +15133,7 @@ msgstr "構成を更新できませんでした。"
 msgid "Could not refresh Hub status."
 msgstr "Hub の状態を更新できませんでした。"
 
-#: src/components/clio/settings-telemetry-policy.tsx
+#: src/components/clio/infrastructure-telemetry.tsx
 msgid "Could not refresh telemetry status."
 msgstr "テレメトリの状態を更新できませんでした。"
 
@@ -15236,7 +15213,7 @@ msgstr "バリエーションを保存できませんでした"
 msgid "Could not save your feedback. Your comment is still here; please try again."
 msgstr "フィードバックを保存できませんでした。コメントは残っています。もう一度試してください。"
 
-#: src/components/clio/settings-telemetry-policy.tsx
+#: src/components/clio/infrastructure-telemetry.tsx
 msgid "Could not send queued telemetry batches."
 msgstr "待機中のテレメトリバッチを送信できませんでした。"
 
@@ -15904,8 +15881,11 @@ msgstr "データ表"
 msgid "Data tables, CSV/Excel analysis, and dataframe processing in Python will stop working."
 msgstr "Python でのデータ表、CSV/Excel の分析、データフレーム処理ができなくなります。"
 
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Data types"
+msgstr "データの種類"
+
 #: src/components/clio/settings-hub-admin.tsx
-#: src/components/clio/settings-telemetry-policy.tsx
 msgid "Data types and identity"
 msgstr "データ種別と識別方式"
 
@@ -16843,10 +16823,6 @@ msgstr "ディレクトリ (空の場合は削除)"
 #: src/components/clio/settings-health-views.tsx
 msgid "Disabled"
 msgstr "無効"
-
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Disabled (this computer only)"
-msgstr "無効（このコンピューター内のみ）"
 
 #: src/components/clio/primitives/save-bar.tsx
 #: src/components/clio/source-review-panel.tsx
@@ -18055,10 +18031,6 @@ msgstr "すべて有効にする"
 msgid "Enabled"
 msgstr "有効"
 
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Enabled (summary metrics only)"
-msgstr "有効（要約メトリクスのみ）"
-
 #: src/components/clio/connector-pane.tsx
 msgid "Enabled. Add {name} to a conversation from its plugins; other conversations don’t carry its tools."
 msgstr "有効です。{name}はプラグインから会話に追加します。ほかの会話にはそのツールは含まれません。"
@@ -18099,6 +18071,7 @@ msgid "Ended with error at"
 msgstr "エラーで終了:"
 
 #: src/components/clio/infrastructure-foundation-row.tsx
+#: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/permission-operation-details.tsx
 #: src/components/clio/settings-model-server-details.tsx
 #: src/components/clio/settings-usage.tsx
@@ -18944,6 +18917,10 @@ msgstr "{label}にエクスポート"
 msgid "Exported {exportedAt}"
 msgstr "{exportedAt}にエクスポート"
 
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Exporter error:"
+msgstr "エクスポーターエラー:"
+
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "Expression"
 msgstr "式"
@@ -19108,6 +19085,10 @@ msgstr "{hours}時間前に失敗"
 msgid "failed {minutes}m ago"
 msgstr "{minutes}分前に失敗"
 
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Failed batches waiting to retry: {failed}."
+msgstr "再試行待ちの失敗バッチ: {failed}。"
+
 #: src/components/clio/latex-model.ts
 msgid "failed just now"
 msgstr "たった今失敗"
@@ -19135,6 +19116,10 @@ msgstr "失敗：{error}"
 #: src/components/clio/job-card.tsx
 msgid "Failing"
 msgstr "障害発生中"
+
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Failures"
+msgstr "失敗"
 
 #: src/lib/health-messages.ts
 msgid "Fast file search is available."
@@ -19257,7 +19242,6 @@ msgid "File inventory and checksums"
 msgstr "ファイル一覧とチェックサム"
 
 #: src/components/clio/policy-display-labels.ts
-#: src/components/clio/settings-telemetry-policy.tsx
 msgid "File lineage tracker"
 msgstr "ファイル系譜トラッカー"
 
@@ -19909,14 +19893,6 @@ msgstr "フロー：{state} — {progress}"
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Flowcept"
 msgstr "Flowcept"
-
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Flowcept database status"
-msgstr "Flowcept データベース状態"
-
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Flowcept local buffer"
-msgstr "Flowcept ローカルバッファ"
 
 #: src/components/clio/agent-package-items.ts
 #: src/components/clio/agent-plugin-tree.tsx
@@ -21133,6 +21109,7 @@ msgstr "状態の詳細を利用できません。"
 msgid "Health: {status}"
 msgstr "ヘルス：{status}"
 
+#: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/status.tsx
 msgid "Healthy"
@@ -21519,7 +21496,6 @@ msgid "hours"
 msgstr "時間"
 
 #: src/components/clio/settings-hub-admin.tsx
-#: src/components/clio/settings-telemetry-policy.tsx
 msgid "Hover a lock badge for details."
 msgstr "詳細を表示するにはロックバッジにカーソルを合わせてください。"
 
@@ -23507,10 +23483,6 @@ msgstr "{name}のジョブ"
 msgid "Jobs, cluster runs and working conversations appear here while they run."
 msgstr "ジョブ、クラスターでの実行、作業中の会話は、実行中にここに表示されます。"
 
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Journal prune skipped: {reason}"
-msgstr "ジャーナル削除をスキップしました: {reason}"
-
 #: src/components/clio/a2ui-chart.tsx
 msgid "JPG image"
 msgstr "JPG画像"
@@ -23889,6 +23861,10 @@ msgstr "接続中に最後に確認した内容"
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Last selected step"
 msgstr "最後に選択したステップ"
+
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Last successful send"
+msgstr "最後の送信成功"
 
 #: src/lib/compute-job-helpers.ts
 msgid "Last updated at"
@@ -25086,10 +25062,6 @@ msgstr "表を読み込み中…"
 msgid "Loading task choices…"
 msgstr "タスクの選択肢を読み込み中…"
 
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Loading telemetry status…"
-msgstr "テレメトリの状態を読み込み中…"
-
 #: src/components/clio/flow-step-details.tsx
 msgid "Loading the answer…"
 msgstr "回答を読み込み中…"
@@ -25247,10 +25219,6 @@ msgstr "ローカル / オンプレミス"
 msgid "Local agent definition"
 msgstr "ローカルのエージェント定義"
 
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Local buffer kept on disk until Flowcept confirms storage."
-msgstr "Flowcept が保存を確認するまでディスクに保持されるローカルバッファです。"
-
 #: src/lib/extension-library-entries.ts
 msgid "local command"
 msgstr "ローカルコマンド"
@@ -25276,10 +25244,6 @@ msgstr "ローカルファイル"
 msgid "local folder paths"
 msgstr "ローカルフォルダパス"
 
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Local history files"
-msgstr "ローカル履歴ファイル"
-
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Local history limit (MB)"
 msgstr "ローカル履歴の上限 (MB)"
@@ -25296,6 +25260,10 @@ msgstr "ローカルは、接続中の{agent}のコンピューターです。�
 msgid "Local marketplace details"
 msgstr "ローカルマーケットプレイスの詳細"
 
+#: src/components/clio/infrastructure-overview.tsx
+msgid "Local only"
+msgstr "ローカルのみ"
+
 #: src/lib/fleet-usage.ts
 msgid "Local or free"
 msgstr "ローカルまたは無料"
@@ -25303,10 +25271,6 @@ msgstr "ローカルまたは無料"
 #: src/components/clio/navigation-footer.tsx
 msgid "Local profile"
 msgstr "ローカルプロファイル"
-
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Local rotating history files on disk, capped by size and retention window."
-msgstr "容量と保持期間の上限付きでディスクに保存されるローテーション履歴ファイルです。"
 
 #: src/tauri/desktop-updater.ts
 msgid "Local runtime unavailable: {runtimeIssue}"
@@ -25341,9 +25305,9 @@ msgstr "場所の一覧"
 msgid "Locations saved for new deployments."
 msgstr "新しいデプロイ用に場所を保存しました。"
 
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Locked by {org}. Attempts to change these settings locally are refused."
-msgstr "{org} によってロックされています。このコンピューターでの変更は拒否されます。"
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Locked"
+msgstr "ロック済み"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "Locked by organization policy"
@@ -25353,8 +25317,8 @@ msgstr "組織ポリシーによりロック"
 msgid "Locked by policy"
 msgstr "ポリシーによりロック"
 
+#: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/settings-hub-admin.tsx
-#: src/components/clio/settings-telemetry-policy.tsx
 msgid "Locked settings"
 msgstr "ロックされた設定"
 
@@ -25635,8 +25599,9 @@ msgstr "SSHホストを管理"
 msgid "Managed"
 msgstr "管理対象"
 
+#: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/policy-lock-badge.tsx
-#: src/components/clio/settings-telemetry-policy.tsx
 msgid "Managed by {org}"
 msgstr "{org} により管理"
 
@@ -28069,6 +28034,10 @@ msgstr "データセットが見つかりません。"
 msgid "No datasets match"
 msgstr "一致するデータセットがありません"
 
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "No delivery errors reported by the exporter."
+msgstr "エクスポーターから配信エラーは報告されていません。"
+
 #: src/components/clio/workspace-resource-derivatives.tsx
 msgid "No derivatives"
 msgstr "派生物はありません"
@@ -28559,13 +28528,17 @@ msgstr "一致するオブジェクトはありません。"
 msgid "No observations match this view."
 msgstr "この表示に一致する観測値はありません。"
 
-#: src/components/clio/settings-telemetry-policy.tsx
+#: src/components/clio/infrastructure-telemetry.tsx
 msgid "No operational telemetry is sent from this computer."
 msgstr "このコンピューターから運用テレメトリは送信されません。"
 
 #: src/components/clio/model-picker-anchors.tsx
 msgid "No organization choices in these results."
 msgstr "これらの結果に組織の選択肢はありません。"
+
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "No organization policy manages telemetry on this computer."
+msgstr "このコンピューターのテレメトリを管理する組織ポリシーはありません。"
 
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "No organizations returned by this Endpoint."
@@ -28909,6 +28882,14 @@ msgstr "まだセクションがありません。"
 msgid "No selected rows match the current view."
 msgstr "現在のビューに一致する選択行はありません。"
 
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "No send activity recorded yet."
+msgstr "送信履歴はまだ記録されていません。"
+
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "No sends yet"
+msgstr "送信なし"
+
 #: src/components/clio/extension-registry-section.tsx
 msgid "No servers match."
 msgstr "一致するサーバーはありません。"
@@ -29006,6 +28987,10 @@ msgstr "タスクの詳細は報告されませんでした。"
 #: src/components/clio/science-log-model.ts
 msgid "No task status"
 msgstr "タスク状態なし"
+
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "No telemetry receiver address is configured."
+msgstr "テレメトリ受信先アドレスは設定されていません。"
 
 #: src/components/clio/workbench-list-column.tsx
 msgid "No terminal here"
@@ -29143,6 +29128,7 @@ msgid "Nodes {first} to {last}"
 msgstr "ノード {first}〜{last}"
 
 #: src/components/clio/agent-tab-values.ts
+#: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/policy-display-labels.ts
 #: src/components/clio/policy-payload-preview.tsx
 msgid "None"
@@ -29186,6 +29172,10 @@ msgstr "実行中なし"
 #: src/components/clio/flow-run-parts.tsx
 msgid "None written; the step receives the workflow's task and the answers it waits on."
 msgstr "記述なし。ステップはワークフローのタスクと、待機している回答を受け取ります。"
+
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "None yet"
+msgstr "まだなし"
 
 #: src/widget-gallery-demos.ts
 msgid "Northern California"
@@ -29425,6 +29415,15 @@ msgstr "まだ読み込まれていません: 読み込み時にサーバーが{
 msgid "not made in {agent}"
 msgstr "{agent}以外で作成"
 
+#: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Not managed"
+msgstr "未管理"
+
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Not managed by an organization. Endpoint comes from this computer's system environment."
+msgstr "組織により管理されていません。送信先はこのコンピューターのシステム環境から読み込まれています。"
+
 #: src/components/clio/runtime-package-row.tsx
 msgid "Not measured"
 msgstr "未計測"
@@ -29577,6 +29576,7 @@ msgid "Not sent"
 msgstr "未送信"
 
 #: src/components/clio/a2ui-choice-table.tsx
+#: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/settings-runtime-control.tsx
@@ -29801,6 +29801,10 @@ msgstr "設定に{shown}と一致するものはありません"
 msgid "Nothing in this study matches"
 msgstr "この研究に一致するものはありません"
 
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Nothing is exported while telemetry is off."
+msgstr "テレメトリがオフの間は何も送信されません。"
+
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Nothing is moved or copied"
 msgstr "何も移動またはコピーされません"
@@ -29918,10 +29922,6 @@ msgstr "まだ提案できるものはありません。"
 #: src/components/clio/memory-creation-log.tsx
 msgid "Nothing to remember"
 msgstr "記憶する内容はありません"
-
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "nothing to remove"
-msgstr "削除対象なし"
 
 #: src/components/clio/memory-inbox.tsx
 msgid "Nothing to review"
@@ -30096,6 +30096,8 @@ msgid "Obsidian Sync vault"
 msgstr "Obsidian Syncの保管庫"
 
 #: src/components/clio/catalog-toolset.tsx
+#: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/managed-service-form.tsx
 #: src/components/clio/settings-notifications.tsx
 #: src/components/clio/settings-reminders.tsx
@@ -30206,10 +30208,6 @@ msgstr "オフラインバッファ保持期間"
 msgid "Offline map: Natural Earth land outline and saved scientific data"
 msgstr "オフライン地図：Natural Earthの陸地輪郭と保存済みの科学データ"
 
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Offline telemetry buffer"
-msgstr "オフラインテレメトリバッファ"
-
 #: src/components/clio/workspace-navigation-rail-rows.tsx
 msgid "Offline, no conversations"
 msgstr "オフライン、会話はありません"
@@ -30243,6 +30241,8 @@ msgstr "Ollama（このコンピューター）"
 msgid "Omitted"
 msgstr "省略"
 
+#: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/settings-reminders.tsx
 #: src/components/clio/settings-schema-copy.ts
 msgid "On"
@@ -31019,10 +31019,6 @@ msgstr "会話内で実行を開く"
 msgid "Open runs"
 msgstr "実行一覧を開く"
 
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Open runtime settings"
-msgstr "実行設定を開く"
-
 #: src/components/ai-elements/sources.tsx
 msgid "Open saved artifact"
 msgstr "保存された成果物を開く"
@@ -31076,6 +31072,10 @@ msgstr "タスクを開く"
 #: src/components/clio/stop-children-dialog.tsx
 msgid "Open tasks"
 msgstr "開いているタスク"
+
+#: src/components/clio/infrastructure-overview.tsx
+msgid "Open Telemetry"
+msgstr "テレメトリを開く"
 
 #: src/lib/global-search-commands.ts
 msgid "Open terminal"
@@ -31439,13 +31439,8 @@ msgid "Operational signals"
 msgstr "運用シグナル"
 
 #: src/components/clio/policy-display-labels.ts
-#: src/components/clio/settings-telemetry-policy.tsx
 msgid "Operational telemetry"
 msgstr "運用テレメトリ"
-
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Operational telemetry (OpenTelemetry / OTLP) is separate from workflow history and capped at summary metrics (cost, tokens, cache hits, latency, and error counts). Prompts and code never leave this computer."
-msgstr "運用テレメトリ（OpenTelemetry / OTLP）はワークフロー履歴とは分離されており、要約メトリクス（コスト、トークン数、キャッシュヒット、遅延、エラー件数）のみに制限されます。プロンプトやコードはこのコンピューター外へ送信されません。"
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Operational telemetry (summary metrics only)"
@@ -31454,14 +31449,6 @@ msgstr "運用テレメトリ（要約メトリクスのみ）"
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Operational telemetry data types accepted by this Hub and how seats are identified."
 msgstr "この Hub が受け取る運用テレメトリのデータ種別とシート識別方式です。"
-
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Operational telemetry is currently disabled; nothing waiting to send."
-msgstr "運用テレメトリは現在無効です。送信待ちのデータはありません。"
-
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Opt-in diagnostic bundles and ready-to-paste attribution statements for publications."
-msgstr "任意の診断バンドルと論文向けの帰属声明文。"
 
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "Opt-in diagnostic upload to your organization Hub. Secrets, personal identifiers, and local home paths are stripped before you review and again on arrival."
@@ -33310,10 +33297,6 @@ msgstr "プレビューにはドキュメントランタイムが必要です"
 msgid "Preview only"
 msgstr "プレビューのみ"
 
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Preview removed personal details and send a privacy-cleaned support bundle to your organization Hub (checked with Redactor v2)."
-msgstr "削除された個人情報をプレビューし、プライバシー保護済みのサポートバンドルを組織 Hub へ送信します（Redactor v2 で検査）。"
-
 #: src/components/clio/composer-attachments.tsx
 #: src/components/clio/document-workspace.tsx
 #: src/components/mermaidcn/zoom-pan-status.tsx
@@ -33465,10 +33448,6 @@ msgstr "プライバシーレベル"
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Privacy-cleaned history"
 msgstr "プライバシー保護済み履歴"
-
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Privacy-cleaned support bundle"
-msgstr "プライバシー保護済みサポートバンドル"
 
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Private broker profile path"
@@ -33744,6 +33723,14 @@ msgstr "プロンプト"
 msgid "Prompts and commands"
 msgstr "プロンプトとコマンド"
 
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Prompts, replies, source code, file contents, and personal file paths are stripped and never leave this computer. Only summary operational counts and timings (cost, tokens, cache hits, latency, and error counts) can be sent."
+msgstr "プロンプト、回答、ソースコード、ファイル内容、個人のファイルパスは除外され、このコンピューターから外に出ることはありません。運用サマリーの件数と時間（コスト、トークン、キャッシュヒット、レイテンシ、エラー数）のみ送信されます。"
+
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Prompts, replies, source code, file contents, personal file paths, and {orgIdPatternCount, plural, one {# organization ID pattern} other {# organization ID patterns}} are stripped and never leave this computer. Only summary operational counts and timings (cost, tokens, cache hits, latency, and error counts) can be sent."
+msgstr "プロンプト、回答、ソースコード、ファイル内容、個人のファイルパス、および {orgIdPatternCount, plural, one {# 件の組織 ID パターン} other {# 件の組織 ID パターン}} は除外され、このコンピューターから外に出ることはありません。運用サマリーの件数と時間（コスト、トークン、キャッシュヒット、レイテンシ、エラー数）のみ送信されます。"
+
 #: src/components/clio/tool-invocation.tsx
 #: src/components/clio/tool-operation-contract.ts
 msgid "Propose memory change"
@@ -33994,14 +33981,6 @@ msgstr "プロバイダーとモデルの列"
 #: src/lib/school/tutorials/providers.ts
 msgid "Providers lists the local or cluster model servers you run and opens the model picker for cloud accounts. Everything here is scripted."
 msgstr "プロバイダーにはローカルやクラスターのモデルサーバーが並び、クラウドアカウント用のモデル選択も開けます。ここはすべて模擬データです。"
-
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Prune old files"
-msgstr "古いファイルを整理"
-
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Pruning…"
-msgstr "削除中…"
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Pseudonymous cohort"
@@ -34271,10 +34250,6 @@ msgstr "待機中"
 msgctxt "run state"
 msgid "Queued"
 msgstr "待機列"
-
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Queued {queued} of {cap} MB, sent {exported}, failed {failed}"
-msgstr "待機中 {queued} / {cap} MB、送信済み {exported}、失敗 {failed}"
 
 #: src/components/clio/mcp-app-surface.tsx
 msgid "Queued for the agent"
@@ -34736,6 +34711,10 @@ msgstr "読み取り専用"
 msgid "Read-only copy"
 msgstr "読み取り専用のコピー"
 
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Read-only on this computer. Your organization controls these telemetry settings."
+msgstr "このコンピューターでは読み取り専用です。これらのテレメトリ設定は組織が管理しています。"
+
 #: src/components/clio/search-assistant.tsx
 msgid "Read-only search across this connected service’s workspaces."
 msgstr "この接続済みサービスのワークスペース全体を読み取り専用で検索します。"
@@ -35190,6 +35169,10 @@ msgstr "最近の出力"
 msgid "Recent replies"
 msgstr "最近の返信"
 
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Recent send status"
+msgstr "最近の送信状況"
+
 #: src/components/clio/tool-result-resource-memory.tsx
 msgid "Recent session excerpts"
 msgstr "最近のセッションの抜粋"
@@ -35482,12 +35465,12 @@ msgid "Reframe"
 msgstr "再構成"
 
 #: src/components/clio/compute-page-view.tsx
+#: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/knowledge-vault-actions.tsx
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/ndp-endpoint-browser.tsx
 #: src/components/clio/provider-panel-footer.tsx
 #: src/components/clio/settings-hub-admin.tsx
-#: src/components/clio/settings-telemetry-policy.tsx
 msgid "Refresh"
 msgstr "更新"
 
@@ -35557,7 +35540,6 @@ msgstr "組織を更新中…"
 #: src/components/clio/refresh-button.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/components/clio/settings-hub-admin.tsx
-#: src/components/clio/settings-telemetry-policy.tsx
 msgid "Refreshing…"
 msgstr "更新中…"
 
@@ -36323,10 +36305,6 @@ msgstr "削除"
 #: src/components/clio/agent-plugin-menu.tsx
 msgid "Removed (select to add back)"
 msgstr "削除済み（選択すると再追加）"
-
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Removed {count} rotated journal files and reclaimed {size}."
-msgstr "ローテーション済みジャーナル {count} 件を削除し、{size} を解放しました。"
 
 #: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
@@ -37530,6 +37508,7 @@ msgstr "検索取得"
 #: src/components/clio/infrastructure-inventory.tsx
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/infrastructure-runtime-packages.tsx
+#: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/knowledge-source-view.tsx
 #: src/components/clio/knowledge-vault-files.tsx
@@ -37845,10 +37824,6 @@ msgstr "レビュー用モデル: {label}"
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "Review new campaign results and summarize material changes."
 msgstr "キャンペーンの新しい結果を確認し、重要な変更を要約してください。"
-
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Review operational telemetry status, local history files, and opt-in support bundles on this computer."
-msgstr "このコンピューターの運用テレメトリ状態、ローカル履歴ファイル、オプトインのサポートバンドルを確認します。"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Review plan"
@@ -39797,6 +39772,10 @@ msgstr "検索中…"
 msgid "Seat identity mode"
 msgstr "シート識別モード"
 
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Seat identity: {mode}."
+msgstr "シート識別: {mode}。"
+
 #: src/widget-gallery-demos.ts
 msgid "Seat the M6 hex heads on the base and upright faces and torque evenly."
 msgstr "M6 六角ボルトを底面と垂直面に収め、均等に締め付けます。"
@@ -39886,9 +39865,9 @@ msgstr "スクリプトを表示"
 msgid "See server documentation"
 msgstr "サーバーのドキュメントを参照"
 
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "See which settings your organization manages and what operational telemetry or history leaves this computer."
-msgstr "組織が管理している設定と、このコンピューターから送信される運用テレメトリや履歴を確認します。"
+#: src/lib/application-destinations.ts
+msgid "See whether telemetry is on, where it goes, who configured it, and recent send status."
+msgstr "テレメトリの有効/無効、送信先、設定者、最近の送信状況を確認します。"
 
 #: src/lib/application-destinations.ts
 msgid "See, add and remove the Python, npm and browser packages {agent}’s own tools use."
@@ -40237,6 +40216,11 @@ msgstr "{host} ほか {count} 件にデータを送信"
 msgid "Send data to {host} on port {port}"
 msgstr "{host} のポート {port} にデータを送信"
 
+#: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Send failed"
+msgstr "送信失敗"
+
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Send file and dataset lineage to an institutional CMF repository."
 msgstr "ファイルおよびデータセットの系譜を組織の CMF リポジトリに送信します。"
@@ -40257,7 +40241,7 @@ msgstr "メッセージを送信"
 msgid "Send now"
 msgstr "今すぐ送信"
 
-#: src/components/clio/settings-telemetry-policy.tsx
+#: src/components/clio/infrastructure-telemetry.tsx
 msgid "Send queued batches"
 msgstr "待機中のバッチを送信"
 
@@ -40299,9 +40283,9 @@ msgstr "メッセージを送信中"
 #: src/components/clio/child-conversation-followup.tsx
 #: src/components/clio/comments/comment-session.tsx
 #: src/components/clio/composer-toolbar-status.tsx
+#: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/question-bundle-response.tsx
 #: src/components/clio/question-interaction-forms.tsx
-#: src/components/clio/settings-telemetry-policy.tsx
 msgid "Sending…"
 msgstr "送信中…"
 
@@ -40398,7 +40382,7 @@ msgstr "インジェクションとしてエージェントに送信しました
 msgid "Sent to the agent as an instruction. Its system prompt updates at the next compaction."
 msgstr "指示としてエージェントに送信されました。システムプロンプトは次回の圧縮時に更新されます。"
 
-#: src/components/clio/settings-telemetry-policy.tsx
+#: src/components/clio/infrastructure-telemetry.tsx
 msgid "Sent waiting telemetry batches: {exported} sent, {drained} cleared from disk."
 msgstr "待機中のテレメトリバッチを送信しました: {exported} 件送信、{drained} 件をディスクから削除。"
 
@@ -41903,10 +41887,6 @@ msgstr "サインイントークン"
 msgid "sign-in tokens and API keys"
 msgstr "サインイントークンと API キー"
 
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Signal destinations"
-msgstr "シグナル別の送信先"
-
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/connector-need-rows.tsx
@@ -42353,10 +42333,6 @@ msgstr "ソースファイル"
 msgid "Source file: {file}"
 msgstr "ソースファイル：{file}"
 
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Source file: {path}"
-msgstr "ソースファイル: {path}"
-
 #: src/components/clio/source-files-browser.tsx
 msgid "Source files"
 msgstr "ソースのファイル"
@@ -42418,8 +42394,8 @@ msgstr "この会話ではソースを利用できません"
 msgid "source, {relation}"
 msgstr "ソース、{relation}"
 
+#: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/observability-provenance.tsx
-#: src/components/clio/settings-telemetry-policy.tsx
 msgid "Source: {source}"
 msgstr "ソース: {source}"
 
@@ -43695,7 +43671,6 @@ msgid "Submit sanitized bundle"
 msgstr "匿名化バンドルを送信"
 
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
-#: src/components/clio/settings-telemetry-policy.tsx
 msgid "Submit support bundle"
 msgstr "サポートバンドルを送信"
 
@@ -43830,9 +43805,14 @@ msgstr "要約メトリクスのみ"
 msgid "Summary of the organization policy currently loaded on this Hub."
 msgstr "現在この Hub に読み込まれている組織ポリシーの概要です。"
 
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Summary operational metrics (cost, tokens, cache hits, latency, and errors) are sent; prompts and code stay on this computer."
-msgstr "要約された運用メトリクス（コスト、トークン数、キャッシュヒット、遅延、エラー）のみが送信され、プロンプトとコードはこのコンピューターに留まります。"
+#: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Summary only"
+msgstr "サマリーのみ"
+
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Summary operational metrics are sent from this computer."
+msgstr "このコンピューターから運用サマリーメトリクスが送信されます。"
 
 #: src/components/clio/summon-chip.tsx
 msgid "Summoned agent {target}"
@@ -43873,10 +43853,6 @@ msgstr "次のメッセージで置き換えられました"
 #: src/components/clio/session-behavior-options.ts
 msgid "Supervised review"
 msgstr "監督レビュー"
-
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Support and attribution"
-msgstr "サポートと帰属"
 
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "Support case bundle"
@@ -44300,14 +44276,11 @@ msgstr "技術キー: provenance.agentic.store。エージェントの操作と�
 msgid "Technical key: provenance.artifacts.provider. Tracks dataset lineage, generated files, and model outputs. Choose one provider exclusively."
 msgstr "技術キー: provenance.artifacts.provider。データセットの系譜、生成ファイル、モデル出力を追跡します。1 つのプロバイダーのみを選択してください。"
 
-#: src/components/clio/settings-telemetry-policy.tsx
+#: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/infrastructure-telemetry.tsx
 #: src/lib/application-destinations.ts
 msgid "Telemetry"
 msgstr "テレメトリ"
-
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Telemetry and policy"
-msgstr "テレメトリとポリシー"
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Telemetry data types"
@@ -44321,9 +44294,13 @@ msgstr "テレメトリ詳細レベル"
 msgid "Telemetry detail limit"
 msgstr "テレメトリ詳細上限"
 
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Telemetry receiver"
-msgstr "テレメトリ受信先"
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Telemetry is off; no sends have been attempted."
+msgstr "テレメトリはオフです。送信は試行されていません。"
+
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Telemetry is off; nothing waiting to send."
+msgstr "テレメトリはオフです。送信待ちのデータはありません。"
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Telemetry receiver address"
@@ -44337,17 +44314,13 @@ msgstr "テレメトリ受信先アドレス、この Hub が受け入れるデ�
 msgid "Telemetry receiver or Hub address"
 msgstr "テレメトリ受信先または Hub アドレス"
 
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Telemetry status"
-msgstr "テレメトリ状態"
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Telemetry status could not load"
+msgstr "テレメトリの状態を読み込めませんでした"
 
-#: src/components/clio/settings-telemetry-policy.tsx
+#: src/components/clio/infrastructure-telemetry.tsx
 msgid "Telemetry status refreshed."
 msgstr "テレメトリの状態を更新しました。"
-
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Telemetry status unavailable."
-msgstr "テレメトリの状態を取得できません。"
 
 #: src/components/clio/plugin-change-dialog.tsx
 msgid "Tells the agent now; the prompt changes at the next compaction. Added tools are announced, not listed; removed plugins stay visible to the agent until then."
@@ -46933,6 +46906,10 @@ msgstr "このバージョンの{agent}には個別の高速モデルがない�
 msgid "This {agent} version has no fast model"
 msgstr "このバージョンの{agent}には高速モデルがありません"
 
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "This {brand}"
+msgstr "この {brand}"
+
 #: src/components/clio/viewer-file-gate.tsx
 msgid "This {noun} lost its graphics context; the browser keeps only a few open at once."
 msgstr "この{noun}はグラフィックスコンテキストを失いました。ブラウザーが同時に開いておけるのは少数のみです。"
@@ -49416,10 +49393,6 @@ msgstr "未保存のローカルコピー"
 msgid "Unseen"
 msgstr "未確認"
 
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Unsent telemetry batches buffered on disk until delivered to your receiver or Hub (OTLP spool)."
-msgstr "受信先または Hub へ配信されるまでディスクに一時保存される未送信テレメトリバッチ（OTLP スプール）です。"
-
 #: src/components/clio/settings-models-rows.tsx
 msgid "Unset uses the fast model of the account the conversation runs on, such as Haiku for Claude."
 msgstr "未設定の場合は、会話を実行しているアカウントの高速モデル（ClaudeならHaikuなど）が使われます。"
@@ -51237,10 +51210,6 @@ msgstr "このワークスペースの新しい会話で利用できるもの：
 msgid "What changed in your update."
 msgstr "アップデートでの変更点。"
 
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "What gets sent and where"
-msgstr "送信される内容と送信先"
-
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/machines/machine-report-view.tsx
 msgid "What happened"
@@ -51253,6 +51222,10 @@ msgstr "発生した出来事（順番、{count}件）"
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "What happened?"
 msgstr "何が起きましたか？"
+
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "What is stripped"
+msgstr "除外される内容"
 
 #: src/components/clio/connector-plugin-contents.tsx
 msgid "What it brings"
@@ -51273,6 +51246,10 @@ msgstr "内容"
 #: src/components/clio/agent-needs-response.tsx
 msgid "What it needs"
 msgstr "必要なもの"
+
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "What leaves this computer"
+msgstr "このコンピューターから送信される内容"
 
 #: src/components/clio/variant-pick-card.tsx
 msgid "What should change in {label}"
@@ -51428,9 +51405,9 @@ msgstr "{agent}のモデルの取得元です。ご自身で実行するモデ�
 msgid "Where a finished or stopped run tells you. Desktop alert also shows a system notice while the app is in the background."
 msgstr "完了または停止した実行を知らせる方法です。デスクトップアラートでは、アプリがバックグラウンドにあるときにシステム通知も表示されます。"
 
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Where generated datasets and output files are tracked (technical key: provenance.artifacts.provider)."
-msgstr "生成されたデータセットと出力ファイルが追跡される場所（技術キー: provenance.artifacts.provider）。"
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Where it is sent"
+msgstr "送信先"
 
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "where it was asked"
@@ -51448,10 +51425,6 @@ msgstr "運用テレメトリをどこへ送信し、ローカルにどれくら
 msgid "Where should workflow history be stored?"
 msgstr "ワークフロー履歴をどこに保存しますか？"
 
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Where step-by-step agent activity is recorded (technical key: provenance.agentic.store)."
-msgstr "エージェントの段階的なアクティビティが記録される場所（技術キー: provenance.agentic.store）。"
-
 #: src/components/clio/settings-connection.tsx
 msgid "Where this app reaches {agent}. It reconnects to the last address when it opens."
 msgstr "このアプリが{agent}に接続する場所。起動時に最後のアドレスへ再接続します。"
@@ -51463,10 +51436,6 @@ msgstr "このタブのサービスとモデルが実行される場所です。
 #: src/components/clio/settings-folders.tsx
 msgid "Where this workspace’s conversations start and which other folders their commands may change. Colour and icon are kept on this device."
 msgstr "このワークスペースの会話を開始する場所と、そのコマンドが変更できる他のフォルダー。色とアイコンはこのデバイスに保存されます。"
-
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Whether Flowcept has confirmed database storage before local buffer files are cleared."
-msgstr "ローカルバッファファイルを削除する前に Flowcept がデータベース保存を確認したかどうかを示します。"
 
 #: src/components/clio/settings-tools-header.tsx
 msgid "Whether the agent runs this tool without asking in {mode}. Choose a value to override the default."
@@ -51484,10 +51453,6 @@ msgstr "会話で必要になったときに提案できるインストール済
 msgid "Which model providers are approved for your institution?"
 msgstr "機関で承認されているモデルプロバイダーはどれですか？"
 
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Which operational telemetry data types are sent and how this seat is identified."
-msgstr "送信される運用テレメトリのデータ種別と、このシートの識別方式です。"
-
 #: src/components/clio/attention-center.tsx
 msgid "While you were away"
 msgstr "離席中の出来事"
@@ -51496,6 +51461,10 @@ msgstr "離席中の出来事"
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Who"
 msgstr "対象"
+
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Who set this"
+msgstr "設定元"
 
 #: src/components/clio/settings-profile.tsx
 msgid "Who you are, for {agent}. Saved only on this computer."
@@ -51702,20 +51671,11 @@ msgstr "ワークフロー"
 msgid "Workflow"
 msgstr "ワークフロー"
 
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Workflow history and file lineage record how results were produced, stored locally or in an institutional provenance database."
-msgstr "ワークフロー履歴とファイル系譜は、結果がどのように生成されたかをローカルまたは組織のプロベナンスデータベースに記録します。"
-
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Workflow history and lineage"
-msgstr "ワークフロー履歴と系譜"
-
 #: src/components/clio/policy-display-labels.ts
 msgid "Workflow history detail level"
 msgstr "ワークフロー履歴の詳細レベル"
 
 #: src/components/clio/policy-display-labels.ts
-#: src/components/clio/settings-telemetry-policy.tsx
 msgid "Workflow history store"
 msgstr "ワークフロー履歴ストア"
 

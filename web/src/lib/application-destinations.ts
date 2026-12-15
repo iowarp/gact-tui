@@ -1,5 +1,6 @@
 import type { ComponentType, SVGProps } from 'react';
 import {
+  ActivityIcon,
   BellRingIcon,
   BotIcon,
   BoxesIcon,
@@ -82,14 +83,6 @@ const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
     icon: GraduationCapIcon,
     group: 'App',
     keywords: 'school tutorials walkthrough tour onboarding learn practice',
-  },
-  {
-    id: 'telemetry-policy',
-    label: t`Telemetry`,
-    icon: ShieldCheckIcon,
-    group: 'App',
-    keywords:
-      'telemetry policy governance organization locked settings provenance flowcept cmf otel spool redaction case bundle',
   },
   {
     id: 'hub-admin',
@@ -294,6 +287,7 @@ export function settingsDestinations(
 export type InfrastructureSection =
   | 'overview'
   | 'agent'
+  | 'telemetry'
   | 'tools'
   | 'services'
   | 'models'
@@ -312,6 +306,12 @@ export const INFRASTRUCTURE_SECTIONS = [
     label: t`${agent} hosts`,
     icon: BotIcon,
     description: t`Confirm that ${agent} itself and the components it depends on are ready.`,
+  },
+  {
+    id: 'telemetry',
+    label: t`Telemetry`,
+    icon: ActivityIcon,
+    description: t`See whether telemetry is on, where it goes, who configured it, and recent send status.`,
   },
   {
     id: 'services',
