@@ -96,9 +96,7 @@ function RouteFallback() {
     >
       <aside aria-hidden="true" className="hidden w-14 shrink-0 border-r bg-sidebar sm:block" />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center border-b bg-background/90 px-4">
-          <span className="text-sm font-medium text-muted-foreground">{label}</span>
-        </header>
+        <header aria-hidden="true" className="h-14 shrink-0 border-b bg-background/90" />
         <main className="grid min-h-0 flex-1 place-items-center p-6">
           <div className="flex flex-col items-center gap-3 text-center" role="status">
             <RingSpinner className="size-4" />
