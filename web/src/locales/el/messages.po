@@ -1497,10 +1497,6 @@ msgstr "{agentNameType, select, common {Ο πράκτορας δέχεται σ�
 msgid "{agent} already on {conflictLabel}"
 msgstr "{agentNameType, select, common {Ο πράκτορας βρίσκεται ήδη στον υπολογιστή {conflictLabel}} other {Ο πράκτορας {agent} βρίσκεται ήδη στον υπολογιστή {conflictLabel}}}"
 
-#: src/components/clio/settings-app-updates.tsx
-msgid "{agent} app"
-msgstr "{agentNameType, select, common {Εφαρμογή του πράκτορα} other {Εφαρμογή {agent}}}"
-
 #: src/components/clio/observability-provenance.tsx
 msgid "{agent} artifact registry"
 msgstr "{agentNameType, select, common {Μητρώο τεχνουργημάτων του πράκτορα} other {Μητρώο τεχνουργημάτων του πράκτορα {agent}}}"
@@ -1789,10 +1785,6 @@ msgstr "{agentNameType, select, common {Η ενημέρωση του πράκτ�
 msgid "{agent} update is incomplete: the runtime is {runtime}, expected {target}."
 msgstr "{agentNameType, select, common {Η ενημέρωση του πράκτορα δεν ολοκληρώθηκε. Το περιβάλλον εκτέλεσης είναι στην έκδοση {runtime}, ενώ αναμενόταν η {target}.} other {{agent}: η ενημέρωση δεν ολοκληρώθηκε. Το περιβάλλον εκτέλεσης είναι στην έκδοση {runtime}, ενώ αναμενόταν η {target}.}}"
 
-#: src/components/clio/settings-app-updates.tsx
-msgid "{agent} updates"
-msgstr "{agentNameType, select, common {Ενημερώσεις του πράκτορα} other {Ενημερώσεις {agent}}}"
-
 #: src/components/clio/sandbox-inactive-banner.tsx
 msgid "{agent} will run commands without OS isolation."
 msgstr "{agentNameType, select, common {Ο πράκτορας θα εκτελεί εντολές χωρίς απομόνωση λειτουργικού συστήματος.} other {Ο πράκτορας {agent} θα εκτελεί εντολές χωρίς απομόνωση λειτουργικού συστήματος.}}"
@@ -1938,10 +1930,18 @@ msgstr "{branch} στο commit {short}, το πιο πρόσφατο στον κ
 msgid "{brand} ({count})"
 msgstr "{brand} ({count})"
 
+#: src/components/clio/settings-app-updates.tsx
+msgid "{brandName} app"
+msgstr "Εφαρμογή {brandName}"
+
 #: src/components/clio/settings-school.tsx
 #: src/lib/application-destinations.ts
 msgid "{brandName} School"
 msgstr "Σχολή {brandName}"
+
+#: src/components/clio/settings-app-updates.tsx
+msgid "{brandName} updates"
+msgstr "Ενημερώσεις {brandName}"
 
 #: src/components/clio/local-setup-status.tsx
 msgid "{brief}, {percent}%"
@@ -2088,6 +2088,10 @@ msgstr "{count, plural, one {Το πρόσθετο {plugin} φέρνει αυτ�
 msgid "{count, plural, one {{plugin} brings this tool} other {{plugin} brings these tools}}"
 msgstr "{count, plural, one {Το πρόσθετο {plugin} φέρνει αυτό το εργαλείο} other {Το πρόσθετο {plugin} φέρνει αυτά τα εργαλεία}}"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# API key or token} other {# API keys or tokens}}"
+msgstr "{count, plural, one {# κλειδί ή διακριτικό API} other {# κλειδιά ή διακριτικά API}}"
+
 #: src/components/clio/offer-list-row.tsx
 msgid "{count, plural, one {# available to suggest, chosen by you} other {# available to suggest, chosen by you}}"
 msgstr "{count, plural, one {# διαθέσιμο για πρόταση, επιλογή σας} other {# διαθέσιμα για πρόταση, επιλογή σας}}"
@@ -2169,6 +2173,10 @@ msgstr "{count, plural, one {# έγγραφο} other {# έγγραφα}}"
 msgid "{count, plural, one {# done} other {# done}}"
 msgstr "{count, plural, one {# ολοκληρώθηκε} other {# ολοκληρώθηκαν}}"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# email address} other {# email addresses}}"
+msgstr "{count, plural, one {# διεύθυνση email} other {# διευθύνσεις email}}"
+
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# entry} other {# entries}}"
@@ -2192,6 +2200,10 @@ msgstr "{count, plural, one {# αρχείο} other {# αρχεία}}"
 msgid "{count, plural, one {# flow} other {# flows}}"
 msgstr "{count, plural, one {# ροή} other {# ροές}}"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# government ID} other {# government IDs}}"
+msgstr "{count, plural, one {# επίσημο αναγνωριστικό} other {# επίσημα αναγνωριστικά}}"
+
 #: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# hit} other {# hits}}"
 msgstr "{count, plural, one {# αντιστοιχία} other {# αντιστοιχίες}}"
@@ -2200,6 +2212,10 @@ msgstr "{count, plural, one {# αντιστοιχία} other {# αντιστοι
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# hook} other {# hooks}}"
 msgstr "{count, plural, one {# άγκιστρο} other {# άγκιστρα}}"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# IP address} other {# IP addresses}}"
+msgstr "{count, plural, one {# διεύθυνση IP} other {# διευθύνσεις IP}}"
 
 #: src/components/clio/tool-operation.ts
 #: src/components/clio/workbench-file-tree.tsx
@@ -2214,6 +2230,10 @@ msgstr "{count, plural, one {# γραμμή} other {# γραμμές}}"
 #: src/components/clio/knowledge-vault-stats.ts
 msgid "{count, plural, one {# link} other {# links}}"
 msgstr "{count, plural, one {# σύνδεσμος} other {# σύνδεσμοι}}"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# local folder path} other {# local folder paths}}"
+msgstr "{count, plural, one {# διαδρομή τοπικού φακέλου} other {# διαδρομές τοπικών φακέλων}}"
 
 #: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# match} other {# matches}}"
@@ -2271,6 +2291,14 @@ msgstr "{count, plural, one {# σελίδα} other {# σελίδες}}"
 msgid "{count, plural, one {# partial} other {# partial}}"
 msgstr "{count, plural, one {# μερικό} other {# μερικά}}"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# phone number} other {# phone numbers}}"
+msgstr "{count, plural, one {# αριθμός τηλεφώνου} other {# αριθμοί τηλεφώνου}}"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# private key} other {# private keys}}"
+msgstr "{count, plural, one {# ιδιωτικό κλειδί} other {# ιδιωτικά κλειδιά}}"
+
 #: src/components/clio/latex-frame-controls.tsx
 msgid "{count, plural, one {# problem} other {# problems}}"
 msgstr "{count, plural, one {# πρόβλημα} other {# προβλήματα}}"
@@ -2318,6 +2346,10 @@ msgstr "{count, plural, one {# ενότητα} other {# ενότητες}}"
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "{count, plural, one {# service} other {# services}}"
 msgstr "{count, plural, one {# υπηρεσία} other {# υπηρεσίες}}"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# sign-in token} other {# sign-in tokens}}"
+msgstr "{count, plural, one {# διακριτικό σύνδεσης} other {# διακριτικά σύνδεσης}}"
 
 #: src/components/clio/agent-package-items.ts
 #: src/lib/plugin-presentation.ts
@@ -2367,6 +2399,10 @@ msgstr "{count, plural, one {# έκδοση} other {# εκδόσεις}}"
 #: src/components/clio/flow-run-presentation.ts
 msgid "{count, plural, one {# waiting} other {# waiting}}"
 msgstr "{count, plural, one {# σε αναμονή} other {# σε αναμονή}}"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "{count, plural, one {# web address password} other {# web address passwords}}"
+msgstr "{count, plural, one {# κωδικός διεύθυνσης ιστού} other {# κωδικοί διευθύνσεων ιστού}}"
 
 #: src/components/clio/comments/comment-session.tsx
 msgid "{count, plural, one {Add # mark to message} other {Add # marks to message}}"
@@ -27261,6 +27297,7 @@ msgstr "ορίστηκε για αυτή την κλήση"
 msgid "Named in the prompt; the agent loads their details with a tool search before using them."
 msgstr "Αναφέρονται ονομαστικά στην προτροπή· ο πράκτορας φορτώνει τις λεπτομέρειές τους με αναζήτηση εργαλείων πριν τα χρησιμοποιήσει."
 
+#: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Named person"
 msgstr "Επώνυμο άτομο"
@@ -28649,6 +28686,10 @@ msgstr "Κανένα αντικείμενο δεν ταιριάζει."
 #: src/components/clio/chart-data-notice.tsx
 msgid "No observations match this view."
 msgstr "Καμία παρατήρηση δεν ταιριάζει με αυτή την προβολή."
+
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "No one"
+msgstr "Κανείς"
 
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "No operational telemetry is sent from this computer."
@@ -44022,6 +44063,10 @@ msgstr "Μόνο σύνοψη"
 msgid "Summary operational data is sent from this computer."
 msgstr "Αποστέλλονται συγκεντρωτικά λειτουργικά δεδομένα από αυτόν τον υπολογιστή."
 
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Summary operational records included in each telemetry batch."
+msgstr "Συγκεντρωτικές λειτουργικές εγγραφές που περιλαμβάνονται σε κάθε παρτίδα τηλεμετρίας."
+
 #: src/components/clio/summon-chip.tsx
 msgid "Summoned agent {target}"
 msgstr "Κλήθηκε ο πράκτορας {target}"
@@ -49767,7 +49812,6 @@ msgctxt "verb: tool action"
 msgid "Update"
 msgstr "Ενημέρωση"
 
-#: src/components/clio/settings-app-updates.tsx
 #: src/tauri/desktop-updater.ts
 msgid "Update {agent}"
 msgstr "{agentNameType, select, common {Ενημέρωση του πράκτορα} other {Ενημέρωση {agent}}}"
@@ -49775,6 +49819,10 @@ msgstr "{agentNameType, select, common {Ενημέρωση του πράκτορ
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Update {agent} to see, add and remove the packages its tools use."
 msgstr "{agentNameType, select, common {Ενημερώστε τον πράκτορα για να βλέπετε, να προσθέτετε και να αφαιρείτε τα πακέτα που χρησιμοποιούν τα εργαλεία του.} other {Ενημερώστε τον πράκτορα {agent} για να βλέπετε, να προσθέτετε και να αφαιρείτε τα πακέτα που χρησιμοποιούν τα εργαλεία του.}}"
+
+#: src/components/clio/settings-app-updates.tsx
+msgid "Update {brandName}"
+msgstr "Ενημέρωση {brandName}"
 
 #: src/components/clio/infrastructure-activity-model.ts
 msgid "Update {label}"
@@ -51746,6 +51794,10 @@ msgstr "Όσο λείπατε"
 msgid "Who"
 msgstr "Ποιος"
 
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Who is counted"
+msgstr "Ποιος καταμετράται"
+
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Who is identified in telemetry?"
 msgstr "Ποιος ταυτοποιείται στην τηλεμετρία;"
@@ -52765,6 +52817,10 @@ msgstr "Οι πηγές σας"
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Your SSH connection is authenticated separately."
 msgstr "Η σύνδεση SSH σας ελέγχεται ξεχωριστά."
+
+#: src/components/clio/infrastructure-telemetry.tsx
+msgid "Your team"
+msgstr "Η ομάδα σας"
 
 #: src/components/clio/knowledge-source-view.tsx
 msgid "Your vault is ready"

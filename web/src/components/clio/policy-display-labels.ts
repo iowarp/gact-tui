@@ -1,5 +1,5 @@
 import type { PolicyProfile, TelemetryRuntimeStatus } from '@clio/core/v3';
-import { ph, t } from '@lingui/core/macro';
+import { ph, plural, t } from '@lingui/core/macro';
 
 /** Human-readable provider options for Step 2 of the Policy Wizard and policy summaries. */
 export interface ProviderOption {
@@ -133,10 +133,36 @@ export function redactionRuleLabel(rule: string): string {
   return map[rule] ?? rule.replace(/_/gu, ' ');
 }
 
+function formatRemovedItemCount(rule: string, count: number): string {
+  switch (rule) {
+    case 'email':
+    case 'email_address':
+      return plural(count, { one: '# email address', other: '# email addresses' });
+    case 'api_key':
+    case 'token_shape':
+      return plural(count, { one: '# API key or token', other: '# API keys or tokens' });
+    case 'jwt':
+      return plural(count, { one: '# sign-in token', other: '# sign-in tokens' });
+    case 'private_key':
+      return plural(count, { one: '# private key', other: '# private keys' });
+    case 'ip_address':
+      return plural(count, { one: '# IP address', other: '# IP addresses' });
+    case 'phone':
+      return plural(count, { one: '# phone number', other: '# phone numbers' });
+    case 'ssn':
+      return plural(count, { one: '# government ID', other: '# government IDs' });
+    case 'home_path':
+    case 'arbitrary_user_path':
+      return plural(count, { one: '# local folder path', other: '# local folder paths' });
+    case 'url_credentials':
+      return plural(count, { one: '# web address password', other: '# web address passwords' });
+    default:
+      return t`${ph({ count })} ${ph({ item: redactionRuleLabel(rule) })}`;
+  }
+}
+
 export function formatRemovedItemsSummary(ruleCounts: Array<[string, number]>): string {
-  return ruleCounts
-    .map(([rule, count]) => t`${ph({ count })} ${ph({ item: redactionRuleLabel(rule) })}`)
-    .join(', ');
+  return ruleCounts.map(([rule, count]) => formatRemovedItemCount(rule, count)).join(', ');
 }
 
 export function policyKeyLabel(key: string): string {
