@@ -2,6 +2,24 @@ import { z } from 'zod';
 import type { ModelChoice } from './domain.js';
 import { modelChoiceSchema } from './schemas.js';
 
+/** The Code session a coding child runs in: its engine, repository and branch. */
+export interface CodeChild {
+  engine_id: string;
+  repo_root: string;
+  worktree_path: string;
+  branch: string;
+}
+
+export const codeChildSchema = z
+  .object({
+    engine_id: z.string().default(''),
+    repo_root: z.string().default(''),
+    worktree_path: z.string().default(''),
+    branch: z.string().default(''),
+  })
+  .nullish()
+  .transform((value): CodeChild | undefined => value ?? undefined);
+
 /**
  * Shipped compatibility view of a Core task snapshot: a finite session/child
  * assignment, including a standing watcher (SPOTTER).
@@ -28,6 +46,7 @@ export interface AgentTaskRecord {
   updated_at: string;
   answer_excerpt: string;
   model_choice?: ModelChoice;
+  code?: CodeChild;
 }
 
 export const agentTaskRecordSchema = z
@@ -47,6 +66,7 @@ export const agentTaskRecordSchema = z
     updated_at: z.string().nullish(),
     result: z.record(z.unknown()).nullish(),
     model_choice: modelChoiceSchema.nullish(),
+    code: codeChildSchema,
   })
   .passthrough()
   .transform(
@@ -67,5 +87,6 @@ export const agentTaskRecordSchema = z
       answer_excerpt:
         typeof task.result?.answer_excerpt === 'string' ? task.result.answer_excerpt : '',
       ...(task.model_choice ? { model_choice: task.model_choice } : {}),
+      ...(task.code ? { code: task.code } : {}),
     }),
   );

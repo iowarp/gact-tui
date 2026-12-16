@@ -1,4 +1,5 @@
 import type { ContextSnapshot } from './context-domain.js';
+import type { CodeChild } from './agent-task-domain.js';
 export type { ContextSnapshot, ContextPromptSection } from './context-domain.js';
 import type { A2UIActionLifecycle } from './a2ui/lifecycle.js';
 import type { InfrastructureDependency } from './infrastructure-domain.js';
@@ -105,7 +106,7 @@ export interface Session {
   branch?: string;
   parent_session_id?: string;
   /** Conversation ownership is distinct from provenance parentage. */
-  session_kind?: WireValue<'conversation' | 'branch' | 'agent' | 'lookup' | 'page'>;
+  session_kind?: WireValue<'conversation' | 'branch' | 'agent' | 'lookup' | 'code' | 'page'>;
   agent_id?: string;
   metadata?: Record<string, unknown>;
   mode: WireValue<'plan' | 'edit' | 'architect'>;
@@ -397,6 +398,8 @@ export interface SubagentRun {
   result?: string;
   duration_ms?: number;
   model_choice?: ModelChoice;
+  /** Set when the child is a coding task that runs in the Code surface. */
+  code?: CodeChild;
   origin?: {
     kind: 'skill';
     name: string;
@@ -536,6 +539,8 @@ export interface AsyncProcess {
   };
   /** The model the child conversation runs on and why. */
   model_choice?: ModelChoice;
+  /** Set when the child is a coding task that runs in the Code surface. */
+  code?: CodeChild;
   result?: {
     answer?: string;
     answer_excerpt?: string;

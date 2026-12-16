@@ -26,7 +26,8 @@ export interface ToolPresentationBlock {
   line?: number;
   /** "workspace_file" only: the workspace + workspace-relative path the agent
    * inspected via view_image/view_pdf, and the sha256 it verified before the
-   * model saw it. Never carries bytes. */
+   * model saw it. Never carries bytes. `terminal`: the folder the command ran
+   * in, relative to the workspace (empty at its root). */
   workspace_id?: string;
   path?: string;
   sha256?: string;

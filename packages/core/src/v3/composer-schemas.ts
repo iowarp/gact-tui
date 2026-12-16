@@ -356,6 +356,8 @@ export const providerCatalogSchema = z.object({
           endpoint: z.string(),
           deployment: z.string(),
           model_id: z.string(),
+          // The provider's own name for the model ("Gemini 4 Argon"), when it gives one.
+          display_name: optionalWireString(),
           revision: z.string(),
           aliases: z.array(z.string()).default([]),
           modalities: z.array(z.string()),

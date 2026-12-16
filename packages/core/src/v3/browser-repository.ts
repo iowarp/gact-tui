@@ -38,6 +38,7 @@ export type BrowserCertificate = NonNullable<z.infer<typeof certificateSchema>>;
 export const browserPageSchema = z.object({
   id: z.string(),
   session_id: z.string(),
+  preview_port: z.number().int().min(1).max(65535).optional(),
   label: z.string().default(''),
   url: z.string().default(''),
   host: z.string().default(''),
@@ -81,6 +82,24 @@ export function browserLivePath(sessionId: string, pageId: string): string {
 export const BROWSER_LIVE_PROTOCOL = 'clio.browser.v1';
 
 export class BrowserRepository extends StructuredFileRepository {
+  public async publishPreview(sessionId: string, port: number): Promise<BrowserPage> {
+    const result = await this.transport.request({
+      method: 'POST',
+      path: `/v1/code/sessions/${encodeURIComponent(sessionId)}/previews`,
+      body: { port },
+      decode: (value) => openedSchema.parse(value),
+    });
+    return result.page;
+  }
+
+  public unpublishPreview(sessionId: string, port: number): Promise<void> {
+    return this.transport.request({
+      method: 'DELETE',
+      path: `/v1/code/sessions/${encodeURIComponent(sessionId)}/previews/${port}`,
+      decode: () => undefined,
+    });
+  }
+
   public async browserPages(sessionId: string, signal?: AbortSignal): Promise<BrowserPage[]> {
     const result = await this.transport.request({
       method: 'GET',

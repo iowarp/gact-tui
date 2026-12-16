@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { agentTaskRecordSchema, type AgentTaskRecord } from './agent-task-domain.js';
+import {
+  agentTaskRecordSchema,
+  codeChildSchema,
+  type AgentTaskRecord,
+} from './agent-task-domain.js';
 import type { AsyncProcess, ContextFile, ContextFrame, SessionDiff } from './domain.js';
 import { ExecutionProvenanceRepository } from './execution-provenance-repository.js';
 import { modelChoiceSchema, operationalRunStateSchema } from './schemas.js';
@@ -113,6 +117,7 @@ const asyncProcessSchema = z
       .transform((value) => value ?? undefined),
     /** The model the child conversation runs on and why. */
     model_choice: modelChoiceSchema.nullish().transform((value) => value ?? undefined),
+    code: codeChildSchema,
     result: z
       .object({
         answer: z.string().optional(),

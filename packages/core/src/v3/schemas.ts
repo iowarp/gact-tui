@@ -223,6 +223,7 @@ export const sessionSchema = z.object({
     'branch',
     'agent',
     'lookup',
+    'code',
     'page',
   ]).optional(),
   agent_id: z.string().optional(),
