@@ -211,10 +211,10 @@ function ClioArtifactChip({
     ...IMMUTABLE_QUERY,
   });
   const objectUrl = useObjectUrl(
-    imageBytes.data,
+    showThumbnail ? imageBytes.data : undefined,
     artifact.media_type || imageMediaType(artifact.name),
   );
-  const thumbnailUrl = exportHref ?? objectUrl;
+  const thumbnailUrl = showThumbnail ? (exportHref ?? objectUrl) : undefined;
 
   const createdTime = useMemo(() => {
     if (!artifact.created_at) return undefined;
