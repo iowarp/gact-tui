@@ -215,6 +215,14 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
       latestTabs.current = { active: activeTab, tabs: orderedTabs };
     }, [activeTab, orderedTabs]);
     const [listDirectory, setListDirectory] = useState<string>();
+    const [replyArtifactFilter, setReplyArtifactFilter] = useState<{
+      sessionId: string;
+      ids: readonly string[];
+    } | null>(null);
+    const replyArtifactIds =
+      replyArtifactFilter && replyArtifactFilter.sessionId === sessionId
+        ? replyArtifactFilter.ids
+        : null;
     const {
       maximized,
       setMaximized,
@@ -378,6 +386,13 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
             openSubagentTab(request.subagent);
             return;
           case 'resources':
+            if (request.section === 'artifacts') {
+              setReplyArtifactFilter(
+                request.artifactIds?.length
+                  ? { sessionId, ids: request.artifactIds }
+                  : null,
+              );
+            }
             openCanvasResource(request.section ?? 'files');
             return;
           case 'session':
@@ -532,6 +547,8 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
       artifactsError,
       artifactsPending,
       artifactsTruncated,
+      replyArtifactIds,
+      onClearReplyArtifactFilter: () => setReplyArtifactFilter(null),
       changeCounts,
       changedPaths,
       directory: listDirectory,

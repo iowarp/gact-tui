@@ -1031,11 +1031,6 @@ msgstr "{0, plural, one {Προσθήκη # σήμανσης στο μήνυμα
 msgid "{0, plural, one {Also waits on the fork {forks}.} other {Also waits on the forks {forks}.}}"
 msgstr "{0, plural, one {Περιμένει επίσης τη διακλάδωση {forks}.} other {Περιμένει επίσης τις διακλαδώσεις {forks}.}}"
 
-#. placeholder {0}: deliverables.length
-#: src/components/clio/artifact-card.tsx
-msgid "{0, plural, one {Artifact} other {# artifacts}}"
-msgstr "{0, plural, one {Τεχνούργημα} other {# τεχνουργήματα}}"
-
 #. placeholder {0}: repeat.count
 #: src/components/clio/nested-tool-calls.tsx
 msgid "{0, plural, one {Called # time, {span}} other {Called # times, {span}}}"
@@ -1090,6 +1085,11 @@ msgstr "{0, plural, one {Εξαίρεση # επιλεγμένου προφίλ}
 #: src/components/clio/extension-library-list.tsx
 msgid "{0, plural, one {External (# plugin)} other {External (# plugins)}}"
 msgstr "{0, plural, one {Εξωτερικά (# πρόσθετο)} other {Εξωτερικά (# πρόσθετα)}}"
+
+#. placeholder {0}: deliverables.length
+#: src/components/clio/artifact-card.tsx
+msgid "{0, plural, one {File} other {# files}}"
+msgstr "{0, plural, one {Αρχείο} other {# αρχεία}}"
 
 #. placeholder {0}: result.added.length
 #: src/components/clio/provider-model-refresh.ts
@@ -1215,6 +1215,16 @@ msgstr "{0, plural, one {Ίδια κλίμακα με τη συνδεδεμέν�
 #: src/components/clio/agent-packages.tsx
 msgid "{0, plural, one {Shared packages (#)} other {Shared packages (#)}}"
 msgstr "{0, plural, one {Κοινόχρηστα πακέτα (#)} other {Κοινόχρηστα πακέτα (#)}}"
+
+#. placeholder {0}: deliverables.length
+#: src/components/clio/artifact-card.tsx
+msgid "{0, plural, one {Show # file from this reply in the side panel} other {Show all # files from this reply in the side panel}}"
+msgstr "{0, plural, one {Εμφάνιση # αρχείου από αυτή την απάντηση στον πλαϊνό πίνακα} other {Εμφάνιση και των # αρχείων από αυτή την απάντηση στον πλαϊνό πίνακα}}"
+
+#. placeholder {0}: deliverables.length
+#: src/components/clio/artifact-card.tsx
+msgid "{0, plural, one {Show # file from this reply} other {Show all # files from this reply}}"
+msgstr "{0, plural, one {Εμφάνιση # αρχείου από αυτή την απάντηση} other {Εμφάνιση και των # αρχείων από αυτή την απάντηση}}"
 
 #. placeholder {0}: Math.min(RESOURCE_PAGE_SIZE, remaining)
 #: src/components/clio/ndp-dataset-row.tsx
@@ -2362,10 +2372,6 @@ msgstr "{count, plural, one {# διακριτικό σύνδεσης} other {# �
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# skill} other {# skills}}"
 msgstr "{count, plural, one {# δεξιότητα} other {# δεξιότητες}}"
-
-#: src/components/ai-elements/sources.tsx
-msgid "{count, plural, one {# source} other {# sources}}"
-msgstr "{count, plural, one {# πηγή} other {# πηγές}}"
 
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "{count, plural, one {# station} other {# stations}}"
@@ -3529,6 +3535,14 @@ msgstr "{member}: {status}. Εκτελεί {target}."
 #: src/components/clio/attention-center.tsx
 msgid "{memoryCount, plural, one {# memory to review} other {# memories to review}}"
 msgstr "{memoryCount, plural, one {# μνήμη προς έλεγχο} other {# μνήμες προς έλεγχο}}"
+
+#: src/components/ai-elements/sources.tsx
+msgid "{memoryCount, plural, one {# memory} other {# memories}}"
+msgstr "{memoryCount, plural, one {# μνήμη} other {# μνήμες}}"
+
+#: src/components/ai-elements/sources.tsx
+msgid "{memoryCount, plural, one {Used # memory} other {Used # memories}}"
+msgstr "{memoryCount, plural, one {Χρησιμοποιήθηκε # μνήμη} other {Χρησιμοποιήθηκαν # μνήμες}}"
 
 #: src/components/clio/csv-preview.ts
 msgid "{message} (row {row})."
@@ -4848,6 +4862,14 @@ msgstr "{source}, ref {ref}, εγκατεστημένο commit {commit}"
 msgid "{source}, ref {ref}, installed commit unavailable"
 msgstr "{source}, ref {ref}, το εγκατεστημένο commit δεν είναι διαθέσιμο"
 
+#: src/components/ai-elements/sources.tsx
+msgid "{sourceCount, plural, one {# source} other {# sources}}"
+msgstr "{sourceCount, plural, one {# πηγή} other {# πηγές}}"
+
+#: src/components/ai-elements/sources.tsx
+msgid "{sourceCount, plural, one {Used # source} other {Used # sources}}"
+msgstr "{sourceCount, plural, one {Χρησιμοποιήθηκε # πηγή} other {Χρησιμοποιήθηκαν # πηγές}}"
+
 #: src/components/clio/file-search-passage.tsx
 msgid "{sourceLine} — bounded excerpt; open the file normally for the complete preview."
 msgstr "{sourceLine} — περιορισμένο απόσπασμα· ανοίξτε το αρχείο κανονικά για την πλήρη προεπισκόπηση."
@@ -5641,6 +5663,10 @@ msgstr "{x} × {y} × {z} mm"
 #: src/components/clio/dashboard-presentation.ts
 msgid "{y} against {x}"
 msgstr "{y} ως προς {x}"
+
+#: src/components/clio/artifact-card.tsx
+msgid "+{count} more"
+msgstr "+{count} ακόμη"
 
 #: src/components/clio/automations-explorer.tsx
 msgid "< 1s"
@@ -12271,6 +12297,7 @@ msgstr "Εκκαθάριση"
 
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-tab.tsx
+#: src/components/clio/workbench-list-column.tsx
 #: src/components/reui/date-selector.tsx
 #: src/components/reui/time-picker.tsx
 msgid "Clear"
@@ -14283,7 +14310,6 @@ msgstr "Ελέγχει ποιοι χώροι αποθήκευσης διαπισ
 msgid "conversation"
 msgstr "συνομιλία"
 
-#: src/components/ai-elements/sources.tsx
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/conversation.tsx
 #: src/components/clio/markdown-content-link.tsx
@@ -19843,6 +19869,10 @@ msgstr "Φιλτράρισμα αρχείων χώρου εργασίας"
 msgid "filtered rows {startText}–{endText} of {totalText}{sortSuffix}"
 msgstr "φιλτραρισμένες γραμμές {startText}–{endText} από {totalText}{sortSuffix}"
 
+#: src/components/clio/workbench-list-column.tsx
+msgid "Filtered to this reply ({count})"
+msgstr "Φιλτραρισμένο σε αυτή την απάντηση ({count})"
+
 #: src/components/clio/data-filter-popover.tsx
 #: src/components/clio/model-picker-catalog.tsx
 #: src/components/clio/model-picker-search.tsx
@@ -22624,7 +22654,6 @@ msgstr "Κληρονομημένη προεπιλογή χώρου εργασί�
 msgid "input"
 msgstr "εισαγωγή"
 
-#: src/components/clio/artifact-card.tsx
 #: src/components/clio/pending-interactions.tsx
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -26414,11 +26443,14 @@ msgstr "Μέλη: {duration}"
 msgid "Memories"
 msgstr "Αναμνήσεις"
 
+#: src/components/clio/grounded-message-response.tsx
+msgid "Memories ({count})"
+msgstr "Μνήμες ({count})"
+
 #: src/components/clio/memory-documents.tsx
 msgid "Memories could not be loaded."
 msgstr "Δεν ήταν δυνατή η φόρτωση των μνημών."
 
-#: src/components/ai-elements/sources.tsx
 #: src/components/clio/catalog-tool-bundles.ts
 #: src/components/clio/context-canvas-panel.tsx
 #: src/components/clio/conversation-harness-injection.tsx
@@ -32237,7 +32269,6 @@ msgstr "Outlook εργασίας ή σχολείου"
 msgid "output"
 msgstr "έξοδος"
 
-#: src/components/clio/artifact-card.tsx
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/tool-invocation.tsx
 #: src/components/clio/tool-operation-value.tsx
@@ -39455,10 +39486,6 @@ msgstr "Αποθηκευμένος ορισμός πράκτορα"
 msgid "Saved and imported SSH hosts"
 msgstr "Αποθηκευμένοι και εισαγόμενοι κεντρικοί υπολογιστές SSH"
 
-#: src/components/ai-elements/sources.tsx
-msgid "Saved artifact"
-msgstr "Αποθηκευμένο τεχνούργημα"
-
 #: src/components/clio/markdown-content-link.tsx
 msgid "Saved artifact, version {version}"
 msgstr "Αποθηκευμένο τεχνούργημα, έκδοση {version}"
@@ -42876,7 +42903,6 @@ msgid "source"
 msgstr "πηγή"
 
 #: src/components/ai-elements/attachments.tsx
-#: src/components/ai-elements/sources.tsx
 #: src/components/clio/agent-plugin-tree.tsx
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/connector-pane.tsx
@@ -50921,6 +50947,10 @@ msgstr "χρησιμοποιήθηκε"
 msgid "Used"
 msgstr "Χρησιμοποιήθηκε"
 
+#: src/components/ai-elements/sources.tsx
+msgid "Used {sources}, {memories}"
+msgstr "Χρησιμοποιήθηκαν: {sources}, {memories}"
+
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Used as"
 msgstr "Χρησιμοποιήθηκε ως"
@@ -51893,10 +51923,6 @@ msgstr "κωδικοί πρόσβασης σε διευθύνσεις ιστού
 msgid "Web browser"
 msgstr "Πρόγραμμα περιήγησης"
 
-#: src/components/ai-elements/sources.tsx
-msgid "Web page"
-msgstr "Ιστοσελίδα"
-
 #: src/components/clio/settings-web-search.tsx
 #: src/lib/application-destinations.ts
 #: src/lib/model-capability-tags.ts
@@ -52607,7 +52633,6 @@ msgstr "Αντίγραφο στον χώρο εργασίας"
 msgid "Workspace edits"
 msgstr "Επεξεργασίες χώρου εργασίας"
 
-#: src/components/ai-elements/sources.tsx
 #: src/components/clio/file-viewer-source.ts
 #: src/components/clio/markdown-content-link.tsx
 msgid "Workspace file"
@@ -52670,10 +52695,6 @@ msgstr "Ο χώρος εργασίας καρφιτσώθηκε"
 #: src/components/clio/settings-about.tsx
 msgid "Workspace protocol"
 msgstr "Πρωτόκολλο χώρου εργασίας"
-
-#: src/components/ai-elements/sources.tsx
-msgid "Workspace resource"
-msgstr "Πόρος χώρου εργασίας"
 
 #: src/components/clio/tool-result-presentation.tsx
 #: src/components/clio/workspace-resource-browser.tsx
