@@ -17,6 +17,7 @@ import { connectionScope } from '@/lib/connection-scope';
 import type { DataSourceIntent } from '@/lib/a2ui/data-source-action';
 import { SourceSignInContext, SourceSignInWorkspaceContext } from '@/lib/a2ui/source-sign-in-context';
 import { useSendConversationMessage } from '@/lib/conversation-message-sender';
+import { formatSignInError } from '@/lib/credential-location';
 import { type PreparedLink, prepareLink } from '@/lib/open-link';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { signInToStorage } from '@/tauri/storage-oauth';
@@ -154,7 +155,8 @@ export function SourceProviderConnectCard({
     setFlow(undefined);
   };
 
-  const errorMessage = start.error?.message || completeManual.error?.message || poll.error;
+  const errorMessage =
+    formatSignInError(start.error || completeManual.error) || poll.error;
   const detail =
     flow || start.isPending || errorMessage ? (
       <div className="grid gap-2 text-xs">

@@ -8231,6 +8231,10 @@ msgstr "Ένα συνημμένο δεν έχει Markdown"
 msgid "An empty knowledge vault managed by {agent}"
 msgstr "{agentNameType, select, common {Ένα κενό θησαυροφυλάκιο γνώσης που διαχειρίζεται ο πράκτορας} other {Ένα κενό θησαυροφυλάκιο γνώσης που διαχειρίζεται ο πράκτορας {agent}}}"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "An encrypted vault cannot be set up with the current storage settings."
+msgstr "Δεν είναι δυνατή η ρύθμιση κρυπτογραφημένης θυρίδας με τις τρέχουσες ρυθμίσεις αποθήκευσης."
+
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "An existing repository, ideally private. Its other files are left as they are."
 msgstr "Ένα υπάρχον αποθετήριο, κατά προτίμηση ιδιωτικό. Τα υπόλοιπα αρχεία του μένουν ως έχουν."
@@ -9671,6 +9675,7 @@ msgstr "Έκδοση του API του Azure OpenAI."
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/desktop-folder-upload.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/folder-attach-form.tsx
 #: src/components/clio/history-buttons.tsx
@@ -10653,10 +10658,10 @@ msgstr "Δεν είναι δυνατή η εκκίνηση"
 #: src/components/clio/connected-account-actions.tsx
 #: src/components/clio/connected-source-actions.tsx
 #: src/components/clio/context-compaction-controls.tsx
-#: src/components/clio/credential-location-row.tsx
 #: src/components/clio/date-time-field.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/desktop-window-lifecycle.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 #: src/components/clio/file-copy-dialog.tsx
 #: src/components/clio/host-path-picker.tsx
 #: src/components/clio/infrastructure-runtime-packages.tsx
@@ -13516,6 +13521,10 @@ msgstr "Επιβεβαίωση"
 msgid "Confirm operation"
 msgstr "Επιβεβαίωση λειτουργίας"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Confirm passphrase"
+msgstr "Επιβεβαίωση φράσης πρόσβασης"
+
 #: src/lib/application-destinations.ts
 msgid "Confirm that {agent} itself and the components it depends on are ready."
 msgstr "{agentNameType, select, common {Επιβεβαιώστε ότι ο ίδιος ο πράκτορας και τα στοιχεία από τα οποία εξαρτάται είναι έτοιμα.} other {Επιβεβαιώστε ότι ο ίδιος ο πράκτορας {agent} και τα στοιχεία από τα οποία εξαρτάται είναι έτοιμα.}}"
@@ -15450,6 +15459,10 @@ msgstr "Δεν ήταν δυνατή η επισκευή του περιβάλλ
 msgid "Could not repair the Python packages environment"
 msgstr "Δεν ήταν δυνατή η επισκευή του περιβάλλοντος πακέτων Python"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Could not reset the encrypted vault."
+msgstr "Δεν ήταν δυνατή η επαναφορά της κρυπτογραφημένης θυρίδας."
+
 #: src/components/clio/provider-component-status.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Could not restart {agent}"
@@ -15489,6 +15502,10 @@ msgstr "Δεν ήταν δυνατή η αποστολή των παρτίδων
 msgid "Could not send the follow-up."
 msgstr "Δεν ήταν δυνατή η αποστολή της συμπληρωματικής οδηγίας."
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Could not set up the encrypted vault."
+msgstr "Δεν ήταν δυνατή η ρύθμιση της κρυπτογραφημένης θυρίδας."
+
 #: src/components/clio/managed-service-context.tsx
 msgid "Could not size the context yet: {message}"
 msgstr "Δεν ήταν ακόμη δυνατός ο προσδιορισμός μεγέθους του πλαισίου: {message}"
@@ -15521,7 +15538,7 @@ msgstr "Δεν ήταν δυνατή η εναλλαγή. Αυτός ο πράκ
 msgid "Could not trust source"
 msgstr "Δεν ήταν δυνατή η εμπιστοσύνη στην πηγή"
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Could not unlock the credential vault."
 msgstr "Δεν ήταν δυνατό το ξεκλείδωμα του θησαυροφυλακίου διαπιστευτηρίων."
 
@@ -15824,6 +15841,10 @@ msgstr "Δημιουργία αναμνήσεων από συνομιλίες"
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Create organization"
 msgstr "Δημιουργία οργανισμού"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Create passphrase"
+msgstr "Δημιουργία φράσης πρόσβασης"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Create plan"
@@ -18377,6 +18398,7 @@ msgstr "Ενεργοποίηση: {names}…"
 msgid "Enabling needs a newer agent service"
 msgstr "Η ενεργοποίηση χρειάζεται νεότερη υπηρεσία πράκτορα"
 
+#: src/components/clio/settings-security.tsx
 #: src/lib/credential-location.ts
 msgid "Encrypted vault"
 msgstr "Κρυπτογραφημένο θησαυροφυλάκιο"
@@ -18510,6 +18532,10 @@ msgstr "Εισαγάγετε έναν αριθμό εντός του επιτρ�
 msgid "Enter a number."
 msgstr "Εισαγάγετε έναν αριθμό."
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Enter a passphrase."
+msgstr "Εισαγάγετε μια φράση πρόσβασης."
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Enter a path or pattern."
 msgstr "Εισαγάγετε μια διαδρομή ή μοτίβο."
@@ -18559,7 +18585,7 @@ msgstr "Εισαγάγετε τουλάχιστον {minimum}."
 msgid "Enter Full Screen"
 msgstr "Είσοδος σε πλήρη οθόνη"
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Enter passphrase"
 msgstr "Εισαγωγή φράσης πρόσβασης"
 
@@ -18627,11 +18653,11 @@ msgstr "Πατήστε Enter για επανασύνδεση."
 msgid "Enter up to {maximum}."
 msgstr "Εισαγάγετε έως {maximum}."
 
-#: src/components/clio/credential-location-row.tsx
-msgid "Enter your vault passphrase to read and save credentials for this session."
-msgstr "Εισαγάγετε τη φράση πρόσβασης του θησαυροφυλακίου για ανάγνωση και αποθήκευση διαπιστευτηρίων σε αυτή τη συνεδρία."
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Enter your vault passphrase to read and save sign-ins for this session."
+msgstr "Εισαγάγετε τη φράση πρόσβασης της θυρίδας σας για ανάγνωση και αποθήκευση συνδέσεων σε αυτήν τη συνεδρία."
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Enter your vault passphrase."
 msgstr "Εισαγάγετε τη φράση πρόσβασης του θησαυροφυλακίου σας."
 
@@ -20535,6 +20561,10 @@ msgstr "διαγράφει από τη μνήμη"
 #: src/components/clio/transcript-activity-summary.ts
 msgid "forgot from memory"
 msgstr "διέγραψε από τη μνήμη"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Forgot passphrase?"
+msgstr "Ξεχάσατε τη φράση πρόσβασης;"
 
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/study-tree.tsx
@@ -32621,6 +32651,14 @@ msgstr "Λίστα τμημάτων"
 msgid "Passed"
 msgstr "Επιτυχής"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Passphrase"
+msgstr "Φράση πρόσβασης"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Passphrases do not match."
+msgstr "Οι φράσεις πρόσβασης δεν ταιριάζουν."
+
 #: src/components/clio/managed-service-target.tsx
 #: src/components/clio/sftp-authentication-fields.tsx
 msgid "Password"
@@ -34311,6 +34349,14 @@ msgstr "Δεν ήταν δυνατή η φόρτωση των προτεινόμ
 msgid "Proposes a plan and waits for you."
 msgstr "Προτείνει ένα σχέδιο και σας περιμένει."
 
+#: src/components/clio/settings-security.tsx
+msgid "Protect saved sign-ins on this computer with a passphrase instead of storing them in a plain file."
+msgstr "Προστατέψτε τις αποθηκευμένες συνδέσεις σε αυτόν τον υπολογιστή με φράση πρόσβασης αντί να τις αποθηκεύετε σε απλό αρχείο."
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Protect saved sign-ins on this computer with a passphrase. Any sign-ins in the plain file will be moved into the vault."
+msgstr "Προστατέψτε τις αποθηκευμένες συνδέσεις σε αυτόν τον υπολογιστή με φράση πρόσβασης. Όσες συνδέσεις βρίσκονται στο απλό αρχείο θα μεταφερθούν στη θυρίδα."
+
 #: src/components/clio/settings-permissions-requests.tsx
 msgid "Protected action"
 msgstr "Προστατευμένη ενέργεια"
@@ -34981,6 +35027,10 @@ msgstr "Ανεπεξέργαστα πρακτικά"
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Raw values"
 msgstr "Ακατέργαστες τιμές"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Re-enter passphrase"
+msgstr "Εισαγάγετε ξανά τη φράση πρόσβασης"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Reach {destination}"
@@ -37535,6 +37585,10 @@ msgstr "Επαναφορά διεύθυνσης"
 msgid "Reset all to defaults"
 msgstr "Επαναφορά όλων στις προεπιλογές"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Reset encrypted vault?"
+msgstr "Επαναφορά κρυπτογραφημένης θυρίδας;"
+
 #: src/components/clio/session-rail-customize.tsx
 msgid "Reset layout"
 msgstr "Επαναφορά διάταξης"
@@ -37546,6 +37600,10 @@ msgstr "Επαναφορά προεπιλογής"
 #: src/components/clio/agent-composition-view.tsx
 msgid "Reset to setup"
 msgstr "Επαναφορά στη διαμόρφωση"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Reset vault"
+msgstr "Επαναφορά θυρίδας"
 
 #: src/components/clio/a2ui-mesh-viewport.tsx
 msgid "Reset view"
@@ -37574,6 +37632,14 @@ msgstr "επαναφορά σε {rest} λεπ."
 #: src/lib/fleet-usage.ts
 msgid "resets now"
 msgstr "επαναφορά τώρα"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Resetting the vault deletes it and removes all saved sign-ins and API keys on this computer."
+msgstr "Η επαναφορά της θυρίδας τη διαγράφει και αφαιρεί όλες τις αποθηκευμένες συνδέσεις και τα κλειδιά API σε αυτόν τον υπολογιστή."
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Resetting…"
+msgstr "Επαναφορά…"
 
 #: src/components/clio/data-grid-table.tsx
 msgid "Resize {column}"
@@ -41422,6 +41488,10 @@ msgstr "Ρύθμιση παρόχου"
 msgid "Set up runtime"
 msgstr "Ρύθμιση περιβάλλοντος εκτέλεσης"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Set up vault"
+msgstr "Ρύθμιση θυρίδας"
+
 #: src/components/clio/sandbox-acknowledgement.ts
 msgid "Set up, restart {agent} to activate"
 msgstr "{agentNameType, select, common {Ρυθμίστηκε· επανεκκινήστε τον πράκτορα για ενεργοποίηση} other {Ρυθμίστηκε· επανεκκινήστε τον πράκτορα {agent} για ενεργοποίηση}}"
@@ -41477,6 +41547,10 @@ msgstr "Ρύθμιση συνεδρίας"
 #: src/components/clio/local-setup-status.tsx
 msgid "Setting up tools"
 msgstr "Προετοιμασία εργαλείων"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Setting up…"
+msgstr "Ρύθμιση…"
 
 #: src/components/clio/agent-library-row.tsx
 msgid "Setting…"
@@ -42577,8 +42651,16 @@ msgid "Sign-ins are kept in a locked passphrase-protected file instead of {store
 msgstr "Οι συνδέσεις φυλάσσονται σε κλειδωμένο αρχείο με φράση πρόσβασης αντί για τον χώρο αποθήκευσης «{store}». Ξεκλειδώστε το για αυτή τη συνεδρία ή αλλάξτε στον χώρο αποθήκευσης «{store}» στις Ρυθμίσεις ασφάλειας."
 
 #: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a locked passphrase-protected file instead of {store}. Unlock it to use or save sign-ins for this session, or switch to {store}."
+msgstr "Οι συνδέσεις διατηρούνται σε κλειδωμένο αρχείο με προστασία φράσης πρόσβασης αντί για τον χώρο αποθήκευσης «{store}». Ξεκλειδώστε το για χρήση ή αποθήκευση συνδέσεων σε αυτήν τη συνεδρία ή μεταβείτε στον χώρο αποθήκευσης «{store}»."
+
+#: src/components/clio/secret-store-posture-notice.tsx
 msgid "Sign-ins are kept in a locked passphrase-protected file instead of your system credential store. Unlock it to use or save sign-ins for this session, or switch to your system credential store in Security settings."
 msgstr "Οι συνδέσεις φυλάσσονται σε κλειδωμένο αρχείο με φράση πρόσβασης αντί για τον χώρο αποθήκευσης διαπιστευτηρίων του συστήματος. Ξεκλειδώστε το για αυτή τη συνεδρία ή αλλάξτε στον χώρο αποθήκευσης του συστήματος στις Ρυθμίσεις ασφάλειας."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a locked passphrase-protected file instead of your system credential store. Unlock it to use or save sign-ins for this session, or switch to your system credential store."
+msgstr "Οι συνδέσεις διατηρούνται σε κλειδωμένο αρχείο με προστασία φράσης πρόσβασης αντί για τον χώρο αποθήκευσης διαπιστευτηρίων του συστήματος. Ξεκλειδώστε το για χρήση ή αποθήκευση συνδέσεων σε αυτήν τη συνεδρία ή μεταβείτε στον χώρο αποθήκευσης διαπιστευτηρίων του συστήματος."
 
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "Sign-ins are kept in a locked passphrase-protected file. Unlock it to use or save sign-ins for this session, or ask your administrator if you need a system credential store."
@@ -42601,6 +42683,10 @@ msgid "Sign-ins are kept in a passphrase-protected file on this computer, which 
 msgstr "Οι συνδέσεις φυλάσσονται σε αρχείο με φράση πρόσβασης σε αυτόν τον υπολογιστή, το οποίο προσφέρει μικρότερη απομόνωση από τον χώρο αποθήκευσης «{store}». Αλλάξτε στον χώρο αποθήκευσης «{store}» και μεταφέρετε τα διαπιστευτήρια στις Ρυθμίσεις ασφάλειας."
 
 #: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than {store}. Switch to {store} and move saved credentials."
+msgstr "Οι συνδέσεις διατηρούνται σε αρχείο με προστασία φράσης πρόσβασης σε αυτόν τον υπολογιστή, το οποίο προσφέρει μικρότερη απομόνωση από τον χώρο αποθήκευσης «{store}». Μεταβείτε στον χώρο αποθήκευσης «{store}» και μετακινήστε τα αποθηκευμένα διαπιστευτήρια."
+
+#: src/components/clio/secret-store-posture-notice.tsx
 msgid "Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than a system credential store. Your organization manages credential storage here. Ask your administrator for changes."
 msgstr "Οι συνδέσεις φυλάσσονται σε αρχείο με φράση πρόσβασης σε αυτόν τον υπολογιστή, το οποίο προσφέρει μικρότερη απομόνωση από έναν χώρο αποθήκευσης συστήματος. Ο οργανισμός σας διαχειρίζεται την αποθήκευση διαπιστευτηρίων εδώ. Ζητήστε αλλαγές από τον διαχειριστή σας."
 
@@ -42613,20 +42699,64 @@ msgid "Sign-ins are kept in a passphrase-protected file on this computer, which 
 msgstr "Οι συνδέσεις φυλάσσονται σε αρχείο με φράση πρόσβασης σε αυτόν τον υπολογιστή, το οποίο προσφέρει μικρότερη απομόνωση από τον χώρο αποθήκευσης διαπιστευτηρίων του συστήματος. Αλλάξτε στον χώρο αποθήκευσης του συστήματος και μεταφέρετε τα διαπιστευτήρια στις Ρυθμίσεις ασφάλειας."
 
 #: src/components/clio/secret-store-posture-notice.tsx
-msgid "Sign-ins are kept only in memory and will be cleared when this session stops because {store} is not available here. Switch to an encrypted vault in Security settings, or ask your administrator to enable {store}."
-msgstr "Οι συνδέσεις φυλάσσονται μόνο στη μνήμη και θα διαγραφούν όταν λήξει η συνεδρία επειδή ο χώρος αποθήκευσης «{store}» δεν είναι διαθέσιμος εδώ. Αλλάξτε σε κρυπτογραφημένο θησαυροφυλάκιο στις Ρυθμίσεις ασφάλειας ή ζητήστε από τον διαχειριστή σας να ενεργοποιήσει τον χώρο αποθήκευσης «{store}»."
+msgid "Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than your system credential store. Switch to your system credential store and move saved credentials."
+msgstr "Οι συνδέσεις διατηρούνται σε αρχείο με προστασία φράσης πρόσβασης σε αυτόν τον υπολογιστή, το οποίο προσφέρει μικρότερη απομόνωση από τον χώρο αποθήκευσης διαπιστευτηρίων του συστήματος. Μεταβείτε στον χώρο αποθήκευσης διαπιστευτηρίων του συστήματος και μετακινήστε τα αποθηκευμένα διαπιστευτήρια."
 
 #: src/components/clio/secret-store-posture-notice.tsx
-msgid "Sign-ins are kept only in memory and will be cleared when this session stops because no system credential store is available here. Switch to an encrypted vault in Security settings, or ask your administrator to enable a system credential store."
-msgstr "Οι συνδέσεις φυλάσσονται μόνο στη μνήμη και θα διαγραφούν όταν λήξει η συνεδρία επειδή δεν υπάρχει διαθέσιμος χώρος αποθήκευσης συστήματος εδώ. Αλλάξτε σε κρυπτογραφημένο θησαυροφυλάκιο στις Ρυθμίσεις ασφάλειας ή ζητήστε από τον διαχειριστή σας να ενεργοποιήσει έναν χώρο αποθήκευσης συστήματος."
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops because {store} is not available here. Ask your administrator to enable {store}."
+msgstr "Οι συνδέσεις διατηρούνται μόνο στη μνήμη και θα διαγραφούν όταν τερματιστεί αυτή η συνεδρία, επειδή ο χώρος αποθήκευσης «{store}» δεν είναι διαθέσιμος εδώ. Ζητήστε από τον διαχειριστή σας να ενεργοποιήσει τον χώρο αποθήκευσης «{store}»."
 
 #: src/components/clio/secret-store-posture-notice.tsx
-msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Switch to an encrypted vault in Security settings, or use {store} to save sign-ins safely."
-msgstr "Οι συνδέσεις φυλάσσονται μόνο στη μνήμη και θα διαγραφούν όταν λήξει η συνεδρία. Αλλάξτε σε κρυπτογραφημένο θησαυροφυλάκιο στις Ρυθμίσεις ασφάλειας ή χρησιμοποιήστε τον χώρο αποθήκευσης «{store}» για ασφαλή αποθήκευση."
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops because {store} is not available here. Contact {email} to enable {store}."
+msgstr "Οι συνδέσεις διατηρούνται μόνο στη μνήμη και θα διαγραφούν όταν τερματιστεί αυτή η συνεδρία, επειδή ο χώρος αποθήκευσης «{store}» δεν είναι διαθέσιμος εδώ. Επικοινωνήστε με {email} για να ενεργοποιήσετε τον χώρο αποθήκευσης «{store}»."
 
 #: src/components/clio/secret-store-posture-notice.tsx
-msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Switch to an encrypted vault in Security settings, or use your system credential store to save sign-ins safely."
-msgstr "Οι συνδέσεις φυλάσσονται μόνο στη μνήμη και θα διαγραφούν όταν λήξει η συνεδρία. Αλλάξτε σε κρυπτογραφημένο θησαυροφυλάκιο στις Ρυθμίσεις ασφάλειας ή χρησιμοποιήστε τον χώρο αποθήκευσης διαπιστευτηρίων του συστήματος για ασφαλή αποθήκευση."
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops because {store} is not available here. Switch to an encrypted vault, or ask your administrator to enable {store}."
+msgstr "Οι συνδέσεις διατηρούνται μόνο στη μνήμη και θα διαγραφούν όταν τερματιστεί αυτή η συνεδρία, επειδή ο χώρος αποθήκευσης «{store}» δεν είναι διαθέσιμος εδώ. Μεταβείτε σε κρυπτογραφημένη θυρίδα ή ζητήστε από τον διαχειριστή σας να ενεργοποιήσει τον χώρο αποθήκευσης «{store}»."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops because {store} is not available here. Use an encrypted vault below, or ask your administrator to enable {store}."
+msgstr "Οι συνδέσεις διατηρούνται μόνο στη μνήμη και θα διαγραφούν όταν τερματιστεί αυτή η συνεδρία, επειδή ο χώρος αποθήκευσης «{store}» δεν είναι διαθέσιμος εδώ. Χρησιμοποιήστε κρυπτογραφημένη θυρίδα παρακάτω ή ζητήστε από τον διαχειριστή σας να ενεργοποιήσει τον χώρο αποθήκευσης «{store}»."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops because no system credential store is available here. Ask your administrator to enable a system credential store."
+msgstr "Οι συνδέσεις διατηρούνται μόνο στη μνήμη και θα διαγραφούν όταν τερματιστεί αυτή η συνεδρία, επειδή δεν υπάρχει διαθέσιμος χώρος αποθήκευσης διαπιστευτηρίων συστήματος εδώ. Ζητήστε από τον διαχειριστή σας να ενεργοποιήσει έναν χώρο αποθήκευσης διαπιστευτηρίων συστήματος."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops because no system credential store is available here. Contact {email} to enable a system credential store."
+msgstr "Οι συνδέσεις διατηρούνται μόνο στη μνήμη και θα διαγραφούν όταν τερματιστεί αυτή η συνεδρία, επειδή δεν υπάρχει διαθέσιμος χώρος αποθήκευσης διαπιστευτηρίων συστήματος εδώ. Επικοινωνήστε με {email} για να ενεργοποιήσετε έναν χώρο αποθήκευσης διαπιστευτηρίων συστήματος."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops because no system credential store is available here. Switch to an encrypted vault, or ask your administrator to enable a system credential store."
+msgstr "Οι συνδέσεις διατηρούνται μόνο στη μνήμη και θα διαγραφούν όταν τερματιστεί αυτή η συνεδρία, επειδή δεν υπάρχει διαθέσιμος χώρος αποθήκευσης διαπιστευτηρίων συστήματος εδώ. Μεταβείτε σε κρυπτογραφημένη θυρίδα ή ζητήστε από τον διαχειριστή σας να ενεργοποιήσει έναν χώρο αποθήκευσης διαπιστευτηρίων συστήματος."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops because no system credential store is available here. Use an encrypted vault below, or ask your administrator to enable a system credential store."
+msgstr "Οι συνδέσεις διατηρούνται μόνο στη μνήμη και θα διαγραφούν όταν τερματιστεί αυτή η συνεδρία, επειδή δεν υπάρχει διαθέσιμος χώρος αποθήκευσης διαπιστευτηρίων συστήματος εδώ. Χρησιμοποιήστε κρυπτογραφημένη θυρίδα παρακάτω ή ζητήστε από τον διαχειριστή σας να ενεργοποιήσει έναν χώρο αποθήκευσης διαπιστευτηρίων συστήματος."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Switch to an encrypted vault, or use {store} to save sign-ins safely."
+msgstr "Οι συνδέσεις διατηρούνται μόνο στη μνήμη και θα διαγραφούν όταν τερματιστεί αυτή η συνεδρία. Μεταβείτε σε κρυπτογραφημένη θυρίδα ή χρησιμοποιήστε τον χώρο αποθήκευσης «{store}» για ασφαλή αποθήκευση συνδέσεων."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Switch to an encrypted vault, or use your system credential store to save sign-ins safely."
+msgstr "Οι συνδέσεις διατηρούνται μόνο στη μνήμη και θα διαγραφούν όταν τερματιστεί αυτή η συνεδρία. Μεταβείτε σε κρυπτογραφημένη θυρίδα ή χρησιμοποιήστε τον χώρο αποθήκευσης διαπιστευτηρίων του συστήματος για ασφαλή αποθήκευση συνδέσεων."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Use {store} to save sign-ins safely."
+msgstr "Οι συνδέσεις διατηρούνται μόνο στη μνήμη και θα διαγραφούν όταν τερματιστεί αυτή η συνεδρία. Χρησιμοποιήστε τον χώρο αποθήκευσης «{store}» για ασφαλή αποθήκευση συνδέσεων."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Use an encrypted vault below, or use {store} to save sign-ins safely."
+msgstr "Οι συνδέσεις διατηρούνται μόνο στη μνήμη και θα διαγραφούν όταν τερματιστεί αυτή η συνεδρία. Χρησιμοποιήστε κρυπτογραφημένη θυρίδα παρακάτω ή χρησιμοποιήστε τον χώρο αποθήκευσης «{store}» για ασφαλή αποθήκευση συνδέσεων."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Use an encrypted vault below, or use your system credential store to save sign-ins safely."
+msgstr "Οι συνδέσεις διατηρούνται μόνο στη μνήμη και θα διαγραφούν όταν τερματιστεί αυτή η συνεδρία. Χρησιμοποιήστε κρυπτογραφημένη θυρίδα παρακάτω ή χρησιμοποιήστε τον χώρο αποθήκευσης διαπιστευτηρίων του συστήματος για ασφαλή αποθήκευση συνδέσεων."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Use your system credential store to save sign-ins safely."
+msgstr "Οι συνδέσεις διατηρούνται μόνο στη μνήμη και θα διαγραφούν όταν τερματιστεί αυτή η συνεδρία. Χρησιμοποιήστε τον χώρο αποθήκευσης διαπιστευτηρίων του συστήματος για ασφαλή αποθήκευση συνδέσεων."
 
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Your organization manages credential storage here. Ask your administrator for changes."
@@ -42641,20 +42771,60 @@ msgid "Sign-ins are kept only in memory for this session"
 msgstr "Οι συνδέσεις διατηρούνται μόνο στη μνήμη για αυτή τη συνεδρία"
 
 #: src/components/clio/secret-store-posture-notice.tsx
-msgid "Sign-ins are saved in a plain file that other programs on your account could read because {store} is not available here. Switch to an encrypted vault in Security settings, or ask your administrator to enable {store}."
-msgstr "Οι συνδέσεις αποθηκεύονται σε απλό αρχείο που άλλα προγράμματα στον λογαριασμό σας θα μπορούσαν να διαβάσουν, επειδή ο χώρος αποθήκευσης «{store}» δεν είναι διαθέσιμος εδώ. Αλλάξτε σε κρυπτογραφημένο θησαυροφυλάκιο στις Ρυθμίσεις ασφάλειας ή ζητήστε από τον διαχειριστή σας να ενεργοποιήσει τον χώρο αποθήκευσης «{store}»."
+msgid "Sign-ins are saved in a plain file that other programs on your account could read because {store} is not available here. Ask your administrator to enable {store}."
+msgstr "Οι συνδέσεις αποθηκεύονται σε απλό αρχείο που θα μπορούσαν να διαβάσουν άλλα προγράμματα στον λογαριασμό σας, επειδή ο χώρος αποθήκευσης «{store}» δεν είναι διαθέσιμος εδώ. Ζητήστε από τον διαχειριστή σας να ενεργοποιήσει τον χώρο αποθήκευσης «{store}»."
 
 #: src/components/clio/secret-store-posture-notice.tsx
-msgid "Sign-ins are saved in a plain file that other programs on your account could read because no system credential store is available here. Switch to an encrypted vault in Security settings, or ask your administrator to enable a system credential store."
-msgstr "Οι συνδέσεις αποθηκεύονται σε απλό αρχείο που άλλα προγράμματα στον λογαριασμό σας θα μπορούσαν να διαβάσουν, επειδή δεν υπάρχει διαθέσιμος χώρος αποθήκευσης διαπιστευτηρίων συστήματος εδώ. Αλλάξτε σε κρυπτογραφημένο θησαυροφυλάκιο στις Ρυθμίσεις ασφάλειας ή ζητήστε από τον διαχειριστή σας να ενεργοποιήσει έναν χώρο αποθήκευσης συστήματος."
+msgid "Sign-ins are saved in a plain file that other programs on your account could read because {store} is not available here. Contact {email} to enable {store}."
+msgstr "Οι συνδέσεις αποθηκεύονται σε απλό αρχείο που θα μπορούσαν να διαβάσουν άλλα προγράμματα στον λογαριασμό σας, επειδή ο χώρος αποθήκευσης «{store}» δεν είναι διαθέσιμος εδώ. Επικοινωνήστε με {email} για να ενεργοποιήσετε τον χώρο αποθήκευσης «{store}»."
 
 #: src/components/clio/secret-store-posture-notice.tsx
-msgid "Sign-ins are saved in a plain file that other programs on your account could read. Switch to an encrypted vault in Security settings, or use {store} instead."
-msgstr "Οι συνδέσεις αποθηκεύονται σε απλό αρχείο που άλλα προγράμματα στον λογαριασμό σας θα μπορούσαν να διαβάσουν. Αλλάξτε σε κρυπτογραφημένο θησαυροφυλάκιο στις Ρυθμίσεις ασφάλειας ή χρησιμοποιήστε τον χώρο αποθήκευσης «{store}»."
+msgid "Sign-ins are saved in a plain file that other programs on your account could read because {store} is not available here. Switch to an encrypted vault, or ask your administrator to enable {store}."
+msgstr "Οι συνδέσεις αποθηκεύονται σε απλό αρχείο που θα μπορούσαν να διαβάσουν άλλα προγράμματα στον λογαριασμό σας, επειδή ο χώρος αποθήκευσης «{store}» δεν είναι διαθέσιμος εδώ. Μεταβείτε σε κρυπτογραφημένη θυρίδα ή ζητήστε από τον διαχειριστή σας να ενεργοποιήσει τον χώρο αποθήκευσης «{store}»."
 
 #: src/components/clio/secret-store-posture-notice.tsx
-msgid "Sign-ins are saved in a plain file that other programs on your account could read. Switch to an encrypted vault in Security settings, or use your system credential store instead."
-msgstr "Οι συνδέσεις αποθηκεύονται σε απλό αρχείο που άλλα προγράμματα στον λογαριασμό σας θα μπορούσαν να διαβάσουν. Αλλάξτε σε κρυπτογραφημένο θησαυροφυλάκιο στις Ρυθμίσεις ασφάλειας ή χρησιμοποιήστε τον χώρο αποθήκευσης διαπιστευτηρίων του συστήματος."
+msgid "Sign-ins are saved in a plain file that other programs on your account could read because {store} is not available here. Use an encrypted vault below, or ask your administrator to enable {store}."
+msgstr "Οι συνδέσεις αποθηκεύονται σε απλό αρχείο που θα μπορούσαν να διαβάσουν άλλα προγράμματα στον λογαριασμό σας, επειδή ο χώρος αποθήκευσης «{store}» δεν είναι διαθέσιμος εδώ. Χρησιμοποιήστε κρυπτογραφημένη θυρίδα παρακάτω ή ζητήστε από τον διαχειριστή σας να ενεργοποιήσει τον χώρο αποθήκευσης «{store}»."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read because no system credential store is available here. Ask your administrator to enable a system credential store."
+msgstr "Οι συνδέσεις αποθηκεύονται σε απλό αρχείο που θα μπορούσαν να διαβάσουν άλλα προγράμματα στον λογαριασμό σας, επειδή δεν υπάρχει διαθέσιμος χώρος αποθήκευσης διαπιστευτηρίων συστήματος εδώ. Ζητήστε από τον διαχειριστή σας να ενεργοποιήσει έναν χώρο αποθήκευσης διαπιστευτηρίων συστήματος."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read because no system credential store is available here. Contact {email} to enable a system credential store."
+msgstr "Οι συνδέσεις αποθηκεύονται σε απλό αρχείο που θα μπορούσαν να διαβάσουν άλλα προγράμματα στον λογαριασμό σας, επειδή δεν υπάρχει διαθέσιμος χώρος αποθήκευσης διαπιστευτηρίων συστήματος εδώ. Επικοινωνήστε με {email} για να ενεργοποιήσετε έναν χώρο αποθήκευσης διαπιστευτηρίων συστήματος."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read because no system credential store is available here. Switch to an encrypted vault, or ask your administrator to enable a system credential store."
+msgstr "Οι συνδέσεις αποθηκεύονται σε απλό αρχείο που θα μπορούσαν να διαβάσουν άλλα προγράμματα στον λογαριασμό σας, επειδή δεν υπάρχει διαθέσιμος χώρος αποθήκευσης διαπιστευτηρίων συστήματος εδώ. Μεταβείτε σε κρυπτογραφημένη θυρίδα ή ζητήστε από τον διαχειριστή σας να ενεργοποιήσει έναν χώρο αποθήκευσης διαπιστευτηρίων συστήματος."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read because no system credential store is available here. Use an encrypted vault below, or ask your administrator to enable a system credential store."
+msgstr "Οι συνδέσεις αποθηκεύονται σε απλό αρχείο που θα μπορούσαν να διαβάσουν άλλα προγράμματα στον λογαριασμό σας, επειδή δεν υπάρχει διαθέσιμος χώρος αποθήκευσης διαπιστευτηρίων συστήματος εδώ. Χρησιμοποιήστε κρυπτογραφημένη θυρίδα παρακάτω ή ζητήστε από τον διαχειριστή σας να ενεργοποιήσει έναν χώρο αποθήκευσης διαπιστευτηρίων συστήματος."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read. Switch to an encrypted vault, or use {store} instead."
+msgstr "Οι συνδέσεις αποθηκεύονται σε απλό αρχείο που θα μπορούσαν να διαβάσουν άλλα προγράμματα στον λογαριασμό σας. Μεταβείτε σε κρυπτογραφημένη θυρίδα ή χρησιμοποιήστε τον χώρο αποθήκευσης «{store}»."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read. Switch to an encrypted vault, or use your system credential store instead."
+msgstr "Οι συνδέσεις αποθηκεύονται σε απλό αρχείο που θα μπορούσαν να διαβάσουν άλλα προγράμματα στον λογαριασμό σας. Μεταβείτε σε κρυπτογραφημένη θυρίδα ή χρησιμοποιήστε τον χώρο αποθήκευσης διαπιστευτηρίων του συστήματος."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read. Use {store} instead, or ask your administrator to change how sign-ins are stored."
+msgstr "Οι συνδέσεις αποθηκεύονται σε απλό αρχείο που θα μπορούσαν να διαβάσουν άλλα προγράμματα στον λογαριασμό σας. Χρησιμοποιήστε τον χώρο αποθήκευσης «{store}» ή ζητήστε από τον διαχειριστή σας να αλλάξει τον τρόπο αποθήκευσης των συνδέσεων."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read. Use an encrypted vault below, or use {store} instead."
+msgstr "Οι συνδέσεις αποθηκεύονται σε απλό αρχείο που θα μπορούσαν να διαβάσουν άλλα προγράμματα στον λογαριασμό σας. Χρησιμοποιήστε κρυπτογραφημένη θυρίδα παρακάτω ή χρησιμοποιήστε τον χώρο αποθήκευσης «{store}»."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read. Use an encrypted vault below, or use your system credential store instead."
+msgstr "Οι συνδέσεις αποθηκεύονται σε απλό αρχείο που θα μπορούσαν να διαβάσουν άλλα προγράμματα στον λογαριασμό σας. Χρησιμοποιήστε κρυπτογραφημένη θυρίδα παρακάτω ή χρησιμοποιήστε τον χώρο αποθήκευσης διαπιστευτηρίων του συστήματος."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read. Use your system credential store instead, or ask your administrator to change how sign-ins are stored."
+msgstr "Οι συνδέσεις αποθηκεύονται σε απλό αρχείο που θα μπορούσαν να διαβάσουν άλλα προγράμματα στον λογαριασμό σας. Χρησιμοποιήστε τον χώρο αποθήκευσης διαπιστευτηρίων του συστήματος ή ζητήστε από τον διαχειριστή σας να αλλάξει τον τρόπο αποθήκευσης των συνδέσεων."
 
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "Sign-ins are saved in a plain file that other programs on your account could read. Your organization manages credential storage on this computer. Ask your administrator to change how sign-ins are stored."
@@ -45305,7 +45475,7 @@ msgstr "Αυτός ο φάκελος δεν υπάρχει στον κεντρι
 msgid "That looks like a command rather than a URL."
 msgstr "Αυτό μοιάζει με εντολή και όχι με URL."
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "That passphrase did not unlock the vault. Check it and try again."
 msgstr "Αυτή η φράση πρόσβασης δεν ξεκλείδωσε το θησαυροφυλάκιο. Ελέγξτε την και δοκιμάστε ξανά."
 
@@ -50216,7 +50386,7 @@ msgstr "Κατάργηση διασύνδεσης"
 msgid "Unlock"
 msgstr "Ξεκλείδωμα"
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Unlock credential vault"
 msgstr "Ξεκλείδωμα θησαυροφυλακίου διαπιστευτηρίων"
 
@@ -50228,11 +50398,11 @@ msgstr "Ξεκλειδώστε το θησαυροφυλάκιο διαπιστ�
 msgid "Unlock the encrypted vault to read or save credentials."
 msgstr "Ξεκλειδώστε το κρυπτογραφημένο θησαυροφυλάκιο για ανάγνωση ή αποθήκευση διαπιστευτηρίων."
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Unlock vault"
 msgstr "Ξεκλείδωμα θησαυροφυλακίου"
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Unlocking…"
 msgstr "Ξεκλείδωμα…"
 
@@ -50914,6 +51084,12 @@ msgstr "Χρησιμοποιήστε ZIP μικρότερο από 2 MiB ή πρ
 msgid "Use account memory"
 msgstr "Χρήση μνήμης λογαριασμού"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+#: src/components/clio/secret-store-posture-notice.tsx
+#: src/components/clio/settings-security.tsx
+msgid "Use an encrypted vault"
+msgstr "Χρήση κρυπτογραφημένης θυρίδας"
+
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Use an http:// or https:// address."
 msgstr "Χρησιμοποιήστε μια διεύθυνση http:// ή https://."
@@ -51310,7 +51486,7 @@ msgstr "Θησαυροφυλάκιο ή φάκελος μέσα σε αυτό"
 msgid "Vault or notes folder"
 msgstr "Θησαυροφυλάκιο ή φάκελος σημειώσεων"
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Vault passphrase"
 msgstr "Φράση πρόσβασης θησαυροφυλακίου"
 
@@ -53228,6 +53404,14 @@ msgstr "Στείλατε νέο μήνυμα αντί να επιλέξετε. {
 msgid "You stopped this run"
 msgstr "Σταματήσατε αυτή την εκτέλεση"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "You will need this passphrase after each restart. {product} cannot recover it if you forget it."
+msgstr "Θα χρειάζεστε αυτήν τη φράση πρόσβασης μετά από κάθε επανεκκίνηση. Η εφαρμογή {product} δεν μπορεί να την ανακτήσει αν την ξεχάσετε."
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "You will need to sign in again to your accounts, providers, and tools. This cannot be undone."
+msgstr "Θα χρειαστεί να συνδεθείτε ξανά στους λογαριασμούς, τους παρόχους και τα εργαλεία σας. Αυτή η ενέργεια δεν μπορεί να αναιρεθεί."
+
 #: src/lib/provider-availability.ts
 msgid "Your {providerLabel} API key was rejected."
 msgstr "Το κλειδί API σας για τον πάροχο {providerLabel} απορρίφθηκε."
@@ -53383,7 +53567,11 @@ msgstr "Διεύθυνση συλλέκτη OpenTelemetry (OTLP) ή Hub του �
 msgid "Your organization's policy blocks reading credentials from environment variables."
 msgstr "Η πολιτική του οργανισμού σας αποκλείει την ανάγνωση διαπιστευτηρίων από μεταβλητές περιβάλλοντος."
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Your organization's policy blocks resetting the encrypted vault on this device."
+msgstr "Η πολιτική του οργανισμού σας απαγορεύει την επαναφορά της κρυπτογραφημένης θυρίδας σε αυτήν τη συσκευή."
+
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Your organization's policy blocks unlocking the encrypted vault on this device."
 msgstr "Η πολιτική του οργανισμού σας αποκλείει το ξεκλείδωμα του κρυπτογραφημένου θησαυροφυλακίου σε αυτή τη συσκευή."
 
@@ -53450,6 +53638,11 @@ msgstr "{agentNameType, select, common {Η επιστροφή της σύνδε�
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "Your sign-in vault is locked"
 msgstr "Το θησαυροφυλάκιο συνδέσεων είναι κλειδωμένο"
+
+#: src/components/clio/connected-source-error.ts
+#: src/lib/credential-location.ts
+msgid "Your sign-in vault is locked. Unlock it first to sign in or save credentials."
+msgstr "Το κρυπτογραφημένο θησαυροφυλάκιο συνδέσεων είναι κλειδωμένο. Ξεκλειδώστε το πρώτα για να συνδεθείτε ή να αποθηκεύσετε διαπιστευτήρια."
 
 #: src/components/clio/settings-web-search.tsx
 msgid "Your site's search service, always tried first"

@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useRepository } from '@/hooks/use-repository';
+import { formatSignInError } from '@/lib/credential-location';
 import { type PreparedLink, prepareLink } from '@/lib/open-link';
 import { ExternalLink } from '@/components/ui/external-link';
 import { InfoTip } from './info-tip';
@@ -260,7 +261,7 @@ function BrowserStorageAuth({
       )}
       {(start.error || complete.error || poll.error) && (
         <p role="alert" className="text-sm text-destructive">
-          {(start.error || complete.error)?.message || poll.error}
+          {formatSignInError(start.error || complete.error) || poll.error}
         </p>
       )}
     </section>

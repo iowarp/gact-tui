@@ -16,7 +16,7 @@ import {
 } from '@/lib/credential-location';
 import { cn } from '@/lib/utils';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { VaultUnlockSheet } from './credential-location-row';
+import { EncryptedVaultDialog, type EncryptedVaultDialogMode } from './encrypted-vault-dialog';
 import { InfoTip } from './info-tip';
 import { NoticeStrip, type NoticeStripTone } from './notice-strip';
 import { ph, t } from '@lingui/core/macro';
@@ -102,6 +102,7 @@ interface PostureNoticeCopy {
   reason?: string;
   policySummary?: string;
   canUnlock: boolean;
+  canSetUpVault: boolean;
 }
 
 function describePostureNotice(
@@ -110,17 +111,20 @@ function describePostureNotice(
     contactEmail?: string | null;
     isLocalConnection?: boolean;
     remotePlatform?: 'auto' | 'linux' | 'windows';
+    inSecuritySettings?: boolean;
   },
 ): PostureNoticeCopy | null {
   if (!isNonOsSecretStore(posture)) return null;
 
   const trimmedContact = (options?.contactEmail ?? '').trim();
+  const inSecurity = Boolean(options?.inSecuritySettings);
   const osStoreName = recommendedOsSecretStoreName(posture, {
     isLocalConnection: options?.isLocalConnection,
     remotePlatform: options?.remotePlatform,
   });
   const canEnableOsStore = canUserEnableOsSecretStore(posture);
   const managed = posture.policy_locked;
+  const canSetUpVault = Boolean(posture.can_set_up_encrypted_vault) && !managed;
   const reason =
     formatSecretStoreDetail(posture.host_reason, posture.active_backend) ??
     defaultBackendExplanation(posture.active_backend);
@@ -142,6 +146,7 @@ function describePostureNotice(
       tipSummary: reason,
       policySummary,
       canUnlock: false,
+      canSetUpVault: false,
     };
   }
 
@@ -152,9 +157,15 @@ function describePostureNotice(
         ? t`Sign-ins are kept in a locked passphrase-protected file. Unlock it to use or save sign-ins for this session, or contact ${ph({ email: trimmedContact })} if you need a system credential store.`
         : t`Sign-ins are kept in a locked passphrase-protected file. Unlock it to use or save sign-ins for this session, or ask your administrator if you need a system credential store.`;
     } else if (canEnableOsStore) {
-      detail = osStoreName
-        ? t`Sign-ins are kept in a locked passphrase-protected file instead of ${ph({ store: osStoreName })}. Unlock it to use or save sign-ins for this session, or switch to ${ph({ store: osStoreName })} in Security settings.`
-        : t`Sign-ins are kept in a locked passphrase-protected file instead of your system credential store. Unlock it to use or save sign-ins for this session, or switch to your system credential store in Security settings.`;
+      if (inSecurity) {
+        detail = osStoreName
+          ? t`Sign-ins are kept in a locked passphrase-protected file instead of ${ph({ store: osStoreName })}. Unlock it to use or save sign-ins for this session, or switch to ${ph({ store: osStoreName })}.`
+          : t`Sign-ins are kept in a locked passphrase-protected file instead of your system credential store. Unlock it to use or save sign-ins for this session, or switch to your system credential store.`;
+      } else {
+        detail = osStoreName
+          ? t`Sign-ins are kept in a locked passphrase-protected file instead of ${ph({ store: osStoreName })}. Unlock it to use or save sign-ins for this session, or switch to ${ph({ store: osStoreName })} in Security settings.`
+          : t`Sign-ins are kept in a locked passphrase-protected file instead of your system credential store. Unlock it to use or save sign-ins for this session, or switch to your system credential store in Security settings.`;
+      }
     } else {
       detail = osStoreName
         ? t`Sign-ins are kept in a locked passphrase-protected file because ${ph({ store: osStoreName })} is not available here. Unlock it to use or save sign-ins for this session.`
@@ -172,6 +183,7 @@ function describePostureNotice(
       reason,
       policySummary,
       canUnlock: true,
+      canSetUpVault: false,
     };
   }
 
@@ -181,14 +193,38 @@ function describePostureNotice(
       detail = trimmedContact
         ? t`Sign-ins are saved in a plain file that other programs on your account could read. Your organization manages credential storage on this computer. Contact ${ph({ email: trimmedContact })} to change how sign-ins are stored.`
         : t`Sign-ins are saved in a plain file that other programs on your account could read. Your organization manages credential storage on this computer. Ask your administrator to change how sign-ins are stored.`;
+    } else if (canSetUpVault) {
+      if (inSecurity) {
+        if (canEnableOsStore) {
+          detail = osStoreName
+            ? t`Sign-ins are saved in a plain file that other programs on your account could read. Use an encrypted vault below, or use ${ph({ store: osStoreName })} instead.`
+            : t`Sign-ins are saved in a plain file that other programs on your account could read. Use an encrypted vault below, or use your system credential store instead.`;
+        } else {
+          detail = osStoreName
+            ? t`Sign-ins are saved in a plain file that other programs on your account could read because ${ph({ store: osStoreName })} is not available here. Use an encrypted vault below, or ask your administrator to enable ${ph({ store: osStoreName })}.`
+            : t`Sign-ins are saved in a plain file that other programs on your account could read because no system credential store is available here. Use an encrypted vault below, or ask your administrator to enable a system credential store.`;
+        }
+      } else if (canEnableOsStore) {
+        detail = osStoreName
+          ? t`Sign-ins are saved in a plain file that other programs on your account could read. Switch to an encrypted vault, or use ${ph({ store: osStoreName })} instead.`
+          : t`Sign-ins are saved in a plain file that other programs on your account could read. Switch to an encrypted vault, or use your system credential store instead.`;
+      } else {
+        detail = osStoreName
+          ? t`Sign-ins are saved in a plain file that other programs on your account could read because ${ph({ store: osStoreName })} is not available here. Switch to an encrypted vault, or ask your administrator to enable ${ph({ store: osStoreName })}.`
+          : t`Sign-ins are saved in a plain file that other programs on your account could read because no system credential store is available here. Switch to an encrypted vault, or ask your administrator to enable a system credential store.`;
+      }
     } else if (canEnableOsStore) {
       detail = osStoreName
-        ? t`Sign-ins are saved in a plain file that other programs on your account could read. Switch to an encrypted vault in Security settings, or use ${ph({ store: osStoreName })} instead.`
-        : t`Sign-ins are saved in a plain file that other programs on your account could read. Switch to an encrypted vault in Security settings, or use your system credential store instead.`;
+        ? t`Sign-ins are saved in a plain file that other programs on your account could read. Use ${ph({ store: osStoreName })} instead, or ask your administrator to change how sign-ins are stored.`
+        : t`Sign-ins are saved in a plain file that other programs on your account could read. Use your system credential store instead, or ask your administrator to change how sign-ins are stored.`;
+    } else if (osStoreName) {
+      detail = trimmedContact
+        ? t`Sign-ins are saved in a plain file that other programs on your account could read because ${ph({ store: osStoreName })} is not available here. Contact ${ph({ email: trimmedContact })} to enable ${ph({ store: osStoreName })}.`
+        : t`Sign-ins are saved in a plain file that other programs on your account could read because ${ph({ store: osStoreName })} is not available here. Ask your administrator to enable ${ph({ store: osStoreName })}.`;
     } else {
-      detail = osStoreName
-        ? t`Sign-ins are saved in a plain file that other programs on your account could read because ${ph({ store: osStoreName })} is not available here. Switch to an encrypted vault in Security settings, or ask your administrator to enable ${ph({ store: osStoreName })}.`
-        : t`Sign-ins are saved in a plain file that other programs on your account could read because no system credential store is available here. Switch to an encrypted vault in Security settings, or ask your administrator to enable a system credential store.`;
+      detail = trimmedContact
+        ? t`Sign-ins are saved in a plain file that other programs on your account could read because no system credential store is available here. Contact ${ph({ email: trimmedContact })} to enable a system credential store.`
+        : t`Sign-ins are saved in a plain file that other programs on your account could read because no system credential store is available here. Ask your administrator to enable a system credential store.`;
     }
 
     return {
@@ -202,6 +238,7 @@ function describePostureNotice(
       reason,
       policySummary,
       canUnlock: false,
+      canSetUpVault,
     };
   }
 
@@ -212,9 +249,15 @@ function describePostureNotice(
         ? t`Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than a system credential store. Your organization manages credential storage here. Contact ${ph({ email: trimmedContact })} for changes.`
         : t`Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than a system credential store. Your organization manages credential storage here. Ask your administrator for changes.`;
     } else if (canEnableOsStore) {
-      detail = osStoreName
-        ? t`Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than ${ph({ store: osStoreName })}. Switch to ${ph({ store: osStoreName })} and move saved credentials in Security settings.`
-        : t`Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than your system credential store. Switch to your system credential store and move saved credentials in Security settings.`;
+      if (inSecurity) {
+        detail = osStoreName
+          ? t`Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than ${ph({ store: osStoreName })}. Switch to ${ph({ store: osStoreName })} and move saved credentials.`
+          : t`Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than your system credential store. Switch to your system credential store and move saved credentials.`;
+      } else {
+        detail = osStoreName
+          ? t`Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than ${ph({ store: osStoreName })}. Switch to ${ph({ store: osStoreName })} and move saved credentials in Security settings.`
+          : t`Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than your system credential store. Switch to your system credential store and move saved credentials in Security settings.`;
+      }
     } else {
       detail = osStoreName
         ? t`Sign-ins are kept in a passphrase-protected file on this computer because ${ph({ store: osStoreName })} is not available here. Ask your administrator if you need ${ph({ store: osStoreName })} enabled.`
@@ -232,6 +275,7 @@ function describePostureNotice(
       reason,
       policySummary,
       canUnlock: false,
+      canSetUpVault: false,
     };
   }
 
@@ -240,14 +284,38 @@ function describePostureNotice(
     detail = trimmedContact
       ? t`Sign-ins are kept only in memory and will be cleared when this session stops. Your organization manages credential storage here. Contact ${ph({ email: trimmedContact })} for changes.`
       : t`Sign-ins are kept only in memory and will be cleared when this session stops. Your organization manages credential storage here. Ask your administrator for changes.`;
+  } else if (canSetUpVault) {
+    if (inSecurity) {
+      if (canEnableOsStore) {
+        detail = osStoreName
+          ? t`Sign-ins are kept only in memory and will be cleared when this session stops. Use an encrypted vault below, or use ${ph({ store: osStoreName })} to save sign-ins safely.`
+          : t`Sign-ins are kept only in memory and will be cleared when this session stops. Use an encrypted vault below, or use your system credential store to save sign-ins safely.`;
+      } else {
+        detail = osStoreName
+          ? t`Sign-ins are kept only in memory and will be cleared when this session stops because ${ph({ store: osStoreName })} is not available here. Use an encrypted vault below, or ask your administrator to enable ${ph({ store: osStoreName })}.`
+          : t`Sign-ins are kept only in memory and will be cleared when this session stops because no system credential store is available here. Use an encrypted vault below, or ask your administrator to enable a system credential store.`;
+      }
+    } else if (canEnableOsStore) {
+      detail = osStoreName
+        ? t`Sign-ins are kept only in memory and will be cleared when this session stops. Switch to an encrypted vault, or use ${ph({ store: osStoreName })} to save sign-ins safely.`
+        : t`Sign-ins are kept only in memory and will be cleared when this session stops. Switch to an encrypted vault, or use your system credential store to save sign-ins safely.`;
+    } else {
+      detail = osStoreName
+        ? t`Sign-ins are kept only in memory and will be cleared when this session stops because ${ph({ store: osStoreName })} is not available here. Switch to an encrypted vault, or ask your administrator to enable ${ph({ store: osStoreName })}.`
+        : t`Sign-ins are kept only in memory and will be cleared when this session stops because no system credential store is available here. Switch to an encrypted vault, or ask your administrator to enable a system credential store.`;
+    }
   } else if (canEnableOsStore) {
     detail = osStoreName
-      ? t`Sign-ins are kept only in memory and will be cleared when this session stops. Switch to an encrypted vault in Security settings, or use ${ph({ store: osStoreName })} to save sign-ins safely.`
-      : t`Sign-ins are kept only in memory and will be cleared when this session stops. Switch to an encrypted vault in Security settings, or use your system credential store to save sign-ins safely.`;
+      ? t`Sign-ins are kept only in memory and will be cleared when this session stops. Use ${ph({ store: osStoreName })} to save sign-ins safely.`
+      : t`Sign-ins are kept only in memory and will be cleared when this session stops. Use your system credential store to save sign-ins safely.`;
+  } else if (osStoreName) {
+    detail = trimmedContact
+      ? t`Sign-ins are kept only in memory and will be cleared when this session stops because ${ph({ store: osStoreName })} is not available here. Contact ${ph({ email: trimmedContact })} to enable ${ph({ store: osStoreName })}.`
+      : t`Sign-ins are kept only in memory and will be cleared when this session stops because ${ph({ store: osStoreName })} is not available here. Ask your administrator to enable ${ph({ store: osStoreName })}.`;
   } else {
-    detail = osStoreName
-      ? t`Sign-ins are kept only in memory and will be cleared when this session stops because ${ph({ store: osStoreName })} is not available here. Switch to an encrypted vault in Security settings, or ask your administrator to enable ${ph({ store: osStoreName })}.`
-      : t`Sign-ins are kept only in memory and will be cleared when this session stops because no system credential store is available here. Switch to an encrypted vault in Security settings, or ask your administrator to enable a system credential store.`;
+    detail = trimmedContact
+      ? t`Sign-ins are kept only in memory and will be cleared when this session stops because no system credential store is available here. Contact ${ph({ email: trimmedContact })} to enable a system credential store.`
+      : t`Sign-ins are kept only in memory and will be cleared when this session stops because no system credential store is available here. Ask your administrator to enable a system credential store.`;
   }
 
   return {
@@ -260,6 +328,7 @@ function describePostureNotice(
     tipSummary: reason,
     policySummary,
     canUnlock: false,
+    canSetUpVault,
   };
 }
 
@@ -344,7 +413,7 @@ export function SecretStorePostureBanner() {
   const { credentialsReady, isManagedConnection, settings } = useConnectionSettings();
   const postureQuery = useAuthPosture(credentialsReady);
   const effectivePolicy = useEffectivePolicy(credentialsReady);
-  const [unlockOpen, setUnlockOpen] = useState(false);
+  const [vaultDialogMode, setVaultDialogMode] = useState<EncryptedVaultDialogMode | null>(null);
   const dismissedRaw = useSyncExternalStore(subscribeDismissedStates, readDismissedRaw, () => '');
   const dismissedStates = useMemo(() => parseDismissedStates(dismissedRaw), [dismissedRaw]);
 
@@ -382,6 +451,8 @@ export function SecretStorePostureBanner() {
     writeDismissedStates(latest);
   };
 
+  const hasPrimaryAction = copy.canUnlock || copy.canSetUpVault;
+
   return (
     <>
       <NoticeStrip
@@ -389,17 +460,27 @@ export function SecretStorePostureBanner() {
           <>
             {copy.canUnlock ? (
               <Button
-                onClick={() => setUnlockOpen(true)}
+                onClick={() => setVaultDialogMode('unlock')}
                 size="sm"
                 type="button"
                 variant="outline"
               >
                 {t`Unlock`}
               </Button>
+            ) : copy.canSetUpVault ? (
+              <Button
+                data-slot="posture-setup-vault-action"
+                onClick={() => setVaultDialogMode('setup')}
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                {t`Use an encrypted vault`}
+              </Button>
             ) : null}
             <SecuritySettingsAction
               size="sm"
-              variant={copy.canUnlock ? 'ghost' : 'outline'}
+              variant={hasPrimaryAction ? 'ghost' : 'outline'}
             />
           </>
         }
@@ -414,7 +495,15 @@ export function SecretStorePostureBanner() {
         tone={copy.tone}
         wrapTitle
       />
-      {unlockOpen ? <VaultUnlockSheet open={unlockOpen} onOpenChange={setUnlockOpen} /> : null}
+      {vaultDialogMode ? (
+        <EncryptedVaultDialog
+          mode={vaultDialogMode}
+          onOpenChange={(open) => {
+            if (!open) setVaultDialogMode(null);
+          }}
+          open
+        />
+      ) : null}
     </>
   );
 }
@@ -426,6 +515,8 @@ export interface SecretStorePostureNoticeProps {
   contactEmail?: string | null;
   /** Show the Security settings button (set false on Settings > Security itself). */
   showSettingsLink?: boolean;
+  /** True when rendered inside Settings > Security so copy points to the control below. */
+  inSecuritySettings?: boolean;
   /** Called right before navigating to Security settings (e.g. to close an enclosing dialog). */
   onOpenSettings?: () => void;
   className?: string;
@@ -440,13 +531,14 @@ export function SecretStorePostureNotice({
   posture: postureProp,
   contactEmail,
   showSettingsLink = true,
+  inSecuritySettings = false,
   onOpenSettings,
   className,
 }: SecretStorePostureNoticeProps) {
   const { isManagedConnection, settings } = useConnectionSettings();
   const postureQuery = useAuthPosture(!postureProp);
   const effectivePolicy = useEffectivePolicy(contactEmail === undefined);
-  const [unlockOpen, setUnlockOpen] = useState(false);
+  const [vaultDialogMode, setVaultDialogMode] = useState<EncryptedVaultDialogMode | null>(null);
 
   const posture = postureProp ?? postureQuery.data;
   if (!posture) return null;
@@ -459,12 +551,15 @@ export function SecretStorePostureNotice({
     contactEmail: resolvedContact,
     isLocalConnection: connectionIsLocal(settings, isManagedConnection),
     remotePlatform: settings.infrastructure?.route?.platform,
+    inSecuritySettings,
   });
   if (!copy) return null;
 
   const Icon = copy.icon;
   const isPlainFile = copy.kind === 'owner_file';
   const isCritical = copy.tone === 'critical';
+  const showSetupAction = copy.canSetUpVault && !inSecuritySettings;
+  const hasPrimaryAction = copy.canUnlock || showSetupAction;
 
   return (
     <div
@@ -509,29 +604,47 @@ export function SecretStorePostureNotice({
         >
           {copy.detail}
         </p>
-        {copy.canUnlock || showSettingsLink ? (
+        {hasPrimaryAction || showSettingsLink ? (
           <div className="flex flex-wrap items-center gap-1.5 pt-1 empty:hidden">
             {copy.canUnlock ? (
               <Button
-                onClick={() => setUnlockOpen(true)}
+                onClick={() => setVaultDialogMode('unlock')}
                 size="xs"
                 type="button"
                 variant="outline"
               >
                 {t`Unlock`}
               </Button>
+            ) : showSetupAction ? (
+              <Button
+                data-slot="posture-setup-vault-action"
+                onClick={() => setVaultDialogMode('setup')}
+                size="xs"
+                type="button"
+                variant="outline"
+              >
+                {t`Use an encrypted vault`}
+              </Button>
             ) : null}
             {showSettingsLink ? (
               <SecuritySettingsAction
                 onNavigate={onOpenSettings}
                 size="xs"
-                variant={copy.canUnlock ? 'ghost' : 'outline'}
+                variant={hasPrimaryAction ? 'ghost' : 'outline'}
               />
             ) : null}
           </div>
         ) : null}
       </div>
-      {unlockOpen ? <VaultUnlockSheet open={unlockOpen} onOpenChange={setUnlockOpen} /> : null}
+      {vaultDialogMode ? (
+        <EncryptedVaultDialog
+          mode={vaultDialogMode}
+          onOpenChange={(open) => {
+            if (!open) setVaultDialogMode(null);
+          }}
+          open
+        />
+      ) : null}
     </div>
   );
 }
