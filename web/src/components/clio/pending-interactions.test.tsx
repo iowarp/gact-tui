@@ -86,6 +86,26 @@ describe('ClioPendingInteractions', () => {
     ).toBeNull();
   });
 
+  it('answers a named subagent\'s ask in the conversation that started it', async () => {
+    const user = userEvent.setup();
+    const onResponse = vi.fn(async () => undefined);
+    renderPending(
+      [
+        pending('permission', {
+          id: 'permission:from-child',
+          owner_session_id: 'sess_child',
+          actions: ['allow'],
+        }),
+      ],
+      { onResponse, ownerLabels: { sess_child: 'Evidence specialist' }, viewedSessionId: 'sess_root' },
+    );
+
+    expect(screen.getByText(/Evidence specialist/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Open conversation' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Approve once' }));
+    expect(onResponse).toHaveBeenCalledTimes(1);
+  });
+
   it('suppresses duplicate responses while an interaction response is in flight', async () => {
     const user = userEvent.setup();
     let releaseResponse: (() => void) | undefined;

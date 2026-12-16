@@ -267,7 +267,6 @@ export function WorkspacePage() {
             label: t`Script`,
           }),
         ownerLabels: interactionOwnerLabels,
-        onOpenOwner: workbench.openConversation,
         surfaces: data.interactionSurfaces,
         viewedSessionId: sessionId,
       },

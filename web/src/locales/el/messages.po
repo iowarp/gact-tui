@@ -5826,10 +5826,6 @@ msgstr "Εξειδικευμένο μοντέλο: εκτελεί μία εργ�
 msgid "a step with that name already exists"
 msgstr "υπάρχει ήδη βήμα με αυτό το όνομα"
 
-#: src/components/clio/subagent-ask-signpost.tsx
-msgid "A subagent is waiting for you"
-msgstr "Ένας υποπράκτορας περιμένει εσάς"
-
 #: src/components/clio/attention-center.tsx
 msgid "A system notice and sound when a conversation needs your answer or approval, or finishes while you are away."
 msgstr "Μια ειδοποίηση συστήματος και ένας ήχος όταν μια συνομιλία χρειάζεται την απάντηση ή την έγκρισή σας ή ολοκληρώνεται ενώ λείπετε."
@@ -22207,10 +22203,6 @@ msgstr "Δεν έχει ελεγχθεί ακόμη."
 msgid "It is a trusted address in your settings"
 msgstr "Είναι αξιόπιστη διεύθυνση στις ρυθμίσεις σας"
 
-#: src/components/clio/subagent-ask-signpost.tsx
-msgid "It is answered in that conversation."
-msgstr "Απαντάται σε εκείνη τη συνομιλία."
-
 #: src/components/clio/runtime-package-row.tsx
 msgid "It is installed while its environment is prepared."
 msgstr "Εγκαθίσταται όσο προετοιμάζεται το περιβάλλον του."
@@ -29485,7 +29477,6 @@ msgstr "Άνοιγμα Υπολογιστών"
 #: src/components/clio/run-actions.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/run-tab.tsx
-#: src/components/clio/subagent-ask-signpost.tsx
 #: src/components/clio/task-activity-row.tsx
 msgid "Open conversation"
 msgstr "Άνοιγμα συνομιλίας"

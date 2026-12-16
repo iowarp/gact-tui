@@ -5826,10 +5826,6 @@ msgstr "Un modelo especializado: realiza una sola tarea en lugar de mantener una
 msgid "a step with that name already exists"
 msgstr "ya existe un paso con ese nombre"
 
-#: src/components/clio/subagent-ask-signpost.tsx
-msgid "A subagent is waiting for you"
-msgstr "Un subagente te está esperando"
-
 #: src/components/clio/attention-center.tsx
 msgid "A system notice and sound when a conversation needs your answer or approval, or finishes while you are away."
 msgstr "Un aviso del sistema y un sonido cuando una conversación necesita tu respuesta o aprobación, o termina mientras no estás."
@@ -22207,10 +22203,6 @@ msgstr "Aún no se ha comprobado."
 msgid "It is a trusted address in your settings"
 msgstr "Es una dirección de confianza en tu configuración"
 
-#: src/components/clio/subagent-ask-signpost.tsx
-msgid "It is answered in that conversation."
-msgstr "Se responde en esa conversación."
-
 #: src/components/clio/runtime-package-row.tsx
 msgid "It is installed while its environment is prepared."
 msgstr "Se instala mientras se prepara su entorno."
@@ -29485,7 +29477,6 @@ msgstr "Abrir Cómputo"
 #: src/components/clio/run-actions.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/run-tab.tsx
-#: src/components/clio/subagent-ask-signpost.tsx
 #: src/components/clio/task-activity-row.tsx
 msgid "Open conversation"
 msgstr "Abrir conversación"

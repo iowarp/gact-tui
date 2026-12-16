@@ -5826,10 +5826,6 @@ msgstr "特化型モデル: 会話ではなく1つのタスクを実行します
 msgid "a step with that name already exists"
 msgstr "その名前のステップはすでに存在します"
 
-#: src/components/clio/subagent-ask-signpost.tsx
-msgid "A subagent is waiting for you"
-msgstr "サブエージェントがあなたを待っています"
-
 #: src/components/clio/attention-center.tsx
 msgid "A system notice and sound when a conversation needs your answer or approval, or finishes while you are away."
 msgstr "会話で回答や承認が必要になったとき、または離席中に会話が終了したときに、システム通知とサウンドでお知らせします。"
@@ -22207,10 +22203,6 @@ msgstr "まだ確認されていません。"
 msgid "It is a trusted address in your settings"
 msgstr "設定で信頼済みのアドレスです"
 
-#: src/components/clio/subagent-ask-signpost.tsx
-msgid "It is answered in that conversation."
-msgstr "その会話で回答します。"
-
 #: src/components/clio/runtime-package-row.tsx
 msgid "It is installed while its environment is prepared."
 msgstr "環境の準備中にインストールされます。"
@@ -29485,7 +29477,6 @@ msgstr "計算資源を開く"
 #: src/components/clio/run-actions.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/run-tab.tsx
-#: src/components/clio/subagent-ask-signpost.tsx
 #: src/components/clio/task-activity-row.tsx
 msgid "Open conversation"
 msgstr "会話を開く"
