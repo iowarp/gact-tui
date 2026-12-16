@@ -22,6 +22,12 @@ import type {
 import type { CommandListState } from './composer-command-menu';
 import type { ComposerQueueControls } from './composer-queue';
 
+/** The behavior choices a surface offers; Code runs only some of the Agent's. */
+export interface ComposerBehaviorChoices {
+  modes: readonly MessageBehavior['execution_mode'][];
+  approvals: readonly MessageBehavior['confirmation_policy'][];
+}
+
 export interface ClioComposerProps extends ComposerQueueControls {
   state: RunState;
   attachments: boolean;
@@ -67,6 +73,8 @@ export interface ClioComposerProps extends ComposerQueueControls {
   capabilitiesPending?: boolean;
   workspaceId?: string;
   sessionId?: string;
+  /** Limits the mode and approval menus (no modes: no mode control); every Agent choice when absent. */
+  behaviorChoices?: ComposerBehaviorChoices;
   commands?: CommandDefinition[];
   /** Whether `commands` is the agent's list yet (default `ready`). */
   commandsState?: CommandListState;
@@ -91,6 +99,8 @@ export interface ClioComposerProps extends ComposerQueueControls {
   /** Stores the session's SPOTTER model (empty: conversation model); else the draft keeps it. */
   onSpotterModelChange?: (ref: string) => Promise<void>;
   onDiscardFiles?: (files: readonly UploadableFilePart[]) => Promise<void>;
+  /** The media types the attach control takes (`image/*`); any file when absent. */
+  attachmentAccept?: string;
   onPrepareFiles?: (
     files: readonly UploadableFilePart[],
     onProgress?: (progress: ResourceUploadProgress) => void,

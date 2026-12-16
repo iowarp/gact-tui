@@ -1,9 +1,10 @@
-import type { ContextSnapshot, Message } from '@clio/core/v3';
+import type { ContextSnapshot, Message, UsageSnapshot } from '@clio/core/v3';
 import { ChevronRightIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { contextComposition, contextPercent, contextTokens } from './context-composition-model';
+import { SessionUsageReadout } from './session-usage-readout';
 import { formatClockTime } from '@/lib/locale-format';
 import { t, ph } from '@lingui/core/macro';
 
@@ -201,6 +202,34 @@ function Contributors({ items }: { items: Array<{ label: string; tokens_estimate
           </Button>
         </li>
       ) : null}
+    </>
+  );
+}
+
+/** Shared compact context breakdown and spend readout for Agent rail and Code popover. */
+export function SessionContextSummary({
+  sessionId,
+  context,
+  messages,
+  usage,
+  bare,
+  emptyMessage,
+}: {
+  sessionId?: string;
+  context?: ContextSnapshot;
+  messages?: readonly Message[];
+  usage?: UsageSnapshot;
+  bare?: boolean;
+  emptyMessage?: string;
+}) {
+  return (
+    <>
+      {context || !emptyMessage ? (
+        <ContextUsage bare={bare} compact context={context} messages={messages} />
+      ) : (
+        <p className="text-muted-foreground">{emptyMessage}</p>
+      )}
+      <SessionUsageReadout sessionId={sessionId} usage={usage} />
     </>
   );
 }

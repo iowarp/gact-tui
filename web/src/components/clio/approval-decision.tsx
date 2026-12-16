@@ -83,7 +83,12 @@ export function ApprovalDecision({
         </AskSection>
       ) : null}
       {context}
-      <AskComment disabled={disabled} onValueChange={setComment} value={comment} />
+      <AskComment
+        className="pointer-coarse:[&_button]:min-h-11"
+        disabled={disabled}
+        onValueChange={setComment}
+        value={comment}
+      />
       <AskSection
         aria-label={label}
         className={cn(
@@ -91,6 +96,7 @@ export function ApprovalDecision({
           // scrolls away (U12). Stacked when narrow, Approve first.
           'sticky bottom-0 z-[1] mt-2.5 flex flex-none flex-wrap items-center justify-end gap-1.5 bg-card',
           '@max-[420px]/ask:flex-col-reverse @max-[420px]/ask:items-stretch',
+          'pointer-coarse:[&_button]:min-h-11 pointer-coarse:[&_[data-slot=split-chevron]]:min-w-11',
         )}
         data-slot="approval-decision"
         role="group"
@@ -116,7 +122,7 @@ export function ApprovalDecision({
                 ),
               }}
               label={face.label}
-              menuClassName="min-w-56"
+              menuClassName="min-w-56 pointer-coarse:[&_[role=menuitem]]:min-h-11"
               menuLabel={t`More ways to approve`}
               onClick={() => approve(face)}
               variant="default"

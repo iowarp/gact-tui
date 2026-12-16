@@ -65,7 +65,10 @@ export type ClioWorkbenchOpenRequest =
   | { kind: 'session'; view?: ObservabilityView }
   /** The Science log tab, as `openView` opens a study view in it. */
   | { kind: 'science-log' }
-  | { kind: 'terminal'; cwd: string }
+  /** `codeSessionId` opens a linked Code thread's terminal instead of this conversation's. */
+  | { kind: 'terminal'; cwd: string; codeSessionId?: string }
+  /** A linked Code thread's Changes, opened beside the conversation that handed it off. */
+  | { kind: 'changes'; codeSessionId: string }
   /** One page of the shared browser, labelled by its session (a subagent's by its task). */
   | {
       kind: 'browser';
@@ -195,13 +198,29 @@ export function tabForOpenRequest(
         workspaceId,
       };
     case 'terminal':
+      return request.codeSessionId
+        ? {
+            id: `terminal:${request.codeSessionId}`,
+            kind: 'terminal',
+            label: t`Code terminal`,
+            cwd: request.cwd,
+            sessionId: request.codeSessionId,
+            workspaceId,
+          }
+        : {
+            id: `terminal:${sessionId}`,
+            kind: 'terminal',
+            label: t`Terminal`,
+            cwd: request.cwd,
+            sessionId,
+            workspaceId,
+          };
+    case 'changes':
       return {
-        id: `terminal:${sessionId}`,
-        kind: 'terminal',
-        label: t`Terminal`,
-        cwd: request.cwd,
-        sessionId,
-        workspaceId,
+        id: `changes:${request.codeSessionId}`,
+        kind: 'changes',
+        label: t`Code changes`,
+        sessionId: request.codeSessionId,
       };
     case 'browser':
       return {

@@ -15,6 +15,9 @@ export interface ResolvedTheme {
 function availableTheme(value: unknown): ThemePreference | undefined {
   // Notebook followed the OS scheme; Light and Dark now carry its look, so System keeps it.
   if (value === 'system' || value === 'notebook') return 'system';
+  // The retired Classic themes keep their scheme in the CLIO theme that replaced them.
+  if (value === 'classic-light') return 'light';
+  if (value === 'classic-dark') return 'dark';
   const theme = THEMES.find((candidate) => candidate.id === value);
   if (!theme || (theme.development && !import.meta.env.DEV)) return undefined;
   return theme.id;

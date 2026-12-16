@@ -12,6 +12,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { cn } from '@/lib/utils';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { BrandIcon } from './brand-icon';
 import { TechnicalDetails } from './technical-details';
 import { WebUpdateCheckRow } from './settings-app-updates';
 import { useSystemVersionStatus, type VersionState } from '@/hooks/use-system-version-status';
@@ -37,7 +38,12 @@ export function AboutSettings() {
     <div>
       <SettingsSectionHeading description={t`Version and links.`} title={t`About`} />
       <SettingsGroupLabel>{t`This app`}</SettingsGroupLabel>
-      <AboutValue label={t`Product`} value={brand.name} />
+      <SettingsRow title={t`Product`}>
+        <span className="inline-flex min-w-0 items-center gap-2 text-menu">
+          <BrandIcon className="size-5 shrink-0" working={false} />
+          <span className="truncate">{brand.name}</span>
+        </span>
+      </SettingsRow>
       <AboutValue label={t`Runtime`} value={inTauri() ? t`Desktop application` : t`Web browser`} />
       {inTauri() ? (
         <DesktopVersionRows />

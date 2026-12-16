@@ -6,7 +6,7 @@ import { returnMcpAppToConversation } from './mcp-app-live-set';
 import { releasePluginTab } from '@/lib/a2ui/plugin-tab-store';
 import { forgetRememberedViews, rememberedViewScope } from './remembered-view';
 import { useScienceLogTab } from './science-log-tab-state';
-import { fileName, subagentTab, type WorkbenchTab } from './workbench-shared';
+import { fileName, subagentTab, usesServerTerminal, type WorkbenchTab } from './workbench-shared';
 import { listTab, restoredWorkbenchState, saveWorkbenchState } from './workbench-tab-storage';
 import { useReleaseClosedTabData } from './workbench-tab-release';
 
@@ -121,6 +121,10 @@ export function useWorkbenchTabState(
   /** Opens `tab` as a new instance: the first keeps its id and label, later ones are numbered. */
   const openInstance = useCallback(
     (tab: WorkbenchTab) => {
+      if (tab.kind === 'terminal' && usesServerTerminal(tab.sessionId)) {
+        openTab(tab);
+        return;
+      }
       const taken = new Set(tabsRef.current.map((item) => item.id));
       let number = 1;
       let id = tab.id;
@@ -184,8 +188,7 @@ export function useWorkbenchTabState(
       if (closing.has(tab.id) && tab.kind === 'mcp-app')
         returnMcpAppToConversation(tab.appInstanceId, { byPerson: true });
       // Closing a plugin's tab drops its surfaces here and on the service.
-      if (closing.has(tab.id) && tab.kind === 'plugin')
-        releasePluginTab(tab.sessionId, tab.tabId);
+      if (closing.has(tab.id) && tab.kind === 'plugin') releasePluginTab(tab.sessionId, tab.tabId);
     }
     if (closing.has(shownActiveTabId)) {
       const before = orderedTabs.slice(0, Math.max(0, index)).reverse();

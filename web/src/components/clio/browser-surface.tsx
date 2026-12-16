@@ -79,6 +79,7 @@ export function BrowserSurface({
   const [ended, setEnded] = useState('');
   const [notice, setNotice] = useState('');
   const [allowing, setAllowing] = useState(false);
+  const [unpublishing, setUnpublishing] = useState(false);
   const [codeCopied, setCodeCopied] = useState(false);
   const deviceSignIn = useActiveDeviceSignIn();
   const connection = useRef<BrowserLiveConnection | null>(null);
@@ -155,6 +156,23 @@ export function BrowserSurface({
 
   const blocked = state?.navigation_blocked ?? null;
   const blockedHost = blocked?.host ?? '';
+  const port = state?.preview_port;
+  const stopPreview = async () => {
+    if (!port) return;
+    setUnpublishing(true);
+    try {
+      await repository.unpublishPreview(sessionId, port);
+      setEnded(t`This preview is no longer published.`);
+      setFrame(null);
+      await queryClient.invalidateQueries({
+        queryKey: browserPagesKey(settings.endpoint, sessionId),
+      });
+    } catch (reason) {
+      setNotice(reason instanceof Error ? reason.message : t`The preview could not be stopped.`);
+    } finally {
+      setUnpublishing(false);
+    }
+  };
   const page = { id: pageId, url: state?.url ?? '', title: state?.title || label };
   return (
     <BrowserPageComments
@@ -166,7 +184,8 @@ export function BrowserSurface({
     >
       <BrowserFrame
         comments={<BrowserCommentsIcon interactive={interactive} />}
-        editable={interactive}
+        editable={interactive && !port}
+        privatePage={Boolean(port)}
         facts={
           <>
             {state?.agent_acting ? (
@@ -199,6 +218,19 @@ export function BrowserSurface({
         title={state?.title || label}
         url={state?.url ?? ''}
       >
+        {port && !ended ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-1 text-caption text-muted-foreground">
+            <span>{t`Terminal port ${port}`}</span>
+            <Button
+              size="xs"
+              variant="outline"
+              disabled={unpublishing}
+              onClick={() => void stopPreview()}
+            >
+              {t`Stop preview`}
+            </Button>
+          </div>
+        ) : null}
         {deviceSignIn ? (
           <div
             className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/40 px-3 py-1.5 text-xs"
@@ -283,15 +315,17 @@ export function BrowserSurface({
             {notice}
           </p>
         ) : null}
-        <BrowserLiveView
-          frame={frame}
-          viewport={viewport}
-          interactive={interactive}
-          label={state?.title || label}
-          send={send}
-        >
-          <BrowserRegionCapture page={page} state={state} />
-        </BrowserLiveView>
+        {!(port && ended) && (
+          <BrowserLiveView
+            frame={frame}
+            viewport={viewport}
+            interactive={interactive}
+            label={state?.title || label}
+            send={send}
+          >
+            <BrowserRegionCapture page={page} state={state} />
+          </BrowserLiveView>
+        )}
       </BrowserFrame>
     </BrowserPageComments>
   );

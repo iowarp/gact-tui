@@ -26,7 +26,9 @@ import {
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Skeleton } from '@/components/ui/skeleton';
 import { PROTOCOL } from '@/lib/brand-vocabulary';
+import { lazyExport } from '@/lib/lazy-export';
 import { cn } from '@/lib/utils';
 import { useConversationWidth } from '@/providers/appearance-provider';
 import {
@@ -36,7 +38,9 @@ import {
   persistViewportHeight,
   readPersistedViewportHeight,
 } from './a2ui-response-viewport-resize';
-import { ClioA2UISurface, type A2UILocalActionHandler } from './a2ui-surface';
+import type { A2UILocalActionHandler } from './a2ui-surface';
+
+const ClioA2UISurface = lazyExport(() => import('./a2ui-surface'), 'ClioA2UISurface', <Skeleton aria-busy="true" className="h-24 rounded-lg" />);
 import { AskError, AskSection } from './ask-card';
 import { CloseIcon } from '@/lib/icon-vocabulary';
 import { respondFromControl } from './interaction-control';

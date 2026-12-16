@@ -122,7 +122,7 @@ export interface BrowserLiveConnection {
 export function liveRefusalMessage(code: number, reason: string): string {
   if (code === 4401) return t`This browser view needs the connection’s access token.`;
   if (code === 4403) return t`This window may not open the live view of this page.`;
-  if (code === 4404) return t`This page is closed.`;
+  if (code === 4404 || code === 4410) return t`This page is closed.`;
   return reason || t`The live view ended.`;
 }
 

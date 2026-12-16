@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { extname, resolve } from 'node:path';
-import type { Plugin } from 'vite';
+import type { HtmlTagDescriptor, Plugin } from 'vite';
 
 interface RawBrand {
   name: string;
@@ -12,7 +12,10 @@ interface RawBrand {
   logoImage?: string;
   iconSvg?: string;
   faviconSvg?: string;
+  webIcons?: string;
   wordmarkImage?: string;
+  /** A mark the UI draws itself (in theme colours, animated when working) instead of an image. */
+  drawnMark?: 'clio';
   accent?: string;
   /** Native product label, e.g. window/app/installer identity. Defaults to `${name} Desktop`. */
   productName?: string;
@@ -103,6 +106,7 @@ export interface ResolvedBrand {
   iconSvg: string | null;
   faviconSvg: string | null;
   wordmarkImage: string | null;
+  drawnMark: 'clio' | null;
 }
 
 function mimeType(path: string): string {
@@ -233,7 +237,7 @@ export function brandModuleSource(brand: ResolvedBrand, assets: readonly string[
   ].join('\n');
 }
 
-export function loadBrand(brandingRoot: string, profile: string): ResolvedBrand {
+export function loadBrand(brandingRoot: string, profile: string) {
   const profileDirectory = resolve(brandingRoot, profile);
   const brandPath = resolve(profileDirectory, 'brand.json');
   if (!existsSync(brandPath)) throw new Error(`[brand] profile not found: ${brandPath}`);
@@ -242,7 +246,7 @@ export function loadBrand(brandingRoot: string, profile: string): ResolvedBrand 
     throw new Error(`[brand] ${brandPath} requires a non-empty name`);
   }
   const name = raw.name.trim();
-  return {
+  const brand: ResolvedBrand = {
     name,
     wordmark: raw.wordmark?.trim() || name,
     tagline: raw.tagline?.trim() || '',
@@ -273,35 +277,65 @@ export function loadBrand(brandingRoot: string, profile: string): ResolvedBrand 
     iconSvg: readAsset(profileDirectory, raw.iconSvg, true),
     faviconSvg: readAsset(profileDirectory, raw.faviconSvg ?? raw.logoSvg, true),
     wordmarkImage: readAsset(profileDirectory, raw.wordmarkImage, false),
+    drawnMark: raw.drawnMark === 'clio' ? 'clio' : null,
   };
+  return { ...brand, webIcons: raw.webIcons };
 }
 
 const VIRTUAL_ID = '@brand';
 const RESOLVED_ID = '\0@brand';
 
-/** The build-time-emitted / dev-served path for the brand's own favicon. */
-const BRAND_FAVICON_PATH = '/brand-favicon.svg';
-/** The tracked, product-neutral fallback shipped in web/public. */
-const NEUTRAL_FAVICON_PATH = '/favicon.svg';
-/** The theme ids a brand's accent and theme tokens restyle. */
-export const BRANDED_THEMES = ['classic-light', 'classic-dark'] as const;
+function browserAssets(brand: ReturnType<typeof loadBrand>, directory: string) {
+  const files = new Map<string, { type: string; source: string | Buffer }>();
+  if (brand.faviconSvg) {
+    files.set('favicon.svg', { type: 'image/svg+xml', source: brand.faviconSvg });
+  }
+  if (brand.webIcons) {
+    const root = resolve(directory, brand.webIcons);
+    files.set('favicon.ico', {
+      type: 'image/x-icon',
+      source: readFileSync(resolve(root, 'icon.ico')),
+    });
+    const icons = [192, 512].map((size) => ({
+      src: `icon-${size}.png`,
+      sizes: `${size}x${size}`,
+      type: 'image/png',
+    }));
+    for (const file of ['apple-touch-icon.png', ...icons.map(({ src }) => src)]) {
+      files.set(file, { type: 'image/png', source: readFileSync(resolve(root, file)) });
+    }
+    files.set('manifest.webmanifest', {
+      type: 'application/manifest+json',
+      source: JSON.stringify({ name: brand.name, start_url: './', display: 'standalone', icons }),
+    });
+  }
+  return files;
+}
+
+/** The theme ids a brand's accent and theme tokens restyle; Debug keeps its own values. */
+export const BRANDED_THEMES = ['light', 'dark'] as const;
 
 export function brandPlugin(brandingRoot: string, profile: string, inlineAssets = false): Plugin {
-  let cached: ResolvedBrand | undefined;
+  const profileDirectory = resolve(brandingRoot, profile);
+  let cached: ReturnType<typeof loadBrand> | undefined;
+  let files: ReturnType<typeof browserAssets> | undefined;
+  let base: string;
   let production = false;
   const getBrand = () => (cached ??= loadBrand(brandingRoot, profile));
+  const getFiles = () => (files ??= browserAssets(getBrand(), profileDirectory));
   return {
     name: 'workspace-brand',
     enforce: 'pre',
     configResolved(config) {
       production = config.command === 'build';
+      base = config.base;
     },
     resolveId(id) {
       return id === VIRTUAL_ID ? RESOLVED_ID : null;
     },
     load(id) {
       if (id !== RESOLVED_ID) return null;
-      const brand = { ...getBrand() };
+      const { webIcons: _webIcons, ...brand } = getBrand();
       const assets: string[] = [];
       if (production && !inlineAssets) {
         for (const key of ['logoImage', 'wordmarkImage'] as const) {
@@ -322,17 +356,10 @@ export function brandPlugin(brandingRoot: string, profile: string, inlineAssets 
       }
       return brandModuleSource(brand, assets);
     },
-    // Brand-drives the document <title> and favicon so a reload never falls
-    // back to the tracked-default HTML's own hardcoded values (previously
-    // "web" / /favicon.svg — the ONLY favicon path at all, since nothing
-    // patched it at runtime, so it survived every reload regardless of
-    // brand). index.html carries neither a <title> nor a favicon <link> of
-    // its own any more; both come from here, for both dev and build.
     transformIndexHtml() {
       const brand = getBrand();
-      // A brand restyles only the Classic themes. Notebook (the `light` and
-      // `dark` ids, in which the design spec is drawn) and Debug keep their own
-      // values. `html:root` outranks the theme blocks in
+      // A brand restyles the Light and Dark themes; Debug keeps its own
+      // values. Its tokens must hold AA contrast on both. `html:root` outranks the theme blocks in
       // web/src/theme/themes.css, and the rule is in place before first paint.
       const brandTokens = {
         ...brand.themeTokens,
@@ -341,66 +368,56 @@ export function brandPlugin(brandingRoot: string, profile: string, inlineAssets 
       const declarations = Object.entries(brandTokens)
         .map(([token, value]) => `${token}: ${value};`)
         .join(' ');
-      return [
-        { tag: 'title', children: brand.name, injectTo: 'head' },
-        ...(declarations
-          ? [
-              {
-                tag: 'style',
-                attrs: { 'data-brand-tokens': '' },
-                children: `html:root:is(${BRANDED_THEMES.map((id) => `[data-theme='${id}']`).join(', ')}) { ${declarations} }`,
-                injectTo: 'head' as const,
-              },
-            ]
-          : []),
-        {
-          tag: 'link',
-          attrs: {
-            rel: 'icon',
-            type: 'image/svg+xml',
-            href: brand.faviconSvg ? BRAND_FAVICON_PATH : NEUTRAL_FAVICON_PATH,
+      const tags: HtmlTagDescriptor[] = [{ tag: 'title', children: brand.name }];
+      if (declarations) {
+        tags.push({
+          tag: 'style',
+          attrs: { 'data-brand-tokens': '' },
+          children: `html:root:is(${BRANDED_THEMES.map((id) => `[data-theme='${id}']`).join(', ')}) { ${declarations} }`,
+        });
+      }
+      if (brand.faviconSvg) {
+        const href = inlineAssets
+          ? `data:image/svg+xml,${encodeURIComponent(brand.faviconSvg)}`
+          : `${base}favicon.svg`;
+        tags.push({ tag: 'link', attrs: { rel: 'icon', type: 'image/svg+xml', href } });
+      }
+      if (brand.webIcons && !inlineAssets) {
+        tags.push(
+          {
+            tag: 'link',
+            attrs: {
+              rel: 'apple-touch-icon',
+              sizes: '180x180',
+              href: `${base}apple-touch-icon.png`,
+            },
           },
-          injectTo: 'head',
-        },
-      ];
+          { tag: 'link', attrs: { rel: 'manifest', href: `${base}manifest.webmanifest` } },
+        );
+      }
+      return tags;
     },
-    // Build: emit the brand's logo as the favicon asset transformIndexHtml
-    // just linked to. Skipped when the brand declares no logoSvg — the HTML
-    // already points at the neutral tracked favicon.svg instead, which vite
-    // copies from public/ on its own.
     generateBundle() {
-      const brand = getBrand();
-      if (!brand.faviconSvg) return;
-      this.emitFile({
-        type: 'asset',
-        fileName: BRAND_FAVICON_PATH.slice(1),
-        source: brand.faviconSvg,
-      });
+      if (inlineAssets) return;
+      for (const [fileName, { source }] of getFiles()) {
+        this.emitFile({ type: 'asset', fileName, source });
+      }
     },
     configureServer(server) {
-      const profileDirectory = resolve(brandingRoot, profile);
       server.watcher.add(profileDirectory);
       server.watcher.on('change', (path) => {
         if (!resolve(path).startsWith(profileDirectory)) return;
         cached = undefined;
+        files = undefined;
         const module = server.moduleGraph.getModuleById(RESOLVED_ID);
         if (module) void server.reloadModule(module);
       });
-      // Dev: serve the same favicon transformIndexHtml links to. Registered
-      // directly (not returned) so it runs ahead of vite's internal static
-      // middleware — there is no real file at this path to conflict with.
       server.middlewares.use((req, res, next) => {
-        if (req.url !== BRAND_FAVICON_PATH) {
-          next();
-          return;
-        }
-        const brand = getBrand();
-        if (!brand.faviconSvg) {
-          next();
-          return;
-        }
-        res.setHeader('Content-Type', 'image/svg+xml');
-        res.end(brand.faviconSvg);
+        const path = req.url?.split('?')[0];
+        const file = path?.startsWith(base) && getFiles().get(path.slice(base.length));
+        if (!file) return next();
+        res.setHeader('Content-Type', file.type);
+        res.end(file.source);
       });
     },
   };

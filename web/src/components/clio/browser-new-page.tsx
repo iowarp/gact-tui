@@ -1,6 +1,8 @@
 import type { BrowserPage } from '@clio/core/v3';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { BrowserFrame } from './browser-frame';
@@ -10,6 +12,7 @@ import { t } from '@lingui/core/macro';
 
 export interface BrowserNewPageProps {
   sessionId: string;
+  canPreviewPort?: boolean;
   onOpened: (page: BrowserPage) => void;
   /**
    * Opens the address instead of this conversation's page call: a new
@@ -29,7 +32,7 @@ const PREPARING_LIMIT_MS = 10 * 60_000;
  * field focused. The page opens in the shared browser, and the tab becomes it
  * with the same frame row, so nothing moves.
  */
-export function BrowserNewPage({ sessionId, onOpened, open }: BrowserNewPageProps) {
+export function BrowserNewPage({ sessionId, canPreviewPort, onOpened, open }: BrowserNewPageProps) {
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
@@ -45,11 +48,12 @@ export function BrowserNewPage({ sessionId, onOpened, open }: BrowserNewPageProp
     };
   }, []);
 
-  const openPage = async (url: string): Promise<BrowserPage | undefined> => {
+  const openPage = async (target: string | number): Promise<BrowserPage | undefined> => {
     const started = Date.now();
     for (;;) {
       try {
-        return await (open ? open(url) : repository.openBrowserPage(sessionId, url));
+        if (typeof target === 'number') return await repository.publishPreview(sessionId, target);
+        return await (open ? open(target) : repository.openBrowserPage(sessionId, target));
       } catch (reason) {
         const text = reason instanceof Error ? reason.message : '';
         if (!text.includes(PREPARING) || Date.now() - started > PREPARING_LIMIT_MS) throw reason;
@@ -61,14 +65,14 @@ export function BrowserNewPage({ sessionId, onOpened, open }: BrowserNewPageProp
     }
   };
 
-  const submit = (address: string) => {
+  const submit = (address: string | number) => {
     if (pending) return;
-    const url = normalizeBrowserAddress(address);
+    const url = typeof address === 'number' ? address : normalizeBrowserAddress(address);
     if (!url) {
       setError(t`Enter a web address, like example.org`);
       return;
     }
-    setPending(url);
+    setPending(typeof url === 'number' ? t`Port ${url}` : url);
     setError(undefined);
     openPage(url)
       .then((page) => {
@@ -103,6 +107,40 @@ export function BrowserNewPage({ sessionId, onOpened, open }: BrowserNewPageProp
       onGo={submit}
       url={pending ?? ''}
     >
+      {canPreviewPort ? (
+        <form
+          aria-label={t`Terminal preview`}
+          className="space-y-2 border-b border-border p-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            submit(Number(new FormData(event.currentTarget).get('port')));
+          }}
+        >
+          <label
+            className="text-menu font-medium"
+            htmlFor="browser-preview-port"
+          >{t`Terminal port`}</label>
+          <div className="flex items-center gap-2">
+            <Input
+              id="browser-preview-port"
+              className="w-24 font-mono"
+              name="port"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={65535}
+              required
+              disabled={Boolean(pending)}
+            />
+            <Button
+              type="submit"
+              variant="outline"
+              disabled={Boolean(pending)}
+            >{t`Preview port`}</Button>
+          </div>
+          <p className="text-caption text-muted-foreground">{t`Open an HTTP server started in this terminal. Only this thread can view it.`}</p>
+        </form>
+      ) : null}
       {error || preparing ? (
         <p
           className={

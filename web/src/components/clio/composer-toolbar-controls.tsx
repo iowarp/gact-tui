@@ -6,6 +6,7 @@ import { ClioComposerBehaviorControls } from './composer-behavior-controls';
 import { ClioComposerEvidenceControls } from './composer-evidence-controls';
 import { ComposerModelControl } from './composer-model-control';
 import { ComposerSpotterModel } from './composer-spotter-model';
+import type { ComposerBehaviorChoices } from './composer-types';
 
 const NO_LEVELS: readonly ReasoningEffort[] = [];
 
@@ -23,6 +24,7 @@ export interface ComposerToolbarControlsProps {
   confirmationPolicy: MessageBehavior['confirmation_policy'];
   reasoningEffort: MessageBehavior['reasoning_effort'];
   onBehaviorChange: (behavior: MessageBehavior) => void;
+  behaviorChoices?: ComposerBehaviorChoices;
   activityControl?: ReactNode;
   workSummary?: ReactNode;
   spotterAvailability?: SpotterAvailability;
@@ -60,6 +62,7 @@ export const ComposerToolbarControls = memo(function ComposerToolbarControls({
   confirmationPolicy,
   reasoningEffort,
   onBehaviorChange,
+  behaviorChoices,
   activityControl,
   workSummary,
   spotterAvailability,
@@ -107,6 +110,7 @@ export const ComposerToolbarControls = memo(function ComposerToolbarControls({
       ) : null}
       <ClioComposerBehaviorControls
         behavior={behavior}
+        choices={behaviorChoices}
         beforeModel={
           <ClioComposerEvidenceControls
             activityControl={activityControl}

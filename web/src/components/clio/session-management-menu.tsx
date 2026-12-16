@@ -14,8 +14,14 @@ import type { ResourceActions, ResourceTarget } from './resource-dialogs';
 import type { SessionHistoryConfirmation } from './session-history-confirm-dialog';
 import { t } from '@lingui/core/macro';
 
+/** What the conversation menus read of a session; a Code thread's record has it too. */
+export type SessionMenuTarget = Pick<
+  Session,
+  'id' | 'title' | 'pinned' | 'workspace_id' | 'session_kind' | 'parent_session_id'
+>;
+
 export interface SessionManagementMenuProps {
-  session: Session;
+  session: SessionMenuTarget;
   actions: ResourceActions;
   onRename: (target: ResourceTarget) => void;
   onDelete: (target: ResourceTarget) => void;
@@ -31,17 +37,20 @@ export function SessionOrganizeMenuItems({
 }: Pick<SessionManagementMenuProps, 'session' | 'actions' | 'onRename' | 'onAction'>) {
   return (
     <>
-      <KeyMenuItem
-        icon={session.pinned ? PinOffIcon : PinIcon}
-        label={session.pinned ? t`Unpin` : t`Pin`}
-        menuKey="P"
-        onSelect={() =>
-          onAction(
-            () => actions.setSessionPinned(session.id, !session.pinned),
-            session.pinned ? t`Conversation unpinned` : t`Conversation pinned`,
-          )
-        }
-      />
+      {/* The Code list has no pins; its threads sort by repository. */}
+      {session.session_kind === 'code' ? null : (
+        <KeyMenuItem
+          icon={session.pinned ? PinOffIcon : PinIcon}
+          label={session.pinned ? t`Unpin` : t`Pin`}
+          menuKey="P"
+          onSelect={() =>
+            onAction(
+              () => actions.setSessionPinned(session.id, !session.pinned),
+              session.pinned ? t`Conversation unpinned` : t`Conversation pinned`,
+            )
+          }
+        />
+      )}
       <KeyMenuItem
         icon={EditIcon}
         label={t`Rename`}
@@ -79,24 +88,32 @@ export function SessionShareMenuItem({ onSelect }: { onSelect: () => void }) {
 /** Compact and Remove last, shared by the title and left bar menus; each opens its confirmation. */
 export function SessionHistoryMenuItems({
   onConfirm,
+  compact = true,
+  undo = true,
 }: {
   onConfirm: (confirmation: SessionHistoryConfirmation) => void;
+  compact?: boolean;
+  undo?: boolean;
 }) {
   return (
     <>
-      <KeyMenuItem
-        icon={PackageOpenIcon}
-        label={t`Compact conversation…`}
-        menuKey="C"
-        onSelect={() => onConfirm('compact')}
-      />
-      <KeyMenuItem
-        icon={Undo2Icon}
-        label={t`Remove last message…`}
-        menuKey="V"
-        onSelect={() => onConfirm('undo')}
-        destructive
-      />
+      {compact ? (
+        <KeyMenuItem
+          icon={PackageOpenIcon}
+          label={t`Compact conversation…`}
+          menuKey="C"
+          onSelect={() => onConfirm('compact')}
+        />
+      ) : null}
+      {undo ? (
+        <KeyMenuItem
+          icon={Undo2Icon}
+          label={t`Remove last message…`}
+          menuKey="V"
+          onSelect={() => onConfirm('undo')}
+          destructive
+        />
+      ) : null}
     </>
   );
 }

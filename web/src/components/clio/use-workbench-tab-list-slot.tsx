@@ -1,7 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
+import { lazyExport } from '@/lib/lazy-export';
 import type { TabListClaimOptions, TabListSlot } from './workbench-tab-list-context';
-import { WorkbenchListHeader, WorkbenchListSection } from './workbench-list-column';
 import type { WorkbenchListKind } from './workbench-list-width';
+
+const WorkbenchListSection = lazyExport(() => import('./workbench-list-column'), 'WorkbenchListSection');
+const WorkbenchListHeader = lazyExport(() => import('./workbench-list-column'), 'WorkbenchListHeader');
 
 /**
  * The column beside the tabs when the open tab brings its own list (a study

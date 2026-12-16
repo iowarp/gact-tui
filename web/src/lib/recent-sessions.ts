@@ -26,13 +26,14 @@ export function visibleWorkspaceSessions(
   return candidates.slice(0, limit);
 }
 
+/**
+ * A conversation or branch of the Agent lists, matching a server page's `kinds=`: live rows
+ * of other kinds (a Code thread, a delegated agent) stay out even before a page replaces them.
+ */
 export function isPrimarySession(session: Session): boolean {
+  const kind: string = session.session_kind ?? 'conversation';
   return (
-    session.session_kind !== 'agent' &&
-    session.session_kind !== 'lookup' &&
-    // A plugin page's host-owned context belongs to no conversation.
-    session.session_kind !== 'page' &&
-    !isManagedChildSession(session)
+    (PRIMARY_SESSION_KINDS as readonly string[]).includes(kind) && !isManagedChildSession(session)
   );
 }
 

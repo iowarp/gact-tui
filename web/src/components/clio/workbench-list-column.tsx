@@ -33,6 +33,7 @@ import { artifactEvidenceLabel } from '@/lib/artifact-presentation';
 import { artifactDisplayName } from '@/lib/dashboard-presentation';
 import { formatResourceSize } from '@/lib/format';
 import { AddIcon, MoreIcon } from '@/lib/icon-vocabulary';
+import { inTauri } from '@/lib/transport/tauri-runtime';
 import { cn } from '@/lib/utils';
 import { ArtifactTypeIcon } from './artifact-type-icon';
 import { IconButton } from './primitives/icon-button';
@@ -51,7 +52,7 @@ import { activateOnKey } from './workbench-row-keys';
 import { SourcesList } from './workbench-sources-list';
 import { useWorkbenchListWidth, type WorkbenchListKind } from './workbench-list-width';
 import type { WorkbenchListView } from './workbench-strip';
-import type { ChangeCounts, WorkbenchTab } from './workbench-shared';
+import { isCodeWorkbenchId, type ChangeCounts, type WorkbenchTab } from './workbench-shared';
 import { WORKBENCH_LIST_TITLES } from './workbench-tab-storage';
 import { plural, t, ph } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
@@ -716,7 +717,11 @@ function TerminalList({
     return (
       <StateView
         className="p-4"
-        detail={t`Terminals run in the desktop app, on this computer.`}
+        detail={
+          inTauri()
+            ? t`A terminal needs a workspace folder to open in.`
+            : t`The terminal opens once the conversation starts.`
+        }
         kind="unavailable"
         size="panel"
         title={t`No terminal here`}
@@ -759,6 +764,7 @@ function TerminalList({
 /** A New page tab: the browser frame, blank, that becomes the page it opens. */
 function BrowserBlankPage({
   sessionId,
+  workspaceId,
   onOpenBrowserPage,
   onOpenDraftBrowserPage,
 }: WorkbenchListColumnProps) {
@@ -771,6 +777,7 @@ function BrowserBlankPage({
       data-slot="workbench-list-tab"
     >
       <BrowserNewPage
+        canPreviewPort={isCodeWorkbenchId(workspaceId)}
         onOpened={onOpenBrowserPage}
         open={
           draftOpen

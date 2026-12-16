@@ -228,6 +228,31 @@ export function renderMarkdown(report) {
       );
     }
   }
+  const codeStream = report.scenarios['code-streaming'];
+  if (codeStream?.stream) {
+    const s = codeStream.stream;
+    const h = codeStream.hydration;
+    lines.push('## Code streaming (40 prior turns, ~3k tokens @ ~400 deltas/s)', '');
+    lines.push(
+      table(
+        ['Metric', 'Value'],
+        [
+          ['Hydration wall / script ms (40 prior turns)', `${h.wallMs} ms / ${h.scriptMs} ms`],
+          ['Hydration long tasks', `${h.longTaskCount} (${h.longTaskMs} ms)`],
+          ['SSE deltas received / rate', `${s.deltaEvents} deltas (${s.sseRatePerSec} deltas/s)`],
+          ['Effective FPS / dropped frames', `${s.effectiveFps} fps / ${s.droppedFrames} dropped (max gap ${s.maxFrameGapMs} ms)`],
+          ['Stream long tasks (count / max / total)', `${s.longTaskCount} / ${s.maxLongTaskMs} ms / ${s.longTaskMs} ms`],
+          ['Finalize long tasks (count / max / total)', `${s.finalizeLongTaskCount} / ${s.finalizeMaxLongTaskMs} ms / ${s.finalizeLongTaskMs} ms`],
+          ['Main-thread scripting / layout / task ms', `${s.scriptMs} ms / ${s.layoutMs} ms / ${s.taskMs} ms`],
+          ['Catch-up lag (last delta -> final text painted)', `${s.catchUpLagMs} ms`],
+          ['Markdown finalize lag (turn.completed -> formatted)', `${s.markdownFinalizeLagMs} ms`],
+          ['React commits / commits per second', `${s.reactCommits} (${s.reactCommitsPerSec}/s)`],
+          ['End heap / DOM nodes', `${s.heapMB} MB / ${s.domNodes} nodes`],
+        ],
+      ),
+      '',
+    );
+  }
   lines.push('## Process resources', '');
   const rows = [];
   const interactions = report.scenarios.interactions;

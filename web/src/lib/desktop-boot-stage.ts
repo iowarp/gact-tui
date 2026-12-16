@@ -19,3 +19,6 @@ export const STARTUP_STEP_OF: Record<DesktopBootStage, number> = {
   starting_service: 2,
   opening_workspace: 3,
 };
+
+/** How many local startup steps there are. */
+export const STARTUP_STEP_COUNT = 4;

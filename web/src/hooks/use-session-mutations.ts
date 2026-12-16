@@ -12,7 +12,6 @@ import type {
   PendingInteractionResponse,
   Session,
   SubagentRun,
-  WorkspaceResource,
   AgentDelta,
 } from '@clio/core/v3';
 import { MutationObserver, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -28,6 +27,7 @@ import { useRepository } from './use-repository';
 import { useStableCallback } from './use-stable-callback';
 import { useActionCard } from './use-action-card';
 import {
+  cacheWorkspaceResources,
   uploadWorkspaceResources,
   type ResourceUploadProgress,
   type UploadableFilePart,
@@ -182,13 +182,11 @@ export function useSessionMutations({
             workspaceId,
           })
             .then((result) => {
-              queryClient.setQueryData<WorkspaceResource[]>(
-                queryKeys.workspaceResources(settings.endpoint, workspaceId),
-                (current = []) => {
-                  const byId = new Map(current.map((resource) => [resource.id, resource]));
-                  for (const resource of result.resources) byId.set(resource.id, resource);
-                  return [...byId.values()];
-                },
+              cacheWorkspaceResources(
+                queryClient,
+                settings.endpoint,
+                workspaceId,
+                result.resources,
               );
               void queryClient.invalidateQueries({
                 queryKey: queryKeys.workspaceResources(settings.endpoint, workspaceId),

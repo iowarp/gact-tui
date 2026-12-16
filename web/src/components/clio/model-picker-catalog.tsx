@@ -130,7 +130,11 @@ export const ModelPickerCatalog = memo(function ModelPickerCatalog({
     [managingVisibility, options, presets, providers],
   );
   const [path, setPath] = useState<string[]>(() => {
-    const preferred = providers.find((item) => item.id === provider);
+    // With nothing chosen yet (a first run), columns open on the first provider that
+    // has models, so the models column is not an empty half of the picker.
+    const preferred =
+      providers.find((item) => item.id === provider) ??
+      (showColumns ? providers.find((item) => item.choices.length > 0) : undefined);
     return preferred ? [providerNodeValue(preferred.id)] : [];
   });
   const visibleProviders = useMemo(

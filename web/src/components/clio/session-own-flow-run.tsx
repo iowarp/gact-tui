@@ -1,8 +1,10 @@
 import { sessionOwnFlow } from '@clio/core/v3';
 import { useMessageAssignment } from '@/hooks/use-flow-run';
+import { lazyExport } from '@/lib/lazy-export';
 import { useLiveStore } from '@/store/live-store';
-import { FlowRunCard } from './flow-run-card';
 import { flowLabel } from './flow-tool-presentation';
+
+const FlowRunCard = lazyExport(() => import('./flow-run-card'), 'FlowRunCard');
 
 /**
  * Under a person's message in a session whose own work is a flow (a script's

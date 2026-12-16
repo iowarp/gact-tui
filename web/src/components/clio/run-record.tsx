@@ -1,3 +1,5 @@
+import { CodeChildLine } from '@/components/clio/code-child';
+import { codeChildFacts } from '@/components/clio/code-child-facts';
 import type {
   Message,
   ObservedTaskChunk,
@@ -742,6 +744,7 @@ function RunDetails({ row, live }: { row: RunRow; live: boolean }) {
     ...(row.workspaceId && row.workspaceId !== DEFAULT_WORKSPACE_ID
       ? [{ label: t`Workspace`, value: row.workspaceLabel }]
       : []),
+    ...(row.code ? codeChildFacts(row.code) : []),
     ...(when(submittedIso)
       ? [
           {
@@ -825,6 +828,7 @@ function RunDetails({ row, live }: { row: RunRow; live: boolean }) {
   ];
   return (
     <RunSection title={t`Details`}>
+      {row.code ? <CodeChildLine code={row.code} sessionId={row.targetSessionId} /> : null}
       {row.assignment ? (
         <div className="mb-1 min-w-0 text-foreground/90 [overflow-wrap:anywhere]">
           <GroundedMessageResponse className={cn(AGENT_PROSE_CLASS, 'text-foreground/90')}>

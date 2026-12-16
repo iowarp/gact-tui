@@ -1,11 +1,30 @@
 import type { ComposerMessagePart, ComposerRepository, WorkspaceResource } from '@clio/core/v3';
+import type { QueryClient } from '@tanstack/react-query';
 import type { FileUIPart } from 'ai';
 import { sha256 } from '@noble/hashes/sha2.js';
+import { queryKeys } from '@/lib/query-keys';
 import {
   RESOURCE_READY_POLL_ATTEMPTS,
   RESOURCE_READY_POLL_BASE_MS,
   RESOURCE_READY_POLL_MAX_MS,
 } from '@/lib/runtime-limits';
+
+/** Upsert uploaded resources into the workspace resource cache shared by Agent and Code. */
+export function cacheWorkspaceResources(
+  queryClient: QueryClient,
+  endpoint: string,
+  workspaceId: string,
+  resources: readonly WorkspaceResource[],
+): void {
+  queryClient.setQueryData<WorkspaceResource[]>(
+    queryKeys.workspaceResources(endpoint, workspaceId),
+    (current = []) => {
+      const byId = new Map(current.map((r) => [r.id, r]));
+      for (const r of resources) byId.set(r.id, r);
+      return [...byId.values()];
+    },
+  );
+}
 
 const UPLOAD_CHUNK_BYTES = 8 * 1024 * 1024;
 const FINGERPRINT_SAMPLE_BYTES = 64 * 1024;
@@ -28,7 +47,11 @@ export interface ResourceUploadProgress {
  * memory (gact-tui root cause B). Carrying `file` through removes that
  * dependency entirely instead of only patching the CSP.
  */
-export type UploadableFilePart = FileUIPart & { file?: File | Blob; clientUploadId?: string; pendingAttachment?: boolean };
+export type UploadableFilePart = FileUIPart & {
+  file?: File | Blob;
+  clientUploadId?: string;
+  pendingAttachment?: boolean;
+};
 
 export interface WorkspaceResourceUploadResult {
   parts: ComposerMessagePart[];
@@ -77,7 +100,13 @@ export async function uploadWorkspaceResources({
     const clientUploadId = file.clientUploadId ?? (await uploadFingerprint(name, mediaType, blob));
     const created = await repository.createResource(
       workspaceId,
-      { clientUploadId, mediaType, name, size: blob.size, ...(file.pendingAttachment ? { pendingAttachment: true } : {}) },
+      {
+        clientUploadId,
+        mediaType,
+        name,
+        size: blob.size,
+        ...(file.pendingAttachment ? { pendingAttachment: true } : {}),
+      },
       signal,
     );
     resources.push(created);

@@ -15,6 +15,7 @@ import { subagentOpenTarget, SUBAGENT_OPEN_HINT } from './subagent-navigation';
 import { WorkKindStatus } from './work-kind-status';
 import { taskWorkKind } from './work-kind';
 import { BoundedResult } from './bounded-result';
+import { CodeChildLine } from './code-child';
 import { useTranscriptPreviewLines } from '@/providers/appearance-provider';
 import { t, ph } from '@lingui/core/macro';
 
@@ -164,6 +165,9 @@ export function TaskActivityRow({
               {assignment || t`Description unavailable for this older task`}
             </BoundedResult>
           </div>
+          {conversation?.code ? (
+            <CodeChildLine code={conversation.code} sessionId={conversation.child_session_id} />
+          ) : null}
           {flowState?.detail ? (
             <p className="text-sm text-muted-foreground">{flowState.detail}</p>
           ) : null}

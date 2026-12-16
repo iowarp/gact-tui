@@ -16,15 +16,10 @@ import {
   useRef,
   useState,
 } from 'react';
-import type {
-  BundledLanguage,
-  BundledTheme,
-  GrammarState,
-  HighlighterGeneric,
-  ThemedToken,
-} from 'shiki';
+import type { GrammarState, ThemedToken } from 'shiki';
 import { t } from '@lingui/core/macro';
-import { type CodeLanguage, customLanguageLoader } from '@/lib/code-language';
+import { type CodeLanguage, resolveCodeLanguage } from '@/lib/code-language';
+import { getShikiHighlighter } from './shiki-core';
 
 // Shiki uses bitflags for font styles: 1=italic, 2=bold, 4=underline
 // oxlint-disable-next-line eslint(no-bitwise)
@@ -166,172 +161,68 @@ const CodeBlockContext = createContext<CodeBlockContextType>({
   code: '',
 });
 
-// Highlighter cache (singleton per language)
-/** Shiki's highlighter, also holding CLIO's own languages once they are loaded. */
-type ClioHighlighter = HighlighterGeneric<CodeLanguage, BundledTheme>;
-
-const highlighterCache = new Map<string, Promise<ClioHighlighter>>();
-
-// Token cache, oldest first. Streamed chat fences tokenize once per partial version, so
-// the cache keeps only recent results.
 const tokensCache = new Map<string, TokenizedCode>();
 const TOKENS_CACHE_LIMIT = 256;
-
-// Subscribers for async token updates
 const subscribers = new Map<string, Set<(result: TokenizedCode) => void>>();
+const inflight = new Set<string>();
+let shikiWorker: Worker | null | undefined;
 
-const getTokensCacheKey = (code: string, language: CodeLanguage) => {
-  const start = code.slice(0, 100);
-  const end = code.length > 100 ? code.slice(-100) : '';
-  return `${language}:${code.length}:${start}:${end}`;
-};
+const getTokensCacheKey = (code: string, language: CodeLanguage) =>
+  `${language}:${code.length}:${code.slice(0, 100)}:${code.length > 100 ? code.slice(-100) : ''}`;
 
-// Shiki loads on first highlight so it stays out of the initial bundle; raw
-// tokens render until it arrives. Token colors are `var(--syntax-*)`
-// references, so highlighting follows the active theme
-// (web/src/theme/themes.css) without re-tokenizing.
-const createLazyHighlighter = async (language: CodeLanguage) => {
-  const custom = customLanguageLoader(language);
-  const [{ createCssVariablesTheme, createHighlighter }, grammar] = await Promise.all([
-    import('shiki'),
-    custom?.(),
-  ]);
-  const theme = createCssVariablesTheme({
-    name: 'clio-syntax',
-    variablePrefix: '--syntax-',
-    variableDefaults: {},
-    fontStyle: true,
-  });
-  theme.tokenColors = [...(theme.tokenColors ?? []), ...MARKDOWN_TOKEN_COLORS];
-  const highlighter = await createHighlighter({
-    langs: [grammar ?? (language as BundledLanguage)],
-    themes: [theme],
-  });
-  return highlighter as unknown as ClioHighlighter;
-};
-
-/**
- * Markdown's structure in the same syntax colours code uses. Shiki's variables
- * theme leaves headings, list markers and quotes in the text colour.
- */
-const MARKDOWN_TOKEN_COLORS = [
-  {
-    scope: [
-      'markup.heading',
-      'entity.name.section.markdown',
-      'punctuation.definition.heading.markdown',
-    ],
-    settings: { foreground: 'var(--syntax-token-keyword)' },
-  },
-  {
-    scope: ['punctuation.definition.list.begin.markdown'],
-    settings: { foreground: 'var(--syntax-token-constant)' },
-  },
-  { scope: ['markup.quote'], settings: { foreground: 'var(--syntax-token-comment)' } },
-  {
-    scope: [
-      'punctuation.definition.bold.markdown',
-      'punctuation.definition.italic.markdown',
-      'punctuation.definition.quote.begin.markdown',
-      'punctuation.definition.table.markdown',
-      'meta.separator.markdown',
-    ],
-    settings: { foreground: 'var(--syntax-token-punctuation)' },
-  },
-];
-
-const getHighlighter = (
-  language: CodeLanguage,
-): Promise<ClioHighlighter> => {
-  const cached = highlighterCache.get(language);
-  if (cached) {
-    return cached;
-  }
-
-  const highlighterPromise = createLazyHighlighter(language);
-
-  highlighterCache.set(language, highlighterPromise);
-  return highlighterPromise;
-};
-
-// Create raw tokens for immediate display while highlighting loads
 const createRawTokens = (code: string): TokenizedCode => ({
   bg: 'transparent',
   fg: 'inherit',
-  tokens: code.split('\n').map((line) =>
-    line === ''
-      ? []
-      : [
-          {
-            color: 'inherit',
-            content: line,
-          } as ThemedToken,
-        ],
-  ),
+  tokens: code.split('\n').map((line) => (line === '' ? [] : [{ color: 'inherit', content: line } as ThemedToken])),
 });
 
-// Synchronous highlight with callback for async results
+const finishHighlight = (key: string, tokenized?: TokenizedCode) => {
+  inflight.delete(key);
+  if (tokenized) {
+    tokensCache.set(key, tokenized);
+    if (tokensCache.size > TOKENS_CACHE_LIMIT) tokensCache.delete(tokensCache.keys().next().value as string);
+    subscribers.get(key)?.forEach((sub) => sub(tokenized));
+  }
+  subscribers.delete(key);
+};
+
+const getShikiWorker = (): Worker | null => {
+  if (shikiWorker !== undefined) return shikiWorker;
+  if (typeof Worker === 'undefined') return (shikiWorker = null);
+  try {
+    shikiWorker = new Worker(new URL('./shiki-worker.ts', import.meta.url), { type: 'module' });
+    shikiWorker.onmessage = (e: MessageEvent<{ key: string; tokenized?: TokenizedCode }>) => finishHighlight(e.data.key, e.data.tokenized);
+    shikiWorker.onerror = () => { shikiWorker = null; };
+  } catch {
+    shikiWorker = null;
+  }
+  return shikiWorker;
+};
+
 export const highlightCode = (
   code: string,
   language: CodeLanguage,
   // oxlint-disable-next-line eslint-plugin-promise(prefer-await-to-callbacks)
   callback?: (result: TokenizedCode) => void,
 ): TokenizedCode | null => {
-  const tokensCacheKey = getTokensCacheKey(code, language);
-
-  // Return cached result if available
-  const cached = tokensCache.get(tokensCacheKey);
-  if (cached) {
-    return cached;
-  }
-
-  // Subscribe callback if provided
-  if (callback) {
-    if (!subscribers.has(tokensCacheKey)) {
-      subscribers.set(tokensCacheKey, new Set());
-    }
-    subscribers.get(tokensCacheKey)?.add(callback);
-  }
-
-  // Start highlighting in background - fire-and-forget async pattern
-  getHighlighter(language)
-    // oxlint-disable-next-line eslint-plugin-promise(prefer-await-to-then)
-    .then((highlighter) => {
-      const availableLangs = highlighter.getLoadedLanguages();
-      const langToUse = availableLangs.includes(language) ? language : 'text';
-
-      const result = highlighter.codeToTokens(code, {
-        lang: langToUse,
-        theme: 'clio-syntax',
-      });
-
-      const tokenized: TokenizedCode = {
-        bg: result.bg ?? 'transparent',
-        fg: result.fg ?? 'inherit',
-        tokens: result.tokens,
-      };
-
-      // Cache the result
-      tokensCache.set(tokensCacheKey, tokenized);
-      if (tokensCache.size > TOKENS_CACHE_LIMIT) {
-        tokensCache.delete(tokensCache.keys().next().value as string);
-      }
-
-      // Notify all subscribers
-      const subs = subscribers.get(tokensCacheKey);
-      if (subs) {
-        for (const sub of subs) {
-          sub(tokenized);
-        }
-        subscribers.delete(tokensCacheKey);
-      }
-    })
-    // oxlint-disable-next-line eslint-plugin-promise(prefer-await-to-then), eslint-plugin-promise(prefer-await-to-callbacks)
-    .catch((error) => {
-      console.error('Failed to highlight code:', error);
-      subscribers.delete(tokensCacheKey);
-    });
-
+  const key = getTokensCacheKey(code, language);
+  const cached = tokensCache.get(key);
+  if (cached) return cached;
+  if (callback) (subscribers.get(key) ?? subscribers.set(key, new Set()).get(key)!).add(callback);
+  if (inflight.has(key)) return null;
+  inflight.add(key);
+  const worker = getShikiWorker();
+  if (worker) worker.postMessage({ key, code, language });
+  else
+    void getShikiHighlighter(language).then(
+      (h) => {
+        const canonical = resolveCodeLanguage(language) ?? language;
+        const lang = h.getLoadedLanguages().includes(canonical) ? canonical : 'text';
+        const r = h.codeToTokens(code, { lang, theme: 'clio-syntax' });
+        finishHighlight(key, { bg: r.bg ?? 'transparent', fg: r.fg ?? 'inherit', tokens: r.tokens });
+      },
+      () => finishHighlight(key),
+    );
   return null;
 };
 
@@ -362,15 +253,16 @@ export async function tokenizeLines(
   from = 0,
   state?: GrammarState,
 ): Promise<void> {
-  const highlighter = await getHighlighter(language);
-  if (signal.cancelled || !highlighter.getLoadedLanguages().includes(language)) return;
+  const canonical = resolveCodeLanguage(language) ?? language;
+  const highlighter = await getShikiHighlighter(canonical);
+  if (signal.cancelled || !highlighter.getLoadedLanguages().includes(canonical)) return;
   let grammarState = state;
   let pending: TokenizedChunk[] = [];
   let frameStart = performance.now();
   for (let start = from; start < lines.length; start += CHUNKED_LINES) {
     if (signal.cancelled) return;
     const result = highlighter.codeToTokens(lines.slice(start, start + CHUNKED_LINES).join('\n'), {
-      lang: language,
+      lang: canonical,
       theme: 'clio-syntax',
       grammarState,
       tokenizeMaxLineLength: CHUNKED_MAX_LINE_LENGTH,

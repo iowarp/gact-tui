@@ -12,5 +12,11 @@ if (import.meta.env.DEV) {
 void bootstrapLocale().then(() => {
   // The desktop host's menus and tray follow the same language.
   void import('@/tauri/native-copy').then(({ sendNativeCopy }) => sendNativeCopy());
+  // Start downloading the opening route's chunk alongside app-main instead of waiting for app-main's graph.
+  void import('@/lib/route-chunks').then(({ loadRouteChunk, routeChunkForPath }) => {
+    const opening =
+      window.location.pathname === '/' ? 'connection' : routeChunkForPath(window.location.pathname);
+    if (opening) void loadRouteChunk(opening).catch(() => undefined);
+  });
   return import('./app-main');
 });

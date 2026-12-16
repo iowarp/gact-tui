@@ -7,7 +7,7 @@ import { useInRouterContext, useLocation } from 'react-router-dom';
 import { TranscriptDisclosureContext } from './transcript-disclosure-context';
 import { GitBranchIcon } from 'lucide-react';
 import { defaultRangeExtractor, useVirtualizer } from '@tanstack/react-virtual';
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ConversationEmptyState } from '@/components/ai-elements/conversation';
 import {
   EarlierMessagesRow,
@@ -105,6 +105,7 @@ function hasLargeTranscriptText(messages: ClioConversationProps['messages']): bo
 
 /** Within this distance of the top, a paged transcript reads its next older page. */
 const EARLIER_LOAD_THRESHOLD_PX = 600;
+const MemoTranscriptMinimap = memo(ClioTranscriptMinimap);
 
 export function ClioConversation(props: ClioConversationProps) {
   const inRouter = useInRouterContext();
@@ -189,6 +190,7 @@ function ConversationBody({
   earlier,
   later,
   bottomInset = 0,
+  compactOutline,
   compactions,
   preparation,
   searchHash,
@@ -325,6 +327,14 @@ function ConversationBody({
       injectionPlacement.before,
     ],
   );
+  const liveActivityOwnerId = useMemo(() => {
+    if (!liveActivityId) return undefined;
+    for (const [ownerId, placement] of activityPlacement) {
+      if (placement.iterations.some((iteration) => iteration.id === liveActivityId)) return ownerId;
+    }
+    const split = liveActivityId.indexOf(':iteration:');
+    return split > 0 ? liveActivityId.slice(0, split) : undefined;
+  }, [activityPlacement, liveActivityId]);
   useMcpAppLiveSet(
     entities.sessionId,
     messages,
@@ -373,6 +383,8 @@ function ConversationBody({
     setLargeTranscript(true);
   }
   const virtualized = largeTranscript || paged;
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
   // oxlint-disable-next-line react/incompatible-library -- TanStack owns these functions.
   const virtualizer = useVirtualizer({
     count: messages.length,
@@ -385,7 +397,7 @@ function ConversationBody({
     // update instead of trying to flush another render inside that commit.
     useFlushSync: false,
     estimateSize: () => ESTIMATED_ROW_PX,
-    getItemKey: useCallback((index: number) => messages[index]?.id ?? index, [messages]),
+    getItemKey: useCallback((index: number) => messagesRef.current[index]?.id ?? index, []),
     paddingStart: TRANSCRIPT_TOP_INSET_PX,
     getScrollElement: () => scrollRef.current,
     overscan: 5,
@@ -399,7 +411,7 @@ function ConversationBody({
         // Persisted history may prepend rows after a live message was selected.
         // Its durable identity remains authoritative when its index changes.
         const anchorIndex = anchor
-          ? messages.findIndex((message) => `message-${message.id}` === anchor.id)
+          ? messagesRef.current.findIndex((message) => `message-${message.id}` === anchor.id)
           : -1;
         if (anchorIndex >= 0 && !indexes.includes(anchorIndex)) {
           indexes.push(anchorIndex);
@@ -407,7 +419,7 @@ function ConversationBody({
         }
         return indexes.sort((left, right) => left - right);
       },
-      [activeActivityIndex, activeStreamingIndex, messages],
+      [activeActivityIndex, activeStreamingIndex],
     ),
   });
   const virtualRows = virtualizer.getVirtualItems();
@@ -417,10 +429,18 @@ function ConversationBody({
 
   const { messagesContainerRef, virtualizedRowsOverflow } = useVirtualizedRowsOverflow({
     messageCount: messages.length,
-    virtualized,
+    virtualized: virtualized && activeStreamingIndex < 0,
     virtualizer,
     virtualRangeKey,
   });
+  const observeContent = autoscroll.observeContent;
+  const setMessagesContainer = useCallback(
+    (node: HTMLDivElement | null) => {
+      observeContent(node);
+      messagesContainerRef.current = node;
+    },
+    [messagesContainerRef, observeContent],
+  );
 
   const { scrollIntentVersionRef, captureReadingAnchor, markUserScrollIntent } =
     useTranscriptReadingPosition({
@@ -433,6 +453,14 @@ function ConversationBody({
       virtualizer,
       virtualRangeKey,
     });
+
+  useLayoutEffect(() => {
+    // Chain after useTranscriptReadingPosition so bottom-pinned streaming never arms
+    // TanStack Virtual's _clampedAdjustment retry loop, while scrolled-up reading keeps its anchor.
+    const prev = virtualizer.shouldAdjustScrollPositionOnItemSizeChange;
+    virtualizer.shouldAdjustScrollPositionOnItemSizeChange = (item, delta, instance) =>
+      !followingRef.current && Boolean(prev?.(item, delta, instance));
+  }, [followingRef, virtualized, virtualizer]);
 
   const onAutoscroll = autoscroll.onScroll;
   const handleScroll = useCallback(() => {
@@ -472,7 +500,7 @@ function ConversationBody({
 
   const jumpToMessage = useCallback(
     (index: number) => {
-      const message = messages[index];
+      const message = messagesRef.current[index];
       if (!message) return;
       markUserScrollIntent();
       // A message landmark is a reading position, not a claim that the reader
@@ -487,7 +515,7 @@ function ConversationBody({
         document.getElementById(`message-${message.id}`)?.focus({ preventScroll: true });
       });
     },
-    [disengage, markUserScrollIntent, messages, virtualized, virtualizer],
+    [disengage, markUserScrollIntent, virtualized, virtualizer],
   );
 
   useAttentionHighlights(
@@ -513,7 +541,7 @@ function ConversationBody({
     scrollIntentVersionRef,
     virtualizer,
   });
-  const minimapVisible = conversationViewportWidth >= 760;
+  const minimapVisible = !compactOutline && conversationViewportWidth >= 760;
   // Grow only into the unused margin, leaving a gap before the transcript column.
   const minimapMarkerWidth = Math.min(
     56,
@@ -527,11 +555,9 @@ function ConversationBody({
   useLayoutEffect(() => {
     if (initialScrollComplete.current || messages.length === 0) return;
     initialScrollComplete.current = true;
-    if (virtualized) {
-      setActiveMessageIndex(messages.length - 1);
-      virtualizer.scrollToIndex(messages.length - 1, { align: 'end' });
-    } else scrollToBottom('instant');
-  }, [messages.length, scrollToBottom, virtualized, virtualizer]);
+    if (virtualized) setActiveMessageIndex(messages.length - 1);
+    scrollToBottom('instant');
+  }, [messages.length, scrollToBottom, virtualized]);
 
   useTranscriptSearchFocus({
     messages,
@@ -552,11 +578,12 @@ function ConversationBody({
     setTurnDisplayMode,
   });
 
-  // Streamed deltas and a changed composer inset follow before paint while
-  // engaged; the autoscroll hook's ResizeObserver catches later layout growth.
+  // New messages and composer inset changes follow before paint while engaged;
+  // streaming deltas inside an existing row rely on autoscroll's ResizeObserver
+  // to avoid a forced synchronous layout on every frame.
   useLayoutEffect(() => {
     if (followingRef.current && messages.length > 0) scrollToBottom('instant');
-  }, [bottomInset, messages, scrollToBottom, followingRef]);
+  }, [bottomInset, messages.length, scrollToBottom, followingRef]);
 
   const { jumpVisible, holdPress } = useTranscriptJumpLane({
     engaged: autoscroll.engaged,
@@ -595,13 +622,23 @@ function ConversationBody({
             ? 'preparing'
             : 'empty';
 
+  // The minimap renders one HoverCard marker per message; keep its messages reference
+  // stable while only the active streaming row's text is growing, updating when message
+  // count, last message id, or active streaming state changes.
+  const minimapKey = `${messages.length}:${messages.at(-1)?.id ?? ''}:${activeStreamingIndex}`;
+  const minimapStateRef = useRef({ key: '', messages });
+  if (minimapStateRef.current.key !== minimapKey) {
+    minimapStateRef.current = { key: minimapKey, messages };
+  }
+  const minimapMessages = minimapStateRef.current.messages;
+
   return (
     <div className="relative h-full min-h-0">
       {messages.length > 0 ? (
-        <ClioTranscriptMinimap
+        <MemoTranscriptMinimap
           activeIndex={activeMessageIndex}
           attention={entities.attentionData}
-          messages={messages}
+          messages={minimapMessages}
           markedMessageIds={entities.markedMessageIds}
           markingMessageId={entities.markingMessageId}
           onMarkMessage={entities.onMarkMessage}
@@ -620,7 +657,7 @@ function ConversationBody({
         className={cn(
           // A column so the control lane rests at the foot of a short
           // transcript; its rows keep their own heights rather than shrinking.
-          'clio-scrollbar flex h-full flex-col overflow-y-auto overscroll-contain [overflow-anchor:none] *:shrink-0',
+          'clio-scrollbar flex h-full flex-col overflow-y-auto overscroll-contain [contain:strict] [overflow-anchor:none] *:shrink-0',
           !minimapVisible && 'pl-3',
         )}
         data-minimap-visible={minimapVisible || undefined}
@@ -722,12 +759,9 @@ function ConversationBody({
               />
             ) : null}
             <div
-              ref={(node) => {
-                autoscroll.observeContent(node);
-                messagesContainerRef.current = node;
-              }}
+              ref={setMessagesContainer}
               data-slot="transcript-column"
-              className={`${virtualized ? 'relative' : ''} mx-auto w-full ${conversationWidth === 'wide' ? 'max-w-6xl' : 'max-w-4xl'}`}
+              className={`${virtualized ? 'relative' : ''} mx-auto w-full [&>[data-message-id]]:[contain:layout_style] ${conversationWidth === 'wide' ? 'max-w-6xl' : 'max-w-4xl'}`}
               style={
                 virtualized
                   ? { height: virtualizer.getTotalSize() + virtualizedRowsOverflow }
@@ -749,7 +783,7 @@ function ConversationBody({
                 return (
                   <ConversationMessageRow
                     showSignInCard={showSignInCard}
-                    liveActivityId={liveActivityId}
+                    liveActivityId={liveActivityOwnerId === message.id ? liveActivityId : undefined}
                     feedbackMessages={feedback.get(message.id)}
                     injectionMessages={injectionPlacement.before.get(message.id)}
                     injectionsGrouped={injectionPlacement.grouped.has(message.id)}

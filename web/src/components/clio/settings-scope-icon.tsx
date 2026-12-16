@@ -13,7 +13,7 @@ export function SettingsScopeIcon({ group, className }: { group: string; classNa
   const classes = cn('size-[0.9375rem] shrink-0', className);
   if (group === 'Agent') {
     return brand.iconSvg ? (
-      <BrandIcon className={classes} />
+      <BrandIcon className={classes} mono />
     ) : (
       <BotIcon aria-hidden="true" className={classes} />
     );

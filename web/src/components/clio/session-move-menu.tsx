@@ -1,4 +1,4 @@
-import type { Session } from '@clio/core/v3';
+import type { SessionMenuTarget } from './session-management-menu';
 import { CheckIcon, FolderIcon, MessageSquareIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
@@ -25,7 +25,7 @@ export function SessionMoveMenu({
   actions,
   onAction,
 }: {
-  session: Session;
+  session: SessionMenuTarget;
   actions: ResourceActions;
   onAction: (action: () => Promise<void>, success: string) => void;
 }) {

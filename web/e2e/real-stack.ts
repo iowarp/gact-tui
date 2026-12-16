@@ -225,14 +225,17 @@ export async function closeNotifications(page: Page): Promise<void> {
   }).toPass({ timeout: 10_000 });
 }
 
-/** Open the workbench and one of its lists (Files, Artifacts, Activity...). */
-export async function showWorkbenchList(page: Page, name: string): Promise<Locator> {
+export async function showWorkbench(page: Page): Promise<Locator> {
   const toggle = page.getByRole('button', { name: /^(?:Show|Hide) the workbench$/u });
   await expect(toggle).toBeVisible();
   if ((await toggle.getAttribute('aria-pressed')) !== 'true') await toggle.click();
-  const item = page
-    .getByRole('toolbar', { name: 'Workbench lists', exact: true })
-    .getByRole('button', { name, exact: true });
+  return page.getByRole('toolbar', { name: 'Workbench lists', exact: true });
+}
+
+/** Open the workbench and one of its lists (Files, Artifacts, Activity...). */
+export async function showWorkbenchList(page: Page, name: string): Promise<Locator> {
+  const toolbar = await showWorkbench(page);
+  const item = toolbar.getByRole('button', { name, exact: true });
   if ((await item.getAttribute('aria-pressed')) !== 'true') await item.click();
   const list = page.getByRole('region', { name: `${name} list`, exact: true });
   await expect(list).toBeVisible();

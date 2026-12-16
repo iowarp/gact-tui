@@ -4,6 +4,7 @@ import type { ConversationIteration } from './conversation-turn-model';
 import { isQuestionWaitTool } from './question-tool-presentation';
 import { TOOL_OPERATIONS } from './tool-operation-contract';
 import { getToolStatus, isToolStopped } from './tool-presentation';
+import { toolResultRecord } from './tool-result-shared';
 import { plural, t } from '@lingui/core/macro';
 import { formatList, formatLocale } from '@/lib/locale-format';
 
@@ -108,6 +109,7 @@ export function transcriptRunSummary(
   let edits = 0;
   let tools = 0;
   let delegated = 0;
+  let refused = 0;
   let questions = 0;
   let tasks = 0;
   let updates = 0;
@@ -122,7 +124,9 @@ export function transcriptRunSummary(
       if (TOOL_OPERATIONS[tool.name]?.family === 'assignment') {
         const ids = subagentIdsOf(tool);
         ids.forEach((id) => startedBy.add(id));
-        delegated += Math.max(1, ids.length);
+        // A delegation the service refused (accepted: false) or that failed started nothing.
+        if (!ids.length && delegationRefused(tool)) refused += 1;
+        else delegated += Math.max(1, ids.length);
       } else if (tool.name === 'ask_user' && getToolStatus(tool) !== 'failed') {
         // A rejected call asked nothing; it counts as a call (and is marked failed).
         questions += 1;
@@ -171,6 +175,7 @@ export function transcriptRunSummary(
     tools ? plural(tools, { one: 'called # tool', other: 'called # tools' }) : '',
     edited ? plural(edited, { one: 'edited # file', other: 'edited # files' }) : '',
     delegated ? plural(delegated, { one: 'delegated # task', other: 'delegated # tasks' }) : '',
+    refused ? plural(refused, { one: '# delegation refused', other: '# delegations refused' }) : '',
     tasks ? plural(tasks, { one: 'ran # task', other: 'ran # tasks' }) : '',
     questions ? plural(questions, { one: 'asked # question', other: 'asked # questions' }) : '',
     thoughts ? plural(thoughts, { 1: 'thought once', other: 'thought # times' }) : '',
@@ -186,6 +191,13 @@ export function transcriptRunSummary(
     denied: all.filter((tool) => getToolStatus(tool) === 'denied').length,
     warnings: all.filter((tool) => ['unknown', 'degraded'].includes(getToolStatus(tool))).length,
   };
+}
+
+function delegationRefused(tool: ToolInvocation): boolean {
+  return (
+    toolResultRecord(tool.output)?.accepted === false ||
+    ['failed', 'denied'].includes(getToolStatus(tool))
+  );
 }
 
 function editedPath(input: unknown): string | undefined {
@@ -218,10 +230,18 @@ function activityCategory(
   if (['create_memory', 'update_memory'].includes(tool.name)) return 'remember';
   if (tool.name === 'forget_memory') return 'forget';
   if (['memory_search', 'memory_read'].includes(tool.name)) return 'recall';
-  if (['shell_bash', 'shell_run', 'exec_command'].includes(tool.name)) return 'command';
-  if (['fs_read_file', 'fs_read_text_file', 'workspace_resource_read'].includes(tool.name))
+  if (['shell_bash', 'shell_run', 'exec_command', 'shell', 'bash'].includes(tool.name))
+    return 'command';
+  if (
+    ['fs_read_file', 'fs_read_text_file', 'workspace_resource_read', 'read_file'].includes(
+      tool.name,
+    )
+  )
     return 'read';
-  if (['fs_write_file', 'fs_edit_file', 'apply_patch'].includes(tool.name)) return 'edit';
+  if (
+    ['fs_write_file', 'fs_edit_file', 'apply_patch', 'write_file', 'edit_file'].includes(tool.name)
+  )
+    return 'edit';
   if (
     [
       'web_search',
@@ -229,6 +249,8 @@ function activityCategory(
       'search',
       'workspace_resource_search',
       'fs_search',
+      'grep',
+      'glob_files',
     ].includes(tool.name)
   )
     return 'search';

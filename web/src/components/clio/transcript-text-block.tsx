@@ -1,6 +1,9 @@
 import type { MessageBlock, WorkspaceReference } from '@clio/core/v3';
-import { useMemo } from 'react';
-import type { GroundedMessageSource } from '@/lib/grounded-message-sources';
+import { useMemo, useState } from 'react';
+import {
+  groundedMessageSegments,
+  type GroundedMessageSource,
+} from '@/lib/grounded-message-sources';
 import { GroundedMessageResponse } from './grounded-message-response';
 import { SentReferenceMessage } from './sent-reference-message';
 import { AGENT_PROSE_CLASS } from './agent-prose';
@@ -28,10 +31,25 @@ export function TranscriptTextBlock({
   inlineReferences?: readonly InlineReferenceBlock[];
   onOpenReference?: (reference: WorkspaceReference) => void;
 }) {
+  // Latch whether this block streamed so completion keeps already-rendered blocks mounted
+  // instead of remounting the entire response through GroundedMessageResponse.
+  const [wasStreaming, setWasStreaming] = useState(Boolean(block.streaming));
+  if (block.streaming && !wasStreaming) setWasStreaming(true);
+
   const revision = useMemo(
     () => (block.streaming ? undefined : contentRevision(block.text)),
     [block.text, block.streaming],
   );
+  const needsGroundedWrapper = useMemo(
+    () =>
+      !block.streaming &&
+      (Boolean(additionalSources?.length) ||
+        groundedMessageSegments(block.text).some((segment) => segment.kind === 'sources')),
+    [additionalSources?.length, block.streaming, block.text],
+  );
+  const useProgressiveMarkdown =
+    block.streaming || (wasStreaming && !compactReferences && !needsGroundedWrapper);
+
   return (
     <div
       className={cn(
@@ -59,8 +77,12 @@ export function TranscriptTextBlock({
         )
       }
     >
-      {block.streaming ? (
-        <ClioStreamingText active text={block.text} />
+      {useProgressiveMarkdown ? (
+        <ClioStreamingText
+          active={Boolean(block.streaming)}
+          liveKey={messageId ? `${messageId}:${block.id}` : undefined}
+          text={block.text}
+        />
       ) : compactReferences ? (
         <SentReferenceMessage
           inlineReferences={inlineReferences}

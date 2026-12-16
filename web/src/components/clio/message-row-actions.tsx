@@ -20,16 +20,19 @@ type MessageRowActionEntities = Pick<
   ConversationMessageRowProps,
   | 'cancellablePendingMessageIds'
   | 'cancellingPendingMessageId'
+  | 'checkpoints'
   | 'forkingMessageId'
   | 'markedMessageIds'
   | 'markingMessageId'
   | 'onCancelPendingSteer'
   | 'onForkFromMessage'
   | 'onMarkMessage'
+  | 'onRestoreCheckpoint'
   | 'onRetryMessage'
   | 'onRewindToMessage'
   | 'pendingMessageIds'
   | 'retryingMessageId'
+  | 'rewindingDisabled'
   | 'rewindingMessageId'
 >;
 
@@ -183,20 +186,28 @@ export function MessageRowActions({
           />
         ) : null}
         {assistant ? (
-          <ClioMessageHistoryActions
-            forking={entities.forkingMessageId === message.id}
-            onFork={
-              entities.onForkFromMessage
-                ? () => entities.onForkFromMessage?.(message.id)
-                : undefined
-            }
-            onRewind={
-              entities.onRewindToMessage
-                ? () => entities.onRewindToMessage?.(message.id)
-                : undefined
-            }
-            rewinding={entities.rewindingMessageId === message.id}
-          />
+          (() => {
+            const turnKey = message.turn_id ?? message.id;
+            const cp = entities.checkpoints?.[turnKey];
+            const restore = entities.onRestoreCheckpoint;
+            return (
+              <ClioMessageHistoryActions
+                checkpoint={cp && restore ? { ...cp, restore: (mode) => restore(turnKey, mode) } : undefined}
+                forking={entities.forkingMessageId === message.id}
+                onFork={
+                  entities.onForkFromMessage
+                    ? () => entities.onForkFromMessage?.(message.id)
+                    : undefined
+                }
+                onRewind={
+                  entities.onRewindToMessage
+                    ? () => entities.onRewindToMessage?.(message.id)
+                    : undefined
+                }
+                rewinding={entities.rewindingDisabled || entities.rewindingMessageId === message.id}
+              />
+            );
+          })()
         ) : null}
         <IconButton
           icon={<CopyIcon aria-hidden="true" />}

@@ -4,14 +4,16 @@ import { useContext } from 'react';
 import { useToolJobs } from '@/hooks/use-job-snapshots';
 import { useRepository } from '@/hooks/use-repository';
 import { useLiveStore } from '@/store/live-store';
+import { lazyExport } from '@/lib/lazy-export';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
 import { jobKey, type JobSnapshot } from '@/lib/job-snapshot';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { JobCard } from './job-card';
 import { PresentationNavigation } from './presentation-navigation';
 import { RunRetry } from './run-retry';
 import { getToolActionLabel, getToolSubject } from './tool-presentation';
+
+const JobCard = lazyExport(() => import('./job-card'), 'JobCard');
 
 const JOB_TITLE_INPUT_KEYS = [
   'job_name',

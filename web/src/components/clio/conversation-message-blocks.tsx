@@ -1,16 +1,8 @@
 import { ActionAlertCard } from './action-alert-card';
 import { responseArtifactBlocks } from '@/lib/artifact-presentation';
-import type { A2UIActionLifecycle, A2UISurface, Artifact, MessageBlock } from '@clio/core/v3';
+import type { Artifact, MessageBlock } from '@clio/core/v3';
 import { AlertTriangleIcon, ExternalLinkIcon, RouteIcon } from 'lucide-react';
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import {
   Plan,
   PlanAction,
@@ -20,12 +12,18 @@ import {
   PlanTrigger,
 } from '@/components/ai-elements/plan';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { ClioA2UISurface } from './a2ui-surface';
-import { useSuspendedA2uiViewer } from './a2ui-suspended-viewer';
-import { A2uiViewerLease, A2uiViewerLeaseContext } from './a2ui-viewer-lease';
+import { Skeleton } from '@/components/ui/skeleton';
 import { ExternalLink } from '@/components/ui/external-link';
-import { McpAppReopenableCard } from './mcp-app-reopen';
-import { ClioArtifactAttachments, ClioArtifactCard } from './artifact-card';
+import { lazyExport } from '@/lib/lazy-export';
+
+const DeferredA2UISurfaceLazy = lazyExport(() => import('./a2ui-deferred-surface'), 'DeferredA2UISurfaceBody', <Skeleton aria-busy="true" className="h-24 rounded-lg" />);
+const McpAppReopenableCard = lazyExport(() => import('./mcp-app-reopen'), 'McpAppReopenableCard');
+const ClioArtifactCard = lazyExport(() => import('./artifact-card'), 'ClioArtifactCard');
+const ClioArtifactAttachments = lazyExport(() => import('./artifact-card'), 'ClioArtifactAttachments');
+
+export function DeferredA2UISurface(props: ComponentProps<typeof DeferredA2UISurfaceLazy>) {
+  return <DeferredA2UISurfaceLazy {...props} />;
+}
 import { ReferencedArtifact, ReferencedArtifactGroup } from './referenced-artifact';
 import type { ClioConversationProps } from './conversation-types';
 import { ConversationProcessSequence } from './conversation-process-sequence';
@@ -51,131 +49,11 @@ import { ANSWER_HOOK_SOURCE, answerRevisions } from './answer-revisions';
 import { SummarizationInjection, TranscriptNotice } from './conversation-summarization';
 import { HarnessInjection } from './conversation-harness-injection';
 import type { MessageAttentionIndex } from '@/lib/attention-tool-index';
-import { useQuestionAnswer } from './question-answer-context';
 import { StateView, type StateAction, type StateViewProps } from './primitives/state-view';
-import { tourAnchor } from '@/lib/school/anchors';
 import { requestReportProblem } from '@/hooks/use-open-report-problem';
 import { t, ph } from '@lingui/core/macro';
 
 type ResourceBlock = Extract<MessageBlock, { type: 'resource' }>;
-
-export function DeferredA2UISurface({
-  actionLifecycle,
-  surface,
-}: {
-  actionLifecycle?: A2UIActionLifecycle;
-  surface: A2UISurface;
-}) {
-  const hostRef = useRef<HTMLDivElement>(null);
-  const target = useQuestionAnswer()?.surfaceTarget;
-  const targeted = target?.sessionId === surface.session_id && target.surfaceId === surface.id;
-  // Mount once so the reserved geometry is measured before a completed surface
-  // can be suspended. This prevents the transcript from jumping when an older
-  // map or chart re-enters the viewport.
-  const [nearViewport, setNearViewport] = useState(true);
-  const [reservedHeight, setReservedHeight] = useState(1);
-  const [hasInteracted, setHasInteracted] = useState(false);
-  const live = ['creating', 'updating', 'pending_action'].includes(surface.state);
-
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host || live || typeof IntersectionObserver === 'undefined') {
-      setNearViewport(true);
-      return;
-    }
-
-    const updateProximity = (intersecting = false) => {
-      const rect = host.getBoundingClientRect();
-      // A virtualized transcript can move the reserved host through a CSS
-      // transform without the viewport observer reporting the new position.
-      // Check its actual screen bounds on scroll too; otherwise a visible
-      // completed surface can remain an empty 68px placeholder.
-      setNearViewport(intersecting || (rect.top < window.innerHeight + 800 && rect.bottom > -800));
-    };
-    const observer = new IntersectionObserver(
-      ([entry]) => updateProximity(entry?.isIntersecting ?? false),
-      { rootMargin: '800px 0px' },
-    );
-    observer.observe(host);
-    updateProximity();
-    window.addEventListener('scroll', onScroll, true);
-    function onScroll() {
-      updateProximity();
-    }
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('scroll', onScroll, true);
-    };
-  }, [live, surface.id]);
-
-  useLayoutEffect(() => {
-    const host = hostRef.current;
-    if (!host || !nearViewport || typeof ResizeObserver === 'undefined') return;
-    const rememberHeight = () => {
-      const height = Math.ceil(host.getBoundingClientRect().height);
-      if (height > 1) setReservedHeight(height);
-    };
-    rememberHeight();
-    const observer = new ResizeObserver(rememberHeight);
-    observer.observe(host);
-    return () => observer.disconnect();
-  }, [nearViewport]);
-
-  // Suspending a surface destroys its processor and unsent client data.
-  // Keep a surface mounted after the person starts interacting with it, even
-  // if scrolling or a transcript resize temporarily moves it out of view.
-  const suspended = !(live || nearViewport || hasInteracted || targeted);
-  // A suspended surface stays capturable: its viewer keeps one lease across mounting
-  // and suspension, and a capture mounts it out of sight in its reserved height.
-  const [lease] = useState(() => new A2uiViewerLease());
-  const [captureMounts, setCaptureMounts] = useState(0);
-  const mountForCapture = useCallback(
-    (mounted: boolean) => setCaptureMounts((count) => Math.max(0, count + (mounted ? 1 : -1))),
-    [],
-  );
-  useSuspendedA2uiViewer(hostRef, surface, lease, suspended, mountForCapture);
-  const leaseContext = useMemo(() => ({ lease, suspended }), [lease, suspended]);
-  const captureMounted = suspended && captureMounts > 0;
-  const renderSurface = !suspended || captureMounted;
-  // The label belongs on this wrapper only while it IS the accessible
-  // content — an empty reserved-height placeholder before the surface has
-  // scrolled near. Once mounted, `ClioA2UISurface` renders its own labeled
-  // `<section aria-label="Interactive surface, …">`; a named `<section>`
-  // carries an implicit `role="region"`, so its `aria-label` is valid, but
-  // a bare `<div>` has no role at all — carrying the SAME kind of label
-  // here unconditionally put `aria-label` on a role-less div once mounted
-  // (an axe `aria-prohibited-attr` violation) and duplicated the surface's
-  // own name besides. `role="group"` on the placeholder is enough to make
-  // its OWN label valid while it is genuinely all there is to announce.
-  // Mounted only for a capture, the surface keeps exactly its reserved height, so
-  // nothing in the transcript moves, and is inert: out of focus and the accessibility tree.
-  return (
-    <div
-      aria-label={suspended ? t`${ph({ a2ui: PROTOCOL.a2ui })} surface` : undefined}
-      className="min-w-0 max-w-full"
-      data-a2ui-viewport={captureMounted ? 'capture' : suspended ? 'deferred' : 'mounted'}
-      inert={captureMounted}
-      {...tourAnchor('interactive-surface')}
-      onFocusCapture={() => setHasInteracted(true)}
-      onPointerDownCapture={() => setHasInteracted(true)}
-      ref={hostRef}
-      role={suspended ? 'group' : undefined}
-      style={
-        captureMounted
-          ? { height: reservedHeight, overflow: 'hidden' }
-          : suspended
-            ? { minHeight: reservedHeight }
-            : undefined
-      }
-    >
-      {renderSurface ? (
-        <A2uiViewerLeaseContext.Provider value={leaseContext}>
-          <ClioA2UISurface actionLifecycle={actionLifecycle} surface={surface} />
-        </A2uiViewerLeaseContext.Provider>
-      ) : null}
-    </div>
-  );
-}
 
 type MessageBlockViewProps = Omit<ClioConversationProps, 'messages'> & {
   block: MessageBlock;
@@ -245,7 +123,7 @@ export function ReplyErrorLine({
       ? { label: t`Report this`, onClick: () => requestReportProblem(reportSessionId) }
       : undefined;
   return (
-    <div className="my-px w-fit min-w-0 max-w-full" data-slot="reply-error">
+    <div className="my-px w-full min-w-0" data-slot="reply-error">
       <StateView
         action={retry}
         icon={icon}

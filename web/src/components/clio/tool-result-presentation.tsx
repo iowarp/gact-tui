@@ -166,8 +166,10 @@ function ToolResultBody({
   // metadata. Do not give each constituent block another preview-line budget.
   // Provenance blocks are ignored for this decision (see isProvenanceBlock)
   // and rendered after the document instead.
-  const contentBlocks = blocks.filter((block) => !isProvenanceBlock(block));
-  const provenanceBlocks = blocks.filter(isProvenanceBlock);
+  const isTrailingBlock = (block: ToolPresentationBlock) =>
+    isProvenanceBlock(block) || block.id === 'permission-decision';
+  const contentBlocks = blocks.filter((block) => !isTrailingBlock(block));
+  const provenanceBlocks = blocks.filter(isTrailingBlock);
   // An outcome (a stop or an error) is not the file's contents.
   const document =
     (subject?.target === 'file' || resourceDocument) &&

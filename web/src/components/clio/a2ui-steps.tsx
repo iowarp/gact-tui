@@ -15,6 +15,8 @@ import {
 import { vocab } from '@/lib/brand-vocabulary';
 import { RetryIcon } from '@/lib/icon-vocabulary';
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useId,
@@ -33,7 +35,12 @@ import { useA2uiReference } from '@/lib/a2ui/use-a2ui-reference';
 import { useA2uiUrlGuard } from '@/lib/a2ui/url-guard';
 import { useSharedNow } from '@/lib/shared-clock';
 import { A2uiExternalMedia, A2uiMediaNotice } from './a2ui-media';
-import { ClioMeshViewport } from './a2ui-mesh-viewport';
+import type { ClioMeshViewport } from './a2ui-mesh-viewport';
+
+// three.js loads only when a step actually shows a 3D model visual.
+const LazyMeshViewport = lazy(() =>
+  import('./a2ui-mesh-viewport').then((module) => ({ default: module.ClioMeshViewport })),
+);
 type MeshFormat = ComponentProps<typeof ClioMeshViewport>['format'];
 type CameraState = NonNullable<ComponentProps<typeof ClioMeshViewport>['camera']>;
 import { SurfaceFullScreenHost, useSurfaceFullScreen } from './surface-full-screen';
@@ -544,17 +551,21 @@ export function ClioSteps({
         {/* Hero visual for the current step */}
         {currentStep.visual?.kind === 'model' ? (
           <div className="relative" data-slot="a2ui-steps-model-visual">
-            <ClioMeshViewport
-              assemble={currentStep.visual.assemble}
-              assembleReplayKey={replayKey}
-              camera={currentStep.visual.camera ?? persistedCamera}
-              format={currentStep.visual.format as MeshFormat | undefined}
-              height={fullscreen ? 460 : 360}
-              highlight={currentStep.visual.highlight}
-              meshUri={currentStep.visual.meshUri}
-              setCamera={setPersistedCamera}
-              title={currentStep.title}
-            />
+            <Suspense
+              fallback={<Skeleton aria-busy="true" className="h-80 rounded-lg" />}
+            >
+              <LazyMeshViewport
+                assemble={currentStep.visual.assemble}
+                assembleReplayKey={replayKey}
+                camera={currentStep.visual.camera ?? persistedCamera}
+                format={currentStep.visual.format as MeshFormat | undefined}
+                height={fullscreen ? 460 : 360}
+                highlight={currentStep.visual.highlight}
+                meshUri={currentStep.visual.meshUri}
+                setCamera={setPersistedCamera}
+                title={currentStep.title}
+              />
+            </Suspense>
             {currentStep.visual.assemble ? (
               <div className="mt-2 flex items-center justify-end">
                 <Button

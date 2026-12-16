@@ -1,9 +1,11 @@
 import type { WorkbenchTab } from './workbench-shared';
 import type { WorkbenchListView, WorkbenchTabListView } from './workbench-strip';
 import { workbenchTabIcons } from './workbench-tab-icons';
+import { isCodeWorkbenchId } from './workbench-shared';
 import { t } from '@lingui/core/macro';
 
 export const workTab: WorkbenchTab = { id: 'work', kind: 'work', label: t`Work` };
+export const changesTab: WorkbenchTab = { id: 'changes', kind: 'changes', label: t`Changes` };
 export const agentTab: WorkbenchTab = { id: 'agent', kind: 'agent', label: t`Agent` };
 
 /** Tabs whose name is fixed by their kind, in the interface language. */
@@ -14,6 +16,7 @@ const FIXED_TAB_LABELS: Partial<Record<WorkbenchTab['kind'], string>> = {
   artifacts: t`Artifacts`,
   resources: t`Resources`,
   'science-log': t`Science log`,
+  changes: t`Changes`,
   plan: t`Plan`,
 };
 
@@ -93,7 +96,8 @@ function isLegacyListTab(tab: WorkbenchTab): boolean {
  * its saved label is in the language the tab was saved in.
  */
 function relabeledTab(tab: WorkbenchTab): WorkbenchTab {
-  const fixed = FIXED_TAB_LABELS[tab.kind];
+  // A linked Code thread's Changes is not the panel's own, so its name stays.
+  const fixed = tab.kind === 'changes' && tab.sessionId ? undefined : FIXED_TAB_LABELS[tab.kind];
   if (fixed) return { ...tab, label: fixed } as WorkbenchTab;
   if (tab.kind !== 'list') return tab;
   return { ...tab, label: tab.newPage ? newBrowserPageTab.label : WORKBENCH_LIST_TITLES[tab.view] };
@@ -112,7 +116,8 @@ export function saveWorkbenchState(workspaceId: string, state: RestoredWorkbench
 /** A fresh pocket opens on Files. Tabs hold only what the reader opened, so
  * Activity appears when its strip icon is chosen rather than by default. */
 export function restoredWorkbenchState(workspaceId: string): RestoredWorkbench {
-  const first = listTab('files');
+  // A Code thread's panel opens on its Changes; a conversation's on its Files.
+  const first = isCodeWorkbenchId(workspaceId) ? changesTab : listTab('files');
   const fresh: RestoredWorkbench = { tabs: [first], activeTabId: first.id, pinnedIds: [] };
   if (typeof window === 'undefined') return fresh;
   try {
@@ -122,10 +127,17 @@ export function restoredWorkbenchState(workspaceId: string): RestoredWorkbench {
     if (!parsed || typeof parsed !== 'object') return fresh;
     const record = parsed as Record<string, unknown>;
     const tabs: WorkbenchTab[] = [];
+    const aliases = new Map<string, string>();
     if (Array.isArray(record.tabs))
       for (const raw of record.tabs) {
-        const candidate = migratedTab(raw);
-        if (!isWorkbenchTab(candidate) || isLegacyListTab(candidate)) continue;
+        const row = migratedTab(raw);
+        if (!isWorkbenchTab(row) || isLegacyListTab(row)) continue;
+        let candidate = row;
+        if (row.kind === 'terminal' && row.sessionId) {
+          const id = `terminal:${row.sessionId}` as const;
+          aliases.set(row.id, id);
+          candidate = { ...row, id, label: t`Terminal` };
+        }
         if (tabs.some((tab) => tab.id === candidate.id)) continue;
         tabs.push(
           candidate.kind === 'knowledge'
@@ -135,6 +147,7 @@ export function restoredWorkbenchState(workspaceId: string): RestoredWorkbench {
         );
       }
     let requestedActive = typeof record.activeTabId === 'string' ? record.activeTabId : '';
+    requestedActive = aliases.get(requestedActive) ?? requestedActive;
     if (requestedActive === 'session') requestedActive = listTab('activity').id;
     if (typeof record.listView === 'string' && TAB_LIST_VIEWS.has(record.listView)) {
       // Older builds showed lists as a column: that list is now a tab. Files was the
@@ -146,7 +159,7 @@ export function restoredWorkbenchState(workspaceId: string): RestoredWorkbench {
     }
     if (!tabs.length) return fresh;
     const pinnedIds = Array.isArray(record.pinnedIds)
-      ? record.pinnedIds.filter(
+      ? [...new Set(record.pinnedIds.map((id) => aliases.get(id) ?? id))].filter(
           (id): id is string => typeof id === 'string' && tabs.some((tab) => tab.id === id),
         )
       : [];

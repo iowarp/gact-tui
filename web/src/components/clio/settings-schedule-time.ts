@@ -1,6 +1,7 @@
 import type { ScheduledTurn } from '@clio/core/v3';
 import { t } from '@lingui/core/macro';
 import { formatDateTime as formatLocaleDateTime } from '@/lib/locale-format';
+import type { StatusTone } from './primitives/status-indicator';
 
 function formatDisabledReason(reason?: string): string {
   if (!reason) return '';
@@ -8,16 +9,20 @@ function formatDisabledReason(reason?: string): string {
   return reason;
 }
 
-export function scheduleStatus(schedule: ScheduledTurn) {
+/** Tone, short label, and hover detail for a scheduled turn or Code job. */
+export function scheduleStatus(
+  schedule: Pick<ScheduledTurn, 'enabled' | 'disabled_reason' | 'last_error'>,
+  readyTone: StatusTone = 'success',
+): { tone: StatusTone; label: string; detail: string } {
   if (!schedule.enabled)
     return {
-      tone: 'stopped' as const,
+      tone: 'stopped',
       label: t`Paused`,
       detail: formatDisabledReason(schedule.disabled_reason),
     };
   if (schedule.last_error)
-    return { tone: 'warning' as const, label: t`Last run failed`, detail: schedule.last_error };
-  return { tone: 'success' as const, label: t`Scheduled`, detail: '' };
+    return { tone: 'warning', label: t`Last run failed`, detail: schedule.last_error };
+  return { tone: readyTone, label: t`Scheduled`, detail: '' };
 }
 
 export type ScheduleKind = 'once' | 'repeating';

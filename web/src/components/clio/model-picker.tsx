@@ -14,6 +14,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRepository } from '@/hooks/use-repository';
 import type { ClioModelOption } from '@/lib/model-options';
+import type { LanguageModelPreset } from '@clio/core/v3';
 import { providerDisplayName } from '@/lib/provider-presentation';
 import { queryKeys } from '@/lib/query-keys';
 import { useMediaQuery } from '@/hooks/use-media-query';
@@ -32,6 +33,11 @@ interface ClioModelPickerProps {
   onChange: (choice: ClioModelOption) => void;
   onRetryCatalog?: (providerId?: string) => void;
   options: readonly ClioModelOption[];
+  /**
+   * The provider setups this picker offers, instead of the service's (a Code
+   * thread reaches some providers through logins of their own).
+   */
+  presets?: readonly LanguageModelPreset[];
   provider?: string;
   title?: string;
   trigger: ReactNode;
@@ -51,7 +57,7 @@ interface ClioModelPickerProps {
 
 /** The composer box around a trigger: the picker's anchor and width. */
 function composerAnchor(trigger: HTMLElement | null): HTMLElement | null {
-  return trigger?.closest<HTMLElement>('[data-slot="input-group"]') ?? trigger;
+  return trigger?.closest<HTMLElement>('[data-slot="input-group"]') ?? null;
 }
 
 interface ComposerFrame {
@@ -62,7 +68,10 @@ interface ComposerFrame {
   sideOffset: number;
 }
 
-/** The picker anchors to its trigger and is shifted to cover the composer box. */
+/**
+ * The picker anchors to its trigger and is shifted to cover the composer box. A trigger
+ * outside any composer box (a toolbar) gets no frame and opens under itself instead.
+ */
 function measureComposer(trigger: HTMLElement | null): ComposerFrame | null {
   const box = composerAnchor(trigger);
   if (!trigger || !box) return null;
@@ -107,6 +116,7 @@ export function ClioModelPicker({
   onChange,
   onRetryCatalog,
   options,
+  presets: presetsOverride,
   provider,
   title = t`Choose a model`,
   trigger,
@@ -143,7 +153,10 @@ export function ClioModelPicker({
     queryFn: ({ signal }) => repository.languageModelConfiguration(signal),
   });
   const presetsData = configuration.data?.presets;
-  const presets = useMemo(() => presetsData ?? [], [presetsData]);
+  const presets = useMemo(
+    () => presetsOverride ?? presetsData ?? [],
+    [presetsOverride, presetsData],
+  );
   const catalogOptions =
     catalogStatus !== 'error' && (catalogStatus === 'ready' || options.length || presets.length)
       ? options
@@ -260,7 +273,7 @@ export function ClioModelPicker({
         className={cn(
           // Its own data-slot skips the global popover layer, so restate it above the backdrop.
           'z-[110] flex flex-col gap-0 overflow-hidden rounded-[10px] p-0 text-menu shadow-lg',
-          placement === 'composer'
+          composerFrame
             ? 'max-h-[min(27.5rem,calc(var(--radix-popover-content-available-height)-0.5rem))] max-w-[calc(100vw-1rem)]'
             : 'max-h-[min(27.5rem,calc(var(--radix-popover-content-available-height)-0.5rem))] w-[min(44rem,calc(100vw-1rem))]',
         )}
@@ -297,7 +310,7 @@ export function ClioModelPicker({
           setFacetsOpen(false);
         }}
         onOpenAutoFocus={(event) => event.preventDefault()}
-        side={placement === 'composer' ? 'top' : 'bottom'}
+        side={composerFrame ? 'top' : 'bottom'}
         sideOffset={composerFrame?.sideOffset ?? 6}
         collisionBoundary={windowFrame?.element}
         style={
@@ -317,11 +330,8 @@ export function ClioModelPicker({
         {open && catalogOptions && shellPainted && Catalog ? (
           <div
             ref={catalogContent}
-            className={cn(
-              'flex min-h-0 flex-1 flex-col',
-              // Rows fold their facts by the picker's width; a content-sized popover cannot be queried.
-              (placement !== 'composer' || composerFrame) && '@container/model-picker',
-            )}
+            // Rows fold their facts by the picker's width, which is always set.
+            className="@container/model-picker flex min-h-0 flex-1 flex-col"
             style={POSITION_VARIABLES_STOP}
           >
             <Catalog

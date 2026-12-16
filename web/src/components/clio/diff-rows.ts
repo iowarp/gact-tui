@@ -1,8 +1,10 @@
 import { plural } from '@lingui/core/macro';
 const HUNK = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@ ?(.*)$/u;
+const FILE = /^diff --git a\/.+ b\/(.+)$/u;
 
 export interface DiffRow {
-  kind: 'addition' | 'deletion' | 'context' | 'hunk';
+  /** `file`: where the next file starts in a patch that changes more than one. */
+  kind: 'addition' | 'deletion' | 'context' | 'hunk' | 'file';
   /** The file line: the new file's, or the old file's for a removed line. */
   line?: number;
   text: string;
@@ -33,11 +35,15 @@ export function patchSummary(unified: string): string | undefined {
     .join(' ');
 }
 
-/** A unified diff as file lines; patch headers become hunk separators. */
+/**
+ * A unified diff as file lines; patch headers become hunk separators, and a patch of several
+ * files names each where it starts.
+ */
 export function diffRows(unified: string): DiffRow[] {
   const source = unified.replace(/\r?\n$/u, '').split(/\r?\n/u);
   if (!source.some((text) => HUNK.test(text)))
     return source.map((text, index) => ({ kind: 'context', line: index + 1, text }));
+  const several = source.filter((text) => FILE.test(text)).length > 1;
   const rows: DiffRow[] = [];
   let oldLine = 0;
   let newLine = 0;
@@ -52,6 +58,8 @@ export function diffRows(unified: string): DiffRow[] {
     } else if (/^diff /u.test(text)) {
       // The next file's headers in a multi-file patch are not changed lines.
       inHunk = false;
+      const path = FILE.exec(text)?.[1];
+      if (several && path) rows.push({ kind: 'file', text: path });
     } else if (!inHunk || text.startsWith('\\')) {
       continue;
     } else if (text.startsWith('+')) {

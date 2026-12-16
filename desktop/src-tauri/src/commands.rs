@@ -82,6 +82,9 @@ pub async fn update_clio(
 ) -> Result<(), String> {
     // Stopping the managed runtime waits for it to exit; never on the main thread.
     off_main(move || {
+        if let Some(reason) = crate::source_agent::install_refusal() {
+            return Err(reason);
+        }
         let target = target_version
             .as_deref()
             .filter(|value| !value.trim().is_empty())
@@ -158,6 +161,9 @@ fn update_clio_blocking(
 }
 
 fn run_installer(app: tauri::AppHandle, force: bool) -> Result<(), String> {
+    if let Some(reason) = crate::source_agent::install_refusal() {
+        return Err(reason);
+    }
     let lease = crate::update_lease::UpdateLease::acquire()?;
     let agent_home = app
         .try_state::<Mutex<Supervisor>>()

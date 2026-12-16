@@ -20,8 +20,10 @@ import {
   type ReactNode,
 } from 'react';
 import { Root as DismissableLayer } from '@radix-ui/react-dismissable-layer';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { lazyExport } from '@/lib/lazy-export';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
@@ -32,8 +34,11 @@ import {
   useWorkspaceCanvasControl,
   useWorkspaceCanvasVisibility,
 } from './workspace-canvas-visibility-context';
-import { WorkbenchTabContent } from './workbench-tab-content';
 import { WorkbenchTabFrame } from './workbench-tab-frame';
+
+const WORKBENCH_FALLBACK = <Skeleton aria-busy="true" className="m-3 h-40 rounded-lg" />;
+const WorkbenchTabContent = lazyExport(() => import('./workbench-tab-content'), 'WorkbenchTabContent', WORKBENCH_FALLBACK);
+const WorkbenchListColumn = lazyExport(() => import('./workbench-list-column'), 'WorkbenchListColumn', WORKBENCH_FALLBACK);
 import { PendingStripDispatcher, WorkbenchRequestDispatcher } from './workbench-dispatchers';
 import { useMaximizedSectionBounds, useWorkbenchMaximize } from './use-workbench-maximize';
 import { useWorkbenchStrip } from './use-workbench-strip';
@@ -74,16 +79,16 @@ import { browserPageLabel } from './use-browser-pages';
 import { useBrowserPageTabs } from './use-browser-page-tabs';
 import { useWorkbenchTabState } from './use-workbench-tab-state';
 import { focusListRow, focusOpenedFrame, refocusActiveCanvasTab } from './workbench-focus';
-import { WorkbenchTabRow } from './workbench-tab-row';
 import {
   WorkbenchStrip,
   type WorkbenchListView,
   type WorkbenchTabListView,
 } from './workbench-strip';
-import {
-  WorkbenchListColumn,
-  type WorkbenchActivityView,
-  type WorkbenchListColumnProps,
+
+const WorkbenchTabRow = lazyExport(() => import('./workbench-tab-row'), 'WorkbenchTabRow');
+import type {
+  WorkbenchActivityView,
+  WorkbenchListColumnProps,
 } from './workbench-list-column';
 import type { RunsSelection } from './runs-explorer';
 import { useWorkbenchTabListSlot } from './use-workbench-tab-list-slot';
@@ -487,6 +492,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
         setTabs,
         subagents,
         tabList,
+        workspaceId,
       });
     const stepTabByKey = (delta: -1 | 1) => {
       stepTab(delta);
@@ -647,87 +653,89 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
               onValueChange={setActiveTabId}
               value={activeTabId}
             >
-              <WorkbenchTabRow
-                workspaceId={workspaceId}
-                activeTabId={activeTabId}
-                activeTabRef={activeTabRef}
-                changedPaths={changedPaths}
-                onClose={closeTabOrCanvas}
-                onCloseOthers={(tabId) =>
-                  closeTabsOrCanvas(
-                    orderedTabs
-                      .filter((tab) => tab.id !== tabId && !pinned.has(tab.id))
-                      .map((tab) => tab.id),
-                  )
-                }
-                onCloseToRight={(tabId) =>
-                  closeTabsOrCanvas(
-                    orderedTabs
-                      .slice(orderedTabs.findIndex((tab) => tab.id === tabId) + 1)
-                      .filter((tab) => !pinned.has(tab.id))
-                      .map((tab) => tab.id),
-                  )
-                }
-                onMove={moveTab}
-                onReorder={setTabs}
-                onSelect={setActiveTabId}
-                onShowInFiles={(tab) => {
-                  const path = workbenchTabPath(tab);
-                  if (path === undefined) return;
-                  openRequest({
-                    kind: 'workspace-folder',
-                    path: parentDirectory(path),
-                    workspaceId: 'workspaceId' in tab ? tab.workspaceId : workspaceId,
-                  });
-                }}
-                onTogglePin={(tabId) =>
-                  setPinnedIds((current) =>
-                    current.includes(tabId)
-                      ? current.filter((id) => id !== tabId)
-                      : [...current, tabId],
-                  )
-                }
-                pinnedIds={pinned}
-                stripRef={tabStripRef}
-                tabs={orderedTabs}
-                trailing={
-                  phoneSheet ? (
-                    // A phone sheet already covers the conversation and its canvas toggle:
-                    // there is nothing to maximize into, so the row closes it instead.
-                    <IconButton
-                      className="shrink-0"
-                      icon={<PanelRightIcon className="size-3.5" />}
-                      label={t`Close workspace canvas`}
-                      onClick={() => {
-                        setMaximized(false);
-                        canvasControl?.hide?.();
-                      }}
-                      shortcut="right-pocket"
-                      shortcutSide="under-icon"
-                      tooltipSide="bottom"
-                    />
-                  ) : (
-                    <IconButton
-                      className="shrink-0"
-                      extraKeys={maximized ? ['Escape'] : undefined}
-                      icon={
-                        maximized ? (
-                          <Minimize2Icon className="size-3.5" />
-                        ) : (
-                          <Maximize2Icon className="size-3.5" />
-                        )
-                      }
-                      label={maximized ? t`Restore canvas beside conversation` : t`Maximize canvas`}
-                      onClick={(event) => toggleMaximized(event.currentTarget)}
-                      ref={maximizeButtonRef}
-                      shortcut="maximize"
-                      // Hugging its icon, clear of the file toolbar's More button under it.
-                      shortcutSide="under-icon"
-                      tooltipSide="bottom"
-                    />
-                  )
-                }
-              />
+              {canvasVisible ? (
+                <WorkbenchTabRow
+                  workspaceId={workspaceId}
+                  activeTabId={activeTabId}
+                  activeTabRef={activeTabRef}
+                  changedPaths={changedPaths}
+                  onClose={closeTabOrCanvas}
+                  onCloseOthers={(tabId) =>
+                    closeTabsOrCanvas(
+                      orderedTabs
+                        .filter((tab) => tab.id !== tabId && !pinned.has(tab.id))
+                        .map((tab) => tab.id),
+                    )
+                  }
+                  onCloseToRight={(tabId) =>
+                    closeTabsOrCanvas(
+                      orderedTabs
+                        .slice(orderedTabs.findIndex((tab) => tab.id === tabId) + 1)
+                        .filter((tab) => !pinned.has(tab.id))
+                        .map((tab) => tab.id),
+                    )
+                  }
+                  onMove={moveTab}
+                  onReorder={setTabs}
+                  onSelect={setActiveTabId}
+                  onShowInFiles={(tab) => {
+                    const path = workbenchTabPath(tab);
+                    if (path === undefined) return;
+                    openRequest({
+                      kind: 'workspace-folder',
+                      path: parentDirectory(path),
+                      workspaceId: 'workspaceId' in tab ? tab.workspaceId : workspaceId,
+                    });
+                  }}
+                  onTogglePin={(tabId) =>
+                    setPinnedIds((current) =>
+                      current.includes(tabId)
+                        ? current.filter((id) => id !== tabId)
+                        : [...current, tabId],
+                    )
+                  }
+                  pinnedIds={pinned}
+                  stripRef={tabStripRef}
+                  tabs={orderedTabs}
+                  trailing={
+                    phoneSheet ? (
+                      // A phone sheet already covers the conversation and its canvas toggle:
+                      // there is nothing to maximize into, so the row closes it instead.
+                      <IconButton
+                        className="shrink-0"
+                        icon={<PanelRightIcon className="size-3.5" />}
+                        label={t`Close workspace canvas`}
+                        onClick={() => {
+                          setMaximized(false);
+                          canvasControl?.hide?.();
+                        }}
+                        shortcut="right-pocket"
+                        shortcutSide="under-icon"
+                        tooltipSide="bottom"
+                      />
+                    ) : (
+                      <IconButton
+                        className="shrink-0"
+                        extraKeys={maximized ? ['Escape'] : undefined}
+                        icon={
+                          maximized ? (
+                            <Minimize2Icon className="size-3.5" />
+                          ) : (
+                            <Maximize2Icon className="size-3.5" />
+                          )
+                        }
+                        label={maximized ? t`Restore canvas beside conversation` : t`Maximize canvas`}
+                        onClick={(event) => toggleMaximized(event.currentTarget)}
+                        ref={maximizeButtonRef}
+                        shortcut="maximize"
+                        // Hugging its icon, clear of the file toolbar's More button under it.
+                        shortcutSide="under-icon"
+                        tooltipSide="bottom"
+                      />
+                    )
+                  }
+                />
+              ) : null}
               {orderedTabs.map((tab) => (
                 // `isolate`: a tab's own stacking (charts, sticky headers) stays under the list sheet.
                 // Every tab holds its own controls, so the panel itself is not a stop.

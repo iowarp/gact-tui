@@ -1,6 +1,16 @@
-import { lazy, memo, Suspense, useMemo, useState, type ComponentType, type ReactNode } from 'react';
+import {
+  lazy,
+  memo,
+  Suspense,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from 'react';
 import { brand } from '@brand';
-import { useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   Navigate,
   NavigationType,
@@ -11,19 +21,16 @@ import {
   type Location,
 } from 'react-router-dom';
 import { useLiveLocation } from '@/lib/live-location';
-import { RingSpinner } from '@/components/clio/primitives/ring-spinner';
+import { BrandIcon } from '@/components/clio/brand-icon';
 import { Toaster } from '@/components/ui/sonner';
 import { useMenuAction, useNativeMenuBridge } from '@/tauri/menu-actions';
 import { openMachinesMenu } from '@/lib/clio-menu-request';
 import { useShortcut } from '@/lib/shortcuts/hooks';
-import { AppWindowBand } from '@/components/clio/app-window-band';
-import { DesktopWindowLifecycle } from '@/components/clio/desktop-window-lifecycle';
-import { WindowControls } from '@/components/clio/window-controls';
 import { inTauri } from '@/lib/transport/tauri-runtime';
-import { checkForDesktopUpdate, scheduleBackgroundUpdateCheck } from '@/tauri/desktop-updater';
 import { openLink } from '@/lib/open-link';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useProviderCatalogWarmup } from '@/hooks/use-provider-catalog';
+import { useRepository } from '@/hooks/use-repository';
 import { useSettingsBrandName } from '@/hooks/use-settings-agent-name';
 import { ClioSelectionActionToolbar } from '@/components/clio/selection-actions';
 import { UpdateRestartOverlay } from '@/components/clio/update-restart-overlay';
@@ -36,6 +43,8 @@ import { DefaultAgentsBanner } from '@/components/clio/default-agents-banner';
 import { SandboxInactiveBanner } from '@/components/clio/sandbox-inactive-banner';
 import { SecretStorePostureBanner } from '@/components/clio/secret-store-posture-notice';
 import { ConnectionAnnouncer } from '@/components/clio/connection-announcer';
+import { BrowserSignedOut } from '@/components/clio/browser-signed-out';
+import { useBrowserSignedOut } from '@/hooks/use-browser-signed-out';
 import { McpOAuthReturn } from '@/routes/mcp-oauth-return';
 import { reportProblemRoute, useReportProblemRequests } from '@/hooks/use-open-report-problem';
 import { SchoolProvider } from '@/components/clio/school/school-provider';
@@ -48,14 +57,16 @@ import {
   type RouteChunk,
   type RouteModule,
 } from '@/lib/route-chunks';
+import { prefetchCodeSurface } from '@/lib/code-api';
+import { lazyExport } from '@/lib/lazy-export';
+import { CodeRoute } from '@/routes/code-route';
 import { t, ph } from '@lingui/core/macro';
 
 // Desktop only, and it carries the bundled changelog and its markdown renderer.
-const WhatsNewDialog = lazy(() =>
-  import('@/components/clio/whats-new-dialog').then((module) => ({
-    default: module.WhatsNewDialog,
-  })),
-);
+const WhatsNewDialog = lazyExport(() => import('@/components/clio/whats-new-dialog'), 'WhatsNewDialog');
+const AppWindowBand = lazyExport(() => import('@/components/clio/app-window-band'), 'AppWindowBand');
+const DesktopWindowLifecycle = lazyExport(() => import('@/components/clio/desktop-window-lifecycle'), 'DesktopWindowLifecycle');
+const WindowControls = lazyExport(() => import('@/components/clio/window-controls'), 'WindowControls');
 /**
  * A lazily loaded route that renders synchronously once its module is loaded.
  * `lazy` alone suspends on every first mount, and React then holds the reveal
@@ -100,7 +111,7 @@ function RouteFallback() {
         <header aria-hidden="true" className="h-14 shrink-0 border-b bg-background/90" />
         <main className="grid min-h-0 flex-1 place-items-center p-6">
           <div className="flex flex-col items-center gap-3 text-center" role="status">
-            <RingSpinner className="size-4" />
+            <BrandIcon className="size-8" working />
             <p className="text-sm text-muted-foreground">{label}</p>
           </div>
         </main>
@@ -132,13 +143,17 @@ function BackgroundUpdateChecks({ enabled }: { enabled: boolean }) {
   const { holdPrompts } = useSchool();
   useEffect(() => {
     if (!enabled || holdPrompts) return;
+    let cancelled = false;
     let cleanup: (() => void) | undefined;
     // A tutorial briefly releases the hold between its request and its first
     // step while its module loads; the settle delay spans that gap.
     const timer = window.setTimeout(() => {
-      cleanup = scheduleBackgroundUpdateCheck();
+      void import('@/tauri/desktop-updater').then(({ scheduleBackgroundUpdateCheck }) => {
+        if (!cancelled) cleanup = scheduleBackgroundUpdateCheck();
+      });
     }, UPDATE_CHECK_SETTLE_MS);
     return () => {
+      cancelled = true;
       window.clearTimeout(timer);
       cleanup?.();
     };
@@ -202,8 +217,19 @@ export default function App() {
     desktopHost && credentialsReady,
     isManagedConnection ? LOCAL_SERVICE_SNAPSHOT : undefined,
   );
-  // Secondary routes load on idle or link hover, not on their first visit.
-  useEffect(() => installRoutePrefetch(), []);
+  const queryClient = useQueryClient();
+  const repository = useRepository();
+  const handlePrefetchIntent = useEffectEvent((chunk: RouteChunk) => {
+    if (chunk === 'code' && credentialsReady) {
+      prefetchCodeSurface(
+        queryClient,
+        { endpoint: settings.endpoint, token: settings.token },
+        { repository },
+      );
+    }
+  });
+  // Secondary routes load on idle or link/toggle hover, not on their first visit.
+  useEffect(() => installRoutePrefetch(document, handlePrefetchIntent), []);
   const openSettings = () =>
     navigate('/settings/general', {
       state: settingsReturnState,
@@ -215,7 +241,9 @@ export default function App() {
   useMenuAction('connect-machine', () => openMachinesMenu({ view: 'connect' }));
   useMenuAction('check-updates', () => {
     navigate('/settings/general', { state: settingsReturnState });
-    void checkForDesktopUpdate();
+    void import('@/tauri/desktop-updater').then(({ checkForDesktopUpdate }) =>
+      checkForDesktopUpdate(),
+    );
   });
   const openInfrastructure = () => navigate('/infrastructure', { state: settingsReturnState });
   useShortcut('infrastructure', openInfrastructure);
@@ -229,6 +257,8 @@ export default function App() {
     if (brand.homeUrl) openLink(brand.homeUrl);
     else navigate('/settings/about', { state: settingsReturnState });
   });
+
+  const browserSignedOut = useBrowserSignedOut();
 
   if (location.pathname === '/oauth/mcp') return <McpOAuthReturn />;
 
@@ -254,6 +284,7 @@ export default function App() {
               <Route element={<NewConversationPage />} path="/workspaces/:workspaceId/new" />
               <Route element={<ActivityPage />} path="/activity" />
               <Route element={<RunsPage />} path="/runs" />
+              <Route element={<CodeRoute fallback={<RouteFallback />} />} path="/code/:sessionId?" />
               <Route element={<InfrastructurePage />} path="/infrastructure/:section?" />
               <Route element={<PluginPageRoute />} path="/compute" />
               <Route element={<PluginPageRoute />} path="/plugins/:plugin/:page" />
@@ -279,7 +310,11 @@ export default function App() {
           mode={new URLSearchParams(location.search).get('mode')}
         />
       ) : null}
-      <Toaster composerClearance={/\/sessions\/[^/]+/.test(location.pathname)} />
+      <Toaster
+        composerClearance={
+          /\/sessions\/[^/]+/.test(location.pathname) || /^\/code(\/|$)/.test(location.pathname)
+        }
+      />
       {credentialsReady && routesLocation.pathname !== '/' ? <ConnectionAnnouncer /> : null}
       {/* The update page where no app shell hosts it in its content pane. */}
       <UpdateRestartOverlay />
@@ -288,16 +323,25 @@ export default function App() {
     </SchoolProvider>
   );
 
-  if (!desktopHost) return appContent;
+  if (!desktopHost) {
+    return (
+      <>
+        {/* A served page whose `clio web` sign-in ended keeps its place under one
+            signed-out state until this browser is signed in again. */}
+        <div className="contents" inert={browserSignedOut}>
+          {appContent}
+        </div>
+        <BrowserSignedOut />
+      </>
+    );
+  }
   return (
     <div className="flex h-dvh min-h-0 flex-col overflow-hidden bg-background">
       <DesktopWindowLifecycle />
       <AppWindowBand />
       <div className="desktop-content min-h-0 flex-1 overflow-hidden">{appContent}</div>
       <WindowControls />
-      <Suspense fallback={null}>
-        <WhatsNewDialog />
-      </Suspense>
+      <WhatsNewDialog />
     </div>
   );
 }

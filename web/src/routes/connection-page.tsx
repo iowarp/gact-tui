@@ -1,4 +1,5 @@
 import { BrandIcon } from '@/components/clio/brand-icon';
+import { ClioEntrance } from '@/components/clio/brand-mark/clio-stage';
 import { brand } from '@brand';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -784,8 +785,16 @@ export function ConnectionPage() {
   return (
     <main className="relative h-full min-h-0 overflow-y-auto bg-background text-foreground">
       <div className="mx-auto flex min-h-full w-full max-w-[492px] flex-col justify-center gap-4 px-4 py-14">
-        <p className="flex items-center gap-2 font-heading text-h3 font-semibold">
-          <BrandIcon className="size-[22px] shrink-0 text-primary" />
+        {brand.drawnMark === 'clio' ? <ClioEntrance size={64} /> : null}
+        <p
+          className={cn(
+            'flex items-center gap-2 font-heading text-h3 font-semibold',
+            brand.drawnMark === 'clio' && '-mt-2 justify-center',
+          )}
+        >
+          {brand.drawnMark === 'clio' ? null : (
+            <BrandIcon className="size-[22px] shrink-0 text-primary" />
+          )}
           {brand.name}
         </p>
         {frame}

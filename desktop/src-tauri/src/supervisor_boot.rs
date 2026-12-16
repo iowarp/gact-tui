@@ -14,6 +14,7 @@ use crate::clio_core_registry;
 use crate::execution_install::PackageLaunch;
 use crate::first_launch_setup::{self, SetupChoices};
 use crate::runtime_pack::{has_bundled_runtime, prepare_bundled_runtime, runtime_pack_provenance};
+use crate::source_agent::{self, SourceAgent};
 use crate::supervisor_attach::try_attach_existing;
 use crate::supervisor_boot_log::{boot_log_line, reset_boot_log};
 use crate::supervisor_spawn::{spawn_and_probe, SpawnError};
@@ -93,6 +94,22 @@ pub(crate) fn boot_sidecar(
         }
         _ => None,
     };
+
+    // A Desktop built or installed from a checkout runs that checkout's agent, never the
+    // published one the launcher's own search or the first-run installer would find.
+    let agent_bin = match source_agent::select(bundled_runtime.is_some()) {
+        Ok(SourceAgent::Agent { bin, origin }) => {
+            boot_log_line(&format!("running the agent of {origin}: {bin:?}"));
+            Some(bin)
+        }
+        Ok(SourceAgent::Explicit | SourceAgent::Release) => None,
+        Err(reason) => {
+            boot_log_line(&reason);
+            state.set_status(BackendStatus::Error(reason));
+            return;
+        }
+    };
+    let bundled_runtime = bundled_runtime.filter(|_| agent_bin.is_none());
 
     boot_log_line(&format!(
         "Startup checkpoint: bundled runtime ready {:.3}s",
@@ -178,6 +195,7 @@ pub(crate) fn boot_sidecar(
         working_dir.as_deref(),
         user_dir.as_deref(),
         bundled_runtime.as_deref(),
+        agent_bin.as_deref(),
     );
     match outcome {
         Ok((handle, child)) => {

@@ -3,6 +3,7 @@ import { m } from 'motion/react';
 import type { ReactNode } from 'react';
 import { useComposerDraftValue, type ComposerDraft } from '@/hooks/use-composer-draft';
 import { useComposerQueue } from '@/hooks/use-composer-queue';
+import { useFirstModelDefault } from '@/hooks/use-first-model-default';
 import type { useSessionCommands } from '@/hooks/use-session-commands';
 import type { useSessionMutations } from '@/hooks/use-session-mutations';
 import type { useSpotterQuarantine } from '@/hooks/use-spotter-quarantine';
@@ -21,8 +22,6 @@ import { t } from '@lingui/core/macro';
 
 type WorkspaceData = ReturnType<typeof useWorkspaceData>;
 type SessionMutations = ReturnType<typeof useSessionMutations>;
-
-const NO_QUEUED_MESSAGES: never[] = [];
 
 /** Whether the conversation has started, and how to record a start that failed. */
 export interface ConversationStart {
@@ -109,10 +108,9 @@ export function WorkspaceComposer({
     sessionId,
     workspaceId,
   });
-  const { deleteQueuedMessage, promoteQueuedMessage, reorderQueuedMessages, updateQueuedMessage } =
-    queue;
   const value = useComposerDraftValue(draft);
   const modelCatalogStatus = useModelCatalogStatus(data.modelCatalogStatus);
+  const keepFirstModel = useFirstModelDefault();
   const startingConversation = async (action: () => Promise<unknown>) => {
     const startedFromWelcome = conversation.welcome;
     if (startedFromWelcome) conversation.setStarted(true);
@@ -199,6 +197,7 @@ export function WorkspaceComposer({
           onCommand={(value) => startingConversation(() => commands.run(value))}
           onRetryModelCatalog={(providerId) => void data.providerCatalog.refreshCatalog(providerId)}
           onModelChange={(option) => {
+            keepFirstModel(option);
             void mutations.updateSessionBehavior.mutateAsync({
               provider_id: option.providerId,
               model_id: option.id,
@@ -220,26 +219,15 @@ export function WorkspaceComposer({
           onStop={() => void stop.request()}
           onOpenResource={onOpenResource}
           onOpenReference={onOpenReference}
-          onDeleteQueuedMessage={(message) => deleteQueuedMessage.mutateAsync(message)}
-          onPromoteQueuedMessage={(message, delivery) =>
-            promoteQueuedMessage.mutateAsync({ delivery, message }).then(() => undefined)
-          }
-          onReorderQueuedMessages={(messages) =>
-            reorderQueuedMessages.mutateAsync(messages).then(() => undefined)
-          }
-          onUpdateQueuedMessage={(message, text) =>
-            updateQueuedMessage.mutateAsync({ message, text }).then(() => undefined)
-          }
+          {...queue.composerProps}
           annotations={draft.annotations}
           onAnnotationsChange={draft.onAnnotationsChange}
           onReferencesChange={draft.onReferencesChange}
           onValueChange={draft.onValueChange}
           picks={draft.picks}
           provider={data.activeProvider}
-          queuedMessages={queue.messages ?? NO_QUEUED_MESSAGES}
           queuePaused={session.metadata?.composer_queue_paused === true}
           resources={data.workspaceResources.data ?? []}
-          queueBusy={queue.busy}
           state={state}
           references={draft.references}
           value={value}

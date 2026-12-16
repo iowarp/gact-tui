@@ -7,14 +7,17 @@ import { t } from '@lingui/core/macro';
 
 /**
  * The session-context-bar terminal actions: the primary embedded-tab reveal
- * and the secondary "open in the OS's own terminal app" escape hatch. Both
- * are desktop (Tauri) only and need a known workspace path.
+ * and the secondary "open in the OS's own terminal app" escape hatch. The
+ * desktop opens both in a known workspace path. The web has only the tab, and
+ * only once a session exists, because its shell is the session's server shell.
  */
 export function useWorkspaceTerminalActions(
   workspacePath: string | undefined,
   revealWorkbench: (request: ClioWorkbenchOpenRequest) => void,
+  sessionId?: string,
 ) {
-  const available = inTauri() && Boolean(workspacePath);
+  const desktop = inTauri() && Boolean(workspacePath);
+  const available = desktop || (!inTauri() && Boolean(sessionId));
 
   const onOpenSystemTerminal = useCallback(async () => {
     if (!workspacePath) return;
@@ -29,12 +32,11 @@ export function useWorkspaceTerminalActions(
   }, [workspacePath]);
 
   const onOpenTerminal = useCallback(async () => {
-    if (!workspacePath) return;
-    revealWorkbench({ kind: 'terminal', cwd: workspacePath });
+    revealWorkbench({ kind: 'terminal', cwd: workspacePath ?? '' });
   }, [revealWorkbench, workspacePath]);
 
   return {
-    onOpenSystemTerminal: available ? onOpenSystemTerminal : undefined,
+    onOpenSystemTerminal: desktop ? onOpenSystemTerminal : undefined,
     onOpenTerminal: available ? onOpenTerminal : undefined,
   };
 }

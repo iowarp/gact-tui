@@ -30,6 +30,8 @@ declare module '@brand' {
     iconSvg: string | null;
     faviconSvg: string | null;
     wordmarkImage: string | null;
+    /** A mark the UI draws itself in theme colours; `clio` is the CLIO ring mark. */
+    drawnMark: 'clio' | null;
   }
   export const brand: Brand;
   /** The agent name's grammar in a language, before that language is active. */

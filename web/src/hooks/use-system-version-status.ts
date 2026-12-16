@@ -19,7 +19,11 @@ import {
 } from '@/tauri/desktop-updater';
 import { latestClioReleaseQuery, runDesktopUpdate } from '@/hooks/use-update-status';
 import { isUpdateInFlight, useUpdateFlowStore } from '@/store/update-flow-store';
-import { agentCheckIssue, desktopCheckIssue } from '@/components/clio/version-check-issue';
+import {
+  agentCheckIssue,
+  desktopCheckIssue,
+  isSourceBuild,
+} from '@/components/clio/version-check-issue';
 import { managedClioCapabilities } from '@/tauri/clio-update-verification';
 import { ph, t } from '@lingui/core/macro';
 
@@ -171,10 +175,11 @@ export function useSystemVersionStatus() {
   const desktopTargetVersion = displayReleaseVersion(
     snapshot.status === 'available' ? snapshot.update.version : undefined,
   );
+  const desktopUpdates = desktopShell && !isSourceBuild(snapshot);
   const desktopUpdateAvailable = desktopShell && snapshot.status === 'available';
   const repairAvailable = desktopUpdateAvailable && Boolean(snapshot.update.repair);
   const runtimeBehindApp = Boolean(
-    desktopShell &&
+    desktopUpdates &&
       agentVersion &&
       displayedDesktopVersion &&
       compareReleaseVersions(agentVersion, displayedDesktopVersion) < 0,
@@ -211,7 +216,7 @@ export function useSystemVersionStatus() {
   // vocabulary; only its failure is split into 'unavailable' vs 'error'.
   // In a plain browser there is no desktop update check at all: the row is
   // settled as 'browser' and the overall status rests on the agent alone.
-  const desktopRowState: RowState = !desktopShell
+  const desktopRowState: RowState = !desktopUpdates
     ? 'browser'
     : snapshot.status === 'error'
       ? (desktopIssue?.state ?? 'error')
@@ -240,7 +245,7 @@ export function useSystemVersionStatus() {
     // In the desktop the runtime's "target" is this app's own version, not a
     // release: a runtime behind it with nothing the check could install is a
     // difference to report, never "update ready".
-    if (agentBehindLatest || runtimeBehindApp) return 'mismatch';
+    if (desktopUpdates && (agentBehindLatest || runtimeBehindApp)) return 'mismatch';
     return sourceBuild ? 'source' : 'current';
   })();
   // A check made while the owned runtime was starting could not compare it.
@@ -282,7 +287,7 @@ export function useSystemVersionStatus() {
     starting: t`The local ${agent} is starting`,
     // A browser never checked the web build itself, so only the agent is
     // claimed current there.
-    current: desktopShell ? t`${product} and ${agent} are up to date` : t`${agent} is up to date`,
+    current: desktopUpdates ? t`${product} and ${agent} are up to date` : t`${agent} is up to date`,
     source: t`Built from source: ${ph({ source: sourceLabel ?? '' })}`,
     available: t`Software update available`,
     mismatch: mismatchLabel,
@@ -297,7 +302,7 @@ export function useSystemVersionStatus() {
     : undefined;
   const message: string | undefined =
     mismatchMessage ??
-    (desktopShell ? desktopIssue?.text : undefined) ??
+    (desktopUpdates ? desktopIssue?.text : undefined) ??
     (agentRowState === 'unavailable' ? agentIssue?.text : undefined) ??
     (capabilities.isError ? t`The connected runtime could not be reached.` : undefined);
   const versions = [

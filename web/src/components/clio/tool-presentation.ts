@@ -8,6 +8,7 @@ import type { ClioStatusValue } from './status';
 import { questionToolSummary } from './question-tool-presentation';
 import { taskWaitInterruptionDetail } from './task-wait-presentation';
 import { TOOL_OPERATIONS } from './tool-operation-contract';
+import { permissionOperationLabel } from './permission-operation-labels';
 import { humanizeToolName } from '@/lib/tool-names';
 import { jobsFromToolOutput } from '@/lib/job-snapshot';
 import { t, ph } from '@lingui/core/macro';
@@ -136,6 +137,8 @@ export function getToolActionLabel(tool: ToolInvocation): string {
   const offer = tool.name === 'offer_plugin' ? tool.presentation?.action : undefined;
   if (offer && OFFER_ACTIONS[offer]) return OFFER_ACTIONS[offer]!;
   if (isA2uiCatalogLookup(tool)) return t`Inspect widget catalog`;
+  // A coding engine's call is named by its ACP kind; the engine's own title is its subject.
+  if (tool.name.startsWith('acp:')) return permissionOperationLabel(tool.name) ?? tool.name;
   const builtinTitle = localizedBuiltinToolTitle(tool.name, tool.title);
   if (builtinTitle) return builtinTitle;
   const operation =
@@ -537,6 +540,7 @@ export function getToolActivityTitle(tool: ToolInvocation): string {
 /** A humane operation name for a call known only by its tool identifier. */
 export function toolOperationLabel(name: string): string {
   if (TASK_OPERATIONS[name]) return TASK_OPERATIONS[name]!;
+  if (name.startsWith('acp:')) return permissionOperationLabel(name) ?? name;
   const operation = TOOL_OPERATIONS[name];
   if (!operation) return name;
   if (operation.family === 'wait') return t`Wait for tasks`;

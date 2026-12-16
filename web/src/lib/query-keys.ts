@@ -81,6 +81,9 @@ export type ClioQueryNamespace =
   | 'compute-jobs'
   | 'provider-install-jobs'
   | 'provenance-providers'
+  | 'code-engines'
+  | 'code-sessions'
+  | 'code-git'
   | 'providers'
   | 'relay-status'
   | 'task-flow'
@@ -191,6 +194,11 @@ export const queryKeys = {
   sessionAction: (endpoint: string, sessionId: string, action: string) =>
     ['session-action', endpoint, sessionId, action] as const,
   provenanceProviders: (endpoint: string) => ['provenance-providers', endpoint] as const,
+  codeEngines: (endpoint: string) => ['code-engines', endpoint] as const,
+  codeModels: (endpoint: string) => ['provider-catalog', endpoint, 'code'] as const,
+  codeSessions: (endpoint: string) => ['code-sessions', endpoint] as const,
+  codeSchedules: (endpoint: string) => ['code-schedules', endpoint] as const,
+  codeGit: (endpoint: string, sessionId: string) => ['code-git', endpoint, sessionId] as const,
   executionProvenance: (endpoint: string, sessionId: string, provider: string, limit: number) =>
     ['execution-provenance', endpoint, sessionId, provider, limit] as const,
   sessionArtifacts: (endpoint: string, sessionId: string) =>

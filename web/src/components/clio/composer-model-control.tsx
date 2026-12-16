@@ -1,11 +1,14 @@
+import type { LanguageModelPreset } from '@clio/core/v3';
 import { TriangleAlertIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { lazyExport } from '@/lib/lazy-export';
 import type { ClioModelOption } from '@/lib/model-options';
-import { ProviderConnectCard } from './a2ui-connect-card';
 import { ComposerModelButton } from './composer-model-label';
 import { ClioModelPicker } from './model-picker';
 import { ph, t } from '@lingui/core/macro';
+
+const ProviderConnectCard = lazyExport(() => import('./a2ui-connect-card'), 'ProviderConnectCard');
 
 /** The composer's model chip and the picker it opens (`Ctrl '`). */
 export function ComposerModelControl({
@@ -13,6 +16,7 @@ export function ComposerModelControl({
   onChange,
   onRetryCatalog,
   options,
+  presets,
   problem,
   returnFocus,
   selected,
@@ -21,6 +25,8 @@ export function ComposerModelControl({
   onChange: (option: ClioModelOption) => void;
   onRetryCatalog?: (providerId?: string) => void;
   options: readonly ClioModelOption[];
+  /** The provider setups the picker offers, when not the service's. */
+  presets?: readonly LanguageModelPreset[];
   /** Shown on the chip when no model can be: why, as a word and a sentence. */
   problem?: { label: string; detail: string };
   /** Focus the editor after a pick, or after a shortcut-opened picker closes. */
@@ -36,6 +42,7 @@ export function ComposerModelControl({
         onChange={onChange}
         onRetryCatalog={onRetryCatalog}
         options={options}
+        presets={presets}
         provider={selected?.providerId}
         placement="composer"
         returnFocus={returnFocus}

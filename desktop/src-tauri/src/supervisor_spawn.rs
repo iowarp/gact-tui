@@ -48,6 +48,7 @@ pub(crate) fn spawn_and_probe(
     working_dir: Option<&Path>,
     user_dir: Option<&Path>,
     bundled_runtime: Option<&Path>,
+    agent_bin: Option<&Path>,
 ) -> Result<(BackendHandle, Child), SpawnError> {
     let port = pick_free_port().map_err(|e| format!("port allocation failed: {e}"))?;
     let token = generate_token();
@@ -64,6 +65,9 @@ pub(crate) fn spawn_and_probe(
         user_dir,
         bundled_runtime,
     );
+    if let Some(bin) = agent_bin {
+        command.env(crate::source_agent::AGENT_BIN_ENV, bin);
+    }
 
     #[cfg(unix)]
     {

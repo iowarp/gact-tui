@@ -27,6 +27,7 @@ import type { TurnPreparationProps } from './turn-preparation';
 import type { ConversationForkOrigin } from './conversation-fork-origin';
 import type { ConversationTurnPresentation } from './conversation-turn-model';
 import type { ConversationModelBoundary } from './conversation-model-boundaries';
+import type { CodeCheckpoint, CodeRewindMode } from './message-history-actions';
 
 /** Older messages of a paged transcript, loaded when the reader reaches the top. */
 export interface EarlierMessagesControl {
@@ -108,6 +109,10 @@ export interface ClioConversationProps {
   onMarkMessage?: (messageId: string, marked: boolean) => Promise<void>;
   onRewindToMessage?: (messageId: string) => void | Promise<unknown>;
   rewindingMessageId?: string;
+  /** Turn checkpoints for Code threads, keyed by turn_id. */
+  checkpoints?: Readonly<Record<string, CodeCheckpoint>>;
+  onRestoreCheckpoint?: (turnId: string, mode: CodeRewindMode) => Promise<void>;
+  rewindingDisabled?: boolean;
   onRetryMessage?: (messageId: string) => void | Promise<unknown>;
   retryingMessageId?: string;
   onOpenArtifact?: (artifact: Artifact) => void;
@@ -131,11 +136,15 @@ export interface ClioConversationProps {
   onOpenFlow?: (handle: string, label?: string) => void;
   /** Open a run's record (log, questions, job) by its task handle, in `sessionId` when given. */
   onOpenRun?: (handle: string, label?: string, sessionId?: string) => void;
+  /** Open a linked Code thread's Changes or terminal (in `cwd`) beside this conversation. */
+  onOpenCodeThread?: (codeSessionId: string, view: 'changes' | 'terminal', cwd?: string) => void;
   pendingMessageIds?: ReadonlySet<string>;
   cancellablePendingMessageIds?: ReadonlySet<string>;
   cancellingPendingMessageId?: string;
   onCancelPendingSteer?: (messageId: string) => void | Promise<unknown>;
   bottomInset?: number;
+  /** Keep the outline button instead of the minimap rail even on wide transcripts. */
+  compactOutline?: boolean;
   preparation?: Omit<TurnPreparationProps, 'messages'>;
   mcpAppRepository?: ClioRepository;
   interactions?: readonly PendingInteraction[];

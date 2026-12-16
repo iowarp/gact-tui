@@ -1,4 +1,4 @@
-import { toolResultRecord, asRecord, shellOutputText } from './tool-result-shared';
+import { toolResultRecord, asRecord } from './tool-result-shared';
 import { isRunPythonTool } from '@/lib/tool-names';
 import type {
   AttentionBlock,
@@ -7,22 +7,16 @@ import type {
   ToolInvocation,
   WorkspaceResource,
 } from '@clio/core/v3';
-import { lazy, Suspense, useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Collapsible } from '@/components/ui/collapsible';
+import { lazyExport } from '@/lib/lazy-export';
+
+const ToolInvocationExpanded = lazyExport(() => import('./tool-invocation-expanded'), 'ToolInvocationExpanded');
+const ToolTechnicalDetailsDialog = lazyExport(() => import('./tool-technical-details'), 'ToolTechnicalDetailsDialog');
+const TechnicalDetailsLink = lazyExport(() => import('./tool-technical-details'), 'TechnicalDetailsLink');
 import { ClioAttentionToolBadge } from './attention-tool-badge';
-import { ToolResultPresentation } from './tool-result-presentation';
-import { WorkspaceFilePresentationBlock } from './tool-result-workspace-file';
-import { NestedToolCalls } from './nested-tool-calls';
 import { useScriptCallsRecap } from './script-calls';
 import { imageReach } from './image-reach';
-import { WorkspaceImageThumbnail } from './workspace-image-thumbnail';
-import { ScriptRunBody } from './script-run-body';
-import { isScriptBody, scriptLabel } from './script-run';
-import { DelegateCalls } from './delegate-calls';
-import { delegateTone } from './delegate-tone';
-import { TranscriptDiffBody, TranscriptTerminalBody } from './transcript-tool-bodies';
-import { ToolDetailsContent } from './tool-details-content';
-import { PresentationLink } from './presentation-link';
 import {
   callerName,
   getToolActionLabel,
@@ -40,9 +34,7 @@ import { WaitingForYou } from './agent-answer-activity';
 import { useWaitingViewLook } from './mcp-app-look-waiting';
 import { ViewLookWaiting } from './mcp-app-look-waiting-notice';
 import { withPermissionDecision } from './agent-answer-domain';
-import { ActivityInfoButton } from './activity-row';
 import { useActivityReveal, useTranscriptDisclosure } from './transcript-disclosure-context';
-import { TechnicalDetailsLink, ToolTechnicalDetailsDialog } from './tool-technical-details';
 import { useToolTiming } from './use-tool-duration';
 import { sandboxBoundary } from './sandbox-boundary';
 import { SandboxBoundaryBadge } from './sandbox-boundary-notice';
@@ -54,7 +46,6 @@ import { withStorageToolPresentation } from './storage-tool-presentation';
 import { withSkillPresentation } from './skill-tool-presentation';
 import { withToolSearchPresentation } from './tool-search-presentation';
 import { answeredQuestionReading, withQuestionPresentation } from './question-tool-presentation';
-import { QuestionAnswerReader } from './question-answer-reader';
 import { useQuestionAnswer } from './question-answer-context';
 import {
   agentMessageName,
@@ -65,21 +56,10 @@ import { useLiveStore } from '@/store/live-store';
 import { useRepository } from '@/hooks/use-repository';
 import { tourAnchor } from '@/lib/school/anchors';
 import { toolOperation } from './tool-operation';
-import { ToolOperationResult } from './tool-operation-result';
-import {
-  ToolCallArguments,
-  ToolEmptyResult,
-} from './tool-call-details';
-import { toolCallShowsCommand } from './tool-call-details-model';
 import { operationInput, operationOutput } from './tool-operation-data';
 import { withOperationOutcome } from './tool-operation-outcome';
 import { ToolJobCards } from './tool-job-cards';
 import { ph, plural, t } from '@lingui/core/macro';
-import { Trans } from '@lingui/react/macro';
-
-const OperationFlow = lazy(() =>
-  import('./flow-run-card').then((module) => ({ default: module.FlowRunCard })),
-);
 
 export function ClioToolInvocation({
   attention,
@@ -386,78 +366,19 @@ export function ClioToolInvocation({
   // A call paused on the person has no outcome yet, whatever a reload projected.
   const failure =
     waitingFor || tool.state === 'pending' ? undefined : getToolFailureDetail(presentedTool);
-  const declaredFailure = presentedTool.presentation?.blocks.some(
-    (block) => block.severity === 'error' && (block.text?.trim() || block.content_ref),
-  );
-
   const actionLabel = operation.action;
   const active = status === 'running' || status === 'pending';
-  // A look waits on a view the person cannot see; the row says so and shows it (DOCS-F2).
   const viewLook = status === 'running' ? hiddenViewLook : undefined;
-  // A stopped call is not an error; its declared outcome already says how it ended.
   const stopped = status === 'cancelled' || status === 'interrupted';
-  const declaredOutcome = presentedTool.presentation?.blocks.some(
-    (block) => block.severity && block.text?.trim(),
-  );
   const expanded = resultOpen && operation.expandable;
-  const blocks = presentedTool.presentation?.blocks ?? [];
-  const contentBlocks = blocks.filter((block) => block.id !== subject?.id);
-  // In the transcript a file change or a command reads as the spec's compact body.
-  const terminalBlocks = contentBlocks.filter((block) => block.type === 'terminal');
-  const terminalOutput =
-    terminalBlocks[0]?.text ||
-    presentedTool.output_stream ||
-    shellOutputText(presentedTool.output)?.combined ||
-    '';
-  const outputCarries = (text?: string) =>
-    !text?.trim() || terminalOutput.includes(text.trim().split('\n').at(-1)!.trim());
-  // A failed command keeps its command and output; its error shows only when the output lacks it.
-  // A stopped command shows its Stopped outcome in the same place.
-  const outcomeBlock = (block: (typeof contentBlocks)[number]) =>
-    block.type !== 'terminal' &&
-    (block.severity === 'error' || (stopped && block.severity === 'warning'));
-  const outcomeText = contentBlocks.find(
-    (block) => outcomeBlock(block) && !outputCarries(block.text),
-  )?.text;
-  const failureText = failure && !outputCarries(failure) ? failure : undefined;
-  const terminalFailure = stopped ? (outcomeText ?? failureText) : (failureText ?? outcomeText);
-  const compactBody =
-    surface !== 'evidence' && operation.kind === 'declared'
-      ? !failure &&
-        !declaredFailure &&
-        contentBlocks.length === 1 &&
-        contentBlocks[0]!.type === 'diff' &&
-        contentBlocks[0]!.text
-        ? ({ kind: 'diff', block: contentBlocks[0]! } as const)
-        : !failure &&
-            !declaredFailure &&
-            contentBlocks.length === 1 &&
-            contentBlocks[0]!.type === 'workspace_file'
-          ? ({ kind: 'file', block: contentBlocks[0]! } as const)
-          : terminalBlocks.length === 1 &&
-              contentBlocks.every((block) => block.type === 'terminal' || outcomeBlock(block))
-            ? ({ kind: 'terminal', block: terminalBlocks[0]! } as const)
-            : undefined
-      : undefined;
-  // One delegate's row already names the agent and its task; opened, it shows the child's calls.
   const delegateOnly =
     operation.kind === 'assignments' &&
     operation.tasks?.length === 1 &&
     !operation.tasks[0]!.error &&
     !failure;
-  // The child's calls live in its own session; a run without one keeps the parent's nested calls.
   const delegateChild = delegateOnly
     ? delegateRun(operation.tasks![0]!.key, tool, navigation?.subagents)
     : undefined;
-  // A script shows its source and what came back; its calls follow as rows one step in.
-  const scriptBody =
-    isRunPythonTool(tool.name) &&
-    operation.kind === 'declared' &&
-    !flow?.handle &&
-    !waitingFor &&
-    isScriptBody(contentBlocks);
-  // A running foreground script the person can send to the background (its session);
-  // an offline archive has no live agent to move it in.
   const movableScript =
     !offlineArchive &&
     isRunPythonTool(tool.name) &&
@@ -506,222 +427,35 @@ export function ClioToolInvocation({
             ) : null
           }
         />
-        {expanded && questionReading ? (
-          <ToolDetailsContent
-            inline
-            flush
-            title={t`${actionLabel}: Result`}
-            headerAction={
-              <ActivityInfoButton
-                ref={infoRef}
-                label={t`Technical details for ${actionLabel}`}
-                onClick={() => setOpen(true)}
-              />
+        {expanded ? (
+          <ToolInvocationExpanded
+            actionLabel={actionLabel}
+            active={active}
+            delegateChild={delegateChild}
+            failure={failure}
+            flow={flow}
+            flowResult={flowResult}
+            hydrating={hydrating}
+            infoRef={infoRef}
+            onOpenDetails={() => setOpen(true)}
+            onOpenToolCall={
+              navigation?.onOpenToolCall
+                ? () => navigation.onOpenToolCall?.(tool, actionLabel)
+                : undefined
             }
-          >
-            <QuestionAnswerReader reading={questionReading} />
-          </ToolDetailsContent>
-        ) : expanded && compactBody ? (
-          <ToolDetailsContent
-            inline
-            flush
-            title={t`${actionLabel}: Result`}
-            headerAction={
-              <ActivityInfoButton
-                ref={infoRef}
-                label={t`Technical details for ${actionLabel}`}
-                onClick={() => setOpen(true)}
-              />
-            }
-          >
-            {compactBody.kind === 'diff' ? (
-              <TranscriptDiffBody block={compactBody.block} subject={subject} />
-            ) : compactBody.kind === 'file' &&
-              compactBody.block.path &&
-              compactBody.block.media_type?.startsWith('image/') ? (
-              <div className="grid min-w-0 gap-1.5 px-2.5 py-2" data-slot="viewed-image">
-                <WorkspaceImageThumbnail
-                  workspaceId={compactBody.block.workspace_id}
-                  image={{
-                    path: compactBody.block.path,
-                    mediaType: compactBody.block.media_type,
-                    sha256: compactBody.block.sha256,
-                  }}
-                />
-                {reach ? <p className="text-meta text-muted-foreground">{reach.detail}</p> : null}
-              </div>
-            ) : compactBody.kind === 'file' ? (
-              <WorkspaceFilePresentationBlock block={compactBody.block} />
-            ) : (
-              <TranscriptTerminalBody
-                tool={presentedTool}
-                block={compactBody.block}
-                live={active}
-                hydrating={hydrating}
-                failure={terminalFailure}
-                failed={status === 'failed'}
-                stopped={status === 'cancelled'}
-              />
-            )}
-          </ToolDetailsContent>
-        ) : expanded && scriptBody ? (
-          <ToolDetailsContent
-            inline
-            title={t`${actionLabel}: Result`}
-            headerAction={
-              <ActivityInfoButton
-                ref={infoRef}
-                label={t`Technical details for ${actionLabel}`}
-                onClick={() => setOpen(true)}
-              />
-            }
-          >
-            <ScriptRunBody
-              blocks={contentBlocks}
-              failure={failure}
-              stopped={stopped}
-              taskName={scriptLabel(tool.input)}
-              onOpen={
-                navigation?.onOpenToolCall
-                  ? () => navigation.onOpenToolCall?.(tool, actionLabel)
-                  : undefined
-              }
-            />
-          </ToolDetailsContent>
-        ) : expanded ? (
-          (() => {
-            const hasAssignmentText =
-              operation.kind === 'assignments' &&
-              Boolean(operation.tasks?.some((task) => Boolean(task.assignment)));
-            const hasWaitResults =
-              operation.kind === 'results' && Boolean(operation.tasks?.length);
-            const showArguments =
-              !hasAssignmentText &&
-              !hasWaitResults &&
-              operation.kind !== 'message' &&
-              Object.entries(operationInput(presentedTool)).some(
-                ([key, value]) => !key.startsWith('_') && value !== undefined,
-              );
-            const infoButton = (
-              <ActivityInfoButton
-                ref={infoRef}
-                label={t`Technical details for ${actionLabel}`}
-                onClick={() => setOpen(true)}
-              />
-            );
-            const hasTerminalBlock = Boolean(
-              presentedTool.presentation?.blocks.some((block) => block.type === 'terminal'),
-            );
-            const hideResultCommand = showArguments && toolCallShowsCommand(presentedTool);
-            const hasDeclaredContent = contentBlocks.some(
-              (block) =>
-                block.content_ref ||
-                block.text ||
-                block.detail ||
-                ['media', 'workspace_file', 'check', 'terminal', 'item', 'link', 'diff'].includes(
-                  block.type,
-                ),
-            );
-            const hasOnlyOutcomeBlocks =
-              contentBlocks.length > 0 &&
-              contentBlocks.every(
-                (block) =>
-                  block.severity === 'error' ||
-                  ((stopped || status === 'unknown') && block.severity === 'warning'),
-              );
-            const hasOperationOutput =
-              operation.kind === 'declared'
-                ? hasDeclaredContent && !hasOnlyOutcomeBlocks
-                : Boolean(operation.tasks?.length || operation.value !== undefined);
-            const needsOutputHeader =
-              showArguments &&
-              !hasTerminalBlock &&
-              !(flowResult && flow?.handle && (sessionId || tool.session_id)) &&
-              hasOperationOutput;
-            return (
-              <ToolDetailsContent
-                inline
-                title={t`${actionLabel}: Result`}
-                bounded={!hasTerminalBlock}
-                headerAction={showArguments ? undefined : infoButton}
-              >
-                {showArguments ? (
-                  <ToolCallArguments tool={presentedTool} info={infoButton} />
-                ) : null}
-                {failure && !declaredFailure && !(stopped && declaredOutcome) ? (
-                  <p
-                    role={stopped ? undefined : 'alert'}
-                    className={`whitespace-pre-wrap [overflow-wrap:anywhere] ${stopped ? 'text-muted-foreground' : status === 'unknown' || status === 'denied' ? 'text-warning' : 'text-destructive'}`}
-                  >
-                    {failure.length > 1200 ? `${failure.slice(0, 1200)}…` : failure}
-                  </p>
-                ) : null}
-                {flowResult && flow?.handle && (sessionId || tool.session_id) ? (
-                  <Suspense fallback={<p role="status">{t`Loading flow…`}</p>}>
-                    <OperationFlow
-                      flow={{ ...flow, handle: flow.handle }}
-                      sessionId={sessionId || tool.session_id}
-                    />
-                  </Suspense>
-                ) : operation.kind !== 'declared' ? (
-                  <div className="min-w-0 space-y-1.5" data-slot="tool-call-output">
-                    {needsOutputHeader ? (
-                      <p className="text-xs font-medium text-muted-foreground">{t`Output`}</p>
-                    ) : null}
-                    <ToolOperationResult operation={operation} tool={presentedTool} />
-                  </div>
-                ) : isA2uiCatalogLookup(presentedTool) && status === 'succeeded' ? (
-                  <p className="text-muted-foreground">
-                    {t`Widget catalog loaded. Use technical details to inspect the full catalog.`}
-                  </p>
-                ) : hasOnlyOutcomeBlocks ? (
-                  <p
-                    role={stopped ? undefined : 'alert'}
-                    className={`whitespace-pre-wrap text-sm [overflow-wrap:anywhere] ${stopped ? 'text-muted-foreground' : status === 'unknown' || status === 'denied' ? 'text-warning' : 'text-destructive'}`}
-                  >
-                    {contentBlocks
-                      .map((block) => block.text?.trim() || block.title?.trim())
-                      .filter(Boolean)
-                      .join('\n')}
-                  </p>
-                ) : hasDeclaredContent ? (
-                  <div className="min-w-0 space-y-1.5" data-slot="tool-call-output">
-                    {needsOutputHeader ? (
-                      <p className="text-xs font-medium text-muted-foreground">{t`Output`}</p>
-                    ) : null}
-                    <ToolResultPresentation
-                      tool={withoutRowQuery(presentedTool, operation.query)}
-                      subjectId={subject?.id}
-                      summaryInHeader
-                      hideCommand={hideResultCommand}
-                      hydrating={hydrating}
-                    />
-                  </div>
-                ) : !failure ? (
-                  <ToolEmptyResult active={active} hydrating={hydrating} />
-                ) : null}
-                {operation.scope ? (
-                  <p className="text-muted-foreground">
-                    <Trans>
-                      Scope: <PresentationLink block={operation.scope} />
-                    </Trans>
-                  </p>
-                ) : null}
-              </ToolDetailsContent>
-            );
-          })()
-        ) : null}
-        {/* A script's own tool calls are rows one step in under it, not repeated in its result. */}
-        {expanded && delegateChild ? (
-          <DelegateCalls
-            name={operation.subjects[0]?.label || delegateChild.title || t`Child agent`}
-            result={
-              delegateTone(delegateChild.state) === 'running' ? undefined : delegateChild.result
-            }
-            subagent={delegateChild}
+            operation={operation}
+            presentedTool={presentedTool}
+            questionReading={questionReading}
+            reachDetail={reach?.detail}
+            renderNestedCall={renderNestedCall}
+            sessionId={sessionId}
+            status={status}
+            stopped={stopped}
+            subject={subject}
+            surface={surface}
+            tool={tool}
+            waiting={Boolean(waitingFor)}
           />
-        ) : expanded ? (
-          <NestedToolCalls parentId={tool.id} renderCall={renderNestedCall} />
         ) : null}
       </Collapsible>
       {flowResult && !tool.parent_call_id ? <ToolJobCards tool={tool} /> : null}
@@ -764,17 +498,6 @@ const MEMORY_ACTIONS: Record<string, string> = {
   forget_memory: t({ message: 'Forget', context: 'verb' }),
   propose_memory_change: t`Propose memory change`,
 };
-
-/** The query the row already says (`for “…”`) is not repeated as a block in its result. */
-function withoutRowQuery(tool: ToolInvocation, query: string | undefined): ToolInvocation {
-  if (!query || !tool.presentation) return tool;
-  const blocks = tool.presentation.blocks.filter(
-    (block) => !(block.type === 'text' && block.text === query && !block.severity),
-  );
-  return blocks.length === tool.presentation.blocks.length
-    ? tool
-    : { ...tool, presentation: { ...tool.presentation, blocks } };
-}
 
 /** The run a single delegate launched, by its task handle or the child session it returned. */
 function delegateRun(

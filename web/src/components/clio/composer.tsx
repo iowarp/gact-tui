@@ -1,6 +1,7 @@
 import type { MessageDelivery, WorkspaceReference } from '@clio/core/v3';
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { lazyExport } from '@/lib/lazy-export';
 import { useComposerBehavior } from '@/hooks/use-composer-behavior';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { brand } from '@brand';
@@ -32,13 +33,10 @@ import {
 import { ComposerStoreRefusal } from './composer-store-refusal';
 import { BackgroundMcpStatus } from './background-mcp-status';
 import { ClioComposerAttachments, type ResourceUploadFailure } from './composer-attachments';
-import { ClioComposerQueue } from './composer-queue';
 import { ComposerRunAnnouncer } from './composer-run-announcer';
 import { defaultReasoningLabel } from '@/lib/reasoning-levels';
 import type { ResourceUploadProgress } from '@/lib/upload-workspace-resources';
-import { ClioComposerCommandMenu } from './composer-command-menu';
 import { commandForName } from '@/lib/command-table';
-import { ClioComposerReferenceMenu } from './composer-references';
 import { useComposerReferenceController } from './composer-reference-controller';
 import {
   summonReferences,
@@ -54,6 +52,7 @@ import { ClioComposerAnnotations } from './composer-annotations';
 import { commentSessionParts } from '@/lib/composer-annotations';
 import { setModelImageInput } from '@/lib/model-image-input';
 import { useCommentSessionAttachment } from './comments/use-comment-session-attachment';
+import { isCodeWorkbenchId } from './workbench-shared';
 import { useComposerSources } from './use-composer-sources';
 import { registerComposerReferenceTarget } from '@/lib/composer-reference-requests';
 import {
@@ -71,12 +70,17 @@ import { formatLocale } from '@/lib/locale-format';
 
 export type { ClioComposerProps } from './composer-types';
 
+const ClioComposerQueue = lazyExport(() => import('./composer-queue'), 'ClioComposerQueue');
+const ClioComposerCommandMenu = lazyExport(() => import('./composer-command-menu'), 'ClioComposerCommandMenu');
+const ClioComposerReferenceMenu = lazyExport(() => import('./composer-references'), 'ClioComposerReferenceMenu');
+
 const noQueueAction = async () => undefined;
 const NO_MODEL_OPTIONS: NonNullable<ClioComposerProps['modelOptions']> = [];
 
 export function ClioComposer({
   state,
   attachments,
+  attachmentAccept,
   provider,
   model,
   modelCatalogStatus = 'ready',
@@ -93,6 +97,7 @@ export function ClioComposer({
   capabilitiesPending = false,
   workspaceId = '',
   sessionId,
+  behaviorChoices,
   commands = [],
   commandsState = 'ready',
   summonTargets: summonTargetsProp,
@@ -139,7 +144,8 @@ export function ClioComposer({
       ? t`Reply, or steer the run`
       : t`Reply`,
 }: ClioComposerProps) {
-  const spotterAvailability = useSpotterAvailability(workspaceId);
+  const agentWorkspaceId = isCodeWorkbenchId(workspaceId) ? '' : workspaceId;
+  const spotterAvailability = useSpotterAvailability(agentWorkspaceId);
   const {
     missing: missingModel,
     selectedOption: resolvedSelectedOption,
@@ -320,7 +326,7 @@ export function ClioComposer({
   });
   const showReferences = composerReferences.open;
   const connectedSources = useComposerSources(
-    workspaceId,
+    agentWorkspaceId,
     (reference) =>
       isSourceAttachment(reference)
         ? sourceAttachments.add(reference)
@@ -497,6 +503,7 @@ export function ClioComposer({
         data-slot="clio-composer"
         data-tour="composer"
         className="mx-auto w-full max-w-4xl shrink-0 [&>[data-slot=input-group]]:rounded-[12px] [&>[data-slot=input-group]]:pt-[14px] [&>[data-slot=input-group]]:pr-[10px] [&>[data-slot=input-group]]:pb-[8px] [&>[data-slot=input-group]]:pl-[14px] [&>[data-slot=input-group]]:shadow-none [&>[data-slot=input-group]>*]:px-0"
+        accept={attachmentAccept}
         maxFileSize={COMPOSER_ATTACHMENT_MAX_BYTES}
         multiple
         onError={onAttachmentError}
@@ -703,6 +710,7 @@ export function ClioComposer({
               confirmationPolicy={messageBehavior.confirmation_policy}
               reasoningEffort={messageBehavior.reasoning_effort}
               onBehaviorChange={chooseBehavior}
+              behaviorChoices={behaviorChoices}
               activityControl={activityControl}
               workSummary={workSummary}
               spotterAvailability={spotterAvailability}

@@ -1,5 +1,6 @@
 import { vocab } from '@/lib/brand-vocabulary';
-import { conversationHref, conversationRole } from './conversation-family-navigation';
+import { conversationRole } from './conversation-family-navigation';
+import { sessionPath } from './session-path';
 import type { Artifact, Message, Session } from '@clio/core/v3';
 import { ArrowUpRightIcon, FileBoxIcon, GitBranchIcon, HistoryIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -36,10 +37,7 @@ export function ConversationInspector({
       </div>
       <h3 className="mt-1 break-words text-sm font-semibold">{session.title}</h3>
       {parent ? (
-        <Link
-          className="mt-2 block text-xs text-primary hover:underline"
-          to={conversationHref(parent)}
-        >
+        <Link className="mt-2 block text-xs text-primary hover:underline" to={sessionPath(parent)}>
           ←{' '}
           {isManagedChildSession(session)
             ? t`Owned by ${ph({ title: parent.title })}`
@@ -47,7 +45,7 @@ export function ConversationInspector({
         </Link>
       ) : null}
       <Link
-        to={conversationHref(session)}
+        to={sessionPath(session)}
         className="mt-3 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary"
       >
         <HistoryIcon className="size-3.5" />
@@ -96,7 +94,7 @@ export function ConversationInspector({
         ) : null}
       </div>
       <Link
-        to={conversationHref(session)}
+        to={sessionPath(session)}
         className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
       >
         {isManagedChildSession(session) ? t`Open subagent` : t`Open conversation`}

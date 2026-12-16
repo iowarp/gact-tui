@@ -82,7 +82,9 @@ export function RunActions({
             ) : null}
             {showOpenConversationInMenu && href ? (
               <DropdownMenuItem asChild>
-                <Link to={runConversationHref(row, false) ?? href}>{t`Open conversation`}</Link>
+                <Link to={runConversationHref(row, false) ?? href}>
+                  {!row.flowHandle && row.code ? t`Open in Code` : t`Open conversation`}
+                </Link>
               </DropdownMenuItem>
             ) : null}
             {cancellable ? (

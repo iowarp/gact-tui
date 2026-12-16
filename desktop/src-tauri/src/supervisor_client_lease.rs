@@ -43,8 +43,8 @@ pub fn register(url: &str, bearer_token: &str) -> Option<ClientLease> {
         "label": "CLIO Desktop",
     })
     .to_string();
-    let request = ureq::post(&format!("{url}{CLIENTS_PATH}"))
-        .timeout(LEASE_TIMEOUT)
+    let request = crate::net_util::bounded_agent(LEASE_TIMEOUT)
+        .post(&format!("{url}{CLIENTS_PATH}"))
         .set("Content-Type", "application/json");
     match authorized(request, bearer_token).send_string(&body) {
         Ok(response) => {

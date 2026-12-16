@@ -53,11 +53,19 @@ const quick = flag('quick');
 const repeat = Number(option('repeat', quick ? 1 : 3));
 const idleSeconds = Number(option('idle', quick ? 8 : 20));
 const outDir = resolve(webRoot, option('out', 'test-results/perf'));
+const distArg = option('dist', null);
+const distDir = distArg ? resolve(webRoot, distArg) : undefined;
 const viewport = { width: 1440, height: 900 };
 const HUGE_MESSAGES = Number(option('huge-messages', 5000));
 const budgets = JSON.parse(readFileSync(join(webRoot, 'perf', 'budgets.json'), 'utf8'));
 
-const allScenarios = ['interactions', 'huge-conversation', 'many-sessions', 'large-files'];
+const allScenarios = [
+  'interactions',
+  'huge-conversation',
+  'many-sessions',
+  'large-files',
+  'code-streaming',
+];
 const selected = option('scenarios', allScenarios.join(',')).split(',');
 
 function log(message) {
@@ -396,6 +404,210 @@ async function runLargeFiles(browser, stack) {
     heap: { beforeMB: before.jsHeapUsedMB, afterMB: after.jsHeapUsedMB, nodes: after.nodes },
     requests,
     processes: { afterFiles: sample.groups },
+  };
+}
+
+/** In-page probe for Code SSE streaming: tees SSE arrival times, counts React commits and rAF cadence. */
+function installCodeStreamProbe() {
+  const probe = {
+    commits: [],
+    frames: [],
+    sseEvents: 0,
+    deltaEvents: 0,
+    firstDeltaAt: null,
+    lastDeltaAt: null,
+    turnCompletedAt: null,
+    finalTextPaintedAt: null,
+    finalMarkdownPaintedAt: null,
+    recording: false,
+  };
+  window.__codeStreamProbe = probe;
+  let nextId = 1;
+  const renderers = new Map();
+  const prev = window.__REACT_DEVTOOLS_GLOBAL_HOOK__?.onCommitFiberRoot;
+  window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = {
+    supportsFiber: true,
+    renderers,
+    inject: (r) => (renderers.set(nextId, r), nextId++),
+    onCommitFiberRoot(...hookArgs) {
+      if (probe.recording) probe.commits.push(performance.now());
+      return prev?.apply(this, hookArgs);
+    },
+    onCommitFiberUnmount() {},
+    onPostCommitFiberRoot() {},
+  };
+  const origFetch = window.fetch.bind(window);
+  window.fetch = async function (...fetchArgs) {
+    const response = await origFetch(...fetchArgs);
+    const url = typeof fetchArgs[0] === 'string' ? fetchArgs[0] : (fetchArgs[0]?.url ?? '');
+    if (url.includes('/sess_code_stream/events') && response.ok && response.body) {
+      void (async () => {
+        const reader = response.clone().body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const now = performance.now();
+          buffer += decoder.decode(value, { stream: true });
+          for (let end = buffer.indexOf('\n\n'); end >= 0; end = buffer.indexOf('\n\n')) {
+            const block = buffer.slice(0, end);
+            buffer = buffer.slice(end + 2);
+            if (!block.includes('data:')) continue;
+            probe.sseEvents += 1;
+            if (block.includes('event: code.message.delta') || block.includes('event: code.thought.delta')) {
+              probe.deltaEvents += 1;
+              probe.firstDeltaAt ??= now;
+              probe.lastDeltaAt = now;
+            } else if (block.includes('event: code.turn.completed')) probe.turnCompletedAt = now;
+          }
+        }
+      })().catch(() => undefined);
+    }
+    return response;
+  };
+}
+
+async function runCodeStreaming(browser, stack) {
+  const SENTINEL = 'STREAM_DONE_SENTINEL_3K';
+  await applyScenario(stack, {});
+  const { context, page, cdp, errors } = await newPage(browser, stack.endpoint);
+  await context.addInitScript(installCodeStreamProbe);
+  const r = new Recorder(page, cdp, 'code-streaming');
+
+  const preHydrate = await cdpMetrics(cdp);
+  const hydrateStep = await coldLoad(
+    r,
+    `${stack.baseURL}/code/sess_code_stream`,
+    {
+      shell: '[data-slot="session-transcript"]',
+      conversation: MESSAGE,
+      lastHistory: '[data-message-id="msg_hist_040_asst"]',
+    },
+    { settleMs: 1000 },
+  );
+  const postHydrate = await cdpMetrics(cdp);
+  const hydration = {
+    wallMs: hydrateStep.wallMs,
+    lastHistoryMarkMs: hydrateStep.marks?.lastHistory ?? null,
+    longTaskCount: hydrateStep.longTaskCount,
+    longTaskMs: hydrateStep.longTaskMs,
+    scriptMs: round(postHydrate.scriptMs - preHydrate.scriptMs),
+    layoutMs: round(postHydrate.layoutMs - preHydrate.layoutMs),
+    taskMs: round(postHydrate.taskMs - preHydrate.taskMs),
+    domNodes: postHydrate.nodes,
+    heapMB: postHydrate.jsHeapUsedMB,
+  };
+
+  const preStream = await cdpMetrics(cdp);
+  await page.evaluate((sentinel) => {
+    const p = window.__codeStreamProbe;
+    Object.assign(p, {
+      commits: [],
+      frames: [],
+      sseEvents: 0,
+      deltaEvents: 0,
+      firstDeltaAt: null,
+      lastDeltaAt: null,
+      turnCompletedAt: null,
+      finalTextPaintedAt: null,
+      finalMarkdownPaintedAt: null,
+      recording: true,
+      startAt: performance.now(),
+    });
+    const tick = (ts) => {
+      if (!p.recording) return;
+      p.frames.push(ts);
+      const log = document.querySelector('[aria-label="Conversation"]');
+      if (p.finalTextPaintedAt === null && log?.textContent?.includes(sentinel))
+        p.finalTextPaintedAt = performance.now();
+      if (p.finalTextPaintedAt !== null && p.finalMarkdownPaintedAt === null && p.turnCompletedAt !== null && !log?.querySelector('[data-slot="stream-cursor"]'))
+        p.finalMarkdownPaintedAt = performance.now();
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }, SENTINEL);
+
+  const composer = page.getByRole('combobox', { name: /^Ask /u }).filter({ visible: true }).first();
+  await composer.waitFor({ state: 'visible', timeout: 15_000 });
+  await composer.fill('Fix the double-scaling bug and report verification');
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  await page.waitForFunction(
+    () => window.__codeStreamProbe?.finalMarkdownPaintedAt !== null && performance.now() - window.__codeStreamProbe.finalMarkdownPaintedAt > 400,
+    null,
+    { timeout: 30_000, polling: 50 },
+  );
+
+  const postStream = await cdpMetrics(cdp);
+  const raw = await page.evaluate(() => {
+    const p = window.__codeStreamProbe;
+    p.recording = false;
+    const start = p.firstDeltaAt ?? p.startAt;
+    const end = p.finalTextPaintedAt ?? p.turnCompletedAt ?? performance.now();
+    const finEnd = p.finalMarkdownPaintedAt ?? end;
+    const frames = p.frames.filter((ts) => ts >= start && ts <= end);
+    const gaps = frames.slice(1).map((ts, i) => ts - frames[i]);
+    const dur = Math.max(1, end - start);
+    const sliceTasks = (lo, hi) => (window.__perf?.state.longTasks ?? []).filter((t) => t.start >= lo && t.start <= hi);
+    const worstLoaf = (lo, hi) =>
+      (window.__perf?.state.frames ?? [])
+        .filter((f) => f.start >= lo && f.start <= hi)
+        .reduce((w, f) => (f.duration > (w?.duration ?? 0) ? f : w), null);
+    const st = sliceTasks(start - 5, end);
+    const ft = sliceTasks(end + 0.001, finEnd + 150);
+    const streamCommits = p.commits.filter((ts) => ts >= start && ts <= end).length;
+    return {
+      sseEvents: p.sseEvents,
+      deltaEvents: p.deltaEvents,
+      sseDurationMs: p.turnCompletedAt !== null && p.firstDeltaAt !== null ? p.turnCompletedAt - p.firstDeltaAt : null,
+      streamDurationMs: dur,
+      framesRendered: frames.length,
+      droppedFrames: gaps.reduce((s, dt) => s + Math.max(0, Math.round(dt / (1000 / 60)) - 1), 0),
+      effectiveFps: (frames.length / dur) * 1000,
+      maxFrameGapMs: gaps.length ? Math.max(...gaps) : 0,
+      catchUpLagMs: p.finalTextPaintedAt !== null && p.lastDeltaAt !== null ? Math.max(0, p.finalTextPaintedAt - p.lastDeltaAt) : null,
+      markdownFinalizeLagMs: p.finalMarkdownPaintedAt !== null && p.turnCompletedAt !== null ? Math.max(0, p.finalMarkdownPaintedAt - p.turnCompletedAt) : null,
+      longTaskCount: st.length,
+      longTaskMs: st.reduce((s, t) => s + t.duration, 0),
+      maxLongTaskMs: st.reduce((m, t) => Math.max(m, t.duration), 0),
+      finalizeLongTaskCount: ft.length,
+      finalizeLongTaskMs: ft.reduce((s, t) => s + t.duration, 0),
+      finalizeMaxLongTaskMs: ft.reduce((m, t) => Math.max(m, t.duration), 0),
+      worstLoaf: worstLoaf(start - 5, end),
+      finalizeWorstLoaf: worstLoaf(end + 0.001, finEnd + 150),
+      reactCommits: streamCommits,
+      totalReactCommits: p.commits.filter((ts) => ts >= start && ts <= finEnd + 150).length,
+      reactCommitsPerSec: (streamCommits / dur) * 1000,
+    };
+  });
+  const endHeap = await cdpMetrics(cdp, { gc: true });
+  await context.close();
+  return {
+    steps: r.steps,
+    errors,
+    hydration,
+    stream: {
+      ...raw,
+      sseDurationMs: round(raw.sseDurationMs),
+      sseRatePerSec: raw.sseDurationMs > 0 ? round((raw.deltaEvents / raw.sseDurationMs) * 1000) : null,
+      streamDurationMs: round(raw.streamDurationMs),
+      effectiveFps: round(raw.effectiveFps),
+      maxFrameGapMs: round(raw.maxFrameGapMs),
+      catchUpLagMs: round(raw.catchUpLagMs),
+      markdownFinalizeLagMs: round(raw.markdownFinalizeLagMs),
+      longTaskMs: round(raw.longTaskMs),
+      maxLongTaskMs: round(raw.maxLongTaskMs),
+      finalizeLongTaskMs: round(raw.finalizeLongTaskMs),
+      finalizeMaxLongTaskMs: round(raw.finalizeMaxLongTaskMs),
+      reactCommitsPerSec: round(raw.reactCommitsPerSec),
+      scriptMs: round(postStream.scriptMs - preStream.scriptMs),
+      layoutMs: round(postStream.layoutMs - preStream.layoutMs),
+      taskMs: round(postStream.taskMs - preStream.taskMs),
+      layoutCount: postStream.layoutCount - preStream.layoutCount,
+      recalcStyleCount: postStream.recalcStyleCount - preStream.recalcStyleCount,
+      domNodes: endHeap.nodes,
+      heapMB: endHeap.jsHeapUsedMB,
+    },
   };
 }
 
@@ -794,13 +1006,15 @@ async function main() {
       log(`live endpoint ${live}`);
       report.scenarios.live = await runLive(browser, live, option('session-url', SESSION_URL));
     } else {
-      stack = await startStack();
-      log(`stack: preview ${stack.baseURL}, overlay ${stack.endpoint}`);
+      const needsProxy = selected.some((name) => name !== 'code-streaming') || flag('desktop');
+      stack = await startStack({ distDir, useProxy: needsProxy });
+      log(`stack: preview ${stack.baseURL}, endpoint ${stack.endpoint}`);
       const runners = {
         interactions: runInteractions,
         'huge-conversation': runHugeConversation,
         'many-sessions': runManySessions,
         'large-files': runLargeFiles,
+        'code-streaming': runCodeStreaming,
       };
       for (const name of selected) {
         if (!runners[name]) continue;
@@ -816,7 +1030,7 @@ async function main() {
       report.processes = {
         helpers: (
           await sampleGroups({
-            'scale overlay': stack.pids.proxy,
+            ...(stack.pids.proxy ? { 'scale overlay': stack.pids.proxy } : {}),
             'vite preview': stack.pids.preview,
           })
         ).groups,

@@ -2,8 +2,10 @@ import type { ComponentProps } from 'react';
 import { Link } from 'react-router-dom';
 import { t } from '@lingui/core/macro';
 import { Button } from '@/components/ui/button';
-import { ProviderConnectCard } from './a2ui-connect-card';
+import { lazyExport } from '@/lib/lazy-export';
 import { TurnModelExhausted } from './turn-model-exhausted';
+
+const ProviderConnectCard = lazyExport(() => import('./a2ui-connect-card'), 'ProviderConnectCard');
 
 interface TurnProviderSignInProps {
   providerId: string;

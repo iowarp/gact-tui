@@ -1,5 +1,6 @@
 import type { Session } from '@clio/core/v3';
 import { ArrowLeftIcon, ChevronDownIcon, ChevronRightIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { HeaderIconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
 import { MoreIcon } from '@/lib/icon-vocabulary';
 import { canForkSession } from '@/lib/session-state';
@@ -10,21 +11,28 @@ import { WorkspaceCrumbMark } from './workspace-mark';
 import { t, ph } from '@lingui/core/macro';
 
 export interface ClioSessionContextBarProps {
-  session?: Session;
+  session?: Pick<
+    Session,
+    'id' | 'title' | 'workspace_id' | 'branch' | 'session_kind' | 'parent_session_id'
+  >;
   parentSession?: Session;
   workspaceLabel?: string;
   /** The breadcrumb's workspace name opens the workspace. */
   onOpenWorkspace?: () => void;
   actionsPending: boolean;
   management?: ClioSessionActionsProps['management'];
-  onCompact: () => Promise<void>;
-  onFork: () => Promise<void>;
+  compactDetail?: string;
+  onCompact?: () => Promise<void>;
+  onFork?: () => Promise<void>;
   /** Secondary escape hatch: opens the workspace in the OS's own terminal
    * app instead of the embedded tab. */
   onOpenSystemTerminal?: () => Promise<void>;
-  onShare: (ttlSeconds: number) => Promise<string>;
-  onReturnToParent: (session: Session) => void;
-  onUndo: () => Promise<void>;
+  onContinueInCode?: ClioSessionActionsProps['onContinueInCode'];
+  onShare?: (ttlSeconds: number) => Promise<string>;
+  onReturnToParent?: (session: Session) => void;
+  onUndo?: () => Promise<void>;
+  /** Extra controls placed beside the breadcrumb, such as a Code thread's branch and context. */
+  trailing?: ReactNode;
 }
 
 export function ClioSessionContextBar({
@@ -34,17 +42,23 @@ export function ClioSessionContextBar({
   onOpenWorkspace,
   actionsPending,
   management,
+  compactDetail,
   onCompact,
   onFork,
   onOpenSystemTerminal,
+  onContinueInCode,
   onShare,
   onReturnToParent,
   onUndo,
+  trailing,
 }: ClioSessionContextBarProps) {
-  const title = session?.title ?? t`Session unavailable`;
+  const title = session?.title || t`Session unavailable`;
+  const actionsLabel = session?.title
+    ? t`Actions for ${ph({ title: session.title })}`
+    : t`Actions for session`;
   return (
     <div className="flex min-w-0 items-center gap-1.5 overflow-hidden">
-      {parentSession ? (
+      {parentSession && onReturnToParent ? (
         <HeaderIconButton
           icon={<ArrowLeftIcon />}
           label={t`Return to parent conversation ${ph({ title: parentSession.title })}`}
@@ -75,18 +89,22 @@ export function ClioSessionContextBar({
         ) : null}
         <h1 aria-label={title} className="flex min-w-0">
           <ClioSessionActions
+            compactDetail={compactDetail}
             disabled={!session || actionsPending}
             management={management}
             onCompact={onCompact}
-            onFork={canForkSession(session) ? onFork : undefined}
+            onContinueInCode={onContinueInCode}
+            onFork={onFork && canForkSession(session) ? onFork : undefined}
             onOpenSystemTerminal={onOpenSystemTerminal}
             onShare={onShare}
             onUndo={onUndo}
             title={session?.title ?? t`session`}
             triggerTooltip={
-              session?.branch
-                ? t`Rename, pin, fork, archive. Branch ${ph({ branch: session.branch })}`
-                : t`Rename, pin, fork, archive`
+              session?.session_kind === 'code'
+                ? actionsLabel
+                : session?.branch
+                  ? t`Rename, pin, fork, archive. Branch ${ph({ branch: session.branch })}`
+                  : t`Rename, pin, fork, archive`
             }
             more={({ disabled }) => (
               <HeaderIconButton
@@ -98,11 +116,7 @@ export function ClioSessionContextBar({
             )}
             trigger={({ disabled }) => (
               <button
-                aria-label={
-                  session?.title
-                    ? t`Actions for ${ph({ title: session.title })}`
-                    : t`Actions for session`
-                }
+                aria-label={actionsLabel}
                 className="flex h-7 min-w-0 items-center gap-1 rounded-[6px] px-1.5 font-semibold outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50 aria-expanded:bg-hover"
                 data-truncation-hint="off"
                 disabled={disabled}
@@ -118,6 +132,7 @@ export function ClioSessionContextBar({
           />
         </h1>
       </nav>
+      {trailing}
       <ClioDownloadsButton />
     </div>
   );

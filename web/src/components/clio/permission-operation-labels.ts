@@ -18,9 +18,45 @@ const OPERATIONS: Record<string, string> = {
   web_search: t`Search the web`,
   browser_host: t`Open a website in the shared browser`,
   browser_evaluate: t`Run a script in a web page`,
+  // A coding engine's tool calls are named by their ACP kind (gact/acp/permission_relay.py).
+  'acp:read': t`Read file`,
+  'acp:edit': t`Edit file`,
+  'acp:delete': t`Delete file`,
+  'acp:move': t`Move file`,
+  'acp:search': t`Search files`,
+  'acp:execute': t`Run command`,
+  'acp:fetch': t`Read web source`,
   relay_cancel: t`Cancel a job or stop a service`,
   'gact.schedule.delete': t`Delete automation`,
 };
+
+/**
+ * What a coding engine's tool call asks for. The relay forwards the engine's own title,
+ * the files it names (`locations`) and a capped JSON excerpt of its input, so a command
+ * is read only from an excerpt that is whole.
+ */
+export function acpToolInput(input: Record<string, unknown>): {
+  title: string;
+  command: string;
+  locations: string[];
+} {
+  const locations = Array.isArray(input.locations)
+    ? input.locations.filter((value): value is string => typeof value === 'string')
+    : [];
+  let raw: unknown;
+  try {
+    raw = typeof input.input_excerpt === 'string' ? JSON.parse(input.input_excerpt) : undefined;
+  } catch {
+    raw = undefined; // A cut excerpt names no command; its title still says what runs.
+  }
+  const value = raw && typeof raw === 'object' ? (raw as Record<string, unknown>).command : '';
+  const command = Array.isArray(value)
+    ? value.filter((part) => typeof part === 'string').join(' ')
+    : typeof value === 'string'
+      ? value
+      : '';
+  return { title: typeof input.title === 'string' ? input.title : '', command, locations };
+}
 
 /** Name a known operation without changing an unknown tool's supplied title. */
 export function permissionOperationLabel(
@@ -95,6 +131,8 @@ export function permissionTitle(
     input && typeof input === 'object'
       ? (input as Record<string, unknown>)
       : ({} as Record<string, unknown>);
+  if (toolName?.startsWith('acp:'))
+    return permissionOperationLabel(toolName) || acpToolInput(fields).title || interaction.title;
   const named = legacyToolCallName(interaction.title);
   if (named !== undefined) {
     const builtin = localizedBuiltinToolTitle(named, declaredToolTitle);
@@ -232,13 +270,12 @@ export function permissionCommand(interaction: PendingInteraction): {
 } {
   const access = interaction.payload?.access;
   const input = interaction.payload?.tool_call?.input;
+  const fields = input && typeof input === 'object' ? (input as Record<string, unknown>) : {};
+  const toolName = interaction.payload?.tool_call?.tool_name ?? interaction.source.tool_name;
   const command =
     access?.command ||
-    (input &&
-    typeof input === 'object' &&
-    typeof (input as { command?: unknown }).command === 'string'
-      ? (input as { command: string }).command
-      : '');
+    (typeof fields.command === 'string' ? fields.command : '') ||
+    (toolName?.startsWith('acp:') ? acpToolInput(fields).command : '');
   const computer = access?.computer || interaction.payload?.execution?.computer || '';
   return { command, computer };
 }

@@ -3,14 +3,16 @@ import { BoxesIcon, ClipboardPenLineIcon, MessageCircleQuestionIcon } from 'luci
 import type { ReactNode } from 'react';
 import { vocab } from '@/lib/brand-vocabulary';
 import { EditIcon } from '@/lib/icon-vocabulary';
+import { lazyExport } from '@/lib/lazy-export';
 import { cn } from '@/lib/utils';
 import { jobFromInteraction, withPlannedNode } from '@/lib/job-snapshot';
 import { trailingCommand } from '@/lib/literal-command-text';
 import { AskCode } from './ask-code';
 import { AskCard, AskDetails, AskFooter, AskHint, AskSection, type AskCardProps } from './ask-card';
 import { pendingInteractionDomId } from './interaction-control';
-import { JobCard } from './job-card';
 import { OwnerAttribution } from './pending-interaction-notices';
+
+const JobCard = lazyExport(() => import('./job-card'), 'JobCard');
 import {
   plainQuestionText,
   questionPrompt,

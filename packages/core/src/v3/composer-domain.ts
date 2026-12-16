@@ -318,6 +318,8 @@ export interface ProviderCatalogModel {
   endpoint: string;
   deployment: string;
   model_id: string;
+  /** The provider's own name for the model ("Gemini 4 Argon"), when it gives one. */
+  display_name?: string;
   revision: string;
   /** CLI values that also select this model (e.g. claude_code's "sonnet"). */
   aliases?: string[];

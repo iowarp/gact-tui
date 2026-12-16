@@ -59,7 +59,9 @@ import {
   RefreshIcon,
   SettingsIcon,
 } from '@/lib/icon-vocabulary';
+import { useLiveLocation } from '@/lib/live-location';
 import { displayReleaseVersion } from '@/lib/release-version';
+import { routeChunkForPath } from '@/lib/route-chunks';
 import { useShortcutPresentation } from '@/lib/shortcuts/hooks';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import menuSpec from '@/tauri/menu-actions.json';
@@ -126,11 +128,15 @@ interface ItemPresentation {
   shortcut?: string;
 }
 
-function itemPresentation(id: string, zoomPercent: number): ItemPresentation | undefined {
+function itemPresentation(
+  id: string,
+  zoomPercent: number,
+  inCode: boolean,
+): ItemPresentation | undefined {
   switch (id) {
     case 'new-session':
       return {
-        label: t`New conversation`,
+        label: inCode ? t`New code thread` : t`New conversation`,
         icon: <NewConversationIcon />,
         shortcut: 'new-conversation',
       };
@@ -153,7 +159,11 @@ function itemPresentation(id: string, zoomPercent: number): ItemPresentation | u
     case 'edit-select-all':
       return { label: t`Select all`, icon: <TextSelectIcon /> };
     case 'toggle-left-bar':
-      return { label: t`Toggle left bar`, icon: <PanelLeftIcon />, shortcut: 'left-pocket' };
+      return {
+        label: inCode ? t`Threads` : t`Toggle left bar`,
+        icon: <PanelLeftIcon />,
+        shortcut: 'left-pocket',
+      };
     case 'toggle-workbench':
       return { label: t`Toggle workbench`, icon: <PanelRightIcon />, shortcut: 'right-pocket' };
     case 'toggle-rail':
@@ -243,16 +253,18 @@ function runEditItem(id: EditItem, target: HTMLElement | null): void {
 
 function MenuRow({
   id,
+  inCode,
   onPick,
   zoomPercent,
 }: {
   id: string;
+  inCode: boolean;
   onPick: (id: string, event: Event) => void;
   zoomPercent: number;
 }) {
   const action = knownActions.has(id) ? (id as MenuAction) : undefined;
   const available = useMenuActionAvailable(action ?? 'about');
-  const presentation = itemPresentation(id, zoomPercent);
+  const presentation = itemPresentation(id, zoomPercent, inCode);
   const keys = useShortcutPresentation(presentation?.shortcut);
   if (!presentation) return null;
   return (
@@ -319,6 +331,7 @@ function AppMenuFoot() {
  */
 export function AppMenu() {
   const [open, setOpen] = useState(false);
+  const inCode = routeChunkForPath(useLiveLocation().pathname) === 'code';
   const desktopZoom = useDesktopZoom();
   // Edit items act on the field that had focus before the menu took it.
   const editTarget = useRef<HTMLElement | null>(null);
@@ -379,6 +392,7 @@ export function AppMenu() {
                 ) : (
                   <MenuRow
                     id={id}
+                    inCode={inCode}
                     key={id}
                     onPick={(item, event) => {
                       if (item.startsWith('zoom-')) event.preventDefault();

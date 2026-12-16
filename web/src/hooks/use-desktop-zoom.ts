@@ -9,6 +9,7 @@ import {
   savedZoom,
   screenWidth,
   stepZoom,
+  windowWidth,
 } from '@/tauri/desktop-zoom';
 
 /** Wheel travel (px) that counts as one zoom step, so a trackpad pinch doesn't race. */
@@ -31,7 +32,7 @@ function announce(level: number): void {
 /**
  * Desktop window zoom: Ctrl/Cmd + mouse wheel, Ctrl/Cmd + `+`/`-`/`0`, and the
  * app menu. Applies the saved or screen-based level on start and follows a
- * move to a different-sized screen while the user hasn't chosen a level.
+ * resize or a move to a different-sized screen while the user hasn't chosen a level.
  * Outside the desktop app it does nothing: browsers have their own zoom.
  */
 export function useDesktopZoom(): DesktopZoom {
@@ -65,8 +66,8 @@ export function useDesktopZoom(): DesktopZoom {
   const setAutomatic = useCallback(
     (reason: 'start' | 'reset' | 'resize') => {
       screenWidth()
-        .then((width) => {
-          const level = automaticZoom(width);
+        .then(async (screen) => {
+          const level = automaticZoom(screen, await windowWidth());
           // Resize fires constantly while dragging: re-apply only on a change.
           if (reason === 'resize' && level === zoomRef.current) return;
           set(level, 'automatic', reason === 'reset');
@@ -109,7 +110,7 @@ export function useDesktopZoom(): DesktopZoom {
         setAutomatic('reset');
       }
     };
-    // A move to another monitor fires resize; follow it only while automatic.
+    // A resize or a move to another monitor; follow it only while automatic.
     const onResize = () => {
       if (savedZoom() === null) setAutomatic('resize');
     };

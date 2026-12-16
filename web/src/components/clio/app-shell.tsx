@@ -33,6 +33,7 @@ import { appTabShare } from './workbench-app-width';
 import { useWorkbenchSlotBounds, useWorkbenchSplitDrag } from './workbench-keeper';
 import { OPEN_TERMINAL_EVENT } from './workspace-canvas-visibility-context';
 import { WindowBandLead } from './app-window-band';
+import { PocketModeToggle } from './machines/pocket-mode-toggle';
 import { useOwnWindowBand } from './window-band-store';
 import { TopBarEndHost } from './top-bar-end-context';
 import { HeaderIconButton } from './primitives/icon-button';
@@ -80,12 +81,17 @@ function TopBarSidebarTrigger() {
  * back and forward on the desktop, then the control that shows the pocket.
  */
 function MainBarLead() {
-  const { isMobile, state } = useSidebar();
+  const { isMobile, openMobile, state } = useSidebar();
   const pocketHidden = isMobile || state !== 'expanded';
   return (
     <>
       {pocketHidden ? <WindowBandLead className="-ml-1.5" overRail={!isMobile} /> : null}
       <TopBarSidebarTrigger />
+      {(isMobile ? !openMobile : pocketHidden) && (
+        <nav aria-label={t`Surface mode`} className="flex shrink-0">
+          <PocketModeToggle />
+        </nav>
+      )}
     </>
   );
 }

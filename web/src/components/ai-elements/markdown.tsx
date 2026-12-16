@@ -1,179 +1,184 @@
-import { cjk } from '@streamdown/cjk';
-import { type ComponentProps, type CSSProperties, useEffect, useRef, useState } from 'react';
-import { defaultRemarkPlugins, Streamdown, type ExtraProps } from 'streamdown';
-import { ExternalLink } from '@/components/ui/external-link';
+import { Fragment, memo, startTransition, useEffect, useRef, useState, type ReactNode } from 'react';
 import { deferredModule } from '@/lib/deferred-chunk';
-import { isCodeOnlyCell } from '@/lib/markdown-cells';
-import { normalizeLiteralStarsInStrong } from '@/lib/markdown-literal-stars';
-import { pendingMathPlugin } from '@/lib/pending-math';
-import {
-  normalizeMathMarkdown,
-  parseMathMarkdownBlocks,
-  remarkStandardMath,
-} from '@/lib/remark-standard-math';
-import { hintProps } from '@/lib/hover-hint';
+import { splitStreamingMarkdown } from '@/components/clio/streaming-text-model';
 import { cn } from '@/lib/utils';
-import { markdownCode } from './markdown-code';
+import type { StreamdownMarkdownProps } from './markdown-streamdown';
 
-type MathPlugin = typeof import('@streamdown/math').math;
+const streamdownChunk = deferredModule(() => import('./markdown-streamdown').then((m) => m.default));
+const INLINE_TOKEN = /(`[^`\n]+`|\*\*[^*\n]+\*\*|\*[^*\n]+\*)/gu;
+const FENCE_BLOCK = /^ {0,3}(`{3,}|~{3,})([^\r\n]*)\r?\n([\s\S]*?)(?:\r?\n {0,3}\1[ \t]*)?$/u;
+const LINE_CLASS =
+  'block before:content-[counter(line)] before:inline-block before:[counter-increment:line] before:text-right before:text-muted-foreground/50 before:font-mono before:select-none';
 
-// KaTeX is most of the markdown renderer's weight and most text has no math, so it
-// loads when the first text with math syntax renders (or while the app is idle).
-// Until then each formula is a faint box of about its size, never its TeX source.
-const mathChunk = deferredModule(() => import('@streamdown/math').then((module) => module.math));
-const MATH_SYNTAX = /\$|\\[([]|\\begin\{/u;
-const pendingPlugins = { cjk, code: markdownCode, math: pendingMathPlugin };
-let mathPlugins: { cjk: typeof cjk; code: typeof markdownCode; math: MathPlugin } | undefined;
+const updateCodeScrollCue = (el: HTMLElement) => {
+  const left = el.scrollLeft > 1;
+  const right = el.scrollWidth - el.clientWidth - el.scrollLeft > 1;
+  el.tabIndex = left || right ? 0 : -1;
+  el.dataset.scrollOverflow = left && right ? 'both' : right ? 'right' : left ? 'left' : '';
+  el.style.maskImage =
+    left && right
+      ? 'linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 28px), transparent 100%)'
+      : right
+        ? 'linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%)'
+        : left
+          ? 'linear-gradient(to right, transparent 0, #000 18px, #000 100%)'
+          : '';
+  const shadows = [
+    left && 'inset 12px 0 10px -10px color-mix(in oklch, var(--foreground) 28%, transparent)',
+    right && 'inset -14px 0 12px -10px color-mix(in oklch, var(--foreground) 28%, transparent)',
+  ].filter(Boolean);
+  el.style.boxShadow = shadows.join(', ');
+};
 
-function useMathPlugins(needed: boolean) {
-  const [math, setMath] = useState(() => mathChunk.loaded());
-  useEffect(() => {
-    if (!needed || math) return;
-    let current = true;
-    mathChunk.load().then(
-      (plugin) => {
-        if (current) setMath(plugin);
-      },
-      () => undefined,
-    );
-    return () => {
-      current = false;
-    };
-  }, [needed, math]);
-  if (!math) return pendingPlugins;
-  mathPlugins ??= { cjk, code: markdownCode, math };
-  return mathPlugins;
-}
-
-/**
- * Streamdown's own default anchor is a plain `target="_blank"` `<a>` — the
- * same one the desktop shell's opener plugin fails to intercept correctly
- * once its scope is narrower than the link (see `ExternalLink`). Overriding
- * `a` here routes every markdown link through the one path instead, without
- * requiring every caller of `MarkdownText` to opt in.
- */
-function MarkdownLink({
-  className,
-  href,
-  node: _node,
-  title,
-  ...props
-}: ComponentProps<'a'> & ExtraProps) {
-  if (!href) return <a {...props} {...hintProps(title)} />;
-  return (
-    <ExternalLink
-      {...props}
-      data-hint={title}
-      className={cn('wrap-anywhere font-medium text-link underline', className)}
-      href={href}
-    />
-  );
-}
-
-const streamdownComponents = { a: MarkdownLink, ol: MarkdownOrderedList, td: MarkdownTableCell };
-
-/** Streamdown's table cell, marked `data-code-only` when it holds just an identifier. */
-function MarkdownTableCell({ className, node, ...props }: ComponentProps<'td'> & ExtraProps) {
-  return (
-    <td
-      {...props}
-      className={cn('px-4 py-2 text-sm', className)}
-      data-code-only={isCodeOnlyCell(node?.children) ? '' : undefined}
-      data-streamdown="table-cell"
-    />
-  );
-}
-
-/**
- * Streamdown's ordered list, plus the digit count of its widest marker
- * (`start` + items − 1). An outside "100." needs a wider gutter than "9.",
- * and CSS can't add a `start` attribute to an item count.
- */
-function MarkdownOrderedList({
-  className,
-  node,
-  start,
-  style,
-  ...props
-}: ComponentProps<'ol'> & ExtraProps) {
-  const items = node?.children.filter(
-    (child) => child.type === 'element' && child.tagName === 'li',
-  ).length;
-  const first = typeof start === 'number' && Number.isFinite(start) ? start : 1;
-  const digits = String(Math.abs(Math.trunc(Math.max(first, first + (items ?? 1) - 1)))).length;
-  return (
-    <ol
-      {...props}
-      className={cn('list-inside list-decimal whitespace-normal', className)}
-      data-marker-digits={digits > 1 ? digits : undefined}
-      data-streamdown="ordered-list"
-      start={start}
-      style={digits > 1 ? ({ ...style, '--marker-digits': digits } as CSSProperties) : style}
-    />
-  );
-}
-
-export function MarkdownText({
-  components,
-  isAnimating = false,
-  parseIncompleteMarkdown,
-  remarkPlugins,
-  ...props
-}: ComponentProps<typeof Streamdown>) {
-  const markdown =
-    typeof props.children === 'string'
-      ? normalizeLiteralStarsInStrong(normalizeMathMarkdown(props.children))
-      : props.children;
-  const plugins = useMathPlugins(typeof markdown !== 'string' || MATH_SYNTAX.test(markdown));
-  const rootRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-
-    const labelTitleOnlyControls = () => {
-      for (const button of root.querySelectorAll<HTMLButtonElement>(
-        'button[title]:not([aria-label])',
-      )) {
-        if (button.textContent?.trim()) continue;
-        const title = button.title.trim();
-        if (title) button.setAttribute('aria-label', title);
+/** Bind keyboard-scroll focus and edge fade/shadow cues to code block bodies under `root`. */
+export function bindCodeScrollCues(root: HTMLElement) {
+  const bound = new Map<HTMLElement, () => void>();
+  const ro =
+    typeof ResizeObserver === 'function'
+      ? new ResizeObserver((entries) => {
+          for (const e of entries) updateCodeScrollCue(e.target as HTMLElement);
+        })
+      : null;
+  const sync = () => {
+    const els = root.matches('[data-streamdown="code-block-body"]')
+      ? [root]
+      : [...root.querySelectorAll<HTMLElement>('[data-streamdown="code-block-body"]')];
+    for (const el of els) {
+      if (!bound.has(el)) {
+        const onScroll = () => updateCodeScrollCue(el);
+        el.addEventListener('scroll', onScroll, { passive: true });
+        ro?.observe(el);
+        bound.set(el, () => {
+          el.removeEventListener('scroll', onScroll);
+          ro?.unobserve(el);
+        });
       }
-    };
+      updateCodeScrollCue(el);
+    }
+  };
+  sync();
+  return {
+    sync,
+    disconnect: () => {
+      for (const cleanup of bound.values()) cleanup();
+      bound.clear();
+      ro?.disconnect();
+    },
+  };
+}
 
-    labelTitleOnlyControls();
-    const observer = new MutationObserver(labelTitleOnlyControls);
-    observer.observe(root, {
-      attributeFilter: ['title'],
-      attributes: true,
-      childList: true,
-      subtree: true,
-    });
-    return () => observer.disconnect();
+const renderInline = (line: string) =>
+  line.split(INLINE_TOKEN).map((part, i) => {
+    // oxlint-disable react/no-array-index-key -- positional inline tokens in transient/initial markdown.
+    if (part.length > 2 && part.startsWith('`') && part.endsWith('`'))
+      return <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-sm" data-streamdown="inline-code" key={i}>{part.slice(1, -1)}</code>;
+    if (part.length > 4 && part.startsWith('**') && part.endsWith('**'))
+      return <strong className="font-semibold" data-streamdown="strong" key={i}>{part.slice(2, -2)}</strong>;
+    if (part.length > 2 && part.startsWith('*') && part.endsWith('*')) return <em key={i}>{part.slice(1, -1)}</em>;
+    return <Fragment key={i}>{part}</Fragment>;
+    // oxlint-enable react/no-array-index-key
+  });
+
+const LightListItem = memo(({ text, cursor }: { text: string; cursor?: ReactNode }) => (
+  <li data-streamdown="list-item">{renderInline(text)}{cursor}</li>
+));
+
+export function LightFenceCard({ language, code, cursor }: { language?: string; code: string; cursor?: ReactNode }) {
+  const lang = language || '';
+  const lines = code.replace(/\n+$/u, '').split('\n');
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = bodyRef.current;
+    if (!el) return;
+    return bindCodeScrollCues(el).disconnect;
   }, []);
-
+  useEffect(() => {
+    if (bodyRef.current) updateCodeScrollCue(bodyRef.current);
+  }, [code]);
   return (
-    <div className="contents" ref={rootRef}>
-      <Streamdown
-        // Streamdown memoises blocks by content, so math arriving needs one remount.
-        key={plugins === pendingPlugins ? 'pending' : 'math'}
-        components={{ ...streamdownComponents, ...components }}
-        isAnimating={isAnimating}
-        // Only run Streamdown's incomplete-markdown repair (remend) while a
-        // message is actively streaming; finished prose, reasoning, and history
-        // render as standard CommonMark so literal stars (CO₂*, x * y, p* < 0.05)
-        // never get synthetic closing `*` / `***` appended.
-        parseIncompleteMarkdown={parseIncompleteMarkdown ?? Boolean(isAnimating)}
-        plugins={plugins}
-        parseMarkdownIntoBlocksFn={parseMathMarkdownBlocks}
-        remarkPlugins={[
-          ...(remarkPlugins ?? Object.values(defaultRemarkPlugins)),
-          remarkStandardMath,
-        ]}
-        {...props}
+    <div
+      className="my-4 flex w-full flex-col rounded-xl border border-border bg-sidebar [contain:layout_style]"
+      data-language={lang}
+      data-streamdown="code-block"
+      style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 200px' }}
+    >
+      <div className="flex h-8 items-center text-xs text-muted-foreground" data-language={lang} data-streamdown="code-block-header">
+        <span className="ml-1 font-mono lowercase">{lang}</span>
+      </div>
+      <div
+        className="overflow-x-auto text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        data-language={lang}
+        data-streamdown="code-block-body"
+        ref={bodyRef}
       >
-        {markdown}
-      </Streamdown>
+        <pre>
+          <code className="[counter-increment:line_0] [counter-reset:line]">
+            {lines.map((line, i) => (
+              // oxlint-disable-next-line react/no-array-index-key -- positional source lines.
+              <span className={LINE_CLASS} key={i}>{line === '' ? '\n' : line}{i === lines.length - 1 ? cursor : null}</span>
+            ))}
+          </code>
+        </pre>
+      </div>
+    </div>
+  );
+}
+
+/** Shared lightweight block renderer for live streaming tails and pre-Streamdown first paint. */
+export function LightMarkdownBlock({ text, cursor }: { text: string; cursor?: ReactNode }) {
+  const fence = FENCE_BLOCK.exec(text);
+  if (fence) return <LightFenceCard code={fence[3] ?? ''} cursor={cursor} language={fence[2]?.trim().split(/\s+/u)[0]} />;
+  const lines = text.split('\n');
+  const heading = lines.length === 1 ? /^(#{1,6})\s+(.+)$/u.exec(lines[0]!) : null;
+  if (heading) {
+    const level = heading[1]!.length;
+    const Tag = `h${level}` as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+    return <Tag data-streamdown={`heading-${level}`}>{renderInline(heading[2]!)}{cursor}</Tag>;
+  }
+  const bullet = lines.every((l) => /^[-*+]\s+/u.test(l));
+  const ordered = !bullet && lines.every((l) => /^\d+\.\s+/u.test(l));
+  if (bullet || ordered) {
+    const List = ordered ? 'ol' : 'ul';
+    const prefix = ordered ? /^\d+\.\s+/u : /^[-*+]\s+/u;
+    const digits = ordered ? String(lines.length).length : 0;
+    return (
+      <List className={ordered ? 'list-decimal whitespace-normal' : 'list-disc whitespace-normal'} data-marker-digits={digits > 1 ? digits : undefined} data-streamdown={ordered ? 'ordered-list' : 'unordered-list'}>
+        {lines.map((line, i) => (
+          // oxlint-disable-next-line react/no-array-index-key
+          <LightListItem cursor={i === lines.length - 1 ? cursor : undefined} key={i} text={line.replace(prefix, '')} />
+        ))}
+      </List>
+    );
+  }
+  return (
+    <p className="whitespace-pre-wrap">
+      {lines.map((line, i) => (
+        // oxlint-disable-next-line react/no-array-index-key
+        <Fragment key={i}>{i > 0 ? '\n' : null}{renderInline(line)}</Fragment>
+      ))}
+      {cursor}
+    </p>
+  );
+}
+
+export function MarkdownText(props: StreamdownMarkdownProps) {
+  const [Renderer, setRenderer] = useState(() => streamdownChunk.loaded());
+  useEffect(() => {
+    if (Renderer) return;
+    let live = true;
+    const load = () => void streamdownChunk.load().then((mod) => { if (live) startTransition(() => setRenderer(() => mod)); }, () => undefined);
+    const hasIdle = typeof requestIdleCallback === 'function';
+    const id = hasIdle ? requestIdleCallback(load, { timeout: 600 }) : setTimeout(load, 150);
+    return () => { live = false; if (hasIdle) cancelIdleCallback(id as number); else clearTimeout(id); };
+  }, [Renderer]);
+  if (Renderer) return <Renderer {...props} />;
+  if (typeof props.children !== 'string') return null;
+  return (
+    <div className={cn('space-y-4 whitespace-normal [&>*:first-child]:mt-0 [&>*:last-child]:mb-0', props.className)}>
+      {splitStreamingMarkdown(props.children, false).completed.map((block, index) => (
+        // oxlint-disable-next-line react/no-array-index-key -- transient first-paint fallback before Streamdown loads.
+        <LightMarkdownBlock key={index} text={block} />
+      ))}
     </div>
   );
 }

@@ -15,7 +15,7 @@ const getSteps = localizedSteps<Step>(() => {
   {
     id: 'welcome',
     title: t`Welcome to ${brandName}`,
-    body: t`This two-minute walkthrough uses a practice conversation, so nothing you do in it is sent or saved. Press Esc to leave at any time.`,
+    body: t`This tour uses a practice conversation, so nothing you do in it is sent or saved. Press Esc to leave at any time.`,
   },
   {
     id: 'practice',

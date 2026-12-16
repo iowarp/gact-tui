@@ -6,6 +6,7 @@
 //!
 //! Wave 3: also owns SSH tunnel lifecycles + OS notifications + tray.
 
+mod agent_origin_csp;
 mod agent_port;
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 mod app_language;
@@ -31,13 +32,13 @@ mod host_env;
 mod install_log;
 #[cfg(not(windows))]
 mod install_prepare;
-#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-mod login_path;
 #[cfg_attr(not(windows), allow(dead_code))]
 mod installer_dir_swap;
 mod installer_options;
 #[cfg_attr(not(windows), allow(dead_code))]
 mod installer_runtime_stop;
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+mod login_path;
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 mod menu;
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
@@ -57,6 +58,7 @@ mod runtime_pack;
 #[cfg(windows)]
 mod runtime_unpack;
 mod sidecar_setup;
+mod source_agent;
 mod sse_bridge;
 mod sse_message;
 mod sse_parse;
@@ -78,10 +80,10 @@ mod supervisor;
 mod supervisor_attach;
 mod supervisor_attach_owner;
 mod supervisor_attach_token;
-mod supervisor_client_lease;
 mod supervisor_boot;
 mod supervisor_boot_log;
 mod supervisor_boot_log_open;
+mod supervisor_client_lease;
 mod supervisor_install_command;
 mod supervisor_install_events;
 mod supervisor_installer;
@@ -209,6 +211,14 @@ pub fn run() {
 
     let mut context = app_context();
     let startup_windows = downloads::defer_configured_windows(context.config_mut());
+    // A debug build or a source install runs a checkout's agent: a release must
+    // never replace it (the published app would provision the published agent).
+    if source_agent::runs_source_agent() {
+        update_channel::clear_update_feed(context.config_mut());
+    }
+    if let Some(url) = agent_port::attach_url() {
+        agent_origin_csp::allow_agent_socket(context.config_mut(), &url);
+    }
     // Before `context` moves into the builder: the viewer pages are served from
     // their own origin, with their own CSP (see viewer_origin.rs).
     let viewer_assets = viewer_origin::ViewerAssets::capture(context.assets());

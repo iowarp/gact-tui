@@ -19,6 +19,7 @@ type Navigation = Pick<
   | 'onOpenSubagent'
   | 'onOpenFlow'
   | 'onOpenRun'
+  | 'onOpenCodeThread'
 > &
   Partial<
     Pick<
@@ -70,6 +71,7 @@ export function usePresentationNavigation({
   onOpenFlow,
   onOpenFolder,
   onOpenRun,
+  onOpenCodeThread,
   onOpenResource,
   onOpenSubagent,
   onOpenTasks,
@@ -94,6 +96,7 @@ export function usePresentationNavigation({
       onOpenFlow,
       onOpenFolder,
       onOpenRun,
+      onOpenCodeThread,
       onOpenResource,
       onOpenSubagent,
       onOpenTasks,
@@ -117,6 +120,7 @@ export function usePresentationNavigation({
       onOpenFlow,
       onOpenFolder,
       onOpenRun,
+      onOpenCodeThread,
       onOpenResource,
       onOpenSubagent,
       onOpenTasks,

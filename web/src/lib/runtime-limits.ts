@@ -53,6 +53,9 @@ export const LIVE_SESSION_LIST_REFRESH_MS = 2_000;
  */
 export const ACTIVE_TRANSCRIPT_POLL_MS = 5_000;
 
+/** Refresh the visible Files tab, which has no live watcher. Unit: milliseconds. */
+export const WORKSPACE_FILES_POLL_MS = 5_000;
+
 /**
  * Messages per transcript page. Opening a conversation reads this many of its
  * newest messages; scrolling to the top reads the same number of older ones.

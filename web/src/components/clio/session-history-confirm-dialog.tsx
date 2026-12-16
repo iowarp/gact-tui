@@ -18,11 +18,14 @@ export function SessionHistoryConfirmDialog({
   pending,
   onCancel,
   onConfirm,
+  compactDetail,
 }: {
   confirmation: SessionHistoryConfirmation | undefined;
   pending: boolean;
   onCancel: () => void;
   onConfirm: () => void;
+  /** What compacting does where the conversation's service is not the one compacting it. */
+  compactDetail?: string;
 }) {
   return (
     <AlertDialog
@@ -38,7 +41,8 @@ export function SessionHistoryConfirmDialog({
           </AlertDialogTitle>
           <AlertDialogDescription>
             {confirmation === 'compact'
-              ? t`The service appends a checkpoint; earlier messages stay in the transcript. Export the session first if you need a portable copy of every message.`
+              ? (compactDetail ??
+                t`The service appends a checkpoint; earlier messages stay in the transcript. Export the session first if you need a portable copy of every message.`)
               : t`The service will permanently remove the last stored message from this session. This action follows the connected permission policy.`}
           </AlertDialogDescription>
         </AlertDialogHeader>

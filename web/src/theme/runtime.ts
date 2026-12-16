@@ -37,7 +37,11 @@ export function interfaceScale(root: HTMLElement = document.documentElement): nu
 
 /** Re-renders when the interface size changes. */
 export function useInterfaceScale(): number {
-  return useSyncExternalStore(subscribe, () => interfaceScale(), () => 1);
+  return useSyncExternalStore(
+    subscribe,
+    () => interfaceScale(),
+    () => 1,
+  );
 }
 
 /** Re-renders when the theme or its variant changes. */

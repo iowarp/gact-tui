@@ -3,17 +3,19 @@ import type { ObservabilityView } from '@/components/clio/observability-view-sto
 import {
   Fragment,
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
 } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ClioAppShell } from '@/components/clio/app-shell';
 import { ClioCommandMenu } from '@/components/clio/command-menu';
 import { ClioMoreDetails } from '@/components/clio/more-details';
 import { ClioNavigation } from '@/components/clio/navigation';
+import { codeSessionPath } from '@/components/clio/session-path';
 import { listState } from '@/lib/list-state';
 import { WorkspaceComposer } from '@/components/clio/workspace-composer';
 import { WorkspaceContextBar } from '@/components/clio/workspace-context-bar';
@@ -114,6 +116,12 @@ export function WorkspacePage() {
     transcriptError,
     workspaces,
   } = data;
+  // A link to a Code thread (an Agent result's thread link) opens it in Code.
+  const navigate = useNavigate();
+  const codeThreadId = session?.session_kind === 'code' ? session.id : undefined;
+  useEffect(() => {
+    if (codeThreadId) void navigate(codeSessionPath(codeThreadId), { replace: true });
+  }, [codeThreadId, navigate]);
   const navigationSessions = useMemo(() => {
     const base = allSessions.data ?? sessions.data ?? [];
     if (base.length === 0) return base;
@@ -186,7 +194,11 @@ export function WorkspacePage() {
     revealSessionView,
   );
   const openTasks = useCallback(() => openObservability(), [openObservability]);
-  const terminalActions = useWorkspaceTerminalActions(activeWorkspace?.path, revealWorkbench);
+  const terminalActions = useWorkspaceTerminalActions(
+    activeWorkspace?.path,
+    revealWorkbench,
+    sessionId,
+  );
   const inStudy = useScienceLog(sessionId).data?.in_study;
   const openWork = useCallback(
     () => revealWorkbench({ kind: 'resources', section: 'work' }),
