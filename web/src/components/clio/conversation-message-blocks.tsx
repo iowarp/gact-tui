@@ -191,6 +191,10 @@ type MessageBlockViewProps = Omit<ClioConversationProps, 'messages'> & {
   /** Extra turn-level sources (such as memories read or loaded) attached to one text block. */
   additionalSources?: readonly GroundedMessageSource[];
   additionalSourcesBlockId?: string;
+  /** Omit trailing standalone Sources from this text block when rendered in ReplyFooter. */
+  omitTrailingSourcesBlockId?: string;
+  /** Resolved trailing artifact block IDs rendered in ReplyFooter instead of inline. */
+  omittedArtifactBlockIds?: ReadonlySet<string>;
 };
 
 /**
@@ -334,6 +338,7 @@ function MessageBlockView({
   retryingMessageId,
   additionalSources,
   additionalSourcesBlockId,
+  omitTrailingSourcesBlockId,
 }: MessageBlockViewProps) {
   switch (block.type) {
     case 'text': {
@@ -344,6 +349,7 @@ function MessageBlockView({
               ? additionalSources
               : undefined
           }
+          omitTrailingSources={block.id === omitTrailingSourcesBlockId}
           block={block}
           messageId={messageId}
           compactReferences={compactReferences}
@@ -531,7 +537,7 @@ export function MessageBlockSequence({
   const uniqueBlocks = responseArtifactBlocks(
     foldCommentReviews([...new Map(blocks.map((block) => [block.id, block] as const)).values()]),
     props.artifacts,
-  );
+  ).filter((block) => !(block.type === 'artifact' && props.omittedArtifactBlockIds?.has(block.id)));
   const orderedBlocks = resourcesFirst
     ? [
         ...uniqueBlocks.filter((block) => block.type === 'resource'),

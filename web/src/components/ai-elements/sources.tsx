@@ -24,7 +24,7 @@ import { ph, plural, t } from '@lingui/core/macro';
 export type SourcesProps = ComponentProps<typeof Collapsible>;
 
 export const Sources = ({ className, ...props }: SourcesProps) => (
-  <Collapsible className={cn('not-prose text-xs', className)} {...props} />
+  <Collapsible className={cn('not-prose font-sans text-xs', className)} {...props} />
 );
 
 export type SourcesTriggerProps = ComponentProps<typeof CollapsibleTrigger> & {
