@@ -1,4 +1,5 @@
 import type { LanguageModelPreset } from '@clio/core/v3';
+import { formatSignInError } from '@/lib/credential-location';
 import {
   providerCredentialKind,
   providerNeedsReauthentication,
@@ -113,16 +114,16 @@ export function providerActionError(
       ? translateKnownProviderErrorReason(refreshResult.failed_reason, providerLabel)
       : undefined;
   return (
-    actions.saveApiKey.error?.message ??
-    actions.installProvider.error?.message ??
+    formatSignInError(actions.saveApiKey.error) ??
+    formatSignInError(actions.installProvider.error) ??
     actions.installFailure ??
-    actions.authenticate.error?.message ??
+    formatSignInError(actions.authenticate.error) ??
     (actions.authFailedReason || undefined) ??
-    actions.handshake.error?.message ??
+    formatSignInError(actions.handshake.error) ??
     rejected ??
-    actions.refreshModels.error?.message ??
+    formatSignInError(actions.refreshModels.error) ??
     refreshFailure ??
-    actions.logout.error?.message ??
-    actions.removeApiKey.error?.message
+    formatSignInError(actions.logout.error) ??
+    formatSignInError(actions.removeApiKey.error)
   );
 }

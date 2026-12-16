@@ -53639,6 +53639,11 @@ msgstr "サインインの戻り情報は、それを開いたウィンドウに
 msgid "Your sign-in vault is locked"
 msgstr "サインインボールトがロックされています"
 
+#: src/components/clio/connected-source-error.ts
+#: src/lib/credential-location.ts
+msgid "Your sign-in vault is locked. Unlock it first to sign in or save credentials."
+msgstr "サインイン保管庫がロックされています。サインインや資格情報の保存を行うには、先にロックを解除してください。"
+
 #: src/components/clio/settings-web-search.tsx
 msgid "Your site's search service, always tried first"
 msgstr "サイトの検索サービス(常に最初に試します)"

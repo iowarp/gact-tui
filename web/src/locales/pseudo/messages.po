@@ -53621,6 +53621,11 @@ msgstr ""
 msgid "Your sign-in vault is locked"
 msgstr ""
 
+#: src/components/clio/connected-source-error.ts
+#: src/lib/credential-location.ts
+msgid "Your sign-in vault is locked. Unlock it first to sign in or save credentials."
+msgstr ""
+
 #: src/components/clio/settings-web-search.tsx
 msgid "Your site's search service, always tried first"
 msgstr ""

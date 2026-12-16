@@ -1,9 +1,10 @@
-import type {
-  CredentialLocationInfo,
-  RevocationOutcome,
-  SecretBackendKind,
-  SecretStorageMode,
-  SecretStorePosture,
+import {
+  TransportError,
+  type CredentialLocationInfo,
+  type RevocationOutcome,
+  type SecretBackendKind,
+  type SecretStorageMode,
+  type SecretStorePosture,
 } from '@clio/core/v3';
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
 import { isLinux, isMacOS, isWindows } from '@/lib/platform';
@@ -330,6 +331,7 @@ export function formatSecretStoreDetail(
       return t`The desktop keyring is locked. Unlock it to store credentials.`;
     case 'existing_encrypted_vault':
     case 'configured_encrypted_file':
+    case 'configured_home_encrypted_file':
       return t`Configured to use a passphrase-protected encrypted vault.`;
     case 'configured_owner_file':
       return t`Configured to store credentials in a file readable only by your user account.`;
@@ -384,6 +386,37 @@ export function formatSecretStorageMode(mode: SecretStorageMode): string {
     case 'os_required':
       return t`System credential store required`;
   }
+}
+
+/** True when an error represents a locked encrypted vault refusal (HTTP 423 / `vault_locked`). */
+export function isVaultLockedError(error: unknown): boolean {
+  if (error instanceof TransportError) {
+    return error.status === 423 || error.code === 'vault_locked';
+  }
+  if (error && typeof error === 'object') {
+    const record = error as { status?: unknown; code?: unknown };
+    if (record.status === 423 || record.code === 'vault_locked') return true;
+  }
+  const raw = error instanceof Error ? error.message : typeof error === 'string' ? error : '';
+  return /\bvault_locked\b/i.test(raw) || /\b423\b/.test(raw);
+}
+
+/**
+ * Plain-words sign-in error message, replacing HTTP 423 / `vault_locked`
+ * failures with a clear localized unlock prompt instead of a raw status or CLI hint.
+ */
+export function formatSignInError(error: unknown, fallback?: string): string | undefined {
+  if (!error) return undefined;
+  if (isVaultLockedError(error)) {
+    return t`Your sign-in vault is locked. Unlock it first to sign in or save credentials.`;
+  }
+  const message =
+    error instanceof Error
+      ? error.message.trim()
+      : typeof error === 'string'
+        ? error.trim()
+        : '';
+  return message || fallback;
 }
 
 /** Plain-words summary of a sign-out revocation outcome. */

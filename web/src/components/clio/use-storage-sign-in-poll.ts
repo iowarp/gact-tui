@@ -1,5 +1,6 @@
 import type { ClioRepository } from '@clio/core/v3';
 import { useEffect, useRef, useState } from 'react';
+import { formatSignInError } from '@/lib/credential-location';
 import { t } from '@lingui/core/macro';
 
 type Repository = Pick<ClioRepository, 'completeSourceSignIn'>;
@@ -47,7 +48,8 @@ export function useStorageSignInPoll({
         if (!cancelled) {
           callbacks.current.onSettled();
           setError(
-            cause instanceof Error ? cause.message : t`Sign-in could not finish. Try again.`,
+            formatSignInError(cause, t`Sign-in could not finish. Try again.`) ??
+              t`Sign-in could not finish. Try again.`,
           );
         }
       }

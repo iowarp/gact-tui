@@ -53639,6 +53639,11 @@ msgstr "El retorno de tu inicio de sesión se envió a la ventana que lo abrió.
 msgid "Your sign-in vault is locked"
 msgstr "Tu bóveda de inicios de sesión está bloqueada"
 
+#: src/components/clio/connected-source-error.ts
+#: src/lib/credential-location.ts
+msgid "Your sign-in vault is locked. Unlock it first to sign in or save credentials."
+msgstr "Tu caja de inicios de sesión está bloqueada. Desbloquéala primero para iniciar sesión o guardar credenciales."
+
 #: src/components/clio/settings-web-search.tsx
 msgid "Your site's search service, always tried first"
 msgstr "El servicio de búsqueda de tu sitio, siempre se prueba primero"

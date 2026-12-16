@@ -53639,6 +53639,11 @@ msgstr "{agentNameType, select, common {Η επιστροφή της σύνδε�
 msgid "Your sign-in vault is locked"
 msgstr "Το θησαυροφυλάκιο συνδέσεων είναι κλειδωμένο"
 
+#: src/components/clio/connected-source-error.ts
+#: src/lib/credential-location.ts
+msgid "Your sign-in vault is locked. Unlock it first to sign in or save credentials."
+msgstr "Το κρυπτογραφημένο θησαυροφυλάκιο συνδέσεων είναι κλειδωμένο. Ξεκλειδώστε το πρώτα για να συνδεθείτε ή να αποθηκεύσετε διαπιστευτήρια."
+
 #: src/components/clio/settings-web-search.tsx
 msgid "Your site's search service, always tried first"
 msgstr "Η υπηρεσία αναζήτησης του οργανισμού σας, δοκιμάζεται πάντα πρώτη"

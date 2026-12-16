@@ -4,6 +4,7 @@ import { RefreshButton } from './refresh-button';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { formatSignInError } from '@/lib/credential-location';
 import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 import { cn } from '@/lib/utils';
 import type { ProviderActionFlow } from './provider-action-flows';
@@ -67,7 +68,7 @@ export function ProviderSetupAction({
         <ProviderAuthPanel
           authFlow={actions.authFlow}
           authPaste={actions.authPaste}
-          completeError={actions.completeAuthentication.error?.message}
+          completeError={formatSignInError(actions.completeAuthentication.error)}
           completePending={actions.completeAuthentication.isPending}
           launchError={actions.authLaunchError}
           onComplete={() => actions.completeAuthentication.mutate()}
