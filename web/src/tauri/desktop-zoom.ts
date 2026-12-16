@@ -5,7 +5,8 @@
  * Until the user picks a zoom, the level follows the screen: on a large
  * display running at low Windows scaling (a 4K monitor at 100%), the default
  * 100% makes text tiny, so the automatic level grows with the screen's width
- * in CSS pixels. Once the user zooms, their choice is remembered and wins;
+ * in CSS pixels, as far as the window is wide enough to keep its default
+ * layout. Once the user zooms, their choice is remembered and wins;
  * "Reset zoom" returns to the automatic level.
  */
 
@@ -14,16 +15,24 @@ export const ZOOM_STEPS = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2
 
 const STORAGE_KEY = 'clio.desktop.zoom';
 
+/** The window's default width at 100% (tauri.conf.json), the layout zoom must keep. */
+const DEFAULT_LAYOUT_WIDTH = 1440;
+
 /**
  * The zoom for a screen `screenWidth` CSS pixels wide when the user has not
  * chosen one. Windows scaling already shrinks the CSS width (a 4K screen at
  * 150% is 2560 wide), so only screens that are still very wide in CSS pixels
- * are scaled up.
+ * are scaled up. A window `windowWidth` wide (CSS pixels at 100%) gets only a
+ * level that leaves it the default window's width: zooming the default window
+ * itself would squeeze the app into its minimum layout.
  */
-export function automaticZoom(screenWidth: number): number {
-  if (screenWidth >= 3400) return 1.5;
-  if (screenWidth >= 2800) return 1.25;
-  return 1;
+export function automaticZoom(screenWidth: number, windowWidth = Infinity): number {
+  const screenLevel = screenWidth >= 3400 ? 1.5 : screenWidth >= 2800 ? 1.25 : 1;
+  return (
+    [1.5, 1.25].find(
+      (level) => level <= screenLevel && windowWidth / level >= DEFAULT_LAYOUT_WIDTH,
+    ) ?? 1
+  );
 }
 
 /** The next step up (`direction` 1) or down (-1) from `current`. */
@@ -73,6 +82,14 @@ export async function screenWidth(): Promise<number> {
   const monitor = await currentMonitor();
   if (!monitor) return window.screen.width;
   return monitor.size.width / monitor.scaleFactor;
+}
+
+/** This window's inner width in CSS pixels at 100% zoom. */
+export async function windowWidth(): Promise<number> {
+  const { getCurrentWindow } = await import('@tauri-apps/api/window');
+  const current = getCurrentWindow();
+  const [size, scale] = await Promise.all([current.innerSize(), current.scaleFactor()]);
+  return size.width / scale;
 }
 
 /** Apply `level` to this window's WebView. */

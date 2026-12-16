@@ -1,7 +1,7 @@
 import type { FitAddon } from '@xterm/addon-fit';
-import type { Terminal } from '@xterm/xterm';
+import type { ITerminalOptions, Terminal } from '@xterm/xterm';
 import { inTauri } from '@/lib/transport/tauri-runtime';
-import { interfaceScale } from '@/theme/runtime';
+import { interfaceScale, readThemeFont } from '@/theme/runtime';
 import { t } from '@lingui/core/macro';
 
 /** Open a native terminal rooted at an existing CLIO workspace. */
@@ -32,8 +32,10 @@ export function openInFileManagerLabel(platform = globalThis.navigator?.userAgen
   return t`In file manager`;
 }
 
-export const TERMINAL_FONT_FAMILY =
-  'ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace';
+export function terminalFontFamily(): string {
+  // i18n-ignore: CSS font family registered by the bundled symbols font.
+  return `${readThemeFont('typeface-mono') || 'monospace'}, "Terminal Symbols"`;
+}
 
 interface TerminalDataPayload {
   id: string;
@@ -175,17 +177,40 @@ function setStatus(entry: EmbeddedTerminalEntry, status: EmbeddedTerminalStatus)
   for (const listener of entry.listeners) listener(status);
 }
 
-/**
- * Loads xterm (cached after the first call) and constructs the `Terminal` +
- * `FitAddon` for `entry` if it does not have one yet — a restart reuses the
- * existing instance (and its scrollback) rather than rebuilding it. Returns
- * the terminal as a plain local, not read back off `entry.term`, so the
- * rest of the open sequence is statically known to have a real instance —
- * no `entry.term!` assertions needed.
- */
 /** 13px at the default interface size; xterm draws in px, so it follows Interface size here. */
 function terminalFontSize(): number {
   return 13 * interfaceScale();
+}
+
+export function createXterm(
+  { Terminal, FitAddon }: XtermModule,
+  { fontSize = terminalFontSize(), ...options }: ITerminalOptions = {},
+) {
+  const term = new Terminal({
+    cursorBlink: true,
+    fontFamily: terminalFontFamily(),
+    fontSize,
+    ...options,
+  });
+  const fit = new FitAddon();
+  term.loadAddon(fit);
+  return { term, fit };
+}
+
+const RESIZE_DEBOUNCE_MS = 50;
+
+/** Fit after a drag settles so intermediate frames don't each resize the shell. */
+export function observeTerminalResize(container: HTMLElement, fit: () => void) {
+  let debounce: number | undefined;
+  const observer = new ResizeObserver(() => {
+    window.clearTimeout(debounce);
+    debounce = window.setTimeout(fit, RESIZE_DEBOUNCE_MS);
+  });
+  observer.observe(container);
+  return () => {
+    window.clearTimeout(debounce);
+    observer.disconnect();
+  };
 }
 
 /** Applies a changed Interface size before a fit, which then re-measures the cells. */
@@ -195,20 +220,14 @@ function syncTerminalFontSize(term: Terminal): void {
 }
 
 async function ensureTerm(entry: EmbeddedTerminalEntry): Promise<Terminal> {
+  // Restart keeps the existing terminal and its scrollback.
   if (entry.term) return entry.term;
-  const { Terminal: TerminalCtor, FitAddon: FitAddonCtor } = await loadXterm();
-  const term = new TerminalCtor({
-    cursorBlink: true,
-    fontFamily: TERMINAL_FONT_FAMILY,
-    fontSize: terminalFontSize(),
-  });
-  const fitAddon = new FitAddonCtor();
-  term.loadAddon(fitAddon);
+  const { term, fit } = createXterm(await loadXterm());
   term.onData((data) => {
     void invokeTerminalWrite(entry.id, data);
   });
   entry.term = term;
-  entry.fitAddon = fitAddon;
+  entry.fitAddon = fit;
   return term;
 }
 

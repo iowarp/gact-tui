@@ -65,6 +65,7 @@ export type DesktopUpdateFailure =
   | 'release_not_published'
   | 'signature_mismatch'
   | 'rate_limited'
+  | 'no_update_feed'
   | 'unreachable';
 
 export type DesktopUpdateSnapshot =
@@ -180,6 +181,14 @@ export function classifyUpdateError(error: unknown): {
   if (error instanceof AppReleaseNotPublished) return { reason: 'release_not_published', message };
   if (error instanceof ComponentVersionMismatch) return { reason: 'version_mismatch', message };
   const normalized = message.toLowerCase();
+  // A debug (source) build clears its feed in the native host (update_channel.rs):
+  // `EmptyEndpoints` on the stable check, the bridge's refusal on the beta check.
+  if (
+    normalized.includes('does not have any endpoints') ||
+    normalized.includes('no updater feed is configured')
+  ) {
+    return { reason: 'no_update_feed', message: t`This build does not update itself` };
+  }
   if (normalized.includes('could not fetch a valid release json')) {
     return { reason: 'manifest_not_published', message: t`No update manifest published yet` };
   }

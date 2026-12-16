@@ -115,3 +115,6 @@ __pycache__/
 /.claude/skills/shadcn/
 /opencode.json
 /skills-lock.json
+
+# Planning and orchestration runtime state
+.cloud-run/

@@ -1,10 +1,6 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
-@import '@fontsource-variable/inter';
-@import '@fontsource-variable/jetbrains-mono';
-@import '@fontsource-variable/literata';
-@import '@fontsource-variable/literata/wght-italic.css';
 @import '@fontsource/ibm-plex-sans/400.css';
 @import '@fontsource/ibm-plex-sans/400-italic.css';
 @import '@fontsource/ibm-plex-sans/500.css';
@@ -15,6 +11,8 @@
 /* Sonner injects this at runtime, which the desktop CSP nonce blocks. Kept
    unlayered, like the injected copy, so it wins over Tailwind's layers the same way. */
 @import 'sonner/dist/styles.css';
+@import './theme/fonts.css';
+@import './theme/motion.css';
 @import './theme/themes.css';
 
 /* Streamdown's utility classes live in the installed package, outside app source. */
@@ -149,7 +147,7 @@
   --text-ui--line-height: 1.4;
   --text-h3: 0.9375rem; /* 15px: section headings */
   --text-h3--line-height: 1.35;
-  --text-title: 1.0625rem; /* 17px: Literata page and card titles */
+  --text-title: 1.0625rem; /* 17px: Newsreader page and card titles */
   --text-title--line-height: 1.3;
   --text-welcome: 1.125rem; /* 18px: the welcome title */
   --text-welcome--line-height: 1.3;
@@ -1104,8 +1102,21 @@ html[data-clio-motion='reduced'] *::after {
 }
 /* In a tool row's frame a code result is the frame's body, as the spec's `.xbody .code`:
    edge to edge, no second fill, transcript code size. */
-[data-slot='activity-body'] [data-slot='tool-result-panel']:has([data-language]) {
+[data-slot='activity-body']
+  :not([data-slot='tool-human-result'])
+  > [data-slot='tool-result-panel']:has([data-language]) {
   margin-inline: -0.75rem;
+}
+/* A result holding the code panel bleeds with it, so the panel stays inside the result's box;
+   the result's other parts keep the frame's inset. */
+[data-slot='activity-body']
+  [data-slot='tool-human-result']:has(> [data-slot='tool-result-panel'] [data-language]) {
+  margin-inline: -0.75rem;
+}
+[data-slot='activity-body']
+  [data-slot='tool-human-result']:has(> [data-slot='tool-result-panel'] [data-language])
+  > :not([data-slot='tool-result-panel']:has([data-language])) {
+  margin-inline: 0.75rem;
 }
 [data-slot='activity-body'] [data-slot='tool-result-panel'] [data-language] {
   background: transparent;
