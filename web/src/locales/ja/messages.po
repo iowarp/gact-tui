@@ -17261,6 +17261,8 @@ msgid "Dismiss close prompt"
 msgstr "終了確認を閉じる"
 
 #: src/components/clio/auth-grants-panel.tsx
+#: src/components/clio/notice-strip.tsx
+#: src/components/clio/secret-store-posture-notice.tsx
 msgid "Dismiss notice"
 msgstr "通知を閉じる"
 
@@ -29453,21 +29455,9 @@ msgstr "サポートされているターミナルを起動できませんでし
 msgid "No supporting-component details were reported."
 msgstr "サポートコンポーネントの詳細は報告されていません。"
 
-#: src/components/clio/secret-store-posture-notice.tsx
-msgid "No system credential store is active, so saved accounts and API keys are kept in a passphrase-protected file on this computer, which is less protected from other software on your account. Enable Windows Credential Manager, macOS Keychain, or Linux Secret Service, then move saved credentials in Security settings."
-msgstr "システムの認証情報ストアが有効でないため、保存されたアカウントやAPIキーはこのコンピューターのパスフレーズ保護ファイルに保存されており、同じアカウント上の他のソフトウェアからの保護が弱くなります。Windows資格情報マネージャー、macOSキーチェーン、またはLinux Secret Serviceを有効にし、セキュリティ設定から保存済みの認証情報を移行してください。"
-
-#: src/components/clio/secret-store-posture-notice.tsx
-msgid "No system credential store is active, so saved accounts and API keys will be cleared when this session stops. Enable your system credential store in Security settings to save sign-ins safely."
-msgstr "システムの認証情報ストアが有効でないため、保存されたアカウントやAPIキーはこのセッションが終了すると消去されます。サインイン情報を安全に保存するには、セキュリティ設定でシステムの認証情報ストアを有効にしてください。"
-
 #: src/lib/credential-location.ts
 msgid "No system credential store is available on this machine."
 msgstr "このマシンではシステムの認証情報ストアを利用できません。"
-
-#: src/components/clio/secret-store-posture-notice.tsx
-msgid "No system credential store is available, so saved accounts and API keys are kept in a plain file that other programs on your account could read. Enable Windows Credential Manager, macOS Keychain, or Linux Secret Service, or switch to an encrypted vault in Security settings."
-msgstr "システムの認証情報ストアを利用できないため、保存されたアカウントやAPIキーは同じアカウント上の他のプログラムから読み取れる平文ファイルに保存されています。Windows資格情報マネージャー、macOSキーチェーン、またはLinux Secret Serviceを有効にするか、セキュリティ設定で暗号化ボールトに切り替えてください。"
 
 #: src/components/clio/github-revision-picker.tsx
 msgid "No tags found."
@@ -42575,12 +42565,104 @@ msgid "Sign-in tokens, provider API keys, and connected service credentials use 
 msgstr "サインイントークン、プロバイダー API キー、接続済みサービスの認証情報がこの保存先を使用します。"
 
 #: src/components/clio/secret-store-posture-notice.tsx
-msgid "Sign-ins are kept in a passphrase-protected file instead of your system credential store, and the vault is locked. Unlock it to use or save sign-ins for this session, or enable your system credential store in Security settings."
-msgstr "サインイン情報はシステムの認証情報ストアではなくパスフレーズ保護ファイルに保存されており、ボールトがロックされています。このセッションでサインイン情報を使用または保存するにはロックを解除するか、セキュリティ設定でシステムの認証情報ストアを有効にしてください。"
+msgid "Sign-ins are kept in a locked passphrase-protected file because {store} is not available here. Unlock it to use or save sign-ins for this session."
+msgstr "{store} がここでは利用できないため、サインイン情報はロックされたパスフレーズ保護ファイルに保存されています。このセッションでサインインを使用・保存するにはロックを解除してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a locked passphrase-protected file because no system credential store is available here. Unlock it to use or save sign-ins for this session."
+msgstr "ここではシステムの資格情報ストアが利用できないため、サインイン情報はロックされたパスフレーズ保護ファイルに保存されています。このセッションでサインインを使用・保存するにはロックを解除してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a locked passphrase-protected file instead of {store}. Unlock it to use or save sign-ins for this session, or switch to {store} in Security settings."
+msgstr "サインイン情報は {store} の代わりにロックされたパスフレーズ保護ファイルに保存されています。このセッションで使用・保存するにはロックを解除するか、セキュリティ設定で {store} に切り替えてください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a locked passphrase-protected file instead of your system credential store. Unlock it to use or save sign-ins for this session, or switch to your system credential store in Security settings."
+msgstr "サインイン情報はシステムの資格情報ストアの代わりにロックされたパスフレーズ保護ファイルに保存されています。このセッションで使用・保存するにはロックを解除するか、セキュリティ設定でシステムの資格情報ストアに切り替えてください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a locked passphrase-protected file. Unlock it to use or save sign-ins for this session, or ask your administrator if you need a system credential store."
+msgstr "サインイン情報はロックされたパスフレーズ保護ファイルに保存されています。このセッションで使用・保存するにはロックを解除してください。システムの資格情報ストアが必要な場合は管理者に相談してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a locked passphrase-protected file. Unlock it to use or save sign-ins for this session, or contact {email} if you need a system credential store."
+msgstr "サインイン情報はロックされたパスフレーズ保護ファイルに保存されています。このセッションで使用・保存するにはロックを解除してください。システムの資格情報ストアが必要な場合は {email} にお問い合わせください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a passphrase-protected file on this computer because {store} is not available here. Ask your administrator if you need {store} enabled."
+msgstr "{store} がここでは利用できないため、サインイン情報はこのコンピューターのパスフレーズ保護ファイルに保存されています。{store} を有効にする必要がある場合は管理者に相談してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a passphrase-protected file on this computer because no system credential store is available here. Ask your administrator if you need a system credential store enabled."
+msgstr "ここではシステムの資格情報ストアが利用できないため、サインイン情報はこのコンピューターのパスフレーズ保護ファイルに保存されています。システムの資格情報ストアを有効にする必要がある場合は管理者に相談してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than {store}. Switch to {store} and move saved credentials in Security settings."
+msgstr "サインイン情報はこのコンピューターのパスフレーズ保護ファイルに保存されており、{store} より隔離性が低くなります。セキュリティ設定で {store} に切り替え、保存済みの資格情報を移動してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than a system credential store. Your organization manages credential storage here. Ask your administrator for changes."
+msgstr "サインイン情報はこのコンピューターのパスフレーズ保護ファイルに保存されており、システムの資格情報ストアより隔離性が低くなります。このコンピューターの資格情報の保存方法は組織が管理しています。変更は管理者に依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than a system credential store. Your organization manages credential storage here. Contact {email} for changes."
+msgstr "サインイン情報はこのコンピューターのパスフレーズ保護ファイルに保存されており、システムの資格情報ストアより隔離性が低くなります。このコンピューターの資格情報の保存方法は組織が管理しています。変更は {email} にお問い合わせください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than your system credential store. Switch to your system credential store and move saved credentials in Security settings."
+msgstr "サインイン情報はこのコンピューターのパスフレーズ保護ファイルに保存されており、システムの資格情報ストアより隔離性が低くなります。セキュリティ設定でシステムの資格情報ストアに切り替え、保存済みの資格情報を移動してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops because {store} is not available here. Switch to an encrypted vault in Security settings, or ask your administrator to enable {store}."
+msgstr "{store} がここでは利用できないため、サインイン情報はメモリのみに保持され、このセッションが終了すると消去されます。セキュリティ設定で暗号化保管庫に切り替えるか、管理者に {store} の有効化を依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops because no system credential store is available here. Switch to an encrypted vault in Security settings, or ask your administrator to enable a system credential store."
+msgstr "ここではシステムの資格情報ストアが利用できないため、サインイン情報はメモリのみに保持され、このセッションが終了すると消去されます。セキュリティ設定で暗号化保管庫に切り替えるか、管理者にシステムの資格情報ストアの有効化を依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Switch to an encrypted vault in Security settings, or use {store} to save sign-ins safely."
+msgstr "サインイン情報はメモリのみに保持され、このセッションが終了すると消去されます。安全に保存するには、セキュリティ設定で暗号化保管庫に切り替えるか {store} を使用してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Switch to an encrypted vault in Security settings, or use your system credential store to save sign-ins safely."
+msgstr "サインイン情報はメモリのみに保持され、このセッションが終了すると消去されます。安全に保存するには、セキュリティ設定で暗号化保管庫に切り替えるかシステムの資格情報ストアを使用してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Your organization manages credential storage here. Ask your administrator for changes."
+msgstr "サインイン情報はメモリのみに保持され、このセッションが終了すると消去されます。このコンピューターの資格情報の保存方法は組織が管理しています。変更は管理者に依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Your organization manages credential storage here. Contact {email} for changes."
+msgstr "サインイン情報はメモリのみに保持され、このセッションが終了すると消去されます。このコンピューターの資格情報の保存方法は組織が管理しています。変更は {email} にお問い合わせください。"
 
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "Sign-ins are kept only in memory for this session"
 msgstr "サインイン情報はこのセッションの間メモリにのみ保持されます"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read because {store} is not available here. Switch to an encrypted vault in Security settings, or ask your administrator to enable {store}."
+msgstr "{store} がここでは利用できないため、サインイン情報はアカウント内の他のプログラムから読み取れる平文ファイルに保存されています。セキュリティ設定で暗号化保管庫に切り替えるか、管理者に {store} の有効化を依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read because no system credential store is available here. Switch to an encrypted vault in Security settings, or ask your administrator to enable a system credential store."
+msgstr "ここではシステムの資格情報ストアが利用できないため、サインイン情報はアカウント内の他のプログラムから読み取れる平文ファイルに保存されています。セキュリティ設定で暗号化保管庫に切り替えるか、管理者にシステムの資格情報ストアの有効化を依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read. Switch to an encrypted vault in Security settings, or use {store} instead."
+msgstr "サインイン情報はアカウント内の他のプログラムから読み取れる平文ファイルに保存されています。セキュリティ設定で暗号化保管庫に切り替えるか、代わりに {store} を使用してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read. Switch to an encrypted vault in Security settings, or use your system credential store instead."
+msgstr "サインイン情報はアカウント内の他のプログラムから読み取れる平文ファイルに保存されています。セキュリティ設定で暗号化保管庫に切り替えるか、代わりにシステムの資格情報ストアを使用してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read. Your organization manages credential storage on this computer. Ask your administrator to change how sign-ins are stored."
+msgstr "サインイン情報はアカウント内の他のプログラムから読み取れる平文ファイルに保存されています。このコンピューターの資格情報の保存方法は組織が管理しています。保存方法の変更は管理者に依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read. Your organization manages credential storage on this computer. Contact {email} to change how sign-ins are stored."
+msgstr "サインイン情報はアカウント内の他のプログラムから読み取れる平文ファイルに保存されています。このコンピューターの資格情報の保存方法は組織が管理しています。保存方法の変更は {email} にお問い合わせください。"
 
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "Sign-ins are saved in an encrypted file instead of your system credential store"
@@ -42589,6 +42671,14 @@ msgstr "サインイン情報はシステムの認証情報ストアではなく
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "Sign-ins are saved in an unencrypted file"
 msgstr "サインイン情報が暗号化されていないファイルに保存されています"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins cannot be saved because your organization's policy requires a system credential store and none is available here. Ask your administrator for help."
+msgstr "組織のポリシーではシステムの資格情報ストアが必要ですが、ここでは利用できないためサインイン情報を保存できません。管理者に支援を依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins cannot be saved because your organization's policy requires a system credential store and none is available here. Contact {email} for help."
+msgstr "組織のポリシーではシステムの資格情報ストアが必要ですが、ここでは利用できないためサインイン情報を保存できません。{email} にお問い合わせください。"
 
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
@@ -53304,14 +53394,6 @@ msgstr "組織のポリシーにより、暗号化されていない認証情報
 #: src/lib/credential-location.ts
 msgid "Your organization's policy requires a system credential store, and none is available here."
 msgstr "組織のポリシーではシステムの認証情報ストアが必須ですが、ここでは利用できません。"
-
-#: src/components/clio/secret-store-posture-notice.tsx
-msgid "Your organization's policy requires a system credential store, and none is available on this computer. Ask your IT team to enable a system credential store or update this policy."
-msgstr "組織のポリシーではシステムの認証情報ストアが必須ですが、このコンピューターでは利用できません。ITチームにシステムの認証情報ストアの有効化またはこのポリシーの更新を依頼してください。"
-
-#: src/components/clio/secret-store-posture-notice.tsx
-msgid "Your organization's policy requires a system credential store, and none is available on this computer. Contact {email} to enable a system credential store or update this policy."
-msgstr "組織のポリシーではシステムの認証情報ストアが必須ですが、このコンピューターでは利用できません。システムの認証情報ストアの有効化またはこのポリシーの更新について{email}までお問い合わせください。"
 
 #: src/lib/credential-location.ts
 msgid "Your organization's security policy blocks storing credentials with the available options on this device."

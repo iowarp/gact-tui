@@ -1,15 +1,18 @@
 import type { SecretStorePosture } from '@clio/core/v3';
 import { LockIcon, ShieldAlertIcon, TriangleAlertIcon } from 'lucide-react';
-import { useState, type ComponentType } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore, type ComponentType } from 'react';
 import { useInRouterContext, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useAuthPosture } from '@/hooks/use-auth-posture';
 import { useEffectivePolicy } from '@/hooks/use-policy-telemetry';
+import { connectionIsLocal } from '@/lib/connection';
 import {
+  canUserEnableOsSecretStore,
   defaultBackendExplanation,
   formatSecretStorageMode,
   formatSecretStoreDetail,
   isNonOsSecretStore,
+  recommendedOsSecretStoreName,
 } from '@/lib/credential-location';
 import { cn } from '@/lib/utils';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -19,6 +22,74 @@ import { NoticeStrip, type NoticeStripTone } from './notice-strip';
 import { ph, t } from '@lingui/core/macro';
 
 type PostureNoticeKind = 'owner_file' | 'policy_blocked' | 'locked' | 'encrypted_file' | 'memory';
+type PostureBannerState = 'os_keyring' | PostureNoticeKind;
+
+const BANNER_DISMISS_STORAGE_KEY = 'clio.secretStorePostureBanner.v1';
+const dismissListeners = new Set<() => void>();
+
+function readDismissedRaw(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    return window.localStorage.getItem(BANNER_DISMISS_STORAGE_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+function parseDismissedStates(raw: string): Record<string, string> {
+  if (!raw) return {};
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const result: Record<string, string> = {};
+    for (const [key, value] of Object.entries(parsed)) {
+      if (typeof value === 'string') result[key] = value;
+    }
+    return result;
+  } catch {
+    return {};
+  }
+}
+
+function writeDismissedStates(states: Record<string, string>): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (Object.keys(states).length === 0) {
+      window.localStorage.removeItem(BANNER_DISMISS_STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(BANNER_DISMISS_STORAGE_KEY, JSON.stringify(states));
+    }
+  } catch {
+    // Ignore storage quota / privacy-mode failures.
+  }
+  for (const listener of dismissListeners) listener();
+}
+
+function subscribeDismissedStates(listener: () => void): () => void {
+  dismissListeners.add(listener);
+  if (typeof window === 'undefined') {
+    return () => {
+      dismissListeners.delete(listener);
+    };
+  }
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key === BANNER_DISMISS_STORAGE_KEY) listener();
+  };
+  window.addEventListener('storage', onStorage);
+  return () => {
+    dismissListeners.delete(listener);
+    window.removeEventListener('storage', onStorage);
+  };
+}
+
+function postureBannerState(posture: SecretStorePosture): PostureBannerState {
+  if (!isNonOsSecretStore(posture)) return 'os_keyring';
+  if (posture.active_backend === 'policy_blocked') return 'policy_blocked';
+  if (posture.locked) return 'locked';
+  if (posture.active_backend === 'owner_file') return 'owner_file';
+  if (posture.active_backend === 'encrypted_file') return 'encrypted_file';
+  return 'memory';
+}
 
 interface PostureNoticeCopy {
   kind: PostureNoticeKind;
@@ -35,16 +106,26 @@ interface PostureNoticeCopy {
 
 function describePostureNotice(
   posture: SecretStorePosture,
-  contactEmail?: string | null,
+  options?: {
+    contactEmail?: string | null;
+    isLocalConnection?: boolean;
+    remotePlatform?: 'auto' | 'linux' | 'windows';
+  },
 ): PostureNoticeCopy | null {
   if (!isNonOsSecretStore(posture)) return null;
 
-  const trimmedContact = (contactEmail ?? '').trim();
+  const trimmedContact = (options?.contactEmail ?? '').trim();
+  const osStoreName = recommendedOsSecretStoreName(posture, {
+    isLocalConnection: options?.isLocalConnection,
+    remotePlatform: options?.remotePlatform,
+  });
+  const canEnableOsStore = canUserEnableOsSecretStore(posture);
+  const managed = posture.policy_locked;
   const reason =
     formatSecretStoreDetail(posture.host_reason, posture.active_backend) ??
     defaultBackendExplanation(posture.active_backend);
   const policyMode = formatSecretStorageMode(posture.policy_mode);
-  const policySummary = posture.policy_locked
+  const policySummary = managed
     ? t`Storage policy: ${ph({ policy: policyMode })} (managed by your organization).`
     : t`Storage policy: ${ph({ policy: policyMode })}.`;
 
@@ -55,8 +136,8 @@ function describePostureNotice(
       icon: ShieldAlertIcon,
       title: t`An organization setting blocks sign-in storage`,
       detail: trimmedContact
-        ? t`Your organization's policy requires a system credential store, and none is available on this computer. Contact ${ph({ email: trimmedContact })} to enable a system credential store or update this policy.`
-        : t`Your organization's policy requires a system credential store, and none is available on this computer. Ask your IT team to enable a system credential store or update this policy.`,
+        ? t`Sign-ins cannot be saved because your organization's policy requires a system credential store and none is available here. Contact ${ph({ email: trimmedContact })} for help.`
+        : t`Sign-ins cannot be saved because your organization's policy requires a system credential store and none is available here. Ask your administrator for help.`,
       tipLabel: t`About blocked sign-in storage`,
       tipSummary: reason,
       policySummary,
@@ -65,12 +146,27 @@ function describePostureNotice(
   }
 
   if (posture.locked) {
+    let detail: string;
+    if (managed) {
+      detail = trimmedContact
+        ? t`Sign-ins are kept in a locked passphrase-protected file. Unlock it to use or save sign-ins for this session, or contact ${ph({ email: trimmedContact })} if you need a system credential store.`
+        : t`Sign-ins are kept in a locked passphrase-protected file. Unlock it to use or save sign-ins for this session, or ask your administrator if you need a system credential store.`;
+    } else if (canEnableOsStore) {
+      detail = osStoreName
+        ? t`Sign-ins are kept in a locked passphrase-protected file instead of ${ph({ store: osStoreName })}. Unlock it to use or save sign-ins for this session, or switch to ${ph({ store: osStoreName })} in Security settings.`
+        : t`Sign-ins are kept in a locked passphrase-protected file instead of your system credential store. Unlock it to use or save sign-ins for this session, or switch to your system credential store in Security settings.`;
+    } else {
+      detail = osStoreName
+        ? t`Sign-ins are kept in a locked passphrase-protected file because ${ph({ store: osStoreName })} is not available here. Unlock it to use or save sign-ins for this session.`
+        : t`Sign-ins are kept in a locked passphrase-protected file because no system credential store is available here. Unlock it to use or save sign-ins for this session.`;
+    }
+
     return {
       kind: 'locked',
       tone: 'warning',
       icon: LockIcon,
       title: t`Your sign-in vault is locked`,
-      detail: t`Sign-ins are kept in a passphrase-protected file instead of your system credential store, and the vault is locked. Unlock it to use or save sign-ins for this session, or enable your system credential store in Security settings.`,
+      detail,
       tipLabel: t`About the locked sign-in vault`,
       tipSummary: t`A local vault file offers less protection than your operating system's credential store, and saved accounts and API keys cannot be read or saved until you unlock it.`,
       reason,
@@ -80,12 +176,27 @@ function describePostureNotice(
   }
 
   if (posture.active_backend === 'owner_file') {
+    let detail: string;
+    if (managed) {
+      detail = trimmedContact
+        ? t`Sign-ins are saved in a plain file that other programs on your account could read. Your organization manages credential storage on this computer. Contact ${ph({ email: trimmedContact })} to change how sign-ins are stored.`
+        : t`Sign-ins are saved in a plain file that other programs on your account could read. Your organization manages credential storage on this computer. Ask your administrator to change how sign-ins are stored.`;
+    } else if (canEnableOsStore) {
+      detail = osStoreName
+        ? t`Sign-ins are saved in a plain file that other programs on your account could read. Switch to an encrypted vault in Security settings, or use ${ph({ store: osStoreName })} instead.`
+        : t`Sign-ins are saved in a plain file that other programs on your account could read. Switch to an encrypted vault in Security settings, or use your system credential store instead.`;
+    } else {
+      detail = osStoreName
+        ? t`Sign-ins are saved in a plain file that other programs on your account could read because ${ph({ store: osStoreName })} is not available here. Switch to an encrypted vault in Security settings, or ask your administrator to enable ${ph({ store: osStoreName })}.`
+        : t`Sign-ins are saved in a plain file that other programs on your account could read because no system credential store is available here. Switch to an encrypted vault in Security settings, or ask your administrator to enable a system credential store.`;
+    }
+
     return {
       kind: 'owner_file',
       tone: 'critical',
       icon: ShieldAlertIcon,
       title: t`Sign-ins are saved in an unencrypted file`,
-      detail: t`No system credential store is available, so saved accounts and API keys are kept in a plain file that other programs on your account could read. Enable Windows Credential Manager, macOS Keychain, or Linux Secret Service, or switch to an encrypted vault in Security settings.`,
+      detail,
       tipLabel: t`About unencrypted file storage`,
       tipSummary: t`Your operating system's credential store protects sign-ins with system-managed encryption and access checks, while a plain file stays readable on disk.`,
       reason,
@@ -95,12 +206,27 @@ function describePostureNotice(
   }
 
   if (posture.active_backend === 'encrypted_file') {
+    let detail: string;
+    if (managed) {
+      detail = trimmedContact
+        ? t`Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than a system credential store. Your organization manages credential storage here. Contact ${ph({ email: trimmedContact })} for changes.`
+        : t`Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than a system credential store. Your organization manages credential storage here. Ask your administrator for changes.`;
+    } else if (canEnableOsStore) {
+      detail = osStoreName
+        ? t`Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than ${ph({ store: osStoreName })}. Switch to ${ph({ store: osStoreName })} and move saved credentials in Security settings.`
+        : t`Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than your system credential store. Switch to your system credential store and move saved credentials in Security settings.`;
+    } else {
+      detail = osStoreName
+        ? t`Sign-ins are kept in a passphrase-protected file on this computer because ${ph({ store: osStoreName })} is not available here. Ask your administrator if you need ${ph({ store: osStoreName })} enabled.`
+        : t`Sign-ins are kept in a passphrase-protected file on this computer because no system credential store is available here. Ask your administrator if you need a system credential store enabled.`;
+    }
+
     return {
       kind: 'encrypted_file',
       tone: 'warning',
       icon: TriangleAlertIcon,
       title: t`Sign-ins are saved in an encrypted file instead of your system credential store`,
-      detail: t`No system credential store is active, so saved accounts and API keys are kept in a passphrase-protected file on this computer, which is less protected from other software on your account. Enable Windows Credential Manager, macOS Keychain, or Linux Secret Service, then move saved credentials in Security settings.`,
+      detail,
       tipLabel: t`About encrypted file storage`,
       tipSummary: t`Your operating system's credential store isolates sign-ins better than a local file on disk.`,
       reason,
@@ -109,12 +235,27 @@ function describePostureNotice(
     };
   }
 
+  let detail: string;
+  if (managed) {
+    detail = trimmedContact
+      ? t`Sign-ins are kept only in memory and will be cleared when this session stops. Your organization manages credential storage here. Contact ${ph({ email: trimmedContact })} for changes.`
+      : t`Sign-ins are kept only in memory and will be cleared when this session stops. Your organization manages credential storage here. Ask your administrator for changes.`;
+  } else if (canEnableOsStore) {
+    detail = osStoreName
+      ? t`Sign-ins are kept only in memory and will be cleared when this session stops. Switch to an encrypted vault in Security settings, or use ${ph({ store: osStoreName })} to save sign-ins safely.`
+      : t`Sign-ins are kept only in memory and will be cleared when this session stops. Switch to an encrypted vault in Security settings, or use your system credential store to save sign-ins safely.`;
+  } else {
+    detail = osStoreName
+      ? t`Sign-ins are kept only in memory and will be cleared when this session stops because ${ph({ store: osStoreName })} is not available here. Switch to an encrypted vault in Security settings, or ask your administrator to enable ${ph({ store: osStoreName })}.`
+      : t`Sign-ins are kept only in memory and will be cleared when this session stops because no system credential store is available here. Switch to an encrypted vault in Security settings, or ask your administrator to enable a system credential store.`;
+  }
+
   return {
     kind: 'memory',
     tone: 'warning',
     icon: TriangleAlertIcon,
     title: t`Sign-ins are kept only in memory for this session`,
-    detail: t`No system credential store is active, so saved accounts and API keys will be cleared when this session stops. Enable your system credential store in Security settings to save sign-ins safely.`,
+    detail,
     tipLabel: t`About memory-only sign-in storage`,
     tipSummary: reason,
     policySummary,
@@ -182,23 +323,64 @@ function SecuritySettingsRouterButton({
   );
 }
 
+function postureHomeKey(
+  posture: SecretStorePosture,
+  isLocal: boolean,
+  endpoint: string,
+): string {
+  const scope = (posture.home_scope || 'default').trim() || 'default';
+  if (isLocal) return `local::${scope}`;
+  const normalizedEndpoint = endpoint.trim().replace(/\/+$/, '');
+  return `remote:${normalizedEndpoint}::${scope}`;
+}
+
 /**
  * Persistent top-of-app notice shown from first launch onward whenever sign-ins
- * are not protected by the operating system's credential store. Never dismissible:
- * it clears only when the service switches to an unlocked OS credential store.
+ * are not protected by the operating system's credential store. Can be dismissed
+ * per CLIO home and per storage state; returns automatically if the storage
+ * state changes (including returning to a file store after the OS store worked).
  */
 export function SecretStorePostureBanner() {
-  const { credentialsReady } = useConnectionSettings();
+  const { credentialsReady, isManagedConnection, settings } = useConnectionSettings();
   const postureQuery = useAuthPosture(credentialsReady);
   const effectivePolicy = useEffectivePolicy(credentialsReady);
   const [unlockOpen, setUnlockOpen] = useState(false);
+  const dismissedRaw = useSyncExternalStore(subscribeDismissedStates, readDismissedRaw, () => '');
+  const dismissedStates = useMemo(() => parseDismissedStates(dismissedRaw), [dismissedRaw]);
 
-  if (!credentialsReady || !postureQuery.data) return null;
-  const copy = describePostureNotice(
-    postureQuery.data,
-    effectivePolicy.data?.envelope?.profile?.contact_email,
-  );
+  const posture = credentialsReady ? postureQuery.data : undefined;
+  const isLocal = connectionIsLocal(settings, isManagedConnection);
+  const homeKey = posture ? postureHomeKey(posture, isLocal, settings.endpoint) : undefined;
+  const currentState = posture ? postureBannerState(posture) : undefined;
+  const storedDismissedState = homeKey ? dismissedStates[homeKey] : undefined;
+
+  // Clear any saved dismissal for this home once its storage state changes
+  // (for example, after the OS store starts working, or switching from plain
+  // file to locked/policy_blocked), so a later return to the old state alerts again.
+  useEffect(() => {
+    if (!homeKey || !currentState) return;
+    if (!storedDismissedState || storedDismissedState === currentState) return;
+    const latest = parseDismissedStates(readDismissedRaw());
+    if (latest[homeKey] !== storedDismissedState) return;
+    delete latest[homeKey];
+    writeDismissedStates(latest);
+  }, [currentState, homeKey, storedDismissedState]);
+
+  if (!posture || !homeKey || !currentState) return null;
+  if (storedDismissedState === currentState) return null;
+
+  const copy = describePostureNotice(posture, {
+    contactEmail: effectivePolicy.data?.envelope?.profile?.contact_email,
+    isLocalConnection: isLocal,
+    remotePlatform: settings.infrastructure?.route?.platform,
+  });
   if (!copy) return null;
+
+  const handleDismiss = () => {
+    const latest = parseDismissedStates(readDismissedRaw());
+    latest[homeKey] = currentState;
+    writeDismissedStates(latest);
+  };
 
   return (
     <>
@@ -222,9 +404,11 @@ export function SecretStorePostureBanner() {
           </>
         }
         detail={copy.detail}
+        dismissLabel={t`Dismiss notice`}
         icon={copy.icon}
         info={<PostureInfoTip copy={copy} />}
         label={copy.title}
+        onDismiss={handleDismiss}
         slot="secret-store-posture-banner"
         title={copy.title}
         tone={copy.tone}
@@ -259,6 +443,7 @@ export function SecretStorePostureNotice({
   onOpenSettings,
   className,
 }: SecretStorePostureNoticeProps) {
+  const { isManagedConnection, settings } = useConnectionSettings();
   const postureQuery = useAuthPosture(!postureProp);
   const effectivePolicy = useEffectivePolicy(contactEmail === undefined);
   const [unlockOpen, setUnlockOpen] = useState(false);
@@ -270,7 +455,11 @@ export function SecretStorePostureNotice({
     contactEmail !== undefined
       ? contactEmail
       : effectivePolicy.data?.envelope?.profile?.contact_email;
-  const copy = describePostureNotice(posture, resolvedContact);
+  const copy = describePostureNotice(posture, {
+    contactEmail: resolvedContact,
+    isLocalConnection: connectionIsLocal(settings, isManagedConnection),
+    remotePlatform: settings.infrastructure?.route?.platform,
+  });
   if (!copy) return null;
 
   const Icon = copy.icon;
