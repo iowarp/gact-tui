@@ -60,6 +60,38 @@ export function useUnlockAuthVault() {
   });
 }
 
+export function useSetupAuthVault() {
+  const repository = useRepository();
+  const queryClient = useQueryClient();
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
+  const invalidate = useInvalidateSecretQueries();
+  return useMutation({
+    mutationFn: (passphrase: string) => repository.setupAuthVault(passphrase),
+    onSuccess: (posture) => {
+      queryClient.setQueryData<SecretStorePosture>(queryKeys.key('auth-posture', scope), posture);
+      invalidate();
+    },
+  });
+}
+
+export function useResetAuthVault() {
+  const repository = useRepository();
+  const queryClient = useQueryClient();
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
+  const invalidate = useInvalidateSecretQueries();
+  return useMutation({
+    mutationFn: () => repository.resetAuthVault(),
+    onSuccess: (posture) => {
+      if (posture) {
+        queryClient.setQueryData<SecretStorePosture>(queryKeys.key('auth-posture', scope), posture);
+      }
+      invalidate();
+    },
+  });
+}
+
 export function useLockAuthVault() {
   const repository = useRepository();
   const queryClient = useQueryClient();

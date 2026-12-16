@@ -8231,6 +8231,10 @@ msgstr "Un adjunto no tiene Markdown"
 msgid "An empty knowledge vault managed by {agent}"
 msgstr "Una bóveda de conocimiento vacía administrada por {agentNameType, select, common {el agente} other {{agent}}}"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "An encrypted vault cannot be set up with the current storage settings."
+msgstr "No se puede configurar un almacén cifrado con la configuración de almacenamiento actual."
+
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "An existing repository, ideally private. Its other files are left as they are."
 msgstr "Un repositorio existente, preferiblemente privado. Sus demás archivos se quedan como están."
@@ -9671,6 +9675,7 @@ msgstr "Versión de la API de Azure OpenAI."
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/desktop-folder-upload.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/folder-attach-form.tsx
 #: src/components/clio/history-buttons.tsx
@@ -10653,10 +10658,10 @@ msgstr "No se puede iniciar"
 #: src/components/clio/connected-account-actions.tsx
 #: src/components/clio/connected-source-actions.tsx
 #: src/components/clio/context-compaction-controls.tsx
-#: src/components/clio/credential-location-row.tsx
 #: src/components/clio/date-time-field.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/desktop-window-lifecycle.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 #: src/components/clio/file-copy-dialog.tsx
 #: src/components/clio/host-path-picker.tsx
 #: src/components/clio/infrastructure-runtime-packages.tsx
@@ -13516,6 +13521,10 @@ msgstr "Confirmar"
 msgid "Confirm operation"
 msgstr "Confirmar operación"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Confirm passphrase"
+msgstr "Confirmar frase de contraseña"
+
 #: src/lib/application-destinations.ts
 msgid "Confirm that {agent} itself and the components it depends on are ready."
 msgstr "Confirma que {agentNameType, select, common {el agente} other {{agent}}} y los componentes de los que depende están listos."
@@ -15450,6 +15459,10 @@ msgstr "No se pudo reparar el entorno de paquetes de npm"
 msgid "Could not repair the Python packages environment"
 msgstr "No se pudo reparar el entorno de paquetes de Python"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Could not reset the encrypted vault."
+msgstr "No se pudo restablecer el almacén cifrado."
+
 #: src/components/clio/provider-component-status.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Could not restart {agent}"
@@ -15489,6 +15502,10 @@ msgstr "No se pudieron enviar los lotes de telemetría en espera."
 msgid "Could not send the follow-up."
 msgstr "No se pudo enviar el seguimiento."
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Could not set up the encrypted vault."
+msgstr "No se pudo configurar el almacén cifrado."
+
 #: src/components/clio/managed-service-context.tsx
 msgid "Could not size the context yet: {message}"
 msgstr "Aún no se pudo dimensionar el contexto: {message}"
@@ -15521,7 +15538,7 @@ msgstr "No se pudo cambiar. Ese agente no respondió."
 msgid "Could not trust source"
 msgstr "No se pudo confiar en la fuente"
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Could not unlock the credential vault."
 msgstr "No se pudo desbloquear la bóveda de credenciales."
 
@@ -15824,6 +15841,10 @@ msgstr "Crear recuerdos a partir de conversaciones"
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Create organization"
 msgstr "Crear organización"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Create passphrase"
+msgstr "Crear frase de contraseña"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Create plan"
@@ -18377,6 +18398,7 @@ msgstr "Activando {names}…"
 msgid "Enabling needs a newer agent service"
 msgstr "Para activarlo hace falta un servicio de agente más reciente"
 
+#: src/components/clio/settings-security.tsx
 #: src/lib/credential-location.ts
 msgid "Encrypted vault"
 msgstr "Bóveda cifrada"
@@ -18510,6 +18532,10 @@ msgstr "Introduce un número dentro del rango permitido."
 msgid "Enter a number."
 msgstr "Introduce un número."
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Enter a passphrase."
+msgstr "Introduce una frase de contraseña."
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Enter a path or pattern."
 msgstr "Introduce una ruta o patrón."
@@ -18559,7 +18585,7 @@ msgstr "Introduce al menos {minimum}."
 msgid "Enter Full Screen"
 msgstr "Entrar en pantalla completa"
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Enter passphrase"
 msgstr "Introducir frase de paso"
 
@@ -18627,11 +18653,11 @@ msgstr "Pulsa Enter para volver a conectar."
 msgid "Enter up to {maximum}."
 msgstr "Introduce hasta {maximum}."
 
-#: src/components/clio/credential-location-row.tsx
-msgid "Enter your vault passphrase to read and save credentials for this session."
-msgstr "Introduce la frase de paso de tu bóveda para leer y guardar credenciales en esta sesión."
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Enter your vault passphrase to read and save sign-ins for this session."
+msgstr "Introduce la frase de contraseña de tu almacén para leer y guardar los inicios de sesión en esta sesión."
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Enter your vault passphrase."
 msgstr "Introduce la frase de paso de tu bóveda."
 
@@ -20535,6 +20561,10 @@ msgstr "olvidando"
 #: src/components/clio/transcript-activity-summary.ts
 msgid "forgot from memory"
 msgstr "olvidó de la memoria"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Forgot passphrase?"
+msgstr "¿Olvidaste la frase de contraseña?"
 
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/study-tree.tsx
@@ -32621,6 +32651,14 @@ msgstr "Lista de piezas"
 msgid "Passed"
 msgstr "Superada"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Passphrase"
+msgstr "Frase de contraseña"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Passphrases do not match."
+msgstr "Las frases de contraseña no coinciden."
+
 #: src/components/clio/managed-service-target.tsx
 #: src/components/clio/sftp-authentication-fields.tsx
 msgid "Password"
@@ -34311,6 +34349,14 @@ msgstr "No se pudieron cargar los cambios propuestos."
 msgid "Proposes a plan and waits for you."
 msgstr "Propone un plan y te espera."
 
+#: src/components/clio/settings-security.tsx
+msgid "Protect saved sign-ins on this computer with a passphrase instead of storing them in a plain file."
+msgstr "Protege los inicios de sesión guardados en este equipo con una frase de contraseña en lugar de almacenarlos en un archivo sin cifrar."
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Protect saved sign-ins on this computer with a passphrase. Any sign-ins in the plain file will be moved into the vault."
+msgstr "Protege los inicios de sesión guardados en este equipo con una frase de contraseña. Los inicios de sesión del archivo sin cifrar se moverán al almacén."
+
 #: src/components/clio/settings-permissions-requests.tsx
 msgid "Protected action"
 msgstr "Acción protegida"
@@ -34981,6 +35027,10 @@ msgstr "Transcripción sin procesar"
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Raw values"
 msgstr "Valores sin procesar"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Re-enter passphrase"
+msgstr "Vuelve a introducir la frase de contraseña"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Reach {destination}"
@@ -37535,6 +37585,10 @@ msgstr "Restablecer dirección"
 msgid "Reset all to defaults"
 msgstr "Restablecer todo a los valores predeterminados"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Reset encrypted vault?"
+msgstr "¿Restablecer el almacén cifrado?"
+
 #: src/components/clio/session-rail-customize.tsx
 msgid "Reset layout"
 msgstr "Restablecer diseño"
@@ -37546,6 +37600,10 @@ msgstr "Restablecer valores predeterminados"
 #: src/components/clio/agent-composition-view.tsx
 msgid "Reset to setup"
 msgstr "Restablecer a la configuración"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Reset vault"
+msgstr "Restablecer almacén"
 
 #: src/components/clio/a2ui-mesh-viewport.tsx
 msgid "Reset view"
@@ -37574,6 +37632,14 @@ msgstr "se restablece en {rest} min"
 #: src/lib/fleet-usage.ts
 msgid "resets now"
 msgstr "se restablece ahora"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Resetting the vault deletes it and removes all saved sign-ins and API keys on this computer."
+msgstr "Al restablecer el almacén, se elimina junto con todos los inicios de sesión y claves de API guardados en este equipo."
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Resetting…"
+msgstr "Restableciendo…"
 
 #: src/components/clio/data-grid-table.tsx
 msgid "Resize {column}"
@@ -41422,6 +41488,10 @@ msgstr "Configurar proveedor"
 msgid "Set up runtime"
 msgstr "Configurar entorno de ejecución"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Set up vault"
+msgstr "Configurar almacén"
+
 #: src/components/clio/sandbox-acknowledgement.ts
 msgid "Set up, restart {agent} to activate"
 msgstr "Configurado; reinicia {agentNameType, select, common {el agente} other {{agent}}} para activarlo"
@@ -41477,6 +41547,10 @@ msgstr "Configurando la sesión"
 #: src/components/clio/local-setup-status.tsx
 msgid "Setting up tools"
 msgstr "Preparando las herramientas"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Setting up…"
+msgstr "Configurando…"
 
 #: src/components/clio/agent-library-row.tsx
 msgid "Setting…"
@@ -42577,8 +42651,16 @@ msgid "Sign-ins are kept in a locked passphrase-protected file instead of {store
 msgstr "Los inicios de sesión se guardan en un archivo bloqueado protegido con frase de acceso en lugar de {store}. Desbloquéalo para usar o guardar inicios de sesión en esta sesión, o cambia a {store} en Ajustes de seguridad."
 
 #: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a locked passphrase-protected file instead of {store}. Unlock it to use or save sign-ins for this session, or switch to {store}."
+msgstr "Los inicios de sesión se guardan en un archivo bloqueado protegido con frase de contraseña en lugar de {store}. Desbloquéalo para usar o guardar inicios de sesión en esta sesión, o cambia a {store}."
+
+#: src/components/clio/secret-store-posture-notice.tsx
 msgid "Sign-ins are kept in a locked passphrase-protected file instead of your system credential store. Unlock it to use or save sign-ins for this session, or switch to your system credential store in Security settings."
 msgstr "Los inicios de sesión se guardan en un archivo bloqueado protegido con frase de acceso en lugar del almacén de credenciales del sistema. Desbloquéalo para usar o guardar inicios de sesión en esta sesión, o cambia al almacén de credenciales del sistema en Ajustes de seguridad."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a locked passphrase-protected file instead of your system credential store. Unlock it to use or save sign-ins for this session, or switch to your system credential store."
+msgstr "Los inicios de sesión se guardan en un archivo bloqueado protegido con frase de contraseña en lugar del almacén de credenciales del sistema. Desbloquéalo para usar o guardar inicios de sesión en esta sesión, o cambia al almacén de credenciales del sistema."
 
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "Sign-ins are kept in a locked passphrase-protected file. Unlock it to use or save sign-ins for this session, or ask your administrator if you need a system credential store."
@@ -42601,6 +42683,10 @@ msgid "Sign-ins are kept in a passphrase-protected file on this computer, which 
 msgstr "Los inicios de sesión se guardan en un archivo protegido con frase de acceso en este equipo, que ofrece menos aislamiento que {store}. Cambia a {store} y mueve las credenciales guardadas en Ajustes de seguridad."
 
 #: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than {store}. Switch to {store} and move saved credentials."
+msgstr "Los inicios de sesión se guardan en un archivo protegido con frase de contraseña en este equipo, que ofrece menos aislamiento que {store}. Cambia a {store} y mueve las credenciales guardadas."
+
+#: src/components/clio/secret-store-posture-notice.tsx
 msgid "Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than a system credential store. Your organization manages credential storage here. Ask your administrator for changes."
 msgstr "Los inicios de sesión se guardan en un archivo protegido con frase de acceso en este equipo, que ofrece menos aislamiento que un almacén de credenciales del sistema. Tu organización gestiona el almacenamiento de credenciales aquí. Pide cambios a tu administrador."
 
@@ -42613,20 +42699,64 @@ msgid "Sign-ins are kept in a passphrase-protected file on this computer, which 
 msgstr "Los inicios de sesión se guardan en un archivo protegido con frase de acceso en este equipo, que ofrece menos aislamiento que el almacén de credenciales del sistema. Cambia al almacén de credenciales del sistema y mueve las credenciales guardadas en Ajustes de seguridad."
 
 #: src/components/clio/secret-store-posture-notice.tsx
-msgid "Sign-ins are kept only in memory and will be cleared when this session stops because {store} is not available here. Switch to an encrypted vault in Security settings, or ask your administrator to enable {store}."
-msgstr "Los inicios de sesión se guardan solo en memoria y se borrarán cuando termine esta sesión porque {store} no está disponible aquí. Cambia a una bóveda cifrada en Ajustes de seguridad o pide a tu administrador que active {store}."
+msgid "Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than your system credential store. Switch to your system credential store and move saved credentials."
+msgstr "Los inicios de sesión se guardan en un archivo protegido con frase de contraseña en este equipo, que ofrece menos aislamiento que el almacén de credenciales del sistema. Cambia al almacén de credenciales del sistema y mueve las credenciales guardadas."
 
 #: src/components/clio/secret-store-posture-notice.tsx
-msgid "Sign-ins are kept only in memory and will be cleared when this session stops because no system credential store is available here. Switch to an encrypted vault in Security settings, or ask your administrator to enable a system credential store."
-msgstr "Los inicios de sesión se guardan solo en memoria y se borrarán cuando termine esta sesión porque no hay ningún almacén de credenciales del sistema disponible aquí. Cambia a una bóveda cifrada en Ajustes de seguridad o pide a tu administrador que active un almacén de credenciales del sistema."
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops because {store} is not available here. Ask your administrator to enable {store}."
+msgstr "Los inicios de sesión se conservan solo en memoria y se borrarán al finalizar esta sesión porque {store} no está disponible aquí. Pide a tu administrador que habilite {store}."
 
 #: src/components/clio/secret-store-posture-notice.tsx
-msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Switch to an encrypted vault in Security settings, or use {store} to save sign-ins safely."
-msgstr "Los inicios de sesión se guardan solo en memoria y se borrarán cuando termine esta sesión. Cambia a una bóveda cifrada en Ajustes de seguridad o usa {store} para guardar los inicios de sesión de forma segura."
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops because {store} is not available here. Contact {email} to enable {store}."
+msgstr "Los inicios de sesión se conservan solo en memoria y se borrarán al finalizar esta sesión porque {store} no está disponible aquí. Ponte en contacto con {email} para habilitar {store}."
 
 #: src/components/clio/secret-store-posture-notice.tsx
-msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Switch to an encrypted vault in Security settings, or use your system credential store to save sign-ins safely."
-msgstr "Los inicios de sesión se guardan solo en memoria y se borrarán cuando termine esta sesión. Cambia a una bóveda cifrada en Ajustes de seguridad o usa el almacén de credenciales del sistema para guardar los inicios de sesión de forma segura."
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops because {store} is not available here. Switch to an encrypted vault, or ask your administrator to enable {store}."
+msgstr "Los inicios de sesión se conservan solo en memoria y se borrarán al finalizar esta sesión porque {store} no está disponible aquí. Cambia a un almacén cifrado o pide a tu administrador que habilite {store}."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops because {store} is not available here. Use an encrypted vault below, or ask your administrator to enable {store}."
+msgstr "Los inicios de sesión se conservan solo en memoria y se borrarán al finalizar esta sesión porque {store} no está disponible aquí. Usa un almacén cifrado a continuación o pide a tu administrador que habilite {store}."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops because no system credential store is available here. Ask your administrator to enable a system credential store."
+msgstr "Los inicios de sesión se conservan solo en memoria y se borrarán al finalizar esta sesión porque no hay ningún almacén de credenciales del sistema disponible aquí. Pide a tu administrador que habilite un almacén de credenciales del sistema."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops because no system credential store is available here. Contact {email} to enable a system credential store."
+msgstr "Los inicios de sesión se conservan solo en memoria y se borrarán al finalizar esta sesión porque no hay ningún almacén de credenciales del sistema disponible aquí. Ponte en contacto con {email} para habilitar un almacén de credenciales del sistema."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops because no system credential store is available here. Switch to an encrypted vault, or ask your administrator to enable a system credential store."
+msgstr "Los inicios de sesión se conservan solo en memoria y se borrarán al finalizar esta sesión porque no hay ningún almacén de credenciales del sistema disponible aquí. Cambia a un almacén cifrado o pide a tu administrador que habilite un almacén de credenciales del sistema."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops because no system credential store is available here. Use an encrypted vault below, or ask your administrator to enable a system credential store."
+msgstr "Los inicios de sesión se conservan solo en memoria y se borrarán al finalizar esta sesión porque no hay ningún almacén de credenciales del sistema disponible aquí. Usa un almacén cifrado a continuación o pide a tu administrador que habilite un almacén de credenciales del sistema."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Switch to an encrypted vault, or use {store} to save sign-ins safely."
+msgstr "Los inicios de sesión se conservan solo en memoria y se borrarán al finalizar esta sesión. Cambia a un almacén cifrado o usa {store} para guardar los inicios de sesión de forma segura."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Switch to an encrypted vault, or use your system credential store to save sign-ins safely."
+msgstr "Los inicios de sesión se conservan solo en memoria y se borrarán al finalizar esta sesión. Cambia a un almacén cifrado o usa el almacén de credenciales del sistema para guardar los inicios de sesión de forma segura."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Use {store} to save sign-ins safely."
+msgstr "Los inicios de sesión se conservan solo en memoria y se borrarán al finalizar esta sesión. Usa {store} para guardar los inicios de sesión de forma segura."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Use an encrypted vault below, or use {store} to save sign-ins safely."
+msgstr "Los inicios de sesión se conservan solo en memoria y se borrarán al finalizar esta sesión. Usa un almacén cifrado a continuación o usa {store} para guardar los inicios de sesión de forma segura."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Use an encrypted vault below, or use your system credential store to save sign-ins safely."
+msgstr "Los inicios de sesión se conservan solo en memoria y se borrarán al finalizar esta sesión. Usa un almacén cifrado a continuación o usa el almacén de credenciales del sistema para guardar los inicios de sesión de forma segura."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Use your system credential store to save sign-ins safely."
+msgstr "Los inicios de sesión se conservan solo en memoria y se borrarán al finalizar esta sesión. Usa el almacén de credenciales del sistema para guardar los inicios de sesión de forma segura."
 
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Your organization manages credential storage here. Ask your administrator for changes."
@@ -42641,20 +42771,60 @@ msgid "Sign-ins are kept only in memory for this session"
 msgstr "Los inicios de sesión se mantienen solo en memoria para esta sesión"
 
 #: src/components/clio/secret-store-posture-notice.tsx
-msgid "Sign-ins are saved in a plain file that other programs on your account could read because {store} is not available here. Switch to an encrypted vault in Security settings, or ask your administrator to enable {store}."
-msgstr "Los inicios de sesión se guardan en un archivo sin cifrar que otros programas de tu cuenta podrían leer porque {store} no está disponible aquí. Cambia a una bóveda cifrada en Ajustes de seguridad o pide a tu administrador que active {store}."
+msgid "Sign-ins are saved in a plain file that other programs on your account could read because {store} is not available here. Ask your administrator to enable {store}."
+msgstr "Los inicios de sesión se guardan en un archivo sin cifrar que otros programas de tu cuenta podrían leer porque {store} no está disponible aquí. Pide a tu administrador que habilite {store}."
 
 #: src/components/clio/secret-store-posture-notice.tsx
-msgid "Sign-ins are saved in a plain file that other programs on your account could read because no system credential store is available here. Switch to an encrypted vault in Security settings, or ask your administrator to enable a system credential store."
-msgstr "Los inicios de sesión se guardan en un archivo sin cifrar que otros programas de tu cuenta podrían leer porque no hay ningún almacén de credenciales del sistema disponible aquí. Cambia a una bóveda cifrada en Ajustes de seguridad o pide a tu administrador que active un almacén de credenciales del sistema."
+msgid "Sign-ins are saved in a plain file that other programs on your account could read because {store} is not available here. Contact {email} to enable {store}."
+msgstr "Los inicios de sesión se guardan en un archivo sin cifrar que otros programas de tu cuenta podrían leer porque {store} no está disponible aquí. Ponte en contacto con {email} para habilitar {store}."
 
 #: src/components/clio/secret-store-posture-notice.tsx
-msgid "Sign-ins are saved in a plain file that other programs on your account could read. Switch to an encrypted vault in Security settings, or use {store} instead."
-msgstr "Los inicios de sesión se guardan en un archivo sin cifrar que otros programas de tu cuenta podrían leer. Cambia a una bóveda cifrada en Ajustes de seguridad o usa {store} en su lugar."
+msgid "Sign-ins are saved in a plain file that other programs on your account could read because {store} is not available here. Switch to an encrypted vault, or ask your administrator to enable {store}."
+msgstr "Los inicios de sesión se guardan en un archivo sin cifrar que otros programas de tu cuenta podrían leer porque {store} no está disponible aquí. Cambia a un almacén cifrado o pide a tu administrador que habilite {store}."
 
 #: src/components/clio/secret-store-posture-notice.tsx
-msgid "Sign-ins are saved in a plain file that other programs on your account could read. Switch to an encrypted vault in Security settings, or use your system credential store instead."
-msgstr "Los inicios de sesión se guardan en un archivo sin cifrar que otros programas de tu cuenta podrían leer. Cambia a una bóveda cifrada en Ajustes de seguridad o usa el almacén de credenciales del sistema en su lugar."
+msgid "Sign-ins are saved in a plain file that other programs on your account could read because {store} is not available here. Use an encrypted vault below, or ask your administrator to enable {store}."
+msgstr "Los inicios de sesión se guardan en un archivo sin cifrar que otros programas de tu cuenta podrían leer porque {store} no está disponible aquí. Usa un almacén cifrado a continuación o pide a tu administrador que habilite {store}."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read because no system credential store is available here. Ask your administrator to enable a system credential store."
+msgstr "Los inicios de sesión se guardan en un archivo sin cifrar que otros programas de tu cuenta podrían leer porque no hay ningún almacén de credenciales del sistema disponible aquí. Pide a tu administrador que habilite un almacén de credenciales del sistema."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read because no system credential store is available here. Contact {email} to enable a system credential store."
+msgstr "Los inicios de sesión se guardan en un archivo sin cifrar que otros programas de tu cuenta podrían leer porque no hay ningún almacén de credenciales del sistema disponible aquí. Ponte en contacto con {email} para habilitar un almacén de credenciales del sistema."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read because no system credential store is available here. Switch to an encrypted vault, or ask your administrator to enable a system credential store."
+msgstr "Los inicios de sesión se guardan en un archivo sin cifrar que otros programas de tu cuenta podrían leer porque no hay ningún almacén de credenciales del sistema disponible aquí. Cambia a un almacén cifrado o pide a tu administrador que habilite un almacén de credenciales del sistema."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read because no system credential store is available here. Use an encrypted vault below, or ask your administrator to enable a system credential store."
+msgstr "Los inicios de sesión se guardan en un archivo sin cifrar que otros programas de tu cuenta podrían leer porque no hay ningún almacén de credenciales del sistema disponible aquí. Usa un almacén cifrado a continuación o pide a tu administrador que habilite un almacén de credenciales del sistema."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read. Switch to an encrypted vault, or use {store} instead."
+msgstr "Los inicios de sesión se guardan en un archivo sin cifrar que otros programas de tu cuenta podrían leer. Cambia a un almacén cifrado o usa {store} en su lugar."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read. Switch to an encrypted vault, or use your system credential store instead."
+msgstr "Los inicios de sesión se guardan en un archivo sin cifrar que otros programas de tu cuenta podrían leer. Cambia a un almacén cifrado o usa el almacén de credenciales del sistema en su lugar."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read. Use {store} instead, or ask your administrator to change how sign-ins are stored."
+msgstr "Los inicios de sesión se guardan en un archivo sin cifrar que otros programas de tu cuenta podrían leer. Usa {store} en su lugar o pide a tu administrador que cambie cómo se almacenan los inicios de sesión."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read. Use an encrypted vault below, or use {store} instead."
+msgstr "Los inicios de sesión se guardan en un archivo sin cifrar que otros programas de tu cuenta podrían leer. Usa un almacén cifrado a continuación o usa {store} en su lugar."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read. Use an encrypted vault below, or use your system credential store instead."
+msgstr "Los inicios de sesión se guardan en un archivo sin cifrar que otros programas de tu cuenta podrían leer. Usa un almacén cifrado a continuación o usa el almacén de credenciales del sistema en su lugar."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read. Use your system credential store instead, or ask your administrator to change how sign-ins are stored."
+msgstr "Los inicios de sesión se guardan en un archivo sin cifrar que otros programas de tu cuenta podrían leer. Usa el almacén de credenciales del sistema en su lugar o pide a tu administrador que cambie cómo se almacenan los inicios de sesión."
 
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "Sign-ins are saved in a plain file that other programs on your account could read. Your organization manages credential storage on this computer. Ask your administrator to change how sign-ins are stored."
@@ -45305,7 +45475,7 @@ msgstr "Esa carpeta no existe en el host del agente."
 msgid "That looks like a command rather than a URL."
 msgstr "Esto parece un comando en lugar de una URL."
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "That passphrase did not unlock the vault. Check it and try again."
 msgstr "Esa frase de paso no desbloqueó la bóveda. Compruébala e inténtalo de nuevo."
 
@@ -50216,7 +50386,7 @@ msgstr "Desvincular"
 msgid "Unlock"
 msgstr "Desbloquear"
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Unlock credential vault"
 msgstr "Desbloquear bóveda de credenciales"
 
@@ -50228,11 +50398,11 @@ msgstr "Desbloquea la bóveda de credenciales antes de migrar las credenciales g
 msgid "Unlock the encrypted vault to read or save credentials."
 msgstr "Desbloquea la bóveda cifrada para leer o guardar credenciales."
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Unlock vault"
 msgstr "Desbloquear bóveda"
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Unlocking…"
 msgstr "Desbloqueando…"
 
@@ -50914,6 +51084,12 @@ msgstr "Usa un ZIP de menos de 2 MiB o añade su repositorio"
 msgid "Use account memory"
 msgstr "Usar la memoria de la cuenta"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+#: src/components/clio/secret-store-posture-notice.tsx
+#: src/components/clio/settings-security.tsx
+msgid "Use an encrypted vault"
+msgstr "Usar un almacén cifrado"
+
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Use an http:// or https:// address."
 msgstr "Usa una dirección http:// o https://."
@@ -51310,7 +51486,7 @@ msgstr "Bóveda o carpeta dentro de ella"
 msgid "Vault or notes folder"
 msgstr "Bóveda o carpeta de notas"
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Vault passphrase"
 msgstr "Frase de paso de la bóveda"
 
@@ -53228,6 +53404,14 @@ msgstr "Enviaste un mensaje nuevo en lugar de elegir. {unused}"
 msgid "You stopped this run"
 msgstr "Detuviste esta ejecución"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "You will need this passphrase after each restart. {product} cannot recover it if you forget it."
+msgstr "Necesitarás esta frase de contraseña después de cada reinicio. {product} no puede recuperarla si la olvidas."
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "You will need to sign in again to your accounts, providers, and tools. This cannot be undone."
+msgstr "Tendrás que volver a iniciar sesión en tus cuentas, proveedores y herramientas. Esta acción no se puede deshacer."
+
 #: src/lib/provider-availability.ts
 msgid "Your {providerLabel} API key was rejected."
 msgstr "Tu clave de API de {providerLabel} fue rechazada."
@@ -53383,7 +53567,11 @@ msgstr "URL del recopilador OpenTelemetry (OTLP) o Hub de tu organización (clav
 msgid "Your organization's policy blocks reading credentials from environment variables."
 msgstr "La política de tu organización bloquea la lectura de credenciales desde variables de entorno."
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Your organization's policy blocks resetting the encrypted vault on this device."
+msgstr "La política de tu organización bloquea el restablecimiento del almacén cifrado en este dispositivo."
+
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Your organization's policy blocks unlocking the encrypted vault on this device."
 msgstr "La política de tu organización bloquea el desbloqueo de la bóveda cifrada en este dispositivo."
 
