@@ -19,9 +19,14 @@ export const basePorts = {
 function portOpen(port) {
   return new Promise((resolve) => {
     const socket = createConnection({ host: '127.0.0.1', port });
+    socket.setTimeout(250);
     socket.once('connect', () => {
       socket.destroy();
       resolve(true);
+    });
+    socket.once('timeout', () => {
+      socket.destroy();
+      resolve(false);
     });
     socket.once('error', () => resolve(false));
   });
@@ -42,12 +47,21 @@ async function waitForPort(port, label, child, timeoutMs = 60_000) {
  * Start the stack; returns endpoints, child pids and a stop function.
  * `portOffset` shifts every default port so two harnesses can run at once.
  */
-export async function startStack({ quiet = true, portOffset = 0, fixedClock } = {}) {
+export async function startStack({
+  quiet = true,
+  portOffset = 0,
+  fixedClock,
+  distDir,
+  useProxy = true,
+} = {}) {
   const ports = Object.fromEntries(
-    Object.entries(basePorts).map(([name, port]) => [name, port + portOffset]),
+    Object.entries(basePorts)
+      .filter(([name]) => useProxy || name !== 'proxy')
+      .map(([name, port]) => [name, port + portOffset]),
   );
-  if (!existsSync(join(webRoot, 'dist', 'index.html'))) {
-    throw new Error('web/dist is missing. Run `pnpm build` first (or pass --build).');
+  const resolvedDist = distDir ?? join(webRoot, 'dist');
+  if (!existsSync(join(resolvedDist, 'index.html'))) {
+    throw new Error(`${resolvedDist} is missing index.html. Build first or pass --dist.`);
   }
   for (const [name, port] of Object.entries(ports)) {
     if (await portOpen(port)) {
@@ -91,12 +105,15 @@ export async function startStack({ quiet = true, portOffset = 0, fixedClock } = 
       CLIO_FIXTURE_PORT: String(ports.fixture),
     });
     await waitForPort(ports.fixture, 'fixture server', fixture);
-    const proxy = launch('scale overlay', process.execPath, [...clock, 'perf/scale-fixture.mjs'], {
-      ...clockEnv,
-      CLIO_FIXTURE_PORT: String(ports.fixture),
-      CLIO_PERF_PROXY_PORT: String(ports.proxy),
-    });
-    await waitForPort(ports.proxy, 'scale overlay', proxy);
+    let proxy;
+    if (useProxy) {
+      proxy = launch('scale overlay', process.execPath, [...clock, 'perf/scale-fixture.mjs'], {
+        ...clockEnv,
+        CLIO_FIXTURE_PORT: String(ports.fixture),
+        CLIO_PERF_PROXY_PORT: String(ports.proxy),
+      });
+      await waitForPort(ports.proxy, 'scale overlay', proxy);
+    }
     const vite = join(webRoot, 'node_modules', 'vite', 'bin', 'vite.js');
     const preview = launch('vite preview', process.execPath, [
       vite,
@@ -106,13 +123,19 @@ export async function startStack({ quiet = true, portOffset = 0, fixedClock } = 
       '--port',
       String(ports.preview),
       '--strictPort',
+      ...(distDir ? ['--outDir', resolvedDist] : []),
     ]);
     await waitForPort(ports.preview, 'vite preview', preview);
+    const fixtureEndpoint = `http://127.0.0.1:${ports.fixture}`;
     return {
-      endpoint: `http://127.0.0.1:${ports.proxy}`,
-      fixtureEndpoint: `http://127.0.0.1:${ports.fixture}`,
+      endpoint: useProxy ? `http://127.0.0.1:${ports.proxy}` : fixtureEndpoint,
+      fixtureEndpoint,
       baseURL: `http://127.0.0.1:${ports.preview}`,
-      pids: { fixture: fixture.pid, proxy: proxy.pid, preview: preview.pid },
+      pids: {
+        fixture: fixture.pid,
+        ...(proxy ? { proxy: proxy.pid } : {}),
+        preview: preview.pid,
+      },
       stop,
     };
   } catch (error) {
@@ -125,6 +148,7 @@ export async function startStack({ quiet = true, portOffset = 0, fixedClock } = 
 export async function applyScenario(stack, scenario = {}) {
   const reset = await fetch(`${stack.fixtureEndpoint}/__test/reset`, { method: 'POST' });
   if (!reset.ok) throw new Error(`fixture reset failed: ${reset.status}`);
+  if (stack.endpoint === stack.fixtureEndpoint) return scenario;
   const response = await fetch(`${stack.endpoint}/__perf/scenario`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

@@ -23,6 +23,12 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   webServer: [
+    // The pinned agent predates Code. Only code-surface uses this separate endpoint.
+    {
+      command: 'node e2e/fixture-server.mjs',
+      port: Number(process.env.CLIO_FIXTURE_PORT ?? 18799),
+      reuseExistingServer: false,
+    },
     {
       command: 'node e2e/real-stack.mjs',
       url: REAL_STACK.readyUrl,

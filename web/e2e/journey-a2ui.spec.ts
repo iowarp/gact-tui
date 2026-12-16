@@ -149,12 +149,9 @@ test('an MCP App view closes and reopens through the agent', async ({ page, requ
   await expect(log.getByText('The timeline is open.')).toHaveCount(2, { timeout: 90_000 });
   await expect(views).toHaveCount(1);
 
-  const closedLookup = page.waitForResponse((response) =>
-    response
-      .url()
-      .startsWith(
-        `${agentUrl}/v1/sessions/${conversation.sessionId}/mcp-apps/${encodeURIComponent(firstApp!)}/closed?data_ref=`,
-      ),
+  const closedUrl = `${agentUrl}/v1/sessions/${conversation.sessionId}/mcp-apps/${encodeURIComponent(firstApp!)}/closed?data_ref=`;
+  const closedLookup = page.waitForResponse(
+    (response) => response.request().method() === 'GET' && response.url().startsWith(closedUrl),
   );
   await page.reload();
   const firstTurn = log.getByRole('group', { name: /^Activity:/u }).first();
@@ -162,8 +159,7 @@ test('an MCP App view closes and reopens through the agent', async ({ page, requ
     .getByRole('button', { name: /^Expand /u })
     .first()
     .click();
-  const lookup = await closedLookup;
-  expect(lookup.status(), await lookup.text()).toBe(200);
+  expect((await closedLookup).status()).toBe(200);
   // The agent kept the closed view's record: the card says why it closed, and the
   // person restarts it from a drafted request the agent answers with a new live view.
   const closedCard = firstTurn.locator('[data-closed-view-reason]');

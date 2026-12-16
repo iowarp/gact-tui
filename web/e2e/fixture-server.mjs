@@ -29,6 +29,7 @@ import {
 } from './a2ui-data-demo-fixture.mjs';
 import { makeGalleryTerrainGlb } from './gallery-terrain.mjs';
 import { createBranchArtifactFixture } from './branch-artifact-fixture.mjs';
+import { createCodeFixture } from './code-fixture.mjs';
 import { createConversationFamilyFixture } from './conversation-family-fixture.mjs';
 import { createInfrastructureFixture } from './infrastructure-fixture.mjs';
 import { createScienceViewsFixture } from './science-fixture.mjs';
@@ -1738,6 +1739,13 @@ const branchArtifacts = createBranchArtifactFixture({
 
 const conversationFamily = createConversationFamilyFixture({ session, workspaceId, sendJson });
 const sessionSummary = createSessionSummaryFixture({ sendJson, sessionId, workspaceId });
+const codeFixture = createCodeFixture({
+  sendJson,
+  readJson,
+  commonHeaders,
+  workspaceId,
+  agentSessionId: sessionId,
+});
 const scienceViews = createScienceViewsFixture({
   sendJson,
   commonHeaders,
@@ -2697,6 +2705,7 @@ const server = createServer(async (request, response) => {
   }
   if (request.method === 'POST' && url.pathname === '/__test/reset') {
     sessionSummary.reset();
+    codeFixture.reset();
     scienceViews.reset();
     settingsFixture.reset();
     searchSettings = structuredClone(initialSearchSettings);
@@ -2773,6 +2782,7 @@ const server = createServer(async (request, response) => {
   if (await branchArtifacts.handle(request, response, url)) return;
   if (await conversationFamily.handle(request, response, url)) return;
   if (await sessionSummary.handle(request, response, url)) return;
+  if (await codeFixture.handle(request, response, url)) return;
   if (await scienceViews.handle(request, response, url)) return;
   if (request.method === 'POST' && url.pathname === '/__test/session-failure-demo') {
     session.state = 'failed';
@@ -3505,6 +3515,7 @@ const server = createServer(async (request, response) => {
       ...(decisionCardsDemo ? [decisionChildSession(session, decisionChildSessionId)] : []),
       ...branchArtifacts.sessions(),
       ...conversationFamily.sessions(),
+      ...codeFixture.sessions(),
     ];
     const byId = new Map(all.map((row) => [row.id, row]));
     const rootOf = (id) => {
@@ -4512,6 +4523,14 @@ const server = createServer(async (request, response) => {
     sendJson(response, { session_id: sessionId, open_children: [] });
     return;
   }
+  // The fixture runs no foreground scripts, so sending them to the background moves none.
+  if (
+    request.method === 'POST' &&
+    url.pathname === `/v1/sessions/${sessionId}/scripts/foreground/background`
+  ) {
+    sendJson(response, { moved: 0 });
+    return;
+  }
   // A run card's selected step reads its input from the task index; the fixture has no runs.
   if (request.method === 'GET' && url.pathname === `/v1/sessions/${sessionId}/tasks/query`) {
     sendJson(response, { tasks: [], total: 0, cursor: null, revision: 0 });
@@ -4520,6 +4539,10 @@ const server = createServer(async (request, response) => {
 
   if (scienceViews.fallback(request, response, url)) return;
   sendJson(response, { error: 'not_found', path: url.pathname }, 404);
+});
+
+server.on('upgrade', (request, socket) => {
+  if (!codeFixture.upgrade(request, socket)) socket.destroy();
 });
 
 const host = process.env['CLIO_FIXTURE_HOST'] ?? '127.0.0.1';
