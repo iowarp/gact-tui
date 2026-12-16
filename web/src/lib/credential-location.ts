@@ -135,22 +135,27 @@ export function postureToCredentialLocation(posture: SecretStorePosture): Creden
   };
 }
 
+/** True whenever the active credential store is not an unlocked operating-system store. */
+export function isNonOsSecretStore(posture: SecretStorePosture | undefined): boolean {
+  if (!posture) return false;
+  return posture.locked || posture.active_backend !== 'os_keyring';
+}
+
 /** Semantic tone for the shared `StatusIndicator` (never color alone). */
 export function credentialLocationTone(
   location: CredentialLocationInfo,
   options?: { authenticated?: boolean },
 ): StatusTone {
-  if (location.backend === 'policy_blocked') return 'error';
+  if (location.backend === 'policy_blocked' || location.backend === 'owner_file') return 'error';
   if (location.locked) return 'warning';
   if (options?.authenticated === false) return 'idle';
   switch (location.backend) {
     case 'os_keyring':
-    case 'encrypted_file':
       return 'success';
     case 'environment':
     case 'external_cli':
       return 'info';
-    case 'owner_file':
+    case 'encrypted_file':
     case 'memory':
       return 'warning';
   }
@@ -180,13 +185,32 @@ export function formatSecretStoreDetail(
     return t`Your organization's policy requires a system credential store, and none is available here.`;
   }
 
+  if (
+    trimmed.startsWith('rejected_keyring_backend:') ||
+    trimmed.startsWith('keyring_import_failed:') ||
+    trimmed.startsWith('unsupported_platform:') ||
+    trimmed.startsWith('os_keyring_requested_unavailable:')
+  ) {
+    return t`No system credential store is available on this machine.`;
+  }
+
+  if (
+    trimmed.startsWith('linux_secret_service_unavailable:') ||
+    trimmed.startsWith('linux_secretstorage_missing:')
+  ) {
+    return t`The desktop secret service is not reachable in this session.`;
+  }
+
   switch (trimmed) {
     case 'os_keyring_unavailable':
       return t`No system credential store is available on this machine.`;
     case 'linux_dbus_unavailable':
+    case 'linux_kwallet_headless':
       return t`The desktop secret service is not reachable in this session.`;
     case 'linux_keyring_locked':
+    case 'linux_keyring_locked_headless':
       return t`The desktop keyring is locked. Unlock it to store credentials.`;
+    case 'existing_encrypted_vault':
     case 'configured_encrypted_file':
       return t`Configured to use a passphrase-protected encrypted vault.`;
     case 'configured_owner_file':

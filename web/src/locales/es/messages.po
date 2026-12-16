@@ -5990,6 +5990,10 @@ msgstr "Un vínculo lee los originales cuando {agentNameType, select, common {el
 msgid "a live check"
 msgstr "una comprobación en vivo"
 
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "A local vault file offers less protection than your operating system's credential store, and saved accounts and API keys cannot be read or saved until you unlock it."
+msgstr "Un archivo de bóveda local ofrece menos protección que el almacén de credenciales de tu sistema operativo, y las cuentas y claves de API guardadas no se pueden leer ni guardar hasta que la desbloquees."
+
 #: src/components/clio/session-behavior-options.ts
 msgid "A long, sourced investigation."
 msgstr "Una investigación extensa y con fuentes."
@@ -6303,6 +6307,10 @@ msgstr "Acerca de la verificación de atención"
 msgid "About authentication"
 msgstr "Acerca de la autenticación"
 
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "About blocked sign-in storage"
+msgstr "Acerca del almacenamiento de inicios de sesión bloqueado"
+
 #: src/components/clio/sftp-authentication-fields.tsx
 msgid "About browser SFTP authentication"
 msgstr "Acerca de la autenticación SFTP en el navegador"
@@ -6351,6 +6359,10 @@ msgstr "Acerca del trabajo delegado"
 msgid "About desktop folder transfers"
 msgstr "Acerca de las transferencias de carpetas del equipo"
 
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "About encrypted file storage"
+msgstr "Acerca del almacenamiento en archivo cifrado"
+
 #: src/components/clio/ndp-source-picker.tsx
 msgid "About endpoints and streams"
 msgstr "Acerca de las direcciones y los flujos de datos"
@@ -6374,6 +6386,10 @@ msgstr "Acerca de la atención en imágenes"
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "About Instructions"
 msgstr "Acerca de las instrucciones"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "About memory-only sign-in storage"
+msgstr "Acerca del almacenamiento de inicios de sesión solo en memoria"
 
 #: src/components/clio/model-acquisition.tsx
 msgid "About model destination"
@@ -6451,6 +6467,10 @@ msgstr "Acerca de la identidad en la telemetría"
 msgid "About telemetry receiver"
 msgstr "Acerca del receptor de telemetría"
 
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "About the locked sign-in vault"
+msgstr "Acerca de la bóveda de inicios de sesión bloqueada"
+
 #: src/components/clio/globus-receiving-storage.tsx
 msgid "About the receiving folder"
 msgstr "Acerca de la carpeta receptora"
@@ -6470,6 +6490,10 @@ msgstr "Acerca de este grupo"
 #: src/components/clio/source-sftp-target.tsx
 msgid "About this SFTP connection"
 msgstr "Acerca de esta conexión SFTP"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "About unencrypted file storage"
+msgstr "Acerca del almacenamiento en archivo sin cifrar"
 
 #: src/components/clio/attention-mode-banner.tsx
 msgid "About unmapped attention content"
@@ -8218,6 +8242,10 @@ msgstr "Una exportación mantiene cada memoria donde se guardó."
 #: src/components/clio/managed-service-gpus.ts
 msgid "An instance named {name} already exists."
 msgstr "Ya existe una instancia llamada {name}."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "An organization setting blocks sign-in storage"
+msgstr "Un ajuste de la organización bloquea el almacenamiento de inicios de sesión"
 
 #: src/components/clio/settings-plugins.tsx
 msgid "An update changes parts that run here. The installed version keeps running until you trust it."
@@ -15895,7 +15923,6 @@ msgid "Creation log"
 msgstr "Registro de creación"
 
 #: src/components/clio/relay-settings.tsx
-#: src/components/clio/settings-data-sources.tsx
 #: src/components/clio/settings-providers.tsx
 #: src/components/clio/settings-security.tsx
 #: src/lib/health-integration-title.ts
@@ -29426,9 +29453,21 @@ msgstr "No se pudo iniciar ninguna terminal compatible."
 msgid "No supporting-component details were reported."
 msgstr "No se informaron detalles de los componentes de soporte."
 
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "No system credential store is active, so saved accounts and API keys are kept in a passphrase-protected file on this computer, which is less protected from other software on your account. Enable Windows Credential Manager, macOS Keychain, or Linux Secret Service, then move saved credentials in Security settings."
+msgstr "No hay un almacén de credenciales del sistema activo, por lo que las cuentas y claves de API guardadas se mantienen en un archivo protegido con frase de paso en este equipo, menos protegido frente a otro software de tu cuenta. Activa el Administrador de credenciales de Windows, Llavero de macOS o Linux Secret Service y luego mueve las credenciales guardadas en Ajustes de seguridad."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "No system credential store is active, so saved accounts and API keys will be cleared when this session stops. Enable your system credential store in Security settings to save sign-ins safely."
+msgstr "No hay un almacén de credenciales del sistema activo, por lo que las cuentas y claves de API guardadas se borrarán cuando termine esta sesión. Activa el almacén de credenciales del sistema en Ajustes de seguridad para guardar tus inicios de sesión de forma segura."
+
 #: src/lib/credential-location.ts
 msgid "No system credential store is available on this machine."
 msgstr "No hay un almacén de credenciales del sistema disponible en este equipo."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "No system credential store is available, so saved accounts and API keys are kept in a plain file that other programs on your account could read. Enable Windows Credential Manager, macOS Keychain, or Linux Secret Service, or switch to an encrypted vault in Security settings."
+msgstr "No hay un almacén de credenciales del sistema disponible, por lo que las cuentas y claves de API guardadas se mantienen en un archivo sin cifrar que otros programas de tu cuenta podrían leer. Activa el Administrador de credenciales de Windows, Llavero de macOS o Linux Secret Service, o cambia a una bóveda cifrada en Ajustes de seguridad."
 
 #: src/components/clio/github-revision-picker.tsx
 msgid "No tags found."
@@ -40463,6 +40502,10 @@ msgstr "El almacenamiento seguro de credenciales no está disponible."
 msgid "Security"
 msgstr "Seguridad"
 
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Security settings"
+msgstr "Ajustes de seguridad"
+
 #: src/components/clio/flow-step-details.tsx
 msgid "See {name}'s conversation"
 msgstr "Ver la conversación de {name}"
@@ -42531,6 +42574,22 @@ msgstr "tokens de inicio de sesión y claves de API"
 msgid "Sign-in tokens, provider API keys, and connected service credentials use this store."
 msgstr "Los tokens de inicio de sesión, claves de API de proveedores y credenciales de servicios conectados usan este almacén."
 
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a passphrase-protected file instead of your system credential store, and the vault is locked. Unlock it to use or save sign-ins for this session, or enable your system credential store in Security settings."
+msgstr "Los inicios de sesión se guardan en un archivo protegido con frase de paso en lugar del almacén de credenciales del sistema, y la bóveda está bloqueada. Desbloquéala para usar o guardar inicios de sesión en esta sesión, o activa el almacén de credenciales del sistema en Ajustes de seguridad."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory for this session"
+msgstr "Los inicios de sesión se mantienen solo en memoria para esta sesión"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in an encrypted file instead of your system credential store"
+msgstr "Los inicios de sesión se guardan en un archivo cifrado en lugar del almacén de credenciales del sistema"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in an unencrypted file"
+msgstr "Los inicios de sesión se guardan en un archivo sin cifrar"
+
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/connector-need-rows.tsx
@@ -44037,6 +44096,14 @@ msgstr "Almacenamiento en {hostLabel}"
 #: src/components/clio/settings-security.tsx
 msgid "Storage policy"
 msgstr "Política de almacenamiento"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Storage policy: {policy} (managed by your organization)."
+msgstr "Política de almacenamiento: {policy} (administrada por tu organización)."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Storage policy: {policy}."
+msgstr "Política de almacenamiento: {policy}."
 
 #: src/components/clio/host-storage-settings.tsx
 #: src/components/clio/model-storage-locations.tsx
@@ -50055,6 +50122,7 @@ msgid "Unlink"
 msgstr "Desvincular"
 
 #: src/components/clio/credential-location-row.tsx
+#: src/components/clio/secret-store-posture-notice.tsx
 msgid "Unlock"
 msgstr "Desbloquear"
 
@@ -53193,6 +53261,14 @@ msgstr "Tu mensaje no se guardó."
 msgid "Your newly deployed remote agent now appears in the agents list as Connected—ready to run tools directly on the remote host."
 msgstr "Tu agente remoto recién desplegado aparece en la lista de agentes como Conectado, listo para ejecutar herramientas en el equipo remoto."
 
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Your operating system's credential store isolates sign-ins better than a local file on disk."
+msgstr "El almacén de credenciales de tu sistema operativo aísla los inicios de sesión mejor que un archivo local en el disco."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Your operating system's credential store protects sign-ins with system-managed encryption and access checks, while a plain file stays readable on disk."
+msgstr "El almacén de credenciales de tu sistema operativo protege los inicios de sesión con cifrado y controles de acceso administrados por el sistema, mientras que un archivo sin cifrar permanece legible en el disco."
+
 #: src/components/clio/policy-display-labels.ts
 msgid "your organization"
 msgstr "su organización"
@@ -53228,6 +53304,14 @@ msgstr "La política de tu organización prohíbe recurrir a archivos de credenc
 #: src/lib/credential-location.ts
 msgid "Your organization's policy requires a system credential store, and none is available here."
 msgstr "La política de tu organización exige un almacén de credenciales del sistema y no hay ninguno disponible aquí."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Your organization's policy requires a system credential store, and none is available on this computer. Ask your IT team to enable a system credential store or update this policy."
+msgstr "La política de tu organización exige un almacén de credenciales del sistema y no hay ninguno disponible en este equipo. Pide a tu equipo de TI que active un almacén de credenciales del sistema o actualice esta política."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Your organization's policy requires a system credential store, and none is available on this computer. Contact {email} to enable a system credential store or update this policy."
+msgstr "La política de tu organización exige un almacén de credenciales del sistema y no hay ninguno disponible en este equipo. Contacta a {email} para activar un almacén de credenciales del sistema o actualizar esta política."
 
 #: src/lib/credential-location.ts
 msgid "Your organization's security policy blocks storing credentials with the available options on this device."
@@ -53280,6 +53364,10 @@ msgstr "Tu inicio de sesión se guarda en este {agentNameType, select, common {a
 #: src/routes/mcp-oauth-return.tsx
 msgid "Your sign-in return was sent to the window that opened it. {agent} will check the connection there."
 msgstr "El retorno de tu inicio de sesión se envió a la ventana que lo abrió. {agentNameType, select, common {El agente} other {{agent}}} comprobará la conexión allí."
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Your sign-in vault is locked"
+msgstr "Tu bóveda de inicios de sesión está bloqueada"
 
 #: src/components/clio/settings-web-search.tsx
 msgid "Your site's search service, always tried first"

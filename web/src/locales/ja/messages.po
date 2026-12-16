@@ -5990,6 +5990,10 @@ msgstr "リンクは、{agent}が必要とするときに元のファイルを�
 msgid "a live check"
 msgstr "ライブチェック"
 
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "A local vault file offers less protection than your operating system's credential store, and saved accounts and API keys cannot be read or saved until you unlock it."
+msgstr "ローカルのボールトファイルはOSの認証情報ストアより保護が弱く、ロックを解除するまで保存済みのアカウントやAPIキーを読み書きできません。"
+
 #: src/components/clio/session-behavior-options.ts
 msgid "A long, sourced investigation."
 msgstr "出典付きの長い調査。"
@@ -6303,6 +6307,10 @@ msgstr "アテンションの検証について"
 msgid "About authentication"
 msgstr "認証について"
 
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "About blocked sign-in storage"
+msgstr "ブロックされたサインイン保存について"
+
 #: src/components/clio/sftp-authentication-fields.tsx
 msgid "About browser SFTP authentication"
 msgstr "ブラウザーのSFTP認証について"
@@ -6351,6 +6359,10 @@ msgstr "委任された作業について"
 msgid "About desktop folder transfers"
 msgstr "デスクトップのフォルダー転送について"
 
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "About encrypted file storage"
+msgstr "暗号化ファイル保存について"
+
 #: src/components/clio/ndp-source-picker.tsx
 msgid "About endpoints and streams"
 msgstr "アドレスとストリームについて"
@@ -6374,6 +6386,10 @@ msgstr "画像のアテンションについて"
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "About Instructions"
 msgstr "指示について"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "About memory-only sign-in storage"
+msgstr "メモリのみのサインイン保存について"
 
 #: src/components/clio/model-acquisition.tsx
 msgid "About model destination"
@@ -6451,6 +6467,10 @@ msgstr "テレメトリの識別について"
 msgid "About telemetry receiver"
 msgstr "テレメトリ受信先について"
 
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "About the locked sign-in vault"
+msgstr "ロックされたサインインボールトについて"
+
 #: src/components/clio/globus-receiving-storage.tsx
 msgid "About the receiving folder"
 msgstr "受信用フォルダーについて"
@@ -6470,6 +6490,10 @@ msgstr "このグループについて"
 #: src/components/clio/source-sftp-target.tsx
 msgid "About this SFTP connection"
 msgstr "このSFTP接続について"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "About unencrypted file storage"
+msgstr "暗号化されていないファイル保存について"
 
 #: src/components/clio/attention-mode-banner.tsx
 msgid "About unmapped attention content"
@@ -8218,6 +8242,10 @@ msgstr "エクスポートでは、各メモリーは保存された場所に保
 #: src/components/clio/managed-service-gpus.ts
 msgid "An instance named {name} already exists."
 msgstr "{name}という名前のインスタンスは既に存在します。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "An organization setting blocks sign-in storage"
+msgstr "組織の設定によりサインイン情報の保存がブロックされています"
 
 #: src/components/clio/settings-plugins.tsx
 msgid "An update changes parts that run here. The installed version keeps running until you trust it."
@@ -15895,7 +15923,6 @@ msgid "Creation log"
 msgstr "作成ログ"
 
 #: src/components/clio/relay-settings.tsx
-#: src/components/clio/settings-data-sources.tsx
 #: src/components/clio/settings-providers.tsx
 #: src/components/clio/settings-security.tsx
 #: src/lib/health-integration-title.ts
@@ -29426,9 +29453,21 @@ msgstr "サポートされているターミナルを起動できませんでし
 msgid "No supporting-component details were reported."
 msgstr "サポートコンポーネントの詳細は報告されていません。"
 
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "No system credential store is active, so saved accounts and API keys are kept in a passphrase-protected file on this computer, which is less protected from other software on your account. Enable Windows Credential Manager, macOS Keychain, or Linux Secret Service, then move saved credentials in Security settings."
+msgstr "システムの認証情報ストアが有効でないため、保存されたアカウントやAPIキーはこのコンピューターのパスフレーズ保護ファイルに保存されており、同じアカウント上の他のソフトウェアからの保護が弱くなります。Windows資格情報マネージャー、macOSキーチェーン、またはLinux Secret Serviceを有効にし、セキュリティ設定から保存済みの認証情報を移行してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "No system credential store is active, so saved accounts and API keys will be cleared when this session stops. Enable your system credential store in Security settings to save sign-ins safely."
+msgstr "システムの認証情報ストアが有効でないため、保存されたアカウントやAPIキーはこのセッションが終了すると消去されます。サインイン情報を安全に保存するには、セキュリティ設定でシステムの認証情報ストアを有効にしてください。"
+
 #: src/lib/credential-location.ts
 msgid "No system credential store is available on this machine."
 msgstr "このマシンではシステムの認証情報ストアを利用できません。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "No system credential store is available, so saved accounts and API keys are kept in a plain file that other programs on your account could read. Enable Windows Credential Manager, macOS Keychain, or Linux Secret Service, or switch to an encrypted vault in Security settings."
+msgstr "システムの認証情報ストアを利用できないため、保存されたアカウントやAPIキーは同じアカウント上の他のプログラムから読み取れる平文ファイルに保存されています。Windows資格情報マネージャー、macOSキーチェーン、またはLinux Secret Serviceを有効にするか、セキュリティ設定で暗号化ボールトに切り替えてください。"
 
 #: src/components/clio/github-revision-picker.tsx
 msgid "No tags found."
@@ -40463,6 +40502,10 @@ msgstr "安全な資格情報ストレージを利用できません。"
 msgid "Security"
 msgstr "セキュリティ"
 
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Security settings"
+msgstr "セキュリティ設定"
+
 #: src/components/clio/flow-step-details.tsx
 msgid "See {name}'s conversation"
 msgstr "{name} の会話を見る"
@@ -42531,6 +42574,22 @@ msgstr "サインイントークンと API キー"
 msgid "Sign-in tokens, provider API keys, and connected service credentials use this store."
 msgstr "サインイントークン、プロバイダー API キー、接続済みサービスの認証情報がこの保存先を使用します。"
 
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a passphrase-protected file instead of your system credential store, and the vault is locked. Unlock it to use or save sign-ins for this session, or enable your system credential store in Security settings."
+msgstr "サインイン情報はシステムの認証情報ストアではなくパスフレーズ保護ファイルに保存されており、ボールトがロックされています。このセッションでサインイン情報を使用または保存するにはロックを解除するか、セキュリティ設定でシステムの認証情報ストアを有効にしてください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory for this session"
+msgstr "サインイン情報はこのセッションの間メモリにのみ保持されます"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in an encrypted file instead of your system credential store"
+msgstr "サインイン情報はシステムの認証情報ストアではなく暗号化ファイルに保存されています"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in an unencrypted file"
+msgstr "サインイン情報が暗号化されていないファイルに保存されています"
+
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/connector-need-rows.tsx
@@ -44037,6 +44096,14 @@ msgstr "{hostLabel}のストレージ"
 #: src/components/clio/settings-security.tsx
 msgid "Storage policy"
 msgstr "保存ポリシー"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Storage policy: {policy} (managed by your organization)."
+msgstr "保存ポリシー: {policy}（組織によって管理されています）。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Storage policy: {policy}."
+msgstr "保存ポリシー: {policy}。"
 
 #: src/components/clio/host-storage-settings.tsx
 #: src/components/clio/model-storage-locations.tsx
@@ -50055,6 +50122,7 @@ msgid "Unlink"
 msgstr "リンク解除"
 
 #: src/components/clio/credential-location-row.tsx
+#: src/components/clio/secret-store-posture-notice.tsx
 msgid "Unlock"
 msgstr "ロック解除"
 
@@ -53193,6 +53261,14 @@ msgstr "メッセージは保存されませんでした。"
 msgid "Your newly deployed remote agent now appears in the agents list as Connected—ready to run tools directly on the remote host."
 msgstr "新しくデプロイしたリモートエージェントが一覧に接続済みとして表示され、リモートホスト上でツールを直接実行できます。"
 
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Your operating system's credential store isolates sign-ins better than a local file on disk."
+msgstr "OSの認証情報ストアは、ディスク上のローカルファイルよりもサインイン情報を安全に分離します。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Your operating system's credential store protects sign-ins with system-managed encryption and access checks, while a plain file stays readable on disk."
+msgstr "OSの認証情報ストアはシステム管理の暗号化とアクセス制御でサインイン情報を保護しますが、平文ファイルはディスク上で読み取り可能なまま残ります。"
+
 #: src/components/clio/policy-display-labels.ts
 msgid "your organization"
 msgstr "組織"
@@ -53228,6 +53304,14 @@ msgstr "組織のポリシーにより、暗号化されていない認証情報
 #: src/lib/credential-location.ts
 msgid "Your organization's policy requires a system credential store, and none is available here."
 msgstr "組織のポリシーではシステムの認証情報ストアが必須ですが、ここでは利用できません。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Your organization's policy requires a system credential store, and none is available on this computer. Ask your IT team to enable a system credential store or update this policy."
+msgstr "組織のポリシーではシステムの認証情報ストアが必須ですが、このコンピューターでは利用できません。ITチームにシステムの認証情報ストアの有効化またはこのポリシーの更新を依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Your organization's policy requires a system credential store, and none is available on this computer. Contact {email} to enable a system credential store or update this policy."
+msgstr "組織のポリシーではシステムの認証情報ストアが必須ですが、このコンピューターでは利用できません。システムの認証情報ストアの有効化またはこのポリシーの更新について{email}までお問い合わせください。"
 
 #: src/lib/credential-location.ts
 msgid "Your organization's security policy blocks storing credentials with the available options on this device."
@@ -53280,6 +53364,10 @@ msgstr "サインイン情報はこの{agent}に保存され、どのワーク�
 #: src/routes/mcp-oauth-return.tsx
 msgid "Your sign-in return was sent to the window that opened it. {agent} will check the connection there."
 msgstr "サインインの戻り情報は、それを開いたウィンドウに送信されました。{agent}がそこで接続を確認します。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Your sign-in vault is locked"
+msgstr "サインインボールトがロックされています"
 
 #: src/components/clio/settings-web-search.tsx
 msgid "Your site's search service, always tried first"

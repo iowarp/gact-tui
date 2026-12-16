@@ -13,10 +13,8 @@ import {
   postureToCredentialLocation,
 } from '@/lib/credential-location';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
-import {
-  CredentialLocationRow,
-  PolicyBlockedCredentialNotice,
-} from './credential-location-row';
+import { CredentialLocationRow } from './credential-location-row';
+import { SecretStorePostureNotice } from './secret-store-posture-notice';
 import { AuthGrantsSection } from './auth-grants-panel';
 import { organizationDisplayName } from './policy-display-labels';
 import { PolicyLockBadge } from './policy-lock-badge';
@@ -133,15 +131,14 @@ export function SecuritySettings() {
             />
           </SettingsRow>
 
-          {posture.active_backend === 'policy_blocked' ? (
-            <div className={SETTINGS_COLUMN}>
-              <PolicyBlockedCredentialNotice
-                contactEmail={contactEmail}
-                detail={posture.host_reason}
-                className="my-2"
-              />
-            </div>
-          ) : null}
+          <div className={SETTINGS_COLUMN}>
+            <SecretStorePostureNotice
+              className="my-2"
+              contactEmail={contactEmail}
+              posture={posture}
+              showSettingsLink={false}
+            />
+          </div>
 
           <SettingsRow
             description={t`Controls which credential stores are allowed on this device.`}

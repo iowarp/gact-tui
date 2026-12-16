@@ -14,6 +14,7 @@ import { inTauri } from '@/lib/transport/tauri-runtime';
 import { signInToStorage } from '@/tauri/storage-oauth';
 import { ProviderLoginButton } from './provider-login-button';
 import { GitHubSourceAuth } from './github-source-auth';
+import { SecretStorePostureNotice } from './secret-store-posture-notice';
 import { useStorageSignInPoll } from './use-storage-sign-in-poll';
 import { t, ph } from '@lingui/core/macro';
 
@@ -31,7 +32,12 @@ export function ConnectedSourceAuth({
 }) {
   const repository = useRepository();
   if (source.provider === 'sftp')
-    return <SftpSourceLogin workspaceId={workspaceId} source={source} onComplete={onComplete} />;
+    return (
+      <div className="space-y-3">
+        <SecretStorePostureNotice />
+        <SftpSourceLogin workspaceId={workspaceId} source={source} onComplete={onComplete} />
+      </div>
+    );
   return (
     <BrowserStorageAuth
       repository={repository}
@@ -157,26 +163,33 @@ function BrowserStorageAuth({
   });
   if (provider === 'ndp')
     return (
-      <NDPDeviceAuth
-        repository={repository}
-        workspaceId={workspaceId}
-        sourceId={sourceId}
-        onComplete={onComplete}
-      />
+      <div className="space-y-3">
+        <SecretStorePostureNotice />
+        <NDPDeviceAuth
+          repository={repository}
+          workspaceId={workspaceId}
+          sourceId={sourceId}
+          onComplete={onComplete}
+        />
+      </div>
     );
   if (provider === 'github')
     return (
-      <GitHubSourceAuth
-        appUrl={appUrl}
-        repository={repository}
-        workspaceId={workspaceId}
-        sourceId={sourceId}
-        onComplete={onComplete}
-        purpose={purpose}
-      />
+      <div className="space-y-3">
+        <SecretStorePostureNotice />
+        <GitHubSourceAuth
+          appUrl={appUrl}
+          repository={repository}
+          workspaceId={workspaceId}
+          sourceId={sourceId}
+          onComplete={onComplete}
+          purpose={purpose}
+        />
+      </div>
     );
   return (
     <section className="space-y-3 rounded-lg border p-4" aria-label={t`Source sign in`}>
+      <SecretStorePostureNotice />
       <div className="flex items-center gap-2">
         <h4 className="text-sm font-medium">
           {collectionConsent ? t`Allow access to this collection` : t`Sign in through your browser`}

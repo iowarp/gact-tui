@@ -10,6 +10,7 @@ import type { ProviderActionFlow } from './provider-action-flows';
 import { ProviderActionSteps } from './provider-action-steps';
 import { ProviderAuthPanel } from './provider-auth-panel';
 import { ProviderLoginButton } from './provider-login-button';
+import { SecretStorePostureNotice } from './secret-store-posture-notice';
 import type { ProviderActions } from './provider-setup-state';
 import { ph, t } from '@lingui/core/macro';
 
@@ -50,6 +51,8 @@ export function ProviderSetupAction({
   const busy = Boolean(actions.stage);
   const waitingForPerson = Boolean(actions.authFlow);
 
+  const storesCredentials = flow === 'api_key' || flow === 'sign_in';
+
   return (
     <div
       className={cn(
@@ -58,6 +61,7 @@ export function ProviderSetupAction({
       )}
       data-slot="provider-setup-action"
     >
+      {storesCredentials ? <SecretStorePostureNotice className="w-full text-left" /> : null}
       {actions.stage ? <ProviderActionSteps flow={flow} stage={actions.stage} /> : null}
       {waitingForPerson && actions.authFlow ? (
         <ProviderAuthPanel
