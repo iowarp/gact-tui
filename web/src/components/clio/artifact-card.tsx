@@ -8,7 +8,7 @@ import {
 import type { Artifact as ArtifactEntity } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { DownloadIcon, GitBranchIcon, TriangleAlertIcon } from 'lucide-react';
-import { useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { useContext, useMemo, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { toast } from 'sonner';
 import {
   Artifact,
@@ -27,12 +27,14 @@ import {
 import { MessageResponse } from '@/components/ai-elements/message';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useObjectUrl } from '@/hooks/use-object-url';
 import { formatBytes } from '@/lib/format';
 import { fileFormatLabel } from '@/lib/media-types';
 import { artifactDisplayName, isDashboardArtifact } from '@/lib/dashboard-presentation';
+import { useCompactRelativeTime } from '@/lib/relative-time';
 import { isScientificDocument, paperLabels } from '@/lib/scientific-document';
 import {
   IMMUTABLE_QUERY,
@@ -53,9 +55,12 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ArtifactTypeIcon } from './artifact-type-icon';
 import { fileRowTint } from '@/lib/file-presentation';
+import { PresentationNavigation } from './presentation-navigation';
 import { ClioRelativeTime } from './relative-time';
 import { tourAnchor } from '@/lib/school/anchors';
 import { plural, t, ph } from '@lingui/core/macro';
+
+const MAX_VISIBLE_RESPONSE_CHIPS = 3;
 
 export interface ClioArtifactCardProps {
   artifact: ArtifactEntity;
@@ -77,43 +82,250 @@ export interface ClioArtifactAttachmentsProps {
     artifact: ArtifactEntity,
     event: MouseEvent<HTMLDivElement> | KeyboardEvent<HTMLDivElement>,
   ) => void;
+  /** Opens the workbench Artifacts list filtered to this reply's files. */
+  onOpenMore?: (artifacts: readonly ArtifactEntity[]) => void;
 }
 
-/** Presents transcript outputs with the same compact rows as the Artifacts canvas. */
+/**
+ * Assistant reply footer file row (Direction B): one compact horizontal row of
+ * 30 px chips with at most one inline image thumbnail, hover tooltip for
+ * version/age/size + download, and "+N more" opening Files filtered to this reply.
+ */
 export function ClioArtifactAttachments({
   artifacts,
   className,
   onOpen,
+  onOpenMore,
 }: ClioArtifactAttachmentsProps) {
+  const navigation = useContext(PresentationNavigation);
   const deliverables = latestResponseArtifacts(artifacts);
   if (!deliverables.length) return null;
+
+  const visible = deliverables.slice(0, MAX_VISIBLE_RESPONSE_CHIPS);
+  const hiddenCount = deliverables.length - visible.length;
+  const firstImageId = visible.find(isImageArtifact)?.id;
+  const handleOpenMore = onOpenMore ?? navigation?.onOpenReplyArtifacts;
+
   return (
-    <div
-      aria-label={plural(deliverables.length, { one: 'Artifact', other: '# artifacts' })}
-      className={cn('flex w-full min-w-0 flex-col gap-2 py-1', className)}
-      role="group"
-    >
-      {deliverables.map((artifact) => {
-        const output = artifact.session_relation
-          ? artifact
-          : { ...artifact, session_relation: 'produced' as const };
-        return (
-          <ClioArtifactCard
-            artifact={output}
-            className="w-full shadow-none"
+    <TooltipProvider delayDuration={300}>
+      <div
+        aria-label={plural(deliverables.length, { one: 'File', other: '# files' })}
+        className={cn('flex w-full min-w-0 flex-wrap items-center gap-1.5 py-1', className)}
+        data-slot="reply-artifact-chips"
+        role="group"
+      >
+        {visible.map((artifact) => (
+          <ClioArtifactChip
+            artifact={artifact}
             key={artifact.id}
             onOpen={onOpen}
-            preview={false}
-            presentation="response"
+            showThumbnail={artifact.id === firstImageId}
           />
+        ))}
+        {hiddenCount > 0 ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                aria-label={plural(deliverables.length, {
+                  one: 'Show # file from this reply',
+                  other: 'Show all # files from this reply',
+                })}
+                className="inline-flex h-[30px] shrink-0 cursor-pointer items-center rounded-[7px] border border-dashed border-border bg-transparent px-2.5 text-xs font-medium leading-[1.35] text-muted-foreground outline-none transition-colors hover:border-primary/50 hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                data-slot="reply-artifact-more"
+                onClick={(event) => {
+                  if (handleOpenMore) {
+                    handleOpenMore(deliverables);
+                    return;
+                  }
+                  const firstHidden = deliverables[MAX_VISIBLE_RESPONSE_CHIPS];
+                  if (firstHidden && onOpen) {
+                    onOpen(firstHidden, event as unknown as MouseEvent<HTMLDivElement>);
+                  }
+                }}
+                type="button"
+              >
+                {t`+${ph({ count: hiddenCount })} more`}
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>
+              {plural(deliverables.length, {
+                one: 'Show # file from this reply in the side panel',
+                other: 'Show all # files from this reply in the side panel',
+              })}
+            </TooltipContent>
+          </Tooltip>
+        ) : null}
+      </div>
+    </TooltipProvider>
+  );
+}
+
+/** One compact 30 px file chip for the assistant reply footer. */
+function ClioArtifactChip({
+  artifact,
+  className,
+  onOpen,
+  showThumbnail = false,
+}: {
+  artifact: ArtifactEntity;
+  className?: string;
+  onOpen?: ClioArtifactCardProps['onOpen'];
+  showThumbnail?: boolean;
+}) {
+  const repository = useRepository();
+  const navigation = useContext(PresentationNavigation);
+  const { settings } = useConnectionSettings();
+  const [downloading, setDownloading] = useState(false);
+  const displayName = artifactDisplayName(artifact);
+  const image = isImageArtifact(artifact);
+  const exportHref = showThumbnail && image ? navigation?.artifactHref?.(artifact) : undefined;
+  const withinBudget =
+    artifact.size === undefined || artifact.size <= INLINE_PREVIEW_MAX_BYTES;
+  const imageBytes = useQuery({
+    queryKey: queryKeys.key(
+      'artifact-card-image',
+      settings.endpoint,
+      artifact.id,
+      artifact.fetch_path,
+    ),
+    queryFn: async ({ signal }) => {
+      try {
+        return await repository.readArtifactBytesFor(artifact, signal);
+      } catch (error) {
+        if (!isMissingArtifactPayload(error) || !artifact.workspace_id) throw error;
+        const { entries } = await repository.workspaceFiles(artifact.workspace_id, signal, {
+          excludeServiceStorage: true,
+        });
+        const fallback = uniqueWorkspaceArtifactFile(artifact, artifact.workspace_id, entries);
+        if (!fallback) throw error;
+        const bytes = await repository.readWorkspaceFileBytes(
+          artifact.workspace_id,
+          fallback.path,
+          signal,
         );
-      })}
-    </div>
+        await verifyArtifactRecovery(artifact, bytes, fallback.path);
+        return bytes;
+      }
+    },
+    enabled: showThumbnail && image && withinBudget && !exportHref,
+    ...IMMUTABLE_QUERY,
+  });
+  const objectUrl = useObjectUrl(
+    imageBytes.data,
+    artifact.media_type || imageMediaType(artifact.name),
+  );
+  const thumbnailUrl = exportHref ?? objectUrl;
+
+  const createdTime = useMemo(() => {
+    if (!artifact.created_at) return undefined;
+    const parsed = new Date(artifact.created_at);
+    return Number.isNaN(parsed.getTime()) ? undefined : parsed;
+  }, [artifact.created_at]);
+  const relativeAge = useCompactRelativeTime(createdTime);
+
+  const metaParts = [
+    artifact.version !== undefined ? `v${artifact.version}` : undefined,
+    relativeAge || undefined,
+    artifact.size !== undefined ? formatBytes(artifact.size) : undefined,
+  ].filter(Boolean);
+  const formatLabel = isDashboardArtifact(artifact)
+    ? t`Dashboard`
+    : isStreamArtifact(artifact)
+      ? t`Stream`
+      : fileFormatLabel(artifact.name, artifact.media_type);
+  const tooltipMeta = metaParts.length ? metaParts.join(', ') : formatLabel;
+
+  const downloadOriginal = async (event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    if (downloading) return;
+    setDownloading(true);
+    try {
+      const bytes = await repository.readArtifactBytesFor(artifact);
+      downloadBytes(bytes, artifact.media_type || 'application/octet-stream', artifact.name);
+    } catch (error) {
+      toast.error(t`Could not download artifact`, {
+        description: error instanceof Error ? error.message : String(error),
+      });
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <div
+          {...tourAnchor('artifact-card')}
+          className={cn(
+            'group/chip relative inline-flex h-[30px] max-w-[240px] min-w-0 items-center gap-1.5 rounded-[7px] border border-border bg-card text-xs text-foreground transition-[background-color,border-color]',
+            thumbnailUrl ? 'pl-1 pr-1.5' : 'pl-2 pr-1.5',
+            onOpen && 'hover:border-primary/50 hover:bg-hover',
+            className,
+          )}
+          data-slot="reply-artifact-chip"
+        >
+          {thumbnailUrl ? (
+            <img
+              alt=""
+              aria-hidden="true"
+              className="size-5 shrink-0 rounded-[4px] object-cover"
+              src={thumbnailUrl}
+            />
+          ) : (
+            <ArtifactTypeIcon artifact={artifact} className="size-3.5 shrink-0" />
+          )}
+          {onOpen ? (
+            <button
+              aria-label={t`Open ${displayName}`}
+              className="min-w-0 flex-1 truncate text-left font-medium leading-[1.35] text-foreground outline-none after:absolute after:inset-0 after:z-10 after:cursor-pointer after:rounded-[7px] after:content-[''] group-hover/chip:text-primary focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"
+              onClick={(event) => onOpen(artifact, event as unknown as MouseEvent<HTMLDivElement>)}
+              type="button"
+            >
+              {displayName}
+            </button>
+          ) : (
+            <span className="min-w-0 flex-1 truncate font-medium leading-[1.35] text-foreground">
+              {displayName}
+            </span>
+          )}
+          {isStreamArtifact(artifact) ? null : (
+            <button
+              aria-label={t`Download ${displayName}`}
+              className="relative z-20 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground opacity-0 outline-none transition-[opacity,background-color,color] hover:bg-accent hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring group-hover/chip:opacity-100 group-focus-within/chip:opacity-100 disabled:pointer-events-none disabled:opacity-40"
+              disabled={downloading}
+              onClick={(event) => void downloadOriginal(event)}
+              type="button"
+            >
+              <DownloadIcon aria-hidden="true" className="size-3" />
+            </button>
+          )}
+        </div>
+      </TooltipTrigger>
+      <TooltipContent className="max-w-xs">
+        <div className="flex flex-col gap-0.5">
+          <span className="font-medium [overflow-wrap:anywhere]">{displayName}</span>
+          <span className="opacity-80">{tooltipMeta}</span>
+        </div>
+      </TooltipContent>
+    </Tooltip>
   );
 }
 
 /** Maps a GACT artifact into AI Elements' artifact and attachment presentation. */
 export function ClioArtifactCard(props: ClioArtifactCardProps) {
+  if (props.presentation === 'response') {
+    return (
+      <TooltipProvider delayDuration={300}>
+        <div className={cn('flex w-full min-w-0 flex-wrap items-center gap-1.5 py-1', props.className)}>
+          <ClioArtifactChip
+            artifact={props.artifact}
+            onOpen={props.onOpen}
+            showThumbnail={isImageArtifact(props.artifact)}
+          />
+        </div>
+      </TooltipProvider>
+    );
+  }
   return !props.presentation && isDocumentPreview(props.artifact) ? null : (
     <ArtifactCardContent {...props} />
   );
@@ -235,7 +447,6 @@ function ArtifactCardContent({
 
   return (
     <Artifact
-      {...tourAnchor('artifact-card')}
       className={cn(
         'group/artifact group relative isolate',
         fileRowTint(artifact.name, artifact.media_type),
@@ -315,14 +526,9 @@ function ArtifactCardContent({
             ) : null}
           </ArtifactDescription>
         </div>
-        {artifact.session_relation &&
-        (presentation !== 'evidence' || artifact.session_relation === 'used') ? (
+        {presentation === 'evidence' && artifact.session_relation === 'used' ? (
           <Badge className="shrink-0" variant="outline">
-            {presentation === 'evidence'
-              ? artifactEvidenceLabel(artifact)
-              : artifact.session_relation === 'produced'
-                ? t`Output`
-                : t`Input`}
+            {artifactEvidenceLabel(artifact)}
           </Badge>
         ) : null}
         <div className="relative z-20 shrink-0 text-foreground">

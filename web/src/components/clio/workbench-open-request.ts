@@ -55,7 +55,12 @@ export type ClioWorkbenchOpenRequest =
   | { kind: 'runs'; run?: string; sessionId?: string }
   /** The Automations tab: this conversation's schedules first, then all conversations. */
   | { kind: 'automations'; scheduleId?: string }
-  | { kind: 'resources'; section?: Exclude<CanvasResourceKind, 'session'> }
+  | {
+      kind: 'resources';
+      section?: Exclude<CanvasResourceKind, 'session'>;
+      /** Optional reply-scoped artifact IDs when opening the Artifacts list from "+N more". */
+      artifactIds?: readonly string[];
+    }
   /** `view` names the timeline tab's view; without one, Activity shows its list. */
   | { kind: 'session'; view?: ObservabilityView }
   /** The Science log tab, as `openView` opens a study view in it. */

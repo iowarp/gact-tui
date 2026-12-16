@@ -1030,11 +1030,6 @@ msgstr "{0, plural, one {Add # mark to message} other {Add # marks to message}}"
 msgid "{0, plural, one {Also waits on the fork {forks}.} other {Also waits on the forks {forks}.}}"
 msgstr "{0, plural, one {Also waits on the fork {forks}.} other {Also waits on the forks {forks}.}}"
 
-#. placeholder {0}: deliverables.length
-#: src/components/clio/artifact-card.tsx
-msgid "{0, plural, one {Artifact} other {# artifacts}}"
-msgstr "{0, plural, one {Artifact} other {# artifacts}}"
-
 #. placeholder {0}: repeat.count
 #: src/components/clio/nested-tool-calls.tsx
 msgid "{0, plural, one {Called # time, {span}} other {Called # times, {span}}}"
@@ -1089,6 +1084,11 @@ msgstr "{0, plural, one {Exclude # picked profile} other {Exclude # picked profi
 #: src/components/clio/extension-library-list.tsx
 msgid "{0, plural, one {External (# plugin)} other {External (# plugins)}}"
 msgstr "{0, plural, one {External (# plugin)} other {External (# plugins)}}"
+
+#. placeholder {0}: deliverables.length
+#: src/components/clio/artifact-card.tsx
+msgid "{0, plural, one {File} other {# files}}"
+msgstr "{0, plural, one {File} other {# files}}"
 
 #. placeholder {0}: result.added.length
 #: src/components/clio/provider-model-refresh.ts
@@ -1214,6 +1214,16 @@ msgstr "{0, plural, one {Same scale as the linked view} other {Same scale as # l
 #: src/components/clio/agent-packages.tsx
 msgid "{0, plural, one {Shared packages (#)} other {Shared packages (#)}}"
 msgstr "{0, plural, one {Shared packages (#)} other {Shared packages (#)}}"
+
+#. placeholder {0}: deliverables.length
+#: src/components/clio/artifact-card.tsx
+msgid "{0, plural, one {Show # file from this reply in the side panel} other {Show all # files from this reply in the side panel}}"
+msgstr "{0, plural, one {Show # file from this reply in the side panel} other {Show all # files from this reply in the side panel}}"
+
+#. placeholder {0}: deliverables.length
+#: src/components/clio/artifact-card.tsx
+msgid "{0, plural, one {Show # file from this reply} other {Show all # files from this reply}}"
+msgstr "{0, plural, one {Show # file from this reply} other {Show all # files from this reply}}"
 
 #. placeholder {0}: Math.min(RESOURCE_PAGE_SIZE, remaining)
 #: src/components/clio/ndp-dataset-row.tsx
@@ -2361,10 +2371,6 @@ msgstr "{count, plural, one {# sign-in token} other {# sign-in tokens}}"
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# skill} other {# skills}}"
 msgstr "{count, plural, one {# skill} other {# skills}}"
-
-#: src/components/ai-elements/sources.tsx
-msgid "{count, plural, one {# source} other {# sources}}"
-msgstr "{count, plural, one {# source} other {# sources}}"
 
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "{count, plural, one {# station} other {# stations}}"
@@ -3528,6 +3534,14 @@ msgstr "{member}: {status}. Runs {target}."
 #: src/components/clio/attention-center.tsx
 msgid "{memoryCount, plural, one {# memory to review} other {# memories to review}}"
 msgstr "{memoryCount, plural, one {# memory to review} other {# memories to review}}"
+
+#: src/components/ai-elements/sources.tsx
+msgid "{memoryCount, plural, one {# memory} other {# memories}}"
+msgstr "{memoryCount, plural, one {# memory} other {# memories}}"
+
+#: src/components/ai-elements/sources.tsx
+msgid "{memoryCount, plural, one {Used # memory} other {Used # memories}}"
+msgstr "{memoryCount, plural, one {Used # memory} other {Used # memories}}"
 
 #: src/components/clio/csv-preview.ts
 msgid "{message} (row {row})."
@@ -4847,6 +4861,14 @@ msgstr "{source}, ref {ref}, installed {commit}"
 msgid "{source}, ref {ref}, installed commit unavailable"
 msgstr "{source}, ref {ref}, installed commit unavailable"
 
+#: src/components/ai-elements/sources.tsx
+msgid "{sourceCount, plural, one {# source} other {# sources}}"
+msgstr "{sourceCount, plural, one {# source} other {# sources}}"
+
+#: src/components/ai-elements/sources.tsx
+msgid "{sourceCount, plural, one {Used # source} other {Used # sources}}"
+msgstr "{sourceCount, plural, one {Used # source} other {Used # sources}}"
+
 #: src/components/clio/file-search-passage.tsx
 msgid "{sourceLine} — bounded excerpt; open the file normally for the complete preview."
 msgstr "{sourceLine} — bounded excerpt; open the file normally for the complete preview."
@@ -5640,6 +5662,10 @@ msgstr "{x} × {y} × {z} mm"
 #: src/components/clio/dashboard-presentation.ts
 msgid "{y} against {x}"
 msgstr "{y} against {x}"
+
+#: src/components/clio/artifact-card.tsx
+msgid "+{count} more"
+msgstr "+{count} more"
 
 #: src/components/clio/automations-explorer.tsx
 msgid "< 1s"
@@ -12270,6 +12296,7 @@ msgstr "Cleaning up"
 
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-tab.tsx
+#: src/components/clio/workbench-list-column.tsx
 #: src/components/reui/date-selector.tsx
 #: src/components/reui/time-picker.tsx
 msgid "Clear"
@@ -14282,7 +14309,6 @@ msgstr "Controls which credential stores are allowed on this device."
 msgid "conversation"
 msgstr "conversation"
 
-#: src/components/ai-elements/sources.tsx
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/conversation.tsx
 #: src/components/clio/markdown-content-link.tsx
@@ -19842,6 +19868,10 @@ msgstr "Filter workspace files"
 msgid "filtered rows {startText}–{endText} of {totalText}{sortSuffix}"
 msgstr "filtered rows {startText}–{endText} of {totalText}{sortSuffix}"
 
+#: src/components/clio/workbench-list-column.tsx
+msgid "Filtered to this reply ({count})"
+msgstr "Filtered to this reply ({count})"
+
 #: src/components/clio/data-filter-popover.tsx
 #: src/components/clio/model-picker-catalog.tsx
 #: src/components/clio/model-picker-search.tsx
@@ -22623,7 +22653,6 @@ msgstr "Inherited workspace default"
 msgid "input"
 msgstr "input"
 
-#: src/components/clio/artifact-card.tsx
 #: src/components/clio/pending-interactions.tsx
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -26413,11 +26442,14 @@ msgstr "Members: {duration}"
 msgid "Memories"
 msgstr "Memories"
 
+#: src/components/clio/grounded-message-response.tsx
+msgid "Memories ({count})"
+msgstr "Memories ({count})"
+
 #: src/components/clio/memory-documents.tsx
 msgid "Memories could not be loaded."
 msgstr "Memories could not be loaded."
 
-#: src/components/ai-elements/sources.tsx
 #: src/components/clio/catalog-tool-bundles.ts
 #: src/components/clio/context-canvas-panel.tsx
 #: src/components/clio/conversation-harness-injection.tsx
@@ -32236,7 +32268,6 @@ msgstr "Outlook work or school"
 msgid "output"
 msgstr "output"
 
-#: src/components/clio/artifact-card.tsx
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/tool-invocation.tsx
 #: src/components/clio/tool-operation-value.tsx
@@ -39454,10 +39485,6 @@ msgstr "Saved agent definition"
 msgid "Saved and imported SSH hosts"
 msgstr "Saved and imported SSH hosts"
 
-#: src/components/ai-elements/sources.tsx
-msgid "Saved artifact"
-msgstr "Saved artifact"
-
 #: src/components/clio/markdown-content-link.tsx
 msgid "Saved artifact, version {version}"
 msgstr "Saved artifact, version {version}"
@@ -42875,7 +42902,6 @@ msgid "source"
 msgstr "source"
 
 #: src/components/ai-elements/attachments.tsx
-#: src/components/ai-elements/sources.tsx
 #: src/components/clio/agent-plugin-tree.tsx
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/connector-pane.tsx
@@ -50920,6 +50946,10 @@ msgstr "used"
 msgid "Used"
 msgstr "Used"
 
+#: src/components/ai-elements/sources.tsx
+msgid "Used {sources}, {memories}"
+msgstr "Used {sources}, {memories}"
+
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Used as"
 msgstr "Used as"
@@ -51892,10 +51922,6 @@ msgstr "web address passwords"
 msgid "Web browser"
 msgstr "Web browser"
 
-#: src/components/ai-elements/sources.tsx
-msgid "Web page"
-msgstr "Web page"
-
 #: src/components/clio/settings-web-search.tsx
 #: src/lib/application-destinations.ts
 #: src/lib/model-capability-tags.ts
@@ -52606,7 +52632,6 @@ msgstr "Workspace copy"
 msgid "Workspace edits"
 msgstr "Workspace edits"
 
-#: src/components/ai-elements/sources.tsx
 #: src/components/clio/file-viewer-source.ts
 #: src/components/clio/markdown-content-link.tsx
 msgid "Workspace file"
@@ -52669,10 +52694,6 @@ msgstr "Workspace pinned"
 #: src/components/clio/settings-about.tsx
 msgid "Workspace protocol"
 msgstr "Workspace protocol"
-
-#: src/components/ai-elements/sources.tsx
-msgid "Workspace resource"
-msgstr "Workspace resource"
 
 #: src/components/clio/tool-result-presentation.tsx
 #: src/components/clio/workspace-resource-browser.tsx

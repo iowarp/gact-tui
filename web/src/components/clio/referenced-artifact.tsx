@@ -11,7 +11,7 @@ import { artifactDetailVersionEntity } from '@/lib/session-artifacts';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ClosedViewCard } from './closed-view-card';
 import { LoadingFeedback } from './loading-feedback';
-import { ClioArtifactCard, type ClioArtifactCardProps } from './artifact-card';
+import { ClioArtifactAttachments, ClioArtifactCard, type ClioArtifactCardProps } from './artifact-card';
 import { plural, t } from '@lingui/core/macro';
 
 function isArtifactNotFound(error: unknown): boolean {
@@ -177,15 +177,14 @@ export function ReferencedArtifactGroup({
 
   return (
     <div className="grid min-w-0 gap-2">
-      {resolved.map(({ artifactId, data }) => (
-        <ClioArtifactCard
-          artifact={artifactDetailVersionEntity(data, artifactId, sessionId)}
-          key={artifactId}
+      {resolved.length > 0 ? (
+        <ClioArtifactAttachments
+          artifacts={resolved.map(({ artifactId, data }) =>
+            artifactDetailVersionEntity(data, artifactId, sessionId),
+          )}
           onOpen={onOpen}
-          preview={false}
-          presentation="response"
         />
-      ))}
+      ) : null}
       {pendingCount > 0 ? (
         <LoadingFeedback label={t`Loading saved files…`} variant="skeleton">
           <Skeleton className="h-12 w-full rounded-lg" />
