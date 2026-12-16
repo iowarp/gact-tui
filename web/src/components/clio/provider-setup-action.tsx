@@ -4,7 +4,8 @@ import { RefreshButton } from './refresh-button';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { formatSignInError } from '@/lib/credential-location';
+import { useAuthPosture } from '@/hooks/use-auth-posture';
+import { formatSignInError, isVaultLockedError } from '@/lib/credential-location';
 import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 import { cn } from '@/lib/utils';
 import type { ProviderActionFlow } from './provider-action-flows';
@@ -48,11 +49,17 @@ export function ProviderSetupAction({
   failed = false,
 }: ProviderSetupActionProps) {
   const inPractice = usePracticeLayer();
+  const posture = useAuthPosture();
   const [apiKey, setApiKey] = useState(() => (inPractice ? 'sk-practice-demo-key' : ''));
   const busy = Boolean(actions.stage);
   const waitingForPerson = Boolean(actions.authFlow);
 
   const storesCredentials = flow === 'api_key' || flow === 'sign_in';
+  const vaultCardShown = storesCredentials && Boolean(posture.data?.locked);
+  const completeError =
+    vaultCardShown && isVaultLockedError(actions.completeAuthentication.error)
+      ? undefined
+      : formatSignInError(actions.completeAuthentication.error);
 
   return (
     <div
@@ -68,7 +75,7 @@ export function ProviderSetupAction({
         <ProviderAuthPanel
           authFlow={actions.authFlow}
           authPaste={actions.authPaste}
-          completeError={formatSignInError(actions.completeAuthentication.error)}
+          completeError={completeError}
           completePending={actions.completeAuthentication.isPending}
           launchError={actions.authLaunchError}
           onComplete={() => actions.completeAuthentication.mutate()}

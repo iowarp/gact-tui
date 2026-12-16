@@ -1,5 +1,5 @@
 import type { LanguageModelPreset } from '@clio/core/v3';
-import { formatSignInError } from '@/lib/credential-location';
+import { formatSignInError, isVaultLockedError } from '@/lib/credential-location';
 import {
   providerCredentialKind,
   providerNeedsReauthentication,
@@ -125,5 +125,22 @@ export function providerActionError(
     refreshFailure ??
     formatSignInError(actions.logout.error) ??
     formatSignInError(actions.removeApiKey.error)
+  );
+}
+
+/**
+ * True when the latest provider action failure is an HTTP 423 locked-vault
+ * refusal, so a surface that already renders `SecretStorePostureNotice` can
+ * avoid repeating the locked-vault message as a second red error line.
+ */
+export function isProviderActionVaultLockedError(actions: ProviderActions): boolean {
+  return (
+    isVaultLockedError(actions.saveApiKey.error) ||
+    isVaultLockedError(actions.installProvider.error) ||
+    isVaultLockedError(actions.authenticate.error) ||
+    isVaultLockedError(actions.handshake.error) ||
+    isVaultLockedError(actions.refreshModels.error) ||
+    isVaultLockedError(actions.logout.error) ||
+    isVaultLockedError(actions.removeApiKey.error)
   );
 }
