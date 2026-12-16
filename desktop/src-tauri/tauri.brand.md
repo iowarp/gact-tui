@@ -46,6 +46,14 @@ If a future feature genuinely needs the WebView to reach an arbitrary remote hos
 (not via the Rust bridge), widen `connect-src` to the **minimal** scheme/host set that
 feature requires and update this note — do not restore the blanket `http://*` / `https://*`.
 
+**Attached remote agent (runtime extension).** The WebView opens the code terminal and
+SSH-transport WebSockets itself, so an app attached to a remote agent over HTTPS
+(`GACT_URL=https://agent.example.org`) needs that one socket origin. At startup
+`src/agent_origin_csp.rs` appends exactly `wss://<agent host>[:port]` to `connect-src` (in
+`csp` and `devCsp`) before the runtime CSP header is built. Nothing is added for a loopback
+agent (already covered) or an unparseable URL, and a plain-`http` remote gets no `ws://`
+grant: it logs `reason=agent_socket_insecure_remote` and its sockets stay blocked.
+
 ## How to build a brand other than CLIO
 
 Two supported paths:

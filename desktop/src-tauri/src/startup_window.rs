@@ -7,8 +7,8 @@ use tauri::{window::Color, Manager, Runtime, WebviewWindow, WebviewWindowBuilder
 /// The window that is held back until the page reports its first frame.
 pub(crate) const STARTUP_WINDOW: &str = "main";
 
-/// The default Dark theme's page background (`#1e1c19` in themes.css).
-const STARTUP_BACKGROUND: Color = Color(0x1e, 0x1c, 0x19, 255);
+/// The default Dark theme's page background (`#000000` in themes.css).
+const STARTUP_BACKGROUND: Color = Color(0x00, 0x00, 0x00, 255);
 
 /// Reveal the window anyway when the page never reports its first frame.
 const REVEAL_FALLBACK: Duration = Duration::from_millis(2_500);

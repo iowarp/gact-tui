@@ -74,9 +74,9 @@ pub(crate) fn probe_capabilities(
                 )))
             }
         }
-        match ureq::get(&endpoint)
+        match crate::net_util::bounded_agent(PROBE_REQUEST_TIMEOUT)
+            .get(&endpoint)
             .set("Authorization", &auth)
-            .timeout(PROBE_REQUEST_TIMEOUT)
             .call()
         {
             Ok(resp) if resp.status() == 200 => return Ok(()),

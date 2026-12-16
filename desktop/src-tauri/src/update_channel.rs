@@ -16,6 +16,19 @@ pub(crate) struct UpdateMetadata {
     raw_json: serde_json::Value,
 }
 
+/// Remove the release feed, so update checks report `EmptyEndpoints` instead of
+/// offering a published release that would replace this build.
+pub(crate) fn clear_update_feed(config: &mut tauri::Config) {
+    if let Some(updater) = config
+        .plugins
+        .0
+        .get_mut("updater")
+        .and_then(serde_json::Value::as_object_mut)
+    {
+        updater.insert("endpoints".into(), serde_json::Value::Array(Vec::new()));
+    }
+}
+
 /// Substitute only the tag in a trusted, configured GitHub updater endpoint.
 fn release_endpoint(configured: &str, tag: &str) -> Result<String, String> {
     if !tag.starts_with('v')

@@ -22,18 +22,21 @@ const RESOLVER_TIMEOUT: Duration = Duration::from_secs(3);
 
 /// The agent address the desktop attaches to and offers as the default connection.
 pub(crate) fn agent_endpoint() -> String {
-    let bb = brand_backend();
-    if let Some(url) = std::env::var(&bb.attach_url_env)
-        .ok()
-        .map(|url| url.trim().trim_end_matches('/').to_string())
-        .filter(|url| !url.is_empty())
-    {
+    if let Some(url) = attach_url() {
         return url;
     }
     format!(
         "http://127.0.0.1:{}",
         configured_port(agent_python().as_deref())
     )
+}
+
+/// The agent address named by the brand's attach URL env, if set.
+pub(crate) fn attach_url() -> Option<String> {
+    std::env::var(&brand_backend().attach_url_env)
+        .ok()
+        .map(|url| url.trim().trim_end_matches('/').to_string())
+        .filter(|url| !url.is_empty())
 }
 
 /// The interpreter of an agent runtime named by the bundled-runtime env var, if any.
@@ -108,6 +111,20 @@ fn resolver_port(config: &PortConfig, python: &Path) -> Option<u16> {
     let mut output = String::new();
     std::io::Read::read_to_string(&mut child.stdout.take()?, &mut output).ok()?;
     parse_port(output.trim())
+}
+
+/// The agent's user config root directories, most authoritative first.
+pub(crate) fn user_config_dirs(product: &str) -> Vec<PathBuf> {
+    let Some(home) = std::env::var_os("HOME")
+        .or_else(|| std::env::var_os("USERPROFILE"))
+        .map(PathBuf::from)
+    else {
+        return Vec::new();
+    };
+    user_config_files(product, &home, &|name: &str| std::env::var(name).ok())
+        .into_iter()
+        .filter_map(|file| file.parent().map(Path::to_path_buf))
+        .collect()
 }
 
 /// The agent's user `config.yaml`, then the legacy XDG location the agent still honours.
