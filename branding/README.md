@@ -37,9 +37,10 @@ Only `name` is required. The workspace currently consumes:
 | `wordmarkImage`         | Optional full logo used on the desktop startup screen                                                                                          |
 | `iconSvg`               | Optional monochrome SVG used in navigation, title bar, welcome and connection chrome; inherits the theme color                                 |
 | `faviconSvg`            | Optional browser favicon; defaults to `logoSvg`                                                                                                |
+| `webIcons`              | Optional directory containing `icon.ico`, `apple-touch-icon.png` (180px), `icon-192.png` and `icon-512.png` for browser and home screen use    |
 | `trayTemplate`          | Optional macOS menu-bar PNG (about 44×44, black mark on transparency) relative to the profile directory; without it the tray uses the app icon |
-| `accent`                | Product action accent for the Cool and Neutral themes                                                                                          |
-| `themeTokens`           | CSS custom-property overrides for the Cool and Neutral themes, applied before first paint; Notebook Light and Dark keep the spec's values      |
+| `accent`                | Action accent override for the Light and Dark themes; must hold AA on both                                                                     |
+| `themeTokens`           | CSS custom-property overrides for the Light and Dark themes, applied before first paint; Debug keeps its own                                   |
 | `landing.eyebrow`       | Short domain/product category on the connection screen                                                                                         |
 | `landing.headline`      | Primary product promise on the connection screen                                                                                               |
 | `landing.description`   | Supporting product description on the connection screen                                                                                        |

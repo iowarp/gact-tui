@@ -1,0 +1,16 @@
+Terminal Symbols
+
+The terminal uses a WOFF2 subset of Symbols Nerd Font Mono 3.4.0, Copyright
+2016 Ryan McIntyre. Source: https://github.com/ryanoasis/nerd-fonts/tree/v3.4.0/patched-fonts/NerdFontsSymbolsOnly
+The font was subset and converted from TTF without changing the icon outlines.
+Only the following symbol families are included; ordinary text uses the UI's
+monospace face. The folder at U+EA83 in the default Oh My Posh prompt uses
+the MIT-licensed Octicons file-directory outline, not the Codicons artwork.
+The accompanying licenses ship in licenses/terminal-symbols/.
+
+Nerd Fonts: Ryan McIntyre, MIT (nerd-fonts.txt).
+Powerline: Kim Silkebaekken and contributors, MIT (powerline.txt).
+Powerline Extra: Ryan McIntyre, MIT (powerline-extra.txt).
+Octicons: GitHub, Inc., MIT (octicons.txt).
+Font Awesome Free: Fonticons, Inc., SIL Open Font License 1.1 for fonts
+(font-awesome.txt). https://fontawesome.com/
