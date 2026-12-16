@@ -6,6 +6,7 @@ import type {
   SecretStorePosture,
 } from '@clio/core/v3';
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
+import { isLinux, isMacOS, isWindows } from '@/lib/platform';
 import { ph, t } from '@lingui/core/macro';
 
 const ENV_VAR_PATTERN = /^(?:env:)?([A-Z][A-Z0-9_]{2,})$/;
@@ -139,6 +140,123 @@ export function postureToCredentialLocation(posture: SecretStorePosture): Creden
 export function isNonOsSecretStore(posture: SecretStorePosture | undefined): boolean {
   if (!posture) return false;
   return posture.locked || posture.active_backend !== 'os_keyring';
+}
+
+function localizedStoreForPlatformToken(raw: string | undefined): string | undefined {
+  const token = raw?.trim().toLowerCase();
+  if (!token) return undefined;
+  if (token === 'win32' || token === 'windows' || token === 'win') {
+    return t`Windows Credential Manager`;
+  }
+  if (token === 'darwin' || token === 'macos' || token === 'mac' || token === 'osx') {
+    return t`macOS Keychain`;
+  }
+  if (token === 'linux' || token.startsWith('linux')) {
+    return t`Linux Secret Service`;
+  }
+  return undefined;
+}
+
+function knownOsStoreFromLabel(raw: string | undefined): string | undefined {
+  const normalized = raw?.trim().toLowerCase();
+  if (!normalized) return undefined;
+  if (normalized === 'windows credential manager') return t`Windows Credential Manager`;
+  if (normalized === 'macos keychain') return t`macOS Keychain`;
+  if (normalized === 'linux secret service') return t`Linux Secret Service`;
+  if (normalized === 'kde wallet') return t`KDE Wallet`;
+  return undefined;
+}
+
+function osStoreFromHostReason(hostReason: string): string | undefined {
+  const trimmed = hostReason.trim();
+  if (!trimmed) return undefined;
+  const lower = trimmed.toLowerCase();
+
+  if (lower === 'linux_kwallet_headless' || lower.includes('kwallet')) {
+    return t`KDE Wallet`;
+  }
+  if (
+    lower.startsWith('linux_') ||
+    lower.includes('secretservice') ||
+    lower.includes('secret_service') ||
+    lower.includes('secretstorage')
+  ) {
+    return t`Linux Secret Service`;
+  }
+  if (lower.startsWith('unsupported_platform:')) {
+    return localizedStoreForPlatformToken(lower.slice('unsupported_platform:'.length));
+  }
+  if (lower.includes('winvault') || lower.includes('.windows')) {
+    return t`Windows Credential Manager`;
+  }
+  if (lower.includes('.macos') || lower.includes('keychain') || lower.includes('darwin')) {
+    return t`macOS Keychain`;
+  }
+  return undefined;
+}
+
+/**
+ * Localized name of the single operating-system credential store for the CLIO
+ * service's host, derived from posture data first (and the local client OS only
+ * when connected to a local service). Returns `undefined` when the host OS is
+ * unknown so callers fall back to generic system-store wording.
+ */
+export function recommendedOsSecretStoreName(
+  posture: SecretStorePosture,
+  options?: {
+    isLocalConnection?: boolean;
+    remotePlatform?: 'auto' | 'linux' | 'windows';
+  },
+): string | undefined {
+  const explicitLabel =
+    knownOsStoreFromLabel(posture.os_store_label) ??
+    (posture.os_store_label?.trim()
+      ? localizeStoreLabel(posture.os_store_label, 'os_keyring')
+      : undefined) ??
+    knownOsStoreFromLabel(posture.store_label);
+  if (explicitLabel) return explicitLabel;
+
+  const fromPlatform = localizedStoreForPlatformToken(posture.host_platform);
+  if (fromPlatform) return fromPlatform;
+
+  const fromReason = osStoreFromHostReason(posture.host_reason);
+  if (fromReason) return fromReason;
+
+  if (options?.remotePlatform && options.remotePlatform !== 'auto') {
+    const fromRoute = localizedStoreForPlatformToken(options.remotePlatform);
+    if (fromRoute) return fromRoute;
+  }
+
+  if (options?.isLocalConnection) {
+    if (isWindows()) return t`Windows Credential Manager`;
+    if (isMacOS()) return t`macOS Keychain`;
+    if (isLinux()) return t`Linux Secret Service`;
+  }
+
+  return undefined;
+}
+
+const USER_ACTIONABLE_OS_STORE_REASONS = new Set([
+  'configured_owner_file',
+  'configured_encrypted_file',
+  'configured_memory_backend',
+  'existing_encrypted_vault',
+  'linux_keyring_locked',
+]);
+
+/**
+ * True only when the posture indicates the person themselves can switch to or
+ * unlock the system credential store without administrator setup (for example,
+ * they explicitly chose a file backend or their interactive desktop keyring is
+ * simply locked). Returns false on managed/policy-locked hosts or whenever
+ * the host reports the OS keyring unavailable.
+ */
+export function canUserEnableOsSecretStore(posture: SecretStorePosture): boolean {
+  if (posture.policy_locked || posture.active_backend === 'policy_blocked') {
+    return false;
+  }
+  const reason = posture.host_reason.trim().toLowerCase();
+  return USER_ACTIONABLE_OS_STORE_REASONS.has(reason);
 }
 
 /** Semantic tone for the shared `StatusIndicator` (never color alone). */

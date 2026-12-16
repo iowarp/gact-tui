@@ -1,6 +1,9 @@
 import type { ComponentType, ReactNode } from 'react';
+import { CloseIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
+import { IconButton } from './primitives/icon-button';
 import { TruncatedText } from './primitives/truncate';
+import { t } from '@lingui/core/macro';
 
 export type NoticeStripTone = 'warning' | 'critical';
 
@@ -11,9 +14,11 @@ export type NoticeStripTone = 'warning' | 'critical';
 export function NoticeStrip({
   actions,
   detail,
+  dismissLabel,
   icon: Icon,
   info,
   label,
+  onDismiss,
   slot,
   title,
   tone = 'warning',
@@ -22,10 +27,14 @@ export function NoticeStrip({
   actions?: ReactNode;
   /** Wraps rather than truncating: the cause or next step is the point of the strip. */
   detail?: ReactNode;
+  /** Accessible name and tooltip for the optional dismiss button. */
+  dismissLabel?: string;
   icon: ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' }>;
   /** Optional InfoTip rendered beside the title for deeper explanation on hover/focus. */
   info?: ReactNode;
   label: string;
+  /** When supplied, renders a shared close (X) button with tooltip and pointer cursor. */
+  onDismiss?: () => void;
   slot: string;
   title: string;
   tone?: NoticeStripTone;
@@ -88,7 +97,21 @@ export function NoticeStrip({
           </p>
         ) : null}
       </div>
-      {actions ? <div className="ml-auto flex shrink-0 items-center gap-1.5">{actions}</div> : null}
+      {actions || onDismiss ? (
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">
+          {actions}
+          {onDismiss ? (
+            <IconButton
+              className="cursor-pointer"
+              data-slot="notice-strip-dismiss"
+              icon={<CloseIcon />}
+              label={dismissLabel ?? t`Dismiss notice`}
+              onClick={onDismiss}
+              size="sm"
+            />
+          ) : null}
+        </div>
+      ) : null}
     </section>
   );
 }
