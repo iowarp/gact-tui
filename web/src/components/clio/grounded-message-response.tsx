@@ -104,11 +104,14 @@ function mergeAdditionalSources(
 
 export type GroundedMessageResponseProps = MessageResponseProps & {
   additionalSources?: readonly GroundedMessageSource[];
+  /** Omit a trailing standalone Sources segment when rendered in the shared reply footer. */
+  omitTrailingSources?: boolean;
 };
 
 /** Render explicit source entries as AI Elements source objects in transcript order. */
 export function GroundedMessageResponse({
   additionalSources,
+  omitTrailingSources = false,
   children,
   className,
   ...options
@@ -122,11 +125,25 @@ export function GroundedMessageResponse({
     );
   }
 
-  const segments = mergeAdditionalSources(groundedMessageSegments(children), additionalSources);
+  const parsedSegments = groundedMessageSegments(children);
+  const trimmedSegments =
+    omitTrailingSources && parsedSegments[parsedSegments.length - 1]?.kind === 'sources'
+      ? parsedSegments.slice(0, -1)
+      : parsedSegments;
+  const segments = mergeAdditionalSources(trimmedSegments, additionalSources);
   if (!segments.some((segment) => segment.kind === 'sources')) {
+    const markdownText =
+      trimmedSegments.length === parsedSegments.length
+        ? children
+        : trimmedSegments
+            .filter((segment): segment is Extract<GroundedMessageSegment, { kind: 'markdown' }> =>
+              segment.kind === 'markdown',
+            )
+            .map((segment) => segment.text)
+            .join('\n\n');
     return (
       <ContentMarkdown className={className} {...options}>
-        {children}
+        {markdownText}
       </ContentMarkdown>
     );
   }

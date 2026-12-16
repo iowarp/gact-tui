@@ -13,8 +13,7 @@ import { ArchiveConnectionProvider } from '../../src/providers/connection-provid
 import { AppearanceProvider } from '../../src/providers/appearance-provider';
 import { RepositoryOverrideProvider } from '../../src/providers/repository-override';
 import { ArchiveTransport } from '../../src/lib/session-export/archive-transport';
-import { ClioArtifactAttachments } from '../../src/components/clio/artifact-card';
-import { GroundedSourcesList } from '../../src/components/clio/grounded-message-response';
+import { ReplyFooter } from '../../src/components/clio/reply-footer';
 import { PresentationNavigation } from '../../src/components/clio/presentation-navigation';
 import {
   ClioWorkbench,
@@ -259,7 +258,7 @@ function ReplyFooterReview() {
               Plotted the updated pressure-coefficient polar at Re = 2.4×10⁵. The laminar separation
               bubble closes cleanly by 72% chord at α = 4.5°.
             </p>
-            <ClioArtifactAttachments artifacts={CASE1_FILES} onOpen={openArtifact} />
+            <ReplyFooter artifacts={CASE1_FILES} onOpenArtifact={openArtifact} />
           </article>
 
           {/* Case 2: 6 files (2 images, CSV, PDF, VTK, .py) + 4 sources + 4 memories */}
@@ -271,8 +270,11 @@ function ReplyFooterReview() {
               Completed the NACA 4412 sweep on Ares. Lift-to-drag peaks at α = 4.5° (L/D = 78.4)
               with grid-converged drag within 0.8% of the L3 reference mesh.
             </p>
-            <ClioArtifactAttachments artifacts={CASE2_FILES} onOpen={openArtifact} />
-            <GroundedSourcesList sources={CASE2_SOURCES} />
+            <ReplyFooter
+              artifacts={CASE2_FILES}
+              onOpenArtifact={openArtifact}
+              sources={CASE2_SOURCES}
+            />
           </article>
 
           {/* Case 3: 20 files from a long study + 9 sources */}
@@ -284,8 +286,11 @@ function ReplyFooterReview() {
               All 20 angle-of-attack cases converged across α = 0.0° to 9.5°. Stall onset begins
               gradually past 8.5° with trailing-edge separation moving forward from 84% chord.
             </p>
-            <ClioArtifactAttachments artifacts={CASE3_FILES} onOpen={openArtifact} />
-            <GroundedSourcesList sources={CASE3_SOURCES} />
+            <ReplyFooter
+              artifacts={CASE3_FILES}
+              onOpenArtifact={openArtifact}
+              sources={CASE3_SOURCES}
+            />
           </article>
 
           {/* Case 4: Short answer with only sources */}
@@ -297,7 +302,7 @@ function ReplyFooterReview() {
               Yes — the L2 mesh already satisfies y⁺ &lt; 0.9 over the upper surface at Re = 2.4×10⁵,
               so you can reuse it without re-running the boundary-layer refinement.
             </p>
-            <GroundedSourcesList sources={CASE4_SOURCES} />
+            <ReplyFooter sources={CASE4_SOURCES} />
           </article>
         </PresentationNavigation.Provider>
       </section>

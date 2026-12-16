@@ -15,6 +15,7 @@ export function TranscriptTextBlock({
   block,
   messageId,
   additionalSources,
+  omitTrailingSources = false,
   compactReferences,
   inlineReferences,
   onOpenReference,
@@ -22,6 +23,7 @@ export function TranscriptTextBlock({
   block: Extract<MessageBlock, { type: 'text' }>;
   messageId?: string;
   additionalSources?: readonly GroundedMessageSource[];
+  omitTrailingSources?: boolean;
   compactReferences?: boolean;
   inlineReferences?: readonly InlineReferenceBlock[];
   onOpenReference?: (reference: WorkspaceReference) => void;
@@ -66,7 +68,10 @@ export function TranscriptTextBlock({
           text={block.text}
         />
       ) : (
-        <GroundedMessageResponse additionalSources={additionalSources}>
+        <GroundedMessageResponse
+          additionalSources={additionalSources}
+          omitTrailingSources={omitTrailingSources}
+        >
           {block.text}
         </GroundedMessageResponse>
       )}
