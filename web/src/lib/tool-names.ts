@@ -8,6 +8,14 @@ export function isRunPythonTool(name: string | undefined): boolean {
   return name === RUN_PYTHON_TOOL || name === LEGACY_RUN_CODE_TOOL;
 }
 
+/** Tools that run a shell command (`shell_bash`, `shell_run`) or a process (`exec_command`). */
+export const COMMAND_TOOLS: readonly string[] = ['shell_bash', 'shell_run', 'exec_command'];
+
+/** True for the tools that run a command. */
+export function isCommandTool(name: string | undefined): boolean {
+  return name !== undefined && COMMAND_TOOLS.includes(name);
+}
+
 const SPECIAL_WORDS: Record<string, string> = {
   api: 'API',
   bash: 'Bash',

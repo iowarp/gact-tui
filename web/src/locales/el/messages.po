@@ -23468,6 +23468,10 @@ msgstr "{agentNameType, select, common {Εγκαθίσταται στο δικό
 msgid "It goes on in the background."
 msgstr "Συνεχίζει στο παρασκήνιο."
 
+#: src/components/clio/send-script-to-background.tsx
+msgid "It had already finished or moved."
+msgstr "Είχε ήδη τελειώσει ή μετακινηθεί."
+
 #: src/lib/local-servers.ts
 msgid "It has not been checked yet."
 msgstr "Δεν έχει ελεγχθεί ακόμη."
@@ -46801,10 +46805,6 @@ msgstr "Το σενάριο είχε ήδη επισυνάψει όσα αρχε
 #: src/components/clio/image-reach.ts
 msgid "The script had already attached as many files as one result may carry, so the model did not see this PDF."
 msgstr "Το σενάριο είχε ήδη επισυνάψει όσα αρχεία χωρούν σε ένα αποτέλεσμα, οπότε το μοντέλο δεν είδε αυτό το PDF."
-
-#: src/components/clio/send-script-to-background.tsx
-msgid "The script had already finished or moved."
-msgstr "Το σενάριο είχε ήδη τελειώσει ή μετακινηθεί."
 
 #: src/components/clio/injection-presentation.ts
 msgid "The script sent no text."

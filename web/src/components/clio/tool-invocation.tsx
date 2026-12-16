@@ -1,5 +1,5 @@
 import { toolResultRecord, asRecord, shellOutputText } from './tool-result-shared';
-import { isRunPythonTool } from '@/lib/tool-names';
+import { isCommandTool, isRunPythonTool } from '@/lib/tool-names';
 import type {
   AttentionBlock,
   PendingInteraction,
@@ -456,11 +456,11 @@ export function ClioToolInvocation({
     !flow?.handle &&
     !waitingFor &&
     isScriptBody(contentBlocks);
-  // A running foreground script the person can send to the background (its session);
-  // an offline archive has no live agent to move it in.
+  // A running foreground script or shell command the person can send to the background
+  // (its session); an offline archive has no live agent to move it in.
   const movableScript =
     !offlineArchive &&
-    isRunPythonTool(tool.name) &&
+    (isRunPythonTool(tool.name) || isCommandTool(tool.name)) &&
     status === 'running' &&
     !waitingFor &&
     surface !== 'evidence' &&
