@@ -7,6 +7,12 @@ import {
   type TransportFrame,
   type TransportRequest,
 } from '@clio/core/v3';
+import {
+  browserSignedOutEndpoint,
+  isBrowserSignInLoss,
+  reportBrowserSignedOut,
+  untilBrowserSignedIn,
+} from './browser-sign-in';
 import { sameOriginUrl } from './endpoint-origin';
 import { retryAfterMs } from './retry-after';
 import { LOCALE_HEADER, requestLocale } from './request-locale';
@@ -73,6 +79,14 @@ export class BrowserClioTransport implements ClioTransport {
   }
 
   public async request<T>(request: TransportRequest<T>): Promise<T> {
+    if (this.signedOut()) {
+      // The signed-out state probes for a fresh sign-in; until then, no request.
+      throw new TransportError(
+        `Signed out of the service at ${this.endpoint}`,
+        401,
+        'authentication_required',
+      );
+    }
     const headers = this.headers('application/json');
     for (const [name, value] of Object.entries(request.headers ?? {})) {
       headers.set(name, value);
@@ -98,6 +112,7 @@ export class BrowserClioTransport implements ClioTransport {
     }
     if (!response.ok && !request.acceptStatuses?.includes(response.status)) {
       const error = await decodeErrorResponse(response);
+      this.noteSignInLoss(response.status, error.code);
       throw new TransportError(
         error.message || `Request failed with ${response.status} ${response.statusText}`,
         response.status,
@@ -131,6 +146,8 @@ export class BrowserClioTransport implements ClioTransport {
       (scope.session_id
         ? `/v1/sessions/${encodeURIComponent(scope.session_id)}/events`
         : '/v1/events');
+    // A live view waits out a signed-out browser instead of failing and retrying.
+    if (this.signedOut()) await untilBrowserSignedIn(signal);
     const headers = this.headers('text/event-stream');
     if (cursor) headers.set('Last-Event-ID', cursor);
 
@@ -147,9 +164,12 @@ export class BrowserClioTransport implements ClioTransport {
       );
     }
     if (!response.ok || !response.body) {
+      const error = response.status === 401 ? await decodeErrorResponse(response) : {};
+      this.noteSignInLoss(response.status, error.code);
       throw new TransportError(
         `Live connection failed with ${response.status} ${response.statusText}`,
         response.status,
+        error.code,
       );
     }
 
@@ -195,6 +215,16 @@ export class BrowserClioTransport implements ClioTransport {
       signal?.removeEventListener('abort', cancelReader);
       cancelReader();
       reader.releaseLock();
+    }
+  }
+
+  private signedOut(): boolean {
+    return !this.token && browserSignedOutEndpoint() === this.endpoint;
+  }
+
+  private noteSignInLoss(status: number, code: string | undefined): void {
+    if (isBrowserSignInLoss(this.endpoint, this.token, status, code)) {
+      reportBrowserSignedOut(this.endpoint);
     }
   }
 

@@ -1,6 +1,7 @@
 /** Run rows for the Runs page: tasks and flow runs, built from snapshots (pure). */
 import type {
   ClioRepository,
+  CodeChild,
   RunState,
   Session,
   TaskPage,
@@ -9,6 +10,7 @@ import type {
   Workspace,
 } from '@clio/core/v3';
 import { operationalRunStateSchema } from '@clio/core/v3';
+import { sessionCodeChild } from '@/components/clio/code-child-facts';
 import type { ComputeEndpoint } from '@/components/clio/machines/machine-compute-surface';
 import { flowToolDescriptor } from '@/components/clio/flow-tool-presentation';
 import { TOOL_OPERATIONS } from '@/components/clio/tool-operation-contract';
@@ -55,6 +57,8 @@ export interface RunRow {
   elapsedMs?: number;
   /** The task handle of a flow run, opened in its conversation with `?flow=`. */
   flowHandle?: string;
+  /** The checkout and engine of a run that is a Code session, opened in the Code surface. */
+  code?: CodeChild;
   /** Compute site ID when this row represents a site needing sign-in. */
   computeSignInSiteId?: string;
   /** Parent task handle when this row is nested under an owning operation. */
@@ -333,6 +337,7 @@ export function buildRows(
       updatedAt: run.updated_at,
       createdAt: run.created_at || undefined,
       terminalAt: run.terminal_at || undefined,
+      code: sessionCodeChild(targetSession),
       parentHandle,
       isRelayJobChild,
       jobOutcome: job?.outcome ?? undefined,

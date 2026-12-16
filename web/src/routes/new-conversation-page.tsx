@@ -1,4 +1,4 @@
-import { useQuery, type QueryKey } from '@tanstack/react-query';
+import { type QueryKey } from '@tanstack/react-query';
 import { emptyAgentDelta, type AgentDelta, type WorkspaceReference } from '@clio/core/v3';
 import { toast } from 'sonner';
 import { useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
@@ -46,6 +46,7 @@ import {
 import { useSessionCommands } from '@/hooks/use-session-commands';
 import { useConnectionIndicatorState } from '@/hooks/use-connection-indicator-state';
 import { useRepository } from '@/hooks/use-repository';
+import { useFirstModelDefault, useSessionDefaults } from '@/hooks/use-first-model-default';
 import { useAgentPluginsSupported } from '@/hooks/use-session-agent';
 import { useSessionMutations } from '@/hooks/use-session-mutations';
 import { useSessionDiffActions } from '@/hooks/use-session-diff-actions';
@@ -57,7 +58,6 @@ import { useQueryFetching } from '@/lib/query-notify';
 import { useWorkspaceNavigationActions } from '@/hooks/use-workspace-navigation-actions';
 import { useWorkspaceWarmup } from '@/hooks/use-workspace-warmup';
 import { newConversationRoute } from '@/lib/workspace-route-memory';
-import { queryKeys } from '@/lib/query-keys';
 import { DEFAULT_WORKSPACE_ID, workspaceName } from '@/lib/workspace-labels';
 import { capitalize, vocab, welcomePlaceholder } from '@/lib/brand-vocabulary';
 import { buildSessionAttentionMap } from '@/lib/session-attention';
@@ -142,10 +142,7 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
   });
   const modelCatalogStatus = useModelCatalogStatus(data.modelCatalogStatus);
   const diffActions = useSessionDiffActions();
-  const defaults = useQuery({
-    queryKey: queryKeys.key('session-defaults', settings.endpoint),
-    queryFn: ({ signal }) => repository.sessionDefaults(signal),
-  });
+  const defaults = useSessionDefaults();
   const provider =
     carriedModel?.provider ||
     defaults.data?.provider_id ||
@@ -158,6 +155,7 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
     data.capabilities.data?.active_model?.model_id;
   const [agentChoice, setAgentChoice] = useState<string | undefined>(moved?.agentRef);
   const pickedModel = useRef<{ provider: string; model: string }>(undefined);
+  const keepFirstModel = useFirstModelDefault();
   // The first message typed while the desktop's local service was starting.
   const [startup] = useState(readStartupMessage);
   useEffect(() => {
@@ -483,6 +481,7 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
             model={model}
             onModelChange={(option) => {
               pickedModel.current = { provider: option.providerId, model: option.id };
+              keepFirstModel(option);
             }}
             modelOptions={data.modelOptions}
             modelCatalogStatus={modelCatalogStatus}

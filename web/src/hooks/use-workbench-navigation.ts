@@ -41,20 +41,28 @@ import {
   type WorkbenchRequest,
   type WorkbenchRequestSource,
 } from '@/lib/workbench-request-store';
+import { codeSessionPath, sessionPath } from '@/components/clio/session-path';
 import { t } from '@lingui/core/macro';
 
 interface UseWorkbenchNavigationInput {
   allSessions: readonly Session[];
   workspaceId: string;
+  /** Folder root for stripping absolute file paths (a Code thread's worktree). */
+  workspacePath?: string;
 }
 
 /** Owns central-versus-canvas navigation for workspace resources and child sessions. */
-export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenchNavigationInput) {
+export function useWorkbenchNavigation({
+  allSessions,
+  workspaceId,
+  workspacePath: explicitWorkspacePath,
+}: UseWorkbenchNavigationInput) {
   const navigate = useNavigate();
   const location = useLocation();
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);
-  const workspacePath = useLiveStore((state) => state.entities.workspaces[workspaceId]?.path);
+  const storeWorkspacePath = useLiveStore((state) => state.entities.workspaces[workspaceId]?.path);
+  const workspacePath = explicitWorkspacePath ?? storeWorkspacePath;
   // Requests live outside React state so opening a tab does not re-render the
   // page (conversation, composer, navigation); only their readers update.
   const [requestStore] = useState(createWorkbenchRequestStore);
@@ -140,6 +148,10 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
       if (!subagent.child_session_id) return;
       if (target === 'canvas') {
         revealWorkbench({ kind: 'subagent', subagent });
+        return;
+      }
+      if (subagent.code) {
+        void navigate(codeSessionPath(subagent.child_session_id));
         return;
       }
       const child = allSessionsRef.current.find((item) => item.id === subagent.child_session_id);
@@ -336,9 +348,7 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
       const parent = allSessionsRef.current.find(
         (candidate) => candidate.id === session.parent_session_id,
       );
-      navigate(
-        `/workspaces/${encodeURIComponent(parent?.workspace_id ?? workspaceId)}/sessions/${encodeURIComponent(session.parent_session_id)}`,
-      );
+      navigate(sessionPath(parent ?? { id: session.parent_session_id, workspace_id: workspaceId }));
     },
     [navigate, workspaceId],
   );
@@ -357,15 +367,24 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
     [location.pathname, requestStore, searchRequest, settings.endpoint],
   );
 
+  const openCodeThread = useCallback(
+    (codeSessionId: string, view: 'changes' | 'terminal', cwd = '') =>
+      revealWorkbench(
+        view === 'changes' ? { kind: view, codeSessionId } : { kind: view, codeSessionId, cwd },
+      ),
+    [revealWorkbench],
+  );
+
   const conversationNavigation = useMemo(
     () => ({
+      onOpenCodeThread: openCodeThread,
       onOpenArtifact: openArtifact,
       onOpenFile: openWorkspaceFile,
       onOpenFileReference: openWorkspaceFile,
       onOpenFolder: openWorkspaceFolder,
       onOpenResource: openWorkspaceResource,
     }),
-    [openArtifact, openWorkspaceFile, openWorkspaceFolder, openWorkspaceResource],
+    [openArtifact, openCodeThread, openWorkspaceFile, openWorkspaceFolder, openWorkspaceResource],
   );
 
   return {

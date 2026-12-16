@@ -10,7 +10,7 @@ import { useRepository } from './use-repository';
 import { t } from '@lingui/core/macro';
 
 /** Save marks to the service, acknowledging them only after persistence succeeds. */
-export function useMessageMarks(session: Session | undefined) {
+export function useMessageMarks(session: Pick<Session, 'id' | 'metadata'> | undefined) {
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
@@ -28,6 +28,7 @@ export function useMessageMarks(session: Session | undefined) {
       }
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.allSessionReads(settings.endpoint) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.codeSessions(settings.endpoint) }),
       ]);
     },
     onError: (error) => toast.error(t`Could not save message mark`, { description: error.message }),

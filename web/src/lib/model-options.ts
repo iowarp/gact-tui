@@ -236,9 +236,11 @@ export function buildModelOptions({
     )
   ) {
     const activePreset = presets.find((preset) => matchesProvider(preset, activeProvider));
+    const activeRow = providerCatalog?.providers.find((row) => row.id === activeProvider);
     options.unshift({
       providerId: activeProvider,
-      providerName: providerDisplayName(activePreset, activeProvider),
+      // The name the service reports wins, so the provider reads the same in every state.
+      providerName: providerDisplayName(activePreset, activeRow?.name || activeProvider),
       id: activeModel,
       label: activeModel,
       description: undefined,
@@ -267,9 +269,14 @@ function liveProviderOptions(
   // Not failed, just not set up yet (no key / sign-in / install): neutral,
   // for its dated last-good rows as much as for an empty row. Never overrides
   // a provider the service reports ready or one it is probing right now.
+  // Without a preset (the Code picker) the catalog's own auth says so: a login
+  // that is missing or that the provider refused both need a sign-in.
   const needsSetup =
     provider.health !== 'ready' &&
-    ((preset !== undefined && !preset.is_authenticated) || provider.health === 'needs_install');
+    ((preset !== undefined && !preset.is_authenticated) ||
+      provider.auth === 'missing' ||
+      (preset === undefined && provider.auth === 'rejected') ||
+      provider.health === 'needs_install');
   const shared = {
     providerId: provider.id,
     providerName,
@@ -336,7 +343,7 @@ function liveProviderOptions(
       ...shared,
       kind: 'model',
       id: model.model_id,
-      label: conciseModelName(model.model_id),
+      label: catalogModelLabel(model),
       // A failure is never a row's subtitle: the same reason on hundreds of
       // rows is noise. It reaches the provider's detail (shown once, in the
       // picker's action strip) through `availabilityDetail` below.
@@ -408,9 +415,9 @@ const CLAUDE_FAMILY_LEGACY = /^claude-(\d+)(?:[-.](\d{1,2}))?-([a-z]+)(?:-\d{8})
 
 /**
  * The model's family and version (gpt-6.1-luna → luna 6.1, claude-sonnet-5-5 →
- * sonnet 5.5), so variants of one family stay apart. Other models keep their label.
+ * sonnet 5.5), so variants of one family stay apart; undefined for other models.
  */
-export function compactModelName(modelId: string, label: string): string {
+function familyName(modelId: string): string | undefined {
   const id = conciseModelName(modelId).toLowerCase();
   const gpt = id.match(GPT_FAMILY);
   if (gpt) return `${gpt[2]} ${gpt[1]}`;
@@ -418,7 +425,19 @@ export function compactModelName(modelId: string, label: string): string {
   if (claude) return `${claude[1]} ${claude[2]}${claude[3] ? `.${claude[3]}` : ''}`;
   const legacy = id.match(CLAUDE_FAMILY_LEGACY);
   if (legacy) return `${legacy[3]} ${legacy[1]}${legacy[2] ? `.${legacy[2]}` : ''}`;
-  return label;
+  return undefined;
+}
+
+/** The model's family and version where it has one; otherwise its label. */
+export function compactModelName(modelId: string, label: string): string {
+  return familyName(modelId) ?? label;
+}
+
+/** A catalog model's row label: the provider's own name where no family name applies. */
+function catalogModelLabel(model: { model_id: string; display_name?: string }): string {
+  return familyName(model.model_id) || !model.display_name
+    ? conciseModelName(model.model_id)
+    : model.display_name;
 }
 
 /** The provider that is the model maker's own API, where naming the route adds nothing. */

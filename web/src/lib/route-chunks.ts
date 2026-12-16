@@ -9,6 +9,7 @@ const routeModules = {
   runs: () => import('@/routes/runs-page'),
   infrastructure: () => import('@/routes/infrastructure-page'),
   settings: () => import('@/routes/settings-page'),
+  code: () => import('@/routes/code-page'),
   pluginPage: () => import('@/routes/plugin-page'),
 };
 
@@ -48,6 +49,7 @@ export function routeChunkForPath(pathname: string): RouteChunk | undefined {
   if (pathname === '/infrastructure' || pathname.startsWith('/infrastructure/'))
     return 'infrastructure';
   if (pathname.startsWith('/settings/')) return 'settings';
+  if (pathname === '/code' || pathname.startsWith('/code/')) return 'code';
   if (pathname === '/compute' || pathname.startsWith('/plugins/')) return 'pluginPage';
   return undefined;
 }
@@ -56,27 +58,43 @@ export function routeChunkForPath(pathname: string): RouteChunk | undefined {
 const IDLE_PREFETCH_DELAY_MS = 3_000;
 const IDLE_PREFETCH: readonly RouteChunk[] = [
   'workspace',
+  'code',
   'newConversation',
   'runs',
   'settings',
   'infrastructure',
 ];
 
+function surfaceToggleChunk(element: Element, pathname: string): RouteChunk | undefined {
+  const tab = element.closest<HTMLElement>('[role="tab"][aria-selected="false"]');
+  if (!tab) return undefined;
+  const tablist = tab.closest('nav [role="tablist"], [data-sidebar="header"] [role="tablist"]');
+  if (!tablist || tablist.querySelectorAll('[role="tab"]').length !== 2) return undefined;
+  return pathname === '/code' || pathname.startsWith('/code/') ? 'workspace' : 'code';
+}
+
 /**
- * Warm the secondary routes: when a link to one is hovered, focused or touched,
- * and once the app has been idle for a moment. The workspace route is the
- * largest (about 1 MB gzip with the conversation renderer), so it stays off the
- * boot path and arrives here instead; data is still fetched only on
- * navigation. The idle pass also warms
- * the deferred in-page chunks (math and the science log).
+ * Warm the secondary routes: when a link or surface toggle is hovered, focused
+ * or touched, and once the app has been idle for a moment. The workspace route
+ * is the largest (about 1 MB gzip with the conversation renderer), so it stays
+ * off the boot path and arrives here instead; data is prefetched only on
+ * navigation intent. The idle pass also warms the deferred in-page chunks (math
+ * and the science log).
  */
-export function installRoutePrefetch(target: Document = document): () => void {
+export function installRoutePrefetch(
+  target: Document = document,
+  onIntent?: (chunk: RouteChunk) => void,
+): () => void {
   const prefetchLink = (event: Event) => {
-    const anchor =
-      event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
-    if (!anchor || anchor.origin !== target.location.origin) return;
-    const chunk = routeChunkForPath(anchor.pathname);
-    if (chunk) void loadRouteChunk(chunk).catch(() => undefined);
+    if (!(event.target instanceof Element)) return;
+    const anchor = event.target.closest<HTMLAnchorElement>('a[href]');
+    const chunk =
+      anchor && anchor.origin === target.location.origin
+        ? routeChunkForPath(anchor.pathname)
+        : surfaceToggleChunk(event.target, target.location.pathname);
+    if (!chunk) return;
+    void loadRouteChunk(chunk).catch(() => undefined);
+    onIntent?.(chunk);
   };
   const events = ['pointerover', 'focusin', 'touchstart'] as const;
   for (const name of events) target.addEventListener(name, prefetchLink, { passive: true });

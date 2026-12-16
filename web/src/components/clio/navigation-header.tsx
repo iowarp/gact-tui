@@ -26,42 +26,30 @@ import { NavigationPluginPages } from './navigation-plugin-pages';
 import { t } from '@lingui/core/macro';
 
 interface NavigationHeaderProps {
-  activeSessionId?: string;
-  activeWorkspaceId?: string;
+  /** The surface this bar heads; Code starts threads and has nothing to import. */
+  surface?: 'agent' | 'code';
   onNewSession: () => void;
-  onImportSession: () => void;
+  onImportSession?: () => void;
   attentionControl?: ReactNode;
 }
 
-/**
- * The top of the left bar: in a browser the owl, the wordmark and its tagline,
- * on the desktop the owl, ☰ and back and forward; then the mode toggle, the
- * bell and the collapse button, in a 56px row; the machine picker
- * under it; then New conversation (with import beside it), Search, the pages
- * plugins add (Compute). Files and Runs left the bar: the crumb and the
- * workspace menu open files; Runs is a tab in the right strip. Collapsed to icons, the same rows stack.
- */
 export function NavigationHeader({
-  activeSessionId,
-  activeWorkspaceId,
+  surface = 'agent',
   onNewSession,
   onImportSession,
   attentionControl,
 }: NavigationHeaderProps) {
   // Collapsed, the toggle moves to the top bar beside the breadcrumb.
-  const { state: sidebarState, isMobile, setOpenMobile } = useSidebar();
+  const { state: sidebarState, open, isMobile, openMobile, setOpenMobile } = useSidebar();
   const location = useLocation();
   const navigate = useNavigate();
   const activityActive = location.pathname === '/activity';
   const commandKeyHeld = useCommandKeyHeld();
+  const newLabel = surface === 'code' ? t`New code thread` : t`New conversation`;
   const desktopWindow = inTauri();
   const trailing = (
     <div className="flex h-6 items-center gap-0.5">
-      <PocketModeToggle
-        activeSessionId={activeSessionId}
-        activeWorkspaceId={activeWorkspaceId}
-        className="mr-1.5"
-      />
+      {(isMobile ? openMobile : open) && <PocketModeToggle className="mr-1.5" />}
       <ul className="contents">
         {attentionControl}
         {!isMobile ? (
@@ -106,7 +94,7 @@ export function NavigationHeader({
             </span>
             <div
               className={cn(
-                'col-start-3 row-start-1 self-center',
+                'col-start-3 row-start-1 self-center pointer-coarse:row-end-3',
                 !brand.tagline && 'row-span-2',
               )}
             >
@@ -132,13 +120,16 @@ export function NavigationHeader({
       <SidebarMenu className="gap-px px-2 pt-2 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:pt-0">
         <SidebarMenuItem className="group/new-row">
           <SidebarMenuButton
-            className="h-[30px] gap-2.5 pr-9 text-ui group-data-[collapsible=icon]:pr-2"
+            className={cn(
+              'h-[30px] gap-2.5 text-ui',
+              onImportSession && 'pr-9 group-data-[collapsible=icon]:pr-2',
+            )}
             onClick={onNewSession}
-            tooltip={t`New conversation`}
+            tooltip={newLabel}
             type="button"
           >
             <NewConversationIcon aria-hidden="true" className="text-primary" />
-            <span className="truncate">{t`New conversation`}</span>
+            <span className="truncate">{newLabel}</span>
             {sidebarState === 'expanded' ? (
               // The row's end, left of Import: its keys sit there, not under the row.
               <span aria-hidden="true" className="min-w-0 flex-1 self-stretch">
@@ -152,14 +143,16 @@ export function NavigationHeader({
               </>
             )}
           </SidebarMenuButton>
-          <IconButton
-            className="absolute right-1 top-1/2 -translate-y-1/2 group-data-[collapsible=icon]:hidden"
-            icon={<UploadIcon />}
-            label={t`Import conversation…`}
-            onClick={onImportSession}
-            shortcut="import-conversation"
-            size="sm"
-          />
+          {onImportSession ? (
+            <IconButton
+              className="absolute right-1 top-1/2 -translate-y-1/2 group-data-[collapsible=icon]:hidden"
+              icon={<UploadIcon />}
+              label={t`Import conversation…`}
+              onClick={onImportSession}
+              shortcut="import-conversation"
+              size="sm"
+            />
+          ) : null}
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton
@@ -212,7 +205,7 @@ export function NavigationHeader({
 /** The brand's line under the wordmark, a link to the brand's site when it has one. */
 function PocketTagline() {
   const className =
-    'col-start-2 col-span-2 row-start-2 truncate text-[11px] leading-[13px] text-muted-foreground';
+    'col-start-2 col-end-4 row-start-2 truncate text-[11px] leading-[13px] text-muted-foreground pointer-coarse:col-end-3';
   if (!brand.tagline) return null;
   return brand.homeUrl ? (
     <ExternalLink

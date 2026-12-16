@@ -1,5 +1,73 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { browserSignedOutEndpoint, reportBrowserSignedIn } from './browser-sign-in';
 import { BrowserClioTransport } from './browser-transport';
+
+function authenticationRequired(): Response {
+  return Response.json(
+    { error: { error: 'authentication_required', message: 'Sign in again.' } },
+    { status: 401 },
+  );
+}
+
+describe('BrowserClioTransport sign-in loss', () => {
+  afterEach(() => {
+    reportBrowserSignedIn();
+    vi.unstubAllGlobals();
+  });
+
+  it('signs the served page out and stops requesting until it is signed in again', async () => {
+    vi.stubGlobal('location', { origin: 'http://127.0.0.1:8000' });
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(authenticationRequired());
+    const transport = new BrowserClioTransport({ endpoint: 'http://127.0.0.1:8000', fetcher });
+    const read = () => transport.request({ method: 'GET', path: '/v1/sessions', decode: (v) => v });
+
+    await expect(read()).rejects.toMatchObject({ status: 401, code: 'authentication_required' });
+    expect(browserSignedOutEndpoint()).toBe('http://127.0.0.1:8000');
+    await expect(read()).rejects.toMatchObject({ status: 401, code: 'authentication_required' });
+    expect(fetcher).toHaveBeenCalledOnce();
+
+    reportBrowserSignedIn();
+    fetcher.mockResolvedValue(Response.json({ ok: true }));
+    await expect(read()).resolves.toEqual({ ok: true });
+  });
+
+  it('pauses a live view while signed out and resumes it on sign-in', async () => {
+    vi.stubGlobal('location', { origin: 'http://127.0.0.1:8000' });
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(authenticationRequired());
+    const transport = new BrowserClioTransport({ endpoint: 'http://127.0.0.1:8000', fetcher });
+    const scope = { connection_id: 'active', session_id: 'sess_1' };
+
+    await expect(transport.stream(scope)[Symbol.asyncIterator]().next()).rejects.toMatchObject({
+      status: 401,
+      code: 'authentication_required',
+    });
+    expect(browserSignedOutEndpoint()).toBe('http://127.0.0.1:8000');
+
+    fetcher.mockResolvedValue(new Response('id: 1\ndata: {"n":1}\n\n', { status: 200 }));
+    const pending = transport.stream(scope)[Symbol.asyncIterator]().next();
+    await Promise.resolve();
+    expect(fetcher).toHaveBeenCalledOnce();
+    reportBrowserSignedIn();
+    await expect(pending).resolves.toMatchObject({ value: { data: { n: 1 } } });
+  });
+
+  it('leaves token and cross-origin refusals to their callers', async () => {
+    vi.stubGlobal('location', { origin: 'http://127.0.0.1:8000' });
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => authenticationRequired());
+    const tokened = new BrowserClioTransport({
+      endpoint: 'http://127.0.0.1:8000',
+      token: 'secret',
+      fetcher,
+    });
+    const remote = new BrowserClioTransport({ endpoint: 'http://hpc.test:8000', fetcher });
+    for (const transport of [tokened, remote]) {
+      await expect(
+        transport.request({ method: 'GET', path: '/v1/sessions', decode: (v) => v }),
+      ).rejects.toMatchObject({ status: 401 });
+    }
+    expect(browserSignedOutEndpoint()).toBeUndefined();
+  });
+});
 
 describe('BrowserClioTransport', () => {
   it('refuses a path that resolves to another origin, before sending the token', async () => {

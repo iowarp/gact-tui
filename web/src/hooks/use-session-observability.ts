@@ -165,5 +165,5 @@ export function useSessionObservability(
       error: history.error instanceof Error ? history.error.message : '',
     },
   };
-  return { contextFiles, contextFrames, diffs, processes, workPages };
+  return { contextFiles, contextFrames, diffs, history, processes, workPages };
 }

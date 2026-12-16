@@ -23,6 +23,10 @@ import type { ClioConversationProps } from '@/components/clio/conversation-types
 import { A2uiReferenceSessionProvider } from '@/lib/a2ui/reference-session';
 import type { ConversationDisplayMode } from '@/providers/conversation-display-provider';
 import { messageMarkIds } from '@/lib/message-marks';
+import {
+  hydrateCodeConversation,
+  projectCodeConversation,
+} from '@/components/clio/code/code-conversation-adapter';
 import { withAskingCall, withForkSessionLink } from './archive-orchestration-model';
 
 export interface ArchiveTranscriptView {
@@ -35,6 +39,7 @@ export interface ArchiveTranscriptView {
   interactions?: unknown[];
 }
 
+/** The worktree a Code session recorded, which its tool rows name folders relative to. */
 /** Render the saved ledger through the same rows, activity and tool UI as CLIO. */
 export function ArchiveConversation({
   sessionId,
@@ -120,11 +125,25 @@ export function ArchiveConversation({
       ),
     };
   }, [sessionId, snapshot, view]);
+  // A Code thread keeps its engine's work as kept frames; project them into the shared rows.
+  const renderedEntities = useMemo(() => {
+    if (!entities.messages.some((message) => Array.isArray(message.metadata?.code_timeline)))
+      return entities;
+    const state = hydrateCodeConversation(sessionId, entities.messages);
+    const projected = projectCodeConversation(state, entities.interactions);
+    return {
+      ...entities,
+      messages: projected.messages,
+      tools: { ...entities.tools, ...projected.tools },
+      subagents: { ...entities.subagents, ...projected.subagents },
+      interactions: projected.interactions,
+    };
+  }, [entities, sessionId]);
   return (
     <A2uiReferenceSessionProvider value={sessionId}>
       <PresentationNavigation.Provider
         value={{
-          ...entities,
+          ...renderedEntities,
           onOpenArtifact,
           onOpenFile,
           onOpenSubagent,
@@ -137,10 +156,10 @@ export function ArchiveConversation({
         }}
       >
         <section id={sessionId} className="flex min-w-0 flex-col gap-6">
-          {entities.messages.map((message, index) => (
+          {renderedEntities.messages.map((message, index) => (
             <ConversationMessageRow
               key={message.id}
-              {...entities}
+              {...renderedEntities}
               markedMessageIds={markedMessageIds}
               message={message}
               index={index}

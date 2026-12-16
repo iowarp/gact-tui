@@ -1,5 +1,6 @@
 import type {
   ComposerMessagePart,
+  ComposerModelRef,
   MessageBehavior,
   MessageDelivery,
   QueuedMessage,
@@ -10,6 +11,8 @@ import { queryKeys } from '@/lib/query-keys';
 import { invalidateQueriesInBackground } from '@/lib/query-invalidation';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useRepository } from './use-repository';
+
+const NO_QUEUED: QueuedMessage[] = [];
 
 /**
  * The session's queued messages and the edits made to them from the composer.
@@ -102,14 +105,40 @@ export function useComposerQueue({
     onSettled: invalidateQueue,
   });
 
+  const busy =
+    deleteQueuedMessage.isPending ||
+    promoteQueuedMessage.isPending ||
+    reorderQueuedMessages.isPending ||
+    updateQueuedMessage.isPending;
+
+  const enqueue = async (text: string, behavior: MessageBehavior, model: ComposerModelRef) => {
+    const key = crypto.randomUUID();
+    await repository.createQueuedMessage(sessionId, {
+      parts: [{ type: 'text', text }],
+      client_message_id: key,
+      idempotency_key: key,
+      behavior,
+      model,
+    });
+    await queryClient.invalidateQueries({ queryKey: queueKey });
+  };
+
   return {
     /** A message is on its way into the queue (see `useSessionMutations().sendMessage`). */
     adding,
-    busy:
-      deleteQueuedMessage.isPending ||
-      promoteQueuedMessage.isPending ||
-      reorderQueuedMessages.isPending ||
-      updateQueuedMessage.isPending,
+    busy,
+    enqueue,
+    composerProps: {
+      queuedMessages: queuedMessages.data ?? NO_QUEUED,
+      queueBusy: busy,
+      onDeleteQueuedMessage: (message: QueuedMessage) => deleteQueuedMessage.mutateAsync(message),
+      onPromoteQueuedMessage: (message: QueuedMessage, delivery: MessageDelivery) =>
+        promoteQueuedMessage.mutateAsync({ delivery, message }).then(() => undefined),
+      onReorderQueuedMessages: (items: QueuedMessage[]) =>
+        reorderQueuedMessages.mutateAsync(items).then(() => undefined),
+      onUpdateQueuedMessage: (message: QueuedMessage, text: string) =>
+        updateQueuedMessage.mutateAsync({ message, text }).then(() => undefined),
+    },
     deleteQueuedMessage,
     messages: queuedMessages.data,
     promoteQueuedMessage,

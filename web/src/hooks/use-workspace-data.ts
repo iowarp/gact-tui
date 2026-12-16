@@ -39,13 +39,12 @@ import {
 import { withSubagentOrigins } from '@/lib/subagent-origins';
 import { isSessionActive } from '@/lib/session-state';
 import { rememberValidatedWorkspaceRoute } from '@/lib/workspace-route-memory';
-import { useAppearancePreferences } from '@/providers/appearance-provider';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { connectionScope } from '@/lib/connection-scope';
 import { useLiveStore } from '@/store/live-store';
 import { useA2uiSessionRegistry } from '@/lib/a2ui/processor-store';
 import { computeA2uiReferencedSessionIds, computeInteractionSessionIds } from './a2ui-session-ids';
 import { useRepository } from './use-repository';
+import { useWorkspaceFiles } from './use-workspace-files';
 import { useRequestedSessionLookup } from './use-requested-session-lookup';
 import { useKnownSessions } from './use-known-sessions';
 import { useLegacyRequestLedgers } from './use-legacy-request-ledgers';
@@ -540,53 +539,11 @@ export function useWorkspaceData({
   });
   const executionProvenance = useExecutionProvenance(sessionId, surrounding);
   const contextObservability = useSessionObservability(contextTargetId, surrounding);
-  const { hideDotFiles } = useAppearancePreferences();
-  const filesScope = connectionScope(settings);
-  const workspaceFilesKey = useMemo(
-    () =>
-      queryKeys.key(
-        'workspace-files',
-        settings.endpoint,
-        workspaceId,
-        `include_hidden=${!hideDotFiles}`,
-        'directory=',
-        filesScope,
-      ),
-    [settings.endpoint, workspaceId, hideDotFiles, filesScope],
+  const { workspaceFiles, workspaceFilesKey } = useWorkspaceFiles(
+    workspaceId,
+    filesViewActive,
+    surrounding,
   );
-  const workspaceFiles = useQuery({
-    // The Files-view-only "Hide dot files and folders" toggle is part of the
-    // cache identity: it changes what the SERVER sends (include_hidden), not a
-    // client-side post-filter, so two different toggle states must never share
-    // one cache entry. The 4th part spells out the exact param sent (not a bare
-    // boolean) so this can never collide with another consumer's differently
-    // parameterized variant (e.g. the `@`-picker's exclude_service_storage
-    // mode) that happened to reduce to the same boolean. The base
-    // ['workspace-files', endpoint, workspaceId] prefix stays intact so the
-    // live-stream invalidation map's broader invalidateQueries call still
-    // matches every variant (react-query prefix matching).
-    queryKey: workspaceFilesKey,
-    queryFn: ({ signal }) =>
-      loadSessionResource(surrounding, signal, () =>
-        repository.workspaceFiles(workspaceId, signal, {
-          includeHidden: !hideDotFiles,
-          directory: '',
-        }),
-      ),
-    enabled: Boolean(workspaceId) && surrounding.enabled,
-    // No live-event trigger for this view (owner decision, after a server-side
-    // watcher produced an event storm): poll instead, but ONLY while the Files
-    // view is actually the mounted tab -- GET /v1/workspaces/{wid}/files is a
-    // bounded (capped-walk) read, off the server's event loop, so a 5s
-    // cadence stays cheap; there is no reason to pay it for every open
-    // session regardless of which tab is showing. `refetchIntervalInBackground:
-    // false` (also react-query's own default) pauses the interval while the
-    // document is hidden -- a backgrounded/minimized tab doesn't poll either.
-    refetchInterval: filesViewActive ? 5_000 : false,
-    refetchIntervalInBackground: false,
-    // Each 5 s poll flips the fetch flag; only the Files view reads it.
-    notifyOnChangeProps: QUERY_RESULT_FIELDS,
-  });
   const workspaceResources = useQuery({
     queryKey: queryKeys.workspaceResources(settings.endpoint, workspaceId),
     queryFn: ({ signal }) =>
@@ -640,9 +597,19 @@ export function useWorkspaceData({
     ],
     [sessionObservability.processes.data],
   );
+  const retainedWork = sessionObservability.history.data;
+  // A settled child that left no handoff part (an ACP coding task) is known only to
+  // the warmed history page; the active page wins for a task in both.
   const sessionSubagents = useMemo(
-    () => mergeSessionSubagents(liveSubagents, processes),
-    [liveSubagents, processes],
+    () =>
+      mergeSessionSubagents(liveSubagents, [
+        ...new Map(
+          [...(retainedWork?.pages.flatMap((page) => page.items) ?? []), ...processes].map(
+            (process) => [process.handle ?? process.handle_id ?? process.id, process],
+          ),
+        ).values(),
+      ]),
+    [liveSubagents, processes, retainedWork],
   );
   const subagents = useMemo(
     () => withSubagentOrigins(sessionSubagents, allSessions.data ?? []),

@@ -1,3 +1,5 @@
+import type { Session } from '@clio/core/v3';
+
 const LAST_WORKSPACE_ROUTE = 'clio.last-workspace-route';
 
 /** Address a presentation-only composer, without allocating a session id. */
@@ -23,9 +25,11 @@ export function rememberWorkspaceRoute(
 export function rememberValidatedWorkspaceRoute(
   endpoint: string,
   workspaceId: string,
-  session: { id: string; workspace_id: string } | undefined,
+  session: Pick<Session, 'id' | 'workspace_id' | 'session_kind'> | undefined,
 ): boolean {
-  if (!session || session.workspace_id !== workspaceId) return false;
+  // A workspace link to a Code thread redirects to Code, never back to Agent.
+  if (!session || session.workspace_id !== workspaceId || session.session_kind === 'code')
+    return false;
   rememberWorkspaceRoute(endpoint, workspaceId, session.id);
   return true;
 }
@@ -42,7 +46,7 @@ export function lastWorkspaceRoute(endpoint: string): string {
   return '/';
 }
 
-export function returnRouteFromState(state: unknown, endpoint: string): string {
+export function returnRouteFromState(state: unknown, endpoint: string, fallback?: string): string {
   if (state && typeof state === 'object' && 'from' in state && 'endpoint' in state) {
     const { from, endpoint: sourceEndpoint } = state as {
       from?: unknown;
@@ -56,7 +60,7 @@ export function returnRouteFromState(state: unknown, endpoint: string): string {
       return from;
     }
   }
-  return lastWorkspaceRoute(endpoint);
+  return fallback ?? lastWorkspaceRoute(endpoint);
 }
 
 export function workspaceIdFromRoute(route: string): string | undefined {

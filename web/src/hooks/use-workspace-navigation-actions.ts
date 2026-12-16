@@ -58,6 +58,9 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
         queryClient.invalidateQueries({
           queryKey: queryKeys.key('session-pages', settings.endpoint),
         }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.codeSessions(settings.endpoint),
+        }),
       ]);
     },
     [queryClient, route, settings.endpoint],

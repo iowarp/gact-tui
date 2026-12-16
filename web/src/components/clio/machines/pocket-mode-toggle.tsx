@@ -1,134 +1,93 @@
-import { TransportError, type Session } from '@clio/core/v3';
-import { t } from '@lingui/core/macro';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CodeXmlIcon, FlaskConicalIcon } from 'lucide-react';
-import { toast } from 'sonner';
-import { useRepository } from '@/hooks/use-repository';
-import { queryKeys } from '@/lib/query-keys';
+import { useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useShortcut, useShortcutPresentation } from '@/lib/shortcuts/hooks';
+import { defineShortcuts } from '@/lib/shortcuts/registry';
+import { cn } from '@/lib/utils';
+import { returnRouteFromState } from '@/lib/workspace-route-memory';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { useLiveStore } from '@/store/live-store';
-import { SegmentedControl } from '../primitives/segmented-control';
+import { t } from '@lingui/core/macro';
+import { NamedTooltip } from '../primitives/icon-button';
 
-type PocketMode = 'science' | 'coding';
+const SWITCH_SURFACE = 'switch-surface';
 
-function normalizePocketMode(mode: Session['conversation_mode'] | undefined): PocketMode {
-  return mode === 'coding' ? 'coding' : 'science';
-}
+// Both the surface change and the redirect to a remembered thread remount the header.
+let focusNextTab = false;
 
-function newestSession(live: Session | undefined, fetched: Session | undefined): Session | undefined {
-  if (!live) return fetched;
-  if (!fetched) return live;
-  return live.updated_at >= fetched.updated_at ? live : fetched;
-}
-
-/** Science or Coding. Updates the open conversation's mode, or the new-session default when none is open. */
-export function PocketModeToggle({
-  activeSessionId,
-  activeWorkspaceId,
-  className,
-}: {
-  activeSessionId?: string;
-  activeWorkspaceId?: string;
-  className?: string;
-}) {
-  const repository = useRepository();
-  const queryClient = useQueryClient();
-  const { settings } = useConnectionSettings();
-  const replaceSnapshots = useLiveStore((state) => state.replaceSnapshots);
-  const liveSession = useLiveStore((state) =>
-    activeSessionId ? state.entities.sessions[activeSessionId] : undefined,
-  );
-  const sessionQuery = useQuery({
-    queryKey: queryKeys.key('session', settings.endpoint, activeSessionId ?? ''),
-    queryFn: ({ signal }) => repository.session(activeSessionId!, activeWorkspaceId!, signal),
-    enabled: Boolean(activeSessionId && activeWorkspaceId),
-  });
-  const defaults = useQuery({
-    queryKey: queryKeys.key('session-defaults', settings.endpoint),
-    queryFn: ({ signal }) => repository.sessionDefaults(signal),
-    enabled: !activeSessionId,
-  });
-
-  const currentSession = activeSessionId
-    ? newestSession(liveSession, sessionQuery.data)
-    : undefined;
-  const value: PocketMode = activeSessionId
-    ? normalizePocketMode(currentSession?.conversation_mode)
-    : normalizePocketMode(defaults.data?.conversation_mode);
-
-  const updateSessionMode = useMutation({
-    mutationFn: ({ sessionId, mode }: { sessionId: string; mode: PocketMode }) =>
-      repository.updateSession(sessionId, { conversation_mode: mode }),
-    onSuccess: (updated) => {
-      replaceSnapshots({
-        sessions: { ...useLiveStore.getState().entities.sessions, [updated.id]: updated },
-      });
-      queryClient.setQueryData(queryKeys.key('session', settings.endpoint, updated.id), updated);
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.key('sessions', settings.endpoint, updated.workspace_id),
-      });
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.key('session-agent', settings.endpoint, updated.id),
-      });
-    },
-    onError: (error) => {
-      if (error instanceof TransportError && error.code === 'agent_unavailable') {
-        toast.error(t`This conversation runs a fixed helper agent whose mode cannot change.`);
-        return;
-      }
-      toast.error(t`Could not change the conversation mode.`, {
-        description: error instanceof Error && error.message ? error.message : undefined,
-      });
-    },
-  });
-
-  const updateDefaultMode = useMutation({
-    mutationFn: (mode: PocketMode) =>
-      repository.updateSessionDefaults({ conversation_mode: mode }),
-    onSuccess: (updated) => {
-      queryClient.setQueryData(queryKeys.key('session-defaults', settings.endpoint), updated);
-    },
-    onError: (error) => {
-      toast.error(t`Could not change the default conversation mode.`, {
-        description: error instanceof Error && error.message ? error.message : undefined,
-      });
-    },
-  });
-
-  const pending = updateSessionMode.isPending || updateDefaultMode.isPending;
-
-  const handleValueChange = (next: PocketMode) => {
-    if (pending || next === value) return;
-    if (activeSessionId) {
-      updateSessionMode.mutate({ sessionId: activeSessionId, mode: next });
-      return;
-    }
-    updateDefaultMode.mutate(next);
+function focusSelectedTab(tab: HTMLButtonElement | null) {
+  if (!tab) return;
+  if (focusNextTab) tab.focus({ preventScroll: true });
+  return () => {
+    focusNextTab = document.activeElement === tab;
   };
+}
 
+/** Switch surfaces without changing the conversation or its defaults. */
+export function PocketModeToggle({ className }: { className?: string }) {
+  const { settings } = useConnectionSettings();
+  const { endpoint } = settings;
+  const navigate = useNavigate();
+  const { pathname, search, hash, state } = useLocation();
+  const inCode = pathname === '/code' || pathname.startsWith('/code/');
+  const toggle = () => {
+    if (inCode) return navigate(returnRouteFromState(state, endpoint, '/'));
+    const from = pathname.startsWith('/workspaces/') ? pathname + search + hash : undefined;
+    return navigate('/code', { state: { endpoint, from } });
+  };
+  useEffect(
+    () =>
+      defineShortcuts([
+        {
+          id: SWITCH_SURFACE,
+          group: 'anywhere',
+          name: t`Switch between Agent and Code`,
+          keys: ['Ctrl+Alt+C'],
+        },
+      ]),
+    [],
+  );
+  const shortcut = useShortcutPresentation(SWITCH_SURFACE);
+  useShortcut(SWITCH_SURFACE, toggle, { allowInTextField: true });
+  const tabs = [
+    [t`Agent`, FlaskConicalIcon, !inCode],
+    [t`Code`, CodeXmlIcon, inCode],
+  ] as const;
   return (
-    <SegmentedControl<PocketMode>
-      className={className}
-      iconOnly
-      label={t`Mode`}
-      onValueChange={handleValueChange}
-      options={[
-        {
-          value: 'science',
-          label: t`Science mode`,
-          icon: <FlaskConicalIcon />,
-          disabled: pending,
-        },
-        {
-          value: 'coding',
-          label: t`Coding mode`,
-          icon: <CodeXmlIcon />,
-          unavailable: t`Coding mode, work in progress`,
-        },
-      ]}
-      radiogroup
-      size="mode"
-      value={value}
-    />
+    <div
+      aria-label={t`Surface mode`}
+      className={cn('inline-flex shrink-0 rounded-[8px] bg-muted', className)}
+      role="tablist"
+      onKeyDown={(event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (['ArrowLeft', 'ArrowRight', inCode ? 'Home' : 'End'].includes(event.key)) {
+          event.preventDefault();
+          toggle();
+        }
+      }}
+    >
+      {tabs.map(([label, Icon, selected]) => (
+        <NamedTooltip key={label} label={label} shortcut={selected ? undefined : SWITCH_SURFACE}>
+          <button
+            aria-keyshortcuts={selected ? undefined : shortcut?.aria}
+            aria-label={label}
+            aria-selected={selected}
+            className={cn(
+              'grid h-5 w-[30px] place-items-center rounded-[8px] outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-9',
+              selected
+                ? 'bg-menu-highlight shadow-[inset_0_0_0_1px_var(--input)]'
+                : 'text-muted-foreground hover:bg-hover hover:text-foreground',
+              selected && (inCode ? 'text-action' : 'text-primary'),
+            )}
+            onClick={selected ? undefined : toggle}
+            ref={selected ? focusSelectedTab : undefined}
+            role="tab"
+            tabIndex={selected ? 0 : -1}
+            type="button"
+          >
+            <Icon aria-hidden="true" className="size-[15px]" />
+          </button>
+        </NamedTooltip>
+      ))}
+    </div>
   );
 }

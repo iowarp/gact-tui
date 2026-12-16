@@ -1,21 +1,29 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
+import type { ProviderCatalog } from '@clio/core/v3';
 import { queryKeys } from '@/lib/query-keys';
 import { PROVIDER_CATALOG_STALE_TIME_MS } from '@/lib/runtime-limits';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useRepository } from './use-repository';
 
-function useProviderCatalogQuery(enabled: boolean, notifyOnChangeProps?: []) {
-  const repository = useRepository();
-  const { credentialsReady = true, settings } = useConnectionSettings();
-  const queryKey = queryKeys.providerCatalog(settings.endpoint);
+/** Shared TanStack Query + targeted refresh mutation for a provider catalog endpoint. */
+export function useCatalogQuery(
+  queryKey: QueryKey,
+  read: (signal?: AbortSignal) => Promise<ProviderCatalog>,
+  refreshFn: (providerId?: string) => Promise<ProviderCatalog>,
+  enabled = true,
+) {
+  const queryClient = useQueryClient();
   const query = useQuery({
     queryKey,
-    queryFn: ({ signal }) => repository.providerCatalog(false, signal),
-    enabled: enabled && credentialsReady,
+    queryFn: ({ signal }) => read(signal),
+    enabled,
     staleTime: PROVIDER_CATALOG_STALE_TIME_MS,
-    notifyOnChangeProps,
   });
-  return { query, queryKey };
+  const refresh = useMutation({
+    mutationFn: refreshFn,
+    onSuccess: (catalog) => queryClient.setQueryData(queryKey, catalog),
+  });
+  return { query, refresh };
 }
 
 /**
@@ -23,23 +31,32 @@ function useProviderCatalogQuery(enabled: boolean, notifyOnChangeProps?: []) {
  * re-renders for it, as an unread observer would on every staleness flip.
  */
 export function useProviderCatalogWarmup() {
-  useProviderCatalogQuery(true, []);
+  const repository = useRepository();
+  const { credentialsReady = true, settings } = useConnectionSettings();
+  useQuery({
+    queryKey: queryKeys.providerCatalog(settings.endpoint),
+    queryFn: ({ signal }) => repository.providerCatalog(false, signal),
+    enabled: credentialsReady,
+    staleTime: PROVIDER_CATALOG_STALE_TIME_MS,
+    notifyOnChangeProps: [],
+  });
 }
 
 /** Keep the provider catalog warm and expose one explicit, authoritative refresh. */
 export function useProviderCatalog(enabled = true) {
   const repository = useRepository();
-  const queryClient = useQueryClient();
-  const { query, queryKey } = useProviderCatalogQuery(enabled);
-  const refresh = useMutation({
-    mutationFn: async (providerId?: string) => {
+  const { credentialsReady = true, settings } = useConnectionSettings();
+  const { query, refresh } = useCatalogQuery(
+    queryKeys.providerCatalog(settings.endpoint),
+    (signal) => repository.providerCatalog(false, signal),
+    async (providerId?: string) => {
       if (!providerId) return repository.providerCatalog(true);
       await repository.refreshProviderModels([providerId]);
       // Re-probe only this provider; the others keep their cached evidence.
       return repository.providerCatalog(true, undefined, providerId);
     },
-    onSuccess: (catalog) => queryClient.setQueryData(queryKey, catalog),
-  });
+    enabled && credentialsReady,
+  );
 
   // Spreading the query would read, and so track, every field and re-render each
   // caller on any staleness or fetch flip. Inherit from it instead so a caller

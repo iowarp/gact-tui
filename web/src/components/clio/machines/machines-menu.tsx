@@ -35,8 +35,6 @@ import { cn } from '@/lib/utils';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { NamedTooltip } from '../primitives/icon-button';
 import { MenuKeyHints } from '../primitives/menu-key-hints';
-import { MachineAddComputeView, MachineComputeSection } from './machine-compute';
-import { MachineConnectView } from './machine-connect-view';
 import { machineIdentity } from './machine-identity';
 import { MachineStatusWord } from './machine-status';
 import {
@@ -46,9 +44,14 @@ import {
   MachineViewHeader,
   MACHINE_VIEW_BODY,
 } from './machine-panel-parts';
-import { MachineReportView } from './machine-report-view';
 import { useMachines, useSwitchToMachine, type MachineEntry } from './use-machines';
+import { lazyExport } from '@/lib/lazy-export';
 import { plural, ph, t } from '@lingui/core/macro';
+
+const MachineConnectView = lazyExport(() => import('./machine-connect-view'), 'MachineConnectView');
+const MachineReportView = lazyExport(() => import('./machine-report-view'), 'MachineReportView');
+const MachineAddComputeView = lazyExport(() => import('./machine-compute'), 'MachineAddComputeView');
+const MachineComputeSection = lazyExport(() => import('./machine-compute'), 'MachineComputeSection');
 
 type View =
   | { kind: 'list' }

@@ -187,10 +187,12 @@ class SharedStatusRepository extends ClioRepository {
   }
 }
 
+export function createTransport(settings: ConnectionSettings): ClioTransport {
+  return inTauri() ? new TauriClioTransport(settings) : new BrowserClioTransport(settings);
+}
+
 export function createRepository(settings: ConnectionSettings): ClioRepository {
-  const transport = inTauri()
-    ? new TauriClioTransport(settings)
-    : new BrowserClioTransport(settings);
+  const transport = createTransport(settings);
   return new SharedStatusRepository(
     transport,
     `${inTauri() ? 'tauri' : 'browser'}\n${settings.endpoint}\n${settings.token ?? ''}`,
