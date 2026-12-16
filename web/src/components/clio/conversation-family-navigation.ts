@@ -10,7 +10,3 @@ export function conversationRole(session: Session): string {
       ? t`User fork`
       : 'Conversation';
 }
-
-export function conversationHref(session: Session): string {
-  return `/workspaces/${encodeURIComponent(session.workspace_id)}/sessions/${encodeURIComponent(session.id)}`;
-}

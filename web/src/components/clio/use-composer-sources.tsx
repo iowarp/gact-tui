@@ -1,7 +1,7 @@
 import { TransportError, type ConnectedSourceState, type WorkspaceReference } from '@clio/core/v3';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ConnectedSourcePicker } from './connected-source-picker';
+import { lazyExport } from '@/lib/lazy-export';
 import { SourceDownloadAttachment } from './source-download-attachment';
 import type { SourceDownloadSelection } from './source-download-selection';
 import { useRepository } from '@/hooks/use-repository';
@@ -10,6 +10,8 @@ import { connectionScope } from '@/lib/connection-scope';
 import { useSourceDraftLifecycle } from './use-source-draft-lifecycle';
 import { toast } from 'sonner';
 import { t } from '@lingui/core/macro';
+
+const ConnectedSourcePicker = lazyExport(() => import('./connected-source-picker'), 'ConnectedSourcePicker');
 
 /** Own the shared attachment picker and directory-drop handoff for the composer. */
 export function useComposerSources(
@@ -132,41 +134,42 @@ export function useComposerSources(
           setOpen(true);
         }
       : undefined,
-    picker: workspaceId ? (
-      <ConnectedSourcePicker
-        workspaceId={workspaceId}
-        sessionId={sessionId}
-        open={open}
-        onOpenChange={(next) => {
-          if (next) setOpen(true);
-          else close();
-        }}
-        initialFolderFiles={droppedFolder}
-        initialFolder={location?.folder}
-        initialFolderName={location?.folderName}
-        initialDownloaded={location?.downloaded}
-        onDownloadStarted={(source, operationId, selection) => {
-          if (current.current.scope !== scope) return;
-          pendingIds.current.add(operationId);
-          setDownloads((rows) => [
-            ...rows.filter((row) => row.operationId !== operationId),
-            { scope, source, operationId, selection },
-          ]);
-          close();
-        }}
-        onUploadFiles={
-          onUploadFiles
-            ? () => {
-                close();
-                onUploadFiles();
-              }
-            : undefined
-        }
-        onSelect={(reference) => {
-          if (current.current.scope === scope) current.current.onSelect(reference);
-          close();
-        }}
-      />
-    ) : null,
+    picker:
+      workspaceId && open ? (
+        <ConnectedSourcePicker
+          workspaceId={workspaceId}
+          sessionId={sessionId}
+          open={open}
+          onOpenChange={(next) => {
+            if (next) setOpen(true);
+            else close();
+          }}
+          initialFolderFiles={droppedFolder}
+          initialFolder={location?.folder}
+          initialFolderName={location?.folderName}
+          initialDownloaded={location?.downloaded}
+          onDownloadStarted={(source, operationId, selection) => {
+            if (current.current.scope !== scope) return;
+            pendingIds.current.add(operationId);
+            setDownloads((rows) => [
+              ...rows.filter((row) => row.operationId !== operationId),
+              { scope, source, operationId, selection },
+            ]);
+            close();
+          }}
+          onUploadFiles={
+            onUploadFiles
+              ? () => {
+                  close();
+                  onUploadFiles();
+                }
+              : undefined
+          }
+          onSelect={(reference) => {
+            if (current.current.scope === scope) current.current.onSelect(reference);
+            close();
+          }}
+        />
+      ) : null,
   };
 }

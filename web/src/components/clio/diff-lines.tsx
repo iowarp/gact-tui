@@ -11,9 +11,10 @@ const MARK: Record<DiffRow['kind'], string> = {
   deletion: '−',
   context: ' ',
   hunk: ' ',
+  file: ' ',
 };
 
-/** A change flush in its frame: one line-number gutter, no wrapping, only rows in view mounted. */
+/** One line-number gutter, with only rows in view mounted. Long lines scroll sideways. */
 export function DiffLines({ unified, className }: { unified: string; className?: string }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const rows = useMemo(() => diffRows(unified), [unified]);
@@ -26,7 +27,7 @@ export function DiffLines({ unified, className }: { unified: string; className?:
   });
   const items = virtualizer.getVirtualItems();
   const widest = rows.reduce((most, row) => Math.max(most, row.line ?? 0), 0);
-  const gutter = `${String(widest).length + 1}ch`;
+  const gutter = `calc(${String(widest).length + 1}ch + 1.5rem)`;
   return (
     <div
       ref={scrollRef}
@@ -53,9 +54,11 @@ export function DiffLines({ unified, className }: { unified: string; className?:
                 className={cn(
                   'flex whitespace-pre',
                   row.kind === 'hunk' && 'bg-muted/60 text-muted-foreground italic',
+                  row.kind === 'file' && 'border-y border-border bg-muted font-medium',
                 )}
+                data-diff-file={row.kind === 'file' ? row.text : undefined}
                 data-diff-line={
-                  row.kind === 'hunk' || row.kind === 'context' ? undefined : row.kind
+                  row.kind === 'addition' || row.kind === 'deletion' ? row.kind : undefined
                 }
                 data-index={item.index}
                 style={{
@@ -66,10 +69,10 @@ export function DiffLines({ unified, className }: { unified: string; className?:
               >
                 <span
                   aria-hidden="true"
-                  className="shrink-0 select-none pl-3 pr-3 text-right text-muted-foreground/60"
-                  style={{ width: `calc(${gutter} + 1.5rem)` }}
+                  className="sticky left-0 shrink-0 select-none bg-background px-3 text-right text-muted-foreground/60"
+                  style={{ width: gutter }}
                 >
-                  {row.kind === 'hunk' ? '⋯' : row.line}
+                  {row.kind === 'hunk' ? '⋯' : row.kind === 'file' ? '' : row.line}
                 </span>
                 <span
                   aria-label={
@@ -79,7 +82,8 @@ export function DiffLines({ unified, className }: { unified: string; className?:
                         ? t`Removed`
                         : undefined
                   }
-                  className="w-3 shrink-0 select-none text-muted-foreground"
+                  className="sticky w-3 shrink-0 select-none bg-background text-muted-foreground"
+                  style={{ left: gutter }}
                 >
                   {MARK[row.kind]}
                 </span>

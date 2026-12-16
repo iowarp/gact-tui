@@ -5,6 +5,7 @@ import { TRANSCRIPT_PAGE_SIZE } from '@/lib/runtime-limits';
 import { useTranscriptPreviewLines } from '@/providers/appearance-provider';
 import { ActivityNest } from './activity-row';
 import { BoundedResult } from './bounded-result';
+import { CodeChildLine } from './code-child';
 import { delegateTone } from './delegate-tone';
 import { GroundedMessageResponse } from './grounded-message-response';
 import { PresentationNavigation } from './presentation-navigation';
@@ -118,6 +119,11 @@ export function DelegateCalls({
       onShowAll={() => setAll(true)}
       showAllLabel={t`Show all ${ph({ count: calls.length })}`}
     >
+      {subagent?.code ? (
+        <div className="py-1 pl-2">
+          <CodeChildLine code={subagent.code} sessionId={childId} />
+        </div>
+      ) : null}
       {shown.map((tool) => (
         <ClioToolInvocation compact key={tool.id} sessionId={childId} tool={tool} />
       ))}

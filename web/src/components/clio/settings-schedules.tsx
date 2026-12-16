@@ -20,6 +20,7 @@ import { IconButton } from './primitives/icon-button';
 import { ItemList } from './primitives/item-row';
 import { StateView } from './primitives/state-view';
 import { rowArrowKeyDown } from '@/lib/row-arrow-keys';
+import { CodeJobSettings } from './settings-code-jobs';
 import { ScheduleDialog } from './settings-schedule-dialog';
 import { ScheduleSelect, type ScheduleSelectOption } from './settings-schedule-fields';
 import { ScheduleRow } from './settings-schedule-row';
@@ -306,6 +307,7 @@ export function ScheduleSettings({ initialSessionId }: { initialSessionId?: stri
           />
         ))}
       </ItemList>
+      <CodeJobSettings serviceTimezone={serviceTimezone} />
       {dialog ? (
         <ScheduleDialog
           key={dialog.mode === 'new' ? dialog.key : dialog.schedule.id}

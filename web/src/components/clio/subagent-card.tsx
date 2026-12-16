@@ -28,6 +28,7 @@ import { NamedTooltip } from './primitives/icon-button';
 import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
 import { delegateTone } from './delegate-tone';
 import { PresentationNavigation } from './presentation-navigation';
+import { codeChildFacts } from './code-child-facts';
 import { ph, t } from '@lingui/core/macro';
 
 export interface ClioSubagentCardProps {
@@ -167,6 +168,7 @@ function DelegateDetailsDialog({
       ? [{ label: t`Execution time`, value: formatDuration(subagent.duration_ms, 'elapsed') }]
       : []),
     ...(subagent?.origin ? [{ label: t`Skill`, value: subagent.origin.name, mono: true }] : []),
+    ...(subagent?.code ? codeChildFacts(subagent.code) : []),
   ];
   return (
     <DialogFrame

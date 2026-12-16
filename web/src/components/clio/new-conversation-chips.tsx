@@ -35,7 +35,7 @@ import { useMachines, useSwitchToMachine } from './machines/use-machines';
 import { ph, plural, t } from '@lingui/core/macro';
 
 const chipClass =
-  'h-6 min-w-0 gap-1.5 rounded-md px-1.5 text-ui font-normal text-foreground hover:bg-hover aria-expanded:bg-hover';
+  'h-6 min-w-0 overflow-hidden gap-1.5 rounded-md px-1.5 text-ui font-normal text-foreground hover:bg-hover aria-expanded:bg-hover';
 
 /** A compact menu trigger: icon, a truncating name, an optional note and a chevron. */
 function ChipTrigger({
@@ -51,12 +51,12 @@ function ChipTrigger({
 }) {
   return (
     <Button className={cn(chipClass, className)} size="sm" variant="ghost" {...props}>
-      <span aria-hidden="true" className="[&_svg]:size-3.5">
+      <span aria-hidden="true" className="shrink-0 [&_svg]:size-3.5">
         {icon}
       </span>
       <span className="min-w-0 truncate">{label}</span>
       {note}
-      <ChevronDownIcon aria-hidden="true" className="size-3 text-muted-foreground" />
+      <ChevronDownIcon aria-hidden="true" className="size-3 shrink-0 text-muted-foreground" />
     </Button>
   );
 }
@@ -201,8 +201,7 @@ export function DraftAgentChip({
                 ? t`Conversation agent: ${label}, ${changed}`
                 : t`Conversation agent: ${label}`
             }
-            // On a narrow row the agent's name truncates before anything else.
-            className="max-w-56 shrink-[100]"
+            className="max-w-56 shrink"
             disabled={disabled || unavailable}
             icon={<BotIcon />}
             label={label}

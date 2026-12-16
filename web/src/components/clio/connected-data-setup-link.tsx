@@ -7,10 +7,12 @@ import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { connectionScope } from '@/lib/connection-scope';
 import { vocab } from '@/lib/brand-vocabulary';
+import { lazyExport } from '@/lib/lazy-export';
 import { PresentationNavigation } from './presentation-navigation';
-import { ConnectedSourcePicker } from './connected-source-picker';
 import { InfoTip } from './info-tip';
 import { t, ph } from '@lingui/core/macro';
+
+const ConnectedSourcePicker = lazyExport(() => import('./connected-source-picker'), 'ConnectedSourcePicker');
 
 /** A tool may offer setup; only a user opens this private, owner-checked surface. */
 export function ConnectedDataSetupLink({ block }: { block: ToolPresentationBlock }) {

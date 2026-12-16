@@ -32,6 +32,8 @@ const SCOPES = [
   { action: 'allow_script', label: t`Approve for the rest of this script` },
 ];
 const KNOWN_ACTIONS = new Set(['deny', ...SCOPES.map((scope) => scope.action)]);
+/** A Code thread's session scope reads as the thread its outcome names. */
+const THREAD_SCOPE = { action: 'allow_session', label: t`Approve for this thread` };
 
 /**
  * A person acting on a server's surface answers one question for all of that server's
@@ -146,6 +148,7 @@ export function PermissionResponse({
   ownerLabel,
   responseError,
   showOwner,
+  thread,
 }: {
   disabled?: boolean;
   interaction: PendingInteraction;
@@ -154,6 +157,8 @@ export function PermissionResponse({
   ownerLabel?: string;
   responseError?: Error;
   showOwner: boolean;
+  /** The question comes from a Code thread, so its session scope is that thread. */
+  thread?: boolean;
 }) {
   // Running a flow from a plugin not trusted yet, or using a plugin the agent wrote: the
   // decision is trusting the plugin, which lasts, so it is offered once ("Trust and run",
@@ -163,7 +168,7 @@ export function PermissionResponse({
   const scopes = surfaceScopes(
     interaction,
     SCOPES.filter((scope) => offered(scope.action) && (!flowTrust || scope.action === 'allow')),
-  );
+  ).map((scope) => (thread && scope.action === THREAD_SCOPE.action ? THREAD_SCOPE : scope));
   const toolCall = interaction.payload?.tool_call;
   const legacyName = legacyToolCallName(interaction.title);
   const toolName = toolCall?.tool_name ?? interaction.source.tool_name ?? legacyName;

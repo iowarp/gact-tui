@@ -5,6 +5,7 @@ import type {
   WorkspaceResource,
 } from '@clio/core/v3';
 import type { CommandMenuScope } from '@/lib/command-menu-scopes';
+import { inTauri } from '@/lib/transport/tauri-runtime';
 import type { OpeningBrowserPageDetail } from '@/lib/html-in-browser';
 import type { ActivityKind } from './workbench-activity-model';
 import type { WorkbenchListView, WorkbenchTabListView } from './workbench-strip';
@@ -42,6 +43,8 @@ type WorkbenchTabKind =
   | { id: 'agent'; kind: 'agent'; label: string }
   | { id: 'resources'; kind: 'resources'; label: string }
   | { id: 'science-log'; kind: 'science-log'; label: string }
+  /** A Code thread's Changes: its diff against the base branch; another thread's when it names one. */
+  | { id: string; kind: 'changes'; label: string; sessionId?: string }
   /** A strip list (Files, Sources, Artifacts, Activity, Terminal, Browser pages) as a tab. */
   | {
       id: `list:${WorkbenchTabListView}` | `list:browser:new${string}`;
@@ -263,3 +266,10 @@ export function assertNever(value: never): never {
 // A shared factory (not a shared promise) so each importer's lazy() call
 // still dedupes through the browser/bundler module cache on './resource-viewers'.
 export const loadResourceViewers = () => import('./resource-viewers');
+
+/** A Code thread's workbench keeps its tabs apart from its workspace's conversations. */
+export const codeWorkbenchId = (sessionId: string) => `code:${sessionId}`;
+export const isCodeWorkbenchId = (workspaceId: string) => workspaceId.startsWith('code:');
+
+/** Only a Desktop draft can have a local shell without an owning session. */
+export const usesServerTerminal = (sessionId: string) => Boolean(sessionId) || !inTauri();

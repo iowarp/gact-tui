@@ -75,6 +75,7 @@ export function conversationResponseContinuity(
       isScheduleBoundary ||
       message.role === 'user' ||
       message.role === 'unknown' ||
+      message.metadata?.synthetic === 'command_result' ||
       (message.role === 'system' && !message.blocks.every((block) => block.type === 'injection'))
     )
       previousAssistant = undefined;

@@ -5,6 +5,7 @@ import {
   BotIcon,
   BoxIcon,
   CalendarClockIcon,
+  FileDiffIcon,
   FlaskConicalIcon,
   FolderIcon,
   GlobeIcon,
@@ -26,10 +27,16 @@ import { connectionScope } from '@/lib/connection-scope';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { scienceLogTab } from './science-log-tab-state';
+import { useCodeGitStatus } from '@/hooks/use-code-git';
 import type { useWorkbenchTabListSlot } from './use-workbench-tab-list-slot';
-import { loadResourceViewers, pluginTab, type WorkbenchTab } from './workbench-shared';
+import {
+  isCodeWorkbenchId,
+  loadResourceViewers,
+  pluginTab,
+  type WorkbenchTab,
+} from './workbench-shared';
 import type { WorkbenchListView, WorkbenchStripItem } from './workbench-strip';
-import { agentTab, listTab, newBrowserPageTab } from './workbench-tab-storage';
+import { agentTab, changesTab, listTab, newBrowserPageTab } from './workbench-tab-storage';
 import {
   OPEN_TERMINAL_EVENT,
   useWorkspaceCanvasControl,
@@ -58,6 +65,7 @@ export function useWorkbenchStrip({
   setTabs,
   subagents,
   tabList,
+  workspaceId,
 }: {
   activeTabId: string;
   closeTabOrCanvas: (tabId: string) => void;
@@ -71,9 +79,12 @@ export function useWorkbenchStrip({
   setTabs: Dispatch<SetStateAction<WorkbenchTab[]>>;
   subagents: readonly SubagentRun[];
   tabList: ReturnType<typeof useWorkbenchTabListSlot>;
+  workspaceId: string;
 }) {
   const canvasVisible = useWorkspaceCanvasVisibility();
   const canvasControl = useWorkspaceCanvasControl();
+  const code = isCodeWorkbenchId(workspaceId);
+  const changeCount = useCodeGitStatus(sessionId, code).data?.files.length;
   const repository = useRepository();
   const { settings } = useConnectionSettings();
   // The tabs the conversation's plugins offer. A server without them (or an
@@ -81,7 +92,7 @@ export function useWorkbenchStrip({
   const pluginTabs = useQuery({
     queryKey: ['plugin-tabs', connectionScope(settings), sessionId],
     queryFn: ({ signal }) => repository.pluginTabs(sessionId, signal),
-    enabled: Boolean(sessionId),
+    enabled: Boolean(sessionId) && !code,
     retry: false,
     staleTime: 30_000,
   }).data;
@@ -137,38 +148,52 @@ export function useWorkbenchStrip({
       pressed: listIsPressed(id),
       count,
     });
-  listItem('files', t`Files`, <FolderIcon />);
-  listItem('sources', t`Sources`, <PaperclipIcon />);
-  listItem('artifacts', t`Artifacts`, <BoxIcon />);
-  listItem('activity', t`Activity`, <ActivityIcon />, runningSubagents);
-  // Beside Activity: every task the system ran. No position of its own, so Agent,
-  // Terminal and Browser keep their keys.
-  stripItems.push({
-    id: 'runs',
-    label: t`Runs`,
-    icon: <HistoryIcon />,
-    pressed: listIsPressed('runs'),
-  });
-  stripItems.push({
-    id: 'automations',
-    label: t`Automations`,
-    icon: <CalendarClockIcon />,
-    pressed: listIsPressed('automations'),
-  });
-  stripItems.push({
-    id: 'agent',
-    label: t`Agent`,
-    icon: <BotIcon />,
-    position: 5,
-    pressed: activeTabId === agentTab.id,
-  });
-  if (inStudy === true)
+  // A Code thread's panel keeps what coding needs: its Changes and worktree Files, then the
+  // shared tools.
+  if (code) {
     stripItems.push({
-      id: 'science-log',
-      label: t`Science log`,
-      icon: <FlaskConicalIcon />,
-      pressed: activeTabId === scienceLogTab.id,
+      id: 'changes',
+      label: t`Changes`,
+      icon: <FileDiffIcon />,
+      position: 1,
+      pressed: activeTabId === changesTab.id,
+      count: changeCount || undefined,
     });
+    listItem('files', t`Files`, <FolderIcon />);
+  } else {
+    listItem('files', t`Files`, <FolderIcon />);
+    listItem('sources', t`Sources`, <PaperclipIcon />);
+    listItem('artifacts', t`Artifacts`, <BoxIcon />);
+    listItem('activity', t`Activity`, <ActivityIcon />, runningSubagents);
+    // Beside Activity: every task the system ran. No position of its own, so Agent,
+    // Terminal and Browser keep their keys.
+    stripItems.push({
+      id: 'runs',
+      label: t`Runs`,
+      icon: <HistoryIcon />,
+      pressed: listIsPressed('runs'),
+    });
+    stripItems.push({
+      id: 'automations',
+      label: t`Automations`,
+      icon: <CalendarClockIcon />,
+      pressed: listIsPressed('automations'),
+    });
+    stripItems.push({
+      id: 'agent',
+      label: t`Agent`,
+      icon: <BotIcon />,
+      position: 5,
+      pressed: activeTabId === agentTab.id,
+    });
+    if (inStudy === true)
+      stripItems.push({
+        id: 'science-log',
+        label: t`Science log`,
+        icon: <FlaskConicalIcon />,
+        pressed: activeTabId === scienceLogTab.id,
+      });
+  }
   // Always on the strip: where terminals can't run, its list says so.
   listItem('terminal', t`Terminal`, <TerminalSquareIcon />);
   listItem('browser', t`Browser`, <GlobeIcon />);
@@ -212,6 +237,10 @@ export function useWorkbenchStrip({
   };
 
   const selectStripItem = (id: WorkbenchStripItem['id']) => {
+    if (id === 'changes') {
+      toggleTab(changesTab);
+      return;
+    }
     if (id === 'terminal') {
       openTerminal();
       return;

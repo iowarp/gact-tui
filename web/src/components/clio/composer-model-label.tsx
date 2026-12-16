@@ -53,7 +53,14 @@ export function ComposerModelButton({
   return (
     <TooltipProvider>
       <Tooltip>
-        <TooltipTrigger asChild>
+        <TooltipTrigger
+          asChild
+          // Focus returned after a tap or click in the picker is not keyboard focus: the
+          // tooltip would otherwise stay over the controls beside the chip.
+          onFocus={(event) => {
+            if (!event.currentTarget.matches(':focus-visible')) event.preventDefault();
+          }}
+        >
           <Button
             {...props}
             aria-description={option || problem ? fullName : undefined}

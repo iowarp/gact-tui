@@ -1,14 +1,31 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { matchPath } from 'react-router-dom';
 import App from '@/App';
+import { lazyExport } from '@/lib/lazy-export';
 import { useLiveLocation } from '@/lib/live-location';
 import { isSettingsRoute, settingsBackgroundRoute } from '@/lib/settings-window-route';
+import { useShortcut } from '@/lib/shortcuts/hooks';
+import { useMenuAction } from '@/tauri/menu-actions';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ComposerDraftSessionBoundary } from '@/components/ai-elements/composer-draft-session-boundary';
 import { PromptInputProvider } from '@/components/ai-elements/prompt-input';
 import { AppErrorBoundary } from './app-error-boundary';
-import { ClioCommandMenu } from './command-menu';
 import { SelectionActionsProvider } from './selection-actions';
+
+const ClioCommandMenu = lazyExport(() => import('./command-menu'), 'ClioCommandMenu');
+
+function CommandMenuLauncher() {
+  const [mounted, setMounted] = useState(false);
+  const activate = () => setMounted(true);
+  useShortcut('search', activate, { enabled: !mounted, overrideHandled: true });
+  useMenuAction('search', activate);
+  useEffect(() => {
+    if (mounted) return;
+    window.addEventListener('clio:open-command-menu', activate, { once: true });
+    return () => window.removeEventListener('clio:open-command-menu', activate);
+  }, [mounted]);
+  return mounted ? <ClioCommandMenu initialOpen /> : null;
+}
 
 /** Resets a failed route when the user deliberately navigates elsewhere. */
 export function RouteErrorBoundary() {
@@ -55,7 +72,7 @@ export function RouteErrorBoundary() {
             {/* Global search must survive the route reset, including a shortcut
                 pressed while a lazy destination is still loading. WorkspacePage
                 retains its own search owner with canvas resource callbacks. */}
-            {!conversation ? <ClioCommandMenu /> : null}
+            {!conversation ? <CommandMenuLauncher /> : null}
             {/* Inner boundary is keyed by route (every conversation shares one key): it
                 resets a failed route view without disturbing the composer or global
                 search state held above it. */}

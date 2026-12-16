@@ -148,8 +148,6 @@ export function MoreResultsItem({
 const THEME_LABELS: Partial<Record<ThemeId, string>> = {
   light: t`Light`,
   dark: t`Dark`,
-  'classic-light': t`Cool`,
-  'classic-dark': t`Neutral`,
   debug: t`Debug`,
 };
 

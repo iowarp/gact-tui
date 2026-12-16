@@ -73,7 +73,10 @@ export function NewConversationDraft({
           ? t`What should we investigate?`
           : brand.workspace.greeting}
       </h1>
-      <div className="mt-3 flex max-w-full min-w-0 flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-menu text-muted-foreground">
+      <div
+        className="mt-3 flex max-w-full min-w-0 flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-menu text-muted-foreground"
+        data-slot="new-conversation-setup"
+      >
         {setup}
       </div>
       <div className="mt-3.5 w-full">{children}</div>

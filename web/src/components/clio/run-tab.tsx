@@ -342,6 +342,7 @@ export function RunTab({
   const navigate = useNavigate();
   const sheet = useMediaQuery('(max-width: 899px)') && !embedded;
   const href = runConversationHref(row, false);
+  const openLabel = row.code ? t`Open in Code` : t`Open conversation`;
   const flow = row.flowHandle && row.targetSessionId ? row.flowHandle : undefined;
   const stop = onStop ? { onStop, stopping } : undefined;
   const duration = useRunDuration(row, RUNNING_STATES.includes(row.state));
@@ -398,14 +399,14 @@ export function RunTab({
           actions={
             <>
               {href ? (
-                <NamedTooltip label={t`Open conversation`}>
+                <NamedTooltip label={openLabel}>
                   <Button
                     asChild
                     className="text-muted-foreground hover:bg-hover hover:text-foreground"
                     size="icon-xs"
                     variant="ghost"
                   >
-                    <Link aria-label={t`Open conversation`} to={href}>
+                    <Link aria-label={openLabel} to={href}>
                       <ExternalLinkIcon aria-hidden="true" />
                     </Link>
                   </Button>

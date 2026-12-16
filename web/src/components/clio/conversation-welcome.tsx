@@ -34,7 +34,7 @@ export function ClioConversationWelcome({ children, context }: ClioConversationW
       {context ? (
         <div
           data-slot="conversation-welcome-context"
-          className="mb-3.5 flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap text-menu text-muted-foreground"
+          className="mb-3.5 flex max-w-full min-w-0 flex-wrap items-center justify-center gap-x-1.5 gap-y-1 whitespace-nowrap text-menu text-muted-foreground"
         >
           {context}
         </div>

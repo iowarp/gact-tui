@@ -1,6 +1,7 @@
 import type { CompactionTrigger, MessageBlock, PendingCompaction } from '@clio/core/v3';
 import { MessagesSquareIcon, PackageIcon, ScrollTextIcon, TriangleAlertIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { InfoIcon } from '@/lib/icon-vocabulary';
 import { transcriptMessagePreviews } from '@/lib/transcript-message-preview';
 import { ActivityBody, ActivityDisclosure, ActivityNest, ActivityRow } from './activity-row';
 import { BoundedResult } from './bounded-result';
@@ -298,6 +299,22 @@ export function TranscriptNotice({ block }: { block: NoticeBlock }) {
   if (block.source === 'goal') return <GoalNotice block={block} />;
   if (block.source === 'compaction_failed') {
     return <CompactionFailure code={block.code} message={block.text} trigger={block.trigger} />;
+  }
+  if (block.source === 'engine') {
+    const severity = String(block.metadata?.severity ?? 'info');
+    const count = typeof block.metadata?.count === 'number' ? block.metadata.count : 0;
+    const title = count > 1 ? `${block.text} ×${count}` : block.text;
+    return (
+      <div className="my-px min-w-0 max-w-full" data-slot="transcript-notice">
+        <StateView
+          className={severity === 'warning' || severity === 'error' ? 'text-warning' : undefined}
+          icon={InfoIcon}
+          kind="marker"
+          size="row"
+          title={<span className="whitespace-pre-wrap">{title}</span>}
+        />
+      </div>
+    );
   }
   const source = humanizeProtocolValue(block.source);
   return (

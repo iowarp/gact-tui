@@ -1,4 +1,5 @@
 import { isToolAnchoredQuestion } from '@/lib/inline-question';
+import { lazyExport } from '@/lib/lazy-export';
 import { Fragment, memo, useContext, useMemo } from 'react';
 import type {
   Artifact,
@@ -20,8 +21,9 @@ import {
 import type { MessageAttentionIndex } from '@/lib/attention-tool-index';
 import { transcriptActivitySummary } from './transcript-activity-summary';
 import { IterationReasoningText, TranscriptIterationText } from './transcript-iteration-text';
-import { FlowRunCard } from './flow-run-card';
 import { JobCards } from './tool-job-cards';
+
+const FlowRunCard = lazyExport(() => import('./flow-run-card'), 'FlowRunCard');
 import { useSessionJobRows } from '@/hooks/use-job-snapshots';
 import type { JobSnapshot } from '@/lib/job-snapshot';
 import { startedFlowsForTool, type OwnedFlowStart } from './flow-tool-presentation';

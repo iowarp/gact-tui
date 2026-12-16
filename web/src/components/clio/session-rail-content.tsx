@@ -5,7 +5,7 @@ import { artifactDeliverables } from '@/lib/artifact-presentation';
 import { openHumanQuestions } from '@/lib/inline-question';
 import type { ClioObservabilityDockProps } from './observability-dock-shell';
 import { contextComposition, contextUsedSummary } from './context-composition-model';
-import { ContextCompositionBar, ContextUsage } from './context-usage';
+import { ContextCompositionBar, SessionContextSummary } from './context-usage';
 import { railRuns } from './rail-run-rows';
 import { RailRuns } from './rail-runs';
 import { sessionEvidenceItems } from './session-evidence-items';
@@ -19,7 +19,6 @@ import { sessionSources } from './observability-evidence-sources';
 import { OpenQuestionList } from './open-question-list';
 import { useQuestionAnswer } from './question-answer-context';
 import { SessionRail } from './session-rail';
-import { SessionUsageReadout } from './session-usage-readout';
 import type { SessionRailItem } from './session-rail-layout';
 import { SessionSummaryRow } from './session-summary-row';
 import { useSessionConnectedSources, useSessionSchedules } from './session-inventory-queries';
@@ -141,27 +140,27 @@ export function SessionRailContent({
             ),
             content: (
               <>
-                <ContextUsage
-                  compact
+                <SessionContextSummary
                   bare
                   context={evidence.context}
                   messages={evidence.messages}
+                  sessionId={evidence.sessionId}
+                  usage={evidence.usage}
                 />
-                <SessionUsageReadout sessionId={evidence.sessionId} usage={evidence.usage} />
                 {evidence.contextError ? <p role="alert">{evidence.contextError}</p> : null}
                 {evidence.onOpenCanvas ? (
                   <Button
-              variant="link"
-              size="sm"
-              className="mt-1 h-6 px-0 text-xs"
-              onClick={() => evidence.onOpenCanvas?.('context')}
-            >
-              {t`Open full context view`}
-              <ExternalLinkIcon aria-hidden="true" className="size-3" />
-            </Button>
-          ) : null}
-        </>
-      ),
+                    variant="link"
+                    size="sm"
+                    className="mt-1 h-6 px-0 text-xs"
+                    onClick={() => evidence.onOpenCanvas?.('context')}
+                  >
+                    {t`Open full context view`}
+                    <ExternalLinkIcon aria-hidden="true" className="size-3" />
+                  </Button>
+                ) : null}
+              </>
+            ),
           },
         ]
       : []),

@@ -4,6 +4,7 @@ import { BookmarkIcon, CircleSlashIcon, GlobeIcon, MapIcon } from 'lucide-react'
 import { m } from 'motion/react';
 import { memo, useCallback } from 'react';
 import { toast } from 'sonner';
+import { lazyExport } from '@/lib/lazy-export';
 import { cn } from '@/lib/utils';
 import { formatClockTime, formatDateTime } from '@/lib/locale-format';
 import { queryKeys } from '@/lib/query-keys';
@@ -47,14 +48,16 @@ import { Tag } from './primitives/tag';
 import { messageToolCallCounts } from './message-tool-call-counts';
 import { ConversationForkCheckpoint } from './conversation-fork-checkpoint';
 import { canGroupUserMessages, feedbackMessage } from './conversation-user-group';
-import { ParentDelegationMessage } from './parent-delegation-message';
 import { isParentDelegation } from './parent-delegation';
 import { ConversationSummonedWork } from './conversation-summoned-work';
 import { SessionOwnFlowRun } from './session-own-flow-run';
-import { DiffusionCanvas } from './diffusion-canvas';
 import { ConversationModelDivider } from './transcript-divider';
 import type { ConversationModelBoundary } from './conversation-model-boundaries';
 import { t } from '@lingui/core/macro';
+
+const ParentDelegationMessage = lazyExport(() => import('./parent-delegation-message'), 'ParentDelegationMessage');
+const TurnCodeThreads = lazyExport(() => import('./code-child'), 'TurnCodeThreads');
+const DiffusionCanvas = lazyExport(() => import('./diffusion-canvas'), 'DiffusionCanvas');
 
 function modelBoundaryKey(boundary: ConversationModelBoundary | undefined): string {
   const id = (model: ConversationModelBoundary['model']) =>
@@ -597,6 +600,9 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                     })()}
                     <VariantRunsForMessage message={message} />
                     <ConversationSummonedWork metadata={message.metadata} />
+                    {answerStarted && !awaitingChild && childIds.length > 0 ? (
+                      <TurnCodeThreads runs={childIds.map((id) => entities.subagents[id])} />
+                    ) : null}
                   </>
                 ) : (
                   <>
@@ -886,6 +892,9 @@ export function conversationMessageRowPropsEqual(
       (right.markedMessageIds?.has(right.message.id) ?? false) ||
     left.onMarkMessage !== right.onMarkMessage ||
     left.rewindingMessageId !== right.rewindingMessageId ||
+    left.rewindingDisabled !== right.rewindingDisabled ||
+    left.checkpoints !== right.checkpoints ||
+    left.onRestoreCheckpoint !== right.onRestoreCheckpoint ||
     left.retryingMessageId !== right.retryingMessageId ||
     left.cancellingPendingMessageId !== right.cancellingPendingMessageId ||
     left.onActionCardAction !== right.onActionCardAction ||

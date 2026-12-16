@@ -1,8 +1,7 @@
 import type { ThemedToken } from 'shiki';
-import { bundledLanguages } from 'shiki/langs';
 import type { CodeHighlighterPlugin, ThemeInput } from 'streamdown';
 import { highlightCode } from '@/components/ai-elements/code-block';
-import { resolveCodeLanguage } from '@/lib/code-language';
+import { resolveCodeLanguage, supportedCodeLanguages } from '@/lib/code-language';
 import { isLargeSource } from '@/lib/source-window';
 
 type HighlightResult = NonNullable<ReturnType<CodeHighlighterPlugin['highlight']>>;
@@ -42,7 +41,7 @@ export const markdownCode: CodeHighlighterPlugin = {
   name: 'shiki',
   type: 'code-highlighter',
   getThemes: () => [THEME, THEME],
-  getSupportedLanguages: () => Object.keys(bundledLanguages) as never,
+  getSupportedLanguages: () => supportedCodeLanguages() as never,
   supportsLanguage: (language) => resolveCodeLanguage(language) !== undefined,
   highlight: ({ code, language }, callback) => {
     const resolved = resolveCodeLanguage(language);

@@ -80,8 +80,9 @@ export const ScheduleRow = memo(function ScheduleRow({
   compact?: boolean;
   onSelect?: (schedule: ScheduledTurn) => void;
   onRunNow?: (schedule: ScheduledTurn) => void;
-  onToggle: (schedule: ScheduledTurn) => void;
-  onEdit: (schedule: ScheduledTurn) => void;
+  /** Absent when the service cannot pause or replace this schedule. */
+  onToggle?: (schedule: ScheduledTurn) => void;
+  onEdit?: (schedule: ScheduledTurn) => void;
   onDelete: (schedule: ScheduledTurn) => void;
 }) {
   const [confirming, setConfirming] = useState(false);
@@ -107,10 +108,10 @@ export const ScheduleRow = memo(function ScheduleRow({
       }
       return;
     }
-    if (event.key === 'Enter') {
+    if (event.key === 'Enter' && (onSelect || onEdit)) {
       event.preventDefault();
       if (onSelect) onSelect(schedule);
-      else onEdit(schedule);
+      else onEdit?.(schedule);
     } else if (event.key === 'Delete' || event.key === 'Backspace') {
       event.preventDefault();
       setConfirming(true);
@@ -205,12 +206,14 @@ export const ScheduleRow = memo(function ScheduleRow({
         <>
           {!compact ? (
             <>
-              <IconButton
-                icon={<EditIcon />}
-                label={t`Edit`}
-                onClick={() => onEdit(schedule)}
-                size="sm"
-              />
+              {onEdit ? (
+                <IconButton
+                  icon={<EditIcon />}
+                  label={t`Edit`}
+                  onClick={() => onEdit(schedule)}
+                  size="sm"
+                />
+              ) : null}
               <IconButton
                 icon={<DeleteIcon />}
                 label={t`Delete`}
@@ -255,28 +258,32 @@ export const ScheduleRow = memo(function ScheduleRow({
                   <JumpLabel label={t`Run now`} letter="R" />
                 </DropdownMenuItem>
               ) : null}
-              <DropdownMenuItem
-                data-accelerator={pauseLabel[0]}
-                disabled={busy}
-                onSelect={() => onToggle(schedule)}
-              >
-                {schedule.enabled ? (
-                  <PauseIcon aria-hidden="true" />
-                ) : (
-                  <PlayIcon aria-hidden="true" />
-                )}
-                <JumpLabel label={pauseLabel} letter={pauseLabel[0]} />
-              </DropdownMenuItem>
-              <DropdownMenuItem data-accelerator="E" onSelect={() => onEdit(schedule)}>
-                <EditIcon aria-hidden="true" />
-                <JumpLabel label={t`Edit`} letter="E" />
-                {!onSelect ? (
-                  <DropdownMenuShortcut>
-                    <ShortcutKeys keys={['Enter']} variant="menu" />
-                  </DropdownMenuShortcut>
-                ) : null}
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
+              {onToggle ? (
+                <DropdownMenuItem
+                  data-accelerator={pauseLabel[0]}
+                  disabled={busy}
+                  onSelect={() => onToggle(schedule)}
+                >
+                  {schedule.enabled ? (
+                    <PauseIcon aria-hidden="true" />
+                  ) : (
+                    <PlayIcon aria-hidden="true" />
+                  )}
+                  <JumpLabel label={pauseLabel} letter={pauseLabel[0]} />
+                </DropdownMenuItem>
+              ) : null}
+              {onEdit ? (
+                <DropdownMenuItem data-accelerator="E" onSelect={() => onEdit(schedule)}>
+                  <EditIcon aria-hidden="true" />
+                  <JumpLabel label={t`Edit`} letter="E" />
+                  {!onSelect ? (
+                    <DropdownMenuShortcut>
+                      <ShortcutKeys keys={['Enter']} variant="menu" />
+                    </DropdownMenuShortcut>
+                  ) : null}
+                </DropdownMenuItem>
+              ) : null}
+              {onRunNow || onToggle || onEdit ? <DropdownMenuSeparator /> : null}
               <DropdownMenuItem data-accelerator="D" onSelect={() => setConfirming(true)}>
                 <DeleteIcon aria-hidden="true" />
                 <JumpLabel label={t`Delete`} letter="D" />
@@ -297,18 +304,20 @@ export const ScheduleRow = memo(function ScheduleRow({
       ref={rowRef}
       role="group"
       slot={
-        <NamedTooltip label={pauseLabel}>
-          <span className="inline-flex items-center">
-            <Switch
-              aria-label={pauseLabel}
-              checked={schedule.enabled}
-              className="cursor-pointer"
-              disabled={busy}
-              onCheckedChange={() => onToggle(schedule)}
-              size="sm"
-            />
-          </span>
-        </NamedTooltip>
+        onToggle ? (
+          <NamedTooltip label={pauseLabel}>
+            <span className="inline-flex items-center">
+              <Switch
+                aria-label={pauseLabel}
+                checked={schedule.enabled}
+                className="cursor-pointer"
+                disabled={busy}
+                onCheckedChange={() => onToggle(schedule)}
+                size="sm"
+              />
+            </span>
+          </NamedTooltip>
+        ) : undefined
       }
       slotWidth={SWITCH_SLOT_WIDTH}
       status={

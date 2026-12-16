@@ -1,8 +1,12 @@
 import type { Session } from '@clio/core/v3';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import { handoffAgentToCode } from '@/lib/code-api';
+import { useCodeTransport } from '@/hooks/use-code-transport';
 import type { useSessionHistoryActions } from '@/hooks/use-session-history-actions';
 import type { useWorkspaceNavigationActions } from '@/hooks/use-workspace-navigation-actions';
 import type { useWorkspaceTerminalActions } from '@/hooks/use-workspace-terminal-actions';
+import { codeSessionPath, sessionPath } from './session-path';
 import { ClioSessionContextBar } from './session-context-bar';
 
 /**
@@ -29,6 +33,7 @@ export function WorkspaceContextBar({
   onOpenWorkspace?: () => void;
 }) {
   const navigate = useNavigate();
+  const { transport } = useCodeTransport();
   return (
     <ClioSessionContextBar
       workspaceLabel={workspaceLabel}
@@ -42,11 +47,16 @@ export function WorkspaceContextBar({
       }}
       onOpenWorkspace={onOpenWorkspace}
       onOpenSystemTerminal={terminalActions.onOpenSystemTerminal}
-      onReturnToParent={(parent) =>
-        navigate(
-          `/workspaces/${encodeURIComponent(parent.workspace_id)}/sessions/${encodeURIComponent(parent.id)}`,
-        )
-      }
+      onContinueInCode={async () => {
+        try {
+          const code = await handoffAgentToCode(transport, { source_session_id: session.id });
+          navigate(codeSessionPath(code.session_id));
+        } catch (reason) {
+          toast.error(reason instanceof Error ? reason.message : String(reason));
+          throw reason;
+        }
+      }}
+      onReturnToParent={(parent) => navigate(sessionPath(parent))}
       onShare={async (ttlSeconds) => (await history.share.mutateAsync(ttlSeconds)).url}
       onUndo={async () => {
         await history.undo.mutateAsync();

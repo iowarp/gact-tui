@@ -24,6 +24,7 @@ import { AskFacts, AskSection, type AskFact } from './ask-card';
 import { AskCode } from './ask-code';
 import { TechnicalDetails } from './technical-details';
 import {
+  acpToolInput,
   egressDestination,
   permissionCommand,
   permissionOperationLabel,
@@ -149,7 +150,10 @@ function permissionOperation(
   const name = access?.operation ?? call?.tool_name ?? interaction.source.tool_name ?? '';
   const text = (key: string) => (typeof input[key] === 'string' ? (input[key] as string) : '');
   const { command, computer } = permissionCommand(interaction);
-  const path = text('path') || text('output_path');
+  const acp = name.startsWith('acp:') ? acpToolInput(input) : undefined;
+  const acpPaths = acp && acp.locations.length > 1 ? acp.locations : [];
+  const path =
+    text('path') || text('output_path') || (acp?.locations.length === 1 ? acp.locations[0] : '');
   const cwd = access?.cwd || interaction.payload?.execution?.cwd || text('cwd');
   const isWebRequest = name === 'web_fetch' || name === 'web_search' || name === 'browser_host';
   const isConnection = name === 'network_egress';
@@ -298,7 +302,13 @@ function permissionOperation(
         ]
       : []),
   ];
-  return { facts, command, editChange, folders: access?.folders ?? [], paths: access?.paths ?? [] };
+  return {
+    facts,
+    command,
+    editChange,
+    folders: access?.folders ?? [],
+    paths: access?.paths ?? acpPaths,
+  };
 }
 
 function previewLines(text: string, maxLines = 4): { lines: string[]; truncated: boolean } {

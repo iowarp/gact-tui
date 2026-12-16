@@ -30,6 +30,7 @@ import {
   matchingSummons,
   workspaceReferenceIdentity,
 } from '@/lib/composer-reference-domain';
+import { isCodeWorkbenchId } from './workbench-shared';
 import { hdf5DrillQuery, hdf5UpQuery, useHdf5ReferenceRows } from './composer-hdf5-references';
 import { publishActiveOption } from './composer-reference-controller-active-option';
 import { referenceKindIcon } from './composer-reference-presentation';
@@ -274,6 +275,9 @@ export function ClioComposerReferenceMenu({
   workspaceId: string;
 }) {
   const repository = useRepository();
+  const scope = workspaceId;
+  const search = (q: string, kinds: readonly string[], signal?: AbortSignal) =>
+    repository.workspaceReferences(workspaceId, { q, kinds }, signal);
   const { settings } = useConnectionSettings();
   const searchRef = useRef<HTMLInputElement>(null);
   // The picker's search is the menu's own state, so typing in it re-renders the
@@ -300,34 +304,31 @@ export function ClioComposerReferenceMenu({
   const debouncedQuery = useDebouncedValue(trimmedQuery, SEARCH_DEBOUNCE_MS);
   const isSearching = Boolean(trimmedQuery);
   // `file.h5::/group/` lists that group's objects instead of searching the workspace.
-  const hdf5 = useHdf5ReferenceRows(workspaceId, trimmedQuery);
+  const hdf5 = useHdf5ReferenceRows(
+    isCodeWorkbenchId(workspaceId) ? '' : workspaceId,
+    trimmedQuery,
+  );
   const requestedKinds = debouncedQuery ? [] : nonFileKinds;
   const requestedKindsKey = requestedKinds.join(',');
   const references = useQuery({
-    enabled: Boolean(workspaceId) && !hdf5.mention,
+    enabled: Boolean(scope) && !hdf5.mention,
     queryKey: queryKeys.workspaceReferences(
       settings.endpoint,
-      workspaceId,
+      scope,
       debouncedQuery,
       requestedKindsKey,
     ),
-    queryFn: ({ signal }) =>
-      repository.workspaceReferences(
-        workspaceId,
-        { q: debouncedQuery, kinds: requestedKinds },
-        signal,
-      ),
+    queryFn: ({ signal }) => search(debouncedQuery, requestedKinds, signal),
     // While the next search runs, keep this workspace's last results (narrowed
     // to what is typed below) instead of flashing an empty list per keystroke.
     placeholderData: (previous, previousQuery) =>
-      previousQuery?.queryKey[2] === workspaceId ? previous : undefined,
+      previousQuery?.queryKey[2] === scope ? previous : undefined,
     staleTime: QUERY_STALE_TIME_MS,
   });
   const localFiles = useQuery({
-    enabled: Boolean(workspaceId) && !isSearching && openGroups[WORKSPACE_FILES],
-    queryKey: queryKeys.workspaceReferences(settings.endpoint, workspaceId, '', 'workspace_file'),
-    queryFn: ({ signal }) =>
-      repository.workspaceReferences(workspaceId, { kinds: ['workspace_file'] }, signal),
+    enabled: Boolean(scope) && !isSearching && openGroups[WORKSPACE_FILES],
+    queryKey: queryKeys.workspaceReferences(settings.endpoint, scope, '', 'workspace_file'),
+    queryFn: ({ signal }) => search('', ['workspace_file'], signal),
     staleTime: QUERY_STALE_TIME_MS,
   });
   // Older servers may return an unbounded workspace inventory. Keep the

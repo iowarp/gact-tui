@@ -29,7 +29,7 @@ import {
 import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
 import { RefreshButton } from './refresh-button';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
-import { desktopCheckIssue, versionCheckIssueDetail } from './version-check-issue';
+import { desktopCheckIssue, isSourceBuild, versionCheckIssueDetail } from './version-check-issue';
 import { useSystemVersionStatus } from '@/hooks/use-system-version-status';
 import { t, ph } from '@lingui/core/macro';
 import { formatLocale } from '@/lib/locale-format';
@@ -98,17 +98,18 @@ export function AppUpdateSettings() {
   };
 
   const available = snapshot.status === 'available' ? snapshot.update : undefined;
-  const versionStatus = useSystemVersionStatus();
-  const mismatch = versionStatus.state === 'mismatch' ? versionStatus.mismatch : undefined;
-  const kind: UpdateKind = mismatch
-    ? 'mismatch'
-    : snapshot.status === 'error'
-      ? (desktopCheckIssue(snapshot)?.state ?? 'error')
-      : snapshot.status === 'available'
-        ? 'available'
-        : snapshot.status === 'checking' || snapshot.status === 'current'
-          ? snapshot.status
-          : 'unknown';
+  const { mismatch, message } = useSystemVersionStatus();
+  const kind: UpdateKind = isSourceBuild(snapshot)
+    ? 'source'
+    : mismatch
+      ? 'mismatch'
+      : snapshot.status === 'error'
+        ? (desktopCheckIssue(snapshot)?.state ?? 'error')
+        : snapshot.status === 'available'
+          ? 'available'
+          : snapshot.status === 'checking' || snapshot.status === 'current'
+            ? snapshot.status
+            : 'unknown';
   const updating = desktopInstalling || updateInFlight;
   const status = updating ? { label: t`Updating`, tone: 'running' as const } : STATUS[kind];
   const issueText = mismatch ? undefined : desktopCheckIssue(snapshot)?.text;
@@ -132,8 +133,8 @@ export function AppUpdateSettings() {
     <>
       <SettingsGroupLabel>{t`Updates`}</SettingsGroupLabel>
       <SettingsRow
-        error={detail ? <span>{detail}</span> : undefined}
-        note={mismatch ? versionStatus.message : undefined}
+        error={detail && kind !== 'source' ? <span>{detail}</span> : undefined}
+        note={kind === 'source' ? detail : mismatch ? message : undefined}
         title={t`${brandName} app`}
       >
         <span aria-label={t`Update status`} className="inline-flex min-w-0" role="status">
@@ -162,7 +163,7 @@ export function AppUpdateSettings() {
             )}
             {updating ? t`Updating` : mismatch ? t`Repair` : t`Update ${brandName}`}
           </Button>
-        ) : (
+        ) : kind === 'source' ? null : (
           <RefreshButton
             className="shrink-0"
             disabled={updateInFlight || desktopInstalling}
@@ -210,10 +211,13 @@ export function AppUpdateSettings() {
           </span>
         </SettingsRow>
       ) : null}
-      <BetaUpdatesRow
-        disabled={updateInFlight || desktopInstalling || kind === 'checking'}
-        onChange={() => void checkUpdate()}
-      />
+      {/* A build with no update feed has no channel to choose. */}
+      {kind === 'source' ? null : (
+        <BetaUpdatesRow
+          disabled={updateInFlight || desktopInstalling || kind === 'checking'}
+          onChange={() => void checkUpdate()}
+        />
+      )}
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { Fragment, useContext } from 'react';
+import { lazyExport } from '@/lib/lazy-export';
 import type {
   Artifact,
   ClioRepository,
@@ -25,13 +26,14 @@ import {
   questionInteractionsForTool,
   splitWaitingQuestion,
 } from './agent-answer-domain';
-import { McpAppReopenableCard } from './mcp-app-reopen';
 import { bucketIntensity } from '@/lib/attention-text';
 import { toolStepShare, type MessageAttentionIndex } from '@/lib/attention-tool-index';
 import { TranscriptIterationText } from './transcript-iteration-text';
 import { HarnessInjection } from './conversation-harness-injection';
-import { FlowRunCard } from './flow-run-card';
 import { startedFlowsForTool } from './flow-tool-presentation';
+
+const McpAppReopenableCard = lazyExport(() => import('./mcp-app-reopen'), 'McpAppReopenableCard');
+const FlowRunCard = lazyExport(() => import('./flow-run-card'), 'FlowRunCard');
 import { PresentationNavigation } from './presentation-navigation';
 import { isQuestionWaitTool } from './question-tool-presentation';
 import { TranscriptDiffCard } from './transcript-diff-card';

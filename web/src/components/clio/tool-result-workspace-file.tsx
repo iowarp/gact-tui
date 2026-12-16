@@ -9,11 +9,14 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { lazyExport } from '@/lib/lazy-export';
 import { FileTypeIcon } from './file-type-icon';
 import { PresentationNavigation } from './presentation-navigation';
-import { WorkspaceFileView } from './resource-viewers';
 import { t } from '@lingui/core/macro';
+
+const WorkspaceFileView = lazyExport(() => import('./resource-viewers'), 'WorkspaceFileView', <Skeleton aria-busy="true" className="h-48 w-full" />);
 
 function fileName(path: string): string {
   return (

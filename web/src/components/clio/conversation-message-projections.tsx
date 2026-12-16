@@ -1,5 +1,8 @@
 import { m } from 'motion/react';
-import { McpAppResponseActivity, type McpAppResponseActivityData } from './mcp-app-surface';
+import { lazyExport } from '@/lib/lazy-export';
+import type { McpAppResponseActivityData } from './mcp-app-surface';
+
+const McpAppResponseActivity = lazyExport(() => import('./mcp-app-surface'), 'McpAppResponseActivity');
 
 /** Preserve transcript positioning while replacing a transport bubble with ledger activity. */
 export function McpAppResponseMessageRow({

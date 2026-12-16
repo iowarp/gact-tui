@@ -30,6 +30,7 @@ import {
 import { approvalOptionViews } from './approval-option-availability';
 import { IconButton } from './primitives/icon-button';
 import { MenuRow } from './primitives/menu-row';
+import type { ComposerBehaviorChoices } from './composer-types';
 import { SESSION_APPROVAL_OPTIONS, SESSION_MODE_OPTIONS } from './session-behavior-options';
 import { t } from '@lingui/core/macro';
 
@@ -56,6 +57,8 @@ const MENU_ITEM =
 
 interface ClioComposerBehaviorControlsProps {
   behavior: MessageBehavior;
+  /** The modes and approvals offered; all of them when absent. */
+  choices?: ComposerBehaviorChoices;
   disabled?: boolean;
   /** The model choice, placed on the right of the row before Send. */
   modelControl: ReactNode;
@@ -104,6 +107,7 @@ interface ClioComposerBehaviorControlsProps {
  */
 export function ClioComposerBehaviorControls({
   behavior,
+  choices,
   disabled,
   modelControl,
   beforeModel,
@@ -116,7 +120,15 @@ export function ClioComposerBehaviorControls({
   spotterAvailability,
   spotterModelControl,
 }: ClioComposerBehaviorControlsProps) {
-  const approvalOptions = approvalOptionViews(SESSION_APPROVAL_OPTIONS, spotterAvailability);
+  const modeOptions = choices
+    ? SESSION_MODE_OPTIONS.filter((option) => choices.modes.includes(toExecutionMode(option.value)))
+    : SESSION_MODE_OPTIONS;
+  const approvalOptions = approvalOptionViews(
+    choices
+      ? SESSION_APPROVAL_OPTIONS.filter((option) => choices.approvals.includes(option.value))
+      : SESSION_APPROVAL_OPTIONS,
+    spotterAvailability,
+  );
   // Once an effort is chosen here the reported value is answered, so the
   // control stops naming it.
   const [effortChosen, setEffortChosen] = useState(false);
@@ -139,7 +151,7 @@ export function ClioComposerBehaviorControls({
     onReturnFocus();
   };
   const unknownEffort = effortChosen ? undefined : unrecognizedEffort;
-  const selectedMode = SESSION_MODE_OPTIONS.find(
+  const selectedMode = modeOptions.find(
     (option) => toExecutionMode(option.value) === behavior.execution_mode,
   );
   const selectedApproval = SESSION_APPROVAL_OPTIONS.find(
@@ -151,7 +163,10 @@ export function ClioComposerBehaviorControls({
       ? REASONING_EFFORT_LABELS[behavior.reasoning_effort]
       : defaultEffortLabel;
   const modeLabel = selectedMode?.label ?? unknownLabel(behavior.execution_mode);
-  const approvalLabel = selectedApproval?.label ?? unknownLabel(behavior.confirmation_policy);
+  const bypass = behavior.confirmation_policy === 'bypass';
+  const approvalLabel = bypass
+    ? t`Bypass`
+    : (selectedApproval?.label ?? unknownLabel(behavior.confirmation_policy));
   const ModeIcon: LucideIcon = selectedMode?.icon ?? HelpIcon;
   const ApprovalIcon: LucideIcon = selectedApproval?.icon ?? HelpIcon;
 
@@ -164,13 +179,11 @@ export function ClioComposerBehaviorControls({
         setOpenMenu('mode');
         return;
       }
-      const index = SESSION_MODE_OPTIONS.findIndex(
-        (option) => option.value === selectedMode?.value,
-      );
-      const next = SESSION_MODE_OPTIONS[(index + 1) % SESSION_MODE_OPTIONS.length]!;
+      const index = modeOptions.findIndex((option) => option.value === selectedMode?.value);
+      const next = modeOptions[(index + 1) % modeOptions.length]!;
       onChange({ ...behavior, execution_mode: toExecutionMode(next.value) });
     },
-    { enabled: !disabled },
+    { enabled: !disabled && modeOptions.length > 0 },
   );
 
   const reasoningControl = reasoningLevels.length ? (
@@ -258,15 +271,20 @@ export function ClioComposerBehaviorControls({
           <IconButton
             className={cn(
               'aria-expanded:bg-hover',
-              behavior.confirmation_policy === 'bypass'
-                ? 'text-destructive hover:text-destructive'
+              bypass
+                ? 'w-auto gap-1 px-1.5 text-meta text-destructive hover:text-destructive'
                 : selectedApproval && selectedApproval.value !== 'ask'
                   ? 'text-accent-foreground hover:text-accent-foreground'
                   : undefined,
             )}
             data-tour="confirmation-policy"
             disabled={disabled}
-            icon={<ApprovalIcon />}
+            icon={
+              <>
+                <ApprovalIcon />
+                {bypass && approvalLabel}
+              </>
+            }
             label={t`Permission policy: ${approvalLabel}`}
             size="toolbar"
             tooltipSide="top"
@@ -331,59 +349,67 @@ export function ClioComposerBehaviorControls({
         </DropdownMenuContent>
       </DropdownMenu>
       {/* The mode is an icon with the other behavior controls; its name is the tooltip and
-          accessible label, and a mode other than Execute takes the accent colour. */}
-      <DropdownMenu onOpenChange={(open) => setMenuOpen('mode', open)} open={openMenu === 'mode'}>
-        <DropdownMenuTrigger asChild>
-          <IconButton
-            className={cn(
-              'aria-expanded:bg-hover',
-              selectedMode &&
-                selectedMode.value !== 'edit' &&
-                'text-accent-foreground hover:text-accent-foreground',
-            )}
-            data-slot="composer-mode"
-            disabled={disabled}
-            icon={<ModeIcon />}
-            label={t`Mode: ${modeLabel}`}
-            shortcut="mode"
-            shortcutSide="above-icon"
-            size="toolbar"
-            tooltipSide="top"
-            type="button"
-          />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="start"
-          className="w-[21rem]"
-          collisionPadding={8}
-          onCloseAutoFocus={closeFocus}
-          onEscapeKeyDown={chose}
-          side="top"
-        >
-          <DropdownMenuLabel className={MENU_LABEL}>{t`Mode`}</DropdownMenuLabel>
-          <DropdownMenuRadioGroup
-            onValueChange={(value) => {
-              const option = SESSION_MODE_OPTIONS.find((candidate) => candidate.value === value);
-              chose();
-              if (option) onChange({ ...behavior, execution_mode: toExecutionMode(option.value) });
-            }}
-            value={selectedMode?.value ?? ''}
+          accessible label, and a mode other than Execute takes the accent colour. A surface
+          that offers no modes has no mode control. */}
+      {modeOptions.length ? (
+        <DropdownMenu onOpenChange={(open) => setMenuOpen('mode', open)} open={openMenu === 'mode'}>
+          <DropdownMenuTrigger asChild>
+            <IconButton
+              className={cn(
+                'aria-expanded:bg-hover',
+                selectedMode &&
+                  selectedMode.value !== 'edit' &&
+                  'text-accent-foreground hover:text-accent-foreground',
+              )}
+              data-slot="composer-mode"
+              disabled={disabled}
+              icon={<ModeIcon />}
+              label={t`Mode: ${modeLabel}`}
+              shortcut="mode"
+              shortcutSide="above-icon"
+              size="toolbar"
+              tooltipSide="top"
+              type="button"
+            />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="start"
+            className="w-[21rem]"
+            collisionPadding={8}
+            onCloseAutoFocus={closeFocus}
+            onEscapeKeyDown={chose}
+            side="top"
           >
-            {SESSION_MODE_OPTIONS.map((option) => {
-              const Icon = option.icon;
-              return (
-                <DropdownMenuRadioItem
-                  className={MENU_ITEM}
-                  key={option.value}
-                  value={option.value}
-                >
-                  <MenuRow description={option.description} icon={<Icon />} label={option.label} />
-                </DropdownMenuRadioItem>
-              );
-            })}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
+            <DropdownMenuLabel className={MENU_LABEL}>{t`Mode`}</DropdownMenuLabel>
+            <DropdownMenuRadioGroup
+              onValueChange={(value) => {
+                const option = modeOptions.find((candidate) => candidate.value === value);
+                chose();
+                if (option)
+                  onChange({ ...behavior, execution_mode: toExecutionMode(option.value) });
+              }}
+              value={selectedMode?.value ?? ''}
+            >
+              {modeOptions.map((option) => {
+                const Icon = option.icon;
+                return (
+                  <DropdownMenuRadioItem
+                    className={MENU_ITEM}
+                    key={option.value}
+                    value={option.value}
+                  >
+                    <MenuRow
+                      description={option.description}
+                      icon={<Icon />}
+                      label={option.label}
+                    />
+                  </DropdownMenuRadioItem>
+                );
+              })}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : null}
       {spotterModelControl &&
       behavior.confirmation_policy === 'spotter-ai' &&
       spotterAvailability?.available

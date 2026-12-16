@@ -140,6 +140,7 @@ export function BrowserFrame({
   editable,
   autoFocus,
   loading,
+  privatePage,
   loadingLabel = t`Loading`,
   navigation,
   navigationReason = NO_PAGE,
@@ -157,6 +158,7 @@ export function BrowserFrame({
   editable: boolean;
   autoFocus?: boolean;
   loading?: boolean;
+  privatePage?: boolean;
   loadingLabel?: string;
   navigation?: BrowserNavigation;
   navigationReason?: string;
@@ -170,6 +172,7 @@ export function BrowserFrame({
   children: ReactNode;
 }) {
   const pageReason = url ? undefined : NO_PAGE;
+  const addressReason = privatePage ? t`This preview opens only in this thread` : pageReason;
   const shotReason = pageReason ?? (screenshot?.() ? undefined : t`The page has not drawn yet`);
   const shot = async () => {
     const image = screenshot?.();
@@ -197,7 +200,7 @@ export function BrowserFrame({
         label: t`In your browser`,
         icon: <ExternalLinkIcon />,
         accelerator: 'B',
-        reason: pageReason,
+        reason: addressReason,
         onSelect: openOutside,
       },
       {
@@ -216,7 +219,7 @@ export function BrowserFrame({
       label: t`Copy the address`,
       icon: <LinkIcon />,
       accelerator: 'U',
-      reason: pageReason,
+      reason: addressReason,
       onSelect: () => void attempt(() => copyText(url), t`Copied the address.`),
     },
     {
@@ -224,7 +227,7 @@ export function BrowserFrame({
       label: t`Copy a link with its title`,
       icon: <LinkIcon />,
       accelerator: 'L',
-      reason: pageReason,
+      reason: addressReason,
       onSelect: () =>
         void attempt(() => copyText(`[${title || url}](${url})`), t`Copied the link.`),
     },
@@ -323,7 +326,7 @@ export function BrowserFrame({
                   />
                 </>
               }
-              open={open}
+              open={privatePage ? undefined : open}
               menu={<TakeMenuRows rows={menu} />}
               menuLetters="ULP"
             />

@@ -1,4 +1,5 @@
 import type { RunState } from '@clio/core/v3';
+import { codeSessionPath } from '@/components/clio/session-path';
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
 import { clioStatusLabel } from '@/components/clio/status';
 import { isScheduledTask, type RunRow } from '@/routes/runs-rows';
@@ -10,6 +11,7 @@ import { t } from '@lingui/core/macro';
 export const RUN_ACTIONS_WIDTH = 48;
 
 export function runConversationHref(row: RunRow, withFlow = true): string | undefined {
+  if (row.code && row.targetSessionId) return codeSessionPath(row.targetSessionId);
   if (!row.workspaceId || !row.targetSessionId) return undefined;
   const base = `/workspaces/${encodeURIComponent(row.workspaceId)}/sessions/${encodeURIComponent(row.targetSessionId)}`;
   return withFlow && row.flowHandle ? `${base}?flow=${encodeURIComponent(row.flowHandle)}` : base;

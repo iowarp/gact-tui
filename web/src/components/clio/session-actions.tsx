@@ -1,8 +1,7 @@
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { MoreIcon } from '@/lib/icon-vocabulary';
-import { ExternalLinkIcon } from 'lucide-react';
+import { Code2Icon, ExternalLinkIcon } from 'lucide-react';
 import { useState, type ReactElement, type ReactNode } from 'react';
-import type { Session } from '@clio/core/v3';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,28 +10,25 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { lazyExport } from '@/lib/lazy-export';
 import { KeyMenuItem } from './menu-key-items';
 import { selectMenuKey } from './select-menu-key';
-import { ClioShareSessionDialog } from './share-session-dialog';
-import {
-  DeleteResourceDialog,
-  RenameResourceDialog,
-  type ResourceActions,
-  type ResourceTarget,
-} from './resource-dialogs';
-import { downloadSessionExport } from './session-export-download';
+import type { ResourceActions, ResourceTarget } from './resource-dialogs';
 import { SessionExportMenu } from './session-export-menu';
 import { SessionMoveMenu } from './session-move-menu';
-import {
-  SessionHistoryConfirmDialog,
-  type SessionHistoryConfirmation,
-} from './session-history-confirm-dialog';
+import type { SessionHistoryConfirmation } from './session-history-confirm-dialog';
+
+const ClioShareSessionDialog = lazyExport(() => import('./share-session-dialog'), 'ClioShareSessionDialog');
+const DeleteResourceDialog = lazyExport(() => import('./resource-dialogs'), 'DeleteResourceDialog');
+const RenameResourceDialog = lazyExport(() => import('./resource-dialogs'), 'RenameResourceDialog');
+const SessionHistoryConfirmDialog = lazyExport(() => import('./session-history-confirm-dialog'), 'SessionHistoryConfirmDialog');
 import {
   SessionForkMenuItem,
   SessionHistoryMenuItems,
   SessionLifecycleMenuItems,
   SessionOrganizeMenuItems,
   SessionShareMenuItem,
+  type SessionMenuTarget,
 } from './session-management-menu';
 import { NamedTooltip } from './primitives/icon-button';
 import { TopBarEnd } from './top-bar-end';
@@ -41,14 +37,19 @@ import { t } from '@lingui/core/macro';
 export interface ClioSessionActionsProps {
   title: string;
   disabled?: boolean;
-  management?: { session: Session; actions: ResourceActions; endpoint: string };
+  /** A Code thread's record leaves out pin, archive and delete: its sidebar deletes its worktree too. */
+  management?: { session: SessionMenuTarget; actions: ResourceActions; endpoint: string };
   onFork?: () => Promise<void>;
-  onCompact: () => Promise<void>;
+  /** Undefined hides Compact, as `onShare` and `onUndo` hide theirs. */
+  onCompact?: () => Promise<void>;
+  compactDetail?: string;
   /** Secondary escape hatch to the OS's own terminal app. Undefined hides
    * the menu item (browser hosts, or a workspace with no known path). */
   onOpenSystemTerminal?: () => Promise<void>;
-  onShare: (ttlSeconds: number) => Promise<string>;
-  onUndo: () => Promise<void>;
+  /** Opens a linked Code thread on this conversation's workspace. Undefined hides it. */
+  onContinueInCode?: () => Promise<void>;
+  onShare?: (ttlSeconds: number) => Promise<string>;
+  onUndo?: () => Promise<void>;
   /**
    * Replaces the More button, e.g. with the top bar's title and chevron. It must be a button
    * that forwards props; it gets the menu's open state and `disabled`.
@@ -89,7 +90,9 @@ export function ClioSessionActions({
   management,
   onFork,
   onCompact,
+  compactDetail,
   onOpenSystemTerminal,
+  onContinueInCode,
   onShare,
   onUndo,
 }: ClioSessionActionsProps) {
@@ -116,8 +119,8 @@ export function ClioSessionActions({
     }
   };
   const confirm = async () => {
-    const succeeded = await run(confirmation === 'compact' ? onCompact : onUndo);
-    if (succeeded) {
+    const action = confirmation === 'compact' ? onCompact : onUndo;
+    if (action && (await run(action))) {
       setConfirmation(undefined);
     }
   };
@@ -153,18 +156,20 @@ export function ClioSessionActions({
           session={management.session}
         />
       ) : null}
-      <SessionShareMenuItem onSelect={() => setSharing(true)} />
+      {onShare ? <SessionShareMenuItem onSelect={() => setSharing(true)} /> : null}
       {management ? (
         <SessionExportMenu
           onExport={(mode) =>
             runManagementAction(
               () =>
-                downloadSessionExport(
-                  management.actions,
-                  management.endpoint,
-                  management.session.id,
-                  title,
-                  mode,
+                import('./session-export-download').then(({ downloadSessionExport }) =>
+                  downloadSessionExport(
+                    management.actions,
+                    management.endpoint,
+                    management.session.id,
+                    title,
+                    mode,
+                  ),
                 ),
               t`Session archive prepared for download`,
             )
@@ -180,8 +185,20 @@ export function ClioSessionActions({
           onSelect={() => void run(onOpenSystemTerminal)}
         />
       ) : null}
-      <SessionHistoryMenuItems onConfirm={setConfirmation} />
-      {management ? (
+      {onContinueInCode ? (
+        <KeyMenuItem
+          icon={Code2Icon}
+          label={t`Continue in Code`}
+          menuKey="K"
+          onSelect={() => void run(onContinueInCode)}
+        />
+      ) : null}
+      <SessionHistoryMenuItems
+        compact={Boolean(onCompact)}
+        onConfirm={setConfirmation}
+        undo={Boolean(onUndo)}
+      />
+      {management && management.session.session_kind !== 'code' ? (
         <>
           <DropdownMenuSeparator />
           <SessionLifecycleMenuItems
@@ -240,12 +257,15 @@ export function ClioSessionActions({
           </DropdownMenuContent>
         </DropdownMenu>
       ) : null}
-      <SessionHistoryConfirmDialog
-        confirmation={confirmation}
-        onCancel={() => setConfirmation(undefined)}
-        onConfirm={() => void confirm()}
-        pending={pending}
-      />
+      {confirmation ? (
+        <SessionHistoryConfirmDialog
+          confirmation={confirmation}
+          onCancel={() => setConfirmation(undefined)}
+          compactDetail={compactDetail}
+          onConfirm={() => void confirm()}
+          pending={pending}
+        />
+      ) : null}
       {management && renameTarget ? (
         <RenameResourceDialog
           actions={management.actions}
@@ -262,12 +282,14 @@ export function ClioSessionActions({
           target={deleteTarget}
         />
       ) : null}
-      <ClioShareSessionDialog
-        onOpenChange={setSharing}
-        onShare={onShare}
-        open={sharing}
-        title={title}
-      />
+      {onShare && sharing ? (
+        <ClioShareSessionDialog
+          onOpenChange={setSharing}
+          onShare={onShare}
+          open={sharing}
+          title={title}
+        />
+      ) : null}
     </>
   );
 }

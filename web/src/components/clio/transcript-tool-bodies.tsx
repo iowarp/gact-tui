@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { TokenSpan } from '@/components/ai-elements/code-block';
 import { languageForPath } from '@/lib/code-language';
 import { cn } from '@/lib/utils';
+import { diffRows } from './diff-rows';
 import { NamedTooltip } from './primitives/icon-button';
 import { PresentationLink } from './presentation-link';
 import { useHighlightedTokens } from './source-highlight';
@@ -23,30 +24,20 @@ interface DiffLine {
   text: string;
 }
 
-/** Number a unified diff the way the file reads: new numbers, removed lines keep their old one. */
+/** Use the same patch boundaries and file line numbers as Changes. */
 function numberedDiff(text: string): DiffLine[] {
   const lines: DiffLine[] = [];
-  let oldLine = 0;
-  let newLine = 0;
-  for (const raw of text.split('\n')) {
-    if (raw.startsWith('--- ') || raw.startsWith('+++ ') || raw.startsWith('\\')) continue;
-    const hunk = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/u.exec(raw);
-    if (hunk) {
-      if (lines.length) lines.push({ kind: 'hunk', text: '⋯' });
-      oldLine = Number(hunk[1]);
-      newLine = Number(hunk[2]);
-      continue;
-    }
-    if (raw.startsWith('+')) lines.push({ kind: 'added', number: newLine++, text: raw.slice(1) });
-    else if (raw.startsWith('-'))
-      lines.push({ kind: 'removed', number: oldLine++, text: raw.slice(1) });
-    else if (raw || lines.length) {
+  for (const row of diffRows(text)) {
+    if (row.kind === 'file') {
+      lines.push({ kind: 'hunk', text: row.text });
+    } else if (row.kind === 'hunk') {
+      if (lines.length && lines.at(-1)?.kind !== 'hunk') lines.push({ kind: 'hunk', text: '⋯' });
+    } else {
       lines.push({
-        kind: 'context',
-        number: newLine++,
-        text: raw.startsWith(' ') ? raw.slice(1) : raw,
+        kind: row.kind === 'addition' ? 'added' : row.kind === 'deletion' ? 'removed' : 'context',
+        number: row.line,
+        text: row.text,
       });
-      oldLine++;
     }
   }
   while (lines.at(-1)?.kind === 'context' && !lines.at(-1)?.text) lines.pop();
@@ -259,7 +250,9 @@ export function TranscriptTerminalBody({
   stopped?: boolean;
 }) {
   const command = block.command || inputText(tool, 'command') || '';
-  const where = [inputText(tool, 'host'), inputText(tool, 'cwd')].filter(Boolean).join(' ');
+  // A producer that knows the workspace names the folder relative to it; empty at its root.
+  const folder = block.path ?? inputText(tool, 'cwd');
+  const where = [inputText(tool, 'host'), folder].filter(Boolean).join(' ');
   const output = block.text?.trim()
     ? block.text
     : (tool.output_stream ?? shellOutputText(tool.output)?.combined ?? '');
@@ -268,11 +261,11 @@ export function TranscriptTerminalBody({
       {command ? (
         <>
           <div className={BAR}>
-            <span className="text-xs font-medium text-foreground">{t`Command`}</span>
+            <span className="shrink-0 text-xs font-medium text-foreground">{t`Command`}</span>
             {where ? (
               <span
-                className="ml-auto truncate font-mono text-muted-foreground"
-                data-hint={t`Ran on`}
+                className="ml-auto min-w-0 truncate font-mono text-muted-foreground"
+                data-hint={t`Ran in ${where}`}
               >
                 {where}
               </span>
@@ -281,8 +274,13 @@ export function TranscriptTerminalBody({
               <CopyAction value={command} label={t`Copy command`} />
             </span>
           </div>
-          {/* Bounded like the output, so a long script never pushes its result out of view. */}
-          <pre className={cn('max-h-60 overflow-auto border-b border-border px-3 py-1.5', MONO)}>
+          {/* Bounded and wrapped like the output, so a long command reads in full on a phone. */}
+          <pre
+            className={cn(
+              'max-h-60 overflow-auto whitespace-pre-wrap border-b border-border px-3 py-1.5 [overflow-wrap:anywhere]',
+              MONO,
+            )}
+          >
             <span aria-hidden="true" className="mr-2 text-muted-foreground">
               $
             </span>

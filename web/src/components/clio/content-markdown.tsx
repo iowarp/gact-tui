@@ -1,4 +1,3 @@
-import { defaultRemarkPlugins } from 'streamdown';
 import { useContext } from 'react';
 import { ScopedDocumentNavigation, remarkBundleFiles } from './scoped-document-navigation';
 import { MessageResponse, type MessageResponseProps } from '@/components/ai-elements/message';
@@ -11,6 +10,11 @@ import { MarkdownSourceListItem, MarkdownSourceParagraph } from './markdown-sour
 /** Share registered source navigation across conversation and document Markdown. */
 export function ContentMarkdown({ components, remarkPlugins, ...props }: MessageResponseProps) {
   const bundle = useContext(ScopedDocumentNavigation);
+  const extra = [
+    ...(bundle ? [remarkBundleFiles(bundle.current, bundle.files)] : []),
+    remarkArtifactImages,
+    remarkContentReferences,
+  ];
   return (
     <MessageResponse
       {...props}
@@ -21,12 +25,8 @@ export function ContentMarkdown({ components, remarkPlugins, ...props }: Message
         li: MarkdownSourceListItem,
         ...components,
       }}
-      remarkPlugins={[
-        ...(remarkPlugins ?? Object.values(defaultRemarkPlugins)),
-        ...(bundle ? [remarkBundleFiles(bundle.current, bundle.files)] : []),
-        remarkArtifactImages,
-        remarkContentReferences,
-      ]}
+      extraRemarkPlugins={remarkPlugins ? undefined : extra}
+      remarkPlugins={remarkPlugins ? [...remarkPlugins, ...extra] : undefined}
     />
   );
 }

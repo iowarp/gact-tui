@@ -241,6 +241,8 @@ export function ProviderPanelFooter({
         {/* The actions end the row without a spacer, whose gap the status word would pay for. */}
         <span className={manage ? 'contents' : 'ms-auto flex min-w-0 items-center gap-1.5'}>
           {update}
+          {/* A provider fixing itself keeps its one fix in sight, even folded. */}
+          {manage && setup && !stage ? setup : null}
           {manage && fold ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -253,7 +255,7 @@ export function ProviderPanelFooter({
                 />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="min-w-44" side="top">
-                {setupItems}
+                {stage ? setupItems : null}
                 {providerActions ? (
                   <>
                     <DropdownMenuItem
@@ -282,7 +284,6 @@ export function ProviderPanelFooter({
               </DropdownMenuContent>
             </DropdownMenu>
           ) : null}
-          {manage && !fold && setup && !stage ? setup : null}
           {providerActions && !(manage && fold) ? (
             <>
               <RefreshButton

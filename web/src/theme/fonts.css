@@ -1,0 +1,26 @@
+@font-face {
+  font-family: 'Terminal Symbols';
+  font-display: swap;
+  src: url('../assets/fonts/terminal/terminal-symbols.woff2') format('woff2');
+}
+
+/*
+ * Newsreader, the CLIO heading face, self-hosted from the CLIO brand
+ * export (OFL 1.1, see assets/fonts/newsreader/Newsreader-OFL.txt). The files
+ * are single static cuts; each face claims the whole weight range so a
+ * semibold heading uses the drawn 500 instead of a synthesized bold.
+ */
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/newsreader/news-normal-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Newsreader';
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/newsreader/news-italic-480.woff2') format('woff2');
+}

@@ -5,14 +5,18 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { lazyExport } from '@/lib/lazy-export';
 import { queryKeys } from '@/lib/query-keys';
 import { RetryIcon } from '@/lib/icon-vocabulary';
 import { artifactDetailVersionEntity } from '@/lib/session-artifacts';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ClosedViewCard } from './closed-view-card';
 import { LoadingFeedback } from './loading-feedback';
-import { ClioArtifactAttachments, ClioArtifactCard, type ClioArtifactCardProps } from './artifact-card';
+import type { ClioArtifactCardProps } from './artifact-card';
 import { plural, t } from '@lingui/core/macro';
+
+const ClosedViewCard = lazyExport(() => import('./closed-view-card'), 'ClosedViewCard');
+const ClioArtifactCard = lazyExport(() => import('./artifact-card'), 'ClioArtifactCard');
+const ClioArtifactAttachments = lazyExport(() => import('./artifact-card'), 'ClioArtifactAttachments');
 
 function isArtifactNotFound(error: unknown): boolean {
   if (error instanceof TransportError) {

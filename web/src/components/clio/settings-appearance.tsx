@@ -1,6 +1,6 @@
 import type { ComponentType, SVGProps } from 'react';
 import { t } from '@lingui/core/macro';
-import { BugIcon, MonitorCogIcon, MoonIcon, MoonStarIcon, SunDimIcon, SunIcon } from 'lucide-react';
+import { BugIcon, MonitorCogIcon, MoonIcon, SunIcon } from 'lucide-react';
 import { SettingsChoice, SettingsRow } from '@/components/clio/settings-row';
 import { SettingsSectionHeading as SectionHeading } from '@/components/clio/settings-section-heading';
 import { LanguageSetting } from '@/components/clio/settings-language';
@@ -17,8 +17,6 @@ import { THEMES, type ThemeId, type ThemePreference } from '@/theme/contract';
 const THEME_ICONS: Record<ThemeId, ComponentType<SVGProps<SVGSVGElement>>> = {
   light: SunIcon,
   dark: MoonIcon,
-  'classic-light': SunDimIcon,
-  'classic-dark': MoonStarIcon,
   debug: BugIcon,
 };
 
@@ -27,16 +25,12 @@ const THEME_ICONS: Record<ThemeId, ComponentType<SVGProps<SVGSVGElement>>> = {
 const THEME_LABELS: Record<ThemeId, string> = {
   light: t`Light`,
   dark: t`Dark`,
-  'classic-light': t`Cool`,
-  'classic-dark': t`Neutral`,
   debug: t`Debug`,
 };
 
 const THEME_DESCRIPTIONS: Partial<Record<ThemeId, string>> = {
-  light: t`Paper, ink and verdigris.`,
-  dark: t`Warm ink with verdigris accents.`,
-  'classic-light': t`The earlier cool, blue-tinted light theme.`,
-  'classic-dark': t`The earlier neutral dark theme.`,
+  light: t`Warm paper and ink with deep teal.`,
+  dark: t`Ivory on black with signal teal.`,
   debug: t`Development only: every color is red, so anything else skips the theme.`,
 };
 

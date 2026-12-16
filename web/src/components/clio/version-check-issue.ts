@@ -42,6 +42,11 @@ export function agentCheckIssue(
   return undefined;
 }
 
+/** A source build carries no update feed: like a browser, it has no desktop update check. */
+export function isSourceBuild(snapshot: DesktopUpdateSnapshot): boolean {
+  return snapshot.status === 'error' && snapshot.reason === 'no_update_feed';
+}
+
 /** The desktop row: the updater's typed failure reason. */
 export function desktopCheckIssue(snapshot: DesktopUpdateSnapshot): VersionCheckIssue | undefined {
   if (snapshot.status !== 'error') return undefined;
@@ -56,6 +61,11 @@ export function desktopCheckIssue(snapshot: DesktopUpdateSnapshot): VersionCheck
       return {
         state: 'unavailable',
         text: t`Could not check for updates: ${ph({ message: snapshot.message })}`,
+      };
+    case 'no_update_feed':
+      return {
+        state: 'unavailable',
+        text: t`This app was built from source, so it does not check for or install updates.`,
       };
     case 'platform_not_published':
       return {

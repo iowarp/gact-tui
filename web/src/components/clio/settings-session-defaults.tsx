@@ -2,7 +2,7 @@ import { ROW_STATE_WRAP, SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { cn } from '@/lib/utils';
 import { queryKeys } from '@/lib/query-keys';
 import type { SessionDefaults } from '@clio/core/v3';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ServerIcon } from 'lucide-react';
 import { RetryIcon } from '@/lib/icon-vocabulary';
 import { useRef, useState } from 'react';
@@ -15,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useSessionDefaults } from '@/hooks/use-first-model-default';
 import { useRepository } from '@/hooks/use-repository';
 import { useInstalledAgents } from '@/hooks/use-session-agent';
 import { useSpotterAvailability } from '@/hooks/use-spotter-availability';
@@ -79,10 +80,7 @@ export function SessionDefaultsSettings() {
   const queryClient = useQueryClient();
   const approvalOptions = approvalOptionViews(SESSION_APPROVAL_OPTIONS, useSpotterAvailability(''));
   const { settings } = useConnectionSettings();
-  const defaults = useQuery({
-    queryKey: queryKeys.key('session-defaults', settings.endpoint),
-    queryFn: ({ signal }) => repository.sessionDefaults(signal),
-  });
+  const defaults = useSessionDefaults();
   const { configuration: modelConfiguration, catalog, options } = useProviderGroups();
   const agents = useInstalledAgents();
   const [draft, setDraft] = useState<{
@@ -188,8 +186,8 @@ export function SessionDefaultsSettings() {
           title={t`Model`}
           info={
             pinned
-              ? t`This model is pinned for new sessions. Reset it to follow the model in Models settings.`
-              : t`New sessions follow the model in Models settings. Choose a model here to pin it for new sessions.`
+              ? t`This model is pinned for new sessions and new Code threads. Reset it to follow the model in Models settings.`
+              : t`New sessions follow the model in Models settings. Choose a model here to pin it for new sessions and new Code threads.`
           }
         >
           <div className="flex w-full min-w-0 items-center gap-1.5">

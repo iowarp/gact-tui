@@ -68,11 +68,13 @@ const ClioSearchAssistant = lazy(() =>
 );
 
 export function ClioCommandMenu({
+  initialOpen = false,
   onOpenResource,
 }: {
+  initialOpen?: boolean;
   onOpenResource?: (request: ClioWorkbenchOpenRequest) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initialOpen);
   const [aiMode, setAiMode] = useState(false);
   const [query, setQuery] = useState('');
   const [scope, setScope] = useState<CommandMenuScope>('all');

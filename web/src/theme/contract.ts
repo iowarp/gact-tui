@@ -161,7 +161,7 @@ export type StatusKind = (typeof STATUS_KINDS)[number];
 
 export const CATEGORY_TOKENS = COLOR_TOKENS.filter((token) => token.startsWith('category-'));
 /** A theme's id, which `themes.css` selects with `:root[data-theme='<id>']`. */
-export type ThemeId = 'light' | 'dark' | 'classic-light' | 'classic-dark' | 'debug';
+export type ThemeId = 'light' | 'dark' | 'debug';
 /** What the person picks. `system` follows the OS between Light and Dark. */
 export type ThemePreference = 'system' | ThemeId;
 
@@ -177,7 +177,5 @@ export interface ThemeDefinition {
 export const THEMES: readonly ThemeDefinition[] = [
   { id: 'light', label: 'Light', scheme: 'light' },
   { id: 'dark', label: 'Dark', scheme: 'dark' },
-  { id: 'classic-light', label: 'Cool', scheme: 'light' },
-  { id: 'classic-dark', label: 'Neutral', scheme: 'dark' },
   { id: 'debug', label: 'Debug', scheme: 'system', development: true },
 ];

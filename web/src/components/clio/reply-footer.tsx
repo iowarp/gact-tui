@@ -1,9 +1,12 @@
 import type { Artifact } from '@clio/core/v3';
 import { latestResponseArtifacts } from '@/lib/artifact-presentation';
 import type { GroundedMessageSource } from '@/lib/grounded-message-sources';
+import { lazyExport } from '@/lib/lazy-export';
 import { cn } from '@/lib/utils';
-import { ClioArtifactAttachments, type ClioArtifactAttachmentsProps } from './artifact-card';
+import type { ClioArtifactAttachmentsProps } from './artifact-card';
 import { GroundedSourcesList } from './grounded-message-response';
+
+const ClioArtifactAttachments = lazyExport(() => import('./artifact-card'), 'ClioArtifactAttachments');
 
 export interface ReplyFooterProps {
   artifacts?: readonly Artifact[];

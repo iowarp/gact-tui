@@ -39,6 +39,7 @@ export const workbenchTabIcons = {
   'science-log': FlaskConicalIcon,
   'workspace-file': FileCode2Icon,
   diff: FileDiffIcon,
+  changes: FileDiffIcon,
   artifact: BoxIcon,
   resource: PaperclipIcon,
   subagent: BotIcon,

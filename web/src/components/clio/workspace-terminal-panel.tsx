@@ -18,6 +18,7 @@ import {
   ensureEmbeddedTerminal,
   fitEmbeddedTerminal,
   getEmbeddedTerminal,
+  observeTerminalResize,
   restartEmbeddedTerminalTab,
   subscribeEmbeddedTerminalStatus,
   type EmbeddedTerminalStatus,
@@ -46,11 +47,6 @@ export interface WorkspaceTerminalPanelProps {
   sessionId: string;
 }
 
-/** How long to wait after the LAST observed resize before re-fitting and
- * telling the pty — avoids spamming `terminal_resize` on every intermediate
- * frame of a drag. */
-const RESIZE_DEBOUNCE_MS = 50;
-
 /**
  * Hosts one embedded pty session (Tauri desktop only). The pty, the
  * `@xterm/xterm` instance, and its data/exit listeners are all owned by the
@@ -76,16 +72,7 @@ export function WorkspaceTerminalPanel({ tabId, cwd, sessionId }: WorkspaceTermi
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    let debounce: number | undefined;
-    const observer = new ResizeObserver(() => {
-      window.clearTimeout(debounce);
-      debounce = window.setTimeout(() => fitEmbeddedTerminal(tabId), RESIZE_DEBOUNCE_MS);
-    });
-    observer.observe(container);
-    return () => {
-      window.clearTimeout(debounce);
-      observer.disconnect();
-    };
+    return observeTerminalResize(container, () => fitEmbeddedTerminal(tabId));
   }, [tabId]);
 
   const navigation = useContext(PresentationNavigation);

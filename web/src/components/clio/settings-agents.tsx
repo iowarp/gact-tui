@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
+import { useSessionDefaults } from '@/hooks/use-first-model-default';
 import { useRepository } from '@/hooks/use-repository';
 import { useAgentPluginsSupported, useInstalledAgents } from '@/hooks/use-session-agent';
 import { connectionScope } from '@/lib/connection-scope';
@@ -32,11 +33,7 @@ export function AgentSettings() {
   // Each New agent bumps this: the starter's pane remounts with its save dialog open.
   const [naming, setNaming] = useState(0);
   const [sourceAgent, setSourceAgent] = useState<AgentEntry>();
-  const defaults = useQuery({
-    queryKey: queryKeys.key('session-defaults', settings.endpoint),
-    queryFn: ({ signal }) => repository.sessionDefaults(signal),
-    enabled: supported !== false,
-  });
+  const defaults = useSessionDefaults(supported !== false);
   const local = useQuery({
     // The same namespace the private library reads; saving or deleting an agent refreshes it.
     queryKey: queryKeys.key(

@@ -7,7 +7,7 @@ import type {
   PendingInteractionResponse,
 } from '@clio/core/v3';
 import { memo, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
-import { ConnectorSetupResponse } from './connector-setup-response';
+import { lazyExport } from '@/lib/lazy-export';
 import { PermissionResponse } from './permission-response';
 import { permissionTitle } from './permission-operation-labels';
 import { AskPagerContext } from './ask-card-keys';
@@ -22,17 +22,19 @@ import {
   isInformationalInteraction,
   pendingInteractionDomId,
 } from './interaction-control';
-import { SurfaceQuestionNotice } from './surface-question-notice';
-import { PendingA2UIResponse } from './pending-a2ui-response';
 import { embedsQuestionSurface } from '@/lib/a2ui/question-navigation';
-import { QuestionResponse } from './pending-interaction-question-response';
 import { PendingSurfaceNotices } from './pending-interaction-notices';
-import { PlanExitResponse } from './plan-exit-interaction';
 import { SubagentAskSignpost } from './subagent-ask-signpost';
 import { useScrollClipped } from './use-scroll-clipped';
 import { planArtifact } from './plan-artifact';
 import { plainQuestionText, questionPrompt } from './question-card-model';
 import { plural, t } from '@lingui/core/macro';
+
+const ConnectorSetupResponse = lazyExport(() => import('./connector-setup-response'), 'ConnectorSetupResponse');
+const SurfaceQuestionNotice = lazyExport(() => import('./surface-question-notice'), 'SurfaceQuestionNotice');
+const PendingA2UIResponse = lazyExport(() => import('./pending-a2ui-response'), 'PendingA2UIResponse');
+const QuestionResponse = lazyExport(() => import('./pending-interaction-question-response'), 'QuestionResponse');
+const PlanExitResponse = lazyExport(() => import('./plan-exit-interaction'), 'PlanExitResponse');
 
 /** An element's height with its vertical margins, as the composer stack lays it out. */
 function outerHeight(element: HTMLElement, height = element.offsetHeight) {
@@ -117,6 +119,8 @@ export interface ClioPendingInteractionsProps {
   onFocusComposer?: () => void;
   /** Opens the conversation that asks; a named subagent's ask is then signposted, not answered here. */
   onOpenOwner?: (ownerSessionId: string) => void;
+  /** The asks come from a Code thread, so a session scope reads as that thread. */
+  thread?: boolean;
 }
 
 /** Renders pending interactions immediately above the composer. */
@@ -137,6 +141,7 @@ export function ClioPendingInteractions({
   onOpenArtifact,
   onFocusComposer,
   onOpenOwner,
+  thread,
 }: ClioPendingInteractionsProps) {
   const responseInFlight = useRef(new Set<string>());
   const [respondingIds, setRespondingIds] = useAttentionDraft<ReadonlySet<string>>(
@@ -472,6 +477,7 @@ export function ClioPendingInteractions({
                         ownerLabel={ownerLabel}
                         responseError={responseError}
                         showOwner={showOwner}
+                        thread={thread}
                       />
                     );
                   }

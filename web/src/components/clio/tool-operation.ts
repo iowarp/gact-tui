@@ -2,6 +2,7 @@ import type { ToolInvocation, ToolPresentationBlock } from '@clio/core/v3';
 import { asRecord } from './tool-result-shared';
 import { formatDuration } from '@/lib/format';
 import { getToolActionLabel } from './tool-presentation';
+import { acpToolInput } from './permission-operation-labels';
 import { TOOL_OPERATIONS, type OperationDefinition } from './tool-operation-contract';
 import {
   isGenericSubject,
@@ -735,6 +736,12 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
     text(result?.path)
   )
     operation.subjects = [{ id: 'result-path', type: 'text', label: String(result?.path) }];
+  if (!definition && tool.name.startsWith('acp:') && !operation.subjects.length) {
+    // A coding engine's call: its command, else the file it names, else the engine's title.
+    const asked = acpToolInput(input);
+    const label = asked.command || asked.locations[0] || asked.title;
+    if (label) operation.subjects = [{ id: 'acp-subject', type: 'text', label }];
+  }
   if (!definition) {
     if (!operation.subjects.length) operation.subjects = argumentSubjects(input, context, output);
     const summary = tool.presentation?.summary?.trim();

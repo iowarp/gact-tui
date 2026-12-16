@@ -1,7 +1,7 @@
 import type { FitAddon } from '@xterm/addon-fit';
 import type { Terminal } from '@xterm/xterm';
 import { useEffect, useRef, useState } from 'react';
-import { TERMINAL_FONT_FAMILY, loadXterm } from '@/tauri/workspace-terminal';
+import { createXterm, loadXterm, observeTerminalResize } from '@/tauri/workspace-terminal';
 import { interfaceScale, useInterfaceScale } from '@/theme/runtime';
 import type { OperationLogEntry } from './operation-progress-model';
 import { t } from '@lingui/core/macro';
@@ -33,19 +33,16 @@ export function OperationLogTerminal({
   useEffect(() => {
     let disposed = false;
     loadXterm()
-      .then(({ Terminal: TerminalCtor, FitAddon: FitAddonCtor }) => {
+      .then((xterm) => {
         const container = containerRef.current;
         if (disposed || !container) return;
-        const term = new TerminalCtor({
+        const { term, fit } = createXterm(xterm, {
           convertEol: true,
           cursorBlink: false,
           disableStdin: true,
-          fontFamily: TERMINAL_FONT_FAMILY,
           fontSize: 12 * interfaceScale(),
           scrollback: 10_000,
         });
-        const fit = new FitAddonCtor();
-        term.loadAddon(fit);
         term.open(container);
         fit.fit();
         terminal.current = { term, fit };
@@ -90,16 +87,7 @@ export function OperationLogTerminal({
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    let debounce: number | undefined;
-    const observer = new ResizeObserver(() => {
-      window.clearTimeout(debounce);
-      debounce = window.setTimeout(() => terminal.current?.fit.fit(), 50);
-    });
-    observer.observe(container);
-    return () => {
-      window.clearTimeout(debounce);
-      observer.disconnect();
-    };
+    return observeTerminalResize(container, () => terminal.current?.fit.fit());
   }, []);
 
   return (

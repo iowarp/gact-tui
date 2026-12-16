@@ -28,7 +28,11 @@ import { WorkbenchRunTab } from './workbench-run-tab';
 import { WorkbenchVariantTryTab } from './workbench-variant-try-tab';
 import { deferredComponent } from '@/lib/deferred-chunk';
 import { ArtifactBrowser, FileBrowser } from './workbench-resource-browser';
+import { SessionTerminalPane } from './session-terminal-pane';
 import { WorkspaceTerminalPanel } from './workspace-terminal-panel';
+const CodeDiffInspector = lazy(() =>
+  import('./code/code-diff-inspector').then((module) => ({ default: module.CodeDiffInspector })),
+);
 const BrowserSurface = lazy(() =>
   import('./browser-surface').then((module) => ({ default: module.BrowserSurface })),
 );
@@ -47,7 +51,14 @@ const NdpBrowserTab = lazy(() =>
 const PluginTabView = lazy(() =>
   import('./plugin-tab-view').then((module) => ({ default: module.PluginTabView })),
 );
-import { assertNever, fileName, loadResourceViewers, type WorkbenchTab } from './workbench-shared';
+import {
+  assertNever,
+  codeWorkbenchId,
+  fileName,
+  loadResourceViewers,
+  usesServerTerminal,
+  type WorkbenchTab,
+} from './workbench-shared';
 import type { WorkbenchTabListView } from './workbench-strip';
 import { StateView } from './primitives/state-view';
 import { BrowserOpeningState } from './browser-opening-state';
@@ -162,6 +173,24 @@ export function WorkbenchTabContent({
           onOpenTab={onOpenTab}
           tab={tab}
         />
+      );
+    case 'changes':
+      return (
+        <Suspense fallback={<CanvasLoading label={t`Loading changes`} />}>
+          <CodeDiffInspector
+            onOpenFile={(path) => {
+              const scope = codeWorkbenchId(tab.sessionId ?? sessionId);
+              onOpenTab({
+                id: `workspace-file:${scope}:${path}`,
+                kind: 'workspace-file',
+                label: fileName(path),
+                path,
+                workspaceId: scope,
+              });
+            }}
+            sessionId={tab.sessionId ?? sessionId}
+          />
+        </Suspense>
       );
     case 'science-log':
       return (
@@ -403,7 +432,11 @@ export function WorkbenchTabContent({
     case 'run':
       return <WorkbenchRunTab onOpenSubagent={onOpenSubagent} tab={tab} />;
     case 'terminal':
-      return <WorkspaceTerminalPanel cwd={tab.cwd} sessionId={tab.sessionId} tabId={tab.id} />;
+      return usesServerTerminal(tab.sessionId) ? (
+        <SessionTerminalPane className="h-full" sessionId={tab.sessionId} />
+      ) : (
+        <WorkspaceTerminalPanel cwd={tab.cwd} sessionId={tab.sessionId} tabId={tab.id} />
+      );
     case 'browser':
       return (
         <Suspense fallback={<CanvasLoading label={t`Opening the page`} />}>

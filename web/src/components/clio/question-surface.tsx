@@ -1,12 +1,15 @@
 import type { A2UISurface, PendingInteraction } from '@clio/core/v3';
 import { useQueryClient } from '@tanstack/react-query';
+import { useContext } from 'react';
 import { useRepository } from '@/hooks/use-repository';
-import { ClioA2UISurface } from './a2ui-surface';
+import { Skeleton } from '@/components/ui/skeleton';
+import { lazyExport } from '@/lib/lazy-export';
 import { useQuestionAnswer } from './question-answer-context';
 import { Button } from '@/components/ui/button';
-import { useContext } from 'react';
 import { ResponseViewportContext } from './response-viewport-context';
 import { t } from '@lingui/core/macro';
+
+const ClioA2UISurface = lazyExport(() => import('./a2ui-surface'), 'ClioA2UISurface', <Skeleton aria-busy="true" className="h-24 rounded-lg" />);
 
 export function QuestionSurface({ interaction }: { interaction: PendingInteraction }) {
   const state = useQuestionAnswer();

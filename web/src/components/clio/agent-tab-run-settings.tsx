@@ -1,5 +1,5 @@
 import type { Session } from '@clio/core/v3';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { ModelSelectorLogo } from '@/components/ai-elements/model-selector';
@@ -20,6 +20,7 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useSessionDefaults } from '@/hooks/use-first-model-default';
 import { useProviderGroups } from '@/hooks/use-provider-groups';
 import { useRepository } from '@/hooks/use-repository';
 import { useSpotterAvailability } from '@/hooks/use-spotter-availability';
@@ -102,10 +103,7 @@ function RunSettingRows({
     sessionId ? state.entities.sessions[sessionId] : undefined,
   );
   const replaceSnapshots = useLiveStore((state) => state.replaceSnapshots);
-  const defaults = useQuery({
-    queryKey: queryKeys.key('session-defaults', settings.endpoint),
-    queryFn: ({ signal }) => repository.sessionDefaults(signal),
-  });
+  const defaults = useSessionDefaults();
   const { options, catalog, configuration } = useProviderGroups();
   const spotter = useSpotterAvailability(session?.workspace_id ?? '');
   const [confirmBypass, setConfirmBypass] = useState(false);
