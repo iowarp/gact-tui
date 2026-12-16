@@ -18,7 +18,6 @@ import { useAuthPosture } from '@/hooks/use-auth-posture';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
 import { connectionScope } from '@/lib/connection-scope';
-import { postureToCredentialLocation } from '@/lib/credential-location';
 import { MoreIcon } from '@/lib/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -28,6 +27,7 @@ import {
   CredentialLocationRow,
   RevocationOutcomeNotice,
 } from './credential-location-row';
+import { SecretStorePostureNotice } from './secret-store-posture-notice';
 import { SlotButton } from './extension-parts';
 import type { ObsidianChoice } from './obsidian-source-form';
 import { DetailPane, ListDetailLayout } from './primitives/detail-pane';
@@ -133,11 +133,6 @@ export function DataSourceSettings() {
     providers.data?.providers.filter(
       (row) => row.authentication === 'browser' || row.id === 'obsidian',
     ) ?? [];
-  const postureAlert =
-    authPosture.data &&
-    (authPosture.data.locked || authPosture.data.active_backend === 'policy_blocked')
-      ? postureToCredentialLocation(authPosture.data)
-      : undefined;
 
   const row = (account: SourceProvider) => {
     const state = accountState(account);
@@ -226,11 +221,7 @@ export function DataSourceSettings() {
   const list = (
     <div className="min-w-0">
       <SettingsGroupLabel className="mt-2">{t`Accounts`}</SettingsGroupLabel>
-      {postureAlert ? (
-        <div className="mb-2 border-b border-border/60 pb-2">
-          <CredentialLocationRow label={t`Credential storage`} location={postureAlert} />
-        </div>
-      ) : null}
+      <SecretStorePostureNotice className="mb-2" posture={authPosture.data} />
       {recentRevocations.length > 0 ? (
         <RevocationOutcomeNotice className="mb-2" outcomes={recentRevocations} />
       ) : null}
@@ -282,7 +273,9 @@ export function DataSourceSettings() {
                 appUrl={login.account_url}
                 onComplete={() => {
                   void client.invalidateQueries({ queryKey: ['connected-storage', scope] });
-                  void client.invalidateQueries({ queryKey: ['auth-posture', scope] });
+                  void client.invalidateQueries({
+                    queryKey: queryKeys.key('auth-posture', scope),
+                  });
                   setLogin(undefined);
                 }}
                 provider={login.id}

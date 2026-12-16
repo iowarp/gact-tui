@@ -1,5 +1,8 @@
 import type { ComponentType, ReactNode } from 'react';
+import { cn } from '@/lib/utils';
 import { TruncatedText } from './primitives/truncate';
+
+export type NoticeStripTone = 'warning' | 'critical';
 
 /**
  * The app-wide warning strip above every page: an icon, what is wrong, the
@@ -9,29 +12,81 @@ export function NoticeStrip({
   actions,
   detail,
   icon: Icon,
+  info,
   label,
   slot,
   title,
+  tone = 'warning',
+  wrapTitle = false,
 }: {
   actions?: ReactNode;
   /** Wraps rather than truncating: the cause or next step is the point of the strip. */
   detail?: ReactNode;
   icon: ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' }>;
+  /** Optional InfoTip rendered beside the title for deeper explanation on hover/focus. */
+  info?: ReactNode;
   label: string;
   slot: string;
   title: string;
+  tone?: NoticeStripTone;
+  wrapTitle?: boolean;
 }) {
+  const critical = tone === 'critical';
   return (
     <section
       aria-label={label}
-      className="flex shrink-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 border-b border-l-2 border-l-warning bg-warning/10 py-2 pr-1.5 pl-3 text-menu"
+      className={cn(
+        'flex shrink-0 flex-wrap gap-x-2.5 gap-y-1.5 border-b py-2 pr-2 pl-3 text-menu',
+        detail ? 'items-start sm:items-center' : 'items-center',
+        critical
+          ? 'border-b-destructive/30 border-l-[3px] border-l-destructive bg-destructive/10'
+          : 'border-l-2 border-l-warning bg-warning/10',
+      )}
       data-slot={slot}
+      data-tone={tone}
       role="alert"
     >
-      <Icon aria-hidden="true" className="size-4 shrink-0 text-warning" />
+      <Icon
+        aria-hidden="true"
+        className={cn(
+          'size-4 shrink-0',
+          detail && 'mt-0.5 sm:mt-0',
+          critical ? 'text-destructive' : 'text-warning',
+        )}
+      />
       <div className="min-w-0 flex-1 basis-[min(100%,20rem)]">
-        <TruncatedText className="font-medium text-foreground">{title}</TruncatedText>
-        {detail ? <p className="text-pretty break-words text-muted-foreground">{detail}</p> : null}
+        {wrapTitle ? (
+          <p
+            className={cn(
+              'min-w-0 text-pretty break-words',
+              critical ? 'font-semibold text-destructive-text' : 'font-medium text-foreground',
+            )}
+          >
+            <span>{title}</span>
+            {info ? <span className="ml-1.5 inline-flex align-middle">{info}</span> : null}
+          </p>
+        ) : (
+          <div className="flex min-w-0 items-center gap-1.5">
+            <TruncatedText
+              className={cn(
+                critical ? 'font-semibold text-destructive-text' : 'font-medium text-foreground',
+              )}
+            >
+              {title}
+            </TruncatedText>
+            {info}
+          </div>
+        )}
+        {detail ? (
+          <p
+            className={cn(
+              'text-pretty break-words',
+              critical ? 'text-foreground/90' : 'text-muted-foreground',
+            )}
+          >
+            {detail}
+          </p>
+        ) : null}
       </div>
       {actions ? <div className="ml-auto flex shrink-0 items-center gap-1.5">{actions}</div> : null}
     </section>

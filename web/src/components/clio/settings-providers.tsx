@@ -8,12 +8,16 @@ import { useEffectivePolicy } from '@/hooks/use-policy-telemetry';
 import { useProviderGroups } from '@/hooks/use-provider-groups';
 import { useSavedServers } from '@/hooks/use-saved-servers';
 import { vocab } from '@/lib/brand-vocabulary';
-import { postureToCredentialLocation } from '@/lib/credential-location';
+import {
+  isNonOsSecretStore,
+  postureToCredentialLocation,
+} from '@/lib/credential-location';
 import { CUSTOM_SERVER_PRESET_ID, isLocalServerPreset } from '@/lib/local-servers';
 import type { ClioModelOption } from '@/lib/model-options';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { tourAnchor } from '@/lib/school/anchors';
 import { CredentialLocationRow } from './credential-location-row';
+import { SecretStorePostureNotice } from './secret-store-posture-notice';
 import { ClioModelPicker } from './model-picker';
 import type { ProviderGroup } from './model-picker-model';
 import { organizationDisplayName, providerLabel } from './policy-display-labels';
@@ -171,9 +175,8 @@ export function ProvidersSettings() {
   );
   const showPostureRow =
     authPosture.data &&
-    (authPosture.data.locked ||
-      authPosture.data.active_backend === 'policy_blocked' ||
-      cloudCredentialRows.length === 0);
+    !isNonOsSecretStore(authPosture.data) &&
+    cloudCredentialRows.length === 0;
 
   const list = (
     // Lists fill the pane, as on every list page (spec 1722); beside an open
@@ -233,6 +236,7 @@ export function ProvidersSettings() {
       ) : null}
       <div className="@container" data-slot="cloud-providers" {...tourAnchor('provider-cloud')}>
         <SettingsGroupLabel className="mt-6">{t`Cloud and subscription providers`}</SettingsGroupLabel>
+        <SecretStorePostureNotice className="my-2" posture={authPosture.data} />
         {providersLocked ? (
           <SettingsRow
             description={

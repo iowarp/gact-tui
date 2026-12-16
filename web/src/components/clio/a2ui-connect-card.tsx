@@ -20,6 +20,7 @@ import { providerActionStageLabel, useProviderActions } from './provider-actions
 import { ProviderAuthPanel } from './provider-auth-panel';
 import { providerActionError } from './provider-setup-state';
 import { sourceProviderTagline } from './a2ui-source-sign-in';
+import { SecretStorePostureNotice } from './secret-store-posture-notice';
 import { SourceProviderLogo } from './source-provider-logo';
 import { ph, t } from '@lingui/core/macro';
 
@@ -241,21 +242,24 @@ export function ProviderConnectCard({
   className?: string;
 }) {
   return (
-    <ConnectCard className={className} title={title}>
-      {providers.map((entry) => (
-        <ProviderConnectRow
-          connectedActionLabel={entry.connectedActionLabel}
-          description={entry.description}
-          key={entry.id}
-          onConnectedAction={entry.onConnectedAction}
-          onResend={entry.onResend}
-          preset={entry.preset}
-          providerId={entry.id}
-          providerLabel={entry.label}
-          resending={entry.resending}
-        />
-      ))}
-    </ConnectCard>
+    <div className="grid gap-2">
+      <SecretStorePostureNotice />
+      <ConnectCard className={className} title={title}>
+        {providers.map((entry) => (
+          <ProviderConnectRow
+            connectedActionLabel={entry.connectedActionLabel}
+            description={entry.description}
+            key={entry.id}
+            onConnectedAction={entry.onConnectedAction}
+            onResend={entry.onResend}
+            preset={entry.preset}
+            providerId={entry.id}
+            providerLabel={entry.label}
+            resending={entry.resending}
+          />
+        ))}
+      </ConnectCard>
+    </div>
   );
 }
 
@@ -352,12 +356,14 @@ export const ClioConnectCardCatalogComponent = createComponentImplementation(
     });
 
     const title = typeof props.title === 'string' ? props.title : undefined;
+    const hasPendingSignIn = rows.some((row) => !row.connected) || providerItems.length > 0;
 
     return (
       <div
-        className="w-full min-w-0"
+        className="grid w-full min-w-0 gap-2"
         style={typeof props.weight === 'number' ? { flex: props.weight, minWidth: 0 } : undefined}
       >
+        {hasPendingSignIn ? <SecretStorePostureNotice /> : null}
         <ConnectCard items={rows} onDismiss={() => setDismissed(true)} title={title}>
           {providerItems.map((item) => (
             <ProviderConnectRow

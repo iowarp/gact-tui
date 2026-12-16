@@ -13,12 +13,13 @@ import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 
-export function useEffectivePolicy() {
+export function useEffectivePolicy(enabled = true) {
   const repository = useRepository();
-  const { settings } = useConnectionSettings();
+  const { credentialsReady = true, settings } = useConnectionSettings();
   return useQuery({
     queryKey: queryKeys.key('policy-effective', connectionScope(settings)),
     queryFn: ({ signal }) => repository.effectivePolicy({}, signal),
+    enabled: enabled && credentialsReady,
     staleTime: 15_000,
     retry: false,
   });

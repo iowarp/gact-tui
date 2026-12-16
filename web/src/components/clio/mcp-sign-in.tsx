@@ -19,6 +19,7 @@ import { LogInIcon } from 'lucide-react';
 import { ConnectCard } from './connect-card';
 import { ConnectorLogo } from './connector-need-rows';
 import { DialogFrame } from './primitives/dialog-frame';
+import { SecretStorePostureNotice } from './secret-store-posture-notice';
 import { t, ph, plural } from '@lingui/core/macro';
 
 const TERMINAL = new Set(['connected', 'denied', 'expired', 'failed', 'cancelled']);
@@ -219,6 +220,7 @@ export function McpSignInDialog({
       title={t`Connect ${ph({ name: displayName })}`}
     >
       <div className="grid gap-3">
+        <SecretStorePostureNotice onOpenSettings={onClose} />
         <ConnectCard
           items={[
             {
