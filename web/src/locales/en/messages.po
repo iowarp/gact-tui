@@ -48242,14 +48242,6 @@ msgstr "this computer's clock"
 msgid "This computer's own agent can't be removed"
 msgstr "This computer's own agent can't be removed"
 
-#: src/lib/mcp-preparation.ts
-msgid "This computer’s security policy refused to run ‘{file}’. {agent} cannot override that."
-msgstr "This computer’s security policy refused to run ‘{file}’. {agent} cannot override that."
-
-#: src/lib/mcp-preparation.ts
-msgid "This computer’s security policy refused to run the program. {agent} cannot override that."
-msgstr "This computer’s security policy refused to run the program. {agent} cannot override that."
-
 #: src/providers/connection-provider.tsx
 msgid "This connection"
 msgstr "This connection"

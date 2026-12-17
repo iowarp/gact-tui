@@ -9,7 +9,6 @@
 import type { McpServerDefinition } from '@clio/core/v3';
 import type { ClioStatusValue } from '@/components/clio/status';
 import { ph, t } from '@lingui/core/macro';
-import { vocab } from '@/lib/brand-vocabulary';
 
 /** What the server is doing while it is prepared, in a person's words. */
 /** A preparation phase's short label and the sentence that says what it is doing. */
@@ -43,24 +42,8 @@ const REASON_SENTENCES: Record<string, string> = {
 
 const UNKNOWN_FAILURE = t`The server could not be prepared.`;
 
-/** The reason a start fails when the operating system refuses to run the program. */
-export const BLOCKED_BY_SYSTEM_POLICY = 'blocked_by_system_policy';
-
-/**
- * The sentence for a program this computer's security policy refused to run. The file is
- * named when the agent's detail has it; either way the person is told that is not ours to override.
- */
-export function blockedBySystemPolicySentence(file?: string): string {
-  const agent = vocab.agent;
-  const named = file?.trim().split(/\r?\n/u)[0]?.trim();
-  return named
-    ? t`This computer’s security policy refused to run ‘${ph({ file: named })}’. ${ph({ agent })} cannot override that.`
-    : t`This computer’s security policy refused to run the program. ${ph({ agent })} cannot override that.`;
-}
-
 /** A plain sentence for a typed preparation failure (never the reason token itself). */
-export function preparationReasonSentence(reason: string | undefined, detail?: string): string {
-  if (reason === BLOCKED_BY_SYSTEM_POLICY) return blockedBySystemPolicySentence(detail);
+export function preparationReasonSentence(reason: string | undefined): string {
   return (reason && REASON_SENTENCES[reason]) || UNKNOWN_FAILURE;
 }
 
@@ -96,7 +79,7 @@ export function mcpServerPreparation(
       label: phase?.label ?? t`Preparing`,
       value: 'connecting',
       sentence: retrying
-        ? t`${ph({ reason: preparationReasonSentence(preparation?.reason, preparation?.detail) })} Trying again.`
+        ? t`${ph({ reason: preparationReasonSentence(preparation?.reason) })} Trying again.`
         : (phase?.sentence ??
           t`Preparing the server for this conversation; its tools join when it is ready.`),
       reason: preparation?.reason,
@@ -109,7 +92,7 @@ export function mcpServerPreparation(
       state: 'failed',
       label: t`Failed`,
       value: 'failed',
-      sentence: preparationReasonSentence(reason, preparation?.detail),
+      sentence: preparationReasonSentence(reason),
       reason,
       detail: preparation?.detail,
     };

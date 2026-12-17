@@ -1,6 +1,5 @@
 import type { StructuredError, ToolSetting } from '@clio/core/v3';
 import { ph, t } from '@lingui/core/macro';
-import { BLOCKED_BY_SYSTEM_POLICY, blockedBySystemPolicySentence } from '@/lib/mcp-preparation';
 import type { StatusTone } from './primitives/status-indicator';
 
 export interface ToolTableSection {
@@ -112,10 +111,6 @@ export function formatStructuredError(
     return trimmed;
   };
 
-  if (code === BLOCKED_BY_SYSTEM_POLICY) {
-    const text = blockedBySystemPolicySentence(detail);
-    return { text, technical: dedupedTechnical(text, rawMessage || undefined) };
-  }
   // A program given by path names that path: "no program at …", not the whole sentence in quotes.
   const missingPath = code === 'launcher_missing' ? firstLine(detail) : '';
   if (missingPath && PATH_LIKE.test(missingPath)) {

@@ -48243,14 +48243,6 @@ msgstr "ρολόι αυτού του υπολογιστή"
 msgid "This computer's own agent can't be removed"
 msgstr "Ο πράκτορας αυτού του υπολογιστή δεν μπορεί να αφαιρεθεί"
 
-#: src/lib/mcp-preparation.ts
-msgid "This computer’s security policy refused to run ‘{file}’. {agent} cannot override that."
-msgstr ""
-
-#: src/lib/mcp-preparation.ts
-msgid "This computer’s security policy refused to run the program. {agent} cannot override that."
-msgstr ""
-
 #: src/providers/connection-provider.tsx
 msgid "This connection"
 msgstr "Αυτή η σύνδεση"

@@ -48243,14 +48243,6 @@ msgstr "このコンピューターの時計"
 msgid "This computer's own agent can't be removed"
 msgstr "このコンピューター自身のエージェントは削除できません"
 
-#: src/lib/mcp-preparation.ts
-msgid "This computer’s security policy refused to run ‘{file}’. {agent} cannot override that."
-msgstr ""
-
-#: src/lib/mcp-preparation.ts
-msgid "This computer’s security policy refused to run the program. {agent} cannot override that."
-msgstr ""
-
 #: src/providers/connection-provider.tsx
 msgid "This connection"
 msgstr "この接続"

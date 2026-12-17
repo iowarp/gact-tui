@@ -94,12 +94,11 @@ function checkWords(check: ConnectorCheck, now: number): ConnectorStatusWords {
 
 /**
  * A start failure the person can act on, from its typed code: the program is missing (the
- * path named) or this computer's security policy refused it (the file named). Null for any
- * other failure, which keeps the service's own reason.
+ * path named). Null for any other failure, which keeps the service's own reason.
  */
 function startFailureSentence(state: ConnectorState): string | null {
   const code = state.error?.code;
-  return code === 'launcher_missing' || code === 'blocked_by_system_policy'
+  return code === 'launcher_missing'
     ? formatStructuredError(state.error, state.reason ?? undefined).text
     : null;
 }
