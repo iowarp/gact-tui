@@ -1347,6 +1347,11 @@ msgstr "{0} サインインコード"
 msgid "{0}: {streamError}"
 msgstr "{0}: {streamError}"
 
+#. placeholder {0}: desktopFactText(desktop)
+#: src/components/clio/managed-service-target-utils.ts
+msgid "{0}. {agent} cannot reach it from here."
+msgstr ""
+
 #: src/components/clio/conversation-message-blocks.tsx
 msgid "{a2ui} surface"
 msgstr "{a2ui}サーフェス"
@@ -4735,6 +4740,10 @@ msgstr "{services}。{lifetime}"
 #: src/components/clio/auth-grants-panel.tsx
 msgid "{services}. {reason}"
 msgstr "{services}。{reason}"
+
+#: src/components/clio/managed-service-target-utils.ts
+msgid "{session}, not reachable"
+msgstr ""
 
 #: src/components/clio/attention-center.tsx
 msgid "{setups, plural, one {# connection} other {# connections}}"
@@ -16874,6 +16883,10 @@ msgstr "この古いタスクには説明がありません"
 msgid "Design file"
 msgstr "デザインファイル"
 
+#: src/components/clio/infrastructure-host-inspection.tsx
+msgid "Desktop"
+msgstr ""
+
 #: src/components/clio/settings-notifications.tsx
 msgid "Desktop alert"
 msgstr "デスクトップのアラート"
@@ -16917,6 +16930,10 @@ msgstr "ここではデスクトップ通知を利用できません"
 #: src/components/clio/settings-notifications.tsx
 msgid "Desktop notifications were not enabled"
 msgstr "デスクトップ通知は有効になりませんでした"
+
+#: src/components/clio/managed-service-target-utils.ts
+msgid "Desktop session"
+msgstr ""
 
 #: src/components/clio/permission-operation-details.tsx
 #: src/components/clio/ssh-route-marker.tsx
@@ -23515,6 +23532,10 @@ msgstr "拡張機能で有効にしたコネクターに属しています。"
 msgid "It can't run here right now."
 msgstr "現在ここでは実行できません。"
 
+#: src/components/clio/connector-pane.tsx
+msgid "It cannot be enabled on this computer."
+msgstr ""
+
 #: src/components/clio/composer-queue.tsx
 msgid "It changed before your edit was saved."
 msgstr "編集が保存される前に変更されました。"
@@ -23534,6 +23555,10 @@ msgstr "{agent}自身の実行環境に入り、そのツールから使えま�
 #: src/components/clio/agent-needs-response.tsx
 msgid "It goes on in the background."
 msgstr "バックグラウンドで続行します。"
+
+#: src/components/clio/send-script-to-background.tsx
+msgid "It had already finished or moved."
+msgstr "すでに終了したか、移動済みでした。"
 
 #: src/lib/local-servers.ts
 msgid "It has not been checked yet."
@@ -25896,6 +25921,10 @@ msgstr "macOS キーチェーン"
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "macOS MDM configuration profile"
 msgstr "macOS MDM 構成プロファイル"
+
+#: src/components/clio/managed-service-target-utils.ts
+msgid "macOS session"
+msgstr ""
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Made by {by}, {age} ago. Opens this version in a tab."
@@ -28535,6 +28564,10 @@ msgstr "派生物はありません"
 msgid "No derived representations have been recorded for this resource."
 msgstr "このリソースについて記録された派生表現はありません。"
 
+#: src/components/clio/managed-service-target-utils.ts
+msgid "No desktop session"
+msgstr ""
+
 #: src/components/clio/settings-operations.tsx
 msgid "No detail reported."
 msgstr "詳細は報告されていません。"
@@ -29134,6 +29167,10 @@ msgstr "PDFなし：PDFを作成する前にビルドが停止しました"
 #: src/components/clio/settings-permissions-requests.tsx
 msgid "No pending or recorded requests on this connection."
 msgstr "この接続には保留中または記録済みのリクエストはありません。"
+
+#: src/components/clio/tool-operation.ts
+msgid "No person to ask"
+msgstr ""
 
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "No personal details or secrets found"
@@ -29760,6 +29797,7 @@ msgstr "この形式では利用できません"
 
 #: src/components/clio/science-log-take.tsx
 #: src/components/clio/settings-notifications.tsx
+#: src/lib/connector-presentation.ts
 msgid "Not available here"
 msgstr "ここでは利用できません"
 
@@ -29774,6 +29812,19 @@ msgstr "ここでは利用できません。{agent}は別のコンピュータ�
 #: src/components/clio/settings-connection.tsx
 msgid "Not available on this agent"
 msgstr "このエージェントでは利用できません"
+
+#: src/components/clio/agent-plugin-menu.tsx
+#: src/components/clio/tool-operation.ts
+msgid "Not available on this computer"
+msgstr ""
+
+#: src/lib/connector-presentation.ts
+msgid "Not available on this computer."
+msgstr ""
+
+#: src/lib/connector-presentation.ts
+msgid "Not available on this computer. {message}"
+msgstr ""
 
 #: src/lib/health-messages.ts
 msgid "Not available; the technical details say why."
@@ -45706,6 +45757,10 @@ msgstr "この返答の途中でエージェントサービスが再起動しま
 msgid "The agent service stopped before this reply finished. Your request was kept."
 msgstr "この返信が終わる前にエージェントサービスが停止しました。リクエストは保持されています。"
 
+#: src/components/clio/connector-need-rows.tsx
+msgid "The agent suggested this value."
+msgstr ""
+
 #: src/components/clio/agent-composition-view.tsx
 msgid "The agent was not changed"
 msgstr "エージェントは変更されませんでした"
@@ -47104,10 +47159,6 @@ msgstr "スクリプトは1つの結果に添付できる上限までファイ�
 msgid "The script had already attached as many files as one result may carry, so the model did not see this PDF."
 msgstr "スクリプトは1つの結果に添付できる上限までファイルを添付済みだったため、モデルはこのPDFを見ていません。"
 
-#: src/components/clio/send-script-to-background.tsx
-msgid "The script had already finished or moved."
-msgstr "スクリプトはすでに終了したか、移動済みでした。"
-
 #: src/components/clio/injection-presentation.ts
 msgid "The script sent no text."
 msgstr "スクリプトはテキストを送信しませんでした。"
@@ -47814,6 +47865,10 @@ msgstr "まだノートがありません。フォルダーにMarkdownファイ�
 #: src/components/clio/knowledge-source-view.tsx
 msgid "There are no notes yet. Ask {agent} to create notes in this vault, or add Markdown files to the folder and choose Refresh."
 msgstr "まだノートがありません。この保管庫にノートを作成するよう{agent}に依頼するか、フォルダーにMarkdownファイルを追加して「更新」を選択してください。"
+
+#: src/components/clio/settings-tools-section.ts
+msgid "There is no program at ‘{path}’."
+msgstr ""
 
 #: src/lib/health-messages.ts
 msgid "There is no protection to check because it isn't set up."
@@ -52212,6 +52267,10 @@ msgstr "監視中"
 msgid "watching this session"
 msgstr "このセッションを監視中"
 
+#: src/components/clio/managed-service-target-utils.ts
+msgid "Wayland session"
+msgstr ""
+
 #: src/components/reui/date-selector.tsx
 msgctxt "Wednesday, two letters"
 msgid "We"
@@ -52714,6 +52773,10 @@ msgstr "Windows グループポリシーレジストリ"
 msgid "Windows PowerShell"
 msgstr "Windows PowerShell"
 
+#: src/components/clio/managed-service-target-utils.ts
+msgid "Windows session"
+msgstr ""
+
 #: src/components/clio/primitives/shortcut-sheet.tsx
 msgid "Windows, Linux"
 msgstr "Windows、Linux"
@@ -53208,6 +53271,10 @@ msgstr "{file}に書き込み"
 #: src/components/clio/comments/comment-model.ts
 msgid "x {xRange}, y {yRange}"
 msgstr "x {xRange}、y {yRange}"
+
+#: src/components/clio/managed-service-target-utils.ts
+msgid "X11 session"
+msgstr ""
 
 #: src/components/clio/a2ui-map-data-source.tsx
 #: src/components/reui/date-selector.tsx

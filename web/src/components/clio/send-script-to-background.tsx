@@ -5,16 +5,16 @@ import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
 
 /**
- * On a running foreground script: moves it, still running, to a background task. The
- * agent's call returns with the task's handle and the agent goes on; the script keeps
- * its variables and shows under Work, Background tasks.
+ * On a running foreground script or shell command: moves it, still running, to a
+ * background task. The agent's call returns with the task's handle and the agent goes
+ * on; the script keeps its variables, and either kind shows under Work, Background tasks.
  */
 export function SendScriptToBackground({ sessionId }: { sessionId: string }) {
   const repository = useRepository();
   const move = useMutation({
     mutationFn: () => repository.sendScriptsToBackground(sessionId),
     onSuccess: (moved) => {
-      if (!moved) toast.info(t`The script had already finished or moved.`);
+      if (!moved) toast.info(t`It had already finished or moved.`);
     },
     onError: (error: Error) => toast.error(error.message),
   });

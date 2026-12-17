@@ -59,6 +59,15 @@ const facts = {
     { name: 'apptainer', installed: false, usable: false },
   ],
 };
+const desktopMode = new URLSearchParams(window.location.search).get('desktop') || 'x11';
+const desktopFor = (targetId: string) =>
+  desktopMode === 'absent'
+    ? undefined
+    : desktopMode === 'none'
+      ? { kind: 'none', reachable: false }
+      : desktopMode === 'wayland-away' || targetId === 'ares'
+        ? { kind: 'wayland', reachable: false }
+        : { kind: 'x11', reachable: true };
 const repo = {
   infrastructureInventory: async () => ({
     targets: [target('local', 'local', "This CLIO's computer"), target('ares', 'ssh', 'Ares')],
@@ -67,7 +76,12 @@ const repo = {
     operations: [],
     model_acquisitions: [],
   }),
-  managedServiceCatalog: async () => ({ facts, services: [] }),
+  // The local computer reads an X11 session; `?desktop=none|wayland-away|absent` shows the
+  // other readings of the Desktop row (a session CLIO cannot reach, and a target not probed).
+  managedServiceCatalog: async (targetId: string) => ({
+    facts: { ...facts, desktop: desktopFor(targetId) },
+    services: [],
+  }),
   savedServers: async () => [
     {
       id: 'llama',
@@ -138,17 +152,17 @@ createRoot(document.getElementById('root')!).render(
       <RepositoryOverride.Provider value={repo}>
         <QueryClientProvider client={new QueryClient()}>
           <TooltipProvider>
-          <MemoryRouter initialEntries={[`/infrastructure/${section}`]}>
-            <p className="border-b bg-background p-3 text-xs text-muted-foreground">
-              Simulated infrastructure data; actual UI components. No live host, model or credential
-              actions.
-            </p>
-            <div className="h-[calc(100dvh-41px)]">
-              <Routes>
-                <Route path="/infrastructure/:section" element={<InfrastructurePage />} />
-              </Routes>
-            </div>
-          </MemoryRouter>
+            <MemoryRouter initialEntries={[`/infrastructure/${section}`]}>
+              <p className="border-b bg-background p-3 text-xs text-muted-foreground">
+                Simulated infrastructure data; actual UI components. No live host, model or
+                credential actions.
+              </p>
+              <div className="h-[calc(100dvh-41px)]">
+                <Routes>
+                  <Route path="/infrastructure/:section" element={<InfrastructurePage />} />
+                </Routes>
+              </div>
+            </MemoryRouter>
           </TooltipProvider>
         </QueryClientProvider>
       </RepositoryOverride.Provider>

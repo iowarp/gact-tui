@@ -1,10 +1,23 @@
 import { useQuery } from '@tanstack/react-query';
-import { BoxIcon, CpuIcon, HouseIcon, LoaderCircleIcon, MonitorIcon } from 'lucide-react';
+import {
+  AppWindowIcon,
+  BoxIcon,
+  CpuIcon,
+  HouseIcon,
+  LoaderCircleIcon,
+  MonitorIcon,
+} from 'lucide-react';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { displayHostPath } from '@/lib/host-path-display';
 import { RefreshIcon } from '@/lib/icon-vocabulary';
-import { RUNTIME_NAMES, hostSummary, runtimeFactLines } from './managed-service-target-utils';
+import {
+  RUNTIME_NAMES,
+  desktopFactDetail,
+  desktopFactText,
+  hostSummary,
+  runtimeFactLines,
+} from './managed-service-target-utils';
 import { IconButton } from './primitives/icon-button';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { StateView } from './primitives/state-view';
@@ -47,6 +60,16 @@ export function InfrastructureHostInspection({ targetId }: { targetId: string })
           icon: <BoxIcon />,
           value: line.text,
         })),
+        ...(facts.desktop
+          ? [
+              {
+                label: t`Desktop`,
+                icon: <AppWindowIcon />,
+                value: desktopFactText(facts.desktop),
+                title: desktopFactDetail(facts.desktop) || undefined,
+              },
+            ]
+          : []),
         ...(facts.hostname
           ? [{ label: t`Computer`, icon: <MonitorIcon />, value: facts.hostname, mono: true }]
           : []),

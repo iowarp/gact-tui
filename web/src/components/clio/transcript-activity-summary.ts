@@ -5,6 +5,7 @@ import { isQuestionWaitTool } from './question-tool-presentation';
 import { TOOL_OPERATIONS } from './tool-operation-contract';
 import { getToolStatus, isToolStopped } from './tool-presentation';
 import { plural, t } from '@lingui/core/macro';
+import { isCommandTool } from '@/lib/tool-names';
 import { formatList, formatLocale } from '@/lib/locale-format';
 
 /** A list of lowercase activity phrases begins the row, so its first letter is a capital. */
@@ -218,7 +219,7 @@ function activityCategory(
   if (['create_memory', 'update_memory'].includes(tool.name)) return 'remember';
   if (tool.name === 'forget_memory') return 'forget';
   if (['memory_search', 'memory_read'].includes(tool.name)) return 'recall';
-  if (['shell_bash', 'shell_run', 'exec_command'].includes(tool.name)) return 'command';
+  if (isCommandTool(tool.name)) return 'command';
   if (['fs_read_file', 'fs_read_text_file', 'workspace_resource_read'].includes(tool.name))
     return 'read';
   if (['fs_write_file', 'fs_edit_file', 'apply_patch'].includes(tool.name)) return 'edit';

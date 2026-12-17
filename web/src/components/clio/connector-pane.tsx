@@ -194,12 +194,14 @@ function ConnectorEnableControls({
       <p className="text-xs leading-5 text-muted-foreground" role="status">
         {change
           ? connectorStatus(connector, change).label
-          : connector.enabled
-            ? t`Enabled. Add ${ph({ name: connector.name })} to a conversation from its plugins; other conversations don’t carry its tools.`
-            : t`Enable ${ph({ name: connector.name })} to add it to the conversations that need it.`}
+          : !connector.enabled && connector.unavailable
+            ? t`It cannot be enabled on this computer.`
+            : connector.enabled
+              ? t`Enabled. Add ${ph({ name: connector.name })} to a conversation from its plugins; other conversations don’t carry its tools.`
+              : t`Enable ${ph({ name: connector.name })} to add it to the conversations that need it.`}
       </p>
       <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2">
-        {!connector.enabled ? (
+        {!connector.enabled && connector.unavailable ? null : !connector.enabled ? (
           <Button
             className="h-7 px-2.5 text-xs"
             disabled={busy}

@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { connectorCheckFields, structuredErrorSchema } from './connector-domain.js';
+import {
+  connectorCheckFields,
+  connectorUnavailableSchema,
+  structuredErrorSchema,
+} from './connector-domain.js';
 import { forwardCompatibleEnum } from './schema-utils.js';
 
 /**
@@ -54,6 +58,11 @@ export const pluginConnectorSchema = z
       .number()
       .int()
       .nullish()
+      .transform((value) => value ?? null),
+    /** Set when the followed connector cannot run on this computer. */
+    unavailable: connectorUnavailableSchema
+      .nullish()
+      .catch(undefined)
       .transform((value) => value ?? null),
     ...connectorCheckFields,
   })

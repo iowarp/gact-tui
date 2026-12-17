@@ -103,9 +103,11 @@ export function ConnectorOfferResponse({
   const [draft, setDraft] = useState<ConnectorDraft>({});
   const [showSettings, setShowSettings] = useState(false);
   const [joinMode, setJoinMode] = useState<PluginChangeApply>('note');
-  const rows = (payload?.missing ?? []).map(
-    (need) => connector?.needs.find((row) => row.key === need.key) ?? need,
-  );
+  const rows = (payload?.missing ?? []).map((need) => {
+    const row = connector?.needs.find((candidate) => candidate.key === need.key);
+    // The row says what is saved; the offer says what the agent suggests.
+    return row && need.offered !== undefined ? { ...row, offered: need.offered } : (row ?? need);
+  });
   const name = plugin
     ? (entry?.connector?.name ?? humanizePluginId(payload?.plugin_id || 'a plugin'))
     : (connector?.name ?? payload?.connector_name ?? (id || 'a connector'));
@@ -127,10 +129,15 @@ export function ConnectorOfferResponse({
     !plugin && Boolean(connector) && !(entry && bringsMoreThanItsServer(entry, id));
   const unfilled = unfilledRequired(rows, draft);
   // Inline only what is still missing, by what is saved (never by what is typed, so a
-  // row does not move while the person fills it). A required row already saved, for this
+  // row does not move while the person fills it), and what the agent suggested a value
+  // for, so the person sees it before Add. A required row already saved, for this
   // conversation or as the default, folds into Settings with the optional ones (DOCS-F7).
   const missingKeys = new Set(
-    asking ? rows.map((need) => need.key) : unfilledRequired(rows, {}).map((need) => need.key),
+    asking
+      ? rows.map((need) => need.key)
+      : [...unfilledRequired(rows, {}), ...rows.filter((need) => need.offered !== undefined)].map(
+          (need) => need.key,
+        ),
   );
   const inline = rows.filter((need) => missingKeys.has(need.key));
   const settings = rows.filter((need) => !missingKeys.has(need.key));

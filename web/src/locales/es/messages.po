@@ -1347,6 +1347,11 @@ msgstr "Código de inicio de sesión de {0}"
 msgid "{0}: {streamError}"
 msgstr "{0}: {streamError}"
 
+#. placeholder {0}: desktopFactText(desktop)
+#: src/components/clio/managed-service-target-utils.ts
+msgid "{0}. {agent} cannot reach it from here."
+msgstr ""
+
 #: src/components/clio/conversation-message-blocks.tsx
 msgid "{a2ui} surface"
 msgstr "Superficie {a2ui}"
@@ -4735,6 +4740,10 @@ msgstr "{services}. {lifetime}"
 #: src/components/clio/auth-grants-panel.tsx
 msgid "{services}. {reason}"
 msgstr "{services}. {reason}"
+
+#: src/components/clio/managed-service-target-utils.ts
+msgid "{session}, not reachable"
+msgstr ""
 
 #: src/components/clio/attention-center.tsx
 msgid "{setups, plural, one {# connection} other {# connections}}"
@@ -16874,6 +16883,10 @@ msgstr "Descripción no disponible para esta tarea antigua"
 msgid "Design file"
 msgstr "Archivo de diseño"
 
+#: src/components/clio/infrastructure-host-inspection.tsx
+msgid "Desktop"
+msgstr ""
+
 #: src/components/clio/settings-notifications.tsx
 msgid "Desktop alert"
 msgstr "Alerta de escritorio"
@@ -16917,6 +16930,10 @@ msgstr "Las notificaciones de escritorio no están disponibles aquí"
 #: src/components/clio/settings-notifications.tsx
 msgid "Desktop notifications were not enabled"
 msgstr "No se activaron las notificaciones de escritorio"
+
+#: src/components/clio/managed-service-target-utils.ts
+msgid "Desktop session"
+msgstr ""
 
 #: src/components/clio/permission-operation-details.tsx
 #: src/components/clio/ssh-route-marker.tsx
@@ -23515,6 +23532,10 @@ msgstr "Pertenece a un conector que activaste en Extensiones."
 msgid "It can't run here right now."
 msgstr "No se puede ejecutar aquí en este momento."
 
+#: src/components/clio/connector-pane.tsx
+msgid "It cannot be enabled on this computer."
+msgstr ""
+
 #: src/components/clio/composer-queue.tsx
 msgid "It changed before your edit was saved."
 msgstr "Cambió antes de que se guardara tu edición."
@@ -23534,6 +23555,10 @@ msgstr "Se instala en el entorno de ejecución propio {agentNameType, select, co
 #: src/components/clio/agent-needs-response.tsx
 msgid "It goes on in the background."
 msgstr "Sigue en segundo plano."
+
+#: src/components/clio/send-script-to-background.tsx
+msgid "It had already finished or moved."
+msgstr "Ya había terminado o se había movido."
 
 #: src/lib/local-servers.ts
 msgid "It has not been checked yet."
@@ -25896,6 +25921,10 @@ msgstr "Llavero de macOS"
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "macOS MDM configuration profile"
 msgstr "Perfil de configuración MDM de macOS"
+
+#: src/components/clio/managed-service-target-utils.ts
+msgid "macOS session"
+msgstr ""
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Made by {by}, {age} ago. Opens this version in a tab."
@@ -28535,6 +28564,10 @@ msgstr "No hay derivados"
 msgid "No derived representations have been recorded for this resource."
 msgstr "No se han registrado representaciones derivadas para este recurso."
 
+#: src/components/clio/managed-service-target-utils.ts
+msgid "No desktop session"
+msgstr ""
+
 #: src/components/clio/settings-operations.tsx
 msgid "No detail reported."
 msgstr "No se informaron detalles."
@@ -29134,6 +29167,10 @@ msgstr "Sin PDF: la compilación se detuvo antes de generarlo"
 #: src/components/clio/settings-permissions-requests.tsx
 msgid "No pending or recorded requests on this connection."
 msgstr "No hay solicitudes pendientes ni registradas en esta conexión."
+
+#: src/components/clio/tool-operation.ts
+msgid "No person to ask"
+msgstr ""
 
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "No personal details or secrets found"
@@ -29760,6 +29797,7 @@ msgstr "No disponible para este formato"
 
 #: src/components/clio/science-log-take.tsx
 #: src/components/clio/settings-notifications.tsx
+#: src/lib/connector-presentation.ts
 msgid "Not available here"
 msgstr "No disponible aquí"
 
@@ -29774,6 +29812,19 @@ msgstr "No disponible aquí. {agentNameType, select, common {El agente} other {{
 #: src/components/clio/settings-connection.tsx
 msgid "Not available on this agent"
 msgstr "No disponible en este agente"
+
+#: src/components/clio/agent-plugin-menu.tsx
+#: src/components/clio/tool-operation.ts
+msgid "Not available on this computer"
+msgstr ""
+
+#: src/lib/connector-presentation.ts
+msgid "Not available on this computer."
+msgstr ""
+
+#: src/lib/connector-presentation.ts
+msgid "Not available on this computer. {message}"
+msgstr ""
 
 #: src/lib/health-messages.ts
 msgid "Not available; the technical details say why."
@@ -45706,6 +45757,10 @@ msgstr "El servicio del agente se reinició durante esta respuesta; se reanudó 
 msgid "The agent service stopped before this reply finished. Your request was kept."
 msgstr "El servicio del agente se detuvo antes de que terminara esta respuesta. Se conservó tu solicitud."
 
+#: src/components/clio/connector-need-rows.tsx
+msgid "The agent suggested this value."
+msgstr ""
+
 #: src/components/clio/agent-composition-view.tsx
 msgid "The agent was not changed"
 msgstr "No se cambió el agente"
@@ -47104,10 +47159,6 @@ msgstr "El script ya había adjuntado tantos archivos como admite un resultado, 
 msgid "The script had already attached as many files as one result may carry, so the model did not see this PDF."
 msgstr "El script ya había adjuntado tantos archivos como admite un resultado, así que el modelo no vio este PDF."
 
-#: src/components/clio/send-script-to-background.tsx
-msgid "The script had already finished or moved."
-msgstr "El script ya había terminado o se había movido."
-
 #: src/components/clio/injection-presentation.ts
 msgid "The script sent no text."
 msgstr "El script no envió ningún texto."
@@ -47814,6 +47865,10 @@ msgstr "Aún no hay notas. Añade archivos Markdown a la carpeta y elige Actuali
 #: src/components/clio/knowledge-source-view.tsx
 msgid "There are no notes yet. Ask {agent} to create notes in this vault, or add Markdown files to the folder and choose Refresh."
 msgstr "Aún no hay notas. Pide {agentNameType, select, common {al agente} other {a {agent}}} que cree notas en esta bóveda, o añade archivos Markdown a la carpeta y elige Actualizar."
+
+#: src/components/clio/settings-tools-section.ts
+msgid "There is no program at ‘{path}’."
+msgstr ""
 
 #: src/lib/health-messages.ts
 msgid "There is no protection to check because it isn't set up."
@@ -52212,6 +52267,10 @@ msgstr "Observando"
 msgid "watching this session"
 msgstr "observando esta sesión"
 
+#: src/components/clio/managed-service-target-utils.ts
+msgid "Wayland session"
+msgstr ""
+
 #: src/components/reui/date-selector.tsx
 msgctxt "Wednesday, two letters"
 msgid "We"
@@ -52714,6 +52773,10 @@ msgstr "Registro de directiva de grupo de Windows"
 msgid "Windows PowerShell"
 msgstr "Windows PowerShell"
 
+#: src/components/clio/managed-service-target-utils.ts
+msgid "Windows session"
+msgstr ""
+
 #: src/components/clio/primitives/shortcut-sheet.tsx
 msgid "Windows, Linux"
 msgstr "Windows, Linux"
@@ -53208,6 +53271,10 @@ msgstr "Escribió {file}"
 #: src/components/clio/comments/comment-model.ts
 msgid "x {xRange}, y {yRange}"
 msgstr "x {xRange}, y {yRange}"
+
+#: src/components/clio/managed-service-target-utils.ts
+msgid "X11 session"
+msgstr ""
 
 #: src/components/clio/a2ui-map-data-source.tsx
 #: src/components/reui/date-selector.tsx
