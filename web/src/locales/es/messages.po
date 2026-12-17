@@ -45438,6 +45438,7 @@ msgstr "Probar"
 msgid "Test connection"
 msgstr "Probar conexión"
 
+#: src/components/clio/a2ui-dialog.tsx
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Testing connection…"
 msgstr "Probando conexión…"
