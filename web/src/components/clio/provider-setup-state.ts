@@ -1,4 +1,5 @@
 import type { LanguageModelPreset } from '@clio/core/v3';
+import { formatSignInError, isVaultLockedError } from '@/lib/credential-location';
 import {
   providerCredentialKind,
   providerNeedsReauthentication,
@@ -113,16 +114,33 @@ export function providerActionError(
       ? translateKnownProviderErrorReason(refreshResult.failed_reason, providerLabel)
       : undefined;
   return (
-    actions.saveApiKey.error?.message ??
-    actions.installProvider.error?.message ??
+    formatSignInError(actions.saveApiKey.error) ??
+    formatSignInError(actions.installProvider.error) ??
     actions.installFailure ??
-    actions.authenticate.error?.message ??
+    formatSignInError(actions.authenticate.error) ??
     (actions.authFailedReason || undefined) ??
-    actions.handshake.error?.message ??
+    formatSignInError(actions.handshake.error) ??
     rejected ??
-    actions.refreshModels.error?.message ??
+    formatSignInError(actions.refreshModels.error) ??
     refreshFailure ??
-    actions.logout.error?.message ??
-    actions.removeApiKey.error?.message
+    formatSignInError(actions.logout.error) ??
+    formatSignInError(actions.removeApiKey.error)
+  );
+}
+
+/**
+ * True when the latest provider action failure is an HTTP 423 locked-vault
+ * refusal, so a surface that already renders `SecretStorePostureNotice` can
+ * avoid repeating the locked-vault message as a second red error line.
+ */
+export function isProviderActionVaultLockedError(actions: ProviderActions): boolean {
+  return (
+    isVaultLockedError(actions.saveApiKey.error) ||
+    isVaultLockedError(actions.installProvider.error) ||
+    isVaultLockedError(actions.authenticate.error) ||
+    isVaultLockedError(actions.handshake.error) ||
+    isVaultLockedError(actions.refreshModels.error) ||
+    isVaultLockedError(actions.logout.error) ||
+    isVaultLockedError(actions.removeApiKey.error)
   );
 }

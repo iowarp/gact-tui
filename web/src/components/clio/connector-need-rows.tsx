@@ -15,6 +15,7 @@ import { useConnectorLogo } from '@/hooks/use-connectors';
 import { perConversation, shownValue, type ConnectorDraft } from '@/lib/connector-draft';
 import { cn } from '@/lib/utils';
 import { Monogram } from './primitives/monogram';
+import { SecretStorePostureNotice } from './secret-store-posture-notice';
 import { ph, t } from '@lingui/core/macro';
 
 /**
@@ -88,6 +89,7 @@ export function ConnectorNeedRows({
   onSaveAsDefault?: (key: string, save: boolean) => void;
 }) {
   const ids = useId();
+  const storesCredentials = needs.some((need) => need.kind === 'sign-in' || need.kind === 'secret');
   return (
     <form
       aria-label={submitLabel}
@@ -98,6 +100,7 @@ export function ConnectorNeedRows({
         onSubmit?.();
       }}
     >
+      {storesCredentials ? <SecretStorePostureNotice /> : null}
       {needs.map((need, index) => {
         const id = `${ids}-${need.key}`;
         // Needs of one group (such as "Part catalogs") sit under its heading, once.

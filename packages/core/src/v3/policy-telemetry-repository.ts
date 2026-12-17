@@ -191,6 +191,38 @@ export class PolicyTelemetryRepository extends RuntimePackagesRepository {
     });
   }
 
+  public setupAuthVault(passphrase: string, signal?: AbortSignal): Promise<SecretStorePosture> {
+    return this.transport.request({
+      method: 'POST',
+      path: '/v1/auth/vault/setup',
+      body: { passphrase },
+      decode: (value) => {
+        if (value && typeof value === 'object' && 'posture' in value && value.posture) {
+          return secretStorePostureSchema.parse(value.posture);
+        }
+        return secretStorePostureSchema.parse(value);
+      },
+      signal,
+    });
+  }
+
+  public resetAuthVault(signal?: AbortSignal): Promise<SecretStorePosture | undefined> {
+    return this.transport.request({
+      method: 'POST',
+      path: '/v1/auth/vault/reset',
+      decode: (value) => {
+        if (value && typeof value === 'object' && 'active_backend' in value) {
+          return secretStorePostureSchema.parse(value);
+        }
+        if (value && typeof value === 'object' && 'posture' in value && value.posture) {
+          return secretStorePostureSchema.parse(value.posture);
+        }
+        return undefined;
+      },
+      signal,
+    });
+  }
+
   public lockAuthVault(signal?: AbortSignal): Promise<SecretStorePosture> {
     return this.transport.request({
       method: 'POST',

@@ -17,11 +17,13 @@ import { connectionScope } from '@/lib/connection-scope';
 import type { DataSourceIntent } from '@/lib/a2ui/data-source-action';
 import { SourceSignInContext, SourceSignInWorkspaceContext } from '@/lib/a2ui/source-sign-in-context';
 import { useSendConversationMessage } from '@/lib/conversation-message-sender';
+import { formatSignInError } from '@/lib/credential-location';
 import { type PreparedLink, prepareLink } from '@/lib/open-link';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { signInToStorage } from '@/tauri/storage-oauth';
 import { PresentationNavigation } from './presentation-navigation';
 import { ConnectCard, type ConnectClickOptions } from './connect-card';
+import { SecretStorePostureNotice } from './secret-store-posture-notice';
 import { SourceProviderLogo } from './source-provider-logo';
 import { useStorageSignInPoll } from './use-storage-sign-in-poll';
 import { vocab } from '@/lib/brand-vocabulary';
@@ -52,10 +54,12 @@ export function SourceProviderConnectCard({
   provider,
   onSignedIn,
   onUse,
+  onOpenSettings,
 }: {
   provider: SourceProvider;
   onSignedIn?: () => void;
   onUse?: () => void;
+  onOpenSettings?: () => void;
 }) {
   const repository = useRepository();
   const sendMessage = useSendConversationMessage();
@@ -151,7 +155,8 @@ export function SourceProviderConnectCard({
     setFlow(undefined);
   };
 
-  const errorMessage = start.error?.message || completeManual.error?.message || poll.error;
+  const errorMessage =
+    formatSignInError(start.error || completeManual.error) || poll.error;
   const detail =
     flow || start.isPending || errorMessage ? (
       <div className="grid gap-2 text-xs">
@@ -215,29 +220,32 @@ export function SourceProviderConnectCard({
     ) : undefined;
 
   return (
-    <ConnectCard
-      items={[
-        {
-          id: provider.id,
-          name: provider.name,
-          icon: <SourceProviderLogo provider={provider.id as SourceProviderId} size="card" />,
-          description: sourceProviderTagline(provider.id),
-          connected: isConnected,
-          connectedLabel: provider.account_name
-            ? t`Connected as ${ph({ account: provider.account_name })}`
-            : undefined,
-          connecting: start.isPending,
-          onConnect: handleConnect,
-          onUse: onUse
-            ? onUse
-            : sendMessage
-              ? () => sendMessage(t`Use ${ph({ name: provider.name })}.`)
+    <div className="grid gap-2.5">
+      {!isConnected ? <SecretStorePostureNotice onOpenSettings={onOpenSettings} /> : null}
+      <ConnectCard
+        items={[
+          {
+            id: provider.id,
+            name: provider.name,
+            icon: <SourceProviderLogo provider={provider.id as SourceProviderId} size="card" />,
+            description: sourceProviderTagline(provider.id),
+            connected: isConnected,
+            connectedLabel: provider.account_name
+              ? t`Connected as ${ph({ account: provider.account_name })}`
               : undefined,
-          detail,
-        },
-      ]}
-      title={null}
-    />
+            connecting: start.isPending,
+            onConnect: handleConnect,
+            onUse: onUse
+              ? onUse
+              : sendMessage
+                ? () => sendMessage(t`Use ${ph({ name: provider.name })}.`)
+                : undefined,
+            detail,
+          },
+        ]}
+        title={null}
+      />
+    </div>
   );
 }
 
@@ -334,6 +342,7 @@ export function A2uiSourceSignIn({
         {matches && provider?.configured && !owner.error ? (
           <SourceProviderConnectCard
             key={`${scope}:${intent?.clioId}:${provider.id}`}
+            onOpenSettings={onClose}
             provider={provider}
             onSignedIn={() => {
               void queryClient.invalidateQueries({ queryKey: ['connected-storage', scope] });

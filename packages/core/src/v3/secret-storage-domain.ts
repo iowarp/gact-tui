@@ -51,6 +51,9 @@ export const secretStorePostureSchema = z.object({
   policy_locked: z.boolean().default(false),
   host_reason: z.string().default(''),
   home_scope: z.string().default(''),
+  host_platform: z.string().optional(),
+  os_store_label: z.string().optional(),
+  can_set_up_encrypted_vault: z.boolean().default(false),
 });
 
 export type SecretStorePosture = z.infer<typeof secretStorePostureSchema>;

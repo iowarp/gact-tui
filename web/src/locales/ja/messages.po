@@ -1031,11 +1031,6 @@ msgstr "{0, plural, one {#個のマークをメッセージに追加} other {#�
 msgid "{0, plural, one {Also waits on the fork {forks}.} other {Also waits on the forks {forks}.}}"
 msgstr "{0, plural, one {フォーク{forks}も待機します。} other {フォーク{forks}も待機します。}}"
 
-#. placeholder {0}: deliverables.length
-#: src/components/clio/artifact-card.tsx
-msgid "{0, plural, one {Artifact} other {# artifacts}}"
-msgstr "{0, plural, one {成果物} other {#個の成果物}}"
-
 #. placeholder {0}: repeat.count
 #: src/components/clio/nested-tool-calls.tsx
 msgid "{0, plural, one {Called # time, {span}} other {Called # times, {span}}}"
@@ -1090,6 +1085,11 @@ msgstr "{0, plural, one {選択したプロファイル # 件を除外} other {�
 #: src/components/clio/extension-library-list.tsx
 msgid "{0, plural, one {External (# plugin)} other {External (# plugins)}}"
 msgstr "{0, plural, one {外部 (# プラグイン)} other {外部 (# プラグイン)}}"
+
+#. placeholder {0}: deliverables.length
+#: src/components/clio/artifact-card.tsx
+msgid "{0, plural, one {File} other {# files}}"
+msgstr "{0, plural, one {ファイル} other {# 件のファイル}}"
 
 #. placeholder {0}: result.added.length
 #: src/components/clio/provider-model-refresh.ts
@@ -1215,6 +1215,16 @@ msgstr "{0, plural, one {リンクされたビューと同じスケール} other
 #: src/components/clio/agent-packages.tsx
 msgid "{0, plural, one {Shared packages (#)} other {Shared packages (#)}}"
 msgstr "{0, plural, one {共有パッケージ (#)} other {共有パッケージ (#)}}"
+
+#. placeholder {0}: deliverables.length
+#: src/components/clio/artifact-card.tsx
+msgid "{0, plural, one {Show # file from this reply in the side panel} other {Show all # files from this reply in the side panel}}"
+msgstr "{0, plural, one {この返信の # 件のファイルをサイドパネルで表示} other {この返信のすべての # 件のファイルをサイドパネルで表示}}"
+
+#. placeholder {0}: deliverables.length
+#: src/components/clio/artifact-card.tsx
+msgid "{0, plural, one {Show # file from this reply} other {Show all # files from this reply}}"
+msgstr "{0, plural, one {この返信の # 件のファイルを表示} other {この返信のすべての # 件のファイルを表示}}"
 
 #. placeholder {0}: Math.min(RESOURCE_PAGE_SIZE, remaining)
 #: src/components/clio/ndp-dataset-row.tsx
@@ -2367,10 +2377,6 @@ msgstr "{count, plural, other {サインイントークン # 件}}"
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# skill} other {# skills}}"
 msgstr "{count, plural, one {#個のスキル} other {#個のスキル}}"
-
-#: src/components/ai-elements/sources.tsx
-msgid "{count, plural, one {# source} other {# sources}}"
-msgstr "{count, plural, one {#件のソース} other {#件のソース}}"
 
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "{count, plural, one {# station} other {# stations}}"
@@ -3534,6 +3540,14 @@ msgstr "{member}：{status}。{target}を実行します。"
 #: src/components/clio/attention-center.tsx
 msgid "{memoryCount, plural, one {# memory to review} other {# memories to review}}"
 msgstr "{memoryCount, plural, one {確認待ちのメモリー#件} other {確認待ちのメモリー#件}}"
+
+#: src/components/ai-elements/sources.tsx
+msgid "{memoryCount, plural, one {# memory} other {# memories}}"
+msgstr "{memoryCount, plural, one {メモリ # 件} other {メモリ # 件}}"
+
+#: src/components/ai-elements/sources.tsx
+msgid "{memoryCount, plural, one {Used # memory} other {Used # memories}}"
+msgstr "{memoryCount, plural, one {メモリ # 件を使用} other {メモリ # 件を使用}}"
 
 #: src/components/clio/csv-preview.ts
 msgid "{message} (row {row})."
@@ -4857,6 +4871,14 @@ msgstr "{source}、ref {ref}、インストール済みコミット{commit}"
 msgid "{source}, ref {ref}, installed commit unavailable"
 msgstr "{source}、ref {ref}、インストール済みコミットは不明"
 
+#: src/components/ai-elements/sources.tsx
+msgid "{sourceCount, plural, one {# source} other {# sources}}"
+msgstr "{sourceCount, plural, one {ソース # 件} other {ソース # 件}}"
+
+#: src/components/ai-elements/sources.tsx
+msgid "{sourceCount, plural, one {Used # source} other {Used # sources}}"
+msgstr "{sourceCount, plural, one {ソース # 件を使用} other {ソース # 件を使用}}"
+
 #: src/components/clio/file-search-passage.tsx
 msgid "{sourceLine} — bounded excerpt; open the file normally for the complete preview."
 msgstr "{sourceLine} — 一部の抜粋です。完全なプレビューを見るにはファイルを通常どおり開いてください。"
@@ -5651,6 +5673,10 @@ msgstr "{x} × {y} × {z} mm"
 msgid "{y} against {x}"
 msgstr "{x}に対する{y}"
 
+#: src/components/clio/artifact-card.tsx
+msgid "+{count} more"
+msgstr "他 +{count} 件"
+
 #: src/components/clio/automations-explorer.tsx
 msgid "< 1s"
 msgstr "1秒未満"
@@ -5973,6 +5999,10 @@ msgstr "リンクは、{agent}が必要とするときに元のファイルを�
 msgid "a live check"
 msgstr "ライブチェック"
 
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "A local vault file offers less protection than your operating system's credential store, and saved accounts and API keys cannot be read or saved until you unlock it."
+msgstr "ローカルのボールトファイルはOSの認証情報ストアより保護が弱く、ロックを解除するまで保存済みのアカウントやAPIキーを読み書きできません。"
+
 #: src/components/clio/session-behavior-options.ts
 msgid "A long, sourced investigation."
 msgstr "出典付きの長い調査。"
@@ -6286,6 +6316,10 @@ msgstr "アテンションの検証について"
 msgid "About authentication"
 msgstr "認証について"
 
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "About blocked sign-in storage"
+msgstr "ブロックされたサインイン保存について"
+
 #: src/components/clio/sftp-authentication-fields.tsx
 msgid "About browser SFTP authentication"
 msgstr "ブラウザーのSFTP認証について"
@@ -6334,6 +6368,10 @@ msgstr "委任された作業について"
 msgid "About desktop folder transfers"
 msgstr "デスクトップのフォルダー転送について"
 
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "About encrypted file storage"
+msgstr "暗号化ファイル保存について"
+
 #: src/components/clio/ndp-source-picker.tsx
 msgid "About endpoints and streams"
 msgstr "アドレスとストリームについて"
@@ -6357,6 +6395,10 @@ msgstr "画像のアテンションについて"
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "About Instructions"
 msgstr "指示について"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "About memory-only sign-in storage"
+msgstr "メモリのみのサインイン保存について"
 
 #: src/components/clio/model-acquisition.tsx
 msgid "About model destination"
@@ -6434,6 +6476,10 @@ msgstr "テレメトリの識別について"
 msgid "About telemetry receiver"
 msgstr "テレメトリ受信先について"
 
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "About the locked sign-in vault"
+msgstr "ロックされたサインインボールトについて"
+
 #: src/components/clio/globus-receiving-storage.tsx
 msgid "About the receiving folder"
 msgstr "受信用フォルダーについて"
@@ -6453,6 +6499,10 @@ msgstr "このグループについて"
 #: src/components/clio/source-sftp-target.tsx
 msgid "About this SFTP connection"
 msgstr "このSFTP接続について"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "About unencrypted file storage"
+msgstr "暗号化されていないファイル保存について"
 
 #: src/components/clio/attention-mode-banner.tsx
 msgid "About unmapped attention content"
@@ -8190,6 +8240,10 @@ msgstr "添付ファイルにはMarkdownがありません"
 msgid "An empty knowledge vault managed by {agent}"
 msgstr "{agent}が管理する空のナレッジ保管庫"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "An encrypted vault cannot be set up with the current storage settings."
+msgstr "現在の保存設定では暗号化ボールトを設定できません。"
+
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "An existing repository, ideally private. Its other files are left as they are."
 msgstr "既存のリポジトリ（できれば非公開）。リポジトリ内の他のファイルはそのまま残ります。"
@@ -8201,6 +8255,10 @@ msgstr "エクスポートでは、各メモリーは保存された場所に保
 #: src/components/clio/managed-service-gpus.ts
 msgid "An instance named {name} already exists."
 msgstr "{name}という名前のインスタンスは既に存在します。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "An organization setting blocks sign-in storage"
+msgstr "組織の設定によりサインイン情報の保存がブロックされています"
 
 #: src/components/clio/settings-plugins.tsx
 msgid "An update changes parts that run here. The installed version keeps running until you trust it."
@@ -9626,6 +9684,7 @@ msgstr "Azure OpenAIのAPIバージョン。"
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/desktop-folder-upload.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/folder-attach-form.tsx
 #: src/components/clio/history-buttons.tsx
@@ -10608,10 +10667,10 @@ msgstr "起動できません"
 #: src/components/clio/connected-account-actions.tsx
 #: src/components/clio/connected-source-actions.tsx
 #: src/components/clio/context-compaction-controls.tsx
-#: src/components/clio/credential-location-row.tsx
 #: src/components/clio/date-time-field.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/desktop-window-lifecycle.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 #: src/components/clio/file-copy-dialog.tsx
 #: src/components/clio/host-path-picker.tsx
 #: src/components/clio/infrastructure-runtime-packages.tsx
@@ -12280,6 +12339,7 @@ msgstr "クリーンアップ中"
 
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-tab.tsx
+#: src/components/clio/workbench-list-column.tsx
 #: src/components/reui/date-selector.tsx
 #: src/components/reui/time-picker.tsx
 msgid "Clear"
@@ -13470,6 +13530,10 @@ msgstr "確認"
 msgid "Confirm operation"
 msgstr "操作を確認"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Confirm passphrase"
+msgstr "パスフレーズを確認"
+
 #: src/lib/application-destinations.ts
 msgid "Confirm that {agent} itself and the components it depends on are ready."
 msgstr "{agent}自体と、それが依存するコンポーネントの準備ができていることを確認します。"
@@ -14292,7 +14356,6 @@ msgstr "このデバイスで許可される認証情報の保存先を制御し
 msgid "conversation"
 msgstr "会話"
 
-#: src/components/ai-elements/sources.tsx
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/conversation.tsx
 #: src/components/clio/markdown-content-link.tsx
@@ -15405,6 +15468,10 @@ msgstr "npm パッケージ環境を修復できませんでした"
 msgid "Could not repair the Python packages environment"
 msgstr "Python パッケージ環境を修復できませんでした"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Could not reset the encrypted vault."
+msgstr "暗号化ボールトをリセットできませんでした。"
+
 #: src/components/clio/provider-component-status.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Could not restart {agent}"
@@ -15444,6 +15511,10 @@ msgstr "待機中のテレメトリバッチを送信できませんでした。
 msgid "Could not send the follow-up."
 msgstr "フォローアップを送信できませんでした。"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Could not set up the encrypted vault."
+msgstr "暗号化ボールトを設定できませんでした。"
+
 #: src/components/clio/managed-service-context.tsx
 msgid "Could not size the context yet: {message}"
 msgstr "まだコンテキストのサイズを決定できません：{message}"
@@ -15476,7 +15547,7 @@ msgstr "切り替えられませんでした。そのエージェントは応答
 msgid "Could not trust source"
 msgstr "ソースを信頼できませんでした"
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Could not unlock the credential vault."
 msgstr "認証情報ボールトのロックを解除できませんでした。"
 
@@ -15780,6 +15851,10 @@ msgstr "会話からメモリーを作成"
 msgid "Create organization"
 msgstr "組織を作成"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Create passphrase"
+msgstr "パスフレーズを作成"
+
 #: src/components/clio/tool-operation-contract.ts
 msgid "Create plan"
 msgstr "プランを作成"
@@ -15878,7 +15953,6 @@ msgid "Creation log"
 msgstr "作成ログ"
 
 #: src/components/clio/relay-settings.tsx
-#: src/components/clio/settings-data-sources.tsx
 #: src/components/clio/settings-providers.tsx
 #: src/components/clio/settings-security.tsx
 #: src/lib/health-integration-title.ts
@@ -17225,6 +17299,8 @@ msgid "Dismiss close prompt"
 msgstr "終了確認を閉じる"
 
 #: src/components/clio/auth-grants-panel.tsx
+#: src/components/clio/notice-strip.tsx
+#: src/components/clio/secret-store-posture-notice.tsx
 msgid "Dismiss notice"
 msgstr "通知を閉じる"
 
@@ -18339,6 +18415,7 @@ msgstr "{names} を有効にしています…"
 msgid "Enabling needs a newer agent service"
 msgstr "有効にするには新しいエージェントサービスが必要です"
 
+#: src/components/clio/settings-security.tsx
 #: src/lib/credential-location.ts
 msgid "Encrypted vault"
 msgstr "暗号化ボールト"
@@ -18472,6 +18549,10 @@ msgstr "許可された範囲内の数値を入力してください。"
 msgid "Enter a number."
 msgstr "数値を入力してください。"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Enter a passphrase."
+msgstr "パスフレーズを入力してください。"
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Enter a path or pattern."
 msgstr "パスまたはパターンを入力してください。"
@@ -18521,7 +18602,7 @@ msgstr "{minimum}以上を入力してください。"
 msgid "Enter Full Screen"
 msgstr "フルスクリーンにする"
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Enter passphrase"
 msgstr "パスフレーズを入力"
 
@@ -18589,11 +18670,11 @@ msgstr "Enterで再接続します。"
 msgid "Enter up to {maximum}."
 msgstr "{maximum}以下を入力してください。"
 
-#: src/components/clio/credential-location-row.tsx
-msgid "Enter your vault passphrase to read and save credentials for this session."
-msgstr "このセッションで認証情報を読み書きするため、ボールトのパスフレーズを入力してください。"
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Enter your vault passphrase to read and save sign-ins for this session."
+msgstr "このセッションでサインイン情報を読み書きするには、ボールトのパスフレーズを入力してください。"
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Enter your vault passphrase."
 msgstr "ボールトのパスフレーズを入力してください。"
 
@@ -19860,6 +19941,10 @@ msgstr "ワークスペースのファイルをフィルター"
 msgid "filtered rows {startText}–{endText} of {totalText}{sortSuffix}"
 msgstr "フィルター適用後の{totalText}行中{startText}～{endText}行目{sortSuffix}"
 
+#: src/components/clio/workbench-list-column.tsx
+msgid "Filtered to this reply ({count})"
+msgstr "この返信で絞り込み中 ({count})"
+
 #: src/components/clio/data-filter-popover.tsx
 #: src/components/clio/model-picker-catalog.tsx
 #: src/components/clio/model-picker-search.tsx
@@ -20493,6 +20578,10 @@ msgstr "忘却中"
 #: src/components/clio/transcript-activity-summary.ts
 msgid "forgot from memory"
 msgstr "メモリーから忘却しました"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Forgot passphrase?"
+msgstr "パスフレーズを忘れましたか？"
 
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/study-tree.tsx
@@ -22641,7 +22730,6 @@ msgstr "ワークスペースの既定値を継承"
 msgid "input"
 msgstr "入力"
 
-#: src/components/clio/artifact-card.tsx
 #: src/components/clio/pending-interactions.tsx
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -26443,11 +26531,14 @@ msgstr "メンバー: {duration}"
 msgid "Memories"
 msgstr "メモリー"
 
+#: src/components/clio/grounded-message-response.tsx
+msgid "Memories ({count})"
+msgstr "メモリ ({count})"
+
 #: src/components/clio/memory-documents.tsx
 msgid "Memories could not be loaded."
 msgstr "メモリーを読み込めませんでした。"
 
-#: src/components/ai-elements/sources.tsx
 #: src/components/clio/catalog-tool-bundles.ts
 #: src/components/clio/context-canvas-panel.tsx
 #: src/components/clio/conversation-harness-injection.tsx
@@ -32288,7 +32379,6 @@ msgstr "Outlook（職場または学校）"
 msgid "output"
 msgstr "出力"
 
-#: src/components/clio/artifact-card.tsx
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/tool-invocation.tsx
 #: src/components/clio/tool-operation-value.tsx
@@ -32611,6 +32701,14 @@ msgstr "部品リスト"
 #: src/components/clio/plugin-check-report.tsx
 msgid "Passed"
 msgstr "合格"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Passphrase"
+msgstr "パスフレーズ"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Passphrases do not match."
+msgstr "パスフレーズが一致しません。"
 
 #: src/components/clio/managed-service-target.tsx
 #: src/components/clio/sftp-authentication-fields.tsx
@@ -34302,6 +34400,14 @@ msgstr "提案された変更を読み込めませんでした。"
 msgid "Proposes a plan and waits for you."
 msgstr "計画を提案して、あなたの返答を待ちます。"
 
+#: src/components/clio/settings-security.tsx
+msgid "Protect saved sign-ins on this computer with a passphrase instead of storing them in a plain file."
+msgstr "平文ファイルに保存する代わりに、このコンピューターに保存されたサインイン情報をパスフレーズで保護します。"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Protect saved sign-ins on this computer with a passphrase. Any sign-ins in the plain file will be moved into the vault."
+msgstr "このコンピューターに保存されたサインイン情報をパスフレーズで保護します。平文ファイルのサインイン情報はボールトへ移動されます。"
+
 #: src/components/clio/settings-permissions-requests.tsx
 msgid "Protected action"
 msgstr "保護されたアクション"
@@ -34972,6 +35078,10 @@ msgstr "未加工のトランスクリプト"
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Raw values"
 msgstr "生の値"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Re-enter passphrase"
+msgstr "パスフレーズを再入力"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Reach {destination}"
@@ -37526,6 +37636,10 @@ msgstr "アドレスをリセット"
 msgid "Reset all to defaults"
 msgstr "すべて既定値にリセット"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Reset encrypted vault?"
+msgstr "暗号化ボールトをリセットしますか？"
+
 #: src/components/clio/session-rail-customize.tsx
 msgid "Reset layout"
 msgstr "レイアウトをリセット"
@@ -37537,6 +37651,10 @@ msgstr "既定に戻す"
 #: src/components/clio/agent-composition-view.tsx
 msgid "Reset to setup"
 msgstr "セットアップにリセット"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Reset vault"
+msgstr "ボールトをリセット"
 
 #: src/components/clio/a2ui-mesh-viewport.tsx
 msgid "Reset view"
@@ -37565,6 +37683,14 @@ msgstr "{rest}分後にリセット"
 #: src/lib/fleet-usage.ts
 msgid "resets now"
 msgstr "まもなくリセット"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Resetting the vault deletes it and removes all saved sign-ins and API keys on this computer."
+msgstr "ボールトをリセットすると、ボールトが削除され、このコンピューターに保存されたすべてのサインイン情報と API キーが消去されます。"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Resetting…"
+msgstr "リセット中…"
 
 #: src/components/clio/data-grid-table.tsx
 msgid "Resize {column}"
@@ -39506,10 +39632,6 @@ msgstr "保存済みのエージェント定義"
 msgid "Saved and imported SSH hosts"
 msgstr "保存済みおよびインポート済みのSSHホスト"
 
-#: src/components/ai-elements/sources.tsx
-msgid "Saved artifact"
-msgstr "保存された成果物"
-
 #: src/components/clio/markdown-content-link.tsx
 msgid "Saved artifact, version {version}"
 msgstr "保存された成果物、バージョン{version}"
@@ -40487,6 +40609,10 @@ msgstr "安全な資格情報ストレージを利用できません。"
 msgid "Security"
 msgstr "セキュリティ"
 
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Security settings"
+msgstr "セキュリティ設定"
+
 #: src/components/clio/flow-step-details.tsx
 msgid "See {name}'s conversation"
 msgstr "{name} の会話を見る"
@@ -41413,6 +41539,10 @@ msgstr "プロバイダーを設定"
 msgid "Set up runtime"
 msgstr "ランタイムをセットアップ"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Set up vault"
+msgstr "ボールトを設定"
+
 #: src/components/clio/sandbox-acknowledgement.ts
 msgid "Set up, restart {agent} to activate"
 msgstr "設定済み。有効にするには{agent}を再起動"
@@ -41468,6 +41598,10 @@ msgstr "セッションをセットアップ中"
 #: src/components/clio/local-setup-status.tsx
 msgid "Setting up tools"
 msgstr "ツールを準備しています"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Setting up…"
+msgstr "設定中…"
 
 #: src/components/clio/agent-library-row.tsx
 msgid "Setting…"
@@ -42555,6 +42689,218 @@ msgstr "サインイントークンと API キー"
 msgid "Sign-in tokens, provider API keys, and connected service credentials use this store."
 msgstr "サインイントークン、プロバイダー API キー、接続済みサービスの認証情報がこの保存先を使用します。"
 
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a locked passphrase-protected file because {store} is not available here. Unlock it to use or save sign-ins for this session."
+msgstr "{store} がここでは利用できないため、サインイン情報はロックされたパスフレーズ保護ファイルに保存されています。このセッションでサインインを使用・保存するにはロックを解除してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a locked passphrase-protected file because no system credential store is available here. Unlock it to use or save sign-ins for this session."
+msgstr "ここではシステムの資格情報ストアが利用できないため、サインイン情報はロックされたパスフレーズ保護ファイルに保存されています。このセッションでサインインを使用・保存するにはロックを解除してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a locked passphrase-protected file instead of {store}. Unlock it to use or save sign-ins for this session, or switch to {store} in Security settings."
+msgstr "サインイン情報は {store} の代わりにロックされたパスフレーズ保護ファイルに保存されています。このセッションで使用・保存するにはロックを解除するか、セキュリティ設定で {store} に切り替えてください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a locked passphrase-protected file instead of {store}. Unlock it to use or save sign-ins for this session, or switch to {store}."
+msgstr "サインイン情報は {store} ではなく、ロックされたパスフレーズ保護ファイルに保存されています。このセッションでサインイン情報を使用・保存するにはロックを解除するか、{store} に切り替えてください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a locked passphrase-protected file instead of your system credential store. Unlock it to use or save sign-ins for this session, or switch to your system credential store in Security settings."
+msgstr "サインイン情報はシステムの資格情報ストアの代わりにロックされたパスフレーズ保護ファイルに保存されています。このセッションで使用・保存するにはロックを解除するか、セキュリティ設定でシステムの資格情報ストアに切り替えてください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a locked passphrase-protected file instead of your system credential store. Unlock it to use or save sign-ins for this session, or switch to your system credential store."
+msgstr "サインイン情報はシステムの資格情報ストアではなく、ロックされたパスフレーズ保護ファイルに保存されています。このセッションでサインイン情報を使用・保存するにはロックを解除するか、システムの資格情報ストアに切り替えてください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a locked passphrase-protected file. Unlock it to use or save sign-ins for this session, or ask your administrator if you need a system credential store."
+msgstr "サインイン情報はロックされたパスフレーズ保護ファイルに保存されています。このセッションで使用・保存するにはロックを解除してください。システムの資格情報ストアが必要な場合は管理者に相談してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a locked passphrase-protected file. Unlock it to use or save sign-ins for this session, or contact {email} if you need a system credential store."
+msgstr "サインイン情報はロックされたパスフレーズ保護ファイルに保存されています。このセッションで使用・保存するにはロックを解除してください。システムの資格情報ストアが必要な場合は {email} にお問い合わせください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a passphrase-protected file on this computer because {store} is not available here. Ask your administrator if you need {store} enabled."
+msgstr "{store} がここでは利用できないため、サインイン情報はこのコンピューターのパスフレーズ保護ファイルに保存されています。{store} を有効にする必要がある場合は管理者に相談してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a passphrase-protected file on this computer because no system credential store is available here. Ask your administrator if you need a system credential store enabled."
+msgstr "ここではシステムの資格情報ストアが利用できないため、サインイン情報はこのコンピューターのパスフレーズ保護ファイルに保存されています。システムの資格情報ストアを有効にする必要がある場合は管理者に相談してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than {store}. Switch to {store} and move saved credentials in Security settings."
+msgstr "サインイン情報はこのコンピューターのパスフレーズ保護ファイルに保存されており、{store} より隔離性が低くなります。セキュリティ設定で {store} に切り替え、保存済みの資格情報を移動してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than {store}. Switch to {store} and move saved credentials."
+msgstr "サインイン情報はこのコンピューターのパスフレーズ保護ファイルに保存されており、{store} より隔離性が低くなります。{store} に切り替えて、保存済みの資格情報を移動してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than a system credential store. Your organization manages credential storage here. Ask your administrator for changes."
+msgstr "サインイン情報はこのコンピューターのパスフレーズ保護ファイルに保存されており、システムの資格情報ストアより隔離性が低くなります。このコンピューターの資格情報の保存方法は組織が管理しています。変更は管理者に依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than a system credential store. Your organization manages credential storage here. Contact {email} for changes."
+msgstr "サインイン情報はこのコンピューターのパスフレーズ保護ファイルに保存されており、システムの資格情報ストアより隔離性が低くなります。このコンピューターの資格情報の保存方法は組織が管理しています。変更は {email} にお問い合わせください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than your system credential store. Switch to your system credential store and move saved credentials in Security settings."
+msgstr "サインイン情報はこのコンピューターのパスフレーズ保護ファイルに保存されており、システムの資格情報ストアより隔離性が低くなります。セキュリティ設定でシステムの資格情報ストアに切り替え、保存済みの資格情報を移動してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept in a passphrase-protected file on this computer, which offers less isolation than your system credential store. Switch to your system credential store and move saved credentials."
+msgstr "サインイン情報はこのコンピューターのパスフレーズ保護ファイルに保存されており、システムの資格情報ストアより隔離性が低くなります。システムの資格情報ストアに切り替えて、保存済みの資格情報を移動してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops because {store} is not available here. Ask your administrator to enable {store}."
+msgstr "ここでは {store} を利用できないため、サインイン情報はメモリにのみ保持され、このセッションの終了時に消去されます。管理者に {store} の有効化を依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops because {store} is not available here. Contact {email} to enable {store}."
+msgstr "ここでは {store} を利用できないため、サインイン情報はメモリにのみ保持され、このセッションの終了時に消去されます。{store} を有効にするには {email} に連絡してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops because {store} is not available here. Switch to an encrypted vault, or ask your administrator to enable {store}."
+msgstr "ここでは {store} を利用できないため、サインイン情報はメモリにのみ保持され、このセッションの終了時に消去されます。暗号化ボールトに切り替えるか、管理者に {store} の有効化を依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops because {store} is not available here. Use an encrypted vault below, or ask your administrator to enable {store}."
+msgstr "ここでは {store} を利用できないため、サインイン情報はメモリにのみ保持され、このセッションの終了時に消去されます。下で暗号化ボールトを使用するか、管理者に {store} の有効化を依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops because no system credential store is available here. Ask your administrator to enable a system credential store."
+msgstr "ここではシステムの資格情報ストアを利用できないため、サインイン情報はメモリにのみ保持され、このセッションの終了時に消去されます。管理者にシステムの資格情報ストアの有効化を依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops because no system credential store is available here. Contact {email} to enable a system credential store."
+msgstr "ここではシステムの資格情報ストアを利用できないため、サインイン情報はメモリにのみ保持され、このセッションの終了時に消去されます。システムの資格情報ストアを有効にするには {email} に連絡してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops because no system credential store is available here. Switch to an encrypted vault, or ask your administrator to enable a system credential store."
+msgstr "ここではシステムの資格情報ストアを利用できないため、サインイン情報はメモリにのみ保持され、このセッションの終了時に消去されます。暗号化ボールトに切り替えるか、管理者にシステムの資格情報ストアの有効化を依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops because no system credential store is available here. Use an encrypted vault below, or ask your administrator to enable a system credential store."
+msgstr "ここではシステムの資格情報ストアを利用できないため、サインイン情報はメモリにのみ保持され、このセッションの終了時に消去されます。下で暗号化ボールトを使用するか、管理者にシステムの資格情報ストアの有効化を依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Switch to an encrypted vault, or use {store} to save sign-ins safely."
+msgstr "サインイン情報はメモリにのみ保持され、このセッションの終了時に消去されます。サインイン情報を安全に保存するには、暗号化ボールトに切り替えるか、{store} を使用してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Switch to an encrypted vault, or use your system credential store to save sign-ins safely."
+msgstr "サインイン情報はメモリにのみ保持され、このセッションの終了時に消去されます。サインイン情報を安全に保存するには、暗号化ボールトに切り替えるか、システムの資格情報ストアを使用してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Use {store} to save sign-ins safely."
+msgstr "サインイン情報はメモリにのみ保持され、このセッションの終了時に消去されます。サインイン情報を安全に保存するには、{store} を使用してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Use an encrypted vault below, or use {store} to save sign-ins safely."
+msgstr "サインイン情報はメモリにのみ保持され、このセッションの終了時に消去されます。サインイン情報を安全に保存するには、下で暗号化ボールトを使用するか、{store} を使用してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Use an encrypted vault below, or use your system credential store to save sign-ins safely."
+msgstr "サインイン情報はメモリにのみ保持され、このセッションの終了時に消去されます。サインイン情報を安全に保存するには、下で暗号化ボールトを使用するか、システムの資格情報ストアを使用してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Use your system credential store to save sign-ins safely."
+msgstr "サインイン情報はメモリにのみ保持され、このセッションの終了時に消去されます。サインイン情報を安全に保存するには、システムの資格情報ストアを使用してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Your organization manages credential storage here. Ask your administrator for changes."
+msgstr "サインイン情報はメモリのみに保持され、このセッションが終了すると消去されます。このコンピューターの資格情報の保存方法は組織が管理しています。変更は管理者に依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory and will be cleared when this session stops. Your organization manages credential storage here. Contact {email} for changes."
+msgstr "サインイン情報はメモリのみに保持され、このセッションが終了すると消去されます。このコンピューターの資格情報の保存方法は組織が管理しています。変更は {email} にお問い合わせください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are kept only in memory for this session"
+msgstr "サインイン情報はこのセッションの間メモリにのみ保持されます"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read because {store} is not available here. Ask your administrator to enable {store}."
+msgstr "ここでは {store} を利用できないため、サインイン情報はこのアカウント上の他のプログラムからも読み取れる平文ファイルに保存されています。管理者に {store} の有効化を依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read because {store} is not available here. Contact {email} to enable {store}."
+msgstr "ここでは {store} を利用できないため、サインイン情報はこのアカウント上の他のプログラムからも読み取れる平文ファイルに保存されています。{store} を有効にするには {email} に連絡してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read because {store} is not available here. Switch to an encrypted vault, or ask your administrator to enable {store}."
+msgstr "ここでは {store} を利用できないため、サインイン情報はこのアカウント上の他のプログラムからも読み取れる平文ファイルに保存されています。暗号化ボールトに切り替えるか、管理者に {store} の有効化を依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read because {store} is not available here. Use an encrypted vault below, or ask your administrator to enable {store}."
+msgstr "ここでは {store} を利用できないため、サインイン情報はこのアカウント上の他のプログラムからも読み取れる平文ファイルに保存されています。下で暗号化ボールトを使用するか、管理者に {store} の有効化を依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read because no system credential store is available here. Ask your administrator to enable a system credential store."
+msgstr "ここではシステムの資格情報ストアを利用できないため、サインイン情報はこのアカウント上の他のプログラムからも読み取れる平文ファイルに保存されています。管理者にシステムの資格情報ストアの有効化を依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read because no system credential store is available here. Contact {email} to enable a system credential store."
+msgstr "ここではシステムの資格情報ストアを利用できないため、サインイン情報はこのアカウント上の他のプログラムからも読み取れる平文ファイルに保存されています。システムの資格情報ストアを有効にするには {email} に連絡してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read because no system credential store is available here. Switch to an encrypted vault, or ask your administrator to enable a system credential store."
+msgstr "ここではシステムの資格情報ストアを利用できないため、サインイン情報はこのアカウント上の他のプログラムからも読み取れる平文ファイルに保存されています。暗号化ボールトに切り替えるか、管理者にシステムの資格情報ストアの有効化を依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read because no system credential store is available here. Use an encrypted vault below, or ask your administrator to enable a system credential store."
+msgstr "ここではシステムの資格情報ストアを利用できないため、サインイン情報はこのアカウント上の他のプログラムからも読み取れる平文ファイルに保存されています。下で暗号化ボールトを使用するか、管理者にシステムの資格情報ストアの有効化を依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read. Switch to an encrypted vault, or use {store} instead."
+msgstr "サインイン情報はこのアカウント上の他のプログラムからも読み取れる平文ファイルに保存されています。暗号化ボールトに切り替えるか、代わりに {store} を使用してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read. Switch to an encrypted vault, or use your system credential store instead."
+msgstr "サインイン情報はこのアカウント上の他のプログラムからも読み取れる平文ファイルに保存されています。暗号化ボールトに切り替えるか、代わりにシステムの資格情報ストアを使用してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read. Use {store} instead, or ask your administrator to change how sign-ins are stored."
+msgstr "サインイン情報はこのアカウント上の他のプログラムからも読み取れる平文ファイルに保存されています。代わりに {store} を使用するか、管理者にサインイン情報の保存方法の変更を依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read. Use an encrypted vault below, or use {store} instead."
+msgstr "サインイン情報はこのアカウント上の他のプログラムからも読み取れる平文ファイルに保存されています。下で暗号化ボールトを使用するか、代わりに {store} を使用してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read. Use an encrypted vault below, or use your system credential store instead."
+msgstr "サインイン情報はこのアカウント上の他のプログラムからも読み取れる平文ファイルに保存されています。下で暗号化ボールトを使用するか、代わりにシステムの資格情報ストアを使用してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read. Use your system credential store instead, or ask your administrator to change how sign-ins are stored."
+msgstr "サインイン情報はこのアカウント上の他のプログラムからも読み取れる平文ファイルに保存されています。代わりにシステムの資格情報ストアを使用するか、管理者にサインイン情報の保存方法の変更を依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read. Your organization manages credential storage on this computer. Ask your administrator to change how sign-ins are stored."
+msgstr "サインイン情報はアカウント内の他のプログラムから読み取れる平文ファイルに保存されています。このコンピューターの資格情報の保存方法は組織が管理しています。保存方法の変更は管理者に依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in a plain file that other programs on your account could read. Your organization manages credential storage on this computer. Contact {email} to change how sign-ins are stored."
+msgstr "サインイン情報はアカウント内の他のプログラムから読み取れる平文ファイルに保存されています。このコンピューターの資格情報の保存方法は組織が管理しています。保存方法の変更は {email} にお問い合わせください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in an encrypted file instead of your system credential store"
+msgstr "サインイン情報はシステムの認証情報ストアではなく暗号化ファイルに保存されています"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins are saved in an unencrypted file"
+msgstr "サインイン情報が暗号化されていないファイルに保存されています"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins cannot be saved because your organization's policy requires a system credential store and none is available here. Ask your administrator for help."
+msgstr "組織のポリシーではシステムの資格情報ストアが必要ですが、ここでは利用できないためサインイン情報を保存できません。管理者に支援を依頼してください。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Sign-ins cannot be saved because your organization's policy requires a system credential store and none is available here. Contact {email} for help."
+msgstr "組織のポリシーではシステムの資格情報ストアが必要ですが、ここでは利用できないためサインイン情報を保存できません。{email} にお問い合わせください。"
+
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/connector-need-rows.tsx
@@ -42927,7 +43273,6 @@ msgid "source"
 msgstr "ソース"
 
 #: src/components/ai-elements/attachments.tsx
-#: src/components/ai-elements/sources.tsx
 #: src/components/clio/agent-plugin-tree.tsx
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/connector-pane.tsx
@@ -44063,6 +44408,14 @@ msgstr "{hostLabel}のストレージ"
 msgid "Storage policy"
 msgstr "保存ポリシー"
 
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Storage policy: {policy} (managed by your organization)."
+msgstr "保存ポリシー: {policy}（組織によって管理されています）。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Storage policy: {policy}."
+msgstr "保存ポリシー: {policy}。"
+
 #: src/components/clio/host-storage-settings.tsx
 #: src/components/clio/model-storage-locations.tsx
 msgid "Storage root"
@@ -45173,7 +45526,7 @@ msgstr "そのフォルダーはエージェントホスト上に存在しませ
 msgid "That looks like a command rather than a URL."
 msgstr "URL ではなくコマンドのようです。"
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "That passphrase did not unlock the vault. Check it and try again."
 msgstr "そのパスフレーズではボールトを解除できませんでした。確認してもう一度お試しください。"
 
@@ -50092,10 +50445,11 @@ msgid "Unlink"
 msgstr "リンク解除"
 
 #: src/components/clio/credential-location-row.tsx
+#: src/components/clio/secret-store-posture-notice.tsx
 msgid "Unlock"
 msgstr "ロック解除"
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Unlock credential vault"
 msgstr "認証情報ボールトのロックを解除"
 
@@ -50107,11 +50461,11 @@ msgstr "保存された認証情報を移行する前に、認証情報ボール
 msgid "Unlock the encrypted vault to read or save credentials."
 msgstr "認証情報を読み書きするには、暗号化ボールトのロックを解除してください。"
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Unlock vault"
 msgstr "ボールトのロックを解除"
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Unlocking…"
 msgstr "ロック解除中…"
 
@@ -50793,6 +51147,12 @@ msgstr "2 MiB未満のZIPを使うか、そのリポジトリを追加してく�
 msgid "Use account memory"
 msgstr "アカウントのメモリーを使用"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+#: src/components/clio/secret-store-posture-notice.tsx
+#: src/components/clio/settings-security.tsx
+msgid "Use an encrypted vault"
+msgstr "暗号化ボールトを使用"
+
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Use an http:// or https:// address."
 msgstr "http:// または https:// のアドレスを使用してください。"
@@ -50983,6 +51343,10 @@ msgstr "使用"
 #: src/components/clio/settings-usage.tsx
 msgid "Used"
 msgstr "使用"
+
+#: src/components/ai-elements/sources.tsx
+msgid "Used {sources}, {memories}"
+msgstr "{sources}、{memories}を使用"
 
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Used as"
@@ -51185,7 +51549,7 @@ msgstr "保管庫またはその中のフォルダー"
 msgid "Vault or notes folder"
 msgstr "保管庫またはノートフォルダー"
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Vault passphrase"
 msgstr "ボールトのパスフレーズ"
 
@@ -51960,10 +52324,6 @@ msgstr "Web アドレス内のパスワード"
 msgid "Web browser"
 msgstr "ウェブブラウザー"
 
-#: src/components/ai-elements/sources.tsx
-msgid "Web page"
-msgstr "Web ページ"
-
 #: src/components/clio/settings-web-search.tsx
 #: src/lib/application-destinations.ts
 #: src/lib/model-capability-tags.ts
@@ -52678,7 +53038,6 @@ msgstr "ワークスペースのコピー"
 msgid "Workspace edits"
 msgstr "ワークスペースの編集"
 
-#: src/components/ai-elements/sources.tsx
 #: src/components/clio/file-viewer-source.ts
 #: src/components/clio/markdown-content-link.tsx
 msgid "Workspace file"
@@ -52741,10 +53100,6 @@ msgstr "ワークスペースをピン留めしました"
 #: src/components/clio/settings-about.tsx
 msgid "Workspace protocol"
 msgstr "ワークスペースプロトコル"
-
-#: src/components/ai-elements/sources.tsx
-msgid "Workspace resource"
-msgstr "ワークスペースのリソース"
 
 #: src/components/clio/tool-result-presentation.tsx
 #: src/components/clio/workspace-resource-browser.tsx
@@ -53124,6 +53479,14 @@ msgstr "選択せずに新しいメッセージを送信しました。{unused}"
 msgid "You stopped this run"
 msgstr "この実行を停止しました"
 
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "You will need this passphrase after each restart. {product} cannot recover it if you forget it."
+msgstr "再起動のたびにこのパスフレーズが必要になります。忘れた場合、{product} では復旧できません。"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "You will need to sign in again to your accounts, providers, and tools. This cannot be undone."
+msgstr "アカウント、プロバイダー、ツールに再度サインインする必要があります。この操作は元に戻せません。"
+
 #: src/lib/provider-availability.ts
 msgid "Your {providerLabel} API key was rejected."
 msgstr "{providerLabel}のAPIキーが拒否されました。"
@@ -53247,6 +53610,14 @@ msgstr "メッセージは保存されませんでした。"
 msgid "Your newly deployed remote agent now appears in the agents list as Connected—ready to run tools directly on the remote host."
 msgstr "新しくデプロイしたリモートエージェントが一覧に接続済みとして表示され、リモートホスト上でツールを直接実行できます。"
 
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Your operating system's credential store isolates sign-ins better than a local file on disk."
+msgstr "OSの認証情報ストアは、ディスク上のローカルファイルよりもサインイン情報を安全に分離します。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Your operating system's credential store protects sign-ins with system-managed encryption and access checks, while a plain file stays readable on disk."
+msgstr "OSの認証情報ストアはシステム管理の暗号化とアクセス制御でサインイン情報を保護しますが、平文ファイルはディスク上で読み取り可能なまま残ります。"
+
 #: src/components/clio/policy-display-labels.ts
 msgid "your organization"
 msgstr "組織"
@@ -53271,7 +53642,11 @@ msgstr "組織のOpenTelemetry (OTLP) コレクターまたはHubのURL（技術
 msgid "Your organization's policy blocks reading credentials from environment variables."
 msgstr "組織のポリシーにより、環境変数からの認証情報の読み取りがブロックされています。"
 
-#: src/components/clio/credential-location-row.tsx
+#: src/components/clio/encrypted-vault-dialog.tsx
+msgid "Your organization's policy blocks resetting the encrypted vault on this device."
+msgstr "組織のポリシーにより、このデバイスでは暗号化ボールトのリセットが禁止されています。"
+
+#: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Your organization's policy blocks unlocking the encrypted vault on this device."
 msgstr "組織のポリシーにより、このデバイスでの暗号化ボールトのロック解除がブロックされています。"
 
@@ -53334,6 +53709,15 @@ msgstr "サインイン情報はこの{agent}に保存され、どのワーク�
 #: src/routes/mcp-oauth-return.tsx
 msgid "Your sign-in return was sent to the window that opened it. {agent} will check the connection there."
 msgstr "サインインの戻り情報は、それを開いたウィンドウに送信されました。{agent}がそこで接続を確認します。"
+
+#: src/components/clio/secret-store-posture-notice.tsx
+msgid "Your sign-in vault is locked"
+msgstr "サインインボールトがロックされています"
+
+#: src/components/clio/connected-source-error.ts
+#: src/lib/credential-location.ts
+msgid "Your sign-in vault is locked. Unlock it first to sign in or save credentials."
+msgstr "サインイン保管庫がロックされています。サインインや資格情報の保存を行うには、先にロックを解除してください。"
 
 #: src/components/clio/settings-web-search.tsx
 msgid "Your site's search service, always tried first"

@@ -5,7 +5,10 @@ import { toast } from 'sonner';
 import { useAuthPosture } from '@/hooks/use-auth-posture';
 import { useRepository } from '@/hooks/use-repository';
 import { useRemoveSavedMcp, useSavedMcpServices } from '@/hooks/use-saved-mcp-services';
-import { postureToCredentialLocation } from '@/lib/credential-location';
+import {
+  isNonOsSecretStore,
+  postureToCredentialLocation,
+} from '@/lib/credential-location';
 import { anyServerPreparing } from '@/lib/mcp-preparation';
 import { mcpServiceEntries } from '@/lib/mcp-service-entries';
 import { serviceEntryTitle, serviceKind } from '@/lib/mcp-service-presentation';
@@ -14,6 +17,7 @@ import { MCP_PREPARING_POLL_MS } from '@/lib/runtime-limits';
 import { newItemKey } from '@/lib/settings-row-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { CredentialLocationRow } from './credential-location-row';
+import { SecretStorePostureNotice } from './secret-store-posture-notice';
 import { ExtensionAddDialog } from './extension-add-dialog';
 import { McpConnectionDetails } from './mcp-connection-details';
 import { McpSignInDialog } from './mcp-sign-in';
@@ -134,7 +138,8 @@ export function RelaySettings() {
       >
         {GROUP}
       </SettingsGroupLabel>
-      {relayCredentialLocation ? (
+      <SecretStorePostureNotice className="mb-2" posture={authPosture.data} />
+      {relayCredentialLocation && !isNonOsSecretStore(authPosture.data) ? (
         <div className="mb-2 border-b border-border/60 pb-2">
           <CredentialLocationRow
             label={t`Credential storage`}

@@ -106,6 +106,8 @@ export interface WorkbenchListColumnProps {
   artifactsPending?: boolean;
   artifactsError?: string;
   artifactsTruncated?: 'page_cap_reached' | 'cursor_cycle_detected';
+  replyArtifactIds?: readonly string[] | null;
+  onClearReplyArtifactFilter?: () => void;
   onOpenArtifact: (artifact: ArtifactEntity) => void;
   // Activity
   subagents: readonly SubagentRun[];
@@ -481,6 +483,8 @@ function ArtifactsList({
   artifactsPending,
   artifactsError,
   artifactsTruncated,
+  replyArtifactIds,
+  onClearReplyArtifactFilter,
   onOpenArtifact,
   tabs,
   activeTabId,
@@ -490,19 +494,24 @@ function ArtifactsList({
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<ArtifactCategory | 'all'>('all');
+  const scopedArtifacts = useMemo(() => {
+    if (!replyArtifactIds?.length) return artifacts;
+    const allowed = new Set(replyArtifactIds);
+    return artifacts.filter((artifact) => allowed.has(artifact.id));
+  }, [artifacts, replyArtifactIds]);
   const counts = useMemo(() => {
     const result = new Map<ArtifactCategory, number>();
-    for (const artifact of artifacts) {
+    for (const artifact of scopedArtifacts) {
       const kind = artifactCategory(artifact);
       result.set(kind, (result.get(kind) ?? 0) + 1);
     }
     return result;
-  }, [artifacts]);
+  }, [scopedArtifacts]);
   const visible = useMemo(
-    () => filterArtifacts(artifacts, query, category),
-    [artifacts, query, category],
+    () => filterArtifacts(scopedArtifacts, query, category),
+    [scopedArtifacts, query, category],
   );
-  const filtered = Boolean(query.trim() || category !== 'all');
+  const filtered = Boolean(query.trim() || category !== 'all' || replyArtifactIds?.length);
   const closeSearch = () => {
     setSearching(false);
     setQuery('');
@@ -583,6 +592,7 @@ function ArtifactsList({
           onClick: () => {
             closeSearch();
             setCategory('all');
+            onClearReplyArtifactFilter?.();
           },
         }}
         className="p-4"
@@ -641,6 +651,22 @@ function ArtifactsList({
   return (
     <>
       {header}
+      {replyArtifactIds?.length ? (
+        <div className="flex h-8 shrink-0 items-center justify-between gap-2 border-b border-border bg-muted/30 px-2.5 text-caption text-muted-foreground">
+          <span className="truncate">
+            {t`Filtered to this reply (${ph({ count: scopedArtifacts.length })})`}
+          </span>
+          {onClearReplyArtifactFilter ? (
+            <button
+              className="shrink-0 cursor-pointer font-medium text-accent-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={onClearReplyArtifactFilter}
+              type="button"
+            >
+              {t`Clear`}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       {searching ? (
         <div className="flex h-9 shrink-0 items-center border-b border-border px-1.5">
           <Input

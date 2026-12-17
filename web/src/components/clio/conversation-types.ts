@@ -111,6 +111,8 @@ export interface ClioConversationProps {
   onRetryMessage?: (messageId: string) => void | Promise<unknown>;
   retryingMessageId?: string;
   onOpenArtifact?: (artifact: Artifact) => void;
+  /** Open the workbench Artifacts list filtered to one reply's files ("+N more"). */
+  onOpenReplyArtifacts?: (artifacts: readonly Artifact[]) => void;
   onOpenFile?: (path: string) => void;
   onOpenFolder?: (path: string) => void;
   onOpenFileReference?: (path: string, location: FileSearchLocation) => void;

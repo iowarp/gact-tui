@@ -1,11 +1,13 @@
-import type {
-  CredentialLocationInfo,
-  RevocationOutcome,
-  SecretBackendKind,
-  SecretStorageMode,
-  SecretStorePosture,
+import {
+  TransportError,
+  type CredentialLocationInfo,
+  type RevocationOutcome,
+  type SecretBackendKind,
+  type SecretStorageMode,
+  type SecretStorePosture,
 } from '@clio/core/v3';
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
+import { isLinux, isMacOS, isWindows } from '@/lib/platform';
 import { ph, t } from '@lingui/core/macro';
 
 const ENV_VAR_PATTERN = /^(?:env:)?([A-Z][A-Z0-9_]{2,})$/;
@@ -135,22 +137,144 @@ export function postureToCredentialLocation(posture: SecretStorePosture): Creden
   };
 }
 
+/** True whenever the active credential store is not an unlocked operating-system store. */
+export function isNonOsSecretStore(posture: SecretStorePosture | undefined): boolean {
+  if (!posture) return false;
+  return posture.locked || posture.active_backend !== 'os_keyring';
+}
+
+function localizedStoreForPlatformToken(raw: string | undefined): string | undefined {
+  const token = raw?.trim().toLowerCase();
+  if (!token) return undefined;
+  if (token === 'win32' || token === 'windows' || token === 'win') {
+    return t`Windows Credential Manager`;
+  }
+  if (token === 'darwin' || token === 'macos' || token === 'mac' || token === 'osx') {
+    return t`macOS Keychain`;
+  }
+  if (token === 'linux' || token.startsWith('linux')) {
+    return t`Linux Secret Service`;
+  }
+  return undefined;
+}
+
+function knownOsStoreFromLabel(raw: string | undefined): string | undefined {
+  const normalized = raw?.trim().toLowerCase();
+  if (!normalized) return undefined;
+  if (normalized === 'windows credential manager') return t`Windows Credential Manager`;
+  if (normalized === 'macos keychain') return t`macOS Keychain`;
+  if (normalized === 'linux secret service') return t`Linux Secret Service`;
+  if (normalized === 'kde wallet') return t`KDE Wallet`;
+  return undefined;
+}
+
+function osStoreFromHostReason(hostReason: string): string | undefined {
+  const trimmed = hostReason.trim();
+  if (!trimmed) return undefined;
+  const lower = trimmed.toLowerCase();
+
+  if (lower === 'linux_kwallet_headless' || lower.includes('kwallet')) {
+    return t`KDE Wallet`;
+  }
+  if (
+    lower.startsWith('linux_') ||
+    lower.includes('secretservice') ||
+    lower.includes('secret_service') ||
+    lower.includes('secretstorage')
+  ) {
+    return t`Linux Secret Service`;
+  }
+  if (lower.startsWith('unsupported_platform:')) {
+    return localizedStoreForPlatformToken(lower.slice('unsupported_platform:'.length));
+  }
+  if (lower.includes('winvault') || lower.includes('.windows')) {
+    return t`Windows Credential Manager`;
+  }
+  if (lower.includes('.macos') || lower.includes('keychain') || lower.includes('darwin')) {
+    return t`macOS Keychain`;
+  }
+  return undefined;
+}
+
+/**
+ * Localized name of the single operating-system credential store for the CLIO
+ * service's host, derived from posture data first (and the local client OS only
+ * when connected to a local service). Returns `undefined` when the host OS is
+ * unknown so callers fall back to generic system-store wording.
+ */
+export function recommendedOsSecretStoreName(
+  posture: SecretStorePosture,
+  options?: {
+    isLocalConnection?: boolean;
+    remotePlatform?: 'auto' | 'linux' | 'windows';
+  },
+): string | undefined {
+  const explicitLabel =
+    knownOsStoreFromLabel(posture.os_store_label) ??
+    (posture.os_store_label?.trim()
+      ? localizeStoreLabel(posture.os_store_label, 'os_keyring')
+      : undefined) ??
+    knownOsStoreFromLabel(posture.store_label);
+  if (explicitLabel) return explicitLabel;
+
+  const fromPlatform = localizedStoreForPlatformToken(posture.host_platform);
+  if (fromPlatform) return fromPlatform;
+
+  const fromReason = osStoreFromHostReason(posture.host_reason);
+  if (fromReason) return fromReason;
+
+  if (options?.remotePlatform && options.remotePlatform !== 'auto') {
+    const fromRoute = localizedStoreForPlatformToken(options.remotePlatform);
+    if (fromRoute) return fromRoute;
+  }
+
+  if (options?.isLocalConnection) {
+    if (isWindows()) return t`Windows Credential Manager`;
+    if (isMacOS()) return t`macOS Keychain`;
+    if (isLinux()) return t`Linux Secret Service`;
+  }
+
+  return undefined;
+}
+
+const USER_ACTIONABLE_OS_STORE_REASONS = new Set([
+  'configured_owner_file',
+  'configured_encrypted_file',
+  'configured_memory_backend',
+  'existing_encrypted_vault',
+  'linux_keyring_locked',
+]);
+
+/**
+ * True only when the posture indicates the person themselves can switch to or
+ * unlock the system credential store without administrator setup (for example,
+ * they explicitly chose a file backend or their interactive desktop keyring is
+ * simply locked). Returns false on managed/policy-locked hosts or whenever
+ * the host reports the OS keyring unavailable.
+ */
+export function canUserEnableOsSecretStore(posture: SecretStorePosture): boolean {
+  if (posture.policy_locked || posture.active_backend === 'policy_blocked') {
+    return false;
+  }
+  const reason = posture.host_reason.trim().toLowerCase();
+  return USER_ACTIONABLE_OS_STORE_REASONS.has(reason);
+}
+
 /** Semantic tone for the shared `StatusIndicator` (never color alone). */
 export function credentialLocationTone(
   location: CredentialLocationInfo,
   options?: { authenticated?: boolean },
 ): StatusTone {
-  if (location.backend === 'policy_blocked') return 'error';
+  if (location.backend === 'policy_blocked' || location.backend === 'owner_file') return 'error';
   if (location.locked) return 'warning';
   if (options?.authenticated === false) return 'idle';
   switch (location.backend) {
     case 'os_keyring':
-    case 'encrypted_file':
       return 'success';
     case 'environment':
     case 'external_cli':
       return 'info';
-    case 'owner_file':
+    case 'encrypted_file':
     case 'memory':
       return 'warning';
   }
@@ -180,14 +304,34 @@ export function formatSecretStoreDetail(
     return t`Your organization's policy requires a system credential store, and none is available here.`;
   }
 
+  if (
+    trimmed.startsWith('rejected_keyring_backend:') ||
+    trimmed.startsWith('keyring_import_failed:') ||
+    trimmed.startsWith('unsupported_platform:') ||
+    trimmed.startsWith('os_keyring_requested_unavailable:')
+  ) {
+    return t`No system credential store is available on this machine.`;
+  }
+
+  if (
+    trimmed.startsWith('linux_secret_service_unavailable:') ||
+    trimmed.startsWith('linux_secretstorage_missing:')
+  ) {
+    return t`The desktop secret service is not reachable in this session.`;
+  }
+
   switch (trimmed) {
     case 'os_keyring_unavailable':
       return t`No system credential store is available on this machine.`;
     case 'linux_dbus_unavailable':
+    case 'linux_kwallet_headless':
       return t`The desktop secret service is not reachable in this session.`;
     case 'linux_keyring_locked':
+    case 'linux_keyring_locked_headless':
       return t`The desktop keyring is locked. Unlock it to store credentials.`;
+    case 'existing_encrypted_vault':
     case 'configured_encrypted_file':
+    case 'configured_home_encrypted_file':
       return t`Configured to use a passphrase-protected encrypted vault.`;
     case 'configured_owner_file':
       return t`Configured to store credentials in a file readable only by your user account.`;
@@ -242,6 +386,37 @@ export function formatSecretStorageMode(mode: SecretStorageMode): string {
     case 'os_required':
       return t`System credential store required`;
   }
+}
+
+/** True when an error represents a locked encrypted vault refusal (HTTP 423 / `vault_locked`). */
+export function isVaultLockedError(error: unknown): boolean {
+  if (error instanceof TransportError) {
+    return error.status === 423 || error.code === 'vault_locked';
+  }
+  if (error && typeof error === 'object') {
+    const record = error as { status?: unknown; code?: unknown };
+    if (record.status === 423 || record.code === 'vault_locked') return true;
+  }
+  const raw = error instanceof Error ? error.message : typeof error === 'string' ? error : '';
+  return /\bvault_locked\b/i.test(raw) || /\b423\b/.test(raw);
+}
+
+/**
+ * Plain-words sign-in error message, replacing HTTP 423 / `vault_locked`
+ * failures with a clear localized unlock prompt instead of a raw status or CLI hint.
+ */
+export function formatSignInError(error: unknown, fallback?: string): string | undefined {
+  if (!error) return undefined;
+  if (isVaultLockedError(error)) {
+    return t`Your sign-in vault is locked. Unlock it first to sign in or save credentials.`;
+  }
+  const message =
+    error instanceof Error
+      ? error.message.trim()
+      : typeof error === 'string'
+        ? error.trim()
+        : '';
+  return message || fallback;
 }
 
 /** Plain-words summary of a sign-out revocation outcome. */

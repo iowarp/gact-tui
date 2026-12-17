@@ -13,10 +13,9 @@ import {
   postureToCredentialLocation,
 } from '@/lib/credential-location';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
-import {
-  CredentialLocationRow,
-  PolicyBlockedCredentialNotice,
-} from './credential-location-row';
+import { CredentialLocationRow } from './credential-location-row';
+import { EncryptedVaultDialog } from './encrypted-vault-dialog';
+import { SecretStorePostureNotice } from './secret-store-posture-notice';
 import { AuthGrantsSection } from './auth-grants-panel';
 import { organizationDisplayName } from './policy-display-labels';
 import { PolicyLockBadge } from './policy-lock-badge';
@@ -37,6 +36,7 @@ export function SecuritySettings() {
   const migrate = useMigrateAuthSecrets();
   const [migrationNote, setMigrationNote] = useState<string | null>(null);
   const [migrationError, setMigrationError] = useState<string | null>(null);
+  const [vaultSetupOpen, setVaultSetupOpen] = useState(false);
 
   const posture = postureQuery.data;
   const effective = effectivePolicy.data?.effective ?? {};
@@ -52,6 +52,9 @@ export function SecuritySettings() {
   const postureLocation = posture ? postureToCredentialLocation(posture) : undefined;
   const canLockVault =
     posture?.active_backend === 'encrypted_file' && !posture.locked;
+  const canSetUpVault = Boolean(
+    posture?.can_set_up_encrypted_vault && !posture.policy_locked && !posture.locked,
+  );
   const migrationDisabledReason = !posture
     ? null
     : posture.active_backend === 'policy_blocked'
@@ -133,14 +136,32 @@ export function SecuritySettings() {
             />
           </SettingsRow>
 
-          {posture.active_backend === 'policy_blocked' ? (
-            <div className={SETTINGS_COLUMN}>
-              <PolicyBlockedCredentialNotice
-                contactEmail={contactEmail}
-                detail={posture.host_reason}
-                className="my-2"
-              />
-            </div>
+          <div className={SETTINGS_COLUMN}>
+            <SecretStorePostureNotice
+              className="my-2"
+              contactEmail={contactEmail}
+              inSecuritySettings
+              posture={posture}
+              showSettingsLink={false}
+            />
+          </div>
+
+          {canSetUpVault ? (
+            <SettingsRow
+              description={t`Protect saved sign-ins on this computer with a passphrase instead of storing them in a plain file.`}
+              title={t`Encrypted vault`}
+            >
+              <Button
+                data-slot="setup-encrypted-vault-button"
+                onClick={() => setVaultSetupOpen(true)}
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                <LockIcon aria-hidden="true" className="size-3.5" />
+                {t`Use an encrypted vault`}
+              </Button>
+            </SettingsRow>
           ) : null}
 
           <SettingsRow
@@ -256,6 +277,14 @@ export function SecuritySettings() {
             )}
           </SettingsRow>
         </div>
+      ) : null}
+
+      {vaultSetupOpen ? (
+        <EncryptedVaultDialog
+          mode="setup"
+          onOpenChange={setVaultSetupOpen}
+          open={vaultSetupOpen}
+        />
       ) : null}
     </div>
   );

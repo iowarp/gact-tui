@@ -34,6 +34,7 @@ import { MemoryEventNotification } from '@/components/clio/memory-event-notifica
 import { SandboxSetupNotification } from '@/components/clio/sandbox-setup-notification';
 import { DefaultAgentsBanner } from '@/components/clio/default-agents-banner';
 import { SandboxInactiveBanner } from '@/components/clio/sandbox-inactive-banner';
+import { SecretStorePostureBanner } from '@/components/clio/secret-store-posture-notice';
 import { ConnectionAnnouncer } from '@/components/clio/connection-announcer';
 import { McpOAuthReturn } from '@/routes/mcp-oauth-return';
 import { reportProblemRoute, useReportProblemRequests } from '@/hooks/use-open-report-problem';
@@ -239,6 +240,7 @@ export default function App() {
       <SandboxSetupNotification />
       <UpdateRestartRecovery />
       <div className="flex h-full min-h-0 flex-col">
+        <SecretStorePostureBanner />
         <SandboxInactiveBanner />
         <DefaultAgentsBanner />
         <div className="min-h-0 flex-1">

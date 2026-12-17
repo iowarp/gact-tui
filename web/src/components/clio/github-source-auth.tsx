@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { ExternalLink } from '@/components/ui/external-link';
+import { formatSignInError } from '@/lib/credential-location';
 import { type PreparedLink, prepareLink } from '@/lib/open-link';
 import { ProviderLoginButton } from './provider-login-button';
 import { useStorageSignInPoll } from './use-storage-sign-in-poll';
@@ -111,7 +112,7 @@ export function GitHubSourceAuth({
       )}
       {(start.error || poll.error) && (
         <p role="alert" className="text-sm text-destructive">
-          {start.error?.message || poll.error}
+          {formatSignInError(start.error) || poll.error}
         </p>
       )}
     </section>

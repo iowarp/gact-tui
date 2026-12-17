@@ -8,6 +8,7 @@ import {
   EmptyHeader,
   EmptyMedia,
 } from '@/components/ui/empty';
+import { useAuthPosture } from '@/hooks/use-auth-posture';
 import {
   providerNeedsReauthentication,
   translateKnownProviderErrorReason,
@@ -16,6 +17,7 @@ import { providerLogoId } from '@/lib/provider-presentation';
 import type { ProviderGroup } from './model-picker-model';
 import { ProviderSetupAction } from './provider-setup-action';
 import {
+  isProviderActionVaultLockedError,
   providerActionError,
   providerSetupFlow,
   providerSetupSentence,
@@ -36,8 +38,16 @@ interface ProviderConnectStateProps {
  * the failure in place of the sentence.
  */
 export function ProviderConnectState({ group, preset, actions }: ProviderConnectStateProps) {
+  const posture = useAuthPosture();
   const flow = providerSetupFlow(group, preset);
-  const failure = actions.stage ? undefined : providerActionError(actions, group);
+  const storesCredentials = flow === 'api_key' || flow === 'sign_in';
+  const vaultCardShown = storesCredentials && Boolean(posture.data?.locked);
+  const rawFailure = actions.stage ? undefined : providerActionError(actions, group);
+  // Keep the picker's locked-vault notice card as the single locked prompt instead of repeating it in red.
+  const failure =
+    rawFailure && vaultCardShown && isProviderActionVaultLockedError(actions)
+      ? undefined
+      : rawFailure;
   const refused = providerNeedsReauthentication(preset, group.failure);
   const signedIn = actions.stage
     ? actions.stage.startsWith('verifying:') || actions.stage === 'loading-models'

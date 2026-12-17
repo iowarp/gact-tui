@@ -8,6 +8,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { connectionScope } from '@/lib/connection-scope';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { receiveBrowserSignIn } from '@/tauri/oauth';
+import { formatSignInError } from '@/lib/credential-location';
 import { type PreparedLink, prepareLink } from '@/lib/open-link';
 import { useConnector } from '@/hooks/use-connectors';
 import { useSendConversationMessage } from '@/lib/conversation-message-sender';
@@ -19,6 +20,7 @@ import { LogInIcon } from 'lucide-react';
 import { ConnectCard } from './connect-card';
 import { ConnectorLogo } from './connector-need-rows';
 import { DialogFrame } from './primitives/dialog-frame';
+import { SecretStorePostureNotice } from './secret-store-posture-notice';
 import { t, ph, plural } from '@lingui/core/macro';
 
 const TERMINAL = new Set(['connected', 'denied', 'expired', 'failed', 'cancelled']);
@@ -89,7 +91,7 @@ export function McpSignInDialog({
       client.setQueryData(['mcp-sign-in', scope, name, current.flow_id], result);
       setCallbackUrl('');
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : t`Could not finish signing in`);
+      setError(formatSignInError(reason, t`Could not finish signing in`) ?? t`Could not finish signing in`);
     } finally {
       completing.current = false;
     }
@@ -195,7 +197,9 @@ export function McpSignInDialog({
       }
     } catch (reason) {
       if (!abort.signal.aborted)
-        setError(reason instanceof Error ? reason.message : t`Could not start signing in`);
+        setError(
+          formatSignInError(reason, t`Could not start signing in`) ?? t`Could not start signing in`,
+        );
       reserved?.cancel();
     } finally {
       setClientSecret('');
@@ -219,6 +223,7 @@ export function McpSignInDialog({
       title={t`Connect ${ph({ name: displayName })}`}
     >
       <div className="grid gap-3">
+        <SecretStorePostureNotice onOpenSettings={onClose} />
         <ConnectCard
           items={[
             {

@@ -1,4 +1,4 @@
-import type { RunState, Session, ToolInvocation, WorkspaceReference } from '@clio/core/v3';
+import type { Artifact, RunState, Session, ToolInvocation, WorkspaceReference } from '@clio/core/v3';
 import { AnimatePresence, LayoutGroup, useResetProjection } from 'motion/react';
 import { useCallback, useLayoutEffect, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
@@ -121,6 +121,15 @@ export function WorkspaceTranscript({
       revealWorkbench({ kind: 'tool-call', callId: tool.id, sessionId: tool.session_id, label }),
     [revealWorkbench],
   );
+  const openReplyArtifacts = useCallback(
+    (replyArtifacts: readonly Artifact[]) =>
+      revealWorkbench({
+        kind: 'resources',
+        section: 'artifacts',
+        artifactIds: replyArtifacts.map((artifact) => artifact.id),
+      }),
+    [revealWorkbench],
+  );
   return (
     <section
       ref={surfaceRef}
@@ -168,6 +177,7 @@ export function WorkspaceTranscript({
                 loadingQueryKey={data.transcriptKey}
                 onActionCardAction={actionCard.mutateAsync}
                 {...navigation.conversationNavigation}
+                onOpenReplyArtifacts={openReplyArtifacts}
                 onOpenWork={openWork}
                 onOpenReference={onOpenReference}
                 onOpenTasks={onOpenTasks}

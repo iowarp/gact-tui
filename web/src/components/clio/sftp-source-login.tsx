@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
+import { formatSignInError } from '@/lib/credential-location';
 import { SftpAuthenticationFields } from './sftp-authentication-fields';
 import { t } from '@lingui/core/macro';
 
@@ -49,7 +50,7 @@ export function SftpSourceLogin({
       </Button>
       {login.error && (
         <p role="alert" className="text-sm text-destructive">
-          {login.error.message}
+          {formatSignInError(login.error)}
         </p>
       )}
     </form>

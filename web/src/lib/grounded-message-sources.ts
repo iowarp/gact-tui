@@ -134,3 +134,27 @@ export function groundedMessageSegments(text: string): GroundedMessageSegment[] 
   flushMarkdown();
   return segments;
 }
+
+/** Return the trailing standalone source block from Markdown, if the message ends with one. */
+export function trailingGroundedSources(text: string): GroundedMessageSource[] {
+  const segments = groundedMessageSegments(text);
+  const last = segments[segments.length - 1];
+  return last?.kind === 'sources' ? last.sources : [];
+}
+
+/** Combine source lists in order, deduplicating by href. */
+export function mergeGroundedSources(
+  primary: readonly GroundedMessageSource[],
+  extra: readonly GroundedMessageSource[],
+): GroundedMessageSource[] {
+  if (!extra.length) return [...primary];
+  if (!primary.length) return [...extra];
+  const seen = new Set(primary.map((source) => source.href));
+  const merged = [...primary];
+  for (const source of extra) {
+    if (seen.has(source.href)) continue;
+    seen.add(source.href);
+    merged.push(source);
+  }
+  return merged;
+}
