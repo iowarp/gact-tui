@@ -157,7 +157,15 @@ function StepRail({ steps, step }: { steps: readonly string[]; step: number }) {
 }
 
 /** One line above the footer: a test's progress or result, with at most one action. */
-function StatusLine({ status, onAction }: { status: Status; onAction?: () => void }) {
+function StatusLine({
+  status,
+  onAction,
+  hideAction = false,
+}: {
+  status: Status;
+  onAction?: () => void;
+  hideAction?: boolean;
+}) {
   const [Icon, tone] = status.tone === 'busy' ? [undefined, ''] : STATUS_GLYPH[status.tone];
   return (
     <div
@@ -180,7 +188,7 @@ function StatusLine({ status, onAction }: { status: Status; onAction?: () => voi
           </span>
         ) : null}
       </span>
-      {status.action ? (
+      {status.action && !hideAction ? (
         <Button
           className="shrink-0"
           disabled={status.action.enabled === false || !onAction}
@@ -236,6 +244,16 @@ export function ClioDialog({
   const newest = useDialogStepsAsideForPages(open, props.title);
   const aside = useDialogsAside();
   const openFailure = useDialogOpenFailure();
+  const serverTesting = props.status?.tone === 'busy';
+  const [busy, setBusy] = useState<'test' | 'stop' | 'confirm' | 'cancel' | undefined>();
+  const [closing, setClosing] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (!open && dismissed) setDismissed(false);
+    if (!open && busy) setBusy(undefined);
+  }
   // A page this dialog asked for that didn't open says so here, where the person returns.
   const status: Status | undefined =
     openFailure !== undefined && newest
@@ -244,15 +262,11 @@ export function ClioDialog({
           text: t`Couldn't open the page`,
           detail: openFailure || undefined,
         }
-      : props.status;
-  const [busy, setBusy] = useState<'test' | 'confirm' | 'cancel' | undefined>();
-  const [closing, setClosing] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
-  const [prevOpen, setPrevOpen] = useState(open);
-  if (open !== prevOpen) {
-    setPrevOpen(open);
-    if (!open && dismissed) setDismissed(false);
-  }
+      : serverTesting
+        ? props.status
+        : busy === 'test'
+          ? { tone: 'busy', text: t`Testing connection…` }
+          : props.status;
   const closingRef = useRef(false);
   const sentCloseRef = useRef<unknown>(undefined);
   const setOpen = props.setOpen;
@@ -264,7 +278,7 @@ export function ClioDialog({
     if (!open && !closing) sentCloseRef.current = undefined;
   }, [open, closing]);
   const press = useCallback(
-    (which: 'test' | 'confirm' | 'cancel', action: unknown) => {
+    (which: 'test' | 'stop' | 'confirm' | 'cancel', action: unknown) => {
       if (!action || closingRef.current) return;
       setBusy(which);
       void fireRawAction(context, action).finally(() =>
@@ -320,7 +334,13 @@ export function ClioDialog({
   const railShown =
     props.rail && (!props.rail.tabs || !tabs || props.rail.tabs.includes(activeTab ?? ''));
 
-  const testEnabled = Boolean(props.test && props.test.enabled !== false && busy !== 'test');
+  const testEnabled = Boolean(
+    props.test &&
+      props.test.enabled !== false &&
+      busy !== 'test' &&
+      busy !== 'stop' &&
+      !serverTesting,
+  );
   const testRef = useRef(() => {});
   useEffect(() => {
     testRef.current = () => press('test', raw.test?.action);
@@ -381,21 +401,35 @@ export function ClioDialog({
     };
   }, [shown, activeTab, bodyEl]);
 
-  const testing = busy === 'test';
+  const stopAction = serverTesting ? raw.status?.action?.action : undefined;
+  const stopping = busy === 'stop';
+  const testing = busy === 'test' || serverTesting;
+  const showStop = testing || stopping;
+  // Don't draw a second Stop button inside StatusLine when the footer button covers it.
+  const footerCoversStop = Boolean(props.test && serverTesting && stopAction);
+  const rawStopLabel = serverTesting ? props.status?.action?.label : undefined;
+  const stopLabel = rawStopLabel && rawStopLabel !== 'Stop' ? rawStopLabel : t`Stop`;
+  const stopTest = () => {
+    if (stopping) return;
+    if (stopAction) {
+      press('stop', stopAction);
+      return;
+    }
+    setBusy(undefined);
+  };
   const testButton = props.test ? (
     <Button
-      aria-keyshortcuts="Control+Shift+Enter"
+      aria-keyshortcuts={showStop ? undefined : 'Control+Shift+Enter'}
       className="gap-[7px] text-foreground"
       data-footer-action=""
-      disabled={!testing && !testEnabled}
-      // Stop is Test's busy state: it lets go of the wait, not the call.
-      onClick={() => (testing ? setBusy(undefined) : press('test', raw.test?.action))}
+      disabled={stopping || (!testing && !testEnabled)}
+      onClick={() => (testing ? stopTest() : press('test', raw.test?.action))}
       type="button"
       variant="outline"
     >
-      {testing ? <RingSpinner /> : <PlugIcon aria-hidden="true" />}
-      <span className="@max-[22rem]:sr-only">{testing ? t`Stop` : props.test.label}</span>
-      {testing ? null : (
+      {showStop ? <RingSpinner /> : <PlugIcon aria-hidden="true" />}
+      <span className="@max-[22rem]:sr-only">{showStop ? stopLabel : props.test.label}</span>
+      {showStop ? null : (
         <span aria-hidden="true" className="inline-flex @max-[28.5rem]:hidden max-[599px]:hidden">
           <ShortcutKeys
             className="border-muted-foreground/45 text-muted-foreground"
@@ -493,27 +527,30 @@ export function ClioDialog({
         }
         title={props.title}
       >
-        <div
-          className={cn(
-            'clio-scrollbar grid min-w-0 content-start gap-3 overflow-y-auto pb-1',
-            props.width === 'wide'
-              ? 'max-h-[min(46rem,calc(100dvh-12rem))] min-[600px]:min-h-[min(32rem,calc(100dvh-12rem))]'
-              : 'max-h-[min(36rem,calc(100dvh-12rem))]',
-          )}
-          data-slot="dialog-body"
-          ref={setBodyEl}
-        >
-          {/* The dialog portals past the surface's own root, so mark its body as one for index.css's catalog styles. */}
-          <div className="contents" data-slot="a2ui-surface-root">
-            {body}
-          </div>
-          {asks ? (
-            <div className="min-w-0" data-slot="dialog-asks">
-              {asks}
+        <div className="flex min-h-0 min-w-0 flex-col gap-2 max-[599px]:h-full">
+          <div
+            className={cn(
+              'clio-scrollbar grid min-h-0 min-w-0 flex-1 content-start gap-3 overflow-y-auto pb-1',
+              props.width === 'wide'
+                ? 'max-h-[min(46rem,calc(100dvh-14rem))] min-[600px]:min-h-[min(32rem,calc(100dvh-14rem))]'
+                : 'max-h-[min(36rem,calc(100dvh-14rem))]',
+            )}
+            data-slot="dialog-body"
+            ref={setBodyEl}
+          >
+            {/* The dialog portals past the surface's own root, so mark its body as one for index.css's catalog styles. */}
+            <div className="contents" data-slot="a2ui-surface-root">
+              {body}
             </div>
-          ) : null}
+            {asks ? (
+              <div className="min-w-0" data-slot="dialog-asks">
+                {asks}
+              </div>
+            ) : null}
+          </div>
           {status ? (
             <StatusLine
+              hideAction={footerCoversStop}
               onAction={
                 status === props.status && raw.status?.action?.action
                   ? () => void fireRawAction(context, raw.status?.action?.action)

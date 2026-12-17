@@ -1,6 +1,7 @@
 import type { A2uiClientAction } from '@a2ui/web_core/v0_9';
 import {
   TransportError,
+  type A2uiActionReply,
   type PendingInteraction,
   type PendingInteractionResponse,
   type PluginPage,
@@ -151,10 +152,13 @@ function seedStoredCatalogs(queryClient: QueryClient, stored: StoredPluginPage):
 export function PluginPageView({
   page,
   keepOpen = false,
+  onActionCompleted,
 }: {
   page: PluginPage;
   /** When the parent owns the page's lifecycle (e.g. ComputePageView), don't release on unmount. */
   keepOpen?: boolean;
+  /** Called after a remote A2UI action on this page finishes without a tool error. */
+  onActionCompleted?: (action: A2uiClientAction, reply: A2uiActionReply) => void;
 }) {
   const repository = useRepository();
   const queryClient = useQueryClient();
@@ -252,14 +256,16 @@ export function PluginPageView({
   const onRemoteAction = useCallback(
     async (message: { version: string; action: A2uiClientAction }) => {
       try {
-        return await repository.pluginPageAction(pageId, message);
+        const reply = await repository.pluginPageAction(pageId, message);
+        if (reply.outcome !== 'tool_error') onActionCompleted?.(message.action, reply);
+        return reply;
       } catch (error) {
         // The service forgot the page (it restarted): read it again.
         if (error instanceof TransportError && error.code === 'plugin_page_not_open') reopen();
         throw error;
       }
     },
-    [repository, reopen, pageId],
+    [onActionCompleted, pageId, reopen, repository],
   );
 
   const label = localizedPluginPageTitle(page);

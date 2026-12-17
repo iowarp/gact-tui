@@ -45420,6 +45420,7 @@ msgstr ""
 msgid "Test connection"
 msgstr ""
 
+#: src/components/clio/a2ui-dialog.tsx
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Testing connection…"
 msgstr ""

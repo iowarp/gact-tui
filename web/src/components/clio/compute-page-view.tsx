@@ -41,6 +41,18 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 
 type ComputeTab = 'jobs' | 'sites';
 
+const SITE_MUTATION_ACTIONS = new Set([
+  'compute_save_endpoint',
+  'compute_save_site',
+  'compute_add_site',
+  'compute_add_from_catalog',
+  'compute_confirm_remove',
+  'compute_remove_site',
+  'compute_undo',
+  'compute_switch_adapter',
+  'compute_set_value',
+]);
+
 function siteEndpointStatus(
   endpoint: ComputeEndpoint | undefined,
   connecting: boolean,
@@ -228,6 +240,35 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
     }
     return map;
   }, [computeSurface]);
+
+  // Keep the outer Connected sites list in sync when the embedded Relay page saves, edits, or removes a site.
+  const liveEndpointsSignature = useMemo(() => {
+    if (!computeSurface || pageState?.stored || pageState?.status !== 'ready') return null;
+    return computeSurface.endpoints
+      .map(
+        (endpoint) =>
+          `${endpoint.id}\u0000${endpoint.title}\u0000${endpoint.address ?? ''}\u0000${endpoint.protocol ?? ''}`,
+      )
+      .join('\u0001');
+  }, [computeSurface, pageState?.status, pageState?.stored]);
+  const previousEndpointsSignatureRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (liveEndpointsSignature === null) return;
+    const previous = previousEndpointsSignatureRef.current;
+    previousEndpointsSignatureRef.current = liveEndpointsSignature;
+    if (previous !== null && previous !== liveEndpointsSignature) {
+      void queryClient.invalidateQueries({ queryKey: ['compute-sites'] });
+    }
+  }, [liveEndpointsSignature, queryClient]);
+
+  const handleSitePageAction = useCallback(
+    (action: { name: string }) => {
+      if (SITE_MUTATION_ACTIONS.has(action.name)) {
+        void queryClient.invalidateQueries({ queryKey: ['compute-sites'] });
+      }
+    },
+    [queryClient],
+  );
 
   // If Relay opened an interactive sign-in dialog on its surface, show site setup so the user sees it.
   const siteSetupVisible = manageOpen || Boolean(computeSurface?.signInDialogOpen);
@@ -784,7 +825,12 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
 
             {page && siteSetupVisible ? (
               <div className="min-h-[420px] overflow-hidden rounded-lg border">
-                <PluginPageView keepOpen key={page.id} page={page} />
+                <PluginPageView
+                  keepOpen
+                  key={page.id}
+                  onActionCompleted={handleSitePageAction}
+                  page={page}
+                />
               </div>
             ) : null}
           </div>

@@ -305,7 +305,8 @@ function ClioA2UISurfaceContent({
       if (
         serverResult?.kind === 'running' &&
         serverResult.revision === surface.revision &&
-        serverResult.send.action.sourceComponentId === clientAction.sourceComponentId
+        serverResult.send.action.sourceComponentId === clientAction.sourceComponentId &&
+        serverResult.send.action.name === clientAction.name
       )
         return;
       const control = pressedControl.current;
