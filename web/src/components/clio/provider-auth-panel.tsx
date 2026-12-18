@@ -8,9 +8,12 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { deviceVerificationUrl } from '@/lib/device-sign-in';
 import { signInBrowserTooltip } from '@/lib/open-link';
 import { InfoTip } from './info-tip';
+import { UnifiedAuthControl } from './unified-auth-control';
 import { t } from '@lingui/core/macro';
 
 interface ProviderAuthPanelProps {
+  /** Optional unified auth subject id (`model:<preset_id>`). */
+  subjectId?: string;
   providerLabel: string;
   authFlow: ProviderAuthStart;
   authPaste: string;
@@ -35,6 +38,7 @@ interface ProviderAuthPanelProps {
  * so a new one needs no new UI, only a backend adapter.
  */
 export function ProviderAuthPanel({
+  subjectId,
   providerLabel,
   authFlow,
   authPaste,
@@ -49,6 +53,16 @@ export function ProviderAuthPanel({
 }: ProviderAuthPanelProps) {
   const { browser, device } = authFlow;
   const [copied, setCopied] = useState(false);
+  if (subjectId && !authFlow.browser && !authFlow.device) {
+    return (
+      <UnifiedAuthControl
+        fallbackLabel={providerLabel}
+        showPostureNotice={false}
+        subjectId={subjectId}
+        variant="row"
+      />
+    );
+  }
   const deviceHref = device
     ? deviceVerificationUrl(device.verification_url, device.user_code)
     : '';

@@ -4378,6 +4378,10 @@ msgstr "このオートメーションを実行するには {provider} へのサ
 msgid "{provider} provider"
 msgstr "{provider}プロバイダー"
 
+#: src/components/clio/unified-auth-control.tsx
+msgid "{provider} sign-in"
+msgstr "{provider} サインイン"
+
 #: src/components/clio/reply-failure.ts
 msgid "{provider} support is not installed on the connected agent. Install it from Models, then try again."
 msgstr "接続中のエージェントに {provider} サポートがインストールされていません。「モデル」からインストールしてからもう一度お試しください。"
@@ -5772,10 +5776,6 @@ msgstr "<0>{tool}</0>はこれを待ってから続行します。"
 msgid "<0>Add an email in Profile</0> to use it here."
 msgstr "ここで使うには<0>プロフィールでメールアドレスを追加</0>してください。"
 
-#: src/components/clio/github-source-auth.tsx
-msgid "<0>Choose the repositories to publish to on GitHub</0> and return here to sign in."
-msgstr "<0>GitHub で公開先のリポジトリを選び</0>、ここに戻ってサインインしてください。"
-
 #. placeholder {0}: setting.effect
 #: src/components/clio/settings-runtime.tsx
 msgid "<0>Effect:</0> {0}"
@@ -6484,10 +6484,6 @@ msgstr "プライベートデータの設定について"
 msgid "About private Flowcept settings"
 msgstr "非公開のFlowcept設定について"
 
-#: src/components/clio/connected-source-auth.tsx
-msgid "About private sign in"
-msgstr "プライベートサインインについて"
-
 #: src/components/clio/service-management-facts.tsx
 msgid "About provenance verification"
 msgstr "来歴の検証について"
@@ -6627,6 +6623,10 @@ msgstr "GitHub のリポジトリ、ファイル、プルリクエストにア�
 msgid "Access revoked for {site}"
 msgstr "{site} のアクセスを取り消しました"
 
+#: src/components/clio/settings-data-sources.tsx
+msgid "Access revoked. Sign in again."
+msgstr "アクセスが取り消されました。もう一度サインインしてください。"
+
 #: src/components/clio/settings-permissions.tsx
 #: src/components/clio/settings-session-defaults.tsx
 msgid "Access rules"
@@ -6657,6 +6657,10 @@ msgstr "この保存済みファイルへのアクセスが拒否されました
 msgid "Access token"
 msgstr "アクセストークン"
 
+#: src/components/clio/unified-auth-control.tsx
+msgid "Access was revoked. Sign in again to continue."
+msgstr "アクセスが取り消されました。続行するにはもう一度サインインしてください。"
+
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/memory-document-helpers.ts
@@ -6680,10 +6684,6 @@ msgstr "この接続ではアカウントの上限を取得できません"
 #: src/components/clio/settings-memory.tsx
 msgid "Account memory"
 msgstr "アカウントのメモリー"
-
-#: src/components/clio/obsidian-account-settings.tsx
-msgid "Account password"
-msgstr "アカウントのパスワード"
 
 #: src/components/clio/session-usage-readout.tsx
 msgid "Account usage: {summary}"
@@ -8034,10 +8034,6 @@ msgstr "アクセスを許可"
 msgid "Allow access to"
 msgstr "アクセスを許可する対象"
 
-#: src/components/clio/connected-source-auth.tsx
-msgid "Allow access to this collection"
-msgstr "このコレクションへのアクセスを許可"
-
 #: src/components/clio/auth-grants-panel.tsx
 msgid "Allow agent on {site} to use your services?"
 msgstr "{site} 上のエージェントにサービスの利用を許可しますか？"
@@ -8612,6 +8608,7 @@ msgid "Anywhere"
 msgstr "どこでも"
 
 #: src/components/clio/policy-payload-preview.tsx
+#: src/components/clio/unified-auth-control.tsx
 #: src/lib/provider-availability.ts
 msgid "API key"
 msgstr "APIキー"
@@ -9551,17 +9548,9 @@ msgstr "認証: {0}"
 msgid "Authored by {agent}"
 msgstr "作成者：{agent}"
 
-#: src/components/clio/a2ui-source-sign-in.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Authorization code or redirect URL"
 msgstr "認証コードまたはリダイレクト URL"
-
-#: src/components/clio/connected-source-auth.tsx
-msgid "Authorization code or return URL"
-msgstr "認可コードまたは戻り先URL"
-
-#: src/components/clio/connected-source-auth.tsx
-msgid "Authorize collection"
-msgstr "コレクションを認可"
 
 #: src/components/clio/plan-mode-label.ts
 msgid "Auto-execute"
@@ -10782,6 +10771,7 @@ msgstr "起動できません"
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/share-session-dialog.tsx
 #: src/components/clio/source-operation-status.tsx
+#: src/components/clio/unified-auth-control.tsx
 #: src/components/reui/date-selector.tsx
 #: src/providers/connection-provider.tsx
 #: src/routes/connection-page.tsx
@@ -10879,13 +10869,6 @@ msgstr "スケジュールをキャンセル"
 #: src/components/clio/session-work.tsx
 msgid "Cancel schedule: {question}"
 msgstr "スケジュールをキャンセル: {question}"
-
-#: src/components/clio/a2ui-source-sign-in.tsx
-#: src/components/clio/connected-source-auth.tsx
-#: src/components/clio/github-source-auth.tsx
-#: src/components/clio/ndp-device-auth.tsx
-msgid "Cancel sign-in"
-msgstr "サインインをキャンセル"
 
 #: src/components/clio/async-task-list.tsx
 #: src/components/clio/runs-explorer.tsx
@@ -11400,6 +11383,7 @@ msgstr "チャットモデルは会話できません。"
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/settings-tools.tsx
 #: src/components/clio/tool-operation.ts
+#: src/components/clio/unified-auth-control.tsx
 msgid "Check"
 msgstr "確認"
 
@@ -11605,6 +11589,7 @@ msgid "Checking {agent} components"
 msgstr "{agent}のコンポーネントを確認中"
 
 #: src/components/clio/mcp-app-reopen.tsx
+#: src/components/clio/provider-setup-state.ts
 msgid "Checking {name}…"
 msgstr "{name}を確認中…"
 
@@ -11624,6 +11609,10 @@ msgstr "クライアントのアップデートを確認中…"
 #: src/components/clio/workbench-activity-model.ts
 msgid "checking completion"
 msgstr "完了を確認中"
+
+#: src/components/clio/unified-auth-control.tsx
+msgid "Checking connection…"
+msgstr "接続を確認しています…"
 
 #: src/components/clio/settings-security.tsx
 msgid "Checking credential storage…"
@@ -11796,6 +11785,7 @@ msgstr "キーを確認中…"
 #: src/components/clio/service-management-panel.tsx
 #: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-tools.tsx
+#: src/components/clio/unified-auth-control.tsx
 #: src/components/clio/workspace-resource-derivatives.tsx
 msgid "Checking…"
 msgstr "確認中…"
@@ -13304,10 +13294,6 @@ msgstr "完全な結果を表示しました"
 msgid "Complete saved output"
 msgstr "保存された完全な出力"
 
-#: src/components/clio/connected-source-auth.tsx
-msgid "Complete sign in"
-msgstr "サインインを完了"
-
 #: src/components/clio/tool-result-primitives.tsx
 msgid "completed"
 msgstr "完了"
@@ -13359,10 +13345,6 @@ msgstr "完了（すでに利用可能）"
 #: src/components/clio/tool-result-primitives.tsx
 msgid "completed, returned after {duration}"
 msgstr "完了、{duration}後に返却"
-
-#: src/components/clio/connected-source-auth.tsx
-msgid "Completing sign in…"
-msgstr "サインインを完了しています…"
 
 #: src/widget-gallery.tsx
 msgid "Component"
@@ -13609,10 +13591,6 @@ msgstr "パスフレーズを確認"
 msgid "Confirm that {agent} itself and the components it depends on are ready."
 msgstr "{agent}自体と、それが依存するコンポーネントの準備ができていることを確認します。"
 
-#: src/components/clio/ndp-device-auth.tsx
-msgid "Confirm this code on NDP:"
-msgstr "NDPでこのコードを確認してください:"
-
 #: src/components/clio/plan-decision-controls.tsx
 msgid "Confirmation policy"
 msgstr "確認ポリシー"
@@ -13668,10 +13646,6 @@ msgstr "接続"
 msgctxt "verb: tool action"
 msgid "Connect"
 msgstr "接続"
-
-#: src/components/clio/ndp-device-auth.tsx
-msgid "Connect {agent} using your existing NDP login. Reused across workspaces."
-msgstr "既存のNDPログインを使って{agent}を接続します。すべてのワークスペースで再利用されます。"
 
 #: src/components/clio/managed-services.tsx
 msgid "Connect {executionHostLabel} through Desktop to inspect and manage its services."
@@ -13878,6 +13852,7 @@ msgstr "このデータソースにアクセスするにはアカウントを接
 #: src/components/clio/machines/machine-identity.ts
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/managed-services.tsx
+#: src/components/clio/mcp-sign-in.tsx
 #: src/components/clio/school/stages/deploy-stage.tsx
 #: src/lib/infrastructure-service-labels.ts
 msgid "Connected"
@@ -14756,6 +14731,7 @@ msgstr "クール"
 #: src/components/clio/text-file-copy-action.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-operation-result.tsx
+#: src/components/clio/unified-auth-control.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/lib/extension-library-entries.ts
 msgid "Copied"
@@ -14849,6 +14825,7 @@ msgstr "コピーしました：{folder}"
 #: src/components/clio/provider-auth-panel.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-operation-result.tsx
+#: src/components/clio/unified-auth-control.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Copy"
 msgstr "コピー"
@@ -15439,6 +15416,7 @@ msgstr "リンクを開けませんでした。"
 
 #: src/components/clio/provider-actions.ts
 #: src/components/clio/provider-auth-panel.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Could not open the sign-in page."
 msgstr "サインインページを開けませんでした。"
 
@@ -18693,6 +18671,7 @@ msgid "Enter the agent’s address."
 msgstr "エージェントのアドレスを入力してください。"
 
 #: src/components/clio/provider-auth-panel.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Enter the code"
 msgstr "コードを入力"
 
@@ -18703,14 +18682,6 @@ msgstr "サーバーを起動するコマンドを入力してください"
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Enter the MCP server URL"
 msgstr "MCPサーバーのURLを入力してください"
-
-#: src/components/clio/a2ui-source-sign-in.tsx
-msgid "Enter this code on {provider}:"
-msgstr "{provider} でこのコードを入力してください:"
-
-#: src/components/clio/github-source-auth.tsx
-msgid "Enter this code on GitHub:"
-msgstr "GitHubでこのコードを入力してください："
 
 #: src/components/clio/infrastructure-topology.tsx
 msgid "Enter to add one."
@@ -19292,6 +19263,7 @@ msgstr "期限切れ"
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/question-tool-presentation.ts
 #: src/components/clio/run-record.tsx
+#: src/components/clio/unified-auth-control.tsx
 #: src/lib/auth-grants.ts
 #: src/lib/variant-runs.ts
 msgid "Expired"
@@ -19545,6 +19517,7 @@ msgstr "失敗"
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/task-flow-state.ts
+#: src/components/clio/unified-auth-control.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/lib/compute-job-helpers.ts
 #: src/lib/mcp-preparation.ts
@@ -20136,8 +20109,8 @@ msgstr "インストールするリリースを検索中"
 msgid "Findings"
 msgstr "知見"
 
-#: src/components/clio/a2ui-source-sign-in.tsx
 #: src/components/clio/provider-auth-panel.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Finish"
 msgstr "完了"
 
@@ -20160,14 +20133,6 @@ msgstr "サインインを完了"
 #: src/components/clio/mcp-sign-in.tsx
 msgid "Finish signing in in the browser window."
 msgstr "ブラウザーウィンドウでサインインを完了してください。"
-
-#: src/components/clio/a2ui-source-sign-in.tsx
-msgid "Finish signing in with {provider}. {agent} will connect automatically when you return."
-msgstr "{provider} でのサインインを完了してください。戻ると {agent} が自動的に接続します。"
-
-#: src/components/clio/connected-source-auth.tsx
-msgid "Finish signing in with Google. {agent} will connect automatically when you return."
-msgstr "Googleでのサインインを完了してください。戻ると{agent}が自動的に接続します。"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Finish the connection route first"
@@ -20231,6 +20196,7 @@ msgid "Finishing up…"
 msgstr "仕上げています…"
 
 #: src/components/clio/provider-auth-panel.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Finishing…"
 msgstr "完了処理中…"
 
@@ -20587,10 +20553,6 @@ msgstr "例: ares lab"
 #: src/components/clio/memory-create.tsx
 msgid "For example, field sensors"
 msgstr "例: フィールドセンサー"
-
-#: src/components/clio/github-source-auth.tsx
-msgid "For private repositories or saving changes, <0>choose repositories on GitHub</0> and return here to sign in."
-msgstr "プライベートリポジトリや変更の保存には、<0>GitHubでリポジトリを選択</0>し、ここに戻ってサインインしてください。"
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "for tools matching {tools}"
@@ -21227,21 +21189,9 @@ msgstr "GitHub コマンドラインツール"
 msgid "GitHub Copilot"
 msgstr "GitHub Copilot"
 
-#: src/components/clio/github-source-auth.tsx
-msgid "GitHub did not return a sign-in code. Try again."
-msgstr "GitHubからサインインコードが返されませんでした。もう一度お試しください。"
-
 #: src/components/clio/settings-access-rule-model.ts
 msgid "GitHub release assets and git LFS objects"
 msgstr "GitHub リリースアセットおよび git LFS オブジェクト"
-
-#: src/components/clio/github-source-auth.tsx
-msgid "GitHub sign in"
-msgstr "GitHubサインイン"
-
-#: src/components/clio/github-source-auth.tsx
-msgid "GitHub sign-in code"
-msgstr "GitHubサインインコード"
 
 #: src/lib/github-releases.ts
 msgid "GitHub's limit for update checks from this network is used up until {time}."
@@ -25496,6 +25446,10 @@ msgstr "セッションの作業を読み込み中…"
 msgid "Loading settings…"
 msgstr "設定を読み込み中…"
 
+#: src/components/clio/unified-auth-control.tsx
+msgid "Loading sign-in status…"
+msgstr "サインイン状態を読み込んでいます…"
+
 #: src/gallery-skill-dialog.tsx
 msgid "Loading skill…"
 msgstr "スキルを読み込み中…"
@@ -25827,7 +25781,6 @@ msgstr "ログ"
 msgid "Log for {title}"
 msgstr "{title}のログ"
 
-#: src/components/clio/connected-source-auth.tsx
 #: src/components/clio/model-picker-provider-panel.tsx
 #: src/components/clio/provider-login-button.tsx
 msgid "Log in"
@@ -27724,14 +27677,6 @@ msgstr "NDPアドレス"
 #: src/components/clio/ndp-endpoint-panel.tsx
 msgid "NDP endpoints"
 msgstr "NDPアドレス"
-
-#: src/components/clio/ndp-device-auth.tsx
-msgid "NDP sign in"
-msgstr "NDPサインイン"
-
-#: src/components/clio/ndp-device-auth.tsx
-msgid "NDP sign-in code"
-msgstr "NDPサインインコード"
 
 #: src/components/clio/ndp-source-picker.tsx
 msgid "NDP view"
@@ -30720,10 +30665,6 @@ msgstr "それを含むターン内で観測"
 msgid "observed just now"
 msgstr "たった今確認"
 
-#: src/components/clio/obsidian-account-settings.tsx
-msgid "Obsidian account email"
-msgstr "Obsidianアカウントのメールアドレス"
-
 #: src/components/clio/knowledge-vault-actions.tsx
 #: src/hooks/use-knowledge-attachment.ts
 msgid "Obsidian knowledge note"
@@ -31432,10 +31373,6 @@ msgstr "全体表示を開く"
 msgid "Open General"
 msgstr "一般を開く"
 
-#: src/components/clio/github-source-auth.tsx
-msgid "Open GitHub sign-in"
-msgstr "GitHubサインインを開く"
-
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Open in a browser tab"
 msgstr "ブラウザーのタブで開く"
@@ -31601,10 +31538,6 @@ msgstr "モデルを開いて言語モデルを確認し、サインインを確
 msgid "Open Models to install Claude Code on the connected agent."
 msgstr "接続されたエージェントにClaude Codeをインストールするには「モデル」を開いてください。"
 
-#: src/components/clio/ndp-device-auth.tsx
-msgid "Open NDP sign-in"
-msgstr "NDPサインインを開く"
-
 #: src/components/clio/file-viewer-take.tsx
 msgid "Open options"
 msgstr "開き方のオプション"
@@ -31692,9 +31625,8 @@ msgstr "セクションを開く"
 msgid "Open session Work"
 msgstr "セッションの作業を開く"
 
-#: src/components/clio/a2ui-source-sign-in.tsx
-#: src/components/clio/connected-source-auth.tsx
 #: src/components/clio/provider-auth-panel.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Open sign-in page"
 msgstr "サインインページを開く"
 
@@ -31821,10 +31753,6 @@ msgstr "実行を開く"
 #: src/components/clio/task-activity-row.tsx
 msgid "Open the run record: {title}"
 msgstr "実行の記録を開く: {title}"
-
-#: src/components/clio/a2ui-source-sign-in.tsx
-msgid "Open the sign-in page first"
-msgstr "先にサインインページを開いてください"
 
 #: src/widget-gallery-demos.ts
 msgid "Open the Sources tab"
@@ -31973,14 +31901,6 @@ msgstr "他のアプリで開くにはデスクトップアプリが必要です
 #: src/tauri/workspace-terminal.ts
 msgid "Opening folders is available in the installed desktop app."
 msgstr "フォルダーを開く機能は、インストール済みのデスクトップアプリで利用できます。"
-
-#: src/components/clio/github-source-auth.tsx
-msgid "Opening GitHub…"
-msgstr "GitHubを開いています…"
-
-#: src/components/clio/ndp-device-auth.tsx
-msgid "Opening NDP…"
-msgstr "NDPを開いています…"
 
 #: src/routes/runs-page.tsx
 msgid "Opening Runs"
@@ -32780,6 +32700,10 @@ msgstr "秘密キーを貼り付け"
 msgid "Paste access token"
 msgstr "アクセストークンを貼り付け"
 
+#: src/components/clio/unified-auth-control.tsx
+msgid "Paste API key"
+msgstr "API キーを貼り付け"
+
 #: src/components/clio/settings-general.tsx
 #: src/lib/settings-search-rows.ts
 msgid "Paste as source after"
@@ -32789,9 +32713,9 @@ msgstr "ソースとして貼り付ける文字数"
 msgid "Paste error messages or notes here. Emails, keys, tokens, and home paths are redacted in the preview below."
 msgstr "エラーメッセージやメモを貼り付けてください。メール、キー、トークン、ホームパスは下のプレビューでマスクされます。"
 
-#: src/components/clio/a2ui-source-sign-in.tsx
-msgid "Paste the code or redirect URL"
-msgstr "コードまたはリダイレクト URL を貼り付け"
+#: src/components/clio/unified-auth-control.tsx
+msgid "Paste the code or redirect URL here"
+msgstr "コードまたはリダイレクト URL をここに貼り付けてください"
 
 #: src/components/clio/github-revision-picker.tsx
 msgid "Paste the commit ID"
@@ -35639,6 +35563,7 @@ msgstr "一度に最大{tokens}トークンを読み取ります。モデル自�
 #: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/settings-tools.tsx
+#: src/components/clio/unified-auth-control.tsx
 #: src/components/clio/workbench-sources-list.tsx
 #: src/hooks/use-connection-availability.ts
 #: src/hooks/use-known-connections.ts
@@ -38448,10 +38373,6 @@ msgstr "親の会話{title}に戻る"
 msgid "Return to the {agent} window where you started signing in. You can paste this page’s address into its sign-in form."
 msgstr "サインインを開始した{agent}のウィンドウに戻ってください。このページのアドレスをそのサインインフォームに貼り付けることもできます。"
 
-#: src/components/clio/connected-source-auth.tsx
-msgid "Return URL after authorization"
-msgstr "認可後の戻り先URL"
-
 #: src/components/clio/flow-run-presentation.ts
 msgctxt "flow step state"
 msgid "returned"
@@ -38667,6 +38588,7 @@ msgstr "{site} のアクセスを取り消しますか？"
 msgid "Revoke access on sign out"
 msgstr "サインアウト時にアクセスを取り消す"
 
+#: src/components/clio/unified-auth-control.tsx
 #: src/lib/auth-grants.ts
 msgid "Revoked"
 msgstr "取り消し済み"
@@ -39555,6 +39477,7 @@ msgid "Save host"
 msgstr "ホストを保存"
 
 #: src/components/clio/search-source-key-dialog.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Save key"
 msgstr "キーを保存"
 
@@ -39899,6 +39822,7 @@ msgstr "キーを保存中…"
 #: src/components/clio/settings-schedule-dialog.tsx
 #: src/components/clio/source-edit-form.tsx
 #: src/components/clio/ssh-host-dialog.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Saving…"
 msgstr "保存中…"
 
@@ -42451,6 +42375,7 @@ msgstr "サイドバー"
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/settings-data-sources.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Sign in"
 msgstr "サインイン"
 
@@ -42462,6 +42387,7 @@ msgstr "サインイン"
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/model-picker-provider-panel.tsx
 #: src/components/clio/provider-connect-state.tsx
+#: src/components/clio/unified-auth-control.tsx
 #: src/components/clio/workbench-sources-list.tsx
 msgid "Sign in again"
 msgstr "もう一度サインイン"
@@ -42481,10 +42407,6 @@ msgstr "非公開のデータセットやグループにアクセスするには
 #: src/components/clio/composer-model-label.tsx
 msgid "Sign in required"
 msgstr "サインインが必要です"
-
-#: src/components/clio/connected-source-auth.tsx
-msgid "Sign in through your browser"
-msgstr "ブラウザーでサインイン"
 
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
@@ -42554,14 +42476,6 @@ msgstr "コレクションにアクセスするにはGlobusにサインインし
 msgid "Sign in to Google Drive to reach your folders."
 msgstr "フォルダーにアクセスするにはGoogle Driveにサインインしてください。"
 
-#: src/components/clio/ndp-device-auth.tsx
-msgid "Sign in to NDP"
-msgstr "NDPにサインイン"
-
-#: src/components/clio/obsidian-account-settings.tsx
-msgid "Sign in to Obsidian"
-msgstr "Obsidianにサインイン"
-
 #: src/components/clio/settings-data-sources.tsx
 msgid "Sign in to services that require an account, then connect their data to a workspace or create a new knowledge vault. Accounts are shared across workspaces on this service. Signing in does not attach data or grant an agent access to a dataset. Manage attached sources in the workspace Files view."
 msgstr "アカウントが必要なサービスにサインインしてから、そのデータをワークスペースに接続するか、新しいナレッジ保管庫を作成します。アカウントはこのサービス上のワークスペース間で共有されます。サインインしてもデータが添付されたり、エージェントにデータセットへのアクセス権が付与されたりはしません。添付されたソースはワークスペースのファイルビューで管理します。"
@@ -42579,10 +42493,6 @@ msgstr "このモデルプロバイダーを使うにはサインインしてく
 msgid "Sign in to your ALCF account again."
 msgstr "ALCFアカウントにもう一度サインインしてください。"
 
-#: src/components/clio/github-source-auth.tsx
-msgid "Sign in with GitHub"
-msgstr "GitHubでサインイン"
-
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Sign in with OAuth"
 msgstr "OAuthでサインイン"
@@ -42591,26 +42501,14 @@ msgstr "OAuthでサインイン"
 msgid "Sign in with the service. Your credentials stay with this connection."
 msgstr "サービスでサインインしてください。認証情報はこの接続内に保持されます。"
 
-#: src/components/clio/github-source-auth.tsx
-msgid "Sign in with your GitHub account"
-msgstr "GitHubアカウントでサインイン"
-
-#: src/components/clio/github-source-auth.tsx
-msgid "Sign in with your own account. Commits are made as you, only to repositories you give the app."
-msgstr "自分のアカウントでサインインしてください。コミットはあなたとして、アプリに許可したリポジトリにだけ行われます。"
-
-#: src/components/clio/github-source-auth.tsx
-msgid "Sign in with your own account. Public repositories do not need sign-in."
-msgstr "ご自身のアカウントでサインインしてください。公開リポジトリにはサインインは不要です。"
-
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-library-panes.tsx
 msgid "Sign in…"
 msgstr "サインイン…"
 
 #: src/components/clio/connected-account-actions.tsx
-#: src/components/clio/obsidian-account-settings.tsx
 #: src/components/clio/settings-data-sources.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Sign out"
 msgstr "サインアウト"
 
@@ -42639,13 +42537,9 @@ msgstr "サインイン"
 msgid "Sign-in cancelled"
 msgstr "サインインがキャンセルされました"
 
-#: src/components/clio/a2ui-source-sign-in.tsx
-msgid "Sign-in code"
-msgstr "サインインコード"
-
-#: src/components/clio/use-storage-sign-in-poll.ts
-msgid "Sign-in could not finish. Try again."
-msgstr "サインインを完了できませんでした。もう一度お試しください。"
+#: src/components/clio/settings-data-sources.tsx
+msgid "Sign-in expired. Sign in again."
+msgstr "サインインの有効期限が切れました。もう一度サインインしてください。"
 
 #: src/components/clio/provider-actions.ts
 msgid "Sign-in failed."
@@ -42927,6 +42821,7 @@ msgid "Signed in as {account_name}"
 msgstr "{account_name}としてサインイン中"
 
 #: src/components/clio/connected-source-form.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Signed in as {account}"
 msgstr "{account}としてサインイン済み"
 
@@ -42942,15 +42837,12 @@ msgstr "{account} として GitHub にサインインしています。"
 msgid "Signed in to GitHub."
 msgstr "GitHub にサインインしています。"
 
-#: src/components/clio/obsidian-account-settings.tsx
-msgid "Signed in to Obsidian, client {version}"
-msgstr "Obsidianにサインイン済み、クライアント{version}"
-
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Signed JSON envelope served by {agent} Hub to enrolled seats."
 msgstr "{agent} Hub から登録シートへ配信される署名付き JSON エンベロープ。"
 
 #: src/components/clio/settings-data-sources.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Signed out"
 msgstr "サインアウトしました"
 
@@ -42959,12 +42851,13 @@ msgid "Signed out and revoked saved access."
 msgstr "サインアウトし、保存済みのアクセスを取り消しました。"
 
 #: src/components/clio/a2ui-connect-card.tsx
-#: src/components/clio/obsidian-account-settings.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Signing in…"
 msgstr "サインイン中…"
 
 #: src/components/clio/connected-account-actions.tsx
 #: src/components/clio/settings-data-sources.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Signing out…"
 msgstr "サインアウト中…"
 
@@ -43395,10 +43288,6 @@ msgstr "{file}のソース"
 msgid "Source of {name}"
 msgstr "{name}のソース"
 
-#: src/components/clio/connected-source-auth.tsx
-msgid "Source sign in"
-msgstr "ソースへのサインイン"
-
 #: src/components/clio/globus-receiving-storage.tsx
 msgid "Source storage: {storage_root}"
 msgstr "ソースのストレージ：{storage_root}"
@@ -43671,10 +43560,6 @@ msgstr "新しく起動"
 msgid "Start a separate remote agent"
 msgstr "別のリモートエージェントを開始"
 
-#: src/components/clio/connected-source-auth.tsx
-msgid "Start again"
-msgstr "最初からやり直す"
-
 #: src/components/clio/managed-services.tsx
 msgid "Start completed. View logs for the server output."
 msgstr "開始が完了しました。サーバーの出力はログで確認できます。"
@@ -43712,6 +43597,7 @@ msgid "Start of log"
 msgstr "ログの先頭"
 
 #: src/components/clio/provider-auth-panel.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Start over"
 msgstr "最初からやり直す"
 
@@ -43863,6 +43749,10 @@ msgstr "サーバーを起動中"
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Starting setup…"
 msgstr "セットアップを開始中…"
+
+#: src/components/clio/unified-auth-control.tsx
+msgid "Starting sign-in…"
+msgstr "サインインを開始しています…"
 
 #: src/components/clio/local-startup-steps.tsx
 msgid "Starting the local service"
@@ -50017,10 +49907,6 @@ msgstr "2つの地点に対応が必要です"
 msgid "Two stations have incomplete observations. Confirm their records before publishing."
 msgstr "2つの観測点で観測データが不完全です。公開する前に記録を確認してください。"
 
-#: src/components/clio/obsidian-account-settings.tsx
-msgid "Two-factor code <0>(if enabled)</0>"
-msgstr "2要素認証コード<0>（有効な場合）</0>"
-
 #: src/components/clio/workbench-list-column.tsx
 msgid "Type"
 msgstr "種類"
@@ -52052,10 +51938,6 @@ msgstr "承認待ち"
 msgid "Waiting for approval"
 msgstr "承認待ち"
 
-#: src/components/clio/connected-source-auth.tsx
-msgid "Waiting for browser sign-in…"
-msgstr "ブラウザーでのサインインを待っています…"
-
 #: src/components/clio/workspace-resource-derivatives.tsx
 msgid "Waiting for converter activity."
 msgstr "コンバーターのアクティビティを待機中です。"
@@ -52152,14 +52034,6 @@ msgstr "あなたの対応待ち"
 #: src/routes/runs-page-copy.tsx
 msgid "Waiting for you"
 msgstr "あなたの対応待ち"
-
-#: src/components/clio/github-source-auth.tsx
-msgid "Waiting for you to approve on GitHub…"
-msgstr "GitHubでの承認を待っています…"
-
-#: src/components/clio/ndp-device-auth.tsx
-msgid "Waiting for you to approve on NDP…"
-msgstr "NDPでの承認を待っています…"
 
 #: src/components/clio/provider-actions.ts
 msgid "Waiting for you to log in…"
@@ -53722,9 +53596,9 @@ msgstr "あなたの設定"
 msgid "Your setup"
 msgstr "あなたの構成"
 
-#: src/components/clio/connected-source-auth.tsx
-msgid "Your sign-in is saved on this {agent} and can be used in any of your workspaces. Your password and sign-in codes are never added to a conversation."
-msgstr "サインイン情報はこの{agent}に保存され、どのワークスペースでも使用できます。パスワードやサインインコードが会話に追加されることはありません。"
+#: src/components/clio/unified-auth-control.tsx
+msgid "Your sign-in expired. Sign in again to continue."
+msgstr "サインインの有効期限が切れました。続行するにはもう一度サインインしてください。"
 
 #: src/routes/mcp-oauth-return.tsx
 msgid "Your sign-in return was sent to the window that opened it. {agent} will check the connection there."

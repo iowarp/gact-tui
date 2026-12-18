@@ -24,6 +24,8 @@ export type ClioQueryNamespace =
   | 'artifact-text-probe'
   | 'auth-grants'
   | 'auth-posture'
+  | 'unified-auth-subject'
+  | 'unified-auth-subjects'
   | 'capabilities'
   | 'source-build-comparison'
   | 'commands'

@@ -1,13 +1,12 @@
-import { useId, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { connectionScope } from '@/lib/connection-scope';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Field, FieldLabel } from '@/components/ui/field';
 import { ExternalLink } from '@/components/ui/external-link';
 import { vocab } from '@/lib/brand-vocabulary';
+import { UnifiedAuthControl } from './unified-auth-control';
+import { SignInErrorAlert } from './sign-in-error-alert';
 import { t, ph } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 
@@ -20,7 +19,6 @@ export function ObsidianAccountSettings() {
 }
 
 function ObsidianAccountForm() {
-  const id = useId();
   const repository = useRepository();
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);
@@ -29,35 +27,14 @@ function ObsidianAccountForm() {
   const status = useQuery({
     queryKey: key,
     queryFn: ({ signal }) => repository.obsidianStatus(signal),
-    refetchInterval: (query) => (query.state.data?.state === 'installing' ? 1000 : 15000),
+    refetchInterval: (query) => (query.state.data?.state === 'installing' ? 1000 : false),
     retry: false,
   });
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [mfa, setMfa] = useState('');
   const install = useMutation({
     mutationFn: () => repository.installObsidian(),
     onSuccess: (data) => client.setQueryData(key, data),
   });
-  const login = useMutation({
-    mutationFn: () => repository.signInObsidian({ email, password, mfa }),
-    onSettled: () => {
-      setPassword('');
-      setMfa('');
-    },
-    onSuccess: (data) => {
-      client.setQueryData(key, data);
-      void client.invalidateQueries({ queryKey: ['obsidian-vaults', scope] });
-    },
-  });
-  const logout = useMutation({
-    mutationFn: () => repository.signOutObsidian(),
-    onSuccess: (data) => {
-      client.setQueryData(key, data);
-      void client.invalidateQueries({ queryKey: ['obsidian-vaults', scope] });
-    },
-  });
-  const error = status.error || install.error || login.error || logout.error;
+  const error = status.error || install.error;
   return (
     <section className="grid gap-4" aria-label={t`Obsidian Sync account`}>
       <p className="text-sm text-muted-foreground">
@@ -92,77 +69,28 @@ function ObsidianAccountForm() {
                 : t`Install Sync client`}
           </Button>
         </div>
-      ) : status.data?.authenticated ? (
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-sm">{t`Signed in to Obsidian, client ${ph({ version: status.data.version })}`}</p>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={logout.isPending}
-            onClick={() => logout.mutate()}
-          >
-            {t`Sign out`}
-          </Button>
-        </div>
       ) : status.data?.installed ? (
-        <form
-          className="grid gap-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            login.mutate();
-          }}
-        >
+        <div className="grid gap-2">
           <p className="text-xs text-muted-foreground">
             {t`Client ${ph({ version: status.data.version })} is managed by ${agent}.`}
           </p>
-          <Field>
-            <FieldLabel htmlFor={`${id}-email`}>{t`Obsidian account email`}</FieldLabel>
-            <Input
-              id={`${id}-email`}
-              type="email"
-              autoComplete="username"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              disabled={login.isPending}
-            />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor={`${id}-password`}>{t`Account password`}</FieldLabel>
-            <Input
-              id={`${id}-password`}
-              type="password"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              disabled={login.isPending}
-            />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor={`${id}-mfa`}>
-              <Trans>
-                Two-factor code <span className="text-muted-foreground">(if enabled)</span>
-              </Trans>
-            </FieldLabel>
-            <Input
-              id={`${id}-mfa`}
-              autoComplete="one-time-code"
-              value={mfa}
-              onChange={(event) => setMfa(event.target.value)}
-              disabled={login.isPending}
-            />
-          </Field>
-          <Button type="submit" className="w-fit" disabled={login.isPending}>
-            {login.isPending ? t`Signing in…` : t`Sign in to Obsidian`}
-          </Button>
-        </form>
+          <UnifiedAuthControl
+            fallbackLabel="Obsidian Sync"
+            onReady={() => {
+              void client.invalidateQueries({ queryKey: key });
+              void client.invalidateQueries({ queryKey: ['obsidian-vaults', scope] });
+            }}
+            onSignedOut={() => {
+              void client.invalidateQueries({ queryKey: key });
+              void client.invalidateQueries({ queryKey: ['obsidian-vaults', scope] });
+            }}
+            showPostureNotice={false}
+            subjectId="obsidian:sync:default"
+            variant="row"
+          />
+        </div>
       ) : null}
-      {error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {error.message}
-        </p>
-      ) : null}
+      {error ? <SignInErrorAlert error={error} /> : null}
     </section>
   );
 }

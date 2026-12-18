@@ -7,6 +7,7 @@ import type {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef } from 'react';
 import { useRepository } from '@/hooks/use-repository';
+import { useAuthSubject } from '@/hooks/use-auth-subject';
 import {
   clearActiveDeviceSignIn,
   deviceVerificationUrl,
@@ -227,6 +228,9 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
     clearActiveDeviceSignIn(authFlow?.device?.user_code);
     setAuthFlow(undefined);
     setAuthPaste('');
+    setHandshakeResult(undefined);
+    setRefreshResult(undefined);
+    setAuthFailedReason('');
     setAuthStage(`verifying:${name}`);
     const controller = new AbortController();
     verifications.current.add(controller);
@@ -303,8 +307,20 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
       if (!job.running) await settleInstall(job);
     },
   });
+  const unifiedAuth = useAuthSubject(presetId ? `model:${presetId}` : '', {
+    enabled: Boolean(presetId),
+  });
+  const unifiedStage: ProviderActionStage | undefined =
+    unifiedAuth.subject?.state === 'checking'
+      ? 'checking'
+      : unifiedAuth.subject?.state === 'signing_in'
+        ? 'sign-in-waiting'
+        : undefined;
   const stage: ProviderActionStage | undefined =
-    ownedStage ?? sharedAuthStage ?? (installProvider.isPending ? 'installing' : install.stage);
+    ownedStage ??
+    sharedAuthStage ??
+    unifiedStage ??
+    (installProvider.isPending ? 'installing' : install.stage);
   const authenticate = useMutation({
     mutationKey: actionKey('authenticate'),
     mutationFn: async (
@@ -495,11 +511,29 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
     },
   });
   useEffect(() => {
-    if (preset?.is_authenticated && (sharedAuth.flow || sharedAuth.stage)) {
+    const stageInFlight =
+      sharedAuth.stage === 'logging-in' ||
+      sharedAuth.stage === 'checking' ||
+      sharedAuth.stage === 'loading-models' ||
+      Boolean(sharedAuth.stage?.startsWith('verifying:'));
+    const serverChecking = unifiedAuth.subject?.state === 'checking';
+    if (
+      preset?.is_authenticated &&
+      !stageInFlight &&
+      !serverChecking &&
+      (sharedAuth.flow || sharedAuth.stage)
+    ) {
       clearActiveDeviceSignIn(sharedAuth.flow?.device?.user_code);
       clearProviderAuthFlowState(settings.endpoint, presetId);
     }
-  }, [preset?.is_authenticated, presetId, settings.endpoint, sharedAuth.flow, sharedAuth.stage]);
+  }, [
+    preset?.is_authenticated,
+    presetId,
+    settings.endpoint,
+    sharedAuth.flow,
+    sharedAuth.stage,
+    unifiedAuth.subject?.state,
+  ]);
 
   useEffect(() => {
     if (!authFlow?.device) return;
