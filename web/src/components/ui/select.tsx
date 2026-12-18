@@ -127,25 +127,44 @@ function SelectLabel({ className, ...props }: React.ComponentProps<typeof Select
 function SelectItem({
   className,
   children,
+  description,
+  meta,
   ...props
-}: React.ComponentProps<typeof SelectPrimitive.Item>) {
+}: React.ComponentProps<typeof SelectPrimitive.Item> & {
+  description?: React.ReactNode;
+  meta?: React.ReactNode;
+}) {
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "relative flex w-full cursor-default items-center gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        "relative flex w-full cursor-pointer items-start gap-1.5 rounded-md py-1.5 pr-8 pl-2 text-sm outline-hidden select-none hover:bg-accent/60 focus:bg-accent focus:text-accent-foreground data-[state=checked]:bg-accent/50 not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}
     >
-      <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
+      <span className="pointer-events-none absolute top-2 right-2 flex size-4 items-center justify-center text-primary">
         <SelectPrimitive.ItemIndicator>
           <CheckIcon className="pointer-events-none" />
         </SelectPrimitive.ItemIndicator>
       </span>
-      <SelectPrimitive.ItemText className="min-w-0 [overflow-wrap:anywhere]">
-        {children}
-      </SelectPrimitive.ItemText>
+      <span className="grid min-w-0 flex-1 gap-0.5">
+        <span className="flex min-w-0 items-center gap-2">
+          <SelectPrimitive.ItemText className="min-w-0 [overflow-wrap:anywhere]">
+            {children}
+          </SelectPrimitive.ItemText>
+          {meta ? (
+            <span className="shrink-0 rounded-full border border-border bg-muted/60 px-1.5 py-0.5 text-[11px] leading-none text-muted-foreground">
+              {meta}
+            </span>
+          ) : null}
+        </span>
+        {description ? (
+          <span className="min-w-0 text-xs leading-snug text-pretty text-muted-foreground [overflow-wrap:anywhere]">
+            {description}
+          </span>
+        ) : null}
+      </span>
     </SelectPrimitive.Item>
   );
 }

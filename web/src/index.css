@@ -711,6 +711,7 @@
 
 .clio-scrollbar::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
 
 .clio-scrollbar::-webkit-scrollbar-track {

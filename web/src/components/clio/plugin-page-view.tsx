@@ -151,10 +151,13 @@ function seedStoredCatalogs(queryClient: QueryClient, stored: StoredPluginPage):
 export function PluginPageView({
   page,
   keepOpen = false,
+  embedded = false,
 }: {
   page: PluginPage;
   /** When the parent owns the page's lifecycle (e.g. ComputePageView), don't release on unmount. */
   keepOpen?: boolean;
+  /** Hide the outer page title when embedded inside a host page that owns the header. */
+  embedded?: boolean;
 }) {
   const repository = useRepository();
   const queryClient = useQueryClient();
@@ -395,10 +398,16 @@ export function PluginPageView({
       {...tourAnchor('plugin-page')}
     >
       <div className="clio-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
-        <div className="@container mx-auto flex w-full max-w-[960px] min-w-0 flex-col gap-3 px-4 pt-5 pb-8 sm:px-6">
-          <SettingsSectionHeading
-            actions={
-              state?.stored ? (
+        <div
+          className={
+            embedded
+              ? '@container mx-auto flex w-full max-w-[1280px] min-w-0 flex-col gap-3 px-3 pt-4 pb-8 sm:px-6'
+              : '@container mx-auto flex w-full max-w-[960px] min-w-0 flex-col gap-3 px-4 pt-5 pb-8 sm:px-6'
+          }
+        >
+          {embedded ? (
+            state?.stored ? (
+              <div className="flex justify-end">
                 <span
                   className="flex items-center gap-1.5 text-xs text-muted-foreground"
                   data-slot="plugin-page-updating"
@@ -407,10 +416,25 @@ export function PluginPageView({
                   <RingSpinner />
                   {t`Updating`}
                 </span>
-              ) : undefined
-            }
-            title={label}
-          />
+              </div>
+            ) : null
+          ) : (
+            <SettingsSectionHeading
+              actions={
+                state?.stored ? (
+                  <span
+                    className="flex items-center gap-1.5 text-xs text-muted-foreground"
+                    data-slot="plugin-page-updating"
+                    role="status"
+                  >
+                    <RingSpinner />
+                    {t`Updating`}
+                  </span>
+                ) : undefined
+              }
+              title={label}
+            />
+          )}
           {body}
         </div>
       </div>

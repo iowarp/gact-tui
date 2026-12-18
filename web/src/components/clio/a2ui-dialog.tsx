@@ -11,6 +11,7 @@ import { createElement, useCallback, useEffect, useRef, useState, type ReactNode
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { kernelIconGlyph } from '@/lib/a2ui/kernel-icon-map';
 import { fireRawAction, type RawActionContext } from '@/lib/a2ui/raw-action';
 import { useA2uiPageAsks } from '@/lib/a2ui/page-asks';
@@ -23,6 +24,7 @@ import {
 } from './dialog-aside-store';
 import { UnhostedDialogReturnChip } from './dialog-return-chip';
 import { DialogFrame } from './primitives/dialog-frame';
+import { IconButton, NamedTooltip } from './primitives/icon-button';
 import { ShortcutKeys } from './primitives/key-chip';
 import { RingSpinner } from './primitives/ring-spinner';
 import { isBoundToPath } from './selection-state';
@@ -60,14 +62,16 @@ const dialogSchema = z
             id: z.string().min(1),
             title: z.string().min(1),
             icon: z.string().optional(),
+            tooltip: z.string().optional(),
             child: componentId(),
           })
           .strict(),
       )
       .min(1)
-      .max(6)
+      .max(8)
       .optional(),
     activeTab: CommonSchemas.DynamicString.optional(),
+    onTabChange: CommonSchemas.Action.optional(),
     rail: z
       .object({
         steps: z.array(z.string().min(1)).min(2).max(6),
@@ -81,11 +85,18 @@ const dialogSchema = z
         tone: z.enum(['neutral', 'positive', 'warning', 'negative', 'busy']),
         text: z.string().min(1),
         detail: z.string().optional(),
-        action: footerAction.optional(),
+        action: footerAction
+          .extend({
+            icon: z.string().optional(),
+            tooltip: z.string().optional(),
+          })
+          .strict()
+          .optional(),
       })
       .strict()
       .optional(),
     test: footerAction.extend({ keyboard: z.string().optional() }).strict().optional(),
+    back: footerAction.optional(),
     cancel: z
       .object({ label: z.string().min(1), action: CommonSchemas.Action.optional() })
       .strict()
@@ -94,6 +105,8 @@ const dialogSchema = z
       .extend({ tone: z.enum(['default', 'destructive']).optional() })
       .strict()
       .optional(),
+    footerNote: z.string().optional(),
+    alert: z.boolean().optional(),
     onClose: CommonSchemas.Action.optional(),
     // `wide`: a dialog that walks through steps and lists (an add flow) gets more room both ways.
     width: z.enum(['narrow', 'default', 'wide']).optional(),
@@ -113,7 +126,9 @@ type Status = NonNullable<Props['status']>;
 interface RawDialog {
   open?: unknown;
   activeTab?: unknown;
+  onTabChange?: unknown;
   test?: { action?: unknown };
+  back?: { action?: unknown };
   cancel?: { action?: unknown };
   confirm?: { action?: unknown };
   status?: { action?: { action?: unknown } };
@@ -181,16 +196,37 @@ function StatusLine({ status, onAction }: { status: Status; onAction?: () => voi
         ) : null}
       </span>
       {status.action ? (
-        <Button
-          className="shrink-0"
-          disabled={status.action.enabled === false || !onAction}
-          onClick={onAction}
-          size="xs"
-          type="button"
-          variant="outline"
-        >
-          {status.action.label}
-        </Button>
+        (() => {
+          const actionGlyph = status.action.icon ? kernelIconGlyph(status.action.icon) : undefined;
+          if (actionGlyph) {
+            return (
+              <TooltipProvider disableHoverableContent>
+                <IconButton
+                  className="size-8 shrink-0 cursor-pointer border border-border/70 hover:bg-hover hover:text-foreground"
+                  disabled={status.action.enabled === false || !onAction}
+                  icon={createElement(actionGlyph, { className: 'size-3.5' })}
+                  label={status.action.tooltip || status.action.label}
+                  onClick={onAction}
+                  size="default"
+                  type="button"
+                  variant="ghost"
+                />
+              </TooltipProvider>
+            );
+          }
+          return (
+            <Button
+              className="shrink-0 cursor-pointer"
+              disabled={status.action.enabled === false || !onAction}
+              onClick={onAction}
+              size="xs"
+              type="button"
+              variant="outline"
+            >
+              {status.action.label}
+            </Button>
+          );
+        })()
       ) : null}
     </div>
   );
@@ -245,7 +281,7 @@ export function ClioDialog({
           detail: openFailure || undefined,
         }
       : props.status;
-  const [busy, setBusy] = useState<'test' | 'confirm' | 'cancel' | undefined>();
+  const [busy, setBusy] = useState<'test' | 'confirm' | 'cancel' | 'back' | undefined>();
   const [closing, setClosing] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [prevOpen, setPrevOpen] = useState(open);
@@ -264,7 +300,7 @@ export function ClioDialog({
     if (!open && !closing) sentCloseRef.current = undefined;
   }, [open, closing]);
   const press = useCallback(
-    (which: 'test' | 'confirm' | 'cancel', action: unknown) => {
+    (which: 'test' | 'confirm' | 'cancel' | 'back', action: unknown) => {
       if (!action || closingRef.current) return;
       setBusy(which);
       void fireRawAction(context, action).finally(() =>
@@ -316,6 +352,7 @@ export function ClioDialog({
   const chooseTab = (id: string) => {
     if (bound) props.setActiveTab?.(id);
     else setLocalTab(id);
+    if (raw.onTabChange) void fireRawAction(context, raw.onTabChange, { tab: id, value: id });
   };
   const railShown =
     props.rail && (!props.rail.tabs || !tabs || props.rail.tabs.includes(activeTab ?? ''));
@@ -407,31 +444,48 @@ export function ClioDialog({
     </Button>
   ) : undefined;
 
-  const backAction = raw.cancel?.action;
+  const backAction = raw.back?.action ?? raw.cancel?.action;
+  const hasExplicitBack = Boolean(props.back && raw.back?.action);
+  const footerStart = testButton ?? (
+    props.footerNote ? (
+      <span className="min-w-0 truncate text-xs text-muted-foreground">{props.footerNote}</span>
+    ) : undefined
+  );
   const body = tabs ? (
-    <Tabs onValueChange={chooseTab} value={activeTab}>
-      <TabsList
-        className="no-scrollbar h-9 w-full shrink-0 justify-start gap-0 overflow-x-auto overflow-y-hidden rounded-none border-b px-0 py-0 group-data-horizontal/tabs:h-9"
-        variant="line"
-      >
+    <TooltipProvider disableHoverableContent>
+      <Tabs onValueChange={chooseTab} value={activeTab}>
+        <TabsList
+          className="clio-scrollbar h-9 w-full shrink-0 flex-nowrap justify-start gap-0 overflow-x-auto overflow-y-hidden rounded-none border-b px-0 py-0 group-data-horizontal/tabs:h-9"
+          variant="line"
+        >
+          {tabs.map((tab) => {
+            const trigger = (
+              <TabsTrigger
+                className="group/tab h-8 flex-none cursor-pointer gap-1.5 whitespace-nowrap px-2.5 text-menu hover:text-foreground"
+                key={tab.id}
+                value={tab.id}
+              >
+                <TabTitle icon={tab.icon} iconsOnly={props.width === 'narrow'} title={tab.title} />
+              </TabsTrigger>
+            );
+            const tip = tab.tooltip ?? (props.width === 'narrow' ? tab.title : undefined);
+            return tip ? (
+              <NamedTooltip key={tab.id} label={tip}>
+                {trigger}
+              </NamedTooltip>
+            ) : (
+              trigger
+            );
+          })}
+        </TabsList>
+        {railShown ? <StepRail step={props.rail!.step} steps={props.rail!.steps} /> : null}
         {tabs.map((tab) => (
-          <TabsTrigger
-            className="group/tab h-8 flex-none gap-1.5 px-2.5 text-menu"
-            key={tab.id}
-            data-hint={tab.title}
-            value={tab.id}
-          >
-            <TabTitle icon={tab.icon} iconsOnly={props.width === 'narrow'} title={tab.title} />
-          </TabsTrigger>
+          <TabsContent className="grid min-w-0 gap-3 pt-1" key={tab.id} value={tab.id}>
+            {buildChild(tab.child)}
+          </TabsContent>
         ))}
-      </TabsList>
-      {railShown ? <StepRail step={props.rail!.step} steps={props.rail!.steps} /> : null}
-      {tabs.map((tab) => (
-        <TabsContent className="grid min-w-0 gap-3 pt-1" key={tab.id} value={tab.id}>
-          {buildChild(tab.child)}
-        </TabsContent>
-      ))}
-    </Tabs>
+      </Tabs>
+    </TooltipProvider>
   ) : (
     <div className="grid min-w-0 gap-3">
       {railShown ? <StepRail step={props.rail!.step} steps={props.rail!.steps} /> : null}
@@ -455,8 +509,9 @@ export function ClioDialog({
         </span>
       ) : null}
       <DialogFrame
+        alert={props.alert ?? props.confirm?.tone === 'destructive'}
         bodyInset="edge"
-        cancelLabel={backAction ? null : props.cancel?.label}
+        cancelLabel={hasExplicitBack ? props.cancel?.label : backAction ? null : props.cancel?.label}
         className={cn(
           '@container/dialog',
           props.width === 'narrow' && 'w-[clamp(320px,30vw,440px)]',
@@ -473,15 +528,26 @@ export function ClioDialog({
             : undefined
         }
         description={props.description}
-        footerStart={testButton}
+        footerStart={footerStart}
         narrow={tabs ? 'window' : 'sheet'}
         onOpenChange={(next) => {
           if (!next) close();
         }}
         open={shown}
         secondary={
-          backAction && props.cancel ? (
+          hasExplicitBack && props.back ? (
             <Button
+              className="cursor-pointer"
+              disabled={props.back.enabled === false || busy === 'back' || closing}
+              onClick={() => press('back', raw.back?.action)}
+              type="button"
+              variant="outline"
+            >
+              {props.back.label}
+            </Button>
+          ) : backAction && props.cancel ? (
+            <Button
+              className="cursor-pointer"
               disabled={busy === 'cancel' || closing}
               onClick={() => press('cancel', backAction)}
               type="button"
