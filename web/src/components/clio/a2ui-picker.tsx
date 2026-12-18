@@ -441,6 +441,49 @@ function TableGroup({
   );
 }
 
+type PickerItem = z.infer<typeof pickerItem>;
+type PickerColumn = z.infer<typeof pickerColumn>;
+type PickerTrackKind = 'wide' | 'narrow' | 'medium';
+
+const WRAPPING_COLUMN_IDS = new Set([
+  'address',
+  'host',
+  'hostname',
+  'endpoint',
+  'url',
+  'path',
+  'description',
+  'summary',
+  'notes',
+]);
+
+function classifyTableColumn(column: PickerColumn, items: readonly PickerItem[]): PickerTrackKind {
+  if (WRAPPING_COLUMN_IDS.has(column.id.toLowerCase())) return 'wide';
+  let maxLen = 0;
+  let hasSpaces = false;
+  for (const item of items) {
+    const raw = item.cells?.[column.id]?.trim() ?? '';
+    if (raw.length > maxLen) maxLen = raw.length;
+    if (raw.includes(' ')) hasSpaces = true;
+  }
+  if (maxLen > 24 || (hasSpaces && maxLen > 16)) return 'wide';
+  if (maxLen <= 8) return 'narrow';
+  return 'medium';
+}
+
+function narrowTrackRem(column: PickerColumn, items: readonly PickerItem[]): number {
+  let maxChars = column.title.length;
+  for (const item of items) {
+    const len = (item.cells?.[column.id]?.trim() ?? '').length;
+    if (len > maxChars) maxChars = len;
+  }
+  return Math.min(6.25, Math.max(4.25, Math.round((maxChars * 0.4 + 1.35) * 20) / 20));
+}
+
+function actionTrackRem(label: string): number {
+  return Math.min(7, Math.max(4.75, Math.round((label.length * 0.48 + 1.85) * 20) / 20));
+}
+
 function PickerTable({
   props,
   labelId,
@@ -460,13 +503,39 @@ function PickerTable({
   });
   const columns = useMemo(() => props.columns ?? [], [props.columns]);
   const facetColumns = useMemo(() => columns.filter((column) => column.filter), [columns]);
+  const columnKinds = useMemo(
+    () =>
+      columns.map((column) => ({
+        column,
+        kind: classifyTableColumn(column, props.items),
+      })),
+    [columns, props.items],
+  );
   const tableColumns = useMemo<ClioDataColumn[]>(
     () => [
-      { key: TITLE_COLUMN, label: t`Name`, size: 150 },
-      ...columns.map((column) => ({ key: column.id, label: column.title, size: 120 })),
+      { key: TITLE_COLUMN, label: t`Name`, size: 120 },
+      ...columnKinds.map(({ column, kind }) => ({
+        key: column.id,
+        label: column.title,
+        size: kind === 'wide' ? 180 : kind === 'narrow' ? 80 : 110,
+      })),
     ],
-    [columns],
+    [columnKinds],
   );
+  const gridTemplateColumns = useMemo(() => {
+    const tracks: string[] = [
+      'minmax(0, 1.15fr)',
+      ...columnKinds.map(({ column, kind }) => {
+        if (kind === 'wide') return 'minmax(0, 2fr)';
+        if (kind === 'narrow') return `${narrowTrackRem(column, props.items)}rem`;
+        return 'minmax(0, 1.05fr)';
+      }),
+    ];
+    if (props.rowActionLabel) {
+      tracks.push(`${actionTrackRem(props.rowActionLabel)}rem`);
+    }
+    return tracks.join(' ');
+  }, [columnKinds, props.items, props.rowActionLabel]);
   const filtering = Boolean(query.trim()) || Object.values(facets).some(Boolean);
   const filterKey = JSON.stringify([query.trim(), facets]);
   const opened = toggled.key === filterKey ? toggled.open : {};
@@ -571,44 +640,60 @@ function PickerTable({
               <div className="min-w-0" data-slot="picker-table">
                 {props.rowActionLabel ? (
                   <div className="min-w-0 overflow-x-auto rounded-lg border border-border bg-background">
-                    <table className="w-full border-collapse text-left text-sm">
-                      <thead>
-                        <tr className="border-b border-border bg-muted/40 text-xs font-medium text-muted-foreground">
-                          <th className="px-2.5 py-2 font-medium">{t`Name`}</th>
-                          {columns.map((column) => (
-                            <th className="px-2.5 py-2 font-medium" key={column.id}>
-                              {column.title}
+                    <table className="block w-full min-w-[30rem] text-left text-sm">
+                      <thead className="block">
+                        <tr
+                          className="grid items-center border-b border-border bg-muted/40 text-xs font-medium text-muted-foreground"
+                          style={{ gridTemplateColumns }}
+                        >
+                          <th className="min-w-0 py-2 pr-2 pl-3 font-medium">
+                            <span className="block truncate">{t`Name`}</span>
+                          </th>
+                          {columnKinds.map(({ column }) => (
+                            <th className="min-w-0 px-2 py-2 font-medium" key={column.id}>
+                              <span className="block truncate">{column.title}</span>
                             </th>
                           ))}
-                          <th className="w-px px-2.5 py-2 text-right font-medium">
+                          <th className="min-w-0 py-2 pr-3 pl-1.5 text-right font-medium">
                             <span className="sr-only">{t`Action`}</span>
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-border/70">
+                      <tbody className="block divide-y divide-border/70">
                         {section.items.map((item) => {
                           const isSelected = item.value === props.value;
                           return (
                             <tr
                               className={cn(
-                                'cursor-pointer hover:bg-hover/60',
+                                'grid cursor-pointer items-center hover:bg-hover/60',
                                 isSelected && 'bg-accent/50',
                               )}
                               key={item.value}
                               onClick={() => pick(item.value)}
+                              style={{ gridTemplateColumns }}
                             >
-                              <td className="px-2.5 py-2 font-medium break-words text-foreground">
-                                {item.title}
+                              <td className="min-w-0 py-2 pr-2 pl-3 font-medium text-foreground">
+                                <span className="block truncate">{item.title}</span>
                               </td>
-                              {columns.map((column) => (
-                                <td
-                                  className="px-2.5 py-2 break-words text-muted-foreground"
-                                  key={column.id}
-                                >
-                                  {item.cells?.[column.id] ?? '—'}
-                                </td>
-                              ))}
-                              <td className="px-2.5 py-2 text-right">
+                              {columnKinds.map(({ column, kind }) => {
+                                const text = item.cells?.[column.id] ?? '—';
+                                return (
+                                  <td
+                                    className={cn(
+                                      'min-w-0 px-2 py-2 text-muted-foreground',
+                                      kind === 'wide' && 'break-words [overflow-wrap:anywhere]',
+                                    )}
+                                    key={column.id}
+                                  >
+                                    {kind === 'wide' ? (
+                                      text
+                                    ) : (
+                                      <span className="block truncate">{text}</span>
+                                    )}
+                                  </td>
+                                );
+                              })}
+                              <td className="min-w-0 py-2 pr-3 pl-1.5 text-right">
                                 <Button
                                   className="cursor-pointer whitespace-nowrap"
                                   onClick={(event) => {
