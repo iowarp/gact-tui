@@ -266,10 +266,10 @@ export function flowCallStatus(status: string, outcome?: string, stall?: string)
       };
     case 'rejected':
       return {
-        value: 'failed',
-        label: t`Failed`,
-        word: t({ message: 'failed', context: 'flow step state' }),
-        tone: 'failed',
+        value: 'waiting_user',
+        label: t`Open issues`,
+        word: t({ message: 'open issues', context: 'flow step state' }),
+        tone: 'partial',
       };
     case 'output_rejected':
       return {
@@ -1423,14 +1423,25 @@ export function parseDelegatedInput(rawText: string): { text: string; raw: unkno
     }
   }
 
-  const fenced = /^Input:\r?\n```json\r?\n([\s\S]*)\r?\n```$/u.exec(body);
-  if (fenced) {
-    try {
-      const parsed: unknown = JSON.parse(fenced[1]);
-      const readable = extractReadablePayload(parsed);
-      return { text: readable.text, raw: parsed };
-    } catch {
-      // Fall through to plain prose if malformed.
+  const fencedStart = /^Input:\r?\n```json\r?\n/u.exec(body);
+  if (fencedStart) {
+    const start = fencedStart[0].length;
+    const fenceRe = /\r?\n```(?=\r?\n|$)/gu;
+    fenceRe.lastIndex = start;
+    const candidates: number[] = [];
+    let match = fenceRe.exec(body);
+    while (match !== null) {
+      candidates.push(match.index);
+      match = fenceRe.exec(body);
+    }
+    for (let i = candidates.length - 1; i >= 0; i -= 1) {
+      try {
+        const parsed: unknown = JSON.parse(body.slice(start, candidates[i]));
+        const readable = extractReadablePayload(parsed);
+        return { text: readable.text, raw: parsed };
+      } catch {
+        // Try an earlier closing fence if trailing evidence also contains fences.
+      }
     }
   }
 

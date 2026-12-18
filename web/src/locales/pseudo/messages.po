@@ -13318,6 +13318,10 @@ msgstr ""
 msgid "Completed todos"
 msgstr ""
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Completed without additional notes."
+msgstr ""
+
 #: src/components/clio/async-task-list.tsx
 msgid "Completed work"
 msgstr ""
@@ -17001,6 +17005,7 @@ msgstr ""
 
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-run-parts.tsx
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/mcp-server-preparation.tsx
 #: src/components/clio/policy-payload-preview.tsx
@@ -31455,6 +31460,15 @@ msgstr ""
 msgid "Open issue"
 msgstr ""
 
+#: src/components/clio/flow-run-presentation.ts
+msgctxt "flow step state"
+msgid "open issues"
+msgstr ""
+
+#: src/components/clio/flow-run-presentation.ts
+msgid "Open issues"
+msgstr ""
+
 #: src/components/clio/resource-states.tsx
 msgid "Open it in another app."
 msgstr ""
@@ -31559,6 +31573,10 @@ msgstr ""
 
 #: src/components/clio/settings-context-history.tsx
 msgid "Open retained summary in conversation"
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Open review notes"
 msgstr ""
 
 #: src/components/clio/job-card.tsx
@@ -46936,6 +46954,14 @@ msgstr ""
 msgid "The retry didn’t install them."
 msgstr ""
 
+#: src/components/clio/flow-step-details.tsx
+msgid "The reviewer raised open points on the final draft, which were included with the report:"
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "The reviewer raised open points on the final draft, which were included with the report."
+msgstr ""
+
 #: src/components/clio/ssh-host-picker.tsx
 msgid "The route could not be saved"
 msgstr ""
@@ -48780,6 +48806,10 @@ msgstr ""
 
 #: src/lib/composer-reference-navigation.ts
 msgid "This source points at {uri}, which is not a workspace resource or a web address."
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "This step could not finish, and no error detail was recorded."
 msgstr ""
 
 #: src/components/clio/deploy-progress-model.ts
@@ -52264,6 +52294,10 @@ msgstr ""
 
 #: src/components/clio/whats-new-dialog.tsx
 msgid "What changed in your update."
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "What failed"
 msgstr ""
 
 #: src/components/clio/flow-step-details.tsx

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import type { FlowPresentation } from '@/hooks/use-flow-presentation';
 import { cn } from '@/lib/utils';
 import { FlowDiagram } from './flow-diagram';
+import { layoutParents } from './flow-diagram-source';
 import { flowPresentationPicks } from './flow-presentation-picks';
 import type { FlowPick } from './flow-railroad';
 import type { FlowQuestion } from './flow-run-edits';
@@ -25,11 +26,11 @@ interface StageItem {
 
 const VERTICAL_NODE_TONE: Record<FlowTone, string> = {
   done: 'border-status-supported-foreground/30 bg-status-supported text-status-supported-foreground',
-  partial: 'border-warning-foreground/35 bg-warning text-warning-foreground',
-  blocked: 'border-warning-foreground/45 bg-warning text-warning-foreground',
+  partial: 'border-warning/50 bg-warning/15 text-warning-foreground',
+  blocked: 'border-warning/60 bg-warning/15 text-warning-foreground',
   running: 'border-status-running-foreground/40 bg-status-running text-status-running-foreground',
   waiting: 'border-border bg-muted/40 text-muted-foreground',
-  proposed: 'border-warning-foreground/35 bg-warning text-warning-foreground',
+  proposed: 'border-dashed border-warning/50 bg-warning/10 text-warning-foreground',
   failed: 'border-status-refuted-foreground/40 bg-status-refuted text-status-refuted-foreground',
   cancelled: 'border-border bg-muted/40 text-muted-foreground line-through',
   unknown: 'border-border/60 bg-muted/25 text-muted-foreground',
@@ -43,23 +44,21 @@ function buildVerticalStages(
   const { steps, members, closing, verdict } = presentation;
 
   if (steps.length > 0) {
-    const byId = new Map(steps.map((step) => [step.id, step]));
+    const parents = layoutParents(steps);
     const depth = new Map<string, number>();
     const computeDepth = (id: string, visiting = new Set<string>()): number => {
       const cached = depth.get(id);
       if (cached !== undefined) return cached;
       if (visiting.has(id)) return 0;
       visiting.add(id);
-      const step = byId.get(id);
-      if (!step || step.after.length === 0) {
+      const stepParents = parents.get(id) ?? [];
+      if (stepParents.length === 0) {
         depth.set(id, 0);
         return 0;
       }
       let maxParent = -1;
-      for (const parent of step.after) {
-        if (byId.has(parent)) {
-          maxParent = Math.max(maxParent, computeDepth(parent, visiting));
-        }
+      for (const parent of stepParents) {
+        maxParent = Math.max(maxParent, computeDepth(parent, visiting));
       }
       const d = maxParent + 1;
       depth.set(id, d);
@@ -320,6 +319,23 @@ export function FlowTrack({
       {picks.size > 0 ? (
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
           <FlowLegend
+            toneWords={(() => {
+              const map = new Map<FlowTone, string>();
+              if (railroad) {
+                for (const mark of railroad.marks) {
+                  if (!mark.muted && mark.stateWord && !map.has(mark.tone)) {
+                    map.set(mark.tone, mark.stateWord);
+                  }
+                }
+              } else {
+                for (const step of steps) {
+                  if (!step.muted && !map.has(step.status.tone)) {
+                    map.set(step.status.tone, step.status.word);
+                  }
+                }
+              }
+              return map;
+            })()}
             tones={
               railroad
                 ? railroad.marks.filter((mark) => !mark.muted).map((mark) => mark.tone)

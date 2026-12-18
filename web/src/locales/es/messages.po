@@ -13326,6 +13326,10 @@ msgstr "Ejecuciones completadas: {fire_count}"
 msgid "Completed todos"
 msgstr "Pendientes completados"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Completed without additional notes."
+msgstr "Completado sin notas adicionales."
+
 #: src/components/clio/async-task-list.tsx
 msgid "Completed work"
 msgstr "Trabajo completado"
@@ -17009,6 +17013,7 @@ msgstr "Detalle"
 
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-run-parts.tsx
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/mcp-server-preparation.tsx
 #: src/components/clio/policy-payload-preview.tsx
@@ -31472,6 +31477,15 @@ msgstr "Abrir la superficie interactiva a pantalla completa"
 msgid "Open issue"
 msgstr "Abrir incidencia"
 
+#: src/components/clio/flow-run-presentation.ts
+msgctxt "flow step state"
+msgid "open issues"
+msgstr "puntos pendientes"
+
+#: src/components/clio/flow-run-presentation.ts
+msgid "Open issues"
+msgstr "Puntos pendientes"
+
 #: src/components/clio/resource-states.tsx
 msgid "Open it in another app."
 msgstr "Ábrelo en otra aplicación."
@@ -31577,6 +31591,10 @@ msgstr "Abrir repositorio"
 #: src/components/clio/settings-context-history.tsx
 msgid "Open retained summary in conversation"
 msgstr "Abrir el resumen conservado en la conversación"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Open review notes"
+msgstr "Notas de revisión pendientes"
 
 #: src/components/clio/job-card.tsx
 #: src/components/clio/tool-compact-row.tsx
@@ -46954,6 +46972,14 @@ msgstr "No se pudo reintentar: {reason}"
 msgid "The retry didn’t install them."
 msgstr "El reintento no los instaló."
 
+#: src/components/clio/flow-step-details.tsx
+msgid "The reviewer raised open points on the final draft, which were included with the report:"
+msgstr "El revisor señaló puntos pendientes en el borrador final, que se incluyeron en el informe:"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "The reviewer raised open points on the final draft, which were included with the report."
+msgstr "El revisor señaló puntos pendientes en el borrador final, que se incluyeron en el informe."
+
 #: src/components/clio/ssh-host-picker.tsx
 msgid "The route could not be saved"
 msgstr "No se pudo guardar la ruta"
@@ -48799,6 +48825,10 @@ msgstr "Esta fuente no nombra ningún recurso del espacio de trabajo ni ninguna 
 #: src/lib/composer-reference-navigation.ts
 msgid "This source points at {uri}, which is not a workspace resource or a web address."
 msgstr "Esta fuente apunta a {uri}, que no es un recurso del espacio de trabajo ni una dirección web."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "This step could not finish, and no error detail was recorded."
+msgstr "Este paso no pudo completarse y no se registró ningún detalle del error."
 
 #: src/components/clio/deploy-progress-model.ts
 msgid "This step failed."
@@ -52283,6 +52313,10 @@ msgstr "Lo que recibe una conversación nueva en este espacio de trabajo: los se
 #: src/components/clio/whats-new-dialog.tsx
 msgid "What changed in your update."
 msgstr "Qué cambió en tu actualización."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "What failed"
+msgstr "Qué falló"
 
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/machines/machine-report-view.tsx

@@ -13326,6 +13326,10 @@ msgstr "完了した実行: {fire_count}"
 msgid "Completed todos"
 msgstr "完了したToDo"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Completed without additional notes."
+msgstr "追加のメモなしで完了しました。"
+
 #: src/components/clio/async-task-list.tsx
 msgid "Completed work"
 msgstr "完了した作業"
@@ -17009,6 +17013,7 @@ msgstr "詳細"
 
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-run-parts.tsx
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/mcp-server-preparation.tsx
 #: src/components/clio/policy-payload-preview.tsx
@@ -31472,6 +31477,15 @@ msgstr "インタラクティブサーフェスを全画面で開く"
 msgid "Open issue"
 msgstr "Issue を作成"
 
+#: src/components/clio/flow-run-presentation.ts
+msgctxt "flow step state"
+msgid "open issues"
+msgstr "未解決の指摘"
+
+#: src/components/clio/flow-run-presentation.ts
+msgid "Open issues"
+msgstr "未解決の指摘"
+
 #: src/components/clio/resource-states.tsx
 msgid "Open it in another app."
 msgstr "別のアプリで開いてください。"
@@ -31577,6 +31591,10 @@ msgstr "リポジトリを開く"
 #: src/components/clio/settings-context-history.tsx
 msgid "Open retained summary in conversation"
 msgstr "保持された要約を会話で開く"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Open review notes"
+msgstr "未解決のレビューメモ"
 
 #: src/components/clio/job-card.tsx
 #: src/components/clio/tool-compact-row.tsx
@@ -46954,6 +46972,14 @@ msgstr "再試行できませんでした: {reason}"
 msgid "The retry didn’t install them."
 msgstr "再試行してもインストールされませんでした。"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "The reviewer raised open points on the final draft, which were included with the report:"
+msgstr "レビュアーが最終稿に未解決の指摘を残しており、レポートに含まれています:"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "The reviewer raised open points on the final draft, which were included with the report."
+msgstr "レビュアーが最終稿に未解決の指摘を残しており、レポートに含まれています。"
+
 #: src/components/clio/ssh-host-picker.tsx
 msgid "The route could not be saved"
 msgstr "経路を保存できませんでした"
@@ -48799,6 +48825,10 @@ msgstr "このソースには開くワークスペースのリソースやアド
 #: src/lib/composer-reference-navigation.ts
 msgid "This source points at {uri}, which is not a workspace resource or a web address."
 msgstr "このソースは{uri}を指していますが、これはワークスペースのリソースでもWebアドレスでもありません。"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "This step could not finish, and no error detail was recorded."
+msgstr "このステップは完了できませんでした。エラーの詳細は記録されていません。"
 
 #: src/components/clio/deploy-progress-model.ts
 msgid "This step failed."
@@ -52283,6 +52313,10 @@ msgstr "このワークスペースの新しい会話で利用できるもの：
 #: src/components/clio/whats-new-dialog.tsx
 msgid "What changed in your update."
 msgstr "アップデートでの変更点。"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "What failed"
+msgstr "失敗の内容"
 
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/machines/machine-report-view.tsx
