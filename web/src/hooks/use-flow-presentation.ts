@@ -49,6 +49,8 @@ export interface FlowPresentation {
   closing?: { label: string; state: FlowState };
   /** How long each step or member took, or has been running. Unit: milliseconds. */
   elapsed: ReadonlyMap<string, number>;
+  /** Start and settlement epoch timestamps by task handle, for proportional waterfall bars. */
+  times: ReadonlyMap<string, { startedAt: number; settledAt?: number }>;
   diagram?: FlowDiagramSpec;
   /** The whole run's time so far, from its first task. Unit: milliseconds. */
   runElapsed?: number;
@@ -235,7 +237,7 @@ export function useFlowPresentation(
     [run, model, agentRef, nestedKey],
   );
   const runElapsed = flowRunElapsed(run, rootHandle, times, now);
-  return { ...model, ...diagrams, elapsed, runElapsed, flows };
+  return { ...model, ...diagrams, elapsed, times, runElapsed, flows };
 }
 
 /**

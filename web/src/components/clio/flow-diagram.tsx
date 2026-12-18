@@ -33,7 +33,9 @@ export function FlowDiagram({
   scale = 1,
   className,
   selected,
+  openInPanel,
   onSelect,
+  onClearSelection,
   active = true,
 }: {
   spec: FlowDiagramSpec;
@@ -44,8 +46,12 @@ export function FlowDiagram({
   className?: string;
   /** The key of the selected node. */
   selected?: string;
+  /** The key of the node whose transcript is currently open in the side panel. */
+  openInPanel?: string;
   /** Called with a node's key when the person selects it; again to clear it. */
   onSelect?: (key: string) => void;
+  /** Called when the person clicks empty space on the map while a node is selected. */
+  onClearSelection?: () => void;
 }) {
   const id = useId().replaceAll(':', '');
   const ref = useRef<HTMLDivElement>(null);
@@ -97,7 +103,10 @@ export function FlowDiagram({
       inheritTheme: true,
       transform: (element) => {
         element.removeAttribute('role');
-        element.style.maxWidth = 'none';
+        // Remove Pele's inline style attribute; stylesheet rules on
+        // `.clio-flow-diagram svg` supply all `--_*` palette vars and sizing so
+        // Tauri Desktop's nonce-based style-src CSP never drops tracks or markers.
+        element.removeAttribute('style');
       },
     })
       .then((html) => {
@@ -115,21 +124,30 @@ export function FlowDiagram({
     };
   }, [active, measured, fontSize, id, isRailroad, renderWidth, renderKey, source, geometry?.key]);
 
-  // The selection is a class on the drawn node, so selecting never redraws.
+  // The selection and open-in-panel marks are classes on the drawn node, so toggling never redraws.
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
     for (const node of element.querySelectorAll('[data-key]')) {
-      const on = node.getAttribute('data-key') === selected;
+      const key = node.getAttribute('data-key');
+      const on = key === selected;
+      const opened = Boolean(openInPanel) && key === openInPanel;
       node.classList.toggle('is-selected', on);
+      node.classList.toggle('is-open-in-panel', opened);
       if (selectable) node.setAttribute('aria-pressed', String(on));
     }
-  }, [selectable, selected, svg]);
+  }, [openInPanel, selectable, selected, svg]);
 
   const pick = (event: MouseEvent | KeyboardEvent) => {
     const node = (event.target as Element).closest?.('[data-key]');
     const key = node?.getAttribute('data-key');
-    if (!key || !onSelect) return;
+    if (!key) {
+      if (event.type === 'click' && selected && onClearSelection) {
+        onClearSelection();
+      }
+      return;
+    }
+    if (!onSelect) return;
     event.preventDefault();
     onSelect(key);
   };

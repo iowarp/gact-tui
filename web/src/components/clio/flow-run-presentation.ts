@@ -2,9 +2,11 @@ import {
   operationalRunStateSchema,
   type AgentTaskRecord,
   type FlowCall,
+  type FlowEvent,
   type FlowRun,
   type WorkflowStep,
 } from '@clio/core/v3';
+import { editOrigin } from './flow-run-edits';
 import type { ClioStatusValue } from './status';
 import { ph, plural, t } from '@lingui/core/macro';
 
@@ -32,23 +34,82 @@ export interface FlowState {
   tone: FlowTone;
 }
 
+interface WorkflowReplacementMap {
+  /** Original step id -> stall reason from `step_failed` (e.g. `'step_timeout'`). */
+  failedStall: Map<string, string>;
+  /** Original step id -> replacement step id (from `step_added` with `repairing`). */
+  replacedBy: Map<string, string>;
+  /** Replacement step id -> `{ original, editor }` (from `step_added` with `repairing`). */
+  replaces: Map<string, { original: string; editor: string }>;
+}
+
+function workflowReplacements(events: readonly FlowEvent[] | undefined): WorkflowReplacementMap {
+  const failedStall = new Map<string, string>();
+  const replacedBy = new Map<string, string>();
+  const replaces = new Map<string, { original: string; editor: string }>();
+  if (!events?.length) return { failedStall, replacedBy, replaces };
+
+  for (const event of events) {
+    const step = typeof event.step === 'string' ? event.step.trim() : '';
+    if (!step) continue;
+    if (event.event === 'step_failed') {
+      const stall = typeof event.stall === 'string' ? event.stall.trim() : '';
+      if (stall) failedStall.set(step, stall);
+    } else if (event.event === 'step_added') {
+      const repairing = typeof event.repairing === 'string' ? event.repairing.trim() : '';
+      if (!repairing) continue;
+      const rawBy = typeof event.by === 'string' ? event.by.trim() : '';
+      const editor = editOrigin(rawBy);
+      replacedBy.set(repairing, step);
+      replaces.set(step, { original: repairing, editor });
+    }
+  }
+  return { failedStall, replacedBy, replaces };
+}
+
 /** A run's overall state with its text label: running, completed, or the typed outcome. */
 export function flowRunStatus(
-  run: Pick<FlowRun, 'status' | 'outcome'> & { calls?: FlowRun['calls'] },
-  rows?: readonly { status: FlowState }[],
+  run: Pick<FlowRun, 'status' | 'outcome'> & {
+    calls?: FlowRun['calls'];
+    events?: FlowRun['events'];
+    view?: FlowRun['view'];
+  },
+  rows?: readonly { status: FlowState; muted?: boolean; replacedBy?: string }[],
 ): {
   value: ClioStatusValue;
   label: string;
 } {
   if (run.status === 'running') return { value: 'running', label: t`Running` };
   if (run.status === 'completed') {
-    const tones = rows
-      ? rows.map((row) => row.status.tone)
-      : (run.calls ?? []).map((call) => flowCallStatus(call.status, call.outcome).tone);
+    let tones: FlowTone[];
+    if (rows) {
+      tones = rows
+        .filter((row) => !row.muted && !row.replacedBy)
+        .map((row) => row.status.tone);
+    } else {
+      const { replacedBy } = workflowReplacements(run.events);
+      const replacedInvocations = new Set(
+        (run.view?.steps ?? [])
+          .filter((step) => replacedBy.has(step.id) && step.invocation)
+          .map((step) => step.invocation!),
+      );
+      const isReplacedCall = (invocation: string) => {
+        if (replacedInvocations.has(invocation)) return true;
+        for (const stepId of replacedBy.keys()) {
+          if (invocation.includes(`=step:${stepId}:`) || invocation.includes(`:step:${stepId}:`)) {
+            return true;
+          }
+        }
+        return false;
+      };
+      tones = (run.calls ?? [])
+        .filter((call) => !isReplacedCall(call.invocation))
+        .map((call) => flowCallStatus(call.status, call.outcome).tone);
+    }
     const partialCount = tones.filter((tone) => tone === 'partial').length;
     const blockedCount = tones.filter((tone) => tone === 'blocked').length;
     const failedCount = tones.filter((tone) => tone === 'failed').length;
-    if (failedCount > 0 && failedCount === tones.length) {
+    if (tones.length > 0 && failedCount === tones.length) {
       return { value: 'failed', label: t`Failed` };
     }
     if (blockedCount > 0 && partialCount === 0 && failedCount === 0) {
@@ -111,7 +172,19 @@ export function flowTaskHistoryUnavailable(
  * skipped because a step it waits on failed is reported as skipped, not as
  * cancelled by someone.
  */
-export function workflowStepStatus(step: Pick<WorkflowStep, 'status'>, skipped = false): FlowState {
+export function workflowStepStatus(
+  step: Pick<WorkflowStep, 'status'>,
+  skipped = false,
+  stall?: string,
+): FlowState {
+  if (step.status === 'failed' && stall === 'step_timeout') {
+    return {
+      value: 'failed',
+      label: t`Timed out`,
+      word: t({ message: 'timed out', context: 'flow step state' }),
+      tone: 'failed',
+    };
+  }
   switch (step.status) {
     case 'pending':
       return {
@@ -155,13 +228,6 @@ export function workflowStepStatus(step: Pick<WorkflowStep, 'status'>, skipped =
             word: t({ message: 'cancelled', context: 'flow step state' }),
             tone: 'cancelled',
           };
-    case 'repaired':
-      return {
-        value: 'recovering',
-        label: t`Repaired`,
-        word: t({ message: 'repaired', context: 'flow step state' }),
-        tone: 'done',
-      };
     default:
       return {
         value: 'unknown',
@@ -173,8 +239,16 @@ export function workflowStepStatus(step: Pick<WorkflowStep, 'status'>, skipped =
 }
 
 /** A flow call's task state with its text label; a state this client does not know is spelled out. */
-export function flowCallStatus(status: string, outcome?: string): FlowState {
+export function flowCallStatus(status: string, outcome?: string, stall?: string): FlowState {
   const normalizedOutcome = outcome?.trim().toLowerCase();
+  if (status === 'failed' && stall === 'step_timeout') {
+    return {
+      value: 'failed',
+      label: t`Timed out`,
+      word: t({ message: 'timed out', context: 'flow step state' }),
+      tone: 'failed',
+    };
+  }
   if (status === 'completed' || status === 'returned') {
     if (normalizedOutcome === 'partial') {
       return {
@@ -234,16 +308,16 @@ export function flowCallStatus(status: string, outcome?: string): FlowState {
     case 'rejected':
       return {
         value: 'failed',
-        label: t`Rejected`,
-        word: t({ message: 'rejected', context: 'flow step state' }),
+        label: t`Failed`,
+        word: t({ message: 'failed', context: 'flow step state' }),
         tone: 'failed',
       };
     case 'output_rejected':
       return {
-        value: 'failed',
-        label: t`Output rejected`,
-        word: t({ message: 'output rejected', context: 'flow step state' }),
-        tone: 'failed',
+        value: 'completed',
+        label: t`Completed`,
+        word: t({ message: 'done', context: 'flow step state' }),
+        tone: 'done',
       };
     case 'dispatching':
     case 'accepted':
@@ -333,12 +407,16 @@ export interface FlowStep {
   targetLabel: string;
   /** The instructions the agent wrote for this step (text or an object). */
   input: unknown;
+  /** The step's output or answer when recorded on the flow run. */
+  output?: unknown;
   after: string[];
   status: FlowState;
   /** The task that runs it, once it started. */
   handle?: string;
-  /** `flow` when the step runs another flow, `editor` when it may edit the workflow. */
-  kind: 'agent' | 'flow' | 'editor' | 'proposal' | 'action';
+  /** The child session backing this step, when recorded directly on the flow run. */
+  childSessionId?: string;
+  /** `flow` when the step runs another flow, `editor` when it may edit the workflow, `tool` when it invokes a tool directly. */
+  kind: 'agent' | 'flow' | 'editor' | 'proposal' | 'action' | 'tool';
   /** The limit of the gather that started this step's call; 0 or absent for none. */
   gatherLimit?: number;
   label?: string;
@@ -346,8 +424,18 @@ export interface FlowStep {
   addedBy?: string;
   /** The reason an editor gave for adding or proposing it. */
   note?: string;
-  /** How many times it ran: more than one after a retry or an editor's repair. */
+  /** How many times it ran. */
   attempts: number;
+  /** True for an original step that was replaced by an editor's step (drawn muted). */
+  muted?: boolean;
+  /** Replacement step id when an editor added a step for this failed/timed-out step. */
+  replacedBy?: string;
+  /** Replacement step display label, when different from its id. */
+  replacedByLabel?: string;
+  /** Original step id when this step was added by an editor for a prior step. */
+  replacesOriginal?: string;
+  /** Original step display label, when different from its id. */
+  replacesOriginalLabel?: string;
   /** The question this step was given (a research direction), when the flow recorded one. */
   asked?: string;
   /** A fork: the step it is a copy of, drawn beside it (`<step>~<n>`). */
@@ -356,37 +444,112 @@ export interface FlowStep {
   alsoWaitsOn?: string[];
 }
 
+/** Secondary status line for a replaced original step or the step added for it. */
+export function flowStepSubtext(
+  step: Pick<
+    FlowStep,
+    'replacedBy' | 'replacedByLabel' | 'replacesOriginal' | 'replacesOriginalLabel' | 'addedBy'
+  >,
+): string | undefined {
+  if (step.replacedBy) {
+    const replacement = step.replacedByLabel || step.replacedBy;
+    return t`Replaced by ${ph({ replacement })}`;
+  }
+  if (step.replacesOriginal) {
+    const original = step.replacesOriginalLabel || step.replacesOriginal;
+    const editor = step.addedBy ? editOrigin(step.addedBy) : '';
+    if (editor && editor !== step.replacesOriginal) {
+      return t`Added by ${ph({ editor })} for ${ph({ original })}`;
+    }
+    return t`Added for ${ph({ original })}`;
+  }
+  return undefined;
+}
+
 /** The workflow's steps, in workflow order, then the proposals still waiting for approval. */
 export function workflowSteps(run: FlowRun, agentRef: string): FlowStep[] {
+  const replacements = workflowReplacements(run.events);
+  const singleEditor =
+    run.view?.editors.length === 1 ? flowTargetLabel(run.view.editors[0]!, agentRef) : '';
+
   if (run.execution?.length) {
+    const rows = run.execution;
+    const callsByInvocation = new Map(run.calls.map((call) => [call.invocation, call]));
     const limits = new Map(run.calls.map((call) => [call.invocation, call.gather_limit]));
     const seen = new Map<string, number>();
     const totals = new Map<string, number>();
-    for (const row of run.execution) totals.set(row.label, (totals.get(row.label) ?? 0) + 1);
-    return run.execution.map((row): FlowStep => {
+    for (const row of rows) totals.set(row.label, (totals.get(row.label) ?? 0) + 1);
+    const displayLabels = new Map<string, string>();
+    const rowLabels: string[] = [];
+    for (const row of rows) {
       const count = (seen.get(row.label) ?? 0) + 1;
       seen.set(row.label, count);
       const repeated = (totals.get(row.label) ?? 0) > 1;
+      const label = repeated ? `${row.label} ${count}` : row.label;
+      displayLabels.set(row.id, label);
+      rowLabels.push(label);
+    }
+    return rows.map((row, index): FlowStep => {
+      const label = rowLabels[index]!;
+      const call = row.invocation ? callsByInvocation.get(row.invocation) : undefined;
+      const stall = replacements.failedStall.get(row.id);
+      const replacementId = replacements.replacedBy.get(row.id);
+      const replaces = replacements.replaces.get(row.id);
+      const baseStatus = flowCallStatus(row.status, row.outcome ?? call?.outcome, stall);
+      const attempts = row.status === 'not_run' ? 0 : 1;
+      const stepInput = row.input ?? call?.input;
+      const stepOutput = row.output ?? row.answer ?? call?.output ?? call?.answer;
+      const childSessionId = row.child_session_id ?? call?.child_session_id ?? undefined;
+      const editorName =
+        replaces && replaces.editor && replaces.editor !== replaces.original
+          ? replaces.editor
+          : replaces
+            ? singleEditor
+            : '';
       return {
         id: row.id,
-        label: repeated ? `${row.label} ${count}` : row.label,
+        label,
         target: row.target,
         targetLabel: row.target ? flowTargetLabel(row.target, agentRef) : '',
-        input: undefined,
+        input: stepInput,
+        ...(stepOutput !== undefined ? { output: stepOutput } : {}),
         after: row.after,
-        status: flowCallStatus(row.status),
+        status: baseStatus,
         ...(row.handle ? { handle: row.handle } : {}),
-        kind: row.kind === 'flow' ? 'flow' : row.kind === 'action' ? 'action' : 'agent',
+        ...(childSessionId ? { childSessionId } : {}),
+        kind:
+          row.kind === 'flow'
+            ? 'flow'
+            : row.kind === 'action'
+              ? 'action'
+              : row.kind === 'tool' || row.invocation?.includes(':tool:')
+                ? 'tool'
+                : 'agent',
+        ...(editorName ? { addedBy: editorName } : {}),
         ...(row.detail ? { note: row.detail } : {}),
         ...(row.question ? { asked: row.question } : {}),
         ...(limits.get(row.invocation) ? { gatherLimit: limits.get(row.invocation) } : {}),
-        attempts: row.status === 'not_run' ? 0 : 1,
+        attempts,
+        ...(replacementId
+          ? {
+              muted: true,
+              replacedBy: replacementId,
+              replacedByLabel: displayLabels.get(replacementId) ?? replacementId,
+            }
+          : {}),
+        ...(replaces
+          ? {
+              replacesOriginal: replaces.original,
+              replacesOriginalLabel: displayLabels.get(replaces.original) ?? replaces.original,
+            }
+          : {}),
       };
     });
   }
   const view = run.view;
   if (!view) return [];
   const kinds = new Map(run.calls.map((call) => [call.invocation, call.kind]));
+  const callsByInvocation = new Map(run.calls.map((call) => [call.invocation, call]));
   const skipped = new Set(
     run.events.flatMap((event) =>
       event.event === 'step_skipped' && event.step ? [event.step] : [],
@@ -399,30 +562,60 @@ export function workflowSteps(run: FlowRun, agentRef: string): FlowStep[] {
         : [],
     ),
   );
-  const steps = view.steps.map(
-    (step): FlowStep => ({
+  const steps = view.steps.map((step): FlowStep => {
+    const call = step.invocation ? callsByInvocation.get(step.invocation) : undefined;
+    const stall = replacements.failedStall.get(step.id);
+    const replacementId = replacements.replacedBy.get(step.id);
+    const replaces = replacements.replaces.get(step.id);
+    const stepOutput = step.output ?? step.answer ?? call?.output ?? call?.answer;
+    const childSessionId = step.child_session_id ?? call?.child_session_id ?? undefined;
+    const attempts = stepAttempts(run, step);
+    const rawAddedBy = addedBy.get(step.id) ?? '';
+    const resolvedEditor =
+      replaces && replaces.editor && replaces.editor !== replaces.original
+        ? replaces.editor
+        : replaces
+          ? singleEditor || editOrigin(rawAddedBy)
+          : editOrigin(rawAddedBy);
+    return {
       id: step.id,
       target: step.target,
       targetLabel: flowTargetLabel(step.target, agentRef),
-      input: step.input,
+      input: step.input ?? call?.input,
+      ...(stepOutput !== undefined ? { output: stepOutput } : {}),
       after: step.after,
       status:
         step.status === 'pending' && run.status !== 'running'
           ? flowCallStatus('not_run')
-          : workflowStepStatus(step, skipped.has(step.id)),
+          : workflowStepStatus(step, skipped.has(step.id), stall),
       ...(step.handle ? { handle: step.handle } : {}),
+      ...(childSessionId ? { childSessionId } : {}),
       kind: view.editors.includes(step.target)
         ? 'editor'
         : (step.invocation && kinds.get(step.invocation) === 'flow') ||
             step.invocation?.includes(':flow:')
           ? 'flow'
-          : 'agent',
-      ...(addedBy.has(step.id) ? { addedBy: addedBy.get(step.id) || 'an editor' } : {}),
+          : (step.invocation && kinds.get(step.invocation) === 'tool') ||
+              step.invocation?.includes(':tool:')
+            ? 'tool'
+            : 'agent',
+      ...(addedBy.has(step.id) ? { addedBy: resolvedEditor || t`an editor` } : {}),
       ...(step.description ? { note: step.description } : {}),
-      attempts: stepAttempts(run, step),
+      attempts,
+      ...(replacementId
+        ? {
+            muted: true,
+            replacedBy: replacementId,
+          }
+        : {}),
+      ...(replaces
+        ? {
+            replacesOriginal: replaces.original,
+          }
+        : {}),
       ...forkFields(step as Record<string, unknown>),
-    }),
-  );
+    };
+  });
   const known = withForks(steps, view, run, agentRef);
   for (const proposal of view.awaiting_approval) {
     if (known.has(proposal.id)) continue;
@@ -509,10 +702,7 @@ function withForks(
   return known;
 }
 
-/**
- * How many times a workflow step ran: the distinct calls keyed to it and the
- * distinct tasks its events name; a repaired step ran at least twice.
- */
+/** How many times a workflow step ran: the distinct calls and tasks recorded for it. */
 function stepAttempts(run: FlowRun, step: WorkflowStep): number {
   const keyed = (invocation: string) =>
     invocation.includes(`=step:${step.id}:`) || invocation.includes(`:step:${step.id}:`);
@@ -527,8 +717,7 @@ function stepAttempts(run: FlowRun, step: WorkflowStep): number {
         : [],
     ),
   );
-  const seen = Math.max(invocations.size, handles.size);
-  return step.status === 'repaired' ? Math.max(2, seen) : seen;
+  return Math.max(invocations.size, handles.size);
 }
 
 /** One member of a flow without a workflow: a council member, an arena entry, or a call. */
@@ -539,6 +728,9 @@ export interface FlowMember {
   targetLabel: string;
   status: FlowState;
   handle?: string;
+  childSessionId?: string;
+  input?: unknown;
+  output?: unknown;
   /** The label drawn on the track, e.g. "Usability review"; `label` when absent. */
   drawnLabel?: string;
   /** Short human title for the member from the backend source (`call.title` / args). */
@@ -661,7 +853,7 @@ export function flowMembers(
   const perTarget = new Map<string, number>();
   for (const call of calls) perTarget.set(call.target, (perTarget.get(call.target) ?? 0) + 1);
   const seen = new Map<string, number>();
-  return calls.map((call: FlowCall, index): FlowMember => {
+  return calls.map((call, index): FlowMember => {
     const nth = (seen.get(call.target) ?? 0) + 1;
     seen.set(call.target, nth);
     const number = index + 1;
@@ -687,6 +879,7 @@ export function flowMembers(
       undefined;
     const explicitOutcome = call.outcome?.trim() || undefined;
     const drawnLabel = explicitTitle || label;
+    const memberOutput = call.output ?? call.answer;
     return {
       key: call.invocation || `${index}`,
       label,
@@ -697,6 +890,9 @@ export function flowMembers(
       targetLabel: flowTargetLabel(call.target, agentRef),
       status: flowCallStatus(call.status, explicitOutcome),
       ...(call.handle ? { handle: call.handle } : {}),
+      ...(call.child_session_id ? { childSessionId: call.child_session_id } : {}),
+      ...(call.input !== undefined ? { input: call.input } : {}),
+      ...(memberOutput !== undefined ? { output: memberOutput } : {}),
       ...(call.together ? { together: call.together } : {}),
       ...(atOnce(run.max_concurrency, call.gather_limit)
         ? { atOnce: atOnce(run.max_concurrency, call.gather_limit) }
@@ -819,8 +1015,454 @@ export function inputText(input: unknown): string {
   return typeof input === 'string' ? input : JSON.stringify(input, null, 2);
 }
 
+/** Primary input that started the flow: prefers `run.input`, falls back to tool call args. */
+export function flowRunInput(run: FlowRun, args?: Record<string, unknown>): unknown {
+  if (run.input !== undefined && run.input !== null && run.input !== '') return run.input;
+  if (args?.input !== undefined && args.input !== null && args.input !== '') return args.input;
+  if (typeof args?.task === 'string' && args.task.trim()) return args.task;
+  if (args && Object.keys(args).length > 0) return args;
+  return undefined;
+}
+
+export interface FlowProducedArtifact {
+  kind: 'file' | 'collection' | 'state' | 'artifact' | 'metric' | 'item';
+  label: string;
+  role?: string;
+  path?: string;
+  key?: string;
+  count?: number;
+  value?: string;
+}
+
+export interface FlowNormalizedResult {
+  answer?: string;
+  verdict?: string;
+  raw: unknown;
+  alsoProduced: FlowProducedArtifact[];
+}
+
+const READABLE_TEXT_KEYS = [
+  'answer',
+  'synthesis',
+  'rationale',
+  'question',
+  'prompt',
+  'task',
+  'goal',
+  'query',
+  'instructions',
+  'instruction',
+  'summary',
+  'report',
+  'message',
+  'content',
+  'text',
+  'output',
+  'description',
+  'brief',
+  'hypothesis',
+  'verdict',
+] as const;
+
+const FILE_PATH_KEYS = [
+  'report_path',
+  'report_file',
+  'votes_path',
+  'votes_file',
+  'output_path',
+  'file_path',
+  'artifact_path',
+  'markdown_path',
+  'path',
+] as const;
+
+const GENERIC_PAYLOAD_SKIP_KEYS = new Set([
+  'also_produced',
+  'members',
+  'entries',
+  'steps',
+  'calls',
+  'events',
+  'messages',
+  'options',
+  'handles',
+  'files',
+  'artifacts',
+  'perspectives',
+  'titles',
+]);
+
+function humanizeKey(key: string): string {
+  const spaced = key.replaceAll(/[_-]+/gu, ' ').trim();
+  return spaced ? spaced.charAt(0).toUpperCase() + spaced.slice(1) : key;
+}
+
+function summarizeRecordAsProse(record: Record<string, unknown>): string {
+  // First look for a primary prose field.
+  const primaryParts: string[] = [];
+  const used = new Set<string>();
+  for (const key of READABLE_TEXT_KEYS) {
+    const val = record[key];
+    if (typeof val === 'string' && val.trim()) {
+      primaryParts.push(val.trim());
+      used.add(key);
+      // One clear primary prose body is enough unless there is a companion rationale/summary.
+      if (key !== 'verdict') break;
+    }
+  }
+  if (primaryParts.length > 0) {
+    // Include compact secondary context fields if the primary text is short and helpful metadata exists
+    // (e.g. scope, constraints, focus, audience, criteria) without dumping raw JSON noise.
+    const extras: string[] = [];
+    for (const [k, v] of Object.entries(record)) {
+      if (used.has(k) || v === undefined || v === null || v === '') continue;
+      if (
+        k === 'also_produced' ||
+        k === 'members' ||
+        k === 'entries' ||
+        k === 'handles' ||
+        k === 'options' ||
+        k === 'raw'
+      ) {
+        continue;
+      }
+      if (typeof v === 'string' && v.trim() && v.length <= 280) {
+        extras.push(`${humanizeKey(k)}: ${v.trim()}`);
+      } else if (typeof v === 'number' || typeof v === 'boolean') {
+        extras.push(`${humanizeKey(k)}: ${String(v)}`);
+      } else if (
+        Array.isArray(v) &&
+        v.length > 0 &&
+        v.length <= 6 &&
+        v.every((item) => typeof item === 'string' && item.trim().length <= 120)
+      ) {
+        extras.push(`${humanizeKey(k)}: ${(v as string[]).map((s) => s.trim()).join(', ')}`);
+      }
+      if (extras.length >= 4) break;
+    }
+    return extras.length > 0 ? `${primaryParts.join('\n\n')}\n\n${extras.join('\n')}` : primaryParts.join('\n\n');
+  }
+
+  // Otherwise format simple key-value entries cleanly as readable lines.
+  const lines: string[] = [];
+  for (const [key, value] of Object.entries(record)) {
+    if (value === undefined || value === null || value === '') continue;
+    if (typeof value === 'string') {
+      lines.push(`${humanizeKey(key)}: ${value.trim()}`);
+    } else if (typeof value === 'number' || typeof value === 'boolean') {
+      lines.push(`${humanizeKey(key)}: ${String(value)}`);
+    } else if (Array.isArray(value)) {
+      if (value.every((item) => typeof item === 'string')) {
+        lines.push(`${humanizeKey(key)}: ${(value as string[]).join(', ')}`);
+      } else {
+        lines.push(`${humanizeKey(key)}: ${plural(value.length, { one: '# item', other: '# items' })}`);
+      }
+    }
+  }
+  if (lines.length > 0) return lines.join('\n');
+  try {
+    return JSON.stringify(record, null, 2);
+  } catch {
+    return String(record);
+  }
+}
+
+/**
+ * Turn any flow/step input or output into both clean readable text and exact
+ * formatted JSON so `<FlowPayloadSection>` can switch between them seamlessly.
+ */
+export function extractReadablePayload(value: unknown): {
+  text: string;
+  rawJson: string;
+  isStructured: boolean;
+} {
+  if (value === undefined || value === null) {
+    return { text: '', rawJson: '', isStructured: false };
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!trimmed) return { text: '', rawJson: '', isStructured: false };
+    // Try parsing JSON strings (e.g. a delegated JSON payload serialized as text).
+    if (
+      (trimmed.startsWith('{') && trimmed.endsWith('}')) ||
+      (trimmed.startsWith('[') && trimmed.endsWith(']'))
+    ) {
+      try {
+        const parsed: unknown = JSON.parse(trimmed);
+        const rec = asRecord(parsed);
+        if (rec) {
+          return {
+            text: summarizeRecordAsProse(rec),
+            rawJson: JSON.stringify(parsed, null, 2),
+            isStructured: true,
+          };
+        }
+        return {
+          text: JSON.stringify(parsed, null, 2),
+          rawJson: JSON.stringify(parsed, null, 2),
+          isStructured: true,
+        };
+      } catch {
+        // Plain text that happens to start/end with braces.
+      }
+    }
+    return { text: trimmed, rawJson: JSON.stringify(trimmed, null, 2), isStructured: false };
+  }
+  if (typeof value === 'number' || typeof value === 'boolean') {
+    const text = String(value);
+    return { text, rawJson: JSON.stringify(value, null, 2), isStructured: false };
+  }
+  const record = asRecord(value);
+  let rawJson = '';
+  try {
+    rawJson = JSON.stringify(value, null, 2);
+  } catch {
+    rawJson = String(value);
+  }
+  if (record) {
+    return { text: summarizeRecordAsProse(record), rawJson, isStructured: true };
+  }
+  if (Array.isArray(value)) {
+    const allStrings = value.every((item) => typeof item === 'string');
+    const text = allStrings ? (value as string[]).map((line) => `- ${line}`).join('\n') : rawJson;
+    return { text, rawJson, isStructured: true };
+  }
+  return { text: rawJson, rawJson, isStructured: true };
+}
+
+/**
+ * Normalize `run.result` into the unified Flow result contract (`answer`,
+ * `alsoProduced`, `raw`) while gracefully supporting both the upcoming
+ * `clio-agent` normalized shape and legacy flow result objects.
+ */
+export function flowNormalizedResult(run: FlowRun): FlowNormalizedResult {
+  const verdict = flowVerdict(run);
+  const record = asRecord(run.result);
+  const alsoProduced: FlowProducedArtifact[] = [];
+  const seenPaths = new Set<string>();
+  const addFile = (path: string, label?: string, role?: string) => {
+    const trimmed = path.trim();
+    if (!trimmed || seenPaths.has(trimmed)) return;
+    seenPaths.add(trimmed);
+    const shortName = trimmed.split(/[\\/]/u).at(-1) || trimmed;
+    alsoProduced.push({
+      kind: 'file',
+      label: label || shortName,
+      path: trimmed,
+      ...(role ? { role } : {}),
+    });
+  };
+
+  const hasNormalizedShape = Boolean(
+    record &&
+      typeof record.answer === 'string' &&
+      ('payload' in record || Array.isArray(record.also_produced)),
+  );
+
+  if (record) {
+    // 1. Settled WP2 `also_produced`: Array<{ kind: "file"|"collection"|"state"|"artifact", label, role?, path?, key?, count? }>.
+    if (Array.isArray(record.also_produced)) {
+      for (const item of record.also_produced) {
+        if (typeof item === 'string' && item.trim()) {
+          const isPath = /[\\/]/u.test(item) || /\.[a-z0-9]{1,6}$/iu.test(item.trim());
+          if (isPath) addFile(item);
+          else alsoProduced.push({ kind: 'item', label: item.trim() });
+          continue;
+        }
+        const entry = asRecord(item);
+        if (!entry) continue;
+        const path = typeof entry.path === 'string' ? entry.path.trim() : '';
+        const label = typeof entry.label === 'string' ? entry.label.trim() : '';
+        const role = typeof entry.role === 'string' ? entry.role.trim() : '';
+        const key = typeof entry.key === 'string' ? entry.key.trim() : '';
+        const count = typeof entry.count === 'number' ? entry.count : undefined;
+        const rawKind = typeof entry.kind === 'string' ? entry.kind.trim() : '';
+        const kind: FlowProducedArtifact['kind'] =
+          rawKind === 'file' ||
+          rawKind === 'collection' ||
+          rawKind === 'state' ||
+          rawKind === 'artifact'
+            ? rawKind
+            : path
+              ? 'file'
+              : count !== undefined
+                ? 'collection'
+                : 'item';
+        const val =
+          typeof entry.value === 'string' || typeof entry.value === 'number'
+            ? String(entry.value)
+            : count !== undefined
+              ? String(count)
+              : undefined;
+        if (path) {
+          addFile(path, label || undefined, role || undefined);
+        } else if (label) {
+          alsoProduced.push({
+            kind,
+            label:
+              count !== undefined && !label.includes(String(count))
+                ? `${count} ${label}`
+                : val && !label.includes(val)
+                  ? `${label}: ${val}`
+                  : label,
+            ...(role ? { role } : {}),
+            ...(key ? { key } : {}),
+            ...(count !== undefined ? { count } : {}),
+            ...(val ? { value: val } : {}),
+          });
+        }
+      }
+    }
+
+    // 2. Fallback file extraction from legacy result objects when `also_produced` is absent.
+    if (!hasNormalizedShape && alsoProduced.length === 0) {
+      for (const key of FILE_PATH_KEYS) {
+        const val = record[key];
+        if (typeof val === 'string' && val.trim()) {
+          addFile(val, key.endsWith('_path') || key.endsWith('_file') ? undefined : humanizeKey(key));
+        }
+      }
+      if (Array.isArray(record.files)) {
+        for (const item of record.files) {
+          if (typeof item === 'string' && item.trim()) addFile(item);
+        }
+      }
+      if (Array.isArray(record.artifacts)) {
+        for (const item of record.artifacts) {
+          if (typeof item === 'string' && item.trim()) addFile(item);
+          else {
+            const art = asRecord(item);
+            if (typeof art?.path === 'string') {
+              addFile(art.path, typeof art.label === 'string' ? art.label : undefined);
+            }
+          }
+        }
+      }
+    }
+
+    // 3. Generically derive labelled collection summaries from top-level payload arrays
+    //    (e.g. `verified`, `sources`, `rejected`, `gaps_unresolved`) without hardcoding flow-specific labels.
+    const payloadRecord = hasNormalizedShape ? asRecord(record.payload) : record;
+    if (payloadRecord) {
+      const existingKeys = new Set(
+        alsoProduced.flatMap((entry) =>
+          [entry.key?.toLowerCase(), entry.label.toLowerCase()].filter(Boolean) as string[],
+        ),
+      );
+      let derivedCount = 0;
+      for (const [key, value] of Object.entries(payloadRecord)) {
+        if (derivedCount >= 6) break;
+        if (GENERIC_PAYLOAD_SKIP_KEYS.has(key) || existingKeys.has(key.toLowerCase())) continue;
+        if (!Array.isArray(value) || value.length === 0) continue;
+        const structured = value.every(
+          (item) =>
+            typeof item === 'string' ||
+            (item !== null && typeof item === 'object' && !Array.isArray(item)),
+        );
+        if (!structured) continue;
+        const label = `${humanizeKey(key)}: ${value.length}`;
+        if (existingKeys.has(label.toLowerCase())) continue;
+        alsoProduced.push({
+          kind: 'collection',
+          key,
+          count: value.length,
+          label,
+        });
+        existingKeys.add(key.toLowerCase());
+        derivedCount += 1;
+      }
+    }
+  }
+
+  let answer: string | undefined;
+  if (typeof run.result === 'string' && run.result.trim()) {
+    answer = run.result.trim();
+  } else if (verdict.answer?.trim()) {
+    answer = verdict.answer.trim();
+  } else if (verdict.rationale?.trim()) {
+    answer = verdict.rationale.trim();
+  } else if (record) {
+    const extracted = extractReadablePayload(record).text;
+    if (extracted) answer = extracted;
+  } else if (verdict.verdict?.trim()) {
+    answer = verdict.verdict.trim();
+  }
+
+  const raw =
+    hasNormalizedShape && record && record.payload !== undefined && record.payload !== null
+      ? record.payload
+      : (run.result ?? (verdict.verdict ? { verdict: verdict.verdict } : undefined));
+
+  return {
+    ...(answer ? { answer } : {}),
+    ...(verdict.verdict ? { verdict: verdict.verdict } : {}),
+    raw,
+    alsoProduced,
+  };
+}
+
 function asRecord(value: unknown): Record<string, unknown> | undefined {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : undefined;
+}
+
+/**
+ * Parse a delegated task/subagent prompt according to the settled WP2 contract:
+ * 1. Strip any `[CLIO; delegation; ...]` / `[Agent session ...; delegation; ...]`
+ *    header and unwrap an outer JSON envelope (`assignment` / `question` field), then trim.
+ * 2. Match ``Input:\n```json\n...\n``` `` and JSON.parse the captured block.
+ * 3. Else JSON.parse when the trimmed text starts with `{` or `[`.
+ * 4. Otherwise keep it as plain Markdown prose.
+ */
+export function parseDelegatedInput(rawText: string): { text: string; raw: unknown } {
+  let body = rawText.trim();
+  if (!body) return { text: '', raw: undefined };
+
+  body = body
+    .replace(/^\[(?:CLIO|Agent session[^\]]*);\s*delegation[^\]]*\]\r?\n?/iu, '')
+    .trim();
+
+  if (body.startsWith('{')) {
+    try {
+      const parsed: unknown = JSON.parse(body);
+      const record = asRecord(parsed);
+      if (record) {
+        const inner =
+          typeof record.assignment === 'string'
+            ? record.assignment
+            : typeof record.question === 'string'
+              ? record.question
+              : undefined;
+        if (inner !== undefined) {
+          body = inner.trim();
+        }
+      }
+    } catch {
+      // Not valid JSON; continue with trimmed body.
+    }
+  }
+
+  const fenced = /^Input:\r?\n```json\r?\n([\s\S]*)\r?\n```$/u.exec(body);
+  if (fenced) {
+    try {
+      const parsed: unknown = JSON.parse(fenced[1]);
+      const readable = extractReadablePayload(parsed);
+      return { text: readable.text, raw: parsed };
+    } catch {
+      // Fall through to plain prose if malformed.
+    }
+  }
+
+  if (body.startsWith('{') || body.startsWith('[')) {
+    try {
+      const parsed: unknown = JSON.parse(body);
+      const readable = extractReadablePayload(parsed);
+      return { text: readable.text, raw: parsed };
+    } catch {
+      // Fall through to plain prose.
+    }
+  }
+
+  return { text: body, raw: body };
 }

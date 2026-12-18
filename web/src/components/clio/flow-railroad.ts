@@ -1,6 +1,7 @@
 import { quoteSafe, type SeriesParallel } from './flow-diagram-source';
 import {
   atOnce,
+  flowStepSubtext,
   type FlowMember,
   type FlowState,
   type FlowStep,
@@ -17,7 +18,7 @@ import { t, ph, plural } from '@lingui/core/macro';
  *   with how many may run at once, since a railroad choice otherwise reads as
  *   either/or).
  * - `optional(...)`: a step an editor proposed that waits for approval.
- * - `oneOrMore(...)`: a step that ran more than once (a retry or a repair).
+ * - `oneOrMore(...)`: a step that ran more than once.
  * - a step that runs another flow is that flow's own track, inline, inside a
  *   box labelled with the step's name (`nonterminal("x")` until it starts).
  * - `terminal("x")`: an ordinary step.
@@ -49,6 +50,10 @@ export interface RailroadMark {
   chosen?: boolean;
   /** A fork of a step, drawn beside it. */
   fork?: boolean;
+  /** An original step replaced by an editor's step (drawn muted). */
+  muted?: boolean;
+  /** Compact secondary caption shown quietly beneath the node when space allows. */
+  subtext?: string;
 }
 
 /** A node the person selected: a workflow step, a council member or arena entry, or the closing step. */
@@ -199,12 +204,14 @@ export function workflowRailroadExpr(
     const name = stepName(step);
     const status = step.status.label;
     const runs = step.targetLabel;
+    const subtext = flowStepSubtext(step);
     const mark: RailroadMark = {
       tone: step.status.tone,
       title: [
         step.attempts > 1
           ? t`${name}: ${status}, ${ph({ attempts: step.attempts })} attempts.`
           : t`${name}: ${status}.`,
+        subtext ? `${subtext}.` : '',
         runs ? t`Runs ${runs}.` : '',
         ...forkSentences(step),
       ]
@@ -213,6 +220,8 @@ export function workflowRailroadExpr(
       key: step.id,
       pick: { kind: 'step', step },
       ...(step.forkOf ? { fork: true } : {}),
+      ...(step.muted ? { muted: true } : {}),
+      ...(subtext ? { subtext } : {}),
     };
     const inner = step.kind === 'flow' ? subflows.get(step.id) : undefined;
     let node: RailroadExpr = inner

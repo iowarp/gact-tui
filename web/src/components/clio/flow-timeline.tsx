@@ -1,260 +1,275 @@
-import type { TranscriptSnapshot } from '@clio/core/v3';
-import { AlertTriangleIcon, WrenchIcon } from 'lucide-react';
-import { formatTokens } from '@/lib/fleet-usage';
+import { useMemo } from 'react';
+import type { FlowPresentation } from '@/hooks/use-flow-presentation';
 import { formatDuration } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import type { FlowCommNode } from './flow-communication-model';
-import {
-  formatMemberTokensAndCost,
-  resolveMemberOutcome,
-  summarizeTranscriptMetrics,
-  type MemberOutcome,
-} from './flow-member-transcript-model';
-import { ClioStatus } from './status';
-import { ph, plural, t } from '@lingui/core/macro';
+import { flowStepSubtext, type FlowTone } from './flow-run-presentation';
+import { ph, t } from '@lingui/core/macro';
 
-interface TimelineEntry {
-  node: FlowCommNode;
-  startMs?: number;
-  endMs?: number;
+interface TimelineBarRow {
+  key: string;
+  label: string;
+  tone: FlowTone;
+  statusLabel: string;
+  muted?: boolean;
+  subtext?: string;
+  chosen?: boolean;
+  startMs: number;
+  endMs: number;
+  durationMs?: number;
 }
 
-function parseMs(iso?: string): number | undefined {
-  if (!iso) return undefined;
-  const parsed = Date.parse(iso);
-  return Number.isNaN(parsed) ? undefined : parsed;
-}
+const TONE_BAR_CLASS: Record<FlowTone, string> = {
+  done: 'bg-status-supported-foreground/75',
+  partial: 'bg-warning-foreground/75',
+  blocked: 'bg-warning-foreground/85',
+  running: 'bg-status-running-foreground/80',
+  waiting: 'bg-muted-foreground/35',
+  proposed: 'bg-warning-foreground/65',
+  failed: 'bg-status-refuted-foreground/80',
+  cancelled: 'bg-muted-foreground/45',
+  unknown: 'bg-muted-foreground/30',
+};
 
-function outcomeStatusValue(kind: MemberOutcome['kind']): 'failed' | 'running' | 'queued' | 'waiting_user' | 'completed' {
-  if (kind === 'failed') return 'failed';
-  if (kind === 'blocked' || kind === 'partial') return 'waiting_user';
-  if (kind === 'running') return 'running';
-  if (kind === 'queued') return 'queued';
-  return 'completed';
-}
+const TONE_TEXT_CLASS: Record<FlowTone, string> = {
+  done: 'text-status-supported-foreground',
+  partial: 'text-warning-foreground',
+  blocked: 'text-warning-foreground',
+  running: 'text-status-running-foreground',
+  waiting: 'text-muted-foreground',
+  proposed: 'text-warning-foreground',
+  failed: 'text-status-refuted-foreground',
+  cancelled: 'text-muted-foreground',
+  unknown: 'text-muted-foreground',
+};
 
 /**
- * Proportional parallel timeline of participants in the flow: shows at a glance
- * which members ran in parallel, how long each took, how many tools they called
- * (and failed), and their token/cost footprint. Clicking any row focuses that
- * member in the Flow Explorer.
+ * Compact 2-zone waterfall timeline driven directly by `FlowPresentation`
+ * (`steps`/`members` + `times` + `elapsed`) with zero per-step transcript fetches.
+ * Clicking any row selects that step inside `<FlowDetailBand>`.
  */
-export function FlowParallelTimeline({
-  nodes,
-  selectedNodeId,
-  transcripts,
-  outcomes,
-  onSelectNode,
+export function FlowTimeline({
+  presentation,
+  selected,
+  openInPanel,
+  onSelect,
+  className,
 }: {
-  nodes: readonly FlowCommNode[];
-  selectedNodeId?: string;
-  transcripts: ReadonlyMap<string, TranscriptSnapshot>;
-  outcomes?: ReadonlyMap<string, MemberOutcome>;
-  onSelectNode: (nodeId: string) => void;
+  presentation: FlowPresentation;
+  selected?: string;
+  openInPanel?: string;
+  onSelect: (key: string) => void;
+  className?: string;
 }) {
-  const participants = nodes.filter((node) => node.role !== 'orchestrator');
-  if (participants.length === 0) return null;
+  const { steps, members, elapsed, times, runElapsed } = presentation;
 
-  const entries: TimelineEntry[] = participants.map((node) => {
-    const startMs = parseMs(node.startedAt);
-    const settledMs = parseMs(node.settledAt);
-    const endMs =
-      settledMs ??
-      (startMs !== undefined && node.elapsedMs !== undefined ? startMs + node.elapsedMs : undefined);
-    return { node, startMs, endMs };
-  });
+  const { rows, totalSpanMs } = useMemo(() => {
+    const rawItems = steps.length
+      ? steps.map((step) => ({
+          key: step.id,
+          label: step.label ?? step.id,
+          handle: step.handle,
+          tone: step.status.tone,
+          statusLabel: step.status.label,
+          muted: step.muted,
+          subtext: flowStepSubtext(step),
+          chosen: false,
+          durationMs: elapsed.get(step.id),
+        }))
+      : members.map((member) => ({
+          key: member.key,
+          label: member.perspective?.trim() || member.label,
+          handle: member.handle,
+          tone: member.status.tone,
+          statusLabel: member.status.label,
+          muted: false,
+          subtext: undefined as string | undefined,
+          chosen: member.chosen,
+          durationMs: elapsed.get(member.key),
+        }));
 
-  const rootNode = nodes.find((node) => node.role === 'orchestrator');
-  const rootStartMs = parseMs(rootNode?.startedAt);
-  const rootEndMs =
-    parseMs(rootNode?.settledAt) ??
-    (rootStartMs !== undefined && rootNode?.elapsedMs !== undefined
-      ? rootStartMs + rootNode.elapsedMs
-      : undefined);
+    if (rawItems.length === 0) {
+      return { rows: [] as TimelineBarRow[], totalSpanMs: 0 };
+    }
 
-  const hasUntimedClosing = entries.some(
-    (entry) =>
-      entry.node.role === 'closing' &&
-      (entry.startMs === undefined || (entry.endMs === undefined && entry.node.elapsedMs === undefined)),
-  );
-  const knownStarts = [
-    ...entries.map((e) => e.startMs),
-    ...(!hasUntimedClosing ? [rootStartMs] : []),
-  ].filter((v): v is number => v !== undefined);
-  const knownEnds = [
-    ...entries.map((e) => e.endMs),
-    ...(!hasUntimedClosing ? [rootEndMs] : []),
-  ].filter((v): v is number => v !== undefined);
-  const minStart = knownStarts.length ? Math.min(...knownStarts) : undefined;
-  const maxEnd = knownEnds.length ? Math.max(...knownEnds) : undefined;
-  const computedSpan =
-    minStart !== undefined && maxEnd !== undefined && maxEnd > minStart ? maxEnd - minStart : 0;
-  const totalSpan =
-    !hasUntimedClosing && rootNode?.elapsedMs !== undefined && rootNode.elapsedMs > computedSpan
-      ? rootNode.elapsedMs
-      : computedSpan;
-  const spanLabel =
-    totalSpan > 0
-      ? hasUntimedClosing
-        ? t`Members: ${ph({ duration: formatDuration(totalSpan, 'short') })}`
-        : formatDuration(totalSpan, 'short')
-      : undefined;
+    let minStart = Number.POSITIVE_INFINITY;
+    let maxEnd = 0;
+
+    for (const item of rawItems) {
+      const timing = item.handle ? times.get(item.handle) : undefined;
+      if (timing) {
+        if (timing.startedAt < minStart) minStart = timing.startedAt;
+        const end =
+          timing.settledAt ??
+          (item.durationMs !== undefined ? timing.startedAt + item.durationMs : timing.startedAt);
+        if (end > maxEnd) maxEnd = end;
+      }
+    }
+
+    const hasRealTimes = Number.isFinite(minStart) && maxEnd > minStart;
+    const span = hasRealTimes
+      ? Math.max(maxEnd - minStart, runElapsed ?? 0, 1)
+      : Math.max(
+          rawItems.reduce((sum, item) => sum + Math.max(item.durationMs ?? 1000, 1000), 0),
+          1,
+        );
+
+    let cursor = 0;
+    const built: TimelineBarRow[] = [];
+    for (const item of rawItems) {
+      const timing = item.handle ? times.get(item.handle) : undefined;
+      if (hasRealTimes && timing) {
+        const startMs = Math.max(0, timing.startedAt - minStart);
+        const endMs = Math.max(
+          startMs,
+          (timing.settledAt ??
+            (item.durationMs !== undefined
+              ? timing.startedAt + item.durationMs
+              : timing.startedAt)) - minStart,
+        );
+        built.push({
+          key: item.key,
+          label: item.label,
+          tone: item.tone,
+          statusLabel: item.statusLabel,
+          ...(item.muted ? { muted: true } : {}),
+          ...(item.subtext ? { subtext: item.subtext } : {}),
+          chosen: item.chosen,
+          startMs,
+          endMs,
+          durationMs: item.durationMs ?? Math.max(0, endMs - startMs),
+        });
+        continue;
+      }
+
+      const dur = item.durationMs ?? 1000;
+      const startMs = cursor;
+      const endMs = cursor + dur;
+      cursor = endMs;
+      built.push({
+        key: item.key,
+        label: item.label,
+        tone: item.tone,
+        statusLabel: item.statusLabel,
+        ...(item.muted ? { muted: true } : {}),
+        ...(item.subtext ? { subtext: item.subtext } : {}),
+        chosen: item.chosen,
+        startMs,
+        endMs,
+        durationMs: item.durationMs,
+      });
+    }
+
+    return { rows: built, totalSpanMs: span };
+  }, [steps, members, elapsed, times, runElapsed]);
+
+  if (rows.length === 0) {
+    return (
+      <p className="py-4 text-center text-xs text-muted-foreground">
+        {t`No step timing is recorded for this run yet.`}
+      </p>
+    );
+  }
 
   return (
-    <section
-      aria-label={t`Parallel timeline`}
-      className="grid gap-1.5 rounded-lg border bg-card/40 p-2.5"
-      data-slot="flow-parallel-timeline"
+    <div
+      className={cn(
+        'grid min-w-0 gap-1 rounded-lg border border-border/70 bg-background/60 p-2.5',
+        className,
+      )}
+      data-slot="flow-timeline"
     >
-      <div className="flex items-center justify-between gap-2 text-xs">
-        <span className="font-medium text-foreground">{t`Execution timeline`}</span>
-        {spanLabel ? (
-          <span className="tabular-nums text-[11px] text-muted-foreground">
-            {spanLabel}
-          </span>
-        ) : null}
-      </div>
-      <div className="grid gap-1">
-        {entries.map(({ node, startMs, endMs }) => {
-          const isSelected = node.id === selectedNodeId;
-          const metrics = summarizeTranscriptMetrics(transcripts.get(node.id));
-          const usageText =
-            formatMemberTokensAndCost(metrics) ??
-            (node.stepUsage && node.stepUsage.totalTokens > 0
-              ? t`${ph({ tokens: formatTokens(node.stepUsage.totalTokens) })} tokens`
-              : undefined);
-          const outcome = outcomes?.get(node.id) ?? resolveMemberOutcome(node.status, node.explicitOutcome);
-          const showStatusPill = outcome.kind !== 'done';
-
-          const hasTiming =
-            totalSpan > 0 &&
-            startMs !== undefined &&
-            minStart !== undefined &&
-            (endMs !== undefined || node.elapsedMs !== undefined);
-          const leftPct = hasTiming
-            ? Math.max(0, Math.min(94, ((startMs - minStart) / totalSpan) * 100))
-            : 0;
-          const durationMs =
-            startMs !== undefined && endMs !== undefined
-              ? Math.max(0, endMs - startMs)
-              : node.elapsedMs;
-          const widthPct =
-            hasTiming && durationMs !== undefined
-              ? Math.max(4, Math.min(100 - leftPct, (durationMs / totalSpan) * 100))
-              : 0;
-
-          const barTone =
-            outcome.kind === 'failed'
-              ? 'bg-destructive/75'
-              : outcome.kind === 'blocked' || outcome.kind === 'partial'
-                ? 'bg-warning/80'
-                : outcome.kind === 'running'
-                  ? 'bg-status-running-foreground/75'
-                  : node.role === 'closing'
-                    ? 'bg-primary/80'
-                    : 'bg-status-supported-foreground/75';
-
-          const hasMetaLine = Boolean(
-            (metrics && metrics.toolCount > 0) || usageText || !hasTiming,
-          );
+      <div className="grid min-w-0 gap-1" role="list">
+        {rows.map((row) => {
+          const isSelected = selected === row.key;
+          const isOpenInPanel = openInPanel === row.key;
+          const leftPct = totalSpanMs > 0 ? Math.min(96, (row.startMs / totalSpanMs) * 100) : 0;
+          const rawWidthPct =
+            totalSpanMs > 0 ? ((row.endMs - row.startMs) / totalSpanMs) * 100 : 100;
+          const widthPct = Math.max(2, Math.min(100 - leftPct, rawWidthPct));
 
           return (
             <button
               aria-pressed={isSelected}
               className={cn(
-                'grid min-w-0 cursor-pointer gap-1 rounded-md border px-2 py-1.5 text-left transition-colors hover:border-primary hover:bg-hover/60',
-                isSelected ? 'border-primary bg-hover/50 ring-1 ring-primary/20' : 'border-transparent bg-background/60',
+                'grid min-w-0 cursor-pointer grid-cols-[minmax(7rem,12rem)_minmax(0,1fr)_auto] items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-xs transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-ring',
+                row.muted && 'opacity-75',
+                isSelected && 'bg-accent/70 ring-1 ring-primary/50',
+                !isSelected && isOpenInPanel && 'bg-primary/5 ring-1 ring-dashed ring-primary/40',
               )}
-              key={node.id}
-              onClick={() => onSelectNode(node.id)}
+              key={row.key}
+              onClick={() => onSelect(row.key)}
               type="button"
             >
-              {/* Uniform top row: title + duration + non-normal status pill */}
-              <div className="flex min-w-0 items-center gap-2 text-xs">
-                <span
-                  className="min-w-0 flex-1 truncate font-medium text-foreground"
-                  data-hint={node.fullRole || node.label}
-                >
-                  {node.label}
+              <span className="grid min-w-0 gap-0.5">
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <span
+                    className={cn(
+                      'min-w-0 truncate font-medium',
+                      row.muted ? 'text-muted-foreground' : 'text-foreground',
+                    )}
+                  >
+                    {row.label}
+                  </span>
+                  {row.chosen ? (
+                    <span className="shrink-0 rounded bg-primary/10 px-1 py-0 text-[10px] font-medium text-primary">
+                      {t`Chosen`}
+                    </span>
+                  ) : null}
+                  {row.tone !== 'done' ? (
+                    <span
+                      className={cn(
+                        'shrink-0 text-[11px]',
+                        row.muted ? 'text-muted-foreground' : TONE_TEXT_CLASS[row.tone],
+                      )}
+                    >
+                      {row.statusLabel}
+                    </span>
+                  ) : null}
                 </span>
-                {node.elapsedMs !== undefined ? (
-                  <span className="shrink-0 tabular-nums text-[11px] font-medium text-muted-foreground">
-                    {formatDuration(node.elapsedMs, 'short')}
+                {row.subtext ? (
+                  <span className="min-w-0 truncate text-[10px] text-muted-foreground">
+                    {row.subtext}
                   </span>
                 ) : null}
-                {showStatusPill ? (
-                  <ClioStatus
-                    className="shrink-0 py-0 text-[10px]"
-                    label={outcome.label}
-                    value={outcomeStatusValue(outcome.kind)}
-                  />
-                ) : null}
-              </div>
+              </span>
 
-              {node.fullRole && node.fullRole !== node.label ? (
-                <p className="line-clamp-1 text-[11px] text-muted-foreground">
-                  {node.fullRole}
-                </p>
-              ) : null}
+              <span
+                aria-hidden="true"
+                className="relative h-2.5 min-w-0 overflow-hidden rounded-full bg-muted/60"
+              >
+                <span
+                  className={cn(
+                    'absolute inset-y-0 rounded-full transition-all',
+                    row.muted ? 'bg-muted-foreground/35' : TONE_BAR_CLASS[row.tone],
+                  )}
+                  style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
+                />
+              </span>
 
-              {hasMetaLine ? (
-                <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-muted-foreground">
-                  {metrics && metrics.toolCount > 0 ? (
-                    <span className="inline-flex shrink-0 items-center gap-1">
-                      <WrenchIcon aria-hidden="true" className="size-3" />
-                      <span>
-                        {plural(metrics.toolCount, { one: '# tool', other: '# tools' })}
-                      </span>
-                      {metrics.failedToolCount > 0 ? (
-                        <span className="inline-flex items-center gap-0.5 font-medium text-warning-foreground">
-                          <AlertTriangleIcon aria-hidden="true" className="size-3 text-warning" />
-                          {plural(metrics.failedToolCount, {
-                            one: '# failed',
-                            other: '# failed',
-                          })}
-                        </span>
-                      ) : null}
-                    </span>
-                  ) : null}
-                  {usageText ? <span className="shrink-0 tabular-nums">{usageText}</span> : null}
-                  {!hasTiming ? (
-                    <span className="italic text-muted-foreground/80">
-                      {node.role === 'closing'
-                        ? t`After members, timing not recorded`
-                        : t`Timing not recorded`}
-                    </span>
-                  ) : null}
-                </div>
-              ) : null}
-
-              {hasTiming ? (
-                <div
-                  aria-hidden="true"
-                  className="relative h-1.5 w-full overflow-hidden rounded-full bg-muted/60"
-                >
-                  <span
-                    className="absolute inset-y-0 left-1/2 w-px bg-border/60"
-                  />
-                  <span
-                    className={cn('absolute inset-y-0 rounded-full transition-all', barTone)}
-                    style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
-                  />
-                </div>
-              ) : null}
+              <span className="min-w-[3.25rem] shrink-0 text-right text-[11px] tabular-nums text-muted-foreground">
+                {row.durationMs !== undefined ? formatDuration(row.durationMs, 'short') : '—'}
+              </span>
             </button>
           );
         })}
       </div>
-      {totalSpan > 0 ? (
+
+      {totalSpanMs > 0 ? (
         <div
           aria-hidden="true"
-          className="flex items-center justify-between px-2 pt-0.5 text-[10px] tabular-nums text-muted-foreground/80"
+          className="mt-1 grid grid-cols-[minmax(7rem,12rem)_minmax(0,1fr)_auto] items-center gap-2.5 border-t border-border/50 pt-1.5 text-[10px] tabular-nums text-muted-foreground"
         >
-          <span>{t`0s`}</span>
-          <span>{formatDuration(Math.round(totalSpan / 2), 'short')}</span>
-          <span>{formatDuration(totalSpan, 'short')}</span>
+          <span>{t`Step`}</span>
+          <div className="flex items-center justify-between">
+            <span>{t`0s`}</span>
+            <span>{formatDuration(Math.round(totalSpanMs / 2), 'short')}</span>
+            <span>{formatDuration(totalSpanMs, 'short')}</span>
+          </div>
+          <span className="min-w-[3.25rem] text-right">
+            {t`Total ${ph({ total: formatDuration(runElapsed ?? totalSpanMs, 'short') })}`}
+          </span>
         </div>
       ) : null}
-    </section>
+    </div>
   );
 }
