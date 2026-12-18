@@ -394,6 +394,7 @@ function StepTurnsSection({
   fallbackLastOutputRaw,
   isFetchingInput,
   isFetchingTranscript,
+  onOpenTranscript,
 }: {
   stepKey: string;
   name: string;
@@ -404,6 +405,7 @@ function StepTurnsSection({
   fallbackLastOutputRaw?: unknown;
   isFetchingInput: boolean;
   isFetchingTranscript: boolean;
+  onOpenTranscript?: () => void;
 }) {
   const ordered = useMemo(() => [...turns].sort((a, b) => a.turn - b.turn), [turns]);
   const latestTurn = ordered.at(-1)?.turn;
@@ -456,6 +458,18 @@ function StepTurnsSection({
         <span className="text-xs font-medium text-muted-foreground">
           {plural(ordered.length, { one: '# turn', other: '# turns' })}
         </span>
+        {onOpenTranscript ? (
+          <Button
+            className="h-auto cursor-pointer gap-0.5 p-0 text-xs font-medium text-primary hover:underline"
+            onClick={onOpenTranscript}
+            size="xs"
+            type="button"
+            variant="link"
+          >
+            {t`Open transcript`}
+            <ArrowUpRightIcon aria-hidden="true" className="size-3" />
+          </Button>
+        ) : null}
       </div>
 
       <div
@@ -789,33 +803,28 @@ function StepRecentActivity({
         </div>
       </div>
 
-      <div className="grid min-w-0 gap-1.5 rounded-lg border border-border/70 bg-muted/25 p-2.5">
+      <div className="min-w-0 divide-y divide-border/60 border-y border-border/60">
         {visible.map((item) => {
           if (item.kind === 'reasoning') {
             return (
-              <TranscriptReasoningPassage
-                durationMs={item.durationMs}
-                id={`step-activity-${item.id}`}
-                key={item.id}
-                text={item.text}
-              />
+              <div className="min-w-0 py-1.5" key={item.id}>
+                <TranscriptReasoningPassage
+                  durationMs={item.durationMs}
+                  id={`step-activity-${item.id}`}
+                  text={item.text}
+                />
+              </div>
             );
           }
           if (item.kind === 'tool') {
             return (
-              <ClioToolInvocation
-                compact
-                key={item.id}
-                sessionId={childSessionId}
-                tool={item.tool}
-              />
+              <div className="min-w-0 py-1" key={item.id}>
+                <ClioToolInvocation compact sessionId={childSessionId} tool={item.tool} />
+              </div>
             );
           }
           return (
-            <div
-              className="min-w-0 rounded-md bg-background/60 px-2.5 py-1.5 text-xs leading-5 text-foreground/90"
-              key={item.id}
-            >
+            <div className="min-w-0 py-1.5 text-xs leading-5 text-foreground/90" key={item.id}>
               <ContentMarkdown
                 className="text-xs leading-5 [&_:first-child]:mt-0 [&_:last-child]:mb-0 [&_p]:my-1"
                 controls={false}
@@ -983,6 +992,7 @@ function WorkflowStepBand({
           isFetchingInput={fetchedInput.isFetching}
           isFetchingTranscript={Boolean(childSessionId) && liveTranscript.transcript.isFetching}
           name={name}
+          onOpenTranscript={step.handle ? () => onOpenHandle(step.handle!) : undefined}
           stepKey={step.handle || step.id}
           turns={step.turns!}
         />
@@ -1005,7 +1015,7 @@ function WorkflowStepBand({
         />
       ) : null}
 
-      {step.handle ? (
+      {!multiTurn && step.handle ? (
         <StepRecentActivity
           childSessionId={childSessionId}
           isPending={Boolean(childSessionId) && liveTranscript.transcript.isFetching}
@@ -1165,6 +1175,7 @@ function MemberStepBand({
           isFetchingInput={fetchedInput.isFetching}
           isFetchingTranscript={Boolean(childSessionId) && liveTranscript.transcript.isFetching}
           name={name}
+          onOpenTranscript={member.handle ? () => onOpenHandle(member.handle!) : undefined}
           stepKey={member.handle || member.key}
           turns={member.turns!}
         />
@@ -1187,7 +1198,7 @@ function MemberStepBand({
         />
       ) : null}
 
-      {member.handle ? (
+      {!multiTurn && member.handle ? (
         <StepRecentActivity
           childSessionId={childSessionId}
           isPending={Boolean(childSessionId) && liveTranscript.transcript.isFetching}
