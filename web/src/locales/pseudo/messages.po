@@ -5256,8 +5256,16 @@ msgstr ""
 msgid "{title} tools"
 msgstr ""
 
+#: src/components/clio/a2ui-step-list.tsx
+msgid "{title}, failed at step {current} of {count}"
+msgstr ""
+
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "{title}, last lines"
+msgstr ""
+
+#: src/components/clio/a2ui-step-list.tsx
+msgid "{title}, step {current} of {count}"
 msgstr ""
 
 #. placeholder {0}: compactSnippet(command, 100)
@@ -19551,6 +19559,10 @@ msgstr ""
 
 #: src/components/clio/latex-model.ts
 msgid "failed {minutes}m ago"
+msgstr ""
+
+#: src/components/clio/a2ui-step-list.tsx
+msgid "Failed at step {current} of {count}"
 msgstr ""
 
 #: src/components/clio/infrastructure-telemetry.tsx
@@ -44038,6 +44050,10 @@ msgstr ""
 #: src/components/clio/flow-timeline.tsx
 #: src/components/clio/study-tree.tsx
 msgid "Step"
+msgstr ""
+
+#: src/components/clio/a2ui-step-list.tsx
+msgid "Step {current} of {count}"
 msgstr ""
 
 #: src/components/clio/science-log-model.ts

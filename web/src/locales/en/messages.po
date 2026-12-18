@@ -5263,9 +5263,17 @@ msgstr "{title} settings saved"
 msgid "{title} tools"
 msgstr "{title} tools"
 
+#: src/components/clio/a2ui-step-list.tsx
+msgid "{title}, failed at step {current} of {count}"
+msgstr "{title}, failed at step {current} of {count}"
+
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "{title}, last lines"
 msgstr "{title}, last lines"
+
+#: src/components/clio/a2ui-step-list.tsx
+msgid "{title}, step {current} of {count}"
+msgstr "{title}, step {current} of {count}"
 
 #. placeholder {0}: compactSnippet(command, 100)
 #. placeholder {0}: compactSnippet(target, 100)
@@ -19559,6 +19567,10 @@ msgstr "failed {hours}h ago"
 #: src/components/clio/latex-model.ts
 msgid "failed {minutes}m ago"
 msgstr "failed {minutes}m ago"
+
+#: src/components/clio/a2ui-step-list.tsx
+msgid "Failed at step {current} of {count}"
+msgstr "Failed at step {current} of {count}"
 
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Failed batches waiting to retry: {failed}."
@@ -44056,6 +44068,10 @@ msgstr "step"
 #: src/components/clio/study-tree.tsx
 msgid "Step"
 msgstr "Step"
+
+#: src/components/clio/a2ui-step-list.tsx
+msgid "Step {current} of {count}"
+msgstr "Step {current} of {count}"
 
 #: src/components/clio/science-log-model.ts
 msgid "step {step}"

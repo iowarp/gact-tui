@@ -204,12 +204,19 @@ function cellTitle(label: string, isDefault: boolean, description?: string): str
 /** A column title; its tooltip holds the column's help and, where rows inherit it, what D means. */
 function ColumnTitle({ column, marksDefaults }: { column: Column; marksDefaults: boolean }) {
   const legend = marksDefaults ? t`D marks a default value. Choose a value to override it.` : '';
-  if (!column.help && !legend) return <span className="min-w-0 truncate">{column.title}</span>;
+  // Editable cells use ChoicePicker with pl-2 left inset; align the header title to the same x edge.
+  const inset = column.editable !== false ? 'pl-2' : undefined;
+  if (!column.help && !legend) {
+    return <span className={cn('min-w-0 truncate', inset)}>{column.title}</span>;
+  }
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <span
-          className="min-w-0 cursor-help truncate underline decoration-faint decoration-dotted underline-offset-4 outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          className={cn(
+            'min-w-0 cursor-help truncate underline decoration-faint decoration-dotted underline-offset-4 outline-none focus-visible:ring-1 focus-visible:ring-ring',
+            inset,
+          )}
           tabIndex={0}
         >
           {column.title}
@@ -712,10 +719,6 @@ export function ClioChoiceTable({ props, context }: { props: Props; context: Tab
       ? 16
       : parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const columns = props.columns;
-  // The columns need their cells, the name and the two narrow slots; narrower, rows fold.
-  const cells = columns.map(cellRem);
-  const cellsRem = cells.reduce((total, cell) => total + cell, 0);
-  const wide = width === undefined || width >= (NAME_REM + cellsRem + 4) * rem;
   const rowActionsStyle = props.rowActionsStyle ?? 'menu';
   const menuFor = (entry: Row, index: number): MenuEntry[] => {
     const own = entry.menu !== undefined;
@@ -730,12 +733,32 @@ export function ClioChoiceTable({ props, context }: { props: Props; context: Tab
       onSelect: () => fire(context, rawItems?.[at]?.action, { row: entry.id }),
     }));
   };
+  const maxActionIcons =
+    rowActionsStyle === 'icons'
+      ? rows.reduce((max, entry, index) => Math.max(max, menuFor(entry, index).length), 0)
+      : 0;
   const hasPrimaryAction =
-    rowActionsStyle === 'icons' ||
+    rowActionsStyle !== 'icons' &&
     rows.some((entry, index) =>
       Boolean(primaryRowAction(columns, shown(entry.id, entry.values), menuFor(entry, index))),
     );
-  const trailingSlot = hasPrimaryAction ? 'auto' : '32px';
+  // Every grid row (header, data rows, defaults row) shares one fixed trailing track width so
+  // minmax(0,1fr) resolves identically across all rows and every column aligns vertically.
+  const trailingPx =
+    rowActionsStyle === 'icons'
+      ? maxActionIcons > 0
+        ? maxActionIcons * 32 + (maxActionIcons - 1) * 4
+        : 32
+      : hasPrimaryAction
+        ? 120
+        : 32;
+  const trailingSlot = `${trailingPx}px`;
+  // The columns need their cells, the name, the leading icon, gaps and trailing action track; narrower, rows fold.
+  const cells = columns.map(cellRem);
+  const cellsRem = cells.reduce((total, cell) => total + cell, 0);
+  const gapsPx = (columns.length + 2) * 10;
+  const wide =
+    width === undefined || width >= (NAME_REM + cellsRem) * rem + 20 + trailingPx + gapsPx;
   const template = wide
     ? `20px minmax(0,1fr) ${cells.map((cell) => `${cell}rem`).join(' ')} ${trailingSlot}`
     : `20px minmax(0,1fr) ${trailingSlot}`;
@@ -793,11 +816,14 @@ export function ClioChoiceTable({ props, context }: { props: Props; context: Tab
         {...a2uiAccessibilityProps(props.accessibility)}
         aria-label={props.label}
         className="min-w-0"
+        data-a2ui-weight={typeof props.weight === 'number' ? props.weight : undefined}
         data-fold={wide ? 'wide' : 'summary'}
         data-slot="a2ui-choice-table"
         ref={table}
         role="group"
-        style={typeof props.weight === 'number' ? { flex: props.weight, minWidth: 0 } : undefined}
+        style={
+          typeof props.weight === 'number' ? { flex: `${props.weight} 1 0%`, minWidth: 0 } : undefined
+        }
       >
         {addButton && rows.length ? <div className="flex justify-end pb-2">{addButton}</div> : null}
         {wide ? (

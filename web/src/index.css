@@ -420,10 +420,34 @@
 }
 
 /* A Row of buttons or facts wraps instead of pushing the surface wider than
-   its column. A horizontal List scrolls on purpose and keeps its single line. */
+   its column. A horizontal List scrolls on purpose and keeps its single line.
+   A weighted split-pane Row keeps its side-by-side columns until the narrow
+   breakpoint below. */
 [data-slot='a2ui-surface-root']
-  div:is([style*='flex-direction: row'], [style*='flex-direction:row']):not([style*='overflow-x']) {
+  div:is([style*='flex-direction: row'], [style*='flex-direction:row']):not([style*='overflow-x']):not(
+    [data-split='true']
+  ) {
   flex-wrap: wrap;
+}
+
+[data-slot='a2ui-surface-root'] [data-slot='a2ui-row'][data-split='true'] {
+  flex-wrap: nowrap;
+}
+
+[data-slot='a2ui-surface-root'] [data-slot='a2ui-row'][data-split='true'] > * {
+  min-width: 0;
+}
+
+@container (max-width: 780px) {
+  [data-slot='a2ui-surface-root'] [data-slot='a2ui-row'][data-split='true'] {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  [data-slot='a2ui-surface-root'] [data-slot='a2ui-row'][data-split='true'] > * {
+    flex: none !important;
+    width: 100%;
+  }
 }
 
 /* A press the owning server is still working on, and every control of a
