@@ -8,12 +8,9 @@ import {
 } from '@a2ui/web_core/v0_9';
 import type { ResolvedChildRef } from '@a2ui/web_core/v0_9';
 import {
-  Column,
-  Card,
   Divider,
   List,
   Modal,
-  Row,
   Slider,
   Text,
   createComponentImplementation,
@@ -24,6 +21,7 @@ import { lazy, Suspense, type CSSProperties } from 'react';
 import { z } from 'zod';
 import { ClioDateTimeInput } from '@/components/clio/a2ui-date-time-input';
 import { ClioA2UIButton } from '@/components/clio/a2ui-button';
+import { ClioCard, ClioColumn, ClioRow } from '@/components/clio/a2ui-layout';
 import { ClioCheckBox } from '@/components/clio/a2ui-checkbox';
 import { ClioTextField } from '@/components/clio/a2ui-text-field';
 import {
@@ -682,10 +680,10 @@ const KERNEL_COMPONENT_LIST: ReactComponentImplementation[] = [
   KernelIcon,
   Video,
   AudioPlayer,
-  Row,
-  Column,
+  ClioRow,
+  ClioColumn,
   List,
-  Card,
+  ClioCard,
   ClioTabs,
   ClioCarousel,
   Modal,
