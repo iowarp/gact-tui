@@ -15599,6 +15599,10 @@ msgstr "Could not start signing in"
 msgid "Could not stop {label}: {message}"
 msgstr "Could not stop {label}: {message}"
 
+#: src/components/clio/sign-in-error-alert.tsx
+msgid "Could not stop the active turn."
+msgstr "Could not stop the active turn."
+
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "Could not submit sanitized case bundle."
 msgstr "Could not submit sanitized case bundle."
@@ -44175,6 +44179,10 @@ msgstr "Stop {agentNameType, select, common {the agent} other {{agent}}}, run {c
 msgid "Stop {label}"
 msgstr "Stop {label}"
 
+#: src/components/clio/sign-in-error-alert.tsx
+msgid "Stop {title}"
+msgstr "Stop {title}"
+
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Stop {title}?"
 msgstr "Stop {title}?"
@@ -44314,6 +44322,10 @@ msgctxt "run state"
 msgid "Stopped"
 msgstr "Stopped"
 
+#: src/components/clio/sign-in-error-alert.tsx
+msgid "Stopped — try again"
+msgstr "Stopped — try again"
+
 #: src/components/clio/tool-presentation.ts
 msgid "Stopped before it finished; no result was returned."
 msgstr "Stopped before it finished; no result was returned."
@@ -44368,6 +44380,7 @@ msgstr "Stopping the model execution"
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/service-management-panel.tsx
+#: src/components/clio/sign-in-error-alert.tsx
 #: src/routes/activity-page.tsx
 msgid "Stopping…"
 msgstr "Stopping…"

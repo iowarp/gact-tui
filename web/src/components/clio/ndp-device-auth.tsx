@@ -3,9 +3,9 @@ import { useMutation } from '@tanstack/react-query';
 import type { ClioRepository } from '@clio/core/v3';
 import { Button } from '@/components/ui/button';
 import { ExternalLink } from '@/components/ui/external-link';
-import { formatSignInError } from '@/lib/credential-location';
 import { type PreparedLink, prepareLink, signInBrowserTooltip } from '@/lib/open-link';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { SignInErrorAlert } from './sign-in-error-alert';
 import { useStorageSignInPoll } from './use-storage-sign-in-poll';
 import { vocab } from '@/lib/brand-vocabulary';
 import { t } from '@lingui/core/macro';
@@ -130,10 +130,8 @@ export function NDPDeviceAuth({
           </p>
         </div>
       )}
-      {start.error || poll.error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {formatSignInError(start.error) || poll.error}
-        </p>
+      {start.error || poll.rawError || poll.error ? (
+        <SignInErrorAlert error={start.error || poll.rawError || poll.error} />
       ) : null}
     </section>
   );
