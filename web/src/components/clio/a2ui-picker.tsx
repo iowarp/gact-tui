@@ -4,6 +4,7 @@ import { ChevronRightIcon, SearchIcon } from 'lucide-react';
 import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { z } from 'zod';
 import { ClioDataTable, type ClioDataColumn, type ClioDataRow } from './data-table';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -62,7 +63,10 @@ const pickerSchema = z
     // Dynamic, not a bare DataBinding: the binder resolves only dynamic props and gives them setters.
     value: CommonSchemas.DynamicString,
     search: z.string().optional(),
+    help: z.string().optional(),
     hint: z.string().optional(),
+    hiddenNote: z.string().optional(),
+    rowActionLabel: z.string().min(1).optional(),
     error: z.string().optional(),
     limit: z.number().int().min(1).optional(),
     variant: z.enum(['list', 'select', 'table']).optional(),
@@ -177,7 +181,7 @@ function PickerRow({
         </span>
       ) : null}
       {item.meta ? (
-        <span className="shrink-0 text-label whitespace-nowrap text-muted-foreground">
+        <span className="inline-flex h-[18px] shrink-0 items-center rounded-full border border-border bg-muted/60 px-2 text-label whitespace-nowrap text-muted-foreground">
           {item.meta}
         </span>
       ) : null}
@@ -196,6 +200,10 @@ function PickerList({
 }) {
   const [query, setQuery] = useState('');
   const [expanded, setExpanded] = useState(false);
+  const [toggled, setToggled] = useState<{ key: string; open: Record<string, boolean> }>({
+    key: '',
+    open: {},
+  });
   const listRef = useRef<HTMLDivElement>(null);
   const found = useMemo(
     () => props.items.filter((item) => matches(item, query)),
@@ -248,7 +256,19 @@ function PickerList({
   };
 
   const sections = grouped(shown, props.groups);
-  const order = new Map(sections.flatMap((section) => section.items).map((item, i) => [item, i]));
+  const declared = new Map((props.groups ?? []).map((group) => [group.title, group]));
+  const filtering = Boolean(query.trim());
+  const filterKey = query.trim();
+  const opened = toggled.key === filterKey ? toggled.open : {};
+  const visibleItems = sections.flatMap((section) => {
+    const group = section.group ? declared.get(section.group) : undefined;
+    const holdsPick = section.items.some((item) => item.value === props.value);
+    const isOpen =
+      !section.group ||
+      (opened[section.group] ?? (filtering || holdsPick || !group?.collapsed));
+    return isOpen ? section.items : [];
+  });
+  const order = new Map(visibleItems.map((item, i) => [item, i]));
   return (
     <div className="grid min-w-0 gap-1.5">
       {props.search ? (
@@ -280,33 +300,74 @@ function PickerList({
           ref={listRef}
           role="radiogroup"
         >
-          {sections.map((section, sectionIndex) => (
-            <div
-              aria-label={section.group}
-              className="border-t border-border first:border-t-0 [&>[data-slot=picker-row]:first-of-type]:border-t-0"
-              key={section.group ?? `-${sectionIndex}`}
-              role={section.group ? 'group' : 'presentation'}
-            >
-              {section.group ? (
-                <div
-                  aria-hidden="true"
-                  className="flex h-[26px] items-center bg-muted px-2.5 text-label font-semibold text-muted-foreground"
-                >
-                  {section.group}
-                </div>
-              ) : null}
-              {section.items.map((item) => (
-                <PickerRow
-                  focusable={item.value === focusValue}
-                  item={item}
-                  key={item.value}
-                  onKeyDown={rowKeys(order.get(item) ?? 0, item)}
-                  onPick={() => pick(item.value)}
-                  selected={item.value === props.value}
-                />
-              ))}
-            </div>
-          ))}
+          {sections.map((section, sectionIndex) => {
+            const group = section.group ? declared.get(section.group) : undefined;
+            const collapsible = Boolean(section.group && group?.collapsed !== undefined);
+            const holdsPick = section.items.some((item) => item.value === props.value);
+            const isOpen =
+              !collapsible ||
+              (opened[section.group!] ?? (filtering || holdsPick || !group?.collapsed));
+            return (
+              <div
+                aria-label={section.group}
+                className="border-t border-border first:border-t-0 [&>[data-slot=picker-row]:first-of-type]:border-t-0"
+                key={section.group ?? `-${sectionIndex}`}
+                role={section.group ? 'group' : 'presentation'}
+              >
+                {section.group ? (
+                  collapsible ? (
+                    <button
+                      aria-expanded={isOpen}
+                      className="flex min-h-[30px] w-full cursor-pointer items-center gap-1.5 bg-muted/70 px-2.5 py-1 text-left text-label font-semibold text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset"
+                      data-slot="picker-group-toggle"
+                      onClick={() =>
+                        setToggled({
+                          key: filterKey,
+                          open: { ...opened, [section.group!]: !isOpen },
+                        })
+                      }
+                      type="button"
+                    >
+                      <ChevronRightIcon
+                        aria-hidden="true"
+                        className={cn(
+                          'size-3.5 shrink-0 transition-transform',
+                          isOpen && 'rotate-90',
+                        )}
+                      />
+                      <span className="truncate">{section.group}</span>
+                      <span className="tabular-nums">{section.items.length}</span>
+                      {group?.note ? (
+                        <span className="min-w-0 truncate font-normal">{group.note}</span>
+                      ) : null}
+                    </button>
+                  ) : (
+                    <div
+                      aria-hidden="true"
+                      className="flex h-[26px] items-center gap-2 bg-muted px-2.5 text-label font-semibold text-muted-foreground"
+                    >
+                      <span>{section.group}</span>
+                      {group?.note ? (
+                        <span className="min-w-0 truncate font-normal">{group.note}</span>
+                      ) : null}
+                    </div>
+                  )
+                ) : null}
+                {isOpen
+                  ? section.items.map((item) => (
+                      <PickerRow
+                        focusable={item.value === focusValue}
+                        item={item}
+                        key={item.value}
+                        onKeyDown={rowKeys(order.get(item) ?? 0, item)}
+                        onPick={() => pick(item.value)}
+                        selected={item.value === props.value}
+                      />
+                    ))
+                  : null}
+              </div>
+            );
+          })}
         </div>
       ) : (
         <p
@@ -508,20 +569,81 @@ function PickerTable({
               title={section.group}
             >
               <div data-slot="picker-table">
-                <ClioDataTable
-                  columns={tableColumns}
-                  label={section.group ?? props.label}
-                  onInlineSortChange={setSort}
-                  onRowClick={(_row, { index }) => {
-                    const item = section.items[index];
-                    if (item) pick(item.value);
-                  }}
-                  rows={rows}
-                  inlineSort={sort}
-                  selectedRows={selected >= 0 ? new Set([selected]) : new Set()}
-                  showLabel={false}
-                  showToolbar={false}
-                />
+                {props.rowActionLabel ? (
+                  <div className="overflow-x-auto rounded-lg border border-border bg-background">
+                    <table className="w-full border-collapse text-left text-sm">
+                      <thead>
+                        <tr className="border-b border-border bg-muted/40 text-xs font-medium text-muted-foreground">
+                          <th className="px-3 py-2 font-medium">{t`Name`}</th>
+                          {columns.map((column) => (
+                            <th className="px-3 py-2 font-medium" key={column.id}>
+                              {column.title}
+                            </th>
+                          ))}
+                          <th className="w-px px-3 py-2 text-right font-medium">
+                            <span className="sr-only">{t`Action`}</span>
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border/70">
+                        {section.items.map((item) => {
+                          const isSelected = item.value === props.value;
+                          return (
+                            <tr
+                              className={cn(
+                                'cursor-pointer hover:bg-hover/60',
+                                isSelected && 'bg-accent/50',
+                              )}
+                              key={item.value}
+                              onClick={() => pick(item.value)}
+                            >
+                              <td className="px-3 py-2 font-medium text-foreground">
+                                {item.title}
+                              </td>
+                              {columns.map((column) => (
+                                <td
+                                  className="px-3 py-2 text-muted-foreground"
+                                  key={column.id}
+                                >
+                                  {item.cells?.[column.id] ?? '—'}
+                                </td>
+                              ))}
+                              <td className="px-3 py-2 text-right">
+                                <Button
+                                  className="cursor-pointer whitespace-nowrap"
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    pick(item.value);
+                                  }}
+                                  size="xs"
+                                  type="button"
+                                  variant="outline"
+                                >
+                                  {props.rowActionLabel}
+                                </Button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <ClioDataTable
+                    columns={tableColumns}
+                    label={section.group ?? props.label}
+                    onInlineSortChange={setSort}
+                    onRowClick={(_row, { index }) => {
+                      const item = section.items[index];
+                      if (item) pick(item.value);
+                    }}
+                    rows={rows}
+                    inlineSort={sort}
+                    selectedRows={selected >= 0 ? new Set([selected]) : new Set()}
+                    showLabel={false}
+                    showToolbar={false}
+                  />
+                )}
               </div>
             </TableGroup>
           );
@@ -559,7 +681,7 @@ function PickerSelect({
       <SelectTrigger
         aria-invalid={props.error ? true : undefined}
         aria-labelledby={labelId}
-        className="w-full min-w-0"
+        className="w-full min-w-0 cursor-pointer hover:bg-hover/40"
       >
         <SelectValue
           placeholder={
@@ -572,9 +694,13 @@ function PickerSelect({
           <SelectGroup key={section.group ?? `-${sectionIndex}`}>
             {section.group ? <SelectLabel>{section.group}</SelectLabel> : null}
             {section.items.map((item) => (
-              <SelectItem key={item.value} value={item.value}>
+              <SelectItem
+                description={item.subtitle}
+                key={item.value}
+                meta={item.meta}
+                value={item.value}
+              >
                 {item.title}
-                {item.meta ? <span className="ml-2 text-muted-foreground">{item.meta}</span> : null}
               </SelectItem>
             ))}
           </SelectGroup>
@@ -598,10 +724,19 @@ export function ClioPicker({
     if (onPick) void fireRawAction(context, onPick, { value });
   };
   return (
-    <div className="grid min-w-0 gap-1.5" data-slot="picker">
-      <span className="text-sm leading-snug font-medium text-foreground" id={labelId}>
-        {props.label}
-      </span>
+    <div
+      className="grid min-w-0 gap-1.5"
+      data-slot="picker"
+      style={typeof props.weight === 'number' ? { flex: props.weight, minWidth: 0 } : undefined}
+    >
+      <div className="grid min-w-0 gap-0.5">
+        <span className="text-sm leading-snug font-medium text-foreground" id={labelId}>
+          {props.label}
+        </span>
+        {props.help ? (
+          <p className="text-xs leading-snug text-pretty text-muted-foreground">{props.help}</p>
+        ) : null}
+      </div>
       {props.variant === 'select' ? (
         <PickerSelect labelId={labelId} pick={pick} props={props} />
       ) : props.variant === 'table' ? (
@@ -614,7 +749,12 @@ export function ClioPicker({
           {props.error}
         </p>
       ) : props.hint ? (
-        <p className="text-sm text-pretty text-muted-foreground">{props.hint}</p>
+        <p className="text-xs text-pretty text-muted-foreground">{props.hint}</p>
+      ) : null}
+      {props.hiddenNote ? (
+        <p className="text-xs text-pretty text-muted-foreground" data-slot="picker-hidden-note">
+          {props.hiddenNote}
+        </p>
       ) : null}
     </div>
   );

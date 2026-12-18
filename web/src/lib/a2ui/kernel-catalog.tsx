@@ -57,7 +57,10 @@ import { ClioCompareCatalogComponent } from '@/components/clio/a2ui-compare';
 import { ClioConnectCardCatalogComponent } from '@/components/clio/a2ui-connect-card';
 import { ClioChoiceTableCatalogComponent } from '@/components/clio/a2ui-choice-table';
 import { ClioDialogCatalogComponent } from '@/components/clio/a2ui-dialog';
+import { ClioFactGroupsCatalogComponent } from '@/components/clio/a2ui-fact-groups';
+import { ClioMarkdownCatalogComponent } from '@/components/clio/a2ui-markdown';
 import { ClioPickerCatalogComponent } from '@/components/clio/a2ui-picker';
+import { ClioStepListCatalogComponent } from '@/components/clio/a2ui-step-list';
 import { ClioMermaidCatalogComponent } from '@/components/clio/a2ui-mermaid-catalog';
 import { ClioMcpAppCatalogComponent } from '@/components/clio/a2ui-mcp-app-catalog';
 import { ClioMeshViewportCatalogComponent } from '@/components/clio/a2ui-mesh-viewport-catalog';
@@ -710,7 +713,10 @@ const KERNEL_COMPONENT_LIST: ReactComponentImplementation[] = [
   ClioConnectCardCatalogComponent,
   ClioChoiceTableCatalogComponent,
   ClioDialogCatalogComponent,
+  ClioFactGroupsCatalogComponent,
+  ClioMarkdownCatalogComponent,
   ClioPickerCatalogComponent,
+  ClioStepListCatalogComponent,
   ClioMeshViewportCatalogComponent,
   ClioRasterViewportCatalogComponent,
   ClioLayeredMapCatalogComponent,
