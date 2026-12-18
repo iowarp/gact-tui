@@ -26,6 +26,7 @@ import { AddIcon, AdjustIcon, HelpIcon, MoreIcon } from '@/lib/icon-vocabulary';
 import { moveAcrossCells } from '@/lib/settings-row-keys';
 import { cn } from '@/lib/utils';
 import { a2uiAccessibilityProps } from './a2ui-accessibility';
+import { IconButton } from './primitives/icon-button';
 import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
 import {
   ChoicePicker,
@@ -73,6 +74,8 @@ const menuItem = z
   .object({
     id: z.string().min(1).max(128),
     label: z.string().min(1).max(120),
+    icon: z.string().optional(),
+    tooltip: z.string().optional(),
     destructive: z.boolean().optional(),
     action: CommonSchemas.Action,
   })
@@ -108,6 +111,7 @@ const choiceTableSchema = z
       .optional(),
     onChoose: CommonSchemas.Action.optional(),
     rowMenu: z.array(menuItem).max(8).optional(),
+    rowActionsStyle: z.enum(['menu', 'icons']).optional(),
     add: z
       .object({ label: z.string().min(1).max(120), action: CommonSchemas.Action })
       .strict()
@@ -358,7 +362,7 @@ function RowMenu({ name, actions }: { name: string; actions: readonly MenuEntry[
       <DropdownMenuTrigger asChild>
         <button
           aria-label={t`More for ${ph({ name })}`}
-          className="grid size-6 place-items-center rounded-md text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring data-[state=open]:bg-hover"
+          className="grid size-8 cursor-pointer place-items-center rounded-md text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring data-[state=open]:bg-hover"
           data-hint={t`More for ${ph({ name })}`}
           type="button"
         >
@@ -368,6 +372,7 @@ function RowMenu({ name, actions }: { name: string; actions: readonly MenuEntry[
       <DropdownMenuContent align="end" className="min-w-44">
         {actions.map((action) => (
           <DropdownMenuItem
+            className="cursor-pointer"
             key={action.id}
             onSelect={action.onSelect}
             variant={action.destructive ? 'destructive' : 'default'}
@@ -380,8 +385,43 @@ function RowMenu({ name, actions }: { name: string; actions: readonly MenuEntry[
   );
 }
 
+function RowIconActions({ actions }: { actions: readonly MenuEntry[] }) {
+  if (!actions.length) return <span />;
+  return (
+    <span className="flex shrink-0 items-center justify-end gap-1" data-slot="choice-table-row-icons">
+      {actions.map((action) => {
+        const glyph = action.icon ? kernelIconGlyph(action.icon) : undefined;
+        const tip = action.tooltip || action.label;
+        return (
+          <IconButton
+            className={cn(
+              'size-8 shrink-0 cursor-pointer text-muted-foreground hover:bg-hover hover:text-foreground',
+              action.destructive &&
+                'hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive',
+            )}
+            data-row-action={action.id}
+            icon={
+              glyph
+                ? createElement(glyph, { className: 'size-4' })
+                : <CircleSmallIcon className="size-4" />
+            }
+            key={action.id}
+            label={tip}
+            onClick={action.onSelect}
+            size="default"
+            type="button"
+            variant="ghost"
+          />
+        );
+      })}
+    </span>
+  );
+}
+
 interface MenuEntry extends PickerAction {
   id: string;
+  icon?: string;
+  tooltip?: string;
   destructive?: boolean;
 }
 
@@ -412,6 +452,7 @@ function TableRow({
   wide,
   template,
   menu,
+  rowActionsStyle,
   inheritable,
   onChoose,
 }: {
@@ -420,6 +461,7 @@ function TableRow({
   wide: boolean;
   template: string;
   menu: readonly MenuEntry[];
+  rowActionsStyle: 'menu' | 'icons';
   inheritable: ReadonlySet<string>;
   onChoose: (column: string, value: string) => void;
 }) {
@@ -433,7 +475,8 @@ function TableRow({
     name: row.title,
     onChoose,
   };
-  const primary = primaryRowAction(columns, row.values, menu);
+  const iconMode = rowActionsStyle === 'icons';
+  const primary = iconMode ? undefined : primaryRowAction(columns, row.values, menu);
   const overflowMenu = primary ? menu.filter((item) => item.id !== primary.id) : menu;
   const primaryButton = primary ? (
     <Button
@@ -483,29 +526,39 @@ function TableRow({
       {wide ? (
         <>
           <WideCells {...cells} />
-          <span className="flex items-center justify-end gap-1.5">
-            {primaryButton}
-            <span className="grid size-6 place-items-center">
-              <RowMenu actions={overflowMenu} name={row.title} />
+          {iconMode ? (
+            <RowIconActions actions={menu} />
+          ) : (
+            <span className="flex items-center justify-end gap-1.5">
+              {primaryButton}
+              <span className="grid size-8 place-items-center">
+                <RowMenu actions={overflowMenu} name={row.title} />
+              </span>
             </span>
-          </span>
+          )}
         </>
       ) : (
         <span className="flex items-center justify-end gap-1.5">
-          {primaryButton}
-          <SummaryPicker
-            actions={overflowMenu}
-            detail={
-              <>
-                <span className="text-foreground">{row.title}</span>
-                {row.subtitle ? <span className="font-mono">{row.subtitle}</span> : null}
-                {row.caption ? <span>{row.caption}</span> : null}
-              </>
-            }
-            groups={summaryGroups(cells)}
-            name={t`Choices for ${ph({ name: row.title })}`}
-            search={t`Choices for ${ph({ name: row.title })}`}
-          />
+          {iconMode ? (
+            <RowIconActions actions={menu} />
+          ) : (
+            <>
+              {primaryButton}
+              <SummaryPicker
+                actions={overflowMenu}
+                detail={
+                  <>
+                    <span className="text-foreground">{row.title}</span>
+                    {row.subtitle ? <span className="font-mono">{row.subtitle}</span> : null}
+                    {row.caption ? <span>{row.caption}</span> : null}
+                  </>
+                }
+                groups={summaryGroups(cells)}
+                name={t`Choices for ${ph({ name: row.title })}`}
+                search={t`Choices for ${ph({ name: row.title })}`}
+              />
+            </>
+          )}
         </span>
       )}
     </li>
@@ -663,6 +716,7 @@ export function ClioChoiceTable({ props, context }: { props: Props; context: Tab
   const cells = columns.map(cellRem);
   const cellsRem = cells.reduce((total, cell) => total + cell, 0);
   const wide = width === undefined || width >= (NAME_REM + cellsRem + 4) * rem;
+  const rowActionsStyle = props.rowActionsStyle ?? 'menu';
   const menuFor = (entry: Row, index: number): MenuEntry[] => {
     const own = entry.menu !== undefined;
     const items = own ? entry.menu! : (props.rowMenu ?? []);
@@ -670,14 +724,18 @@ export function ClioChoiceTable({ props, context }: { props: Props; context: Tab
     return items.map((item, at) => ({
       id: item.id,
       label: item.label,
+      icon: item.icon,
+      tooltip: item.tooltip,
       destructive: item.destructive,
       onSelect: () => fire(context, rawItems?.[at]?.action, { row: entry.id }),
     }));
   };
-  const hasPrimaryAction = rows.some((entry, index) =>
-    Boolean(primaryRowAction(columns, shown(entry.id, entry.values), menuFor(entry, index))),
-  );
-  const trailingSlot = hasPrimaryAction ? 'auto' : '24px';
+  const hasPrimaryAction =
+    rowActionsStyle === 'icons' ||
+    rows.some((entry, index) =>
+      Boolean(primaryRowAction(columns, shown(entry.id, entry.values), menuFor(entry, index))),
+    );
+  const trailingSlot = hasPrimaryAction ? 'auto' : '32px';
   const template = wide
     ? `20px minmax(0,1fr) ${cells.map((cell) => `${cell}rem`).join(' ')} ${trailingSlot}`
     : `20px minmax(0,1fr) ${trailingSlot}`;
@@ -721,6 +779,7 @@ export function ClioChoiceTable({ props, context }: { props: Props; context: Tab
             menu={menuFor(entry, index)}
             onChoose={(columnId, value) => choose(entry.id, index, columnId, value)}
             row={{ ...entry, values: shown(entry.id, entry.values) }}
+            rowActionsStyle={rowActionsStyle}
             template={template}
             wide={wide}
           />
@@ -738,6 +797,7 @@ export function ClioChoiceTable({ props, context }: { props: Props; context: Tab
         data-slot="a2ui-choice-table"
         ref={table}
         role="group"
+        style={typeof props.weight === 'number' ? { flex: props.weight, minWidth: 0 } : undefined}
       >
         {addButton && rows.length ? <div className="flex justify-end pb-2">{addButton}</div> : null}
         {wide ? (
