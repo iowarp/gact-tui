@@ -11,6 +11,7 @@ import { readRetryDelayMs, retryRead } from '@/lib/connection-attempt';
 import { QUERY_STALE_TIME_MS } from '@/lib/runtime-limits';
 import { useRepository } from '@/hooks/use-repository';
 import { ConnectionProvider } from './connection-provider';
+import { AuthLiveStreamSubscriber } from './auth-live-stream-provider';
 import { AppearanceProvider } from './appearance-provider';
 import { ConversationDisplayProvider } from './conversation-display-provider';
 import { NotificationPreferencesProvider } from './notification-preferences-provider';
@@ -47,6 +48,7 @@ export function AppProviders({ children }: PropsWithChildren) {
     <QueryClientProvider client={queryClient}>
       <ConnectionProvider>
         <A2uiClientMetadataRegistrar />
+        <AuthLiveStreamSubscriber />
         <AppearanceProvider>
           <NotificationPreferencesProvider>
             <ConversationDisplayProvider>

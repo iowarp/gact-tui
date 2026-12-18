@@ -16,6 +16,7 @@ export interface BlockingTurnInfo {
 }
 
 /** Extract blocking active turns from an `active_turns_blocking` HTTP 409 error. */
+// oxlint-disable-next-line react/only-export-components
 export function extractBlockingTurns(error: unknown): BlockingTurnInfo[] {
   if (!error || typeof error !== 'object') return [];
   const code =

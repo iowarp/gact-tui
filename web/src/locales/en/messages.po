@@ -4377,6 +4377,10 @@ msgstr "{provider} needs a sign-in before this automation can run. Sign in below
 msgid "{provider} provider"
 msgstr "{provider} provider"
 
+#: src/components/clio/unified-auth-control.tsx
+msgid "{provider} sign-in"
+msgstr "{provider} sign-in"
+
 #: src/components/clio/reply-failure.ts
 msgid "{provider} support is not installed on the connected agent. Install it from Models, then try again."
 msgstr "{provider} support is not installed on the connected agent. Install it from Models, then try again."
@@ -5771,10 +5775,6 @@ msgstr "<0>{tool}</0> waits for this, then continues."
 msgid "<0>Add an email in Profile</0> to use it here."
 msgstr "<0>Add an email in Profile</0> to use it here."
 
-#: src/components/clio/github-source-auth.tsx
-msgid "<0>Choose the repositories to publish to on GitHub</0> and return here to sign in."
-msgstr "<0>Choose the repositories to publish to on GitHub</0> and return here to sign in."
-
 #. placeholder {0}: setting.effect
 #: src/components/clio/settings-runtime.tsx
 msgid "<0>Effect:</0> {0}"
@@ -6483,10 +6483,6 @@ msgstr "About private data setup"
 msgid "About private Flowcept settings"
 msgstr "About private Flowcept settings"
 
-#: src/components/clio/connected-source-auth.tsx
-msgid "About private sign in"
-msgstr "About private sign in"
-
 #: src/components/clio/service-management-facts.tsx
 msgid "About provenance verification"
 msgstr "About provenance verification"
@@ -6626,6 +6622,10 @@ msgstr "Access repositories, files, and pull requests on GitHub"
 msgid "Access revoked for {site}"
 msgstr "Access revoked for {site}"
 
+#: src/components/clio/settings-data-sources.tsx
+msgid "Access revoked. Sign in again."
+msgstr "Access revoked. Sign in again."
+
 #: src/components/clio/settings-permissions.tsx
 #: src/components/clio/settings-session-defaults.tsx
 msgid "Access rules"
@@ -6656,6 +6656,10 @@ msgstr "Access to this saved file was refused."
 msgid "Access token"
 msgstr "Access token"
 
+#: src/components/clio/unified-auth-control.tsx
+msgid "Access was revoked. Sign in again to continue."
+msgstr "Access was revoked. Sign in again to continue."
+
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/memory-document-helpers.ts
@@ -6679,10 +6683,6 @@ msgstr "Account limits unavailable for this connection"
 #: src/components/clio/settings-memory.tsx
 msgid "Account memory"
 msgstr "Account memory"
-
-#: src/components/clio/obsidian-account-settings.tsx
-msgid "Account password"
-msgstr "Account password"
 
 #: src/components/clio/session-usage-readout.tsx
 msgid "Account usage: {summary}"
@@ -8033,10 +8033,6 @@ msgstr "Allow access"
 msgid "Allow access to"
 msgstr "Allow access to"
 
-#: src/components/clio/connected-source-auth.tsx
-msgid "Allow access to this collection"
-msgstr "Allow access to this collection"
-
 #: src/components/clio/auth-grants-panel.tsx
 msgid "Allow agent on {site} to use your services?"
 msgstr "Allow agent on {site} to use your services?"
@@ -8611,6 +8607,7 @@ msgid "Anywhere"
 msgstr "Anywhere"
 
 #: src/components/clio/policy-payload-preview.tsx
+#: src/components/clio/unified-auth-control.tsx
 #: src/lib/provider-availability.ts
 msgid "API key"
 msgstr "API key"
@@ -9550,17 +9547,9 @@ msgstr "Authentication: {0}"
 msgid "Authored by {agent}"
 msgstr "Authored by {agentNameType, select, common {the agent} other {{agent}}}"
 
-#: src/components/clio/a2ui-source-sign-in.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Authorization code or redirect URL"
 msgstr "Authorization code or redirect URL"
-
-#: src/components/clio/connected-source-auth.tsx
-msgid "Authorization code or return URL"
-msgstr "Authorization code or return URL"
-
-#: src/components/clio/connected-source-auth.tsx
-msgid "Authorize collection"
-msgstr "Authorize collection"
 
 #: src/components/clio/plan-mode-label.ts
 msgid "Auto-execute"
@@ -10781,6 +10770,7 @@ msgstr "Can't start"
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/share-session-dialog.tsx
 #: src/components/clio/source-operation-status.tsx
+#: src/components/clio/unified-auth-control.tsx
 #: src/components/reui/date-selector.tsx
 #: src/providers/connection-provider.tsx
 #: src/routes/connection-page.tsx
@@ -10878,13 +10868,6 @@ msgstr "Cancel schedule"
 #: src/components/clio/session-work.tsx
 msgid "Cancel schedule: {question}"
 msgstr "Cancel schedule: {question}"
-
-#: src/components/clio/a2ui-source-sign-in.tsx
-#: src/components/clio/connected-source-auth.tsx
-#: src/components/clio/github-source-auth.tsx
-#: src/components/clio/ndp-device-auth.tsx
-msgid "Cancel sign-in"
-msgstr "Cancel sign-in"
 
 #: src/components/clio/async-task-list.tsx
 #: src/components/clio/runs-explorer.tsx
@@ -11399,6 +11382,7 @@ msgstr "Chat models can't hold a conversation."
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/settings-tools.tsx
 #: src/components/clio/tool-operation.ts
+#: src/components/clio/unified-auth-control.tsx
 msgid "Check"
 msgstr "Check"
 
@@ -11604,6 +11588,7 @@ msgid "Checking {agent} components"
 msgstr "Checking {agentNameType, select, common {agent} other {{agent}}} components"
 
 #: src/components/clio/mcp-app-reopen.tsx
+#: src/components/clio/provider-setup-state.ts
 msgid "Checking {name}…"
 msgstr "Checking {name}…"
 
@@ -11623,6 +11608,10 @@ msgstr "Checking client updates…"
 #: src/components/clio/workbench-activity-model.ts
 msgid "checking completion"
 msgstr "checking completion"
+
+#: src/components/clio/unified-auth-control.tsx
+msgid "Checking connection…"
+msgstr "Checking connection…"
 
 #: src/components/clio/settings-security.tsx
 msgid "Checking credential storage…"
@@ -11795,6 +11784,7 @@ msgstr "Checking your key…"
 #: src/components/clio/service-management-panel.tsx
 #: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-tools.tsx
+#: src/components/clio/unified-auth-control.tsx
 #: src/components/clio/workspace-resource-derivatives.tsx
 msgid "Checking…"
 msgstr "Checking…"
@@ -13303,10 +13293,6 @@ msgstr "Complete result revealed"
 msgid "Complete saved output"
 msgstr "Complete saved output"
 
-#: src/components/clio/connected-source-auth.tsx
-msgid "Complete sign in"
-msgstr "Complete sign in"
-
 #: src/components/clio/tool-result-primitives.tsx
 msgid "completed"
 msgstr "completed"
@@ -13358,10 +13344,6 @@ msgstr "completed, already available"
 #: src/components/clio/tool-result-primitives.tsx
 msgid "completed, returned after {duration}"
 msgstr "completed, returned after {duration}"
-
-#: src/components/clio/connected-source-auth.tsx
-msgid "Completing sign in…"
-msgstr "Completing sign in…"
 
 #: src/widget-gallery.tsx
 msgid "Component"
@@ -13608,10 +13590,6 @@ msgstr "Confirm passphrase"
 msgid "Confirm that {agent} itself and the components it depends on are ready."
 msgstr "Confirm that {agentNameType, select, common {the agent} other {{agent}}} itself and the components it depends on are ready."
 
-#: src/components/clio/ndp-device-auth.tsx
-msgid "Confirm this code on NDP:"
-msgstr "Confirm this code on NDP:"
-
 #: src/components/clio/plan-decision-controls.tsx
 msgid "Confirmation policy"
 msgstr "Confirmation policy"
@@ -13667,10 +13645,6 @@ msgstr "Connect"
 msgctxt "verb: tool action"
 msgid "Connect"
 msgstr "Connect"
-
-#: src/components/clio/ndp-device-auth.tsx
-msgid "Connect {agent} using your existing NDP login. Reused across workspaces."
-msgstr "Connect {agentNameType, select, common {the agent} other {{agent}}} using your existing NDP login. Reused across workspaces."
 
 #: src/components/clio/managed-services.tsx
 msgid "Connect {executionHostLabel} through Desktop to inspect and manage its services."
@@ -13877,6 +13851,7 @@ msgstr "Connect your account to access this data source"
 #: src/components/clio/machines/machine-identity.ts
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/managed-services.tsx
+#: src/components/clio/mcp-sign-in.tsx
 #: src/components/clio/school/stages/deploy-stage.tsx
 #: src/lib/infrastructure-service-labels.ts
 msgid "Connected"
@@ -14755,6 +14730,7 @@ msgstr "Cool"
 #: src/components/clio/text-file-copy-action.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-operation-result.tsx
+#: src/components/clio/unified-auth-control.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/lib/extension-library-entries.ts
 msgid "Copied"
@@ -14848,6 +14824,7 @@ msgstr "Copied: {folder}"
 #: src/components/clio/provider-auth-panel.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-operation-result.tsx
+#: src/components/clio/unified-auth-control.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Copy"
 msgstr "Copy"
@@ -15438,6 +15415,7 @@ msgstr "Could not open the link."
 
 #: src/components/clio/provider-actions.ts
 #: src/components/clio/provider-auth-panel.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Could not open the sign-in page."
 msgstr "Could not open the sign-in page."
 
@@ -18692,6 +18670,7 @@ msgid "Enter the agent’s address."
 msgstr "Enter the agent’s address."
 
 #: src/components/clio/provider-auth-panel.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Enter the code"
 msgstr "Enter the code"
 
@@ -18702,14 +18681,6 @@ msgstr "Enter the command that starts the server"
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Enter the MCP server URL"
 msgstr "Enter the MCP server URL"
-
-#: src/components/clio/a2ui-source-sign-in.tsx
-msgid "Enter this code on {provider}:"
-msgstr "Enter this code on {provider}:"
-
-#: src/components/clio/github-source-auth.tsx
-msgid "Enter this code on GitHub:"
-msgstr "Enter this code on GitHub:"
 
 #: src/components/clio/infrastructure-topology.tsx
 msgid "Enter to add one."
@@ -19291,6 +19262,7 @@ msgstr "expired"
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/question-tool-presentation.ts
 #: src/components/clio/run-record.tsx
+#: src/components/clio/unified-auth-control.tsx
 #: src/lib/auth-grants.ts
 #: src/lib/variant-runs.ts
 msgid "Expired"
@@ -19544,6 +19516,7 @@ msgstr "failed"
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/task-flow-state.ts
+#: src/components/clio/unified-auth-control.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/lib/compute-job-helpers.ts
 #: src/lib/mcp-preparation.ts
@@ -20135,8 +20108,8 @@ msgstr "Finding the release to install"
 msgid "Findings"
 msgstr "Findings"
 
-#: src/components/clio/a2ui-source-sign-in.tsx
 #: src/components/clio/provider-auth-panel.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Finish"
 msgstr "Finish"
 
@@ -20159,14 +20132,6 @@ msgstr "Finish signing in"
 #: src/components/clio/mcp-sign-in.tsx
 msgid "Finish signing in in the browser window."
 msgstr "Finish signing in in the browser window."
-
-#: src/components/clio/a2ui-source-sign-in.tsx
-msgid "Finish signing in with {provider}. {agent} will connect automatically when you return."
-msgstr "Finish signing in with {provider}. {agentNameType, select, common {The agent} other {{agent}}} will connect automatically when you return."
-
-#: src/components/clio/connected-source-auth.tsx
-msgid "Finish signing in with Google. {agent} will connect automatically when you return."
-msgstr "Finish signing in with Google. {agentNameType, select, common {The agent} other {{agent}}} will connect automatically when you return."
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Finish the connection route first"
@@ -20230,6 +20195,7 @@ msgid "Finishing up…"
 msgstr "Finishing up…"
 
 #: src/components/clio/provider-auth-panel.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Finishing…"
 msgstr "Finishing…"
 
@@ -20586,10 +20552,6 @@ msgstr "For example, ares lab"
 #: src/components/clio/memory-create.tsx
 msgid "For example, field sensors"
 msgstr "For example, field sensors"
-
-#: src/components/clio/github-source-auth.tsx
-msgid "For private repositories or saving changes, <0>choose repositories on GitHub</0> and return here to sign in."
-msgstr "For private repositories or saving changes, <0>choose repositories on GitHub</0> and return here to sign in."
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "for tools matching {tools}"
@@ -21226,21 +21188,9 @@ msgstr "GitHub command-line tool"
 msgid "GitHub Copilot"
 msgstr "GitHub Copilot"
 
-#: src/components/clio/github-source-auth.tsx
-msgid "GitHub did not return a sign-in code. Try again."
-msgstr "GitHub did not return a sign-in code. Try again."
-
 #: src/components/clio/settings-access-rule-model.ts
 msgid "GitHub release assets and git LFS objects"
 msgstr "GitHub release assets and git LFS objects"
-
-#: src/components/clio/github-source-auth.tsx
-msgid "GitHub sign in"
-msgstr "GitHub sign in"
-
-#: src/components/clio/github-source-auth.tsx
-msgid "GitHub sign-in code"
-msgstr "GitHub sign-in code"
 
 #: src/lib/github-releases.ts
 msgid "GitHub's limit for update checks from this network is used up until {time}."
@@ -25495,6 +25445,10 @@ msgstr "Loading session work…"
 msgid "Loading settings…"
 msgstr "Loading settings…"
 
+#: src/components/clio/unified-auth-control.tsx
+msgid "Loading sign-in status…"
+msgstr "Loading sign-in status…"
+
 #: src/gallery-skill-dialog.tsx
 msgid "Loading skill…"
 msgstr "Loading skill…"
@@ -25826,7 +25780,6 @@ msgstr "Log"
 msgid "Log for {title}"
 msgstr "Log for {title}"
 
-#: src/components/clio/connected-source-auth.tsx
 #: src/components/clio/model-picker-provider-panel.tsx
 #: src/components/clio/provider-login-button.tsx
 msgid "Log in"
@@ -27723,14 +27676,6 @@ msgstr "NDP endpoint"
 #: src/components/clio/ndp-endpoint-panel.tsx
 msgid "NDP endpoints"
 msgstr "NDP endpoints"
-
-#: src/components/clio/ndp-device-auth.tsx
-msgid "NDP sign in"
-msgstr "NDP sign in"
-
-#: src/components/clio/ndp-device-auth.tsx
-msgid "NDP sign-in code"
-msgstr "NDP sign-in code"
 
 #: src/components/clio/ndp-source-picker.tsx
 msgid "NDP view"
@@ -30719,10 +30664,6 @@ msgstr "Observed in its containing turn"
 msgid "observed just now"
 msgstr "observed just now"
 
-#: src/components/clio/obsidian-account-settings.tsx
-msgid "Obsidian account email"
-msgstr "Obsidian account email"
-
 #: src/components/clio/knowledge-vault-actions.tsx
 #: src/hooks/use-knowledge-attachment.ts
 msgid "Obsidian knowledge note"
@@ -31431,10 +31372,6 @@ msgstr "Open full view"
 msgid "Open General"
 msgstr "Open General"
 
-#: src/components/clio/github-source-auth.tsx
-msgid "Open GitHub sign-in"
-msgstr "Open GitHub sign-in"
-
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Open in a browser tab"
 msgstr "Open in a browser tab"
@@ -31600,10 +31537,6 @@ msgstr "Open Models and check the language model to confirm the sign-in."
 msgid "Open Models to install Claude Code on the connected agent."
 msgstr "Open Models to install Claude Code on the connected agent."
 
-#: src/components/clio/ndp-device-auth.tsx
-msgid "Open NDP sign-in"
-msgstr "Open NDP sign-in"
-
 #: src/components/clio/file-viewer-take.tsx
 msgid "Open options"
 msgstr "Open options"
@@ -31691,9 +31624,8 @@ msgstr "Open section"
 msgid "Open session Work"
 msgstr "Open session Work"
 
-#: src/components/clio/a2ui-source-sign-in.tsx
-#: src/components/clio/connected-source-auth.tsx
 #: src/components/clio/provider-auth-panel.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Open sign-in page"
 msgstr "Open sign-in page"
 
@@ -31820,10 +31752,6 @@ msgstr "Open the run"
 #: src/components/clio/task-activity-row.tsx
 msgid "Open the run record: {title}"
 msgstr "Open the run record: {title}"
-
-#: src/components/clio/a2ui-source-sign-in.tsx
-msgid "Open the sign-in page first"
-msgstr "Open the sign-in page first"
 
 #: src/widget-gallery-demos.ts
 msgid "Open the Sources tab"
@@ -31972,14 +31900,6 @@ msgstr "Opening desktop apps requires the desktop application."
 #: src/tauri/workspace-terminal.ts
 msgid "Opening folders is available in the installed desktop app."
 msgstr "Opening folders is available in the installed desktop app."
-
-#: src/components/clio/github-source-auth.tsx
-msgid "Opening GitHub…"
-msgstr "Opening GitHub…"
-
-#: src/components/clio/ndp-device-auth.tsx
-msgid "Opening NDP…"
-msgstr "Opening NDP…"
 
 #: src/routes/runs-page.tsx
 msgid "Opening Runs"
@@ -32779,6 +32699,10 @@ msgstr "Paste a private key"
 msgid "Paste access token"
 msgstr "Paste access token"
 
+#: src/components/clio/unified-auth-control.tsx
+msgid "Paste API key"
+msgstr "Paste API key"
+
 #: src/components/clio/settings-general.tsx
 #: src/lib/settings-search-rows.ts
 msgid "Paste as source after"
@@ -32788,9 +32712,9 @@ msgstr "Paste as source after"
 msgid "Paste error messages or notes here. Emails, keys, tokens, and home paths are redacted in the preview below."
 msgstr "Paste error messages or notes here. Emails, keys, tokens, and home paths are redacted in the preview below."
 
-#: src/components/clio/a2ui-source-sign-in.tsx
-msgid "Paste the code or redirect URL"
-msgstr "Paste the code or redirect URL"
+#: src/components/clio/unified-auth-control.tsx
+msgid "Paste the code or redirect URL here"
+msgstr "Paste the code or redirect URL here"
 
 #: src/components/clio/github-revision-picker.tsx
 msgid "Paste the commit ID"
@@ -35638,6 +35562,7 @@ msgstr "Reads up to {tokens} tokens at once. The model itself reads up to {nativ
 #: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/settings-tools.tsx
+#: src/components/clio/unified-auth-control.tsx
 #: src/components/clio/workbench-sources-list.tsx
 #: src/hooks/use-connection-availability.ts
 #: src/hooks/use-known-connections.ts
@@ -38447,10 +38372,6 @@ msgstr "Return to parent conversation {title}"
 msgid "Return to the {agent} window where you started signing in. You can paste this page’s address into its sign-in form."
 msgstr "Return to the {agentNameType, select, common {agent} other {{agent}}} window where you started signing in. You can paste this page’s address into its sign-in form."
 
-#: src/components/clio/connected-source-auth.tsx
-msgid "Return URL after authorization"
-msgstr "Return URL after authorization"
-
 #: src/components/clio/flow-run-presentation.ts
 msgctxt "flow step state"
 msgid "returned"
@@ -38666,6 +38587,7 @@ msgstr "Revoke access for {site}?"
 msgid "Revoke access on sign out"
 msgstr "Revoke access on sign out"
 
+#: src/components/clio/unified-auth-control.tsx
 #: src/lib/auth-grants.ts
 msgid "Revoked"
 msgstr "Revoked"
@@ -39554,6 +39476,7 @@ msgid "Save host"
 msgstr "Save host"
 
 #: src/components/clio/search-source-key-dialog.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Save key"
 msgstr "Save key"
 
@@ -39898,6 +39821,7 @@ msgstr "Saving your key…"
 #: src/components/clio/settings-schedule-dialog.tsx
 #: src/components/clio/source-edit-form.tsx
 #: src/components/clio/ssh-host-dialog.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Saving…"
 msgstr "Saving…"
 
@@ -42450,6 +42374,7 @@ msgstr "Sidebar"
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/settings-data-sources.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Sign in"
 msgstr "Sign in"
 
@@ -42461,6 +42386,7 @@ msgstr "Sign in"
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/model-picker-provider-panel.tsx
 #: src/components/clio/provider-connect-state.tsx
+#: src/components/clio/unified-auth-control.tsx
 #: src/components/clio/workbench-sources-list.tsx
 msgid "Sign in again"
 msgstr "Sign in again"
@@ -42480,10 +42406,6 @@ msgstr "Sign in for private datasets and your groups."
 #: src/components/clio/composer-model-label.tsx
 msgid "Sign in required"
 msgstr "Sign in required"
-
-#: src/components/clio/connected-source-auth.tsx
-msgid "Sign in through your browser"
-msgstr "Sign in through your browser"
 
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
@@ -42553,14 +42475,6 @@ msgstr "Sign in to Globus to reach your collections."
 msgid "Sign in to Google Drive to reach your folders."
 msgstr "Sign in to Google Drive to reach your folders."
 
-#: src/components/clio/ndp-device-auth.tsx
-msgid "Sign in to NDP"
-msgstr "Sign in to NDP"
-
-#: src/components/clio/obsidian-account-settings.tsx
-msgid "Sign in to Obsidian"
-msgstr "Sign in to Obsidian"
-
 #: src/components/clio/settings-data-sources.tsx
 msgid "Sign in to services that require an account, then connect their data to a workspace or create a new knowledge vault. Accounts are shared across workspaces on this service. Signing in does not attach data or grant an agent access to a dataset. Manage attached sources in the workspace Files view."
 msgstr "Sign in to services that require an account, then connect their data to a workspace or create a new knowledge vault. Accounts are shared across workspaces on this service. Signing in does not attach data or grant an agent access to a dataset. Manage attached sources in the workspace Files view."
@@ -42578,10 +42492,6 @@ msgstr "Sign in to use this model provider"
 msgid "Sign in to your ALCF account again."
 msgstr "Sign in to your ALCF account again."
 
-#: src/components/clio/github-source-auth.tsx
-msgid "Sign in with GitHub"
-msgstr "Sign in with GitHub"
-
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Sign in with OAuth"
 msgstr "Sign in with OAuth"
@@ -42590,26 +42500,14 @@ msgstr "Sign in with OAuth"
 msgid "Sign in with the service. Your credentials stay with this connection."
 msgstr "Sign in with the service. Your credentials stay with this connection."
 
-#: src/components/clio/github-source-auth.tsx
-msgid "Sign in with your GitHub account"
-msgstr "Sign in with your GitHub account"
-
-#: src/components/clio/github-source-auth.tsx
-msgid "Sign in with your own account. Commits are made as you, only to repositories you give the app."
-msgstr "Sign in with your own account. Commits are made as you, only to repositories you give the app."
-
-#: src/components/clio/github-source-auth.tsx
-msgid "Sign in with your own account. Public repositories do not need sign-in."
-msgstr "Sign in with your own account. Public repositories do not need sign-in."
-
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-library-panes.tsx
 msgid "Sign in…"
 msgstr "Sign in…"
 
 #: src/components/clio/connected-account-actions.tsx
-#: src/components/clio/obsidian-account-settings.tsx
 #: src/components/clio/settings-data-sources.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Sign out"
 msgstr "Sign out"
 
@@ -42638,13 +42536,9 @@ msgstr "Sign-in"
 msgid "Sign-in cancelled"
 msgstr "Sign-in cancelled"
 
-#: src/components/clio/a2ui-source-sign-in.tsx
-msgid "Sign-in code"
-msgstr "Sign-in code"
-
-#: src/components/clio/use-storage-sign-in-poll.ts
-msgid "Sign-in could not finish. Try again."
-msgstr "Sign-in could not finish. Try again."
+#: src/components/clio/settings-data-sources.tsx
+msgid "Sign-in expired. Sign in again."
+msgstr "Sign-in expired. Sign in again."
 
 #: src/components/clio/provider-actions.ts
 msgid "Sign-in failed."
@@ -42926,6 +42820,7 @@ msgid "Signed in as {account_name}"
 msgstr "Signed in as {account_name}"
 
 #: src/components/clio/connected-source-form.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Signed in as {account}"
 msgstr "Signed in as {account}"
 
@@ -42941,15 +42836,12 @@ msgstr "Signed in to GitHub as {account}."
 msgid "Signed in to GitHub."
 msgstr "Signed in to GitHub."
 
-#: src/components/clio/obsidian-account-settings.tsx
-msgid "Signed in to Obsidian, client {version}"
-msgstr "Signed in to Obsidian, client {version}"
-
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Signed JSON envelope served by {agent} Hub to enrolled seats."
 msgstr "Signed JSON envelope served by {agent} Hub to enrolled seats."
 
 #: src/components/clio/settings-data-sources.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Signed out"
 msgstr "Signed out"
 
@@ -42958,12 +42850,13 @@ msgid "Signed out and revoked saved access."
 msgstr "Signed out and revoked saved access."
 
 #: src/components/clio/a2ui-connect-card.tsx
-#: src/components/clio/obsidian-account-settings.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Signing in…"
 msgstr "Signing in…"
 
 #: src/components/clio/connected-account-actions.tsx
 #: src/components/clio/settings-data-sources.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Signing out…"
 msgstr "Signing out…"
 
@@ -43394,10 +43287,6 @@ msgstr "Source of {file}"
 msgid "Source of {name}"
 msgstr "Source of {name}"
 
-#: src/components/clio/connected-source-auth.tsx
-msgid "Source sign in"
-msgstr "Source sign in"
-
 #: src/components/clio/globus-receiving-storage.tsx
 msgid "Source storage: {storage_root}"
 msgstr "Source storage: {storage_root}"
@@ -43670,10 +43559,6 @@ msgstr "Start a new one"
 msgid "Start a separate remote agent"
 msgstr "Start a separate remote agent"
 
-#: src/components/clio/connected-source-auth.tsx
-msgid "Start again"
-msgstr "Start again"
-
 #: src/components/clio/managed-services.tsx
 msgid "Start completed. View logs for the server output."
 msgstr "Start completed. View logs for the server output."
@@ -43711,6 +43596,7 @@ msgid "Start of log"
 msgstr "Start of log"
 
 #: src/components/clio/provider-auth-panel.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Start over"
 msgstr "Start over"
 
@@ -43862,6 +43748,10 @@ msgstr "Starting server"
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Starting setup…"
 msgstr "Starting setup…"
+
+#: src/components/clio/unified-auth-control.tsx
+msgid "Starting sign-in…"
+msgstr "Starting sign-in…"
 
 #: src/components/clio/local-startup-steps.tsx
 msgid "Starting the local service"
@@ -50016,10 +49906,6 @@ msgstr "Two sites need attention"
 msgid "Two stations have incomplete observations. Confirm their records before publishing."
 msgstr "Two stations have incomplete observations. Confirm their records before publishing."
 
-#: src/components/clio/obsidian-account-settings.tsx
-msgid "Two-factor code <0>(if enabled)</0>"
-msgstr "Two-factor code <0>(if enabled)</0>"
-
 #: src/components/clio/workbench-list-column.tsx
 msgid "Type"
 msgstr "Type"
@@ -52051,10 +51937,6 @@ msgstr "waiting for approval"
 msgid "Waiting for approval"
 msgstr "Waiting for approval"
 
-#: src/components/clio/connected-source-auth.tsx
-msgid "Waiting for browser sign-in…"
-msgstr "Waiting for browser sign-in…"
-
 #: src/components/clio/workspace-resource-derivatives.tsx
 msgid "Waiting for converter activity."
 msgstr "Waiting for converter activity."
@@ -52151,14 +52033,6 @@ msgstr "waiting for you"
 #: src/routes/runs-page-copy.tsx
 msgid "Waiting for you"
 msgstr "Waiting for you"
-
-#: src/components/clio/github-source-auth.tsx
-msgid "Waiting for you to approve on GitHub…"
-msgstr "Waiting for you to approve on GitHub…"
-
-#: src/components/clio/ndp-device-auth.tsx
-msgid "Waiting for you to approve on NDP…"
-msgstr "Waiting for you to approve on NDP…"
 
 #: src/components/clio/provider-actions.ts
 msgid "Waiting for you to log in…"
@@ -53721,9 +53595,9 @@ msgstr "your settings"
 msgid "Your setup"
 msgstr "Your setup"
 
-#: src/components/clio/connected-source-auth.tsx
-msgid "Your sign-in is saved on this {agent} and can be used in any of your workspaces. Your password and sign-in codes are never added to a conversation."
-msgstr "Your sign-in is saved on this {agentNameType, select, common {agent} other {{agent}}} and can be used in any of your workspaces. Your password and sign-in codes are never added to a conversation."
+#: src/components/clio/unified-auth-control.tsx
+msgid "Your sign-in expired. Sign in again to continue."
+msgstr "Your sign-in expired. Sign in again to continue."
 
 #: src/routes/mcp-oauth-return.tsx
 msgid "Your sign-in return was sent to the window that opened it. {agent} will check the connection there."
