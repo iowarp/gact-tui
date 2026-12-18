@@ -328,6 +328,7 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
       const label = preset?.label ?? presetId ?? t`Provider`;
       setAuthFailedReason('');
       setSignedOutNotice(undefined);
+      setAuthPaste('');
       patchProviderAuthFlowState(settings.endpoint, owner, { flow: result, providerLabel: label });
       setAuthLaunchError('');
       setAuthStage('sign-in-waiting');

@@ -31987,6 +31987,7 @@ msgid "Opening Runs"
 msgstr "Άνοιγμα Εκτελέσεων"
 
 #: src/components/clio/provider-actions.ts
+#: src/components/clio/provider-auth-panel.tsx
 msgid "Opening sign-in…"
 msgstr "Άνοιγμα σύνδεσης…"
 
@@ -43709,6 +43710,10 @@ msgstr "Γραμμή έναρξης"
 #: src/components/clio/mcp-server-log-viewer.tsx
 msgid "Start of log"
 msgstr "Αρχή του αρχείου καταγραφής"
+
+#: src/components/clio/provider-auth-panel.tsx
+msgid "Start over"
+msgstr "Ξεκινήστε από την αρχή"
 
 #: src/components/clio/managed-service-target-utils.ts
 msgid "Start Podman, then check again."
