@@ -5,7 +5,7 @@ import {
   type RevocationOutcome,
   type SourceProvider,
 } from '@clio/core/v3';
-import { DatabaseIcon, GlobeIcon, LogOutIcon } from 'lucide-react';
+import { LogOutIcon } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -60,15 +60,9 @@ const PURPOSE: Partial<Record<SourceProvider['id'], string>> = {
 const unsupported = (error: unknown) =>
   error instanceof TransportError && [404, 405, 501].includes(error.status ?? 0);
 
-/** The provider's mark at the row's 16px icon size; wordmarks fall back to a glyph. */
+/** The provider's square brand mark at the row's icon size. */
 function AccountLogo({ provider }: { provider: SourceProvider['id'] }) {
-  if (provider === 'globus') return <GlobeIcon />;
-  if (provider === 'ndp') return <DatabaseIcon />;
-  return (
-    <span className="contents [&_img]:size-4 [&>span]:size-5 [&>span]:border-0 [&>span]:bg-transparent">
-      <SourceProviderLogo provider={provider} />
-    </span>
-  );
+  return <SourceProviderLogo provider={provider} size="md" />;
 }
 
 function accountState(row: SourceProvider): { tone: StatusTone; label: string } | null {

@@ -24596,6 +24596,10 @@ msgstr "Las líneas siguen el mapa de texto de SPOTTER: cada línea de un mensaj
 msgid "Link"
 msgstr "Vincular"
 
+#: src/components/clio/source-provider-info.tsx
+msgid "Link a public or private bucket on Amazon S3 or an S3-compatible store. Objects are read on demand by prefix without downloading the whole bucket."
+msgstr "Vincula un bucket público o privado en Amazon S3 o en un almacén compatible con S3. Los objetos se leen bajo demanda por prefijo sin descargar todo el bucket."
+
 #: src/components/clio/share-session-dialog.tsx
 msgid "Link expires"
 msgstr "El enlace caduca"
@@ -34673,6 +34677,10 @@ msgstr "Público"
 #: src/components/clio/connected-source-picker.tsx
 msgid "Public or private repository folder"
 msgstr "Carpeta de repositorio público o privado"
+
+#: src/components/clio/connected-source-picker.tsx
+msgid "Public or private S3 bucket"
+msgstr "Bucket S3 público o privado"
 
 #: src/components/clio/connected-source-form.tsx
 msgid "Public repositories don't need sign-in."

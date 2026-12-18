@@ -24596,6 +24596,10 @@ msgstr "行はSPOTTERのテキストマップに従います。メッセージ�
 msgid "Link"
 msgstr "リンク"
 
+#: src/components/clio/source-provider-info.tsx
+msgid "Link a public or private bucket on Amazon S3 or an S3-compatible store. Objects are read on demand by prefix without downloading the whole bucket."
+msgstr "Amazon S3またはS3互換ストアの公開または非公開のバケットをリンクします。バケット全体をダウンロードせずに、プレフィックス単位でオンデマンドにオブジェクトを読み込みます。"
+
 #: src/components/clio/share-session-dialog.tsx
 msgid "Link expires"
 msgstr "リンクの有効期限"
@@ -34673,6 +34677,10 @@ msgstr "公開"
 #: src/components/clio/connected-source-picker.tsx
 msgid "Public or private repository folder"
 msgstr "公開または非公開のリポジトリフォルダー"
+
+#: src/components/clio/connected-source-picker.tsx
+msgid "Public or private S3 bucket"
+msgstr "公開または非公開のS3バケット"
 
 #: src/components/clio/connected-source-form.tsx
 msgid "Public repositories don't need sign-in."
