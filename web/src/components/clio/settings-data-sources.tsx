@@ -28,6 +28,7 @@ import {
   RevocationOutcomeNotice,
 } from './credential-location-row';
 import { SecretStorePostureNotice } from './secret-store-posture-notice';
+import { SignInErrorAlert } from './sign-in-error-alert';
 import { SlotButton } from './extension-parts';
 import type { ObsidianChoice } from './obsidian-source-form';
 import { DetailPane, ListDetailLayout } from './primitives/detail-pane';
@@ -309,9 +310,11 @@ export function DataSourceSettings() {
           {t`Downloaded files stay available. Linked folders will need you to sign in again.`}
         </p>
         {signOut.error ? (
-          <p className="mt-2 text-destructive" role="alert">
-            {t`Couldn’t sign out. Try again.`}
-          </p>
+          <SignInErrorAlert
+            className="mt-2"
+            error={signOut.error}
+            fallback={t`Couldn’t sign out. Try again.`}
+          />
         ) : null}
       </DialogFrame>
       {connection?.scope === scope ? (

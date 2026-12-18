@@ -15600,6 +15600,10 @@ msgstr "サインインを開始できませんでした"
 msgid "Could not stop {label}: {message}"
 msgstr "{label}を停止できませんでした：{message}"
 
+#: src/components/clio/sign-in-error-alert.tsx
+msgid "Could not stop the active turn."
+msgstr "実行中のターンを停止できませんでした。"
+
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "Could not submit sanitized case bundle."
 msgstr "匿名化ケースバンドルを送信できませんでした。"
@@ -44176,6 +44180,10 @@ msgstr "{agent}を停止し、{command} を実行してから、{agent}をもう
 msgid "Stop {label}"
 msgstr "{label}を停止"
 
+#: src/components/clio/sign-in-error-alert.tsx
+msgid "Stop {title}"
+msgstr "{title}を停止"
+
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Stop {title}?"
 msgstr "{title}を停止しますか？"
@@ -44315,6 +44323,10 @@ msgctxt "run state"
 msgid "Stopped"
 msgstr "停止"
 
+#: src/components/clio/sign-in-error-alert.tsx
+msgid "Stopped — try again"
+msgstr "停止しました — もう一度お試しください"
+
 #: src/components/clio/tool-presentation.ts
 msgid "Stopped before it finished; no result was returned."
 msgstr "完了前に停止しました。結果は返されませんでした。"
@@ -44369,6 +44381,7 @@ msgstr "モデルの実行を停止中"
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/service-management-panel.tsx
+#: src/components/clio/sign-in-error-alert.tsx
 #: src/routes/activity-page.tsx
 msgid "Stopping…"
 msgstr "停止中…"

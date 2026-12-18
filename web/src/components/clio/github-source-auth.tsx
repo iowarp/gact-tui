@@ -3,9 +3,9 @@ import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { ExternalLink } from '@/components/ui/external-link';
-import { formatSignInError } from '@/lib/credential-location';
 import { type PreparedLink, prepareLink } from '@/lib/open-link';
 import { ProviderLoginButton } from './provider-login-button';
+import { SignInErrorAlert } from './sign-in-error-alert';
 import { useStorageSignInPoll } from './use-storage-sign-in-poll';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
@@ -110,10 +110,8 @@ export function GitHubSourceAuth({
           label={start.isPending ? t`Opening GitHub…` : t`Sign in with GitHub`}
         />
       )}
-      {(start.error || poll.error) && (
-        <p role="alert" className="text-sm text-destructive">
-          {formatSignInError(start.error) || poll.error}
-        </p>
+      {(start.error || poll.rawError || poll.error) && (
+        <SignInErrorAlert error={start.error || poll.rawError || poll.error} />
       )}
     </section>
   );

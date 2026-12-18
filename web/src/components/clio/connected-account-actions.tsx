@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { ExternalLinkIcon, LogOutIcon } from 'lucide-react';
 import { openLink } from '@/lib/open-link';
 import { IconButton } from './primitives/icon-button';
+import { SignInErrorAlert } from './sign-in-error-alert';
 import { connectionScope } from '@/lib/connection-scope';
 import { vocab } from '@/lib/brand-vocabulary';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -63,11 +64,7 @@ export function ConnectedAccountActions({ provider }: { provider: SourceProvider
               {t`This signs you out across all workspaces on this ${ph({ agent: vocab.agent })}. Downloaded files stay available. Linked folders will need you to sign in again.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          {signOut.error && (
-            <p role="alert" className="text-sm text-destructive">
-              {signOut.error.message}
-            </p>
-          )}
+          {signOut.error && <SignInErrorAlert error={signOut.error} />}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={signOut.isPending}>{t`Cancel`}</AlertDialogCancel>
             <Button disabled={signOut.isPending} onClick={() => signOut.mutate()}>

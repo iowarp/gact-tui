@@ -23,6 +23,7 @@ export function useStorageSignInPoll({
   onSettled: () => void;
 }) {
   const [error, setError] = useState<string>();
+  const [rawError, setRawError] = useState<unknown>();
   const callbacks = useRef({ repository, onComplete, onSettled });
   useEffect(() => {
     callbacks.current = { repository, onComplete, onSettled };
@@ -47,6 +48,7 @@ export function useStorageSignInPoll({
       } catch (cause) {
         if (!cancelled) {
           callbacks.current.onSettled();
+          setRawError(cause);
           setError(
             formatSignInError(cause, t`Sign-in could not finish. Try again.`) ??
               t`Sign-in could not finish. Try again.`,
@@ -60,5 +62,12 @@ export function useStorageSignInPoll({
       clearTimeout(timer);
     };
   }, [flow, workspaceId, sourceId]);
-  return { error, clearError: () => setError(undefined) };
+  return {
+    error,
+    rawError,
+    clearError: () => {
+      setError(undefined);
+      setRawError(undefined);
+    },
+  };
 }
