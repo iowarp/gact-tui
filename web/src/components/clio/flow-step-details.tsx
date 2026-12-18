@@ -992,7 +992,11 @@ function WorkflowStepBand({
           isFetchingInput={fetchedInput.isFetching}
           isFetchingTranscript={Boolean(childSessionId) && liveTranscript.transcript.isFetching}
           name={name}
-          onOpenTranscript={step.handle ? () => onOpenHandle(step.handle!) : undefined}
+          onOpenTranscript={
+            !step.handle && step.turns?.at(-1)?.handle
+              ? () => onOpenHandle(step.turns!.at(-1)!.handle!)
+              : undefined
+          }
           stepKey={step.handle || step.id}
           turns={step.turns!}
         />
@@ -1175,7 +1179,11 @@ function MemberStepBand({
           isFetchingInput={fetchedInput.isFetching}
           isFetchingTranscript={Boolean(childSessionId) && liveTranscript.transcript.isFetching}
           name={name}
-          onOpenTranscript={member.handle ? () => onOpenHandle(member.handle!) : undefined}
+          onOpenTranscript={
+            !member.handle && member.turns?.at(-1)?.handle
+              ? () => onOpenHandle(member.turns!.at(-1)!.handle!)
+              : undefined
+          }
           stepKey={member.handle || member.key}
           turns={member.turns!}
         />
