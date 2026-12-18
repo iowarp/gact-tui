@@ -40,6 +40,8 @@ export type RailroadExpr =
 
 export interface RailroadMark {
   tone: FlowTone;
+  /** Short state word for the legend when this node's tone is shown (e.g. "open issues"). */
+  stateWord?: string;
   /** The tooltip and accessible name: the step, its state, and who runs it. */
   title: string;
   /** Unique among the diagram's marks; a nested flow's nodes carry its step's id first. */
@@ -123,12 +125,14 @@ export function railroadDiagram(name: string, expr: RailroadExpr): RailroadDiagr
         if (expr.items.length === 1) return write(expr.items[0]!);
         const from = marks.length;
         const body = expr.items.map(write).join(', ');
+        const activeBranches = expr.items.filter((item) => !isMutedOnly(item)).length;
         // A branch that is a boxed flow carries its own name; the fork itself shows the rest.
-        if (!expr.items.some(boxed))
+        // A replaced (muted) step beside its stand-in is never parallel work.
+        if (!expr.items.some(boxed) && activeBranches >= 2)
           parallels.push({
             from,
             to: marks.length,
-            count: expr.items.length,
+            count: activeBranches,
             ...(expr.atOnce ? { atOnce: expr.atOnce } : {}),
           });
         return `choice(${body})`;
@@ -165,6 +169,21 @@ function boxed(expr: RailroadExpr): boolean {
       return boxed(expr.item);
     default:
       return false;
+  }
+}
+
+function isMutedOnly(expr: RailroadExpr): boolean {
+  switch (expr.kind) {
+    case 'terminal':
+    case 'nonterminal':
+      return Boolean(expr.mark.muted);
+    case 'sequence':
+    case 'parallel':
+      return expr.items.length > 0 && expr.items.every(isMutedOnly);
+    case 'optional':
+    case 'repeat':
+    case 'flow':
+      return isMutedOnly(expr.item);
   }
 }
 
@@ -208,6 +227,7 @@ export function workflowRailroadExpr(
     const turnCount = step.turns && step.turns.length > 1 ? step.turns.length : 0;
     const mark: RailroadMark = {
       tone: step.status.tone,
+      stateWord: step.status.word,
       title: [
         turnCount > 1
           ? t`${name}: ${status}, ${ph({ count: turnCount })} turns.`

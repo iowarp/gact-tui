@@ -72,6 +72,8 @@ export function markRailroad(svg: SVGElement, diagram: RailroadDiagram, selectab
   });
   let subtextTop = Infinity;
   let subtextBottom = -Infinity;
+  let subtextLeft = Infinity;
+  let subtextRight = -Infinity;
   const collides = (
     boxIndex: number,
     rectBox: { left: number; right: number; top: number; bottom: number },
@@ -96,7 +98,7 @@ export function markRailroad(svg: SVGElement, diagram: RailroadDiagram, selectab
     if (!subtext) continue;
     const displayText = subtext.length > 34 ? `${subtext.slice(0, 33)}…` : subtext;
     const cx = box.x + box.w / 2;
-    const estHalf = Math.min(displayText.length * 2.9, 102);
+    const estHalf = Math.min(displayText.length * 3.15, 114);
     const candidates = [
       { top: box.y + box.h + 2, bottom: box.y + box.h + 16, textY: box.y + box.h + 12 },
       { top: box.y - 16, bottom: box.y - 2, textY: box.y - 5 },
@@ -122,6 +124,8 @@ export function markRailroad(svg: SVGElement, diagram: RailroadDiagram, selectab
     });
     subtextTop = Math.min(subtextTop, chosen.top - 2);
     subtextBottom = Math.max(subtextBottom, chosen.bottom + 2);
+    subtextLeft = Math.min(subtextLeft, cx - estHalf - 4);
+    subtextRight = Math.max(subtextRight, cx + estHalf + 4);
   }
   let top = subtextTop;
   for (const flow of diagram.boxes) {
@@ -185,9 +189,14 @@ export function markRailroad(svg: SVGElement, diagram: RailroadDiagram, selectab
   // Keep room above the track for a "parallel" label on its first row, and for a box's name.
   const [x, y, width, height] = box as [number, number, number, number];
   const trim = Math.min(diagram.parallels.length ? 12 : 22, height / 2, top - y);
+  const extraLeft = subtextLeft < x ? Math.ceil(x - subtextLeft) : 0;
+  const extraRight = subtextRight > x + width ? Math.ceil(subtextRight - (x + width)) : 0;
   const extraBottom = subtextBottom > y + height ? Math.ceil(subtextBottom - (y + height)) : 0;
+  const nextX = x - extraLeft;
+  const nextWidth = width + extraLeft + extraRight;
   const nextHeight = height - trim + extraBottom;
-  svg.setAttribute('viewBox', `${x} ${y + trim} ${width} ${nextHeight}`);
+  svg.setAttribute('viewBox', `${nextX} ${y + trim} ${nextWidth} ${nextHeight}`);
+  svg.setAttribute('width', String(nextWidth));
   svg.setAttribute('height', String(nextHeight));
 }
 

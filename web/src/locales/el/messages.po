@@ -13326,6 +13326,10 @@ msgstr "Ολοκληρωμένες εκτελέσεις: {fire_count}"
 msgid "Completed todos"
 msgstr "Ολοκληρωμένες εκκρεμότητες"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Completed without additional notes."
+msgstr "Ολοκληρώθηκε χωρίς πρόσθετες σημειώσεις."
+
 #: src/components/clio/async-task-list.tsx
 msgid "Completed work"
 msgstr "Ολοκληρωμένη εργασία"
@@ -17009,6 +17013,7 @@ msgstr "Λεπτομέρεια"
 
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-run-parts.tsx
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/mcp-server-preparation.tsx
 #: src/components/clio/policy-payload-preview.tsx
@@ -31472,6 +31477,15 @@ msgstr "Άνοιγμα της διαδραστικής επιφάνειας σε
 msgid "Open issue"
 msgstr "Άνοιγμα αναφοράς"
 
+#: src/components/clio/flow-run-presentation.ts
+msgctxt "flow step state"
+msgid "open issues"
+msgstr "ανοιχτά ζητήματα"
+
+#: src/components/clio/flow-run-presentation.ts
+msgid "Open issues"
+msgstr "Ανοιχτά ζητήματα"
+
 #: src/components/clio/resource-states.tsx
 msgid "Open it in another app."
 msgstr "Ανοίξτε το σε άλλη εφαρμογή."
@@ -31577,6 +31591,10 @@ msgstr "Άνοιγμα αποθετηρίου"
 #: src/components/clio/settings-context-history.tsx
 msgid "Open retained summary in conversation"
 msgstr "Άνοιγμα της διατηρημένης περίληψης στη συνομιλία"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Open review notes"
+msgstr "Ανοιχτές σημειώσεις ελέγχου"
 
 #: src/components/clio/job-card.tsx
 #: src/components/clio/tool-compact-row.tsx
@@ -46954,6 +46972,14 @@ msgstr "Η νέα προσπάθεια δεν ήταν δυνατή: {reason}"
 msgid "The retry didn’t install them."
 msgstr "Η νέα προσπάθεια δεν τους εγκατέστησε."
 
+#: src/components/clio/flow-step-details.tsx
+msgid "The reviewer raised open points on the final draft, which were included with the report:"
+msgstr "Ο ελεγκτής ανέφερε ανοιχτά σημεία στο τελικό προσχέδιο, τα οποία συμπεριλήφθηκαν στην αναφορά:"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "The reviewer raised open points on the final draft, which were included with the report."
+msgstr "Ο ελεγκτής ανέφερε ανοιχτά σημεία στο τελικό προσχέδιο, τα οποία συμπεριλήφθηκαν στην αναφορά."
+
 #: src/components/clio/ssh-host-picker.tsx
 msgid "The route could not be saved"
 msgstr "Δεν ήταν δυνατή η αποθήκευση της διαδρομής"
@@ -48799,6 +48825,10 @@ msgstr "Αυτή η πηγή δεν κατονομάζει πόρο χώρου �
 #: src/lib/composer-reference-navigation.ts
 msgid "This source points at {uri}, which is not a workspace resource or a web address."
 msgstr "Αυτή η πηγή παραπέμπει στο URI {uri}, που δεν είναι πόρος χώρου εργασίας ούτε διεύθυνση ιστού."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "This step could not finish, and no error detail was recorded."
+msgstr "Αυτό το βήμα δεν μπόρεσε να ολοκληρωθεί και δεν καταγράφηκε καμία λεπτομέρεια σφάλματος."
 
 #: src/components/clio/deploy-progress-model.ts
 msgid "This step failed."
@@ -52283,6 +52313,10 @@ msgstr "Τι λαμβάνει μια νέα συνομιλία σε αυτόν �
 #: src/components/clio/whats-new-dialog.tsx
 msgid "What changed in your update."
 msgstr "Τι άλλαξε με την ενημέρωσή σας."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "What failed"
+msgstr "Τι απέτυχε"
 
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/machines/machine-report-view.tsx

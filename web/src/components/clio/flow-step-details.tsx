@@ -183,12 +183,15 @@ function StepTurnsSection({
 
         const hasDirectInput =
           entry.input !== undefined && entry.input !== null && entry.input !== '';
+        const hasFallbackFirst =
+          index === 0 &&
+          (fallbackFirstInput.raw !== undefined || Boolean(fallbackFirstInput.text?.trim()));
         const inputParsed = hasDirectInput
           ? { raw: entry.input, text: undefined }
-          : transcriptTurn?.userText
-            ? parseDelegatedInput(transcriptTurn.userText)
-            : index === 0
-              ? fallbackFirstInput
+          : hasFallbackFirst
+            ? fallbackFirstInput
+            : transcriptTurn?.userText
+              ? parseDelegatedInput(transcriptTurn.userText)
               : { raw: undefined, text: undefined };
 
         const directOutputText =
@@ -625,6 +628,13 @@ function WorkflowStepBand({
     : undefined;
   const showInput = step.kind !== 'action';
   const showOutput = Boolean(step.handle || hasDirectOutput || (!settled && step.kind !== 'tool'));
+  const showActionDetail = step.kind === 'action' && !showOutput;
+  const noteLines = step.note
+    ? step.note
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean)
+    : [];
 
   return (
     <StepBandFrame
@@ -638,6 +648,46 @@ function WorkflowStepBand({
       subtext={subtext}
       time={rowDuration(elapsed)}
     >
+      {showActionDetail ? (
+        <div className="grid min-w-0 gap-1.5">
+          <div className="text-[11px] font-medium uppercase tracking-[0.06em] text-muted-foreground">
+            {step.status.tone === 'partial'
+              ? t`Open review notes`
+              : step.status.tone === 'failed'
+                ? t`What failed`
+                : t`Details`}
+          </div>
+          {step.status.tone === 'partial' ? (
+            <p className="text-xs leading-relaxed text-foreground/90">
+              {noteLines.length > 0
+                ? t`The reviewer raised open points on the final draft, which were included with the report:`
+                : t`The reviewer raised open points on the final draft, which were included with the report.`}
+            </p>
+          ) : step.status.tone === 'failed' && noteLines.length === 0 ? (
+            <p className="text-xs leading-relaxed text-foreground/90">
+              {t`This step could not finish, and no error detail was recorded.`}
+            </p>
+          ) : step.status.tone === 'done' && noteLines.length === 0 ? (
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {t`Completed without additional notes.`}
+            </p>
+          ) : null}
+          {noteLines.length === 1 ? (
+            <p className="break-words text-xs leading-relaxed text-foreground/90">
+              {noteLines[0]}
+            </p>
+          ) : noteLines.length > 1 ? (
+            <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-foreground/90">
+              {noteLines.map((line, index) => (
+                <li className="break-words" key={index}>
+                  {line}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
+
       {multiTurn ? (
         <StepTurnsSection
           conversationTurns={conversationTurns}
@@ -699,7 +749,12 @@ function WorkflowStepBand({
         questions={questions.filter((question) => question.step === (step.forkOf ?? step.id))}
       />
 
-      {(step.targetLabel || model || step.forkOf || step.asked || step.note || step.handle) ? (
+      {(step.targetLabel ||
+        model ||
+        step.forkOf ||
+        step.asked ||
+        (step.note && !showActionDetail) ||
+        step.handle) ? (
         <div className="grid min-w-0 gap-0.5 border-t border-border/60 pt-2">
           {step.asked ? <Fact label={t`Investigates`}>{step.asked}</Fact> : null}
           {step.targetLabel ? (
@@ -727,7 +782,7 @@ function WorkflowStepBand({
               {step.addedBy}
               {step.note ? `: ${step.note}` : ''}
             </Fact>
-          ) : step.note ? (
+          ) : step.note && !showActionDetail ? (
             <Fact label={t`What happened`}>{step.note}</Fact>
           ) : null}
           <StepFolder handle={step.handle} name={name} />
