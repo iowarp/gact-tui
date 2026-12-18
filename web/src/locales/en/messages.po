@@ -915,8 +915,10 @@ msgstr "{0, plural, one {# triangle} other {# triangles}}"
 msgid "{0, plural, one {# turn, no cost recorded} other {# turns, no cost recorded}}"
 msgstr "{0, plural, one {# turn, no cost recorded} other {# turns, no cost recorded}}"
 
+#. placeholder {0}: member.turns!.length
 #. placeholder {0}: spend.turns
-#. placeholder {0}: total.turns
+#. placeholder {0}: step.turns!.length
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/settings-usage.tsx
 msgid "{0, plural, one {# turn} other {# turns}}"
 msgstr "{0, plural, one {# turn} other {# turns}}"
@@ -1439,6 +1441,70 @@ msgstr "{activity}. The original is retained and can be previewed."
 #: src/components/clio/observability-dock-shell.tsx
 msgid "{activityCount, plural, one {# background activity} other {# background activities}}"
 msgstr "{activityCount, plural, one {# background activity} other {# background activities}}"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} added {step} after you approved it."
+msgstr "{actor} added {step} after you approved it."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} added {step} to replace {replaced} after you approved it."
+msgstr "{actor} added {step} to replace {replaced} after you approved it."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} added {step} to replace {replaced}, which failed, after you approved it."
+msgstr "{actor} added {step} to replace {replaced}, which failed, after you approved it."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} added {step} to replace {replaced}, which failed."
+msgstr "{actor} added {step} to replace {replaced}, which failed."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} added {step} to replace {replaced}, which timed out, after you approved it."
+msgstr "{actor} added {step} to replace {replaced}, which timed out, after you approved it."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} added {step} to replace {replaced}, which timed out."
+msgstr "{actor} added {step} to replace {replaced}, which timed out."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} added {step} to replace {replaced}."
+msgstr "{actor} added {step} to replace {replaced}."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} added {step}."
+msgstr "{actor} added {step}."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} asked to cancel {step}, which was refused: {reason}."
+msgstr "{actor} asked to cancel {step}, which was refused: {reason}."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} cancelled {step} before it ran."
+msgstr "{actor} cancelled {step} before it ran."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} proposed {step} to replace {replaced}, awaiting your approval."
+msgstr "{actor} proposed {step} to replace {replaced}, awaiting your approval."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} proposed {step} to replace {replaced}."
+msgstr "{actor} proposed {step} to replace {replaced}."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} proposed {step}, awaiting your approval."
+msgstr "{actor} proposed {step}, awaiting your approval."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} proposed {step}, which was not added: {reason}."
+msgstr "{actor} proposed {step}, which was not added: {reason}."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} proposed {step}, which you declined."
+msgstr "{actor} proposed {step}, which you declined."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} proposed {step}."
+msgstr "{actor} proposed {step}."
 
 #: src/components/clio/workbench-activity-model.ts
 #: src/components/clio/workbench-file-tree.tsx
@@ -4018,9 +4084,21 @@ msgstr "{name}, page {currentPage} of {pageCount}"
 msgid "{name}, tools listed once enabled"
 msgstr "{name}, tools listed once enabled"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "{name}, Turn {number}: Input"
+msgstr "{name}, Turn {number}: Input"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "{name}, Turn {number}: Output"
+msgstr "{name}, Turn {number}: Output"
+
 #: src/components/clio/flow-railroad.ts
 msgid "{name}: {status}, {attempts} attempts."
 msgstr "{name}: {status}, {attempts} attempts."
+
+#: src/components/clio/flow-railroad.ts
+msgid "{name}: {status}, {count} turns."
+msgstr "{name}: {status}, {count} turns."
 
 #: src/components/clio/flow-railroad.ts
 msgid "{name}: {status}."
@@ -4921,18 +4999,6 @@ msgstr "{statusWords}, {duration}"
 #: src/components/clio/flow-diagram-source.ts
 msgid "{step} (fork of {forkOf})"
 msgstr "{step} (fork of {forkOf})"
-
-#: src/components/clio/flow-run-edit-list.tsx
-msgid "{step} after {after}"
-msgstr "{step} after {after}"
-
-#: src/components/clio/flow-run-edit-list.tsx
-msgid "{step} runs {target}"
-msgstr "{step} runs {target}"
-
-#: src/components/clio/flow-run-edit-list.tsx
-msgid "{step} runs {target} after {after}"
-msgstr "{step} runs {target} after {after}"
 
 #: src/hooks/use-flow-presentation.ts
 msgid "{step}, {state}"
@@ -7230,6 +7296,38 @@ msgid "Added {name} to the message."
 msgstr "Added {name} to the message."
 
 #: src/components/clio/flow-run-edits.ts
+msgid "Added {step} after you approved it."
+msgstr "Added {step} after you approved it."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Added {step} to replace {replaced} after you approved it."
+msgstr "Added {step} to replace {replaced} after you approved it."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Added {step} to replace {replaced}, which failed, after you approved it."
+msgstr "Added {step} to replace {replaced}, which failed, after you approved it."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Added {step} to replace {replaced}, which failed."
+msgstr "Added {step} to replace {replaced}, which failed."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Added {step} to replace {replaced}, which timed out, after you approved it."
+msgstr "Added {step} to replace {replaced}, which timed out, after you approved it."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Added {step} to replace {replaced}, which timed out."
+msgstr "Added {step} to replace {replaced}, which timed out."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Added {step} to replace {replaced}."
+msgstr "Added {step} to replace {replaced}."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Added {step}."
+msgstr "Added {step}."
+
+#: src/components/clio/flow-run-edits.ts
 msgid "added after you approved it"
 msgstr "added after you approved it"
 
@@ -9088,10 +9186,6 @@ msgstr "Asked a question"
 msgid "Asked by"
 msgstr "Asked by"
 
-#: src/components/clio/flow-run-edit-list.tsx
-msgid "asked by {origin}"
-msgstr "asked by {origin}"
-
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Asked for approval, {status}"
 msgstr "Asked for approval, {status}"
@@ -9115,6 +9209,10 @@ msgstr "Asked to add the plugin {target}"
 #: src/components/clio/flow-step-details.tsx
 msgid "Asked to answer as"
 msgstr "Asked to answer as"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Asked to cancel {step}, which was refused: {reason}."
+msgstr "Asked to cancel {step}, which was refused: {reason}."
 
 #: src/components/clio/transcript-activity-summary.ts
 msgid "asking questions"
@@ -10689,10 +10787,6 @@ msgstr "Cancel {kind}: {task}"
 msgid "Cancel {kind}: {title}"
 msgstr "Cancel {kind}: {title}"
 
-#: src/components/clio/flow-run-edit-list.tsx
-msgid "Cancel {step}"
-msgstr "Cancel {step}"
-
 #: src/components/clio/infrastructure-activity-row.tsx
 msgid "Cancel {title}"
 msgstr "Cancel {title}"
@@ -10865,6 +10959,10 @@ msgstr "Cancelled"
 msgctxt "run state"
 msgid "Cancelled"
 msgstr "Cancelled"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Cancelled {step} before it ran."
+msgstr "Cancelled {step} before it ran."
 
 #: src/components/clio/flow-run-edits.ts
 msgid "cancelled before it ran"
@@ -13226,10 +13324,6 @@ msgstr "Completed runs: {fire_count}"
 #: src/components/clio/todo-list.tsx
 msgid "Completed todos"
 msgstr "Completed todos"
-
-#: src/components/clio/flow-run-presentation.ts
-msgid "Completed with issues"
-msgstr "Completed with issues"
 
 #: src/components/clio/async-task-list.tsx
 msgid "Completed work"
@@ -34225,13 +34319,33 @@ msgstr "proposed"
 msgid "Proposed"
 msgstr "Proposed"
 
+#: src/components/clio/flow-run-edits.ts
+msgid "Proposed {step} to replace {replaced}, awaiting your approval."
+msgstr "Proposed {step} to replace {replaced}, awaiting your approval."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Proposed {step} to replace {replaced}."
+msgstr "Proposed {step} to replace {replaced}."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Proposed {step}, awaiting your approval."
+msgstr "Proposed {step}, awaiting your approval."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Proposed {step}, which was not added: {reason}."
+msgstr "Proposed {step}, which was not added: {reason}."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Proposed {step}, which you declined."
+msgstr "Proposed {step}, which you declined."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Proposed {step}."
+msgstr "Proposed {step}."
+
 #: src/components/clio/flow-step-details.tsx
 msgid "Proposed by"
 msgstr "Proposed by"
-
-#: src/components/clio/flow-run-edit-list.tsx
-msgid "proposed by {origin}"
-msgstr "proposed by {origin}"
 
 #: src/components/clio/memory-inbox.tsx
 #: src/lib/a2ui/kernel-catalog.tsx
@@ -35802,10 +35916,6 @@ msgstr "Recorded content reference"
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Recorded details for this result."
 msgstr "Recorded details for this result."
-
-#: src/components/clio/flow-run-edit-list.tsx
-msgid "Recorded reason"
-msgstr "Recorded reason"
 
 #: src/components/clio/tool-operation-result.tsx
 msgid "Recorded result is incomplete."
@@ -39903,6 +40013,14 @@ msgstr "Scripts only"
 #: src/components/clio/a2ui-weather.tsx
 msgid "Scroll daily forecast"
 msgstr "Scroll daily forecast"
+
+#: src/components/clio/flow-diagram.tsx
+msgid "Scroll flow map left"
+msgstr "Scroll flow map left"
+
+#: src/components/clio/flow-diagram.tsx
+msgid "Scroll flow map right"
+msgstr "Scroll flow map right"
 
 #: src/components/clio/a2ui-weather.tsx
 msgid "Scroll hourly forecast"
@@ -47339,6 +47457,10 @@ msgstr "The standard agent's composed prompt, the {agentNameType, select, common
 msgid "The starting thinking depth for new sessions. You can change it again from the composer."
 msgstr "The starting thinking depth for new sessions. You can change it again from the composer."
 
+#: src/components/clio/flow-run-edit-list.tsx
+msgid "the step"
+msgstr "the step"
+
 #. placeholder {0}: error instanceof Error ? error.message : String(error)
 #: src/components/clio/cad-step.ts
 msgid "The STEP file could not be read: {0}"
@@ -49700,6 +49822,7 @@ msgstr "Tuesday"
 msgid "Turn"
 msgstr "Turn"
 
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "Turn {number}"
 msgstr "Turn {number}"

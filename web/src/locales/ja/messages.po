@@ -916,8 +916,10 @@ msgstr "{0, plural, other {# 個の三角形}}"
 msgid "{0, plural, one {# turn, no cost recorded} other {# turns, no cost recorded}}"
 msgstr "{0, plural, one {#ターン、コストの記録なし} other {#ターン、コストの記録なし}}"
 
+#. placeholder {0}: member.turns!.length
 #. placeholder {0}: spend.turns
-#. placeholder {0}: total.turns
+#. placeholder {0}: step.turns!.length
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/settings-usage.tsx
 msgid "{0, plural, one {# turn} other {# turns}}"
 msgstr "{0, plural, one {#ターン} other {#ターン}}"
@@ -1440,6 +1442,70 @@ msgstr "{activity}。元のファイルは保持されており、プレビュ�
 #: src/components/clio/observability-dock-shell.tsx
 msgid "{activityCount, plural, one {# background activity} other {# background activities}}"
 msgstr "{activityCount, plural, one {#件のバックグラウンドアクティビティ} other {#件のバックグラウンドアクティビティ}}"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} added {step} after you approved it."
+msgstr "承認後に {actor} が {step} を追加しました。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} added {step} to replace {replaced} after you approved it."
+msgstr "承認後に {actor} が {replaced} の代わりに {step} を追加しました。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} added {step} to replace {replaced}, which failed, after you approved it."
+msgstr "承認後に {actor} が失敗した {replaced} の代わりに {step} を追加しました。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} added {step} to replace {replaced}, which failed."
+msgstr "{actor} が失敗した {replaced} の代わりに {step} を追加しました。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} added {step} to replace {replaced}, which timed out, after you approved it."
+msgstr "承認後に {actor} がタイムアウトした {replaced} の代わりに {step} を追加しました。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} added {step} to replace {replaced}, which timed out."
+msgstr "{actor} がタイムアウトした {replaced} の代わりに {step} を追加しました。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} added {step} to replace {replaced}."
+msgstr "{actor} が {replaced} の代わりに {step} を追加しました。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} added {step}."
+msgstr "{actor} が {step} を追加しました。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} asked to cancel {step}, which was refused: {reason}."
+msgstr "{actor} が {step} のキャンセルを要求しましたが拒否されました: {reason}。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} cancelled {step} before it ran."
+msgstr "{actor} が実行前に {step} をキャンセルしました。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} proposed {step} to replace {replaced}, awaiting your approval."
+msgstr "{actor} が {replaced} の代わりに {step} を提案し、承認待ちです。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} proposed {step} to replace {replaced}."
+msgstr "{actor} が {replaced} の代わりに {step} を提案しました。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} proposed {step}, awaiting your approval."
+msgstr "{actor} が {step} を提案し、承認待ちです。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} proposed {step}, which was not added: {reason}."
+msgstr "{actor} が {step} を提案しましたが追加されませんでした: {reason}。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} proposed {step}, which you declined."
+msgstr "{actor} が {step} を提案しましたが却下されました。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} proposed {step}."
+msgstr "{actor} が {step} を提案しました。"
 
 #: src/components/clio/workbench-activity-model.ts
 #: src/components/clio/workbench-file-tree.tsx
@@ -4019,9 +4085,21 @@ msgstr "{name}、{currentPage}/{pageCount}ページ"
 msgid "{name}, tools listed once enabled"
 msgstr "{name}（ツールは有効にすると表示されます）"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "{name}, Turn {number}: Input"
+msgstr "{name}、ターン {number}: 入力"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "{name}, Turn {number}: Output"
+msgstr "{name}、ターン {number}: 出力"
+
 #: src/components/clio/flow-railroad.ts
 msgid "{name}: {status}, {attempts} attempts."
 msgstr "{name}：{status}、{attempts}回試行。"
+
+#: src/components/clio/flow-railroad.ts
+msgid "{name}: {status}, {count} turns."
+msgstr "{name}: {status}、{count} ターン。"
 
 #: src/components/clio/flow-railroad.ts
 msgid "{name}: {status}."
@@ -4922,18 +5000,6 @@ msgstr "{statusWords}、{duration}"
 #: src/components/clio/flow-diagram-source.ts
 msgid "{step} (fork of {forkOf})"
 msgstr "{step}（{forkOf}のフォーク）"
-
-#: src/components/clio/flow-run-edit-list.tsx
-msgid "{step} after {after}"
-msgstr "{after}の後に{step}"
-
-#: src/components/clio/flow-run-edit-list.tsx
-msgid "{step} runs {target}"
-msgstr "{step}が{target}を実行"
-
-#: src/components/clio/flow-run-edit-list.tsx
-msgid "{step} runs {target} after {after}"
-msgstr "{after}の後に{step}が{target}を実行"
 
 #: src/hooks/use-flow-presentation.ts
 msgid "{step}, {state}"
@@ -7231,6 +7297,38 @@ msgid "Added {name} to the message."
 msgstr "{name}をメッセージに追加しました。"
 
 #: src/components/clio/flow-run-edits.ts
+msgid "Added {step} after you approved it."
+msgstr "承認後に {step} を追加しました。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Added {step} to replace {replaced} after you approved it."
+msgstr "承認後に {replaced} の代わりに {step} を追加しました。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Added {step} to replace {replaced}, which failed, after you approved it."
+msgstr "承認後に失敗した {replaced} の代わりに {step} を追加しました。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Added {step} to replace {replaced}, which failed."
+msgstr "失敗した {replaced} の代わりに {step} を追加しました。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Added {step} to replace {replaced}, which timed out, after you approved it."
+msgstr "承認後にタイムアウトした {replaced} の代わりに {step} を追加しました。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Added {step} to replace {replaced}, which timed out."
+msgstr "タイムアウトした {replaced} の代わりに {step} を追加しました。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Added {step} to replace {replaced}."
+msgstr "{replaced} の代わりに {step} を追加しました。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Added {step}."
+msgstr "{step} を追加しました。"
+
+#: src/components/clio/flow-run-edits.ts
 msgid "added after you approved it"
 msgstr "承認後に追加"
 
@@ -9089,10 +9187,6 @@ msgstr "質問しました"
 msgid "Asked by"
 msgstr "リクエスト元"
 
-#: src/components/clio/flow-run-edit-list.tsx
-msgid "asked by {origin}"
-msgstr "{origin}が質問"
-
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Asked for approval, {status}"
 msgstr "承認を求めました、{status}"
@@ -9116,6 +9210,10 @@ msgstr "プラグイン {target} の追加を依頼"
 #: src/components/clio/flow-step-details.tsx
 msgid "Asked to answer as"
 msgstr "回答を求められた立場"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Asked to cancel {step}, which was refused: {reason}."
+msgstr "{step} のキャンセルを要求しましたが拒否されました: {reason}。"
 
 #: src/components/clio/transcript-activity-summary.ts
 msgid "asking questions"
@@ -10690,10 +10788,6 @@ msgstr "{kind}をキャンセル：{task}"
 msgid "Cancel {kind}: {title}"
 msgstr "{kind}をキャンセル：{title}"
 
-#: src/components/clio/flow-run-edit-list.tsx
-msgid "Cancel {step}"
-msgstr "{step}をキャンセル"
-
 #: src/components/clio/infrastructure-activity-row.tsx
 msgid "Cancel {title}"
 msgstr "{title}をキャンセル"
@@ -10866,6 +10960,10 @@ msgstr "キャンセル済み"
 msgctxt "run state"
 msgid "Cancelled"
 msgstr "キャンセル済み"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Cancelled {step} before it ran."
+msgstr "実行前に {step} をキャンセルしました。"
 
 #: src/components/clio/flow-run-edits.ts
 msgid "cancelled before it ran"
@@ -13227,10 +13325,6 @@ msgstr "完了した実行: {fire_count}"
 #: src/components/clio/todo-list.tsx
 msgid "Completed todos"
 msgstr "完了したToDo"
-
-#: src/components/clio/flow-run-presentation.ts
-msgid "Completed with issues"
-msgstr "問題ありで完了"
 
 #: src/components/clio/async-task-list.tsx
 msgid "Completed work"
@@ -34226,13 +34320,33 @@ msgstr "提案済み"
 msgid "Proposed"
 msgstr "提案済み"
 
+#: src/components/clio/flow-run-edits.ts
+msgid "Proposed {step} to replace {replaced}, awaiting your approval."
+msgstr "{replaced} の代わりに {step} を提案し、承認待ちです。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Proposed {step} to replace {replaced}."
+msgstr "{replaced} の代わりに {step} を提案しました。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Proposed {step}, awaiting your approval."
+msgstr "{step} を提案し、承認待ちです。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Proposed {step}, which was not added: {reason}."
+msgstr "{step} を提案しましたが追加されませんでした: {reason}。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Proposed {step}, which you declined."
+msgstr "{step} を提案しましたが却下されました。"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Proposed {step}."
+msgstr "{step} を提案しました。"
+
 #: src/components/clio/flow-step-details.tsx
 msgid "Proposed by"
 msgstr "提案者"
-
-#: src/components/clio/flow-run-edit-list.tsx
-msgid "proposed by {origin}"
-msgstr "{origin}が提案"
 
 #: src/components/clio/memory-inbox.tsx
 #: src/lib/a2ui/kernel-catalog.tsx
@@ -35803,10 +35917,6 @@ msgstr "記録された内容の参照"
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Recorded details for this result."
 msgstr "この結果について記録された詳細。"
-
-#: src/components/clio/flow-run-edit-list.tsx
-msgid "Recorded reason"
-msgstr "記録された理由"
 
 #: src/components/clio/tool-operation-result.tsx
 msgid "Recorded result is incomplete."
@@ -39904,6 +40014,14 @@ msgstr "スクリプトのみ"
 #: src/components/clio/a2ui-weather.tsx
 msgid "Scroll daily forecast"
 msgstr "日別の予報をスクロール"
+
+#: src/components/clio/flow-diagram.tsx
+msgid "Scroll flow map left"
+msgstr "フローマップを左にスクロール"
+
+#: src/components/clio/flow-diagram.tsx
+msgid "Scroll flow map right"
+msgstr "フローマップを右にスクロール"
 
 #: src/components/clio/a2ui-weather.tsx
 msgid "Scroll hourly forecast"
@@ -47340,6 +47458,10 @@ msgstr "標準エージェントの合成プロンプト、{agent}のプレゼ�
 msgid "The starting thinking depth for new sessions. You can change it again from the composer."
 msgstr "新しいセッションの初期の思考の深さです。入力欄からいつでも変更できます。"
 
+#: src/components/clio/flow-run-edit-list.tsx
+msgid "the step"
+msgstr "ステップ"
+
 #. placeholder {0}: error instanceof Error ? error.message : String(error)
 #: src/components/clio/cad-step.ts
 msgid "The STEP file could not be read: {0}"
@@ -49701,6 +49823,7 @@ msgstr "火曜日"
 msgid "Turn"
 msgstr "ターン"
 
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "Turn {number}"
 msgstr "ターン{number}"

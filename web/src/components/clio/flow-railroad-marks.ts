@@ -191,6 +191,26 @@ export function markRailroad(svg: SVGElement, diagram: RailroadDiagram, selectab
   svg.setAttribute('height', String(nextHeight));
 }
 
+/** Minimum scale factor when fitting a moderately wide diagram cleanly inside its container. */
+const MIN_FIT_SCALE = 0.72;
+/** Minimum readable scale factor when an extra-wide diagram scrolls horizontally instead of shrinking into tiny text. */
+const OVERFLOW_READABLE_SCALE = 0.78;
+
+/**
+ * Fit a slightly wide diagram cleanly into `limit` pixels without making labels
+ * unreadable; extra-wide diagrams hold readable type so the container's visible
+ * horizontal scrollbar keeps every node reachable.
+ */
+export function fitSvg(svg: SVGElement, limit: number) {
+  const width = Number(svg.getAttribute('width'));
+  const height = Number(svg.getAttribute('height'));
+  if (!width || !height || limit <= 0 || width <= limit) return;
+  const ratio = limit / width;
+  const factor = ratio >= MIN_FIT_SCALE ? ratio : OVERFLOW_READABLE_SCALE;
+  svg.setAttribute('width', String(Math.round(width * factor)));
+  svg.setAttribute('height', String(Math.round(height * factor)));
+}
+
 /** Enlarge a drawn diagram by `scale`, never past `limit` pixels wide. */
 export function scaleSvg(svg: SVGElement, scale: number, limit: number) {
   const width = Number(svg.getAttribute('width'));

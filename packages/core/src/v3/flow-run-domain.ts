@@ -18,8 +18,26 @@ export const workflowStepStatusValues = [
   'running',
   'completed',
   'failed',
+  'timed_out',
   'cancelled',
 ] as const;
+
+export const flowCallTurnSchema = z
+  .object({
+    turn: z.number().int().positive(),
+    invocation: z.string().default(''),
+    handle: z.string().default(''),
+    status: z.string().default(''),
+    started_at: z.string().optional(),
+    completed_at: z.string().optional(),
+    outcome: z.string().optional(),
+    input: z.unknown().optional(),
+    output: z.unknown().optional(),
+    answer: z.string().optional(),
+  })
+  .passthrough();
+
+export type FlowCallTurn = z.infer<typeof flowCallTurnSchema>;
 
 export const workflowStepSchema = z
   .object({
@@ -35,6 +53,12 @@ export const workflowStepSchema = z
     child_session_id: z.string().nullish(),
     invocation: z.string().nullish(),
     task_status: z.string().nullish(),
+    replaced_by: z.string().nullish(),
+    added_by: z.string().nullish(),
+    replaces: z.string().nullish(),
+    detail: z.string().nullish(),
+    turn: z.number().int().positive().optional(),
+    turns: z.array(flowCallTurnSchema).optional(),
   })
   .passthrough();
 
@@ -80,6 +104,8 @@ export const flowCallSchema = z
     child_session_id: z.string().nullish(),
     status: z.string().default(''),
     outcome: z.string().optional(),
+    turn: z.number().int().positive().optional(),
+    turns: z.array(flowCallTurnSchema).optional(),
     input: z.unknown().optional(),
     output: z.unknown().optional(),
     answer: z.string().optional(),
@@ -200,6 +226,11 @@ export const flowRunSchema = z.object({
           detail: z.string().default(''),
           /** The question the flow gave this child (a research direction), when it has one. */
           question: z.string().default(''),
+          replaced_by: z.string().nullish(),
+          added_by: z.string().nullish(),
+          replaces: z.string().nullish(),
+          turn: z.number().int().positive().optional(),
+          turns: z.array(flowCallTurnSchema).optional(),
           input: z.unknown().optional(),
           output: z.unknown().optional(),
           answer: z.string().optional(),

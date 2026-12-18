@@ -1,4 +1,4 @@
-import type { FlowRunUsage, Message, ToolInvocation } from '@clio/core/v3';
+import type { FlowCallTurn, FlowRunUsage, Message, ToolInvocation } from '@clio/core/v3';
 import { ArrowUpRightIcon } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -17,6 +17,7 @@ import type { FlowQuestion } from './flow-run-edits';
 import { StepQuestions } from './flow-run-edit-list';
 import { Fact, FlowVerdictView } from './flow-run-parts';
 import {
+  flowCallStatus,
   flowStepSubtext,
   parseDelegatedInput,
   type FlowMember,
@@ -24,11 +25,12 @@ import {
   type FlowStep,
 } from './flow-run-presentation';
 import { StepFolder } from './node-folder';
+import { isParentDelegation } from './parent-delegation';
 import { isQuestionWaitTool } from './question-tool-presentation';
 import { ClioStatus } from './status';
 import { ClioToolInvocation } from './tool-invocation';
 import { TranscriptReasoningPassage } from './transcript-reasoning-passage';
-import { ph, t } from '@lingui/core/macro';
+import { ph, plural, t } from '@lingui/core/macro';
 
 const DEFAULT_RECENT_ACTIVITY_COUNT = 5;
 
@@ -88,6 +90,173 @@ function extractRecentActivity(
   }
 
   return { items, finalAnswer };
+}
+
+interface ConversationTurnContent {
+  userText: string;
+  finalAnswer: string;
+}
+
+/**
+ * Split a child conversation transcript into chronological user/assistant turns
+ * so multi-turn `ctx.follow_up` calls can pair each recorded turn with its
+ * exact input prompt and final assistant output.
+ */
+function extractConversationTurns(messages: readonly Message[]): ConversationTurnContent[] {
+  const turns: ConversationTurnContent[] = [];
+  let current: ConversationTurnContent | null = null;
+  for (const message of messages) {
+    if (message.role === 'user') {
+      const userText = message.blocks
+        .filter((block) => block.type === 'text')
+        .map((block) => block.text)
+        .join('\n')
+        .trim();
+      current = { userText, finalAnswer: '' };
+      turns.push(current);
+    } else if (message.role === 'assistant') {
+      const delegatedText = message.blocks
+        .filter(
+          (block) =>
+            isParentDelegation(block) ||
+            (block.type === 'injection' && /^Input:\r?\n```json\b/u.test(block.text.trim())),
+        )
+        .map((block) => (block.type === 'injection' ? block.text.trim() : ''))
+        .filter(Boolean)
+        .join('\n\n');
+      if (delegatedText) {
+        current = { userText: delegatedText, finalAnswer: '' };
+        turns.push(current);
+      } else if (!current) {
+        current = { userText: '', finalAnswer: '' };
+        turns.push(current);
+      }
+      for (let i = message.blocks.length - 1; i >= 0; i -= 1) {
+        const block = message.blocks[i];
+        if (block?.type === 'text' && block.text.trim()) {
+          current.finalAnswer = block.text.trim();
+          break;
+        }
+      }
+    }
+  }
+  return turns;
+}
+
+function turnDurationMs(startedAt?: string, completedAt?: string): number | undefined {
+  if (!startedAt || !completedAt) return undefined;
+  const start = Date.parse(startedAt);
+  const end = Date.parse(completedAt);
+  if (Number.isNaN(start) || Number.isNaN(end) || end < start) return undefined;
+  return end - start;
+}
+
+function StepTurnsSection({
+  name,
+  turns,
+  conversationTurns,
+  fallbackFirstInput,
+  fallbackLastOutputText,
+  fallbackLastOutputRaw,
+  isFetchingInput,
+  isFetchingTranscript,
+}: {
+  name: string;
+  turns: readonly FlowCallTurn[];
+  conversationTurns: readonly ConversationTurnContent[];
+  fallbackFirstInput: { raw?: unknown; text?: string };
+  fallbackLastOutputText?: string;
+  fallbackLastOutputRaw?: unknown;
+  isFetchingInput: boolean;
+  isFetchingTranscript: boolean;
+}) {
+  const ordered = useMemo(() => [...turns].sort((a, b) => a.turn - b.turn), [turns]);
+
+  return (
+    <div className="grid min-w-0 gap-2.5" data-slot="flow-step-turns">
+      {ordered.map((entry, index) => {
+        const transcriptTurn = conversationTurns[index];
+        const status = flowCallStatus(entry.status, entry.outcome);
+        const turnSettled = !['running', 'waiting', 'proposed'].includes(status.tone);
+        const duration = rowDuration(turnDurationMs(entry.started_at, entry.completed_at));
+        const turnNumber = entry.turn;
+
+        const hasDirectInput =
+          entry.input !== undefined && entry.input !== null && entry.input !== '';
+        const inputParsed = hasDirectInput
+          ? { raw: entry.input, text: undefined }
+          : transcriptTurn?.userText
+            ? parseDelegatedInput(transcriptTurn.userText)
+            : index === 0
+              ? fallbackFirstInput
+              : { raw: undefined, text: undefined };
+
+        const directOutputText =
+          typeof entry.output === 'string' && entry.output.trim()
+            ? entry.output.trim()
+            : entry.answer?.trim() || undefined;
+        const isLast = index === ordered.length - 1;
+        const outputText =
+          directOutputText ||
+          transcriptTurn?.finalAnswer ||
+          (isLast ? fallbackLastOutputText : undefined);
+        const outputRaw =
+          entry.output !== undefined
+            ? entry.output
+            : outputText ?? (isLast ? fallbackLastOutputRaw : undefined);
+
+        return (
+          <div
+            className="grid min-w-0 gap-2 rounded-lg border border-border/70 bg-muted/20 p-2.5"
+            data-slot="flow-step-turn"
+            key={`${entry.invocation || entry.handle || 'turn'}:${turnNumber}`}
+          >
+            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="text-xs font-semibold text-foreground">
+                {t`Turn ${ph({ number: turnNumber })}`}
+              </span>
+              <ClioStatus
+                className="shrink-0 px-1.5 py-0 text-caption"
+                label={status.label}
+                value={status.value}
+              />
+              {duration ? (
+                <span className="text-caption tabular-nums text-muted-foreground">{duration}</span>
+              ) : null}
+            </div>
+
+            <FlowPayloadSection
+              dialogTitle={t`${ph({ name })}, Turn ${ph({ number: turnNumber })}: Input`}
+              emptyMessage={
+                isFetchingTranscript || (index === 0 && isFetchingInput)
+                  ? t`Loading the input…`
+                  : t`No input was recorded here.`
+              }
+              label={t`Input`}
+              previewLines={3}
+              raw={inputParsed.raw}
+              text={inputParsed.text}
+            />
+
+            <FlowPayloadSection
+              dialogTitle={t`${ph({ name })}, Turn ${ph({ number: turnNumber })}: Output`}
+              emptyMessage={
+                !turnSettled
+                  ? t`Hasn't returned yet. ${ph({ name })} is still working.`
+                  : isFetchingTranscript
+                    ? t`Loading the output…`
+                    : t`No output was recorded.`
+              }
+              label={t`Output`}
+              previewLines={4}
+              raw={outputRaw}
+              text={outputText}
+            />
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 /**
@@ -411,6 +580,10 @@ function WorkflowStepBand({
     () => extractRecentActivity(liveTranscript.messages, liveTranscript.entities.tools, settled),
     [liveTranscript.messages, liveTranscript.entities.tools, settled],
   );
+  const conversationTurns = useMemo(
+    () => extractConversationTurns(liveTranscript.messages),
+    [liveTranscript.messages],
+  );
 
   const directOutputText = typeof step.output === 'string' ? step.output.trim() : undefined;
   const hasDirectOutput = Boolean(directOutputText) || step.output !== undefined;
@@ -446,12 +619,16 @@ function WorkflowStepBand({
           : undefined;
 
   const subtext = flowStepSubtext(step);
+  const multiTurn = Boolean(step.turns && step.turns.length > 1);
+  const turnBadge = multiTurn
+    ? plural(step.turns!.length, { one: '# turn', other: '# turns' })
+    : undefined;
   const showInput = step.kind !== 'action';
   const showOutput = Boolean(step.handle || hasDirectOutput || (!settled && step.kind !== 'tool'));
 
   return (
     <StepBandFrame
-      badge={badge}
+      badge={badge ?? turnBadge}
       handle={step.handle}
       muted={step.muted}
       name={name}
@@ -461,7 +638,20 @@ function WorkflowStepBand({
       subtext={subtext}
       time={rowDuration(elapsed)}
     >
-      {showInput ? (
+      {multiTurn ? (
+        <StepTurnsSection
+          conversationTurns={conversationTurns}
+          fallbackFirstInput={parsedInput}
+          fallbackLastOutputRaw={outputRaw}
+          fallbackLastOutputText={outputText}
+          isFetchingInput={fetchedInput.isFetching}
+          isFetchingTranscript={Boolean(childSessionId) && liveTranscript.transcript.isFetching}
+          name={name}
+          turns={step.turns!}
+        />
+      ) : null}
+
+      {!multiTurn && showInput ? (
         <FlowPayloadSection
           dialogTitle={t`${ph({ name })}: Input`}
           emptyMessage={
@@ -487,7 +677,7 @@ function WorkflowStepBand({
         />
       ) : null}
 
-      {showOutput ? (
+      {!multiTurn && showOutput ? (
         <FlowPayloadSection
           dialogTitle={t`${ph({ name })}: Output`}
           emptyMessage={
@@ -587,6 +777,10 @@ function MemberStepBand({
     () => extractRecentActivity(liveTranscript.messages, liveTranscript.entities.tools, settled),
     [liveTranscript.messages, liveTranscript.entities.tools, settled],
   );
+  const conversationTurns = useMemo(
+    () => extractConversationTurns(liveTranscript.messages),
+    [liveTranscript.messages],
+  );
 
   const directOutputText = typeof member.output === 'string' ? member.output.trim() : undefined;
   const hasDirectOutput = Boolean(directOutputText) || member.output !== undefined;
@@ -608,10 +802,14 @@ function MemberStepBand({
     fallbackAnswer.data?.trim() ||
     undefined;
   const outputRaw = member.output !== undefined ? member.output : outputText;
+  const multiTurn = Boolean(member.turns && member.turns.length > 1);
+  const turnBadge = multiTurn
+    ? plural(member.turns!.length, { one: '# turn', other: '# turns' })
+    : undefined;
 
   return (
     <StepBandFrame
-      badge={member.chosen ? t`Chosen` : undefined}
+      badge={member.chosen ? t`Chosen` : turnBadge}
       handle={member.handle}
       name={name}
       onClose={onClose}
@@ -619,20 +817,35 @@ function MemberStepBand({
       status={member.status}
       time={rowDuration(elapsed)}
     >
-      <FlowPayloadSection
-        dialogTitle={t`${ph({ name })}: Input`}
-        emptyMessage={
-          !member.handle && !hasWrittenInput
-            ? t`Not started yet.`
-            : fetchedInput.isFetching
-              ? t`Loading the input…`
-              : t`No input was recorded here.`
-        }
-        label={t`Input`}
-        previewLines={3}
-        raw={parsedInput.raw}
-        text={parsedInput.text}
-      />
+      {multiTurn ? (
+        <StepTurnsSection
+          conversationTurns={conversationTurns}
+          fallbackFirstInput={parsedInput}
+          fallbackLastOutputRaw={outputRaw}
+          fallbackLastOutputText={outputText}
+          isFetchingInput={fetchedInput.isFetching}
+          isFetchingTranscript={Boolean(childSessionId) && liveTranscript.transcript.isFetching}
+          name={name}
+          turns={member.turns!}
+        />
+      ) : null}
+
+      {!multiTurn ? (
+        <FlowPayloadSection
+          dialogTitle={t`${ph({ name })}: Input`}
+          emptyMessage={
+            !member.handle && !hasWrittenInput
+              ? t`Not started yet.`
+              : fetchedInput.isFetching
+                ? t`Loading the input…`
+                : t`No input was recorded here.`
+          }
+          label={t`Input`}
+          previewLines={3}
+          raw={parsedInput.raw}
+          text={parsedInput.text}
+        />
+      ) : null}
 
       {member.handle ? (
         <StepRecentActivity
@@ -643,21 +856,23 @@ function MemberStepBand({
         />
       ) : null}
 
-      <FlowPayloadSection
-        dialogTitle={t`${ph({ name })}: Output`}
-        emptyMessage={
-          !settled
-            ? t`Hasn't returned yet. ${ph({ name })} is still working.`
-            : fallbackAnswer.isFetching ||
-                (Boolean(childSessionId) && liveTranscript.transcript.isFetching)
-              ? t`Loading the output…`
-              : t`No output was recorded.`
-        }
-        label={t`Output`}
-        previewLines={4}
-        raw={outputRaw}
-        text={outputText}
-      />
+      {!multiTurn ? (
+        <FlowPayloadSection
+          dialogTitle={t`${ph({ name })}: Output`}
+          emptyMessage={
+            !settled
+              ? t`Hasn't returned yet. ${ph({ name })} is still working.`
+              : fallbackAnswer.isFetching ||
+                  (Boolean(childSessionId) && liveTranscript.transcript.isFetching)
+                ? t`Loading the output…`
+                : t`No output was recorded.`
+          }
+          label={t`Output`}
+          previewLines={4}
+          raw={outputRaw}
+          text={outputText}
+        />
+      ) : null}
 
       <div className="grid min-w-0 gap-0.5 border-t border-border/60 pt-2">
         <Fact label={t`Agent`}>

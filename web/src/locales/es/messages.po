@@ -916,8 +916,10 @@ msgstr "{0, plural, one {# triángulo} other {# triángulos}}"
 msgid "{0, plural, one {# turn, no cost recorded} other {# turns, no cost recorded}}"
 msgstr "{0, plural, one {# turno, sin coste registrado} other {# turnos, sin coste registrado}}"
 
+#. placeholder {0}: member.turns!.length
 #. placeholder {0}: spend.turns
-#. placeholder {0}: total.turns
+#. placeholder {0}: step.turns!.length
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/settings-usage.tsx
 msgid "{0, plural, one {# turn} other {# turns}}"
 msgstr "{0, plural, one {# turno} other {# turnos}}"
@@ -1440,6 +1442,70 @@ msgstr "{activity}. El original se conserva y se puede previsualizar."
 #: src/components/clio/observability-dock-shell.tsx
 msgid "{activityCount, plural, one {# background activity} other {# background activities}}"
 msgstr "{activityCount, plural, one {# actividad en segundo plano} other {# actividades en segundo plano}}"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} added {step} after you approved it."
+msgstr "{actor} añadió {step} tras tu aprobación."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} added {step} to replace {replaced} after you approved it."
+msgstr "{actor} añadió {step} para sustituir a {replaced} tras tu aprobación."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} added {step} to replace {replaced}, which failed, after you approved it."
+msgstr "{actor} añadió {step} para sustituir a {replaced}, que falló, tras tu aprobación."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} added {step} to replace {replaced}, which failed."
+msgstr "{actor} añadió {step} para sustituir a {replaced}, que falló."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} added {step} to replace {replaced}, which timed out, after you approved it."
+msgstr "{actor} añadió {step} para sustituir a {replaced}, que agotó el tiempo, tras tu aprobación."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} added {step} to replace {replaced}, which timed out."
+msgstr "{actor} añadió {step} para sustituir a {replaced}, que agotó el tiempo."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} added {step} to replace {replaced}."
+msgstr "{actor} añadió {step} para sustituir a {replaced}."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} added {step}."
+msgstr "{actor} añadió {step}."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} asked to cancel {step}, which was refused: {reason}."
+msgstr "{actor} pidió cancelar {step}, pero se rechazó: {reason}."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} cancelled {step} before it ran."
+msgstr "{actor} canceló {step} antes de que se ejecutara."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} proposed {step} to replace {replaced}, awaiting your approval."
+msgstr "{actor} propuso {step} para sustituir a {replaced}, a la espera de tu aprobación."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} proposed {step} to replace {replaced}."
+msgstr "{actor} propuso {step} para sustituir a {replaced}."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} proposed {step}, awaiting your approval."
+msgstr "{actor} propuso {step}, a la espera de tu aprobación."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} proposed {step}, which was not added: {reason}."
+msgstr "{actor} propuso {step}, pero no se añadió: {reason}."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} proposed {step}, which you declined."
+msgstr "{actor} propuso {step}, pero lo rechazaste."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "{actor} proposed {step}."
+msgstr "{actor} propuso {step}."
 
 #: src/components/clio/workbench-activity-model.ts
 #: src/components/clio/workbench-file-tree.tsx
@@ -4019,9 +4085,21 @@ msgstr "{name}, página {currentPage} de {pageCount}"
 msgid "{name}, tools listed once enabled"
 msgstr "{name}; las herramientas se listan al activarlo"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "{name}, Turn {number}: Input"
+msgstr "{name}, Turno {number}: Entrada"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "{name}, Turn {number}: Output"
+msgstr "{name}, Turno {number}: Salida"
+
 #: src/components/clio/flow-railroad.ts
 msgid "{name}: {status}, {attempts} attempts."
 msgstr "{name}: {status}, {attempts} intentos."
+
+#: src/components/clio/flow-railroad.ts
+msgid "{name}: {status}, {count} turns."
+msgstr "{name}: {status}, {count} turnos."
 
 #: src/components/clio/flow-railroad.ts
 msgid "{name}: {status}."
@@ -4922,18 +5000,6 @@ msgstr "{statusWords}, {duration}"
 #: src/components/clio/flow-diagram-source.ts
 msgid "{step} (fork of {forkOf})"
 msgstr "{step} (bifurcación de {forkOf})"
-
-#: src/components/clio/flow-run-edit-list.tsx
-msgid "{step} after {after}"
-msgstr "{step} después de {after}"
-
-#: src/components/clio/flow-run-edit-list.tsx
-msgid "{step} runs {target}"
-msgstr "{step} ejecuta {target}"
-
-#: src/components/clio/flow-run-edit-list.tsx
-msgid "{step} runs {target} after {after}"
-msgstr "{step} ejecuta {target} después de {after}"
 
 #: src/hooks/use-flow-presentation.ts
 msgid "{step}, {state}"
@@ -7231,6 +7297,38 @@ msgid "Added {name} to the message."
 msgstr "Se añadió {name} al mensaje."
 
 #: src/components/clio/flow-run-edits.ts
+msgid "Added {step} after you approved it."
+msgstr "Se añadió {step} tras tu aprobación."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Added {step} to replace {replaced} after you approved it."
+msgstr "Se añadió {step} para sustituir a {replaced} tras tu aprobación."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Added {step} to replace {replaced}, which failed, after you approved it."
+msgstr "Se añadió {step} para sustituir a {replaced}, que falló, tras tu aprobación."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Added {step} to replace {replaced}, which failed."
+msgstr "Se añadió {step} para sustituir a {replaced}, que falló."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Added {step} to replace {replaced}, which timed out, after you approved it."
+msgstr "Se añadió {step} para sustituir a {replaced}, que agotó el tiempo, tras tu aprobación."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Added {step} to replace {replaced}, which timed out."
+msgstr "Se añadió {step} para sustituir a {replaced}, que agotó el tiempo."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Added {step} to replace {replaced}."
+msgstr "Se añadió {step} para sustituir a {replaced}."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Added {step}."
+msgstr "Se añadió {step}."
+
+#: src/components/clio/flow-run-edits.ts
 msgid "added after you approved it"
 msgstr "añadido después de que lo aprobaras"
 
@@ -9089,10 +9187,6 @@ msgstr "Hizo una pregunta"
 msgid "Asked by"
 msgstr "Solicitado por"
 
-#: src/components/clio/flow-run-edit-list.tsx
-msgid "asked by {origin}"
-msgstr "preguntado por {origin}"
-
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Asked for approval, {status}"
 msgstr "Pidió aprobación, {status}"
@@ -9116,6 +9210,10 @@ msgstr "Pediste añadir el plugin {target}"
 #: src/components/clio/flow-step-details.tsx
 msgid "Asked to answer as"
 msgstr "Se pidió responder como"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Asked to cancel {step}, which was refused: {reason}."
+msgstr "Se pidió cancelar {step}, pero se rechazó: {reason}."
 
 #: src/components/clio/transcript-activity-summary.ts
 msgid "asking questions"
@@ -10690,10 +10788,6 @@ msgstr "Cancelar {kind}: {task}"
 msgid "Cancel {kind}: {title}"
 msgstr "Cancelar {kind}: {title}"
 
-#: src/components/clio/flow-run-edit-list.tsx
-msgid "Cancel {step}"
-msgstr "Cancelar {step}"
-
 #: src/components/clio/infrastructure-activity-row.tsx
 msgid "Cancel {title}"
 msgstr "Cancelar {title}"
@@ -10866,6 +10960,10 @@ msgstr "Cancelada"
 msgctxt "run state"
 msgid "Cancelled"
 msgstr "Cancelado"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Cancelled {step} before it ran."
+msgstr "Se canceló {step} antes de que se ejecutara."
 
 #: src/components/clio/flow-run-edits.ts
 msgid "cancelled before it ran"
@@ -13227,10 +13325,6 @@ msgstr "Ejecuciones completadas: {fire_count}"
 #: src/components/clio/todo-list.tsx
 msgid "Completed todos"
 msgstr "Pendientes completados"
-
-#: src/components/clio/flow-run-presentation.ts
-msgid "Completed with issues"
-msgstr "Completado con incidencias"
 
 #: src/components/clio/async-task-list.tsx
 msgid "Completed work"
@@ -34226,13 +34320,33 @@ msgstr "propuesto"
 msgid "Proposed"
 msgstr "Propuesto"
 
+#: src/components/clio/flow-run-edits.ts
+msgid "Proposed {step} to replace {replaced}, awaiting your approval."
+msgstr "Se propuso {step} para sustituir a {replaced}, a la espera de tu aprobación."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Proposed {step} to replace {replaced}."
+msgstr "Se propuso {step} para sustituir a {replaced}."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Proposed {step}, awaiting your approval."
+msgstr "Se propuso {step}, a la espera de tu aprobación."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Proposed {step}, which was not added: {reason}."
+msgstr "Se propuso {step}, pero no se añadió: {reason}."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Proposed {step}, which you declined."
+msgstr "Se propuso {step}, pero lo rechazaste."
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Proposed {step}."
+msgstr "Se propuso {step}."
+
 #: src/components/clio/flow-step-details.tsx
 msgid "Proposed by"
 msgstr "Propuesto por"
-
-#: src/components/clio/flow-run-edit-list.tsx
-msgid "proposed by {origin}"
-msgstr "propuesto por {origin}"
 
 #: src/components/clio/memory-inbox.tsx
 #: src/lib/a2ui/kernel-catalog.tsx
@@ -35803,10 +35917,6 @@ msgstr "Referencia de contenido registrado"
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Recorded details for this result."
 msgstr "Detalles registrados de este resultado."
-
-#: src/components/clio/flow-run-edit-list.tsx
-msgid "Recorded reason"
-msgstr "Motivo registrado"
 
 #: src/components/clio/tool-operation-result.tsx
 msgid "Recorded result is incomplete."
@@ -39904,6 +40014,14 @@ msgstr "Solo scripts"
 #: src/components/clio/a2ui-weather.tsx
 msgid "Scroll daily forecast"
 msgstr "Desplazar el pronóstico diario"
+
+#: src/components/clio/flow-diagram.tsx
+msgid "Scroll flow map left"
+msgstr "Desplazar mapa de flujo a la izquierda"
+
+#: src/components/clio/flow-diagram.tsx
+msgid "Scroll flow map right"
+msgstr "Desplazar mapa de flujo a la derecha"
 
 #: src/components/clio/a2ui-weather.tsx
 msgid "Scroll hourly forecast"
@@ -47340,6 +47458,10 @@ msgstr "La instrucción compuesta del agente estándar, la habilidad de presenta
 msgid "The starting thinking depth for new sessions. You can change it again from the composer."
 msgstr "La profundidad de razonamiento inicial de las sesiones nuevas. Puedes volver a cambiarla desde el redactor."
 
+#: src/components/clio/flow-run-edit-list.tsx
+msgid "the step"
+msgstr "el paso"
+
 #. placeholder {0}: error instanceof Error ? error.message : String(error)
 #: src/components/clio/cad-step.ts
 msgid "The STEP file could not be read: {0}"
@@ -49701,6 +49823,7 @@ msgstr "Martes"
 msgid "Turn"
 msgstr "Turno"
 
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "Turn {number}"
 msgstr "Turno {number}"

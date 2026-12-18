@@ -711,6 +711,7 @@
 
 .clio-scrollbar::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
 
 .clio-scrollbar::-webkit-scrollbar-track {
@@ -1594,6 +1595,25 @@ html[data-clio-motion='reduced'] *::after {
   --pele-accent: var(--primary);
   --pele-font: var(--font-sans);
   --pele-font-mono: var(--font-sans);
+  scrollbar-gutter: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--muted-foreground) 48%, transparent)
+    color-mix(in oklch, var(--muted-foreground) 12%, transparent);
+}
+.clio-flow-diagram::-webkit-scrollbar {
+  width: 7px;
+  height: 8px;
+}
+.clio-flow-diagram::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--muted-foreground) 12%, transparent);
+}
+.clio-flow-diagram::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--muted-foreground) 45%, transparent);
+}
+.clio-flow-diagram:hover::-webkit-scrollbar-thumb {
+  background: color-mix(in oklch, var(--muted-foreground) 65%, transparent);
 }
 /* Define Pele's internal custom properties via stylesheet rather than the SVG's
    inline style attribute, which Tauri Desktop's nonce-based style-src CSP strips. */
