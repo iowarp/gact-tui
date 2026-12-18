@@ -1,6 +1,6 @@
 import type { FlowCallTurn, FlowRunUsage, Message, ToolInvocation } from '@clio/core/v3';
-import { ArrowUpRightIcon } from 'lucide-react';
-import { useMemo, useState, type ReactNode } from 'react';
+import { ArrowUpRightIcon, ChevronRightIcon } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useFlowTaskAnswer, useFlowTaskInput, useTaskChildSession } from '@/hooks/use-flow-run';
@@ -8,6 +8,7 @@ import { useLiveSessionTranscript } from '@/hooks/use-live-session-transcript';
 import { rowDuration, type FlowInfo } from '@/hooks/use-flow-presentation';
 import { callModel } from '@/lib/flow-run-usage';
 import { CloseIcon } from '@/lib/icon-vocabulary';
+import { cn } from '@/lib/utils';
 import { useLiveStore } from '@/store/live-store';
 import { ContentMarkdown } from './content-markdown';
 import { FlowName } from './flow-name';
@@ -92,55 +93,179 @@ function extractRecentActivity(
   return { items, finalAnswer };
 }
 
-interface ConversationTurnContent {
-  userText: string;
-  finalAnswer: string;
+/**
+ * Lightweight message-reference slice for one chronological turn in a child
+ * conversation transcript. Avoids concatenating or parsing every turn's full
+ * text up front so 20+ turn follow-up calls stay fast and low-memory when
+ * collapsed.
+ */
+interface ConversationTurnRef {
+  userMessages: Message[];
+  assistantMessages: Message[];
 }
 
-/**
- * Split a child conversation transcript into chronological user/assistant turns
- * so multi-turn `ctx.follow_up` calls can pair each recorded turn with its
- * exact input prompt and final assistant output.
- */
-function extractConversationTurns(messages: readonly Message[]): ConversationTurnContent[] {
-  const turns: ConversationTurnContent[] = [];
-  let current: ConversationTurnContent | null = null;
+function extractConversationTurnRefs(messages: readonly Message[]): ConversationTurnRef[] {
+  const turns: ConversationTurnRef[] = [];
+  let current: ConversationTurnRef | null = null;
   for (const message of messages) {
     if (message.role === 'user') {
-      const userText = message.blocks
-        .filter((block) => block.type === 'text')
-        .map((block) => block.text)
-        .join('\n')
-        .trim();
-      current = { userText, finalAnswer: '' };
+      current = { userMessages: [message], assistantMessages: [] };
       turns.push(current);
     } else if (message.role === 'assistant') {
-      const delegatedText = message.blocks
-        .filter(
-          (block) =>
-            isParentDelegation(block) ||
-            (block.type === 'injection' && /^Input:\r?\n```json\b/u.test(block.text.trim())),
-        )
-        .map((block) => (block.type === 'injection' ? block.text.trim() : ''))
-        .filter(Boolean)
-        .join('\n\n');
-      if (delegatedText) {
-        current = { userText: delegatedText, finalAnswer: '' };
+      const hasDelegation = message.blocks.some(
+        (block) =>
+          isParentDelegation(block) ||
+          (block.type === 'injection' && /^Input:\r?\n```json\b/u.test(block.text.trimStart())),
+      );
+      if (hasDelegation) {
+        current = { userMessages: [], assistantMessages: [message] };
         turns.push(current);
-      } else if (!current) {
-        current = { userText: '', finalAnswer: '' };
-        turns.push(current);
-      }
-      for (let i = message.blocks.length - 1; i >= 0; i -= 1) {
-        const block = message.blocks[i];
-        if (block?.type === 'text' && block.text.trim()) {
-          current.finalAnswer = block.text.trim();
-          break;
+      } else {
+        if (!current) {
+          current = { userMessages: [], assistantMessages: [] };
+          turns.push(current);
         }
+        current.assistantMessages.push(message);
       }
     }
   }
   return turns;
+}
+
+/** Resolve full user prompt + final assistant answer for ONE opened turn only. */
+function resolveConversationTurnText(ref: ConversationTurnRef | undefined): {
+  userText: string;
+  finalAnswer: string;
+} {
+  if (!ref) return { userText: '', finalAnswer: '' };
+  let userText = ref.userMessages
+    .flatMap((message) =>
+      message.blocks.filter((block) => block.type === 'text').map((block) => block.text),
+    )
+    .join('\n')
+    .trim();
+  if (!userText) {
+    userText = ref.assistantMessages
+      .flatMap((message) =>
+        message.blocks
+          .filter(
+            (block) =>
+              isParentDelegation(block) ||
+              (block.type === 'injection' && /^Input:\r?\n```json\b/u.test(block.text.trimStart())),
+          )
+          .map((block) => (block.type === 'injection' ? block.text.trim() : '')),
+      )
+      .filter(Boolean)
+      .join('\n\n');
+  }
+  let finalAnswer = '';
+  for (let m = ref.assistantMessages.length - 1; m >= 0 && !finalAnswer; m -= 1) {
+    const blocks = ref.assistantMessages[m]!.blocks;
+    for (let i = blocks.length - 1; i >= 0; i -= 1) {
+      const block = blocks[i];
+      if (block?.type === 'text' && block.text.trim()) {
+        finalAnswer = block.text.trim();
+        break;
+      }
+    }
+  }
+  return { userText, finalAnswer };
+}
+
+const PREVIEW_SAMPLE_CHARS = 240;
+const PREVIEW_MAX_CHARS = 120;
+const PREVIEW_OBJECT_KEYS = [
+  'answer',
+  'summary',
+  'message',
+  'rationale',
+  'synthesis',
+  'question',
+  'task',
+  'prompt',
+  'verdict',
+  'status',
+  'reason',
+  'error',
+] as const;
+
+/** Collapse a small bounded sample into one clean single-line preview. */
+function formatInlinePreview(sample: string): string {
+  const cleaned = sample
+    .slice(0, PREVIEW_SAMPLE_CHARS)
+    .replace(/^\[(?:CLIO|Agent session)[^\]]*\]\s*/u, '')
+    .replace(/^Input:\s*```json\s*/u, '')
+    .replace(/^[#>*`\-\s]+/gm, '')
+    .replaceAll(/\s+/gu, ' ')
+    .trim();
+  if (!cleaned) return '';
+  return cleaned.length > PREVIEW_MAX_CHARS
+    ? `${cleaned.slice(0, PREVIEW_MAX_CHARS - 1).trimEnd()}…`
+    : cleaned;
+}
+
+/** Pick a bounded string preview from an entry field without serializing whole large objects. */
+function samplePayloadValue(value: unknown): string {
+  if (typeof value === 'string') return value.slice(0, PREVIEW_SAMPLE_CHARS);
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    const record = value as Record<string, unknown>;
+    for (const key of PREVIEW_OBJECT_KEYS) {
+      const candidate = record[key];
+      if (typeof candidate === 'string' && candidate.trim()) {
+        return candidate.slice(0, PREVIEW_SAMPLE_CHARS);
+      }
+    }
+  }
+  return '';
+}
+
+/** Compute a cheap single-line preview for one collapsed turn row without parsing full text. */
+function turnRowPreview(
+  entry: FlowCallTurn,
+  turnRef: ConversationTurnRef | undefined,
+  fallbackLastOutputText?: string,
+  fallbackFirstInput?: { raw?: unknown; text?: string },
+): string {
+  const directOutput = samplePayloadValue(entry.answer) || samplePayloadValue(entry.output);
+  if (directOutput) return formatInlinePreview(directOutput);
+
+  if (turnRef) {
+    for (let m = turnRef.assistantMessages.length - 1; m >= 0; m -= 1) {
+      const blocks = turnRef.assistantMessages[m]!.blocks;
+      for (let i = blocks.length - 1; i >= 0; i -= 1) {
+        const block = blocks[i];
+        if (block?.type === 'text' && block.text.trim()) {
+          return formatInlinePreview(block.text.slice(0, PREVIEW_SAMPLE_CHARS));
+        }
+      }
+    }
+  }
+
+  if (fallbackLastOutputText) {
+    return formatInlinePreview(fallbackLastOutputText.slice(0, PREVIEW_SAMPLE_CHARS));
+  }
+
+  const directInput = samplePayloadValue(entry.input);
+  if (directInput) return formatInlinePreview(directInput);
+
+  if (turnRef) {
+    for (const message of turnRef.userMessages) {
+      for (const block of message.blocks) {
+        if (block.type === 'text' && block.text.trim()) {
+          return formatInlinePreview(block.text.slice(0, PREVIEW_SAMPLE_CHARS));
+        }
+      }
+    }
+  }
+
+  if (fallbackFirstInput?.text) {
+    return formatInlinePreview(fallbackFirstInput.text.slice(0, PREVIEW_SAMPLE_CHARS));
+  }
+  if (fallbackFirstInput?.raw !== undefined) {
+    const sampled = samplePayloadValue(fallbackFirstInput.raw);
+    if (sampled) return formatInlinePreview(sampled);
+  }
+  return '';
 }
 
 function turnDurationMs(startedAt?: string, completedAt?: string): number | undefined {
@@ -151,10 +276,14 @@ function turnDurationMs(startedAt?: string, completedAt?: string): number | unde
   return end - start;
 }
 
-function StepTurnsSection({
+/** Lazily mounted body for a single expanded turn: only parses & renders while open. */
+function StepTurnBody({
   name,
-  turns,
-  conversationTurns,
+  entry,
+  index,
+  isLast,
+  turnRef,
+  turnSettled,
   fallbackFirstInput,
   fallbackLastOutputText,
   fallbackLastOutputRaw,
@@ -162,8 +291,114 @@ function StepTurnsSection({
   isFetchingTranscript,
 }: {
   name: string;
+  entry: FlowCallTurn;
+  index: number;
+  isLast: boolean;
+  turnRef: ConversationTurnRef | undefined;
+  turnSettled: boolean;
+  fallbackFirstInput: { raw?: unknown; text?: string };
+  fallbackLastOutputText?: string;
+  fallbackLastOutputRaw?: unknown;
+  isFetchingInput: boolean;
+  isFetchingTranscript: boolean;
+}) {
+  const { inputParsed, outputText, outputRaw } = useMemo(() => {
+    const transcriptTurn = resolveConversationTurnText(turnRef);
+    const hasDirectInput =
+      entry.input !== undefined && entry.input !== null && entry.input !== '';
+    const hasFallbackFirst =
+      index === 0 &&
+      (fallbackFirstInput.raw !== undefined || Boolean(fallbackFirstInput.text?.trim()));
+    const resolvedInput = hasDirectInput
+      ? { raw: entry.input, text: undefined }
+      : hasFallbackFirst
+        ? fallbackFirstInput
+        : transcriptTurn.userText
+          ? parseDelegatedInput(transcriptTurn.userText)
+          : { raw: undefined, text: undefined };
+
+    const directOutputText =
+      typeof entry.output === 'string' && entry.output.trim()
+        ? entry.output.trim()
+        : entry.answer?.trim() || undefined;
+    const resolvedOutputText =
+      directOutputText ||
+      transcriptTurn.finalAnswer ||
+      (isLast ? fallbackLastOutputText : undefined);
+    const resolvedOutputRaw =
+      entry.output !== undefined
+        ? entry.output
+        : resolvedOutputText ?? (isLast ? fallbackLastOutputRaw : undefined);
+
+    return {
+      inputParsed: resolvedInput,
+      outputText: resolvedOutputText,
+      outputRaw: resolvedOutputRaw,
+    };
+  }, [
+    entry.answer,
+    entry.input,
+    entry.output,
+    fallbackFirstInput,
+    fallbackLastOutputRaw,
+    fallbackLastOutputText,
+    index,
+    isLast,
+    turnRef,
+  ]);
+
+  const turnNumber = entry.turn;
+
+  return (
+    <div className="grid min-w-0 gap-3 pb-3 pl-5 pt-1" data-slot="flow-step-turn-body">
+      <FlowPayloadSection
+        dialogTitle={t`${ph({ name })}, Turn ${ph({ number: turnNumber })}: Input`}
+        emptyMessage={
+          isFetchingTranscript || (index === 0 && isFetchingInput)
+            ? t`Loading the input…`
+            : t`No input was recorded here.`
+        }
+        label={t`Input`}
+        previewLines={3}
+        raw={inputParsed.raw}
+        text={inputParsed.text}
+      />
+
+      <FlowPayloadSection
+        dialogTitle={t`${ph({ name })}, Turn ${ph({ number: turnNumber })}: Output`}
+        emptyMessage={
+          !turnSettled
+            ? t`Hasn't returned yet. ${ph({ name })} is still working.`
+            : isFetchingTranscript
+              ? t`Loading the output…`
+              : t`No output was recorded.`
+        }
+        label={t`Output`}
+        previewLines={4}
+        raw={outputRaw}
+        text={outputText}
+      />
+    </div>
+  );
+}
+
+const SCROLLABLE_TURNS_THRESHOLD = 8;
+
+function StepTurnsSection({
+  stepKey,
+  name,
+  turns,
+  conversationTurnRefs,
+  fallbackFirstInput,
+  fallbackLastOutputText,
+  fallbackLastOutputRaw,
+  isFetchingInput,
+  isFetchingTranscript,
+}: {
+  stepKey: string;
+  name: string;
   turns: readonly FlowCallTurn[];
-  conversationTurns: readonly ConversationTurnContent[];
+  conversationTurnRefs: readonly ConversationTurnRef[];
   fallbackFirstInput: { raw?: unknown; text?: string };
   fallbackLastOutputText?: string;
   fallbackLastOutputRaw?: unknown;
@@ -171,93 +406,147 @@ function StepTurnsSection({
   isFetchingTranscript: boolean;
 }) {
   const ordered = useMemo(() => [...turns].sort((a, b) => a.turn - b.turn), [turns]);
+  const latestTurn = ordered.at(-1)?.turn;
+  const [openState, setOpenState] = useState<{ stepKey: string; turns: Set<number> }>(() => ({
+    stepKey,
+    turns: latestTurn !== undefined ? new Set([latestTurn]) : new Set(),
+  }));
+
+  // Reset open set whenever the user inspects a different step so only its latest turn is open.
+  const openTurns = useMemo(() => {
+    if (openState.stepKey === stepKey) return openState.turns;
+    return latestTurn !== undefined ? new Set([latestTurn]) : new Set<number>();
+  }, [latestTurn, openState, stepKey]);
+
+  const listRef = useRef<HTMLDivElement>(null);
+  const scrollable = ordered.length > SCROLLABLE_TURNS_THRESHOLD;
+  const userInteractedRef = useRef(false);
+  const hasTranscript = conversationTurnRefs.length > 0;
+
+  // For long multi-turn calls, start scrolled to the latest (open) turn without flooding the page.
+  // Re-align once the child transcript finishes loading so Turn N's Output is visible too.
+  useEffect(() => {
+    userInteractedRef.current = false;
+  }, [stepKey]);
+
+  useEffect(() => {
+    if (!scrollable || !listRef.current || userInteractedRef.current) return;
+    const el = listRef.current;
+    el.scrollTop = el.scrollHeight;
+  }, [hasTranscript, scrollable, stepKey]);
+
+  const toggleTurn = (turnNumber: number) => {
+    userInteractedRef.current = true;
+    setOpenState((prev) => {
+      const base =
+        prev.stepKey === stepKey
+          ? new Set(prev.turns)
+          : latestTurn !== undefined
+            ? new Set([latestTurn])
+            : new Set<number>();
+      if (base.has(turnNumber)) base.delete(turnNumber);
+      else base.add(turnNumber);
+      return { stepKey, turns: base };
+    });
+  };
 
   return (
-    <div className="grid min-w-0 gap-2.5" data-slot="flow-step-turns">
-      {ordered.map((entry, index) => {
-        const transcriptTurn = conversationTurns[index];
-        const status = flowCallStatus(entry.status, entry.outcome);
-        const turnSettled = !['running', 'waiting', 'proposed'].includes(status.tone);
-        const duration = rowDuration(turnDurationMs(entry.started_at, entry.completed_at));
-        const turnNumber = entry.turn;
+    <div className="grid min-w-0 gap-1.5" data-slot="flow-step-turns">
+      <div className="flex min-w-0 items-center justify-between gap-2">
+        <span className="text-xs font-medium text-muted-foreground">
+          {plural(ordered.length, { one: '# turn', other: '# turns' })}
+        </span>
+      </div>
 
-        const hasDirectInput =
-          entry.input !== undefined && entry.input !== null && entry.input !== '';
-        const hasFallbackFirst =
-          index === 0 &&
-          (fallbackFirstInput.raw !== undefined || Boolean(fallbackFirstInput.text?.trim()));
-        const inputParsed = hasDirectInput
-          ? { raw: entry.input, text: undefined }
-          : hasFallbackFirst
-            ? fallbackFirstInput
-            : transcriptTurn?.userText
-              ? parseDelegatedInput(transcriptTurn.userText)
-              : { raw: undefined, text: undefined };
+      <div
+        className={cn(
+          'min-w-0 divide-y divide-border/60 border-y border-border/60',
+          scrollable && 'max-h-[26rem] overflow-y-auto pr-1',
+        )}
+        onPointerDown={() => {
+          userInteractedRef.current = true;
+        }}
+        onWheel={() => {
+          userInteractedRef.current = true;
+        }}
+        ref={listRef}
+      >
+        {ordered.map((entry, index) => {
+          const turnNumber = entry.turn;
+          const isOpen = openTurns.has(turnNumber);
+          const isLast = index === ordered.length - 1;
+          const status = flowCallStatus(entry.status, entry.outcome);
+          const turnSettled = !['running', 'waiting', 'proposed'].includes(status.tone);
+          const duration = rowDuration(turnDurationMs(entry.started_at, entry.completed_at));
+          const turnRef = conversationTurnRefs[index];
+          const preview = isOpen
+            ? ''
+            : turnRowPreview(
+                entry,
+                turnRef,
+                isLast ? fallbackLastOutputText : undefined,
+                index === 0 ? fallbackFirstInput : undefined,
+              );
 
-        const directOutputText =
-          typeof entry.output === 'string' && entry.output.trim()
-            ? entry.output.trim()
-            : entry.answer?.trim() || undefined;
-        const isLast = index === ordered.length - 1;
-        const outputText =
-          directOutputText ||
-          transcriptTurn?.finalAnswer ||
-          (isLast ? fallbackLastOutputText : undefined);
-        const outputRaw =
-          entry.output !== undefined
-            ? entry.output
-            : outputText ?? (isLast ? fallbackLastOutputRaw : undefined);
+          return (
+            <div
+              className="min-w-0"
+              data-open={isOpen ? 'true' : 'false'}
+              data-slot="flow-step-turn"
+              key={`${entry.invocation || entry.handle || 'turn'}:${turnNumber}`}
+            >
+              <button
+                aria-expanded={isOpen}
+                className="flex w-full min-w-0 cursor-pointer items-center gap-2 py-1.5 text-left transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                onClick={() => toggleTurn(turnNumber)}
+                type="button"
+              >
+                <ChevronRightIcon
+                  aria-hidden="true"
+                  className={cn(
+                    'size-3.5 shrink-0 text-muted-foreground transition-transform',
+                    isOpen && 'rotate-90',
+                  )}
+                />
+                <span className="shrink-0 text-xs font-medium text-foreground">
+                  {t`Turn ${ph({ number: turnNumber })}`}
+                </span>
+                <ClioStatus
+                  className="shrink-0 px-1.5 py-0 text-caption"
+                  label={status.label}
+                  value={status.value}
+                />
+                {duration ? (
+                  <span className="shrink-0 text-caption tabular-nums text-muted-foreground">
+                    {duration}
+                  </span>
+                ) : null}
+                {!isOpen && preview ? (
+                  <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                    {preview}
+                  </span>
+                ) : null}
+              </button>
 
-        return (
-          <div
-            className="grid min-w-0 gap-2 rounded-lg border border-border/70 bg-muted/20 p-2.5"
-            data-slot="flow-step-turn"
-            key={`${entry.invocation || entry.handle || 'turn'}:${turnNumber}`}
-          >
-            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="text-xs font-semibold text-foreground">
-                {t`Turn ${ph({ number: turnNumber })}`}
-              </span>
-              <ClioStatus
-                className="shrink-0 px-1.5 py-0 text-caption"
-                label={status.label}
-                value={status.value}
-              />
-              {duration ? (
-                <span className="text-caption tabular-nums text-muted-foreground">{duration}</span>
+              {isOpen ? (
+                <StepTurnBody
+                  entry={entry}
+                  fallbackFirstInput={fallbackFirstInput}
+                  fallbackLastOutputRaw={fallbackLastOutputRaw}
+                  fallbackLastOutputText={fallbackLastOutputText}
+                  index={index}
+                  isFetchingInput={isFetchingInput}
+                  isFetchingTranscript={isFetchingTranscript}
+                  isLast={isLast}
+                  name={name}
+                  turnRef={turnRef}
+                  turnSettled={turnSettled}
+                />
               ) : null}
             </div>
-
-            <FlowPayloadSection
-              dialogTitle={t`${ph({ name })}, Turn ${ph({ number: turnNumber })}: Input`}
-              emptyMessage={
-                isFetchingTranscript || (index === 0 && isFetchingInput)
-                  ? t`Loading the input…`
-                  : t`No input was recorded here.`
-              }
-              label={t`Input`}
-              previewLines={3}
-              raw={inputParsed.raw}
-              text={inputParsed.text}
-            />
-
-            <FlowPayloadSection
-              dialogTitle={t`${ph({ name })}, Turn ${ph({ number: turnNumber })}: Output`}
-              emptyMessage={
-                !turnSettled
-                  ? t`Hasn't returned yet. ${ph({ name })} is still working.`
-                  : isFetchingTranscript
-                    ? t`Loading the output…`
-                    : t`No output was recorded.`
-              }
-              label={t`Output`}
-              previewLines={4}
-              raw={outputRaw}
-              text={outputText}
-            />
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -583,8 +872,8 @@ function WorkflowStepBand({
     () => extractRecentActivity(liveTranscript.messages, liveTranscript.entities.tools, settled),
     [liveTranscript.messages, liveTranscript.entities.tools, settled],
   );
-  const conversationTurns = useMemo(
-    () => extractConversationTurns(liveTranscript.messages),
+  const conversationTurnRefs = useMemo(
+    () => extractConversationTurnRefs(liveTranscript.messages),
     [liveTranscript.messages],
   );
 
@@ -623,9 +912,6 @@ function WorkflowStepBand({
 
   const subtext = flowStepSubtext(step);
   const multiTurn = Boolean(step.turns && step.turns.length > 1);
-  const turnBadge = multiTurn
-    ? plural(step.turns!.length, { one: '# turn', other: '# turns' })
-    : undefined;
   const showInput = step.kind !== 'action';
   const showOutput = Boolean(step.handle || hasDirectOutput || (!settled && step.kind !== 'tool'));
   const showActionDetail = step.kind === 'action' && !showOutput;
@@ -638,7 +924,7 @@ function WorkflowStepBand({
 
   return (
     <StepBandFrame
-      badge={badge ?? turnBadge}
+      badge={badge}
       handle={step.handle}
       muted={step.muted}
       name={name}
@@ -690,13 +976,14 @@ function WorkflowStepBand({
 
       {multiTurn ? (
         <StepTurnsSection
-          conversationTurns={conversationTurns}
+          conversationTurnRefs={conversationTurnRefs}
           fallbackFirstInput={parsedInput}
           fallbackLastOutputRaw={outputRaw}
           fallbackLastOutputText={outputText}
           isFetchingInput={fetchedInput.isFetching}
           isFetchingTranscript={Boolean(childSessionId) && liveTranscript.transcript.isFetching}
           name={name}
+          stepKey={step.handle || step.id}
           turns={step.turns!}
         />
       ) : null}
@@ -832,8 +1119,8 @@ function MemberStepBand({
     () => extractRecentActivity(liveTranscript.messages, liveTranscript.entities.tools, settled),
     [liveTranscript.messages, liveTranscript.entities.tools, settled],
   );
-  const conversationTurns = useMemo(
-    () => extractConversationTurns(liveTranscript.messages),
+  const conversationTurnRefs = useMemo(
+    () => extractConversationTurnRefs(liveTranscript.messages),
     [liveTranscript.messages],
   );
 
@@ -858,13 +1145,10 @@ function MemberStepBand({
     undefined;
   const outputRaw = member.output !== undefined ? member.output : outputText;
   const multiTurn = Boolean(member.turns && member.turns.length > 1);
-  const turnBadge = multiTurn
-    ? plural(member.turns!.length, { one: '# turn', other: '# turns' })
-    : undefined;
 
   return (
     <StepBandFrame
-      badge={member.chosen ? t`Chosen` : turnBadge}
+      badge={member.chosen ? t`Chosen` : undefined}
       handle={member.handle}
       name={name}
       onClose={onClose}
@@ -874,13 +1158,14 @@ function MemberStepBand({
     >
       {multiTurn ? (
         <StepTurnsSection
-          conversationTurns={conversationTurns}
+          conversationTurnRefs={conversationTurnRefs}
           fallbackFirstInput={parsedInput}
           fallbackLastOutputRaw={outputRaw}
           fallbackLastOutputText={outputText}
           isFetchingInput={fetchedInput.isFetching}
           isFetchingTranscript={Boolean(childSessionId) && liveTranscript.transcript.isFetching}
           name={name}
+          stepKey={member.handle || member.key}
           turns={member.turns!}
         />
       ) : null}

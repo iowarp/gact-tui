@@ -427,6 +427,140 @@ export function flowStepSubtext(
   return undefined;
 }
 
+/**
+ * Extract the explicit `key=...` token from a flow execution row's invocation
+ * (or a planned direction id `planned:key=...`), matching clio-agent's
+ * `execution_view.py` site projection. Returns `undefined` when no explicit key
+ * was declared by the flow.
+ */
+function executionInvocationKey(row: { id: string; invocation?: string }): string | undefined {
+  const invocation = row.invocation ?? '';
+  if (invocation) {
+    const first = invocation.indexOf(':');
+    const second = first >= 0 ? invocation.indexOf(':', first + 1) : -1;
+    if (second >= 0) {
+      const rest = invocation.slice(second + 1);
+      const last = rest.lastIndexOf(':');
+      const prev = last > 0 ? rest.lastIndexOf(':', last - 1) : -1;
+      const site = prev > 0 ? rest.slice(0, prev) : '';
+      if (site.startsWith('key=')) return site.slice(4);
+    }
+  }
+  if (row.id.startsWith('planned:key=')) {
+    return row.id.slice('planned:key='.length);
+  }
+  return undefined;
+}
+
+/**
+ * Split an explicit invocation key into its stage prefix and lane/direction scope
+ * (e.g. `research:d1` -> `{ prefix: 'research', scope: 'd1' }`,
+ * `verify:1:d1` -> `{ prefix: 'verify:1', scope: 'd1' }`).
+ */
+function splitKeyScope(key: string | undefined): { prefix: string; scope: string } | undefined {
+  if (!key) return undefined;
+  const sep = key.lastIndexOf(':');
+  if (sep <= 0 || sep >= key.length - 1) return undefined;
+  const prefix = key.slice(0, sep);
+  const scope = key.slice(sep + 1);
+  if (!prefix || !scope) return undefined;
+  return { prefix, scope };
+}
+
+/**
+ * Derive real per-step dependencies for `execution[]` rows when `/flow` already
+ * carries explicit direction/lane keys (e.g. `key=research:<dir>` followed by
+ * `key=verify:<round>:<dir>`). Never guesses: a step's batch `after` is narrowed
+ * only when every parent in `after` shares an explicit stage prefix with distinct
+ * lane scopes and the step's own key scope uniquely matches one of those parents.
+ *
+ * When a sibling in the previous stage has no matched consumer in the narrowed
+ * stage (for example, a failed researcher that got no verifier), that unconsumed
+ * sibling is forwarded to downstream steps that wait on the narrowed stage so it
+ * still joins cleanly at the next coordinator/merge step.
+ */
+function resolveExecutionAfter(
+  rows: readonly { id: string; invocation?: string; after: readonly string[] }[],
+): Map<string, string[]> {
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const scopes = new Map(rows.map((row) => [row.id, splitKeyScope(executionInvocationKey(row))]));
+  const resolved = new Map<string, string[]>(rows.map((row) => [row.id, [...row.after]]));
+
+  // Track batch parent sets whose consumers were narrowed, so unconsumed siblings can be forwarded.
+  const narrowedGroups = new Map<
+    string,
+    { parents: string[]; matchedParents: Set<string>; consumers: Set<string> }
+  >();
+
+  for (const row of rows) {
+    if (row.after.length <= 1) continue;
+    const rowScope = scopes.get(row.id);
+    if (!rowScope) continue;
+
+    // Require every parent in this batch to carry an explicit key under one shared prefix
+    // with distinct non-empty lane scopes — never guess when keys are absent or ambiguous.
+    let sharedPrefix: string | undefined;
+    const parentByScope = new Map<string, string>();
+    let parentsValid = true;
+    for (const parentId of row.after) {
+      if (!byId.has(parentId)) {
+        parentsValid = false;
+        break;
+      }
+      const parentScope = scopes.get(parentId);
+      if (!parentScope) {
+        parentsValid = false;
+        break;
+      }
+      if (sharedPrefix === undefined) sharedPrefix = parentScope.prefix;
+      else if (sharedPrefix !== parentScope.prefix) {
+        parentsValid = false;
+        break;
+      }
+      if (parentByScope.has(parentScope.scope)) {
+        parentsValid = false;
+        break;
+      }
+      parentByScope.set(parentScope.scope, parentId);
+    }
+    if (!parentsValid || !sharedPrefix) continue;
+
+    const matchedParent = parentByScope.get(rowScope.scope);
+    if (!matchedParent) continue;
+
+    resolved.set(row.id, [matchedParent]);
+    const groupKey = [...row.after].sort().join('\0');
+    let group = narrowedGroups.get(groupKey);
+    if (!group) {
+      group = {
+        parents: [...row.after],
+        matchedParents: new Set(),
+        consumers: new Set(),
+      };
+      narrowedGroups.set(groupKey, group);
+    }
+    group.matchedParents.add(matchedParent);
+    group.consumers.add(row.id);
+  }
+
+  // Forward any unconsumed parent from a narrowed batch (e.g. a failed direction without a check)
+  // onto downstream steps that wait on the narrowed consumers so both lanes still join together.
+  for (const group of narrowedGroups.values()) {
+    const unconsumed = group.parents.filter((parentId) => !group.matchedParents.has(parentId));
+    if (unconsumed.length === 0) continue;
+    for (const row of rows) {
+      if (group.consumers.has(row.id)) continue;
+      const currentAfter = resolved.get(row.id)!;
+      if (!currentAfter.some((parentId) => group.consumers.has(parentId))) continue;
+      for (const orphan of unconsumed) {
+        if (!currentAfter.includes(orphan)) currentAfter.push(orphan);
+      }
+    }
+  }
+
+  return resolved;
+}
+
 /** The workflow's steps, in workflow order, then the proposals still waiting for approval. */
 export function workflowSteps(run: FlowRun, agentRef: string): FlowStep[] {
   const replacements = workflowReplacements(run.events);
@@ -435,6 +569,7 @@ export function workflowSteps(run: FlowRun, agentRef: string): FlowStep[] {
 
   if (run.execution?.length) {
     const rows = run.execution;
+    const resolvedAfter = resolveExecutionAfter(rows);
     const callsByInvocation = new Map(run.calls.map((call) => [call.invocation, call]));
     const limits = new Map(run.calls.map((call) => [call.invocation, call.gather_limit]));
     const seen = new Map<string, number>();
@@ -481,7 +616,7 @@ export function workflowSteps(run: FlowRun, agentRef: string): FlowStep[] {
         targetLabel: row.target ? flowTargetLabel(row.target, agentRef) : '',
         input: stepInput,
         ...(stepOutput !== undefined ? { output: stepOutput } : {}),
-        after: row.after,
+        after: resolvedAfter.get(row.id) ?? row.after,
         status: baseStatus,
         ...(row.handle ? { handle: row.handle } : {}),
         ...(childSessionId ? { childSessionId } : {}),
