@@ -19,7 +19,7 @@ import { cn } from '@/lib/utils';
 import { a2uiAccessibilityProps } from './a2ui-accessibility';
 import { IconButton, NamedTooltip } from './primitives/icon-button';
 import { RingSpinner } from './primitives/ring-spinner';
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 
 /*
  * `clio.step-list.v1`: a vertical numbered list of live check/connection steps
@@ -337,6 +337,36 @@ function StepPromptBlock({
   );
 }
 
+const HAS_STEP_COUNTER = /\d+\s*(?:of|\/)\s*\d+/i;
+
+function stepListHeading(
+  rawTitle: string,
+  status: Props['status'],
+  steps: readonly StepItem[],
+): string {
+  const total = steps.length;
+  const activeIndex = steps.findIndex(
+    (item) => item.state === 'running' || item.state === 'waiting',
+  );
+  const errorIndex = steps.findIndex((item) => item.state === 'error');
+  if (rawTitle && HAS_STEP_COUNTER.test(rawTitle)) return rawTitle;
+  if ((status === 'running' || status === 'waiting') && activeIndex >= 0 && total > 0) {
+    const current = String(activeIndex + 1);
+    const count = String(total);
+    return rawTitle
+      ? t`${ph({ title: rawTitle })}, step ${ph({ current })} of ${ph({ count })}`
+      : t`Step ${ph({ current })} of ${ph({ count })}`;
+  }
+  if (status === 'error' && errorIndex >= 0 && total > 0) {
+    const current = String(errorIndex + 1);
+    const count = String(total);
+    return rawTitle
+      ? t`${ph({ title: rawTitle })}, failed at step ${ph({ current })} of ${ph({ count })}`
+      : t`Failed at step ${ph({ current })} of ${ph({ count })}`;
+  }
+  return rawTitle;
+}
+
 export function ClioStepList({
   props,
   context,
@@ -346,41 +376,45 @@ export function ClioStepList({
 }) {
   const raw = context.componentModel.properties as RawStepList;
   const numbered = props.numbered !== false;
-  const title =
+  const rawTitle =
     typeof props.title === 'string'
       ? props.title
       : typeof props.title === 'object' && props.title
         ? String(context.dataContext.resolveDynamicValue(props.title) ?? '')
         : '';
+  const heading = stepListHeading(rawTitle, props.status, props.steps);
 
   return (
     <TooltipProvider disableHoverableContent>
       <div
         {...a2uiAccessibilityProps(props.accessibility)}
         className="grid min-w-0 gap-3 rounded-lg border border-border bg-card/50 p-3.5"
+        data-a2ui-weight={typeof props.weight === 'number' ? props.weight : undefined}
         data-slot="a2ui-step-list"
         data-status={props.status ?? 'running'}
         role="region"
-        style={typeof props.weight === 'number' ? { flex: props.weight, minWidth: 0 } : undefined}
+        style={
+          typeof props.weight === 'number' ? { flex: `${props.weight} 1 0%`, minWidth: 0 } : undefined
+        }
       >
-        {title || props.stop ? (
+        {heading || props.stop ? (
           <div className="flex min-w-0 items-center justify-between gap-2 border-b border-border/70 pb-2.5">
-            <div className="flex min-w-0 items-center gap-2">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
               <HeaderGlyph status={props.status} />
-              {title ? (
-                <span className="min-w-0 truncate text-sm font-medium text-foreground">
-                  {title}
+              {heading ? (
+                <span className="min-w-0 flex-1 text-sm leading-snug font-medium text-pretty break-words text-foreground">
+                  {heading}
                 </span>
               ) : null}
             </div>
             {props.stop && raw.stop?.action ? (
               <IconButton
-                className="size-8 shrink-0 cursor-pointer border border-border/70 hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
+                className="size-7 shrink-0 cursor-pointer border border-border/70 hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
                 disabled={props.stop.enabled === false}
                 icon={<SquareIcon className="size-3.5" />}
                 label={props.stop.label || t`Stop`}
                 onClick={() => void fireRawAction(context, raw.stop?.action)}
-                size="default"
+                size="sm"
                 type="button"
                 variant="ghost"
               />
@@ -389,53 +423,76 @@ export function ClioStepList({
         ) : null}
 
         <ol className="grid min-w-0 gap-2.5">
-          {props.steps.map((step, index) => (
-            <li
-              aria-current={
-                step.state === 'running' || step.state === 'waiting' ? 'step' : undefined
-              }
-              className="min-w-0"
-              data-state={step.state}
-              key={step.id}
-            >
-              <div
-                className={cn(
-                  'flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-sm',
-                  step.state === 'pending' || step.state === 'skipped'
-                    ? 'text-muted-foreground'
-                    : 'text-foreground',
-                )}
+          {props.steps.map((step, index) => {
+            const detail = step.detail?.trim() ?? '';
+            const hasPrompt = Boolean(step.prompt);
+            const blockDetail =
+              detail.length > 0 &&
+              (detail.length > 64 || detail.includes('\n') || (step.state === 'error' && !hasPrompt));
+            return (
+              <li
+                aria-current={
+                  step.state === 'running' || step.state === 'waiting' ? 'step' : undefined
+                }
+                className="min-w-0"
+                data-state={step.state}
+                key={step.id}
               >
-                <span className="flex min-w-0 items-center gap-2">
-                  <StepGlyph state={step.state} />
-                  <span
-                    className={cn(
-                      'min-w-0 break-words',
-                      (step.state === 'running' || step.state === 'waiting') && 'font-medium',
-                    )}
-                  >
-                    {numbered ? `${index + 1}. ${step.title}` : step.title}
-                    <span className="sr-only">, {stepStateWord(step.state)}</span>
+                <div
+                  className={cn(
+                    'flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-sm',
+                    step.state === 'pending' || step.state === 'skipped'
+                      ? 'text-muted-foreground'
+                      : 'text-foreground',
+                  )}
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <StepGlyph state={step.state} />
+                    <span
+                      className={cn(
+                        'min-w-0 break-words',
+                        (step.state === 'running' || step.state === 'waiting') && 'font-medium',
+                        step.state === 'error' && 'font-medium text-destructive',
+                      )}
+                    >
+                      {numbered ? `${index + 1}. ${step.title}` : step.title}
+                      <span className="sr-only">, {stepStateWord(step.state)}</span>
+                    </span>
                   </span>
-                </span>
-                {step.detail ? (
-                  <span className="min-w-0 truncate pl-7 font-mono text-xs text-muted-foreground sm:pl-0">
-                    {step.detail}
-                  </span>
-                ) : null}
-              </div>
+                  {detail && !blockDetail ? (
+                    <span className="min-w-0 pl-7 font-mono text-xs break-words text-muted-foreground sm:pl-0">
+                      {detail}
+                    </span>
+                  ) : null}
+                </div>
 
-              {step.prompt ? (
-                <StepPromptBlock
-                  context={context}
-                  prompt={step.prompt}
-                  rawPrompt={raw.steps?.[index]?.prompt}
-                  state={step.state}
-                  stepId={step.id}
-                />
-              ) : null}
-            </li>
-          ))}
+                {blockDetail ? (
+                  <p
+                    className={cn(
+                      'mt-1.5 ml-7 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words',
+                      step.state === 'error'
+                        ? 'rounded-md border border-destructive/30 bg-destructive/5 px-2.5 py-1.5 text-destructive'
+                        : 'text-muted-foreground',
+                    )}
+                    data-slot="a2ui-step-detail"
+                    role={step.state === 'error' ? 'alert' : undefined}
+                  >
+                    {detail}
+                  </p>
+                ) : null}
+
+                {step.prompt ? (
+                  <StepPromptBlock
+                    context={context}
+                    prompt={step.prompt}
+                    rawPrompt={raw.steps?.[index]?.prompt}
+                    state={step.state}
+                    stepId={step.id}
+                  />
+                ) : null}
+              </li>
+            );
+          })}
         </ol>
       </div>
     </TooltipProvider>

@@ -1,9 +1,11 @@
 import { createComponentImplementation } from '@a2ui/react/v0_9';
 import { CommonSchemas, componentId } from '@a2ui/web_core/v0_9';
 import {
+  CheckIcon,
   CircleAlertIcon,
   CircleCheckIcon,
   PlugIcon,
+  SquareIcon,
   TriangleAlertIcon,
   type LucideIcon,
 } from 'lucide-react';
@@ -25,7 +27,6 @@ import {
 import { UnhostedDialogReturnChip } from './dialog-return-chip';
 import { DialogFrame } from './primitives/dialog-frame';
 import { IconButton, NamedTooltip } from './primitives/icon-button';
-import { ShortcutKeys } from './primitives/key-chip';
 import { RingSpinner } from './primitives/ring-spinner';
 import { isBoundToPath } from './selection-state';
 import { t } from '@lingui/core/macro';
@@ -142,31 +143,57 @@ const STATUS_GLYPH: Record<Exclude<Status['tone'], 'busy'>, [LucideIcon, string]
   negative: [CircleAlertIcon, 'text-destructive'],
 };
 
-/** Ctrl+Shift+Enter presses Test, as in the SSH host dialog. */
-const TEST_KEYS = ['Ctrl+Shift+Enter'] as const;
-
-/** The numbered steps: done ones in the success colour, the current one bold. */
+/** The numbered steps: completed steps get a checkmark circle, active is highlighted, future dimmed. */
 function StepRail({ steps, step }: { steps: readonly string[]; step: number }) {
   return (
     <ol
       aria-label={t`Steps`}
-      className="flex min-w-0 flex-wrap gap-x-4 gap-y-1 pb-1 text-meta text-muted-foreground"
+      className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-2 pb-1.5 text-meta text-muted-foreground"
       data-slot="dialog-step-rail"
     >
-      {steps.map((name, index) => (
-        <li
-          aria-current={index === step ? 'step' : undefined}
-          className={cn(
-            'whitespace-nowrap',
-            index < step && 'text-success',
-            index === step && 'font-semibold text-foreground',
-          )}
-          key={`${index}-${name}`}
-        >
-          {index + 1} {name}
-          {index < step ? <span className="sr-only">{t`, done`}</span> : null}
-        </li>
-      ))}
+      {steps.map((name, index) => {
+        const done = index < step;
+        const active = index === step;
+        return (
+          <li
+            aria-current={active ? 'step' : undefined}
+            className="flex items-center gap-2 whitespace-nowrap"
+            data-state={done ? 'done' : active ? 'active' : 'upcoming'}
+            key={`${index}-${name}`}
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                'grid size-5 shrink-0 place-items-center rounded-full text-[11px] leading-none font-medium transition-colors',
+                done && 'bg-success text-success-foreground',
+                active && 'bg-primary font-semibold text-primary-foreground',
+                !done && !active && 'border border-border bg-muted/40 text-muted-foreground/80',
+              )}
+            >
+              {done ? <CheckIcon className="size-3 stroke-[2.5]" /> : index + 1}
+            </span>
+            <span
+              className={cn(
+                done && 'text-foreground/85',
+                active && 'font-semibold text-foreground',
+                !done && !active && 'text-muted-foreground/75',
+              )}
+            >
+              {name}
+            </span>
+            {done ? <span className="sr-only">{t`, done`}</span> : null}
+            {index < steps.length - 1 ? (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'ml-0.5 h-px w-4 shrink-0',
+                  done ? 'bg-success/50' : 'bg-border/80',
+                )}
+              />
+            ) : null}
+          </li>
+        );
+      })}
     </ol>
   );
 }
@@ -455,36 +482,70 @@ export function ClioDialog({
     setBusy(undefined);
   };
   const testButton = props.test ? (
-    <Button
+    <IconButton
       aria-keyshortcuts={showStop ? undefined : 'Control+Shift+Enter'}
-      className="gap-[7px] text-foreground"
+      className="size-7 shrink-0 cursor-pointer border border-border bg-background text-foreground hover:bg-muted hover:text-foreground"
       data-footer-action=""
       disabled={stopping || (!testing && !testEnabled)}
+      icon={
+        showStop ? (
+          stopAction ? (
+            <SquareIcon className="size-3.5" />
+          ) : (
+            <RingSpinner />
+          )
+        ) : (
+          <PlugIcon className="size-3.5" />
+        )
+      }
+      label={showStop ? stopLabel : props.test.label}
       onClick={() => (testing ? stopTest() : press('test', raw.test?.action))}
+      size="sm"
       type="button"
       variant="outline"
-    >
-      {showStop ? <RingSpinner /> : <PlugIcon aria-hidden="true" />}
-      <span className="@max-[22rem]:sr-only">{showStop ? stopLabel : props.test.label}</span>
-      {showStop ? null : (
-        <span aria-hidden="true" className="inline-flex @max-[28.5rem]:hidden max-[599px]:hidden">
-          <ShortcutKeys
-            className="border-muted-foreground/45 text-muted-foreground"
-            keys={TEST_KEYS}
-            variant="inline"
-          />
-        </span>
-      )}
-    </Button>
+    />
   ) : undefined;
 
   const backAction = raw.back?.action ?? raw.cancel?.action;
   const hasExplicitBack = Boolean(props.back && raw.back?.action);
-  const footerStart = testButton ?? (
-    props.footerNote ? (
-      <span className="min-w-0 truncate text-xs text-muted-foreground">{props.footerNote}</span>
-    ) : undefined
-  );
+  const backButton =
+    hasExplicitBack && props.back ? (
+      <Button
+        className="cursor-pointer"
+        data-footer-action=""
+        disabled={props.back.enabled === false || busy === 'back' || closing}
+        onClick={() => press('back', raw.back?.action)}
+        type="button"
+        variant="outline"
+      >
+        {props.back.label}
+      </Button>
+    ) : backAction && props.cancel ? (
+      <Button
+        className="cursor-pointer"
+        data-footer-action=""
+        disabled={busy === 'cancel' || closing}
+        onClick={() => press('cancel', backAction)}
+        type="button"
+        variant="outline"
+      >
+        {props.cancel.label}
+      </Button>
+    ) : undefined;
+  const footerStart =
+    backButton || testButton || props.footerNote ? (
+      <TooltipProvider disableHoverableContent>
+        <div className="flex min-w-0 items-center gap-2">
+          {backButton}
+          {testButton}
+          {props.footerNote ? (
+            <span className="min-w-0 truncate text-xs text-muted-foreground">
+              {props.footerNote}
+            </span>
+          ) : null}
+        </div>
+      </TooltipProvider>
+    ) : undefined;
   const body = tabs ? (
     <TooltipProvider disableHoverableContent>
       <Tabs onValueChange={chooseTab} value={activeTab}>
@@ -568,37 +629,14 @@ export function ClioDialog({
           if (!next) close();
         }}
         open={shown}
-        secondary={
-          hasExplicitBack && props.back ? (
-            <Button
-              className="cursor-pointer"
-              disabled={props.back.enabled === false || busy === 'back' || closing}
-              onClick={() => press('back', raw.back?.action)}
-              type="button"
-              variant="outline"
-            >
-              {props.back.label}
-            </Button>
-          ) : backAction && props.cancel ? (
-            <Button
-              className="cursor-pointer"
-              disabled={busy === 'cancel' || closing}
-              onClick={() => press('cancel', backAction)}
-              type="button"
-              variant="ghost"
-            >
-              {props.cancel.label}
-            </Button>
-          ) : undefined
-        }
         title={props.title}
       >
         <div className="flex min-h-0 min-w-0 flex-col gap-2 max-[599px]:h-full">
           <div
             className={cn(
-              'clio-scrollbar grid min-h-0 min-w-0 flex-1 content-start gap-3 overflow-y-auto pb-1',
+              'clio-scrollbar grid min-h-0 min-w-0 flex-1 content-start gap-3 overflow-y-auto pb-2',
               props.width === 'wide'
-                ? 'max-h-[min(46rem,calc(100dvh-14rem))] min-[600px]:min-h-[min(32rem,calc(100dvh-14rem))]'
+                ? 'max-h-[min(46rem,calc(100dvh-14rem))]'
                 : 'max-h-[min(36rem,calc(100dvh-14rem))]',
             )}
             data-slot="dialog-body"

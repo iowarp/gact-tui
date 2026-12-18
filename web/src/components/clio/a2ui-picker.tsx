@@ -568,19 +568,19 @@ function PickerTable({
               open={open}
               title={section.group}
             >
-              <div data-slot="picker-table">
+              <div className="min-w-0" data-slot="picker-table">
                 {props.rowActionLabel ? (
-                  <div className="overflow-x-auto rounded-lg border border-border bg-background">
+                  <div className="min-w-0 overflow-x-auto rounded-lg border border-border bg-background">
                     <table className="w-full border-collapse text-left text-sm">
                       <thead>
                         <tr className="border-b border-border bg-muted/40 text-xs font-medium text-muted-foreground">
-                          <th className="px-3 py-2 font-medium">{t`Name`}</th>
+                          <th className="px-2.5 py-2 font-medium">{t`Name`}</th>
                           {columns.map((column) => (
-                            <th className="px-3 py-2 font-medium" key={column.id}>
+                            <th className="px-2.5 py-2 font-medium" key={column.id}>
                               {column.title}
                             </th>
                           ))}
-                          <th className="w-px px-3 py-2 text-right font-medium">
+                          <th className="w-px px-2.5 py-2 text-right font-medium">
                             <span className="sr-only">{t`Action`}</span>
                           </th>
                         </tr>
@@ -597,18 +597,18 @@ function PickerTable({
                               key={item.value}
                               onClick={() => pick(item.value)}
                             >
-                              <td className="px-3 py-2 font-medium text-foreground">
+                              <td className="px-2.5 py-2 font-medium break-words text-foreground">
                                 {item.title}
                               </td>
                               {columns.map((column) => (
                                 <td
-                                  className="px-3 py-2 text-muted-foreground"
+                                  className="px-2.5 py-2 break-words text-muted-foreground"
                                   key={column.id}
                                 >
                                   {item.cells?.[column.id] ?? '—'}
                                 </td>
                               ))}
-                              <td className="px-3 py-2 text-right">
+                              <td className="px-2.5 py-2 text-right">
                                 <Button
                                   className="cursor-pointer whitespace-nowrap"
                                   onClick={(event) => {
