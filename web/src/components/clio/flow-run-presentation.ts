@@ -2,6 +2,7 @@ import {
   operationalRunStateSchema,
   type AgentTaskRecord,
   type FlowCall,
+  type FlowCallTurn,
   type FlowEvent,
   type FlowRun,
   type WorkflowStep,
@@ -67,62 +68,20 @@ function workflowReplacements(events: readonly FlowEvent[] | undefined): Workflo
   return { failedStall, replacedBy, replaces };
 }
 
-/** A run's overall state with its text label: running, completed, or the typed outcome. */
+/** A run's overall state with its text label: straight from `run.status` (`content["status"]`). */
 export function flowRunStatus(
   run: Pick<FlowRun, 'status' | 'outcome'> & {
     calls?: FlowRun['calls'];
     events?: FlowRun['events'];
     view?: FlowRun['view'];
   },
-  rows?: readonly { status: FlowState; muted?: boolean; replacedBy?: string }[],
+  _rows?: readonly { status: FlowState; muted?: boolean; replacedBy?: string }[],
 ): {
   value: ClioStatusValue;
   label: string;
 } {
   if (run.status === 'running') return { value: 'running', label: t`Running` };
-  if (run.status === 'completed') {
-    let tones: FlowTone[];
-    if (rows) {
-      tones = rows
-        .filter((row) => !row.muted && !row.replacedBy)
-        .map((row) => row.status.tone);
-    } else {
-      const { replacedBy } = workflowReplacements(run.events);
-      const replacedInvocations = new Set(
-        (run.view?.steps ?? [])
-          .filter((step) => replacedBy.has(step.id) && step.invocation)
-          .map((step) => step.invocation!),
-      );
-      const isReplacedCall = (invocation: string) => {
-        if (replacedInvocations.has(invocation)) return true;
-        for (const stepId of replacedBy.keys()) {
-          if (invocation.includes(`=step:${stepId}:`) || invocation.includes(`:step:${stepId}:`)) {
-            return true;
-          }
-        }
-        return false;
-      };
-      tones = (run.calls ?? [])
-        .filter((call) => !isReplacedCall(call.invocation))
-        .map((call) => flowCallStatus(call.status, call.outcome).tone);
-    }
-    const partialCount = tones.filter((tone) => tone === 'partial').length;
-    const blockedCount = tones.filter((tone) => tone === 'blocked').length;
-    const failedCount = tones.filter((tone) => tone === 'failed').length;
-    if (tones.length > 0 && failedCount === tones.length) {
-      return { value: 'failed', label: t`Failed` };
-    }
-    if (blockedCount > 0 && partialCount === 0 && failedCount === 0) {
-      return { value: 'waiting_user', label: t`Blocked` };
-    }
-    if (partialCount > 0 && blockedCount === 0 && failedCount === 0) {
-      return { value: 'waiting_user', label: t`Partial` };
-    }
-    if (partialCount > 0 || blockedCount > 0 || failedCount > 0) {
-      return { value: 'waiting_user', label: t`Completed with issues` };
-    }
-    return { value: 'completed', label: t`Completed` };
-  }
+  if (run.status === 'completed') return { value: 'completed', label: t`Completed` };
   if (run.status === 'flow_stall')
     return run.outcome?.stall === 'research_blocked'
       ? { value: 'failed', label: t`Blocked` }
@@ -177,7 +136,7 @@ export function workflowStepStatus(
   skipped = false,
   stall?: string,
 ): FlowState {
-  if (step.status === 'failed' && stall === 'step_timeout') {
+  if (step.status === 'timed_out' || (step.status === 'failed' && stall === 'step_timeout')) {
     return {
       value: 'failed',
       label: t`Timed out`,
@@ -241,7 +200,7 @@ export function workflowStepStatus(
 /** A flow call's task state with its text label; a state this client does not know is spelled out. */
 export function flowCallStatus(status: string, outcome?: string, stall?: string): FlowState {
   const normalizedOutcome = outcome?.trim().toLowerCase();
-  if (status === 'failed' && stall === 'step_timeout') {
+  if (status === 'timed_out' || (status === 'failed' && stall === 'step_timeout')) {
     return {
       value: 'failed',
       label: t`Timed out`,
@@ -426,6 +385,8 @@ export interface FlowStep {
   note?: string;
   /** How many times it ran. */
   attempts: number;
+  /** Ordered follow-up turns sent to the same child conversation (`ctx.follow_up`). */
+  turns?: FlowCallTurn[];
   /** True for an original step that was replaced by an editor's step (drawn muted). */
   muted?: boolean;
   /** Replacement step id when an editor added a step for this failed/timed-out step. */
@@ -493,19 +454,26 @@ export function workflowSteps(run: FlowRun, agentRef: string): FlowStep[] {
       const label = rowLabels[index]!;
       const call = row.invocation ? callsByInvocation.get(row.invocation) : undefined;
       const stall = replacements.failedStall.get(row.id);
-      const replacementId = replacements.replacedBy.get(row.id);
-      const replaces = replacements.replaces.get(row.id);
+      const replacementId = row.replaced_by || replacements.replacedBy.get(row.id);
+      const replacesFromEvent = replacements.replaces.get(row.id);
+      const replaces =
+        replacesFromEvent ??
+        (row.replaces
+          ? { original: row.replaces, editor: row.added_by ?? '' }
+          : undefined);
       const baseStatus = flowCallStatus(row.status, row.outcome ?? call?.outcome, stall);
       const attempts = row.status === 'not_run' ? 0 : 1;
       const stepInput = row.input ?? call?.input;
       const stepOutput = row.output ?? row.answer ?? call?.output ?? call?.answer;
       const childSessionId = row.child_session_id ?? call?.child_session_id ?? undefined;
+      const stepTurns = row.turns?.length ? row.turns : call?.turns?.length ? call.turns : undefined;
       const editorName =
-        replaces && replaces.editor && replaces.editor !== replaces.original
+        (row.added_by && row.added_by !== replaces?.original ? row.added_by : '') ||
+        (replaces && replaces.editor && replaces.editor !== replaces.original
           ? replaces.editor
           : replaces
             ? singleEditor
-            : '';
+            : '');
       return {
         id: row.id,
         label,
@@ -530,6 +498,7 @@ export function workflowSteps(run: FlowRun, agentRef: string): FlowStep[] {
         ...(row.question ? { asked: row.question } : {}),
         ...(limits.get(row.invocation) ? { gatherLimit: limits.get(row.invocation) } : {}),
         attempts,
+        ...(stepTurns ? { turns: stepTurns } : {}),
         ...(replacementId
           ? {
               muted: true,
@@ -565,18 +534,25 @@ export function workflowSteps(run: FlowRun, agentRef: string): FlowStep[] {
   const steps = view.steps.map((step): FlowStep => {
     const call = step.invocation ? callsByInvocation.get(step.invocation) : undefined;
     const stall = replacements.failedStall.get(step.id);
-    const replacementId = replacements.replacedBy.get(step.id);
-    const replaces = replacements.replaces.get(step.id);
+    const replacementId = step.replaced_by || replacements.replacedBy.get(step.id);
+    const replacesFromEvent = replacements.replaces.get(step.id);
+    const replaces =
+      replacesFromEvent ??
+      (step.replaces
+        ? { original: step.replaces, editor: step.added_by ?? '' }
+        : undefined);
     const stepOutput = step.output ?? step.answer ?? call?.output ?? call?.answer;
     const childSessionId = step.child_session_id ?? call?.child_session_id ?? undefined;
-    const attempts = stepAttempts(run, step);
-    const rawAddedBy = addedBy.get(step.id) ?? '';
+    const stepTurns = step.turns?.length ? step.turns : call?.turns?.length ? call.turns : undefined;
+    const attempts = stepTurns && stepTurns.length > 1 ? 1 : stepAttempts(run, step);
+    const rawAddedBy = step.added_by || addedBy.get(step.id) || '';
     const resolvedEditor =
-      replaces && replaces.editor && replaces.editor !== replaces.original
+      (step.added_by && step.added_by !== replaces?.original ? step.added_by : '') ||
+      (replaces && replaces.editor && replaces.editor !== replaces.original
         ? replaces.editor
         : replaces
           ? singleEditor || editOrigin(rawAddedBy)
-          : editOrigin(rawAddedBy);
+          : editOrigin(rawAddedBy));
     return {
       id: step.id,
       target: step.target,
@@ -602,6 +578,7 @@ export function workflowSteps(run: FlowRun, agentRef: string): FlowStep[] {
       ...(addedBy.has(step.id) ? { addedBy: resolvedEditor || t`an editor` } : {}),
       ...(step.description ? { note: step.description } : {}),
       attempts,
+      ...(stepTurns ? { turns: stepTurns } : {}),
       ...(replacementId
         ? {
             muted: true,
@@ -745,6 +722,8 @@ export interface FlowMember {
   together?: string;
   /** How many of those calls the flow let run at once; absent when it set no bound. */
   atOnce?: number;
+  /** Ordered follow-up turns sent to the same child conversation (`ctx.follow_up`). */
+  turns?: FlowCallTurn[];
 }
 
 /** The judge's verdict or the synthesis a finished council or arena returned. */
@@ -893,6 +872,7 @@ export function flowMembers(
       ...(call.child_session_id ? { childSessionId: call.child_session_id } : {}),
       ...(call.input !== undefined ? { input: call.input } : {}),
       ...(memberOutput !== undefined ? { output: memberOutput } : {}),
+      ...(call.turns?.length ? { turns: call.turns } : {}),
       ...(call.together ? { together: call.together } : {}),
       ...(atOnce(run.max_concurrency, call.gather_limit)
         ? { atOnce: atOnce(run.max_concurrency, call.gather_limit) }

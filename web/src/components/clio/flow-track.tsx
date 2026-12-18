@@ -320,10 +320,15 @@ export function FlowTrack({
       {picks.size > 0 ? (
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
           <FlowLegend
-            tones={[
-              ...steps.filter((step) => !step.muted).map((step) => step.status.tone),
-              ...members.map((member) => member.status.tone),
-            ]}
+            tones={
+              railroad
+                ? railroad.marks.filter((mark) => !mark.muted).map((mark) => mark.tone)
+                : [
+                    ...steps.filter((step) => !step.muted).map((step) => step.status.tone),
+                    ...members.map((member) => member.status.tone),
+                    ...(presentation.closing ? [presentation.closing.state.tone] : []),
+                  ]
+            }
           />
           <span className="ml-auto truncate text-[11px]">
             {openInPanelName

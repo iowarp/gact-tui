@@ -205,12 +205,15 @@ export function workflowRailroadExpr(
     const status = step.status.label;
     const runs = step.targetLabel;
     const subtext = flowStepSubtext(step);
+    const turnCount = step.turns && step.turns.length > 1 ? step.turns.length : 0;
     const mark: RailroadMark = {
       tone: step.status.tone,
       title: [
-        step.attempts > 1
-          ? t`${name}: ${status}, ${ph({ attempts: step.attempts })} attempts.`
-          : t`${name}: ${status}.`,
+        turnCount > 1
+          ? t`${name}: ${status}, ${ph({ count: turnCount })} turns.`
+          : step.attempts > 1
+            ? t`${name}: ${status}, ${ph({ attempts: step.attempts })} attempts.`
+            : t`${name}: ${status}.`,
         subtext ? `${subtext}.` : '',
         runs ? t`Runs ${runs}.` : '',
         ...forkSentences(step),
@@ -231,7 +234,7 @@ export function workflowRailroadExpr(
           label: name,
           mark,
         };
-    if (step.attempts > 1) node = { kind: 'repeat', item: node };
+    if (step.attempts > 1 && turnCount <= 1) node = { kind: 'repeat', item: node };
     return step.kind === 'proposal' ? { kind: 'optional', item: node } : node;
   };
   return build(shape);
