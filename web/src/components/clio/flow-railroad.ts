@@ -205,13 +205,18 @@ export function workflowRailroadExpr(
   maxConcurrency = 0,
 ): RailroadExpr {
   const byId = new Map(steps.map((step) => [step.id, step]));
+  const firstStepId = (part: SeriesParallel): string | undefined => {
+    if (part.kind === 'step') return part.id;
+    return part.items[0] ? firstStepId(part.items[0]) : undefined;
+  };
   const build = (part: SeriesParallel): RailroadExpr => {
     if (part.kind === 'seq') return { kind: 'sequence', items: part.items.map(build) };
     if (part.kind === 'par') {
       // The flow's bound covers every branch; a gather's covers the calls it started.
-      const limits = part.items.map((item) =>
-        item.kind === 'step' ? byId.get(item.id)?.gatherLimit : undefined,
-      );
+      const limits = part.items.map((item) => {
+        const id = firstStepId(item);
+        return id ? byId.get(id)?.gatherLimit : undefined;
+      });
       const bound = atOnce(maxConcurrency, ...limits);
       return {
         kind: 'parallel',

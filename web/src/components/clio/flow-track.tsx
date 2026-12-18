@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import type { FlowPresentation } from '@/hooks/use-flow-presentation';
 import { cn } from '@/lib/utils';
 import { FlowDiagram } from './flow-diagram';
-import { layoutParents } from './flow-diagram-source';
+import { layoutParents, seriesParallel, type SeriesParallel } from './flow-diagram-source';
 import { flowPresentationPicks } from './flow-presentation-picks';
 import type { FlowPick } from './flow-railroad';
 import type { FlowQuestion } from './flow-run-edits';
@@ -172,6 +172,25 @@ export function FlowTrack({
 
   const picks = useMemo(() => flowPresentationPicks(flow, presentation), [flow, presentation]);
   const stages = useMemo(() => buildVerticalStages(flow, presentation), [flow, presentation]);
+  const verticalTree = useMemo(() => {
+    if (steps.length === 0) return null;
+    const shape = seriesParallel(steps);
+    if (!shape) return null;
+    const byId = new Map<string, StageItem>();
+    for (const step of steps) {
+      const subtext = flowStepSubtext(step);
+      byId.set(step.id, {
+        key: step.id,
+        label: step.label ?? step.id,
+        tone: step.status.tone,
+        statusLabel: step.status.label,
+        ...(step.muted ? { muted: true } : {}),
+        ...(subtext ? { subtext } : {}),
+        pick: { kind: 'step', step },
+      });
+    }
+    return { shape, byId };
+  }, [steps]);
 
   const pick = selected ? picks.get(selected)?.pick : undefined;
   const selectedName = selected ? picks.get(selected)?.name : undefined;
@@ -224,7 +243,7 @@ export function FlowTrack({
         </div>
       ) : null}
 
-      {stages.length > 0 ? (
+      {verticalTree || stages.length > 0 ? (
         <div
           className={cn(
             'grid min-w-0 gap-0 rounded-lg border border-border/70 bg-background/60 p-3',
@@ -235,47 +254,57 @@ export function FlowTrack({
             if (event.target === event.currentTarget) clearSelection();
           }}
         >
-          {stages.map((stage, stageIndex) => (
-            <div className="grid min-w-0" key={`stage-${stageIndex}`}>
-              {stageIndex > 0 ? (
-                <div aria-hidden="true" className="flex justify-center py-0.5">
-                  <div className="h-3.5 w-px bg-border" />
-                </div>
-              ) : null}
-              {stage.length > 1 ? (
-                <div className="grid min-w-0 gap-1.5 rounded-md border border-dashed border-border/80 bg-muted/20 p-2">
-                  <span className="text-[11px] font-medium text-muted-foreground">
-                    {plural(stage.length, {
-                      one: '# step in parallel',
-                      other: '# in parallel',
-                    })}
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {stage.map((item) => (
+          {verticalTree ? (
+            <VerticalSeriesParallel
+              byId={verticalTree.byId}
+              onSelect={select}
+              openInPanel={openInPanel}
+              part={verticalTree.shape}
+              selected={selected}
+            />
+          ) : (
+            stages.map((stage, stageIndex) => (
+              <div className="grid min-w-0" key={`stage-${stageIndex}`}>
+                {stageIndex > 0 ? (
+                  <div aria-hidden="true" className="flex justify-center py-0.5">
+                    <div className="h-3.5 w-px bg-border" />
+                  </div>
+                ) : null}
+                {stage.length > 1 ? (
+                  <div className="grid min-w-0 gap-1.5 rounded-md border border-dashed border-border/80 bg-muted/20 p-2">
+                    <span className="text-[11px] font-medium text-muted-foreground">
+                      {plural(stage.length, {
+                        one: '# step in parallel',
+                        other: '# in parallel',
+                      })}
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {stage.map((item) => (
+                        <VerticalStageNode
+                          isOpenInPanel={openInPanel === item.key}
+                          isSelected={selected === item.key}
+                          item={item}
+                          key={item.key}
+                          onSelect={select}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex justify-center">
+                    {stage[0] ? (
                       <VerticalStageNode
-                        isOpenInPanel={openInPanel === item.key}
-                        isSelected={selected === item.key}
-                        item={item}
-                        key={item.key}
+                        isOpenInPanel={openInPanel === stage[0].key}
+                        isSelected={selected === stage[0].key}
+                        item={stage[0]}
                         onSelect={select}
                       />
-                    ))}
+                    ) : null}
                   </div>
-                </div>
-              ) : (
-                <div className="flex justify-center">
-                  {stage[0] ? (
-                    <VerticalStageNode
-                      isOpenInPanel={openInPanel === stage[0].key}
-                      isSelected={selected === stage[0].key}
-                      item={stage[0]}
-                      onSelect={select}
-                    />
-                  ) : null}
-                </div>
-              )}
-            </div>
-          ))}
+                )}
+              </div>
+            ))
+          )}
         </div>
       ) : null}
 
@@ -372,6 +401,111 @@ export function FlowTrack({
   );
 }
 
+function VerticalSeriesParallel({
+  part,
+  byId,
+  selected,
+  openInPanel,
+  onSelect,
+}: {
+  part: SeriesParallel;
+  byId: ReadonlyMap<string, StageItem>;
+  selected?: string;
+  openInPanel?: string;
+  onSelect: (key: string) => void;
+}) {
+  if (part.kind === 'step') {
+    const item = byId.get(part.id);
+    if (!item) return null;
+    return (
+      <div className="flex min-w-0 w-full justify-center">
+        <VerticalStageNode
+          isOpenInPanel={openInPanel === item.key}
+          isSelected={selected === item.key}
+          item={item}
+          onSelect={onSelect}
+        />
+      </div>
+    );
+  }
+
+  if (part.kind === 'seq') {
+    return (
+      <div className="grid min-w-0">
+        {part.items.map((child, index) => (
+          <div className="grid min-w-0" key={`seq-${index}`}>
+            {index > 0 ? (
+              <div aria-hidden="true" className="flex justify-center py-0.5">
+                <div className="h-3.5 w-px bg-border" />
+              </div>
+            ) : null}
+            <VerticalSeriesParallel
+              byId={byId}
+              onSelect={onSelect}
+              openInPanel={openInPanel}
+              part={child}
+              selected={selected}
+            />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  const hasMultiStepLane = part.items.some((branch) => branch.kind !== 'step');
+  return (
+    <div className="grid min-w-0 gap-1.5 rounded-md border border-dashed border-border/80 bg-muted/20 p-2">
+      <span className="text-[11px] font-medium text-muted-foreground">
+        {plural(part.items.length, {
+          one: '# step in parallel',
+          other: '# in parallel',
+        })}
+      </span>
+      {hasMultiStepLane ? (
+        <div
+          className={cn(
+            'grid min-w-0 gap-2',
+            part.items.length === 2 ? 'grid-cols-2' : 'grid-cols-1',
+          )}
+        >
+          {part.items.map((branch, index) => (
+            <div
+              className="grid min-w-0 content-start rounded-md border border-border/60 bg-background/50 p-1.5"
+              data-slot="flow-vertical-lane"
+              key={`lane-${index}`}
+            >
+              <VerticalSeriesParallel
+                byId={byId}
+                onSelect={onSelect}
+                openInPanel={openInPanel}
+                part={branch}
+                selected={selected}
+              />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-1.5">
+          {part.items.map((branch, index) => {
+            if (branch.kind !== 'step') return null;
+            const item = byId.get(branch.id);
+            if (!item) return null;
+            return (
+              <VerticalStageNode
+                isOpenInPanel={openInPanel === item.key}
+                isSelected={selected === item.key}
+                item={item}
+                key={`${item.key}-${index}`}
+                onSelect={onSelect}
+              />
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function VerticalStageNode({
   item,
   isSelected,
@@ -387,7 +521,7 @@ function VerticalStageNode({
     <button
       aria-pressed={isSelected}
       className={cn(
-        'inline-flex max-w-full cursor-pointer flex-col items-center gap-0.5 rounded-2xl border px-3 py-1 text-center text-xs font-medium transition-colors hover:brightness-105 focus-visible:outline-2 focus-visible:outline-ring',
+        'inline-flex min-w-0 max-w-full cursor-pointer flex-col items-center gap-0.5 rounded-xl border px-2.5 py-1 text-center text-xs font-medium leading-snug transition-colors hover:brightness-105 focus-visible:outline-2 focus-visible:outline-ring',
         item.muted
           ? 'border-dashed border-border/80 bg-muted/45 text-muted-foreground opacity-80'
           : VERTICAL_NODE_TONE[item.tone],
@@ -404,9 +538,9 @@ function VerticalStageNode({
       onClick={() => onSelect(item.key)}
       type="button"
     >
-      <span className="max-w-full truncate">{item.label}</span>
+      <span className="max-w-full break-words">{item.label}</span>
       {item.subtext ? (
-        <span className="max-w-full truncate text-[10px] font-normal text-muted-foreground">
+        <span className="max-w-full break-words text-[10px] font-normal text-muted-foreground">
           {item.subtext}
         </span>
       ) : null}

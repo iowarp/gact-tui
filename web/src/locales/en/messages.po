@@ -812,6 +812,7 @@ msgstr "{0, plural, one {# selected workflow step} other {# selected workflow st
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# selected} other {# selected}}"
 
+#. placeholder {0}: part.items.length
 #. placeholder {0}: stage.length
 #: src/components/clio/flow-track.tsx
 msgid "{0, plural, one {# step in parallel} other {# in parallel}}"
@@ -915,9 +916,9 @@ msgstr "{0, plural, one {# triangle} other {# triangles}}"
 msgid "{0, plural, one {# turn, no cost recorded} other {# turns, no cost recorded}}"
 msgstr "{0, plural, one {# turn, no cost recorded} other {# turns, no cost recorded}}"
 
-#. placeholder {0}: member.turns!.length
+#. placeholder {0}: ordered.length
 #. placeholder {0}: spend.turns
-#. placeholder {0}: step.turns!.length
+#. placeholder {0}: total.turns
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/settings-usage.tsx
 msgid "{0, plural, one {# turn} other {# turns}}"
