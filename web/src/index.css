@@ -1595,8 +1595,37 @@ html[data-clio-motion='reduced'] *::after {
   --pele-font: var(--font-sans);
   --pele-font-mono: var(--font-sans);
 }
+/* Define Pele's internal custom properties via stylesheet rather than the SVG's
+   inline style attribute, which Tauri Desktop's nonce-based style-src CSP strips. */
 .clio-flow-diagram svg {
   display: block;
+  max-width: none;
+  height: auto;
+  --_bg: var(--pele-bg);
+  --_fg: var(--pele-fg);
+  --_m: var(--pele-muted);
+  --_l: var(--pele-line);
+  --_s: var(--pele-surface);
+  --_a: var(--pele-surface-alt);
+  --_b: var(--pele-border);
+  --_c: var(--pele-accent);
+  --_hw: 600;
+  --_fm: var(--pele-font-mono);
+  color: var(--pele-fg);
+  fill: var(--pele-fg);
+  font-family: var(--pele-font);
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-transform: none;
+  direction: ltr;
+}
+.clio-flow-diagram .pele-edge,
+.clio-flow-diagram .pele-track {
+  stroke: var(--pele-line);
+  stroke-width: 1.4px;
+}
+.clio-flow-diagram .pele-marker {
+  fill: var(--pele-line);
 }
 .clio-flow-diagram .pele-node > :is(rect, polygon, path, ellipse, circle) {
   fill: var(--card);
@@ -1651,9 +1680,28 @@ html[data-clio-motion='reduced'] *::after {
   fill: var(--muted-foreground);
 }
 .clio-flow-diagram .st-failed > :is(rect, polygon, path) {
-  fill: color-mix(in oklab, var(--destructive) 10%, var(--card));
+  fill: var(--status-refuted);
   stroke: var(--destructive);
   stroke-width: 1.75px;
+}
+.clio-flow-diagram .st-failed text {
+  fill: var(--status-refuted-foreground);
+}
+.clio-flow-diagram .pele-node.is-muted > :is(rect, polygon, path) {
+  fill: var(--status-superseded);
+  stroke: var(--status-superseded-foreground);
+  stroke-width: 1.25px;
+  stroke-dasharray: 4 3;
+  opacity: 0.78;
+}
+.clio-flow-diagram .pele-node.is-muted text {
+  fill: var(--status-superseded-foreground);
+}
+.clio-flow-diagram .clio-flow-subtext {
+  fill: var(--muted-foreground);
+  font-family: var(--pele-font);
+  font-size: 0.625rem;
+  pointer-events: none;
 }
 .clio-flow-diagram .st-running text {
   fill: var(--status-running-foreground);
@@ -1702,7 +1750,9 @@ html[data-clio-motion='reduced'] *::after {
 .clio-flow-diagram .clio-flow-box-label > text {
   fill: var(--foreground);
   font-family: var(--pele-font);
+  font-size: 11px;
   font-weight: 600;
+  text-anchor: start;
   dominant-baseline: central;
 }
 .clio-flow-diagram .clio-flow-box[data-tone='done'],
@@ -1730,8 +1780,8 @@ html[data-clio-motion='reduced'] *::after {
   cursor: pointer;
   outline: none;
 }
-.clio-flow-diagram .clio-flow-box-label:is(.is-selected, :focus-visible) > rect {
-  stroke: var(--foreground);
+.clio-flow-diagram .clio-flow-box-label:is(.is-selected, .is-open-in-panel, :focus-visible) > rect {
+  stroke: var(--primary);
   stroke-width: 2.5px;
 }
 .clio-flow-diagram.is-selectable .pele-node[data-key] {
@@ -1740,6 +1790,10 @@ html[data-clio-motion='reduced'] *::after {
 }
 .clio-flow-diagram.is-selectable .pele-node[data-key]:hover > :is(rect, polygon, path) {
   fill: color-mix(in oklab, var(--foreground) 8%, var(--card));
+}
+.clio-flow-diagram .pele-node.is-open-in-panel > :is(rect, polygon, path) {
+  stroke: var(--primary);
+  stroke-width: 2.5px;
 }
 .clio-flow-diagram .pele-node.is-selected > :is(rect, polygon, path),
 .clio-flow-diagram .pele-node[data-key]:focus-visible > :is(rect, polygon, path) {

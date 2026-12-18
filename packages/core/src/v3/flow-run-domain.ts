@@ -19,7 +19,6 @@ export const workflowStepStatusValues = [
   'completed',
   'failed',
   'cancelled',
-  'repaired',
 ] as const;
 
 export const workflowStepSchema = z
@@ -27,10 +26,13 @@ export const workflowStepSchema = z
     id: z.string(),
     target: z.string().default(''),
     input: z.unknown().optional(),
+    output: z.unknown().optional(),
+    answer: z.string().optional(),
     after: strings,
     description: z.string().nullish(),
     status: forwardCompatibleEnum(workflowStepStatusValues).default('pending'),
     handle: z.string().nullish(),
+    child_session_id: z.string().nullish(),
     invocation: z.string().nullish(),
     task_status: z.string().nullish(),
   })
@@ -67,22 +69,28 @@ export const workflowViewSchema = z
 
 export type WorkflowView = z.infer<typeof workflowViewSchema>;
 
-export const flowCallSchema = z.object({
-  invocation: z.string(),
-  kind: z.string().default(''),
-  target: z.string().default(''),
-  label: z.string().optional(),
-  title: z.string().optional(),
-  handle: z.string().default(''),
-  status: z.string().default(''),
-  outcome: z.string().optional(),
-  /** Calls started together (one gather) share the first one's invocation; empty alone. */
-  together: z.string().default(''),
-  /** That gather's own bound on how many of its calls run at once; 0 for none. */
-  gather_limit: z.number().int().nonnegative().default(0),
-  recovered: z.boolean().optional(),
-  returned_after_stop: z.boolean().optional(),
-});
+export const flowCallSchema = z
+  .object({
+    invocation: z.string(),
+    kind: z.string().default(''),
+    target: z.string().default(''),
+    label: z.string().optional(),
+    title: z.string().optional(),
+    handle: z.string().default(''),
+    child_session_id: z.string().nullish(),
+    status: z.string().default(''),
+    outcome: z.string().optional(),
+    input: z.unknown().optional(),
+    output: z.unknown().optional(),
+    answer: z.string().optional(),
+    /** Calls started together (one gather) share the first one's invocation; empty alone. */
+    together: z.string().default(''),
+    /** That gather's own bound on how many of its calls run at once; 0 for none. */
+    gather_limit: z.number().int().nonnegative().default(0),
+    recovered: z.boolean().optional(),
+    returned_after_stop: z.boolean().optional(),
+  })
+  .passthrough();
 
 export type FlowCall = z.infer<typeof flowCallSchema>;
 
@@ -132,7 +140,13 @@ export const flowOutcomeSchema = z
 export type FlowOutcome = z.infer<typeof flowOutcomeSchema>;
 
 export const flowEventSchema = z
-  .object({ event: z.string(), step: z.string().nullish() })
+  .object({
+    event: z.string(),
+    step: z.string().nullish(),
+    stall: z.string().nullish(),
+    by: z.string().nullish(),
+    repairing: z.string().nullish(),
+  })
   .passthrough();
 
 export type FlowEvent = z.infer<typeof flowEventSchema>;
@@ -166,22 +180,31 @@ export const flowRunSchema = z.object({
       }),
     )
     .optional(),
+  /** Raw input supplied when starting the flow run, when recorded by the backend. */
+  input: z.unknown().optional(),
   /** Recorded execution stages, including the stopping point and work that did not run. */
   execution: z
     .array(
-      z.object({
-        id: z.string(),
-        label: z.string(),
-        status: z.string(),
-        after: strings,
-        kind: z.string().default('action'),
-        target: z.string().default(''),
-        handle: z.string().default(''),
-        invocation: z.string().default(''),
-        detail: z.string().default(''),
-        /** The question the flow gave this child (a research direction), when it has one. */
-        question: z.string().default(''),
-      }),
+      z
+        .object({
+          id: z.string(),
+          label: z.string(),
+          status: z.string(),
+          outcome: z.string().optional(),
+          after: strings,
+          kind: z.string().default('action'),
+          target: z.string().default(''),
+          handle: z.string().default(''),
+          child_session_id: z.string().nullish(),
+          invocation: z.string().default(''),
+          detail: z.string().default(''),
+          /** The question the flow gave this child (a research direction), when it has one. */
+          question: z.string().default(''),
+          input: z.unknown().optional(),
+          output: z.unknown().optional(),
+          answer: z.string().optional(),
+        })
+        .passthrough(),
     )
     .optional(),
   questions: z

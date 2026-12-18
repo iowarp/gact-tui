@@ -22,7 +22,7 @@ const TONE_WORDS: readonly (readonly [FlowTone, string])[] = [
   ['running', t({ message: 'running', context: 'flow step state' })],
   ['partial', t({ message: 'partial', context: 'flow step state' })],
   ['blocked', t({ message: 'blocked', context: 'flow step state' })],
-  ['failed', t`stopped or rejected`],
+  ['failed', t({ message: 'failed', context: 'flow step state' })],
   ['waiting', t({ message: 'waiting', context: 'flow step state' })],
   ['proposed', t({ message: 'awaiting approval', context: 'flow step state' })],
   ['cancelled', t`did not run or cancelled`],

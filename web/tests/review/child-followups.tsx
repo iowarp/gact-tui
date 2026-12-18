@@ -6,8 +6,7 @@ import '../../src/index.css';
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';
 import { RepositoryOverrideProvider } from '../../src/providers/repository-override';
 import { createRepository } from '../../src/lib/connection';
-import { ClioChildSessionFooter } from '../../src/components/clio/child-session-footer';
-import { ChildConversationFollowup } from '../../src/components/clio/child-conversation-followup';
+import { ChildSessionComposer } from '../../src/components/clio/child-session-composer';
 import { Button } from '../../src/components/ui/button';
 
 // Manual browser review intercepts these HTTP requests. No model/service is started.
@@ -60,21 +59,30 @@ function Review() {
         </div>
         <div className="pointer-events-none absolute inset-0 flex min-h-0 flex-col justify-end">
           {view === 'central' ? (
-            <ClioChildSessionFooter
-              session={session}
-              parentTitle="Measurement review"
-              state={state}
+            <ChildSessionComposer
               onHeightChange={setHeight}
-              onReturnToParent={() => setReturned(true)}
+              parentSessionId={session.parent_session_id}
+              returnToParent={{
+                parentTitle: 'Measurement review',
+                onReturn: () => setReturned(true),
+              }}
+              sessionId={session.id}
+              state={state}
+              variant="docked"
+              workspaceId={session.workspace_id}
             />
           ) : (
             <aside className="pointer-events-auto ml-auto w-full max-w-md border-l bg-card">
               <h2 className="border-t p-3 text-sm font-medium">Child conversation side panel</h2>
-              <ChildConversationFollowup
-                sessionId={session.id}
-                parentSessionId={session.parent_session_id}
-                workspaceId={session.workspace_id}
-              />
+              <div className="border-t p-3">
+                <ChildSessionComposer
+                  parentSessionId={session.parent_session_id}
+                  sessionId={session.id}
+                  state={state}
+                  variant="welcome"
+                  workspaceId={session.workspace_id}
+                />
+              </div>
             </aside>
           )}
         </div>

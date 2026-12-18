@@ -130,16 +130,11 @@ function EditRow({
         : after
           ? t`${step} after ${after}`
           : step;
-  const repair = edit.by.startsWith('repair:');
   const by = !edit.by
     ? ''
     : cancelled
-      ? repair
-        ? t`asked by ${origin} (a repair)`
-        : t`asked by ${origin}`
-      : repair
-        ? t`proposed by ${origin} (a repair)`
-        : t`proposed by ${origin}`;
+      ? t`asked by ${origin}`
+      : t`proposed by ${origin}`;
   return (
     <li className="grid min-w-0 gap-0.5">
       <p className="flex min-w-0 flex-wrap items-baseline gap-x-2">
