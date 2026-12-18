@@ -24595,6 +24595,10 @@ msgstr "Lines follow SPOTTER's text map: each line of a message as it was writte
 msgid "Link"
 msgstr "Link"
 
+#: src/components/clio/source-provider-info.tsx
+msgid "Link a public or private bucket on Amazon S3 or an S3-compatible store. Objects are read on demand by prefix without downloading the whole bucket."
+msgstr "Link a public or private bucket on Amazon S3 or an S3-compatible store. Objects are read on demand by prefix without downloading the whole bucket."
+
 #: src/components/clio/share-session-dialog.tsx
 msgid "Link expires"
 msgstr "Link expires"
@@ -34672,6 +34676,10 @@ msgstr "Public"
 #: src/components/clio/connected-source-picker.tsx
 msgid "Public or private repository folder"
 msgstr "Public or private repository folder"
+
+#: src/components/clio/connected-source-picker.tsx
+msgid "Public or private S3 bucket"
+msgstr "Public or private S3 bucket"
 
 #: src/components/clio/connected-source-form.tsx
 msgid "Public repositories don't need sign-in."

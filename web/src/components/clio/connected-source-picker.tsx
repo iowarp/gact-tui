@@ -30,7 +30,6 @@ import { connectedSourceErrorMessage } from './connected-source-error';
 import { linkAccessNames, sourceStatus } from './connected-source-labels';
 import { ConnectedSourceDetail } from './connected-source-detail';
 import { SourceProviderLogo } from './source-provider-logo';
-import { SOURCE_WORDMARK_WIDTH, sourceProviderUsesWordmark } from './source-provider-wordmark';
 import { SourceProviderInfo } from './source-provider-info';
 import type { ObsidianChoice } from './obsidian-source-form';
 import type { SourceChoiceId } from './source-form-parts';
@@ -472,11 +471,6 @@ export function ConnectedSourceContents({
     );
   // Section labels are the spec's `.zg`: 11px, semibold, muted.
   const sectionLabel = 'text-caption font-semibold text-muted-foreground';
-  const providerIconWidth = providers.data?.providers.some((row) =>
-    sourceProviderUsesWordmark(row.id),
-  )
-    ? SOURCE_WORDMARK_WIDTH
-    : undefined;
   return (
     <div className="space-y-4">
       <div className="flex min-h-[26px] items-center gap-1.5 text-meta text-muted-foreground">
@@ -548,8 +542,8 @@ export function ConnectedSourceContents({
                   key={row.id}
                   className="border-b-0"
                   wrapMeta
-                  icon={<SourceProviderLogo provider={row.id} size="icon" />}
-                  iconWidth={providerIconWidth}
+                  icon={<SourceProviderLogo provider={row.id} size="md" />}
+                  iconWidth={24}
                   title={
                     <span className="flex min-w-0 items-center gap-1.5">
                       <span className="truncate">
@@ -577,6 +571,8 @@ export function ConnectedSourceContents({
                       )
                     ) : row.id === 'github' ? (
                       t`Public or private repository folder`
+                    ) : row.id === 's3' ? (
+                      t`Public or private S3 bucket`
                     ) : (
                       t`Saved or new SSH host`
                     )
@@ -606,7 +602,7 @@ export function ConnectedSourceContents({
                           onClick={() => setAccountLogin(row)}
                         />
                       )
-                    ) : undefined
+                    ) : null
                   }
                   slotWidth={76}
                   slot={
