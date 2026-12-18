@@ -239,11 +239,9 @@ msgid "{0, plural, one {# agent strand} other {# agent strands}}"
 msgstr "{0, plural, one {# νήμα πράκτορα} other {# νήματα πρακτόρων}}"
 
 #. placeholder {0}: group.agentCount
-#. placeholder {0}: stats.agents
 #. placeholder {0}: summary.agents.length
 #: src/components/clio/marketplace-manager.tsx
 #: src/components/clio/science-log-explore.tsx
-#: src/components/clio/science-log-filter-bar.tsx
 msgid "{0, plural, one {# agent} other {# agents}}"
 msgstr "{0, plural, one {# πράκτορας} other {# πράκτορες}}"
 
@@ -256,11 +254,6 @@ msgstr "{0, plural, one {# ανάθεση} other {# αναθέσεις}}"
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# background task} other {# background tasks}}"
 msgstr "{0, plural, one {# εργασία παρασκηνίου} other {# εργασίες παρασκηνίου}}"
-
-#. placeholder {0}: branches.size
-#: src/components/clio/study-graph-model.ts
-msgid "{0, plural, one {# branch} other {# branches}}"
-msgstr "{0, plural, one {# κλάδος} other {# κλάδοι}}"
 
 #. placeholder {0}: capture.bytes_received
 #: src/components/clio/ndp-capture-result.tsx
@@ -290,6 +283,11 @@ msgstr "{0, plural, one {Βρέθηκε # υποψήφιο γεγονός. Η δ
 msgid "{0, plural, one {# candidate fact} other {# candidate facts}}"
 msgstr "{0, plural, one {# υποψήφιο γεγονός} other {# υποψήφια γεγονότα}}"
 
+#. placeholder {0}: layout.cards.length
+#: src/components/clio/science-map.tsx
+msgid "{0, plural, one {# card} other {# cards}}"
+msgstr ""
+
 #. placeholder {0}: categoryColors.size
 #: src/components/clio/map-legend.tsx
 msgid "{0, plural, one {# category on the map. Colours repeat; filter to compare them.} other {# categories on the map. Colours repeat; filter to compare them.}}"
@@ -314,11 +312,6 @@ msgstr "{0, plural, one {αναφέρθηκε # φορά} other {αναφέρθ�
 #: src/components/clio/comments/comment-session.tsx
 msgid "{0, plural, one {# comment sent to the agent.} other {# comments sent to the agent.}}"
 msgstr "{0, plural, one {# σχόλιο στάλθηκε στον πράκτορα.} other {# σχόλια στάλθηκαν στον πράκτορα.}}"
-
-#. placeholder {0}: stats.conclusions
-#: src/components/clio/science-log-filter-bar.tsx
-msgid "{0, plural, one {# conclusion} other {# conclusions}}"
-msgstr "{0, plural, one {# συμπέρασμα} other {# συμπεράσματα}}"
 
 #. placeholder {0}: accounts.length
 #: src/components/clio/infrastructure-overview-sections.tsx
@@ -358,11 +351,9 @@ msgstr "{0, plural, one {# επεξεργασία} other {# επεξεργασί
 msgid "{0, plural, one {# element} other {# elements}}"
 msgstr "{0, plural, one {# στοιχείο} other {# στοιχεία}}"
 
-#. placeholder {0}: activeThreadIds.size
 #. placeholder {0}: filteredEntries.length
 #. placeholder {0}: group.entries.length
 #: src/components/clio/science-log-explore.tsx
-#: src/components/clio/science-log-tab.tsx
 msgid "{0, plural, one {# entry} other {# entries}}"
 msgstr "{0, plural, one {# καταχώριση} other {# καταχωρίσεις}}"
 
@@ -370,13 +361,6 @@ msgstr "{0, plural, one {# καταχώριση} other {# καταχωρίσει
 #: src/components/clio/observability-activity.tsx
 msgid "{0, plural, one {# event} other {# events}}"
 msgstr "{0, plural, one {# συμβάν} other {# συμβάντα}}"
-
-#. placeholder {0}: experiments.length
-#. placeholder {0}: stats.experiments
-#: src/components/clio/science-log-filter-bar.tsx
-#: src/components/clio/science-log-views.tsx
-msgid "{0, plural, one {# experiment} other {# experiments}}"
-msgstr "{0, plural, one {# πείραμα} other {# πειράματα}}"
 
 #. placeholder {0}: runtime.degradations.length
 #: src/components/clio/settings-connection.tsx
@@ -446,11 +430,6 @@ msgstr "{0, plural, one {# βοηθός εργάζεται} other {# βοηθο�
 #: src/components/clio/settings-schema-copy.ts
 msgid "{0, plural, one {# hour} other {# hours}}"
 msgstr "{0, plural, one {# ώρα} other {# ώρες}}"
-
-#. placeholder {0}: stats.hypotheses
-#: src/components/clio/science-log-filter-bar.tsx
-msgid "{0, plural, one {# hypothesis} other {# hypotheses}}"
-msgstr "{0, plural, one {# υπόθεση} other {# υποθέσεις}}"
 
 #. placeholder {0}: images.length
 #. placeholder {0}: reading.images.length
@@ -575,12 +554,8 @@ msgid "{0, plural, one {# note} other {# notes}}"
 msgstr "{0, plural, one {# σημείωση} other {# σημειώσεις}}"
 
 #. placeholder {0}: childNodes.length
-#. placeholder {0}: expObs.length
-#. placeholder {0}: ids.length
-#: src/components/clio/science-log-filter-bar.tsx
+#. placeholder {0}: members.length
 #: src/components/clio/science-log-model.ts
-#: src/components/clio/science-log-views.tsx
-#: src/components/clio/study-graph-model.ts
 msgid "{0, plural, one {# observation} other {# observations}}"
 msgstr "{0, plural, one {# παρατήρηση} other {# παρατηρήσεις}}"
 
@@ -598,6 +573,11 @@ msgstr "{0, plural, one {# παλαιότερη μνήμη ξεπερνά το �
 #: src/components/clio/memory-documents.tsx
 msgid "{0, plural, one {# omitted} other {# omitted}}"
 msgstr "{0, plural, one {# παραλείφθηκε} other {# παραλείφθηκαν}}"
+
+#. placeholder {0}: facts.openConflicts
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "{0, plural, one {# open conflict} other {# open conflicts}}"
+msgstr ""
 
 #. placeholder {0}: parseIntCount(otherVersions[1]!)
 #: src/components/clio/tool-operation.ts
@@ -761,8 +741,11 @@ msgstr "{0, plural, one {# κίνδυνος} other {# κίνδυνοι}}"
 msgid "{0, plural, one {# row} other {# rows}}"
 msgstr "{0, plural, one {# γραμμή} other {# γραμμές}}"
 
+#. placeholder {0}: check.runs
 #. placeholder {0}: filteredRows.length
+#. placeholder {0}: idea.runs.length
 #: src/components/clio/runs-explorer.tsx
+#: src/components/clio/science-findings.tsx
 msgid "{0, plural, one {# run} other {# runs}}"
 msgstr "{0, plural, one {# εκτέλεση} other {# εκτελέσεις}}"
 
@@ -1025,6 +1008,13 @@ msgstr "{0, plural, one {Κλήθηκε # φορά} other {Κλήθηκε # φο
 msgid "{0, plural, one {Clear the measurement} other {Clear all # measurements}}"
 msgstr "{0, plural, one {Διαγραφή της μέτρησης} other {Διαγραφή και των # μετρήσεων}}"
 
+#. placeholder {0}: ideaNumbers.length
+#. placeholder {1}: ideaNumbers.join(', ')
+#. placeholder {2}: ideaNumbers.join(', ')
+#: src/components/clio/science-study-view.ts
+msgid "{0, plural, one {Combines idea {1}} other {Combines ideas {2}}}"
+msgstr ""
+
 #. placeholder {0}: comparison.ahead
 #: src/lib/source-build.ts
 msgid "{0, plural, one {commit {short}, # commit ahead of {branch}} other {commit {short}, # commits ahead of {branch}}}"
@@ -1190,6 +1180,11 @@ msgstr "{0, plural, one {Σε εκτέλεση, με # μοντέλο.} other {�
 msgid "{0, plural, one {Same scale as the linked view} other {Same scale as # linked views}}"
 msgstr "{0, plural, one {Ίδια κλίμακα με τη συνδεδεμένη προβολή} other {Ίδια κλίμακα με # συνδεδεμένες προβολές}}"
 
+#. placeholder {0}: check.runs
+#: src/components/clio/science-findings.tsx
+msgid "{0, plural, one {See the run} other {See the # runs}}"
+msgstr ""
+
 #. placeholder {0}: sharedPackages.length
 #: src/components/clio/agent-packages.tsx
 msgid "{0, plural, one {Shared packages (#)} other {Shared packages (#)}}"
@@ -1265,6 +1260,11 @@ msgstr "{0, plural, one {η τρέχουσα φιλτραρισμένη προβ
 msgid "{0, plural, one {The workflow's # step in order: {steps}} other {The workflow's # steps in order: {steps}}}"
 msgstr "{0, plural, one {Το # βήμα της ροής εργασιών με τη σειρά: {steps}} other {Τα # βήματα της ροής εργασιών με τη σειρά: {steps}}}"
 
+#. placeholder {0}: check.runs
+#: src/components/clio/science-findings.tsx
+msgid "{0, plural, one {This check already has # run on record.} other {This check already has # runs on record.}}"
+msgstr ""
+
 #. placeholder {0}: tools.length
 #: src/components/clio/plugin-removal-cascade.tsx
 msgid "{0, plural, one {This tool is no longer available:} other {These # tools are no longer available:}}"
@@ -1311,6 +1311,12 @@ msgstr "{0} ακόμη: {1}"
 msgid "{0} omitted"
 msgstr "{0} παραλείπονται"
 
+#. placeholder {0}: check.passes
+#. placeholder {1}: check.failures
+#: src/components/clio/science-study-view.ts
+msgid "{0} passed, {1} failed"
+msgstr ""
+
 #. placeholder {0}: item.name
 #: src/components/clio/agent-needs-response.tsx
 msgid "{0} settings"
@@ -1320,6 +1326,23 @@ msgstr "Ρυθμίσεις {0}"
 #: src/components/clio/browser-surface.tsx
 msgid "{0} sign-in code"
 msgstr "Κωδικός σύνδεσης {0}"
+
+#. placeholder {0}: text(artifact['artifact'])
+#. placeholder {1}: versions.length
+#: src/components/clio/science-study-view.ts
+msgid "{0} was used in {1} versions: {named}"
+msgstr ""
+
+#. placeholder {0}: stopTitle(stop)
+#: src/components/clio/science-checks-grid.tsx
+msgid "{0}, answered by {who}"
+msgstr ""
+
+#. placeholder {0}: stopTitle(stop)
+#. placeholder {1}: stopReasonText(stop)
+#: src/components/clio/science-checks-grid.tsx
+msgid "{0}: {1}"
+msgstr ""
 
 #. placeholder {0}: current.status.word
 #: src/components/clio/machines/machine-picker.tsx
@@ -1933,10 +1956,6 @@ msgstr "Προτροπή συστήματος {agentName}"
 msgid "{agentName}, applies to every conversation on this agent"
 msgstr "{agentName}, ισχύει για κάθε συνομιλία σε αυτόν τον πράκτορα"
 
-#: src/components/clio/science-log-views.tsx
-msgid "{agents, plural, one {# agent} other {# agents}}"
-msgstr "{agents, plural, one {# πράκτορας} other {# πράκτορες}}"
-
 #: src/components/clio/fleet-usage.tsx
 #: src/lib/fleet-usage.ts
 msgid "{amount} left"
@@ -2036,6 +2055,10 @@ msgstr "{changes, plural, one {# αλλαγή} other {# αλλαγές}}"
 msgid "{changes, plural, one {Published # change to {repository}.} other {Published # changes to {repository}.}}"
 msgstr "{changes, plural, one {Δημοσιεύτηκε # αλλαγή στο αποθετήριο {repository}.} other {Δημοσιεύτηκαν # αλλαγές στο αποθετήριο {repository}.}}"
 
+#: src/components/clio/science-findings.tsx
+msgid "{cites, plural, one {cites # entry} other {cites # entries}}"
+msgstr ""
+
 #: src/lib/job-charge.ts
 msgid "{claimed} of {total}"
 msgstr "{claimed} από {total}"
@@ -2088,6 +2111,10 @@ msgstr "{completed} από {total} έτοιμα"
 #: src/components/clio/managed-packages-progress.tsx
 msgid "{completed} of {total} ready, {elapsed} so far"
 msgstr "{completed} από {total} έτοιμα, {elapsed} μέχρι τώρα"
+
+#: src/components/clio/science-study-view.ts
+msgid "{conflicts, plural, one {# open conflict touches what this cites} other {# open conflicts touch what this cites}}"
+msgstr ""
 
 #: src/components/clio/conversation-fork-checkpoint.tsx
 msgid "{copied} Files remain shared."
@@ -2604,13 +2631,13 @@ msgstr "{count} ακόμη: {tabs}"
 msgid "{count} more: {tags}"
 msgstr "{count} ακόμη: {tags}"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "{count} not checked"
+msgstr ""
+
 #: src/components/clio/offer-list-dialog.tsx
 msgid "{count} of {total} brought in"
 msgstr "{count} από {total} συμπεριλαμβάνονται"
-
-#: src/components/clio/science-log-filter-bar.tsx
-msgid "{count} open"
-msgstr "{count} ανοιχτές"
 
 #: src/components/clio/a2ui-profile-stack.tsx
 msgid "{count} profiles of {variable} against {vertical}, {excluded} excluded"
@@ -2623,10 +2650,6 @@ msgstr "{count} προφίλ, {excluded} εξαιρέθηκαν"
 #: src/components/clio/settings-hub-admin.tsx
 msgid "{count} received"
 msgstr "{count} ελήφθησαν"
-
-#: src/components/clio/science-log-filter-bar.tsx
-msgid "{count} refuted"
-msgstr "{count} διαψευσμένες"
 
 #: src/components/clio/memory-creation-log.tsx
 msgid "{count} rejected"
@@ -2641,17 +2664,9 @@ msgstr "{count} επιλεγμένα"
 msgid "{count} settings locked for people"
 msgstr "{count} ρυθμίσεις κλειδωμένες για τα μέλη"
 
-#: src/components/clio/science-log-filter-bar.tsx
-msgid "{count} supported"
-msgstr "{count} επιβεβαιωμένες"
-
 #: src/components/clio/marketplace-manager.tsx
 msgid "{count} waiting for trust"
 msgstr "{count} σε αναμονή εμπιστοσύνης"
-
-#: src/components/clio/science-log-filter-bar.tsx
-msgid "{count} with no active run"
-msgstr "{count} χωρίς ενεργή εκτέλεση"
 
 #: src/components/clio/nested-tool-calls.tsx
 msgid "{count}, {detail}"
@@ -2803,6 +2818,10 @@ msgstr "{elapsed} από {limit}"
 msgid "{elapsed} so far"
 msgstr "{elapsed} μέχρι τώρα"
 
+#: src/components/clio/science-study-view.ts
+msgid "{elsewhere, plural, one {# run of a target failed under another idea} other {# runs of a target failed under other ideas}}"
+msgstr ""
+
 #: src/components/clio/desktop-window-lifecycle.tsx
 msgid "{endpoints, plural, one {Stops the relay services on your site and this computer. Running jobs keep running.} other {Stops the relay services on your # sites and this computer. Running jobs keep running.}}"
 msgstr "{endpoints, plural, one {Σταματά τις υπηρεσίες αναμετάδοσης στην τοποθεσία σας και σε αυτόν τον υπολογιστή. Οι εργασίες που εκτελούνται συνεχίζουν.} other {Σταματά τις υπηρεσίες αναμετάδοσης στις # τοποθεσίες σας και σε αυτόν τον υπολογιστή. Οι εργασίες που εκτελούνται συνεχίζουν.}}"
@@ -2827,10 +2846,6 @@ msgstr "{entries, plural, one {Ευρετηρίαση φακέλου… # κατ
 #: src/lib/extension-library-entries.ts
 msgid "{errors, plural, one {# problem} other {# problems}}"
 msgstr "{errors, plural, one {# πρόβλημα} other {# προβλήματα}}"
-
-#: src/components/clio/science-log-views.tsx
-msgid "{expCount, plural, one {# experiment} other {# experiments}}"
-msgstr "{expCount, plural, one {# πείραμα} other {# πειράματα}}"
 
 #: src/lib/auth-grants.ts
 msgid "{expiry} (up to {cap} active)"
@@ -3102,10 +3117,6 @@ msgstr "{hours} ώ. {minutes} λ."
 msgid "{hours}h {remMinutes}m"
 msgstr "{hours} ώ. {remMinutes} λ."
 
-#: src/components/clio/science-log-views.tsx
-msgid "{hypCount, plural, one {# hypothesis} other {# hypotheses}}"
-msgstr "{hypCount, plural, one {# υπόθεση} other {# υποθέσεις}}"
-
 #: src/components/clio/agent-package-item-detail.tsx
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "{id} details"
@@ -3130,6 +3141,10 @@ msgstr "Ρυθμίσεις της δεξιότητας {id}"
 #: src/components/clio/agent-package-item-detail.tsx
 msgid "{id} text"
 msgstr "Κείμενο {id}"
+
+#: src/components/clio/science-log-tab.tsx
+msgid "{ideas, plural, one {# idea} other {# ideas}}"
+msgstr ""
 
 #: src/routes/settings-window.tsx
 msgid "{inbox, plural, one {# memory change waiting for review} other {# memory changes waiting for review}}"
@@ -3196,7 +3211,6 @@ msgstr "{kind}: {summary}"
 msgid "{kind}: {title}"
 msgstr "{kind}: {title}"
 
-#: src/components/clio/study-graph.tsx
 #: src/components/clio/study-tree.tsx
 msgid "{kind}: {title}, {state}"
 msgstr "{kind}: {title}, {state}"
@@ -3222,6 +3236,10 @@ msgstr "{label} (προεπιλογή· επιλέξτε μια τιμή για 
 #: src/components/clio/transcript-activity-summary.ts
 msgid "{label} (Interrupted)"
 msgstr "{label} (Διακόπηκε)"
+
+#: src/components/clio/science-study-view.ts
+msgid "{label} (run {numbers})"
+msgstr ""
 
 #: src/components/clio/settings-tools-options.ts
 msgid "{label} (your choice)"
@@ -3596,6 +3614,19 @@ msgstr "{message} (γραμμή {row})."
 msgid "{message} The conversation remains available, and no action was taken by this view."
 msgstr "{message} Η συνομιλία παραμένει διαθέσιμη και αυτή η προβολή δεν εκτέλεσε καμία ενέργεια."
 
+#. placeholder {0}: question.targets.length
+#: src/components/clio/science-findings.tsx
+msgid "{met} of {0} met"
+msgstr ""
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "{met} of {targets} targets met"
+msgstr ""
+
+#: src/components/clio/science-checks-grid.tsx
+msgid "{met} of {total} met"
+msgstr ""
+
 #: src/components/clio/service-installation-method.tsx
 msgid "{method}: available"
 msgstr "{method}: διαθέσιμο"
@@ -3630,6 +3661,11 @@ msgstr "{minutes} λεπ."
 #: src/components/clio/a2ui-steps.tsx
 msgid "{minutes} min {remainder} sec timer"
 msgstr "Χρονόμετρο {minutes} λεπ. {remainder} δευτ."
+
+#: src/components/clio/science-checks-grid.tsx
+#: src/components/clio/science-how-we-know.tsx
+msgid "{minutes} min {rest} s"
+msgstr ""
 
 #. A duration in minutes and seconds
 #: src/lib/format.ts
@@ -4159,10 +4195,6 @@ msgstr "{nodes, plural, one {# κόμβος} other {# κόμβοι}}"
 msgid "{nodes, plural, one {# whole node} other {# whole nodes}}"
 msgstr "{nodes, plural, one {# ολόκληρος κόμβος} other {# ολόκληροι κόμβοι}}"
 
-#: src/components/clio/science-log-views.tsx
-msgid "{obsCount, plural, one {# observation} other {# observations}}"
-msgstr "{obsCount, plural, one {# παρατήρηση} other {# παρατηρήσεις}}"
-
 #: src/components/clio/tool-call-details.tsx
 #: src/components/clio/tool-operation-value.tsx
 msgid "{omitted, plural, one {# more line} other {# more lines}}"
@@ -4200,9 +4232,18 @@ msgstr "{parentLabel}, επίπεδο {depth}, {items}"
 msgid "{parentName} was not restored"
 msgstr "Ο πράκτορας {parentName} δεν επαναφέρθηκε"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "{passed} of {evidence} evidence checks passed"
+msgstr ""
+
 #: src/components/clio/plugin-check-report.tsx
 msgid "{passed} of {total} passed"
 msgstr "Επιτυχία σε {passed} από {total}"
+
+#: src/components/clio/science-checks-grid.tsx
+#: src/components/clio/science-findings.tsx
+msgid "{passed} passed, {failed} failed"
+msgstr ""
 
 #: src/components/clio/tool-result-workspace-file.tsx
 #: src/components/clio/workspace-image-thumbnail.tsx
@@ -4632,6 +4673,14 @@ msgstr "{running} σε εκτέλεση"
 msgid "{runningAtQuit, plural, one {# conversation is still running. Quitting stops it and {product}'s local services.} other {# conversations are still running. Quitting stops them and {product}'s local services.}}"
 msgstr "{runningAtQuit, plural, one {# συνομιλία εκτελείται ακόμη. Η έξοδος τη σταματά μαζί με τις τοπικές υπηρεσίες της εφαρμογής {product}.} other {# συνομιλίες εκτελούνται ακόμη. Η έξοδος τις σταματά μαζί με τις τοπικές υπηρεσίες της εφαρμογής {product}.}}"
 
+#: src/components/clio/science-log-tab.tsx
+msgid "{runs, plural, one {# run} other {# runs}}"
+msgstr ""
+
+#: src/components/clio/science-findings.tsx
+msgid "{runs, plural, one {cites # run} other {cites # runs}}"
+msgstr ""
+
 #: src/components/clio/managed-service-target-utils.ts
 msgid "{runtime} is not installed."
 msgstr "{runtime}: δεν είναι εγκατεστημένο."
@@ -4665,6 +4714,8 @@ msgid "{seconds, plural, one {Thought for # second} other {Thought for # seconds
 msgstr "{seconds, plural, one {Σκέφτηκε για # δευτερόλεπτο} other {Σκέφτηκε για # δευτερόλεπτα}}"
 
 #. A duration in seconds
+#: src/components/clio/science-checks-grid.tsx
+#: src/components/clio/science-how-we-know.tsx
 #: src/lib/format.ts
 msgid "{seconds} s"
 msgstr "{seconds} δευτ."
@@ -5194,10 +5245,6 @@ msgstr "{thoughts, plural, =1 {σκέφτηκε μία φορά} other {σκέφ
 #: src/components/clio/a2ui-steps.tsx
 msgid "{time} left"
 msgstr "Απομένουν {time}"
-
-#: src/components/clio/study-graph-model.ts
-msgid "{title} ({branch})"
-msgstr "{title} ({branch})"
 
 #: src/components/clio/use-workbench-strip.tsx
 msgid "{title} (unavailable)"
@@ -5967,6 +6014,34 @@ msgstr "Η μεταφόρτωση από το πρόγραμμα περιήγη�
 msgid "A built-in command already has this name."
 msgstr "Μια ενσωματωμένη εντολή έχει ήδη αυτό το όνομα."
 
+#: src/components/clio/science-study-view.ts
+msgid "A change to a check was refused"
+msgstr ""
+
+#: src/components/clio/science-study-view.ts
+msgid "A change was allowed"
+msgstr ""
+
+#: src/components/clio/science-study-view.ts
+msgid "A change was refused"
+msgstr ""
+
+#: src/components/clio/science-study-view.ts
+msgid "a check has no run yet"
+msgstr ""
+
+#: src/components/clio/science-study-view.ts
+msgid "A check was changed after a result"
+msgstr ""
+
+#: src/components/clio/science-study-view.ts
+msgid "A check was waived"
+msgstr ""
+
+#: src/components/clio/science-study-view.ts
+msgid "A check was withdrawn"
+msgstr ""
+
 #: src/lib/shortcuts/catalog.ts
 msgid "A chevron"
 msgstr "Ένα σιρίτι"
@@ -5986,6 +6061,10 @@ msgstr "Μια άμεση διεύθυνση συνδέει με πράκτορ�
 #: src/components/clio/connected-source-detail.tsx
 msgid "A downloaded copy never changes the originals"
 msgstr "Ένα αντίγραφο που έχει ληφθεί δεν αλλάζει ποτέ τα πρωτότυπα"
+
+#: src/components/clio/science-study-view.ts
+msgid "A failing run used the same inputs as a run this stands on"
+msgstr ""
 
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "A five-part schedule expression: minute, hour, day of month, month and day of week. Use it only when the presets do not describe the timing you need."
@@ -6159,6 +6238,10 @@ msgstr "Μια URL αποθετηρίου ή ένας φάκελος στον κ
 msgid "A restart keeps the steps that finished."
 msgstr "Μια επανεκκίνηση διατηρεί τα βήματα που ολοκληρώθηκαν."
 
+#: src/components/clio/science-study-view.ts
+msgid "A run that was set aside"
+msgstr ""
+
 #: src/components/clio/machines/machine-compute.tsx
 msgid "A saved SSH host or your own endpoint"
 msgstr "Ένας αποθηκευμένος κεντρικός υπολογιστής SSH ή δικό σας endpoint"
@@ -6211,6 +6294,10 @@ msgstr "Ένας υποπράκτορας περιμένει εσάς"
 msgid "A system notice and sound when a conversation needs your answer or approval, or finishes while you are away."
 msgstr "Μια ειδοποίηση συστήματος και ένας ήχος όταν μια συνομιλία χρειάζεται την απάντηση ή την έγκρισή σας ή ολοκληρώνεται ενώ λείπετε."
 
+#: src/components/clio/science-study-view.ts
+msgid "a target is not met"
+msgstr ""
+
 #: src/components/clio/memory-inbox.tsx
 msgid "a tool result"
 msgstr "ένα αποτέλεσμα εργαλείου"
@@ -6240,6 +6327,14 @@ msgstr "Ένας πληκτρολογημένος αριθμός token"
 #: src/components/clio/server-surface-refusal-row.tsx
 msgid "A view from {name} was not shown"
 msgstr "Μια προβολή από το πρόσθετο {name} δεν εμφανίστηκε"
+
+#: src/components/clio/science-study-view.ts
+msgid "A waive was refused"
+msgstr ""
+
+#: src/components/clio/science-study-view.ts
+msgid "A withdrawal was refused"
+msgstr ""
 
 #: src/components/clio/document-workspace.tsx
 msgid "A working copy is open; stable saves become revisions."
@@ -7532,6 +7627,10 @@ msgstr "Μετά τους υπάρχοντες κανόνες"
 msgid "After optimization"
 msgstr "Μετά τη βελτιστοποίηση"
 
+#: src/components/clio/science-checks-grid.tsx
+msgid "after this run had started"
+msgstr ""
+
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "After, version {head}"
 msgstr "Μετά, έκδοση {head}"
@@ -7807,7 +7906,6 @@ msgstr "Ευθυγραμμίστε το κάθετο τοίχωμα 40 mm στο
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/infrastructure-tools.tsx
-#: src/components/clio/science-log-views.tsx
 #: src/lib/command-menu-scopes.ts
 #: src/lib/model-range-scales.ts
 msgid "All"
@@ -7816,10 +7914,6 @@ msgstr "Όλα"
 #: src/components/clio/science-log-model.ts
 msgid "all {state}"
 msgstr "όλα {state}"
-
-#: src/components/clio/study-graph-model.ts
-msgid "All {state}"
-msgstr "Όλα {state}"
 
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "all {title} tools"
@@ -8134,6 +8228,10 @@ msgstr "Επιτρεπόμενες ενέργειες"
 msgid "Allowed automatically"
 msgstr "Επιτράπηκε αυτόματα"
 
+#: src/components/clio/science-findings.tsx
+msgid "allowed by {by}: {waiveReason}"
+msgstr ""
+
 #: src/components/clio/permission-request-text.ts
 msgid "Allowed by an access rule"
 msgstr "Επιτράπηκε από κανόνα πρόσβασης"
@@ -8227,6 +8325,10 @@ msgstr "Το ζήτησαν επίσης"
 #: src/components/clio/auth-grants-panel.tsx
 msgid "Also revoke the upstream token with the provider"
 msgstr "Ανάκληση και του αρχικού διακριτικού στον πάροχο"
+
+#: src/components/clio/science-how-we-know.tsx
+msgid "Also tested this result"
+msgstr ""
 
 #: src/components/clio/flow-step-details.tsx
 msgid "Also waits on its forks"
@@ -8324,6 +8426,10 @@ msgstr "{agentNameType, select, common {Ένα κενό θησαυροφυλάκ
 msgid "An encrypted vault cannot be set up with the current storage settings."
 msgstr "Δεν είναι δυνατή η ρύθμιση κρυπτογραφημένης θυρίδας με τις τρέχουσες ρυθμίσεις αποθήκευσης."
 
+#: src/components/clio/science-study-view.ts
+msgid "an entry that is no longer in the log"
+msgstr ""
+
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "An existing repository, ideally private. Its other files are left as they are."
 msgstr "Ένα υπάρχον αποθετήριο, κατά προτίμηση ιδιωτικό. Τα υπόλοιπα αρχεία του μένουν ως έχουν."
@@ -8335,6 +8441,10 @@ msgstr "Μια εξαγωγή διατηρεί κάθε μνήμη εκεί όπ
 #: src/components/clio/managed-service-gpus.ts
 msgid "An instance named {name} already exists."
 msgstr "Υπάρχει ήδη στιγμιότυπο με το όνομα {name}."
+
+#: src/components/clio/science-findings.tsx
+msgid "An item of the approved plan's acceptance checklist"
+msgstr ""
 
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "An organization setting blocks sign-in storage"
@@ -8438,6 +8548,10 @@ msgstr "Άλλο παράθυρο χρησιμοποιεί αυτή τη σελ�
 #: src/components/clio/question-tool-presentation.ts
 #: src/components/clio/run-record.tsx
 #: src/components/clio/run-tab.tsx
+#: src/components/clio/science-findings.tsx
+#: src/components/clio/science-log-model.ts
+#: src/components/clio/science-map.tsx
+#: src/components/clio/science-study-view.ts
 #: src/components/clio/variant-pick-card.tsx
 msgid "Answer"
 msgstr "Απάντηση"
@@ -8457,6 +8571,10 @@ msgstr "Σύγκριση απαντήσεων"
 #: src/components/clio/agent-question-dialog.tsx
 msgid "Answer in message box"
 msgstr "Απάντηση στο πεδίο σύνταξης"
+
+#: src/components/clio/science-findings.tsx
+msgid "Answer in the conversation"
+msgstr ""
 
 #: src/components/clio/open-question-list.tsx
 msgid "Answer needed to continue"
@@ -8536,6 +8654,10 @@ msgstr "Απαντήθηκε αυτόματα με την προεπιλογή, 
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "Answered automatically: nobody was watching this run, so the agent went ahead on its own judgment"
 msgstr "Απαντήθηκε αυτόματα: κανείς δεν παρακολουθούσε αυτή την εκτέλεση, οπότε ο πράκτορας συνέχισε με δική του κρίση"
+
+#: src/components/clio/science-findings.tsx
+msgid "answered by {who}"
+msgstr ""
 
 #: src/components/clio/run-record.tsx
 msgid "Answered by the agent"
@@ -9947,10 +10069,6 @@ msgstr "Υπόλοιπο"
 msgid "Based on"
 msgstr "Βασίζεται σε"
 
-#: src/components/clio/science-log-views.tsx
-msgid "Based on {hypotheses}, {experiments}, {observations}"
-msgstr "Βασίζεται σε {hypotheses}, {experiments}, {observations}"
-
 #: src/components/clio/agent-composition-view.tsx
 #: src/components/clio/agent-library-row.tsx
 msgid "Based on {parent}"
@@ -9971,6 +10089,10 @@ msgstr "Βασισμένος στον πράκτορα {parent}, χωρίς {rem
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Batches sent: {exported}. Waiting on disk: {queued} of {cap} MB."
 msgstr "Απεσταλμένες δέσμες: {exported}. Σε αναμονή στον δίσκο: {queued} από {cap} MB."
+
+#: src/components/clio/science-findings.tsx
+msgid "bears on {bears}"
+msgstr ""
 
 #: src/components/clio/resource-dialogs.tsx
 msgid "Becomes the {workspace} boundary. Files aren’t moved."
@@ -9998,6 +10120,10 @@ msgstr "Πριν από την εκτέλεση ενός εργαλείου"
 msgid "Before optimization"
 msgstr "Πριν από τη βελτιστοποίηση"
 
+#: src/components/clio/science-checks-grid.tsx
+msgid "before this run"
+msgstr ""
+
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Before you change it"
 msgstr "Πριν τον αλλάξετε"
@@ -10005,6 +10131,10 @@ msgstr "Πριν τον αλλάξετε"
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "Before, version {artifact_version}"
 msgstr "Πριν, έκδοση {artifact_version}"
+
+#: src/components/clio/science-map.tsx
+msgid "Behind the answer"
+msgstr ""
 
 #: src/lib/plan-status.ts
 msgid "Being worked on"
@@ -10051,6 +10181,11 @@ msgstr "Δοκιμαστικές ενημερώσεις"
 msgctxt "date filter"
 msgid "between"
 msgstr "μεταξύ"
+
+#. placeholder {0}: linksOf(conflict, 'between').map((id) => view.nameOf(id)).join(' and ')
+#: src/components/clio/science-findings.tsx
+msgid "between {0}"
+msgstr ""
 
 #: src/components/clio/context-control.tsx
 msgid "Between {minimum} and {maximum} tokens."
@@ -10438,6 +10573,10 @@ msgstr "Μεταγλώττιση…"
 msgid "Builds and runs code at run time, so its behaviour can't be read from the code alone"
 msgstr "Δημιουργεί και εκτελεί κώδικα κατά την εκτέλεση, επομένως η συμπεριφορά του δεν μπορεί να διαβαστεί μόνο από τον κώδικα"
 
+#: src/components/clio/science-findings.tsx
+msgid "Builds on"
+msgstr ""
+
 #: src/components/clio/latex-model.ts
 msgid "built {days}d ago"
 msgstr "μεταγλωττίστηκε πριν από {days} ημ."
@@ -10530,6 +10669,10 @@ msgstr "{agentNameType, select, common {Από τον πράκτορα κατά 
 msgid "By {agent} in {conversation}"
 msgstr "{agentNameType, select, common {Από τον πράκτορα στη συνομιλία {conversation}} other {Από τον πράκτορα {agent} στη συνομιλία {conversation}}}"
 
+#: src/components/clio/science-checks-grid.tsx
+msgid "by {branch}"
+msgstr ""
+
 #: src/components/clio/flow-run-view.tsx
 msgid "by {by}"
 msgstr "από {by}"
@@ -10569,6 +10712,7 @@ msgid "Cache write tokens"
 msgstr "Tokens εγγραφής προσωρινής μνήμης"
 
 #: src/components/clio/run-record.tsx
+#: src/components/clio/science-how-we-know.tsx
 msgid "Call"
 msgstr "Κλήση"
 
@@ -11164,10 +11308,6 @@ msgstr "Μεγέθυνση αιτιακού γραφήματος"
 msgid "Caveats"
 msgstr "Επιφυλάξεις"
 
-#: src/components/clio/science-log-views.tsx
-msgid "Caveats:"
-msgstr "Επιφυλάξεις:"
-
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Cc"
 msgstr "Κοιν."
@@ -11273,6 +11413,10 @@ msgstr "Τροποποιήθηκε"
 #: src/lib/transcript-message-preview.ts
 msgid "Changed {path}"
 msgstr "Αλλάχτηκε το αρχείο {path}"
+
+#: src/components/clio/science-findings.tsx
+msgid "Changed after a result: it replaced a check that already had a run"
+msgstr ""
 
 #: src/lib/composer-reference-domain.ts
 msgid "changed file"
@@ -11380,6 +11524,7 @@ msgid "Chat models can't hold a conversation."
 msgstr "Τα μοντέλα συνομιλίας δεν μπορούν να διεξάγουν συνομιλία."
 
 #: src/components/clio/run-record.tsx
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/settings-tools.tsx
 #: src/components/clio/tool-operation.ts
@@ -11535,6 +11680,10 @@ msgstr "Ελέγξτε τον εκδότη ταυτότητας και τον ρ
 #: src/components/clio/provider-component-status.tsx
 msgid "Check updates"
 msgstr "Έλεγχος ενημερώσεων"
+
+#: src/components/clio/science-checks-grid.tsx
+msgid "Check written"
+msgstr ""
 
 #: src/components/clio/openalex-key-request.tsx
 msgid "Check your email and click the activation link. The key works after that."
@@ -11782,6 +11931,14 @@ msgstr "Έλεγχος του κλειδιού σας…"
 #: src/components/clio/workspace-resource-derivatives.tsx
 msgid "Checking…"
 msgstr "Έλεγχος…"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Checks"
+msgstr ""
+
+#: src/components/clio/science-study-view.ts
+msgid "checks are still open"
+msgstr ""
 
 #: src/components/clio/settings-fleet.tsx
 msgid "Checks evidence of completion and guides the next step."
@@ -12352,14 +12509,11 @@ msgstr "Chromium για τα εργαλεία περιηγητή"
 msgid "Cited facts (uncertain changes wait for review)"
 msgstr "Τεκμηριωμένα γεγονότα (οι αβέβαιες αλλαγές περιμένουν έλεγχο)"
 
-#: src/components/clio/study-graph-model.ts
-msgid "Cited from {branch}"
-msgstr "Αναφορά από {branch}"
-
 #: src/components/clio/science-log-panel.tsx
 msgid "Cites"
 msgstr "Παραπέμπει σε"
 
+#: src/components/clio/science-how-we-know.tsx
 #: src/components/clio/science-log-panel.tsx
 msgid "Claim"
 msgstr "Ισχυρισμός"
@@ -12401,7 +12555,6 @@ msgid "Cleaning up"
 msgstr "Εκκαθάριση"
 
 #: src/components/clio/science-log-filter-bar.tsx
-#: src/components/clio/science-log-tab.tsx
 #: src/components/clio/workbench-list-column.tsx
 #: src/components/reui/date-selector.tsx
 #: src/components/reui/time-picker.tsx
@@ -12609,6 +12762,7 @@ msgstr "κλείσιμο"
 #: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/primitives/shortcut-sheet.tsx
+#: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/window-controls.tsx
 #: src/components/clio/workbench-tab-row.tsx
 #: src/components/ui/dialog.tsx
@@ -12657,6 +12811,10 @@ msgstr "Κλείσιμο αποτελεσμάτων ελέγχου"
 #: src/components/clio/science-log-panel.tsx
 msgid "Close details"
 msgstr "Κλείσιμο λεπτομερειών"
+
+#: src/components/clio/science-how-we-know.tsx
+msgid "Close How we know"
+msgstr ""
 
 #: src/components/clio/compute-job-components.tsx
 msgid "Close job details"
@@ -12844,10 +13002,6 @@ msgstr "Η λειτουργία κώδικα προσθέτει αυτό το π
 msgid "Coding mode, work in progress"
 msgstr "Λειτουργία κώδικα, υπό ανάπτυξη"
 
-#: src/components/clio/science-log-views.tsx
-msgid "Collapse"
-msgstr "Σύμπτυξη"
-
 #: src/components/clio/subagent-card.tsx
 #: src/components/clio/tool-compact-row.tsx
 msgid "Collapse {action}"
@@ -12885,10 +13039,6 @@ msgstr "Σύμπτυξη απορριφθείσας ενέργειας {action}"
 #: src/components/clio/workbench-file-tree.tsx
 msgid "Collapse folder {name}"
 msgstr "Σύμπτυξη φακέλου {name}"
-
-#: src/components/clio/science-log-tab.tsx
-msgid "Collapse observations"
-msgstr "Σύμπτυξη παρατηρήσεων"
 
 #: src/components/clio/open-question-list.tsx
 msgid "Collapse question {number}"
@@ -13441,22 +13591,16 @@ msgstr "Υπολογιστής: {selectedName}"
 msgid "Computers"
 msgstr "Υπολογιστές"
 
-#: src/components/clio/science-log-model.ts
-#: src/components/clio/science-log-views.tsx
-msgid "Conclusion"
-msgstr "Συμπέρασμα"
+#: src/components/clio/science-map.tsx
+msgid "concluded"
+msgstr ""
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Concluded"
+msgstr ""
 
 #: src/components/clio/science-log-explorer.ts
-#: src/components/clio/science-log-views.tsx
 msgid "Conclusions & final results"
-msgstr "Συμπεράσματα και τελικά αποτελέσματα"
-
-#: src/components/clio/science-log-views.tsx
-msgid "Conclusions & final results ({count})"
-msgstr "Συμπεράσματα και τελικά αποτελέσματα ({count})"
-
-#: src/components/clio/science-log-views.tsx
-msgid "Conclusions and final results"
 msgstr "Συμπεράσματα και τελικά αποτελέσματα"
 
 #: src/components/clio/policy-display-labels.ts
@@ -13471,10 +13615,6 @@ msgstr "Συνθήκες"
 #: src/components/clio/science-log-panel.tsx
 msgid "Confidence"
 msgstr "Βεβαιότητα"
-
-#: src/components/clio/science-log-views.tsx
-msgid "Confidence: {confidence}"
-msgstr "Βεβαιότητα: {confidence}"
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Confidential"
@@ -13612,16 +13752,13 @@ msgid "Confirmed"
 msgstr "Επιβεβαιωμένο"
 
 #: src/components/clio/science-log-model.ts
+#: src/components/clio/science-study-view.ts
 msgid "Conflict"
 msgstr "Σύγκρουση"
 
-#: src/components/clio/science-log-views.tsx
-msgid "Conflicts & reframes ({count})"
-msgstr "Συγκρούσεις και αναδιατυπώσεις ({count})"
-
-#: src/components/clio/science-log-views.tsx
-msgid "Conflicts and reframes"
-msgstr "Συγκρούσεις και αναδιατυπώσεις"
+#: src/components/clio/science-map.tsx
+msgid "Conflict, resolved"
+msgstr ""
 
 #: src/components/clio/compute-page-view.tsx
 #: src/components/clio/connect-card.tsx
@@ -14415,7 +14552,6 @@ msgstr "συνομιλία"
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runtime-package-row.tsx
-#: src/components/clio/science-log-views.tsx
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-prompt-scope.ts
@@ -16369,6 +16505,23 @@ msgstr "{agentNameType, select, common {Αποφασίστε τι μπορεί �
 msgid "Decide: {request}"
 msgstr "Αποφασίστε: {request}"
 
+#: src/components/clio/science-how-we-know.tsx
+msgid "decided by"
+msgstr ""
+
+#: src/components/clio/science-checks-grid.tsx
+msgid "Decided by"
+msgstr ""
+
+#: src/components/clio/science-map.tsx
+msgid "Decided by {who}"
+msgstr ""
+
+#. placeholder {0}: check.method
+#: src/components/clio/science-how-we-know.tsx
+msgid "Decided by: {0}"
+msgstr ""
+
 #: src/components/clio/settings-fleet.tsx
 msgid "Decides whether an action is low risk or needs your approval."
 msgstr "Αποφασίζει αν μια ενέργεια είναι χαμηλού κινδύνου ή χρειάζεται την έγκρισή σας."
@@ -17020,7 +17173,6 @@ msgstr "Λεπτομέρεια"
 #: src/components/clio/policy-payload-preview.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/sandbox-inactive-banner.tsx
-#: src/components/clio/science-log-views.tsx
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-model-server-row.tsx
@@ -17962,6 +18114,10 @@ msgstr "Σύρετε για αναδιάταξη ή {keys}"
 msgid "Drag to resize interactive surface"
 msgstr "Σύρετε για αλλαγή μεγέθους της διαδραστικής επιφάνειας"
 
+#: src/components/clio/science-marks.tsx
+msgid "Drag to resize. Arrow keys move it, Home and End go to its limits, double click restores it."
+msgstr ""
+
 #: src/components/clio/scientific-map-view.tsx
 msgid "Drag to select map points"
 msgstr "Σύρετε για επιλογή σημείων του χάρτη"
@@ -18021,10 +18177,6 @@ msgstr "Αποθέστε τα οπουδήποτε σε αυτό το παράθ
 #: src/components/clio/settings-models-form.ts
 msgid "Drop tokens less likely than this fraction of the most likely one."
 msgstr "Απορρίπτει tokens λιγότερο πιθανά από αυτό το κλάσμα του πιο πιθανού."
-
-#: src/components/clio/science-log-views.tsx
-msgid "Dropped"
-msgstr "Απορρίφθηκαν"
 
 #: src/components/clio/settings-access-rule-row.tsx
 msgid "Duplicate rule"
@@ -18096,6 +18248,14 @@ msgstr "Η προηγούμενη έξοδος καταγράφηκε σε πα�
 #: src/components/clio/session-rail-layout.ts
 msgid "Earlier plans"
 msgstr "Προηγούμενα σχέδια"
+
+#: src/components/clio/science-findings.tsx
+msgid "Earlier question"
+msgstr ""
+
+#: src/components/clio/science-findings.tsx
+msgid "Earlier question, replaced"
+msgstr ""
 
 #: src/components/clio/mcp-server-log-viewer.tsx
 msgid "Earlier runs"
@@ -18744,6 +18904,7 @@ msgstr "Ολόκληρη η υπηρεσία"
 
 #: src/components/clio/science-log-model.ts
 #: src/components/clio/science-log-take.tsx
+#: src/components/clio/science-study-view.ts
 msgid "Entry"
 msgstr "Καταχώριση"
 
@@ -18979,7 +19140,9 @@ msgstr "Όλα όσα έγραψε ο διακομιστής στην έξοδο
 
 #: src/components/clio/memory-inbox.tsx
 #: src/components/clio/question-choice-context.tsx
-#: src/components/clio/science-log-model.ts
+#: src/components/clio/science-checks-grid.tsx
+#: src/components/clio/science-findings.tsx
+#: src/components/clio/science-how-we-know.tsx
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Evidence"
 msgstr "Τεκμήρια"
@@ -18988,10 +19151,6 @@ msgstr "Τεκμήρια"
 #: src/components/clio/question-choice-context.tsx
 msgid "Evidence ({0})"
 msgstr "Τεκμήρια ({0})"
-
-#: src/components/clio/science-log-views.tsx
-msgid "Evidence ({count})"
-msgstr "Τεκμήρια ({count})"
 
 #: src/lib/session-export/archive-evidence.tsx
 #: src/offline-review.tsx
@@ -19005,6 +19164,10 @@ msgstr "Καταγραφές τεκμηρίων και προσοχής"
 #: src/components/clio/model-storage-locations.tsx
 msgid "Evidence captures"
 msgstr "Καταγραφές τεκμηρίων"
+
+#: src/components/clio/science-checks-grid.tsx
+msgid "Evidence of an earlier question: {name}"
+msgstr ""
 
 #: src/components/clio/service-management-facts.tsx
 msgid "Evidence on this host"
@@ -19175,7 +19338,6 @@ msgstr "Τερματίστηκε με κωδικό {code}: {detail}"
 msgid "Exited with status {code}"
 msgstr "Ολοκληρώθηκε με κατάσταση {code}"
 
-#: src/components/clio/science-log-views.tsx
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Expand"
 msgstr "Ανάπτυξη"
@@ -19218,10 +19380,6 @@ msgstr "Ανάπτυξη απορριφθείσας ενέργειας {action}"
 msgid "Expand folder {name}"
 msgstr "Ανάπτυξη φακέλου {name}"
 
-#: src/components/clio/study-graph.tsx
-msgid "Expand observations"
-msgstr "Ανάπτυξη παρατηρήσεων"
-
 #: src/components/clio/open-question-list.tsx
 msgid "Expand question {number}"
 msgstr "Ανάπτυξη ερώτησης {number}"
@@ -19243,8 +19401,11 @@ msgstr "Ανάπτυξη χώρου εργασίας {labelText}"
 msgid "Expanded"
 msgstr "Αναπτυγμένο"
 
+#: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-log-explore.tsx
 #: src/components/clio/science-log-model.ts
+#: src/components/clio/science-map.tsx
+#: src/components/clio/science-study-view.ts
 msgid "Experiment"
 msgstr "Πείραμα"
 
@@ -19508,6 +19669,7 @@ msgstr "απέτυχε"
 #: src/components/clio/run-list-row.tsx
 #: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-study-view.ts
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-health-views.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
@@ -19745,6 +19907,7 @@ msgstr "Προβολές αρχείου"
 #: src/components/clio/command-menu-work-groups.tsx
 #: src/components/clio/ndp-endpoint-data.ts
 #: src/components/clio/plugin-explorer.tsx
+#: src/components/clio/science-how-we-know.tsx
 #: src/components/clio/session-rail-layout.ts
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-connection-runtime.ts
@@ -19945,10 +20108,6 @@ msgstr "Φιλτράρισμα συνομιλιών, {label}"
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "Filter files"
 msgstr "Φιλτράρισμα αρχείων"
-
-#: src/components/clio/science-log-views.tsx
-msgid "Filter hypotheses by status"
-msgstr "Φιλτράρισμα υποθέσεων κατά κατάσταση"
 
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "Filter loaded files"
@@ -20235,6 +20394,10 @@ msgstr "Προσαρμογή αιτιακού γραφήματος"
 msgid "Fit the graph"
 msgstr "Προσαρμογή του γραφήματος"
 
+#: src/components/clio/science-map.tsx
+msgid "Fit the whole study"
+msgstr ""
+
 #: src/components/clio/context-control.tsx
 msgid "Fit to GPU"
 msgstr "Προσαρμογή στη GPU"
@@ -20489,10 +20652,6 @@ msgstr "Παρακολούθηση της ανοιχτής συνομιλίας"
 #: src/components/clio/settings-appearance.tsx
 msgid "Follow this device's preference or reduce interface animation."
 msgstr "Ακολουθήστε την προτίμηση αυτής της συσκευής ή μειώστε την κίνηση της διεπαφής."
-
-#: src/components/clio/science-log-views.tsx
-msgid "Follow thread"
-msgstr "Παρακολούθηση νήματος"
 
 #: src/components/clio/child-session-composer.tsx
 msgid "Follow-up queued"
@@ -20803,6 +20962,11 @@ msgstr "Παρασκευή"
 #: src/components/clio/memory-import-dialog.tsx
 msgid "From"
 msgstr "Από"
+
+#. placeholder {0}: runNumbers.join(', ')
+#: src/components/clio/science-study-view.ts
+msgid "From {0}"
+msgstr ""
 
 #: src/components/clio/plugin-review-dialog.tsx
 #: src/lib/plugin-review.ts
@@ -21685,7 +21849,6 @@ msgstr "Απόκρυψη ολοκληρωμένων ({count})"
 #: src/components/clio/managed-service-host-facts.tsx
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/runtime-package-row.tsx
-#: src/components/clio/science-log-views.tsx
 #: src/widget-gallery.tsx
 msgid "Hide details"
 msgstr "Απόκρυψη λεπτομερειών"
@@ -22003,6 +22166,10 @@ msgstr "Πόσο από τη συνομιλία δίνεται σε αυτό τ�
 msgid "How much of the conversation this model is given each turn. This model's provider sets it, so it can't be changed here."
 msgstr "Πόσο από τη συνομιλία λαμβάνει αυτό το μοντέλο σε κάθε γύρο. Το ορίζει ο πάροχος αυτού του μοντέλου, οπότε δεν μπορεί να αλλάξει εδώ."
 
+#: src/components/clio/science-map.tsx
+msgid "How much of the study to draw"
+msgstr ""
+
 #: src/components/clio/settings-connection.tsx
 msgid "How the app reaches the agent. Set by where the app runs: Direct in a browser, Bridge in the desktop app, SSH for an Infrastructure route."
 msgstr "Πώς φτάνει η εφαρμογή στον πράκτορα. Καθορίζεται από το πού εκτελείται η εφαρμογή: Άμεση σε πρόγραμμα περιήγησης, Γέφυρα στην εφαρμογή υπολογιστή, SSH για διαδρομή Υποδομής."
@@ -22030,6 +22197,11 @@ msgstr "Πώς να επιλέξετε φάκελο Google Drive"
 #: src/components/clio/source-detail-access.tsx
 msgid "How to use this folder"
 msgstr "Πώς να χρησιμοποιήσετε αυτόν τον φάκελο"
+
+#: src/components/clio/science-checks-grid.tsx
+#: src/components/clio/science-how-we-know.tsx
+msgid "How we know"
+msgstr ""
 
 #: src/components/clio/dashboard-view.tsx
 msgid "HTML dashboard (all tabs and data)"
@@ -22083,16 +22255,7 @@ msgstr "Ανθρώπινη αλληλεπίδραση"
 msgid "Hurricane tracks"
 msgstr "Τροχιές τυφώνων"
 
-#: src/components/clio/science-log-views.tsx
-msgid "Hypotheses considered"
-msgstr "Υποθέσεις που εξετάστηκαν"
-
-#: src/components/clio/science-log-views.tsx
-msgid "Hypotheses considered ({count})"
-msgstr "Υποθέσεις που εξετάστηκαν ({count})"
-
 #: src/components/clio/science-log-explore.tsx
-#: src/components/clio/science-log-model.ts
 #: src/components/clio/study-tree.tsx
 msgid "Hypothesis"
 msgstr "Υπόθεση"
@@ -22109,6 +22272,22 @@ msgstr "Εικονίδιο"
 #: src/lib/a2ui/kernel-catalog-icon.tsx
 msgid "Icon: {rawName}"
 msgstr "Εικονίδιο: {rawName}"
+
+#: src/components/clio/science-checks-grid.tsx
+#: src/components/clio/science-log-model.ts
+msgid "Idea"
+msgstr ""
+
+#. placeholder {0}: idea.number
+#: src/components/clio/science-findings.tsx
+#: src/components/clio/science-map.tsx
+#: src/components/clio/science-study-view.ts
+msgid "Idea {0}"
+msgstr ""
+
+#: src/components/clio/science-findings.tsx
+msgid "Ideas tried"
+msgstr ""
 
 #: src/components/clio/settings-access-rule-row.tsx
 msgid "Identifier {missingId}"
@@ -22453,6 +22632,7 @@ msgstr "{agentNameType, select, common {Επί τόπου. Ο πράκτορας
 #: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/resource-processing-presentation.ts
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/session-rail-content.tsx
 #: src/components/clio/session-work.tsx
 #: src/components/clio/tool-result-primitives.tsx
@@ -22463,6 +22643,10 @@ msgstr "Σε εξέλιξη"
 #: src/components/clio/operation-progress.tsx
 msgid "In progress, amount unknown"
 msgstr "Σε εξέλιξη, άγνωστη ποσότητα"
+
+#: src/components/clio/science-checks-grid.tsx
+msgid "in the approved plan"
+msgstr ""
 
 #: src/components/clio/tool-operation.ts
 msgid "in the background"
@@ -22581,6 +22765,10 @@ msgstr "Περιλαμβάνεται, {tokens}"
 #: src/hooks/use-connection-availability.ts
 msgid "Incompatible"
 msgstr "Μη συμβατό"
+
+#: src/components/clio/science-study-view.ts
+msgid "Inconclusive"
+msgstr ""
 
 #: src/components/clio/conversation-inspector.tsx
 msgid "Independent conversation with shared files"
@@ -22820,10 +23008,6 @@ msgstr "Μέσα στο αρχείο «{file}» — {group}"
 msgid "Inside a file"
 msgstr "Μέσα σε αρχείο"
 
-#: src/components/clio/science-log-views.tsx
-msgid "Inspect"
-msgstr "Επιθεώρηση"
-
 #: src/components/clio/run-presentation.ts
 msgctxt "run state"
 msgid "Inspect"
@@ -22903,10 +23087,6 @@ msgstr "Εξέταση αποδοσμένου γραφικού στοιχείο�
 #: src/components/clio/tool-invocation.tsx
 msgid "Inspect resource"
 msgstr "Εξέταση πόρου"
-
-#: src/components/clio/science-log-views.tsx
-msgid "Inspect run"
-msgstr "Επιθεώρηση εκτέλεσης"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Inspect site"
@@ -23410,6 +23590,7 @@ msgstr "Εσωτερικά τεκμήρια"
 msgid "Internet domain"
 msgstr "Τομέας διαδικτύου"
 
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/science-log-panel.tsx
 msgid "Interpretation"
 msgstr "Ερμηνεία"
@@ -24516,8 +24697,6 @@ msgid "Line limit"
 msgstr "Όριο γραμμών"
 
 #: src/components/clio/file-viewer-shell.tsx
-#: src/components/clio/science-log-explore.tsx
-#: src/components/clio/science-log-filter-bar.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Lineage"
 msgstr "Γενεαλογία"
@@ -26104,6 +26283,7 @@ msgstr "Χειροκίνητη καταχώριση"
 
 #: src/components/clio/a2ui-layered-map.tsx
 #: src/components/clio/a2ui-presentation.ts
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/widget-gallery-demos.ts
 msgid "Map"
 msgstr "Χάρτης"
@@ -26128,6 +26308,10 @@ msgstr "Το επίπεδο δεδομένων του χάρτη δεν είνα
 #: src/widget-gallery.tsx
 msgid "Map example"
 msgstr "Παράδειγμα χάρτη"
+
+#: src/components/clio/science-map.tsx
+msgid "Map of the study. Scroll to move around."
+msgstr ""
 
 #: src/components/clio/a2ui-map-data-source.tsx
 #: src/components/clio/a2ui-map-geojson-source.tsx
@@ -26476,6 +26660,11 @@ msgstr "Μέτρηση"
 #: src/components/clio/cad-model-view.tsx
 msgid "Measure (M)"
 msgstr "Μέτρηση (M)"
+
+#: src/components/clio/science-checks-grid.tsx
+#: src/components/clio/science-how-we-know.tsx
+msgid "Measured"
+msgstr ""
 
 #: src/components/clio/science-log-explorer.ts
 msgid "Measurement export"
@@ -26918,6 +27107,23 @@ msgstr "Περιλαμβάνονται μηνύματα"
 msgid "Messaging"
 msgstr "Ανταλλαγή μηνυμάτων"
 
+#: src/components/clio/science-study-view.ts
+msgid "Met"
+msgstr ""
+
+#. placeholder {0}: runNumbers.length
+#. placeholder {1}: runNumbers.join(', ')
+#: src/components/clio/science-study-view.ts
+msgid "Met on {0, plural, one {run} other {runs}} {1}"
+msgstr ""
+
+#. placeholder {0}: idea.number
+#. placeholder {1}: runNumbers.length
+#. placeholder {2}: runNumbers.join(', ')
+#: src/components/clio/science-study-view.ts
+msgid "Met under idea {0} ({verdict}): {1, plural, one {run} other {runs}} {2}"
+msgstr ""
+
 #: src/components/clio/ndp-nested-fields.tsx
 msgid "Metadata"
 msgstr "Μεταδεδομένα"
@@ -27018,7 +27224,6 @@ msgid "mixed"
 msgstr "μικτό"
 
 #: src/components/clio/settings-tools-group-row.tsx
-#: src/components/clio/study-graph-model.ts
 msgid "Mixed"
 msgstr "Μικτό"
 
@@ -27856,6 +28061,7 @@ msgstr "σας χρειάζεται"
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/conversation-list-groups.tsx
 #: src/components/clio/run-presentation.ts
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/settings-notifications.tsx
 #: src/components/clio/settings-permissions-requests.tsx
 msgid "Needs you"
@@ -28356,6 +28562,10 @@ msgstr "Δεν υπάρχουν σελίδες προγράμματος περι
 msgid "No cache activity has been reported yet."
 msgstr "Δεν έχει αναφερθεί ακόμη δραστηριότητα κρυφής μνήμης."
 
+#: src/components/clio/science-how-we-know.tsx
+msgid "No call is recorded for this run"
+msgstr ""
+
 #: src/components/clio/delegate-calls.tsx
 msgid "No calls recorded"
 msgstr "Δεν έχουν καταγραφεί κλήσεις"
@@ -28452,9 +28662,9 @@ msgstr "Δεν υπάρχουν ακόμη συνδεδεμένες τοποθε
 msgid "No computer matches"
 msgstr "Κανένας υπολογιστής δεν ταιριάζει"
 
-#: src/components/clio/science-log-views.tsx
-msgid "No conclusion recorded yet"
-msgstr "Δεν έχει καταγραφεί ακόμη συμπέρασμα"
+#: src/components/clio/science-findings.tsx
+msgid "No conclusion yet."
+msgstr ""
 
 #: src/lib/auth-grants.ts
 msgid "No connected remote sites needed notification."
@@ -28583,17 +28793,9 @@ msgstr "Καμία καταχώριση"
 msgid "No entries match the current filters. Clear a filter or search term to see more of the study."
 msgstr "Καμία καταχώριση δεν ταιριάζει με τα τρέχοντα φίλτρα. Καθαρίστε ένα φίλτρο ή όρο αναζήτησης για να δείτε περισσότερα από τη μελέτη."
 
-#: src/components/clio/science-log-tab.tsx
-msgid "No entries to graph yet"
-msgstr "Δεν υπάρχουν ακόμη καταχωρίσεις για γράφημα"
-
 #: src/components/clio/stream-artifact-view.tsx
 msgid "No entries yet."
 msgstr "Δεν υπάρχουν ακόμη καταχωρίσεις."
-
-#: src/components/clio/science-log-views.tsx
-msgid "No experiments or observations linked to this hypothesis yet."
-msgstr "Δεν υπάρχουν ακόμη πειράματα ή παρατηρήσεις συνδεδεμένα με αυτή την υπόθεση."
 
 #: src/components/clio/extension-library-list.tsx
 msgid "No extensions match “{term}”."
@@ -28714,10 +28916,6 @@ msgstr "Καμία αντιστοιχία"
 #: src/components/clio/settings-health-views.tsx
 msgid "No hooks are loaded."
 msgstr "Δεν υπάρχουν φορτωμένα άγκιστρα."
-
-#: src/components/clio/science-log-views.tsx
-msgid "No hypotheses match the current filter."
-msgstr "Καμία υπόθεση δεν ταιριάζει με το τρέχον φίλτρο."
 
 #: src/components/clio/infrastructure-activity.tsx
 msgid "No infrastructure operations yet."
@@ -29074,6 +29272,7 @@ msgid "No other workspace is available."
 msgstr "Δεν υπάρχει άλλος διαθέσιμος χώρος εργασίας."
 
 #: src/components/clio/report-tabs.tsx
+#: src/components/clio/science-study-view.ts
 msgid "No outcome"
 msgstr "Χωρίς έκβαση"
 
@@ -29241,6 +29440,10 @@ msgstr "Δεν βρέθηκε README σε αυτή την αναθεώρηση."
 msgid "no reason was recorded"
 msgstr "δεν καταγράφηκε λόγος"
 
+#: src/components/clio/science-map.tsx
+msgid "No reason was recorded"
+msgstr ""
+
 #: src/components/clio/globus-receiving-storage.tsx
 msgid "No receiving collection found on this host"
 msgstr "Δεν βρέθηκε συλλογή λήψης σε αυτόν τον κεντρικό υπολογιστή"
@@ -29363,6 +29566,14 @@ msgstr "Καμία γραμμή δεν ταιριάζει με τα τρέχον
 msgid "No rows were provided for this data view."
 msgstr "Δεν δόθηκαν γραμμές για αυτή την προβολή δεδομένων."
 
+#: src/components/clio/science-study-view.ts
+msgid "No run"
+msgstr ""
+
+#: src/components/clio/science-how-we-know.tsx
+msgid "no run has decided it yet"
+msgstr ""
+
 #: src/components/clio/observability-activity.tsx
 msgid "No run or tool activity is available."
 msgstr "Δεν υπάρχει διαθέσιμη δραστηριότητα εκτελέσεων ή εργαλείων."
@@ -29372,6 +29583,7 @@ msgid "No runs match the current search and filters."
 msgstr "Καμία εκτέλεση δεν ταιριάζει με την τρέχουσα αναζήτηση και τα φίλτρα."
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/science-map.tsx
 msgid "No runs yet"
 msgstr "Καμία εκτέλεση ακόμα"
 
@@ -29829,6 +30041,7 @@ msgstr "Δεν έχει μεταγλωττιστεί ακόμη"
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/infrastructure-services-section.tsx
 #: src/components/clio/managed-service-host-selector.tsx
+#: src/components/clio/science-findings.tsx
 #: src/components/clio/settings-app-updates.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/lib/infrastructure-service-labels.ts
@@ -29844,6 +30057,11 @@ msgstr "δεν έχει ελεγχθεί ακόμη"
 #: src/lib/local-servers.ts
 msgid "Not checked yet"
 msgstr "Δεν έχει ελεγχθεί ακόμη"
+
+#. placeholder {0}: unchecked.join('; ')
+#: src/components/clio/science-map.tsx
+msgid "Not checked: {0}"
+msgstr ""
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Not checked: site unreachable"
@@ -29920,6 +30138,10 @@ msgstr "Δεν βρέθηκε"
 msgid "Not found on site"
 msgstr "Δεν βρέθηκε στον ιστότοπο"
 
+#: src/components/clio/science-checks-grid.tsx
+msgid "not in the approved plan"
+msgstr ""
+
 #: src/components/clio/knowledge-note-markdown.tsx
 msgid "Not in this vault"
 msgstr "Δεν βρίσκεται σε αυτό το θησαυροφυλάκιο"
@@ -29950,10 +30172,6 @@ msgstr "Δεν έχει εγκατασταθεί"
 #: src/components/clio/connected-source-detail.tsx
 msgid "Not linked"
 msgstr "Χωρίς διασύνδεση"
-
-#: src/components/clio/study-graph-model.ts
-msgid "Not loaded"
-msgstr "Δεν έχει φορτωθεί"
 
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "Not loaded yet"
@@ -29987,6 +30205,10 @@ msgstr "Δεν μετρήθηκε"
 #: src/components/clio/context-composition-model.ts
 msgid "Not measured yet"
 msgstr "Δεν έχει μετρηθεί ακόμη"
+
+#: src/components/clio/science-study-view.ts
+msgid "Not met"
+msgstr ""
 
 #: src/components/clio/deploy-progress-model.ts
 msgid "Not needed: connected directly"
@@ -30507,6 +30729,10 @@ msgstr "Τίποτα προς απομνημόνευση"
 msgid "Nothing to review"
 msgstr "Τίποτα προς έλεγχο"
 
+#: src/components/clio/science-study-view.ts
+msgid "nothing was checked and nothing says so"
+msgstr ""
+
 #: src/components/clio/session-rail.tsx
 msgid "Nothing yet."
 msgstr "Τίποτα ακόμη."
@@ -30612,23 +30838,14 @@ msgstr "Ø {diameter}, ακτίνα {radius}"
 msgid "Observability view"
 msgstr "Προβολή παρατηρησιμότητας"
 
-#: src/components/clio/science-log-model.ts
-msgid "Observation"
-msgstr "Παρατήρηση"
-
 #: src/widget-gallery-demos.ts
 msgid "Observation cutoff"
 msgstr "Όριο παρατήρησης"
 
-#: src/components/clio/study-graph.tsx
 #: src/components/clio/study-tree.tsx
 #: src/widget-gallery-demos.ts
 msgid "Observations"
 msgstr "Παρατηρήσεις"
-
-#: src/components/clio/science-log-views.tsx
-msgid "Observations from this run ({count})"
-msgstr "Παρατηρήσεις από αυτή την εκτέλεση ({count})"
 
 #: src/components/clio/session-access.tsx
 msgctxt "permission"
@@ -30985,10 +31202,6 @@ msgstr "Εδώ αποθηκεύεται μόνο η διαδρομή. Τα πε�
 msgid "Only the remaining balance is reported"
 msgstr "Αναφέρεται μόνο το υπόλοιπο"
 
-#: src/components/clio/science-log-tab.tsx
-msgid "Only the selected entry and its links"
-msgstr "Μόνο η επιλεγμένη καταχώριση και οι σύνδεσμοί της"
-
 #: src/components/clio/agent-item-details.tsx
 msgid "Only the start of SKILL.md is shown; open its files for the rest."
 msgstr "Εμφανίζεται μόνο η αρχή του SKILL.md· ανοίξτε τα αρχεία του για τα υπόλοιπα."
@@ -31005,12 +31218,18 @@ msgstr "Μόνο αυτός ο φάκελος είναι διαθέσιμος σ
 msgid "Only version {version}"
 msgstr "Μόνο η έκδοση {version}"
 
+#: src/components/clio/science-map.tsx
+msgid "open"
+msgstr ""
+
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/file-viewer-take.tsx
+#: src/components/clio/science-findings.tsx
 #: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-study-view.ts
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/routes/activity-page.tsx
 msgid "Open"
@@ -31027,7 +31246,6 @@ msgid "Open"
 msgstr "Ανοιχτό"
 
 #: src/components/clio/science-log-model.ts
-#: src/components/clio/science-log-views.tsx
 msgctxt "status"
 msgid "Open"
 msgstr "Ανοιχτή"
@@ -31282,6 +31500,10 @@ msgstr "Άνοιγμα πλήρους αποθηκευμένης εξόδου"
 #: src/routes/activity-page.tsx
 msgid "Open Compute"
 msgstr "Άνοιγμα Υπολογιστών"
+
+#: src/components/clio/science-map.tsx
+msgid "Open conflict"
+msgstr ""
 
 #: src/components/ai-elements/sources.tsx
 #: src/components/clio/conversation-inspector.tsx
@@ -31598,6 +31820,7 @@ msgid "Open review notes"
 msgstr "Ανοιχτές σημειώσεις ελέγχου"
 
 #: src/components/clio/job-card.tsx
+#: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-technical-details.tsx
 msgid "Open run"
@@ -32318,6 +32541,14 @@ msgstr "Το χρειάζονται άλλα πακέτα."
 msgid "Other parts"
 msgstr "Άλλα εξαρτήματα"
 
+#: src/components/clio/science-checks-grid.tsx
+msgid "Other runs"
+msgstr ""
+
+#: src/components/clio/science-how-we-know.tsx
+msgid "Other runs of the same check"
+msgstr ""
+
 #: src/lib/model-facets.ts
 msgid "Other tasks"
 msgstr "Άλλες εργασίες"
@@ -32428,10 +32659,6 @@ msgstr "Οι έξοδοι δεν είναι διαθέσιμες"
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "outside {agent}"
 msgstr "{agentNameType, select, common {εκτός του πράκτορα} other {εκτός {agent}}}"
-
-#: src/components/clio/study-graph-model.ts
-msgid "Outside loaded branches"
-msgstr "Εκτός φορτωμένων κλάδων"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Over SSH"
@@ -32669,6 +32896,7 @@ msgid "Parts list"
 msgstr "Λίστα τμημάτων"
 
 #: src/components/clio/plugin-check-report.tsx
+#: src/components/clio/science-study-view.ts
 msgid "Passed"
 msgstr "Επιτυχής"
 
@@ -34114,12 +34342,15 @@ msgstr "παράχθηκε"
 msgid "Produced artifact"
 msgstr "Παραγόμενο τεχνούργημα"
 
+#: src/components/clio/science-how-we-know.tsx
+msgid "produced by"
+msgstr ""
+
 #: src/components/clio/science-log-panel.tsx
 msgid "Produced by"
 msgstr "Παράχθηκε από"
 
 #: src/components/clio/science-log-explore.tsx
-#: src/components/clio/science-log-views.tsx
 msgid "Produced by: {actions}"
 msgstr "Παράχθηκε από: {actions}"
 
@@ -34772,6 +35003,8 @@ msgstr "ερώτηση"
 #: src/components/clio/question-tool-presentation.ts
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/science-log-model.ts
+#: src/components/clio/science-map.tsx
+#: src/components/clio/science-study-view.ts
 #: src/components/clio/stop-children-dialog.tsx
 #: src/components/clio/study-tree.tsx
 #: src/components/clio/surface-question-notice.tsx
@@ -34788,6 +35021,12 @@ msgstr "Ερώτηση {number}"
 #: src/components/clio/question-answer-reader.tsx
 msgid "Question {number} of {total}"
 msgstr "Ερώτηση {number} από {total}"
+
+#: src/components/clio/science-log-model.ts
+#: src/components/clio/science-map.tsx
+#: src/components/clio/science-study-view.ts
+msgid "Question changed"
+msgstr ""
 
 #: src/components/clio/attention-notifier.tsx
 msgid "Question for you"
@@ -36066,17 +36305,9 @@ msgstr "Αναφορά σε αυτό"
 msgid "Reference this data in your message"
 msgstr "Αναφορά σε αυτά τα δεδομένα στο μήνυμά σας"
 
-#: src/components/clio/study-graph-model.ts
-msgid "Referenced {role} not loaded"
-msgstr "Αναφερόμενο {role} που δεν φορτώθηκε"
-
 #: src/components/clio/markdown-content-link.tsx
 msgid "Referenced conversation message"
 msgstr "Μήνυμα συνομιλίας στο οποίο γίνεται αναφορά"
-
-#: src/components/clio/study-graph-model.ts
-msgid "Referenced entry not loaded"
-msgstr "Η αναφερόμενη καταχώρηση δεν φορτώθηκε"
 
 #: src/components/clio/context-sources.tsx
 msgid "Referenced in last request"
@@ -36094,7 +36325,6 @@ msgstr "Βελτίωση {label}"
 msgid "Refined from {forkedFromLabel}"
 msgstr "Βελτιωμένο από {forkedFromLabel}"
 
-#: src/components/clio/science-log-model.ts
 #: src/components/clio/study-tree.tsx
 msgid "Reframe"
 msgstr "Αναπλαισίωση"
@@ -36180,7 +36410,7 @@ msgstr "Ανανέωση…"
 
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
-#: src/components/clio/science-log-views.tsx
+#: src/components/clio/science-study-view.ts
 msgid "Refuted"
 msgstr "Διαψεύστηκε"
 
@@ -37259,9 +37489,23 @@ msgstr "Αντικατάσταση"
 msgid "Replace older context with a summary. The conversation and saved snapshots remain available."
 msgstr "Αντικαθιστά το παλαιότερο πλαίσιο με μια σύνοψη. Η συνομιλία και τα αποθηκευμένα στιγμιότυπα παραμένουν διαθέσιμα."
 
+#: src/components/clio/science-study-view.ts
+msgid "Replaced"
+msgstr ""
+
 #: src/components/clio/flow-run-presentation.ts
 msgid "Replaced by {replacement}"
 msgstr "Αντικαταστάθηκε από {replacement}"
+
+#: src/components/clio/science-map.tsx
+msgid "replaced by a new question"
+msgstr ""
+
+#. placeholder {0}: check.statement
+#: src/components/clio/science-checks-grid.tsx
+#: src/components/clio/science-findings.tsx
+msgid "Replaced: {0}"
+msgstr ""
 
 #: src/components/clio/permission-operation-details.tsx
 msgid "Replaces all matches"
@@ -37685,6 +37929,10 @@ msgstr "Αλλαγή μεγέθους πίνακα λεπτομερειών"
 msgid "Resize file tree"
 msgstr "Αλλαγή μεγέθους δέντρου αρχείων"
 
+#: src/components/clio/science-log-tab.tsx
+msgid "Resize How we know"
+msgstr ""
+
 #: src/components/clio/pending-a2ui-response.tsx
 msgid "Resize interactive surface"
 msgstr "Αλλαγή μεγέθους διαδραστικής επιφάνειας"
@@ -37696,6 +37944,14 @@ msgstr "Αλλαγή μεγέθους πλοήγησης"
 #: src/components/clio/latex-split-pane.tsx
 msgid "Resize source and PDF panes"
 msgstr "Αλλαγή μεγέθους πλαισίων πηγής και PDF"
+
+#: src/components/clio/science-checks-grid.tsx
+msgid "Resize the check names"
+msgstr ""
+
+#: src/components/clio/science-checks-grid.tsx
+msgid "Resize the run details"
+msgstr ""
 
 #: src/components/clio/app-shell.tsx
 msgid "Resize workspace canvas"
@@ -38018,6 +38274,10 @@ msgstr "Επαναφορά του τοπικού χώρου εργασίας σ�
 #: src/components/clio/policy-display-labels.ts
 msgid "Restricted research"
 msgstr "Περιορισμένη έρευνα"
+
+#: src/components/clio/science-how-we-know.tsx
+msgid "rests on"
+msgstr ""
 
 #: src/components/clio/memory-source.tsx
 msgid "Rests on a tool result: review before it applies"
@@ -38525,10 +38785,6 @@ msgstr "Ελέγξτε τη διαθέσιμη δραστηριότητα λαμ
 msgid "Review the data"
 msgstr "Έλεγχος των δεδομένων"
 
-#: src/components/clio/science-log-views.tsx
-msgid "Review the hypotheses and experiments below to see what has been tested so far, or switch to Lineage to inspect how entries connect."
-msgstr "Εξετάστε τις υποθέσεις και τα πειράματα παρακάτω για να δείτε τι έχει δοκιμαστεί μέχρι τώρα ή μεταβείτε στη Γενεαλογία για να δείτε πώς συνδέονται οι καταχωρίσεις."
-
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Review the relay"
 msgstr "Έλεγχος αναμετάδοσης"
@@ -38712,10 +38968,56 @@ msgstr "οι κανόνες αποθηκεύονται μαζί"
 
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/run-record.tsx
+#: src/components/clio/science-checks-grid.tsx
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/subagent-card.tsx
 #: src/components/clio/workbench-open-request.ts
 msgid "Run"
 msgstr "Εκτέλεση"
+
+#. placeholder {0}: cited.number
+#. placeholder {0}: run.number
+#: src/components/clio/science-findings.tsx
+#: src/components/clio/science-how-we-know.tsx
+#: src/components/clio/science-study-view.ts
+msgid "run {0}"
+msgstr ""
+
+#. placeholder {0}: run.number
+#: src/components/clio/science-checks-grid.tsx
+#: src/components/clio/science-study-view.ts
+msgid "Run {0}"
+msgstr ""
+
+#. placeholder {0}: run.number
+#. placeholder {1}: of.number
+#: src/components/clio/science-study-view.ts
+msgid "run {0} of idea {1}"
+msgstr ""
+
+#. placeholder {0}: other.number
+#. placeholder {0}: run.number
+#. placeholder {1}: outcomeLabel(other.outcome).toLowerCase()
+#. placeholder {1}: outcomeLabel(run.outcome)
+#: src/components/clio/science-checks-grid.tsx
+msgid "Run {0}, {1}"
+msgstr ""
+
+#. placeholder {0}: cited.number
+#. placeholder {0}: run.number
+#. placeholder {1}: citedIdea.number
+#. placeholder {1}: idea.number
+#: src/components/clio/science-findings.tsx
+#: src/components/clio/science-how-we-know.tsx
+msgid "run {0}, idea {1}"
+msgstr ""
+
+#. placeholder {0}: run.number
+#. placeholder {1}: run.text
+#: src/components/clio/science-checks-grid.tsx
+#: src/components/clio/science-map.tsx
+msgid "Run {0}: {1}"
+msgstr ""
 
 #: src/lib/health-messages.ts
 msgid "Run {agent} as a normal user, not as root, on a system that allows user namespaces."
@@ -38842,6 +39144,10 @@ msgstr "Εκτέλεση PowerShell"
 #: src/components/clio/tool-presentation.ts
 msgid "Run Python"
 msgstr "Εκτέλεση Python"
+
+#: src/components/clio/science-study-view.ts
+msgid "Run recorded"
+msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Run records: kept on each computer; only summaries can leave."
@@ -40704,10 +41010,6 @@ msgstr "Επιλογή όλων"
 msgid "Select an entry"
 msgstr "Επιλέξτε καταχώριση"
 
-#: src/components/clio/science-log-tab.tsx
-msgid "Select an entry first"
-msgstr "Επιλέξτε πρώτα μια καταχώριση"
-
 #: src/components/clio/flow-track.tsx
 msgid "Select an entry to inspect"
 msgstr "Επιλέξτε μια καταχώριση για επιθεώρηση"
@@ -41853,10 +42155,6 @@ msgstr "Εμφάνιση και των {sessionTotal}"
 msgid "Show all {total}"
 msgstr "Εμφάνιση και των {total}"
 
-#: src/components/clio/science-log-tab.tsx
-msgid "Show all entries"
-msgstr "Εμφάνιση όλων των καταχωρίσεων"
-
 #: src/components/clio/knowledge-vault-actions.tsx
 msgid "Show all notes"
 msgstr "Εμφάνιση όλων των σημειώσεων"
@@ -41966,6 +42264,7 @@ msgstr "Εμφάνιση τιμής κεφαλίδας {number}"
 msgid "Show hidden endpoints ({count})"
 msgstr "Εμφάνιση κρυφών διευθύνσεων ({count})"
 
+#: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-log-explore.tsx
 #: src/components/clio/science-log-panel.tsx
 msgid "Show in conversation"
@@ -42078,6 +42377,12 @@ msgstr "Εμφάνιση περισσότερων πηγών ({0})"
 msgid "Show older changes"
 msgstr "Εμφάνιση παλαιότερων αλλαγών"
 
+#: src/components/clio/science-checks-grid.tsx
+#: src/components/clio/science-how-we-know.tsx
+#: src/components/clio/science-log-explore.tsx
+msgid "Show on the map"
+msgstr ""
+
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Show only the plugins that add skills"
 msgstr "Εμφάνιση μόνο των πρόσθετων που προσθέτουν δεξιότητες"
@@ -42150,10 +42455,6 @@ msgstr "Εμφάνιση πηγαίου κώδικα"
 #: src/lib/school/tutorials/data/offer.ts
 msgid "Show stations, regions, footprints and tracks from GeoJSON on an interactive 3D globe, make map images, and find places by name."
 msgstr "Εμφανίζει σταθμούς, περιοχές, αποτυπώματα και διαδρομές από GeoJSON σε διαδραστική τρισδιάστατη υδρόγειο, δημιουργεί εικόνες χαρτών και βρίσκει τοποθεσίες με το όνομά τους."
-
-#: src/components/clio/science-log-tab.tsx
-msgid "Show study overview"
-msgstr "Εμφάνιση επισκόπησης μελέτης"
 
 #: src/components/clio/mcp-app-card.tsx
 msgid "Show tab"
@@ -42233,6 +42534,10 @@ msgstr "Εμφάνιση του πάγκου εργασίας"
 msgid "Show the workflow"
 msgstr "Εμφάνιση της ροής εργασιών"
 
+#: src/components/clio/science-how-we-know.tsx
+msgid "Show this call in the conversation"
+msgstr ""
+
 #: src/components/clio/attention-lookup-results.tsx
 msgid "Show transcript heat"
 msgstr "Εμφάνιση θερμότητας στα πρακτικά"
@@ -42281,10 +42586,6 @@ msgstr "Εμφανίζονται {shown} από {total} γραμμές, με υ�
 msgid "Showing {shown} of {total} rows."
 msgstr "Εμφανίζονται {shown} από {total} γραμμές."
 
-#: src/components/clio/science-log-tab.tsx
-msgid "Showing all {count} entries."
-msgstr "Εμφανίζονται όλες ({count}) οι καταχωρίσεις."
-
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "Showing part of this workspace; filter to find the rest."
 msgstr "Εμφανίζεται μέρος αυτού του χώρου εργασίας· φιλτράρετε για να βρείτε τα υπόλοιπα."
@@ -42292,10 +42593,6 @@ msgstr "Εμφανίζεται μέρος αυτού του χώρου εργα�
 #: src/components/clio/ndp-source-picker.tsx
 msgid "Showing saved results."
 msgstr "Εμφανίζονται τα αποθηκευμένα αποτελέσματα."
-
-#: src/components/clio/science-log-tab.tsx
-msgid "Showing study overview (questions, hypotheses, and conclusions) for clarity. Click any node to trace its full thread."
-msgstr "Εμφανίζεται επισκόπηση μελέτης (ερωτήματα, υποθέσεις και συμπεράσματα) για σαφήνεια. Κάντε κλικ σε οποιονδήποτε κόμβο για να ακολουθήσετε το πλήρες νήμα του."
 
 #: src/components/clio/workspace-text-view.tsx
 msgid "Showing the first {loaded} of {total}."
@@ -44232,6 +44529,7 @@ msgstr "σταματημένο"
 #: src/components/clio/job-card.tsx
 #: src/components/clio/mcp-app-frame-menu.tsx
 #: src/components/clio/message-completion-footer.tsx
+#: src/components/clio/science-map.tsx
 #: src/components/clio/script-run-body.tsx
 #: src/components/clio/session-work.tsx
 #: src/components/clio/status.tsx
@@ -44306,6 +44604,10 @@ msgstr "Διακοπή της εκτέλεσης του μοντέλου"
 #: src/routes/activity-page.tsx
 msgid "Stopping…"
 msgstr "Διακοπή…"
+
+#: src/components/clio/science-checks-grid.tsx
+msgid "Stops and decisions"
+msgstr ""
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/service-management-panel.tsx
@@ -44536,10 +44838,6 @@ msgstr "Δομημένη επεξεργασία"
 msgid "Study"
 msgstr "Μελέτη"
 
-#: src/components/clio/study-graph.tsx
-msgid "Study graph controls"
-msgstr "Στοιχεία ελέγχου γραφήματος μελέτης"
-
 #: src/components/clio/science-log-explorer.ts
 msgid "Study log query"
 msgstr "Ερώτημα αρχείου μελέτης"
@@ -44547,10 +44845,6 @@ msgstr "Ερώτημα αρχείου μελέτης"
 #: src/components/clio/science-log-model.ts
 msgid "Study question"
 msgstr "Ερώτημα μελέτης"
-
-#: src/components/clio/study-graph.tsx
-msgid "Study relationship graph"
-msgstr "Γράφημα σχέσεων μελέτης"
 
 #: src/components/clio/study-tree.tsx
 msgid "Study tree"
@@ -44835,7 +45129,7 @@ msgstr "Πακέτο υποστήριξης"
 
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
-#: src/components/clio/science-log-views.tsx
+#: src/components/clio/science-study-view.ts
 msgid "Supported"
 msgstr "Επιβεβαιώθηκε"
 
@@ -44930,17 +45224,9 @@ msgstr "Εναλλαγή σε Εντολή"
 msgid "Switch to dark mode"
 msgstr "Εναλλαγή σε σκούρα λειτουργία"
 
-#: src/components/clio/science-log-tab.tsx
-msgid "Switch to left-to-right layout"
-msgstr "Αλλαγή σε οριζόντια διάταξη"
-
 #: src/lib/global-search-commands.ts
 msgid "Switch to light mode"
 msgstr "Εναλλαγή σε φωτεινή λειτουργία"
-
-#: src/components/clio/science-log-tab.tsx
-msgid "Switch to top-to-bottom layout"
-msgstr "Αλλαγή σε κάθετη διάταξη"
 
 #: src/lib/school/tutorials/side-panel.ts
 msgid "Switch views from the strip"
@@ -45103,9 +45389,33 @@ msgstr "Θέλετε μια σύντομη ξενάγηση σε αυτήν τη
 msgid "takes {inputs}"
 msgstr "δέχεται {inputs}"
 
+#: src/components/clio/science-checks-grid.tsx
+#: src/components/clio/science-how-we-know.tsx
+msgid "Target"
+msgstr ""
+
 #: src/components/clio/flow-run-presentation.ts
 msgid "Target not reported"
 msgstr "Ο στόχος δεν αναφέρθηκε"
+
+#: src/components/clio/science-checks-grid.tsx
+#: src/components/clio/science-findings.tsx
+msgid "Targets"
+msgstr ""
+
+#. placeholder {0}: numbers.join(', ')
+#: src/components/clio/science-study-view.ts
+msgid "Targets met under different ideas: {0}"
+msgstr ""
+
+#: src/components/clio/science-checks-grid.tsx
+msgid "Targets of an earlier question: {name}"
+msgstr ""
+
+#. placeholder {0}: question.targets.length
+#: src/components/clio/science-map.tsx
+msgid "Targets, {met} of {0} met"
+msgstr ""
 
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/model-picker-anchors.tsx
@@ -45552,6 +45862,10 @@ msgstr "ο πράκτορας"
 msgid "The agent and its scripts."
 msgstr "Ο πράκτορας και τα σενάριά του."
 
+#: src/components/clio/science-findings.tsx
+msgid "The agent asks"
+msgstr ""
+
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "The agent calls it. Its scripts can't."
 msgstr "Ο πράκτορας το καλεί. Τα σενάριά του όχι."
@@ -45695,6 +46009,14 @@ msgstr "Η υπηρεσία του πράκτορα σταμάτησε πριν 
 msgid "The agent suggested this value."
 msgstr "Ο πράκτορας πρότεινε αυτή την τιμή."
 
+#: src/components/clio/science-study-view.ts
+msgid "The agent tried to close the plan and was stopped"
+msgstr ""
+
+#: src/components/clio/science-study-view.ts
+msgid "The agent tried to conclude and was stopped"
+msgstr ""
+
 #: src/components/clio/agent-composition-view.tsx
 msgid "The agent was not changed"
 msgstr "Ο πράκτορας δεν άλλαξε"
@@ -45738,6 +46060,15 @@ msgstr "Το πρόγραμμα περιήγησης του πράκτορα ε�
 #: src/lib/health-messages.ts
 msgid "The agent's web browser needs attention."
 msgstr "Το πρόγραμμα περιήγησης του πράκτορα χρειάζεται προσοχή."
+
+#. placeholder {0}: short(row.question, 60)
+#: src/components/clio/science-findings.tsx
+msgid "the answer of an earlier study: {0}"
+msgstr ""
+
+#: src/components/clio/science-findings.tsx
+msgid "the answer stands on {stoodOn}"
+msgstr ""
 
 #: src/components/clio/agent-answer-activity.tsx
 msgid "The answer turn did not finish in time."
@@ -46847,6 +47178,14 @@ msgstr "το ερώτημα ζητά {limit} γραμμές· αυτός ο δι
 msgid "the query took longer than the server allows."
 msgstr "το ερώτημα διήρκεσε περισσότερο από όσο επιτρέπει ο διακομιστής."
 
+#: src/components/clio/science-findings.tsx
+msgid "the question of an earlier study"
+msgstr ""
+
+#: src/components/clio/science-study-view.ts
+msgid "the question policy, with no person present"
+msgstr ""
+
 #: src/components/clio/memory-creation-log.tsx
 msgid "The recorded curator task cannot be loaded. Its outcome is unknown."
 msgstr "Δεν είναι δυνατή η φόρτωση της καταγεγραμμένης εργασίας του επιμελητή. Το αποτέλεσμά της είναι άγνωστο."
@@ -46965,6 +47304,11 @@ msgstr "Λείπει το τμήμα του αποτελέσματος."
 msgid "the result reached the service limit"
 msgstr "το αποτέλεσμα έφτασε το όριο της υπηρεσίας"
 
+#. placeholder {0}: run.outcomeField
+#: src/components/clio/science-checks-grid.tsx
+msgid "the result's field {0}"
+msgstr ""
+
 #: src/components/clio/default-agents-banner.tsx
 msgid "The retry couldn’t run: {reason}"
 msgstr "Η νέα προσπάθεια δεν ήταν δυνατή: {reason}"
@@ -47024,6 +47368,10 @@ msgstr "Η εκτέλεση σταμάτησε πριν ολοκληρωθεί"
 #: src/components/clio/run-tab.tsx
 msgid "The run stopped with an error"
 msgstr "Η εκτέλεση σταμάτησε με σφάλμα"
+
+#: src/components/clio/science-checks-grid.tsx
+msgid "the run took {duration}"
+msgstr ""
 
 #: src/components/clio/attention-away.ts
 msgid "The run was cancelled"
@@ -47519,6 +47867,10 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση της ροής δεδ�
 msgid "The strip, by position"
 msgstr "Η λωρίδα, κατά θέση"
 
+#: src/components/clio/science-map.tsx
+msgid "The study has no answer yet"
+msgstr ""
+
 #: src/components/clio/table-query-rows.ts
 msgid "the study is not on this server."
 msgstr "η μελέτη δεν βρίσκεται σε αυτόν τον διακομιστή."
@@ -47750,6 +48102,10 @@ msgstr "Το αίτημα σε αναμονή συνεχίστηκε με την
 #: src/components/clio/agent-answer-activity.tsx
 msgid "The waiting request resumed with your response."
 msgstr "Το αίτημα σε αναμονή συνεχίστηκε με την απάντησή σας."
+
+#: src/components/clio/science-map.tsx
+msgid "The whole study, with the part in view outlined. Drag to move the view."
+msgstr ""
 
 #: src/components/clio/a2ui-workflow-catalog.tsx
 msgid "the whole workflow"
@@ -48126,6 +48482,11 @@ msgstr "Αυτός ο τύπος γραφήματος δεν υποστηρίζ�
 #: src/components/clio/child-session-composer.tsx
 msgid "This child conversation is no longer available under this parent."
 msgstr "Αυτή η θυγατρική συνομιλία δεν είναι πλέον διαθέσιμη υπό αυτόν τον γονέα."
+
+#. placeholder {0}: claimsOf(view.byId.get(start.kind === 'claim' ? start.answer : ''))[start.kind === 'claim' ? start.index : 0]?.cites.map((id) => view.nameOf(id)).join(', ') ?? ''
+#: src/components/clio/science-how-we-know.tsx
+msgid "This claim cites no run. It cites: {0}"
+msgstr ""
 
 #: src/components/clio/infrastructure-topology.tsx
 msgid "This client"
@@ -48562,6 +48923,10 @@ msgstr "Αυτός ο πάροχος δεν ανέφερε κανένα μοντ
 msgid "This question was asked by a delegated agent, so its answer can't include attachments. Remove them, or stop answering to send them as a new message."
 msgstr "Αυτή την ερώτηση την έθεσε ένας εξουσιοδοτημένος πράκτορας, επομένως η απάντησή της δεν μπορεί να περιλαμβάνει συνημμένα. Αφαιρέστε τα ή σταματήστε την απάντηση για να τα στείλετε ως νέο μήνυμα."
 
+#: src/components/clio/science-findings.tsx
+msgid "This question was replaced before it was answered."
+msgstr ""
+
 #: src/lib/a2ui/reference-failure.ts
 msgid "This reference does not name a file the service recognizes."
 msgstr "Αυτή η αναφορά δεν κατονομάζει αρχείο που αναγνωρίζει η υπηρεσία."
@@ -48650,6 +49015,10 @@ msgstr "Αυτή η εκτέλεση σταμάτησε"
 #: src/components/clio/flow-run-card.tsx
 msgid "This run was stopped and later restarted."
 msgstr "Αυτή η εκτέλεση σταμάτησε και αργότερα επανεκκινήθηκε."
+
+#: src/components/clio/science-how-we-know.tsx
+msgid "This run wrote no files"
+msgstr ""
 
 #: src/components/clio/run-record.tsx
 msgid "This run's log is not available to you."
@@ -48847,6 +49216,10 @@ msgstr "Διακόπτει και επανεγκαθιστά το περιβάλ
 #: src/components/clio/stream-artifact-view.tsx
 msgid "This stream has no address."
 msgstr "Αυτή η ροή δεδομένων δεν έχει διεύθυνση."
+
+#: src/components/clio/science-checks-grid.tsx
+msgid "This study has declared no checks yet."
+msgstr ""
 
 #: src/components/clio/science-log-tab.tsx
 msgid "This study has written no entries yet"
@@ -49574,13 +49947,8 @@ msgid "Totals since the agent started."
 msgstr "Σύνολα από την εκκίνηση του πράκτορα."
 
 #: src/components/clio/policy-payload-preview.tsx
-#: src/components/clio/science-log-views.tsx
 msgid "Trace"
 msgstr "Ιχνηλάτηση"
-
-#: src/components/clio/science-log-explore.tsx
-msgid "Trace in Lineage"
-msgstr "Ιχνηλάτηση στη Γενεαλογία"
 
 #: src/components/clio/attention-lookup-panel.tsx
 msgid "Trace later use"
@@ -49594,10 +49962,6 @@ msgstr "Ιχνηλάτηση νήματος"
 msgid "Trace upload, processing, and model delivery"
 msgstr "Ιχνηλάτηση μεταφόρτωσης, επεξεργασίας και παράδοσης στο μοντέλο"
 
-#: src/components/clio/science-log-views.tsx
-msgid "Trace what produced this"
-msgstr "Ιχνηλάτηση προέλευσης"
-
 #: src/components/clio/policy-display-labels.ts
 msgid "Traces"
 msgstr "Ίχνη"
@@ -49605,10 +49969,6 @@ msgstr "Ίχνη"
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Traces were turned off automatically because the central server already records run steps. Unsent local batches stay on disk until storage is confirmed."
 msgstr "Οι ιχνηλατήσεις απενεργοποιήθηκαν αυτόματα επειδή ο κεντρικός διακομιστής καταγράφει ήδη τα βήματα εκτέλεσης. Οι τοπικές παρτίδες που δεν έχουν σταλεί παραμένουν στον δίσκο έως την επιβεβαίωση."
-
-#: src/components/clio/science-log-tab.tsx
-msgid "Tracing thread:"
-msgstr "Παρακολούθηση νήματος:"
 
 #: src/components/clio/infrastructure-services-section.tsx
 msgid "Track artifact lineage."
@@ -51482,6 +51842,19 @@ msgstr "Προβολές θησαυροφυλακίου"
 msgid "Vaults are edited in place"
 msgstr "Τα θησαυροφυλάκια επεξεργάζονται επί τόπου"
 
+#: src/components/clio/science-map.tsx
+msgid "Verdict"
+msgstr ""
+
+#: src/components/clio/science-checks-grid.tsx
+msgid "Verdict read from"
+msgstr ""
+
+#. placeholder {0}: run.outcomeField
+#: src/components/clio/science-how-we-know.tsx
+msgid "Verdict read from the result's field {0}"
+msgstr ""
+
 #: src/components/clio/managed-service-target.tsx
 msgid "Verification"
 msgstr "Επαλήθευση"
@@ -51557,6 +51930,11 @@ msgstr "Επαλήθευση…"
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Version"
 msgstr "Έκδοση"
+
+#. placeholder {0}: index + 1
+#: src/components/clio/science-study-view.ts
+msgid "version {0}"
+msgstr ""
 
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "Version {artifact_version}"
@@ -51688,10 +52066,6 @@ msgstr "Προβολή φορτίου δεδομένων του πράκτορα
 msgid "View all"
 msgstr "Προβολή όλων"
 
-#: src/components/clio/science-log-views.tsx
-msgid "View all {count} observations in Explore"
-msgstr "Προβολή όλων ({count}) στην Εξερεύνηση"
-
 #: src/components/clio/async-task-list.tsx
 msgid "View assignment"
 msgstr "Προβολή ανάθεσης"
@@ -51743,14 +52117,6 @@ msgstr "Προβολή εικόνας"
 #: src/components/clio/image-resource-view.tsx
 msgid "View image fullscreen"
 msgstr "Προβολή εικόνας σε πλήρη οθόνη"
-
-#: src/components/clio/science-log-tab.tsx
-msgid "View in explore"
-msgstr "Προβολή στην εξερεύνηση"
-
-#: src/components/clio/science-log-tab.tsx
-msgid "View in lineage"
-msgstr "Προβολή στη γενεαλογία"
 
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/science-log-take.tsx
@@ -52146,6 +52512,10 @@ msgstr "Αναμονή για αποστολή"
 #: src/components/clio/a2ui-connect-card.tsx
 msgid "Waiting…"
 msgstr "Αναμονή…"
+
+#: src/components/clio/science-study-view.ts
+msgid "Waived"
+msgstr ""
 
 #: src/lib/school/catalog.ts
 msgid "Walk through a conversation: pick a model, send a prompt, inspect tool runs, and explore interactive results."
@@ -52574,6 +52944,10 @@ msgstr "Αν ο πράκτορας εκτελεί αυτό το εργαλείο
 msgid "Which browser"
 msgstr "Ποιο πρόγραμμα περιήγησης"
 
+#: src/components/clio/science-how-we-know.tsx
+msgid "which decided"
+msgstr ""
+
 #: src/components/clio/offer-list-row.tsx
 msgid "Which installed plugins and connectors can be suggested when a conversation needs them."
 msgstr "Ποια εγκατεστημένα πρόσθετα και συνδέσεις μπορούν να προταθούν όταν τα χρειάζεται μια συνομιλία."
@@ -52581,6 +52955,10 @@ msgstr "Ποια εγκατεστημένα πρόσθετα και συνδέσ
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Which model providers are approved for your organization?"
 msgstr "Ποιοι πάροχοι μοντέλων είναι εγκεκριμένοι για τον οργανισμό σας;"
+
+#: src/components/clio/science-how-we-know.tsx
+msgid "which wrote"
+msgstr ""
 
 #: src/components/clio/attention-center.tsx
 msgid "While you were away"
@@ -52606,6 +52984,10 @@ msgstr "Ποιος το ρύθμισε"
 #: src/components/clio/settings-profile.tsx
 msgid "Who you are, for {agent}. Saved only on this computer."
 msgstr "{agentNameType, select, common {Ποιος είστε, για τον πράκτορα. Αποθηκεύεται μόνο σε αυτόν τον υπολογιστή.} other {Ποιος είστε, για τον πράκτορα {agent}. Αποθηκεύεται μόνο σε αυτόν τον υπολογιστή.}}"
+
+#: src/components/clio/science-map.tsx
+msgid "Whole study"
+msgstr ""
 
 #: src/components/clio/connector-offer-response.tsx
 #: src/components/clio/permission-operation-details.tsx
@@ -52645,10 +53027,6 @@ msgstr "Γιατί έκλεισε αυτή η ζωντανή προβολή"
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Why this memory is in {placement}"
 msgstr "Γιατί αυτή η μνήμη έχει την ένδειξη «{placement}»"
-
-#: src/components/clio/science-log-views.tsx
-msgid "Why:"
-msgstr "Γιατί:"
 
 #: src/components/clio/primitives/state-view.tsx
 msgid "Why?"
@@ -52732,6 +53110,7 @@ msgid "With the agent"
 msgstr "Στον πράκτορα"
 
 #: src/components/clio/science-log-model.ts
+#: src/components/clio/science-study-view.ts
 msgid "Withdrawn"
 msgstr "Αποσύρθηκε"
 
@@ -53109,10 +53488,6 @@ msgstr "Οι χώροι εργασίας δεν εμφανίστηκαν. Επα
 msgid "Would be disproved if"
 msgstr "Θα διαψευδόταν αν"
 
-#: src/components/clio/science-log-views.tsx
-msgid "Would be disproved if:"
-msgstr "Θα διαψευδόταν αν:"
-
 #: src/components/clio/ask-code.tsx
 #: src/components/clio/file-source-view.tsx
 #: src/components/clio/file-text-view.tsx
@@ -53143,6 +53518,10 @@ msgstr "Εγγραφή αρχείου"
 msgid "Write files"
 msgstr "Εγγραφή αρχείων"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Write report"
+msgstr ""
+
 #: src/components/clio/variant-pick-card.tsx
 msgid "Write what should change in {label} first"
 msgstr "{label}: γράψτε πρώτα τι πρέπει να αλλάξει"
@@ -53164,9 +53543,18 @@ msgstr "Γράφει ολόκληρη την απάντηση μονομιάς �
 msgid "Writing {label}…"
 msgstr "Σύνταξη {label}…"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Writing the report"
+msgstr ""
+
+#: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/session-evidence-projection.ts
 msgid "Written"
 msgstr "Γράφτηκε"
+
+#: src/components/clio/science-findings.tsx
+msgid "Written after a run it cites had already started"
+msgstr ""
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Written by {agent}"
@@ -53254,6 +53642,10 @@ msgstr "παραχώρησε τη σειρά"
 #: src/components/clio/status.tsx
 msgid "Yielded"
 msgstr "Παραχωρήθηκε"
+
+#: src/components/clio/science-study-view.ts
+msgid "you"
+msgstr ""
 
 #: src/components/clio/command-menu-work-groups.tsx
 #: src/components/clio/conversation-inspector.tsx
@@ -53390,6 +53782,10 @@ msgstr "Απαντήσατε"
 #: src/components/clio/mcp-app-surface.tsx
 msgid "You responded through {displayName}"
 msgstr "Απαντήσατε μέσω {displayName}"
+
+#: src/components/clio/science-study-view.ts
+msgid "you said no"
+msgstr ""
 
 #: src/components/clio/memory-source.tsx
 msgid "You said this"
@@ -53710,6 +54106,7 @@ msgstr "Σμίκρυνση αιτιακού γραφήματος"
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/graph-controls.tsx
 #: src/components/clio/mermaid-diagram.tsx
+#: src/components/clio/science-map.tsx
 #: src/components/clio/viewer-zoom-controls.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Zoom in"
@@ -53735,6 +54132,7 @@ msgstr "Κάντε ζουμ ή μετακινήστε τον χάρτη."
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/graph-controls.tsx
 #: src/components/clio/mermaid-diagram.tsx
+#: src/components/clio/science-map.tsx
 #: src/components/clio/viewer-zoom-controls.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Zoom out"

@@ -180,6 +180,7 @@ export function entrySummary(entry: ScienceEntry): string {
     reframe: ['rationale', 'summary', 'reason'],
     conflict: ['description', 'summary', 'details'],
     view: ['title', 'purpose'],
+    check: ['statement'],
   };
   for (const fieldKey of preferredKeys[entry.type] ?? []) {
     const val = text(fields[fieldKey]);
@@ -427,14 +428,15 @@ export function backlinks(entries: readonly ScienceEntry[]): Map<string, EntryEd
 /** The type's reader-facing name. */
 export const ENTRY_TYPE_LABELS: Record<ScienceEntry['type'], string> = {
   question: t`Question`,
-  hypothesis: t`Hypothesis`,
+  hypothesis: t`Idea`,
   experiment: t`Experiment`,
-  observation: t`Observation`,
-  evidence: t`Evidence`,
-  reframe: t`Reframe`,
-  conclusion: t`Conclusion`,
+  observation: t`Run`,
+  evidence: t`Interpretation`,
+  reframe: t`Question changed`,
+  conclusion: t`Answer`,
   conflict: t`Conflict`,
   view: t`View`,
+  check: t`Check`,
   unknown: t`Entry`,
 };
 

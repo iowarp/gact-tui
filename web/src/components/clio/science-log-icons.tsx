@@ -10,6 +10,7 @@ import {
   LoaderCircleIcon,
   MessageCircleQuestionMarkIcon,
   ScaleIcon,
+  ShieldCheckIcon,
   ShuffleIcon,
   SwordsIcon,
   type LucideIcon,
@@ -28,6 +29,7 @@ const ENTRY_ICON: Record<ScienceEntry['type'], LucideIcon> = {
   conclusion: CheckIcon,
   conflict: SwordsIcon,
   view: LayoutGridIcon,
+  check: ShieldCheckIcon,
   unknown: EyeIcon,
 };
 

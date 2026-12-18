@@ -22,6 +22,7 @@ export const scienceEntryTypeValues = [
   'conclusion',
   'conflict',
   'view',
+  'check',
 ] as const;
 
 export type ScienceEntryType = (typeof scienceEntryTypeValues)[number] | 'unknown';
@@ -50,6 +51,11 @@ export const scienceEntrySchema = z
     links: z.array(scienceLinkSchema).catch([]).default([]),
     status: text,
     status_reason: z.string().nullish(),
+    /** Who answered when the status change needed the person (a waive, a changed criterion). */
+    status_by: z.record(z.unknown()).nullish(),
+    status_at: z.string().nullish(),
+    /** What the log derives: a check's outcomes and facts, a conclusion's checks and targets. */
+    derived: z.record(z.unknown()).nullish(),
     status_stale: z.boolean().optional(),
     status_stale_reason: z.string().nullish(),
     created_at: text,
@@ -106,6 +112,59 @@ export const scienceViewSchema = z
 
 export type ScienceView = z.infer<typeof scienceViewSchema>;
 
+/** A write the log refused on structure, or a person's decision on a check. */
+export const scienceStopSchema = z
+  .object({
+    id: z.string(),
+    kind: z.enum(['stop', 'decision']).catch('stop').default('stop'),
+    attempted: text,
+    reason: text,
+    message: text,
+    checks: z.array(z.string()).catch([]).default([]),
+    approved: z.boolean().nullish(),
+    answered_by: z.record(z.unknown()).nullish(),
+    question: text,
+    branch: text,
+    at: text,
+  })
+  .passthrough();
+
+export type ScienceStop = z.infer<typeof scienceStopSchema>;
+
+/** What a question of this study starts from in another study of the workspace. */
+export const scienceBuildsOnSchema = z
+  .object({
+    from: z.string(),
+    entry: z.string(),
+    type: text,
+    study: text,
+    session_id: text,
+    question: text,
+    summary: text,
+  })
+  .passthrough();
+
+export type ScienceBuildsOn = z.infer<typeof scienceBuildsOnSchema>;
+
+/** A question from one of the study's conversations that waits on the person. */
+export const scienceWaitingQuestionSchema = z
+  .object({
+    handle: z.string(),
+    session_id: z.string(),
+    prompt: text,
+    source: text,
+    options: z
+      .array(z.object({ label: text, value: text }).passthrough())
+      .catch([])
+      .default([]),
+    decision: text,
+    check: text,
+    asked_at: text,
+  })
+  .passthrough();
+
+export type ScienceWaitingQuestion = z.infer<typeof scienceWaitingQuestionSchema>;
+
 export const scienceLogSchema = z.union([
   z
     .object({
@@ -116,6 +175,9 @@ export const scienceLogSchema = z.union([
       branches: z.array(scienceBranchSchema).default([]),
       entries: z.array(scienceEntrySchema).default([]),
       views: z.array(scienceViewSchema).catch([]).default([]),
+      stops: z.array(scienceStopSchema).catch([]).default([]),
+      builds_on: z.array(scienceBuildsOnSchema).catch([]).default([]),
+      questions: z.array(scienceWaitingQuestionSchema).catch([]).default([]),
     })
     .passthrough(),
   z.object({ session_id: z.string(), in_study: z.literal(false) }).passthrough(),
