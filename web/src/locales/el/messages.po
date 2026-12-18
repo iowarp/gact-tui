@@ -32498,6 +32498,7 @@ msgstr "Πακέτα"
 msgid "Packs"
 msgstr "Πακέτα"
 
+#: src/components/clio/browser-frame.tsx
 #: src/components/clio/permission-operation-details.tsx
 msgid "Page"
 msgstr "Σελίδα"
@@ -42163,6 +42164,10 @@ msgstr "Εμφάνιση καρτέλας"
 #: src/lib/school/tutorials/data/basics-data.ts
 msgid "Show the 2017 and 2019 Atlantic hurricane tracks."
 msgstr "Εμφανίστε τις τροχιές των τυφώνων του Ατλαντικού του 2017 και του 2019."
+
+#: src/components/clio/browser-frame.tsx
+msgid "Show the address"
+msgstr "Εμφάνιση διεύθυνσης"
 
 #: src/components/clio/resource-states.tsx
 msgid "Show the beginning"

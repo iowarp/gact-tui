@@ -32498,6 +32498,7 @@ msgstr "Paquetes"
 msgid "Packs"
 msgstr "Paquetes"
 
+#: src/components/clio/browser-frame.tsx
 #: src/components/clio/permission-operation-details.tsx
 msgid "Page"
 msgstr "Página"
@@ -42163,6 +42164,10 @@ msgstr "Mostrar pestaña"
 #: src/lib/school/tutorials/data/basics-data.ts
 msgid "Show the 2017 and 2019 Atlantic hurricane tracks."
 msgstr "Muestra las trayectorias de los huracanes del Atlántico de 2017 y 2019."
+
+#: src/components/clio/browser-frame.tsx
+msgid "Show the address"
+msgstr "Mostrar la dirección"
 
 #: src/components/clio/resource-states.tsx
 msgid "Show the beginning"

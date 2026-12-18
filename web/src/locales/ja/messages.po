@@ -32498,6 +32498,7 @@ msgstr "パッケージ"
 msgid "Packs"
 msgstr "パック"
 
+#: src/components/clio/browser-frame.tsx
 #: src/components/clio/permission-operation-details.tsx
 msgid "Page"
 msgstr "ページ"
@@ -42163,6 +42164,10 @@ msgstr "タブを表示"
 #: src/lib/school/tutorials/data/basics-data.ts
 msgid "Show the 2017 and 2019 Atlantic hurricane tracks."
 msgstr "2017年と2019年の大西洋のハリケーン経路を表示してください。"
+
+#: src/components/clio/browser-frame.tsx
+msgid "Show the address"
+msgstr "アドレスを表示"
 
 #: src/components/clio/resource-states.tsx
 msgid "Show the beginning"

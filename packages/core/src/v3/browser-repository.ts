@@ -35,10 +35,20 @@ const certificateSchema = z
 
 export type BrowserCertificate = NonNullable<z.infer<typeof certificateSchema>>;
 
+/**
+ * How the Browser tab draws a page: `browser` inside the full frame row with its address,
+ * or `app` as content under its label. A value this build does not know draws the full
+ * row, so an address is never hidden by mistake.
+ */
+const presentationSchema = z.enum(['browser', 'app']).catch('browser');
+
+export type BrowserPagePresentation = z.infer<typeof presentationSchema>;
+
 export const browserPageSchema = z.object({
   id: z.string(),
   session_id: z.string(),
   label: z.string().default(''),
+  presentation: presentationSchema,
   url: z.string().default(''),
   host: z.string().default(''),
   title: z.string().default(''),
@@ -121,6 +131,21 @@ export class BrowserRepository extends StructuredFileRepository {
       method: 'POST',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/browser/pages`,
       body: target,
+      decode: (value) => openedSchema.parse(value),
+      signal,
+    });
+    return result.page;
+  }
+
+  /** Draw a page shown as content inside the full frame row from now on, with its address. */
+  public async showBrowserAddress(
+    sessionId: string,
+    pageId: string,
+    signal?: AbortSignal,
+  ): Promise<BrowserPage> {
+    const result = await this.transport.request({
+      method: 'POST',
+      path: `/v1/sessions/${encodeURIComponent(sessionId)}/browser/pages/${encodeURIComponent(pageId)}/show-address`,
       decode: (value) => openedSchema.parse(value),
       signal,
     });
