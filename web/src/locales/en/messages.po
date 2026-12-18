@@ -31986,6 +31986,7 @@ msgid "Opening Runs"
 msgstr "Opening Runs"
 
 #: src/components/clio/provider-actions.ts
+#: src/components/clio/provider-auth-panel.tsx
 msgid "Opening sign-in…"
 msgstr "Opening sign-in…"
 
@@ -43708,6 +43709,10 @@ msgstr "Start line"
 #: src/components/clio/mcp-server-log-viewer.tsx
 msgid "Start of log"
 msgstr "Start of log"
+
+#: src/components/clio/provider-auth-panel.tsx
+msgid "Start over"
+msgstr "Start over"
 
 #: src/components/clio/managed-service-target-utils.ts
 msgid "Start Podman, then check again."

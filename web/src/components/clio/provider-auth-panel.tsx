@@ -20,6 +20,8 @@ interface ProviderAuthPanelProps {
   completeError?: string;
   launchError: string;
   onLaunchError: (message: string) => void;
+  onStartOver?: (options?: { external?: boolean }) => void;
+  startOverPending?: boolean;
   /** Kept for callers; the running steps already say the flow is waiting. */
   pollingState?: ProviderAuthStatus['state'];
 }
@@ -42,6 +44,8 @@ export function ProviderAuthPanel({
   completeError,
   launchError,
   onLaunchError,
+  onStartOver,
+  startOverPending = false,
 }: ProviderAuthPanelProps) {
   const { browser, device } = authFlow;
   const [copied, setCopied] = useState(false);
@@ -151,7 +155,24 @@ export function ProviderAuthPanel({
           {completePending ? t`Finishing…` : t`Finish`}
         </Button>
       </form>
-      {completeError ? <p className="text-xs text-destructive">{completeError}</p> : null}
+      {completeError ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-xs text-destructive" role="alert">
+            {completeError}
+          </p>
+          {onStartOver ? (
+            <Button
+              disabled={completePending || startOverPending}
+              onClick={(event) => onStartOver({ external: event.shiftKey })}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              {startOverPending ? t`Opening sign-in…` : t`Start over`}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -31970,6 +31970,7 @@ msgid "Opening Runs"
 msgstr ""
 
 #: src/components/clio/provider-actions.ts
+#: src/components/clio/provider-auth-panel.tsx
 msgid "Opening sign-in…"
 msgstr ""
 
@@ -43690,6 +43691,10 @@ msgstr ""
 
 #: src/components/clio/mcp-server-log-viewer.tsx
 msgid "Start of log"
+msgstr ""
+
+#: src/components/clio/provider-auth-panel.tsx
+msgid "Start over"
 msgstr ""
 
 #: src/components/clio/managed-service-target-utils.ts
