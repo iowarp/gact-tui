@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { ExternalLink } from '@/components/ui/external-link';
 import { useAuthPosture } from '@/hooks/use-auth-posture';
+import { useAuthSubjects } from '@/hooks/use-auth-subject';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
 import { connectionScope } from '@/lib/connection-scope';
@@ -23,6 +24,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ConnectedAccountSignIn } from './connected-source-auth';
 import { AuthGrantsSection } from './auth-grants-panel';
+import { UnifiedAuthStatusBadge } from './unified-auth-control';
 import {
   CredentialLocationRow,
   RevocationOutcomeNotice,
@@ -105,14 +107,20 @@ export function DataSourceSettings() {
     setSelection(provider ? { scope, provider } : undefined);
   const connect = (provider: SourceProvider, choice?: ObsidianChoice) =>
     setConnection({ scope, provider, choice });
+  const authSubjects = useAuthSubjects();
+  const subjectByProvider = new Map(
+    (authSubjects.data ?? [])
+      .filter((item) => item.kind === 'storage_account' || item.kind === 'storage')
+      .map((item) => [item.provider_id, item]),
+  );
   const providers = useQuery({
     queryKey: ['connected-storage', scope, 'accounts'],
     queryFn: ({ signal }) => repository.storageProviders(signal),
-    refetchInterval: (query) => (unsupported(query.state.error) ? false : 30_000),
     retry: false,
   });
   const signOut = useMutation({
-    mutationFn: (provider: SourceProvider) => repository.signOutStorageAccount(provider.id),
+    mutationFn: (provider: SourceProvider) =>
+      repository.signOutAuthSubject(`storage:${provider.id}`),
     onSuccess: async (result) => {
       await Promise.all([
         client.invalidateQueries({ queryKey: ['connected-storage', scope] }),
@@ -130,9 +138,18 @@ export function DataSourceSettings() {
     ) ?? [];
 
   const row = (account: SourceProvider) => {
+    const liveSubject = subjectByProvider.get(account.id);
     const state = accountState(account);
     const obsidian = account.id === 'obsidian';
-    const baseMeta = accountMeta(account);
+    const isAuthed = liveSubject ? liveSubject.state === 'ready' : account.authenticated;
+    const baseMeta =
+      liveSubject?.state === 'failed' && liveSubject.error_message
+        ? liveSubject.error_message
+        : liveSubject?.state === 'expired'
+          ? liveSubject.error_message || t`Sign-in expired. Sign in again.`
+          : liveSubject?.state === 'revoked'
+            ? liveSubject.error_message || t`Access revoked. Sign in again.`
+            : accountMeta(account);
     const showLocation = Boolean(
       account.credential_location &&
         (account.authenticated ||
@@ -197,7 +214,7 @@ export function DataSourceSettings() {
         slot={
           obsidian ? (
             <SlotButton onClick={() => connect(account, 'new')}>{t`New vault`}</SlotButton>
-          ) : account.authenticated ? null : (
+          ) : isAuthed ? null : (
             <SlotButton
               disabled={!account.configured}
               label={t`Sign in to ${ph({ name: account.name })}`}
@@ -207,7 +224,13 @@ export function DataSourceSettings() {
             </SlotButton>
           )
         }
-        status={state ? <StatusIndicator label={state.label} tone={state.tone} /> : null}
+        status={
+          liveSubject && !obsidian ? (
+            <UnifiedAuthStatusBadge state={liveSubject.state} />
+          ) : state ? (
+            <StatusIndicator label={state.label} tone={state.tone} />
+          ) : null
+        }
         title={account.name}
       />
     );

@@ -4378,6 +4378,10 @@ msgstr "Ο πάροχος {provider} χρειάζεται σύνδεση πρι�
 msgid "{provider} provider"
 msgstr "Πάροχος {provider}"
 
+#: src/components/clio/unified-auth-control.tsx
+msgid "{provider} sign-in"
+msgstr "Σύνδεση {provider}"
+
 #: src/components/clio/reply-failure.ts
 msgid "{provider} support is not installed on the connected agent. Install it from Models, then try again."
 msgstr "Η υποστήριξη για {provider} δεν είναι εγκατεστημένη στον συνδεδεμένο πράκτορα. Εγκαταστήστε την από τα Μοντέλα και δοκιμάστε ξανά."
@@ -5772,10 +5776,6 @@ msgstr "Το <0>{tool}</0> περιμένει αυτό και μετά συνε�
 msgid "<0>Add an email in Profile</0> to use it here."
 msgstr "<0>Προσθέστε ένα email στο Προφίλ</0> για να το χρησιμοποιήσετε εδώ."
 
-#: src/components/clio/github-source-auth.tsx
-msgid "<0>Choose the repositories to publish to on GitHub</0> and return here to sign in."
-msgstr "<0>Επιλέξτε στο GitHub τα αποθετήρια για δημοσίευση</0> και επιστρέψτε εδώ για να συνδεθείτε."
-
 #. placeholder {0}: setting.effect
 #: src/components/clio/settings-runtime.tsx
 msgid "<0>Effect:</0> {0}"
@@ -6484,10 +6484,6 @@ msgstr "Σχετικά με τη ρύθμιση ιδιωτικών δεδομέ�
 msgid "About private Flowcept settings"
 msgstr "Σχετικά με τις ιδιωτικές ρυθμίσεις Flowcept"
 
-#: src/components/clio/connected-source-auth.tsx
-msgid "About private sign in"
-msgstr "Σχετικά με την ιδιωτική σύνδεση"
-
 #: src/components/clio/service-management-facts.tsx
 msgid "About provenance verification"
 msgstr "Σχετικά με την επαλήθευση προέλευσης"
@@ -6627,6 +6623,10 @@ msgstr "Πρόσβαση σε αποθετήρια, αρχεία και αιτή
 msgid "Access revoked for {site}"
 msgstr "Ανακλήθηκε η πρόσβαση για: {site}"
 
+#: src/components/clio/settings-data-sources.tsx
+msgid "Access revoked. Sign in again."
+msgstr "Η πρόσβαση ανακλήθηκε. Συνδεθείτε ξανά."
+
 #: src/components/clio/settings-permissions.tsx
 #: src/components/clio/settings-session-defaults.tsx
 msgid "Access rules"
@@ -6657,6 +6657,10 @@ msgstr "Η πρόσβαση σε αυτό το αποθηκευμένο αρχε
 msgid "Access token"
 msgstr "Διακριτικό πρόσβασης"
 
+#: src/components/clio/unified-auth-control.tsx
+msgid "Access was revoked. Sign in again to continue."
+msgstr "Η πρόσβαση ανακλήθηκε. Συνδεθείτε ξανά για να συνεχίσετε."
+
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/memory-document-helpers.ts
@@ -6680,10 +6684,6 @@ msgstr "Τα όρια λογαριασμού δεν είναι διαθέσιμ�
 #: src/components/clio/settings-memory.tsx
 msgid "Account memory"
 msgstr "Μνήμη λογαριασμού"
-
-#: src/components/clio/obsidian-account-settings.tsx
-msgid "Account password"
-msgstr "Κωδικός πρόσβασης λογαριασμού"
 
 #: src/components/clio/session-usage-readout.tsx
 msgid "Account usage: {summary}"
@@ -8034,10 +8034,6 @@ msgstr "Έγκριση πρόσβασης"
 msgid "Allow access to"
 msgstr "Να επιτρέπεται η πρόσβαση σε"
 
-#: src/components/clio/connected-source-auth.tsx
-msgid "Allow access to this collection"
-msgstr "Να επιτρέπεται η πρόσβαση σε αυτή τη συλλογή"
-
 #: src/components/clio/auth-grants-panel.tsx
 msgid "Allow agent on {site} to use your services?"
 msgstr "Να επιτραπεί στον πράκτορα σε {site} η χρήση των υπηρεσιών σας;"
@@ -8612,6 +8608,7 @@ msgid "Anywhere"
 msgstr "Οπουδήποτε"
 
 #: src/components/clio/policy-payload-preview.tsx
+#: src/components/clio/unified-auth-control.tsx
 #: src/lib/provider-availability.ts
 msgid "API key"
 msgstr "Κλειδί API"
@@ -9551,17 +9548,9 @@ msgstr "Έλεγχος ταυτότητας: {0}"
 msgid "Authored by {agent}"
 msgstr "{agentNameType, select, common {Δημιουργήθηκε από τον πράκτορα} other {Δημιουργήθηκε από {agent}}}"
 
-#: src/components/clio/a2ui-source-sign-in.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Authorization code or redirect URL"
 msgstr "Κωδικός εξουσιοδότησης ή URL ανακατεύθυνσης"
-
-#: src/components/clio/connected-source-auth.tsx
-msgid "Authorization code or return URL"
-msgstr "Κωδικός εξουσιοδότησης ή URL επιστροφής"
-
-#: src/components/clio/connected-source-auth.tsx
-msgid "Authorize collection"
-msgstr "Εξουσιοδότηση συλλογής"
 
 #: src/components/clio/plan-mode-label.ts
 msgid "Auto-execute"
@@ -10782,6 +10771,7 @@ msgstr "Δεν είναι δυνατή η εκκίνηση"
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/share-session-dialog.tsx
 #: src/components/clio/source-operation-status.tsx
+#: src/components/clio/unified-auth-control.tsx
 #: src/components/reui/date-selector.tsx
 #: src/providers/connection-provider.tsx
 #: src/routes/connection-page.tsx
@@ -10879,13 +10869,6 @@ msgstr "Ακύρωση χρονοπρογραμματισμού"
 #: src/components/clio/session-work.tsx
 msgid "Cancel schedule: {question}"
 msgstr "Ακύρωση χρονοπρογραμματισμού: {question}"
-
-#: src/components/clio/a2ui-source-sign-in.tsx
-#: src/components/clio/connected-source-auth.tsx
-#: src/components/clio/github-source-auth.tsx
-#: src/components/clio/ndp-device-auth.tsx
-msgid "Cancel sign-in"
-msgstr "Ακύρωση σύνδεσης"
 
 #: src/components/clio/async-task-list.tsx
 #: src/components/clio/runs-explorer.tsx
@@ -11400,6 +11383,7 @@ msgstr "Τα μοντέλα συνομιλίας δεν μπορούν να δι
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/settings-tools.tsx
 #: src/components/clio/tool-operation.ts
+#: src/components/clio/unified-auth-control.tsx
 msgid "Check"
 msgstr "Έλεγχος"
 
@@ -11605,6 +11589,7 @@ msgid "Checking {agent} components"
 msgstr "{agentNameType, select, common {Έλεγχος στοιχείων του πράκτορα} other {Έλεγχος στοιχείων του πράκτορα {agent}}}"
 
 #: src/components/clio/mcp-app-reopen.tsx
+#: src/components/clio/provider-setup-state.ts
 msgid "Checking {name}…"
 msgstr "Έλεγχος {name}…"
 
@@ -11624,6 +11609,10 @@ msgstr "Έλεγχος για ενημερώσεις πελάτη…"
 #: src/components/clio/workbench-activity-model.ts
 msgid "checking completion"
 msgstr "έλεγχος ολοκλήρωσης"
+
+#: src/components/clio/unified-auth-control.tsx
+msgid "Checking connection…"
+msgstr "Έλεγχος σύνδεσης…"
 
 #: src/components/clio/settings-security.tsx
 msgid "Checking credential storage…"
@@ -11796,6 +11785,7 @@ msgstr "Έλεγχος του κλειδιού σας…"
 #: src/components/clio/service-management-panel.tsx
 #: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-tools.tsx
+#: src/components/clio/unified-auth-control.tsx
 #: src/components/clio/workspace-resource-derivatives.tsx
 msgid "Checking…"
 msgstr "Έλεγχος…"
@@ -13304,10 +13294,6 @@ msgstr "Το πλήρες αποτέλεσμα εμφανίστηκε"
 msgid "Complete saved output"
 msgstr "Πλήρης αποθηκευμένη έξοδος"
 
-#: src/components/clio/connected-source-auth.tsx
-msgid "Complete sign in"
-msgstr "Ολοκλήρωση σύνδεσης"
-
 #: src/components/clio/tool-result-primitives.tsx
 msgid "completed"
 msgstr "ολοκληρώθηκε"
@@ -13359,10 +13345,6 @@ msgstr "ολοκληρώθηκε, ήδη διαθέσιμο"
 #: src/components/clio/tool-result-primitives.tsx
 msgid "completed, returned after {duration}"
 msgstr "ολοκληρώθηκε, επεστράφη μετά από {duration}"
-
-#: src/components/clio/connected-source-auth.tsx
-msgid "Completing sign in…"
-msgstr "Ολοκλήρωση σύνδεσης…"
 
 #: src/widget-gallery.tsx
 msgid "Component"
@@ -13609,10 +13591,6 @@ msgstr "Επιβεβαίωση φράσης πρόσβασης"
 msgid "Confirm that {agent} itself and the components it depends on are ready."
 msgstr "{agentNameType, select, common {Επιβεβαιώστε ότι ο ίδιος ο πράκτορας και τα στοιχεία από τα οποία εξαρτάται είναι έτοιμα.} other {Επιβεβαιώστε ότι ο ίδιος ο πράκτορας {agent} και τα στοιχεία από τα οποία εξαρτάται είναι έτοιμα.}}"
 
-#: src/components/clio/ndp-device-auth.tsx
-msgid "Confirm this code on NDP:"
-msgstr "Επιβεβαιώστε αυτόν τον κωδικό στο NDP:"
-
 #: src/components/clio/plan-decision-controls.tsx
 msgid "Confirmation policy"
 msgstr "Πολιτική επιβεβαίωσης"
@@ -13668,10 +13646,6 @@ msgstr "Σύνδεση"
 msgctxt "verb: tool action"
 msgid "Connect"
 msgstr "Σύνδεση"
-
-#: src/components/clio/ndp-device-auth.tsx
-msgid "Connect {agent} using your existing NDP login. Reused across workspaces."
-msgstr "{agentNameType, select, common {Συνδέστε τον πράκτορα με την υπάρχουσα σύνδεσή σας στο NDP. Επαναχρησιμοποιείται σε όλους τους χώρους εργασίας.} other {Συνδέστε τον πράκτορα {agent} με την υπάρχουσα σύνδεσή σας στο NDP. Επαναχρησιμοποιείται σε όλους τους χώρους εργασίας.}}"
 
 #: src/components/clio/managed-services.tsx
 msgid "Connect {executionHostLabel} through Desktop to inspect and manage its services."
@@ -13878,6 +13852,7 @@ msgstr "Συνδέστε τον λογαριασμό σας για πρόσβα�
 #: src/components/clio/machines/machine-identity.ts
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/managed-services.tsx
+#: src/components/clio/mcp-sign-in.tsx
 #: src/components/clio/school/stages/deploy-stage.tsx
 #: src/lib/infrastructure-service-labels.ts
 msgid "Connected"
@@ -14756,6 +14731,7 @@ msgstr "Ψυχρό"
 #: src/components/clio/text-file-copy-action.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-operation-result.tsx
+#: src/components/clio/unified-auth-control.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/lib/extension-library-entries.ts
 msgid "Copied"
@@ -14849,6 +14825,7 @@ msgstr "Αντιγράφηκε: {folder}"
 #: src/components/clio/provider-auth-panel.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-operation-result.tsx
+#: src/components/clio/unified-auth-control.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Copy"
 msgstr "Αντιγραφή"
@@ -15439,6 +15416,7 @@ msgstr "Δεν ήταν δυνατό το άνοιγμα του συνδέσμο
 
 #: src/components/clio/provider-actions.ts
 #: src/components/clio/provider-auth-panel.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Could not open the sign-in page."
 msgstr "Δεν ήταν δυνατό το άνοιγμα της σελίδας σύνδεσης."
 
@@ -18693,6 +18671,7 @@ msgid "Enter the agent’s address."
 msgstr "Εισαγάγετε τη διεύθυνση του πράκτορα."
 
 #: src/components/clio/provider-auth-panel.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Enter the code"
 msgstr "Εισαγάγετε τον κωδικό"
 
@@ -18703,14 +18682,6 @@ msgstr "Εισαγάγετε την εντολή που εκκινεί τον δ
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Enter the MCP server URL"
 msgstr "Εισαγάγετε το URL του διακομιστή MCP"
-
-#: src/components/clio/a2ui-source-sign-in.tsx
-msgid "Enter this code on {provider}:"
-msgstr "Εισαγάγετε αυτόν τον κωδικό στον πάροχο {provider}:"
-
-#: src/components/clio/github-source-auth.tsx
-msgid "Enter this code on GitHub:"
-msgstr "Εισαγάγετε αυτόν τον κωδικό στο GitHub:"
 
 #: src/components/clio/infrastructure-topology.tsx
 msgid "Enter to add one."
@@ -19292,6 +19263,7 @@ msgstr "έληξε"
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/question-tool-presentation.ts
 #: src/components/clio/run-record.tsx
+#: src/components/clio/unified-auth-control.tsx
 #: src/lib/auth-grants.ts
 #: src/lib/variant-runs.ts
 msgid "Expired"
@@ -19545,6 +19517,7 @@ msgstr "απέτυχε"
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/task-flow-state.ts
+#: src/components/clio/unified-auth-control.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/lib/compute-job-helpers.ts
 #: src/lib/mcp-preparation.ts
@@ -20136,8 +20109,8 @@ msgstr "Εύρεση της έκδοσης προς εγκατάσταση"
 msgid "Findings"
 msgstr "Ευρήματα"
 
-#: src/components/clio/a2ui-source-sign-in.tsx
 #: src/components/clio/provider-auth-panel.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Finish"
 msgstr "Ολοκλήρωση"
 
@@ -20160,14 +20133,6 @@ msgstr "Ολοκλήρωση σύνδεσης"
 #: src/components/clio/mcp-sign-in.tsx
 msgid "Finish signing in in the browser window."
 msgstr "Ολοκληρώστε τη σύνδεση στο παράθυρο του προγράμματος περιήγησης."
-
-#: src/components/clio/a2ui-source-sign-in.tsx
-msgid "Finish signing in with {provider}. {agent} will connect automatically when you return."
-msgstr "{agentNameType, select, common {Ολοκληρώστε τη σύνδεση με {provider}. Ο πράκτορας θα συνδεθεί αυτόματα όταν επιστρέψετε.} other {Ολοκληρώστε τη σύνδεση με {provider}. Ο πράκτορας {agent} θα συνδεθεί αυτόματα όταν επιστρέψετε.}}"
-
-#: src/components/clio/connected-source-auth.tsx
-msgid "Finish signing in with Google. {agent} will connect automatically when you return."
-msgstr "{agentNameType, select, common {Ολοκληρώστε τη σύνδεση με το Google. Ο πράκτορας θα συνδεθεί αυτόματα όταν επιστρέψετε.} other {Ολοκληρώστε τη σύνδεση με το Google. Ο πράκτορας {agent} θα συνδεθεί αυτόματα όταν επιστρέψετε.}}"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Finish the connection route first"
@@ -20231,6 +20196,7 @@ msgid "Finishing up…"
 msgstr "Ολοκλήρωση…"
 
 #: src/components/clio/provider-auth-panel.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Finishing…"
 msgstr "Ολοκλήρωση…"
 
@@ -20587,10 +20553,6 @@ msgstr "Για παράδειγμα, εργαστήριο ares"
 #: src/components/clio/memory-create.tsx
 msgid "For example, field sensors"
 msgstr "Για παράδειγμα, αισθητήρες πεδίου"
-
-#: src/components/clio/github-source-auth.tsx
-msgid "For private repositories or saving changes, <0>choose repositories on GitHub</0> and return here to sign in."
-msgstr "Για ιδιωτικά αποθετήρια ή για αποθήκευση αλλαγών, <0>επιλέξτε αποθετήρια στο GitHub</0> και επιστρέψτε εδώ για σύνδεση."
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "for tools matching {tools}"
@@ -21227,21 +21189,9 @@ msgstr "Εργαλείο γραμμής εντολών GitHub"
 msgid "GitHub Copilot"
 msgstr "GitHub Copilot"
 
-#: src/components/clio/github-source-auth.tsx
-msgid "GitHub did not return a sign-in code. Try again."
-msgstr "Το GitHub δεν επέστρεψε κωδικό σύνδεσης. Δοκιμάστε ξανά."
-
 #: src/components/clio/settings-access-rule-model.ts
 msgid "GitHub release assets and git LFS objects"
 msgstr "Στοιχεία εκδόσεων GitHub και αντικείμενα git LFS"
-
-#: src/components/clio/github-source-auth.tsx
-msgid "GitHub sign in"
-msgstr "Σύνδεση στο GitHub"
-
-#: src/components/clio/github-source-auth.tsx
-msgid "GitHub sign-in code"
-msgstr "Κωδικός σύνδεσης GitHub"
 
 #: src/lib/github-releases.ts
 msgid "GitHub's limit for update checks from this network is used up until {time}."
@@ -25496,6 +25446,10 @@ msgstr "Φόρτωση εργασίας συνεδρίας…"
 msgid "Loading settings…"
 msgstr "Φόρτωση ρυθμίσεων…"
 
+#: src/components/clio/unified-auth-control.tsx
+msgid "Loading sign-in status…"
+msgstr "Φόρτωση κατάστασης σύνδεσης…"
+
 #: src/gallery-skill-dialog.tsx
 msgid "Loading skill…"
 msgstr "Φόρτωση δεξιότητας…"
@@ -25827,7 +25781,6 @@ msgstr "Αρχείο καταγραφής"
 msgid "Log for {title}"
 msgstr "Αρχείο καταγραφής για {title}"
 
-#: src/components/clio/connected-source-auth.tsx
 #: src/components/clio/model-picker-provider-panel.tsx
 #: src/components/clio/provider-login-button.tsx
 msgid "Log in"
@@ -27724,14 +27677,6 @@ msgstr "Διεύθυνση NDP"
 #: src/components/clio/ndp-endpoint-panel.tsx
 msgid "NDP endpoints"
 msgstr "Διευθύνσεις NDP"
-
-#: src/components/clio/ndp-device-auth.tsx
-msgid "NDP sign in"
-msgstr "Σύνδεση στο NDP"
-
-#: src/components/clio/ndp-device-auth.tsx
-msgid "NDP sign-in code"
-msgstr "Κωδικός σύνδεσης NDP"
 
 #: src/components/clio/ndp-source-picker.tsx
 msgid "NDP view"
@@ -30720,10 +30665,6 @@ msgstr "Παρατηρήθηκε στον γύρο που το περιέχει"
 msgid "observed just now"
 msgstr "παρατηρήθηκε μόλις τώρα"
 
-#: src/components/clio/obsidian-account-settings.tsx
-msgid "Obsidian account email"
-msgstr "Email λογαριασμού Obsidian"
-
 #: src/components/clio/knowledge-vault-actions.tsx
 #: src/hooks/use-knowledge-attachment.ts
 msgid "Obsidian knowledge note"
@@ -31432,10 +31373,6 @@ msgstr "Άνοιγμα πλήρους προβολής"
 msgid "Open General"
 msgstr "Άνοιγμα Γενικών"
 
-#: src/components/clio/github-source-auth.tsx
-msgid "Open GitHub sign-in"
-msgstr "Άνοιγμα σύνδεσης GitHub"
-
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Open in a browser tab"
 msgstr "Άνοιγμα σε καρτέλα προγράμματος περιήγησης"
@@ -31601,10 +31538,6 @@ msgstr "Ανοίξτε τα Μοντέλα και ελέγξτε το γλωσσ
 msgid "Open Models to install Claude Code on the connected agent."
 msgstr "Ανοίξτε τα Μοντέλα για να εγκαταστήσετε το Claude Code στον συνδεδεμένο πράκτορα."
 
-#: src/components/clio/ndp-device-auth.tsx
-msgid "Open NDP sign-in"
-msgstr "Άνοιγμα σύνδεσης NDP"
-
 #: src/components/clio/file-viewer-take.tsx
 msgid "Open options"
 msgstr "Επιλογές ανοίγματος"
@@ -31692,9 +31625,8 @@ msgstr "Άνοιγμα ενότητας"
 msgid "Open session Work"
 msgstr "Άνοιγμα Εργασίας συνεδρίας"
 
-#: src/components/clio/a2ui-source-sign-in.tsx
-#: src/components/clio/connected-source-auth.tsx
 #: src/components/clio/provider-auth-panel.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Open sign-in page"
 msgstr "Άνοιγμα σελίδας σύνδεσης"
 
@@ -31821,10 +31753,6 @@ msgstr "Άνοιγμα της εκτέλεσης"
 #: src/components/clio/task-activity-row.tsx
 msgid "Open the run record: {title}"
 msgstr "Άνοιγμα της εγγραφής εκτέλεσης: {title}"
-
-#: src/components/clio/a2ui-source-sign-in.tsx
-msgid "Open the sign-in page first"
-msgstr "Ανοίξτε πρώτα τη σελίδα σύνδεσης"
 
 #: src/widget-gallery-demos.ts
 msgid "Open the Sources tab"
@@ -31973,14 +31901,6 @@ msgstr "Για το άνοιγμα σε άλλες εφαρμογές απαιτ
 #: src/tauri/workspace-terminal.ts
 msgid "Opening folders is available in the installed desktop app."
 msgstr "Το άνοιγμα φακέλων είναι διαθέσιμο μόνο στην εγκατεστημένη εφαρμογή υπολογιστή."
-
-#: src/components/clio/github-source-auth.tsx
-msgid "Opening GitHub…"
-msgstr "Άνοιγμα του GitHub…"
-
-#: src/components/clio/ndp-device-auth.tsx
-msgid "Opening NDP…"
-msgstr "Άνοιγμα του NDP…"
 
 #: src/routes/runs-page.tsx
 msgid "Opening Runs"
@@ -32780,6 +32700,10 @@ msgstr "Επικόλληση ιδιωτικού κλειδιού"
 msgid "Paste access token"
 msgstr "Επικόλληση διακριτικού πρόσβασης"
 
+#: src/components/clio/unified-auth-control.tsx
+msgid "Paste API key"
+msgstr "Επικολλήστε το κλειδί API"
+
 #: src/components/clio/settings-general.tsx
 #: src/lib/settings-search-rows.ts
 msgid "Paste as source after"
@@ -32789,9 +32713,9 @@ msgstr "Επικόλληση ως πηγή μετά από"
 msgid "Paste error messages or notes here. Emails, keys, tokens, and home paths are redacted in the preview below."
 msgstr "Επικολλήστε μηνύματα σφάλματος ή σημειώσεις εδώ. Email, κλειδιά, διακριτικά και τοπικές διαδρομές αποκρύπτονται στην προεπισκόπηση."
 
-#: src/components/clio/a2ui-source-sign-in.tsx
-msgid "Paste the code or redirect URL"
-msgstr "Επικολλήστε τον κωδικό ή το URL ανακατεύθυνσης"
+#: src/components/clio/unified-auth-control.tsx
+msgid "Paste the code or redirect URL here"
+msgstr "Επικολλήστε τον κωδικό ή το URL ανακατεύθυνσης εδώ"
 
 #: src/components/clio/github-revision-picker.tsx
 msgid "Paste the commit ID"
@@ -35639,6 +35563,7 @@ msgstr "Διαβάζει έως {tokens} token ταυτόχρονα. Το ίδι
 #: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/settings-tools.tsx
+#: src/components/clio/unified-auth-control.tsx
 #: src/components/clio/workbench-sources-list.tsx
 #: src/hooks/use-connection-availability.ts
 #: src/hooks/use-known-connections.ts
@@ -38448,10 +38373,6 @@ msgstr "Επιστροφή στη γονική συνομιλία {title}"
 msgid "Return to the {agent} window where you started signing in. You can paste this page’s address into its sign-in form."
 msgstr "{agentNameType, select, common {Επιστρέψτε στο παράθυρο του πράκτορα όπου ξεκινήσατε τη σύνδεση. Μπορείτε να επικολλήσετε τη διεύθυνση αυτής της σελίδας στη φόρμα σύνδεσής του.} other {Επιστρέψτε στο παράθυρο του πράκτορα {agent} όπου ξεκινήσατε τη σύνδεση. Μπορείτε να επικολλήσετε τη διεύθυνση αυτής της σελίδας στη φόρμα σύνδεσής του.}}"
 
-#: src/components/clio/connected-source-auth.tsx
-msgid "Return URL after authorization"
-msgstr "URL επιστροφής μετά την εξουσιοδότηση"
-
 #: src/components/clio/flow-run-presentation.ts
 msgctxt "flow step state"
 msgid "returned"
@@ -38667,6 +38588,7 @@ msgstr "Ανάκληση πρόσβασης για: {site};"
 msgid "Revoke access on sign out"
 msgstr "Ανάκληση πρόσβασης κατά την αποσύνδεση"
 
+#: src/components/clio/unified-auth-control.tsx
 #: src/lib/auth-grants.ts
 msgid "Revoked"
 msgstr "Ανακλήθηκε"
@@ -39555,6 +39477,7 @@ msgid "Save host"
 msgstr "Αποθήκευση κεντρικού υπολογιστή"
 
 #: src/components/clio/search-source-key-dialog.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Save key"
 msgstr "Αποθήκευση κλειδιού"
 
@@ -39899,6 +39822,7 @@ msgstr "Αποθήκευση του κλειδιού σας…"
 #: src/components/clio/settings-schedule-dialog.tsx
 #: src/components/clio/source-edit-form.tsx
 #: src/components/clio/ssh-host-dialog.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Saving…"
 msgstr "Αποθήκευση…"
 
@@ -42451,6 +42375,7 @@ msgstr "Πλευρική στήλη"
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/settings-data-sources.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Sign in"
 msgstr "Είσοδος"
 
@@ -42462,6 +42387,7 @@ msgstr "Σύνδεση"
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/model-picker-provider-panel.tsx
 #: src/components/clio/provider-connect-state.tsx
+#: src/components/clio/unified-auth-control.tsx
 #: src/components/clio/workbench-sources-list.tsx
 msgid "Sign in again"
 msgstr "Συνδεθείτε ξανά"
@@ -42481,10 +42407,6 @@ msgstr "Συνδεθείτε για ιδιωτικά σύνολα δεδομέν
 #: src/components/clio/composer-model-label.tsx
 msgid "Sign in required"
 msgstr "Απαιτείται σύνδεση"
-
-#: src/components/clio/connected-source-auth.tsx
-msgid "Sign in through your browser"
-msgstr "Συνδεθείτε μέσω του προγράμματος περιήγησής σας"
 
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
@@ -42554,14 +42476,6 @@ msgstr "Συνδεθείτε στο Globus για να έχετε πρόσβασ
 msgid "Sign in to Google Drive to reach your folders."
 msgstr "Συνδεθείτε στο Google Drive για να έχετε πρόσβαση στους φακέλους σας."
 
-#: src/components/clio/ndp-device-auth.tsx
-msgid "Sign in to NDP"
-msgstr "Συνδεθείτε στο NDP"
-
-#: src/components/clio/obsidian-account-settings.tsx
-msgid "Sign in to Obsidian"
-msgstr "Σύνδεση στο Obsidian"
-
 #: src/components/clio/settings-data-sources.tsx
 msgid "Sign in to services that require an account, then connect their data to a workspace or create a new knowledge vault. Accounts are shared across workspaces on this service. Signing in does not attach data or grant an agent access to a dataset. Manage attached sources in the workspace Files view."
 msgstr "Συνδεθείτε στις υπηρεσίες που απαιτούν λογαριασμό και, στη συνέχεια, συνδέστε τα δεδομένα τους σε έναν χώρο εργασίας ή δημιουργήστε ένα νέο θησαυροφυλάκιο γνώσης. Οι λογαριασμοί είναι κοινόχρηστοι μεταξύ των χώρων εργασίας αυτής της υπηρεσίας. Η σύνδεση δεν επισυνάπτει δεδομένα ούτε παραχωρεί σε πράκτορα πρόσβαση σε σύνολο δεδομένων. Διαχειριστείτε τις επισυναπτόμενες πηγές στην προβολή Αρχεία του χώρου εργασίας."
@@ -42579,10 +42493,6 @@ msgstr "Συνδεθείτε για να χρησιμοποιήσετε αυτό
 msgid "Sign in to your ALCF account again."
 msgstr "Συνδεθείτε ξανά στον λογαριασμό σας ALCF."
 
-#: src/components/clio/github-source-auth.tsx
-msgid "Sign in with GitHub"
-msgstr "Σύνδεση με GitHub"
-
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Sign in with OAuth"
 msgstr "Σύνδεση με OAuth"
@@ -42591,26 +42501,14 @@ msgstr "Σύνδεση με OAuth"
 msgid "Sign in with the service. Your credentials stay with this connection."
 msgstr "Συνδεθείτε με την υπηρεσία. Τα διαπιστευτήριά σας παραμένουν σε αυτή τη σύνδεση."
 
-#: src/components/clio/github-source-auth.tsx
-msgid "Sign in with your GitHub account"
-msgstr "Συνδεθείτε με τον λογαριασμό σας στο GitHub"
-
-#: src/components/clio/github-source-auth.tsx
-msgid "Sign in with your own account. Commits are made as you, only to repositories you give the app."
-msgstr "Συνδεθείτε με τον δικό σας λογαριασμό. Τα commits γίνονται εκ μέρους σας, μόνο σε αποθετήρια στα οποία δίνετε πρόσβαση στην εφαρμογή."
-
-#: src/components/clio/github-source-auth.tsx
-msgid "Sign in with your own account. Public repositories do not need sign-in."
-msgstr "Συνδεθείτε με τον δικό σας λογαριασμό. Τα δημόσια αποθετήρια δεν απαιτούν σύνδεση."
-
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-library-panes.tsx
 msgid "Sign in…"
 msgstr "Σύνδεση…"
 
 #: src/components/clio/connected-account-actions.tsx
-#: src/components/clio/obsidian-account-settings.tsx
 #: src/components/clio/settings-data-sources.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Sign out"
 msgstr "Αποσύνδεση"
 
@@ -42639,13 +42537,9 @@ msgstr "Σύνδεση"
 msgid "Sign-in cancelled"
 msgstr "Η σύνδεση ακυρώθηκε"
 
-#: src/components/clio/a2ui-source-sign-in.tsx
-msgid "Sign-in code"
-msgstr "Κωδικός σύνδεσης"
-
-#: src/components/clio/use-storage-sign-in-poll.ts
-msgid "Sign-in could not finish. Try again."
-msgstr "Η σύνδεση δεν ολοκληρώθηκε. Δοκιμάστε ξανά."
+#: src/components/clio/settings-data-sources.tsx
+msgid "Sign-in expired. Sign in again."
+msgstr "Η σύνδεση έληξε. Συνδεθείτε ξανά."
 
 #: src/components/clio/provider-actions.ts
 msgid "Sign-in failed."
@@ -42927,6 +42821,7 @@ msgid "Signed in as {account_name}"
 msgstr "Συνδεδεμένοι ως {account_name}"
 
 #: src/components/clio/connected-source-form.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Signed in as {account}"
 msgstr "Συνδεδεμένος ως {account}"
 
@@ -42942,15 +42837,12 @@ msgstr "Συνδεδεμένοι στο GitHub ως {account}."
 msgid "Signed in to GitHub."
 msgstr "Συνδεδεμένοι στο GitHub."
 
-#: src/components/clio/obsidian-account-settings.tsx
-msgid "Signed in to Obsidian, client {version}"
-msgstr "Συνδεδεμένοι στο Obsidian, πρόγραμμα-πελάτης {version}"
-
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Signed JSON envelope served by {agent} Hub to enrolled seats."
 msgstr "Υπογεγραμμένος φάκελος JSON που παρέχεται από το Hub ({agent}) σε εγγεγραμμένες θέσεις."
 
 #: src/components/clio/settings-data-sources.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Signed out"
 msgstr "Αποσυνδεθήκατε"
 
@@ -42959,12 +42851,13 @@ msgid "Signed out and revoked saved access."
 msgstr "Έγινε αποσύνδεση και ανάκληση της αποθηκευμένης πρόσβασης."
 
 #: src/components/clio/a2ui-connect-card.tsx
-#: src/components/clio/obsidian-account-settings.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Signing in…"
 msgstr "Σύνδεση…"
 
 #: src/components/clio/connected-account-actions.tsx
 #: src/components/clio/settings-data-sources.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Signing out…"
 msgstr "Αποσύνδεση…"
 
@@ -43395,10 +43288,6 @@ msgstr "Πηγή του αρχείου «{file}»"
 msgid "Source of {name}"
 msgstr "Πηγαίος κώδικας του αρχείου «{name}»"
 
-#: src/components/clio/connected-source-auth.tsx
-msgid "Source sign in"
-msgstr "Σύνδεση στην πηγή"
-
 #: src/components/clio/globus-receiving-storage.tsx
 msgid "Source storage: {storage_root}"
 msgstr "Αποθήκευση πηγής: {storage_root}"
@@ -43671,10 +43560,6 @@ msgstr "Εκκίνηση νέου"
 msgid "Start a separate remote agent"
 msgstr "Εκκίνηση ξεχωριστού απομακρυσμένου πράκτορα"
 
-#: src/components/clio/connected-source-auth.tsx
-msgid "Start again"
-msgstr "Έναρξη από την αρχή"
-
 #: src/components/clio/managed-services.tsx
 msgid "Start completed. View logs for the server output."
 msgstr "Η εκκίνηση ολοκληρώθηκε. Δείτε τα αρχεία καταγραφής για την έξοδο του διακομιστή."
@@ -43712,6 +43597,7 @@ msgid "Start of log"
 msgstr "Αρχή του αρχείου καταγραφής"
 
 #: src/components/clio/provider-auth-panel.tsx
+#: src/components/clio/unified-auth-control.tsx
 msgid "Start over"
 msgstr "Ξεκινήστε από την αρχή"
 
@@ -43863,6 +43749,10 @@ msgstr "Εκκίνηση διακομιστή"
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Starting setup…"
 msgstr "Έναρξη ρύθμισης…"
+
+#: src/components/clio/unified-auth-control.tsx
+msgid "Starting sign-in…"
+msgstr "Έναρξη σύνδεσης…"
 
 #: src/components/clio/local-startup-steps.tsx
 msgid "Starting the local service"
@@ -50017,10 +49907,6 @@ msgstr "Δύο τοποθεσίες χρειάζονται προσοχή"
 msgid "Two stations have incomplete observations. Confirm their records before publishing."
 msgstr "Δύο σταθμοί έχουν ελλιπείς παρατηρήσεις. Επιβεβαιώστε τις εγγραφές τους πριν από τη δημοσίευση."
 
-#: src/components/clio/obsidian-account-settings.tsx
-msgid "Two-factor code <0>(if enabled)</0>"
-msgstr "Κωδικός δύο παραγόντων <0>(αν είναι ενεργοποιημένος)</0>"
-
 #: src/components/clio/workbench-list-column.tsx
 msgid "Type"
 msgstr "Τύπος"
@@ -52052,10 +51938,6 @@ msgstr "σε αναμονή έγκρισης"
 msgid "Waiting for approval"
 msgstr "Αναμονή για έγκριση"
 
-#: src/components/clio/connected-source-auth.tsx
-msgid "Waiting for browser sign-in…"
-msgstr "Αναμονή για σύνδεση στο πρόγραμμα περιήγησης…"
-
 #: src/components/clio/workspace-resource-derivatives.tsx
 msgid "Waiting for converter activity."
 msgstr "Αναμονή για δραστηριότητα του μετατροπέα."
@@ -52152,14 +52034,6 @@ msgstr "σε αναμονή για εσάς"
 #: src/routes/runs-page-copy.tsx
 msgid "Waiting for you"
 msgstr "Σας περιμένει"
-
-#: src/components/clio/github-source-auth.tsx
-msgid "Waiting for you to approve on GitHub…"
-msgstr "Αναμονή για την έγκρισή σας στο GitHub…"
-
-#: src/components/clio/ndp-device-auth.tsx
-msgid "Waiting for you to approve on NDP…"
-msgstr "Αναμονή για την έγκρισή σας στο NDP…"
 
 #: src/components/clio/provider-actions.ts
 msgid "Waiting for you to log in…"
@@ -53722,9 +53596,9 @@ msgstr "οι ρυθμίσεις σας"
 msgid "Your setup"
 msgstr "Η ρύθμισή σας"
 
-#: src/components/clio/connected-source-auth.tsx
-msgid "Your sign-in is saved on this {agent} and can be used in any of your workspaces. Your password and sign-in codes are never added to a conversation."
-msgstr "{agentNameType, select, common {Η σύνδεσή σας αποθηκεύεται σε αυτόν τον πράκτορα και μπορεί να χρησιμοποιηθεί σε οποιονδήποτε από τους χώρους εργασίας σας. Ο κωδικός πρόσβασης και οι κωδικοί σύνδεσης δεν προστίθενται ποτέ σε συνομιλία.} other {Η σύνδεσή σας αποθηκεύεται σε αυτόν τον πράκτορα {agent} και μπορεί να χρησιμοποιηθεί σε οποιονδήποτε από τους χώρους εργασίας σας. Ο κωδικός πρόσβασης και οι κωδικοί σύνδεσης δεν προστίθενται ποτέ σε συνομιλία.}}"
+#: src/components/clio/unified-auth-control.tsx
+msgid "Your sign-in expired. Sign in again to continue."
+msgstr "Η σύνδεσή σας έληξε. Συνδεθείτε ξανά για να συνεχίσετε."
 
 #: src/routes/mcp-oauth-return.tsx
 msgid "Your sign-in return was sent to the window that opened it. {agent} will check the connection there."

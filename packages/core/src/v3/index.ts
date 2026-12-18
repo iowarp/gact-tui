@@ -74,6 +74,7 @@ export * from './policy-telemetry-domain.js';
 export * from './policy-telemetry-repository.js';
 export * from './secret-storage-domain.js';
 export * from './auth-grants-domain.js';
+export * from './unified-auth-domain.js';
 export * from './context-repository.js';
 export * from './administration-repository.js';
 export * from './attention-domain.js';
