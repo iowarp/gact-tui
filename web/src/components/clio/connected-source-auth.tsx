@@ -7,7 +7,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useRepository } from '@/hooks/use-repository';
-import { formatSignInError } from '@/lib/credential-location';
 import { type PreparedLink, prepareLink } from '@/lib/open-link';
 import { ExternalLink } from '@/components/ui/external-link';
 import { InfoTip } from './info-tip';
@@ -16,6 +15,7 @@ import { signInToStorage } from '@/tauri/storage-oauth';
 import { ProviderLoginButton } from './provider-login-button';
 import { GitHubSourceAuth } from './github-source-auth';
 import { SecretStorePostureNotice } from './secret-store-posture-notice';
+import { SignInErrorAlert } from './sign-in-error-alert';
 import { useStorageSignInPoll } from './use-storage-sign-in-poll';
 import { t, ph } from '@lingui/core/macro';
 
@@ -259,10 +259,10 @@ function BrowserStorageAuth({
           </Button>
         </form>
       )}
-      {(start.error || complete.error || poll.error) && (
-        <p role="alert" className="text-sm text-destructive">
-          {formatSignInError(start.error || complete.error) || poll.error}
-        </p>
+      {(start.error || complete.error || poll.rawError || poll.error) && (
+        <SignInErrorAlert
+          error={start.error || complete.error || poll.rawError || poll.error}
+        />
       )}
     </section>
   );
