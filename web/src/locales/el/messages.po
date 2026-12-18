@@ -24592,6 +24592,10 @@ msgstr "Οι γραμμές ακολουθούν τον χάρτη κειμέν�
 msgid "Link"
 msgstr "Διασύνδεση"
 
+#: src/components/clio/source-provider-info.tsx
+msgid "Link a public or private bucket on Amazon S3 or an S3-compatible store. Objects are read on demand by prefix without downloading the whole bucket."
+msgstr "Συνδέστε ένα δημόσιο ή ιδιωτικό bucket στο Amazon S3 ή σε χώρο αποθήκευσης συμβατό με S3. Τα αντικείμενα διαβάζονται κατά παραγγελία ανά πρόθεμα χωρίς λήψη ολόκληρου του bucket."
+
 #: src/components/clio/share-session-dialog.tsx
 msgid "Link expires"
 msgstr "Λήξη συνδέσμου"
@@ -34669,6 +34673,10 @@ msgstr "Δημόσια"
 #: src/components/clio/connected-source-picker.tsx
 msgid "Public or private repository folder"
 msgstr "Φάκελος δημόσιου ή ιδιωτικού αποθετηρίου"
+
+#: src/components/clio/connected-source-picker.tsx
+msgid "Public or private S3 bucket"
+msgstr "Δημόσιο ή ιδιωτικό bucket S3"
 
 #: src/components/clio/connected-source-form.tsx
 msgid "Public repositories don't need sign-in."

@@ -1,78 +1,91 @@
-import globusDark from '../../../../branding/provider-logos/globus-dark.png';
-import globusLight from '../../../../branding/provider-logos/globus-light.png';
 import globusMarkDark from '../../../../branding/provider-logos/globus-mark-dark.png';
 import globusMarkLight from '../../../../branding/provider-logos/globus-mark-light.png';
 import driveLogo from '../../../../branding/provider-logos/google-drive.png';
 import githubBlack from '../../../../branding/provider-logos/github-black.svg';
 import githubWhite from '../../../../branding/provider-logos/github-white.svg';
 import obsidianLogo from '../../../../branding/provider-logos/obsidian.svg';
-import ndpLight from '../../../../branding/provider-logos/ndp-light.png';
-import ndpDark from '../../../../branding/provider-logos/ndp-dark.png';
+import ndpMarkLight from '../../../../branding/provider-logos/ndp-mark-light.png';
+import ndpMarkDark from '../../../../branding/provider-logos/ndp-mark-dark.png';
 import type { SourceProviderId } from '@clio/core/v3';
+import type { AriaAttributes } from 'react';
 import { FolderIcon, TerminalIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { sourceProviderUsesWordmark } from './source-provider-wordmark';
-import { SourceProviderGlyph } from './source-form-parts';
 
-/** Original provider artwork; protocol-based sources use the shared system glyphs. */
+function S3BucketGlyph({ className }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={cn('size-4 shrink-0', className)}
+    >
+      <ellipse cx="12" cy="6" rx="8" ry="2.5" />
+      <path d="M4 6l1.6 12.2a6.4 2 0 0 0 12.8 0L20 6" />
+    </svg>
+  );
+}
+
+/** Square NDP bridge emblem for icon slots such as workbench tabs. */
+export function NdpMarkIcon({
+  className,
+  'aria-hidden': ariaHidden,
+}: {
+  'aria-hidden'?: AriaAttributes['aria-hidden'];
+  className?: string;
+}) {
+  return (
+    <span
+      aria-hidden={ariaHidden}
+      className={cn('inline-flex shrink-0 items-center justify-center', className)}
+    >
+      <img alt="" src={ndpMarkLight} className="size-full object-contain dark:hidden" />
+      <img alt="" src={ndpMarkDark} className="hidden size-full object-contain dark:block" />
+    </span>
+  );
+}
+
+/** Original square provider marks; protocol-based sources use the shared system glyphs. */
 export function SourceProviderLogo({
   provider,
   size = 'row',
 }: {
   provider: SourceProviderId;
   /**
-   * `icon` fits the 15px glyph slot of a list row, without a frame;
-   * `card` fits inside a 36px `ConnectCard` icon badge without an extra frame.
-   * Globus and NDP draw their wordmark at `SOURCE_WORDMARK_WIDTH` in `icon` mode.
+   * `icon` fits a 16px dense list slot without a frame;
+   * `md` fits a 20px two-line row slot (source picker, Settings → Data sources) without a frame;
+   * `card` fits inside a 36px `ConnectCard` icon badge without an extra frame;
+   * `row` and `detail` wrap the square mark in a square framed surface.
    */
-  size?: 'row' | 'detail' | 'icon' | 'card';
+  size?: 'row' | 'detail' | 'icon' | 'md' | 'card';
 }) {
-  const detail = size === 'detail';
-  const icon = size === 'icon';
-  const card = size === 'card';
-  const { mark, wordmark, glyph } = {
-    row: { mark: 'size-7', wordmark: 'w-14', glyph: 'size-5' },
-    detail: { mark: 'size-14', wordmark: 'w-full', glyph: 'size-10' },
-    icon: { mark: 'size-[15px]', wordmark: 'w-14', glyph: 'size-[15px]' },
-    card: { mark: 'size-6', wordmark: 'max-w-7 max-h-5', glyph: 'size-5' },
+  const { frame, mark, glyph } = {
+    icon: { frame: 'size-4', mark: 'size-4', glyph: 'size-4' },
+    md: { frame: 'size-5', mark: 'size-5', glyph: 'size-5' },
+    card: { frame: 'size-7', mark: 'size-6', glyph: 'size-5' },
+    row: { frame: 'size-9 rounded-md border bg-muted/20', mark: 'size-6', glyph: 'size-5' },
+    detail: {
+      frame: 'size-20 rounded-md border bg-muted/20 p-2',
+      mark: 'size-14',
+      glyph: 'size-10',
+    },
   }[size];
   return (
-    <span
-      className={cn(
-        'flex shrink-0 items-center justify-center',
-        card
-          ? 'size-7'
-          : icon
-            ? sourceProviderUsesWordmark(provider)
-              ? 'w-14'
-              : 'size-[15px]'
-            : 'rounded-md border bg-muted/20',
-        detail && 'h-20 w-48 max-w-[40%] p-2',
-        size === 'row' && 'h-9 w-16',
-      )}
-    >
+    <span className={cn('flex shrink-0 items-center justify-center', frame)}>
       {provider === 'google_drive' ? (
         <img alt="" src={driveLogo} className={cn('object-contain', mark)} />
       ) : provider === 'globus' ? (
-        card || icon ? (
-          <>
-            <img alt="" src={globusMarkLight} className={cn('object-contain dark:hidden', mark)} />
-            <img
-              alt=""
-              src={globusMarkDark}
-              className={cn('hidden object-contain dark:block', mark)}
-            />
-          </>
-        ) : (
-          <>
-            <img alt="" src={globusLight} className={cn('object-contain dark:hidden', wordmark)} />
-            <img
-              alt=""
-              src={globusDark}
-              className={cn('hidden object-contain dark:block', wordmark)}
-            />
-          </>
-        )
+        <>
+          <img alt="" src={globusMarkLight} className={cn('object-contain dark:hidden', mark)} />
+          <img
+            alt=""
+            src={globusMarkDark}
+            className={cn('hidden object-contain dark:block', mark)}
+          />
+        </>
       ) : provider === 'github' ? (
         <>
           <img alt="" src={githubBlack} className={cn('object-contain dark:hidden', mark)} />
@@ -82,11 +95,11 @@ export function SourceProviderLogo({
         <img alt="" src={obsidianLogo} className={cn('object-contain', mark)} />
       ) : provider === 'ndp' ? (
         <>
-          <img alt="" src={ndpLight} className={cn('object-contain dark:hidden', wordmark)} />
-          <img alt="" src={ndpDark} className={cn('hidden object-contain dark:block', wordmark)} />
+          <img alt="" src={ndpMarkLight} className={cn('object-contain dark:hidden', mark)} />
+          <img alt="" src={ndpMarkDark} className={cn('hidden object-contain dark:block', mark)} />
         </>
       ) : provider === 's3' ? (
-        <SourceProviderGlyph provider="s3" className={glyph} />
+        <S3BucketGlyph className={glyph} />
       ) : provider === 'sftp' ? (
         <TerminalIcon aria-hidden="true" className={glyph} />
       ) : (
