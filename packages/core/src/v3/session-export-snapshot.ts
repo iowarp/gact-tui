@@ -7,6 +7,21 @@ import {
 } from './session-export-orchestration.js';
 
 export type SessionExportMode = 'transcript' | 'effects' | 'full';
+export interface SessionExportOptions {
+  omitDocumentContent?: boolean;
+  omitDocumentRenders?: boolean;
+}
+export interface SessionDocumentOmissionItem {
+  document: string;
+  passages: number;
+  images: number;
+}
+export interface SessionDocumentOmissionsSummary {
+  mode?: SessionExportMode;
+  documents: SessionDocumentOmissionItem[];
+  total_passages: number;
+  total_images: number;
+}
 export interface SessionReviewSnapshot {
   responses: Record<
     string,
@@ -42,12 +57,17 @@ export function sessionReviewRequestKey(method: string, path: string): string {
   return `${method} ${path}`;
 }
 
+const NON_VIEWER_ARCHIVE_MEDIA =
+  /^application\/(zip|x-zip-compressed|gzip|x-gzip|x-tar|x-7z-compressed|x-bzip2|x-xz)$/iu;
+const NON_VIEWER_ARCHIVE_EXT = /\.(zip|tar|tgz|gz|bz2|xz|7z)$/iu;
+
 /** Capture actual catalog, media and table responses needed by saved A2UI views. */
 export async function captureSessionReview(
   transport: ClioTransport,
   sessionIds: readonly string[],
   transcript?: unknown,
   selectedSurfaces?: Record<string, unknown[]>,
+  options?: { mode?: SessionExportMode },
 ): Promise<SessionReviewSnapshot> {
   const snapshot: SessionReviewSnapshot = { responses: {}, sessions: {}, tables: {}, failures: [] };
   const captured: ClioTransport = {
@@ -210,6 +230,14 @@ export async function captureSessionReview(
             const direct = `/v1/artifacts/${encodeURIComponent(resolved.artifact_id)}/bytes`;
             for (const path of new Set([direct, resolved.fetch_path]))
               snapshot.responses[sessionReviewRequestKey('GET', path)] = reference;
+            continue;
+          }
+          // Transcript-only HTML exports carry viewer resources, not downloadable archive bundles.
+          if (
+            options?.mode === 'transcript' &&
+            (NON_VIEWER_ARCHIVE_MEDIA.test(resolved.media_type ?? '') ||
+              NON_VIEWER_ARCHIVE_EXT.test(resolved.name))
+          ) {
             continue;
           }
           await readResolvedReferenceBytes(captured, resolved);

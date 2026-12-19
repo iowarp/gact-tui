@@ -3146,6 +3146,10 @@ msgstr ""
 msgid "{ideas, plural, one {# idea} other {# ideas}}"
 msgstr ""
 
+#: src/components/clio/session-export-menu.tsx
+msgid "{images, plural, one {# image} other {# images}}"
+msgstr ""
+
 #: src/routes/settings-window.tsx
 msgid "{inbox, plural, one {# memory change waiting for review} other {# memory changes waiting for review}}"
 msgstr ""
@@ -4228,6 +4232,10 @@ msgstr ""
 
 #: src/components/clio/agent-composition-view.tsx
 msgid "{parentName} was not restored"
+msgstr ""
+
+#: src/components/clio/session-export-menu.tsx
+msgid "{passages, plural, one {# passage} other {# passages}}"
 msgstr ""
 
 #: src/components/clio/science-log-filter-bar.tsx
@@ -15965,6 +15973,10 @@ msgstr ""
 msgid "Council run, restarted"
 msgstr ""
 
+#: src/components/clio/session-export-menu.tsx
+msgid "Counting attached document content…"
+msgstr ""
+
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Covered"
 msgstr ""
@@ -17551,6 +17563,14 @@ msgstr ""
 
 #: src/components/clio/workspace-resource-derivatives.tsx
 msgid "Document conversion cancelled"
+msgstr ""
+
+#: src/components/clio/tool-result-workspace-file.tsx
+msgid "Document image"
+msgstr ""
+
+#: src/components/clio/tool-result-workspace-file.tsx
+msgid "Document image omitted from this export."
 msgstr ""
 
 #: src/components/clio/document-workspace.tsx
@@ -28500,6 +28520,10 @@ msgstr ""
 msgid "No associated apps"
 msgstr ""
 
+#: src/components/clio/session-export-menu.tsx
+msgid "No attached document passages or images found"
+msgstr ""
+
 #: src/components/ai-elements/attachments.tsx
 msgid "No attachments"
 msgstr ""
@@ -31016,8 +31040,20 @@ msgstr ""
 msgid "Ollama (this computer)"
 msgstr ""
 
+#: src/components/clio/session-export-menu.tsx
+msgid "Omission counts will be computed during export"
+msgstr ""
+
+#: src/components/clio/session-export-menu.tsx
+msgid "Omit attached document content"
+msgstr ""
+
 #: src/components/clio/memory-document-helpers.ts
 msgid "Omitted"
+msgstr ""
+
+#: src/components/clio/session-export-menu.tsx
+msgid "Omitted per document"
 msgstr ""
 
 #: src/components/clio/infrastructure-overview.tsx
@@ -32877,6 +32913,10 @@ msgstr ""
 
 #: src/components/clio/cad-model-view.tsx
 msgid "Parts list"
+msgstr ""
+
+#: src/components/clio/session-export-menu.tsx
+msgid "passages and images"
 msgstr ""
 
 #: src/components/clio/plugin-check-report.tsx
