@@ -27836,7 +27836,6 @@ msgid "Needs the document runtime"
 msgstr "Needs the document runtime"
 
 #: src/lib/auth-delegations.ts
-#: src/lib/credential-location.ts
 msgid "Needs this computer"
 msgstr "Needs this computer"
 
@@ -31004,10 +31003,6 @@ msgstr "Only the selected entry and its links"
 #: src/components/clio/agent-item-details.tsx
 msgid "Only the start of SKILL.md is shown; open its files for the rest."
 msgstr "Only the start of SKILL.md is shown; open its files for the rest."
-
-#: src/lib/credential-location.ts
-msgid "Only this computer can renew this sign-in. Other machines get a copy that lasts {duration}. Keep {agent} open here to keep them going."
-msgstr "Only this computer can renew this sign-in. Other machines get a copy that lasts {duration}. Keep {agent} open here to keep them going."
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Only this computer so far"
@@ -37132,6 +37127,10 @@ msgstr "Rendering PDF preview…"
 #: src/components/mermaidcn/mermaid.tsx
 msgid "Rendering..."
 msgstr "Rendering..."
+
+#: src/lib/credential-location.ts
+msgid "Renews through this computer"
+msgstr "Renews through this computer"
 
 #: src/widget-gallery-demos.ts
 msgid "Reno"
@@ -47467,6 +47466,10 @@ msgstr "The session server's A2UI catalog registry request failed: {message}"
 msgid "The session server's A2UI catalog registry response could not be parsed: {detail}"
 msgstr "The session server's A2UI catalog registry response could not be parsed: {detail}"
 
+#: src/lib/credential-location.ts
+msgid "The shared copy stays working while this computer can reach the machine to renew it (each renewal lasts {duration})."
+msgstr "The shared copy stays working while this computer can reach the machine to renew it (each renewal lasts {duration})."
+
 #: src/components/clio/workspace-terminal-panel.tsx
 msgid "The shell is not running"
 msgstr "The shell is not running"
@@ -52920,7 +52923,11 @@ msgstr "Workflows"
 #: src/components/clio/observability-dock-shell.tsx
 #: src/components/clio/run-tab.tsx
 #: src/components/clio/runtime-package-labels.tsx
+msgid "Working"
+msgstr "Working"
+
 #: src/lib/auth-delegations.ts
+msgctxt "delegation state"
 msgid "Working"
 msgstr "Working"
 

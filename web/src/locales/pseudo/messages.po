@@ -27820,7 +27820,6 @@ msgid "Needs the document runtime"
 msgstr ""
 
 #: src/lib/auth-delegations.ts
-#: src/lib/credential-location.ts
 msgid "Needs this computer"
 msgstr ""
 
@@ -30987,10 +30986,6 @@ msgstr ""
 
 #: src/components/clio/agent-item-details.tsx
 msgid "Only the start of SKILL.md is shown; open its files for the rest."
-msgstr ""
-
-#: src/lib/credential-location.ts
-msgid "Only this computer can renew this sign-in. Other machines get a copy that lasts {duration}. Keep {agent} open here to keep them going."
 msgstr ""
 
 #: src/components/clio/infrastructure-overview-sections.tsx
@@ -37115,6 +37110,10 @@ msgstr ""
 
 #: src/components/mermaidcn/mermaid.tsx
 msgid "Rendering..."
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "Renews through this computer"
 msgstr ""
 
 #: src/widget-gallery-demos.ts
@@ -47450,6 +47449,10 @@ msgstr ""
 msgid "The session server's A2UI catalog registry response could not be parsed: {detail}"
 msgstr ""
 
+#: src/lib/credential-location.ts
+msgid "The shared copy stays working while this computer can reach the machine to renew it (each renewal lasts {duration})."
+msgstr ""
+
 #: src/components/clio/workspace-terminal-panel.tsx
 msgid "The shell is not running"
 msgstr ""
@@ -52903,7 +52906,11 @@ msgstr ""
 #: src/components/clio/observability-dock-shell.tsx
 #: src/components/clio/run-tab.tsx
 #: src/components/clio/runtime-package-labels.tsx
+msgid "Working"
+msgstr ""
+
 #: src/lib/auth-delegations.ts
+msgctxt "delegation state"
 msgid "Working"
 msgstr ""
 
