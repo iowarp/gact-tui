@@ -301,6 +301,10 @@ export function formatDelegationNote(
       : t`Could not reach ${ph({ machine: machineName })} to send the renewed sign-in.`;
   }
 
+  if (delegation.state === 'taking_back') {
+    return t`${agent} stopped renewing sign-ins for ${ph({ machine: machineName })} and will remove the saved copy next time that machine is reachable.`;
+  }
+
   const trimmedError = delegation.last_error.trim();
   if (trimmedError && /\s/.test(trimmedError)) {
     return trimmedError;
