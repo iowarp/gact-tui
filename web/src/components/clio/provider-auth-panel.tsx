@@ -8,9 +8,12 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { deviceVerificationUrl } from '@/lib/device-sign-in';
 import { signInBrowserTooltip } from '@/lib/open-link';
 import { InfoTip } from './info-tip';
+import { UnifiedAuthControl } from './unified-auth-control';
 import { t } from '@lingui/core/macro';
 
 interface ProviderAuthPanelProps {
+  /** Optional unified auth subject id (`model:<preset_id>`). */
+  subjectId?: string;
   providerLabel: string;
   authFlow: ProviderAuthStart;
   authPaste: string;
@@ -20,6 +23,8 @@ interface ProviderAuthPanelProps {
   completeError?: string;
   launchError: string;
   onLaunchError: (message: string) => void;
+  onStartOver?: (options?: { external?: boolean }) => void;
+  startOverPending?: boolean;
   /** Kept for callers; the running steps already say the flow is waiting. */
   pollingState?: ProviderAuthStatus['state'];
 }
@@ -33,6 +38,7 @@ interface ProviderAuthPanelProps {
  * so a new one needs no new UI, only a backend adapter.
  */
 export function ProviderAuthPanel({
+  subjectId,
   providerLabel,
   authFlow,
   authPaste,
@@ -42,9 +48,21 @@ export function ProviderAuthPanel({
   completeError,
   launchError,
   onLaunchError,
+  onStartOver,
+  startOverPending = false,
 }: ProviderAuthPanelProps) {
   const { browser, device } = authFlow;
   const [copied, setCopied] = useState(false);
+  if (subjectId && !authFlow.browser && !authFlow.device) {
+    return (
+      <UnifiedAuthControl
+        fallbackLabel={providerLabel}
+        showPostureNotice={false}
+        subjectId={subjectId}
+        variant="row"
+      />
+    );
+  }
   const deviceHref = device
     ? deviceVerificationUrl(device.verification_url, device.user_code)
     : '';
@@ -151,7 +169,24 @@ export function ProviderAuthPanel({
           {completePending ? t`Finishing…` : t`Finish`}
         </Button>
       </form>
-      {completeError ? <p className="text-xs text-destructive">{completeError}</p> : null}
+      {completeError ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-xs text-destructive" role="alert">
+            {completeError}
+          </p>
+          {onStartOver ? (
+            <Button
+              disabled={completePending || startOverPending}
+              onClick={(event) => onStartOver({ external: event.shiftKey })}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              {startOverPending ? t`Opening sign-in…` : t`Start over`}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -13,6 +13,7 @@ export function SourceProviderInfo({ provider }: { provider: SourceProvider }) {
     globus: t`Browse collections and transfer data through Globus. Sign in to your account, then connect a collection or folder to a workspace.`,
     github: t`Connect a repository folder at a chosen branch, tag or commit. Public repositories work without signing in; sign in for private repositories.`,
     sftp: t`Connect a folder on an SSH host using SFTP. Choose a saved host or set up a new connection, then select its folder.`,
+    s3: t`Link a public or private bucket on Amazon S3 or an S3-compatible store. Objects are read on demand by prefix without downloading the whole bucket.`,
     local: t`Connect a folder already on the host running ${agent}. Choose which folder the workspace can access.`,
   };
   const description = descriptions[provider.id];

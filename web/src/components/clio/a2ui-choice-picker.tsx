@@ -1,4 +1,5 @@
 import { ChoicePicker as BasicChoicePicker, createComponentImplementation } from '@a2ui/react/v0_9';
+import { CommonSchemas } from '@a2ui/web_core/v0_9';
 import { ChoicePickerApi } from '@a2ui/web_core/v0_9/basic_catalog';
 import { useId, useState } from 'react';
 import { z } from 'zod';
@@ -27,6 +28,7 @@ const upstreamOptions = ChoicePickerApi.schema.shape.options;
 const choicePickerApi = {
   ...ChoicePickerApi,
   schema: ChoicePickerApi.schema.extend({
+    help: CommonSchemas.DynamicString.optional(),
     options: z
       .array(
         upstreamOptions.element.extend({
@@ -61,6 +63,8 @@ export const ClioChoicePicker = createComponentImplementation(
       : typeof props.value === 'string'
         ? [props.value]
         : [];
+    const help =
+      typeof props.help === 'string' && props.help.trim() ? props.help.trim() : undefined;
     if (
       props.displayStyle === 'chips' &&
       props.variant !== 'multipleSelection' &&
@@ -73,7 +77,12 @@ export const ClioChoicePicker = createComponentImplementation(
           data-slot="a2ui-choice-field"
           data-invalid={errors.length ? 'true' : undefined}
         >
-          {props.label ? <p className="text-sm leading-none font-medium">{props.label}</p> : null}
+          {props.label || help ? (
+            <div className="grid gap-0.5">
+              {props.label ? <p className="text-sm leading-snug font-medium">{props.label}</p> : null}
+              {help ? <p className="text-xs leading-snug text-pretty text-muted-foreground">{help}</p> : null}
+            </div>
+          ) : null}
           <SegmentedControl
             label={props.label || t`Options`}
             radiogroup
@@ -95,6 +104,7 @@ export const ClioChoicePicker = createComponentImplementation(
           data-slot="a2ui-choice-field"
           data-invalid={errors.length ? 'true' : undefined}
         >
+          {help ? <p className="text-xs leading-snug text-pretty text-muted-foreground">{help}</p> : null}
           <Original context={context} buildChild={buildChild} />
           {fieldError}
         </div>
@@ -108,7 +118,12 @@ export const ClioChoicePicker = createComponentImplementation(
         : selected.map((option) => option.label).join(', ') || t`Choose…`;
     return (
       <div className="min-w-0 space-y-1.5" data-slot="a2ui-searchable-choice">
-        {props.label ? <p className="text-sm font-medium">{props.label}</p> : null}
+        {props.label || help ? (
+          <div className="grid gap-0.5">
+            {props.label ? <p className="text-sm leading-snug font-medium">{props.label}</p> : null}
+            {help ? <p className="text-xs leading-snug text-pretty text-muted-foreground">{help}</p> : null}
+          </div>
+        ) : null}
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
             <Button
@@ -118,7 +133,7 @@ export const ClioChoicePicker = createComponentImplementation(
               role="combobox"
               variant="outline"
               aria-invalid={errors.length ? true : undefined}
-              className="w-full justify-between"
+              className="w-full cursor-pointer justify-between"
             >
               <span
                 className="truncate"
@@ -151,30 +166,41 @@ export const ClioChoicePicker = createComponentImplementation(
               />
               <CommandList className="max-h-72">
                 <CommandEmpty>{t`No matching options.`}</CommandEmpty>
-                {options.map((option) => (
-                  <CommandItem
-                    key={option.value}
-                    value={option.value}
-                    keywords={[option.label]}
-                    onSelect={() => {
-                      const exclusive = props.variant === 'mutuallyExclusive';
-                      props.setValue(
-                        exclusive
-                          ? [option.value]
-                          : values.includes(option.value)
-                            ? values.filter((value) => value !== option.value)
-                            : [...values, option.value],
-                      );
-                      if (exclusive) setOpen(false);
-                    }}
-                  >
-                    <CheckIcon
-                      aria-hidden="true"
-                      className={values.includes(option.value) ? 'size-4' : 'size-4 opacity-0'}
-                    />
-                    {option.label}
-                  </CommandItem>
-                ))}
+                {options.map((option) => {
+                  const isPicked = values.includes(option.value);
+                  return (
+                    <CommandItem
+                      className={isPicked ? 'cursor-pointer items-start bg-accent/50' : 'cursor-pointer items-start'}
+                      key={option.value}
+                      value={option.value}
+                      keywords={[option.label, ...(option.description ? [option.description] : [])]}
+                      onSelect={() => {
+                        const exclusive = props.variant === 'mutuallyExclusive';
+                        props.setValue(
+                          exclusive
+                            ? [option.value]
+                            : isPicked
+                              ? values.filter((value) => value !== option.value)
+                              : [...values, option.value],
+                        );
+                        if (exclusive) setOpen(false);
+                      }}
+                    >
+                      <CheckIcon
+                        aria-hidden="true"
+                        className={isPicked ? 'mt-0.5 size-4 shrink-0 text-primary' : 'mt-0.5 size-4 shrink-0 opacity-0'}
+                      />
+                      <span className="grid min-w-0 flex-1 gap-0.5">
+                        <span className="truncate font-medium text-foreground">{option.label}</span>
+                        {option.description ? (
+                          <span className="text-xs leading-snug text-pretty text-muted-foreground">
+                            {option.description}
+                          </span>
+                        ) : null}
+                      </span>
+                    </CommandItem>
+                  );
+                })}
               </CommandList>
             </Command>
           </PopoverContent>

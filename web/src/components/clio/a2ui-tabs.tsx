@@ -1,9 +1,13 @@
 import { createComponentImplementation } from '@a2ui/react/v0_9';
 import { CommonSchemas, componentId } from '@a2ui/web_core/v0_9';
-import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { createElement, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { SurfaceQuestionTabs } from '@/lib/a2ui/question-navigation';
+import { kernelIconGlyph } from '@/lib/a2ui/kernel-icon-map';
+import { fireRawAction, type RawActionContext } from '@/lib/a2ui/raw-action';
 import { z } from 'zod';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { NamedTooltip } from './primitives/icon-button';
 import { isBoundToPath } from './selection-state';
 import { t } from '@lingui/core/macro';
 
@@ -15,25 +19,40 @@ import { t } from '@lingui/core/macro';
 const pickedTabs = new Map<string, string>();
 const PICKED_TABS_LIMIT = 200;
 
-function rememberPickedTab(key: string, child: string) {
+function rememberPickedTab(key: string, value: string) {
   pickedTabs.delete(key);
-  pickedTabs.set(key, child);
+  pickedTabs.set(key, value);
   if (pickedTabs.size > PICKED_TABS_LIMIT) {
     const oldest = pickedTabs.keys().next().value;
     if (oldest !== undefined) pickedTabs.delete(oldest);
   }
 }
 
-/** Workspace Tabs add one declared binding; the upstream Basic catalog stays immutable. */
+/**
+ * Workspace Tabs: one plain horizontal tab row (standard overflow scrollbar
+ * only when tabs actually overflow, never a scroll caption), supporting
+ * optional `id`, `icon`, `tooltip`, `activeTab` binding, and `onTabChange` action.
+ */
 export const ClioTabs = createComponentImplementation(
   {
     name: 'Tabs',
     schema: z
       .object({
         tabs: z
-          .array(z.object({ title: CommonSchemas.DynamicString, child: componentId() }).strict())
+          .array(
+            z
+              .object({
+                id: z.string().min(1).optional(),
+                title: CommonSchemas.DynamicString,
+                icon: z.string().optional(),
+                tooltip: z.string().optional(),
+                child: componentId(),
+              })
+              .strict(),
+          )
           .min(1),
         activeTab: CommonSchemas.DynamicString.optional(),
+        onTabChange: CommonSchemas.Action.optional(),
         accessibility: CommonSchemas.AccessibilityAttributes.optional(),
         weight: z.number().optional(),
       })
@@ -43,12 +62,18 @@ export const ClioTabs = createComponentImplementation(
     const pickKey = `${context.dataContext.surface.id}\u0000${context.componentModel.id}`;
     const [local, setLocalState] = useState<string | undefined>(() => pickedTabs.get(pickKey));
     const setLocal = useCallback(
-      (child: string) => {
-        rememberPickedTab(pickKey, child);
-        setLocalState(child);
+      (value: string) => {
+        rememberPickedTab(pickKey, value);
+        setLocalState(value);
       },
       [pickKey],
     );
+    const keyOf = (tab: (typeof props.tabs)[number]) => tab.id ?? tab.child;
+    const matchTab = (value: string | undefined) =>
+      value === undefined
+        ? undefined
+        : props.tabs.find((tab) => tab.id === value || tab.child === value);
+
     const navigation = useContext(SurfaceQuestionTabs);
     const requestedChild = navigation?.tabs.get(context.componentModel.id);
     const handledRequest = useRef<number | undefined>(undefined);
@@ -57,44 +82,84 @@ export const ClioTabs = createComponentImplementation(
     useEffect(() => {
       if (!requestedChild || !navigation || handledRequest.current === navigation.request) return;
       handledRequest.current = navigation.request;
-      if (bound) setActiveTab?.(requestedChild);
-      else setLocal(requestedChild);
-    }, [bound, navigation, setActiveTab, setLocal, requestedChild]);
-    const picked = props.tabs.some((tab) => tab.child === local) ? local : undefined;
-    const selected = bound ? props.activeTab : (picked ?? props.activeTab);
-    const active = props.tabs.some((tab) => tab.child === selected)
-      ? selected
-      : props.tabs[0]!.child;
-    const invalid = selected !== undefined && !props.tabs.some((tab) => tab.child === selected);
+      const target = props.tabs.find(
+        (tab) => tab.id === requestedChild || tab.child === requestedChild,
+      );
+      const next = target ? (target.id ?? target.child) : requestedChild;
+      if (bound) setActiveTab?.(next);
+      else setLocal(next);
+    }, [bound, navigation, props.tabs, setActiveTab, setLocal, requestedChild]);
+
+    const pickedMatch = matchTab(local);
+    const sent = typeof props.activeTab === 'string' ? props.activeTab : undefined;
+    const selected = bound ? sent : (pickedMatch ? keyOf(pickedMatch) : sent);
+    const matched = matchTab(selected);
+    const active = matched ? keyOf(matched) : keyOf(props.tabs[0]!);
+    const invalid = selected !== undefined && !matched;
+    const rawOnTabChange = (context.componentModel.properties as { onTabChange?: unknown })
+      .onTabChange;
+
     return (
       <div
+        className="min-w-0"
         data-a2ui-component-id={context.componentModel.id}
         data-visual-state={invalid ? 'failed' : 'ready'}
+        style={typeof props.weight === 'number' ? { flex: props.weight, minWidth: 0 } : undefined}
       >
         {invalid && <p role="alert">{t`The selected dashboard tab is unavailable.`}</p>}
-        <Tabs
-          value={active}
-          onValueChange={(value) => {
-            if (bound) (props.setActiveTab as unknown as (value: string) => void)?.(value);
-            else setLocal(value);
-          }}
-        >
-          <TabsList
-            variant="line"
-            className="max-w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto"
+        <TooltipProvider disableHoverableContent>
+          <Tabs
+            value={active}
+            onValueChange={(value) => {
+              if (bound) setActiveTab?.(value);
+              else setLocal(value);
+              if (rawOnTabChange) {
+                void fireRawAction(context as unknown as RawActionContext, rawOnTabChange, {
+                  tab: value,
+                  value,
+                });
+              }
+            }}
           >
-            {props.tabs.map((tab) => (
-              <TabsTrigger key={tab.child} value={tab.child} className="h-8 flex-none">
-                {context.dataContext.resolveDynamicValue<string>(tab.title)}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          {props.tabs.map((tab) => (
-            <TabsContent key={tab.child} value={tab.child}>
-              {buildChild(tab.child)}
-            </TabsContent>
-          ))}
-        </Tabs>
+            <TabsList
+              variant="line"
+              className="clio-scrollbar h-9 w-full max-w-full flex-nowrap justify-start overflow-x-auto overflow-y-hidden rounded-none border-b border-border px-0 py-0 group-data-horizontal/tabs:h-9"
+            >
+              {props.tabs.map((tab) => {
+                const value = keyOf(tab);
+                const glyph = tab.icon ? kernelIconGlyph(tab.icon) : undefined;
+                const title = context.dataContext.resolveDynamicValue<string>(tab.title);
+                const trigger = (
+                  <TabsTrigger
+                    key={value}
+                    value={value}
+                    className="h-8 flex-none cursor-pointer gap-1.5 whitespace-nowrap px-3 text-menu hover:text-foreground"
+                  >
+                    {glyph
+                      ? createElement(glyph, { 'aria-hidden': true, className: 'size-3.5 shrink-0' })
+                      : null}
+                    <span>{title}</span>
+                  </TabsTrigger>
+                );
+                return tab.tooltip ? (
+                  <NamedTooltip key={value} label={tab.tooltip}>
+                    {trigger}
+                  </NamedTooltip>
+                ) : (
+                  trigger
+                );
+              })}
+            </TabsList>
+            {props.tabs.map((tab) => {
+              const value = keyOf(tab);
+              return (
+                <TabsContent key={value} value={value}>
+                  {buildChild(tab.child)}
+                </TabsContent>
+              );
+            })}
+          </Tabs>
+        </TooltipProvider>
       </div>
     );
   },

@@ -4,7 +4,6 @@ import {
   BotIcon,
   BoxIcon,
   CalendarClockIcon,
-  DatabaseIcon,
   FileCode2Icon,
   FileDiffIcon,
   FlaskConicalIcon,
@@ -21,15 +20,16 @@ import {
   TerminalSquareIcon,
   WorkflowIcon,
 } from 'lucide-react';
-import type { ComponentType } from 'react';
+import type { AriaAttributes, ComponentType } from 'react';
 import { artifactDisplayName } from '@/lib/dashboard-presentation';
 import { flowRunTitle } from './flow-tool-presentation';
+import { NdpMarkIcon } from './source-provider-logo';
 import { isChangedPath, type WorkbenchTab } from './workbench-shared';
 import type { WorkbenchTabListView } from './workbench-strip';
 
 export const workbenchTabIcons = {
   knowledge: BookIcon,
-  ndp: DatabaseIcon,
+  ndp: NdpMarkIcon,
   work: ListChecksIcon,
   activity: ActivityIcon,
   files: FolderIcon,
@@ -55,7 +55,7 @@ export const workbenchTabIcons = {
   plugin: PlugIcon,
 } satisfies Record<
   WorkbenchTab['kind'],
-  ComponentType<{ 'aria-hidden'?: boolean; className?: string }>
+  ComponentType<{ 'aria-hidden'?: AriaAttributes['aria-hidden']; className?: string }>
 >;
 
 /** A list tab wears its strip icon, so the tab and the icon that opened it match. */
