@@ -3044,6 +3044,10 @@ msgstr "{hidden, plural, one {# ακόμη} other {# ακόμη}}"
 msgid "{hidden, plural, one {+# more} other {+# more}}"
 msgstr "{hidden, plural, one {+# ακόμη} other {+# ακόμη}}"
 
+#: src/components/clio/raster-overlay-legend.tsx
+msgid "{hidden, plural, one {and # more category} other {and # more categories}}"
+msgstr ""
+
 #: src/components/clio/knowledge-note-body.tsx
 msgid "{hidden} more"
 msgstr "{hidden} ακόμη"
@@ -4445,6 +4449,10 @@ msgstr "{ranks, plural, one {# διεργασία} other {# διεργασίες
 #: src/components/clio/response-rating.tsx
 msgid "{ratingLabel}, with comment"
 msgstr "{ratingLabel}, με σχόλιο"
+
+#: src/components/clio/a2ui-raster-viewport.tsx
+msgid "{reading}, category {category}"
+msgstr ""
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "{ready, plural, one {# model available} other {# models available}}"
@@ -6210,10 +6218,6 @@ msgstr "Εξειδικευμένο μοντέλο: εκτελεί μία εργ�
 #: src/components/clio/flow-run-edits.ts
 msgid "a step with that name already exists"
 msgstr "υπάρχει ήδη βήμα με αυτό το όνομα"
-
-#: src/components/clio/subagent-ask-signpost.tsx
-msgid "A subagent is waiting for you"
-msgstr "Ένας υποπράκτορας περιμένει εσάς"
 
 #: src/components/clio/attention-center.tsx
 msgid "A system notice and sound when a conversation needs your answer or approval, or finishes while you are away."
@@ -23569,10 +23573,6 @@ msgstr "Δεν έχει ελεγχθεί ακόμη."
 msgid "It is a trusted address in your settings"
 msgstr "Είναι αξιόπιστη διεύθυνση στις ρυθμίσεις σας"
 
-#: src/components/clio/subagent-ask-signpost.tsx
-msgid "It is answered in that conversation."
-msgstr "Απαντάται σε εκείνη τη συνομιλία."
-
 #: src/components/clio/runtime-package-row.tsx
 msgid "It is installed while its environment is prepared."
 msgstr "Εγκαθίσταται όσο προετοιμάζεται το περιβάλλον του."
@@ -28508,6 +28508,10 @@ msgstr "χωρίς δεδομένα"
 msgid "No data"
 msgstr "Χωρίς δεδομένα"
 
+#: src/components/clio/a2ui-raster-viewport.tsx
+msgid "No data, category {category}"
+msgstr ""
+
 #: src/components/clio/ndp-browser-tab.tsx
 msgid "No datasets found"
 msgstr "Δεν βρέθηκαν σύνολα δεδομένων"
@@ -29091,6 +29095,10 @@ msgstr "Δεν καταγράφηκε έξοδος"
 #: src/components/clio/flow-step-details.tsx
 msgid "No output was recorded."
 msgstr "Δεν καταγράφηκε έξοδος."
+
+#: src/components/clio/raster-overlay-legend.tsx
+msgid "No overlay categories in this view"
+msgstr ""
 
 #: src/components/clio/agent-package-items.ts
 msgid "No package brings commands."
@@ -31291,7 +31299,6 @@ msgstr "Άνοιγμα Υπολογιστών"
 #: src/components/clio/run-actions.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/run-tab.tsx
-#: src/components/clio/subagent-ask-signpost.tsx
 #: src/components/clio/task-activity-row.tsx
 msgid "Open conversation"
 msgstr "Άνοιγμα συνομιλίας"
@@ -32422,6 +32429,18 @@ msgstr "Μέσω SSH"
 #: src/lib/latex-diagnostics.ts
 msgid "Overfull box"
 msgstr "Υπερπλήρες πλαίσιο"
+
+#: src/components/clio/raster-overlay-legend.tsx
+msgid "Overlay {variable} at {percent}% opacity"
+msgstr ""
+
+#: src/components/clio/raster-overlay-legend.tsx
+msgid "Overlay {variable} is not shown: {unavailable}"
+msgstr ""
+
+#: src/components/clio/raster-overlay-legend.tsx
+msgid "Overlay categories in this view"
+msgstr ""
 
 #: src/components/clio/host-storage-settings.tsx
 msgid "Override individual folders"
@@ -48681,6 +48700,10 @@ msgstr "Αυτός ο διακομιστής δεν ανέφερε εργαλε�
 #: src/components/clio/registry-model-card.tsx
 msgid "This service did not report whether the model card is complete."
 msgstr "Αυτή η υπηρεσία δεν ανέφερε αν η κάρτα μοντέλου είναι πλήρης."
+
+#: src/components/clio/a2ui-raster-viewport.tsx
+msgid "This service did not return {variable}. It may need an update."
+msgstr ""
 
 #: src/components/clio/agent-composition-view.tsx
 msgid "This service does not compose agents from plugins."
