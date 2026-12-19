@@ -99,17 +99,33 @@ export function ScienceChecksGrid({
   onSelectCheck,
 }: ScienceChecksGridProps) {
   const [namesWidth, setNamesWidth] = useState(NAMES_DEFAULT);
+  const [containerWidth, setContainerWidth] = useState(0);
   const scroller = useRef<HTMLDivElement>(null);
   const runs = view.runs;
   const groups = groupsOf(view);
 
-  // Open at the newest run.
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const syncWidth = () => setContainerWidth(el.clientWidth);
+    syncWidth();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(syncWidth);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const hasContainerWidth = containerWidth > 0;
+  const maxNamesWidth = hasContainerWidth
+    ? Math.min(NAMES_MAX, Math.max(140, containerWidth - COLUMN * 3 - 24))
+    : NAMES_MAX;
+  const width = Math.min(namesWidth, maxNamesWidth);
+
+  // Open at the newest run once the container width has been measured.
   useLayoutEffect(() => {
     const el = scroller.current;
     if (el) el.scrollLeft = el.scrollWidth;
-  }, [runs.length]);
-
-  const width = Math.min(namesWidth, NAMES_MAX);
+  }, [runs.length, hasContainerWidth]);
   const stopAt = (stop: ScienceStop): number => {
     let column = 0;
     for (const [index, run] of runs.entries()) if (run.entry.created_at <= stop.at) column = index;
@@ -153,8 +169,8 @@ export function ScienceChecksGrid({
               className="h-8"
               grows="right"
               label={t`Resize the check names`}
-              max={NAMES_MAX}
-              min={NAMES_MIN}
+              max={maxNamesWidth}
+              min={Math.min(NAMES_MIN, maxNamesWidth)}
               onReset={() => setNamesWidth(NAMES_DEFAULT)}
               onResize={setNamesWidth}
               orientation="vertical"

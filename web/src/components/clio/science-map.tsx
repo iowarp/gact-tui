@@ -78,7 +78,12 @@ export function ScienceMap({ view, selected, onSelectEntry, onSelectStop, reveal
     (card: MapCard | undefined) => {
       const el = scroller.current;
       if (!el || !card) return;
-      el.scrollLeft = Math.max(0, (card.x + card.w / 2) * zoom - el.clientWidth / 2);
+      const centeredLeft = (card.x + card.w / 2) * zoom - el.clientWidth / 2;
+      const readableStartLeft = card.x * zoom - 12;
+      el.scrollLeft = Math.max(
+        0,
+        card.w * zoom > el.clientWidth - 24 ? readableStartLeft : centeredLeft,
+      );
       el.scrollTop = Math.max(0, (card.y + card.h) * zoom - el.clientHeight + 24);
       readViewport();
     },
