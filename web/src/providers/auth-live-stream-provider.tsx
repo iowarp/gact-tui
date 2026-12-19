@@ -78,6 +78,31 @@ export function AuthLiveStreamSubscriber() {
               void queryClient.invalidateQueries({
                 queryKey: queryKeys.key('language-model-configuration', settings.endpoint),
               });
+            } else if (
+              frame.eventName === 'auth.delegation.updated' ||
+              frame.eventName === 'auth.delegation.pending'
+            ) {
+              void queryClient.invalidateQueries({
+                queryKey: queryKeys.key('auth-delegations', settings.endpoint),
+              });
+              void queryClient.invalidateQueries({
+                queryKey: queryKeys.key('auth-delegations-pending', settings.endpoint),
+              });
+              void queryClient.invalidateQueries({
+                queryKey: queryKeys.key('auth-delegation-sites', settings.endpoint),
+              });
+              void queryClient.invalidateQueries({
+                queryKey: queryKeys.key('auth-credentials', settings.endpoint),
+              });
+              void queryClient.invalidateQueries({
+                queryKey: queryKeys.key('providers', settings.endpoint),
+              });
+              void queryClient.invalidateQueries({
+                queryKey: queryKeys.providerCatalog(settings.endpoint),
+              });
+              void queryClient.invalidateQueries({
+                queryKey: ['connected-storage', scope],
+              });
             }
           }
         } catch (error) {

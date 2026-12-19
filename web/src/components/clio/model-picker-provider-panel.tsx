@@ -216,8 +216,7 @@ export function useProviderPanel({
   const setupBusy = Boolean(providerActions.stage);
   const logIn = (event?: { shiftKey?: boolean }) =>
     providerActions.authenticate.mutate({ method: 'browser', external: Boolean(event?.shiftKey) });
-  const useCode =
-    preset?.provider === 'codex' ? () => providerActions.authenticate.mutate('device') : undefined;
+  const useCode = undefined;
   const checkLabel =
     group.health === 'setup' ? t({ message: 'Check', context: 'verb' }) : t`Check again`;
   const compactButton = 'h-[22px] shrink-0 gap-[5px] rounded-[6px] px-2 text-caption';

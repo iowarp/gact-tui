@@ -92,7 +92,7 @@ export function ProviderConnectState({ group, preset, actions }: ProviderConnect
           }
           flow={flow}
           loginLabel={refused ? t`Sign in again` : undefined}
-          offerCode={preset?.provider === 'codex'}
+          offerCode={false}
           preset={preset}
           providerLabel={group.name}
         />

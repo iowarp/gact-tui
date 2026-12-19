@@ -45,6 +45,45 @@ export const connectedSourceGeneratedSchema: z.ZodType<ConnectedSource> = z
             policy_locked: z.boolean().default(false),
             scope: z.string().default(''),
             store_label: z.string().min(1),
+            swarm: z
+              .union([
+                z
+                  .object({
+                    can_toggle: z.boolean().default(true),
+                    duration_seconds: z.union([z.number().int().gte(1), z.null()]).default(null),
+                    enabled: z.boolean().default(true),
+                    provider_id: z.string().min(1),
+                    provider_title: z.string().min(1),
+                    reason: z.string().default(''),
+                    reason_code: z
+                      .union([
+                        z.enum([
+                          'claude_terms',
+                          'host_cloud_signin',
+                          'github_app_rotation',
+                          'local_only',
+                          'policy_disabled',
+                          'user_disabled',
+                          'custom',
+                        ]),
+                        z.null(),
+                      ])
+                      .default(null),
+                    state: z.enum([
+                      'copied_forever',
+                      'copied_until',
+                      'renews_itself',
+                      'renews_until',
+                      'session_per_machine',
+                      'needs_home',
+                      'off',
+                    ]),
+                    until: z.union([z.string(), z.null()]).default(null),
+                  })
+                  .strict(),
+                z.null(),
+              ])
+              .default(null),
           })
           .strict(),
         z.null(),

@@ -1,14 +1,18 @@
 import {
   TransportError,
   type CredentialLocationInfo,
+  type CredentialSwarmInfo,
   type RevocationOutcome,
   type SecretBackendKind,
   type SecretStorageMode,
   type SecretStorePosture,
 } from '@clio/core/v3';
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
+import { vocab } from '@/lib/brand-vocabulary';
 import { isLinux, isMacOS, isWindows } from '@/lib/platform';
-import { ph, t } from '@lingui/core/macro';
+import { ph, plural, t } from '@lingui/core/macro';
+
+const { agent } = vocab;
 
 const ENV_VAR_PATTERN = /^(?:env:)?([A-Z][A-Z0-9_]{2,})$/;
 const ENV_STORE_LABEL_PATTERN = /^Environment\s*\(([A-Z][A-Z0-9_]{2,})\)$/i;
@@ -401,21 +405,195 @@ export function isVaultLockedError(error: unknown): boolean {
   return /\bvault_locked\b/i.test(raw) || /\b423\b/.test(raw);
 }
 
+function formatLocalizedMediumDate(ms: number): string {
+  try {
+    return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(ms));
+  } catch {
+    return new Date(ms).toLocaleDateString();
+  }
+}
+
+function formatLocalizedDateTime(ms: number): string {
+  try {
+    return new Intl.DateTimeFormat(undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    }).format(new Date(ms));
+  } catch {
+    return new Date(ms).toLocaleString();
+  }
+}
+
+function formatLocalizedSwarmDuration(seconds: number): string {
+  const safe = Math.max(60, Math.round(seconds));
+  const totalMinutes = Math.round(safe / 60);
+  if (totalMinutes < 60) {
+    return plural(totalMinutes, {
+      one: '# minute',
+      other: '# minutes',
+    });
+  }
+  const totalHours = Math.round(safe / 3600);
+  if (totalHours < 24) {
+    return plural(totalHours, {
+      one: '# hour',
+      other: '# hours',
+    });
+  }
+  const days = Math.round(totalHours / 24);
+  return plural(days, {
+    one: '# day',
+    other: '# days',
+  });
+}
+
+function swarmOffHover(swarm: CredentialSwarmInfo): string {
+  switch (swarm.reason_code) {
+    case 'claude_terms':
+      return t`Anthropic's terms do not allow sharing a Claude sign-in across machines. Use an Anthropic API key for swarms.`;
+    case 'host_cloud_signin':
+      return t`This provider uses each machine's own cloud sign-in instead of copying credentials from here.`;
+    case 'github_app_rotation':
+      return t`This GitHub App sign-in rotates single-use tokens that would conflict across machines. Sign in with a personal access token or OAuth app for swarms.`;
+    case 'local_only':
+      return t`This sign-in is only valid on this computer.`;
+    case 'policy_disabled':
+      return t`Your organization's policy turns off sharing credentials with other machines.`;
+    case 'user_disabled':
+      return t`Turned off for swarms. Turn this on to let ${agent} copy this sign-in to other machines.`;
+    case 'not_signed_in':
+      return t`Sign in first to use this in a swarm.`;
+    default: {
+      const trimmed = swarm.reason.trim();
+      if (trimmed && /\s/.test(trimmed)) return trimmed;
+      return t`This sign-in stays on this computer and is not copied to other machines.`;
+    }
+  }
+}
+
+/**
+ * Plain-words one-line status and hover explanation describing how one
+ * credential behaves when used across machines in a swarm.
+ */
+export function swarmPhrase(
+  swarm: CredentialSwarmInfo,
+  options?: { providerName?: string; nowMs?: number },
+): { line: string; hover: string; tone: StatusTone } {
+  const nowMs = options?.nowMs ?? Date.now();
+  const parsedUntil = swarm.until ? Date.parse(swarm.until) : Number.NaN;
+  const hasValidUntil = !Number.isNaN(parsedUntil);
+
+  switch (swarm.state) {
+    case 'copied_forever':
+      return {
+        line: t`Works on any machine`,
+        hover: t`${agent} copies this to each machine once. It keeps working there until you take it back.`,
+        tone: 'success',
+      };
+    case 'copied_until': {
+      if (!hasValidUntil) {
+        return {
+          line: t`Works on any machine`,
+          hover: t`${agent} copies this to each machine once. It keeps working there until you take it back.`,
+          tone: 'success',
+        };
+      }
+      const date = formatLocalizedMediumDate(parsedUntil);
+      const timeWithDate = formatLocalizedDateTime(parsedUntil);
+      const deltaMs = parsedUntil - nowMs;
+      const withinDay = deltaMs > 0 && deltaMs <= 24 * 60 * 60 * 1000;
+      return {
+        line: withinDay
+          ? t`Works on any machine until ${ph({ date: timeWithDate })}`
+          : t`Works on any machine until ${ph({ date })}`,
+        hover: t`${agent} copies this to each machine once. It stops working on ${ph({ date })}.`,
+        tone: 'success',
+      };
+    }
+    case 'renews_itself':
+      return {
+        line: t`Stays signed in on its own`,
+        hover: t`${agent} copies this sign-in to each machine once. Each machine keeps it going, so this computer can be off.`,
+        tone: 'success',
+      };
+    case 'renews_until': {
+      if (!hasValidUntil) {
+        return {
+          line: t`Stays signed in on its own`,
+          hover: t`${agent} copies this sign-in to each machine once. Each machine keeps it going, so this computer can be off.`,
+          tone: 'success',
+        };
+      }
+      const date = formatLocalizedMediumDate(parsedUntil);
+      const provider =
+        options?.providerName?.trim() || swarm.provider_title?.trim() || t`This provider`;
+      return {
+        line: t`Stays signed in on its own until ${ph({ date })}`,
+        hover: t`Each machine keeps this going by itself. ${ph({ provider })} asks you to sign in again by ${ph({ date })}. Sign in here and ${agent} passes it on.`,
+        tone: 'success',
+      };
+    }
+    case 'session_per_machine': {
+      const provider =
+        options?.providerName?.trim() || swarm.provider_title?.trim() || t`this service`;
+      return {
+        line: t`Each machine gets its own sign-in`,
+        hover: t`The first time a machine uses ${ph({ provider })}, your browser opens here for a moment. After that the machine stays signed in, even with this computer off.`,
+        tone: 'success',
+      };
+    }
+    case 'needs_home': {
+      const deltaSeconds =
+        hasValidUntil && parsedUntil > nowMs
+          ? Math.round((parsedUntil - nowMs) / 1000)
+          : swarm.duration_seconds && swarm.duration_seconds > 0
+            ? swarm.duration_seconds
+            : null;
+      const duration =
+        deltaSeconds !== null ? formatLocalizedSwarmDuration(deltaSeconds) : t`about an hour`;
+      return {
+        line: t`Needs this computer`,
+        hover: t`Only this computer can renew this sign-in. Other machines get a copy that lasts ${ph({ duration })}. Keep ${agent} open here to keep them going.`,
+        tone: 'warning',
+      };
+    }
+    case 'off':
+      return {
+        line: t`Not used in swarms`,
+        hover: swarmOffHover(swarm),
+        tone: 'idle',
+      };
+  }
+}
+
 /**
  * Plain-words sign-in error message, replacing HTTP 423 / `vault_locked`
- * failures with a clear localized unlock prompt instead of a raw status or CLI hint.
+ * and known provider codes with clear localized guidance.
  */
 export function formatSignInError(error: unknown, fallback?: string): string | undefined {
   if (!error) return undefined;
   if (isVaultLockedError(error)) {
     return t`Your sign-in vault is locked. Unlock it first to sign in or save credentials.`;
   }
+  const code =
+    error instanceof TransportError
+      ? error.code
+      : error && typeof error === 'object' && 'code' in error && typeof error.code === 'string'
+        ? error.code
+        : undefined;
   const message =
     error instanceof Error
       ? error.message.trim()
       : typeof error === 'string'
         ? error.trim()
         : '';
+  const combined = `${code ?? ''} ${message}`;
+  if (/\bchatgpt_plan_required\b/iu.test(combined)) {
+    return t`Codex requires an active ChatGPT Plus, Pro, Team, Edu, or Enterprise plan.`;
+  }
+  if (/\bcodex_reauthentication_required\b/iu.test(combined)) {
+    return t`Your ChatGPT sign-in expired. Sign in again to use Codex.`;
+  }
   return message || fallback;
 }
 
