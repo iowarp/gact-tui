@@ -6571,8 +6571,8 @@ msgstr "Acerca del contenido de atención sin correspondencia"
 
 #: src/components/clio/auth-delegations-panel.tsx
 #: src/components/clio/credential-location-row.tsx
-msgid "About using this in a swarm"
-msgstr "Acerca del uso en un enjambre"
+msgid "About using this on other machines"
+msgstr "Acerca de usar esto en otras máquinas"
 
 #: src/components/clio/settings-profile.tsx
 #: src/lib/settings-search-rows.ts
@@ -14373,8 +14373,8 @@ msgid "Controls"
 msgstr "Controles"
 
 #: src/components/clio/auth-delegations-panel.tsx
-msgid "Controls whether sign-ins on this computer may be shared with other machines in a swarm."
-msgstr "Controla si los inicios de sesión de esta computadora se pueden compartir con otros equipos en un enjambre."
+msgid "Controls whether sign-ins on this computer may be shared with other machines."
+msgstr "Controla si los inicios de sesión de este equipo pueden compartirse con otras máquinas."
 
 #: src/components/clio/settings-security.tsx
 msgid "Controls which credential stores are allowed on this device."
@@ -15419,6 +15419,14 @@ msgstr "No se pudo abrir este hallazgo."
 msgid "Could not pull result."
 msgstr "No se pudo descargar el resultado."
 
+#: src/lib/auth-delegations.ts
+msgid "Could not reach {machine} to send the renewed {provider} sign-in."
+msgstr "No se pudo conectar con {machine} para enviar el inicio de sesión renovado de {provider}."
+
+#: src/lib/auth-delegations.ts
+msgid "Could not reach {machine} to send the renewed sign-in."
+msgstr "No se pudo conectar con {machine} para enviar el inicio de sesión renovado."
+
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Could not reach receiver address"
 msgstr "No se pudo conectar con la dirección del receptor"
@@ -15593,8 +15601,8 @@ msgid "Could not update marketplace settings"
 msgstr "No se pudo actualizar la configuración del mercado"
 
 #: src/components/clio/credential-location-row.tsx
-msgid "Could not update swarm sharing for this sign-in."
-msgstr "No se pudo actualizar el uso compartido en enjambre para este inicio de sesión."
+msgid "Could not update sharing for this sign-in."
+msgstr "No se pudo actualizar el uso compartido de este inicio de sesión."
 
 #: src/components/clio/provider-model-refresh.ts
 msgid "Could not update the provider client."
@@ -21202,11 +21210,6 @@ msgstr "Herramienta de línea de comandos de GitHub"
 msgid "GitHub Copilot"
 msgstr "GitHub Copilot"
 
-#: src/lib/auth-delegations.ts
-#: src/lib/credential-location.ts
-msgid "GitHub ends this sign-in everywhere each time it renews. Connect GitHub with the GitHub CLI to use it in a swarm."
-msgstr "GitHub finaliza este inicio de sesión en todas partes cada vez que se renueva. Conecta GitHub mediante GitHub CLI para usarlo en un enjambre."
-
 #: src/components/clio/settings-access-rule-model.ts
 msgid "GitHub release assets and git LFS objects"
 msgstr "Activos de lanzamientos de GitHub y objetos git LFS"
@@ -22381,10 +22384,6 @@ msgstr "En un script de Python, cada llamada te pregunta de una en una."
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "In a Python script, the script's approval covers its calls."
 msgstr "En un script de Python, la aprobación del script cubre sus llamadas."
-
-#: src/components/clio/credential-location-row.tsx
-msgid "In a swarm"
-msgstr "En un enjambre"
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 #: src/components/clio/workspace-actions-menu.tsx
@@ -29446,8 +29445,8 @@ msgid "No sign-ins are currently shared with other machines."
 msgstr "Actualmente no hay inicios de sesión compartidos con otros equipos."
 
 #: src/components/clio/auth-delegations-panel.tsx
-msgid "No signed-in providers are currently enabled for swarms."
-msgstr "Actualmente no hay proveedores con sesión iniciada habilitados para enjambres."
+msgid "No signed-in providers are turned on for other machines."
+msgstr "No hay inicios de sesión activados para otras máquinas."
 
 #: src/components/clio/compute-page-view.tsx
 msgid "No sites configured yet."
@@ -30245,8 +30244,8 @@ msgid "Not updated to {version}"
 msgstr "No se actualizó a {version}"
 
 #: src/lib/credential-location.ts
-msgid "Not used in swarms"
-msgstr "No se usa en enjambres"
+msgid "Not used on other machines"
+msgstr "No se usa en otras máquinas"
 
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Not used yet"
@@ -30866,8 +30865,9 @@ msgid "On its way"
 msgstr "En camino"
 
 #: src/components/clio/auth-delegations-panel.tsx
+#: src/components/clio/credential-location-row.tsx
 msgid "On other machines"
-msgstr "En otros equipos"
+msgstr "En otras máquinas"
 
 #: src/lib/shortcuts/catalog.ts
 msgid "On the Runs list"
@@ -42398,8 +42398,8 @@ msgid "Sign in and let {agent} manage a synced copy"
 msgstr "Inicia sesión y deja que {agentNameType, select, common {el agente} other {{agent}}} administre una copia sincronizada"
 
 #: src/lib/credential-location.ts
-msgid "Sign in first to use this in a swarm."
-msgstr "Inicia sesión primero para usar esto en un enjambre."
+msgid "Sign in first to use this on other machines."
+msgstr "Inicia sesión primero para usar esto en otras máquinas."
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "Sign in for private data"
@@ -48847,6 +48847,11 @@ msgstr "Esta versión no puede leer esta solicitud de configuración."
 msgid "This sign-in action could not be checked against the connected {agent}."
 msgstr "No se pudo verificar esta acción de inicio de sesión con el {agentNameType, select, common {agente} other {{agent}}} conectado."
 
+#: src/lib/auth-delegations.ts
+#: src/lib/credential-location.ts
+msgid "This sign-in ends everywhere each time it renews and must be renewed from this computer."
+msgstr "Este inicio de sesión finaliza en todas partes cada vez que se renueva y debe renovarse desde este equipo."
+
 #: src/lib/credential-location.ts
 msgid "This sign-in is managed externally by its own command-line tool."
 msgstr "Este inicio de sesión se gestiona externamente mediante su propia herramienta de línea de comandos."
@@ -49945,12 +49950,12 @@ msgid "Turn them on in Settings › Notifications at any time."
 msgstr "Actívalas en Ajustes › Notificaciones en cualquier momento."
 
 #: src/lib/auth-delegations.ts
-msgid "Turned off for swarms in your settings."
-msgstr "Desactivado para enjambres en tu configuración."
+msgid "Turned off for other machines in your settings."
+msgstr "Desactivado para otras máquinas en tu configuración."
 
 #: src/lib/credential-location.ts
-msgid "Turned off for swarms. Turn this on to let {agent} copy this sign-in to other machines."
-msgstr "Desactivado para enjambres. Activa esta opción para permitir que {agent} copie este inicio de sesión en otros equipos."
+msgid "Turned off for other machines. Turn this on to let {agent} copy this sign-in to other machines."
+msgstr "Desactivado para otras máquinas. Actívalo para permitir que {agent} copie este inicio de sesión en otras máquinas."
 
 #: src/components/clio/settings-notifications.tsx
 msgid "Turned off in system settings"
@@ -50168,10 +50173,6 @@ msgstr "No disponible"
 msgid "Unavailable features"
 msgstr "Funciones no disponibles"
 
-#: src/components/clio/auth-delegations-panel.tsx
-msgid "Unavailable for swarms"
-msgstr "No disponible para enjambres"
-
 #: src/components/clio/session-usage-readout.tsx
 msgid "Unavailable for this connection"
 msgstr "No disponible para esta conexión"
@@ -50179,6 +50180,10 @@ msgstr "No disponible para esta conexión"
 #: src/lib/managed-service-status.ts
 msgid "Unavailable here"
 msgstr "No disponible aquí"
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Unavailable on other machines"
+msgstr "No disponible en otras máquinas"
 
 #: src/components/clio/service-installation-method.tsx
 msgid "Unavailable on this computer"
@@ -51105,8 +51110,8 @@ msgid "Use {name}."
 msgstr "Usa {name}."
 
 #: src/components/clio/credential-location-row.tsx
-msgid "Use {provider} in a swarm"
-msgstr "Usar {provider} en un enjambre"
+msgid "Use {provider} on other machines"
+msgstr "Usar {provider} en otras máquinas"
 
 #: src/components/clio/search-source-row.tsx
 msgid "Use {source}"
@@ -51317,8 +51322,8 @@ msgid "Use this jump host"
 msgstr "Usar este host de salto"
 
 #: src/components/clio/credential-location-row.tsx
-msgid "Use this sign-in in a swarm"
-msgstr "Usar este inicio de sesión en un enjambre"
+msgid "Use this sign-in on other machines"
+msgstr "Usar este inicio de sesión en otras máquinas"
 
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Use this version"

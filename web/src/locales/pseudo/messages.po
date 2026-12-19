@@ -6563,7 +6563,7 @@ msgstr ""
 
 #: src/components/clio/auth-delegations-panel.tsx
 #: src/components/clio/credential-location-row.tsx
-msgid "About using this in a swarm"
+msgid "About using this on other machines"
 msgstr ""
 
 #: src/components/clio/settings-profile.tsx
@@ -14365,7 +14365,7 @@ msgid "Controls"
 msgstr ""
 
 #: src/components/clio/auth-delegations-panel.tsx
-msgid "Controls whether sign-ins on this computer may be shared with other machines in a swarm."
+msgid "Controls whether sign-ins on this computer may be shared with other machines."
 msgstr ""
 
 #: src/components/clio/settings-security.tsx
@@ -15411,6 +15411,14 @@ msgstr ""
 msgid "Could not pull result."
 msgstr ""
 
+#: src/lib/auth-delegations.ts
+msgid "Could not reach {machine} to send the renewed {provider} sign-in."
+msgstr ""
+
+#: src/lib/auth-delegations.ts
+msgid "Could not reach {machine} to send the renewed sign-in."
+msgstr ""
+
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Could not reach receiver address"
 msgstr ""
@@ -15585,7 +15593,7 @@ msgid "Could not update marketplace settings"
 msgstr ""
 
 #: src/components/clio/credential-location-row.tsx
-msgid "Could not update swarm sharing for this sign-in."
+msgid "Could not update sharing for this sign-in."
 msgstr ""
 
 #: src/components/clio/provider-model-refresh.ts
@@ -21194,11 +21202,6 @@ msgstr ""
 msgid "GitHub Copilot"
 msgstr ""
 
-#: src/lib/auth-delegations.ts
-#: src/lib/credential-location.ts
-msgid "GitHub ends this sign-in everywhere each time it renews. Connect GitHub with the GitHub CLI to use it in a swarm."
-msgstr ""
-
 #: src/components/clio/settings-access-rule-model.ts
 msgid "GitHub release assets and git LFS objects"
 msgstr ""
@@ -22363,10 +22366,6 @@ msgstr ""
 
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "In a Python script, the script's approval covers its calls."
-msgstr ""
-
-#: src/components/clio/credential-location-row.tsx
-msgid "In a swarm"
 msgstr ""
 
 #: src/components/clio/file-viewer-take-hooks.tsx
@@ -29429,7 +29428,7 @@ msgid "No sign-ins are currently shared with other machines."
 msgstr ""
 
 #: src/components/clio/auth-delegations-panel.tsx
-msgid "No signed-in providers are currently enabled for swarms."
+msgid "No signed-in providers are turned on for other machines."
 msgstr ""
 
 #: src/components/clio/compute-page-view.tsx
@@ -30228,7 +30227,7 @@ msgid "Not updated to {version}"
 msgstr ""
 
 #: src/lib/credential-location.ts
-msgid "Not used in swarms"
+msgid "Not used on other machines"
 msgstr ""
 
 #: src/components/clio/memory-document-dialog.tsx
@@ -30849,6 +30848,7 @@ msgid "On its way"
 msgstr ""
 
 #: src/components/clio/auth-delegations-panel.tsx
+#: src/components/clio/credential-location-row.tsx
 msgid "On other machines"
 msgstr ""
 
@@ -42381,7 +42381,7 @@ msgid "Sign in and let {agent} manage a synced copy"
 msgstr ""
 
 #: src/lib/credential-location.ts
-msgid "Sign in first to use this in a swarm."
+msgid "Sign in first to use this on other machines."
 msgstr ""
 
 #: src/components/clio/connected-source-picker.tsx
@@ -48829,6 +48829,11 @@ msgstr ""
 msgid "This sign-in action could not be checked against the connected {agent}."
 msgstr ""
 
+#: src/lib/auth-delegations.ts
+#: src/lib/credential-location.ts
+msgid "This sign-in ends everywhere each time it renews and must be renewed from this computer."
+msgstr ""
+
 #: src/lib/credential-location.ts
 msgid "This sign-in is managed externally by its own command-line tool."
 msgstr ""
@@ -49927,11 +49932,11 @@ msgid "Turn them on in Settings › Notifications at any time."
 msgstr ""
 
 #: src/lib/auth-delegations.ts
-msgid "Turned off for swarms in your settings."
+msgid "Turned off for other machines in your settings."
 msgstr ""
 
 #: src/lib/credential-location.ts
-msgid "Turned off for swarms. Turn this on to let {agent} copy this sign-in to other machines."
+msgid "Turned off for other machines. Turn this on to let {agent} copy this sign-in to other machines."
 msgstr ""
 
 #: src/components/clio/settings-notifications.tsx
@@ -50150,16 +50155,16 @@ msgstr ""
 msgid "Unavailable features"
 msgstr ""
 
-#: src/components/clio/auth-delegations-panel.tsx
-msgid "Unavailable for swarms"
-msgstr ""
-
 #: src/components/clio/session-usage-readout.tsx
 msgid "Unavailable for this connection"
 msgstr ""
 
 #: src/lib/managed-service-status.ts
 msgid "Unavailable here"
+msgstr ""
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Unavailable on other machines"
 msgstr ""
 
 #: src/components/clio/service-installation-method.tsx
@@ -51087,7 +51092,7 @@ msgid "Use {name}."
 msgstr ""
 
 #: src/components/clio/credential-location-row.tsx
-msgid "Use {provider} in a swarm"
+msgid "Use {provider} on other machines"
 msgstr ""
 
 #: src/components/clio/search-source-row.tsx
@@ -51299,7 +51304,7 @@ msgid "Use this jump host"
 msgstr ""
 
 #: src/components/clio/credential-location-row.tsx
-msgid "Use this sign-in in a swarm"
+msgid "Use this sign-in on other machines"
 msgstr ""
 
 #: src/components/clio/a2ui-message-draft.tsx
