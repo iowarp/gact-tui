@@ -361,7 +361,7 @@ msgstr "{0, plural, one {# elemento} other {# elementos}}"
 #. placeholder {0}: endedDelegations.length
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "{0, plural, one {# ended sharing record} other {# ended sharing records}}"
-msgstr ""
+msgstr "{0, plural, one {# registro de uso compartido finalizado} other {# registros de uso compartido finalizados}}"
 
 #. placeholder {0}: activeThreadIds.size
 #. placeholder {0}: filteredEntries.length
@@ -1602,15 +1602,19 @@ msgstr "{agentNameType, select, common {El agente} other {{agent}}} confirma el 
 
 #: src/lib/credential-location.ts
 msgid "{agent} copies this sign-in to each machine once. Each machine keeps it going, so this computer can be off."
-msgstr ""
+msgstr "{agent} copia este inicio de sesión en cada equipo una sola vez. Cada equipo lo mantiene activo, por lo que esta computadora puede estar apagada."
 
 #: src/lib/credential-location.ts
 msgid "{agent} copies this to each machine once. It keeps working there until you take it back."
-msgstr ""
+msgstr "{agent} copia esto en cada equipo una sola vez. Seguirá funcionando allí hasta que lo recuperes."
+
+#: src/lib/credential-location.ts
+msgid "{agent} copies this to each machine once. It stops working in {duration}."
+msgstr "{agent} copia esto en cada equipo una sola vez. Dejará de funcionar en {duration}."
 
 #: src/lib/credential-location.ts
 msgid "{agent} copies this to each machine once. It stops working on {date}."
-msgstr ""
+msgstr "{agent} copia esto en cada equipo una sola vez. Dejará de funcionar el {date}."
 
 #: src/components/clio/update-restart-overlay.tsx
 msgid "{agent} could not be reached after the update."
@@ -1706,7 +1710,7 @@ msgstr "{agentNameType, select, common {El agente} other {{agent}}} está conect
 
 #: src/lib/auth-delegations.ts
 msgid "{agent} is not installed on that machine yet."
-msgstr ""
+msgstr "{agent} todavía no está instalado en ese equipo."
 
 #: src/components/clio/sandbox-acknowledgement.ts
 msgid "{agent} is running on Microsoft Store Python"
@@ -1850,11 +1854,11 @@ msgstr "{agentNameType, select, common {El agente} other {{agent}}} se detuvo an
 
 #: src/lib/auth-delegations.ts
 msgid "{agent} stopped renewing sign-ins for {machine} and will remove the saved copy next time that machine is reachable."
-msgstr ""
+msgstr "{agent} dejó de renovar los inicios de sesión de {machine} y eliminará la copia guardada la próxima vez que ese equipo esté disponible."
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "{agent} stopped renewing sign-ins for {machine} and will remove the saved copy when that machine is reachable. If you cannot wait, revoke or rotate access at the provider:"
-msgstr ""
+msgstr "{agent} dejó de renovar los inicios de sesión de {machine} y eliminará la copia guardada cuando ese equipo esté disponible. Si no puedes esperar, revoca o rota el acceso en el proveedor:"
 
 #: src/lib/variant-runs.ts
 msgid "{agent} tries"
@@ -2700,9 +2704,12 @@ msgid "{danglingEdges, plural, one {# relationship references missing nodes} oth
 msgstr "{danglingEdges, plural, one {# relación hace referencia a nodos inexistentes} other {# relaciones hacen referencia a nodos inexistentes}}"
 
 #: src/lib/auth-delegations.ts
-#: src/lib/credential-location.ts
 msgid "{days, plural, one {# day} other {# days}}"
 msgstr "{days, plural, one {# día} other {# días}}"
+
+#: src/lib/credential-location.ts
+msgid "{days, plural, one {about a day} other {about # days}}"
+msgstr "{days, plural, one {aproximadamente un día} other {aproximadamente # días}}"
 
 #: src/lib/auth-delegations.ts
 msgid "{days} {hours}"
@@ -3564,8 +3571,8 @@ msgid "{loaded} loaded, {0, plural, one {# recent invocation} other {# recent in
 msgstr "{loaded} cargados, {0, plural, one {# invocación reciente} other {# invocaciones recientes}}"
 
 #: src/lib/auth-delegations.ts
-msgid "{machine} keeps its own refresh token until you sign out at the provider or take it back while the machine is reachable."
-msgstr ""
+msgid "{machine} keeps its own sign-in going until you sign out at the provider or take it back while the machine is reachable."
+msgstr "{machine} mantiene activo su propio inicio de sesión hasta que cierres sesión en el proveedor o lo recuperes mientras el equipo esté disponible."
 
 #: src/widget-gallery-scenarios.ts
 msgid "{magnitude} magnitude"
@@ -4415,7 +4422,7 @@ msgstr "{providerLabel} requiere atención. Verifícalo para volver a intentarlo
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "{providers}, {endDate}"
-msgstr ""
+msgstr "{providers}, {endDate}"
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "{purpose} It is missing; Repair rebuilds it with its packages."
@@ -5453,13 +5460,16 @@ msgid "{totalCount, plural, one {# entry} other {# entries}}"
 msgstr "{totalCount, plural, one {# entrada} other {# entradas}}"
 
 #: src/lib/credential-location.ts
-msgid "{totalHours, plural, one {# hour} other {# hours}}"
-msgstr ""
+msgid "{totalHours, plural, one {about an hour} other {about # hours}}"
+msgstr "{totalHours, plural, one {aproximadamente una hora} other {aproximadamente # horas}}"
 
 #: src/lib/auth-delegations.ts
-#: src/lib/credential-location.ts
 msgid "{totalMinutes, plural, one {# minute} other {# minutes}}"
 msgstr "{totalMinutes, plural, one {# minuto} other {# minutos}}"
+
+#: src/lib/credential-location.ts
+msgid "{totalMinutes, plural, one {about a minute} other {about # minutes}}"
+msgstr "{totalMinutes, plural, one {aproximadamente un minuto} other {aproximadamente # minutos}}"
 
 #: src/components/clio/chart-zone-description.ts
 msgid "{totalRows, plural, one {the filtered current view (# row)} other {the filtered current view (# rows)}}"
@@ -6333,7 +6343,7 @@ msgstr "Acerca de las reglas de acceso"
 
 #: src/lib/credential-location.ts
 msgid "about an hour"
-msgstr ""
+msgstr "aproximadamente una hora"
 
 #: src/components/clio/service-management-panel.tsx
 msgid "About applying service configuration"
@@ -6558,7 +6568,7 @@ msgstr "Acerca del contenido de atención sin correspondencia"
 #: src/components/clio/auth-delegations-panel.tsx
 #: src/components/clio/credential-location-row.tsx
 msgid "About using this in a swarm"
-msgstr ""
+msgstr "Acerca del uso en un enjambre"
 
 #: src/components/clio/settings-profile.tsx
 #: src/lib/settings-search-rows.ts
@@ -8541,8 +8551,8 @@ msgstr "Anthropic"
 
 #: src/lib/auth-delegations.ts
 #: src/lib/credential-location.ts
-msgid "Anthropic's terms do not allow sharing a Claude sign-in across machines. Use an Anthropic API key for swarms."
-msgstr ""
+msgid "Anthropic's terms do not allow copying this sign-in to other machines. Turn this on only if your agreement allows it."
+msgstr "Los términos de Anthropic no permiten copiar este inicio de sesión en otros equipos. Activa esta opción solo si tu acuerdo lo permite."
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Any {scope}"
@@ -11652,7 +11662,7 @@ msgstr "Comprobando el estado del servicio…"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Checking sign-ins on other machines…"
-msgstr ""
+msgstr "Comprobando inicios de sesión en otros equipos…"
 
 #: src/widget-gallery-demos.ts
 msgid "Checking station coverage"
@@ -11932,7 +11942,7 @@ msgstr "Elige un puerto más bajo para iniciar otro agente."
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Choose a machine"
-msgstr ""
+msgstr "Elegir un equipo"
 
 #: src/components/clio/composer-model-label.tsx
 #: src/components/clio/model-picker.tsx
@@ -12131,7 +12141,7 @@ msgstr "Elige cómo se guardan el contexto y el historial de respuestas."
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Choose how long these sign-ins stay available on the other machine."
-msgstr ""
+msgstr "Elige durante cuánto tiempo permanecerán disponibles estos inicios de sesión en el otro equipo."
 
 #: src/components/clio/settings-session-defaults.tsx
 msgid "Choose how new sessions start."
@@ -12806,7 +12816,7 @@ msgstr "Código no disponible"
 #: src/lib/credential-location.ts
 #: src/lib/provider-availability.ts
 msgid "Codex requires an active ChatGPT Plus, Pro, Team, Edu, or Enterprise plan."
-msgstr ""
+msgstr "Codex requiere un plan activo de ChatGPT Plus, Pro, Team, Edu o Enterprise."
 
 #: src/components/clio/machines/pocket-mode-toggle.tsx
 msgid "Coding mode"
@@ -14360,7 +14370,7 @@ msgstr "Controles"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Controls whether sign-ins on this computer may be shared with other machines in a swarm."
-msgstr ""
+msgstr "Controla si los inicios de sesión de esta computadora se pueden compartir con otros equipos en un enjambre."
 
 #: src/components/clio/settings-security.tsx
 msgid "Controls which credential stores are allowed on this device."
@@ -15183,7 +15193,7 @@ msgstr "No se pudieron buscar actualizaciones: no se pudo contactar con el servi
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Could not check how these sign-ins will work."
-msgstr ""
+msgstr "No se pudo comprobar cómo funcionarán estos inicios de sesión."
 
 #: src/components/clio/provider-install-jobs.ts
 msgid "Could not check the provider."
@@ -15331,7 +15341,7 @@ msgstr "No se pudo cargar la vista previa."
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Could not load sign-ins on other machines."
-msgstr ""
+msgstr "No se pudieron cargar los inicios de sesión en otros equipos."
 
 #: src/components/clio/script-run-body.tsx
 msgid "Could not load the rest: {error}"
@@ -15528,7 +15538,7 @@ msgstr "No se pudo configurar el almacén cifrado."
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Could not share these sign-ins."
-msgstr ""
+msgstr "No se pudieron compartir estos inicios de sesión."
 
 #: src/components/clio/managed-service-context.tsx
 msgid "Could not size the context yet: {message}"
@@ -15564,7 +15574,7 @@ msgstr "No se pudo cambiar. Ese agente no respondió."
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Could not take back sign-ins from {machine}."
-msgstr ""
+msgstr "No se pudieron recuperar los inicios de sesión de {machine}."
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "Could not trust source"
@@ -15580,7 +15590,7 @@ msgstr "No se pudo actualizar la configuración del mercado"
 
 #: src/components/clio/credential-location-row.tsx
 msgid "Could not update swarm sharing for this sign-in."
-msgstr ""
+msgstr "No se pudo actualizar el uso compartido en enjambre para este inicio de sesión."
 
 #: src/components/clio/provider-model-refresh.ts
 msgid "Could not update the provider client."
@@ -17141,7 +17151,7 @@ msgstr "no se ejecutó o se canceló"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Did not share sign-ins with {machine}."
-msgstr ""
+msgstr "No se compartieron los inicios de sesión con {machine}."
 
 #: src/components/clio/conversation-activity-lane.tsx
 msgid "Didn’t finish"
@@ -17487,15 +17497,15 @@ msgstr "Las reglas de dominio se aplican por {workspace}."
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Don't ask again for {machine}"
-msgstr ""
+msgstr "No volver a preguntar para {machine}"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Don't ask again for these machines"
-msgstr ""
+msgstr "No volver a preguntar para estos equipos"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Don't share"
-msgstr ""
+msgstr "No compartir"
 
 #: src/components/clio/a2ui-step-list.tsx
 #: src/components/clio/workbench-activity-model.ts
@@ -18039,11 +18049,15 @@ msgstr "Cada icono abre una lista en el panel lateral: Actividad, Ejecuciones, A
 
 #: src/lib/credential-location.ts
 msgid "Each machine gets its own sign-in"
-msgstr ""
+msgstr "Cada equipo obtiene su propio inicio de sesión"
 
 #: src/lib/credential-location.ts
 msgid "Each machine keeps this going by itself. {provider} asks you to sign in again by {date}. Sign in here and {agent} passes it on."
-msgstr ""
+msgstr "Cada equipo mantiene esto activo por sí solo. {provider} te pedirá que vuelvas a iniciar sesión antes del {date}. Inicia sesión aquí y {agent} lo transmitirá."
+
+#: src/lib/credential-location.ts
+msgid "Each machine keeps this going by itself. {provider} asks you to sign in again in {duration}. Sign in here and {agent} passes it on."
+msgstr "Cada equipo mantiene esto activo por sí solo. {provider} te pedirá que vuelvas a iniciar sesión en {duration}. Inicia sesión aquí y {agent} lo transmitirá."
 
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Each part moves out from the assembly's centre."
@@ -18497,7 +18511,7 @@ msgstr "Terminó antes de que se registrara su ejecución"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Ended sign-in sharing records"
-msgstr ""
+msgstr "Registros de uso compartido de inicios de sesión finalizados"
 
 #: src/lib/compute-job-helpers.ts
 msgid "Ended with error at"
@@ -18538,7 +18552,7 @@ msgstr "Direcciones y flujos de datos"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Ends"
-msgstr ""
+msgstr "Finaliza"
 
 #: src/components/clio/managed-service-parameters.tsx
 msgid "Engine default"
@@ -21184,6 +21198,11 @@ msgstr "Herramienta de línea de comandos de GitHub"
 msgid "GitHub Copilot"
 msgstr "GitHub Copilot"
 
+#: src/lib/auth-delegations.ts
+#: src/lib/credential-location.ts
+msgid "GitHub ends this sign-in everywhere each time it renews. Connect GitHub with the GitHub CLI to use it in a swarm."
+msgstr "GitHub finaliza este inicio de sesión en todas partes cada vez que se renueva. Conecta GitHub mediante GitHub CLI para usarlo en un enjambre."
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "GitHub release assets and git LFS objects"
 msgstr "Activos de lanzamientos de GitHub y objetos git LFS"
@@ -21934,7 +21953,7 @@ msgstr "¿Cómo llegas a ella?"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "How each sign-in behaves"
-msgstr ""
+msgstr "Cómo se comporta cada inicio de sesión"
 
 #: src/components/clio/settings-models.tsx
 msgid "How hard the model thinks before it answers. Default is the model's own level."
@@ -22361,7 +22380,7 @@ msgstr "En un script de Python, la aprobación del script cubre sus llamadas."
 
 #: src/components/clio/credential-location-row.tsx
 msgid "In a swarm"
-msgstr ""
+msgstr "En un enjambre"
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 #: src/components/clio/workspace-actions-menu.tsx
@@ -25810,7 +25829,7 @@ msgstr "Respuesta más larga"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Longest time a shared sign-in may stay active on another machine."
-msgstr ""
+msgstr "Tiempo máximo que un inicio de sesión compartido puede permanecer activo en otro equipo."
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Look at view"
@@ -26297,7 +26316,7 @@ msgstr "Máximo de llamadas al modelo de hijos reservadas o en curso en cada niv
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Maximum sharing duration"
-msgstr ""
+msgstr "Duración máxima del uso compartido"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Maximum time for a model request. Provider limits may end a request sooner."
@@ -27821,11 +27840,11 @@ msgstr "Requiere el entorno de documentos"
 #: src/lib/auth-delegations.ts
 #: src/lib/credential-location.ts
 msgid "Needs this computer"
-msgstr ""
+msgstr "Necesita esta computadora"
 
 #: src/lib/auth-delegations.ts
 msgid "Needs this computer by {time}"
-msgstr ""
+msgstr "Necesita esta computadora antes de {time}"
 
 #: src/components/clio/workbench-activity-model.ts
 msgid "needs you"
@@ -29412,15 +29431,15 @@ msgstr "No hay ningún inicio de sesión en curso."
 
 #: src/lib/auth-delegations.ts
 msgid "No sign-ins"
-msgstr ""
+msgstr "Sin inicios de sesión"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "No sign-ins are currently shared with other machines."
-msgstr ""
+msgstr "Actualmente no hay inicios de sesión compartidos con otros equipos."
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "No signed-in providers are currently enabled for swarms."
-msgstr ""
+msgstr "Actualmente no hay proveedores con sesión iniciada habilitados para enjambres."
 
 #: src/components/clio/compute-page-view.tsx
 msgid "No sites configured yet."
@@ -29907,7 +29926,7 @@ msgstr "Sin usar"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Not included"
-msgstr ""
+msgstr "No incluido"
 
 #: src/components/clio/managed-services.tsx
 msgid "Not inspected yet"
@@ -30121,7 +30140,7 @@ msgstr "Aún sin configurar"
 
 #: src/lib/auth-delegations.ts
 msgid "Not shared with other machines."
-msgstr ""
+msgstr "No se comparte con otros equipos."
 
 #: src/components/clio/image-reach.ts
 msgid "not shown to the model"
@@ -30219,7 +30238,7 @@ msgstr "No se actualizó a {version}"
 
 #: src/lib/credential-location.ts
 msgid "Not used in swarms"
-msgstr ""
+msgstr "No se usa en enjambres"
 
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Not used yet"
@@ -30840,7 +30859,7 @@ msgstr "En camino"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "On other machines"
-msgstr ""
+msgstr "En otros equipos"
 
 #: src/lib/shortcuts/catalog.ts
 msgid "On the Runs list"
@@ -30981,7 +31000,7 @@ msgstr "Solo se muestra el inicio de SKILL.md; abre sus archivos para ver el res
 
 #: src/lib/credential-location.ts
 msgid "Only this computer can renew this sign-in. Other machines get a copy that lasts {duration}. Keep {agent} open here to keep them going."
-msgstr ""
+msgstr "Solo esta computadora puede renovar este inicio de sesión. Los demás equipos reciben una copia que dura {duration}. Mantén {agent} abierto aquí para que sigan funcionando."
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Only this computer so far"
@@ -33037,7 +33056,7 @@ msgstr "Elige un nivel."
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Pick a machine, the sign-ins to share, and when access should end."
-msgstr ""
+msgstr "Elige un equipo, los inicios de sesión que deseas compartir y cuándo debe finalizar el acceso."
 
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Pick a model when you start a conversation."
@@ -36516,7 +36535,7 @@ msgstr "Ejecución remota"
 
 #: src/lib/auth-delegations.ts
 msgid "Remote machine"
-msgstr ""
+msgstr "Equipo remoto"
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Remote MCP"
@@ -36954,7 +36973,7 @@ msgstr "Se eliminó el acceso guardado de este dispositivo. Si también quieres 
 
 #: src/lib/auth-delegations.ts
 msgid "Removed shared sign-ins from {machine}."
-msgstr ""
+msgstr "Se eliminaron los inicios de sesión compartidos de {machine}."
 
 #: src/components/clio/tool-result-presentation.tsx
 msgid "Removed todos"
@@ -37433,7 +37452,7 @@ msgstr "Solicitado por la sesión {session}"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Requested for {run}. Choose how long these sign-ins stay available."
-msgstr ""
+msgstr "Solicitado para {run}. Elige durante cuánto tiempo permanecerán disponibles estos inicios de sesión."
 
 #: src/components/clio/runs-explorer.tsx
 msgid "Requesting cancellation…"
@@ -40636,7 +40655,7 @@ msgstr "Selecciona al menos un proveedor aprobado en el paso 2 antes de compilar
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Select at least one shareable sign-in to preview how it works on this machine."
-msgstr ""
+msgstr "Selecciona al menos un inicio de sesión que se pueda compartir para ver cómo funciona en este equipo."
 
 #: src/lib/health-messages.ts
 msgid "Select Check provider in Settings to confirm the sign-in."
@@ -41594,27 +41613,27 @@ msgstr "Compartir enlace de solo lectura"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Share sign-ins"
-msgstr ""
+msgstr "Compartir inicios de sesión"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Share sign-ins with {machine}?"
-msgstr ""
+msgstr "¿Compartir inicios de sesión con {machine}?"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Share sign-ins with {machines}?"
-msgstr ""
+msgstr "¿Compartir inicios de sesión con {machines}?"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Share sign-ins with a machine"
-msgstr ""
+msgstr "Compartir inicios de sesión con un equipo"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Share until"
-msgstr ""
+msgstr "Compartir hasta"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Share with a machine…"
-msgstr ""
+msgstr "Compartir con un equipo…"
 
 #: src/components/clio/managed-service-access.tsx
 msgid "Shareable (no key)"
@@ -41634,11 +41653,11 @@ msgstr "Paquetes compartidos"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Shared sign-ins with {machine}."
-msgstr ""
+msgstr "Se compartieron los inicios de sesión con {machine}."
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Shared sign-ins with {machines}."
-msgstr ""
+msgstr "Se compartieron los inicios de sesión con {machines}."
 
 #: src/components/clio/conversation-inspector.tsx
 msgid "Shared workspace files"
@@ -41650,15 +41669,15 @@ msgstr "Compartido, sin clave"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Sharing credentials with other machines is disabled by your organization's policy."
-msgstr ""
+msgstr "La política de tu organización desactiva el uso compartido de credenciales con otros equipos."
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Sharing with other machines"
-msgstr ""
+msgstr "Uso compartido con otros equipos"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Sharing…"
-msgstr ""
+msgstr "Compartiendo…"
 
 #: src/components/clio/run-presentation.ts
 msgid "Shell"
@@ -42361,7 +42380,7 @@ msgstr "Inicia sesión y deja que {agentNameType, select, common {el agente} oth
 
 #: src/lib/credential-location.ts
 msgid "Sign in first to use this in a swarm."
-msgstr ""
+msgstr "Inicia sesión primero para usar esto en un enjambre."
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "Sign in for private data"
@@ -42371,13 +42390,13 @@ msgstr "Inicia sesión para datos privados"
 msgid "Sign in for private datasets and your groups."
 msgstr "Inicia sesión para acceder a conjuntos de datos privados y a tus grupos."
 
-#: src/lib/auth-delegations.ts
-msgid "Sign in on {machine} to continue"
-msgstr ""
-
 #: src/components/clio/composer-model-label.tsx
 msgid "Sign in required"
 msgstr "Se requiere iniciar sesión"
+
+#: src/lib/auth-delegations.ts
+msgid "Sign in to {machine} to continue"
+msgstr "Inicia sesión en {machine} para continuar"
 
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
@@ -42400,11 +42419,11 @@ msgstr "Vuelve a iniciar sesión en {provider} o comprueba su clave de API."
 
 #: src/lib/auth-delegations.ts
 msgid "Sign in to {provider} first to share it."
-msgstr ""
+msgstr "Inicia sesión primero en {provider} para compartirlo."
 
 #: src/lib/auth-delegations.ts
 msgid "Sign in to {provider} to continue"
-msgstr ""
+msgstr "Inicia sesión en {provider} para continuar"
 
 #: src/lib/health-messages.ts
 msgid "Sign in to {provider}, or add its API key."
@@ -42577,7 +42596,7 @@ msgstr "Los tokens de inicio de sesión, claves de API de proveedores y credenci
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Sign-ins"
-msgstr ""
+msgstr "Inicios de sesión"
 
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "Sign-ins are kept in a locked passphrase-protected file because {store} is not available here. Unlock it to use or save sign-ins for this session."
@@ -42793,15 +42812,15 @@ msgstr "No se pueden guardar los inicios de sesión porque la política de tu or
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Sign-ins on other machines"
-msgstr ""
+msgstr "Inicios de sesión en otros equipos"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Sign-ins removed from {machine}. If you also want to end access at the provider, manage it here:"
-msgstr ""
+msgstr "Se eliminaron los inicios de sesión de {machine}. Si también deseas finalizar el acceso en el proveedor, gestiónalo aquí:"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Sign-ins to share"
-msgstr ""
+msgstr "Inicios de sesión para compartir"
 
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
@@ -43946,11 +43965,11 @@ msgstr "Se queda en local. Solo se guarda en este equipo."
 
 #: src/lib/credential-location.ts
 msgid "Stays signed in on its own"
-msgstr ""
+msgstr "Mantiene la sesión iniciada por sí solo"
 
 #: src/lib/credential-location.ts
 msgid "Stays signed in on its own until {date}"
-msgstr ""
+msgstr "Mantiene la sesión iniciada por sí solo hasta el {date}"
 
 #: src/components/clio/composer-submit-controls.tsx
 #: src/hooks/use-composer-delivery.ts
@@ -45086,15 +45105,19 @@ msgstr "¿Quieres un recorrido rápido por esta página?"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Take back"
-msgstr ""
+msgstr "Recuperar"
 
 #: src/lib/composer-reference-domain.ts
 msgid "takes {inputs}"
 msgstr "recibe {inputs}"
 
+#: src/lib/auth-delegations.ts
+msgid "Taking back"
+msgstr "Recuperando"
+
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Taking back…"
-msgstr ""
+msgstr "Recuperando…"
 
 #: src/components/clio/flow-run-presentation.ts
 msgid "Target not reported"
@@ -45454,8 +45477,8 @@ msgid "That looks like a command rather than a URL."
 msgstr "Esto parece un comando en lugar de una URL."
 
 #: src/lib/auth-delegations.ts
-msgid "That machine keeps its own refresh token until you sign out at the provider or take it back while it is reachable."
-msgstr ""
+msgid "That machine keeps its own sign-in going until you sign out at the provider or take it back while it is reachable."
+msgstr "Ese equipo mantiene activo su propio inicio de sesión hasta que cierres sesión en el proveedor o lo recuperes mientras esté disponible."
 
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "That passphrase did not unlock the vault. Check it and try again."
@@ -46226,7 +46249,7 @@ msgstr "La primera página tarda más: {name} está preparando su navegador. Pue
 
 #: src/lib/credential-location.ts
 msgid "The first time a machine uses {provider}, your browser opens here for a moment. After that the machine stays signed in, even with this computer off."
-msgstr ""
+msgstr "La primera vez que un equipo use {provider}, tu navegador se abrirá aquí un momento. Después, el equipo mantendrá la sesión iniciada, incluso con esta computadora apagada."
 
 #: src/components/clio/conversation-summoned-work.tsx
 msgid "The flow {target} was not started"
@@ -48057,6 +48080,11 @@ msgstr "La versión {tag} de esta aplicación no está publicada, así que el en
 msgid "This archive is read-only. Open a live session to ask the agent."
 msgstr "Este archivo es de solo lectura. Abre una sesión activa para preguntar al agente."
 
+#: src/lib/auth-delegations.ts
+#: src/lib/credential-location.ts
+msgid "This belongs to one server or app and stays on this computer."
+msgstr "Esto pertenece a un servidor o aplicación y permanece en esta computadora."
+
 #: src/components/clio/cad-file-view.tsx
 msgid "This browser can't draw 3D graphics, so the model can't be shown here."
 msgstr "Este navegador no puede dibujar gráficos 3D, así que el modelo no se puede mostrar aquí."
@@ -48359,11 +48387,6 @@ msgstr "Esta carpeta está vacía."
 msgid "This forgets the imported host in this app. Your OpenSSH configuration and SSH keys remain on this computer."
 msgstr "Esto olvida el host importado en esta aplicación. Tu configuración de OpenSSH y tus claves SSH permanecen en este equipo."
 
-#: src/lib/auth-delegations.ts
-#: src/lib/credential-location.ts
-msgid "This GitHub App sign-in rotates single-use tokens that would conflict across machines. Sign in with a personal access token or OAuth app for swarms."
-msgstr ""
-
 #: src/components/clio/mesh-viewport-formats.ts
 msgid "This glTF references an external buffer or image. Register a self-contained GLB or embed resources as data URIs."
 msgstr "Este glTF hace referencia a un búfer o una imagen externos. Registra un GLB autocontenido o incrusta los recursos como URI de datos."
@@ -48430,15 +48453,15 @@ msgstr "Esta vista en vivo se cerró y ya no está conectada."
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "this machine"
-msgstr ""
+msgstr "este equipo"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "This machine cannot accept shared sign-ins right now."
-msgstr ""
+msgstr "Este equipo no puede aceptar inicios de sesión compartidos en este momento."
 
 #: src/lib/auth-delegations.ts
 msgid "This machine cannot receive shared sign-ins."
-msgstr ""
+msgstr "Este equipo no puede recibir inicios de sesión compartidos."
 
 #: src/components/clio/navigation-plugin-pages.tsx
 msgid "This machine needs Relay to reach compute"
@@ -48538,11 +48561,11 @@ msgstr "Este complemento no tiene herramientas"
 
 #: src/lib/auth-delegations.ts
 msgid "this provider"
-msgstr ""
+msgstr "este proveedor"
 
 #: src/lib/credential-location.ts
 msgid "This provider"
-msgstr ""
+msgstr "Este proveedor"
 
 #: src/components/clio/catalog-toolset.tsx
 msgid "This provider did not declare the tool’s return schema."
@@ -48563,11 +48586,6 @@ msgstr "Este proveedor requiere atención. Verifícalo para volver a intentarlo.
 #: src/lib/model-options.ts
 msgid "This provider reported no models to the connected agent."
 msgstr "Este proveedor no informó ningún modelo al agente conectado."
-
-#: src/lib/auth-delegations.ts
-#: src/lib/credential-location.ts
-msgid "This provider uses each machine's own cloud sign-in instead of copying credentials from here."
-msgstr ""
 
 #: src/lib/inline-question.ts
 msgid "This question was asked by a delegated agent, so its answer can't include attachments. Remove them, or stop answering to send them as a new message."
@@ -48705,7 +48723,7 @@ msgstr "Este servidor no informó de herramientas."
 
 #: src/lib/credential-location.ts
 msgid "this service"
-msgstr ""
+msgstr "este servicio"
 
 #: src/components/clio/registry-model-card.tsx
 msgid "This service did not report whether the model card is complete."
@@ -48717,7 +48735,7 @@ msgstr "Este servicio no compone agentes a partir de complementos."
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "This service does not support sharing sign-ins with other machines."
-msgstr ""
+msgstr "Este servicio no admite compartir inicios de sesión con otros equipos."
 
 #: src/components/clio/settings-health-load-error.tsx
 msgid "This service doesn’t offer {part}."
@@ -48810,14 +48828,9 @@ msgstr "No se pudo verificar esta acción de inicio de sesión con el {agentName
 msgid "This sign-in is managed externally by its own command-line tool."
 msgstr "Este inicio de sesión se gestiona externamente mediante su propia herramienta de línea de comandos."
 
-#: src/lib/auth-delegations.ts
-#: src/lib/credential-location.ts
-msgid "This sign-in is only valid on this computer."
-msgstr ""
-
 #: src/lib/credential-location.ts
 msgid "This sign-in stays on this computer and is not copied to other machines."
-msgstr ""
+msgstr "Este inicio de sesión permanece en esta computadora y no se copia a otros equipos."
 
 #: src/components/clio/settings-data-sources.tsx
 msgid "This signs you out across all workspaces on this {agent}."
@@ -48904,6 +48917,11 @@ msgstr "Este turno"
 #: src/lib/school/tutorials/basics.ts
 msgid "This two-minute walkthrough uses a practice conversation, so nothing you do in it is sent or saved. Press Esc to leave at any time."
 msgstr "Este recorrido de dos minutos usa una conversación de práctica, así que nada de lo que hagas se envía ni se guarda. Pulsa Esc para salir en cualquier momento."
+
+#: src/lib/auth-delegations.ts
+#: src/lib/credential-location.ts
+msgid "This uses the cloud sign-in on this computer, which {agent} cannot copy."
+msgstr "Esto usa el inicio de sesión en la nube de esta computadora, que {agent} no puede copiar."
 
 #: src/lib/connector-presentation.ts
 msgid "This version can’t read the connector’s state"
@@ -49905,11 +49923,11 @@ msgstr "Actívalas en Ajustes › Notificaciones en cualquier momento."
 
 #: src/lib/auth-delegations.ts
 msgid "Turned off for swarms in your settings."
-msgstr ""
+msgstr "Desactivado para enjambres en tu configuración."
 
 #: src/lib/credential-location.ts
 msgid "Turned off for swarms. Turn this on to let {agent} copy this sign-in to other machines."
-msgstr ""
+msgstr "Desactivado para enjambres. Activa esta opción para permitir que {agent} copie este inicio de sesión en otros equipos."
 
 #: src/components/clio/settings-notifications.tsx
 msgid "Turned off in system settings"
@@ -50129,7 +50147,7 @@ msgstr "Funciones no disponibles"
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Unavailable for swarms"
-msgstr ""
+msgstr "No disponible para enjambres"
 
 #: src/components/clio/session-usage-readout.tsx
 msgid "Unavailable for this connection"
@@ -50505,15 +50523,15 @@ msgstr "Hasta"
 
 #: src/lib/auth-delegations.ts
 msgid "Until {date}"
-msgstr ""
+msgstr "Hasta el {date}"
 
 #: src/lib/auth-delegations.ts
 msgid "Until I take it back"
-msgstr ""
+msgstr "Hasta que lo recupere"
 
 #: src/lib/auth-delegations.ts
 msgid "Until taken back"
-msgstr ""
+msgstr "Hasta recuperarlo"
 
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Until you remove it in Settings, Folders"
@@ -50619,7 +50637,7 @@ msgstr "Actualizar {agentNameType, select, common {el agente} other {{agent}}}"
 
 #: src/lib/auth-delegations.ts
 msgid "Update {agent} on that machine to share sign-ins."
-msgstr ""
+msgstr "Actualiza {agent} en ese equipo para compartir inicios de sesión."
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Update {agent} to see, add and remove the packages its tools use."
@@ -51065,7 +51083,7 @@ msgstr "Usa {name}."
 
 #: src/components/clio/credential-location-row.tsx
 msgid "Use {provider} in a swarm"
-msgstr ""
+msgstr "Usar {provider} en un enjambre"
 
 #: src/components/clio/search-source-row.tsx
 msgid "Use {source}"
@@ -51277,7 +51295,7 @@ msgstr "Usar este host de salto"
 
 #: src/components/clio/credential-location-row.tsx
 msgid "Use this sign-in in a swarm"
-msgstr ""
+msgstr "Usar este inicio de sesión en un enjambre"
 
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Use this version"
@@ -52143,10 +52161,6 @@ msgstr "En espera para instalar {target}"
 msgid "Waiting to install…"
 msgstr "Esperando para instalar…"
 
-#: src/lib/auth-delegations.ts
-msgid "Waiting to reach {machine} to finish taking back"
-msgstr ""
-
 #: src/lib/infrastructure-operation-text.ts
 msgid "Waiting to remove {target}"
 msgstr "En espera para quitar {target}"
@@ -52927,11 +52941,11 @@ msgstr "Obras de todos los campos, con citas y enlaces de acceso abierto."
 
 #: src/lib/credential-location.ts
 msgid "Works on any machine"
-msgstr ""
+msgstr "Funciona en cualquier equipo"
 
 #: src/lib/credential-location.ts
 msgid "Works on any machine until {date}"
-msgstr ""
+msgstr "Funciona en cualquier equipo hasta el {date}"
 
 #: src/components/clio/primitives/shortcut-sheet.tsx
 msgid "Works on this screen"
@@ -53489,7 +53503,7 @@ msgstr "No se pudo guardar tu cambio."
 #: src/lib/credential-location.ts
 #: src/lib/provider-availability.ts
 msgid "Your ChatGPT sign-in expired. Sign in again to use Codex."
-msgstr ""
+msgstr "Tu inicio de sesión de ChatGPT ha caducado. Vuelve a iniciar sesión para usar Codex."
 
 #: src/components/clio/a2ui-action-lifecycle.tsx
 msgid "Your choice"
@@ -53615,7 +53629,7 @@ msgstr "La política de tu organización exige un almacén de credenciales del s
 #: src/lib/auth-delegations.ts
 #: src/lib/credential-location.ts
 msgid "Your organization's policy turns off sharing credentials with other machines."
-msgstr ""
+msgstr "La política de tu organización desactiva compartir credenciales con otros equipos."
 
 #: src/lib/credential-location.ts
 msgid "Your organization's security policy blocks storing credentials with the available options on this device."

@@ -254,12 +254,12 @@ export function formatDelegationStatus(
     case 'needs_site_signin':
       return {
         tone: 'warning',
-        label: t`Sign in on ${ph({ machine: machineName })} to continue`,
+        label: t`Sign in to ${ph({ machine: machineName })} to continue`,
       };
     case 'taking_back':
       return {
         tone: 'waiting',
-        label: t`Waiting to reach ${ph({ machine: machineName })} to finish taking back`,
+        label: t`Taking back`,
       };
     case 'ended':
       return { tone: 'inactive', label: t`Ended` };
@@ -304,13 +304,13 @@ export function formatExcludedProviderReason(excluded: ExcludedProviderPlan): st
     case 'user_disabled':
       return t`Turned off for swarms in your settings.`;
     case 'claude_terms':
-      return t`Anthropic's terms do not allow sharing a Claude sign-in across machines. Use an Anthropic API key for swarms.`;
+      return t`Anthropic's terms do not allow copying this sign-in to other machines. Turn this on only if your agreement allows it.`;
     case 'host_cloud_signin':
-      return t`This provider uses each machine's own cloud sign-in instead of copying credentials from here.`;
+      return t`This uses the cloud sign-in on this computer, which ${agent} cannot copy.`;
     case 'github_app_rotation':
-      return t`This GitHub App sign-in rotates single-use tokens that would conflict across machines. Sign in with a personal access token or OAuth app for swarms.`;
+      return t`GitHub ends this sign-in everywhere each time it renews. Connect GitHub with the GitHub CLI to use it in a swarm.`;
     case 'local_only':
-      return t`This sign-in is only valid on this computer.`;
+      return t`This belongs to one server or app and stays on this computer.`;
     default: {
       const trimmed = excluded.reason.trim();
       if (trimmed && /\s/.test(trimmed)) return trimmed;
@@ -319,11 +319,11 @@ export function formatExcludedProviderReason(excluded: ExcludedProviderPlan): st
   }
 }
 
-/** Plain-words note shown when a site holds its own refresh token (`upkeep === 'itself'`). */
+/** Plain-words note shown when a machine renews its own sign-in (`upkeep === 'itself'`). */
 export function formatItselfUpkeepNote(machineName?: string): string {
   return machineName
-    ? t`${ph({ machine: machineName })} keeps its own refresh token until you sign out at the provider or take it back while the machine is reachable.`
-    : t`That machine keeps its own refresh token until you sign out at the provider or take it back while it is reachable.`;
+    ? t`${ph({ machine: machineName })} keeps its own sign-in going until you sign out at the provider or take it back while the machine is reachable.`
+    : t`That machine keeps its own sign-in going until you sign out at the provider or take it back while it is reachable.`;
 }
 
 /** Build the ordered duration choices bounded by an optional policy cap. */

@@ -1608,6 +1608,10 @@ msgid "{agent} copies this to each machine once. It keeps working there until yo
 msgstr ""
 
 #: src/lib/credential-location.ts
+msgid "{agent} copies this to each machine once. It stops working in {duration}."
+msgstr ""
+
+#: src/lib/credential-location.ts
 msgid "{agent} copies this to each machine once. It stops working on {date}."
 msgstr ""
 
@@ -2699,8 +2703,11 @@ msgid "{danglingEdges, plural, one {# relationship references missing nodes} oth
 msgstr ""
 
 #: src/lib/auth-delegations.ts
-#: src/lib/credential-location.ts
 msgid "{days, plural, one {# day} other {# days}}"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "{days, plural, one {about a day} other {about # days}}"
 msgstr ""
 
 #: src/lib/auth-delegations.ts
@@ -3563,7 +3570,7 @@ msgid "{loaded} loaded, {0, plural, one {# recent invocation} other {# recent in
 msgstr ""
 
 #: src/lib/auth-delegations.ts
-msgid "{machine} keeps its own refresh token until you sign out at the provider or take it back while the machine is reachable."
+msgid "{machine} keeps its own sign-in going until you sign out at the provider or take it back while the machine is reachable."
 msgstr ""
 
 #: src/widget-gallery-scenarios.ts
@@ -5445,12 +5452,15 @@ msgid "{totalCount, plural, one {# entry} other {# entries}}"
 msgstr ""
 
 #: src/lib/credential-location.ts
-msgid "{totalHours, plural, one {# hour} other {# hours}}"
+msgid "{totalHours, plural, one {about an hour} other {about # hours}}"
 msgstr ""
 
 #: src/lib/auth-delegations.ts
-#: src/lib/credential-location.ts
 msgid "{totalMinutes, plural, one {# minute} other {# minutes}}"
+msgstr ""
+
+#: src/lib/credential-location.ts
+msgid "{totalMinutes, plural, one {about a minute} other {about # minutes}}"
 msgstr ""
 
 #: src/components/clio/chart-zone-description.ts
@@ -8533,7 +8543,7 @@ msgstr ""
 
 #: src/lib/auth-delegations.ts
 #: src/lib/credential-location.ts
-msgid "Anthropic's terms do not allow sharing a Claude sign-in across machines. Use an Anthropic API key for swarms."
+msgid "Anthropic's terms do not allow copying this sign-in to other machines. Turn this on only if your agreement allows it."
 msgstr ""
 
 #: src/components/clio/settings-access-rule-model.ts
@@ -18037,6 +18047,10 @@ msgstr ""
 msgid "Each machine keeps this going by itself. {provider} asks you to sign in again by {date}. Sign in here and {agent} passes it on."
 msgstr ""
 
+#: src/lib/credential-location.ts
+msgid "Each machine keeps this going by itself. {provider} asks you to sign in again in {duration}. Sign in here and {agent} passes it on."
+msgstr ""
+
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Each part moves out from the assembly's centre."
 msgstr ""
@@ -21174,6 +21188,11 @@ msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
 msgid "GitHub Copilot"
+msgstr ""
+
+#: src/lib/auth-delegations.ts
+#: src/lib/credential-location.ts
+msgid "GitHub ends this sign-in everywhere each time it renews. Connect GitHub with the GitHub CLI to use it in a swarm."
 msgstr ""
 
 #: src/components/clio/settings-access-rule-model.ts
@@ -42354,12 +42373,12 @@ msgstr ""
 msgid "Sign in for private datasets and your groups."
 msgstr ""
 
-#: src/lib/auth-delegations.ts
-msgid "Sign in on {machine} to continue"
-msgstr ""
-
 #: src/components/clio/composer-model-label.tsx
 msgid "Sign in required"
+msgstr ""
+
+#: src/lib/auth-delegations.ts
+msgid "Sign in to {machine} to continue"
 msgstr ""
 
 #: src/components/clio/connected-source-form.tsx
@@ -45074,6 +45093,10 @@ msgstr ""
 msgid "takes {inputs}"
 msgstr ""
 
+#: src/lib/auth-delegations.ts
+msgid "Taking back"
+msgstr ""
+
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Taking back…"
 msgstr ""
@@ -45436,7 +45459,7 @@ msgid "That looks like a command rather than a URL."
 msgstr ""
 
 #: src/lib/auth-delegations.ts
-msgid "That machine keeps its own refresh token until you sign out at the provider or take it back while it is reachable."
+msgid "That machine keeps its own sign-in going until you sign out at the provider or take it back while it is reachable."
 msgstr ""
 
 #: src/components/clio/encrypted-vault-dialog.tsx
@@ -48039,6 +48062,11 @@ msgstr ""
 msgid "This archive is read-only. Open a live session to ask the agent."
 msgstr ""
 
+#: src/lib/auth-delegations.ts
+#: src/lib/credential-location.ts
+msgid "This belongs to one server or app and stays on this computer."
+msgstr ""
+
 #: src/components/clio/cad-file-view.tsx
 msgid "This browser can't draw 3D graphics, so the model can't be shown here."
 msgstr ""
@@ -48341,11 +48369,6 @@ msgstr ""
 msgid "This forgets the imported host in this app. Your OpenSSH configuration and SSH keys remain on this computer."
 msgstr ""
 
-#: src/lib/auth-delegations.ts
-#: src/lib/credential-location.ts
-msgid "This GitHub App sign-in rotates single-use tokens that would conflict across machines. Sign in with a personal access token or OAuth app for swarms."
-msgstr ""
-
 #: src/components/clio/mesh-viewport-formats.ts
 msgid "This glTF references an external buffer or image. Register a self-contained GLB or embed resources as data URIs."
 msgstr ""
@@ -48544,11 +48567,6 @@ msgstr ""
 
 #: src/lib/model-options.ts
 msgid "This provider reported no models to the connected agent."
-msgstr ""
-
-#: src/lib/auth-delegations.ts
-#: src/lib/credential-location.ts
-msgid "This provider uses each machine's own cloud sign-in instead of copying credentials from here."
 msgstr ""
 
 #: src/lib/inline-question.ts
@@ -48792,11 +48810,6 @@ msgstr ""
 msgid "This sign-in is managed externally by its own command-line tool."
 msgstr ""
 
-#: src/lib/auth-delegations.ts
-#: src/lib/credential-location.ts
-msgid "This sign-in is only valid on this computer."
-msgstr ""
-
 #: src/lib/credential-location.ts
 msgid "This sign-in stays on this computer and is not copied to other machines."
 msgstr ""
@@ -48885,6 +48898,11 @@ msgstr ""
 
 #: src/lib/school/tutorials/basics.ts
 msgid "This two-minute walkthrough uses a practice conversation, so nothing you do in it is sent or saved. Press Esc to leave at any time."
+msgstr ""
+
+#: src/lib/auth-delegations.ts
+#: src/lib/credential-location.ts
+msgid "This uses the cloud sign-in on this computer, which {agent} cannot copy."
 msgstr ""
 
 #: src/lib/connector-presentation.ts
@@ -52123,10 +52141,6 @@ msgstr ""
 
 #: src/components/clio/provider-actions.ts
 msgid "Waiting to install…"
-msgstr ""
-
-#: src/lib/auth-delegations.ts
-msgid "Waiting to reach {machine} to finish taking back"
 msgstr ""
 
 #: src/lib/infrastructure-operation-text.ts

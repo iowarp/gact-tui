@@ -405,22 +405,14 @@ export function isVaultLockedError(error: unknown): boolean {
   return /\bvault_locked\b/i.test(raw) || /\b423\b/.test(raw);
 }
 
-function formatLocalizedMediumDate(ms: number): string {
-  try {
-    return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(ms));
-  } catch {
-    return new Date(ms).toLocaleDateString();
-  }
-}
-
-function formatLocalizedDateTime(ms: number): string {
+function formatShortMonthDay(ms: number): string {
   try {
     return new Intl.DateTimeFormat(undefined, {
-      dateStyle: 'medium',
-      timeStyle: 'short',
+      month: 'short',
+      day: 'numeric',
     }).format(new Date(ms));
   } catch {
-    return new Date(ms).toLocaleString();
+    return new Date(ms).toLocaleDateString();
   }
 }
 
@@ -429,34 +421,34 @@ function formatLocalizedSwarmDuration(seconds: number): string {
   const totalMinutes = Math.round(safe / 60);
   if (totalMinutes < 60) {
     return plural(totalMinutes, {
-      one: '# minute',
-      other: '# minutes',
+      one: 'about a minute',
+      other: 'about # minutes',
     });
   }
   const totalHours = Math.round(safe / 3600);
   if (totalHours < 24) {
     return plural(totalHours, {
-      one: '# hour',
-      other: '# hours',
+      one: 'about an hour',
+      other: 'about # hours',
     });
   }
   const days = Math.round(totalHours / 24);
   return plural(days, {
-    one: '# day',
-    other: '# days',
+    one: 'about a day',
+    other: 'about # days',
   });
 }
 
 function swarmOffHover(swarm: CredentialSwarmInfo): string {
   switch (swarm.reason_code) {
     case 'claude_terms':
-      return t`Anthropic's terms do not allow sharing a Claude sign-in across machines. Use an Anthropic API key for swarms.`;
+      return t`Anthropic's terms do not allow copying this sign-in to other machines. Turn this on only if your agreement allows it.`;
     case 'host_cloud_signin':
-      return t`This provider uses each machine's own cloud sign-in instead of copying credentials from here.`;
+      return t`This uses the cloud sign-in on this computer, which ${agent} cannot copy.`;
     case 'github_app_rotation':
-      return t`This GitHub App sign-in rotates single-use tokens that would conflict across machines. Sign in with a personal access token or OAuth app for swarms.`;
+      return t`GitHub ends this sign-in everywhere each time it renews. Connect GitHub with the GitHub CLI to use it in a swarm.`;
     case 'local_only':
-      return t`This sign-in is only valid on this computer.`;
+      return t`This belongs to one server or app and stays on this computer.`;
     case 'policy_disabled':
       return t`Your organization's policy turns off sharing credentials with other machines.`;
     case 'user_disabled':
@@ -498,14 +490,18 @@ export function swarmPhrase(
           tone: 'success',
         };
       }
-      const date = formatLocalizedMediumDate(parsedUntil);
-      const timeWithDate = formatLocalizedDateTime(parsedUntil);
       const deltaMs = parsedUntil - nowMs;
-      const withinDay = deltaMs > 0 && deltaMs <= 24 * 60 * 60 * 1000;
+      if (deltaMs > 0 && deltaMs < 24 * 60 * 60 * 1000) {
+        const duration = formatLocalizedSwarmDuration(Math.round(deltaMs / 1000));
+        return {
+          line: t`Works on any machine`,
+          hover: t`${agent} copies this to each machine once. It stops working in ${ph({ duration })}.`,
+          tone: 'success',
+        };
+      }
+      const date = formatShortMonthDay(parsedUntil);
       return {
-        line: withinDay
-          ? t`Works on any machine until ${ph({ date: timeWithDate })}`
-          : t`Works on any machine until ${ph({ date })}`,
+        line: t`Works on any machine until ${ph({ date })}`,
         hover: t`${agent} copies this to each machine once. It stops working on ${ph({ date })}.`,
         tone: 'success',
       };
@@ -524,9 +520,18 @@ export function swarmPhrase(
           tone: 'success',
         };
       }
-      const date = formatLocalizedMediumDate(parsedUntil);
       const provider =
         options?.providerName?.trim() || swarm.provider_title?.trim() || t`This provider`;
+      const deltaMs = parsedUntil - nowMs;
+      if (deltaMs > 0 && deltaMs < 24 * 60 * 60 * 1000) {
+        const duration = formatLocalizedSwarmDuration(Math.round(deltaMs / 1000));
+        return {
+          line: t`Stays signed in on its own`,
+          hover: t`Each machine keeps this going by itself. ${ph({ provider })} asks you to sign in again in ${ph({ duration })}. Sign in here and ${agent} passes it on.`,
+          tone: 'success',
+        };
+      }
+      const date = formatShortMonthDay(parsedUntil);
       return {
         line: t`Stays signed in on its own until ${ph({ date })}`,
         hover: t`Each machine keeps this going by itself. ${ph({ provider })} asks you to sign in again by ${ph({ date })}. Sign in here and ${agent} passes it on.`,
