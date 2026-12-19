@@ -282,8 +282,11 @@ export function stopTitle(stop: ScienceStop): string {
 export function answeredByText(by: unknown): string {
   const who = record(by);
   if (text(who['kind']) === 'policy') return t`the question policy, with no person present`;
+  const name = text(who['name']);
+  if (name) return name;
   const id = text(who['id']);
-  return !id || id === 'local' ? t`you` : id;
+  if (!id || id === 'local' || /^human:clio_[0-9a-f]+$/i.test(id)) return t`you`;
+  return id.startsWith('human:') ? id.slice(6) : id;
 }
 
 /** A short name for a check, for a mark on a card: its kind, else its statement cut short. */
