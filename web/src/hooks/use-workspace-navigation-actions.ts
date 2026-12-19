@@ -280,6 +280,8 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
           await loadSessionReviewRenderer(),
           options,
         ),
+      previewSessionDocumentOmissions: (targetSessionId, mode, signal) =>
+        repository.previewSessionDocumentOmissions(targetSessionId, mode, signal),
       importSession: async (value) => {
         const imported = await repository.importSession(value);
         await refreshNavigation(imported.workspace_id);

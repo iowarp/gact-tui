@@ -1,15 +1,31 @@
-import { useId, useState } from 'react';
-import type { SessionExportMode, SessionExportOptions } from '@clio/core/v3';
+import { useEffect, useId, useState } from 'react';
+import type {
+  SessionDocumentOmissionsSummary,
+  SessionExportMode,
+  SessionExportOptions,
+} from '@clio/core/v3';
 import { BoxIcon, CheckIcon, DownloadIcon, FileTextIcon } from 'lucide-react';
 import {
   DropdownMenuCheckboxItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
+import { formatList } from '@/lib/locale-format';
 import { cn } from '@/lib/utils';
 import { KeyMenuItem } from './menu-key-items';
 import { ResponsiveMenuSub } from './responsive-menu-sub';
-import { t } from '@lingui/core/macro';
+import { plural, t } from '@lingui/core/macro';
+
+type OmissionPreviewResult =
+  | { mode: SessionExportMode; status: 'ready'; summary: SessionDocumentOmissionsSummary }
+  | { mode: SessionExportMode; status: 'error' };
+
+function formatOmittedCounts(passages: number, images: number): string {
+  return formatList([
+    plural(passages, { one: '# passage', other: '# passages' }),
+    plural(images, { one: '# image', other: '# images' }),
+  ]);
+}
 
 /**
  * One download: with nothing ticked it is the transcript as HTML; ticking
@@ -18,12 +34,39 @@ import { t } from '@lingui/core/macro';
  */
 export function SessionExportMenu({
   onExport,
+  onPreviewOmissions,
 }: {
   onExport: (mode: SessionExportMode, options?: SessionExportOptions) => void;
+  onPreviewOmissions?: (
+    mode: SessionExportMode,
+    signal?: AbortSignal,
+  ) => Promise<SessionDocumentOmissionsSummary>;
 }) {
   const [effects, setEffects] = useState(false);
   const [full, setFull] = useState(false);
-  const [omitDocumentImages, setOmitDocumentImages] = useState(false);
+  const [omitDocumentContent, setOmitDocumentContent] = useState(false);
+  const [previewResult, setPreviewResult] = useState<OmissionPreviewResult | null>(null);
+  const mode: SessionExportMode = full ? 'full' : effects ? 'effects' : 'transcript';
+
+  useEffect(() => {
+    if (!omitDocumentContent || !onPreviewOmissions) return;
+    const controller = new AbortController();
+    onPreviewOmissions(mode, controller.signal)
+      .then((summary) => {
+        if (!controller.signal.aborted) {
+          setPreviewResult({ mode, status: 'ready', summary });
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setPreviewResult({ mode, status: 'error' });
+        }
+      });
+    return () => controller.abort();
+  }, [mode, omitDocumentContent, onPreviewOmissions]);
+
+  const activePreview = previewResult?.mode === mode ? previewResult : null;
+
   const options = (
     <>
       <DropdownMenuLabel>{t`Transcript is always included`}</DropdownMenuLabel>
@@ -46,11 +89,44 @@ export function SessionExportMenu({
         }}
       />
       <ExportOption
-        checked={omitDocumentImages}
-        description={t`replace pages with placeholders`}
-        label={t`Omit document images`}
-        onCheckedChange={setOmitDocumentImages}
+        checked={omitDocumentContent}
+        description={t`passages and page images`}
+        label={t`Omit attached document content`}
+        onCheckedChange={setOmitDocumentContent}
       />
+      {omitDocumentContent && onPreviewOmissions ? (
+        <div
+          aria-live="polite"
+          className="mx-2 my-1 rounded-md border border-border/60 bg-muted/40 px-2.5 py-1.5 text-caption"
+          data-slot="document-omissions-summary"
+        >
+          {!activePreview ? (
+            <p className="text-muted-foreground">{t`Counting attached document content…`}</p>
+          ) : activePreview.status === 'error' ? (
+            <p className="text-muted-foreground">
+              {t`Omission counts will be computed during export`}
+            </p>
+          ) : activePreview.summary.documents.length === 0 ? (
+            <p className="text-muted-foreground">
+              {t`No attached document passages or images found`}
+            </p>
+          ) : (
+            <div className="space-y-1">
+              <p className="text-muted-foreground">{t`Omitted per document`}</p>
+              {activePreview.summary.documents.map((item) => (
+                <div className="flex items-baseline justify-between gap-2" key={item.document}>
+                  <span className="min-w-0 truncate font-medium text-foreground">
+                    {item.document}
+                  </span>
+                  <span className="shrink-0 text-muted-foreground tabular-nums">
+                    {formatOmittedCounts(item.passages, item.images)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : null}
       <DropdownMenuSeparator />
       <KeyMenuItem
         icon={effects ? BoxIcon : FileTextIcon}
@@ -58,15 +134,17 @@ export function SessionExportMenu({
         menuKey="S"
         onSelect={() =>
           onExport(
-            full ? 'full' : effects ? 'effects' : 'transcript',
-            omitDocumentImages ? { omitDocumentRenders: true } : undefined,
+            mode,
+            omitDocumentContent
+              ? { omitDocumentContent: true, omitDocumentRenders: true }
+              : undefined,
           )
         }
       />
     </>
   );
   return (
-    <ResponsiveMenuSub icon={DownloadIcon} label={t`Export`} width={300}>
+    <ResponsiveMenuSub icon={DownloadIcon} label={t`Export`} width={340}>
       {options}
     </ResponsiveMenuSub>
   );

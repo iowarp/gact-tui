@@ -3147,6 +3147,10 @@ msgstr "Texto de {id}"
 msgid "{ideas, plural, one {# idea} other {# ideas}}"
 msgstr "{ideas, plural, one {# idea} other {# ideas}}"
 
+#: src/components/clio/session-export-menu.tsx
+msgid "{images, plural, one {# image} other {# images}}"
+msgstr "{images, plural, one {# imagen} other {# imágenes}}"
+
 #: src/routes/settings-window.tsx
 msgid "{inbox, plural, one {# memory change waiting for review} other {# memory changes waiting for review}}"
 msgstr "{inbox, plural, one {# cambio de memoria pendiente de revisión} other {# cambios de memoria pendientes de revisión}}"
@@ -4236,6 +4240,10 @@ msgstr "{parentLabel}, nivel {depth}, {items}"
 #: src/components/clio/agent-composition-view.tsx
 msgid "{parentName} was not restored"
 msgstr "No se restauró {parentName}"
+
+#: src/components/clio/session-export-menu.tsx
+msgid "{passages, plural, one {# passage} other {# passages}}"
+msgstr "{passages, plural, one {# pasaje} other {# pasajes}}"
 
 #: src/components/clio/science-log-filter-bar.tsx
 msgid "{passed} of {evidence} evidence checks passed"
@@ -15972,6 +15980,10 @@ msgstr "Ejecución del consejo"
 #: src/components/clio/flow-tool-presentation.ts
 msgid "Council run, restarted"
 msgstr "Ejecución del consejo, reiniciada"
+
+#: src/components/clio/session-export-menu.tsx
+msgid "Counting attached document content…"
+msgstr "Contando el contenido de documentos adjuntos…"
 
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Covered"
@@ -28525,6 +28537,10 @@ msgstr "Ningún artefacto coincide con estos filtros."
 msgid "No associated apps"
 msgstr "No hay aplicaciones asociadas"
 
+#: src/components/clio/session-export-menu.tsx
+msgid "No attached document passages or images found"
+msgstr "No se encontraron pasajes ni imágenes de documentos adjuntos"
+
 #: src/components/ai-elements/attachments.tsx
 msgid "No attachments"
 msgstr "Sin adjuntos"
@@ -31042,12 +31058,20 @@ msgid "Ollama (this computer)"
 msgstr "Ollama (este equipo)"
 
 #: src/components/clio/session-export-menu.tsx
-msgid "Omit document images"
-msgstr "Omitir imágenes de documentos"
+msgid "Omission counts will be computed during export"
+msgstr "Los recuentos de omisiones se calcularán durante la exportación"
+
+#: src/components/clio/session-export-menu.tsx
+msgid "Omit attached document content"
+msgstr "Omitir contenido de documentos adjuntos"
 
 #: src/components/clio/memory-document-helpers.ts
 msgid "Omitted"
 msgstr "Omitida"
+
+#: src/components/clio/session-export-menu.tsx
+msgid "Omitted per document"
+msgstr "Omitido por documento"
 
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/infrastructure-telemetry.tsx
@@ -32907,6 +32931,10 @@ msgstr "Componentes en preparación"
 #: src/components/clio/cad-model-view.tsx
 msgid "Parts list"
 msgstr "Lista de piezas"
+
+#: src/components/clio/session-export-menu.tsx
+msgid "passages and page images"
+msgstr "pasajes e imágenes de páginas"
 
 #: src/components/clio/plugin-check-report.tsx
 #: src/components/clio/science-study-view.ts
@@ -37513,10 +37541,6 @@ msgstr "Reemplazar"
 #: src/components/clio/context-compaction-controls.tsx
 msgid "Replace older context with a summary. The conversation and saved snapshots remain available."
 msgstr "Sustituye el contexto antiguo por un resumen. La conversación y las instantáneas guardadas siguen disponibles."
-
-#: src/components/clio/session-export-menu.tsx
-msgid "replace pages with placeholders"
-msgstr "sustituir páginas por marcadores"
 
 #: src/components/clio/science-study-view.ts
 msgid "Replaced"

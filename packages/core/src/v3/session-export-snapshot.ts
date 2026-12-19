@@ -8,7 +8,19 @@ import {
 
 export type SessionExportMode = 'transcript' | 'effects' | 'full';
 export interface SessionExportOptions {
+  omitDocumentContent?: boolean;
   omitDocumentRenders?: boolean;
+}
+export interface SessionDocumentOmissionItem {
+  document: string;
+  passages: number;
+  images: number;
+}
+export interface SessionDocumentOmissionsSummary {
+  mode?: SessionExportMode;
+  documents: SessionDocumentOmissionItem[];
+  total_passages: number;
+  total_images: number;
 }
 export interface SessionReviewSnapshot {
   responses: Record<

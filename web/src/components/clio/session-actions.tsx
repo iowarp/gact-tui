@@ -170,6 +170,16 @@ export function ClioSessionActions({
               t`Session archive prepared for download`,
             )
           }
+          onPreviewOmissions={
+            management.actions.previewSessionDocumentOmissions
+              ? (mode, signal) =>
+                  management.actions.previewSessionDocumentOmissions!(
+                    management.session.id,
+                    mode,
+                    signal,
+                  )
+              : undefined
+          }
         />
       ) : null}
       <DropdownMenuSeparator />

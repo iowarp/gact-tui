@@ -3147,6 +3147,10 @@ msgstr "{id}のテキスト"
 msgid "{ideas, plural, one {# idea} other {# ideas}}"
 msgstr "{ideas, plural, one {#件のアイデア} other {#件のアイデア}}"
 
+#: src/components/clio/session-export-menu.tsx
+msgid "{images, plural, one {# image} other {# images}}"
+msgstr "{images, plural, one {#枚の画像} other {#枚の画像}}"
+
 #: src/routes/settings-window.tsx
 msgid "{inbox, plural, one {# memory change waiting for review} other {# memory changes waiting for review}}"
 msgstr "{inbox, plural, one {確認待ちのメモリー変更#件} other {確認待ちのメモリー変更#件}}"
@@ -4236,6 +4240,10 @@ msgstr "{parentLabel}、レベル{depth}、{items}"
 #: src/components/clio/agent-composition-view.tsx
 msgid "{parentName} was not restored"
 msgstr "{parentName}は復元されませんでした"
+
+#: src/components/clio/session-export-menu.tsx
+msgid "{passages, plural, one {# passage} other {# passages}}"
+msgstr "{passages, plural, one {#件の抜粋} other {#件の抜粋}}"
 
 #: src/components/clio/science-log-filter-bar.tsx
 msgid "{passed} of {evidence} evidence checks passed"
@@ -15972,6 +15980,10 @@ msgstr "評議会の実行"
 #: src/components/clio/flow-tool-presentation.ts
 msgid "Council run, restarted"
 msgstr "評議会の実行（再開）"
+
+#: src/components/clio/session-export-menu.tsx
+msgid "Counting attached document content…"
+msgstr "添付ドキュメントの内容を集計しています…"
 
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Covered"
@@ -28525,6 +28537,10 @@ msgstr "これらのフィルターに一致する成果物はありません。
 msgid "No associated apps"
 msgstr "関連付けられたアプリはありません"
 
+#: src/components/clio/session-export-menu.tsx
+msgid "No attached document passages or images found"
+msgstr "添付ドキュメントの抜粋や画像は見つかりませんでした"
+
 #: src/components/ai-elements/attachments.tsx
 msgid "No attachments"
 msgstr "添付ファイルなし"
@@ -31042,12 +31058,20 @@ msgid "Ollama (this computer)"
 msgstr "Ollama（このコンピューター）"
 
 #: src/components/clio/session-export-menu.tsx
-msgid "Omit document images"
-msgstr "ドキュメント画像を省略"
+msgid "Omission counts will be computed during export"
+msgstr "除外件数はエクスポート時に集計されます"
+
+#: src/components/clio/session-export-menu.tsx
+msgid "Omit attached document content"
+msgstr "添付ドキュメントの内容を除外"
 
 #: src/components/clio/memory-document-helpers.ts
 msgid "Omitted"
 msgstr "省略"
+
+#: src/components/clio/session-export-menu.tsx
+msgid "Omitted per document"
+msgstr "ドキュメントごとの除外件数"
 
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/infrastructure-telemetry.tsx
@@ -32907,6 +32931,10 @@ msgstr "準備中のコンポーネント"
 #: src/components/clio/cad-model-view.tsx
 msgid "Parts list"
 msgstr "部品リスト"
+
+#: src/components/clio/session-export-menu.tsx
+msgid "passages and page images"
+msgstr "抜粋とページ画像"
 
 #: src/components/clio/plugin-check-report.tsx
 #: src/components/clio/science-study-view.ts
@@ -37513,10 +37541,6 @@ msgstr "置き換え"
 #: src/components/clio/context-compaction-controls.tsx
 msgid "Replace older context with a summary. The conversation and saved snapshots remain available."
 msgstr "古いコンテキストを要約に置き換えます。会話と保存済みのスナップショットは引き続き利用できます。"
-
-#: src/components/clio/session-export-menu.tsx
-msgid "replace pages with placeholders"
-msgstr "ページをプレースホルダーに置き換え"
 
 #: src/components/clio/science-study-view.ts
 msgid "Replaced"

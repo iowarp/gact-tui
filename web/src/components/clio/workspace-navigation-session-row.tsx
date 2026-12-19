@@ -327,6 +327,12 @@ function SessionRow({
                         t`Session archive prepared for download`,
                       )
                     }
+                    onPreviewOmissions={
+                      actions.previewSessionDocumentOmissions
+                        ? (mode, signal) =>
+                            actions.previewSessionDocumentOmissions!(session.id, mode, signal)
+                        : undefined
+                    }
                   />
                   {(openSystemTerminal && workspacePath) || hasHistoryActions ? (
                     <DropdownMenuSeparator />
