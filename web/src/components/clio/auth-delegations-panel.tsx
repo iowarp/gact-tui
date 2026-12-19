@@ -50,6 +50,7 @@ import {
   formatDelegationDuration,
   formatDelegationEndDate,
   formatDelegationMachineName,
+  formatDelegationNote,
   formatDelegationProviderName,
   formatDelegationProvidersList,
   formatDelegationStatus,
@@ -138,7 +139,7 @@ function PlannedProviderRow({
             label={swarm.line}
             tone={swarm.tone}
           />
-          <InfoTip label={t`About using this in a swarm`}>
+          <InfoTip label={t`About using this on other machines`}>
             <p>{swarm.hover}</p>
           </InfoTip>
         </div>
@@ -528,13 +529,13 @@ export function DelegationApprovalDialog({
                 </div>
               ) : (
                 <p className="text-xs text-muted-foreground">
-                  {t`No signed-in providers are currently enabled for swarms.`}
+                  {t`No signed-in providers are turned on for other machines.`}
                 </p>
               )}
 
               {offSignedInProviders.length > 0 ? (
                 <div className="mt-1 grid gap-1 rounded-md border border-border/60 bg-muted/25 px-3 py-2 text-xs text-muted-foreground">
-                  <span className="font-medium text-foreground">{t`Unavailable for swarms`}</span>
+                  <span className="font-medium text-foreground">{t`Unavailable on other machines`}</span>
                   {offSignedInProviders.map((provider) => {
                     const name = formatDelegationProviderName(provider.id, provider.title);
                     const info = provider.swarm
@@ -546,7 +547,7 @@ export function DelegationApprovalDialog({
                         {info ? (
                           <span className="inline-flex items-center gap-1">
                             <span>{info.line}</span>
-                            <InfoTip label={t`About using this in a swarm`}>
+                            <InfoTip label={t`About using this on other machines`}>
                               <p>{info.hover}</p>
                             </InfoTip>
                           </span>
@@ -762,6 +763,8 @@ function DelegationRowEntry({
   const providersList = formatDelegationProvidersList(delegation.providers);
   const endDate = formatDelegationEndDate(delegation.lease_until, delegation.until_recalled);
   const status = formatDelegationStatus(delegation, machineName);
+  const reasonNote = formatDelegationNote(delegation, machineName);
+  const showInlineReason = delegation.state !== 'working' && Boolean(reasonNote);
   const canRecall = delegation.state !== 'ended';
 
   const detailItems: KeyValueItem[] = [
@@ -784,10 +787,10 @@ function DelegationRowEntry({
       wrap: true,
     },
   ];
-  if (delegation.last_error.trim() && /\s/.test(delegation.last_error.trim())) {
+  if (reasonNote && !showInlineReason) {
     detailItems.push({
       label: t`Note`,
-      value: delegation.last_error.trim(),
+      value: reasonNote,
       wrap: true,
     });
   }
@@ -832,6 +835,14 @@ function DelegationRowEntry({
         wrapMeta
         wrapTitle
       />
+      {showInlineReason ? (
+        <p
+          className="px-2 pb-2 pl-9 text-xs leading-relaxed text-muted-foreground"
+          data-slot="auth-delegation-reason"
+        >
+          {reasonNote}
+        </p>
+      ) : null}
       {expanded ? (
         <div className="bg-muted/20 px-4 py-2.5 pl-9" data-slot="auth-delegation-details">
           <KeyValueGrid items={detailItems} variant="facts" />
@@ -1056,7 +1067,7 @@ export function AuthDelegationsSection({
         <>
           {showPolicyRows && (forwardingLocked || !forwardingAllowed) ? (
             <SettingsRow
-              description={t`Controls whether sign-ins on this computer may be shared with other machines in a swarm.`}
+              description={t`Controls whether sign-ins on this computer may be shared with other machines.`}
               note={
                 <PolicyLockBadge
                   contactEmail={contactEmail}

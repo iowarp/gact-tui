@@ -6571,8 +6571,8 @@ msgstr "対応付けのないアテンション内容について"
 
 #: src/components/clio/auth-delegations-panel.tsx
 #: src/components/clio/credential-location-row.tsx
-msgid "About using this in a swarm"
-msgstr "スウォームでの利用について"
+msgid "About using this on other machines"
+msgstr "他のマシンでの利用について"
 
 #: src/components/clio/settings-profile.tsx
 #: src/lib/settings-search-rows.ts
@@ -14373,8 +14373,8 @@ msgid "Controls"
 msgstr "コントロール"
 
 #: src/components/clio/auth-delegations-panel.tsx
-msgid "Controls whether sign-ins on this computer may be shared with other machines in a swarm."
-msgstr "このコンピューターのサインインをスウォーム内の他のマシンと共有できるかどうかを制御します。"
+msgid "Controls whether sign-ins on this computer may be shared with other machines."
+msgstr "このコンピューターのサインインを他のマシンと共有できるかどうかを制御します。"
 
 #: src/components/clio/settings-security.tsx
 msgid "Controls which credential stores are allowed on this device."
@@ -15419,6 +15419,14 @@ msgstr "この検出事項を開けませんでした。"
 msgid "Could not pull result."
 msgstr "結果を取得できませんでした。"
 
+#: src/lib/auth-delegations.ts
+msgid "Could not reach {machine} to send the renewed {provider} sign-in."
+msgstr "{machine} に接続できなかったため、更新された {provider} のサインインを送信できませんでした。"
+
+#: src/lib/auth-delegations.ts
+msgid "Could not reach {machine} to send the renewed sign-in."
+msgstr "{machine} に接続できなかったため、更新されたサインインを送信できませんでした。"
+
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Could not reach receiver address"
 msgstr "受信先アドレスに接続できませんでした"
@@ -15593,8 +15601,8 @@ msgid "Could not update marketplace settings"
 msgstr "マーケットプレイスの設定を更新できませんでした"
 
 #: src/components/clio/credential-location-row.tsx
-msgid "Could not update swarm sharing for this sign-in."
-msgstr "このサインインのスウォーム共有設定を更新できませんでした。"
+msgid "Could not update sharing for this sign-in."
+msgstr "このサインインの共有設定を更新できませんでした。"
 
 #: src/components/clio/provider-model-refresh.ts
 msgid "Could not update the provider client."
@@ -21202,11 +21210,6 @@ msgstr "GitHub コマンドラインツール"
 msgid "GitHub Copilot"
 msgstr "GitHub Copilot"
 
-#: src/lib/auth-delegations.ts
-#: src/lib/credential-location.ts
-msgid "GitHub ends this sign-in everywhere each time it renews. Connect GitHub with the GitHub CLI to use it in a swarm."
-msgstr "GitHub は更新のたびにすべての場所でこのサインインを終了します。スウォームで使用するには、GitHub CLI で GitHub に接続してください。"
-
 #: src/components/clio/settings-access-rule-model.ts
 msgid "GitHub release assets and git LFS objects"
 msgstr "GitHub リリースアセットおよび git LFS オブジェクト"
@@ -22381,10 +22384,6 @@ msgstr "Python スクリプト内では、各呼び出しごとに確認しま�
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "In a Python script, the script's approval covers its calls."
 msgstr "Python スクリプト内では、スクリプトの承認がその呼び出しにも適用されます。"
-
-#: src/components/clio/credential-location-row.tsx
-msgid "In a swarm"
-msgstr "スウォーム内"
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 #: src/components/clio/workspace-actions-menu.tsx
@@ -29446,8 +29445,8 @@ msgid "No sign-ins are currently shared with other machines."
 msgstr "現在、他のマシンと共有されているサインインはありません。"
 
 #: src/components/clio/auth-delegations-panel.tsx
-msgid "No signed-in providers are currently enabled for swarms."
-msgstr "現在、スウォーム向けに有効になっているサインイン済みプロバイダーはありません。"
+msgid "No signed-in providers are turned on for other machines."
+msgstr "他のマシン向けにオンになっているサインイン済みプロバイダーはありません。"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "No sites configured yet."
@@ -30245,8 +30244,8 @@ msgid "Not updated to {version}"
 msgstr "{version}にアップデートされていません"
 
 #: src/lib/credential-location.ts
-msgid "Not used in swarms"
-msgstr "スウォームでは未使用"
+msgid "Not used on other machines"
+msgstr "他のマシンでは未使用"
 
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Not used yet"
@@ -30866,6 +30865,7 @@ msgid "On its way"
 msgstr "処理中"
 
 #: src/components/clio/auth-delegations-panel.tsx
+#: src/components/clio/credential-location-row.tsx
 msgid "On other machines"
 msgstr "他のマシン"
 
@@ -42398,8 +42398,8 @@ msgid "Sign in and let {agent} manage a synced copy"
 msgstr "サインインして、{agent}に同期コピーを管理させる"
 
 #: src/lib/credential-location.ts
-msgid "Sign in first to use this in a swarm."
-msgstr "スウォームで使用するには、まずサインインしてください。"
+msgid "Sign in first to use this on other machines."
+msgstr "他のマシンで使用するには、まずサインインしてください。"
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "Sign in for private data"
@@ -48847,6 +48847,11 @@ msgstr "このバージョンではこの設定リクエストを読み取れま
 msgid "This sign-in action could not be checked against the connected {agent}."
 msgstr "このサインイン操作を接続中の{agent}で確認できませんでした。"
 
+#: src/lib/auth-delegations.ts
+#: src/lib/credential-location.ts
+msgid "This sign-in ends everywhere each time it renews and must be renewed from this computer."
+msgstr "このサインインは更新のたびにすべての場所で終了するため、このコンピューターから更新する必要があります。"
+
 #: src/lib/credential-location.ts
 msgid "This sign-in is managed externally by its own command-line tool."
 msgstr "このサインインは外部の専用コマンドラインツールによって管理されています。"
@@ -49945,12 +49950,12 @@ msgid "Turn them on in Settings › Notifications at any time."
 msgstr "設定 › 通知でいつでもオンにできます。"
 
 #: src/lib/auth-delegations.ts
-msgid "Turned off for swarms in your settings."
-msgstr "設定でスウォームでの使用がオフになっています。"
+msgid "Turned off for other machines in your settings."
+msgstr "設定で他のマシンでの使用がオフになっています。"
 
 #: src/lib/credential-location.ts
-msgid "Turned off for swarms. Turn this on to let {agent} copy this sign-in to other machines."
-msgstr "スウォームでの使用がオフになっています。オンにすると、{agent} がこのサインインを他のマシンにコピーできるようになります。"
+msgid "Turned off for other machines. Turn this on to let {agent} copy this sign-in to other machines."
+msgstr "他のマシンでの使用がオフになっています。オンにすると、{agent} がこのサインインを他のマシンにコピーできるようになります。"
 
 #: src/components/clio/settings-notifications.tsx
 msgid "Turned off in system settings"
@@ -50168,10 +50173,6 @@ msgstr "利用できません"
 msgid "Unavailable features"
 msgstr "利用できない機能"
 
-#: src/components/clio/auth-delegations-panel.tsx
-msgid "Unavailable for swarms"
-msgstr "スウォームでは利用不可"
-
 #: src/components/clio/session-usage-readout.tsx
 msgid "Unavailable for this connection"
 msgstr "この接続では利用できません"
@@ -50179,6 +50180,10 @@ msgstr "この接続では利用できません"
 #: src/lib/managed-service-status.ts
 msgid "Unavailable here"
 msgstr "ここでは利用できません"
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Unavailable on other machines"
+msgstr "他のマシンでは利用できません"
 
 #: src/components/clio/service-installation-method.tsx
 msgid "Unavailable on this computer"
@@ -51105,8 +51110,8 @@ msgid "Use {name}."
 msgstr "{name} を使ってください。"
 
 #: src/components/clio/credential-location-row.tsx
-msgid "Use {provider} in a swarm"
-msgstr "スウォームで {provider} を使用"
+msgid "Use {provider} on other machines"
+msgstr "他のマシンで {provider} を使用"
 
 #: src/components/clio/search-source-row.tsx
 msgid "Use {source}"
@@ -51317,8 +51322,8 @@ msgid "Use this jump host"
 msgstr "このジャンプホストを使用"
 
 #: src/components/clio/credential-location-row.tsx
-msgid "Use this sign-in in a swarm"
-msgstr "スウォームでこのサインインを使用"
+msgid "Use this sign-in on other machines"
+msgstr "他のマシンでこのサインインを使用"
 
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Use this version"
