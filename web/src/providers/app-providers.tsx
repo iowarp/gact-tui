@@ -3,6 +3,7 @@ import { setA2uiClientMetadataResolver } from '@clio/core/v3';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type PropsWithChildren } from 'react';
 import { ClioMotionProvider } from '@/components/clio/motion';
+import { PendingDelegationGate } from '@/components/clio/auth-delegations-panel';
 import { ShortcutSheetLauncher } from '@/components/clio/primitives/shortcut-sheet';
 import { ProviderInstallMonitor } from '@/components/clio/provider-install-jobs';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -57,6 +58,7 @@ export function AppProviders({ children }: PropsWithChildren) {
                   {children}
                   <ShortcutSheetLauncher />
                   <ProviderInstallMonitor />
+                  <PendingDelegationGate />
                 </TooltipProvider>
               </ClioMotionProvider>
             </ConversationDisplayProvider>

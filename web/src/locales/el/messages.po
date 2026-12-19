@@ -358,6 +358,11 @@ msgstr "{0, plural, one {# επεξεργασία} other {# επεξεργασί
 msgid "{0, plural, one {# element} other {# elements}}"
 msgstr "{0, plural, one {# στοιχείο} other {# στοιχεία}}"
 
+#. placeholder {0}: endedDelegations.length
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "{0, plural, one {# ended sharing record} other {# ended sharing records}}"
+msgstr "{0, plural, one {# ληγμένη εγγραφή κοινής χρήσης} other {# ληγμένες εγγραφές κοινής χρήσης}}"
+
 #. placeholder {0}: activeThreadIds.size
 #. placeholder {0}: filteredEntries.length
 #. placeholder {0}: group.entries.length
@@ -807,9 +812,7 @@ msgid "{0, plural, one {# selected workflow step} other {# selected workflow ste
 msgstr "{0, plural, one {# επιλεγμένο βήμα ροής εργασιών} other {# επιλεγμένα βήματα ροής εργασιών}}"
 
 #. placeholder {0}: selected.length
-#. placeholder {0}: selectedProviderIds.length
 #: src/components/clio/a2ui-choice-picker.tsx
-#: src/components/clio/auth-grants-panel.tsx
 msgid "{0, plural, one {# selected} other {# selected}}"
 msgstr "{0, plural, one {# επιλεγμένο} other {# επιλεγμένα}}"
 
@@ -1174,11 +1177,6 @@ msgstr "{0, plural, one {Έτοιμο, # εργαλείο} other {Έτοιμο, 
 #: src/lib/model-capability-tags.ts
 msgid "{0, plural, one {Released in the last # month.} other {Released in the last # months.}}"
 msgstr "{0, plural, one {Κυκλοφόρησε τον τελευταίο # μήνα.} other {Κυκλοφόρησε τους τελευταίους # μήνες.}}"
-
-#. placeholder {0}: inactiveGrants.length
-#: src/components/clio/auth-grants-panel.tsx
-msgid "{0, plural, one {Revoked and expired (#)} other {Revoked and expired (#)}}"
-msgstr "{0, plural, one {Ανακλημένες και ληγμένες (#)} other {Ανακλημένες και ληγμένες (#)}}"
 
 #. placeholder {0}: models.length
 #: src/lib/local-servers.ts
@@ -1602,6 +1600,22 @@ msgstr "{agentNameType, select, common {Ο πράκτορας έκλεισε τ�
 msgid "{agent} confirms the language model sign-in when a conversation starts."
 msgstr "{agentNameType, select, common {Ο πράκτορας επιβεβαιώνει τη σύνδεση του γλωσσικού μοντέλου όταν ξεκινά μια συνομιλία.} other {Ο πράκτορας {agent} επιβεβαιώνει τη σύνδεση του γλωσσικού μοντέλου όταν ξεκινά μια συνομιλία.}}"
 
+#: src/lib/credential-location.ts
+msgid "{agent} copies this sign-in to each machine once. Each machine keeps it going, so this computer can be off."
+msgstr "Ο πράκτορας {agent} αντιγράφει αυτή τη σύνδεση σε κάθε μηχάνημα μία φορά. Κάθε μηχάνημα τη διατηρεί ενεργή, ώστε αυτός ο υπολογιστής να μπορεί να είναι απενεργοποιημένος."
+
+#: src/lib/credential-location.ts
+msgid "{agent} copies this to each machine once. It keeps working there until you take it back."
+msgstr "Ο πράκτορας {agent} το αντιγράφει σε κάθε μηχάνημα μία φορά. Συνεχίζει να λειτουργεί εκεί μέχρι να το ανακαλέσετε."
+
+#: src/lib/credential-location.ts
+msgid "{agent} copies this to each machine once. It stops working in {duration}."
+msgstr "Ο πράκτορας {agent} το αντιγράφει σε κάθε μηχάνημα μία φορά. Σταματά να λειτουργεί σε {duration}."
+
+#: src/lib/credential-location.ts
+msgid "{agent} copies this to each machine once. It stops working on {date}."
+msgstr "Ο πράκτορας {agent} το αντιγράφει σε κάθε μηχάνημα μία φορά. Σταματά να λειτουργεί την ημερομηνία {date}."
+
 #: src/components/clio/update-restart-overlay.tsx
 msgid "{agent} could not be reached after the update."
 msgstr "{agentNameType, select, common {Δεν ήταν δυνατή η επικοινωνία με τον πράκτορα μετά την ενημέρωση.} other {Δεν ήταν δυνατή η επικοινωνία με τον πράκτορα {agent} μετά την ενημέρωση.}}"
@@ -1693,6 +1707,10 @@ msgstr "{agentNameType, select, common {Ο πράκτορας εκτελείτα
 #: src/lib/health-messages.ts
 msgid "{agent} is connected to memory storage."
 msgstr "{agentNameType, select, common {Ο πράκτορας είναι συνδεδεμένος στην αποθήκευση μνήμης.} other {Ο πράκτορας {agent} είναι συνδεδεμένος στην αποθήκευση μνήμης.}}"
+
+#: src/lib/auth-delegations.ts
+msgid "{agent} is not installed on that machine yet."
+msgstr "Ο πράκτορας {agent} δεν είναι ακόμη εγκατεστημένος σε εκείνο το μηχάνημα."
 
 #: src/components/clio/sandbox-acknowledgement.ts
 msgid "{agent} is running on Microsoft Store Python"
@@ -1833,6 +1851,14 @@ msgstr "{agentNameType, select, common {Βήμα πράκτορα} other {Βήμ
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "{agent} stopped before finishing this turn"
 msgstr "{agentNameType, select, common {Ο πράκτορας σταμάτησε πριν ολοκληρώσει αυτόν τον γύρο} other {Ο πράκτορας {agent} σταμάτησε πριν ολοκληρώσει αυτόν τον γύρο}}"
+
+#: src/lib/auth-delegations.ts
+msgid "{agent} stopped renewing sign-ins for {machine} and will remove the saved copy next time that machine is reachable."
+msgstr "Ο πράκτορας {agent} σταμάτησε την ανανέωση συνδέσεων για το μηχάνημα «{machine}» και θα αφαιρέσει το αποθηκευμένο αντίγραφο την επόμενη φορά που θα είναι προσβάσιμο."
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "{agent} stopped renewing sign-ins for {machine} and will remove the saved copy when that machine is reachable. If you cannot wait, revoke or rotate access at the provider:"
+msgstr "Ο πράκτορας {agent} σταμάτησε την ανανέωση συνδέσεων για το μηχάνημα «{machine}» και θα αφαιρέσει το αποθηκευμένο αντίγραφο όταν αυτό είναι προσβάσιμο. Αν δεν μπορείτε να περιμένετε, ανακαλέστε ή ανανεώστε την πρόσβαση στον πάροχο:"
 
 #: src/lib/variant-runs.ts
 msgid "{agent} tries"
@@ -2677,11 +2703,15 @@ msgstr "{cut, plural, one {Μήνυμα (η εγγραφή κράτησε την
 msgid "{danglingEdges, plural, one {# relationship references missing nodes} other {# relationships reference missing nodes}}"
 msgstr "{danglingEdges, plural, one {# σχέση αναφέρεται σε κόμβους που λείπουν} other {# σχέσεις αναφέρονται σε κόμβους που λείπουν}}"
 
-#: src/lib/auth-grants.ts
+#: src/lib/auth-delegations.ts
 msgid "{days, plural, one {# day} other {# days}}"
 msgstr "{days, plural, one {# ημέρα} other {# ημέρες}}"
 
-#: src/lib/auth-grants.ts
+#: src/lib/credential-location.ts
+msgid "{days, plural, one {about a day} other {about # days}}"
+msgstr "{days, plural, one {περίπου μία ημέρα} other {περίπου # ημέρες}}"
+
+#: src/lib/auth-delegations.ts
 msgid "{days} {hours}"
 msgstr "{days} {hours}"
 
@@ -2753,10 +2783,6 @@ msgstr "Λήφθηκαν {downloaded}"
 #: src/components/ai-elements/reasoning.tsx
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {Σκέφτηκε για # δευτερόλεπτο} other {Σκέφτηκε για # δευτερόλεπτα}}"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "{duration} (up to {cap} active)"
-msgstr "{duration} (έως {cap} ενεργού χρόνου)"
 
 #: src/components/clio/observability-dock.tsx
 msgid "{duration} elapsed"
@@ -2831,10 +2857,6 @@ msgstr "{errors, plural, one {# πρόβλημα} other {# προβλήματα}
 #: src/components/clio/science-log-views.tsx
 msgid "{expCount, plural, one {# experiment} other {# experiments}}"
 msgstr "{expCount, plural, one {# πείραμα} other {# πειράματα}}"
-
-#: src/lib/auth-grants.ts
-msgid "{expiry} (up to {cap} active)"
-msgstr "{expiry} (έως {cap} ενεργού χρόνου)"
 
 #: src/lib/agent-needs.ts
 msgid "{failed, plural, one {# could not be enabled} other {# could not be enabled}}"
@@ -3068,11 +3090,11 @@ msgstr "{host}, Μοντέλα"
 msgid "{host}, Services"
 msgstr "{host}, Υπηρεσίες"
 
-#: src/lib/auth-grants.ts
+#: src/lib/auth-delegations.ts
 msgid "{hours, plural, one {# hour} other {# hours}}"
 msgstr "{hours, plural, one {# ώρα} other {# ώρες}}"
 
-#: src/lib/auth-grants.ts
+#: src/lib/auth-delegations.ts
 msgid "{hours} {minutes}"
 msgstr "{hours} {minutes}"
 
@@ -3551,6 +3573,10 @@ msgstr "{live, plural, one {Ο πράκτορας ξεχνά το γεγονός
 #: src/components/clio/settings-health-views.tsx
 msgid "{loaded} loaded, {0, plural, one {# recent invocation} other {# recent invocations}}"
 msgstr "{loaded} φορτωμένα, {0, plural, one {# πρόσφατη κλήση} other {# πρόσφατες κλήσεις}}"
+
+#: src/lib/auth-delegations.ts
+msgid "{machine} keeps its own sign-in going until you sign out at the provider or take it back while the machine is reachable."
+msgstr "Το μηχάνημα «{machine}» διατηρεί τη δική του σύνδεση ενεργή μέχρι να αποσυνδεθείτε από τον πάροχο ή να την ανακαλέσετε όσο το μηχάνημα είναι προσβάσιμο."
 
 #: src/widget-gallery-scenarios.ts
 msgid "{magnitude} magnitude"
@@ -4398,6 +4424,10 @@ msgstr "Κλειδί {providerLabel}"
 msgid "{providerLabel} needs attention. Verify it to try again."
 msgstr "Ο πάροχος {providerLabel} χρειάζεται προσοχή. Επαληθεύστε τον για να δοκιμάσετε ξανά."
 
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "{providers}, {endDate}"
+msgstr "{providers}, {endDate}"
+
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "{purpose} It is missing; Repair rebuilds it with its packages."
 msgstr "{purpose} Λείπει· η Επισκευή το ξαναφτιάχνει μαζί με τα πακέτα του."
@@ -4462,10 +4492,6 @@ msgstr "{ready, plural, one {# διαθέσιμο μοντέλο} other {# δι�
 msgid "{ready} of {total} ready"
 msgstr "{ready} από {total} έτοιμα"
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "{reason} ({time})"
-msgstr "{reason} ({time})"
-
 #: src/lib/connector-presentation.ts
 msgid "{reason} {elapsed} so far."
 msgstr "{reason} {elapsed} μέχρι στιγμής."
@@ -4526,11 +4552,11 @@ msgstr "Απομένουν {remaining}"
 msgid "{remaining} left of {limit}"
 msgstr "Απομένουν {remaining} από {limit}"
 
-#: src/lib/auth-grants.ts
+#: src/lib/auth-delegations.ts
 msgid "{remHours, plural, one {# hour} other {# hours}}"
 msgstr "{remHours, plural, one {# ώρα} other {# ώρες}}"
 
-#: src/lib/auth-grants.ts
+#: src/lib/auth-delegations.ts
 msgid "{remMinutes, plural, one {# minute} other {# minutes}}"
 msgstr "{remMinutes, plural, one {# λεπτό} other {# λεπτά}}"
 
@@ -4651,10 +4677,6 @@ msgstr "{runtime}: δεν είναι εγκατεστημένο."
 #: src/components/clio/managed-service-target-utils.ts
 msgid "{runtime} is ready."
 msgstr "{runtime}: έτοιμο."
-
-#: src/lib/auth-grants.ts
-msgid "{safe, plural, one {# second} other {# seconds}}"
-msgstr "{safe, plural, one {# δευτερόλεπτο} other {# δευτερόλεπτα}}"
 
 #: src/components/clio/composer-queue.tsx
 msgid "{saved, plural, one {# saved draft} other {# saved drafts}}"
@@ -4787,15 +4809,6 @@ msgstr "Παραλλαγή {method} της υπηρεσίας {service}"
 msgid "{service} variant"
 msgstr "Παραλλαγή της υπηρεσίας {service}"
 
-#: src/components/clio/auth-grants-panel.tsx
-#: src/lib/auth-grants.ts
-msgid "{service}: {actions}"
-msgstr "{service}: {actions}"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "{service}: {actions} ({scope})"
-msgstr "{service}: {actions} ({scope})"
-
 #: src/components/clio/managed-service-parameters.tsx
 msgid "{serviceLabel} created resources"
 msgstr "Πόροι που δημιούργησε η υπηρεσία {serviceLabel}"
@@ -4807,14 +4820,6 @@ msgstr "GPU της υπηρεσίας {serviceLabel}"
 #: src/components/clio/managed-service-parameters.tsx
 msgid "{serviceLabel} parameters in force"
 msgstr "Ισχύουσες παράμετροι της υπηρεσίας {serviceLabel}"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "{services}. {lifetime}"
-msgstr "{services}. {lifetime}"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "{services}. {reason}"
-msgstr "{services}. {reason}"
 
 #: src/components/clio/managed-service-target-utils.ts
 msgid "{session}, not reachable"
@@ -5078,10 +5083,6 @@ msgstr "{success}, αλλά η συνομιλία δεν συμπτύχθηκε 
 #: src/components/clio/chart-view-helpers.ts
 msgid "{summary} ({count})"
 msgstr "{summary} ({count})"
-
-#: src/lib/auth-grants.ts
-msgid "{summary} {detail}"
-msgstr "{summary} {detail}"
 
 #: src/components/clio/marketplace-manager.tsx
 msgid "{summary}. Changed executable parts wait for the trust step."
@@ -5466,9 +5467,17 @@ msgstr "{total} συνολικά. Η αναζήτηση καλύπτει τις 
 msgid "{totalCount, plural, one {# entry} other {# entries}}"
 msgstr "{totalCount, plural, one {# καταχώριση} other {# καταχωρίσεις}}"
 
-#: src/lib/auth-grants.ts
+#: src/lib/credential-location.ts
+msgid "{totalHours, plural, one {about an hour} other {about # hours}}"
+msgstr "{totalHours, plural, one {περίπου μία ώρα} other {περίπου # ώρες}}"
+
+#: src/lib/auth-delegations.ts
 msgid "{totalMinutes, plural, one {# minute} other {# minutes}}"
 msgstr "{totalMinutes, plural, one {# λεπτό} other {# λεπτά}}"
+
+#: src/lib/credential-location.ts
+msgid "{totalMinutes, plural, one {about a minute} other {about # minutes}}"
+msgstr "{totalMinutes, plural, one {περίπου ένα λεπτό} other {περίπου # λεπτά}}"
 
 #: src/components/clio/chart-zone-description.ts
 msgid "{totalRows, plural, one {the filtered current view (# row)} other {the filtered current view (# rows)}}"
@@ -6336,6 +6345,10 @@ msgstr "Σχετικά με μια συνομιλία"
 msgid "About access rules"
 msgstr "Σχετικά με τους κανόνες πρόσβασης"
 
+#: src/lib/credential-location.ts
+msgid "about an hour"
+msgstr "περίπου μία ώρα"
+
 #: src/components/clio/service-management-panel.tsx
 msgid "About applying service configuration"
 msgstr "Σχετικά με την εφαρμογή διαμόρφωσης υπηρεσίας"
@@ -6556,6 +6569,11 @@ msgstr "Σχετικά με την αποθήκευση σε μη κρυπτογ
 msgid "About unmapped attention content"
 msgstr "Σχετικά με το μη αντιστοιχισμένο περιεχόμενο προσοχής"
 
+#: src/components/clio/auth-delegations-panel.tsx
+#: src/components/clio/credential-location-row.tsx
+msgid "About using this in a swarm"
+msgstr "Σχετικά με τη χρήση σε σμήνος"
+
 #: src/components/clio/settings-profile.tsx
 #: src/lib/settings-search-rows.ts
 msgid "About you"
@@ -6623,10 +6641,6 @@ msgstr "Αναγνωριστικό κλειδιού πρόσβασης"
 msgid "Access repositories, files, and pull requests on GitHub"
 msgstr "Πρόσβαση σε αποθετήρια, αρχεία και αιτήματα ενσωμάτωσης στο GitHub"
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Access revoked for {site}"
-msgstr "Ανακλήθηκε η πρόσβαση για: {site}"
-
 #: src/components/clio/settings-data-sources.tsx
 msgid "Access revoked. Sign in again."
 msgstr "Η πρόσβαση ανακλήθηκε. Συνδεθείτε ξανά."
@@ -6643,10 +6657,6 @@ msgstr "Οι κανόνες πρόσβασης καθορίζουν ποιες �
 #: src/components/clio/settings-permissions.tsx
 msgid "Access rules saved"
 msgstr "Οι κανόνες πρόσβασης αποθηκεύτηκαν"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Access summary"
-msgstr "Σύνοψη πρόσβασης"
 
 #: src/components/clio/session-access.tsx
 msgid "Access to other sessions"
@@ -6775,22 +6785,13 @@ msgstr "ενεργός"
 
 #: src/components/clio/agent-plugin-menu.tsx
 #: src/components/clio/session-work.tsx
-#: src/lib/auth-grants.ts
 #: src/routes/runs-page-copy.tsx
 msgid "Active"
 msgstr "Ενεργό"
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Active compute limit"
-msgstr "Όριο ενεργού υπολογισμού"
-
 #: src/components/clio/agent-plugin-menu.tsx
 msgid "Active from {activeFrom}"
 msgstr "Ενεργό από {activeFrom}"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Active grants"
-msgstr "Ενεργές άδειες"
 
 #: src/components/clio/settings-about.tsx
 msgid "Active model"
@@ -6799,10 +6800,6 @@ msgstr "Ενεργό μοντέλο"
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Active plugins"
 msgstr "Ενεργά πρόσθετα"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Active remote access grants"
-msgstr "Ενεργές άδειες απομακρυσμένης πρόσβασης"
 
 #: src/components/clio/settings-security.tsx
 msgid "Active store"
@@ -8026,21 +8023,9 @@ msgstr "Να επιτραπεί"
 msgid "Allow {0}"
 msgstr "Να επιτρέπεται {0}"
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Allow a remote agent to use your services?"
-msgstr "Να επιτραπεί σε απομακρυσμένο πράκτορα η χρήση των υπηρεσιών σας;"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Allow access"
-msgstr "Έγκριση πρόσβασης"
-
 #: src/components/clio/session-access.tsx
 msgid "Allow access to"
 msgstr "Να επιτρέπεται η πρόσβαση σε"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Allow agent on {site} to use your services?"
-msgstr "Να επιτραπεί στον πράκτορα σε {site} η χρήση των υπηρεσιών σας;"
 
 #: src/components/clio/source-detail-access.tsx
 msgid "Allow changes to original files"
@@ -8092,10 +8077,6 @@ msgstr "Επιτρέπονται μόνο hooks που διαχειρίζετα�
 msgid "Allow opt-in support bundle uploads"
 msgstr "Να επιτρέπεται η προαιρετική αποστολή πακέτων υποστήριξης"
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Allow remote access"
-msgstr "Άδεια απομακρυσμένης πρόσβασης"
-
 #: src/components/clio/policy-display-labels.ts
 msgid "Allow shell commands"
 msgstr "Να επιτρέπονται εντολές κελύφους"
@@ -8121,7 +8102,7 @@ msgstr "Επιτρέψτε, ζητήστε πρώτα επιβεβαίωση ή 
 msgid "Allowance used up until {time}"
 msgstr "Το όριο εξαντλήθηκε έως τις {time}"
 
-#: src/components/clio/auth-grants-panel.tsx
+#: src/components/clio/auth-delegations-panel.tsx
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/settings-access-rule-model.ts
@@ -8191,11 +8172,6 @@ msgstr "Επιτρέπεται σε μία συνομιλία"
 msgid "Allowed in one workspace"
 msgstr "Επιτρέπεται σε έναν χώρο εργασίας"
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Allowed issuing locations"
-msgstr "Επιτρεπόμενες τοποθεσίες έκδοσης"
-
-#: src/components/clio/auth-grants-panel.tsx
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Allowing…"
 msgstr "Παραχώρηση άδειας…"
@@ -8231,10 +8207,6 @@ msgstr "Αφαιρέθηκαν επίσης κατά τη λήψη: {summary}"
 #: src/components/clio/runtime-package-row.tsx
 msgid "Also requested by"
 msgstr "Το ζήτησαν επίσης"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Also revoke the upstream token with the provider"
-msgstr "Ανάκληση και του αρχικού διακριτικού στον πάροχο"
 
 #: src/components/clio/flow-step-details.tsx
 msgid "Also waits on its forks"
@@ -8580,6 +8552,11 @@ msgstr "Απαντά με {model}"
 #: src/components/clio/policy-display-labels.ts
 msgid "Anthropic"
 msgstr "Anthropic"
+
+#: src/lib/auth-delegations.ts
+#: src/lib/credential-location.ts
+msgid "Anthropic's terms do not allow copying this sign-in to other machines. Turn this on only if your agreement allows it."
+msgstr "Οι όροι της Anthropic δεν επιτρέπουν την αντιγραφή αυτής της σύνδεσης σε άλλα μηχανήματα. Ενεργοποιήστε το μόνο αν το επιτρέπει η συμφωνία σας."
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Any {scope}"
@@ -9165,10 +9142,6 @@ msgstr "Ζητήστε από τον πράκτορα να το σχεδιάσε
 #: src/lib/shortcuts/catalog.ts
 msgid "Ask the search assistant, and back"
 msgstr "Ερώτηση στον βοηθό αναζήτησης, και επιστροφή"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Ask your IT team if you need remote access grants enabled."
-msgstr "Ζητήστε από την ομάδα IT να ενεργοποιήσει τις άδειες απομακρυσμένης πρόσβασης, εφόσον χρειάζεται."
 
 #: src/components/clio/credential-location-row.tsx
 msgid "Ask your IT team to install a system credential store, or to change this policy."
@@ -10093,7 +10066,7 @@ msgctxt "flow step state"
 msgid "blocked"
 msgstr "αποκλεισμένο"
 
-#: src/components/clio/auth-grants-panel.tsx
+#: src/components/clio/auth-delegations-panel.tsx
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/plugin-tool-settings-text.ts
 #: src/components/clio/sandbox-boundary-notice.tsx
@@ -10594,10 +10567,6 @@ msgstr "Ορίσματα κλήσης"
 msgid "Call ID"
 msgstr "Αναγνωριστικό κλήσης"
 
-#: src/lib/auth-grants.ts
-msgid "Call tools"
-msgstr "Κλήση εργαλείων"
-
 #: src/components/clio/settings-tool-detail.tsx
 #: src/components/clio/settings-tools-group-row.tsx
 #: src/components/clio/settings-tools-header.tsx
@@ -10734,7 +10703,7 @@ msgstr "{agentNameType, select, common {Δεν είναι δυνατή η σύν
 msgid "Can't start"
 msgstr "Δεν είναι δυνατή η εκκίνηση"
 
-#: src/components/clio/auth-grants-panel.tsx
+#: src/components/clio/auth-delegations-panel.tsx
 #: src/components/clio/comments/comment-editor.tsx
 #: src/components/clio/composer-queue-row.tsx
 #: src/components/clio/connected-account-actions.tsx
@@ -11683,10 +11652,6 @@ msgstr "Έλεγχος διευθύνσεων NDP"
 msgid "Checking Obsidian Sync…"
 msgstr "Έλεγχος του Obsidian Sync…"
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Checking plan…"
-msgstr "Έλεγχος σχεδίου…"
-
 #: src/components/clio/deploy-progress-model.ts
 msgid "Checking saved {agent} installs"
 msgstr "{agentNameType, select, common {Έλεγχος αποθηκευμένων εγκαταστάσεων του πράκτορα} other {Έλεγχος αποθηκευμένων εγκαταστάσεων {agent}}}"
@@ -11698,6 +11663,10 @@ msgstr "{agentNameType, select, common {Έλεγχος αποθηκευμένω�
 #: src/components/clio/settings-operations.tsx
 msgid "Checking service health…"
 msgstr "Έλεγχος κατάστασης υπηρεσίας…"
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Checking sign-ins on other machines…"
+msgstr "Έλεγχος συνδέσεων σε άλλα μηχανήματα…"
 
 #: src/widget-gallery-demos.ts
 msgid "Checking station coverage"
@@ -11781,6 +11750,7 @@ msgstr "Έλεγχος του κλειδιού σας"
 msgid "Checking your key…"
 msgstr "Έλεγχος του κλειδιού σας…"
 
+#: src/components/clio/auth-delegations-panel.tsx
 #: src/components/clio/marketplace-actions.tsx
 #: src/components/clio/model-picker-model.ts
 #: src/components/clio/provider-action-flows.ts
@@ -11914,10 +11884,6 @@ msgstr "Επιλέξτε υπολογιστή"
 msgid "Choose a computer for hop {hop}, or remove it."
 msgstr "Επιλέξτε υπολογιστή για τον ενδιάμεσο κόμβο {hop} ή αφαιρέστε τον."
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Choose a connected site"
-msgstr "Επιλέξτε συνδεδεμένο ιστότοπο"
-
 #: src/components/clio/source-sftp-target.tsx
 msgid "Choose a connection"
 msgstr "Επιλέξτε σύνδεση"
@@ -11977,6 +11943,10 @@ msgstr "Επιλέξτε ένα γλωσσικό μοντέλο όταν ξεκ�
 #: src/providers/connection-provider.tsx
 msgid "Choose a lower port to start another agent."
 msgstr "Επιλέξτε χαμηλότερη θύρα για να ξεκινήσετε άλλον πράκτορα."
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Choose a machine"
+msgstr "Επιλογή μηχανήματος"
 
 #: src/components/clio/composer-model-label.tsx
 #: src/components/clio/model-picker.tsx
@@ -12172,6 +12142,10 @@ msgstr "{0}: επιλέξτε πώς φαίνεται και πώς παρουσ
 #: src/components/clio/settings-runtime.tsx
 msgid "Choose how context and response history are saved."
 msgstr "Επιλέξτε πώς αποθηκεύονται το πλαίσιο και το ιστορικό αποκρίσεων."
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Choose how long these sign-ins stay available on the other machine."
+msgstr "Επιλέξτε για πόσο διάστημα θα παραμείνουν διαθέσιμες αυτές οι συνδέσεις στο άλλο μηχάνημα."
 
 #: src/components/clio/settings-session-defaults.tsx
 msgid "Choose how new sessions start."
@@ -12842,6 +12816,11 @@ msgstr "Μόνο κώδικας: το σχήμα του μένει εκτός τ
 #: src/lib/a2ui/kernel-catalog.tsx
 msgid "Code unavailable"
 msgstr "Ο κώδικας δεν είναι διαθέσιμος"
+
+#: src/lib/credential-location.ts
+#: src/lib/provider-availability.ts
+msgid "Codex requires an active ChatGPT Plus, Pro, Team, Edu, or Enterprise plan."
+msgstr "Το Codex απαιτεί ενεργό πρόγραμμα ChatGPT Plus, Pro, Team, Edu ή Enterprise."
 
 #: src/components/clio/machines/pocket-mode-toggle.tsx
 msgid "Coding mode"
@@ -13999,7 +13978,6 @@ msgstr "Σύνδεση;"
 msgid "Connecting..."
 msgstr "Σύνδεση..."
 
-#: src/components/clio/auth-grants-panel.tsx
 #: src/components/clio/composer-toolbar-status.tsx
 #: src/components/clio/compute-page-view.tsx
 #: src/components/clio/connect-card.tsx
@@ -14156,10 +14134,6 @@ msgstr "Επικοινωνία: {email}"
 #: src/components/clio/credential-location-row.tsx
 msgid "Contact {email} to install a system credential store, or to change this policy."
 msgstr "Επικοινωνήστε με {email} για να εγκαταστήσετε έναν χώρο αποθήκευσης διαπιστευτηρίων συστήματος ή να αλλάξετε αυτή την πολιτική."
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Contact {email} to request a change to this policy."
-msgstr "Επικοινωνήστε με {email} για να ζητήσετε αλλαγή αυτής της πολιτικής."
 
 #: src/components/clio/settings-web-search.tsx
 msgid "Contact email"
@@ -14398,9 +14372,9 @@ msgstr "Ελέγχεται από τον γονικό πράκτορα"
 msgid "Controls"
 msgstr "Χειριστήρια"
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Controls whether agents running on remote machines can request short-lived access from this machine. Your tokens stay on this machine."
-msgstr "Ορίζει αν οι πράκτορες που εκτελούνται σε απομακρυσμένα μηχανήματα μπορούν να ζητούν βραχυπρόθεσμη πρόσβαση από αυτή τη συσκευή. Τα διακριτικά σας παραμένουν σε αυτή τη συσκευή."
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Controls whether sign-ins on this computer may be shared with other machines in a swarm."
+msgstr "Ελέγχει αν οι συνδέσεις σε αυτόν τον υπολογιστή μπορούν να κοινοποιηθούν σε άλλα μηχανήματα σε ένα σμήνος."
 
 #: src/components/clio/settings-security.tsx
 msgid "Controls which credential stores are allowed on this device."
@@ -15181,10 +15155,6 @@ msgstr "Δεν ήταν δυνατή η προσθήκη αυτής της επ�
 msgid "Could not allow {name} again"
 msgstr "Δεν ήταν δυνατό να επιτραπεί ξανά ο φάκελος «{name}»"
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Could not approve remote access."
-msgstr "Δεν ήταν δυνατή η έγκριση της απομακρυσμένης πρόσβασης."
-
 #: src/components/clio/a2ui-mcp-app.tsx
 msgid "Could not change {key}: {message}"
 msgstr "Δεν ήταν δυνατή η αλλαγή ({key}): {message}"
@@ -15225,9 +15195,9 @@ msgstr "Δεν ήταν δυνατός ο έλεγχος για ενημερώσ
 msgid "Could not check for updates: the update server could not be reached."
 msgstr "Δεν ήταν δυνατός ο έλεγχος για ενημερώσεις: δεν ήταν δυνατή η επικοινωνία με τον διακομιστή ενημερώσεων."
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Could not check the access plan."
-msgstr "Δεν ήταν δυνατός ο έλεγχος του σχεδίου πρόσβασης."
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Could not check how these sign-ins will work."
+msgstr "Δεν ήταν δυνατός ο έλεγχος του τρόπου λειτουργίας αυτών των συνδέσεων."
 
 #: src/components/clio/provider-install-jobs.ts
 msgid "Could not check the provider."
@@ -15372,6 +15342,10 @@ msgstr "Δεν ήταν δυνατή η φόρτωση των στοιχείων
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Could not load preview."
 msgstr "Δεν ήταν δυνατή η φόρτωση της προεπισκόπησης."
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Could not load sign-ins on other machines."
+msgstr "Δεν ήταν δυνατή η φόρτωση των συνδέσεων σε άλλα μηχανήματα."
 
 #: src/components/clio/script-run-body.tsx
 msgid "Could not load the rest: {error}"
@@ -15546,10 +15520,6 @@ msgstr "Δεν ήταν δυνατή η επαναφορά του {target}"
 msgid "Could not retry {0}: {1}"
 msgstr "Δεν ήταν δυνατή η επανάληψη της εργασίας «{0}»: {1}"
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Could not revoke this grant."
-msgstr "Δεν ήταν δυνατή η ανάκληση αυτής της άδειας."
-
 #: src/hooks/use-message-marks.ts
 msgid "Could not save message mark"
 msgstr "Δεν ήταν δυνατή η αποθήκευση της σήμανσης μηνύματος"
@@ -15569,6 +15539,10 @@ msgstr "Δεν ήταν δυνατή η αποστολή των παρτίδων
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Could not set up the encrypted vault."
 msgstr "Δεν ήταν δυνατή η ρύθμιση της κρυπτογραφημένης θυρίδας."
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Could not share these sign-ins."
+msgstr "Δεν ήταν δυνατή η κοινή χρήση αυτών των συνδέσεων."
 
 #: src/components/clio/managed-service-context.tsx
 msgid "Could not size the context yet: {message}"
@@ -15602,6 +15576,10 @@ msgstr "Δεν ήταν δυνατή η εναλλαγή. Τίποτα δεν α
 msgid "Could not switch. That agent did not answer."
 msgstr "Δεν ήταν δυνατή η εναλλαγή. Αυτός ο πράκτορας δεν απάντησε."
 
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Could not take back sign-ins from {machine}."
+msgstr "Δεν ήταν δυνατή η ανάκληση των συνδέσεων από το μηχάνημα «{machine}»."
+
 #: src/components/clio/plugin-explorer.tsx
 msgid "Could not trust source"
 msgstr "Δεν ήταν δυνατή η εμπιστοσύνη στην πηγή"
@@ -15613,6 +15591,10 @@ msgstr "Δεν ήταν δυνατό το ξεκλείδωμα του θησαυ
 #: src/components/clio/marketplace-manager.tsx
 msgid "Could not update marketplace settings"
 msgstr "Δεν ήταν δυνατή η ενημέρωση των ρυθμίσεων της αγοράς"
+
+#: src/components/clio/credential-location-row.tsx
+msgid "Could not update swarm sharing for this sign-in."
+msgstr "Δεν ήταν δυνατή η ενημέρωση της κοινής χρήσης σε σμήνος για αυτή τη σύνδεση."
 
 #: src/components/clio/provider-model-refresh.ts
 msgid "Could not update the provider client."
@@ -16030,7 +16012,6 @@ msgstr "Η αποθήκευση διαπιστευτηρίων αποκλείε�
 msgid "Credential storage status could not be loaded."
 msgstr "Δεν ήταν δυνατή η φόρτωση της κατάστασης αποθήκευσης διαπιστευτηρίων."
 
-#: src/components/clio/auth-grants-panel.tsx
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/mcp-connection-details.tsx
 #: src/components/clio/settings-model-server-details.tsx
@@ -16649,7 +16630,6 @@ msgstr "Ανάθεση"
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/memory-documents.tsx
 #: src/components/clio/settings-schedule-row.tsx
-#: src/lib/auth-grants.ts
 msgid "Delete"
 msgstr "Διαγραφή"
 
@@ -17173,6 +17153,10 @@ msgstr "Δεν εκτελέστηκε"
 msgid "did not run or cancelled"
 msgstr "δεν εκτελέστηκε ή ακυρώθηκε"
 
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Did not share sign-ins with {machine}."
+msgstr "Δεν έγινε κοινή χρήση συνδέσεων με το μηχάνημα «{machine}»."
+
 #: src/components/clio/conversation-activity-lane.tsx
 msgid "Didn’t finish"
 msgstr "Δεν ολοκληρώθηκε"
@@ -17357,7 +17341,7 @@ msgstr "Παράβλεψη"
 msgid "Dismiss close prompt"
 msgstr "Απόρριψη ερώτησης κλεισίματος"
 
-#: src/components/clio/auth-grants-panel.tsx
+#: src/components/clio/auth-delegations-panel.tsx
 #: src/components/clio/notice-strip.tsx
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "Dismiss notice"
@@ -17514,6 +17498,18 @@ msgstr "Τομέας ή μοτίβο, όπως *.earthscope.org ή github.com:22
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Domain rules apply per {workspace}."
 msgstr "Οι κανόνες τομέα ισχύουν ανά {workspace}."
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Don't ask again for {machine}"
+msgstr "Να μην ερωτηθώ ξανά για το μηχάνημα «{machine}»"
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Don't ask again for these machines"
+msgstr "Να μην ερωτηθώ ξανά για αυτά τα μηχανήματα"
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Don't share"
+msgstr "Να μη γίνει κοινή χρήση"
 
 #: src/components/clio/a2ui-step-list.tsx
 #: src/components/clio/workbench-activity-model.ts
@@ -18043,10 +18039,6 @@ msgstr "Απορρίφθηκαν"
 msgid "Duplicate rule"
 msgstr "Δημιουργία αντιγράφου κανόνα"
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Duration"
-msgstr "Διάρκεια"
-
 #: src/components/clio/infrastructure-activity-row.tsx
 msgid "Duration: {seconds} seconds"
 msgstr "Διάρκεια: {seconds} δευτερόλεπτα"
@@ -18058,6 +18050,18 @@ msgstr "Κάθε βοηθός εκτελείται με το γρήγορο μο
 #: src/lib/school/tutorials/side-panel.ts
 msgid "Each icon opens a list in the side panel: Activity, Runs, Files, Artifacts and more."
 msgstr "Κάθε εικονίδιο ανοίγει μια λίστα στο πλαϊνό πλαίσιο: Δραστηριότητα, Εκτελέσεις, Αρχεία, Τεχνουργήματα και άλλα."
+
+#: src/lib/credential-location.ts
+msgid "Each machine gets its own sign-in"
+msgstr "Κάθε μηχάνημα λαμβάνει τη δική του σύνδεση"
+
+#: src/lib/credential-location.ts
+msgid "Each machine keeps this going by itself. {provider} asks you to sign in again by {date}. Sign in here and {agent} passes it on."
+msgstr "Κάθε μηχάνημα τη διατηρεί ενεργή μόνο του. Ο πάροχος «{provider}» ζητά να συνδεθείτε ξανά έως {date}. Συνδεθείτε εδώ και ο πράκτορας {agent} θα τη μεταβιβάσει."
+
+#: src/lib/credential-location.ts
+msgid "Each machine keeps this going by itself. {provider} asks you to sign in again in {duration}. Sign in here and {agent} passes it on."
+msgstr "Κάθε μηχάνημα τη διατηρεί ενεργή μόνο του. Ο πάροχος «{provider}» ζητά να συνδεθείτε ξανά σε {duration}. Συνδεθείτε εδώ και ο πράκτορας {agent} θα τη μεταβιβάσει."
 
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Each part moves out from the assembly's centre."
@@ -18493,9 +18497,11 @@ msgid "End time"
 msgstr "Ώρα λήξης"
 
 #: src/components/clio/attention-center.tsx
+#: src/components/clio/auth-delegations-panel.tsx
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/run-record.tsx
+#: src/lib/auth-delegations.ts
 msgid "Ended"
 msgstr "Ολοκληρώθηκε"
 
@@ -18506,6 +18512,10 @@ msgstr "Ολοκληρώθηκε: {status}. Ανοίγει στη Δραστηρ
 #: src/components/clio/flow-run-card.tsx
 msgid "Ended before its run was recorded"
 msgstr "Τερματίστηκε πριν καταγραφεί η εκτέλεσή του"
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Ended sign-in sharing records"
+msgstr "Ληγμένες εγγραφές κοινής χρήσης συνδέσεων"
 
 #: src/lib/compute-job-helpers.ts
 msgid "Ended with error at"
@@ -18543,6 +18553,10 @@ msgstr "Η απόκριση της διεύθυνσης αποθηκεύτηκε
 #: src/components/clio/ndp-source-picker.tsx
 msgid "Endpoints & streams"
 msgstr "Διευθύνσεις και ροές δεδομένων"
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Ends"
+msgstr "Λήγει"
 
 #: src/components/clio/managed-service-parameters.tsx
 msgid "Engine default"
@@ -19268,14 +19282,9 @@ msgstr "έληξε"
 #: src/components/clio/question-tool-presentation.ts
 #: src/components/clio/run-record.tsx
 #: src/components/clio/unified-auth-control.tsx
-#: src/lib/auth-grants.ts
 #: src/lib/variant-runs.ts
 msgid "Expired"
 msgstr "Έληξε"
-
-#: src/lib/auth-grants.ts
-msgid "Expires in {duration}"
-msgstr "Λήγει σε {duration}"
 
 #: src/components/clio/cad-model-view.tsx
 msgid "Explode"
@@ -21193,6 +21202,11 @@ msgstr "Εργαλείο γραμμής εντολών GitHub"
 msgid "GitHub Copilot"
 msgstr "GitHub Copilot"
 
+#: src/lib/auth-delegations.ts
+#: src/lib/credential-location.ts
+msgid "GitHub ends this sign-in everywhere each time it renews. Connect GitHub with the GitHub CLI to use it in a swarm."
+msgstr "Το GitHub τερματίζει αυτή τη σύνδεση παντού κάθε φορά που ανανεώνεται. Συνδέστε το GitHub μέσω του GitHub CLI για χρήση σε σμήνος."
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "GitHub release assets and git LFS objects"
 msgstr "Στοιχεία εκδόσεων GitHub και αντικείμενα git LFS"
@@ -21941,6 +21955,10 @@ msgstr "{title}: πώς ξεκίνησε"
 msgid "How do you reach it?"
 msgstr "Πώς συνδέεστε σε αυτό;"
 
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "How each sign-in behaves"
+msgstr "Πώς συμπεριφέρεται κάθε σύνδεση"
+
 #: src/components/clio/settings-models.tsx
 msgid "How hard the model thinks before it answers. Default is the model's own level."
 msgstr "Πόσο σκέφτεται το μοντέλο πριν απαντήσει. Η προεπιλογή είναι το επίπεδο του ίδιου του μοντέλου."
@@ -21956,10 +21974,6 @@ msgstr "Πώς εκτελέστηκε"
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "How long"
 msgstr "Για πόσο"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "How long access lasts"
-msgstr "Διάρκεια πρόσβασης"
 
 #: src/components/clio/model-picker-filter-ranges.ts
 msgid "How long ago the model was released"
@@ -22367,6 +22381,10 @@ msgstr "Σε ένα script Python, κάθε κλήση σας ρωτάει ξε�
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "In a Python script, the script's approval covers its calls."
 msgstr "Σε ένα script Python, η έγκριση του script καλύπτει τις κλήσεις του."
+
+#: src/components/clio/credential-location-row.tsx
+msgid "In a swarm"
+msgstr "Σε σμήνος"
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 #: src/components/clio/workspace-actions-menu.tsx
@@ -24001,10 +24019,6 @@ msgstr "Διατήρηση αποτελέσματος"
 msgid "Keep a separate transcript file alongside conversation storage. Existing files are retained."
 msgstr "Διατήρηση ξεχωριστού αρχείου πρακτικών δίπλα στην αποθήκευση συνομιλιών. Τα υπάρχοντα αρχεία διατηρούνται."
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Keep access"
-msgstr "Διατήρηση πρόσβασης"
-
 #: src/components/clio/agent-tab-run-settings.tsx
 #: src/components/clio/composer-behavior-controls.tsx
 #: src/components/clio/plan-decision-controls.tsx
@@ -24640,10 +24654,6 @@ msgstr "Linux Secret Service"
 msgid "Linux system policy"
 msgstr "Πολιτική συστήματος Linux"
 
-#: src/lib/auth-grants.ts
-msgid "List"
-msgstr "Προβολή λίστας"
-
 #: src/components/clio/tool-operation-contract.ts
 #: src/components/clio/tool-presentation.ts
 msgctxt "verb: tool action"
@@ -24728,10 +24738,6 @@ msgstr "Ζωντανό αρχείο καταγραφής"
 #: src/components/clio/bounded-result.tsx
 msgid "Live terminal output"
 msgstr "Ζωντανή έξοδος τερματικού"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Live updates"
-msgstr "Ζωντανές ενημερώσεις"
 
 #: src/routes/activity-page.tsx
 msgid "Live view"
@@ -25364,10 +25370,6 @@ msgstr "Φόρτωση των υπόλοιπων μοντέλων…"
 msgid "Loading reminders…"
 msgstr "Φόρτωση υπενθυμίσεων…"
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Loading remote access grants…"
-msgstr "Φόρτωση αδειών απομακρυσμένης πρόσβασης…"
-
 #: src/components/clio/relay-settings.tsx
 msgid "Loading remote MCP servers…"
 msgstr "Φόρτωση απομακρυσμένων διακομιστών MCP…"
@@ -25706,10 +25708,6 @@ msgstr "Τοπικό προφίλ"
 msgid "Local runtime unavailable: {runtimeIssue}"
 msgstr "Το τοπικό περιβάλλον εκτέλεσης δεν είναι διαθέσιμο: {runtimeIssue}"
 
-#: src/lib/auth-grants.ts
-msgid "Local session"
-msgstr "Τοπική συνεδρία"
-
 #: src/components/clio/policy-display-labels.ts
 msgid "Local-only data classifications"
 msgstr "Ταξινομήσεις δεδομένων μόνο τοπικά"
@@ -25829,9 +25827,9 @@ msgstr "Οι μεγάλες συνομιλίες μπορούν να συνοψ�
 msgid "Longest reply"
 msgstr "Μέγιστη απάντηση"
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Longest time a remote access grant may remain valid."
-msgstr "Ο μέγιστος χρόνος ισχύος μιας άδειας απομακρυσμένης πρόσβασης."
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Longest time a shared sign-in may stay active on another machine."
+msgstr "Μέγιστο χρονικό διάστημα κατά το οποίο μια κοινόχρηστη σύνδεση μπορεί να παραμείνει ενεργή σε άλλο μηχάνημα."
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Look at view"
@@ -25895,6 +25893,7 @@ msgid "Mac"
 msgstr "Mac"
 
 #: src/components/clio/app-menu.tsx
+#: src/components/clio/auth-delegations-panel.tsx
 msgid "Machine"
 msgstr "Μηχάνημα"
 
@@ -25911,6 +25910,7 @@ msgstr "Αυτόματη μετάφραση· ορισμένες διατυπώ�
 msgid "Machine: {where}, agent {agent}, {status}. Switch or connect a machine"
 msgstr "Μηχάνημα: {where}, πράκτορας {agent}, {status}. Εναλλαγή ή σύνδεση μηχανήματος"
 
+#: src/components/clio/auth-delegations-panel.tsx
 #: src/components/clio/machines/machines-menu.tsx
 msgid "Machines"
 msgstr "Μηχανήματα"
@@ -26091,7 +26091,7 @@ msgstr "Διαχειρίζεται από πολιτική"
 msgid "Managed by your organization's policy."
 msgstr "Διαχειρίζεται από την πολιτική του οργανισμού σας."
 
-#: src/components/clio/auth-grants-panel.tsx
+#: src/components/clio/auth-delegations-panel.tsx
 msgid "Managed by your organization's secret-storage policy."
 msgstr "Διαχειρίζεται από την πολιτική αποθήκευσης μυστικών του οργανισμού σας."
 
@@ -26293,13 +26293,9 @@ msgstr "Μεγιστοποίηση"
 msgid "Maximize canvas"
 msgstr "Μεγιστοποίηση καμβά"
 
-#: src/components/clio/auth-grants-panel.tsx
+#: src/components/clio/auth-delegations-panel.tsx
 msgid "Maximum duration allowed by policy: {duration}"
 msgstr "Μέγιστη διάρκεια που επιτρέπει η πολιτική: {duration}"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Maximum grant duration"
-msgstr "Μέγιστη διάρκεια άδειας"
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Maximum iterations per turn"
@@ -26317,6 +26313,10 @@ msgstr "Μέγιστοι παράλληλοι υποπράκτορες"
 #: src/components/clio/settings-schema-copy.ts
 msgid "Maximum reserved or in-flight child model calls at each nesting level. Tools and waits release permits. Agent-specific inference limits may be lower."
 msgstr "Μέγιστος αριθμός δεσμευμένων ή εκτελούμενων κλήσεων μοντέλου θυγατρικών σε κάθε επίπεδο ένθεσης. Τα εργαλεία και οι αναμονές αποδεσμεύουν άδειες. Τα όρια συμπερασμού ανά πράκτορα μπορεί να είναι χαμηλότερα."
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Maximum sharing duration"
+msgstr "Μέγιστη διάρκεια κοινής χρήσης"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Maximum time for a model request. Provider limits may end a request sooner."
@@ -26405,7 +26405,6 @@ msgid "MCP servers you add yourself"
 msgstr "Διακομιστές MCP που προσθέτετε εσείς"
 
 #: src/components/clio/managed-services.tsx
-#: src/lib/auth-grants.ts
 msgid "MCP services"
 msgstr "Υπηρεσίες MCP"
 
@@ -27056,10 +27055,6 @@ msgstr "Λειτουργία: {modeLabel}"
 msgid "Model"
 msgstr "Μοντέλο"
 
-#: src/lib/auth-grants.ts
-msgid "Model API gateway"
-msgstr "Πύλη API μοντέλων"
-
 #: src/components/clio/attention-lookup-results.tsx
 msgid "Model call {call}"
 msgstr "Κλήση μοντέλου {call}"
@@ -27642,7 +27637,7 @@ msgstr "Χώρος ονομάτων"
 
 #: src/components/clio/ndp-source-picker.tsx
 #: src/components/clio/permission-operation-details.tsx
-#: src/lib/auth-grants.ts
+#: src/lib/auth-delegations.ts
 msgid "National Data Platform"
 msgstr "National Data Platform"
 
@@ -27841,6 +27836,15 @@ msgstr "Απαιτεί την εφαρμογή υπολογιστή"
 #: src/components/clio/workspace-office-preview.tsx
 msgid "Needs the document runtime"
 msgstr "Απαιτεί το περιβάλλον εκτέλεσης εγγράφων"
+
+#: src/lib/auth-delegations.ts
+#: src/lib/credential-location.ts
+msgid "Needs this computer"
+msgstr "Απαιτεί αυτόν τον υπολογιστή"
+
+#: src/lib/auth-delegations.ts
+msgid "Needs this computer by {time}"
+msgstr "Απαιτεί αυτόν τον υπολογιστή έως {time}"
 
 #: src/components/clio/workbench-activity-model.ts
 msgid "needs you"
@@ -28221,10 +28225,6 @@ msgstr "Δεν υπάρχουν διαθέσιμοι πάροχοι λογαρι
 msgid "No account-limit reading available"
 msgstr "Δεν υπάρχει διαθέσιμη ανάγνωση ορίων λογαριασμού"
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "No active remote access grants."
-msgstr "Δεν υπάρχουν ενεργές άδειες απομακρυσμένης πρόσβασης."
-
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
 msgid "No active run"
@@ -28448,10 +28448,6 @@ msgstr "Κανένας υπολογιστής δεν ταιριάζει"
 #: src/components/clio/science-log-views.tsx
 msgid "No conclusion recorded yet"
 msgstr "Δεν έχει καταγραφεί ακόμη συμπέρασμα"
-
-#: src/lib/auth-grants.ts
-msgid "No connected remote sites needed notification."
-msgstr "Δεν υπήρχαν συνδεδεμένοι απομακρυσμένοι ιστότοποι για ειδοποίηση."
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "No connected sources."
@@ -28769,7 +28765,7 @@ msgstr "Δεν χρειάζεται κλειδί"
 msgid "No legacy credential files needed to be moved."
 msgstr "Δεν χρειάστηκε να μετακινηθούν παλαιά αρχεία διαπιστευτηρίων."
 
-#: src/components/clio/auth-grants-panel.tsx
+#: src/components/clio/auth-delegations-panel.tsx
 msgid "No limit"
 msgstr "Χωρίς όριο"
 
@@ -29274,14 +29270,6 @@ msgstr "Δεν υπάρχει έκδοση για σύγκριση."
 msgid "No remote MCP servers yet."
 msgstr "Δεν υπάρχουν ακόμη απομακρυσμένοι διακομιστές MCP."
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "No remote site connected"
-msgstr "Δεν έχει συνδεθεί απομακρυσμένος ιστότοπος"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "No remote sites are connected right now. Connect a site through your relay first."
-msgstr "Δεν υπάρχουν συνδεδεμένοι απομακρυσμένοι ιστότοποι αυτή τη στιγμή. Συνδέστε πρώτα έναν ιστότοπο μέσω της αναμετάδοσης."
-
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "No replies yet."
 msgstr "Δεν υπάρχουν ακόμη απαντήσεις."
@@ -29437,10 +29425,6 @@ msgstr "Καμία υπηρεσία δεν ταιριάζει με «{0}»"
 msgid "No services returned by this Endpoint."
 msgstr "Αυτή η διεύθυνση δεν επέστρεψε υπηρεσίες."
 
-#: src/lib/auth-grants.ts
-msgid "No services selected"
-msgstr "Δεν έχουν επιλεγεί υπηρεσίες"
-
 #: src/components/clio/settings-results.tsx
 msgid "No settings match “{query}”"
 msgstr "Καμία ρύθμιση δεν ταιριάζει με «{query}»"
@@ -29452,6 +29436,18 @@ msgstr "Καμία συντόμευση δεν ταιριάζει"
 #: src/components/clio/provider-actions.ts
 msgid "No sign-in flow in progress."
 msgstr "Δεν υπάρχει σύνδεση σε εξέλιξη."
+
+#: src/lib/auth-delegations.ts
+msgid "No sign-ins"
+msgstr "Καμία σύνδεση"
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "No sign-ins are currently shared with other machines."
+msgstr "Δεν υπάρχουν συνδέσεις σε κοινή χρήση με άλλα μηχανήματα αυτή τη στιγμή."
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "No signed-in providers are currently enabled for swarms."
+msgstr "Κανένας συνδεδεμένος πάροχος δεν είναι ενεργοποιημένος για σμήνη αυτή τη στιγμή."
 
 #: src/components/clio/compute-page-view.tsx
 msgid "No sites configured yet."
@@ -29582,10 +29578,6 @@ msgstr "Δεν έχει δημοσιευτεί ακόμη δηλωτικό εν�
 msgid "No update published for this platform"
 msgstr "Δεν έχει δημοσιευτεί ενημέρωση για αυτήν την πλατφόρμα"
 
-#: src/lib/auth-grants.ts
-msgid "No upstream token needed provider revocation."
-msgstr "Δεν απαιτήθηκε ανάκληση αρχικού διακριτικού στον πάροχο."
-
 #: src/components/clio/fleet-usage.tsx
 #: src/components/clio/session-usage-readout.tsx
 msgid "No usage limits"
@@ -29677,7 +29669,6 @@ msgstr "Κόμβοι {first} έως {last}"
 #: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/policy-display-labels.ts
 #: src/components/clio/policy-payload-preview.tsx
-#: src/lib/auth-grants.ts
 msgid "None"
 msgstr "Κανένα"
 
@@ -29941,6 +29932,10 @@ msgstr "Δεν βρίσκεται σε αυτόν τον χώρο εργασία
 msgid "Not in use"
 msgstr "Δεν χρησιμοποιείται"
 
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Not included"
+msgstr "Δεν περιλαμβάνεται"
+
 #: src/components/clio/managed-services.tsx
 msgid "Not inspected yet"
 msgstr "Δεν έχει ελεγχθεί ακόμη"
@@ -30151,6 +30146,10 @@ msgstr "Δεν έχει οριστεί"
 msgid "Not set up yet"
 msgstr "Δεν έχει ρυθμιστεί ακόμη"
 
+#: src/lib/auth-delegations.ts
+msgid "Not shared with other machines."
+msgstr "Χωρίς κοινή χρήση με άλλα μηχανήματα."
+
 #: src/components/clio/image-reach.ts
 msgid "not shown to the model"
 msgstr "δεν εμφανίστηκε στο μοντέλο"
@@ -30245,6 +30244,10 @@ msgstr "Δεν ενημερώθηκε"
 msgid "Not updated to {version}"
 msgstr "Δεν ενημερώθηκε στην έκδοση {version}"
 
+#: src/lib/credential-location.ts
+msgid "Not used in swarms"
+msgstr "Δεν χρησιμοποιείται σε σμήνη"
+
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Not used yet"
 msgstr "Δεν έχει χρησιμοποιηθεί ακόμη"
@@ -30262,6 +30265,7 @@ msgstr "Δεν έχει επαληθευτεί ακόμη"
 msgid "Not verified yet on this computer"
 msgstr "Δεν έχει επαληθευτεί ακόμη σε αυτόν τον υπολογιστή"
 
+#: src/components/clio/auth-delegations-panel.tsx
 #: src/components/clio/knowledge-source-view.tsx
 msgid "Note"
 msgstr "Σημείωση"
@@ -30557,11 +30561,6 @@ msgstr "Ειδοποιήσεις: ενεργοποιήστε τις ειδοπο
 #: src/components/clio/attention-center.tsx
 msgid "Notifications: update ready"
 msgstr "Ειδοποιήσεις: η ενημέρωση είναι έτοιμη"
-
-#: src/components/clio/auth-grants-panel.tsx
-#: src/lib/auth-grants.ts
-msgid "Notified sites: {sites}"
-msgstr "Ειδοποιημένοι ιστότοποι: {sites}"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Notify parent about"
@@ -30866,6 +30865,10 @@ msgstr "σε άλλο μηχάνημα"
 msgid "On its way"
 msgstr "Σε εξέλιξη"
 
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "On other machines"
+msgstr "Σε άλλα μηχανήματα"
+
 #: src/lib/shortcuts/catalog.ts
 msgid "On the Runs list"
 msgstr "Στη λίστα εκτελέσεων"
@@ -31002,6 +31005,10 @@ msgstr "Μόνο η επιλεγμένη καταχώριση και οι σύν
 #: src/components/clio/agent-item-details.tsx
 msgid "Only the start of SKILL.md is shown; open its files for the rest."
 msgstr "Εμφανίζεται μόνο η αρχή του SKILL.md· ανοίξτε τα αρχεία του για τα υπόλοιπα."
+
+#: src/lib/credential-location.ts
+msgid "Only this computer can renew this sign-in. Other machines get a copy that lasts {duration}. Keep {agent} open here to keep them going."
+msgstr "Μόνο αυτός ο υπολογιστής μπορεί να ανανεώσει αυτή τη σύνδεση. Τα άλλα μηχανήματα λαμβάνουν ένα αντίγραφο με διάρκεια {duration}. Κρατήστε ανοιχτό τον πράκτορα {agent} εδώ για να συνεχίσουν να λειτουργούν."
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Only this computer so far"
@@ -32163,10 +32170,6 @@ msgstr "Οργανισμός και τηλεμετρία"
 msgid "Organization filter"
 msgstr "Φίλτρο οργανισμού"
 
-#: src/lib/auth-grants.ts
-msgid "Organization hub"
-msgstr "Κόμβος οργανισμού"
-
 #: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-hub-admin.tsx
 #: src/components/clio/settings-report-problem.tsx
@@ -32913,7 +32916,6 @@ msgstr "σε εκκρεμότητα"
 #: src/components/clio/status.tsx
 #: src/components/clio/tool-result-primitives.tsx
 #: src/components/clio/workbench-plan-tab.tsx
-#: src/lib/auth-grants.ts
 msgid "Pending"
 msgstr "Σε εκκρεμότητα"
 
@@ -33070,6 +33072,10 @@ msgstr "Επιλέξτε ένα ύψος στο ίδιο ενδεικτικό π
 #: src/lib/school/tutorials/basics.ts
 msgid "Pick a level."
 msgstr "Επιλέξτε επίπεδο."
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Pick a machine, the sign-ins to share, and when access should end."
+msgstr "Επιλέξτε ένα μηχάνημα, τις συνδέσεις προς κοινή χρήση και πότε θα λήξει η πρόσβαση."
 
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Pick a model when you start a conversation."
@@ -35124,10 +35130,6 @@ msgstr "Συνδέεται στον υπολογιστή {destination} μέσω 
 msgid "Reaches something this version cannot name ({reach})"
 msgstr "Έχει πρόσβαση σε κάτι που αυτή η έκδοση δεν μπορεί να ονομάσει ({reach})"
 
-#: src/lib/auth-grants.ts
-msgid "Read"
-msgstr "Ανάγνωση"
-
 #: src/components/clio/science-log-sources.tsx
 msgctxt "past tense"
 msgid "Read"
@@ -35607,10 +35609,6 @@ msgstr "Έτοιμο και σε λειτουργία"
 #: src/components/clio/composer-attachments.tsx
 msgid "Ready locally"
 msgstr "Έτοιμο τοπικά"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Ready to issue"
-msgstr "Έτοιμο για έκδοση"
 
 #: src/lib/school/tutorials/providers.ts
 msgid "Ready to switch anytime"
@@ -36509,37 +36507,9 @@ msgstr "Υπενθυμίσεις"
 msgid "Reminders couldn’t be loaded."
 msgstr "Δεν ήταν δυνατή η φόρτωση των υπενθυμίσεων."
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Remote access"
-msgstr "Απομακρυσμένη πρόσβαση"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Remote access allowed for {site}"
-msgstr "Επιτράπηκε η απομακρυσμένη πρόσβαση για: {site}"
-
 #: src/lib/config-source-label.ts
 msgid "Remote access check"
 msgstr "Έλεγχος απομακρυσμένης πρόσβασης"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Remote access forwarding"
-msgstr "Προώθηση απομακρυσμένης πρόσβασης"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Remote access grants"
-msgstr "Άδειες απομακρυσμένης πρόσβασης"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Remote access grants are blocked by your organization's policy"
-msgstr "Οι άδειες απομακρυσμένης πρόσβασης αποκλείονται από την πολιτική του οργανισμού σας"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Remote access grants are disabled by your organization's policy."
-msgstr "Οι άδειες απομακρυσμένης πρόσβασης είναι απενεργοποιημένες από την πολιτική του οργανισμού σας."
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Remote access grants could not be loaded."
-msgstr "Δεν ήταν δυνατή η φόρτωση των αδειών απομακρυσμένης πρόσβασης."
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Remote agent port"
@@ -36581,6 +36551,10 @@ msgstr "Απομακρυσμένος κεντρικός υπολογιστής"
 #: src/components/clio/science-log-explorer.ts
 msgid "Remote job run"
 msgstr "Απομακρυσμένη εκτέλεση εργασίας"
+
+#: src/lib/auth-delegations.ts
+msgid "Remote machine"
+msgstr "Απομακρυσμένο μηχάνημα"
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Remote MCP"
@@ -37015,6 +36989,10 @@ msgstr "Η αποθηκευμένη πρόσβαση αφαιρέθηκε από
 #: src/lib/credential-location.ts
 msgid "Removed saved access from this device. If you also want to end the grant with the provider, revoke it from your account security page."
 msgstr "Η αποθηκευμένη πρόσβαση αφαιρέθηκε από αυτή τη συσκευή. Αν θέλετε να τερματίσετε την άδεια και στον πάροχο, ανακαλέστε την από τη σελίδα ασφαλείας του λογαριασμού σας."
+
+#: src/lib/auth-delegations.ts
+msgid "Removed shared sign-ins from {machine}."
+msgstr "Αφαιρέθηκαν οι κοινόχρηστες συνδέσεις από το μηχάνημα «{machine}»."
 
 #: src/components/clio/tool-result-presentation.tsx
 msgid "Removed todos"
@@ -37490,6 +37468,10 @@ msgstr "Ζητήθηκε"
 #: src/components/clio/permission-response.tsx
 msgid "Requested by session {session}"
 msgstr "Ζητήθηκε από τη συνεδρία {session}"
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Requested for {run}. Choose how long these sign-ins stay available."
+msgstr "Ζητήθηκε για την εκτέλεση «{run}». Επιλέξτε για πόσο διάστημα θα παραμείνουν διαθέσιμες αυτές οι συνδέσεις."
 
 #: src/components/clio/runs-explorer.tsx
 msgid "Requesting cancellation…"
@@ -38175,7 +38157,7 @@ msgstr "Ανάκτηση"
 #: src/components/clio/artifact-lineage-view.tsx
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
-#: src/components/clio/auth-grants-panel.tsx
+#: src/components/clio/auth-delegations-panel.tsx
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/command-menu.tsx
@@ -38590,47 +38572,17 @@ msgstr "Αναθεώρηση {revision}"
 msgid "Revision kind"
 msgstr "Είδος αναθεώρησης"
 
-#: src/components/clio/auth-grants-panel.tsx
 #: src/components/clio/session-access.tsx
 msgid "Revoke"
 msgstr "Ανάκληση"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Revoke access"
-msgstr "Ανάκληση πρόσβασης"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Revoke access for {site}?"
-msgstr "Ανάκληση πρόσβασης για: {site};"
 
 #: src/components/clio/settings-security.tsx
 msgid "Revoke access on sign out"
 msgstr "Ανάκληση πρόσβασης κατά την αποσύνδεση"
 
 #: src/components/clio/unified-auth-control.tsx
-#: src/lib/auth-grants.ts
 msgid "Revoked"
 msgstr "Ανακλήθηκε"
-
-#: src/lib/auth-grants.ts
-msgid "Revoked after key rotation"
-msgstr "Ανακλήθηκε μετά από εναλλαγή κλειδιών"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Revoked and expired grants"
-msgstr "Ανακλημένες και ληγμένες άδειες"
-
-#: src/lib/auth-grants.ts
-msgid "Revoked by organization policy"
-msgstr "Ανακλήθηκε από την πολιτική οργανισμού"
-
-#: src/lib/auth-grants.ts
-msgid "Revoked by you"
-msgstr "Ανακλήθηκε από εσάς"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Revoking…"
-msgstr "Ανάκληση…"
 
 #: src/components/clio/message-history-actions.tsx
 msgid "Rewind this conversation?"
@@ -39163,7 +39115,6 @@ msgstr "Εκτελείται στο παρασκήνιο ως η εργασία 
 msgid "Runs in this conversation"
 msgstr "Εκτελέσεις σε αυτή τη συνομιλία"
 
-#: src/components/clio/auth-grants-panel.tsx
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/permission-operation-details.tsx
 msgid "Runs on"
@@ -39263,7 +39214,7 @@ msgstr "περιβάλλον v{runtime}, εφαρμογή v{app}"
 msgid "Runtime version"
 msgstr "Έκδοση χρόνου εκτέλεσης"
 
-#: src/lib/auth-grants.ts
+#: src/lib/auth-delegations.ts
 msgid "S3 Object Storage"
 msgstr "Αποθήκευση αντικειμένων S3"
 
@@ -39970,14 +39921,6 @@ msgstr "Εύρος"
 #: src/components/clio/tool-invocation.tsx
 msgid "Scope: <0/>"
 msgstr "Εύρος: <0/>"
-
-#: src/lib/auth-grants.ts
-msgid "Scoped access"
-msgstr "Περιορισμένη πρόσβαση"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Scoped, temporary access for agents on remote sites. Your tokens stay on this machine."
-msgstr "Περιορισμένη, προσωρινή πρόσβαση για πράκτορες σε απομακρυσμένους ιστότοπους. Τα διακριτικά σας παραμένουν σε αυτή τη συσκευή."
 
 #: src/lib/variant-try-tabs.ts
 msgid "score {score}"
@@ -40729,6 +40672,10 @@ msgstr "Επιλέξτε μια καταχώριση για επιθεώρηση
 msgid "Select at least one approved model provider in Step 2 before compiling this policy."
 msgstr "Επιλέξτε τουλάχιστον έναν εγκεκριμένο πάροχο μοντέλων στο Βήμα 2 πριν τη μεταγλώττιση."
 
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Select at least one shareable sign-in to preview how it works on this machine."
+msgstr "Επιλέξτε τουλάχιστον μία σύνδεση με δυνατότητα κοινής χρήσης για προεπισκόπηση της λειτουργίας της σε αυτό το μηχάνημα."
+
 #: src/lib/health-messages.ts
 msgid "Select Check provider in Settings to confirm the sign-in."
 msgstr "Επιλέξτε Έλεγχος παρόχου στις Ρυθμίσεις για να επιβεβαιωθεί η σύνδεση."
@@ -41272,16 +41219,11 @@ msgstr "Η υπηρεσία δεν είναι διαθέσιμη"
 msgid "Service URL from this {agent}"
 msgstr "{agentNameType, select, common {URL υπηρεσίας από αυτόν τον πράκτορα} other {URL υπηρεσίας από αυτόν τον πράκτορα {agent}}}"
 
-#: src/components/clio/auth-grants-panel.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/ndp-endpoint-data.ts
 #: src/lib/application-destinations.ts
 msgid "Services"
 msgstr "Υπηρεσίες"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Services and allowed actions"
-msgstr "Υπηρεσίες και επιτρεπόμενες ενέργειες"
 
 #: src/components/clio/managed-service-inventory.tsx
 msgid "Services on {hostLabel}"
@@ -41688,6 +41630,30 @@ msgstr "Σύνδεσμος κοινής χρήσης"
 msgid "Share read-only link"
 msgstr "Κοινή χρήση συνδέσμου μόνο για ανάγνωση"
 
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Share sign-ins"
+msgstr "Κοινή χρήση συνδέσεων"
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Share sign-ins with {machine}?"
+msgstr "Κοινή χρήση συνδέσεων με το μηχάνημα «{machine}»;"
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Share sign-ins with {machines}?"
+msgstr "Κοινή χρήση συνδέσεων με τα μηχανήματα «{machines}»;"
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Share sign-ins with a machine"
+msgstr "Κοινή χρήση συνδέσεων με ένα μηχάνημα"
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Share until"
+msgstr "Κοινή χρήση έως"
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Share with a machine…"
+msgstr "Κοινή χρήση με ένα μηχάνημα…"
+
 #: src/components/clio/managed-service-access.tsx
 msgid "Shareable (no key)"
 msgstr "Κοινοποιήσιμη (χωρίς κλειδί)"
@@ -41704,6 +41670,14 @@ msgstr "{agentNameType, select, common {Κοινόχρηστη κρυφή μνή
 msgid "Shared packages"
 msgstr "Κοινόχρηστα πακέτα"
 
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Shared sign-ins with {machine}."
+msgstr "Έγινε κοινή χρήση συνδέσεων με το μηχάνημα «{machine}»."
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Shared sign-ins with {machines}."
+msgstr "Έγινε κοινή χρήση συνδέσεων με τα μηχανήματα «{machines}»."
+
 #: src/components/clio/conversation-inspector.tsx
 msgid "Shared workspace files"
 msgstr "Κοινόχρηστα αρχεία χώρου εργασίας"
@@ -41711,6 +41685,18 @@ msgstr "Κοινόχρηστα αρχεία χώρου εργασίας"
 #: src/components/clio/service-management-facts.tsx
 msgid "Shared, no key"
 msgstr "Κοινόχρηστο, χωρίς κλειδί"
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Sharing credentials with other machines is disabled by your organization's policy."
+msgstr "Η κοινή χρήση διαπιστευτηρίων με άλλα μηχανήματα είναι απενεργοποιημένη από την πολιτική του οργανισμού σας."
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Sharing with other machines"
+msgstr "Κοινή χρήση με άλλα μηχανήματα"
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Sharing…"
+msgstr "Γίνεται κοινή χρήση…"
 
 #: src/components/clio/run-presentation.ts
 msgid "Shell"
@@ -41761,10 +41747,6 @@ msgstr "{agentNameType, select, common {Περιλαμβάνεται στον π
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "Short description of the issue or workflow"
 msgstr "Σύντομη περιγραφή του προβλήματος ή της ροής εργασίας"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Short-lived, scoped access is issued from this machine. Your tokens stay on this machine."
-msgstr "Βραχυπρόθεσμη, περιορισμένη πρόσβαση εκδίδεται από αυτή τη συσκευή. Τα διακριτικά σας παραμένουν σε αυτή τη συσκευή."
 
 #: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/composer-queue.tsx
@@ -42415,6 +42397,10 @@ msgstr "Συνδεθείτε ξανά"
 msgid "Sign in and let {agent} manage a synced copy"
 msgstr "{agentNameType, select, common {Συνδεθείτε και αφήστε τον πράκτορα να διαχειρίζεται ένα συγχρονισμένο αντίγραφο} other {Συνδεθείτε και αφήστε τον πράκτορα {agent} να διαχειρίζεται ένα συγχρονισμένο αντίγραφο}}"
 
+#: src/lib/credential-location.ts
+msgid "Sign in first to use this in a swarm."
+msgstr "Συνδεθείτε πρώτα για χρήση σε σμήνος."
+
 #: src/components/clio/connected-source-picker.tsx
 msgid "Sign in for private data"
 msgstr "Συνδεθείτε για ιδιωτικά δεδομένα"
@@ -42426,6 +42412,10 @@ msgstr "Συνδεθείτε για ιδιωτικά σύνολα δεδομέν
 #: src/components/clio/composer-model-label.tsx
 msgid "Sign in required"
 msgstr "Απαιτείται σύνδεση"
+
+#: src/lib/auth-delegations.ts
+msgid "Sign in to {machine} to continue"
+msgstr "Συνδεθείτε στο μηχάνημα «{machine}» για να συνεχίσετε"
 
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
@@ -42445,6 +42435,14 @@ msgstr "Σύνδεση σε {provider}"
 #: src/lib/health-messages.ts
 msgid "Sign in to {provider} again, or check its API key."
 msgstr "Συνδεθείτε ξανά στον πάροχο {provider} ή ελέγξτε το κλειδί API του."
+
+#: src/lib/auth-delegations.ts
+msgid "Sign in to {provider} first to share it."
+msgstr "Συνδεθείτε πρώτα στον πάροχο «{provider}» για κοινή χρήση."
+
+#: src/lib/auth-delegations.ts
+msgid "Sign in to {provider} to continue"
+msgstr "Συνδεθείτε στον πάροχο «{provider}» για να συνεχίσετε"
 
 #: src/lib/health-messages.ts
 msgid "Sign in to {provider}, or add its API key."
@@ -42614,6 +42612,10 @@ msgstr "διακριτικά σύνδεσης και κλειδιά API"
 #: src/components/clio/settings-security.tsx
 msgid "Sign-in tokens, provider API keys, and connected service credentials use this store."
 msgstr "Τα διακριτικά σύνδεσης, τα κλειδιά API παρόχων και τα διαπιστευτήρια συνδεδεμένων υπηρεσιών χρησιμοποιούν αυτόν τον χώρο."
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Sign-ins"
+msgstr "Συνδέσεις"
 
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "Sign-ins are kept in a locked passphrase-protected file because {store} is not available here. Unlock it to use or save sign-ins for this session."
@@ -42826,6 +42828,18 @@ msgstr "Δεν είναι δυνατή η αποθήκευση συνδέσεω�
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "Sign-ins cannot be saved because your organization's policy requires a system credential store and none is available here. Contact {email} for help."
 msgstr "Δεν είναι δυνατή η αποθήκευση συνδέσεων επειδή η πολιτική του οργανισμού σας απαιτεί χώρο αποθήκευσης διαπιστευτηρίων συστήματος και δεν υπάρχει διαθέσιμος εδώ. Επικοινωνήστε με {email} για βοήθεια."
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Sign-ins on other machines"
+msgstr "Συνδέσεις σε άλλα μηχανήματα"
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Sign-ins removed from {machine}. If you also want to end access at the provider, manage it here:"
+msgstr "Οι συνδέσεις αφαιρέθηκαν από το μηχάνημα «{machine}». Αν θέλετε επίσης να τερματίσετε την πρόσβαση στον πάροχο, διαχειριστείτε τη εδώ:"
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Sign-ins to share"
+msgstr "Συνδέσεις προς κοινή χρήση"
 
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
@@ -43968,6 +43982,14 @@ msgstr "Άγνωστη κατάσταση"
 msgid "Stays local. Saved only on this computer."
 msgstr "Παραμένει τοπικά. Αποθηκεύεται μόνο σε αυτόν τον υπολογιστή."
 
+#: src/lib/credential-location.ts
+msgid "Stays signed in on its own"
+msgstr "Παραμένει σε σύνδεση αυτόνομα"
+
+#: src/lib/credential-location.ts
+msgid "Stays signed in on its own until {date}"
+msgstr "Παραμένει σε σύνδεση αυτόνομα έως {date}"
+
 #: src/components/clio/composer-submit-controls.tsx
 #: src/hooks/use-composer-delivery.ts
 msgid "Steer"
@@ -45100,9 +45122,21 @@ msgstr "Θέλετε μια σύντομη πρακτική ξενάγηση;"
 msgid "Take a quick walkthrough of this page?"
 msgstr "Θέλετε μια σύντομη ξενάγηση σε αυτήν τη σελίδα;"
 
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Take back"
+msgstr "Ανάκληση"
+
 #: src/lib/composer-reference-domain.ts
 msgid "takes {inputs}"
 msgstr "δέχεται {inputs}"
+
+#: src/lib/auth-delegations.ts
+msgid "Taking back"
+msgstr "Ανάκληση σε εξέλιξη"
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Taking back…"
+msgstr "Γίνεται ανάκληση…"
 
 #: src/components/clio/flow-run-presentation.ts
 msgid "Target not reported"
@@ -45460,6 +45494,10 @@ msgstr "Αυτός ο φάκελος δεν υπάρχει στον κεντρι
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "That looks like a command rather than a URL."
 msgstr "Αυτό μοιάζει με εντολή και όχι με URL."
+
+#: src/lib/auth-delegations.ts
+msgid "That machine keeps its own sign-in going until you sign out at the provider or take it back while it is reachable."
+msgstr "Εκείνο το μηχάνημα διατηρεί τη δική του σύνδεση ενεργή μέχρι να αποσυνδεθείτε από τον πάροχο ή να την ανακαλέσετε όσο είναι προσβάσιμο."
 
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "That passphrase did not unlock the vault. Check it and try again."
@@ -46228,6 +46266,10 @@ msgstr "Το αρχείο ανακτήθηκε αλλά δεν ήταν δυνα
 msgid "The first page takes longer: {name} is getting its browser ready. This can take a minute."
 msgstr "Η πρώτη σελίδα αργεί περισσότερο: ο πράκτορας {name} προετοιμάζει το πρόγραμμα περιήγησής του. Αυτό μπορεί να διαρκέσει ένα λεπτό."
 
+#: src/lib/credential-location.ts
+msgid "The first time a machine uses {provider}, your browser opens here for a moment. After that the machine stays signed in, even with this computer off."
+msgstr "Την πρώτη φορά που ένα μηχάνημα χρησιμοποιεί τον πάροχο «{provider}», το πρόγραμμα περιήγησής σας ανοίγει εδώ για λίγο. Έπειτα το μηχάνημα παραμένει συνδεδεμένο, ακόμα και με αυτόν τον υπολογιστή απενεργοποιημένο."
+
 #: src/components/clio/conversation-summoned-work.tsx
 msgid "The flow {target} was not started"
 msgstr "Η ροή {target} δεν ξεκίνησε"
@@ -46887,10 +46929,6 @@ msgstr "Ο στόχος της έκδοσης λείπει. Ελέγξτε ξα�
 #: src/components/clio/settings-reminders.tsx
 msgid "The reminder wasn’t changed. Try again."
 msgstr "Η υπενθύμιση δεν άλλαξε. Δοκιμάστε ξανά."
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "The remote agent loses access immediately. Your tokens stay on this machine."
-msgstr "Ο απομακρυσμένος πράκτορας χάνει αμέσως την πρόσβαση. Τα διακριτικά σας παραμένουν σε αυτή τη συσκευή."
 
 #: src/components/clio/use-remote-deployment.ts
 msgid "The remote command could not be interrupted: {error}"
@@ -47648,14 +47686,6 @@ msgstr "Η ενημερωμένη τοπική υπηρεσία δεν έγιν�
 msgid "The upload failed."
 msgstr "Η μεταφόρτωση απέτυχε."
 
-#: src/lib/auth-grants.ts
-msgid "The upstream token was also revoked with the provider."
-msgstr "Ανακλήθηκε επίσης το αρχικό διακριτικό στον πάροχο."
-
-#: src/lib/auth-grants.ts
-msgid "The upstream token was not revoked with the provider."
-msgstr "Το αρχικό διακριτικό δεν ανακλήθηκε στον πάροχο."
-
 #: src/hooks/use-connectors.ts
 msgid "The values were not saved"
 msgstr "Οι τιμές δεν αποθηκεύτηκαν"
@@ -48069,6 +48099,11 @@ msgstr "Η έκδοση {tag} αυτής της εφαρμογής δεν έχε
 msgid "This archive is read-only. Open a live session to ask the agent."
 msgstr "Αυτή η αρχειοθήκη είναι μόνο για ανάγνωση. Ανοίξτε μια ενεργή συνεδρία για να ρωτήσετε τον πράκτορα."
 
+#: src/lib/auth-delegations.ts
+#: src/lib/credential-location.ts
+msgid "This belongs to one server or app and stays on this computer."
+msgstr "Αυτό ανήκει σε έναν διακομιστή ή εφαρμογή και παραμένει σε αυτόν τον υπολογιστή."
+
 #: src/components/clio/cad-file-view.tsx
 msgid "This browser can't draw 3D graphics, so the model can't be shown here."
 msgstr "Αυτό το πρόγραμμα περιήγησης δεν μπορεί να σχεδιάσει τρισδιάστατα γραφικά, οπότε το μοντέλο δεν μπορεί να εμφανιστεί εδώ."
@@ -48435,13 +48470,17 @@ msgstr "Αυτή η ζωντανή προβολή έκλεισε όταν στα
 msgid "This live view was closed and is no longer connected."
 msgstr "Αυτή η ζωντανή προβολή έκλεισε και δεν είναι πλέον συνδεδεμένη."
 
-#: src/lib/auth-grants.ts
-msgid "This machine"
-msgstr "Αυτή η συσκευή"
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "this machine"
+msgstr "αυτό το μηχάνημα"
 
-#: src/lib/auth-grants.ts
-msgid "This machine (local)"
-msgstr "Αυτή η συσκευή (τοπικά)"
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "This machine cannot accept shared sign-ins right now."
+msgstr "Αυτό το μηχάνημα δεν μπορεί να δεχτεί κοινόχρηστες συνδέσεις αυτή τη στιγμή."
+
+#: src/lib/auth-delegations.ts
+msgid "This machine cannot receive shared sign-ins."
+msgstr "Αυτό το μηχάνημα δεν μπορεί να λάβει κοινόχρηστες συνδέσεις."
 
 #: src/components/clio/navigation-plugin-pages.tsx
 msgid "This machine needs Relay to reach compute"
@@ -48539,6 +48578,14 @@ msgstr "Αυτό το πρόσθετο δεν περιγράφει τον εαυ
 msgid "This plugin has no tools"
 msgstr "Αυτό το πρόσθετο δεν έχει εργαλεία"
 
+#: src/lib/auth-delegations.ts
+msgid "this provider"
+msgstr "αυτός ο πάροχος"
+
+#: src/lib/credential-location.ts
+msgid "This provider"
+msgstr "Αυτός ο πάροχος"
+
 #: src/components/clio/catalog-toolset.tsx
 msgid "This provider did not declare the tool’s return schema."
 msgstr "Αυτός ο πάροχος δεν δήλωσε το σχήμα επιστροφής του εργαλείου."
@@ -48574,10 +48621,6 @@ msgstr "Αυτή η αναφορά δεν κατονομάζει συνομιλ�
 #: src/lib/composer-reference-navigation.ts
 msgid "This reference names no workspace path."
 msgstr "Αυτή η αναφορά δεν κατονομάζει διαδρομή χώρου εργασίας."
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "This remote access request is not allowed."
-msgstr "Αυτό το αίτημα απομακρυσμένης πρόσβασης δεν επιτρέπεται."
 
 #: src/components/clio/runtime-package-row.tsx
 msgid "This removes it from {agent}'s {place}. You can install it again."
@@ -48697,6 +48740,10 @@ msgstr "Αυτός ο διακομιστής δεν ανέφερε πόρους.
 msgid "This server reported no tools."
 msgstr "Αυτός ο διακομιστής δεν ανέφερε εργαλεία."
 
+#: src/lib/credential-location.ts
+msgid "this service"
+msgstr "αυτή η υπηρεσία"
+
 #: src/components/clio/registry-model-card.tsx
 msgid "This service did not report whether the model card is complete."
 msgstr "Αυτή η υπηρεσία δεν ανέφερε αν η κάρτα μοντέλου είναι πλήρης."
@@ -48709,9 +48756,9 @@ msgstr ""
 msgid "This service does not compose agents from plugins."
 msgstr "Αυτή η υπηρεσία δεν συνθέτει πράκτορες από πρόσθετα."
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "This service does not support remote access grants."
-msgstr "Αυτή η υπηρεσία δεν υποστηρίζει άδειες απομακρυσμένης πρόσβασης."
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "This service does not support sharing sign-ins with other machines."
+msgstr "Αυτή η υπηρεσία δεν υποστηρίζει κοινή χρήση συνδέσεων με άλλα μηχανήματα."
 
 #: src/components/clio/settings-health-load-error.tsx
 msgid "This service doesn’t offer {part}."
@@ -48804,6 +48851,10 @@ msgstr "{agentNameType, select, common {Δεν ήταν δυνατός ο έλε
 msgid "This sign-in is managed externally by its own command-line tool."
 msgstr "Αυτή η σύνδεση διαχειρίζεται εξωτερικά από το δικό της εργαλείο γραμμής εντολών."
 
+#: src/lib/credential-location.ts
+msgid "This sign-in stays on this computer and is not copied to other machines."
+msgstr "Αυτή η σύνδεση παραμένει σε αυτόν τον υπολογιστή και δεν αντιγράφεται σε άλλα μηχανήματα."
+
 #: src/components/clio/settings-data-sources.tsx
 msgid "This signs you out across all workspaces on this {agent}."
 msgstr "{agentNameType, select, common {Αυτό σας αποσυνδέει από όλους τους χώρους εργασίας σε αυτόν τον πράκτορα.} other {Αυτό σας αποσυνδέει από όλους τους χώρους εργασίας σε αυτόν τον πράκτορα {agent}.}}"
@@ -48889,6 +48940,11 @@ msgstr "Αυτός ο γύρος"
 #: src/lib/school/tutorials/basics.ts
 msgid "This two-minute walkthrough uses a practice conversation, so nothing you do in it is sent or saved. Press Esc to leave at any time."
 msgstr "Αυτός ο οδηγός δύο λεπτών χρησιμοποιεί μια δοκιμαστική συνομιλία, ώστε τίποτα να μην αποστέλλεται ή αποθηκεύεται. Πατήστε Esc για έξοδο ανά πάσα στιγμή."
+
+#: src/lib/auth-delegations.ts
+#: src/lib/credential-location.ts
+msgid "This uses the cloud sign-in on this computer, which {agent} cannot copy."
+msgstr "Χρησιμοποιεί τη σύνδεση cloud σε αυτόν τον υπολογιστή, την οποία ο πράκτορας {agent} δεν μπορεί να αντιγράψει."
 
 #: src/lib/connector-presentation.ts
 msgid "This version can’t read the connector’s state"
@@ -49668,10 +49724,6 @@ msgstr "Διάρθρωση πρακτικών με προσοχή"
 msgid "Transcript preview lines"
 msgstr "Γραμμές προεπισκόπησης πρακτικών"
 
-#: src/lib/auth-grants.ts
-msgid "Transfer"
-msgstr "Μεταφορά"
-
 #: src/components/clio/source-operation-status.tsx
 msgid "Transfer progress"
 msgstr "Πρόοδος μεταφοράς"
@@ -49892,6 +49944,14 @@ msgstr "{agentNameType, select, common {Ενεργοποιήστε ξανά τη
 msgid "Turn them on in Settings › Notifications at any time."
 msgstr "Ενεργοποιήστε τις οποιαδήποτε στιγμή στις Ρυθμίσεις › Ειδοποιήσεις."
 
+#: src/lib/auth-delegations.ts
+msgid "Turned off for swarms in your settings."
+msgstr "Απενεργοποιημένο για σμήνη στις ρυθμίσεις σας."
+
+#: src/lib/credential-location.ts
+msgid "Turned off for swarms. Turn this on to let {agent} copy this sign-in to other machines."
+msgstr "Απενεργοποιημένο για σμήνη. Ενεργοποιήστε το για να επιτρέψετε στον πράκτορα {agent} να αντιγράφει αυτή τη σύνδεση σε άλλα μηχανήματα."
+
 #: src/components/clio/settings-notifications.tsx
 msgid "Turned off in system settings"
 msgstr "Απενεργοποιήθηκαν στις ρυθμίσεις συστήματος"
@@ -50107,6 +50167,10 @@ msgstr "Μη διαθέσιμο"
 #: src/components/clio/settings-connection.tsx
 msgid "Unavailable features"
 msgstr "Μη διαθέσιμες λειτουργίες"
+
+#: src/components/clio/auth-delegations-panel.tsx
+msgid "Unavailable for swarms"
+msgstr "Μη διαθέσιμο για σμήνη"
 
 #: src/components/clio/session-usage-readout.tsx
 msgid "Unavailable for this connection"
@@ -50480,6 +50544,18 @@ msgstr "Μη υποστηριζόμενο σύστημα βιβλιογραφί�
 msgid "Until"
 msgstr "Έως"
 
+#: src/lib/auth-delegations.ts
+msgid "Until {date}"
+msgstr "Έως {date}"
+
+#: src/lib/auth-delegations.ts
+msgid "Until I take it back"
+msgstr "Μέχρι να το ανακαλέσω"
+
+#: src/lib/auth-delegations.ts
+msgid "Until taken back"
+msgstr "Μέχρι την ανάκληση"
+
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Until you remove it in Settings, Folders"
 msgstr "Μέχρι να τον αφαιρέσετε στις Ρυθμίσεις, Φάκελοι"
@@ -50581,6 +50657,10 @@ msgstr "Ενημέρωση"
 #: src/tauri/desktop-updater.ts
 msgid "Update {agent}"
 msgstr "{agentNameType, select, common {Ενημέρωση του πράκτορα} other {Ενημέρωση {agent}}}"
+
+#: src/lib/auth-delegations.ts
+msgid "Update {agent} on that machine to share sign-ins."
+msgstr "Ενημερώστε τον πράκτορα {agent} σε εκείνο το μηχάνημα για κοινή χρήση συνδέσεων."
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Update {agent} to see, add and remove the packages its tools use."
@@ -50768,14 +50848,6 @@ msgstr "Ενημερώθηκε το τεχνούργημα «{name}» σε {vers
 #: src/components/clio/transcript-activity-summary.ts
 msgid "updated context"
 msgstr "ενημερωμένο πλαίσιο"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Updated from live revocation event."
-msgstr "Ενημερώθηκε από ζωντανό συμβάν ανάκλησης."
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Updated live"
-msgstr "Ζωντανή ενημέρωση"
 
 #: src/components/clio/transcript-activity-summary.ts
 msgid "updated memory"
@@ -51032,6 +51104,10 @@ msgstr "Χρήση {label}"
 msgid "Use {name}."
 msgstr "Χρησιμοποίησε την υπηρεσία {name}."
 
+#: src/components/clio/credential-location-row.tsx
+msgid "Use {provider} in a swarm"
+msgstr "Χρήση του παρόχου «{provider}» σε σμήνος"
+
 #: src/components/clio/search-source-row.tsx
 msgid "Use {source}"
 msgstr "Χρήση της πηγής {source}"
@@ -51127,10 +51203,6 @@ msgstr "Χρήση μνήμης"
 #: src/components/clio/document-working-copy.tsx
 msgid "Use mine"
 msgstr "Χρήση της δικής μου"
-
-#: src/lib/auth-grants.ts
-msgid "Use model"
-msgstr "Χρήση μοντέλου"
 
 #: src/components/clio/settings-session-defaults.tsx
 msgid "Use model from Models settings"
@@ -51243,6 +51315,10 @@ msgstr "Χρήση αυτού του φακέλου"
 #: src/components/clio/ssh-jump-host-list.tsx
 msgid "Use this jump host"
 msgstr "Χρήση αυτού του ενδιάμεσου κεντρικού υπολογιστή"
+
+#: src/components/clio/credential-location-row.tsx
+msgid "Use this sign-in in a swarm"
+msgstr "Χρήση αυτής της σύνδεσης σε σμήνος"
 
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Use this version"
@@ -52523,17 +52599,9 @@ msgstr "πού ρωτήθηκε"
 msgid "where it was proposed"
 msgstr "πού προτάθηκε"
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Where short-lived credentials may be issued for remote agents."
-msgstr "Πού επιτρέπεται η έκδοση βραχυπρόθεσμων διαπιστευτηρίων για απομακρυσμένους πράκτορες."
-
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Where should run tracking be stored?"
 msgstr "Πού πρέπει να αποθηκεύεται η καταγραφή εκτελέσεων;"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Where the agent runs"
-msgstr "Πού εκτελείται ο πράκτορας"
 
 #: src/components/clio/settings-connection.tsx
 msgid "Where this app reaches {agent}. It reconnects to the last address when it opens."
@@ -52848,6 +52916,7 @@ msgstr "Ροές εργασιών"
 #: src/components/clio/observability-dock-shell.tsx
 #: src/components/clio/run-tab.tsx
 #: src/components/clio/runtime-package-labels.tsx
+#: src/lib/auth-delegations.ts
 msgid "Working"
 msgstr "Σε εξέλιξη"
 
@@ -52892,6 +52961,14 @@ msgstr "Σε εξέλιξη…"
 #: src/lib/search-source-text.ts
 msgid "Works across every field, with citations and open-access links."
 msgstr "Έργα από κάθε πεδίο, με παραπομπές και συνδέσμους ανοιχτής πρόσβασης."
+
+#: src/lib/credential-location.ts
+msgid "Works on any machine"
+msgstr "Λειτουργεί σε οποιοδήποτε μηχάνημα"
+
+#: src/lib/credential-location.ts
+msgid "Works on any machine until {date}"
+msgstr "Λειτουργεί σε οποιοδήποτε μηχάνημα έως {date}"
 
 #: src/components/clio/primitives/shortcut-sheet.tsx
 msgid "Works on this screen"
@@ -53113,10 +53190,6 @@ msgstr "Θα διαψευδόταν αν:"
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Wrap long lines"
 msgstr "Αναδίπλωση μεγάλων γραμμών"
-
-#: src/lib/auth-grants.ts
-msgid "Write"
-msgstr "Εγγραφή"
 
 #: src/components/clio/memory-create.tsx
 msgid "Write a memory"
@@ -53450,6 +53523,11 @@ msgstr "Οι απαντήσεις σας"
 msgid "Your change could not be saved."
 msgstr "Δεν ήταν δυνατή η αποθήκευση της αλλαγής σας."
 
+#: src/lib/credential-location.ts
+#: src/lib/provider-availability.ts
+msgid "Your ChatGPT sign-in expired. Sign in again to use Codex."
+msgstr "Η σύνδεσή σας στο ChatGPT έληξε. Συνδεθείτε ξανά για να χρησιμοποιήσετε το Codex."
+
 #: src/components/clio/a2ui-action-lifecycle.tsx
 msgid "Your choice"
 msgstr "Η επιλογή σας"
@@ -53547,10 +53625,6 @@ msgstr "Ο οργανισμός σας μπορεί να δει ποιο άτο�
 msgid "Your organization can see which person sent it."
 msgstr "Ο οργανισμός σας μπορεί να δει ποιο άτομο το έστειλε."
 
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Your organization does not allow forwarding scoped access to remote machines."
-msgstr "Ο οργανισμός σας δεν επιτρέπει την προώθηση περιορισμένης πρόσβασης σε απομακρυσμένα μηχανήματα."
-
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Your organization's OpenTelemetry (OTLP) collector or Hub URL (technical key: telemetry.collector_url)."
 msgstr "Διεύθυνση συλλέκτη OpenTelemetry (OTLP) ή Hub του οργανισμού σας (τεχνικό κλειδί: telemetry.collector_url)."
@@ -53574,6 +53648,11 @@ msgstr "Η πολιτική του οργανισμού σας απαγορεύ�
 #: src/lib/credential-location.ts
 msgid "Your organization's policy requires a system credential store, and none is available here."
 msgstr "Η πολιτική του οργανισμού σας απαιτεί χώρο διαπιστευτηρίων συστήματος και δεν υπάρχει διαθέσιμος εδώ."
+
+#: src/lib/auth-delegations.ts
+#: src/lib/credential-location.ts
+msgid "Your organization's policy turns off sharing credentials with other machines."
+msgstr "Η πολιτική του οργανισμού σας απενεργοποιεί την κοινή χρήση διαπιστευτηρίων με άλλα μηχανήματα."
 
 #: src/lib/credential-location.ts
 msgid "Your organization's security policy blocks storing credentials with the available options on this device."
@@ -53651,14 +53730,6 @@ msgstr "Η σύνδεση SSH σας ελέγχεται ξεχωριστά."
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Your team"
 msgstr "Η ομάδα σας"
-
-#: src/lib/auth-grants.ts
-msgid "Your tokens stay on this machine"
-msgstr "Τα διακριτικά σας παραμένουν σε αυτή τη συσκευή"
-
-#: src/lib/auth-grants.ts
-msgid "Your tokens stay on this machine (issued by organization hub)"
-msgstr "Τα διακριτικά σας παραμένουν σε αυτή τη συσκευή (έκδοση από τον κόμβο οργανισμού)"
 
 #: src/components/clio/knowledge-source-view.tsx
 msgid "Your vault is ready"

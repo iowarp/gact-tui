@@ -28,6 +28,49 @@ export const revocationStatusSchema = z.enum([
 
 export type RevocationStatus = z.infer<typeof revocationStatusSchema>;
 
+export const credentialSwarmStateSchema = z.enum([
+  'copied_forever',
+  'copied_until',
+  'renews_itself',
+  'renews_until',
+  'session_per_machine',
+  'needs_home',
+  'off',
+]);
+
+export type CredentialSwarmState = z.infer<typeof credentialSwarmStateSchema>;
+
+export const swarmOffReasonCodeSchema = z.enum([
+  'claude_terms',
+  'host_cloud_signin',
+  'github_app_rotation',
+  'local_only',
+  'policy_disabled',
+  'user_disabled',
+  'not_signed_in',
+  'custom',
+]);
+
+export type SwarmOffReasonCode = z.infer<typeof swarmOffReasonCodeSchema>;
+
+export const credentialSwarmInfoSchema = z
+  .object({
+    provider_id: z.string().optional(),
+    provider_title: z.string().optional(),
+    state: credentialSwarmStateSchema,
+    until: z.string().nullish().default(null),
+    duration_seconds: z.number().int().nonnegative().nullish().default(null),
+    duration_label: z.string().nullish().default(null),
+    reason_code: swarmOffReasonCodeSchema.nullish().default(null),
+    reason: z.string().default(''),
+    enabled: z.boolean().default(false),
+    can_toggle: z.boolean().default(false),
+    upkeep: z.enum(['nothing', 'itself', 'source']).nullish().default(null),
+  })
+  .passthrough();
+
+export type CredentialSwarmInfo = z.infer<typeof credentialSwarmInfoSchema>;
+
 export const credentialLocationInfoSchema = z.object({
   backend: secretBackendKindSchema,
   store_label: z.string(),
@@ -35,6 +78,7 @@ export const credentialLocationInfoSchema = z.object({
   locked: z.boolean().default(false),
   policy_locked: z.boolean().default(false),
   detail: z.string().default(''),
+  swarm: credentialSwarmInfoSchema.nullish().transform((value) => value ?? undefined),
 });
 
 export type CredentialLocationInfo = z.infer<typeof credentialLocationInfoSchema>;

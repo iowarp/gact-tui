@@ -7,6 +7,7 @@
 export type {
   ConnectedSource,
   CredentialLocationInfo,
+  CredentialSwarmInfo,
   ResourceOwner,
   SourceCapabilities,
 } from './_models';

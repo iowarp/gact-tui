@@ -23,7 +23,7 @@ import { MoreIcon } from '@/lib/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ConnectedAccountSignIn } from './connected-source-auth';
-import { AuthGrantsSection } from './auth-grants-panel';
+import { AuthDelegationsSection } from './auth-delegations-panel';
 import { UnifiedAuthStatusBadge } from './unified-auth-control';
 import {
   CredentialLocationRow,
@@ -164,6 +164,8 @@ export function DataSourceSettings() {
           <CredentialLocationRow
             authenticated={account.authenticated}
             location={account.credential_location}
+            providerId={obsidian ? undefined : account.id}
+            providerName={account.name}
           />
         </span>
       ) : (
@@ -271,7 +273,7 @@ export function DataSourceSettings() {
           />
         )}
       </ItemList>
-      <AuthGrantsSection hideWhenUnsupported showPolicyRows={false} />
+      <AuthDelegationsSection hideWhenUnsupported showPolicyRows={false} />
     </div>
   );
 

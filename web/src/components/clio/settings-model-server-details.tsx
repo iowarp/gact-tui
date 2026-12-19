@@ -163,6 +163,8 @@ export function ModelServerDetails({
               }
               label={t`Credentials`}
               location={credentialLocation}
+              providerId={!custom ? preset.id : undefined}
+              providerName={label}
             />
           </div>
         ) : null}
