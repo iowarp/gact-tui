@@ -4,6 +4,7 @@ import { ChevronRightIcon, SearchIcon } from 'lucide-react';
 import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { z } from 'zod';
 import { ClioDataTable, type ClioDataColumn, type ClioDataRow } from './data-table';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -62,7 +63,10 @@ const pickerSchema = z
     // Dynamic, not a bare DataBinding: the binder resolves only dynamic props and gives them setters.
     value: CommonSchemas.DynamicString,
     search: z.string().optional(),
+    help: z.string().optional(),
     hint: z.string().optional(),
+    hiddenNote: z.string().optional(),
+    rowActionLabel: z.string().min(1).optional(),
     error: z.string().optional(),
     limit: z.number().int().min(1).optional(),
     variant: z.enum(['list', 'select', 'table']).optional(),
@@ -177,7 +181,7 @@ function PickerRow({
         </span>
       ) : null}
       {item.meta ? (
-        <span className="shrink-0 text-label whitespace-nowrap text-muted-foreground">
+        <span className="inline-flex h-[18px] shrink-0 items-center rounded-full border border-border bg-muted/60 px-2 text-label whitespace-nowrap text-muted-foreground">
           {item.meta}
         </span>
       ) : null}
@@ -196,6 +200,10 @@ function PickerList({
 }) {
   const [query, setQuery] = useState('');
   const [expanded, setExpanded] = useState(false);
+  const [toggled, setToggled] = useState<{ key: string; open: Record<string, boolean> }>({
+    key: '',
+    open: {},
+  });
   const listRef = useRef<HTMLDivElement>(null);
   const found = useMemo(
     () => props.items.filter((item) => matches(item, query)),
@@ -248,7 +256,19 @@ function PickerList({
   };
 
   const sections = grouped(shown, props.groups);
-  const order = new Map(sections.flatMap((section) => section.items).map((item, i) => [item, i]));
+  const declared = new Map((props.groups ?? []).map((group) => [group.title, group]));
+  const filtering = Boolean(query.trim());
+  const filterKey = query.trim();
+  const opened = toggled.key === filterKey ? toggled.open : {};
+  const visibleItems = sections.flatMap((section) => {
+    const group = section.group ? declared.get(section.group) : undefined;
+    const holdsPick = section.items.some((item) => item.value === props.value);
+    const isOpen =
+      !section.group ||
+      (opened[section.group] ?? (filtering || holdsPick || !group?.collapsed));
+    return isOpen ? section.items : [];
+  });
+  const order = new Map(visibleItems.map((item, i) => [item, i]));
   return (
     <div className="grid min-w-0 gap-1.5">
       {props.search ? (
@@ -280,33 +300,74 @@ function PickerList({
           ref={listRef}
           role="radiogroup"
         >
-          {sections.map((section, sectionIndex) => (
-            <div
-              aria-label={section.group}
-              className="border-t border-border first:border-t-0 [&>[data-slot=picker-row]:first-of-type]:border-t-0"
-              key={section.group ?? `-${sectionIndex}`}
-              role={section.group ? 'group' : 'presentation'}
-            >
-              {section.group ? (
-                <div
-                  aria-hidden="true"
-                  className="flex h-[26px] items-center bg-muted px-2.5 text-label font-semibold text-muted-foreground"
-                >
-                  {section.group}
-                </div>
-              ) : null}
-              {section.items.map((item) => (
-                <PickerRow
-                  focusable={item.value === focusValue}
-                  item={item}
-                  key={item.value}
-                  onKeyDown={rowKeys(order.get(item) ?? 0, item)}
-                  onPick={() => pick(item.value)}
-                  selected={item.value === props.value}
-                />
-              ))}
-            </div>
-          ))}
+          {sections.map((section, sectionIndex) => {
+            const group = section.group ? declared.get(section.group) : undefined;
+            const collapsible = Boolean(section.group && group?.collapsed !== undefined);
+            const holdsPick = section.items.some((item) => item.value === props.value);
+            const isOpen =
+              !collapsible ||
+              (opened[section.group!] ?? (filtering || holdsPick || !group?.collapsed));
+            return (
+              <div
+                aria-label={section.group}
+                className="border-t border-border first:border-t-0 [&>[data-slot=picker-row]:first-of-type]:border-t-0"
+                key={section.group ?? `-${sectionIndex}`}
+                role={section.group ? 'group' : 'presentation'}
+              >
+                {section.group ? (
+                  collapsible ? (
+                    <button
+                      aria-expanded={isOpen}
+                      className="flex min-h-[30px] w-full cursor-pointer items-center gap-1.5 bg-muted/70 px-2.5 py-1 text-left text-label font-semibold text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset"
+                      data-slot="picker-group-toggle"
+                      onClick={() =>
+                        setToggled({
+                          key: filterKey,
+                          open: { ...opened, [section.group!]: !isOpen },
+                        })
+                      }
+                      type="button"
+                    >
+                      <ChevronRightIcon
+                        aria-hidden="true"
+                        className={cn(
+                          'size-3.5 shrink-0 transition-transform',
+                          isOpen && 'rotate-90',
+                        )}
+                      />
+                      <span className="truncate">{section.group}</span>
+                      <span className="tabular-nums">{section.items.length}</span>
+                      {group?.note ? (
+                        <span className="min-w-0 truncate font-normal">{group.note}</span>
+                      ) : null}
+                    </button>
+                  ) : (
+                    <div
+                      aria-hidden="true"
+                      className="flex h-[26px] items-center gap-2 bg-muted px-2.5 text-label font-semibold text-muted-foreground"
+                    >
+                      <span>{section.group}</span>
+                      {group?.note ? (
+                        <span className="min-w-0 truncate font-normal">{group.note}</span>
+                      ) : null}
+                    </div>
+                  )
+                ) : null}
+                {isOpen
+                  ? section.items.map((item) => (
+                      <PickerRow
+                        focusable={item.value === focusValue}
+                        item={item}
+                        key={item.value}
+                        onKeyDown={rowKeys(order.get(item) ?? 0, item)}
+                        onPick={() => pick(item.value)}
+                        selected={item.value === props.value}
+                      />
+                    ))
+                  : null}
+              </div>
+            );
+          })}
         </div>
       ) : (
         <p
@@ -380,6 +441,49 @@ function TableGroup({
   );
 }
 
+type PickerItem = z.infer<typeof pickerItem>;
+type PickerColumn = z.infer<typeof pickerColumn>;
+type PickerTrackKind = 'wide' | 'narrow' | 'medium';
+
+const WRAPPING_COLUMN_IDS = new Set([
+  'address',
+  'host',
+  'hostname',
+  'endpoint',
+  'url',
+  'path',
+  'description',
+  'summary',
+  'notes',
+]);
+
+function classifyTableColumn(column: PickerColumn, items: readonly PickerItem[]): PickerTrackKind {
+  if (WRAPPING_COLUMN_IDS.has(column.id.toLowerCase())) return 'wide';
+  let maxLen = 0;
+  let hasSpaces = false;
+  for (const item of items) {
+    const raw = item.cells?.[column.id]?.trim() ?? '';
+    if (raw.length > maxLen) maxLen = raw.length;
+    if (raw.includes(' ')) hasSpaces = true;
+  }
+  if (maxLen > 24 || (hasSpaces && maxLen > 16)) return 'wide';
+  if (maxLen <= 8) return 'narrow';
+  return 'medium';
+}
+
+function narrowTrackRem(column: PickerColumn, items: readonly PickerItem[]): number {
+  let maxChars = column.title.length;
+  for (const item of items) {
+    const len = (item.cells?.[column.id]?.trim() ?? '').length;
+    if (len > maxChars) maxChars = len;
+  }
+  return Math.min(6.25, Math.max(4.25, Math.round((maxChars * 0.4 + 1.35) * 20) / 20));
+}
+
+function actionTrackRem(label: string): number {
+  return Math.min(7, Math.max(4.75, Math.round((label.length * 0.48 + 1.85) * 20) / 20));
+}
+
 function PickerTable({
   props,
   labelId,
@@ -399,13 +503,39 @@ function PickerTable({
   });
   const columns = useMemo(() => props.columns ?? [], [props.columns]);
   const facetColumns = useMemo(() => columns.filter((column) => column.filter), [columns]);
+  const columnKinds = useMemo(
+    () =>
+      columns.map((column) => ({
+        column,
+        kind: classifyTableColumn(column, props.items),
+      })),
+    [columns, props.items],
+  );
   const tableColumns = useMemo<ClioDataColumn[]>(
     () => [
-      { key: TITLE_COLUMN, label: t`Name`, size: 150 },
-      ...columns.map((column) => ({ key: column.id, label: column.title, size: 120 })),
+      { key: TITLE_COLUMN, label: t`Name`, size: 120 },
+      ...columnKinds.map(({ column, kind }) => ({
+        key: column.id,
+        label: column.title,
+        size: kind === 'wide' ? 180 : kind === 'narrow' ? 80 : 110,
+      })),
     ],
-    [columns],
+    [columnKinds],
   );
+  const gridTemplateColumns = useMemo(() => {
+    const tracks: string[] = [
+      'minmax(0, 1.15fr)',
+      ...columnKinds.map(({ column, kind }) => {
+        if (kind === 'wide') return 'minmax(0, 2fr)';
+        if (kind === 'narrow') return `${narrowTrackRem(column, props.items)}rem`;
+        return 'minmax(0, 1.05fr)';
+      }),
+    ];
+    if (props.rowActionLabel) {
+      tracks.push(`${actionTrackRem(props.rowActionLabel)}rem`);
+    }
+    return tracks.join(' ');
+  }, [columnKinds, props.items, props.rowActionLabel]);
   const filtering = Boolean(query.trim()) || Object.values(facets).some(Boolean);
   const filterKey = JSON.stringify([query.trim(), facets]);
   const opened = toggled.key === filterKey ? toggled.open : {};
@@ -507,21 +637,98 @@ function PickerTable({
               open={open}
               title={section.group}
             >
-              <div data-slot="picker-table">
-                <ClioDataTable
-                  columns={tableColumns}
-                  label={section.group ?? props.label}
-                  onInlineSortChange={setSort}
-                  onRowClick={(_row, { index }) => {
-                    const item = section.items[index];
-                    if (item) pick(item.value);
-                  }}
-                  rows={rows}
-                  inlineSort={sort}
-                  selectedRows={selected >= 0 ? new Set([selected]) : new Set()}
-                  showLabel={false}
-                  showToolbar={false}
-                />
+              <div className="min-w-0" data-slot="picker-table">
+                {props.rowActionLabel ? (
+                  <div className="min-w-0 overflow-x-auto rounded-lg border border-border bg-background">
+                    <table className="block w-full min-w-[30rem] text-left text-sm">
+                      <thead className="block">
+                        <tr
+                          className="grid items-center border-b border-border bg-muted/40 text-xs font-medium text-muted-foreground"
+                          style={{ gridTemplateColumns }}
+                        >
+                          <th className="min-w-0 py-2 pr-2 pl-3 font-medium">
+                            <span className="block truncate">{t`Name`}</span>
+                          </th>
+                          {columnKinds.map(({ column }) => (
+                            <th className="min-w-0 px-2 py-2 font-medium" key={column.id}>
+                              <span className="block truncate">{column.title}</span>
+                            </th>
+                          ))}
+                          <th className="min-w-0 py-2 pr-3 pl-1.5 text-right font-medium">
+                            <span className="sr-only">{t`Action`}</span>
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="block divide-y divide-border/70">
+                        {section.items.map((item) => {
+                          const isSelected = item.value === props.value;
+                          return (
+                            <tr
+                              className={cn(
+                                'grid cursor-pointer items-center hover:bg-hover/60',
+                                isSelected && 'bg-accent/50',
+                              )}
+                              key={item.value}
+                              onClick={() => pick(item.value)}
+                              style={{ gridTemplateColumns }}
+                            >
+                              <td className="min-w-0 py-2 pr-2 pl-3 font-medium text-foreground">
+                                <span className="block truncate">{item.title}</span>
+                              </td>
+                              {columnKinds.map(({ column, kind }) => {
+                                const text = item.cells?.[column.id] ?? '—';
+                                return (
+                                  <td
+                                    className={cn(
+                                      'min-w-0 px-2 py-2 text-muted-foreground',
+                                      kind === 'wide' && 'break-words [overflow-wrap:anywhere]',
+                                    )}
+                                    key={column.id}
+                                  >
+                                    {kind === 'wide' ? (
+                                      text
+                                    ) : (
+                                      <span className="block truncate">{text}</span>
+                                    )}
+                                  </td>
+                                );
+                              })}
+                              <td className="min-w-0 py-2 pr-3 pl-1.5 text-right">
+                                <Button
+                                  className="cursor-pointer whitespace-nowrap"
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    pick(item.value);
+                                  }}
+                                  size="xs"
+                                  type="button"
+                                  variant="outline"
+                                >
+                                  {props.rowActionLabel}
+                                </Button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <ClioDataTable
+                    columns={tableColumns}
+                    label={section.group ?? props.label}
+                    onInlineSortChange={setSort}
+                    onRowClick={(_row, { index }) => {
+                      const item = section.items[index];
+                      if (item) pick(item.value);
+                    }}
+                    rows={rows}
+                    inlineSort={sort}
+                    selectedRows={selected >= 0 ? new Set([selected]) : new Set()}
+                    showLabel={false}
+                    showToolbar={false}
+                  />
+                )}
               </div>
             </TableGroup>
           );
@@ -559,7 +766,7 @@ function PickerSelect({
       <SelectTrigger
         aria-invalid={props.error ? true : undefined}
         aria-labelledby={labelId}
-        className="w-full min-w-0"
+        className="w-full min-w-0 cursor-pointer hover:bg-hover/40"
       >
         <SelectValue
           placeholder={
@@ -572,9 +779,13 @@ function PickerSelect({
           <SelectGroup key={section.group ?? `-${sectionIndex}`}>
             {section.group ? <SelectLabel>{section.group}</SelectLabel> : null}
             {section.items.map((item) => (
-              <SelectItem key={item.value} value={item.value}>
+              <SelectItem
+                description={item.subtitle}
+                key={item.value}
+                meta={item.meta}
+                value={item.value}
+              >
                 {item.title}
-                {item.meta ? <span className="ml-2 text-muted-foreground">{item.meta}</span> : null}
               </SelectItem>
             ))}
           </SelectGroup>
@@ -598,10 +809,19 @@ export function ClioPicker({
     if (onPick) void fireRawAction(context, onPick, { value });
   };
   return (
-    <div className="grid min-w-0 gap-1.5" data-slot="picker">
-      <span className="text-sm leading-snug font-medium text-foreground" id={labelId}>
-        {props.label}
-      </span>
+    <div
+      className="grid min-w-0 gap-1.5"
+      data-slot="picker"
+      style={typeof props.weight === 'number' ? { flex: props.weight, minWidth: 0 } : undefined}
+    >
+      <div className="grid min-w-0 gap-0.5">
+        <span className="text-sm leading-snug font-medium text-foreground" id={labelId}>
+          {props.label}
+        </span>
+        {props.help ? (
+          <p className="text-xs leading-snug text-pretty text-muted-foreground">{props.help}</p>
+        ) : null}
+      </div>
       {props.variant === 'select' ? (
         <PickerSelect labelId={labelId} pick={pick} props={props} />
       ) : props.variant === 'table' ? (
@@ -614,7 +834,12 @@ export function ClioPicker({
           {props.error}
         </p>
       ) : props.hint ? (
-        <p className="text-sm text-pretty text-muted-foreground">{props.hint}</p>
+        <p className="text-xs text-pretty text-muted-foreground">{props.hint}</p>
+      ) : null}
+      {props.hiddenNote ? (
+        <p className="text-xs text-pretty text-muted-foreground" data-slot="picker-hidden-note">
+          {props.hiddenNote}
+        </p>
       ) : null}
     </div>
   );

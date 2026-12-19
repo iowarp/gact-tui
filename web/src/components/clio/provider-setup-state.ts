@@ -41,6 +41,9 @@ function serverAddress(endpoint: string | undefined): string | undefined {
 
 /** The one plain sentence a not-ready provider shows: its reason, or what to do. */
 export function providerSetupSentence(group: ProviderGroup, flow: ProviderActionFlow): string {
+  if (group.health === 'checking') {
+    return t`Checking ${ph({ name: group.name })}…`;
+  }
   if (group.setupNeed === 'start') {
     const address = serverAddress(group.endpoint);
     return address
@@ -100,6 +103,16 @@ export function providerActionError(
   actions: ProviderActions,
   group: ProviderStanding,
 ): string | undefined {
+  if (
+    actions.stage === 'checking' ||
+    actions.stage === 'logging-in' ||
+    actions.stage === 'loading-models' ||
+    actions.stage === 'sign-in-opening' ||
+    actions.stage === 'sign-in-waiting' ||
+    actions.stage?.startsWith('verifying:')
+  ) {
+    return undefined;
+  }
   const providerLabel = group.name;
   const handshakeResult = actions.handshakeResult;
   const rejected =

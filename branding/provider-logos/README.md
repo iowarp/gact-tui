@@ -5,8 +5,9 @@ linked by https://developers.google.com/workspace/drive/api/guides/branding
 (2026 product mark, 128 px). `globus-light.png` and `globus-dark.png` are the
 unaltered horizontal blue/white artwork from the official Globus logo pack:
 https://marketing.globuscs.info/production/strapi/uploads/Globus_Logo_88c8b619be.zip
-They identify the integrated service, with preserved aspect ratio and a display
-width of at least 54 px. Brand guidance: https://www.globus.org/legal/logo-usage-policy.
+`globus-mark-light.png` and `globus-mark-dark.png` isolate the Globus cloud-"g"
+emblem without the wordmark so every provider mark fits a uniform square slot.
+Brand guidance: https://www.globus.org/legal/logo-usage-policy.
 
 `github-black.svg` and `github-white.svg` are the unaltered Invertocat artwork
 from https://brand.github.com/GitHub_Logos.zip, used to identify the GitHub
@@ -21,7 +22,9 @@ National Data Platform artwork used by its official navigation and footer,
 retrieved on 2026-10-18 from:
 https://nationaldataplatform.org/wagtail/media/original_images/National_Data_Platform_horiz_stacked.png
 and https://nationaldataplatform.org/wagtail/media/original_images/National_Data_Platform_horiz_stacked_wt.png.
-They identify the NDP integration and retain the original colors and aspect ratio.
+`ndp-mark-light.png` and `ndp-mark-dark.png` crop only the suspension-bridge
+emblem (columns 0–165) centered on a 166 × 166 transparent square canvas with
+no wordmark text, retaining the original colors and proportions.
 
 `gmail.svg` and `outlook.svg` are the simplified Gmail and Outlook marks shown
 on message drafts, moved out of the component so that interface code carries

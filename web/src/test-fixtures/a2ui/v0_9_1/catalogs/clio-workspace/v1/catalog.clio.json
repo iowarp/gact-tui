@@ -195,11 +195,17 @@
     "clio.diff.v1": {
       "kernel": "clio.diff.v1"
     },
+    "clio.fact-groups.v1": {
+      "kernel": "clio.fact-groups.v1"
+    },
     "clio.layered-map.v1": {
       "kernel": "clio.layered-map.v1"
     },
     "clio.map.v1": {
       "kernel": "clio.map.v1"
+    },
+    "clio.markdown.v1": {
+      "kernel": "clio.markdown.v1"
     },
     "clio.mcp-app.v1": {
       "kernel": "clio.mcp-app.v1"
@@ -236,6 +242,9 @@
     },
     "clio.status.v1": {
       "kernel": "clio.status.v1"
+    },
+    "clio.step-list.v1": {
+      "kernel": "clio.step-list.v1"
     },
     "clio.steps.v1": {
       "kernel": "clio.steps.v1"
