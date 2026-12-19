@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { SegmentedControl } from './primitives/segmented-control';
 import { sourceAccessRows, type SourceAccess } from './source-access';
+import { SourceProviderLogo } from './source-provider-logo';
 import { t } from '@lingui/core/macro';
 
 /** The spec's mono provider glyphs (`#folder`, `#kterm`, `#github`, `#gdrive`, `#cloud`, `#obsidian`, `#db`). */
@@ -325,7 +326,12 @@ export function ProviderSwitch({
           options={options.map((option) => ({
             value: option.id,
             label: option.name,
-            icon: <SourceProviderGlyph provider={option.id} />,
+            icon:
+              option.id === 'upload' ? (
+                <SourceProviderGlyph provider="upload" />
+              ) : (
+                <SourceProviderLogo provider={option.id} size="icon" />
+              ),
           }))}
         />
         <span className="line-clamp-2 min-w-0 text-menu leading-[1.3] text-foreground">

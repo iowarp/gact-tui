@@ -25,7 +25,7 @@ import {
   type BrowserLiveConnection,
   type MarksReport,
 } from './browser-live-socket';
-import { browserPagesKey } from './use-browser-pages';
+import { browserPagesKey, useBrowserPages } from './use-browser-pages';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 
@@ -58,7 +58,9 @@ function accentColor(): string {
  * The Browser surface: one page the person and the agent share, live, in the one frame row
  * (`BrowserFrame`). Back, forward, reload and the address act on the page; Reload's place
  * shows the load, and the row's facts say when the agent is acting, when this window only
- * views it and when Chromium's sandbox is off. Below the row, notices say when the
+ * views it and when Chromium's sandbox is off. A page the server presents as an app
+ * (content opened for the person) draws its label in place of the address; Show the
+ * address in its … menu asks the server for the full row. Below the row, notices say when the
  * page was refused a site (with a control to allow it for this conversation), and when it
  * shows a certificate warning (with a control to trust that certificate).
  */
@@ -153,6 +155,16 @@ export function BrowserSurface({
     }
   };
 
+  // The server switches the page and every viewer's state follows; nothing is drawn ahead.
+  const showAddress = () =>
+    void repository.showBrowserAddress(sessionId, pageId).catch((reason: unknown) => {
+      setNotice(reason instanceof Error ? reason.message : String(reason));
+    });
+
+  // Until the live view's first state, the page list says how the page is drawn, so an
+  // app's tab does not open on an empty address row.
+  const listed = useBrowserPages(sessionId).data?.find((entry) => entry.id === pageId);
+  const presentation = state?.presentation ?? listed?.presentation ?? 'browser';
   const blocked = state?.navigation_blocked ?? null;
   const blockedHost = blocked?.host ?? '';
   const page = { id: pageId, url: state?.url ?? '', title: state?.title || label };
@@ -180,8 +192,14 @@ export function BrowserSurface({
             ) : null}
           </>
         }
-        label={label}
+        label={
+          presentation === 'app'
+            ? state?.label || state?.title || listed?.label || listed?.title || label
+            : label
+        }
         loading={Boolean(state?.loading)}
+        onShowAddress={interactive ? showAddress : undefined}
+        presentation={presentation}
         navigation={
           interactive
             ? {

@@ -162,6 +162,10 @@
         "destructive": {
           "type": "boolean"
         },
+        "icon": {
+          "description": "Icon name for icon-style row actions.",
+          "type": "string"
+        },
         "id": {
           "maxLength": 128,
           "minLength": 1,
@@ -170,6 +174,10 @@
         "label": {
           "maxLength": 120,
           "minLength": 1,
+          "type": "string"
+        },
+        "tooltip": {
+          "description": "Hover tooltip for icon-style row actions.",
           "type": "string"
         }
       },
@@ -477,12 +485,80 @@
         "title": {
           "minLength": 1,
           "type": "string"
+        },
+        "tooltip": {
+          "type": "string"
         }
       },
       "required": [
         "id",
         "title",
         "child"
+      ],
+      "type": "object"
+    },
+    "FactGroup": {
+      "additionalProperties": false,
+      "properties": {
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/FactItem"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "technical": {
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "facts"
+      ],
+      "type": "object"
+    },
+    "FactItem": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "sourceTone": {
+          "enum": [
+            "neutral",
+            "positive",
+            "warning",
+            "muted"
+          ],
+          "type": "string"
+        },
+        "technical": {
+          "type": "string"
+        },
+        "unknown": {
+          "type": "boolean"
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "label"
       ],
       "type": "object"
     },
@@ -1362,7 +1438,7 @@
           "not": {
             "pattern": "\\s"
           },
-          "pattern": "^(artifact://artifact_[A-Za-z0-9_-]+|artifact://[A-Za-z0-9_-]+/[^@\\s?#]+@latest|study://[A-Za-z0-9_-]+/(measurements|entries|records/[A-Za-z0-9_.-]+))$",
+          "pattern": "^(artifact://artifact_[A-Za-z0-9_-]+|artifact://[A-Za-z0-9_-]+/[^@\\s?#]+@latest|study://[A-Za-z0-9_-]+/(measurements|entries|checks|records/[A-Za-z0-9_.-]+))$",
           "type": "string"
         },
         "editable": {
@@ -2102,6 +2178,27 @@
       ],
       "type": "object"
     },
+    "RasterOverlay": {
+      "additionalProperties": false,
+      "properties": {
+        "opacity": {
+          "description": "Overlay opacity from 0 to 1; default 0.5.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "variable": {
+          "description": "An integer variable of the same NetCDF or zipped Zarr store, on the same grid; 0 and missing cells stay clear, each other value gets a category colour.",
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "variable"
+      ],
+      "type": "object"
+    },
     "SelectionState": {
       "additionalProperties": false,
       "description": "The value at a bound selection path (/selection/<key>): the selected values of one data field. source is the id of the component that made the selection.",
@@ -2133,14 +2230,173 @@
       ],
       "type": "object"
     },
+    "StepListItem": {
+      "additionalProperties": false,
+      "properties": {
+        "detail": {
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "prompt": {
+          "$ref": "#/$defs/StepPrompt"
+        },
+        "state": {
+          "enum": [
+            "pending",
+            "running",
+            "waiting",
+            "done",
+            "error",
+            "skipped"
+          ],
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "state"
+      ],
+      "type": "object"
+    },
+    "StepListStop": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/Action"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "label": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "type": "object"
+    },
+    "StepPrompt": {
+      "additionalProperties": false,
+      "properties": {
+        "actions": {
+          "items": {
+            "$ref": "#/$defs/StepPromptAction"
+          },
+          "maxItems": 6,
+          "type": "array"
+        },
+        "body": {
+          "type": "string"
+        },
+        "input": {
+          "$ref": "#/$defs/StepPromptInput"
+        },
+        "note": {
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "verbatim": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "type": "object"
+    },
+    "StepPromptAction": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/Action"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "external": {
+          "type": "boolean"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "label": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "tone": {
+          "enum": [
+            "primary",
+            "default",
+            "destructive"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "action"
+      ],
+      "type": "object"
+    },
+    "StepPromptInput": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/Action"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "obscured": {
+          "type": "boolean"
+        },
+        "placeholder": {
+          "type": "string"
+        },
+        "submitLabel": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "value": {
+          "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicString"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "type": "object"
+    },
     "TabDefinition": {
       "additionalProperties": false,
       "properties": {
         "child": {
           "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/ComponentId"
         },
+        "icon": {
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
         "title": {
           "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicString"
+        },
+        "tooltip": {
+          "type": "string"
         }
       },
       "required": [
@@ -2349,10 +2605,16 @@
           "$ref": "#/components/clio.diff.v1"
         },
         {
+          "$ref": "#/components/clio.fact-groups.v1"
+        },
+        {
           "$ref": "#/components/clio.layered-map.v1"
         },
         {
           "$ref": "#/components/clio.map.v1"
+        },
+        {
+          "$ref": "#/components/clio.markdown.v1"
         },
         {
           "$ref": "#/components/clio.mcp-app.v1"
@@ -2389,6 +2651,9 @@
         },
         {
           "$ref": "#/components/clio.status.v1"
+        },
+        {
+          "$ref": "#/components/clio.step-list.v1"
         },
         {
           "$ref": "#/components/clio.steps.v1"
@@ -2497,6 +2762,16 @@
             "component": {
               "const": "Button"
             },
+            "tone": {
+              "enum": [
+                "default",
+                "destructive"
+              ],
+              "type": "string"
+            },
+            "tooltip": {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicString"
+            },
             "variant": {
               "enum": [
                 "default",
@@ -2514,7 +2789,7 @@
           "type": "object"
         }
       ],
-      "description": "A clickable control wrapping one child, firing an action.",
+      "description": "A clickable control wrapping one child (use Icon with accessibility.label or tooltip for an icon-only square button), firing an action.",
       "type": "object",
       "unevaluatedProperties": false
     },
@@ -2614,6 +2889,10 @@
             },
             "filterable": {
               "type": "boolean"
+            },
+            "help": {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicString",
+              "description": "One line of explanation under the label."
             },
             "label": {
               "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicString"
@@ -3116,10 +3395,14 @@
           "properties": {
             "activeTab": {
               "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicString",
-              "description": "Exactly a tabs[].child id, optionally bound to a data-model path. For tabs=[{title:'Lifecycle',child:'lifecycleFrame'}], use 'lifecycleFrame', not a nested diagram id or the title. Bind it for agent-driven tab review and shared dashboard navigation."
+              "description": "A tabs[].id or tabs[].child id, optionally bound to a data-model path. For tabs=[{title:'Lifecycle',child:'lifecycleFrame'}], use 'lifecycleFrame' (or its id), not a nested diagram id or the title. Bind it for agent-driven tab review and shared dashboard navigation."
             },
             "component": {
               "const": "Tabs"
+            },
+            "onTabChange": {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/Action",
+              "description": "Fired when the person switches tabs, with {tab, value} merged into context."
             },
             "tabs": {
               "items": {
@@ -3200,7 +3483,14 @@
               "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicBoolean",
               "description": "Whether the field can be edited; shaded when false. Bind it, or compute it, to switch a field on with another choice."
             },
+            "help": {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicString",
+              "description": "One line of explanation under the label."
+            },
             "label": {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicString"
+            },
+            "placeholder": {
               "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicString"
             },
             "value": {
@@ -3473,11 +3763,11 @@
               "$ref": "#/$defs/DataQuery"
             },
             "dataUri": {
-              "description": "A workspace file path or artifact:// reference; CLIO registers a path as an artifact before validation. Or a live source the view follows: a named artifact at its latest version, artifact://<workspace>/<name>@latest, which updates when a new version of that file is recorded; or a study source, study://<study>/measurements, study://<study>/entries or study://<study>/records/<view>, which updates as the study records entries.",
+              "description": "A workspace file path or artifact:// reference; CLIO registers a path as an artifact before validation. Or a live source the view follows: a named artifact at its latest version, artifact://<workspace>/<name>@latest, which updates when a new version of that file is recorded; or a study source, study://<study>/measurements, study://<study>/entries, study://<study>/checks or study://<study>/records/<view>, which updates as the study records entries.",
               "not": {
                 "pattern": "\\s"
               },
-              "pattern": "^(artifact://artifact_[A-Za-z0-9_-]+|artifact://[A-Za-z0-9_-]+/[^@\\s?#]+@latest|study://[A-Za-z0-9_-]+/(measurements|entries|records/[A-Za-z0-9_.-]+))$",
+              "pattern": "^(artifact://artifact_[A-Za-z0-9_-]+|artifact://[A-Za-z0-9_-]+/[^@\\s?#]+@latest|study://[A-Za-z0-9_-]+/(measurements|entries|checks|records/[A-Za-z0-9_.-]+))$",
               "type": "string"
             },
             "entityField": {
@@ -3861,6 +4151,14 @@
               "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/Action",
               "description": "Fired on a pick. Its context is the action's context, then the row's context, then {row, column, value}."
             },
+            "rowActionsStyle": {
+              "description": "How row actions render: 'menu' shows an overflow dropdown (default); 'icons' renders each action as a square icon button with a tooltip.",
+              "enum": [
+                "menu",
+                "icons"
+              ],
+              "type": "string"
+            },
             "rowMenu": {
               "description": "Entries on every row's menu.",
               "items": {
@@ -4107,11 +4405,11 @@
               "$ref": "#/$defs/DataQuery"
             },
             "dataUri": {
-              "description": "A workspace file path or artifact:// reference; CLIO registers a path as an artifact before validation. Or a live source the view follows: a named artifact at its latest version, artifact://<workspace>/<name>@latest, which updates when a new version of that file is recorded; or a study source, study://<study>/measurements, study://<study>/entries or study://<study>/records/<view>, which updates as the study records entries.",
+              "description": "A workspace file path or artifact:// reference; CLIO registers a path as an artifact before validation. Or a live source the view follows: a named artifact at its latest version, artifact://<workspace>/<name>@latest, which updates when a new version of that file is recorded; or a study source, study://<study>/measurements, study://<study>/entries, study://<study>/checks or study://<study>/records/<view>, which updates as the study records entries.",
               "not": {
                 "pattern": "\\s"
               },
-              "pattern": "^(artifact://artifact_[A-Za-z0-9_-]+|artifact://[A-Za-z0-9_-]+/[^@\\s?#]+@latest|study://[A-Za-z0-9_-]+/(measurements|entries|records/[A-Za-z0-9_.-]+))$",
+              "pattern": "^(artifact://artifact_[A-Za-z0-9_-]+|artifact://[A-Za-z0-9_-]+/[^@\\s?#]+@latest|study://[A-Za-z0-9_-]+/(measurements|entries|checks|records/[A-Za-z0-9_.-]+))$",
               "type": "string"
             },
             "pageSize": {
@@ -4220,6 +4518,31 @@
               "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DataBinding",
               "description": "The id of the tab shown."
             },
+            "alert": {
+              "description": "Uses alertdialog semantics for destructive confirmations.",
+              "type": "boolean"
+            },
+            "back": {
+              "additionalProperties": false,
+              "description": "Secondary navigation button at the footer's start.",
+              "properties": {
+                "action": {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/Action"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "label": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "action"
+              ],
+              "type": "object"
+            },
             "cancel": {
               "additionalProperties": false,
               "description": "With an action it fires the action; without, it closes the dialog and fires onClose.",
@@ -4275,9 +4598,17 @@
             "description": {
               "type": "string"
             },
+            "footerNote": {
+              "description": "Quiet inline guidance line shown in the footer.",
+              "type": "string"
+            },
             "onClose": {
               "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/Action",
               "description": "Fired when the person closes the dialog: Escape, the close button, or a cancel without an action."
+            },
+            "onTabChange": {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/Action",
+              "description": "Fired when the person switches tabs, with {tab, value} merged into context."
             },
             "open": {
               "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DataBinding",
@@ -4328,8 +4659,14 @@
                     "enabled": {
                       "type": "boolean"
                     },
+                    "icon": {
+                      "type": "string"
+                    },
                     "label": {
                       "minLength": 1,
+                      "type": "string"
+                    },
+                    "tooltip": {
                       "type": "string"
                     }
                   },
@@ -4367,7 +4704,7 @@
               "items": {
                 "$ref": "#/$defs/DialogTab"
               },
-              "maxItems": 6,
+              "maxItems": 8,
               "minItems": 1,
               "type": "array"
             },
@@ -4493,6 +4830,48 @@
         }
       ],
       "description": "A unified diff for one path, inline or from a referenced file.",
+      "type": "object",
+      "unevaluatedProperties": false
+    },
+    "clio.fact-groups.v1": {
+      "allOf": [
+        {
+          "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "$ref": "#/$defs/CatalogComponentCommon"
+        },
+        {
+          "properties": {
+            "component": {
+              "const": "clio.fact-groups.v1"
+            },
+            "empty": {
+              "type": "string"
+            },
+            "groups": {
+              "items": {
+                "$ref": "#/$defs/FactGroup"
+              },
+              "maxItems": 24,
+              "type": "array"
+            },
+            "meta": {
+              "type": "string"
+            },
+            "unknownLabel": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "component",
+            "groups"
+          ],
+          "type": "object"
+        }
+      ],
+      "description": "Grouped plain-language facts with secondary technical terms, provenance badges, and explicit unmeasured gaps.",
       "type": "object",
       "unevaluatedProperties": false
     },
@@ -4631,11 +5010,11 @@
               "$ref": "#/$defs/DataQuery"
             },
             "dataUri": {
-              "description": "A workspace file path or artifact:// reference; CLIO registers a path as an artifact before validation. Or a live source the view follows: a named artifact at its latest version, artifact://<workspace>/<name>@latest, which updates when a new version of that file is recorded; or a study source, study://<study>/measurements, study://<study>/entries or study://<study>/records/<view>, which updates as the study records entries. Requires latitudeField/longitudeField/labelField; a referenced dataset is bounded by dataQuery/limit, not the inline point cap.",
+              "description": "A workspace file path or artifact:// reference; CLIO registers a path as an artifact before validation. Or a live source the view follows: a named artifact at its latest version, artifact://<workspace>/<name>@latest, which updates when a new version of that file is recorded; or a study source, study://<study>/measurements, study://<study>/entries, study://<study>/checks or study://<study>/records/<view>, which updates as the study records entries. Requires latitudeField/longitudeField/labelField; a referenced dataset is bounded by dataQuery/limit, not the inline point cap.",
               "not": {
                 "pattern": "\\s"
               },
-              "pattern": "^(artifact://artifact_[A-Za-z0-9_-]+|artifact://[A-Za-z0-9_-]+/[^@\\s?#]+@latest|study://[A-Za-z0-9_-]+/(measurements|entries|records/[A-Za-z0-9_.-]+))$",
+              "pattern": "^(artifact://artifact_[A-Za-z0-9_-]+|artifact://[A-Za-z0-9_-]+/[^@\\s?#]+@latest|study://[A-Za-z0-9_-]+/(measurements|entries|checks|records/[A-Za-z0-9_.-]+))$",
               "type": "string"
             },
             "detailField": {
@@ -4833,6 +5212,80 @@
         }
       ],
       "description": "Interactive points, ordered trajectories, or GeoJSON geometry on a flat (2D) map. Interactive 3D globes come from a plugin (such as Geo), which offer_plugin's search finds.",
+      "type": "object",
+      "unevaluatedProperties": false
+    },
+    "clio.markdown.v1": {
+      "allOf": [
+        {
+          "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "$ref": "#/$defs/CatalogComponentCommon"
+        },
+        {
+          "properties": {
+            "component": {
+              "const": "clio.markdown.v1"
+            },
+            "dataUri": {
+              "description": "A workspace file path or artifact:// reference; CLIO registers a path as an artifact before validation. Its file content is the Markdown document.",
+              "not": {
+                "pattern": "\\s"
+              },
+              "pattern": "^artifact://artifact_[A-Za-z0-9_-]+$",
+              "type": "string"
+            },
+            "empty": {
+              "type": "string"
+            },
+            "markdown": {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicString",
+              "description": "Inline Markdown text; use dataUri instead for a referenced file."
+            },
+            "meta": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            },
+            "title": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "component"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Exactly one of markdown or dataUri is required.",
+          "oneOf": [
+            {
+              "not": {
+                "required": [
+                  "dataUri"
+                ]
+              },
+              "required": [
+                "markdown"
+              ]
+            },
+            {
+              "not": {
+                "required": [
+                  "markdown"
+                ]
+              },
+              "required": [
+                "dataUri"
+              ]
+            }
+          ]
+        }
+      ],
+      "description": "A read-only Markdown document, inline or from a referenced artifact.",
       "type": "object",
       "unevaluatedProperties": false
     },
@@ -5589,6 +6042,14 @@
               "maxItems": 8,
               "type": "array"
             },
+            "help": {
+              "description": "One line of explanation under the label.",
+              "type": "string"
+            },
+            "hiddenNote": {
+              "description": "Note explaining items filtered out or hidden by default.",
+              "type": "string"
+            },
             "hint": {
               "type": "string"
             },
@@ -5611,6 +6072,11 @@
             "onPick": {
               "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/Action",
               "description": "Fired on a pick, with {value} merged into its context."
+            },
+            "rowActionLabel": {
+              "description": "Trailing action button label shown on each row.",
+              "minLength": 1,
+              "type": "string"
             },
             "search": {
               "description": "A search box's placeholder; no search box when absent.",
@@ -5719,7 +6185,7 @@
               "not": {
                 "pattern": "\\s"
               },
-              "pattern": "^(artifact://artifact_[A-Za-z0-9_-]+|artifact://[A-Za-z0-9_-]+/[^@\\s?#]+@latest|study://[A-Za-z0-9_-]+/(measurements|entries|records/[A-Za-z0-9_.-]+))$",
+              "pattern": "^(artifact://artifact_[A-Za-z0-9_-]+|artifact://[A-Za-z0-9_-]+/[^@\\s?#]+@latest|study://[A-Za-z0-9_-]+/(measurements|entries|checks|records/[A-Za-z0-9_.-]+))$",
               "type": "string"
             },
             "excluded": {
@@ -5897,6 +6363,9 @@
               "maximum": 2000,
               "minimum": 160,
               "type": "integer"
+            },
+            "overlay": {
+              "$ref": "#/$defs/RasterOverlay"
             },
             "rasterUri": {
               "oneOf": [
@@ -6149,6 +6618,58 @@
         }
       ],
       "description": "A single labeled state, e.g. a running step.",
+      "type": "object",
+      "unevaluatedProperties": false
+    },
+    "clio.step-list.v1": {
+      "allOf": [
+        {
+          "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "$ref": "#/$defs/CatalogComponentCommon"
+        },
+        {
+          "properties": {
+            "component": {
+              "const": "clio.step-list.v1"
+            },
+            "numbered": {
+              "type": "boolean"
+            },
+            "status": {
+              "enum": [
+                "running",
+                "waiting",
+                "done",
+                "error",
+                "stopped"
+              ],
+              "type": "string"
+            },
+            "steps": {
+              "items": {
+                "$ref": "#/$defs/StepListItem"
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "type": "array"
+            },
+            "stop": {
+              "$ref": "#/$defs/StepListStop"
+            },
+            "title": {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicString"
+            }
+          },
+          "required": [
+            "component",
+            "steps"
+          ],
+          "type": "object"
+        }
+      ],
+      "description": "Ordered numbered steps for a live check or connection run, with optional inline verification prompts and a header Stop control.",
       "type": "object",
       "unevaluatedProperties": false
     },

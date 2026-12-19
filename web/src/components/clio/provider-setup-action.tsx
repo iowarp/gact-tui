@@ -81,8 +81,17 @@ export function ProviderSetupAction({
           onComplete={() => actions.completeAuthentication.mutate()}
           onLaunchError={actions.setAuthLaunchError}
           onPasteChange={actions.setAuthPaste}
+          onStartOver={(options) => {
+            actions.setAuthPaste('');
+            actions.completeAuthentication.reset();
+            actions.authenticate.mutate({
+              method: actions.authFlow?.device && !actions.authFlow.browser ? 'device' : 'browser',
+              external: options?.external,
+            });
+          }}
           pollingState={actions.authStatus.data?.state}
           providerLabel={providerLabel}
+          startOverPending={actions.authenticate.isPending}
         />
       ) : busy ? null : flow === 'api_key' ? (
         <form

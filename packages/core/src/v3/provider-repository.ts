@@ -38,6 +38,15 @@ import {
   savedServerSchema,
   type SavedServer,
 } from './saved-server-domain.js';
+import {
+  authSignOutResponseSchema,
+  authSubjectListSchema,
+  authSubjectSchema,
+  type AuthCompleteInput,
+  type AuthSignOutResponse,
+  type AuthStartInput,
+  type AuthSubject,
+} from './unified-auth-domain.js';
 
 /**
  * Whole-request budget for `GET /v1/providers/lm/wait`. The server blocks
@@ -510,6 +519,115 @@ export class ProviderRepository extends ContextRepository {
       method: 'POST',
       path: `/v1/providers/servers/${encodeURIComponent(serverId)}/check`,
       decode: (value) => savedServerSchema.parse(value),
+      signal,
+    });
+  }
+
+  /** List every registered unified auth subject (models, data sources, Obsidian, MCP). */
+  public async listAuthSubjects(signal?: AbortSignal): Promise<AuthSubject[]> {
+    const result = await this.transport.request({
+      method: 'GET',
+      path: '/v1/auth/subjects',
+      decode: (value) => authSubjectListSchema.parse(value),
+      signal,
+    });
+    return result.subjects;
+  }
+
+  /** Read one unified auth subject by canonical subject_id. */
+  public authSubject(subjectId: string, signal?: AbortSignal): Promise<AuthSubject> {
+    return this.transport.request({
+      method: 'GET',
+      path: `/v1/auth/subjects/${encodeURIComponent(subjectId)}`,
+      decode: (value) => authSubjectSchema.parse(value),
+      signal,
+    });
+  }
+
+  /** Start a sign-in flow for one unified auth subject. */
+  public startAuthSubject(
+    subjectId: string,
+    input: AuthStartInput = {},
+    signal?: AbortSignal,
+  ): Promise<AuthSubject> {
+    return this.transport.request({
+      method: 'POST',
+      path: `/v1/auth/subjects/${encodeURIComponent(subjectId)}/start`,
+      body: input,
+      decode: (value) => authSubjectSchema.parse(value),
+      signal,
+    });
+  }
+
+  /** Complete a sign-in flow (paste code, callback URL, device poll, API key, or credentials). */
+  public completeAuthSubject(
+    subjectId: string,
+    input: AuthCompleteInput,
+    signal?: AbortSignal,
+  ): Promise<AuthSubject> {
+    return this.transport.request({
+      method: 'POST',
+      path: `/v1/auth/subjects/${encodeURIComponent(subjectId)}/complete`,
+      body: input,
+      decode: (value) => authSubjectSchema.parse(value),
+      signal,
+    });
+  }
+
+  /** Cancel an in-progress sign-in flow for one subject. */
+  public cancelAuthSubject(
+    subjectId: string,
+    flowId?: string,
+    signal?: AbortSignal,
+  ): Promise<AuthSubject> {
+    return this.transport.request({
+      method: 'POST',
+      path: `/v1/auth/subjects/${encodeURIComponent(subjectId)}/cancel`,
+      body: flowId ? { flow_id: flowId } : {},
+      decode: (value) => authSubjectSchema.parse(value),
+      signal,
+    });
+  }
+
+  /** Trigger a post-sign-in / readiness probe for one subject. */
+  public checkAuthSubject(
+    subjectId: string,
+    options: { await_probe?: boolean; force_refresh?: boolean } = {},
+    signal?: AbortSignal,
+  ): Promise<AuthSubject> {
+    return this.transport.request({
+      method: 'POST',
+      path: `/v1/auth/subjects/${encodeURIComponent(subjectId)}/check`,
+      body: options,
+      decode: (value) => authSubjectSchema.parse(value),
+      signal,
+    });
+  }
+
+  /** Sign out a unified auth subject, deleting stored credentials and plugin grant files. */
+  public signOutAuthSubject(
+    subjectId: string,
+    signal?: AbortSignal,
+  ): Promise<AuthSignOutResponse> {
+    return this.transport.request({
+      method: 'POST',
+      path: `/v1/auth/subjects/${encodeURIComponent(subjectId)}/sign-out`,
+      body: {},
+      decode: (value) => authSignOutResponseSchema.parse(value),
+      signal,
+    });
+  }
+
+  /** Revoke a unified auth subject remotely (best-effort) and locally. */
+  public revokeAuthSubject(
+    subjectId: string,
+    signal?: AbortSignal,
+  ): Promise<AuthSignOutResponse> {
+    return this.transport.request({
+      method: 'POST',
+      path: `/v1/auth/subjects/${encodeURIComponent(subjectId)}/revoke`,
+      body: {},
+      decode: (value) => authSignOutResponseSchema.parse(value),
       signal,
     });
   }
