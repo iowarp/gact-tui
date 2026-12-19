@@ -72,6 +72,7 @@ export function AddAgentDialog({
           data-initial-focus=""
           id="add-agent-name"
           onChange={(event) => setName(event.target.value)}
+          // i18n-ignore: an example value in the field's own syntax, not words
           placeholder="ares-genesis"
           value={name}
         />
@@ -89,6 +90,7 @@ export function AddAgentDialog({
           id="add-agent-address"
           inputMode="url"
           onChange={(event) => setAddress(event.target.value)}
+          // i18n-ignore: an example value in the field's own syntax, not words
           placeholder="https://agent.example.org"
           spellCheck={false}
           value={address}

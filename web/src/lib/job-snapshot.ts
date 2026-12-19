@@ -53,6 +53,23 @@ export function jobFromResource(value: { contents: Array<{ text?: string }> }): 
 
 const optionalText = z.string().nullish().catch(null);
 const optionalCount = z.number().int().nonnegative().nullish().catch(null);
+const optionalPositiveInt = z.number().int().positive().nullish().catch(null);
+const optionalNonNegativeNumber = z.number().nonnegative().nullish().catch(null);
+
+const jobChargeSchema = z.object({
+  nodes: optionalCount,
+  exclusive: z.boolean().nullish().catch(null),
+  cores_claimed: optionalPositiveInt,
+  cores_per_node: optionalPositiveInt,
+  threads_per_node: optionalPositiveInt,
+  walltime_s: optionalNonNegativeNumber,
+  amount: optionalNonNegativeNumber,
+  unit: optionalText,
+  node_hours: optionalNonNegativeNumber,
+  billing: optionalText,
+  billing_source: optionalText,
+  summary: optionalText,
+});
 
 /** Which clock a timestamp was read from (`scheduler`, `compute_node`, or `here`). */
 const jobClockSchema = z.object({
@@ -165,29 +182,46 @@ export const jobSnapshotSchema = z.object({
    * comes before any operation exists, so it has none; `argv_sha256` binds it instead.
    */
   operation_id: z.string().min(1).nullish().catch(null),
+  parent_operation_id: optionalText,
   argv_sha256: optionalText,
   job_id: z.union([z.string(), z.number()]).nullish().catch(null),
   revision: z.number().catch(0),
   updated_at: optionalText,
   /** The job's name, when its producer gives one ("LAMMPS install"). */
   label: optionalText,
-  /** What the job does: `run`, `serve` or `install`. */
+  /** What the job does: `run`, `serve`, `check`, or `install`. */
   kind: optionalText,
   /** `jarvis` when JARVIS planned the job; `relay` when relay filled it from the spec. */
   source: optionalText,
   site: z.object({ id: z.string(), label: optionalText }).nullish().catch(null),
   scheduler: optionalText,
   phase: z.string(),
+  state: optionalText,
   outcome: optionalText,
+  exit_code: z.number().int().nullish().catch(null),
+  native_state: optionalText,
+  jarvis_state: optionalText,
   partition: optionalText,
   account: optionalText,
   qos: optionalText,
   time_limit_s: z.number().nonnegative().nullish().catch(null),
+  nodes: optionalPositiveInt,
+  cores: optionalPositiveInt,
+  exclusive: z.boolean().nullish().catch(null),
+  charge: jobChargeSchema.nullish().catch(null),
+  submitted_at: optionalText,
   started_at: optionalText,
   ended_at: optionalText,
   bound_ended_at: optionalText,
-  /** Clock provenance for `started_at`, `ended_at`, and `bound_ended_at`. */
+  duration_s: optionalNonNegativeNumber,
+  /** Clock provenance for `submitted_at`, `started_at`, `ended_at`, and `bound_ended_at`. */
   clocks: jobClocksSchema,
+  /** Remote log path recorded for this job. */
+  log: optionalText,
+  /** Whether this job is the operation's current job. */
+  current: z.boolean().nullish().catch(null),
+  /** Chronological index of this job within its parent operation. */
+  job_index: optionalCount,
   /** How the job ended, including captured stdout/stderr head and tail windows on failed runs. */
   end: jobEndSchema.nullish().catch(null),
   /** Service/job health state, message, timestamps, and the clock they were read from. */
@@ -224,6 +258,7 @@ export const jobSnapshotSchema = z.object({
     .catch(null),
 });
 
+export type JobCharge = z.infer<typeof jobChargeSchema>;
 export type JobSnapshot = z.infer<typeof jobSnapshotSchema>;
 export type JobAdvisory = JobSnapshot['advisories'][number];
 export type JobClock = z.infer<typeof jobClockSchema>;
@@ -285,7 +320,7 @@ export function withPlannedNode(job: JobSnapshot, label: string): JobSnapshot {
   const node: JobComponent = {
     id: job.operation_id || 'job',
     label,
-    nodes: 1,
+    nodes: job.nodes ?? job.charge?.nodes ?? 1,
     role: job.kind === 'install' ? 'install' : null,
     ...standInState(job),
   };
@@ -302,7 +337,7 @@ function standInState(job: JobSnapshot): Partial<JobComponent> {
     case 'ending':
       return { state: 'running', nodes_allocated: 1, nodes_running: 1 };
     case 'ended':
-      if (job.outcome === 'succeeded') return { state: 'done' };
+      if (job.outcome === 'succeeded' || job.outcome === 'needs_decision') return { state: 'done' };
       if (job.outcome === 'failed' || job.outcome === 'timed_out') return { state: 'failed' };
       return job.outcome === 'cancelled' ? { state: 'cancelled' } : {};
     default:

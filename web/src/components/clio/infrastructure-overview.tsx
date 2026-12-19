@@ -1,7 +1,8 @@
 import type { InfrastructureInventory, SavedServer } from '@clio/core/v3';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { CpuIcon, HardDriveIcon, HistoryIcon, ServerIcon } from 'lucide-react';
+import { ActivityIcon, CpuIcon, HardDriveIcon, HistoryIcon, ServerIcon } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useEffectivePolicy, useTelemetryStatus } from '@/hooks/use-policy-telemetry';
 import { useProviderGroups } from '@/hooks/use-provider-groups';
 import { useSavedServers } from '@/hooks/use-saved-servers';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -36,6 +37,7 @@ import { InfraTabActions } from './infrastructure-tab-actions';
 import { InfrastructureTopology, type MapProvider, type MapSite } from './infrastructure-topology';
 import type { ProviderGroup } from './model-picker-model';
 import { providerGroupStatus } from './model-picker-model';
+import { organizationDisplayName } from './policy-display-labels';
 import { IconButton } from './primitives/icon-button';
 import { StateView } from './primitives/state-view';
 import { ph, t } from '@lingui/core/macro';
@@ -93,6 +95,8 @@ export function InfrastructureOverview({
   const { servers } = useSavedServers();
   const { configuration, groups } = useProviderGroups();
   const { health, attention } = useHealthAttention();
+  const effectivePolicy = useEffectivePolicy();
+  const telemetryStatus = useTelemetryStatus();
   const relay = useRelayCompute();
   const facts = useComputerFacts(data.targets);
   const queryClient = useQueryClient();
@@ -224,6 +228,28 @@ export function InfrastructureOverview({
                 }
                 status={inference.status}
                 title={named(t`Inference`)}
+              />
+              <InfraRow
+                className="cursor-pointer"
+                description={named(
+                  effectivePolicy.data?.managed
+                    ? t`Managed by ${ph({ org: organizationDisplayName(effectivePolicy.data.envelope?.profile) })}`
+                    : t`Not managed`,
+                )}
+                icon={<ActivityIcon />}
+                meta={telemetryStatus.data?.otel_enabled ? t`Summary only` : t`Local only`}
+                onClick={() => navigate('/infrastructure/telemetry')}
+                primaryAction={
+                  <OpenLink label={t`Open Telemetry`} to="/infrastructure/telemetry" />
+                }
+                status={
+                  telemetryStatus.data?.last_export_error
+                    ? { tone: 'error', label: t`Send failed` }
+                    : telemetryStatus.data?.otel_enabled
+                      ? { tone: 'success', label: t`On` }
+                      : { tone: 'inactive', label: t`Off` }
+                }
+                title={named(t`Telemetry`)}
               />
               {officeTools ? <FoundationRow integration={officeTools} /> : null}
             </InfraList>

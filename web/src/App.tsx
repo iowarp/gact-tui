@@ -11,7 +11,7 @@ import {
   type Location,
 } from 'react-router-dom';
 import { useLiveLocation } from '@/lib/live-location';
-import { Skeleton } from '@/components/ui/skeleton';
+import { RingSpinner } from '@/components/clio/primitives/ring-spinner';
 import { Toaster } from '@/components/ui/sonner';
 import { useMenuAction, useNativeMenuBridge } from '@/tauri/menu-actions';
 import { openMachinesMenu } from '@/lib/clio-menu-request';
@@ -24,6 +24,7 @@ import { checkForDesktopUpdate, scheduleBackgroundUpdateCheck } from '@/tauri/de
 import { openLink } from '@/lib/open-link';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useProviderCatalogWarmup } from '@/hooks/use-provider-catalog';
+import { useSettingsBrandName } from '@/hooks/use-settings-agent-name';
 import { ClioSelectionActionToolbar } from '@/components/clio/selection-actions';
 import { UpdateRestartOverlay } from '@/components/clio/update-restart-overlay';
 import { UpdateRestartRecovery } from '@/components/clio/update-restart-recovery';
@@ -33,6 +34,7 @@ import { MemoryEventNotification } from '@/components/clio/memory-event-notifica
 import { SandboxSetupNotification } from '@/components/clio/sandbox-setup-notification';
 import { DefaultAgentsBanner } from '@/components/clio/default-agents-banner';
 import { SandboxInactiveBanner } from '@/components/clio/sandbox-inactive-banner';
+import { SecretStorePostureBanner } from '@/components/clio/secret-store-posture-notice';
 import { ConnectionAnnouncer } from '@/components/clio/connection-announcer';
 import { McpOAuthReturn } from '@/routes/mcp-oauth-return';
 import { reportProblemRoute, useReportProblemRequests } from '@/hooks/use-open-report-problem';
@@ -85,17 +87,25 @@ const InfrastructurePage = lazyRoute('infrastructure', (module) => module.Infras
 const PluginPageRoute = lazyRoute('pluginPage', (module) => module.PluginPageRoute);
 
 function RouteFallback() {
+  const label = t`Loading workspace…`;
   return (
-    <main
+    <div
+      aria-busy="true"
       aria-label={t`Loading ${ph({ name: brand.name })}`}
-      className="grid h-full min-h-0 place-items-center bg-background p-8"
+      className="flex h-full min-h-0 w-full bg-background"
+      data-slot="route-fallback-frame"
     >
-      <div className="w-full max-w-md space-y-3">
-        <Skeleton className="h-8 w-40" />
-        <Skeleton className="h-24 w-full" />
-        <p className="text-sm text-muted-foreground">{t`Loading workspace…`}</p>
+      <aside aria-hidden="true" className="hidden w-14 shrink-0 border-r bg-sidebar sm:block" />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header aria-hidden="true" className="h-14 shrink-0 border-b bg-background/90" />
+        <main className="grid min-h-0 flex-1 place-items-center p-6">
+          <div className="flex flex-col items-center gap-3 text-center" role="status">
+            <RingSpinner className="size-4" />
+            <p className="text-sm text-muted-foreground">{label}</p>
+          </div>
+        </main>
       </div>
-    </main>
+    </div>
   );
 }
 
@@ -105,6 +115,7 @@ function UnknownRouteRedirect() {
 
 function ProviderCatalogWarmup() {
   useProviderCatalogWarmup();
+  useSettingsBrandName();
   return null;
 }
 
@@ -229,6 +240,7 @@ export default function App() {
       <SandboxSetupNotification />
       <UpdateRestartRecovery />
       <div className="flex h-full min-h-0 flex-col">
+        <SecretStorePostureBanner />
         <SandboxInactiveBanner />
         <DefaultAgentsBanner />
         <div className="min-h-0 flex-1">

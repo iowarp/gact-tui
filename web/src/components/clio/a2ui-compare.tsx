@@ -261,7 +261,7 @@ export function CompareImageStage({
         <div
           aria-hidden="true"
           className={cn(
-            'pointer-events-none absolute bg-white/95 shadow-[0_0_0_1px_rgba(0,0,0,0.4)]',
+            'pointer-events-none absolute bg-media-foreground/95 shadow-[0_0_0_1px_color-mix(in_oklab,var(--media-backdrop)_40%,transparent)]',
             horizontal ? 'inset-y-0 w-0.5 -translate-x-1/2' : 'inset-x-0 h-0.5 -translate-y-1/2',
           )}
           style={horizontal ? { left: `${position}%` } : { top: `${position}%` }}

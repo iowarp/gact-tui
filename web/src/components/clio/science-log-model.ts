@@ -55,17 +55,74 @@ export interface StudyNode {
 
 const RUNNING = new Set(['running', 'queued', 'accepted', 'dispatching', 'pending', 'started']);
 
+/** Whether an experiment is marked running while its branch has no active run. */
+export function isStaleRunningExperiment(
+  entry: Pick<ScienceEntry, 'status' | 'type' | 'status_stale' | 'branch'>,
+  branches?: readonly ScienceBranch[],
+): boolean {
+  if (entry.type !== 'experiment' || !RUNNING.has(entry.status.trim())) return false;
+  if (entry.status_stale) return true;
+  if (!branches?.length) return false;
+  const branch = branches.find((b) => b.session_id === entry.branch);
+  if (!branch) return false;
+  const task = branch.task_status.trim().toLowerCase();
+  if (!task) return false;
+  return !RUNNING.has(task) && task !== 'working' && task !== 'active';
+}
+
+/** Whether an experiment has an active or recorded run that can be inspected. */
+export function hasExperimentRun(
+  entry: Pick<ScienceEntry, 'status' | 'type' | 'status_stale' | 'branch' | 'fields'>,
+  branches?: readonly ScienceBranch[],
+): boolean {
+  if (entry.type !== 'experiment') return false;
+  if (isStaleRunningExperiment(entry, branches)) return false;
+  const status = entry.status.trim().toLowerCase();
+  if (status === 'planned') return false;
+  const runId = entry.fields?.['run_id'] ?? entry.fields?.['job_id'];
+  if (typeof runId === 'string' && runId.trim()) return true;
+  const branch = branches?.find((b) => b.session_id === entry.branch);
+  if (branch?.handle?.trim()) return true;
+  return (
+    RUNNING.has(status) ||
+    status === 'done' ||
+    status === 'completed' ||
+    status === 'succeeded' ||
+    status === 'failed' ||
+    status === 'abandoned'
+  );
+}
+
+function capitalizeStatus(raw: string): string {
+  const cleaned = raw.replaceAll('_', ' ').trim();
+  return cleaned ? cleaned.charAt(0).toUpperCase() + cleaned.slice(1) : '';
+}
+
 /** An entry's status as text; hypotheses use the log's own vocabulary. */
-export function entryState(entry: Pick<ScienceEntry, 'status' | 'type'>): ScienceState {
-  const status = entry.status.trim();
-  if (status === 'supported') return { label: t`supported`, tone: 'supported' };
-  if (status === 'refuted') return { label: t`refuted`, tone: 'refuted' };
-  if (status === 'superseded') return { label: t`superseded`, tone: 'superseded' };
-  if (RUNNING.has(status)) return { label: t`running`, tone: 'running' };
-  if (status) return { label: status.replaceAll('_', ' '), tone: 'neutral' };
+export function entryState(
+  entry: Pick<ScienceEntry, 'status' | 'type' | 'status_stale' | 'branch'>,
+  branches?: readonly ScienceBranch[],
+): ScienceState {
+  if (isStaleRunningExperiment(entry, branches)) {
+    return { label: t`No active run`, tone: 'superseded' };
+  }
+  const status = entry.status.trim().toLowerCase();
+  if (status === 'supported') return { label: t`Supported`, tone: 'supported' };
+  if (status === 'refuted') return { label: t`Refuted`, tone: 'refuted' };
+  if (status === 'superseded') return { label: t`Superseded`, tone: 'superseded' };
+  if (RUNNING.has(status)) return { label: t`Running`, tone: 'running' };
+  if (status === 'open') return { label: t({ message: 'Open', context: 'status' }), tone: 'neutral' };
+  if (status === 'recorded') return { label: t`Recorded`, tone: 'neutral' };
+  if (status === 'planned') return { label: t`Planned`, tone: 'neutral' };
+  if (status === 'done') return { label: t`Done`, tone: 'supported' };
+  if (status === 'abandoned') return { label: t`Abandoned`, tone: 'superseded' };
+  if (status === 'answered') return { label: t`Answered`, tone: 'supported' };
+  if (status === 'withdrawn') return { label: t`Withdrawn`, tone: 'superseded' };
+  if (status === 'resolved') return { label: t`Resolved`, tone: 'supported' };
+  if (status) return { label: capitalizeStatus(status), tone: 'neutral' };
   if (entry.type === 'hypothesis')
-    return { label: t({ message: 'open', context: 'status' }), tone: 'neutral' };
-  return { label: entry.type === 'question' ? t`question` : t`recorded`, tone: 'neutral' };
+    return { label: t({ message: 'Open', context: 'status' }), tone: 'neutral' };
+  return { label: entry.type === 'question' ? t`Question` : t`Recorded`, tone: 'neutral' };
 }
 
 /**
@@ -75,9 +132,9 @@ export function entryState(entry: Pick<ScienceEntry, 'status' | 'type'>): Scienc
  */
 export function branchState(branch: ScienceBranch): ScienceState {
   const task = branch.task_status.trim();
-  if (RUNNING.has(task)) return { label: t`running`, tone: 'running' };
-  if (task) return { label: task.replaceAll('_', ' '), tone: 'neutral' };
-  return { label: t`no task status`, tone: 'neutral' };
+  if (RUNNING.has(task)) return { label: t`Running`, tone: 'running' };
+  if (task) return { label: capitalizeStatus(task), tone: 'neutral' };
+  return { label: t`No task status`, tone: 'neutral' };
 }
 
 /** How a branch relates to its parent, in text. */
@@ -114,22 +171,26 @@ function text(value: unknown): string {
 /** The text an entry is about: its statement, claim, method, interpretation, or first text field. */
 export function entrySummary(entry: ScienceEntry): string {
   const fields = entry.fields;
-  const key: Record<string, string> = {
-    question: 'statement',
-    hypothesis: 'claim',
-    experiment: 'method',
-    observation: 'result',
-    evidence: 'interpretation',
-    reframe: 'rationale',
-    conflict: 'description',
-    view: 'title',
+  const preferredKeys: Record<string, readonly string[]> = {
+    question: ['statement', 'question', 'ask', 'claim', 'summary', 'title'],
+    hypothesis: ['claim', 'summary', 'title'],
+    experiment: ['title', 'method', 'summary'],
+    observation: ['result', 'summary', 'finding', 'claim'],
+    evidence: ['interpretation', 'summary', 'result'],
+    reframe: ['rationale', 'summary', 'reason'],
+    conflict: ['description', 'summary', 'details'],
+    view: ['title', 'purpose'],
   };
-  const preferred = text(fields[key[entry.type] ?? '']);
-  if (preferred) return preferred;
+  for (const fieldKey of preferredKeys[entry.type] ?? []) {
+    const val = text(fields[fieldKey]);
+    if (val) return val;
+  }
   if (entry.type === 'conclusion') {
     const claims = Array.isArray(fields['claims']) ? fields['claims'] : [];
     const first = claims.map((claim) => text((claim as Record<string, unknown>)?.['text']))[0];
     if (first) return first;
+    const fallback = text(fields['claim']) || text(fields['summary']) || text(fields['result']);
+    if (fallback) return fallback;
   }
   if (entry.type === 'observation') {
     const count = measurements(entry).length;
@@ -556,10 +617,14 @@ export function studyTree(study: ScienceStudy): StudyNode {
 
 /** The study's name: the root branch's title, else its question. */
 export function studyName(study: ScienceStudy): string {
+  const question =
+    study.entries.find((entry) => entry.id === study.study) ??
+    study.entries.find((entry) => entry.type === 'question');
+  const questionText = question ? entrySummary(question).trim() : '';
+  if (questionText) return questionText;
   const root = study.root_session_id || study.branches[0]?.session_id || study.session_id;
   const branch = study.branches.find((candidate) => candidate.session_id === root);
-  const question = study.entries.find((entry) => entry.id === study.study);
-  return (branch?.title ?? '').trim() || (question && entrySummary(question)) || t`Study`;
+  return (branch?.title ?? '').trim() || t`Study`;
 }
 
 /** One row of the study list: a tree node flattened with its depth and the entries it narrows the log to. */

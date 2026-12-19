@@ -1,51 +1,41 @@
 import { defineConfig, devices } from '@playwright/test';
+import { REAL_STACK } from './e2e/real-stack-ports.mjs';
 
-const fixturePort = Number.parseInt(process.env['CLIO_FIXTURE_PORT'] ?? '18799', 10);
-const previewPort = Number.parseInt(process.env['CLIO_PREVIEW_PORT'] ?? '4173', 10);
-const archiveMapPort = Number.parseInt(process.env['CLIO_ARCHIVE_MAP_PORT'] ?? '18849', 10);
-if (!Number.isSafeInteger(archiveMapPort) || archiveMapPort < 1 || archiveMapPort > 65535)
-  throw new Error('Invalid archive map fixture port');
-
-if (!Number.isSafeInteger(fixturePort) || fixturePort < 1 || fixturePort > 65_535) {
-  throw new Error(`Invalid CLIO_FIXTURE_PORT: ${process.env['CLIO_FIXTURE_PORT'] ?? ''}`);
-}
-if (!Number.isSafeInteger(previewPort) || previewPort < 1 || previewPort > 65_535) {
-  throw new Error(`Invalid CLIO_PREVIEW_PORT: ${process.env['CLIO_PREVIEW_PORT'] ?? ''}`);
-}
-
+/*
+ * The browser journeys drive the shipped web build against a real clio-agent
+ * (CLIO_AGENT_CHECKOUT, pinned in CI) whose model is clio-agent's scripted
+ * OpenAI-compatible server. See e2e/real-stack.mjs.
+ */
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: false,
-  // All files share one stateful fixture server; cross-file workers would reset
-  // each other's pending interactions and queues even with fullyParallel=false.
+  // One agent and one scripted model serve every journey; each journey replaces
+  // the model's script, so journeys run one at a time.
   workers: 1,
   forbidOnly: true,
   retries: 0,
-  reporter: 'list',
+  reporter: [['list'], ['html', { open: 'never' }]],
+  timeout: 120_000,
+  expect: { timeout: 20_000 },
   use: {
-    baseURL: `http://127.0.0.1:${previewPort}`,
+    baseURL: `http://127.0.0.1:${REAL_STACK.uiPort}`,
     trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
   },
   webServer: [
     {
-      command: 'node e2e/archive-map-server.mjs',
-      env: { CLIO_ARCHIVE_MAP_PORT: String(archiveMapPort) },
-      port: archiveMapPort,
+      command: 'node e2e/real-stack.mjs',
+      url: REAL_STACK.readyUrl,
       reuseExistingServer: false,
-      timeout: 120_000,
+      // A cold agent start installs its marketplace and starts clio-core.
+      timeout: 420_000,
+      stdout: 'pipe',
+      stderr: 'pipe',
+      gracefulShutdown: { signal: 'SIGTERM', timeout: 35_000 },
     },
     {
-      command: 'node e2e/fixture-server.mjs',
-      env: { CLIO_FIXTURE_PORT: String(fixturePort) },
-      port: fixturePort,
-      reuseExistingServer: false,
-      timeout: 30_000,
-    },
-    {
-      command: `pnpm exec vite preview --host 127.0.0.1 --port ${previewPort} --strictPort`,
-      port: previewPort,
-      // A different checkout may own the usual port. Reusing it silently
-      // tests another build; use CLIO_PREVIEW_PORT for concurrent campaigns.
+      command: `pnpm exec vite preview --host 127.0.0.1 --port ${REAL_STACK.uiPort} --strictPort`,
+      port: REAL_STACK.uiPort,
       reuseExistingServer: false,
       timeout: 60_000,
     },
@@ -53,7 +43,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: { ...devices['Desktop Chrome'], acceptDownloads: true },
     },
   ],
 });

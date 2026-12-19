@@ -1,4 +1,5 @@
 import { ph, t } from '@lingui/core/macro';
+import { vocab } from '@/lib/brand-vocabulary';
 import { scopeLabel } from '@/components/clio/settings-prompt-scope';
 import { formatList } from '@/lib/locale-format';
 
@@ -28,7 +29,7 @@ const NAMED_SOURCES: Record<string, () => string> = {
   'clio-core markers (clio-agent migrate)': () => t`Memory store upgrades`,
   'in-process:agent_construct': () => t`Agent startup check`,
   'in-process:boot-collection': () => t`Agent startup check`,
-  'current FastAPI app state': () => t`Checked while CLIO runs`,
+  'current FastAPI app state': () => t`Checked while ${ph({ agent: vocab.agent })} runs`,
   'host PATH': () => t`Programs installed on this computer`,
   // The built-in compaction prompt's scope.
   core: () => t`Built-in default`,
@@ -56,9 +57,10 @@ function sourcePartLabel(part: string): string {
   if (part.startsWith('runtime:')) {
     const check = part.slice('runtime:'.length);
     if (check.startsWith('clio_core_')) return t`Memory service check`;
-    return RUNTIME_CHECKS[check]?.() ?? t`Checked while CLIO runs`;
+    return RUNTIME_CHECKS[check]?.() ?? t`Checked while ${ph({ agent: vocab.agent })} runs`;
   }
-  if (part === 'in-process' || part.startsWith('in-process:')) return t`Checked while CLIO runs`;
+  if (part === 'in-process' || part.startsWith('in-process:'))
+    return t`Checked while ${ph({ agent: vocab.agent })} runs`;
   if (part.startsWith('file:')) {
     return t`Settings file ${ph({ name: fileName(part.slice('file:'.length)) })}`;
   }
@@ -66,8 +68,8 @@ function sourcePartLabel(part: string): string {
   if (part.startsWith('pip:')) return t`Installed package`;
   if (['global', 'workspace', 'session'].includes(part)) return scopeLabel(part);
   if (looksLikeFile(part)) return t`Settings file ${ph({ name: fileName(part) })}`;
-  if (/^[a-z_]+(\.[a-z_]+)+$/.test(part)) return t`CLIO settings`;
-  return t`Set by CLIO`;
+  if (/^[a-z_]+(\.[a-z_]+)+$/.test(part)) return t`${ph({ agent: vocab.agent })} settings`;
+  return t`Set by ${ph({ agent: vocab.agent })}`;
 }
 
 /** Where a health fact comes from, in words: each distinct origin once, as a list. */

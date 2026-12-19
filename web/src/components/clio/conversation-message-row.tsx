@@ -12,7 +12,11 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { Message, MessageContent } from '@/components/ai-elements/message';
 import { answerRevisions } from './answer-revisions';
 import { MessageBlockSequence, ReplyErrorLine } from './conversation-message-blocks';
-import { GroundedSourcesList } from './grounded-message-response';
+import { ReplyFooter } from './reply-footer';
+import {
+  mergeGroundedSources,
+  trailingGroundedSources,
+} from '@/lib/grounded-message-sources';
 import { useTurnMemorySources } from '@/lib/turn-memory-sources';
 import { replyEnding } from './reply-ending';
 import { replyFailureActionLabels, replyFailureNeedsProviderInstall } from './reply-failure';
@@ -23,6 +27,7 @@ import { VariantRunsForMessage } from './variant-runs-for-message';
 import { subagentsForTool } from './subagent-tool-link';
 import type { ConversationMessageRowProps } from './conversation-types';
 import { specialMessageExecutionMode } from './conversation-message-projection';
+import { isScheduleInjectionText, scheduleIdFromInjectionText } from './injection-presentation';
 import { McpAppResponseMessageRow } from './conversation-message-projections';
 import { ClioCompactionProgress } from './conversation-summarization';
 import { useConversationTurn } from './use-conversation-turn';
@@ -92,8 +97,8 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
     const extractFromBlocks = (blocks: DomainMessage['blocks']) => {
       for (const block of blocks) {
         if (block.type === 'injection' || block.type === 'text') {
-          const match = /\[CLIO; schedule; notification schedule:([^:\]]+)/.exec(block.text);
-          if (match?.[1]) return match[1];
+          const scheduleId = scheduleIdFromInjectionText(block.text);
+          if (scheduleId) return scheduleId;
         }
       }
       return '';
@@ -122,7 +127,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
           entry.blocks.some(
             (b) =>
               (b.type === 'injection' && b.source === 'schedule') ||
-              (b.type === 'text' && b.text.startsWith('[CLIO; schedule;')),
+              (b.type === 'text' && isScheduleInjectionText(b.text)),
           ),
       ),
   );
@@ -245,18 +250,41 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
   const turnMemorySources = useTurnMemorySources(message, entities.tools, entities.workspaceId);
   const revisedBlockIds =
     message.role === 'assistant' ? answerRevisions(message.blocks) : undefined;
-  const lastAnswerTextBlockId =
+  const lastAnswerTextBlock =
     message.role === 'assistant'
       ? [...message.blocks]
           .reverse()
           .find(
-            (block) =>
+            (block): block is Extract<(typeof message.blocks)[number], { type: 'text' }> =>
               block.type === 'text' &&
               !block.streaming &&
               block.text.trim().length > 0 &&
               !revisedBlockIds?.has(block.id),
-          )?.id
+          )
       : undefined;
+  const lastAnswerTextBlockId = lastAnswerTextBlock?.id;
+  const footerArtifactBlockIds = new Set<string>();
+  const footerArtifacts = [];
+  if (message.role === 'assistant') {
+    for (const candidate of message.blocks) {
+      if (candidate.type !== 'artifact') continue;
+      const artifact = entities.artifacts[candidate.artifact_id];
+      if (!artifact) continue;
+      footerArtifactBlockIds.add(candidate.id);
+      footerArtifacts.push(artifact);
+    }
+  }
+  const footerSources =
+    message.role === 'assistant'
+      ? lastAnswerTextBlock
+        ? mergeGroundedSources(
+            trailingGroundedSources(lastAnswerTextBlock.text),
+            turnMemorySources,
+          )
+        : !turnLive
+          ? turnMemorySources
+          : []
+      : [];
 
   if (mcpAppResponse) {
     return (
@@ -499,8 +527,10 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                           />
                         ) : segment.kind === 'blocks' ? (
                           <MessageBlockSequence
-                            additionalSources={turnMemorySources}
-                            additionalSourcesBlockId={lastAnswerTextBlockId}
+                            omitTrailingSourcesBlockId={lastAnswerTextBlockId}
+                            omittedArtifactBlockIds={
+                              footerArtifactBlockIds.size > 0 ? footerArtifactBlockIds : undefined
+                            }
                             blocks={segment.blocks}
                             messageBlocks={message.blocks}
                             key={segment.blocks[0]?.id ?? `blocks-${segmentIndex}`}
@@ -572,8 +602,10 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                   <>
                     <VariantRunsForMessage message={message} />
                     <MessageBlockSequence
-                      additionalSources={turnMemorySources}
-                      additionalSourcesBlockId={lastAnswerTextBlockId}
+                      omitTrailingSourcesBlockId={lastAnswerTextBlockId}
+                      omittedArtifactBlockIds={
+                        footerArtifactBlockIds.size > 0 ? footerArtifactBlockIds : undefined
+                      }
                       blocks={message.blocks}
                       messageId={message.id}
                       messageAttentionIndex={messageAttentionIndex}
@@ -585,11 +617,12 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                     <ConversationSummonedWork metadata={message.metadata} />
                   </>
                 )}
-                {message.role === 'assistant' &&
-                turnMemorySources.length > 0 &&
-                !lastAnswerTextBlockId &&
-                !turnLive ? (
-                  <GroundedSourcesList className="mt-1.5" sources={turnMemorySources} />
+                {message.role === 'assistant' ? (
+                  <ReplyFooter
+                    artifacts={footerArtifacts}
+                    onOpenArtifact={entities.onOpenArtifact}
+                    sources={footerSources}
+                  />
                 ) : null}
                 {message.role === 'assistant' && message.canvas ? (
                   <DiffusionCanvas canvas={message.canvas} />

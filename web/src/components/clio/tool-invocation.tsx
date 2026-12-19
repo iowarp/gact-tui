@@ -1,5 +1,5 @@
 import { toolResultRecord, asRecord, shellOutputText } from './tool-result-shared';
-import { isRunPythonTool } from '@/lib/tool-names';
+import { isCommandTool, isRunPythonTool } from '@/lib/tool-names';
 import type {
   AttentionBlock,
   PendingInteraction,
@@ -69,8 +69,8 @@ import { ToolOperationResult } from './tool-operation-result';
 import {
   ToolCallArguments,
   ToolEmptyResult,
-  toolCallShowsCommand,
 } from './tool-call-details';
+import { toolCallShowsCommand } from './tool-call-details-model';
 import { operationInput, operationOutput } from './tool-operation-data';
 import { withOperationOutcome } from './tool-operation-outcome';
 import { ToolJobCards } from './tool-job-cards';
@@ -258,9 +258,41 @@ export function ClioToolInvocation({
       if (startedBy) return callerName(startedBy);
       for (const call of tools) {
         if (call.id === tool.id) continue;
+        const inp = operationInput(call);
+        const inputSpawns = Array.isArray(inp?.spawns)
+          ? inp.spawns
+          : Array.isArray(inp?.tasks)
+            ? inp.tasks
+            : [];
+        const blocks = call.presentation?.blocks ?? [];
+        // Match spawn_agents_parallel / spawn_agent_task via presentation identity blocks.
+        const idBlock = blocks.find((b) => b.detail === handle || b.uri === handle);
+        if (idBlock) {
+          const idxMatch = /^task-(\d+)-/u.exec(idBlock.id);
+          const idx = idxMatch ? Number(idxMatch[1]) : 0;
+          const spawnRec = asRecord(inputSpawns[idx]);
+          const spawnName =
+            (typeof spawnRec?.name === 'string' && spawnRec.name.trim()) ||
+            (typeof inp.name === 'string' && inp.name.trim()) ||
+            (typeof idBlock.title === 'string' && idBlock.title.trim());
+          if (spawnName) return spawnName;
+        }
+        // Match another wait_tasks call whose wait-task-N block recorded this handle's title.
+        if (call.name === 'wait_tasks' && Array.isArray(inp?.tasks)) {
+          const waitIdx = inp.tasks.indexOf(handle);
+          if (waitIdx >= 0) {
+            const waitBlock = blocks.find((b) => b.id === `wait-task-${waitIdx}`);
+            const waitTitle =
+              (typeof waitBlock?.title === 'string' && waitBlock.title.trim()) ||
+              (typeof waitBlock?.text === 'string' &&
+                waitBlock.text.trim().length <= 120 &&
+                !waitBlock.text.includes('\n') &&
+                waitBlock.text.trim());
+            if (waitTitle && waitTitle !== handle) return waitTitle;
+          }
+        }
         const out = asRecord(operationOutput(call));
         if (!out) continue;
-        const inp = operationInput(call);
         if (
           (out.handle === handle || out.task_id === handle) &&
           typeof inp.name === 'string' &&
@@ -273,7 +305,6 @@ export function ClioToolInvocation({
           : Array.isArray(out.results)
             ? out.results
             : [];
-        const inputTasks = Array.isArray(inp?.tasks) ? inp.tasks : [];
         const idx = rawList.findIndex((item) => {
           const rec = asRecord(item);
           return rec?.handle === handle || rec?.task_id === handle;
@@ -282,8 +313,8 @@ export function ClioToolInvocation({
           const matched = asRecord(rawList[idx]);
           const matchedName =
             (typeof matched?.name === 'string' && matched.name.trim()) ||
-            (typeof asRecord(inputTasks[idx])?.name === 'string' &&
-              String(asRecord(inputTasks[idx])?.name).trim());
+            (typeof asRecord(inputSpawns[idx])?.name === 'string' &&
+              String(asRecord(inputSpawns[idx])?.name).trim());
           if (matchedName) return matchedName;
         }
       }
@@ -425,11 +456,11 @@ export function ClioToolInvocation({
     !flow?.handle &&
     !waitingFor &&
     isScriptBody(contentBlocks);
-  // A running foreground script the person can send to the background (its session);
-  // an offline archive has no live agent to move it in.
+  // A running foreground script or shell command the person can send to the background
+  // (its session); an offline archive has no live agent to move it in.
   const movableScript =
     !offlineArchive &&
-    isRunPythonTool(tool.name) &&
+    (isRunPythonTool(tool.name) || isCommandTool(tool.name)) &&
     status === 'running' &&
     !waitingFor &&
     surface !== 'evidence' &&

@@ -112,6 +112,11 @@ export interface ListRowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'titl
    * row), and the target and any recap give up their room first.
    */
   titleHolds?: boolean;
+  /**
+   * `activity` summary rows: allow the title and trailing outcome to wrap onto a
+   * second line at narrow widths so neither the count nor the waiting state clips.
+   */
+  wrapTitle?: boolean;
   selected?: boolean;
   /**
    * `highlight` marks the selected row with the menu-highlight tone. `accent`
@@ -151,9 +156,10 @@ export const ListRow = memo(
       hoverText,
       expanded = false,
       leading,
-      titleCollapses = true,
+      titleCollapses = false,
       metaYields = false,
       titleHolds: _titleHolds = false,
+      wrapTitle = false,
       selected = false,
       selectedTone = 'highlight',
       className,
@@ -227,51 +233,79 @@ export const ListRow = memo(
             // 600px its empty and hover-only columns; below 360px (a quarter of the window, a
             // phone) its elapsed time; below 280px (`.xc.n2`, a fifth) its name becomes the
             // icon's hover name.
-            'group/list-row @container/activity relative flex h-7 min-w-0 items-center gap-2 rounded-[6px] pl-2 text-menu whitespace-nowrap text-foreground/85 outline-none hover:bg-hover focus-visible:bg-hover focus-visible:ring-[1.5px] focus-visible:ring-ring focus-visible:ring-inset data-selected:bg-hover',
+            'group/list-row @container/activity relative flex min-w-0 gap-2 rounded-[6px] pl-2 text-menu text-foreground/85 outline-none hover:bg-hover focus-visible:bg-hover focus-visible:ring-[1.5px] focus-visible:ring-ring focus-visible:ring-inset data-selected:bg-hover',
+            wrapTitle
+              ? 'min-h-7 items-start py-[5px] whitespace-normal'
+              : 'h-7 items-center whitespace-nowrap',
             (info === undefined || info === null) && 'pr-2',
             className,
           )}
           {...rest}
         >
-          <span className="-mr-0.5 grid w-3 shrink-0 place-items-center text-faint [&_svg:not([class*='size-'])]:size-3">
+          <span
+            className={cn(
+              "-mr-0.5 grid w-3 shrink-0 place-items-center text-faint [&_svg:not([class*='size-'])]:size-3",
+              wrapTitle && 'h-4.5',
+            )}
+          >
             {leading}
           </span>
           {icon ? (
             <span
               aria-hidden="true"
               data-hint={typeof title === 'string' ? title : undefined}
-              className="grid size-3.5 shrink-0 place-items-center text-muted-foreground [&_svg:not([class*='size-'])]:size-3.5"
+              className={cn(
+                "grid shrink-0 place-items-center text-muted-foreground [&_svg:not([class*='size-'])]:size-3.5",
+                wrapTitle ? 'h-4.5 w-3.5' : 'size-3.5',
+              )}
             >
               {icon}
             </span>
           ) : null}
-          <span
-            data-slot="list-row-title"
-            className={cn(
-              'min-w-0 truncate text-foreground',
-              // The name is the row's lead: never quieter than the argument beside it.
-              // Keep its natural width while space permits; flex-1 on description lets
-              // the argument yield first and min-w-min protects the outcome.
-              variant === 'activity' && 'font-medium',
-              description === undefined ? 'flex-1' : 'shrink',
-              titleCollapses && '@max-[280px]/activity:sr-only',
-            )}
-          >
-            {title}
-          </span>
-          {/* At least as wide as its outcome: an argument or recap (no intrinsic width)
-              gives up its room first. Then a holding name keeps its width; any other
-              name gives way, so the outcome stays whole. */}
-          {description !== undefined ? (
-            <span className="mr-1 flex min-w-min flex-1 items-center gap-2 overflow-hidden">
-              {description}
+          {wrapTitle ? (
+            <span className="mr-1 flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5 leading-4.5">
+              <span
+                data-slot="list-row-title"
+                className="max-w-full font-medium break-words text-foreground"
+              >
+                {title}
+              </span>
+              {description !== undefined ? (
+                <span className="inline-flex max-w-full shrink-0 items-center gap-2">
+                  {description}
+                </span>
+              ) : null}
             </span>
-          ) : null}
+          ) : (
+            <>
+              <span
+                data-slot="list-row-title"
+                className={cn(
+                  'min-w-0 truncate text-foreground',
+                  // The name is the row's lead: keep its full natural width first;
+                  // flex-1 (basis 0) + min-w-0 on description lets arguments yield to
+                  // 0px before the title ever truncates.
+                  variant === 'activity' && 'font-medium',
+                  description === undefined ? 'flex-1' : 'shrink',
+                  titleCollapses && '@max-[280px]/activity:sr-only',
+                )}
+              >
+                {title}
+              </span>
+              {/* Arguments and recaps start from 0px basis so they hide before the name truncates. */}
+              {description !== undefined ? (
+                <span className="mr-1 flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
+                  {description}
+                </span>
+              ) : null}
+            </>
+          )}
           {columns}
           {badge !== undefined ? (
             <span
               className={cn(
-                'flex w-[58px] shrink-0 justify-end',
+                'flex w-[58px] shrink-0 items-center justify-end',
+                wrapTitle && 'h-4.5',
                 badge === null && '@max-[600px]/activity:hidden',
               )}
             >
@@ -282,7 +316,10 @@ export const ListRow = memo(
             <span
               data-slot="list-row-actions"
               style={{ width: actionsWidth }}
-              className="invisible flex shrink-0 items-center justify-end group-hover/list-row:visible group-has-[:focus-visible]/list-row:visible max-sm:hidden @max-[600px]/activity:hidden"
+              className={cn(
+                'invisible flex shrink-0 items-center justify-end group-hover/list-row:visible group-has-[:focus-visible]/list-row:visible max-sm:hidden @max-[600px]/activity:hidden',
+                wrapTitle && 'h-4.5',
+              )}
             >
               {actions}
             </span>
@@ -291,7 +328,8 @@ export const ListRow = memo(
             <span
               data-hint={typeof meta === 'string' ? meta : undefined}
               className={cn(
-                'block min-w-11 shrink truncate text-right font-mono text-caption text-muted-foreground tabular-nums @max-[360px]/activity:hidden',
+                'min-w-11 shrink truncate text-right font-mono text-caption text-muted-foreground tabular-nums @max-[360px]/activity:hidden',
+                wrapTitle ? 'inline-flex h-4.5 items-center justify-end' : 'block',
                 metaYields && '@max-[480px]/activity:hidden',
                 meta === null && '@max-[600px]/activity:hidden',
               )}
@@ -299,17 +337,29 @@ export const ListRow = memo(
               {meta}
             </span>
           ) : null}
-          <span className="flex w-4 shrink-0 justify-center">{status}</span>
+          <span className={cn('flex w-4 shrink-0 items-center justify-center', wrapTitle && 'h-4.5')}>
+            {status}
+          </span>
           {primaryAction !== undefined ? (
             <span
               data-slot="list-row-primary-action"
-              className="flex w-[26px] shrink-0 justify-center"
+              className={cn(
+                'flex w-[26px] shrink-0 items-center justify-center',
+                wrapTitle && 'h-4.5',
+              )}
             >
               {primaryAction}
             </span>
           ) : null}
           {info !== undefined && info !== null ? (
-            <span className="-ml-1 flex w-[26px] shrink-0 justify-center">{info}</span>
+            <span
+              className={cn(
+                '-ml-1 flex w-[26px] shrink-0 items-center justify-center',
+                wrapTitle && 'h-4.5',
+              )}
+            >
+              {info}
+            </span>
           ) : null}
         </div>
       );

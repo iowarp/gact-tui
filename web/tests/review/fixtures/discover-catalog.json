@@ -273,6 +273,159 @@
    "group": "Home and devices",
    "kit": null,
    "plugin_ref": "clio/home-assistant"
+  },
+  {
+   "id": "example-driver",
+   "name": "Example driver",
+   "description": "Looks at and acts on the windows of the desktop, through a driver program installed on this computer.",
+   "logo_url": null,
+   "logo_dark_url": null,
+   "source": "catalog",
+   "enabled": false,
+   "tool_count": null,
+   "state": {
+    "status": "needs",
+    "needs": [
+     "driver"
+    ],
+    "reason": null
+   },
+   "needs": [
+    {
+     "key": "driver",
+     "kind": "value",
+     "label": "Where the driver is",
+     "help": "The full path to the driver program.",
+     "required": true,
+     "agent_settable": true
+    }
+   ],
+   "group": "Desktop control",
+   "kit": null,
+   "plugin_ref": "clio/example-driver",
+   "desktop": [
+    "x11",
+    "windows",
+    "macos"
+   ],
+   "unavailable": {
+    "reason": "desktop_kind_not_supported",
+    "message": "This computer runs a Wayland session, and this connector works on X11, Windows and macOS.",
+    "desktop": {
+     "kind": "wayland",
+     "reachable": true
+    }
+   }
+  },
+  {
+   "id": "example-session",
+   "name": "Example session driver",
+   "description": "Controls the desktop of a graphical session, one window at a time.",
+   "logo_url": null,
+   "logo_dark_url": null,
+   "source": "catalog",
+   "enabled": false,
+   "tool_count": null,
+   "state": {
+    "status": "ready",
+    "needs": [],
+    "reason": null
+   },
+   "needs": [],
+   "group": "Desktop control",
+   "kit": null,
+   "plugin_ref": "clio/example-session",
+   "desktop": [
+    "x11"
+   ],
+   "unavailable": {
+    "reason": "no_desktop_session",
+    "message": "This computer has no desktop session, and this connector works on X11.",
+    "desktop": {
+     "kind": "none",
+     "reachable": false
+    }
+   }
+  },
+  {
+   "id": "example-away",
+   "name": "Example remote driver",
+   "description": "Drives a desktop that CLIO runs outside of.",
+   "logo_url": null,
+   "logo_dark_url": null,
+   "source": "catalog",
+   "enabled": false,
+   "tool_count": null,
+   "state": {
+    "status": "ready",
+    "needs": [],
+    "reason": null
+   },
+   "needs": [],
+   "group": "Desktop control",
+   "kit": null,
+   "plugin_ref": "clio/example-away",
+   "desktop": [
+    "x11"
+   ],
+   "unavailable": {
+    "reason": "desktop_not_reachable",
+    "message": "This computer has an X11 session, but CLIO is not running inside it and cannot reach it from where it runs.",
+    "desktop": {
+     "kind": "x11",
+     "reachable": false
+    }
+   }
+  },
+  {
+   "id": "example-running",
+   "name": "Example enabled driver",
+   "description": "Was turned on before this computer lost its desktop session.",
+   "logo_url": null,
+   "logo_dark_url": null,
+   "source": "catalog",
+   "enabled": true,
+   "tool_count": 9,
+   "state": {
+    "status": "unreachable",
+    "needs": [],
+    "reason": "Nothing answered."
+   },
+   "needs": [],
+   "group": "Desktop control",
+   "kit": null,
+   "plugin_ref": "clio/example-running",
+   "desktop": [
+    "x11"
+   ],
+   "unavailable": {
+    "reason": "desktop_unreadable",
+    "message": "CLIO could not read whether this computer has a desktop session, and this connector works on X11.",
+    "desktop": null
+   }
+  },
+  {
+   "id": "example-here",
+   "name": "Example local driver",
+   "description": "A desktop connector that works here, shown for comparison.",
+   "logo_url": null,
+   "logo_dark_url": null,
+   "source": "catalog",
+   "enabled": false,
+   "tool_count": null,
+   "state": {
+    "status": "ready",
+    "needs": [],
+    "reason": null
+   },
+   "needs": [],
+   "group": "Desktop control",
+   "kit": null,
+   "plugin_ref": "clio/example-here",
+   "desktop": [
+    "x11",
+    "wayland"
+   ]
   }
  ],
  "plugins": [
@@ -369,6 +522,101 @@
    "connector": {
     "id": "home-assistant",
     "name": "Home Assistant",
+    "enabled": false
+   }
+  },
+  {
+   "id": "example-driver",
+   "ref": "clio/example-driver",
+   "marketplace": "clio",
+   "trusted": true,
+   "description": "Looks at and acts on the windows of the desktop.",
+   "skills": [
+    "example-driver-guide"
+   ],
+   "mcp_servers": [
+    "example-driver"
+   ],
+   "follows": "example-driver",
+   "connector": {
+    "id": "example-driver",
+    "name": "Example driver",
+    "enabled": false
+   }
+  },
+  {
+   "id": "example-session",
+   "ref": "clio/example-session",
+   "marketplace": "clio",
+   "trusted": true,
+   "description": "Controls the desktop of a graphical session, one window at a time.",
+   "skills": [
+    "example-session-guide"
+   ],
+   "mcp_servers": [
+    "example-session"
+   ],
+   "follows": "example-session",
+   "connector": {
+    "id": "example-session",
+    "name": "Example session driver",
+    "enabled": false
+   }
+  },
+  {
+   "id": "example-away",
+   "ref": "clio/example-away",
+   "marketplace": "clio",
+   "trusted": true,
+   "description": "Drives a desktop that CLIO runs outside of.",
+   "skills": [
+    "example-away-guide"
+   ],
+   "mcp_servers": [
+    "example-away"
+   ],
+   "follows": "example-away",
+   "connector": {
+    "id": "example-away",
+    "name": "Example remote driver",
+    "enabled": false
+   }
+  },
+  {
+   "id": "example-running",
+   "ref": "clio/example-running",
+   "marketplace": "clio",
+   "trusted": true,
+   "description": "Was turned on before this computer lost its desktop session.",
+   "skills": [
+    "example-running-guide"
+   ],
+   "mcp_servers": [
+    "example-running"
+   ],
+   "follows": "example-running",
+   "connector": {
+    "id": "example-running",
+    "name": "Example enabled driver",
+    "enabled": true
+   }
+  },
+  {
+   "id": "example-here",
+   "ref": "clio/example-here",
+   "marketplace": "clio",
+   "trusted": true,
+   "description": "A desktop connector that works here, shown for comparison.",
+   "skills": [
+    "example-here-guide"
+   ],
+   "mcp_servers": [
+    "example-here"
+   ],
+   "follows": "example-here",
+   "connector": {
+    "id": "example-here",
+    "name": "Example local driver",
     "enabled": false
    }
   }

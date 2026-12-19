@@ -3,7 +3,7 @@
  * the sample payload each CLIO component is shown with. Kept apart from the
  * gallery's interface so the sample data can grow without touching it.
  */
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 import { vocab } from '@/lib/brand-vocabulary';
 import galleryLoadProfile from '@/lib/gallery-load-profile.json';
 import { scenarioDemo } from './widget-gallery-scenarios';
@@ -673,7 +673,7 @@ Alex`,
               id: 'base',
               title: t`Place the base plate`,
               actor: 'agent',
-              detail: t`CLIO generates the 60 × 40 × 6 mm base plate aligned on the XY plane.`,
+              detail: t`${ph({ agent: vocab.agent })} generates the 60 × 40 × 6 mm base plate aligned on the XY plane.`,
               visual: {
                 kind: 'model',
                 meshUri: 'artifact://artifact_bracket_assembly',
@@ -755,7 +755,7 @@ Alex`,
             },
             {
               id: 'use_source',
-              title: t`Ask CLIO to use the connected source`,
+              title: t`Ask ${ph({ agent: vocab.agent })} to use the connected source`,
               actor: 'person',
               detail: t`Once the row shows Connected, press Use to send Google Drive to the conversation.`,
               visual: {

@@ -1,6 +1,7 @@
 # Test suite audit (RC1)
 
-Status: proposal for review. No tests have been changed.
+Status: superseded. The December 2026 CI rework cut the suite to contract tests,
+four real-stack browser journeys and native builds; see `.github/workflows/apps.yml`.
 
 ## Short answer
 

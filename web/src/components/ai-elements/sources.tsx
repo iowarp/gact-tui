@@ -1,7 +1,7 @@
 import {
   BookOpenIcon,
   BrainIcon,
-  ChevronDownIcon,
+  ChevronRightIcon,
   DatabaseIcon,
   ExternalLinkIcon,
   FileTextIcon,
@@ -24,31 +24,50 @@ import { ph, plural, t } from '@lingui/core/macro';
 export type SourcesProps = ComponentProps<typeof Collapsible>;
 
 export const Sources = ({ className, ...props }: SourcesProps) => (
-  <Collapsible className={cn('not-prose text-xs', className)} {...props} />
+  <Collapsible className={cn('not-prose font-sans text-xs', className)} {...props} />
 );
 
 export type SourcesTriggerProps = ComponentProps<typeof CollapsibleTrigger> & {
   count: number;
+  memoryCount?: number;
 };
 
-export const SourcesTrigger = ({ className, count, children, ...props }: SourcesTriggerProps) => (
+function formatSourcesSummary(sourceCount: number, memoryCount: number): string {
+  if (sourceCount > 0 && memoryCount > 0) {
+    const sourcesPart = plural(sourceCount, { one: '# source', other: '# sources' });
+    const memoriesPart = plural(memoryCount, { one: '# memory', other: '# memories' });
+    return t`Used ${ph({ sources: sourcesPart })}, ${ph({ memories: memoriesPart })}`;
+  }
+  if (memoryCount > 0) {
+    return plural(memoryCount, { one: 'Used # memory', other: 'Used # memories' });
+  }
+  return plural(sourceCount, { one: 'Used # source', other: 'Used # sources' });
+}
+
+export const SourcesTrigger = ({
+  className,
+  count,
+  memoryCount = 0,
+  children,
+  ...props
+}: SourcesTriggerProps) => (
   <CollapsibleTrigger
     className={cn(
-      'group -mx-1.5 flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-muted-foreground outline-none transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
+      'group -mx-1.5 inline-flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-muted-foreground outline-none transition-colors hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-[state=open]:text-foreground',
       className,
     )}
+    data-slot="reply-sources-trigger"
     {...props}
   >
     {children ?? (
       <>
-        <BookOpenIcon aria-hidden="true" className="size-3.5" />
-        <span className="font-medium">
-          {plural(count, { one: '# source', other: '# sources' })}
-        </span>
-        <ChevronDownIcon
+        <ChevronRightIcon
           aria-hidden="true"
-          className="size-3.5 transition-transform group-data-[state=open]:rotate-180"
+          className="size-3.5 shrink-0 transition-transform group-data-[state=open]:rotate-90"
         />
+        <span className="font-medium leading-[1.35]">
+          {formatSourcesSummary(count, memoryCount)}
+        </span>
       </>
     )}
   </CollapsibleTrigger>
@@ -59,10 +78,11 @@ export type SourcesContentProps = ComponentProps<typeof CollapsibleContent>;
 export const SourcesContent = ({ className, children, ...props }: SourcesContentProps) => (
   <CollapsibleContent
     className={cn(
-      'mt-1.5 flex w-full flex-col gap-1.5 outline-none',
-      'data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-top-2 data-[state=open]:animate-in data-[state=open]:slide-in-from-top-2',
+      'mt-1 flex w-full flex-col gap-0.5 pl-4 outline-none',
+      'data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0',
       className,
     )}
+    data-slot="reply-sources-content"
     {...props}
   >
     <TooltipProvider delayDuration={350}>{children}</TooltipProvider>
@@ -86,25 +106,6 @@ const SOURCE_KIND_ICONS: Record<GroundedSourceKind, LucideIcon> = {
   session: MessageSquareIcon,
   other: BookOpenIcon,
 };
-
-function sourceKindLabel(kind: GroundedSourceKind): string {
-  switch (kind) {
-    case 'web':
-      return t`Web page`;
-    case 'file':
-      return t`Workspace file`;
-    case 'memory':
-      return t`Memory`;
-    case 'artifact':
-      return t`Saved artifact`;
-    case 'resource':
-      return t`Workspace resource`;
-    case 'session':
-      return t`Conversation`;
-    default:
-      return t`Source`;
-  }
-}
 
 function sourceHost(href: string | undefined): string | undefined {
   if (!href || !/^https?:\/\//iu.test(href)) return undefined;
@@ -160,7 +161,7 @@ export const Source = ({
   const card = (
     <Component
       className={cn(
-        'group/source flex min-w-0 cursor-pointer items-start gap-2 rounded-md border bg-card px-2.5 py-2 text-foreground shadow-xs outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-default aria-disabled:opacity-70 aria-disabled:hover:bg-card',
+        'group/source flex min-w-0 cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-foreground outline-none transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring aria-disabled:cursor-default aria-disabled:opacity-70 aria-disabled:hover:bg-transparent',
         className,
       )}
       data-source-kind={resolvedKind}
@@ -187,7 +188,7 @@ export const Source = ({
   );
 };
 
-/** Retain the sourced source-card body when a product supplies its own link routing. */
+/** Retain the sourced source-row body when a product supplies its own link routing. */
 export const SourceContent = ({
   href,
   kind,
@@ -197,7 +198,6 @@ export const SourceContent = ({
 }: Omit<SourceProps, 'asChild' | 'tooltip'>) => {
   const resolvedKind = kind ?? sourceKindFromHref(href);
   const KindIcon = SOURCE_KIND_ICONS[resolvedKind];
-  const kindLabel = sourceKindLabel(resolvedKind);
   const detail =
     description ||
     (resolvedKind === 'web' ? sourceHost(href) : undefined) ||
@@ -208,22 +208,17 @@ export const SourceContent = ({
       <>
         <KindIcon
           aria-hidden="true"
-          className="mt-0.5 size-3.5 shrink-0 text-muted-foreground transition-colors group-hover/source:text-foreground"
+          className="size-3.5 shrink-0 text-muted-foreground transition-colors group-hover/source:text-foreground"
         />
-        <span className="min-w-0 flex-1">
-          <span className="block font-medium leading-5 [overflow-wrap:anywhere]">
-            {title || href}
-          </span>
-          <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-muted-foreground">
-            <span className="shrink-0 rounded bg-muted px-1.5 py-px text-[11px] font-medium text-muted-foreground">
-              {kindLabel}
-            </span>
-            {detail ? <span className="min-w-0 truncate">{detail}</span> : null}
-          </span>
+        <span className="min-w-0 flex-1 truncate font-medium leading-[1.35] text-foreground">
+          {title || href}
         </span>
+        {detail ? (
+          <span className="max-w-[40%] shrink-0 truncate text-muted-foreground">{detail}</span>
+        ) : null}
         <DestinationIcon
           aria-hidden="true"
-          className="mt-0.5 size-3.5 shrink-0 text-muted-foreground transition-colors group-hover/source:text-foreground"
+          className="size-3 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/source:opacity-100 group-focus-visible/source:opacity-100"
         />
       </>
     )

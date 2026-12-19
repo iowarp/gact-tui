@@ -496,13 +496,13 @@ export function ClioAppShell({
       >
         {hasWorkbench && desktopWorkbench ? (
           <ResizablePanelGroup className="h-full" orientation="horizontal">
-            <ResizablePanel minSize="400px">{sessionSurface}</ResizablePanel>
+            <ResizablePanel minSize="320px">{sessionSurface}</ResizablePanel>
             <ResizableHandle
               aria-label={t`Resize workspace canvas`}
               // Collapsed, the handle sits on the window edge and its 12 px grip
               // would cover the toolbar's last button; the toolbar toggle opens it.
               className={cn(
-                'z-20 bg-border/60 after:w-3 hover:bg-primary/50 focus-visible:bg-primary/60',
+                'z-20 cursor-col-resize bg-border/80 after:w-3 hover:bg-primary/50 focus-visible:bg-primary/60',
                 (!workbenchOpen) && 'pointer-events-none',
                 '[body[data-canvas-maximized]_&]:pointer-events-none [body[data-canvas-maximized]_&]:invisible',
               )}
@@ -510,6 +510,7 @@ export function ClioAppShell({
               inert={!workbenchOpen}
               onKeyUp={synchronizeWorkbenchPanel}
               onPointerUp={synchronizeWorkbenchPanel}
+              withHandle={workbenchOpen}
             />
             {/* A stable default retains the resized width across collapse/expand. */}
             <ResizablePanel
@@ -518,7 +519,7 @@ export function ClioAppShell({
               defaultSize={workbenchDefaultSize}
               groupResizeBehavior="preserve-pixel-size"
               inert={!workbenchOpen}
-              maxSize="70%"
+              maxSize="82%"
               minSize="320px"
               panelRef={workbenchPanelRef}
             >

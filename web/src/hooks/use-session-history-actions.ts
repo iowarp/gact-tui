@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { useLiveStore } from '@/store/live-store';
 import { useRepository } from './use-repository';
 import { plural, t, ph } from '@lingui/core/macro';
 
@@ -12,6 +13,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { settings } = useConnectionSettings();
+  const removeSessionMessages = useLiveStore((state) => state.removeSessionMessages);
 
   const refreshFocusedSession = async () => {
     await Promise.all([
@@ -69,6 +71,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
     mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'undo'),
     mutationFn: () => repository.undoSession(sessionId),
     onSuccess: async (result) => {
+      removeSessionMessages(sessionId, result.deleted_message_ids);
       await refreshFocusedSession();
       toast.success(
         plural(result.deleted_message_ids.length, {
@@ -85,6 +88,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
     mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'rewind'),
     mutationFn: (messageId: string) => repository.rewindSession(sessionId, messageId),
     onSuccess: async (result) => {
+      removeSessionMessages(sessionId, result.deleted_message_ids);
       await refreshFocusedSession();
       toast.success(
         plural(result.deleted_message_ids.length, {

@@ -1,3 +1,4 @@
+import { ph, t } from '@lingui/core/macro';
 import type { MessageResponseProps } from '@/components/ai-elements/message';
 import {
   Source,
@@ -15,38 +16,62 @@ import { cn } from '@/lib/utils';
 import { ContentMarkdown } from './content-markdown';
 import { MarkdownContentLink } from './markdown-content-link';
 
+function renderSourceRow(source: GroundedMessageSource) {
+  return (
+    <Source
+      asChild
+      description={source.description}
+      href={source.href}
+      key={source.href}
+      kind={source.kind}
+      title={source.title}
+      tooltip={source.tooltip}
+    >
+      <MarkdownContentLink href={source.href} presentation="source">
+        <SourceContent
+          description={source.description}
+          href={source.href}
+          kind={source.kind}
+          title={source.title}
+        />
+      </MarkdownContentLink>
+    </Source>
+  );
+}
+
 export function GroundedSourcesList({
   sources,
   className,
+  defaultOpen = false,
 }: {
   sources: readonly GroundedMessageSource[];
   className?: string;
+  defaultOpen?: boolean;
 }) {
   if (!sources.length) return null;
+  const regularSources = sources.filter((source) => source.kind !== 'memory');
+  const memorySources = sources.filter((source) => source.kind === 'memory');
   return (
-    <Sources className={cn('mb-0', className)} defaultOpen>
-      <SourcesTrigger count={sources.length} />
+    <Sources className={cn('mb-0', className)} defaultOpen={defaultOpen}>
+      <SourcesTrigger count={regularSources.length} memoryCount={memorySources.length} />
       <SourcesContent>
-        {sources.map((source) => (
-          <Source
-            asChild
-            description={source.description}
-            href={source.href}
-            key={source.href}
-            kind={source.kind}
-            title={source.title}
-            tooltip={source.tooltip}
+        {regularSources.map(renderSourceRow)}
+        {memorySources.length > 0 ? (
+          <div
+            className={cn(
+              'flex flex-col gap-0.5',
+              regularSources.length > 0 && 'mt-1.5 border-t border-border/60 pt-1.5',
+            )}
+            data-slot="reply-sources-memories"
           >
-            <MarkdownContentLink href={source.href} presentation="source">
-              <SourceContent
-                description={source.description}
-                href={source.href}
-                kind={source.kind}
-                title={source.title}
-              />
-            </MarkdownContentLink>
-          </Source>
-        ))}
+            {regularSources.length > 0 ? (
+              <div className="px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                {t`Memories (${ph({ count: memorySources.length })})`}
+              </div>
+            ) : null}
+            {memorySources.map(renderSourceRow)}
+          </div>
+        ) : null}
       </SourcesContent>
     </Sources>
   );
@@ -79,11 +104,14 @@ function mergeAdditionalSources(
 
 export type GroundedMessageResponseProps = MessageResponseProps & {
   additionalSources?: readonly GroundedMessageSource[];
+  /** Omit a trailing standalone Sources segment when rendered in the shared reply footer. */
+  omitTrailingSources?: boolean;
 };
 
 /** Render explicit source entries as AI Elements source objects in transcript order. */
 export function GroundedMessageResponse({
   additionalSources,
+  omitTrailingSources = false,
   children,
   className,
   ...options
@@ -97,11 +125,25 @@ export function GroundedMessageResponse({
     );
   }
 
-  const segments = mergeAdditionalSources(groundedMessageSegments(children), additionalSources);
+  const parsedSegments = groundedMessageSegments(children);
+  const trimmedSegments =
+    omitTrailingSources && parsedSegments[parsedSegments.length - 1]?.kind === 'sources'
+      ? parsedSegments.slice(0, -1)
+      : parsedSegments;
+  const segments = mergeAdditionalSources(trimmedSegments, additionalSources);
   if (!segments.some((segment) => segment.kind === 'sources')) {
+    const markdownText =
+      trimmedSegments.length === parsedSegments.length
+        ? children
+        : trimmedSegments
+            .filter((segment): segment is Extract<GroundedMessageSegment, { kind: 'markdown' }> =>
+              segment.kind === 'markdown',
+            )
+            .map((segment) => segment.text)
+            .join('\n\n');
     return (
       <ContentMarkdown className={className} {...options}>
-        {children}
+        {markdownText}
       </ContentMarkdown>
     );
   }

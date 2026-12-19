@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { TransportError, type SourceProvider } from '@clio/core/v3';
-import { DatabaseIcon, GlobeIcon, LogOutIcon } from 'lucide-react';
+import {
+  TransportError,
+  type RevocationOutcome,
+  type SourceProvider,
+} from '@clio/core/v3';
+import { LogOutIcon } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,12 +14,23 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ExternalLink } from '@/components/ui/external-link';
+import { useAuthPosture } from '@/hooks/use-auth-posture';
+import { useAuthSubjects } from '@/hooks/use-auth-subject';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
 import { connectionScope } from '@/lib/connection-scope';
 import { MoreIcon } from '@/lib/icon-vocabulary';
+import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ConnectedAccountSignIn } from './connected-source-auth';
+import { AuthGrantsSection } from './auth-grants-panel';
+import { UnifiedAuthStatusBadge } from './unified-auth-control';
+import {
+  CredentialLocationRow,
+  RevocationOutcomeNotice,
+} from './credential-location-row';
+import { SecretStorePostureNotice } from './secret-store-posture-notice';
+import { SignInErrorAlert } from './sign-in-error-alert';
 import { SlotButton } from './extension-parts';
 import type { ObsidianChoice } from './obsidian-source-form';
 import { DetailPane, ListDetailLayout } from './primitives/detail-pane';
@@ -47,15 +62,9 @@ const PURPOSE: Partial<Record<SourceProvider['id'], string>> = {
 const unsupported = (error: unknown) =>
   error instanceof TransportError && [404, 405, 501].includes(error.status ?? 0);
 
-/** The provider's mark at the row's 16px icon size; wordmarks fall back to a glyph. */
+/** The provider's square brand mark at the row's icon size. */
 function AccountLogo({ provider }: { provider: SourceProvider['id'] }) {
-  if (provider === 'globus') return <GlobeIcon />;
-  if (provider === 'ndp') return <DatabaseIcon />;
-  return (
-    <span className="contents [&_img]:size-4 [&>span]:size-5 [&>span]:border-0 [&>span]:bg-transparent">
-      <SourceProviderLogo provider={provider} />
-    </span>
-  );
+  return <SourceProviderLogo provider={provider} size="md" />;
 }
 
 function accountState(row: SourceProvider): { tone: StatusTone; label: string } | null {
@@ -85,22 +94,41 @@ export function DataSourceSettings() {
   }>();
   const [selection, setSelection] = useState<{ scope: string; provider: SourceProvider }>();
   const [leaving, setLeaving] = useState<{ scope: string; provider: SourceProvider }>();
+  const [revocationNotice, setRevocationNotice] = useState<{
+    scope: string;
+    outcomes: RevocationOutcome[];
+  }>();
+  const authPosture = useAuthPosture();
   const login = selection?.scope === scope ? selection.provider : undefined;
   const signingOut = leaving?.scope === scope ? leaving.provider : undefined;
+  const recentRevocations =
+    revocationNotice?.scope === scope ? revocationNotice.outcomes : [];
   const setLogin = (provider?: SourceProvider) =>
     setSelection(provider ? { scope, provider } : undefined);
   const connect = (provider: SourceProvider, choice?: ObsidianChoice) =>
     setConnection({ scope, provider, choice });
+  const authSubjects = useAuthSubjects();
+  const subjectByProvider = new Map(
+    (authSubjects.data ?? [])
+      .filter((item) => item.kind === 'storage_account' || item.kind === 'storage')
+      .map((item) => [item.provider_id, item]),
+  );
   const providers = useQuery({
     queryKey: ['connected-storage', scope, 'accounts'],
     queryFn: ({ signal }) => repository.storageProviders(signal),
-    refetchInterval: (query) => (unsupported(query.state.error) ? false : 30_000),
     retry: false,
   });
   const signOut = useMutation({
-    mutationFn: (provider: SourceProvider) => repository.signOutStorageAccount(provider.id),
-    onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: ['connected-storage', scope] });
+    mutationFn: (provider: SourceProvider) =>
+      repository.signOutAuthSubject(`storage:${provider.id}`),
+    onSuccess: async (result) => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: ['connected-storage', scope] }),
+        client.invalidateQueries({ queryKey: queryKeys.key('auth-posture', settings.endpoint) }),
+      ]);
+      if (result.revocation.length > 0) {
+        setRevocationNotice({ scope, outcomes: result.revocation });
+      }
       setLeaving(undefined);
     },
   });
@@ -110,8 +138,37 @@ export function DataSourceSettings() {
     ) ?? [];
 
   const row = (account: SourceProvider) => {
+    const liveSubject = subjectByProvider.get(account.id);
     const state = accountState(account);
     const obsidian = account.id === 'obsidian';
+    const isAuthed = liveSubject ? liveSubject.state === 'ready' : account.authenticated;
+    const baseMeta =
+      liveSubject?.state === 'failed' && liveSubject.error_message
+        ? liveSubject.error_message
+        : liveSubject?.state === 'expired'
+          ? liveSubject.error_message || t`Sign-in expired. Sign in again.`
+          : liveSubject?.state === 'revoked'
+            ? liveSubject.error_message || t`Access revoked. Sign in again.`
+            : accountMeta(account);
+    const showLocation = Boolean(
+      account.credential_location &&
+        (account.authenticated ||
+          account.credential_location.locked ||
+          account.credential_location.backend === 'policy_blocked' ||
+          (account.credential_location.policy_locked && Boolean(account.credential_location.detail))),
+    );
+    const metaNode =
+      showLocation && account.credential_location ? (
+        <span className="flex min-w-0 flex-col gap-0.5">
+          {baseMeta ? <span>{baseMeta}</span> : null}
+          <CredentialLocationRow
+            authenticated={account.authenticated}
+            location={account.credential_location}
+          />
+        </span>
+      ) : (
+        baseMeta || undefined
+      );
     return (
       <ItemRow
         actions={
@@ -151,13 +208,13 @@ export function DataSourceSettings() {
         }
         icon={<AccountLogo provider={account.id} />}
         key={account.id}
-        meta={accountMeta(account) || undefined}
+        meta={metaNode}
         wrapMeta
         selected={login?.id === account.id}
         slot={
           obsidian ? (
             <SlotButton onClick={() => connect(account, 'new')}>{t`New vault`}</SlotButton>
-          ) : account.authenticated ? null : (
+          ) : isAuthed ? null : (
             <SlotButton
               disabled={!account.configured}
               label={t`Sign in to ${ph({ name: account.name })}`}
@@ -167,7 +224,13 @@ export function DataSourceSettings() {
             </SlotButton>
           )
         }
-        status={state ? <StatusIndicator label={state.label} tone={state.tone} /> : null}
+        status={
+          liveSubject && !obsidian ? (
+            <UnifiedAuthStatusBadge state={liveSubject.state} />
+          ) : state ? (
+            <StatusIndicator label={state.label} tone={state.tone} />
+          ) : null
+        }
         title={account.name}
       />
     );
@@ -176,6 +239,10 @@ export function DataSourceSettings() {
   const list = (
     <div className="min-w-0">
       <SettingsGroupLabel className="mt-2">{t`Accounts`}</SettingsGroupLabel>
+      <SecretStorePostureNotice className="mb-2" posture={authPosture.data} />
+      {recentRevocations.length > 0 ? (
+        <RevocationOutcomeNotice className="mb-2" outcomes={recentRevocations} />
+      ) : null}
       <ItemList label={t`Data source accounts`}>
         {providers.isPending ? (
           <StateView kind="loading" size="row" title={t`Loading accounts…`} />
@@ -204,6 +271,7 @@ export function DataSourceSettings() {
           />
         )}
       </ItemList>
+      <AuthGrantsSection hideWhenUnsupported showPolicyRows={false} />
     </div>
   );
 
@@ -223,6 +291,9 @@ export function DataSourceSettings() {
                 appUrl={login.account_url}
                 onComplete={() => {
                   void client.invalidateQueries({ queryKey: ['connected-storage', scope] });
+                  void client.invalidateQueries({
+                    queryKey: queryKeys.key('auth-posture', scope),
+                  });
                   setLogin(undefined);
                 }}
                 provider={login.id}
@@ -256,9 +327,11 @@ export function DataSourceSettings() {
           {t`Downloaded files stay available. Linked folders will need you to sign in again.`}
         </p>
         {signOut.error ? (
-          <p className="mt-2 text-destructive" role="alert">
-            {t`Couldn’t sign out. Try again.`}
-          </p>
+          <SignInErrorAlert
+            className="mt-2"
+            error={signOut.error}
+            fallback={t`Couldn’t sign out. Try again.`}
+          />
         ) : null}
       </DialogFrame>
       {connection?.scope === scope ? (

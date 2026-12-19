@@ -96,10 +96,22 @@ export function NavigationHeader({
             data-slot="pocket-header"
           >
             <BrandIcon className="row-span-2 size-7 self-center text-primary" />
-            <span className="col-start-2 row-start-1 line-clamp-2 font-heading text-[14px] leading-[15px] font-semibold text-foreground">
+            <span
+              className={cn(
+                'col-start-2 row-start-1 line-clamp-2 font-heading text-[14px] leading-[15px] font-semibold text-foreground',
+                !brand.tagline && 'row-span-2 self-center',
+              )}
+            >
               {brand.wordmark}
             </span>
-            <div className="col-start-3 row-start-1 self-center">{trailing}</div>
+            <div
+              className={cn(
+                'col-start-3 row-start-1 self-center',
+                !brand.tagline && 'row-span-2',
+              )}
+            >
+              {trailing}
+            </div>
             <PocketTagline />
           </div>
         )

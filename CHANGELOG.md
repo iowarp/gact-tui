@@ -6,6 +6,23 @@ UI aren't tracked.
 
 ## Unreleased
 
+## [0.16.1] - 2026-12-14
+
+### Changed
+
+- Runs and Activity polish from rounds 13 to 16: run cards group each operation
+  under its run id, compute rows and run cards show scheduler and JARVIS state
+  with human wording, and session rows show the wake trigger after a wake.
+- Compute rows needing sign-in are surfaced in Needs you, and sign-in rows show
+  how long a link has been down.
+- The Runs toolbar and compute views keep their layout and labels readable on
+  narrow windows, including Greek placeholder text in endpoint dialogs.
+
+### Fixed
+
+- Compute's Add endpoint avoids a synchronous setState warning by deferring the
+  connect-site action.
+
 ## [0.16.0] - 2026-12-10
 
 ### Added

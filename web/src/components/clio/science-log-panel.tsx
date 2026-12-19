@@ -1,6 +1,7 @@
-import type { ScienceEntry } from '@clio/core/v3';
-import { ChevronRightIcon, ListIcon, MessageSquareTextIcon, XIcon } from 'lucide-react';
-import { Fragment, type ReactNode } from 'react';
+import type { ScienceBranch, ScienceEntry } from '@clio/core/v3';
+import { ChevronRightIcon, GitBranchIcon, ListIcon, MessageSquareTextIcon } from 'lucide-react';
+import { Fragment, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { CloseIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
 import { EntryKindIcon, ScienceStatus } from './science-log-icons';
 import {
@@ -11,6 +12,7 @@ import {
   entryState,
   entrySummary,
   fromCalls,
+  isStaleRunningExperiment,
   lineage,
   measurements,
   outgoing,
@@ -18,6 +20,7 @@ import {
   sourceFiles,
   type EntryEdge,
 } from './science-log-model';
+import { humanizeToolName, summarizeCallAction } from './science-log-explorer';
 import {
   AnalysisCall,
   ObservationSources,
@@ -182,12 +185,18 @@ export function ScienceEntryDetail({
       edge.relation !== 'derived from',
   );
   const rows: Row[] = [...typeRows(entry, links, reference)];
-  if (entry.status_reason) rows.push([t`Status reason`, entry.status_reason]);
-  if (linked.length) rows.push([t`Links`, edgeList(linked, (edge) => edge.to, reference)]);
+  if (entry.status_stale) {
+    rows.push([
+      t`Run status`,
+      entry.status_stale_reason || t`Last marked running, but no job is currently active in this branch.`,
+    ]);
+  }
+  if (entry.status_reason) rows.push([t`Why`, entry.status_reason]);
+  if (linked.length) rows.push([t`Based on`, edgeList(linked, (edge) => edge.to, reference)]);
   // Secondary provenance waits behind one quiet disclosure.
   const more: Row[] = [];
   if (backlinks.length)
-    more.push([t`Cited by`, edgeList(backlinks, (edge) => edge.from, reference)]);
+    more.push([t`Used by`, edgeList(backlinks, (edge) => edge.from, reference)]);
   if (entry.created_at)
     more.push([
       t`Recorded`,
@@ -203,13 +212,13 @@ export function ScienceEntryDetail({
     >
       <FactGrid label={t`Details of ${ph({ type: ENTRY_TYPE_LABELS[entry.type] })}`} rows={rows} />
       {more.length || sources ? (
-        <details className="group/more mt-1 min-w-0 text-xs" data-slot="science-entry-more">
+        <details className="group/more mt-1.5 min-w-0 text-xs" data-slot="science-entry-more">
           <summary className="flex w-fit cursor-pointer list-none items-center gap-1 leading-[1.375rem] text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
             <ChevronRightIcon
               aria-hidden
               className="size-3 motion-safe:transition-transform group-open/more:rotate-90"
             />
-            {t`More`}
+            {t`Provenance & connections`}
           </summary>
           {more.length ? (
             <FactGrid
@@ -225,17 +234,20 @@ export function ScienceEntryDetail({
 }
 
 export interface ScienceEntryDetailPanelProps extends Omit<ScienceEntryDetailProps, 'className'> {
+  branches?: readonly ScienceBranch[];
   onClose: () => void;
   onShowInLog?: () => void;
+  onTraceThread?: (entryId: string) => void;
   onViewInTranscript?: (entry: ScienceEntry) => void;
 }
 
 /**
- * Standalone detail drawer used alongside the Lineage graph when an entry is selected,
- * rendering the same shared `ScienceEntryDetail` with a compact header and close action.
+ * Resizable detail drawer used alongside the Lineage graph when an entry is selected,
+ * rendering the same shared `ScienceEntryDetail` with a draggable top resize grip.
  */
 export function ScienceEntryDetailPanel({
   entry,
+  branches,
   byId,
   titles,
   backlinks,
@@ -243,68 +255,125 @@ export function ScienceEntryDetailPanel({
   onSelectEntry,
   onClose,
   onShowInLog,
+  onTraceThread,
   onViewInTranscript,
 }: ScienceEntryDetailPanelProps) {
-  const state = entryState(entry);
+  const state = entryState(entry, branches);
+  const stale = isStaleRunningExperiment(entry, branches);
+  const [heightPx, setHeightPx] = useState(240);
+  const dragRef = useRef<{ y: number; h: number } | null>(null);
+
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = { y: event.clientY, h: heightPx };
+  };
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current) return;
+    const next = Math.max(140, Math.min(520, dragRef.current.h + (dragRef.current.y - event.clientY)));
+    setHeightPx(next);
+  };
+  const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current) return;
+    dragRef.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
+
   return (
     <section
       aria-label={t`Details of ${ph({ type: ENTRY_TYPE_LABELS[entry.type] })}`}
-      className="max-h-[48%] shrink-0 overflow-y-auto border-t bg-background px-3 py-2.5 sm:px-4"
+      className="flex shrink-0 flex-col border-t bg-background"
       data-slot="science-entry-detail-panel"
+      style={{ height: `${heightPx}px`, maxHeight: '70%' }}
     >
-      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <EntryKindIcon className="text-muted-foreground" type={entry.type} />
-          <span className="text-label font-semibold text-foreground">
-            {ENTRY_TYPE_LABELS[entry.type]}
-          </span>
-          <ScienceStatus state={state} />
-        </div>
-        <div className="flex flex-wrap items-center gap-1">
-          {onShowInLog ? (
-            <button
-              className="inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-caption text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-              onClick={onShowInLog}
-              type="button"
-            >
-              <ListIcon aria-hidden="true" className="size-3" />
-              {t`Show in log`}
-            </button>
-          ) : null}
-          {entry.invocation && onViewInTranscript ? (
-            <button
-              className="inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-caption text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-              onClick={() => onViewInTranscript(entry)}
-              type="button"
-            >
-              <MessageSquareTextIcon aria-hidden="true" className="size-3" />
-              {t`View in transcript`}
-            </button>
-          ) : null}
-          <button
-            aria-label={t`Close details`}
-            className="inline-flex size-6 cursor-pointer items-center justify-center rounded text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-            data-hint={t`Close details`}
-            onClick={onClose}
-            type="button"
-          >
-            <XIcon aria-hidden="true" className="size-3.5" />
-          </button>
-        </div>
+      <div
+        aria-label={t`Resize detail drawer`}
+        aria-orientation="horizontal"
+        className="group/drawer-resize flex h-3 shrink-0 cursor-row-resize touch-none items-center justify-center border-b border-border/50 bg-muted/20 hover:bg-primary/10"
+        data-slot="science-detail-resize"
+        onDoubleClick={() => setHeightPx(240)}
+        onPointerCancel={onPointerUp}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        role="separator"
+        tabIndex={0}
+      >
+        <span className="h-1 w-9 rounded-full bg-border transition-colors group-hover/drawer-resize:bg-primary/70" />
       </div>
-      {entry.type === 'observation' && typeof entry.fields.result === 'string' && entry.fields.result.trim() ? null : (
-        <p className="mb-2 text-body leading-snug font-medium break-words whitespace-pre-wrap text-foreground">
-          {entrySummary(entry)}
-        </p>
-      )}
-      <ScienceEntryDetail
-        backlinks={backlinks}
-        byId={byId}
-        entry={entry}
-        links={links}
-        onSelectEntry={onSelectEntry}
-        titles={titles}
-      />
+      <div className="min-h-0 flex-1 overflow-y-auto px-3 py-2.5 sm:px-4">
+        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <EntryKindIcon className="text-muted-foreground" type={entry.type} />
+            <span className="text-label font-semibold text-foreground">
+              {ENTRY_TYPE_LABELS[entry.type]}
+            </span>
+            <ScienceStatus state={state} />
+            {stale ? (
+              <span className="text-caption text-muted-foreground">
+                {t`(no job currently active)`}
+              </span>
+            ) : null}
+          </div>
+          <div className="flex flex-wrap items-center gap-1">
+            {onTraceThread ? (
+              <button
+                className="inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-caption text-primary hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={() => onTraceThread(entry.id)}
+                type="button"
+              >
+                <GitBranchIcon aria-hidden="true" className="size-3" />
+                {t`Trace thread`}
+              </button>
+            ) : null}
+            {onShowInLog ? (
+              <button
+                className="inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-caption text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={onShowInLog}
+                type="button"
+              >
+                <ListIcon aria-hidden="true" className="size-3" />
+                {t`Show in Explore`}
+              </button>
+            ) : null}
+            {entry.invocation && onViewInTranscript ? (
+              <button
+                className="inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-caption text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={() => onViewInTranscript(entry)}
+                type="button"
+              >
+                <MessageSquareTextIcon aria-hidden="true" className="size-3" />
+                {t`Show in conversation`}
+              </button>
+            ) : null}
+            <button
+              aria-label={t`Close details`}
+              className="inline-flex size-6 cursor-pointer items-center justify-center rounded text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              data-hint={t`Close details`}
+              onClick={onClose}
+              type="button"
+            >
+              <CloseIcon aria-hidden="true" className="size-3.5" />
+            </button>
+          </div>
+        </div>
+        {entry.type === 'observation' && typeof entry.fields.result === 'string' && entry.fields.result.trim() ? null : (
+          <p className="mb-2 text-body leading-snug font-medium break-words whitespace-pre-wrap text-foreground">
+            {entrySummary(entry)}
+          </p>
+        )}
+        <ScienceEntryDetail
+          backlinks={backlinks}
+          byId={byId}
+          entry={entry}
+          links={links}
+          onSelectEntry={onSelectEntry}
+          titles={titles}
+        />
+      </div>
     </section>
   );
 }
@@ -388,24 +457,24 @@ function typeRows(
     }
     case 'hypothesis':
       return facts(entry, [
-        [t`Statement`, 'claim'],
-        [t`Refuted if`, 'refuting_prediction'],
+        [t`Claim`, 'claim'],
+        [t`Would be disproved if`, 'refuting_prediction'],
         [t`Formula`, 'formula'],
       ]);
     case 'experiment':
       return facts(entry, [
-        [t`Method`, 'method'],
+        [t`How it was run`, 'method'],
         [t`Sample size`, 'sample_size'],
       ]);
     case 'observation': {
       const rows: Row[] = [
-        ...facts(entry, [[t`Result`, 'result']]),
+        ...facts(entry, [[t`Finding`, 'result']]),
         ...measurementRows(entry),
       ];
       const calls = observationCallItems(entry, links);
       if (calls.length) {
         rows.push([
-          t`From calls`,
+          t`Produced by`,
           <ul className="grid min-w-0 gap-0.5" key="from-calls">
             {calls.map((item) => (
               <li className="min-w-0" key={item.key}>
@@ -572,8 +641,16 @@ function observationCallItems(entry: ScienceEntry, links: ScienceCallLinks): Cal
     seen.add(callId);
     const lin = lineageById.get(callId);
     const script = scripts.get(callId);
-    const subject = script ? basename(script) : lin?.tool || callId;
-    const label = script || lin?.tool ? t`${subject} run` : callId;
+    let label: string;
+    if (lin) {
+      const summary = summarizeCallAction(lin);
+      const scriptName = script ? basename(script) : summary.detail;
+      label = scriptName ? `${summary.label} (${scriptName})` : summary.label;
+    } else if (script) {
+      label = `${humanizeToolName('run_python')} (${basename(script)})`;
+    } else {
+      label = t`Recorded step`;
+    }
     ordered.push({ callId, session: lin?.session || session, label });
   };
   for (const call of fromCalls(entry)) add(call.callId, call.session);

@@ -21,8 +21,6 @@ import {
  * - `{"$if": slot, "then": X, "else": Y}` becomes X when the slot is provided
  *   (after defaults) and Y otherwise; with no `else` the enclosing key or
  *   array element is dropped.
- *
- * `test-fixtures/chart/preset_cases.json` pins the output to the Python one.
  */
 
 export type ChartPresetName = 'trajectories' | 'heatmap' | 'spectra' | 'boxplot' | 'scatter';

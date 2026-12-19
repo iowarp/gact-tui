@@ -5,8 +5,7 @@ import guardRules from './chart-assets/guard_rules.json';
  * (`clio_schemas.a2ui.chart_spec.check_chart_spec`, clio-schemas 0.5.2).
  *
  * Every limit comes from `chart-assets/guard_rules.json`, a byte copy of
- * `schemas/a2ui/chart/guard_rules.json`; the shared fixtures in
- * `test-fixtures/chart/guard_cases.json` pin this port to the Python one.
+ * `schemas/a2ui/chart/guard_rules.json`.
  * A spec that fails is never handed to Vega — the chart states why instead.
  *
  * `bind_element_not_allowed` previously shipped here under a client-only

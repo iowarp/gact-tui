@@ -9,6 +9,7 @@ import {
   mcpServerPreparationSchema,
   mcpServerStderrLogSchema,
 } from './schemas.js';
+import { optionalCredentialLocationSchema } from './secret-storage-domain.js';
 
 function logScopeQuery(scope: McpServerLogScope, extra: Record<string, string> = {}): string {
   const query = new URLSearchParams(extra);
@@ -61,6 +62,7 @@ const savedMcpServiceSchema = z.object({
   always_load: z.boolean(),
   spec: z.record(z.string(), z.unknown()).default({}),
   stderr_log: mcpServerStderrLogSchema.optional().catch(undefined),
+  credential_location: optionalCredentialLocationSchema,
 });
 
 /** A service the person saved (Settings or `clio-agent mcp add`), not yet started. */

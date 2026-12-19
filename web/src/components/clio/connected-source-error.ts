@@ -1,5 +1,6 @@
 import { TransportError } from '@clio/core/v3';
 import { vocab } from '@/lib/brand-vocabulary';
+import { formatSignInError, isVaultLockedError } from '@/lib/credential-location';
 import { t, ph } from '@lingui/core/macro';
 
 const RAW_HTTP = /^request failed with \d{3}\b/i;
@@ -9,6 +10,9 @@ const RAW_HTTP = /^request failed with \d{3}\b/i;
  * ("Request failed with 404 Not Found") never reach the reader.
  */
 export function connectedSourceErrorMessage(error: unknown): string {
+  if (isVaultLockedError(error)) {
+    return formatSignInError(error) ?? t`Your sign-in vault is locked. Unlock it first to sign in or save credentials.`;
+  }
   const status = error instanceof TransportError ? error.status : undefined;
   if (status === 404)
     return t`Connected data is not available on this ${ph({ agent: vocab.agent })}.`;

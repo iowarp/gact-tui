@@ -2,9 +2,11 @@ import type { Artifact, SubagentRun } from '@clio/core/v3';
 import { ArrowUpLeftIcon, WorkflowIcon } from 'lucide-react';
 import { useContext, type ReactNode } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useActiveModelOptions } from '@/hooks/use-active-model-options';
 import { useFlowRun } from '@/hooks/use-flow-run';
 import { useLiveSessionTranscript } from '@/hooks/use-live-session-transcript';
 import { useNow } from '@/hooks/use-now';
+import { useWorkspaceCapabilities } from '@/hooks/use-workspace-capabilities';
 import { formatDuration } from '@/lib/format';
 import { useLiveStore } from '@/store/live-store';
 import { ClioConversation } from './conversation';
@@ -13,7 +15,7 @@ import { flowLabel } from './flow-tool-presentation';
 import { SubagentModel } from './subagent-model';
 import { clioStatusLabel } from './status';
 import type { SubagentOpenTarget } from './subagent-card';
-import { ChildConversationFollowup } from './child-conversation-followup';
+import { ChildSessionComposer } from './child-session-composer';
 import { PresentationNavigation } from './presentation-navigation';
 import { FrameBar, FrameCrumbs } from './primitives/frame-bar';
 import { IconButton } from './primitives/icon-button';
@@ -122,6 +124,12 @@ export function ClioSubagentCanvasView({
   };
 
   const now = useNow(subagent.state === 'running');
+  const workspaceCapabilities = useWorkspaceCapabilities();
+  const modelState = useActiveModelOptions({
+    ...workspaceCapabilities,
+    messages,
+    session: childSession,
+  });
   const flowRun = useFlowRun(
     subagent.session_id,
     subagent.id,
@@ -225,11 +233,19 @@ export function ClioSubagentCanvasView({
           workspaceId={workspaceId}
         />
       </div>
-      <ChildConversationFollowup
-        sessionId={childSessionId}
-        parentSessionId={subagent.session_id}
-        workspaceId={workspaceId}
-      />
+      <div className="shrink-0 border-t border-border/60 bg-background px-3 py-2.5">
+        <ChildSessionComposer
+          effort={modelState.activeEffort}
+          model={subagent.model_choice?.ran.model_id ?? modelState.activeModel}
+          modelOptions={modelState.modelOptions}
+          parentSessionId={subagent.session_id}
+          provider={subagent.model_choice?.ran.provider_id ?? modelState.activeProvider}
+          sessionId={childSessionId}
+          state={childSession?.state ?? (subagent.state === 'running' ? 'running' : 'completed')}
+          variant="welcome"
+          workspaceId={workspaceId}
+        />
+      </div>
     </SubagentFrame>
   );
 }

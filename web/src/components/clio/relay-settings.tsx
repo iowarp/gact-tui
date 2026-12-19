@@ -2,19 +2,28 @@ import type { McpServerDefinition } from '@clio/core/v3';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useContext, useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import { useAuthPosture } from '@/hooks/use-auth-posture';
 import { useRepository } from '@/hooks/use-repository';
 import { useRemoveSavedMcp, useSavedMcpServices } from '@/hooks/use-saved-mcp-services';
+import {
+  isNonOsSecretStore,
+  postureToCredentialLocation,
+} from '@/lib/credential-location';
 import { anyServerPreparing } from '@/lib/mcp-preparation';
 import { mcpServiceEntries } from '@/lib/mcp-service-entries';
-import { serviceKind } from '@/lib/mcp-service-presentation';
+import { serviceEntryTitle, serviceKind } from '@/lib/mcp-service-presentation';
 import { queryKeys } from '@/lib/query-keys';
 import { MCP_PREPARING_POLL_MS } from '@/lib/runtime-limits';
 import { newItemKey } from '@/lib/settings-row-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { CredentialLocationRow } from './credential-location-row';
+import { SecretStorePostureNotice } from './secret-store-posture-notice';
 import { ExtensionAddDialog } from './extension-add-dialog';
+import { McpConnectionDetails } from './mcp-connection-details';
 import { McpSignInDialog } from './mcp-sign-in';
+import { DetailPane, ListDetailLayout } from './primitives/detail-pane';
 import { StateView } from './primitives/state-view';
-import { McpServiceList } from './settings-mcp-services';
+import { McpServiceIcon, McpServiceList } from './settings-mcp-services';
 import { SettingsGroupLabel } from './settings-row';
 import { PracticeLayerContext } from '@/lib/school/practice/practice-layer-context';
 import { tourAnchor } from '@/lib/school/anchors';
@@ -33,8 +42,10 @@ export function RelaySettings() {
   const inPractice = useContext(PracticeLayerContext);
   const { settings } = useConnectionSettings();
   const saved = useSavedMcpServices();
+  const authPosture = useAuthPosture();
   const [adding, setAdding] = useState(false);
   const [signingIn, setSigningIn] = useState('');
+  const [detailKey, setDetailKey] = useState('');
 
   const servers = useQuery({
     queryKey: queryKeys.key('mcp-servers', settings.endpoint, 'global', undefined),
@@ -49,6 +60,10 @@ export function RelaySettings() {
       ),
     [servers.data, saved.data],
   );
+  const detailEntry = entries.find((entry) => entry.key === detailKey);
+  const relayCredentialLocation = authPosture.data
+    ? postureToCredentialLocation(authPosture.data)
+    : undefined;
 
   const invalidate = () =>
     Promise.all([
@@ -57,6 +72,8 @@ export function RelaySettings() {
       queryClient.invalidateQueries({
         queryKey: queryKeys.key('mcp-configurations', settings.endpoint),
       }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.key('relay-status', settings.endpoint) }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.key('auth-posture', settings.endpoint) }),
     ]);
   const reconnect = useMutation({
     mutationFn: (server: McpServerDefinition) => repository.reconnectMcpServer(server.id),
@@ -98,10 +115,12 @@ export function RelaySettings() {
       <McpServiceList
         entries={entries}
         label={GROUP}
+        onDetails={(entry) => setDetailKey((current) => (current === entry.key ? '' : entry.key))}
         onDisconnect={(server) => disconnect.mutateAsync(server)}
         onReconnect={(server) => reconnect.mutate(server)}
         onRemoveSaved={(service) => removeSaved.mutateAsync(service)}
         reconnecting={reconnect.isPending ? reconnect.variables?.id : undefined}
+        selectedKey={detailEntry?.key}
       />
     );
 
@@ -119,7 +138,35 @@ export function RelaySettings() {
       >
         {GROUP}
       </SettingsGroupLabel>
-      {list}
+      <SecretStorePostureNotice className="mb-2" posture={authPosture.data} />
+      {relayCredentialLocation && !isNonOsSecretStore(authPosture.data) ? (
+        <div className="mb-2 border-b border-border/60 pb-2">
+          <CredentialLocationRow
+            label={t`Credential storage`}
+            location={relayCredentialLocation}
+          />
+        </div>
+      ) : null}
+      <ListDetailLayout
+        detail={
+          detailEntry && (detailEntry.server || detailEntry.saved) ? (
+            <DetailPane
+              icon={<McpServiceIcon entry={detailEntry} />}
+              key={detailEntry.key}
+              onClose={() => setDetailKey('')}
+              title={serviceEntryTitle(detailEntry)}
+            >
+              <McpConnectionDetails
+                credentialLocation={
+                  detailEntry.saved?.credential_location ?? detailEntry.server?.credential_location
+                }
+                server={(detailEntry.server ?? detailEntry.saved)!}
+              />
+            </DetailPane>
+          ) : undefined
+        }
+        list={list}
+      />
       {/* Notes are the first thing a narrow window drops. */}
       {inPractice ? null : (
         <p className="mt-3 text-xs text-muted-foreground max-sm:hidden">

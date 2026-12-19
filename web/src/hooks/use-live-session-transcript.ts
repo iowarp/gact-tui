@@ -112,6 +112,29 @@ export function useLiveSessionTranscript(
         updateEntities((base) => ({ ...base, stream: 'reconnecting' }));
         await abortableDelay(controller, reconnectDelay);
         reconnectDelay = nextReconnectDelay(reconnectDelay);
+        if (controller.signal.aborted) break;
+        try {
+          const [fresh, surfaces] = await Promise.all([
+            repository.transcript(sessionId, controller.signal, { limit: TRANSCRIPT_PAGE_SIZE }),
+            repository.surfaces(sessionId, controller.signal),
+          ]);
+          if (controller.signal.aborted) break;
+          cursor = fresh.cursor ?? cursor;
+          const reconciled = stateFromSnapshot({
+            ...fresh,
+            surfaces: Object.values({
+              ...recordById(fresh.surfaces),
+              ...recordById(surfaces),
+            }),
+          });
+          updateEntities((base) => ({
+            ...reconciled,
+            stream: base.stream,
+            gaps: base.gaps,
+          }));
+        } catch {
+          // If the service is still down, the next stream attempt will back off and retry.
+        }
         notifyA2uiViewersReconnected();
       }
     })();

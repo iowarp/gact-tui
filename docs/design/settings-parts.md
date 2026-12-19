@@ -207,5 +207,5 @@ Other primitives (status indicator, tags, split button, key chips) are in `compo
 - Fixed, aligned columns. Icons have hover names. Shortcuts come from the registry
   (`lib/shortcuts/`).
 - Keep every feature develop has. Rearrange it into these parts.
-- Mock data for screenshots and e2e goes in `web/e2e/fixture-data.mjs` and
-  `fixture-server.mjs`.
+- Mock data for review screenshots goes in `web/e2e/fixture-data.mjs` and
+  `fixture-server.mjs`. CI's browser journeys use a real clio-agent instead.

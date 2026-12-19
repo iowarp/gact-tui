@@ -39,6 +39,7 @@ import { ItemList } from './primitives/item-row';
 import { RowConfirm } from './primitives/row-confirm';
 import { StateView } from './primitives/state-view';
 import { ph, plural, t } from '@lingui/core/macro';
+import { vocab } from '@/lib/brand-vocabulary';
 
 export type ExtensionDetail =
   | { kind: 'connector'; id: string }
@@ -149,7 +150,10 @@ export function ExtensionLibraryYours({
   const row = (entry: ExtensionEntry) => {
     if (entry.kind === 'connector') {
       const target: ExtensionDetail = { kind: 'connector', id: entry.connector.id };
-      const canEnable = !entry.connector.enabled && entry.connector.state.status !== 'starting';
+      const canEnable =
+        !entry.connector.enabled &&
+        !entry.connector.unavailable &&
+        entry.connector.state.status !== 'starting';
       return (
         <ExtensionRow
           icon={<ConnectorLogo className="size-5 text-[9px]" connector={entry.connector} />}
@@ -275,8 +279,8 @@ export function ExtensionLibraryYours({
       const updateNeeds =
         updateStatus?.status === 'incompatible'
           ? updateStatus.min_clio_version
-            ? t`Update requires CLIO ${ph({ version: updateStatus.min_clio_version })}`
-            : t`Update requires a newer CLIO version`
+            ? t`Update requires ${ph({ agent: vocab.agent })} ${ph({ version: updateStatus.min_clio_version })}`
+            : t`Update requires a newer ${ph({ agent: vocab.agent })} version`
           : updateStatus?.status === 'error' && updateStatus.message
             ? updateStatus.message
             : undefined;
@@ -482,8 +486,8 @@ export function ExtensionLibraryYours({
           ) : incompatibleMarketplace ? (
             <span>
               {incompatibleRequiredVersion
-                ? t`Update held: requires CLIO ${ph({ version: incompatibleRequiredVersion })}`
-                : t`Update held: requires a newer CLIO version`}
+                ? t`Update held: requires ${ph({ agent: vocab.agent })} ${ph({ version: incompatibleRequiredVersion })}`
+                : t`Update held: requires a newer ${ph({ agent: vocab.agent })} version`}
             </span>
           ) : failedMarketplaceCheck ? (
             <span className="truncate">{failedMarketplaceMessage}</span>

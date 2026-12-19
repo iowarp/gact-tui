@@ -24,6 +24,14 @@ export interface WorkflowEdit {
   step: string;
   /** Who asked for the change: an editor step, or a repair of one (`repair:<step>`). */
   by: string;
+  /** Resolved editor name to display in plain sentences (empty if not recorded). */
+  actor?: string;
+  /** Original step id this change replaces, when `repairing` was recorded. */
+  repairing?: string;
+  /** True when the replaced step failed with `step_timeout`. */
+  replacesTimedOut?: boolean;
+  /** True when the replaced step failed (any failure stall or failed status). */
+  replacesFailed?: boolean;
   target: string;
   after: string[];
   outcome: WorkflowEditOutcome;
@@ -52,15 +60,45 @@ export function editOrigin(by: string): string {
 export function workflowEdits(run: FlowRun): WorkflowEdit[] {
   const rows: WorkflowEdit[] = [];
   const open = new Map<string, WorkflowEdit>();
+  const failedSteps = new Set<string>();
+  const timedOutSteps = new Set<string>();
+  const stepAddedBy = new Map<string, string>();
+  for (const step of run.view?.steps ?? []) {
+    if (step.status === 'failed') failedSteps.add(step.id);
+    if (step.status === 'timed_out') {
+      failedSteps.add(step.id);
+      timedOutSteps.add(step.id);
+    }
+    if (step.added_by) stepAddedBy.set(step.id, step.added_by);
+  }
+  const singleEditor = run.view?.editors.length === 1 ? (run.view.editors[0] ?? '') : '';
+
+  const resolveActor = (by: string, repairing: string): string => {
+    const origin = editOrigin(by).trim();
+    if (origin && origin !== repairing) return origin;
+    if (singleEditor) return singleEditor;
+    return origin && !by.startsWith('repair:') ? origin : '';
+  };
+
   for (const event of run.events) {
     const step = event.step ?? '';
     if (!step) continue;
+    if (event.event === 'step_failed') {
+      failedSteps.add(step);
+      if (event.stall === 'step_timeout') timedOutSteps.add(step);
+      continue;
+    }
     const by = text(event.by);
+    const repairing =
+      text(event.repairing).trim() || (by.startsWith('repair:') ? by.slice('repair:'.length) : '');
+    const actor = resolveActor(by, repairing);
     switch (event.event) {
       case 'step_proposed': {
         const row: WorkflowEdit = {
           step,
           by,
+          ...(actor ? { actor } : {}),
+          ...(repairing ? { repairing } : {}),
           target: text(event.target),
           after: list(event.after),
           outcome: 'proposed',
@@ -74,10 +112,14 @@ export function workflowEdits(run: FlowRun): WorkflowEdit[] {
         const row = open.get(step) ?? {
           step,
           by,
+          ...(actor ? { actor } : {}),
+          ...(repairing ? { repairing } : {}),
           target: text(event.target),
           after: list(event.after),
           outcome: 'proposed' as const,
         };
+        if (!row.actor && actor) row.actor = actor;
+        if (!row.repairing && repairing) row.repairing = repairing;
         if (!open.has(step)) rows.push(row);
         open.delete(step);
         if (event.event === 'step_added')
@@ -90,12 +132,20 @@ export function workflowEdits(run: FlowRun): WorkflowEdit[] {
         break;
       }
       case 'step_cancelled':
-        rows.push({ step, by, target: '', after: [], outcome: 'cancelled' });
+        rows.push({
+          step,
+          by,
+          ...(actor ? { actor } : {}),
+          target: '',
+          after: [],
+          outcome: 'cancelled',
+        });
         break;
       case 'cancel_rejected':
         rows.push({
           step,
           by,
+          ...(actor ? { actor } : {}),
           target: '',
           after: [],
           outcome: 'cancel_refused',
@@ -112,9 +162,11 @@ export function workflowEdits(run: FlowRun): WorkflowEdit[] {
       if (proposal.reason) row.note = proposal.reason;
       continue;
     }
+    const actor = resolveActor(proposal.by, '');
     rows.push({
       step: proposal.id,
       by: proposal.by,
+      ...(actor ? { actor } : {}),
       target: proposal.target,
       after: proposal.after,
       outcome: 'awaiting',
@@ -126,8 +178,98 @@ export function workflowEdits(run: FlowRun): WorkflowEdit[] {
       step.description ? [[step.id, step.description]] : [],
     ),
   );
-  for (const row of rows) if (!row.note && notes.has(row.step)) row.note = notes.get(row.step);
+  for (const row of rows) {
+    if (!row.note && notes.has(row.step)) row.note = notes.get(row.step);
+    if (!row.actor && stepAddedBy.has(row.step)) row.actor = stepAddedBy.get(row.step);
+    if (row.repairing) {
+      if (timedOutSteps.has(row.repairing)) row.replacesTimedOut = true;
+      if (failedSteps.has(row.repairing)) row.replacesFailed = true;
+    }
+  }
   return rows;
+}
+
+/** One plain sentence describing a workflow change while the run was in progress. */
+export function editSentence(edit: WorkflowEdit): string {
+  const actor = edit.actor?.trim() ?? '';
+  const step = edit.step;
+  const replaced = edit.repairing?.trim() ?? '';
+  const reason = rejectionText(edit.reason ?? '');
+
+  switch (edit.outcome) {
+    case 'added':
+      if (replaced && edit.replacesTimedOut) {
+        return actor
+          ? t`${ph({ actor })} added ${ph({ step })} to replace ${ph({ replaced })}, which timed out.`
+          : t`Added ${ph({ step })} to replace ${ph({ replaced })}, which timed out.`;
+      }
+      if (replaced && edit.replacesFailed) {
+        return actor
+          ? t`${ph({ actor })} added ${ph({ step })} to replace ${ph({ replaced })}, which failed.`
+          : t`Added ${ph({ step })} to replace ${ph({ replaced })}, which failed.`;
+      }
+      if (replaced) {
+        return actor
+          ? t`${ph({ actor })} added ${ph({ step })} to replace ${ph({ replaced })}.`
+          : t`Added ${ph({ step })} to replace ${ph({ replaced })}.`;
+      }
+      return actor
+        ? t`${ph({ actor })} added ${ph({ step })}.`
+        : t`Added ${ph({ step })}.`;
+    case 'approved':
+      if (replaced && edit.replacesTimedOut) {
+        return actor
+          ? t`${ph({ actor })} added ${ph({ step })} to replace ${ph({ replaced })}, which timed out, after you approved it.`
+          : t`Added ${ph({ step })} to replace ${ph({ replaced })}, which timed out, after you approved it.`;
+      }
+      if (replaced && edit.replacesFailed) {
+        return actor
+          ? t`${ph({ actor })} added ${ph({ step })} to replace ${ph({ replaced })}, which failed, after you approved it.`
+          : t`Added ${ph({ step })} to replace ${ph({ replaced })}, which failed, after you approved it.`;
+      }
+      if (replaced) {
+        return actor
+          ? t`${ph({ actor })} added ${ph({ step })} to replace ${ph({ replaced })} after you approved it.`
+          : t`Added ${ph({ step })} to replace ${ph({ replaced })} after you approved it.`;
+      }
+      return actor
+        ? t`${ph({ actor })} added ${ph({ step })} after you approved it.`
+        : t`Added ${ph({ step })} after you approved it.`;
+    case 'awaiting':
+      if (replaced) {
+        return actor
+          ? t`${ph({ actor })} proposed ${ph({ step })} to replace ${ph({ replaced })}, awaiting your approval.`
+          : t`Proposed ${ph({ step })} to replace ${ph({ replaced })}, awaiting your approval.`;
+      }
+      return actor
+        ? t`${ph({ actor })} proposed ${ph({ step })}, awaiting your approval.`
+        : t`Proposed ${ph({ step })}, awaiting your approval.`;
+    case 'proposed':
+      if (replaced) {
+        return actor
+          ? t`${ph({ actor })} proposed ${ph({ step })} to replace ${ph({ replaced })}.`
+          : t`Proposed ${ph({ step })} to replace ${ph({ replaced })}.`;
+      }
+      return actor
+        ? t`${ph({ actor })} proposed ${ph({ step })}.`
+        : t`Proposed ${ph({ step })}.`;
+    case 'declined':
+      return actor
+        ? t`${ph({ actor })} proposed ${ph({ step })}, which you declined.`
+        : t`Proposed ${ph({ step })}, which you declined.`;
+    case 'rejected':
+      return actor
+        ? t`${ph({ actor })} proposed ${ph({ step })}, which was not added: ${ph({ reason })}.`
+        : t`Proposed ${ph({ step })}, which was not added: ${ph({ reason })}.`;
+    case 'cancelled':
+      return actor
+        ? t`${ph({ actor })} cancelled ${ph({ step })} before it ran.`
+        : t`Cancelled ${ph({ step })} before it ran.`;
+    case 'cancel_refused':
+      return actor
+        ? t`${ph({ actor })} asked to cancel ${ph({ step })}, which was refused: ${ph({ reason })}.`
+        : t`Asked to cancel ${ph({ step })}, which was refused: ${ph({ reason })}.`;
+  }
 }
 
 /** What became of a change, in words; a rejection's typed reason is shown beside it. */

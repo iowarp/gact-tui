@@ -1,0 +1,37 @@
+name: Pinned clio-agent
+description: >-
+  Check out clio-agent at the pinned commit with its marketplace submodule and
+  sync its environment, for the real-stack journeys (web/e2e/real-stack.mjs).
+inputs:
+  ref:
+    description: clio-agent commit SHA
+    required: true
+  path:
+    description: Checkout directory inside the workspace
+    required: false
+    default: .clio-agent
+outputs:
+  checkout:
+    description: Absolute path of the synced checkout
+    value: ${{ steps.done.outputs.checkout }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v4
+      with:
+        repository: iowarp/clio-agent
+        ref: ${{ inputs.ref }}
+        path: ${{ inputs.path }}
+        submodules: recursive
+        persist-credentials: false
+    - uses: astral-sh/setup-uv@v6
+      with:
+        enable-cache: true
+        cache-dependency-glob: ${{ inputs.path }}/uv.lock
+    - name: Sync clio-agent
+      shell: bash
+      working-directory: ${{ inputs.path }}
+      run: uv sync --frozen --no-dev --python 3.12
+    - id: done
+      shell: bash
+      run: echo "checkout=$GITHUB_WORKSPACE/${{ inputs.path }}" >> "$GITHUB_OUTPUT"

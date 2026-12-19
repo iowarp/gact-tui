@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   editOrigin,
-  editOutcomeText,
+  editSentence,
   workflowEdits,
   type FlowQuestion,
   type WorkflowEdit,
@@ -117,45 +117,15 @@ function EditRow({
   open: (step: string, label: string) => ReactNode;
 }) {
   const origin = editOrigin(edit.by);
-  const cancelled = edit.outcome === 'cancelled' || edit.outcome === 'cancel_refused';
-  const step = edit.step;
-  const target = edit.target;
-  const after = edit.after.join(', ');
-  const what = cancelled
-    ? t`Cancel ${step}`
-    : target && after
-      ? t`${step} runs ${target} after ${after}`
-      : target
-        ? t`${step} runs ${target}`
-        : after
-          ? t`${step} after ${after}`
-          : step;
-  const repair = edit.by.startsWith('repair:');
-  const by = !edit.by
-    ? ''
-    : cancelled
-      ? repair
-        ? t`asked by ${origin} (a repair)`
-        : t`asked by ${origin}`
-      : repair
-        ? t`proposed by ${origin} (a repair)`
-        : t`proposed by ${origin}`;
+  const openStep = open(edit.step, t`the step`);
+  const openOrigin = !openStep && origin ? open(origin, t`where it was proposed`) : null;
   return (
-    <li className="grid min-w-0 gap-0.5">
-      <p className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-        <span className="font-mono">{what}</span>
-        <span className="text-muted-foreground">{by}</span>
-        {origin ? open(origin, t`where it was proposed`) : null}
-      </p>
+    <li className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
       <p className="min-w-0 [overflow-wrap:anywhere]">
-        <span className="font-medium">{editOutcomeText(edit)}</span>
-        {edit.reason ? (
-          <span className="ml-1.5 font-mono text-muted-foreground" data-hint={t`Recorded reason`}>
-            ({edit.reason})
-          </span>
-        ) : null}
+        {editSentence(edit)}
         {edit.note ? <span className="text-muted-foreground"> ({edit.note})</span> : null}
       </p>
+      {openStep ?? openOrigin}
     </li>
   );
 }

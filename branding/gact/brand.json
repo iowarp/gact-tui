@@ -2,7 +2,7 @@
   "name": "Agent Workspace",
   "wordmark": "Workspace",
   "agentName": "Agent",
-  "tagline": "A product-neutral agent workspace",
+  "tagline": "",
   "markGlyph": "W",
   "landing": {
     "eyebrow": "Agent Workspace",
@@ -27,7 +27,6 @@
       "wordmark": "Espacio de trabajo",
       "agentName": "Agente",
       "agentNameType": "common",
-      "tagline": "Un espacio de trabajo para agentes, sin marca de producto",
       "landing": {
         "eyebrow": "Espacio de trabajo para agentes",
         "headline": "Tu trabajo con agentes, en un solo lugar.",
@@ -40,7 +39,6 @@
     "ja": {
       "wordmark": "ワークスペース",
       "agentName": "エージェント",
-      "tagline": "製品ブランドに依存しないエージェントワークスペース",
       "landing": {
         "eyebrow": "エージェントワークスペース",
         "headline": "エージェントとの作業を、ひとつの場所に。",
@@ -54,7 +52,6 @@
       "wordmark": "Χώρος εργασίας",
       "agentName": "Πράκτορας",
       "agentNameType": "common",
-      "tagline": "Ένας ουδέτερος χώρος εργασίας για πράκτορες",
       "landing": {
         "eyebrow": "Χώρος εργασίας πρακτόρων",
         "headline": "Η δουλειά σας με πράκτορες, σε ένα σημείο.",

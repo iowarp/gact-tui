@@ -12,7 +12,7 @@ import {
 } from '@tanstack/react-query';
 import { ActivityIcon, ExternalLinkIcon, SearchIcon, WorkflowIcon } from 'lucide-react';
 import { memo, useCallback, useMemo, useRef, useState, type RefObject } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { FilterChips } from '@/components/clio/primitives/filter-chips';
 import { FrameDivider } from '@/components/clio/primitives/frame-bar';
@@ -48,14 +48,26 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import {
+  computeSignInPath,
+  useComputeSitesNeedingSignIn,
+} from '@/hooks/use-compute-sites-needing-sign-in';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionIndicatorState } from '@/hooks/use-connection-indicator-state';
 import { useStalled } from '@/hooks/use-stalled';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { buildFlowRows, buildRows, retainFlowTools, type RunRow } from '@/routes/runs-rows';
+import {
+  buildFlowRows,
+  buildRows,
+  buildSiteSignInRows,
+  fetchVisibleTasksPage,
+  retainFlowTools,
+  type RunRow,
+} from '@/routes/runs-rows';
 import { matchesRunState } from '@/lib/session-agent-tasks';
 import { cn } from '@/lib/utils';
 import { useShortcut } from '@/lib/shortcuts/hooks';
+import { useSharedNow } from '@/lib/shared-clock';
 import { ph, plural, t } from '@lingui/core/macro';
 import {
   cancelDescription,
@@ -95,6 +107,7 @@ const RunsPageRow = memo(function RunsPageRow({
   canStop,
   pending,
   selected,
+  nested = false,
   onSelect,
   onCancel,
 }: {
@@ -103,19 +116,23 @@ const RunsPageRow = memo(function RunsPageRow({
   canStop: boolean;
   pending: boolean;
   selected: boolean;
+  nested?: boolean;
   onSelect: (row: RunRow) => void;
   onCancel: (row: RunRow) => void;
 }) {
   return (
     <RunListRow
       actions={
-        <RunActions
-          onCancel={() => onCancel(row)}
-          pending={pending}
-          row={{ ...row, cancelRequested }}
-        />
+        row.computeSignInSiteId ? undefined : (
+          <RunActions
+            onCancel={() => onCancel(row)}
+            pending={pending}
+            row={{ ...row, cancelRequested }}
+          />
+        )
       }
       cancelRequested={cancelRequested}
+      nested={nested}
       onSelect={onSelect}
       onTitleKeyDown={(event) => {
         if (event.key !== 'Delete' || !canStop) return;
@@ -193,26 +210,34 @@ export function RunsExplorer({
     getNextPageParam: (page) => page.next_cursor ?? undefined,
     enabled: category === 'flows',
   });
-  // Waiting for you is a subset of active, so it reads the same active-only query.
-  const activeOnly =
-    category === 'executions' && (stateFilter === 'active' || stateFilter === 'waiting_user');
+  // Keep one filter-invariant task list by merging active tasks with the paged
+  // history, so active runs stay visible and every filter chip always reports
+  // its own count regardless of which filter is selected.
   const runs = useInfiniteQuery({
-    queryKey: queryKeys.key('tasks', settings.endpoint, activeOnly),
+    queryKey: queryKeys.key('tasks', settings.endpoint, false),
     initialPageParam: undefined as string | undefined,
     queryFn: ({ signal, pageParam }) =>
-      repository.queryTasks({ cursor: pageParam, activeOnly }, signal),
+      fetchVisibleTasksPage(repository, { cursor: pageParam, activeOnly: false }, signal),
     getNextPageParam: (page) => page.cursor ?? undefined,
     // A refetch re-reads every loaded page; spacing it by the page count keeps the
     // list's reads per minute the same however far it has been paged.
     refetchInterval: (query) => RUNS_POLL_MS * Math.max(1, query.state.data?.pages.length ?? 1),
   });
+  const activeRuns = useQuery({
+    queryKey: queryKeys.key('tasks', settings.endpoint, true),
+    queryFn: ({ signal }) => fetchVisibleTasksPage(repository, { activeOnly: true }, signal),
+    refetchInterval: RUNS_POLL_MS,
+  });
   const tasks = useMemo(
     () => [
       ...new Map(
-        (runs.data?.pages.flatMap((page) => page.tasks) ?? []).map((task) => [task.handle, task]),
+        [
+          ...(runs.data?.pages.flatMap((page) => page.tasks) ?? []),
+          ...(activeRuns.data?.tasks ?? []),
+        ].map((task) => [task.handle, task]),
       ).values(),
     ],
-    [runs.data],
+    [activeRuns.data, runs.data],
   );
   // The sessions the shown rows name (task owners, the open conversation), by id.
   const namedSessionIds = useMemo(
@@ -298,9 +323,14 @@ export function RunsExplorer({
       toast.error(error.message);
     },
   });
+  const navigate = useNavigate();
+  const sitesNeedingSignIn = useComputeSitesNeedingSignIn();
   const executionRows = useMemo(
-    () => buildRows(tasks, sessions.data ?? [], workspaces.data ?? []),
-    [tasks, sessions.data, workspaces.data],
+    () => [
+      ...buildSiteSignInRows(sitesNeedingSignIn),
+      ...buildRows(tasks, sessions.data ?? [], workspaces.data ?? []),
+    ],
+    [sitesNeedingSignIn, tasks, sessions.data, workspaces.data],
   );
   const flowRows = useMemo(
     () =>
@@ -391,10 +421,32 @@ export function RunsExplorer({
     onRetry: retryLoading,
     onStopWaiting: stopWaiting,
   });
+  const now = useSharedNow(true, { periodMs: 60_000 });
+  const shownHandles = useMemo(() => new Set(shownRows.map((row) => row.handleId)), [shownRows]);
   const groups = useMemo(() => {
-    const byGroup = new Map<RunGroup, RunRow[]>();
-    const now = Date.now();
+    const childrenByParent = new Map<string, RunRow[]>();
+    const topRows: RunRow[] = [];
     for (const row of shownRows) {
+      if (row.isRelayJobChild && row.parentHandle && shownHandles.has(row.parentHandle)) {
+        const list = childrenByParent.get(row.parentHandle);
+        if (list) list.push(row);
+        else childrenByParent.set(row.parentHandle, [row]);
+      } else {
+        topRows.push(row);
+      }
+    }
+    for (const list of childrenByParent.values()) {
+      list.sort((a, b) => {
+        if (a.jobIndex !== undefined && b.jobIndex !== undefined && a.jobIndex !== b.jobIndex) {
+          return a.jobIndex - b.jobIndex;
+        }
+        const at = Date.parse(a.createdAt || a.updatedAt || '') || 0;
+        const bt = Date.parse(b.createdAt || b.updatedAt || '') || 0;
+        return at - bt;
+      });
+    }
+    const byGroup = new Map<RunGroup, RunRow[]>();
+    for (const row of topRows) {
       const group = runGroup(row.state, row.updatedAt || row.terminalAt || row.createdAt, now);
       const list = byGroup.get(group);
       if (list) list.push(row);
@@ -404,13 +456,22 @@ export function RunsExplorer({
       const groupRows = byGroup.get(group);
       if (!groupRows) return [];
       const sorted = [...groupRows].sort((a, b) => {
+        const signInOrder =
+          Number(Boolean(b.computeSignInSiteId)) - Number(Boolean(a.computeSignInSiteId));
+        if (signInOrder !== 0) return signInOrder;
         const at = Date.parse(a.updatedAt || a.terminalAt || a.createdAt || '') || 0;
         const bt = Date.parse(b.updatedAt || b.terminalAt || b.createdAt || '') || 0;
         return bt - at;
       });
-      return [{ group, rows: sorted }];
+      const expanded: RunRow[] = [];
+      for (const row of sorted) {
+        expanded.push(row);
+        const children = childrenByParent.get(row.handleId);
+        if (children) expanded.push(...children);
+      }
+      return [{ group, rows: expanded, count: sorted.length }];
     });
-  }, [shownRows]);
+  }, [now, shownHandles, shownRows]);
   const listedRow = selectedHandle
     ? (executionRows.find((row) => row.handleId === selectedHandle) ??
       flowRows.find((row) => row.handleId === selectedHandle))
@@ -428,7 +489,9 @@ export function RunsExplorer({
   const ownRow = useMemo(
     () =>
       ownRun.data
-        ? buildRows([ownRun.data], sessions.data ?? [], workspaces.data ?? [])[0]
+        ? buildRows([ownRun.data], sessions.data ?? [], workspaces.data ?? [], {
+            includeChildTasks: true,
+          })[0]
         : undefined,
     [ownRun.data, sessions.data, workspaces.data],
   );
@@ -441,8 +504,14 @@ export function RunsExplorer({
     if (selected && !selected.sessionId) setStateFilter('all');
   }
   const selectRun = useCallback(
-    (row: RunRow) => onSelectedChange({ handle: row.handleId, sessionId: row.ownerSessionId }),
-    [onSelectedChange],
+    (row: RunRow) => {
+      if (row.computeSignInSiteId) {
+        navigate(computeSignInPath(row.computeSignInSiteId));
+        return;
+      }
+      onSelectedChange({ handle: row.handleId, sessionId: row.ownerSessionId });
+    },
+    [navigate, onSelectedChange],
   );
   const closeRun = useCallback(() => onSelectedChange(undefined), [onSelectedChange]);
   const canStopRow = (row: RunRow) =>
@@ -465,17 +534,19 @@ export function RunsExplorer({
       />
     );
   };
-  // Counts are exact only for what is loaded: the active views load active runs.
-  const stateCount = (value: string) =>
-    rows.filter((row) => matchesRunState(row.state, value)).length;
+  // Every chip counts its own filter over the same loaded run list, excluding
+  // nested relay job rows whose parent is also in that filter so chips and
+  // group headers count the exact same top-level items.
+  const stateCount = (value: string) => {
+    const matched = rows.filter((row) => matchesRunState(row.state, value));
+    const matchedHandles = new Set(matched.map((row) => row.handleId));
+    return matched.filter(
+      (row) => !(row.isRelayJobChild && row.parentHandle && matchedHandles.has(row.parentHandle)),
+    ).length;
+  };
   const stateOptions = runStateOptions().map((option) => ({
     ...option,
-    count:
-      option.value === 'active' || option.value === 'waiting_user'
-        ? stateCount(option.value)
-        : option.value === 'attention' && !activeOnly
-          ? stateCount(option.value)
-          : undefined,
+    count: option.value === 'all' ? undefined : stateCount(option.value),
   }));
   const currentState =
     stateOptions.find((option) => option.value === stateFilter) ?? stateOptions[0];
@@ -499,7 +570,8 @@ export function RunsExplorer({
   const footerNote =
     category === 'executions'
       ? runs.hasNextPage
-        ? runs.data?.pages[0]?.total == null
+        ? runs.data?.pages[0]?.total == null ||
+          tasks.length > executionRows.length
           ? t`More available; search covers loaded runs.`
           : totalNote(runs.data.pages[0].total ?? 0)
         : undefined
@@ -592,6 +664,7 @@ export function RunsExplorer({
             none="all"
             onValueChange={setSourceFilter}
             options={runSourceChips()}
+            showLabels
             value={sourceFilter}
           />
         </>
@@ -668,7 +741,7 @@ export function RunsExplorer({
             <StateView kind="empty" title={t`No runs match the current search and filters.`} />
           )
         ) : (
-          groups.map(({ group, rows: groupRows }, groupIndex) => (
+          groups.map(({ group, rows: groupRows, count }, groupIndex) => (
             <section
               // i18n-ignore: element id
               aria-labelledby={`runs-group-${group}`}
@@ -680,7 +753,7 @@ export function RunsExplorer({
                 id={`runs-group-${group}`}
               >
                 <span>{runGroupLabel(group)}</span>
-                <span className="font-normal tabular-nums">{groupRows.length}</span>
+                <span className="font-normal tabular-nums">{count}</span>
                 {groupIndex === 0 ? (
                   <span className="ml-auto font-normal text-faint">{t`Updated`}</span>
                 ) : null}
@@ -692,6 +765,9 @@ export function RunsExplorer({
                     Boolean(row.cancelRequested) || requestedCancellation.has(row.handleId)
                   }
                   key={row.handleId}
+                  nested={Boolean(
+                    row.isRelayJobChild && row.parentHandle && shownHandles.has(row.parentHandle),
+                  )}
                   onCancel={confirmCancel}
                   onSelect={selectRun}
                   pending={cancel.isPending && cancel.variables?.handleId === row.handleId}

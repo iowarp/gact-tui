@@ -27,6 +27,29 @@ export const connectedSourceGeneratedSchema: z.ZodType<ConnectedSource> = z
       })
       .strict(),
     connection: z.enum(['provider', 'local_vault', 'headless_sync']).default('provider'),
+    credential_location: z
+      .union([
+        z
+          .object({
+            backend: z.enum([
+              'os_keyring',
+              'encrypted_file',
+              'owner_file',
+              'memory',
+              'environment',
+              'external_cli',
+              'policy_blocked',
+            ]),
+            detail: z.string().default(''),
+            locked: z.boolean().default(false),
+            policy_locked: z.boolean().default(false),
+            scope: z.string().default(''),
+            store_label: z.string().min(1),
+          })
+          .strict(),
+        z.null(),
+      ])
+      .default(null),
     id: z.string().min(1),
     label: z.string().min(1),
     local_path: z.union([z.string(), z.null()]).default(null),

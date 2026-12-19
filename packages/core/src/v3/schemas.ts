@@ -3,6 +3,7 @@ import { A2UI_VERSION, PROTOCOL_VERSION } from './protocol-versions.js';
 import { forwardCompatibleEnum } from './schema-utils.js';
 import { toolPresentationSchema } from './presentation-schemas.js';
 import { toolExecutionTaskSchema, toolSubmissionSchema } from './tool-execution.js';
+import { optionalCredentialLocationSchema } from './secret-storage-domain.js';
 
 export * from './message-schemas.js';
 export * from './presentation-schemas.js';
@@ -415,6 +416,7 @@ export const relayStatusSchema = z.object({
     .nullish()
     .transform((value) => value ?? undefined),
   detail: z.string().optional(),
+  credential_location: optionalCredentialLocationSchema,
   details: z.record(z.string(), z.unknown()).default({}),
 });
 
@@ -502,6 +504,7 @@ export const mcpServerDefinitionSchema = z.object({
   session_id: z.string().optional(),
   spec: z.record(z.string(), z.unknown()).default({}),
   stderr_log: mcpServerStderrLogSchema.optional().catch(undefined),
+  credential_location: optionalCredentialLocationSchema,
 });
 
 export const promptProfileDefinitionSchema = z.object({

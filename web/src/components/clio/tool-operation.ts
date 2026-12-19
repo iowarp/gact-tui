@@ -5,6 +5,7 @@ import { getToolActionLabel } from './tool-presentation';
 import { TOOL_OPERATIONS, type OperationDefinition } from './tool-operation-contract';
 import {
   isGenericSubject,
+  isRawCodeSubject,
   isRawHandleId,
   operationAnswer,
   operationInput,
@@ -206,10 +207,8 @@ function countSummaryPart(summary: string): string | undefined {
     if (noun.startsWith('document'))
       return plural(count, { one: '# document', other: '# documents' });
     if (noun.startsWith('page')) return plural(count, { one: '# page', other: '# pages' });
-    if (noun.startsWith('section'))
-      return plural(count, { one: '# section', other: '# sections' });
-    if (noun.startsWith('version'))
-      return plural(count, { one: '# version', other: '# versions' });
+    if (noun.startsWith('section')) return plural(count, { one: '# section', other: '# sections' });
+    if (noun.startsWith('version')) return plural(count, { one: '# version', other: '# versions' });
     if (noun.startsWith('reference'))
       return plural(count, { one: '# reference', other: '# references' });
   }
@@ -259,9 +258,12 @@ function receiptMetadata(counts: {
   unavailable?: number;
 }): string {
   const { returned, running, queued, waiting, paused, failed, attention, unavailable } = counts;
+  const hasOther = Boolean(
+    running || queued || waiting || paused || failed || attention || unavailable,
+  );
   return formatList(
     [
-      plural(returned, { one: '# returned', other: '# returned' }),
+      returned > 0 || !hasOther ? plural(returned, { one: '# returned', other: '# returned' }) : '',
       running ? plural(running, { one: '# running', other: '# running' }) : '',
       queued ? plural(queued, { one: '# queued', other: '# queued' }) : '',
       waiting ? plural(waiting, { one: '# waiting for input', other: '# waiting for input' }) : '',
@@ -320,6 +322,22 @@ function formatSubjectValue(key: string, value: string): string {
   return firstLine.length > 100 ? `${firstLine.slice(0, 99)}…` : firstLine;
 }
 
+function collapseGenericTaskSubjects(subjects: ToolPresentationBlock[]): ToolPresentationBlock[] {
+  if (subjects.length <= 1) return subjects;
+  const genericFallback = tx`Background task`;
+  if (!subjects.every((s) => (s.label || s.text) === genericFallback)) return subjects;
+  return [
+    {
+      id: 'operation-tasks',
+      type: 'text',
+      label: plural(subjects.length, {
+        one: '# background task',
+        other: '# background tasks',
+      }),
+    },
+  ];
+}
+
 function subjectFromInput(
   definition: OperationDefinition,
   input: Record<string, unknown>,
@@ -331,10 +349,12 @@ function subjectFromInput(
   for (const key of definition.subjects ?? []) {
     const values = operationStrings(input[key]);
     if (!values.length) continue;
-    return values.map((value) =>
+    const isTaskHandle =
       definition.family === 'task' ||
       definition.family === 'wait' ||
-      (['handle', 'tasks', 'target'].includes(key) && definition.family === 'ack')
+      (['handle', 'tasks', 'target'].includes(key) && definition.family === 'ack');
+    const mapped = values.map((value) =>
+      isTaskHandle
         ? operationSubject(value, context, declared)
         : {
             id: `operation-${key}`,
@@ -343,6 +363,7 @@ function subjectFromInput(
             label: formatSubjectValue(key, value),
           },
     );
+    return isTaskHandle ? collapseGenericTaskSubjects(mapped) : mapped;
   }
   return declared && !isGenericSubject(declared.label) && declared.id !== 'wait-targets'
     ? [declared]
@@ -365,8 +386,7 @@ function assignments(
     const args = asRecord(value);
     if (!args) return [];
     const receipt = asRecord(outputs[index]);
-    const realHandle =
-      text(receipt?.handle) || text(receipt?.task_id) || text(receipt?.session_id);
+    const realHandle = text(receipt?.handle) || text(receipt?.task_id) || text(receipt?.session_id);
     const handle = realHandle || `assignment-${index}`;
     const sessionId = text(receipt?.session_id);
     const block = tool.presentation?.blocks.find(
@@ -462,7 +482,8 @@ function declaredResults(tool: ToolInvocation, context: OperationContext): Opera
       {
         key: handle,
         subject: operationSubject(handle, context),
-        agent: text(item.agent) || text(item.agent_id) || child?.agent_id || context.taskAgent?.(handle),
+        agent:
+          text(item.agent) || text(item.agent_id) || child?.agent_id || context.taskAgent?.(handle),
         model: text(ranModel?.model_id) || text(item.model) || child?.model_choice?.ran.model_id,
         status: text(item.status),
         error,
@@ -509,8 +530,10 @@ function declaredTaskMatches(tool: ToolInvocation, context: OperationContext): O
  * output that is only an error envelope restates that error; its codes stay in Technical details.
  */
 function endedWithoutOutput(tool: ToolInvocation, output: unknown): boolean {
-  if (tool.state === 'succeeded') return false;
   const record = asRecord(output);
+  // A submission receipt is not the result the accepted, still-running work will produce.
+  if (record?.accepted === true && record.status === 'running') return true;
+  if (tool.state === 'succeeded') return false;
   return (
     output === null ||
     Boolean(record && Object.keys(record).join() === 'error' && tool.error?.trim())
@@ -536,7 +559,11 @@ function argumentText(value: unknown): string | undefined {
 
 /** How long or whether to wait on the call, or formatting/language metadata that doesn't name the call. */
 const CALL_CONTROL_ARGUMENT =
-  /^(?:wait|wait_s|wait_seconds|wait_ms|timeout|timeout_s|timeout_seconds|timeout_ms|poll|poll_s|poll_interval|poll_interval_s|block|blocking|language|lang|encoding|format)$/iu;
+  /^(?:wait|wait_s|wait_seconds|wait_ms|timeout|timeout_s|timeout_seconds|timeout_ms|poll|poll_s|poll_interval|poll_interval_s|block|blocking|language|lang|encoding|format|pvserver|server_url|rpc_url|ws_url|host|port|bind|listen|address|addr)$/iu;
+
+/** Loopback host/port strings are internal transport plumbing, never a user-facing argument. */
+const LOOPBACK_ENDPOINT =
+  /^(?:(?:https?|wss?):\/\/)?(?:127\.0\.0\.1|localhost|\[?::1\]?|0\.0\.0\.0)(?::\d+)?(?:\/.*)?$/iu;
 
 /** Priority-ordered keys that directly identify what an undeclared tool call is acting on. */
 const IDENTIFYING_ARGUMENT_KEYS = [
@@ -544,6 +571,8 @@ const IDENTIFYING_ARGUMENT_KEYS = [
   'purpose',
   'title',
   'label',
+  'scene',
+  'view',
   'path',
   'file_path',
   'file',
@@ -596,8 +625,7 @@ export function argumentSubjects(
       return { id: `operation-${key}`, type: 'text' as const, text: resolved, label: resolved };
     }
     const out = asRecord(output);
-    const fromOutput =
-      text(out?.name) || text(out?.label) || text(out?.title) || text(out?.site);
+    const fromOutput = text(out?.name) || text(out?.label) || text(out?.title) || text(out?.site);
     if (fromOutput && !isRawHandleId(fromOutput)) {
       return {
         id: `operation-${key}`,
@@ -612,6 +640,7 @@ export function argumentSubjects(
     const raw = input[key];
     if (typeof raw === 'string' && raw.trim()) {
       const trimmed = raw.trim();
+      if (LOOPBACK_ENDPOINT.test(trimmed)) continue;
       if (isRawHandleId(trimmed)) {
         const resolved = resolveRawHandle(key, trimmed);
         if (resolved) return [resolved];
@@ -629,7 +658,11 @@ export function argumentSubjects(
   }
   for (const [key, raw] of Object.entries(input)) {
     if (key.startsWith('_') || CALL_CONTROL_ARGUMENT.test(key)) continue;
-    if (typeof raw === 'string' && raw.trim() && (isPathSubjectKey(key) || looksLikeFilePath(raw))) {
+    if (
+      typeof raw === 'string' &&
+      raw.trim() &&
+      (isPathSubjectKey(key) || looksLikeFilePath(raw))
+    ) {
       return [
         {
           id: `operation-${key}`,
@@ -645,12 +678,13 @@ export function argumentSubjects(
     .flatMap(([key, value]) => {
       if (typeof value === 'boolean') return [];
       const raw = typeof value === 'string' ? value.trim() : undefined;
+      if (raw && LOOPBACK_ENDPOINT.test(raw)) return [];
       if (raw && isRawHandleId(raw)) {
         const resolved = resolveRawHandle(key, raw);
         return resolved ? [resolved] : [];
       }
       const shown = raw ? formatSubjectValue(key, raw) : argumentText(value);
-      if (shown && isRawHandleId(shown)) return [];
+      if (shown && (isRawHandleId(shown) || LOOPBACK_ENDPOINT.test(shown))) return [];
       return shown
         ? [{ id: `argument-${key}`, type: 'text' as const, text: raw ?? shown, label: shown }]
         : [];
@@ -664,11 +698,14 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
   const input = operationInput(tool);
   const output = operationOutput(tool);
   const result = asRecord(output);
-  const declared =
+  const rawDeclared =
     tool.presentation?.blocks.find(
       (b) => b.id === tool.presentation?.subject && ['link', 'text'].includes(b.type),
     ) ?? tool.presentation?.blocks.find((b) => b.type === 'link' && b.target === 'session');
-  const blocks = tool.presentation?.blocks.filter((b) => b.id !== declared?.id) ?? [];
+  // For run_python / run_code without a human label, the backend fills `target` with a raw
+  // line of the script; the row then shows what the script did (its inner calls recap).
+  const declared = isRawCodeSubject(tool.name, input, rawDeclared) ? undefined : rawDeclared;
+  const blocks = tool.presentation?.blocks.filter((b) => b.id !== rawDeclared?.id) ?? [];
   const meaningful = blocks.some(
     (b) =>
       b.content_ref ||
@@ -677,17 +714,12 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
       ['media', 'workspace_file', 'check', 'terminal', 'item', 'link'].includes(b.type),
   );
   const presentedAction = getToolActionLabel(tool);
-  const hasDeclaredTitle = Boolean(
-    tool.title?.trim() && tool.title.trim() !== tool.name && !tool.title.includes('\n'),
-  );
   const operation: ToolOperation = {
-    action: hasDeclaredTitle
-      ? presentedAction
-      : definition?.presentedAction
-        ? presentedAction === tool.name
-          ? definition.action
-          : presentedAction
-        : definition?.action || presentedAction,
+    action: definition
+      ? definition.presentedAction && presentedAction !== tool.name
+        ? presentedAction
+        : definition.action
+      : presentedAction,
     subjects: definition
       ? subjectFromInput(definition, input, context, declared)
       : declared && !isGenericSubject(declared.label)
@@ -708,6 +740,13 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
     const summary = tool.presentation?.summary?.trim();
     if (summary && /^(?:\d|No\b|Nothing\b|Lines?\b|Empty\b)/iu.test(summary))
       operation.metadata = countSummary(summary);
+    // An offer that was refused is a typed result, not a success the row can leave unsaid.
+    if (tool.name === 'offer_plugin' && !operation.metadata) {
+      const refusal = text(result?.refusal);
+      if (refusal === 'connector_not_available_on_this_computer')
+        operation.metadata = tx`Not available on this computer`;
+      else if (refusal === 'unattended_no_person') operation.metadata = tx`No person to ask`;
+    }
     if (!meaningful && output !== undefined && !endedWithoutOutput(tool, output)) {
       operation.kind = 'value';
       operation.value = output;
@@ -846,9 +885,10 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
     operation.tasks = tasks;
     operation.expandable = true;
     const requested = operationStrings(input.tasks);
-    operation.subjects = requested.map(
+    const resolvedSubjects = requested.map(
       (handle) => tasks.find((t) => t.key === handle)?.subject ?? operationSubject(handle, context),
     );
+    operation.subjects = collapseGenericTaskSubjects(resolvedSubjects);
     if (receipt)
       operation.metadata = receiptMetadata({
         returned: tasks.length - receipt.unavailable,

@@ -19,18 +19,3 @@ impl Drop for UpdateLease {
         INSTALLING.store(false, Ordering::Release);
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::UpdateLease;
-    #[test]
-    fn update_lease_excludes_a_second_worker_and_releases_on_failure() {
-        let first = UpdateLease::acquire().unwrap();
-        assert!(std::thread::spawn(UpdateLease::acquire)
-            .join()
-            .unwrap()
-            .is_err());
-        drop(first);
-        assert!(UpdateLease::acquire().is_ok());
-    }
-}

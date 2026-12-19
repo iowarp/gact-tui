@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { ExternalLink } from '@/components/ui/external-link';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { humanizePlanFilename } from '@/lib/dashboard-presentation';
 import { a2uiSurfaceDomId } from './a2ui-presentation';
 import { ConnectedDataSetupLink } from './connected-data-setup-link';
 import { ArtifactImagePreview } from './artifact-image-preview';
@@ -32,18 +33,24 @@ export function PresentationLink({
   const uri = block.uri ?? '';
   if (block.target === 'connected_data')
     return iconOnly ? null : <ConnectedDataSetupLink block={block} />;
-  const label = block.label || block.text || uri;
+  const rawLabel = block.label || block.text || uri;
+  const humanizedPlan =
+    block.target === 'file' || block.target === 'artifact'
+      ? humanizePlanFilename(rawLabel, uri)
+      : undefined;
+  const label = humanizedPlan ?? rawLabel;
   // A row names an absolute path by its folder and file; the tooltip keeps the whole path.
   // Storage holders (fld_…, res_…, workspace hashes) are ids, not names, so they are skipped.
-  const shown =
-    compact && /^(?:[a-z]:[\\/]|\/)/iu.test(label)
+  const shown = humanizedPlan
+    ? humanizedPlan
+    : compact && /^(?:[a-z]:[\\/]|\/)/iu.test(label)
       ? label
           .split(/[\\/]/u)
           .filter((part) => part && !/^(?:(?:fld|res)_)?[0-9a-f]{16,}$/iu.test(part))
           .slice(-2)
           .join('/') || label
       : label;
-  const filename = compact && block.target === 'file';
+  const filename = !humanizedPlan && compact && block.target === 'file';
   const text = iconOnly ? (
     block.target === 'url' ? (
       <ExternalLinkIcon aria-hidden="true" className="size-3.5" />

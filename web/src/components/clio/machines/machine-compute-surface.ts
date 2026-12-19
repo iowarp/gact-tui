@@ -15,7 +15,7 @@ import { t } from '@lingui/core/macro';
 type Repository = ReturnType<typeof createRepository>;
 type Json = Record<string, unknown>;
 
-interface ComputeAction {
+export interface ComputeAction {
   name: string;
   context: Json;
   sourceComponentId: string;
@@ -31,6 +31,12 @@ export interface ComputeEndpoint {
   /** Relay's own word for a status this menu does not know. */
   statusLabel?: string;
   status?: string;
+  statusTone?: 'positive' | 'warning' | 'negative' | 'neutral';
+  caption?: string;
+  /** ISO timestamp for when this status was reported or last changed, when known. */
+  statusChangedAt?: string;
+  connect?: ComputeAction;
+  connectLabel?: string;
   check?: ComputeAction;
 }
 
@@ -41,13 +47,14 @@ export interface ComputeCatalogSite {
   ways: readonly string[];
 }
 
-interface ComputeSurface {
+export interface ComputeSurface {
   pageId: string;
   surfaceId: string;
   endpoints: ComputeEndpoint[];
   catalog: ComputeCatalogSite[];
   openAdd?: ComputeAction;
   pick?: ComputeAction;
+  signInDialogOpen: boolean;
   model: Json;
 }
 
@@ -56,7 +63,7 @@ export type MachineCompute =
   | { kind: 'unavailable'; reason: string }
   | { kind: 'ready'; page: PluginPage; surface: ComputeSurface };
 
-const COMPUTE_SURFACE = 'relay-sites';
+export const COMPUTE_SURFACE = 'relay-sites';
 
 /** Relay's Compute page among the pages a machine's plugins add. */
 export function findComputePage(pages: readonly PluginPage[]): PluginPage | undefined {
@@ -74,13 +81,54 @@ function text(value: unknown): string | undefined {
   return typeof value === 'string' && value ? value : undefined;
 }
 
+const TIMESTAMP_FIELDS = [
+  'status_changed_at',
+  'lost_at',
+  'changed_at',
+  'updated_at',
+  'since',
+  'last_seen_at',
+  'checked_at',
+] as const;
+
+const CAPTION_TIMESTAMP_RE =
+  /\b(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2})?)(?:\s*UTC|([Zz]|[+-]\d{2}:?\d{2}))\b/;
+
+function parseIsoTimestamp(raw: string | undefined): string | undefined {
+  if (!raw) return undefined;
+  const ms = Date.parse(raw);
+  return Number.isNaN(ms) ? undefined : new Date(ms).toISOString();
+}
+
+function extractEndpointTimestamp(
+  entry: Json,
+  values: Json,
+  caption: string | undefined,
+): string | undefined {
+  for (const field of TIMESTAMP_FIELDS) {
+    const parsed = parseIsoTimestamp(text(entry[field]) ?? text(values[field]));
+    if (parsed) return parsed;
+  }
+  if (caption) {
+    const match = caption.match(CAPTION_TIMESTAMP_RE);
+    if (match) {
+      const [, date, time, tz] = match;
+      return parseIsoTimestamp(`${date}T${time}${tz ? tz.toUpperCase() : 'Z'}`);
+    }
+  }
+  return undefined;
+}
+
 function eventAction(value: unknown, sourceComponentId: string): ComputeAction | undefined {
   const event = record(record(value)?.event);
   const name = text(event?.name);
   return name ? { name, context: record(event?.context) ?? {}, sourceComponentId } : undefined;
 }
 
-function readSurface(pageId: string, surface: { id: string; messages: unknown[] }) {
+export function readComputeSurface(
+  pageId: string,
+  surface: { id: string; messages: unknown[] },
+): ComputeSurface {
   const components = new Map<string, Json>();
   let model: Json = {};
   for (const message of surface.messages) {
@@ -95,17 +143,29 @@ function readSurface(pageId: string, surface: { id: string; messages: unknown[] 
   }
   const table = components.get('endpoints');
   const columns = ((table?.columns as unknown[]) ?? []).map(record);
-  const optionLabel = (column: string, value: unknown) => {
+  const optionRecord = (column: string, value: unknown) => {
     const options = columns.find((entry) => entry?.id === column)?.options as unknown[] | undefined;
-    return text(options?.map(record).find((option) => option?.value === value)?.label);
+    return options?.map(record).find((option) => option?.value === value);
   };
+  const optionLabel = (column: string, value: unknown) => text(optionRecord(column, value)?.label);
   const endpoints = ((table?.rows as unknown[]) ?? []).flatMap((row): ComputeEndpoint[] => {
     const entry = record(row);
     const id = text(entry?.id);
     const title = text(entry?.title);
     if (!entry || !id || !title) return [];
     const values = record(entry.values) ?? {};
-    const test = ((entry.menu as unknown[]) ?? []).map(record).find((item) => item?.id === 'test');
+    const menuItems = ((entry.menu as unknown[]) ?? []).map(record);
+    const test = menuItems.find((item) => item?.id === 'test');
+    const connect = menuItems.find((item) => item?.id === 'connect');
+    const rawTone = text(optionRecord('status', values.status)?.tone);
+    const statusTone =
+      rawTone === 'positive' ||
+      rawTone === 'warning' ||
+      rawTone === 'negative' ||
+      rawTone === 'neutral'
+        ? rawTone
+        : undefined;
+    const caption = text(entry.caption);
     return [
       {
         id,
@@ -114,6 +174,11 @@ function readSurface(pageId: string, surface: { id: string; messages: unknown[] 
         protocol: optionLabel('protocol', values.protocol),
         status: text(values.status),
         statusLabel: optionLabel('status', values.status),
+        statusTone,
+        caption,
+        statusChangedAt: extractEndpointTimestamp(entry, values, caption),
+        connect: eventAction(connect?.action, 'endpoints'),
+        connectLabel: text(connect?.label),
         check: eventAction(test?.action, 'endpoints'),
       },
     ];
@@ -134,6 +199,7 @@ function readSurface(pageId: string, surface: { id: string; messages: unknown[] 
     catalog,
     openAdd: eventAction(components.get('add-open')?.action, 'add-open'),
     pick: eventAction(picker?.onPick, 'add-site'),
+    signInDialogOpen: Boolean(record(model.dialogs)?.signin),
     model,
   } satisfies ComputeSurface;
 }
@@ -145,7 +211,7 @@ async function readCompute(repository: Repository, signal?: AbortSignal): Promis
   const opened = await repository.openPluginPage(page.id, signal);
   const surface = opened.surfaces.find((entry) => entry.id === COMPUTE_SURFACE) ?? opened.surfaces[0];
   if (!surface) return { kind: 'unavailable', reason: '' };
-  return { kind: 'ready', page: opened.page, surface: readSurface(page.id, surface) };
+  return { kind: 'ready', page: opened.page, surface: readComputeSurface(page.id, surface) };
 }
 
 /** Bound values (`{path}`) in an action's context, read from the page's data. */
@@ -161,7 +227,7 @@ function resolve(value: unknown, model: Json): unknown {
   return value;
 }
 
-async function send(
+export async function sendComputeAction(
   repository: Repository,
   surface: ComputeSurface,
   action: ComputeAction,
@@ -195,7 +261,7 @@ async function freshSurface(repository: Repository): Promise<ComputeSurface> {
 export async function checkComputeEndpoint(repository: Repository, id: string): Promise<void> {
   const surface = await freshSurface(repository);
   const action = surface.endpoints.find((endpoint) => endpoint.id === id)?.check;
-  if (action) await send(repository, surface, action);
+  if (action) await sendComputeAction(repository, surface, action);
 }
 
 /**
@@ -204,10 +270,10 @@ export async function checkComputeEndpoint(repository: Repository, id: string): 
  */
 export async function startAddingCompute(repository: Repository, site?: string): Promise<void> {
   let surface = await freshSurface(repository);
-  if (surface.openAdd) await send(repository, surface, surface.openAdd);
+  if (surface.openAdd) await sendComputeAction(repository, surface, surface.openAdd);
   if (!site) return;
   surface = await freshSurface(repository);
-  if (surface.pick) await send(repository, surface, surface.pick, { value: site });
+  if (surface.pick) await sendComputeAction(repository, surface, surface.pick, { value: site });
 }
 
 export function useMachineRepository(machine: MachineEntry) {

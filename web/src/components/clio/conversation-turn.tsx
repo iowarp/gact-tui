@@ -309,32 +309,40 @@ export const ConversationTurn = memo(function ConversationTurn({
     const activityInteractions = interactions?.filter((item) => !planReviews.includes(item));
     const lastActivity = sections.findLastIndex((section) => section.kind === 'activity');
     return (
-      <div className="flex min-w-0 flex-col gap-4" data-slot="plan-review-sequence">
+      <div className="flex min-w-0 flex-col gap-1" data-slot="plan-review-sequence">
         {sections.map((section, index) =>
           section.kind === 'review' ? (
-            <ConversationInteractionActivity
+            <div
               key={section.interaction.id}
-              artifacts={artifacts}
-              interaction={section.interaction}
-              onOpenArtifact={onOpenArtifact}
-              onResponse={onInteractionResponse}
-            />
+              className={section.interaction.status === 'pending' ? 'my-1.5' : undefined}
+            >
+              <ConversationInteractionActivity
+                artifacts={artifacts}
+                interaction={section.interaction}
+                onOpenArtifact={onOpenArtifact}
+                onResponse={onInteractionResponse}
+              />
+            </div>
           ) : section.kind === 'flow' ? (
-            <FlowRunCard
-              flow={section.flow}
-              key={`flow:${section.id}`}
-              sessionId={section.sessionId}
-              suppressSynthesis={answerStarted}
-            />
+            <div className="my-1.5" key={`flow:${section.id}`}>
+              <FlowRunCard
+                flow={section.flow}
+                sessionId={section.sessionId}
+                suppressSynthesis={answerStarted}
+              />
+            </div>
           ) : section.kind === 'jobs' ? (
-            <JobCards jobs={section.jobs} key={`jobs:${section.id}`} toolId={section.id} />
+            <div className="my-1.5" key={`jobs:${section.id}`}>
+              <JobCards jobs={section.jobs} toolId={section.id} />
+            </div>
           ) : section.kind === 'app' ? (
-            <McpAppActivity
-              key={section.entry.id}
-              entry={section.entry}
-              mcpAppRepository={mcpAppRepository}
-              messageSessionId={effectiveSessionId || undefined}
-            />
+            <div className="my-1.5" key={section.entry.id}>
+              <McpAppActivity
+                entry={section.entry}
+                mcpAppRepository={mcpAppRepository}
+                messageSessionId={effectiveSessionId || undefined}
+              />
+            </div>
           ) : (
             <ConversationTurn
               key={section.iterations[0].id}

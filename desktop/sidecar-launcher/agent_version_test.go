@@ -120,12 +120,12 @@ func TestCandidatePathsSkipStalePathAgent(t *testing.T) {
 	clearResolutionEnv(t)
 	t.Setenv("PATH", fakeToolInstall(t, "0.7.11"))
 	t.Setenv(envDesktopVersion, "0.9.6+1")
-	if paths := candidatePaths(); len(paths) != 0 {
-		t.Fatalf("a stale PATH agent must leave nothing to resolve (so the desktop installs); got %v", paths)
+	if found, err := resolveCandidate(); err == nil {
+		t.Fatalf("a stale PATH agent must leave nothing to resolve (so the desktop installs); got %v", found.path)
 	}
 	t.Setenv(envDesktopVersion, "0.7.3")
-	if paths := candidatePaths(); len(paths) != 1 {
-		t.Fatalf("a PATH agent as new as the desktop must be a candidate; got %v", paths)
+	if _, err := resolveCandidate(); err != nil {
+		t.Fatalf("a PATH agent as new as the desktop must resolve; got %v", err)
 	}
 }
 

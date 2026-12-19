@@ -20,6 +20,7 @@ import { providerActionStageLabel, useProviderActions } from './provider-actions
 import { ProviderAuthPanel } from './provider-auth-panel';
 import { providerActionError } from './provider-setup-state';
 import { sourceProviderTagline } from './a2ui-source-sign-in';
+import { SecretStorePostureNotice } from './secret-store-posture-notice';
 import { SourceProviderLogo } from './source-provider-logo';
 import { ph, t } from '@lingui/core/macro';
 
@@ -84,7 +85,7 @@ export const connectCardSchema = z
   .strict()
   .describe(
     // i18n-ignore: agent-facing A2UI schema description
-    'Card listing remote MCP servers or storage sources with real app icons, human names, descriptions or Connected status, and Connect (click for CLIO browser, Shift-click for system browser) or Use buttons.',
+    'Card listing remote MCP servers or storage sources with real app icons, human names, descriptions or Connected status, and Connect (click for the in-app browser, Shift-click for system browser) or Use buttons.',
   );
 
 /**
@@ -169,8 +170,18 @@ export function ProviderConnectRow({
             onComplete={() => actions.completeAuthentication.mutate()}
             onLaunchError={actions.setAuthLaunchError}
             onPasteChange={actions.setAuthPaste}
+            onStartOver={(options) => {
+              actions.setAuthPaste('');
+              actions.completeAuthentication.reset();
+              actions.authenticate.mutate({
+                method:
+                  actions.authFlow?.device && !actions.authFlow.browser ? 'device' : 'browser',
+                external: options?.external,
+              });
+            }}
             pollingState={authState}
             providerLabel={displayName}
+            startOverPending={actions.authenticate.isPending}
           />
         ) : null}
         {failure ? (
@@ -241,21 +252,24 @@ export function ProviderConnectCard({
   className?: string;
 }) {
   return (
-    <ConnectCard className={className} title={title}>
-      {providers.map((entry) => (
-        <ProviderConnectRow
-          connectedActionLabel={entry.connectedActionLabel}
-          description={entry.description}
-          key={entry.id}
-          onConnectedAction={entry.onConnectedAction}
-          onResend={entry.onResend}
-          preset={entry.preset}
-          providerId={entry.id}
-          providerLabel={entry.label}
-          resending={entry.resending}
-        />
-      ))}
-    </ConnectCard>
+    <div className="grid gap-2">
+      <SecretStorePostureNotice />
+      <ConnectCard className={className} title={title}>
+        {providers.map((entry) => (
+          <ProviderConnectRow
+            connectedActionLabel={entry.connectedActionLabel}
+            description={entry.description}
+            key={entry.id}
+            onConnectedAction={entry.onConnectedAction}
+            onResend={entry.onResend}
+            preset={entry.preset}
+            providerId={entry.id}
+            providerLabel={entry.label}
+            resending={entry.resending}
+          />
+        ))}
+      </ConnectCard>
+    </div>
   );
 }
 
@@ -310,7 +324,7 @@ export const ClioConnectCardCatalogComponent = createComponentImplementation(
           description: item.description ?? sourceProviderTagline(item.id),
           connected,
           connectedLabel: provider?.account_name
-            ? t`Connected · ${ph({ account: provider.account_name })}`
+            ? t`Connected as ${ph({ account: provider.account_name })}`
             : undefined,
           onConnect: isSignInProvider(item.id)
             ? () => {
@@ -352,12 +366,14 @@ export const ClioConnectCardCatalogComponent = createComponentImplementation(
     });
 
     const title = typeof props.title === 'string' ? props.title : undefined;
+    const hasPendingSignIn = rows.some((row) => !row.connected) || providerItems.length > 0;
 
     return (
       <div
-        className="w-full min-w-0"
+        className="grid w-full min-w-0 gap-2"
         style={typeof props.weight === 'number' ? { flex: props.weight, minWidth: 0 } : undefined}
       >
+        {hasPendingSignIn ? <SecretStorePostureNotice /> : null}
         <ConnectCard items={rows} onDismiss={() => setDismissed(true)} title={title}>
           {providerItems.map((item) => (
             <ProviderConnectRow

@@ -71,8 +71,8 @@ const ACTIVE_ENTITY_STATES = new Set([
 /**
  * Evict messages of `sessionId` outside `keepMessageIds` together with any
  * session-scoped tool/task/subagent/surface records that are neither active nor
- * referenced by any remaining message. Returns `entities` unchanged when
- * nothing is outside the window.
+ * referenced by any remaining message. A surface that no evicted message owns
+ * stays. Returns `entities` unchanged when nothing is outside the window.
  */
 export function pruneSessionTranscriptWindow(
   entities: EntityState,
@@ -98,6 +98,11 @@ export function pruneSessionTranscriptWindow(
         if (key.endsWith('_id') && typeof value === 'string') referenced.add(value);
       }
     }
+  }
+  // A surface no evicted message owns is not part of any transcript page, so no
+  // page refetch could bring it back: it stays with the conversation.
+  for (const surface of Object.values(entities.surfaces)) {
+    if (!surface.message_id || !removed.has(surface.message_id)) referenced.add(surface.id);
   }
 
   const next: EntityState = { ...entities, messages: keptMessages };

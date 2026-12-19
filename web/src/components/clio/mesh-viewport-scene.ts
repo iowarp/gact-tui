@@ -650,6 +650,12 @@ export class MeshViewportScene {
     });
   }
 
+  /** Re-measure the container and repaint, e.g. after a stream reconnect or visibility restore. */
+  public redraw(): void {
+    this.fitCanvas();
+    this.requestRender();
+  }
+
   private assembleFrame = 0;
 
   /** Slide highlighted parts into place from an exploded offset (honors reduced motion). */

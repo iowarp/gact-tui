@@ -668,6 +668,7 @@ function TaskDetail({
   onOpenSubagent: DetailProps['onOpenSubagent'];
 }) {
   const { process, subagent } = item;
+  const now = useNow(item.running);
   const facts: KeyValueItem[] = [
     { label: t`State`, value: item.status },
     ...(process?.task_kind ? [{ label: t`Kind`, value: process.task_kind }] : []),
@@ -683,7 +684,7 @@ function TaskDetail({
       : []),
     ...(() => {
       if (!item.tool) return [];
-      const timing = toolTiming(item.tool, Date.now());
+      const timing = toolTiming(item.tool, now);
       if (timing.waitMs > 0) {
         return [
           ...(timing.runMs !== undefined

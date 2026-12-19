@@ -89,18 +89,23 @@ export function SidePanelStage({ step, stageRef, onEvent }: StageProps) {
   const artifacts = useMemo(() => sidePanelArtifacts(light), [light]);
   const activitySource = useMemo(() => sidePanelActivitySource(light), [light]);
   const workbenchRef = useRef<ClioWorkbenchHandle>(null);
+  // Timeline rows request an open; the effect performs it so render never reads the ref.
+  const [openRequest, setOpenRequest] = useState<{
+    target: Parameters<ClioWorkbenchHandle['open']>[0];
+  }>();
+  useEffect(() => {
+    if (openRequest) workbenchRef.current?.open(openRequest.target);
+  }, [openRequest]);
   const timelineItems = useMemo(
     () =>
       sidePanelTimelineItems(
         (path) =>
-          workbenchRef.current?.open({
-            kind: 'workspace-file',
-            path,
-            workspaceId: SIDE_PANEL_WORKSPACE_ID,
+          setOpenRequest({
+            target: { kind: 'workspace-file', path, workspaceId: SIDE_PANEL_WORKSPACE_ID },
           }),
         () => {
           const plot = artifacts[0];
-          if (plot) workbenchRef.current?.open({ kind: 'artifact', artifact: plot });
+          if (plot) setOpenRequest({ target: { kind: 'artifact', artifact: plot } });
         },
       ),
     [artifacts],

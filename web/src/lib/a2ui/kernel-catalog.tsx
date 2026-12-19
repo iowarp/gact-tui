@@ -8,12 +8,9 @@ import {
 } from '@a2ui/web_core/v0_9';
 import type { ResolvedChildRef } from '@a2ui/web_core/v0_9';
 import {
-  Column,
-  Card,
   Divider,
   List,
   Modal,
-  Row,
   Slider,
   Text,
   createComponentImplementation,
@@ -24,6 +21,7 @@ import { lazy, Suspense, type CSSProperties } from 'react';
 import { z } from 'zod';
 import { ClioDateTimeInput } from '@/components/clio/a2ui-date-time-input';
 import { ClioA2UIButton } from '@/components/clio/a2ui-button';
+import { ClioCard, ClioColumn, ClioRow } from '@/components/clio/a2ui-layout';
 import { ClioCheckBox } from '@/components/clio/a2ui-checkbox';
 import { ClioTextField } from '@/components/clio/a2ui-text-field';
 import {
@@ -57,7 +55,10 @@ import { ClioCompareCatalogComponent } from '@/components/clio/a2ui-compare';
 import { ClioConnectCardCatalogComponent } from '@/components/clio/a2ui-connect-card';
 import { ClioChoiceTableCatalogComponent } from '@/components/clio/a2ui-choice-table';
 import { ClioDialogCatalogComponent } from '@/components/clio/a2ui-dialog';
+import { ClioFactGroupsCatalogComponent } from '@/components/clio/a2ui-fact-groups';
+import { ClioMarkdownCatalogComponent } from '@/components/clio/a2ui-markdown';
 import { ClioPickerCatalogComponent } from '@/components/clio/a2ui-picker';
+import { ClioStepListCatalogComponent } from '@/components/clio/a2ui-step-list';
 import { ClioMermaidCatalogComponent } from '@/components/clio/a2ui-mermaid-catalog';
 import { ClioMcpAppCatalogComponent } from '@/components/clio/a2ui-mcp-app-catalog';
 import { ClioMeshViewportCatalogComponent } from '@/components/clio/a2ui-mesh-viewport-catalog';
@@ -679,10 +680,10 @@ const KERNEL_COMPONENT_LIST: ReactComponentImplementation[] = [
   KernelIcon,
   Video,
   AudioPlayer,
-  Row,
-  Column,
+  ClioRow,
+  ClioColumn,
   List,
-  Card,
+  ClioCard,
   ClioTabs,
   ClioCarousel,
   Modal,
@@ -710,7 +711,10 @@ const KERNEL_COMPONENT_LIST: ReactComponentImplementation[] = [
   ClioConnectCardCatalogComponent,
   ClioChoiceTableCatalogComponent,
   ClioDialogCatalogComponent,
+  ClioFactGroupsCatalogComponent,
+  ClioMarkdownCatalogComponent,
   ClioPickerCatalogComponent,
+  ClioStepListCatalogComponent,
   ClioMeshViewportCatalogComponent,
   ClioRasterViewportCatalogComponent,
   ClioLayeredMapCatalogComponent,

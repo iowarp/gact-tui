@@ -303,9 +303,43 @@ function RunLog({ row, live }: { row: RunRow; live: boolean }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
   const sessionId = row.ownerSessionId ?? row.targetSessionId ?? '';
+  const job = row.task ? jobFromTask(row.task) : null;
+  const remoteLogOpId = job?.operation_id ?? '';
+  const remoteLogPath = job?.log ?? '';
+  const remoteLogJobId = job?.job_id != null ? String(job.job_id) : '';
+  const hasRemoteLog = Boolean(remoteLogOpId && remoteLogPath);
+  const remoteJobLog = useQuery({
+    queryKey: queryKeys.key(
+      'run-log',
+      settings.endpoint,
+      'job-log',
+      remoteLogOpId,
+      remoteLogPath,
+      remoteLogJobId,
+    ),
+    enabled: hasRemoteLog,
+    queryFn: async ({ signal }) => {
+      const response = await repository.pullComputeJobResults(
+        remoteLogOpId,
+        {
+          site: job?.site?.id ?? null,
+          path: remoteLogPath,
+          job_id: remoteLogJobId || null,
+          handle: row.handleId,
+        },
+        signal,
+      );
+      if (typeof response.content === 'string') return response.content;
+      const structured = response.structured;
+      if (structured && typeof structured.text === 'string') return structured.text;
+      throw new Error(t`The job log could not be read.`);
+    },
+    refetchInterval: live ? RUN_POLL_MS : false,
+    retry: false,
+  });
   const log = useInfiniteQuery({
     queryKey: queryKeys.key('run-log', settings.endpoint, sessionId, row.handleId),
-    enabled: Boolean(sessionId),
+    enabled: Boolean(sessionId) && !hasRemoteLog,
     initialPageParam: '',
     queryFn: ({ pageParam, signal }) =>
       repository.observeTasks(
@@ -328,7 +362,16 @@ function RunLog({ row, live }: { row: RunRow; live: boolean }) {
   return (
     <RunSection
       action={
-        log.hasNextPage ? (
+        hasRemoteLog && remoteJobLog.isError ? (
+          <Button
+            disabled={remoteJobLog.isFetching}
+            onClick={() => void remoteJobLog.refetch()}
+            size="compact"
+            variant="ghost"
+          >
+            {t`Retry`}
+          </Button>
+        ) : !hasRemoteLog && log.hasNextPage ? (
           <Button
             disabled={log.isFetchingNextPage}
             onClick={() => void log.fetchNextPage()}
@@ -343,6 +386,22 @@ function RunLog({ row, live }: { row: RunRow; live: boolean }) {
     >
       {turn?.messages.length ? (
         <RunMessages sessionId={sessionId} transcript={turn} />
+      ) : hasRemoteLog ? (
+        remoteJobLog.isPending ? (
+          <RecordLine icon={<TerminalIcon />} text={t`Reading the log`} tone="muted" />
+        ) : remoteJobLog.isError ? (
+          <RecordLine
+            icon={<CircleAlertIcon />}
+            text={t`The log could not be read: ${remoteJobLog.error.message}`}
+            tone="error"
+          />
+        ) : remoteJobLog.data?.trim() ? (
+          <div className="grid min-w-0 gap-1.5" data-slot="run-log">
+            <Terminal text={remoteJobLog.data} />
+          </div>
+        ) : (
+          <RecordLine icon={<TerminalIcon />} text={t`No output recorded`} tone="muted" />
+        )
       ) : log.isPending && sessionId ? (
         <RecordLine icon={<TerminalIcon />} text={t`Reading the log`} tone="muted" />
       ) : log.isError ? (
@@ -626,6 +685,26 @@ function when(iso: string | undefined): string | undefined {
   return iso && !Number.isNaN(Date.parse(iso)) ? formatDateTime(iso) : undefined;
 }
 
+function relayJobKindLabel(kind: string | null | undefined): string | undefined {
+  switch (kind?.trim().toLowerCase()) {
+    case 'check':
+      return t`Check`;
+    case 'build':
+      return t`Build`;
+    case 'install':
+      return t`Install`;
+    case 'run':
+      return t`Run`;
+    case 'pilot':
+      return t`Pilot`;
+    case 'serve':
+    case 'service':
+      return t`Service`;
+    default:
+      return undefined;
+  }
+}
+
 /** What ran where and when, in words; backend ids stay under Technical details. */
 function RunDetails({ row, live }: { row: RunRow; live: boolean }) {
   const { allowed, blocked } = useRunInteractions(row, live);
@@ -635,14 +714,23 @@ function RunDetails({ row, live }: { row: RunRow; live: boolean }) {
   // The agent's own backend ("clio") is not a place; Workspace already says where.
   const place = ranOn && ranOn !== 'clio' ? ranOn : row.source === 'flow' ? '' : undefined;
   const tool = row.task?.tool ? toolOperationLabel(row.task.tool) : '';
+  const siteLabel = job?.site?.label?.trim() || job?.site?.id?.trim() || undefined;
+  const submittedIso = job?.submitted_at ?? undefined;
   const startedIso = job?.started_at ?? row.createdAt;
   const endedIso = job?.ended_at ?? row.terminalAt;
   const boundEndedIso = job?.bound_ended_at ?? undefined;
   const facts: KeyValueItem[] = [
     {
       label: t`Kind`,
-      value: row.taskKind ? runKindName(row.taskKind, row) : runSourceLabel(row.source),
+      value:
+        relayJobKindLabel(job?.kind) ??
+        (row.taskKind ? runKindName(row.taskKind, row) : runSourceLabel(row.source)),
     },
+    ...(job?.job_id != null ? [{ label: t`Job`, value: `#${String(job.job_id)}`, mono: true }] : []),
+    ...(job?.native_state
+      ? [{ label: t`Scheduler state`, value: job.native_state, mono: true }]
+      : []),
+    ...(job?.jarvis_state ? [{ label: t`JARVIS state`, value: job.jarvis_state }] : []),
     ...(place === undefined
       ? []
       : [
@@ -654,12 +742,32 @@ function RunDetails({ row, live }: { row: RunRow; live: boolean }) {
     ...(row.workspaceId && row.workspaceId !== DEFAULT_WORKSPACE_ID
       ? [{ label: t`Workspace`, value: row.workspaceLabel }]
       : []),
+    ...(when(submittedIso)
+      ? [
+          {
+            label: t`Submitted`,
+            value: job?.clocks?.submitted_at ? (
+              <ClockedTime
+                clock={job.clocks.submitted_at}
+                iso={submittedIso!}
+                siteLabel={siteLabel}
+              />
+            ) : (
+              when(submittedIso)!
+            ),
+          },
+        ]
+      : []),
     ...(when(startedIso)
       ? [
           {
             label: t`Started`,
             value: job?.clocks?.started_at ? (
-              <ClockedTime clock={job.clocks.started_at} iso={startedIso!} />
+              <ClockedTime
+                clock={job.clocks.started_at}
+                iso={startedIso!}
+                siteLabel={siteLabel}
+              />
             ) : (
               when(startedIso)!
             ),
@@ -671,7 +779,11 @@ function RunDetails({ row, live }: { row: RunRow; live: boolean }) {
           {
             label: t`Ended`,
             value: job?.clocks?.ended_at ? (
-              <ClockedTime clock={job.clocks.ended_at} iso={endedIso!} />
+              <ClockedTime
+                clock={job.clocks.ended_at}
+                iso={endedIso!}
+                siteLabel={siteLabel}
+              />
             ) : (
               when(endedIso)!
             ),
@@ -682,7 +794,13 @@ function RunDetails({ row, live }: { row: RunRow; live: boolean }) {
       ? [
           {
             label: t`Bound job ended`,
-            value: <ClockedTime clock={job?.clocks?.bound_ended_at} iso={boundEndedIso!} />,
+            value: (
+              <ClockedTime
+                clock={job?.clocks?.bound_ended_at}
+                iso={boundEndedIso!}
+                siteLabel={siteLabel}
+              />
+            ),
           },
         ]
       : []),

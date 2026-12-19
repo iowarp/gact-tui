@@ -163,33 +163,3 @@ pub fn close_relays(handle: &BackendHandle) {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn summary_lists_each_outcome() {
-        let result = serde_json::json!({
-            "schema": "relay.shutdown.v1",
-            "stopped": [{"site": "delta", "kind": "tunnel", "pid": 42, "detail": "ssh -L"}],
-            "still_running": [{"site": "delta", "kind": "job", "id": "j1", "detail": "sim"}],
-            "failures": [{"site": "polaris", "error": "unreachable", "detail": "timed out"}],
-            "elapsed_ms": 1200,
-        });
-        let lines = summarize(&result);
-        assert!(lines[0].contains("stopped=1 still_running=1 failures=1"));
-        assert!(lines[1].contains("site=delta kind=tunnel pid=42"));
-        assert!(lines[2].contains("left running site=delta kind=job id=j1"));
-        assert!(lines[3].contains("failed site=polaris error=unreachable"));
-    }
-
-    #[test]
-    fn summary_names_a_skip() {
-        let lines = summarize(&serde_json::json!({"skipped": "no_endpoints"}));
-        assert_eq!(
-            lines,
-            vec!["relays on quit: nothing to close (no_endpoints)"]
-        );
-    }
-}

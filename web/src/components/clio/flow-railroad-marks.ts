@@ -23,6 +23,7 @@ export function markRailroad(svg: SVGElement, diagram: RailroadDiagram, selectab
     node.classList.add(`st-${mark.tone}`);
     if (mark.chosen) node.classList.add('is-chosen');
     if (mark.fork) node.classList.add('is-fork');
+    if (mark.muted) node.classList.add('is-muted');
     node.setAttribute('data-key', mark.key);
     const title = document.createElementNS(SVG_NS, 'title');
     title.textContent = mark.title;
@@ -32,6 +33,8 @@ export function markRailroad(svg: SVGElement, diagram: RailroadDiagram, selectab
     node.setAttribute('tabindex', '0');
     node.setAttribute('aria-label', mark.title);
   });
+  // Draw parallel branch labels first so subtexts can route around them cleanly.
+  const placedLabels: Array<{ left: number; right: number; top: number; bottom: number }> = [];
   for (const group of diagram.parallels) {
     const { from, to } = group;
     const boxes = nodes.slice(from, to).flatMap((node) => {
@@ -42,16 +45,89 @@ export function markRailroad(svg: SVGElement, diagram: RailroadDiagram, selectab
     });
     if (boxes.length < 2) continue;
     const left = Math.min(...boxes.map((box) => box.x));
-    const top = Math.min(...boxes.map((box) => box.y));
+    const parallelTop = Math.min(...boxes.map((box) => box.y));
+    const text = parallelLabel(group);
     const label = document.createElementNS(SVG_NS, 'text');
     label.setAttribute('class', 'clio-flow-parallel');
     label.setAttribute('x', String(left + 2));
-    label.setAttribute('y', String(top - 4));
+    label.setAttribute('y', String(parallelTop - 4));
     label.setAttribute('text-anchor', 'start');
-    label.textContent = parallelLabel(group);
+    label.textContent = text;
     boxes[0]!.node.parentElement?.append(label);
+    placedLabels.push({
+      left: left + 2,
+      right: left + 2 + text.length * 5.8,
+      top: parallelTop - 15,
+      bottom: parallelTop - 1,
+    });
   }
-  let top = Infinity;
+  // Draw compact subtext below replaced / replacement nodes, falling back above when below collides.
+  const nodeBoxes = nodes.flatMap((node, index) => {
+    const rect = node.querySelector('rect');
+    const x = Number(rect?.getAttribute('x'));
+    const y = Number(rect?.getAttribute('y'));
+    const w = Number(rect?.getAttribute('width'));
+    const h = Number(rect?.getAttribute('height'));
+    return rect && ![x, y, w, h].some(Number.isNaN) ? [{ index, node, x, y, w, h }] : [];
+  });
+  let subtextTop = Infinity;
+  let subtextBottom = -Infinity;
+  let subtextLeft = Infinity;
+  let subtextRight = -Infinity;
+  const collides = (
+    boxIndex: number,
+    rectBox: { left: number; right: number; top: number; bottom: number },
+  ) =>
+    nodeBoxes.some(
+      (other) =>
+        other.index !== boxIndex &&
+        other.x < rectBox.right &&
+        other.x + other.w > rectBox.left &&
+        other.y < rectBox.bottom &&
+        other.y + other.h > rectBox.top,
+    ) ||
+    placedLabels.some(
+      (other) =>
+        other.left < rectBox.right + 4 &&
+        other.right + 4 > rectBox.left &&
+        other.top < rectBox.bottom &&
+        other.bottom > rectBox.top,
+    );
+  for (const box of nodeBoxes) {
+    const subtext = diagram.marks[box.index]?.subtext;
+    if (!subtext) continue;
+    const displayText = subtext.length > 34 ? `${subtext.slice(0, 33)}…` : subtext;
+    const cx = box.x + box.w / 2;
+    const estHalf = Math.min(displayText.length * 3.15, 114);
+    const candidates = [
+      { top: box.y + box.h + 2, bottom: box.y + box.h + 16, textY: box.y + box.h + 12 },
+      { top: box.y - 16, bottom: box.y - 2, textY: box.y - 5 },
+      { top: box.y - 28, bottom: box.y - 14, textY: box.y - 17 },
+    ];
+    const chosen = candidates.find(
+      (c) =>
+        !collides(box.index, { left: cx - estHalf, right: cx + estHalf, top: c.top, bottom: c.bottom }),
+    );
+    if (!chosen) continue;
+    const label = document.createElementNS(SVG_NS, 'text');
+    label.setAttribute('class', 'clio-flow-subtext');
+    label.setAttribute('x', String(cx));
+    label.setAttribute('y', String(chosen.textY));
+    label.setAttribute('text-anchor', 'middle');
+    label.textContent = displayText;
+    box.node.parentElement?.append(label);
+    placedLabels.push({
+      left: cx - estHalf,
+      right: cx + estHalf,
+      top: chosen.top,
+      bottom: chosen.bottom,
+    });
+    subtextTop = Math.min(subtextTop, chosen.top - 2);
+    subtextBottom = Math.max(subtextBottom, chosen.bottom + 2);
+    subtextLeft = Math.min(subtextLeft, cx - estHalf - 4);
+    subtextRight = Math.max(subtextRight, cx + estHalf + 4);
+  }
+  let top = subtextTop;
   for (const flow of diagram.boxes) {
     const rects = nodes.slice(flow.from, flow.to).flatMap((node) => {
       const rect = node.querySelector('rect');
@@ -88,8 +164,8 @@ export function markRailroad(svg: SVGElement, diagram: RailroadDiagram, selectab
     const text = document.createElementNS(SVG_NS, 'text');
     text.setAttribute('x', String(left + 14));
     text.setAttribute('y', String(boxTop));
-    // Inline, so the drawing's own text rules do not resize the tab's name.
-    text.setAttribute('style', `font-size: ${TAB_FONT}px; text-anchor: start`);
+    text.setAttribute('font-size', String(TAB_FONT));
+    text.setAttribute('text-anchor', 'start');
     const name = boxName(flow.label);
     text.textContent = name;
     const backing = document.createElementNS(SVG_NS, 'rect');
@@ -113,8 +189,35 @@ export function markRailroad(svg: SVGElement, diagram: RailroadDiagram, selectab
   // Keep room above the track for a "parallel" label on its first row, and for a box's name.
   const [x, y, width, height] = box as [number, number, number, number];
   const trim = Math.min(diagram.parallels.length ? 12 : 22, height / 2, top - y);
-  svg.setAttribute('viewBox', `${x} ${y + trim} ${width} ${height - trim}`);
-  svg.setAttribute('height', String(height - trim));
+  const extraLeft = subtextLeft < x ? Math.ceil(x - subtextLeft) : 0;
+  const extraRight = subtextRight > x + width ? Math.ceil(subtextRight - (x + width)) : 0;
+  const extraBottom = subtextBottom > y + height ? Math.ceil(subtextBottom - (y + height)) : 0;
+  const nextX = x - extraLeft;
+  const nextWidth = width + extraLeft + extraRight;
+  const nextHeight = height - trim + extraBottom;
+  svg.setAttribute('viewBox', `${nextX} ${y + trim} ${nextWidth} ${nextHeight}`);
+  svg.setAttribute('width', String(nextWidth));
+  svg.setAttribute('height', String(nextHeight));
+}
+
+/** Minimum scale factor when fitting a moderately wide diagram cleanly inside its container. */
+const MIN_FIT_SCALE = 0.72;
+/** Minimum readable scale factor when an extra-wide diagram scrolls horizontally instead of shrinking into tiny text. */
+const OVERFLOW_READABLE_SCALE = 0.78;
+
+/**
+ * Fit a slightly wide diagram cleanly into `limit` pixels without making labels
+ * unreadable; extra-wide diagrams hold readable type so the container's visible
+ * horizontal scrollbar keeps every node reachable.
+ */
+export function fitSvg(svg: SVGElement, limit: number) {
+  const width = Number(svg.getAttribute('width'));
+  const height = Number(svg.getAttribute('height'));
+  if (!width || !height || limit <= 0 || width <= limit) return;
+  const ratio = limit / width;
+  const factor = ratio >= MIN_FIT_SCALE ? ratio : OVERFLOW_READABLE_SCALE;
+  svg.setAttribute('width', String(Math.round(width * factor)));
+  svg.setAttribute('height', String(Math.round(height * factor)));
 }
 
 /** Enlarge a drawn diagram by `scale`, never past `limit` pixels wide. */

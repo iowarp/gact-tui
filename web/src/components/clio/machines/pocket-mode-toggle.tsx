@@ -124,14 +124,6 @@ export function PocketModeToggle({
           label: t`Coding mode`,
           icon: <CodeXmlIcon />,
           unavailable: t`Coding mode, work in progress`,
-          corner: (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-1 -right-1.5 rounded-[3px] bg-muted-foreground px-[3px] text-[8px] leading-[10px] font-semibold text-background"
-            >
-              {t`WIP`}
-            </span>
-          ),
         },
       ]}
       radiogroup

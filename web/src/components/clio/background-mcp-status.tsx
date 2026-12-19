@@ -1,12 +1,14 @@
 import type { InfrastructureDependency } from '@clio/core/v3';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
 import { RetryIcon } from '@/lib/icon-vocabulary';
 import { preparationReasonSentence } from '@/lib/mcp-preparation';
+import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
 import { ph, t } from '@lingui/core/macro';
 import { isBackgroundDependency } from './infrastructure-preparation-label';
@@ -77,14 +79,23 @@ function dependencyLabel(dependency: InfrastructureDependency): {
  */
 export function BackgroundMcpStatus({ sessionId }: { sessionId: string }) {
   const infrastructure = useLiveStore((state) => state.entities.infrastructure);
+  const session = useLiveStore((state) => state.entities.sessions[sessionId]);
+  const sessionState = session?.state;
+  const workspaceId = session?.workspace_id;
+  const hasActiveTurn = useLiveStore((state) => Boolean(state.entities.active_turns[sessionId]));
+  const sessionRunning = sessionState === 'running' || sessionState === 'queued' || hasActiveTurn;
   const repository = useRepository();
+  const { settings } = useConnectionSettings();
 
-  const items = useMemo(() => {
+  const candidates = useMemo(() => {
     const list = Object.values(infrastructure).filter(
       (item) =>
         item.session_id === sessionId &&
         isBackgroundDependency(item) &&
-        item.state !== 'ready',
+        item.state !== 'ready' &&
+        // Speculative background warmups on an idle/finished conversation stay quiet;
+        // surface active spinners only while the conversation is running, and keep failures retryable.
+        (sessionRunning || item.state === 'failed'),
     );
     list.sort((left, right) => {
       const leftFailed = left.state === 'failed' ? 0 : 1;
@@ -93,7 +104,46 @@ export function BackgroundMcpStatus({ sessionId }: { sessionId: string }) {
       return left.title.localeCompare(right.title);
     });
     return list;
-  }, [infrastructure, sessionId]);
+  }, [infrastructure, sessionId, sessionRunning]);
+
+  const hasActiveSpinner = candidates.some((item) => item.state !== 'failed');
+  // Cross-check live MCP server readiness while a connecting/starting spinner is shown so
+  // an already-connected server never remains stuck as "Connecting" during a busy turn.
+  const mcpServersQuery = useQuery({
+    queryKey: queryKeys.key('mcp-servers', settings.endpoint, workspaceId || 'global', sessionId),
+    queryFn: ({ signal }) =>
+      repository.mcpServers(workspaceId || undefined, signal, { sessionId }),
+    enabled: hasActiveSpinner,
+    refetchInterval: hasActiveSpinner ? 4_000 : false,
+    staleTime: 2_000,
+  });
+
+  const readyServers = useMemo(() => {
+    const ready = new Set<string>();
+    for (const server of mcpServersQuery.data ?? []) {
+      const status = server.status.toLowerCase();
+      if (
+        status === 'connected' ||
+        status === 'ready' ||
+        server.preparation?.state === 'ready'
+      ) {
+        if (server.id) ready.add(server.id.toLowerCase());
+        if (server.name) ready.add(server.name.toLowerCase());
+      }
+    }
+    return ready;
+  }, [mcpServersQuery.data]);
+
+  const items = useMemo(
+    () =>
+      candidates.filter((item) => {
+        if (item.state === 'failed') return true;
+        const namespaceKey = item.namespace.toLowerCase();
+        const titleKey = item.title.toLowerCase();
+        return !readyServers.has(namespaceKey) && !readyServers.has(titleKey);
+      }),
+    [candidates, readyServers],
+  );
 
   const retry = useMutation({
     mutationFn: (dependency: InfrastructureDependency) =>

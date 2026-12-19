@@ -332,6 +332,7 @@ function ExtensionSourceDialog({
               id={`${ids}-source`}
               value={source}
               onChange={(event) => setSource(event.target.value)}
+              // i18n-ignore: an example value in the field's own syntax, not words
               placeholder="https://github.com/homeassistant-ai/skills"
               required
             />

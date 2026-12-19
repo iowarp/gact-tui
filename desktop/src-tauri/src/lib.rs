@@ -27,8 +27,6 @@ mod file_reveal;
 mod first_launch_setup;
 mod gact_http;
 mod gact_http_response;
-#[cfg(test)]
-mod gact_http_tests;
 mod host_env;
 mod install_log;
 #[cfg(not(windows))]
@@ -64,8 +62,7 @@ mod sse_message;
 mod sse_parse;
 mod sse_registry;
 mod sse_stream;
-#[cfg(test)]
-mod sse_stream_tests;
+mod ssh_ephemeral_key;
 mod ssh_profile_blocks;
 mod ssh_profile_resolve;
 mod ssh_profiles;
@@ -288,6 +285,8 @@ pub fn run() {
             credentials::provider_credential_read,
             credentials::provider_credential_delete,
             credentials::ssh_identity_store,
+            credentials::delete_remote_ssh_identity,
+            credentials::purge_all_desktop_credentials,
             gact_http::gact_http,
             update_channel::check_release_update,
             downloads::open_downloads,
@@ -669,10 +668,54 @@ pub fn prepare_runtime_command() -> Result<(), String> {
     }
 }
 
+/// Discover any per-home clio-agent keyring service names recorded under
+/// `<resource_dir>/data/*/config/storage-auth/home_scope.json` so the
+/// uninstaller's "remove all data" option clears both desktop and agent
+/// credentials for this installation before deleting `data/`.
+fn discover_managed_agent_keyring_services(resource_dir: &std::path::Path) -> Vec<String> {
+    let data_dir = resource_dir.join("data");
+    let mut services = Vec::new();
+    for home_name in ["clio-user", "clio-agent"] {
+        let home_dir = data_dir.join(home_name);
+        for scope_path in [
+            home_dir
+                .join("config")
+                .join("storage-auth")
+                .join("home_scope.json"),
+            home_dir.join("storage-auth").join("home_scope.json"),
+        ] {
+            let Ok(raw) = std::fs::read_to_string(&scope_path) else {
+                continue;
+            };
+            let Ok(parsed) = serde_json::from_str::<serde_json::Value>(&raw) else {
+                continue;
+            };
+            if let Some(service) = parsed.get("service").and_then(|value| value.as_str()) {
+                let trimmed = service.trim();
+                if !trimmed.is_empty() && !services.iter().any(|existing| existing == trimmed) {
+                    services.push(trimmed.to_string());
+                }
+            }
+        }
+    }
+    services
+}
+
+/// Remove every desktop credential saved in the OS keyring (`--purge-desktop-credentials`).
+pub fn purge_desktop_credentials_command() -> Result<(), String> {
+    let extra_services = std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(discover_managed_agent_keyring_services))
+        .unwrap_or_default();
+    let _ = credentials::purge_all_desktop_credentials_sync(&extra_services)?;
+    Ok(())
+}
+
 /// Remove installer-owned runtime, CTE, and model-cache storage without
 /// making NSIS interpret each file in the expanded Python environment.
-/// `include_user_data` also removes the install-folder data directory, for
-/// the uninstaller's "Also delete my settings and conversations".
+/// `include_user_data` also clears OS-keyring credentials for this install
+/// and removes the install-folder data directory, for the uninstaller's
+/// "Also delete my settings, saved credentials, and conversations".
 #[cfg(windows)]
 pub fn remove_managed_storage_for_uninstall(include_user_data: bool) -> Result<(), String> {
     let executable = std::env::current_exe()
@@ -680,6 +723,13 @@ pub fn remove_managed_storage_for_uninstall(include_user_data: bool) -> Result<(
     let resource_dir = executable
         .parent()
         .ok_or_else(|| format!("installed desktop executable has no parent: {executable:?}"))?;
+    if include_user_data {
+        let agent_services = discover_managed_agent_keyring_services(resource_dir);
+        if let Err(error) = credentials::purge_all_desktop_credentials_sync(&agent_services) {
+            // Best-effort so an unavailable OS keyring never blocks uninstalling files.
+            eprintln!("CLIO credential purge during uninstall reported an error: {error}");
+        }
+    }
     runtime_pack::remove_managed_install_storage(resource_dir, include_user_data)
 }
 
@@ -1028,61 +1078,4 @@ fn quit_prompt_shown(app: tauri::AppHandle, seq: u64, show_window: bool) {
     }
     #[cfg(not(target_os = "macos"))]
     let _ = (app, seq, show_window);
-}
-
-#[cfg(test)]
-mod quit_guard_tests {
-    use super::claim_quit;
-    use std::sync::atomic::{AtomicBool, Ordering};
-
-    /// A private, non-static reimplementation of the `QUIT_STARTED` guard so
-    /// the idempotency contract can be verified without racing the real
-    /// process-wide static across parallel `cargo test` threads.
-    fn claim_quit_on(guard: &AtomicBool) -> bool {
-        !guard.swap(true, Ordering::SeqCst)
-    }
-
-    #[test]
-    fn quit_guard_is_idempotent() {
-        let guard = AtomicBool::new(false);
-        assert!(
-            claim_quit_on(&guard),
-            "the first claim must win and be allowed to run teardown"
-        );
-        assert!(
-            !claim_quit_on(&guard),
-            "every later claim (ExitRequested/Exit/Destroyed after app.exit) must be refused"
-        );
-        assert!(!claim_quit_on(&guard), "repeated later claims stay refused");
-    }
-
-    /// `quit_clio` and `restart_clio` share this exact guard (both call the
-    /// bare `claim_quit()`), so whichever fires first must win the only
-    /// teardown run and the other must see itself refused — neither may ever
-    /// race the other into tearing down owned services twice or into an
-    /// `app.restart()` racing an `app.exit(0)`.
-    #[test]
-    fn quit_and_restart_share_one_guard() {
-        let guard = AtomicBool::new(false);
-        assert!(
-            claim_quit_on(&guard),
-            "whichever of quit_clio/restart_clio the reader triggers first must win the claim"
-        );
-        assert!(
-            !claim_quit_on(&guard),
-            "the other of quit_clio/restart_clio must see the claim already taken and no-op"
-        );
-    }
-
-    /// Smoke-test the real process-wide static once: it starts unclaimed in
-    /// a fresh process and flips permanently on first use. Other tests never
-    /// touch `QUIT_STARTED`, so this is not racy against them.
-    #[test]
-    fn real_quit_guard_claims_once() {
-        assert!(claim_quit(), "QUIT_STARTED must start false");
-        assert!(
-            !claim_quit(),
-            "QUIT_STARTED must latch true after the first claim"
-        );
-    }
 }

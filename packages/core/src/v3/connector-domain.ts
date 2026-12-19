@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { desktopFactSchema } from './infrastructure-contract.js';
 import { forwardCompatibleEnum, optionalWireString } from './schema-utils.js';
 
 /**
@@ -52,6 +53,14 @@ export const connectorNeedSchema = z
       .nullish()
       .transform((value) => value ?? null),
     conversation: z.boolean().default(false),
+    /**
+     * A value the agent suggested with the offer. The server applies it on Add unless the
+     * person changed it; a secret or sign-in need never carries one.
+     */
+    offered: z
+      .string()
+      .nullish()
+      .transform((value) => value ?? undefined),
     /** A value chosen from a list: the card shows a picker. Empty means free text. */
     options: z
       .array(z.string())
@@ -60,7 +69,13 @@ export const connectorNeedSchema = z
   })
   .passthrough()
   // A secret's value is never held on the client, whatever a server sends.
-  .transform((need) => (need.kind === 'secret' ? { ...need, value: null } : need));
+  .transform((need) => (need.kind === 'secret' ? { ...need, value: null } : need))
+  // An offered value belongs to an address or a value need only.
+  .transform((need) =>
+    need.offered !== undefined && (need.kind === 'secret' || need.kind === 'sign-in')
+      ? { ...need, offered: undefined }
+      : need,
+  );
 export type ConnectorNeed = z.infer<typeof connectorNeedSchema>;
 
 export const connectorStatusSchema = forwardCompatibleEnum([
@@ -120,6 +135,14 @@ export const connectorStateSchema = z.object({
 });
 export type ConnectorState = z.infer<typeof connectorStateSchema>;
 
+/** Why a connector cannot run on this computer: a typed code, the server's sentence, the desktop. */
+export const connectorUnavailableSchema = z.object({
+  reason: z.string(),
+  message: wireText,
+  desktop: desktopFactSchema.nullish().transform((value) => value ?? undefined),
+});
+export type ConnectorUnavailable = z.infer<typeof connectorUnavailableSchema>;
+
 export const connectorSchema = z
   .object({
     id: z.string(),
@@ -169,6 +192,17 @@ export const connectorSchema = z
      * (clio-agent SL-D8); null for nothing.
      */
     requires: optionalWireString(),
+    /** The desktop kinds it works on; absent for a connector that needs no desktop. */
+    desktop: z
+      .array(z.string())
+      .nullish()
+      .catch(undefined)
+      .transform((value) => value ?? undefined),
+    /** Set when it cannot run on this computer; a following plugin is unavailable with it. */
+    unavailable: connectorUnavailableSchema
+      .nullish()
+      .catch(undefined)
+      .transform((value) => value ?? null),
   })
   .passthrough();
 export type Connector = z.infer<typeof connectorSchema>;

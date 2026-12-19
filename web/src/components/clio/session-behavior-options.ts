@@ -76,7 +76,7 @@ export const SESSION_APPROVAL_OPTIONS = [
   },
   {
     value: 'bypass',
-    label: t`Bypass checks`,
+    label: t`Automatic`,
     description: t`Run without asking.`,
     icon: ShieldOffIcon,
   },

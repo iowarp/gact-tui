@@ -73,6 +73,7 @@ export function PluginMarketplaceDialog({
                 autoFocus
                 id="marketplace-source"
                 onChange={(event) => setSource(event.target.value)}
+                // i18n-ignore: an example value in the field's own syntax, not words
                 placeholder="https://github.com/org/marketplace.git"
                 value={source}
               />

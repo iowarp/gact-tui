@@ -3,15 +3,25 @@ import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useApplyModelConfiguration } from '@/hooks/use-apply-model-configuration';
+import { useAuthPosture, useProviderCredentialLocations } from '@/hooks/use-auth-posture';
+import { useEffectivePolicy } from '@/hooks/use-policy-telemetry';
 import { useProviderGroups } from '@/hooks/use-provider-groups';
 import { useSavedServers } from '@/hooks/use-saved-servers';
 import { vocab } from '@/lib/brand-vocabulary';
+import {
+  isNonOsSecretStore,
+  postureToCredentialLocation,
+} from '@/lib/credential-location';
 import { CUSTOM_SERVER_PRESET_ID, isLocalServerPreset } from '@/lib/local-servers';
 import type { ClioModelOption } from '@/lib/model-options';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { tourAnchor } from '@/lib/school/anchors';
+import { CredentialLocationRow } from './credential-location-row';
+import { SecretStorePostureNotice } from './secret-store-posture-notice';
 import { ClioModelPicker } from './model-picker';
 import type { ProviderGroup } from './model-picker-model';
+import { organizationDisplayName, providerLabel } from './policy-display-labels';
+import { PolicyLockBadge } from './policy-lock-badge';
 import { ListDetailLayout } from './primitives/detail-pane';
 import { ItemList } from './primitives/item-row';
 import { StateView } from './primitives/state-view';
@@ -39,7 +49,16 @@ export function ProvidersSettings() {
   const [adding, setAdding] = useState(false);
   const [detailsId, setDetailsId] = useState<string>();
   const { catalog, configuration, groups, options, presets } = useProviderGroups();
+  const authPosture = useAuthPosture();
+  const providerLocations = useProviderCredentialLocations();
+  const effectivePolicy = useEffectivePolicy();
   const { servers } = useSavedServers();
+  const policyProfile = effectivePolicy.data?.envelope?.profile;
+  const lockedProvidersEntry = effectivePolicy.data?.effective?.['models.allowed_providers'];
+  const providersLocked = Boolean(lockedProvidersEntry?.locked);
+  const approvedProviders = Array.isArray(lockedProvidersEntry?.value)
+    ? lockedProvidersEntry.value.map((item) => providerLabel(String(item)))
+    : (policyProfile?.models?.allowed_providers ?? []).map(providerLabel);
   const saved = servers.data ?? [];
   const apply = useApplyModelConfiguration();
   const loading =
@@ -142,6 +161,22 @@ export function ProvidersSettings() {
   }
 
   const requestedCloud = cloud.find((preset) => preset.id === requestedProvider);
+  const cloudCredentialRows = (providerLocations.data ?? []).filter(
+    (provider) =>
+      provider.credential_location &&
+      (provider.is_authenticated ||
+        provider.credential_location.locked ||
+        provider.credential_location.backend === 'policy_blocked' ||
+        provider.credential_location.backend === 'environment' ||
+        (provider.credential_location.policy_locked &&
+          Boolean(provider.credential_location.detail)) ||
+        provider.id === active?.id ||
+        provider.id === requestedCloud?.id),
+  );
+  const showPostureRow =
+    authPosture.data &&
+    !isNonOsSecretStore(authPosture.data) &&
+    cloudCredentialRows.length === 0;
 
   const list = (
     // Lists fill the pane, as on every list page (spec 1722); beside an open
@@ -201,6 +236,29 @@ export function ProvidersSettings() {
       ) : null}
       <div className="@container" data-slot="cloud-providers" {...tourAnchor('provider-cloud')}>
         <SettingsGroupLabel className="mt-6">{t`Cloud and subscription providers`}</SettingsGroupLabel>
+        <SecretStorePostureNotice className="my-2" posture={authPosture.data} />
+        {providersLocked ? (
+          <SettingsRow
+            description={
+              approvedProviders.length
+                ? t`Approved under your organization policy: ${ph({ providers: approvedProviders.join(', ') })}.`
+                : t`Model provider choices are managed by your organization.`
+            }
+            fullWidth
+            note={
+              <PolicyLockBadge
+                contactEmail={policyProfile?.contact_email}
+                organizationName={organizationDisplayName(policyProfile)}
+                reason={lockedProvidersEntry?.reason}
+              />
+            }
+            title={t`Approved providers`}
+          >
+            <span className="text-sm text-foreground">
+              {approvedProviders.length ? approvedProviders.join(', ') : t`Managed by policy`}
+            </span>
+          </SettingsRow>
+        ) : null}
         <SettingsRow
           fullWidth
           info={t`Cloud and subscription providers are set up from the model picker.`}
@@ -231,6 +289,26 @@ export function ProvidersSettings() {
             }
           />
         </SettingsRow>
+        {showPostureRow && authPosture.data ? (
+          <SettingsRow fullWidth title={t`Credential storage`}>
+            <CredentialLocationRow location={postureToCredentialLocation(authPosture.data)} />
+          </SettingsRow>
+        ) : null}
+        {cloudCredentialRows.map((provider) =>
+          provider.credential_location ? (
+            <SettingsRow
+              fullWidth
+              key={provider.id}
+              title={provider.name || providerLabel(provider.id)}
+              wideControl
+            >
+              <CredentialLocationRow
+                authenticated={provider.is_authenticated}
+                location={provider.credential_location}
+              />
+            </SettingsRow>
+          ) : null,
+        )}
       </div>
     </div>
   );
@@ -266,6 +344,10 @@ export function ProvidersSettings() {
                 catalogEntry={catalog.data?.providers.find(
                   (entry) => entry.id === opened.preset.id,
                 )}
+                credentialLocation={
+                  providerLocations.byProviderId.get(opened.preset.id) ??
+                  opened.preset.credential_location
+                }
                 group={groups.find((group) => group.id === opened.preset.id)}
                 isDefault={opened.isDefault}
                 applying={apply.isPending}

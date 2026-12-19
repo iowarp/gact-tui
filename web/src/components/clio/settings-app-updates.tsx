@@ -11,7 +11,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Switch } from '@/components/ui/switch';
-import { vocab } from '@/lib/brand-vocabulary';
+import { useSettingsBrandName } from '@/hooks/use-settings-agent-name';
 import { setUpdateChannel, useUpdateChannel } from '@/lib/update-channel';
 import { isUpdateInFlight, useUpdateFlowStore } from '@/store/update-flow-store';
 import { formatBytes } from '@/lib/format';
@@ -33,8 +33,6 @@ import { desktopCheckIssue, versionCheckIssueDetail } from './version-check-issu
 import { useSystemVersionStatus } from '@/hooks/use-system-version-status';
 import { t, ph } from '@lingui/core/macro';
 import { formatLocale } from '@/lib/locale-format';
-
-const { agent } = vocab;
 
 type UpdateKind =
   | 'unknown'
@@ -59,6 +57,7 @@ const STATUS: Record<UpdateKind, { label: string; tone: StatusTone }> = {
 
 /** Native app update rows, composed into General by the runtime gate. */
 export function AppUpdateSettings() {
+  const brandName = useSettingsBrandName();
   const desktopInstalling = useSyncExternalStore(
     subscribeDesktopUpdate,
     isDesktopUpdateInstalling,
@@ -135,7 +134,7 @@ export function AppUpdateSettings() {
       <SettingsRow
         error={detail ? <span>{detail}</span> : undefined}
         note={mismatch ? versionStatus.message : undefined}
-        title={t`${agent} app`}
+        title={t`${brandName} app`}
       >
         <span aria-label={t`Update status`} className="inline-flex min-w-0" role="status">
           <StatusIndicator
@@ -161,7 +160,7 @@ export function AppUpdateSettings() {
             ) : (
               <DownloadIcon aria-hidden="true" />
             )}
-            {updating ? t`Updating` : mismatch ? t`Repair` : t`Update ${agent}`}
+            {updating ? t`Updating` : mismatch ? t`Repair` : t`Update ${brandName}`}
           </Button>
         ) : (
           <RefreshButton
@@ -227,6 +226,7 @@ export function WebUpdateCheckRow({
   runtimeVersion: string | undefined;
   onChecked?: () => void;
 }) {
+  const brandName = useSettingsBrandName();
   const update = useUpdateStatus(runtimeVersion);
   // A source checkout is described by its commit; the release feed cannot judge it.
   const { recheck, sourceLabel } = useSystemVersionStatus();
@@ -252,7 +252,7 @@ export function WebUpdateCheckRow({
   return (
     <SettingsRow
       error={kind === 'error' && update?.message ? <span>{update.message}</span> : undefined}
-      title={t`${agent} updates`}
+      title={t`${brandName} updates`}
     >
       <span aria-label={t`Update status`} className="inline-flex min-w-0" role="status">
         <StatusIndicator

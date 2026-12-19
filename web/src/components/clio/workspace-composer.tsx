@@ -11,7 +11,7 @@ import { useModelCatalogStatus } from '@/hooks/use-model-catalog-status';
 import { useStopWithChildren } from '@/hooks/use-stop-with-children';
 import { isManagedChildSession } from '@/lib/session-state';
 import { sessionSpotterModel } from '@/lib/spotter-model-ref';
-import { ClioChildSessionFooter } from './child-session-footer';
+import { ChildSessionComposer } from './child-session-composer';
 import { ClioComposer } from './composer';
 import { sessionPatchForMessageBehavior } from './session-behavior-options';
 import { StopChildrenDialog } from './stop-children-dialog';
@@ -144,15 +144,24 @@ export function WorkspaceComposer({
       // snapshots the page layout, twice per transcript commit.
       layoutDependency={variant}
     >
-      {isManagedChildSession(session) ? (
-        <ClioChildSessionFooter
-          session={session}
+      {isManagedChildSession(session) && session.parent_session_id ? (
+        <ChildSessionComposer
+          effort={data.activeEffort}
+          model={data.activeModel}
+          modelOptions={data.modelOptions}
           onHeightChange={docked ? onHeightChange : undefined}
-          onReturnToParent={onReturnToParent}
-          parentTitle={data.parentSession?.title ?? t`Parent conversation`}
-          pendingInteractions={pendingInteractions}
+          onStop={() => void stop.request()}
+          parentSessionId={session.parent_session_id}
+          pendingInteractions={hold.withCard(pendingInteractions)}
+          provider={data.activeProvider}
+          returnToParent={{
+            parentTitle: data.parentSession?.title ?? t`Parent conversation`,
+            onReturn: onReturnToParent,
+          }}
+          sessionId={session.id}
           state={state}
           variant={variant}
+          workspaceId={session.workspace_id}
         />
       ) : (
         <ClioComposer

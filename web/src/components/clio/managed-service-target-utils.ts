@@ -309,6 +309,34 @@ export function hostSummary(facts: TargetFacts): string {
   return arch ? t`${system}, ${arch}. ${gpu}` : t`${system}. ${gpu}`;
 }
 
+/**
+ * The computer's desktop session in words, e.g. "X11 session". A session CLIO's process cannot
+ * reach says so, because a program CLIO starts there could not use it. Kept short: the value
+ * column ends in an ellipsis on a phone, so what the person must read comes first.
+ */
+export function desktopFactText(desktop: NonNullable<TargetFacts['desktop']>): string {
+  if (desktop.kind === 'none') return t`No desktop session`;
+  const session =
+    desktop.kind === 'x11'
+      ? t`X11 session`
+      : desktop.kind === 'wayland'
+        ? t`Wayland session`
+        : desktop.kind === 'windows'
+          ? t`Windows session`
+          : desktop.kind === 'macos'
+            ? t`macOS session`
+            : t`Desktop session`;
+  return desktop.reachable ? session : t`${session}, not reachable`;
+}
+
+/** The longer sentence behind an unreachable session, for the row's hover text; '' otherwise. */
+export function desktopFactDetail(desktop: NonNullable<TargetFacts['desktop']>): string {
+  const agent = vocab.agent;
+  return desktop.kind !== 'none' && !desktop.reachable
+    ? t`${desktopFactText(desktop)}. ${ph({ agent })} cannot reach it from here.`
+    : '';
+}
+
 export interface RuntimeFactLine {
   name: ContainerRuntimeFact['name'];
   /** What the person reads. */

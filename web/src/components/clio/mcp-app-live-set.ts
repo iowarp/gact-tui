@@ -67,7 +67,14 @@ export function mcpAppIdentity(entry: McpAppTabTarget): McpAppIdentity {
 }
 
 export function mcpAppLabel(toolName: string, sourceServer: string, title?: string): string {
-  return title?.trim() || toolName || sourceServer || 'interactive_tool';
+  const raw = title?.trim() || toolName || sourceServer || 'interactive_tool';
+  // Strip a redundant "<App>: " prefix (e.g. "ParaView: wing-seed-step125") so multiple
+  // tabs in a narrow strip stay distinguishable instead of truncating to "ParaVi…".
+  const prefixed = /^([^:]{2,24}):\s+(.+)$/u.exec(raw);
+  if (prefixed && prefixed[2]!.trim().length >= 3) {
+    return prefixed[2]!.trim();
+  }
+  return raw;
 }
 
 function update(id: string, patch: Partial<McpAppLiveEntry>): void {

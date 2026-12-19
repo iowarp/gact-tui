@@ -8,7 +8,6 @@ import type { ComponentProps, ReactNode } from 'react';
 import {
   createContext,
   memo,
-  Suspense,
   useCallback,
   useContext,
   useEffect,
@@ -17,7 +16,7 @@ import {
   useState,
 } from 'react';
 
-import { useMarkdownText } from './markdown-text-loader';
+import { MarkdownText } from './markdown';
 import { Shimmer } from './shimmer';
 import { plural, t } from '@lingui/core/macro';
 
@@ -187,7 +186,7 @@ export type ReasoningContentProps = ComponentProps<typeof CollapsibleContent> & 
 };
 
 export const ReasoningContent = memo(({ className, children, ...props }: ReasoningContentProps) => {
-  const MarkdownText = useMarkdownText();
+  const { isStreaming } = useReasoning();
   return (
     <CollapsibleContent
       className={cn(
@@ -197,9 +196,7 @@ export const ReasoningContent = memo(({ className, children, ...props }: Reasoni
       )}
       {...props}
     >
-      <Suspense fallback={<p className="whitespace-pre-wrap">{children}</p>}>
-        <MarkdownText>{children}</MarkdownText>
-      </Suspense>
+      <MarkdownText isAnimating={isStreaming}>{children}</MarkdownText>
     </CollapsibleContent>
   );
 });

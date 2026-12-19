@@ -327,6 +327,11 @@ export function WorkspaceNavigation({
           draft={draftWorkspaceId === DEFAULT_WORKSPACE_ID}
           excludedSessionIds={unlistedSessionIds}
           expanded={expandedSessionsFor === DEFAULT_WORKSPACE_ID}
+          hasWorkspaceConversations={sessions.some(
+            (session) =>
+              session.workspace_id !== DEFAULT_WORKSPACE_ID &&
+              !unlistedSessionIds.has(session.id),
+          )}
           label={
             labels.get(DEFAULT_WORKSPACE_ID) ?? {
               name: defaultWorkspace?.display_name ?? t`Conversations`,

@@ -27,6 +27,7 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
 import { listenForDesktopResume } from '@/tauri/desktop-lifecycle';
 import { notifyA2uiViewersReconnected } from '@/components/clio/a2ui-viewer-reporter';
+import { resetConditionalInteractions } from '@/lib/conditional-poll';
 import { pluginsUpdatedByFrame, rereadPluginTabs } from '@/lib/a2ui/plugin-tab-store';
 import { invalidatePluginPages } from '@/lib/a2ui/plugin-pages';
 import { rereadServerResourcesForFrame } from '@/lib/server-resource';
@@ -77,6 +78,10 @@ export function useSessionLiveStream({
   useEffect(() => {
     initialCursorRef.current = initialCursor;
   }, [initialCursor]);
+  // Remember the session stream that has already opened so any effect restart
+  // for the same session (online, visibilitychange, desktop resume) reconciles
+  // missed state before resuming instead of skipping disconnect recovery.
+  const openedStreamKeyRef = useRef<string | undefined>(undefined);
 
   useEffect(() => {
     let lastReconnectAt = Number.NEGATIVE_INFINITY;
@@ -143,7 +148,9 @@ export function useSessionLiveStream({
     const liveSources = new LiveSourceRefresher(queryClient, settings.endpoint, sessionId);
     let reconnectDelay = STREAM_RECONNECT_BASE_MS;
     let resumeCursor = initialCursorRef.current;
-    let reconcileBeforeConnect = false;
+    const streamKey = `${settings.endpoint}:${workspaceId}:${sessionId}`;
+    let reconcileBeforeConnect = openedStreamKeyRef.current === streamKey;
+    openedStreamKeyRef.current = streamKey;
     let failingSince: number | undefined;
     // Whether /v1/health could not be reached. A health check that is merely slow
     // (a warming agent can take many seconds) is not an outage.
@@ -182,6 +189,21 @@ export function useSessionLiveStream({
         setStreamState(down ? 'offline' : 'reconnecting');
       }
     };
+    const invalidatePendingInteractionsUnconditionally = () => {
+      resetConditionalInteractions(queryClient, settings.endpoint);
+      return Promise.allSettled([
+        queryClient.invalidateQueries({ queryKey: queryKeys.sessionsWaiting(settings.endpoint) }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.pendingInteractions(settings.endpoint),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.pendingApprovals(settings.endpoint),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.key('pending-questions', settings.endpoint),
+        }),
+      ]);
+    };
     const reconcileAfterDisconnect = async () => {
       const [workspaces, sessions, transcript, surfaces] = await Promise.all([
         repository.workspaces(controller.signal),
@@ -209,7 +231,7 @@ export function useSessionLiveStream({
       resumeCursor = transcript.cursor ?? resumeCursor;
       // Open plugin tabs may have missed updates while the stream was down.
       rereadPluginTabs(sessionId);
-      // So may A2UI viewers a capture request event named.
+      // So may A2UI viewers a capture request event named, or live WebGL viewports.
       notifyA2uiViewersReconnected();
       void queryClient.invalidateQueries({
         queryKey: queryKeys.key('mcp-server-resource', settings.endpoint, sessionId),
@@ -234,27 +256,26 @@ export function useSessionLiveStream({
         queryClient.invalidateQueries({
           queryKey: queryKeys.queuedMessages(settings.endpoint, sessionId),
         }),
-        // Pending asks/approvals opened while the stream was down must appear immediately.
-        queryClient.invalidateQueries({ queryKey: queryKeys.sessionsWaiting(settings.endpoint) }),
+        // Retry any mesh artifact read that failed while the service was unreachable.
         queryClient.invalidateQueries({
-          queryKey: queryKeys.pendingInteractions(settings.endpoint),
+          queryKey: ['artifact-mesh', settings.endpoint],
+          predicate: (query) => query.state.status === 'error',
         }),
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.pendingApprovals(settings.endpoint),
-        }),
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.key('pending-questions', settings.endpoint),
-        }),
+        // Pending asks/approvals opened or resolved while the stream was down must
+        // re-sync unconditionally (bypassing stale ETags/cursors).
+        invalidatePendingInteractionsUnconditionally(),
       ]);
     };
     const consume = async () => {
       setStreamState('connecting');
       while (!controller.signal.aborted) {
         try {
+          let reconciledBeforeOpen = false;
           if (reconcileBeforeConnect) {
             await reconcileAfterDisconnect();
             if (controller.signal.aborted) break;
             reconcileBeforeConnect = false;
+            reconciledBeforeOpen = true;
           }
           const cursor = latestCursor(useLiveStore.getState().entities.cursor, resumeCursor);
           const connectedAt = Date.now();
@@ -264,7 +285,14 @@ export function useSessionLiveStream({
             cursor,
             controller.signal,
           )) {
-            if (frame.eventName === 'stream.live') streamLive = true;
+            if (frame.eventName === 'stream.live') {
+              streamLive = true;
+              if (reconciledBeforeOpen) {
+                reconciledBeforeOpen = false;
+                // Close any tiny race between pre-connect snapshot and stream attach.
+                void invalidatePendingInteractionsUnconditionally();
+              }
+            }
             reconnectDelay = STREAM_RECONNECT_BASE_MS;
             failingSince = undefined;
             isOffline = false;
@@ -357,10 +385,11 @@ export function useSessionLiveStream({
     const controller = new AbortController();
     const reconcile = async () => {
       try {
-        const [workspaces, sessions, transcript] = await Promise.all([
+        const [workspaces, sessions, transcript, surfaces] = await Promise.all([
           repository.workspaces(controller.signal),
           repository.sessionFamily(sessionId, controller.signal),
           repository.transcript(sessionId, controller.signal, { limit: TRANSCRIPT_PAGE_SIZE }),
+          repository.surfaces(sessionId, controller.signal),
         ]);
         if (controller.signal.aborted) return;
         queryClient.setQueryData(queryKeys.workspaces(settings.endpoint), workspaces);
@@ -377,9 +406,12 @@ export function useSessionLiveStream({
           tasks: recordById(transcript.tasks),
           subagents: recordById(transcript.subagents),
           artifacts: recordById(transcript.artifacts),
-          surfaces: recordById(transcript.surfaces),
+          surfaces: { ...recordById(transcript.surfaces), ...recordById(surfaces) },
           revisions: {},
         });
+        rereadPluginTabs(sessionId);
+        notifyA2uiViewersReconnected();
+        resetConditionalInteractions(queryClient, settings.endpoint);
         void Promise.allSettled([
           queryClient.invalidateQueries({ queryKey: queryKeys.sessionsWaiting(settings.endpoint) }),
           queryClient.invalidateQueries({
@@ -390,6 +422,16 @@ export function useSessionLiveStream({
           }),
           queryClient.invalidateQueries({
             queryKey: queryKeys.key('pending-questions', settings.endpoint),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.sessionArtifacts(settings.endpoint, sessionId),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.queuedMessages(settings.endpoint, sessionId),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: ['artifact-mesh', settings.endpoint],
+            predicate: (query) => query.state.status === 'error',
           }),
         ]);
         setStreamState('live');

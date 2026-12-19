@@ -118,6 +118,7 @@ export function EnvironmentTable({
                         rows.map((r, i) => (i === index ? { ...r, name: event.target.value } : r)),
                       )
                     }
+                    // i18n-ignore: an example value in the field's own syntax, not words
                     placeholder="NAME"
                     value={row.name}
                   />
@@ -131,7 +132,7 @@ export function EnvironmentTable({
                         rows.map((r, i) => (i === index ? { ...r, value: event.target.value } : r)),
                       )
                     }
-                    placeholder="value"
+                    placeholder={t`value`}
                     value={row.value}
                   />
                 </td>

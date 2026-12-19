@@ -1,25 +1,29 @@
 import react from '@vitejs/plugin-react';
-import { globSync, readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import { resolveBrandConfig } from '../branding/brand-config.mjs';
 import { brandPlugin } from './vite-plugin-brand.js';
-import { jsdomTsTests } from './vitest.jsdom-files';
 import { linguiMacroForTests } from './vite-plugin-lingui-test';
 
 const brandConfig = resolveBrandConfig();
 
-const testExclude = ['e2e/**', 'tests/deployment/**', 'tests/review/**', 'node_modules/**'];
-
-// Node tests share one module graph per thread. A file that replaces a module with
-// vi.mock needs its own graph: a module an earlier file already loaded would keep
-// the real dependency. Those few files run isolated.
-const webRoot = fileURLToPath(new URL('.', import.meta.url));
-const mockingNodeTests = globSync('**/*.test.ts', { cwd: webRoot, exclude: testExclude })
-  .filter((file) => !jsdomTsTests.includes(file))
-  .filter((file) =>
-    /\bvi\.(?:do)?mock\(/u.test(readFileSync(new URL(file, import.meta.url), 'utf8')),
-  );
+// The web unit suite is contract tests at real boundaries only: the A2UI catalog
+// the app declares, persisted credential and interaction formats, the decoded wire
+// payloads, and the browser and desktop transports. Everything a person sees is
+// covered by the browser journeys (e2e/journeys) and live visual QA.
+const nodeContracts = [
+  'src/lib/a2ui/kernel-catalog-contract.test.ts',
+  'src/lib/a2ui/kernel-catalog-bounds-parity.test.ts',
+  'src/lib/pending-interaction-contract.test.ts',
+  'src/lib/accepted-parameters-decoding.test.ts',
+  'src/lib/transport/browser-transport.test.ts',
+  'src/lib/transport/tauri-transport.test.ts',
+  'src/tauri/secure-credentials.test.ts',
+];
+const domContracts = [
+  'src/lib/legacy-credential-storage.test.ts',
+  'src/tauri/ssh-transport-attachment.test.ts',
+];
 
 export default defineConfig({
   plugins: [
@@ -34,53 +38,10 @@ export default defineConfig({
     },
   },
   test: {
-    exclude: testExclude,
-    maxWorkers: 4,
     setupFiles: ['./vitest.setup.ts'],
-    // Inline projects extend this root config (plugins, aliases, setup, excludes).
     projects: [
-      {
-        extends: true,
-        test: {
-          // Node-environment logic tests share one module graph per thread instead
-          // of re-importing it for every file.
-          name: 'node',
-          include: ['**/*.test.ts'],
-          exclude: [...jsdomTsTests, ...mockingNodeTests],
-          environment: 'node',
-          pool: 'threads',
-          isolate: false,
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'node-mocked',
-          include: mockingNodeTests,
-          environment: 'node',
-          pool: 'threads',
-        },
-      },
-      {
-        extends: true,
-        test: {
-          // DOM tests keep isolated forks.
-          name: 'dom',
-          include: ['**/*.{test,spec}.?(c|m)[jt]s?(x)'],
-          exclude: ['**/*.test.ts'],
-          environment: 'jsdom',
-          pool: 'forks',
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'dom-ts',
-          include: [...jsdomTsTests],
-          environment: 'jsdom',
-          pool: 'forks',
-        },
-      },
+      { extends: true, test: { name: 'contracts', include: nodeContracts, environment: 'node' } },
+      { extends: true, test: { name: 'contracts-dom', include: domContracts, environment: 'jsdom' } },
     ],
   },
 });

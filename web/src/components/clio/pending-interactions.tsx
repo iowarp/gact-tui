@@ -19,6 +19,7 @@ import {
   ATTENTION_REVEAL_EVENT,
   focusLost,
   isEmptyComposer,
+  isInformationalInteraction,
   pendingInteractionDomId,
 } from './interaction-control';
 import { SurfaceQuestionNotice } from './surface-question-notice';
@@ -146,17 +147,38 @@ export function ClioPendingInteractions({
     '$panel:errors',
     () => new Map(),
   );
-  const pending = interactions.filter(
-    (interaction) =>
-      interaction.status === 'pending' && interaction.requires_human_response !== false,
-  );
+  const pending = interactions
+    .filter(
+      (interaction) =>
+        interaction.status === 'pending' && interaction.requires_human_response !== false,
+    )
+    .sort((left, right) => {
+      const leftInfo = isInformationalInteraction(left) ? 1 : 0;
+      const rightInfo = isInformationalInteraction(right) ? 1 : 0;
+      return leftInfo - rightInfo;
+    });
   const [selection, setSelection] = useAttentionDraft('$panel:selection', () => ({
     id: '',
     index: 0,
+    pinnedByUser: false,
   }));
   const foundIndex = pending.findIndex((row) => row.id === selection.id);
+  const firstBlockingIndex = pending.findIndex((row) => !isInformationalInteraction(row));
+  const selectedIsInformational =
+    foundIndex >= 0 && isInformationalInteraction(pending[foundIndex]!);
+  // An answered card leaves its place to the one after it; only an informational card there
+  // gives way to a blocking one.
+  const keptIndex = Math.min(selection.index, Math.max(0, pending.length - 1));
   const index =
-    foundIndex < 0 ? Math.min(selection.index, Math.max(0, pending.length - 1)) : foundIndex;
+    foundIndex < 0
+      ? pending[keptIndex] &&
+        isInformationalInteraction(pending[keptIndex]) &&
+        firstBlockingIndex >= 0
+        ? firstBlockingIndex
+        : keptIndex
+      : selectedIsInformational && !selection.pinnedByUser && firstBlockingIndex >= 0
+        ? firstBlockingIndex
+        : foundIndex;
   const selected = pending[index];
   const selectedId = selected?.id;
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -224,10 +246,14 @@ export function ClioPendingInteractions({
   useEffect(() => {
     // Synchronize the conversation-owned draft store with server removals.
     if (selectedId && (selection.id !== selectedId || selection.index !== index)) {
-      setSelection({ id: selectedId, index });
+      setSelection({
+        id: selectedId,
+        index,
+        pinnedByUser: selection.id === selectedId ? Boolean(selection.pinnedByUser) : false,
+      });
     }
     if (viewportRef.current) viewportRef.current.scrollTop = 0;
-  }, [selectedId, index, selection.id, selection.index, setSelection]);
+  }, [selectedId, index, selection.id, selection.index, selection.pinnedByUser, setSelection]);
   // A new card takes focus when the composer is empty or nothing holds focus; while a person
   // types, Shift Tab from the composer reaches it instead. When the card they were in is
   // answered, focus moves to the next card, else back to the composer.
@@ -235,6 +261,19 @@ export function ClioPendingInteractions({
   const pendingKey = pending.map((row) => row.id).join('\n');
   const focusInDock = useRef(false);
   const focusComposer = useStableCallback(() => onFocusComposer?.());
+  const promoteArrivedBlocking = useStableCallback((arrivedIds: readonly string[]) => {
+    if (!selected || !isInformationalInteraction(selected) || arrivedIds.length === 0) return;
+    const nextBlockingIndex = pending.findIndex(
+      (row) => arrivedIds.includes(row.id) && !isInformationalInteraction(row),
+    );
+    if (nextBlockingIndex >= 0) {
+      setSelection({
+        id: pending[nextBlockingIndex]!.id,
+        index: nextBlockingIndex,
+        pinnedByUser: false,
+      });
+    }
+  });
   useEffect(() => {
     const track = (event: FocusEvent) => {
       focusInDock.current = Boolean(
@@ -246,9 +285,14 @@ export function ClioPendingInteractions({
   }, []);
   useEffect(() => {
     const ids = pendingKey ? pendingKey.split('\n') : [];
-    const arrived = ids.some((id) => !seenIds.current.has(id));
+    const arrivedIds = ids.filter((id) => !seenIds.current.has(id));
+    const arrived = arrivedIds.length > 0;
     const departed = [...seenIds.current].some((id) => !ids.includes(id));
     seenIds.current = new Set(ids);
+    // If the bundle is showing an informational notice (e.g. "enabled") and a new
+    // blocking ask/permission arrives, switch straight to the blocking card so the
+    // person sees that the turn is waiting on their answer.
+    promoteArrivedBlocking(arrivedIds);
     const active = document.activeElement;
     const lost = !active || active === document.body || !active.isConnected;
     const card = selectedId
@@ -265,19 +309,19 @@ export function ClioPendingInteractions({
     if (!arrived || !card || !(lost || isEmptyComposer(active))) return;
     // Programmatic focus is not keyboard focus; Chromium would otherwise draw the focus edge.
     card.focus({ preventScroll: true, focusVisible: false });
-  }, [pendingKey, selectedId, focusComposer]);
+  }, [pendingKey, selectedId, focusComposer, promoteArrivedBlocking]);
   useEffect(() => {
     const reveal = (event: Event) => {
       const id: unknown = (event as CustomEvent).detail;
       const next = pending.findIndex((row) => row.id === id);
-      if (next >= 0) setSelection({ id: pending[next]!.id, index: next });
+      if (next >= 0) setSelection({ id: pending[next]!.id, index: next, pinnedByUser: true });
     };
     window.addEventListener(ATTENTION_REVEAL_EVENT, reveal);
     return () => window.removeEventListener(ATTENTION_REVEAL_EVENT, reveal);
   }, [pending, setSelection]);
   const navigate = (next: number) => {
     if (!pending[next]) return;
-    setSelection({ id: pending[next]!.id, index: next });
+    setSelection({ id: pending[next]!.id, index: next, pinnedByUser: true });
   };
   const hasInteractiveSurface = selected?.kind === 'a2ui' || Boolean(selected?.source.surface_id);
   // The control that answered each card, so a failed answer hands focus back to
