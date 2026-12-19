@@ -6,6 +6,7 @@ export type MarkdownContentReference =
   | { kind: 'artifact'; uri: string }
   | { kind: 'resource'; id: string; workspaceId?: string }
   | { kind: 'memory'; name: string; fact?: string }
+  | { kind: 'science-entry'; entryId: string; studyId?: string }
   | {
       kind: 'session';
       workspaceId: string;
@@ -29,7 +30,7 @@ function validIdentity(value: string): boolean {
 
 /** Recognize explicit CLIO references without guessing from filenames or URLs. */
 export function isMarkdownContentReference(uri: string): boolean {
-  return /^(?:workspace-file|artifact|resource|session|memory):/iu.test(uri);
+  return /^(?:workspace-file|artifact|resource|session|memory|science-entry):/iu.test(uri);
 }
 
 /** Decode an explicit reference; filesystem reads retain the connected service's policy. */
@@ -142,6 +143,24 @@ export function parseMarkdownContentReference(uri: string): MarkdownContentRefer
         ...(partId ? { partId } : {}),
         ...(params.has('find') ? { find: params.get('find')! } : {}),
       };
+    } catch {
+      return undefined;
+    }
+  }
+  if (scheme === 'science-entry') {
+    if (!body || body.includes('#') || body.includes('?')) return undefined;
+    try {
+      if (body.startsWith('//')) {
+        const parts = body.slice(2).split('/');
+        if (parts.length !== 2) return undefined;
+        const studyId = decodeURIComponent(parts[0]);
+        const entryId = decodeURIComponent(parts[1]);
+        if (!validIdentity(studyId) || !validIdentity(entryId)) return undefined;
+        return { kind: 'science-entry', entryId, studyId };
+      }
+      const entryId = decodeURIComponent(body);
+      if (!validIdentity(entryId)) return undefined;
+      return { kind: 'science-entry', entryId };
     } catch {
       return undefined;
     }

@@ -30,7 +30,8 @@ export interface ScienceExploreViewProps {
   onGroupByChange: (next: ScienceGroupBy) => void;
   selectedEntryId: string;
   onSelectEntry: (entryId: string) => void;
-  onTraceThread: (entryId: string, openLineage?: boolean) => void;
+  /** Bring an entry's card into view on the Map. */
+  onShowOnMap: (entryId: string) => void;
   onViewInTranscript?: (entry: ScienceEntry) => void;
   backlinksMap: ReadonlyMap<string, EntryEdge[]>;
   links: ScienceCallLinks;
@@ -47,7 +48,7 @@ export function ScienceExploreView({
   onGroupByChange,
   selectedEntryId,
   onSelectEntry,
-  onTraceThread,
+  onShowOnMap,
   onViewInTranscript,
   backlinksMap,
   links,
@@ -169,11 +170,11 @@ export function ScienceExploreView({
                     {group.anchorEntryId ? (
                       <button
                         className="inline-flex cursor-pointer items-center gap-1 rounded border border-border bg-background px-2 py-0.5 text-caption text-primary hover:bg-primary/10"
-                        onClick={() => onTraceThread(group.anchorEntryId!, true)}
+                        onClick={() => onShowOnMap(group.anchorEntryId!)}
                         type="button"
                       >
                         <GitBranchIcon aria-hidden="true" className="size-3" />
-                        {t`Lineage`}
+                        {t`Show on the map`}
                       </button>
                     ) : null}
                   </div>
@@ -244,11 +245,11 @@ export function ScienceExploreView({
                               <div className="mb-2 flex flex-wrap items-center gap-1.5">
                                 <button
                                   className="inline-flex cursor-pointer items-center gap-1 rounded border border-primary/40 bg-primary/10 px-2 py-0.5 text-caption font-medium text-primary hover:bg-primary/15"
-                                  onClick={() => onTraceThread(entry.id, true)}
+                                  onClick={() => onShowOnMap(entry.id)}
                                   type="button"
                                 >
                                   <GitBranchIcon aria-hidden="true" className="size-3" />
-                                  {t`Trace in Lineage`}
+                                  {t`Show on the map`}
                                 </button>
                                 {entry.invocation && onViewInTranscript ? (
                                   <button
