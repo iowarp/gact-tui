@@ -26,26 +26,38 @@ import {
 } from './policy-telemetry-domain.js';
 import { RuntimePackagesRepository } from './runtime-packages-repository.js';
 import {
-  approveAuthGrantResponseSchema,
-  authGrantsResponseSchema,
-  planAuthGrantResponseSchema,
-  revokeAuthGrantResponseSchema,
-  type ApproveAuthGrantRequest,
-  type ApproveAuthGrantResponse,
-  type AuthGrantsResponse,
-  type ListAuthGrantsOptions,
-  type PlanAuthGrantRequest,
-  type PlanAuthGrantResponse,
-  type RevokeAuthGrantRequest,
-  type RevokeAuthGrantResponse,
-} from './auth-grants-domain.js';
+  approveAuthDelegationResponseSchema,
+  authCredentialsResponseSchema,
+  createAuthDelegationResponseSchema,
+  declinePendingDelegationResponseSchema,
+  delegationPlanSchema,
+  listAuthDelegationsResponseSchema,
+  listDelegationSitesResponseSchema,
+  listPendingDelegationsResponseSchema,
+  recallAuthDelegationResponseSchema,
+  setProviderSwarmResponseSchema,
+  type ApproveAuthDelegationRequest,
+  type ApproveAuthDelegationResponse,
+  type AuthCredentialsResponse,
+  type CreateAuthDelegationRequest,
+  type CreateAuthDelegationResponse,
+  type DeclinePendingDelegationResponse,
+  type DelegationPlan,
+  type ListAuthDelegationsOptions,
+  type ListAuthDelegationsResponse,
+  type ListDelegationSitesResponse,
+  type ListPendingDelegationsResponse,
+  type PlanAuthDelegationRequest,
+  type RecallAuthDelegationResponse,
+  type SetProviderSwarmRequest,
+  type SetProviderSwarmResponse,
+} from './auth-delegations-domain.js';
 import {
   secretMigrationResultSchema,
   secretStorePostureSchema,
   type SecretMigrationResult,
   type SecretStorePosture,
 } from './secret-storage-domain.js';
-import type { TransportFrame } from './transport.js';
 
 export class PolicyTelemetryRepository extends RuntimePackagesRepository {
   public effectivePolicy(
@@ -241,95 +253,130 @@ export class PolicyTelemetryRepository extends RuntimePackagesRepository {
     });
   }
 
-  public authGrants(
-    options: ListAuthGrantsOptions = {},
-    signal?: AbortSignal,
-  ): Promise<AuthGrantsResponse> {
-    const params = new URLSearchParams();
-    params.set('include_implicit', String(options.includeImplicit ?? false));
-    if (options.targetSite) params.set('target_site', options.targetSite);
-    if (options.status) params.set('status', options.status);
+  public listAuthCredentials(signal?: AbortSignal): Promise<AuthCredentialsResponse> {
     return this.transport.request({
       method: 'GET',
-      path: `/v1/auth/grants?${params.toString()}`,
-      decode: (value) => authGrantsResponseSchema.parse(value),
+      path: '/v1/auth/credentials',
+      decode: (value) => authCredentialsResponseSchema.parse(value),
       signal,
     });
   }
 
-  public planAuthGrant(
-    input: PlanAuthGrantRequest,
+  public listAuthDelegations(
+    options: ListAuthDelegationsOptions = {},
     signal?: AbortSignal,
-  ): Promise<PlanAuthGrantResponse> {
+  ): Promise<ListAuthDelegationsResponse> {
+    const params = new URLSearchParams();
+    if (options.site) params.set('site', options.site);
+    if (options.provider) params.set('provider', options.provider);
+    if (options.include_recalled !== undefined) {
+      params.set('include_recalled', String(options.include_recalled));
+    }
+    const qs = params.toString();
+    return this.transport.request({
+      method: 'GET',
+      path: `/v1/auth/delegations${qs ? `?${qs}` : ''}`,
+      decode: (value) => listAuthDelegationsResponseSchema.parse(value),
+      signal,
+    });
+  }
+
+  public listDelegationSites(
+    probe = false,
+    signal?: AbortSignal,
+  ): Promise<ListDelegationSitesResponse> {
+    const qs = probe ? '?probe=true' : '';
+    return this.transport.request({
+      method: 'GET',
+      path: `/v1/auth/delegations/sites${qs}`,
+      decode: (value) => listDelegationSitesResponseSchema.parse(value),
+      signal,
+    });
+  }
+
+  public listPendingDelegations(signal?: AbortSignal): Promise<ListPendingDelegationsResponse> {
+    return this.transport.request({
+      method: 'GET',
+      path: '/v1/auth/delegations/pending',
+      decode: (value) => listPendingDelegationsResponseSchema.parse(value),
+      signal,
+    });
+  }
+
+  public planAuthDelegation(
+    request: PlanAuthDelegationRequest,
+    signal?: AbortSignal,
+  ): Promise<DelegationPlan> {
     return this.transport.request({
       method: 'POST',
-      path: '/v1/auth/grants/plan',
-      body: {
-        target_site: input.target_site,
-        providers: input.providers,
-        holders: input.holders ?? 1,
-        calendar_horizon_s: input.calendar_horizon_s ?? 3600,
-        active_compute_cap_s: input.active_compute_cap_s ?? 3600,
-      },
-      decode: (value) => planAuthGrantResponseSchema.parse(value),
+      path: '/v1/auth/delegations/plan',
+      body: request,
+      decode: (value) => delegationPlanSchema.parse(value),
       signal,
     });
   }
 
-  public approveAuthGrant(
-    input: ApproveAuthGrantRequest,
+  public createAuthDelegation(
+    request: CreateAuthDelegationRequest,
     signal?: AbortSignal,
-  ): Promise<ApproveAuthGrantResponse> {
+  ): Promise<CreateAuthDelegationResponse> {
     return this.transport.request({
       method: 'POST',
-      path: '/v1/auth/grants/approve',
-      body: {
-        target_site: input.target_site,
-        providers: input.providers,
-        permissions: input.permissions,
-        holder_slots: input.holder_slots ?? { start: 0, end: 1 },
-        budget: input.budget ?? {},
-        calendar_ttl_s: input.calendar_ttl_s ?? 14400,
-        active_compute_cap_s: input.active_compute_cap_s ?? 3600,
-        max_delegation_depth: input.max_delegation_depth ?? 0,
-      },
-      decode: (value) => approveAuthGrantResponseSchema.parse(value),
+      path: '/v1/auth/delegations',
+      body: request,
+      decode: (value) => createAuthDelegationResponseSchema.parse(value),
       signal,
     });
   }
 
-  public revokeAuthGrant(
-    grantId: string,
-    input: RevokeAuthGrantRequest = {},
+  public approveAuthDelegation(
+    request: ApproveAuthDelegationRequest,
     signal?: AbortSignal,
-  ): Promise<RevokeAuthGrantResponse> {
+  ): Promise<ApproveAuthDelegationResponse> {
     return this.transport.request({
       method: 'POST',
-      path: `/v1/auth/grants/${encodeURIComponent(grantId)}/revoke`,
-      body: {
-        reason: input.reason ?? 'user_revoked',
-        revoke_upstream: input.revoke_upstream ?? true,
-      },
-      decode: (value) => revokeAuthGrantResponseSchema.parse(value),
+      path: '/v1/auth/delegations/approve',
+      body: request,
+      decode: (value) => approveAuthDelegationResponseSchema.parse(value),
       signal,
     });
   }
 
-  public streamAuthGrantEvents(
-    connectionId: string,
-    options: { targetSite?: string; cursor?: string } = {},
+  public declinePendingDelegation(
+    pendingId: string,
     signal?: AbortSignal,
-  ): AsyncIterable<TransportFrame> {
-    const query = options.targetSite
-      ? `?${new URLSearchParams({ target_site: options.targetSite }).toString()}`
-      : '';
-    return this.transport.stream(
-      {
-        connection_id: connectionId,
-        path: `/v1/auth/grants/issuer/events${query}`,
-      },
-      options.cursor,
+  ): Promise<DeclinePendingDelegationResponse> {
+    return this.transport.request({
+      method: 'POST',
+      path: `/v1/auth/delegations/${encodeURIComponent(pendingId)}/decline`,
+      decode: (value) => declinePendingDelegationResponseSchema.parse(value),
       signal,
-    );
+    });
+  }
+
+  public recallAuthDelegation(
+    delegationId: string,
+    signal?: AbortSignal,
+  ): Promise<RecallAuthDelegationResponse> {
+    return this.transport.request({
+      method: 'POST',
+      path: `/v1/auth/delegations/${encodeURIComponent(delegationId)}/recall`,
+      decode: (value) => recallAuthDelegationResponseSchema.parse(value),
+      signal,
+    });
+  }
+
+  public setProviderSwarm(
+    provider: string,
+    body: SetProviderSwarmRequest,
+    signal?: AbortSignal,
+  ): Promise<SetProviderSwarmResponse> {
+    return this.transport.request({
+      method: 'PUT',
+      path: `/v1/auth/providers/${encodeURIComponent(provider)}/swarm`,
+      body,
+      decode: (value) => setProviderSwarmResponseSchema.parse(value),
+      signal,
+    });
   }
 }

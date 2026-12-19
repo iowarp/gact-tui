@@ -16,7 +16,7 @@ import { SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { CredentialLocationRow } from './credential-location-row';
 import { EncryptedVaultDialog } from './encrypted-vault-dialog';
 import { SecretStorePostureNotice } from './secret-store-posture-notice';
-import { AuthGrantsSection } from './auth-grants-panel';
+import { AuthDelegationsSection } from './auth-delegations-panel';
 import { organizationDisplayName } from './policy-display-labels';
 import { PolicyLockBadge } from './policy-lock-badge';
 import { StateView } from './primitives/state-view';
@@ -236,7 +236,7 @@ export function SecuritySettings() {
             </SettingsRow>
           ) : null}
 
-          <AuthGrantsSection showPolicyRows />
+          <AuthDelegationsSection showPolicyRows />
 
           <SettingsGroupLabel className="mt-6">{t`Maintenance`}</SettingsGroupLabel>
 

@@ -4,4 +4,4 @@
  *   node schemas-to-ts.mjs --in <schema-dir> --out <ts-dir>
  */
 
-export type { CredentialLocationInfo } from './_models';
+export type { CredentialLocationInfo, CredentialSwarmInfo } from './_models';

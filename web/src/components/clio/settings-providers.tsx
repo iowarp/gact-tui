@@ -305,6 +305,8 @@ export function ProvidersSettings() {
               <CredentialLocationRow
                 authenticated={provider.is_authenticated}
                 location={provider.credential_location}
+                providerId={provider.id}
+                providerName={provider.name || providerLabel(provider.id)}
               />
             </SettingsRow>
           ) : null,

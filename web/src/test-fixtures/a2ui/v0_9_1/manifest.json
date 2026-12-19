@@ -48,7 +48,7 @@
     "catalogs":  {
                      "catalogs/basic/catalog.json":  "8cc94d0a482e67048f9fc989964ca5da56fe42f531d919315a508989fb22e13e",
                      "catalogs/basic/catalog.clio.json":  "11a1e1312cf5b47239aa122f497b5f521ec78ff5503298eec21682a7368c3e20",
-                     "catalogs/clio-workspace/v1/catalog.json":  "32876e5ce71ee765cdbbbf94da797371b45852463f7aa06e64457e02cd9ae57a",
+                     "catalogs/clio-workspace/v1/catalog.json":  "55b4e8932bea38c9e2759133689bc7b60acbe0e65a31f8bc3f8b5fca9b59f67d",
                      "catalogs/clio-workspace/v1/catalog.clio.json":  "87e0dce83e95a470b0402d02833e5cb5c0b249bb28c153d16cdd52ff3423eb32"
                  },
     "catalog_source_commits":  {
