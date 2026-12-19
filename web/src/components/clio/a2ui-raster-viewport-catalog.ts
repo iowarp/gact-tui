@@ -19,6 +19,14 @@ export const rasterViewportSchema = refinedStrictObject(
     title: CommonSchemas.DynamicString.optional(),
     variable: z.string().optional(),
     band: z.number().int().min(1).optional(),
+    // A second, integer variable of the same store, drawn over the grid by category.
+    overlay: z
+      .object({
+        variable: z.string().min(1).max(256),
+        opacity: z.number().min(0).max(1).optional(),
+      })
+      .strict()
+      .optional(),
     // Bound to /selection/<key>: the frame of the variable's leading dimension to draw.
     selection: CommonSchemas.DynamicValue.optional(),
     selectionField: z.string().optional(),
