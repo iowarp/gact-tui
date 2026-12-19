@@ -625,7 +625,44 @@ export function answerFacts(view: StudyView, answer: ScienceEntry | undefined): 
   return { line: parts.join('. '), sameInputsFailure: same };
 }
 
-/** The answer's opening line: the first claim. */
+export const TONE_TEXT: Record<CheckTone | 'plain', string> = {
+  good: 'text-primary',
+  bad: 'text-destructive',
+  warn: 'text-warning',
+  muted: 'text-muted-foreground',
+  plain: 'text-muted-foreground',
+};
+
+export const TONE_BORDER: Record<CheckTone | 'plain', string> = {
+  good: 'border-primary/50',
+  bad: 'border-destructive/50',
+  warn: 'border-warning/60',
+  muted: 'border-border',
+  plain: 'border-border',
+};
+
+export function toneText(tone: CheckTone | 'plain'): string {
+  return TONE_TEXT[tone];
+}
+
+/** Explicit lead answer sentence recorded on a conclusion, if any. */
+export function explicitAnswerText(answer: ScienceEntry | undefined): string {
+  return text(answer?.fields['answer']);
+}
+
+/** The answer's opening line: its explicit `answer` field, else the first claim. */
 export function answerText(answer: ScienceEntry | undefined): string {
-  return claimsOf(answer)[0]?.text ?? '';
+  return explicitAnswerText(answer) || claimsOf(answer)[0]?.text || '';
+}
+
+/**
+ * Claims shown beneath the lead headline. When `fields.answer` supplies the
+ * headline, every claim renders underneath; otherwise `claims[0]` is already
+ * the headline and only subsequent claims render as supporting bullets.
+ */
+export function supportingClaimsOf(
+  answer: ScienceEntry | undefined,
+): Array<{ claim: ClaimView; index: number }> {
+  const all = claimsOf(answer).map((claim, index) => ({ claim, index }));
+  return explicitAnswerText(answer) ? all : all.slice(1);
 }

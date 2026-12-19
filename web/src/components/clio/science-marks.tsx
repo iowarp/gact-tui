@@ -4,28 +4,8 @@ import { useRef } from 'react';
 import { HelpIcon, RemoveIcon as FailedIcon } from '@/lib/icon-vocabulary';
 import { hintProps } from '@/lib/hover-hint';
 import { cn } from '@/lib/utils';
-import { outcomeLabel, type CheckTone } from './science-study-view';
+import { outcomeLabel, TONE_BORDER, TONE_TEXT, type CheckTone } from './science-study-view';
 import { t } from '@lingui/core/macro';
-
-const TONE_TEXT: Record<CheckTone | 'plain', string> = {
-  good: 'text-primary',
-  bad: 'text-destructive',
-  warn: 'text-warning',
-  muted: 'text-muted-foreground',
-  plain: 'text-muted-foreground',
-};
-
-export const TONE_BORDER: Record<CheckTone | 'plain', string> = {
-  good: 'border-primary/50',
-  bad: 'border-destructive/50',
-  warn: 'border-warning/60',
-  muted: 'border-border',
-  plain: 'border-border',
-};
-
-export function toneText(tone: CheckTone | 'plain'): string {
-  return TONE_TEXT[tone];
-}
 
 /** An outcome as a mark that also says what it is. */
 export function OutcomeMark({ value, className }: { value: string; className?: string }) {

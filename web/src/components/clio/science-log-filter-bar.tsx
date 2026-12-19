@@ -1,5 +1,6 @@
-import type { ScienceStudy, ScienceView } from '@clio/core/v3';
+import type { ScienceStudy, ScienceView, StudyReportStatus } from '@clio/core/v3';
 import {
+  AlertTriangleIcon,
   CheckIcon,
   CircleDotIcon,
   EyeIcon,
@@ -7,11 +8,13 @@ import {
   FilterIcon,
   LayersIcon,
   LayoutDashboardIcon,
+  LoaderCircleIcon,
   LoaderIcon,
   SearchIcon,
   ShieldCheckIcon,
   WorkflowIcon,
 } from 'lucide-react';
+import { RetryIcon } from '@/lib/icon-vocabulary';
 import { useMemo } from 'react';
 import { RemoveIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
@@ -34,12 +37,16 @@ export interface StudyHeaderProps {
   facts: StudyHeaderFacts;
   views: readonly ScienceView[];
   onOpenView: (view: ScienceView) => void;
+  /** Compiled report status from `GET /v1/sessions/{sid}/science-log`. */
+  report?: StudyReportStatus | null;
+  /** Open the compiled report file in the workbench viewer. */
+  onOpenReport?: (path: string) => void;
   /** Start the report writer; absent where a report cannot be written. */
   onWriteReport?: () => void;
   writingReport?: boolean;
 }
 
-/** The question, one line of where the study stands, the modes, and Write report. */
+/** The question, one line of where the study stands, the modes, and Write/Open report. */
 export function StudyHeader({
   name,
   mode,
@@ -47,9 +54,12 @@ export function StudyHeader({
   facts,
   views,
   onOpenView,
+  report,
+  onOpenReport,
   onWriteReport,
   writingReport,
 }: StudyHeaderProps) {
+  const reportBusy = Boolean(writingReport || report?.writing);
   const modeTabs: readonly { value: ScienceLogMode; label: string; icon: typeof EyeIcon }[] = [
     { value: 'map', label: t`Map`, icon: WorkflowIcon },
     { value: 'findings', label: t`Findings`, icon: EyeIcon },
@@ -133,16 +143,54 @@ export function StudyHeader({
             );
           })}
         </div>
-        {onWriteReport ? (
+        {report?.exists && onOpenReport ? (
+          <div className="flex flex-wrap items-center gap-1.5" data-slot="study-report-actions">
+            <button
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-hover"
+              data-slot="open-report"
+              onClick={() => onOpenReport(report.path)}
+              type="button"
+            >
+              <FileTextIcon aria-hidden="true" className="size-4" />
+              {t`Open report`}
+              {report.out_of_date ? (
+                <AlertTriangleIcon
+                  aria-label={t`Report is out of date`}
+                  className="size-3.5 text-warning"
+                />
+              ) : null}
+            </button>
+            {report.out_of_date && onWriteReport ? (
+              <button
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
+                data-slot="rewrite-report"
+                disabled={reportBusy}
+                onClick={onWriteReport}
+                type="button"
+              >
+                {reportBusy ? (
+                  <LoaderCircleIcon aria-hidden="true" className="size-3.5 animate-spin" />
+                ) : (
+                  <RetryIcon aria-hidden="true" className="size-3.5" />
+                )}
+                {reportBusy ? t`Writing report…` : t`Write again`}
+              </button>
+            ) : null}
+          </div>
+        ) : onWriteReport ? (
           <button
-            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-hover disabled:opacity-60"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-60"
             data-slot="write-report"
-            disabled={writingReport}
+            disabled={reportBusy}
             onClick={onWriteReport}
             type="button"
           >
-            <FileTextIcon aria-hidden="true" className="size-4" />
-            {writingReport ? t`Writing the report` : t`Write report`}
+            {reportBusy ? (
+              <LoaderCircleIcon aria-hidden="true" className="size-4 animate-spin" />
+            ) : (
+              <FileTextIcon aria-hidden="true" className="size-4" />
+            )}
+            {reportBusy ? t`Writing report…` : t`Write report`}
           </button>
         ) : null}
       </div>

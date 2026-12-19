@@ -165,6 +165,36 @@ export const scienceWaitingQuestionSchema = z
 
 export type ScienceWaitingQuestion = z.infer<typeof scienceWaitingQuestionSchema>;
 
+/** Status of a study's compiled Markdown report (`studies/<study>/report.md`). */
+export const studyReportStatusSchema = z
+  .object({
+    path: z.string(),
+    exists: z.boolean(),
+    writing: z
+      .boolean()
+      .nullish()
+      .transform((value) => value ?? false),
+    version: z.number().int().nullish(),
+    artifact_id: z.string().nullish(),
+    entries_at_write: z.number().int().nullish(),
+    last_entry_id: z.string().nullish(),
+    current_entries: z.number().int().nullish(),
+    newer_entries: z
+      .number()
+      .int()
+      .nullish()
+      .transform((value) => value ?? 0),
+    out_of_date: z
+      .boolean()
+      .nullish()
+      .transform((value) => value ?? false),
+    updated_at: z.string().nullish(),
+  })
+  .passthrough();
+
+export const StudyReportStatusSchema = studyReportStatusSchema;
+export type StudyReportStatus = z.infer<typeof studyReportStatusSchema>;
+
 export const scienceLogSchema = z.union([
   z
     .object({
@@ -178,6 +208,7 @@ export const scienceLogSchema = z.union([
       stops: z.array(scienceStopSchema).catch([]).default([]),
       builds_on: z.array(scienceBuildsOnSchema).catch([]).default([]),
       questions: z.array(scienceWaitingQuestionSchema).catch([]).default([]),
+      report: studyReportStatusSchema.nullish(),
     })
     .passthrough(),
   z.object({ session_id: z.string(), in_study: z.literal(false) }).passthrough(),
@@ -196,6 +227,20 @@ export function readScienceLog(
     method: 'GET',
     path: `/v1/sessions/${encodeURIComponent(sessionId)}/science-log`,
     decode: (value) => scienceLogSchema.parse(value),
+    signal,
+  });
+}
+
+/** Compile and version the study's Markdown report (`studies/<study>/report.md`). */
+export function writeStudyReport(
+  transport: ClioTransport,
+  sessionId: string,
+  signal?: AbortSignal,
+): Promise<StudyReportStatus> {
+  return transport.request({
+    method: 'POST',
+    path: `/v1/sessions/${encodeURIComponent(sessionId)}/science-log/report`,
+    decode: (value) => studyReportStatusSchema.parse(value),
     signal,
   });
 }

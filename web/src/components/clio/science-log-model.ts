@@ -187,6 +187,8 @@ export function entrySummary(entry: ScienceEntry): string {
     if (val) return val;
   }
   if (entry.type === 'conclusion') {
+    const answer = text(fields['answer']);
+    if (answer) return answer;
     const claims = Array.isArray(fields['claims']) ? fields['claims'] : [];
     const first = claims.map((claim) => text((claim as Record<string, unknown>)?.['text']))[0];
     if (first) return first;

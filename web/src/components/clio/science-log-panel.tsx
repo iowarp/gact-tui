@@ -505,6 +505,7 @@ function typeRows(
       return facts(entry, [[t`Description`, 'description']]);
     case 'conclusion':
       return [
+        ...facts(entry, [[t`Answer`, 'answer']]),
         [
           t`Claims`,
           <ConclusionClaims entry={entry} key="claims" links={links} reference={reference} />,
@@ -551,7 +552,7 @@ function measurementRows(entry: ScienceEntry): Row[] {
   return [
     [
       t`Measurements`,
-      <div className="min-w-0 overflow-x-auto" key="measurements">
+      <div className="clio-scrollbar min-w-0 overflow-x-auto" key="measurements">
         <table className="w-full min-w-0 border-collapse">
           <thead>
             <tr className="text-left text-muted-foreground">

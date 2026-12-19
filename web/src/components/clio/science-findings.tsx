@@ -17,9 +17,10 @@ import { RemoveIcon as FailedIcon } from '@/lib/icon-vocabulary';
 import type { ReactNode } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { hintProps } from '@/lib/hover-hint';
+import { formatList } from '@/lib/locale-format';
 import { cn } from '@/lib/utils';
 import type { TraceStart } from './science-how-we-know';
-import { StateTag, toneText } from './science-marks';
+import { StateTag } from './science-marks';
 import {
   answerFacts,
   answeredByText,
@@ -27,18 +28,21 @@ import {
   checkStateLabel,
   checkTone,
   claimsOf,
+  explicitAnswerText,
   linksOf,
   notCheckedLines,
   originText,
   stopReasonText,
   stopTitle,
+  supportingClaimsOf,
+  toneText,
   verdictLabel,
   verdictTone,
   type CheckView,
   type QuestionView,
   type StudyView,
 } from './science-study-view';
-import { plural, t } from '@lingui/core/macro';
+import { ph, plural, t } from '@lingui/core/macro';
 
 export interface ScienceFindingsProps {
   study: ScienceStudy;
@@ -423,54 +427,97 @@ function QuestionFindings({
       <section className="px-4 pt-3 pb-1" data-findings-group="answer">
         <GroupTitle title={t`Answer`} />
         {question.answer ? (
-          <>
-            <button
-              className="block text-left font-voice text-xl leading-snug text-foreground hover:underline"
-              onClick={() => question.answer && onSelectEntry(question.answer.id)}
-              type="button"
-            >
-              {answerText(question.answer)}
-            </button>
-            {facts.line ? (
-              <p className="mt-0.5 text-sm text-muted-foreground" data-answer-facts>
-                {facts.line}.
-              </p>
-            ) : null}
-            <div className="mt-1">
-              {claims.map((claim, index) => {
-                const active =
-                  trace?.kind === 'claim' &&
-                  trace.answer === question.answer?.id &&
-                  trace.index === index;
-                const runs = claim.cites.filter((id) => view.runById.has(id)).length;
-                const cites = claim.cites.length;
-                return (
+          (() => {
+            const leadFromClaim = !explicitAnswerText(question.answer) && Boolean(claims[0]);
+            const leadClaim = leadFromClaim ? claims[0] : undefined;
+            const leadRuns = leadClaim
+              ? leadClaim.cites.filter((id) => view.runById.has(id)).length
+              : 0;
+            const leadCites = leadClaim ? leadClaim.cites.length : 0;
+            const leadActive =
+              leadFromClaim &&
+              trace?.kind === 'claim' &&
+              trace.answer === question.answer.id &&
+              trace.index === 0;
+            const supporting = supportingClaimsOf(question.answer);
+            return (
+              <>
+                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                   <button
-                    aria-pressed={active}
-                    className={cn(
-                      'flex w-full items-baseline gap-2 rounded px-1 py-1.5 text-left text-sm hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                      active && 'bg-accent/60',
-                    )}
-                    data-claim-row={index}
-                    key={index}
-                    onClick={() =>
-                      question.answer &&
-                      onTrace({ kind: 'claim', answer: question.answer.id, index })
-                    }
+                    className="block text-left font-voice text-xl leading-snug text-foreground hover:underline"
+                    onClick={() => question.answer && onSelectEntry(question.answer.id)}
                     type="button"
                   >
-                    <ChevronRightIcon aria-hidden="true" className="size-4 shrink-0 self-center text-muted-foreground" />
-                    <span className="min-w-0 [overflow-wrap:anywhere]">{claim.text}</span>
-                    <span className="shrink-0 text-xs text-muted-foreground">
-                      {runs
-                        ? plural(runs, { one: 'cites # run', other: 'cites # runs' })
-                        : plural(cites, { one: 'cites # entry', other: 'cites # entries' })}
-                    </span>
+                    {answerText(question.answer)}
                   </button>
-                );
-              })}
-            </div>
-          </>
+                  {leadClaim && (leadRuns > 0 || leadCites > 0) ? (
+                    <button
+                      aria-pressed={leadActive}
+                      className={cn(
+                        'inline-flex shrink-0 cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                        leadActive && 'bg-accent/60 text-foreground',
+                      )}
+                      data-claim-row={0}
+                      onClick={() =>
+                        question.answer &&
+                        onTrace({ kind: 'claim', answer: question.answer.id, index: 0 })
+                      }
+                      type="button"
+                    >
+                      <ChevronRightIcon aria-hidden="true" className="size-3.5 shrink-0" />
+                      {leadRuns
+                        ? plural(leadRuns, { one: 'cites # run', other: 'cites # runs' })
+                        : plural(leadCites, { one: 'cites # entry', other: 'cites # entries' })}
+                    </button>
+                  ) : null}
+                </div>
+                {facts.line ? (
+                  <p className="mt-0.5 text-sm text-muted-foreground" data-answer-facts>
+                    {facts.line}.
+                  </p>
+                ) : null}
+                {supporting.length ? (
+                  <div className="mt-1">
+                    {supporting.map(({ claim, index }) => {
+                      const active =
+                        trace?.kind === 'claim' &&
+                        trace.answer === question.answer?.id &&
+                        trace.index === index;
+                      const runs = claim.cites.filter((id) => view.runById.has(id)).length;
+                      const cites = claim.cites.length;
+                      return (
+                        <button
+                          aria-pressed={active}
+                          className={cn(
+                            'flex w-full items-baseline gap-2 rounded px-1 py-1.5 text-left text-sm hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                            active && 'bg-accent/60',
+                          )}
+                          data-claim-row={index}
+                          key={index}
+                          onClick={() =>
+                            question.answer &&
+                            onTrace({ kind: 'claim', answer: question.answer.id, index })
+                          }
+                          type="button"
+                        >
+                          <ChevronRightIcon
+                            aria-hidden="true"
+                            className="size-4 shrink-0 self-center text-muted-foreground"
+                          />
+                          <span className="min-w-0 [overflow-wrap:anywhere]">{claim.text}</span>
+                          <span className="shrink-0 text-xs text-muted-foreground">
+                            {runs
+                              ? plural(runs, { one: 'cites # run', other: 'cites # runs' })
+                              : plural(cites, { one: 'cites # entry', other: 'cites # entries' })}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : null}
+              </>
+            );
+          })()
         ) : (
           <p className="font-voice text-xl text-muted-foreground" data-no-answer>
             {question.state === 'replaced'
@@ -516,7 +563,7 @@ function QuestionFindings({
               <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                 {typeof conflict.fields['description'] === 'string' ? conflict.fields['description'] : ''}
                 <span className="ml-2 text-xs text-muted-foreground">
-                  {t`between ${linksOf(conflict, 'between').map((id) => view.nameOf(id)).join(' and ')}`}
+                  {t`between ${ph({ entries: formatList(linksOf(conflict, 'between').map((id) => view.nameOf(id)), { and: true }) })}`}
                 </span>
               </span>
               <StateTag label={t`Open`} tone="warn" />

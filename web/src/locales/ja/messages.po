@@ -286,7 +286,7 @@ msgstr "{0, plural, one {#件の候補となる事実} other {#件の候補と�
 #. placeholder {0}: layout.cards.length
 #: src/components/clio/science-map.tsx
 msgid "{0, plural, one {# card} other {# cards}}"
-msgstr ""
+msgstr "{0, plural, one {#件のカード} other {#件のカード}}"
 
 #. placeholder {0}: categoryColors.size
 #: src/components/clio/map-legend.tsx
@@ -577,7 +577,7 @@ msgstr "{0, plural, one {# 件省略} other {# 件省略}}"
 #. placeholder {0}: facts.openConflicts
 #: src/components/clio/science-log-filter-bar.tsx
 msgid "{0, plural, one {# open conflict} other {# open conflicts}}"
-msgstr ""
+msgstr "{0, plural, one {#件の未解決の競合} other {#件の未解決の競合}}"
 
 #. placeholder {0}: parseIntCount(otherVersions[1]!)
 #: src/components/clio/tool-operation.ts
@@ -1013,7 +1013,7 @@ msgstr "{0, plural, other {# 件の測定をすべて消去}}"
 #. placeholder {2}: ideaNumbers.join(', ')
 #: src/components/clio/science-study-view.ts
 msgid "{0, plural, one {Combines idea {1}} other {Combines ideas {2}}}"
-msgstr ""
+msgstr "{0, plural, one {アイデア{1}を組み合わせ} other {アイデア{2}を組み合わせ}}"
 
 #. placeholder {0}: comparison.ahead
 #: src/lib/source-build.ts
@@ -1069,6 +1069,11 @@ msgstr "{0, plural, one {クライアントのアップデート後、新しい�
 #: src/components/clio/provider-model-refresh.ts
 msgid "{0, plural, one {Found # new model.} other {Found # new models.}}"
 msgstr "{0, plural, one {新しいモデルが#件見つかりました。} other {新しいモデルが#件見つかりました。}}"
+
+#. placeholder {0}: report.meta.entriesAtWrite
+#: src/components/clio/file-text-view.tsx
+msgid "{0, plural, one {from # log entry} other {from # log entries}}"
+msgstr "{0, plural, one {#件のログエントリから} other {#件のログエントリから}}"
 
 #. placeholder {0}: view.selected_steps.length
 #: src/components/clio/attention-lookup-results.tsx
@@ -1183,7 +1188,7 @@ msgstr "{0, plural, one {リンクされたビューと同じスケール} other
 #. placeholder {0}: check.runs
 #: src/components/clio/science-findings.tsx
 msgid "{0, plural, one {See the run} other {See the # runs}}"
-msgstr ""
+msgstr "{0, plural, one {実行を表示} other {#件の実行を表示}}"
 
 #. placeholder {0}: sharedPackages.length
 #: src/components/clio/agent-packages.tsx
@@ -1263,7 +1268,7 @@ msgstr "{0, plural, one {ワークフローの#個のステップ（順番どお
 #. placeholder {0}: check.runs
 #: src/components/clio/science-findings.tsx
 msgid "{0, plural, one {This check already has # run on record.} other {This check already has # runs on record.}}"
-msgstr ""
+msgstr "{0, plural, one {このチェックには既に#件の実行が記録されています。} other {このチェックには既に#件の実行が記録されています。}}"
 
 #. placeholder {0}: tools.length
 #: src/components/clio/plugin-removal-cascade.tsx
@@ -1315,7 +1320,7 @@ msgstr "{0} 省略"
 #. placeholder {1}: check.failures
 #: src/components/clio/science-study-view.ts
 msgid "{0} passed, {1} failed"
-msgstr ""
+msgstr "{0}件合格、{1}件不合格"
 
 #. placeholder {0}: item.name
 #: src/components/clio/agent-needs-response.tsx
@@ -1331,18 +1336,18 @@ msgstr "{0} サインインコード"
 #. placeholder {1}: versions.length
 #: src/components/clio/science-study-view.ts
 msgid "{0} was used in {1} versions: {named}"
-msgstr ""
+msgstr "{0}は{1}つのバージョンで使用されました: {named}"
 
 #. placeholder {0}: stopTitle(stop)
 #: src/components/clio/science-checks-grid.tsx
 msgid "{0}, answered by {who}"
-msgstr ""
+msgstr "{0}（回答者: {who}）"
 
 #. placeholder {0}: stopTitle(stop)
 #. placeholder {1}: stopReasonText(stop)
 #: src/components/clio/science-checks-grid.tsx
 msgid "{0}: {1}"
-msgstr ""
+msgstr "{0}: {1}"
 
 #. placeholder {0}: current.status.word
 #: src/components/clio/machines/machine-picker.tsx
@@ -2057,7 +2062,7 @@ msgstr "{changes, plural, other {{repository} に # 件の変更を公開しま�
 
 #: src/components/clio/science-findings.tsx
 msgid "{cites, plural, one {cites # entry} other {cites # entries}}"
-msgstr ""
+msgstr "{cites, plural, one {#件のエントリを引用} other {#件のエントリを引用}}"
 
 #: src/lib/job-charge.ts
 msgid "{claimed} of {total}"
@@ -2114,7 +2119,7 @@ msgstr "{total} 件中 {completed} 件準備完了、経過 {elapsed}"
 
 #: src/components/clio/science-study-view.ts
 msgid "{conflicts, plural, one {# open conflict touches what this cites} other {# open conflicts touch what this cites}}"
-msgstr ""
+msgstr "{conflicts, plural, one {引用対象に関わる未解決の競合が#件あります} other {引用対象に関わる未解決の競合が#件あります}}"
 
 #: src/components/clio/conversation-fork-checkpoint.tsx
 msgid "{copied} Files remain shared."
@@ -2139,10 +2144,6 @@ msgstr "{count, plural, =1 {変更を保存しました} other {#件の変更を
 #: src/components/clio/pending-question-notice.tsx
 msgid "{count, plural, one {{agent} asked you a question} other {{agent} asked you # questions}}"
 msgstr "{count, plural, one {{agent}から質問が届いています} other {{agent}から#件の質問が届いています}}"
-
-#: src/components/clio/study-tree.tsx
-msgid "{count, plural, one {{kind}: {title}, {state}, # entry} other {{kind}: {title}, {state}, # entries}}"
-msgstr "{count, plural, one {{kind}：{title}、{state}、#件のエントリー} other {{kind}：{title}、{state}、#件のエントリー}}"
 
 #: src/components/clio/script-run-body.tsx
 msgid "{count, plural, one {{name}, # line} other {{name}, # lines}}"
@@ -2544,10 +2545,6 @@ msgstr "{count, plural, other {準備完了、ツール#個}}"
 msgid "{count, plural, one {Send # comment} other {Send # comments}}"
 msgstr "{count, plural, one {#件のコメントを送信} other {#件のコメントを送信}}"
 
-#: src/components/clio/study-tree.tsx
-msgid "{count, plural, one {Study: {name}, # entry} other {Study: {name}, # entries}}"
-msgstr "{count, plural, one {研究：{name}、#件のエントリー} other {研究：{name}、#件のエントリー}}"
-
 #: src/components/clio/stop-children-dialog.tsx
 msgid "{count, plural, one {This conversation started # task that is still open. Stopping everything cancels it and anything it started; finished results are kept, and you can restart it later.} other {This conversation started # tasks that are still open. Stopping everything cancels them and anything they started; finished results are kept, and you can restart them later.}}"
 msgstr "{count, plural, one {この会話が開始した # 件のタスクがまだ開いています。すべて停止すると、そのタスクと、そこから開始されたものがキャンセルされます。完了した結果は保持され、後で再開できます。} other {この会話が開始した # 件のタスクがまだ開いています。すべて停止すると、それらのタスクと、そこから開始されたものがキャンセルされます。完了した結果は保持され、後で再開できます。}}"
@@ -2633,7 +2630,7 @@ msgstr "他{count}件: {tags}"
 
 #: src/components/clio/science-log-filter-bar.tsx
 msgid "{count} not checked"
-msgstr ""
+msgstr "{count}件未確認"
 
 #: src/components/clio/offer-list-dialog.tsx
 msgid "{count} of {total} brought in"
@@ -2820,7 +2817,7 @@ msgstr "経過 {elapsed}"
 
 #: src/components/clio/science-study-view.ts
 msgid "{elsewhere, plural, one {# run of a target failed under another idea} other {# runs of a target failed under other ideas}}"
-msgstr ""
+msgstr "{elsewhere, plural, one {別のアイデアで目標の実行が#件失敗しました} other {他のアイデアで目標の実行が#件失敗しました}}"
 
 #: src/components/clio/desktop-window-lifecycle.tsx
 msgid "{endpoints, plural, one {Stops the relay services on your site and this computer. Running jobs keep running.} other {Stops the relay services on your # sites and this computer. Running jobs keep running.}}"
@@ -3061,7 +3058,7 @@ msgstr "{hidden, plural, one {他#件} other {他#件}}"
 
 #: src/components/clio/raster-overlay-legend.tsx
 msgid "{hidden, plural, one {and # more category} other {and # more categories}}"
-msgstr ""
+msgstr "{hidden, plural, one {ほか#件のカテゴリ} other {ほか#件のカテゴリ}}"
 
 #: src/components/clio/knowledge-note-body.tsx
 msgid "{hidden} more"
@@ -3148,7 +3145,7 @@ msgstr "{id}のテキスト"
 
 #: src/components/clio/science-log-tab.tsx
 msgid "{ideas, plural, one {# idea} other {# ideas}}"
-msgstr ""
+msgstr "{ideas, plural, one {#件のアイデア} other {#件のアイデア}}"
 
 #: src/routes/settings-window.tsx
 msgid "{inbox, plural, one {# memory change waiting for review} other {# memory changes waiting for review}}"
@@ -3211,14 +3208,6 @@ msgstr "{kind}：{state} — {progress}"
 msgid "{kind}: {summary}"
 msgstr "{kind}: {summary}"
 
-#: src/components/clio/study-tree.tsx
-msgid "{kind}: {title}"
-msgstr "{kind}：{title}"
-
-#: src/components/clio/study-tree.tsx
-msgid "{kind}: {title}, {state}"
-msgstr "{kind}：{title}、{state}"
-
 #. Screen-reader announcement: request kind, then its title
 #: src/components/clio/pending-interactions.tsx
 msgid "{kind}: {words}"
@@ -3243,7 +3232,7 @@ msgstr "{label}（中断）"
 
 #: src/components/clio/science-study-view.ts
 msgid "{label} (run {numbers})"
-msgstr ""
+msgstr "{label}（実行{numbers}）"
 
 #: src/components/clio/settings-tools-options.ts
 msgid "{label} (your choice)"
@@ -3514,6 +3503,14 @@ msgstr "{latestVersion}が利用可能です。"
 msgid "{latestVersion} is the latest."
 msgstr "{latestVersion}が最新です。"
 
+#: src/components/clio/science-findings.tsx
+msgid "{leadCites, plural, one {cites # entry} other {cites # entries}}"
+msgstr "{leadCites, plural, one {#件のエントリを引用} other {#件のエントリを引用}}"
+
+#: src/components/clio/science-findings.tsx
+msgid "{leadRuns, plural, one {cites # run} other {cites # runs}}"
+msgstr "{leadRuns, plural, one {#件の実行を引用} other {#件の実行を引用}}"
+
 #: src/lib/fleet-usage.ts
 msgid "{left}% left"
 msgstr "残り{left}%"
@@ -3621,15 +3618,15 @@ msgstr "{message}会話は引き続き利用でき、このビューでは何も
 #. placeholder {0}: question.targets.length
 #: src/components/clio/science-findings.tsx
 msgid "{met} of {0} met"
-msgstr ""
+msgstr "{0}件中{met}件達成"
 
 #: src/components/clio/science-log-filter-bar.tsx
 msgid "{met} of {targets} targets met"
-msgstr ""
+msgstr "{targets}件中{met}件の目標を達成"
 
 #: src/components/clio/science-checks-grid.tsx
 msgid "{met} of {total} met"
-msgstr ""
+msgstr "{total}件中{met}件達成"
 
 #: src/components/clio/service-installation-method.tsx
 msgid "{method}: available"
@@ -3669,7 +3666,7 @@ msgstr "{minutes}分{remainder}秒のタイマー"
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-how-we-know.tsx
 msgid "{minutes} min {rest} s"
-msgstr ""
+msgstr "{minutes}分{rest}秒"
 
 #. A duration in minutes and seconds
 #: src/lib/format.ts
@@ -4190,6 +4187,10 @@ msgstr "{nestedFailedCount, plural, one {呼び出し # 件が失敗} other {呼
 msgid "{nestedFailedCount, plural, one {# nested call failed} other {# nested calls failed}}"
 msgstr "{nestedFailedCount, plural, one {ネストされた呼び出し # 件が失敗} other {ネストされた呼び出し # 件が失敗}}"
 
+#: src/components/clio/study-report-banner.tsx
+msgid "{newerEntries, plural, one {# entry was added to the log after this was written} other {# entries were added to the log after this was written}}"
+msgstr "{newerEntries, plural, one {作成後に#件のエントリがログに追加されました} other {作成後に#件のエントリがログに追加されました}}"
+
 #: src/components/clio/job-card.tsx
 #: src/lib/job-charge.ts
 msgid "{nodes, plural, one {# node} other {# nodes}}"
@@ -4238,7 +4239,7 @@ msgstr "{parentName}は復元されませんでした"
 
 #: src/components/clio/science-log-filter-bar.tsx
 msgid "{passed} of {evidence} evidence checks passed"
-msgstr ""
+msgstr "{evidence}件中{passed}件のエビデンスチェックに合格"
 
 #: src/components/clio/plugin-check-report.tsx
 msgid "{passed} of {total} passed"
@@ -4247,7 +4248,7 @@ msgstr "{total}件中{passed}件合格"
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-findings.tsx
 msgid "{passed} passed, {failed} failed"
-msgstr ""
+msgstr "{passed}件合格、{failed}件不合格"
 
 #: src/components/clio/tool-result-workspace-file.tsx
 #: src/components/clio/workspace-image-thumbnail.tsx
@@ -4493,7 +4494,7 @@ msgstr "{ratingLabel}、コメントあり"
 
 #: src/components/clio/a2ui-raster-viewport.tsx
 msgid "{reading}, category {category}"
-msgstr ""
+msgstr "{reading}、カテゴリ {category}"
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "{ready, plural, one {# model available} other {# models available}}"
@@ -4687,11 +4688,11 @@ msgstr "{runningAtQuit, plural, one {#件の会話がまだ実行中です。終
 
 #: src/components/clio/science-log-tab.tsx
 msgid "{runs, plural, one {# run} other {# runs}}"
-msgstr ""
+msgstr "{runs, plural, one {#件の実行} other {#件の実行}}"
 
 #: src/components/clio/science-findings.tsx
 msgid "{runs, plural, one {cites # run} other {cites # runs}}"
-msgstr ""
+msgstr "{runs, plural, one {#件の実行を引用} other {#件の実行を引用}}"
 
 #: src/components/clio/managed-service-target-utils.ts
 msgid "{runtime} is not installed."
@@ -6032,31 +6033,31 @@ msgstr "この名前の組み込みコマンドがすでにあります。"
 
 #: src/components/clio/science-study-view.ts
 msgid "A change to a check was refused"
-msgstr ""
+msgstr "チェックの変更が拒否されました"
 
 #: src/components/clio/science-study-view.ts
 msgid "A change was allowed"
-msgstr ""
+msgstr "変更が許可されました"
 
 #: src/components/clio/science-study-view.ts
 msgid "A change was refused"
-msgstr ""
+msgstr "変更が拒否されました"
 
 #: src/components/clio/science-study-view.ts
 msgid "a check has no run yet"
-msgstr ""
+msgstr "まだ実行がないチェックがあります"
 
 #: src/components/clio/science-study-view.ts
 msgid "A check was changed after a result"
-msgstr ""
+msgstr "結果の後にチェックが変更されました"
 
 #: src/components/clio/science-study-view.ts
 msgid "A check was waived"
-msgstr ""
+msgstr "チェックが免除されました"
 
 #: src/components/clio/science-study-view.ts
 msgid "A check was withdrawn"
-msgstr ""
+msgstr "チェックが取り下げられました"
 
 #: src/lib/shortcuts/catalog.ts
 msgid "A chevron"
@@ -6080,7 +6081,7 @@ msgstr "ダウンロードしたコピーで元のファイルが変更される
 
 #: src/components/clio/science-study-view.ts
 msgid "A failing run used the same inputs as a run this stands on"
-msgstr ""
+msgstr "根拠となっている実行と同じ入力で失敗した実行があります"
 
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "A five-part schedule expression: minute, hour, day of month, month and day of week. Use it only when the presets do not describe the timing you need."
@@ -6256,7 +6257,7 @@ msgstr "再開しても、完了したステップは保持されます。"
 
 #: src/components/clio/science-study-view.ts
 msgid "A run that was set aside"
-msgstr ""
+msgstr "除外された実行"
 
 #: src/components/clio/machines/machine-compute.tsx
 msgid "A saved SSH host or your own endpoint"
@@ -6308,7 +6309,7 @@ msgstr "会話で回答や承認が必要になったとき、または離席中
 
 #: src/components/clio/science-study-view.ts
 msgid "a target is not met"
-msgstr ""
+msgstr "未達成の目標があります"
 
 #: src/components/clio/memory-inbox.tsx
 msgid "a tool result"
@@ -6342,11 +6343,11 @@ msgstr "{name} のビューは表示されませんでした"
 
 #: src/components/clio/science-study-view.ts
 msgid "A waive was refused"
-msgstr ""
+msgstr "免除が拒否されました"
 
 #: src/components/clio/science-study-view.ts
 msgid "A withdrawal was refused"
-msgstr ""
+msgstr "取り下げが拒否されました"
 
 #: src/components/clio/document-workspace.tsx
 msgid "A working copy is open; stable saves become revisions."
@@ -7638,7 +7639,7 @@ msgstr "最適化後"
 
 #: src/components/clio/science-checks-grid.tsx
 msgid "after this run had started"
-msgstr ""
+msgstr "この実行の開始後"
 
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "After, version {head}"
@@ -8238,7 +8239,7 @@ msgstr "自動的に許可"
 
 #: src/components/clio/science-findings.tsx
 msgid "allowed by {by}: {waiveReason}"
-msgstr ""
+msgstr "{by}により許可: {waiveReason}"
 
 #: src/components/clio/permission-request-text.ts
 msgid "Allowed by an access rule"
@@ -8336,7 +8337,7 @@ msgstr "プロバイダー側の元トークンも取り消す"
 
 #: src/components/clio/science-how-we-know.tsx
 msgid "Also tested this result"
-msgstr ""
+msgstr "この結果も検証しました"
 
 #: src/components/clio/flow-step-details.tsx
 msgid "Also waits on its forks"
@@ -8436,7 +8437,7 @@ msgstr "現在の保存設定では暗号化ボールトを設定できません
 
 #: src/components/clio/science-study-view.ts
 msgid "an entry that is no longer in the log"
-msgstr ""
+msgstr "ログから削除されたエントリ"
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "An existing repository, ideally private. Its other files are left as they are."
@@ -8452,7 +8453,7 @@ msgstr "{name}という名前のインスタンスは既に存在します。"
 
 #: src/components/clio/science-findings.tsx
 msgid "An item of the approved plan's acceptance checklist"
-msgstr ""
+msgstr "承認済み計画の受け入れチェックリスト項目"
 
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "An organization setting blocks sign-in storage"
@@ -8558,6 +8559,7 @@ msgstr "別のウィンドウがこのページを使用しています。"
 #: src/components/clio/run-tab.tsx
 #: src/components/clio/science-findings.tsx
 #: src/components/clio/science-log-model.ts
+#: src/components/clio/science-log-panel.tsx
 #: src/components/clio/science-map.tsx
 #: src/components/clio/science-study-view.ts
 #: src/components/clio/variant-pick-card.tsx
@@ -8582,7 +8584,7 @@ msgstr "入力欄で回答"
 
 #: src/components/clio/science-findings.tsx
 msgid "Answer in the conversation"
-msgstr ""
+msgstr "会話で回答"
 
 #: src/components/clio/open-question-list.tsx
 msgid "Answer needed to continue"
@@ -8665,7 +8667,7 @@ msgstr "自動的に回答しました：この実行を見ている人がいな
 
 #: src/components/clio/science-findings.tsx
 msgid "answered by {who}"
-msgstr ""
+msgstr "{who}が回答"
 
 #: src/components/clio/run-record.tsx
 msgid "Answered by the agent"
@@ -10102,7 +10104,7 @@ msgstr "送信済みバッチ: {exported}。ディスク上で待機中: {queued
 
 #: src/components/clio/science-findings.tsx
 msgid "bears on {bears}"
-msgstr ""
+msgstr "{bears}に関係"
 
 #: src/components/clio/resource-dialogs.tsx
 msgid "Becomes the {workspace} boundary. Files aren’t moved."
@@ -10132,7 +10134,7 @@ msgstr "最適化前"
 
 #: src/components/clio/science-checks-grid.tsx
 msgid "before this run"
-msgstr ""
+msgstr "この実行の前"
 
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Before you change it"
@@ -10144,7 +10146,7 @@ msgstr "変更前、バージョン{artifact_version}"
 
 #: src/components/clio/science-map.tsx
 msgid "Behind the answer"
-msgstr ""
+msgstr "回答の根拠"
 
 #: src/lib/plan-status.ts
 msgid "Being worked on"
@@ -10192,10 +10194,9 @@ msgctxt "date filter"
 msgid "between"
 msgstr "の間"
 
-#. placeholder {0}: linksOf(conflict, 'between').map((id) => view.nameOf(id)).join(' and ')
 #: src/components/clio/science-findings.tsx
-msgid "between {0}"
-msgstr ""
+msgid "between {entries}"
+msgstr "{entries}の間"
 
 #: src/components/clio/context-control.tsx
 msgid "Between {minimum} and {maximum} tokens."
@@ -10351,7 +10352,6 @@ msgstr "このグラフでは範囲選択を利用できません。"
 #: src/components/clio/github-revision-picker.tsx
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/settings-plugins.tsx
-#: src/components/clio/study-tree.tsx
 msgid "Branch"
 msgstr "ブランチ"
 
@@ -10585,7 +10585,7 @@ msgstr "実行時にコードを生成して実行するため、コードだけ
 
 #: src/components/clio/science-findings.tsx
 msgid "Builds on"
-msgstr ""
+msgstr "前提研究"
 
 #: src/components/clio/latex-model.ts
 msgid "built {days}d ago"
@@ -10681,7 +10681,7 @@ msgstr "{conversation}で{agent}が実行"
 
 #: src/components/clio/science-checks-grid.tsx
 msgid "by {branch}"
-msgstr ""
+msgstr "{branch}による"
 
 #: src/components/clio/flow-run-view.tsx
 msgid "by {by}"
@@ -11420,7 +11420,7 @@ msgstr "{path}を変更"
 
 #: src/components/clio/science-findings.tsx
 msgid "Changed after a result: it replaced a check that already had a run"
-msgstr ""
+msgstr "結果後に変更: 既に実行が存在するチェックを置き換えました"
 
 #: src/lib/composer-reference-domain.ts
 msgid "changed file"
@@ -11688,7 +11688,7 @@ msgstr "アップデートを確認"
 
 #: src/components/clio/science-checks-grid.tsx
 msgid "Check written"
-msgstr ""
+msgstr "チェックを作成"
 
 #: src/components/clio/openalex-key-request.tsx
 msgid "Check your email and click the activation link. The key works after that."
@@ -11945,11 +11945,11 @@ msgstr "確認中…"
 
 #: src/components/clio/science-log-filter-bar.tsx
 msgid "Checks"
-msgstr ""
+msgstr "チェック"
 
 #: src/components/clio/science-study-view.ts
 msgid "checks are still open"
-msgstr ""
+msgstr "チェックがまだ未完了です"
 
 #: src/components/clio/settings-fleet.tsx
 msgid "Checks evidence of completion and guides the next step."
@@ -12825,7 +12825,7 @@ msgstr "詳細を閉じる"
 
 #: src/components/clio/science-how-we-know.tsx
 msgid "Close How we know"
-msgstr ""
+msgstr "根拠の追跡を閉じる"
 
 #: src/components/clio/compute-job-components.tsx
 msgid "Close job details"
@@ -13597,11 +13597,11 @@ msgstr "コンピューター"
 
 #: src/components/clio/science-map.tsx
 msgid "concluded"
-msgstr ""
+msgstr "結論済み"
 
 #: src/components/clio/science-log-filter-bar.tsx
 msgid "Concluded"
-msgstr ""
+msgstr "結論済み"
 
 #: src/components/clio/science-log-explorer.ts
 msgid "Conclusions & final results"
@@ -13758,7 +13758,7 @@ msgstr "矛盾"
 
 #: src/components/clio/science-map.tsx
 msgid "Conflict, resolved"
-msgstr ""
+msgstr "解決済みの競合"
 
 #: src/components/clio/compute-page-view.tsx
 #: src/components/clio/connect-card.tsx
@@ -16515,20 +16515,20 @@ msgstr "判断: {request}"
 
 #: src/components/clio/science-how-we-know.tsx
 msgid "decided by"
-msgstr ""
+msgstr "判定元"
 
 #: src/components/clio/science-checks-grid.tsx
 msgid "Decided by"
-msgstr ""
+msgstr "判定元"
 
 #: src/components/clio/science-map.tsx
 msgid "Decided by {who}"
-msgstr ""
+msgstr "{who}が決定"
 
 #. placeholder {0}: check.method
 #: src/components/clio/science-how-we-know.tsx
 msgid "Decided by: {0}"
-msgstr ""
+msgstr "判定元: {0}"
 
 #: src/components/clio/settings-fleet.tsx
 msgid "Decides whether an action is low risk or needs your approval."
@@ -16737,10 +16737,6 @@ msgstr "{task}を委任"
 
 #: src/components/clio/science-log-model.ts
 msgid "delegated"
-msgstr "委任済み"
-
-#: src/components/clio/study-tree.tsx
-msgid "Delegated"
 msgstr "委任済み"
 
 #: src/components/clio/injection-presentation.ts
@@ -17068,10 +17064,6 @@ msgstr "派生物は利用できません"
 #: src/components/clio/science-log-panel.tsx
 msgid "Derived from"
 msgstr "由来"
-
-#: src/components/clio/study-tree.tsx
-msgid "Derived from {sources}"
-msgstr "{sources}から派生"
 
 #: src/components/reui/data-grid/data-grid-column-header.tsx
 msgid "Desc"
@@ -18129,7 +18121,7 @@ msgstr "ドラッグしてインタラクティブサーフェスのサイズを
 
 #: src/components/clio/science-marks.tsx
 msgid "Drag to resize. Arrow keys move it, Home and End go to its limits, double click restores it."
-msgstr ""
+msgstr "ドラッグしてサイズ変更します。矢印キーで移動、Home/Endキーで最小・最大、ダブルクリックで元に戻します。"
 
 #: src/components/clio/scientific-map-view.tsx
 msgid "Drag to select map points"
@@ -18264,11 +18256,11 @@ msgstr "以前の計画"
 
 #: src/components/clio/science-findings.tsx
 msgid "Earlier question"
-msgstr ""
+msgstr "以前の問い"
 
 #: src/components/clio/science-findings.tsx
 msgid "Earlier question, replaced"
-msgstr ""
+msgstr "以前の問い（置き換え済み）"
 
 #: src/components/clio/mcp-server-log-viewer.tsx
 msgid "Earlier runs"
@@ -19173,7 +19165,7 @@ msgstr "エビデンスのキャプチャ"
 
 #: src/components/clio/science-checks-grid.tsx
 msgid "Evidence of an earlier question: {name}"
-msgstr ""
+msgstr "以前の問いのエビデンス: {name}"
 
 #: src/components/clio/service-management-facts.tsx
 msgid "Evidence on this host"
@@ -19525,6 +19517,10 @@ msgstr "すべてのメモリーをエクスポート"
 #: src/widget-gallery-demos.ts
 msgid "Export and open a saved conversation"
 msgstr "保存した会話をエクスポートして開く"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Export measurements"
+msgstr "測定値をエクスポート"
 
 #: src/widget-gallery-demos.ts
 msgid "Export the conversation when you need a saved review to share."
@@ -20402,7 +20398,7 @@ msgstr "グラフ全体を表示"
 
 #: src/components/clio/science-map.tsx
 msgid "Fit the whole study"
-msgstr ""
+msgstr "研究全体を表示"
 
 #: src/components/clio/context-control.tsx
 msgid "Fit to GPU"
@@ -20777,7 +20773,6 @@ msgid "Forgot passphrase?"
 msgstr "パスフレーズを忘れましたか？"
 
 #: src/components/clio/flow-step-details.tsx
-#: src/components/clio/study-tree.tsx
 msgid "Fork"
 msgstr "フォーク"
 
@@ -20968,7 +20963,7 @@ msgstr "元"
 #. placeholder {0}: runNumbers.join(', ')
 #: src/components/clio/science-study-view.ts
 msgid "From {0}"
-msgstr ""
+msgstr "{0}から"
 
 #: src/components/clio/plugin-review-dialog.tsx
 #: src/lib/plugin-review.ts
@@ -22158,7 +22153,7 @@ msgstr "このモデルに毎ターン渡される会話の量。このモデル
 
 #: src/components/clio/science-map.tsx
 msgid "How much of the study to draw"
-msgstr ""
+msgstr "表示する研究の範囲"
 
 #: src/components/clio/settings-connection.tsx
 msgid "How the app reaches the agent. Set by where the app runs: Direct in a browser, Bridge in the desktop app, SSH for an Infrastructure route."
@@ -22191,7 +22186,7 @@ msgstr "このフォルダーの使い方"
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-how-we-know.tsx
 msgid "How we know"
-msgstr ""
+msgstr "根拠の追跡"
 
 #: src/components/clio/dashboard-view.tsx
 msgid "HTML dashboard (all tabs and data)"
@@ -22246,7 +22241,6 @@ msgid "Hurricane tracks"
 msgstr "ハリケーンの経路"
 
 #: src/components/clio/science-log-explore.tsx
-#: src/components/clio/study-tree.tsx
 msgid "Hypothesis"
 msgstr "仮説"
 
@@ -22266,18 +22260,18 @@ msgstr "アイコン: {rawName}"
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-log-model.ts
 msgid "Idea"
-msgstr ""
+msgstr "アイデア"
 
 #. placeholder {0}: idea.number
 #: src/components/clio/science-findings.tsx
 #: src/components/clio/science-map.tsx
 #: src/components/clio/science-study-view.ts
 msgid "Idea {0}"
-msgstr ""
+msgstr "アイデア{0}"
 
 #: src/components/clio/science-findings.tsx
 msgid "Ideas tried"
-msgstr ""
+msgstr "検証したアイデア"
 
 #: src/components/clio/settings-access-rule-row.tsx
 msgid "Identifier {missingId}"
@@ -22640,7 +22634,7 @@ msgstr "進行中（量は不明）"
 
 #: src/components/clio/science-checks-grid.tsx
 msgid "in the approved plan"
-msgstr ""
+msgstr "承認済み計画内"
 
 #: src/components/clio/tool-operation.ts
 msgid "in the background"
@@ -22762,7 +22756,7 @@ msgstr "互換性がありません"
 
 #: src/components/clio/science-study-view.ts
 msgid "Inconclusive"
-msgstr ""
+msgstr "判定不能"
 
 #: src/components/clio/conversation-inspector.tsx
 msgid "Independent conversation with shared files"
@@ -24737,6 +24731,10 @@ msgstr "リンクの有効期限"
 msgid "Link folder"
 msgstr "フォルダーをリンク"
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Link log entries"
+msgstr "ログエントリを関連付け"
+
 #: src/components/clio/attention-center.tsx
 msgid "Link lost"
 msgstr "接続が切れました"
@@ -24853,6 +24851,10 @@ msgstr "スケジュールを一覧表示"
 #: src/components/clio/tool-operation-contract.ts
 msgid "List sites"
 msgstr "サイト一覧"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "List studies"
+msgstr "研究を一覧表示"
 
 #: src/components/clio/tool-presentation.ts
 msgid "List tasks"
@@ -26312,7 +26314,7 @@ msgstr "地図の例"
 
 #: src/components/clio/science-map.tsx
 msgid "Map of the study. Scroll to move around."
-msgstr ""
+msgstr "研究マップ。スクロールして移動します。"
 
 #: src/components/clio/a2ui-map-data-source.tsx
 #: src/components/clio/a2ui-map-geojson-source.tsx
@@ -26665,7 +26667,7 @@ msgstr "測定 (M)"
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-how-we-know.tsx
 msgid "Measured"
-msgstr ""
+msgstr "測定済み"
 
 #: src/components/clio/science-log-explorer.ts
 msgid "Measurement export"
@@ -27110,20 +27112,20 @@ msgstr "メッセージング"
 
 #: src/components/clio/science-study-view.ts
 msgid "Met"
-msgstr ""
+msgstr "達成"
 
 #. placeholder {0}: runNumbers.length
 #. placeholder {1}: runNumbers.join(', ')
 #: src/components/clio/science-study-view.ts
 msgid "Met on {0, plural, one {run} other {runs}} {1}"
-msgstr ""
+msgstr "{0, plural, one {実行} other {実行}}{1}で達成"
 
 #. placeholder {0}: idea.number
 #. placeholder {1}: runNumbers.length
 #. placeholder {2}: runNumbers.join(', ')
 #: src/components/clio/science-study-view.ts
 msgid "Met under idea {0} ({verdict}): {1, plural, one {run} other {runs}} {2}"
-msgstr ""
+msgstr "アイデア{0}（{verdict}）で達成: {1, plural, one {実行} other {実行}}{2}"
 
 #: src/components/clio/ndp-nested-fields.tsx
 msgid "Metadata"
@@ -28557,7 +28559,7 @@ msgstr "まだキャッシュのアクティビティは報告されていませ
 
 #: src/components/clio/science-how-we-know.tsx
 msgid "No call is recorded for this run"
-msgstr ""
+msgstr "この実行に記録された呼び出しはありません"
 
 #: src/components/clio/delegate-calls.tsx
 msgid "No calls recorded"
@@ -28657,7 +28659,7 @@ msgstr "一致するコンピューターはありません"
 
 #: src/components/clio/science-findings.tsx
 msgid "No conclusion yet."
-msgstr ""
+msgstr "まだ結論はありません。"
 
 #: src/lib/auth-grants.ts
 msgid "No connected remote sites needed notification."
@@ -28720,7 +28722,7 @@ msgstr "データなし"
 
 #: src/components/clio/a2ui-raster-viewport.tsx
 msgid "No data, category {category}"
-msgstr ""
+msgstr "データなし、カテゴリ {category}"
 
 #: src/components/clio/ndp-browser-tab.tsx
 msgid "No datasets found"
@@ -29297,7 +29299,7 @@ msgstr "出力は記録されていません。"
 
 #: src/components/clio/raster-overlay-legend.tsx
 msgid "No overlay categories in this view"
-msgstr ""
+msgstr "このビューにオーバーレイカテゴリはありません"
 
 #: src/components/clio/agent-package-items.ts
 msgid "No package brings commands."
@@ -29447,7 +29449,7 @@ msgstr "理由は記録されていません"
 
 #: src/components/clio/science-map.tsx
 msgid "No reason was recorded"
-msgstr ""
+msgstr "理由は記録されていません"
 
 #: src/components/clio/globus-receiving-storage.tsx
 msgid "No receiving collection found on this host"
@@ -29573,11 +29575,11 @@ msgstr "このデータビューには行が提供されていません。"
 
 #: src/components/clio/science-study-view.ts
 msgid "No run"
-msgstr ""
+msgstr "未実行"
 
 #: src/components/clio/science-how-we-know.tsx
 msgid "no run has decided it yet"
-msgstr ""
+msgstr "まだ判定した実行はありません"
 
 #: src/components/clio/observability-activity.tsx
 msgid "No run or tool activity is available."
@@ -30066,7 +30068,7 @@ msgstr "未確認"
 #. placeholder {0}: unchecked.join('; ')
 #: src/components/clio/science-map.tsx
 msgid "Not checked: {0}"
-msgstr ""
+msgstr "未確認: {0}"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Not checked: site unreachable"
@@ -30145,7 +30147,7 @@ msgstr "サイトで見つかりません"
 
 #: src/components/clio/science-checks-grid.tsx
 msgid "not in the approved plan"
-msgstr ""
+msgstr "承認済み計画外"
 
 #: src/components/clio/knowledge-note-markdown.tsx
 msgid "Not in this vault"
@@ -30214,7 +30216,7 @@ msgstr "未計測"
 
 #: src/components/clio/science-study-view.ts
 msgid "Not met"
-msgstr ""
+msgstr "未達成"
 
 #: src/components/clio/deploy-progress-model.ts
 msgid "Not needed: connected directly"
@@ -30513,10 +30515,6 @@ msgstr "ノートのパス"
 msgid "Note, not sent to the agent"
 msgstr "メモ (エージェントには未送信)"
 
-#: src/components/clio/study-tree.tsx
-msgid "Note: {note}"
-msgstr "メモ：{note}"
-
 #: src/components/clio/file-text-view.tsx
 #: src/lib/media-types.ts
 msgid "Notebook"
@@ -30604,10 +30602,6 @@ msgstr "その他に{shown}と一致するものはありません"
 #: src/components/clio/command-menu-no-match.tsx
 msgid "Nothing in settings matches {shown}"
 msgstr "設定に{shown}と一致するものはありません"
-
-#: src/components/clio/study-tree.tsx
-msgid "Nothing in this study matches"
-msgstr "この研究に一致するものはありません"
 
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Nothing is exported while telemetry is off."
@@ -30741,7 +30735,7 @@ msgstr "レビューする項目はありません"
 
 #: src/components/clio/science-study-view.ts
 msgid "nothing was checked and nothing says so"
-msgstr ""
+msgstr "何も検証されておらず、その旨も記載されていません"
 
 #: src/components/clio/a2ui-markdown.tsx
 msgid "Nothing written yet."
@@ -30856,7 +30850,6 @@ msgstr "オブザーバビリティビュー"
 msgid "Observation cutoff"
 msgstr "観測の締め切り"
 
-#: src/components/clio/study-tree.tsx
 #: src/widget-gallery-demos.ts
 msgid "Observations"
 msgstr "観察"
@@ -31230,7 +31223,7 @@ msgstr "バージョン{version}のみ"
 
 #: src/components/clio/science-map.tsx
 msgid "open"
-msgstr ""
+msgstr "未解決"
 
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
@@ -31513,7 +31506,7 @@ msgstr "計算資源を開く"
 
 #: src/components/clio/science-map.tsx
 msgid "Open conflict"
-msgstr ""
+msgstr "未解決の競合"
 
 #: src/components/ai-elements/sources.tsx
 #: src/components/clio/conversation-inspector.tsx
@@ -31654,6 +31647,10 @@ msgstr "パネルで表示中: {name}"
 #: src/components/clio/workbench-run-tab.tsx
 msgid "Open in Runs"
 msgstr "実行で開く"
+
+#: src/components/clio/markdown-content-link.tsx
+msgid "Open in science log"
+msgstr "研究ログで開く"
 
 #: src/components/clio/draft-actions.tsx
 #: src/components/clio/session-actions.tsx
@@ -31804,6 +31801,7 @@ msgstr "未回答の質問。エージェントは続行できます"
 msgid "Open referenced {kind} {label}"
 msgstr "参照された{kind} {label}を開く"
 
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/widget-gallery-demos.ts
 msgid "Open report"
 msgstr "レポートを開く"
@@ -32532,11 +32530,11 @@ msgstr "他の部品"
 
 #: src/components/clio/science-checks-grid.tsx
 msgid "Other runs"
-msgstr ""
+msgstr "他の実行"
 
 #: src/components/clio/science-how-we-know.tsx
 msgid "Other runs of the same check"
-msgstr ""
+msgstr "同じチェックの他の実行"
 
 #: src/lib/model-facets.ts
 msgid "Other tasks"
@@ -32555,6 +32553,7 @@ msgid "Otherwise, include this connection in a plugin and add it to selected age
 msgstr "それ以外の場合は、この接続をプラグインに含めて、選択したエージェントに追加してください。"
 
 #: src/components/clio/connected-source-labels.ts
+#: src/components/clio/study-report-banner.tsx
 msgid "Out of date"
 msgstr "古くなっています"
 
@@ -32659,15 +32658,15 @@ msgstr "Overfull box"
 
 #: src/components/clio/raster-overlay-legend.tsx
 msgid "Overlay {variable} at {percent}% opacity"
-msgstr ""
+msgstr "{variable}を不透明度{percent}%でオーバーレイ表示"
 
 #: src/components/clio/raster-overlay-legend.tsx
 msgid "Overlay {variable} is not shown: {unavailable}"
-msgstr ""
+msgstr "オーバーレイ{variable}は表示されていません: {unavailable}"
 
 #: src/components/clio/raster-overlay-legend.tsx
 msgid "Overlay categories in this view"
-msgstr ""
+msgstr "このビューのオーバーレイカテゴリ"
 
 #: src/components/clio/host-storage-settings.tsx
 msgid "Override individual folders"
@@ -34350,7 +34349,7 @@ msgstr "生成された成果物"
 
 #: src/components/clio/science-how-we-know.tsx
 msgid "produced by"
-msgstr ""
+msgstr "生成元"
 
 #: src/components/clio/science-log-panel.tsx
 msgid "Produced by"
@@ -34998,6 +34997,10 @@ msgstr "クエリ"
 msgid "Query {name}"
 msgstr "{name}をクエリ"
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Query science log"
+msgstr "研究ログを検索"
+
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Query service"
 msgstr "サービスをクエリ"
@@ -35016,7 +35019,6 @@ msgstr "質問"
 #: src/components/clio/science-map.tsx
 #: src/components/clio/science-study-view.ts
 #: src/components/clio/stop-children-dialog.tsx
-#: src/components/clio/study-tree.tsx
 #: src/components/clio/surface-question-notice.tsx
 #: src/components/clio/task-activity-row.tsx
 #: src/components/clio/work-kind-status.tsx
@@ -35036,7 +35038,7 @@ msgstr "質問{number}/{total}"
 #: src/components/clio/science-map.tsx
 #: src/components/clio/science-study-view.ts
 msgid "Question changed"
-msgstr ""
+msgstr "問いが変更されました"
 
 #: src/components/clio/attention-notifier.tsx
 msgid "Question for you"
@@ -36145,8 +36147,8 @@ msgid "Record execution provenance."
 msgstr "実行の来歴を記録します。"
 
 #: src/components/clio/tool-operation-contract.ts
-msgid "Record note"
-msgstr "メモを記録"
+msgid "Record log entry"
+msgstr "ログエントリを記録"
 
 #: src/lib/session-export/archive-evidence.tsx
 msgid "recorded"
@@ -36335,10 +36337,6 @@ msgstr "{label}を改良"
 #: src/components/clio/workbench-variant-try-tab.tsx
 msgid "Refined from {forkedFromLabel}"
 msgstr "{forkedFromLabel}から改良"
-
-#: src/components/clio/study-tree.tsx
-msgid "Reframe"
-msgstr "再構成"
 
 #: src/components/clio/compute-page-view.tsx
 #: src/components/clio/infrastructure-telemetry.tsx
@@ -37506,7 +37504,7 @@ msgstr "古いコンテキストを要約に置き換えます。会話と保存
 
 #: src/components/clio/science-study-view.ts
 msgid "Replaced"
-msgstr ""
+msgstr "置き換え済み"
 
 #: src/components/clio/flow-run-presentation.ts
 msgid "Replaced by {replacement}"
@@ -37514,13 +37512,13 @@ msgstr "{replacement}で置換"
 
 #: src/components/clio/science-map.tsx
 msgid "replaced by a new question"
-msgstr ""
+msgstr "新しい問いに置き換えられました"
 
 #. placeholder {0}: check.statement
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-findings.tsx
 msgid "Replaced: {0}"
-msgstr ""
+msgstr "置き換え済み: {0}"
 
 #: src/components/clio/permission-operation-details.tsx
 msgid "Replaces all matches"
@@ -37595,6 +37593,10 @@ msgstr "問題を報告…"
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Report instructions"
 msgstr "レポートの指示"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Report is out of date"
+msgstr "レポートは古くなっています"
 
 #: src/widget-gallery-scenarios.ts
 msgid "Report quality check"
@@ -37946,7 +37948,7 @@ msgstr "ファイルツリーのサイズを変更"
 
 #: src/components/clio/science-log-tab.tsx
 msgid "Resize How we know"
-msgstr ""
+msgstr "根拠の追跡のサイズを変更"
 
 #: src/components/clio/pending-a2ui-response.tsx
 msgid "Resize interactive surface"
@@ -37962,11 +37964,11 @@ msgstr "ソースとPDFペインのサイズを変更"
 
 #: src/components/clio/science-checks-grid.tsx
 msgid "Resize the check names"
-msgstr ""
+msgstr "チェック名列のサイズを変更"
 
 #: src/components/clio/science-checks-grid.tsx
 msgid "Resize the run details"
-msgstr ""
+msgstr "実行詳細のサイズを変更"
 
 #: src/components/clio/app-shell.tsx
 msgid "Resize workspace canvas"
@@ -38292,7 +38294,7 @@ msgstr "制限付き研究"
 
 #: src/components/clio/science-how-we-know.tsx
 msgid "rests on"
-msgstr ""
+msgstr "根拠"
 
 #: src/components/clio/memory-source.tsx
 msgid "Rests on a tool result: review before it applies"
@@ -38934,10 +38936,6 @@ msgstr "役割"
 msgid "root"
 msgstr "ルート"
 
-#: src/components/clio/study-tree.tsx
-msgid "Root"
-msgstr "ルート"
-
 #: src/components/clio/agent-answer-activity.tsx
 msgid "Routed to you"
 msgstr "あなたに転送されました"
@@ -38993,19 +38991,19 @@ msgstr "実行"
 #: src/components/clio/science-how-we-know.tsx
 #: src/components/clio/science-study-view.ts
 msgid "run {0}"
-msgstr ""
+msgstr "実行{0}"
 
 #. placeholder {0}: run.number
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-study-view.ts
 msgid "Run {0}"
-msgstr ""
+msgstr "実行{0}"
 
 #. placeholder {0}: run.number
 #. placeholder {1}: of.number
 #: src/components/clio/science-study-view.ts
 msgid "run {0} of idea {1}"
-msgstr ""
+msgstr "アイデア{1}の実行{0}"
 
 #. placeholder {0}: other.number
 #. placeholder {0}: run.number
@@ -39013,7 +39011,7 @@ msgstr ""
 #. placeholder {1}: outcomeLabel(run.outcome)
 #: src/components/clio/science-checks-grid.tsx
 msgid "Run {0}, {1}"
-msgstr ""
+msgstr "実行{0}、{1}"
 
 #. placeholder {0}: cited.number
 #. placeholder {0}: run.number
@@ -39022,14 +39020,14 @@ msgstr ""
 #: src/components/clio/science-findings.tsx
 #: src/components/clio/science-how-we-know.tsx
 msgid "run {0}, idea {1}"
-msgstr ""
+msgstr "実行{0}、アイデア{1}"
 
 #. placeholder {0}: run.number
 #. placeholder {1}: run.text
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-map.tsx
 msgid "Run {0}: {1}"
-msgstr ""
+msgstr "実行{0}: {1}"
 
 #: src/lib/health-messages.ts
 msgid "Run {agent} as a normal user, not as root, on a system that allows user namespaces."
@@ -39159,7 +39157,7 @@ msgstr "Python を実行"
 
 #: src/components/clio/science-study-view.ts
 msgid "Run recorded"
-msgstr ""
+msgstr "実行を記録"
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Run records: kept on each computer; only summaries can leave."
@@ -40236,6 +40234,10 @@ msgstr "サイエンスログのエントリー"
 #: src/components/clio/science-log-tab.tsx
 msgid "Science log entries cannot be added to a message yet"
 msgstr "サイエンスログのエントリーはまだメッセージに追加できません"
+
+#: src/components/clio/markdown-content-link.tsx
+msgid "Science log unavailable in this view"
+msgstr "このビューでは研究ログを利用できません"
 
 #: src/components/clio/science-log-filter-bar.tsx
 msgid "Science log views"
@@ -42396,7 +42398,7 @@ msgstr "以前の変更を表示"
 #: src/components/clio/science-how-we-know.tsx
 #: src/components/clio/science-log-explore.tsx
 msgid "Show on the map"
-msgstr ""
+msgstr "マップで表示"
 
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Show only the plugins that add skills"
@@ -42555,7 +42557,7 @@ msgstr "ワークフローを表示"
 
 #: src/components/clio/science-how-we-know.tsx
 msgid "Show this call in the conversation"
-msgstr ""
+msgstr "この呼び出しを会話で表示"
 
 #: src/components/clio/attention-lookup-results.tsx
 msgid "Show transcript heat"
@@ -44198,10 +44200,6 @@ msgstr "状態不明"
 msgid "State unknown"
 msgstr "状態不明"
 
-#: src/components/clio/study-tree.tsx
-msgid "State: {state}"
-msgstr "状態：{state}"
-
 #: src/components/clio/science-log-panel.tsx
 msgid "Statement"
 msgstr "命題"
@@ -44294,7 +44292,6 @@ msgstr "ステップ"
 
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/flow-timeline.tsx
-#: src/components/clio/study-tree.tsx
 msgid "Step"
 msgstr "ステップ"
 
@@ -44613,7 +44610,7 @@ msgstr "停止中…"
 
 #: src/components/clio/science-checks-grid.tsx
 msgid "Stops and decisions"
-msgstr ""
+msgstr "停止と決定"
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/service-management-panel.tsx
@@ -44840,9 +44837,12 @@ msgid "Structured processing"
 msgstr "構造化処理"
 
 #: src/components/clio/science-log-model.ts
-#: src/components/clio/study-tree.tsx
 msgid "Study"
 msgstr "研究"
+
+#: src/components/clio/markdown-content-link.tsx
+msgid "Study entry"
+msgstr "研究エントリ"
 
 #: src/components/clio/science-log-explorer.ts
 msgid "Study log query"
@@ -44851,10 +44851,6 @@ msgstr "研究ログ照会"
 #: src/components/clio/science-log-model.ts
 msgid "Study question"
 msgstr "研究課題"
-
-#: src/components/clio/study-tree.tsx
-msgid "Study tree"
-msgstr "研究ツリー"
 
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/study-views.tsx
@@ -45398,7 +45394,7 @@ msgstr "入力: {inputs}"
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-how-we-know.tsx
 msgid "Target"
-msgstr ""
+msgstr "目標"
 
 #: src/components/clio/flow-run-presentation.ts
 msgid "Target not reported"
@@ -45407,21 +45403,21 @@ msgstr "対象は報告されていません"
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-findings.tsx
 msgid "Targets"
-msgstr ""
+msgstr "目標"
 
 #. placeholder {0}: numbers.join(', ')
 #: src/components/clio/science-study-view.ts
 msgid "Targets met under different ideas: {0}"
-msgstr ""
+msgstr "異なるアイデアで達成された目標: {0}"
 
 #: src/components/clio/science-checks-grid.tsx
 msgid "Targets of an earlier question: {name}"
-msgstr ""
+msgstr "以前の問いの目標: {name}"
 
 #. placeholder {0}: question.targets.length
 #: src/components/clio/science-map.tsx
 msgid "Targets, {met} of {0} met"
-msgstr ""
+msgstr "目標、{0}件中{met}件達成"
 
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/model-picker-anchors.tsx
@@ -45870,7 +45866,7 @@ msgstr "エージェントとそのスクリプト。"
 
 #: src/components/clio/science-findings.tsx
 msgid "The agent asks"
-msgstr ""
+msgstr "エージェントからの質問"
 
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "The agent calls it. Its scripts can't."
@@ -46017,11 +46013,11 @@ msgstr "エージェントがこの値を提案しました。"
 
 #: src/components/clio/science-study-view.ts
 msgid "The agent tried to close the plan and was stopped"
-msgstr ""
+msgstr "エージェントが計画を閉じようとして停止されました"
 
 #: src/components/clio/science-study-view.ts
 msgid "The agent tried to conclude and was stopped"
-msgstr ""
+msgstr "エージェントが結論を出そうとして停止されました"
 
 #: src/components/clio/agent-composition-view.tsx
 msgid "The agent was not changed"
@@ -46070,11 +46066,11 @@ msgstr "エージェントのウェブブラウザーに対応が必要です。
 #. placeholder {0}: short(row.question, 60)
 #: src/components/clio/science-findings.tsx
 msgid "the answer of an earlier study: {0}"
-msgstr ""
+msgstr "以前の研究の回答: {0}"
 
 #: src/components/clio/science-findings.tsx
 msgid "the answer stands on {stoodOn}"
-msgstr ""
+msgstr "回答の根拠: {stoodOn}"
 
 #: src/components/clio/agent-answer-activity.tsx
 msgid "The answer turn did not finish in time."
@@ -47186,11 +47182,11 @@ msgstr "クエリがサーバーの許容時間を超えました。"
 
 #: src/components/clio/science-findings.tsx
 msgid "the question of an earlier study"
-msgstr ""
+msgstr "以前の研究の問い"
 
 #: src/components/clio/science-study-view.ts
 msgid "the question policy, with no person present"
-msgstr ""
+msgstr "人が不在の質問ポリシー"
 
 #: src/components/clio/memory-creation-log.tsx
 msgid "The recorded curator task cannot be loaded. Its outcome is unknown."
@@ -47313,7 +47309,7 @@ msgstr "結果がサービスの上限に達しました"
 #. placeholder {0}: run.outcomeField
 #: src/components/clio/science-checks-grid.tsx
 msgid "the result's field {0}"
-msgstr ""
+msgstr "結果のフィールド{0}"
 
 #: src/components/clio/default-agents-banner.tsx
 msgid "The retry couldn’t run: {reason}"
@@ -47377,7 +47373,7 @@ msgstr "実行はエラーで停止しました"
 
 #: src/components/clio/science-checks-grid.tsx
 msgid "the run took {duration}"
-msgstr ""
+msgstr "実行時間: {duration}"
 
 #: src/components/clio/attention-away.ts
 msgid "The run was cancelled"
@@ -47875,7 +47871,7 @@ msgstr "ストリップ（位置で選択）"
 
 #: src/components/clio/science-map.tsx
 msgid "The study has no answer yet"
-msgstr ""
+msgstr "この研究にはまだ回答がありません"
 
 #: src/components/clio/table-query-rows.ts
 msgid "the study is not on this server."
@@ -48111,7 +48107,7 @@ msgstr "待機中のリクエストは、あなたの応答で再開されまし
 
 #: src/components/clio/science-map.tsx
 msgid "The whole study, with the part in view outlined. Drag to move the view."
-msgstr ""
+msgstr "研究全体（表示中の範囲を枠で表示）。ドラッグして表示位置を移動します。"
 
 #: src/components/clio/a2ui-workflow-catalog.tsx
 msgid "the whole workflow"
@@ -48492,7 +48488,7 @@ msgstr "この子会話はこの親会話では利用できなくなりました
 #. placeholder {0}: claimsOf(view.byId.get(start.kind === 'claim' ? start.answer : ''))[start.kind === 'claim' ? start.index : 0]?.cites.map((id) => view.nameOf(id)).join(', ') ?? ''
 #: src/components/clio/science-how-we-know.tsx
 msgid "This claim cites no run. It cites: {0}"
-msgstr ""
+msgstr "この主張は実行を引用していません。引用元: {0}"
 
 #: src/components/clio/infrastructure-topology.tsx
 msgid "This client"
@@ -48931,7 +48927,7 @@ msgstr "この質問は委任されたエージェントからのものなので
 
 #: src/components/clio/science-findings.tsx
 msgid "This question was replaced before it was answered."
-msgstr ""
+msgstr "この問いは回答前に置き換えられました。"
 
 #: src/lib/a2ui/reference-failure.ts
 msgid "This reference does not name a file the service recognizes."
@@ -49024,7 +49020,7 @@ msgstr "この実行は停止され、その後再開されました。"
 
 #: src/components/clio/science-how-we-know.tsx
 msgid "This run wrote no files"
-msgstr ""
+msgstr "この実行ではファイルが書き込まれませんでした"
 
 #: src/components/clio/run-record.tsx
 msgid "This run's log is not available to you."
@@ -49077,7 +49073,7 @@ msgstr "このサービスはモデルカードが完全かどうかを報告し
 
 #: src/components/clio/a2ui-raster-viewport.tsx
 msgid "This service did not return {variable}. It may need an update."
-msgstr ""
+msgstr "このサービスは{variable}を返しませんでした。更新が必要な場合があります。"
 
 #: src/components/clio/agent-composition-view.tsx
 msgid "This service does not compose agents from plugins."
@@ -49229,7 +49225,7 @@ msgstr "このストリームにはアドレスがありません。"
 
 #: src/components/clio/science-checks-grid.tsx
 msgid "This study has declared no checks yet."
-msgstr ""
+msgstr "この研究にはまだチェックが宣言されていません。"
 
 #: src/components/clio/science-log-tab.tsx
 msgid "This study has written no entries yet"
@@ -50875,7 +50871,6 @@ msgid "Untitled session"
 msgstr "無題のセッション"
 
 #: src/components/clio/science-log-tab.tsx
-#: src/components/clio/study-tree.tsx
 #: src/components/clio/study-views.tsx
 msgid "Untitled view"
 msgstr "無題のビュー"
@@ -51030,6 +51025,10 @@ msgstr "レイアウトを更新"
 #: src/components/clio/connected-source-detail.tsx
 msgid "Update link"
 msgstr "リンクを更新"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Update log status"
+msgstr "ログステータスを更新"
 
 #: src/components/clio/source-review-panel.tsx
 msgid "Update only the files you select. {agent} checks for changes to the originals first. If an update fails, some files may already have been saved."
@@ -51850,16 +51849,16 @@ msgstr "保管庫はその場で編集されます"
 
 #: src/components/clio/science-map.tsx
 msgid "Verdict"
-msgstr ""
+msgstr "判定"
 
 #: src/components/clio/science-checks-grid.tsx
 msgid "Verdict read from"
-msgstr ""
+msgstr "判定の読み取り元"
 
 #. placeholder {0}: run.outcomeField
 #: src/components/clio/science-how-we-know.tsx
 msgid "Verdict read from the result's field {0}"
-msgstr ""
+msgstr "結果のフィールド{0}から判定を読み取り"
 
 #: src/components/clio/managed-service-target.tsx
 msgid "Verification"
@@ -51940,13 +51939,14 @@ msgstr "バージョン"
 #. placeholder {0}: index + 1
 #: src/components/clio/science-study-view.ts
 msgid "version {0}"
-msgstr ""
+msgstr "バージョン{0}"
 
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "Version {artifact_version}"
 msgstr "バージョン{artifact_version}"
 
 #: src/components/clio/agent-plugin-tree.tsx
+#: src/components/clio/file-text-view.tsx
 #: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/provider-component-status.tsx
 #: src/components/clio/whats-new-release-changes.tsx
@@ -52198,17 +52198,9 @@ msgstr "タスク、その状態、報告内容を表示"
 msgid "View unavailable: filter “{column}” bound to {path} has no valid {op} value."
 msgstr "表示できません: {path}にバインドされたフィルター「{column}」に有効な{op}の値がありません。"
 
-#: src/components/clio/study-tree.tsx
-msgid "View: {title}"
-msgstr "表示：{title}"
-
 #: src/components/clio/ndp-dataset-row.tsx
 msgid "Viewer"
 msgstr "ビューアー"
-
-#: src/components/clio/study-tree.tsx
-msgid "Views"
-msgstr "ビュー"
 
 #: src/components/clio/settings-folders-model.ts
 msgid "Violet"
@@ -52513,7 +52505,7 @@ msgstr "待機中…"
 
 #: src/components/clio/science-study-view.ts
 msgid "Waived"
-msgstr ""
+msgstr "免除"
 
 #: src/lib/school/catalog.ts
 msgid "Walk through a conversation: pick a model, send a prompt, inspect tool runs, and explore interactive results."
@@ -52944,7 +52936,7 @@ msgstr "使用するブラウザー"
 
 #: src/components/clio/science-how-we-know.tsx
 msgid "which decided"
-msgstr ""
+msgstr "判定対象"
 
 #: src/components/clio/offer-list-row.tsx
 msgid "Which installed plugins and connectors can be suggested when a conversation needs them."
@@ -52956,7 +52948,7 @@ msgstr "組織で承認されているモデルプロバイダーはどれです
 
 #: src/components/clio/science-how-we-know.tsx
 msgid "which wrote"
-msgstr ""
+msgstr "出力ファイル"
 
 #: src/components/clio/attention-center.tsx
 msgid "While you were away"
@@ -52985,7 +52977,7 @@ msgstr "{agent}向けのあなたの情報です。このコンピューター�
 
 #: src/components/clio/science-map.tsx
 msgid "Whole study"
-msgstr ""
+msgstr "研究全体"
 
 #: src/components/clio/connector-offer-response.tsx
 #: src/components/clio/permission-operation-details.tsx
@@ -53502,6 +53494,11 @@ msgstr "書き込み"
 msgid "Write a memory"
 msgstr "メモリーを書く"
 
+#: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/study-report-banner.tsx
+msgid "Write again"
+msgstr "再作成"
+
 #: src/components/clio/plugin-tool-settings.tsx
 msgid "Write and delete tools"
 msgstr "書き込み・削除ツール"
@@ -53518,7 +53515,11 @@ msgstr "ファイルを書き込む"
 
 #: src/components/clio/science-log-filter-bar.tsx
 msgid "Write report"
-msgstr ""
+msgstr "レポートを作成"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Write study report"
+msgstr "研究レポートを作成"
 
 #: src/components/clio/variant-pick-card.tsx
 msgid "Write what should change in {label} first"
@@ -53542,8 +53543,9 @@ msgid "Writing {label}…"
 msgstr "{label}を作成中…"
 
 #: src/components/clio/science-log-filter-bar.tsx
-msgid "Writing the report"
-msgstr ""
+#: src/components/clio/study-report-banner.tsx
+msgid "Writing report…"
+msgstr "レポートを作成中…"
 
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/session-evidence-projection.ts
@@ -53552,7 +53554,7 @@ msgstr "書き込み済み"
 
 #: src/components/clio/science-findings.tsx
 msgid "Written after a run it cites had already started"
-msgstr ""
+msgstr "引用している実行の開始後に作成されました"
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Written by {agent}"
@@ -53643,7 +53645,7 @@ msgstr "移譲済み"
 
 #: src/components/clio/science-study-view.ts
 msgid "you"
-msgstr ""
+msgstr "あなた"
 
 #: src/components/clio/command-menu-work-groups.tsx
 #: src/components/clio/conversation-inspector.tsx
@@ -53783,7 +53785,7 @@ msgstr "{displayName}から応答しました"
 
 #: src/components/clio/science-study-view.ts
 msgid "you said no"
-msgstr ""
+msgstr "いいえと回答しました"
 
 #: src/components/clio/memory-source.tsx
 msgid "You said this"

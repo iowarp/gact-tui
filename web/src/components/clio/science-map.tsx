@@ -14,17 +14,19 @@ import { hintProps } from '@/lib/hover-hint';
 import { cn } from '@/lib/utils';
 import { IconButton } from './primitives/icon-button';
 import { layoutStudyMap, type MapCard, type MapLayout } from './science-map-layout';
-import { OutcomeMark, TONE_BORDER, toneText } from './science-marks';
+import { OutcomeMark } from './science-marks';
 import {
   answerFacts,
   answerText,
   answeredByText,
   checkShortName,
-  claimsOf,
   notCheckedLines,
   originText,
   stopReasonText,
   stopTitle,
+  supportingClaimsOf,
+  TONE_BORDER,
+  toneText,
   verdictLabel,
   type CheckView,
   type StudyView,
@@ -510,7 +512,7 @@ function cardBody(card: MapCard, view: StudyView): ReactNode {
     }
     case 'answer': {
       const answer = card.entry;
-      const claims = claimsOf(answer);
+      const claims = supportingClaimsOf(answer);
       const facts = answerFacts(view, answer);
       const unchecked = notCheckedLines(answer);
       return (
@@ -519,7 +521,7 @@ function cardBody(card: MapCard, view: StudyView): ReactNode {
           <span className="block font-voice text-[15px] leading-[22px]" style={clamp(2)}>
             {answerText(answer)}
           </span>
-          {claims.slice(1, 8).map((claim, index) => (
+          {claims.slice(0, 7).map(({ claim, index }) => (
             <span className="block truncate" key={index}>
               {claim.text}
             </span>

@@ -7,20 +7,33 @@ import type {
   SubagentRun,
 } from '@clio/core/v3';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { useOpenTaskHandle } from '@/hooks/use-flow-run';
 import { useRepository } from '@/hooks/use-repository';
-import { scienceLogQueryKey, useScienceLog } from '@/hooks/use-science-log';
-import { activeA2uiOpenViewRuntime, useStudyViewFocus } from '@/lib/a2ui/open-view';
+import { scienceLogQueryKey, useScienceLog, useWriteStudyReport } from '@/hooks/use-science-log';
+import {
+  activeA2uiOpenViewRuntime,
+  useScienceEntryFocus,
+  useStudyViewFocus,
+} from '@/lib/a2ui/open-view';
 import { TRANSCRIPT_PAGE_SIZE } from '@/lib/runtime-limits';
 import { cn } from '@/lib/utils';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
 import { FrameCommentsUnavailable } from './comments/frame-comments';
 import { FrameTalkTake } from './file-viewer-take';
+import { PresentationNavigation } from './presentation-navigation';
 import { FrameBar, FrameCrumbs, type FrameCrumb } from './primitives/frame-bar';
 import { StateView } from './primitives/state-view';
 import { RunDrawer, ScienceChecksGrid } from './science-checks-grid';
@@ -60,6 +73,8 @@ export interface ScienceLogTabProps {
   onOpenSubagent: (subagent: SubagentRun, target: SubagentOpenTarget) => void;
   /** Open a folder in the Files view. */
   onOpenFolder?: (path: string) => void;
+  /** Open a workspace file in the workbench viewer (defaults to PresentationNavigation). */
+  onOpenFile?: (path: string) => void;
 }
 
 /** The Science log tab: the Map, Findings, Checks by runs, and the filterable Explore. */
@@ -68,14 +83,22 @@ export function ScienceLogTab({
   workspaceId,
   onOpenSubagent,
   onOpenFolder,
+  onOpenFile,
 }: ScienceLogTabProps) {
   const log = useScienceLog(sessionId);
   const openTask = useOpenTaskHandle(onOpenSubagent);
   const viewInTranscript = useTranscriptJump(sessionId, workspaceId);
+  const navigation = useContext(PresentationNavigation);
+  const openFile = onOpenFile ?? navigation?.onOpenFile;
   const repository = useRepository();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { settings } = useConnectionSettings();
+  const writeReport = useWriteStudyReport(sessionId, workspaceId, {
+    onSuccess: (status) => {
+      if (status.path) openFile?.(status.path);
+    },
+  });
   const answer = useMutation({
     mutationFn: ({ question, value }: { question: ScienceWaitingQuestion; value: string }) =>
       repository.answerQuestion(question.session_id, question.handle, {
@@ -103,6 +126,7 @@ export function ScienceLogTab({
       key={sessionId}
       onAnswerQuestion={(question, value) => answer.mutate({ question, value })}
       onOpenFolder={onOpenFolder}
+      onOpenReport={openFile}
       onOpenStudy={(row) =>
         row.session_id
           ? navigate(
@@ -115,9 +139,11 @@ export function ScienceLogTab({
       onViewInTranscript={(entry) =>
         void viewInTranscript(entry.session || entry.branch, entry.invocation)
       }
+      onWriteReport={() => writeReport.mutate()}
       sessionId={sessionId}
       study={log.data}
       views={log.data.views.length ? <StudyViews study={log.data} /> : undefined}
+      writingReport={writeReport.isPending || Boolean(log.data.report?.writing)}
     />
   );
 }
@@ -142,6 +168,8 @@ export interface ScienceLogViewProps {
   answering?: boolean;
   /** Open the study a question builds on. */
   onOpenStudy?: (row: ScienceBuildsOn) => void;
+  /** Open the compiled report file in the workbench viewer. */
+  onOpenReport?: (path: string) => void;
   onWriteReport?: () => void;
   writingReport?: boolean;
 }
@@ -186,6 +214,7 @@ export function ScienceLogView({
   onAnswerQuestion,
   answering,
   onOpenStudy,
+  onOpenReport,
   onWriteReport,
   writingReport,
 }: ScienceLogViewProps) {
@@ -327,6 +356,38 @@ export function ScienceLogView({
     }
   }, [activeViewEntry]);
 
+  // Honor `science-entry:` focus requests from report or transcript links.
+  const requestedEntryId = useScienceEntryFocus((state) => state.entryId);
+  const requestedStudyId = useScienceEntryFocus((state) => state.studyId);
+  const entryRequest = useScienceEntryFocus((state) => state.nonce);
+  const [answeredEntry, setAnsweredEntry] = useState<number>();
+  if (
+    requestedEntryId &&
+    entryRequest !== answeredEntry &&
+    (!requestedStudyId || requestedStudyId === study.study) &&
+    byId.has(requestedEntryId)
+  ) {
+    setAnsweredEntry(entryRequest);
+    setActiveViewEntry(undefined);
+    setTrace(undefined);
+    if (view.runById.get(requestedEntryId)?.check) {
+      setSelected(undefined);
+      setSelectedRun(requestedEntryId);
+    } else {
+      setSelectedRun(undefined);
+      setSelected(requestedEntryId);
+    }
+    if (mode === 'explore') {
+      setRevealed({ id: requestedEntryId, at: entryRequest });
+    } else if (mode === 'map') {
+      const target = view.runById.get(requestedEntryId)?.experiment ?? requestedEntryId;
+      setMapReveal({ id: target, at: entryRequest });
+    }
+  }
+  useEffect(() => {
+    if (answeredEntry !== undefined) useScienceEntryFocus.getState().clear();
+  }, [answeredEntry]);
+
   const callLinks: ScienceCallLinks = useMemo(
     () => ({ onViewCall, fileHref, titles }),
     [onViewCall, fileHref, titles],
@@ -406,8 +467,10 @@ export function ScienceLogView({
             setActiveViewEntry(undefined);
             setMode(next);
           }}
+          onOpenReport={onOpenReport}
           onOpenView={openView}
           onWriteReport={onWriteReport}
+          report={study.report}
           views={study.views}
           writingReport={writingReport}
         />
