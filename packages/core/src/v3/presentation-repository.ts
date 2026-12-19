@@ -16,8 +16,33 @@ const sessionToolsSchema = z.object({
   missing: z.array(z.string()).default([]),
 });
 
+export interface HostThemeVariant {
+  tokens: Record<string, string>;
+  fonts: Record<string, string>;
+  length: Record<string, string>;
+}
+
+export interface HostThemeSnapshot extends HostThemeVariant {
+  theme_id: string;
+  color_scheme: 'light' | 'dark';
+  variants: {
+    light: HostThemeVariant;
+    dark: HostThemeVariant;
+  };
+}
+
 /** On-demand semantic content transport; independent of model observations. */
 export class PresentationRepository extends McpAppRepository {
+  /** Publish resolved appearance tokens so pages served by plugins match CLIO's theme. */
+  public publishHostTheme(snapshot: HostThemeSnapshot, signal?: AbortSignal): Promise<void> {
+    return this.transport.request({
+      method: 'PUT',
+      path: '/v1/host/theme',
+      body: snapshot,
+      decode: () => undefined,
+      signal,
+    });
+  }
   /** Read retained work state without changing the agent's execution. */
   public sessionWork(sessionId: string, cursor = 0, signal?: AbortSignal): Promise<SessionWork> {
     return this.transport.request({

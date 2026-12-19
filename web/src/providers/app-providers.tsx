@@ -15,6 +15,7 @@ import { AuthLiveStreamSubscriber } from './auth-live-stream-provider';
 import { AppearanceProvider } from './appearance-provider';
 import { ConversationDisplayProvider } from './conversation-display-provider';
 import { NotificationPreferencesProvider } from './notification-preferences-provider';
+import { HostThemePublisher } from '@/theme/host-theme-publisher';
 
 function A2uiClientMetadataRegistrar() {
   const repository = useRepository();
@@ -50,6 +51,7 @@ export function AppProviders({ children }: PropsWithChildren) {
         <A2uiClientMetadataRegistrar />
         <AuthLiveStreamSubscriber />
         <AppearanceProvider>
+          <HostThemePublisher />
           <NotificationPreferencesProvider>
             <ConversationDisplayProvider>
               <ClioMotionProvider>
