@@ -224,7 +224,10 @@ export function formatDelegationStatus(
 ): { tone: StatusTone; label: string } {
   switch (delegation.state) {
     case 'working':
-      return { tone: 'success', label: t`Working` };
+      return {
+        tone: 'success',
+        label: t({ message: 'Working', context: 'delegation state' }),
+      };
     case 'needs_home': {
       const time = formatDelegationTime(delegation.needs_home_by);
       return {

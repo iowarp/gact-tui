@@ -557,9 +557,9 @@ export function swarmPhrase(
       const duration =
         deltaSeconds !== null ? formatLocalizedSwarmDuration(deltaSeconds) : t`about an hour`;
       return {
-        line: t`Needs this computer`,
-        hover: t`Only this computer can renew this sign-in. Other machines get a copy that lasts ${ph({ duration })}. Keep ${agent} open here to keep them going.`,
-        tone: 'warning',
+        line: t`Renews through this computer`,
+        hover: t`The shared copy stays working while this computer can reach the machine to renew it (each renewal lasts ${ph({ duration })}).`,
+        tone: 'info',
       };
     }
     case 'off':
