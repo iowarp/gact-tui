@@ -7,6 +7,9 @@ import {
 } from './session-export-orchestration.js';
 
 export type SessionExportMode = 'transcript' | 'effects' | 'full';
+export interface SessionExportOptions {
+  omitDocumentRenders?: boolean;
+}
 export interface SessionReviewSnapshot {
   responses: Record<
     string,

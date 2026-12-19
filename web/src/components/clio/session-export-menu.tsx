@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import type { SessionExportMode } from '@clio/core/v3';
+import type { SessionExportMode, SessionExportOptions } from '@clio/core/v3';
 import { BoxIcon, CheckIcon, DownloadIcon, FileTextIcon } from 'lucide-react';
 import {
   DropdownMenuCheckboxItem,
@@ -16,9 +16,14 @@ import { t } from '@lingui/core/macro';
  * files makes it a ZIP of the transcript plus those files. Workspace files
  * imply the agent's artifacts.
  */
-export function SessionExportMenu({ onExport }: { onExport: (mode: SessionExportMode) => void }) {
+export function SessionExportMenu({
+  onExport,
+}: {
+  onExport: (mode: SessionExportMode, options?: SessionExportOptions) => void;
+}) {
   const [effects, setEffects] = useState(false);
   const [full, setFull] = useState(false);
+  const [omitDocumentImages, setOmitDocumentImages] = useState(false);
   const options = (
     <>
       <DropdownMenuLabel>{t`Transcript is always included`}</DropdownMenuLabel>
@@ -40,17 +45,28 @@ export function SessionExportMenu({ onExport }: { onExport: (mode: SessionExport
           if (value) setEffects(true);
         }}
       />
+      <ExportOption
+        checked={omitDocumentImages}
+        description={t`replace pages with placeholders`}
+        label={t`Omit document images`}
+        onCheckedChange={setOmitDocumentImages}
+      />
       <DropdownMenuSeparator />
       <KeyMenuItem
         icon={effects ? BoxIcon : FileTextIcon}
         label={effects ? t`Download ZIP` : t`Download HTML`}
         menuKey="S"
-        onSelect={() => onExport(full ? 'full' : effects ? 'effects' : 'transcript')}
+        onSelect={() =>
+          onExport(
+            full ? 'full' : effects ? 'effects' : 'transcript',
+            omitDocumentImages ? { omitDocumentRenders: true } : undefined,
+          )
+        }
       />
     </>
   );
   return (
-    <ResponsiveMenuSub icon={DownloadIcon} label={t`Export`} width={260}>
+    <ResponsiveMenuSub icon={DownloadIcon} label={t`Export`} width={300}>
       {options}
     </ResponsiveMenuSub>
   );

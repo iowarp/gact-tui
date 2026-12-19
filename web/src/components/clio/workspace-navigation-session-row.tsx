@@ -1,4 +1,4 @@
-import type { Session, SessionExportMode } from '@clio/core/v3';
+import type { Session, SessionExportMode, SessionExportOptions } from '@clio/core/v3';
 import {
   BellRingIcon,
   ExternalLinkIcon,
@@ -69,7 +69,12 @@ interface SessionNavigationRowProps {
   actions: ResourceActions;
   onRename: (target: ResourceTarget) => void;
   onDelete: (target: ResourceTarget) => void;
-  onDownloadSession: (sessionId: string, title: string, mode: SessionExportMode) => Promise<void>;
+  onDownloadSession: (
+    sessionId: string,
+    title: string,
+    mode: SessionExportMode,
+    options?: SessionExportOptions,
+  ) => Promise<void>;
   onAction: (action: () => Promise<void>, success: string) => void;
   onVisit: (session: Session) => void;
   attention?: SessionAttention;
@@ -316,9 +321,9 @@ function SessionRow({
                     <SessionShareMenuItem onSelect={() => openShare(shareSession)} />
                   ) : null}
                   <SessionExportMenu
-                    onExport={(mode) =>
+                    onExport={(mode, options) =>
                       onAction(
-                        () => onDownloadSession(session.id, session.title, mode),
+                        () => onDownloadSession(session.id, session.title, mode, options),
                         t`Session archive prepared for download`,
                       )
                     }

@@ -17553,6 +17553,14 @@ msgstr ""
 msgid "Document conversion cancelled"
 msgstr ""
 
+#: src/components/clio/tool-result-workspace-file.tsx
+msgid "Document image"
+msgstr ""
+
+#: src/components/clio/tool-result-workspace-file.tsx
+msgid "Document image omitted from this export."
+msgstr ""
+
 #: src/components/clio/document-workspace.tsx
 msgid "Document information"
 msgstr ""
@@ -31016,6 +31024,10 @@ msgstr ""
 msgid "Ollama (this computer)"
 msgstr ""
 
+#: src/components/clio/session-export-menu.tsx
+msgid "Omit document images"
+msgstr ""
+
 #: src/components/clio/memory-document-helpers.ts
 msgid "Omitted"
 msgstr ""
@@ -37483,6 +37495,10 @@ msgstr ""
 
 #: src/components/clio/context-compaction-controls.tsx
 msgid "Replace older context with a summary. The conversation and saved snapshots remain available."
+msgstr ""
+
+#: src/components/clio/session-export-menu.tsx
+msgid "replace pages with placeholders"
 msgstr ""
 
 #: src/components/clio/science-study-view.ts

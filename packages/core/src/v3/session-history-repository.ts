@@ -2,7 +2,11 @@ import { z } from 'zod';
 import type { Session } from './domain.js';
 import { sessionSchema } from './schemas.js';
 import type { ClioTransport } from './transport.js';
-import { captureSessionReview, type SessionExportMode } from './session-export-snapshot.js';
+import {
+  captureSessionReview,
+  type SessionExportMode,
+  type SessionExportOptions,
+} from './session-export-snapshot.js';
 
 const rollbackResultSchema = z.object({
   session_id: z.string(),
@@ -61,6 +65,7 @@ export class SessionHistoryRepository {
     sessionId: string,
     mode: SessionExportMode,
     renderer: { javascript: string; stylesheet: string },
+    options?: SessionExportOptions,
   ): Promise<{ download_path: string; filename: string }> {
     const raw = (await this.transport.request({
       method: 'GET',
@@ -77,7 +82,11 @@ export class SessionHistoryRepository {
     return this.transport.request({
       method: 'POST',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/export-download`,
-      body: { mode, visual_review: { ...renderer, snapshot } },
+      body: {
+        mode,
+        ...(options?.omitDocumentRenders ? { omit_document_renders: true } : {}),
+        visual_review: { ...renderer, snapshot },
+      },
       timeoutMs: 30 * 60 * 1000,
       decode: (value) => {
         return z

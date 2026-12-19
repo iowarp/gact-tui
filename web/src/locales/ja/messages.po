@@ -17561,6 +17561,14 @@ msgstr "ドキュメント（{type}）"
 msgid "Document conversion cancelled"
 msgstr "ドキュメントの変換をキャンセルしました"
 
+#: src/components/clio/tool-result-workspace-file.tsx
+msgid "Document image"
+msgstr "ドキュメント画像"
+
+#: src/components/clio/tool-result-workspace-file.tsx
+msgid "Document image omitted from this export."
+msgstr "このエクスポートではドキュメント画像が省略されています。"
+
 #: src/components/clio/document-workspace.tsx
 msgid "Document information"
 msgstr "ドキュメント情報"
@@ -31033,6 +31041,10 @@ msgstr "それ以前"
 msgid "Ollama (this computer)"
 msgstr "Ollama（このコンピューター）"
 
+#: src/components/clio/session-export-menu.tsx
+msgid "Omit document images"
+msgstr "ドキュメント画像を省略"
+
 #: src/components/clio/memory-document-helpers.ts
 msgid "Omitted"
 msgstr "省略"
@@ -37501,6 +37513,10 @@ msgstr "置き換え"
 #: src/components/clio/context-compaction-controls.tsx
 msgid "Replace older context with a summary. The conversation and saved snapshots remain available."
 msgstr "古いコンテキストを要約に置き換えます。会話と保存済みのスナップショットは引き続き利用できます。"
+
+#: src/components/clio/session-export-menu.tsx
+msgid "replace pages with placeholders"
+msgstr "ページをプレースホルダーに置き換え"
 
 #: src/components/clio/science-study-view.ts
 msgid "Replaced"

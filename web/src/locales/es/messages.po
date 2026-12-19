@@ -17561,6 +17561,14 @@ msgstr "Documento ({type})"
 msgid "Document conversion cancelled"
 msgstr "Conversión del documento cancelada"
 
+#: src/components/clio/tool-result-workspace-file.tsx
+msgid "Document image"
+msgstr "Imagen de documento"
+
+#: src/components/clio/tool-result-workspace-file.tsx
+msgid "Document image omitted from this export."
+msgstr "Imagen de documento omitida en esta exportación."
+
 #: src/components/clio/document-workspace.tsx
 msgid "Document information"
 msgstr "Información del documento"
@@ -31033,6 +31041,10 @@ msgstr "Anteriores"
 msgid "Ollama (this computer)"
 msgstr "Ollama (este equipo)"
 
+#: src/components/clio/session-export-menu.tsx
+msgid "Omit document images"
+msgstr "Omitir imágenes de documentos"
+
 #: src/components/clio/memory-document-helpers.ts
 msgid "Omitted"
 msgstr "Omitida"
@@ -37501,6 +37513,10 @@ msgstr "Reemplazar"
 #: src/components/clio/context-compaction-controls.tsx
 msgid "Replace older context with a summary. The conversation and saved snapshots remain available."
 msgstr "Sustituye el contexto antiguo por un resumen. La conversación y las instantáneas guardadas siguen disponibles."
+
+#: src/components/clio/session-export-menu.tsx
+msgid "replace pages with placeholders"
+msgstr "sustituir páginas por marcadores"
 
 #: src/components/clio/science-study-view.ts
 msgid "Replaced"

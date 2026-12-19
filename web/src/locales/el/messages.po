@@ -17561,6 +17561,14 @@ msgstr "Έγγραφο ({type})"
 msgid "Document conversion cancelled"
 msgstr "Η μετατροπή του εγγράφου ακυρώθηκε"
 
+#: src/components/clio/tool-result-workspace-file.tsx
+msgid "Document image"
+msgstr "Εικόνα εγγράφου"
+
+#: src/components/clio/tool-result-workspace-file.tsx
+msgid "Document image omitted from this export."
+msgstr "Η εικόνα εγγράφου παραλείφθηκε από αυτήν την εξαγωγή."
+
 #: src/components/clio/document-workspace.tsx
 msgid "Document information"
 msgstr "Πληροφορίες εγγράφου"
@@ -31033,6 +31041,10 @@ msgstr "Παλαιότερα"
 msgid "Ollama (this computer)"
 msgstr "Ollama (αυτός ο υπολογιστής)"
 
+#: src/components/clio/session-export-menu.tsx
+msgid "Omit document images"
+msgstr "Παράλειψη εικόνων εγγράφων"
+
 #: src/components/clio/memory-document-helpers.ts
 msgid "Omitted"
 msgstr "Παραλείφθηκε"
@@ -37501,6 +37513,10 @@ msgstr "Αντικατάσταση"
 #: src/components/clio/context-compaction-controls.tsx
 msgid "Replace older context with a summary. The conversation and saved snapshots remain available."
 msgstr "Αντικαθιστά το παλαιότερο πλαίσιο με μια σύνοψη. Η συνομιλία και τα αποθηκευμένα στιγμιότυπα παραμένουν διαθέσιμα."
+
+#: src/components/clio/session-export-menu.tsx
+msgid "replace pages with placeholders"
+msgstr "αντικατάσταση σελίδων με σύμβολα κράτησης θέσης"
 
 #: src/components/clio/science-study-view.ts
 msgid "Replaced"

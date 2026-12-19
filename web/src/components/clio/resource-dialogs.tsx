@@ -54,6 +54,7 @@ export interface ResourceActions {
   exportSession: (
     sessionId: string,
     mode: import('@clio/core/v3').SessionExportMode,
+    options?: import('@clio/core/v3').SessionExportOptions,
   ) => Promise<{ download_path: string; filename: string }>;
   importSession: (value: unknown) => Promise<void>;
 }
