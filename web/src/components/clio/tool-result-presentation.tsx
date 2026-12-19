@@ -255,7 +255,9 @@ function ToolResultBody({
     contentBlocks.length &&
     contentBlocks.every(
       (block) =>
-        block.type === 'link' && ['resource', 'file', 'artifact'].includes(block.target ?? ''),
+        block.type === 'link' &&
+        ['resource', 'file', 'artifact'].includes(block.target ?? '') &&
+        !(block.target === 'artifact' && /^image\//u.test(block.media_type ?? '')),
     )
       ? contentBlocks
       : [];
