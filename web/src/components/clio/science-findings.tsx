@@ -93,18 +93,20 @@ export function ScienceFindings({
           <GroupTitle title={t`Builds on`} />
           {study.builds_on.map((row) => (
             <button
-              className="flex w-full items-baseline gap-2 rounded px-1 py-1 text-left text-sm hover:bg-hover"
+              className="flex w-full items-start gap-2 rounded px-1 py-1.5 text-left text-sm hover:bg-hover"
               disabled={!onOpenStudy}
               key={`${row.from}:${row.entry}`}
               onClick={() => onOpenStudy?.(row)}
               type="button"
             >
-              <GitBranchIcon aria-hidden="true" className="size-4 shrink-0 self-center text-muted-foreground" />
-              <span className="min-w-0 flex-1">{row.summary || row.question}</span>
-              <span className="shrink-0 text-xs text-muted-foreground">
-                {row.type === 'conclusion'
-                  ? t`the answer of an earlier study: ${short(row.question, 60)}`
-                  : t`the question of an earlier study`}
+              <GitBranchIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                <span className="block">{row.summary || row.question}</span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">
+                  {row.type === 'conclusion'
+                    ? t`the answer of an earlier study: ${short(row.question, 60)}`
+                    : t`the question of an earlier study`}
+                </span>
               </span>
             </button>
           ))}
