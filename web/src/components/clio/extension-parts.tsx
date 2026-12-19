@@ -199,7 +199,7 @@ export function ExtensionRow({
   onDelete?: () => void;
   selected?: boolean;
   size?: 'default' | 'sm';
-  /** Keep the status and slot columns on a row without them, so a mixed list lines up. */
+  /** Align status words across rows when another row in the list has a slot button. */
   aligned?: boolean;
   className?: string;
 }) {
@@ -249,8 +249,8 @@ export function ExtensionRow({
       onKeyDown={onKeyDown}
       selected={selected}
       size={size}
-      slot={slot ?? (aligned ? null : undefined)}
-      status={status ? <EntryStatus status={status} /> : aligned ? null : undefined}
+      slot={slot ?? (aligned && status ? null : undefined)}
+      status={status ? <EntryStatus status={status} /> : undefined}
       tabIndex={onExplore ? 0 : undefined}
       // A long name wraps whole rather than ending in an ellipsis.
       title={
