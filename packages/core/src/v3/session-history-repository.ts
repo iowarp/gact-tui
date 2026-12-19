@@ -112,6 +112,8 @@ export class SessionHistoryRepository {
       this.transport,
       [sessionId, ...(raw.children ?? []).map((row) => row.session.id)],
       raw,
+      undefined,
+      { mode },
     );
     const omitContent = Boolean(options?.omitDocumentContent || options?.omitDocumentRenders);
     return this.transport.request({

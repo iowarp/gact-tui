@@ -90,7 +90,7 @@ export function SessionExportMenu({
       />
       <ExportOption
         checked={omitDocumentContent}
-        description={t`passages and page images`}
+        description={t`passages and images`}
         label={t`Omit attached document content`}
         onCheckedChange={setOmitDocumentContent}
       />
@@ -144,7 +144,7 @@ export function SessionExportMenu({
     </>
   );
   return (
-    <ResponsiveMenuSub icon={DownloadIcon} label={t`Export`} width={340}>
+    <ResponsiveMenuSub icon={DownloadIcon} label={t`Export`} width={408}>
       {options}
     </ResponsiveMenuSub>
   );

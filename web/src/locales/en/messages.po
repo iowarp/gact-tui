@@ -32932,8 +32932,8 @@ msgid "Parts list"
 msgstr "Parts list"
 
 #: src/components/clio/session-export-menu.tsx
-msgid "passages and page images"
-msgstr "passages and page images"
+msgid "passages and images"
+msgstr "passages and images"
 
 #: src/components/clio/plugin-check-report.tsx
 #: src/components/clio/science-study-view.ts

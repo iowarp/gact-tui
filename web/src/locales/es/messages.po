@@ -32933,8 +32933,8 @@ msgid "Parts list"
 msgstr "Lista de piezas"
 
 #: src/components/clio/session-export-menu.tsx
-msgid "passages and page images"
-msgstr "pasajes e imágenes de páginas"
+msgid "passages and images"
+msgstr "pasajes e imágenes"
 
 #: src/components/clio/plugin-check-report.tsx
 #: src/components/clio/science-study-view.ts
