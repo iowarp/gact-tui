@@ -155,6 +155,7 @@ function WorkspaceTextContent({
       mediaType={mediaType}
       onRetry={onRetry}
       path={path}
+      workspaceId={workspaceId}
     />
   );
   // Documents take text comments in the file view too (ledger FB22): Markdown and LaTeX.
@@ -325,15 +326,24 @@ export function TextResourceView({
   error,
   mediaType,
   onRetry,
+  workspaceId,
 }: {
   path: string;
   content?: string;
   error?: string;
   mediaType?: string;
   onRetry?: () => void;
+  workspaceId?: string;
 }) {
   if (content === undefined && !error)
     return <ResourceLoading className="p-4" label={t`Loading ${ph({ name: fileName(path) })}`} />;
   if (error) return <ViewerReadError error={error} onRetry={onRetry} where={path} />;
-  return <FileTextView name={fileName(path)} content={content ?? ''} mediaType={mediaType} />;
+  return (
+    <FileTextView
+      name={fileName(path)}
+      content={content ?? ''}
+      mediaType={mediaType}
+      workspaceId={workspaceId}
+    />
+  );
 }

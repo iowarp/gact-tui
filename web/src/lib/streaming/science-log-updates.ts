@@ -31,6 +31,9 @@ export function mergeScienceEntries(
   if (entries.some((entry) => entry.branch && !branches.has(entry.branch))) return undefined;
   const merged = [...log.entries];
   for (const entry of entries) {
+    // A status change, a later link or a recorded stop is not a finding: the re-read
+    // that follows applies it.
+    if (entry.type === 'unknown') continue;
     const index = merged.findIndex((row) => row.id === entry.id);
     if (index >= 0) merged[index] = entry;
     else merged.push(entry);

@@ -1,6 +1,6 @@
 import type { ScienceBranch, ScienceEntry } from '@clio/core/v3';
 import { ChevronRightIcon, GitBranchIcon, ListIcon, MessageSquareTextIcon } from 'lucide-react';
-import { Fragment, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { CloseIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
 import { EntryKindIcon, ScienceStatus } from './science-log-icons';
@@ -27,6 +27,7 @@ import {
   type ScienceCallLinks,
   type ScienceFileReference,
 } from './science-log-sources';
+import { PaneResizeHandle } from './science-marks';
 import { formatLocale } from '@/lib/locale-format';
 import { t, ph } from '@lingui/core/macro';
 
@@ -242,7 +243,7 @@ export interface ScienceEntryDetailPanelProps extends Omit<ScienceEntryDetailPro
 }
 
 /**
- * Resizable detail drawer used alongside the Lineage graph when an entry is selected,
+ * Resizable detail drawer under the Map, Findings and Checks when an entry is selected,
  * rendering the same shared `ScienceEntryDetail` with a draggable top resize grip.
  */
 export function ScienceEntryDetailPanel({
@@ -261,26 +262,6 @@ export function ScienceEntryDetailPanel({
   const state = entryState(entry, branches);
   const stale = isStaleRunningExperiment(entry, branches);
   const [heightPx, setHeightPx] = useState(240);
-  const dragRef = useRef<{ y: number; h: number } | null>(null);
-
-  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) return;
-    event.preventDefault();
-    event.currentTarget.setPointerCapture(event.pointerId);
-    dragRef.current = { y: event.clientY, h: heightPx };
-  };
-  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (!dragRef.current) return;
-    const next = Math.max(140, Math.min(520, dragRef.current.h + (dragRef.current.y - event.clientY)));
-    setHeightPx(next);
-  };
-  const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
-    if (!dragRef.current) return;
-    dragRef.current = null;
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-  };
 
   return (
     <section
@@ -289,22 +270,18 @@ export function ScienceEntryDetailPanel({
       data-slot="science-entry-detail-panel"
       style={{ height: `${heightPx}px`, maxHeight: '70%' }}
     >
-      <div
-        aria-label={t`Resize detail drawer`}
-        aria-orientation="horizontal"
-        className="group/drawer-resize flex h-3 shrink-0 cursor-row-resize touch-none items-center justify-center border-b border-border/50 bg-muted/20 hover:bg-primary/10"
-        data-slot="science-detail-resize"
-        onDoubleClick={() => setHeightPx(240)}
-        onPointerCancel={onPointerUp}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        role="separator"
-        tabIndex={0}
-      >
-        <span className="h-1 w-9 rounded-full bg-border transition-colors group-hover/drawer-resize:bg-primary/70" />
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-3 py-2.5 sm:px-4">
+      <PaneResizeHandle
+        grows="up"
+        label={t`Resize detail drawer`}
+        max={640}
+        min={140}
+        onReset={() => setHeightPx(240)}
+        onResize={setHeightPx}
+        orientation="horizontal"
+        size={heightPx}
+        slot="science-detail-resize"
+      />
+      <div className="clio-scrollbar min-h-0 flex-1 overflow-auto px-3 py-2.5 sm:px-4">
         <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <EntryKindIcon className="text-muted-foreground" type={entry.type} />
@@ -528,6 +505,7 @@ function typeRows(
       return facts(entry, [[t`Description`, 'description']]);
     case 'conclusion':
       return [
+        ...facts(entry, [[t`Answer`, 'answer']]),
         [
           t`Claims`,
           <ConclusionClaims entry={entry} key="claims" links={links} reference={reference} />,
@@ -574,7 +552,7 @@ function measurementRows(entry: ScienceEntry): Row[] {
   return [
     [
       t`Measurements`,
-      <div className="min-w-0 overflow-x-auto" key="measurements">
+      <div className="clio-scrollbar min-w-0 overflow-x-auto" key="measurements">
         <table className="w-full min-w-0 border-collapse">
           <thead>
             <tr className="text-left text-muted-foreground">

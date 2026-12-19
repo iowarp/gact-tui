@@ -19,7 +19,7 @@ export interface ScienceLogTakeOptions {
   entry?: ScienceEntry;
   /** The picked topic, whose task and folder Open reaches first. */
   topic?: StudyNode;
-  /** In the graph, the selection can be shown in the log. */
+  /** Outside Explore, the selection can be shown in the log. */
   onShowInLog?: () => void;
   onViewInTranscript?: (entry: ScienceEntry) => void;
   onOpenTask?: (handle: string) => void;
