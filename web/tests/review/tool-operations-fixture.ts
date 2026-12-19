@@ -650,7 +650,7 @@ const browserAppTools: ToolInvocation[] = [
       {
         code: BROWSER_APP_CODE,
         background: false,
-        label: 'Open marimo app and inspect desktop & phone layouts',
+        label: 'Open local app and inspect desktop & phone layouts',
       },
       "Value: {'page': 'p2', 'desktop': 'scratch/browser/p2-1440.png', 'mobile': 'scratch/browser/p2-390.png'}",
     ),
@@ -664,8 +664,8 @@ const browserAppTools: ToolInvocation[] = [
         {
           id: 'target',
           type: 'text',
-          text: 'Open marimo app and inspect desktop & phone layouts',
-          label: 'Open marimo app and inspect desktop & phone layouts',
+          text: 'Open local app and inspect desktop & phone layouts',
+          label: 'Open local app and inspect desktop & phone layouts',
         },
         {
           id: 'script',
