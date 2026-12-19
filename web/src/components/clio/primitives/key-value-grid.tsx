@@ -142,7 +142,7 @@ export const KeyValueGrid = memo(function KeyValueGrid({
         const dropNarrow = facts && item.narrow === false;
         const narrowOnly = facts && item.wide === false;
         const narrowValue = facts && item.narrow ? item.narrow : null;
-        const wrap = facts && item.wrap;
+        const wrap = Boolean(item.wrap);
         const wideValue =
           facts && typeof item.value === 'string' ? (
             <span className={wrap ? 'min-w-0' : 'min-w-0 truncate'}>{item.value}</span>
@@ -156,7 +156,7 @@ export const KeyValueGrid = memo(function KeyValueGrid({
                 'flex min-w-0 items-center whitespace-nowrap',
                 card ? 'gap-2.5 text-foreground/85' : 'gap-2 text-muted-foreground',
                 facts && 'text-meta',
-                wrap && 'h-6 self-start',
+                wrap && (facts ? 'h-6 self-start' : 'self-start leading-5'),
                 dropNarrow && '@max-[420px]:hidden',
                 narrowOnly && 'hidden @max-[420px]:flex',
               )}
@@ -183,7 +183,7 @@ export const KeyValueGrid = memo(function KeyValueGrid({
             <dd
               className={cn(
                 wrap
-                  ? 'min-w-0 py-[3px] leading-4.5 [overflow-wrap:anywhere]'
+                  ? cn('min-w-0 [overflow-wrap:anywhere]', facts && 'py-[3px] leading-4.5')
                   : 'min-w-0 truncate whitespace-nowrap',
                 facts
                   ? 'flex items-center gap-[7px] text-left text-foreground/90'
@@ -272,7 +272,9 @@ export function KeyValueRowButton({
           {icon}
         </span>
       ) : null}
-      <span className={wrap ? 'min-w-0 whitespace-normal [overflow-wrap:anywhere]' : 'min-w-0 truncate'}>
+      <span
+        className={wrap ? 'min-w-0 whitespace-normal [overflow-wrap:anywhere]' : 'min-w-0 truncate'}
+      >
         {children}
         {changed ? <span className="sr-only">, {changedLabel}</span> : null}
       </span>

@@ -172,6 +172,7 @@ export function ExtensionRow({
   confirm,
   onDelete,
   selected = false,
+  compact = false,
   size = 'default',
   aligned = false,
   className,
@@ -198,6 +199,8 @@ export function ExtensionRow({
   /** Delete (⌫) on the row asks to remove it, as its remove action does. */
   onDelete?: () => void;
   selected?: boolean;
+  /** Names-only compact row when a detail pane is open beside the list. */
+  compact?: boolean;
   size?: 'default' | 'sm';
   /** Align status words across rows when another row in the list has a slot button. */
   aligned?: boolean;
@@ -221,6 +224,27 @@ export function ExtensionRow({
       onDelete();
     }
   };
+  if (compact) {
+    return (
+      <ItemRow
+        aria-current={selected || undefined}
+        className={className}
+        icon={icon}
+        onClick={open}
+        onKeyDown={(event) => {
+          if (event.target !== event.currentTarget) return;
+          if (event.key === 'Enter' && onExplore) {
+            event.preventDefault();
+            onExplore();
+          }
+        }}
+        selected={selected}
+        size="line"
+        tabIndex={onExplore ? 0 : undefined}
+        title={<span>{title}</span>}
+      />
+    );
+  }
   const hasActions = Boolean(onExplore || actions || menu);
   return (
     <ItemRow

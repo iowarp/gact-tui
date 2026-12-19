@@ -98,6 +98,7 @@ export interface ExtensionLibraryYoursProps {
   onBackup: () => void;
   onLocalDetails: () => void;
   onExportMarketplace: () => void;
+  compact?: boolean;
 }
 
 export function ExtensionLibraryYours({
@@ -143,6 +144,7 @@ export function ExtensionLibraryYours({
   onBackup,
   onLocalDetails,
   onExportMarketplace,
+  compact = false,
 }: ExtensionLibraryYoursProps) {
   const operationalIds = useOperationalPluginIds(supported === true);
   const brandName = useSettingsBrandName();
@@ -156,6 +158,7 @@ export function ExtensionLibraryYours({
         entry.connector.state.status !== 'starting';
       return (
         <ExtensionRow
+          compact={compact}
           icon={<ConnectorLogo className="size-5 text-[9px]" connector={entry.connector} />}
           key={entry.key}
           meta={entry.meta}
@@ -192,6 +195,7 @@ export function ExtensionLibraryYours({
         unavailablePageByPlugin.get(plugin.id) ?? unavailablePageByPlugin.get(plugin.ref);
       return (
         <ExtensionRow
+          compact={compact}
           description={entry.description}
           icon={<PluginIcon kind={plugin.kind} />}
           key={entry.key}
@@ -259,6 +263,7 @@ export function ExtensionLibraryYours({
       };
       return (
         <ExtensionRow
+          compact={compact}
           icon={<SparklesIcon />}
           key={entry.key}
           meta={entry.meta}
@@ -287,6 +292,7 @@ export function ExtensionLibraryYours({
       return (
         <div key={entry.key}>
           <ExtensionRow
+            compact={compact}
             icon={<BoxIcon />}
             meta={entry.meta}
             name={marketplace.name}
@@ -344,6 +350,7 @@ export function ExtensionLibraryYours({
     const retry = entry.server && entry.status?.tone === 'error' ? entry.server : undefined;
     return (
       <ExtensionRow
+        compact={compact}
         icon={entry.remote ? <GlobeIcon /> : <PlugIcon />}
         key={entry.key}
         meta={entry.meta}
