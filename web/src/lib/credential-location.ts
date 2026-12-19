@@ -446,15 +446,15 @@ function swarmOffHover(swarm: CredentialSwarmInfo): string {
     case 'host_cloud_signin':
       return t`This uses the cloud sign-in on this computer, which ${agent} cannot copy.`;
     case 'github_app_rotation':
-      return t`GitHub ends this sign-in everywhere each time it renews. Connect GitHub with the GitHub CLI to use it in a swarm.`;
+      return t`This sign-in ends everywhere each time it renews and must be renewed from this computer.`;
     case 'local_only':
       return t`This belongs to one server or app and stays on this computer.`;
     case 'policy_disabled':
       return t`Your organization's policy turns off sharing credentials with other machines.`;
     case 'user_disabled':
-      return t`Turned off for swarms. Turn this on to let ${agent} copy this sign-in to other machines.`;
+      return t`Turned off for other machines. Turn this on to let ${agent} copy this sign-in to other machines.`;
     case 'not_signed_in':
-      return t`Sign in first to use this in a swarm.`;
+      return t`Sign in first to use this on other machines.`;
     default: {
       const trimmed = swarm.reason.trim();
       if (trimmed && /\s/.test(trimmed)) return trimmed;
@@ -564,7 +564,7 @@ export function swarmPhrase(
     }
     case 'off':
       return {
-        line: t`Not used in swarms`,
+        line: t`Not used on other machines`,
         hover: swarmOffHover(swarm),
         tone: 'idle',
       };

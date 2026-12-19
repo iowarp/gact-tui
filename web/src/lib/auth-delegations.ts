@@ -266,6 +266,53 @@ export function formatDelegationStatus(
   }
 }
 
+const RENEWAL_UNREACHABLE_ERROR_CODES = new Set([
+  'renewal_push_unreachable',
+  'unreachable',
+  'timeout',
+  'ssh_failed',
+  'site_unreachable',
+]);
+
+/** Plain-words note describing why a delegation needs attention or failed renewal. */
+export function formatDelegationNote(
+  delegation: Delegation,
+  machineName: string,
+): string | undefined {
+  const attentionId = delegation.attention_provider?.trim();
+  let provider: string | undefined;
+  if (attentionId) {
+    const matched = delegation.providers.find(
+      (item) => item.provider.toLowerCase() === attentionId.toLowerCase(),
+    );
+    provider = matched
+      ? formatDelegationProviderName(matched.provider, matched.provider_title)
+      : formatDelegationProviderName(attentionId);
+  }
+
+  const errorCode = delegation.last_error_code?.trim().toLowerCase();
+  if (
+    delegation.state === 'needs_home' &&
+    errorCode &&
+    RENEWAL_UNREACHABLE_ERROR_CODES.has(errorCode)
+  ) {
+    return provider
+      ? t`Could not reach ${ph({ machine: machineName })} to send the renewed ${ph({ provider })} sign-in.`
+      : t`Could not reach ${ph({ machine: machineName })} to send the renewed sign-in.`;
+  }
+
+  if (delegation.state === 'taking_back') {
+    return t`${agent} stopped renewing sign-ins for ${ph({ machine: machineName })} and will remove the saved copy next time that machine is reachable.`;
+  }
+
+  const trimmedError = delegation.last_error.trim();
+  if (trimmedError && /\s/.test(trimmedError)) {
+    return trimmedError;
+  }
+
+  return undefined;
+}
+
 /** Plain-words toast copy after recalling a delegation. */
 export function formatRecallOutcome(
   result: RecallAuthDelegationResponse,
@@ -302,13 +349,13 @@ export function formatExcludedProviderReason(excluded: ExcludedProviderPlan): st
     case 'policy_disabled':
       return t`Your organization's policy turns off sharing credentials with other machines.`;
     case 'user_disabled':
-      return t`Turned off for swarms in your settings.`;
+      return t`Turned off for other machines in your settings.`;
     case 'claude_terms':
       return t`Anthropic's terms do not allow copying this sign-in to other machines. Turn this on only if your agreement allows it.`;
     case 'host_cloud_signin':
       return t`This uses the cloud sign-in on this computer, which ${agent} cannot copy.`;
     case 'github_app_rotation':
-      return t`GitHub ends this sign-in everywhere each time it renews. Connect GitHub with the GitHub CLI to use it in a swarm.`;
+      return t`This sign-in ends everywhere each time it renews and must be renewed from this computer.`;
     case 'local_only':
       return t`This belongs to one server or app and stays on this computer.`;
     default: {

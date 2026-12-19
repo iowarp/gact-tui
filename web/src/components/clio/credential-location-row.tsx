@@ -111,7 +111,7 @@ export interface CredentialLocationRowProps {
   providerId?: string;
   /** Plain-words provider display name used in swarm hover copy and toggle label. */
   providerName?: string;
-  /** Render the second compact "In a swarm" row when swarm metadata is present. Defaults to true. */
+  /** Render the second compact "On other machines" row when swarm metadata is present. Defaults to true. */
   showSwarm?: boolean;
   className?: string;
 }
@@ -176,7 +176,7 @@ export function CredentialLocationRow({
       toast.error(
         error instanceof Error && error.message.trim()
           ? error.message.trim()
-          : t`Could not update swarm sharing for this sign-in.`,
+          : t`Could not update sharing for this sign-in.`,
       );
     },
   });
@@ -201,8 +201,8 @@ export function CredentialLocationRow({
   const swarmCopy = swarmInfo ? swarmPhrase(swarmInfo, { providerName }) : undefined;
   const canToggleSwarm = Boolean(providerId && swarmInfo?.can_toggle);
   const swarmToggleLabel = providerName
-    ? t`Use ${ph({ provider: providerName })} in a swarm`
-    : t`Use this sign-in in a swarm`;
+    ? t`Use ${ph({ provider: providerName })} on other machines`
+    : t`Use this sign-in on other machines`;
 
   return (
     <div
@@ -260,13 +260,13 @@ export function CredentialLocationRow({
           className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs"
         >
           <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="text-muted-foreground">{t`In a swarm`}</span>
+            <span className="text-muted-foreground">{t`On other machines`}</span>
             <StatusIndicator
               className="whitespace-normal [&>span:last-child]:overflow-visible [&>span:last-child]:whitespace-normal"
               tone={swarmCopy.tone}
               label={swarmCopy.line}
             />
-            <InfoTip label={t`About using this in a swarm`}>
+            <InfoTip label={t`About using this on other machines`}>
               <p>{swarmCopy.hover}</p>
             </InfoTip>
           </div>
