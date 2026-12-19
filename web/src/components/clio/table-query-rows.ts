@@ -145,14 +145,14 @@ export interface StudySource {
   source: string;
 }
 
-const STUDY_URI = /^study:\/\/([A-Za-z0-9_-]+)\/(measurements|entries|records\/[A-Za-z0-9_.-]+)$/u;
+const STUDY_URI = /^study:\/\/([A-Za-z0-9_-]+)\/(measurements|entries|checks|records\/[A-Za-z0-9_.-]+)$/u;
 
 /**
  * A tabular `dataUri`: a registered artifact, a named artifact at its latest version or
  * a study source (clio-schemas `TABLE_DATA_URI_PATTERN`).
  */
 export const TABLE_DATA_URI =
-  /^(artifact:\/\/artifact_[A-Za-z0-9_-]+|artifact:\/\/[A-Za-z0-9_-]+\/[^@\s?#]+@latest|study:\/\/[A-Za-z0-9_-]+\/(measurements|entries|records\/[A-Za-z0-9_.-]+))$/u;
+  /^(artifact:\/\/artifact_[A-Za-z0-9_-]+|artifact:\/\/[A-Za-z0-9_-]+\/[^@\s?#]+@latest|study:\/\/[A-Za-z0-9_-]+\/(measurements|entries|checks|records\/[A-Za-z0-9_.-]+))$/u;
 
 export function studySourceFromDataUri(uri: string | undefined): StudySource | undefined {
   const match = uri ? STUDY_URI.exec(uri) : null;

@@ -115,6 +115,140 @@ export type Options = string[];
  */
 export type Step = number | null;
 /**
+ * @minItems 1
+ */
+export type Actions = [string, ...string[]];
+/**
+ * Accountable principal (for example person:<seat_id> or org:<id>/project:<id>).
+ */
+export type Accountable = string;
+/**
+ * Optional human approver identifier for remote or org grants.
+ */
+export type ApprovedBy = string | null;
+/**
+ * Ordered Ed25519-chained blocks starting at block 0.
+ *
+ * @minItems 1
+ */
+export type Blocks = [GrantBlock, ...GrantBlock[]];
+/**
+ * Zero-based index in the chain (0 is signed by the Issuer root key).
+ */
+export type BlockIndex = number;
+/**
+ * Optional hard spending cap in micro-USD (1 USD = 1_000_000).
+ */
+export type MaxCostMicroUsd = number | null;
+/**
+ * Optional hard request count ceiling on this grant.
+ */
+export type MaxRequests = number | null;
+/**
+ * Optional hard model token ceiling across requests on this grant.
+ */
+export type MaxTokens = number | null;
+/**
+ * Monotonic checkpoint/restart epoch (>= previous block).
+ */
+export type Epoch = number;
+/**
+ * Exclusive upper bound of the holder-slot slice (strictly greater than start).
+ */
+export type End = number;
+/**
+ * Inclusive lower bound of the holder-slot slice.
+ */
+export type Start = number;
+/**
+ * Active execution budget in seconds, independent of batch queue wait.
+ */
+export type ActiveComputeCapS = number;
+/**
+ * ISO-8601 UTC wall-clock expiration timestamp for this grant.
+ */
+export type CalendarExpiresAt = string;
+/**
+ * Remaining offline attenuations permitted after this block (0 = leaf).
+ */
+export type MaxDelegationDepth = number;
+/**
+ * Base64url Ed25519 raw 32-byte public key authorized to sign the next block or PoP.
+ */
+export type NextPublicKeyB64 = string;
+/**
+ * Authorized resource/action set at this block (subset of previous block).
+ *
+ * @minItems 1
+ */
+export type Permissions = [GrantPermission, ...GrantPermission[]];
+/**
+ * Allowed action verbs on the resource (for example contents:read, read, complete).
+ *
+ * @minItems 1
+ */
+export type Actions1 = [string, ...string[]];
+/**
+ * Typed resource pattern, e.g. github:repo/org/repo, globus:collection/<uuid>/path/*, or model:reasoning.
+ */
+export type Resource = string;
+/**
+ * Base64url Ed25519 signature over the canonical block payload.
+ */
+export type SignatureB64 = string;
+/**
+ * Unique root grant ID inherited by every attenuated sub-grant.
+ */
+export type GrantId = string;
+/**
+ * ISO-8601 UTC timestamp when block 0 was signed.
+ */
+export type IssuedAt = string;
+/**
+ * Identifier of the Issuer that signed block 0.
+ */
+export type IssuerId = string;
+/**
+ * Base64url Ed25519 raw 32-byte public key of the signing Issuer.
+ */
+export type IssuerPublicKeyB64 = string;
+/**
+ * Grant wire schema identifier.
+ */
+export type SchemaVersion = 'clio.grant.v1';
+/**
+ * Target execution host or site identifier (local, ares, etc.).
+ */
+export type TargetSite = string;
+export type MinTtlS = number;
+/**
+ * Unique per-request nonce preventing replay.
+ */
+export type Nonce = string;
+/**
+ * Base64url Ed25519 signature by sk_leaf over the canonical request tuple.
+ */
+export type SignatureB641 = string;
+/**
+ * ISO-8601 UTC timestamp when the proof was signed.
+ */
+export type Timestamp1 = string;
+export type ProviderId = string | null;
+export type Resource1 = string;
+export type ResourceServer = string | null;
+export type Credential = string;
+export type CredentialType = 'bearer' | 'gateway_ticket' | 'grant_proof' | 'api_key';
+export type Endpoint = string;
+export type Epoch1 = number;
+export type ExpiresAt = string;
+export type GrantId1 = string;
+export type Mode =
+  | 'delegated_token'
+  | 'gateway_proxy'
+  | 'ephemeral_run_service'
+  | 'personal_single_holder';
+export type ProviderId1 = string;
+/**
  * Whether the SDK/test-only Python trace callback hook is allowed; always false when a managed policy is active.
  */
 export type AllowDevFactory = boolean;
@@ -229,12 +363,12 @@ export type Direction1 = 'forward' | 'reverse';
 export type DisplayScaling = 'max' | 'none';
 export type Metric = 'mean' | 'max';
 export type Name4 = string;
-export type SchemaVersion = 1;
+export type SchemaVersion1 = 1;
 export type Version4 = 1;
 export type WeightNormalization = 'sum' | 'none';
 export type Weighting = 'uniform' | 'exponential';
 export type ProfileRevision = string;
-export type SchemaVersion1 = 1;
+export type SchemaVersion2 = 1;
 /**
  * @minItems 1
  * @maxItems 32
@@ -246,11 +380,11 @@ export type ContentRevision = string;
 export type Field = 'text' | 'thought' | 'input' | 'result' | 'content';
 export type MessageId = string;
 export type PartId = string;
-export type SchemaVersion2 = 1;
+export type SchemaVersion3 = 1;
 export type Selection = TextSelection | WholeSelection | ImageSelection | StructuredSelection;
-export type End = number;
+export type End1 = number;
 export type Kind1 = 'text';
-export type Start = number;
+export type Start1 = number;
 export type Kind2 = 'whole';
 export type Height = number;
 export type Kind3 = 'image_region';
@@ -358,6 +492,7 @@ export type Backend =
   | 'memory'
   | 'environment'
   | 'external_cli'
+  | 'remote_broker'
   | 'policy_blocked';
 /**
  * Optional plain-language detail or remediation note (never a secret value).
@@ -383,7 +518,7 @@ export type Id = string;
 export type Label1 = string;
 export type LocalPath = string | null;
 export type Materialization = 'not_materialized' | 'transferring' | 'ready' | 'stale' | 'failed';
-export type Mode = 'read_only' | 'working_copy' | 'write_enabled';
+export type Mode1 = 'read_only' | 'working_copy' | 'write_enabled';
 export type OperationId = string | null;
 export type ClioId = string;
 export type HostId = string;
@@ -398,7 +533,7 @@ export type Provider1 =
   | 's3';
 export type Revision1 = string | null;
 export type Root = string;
-export type SchemaVersion3 = 1;
+export type SchemaVersion4 = 1;
 export type SourceKind = 'files' | 'knowledge';
 export type WorkspaceId1 = string | null;
 export type Arch = string;
@@ -410,7 +545,7 @@ export type ModelId = string;
 export type ModelSource = string;
 export type ModelVariant = string;
 export type Os = string;
-export type ProviderId = string;
+export type ProviderId2 = string;
 export type PythonVersion = string;
 export type SandboxMechanism = string;
 export type SandboxReason = string;
@@ -461,7 +596,7 @@ export type OrgUnit1 = string;
 /**
  * Optional model provider identifier associated with the failure.
  */
-export type ProviderId1 = string;
+export type ProviderId3 = string;
 /**
  * Local session ID for one-click jump in This CLIO scope; always null in Organization scope.
  */
@@ -526,6 +661,29 @@ export type SpoolQueuedBytes = number;
  * Turns reported by this seat in the active time window.
  */
 export type TurnsInWindow = number;
+export type GrantId2 = string;
+export type Kind5 = 'grant_revoked';
+export type Reason = string;
+export type RevokedAt = string;
+export type TargetSite1 = string;
+export type Accountable1 = string;
+export type ApprovedBy1 = string | null;
+export type Epoch2 = number;
+export type GrantId3 = string;
+export type IssuedAt1 = string;
+export type IssuerLocation = 'in_process_local' | 'laptop_relay' | 'org_hub';
+export type LastUsedAt = string | null;
+export type MaxDelegationDepth1 = number;
+/**
+ * @minItems 1
+ */
+export type Permissions1 = [GrantPermission, ...GrantPermission[]];
+export type Providers = string[];
+export type RequestsUsed = number;
+export type RevocationReason = string;
+export type RevokedAt1 = string | null;
+export type Status = 'pending' | 'active' | 'revoked' | 'expired';
+export type TargetSite2 = string;
 export type Captures = string;
 export type Models = string;
 export type Root1 = string;
@@ -535,11 +693,81 @@ export type Cmd = string;
 export type ScriptArtifactId = string;
 export type ScriptHash = string;
 export type Tool = string;
+export type Accountable2 = string;
+export type ApprovedBy2 = string | null;
+export type Epoch3 = number;
+export type GrantId4 = string | null;
+export type LeafPublicKeyB64 = string;
+export type MaxDelegationDepth2 = number;
+/**
+ * @minItems 1
+ */
+export type Permissions2 = [GrantPermission, ...GrantPermission[]];
+export type TargetSite3 = string;
+export type IssuerLocation1 = 'in_process_local' | 'laptop_relay' | 'org_hub';
+/**
+ * Deterministic machine-readable failure code.
+ */
+export type Code2 =
+  | 'grant_invalid_signature'
+  | 'grant_malformed'
+  | 'grant_attenuation_violation'
+  | 'grant_revoked'
+  | 'grant_expired'
+  | 'grant_budget_exhausted'
+  | 'grant_epoch_superseded'
+  | 'grant_depth_exceeded'
+  | 'grant_permission_denied'
+  | 'grant_slot_violation'
+  | 'grant_not_found'
+  | 'grant_pending_approval'
+  | 'issuer_placement_unavailable'
+  | 'issuer_policy_denied'
+  | 'provider_not_supported'
+  | 'provider_disallowed'
+  | 'provider_holder_limit_exceeded'
+  | 'provider_credential_unavailable'
+  | 'vault_locked'
+  | 'vault_policy_blocked'
+  | 'upstream_mint_failed'
+  | 'transport_unavailable';
+/**
+ * Human-readable diagnostic explanation.
+ */
+export type Message2 = string;
+/**
+ * True only when retrying the same request without changing the grant may succeed.
+ */
+export type Retryable = boolean;
+/**
+ * Opaque request ID echoed verbatim in responses; empty for push frames.
+ */
+export type CorrelationId = string;
+/**
+ * Frame direction/kind: request, response, or push.
+ */
+export type FrameType = 'request' | 'response' | 'push';
+/**
+ * Issuer RPC method name on request and response frames.
+ */
+export type Method = ('issue' | 'acquire_credential' | 'revoke') | null;
+/**
+ * True on successful responses and non-error frames; False on error responses.
+ */
+export type Ok = boolean;
+/**
+ * Asynchronous notification kind on push frames.
+ */
+export type PushKind = 'grant_revoked' | null;
+/**
+ * Issuer wire envelope version.
+ */
+export type SchemaVersion5 = 'clio.issuer.v1';
 export type Candidates = string[];
-export type Kind5 = 'link' | 'embed';
+export type Kind6 = 'link' | 'embed';
 export type Selector = string;
 export type Source2 = string;
-export type Status = 'resolved' | 'unresolved' | 'ambiguous' | 'external';
+export type Status1 = 'resolved' | 'unresolved' | 'ambiguous' | 'external';
 export type Target = string;
 /**
  * @maxItems 20000
@@ -547,10 +775,10 @@ export type Target = string;
 export type Links = KnowledgeLink[];
 export type NextOffset = number | null;
 export type Aliases1 = string[];
-export type Blocks = string[];
+export type Blocks1 = string[];
 export type Excerpt = string;
 export type Headings = string[];
-export type Kind6 = 'note' | 'attachment';
+export type Kind7 = 'note' | 'attachment';
 export type Path4 = string;
 export type Revision2 = string;
 export type Tags = string[];
@@ -646,7 +874,7 @@ export type ToolId = string;
 export type Type2 = 'tool';
 export type AgentId3 = string | null;
 export type Channel3 = string | null;
-export type Detail2 = string | null;
+export type Detail3 = string | null;
 export type Id4 = string;
 export type Sequence3 = number | null;
 export type StreamSource3 = string | null;
@@ -674,20 +902,20 @@ export type Sequence6 = number | null;
 export type StreamSource6 = string | null;
 export type Type6 = 'artifact';
 export type HandleId = string | null;
-export type Kind7 = string;
-export type Reason = string | null;
+export type Kind8 = string;
+export type Reason1 = string | null;
 export type Enabled = boolean;
 export type Id8 = string;
 export type Label2 = string;
-export type Actions = ActionCardAction[];
+export type Actions2 = ActionCardAction[];
 export type AgentId7 = string | null;
 export type Channel7 = string | null;
-export type Detail3 = string | null;
+export type Detail4 = string | null;
 export type Id9 = string;
 export type Sequence7 = number | null;
 export type Severity = string | null;
 export type Source4 = string | null;
-export type Status1 = string | null;
+export type Status2 = string | null;
 export type StreamSource7 = string | null;
 export type Title3 = string;
 export type Type7 = 'action_card';
@@ -716,16 +944,16 @@ export type Type10 = 'diff';
 export type UnifiedDiff = string;
 export type AgentId11 = string | null;
 export type Channel11 = string | null;
-export type Code2 = string;
+export type Code3 = string;
 export type Id13 = string;
-export type Message2 = string;
+export type Message3 = string;
 export type Recoverable = boolean;
 export type Sequence11 = number | null;
 export type StreamSource11 = string | null;
 export type Type11 = 'error';
 export type AgentId12 = string | null;
 export type Channel12 = string | null;
-export type Detail4 = string | null;
+export type Detail5 = string | null;
 export type Id14 = string;
 export type Label4 = string;
 export type Sequence12 = number | null;
@@ -762,7 +990,7 @@ export type Type13 = 'injection';
 export type VariantsId = string | null;
 export type AgentId14 = string | null;
 export type Channel14 = string | null;
-export type Code3 = string | null;
+export type Code4 = string | null;
 export type CompactionId1 = string | null;
 export type Id16 = string;
 /**
@@ -788,7 +1016,7 @@ export type EvidenceSource = string | null;
 /**
  * Why this representation was chosen, for display.
  */
-export type Reason1 = string | null;
+export type Reason2 = string | null;
 export type Representation =
   | 'native'
   | 'bounded_tools'
@@ -1011,7 +1239,7 @@ export type Total2 = number | null;
  * @minItems 1
  */
 export type Evidence10 = [TagEvidence, ...TagEvidence[]];
-export type Kind8 = 'usd' | 'variable' | 'subscription';
+export type Kind9 = 'usd' | 'variable' | 'subscription';
 /**
  * USD per 1M tokens for kind `usd`; null for `variable` and `subscription`.
  */
@@ -1103,7 +1331,7 @@ export type OutputTokens = number;
 /**
  * Allow-listed model provider identifier.
  */
-export type ProviderId2 = string;
+export type ProviderId4 = string;
 /**
  * Total reasoning tokens for this row.
  */
@@ -1119,7 +1347,7 @@ export type EnrollmentUrl = string;
 /**
  * ISO-8601 UTC timestamp when this policy envelope was compiled or issued.
  */
-export type IssuedAt = string;
+export type IssuedAt2 = string;
 /**
  * When true, session and artifact exports offer an AI and provenance disclosure block.
  */
@@ -1155,7 +1383,7 @@ export type ProfileId = string;
 /**
  * Human-readable reason shown in the UI when a setting is locked by this policy.
  */
-export type Reason2 = string;
+export type Reason3 = string;
 /**
  * Deterministic percentage of seats assigned to the canary ring.
  */
@@ -1185,13 +1413,25 @@ export type SandboxRequired = boolean;
  */
 export type AllowEnvCredentialSeeding = boolean;
 /**
+ * When true, credentials may be forwarded to remote agents over a Grant Issuer (such as laptop_relay over clio-relay). When false, forwarding fails closed.
+ */
+export type AllowRemoteGrantForwarding = boolean;
+/**
+ * Permitted Grant Issuer locations enforced at placement and issuance time.
+ */
+export type AllowedIssuerLocations = ('in_process_local' | 'laptop_relay' | 'org_hub')[];
+/**
  * When true, unencrypted owner-only file fallback is forbidden (compiles to at least encrypted_or_os).
  */
 export type ForbidPlaintextFileFallback = boolean;
 /**
+ * Optional hard ceiling in seconds on remote grant calendar lifetime (None leaves lifetime governed by provider and request bounds).
+ */
+export type MaxRemoteGrantTtlS = number | null;
+/**
  * Allowed secret storage mode: os_preferred (OS store with headless file fallback), encrypted_or_os (OS store or passphrase-encrypted vault only), or os_required (verified OS store required; fails closed otherwise).
  */
-export type Mode1 = 'os_preferred' | 'encrypted_or_os' | 'os_required';
+export type Mode2 = 'os_preferred' | 'encrypted_or_os' | 'os_required';
 /**
  * When true, sign-out attempts upstream token revocation before purging local state.
  */
@@ -1296,9 +1536,57 @@ export type EdgeRole = 'used' | 'generated';
 export type Sha2563 = string | null;
 export type Version6 = number | null;
 /**
+ * Issuer locations permitted for this provider (empty means banned everywhere).
+ */
+export type AllowedIssuerLocations1 = ('in_process_local' | 'laptop_relay' | 'org_hub')[];
+/**
+ * Default minted credential lifetime in seconds.
+ */
+export type DefaultTtlS = number;
+/**
+ * Plain-language explanation surfaced at plan time when this provider is disallowed.
+ */
+export type DisallowReason = string;
+/**
+ * Human-readable provider name.
+ */
+export type DisplayName = string;
+/**
+ * Optional maximum concurrent holder slots permitted (None = unbounded by provider).
+ */
+export type MaxHolders = number | null;
+/**
+ * Maximum minted credential lifetime in seconds.
+ */
+export type MaxTtlS = number;
+/**
+ * Whether upstream token mints are coalesced per (grant_id, resource, scope).
+ */
+export type MintCoalescing = 'none' | 'per_grant_scope';
+/**
+ * Auth fulfillment mode: delegated_token, gateway_proxy, ephemeral_run_service, or personal_single_holder.
+ */
+export type Mode3 =
+  | 'delegated_token'
+  | 'gateway_proxy'
+  | 'ephemeral_run_service'
+  | 'personal_single_holder';
+/**
+ * Canonical provider identifier in the catalog.
+ */
+export type ProviderId5 = string;
+/**
+ * Typed resource prefixes mapped to this provider (for example globus:, github:).
+ */
+export type ResourcePrefixes = string[];
+/**
+ * Prefix in SecretStore where root credentials for this provider reside.
+ */
+export type SecretStorePrefix = string;
+/**
  * Optional non-secret diagnostic note explaining a partial or offline outcome.
  */
-export type Detail5 = string;
+export type Detail6 = string;
 /**
  * True once local secret chunks, metadata, and materialized grant files are removed.
  */
@@ -1314,11 +1602,19 @@ export type Provider2 = string;
 /**
  * Upstream revocation outcome: revoked, local_purged_public_client, or network_failed_local_purged.
  */
-export type Status2 = 'revoked' | 'local_purged_public_client' | 'network_failed_local_purged';
+export type Status3 = 'revoked' | 'local_purged_public_client' | 'network_failed_local_purged';
 /**
  * Count of upstream tokens revoked (including Globus child collection tokens).
  */
 export type TokensRevoked = number;
+export type GrantId5 = string;
+export type Reason4 = string;
+export type RevokeUpstream = boolean;
+export type Detail7 = string;
+export type GrantId6 = string;
+export type Revoked = boolean;
+export type RevokedAt2 = string;
+export type UpstreamRevoked = number;
 /**
  * Active secret storage backend, or policy_blocked when fail-closed.
  */
@@ -1329,6 +1625,7 @@ export type ActiveBackend =
   | 'memory'
   | 'environment'
   | 'external_cli'
+  | 'remote_broker'
   | 'policy_blocked';
 /**
  * Deterministic CLIO home isolation scope (default or home-<12hex>).
@@ -1637,6 +1934,8 @@ export interface ClioSchemaRegistry {
   A2UIClientMessage?: A2UIClientMessage;
   A2UIServerMessage?: A2UIServerMessage;
   AcceptedParameter?: AcceptedParameter;
+  AcquireCredentialRequest?: AcquireCredentialRequest;
+  AcquireCredentialResponse?: AcquireCredentialResponse;
   AgenticProvenancePolicy?: AgenticProvenancePolicy;
   ArtifactProvenancePolicy?: ArtifactProvenancePolicy;
   ArtifactRecord?: ArtifactRecord;
@@ -1652,9 +1951,16 @@ export interface ClioSchemaRegistry {
   EnvironmentRecord?: EnvironmentRecord;
   FailureHotspotRow?: FailureHotspotRow;
   FleetClientRow?: FleetClientRow;
+  Grant?: Grant;
+  GrantRevokedPush?: GrantRevokedPush;
+  GrantSummary?: GrantSummary;
   HostStorageLocations?: HostStorageLocations;
   IdentityEvidence?: IdentityEvidence;
   Instrument?: Instrument;
+  IssueGrantRequest?: IssueGrantRequest;
+  IssueGrantResponse?: IssueGrantResponse;
+  IssuerError?: IssuerError;
+  IssuerWireFrame?: IssuerWireFrame;
   KnowledgeGraphSnapshot?: KnowledgeGraphSnapshot;
   KnowledgeLink?: KnowledgeLink;
   KnowledgeNote?: KnowledgeNote;
@@ -1666,7 +1972,10 @@ export interface ClioSchemaRegistry {
   PolicyEnvelope?: PolicyEnvelope;
   PolicyProfile?: PolicyProfile;
   ProvEdge?: ProvEdge;
+  ProviderAuthSpec?: ProviderAuthSpec;
   RevocationOutcome?: RevocationOutcome;
+  RevokeGrantRequest?: RevokeGrantRequest;
+  RevokeGrantResponse?: RevokeGrantResponse;
   SecretStoragePolicy?: SecretStoragePolicy;
   SecretStorePosture?: SecretStorePosture;
   TelemetryPolicy?: TelemetryPolicy;
@@ -1876,6 +2185,100 @@ export interface TagEvidence {
   source: Source;
 }
 /**
+ * Wire payload for Issuer ``acquire_credential`` requests.
+ */
+export interface AcquireCredentialRequest {
+  actions: Actions;
+  grant: Grant;
+  min_ttl_s?: MinTtlS;
+  proof: GrantProofOfPossession;
+  provider_id?: ProviderId;
+  resource: Resource1;
+  resource_server?: ResourceServer;
+}
+/**
+ * Signed capability chain authorizing short-lived credential acquisition.
+ */
+export interface Grant {
+  accountable: Accountable;
+  approved_by?: ApprovedBy;
+  blocks: Blocks;
+  grant_id: GrantId;
+  issued_at: IssuedAt;
+  issuer_id: IssuerId;
+  issuer_public_key_b64: IssuerPublicKeyB64;
+  schema_version?: SchemaVersion;
+  target_site?: TargetSite;
+}
+/**
+ * One Ed25519-signed attenuation block in a chained Grant.
+ */
+export interface GrantBlock {
+  block_index: BlockIndex;
+  budget?: GrantBudget;
+  epoch?: Epoch;
+  holder_slots: SlotRange;
+  lifetime: GrantLifetime;
+  max_delegation_depth?: MaxDelegationDepth;
+  next_public_key_b64: NextPublicKeyB64;
+  permissions: Permissions;
+  signature_b64: SignatureB64;
+}
+/**
+ * Optional hard resource ceilings attenuated monotonically down a Grant chain.
+ */
+export interface GrantBudget {
+  max_cost_micro_usd?: MaxCostMicroUsd;
+  max_requests?: MaxRequests;
+  max_tokens?: MaxTokens;
+}
+/**
+ * Half-open integer holder-slot interval ``[start, end)`` for offline splitting.
+ */
+export interface SlotRange {
+  end?: End;
+  start?: Start;
+}
+/**
+ * Run compute cap kept separate from wall-clock deadline for queue slack.
+ */
+export interface GrantLifetime {
+  active_compute_cap_s: ActiveComputeCapS;
+  calendar_expires_at: CalendarExpiresAt;
+}
+/**
+ * One typed resource pattern and allowed action set authorized by a Grant.
+ */
+export interface GrantPermission {
+  actions: Actions1;
+  resource: Resource;
+}
+/**
+ * Short-lived Ed25519 proof signed by the leaf holder key ``sk_leaf``.
+ */
+export interface GrantProofOfPossession {
+  nonce: Nonce;
+  signature_b64: SignatureB641;
+  timestamp: Timestamp1;
+}
+/**
+ * Wire payload for Issuer ``acquire_credential`` responses.
+ */
+export interface AcquireCredentialResponse {
+  credential?: Credential;
+  credential_type?: CredentialType;
+  endpoint?: Endpoint;
+  epoch?: Epoch1;
+  expires_at: ExpiresAt;
+  grant_id: GrantId1;
+  headers?: Headers;
+  mode: Mode;
+  provider_id: ProviderId1;
+}
+export interface Headers {
+  [k: string]: string | undefined;
+}
+/**
  * Exclusive execution provenance store selection and remote privacy cap.
  */
 export interface AgenticProvenancePolicy {
@@ -1972,7 +2375,7 @@ export interface AttentionEvidenceInspection {
   lm_call_id: LmCallId;
   profile: AttentionProfile;
   profile_revision: ProfileRevision;
-  schema_version: SchemaVersion1;
+  schema_version: SchemaVersion2;
   selections: Selections;
 }
 /**
@@ -1986,7 +2389,7 @@ export interface AttentionProfile {
   display_scaling?: DisplayScaling;
   metric?: Metric;
   name?: Name4;
-  schema_version?: SchemaVersion;
+  schema_version?: SchemaVersion1;
   version?: Version4;
   weight_normalization?: WeightNormalization;
   weighting?: Weighting;
@@ -2001,7 +2404,7 @@ export interface ContentSelection {
   field?: Field;
   message_id: MessageId;
   part_id: PartId;
-  schema_version?: SchemaVersion2;
+  schema_version?: SchemaVersion3;
   selection: Selection;
   session_id: SessionId;
   surface?: SurfaceSelectionIdentity | null;
@@ -2010,9 +2413,9 @@ export interface ContentSelection {
  * Character offsets within an identified content part, using Unicode code points.
  */
 export interface TextSelection {
-  end: End;
+  end: End1;
   kind?: Kind1;
-  start: Start;
+  start: Start1;
 }
 /**
  * The whole identified block or artifact.
@@ -2152,13 +2555,13 @@ export interface ConnectedSource {
   label: Label1;
   local_path?: LocalPath;
   materialization?: Materialization;
-  mode?: Mode;
+  mode?: Mode1;
   operation_id?: OperationId;
   owner: ResourceOwner;
   provider: Provider1;
   revision?: Revision1;
   root: Root;
-  schema_version?: SchemaVersion3;
+  schema_version?: SchemaVersion4;
   source_kind?: SourceKind;
   workspace_id?: WorkspaceId1;
 }
@@ -2216,7 +2619,7 @@ export interface EnvironmentRecord {
   model_source?: ModelSource;
   model_variant?: ModelVariant;
   os?: Os;
-  provider_id?: ProviderId;
+  provider_id?: ProviderId2;
   python_version?: PythonVersion;
   sandbox_mechanism?: SandboxMechanism;
   sandbox_reason?: SandboxReason;
@@ -2236,7 +2639,7 @@ export interface FailureHotspotRow {
   occurrences?: Occurrences;
   operation_name?: OperationName;
   org_unit?: OrgUnit1;
-  provider_id?: ProviderId1;
+  provider_id?: ProviderId3;
   sample_session_id?: SampleSessionId;
 }
 /**
@@ -2258,6 +2661,39 @@ export interface FleetClientRow {
   seat_id: SeatId;
   spool_queued_bytes?: SpoolQueuedBytes;
   turns_in_window?: TurnsInWindow;
+}
+/**
+ * Asynchronous revocation notification pushed from Issuer to remote brokers.
+ */
+export interface GrantRevokedPush {
+  grant_id: GrantId2;
+  kind?: Kind5;
+  reason?: Reason;
+  revoked_at: RevokedAt;
+  target_site?: TargetSite1;
+}
+/**
+ * Non-secret grant metadata returned by management and UI listing endpoints.
+ */
+export interface GrantSummary {
+  accountable: Accountable1;
+  approved_by?: ApprovedBy1;
+  budget?: GrantBudget;
+  epoch?: Epoch2;
+  grant_id: GrantId3;
+  holder_slots: SlotRange;
+  issued_at: IssuedAt1;
+  issuer_location: IssuerLocation;
+  last_used_at?: LastUsedAt;
+  lifetime: GrantLifetime;
+  max_delegation_depth?: MaxDelegationDepth1;
+  permissions: Permissions1;
+  providers?: Providers;
+  requests_used?: RequestsUsed;
+  revocation_reason?: RevocationReason;
+  revoked_at?: RevokedAt1;
+  status: Status;
+  target_site: TargetSite2;
 }
 /**
  * Persistent paths on one host; empty overrides inherit the root's subfolders.
@@ -2283,6 +2719,67 @@ export interface Args {
   [k: string]: unknown | undefined;
 }
 /**
+ * Wire payload for Issuer ``issue`` requests.
+ */
+export interface IssueGrantRequest {
+  accountable: Accountable2;
+  approved_by?: ApprovedBy2;
+  budget?: GrantBudget;
+  epoch?: Epoch3;
+  grant_id?: GrantId4;
+  holder_slots?: SlotRange;
+  leaf_public_key_b64: LeafPublicKeyB64;
+  lifetime: GrantLifetime;
+  max_delegation_depth?: MaxDelegationDepth2;
+  permissions: Permissions2;
+  target_site?: TargetSite3;
+}
+/**
+ * Wire payload for Issuer ``issue`` responses.
+ */
+export interface IssueGrantResponse {
+  grant: Grant;
+  issuer_location: IssuerLocation1;
+  summary: GrantSummary;
+}
+/**
+ * Typed, non-secret Issuer failure payload (no silent fallback).
+ */
+export interface IssuerError {
+  code: Code2;
+  detail?: Detail2;
+  message: Message2;
+  retryable?: Retryable;
+}
+/**
+ * Optional non-secret structured fields (for example provider_id, grant_id).
+ */
+export interface Detail2 {
+  [k: string]: string | undefined;
+}
+/**
+ * Transport-agnostic envelope forwarded verbatim by clio-relay and remote 0600 sockets.
+ */
+export interface IssuerWireFrame {
+  correlation_id?: CorrelationId;
+  /**
+   * Populated with a typed IssuerError when frame_type is response and ok is False.
+   */
+  error?: IssuerError | null;
+  frame_type: FrameType;
+  method?: Method;
+  ok?: Ok;
+  payload?: Payload;
+  push_kind?: PushKind;
+  schema_version?: SchemaVersion5;
+}
+/**
+ * Serialized method request/response or push payload (opaque to relay forwarders).
+ */
+export interface Payload {
+  [k: string]: unknown | undefined;
+}
+/**
  * A whole-source topology overview, independent of paginated file/search reads.
  */
 export interface KnowledgeGraphSnapshot {
@@ -2303,10 +2800,10 @@ export interface KnowledgeGraphSnapshot {
  */
 export interface KnowledgeLink {
   candidates?: Candidates;
-  kind?: Kind5;
+  kind?: Kind6;
   selector?: Selector;
   source: Source2;
-  status?: Status;
+  status?: Status1;
   target: Target;
 }
 /**
@@ -2314,10 +2811,10 @@ export interface KnowledgeLink {
  */
 export interface KnowledgeNote {
   aliases?: Aliases1;
-  blocks?: Blocks;
+  blocks?: Blocks1;
   excerpt?: Excerpt;
   headings?: Headings;
-  kind?: Kind6;
+  kind?: Kind7;
   path: Path4;
   revision: Revision2;
   tags?: Tags;
@@ -2390,7 +2887,7 @@ export interface ToolMessageBlock {
 export interface PlanMessageBlock {
   agent_id?: AgentId3;
   channel?: Channel3;
-  detail?: Detail2;
+  detail?: Detail3;
   id: Id4;
   sequence?: Sequence3;
   stream_source?: StreamSource3;
@@ -2437,15 +2934,15 @@ export interface ArtifactMessageBlock {
  * Interactive action-card block.
  */
 export interface ActionCardMessageBlock {
-  actions: Actions;
+  actions: Actions2;
   agent_id?: AgentId7;
   channel?: Channel7;
-  detail?: Detail3;
+  detail?: Detail4;
   id: Id9;
   sequence?: Sequence7;
   severity?: Severity;
   source?: Source4;
-  status?: Status1;
+  status?: Status2;
   stream_source?: StreamSource7;
   title: Title3;
   type: Type7;
@@ -2464,8 +2961,8 @@ export interface ActionCardAction {
  */
 export interface ActionCardBehavior {
   handle_id?: HandleId;
-  kind: Kind7;
-  reason?: Reason;
+  kind: Kind8;
+  reason?: Reason1;
   [k: string]: unknown | undefined;
 }
 /**
@@ -2512,9 +3009,9 @@ export interface DiffMessageBlock {
 export interface ErrorMessageBlock {
   agent_id?: AgentId11;
   channel?: Channel11;
-  code: Code2;
+  code: Code3;
   id: Id13;
-  message: Message2;
+  message: Message3;
   recoverable: Recoverable;
   sequence?: Sequence11;
   stream_source?: StreamSource11;
@@ -2526,7 +3023,7 @@ export interface ErrorMessageBlock {
 export interface RoutingMessageBlock {
   agent_id?: AgentId12;
   channel?: Channel12;
-  detail?: Detail4;
+  detail?: Detail5;
   id: Id14;
   label: Label4;
   sequence?: Sequence12;
@@ -2579,7 +3076,7 @@ export interface InjectionMetadata {
 export interface NoticeMessageBlock {
   agent_id?: AgentId14;
   channel?: Channel14;
-  code?: Code3;
+  code?: Code4;
   compaction_id?: CompactionId1;
   id: Id16;
   metadata?: NoticeMetadata | null;
@@ -2619,7 +3116,7 @@ export interface ResourceMessageBlock {
  */
 export interface ResourceDelivery {
   evidence_source?: EvidenceSource;
-  reason?: Reason1;
+  reason?: Reason2;
   representation: Representation;
 }
 /**
@@ -2818,7 +3315,7 @@ export interface PricingValue {
  * One side (input or output) of a price, per 1M tokens.
  */
 export interface Price {
-  kind: Kind8;
+  kind: Kind9;
   per_1m: Per1M;
 }
 /**
@@ -2859,7 +3356,7 @@ export interface ModelUsageRow {
   model_id: ModelId2;
   org_unit?: OrgUnit3;
   output_tokens?: OutputTokens;
-  provider_id: ProviderId2;
+  provider_id: ProviderId4;
   reasoning_tokens?: ReasoningTokens;
   request_count?: RequestCount;
 }
@@ -2869,7 +3366,7 @@ export interface ModelUsageRow {
 export interface PolicyEnvelope {
   defaults?: Defaults;
   enrollment_url?: EnrollmentUrl;
-  issued_at?: IssuedAt;
+  issued_at?: IssuedAt2;
   lock_reasons?: LockReasons;
   locked?: Locked1;
   profile: PolicyProfile;
@@ -2908,7 +3405,7 @@ export interface PolicyProfile {
   organization?: Organization;
   profile_id: ProfileId;
   provenance?: ProvenancePolicy;
-  reason?: Reason2;
+  reason?: Reason3;
   rollout?: RolloutPolicy;
   schema_id?: SchemaId;
   security?: SecurityGovernancePolicy;
@@ -2971,8 +3468,11 @@ export interface SecurityGovernancePolicy {
  */
 export interface SecretStoragePolicy {
   allow_env_credential_seeding?: AllowEnvCredentialSeeding;
+  allow_remote_grant_forwarding?: AllowRemoteGrantForwarding;
+  allowed_issuer_locations?: AllowedIssuerLocations;
   forbid_plaintext_file_fallback?: ForbidPlaintextFileFallback;
-  mode?: Mode1;
+  max_remote_grant_ttl_s?: MaxRemoteGrantTtlS;
+  mode?: Mode2;
   require_revoke_on_signout?: RequireRevokeOnSignout;
 }
 /**
@@ -3031,15 +3531,49 @@ export interface ProvEdge {
   version?: Version6;
 }
 /**
+ * Declarative catalog entry governing how an Issuer serves one provider.
+ */
+export interface ProviderAuthSpec {
+  allowed_issuer_locations?: AllowedIssuerLocations1;
+  default_ttl_s?: DefaultTtlS;
+  disallow_reason?: DisallowReason;
+  display_name: DisplayName;
+  max_holders?: MaxHolders;
+  max_ttl_s?: MaxTtlS;
+  mint_coalescing?: MintCoalescing;
+  mode: Mode3;
+  provider_id: ProviderId5;
+  resource_prefixes?: ResourcePrefixes;
+  secret_store_prefix?: SecretStorePrefix;
+}
+/**
  * Result of a sign-out attempt covering upstream revocation and local purge.
  */
 export interface RevocationOutcome {
-  detail?: Detail5;
+  detail?: Detail6;
   local_purged?: LocalPurged;
   manage_url?: ManageUrl;
   provider: Provider2;
-  status: Status2;
+  status: Status3;
   tokens_revoked?: TokensRevoked;
+}
+/**
+ * Wire payload for Issuer ``revoke`` requests.
+ */
+export interface RevokeGrantRequest {
+  grant_id: GrantId5;
+  reason?: Reason4;
+  revoke_upstream?: RevokeUpstream;
+}
+/**
+ * Wire payload for Issuer ``revoke`` responses.
+ */
+export interface RevokeGrantResponse {
+  detail?: Detail7;
+  grant_id: GrantId6;
+  revoked?: Revoked;
+  revoked_at: RevokedAt2;
+  upstream_revoked?: UpstreamRevoked;
 }
 /**
  * Current runtime posture of the host secret store.

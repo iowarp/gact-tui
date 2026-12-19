@@ -223,28 +223,30 @@ export function ArchiveScienceLog({
       callId,
     });
   return (
-    <ScienceLogView
-      onOpenTask={(handle) => {
-        const branch = study.branches.find((row) => row.handle === handle);
-        if (branch) onOpen({ sessionId: branch.session_id });
-      }}
-      fileHref={
-        inventory
-          ? (file) =>
-              (file.artifactId
-                ? archiveFileHref(`artifact://${file.artifactId}`, inventory)
-                : undefined) ?? (file.path ? archiveFileHref(file.path, inventory) : undefined)
-          : undefined
-      }
-      folderAvailable={(path) =>
-        Boolean(inventory && archiveFolderPath(path, inventory) !== undefined)
-      }
-      onOpenFolder={onOpenFolder}
-      onViewCall={viewCall}
-      onViewInTranscript={viewInTranscript}
-      sessionId={sessionId}
-      study={study}
-      views={study.views.length ? <StudyViews readOnly study={study} /> : undefined}
-    />
+    <div className="h-[780px] overflow-hidden rounded-lg border bg-background">
+      <ScienceLogView
+        onOpenTask={(handle) => {
+          const branch = study.branches.find((row) => row.handle === handle);
+          if (branch) onOpen({ sessionId: branch.session_id });
+        }}
+        fileHref={
+          inventory
+            ? (file) =>
+                (file.artifactId
+                  ? archiveFileHref(`artifact://${file.artifactId}`, inventory)
+                  : undefined) ?? (file.path ? archiveFileHref(file.path, inventory) : undefined)
+            : undefined
+        }
+        folderAvailable={(path) =>
+          Boolean(inventory && archiveFolderPath(path, inventory) !== undefined)
+        }
+        onOpenFolder={onOpenFolder}
+        onViewCall={viewCall}
+        onViewInTranscript={viewInTranscript}
+        sessionId={sessionId}
+        study={study}
+        views={study.views.length ? <StudyViews readOnly study={study} /> : undefined}
+      />
+    </div>
   );
 }

@@ -88,7 +88,10 @@ function clioDomainForName(name: string): string | undefined {
     ],
     [/^(provider_|refresh_provider)/u, t`Models`],
     [/^(run_flow|run_workflow|workflow_add_step|workflow_cancel_step)/u, t`Flows`],
-    [/^(log_entry|link|set_status|query_log|export_measurements)$/u, t`Science log`],
+    [
+      /^(log_entry|link|set_status|query_log|list_studies|export_measurements|write_study_report)$/u,
+      t`Science log`,
+    ],
   ];
   return groups.find(([pattern]) => pattern.test(name))?.[1];
 }

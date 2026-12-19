@@ -275,9 +275,9 @@ export function capturedStream(
   return { ...content, stream: { ...stream, state: 'captured', captured_at: at.toISOString() } };
 }
 
-/** A study source a view reads: `study://<study>/<measurements|entries|records/<name>>`. */
+/** A study source a view reads: `study://<study>/<measurements|entries|checks|records/<name>>`. */
 const STUDY_SOURCE =
-  /^study:\/\/([A-Za-z0-9_-]+)\/(measurements|entries|records\/[A-Za-z0-9_.-]+)$/u;
+  /^study:\/\/([A-Za-z0-9_-]+)\/(measurements|entries|checks|records\/[A-Za-z0-9_.-]+)$/u;
 
 /** Every source row of one table, paged through its table-query route. */
 async function captureTable(
