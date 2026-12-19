@@ -27837,7 +27837,6 @@ msgid "Needs the document runtime"
 msgstr "Απαιτεί το περιβάλλον εκτέλεσης εγγράφων"
 
 #: src/lib/auth-delegations.ts
-#: src/lib/credential-location.ts
 msgid "Needs this computer"
 msgstr "Απαιτεί αυτόν τον υπολογιστή"
 
@@ -31005,10 +31004,6 @@ msgstr "Μόνο η επιλεγμένη καταχώριση και οι σύν
 #: src/components/clio/agent-item-details.tsx
 msgid "Only the start of SKILL.md is shown; open its files for the rest."
 msgstr "Εμφανίζεται μόνο η αρχή του SKILL.md· ανοίξτε τα αρχεία του για τα υπόλοιπα."
-
-#: src/lib/credential-location.ts
-msgid "Only this computer can renew this sign-in. Other machines get a copy that lasts {duration}. Keep {agent} open here to keep them going."
-msgstr "Μόνο αυτός ο υπολογιστής μπορεί να ανανεώσει αυτή τη σύνδεση. Τα άλλα μηχανήματα λαμβάνουν ένα αντίγραφο με διάρκεια {duration}. Κρατήστε ανοιχτό τον πράκτορα {agent} εδώ για να συνεχίσουν να λειτουργούν."
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Only this computer so far"
@@ -37133,6 +37128,10 @@ msgstr "Απόδοση προεπισκόπησης PDF…"
 #: src/components/mermaidcn/mermaid.tsx
 msgid "Rendering..."
 msgstr "Απόδοση..."
+
+#: src/lib/credential-location.ts
+msgid "Renews through this computer"
+msgstr "Ανανεώνεται μέσω αυτού του υπολογιστή"
 
 #: src/widget-gallery-demos.ts
 msgid "Reno"
@@ -47468,6 +47467,10 @@ msgstr "Το αίτημα προς το μητρώο καταλόγων A2UI τ�
 msgid "The session server's A2UI catalog registry response could not be parsed: {detail}"
 msgstr "Δεν ήταν δυνατή η ανάλυση της απάντησης του μητρώου καταλόγων A2UI του διακομιστή συνεδριών: {detail}"
 
+#: src/lib/credential-location.ts
+msgid "The shared copy stays working while this computer can reach the machine to renew it (each renewal lasts {duration})."
+msgstr "Το κοινόχρηστο αντίγραφο συνεχίζει να λειτουργεί όσο αυτός ο υπολογιστής μπορεί να επικοινωνεί με το μηχάνημα για ανανέωση (κάθε ανανέωση διαρκεί {duration})."
+
 #: src/components/clio/workspace-terminal-panel.tsx
 msgid "The shell is not running"
 msgstr "Ο φλοιός δεν εκτελείται"
@@ -52921,9 +52924,13 @@ msgstr "Ροές εργασιών"
 #: src/components/clio/observability-dock-shell.tsx
 #: src/components/clio/run-tab.tsx
 #: src/components/clio/runtime-package-labels.tsx
-#: src/lib/auth-delegations.ts
 msgid "Working"
 msgstr "Σε εξέλιξη"
+
+#: src/lib/auth-delegations.ts
+msgctxt "delegation state"
+msgid "Working"
+msgstr "Λειτουργεί"
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Working conversations"

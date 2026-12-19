@@ -27837,7 +27837,6 @@ msgid "Needs the document runtime"
 msgstr "ドキュメントランタイムが必要です"
 
 #: src/lib/auth-delegations.ts
-#: src/lib/credential-location.ts
 msgid "Needs this computer"
 msgstr "このコンピューターが必要"
 
@@ -31005,10 +31004,6 @@ msgstr "選択したエントリーとそのリンクのみ"
 #: src/components/clio/agent-item-details.tsx
 msgid "Only the start of SKILL.md is shown; open its files for the rest."
 msgstr "SKILL.mdの冒頭のみを表示しています。残りはファイルを開いて確認してください。"
-
-#: src/lib/credential-location.ts
-msgid "Only this computer can renew this sign-in. Other machines get a copy that lasts {duration}. Keep {agent} open here to keep them going."
-msgstr "このサインインを更新できるのはこのコンピューターだけです。他のマシンには {duration} 有効なコピーが渡されます。動作を継続するには、ここで {agent} を開いたままにしてください。"
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Only this computer so far"
@@ -37133,6 +37128,10 @@ msgstr "PDFプレビューをレンダリング中…"
 #: src/components/mermaidcn/mermaid.tsx
 msgid "Rendering..."
 msgstr "描画中..."
+
+#: src/lib/credential-location.ts
+msgid "Renews through this computer"
+msgstr "このコンピューター経由で更新"
 
 #: src/widget-gallery-demos.ts
 msgid "Reno"
@@ -47468,6 +47467,10 @@ msgstr "セッションサーバーのA2UIカタログレジストリへのリ�
 msgid "The session server's A2UI catalog registry response could not be parsed: {detail}"
 msgstr "セッションサーバーのA2UIカタログレジストリの応答を解析できませんでした: {detail}"
 
+#: src/lib/credential-location.ts
+msgid "The shared copy stays working while this computer can reach the machine to renew it (each renewal lasts {duration})."
+msgstr "このコンピューターから対象のマシンに接続して更新できる間、共有したサインインは正常に機能します（1回の更新は {duration} 有効）。"
+
 #: src/components/clio/workspace-terminal-panel.tsx
 msgid "The shell is not running"
 msgstr "シェルは実行されていません"
@@ -52921,9 +52924,13 @@ msgstr "ワークフロー"
 #: src/components/clio/observability-dock-shell.tsx
 #: src/components/clio/run-tab.tsx
 #: src/components/clio/runtime-package-labels.tsx
-#: src/lib/auth-delegations.ts
 msgid "Working"
 msgstr "処理中"
+
+#: src/lib/auth-delegations.ts
+msgctxt "delegation state"
+msgid "Working"
+msgstr "正常"
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Working conversations"

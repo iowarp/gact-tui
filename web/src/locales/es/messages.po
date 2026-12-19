@@ -27837,13 +27837,12 @@ msgid "Needs the document runtime"
 msgstr "Requiere el entorno de documentos"
 
 #: src/lib/auth-delegations.ts
-#: src/lib/credential-location.ts
 msgid "Needs this computer"
-msgstr "Necesita esta computadora"
+msgstr "Necesita este equipo"
 
 #: src/lib/auth-delegations.ts
 msgid "Needs this computer by {time}"
-msgstr "Necesita esta computadora antes de {time}"
+msgstr "Necesita este equipo antes de {time}"
 
 #: src/components/clio/workbench-activity-model.ts
 msgid "needs you"
@@ -31005,10 +31004,6 @@ msgstr "Solo la entrada seleccionada y sus vínculos"
 #: src/components/clio/agent-item-details.tsx
 msgid "Only the start of SKILL.md is shown; open its files for the rest."
 msgstr "Solo se muestra el inicio de SKILL.md; abre sus archivos para ver el resto."
-
-#: src/lib/credential-location.ts
-msgid "Only this computer can renew this sign-in. Other machines get a copy that lasts {duration}. Keep {agent} open here to keep them going."
-msgstr "Solo esta computadora puede renovar este inicio de sesión. Los demás equipos reciben una copia que dura {duration}. Mantén {agent} abierto aquí para que sigan funcionando."
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Only this computer so far"
@@ -37133,6 +37128,10 @@ msgstr "Generando la vista previa del PDF…"
 #: src/components/mermaidcn/mermaid.tsx
 msgid "Rendering..."
 msgstr "Representando..."
+
+#: src/lib/credential-location.ts
+msgid "Renews through this computer"
+msgstr "Se renueva desde este equipo"
 
 #: src/widget-gallery-demos.ts
 msgid "Reno"
@@ -47468,6 +47467,10 @@ msgstr "Falló la solicitud al registro de catálogos A2UI del servidor de sesio
 msgid "The session server's A2UI catalog registry response could not be parsed: {detail}"
 msgstr "No se pudo analizar la respuesta del registro de catálogos A2UI del servidor de sesiones: {detail}"
 
+#: src/lib/credential-location.ts
+msgid "The shared copy stays working while this computer can reach the machine to renew it (each renewal lasts {duration})."
+msgstr "La copia compartida sigue funcionando mientras este equipo pueda conectarse a la máquina para renovarla (cada renovación dura {duration})."
+
 #: src/components/clio/workspace-terminal-panel.tsx
 msgid "The shell is not running"
 msgstr "El shell no está en ejecución"
@@ -52921,9 +52924,13 @@ msgstr "Flujos de trabajo"
 #: src/components/clio/observability-dock-shell.tsx
 #: src/components/clio/run-tab.tsx
 #: src/components/clio/runtime-package-labels.tsx
-#: src/lib/auth-delegations.ts
 msgid "Working"
 msgstr "Trabajando"
+
+#: src/lib/auth-delegations.ts
+msgctxt "delegation state"
+msgid "Working"
+msgstr "Funciona"
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Working conversations"

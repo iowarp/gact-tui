@@ -803,6 +803,7 @@ function DelegationRowEntry({
     >
       <ItemRow
         actionsWidth={0}
+        className="@min-sm:grid-cols-[var(--item-icon)_minmax(0,1fr)_max-content_minmax(var(--item-slot),max-content)]!"
         icon={<ServerIcon aria-hidden="true" className="size-4 text-muted-foreground" />}
         meta={t`${ph({ providers: providersList })}, ${ph({ endDate })}`}
         slot={
@@ -819,14 +820,8 @@ function DelegationRowEntry({
           ) : null
         }
         slotWidth={canRecall ? 112 : 0}
-        status={
-          <StatusIndicator
-            className="whitespace-normal [&>span:last-child]:overflow-visible [&>span:last-child]:whitespace-normal"
-            label={status.label}
-            tone={status.tone}
-          />
-        }
-        statusWidth={180}
+        status={<StatusIndicator label={status.label} tone={status.tone} />}
+        statusWidth={228}
         title={
           <ItemRowTrigger aria-expanded={expanded} onClick={onToggle}>
             {machineName}
