@@ -203,6 +203,7 @@ export function ClioAppShell({
   const workbenchSlotBounds = useWorkbenchSlotBounds(workbenchSlot);
   // An App tab shown on a phone docks between the conversation's header and composer.
   const appTabShown = useWorkbenchAppTabs((state) => state.shown);
+  const wideAppTabShown = useWorkbenchAppTabs((state) => state.wideShown);
   // With an App tab open the closed sheet stays mounted and hidden, so it opens
   // straight back to its box over the docked App.
   const keepSheetMounted = useWorkbenchAppTabs((state) => state.open);
@@ -286,13 +287,13 @@ export function ClioAppShell({
 
   // An app view opens at half the window until the person sizes the canvas themselves.
   useEffect(() => {
-    if (!desktopWorkbench || !workbenchOpen || !appTabShown) return;
+    if (!desktopWorkbench || !workbenchOpen || !wideAppTabShown) return;
     const personSized = Boolean(window.localStorage.getItem(WORKBENCH_SHARE_KEY));
     const share = appTabShare(workbenchShareRef.current, currentWindowWidth(), personSized);
     if (share === workbenchShareRef.current) return;
     workbenchShareRef.current = share;
     applyWorkbenchShare();
-  }, [appTabShown, applyWorkbenchShare, desktopWorkbench, workbenchOpen]);
+  }, [applyWorkbenchShare, desktopWorkbench, wideAppTabShown, workbenchOpen]);
 
   // Under the split breakpoint the canvas is a sheet over the conversation, so
   // the floating conversation rail hides under it: one sheet at a time.
