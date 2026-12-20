@@ -443,12 +443,15 @@ export function layoutStudyMap(view: StudyView, scope: MapScope): MapLayout {
       const cited = [...new Set(citedIds(answer).map((id) => holderOf(view, id)))]
         .map((key) => pos.get(key))
         .filter((card): card is MapCard => Boolean(card) && card?.kind === 'experiment');
-      const xs = cited.map((card) => card.x).toSorted((a, b) => a - b);
+      const supportedCited = cited.filter((card) => card.idea?.status === 'supported');
+      const anchorCited = supportedCited.length > 0 ? supportedCited : cited;
+      const xs = anchorCited.map((card) => card.x).toSorted((a, b) => a - b);
       const first = xs[0];
       const last = xs.at(-1);
+      const maxAx = Math.max(MARGIN, MARGIN + bandWidth - WIDE);
       const ax =
         first !== undefined && last !== undefined
-          ? Math.max(MARGIN, Math.floor((first + last + CARD) / 2) - WIDE / 2)
+          ? Math.min(maxAx, Math.max(MARGIN, Math.floor((first + last + CARD) / 2) - WIDE / 2))
           : qx;
       const ay = bottom + bandGap + 24;
       const leadLines = Math.ceil((linesFor(answerText(answer), 48, limits.answerLead) * 22) / LINE);

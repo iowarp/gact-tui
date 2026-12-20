@@ -71,7 +71,7 @@ export function ScienceMap({
   reveal,
   verticalSpace = 'normal',
 }: ScienceMapProps) {
-  const [behindAnswer, setBehindAnswer] = useState(false);
+  const [scopePref, setScopePref] = useState<boolean | null>(null);
   const [minimapPref, setMinimapPref] = useState<boolean | null>(null);
   const [posture, setPosture] = useState<'readable' | 'overview' | 'custom'>('readable');
   const [customZoom, setCustomZoom] = useState(1);
@@ -79,13 +79,30 @@ export function ScienceMap({
   const framedKeyRef = useRef('');
   const hasAnswer = view.questions.some((question) => question.answer);
   const limits = useMemo(() => verticalSpaceLimits(verticalSpace), [verticalSpace]);
-  const layout = useMemo(
-    () => layoutStudyMap(view, { behindAnswer: behindAnswer && hasAnswer, verticalSpace }),
-    [view, behindAnswer, hasAnswer, verticalSpace],
+  const wholeLayout = useMemo(
+    () => layoutStudyMap(view, { behindAnswer: false, verticalSpace }),
+    [view, verticalSpace],
+  );
+  const behindLayout = useMemo(
+    () => (hasAnswer ? layoutStudyMap(view, { behindAnswer: true, verticalSpace }) : wholeLayout),
+    [hasAnswer, verticalSpace, view, wholeLayout],
   );
   const scroller = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState({ left: 0, top: 0, width: 0, height: 0 });
   const [paneSize, setPaneSize] = useState({ width: 0, height: 0 });
+
+  const wholeFit = useMemo(() => {
+    if (paneSize.width <= 0 || paneSize.height <= 0) return 1;
+    return Math.min(
+      (paneSize.width - 16) / Math.max(1, wholeLayout.width),
+      (paneSize.height - 16) / Math.max(1, wholeLayout.height),
+      1,
+    );
+  }, [paneSize.height, paneSize.width, wholeLayout.height, wholeLayout.width]);
+
+  const autoBehind = hasAnswer && paneSize.width > 0 && wholeFit < READABLE_MIN_ZOOM;
+  const behindAnswer = posture === 'overview' ? false : (scopePref ?? autoBehind) && hasAnswer;
+  const layout = behindAnswer ? behindLayout : wholeLayout;
 
   const fitBoth = useMemo(() => {
     if (paneSize.width <= 0 || paneSize.height <= 0) return 1;
@@ -96,16 +113,35 @@ export function ScienceMap({
     );
   }, [layout.height, layout.width, paneSize.height, paneSize.width]);
 
+  const activeChain = useMemo(() => {
+    const focus = layout.focus;
+    if (!focus) return { top: 0, bottom: layout.height };
+    let top = 0;
+    for (const card of layout.cards) {
+      if (card.kind === 'question' && card.y <= focus.y && card.y >= top) {
+        top = card.y;
+      }
+    }
+    return { top, bottom: focus.y + focus.h };
+  }, [layout.cards, layout.focus, layout.height]);
+
   const readableZoom = useMemo(() => {
     if (fitBoth >= READABLE_MIN_ZOOM) {
       return Math.floor(fitBoth * 100) / 100;
     }
-    return paneSize.width > 0 && paneSize.width < 760 ? 0.9 : 1;
-  }, [fitBoth, paneSize.width]);
+    if (paneSize.height > 0) {
+      const chainSpan = Math.max(1, activeChain.bottom - activeChain.top + 32);
+      const fitChainH = Math.min(1, (paneSize.height - 16) / chainSpan);
+      if (fitChainH >= READABLE_MIN_ZOOM) {
+        return Math.floor(fitChainH * 100) / 100;
+      }
+    }
+    return paneSize.width > 0 && paneSize.width < 760 ? 0.88 : 0.92;
+  }, [activeChain.bottom, activeChain.top, fitBoth, paneSize.height, paneSize.width]);
 
   const overviewZoom = useMemo(
-    () => Math.max(0.22, Math.floor(fitBoth * 100) / 100),
-    [fitBoth],
+    () => Math.max(0.22, Math.floor(wholeFit * 100) / 100),
+    [wholeFit],
   );
 
   const zoom =
@@ -136,21 +172,55 @@ export function ScienceMap({
     (card: MapCard | undefined, nextZoom = zoom) => {
       const el = scroller.current;
       if (!el || !card) return;
+      const maxLeft = Math.max(0, layout.width * nextZoom - el.clientWidth);
       const centeredLeft = (card.x + card.w / 2) * nextZoom - el.clientWidth / 2;
       const readableStartLeft = card.x * nextZoom - 12;
-      el.scrollLeft = Math.max(
-        0,
-        card.w * nextZoom > el.clientWidth - 24 ? readableStartLeft : centeredLeft,
+      const nextLeft = Math.min(
+        maxLeft,
+        Math.max(0, card.w * nextZoom > el.clientWidth - 24 ? readableStartLeft : centeredLeft),
       );
-      const bottomAlignedTop = (card.y + card.h) * nextZoom - el.clientHeight + 24;
-      const topAlignedTop = card.y * nextZoom - 16;
-      el.scrollTop = Math.max(
-        0,
-        card.h * nextZoom > el.clientHeight - 40 ? topAlignedTop : bottomAlignedTop,
+      el.scrollLeft = nextLeft;
+
+      const extraBottomPad = activeChain.top > 36 && posture !== 'overview' ? 72 : 0;
+      const maxTop = Math.max(0, layout.height * nextZoom + extraBottomPad - el.clientHeight);
+      const chainFits = (activeChain.bottom - activeChain.top + 24) * nextZoom <= el.clientHeight;
+      let nextTop = Math.min(
+        maxTop,
+        Math.max(
+          0,
+          chainFits && card === layout.focus
+            ? (activeChain.top - 12) * nextZoom
+            : card.h * nextZoom > el.clientHeight - 40
+              ? card.y * nextZoom - 16
+              : (card.y + card.h) * nextZoom - el.clientHeight + 24,
+        ),
       );
+      if (card.h * nextZoom <= el.clientHeight - 40 && nextTop > 0) {
+        const viewLeft = nextLeft / nextZoom + 4;
+        const viewRight = (nextLeft + el.clientWidth) / nextZoom - 4;
+        const viewHeight = el.clientHeight / nextZoom;
+        const topY = nextTop / nextZoom;
+        const sliced = layout.cards.filter(
+          (candidate) =>
+            candidate.x + candidate.w > viewLeft &&
+            candidate.x < viewRight &&
+            candidate.y < topY + 6 &&
+            candidate.y + candidate.h > topY - 2,
+        );
+        if (sliced.length > 0) {
+          const pullUpY = Math.max(0, Math.min(...sliced.map((candidate) => candidate.y)) - 12);
+          const pushDownY = Math.max(...sliced.map((candidate) => candidate.y + candidate.h)) + 10;
+          if (card.y + card.h <= pullUpY + viewHeight - 12) {
+            nextTop = Math.min(maxTop, pullUpY * nextZoom);
+          } else if (pushDownY <= card.y - 8) {
+            nextTop = Math.min(maxTop, pushDownY * nextZoom);
+          }
+        }
+      }
+      el.scrollTop = nextTop;
       readViewport();
     },
-    [readViewport, zoom],
+    [activeChain.bottom, activeChain.top, layout.cards, layout.focus, layout.height, layout.width, posture, readViewport, zoom],
   );
 
   // Frame at readable zoom on the answer/focus card (or origin in overview mode)
@@ -257,7 +327,7 @@ export function ScienceMap({
                 disabled={disabled}
                 key={scope.label}
                 onClick={() => {
-                  setBehindAnswer(scope.value);
+                  setScopePref(scope.value);
                   if (posture === 'overview') setPosture('readable');
                   setFrameRevision((n) => n + 1);
                 }}
@@ -325,7 +395,13 @@ export function ScienceMap({
           role="region"
           tabIndex={0}
         >
-          <div className="mx-auto" style={{ width: layout.width * zoom, height: layout.height * zoom }}>
+          <div
+            className="mx-auto"
+            style={{
+              width: layout.width * zoom,
+              height: layout.height * zoom + (activeChain.top > 36 && posture !== 'overview' ? 72 : 0),
+            }}
+          >
             <div
               className="relative origin-top-left"
               style={{ width: layout.width, height: layout.height, transform: `scale(${zoom})` }}
@@ -400,6 +476,32 @@ function Minimap({
   const k = MINIMAP_WIDTH / layout.width;
   const height = Math.max(24, Math.min(180, layout.height * k));
   const ky = height / layout.height;
+  const cornerClass = useMemo(() => {
+    if (viewport.width <= 0 || viewport.height <= 0) return 'bottom-3 left-4';
+    const boxW = Math.min(viewport.width * 0.45, MINIMAP_WIDTH + 16);
+    const boxH = Math.min(viewport.height * 0.45, height + 16);
+    const candidates = [
+      { cls: 'bottom-3 left-4', x: viewport.left + 12, y: viewport.top + viewport.height - boxH - 12 },
+      { cls: 'top-3 right-4', x: viewport.left + viewport.width - boxW - 12, y: viewport.top + 12 },
+      { cls: 'bottom-3 right-4', x: viewport.left + viewport.width - boxW - 12, y: viewport.top + viewport.height - boxH - 12 },
+      { cls: 'top-3 left-4', x: viewport.left + 12, y: viewport.top + 12 },
+    ];
+    let best = candidates[0]!;
+    let bestOverlap = Number.POSITIVE_INFINITY;
+    for (const candidate of candidates) {
+      let overlap = 0;
+      for (const card of layout.cards) {
+        const ox = Math.max(0, Math.min(candidate.x + boxW, card.x + card.w) - Math.max(candidate.x, card.x));
+        const oy = Math.max(0, Math.min(candidate.y + boxH, card.y + card.h) - Math.max(candidate.y, card.y));
+        overlap += ox * oy;
+      }
+      if (overlap < bestOverlap) {
+        bestOverlap = overlap;
+        best = candidate;
+      }
+    }
+    return best.cls;
+  }, [height, layout.cards, viewport.height, viewport.left, viewport.top, viewport.width]);
   const moveTo = (event: PointerEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - box.left) / k;
@@ -408,7 +510,10 @@ function Minimap({
   };
   return (
     <div
-      className="absolute top-3 right-4 hidden rounded-lg border border-border bg-popover p-1.5 shadow-sm min-[520px]:block"
+      className={cn(
+        'absolute hidden rounded-lg border border-border bg-popover p-1.5 shadow-sm min-[520px]:block',
+        cornerClass,
+      )}
       data-slot="science-map-minimap"
     >
       <svg

@@ -13323,7 +13323,7 @@ msgstr "Common Metadata Framework (CMF)"
 
 #: src/components/clio/science-findings.tsx
 msgid "Compact answer"
-msgstr "????????"
+msgstr "回答を折りたたむ"
 
 #: src/components/clio/session-history-confirm-dialog.tsx
 msgid "Compact conversation"
@@ -42303,11 +42303,11 @@ msgstr "終了した作業を表示"
 
 #: src/components/clio/science-findings.tsx
 msgid "Show full answer"
-msgstr "????????"
+msgstr "回答全体を表示"
 
 #: src/components/clio/science-findings.tsx
 msgid "Show full answer ({count} claims)"
-msgstr "??????????? {count} ??"
+msgstr "回答全体を表示（主張 {count} 件）"
 
 #: src/components/clio/latex-list.tsx
 msgid "Show full log"
@@ -42319,7 +42319,7 @@ msgstr "質問全体を表示"
 
 #: src/components/clio/science-log-filter-bar.tsx
 msgid "Show full research question: {cleanName}"
-msgstr "??????????: {cleanName}"
+msgstr "研究質問全体を表示: {cleanName}"
 
 #: src/components/clio/flow-payload-section.tsx
 msgid "Show full text"

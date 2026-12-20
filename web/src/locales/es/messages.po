@@ -42319,7 +42319,7 @@ msgstr "Mostrar la pregunta completa"
 
 #: src/components/clio/science-log-filter-bar.tsx
 msgid "Show full research question: {cleanName}"
-msgstr "Mostrar la pregunta de investigaci?n completa: {cleanName}"
+msgstr "Mostrar la pregunta de investigación completa: {cleanName}"
 
 #: src/components/clio/flow-payload-section.tsx
 msgid "Show full text"

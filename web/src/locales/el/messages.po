@@ -13323,7 +13323,7 @@ msgstr "Common Metadata Framework (CMF)"
 
 #: src/components/clio/science-findings.tsx
 msgid "Compact answer"
-msgstr "???????? ?????????"
+msgstr "Σύμπτυξη απάντησης"
 
 #: src/components/clio/session-history-confirm-dialog.tsx
 msgid "Compact conversation"
@@ -42303,11 +42303,11 @@ msgstr "Εμφάνιση ολοκληρωμένης εργασίας"
 
 #: src/components/clio/science-findings.tsx
 msgid "Show full answer"
-msgstr "???????? ??????? ?????????"
+msgstr "Εμφάνιση πλήρους απάντησης"
 
 #: src/components/clio/science-findings.tsx
 msgid "Show full answer ({count} claims)"
-msgstr "???????? ??????? ????????? ({count} ??????????)"
+msgstr "Εμφάνιση πλήρους απάντησης ({count} ισχυρισμοί)"
 
 #: src/components/clio/latex-list.tsx
 msgid "Show full log"
@@ -42319,7 +42319,7 @@ msgstr "Εμφάνιση ολόκληρης της ερώτησης"
 
 #: src/components/clio/science-log-filter-bar.tsx
 msgid "Show full research question: {cleanName}"
-msgstr "???????? ??????? ??????????? ??????????: {cleanName}"
+msgstr "Εμφάνιση πλήρους ερευνητικής ερώτησης: {cleanName}"
 
 #: src/components/clio/flow-payload-section.tsx
 msgid "Show full text"
