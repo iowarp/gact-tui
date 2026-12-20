@@ -3627,6 +3627,10 @@ msgstr ""
 msgid "{met} of {total} met"
 msgstr ""
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "{met}/{targets} targets"
+msgstr ""
+
 #: src/components/clio/service-installation-method.tsx
 msgid "{method}: available"
 msgstr ""
@@ -4241,6 +4245,10 @@ msgstr ""
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-findings.tsx
 msgid "{passed} passed, {failed} failed"
+msgstr ""
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "{passed}/{evidence} checks"
 msgstr ""
 
 #: src/components/clio/tool-result-workspace-file.tsx
@@ -8069,6 +8077,10 @@ msgstr ""
 msgid "All steps"
 msgstr ""
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "All text"
+msgstr ""
+
 #: src/components/clio/plugin-tool-settings.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
 msgid "All tools"
@@ -8095,6 +8107,14 @@ msgstr ""
 
 #: src/components/clio/plugin-tool-settings.tsx
 msgid "All write and delete tools"
+msgstr ""
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Allot less vertical space"
+msgstr ""
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Allot more vertical space"
 msgstr ""
 
 #: src/components/clio/attention-center.tsx
@@ -13049,6 +13069,10 @@ msgstr ""
 
 #: src/components/clio/transcript-task-row.tsx
 msgid "Collapse task {title}"
+msgstr ""
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Collapse the research question to free vertical space"
 msgstr ""
 
 #: src/components/clio/workspace-navigation-tree-item.tsx
@@ -19378,6 +19402,10 @@ msgstr ""
 msgid "Expand task {title}"
 msgstr ""
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Expand the research question"
+msgstr ""
+
 #: src/lib/attention-evidence-navigation.ts
 msgid "Expand this message’s activity to inspect the referenced field."
 msgstr ""
@@ -21876,6 +21904,10 @@ msgstr ""
 
 #: src/components/clio/latex-frame-controls.tsx
 msgid "Hide outline"
+msgstr ""
+
+#: src/components/clio/science-map.tsx
+msgid "Hide overview map"
 msgstr ""
 
 #: src/components/clio/model-picker-catalog.tsx
@@ -37945,6 +37977,10 @@ msgstr ""
 msgid "Resize source and PDF panes"
 msgstr ""
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Resize study question header"
+msgstr ""
+
 #: src/components/clio/science-checks-grid.tsx
 msgid "Resize the check names"
 msgstr ""
@@ -42411,6 +42447,10 @@ msgstr ""
 msgid "Show outline"
 msgstr ""
 
+#: src/components/clio/science-map.tsx
+msgid "Show overview map"
+msgstr ""
+
 #: src/components/clio/composer-queue.tsx
 msgid "Show queued messages"
 msgstr ""
@@ -43787,6 +43827,7 @@ msgstr ""
 msgid "Stalled"
 msgstr ""
 
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/tool-operation-result.tsx
 msgid "Standard"
 msgstr ""
@@ -45373,6 +45414,10 @@ msgstr ""
 msgid "takes {inputs}"
 msgstr ""
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Tall"
+msgstr ""
+
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-how-we-know.tsx
 msgid "Target"
@@ -46045,7 +46090,7 @@ msgstr ""
 msgid "The agent's web browser needs attention."
 msgstr ""
 
-#. placeholder {0}: short(row.question, 60)
+#. placeholder {0}: short(row.question, questionLimit)
 #: src/components/clio/science-findings.tsx
 msgid "the answer of an earlier study: {0}"
 msgstr ""
@@ -51989,6 +52034,14 @@ msgstr ""
 
 #: src/widget-gallery-demos.ts
 msgid "Vertical displacement chart"
+msgstr ""
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Vertical space allotted to items"
+msgstr ""
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Vertical space for cards and rows: {spaceLabel}"
 msgstr ""
 
 #: src/components/clio/managed-service-host-selector.tsx
