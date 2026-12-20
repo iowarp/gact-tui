@@ -286,6 +286,8 @@
     /* The desktop window's own buttons and macOS's traffic lights; window-chrome.ts sets them. */
     --window-controls-width: 0px;
     --traffic-lights-width: 0px;
+    /* Visible bottom edge of top-of-app notice banners; AppTopBanners keeps it current. */
+    --app-banner-offset: 0px;
   }
   @media (width >= 64rem) {
     :root {

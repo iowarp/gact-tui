@@ -758,7 +758,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
         }}
         open={Boolean(pendingSsh)}
       >
-        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl">
+        <DialogContent className="max-h-[calc(100dvh-var(--app-banner-offset,0px)-2rem)] overflow-y-auto sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>{t`Connect to ${sshLabel}`}</DialogTitle>
             <DialogDescription className="sr-only">
@@ -798,7 +798,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
         }}
         open={Boolean(pendingConflict)}
       >
-        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
+        <DialogContent className="max-h-[calc(100dvh-var(--app-banner-offset,0px)-2rem)] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{t`${agent} already on ${conflictLabel}`}</DialogTitle>
             <DialogDescription className="sr-only">

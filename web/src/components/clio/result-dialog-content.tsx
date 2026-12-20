@@ -48,7 +48,7 @@ export function ResultDialogContent({
   return (
     <DialogContent
       {...(!description ? { 'aria-describedby': undefined } : {})}
-      className="flex max-h-[85dvh] min-w-0 flex-col gap-0 overflow-hidden rounded-[12px] pt-3.5 pr-3.5 pb-3.5 pl-[18px] sm:max-w-4xl"
+      className="flex max-h-[min(85dvh,calc(100dvh-var(--app-banner-offset,0px)-2rem))] min-w-0 flex-col gap-0 overflow-hidden rounded-[12px] pt-3.5 pr-3.5 pb-3.5 pl-[18px] sm:max-w-4xl"
       onOpenAutoFocus={(event) => {
         // Open on the result itself, so arrow keys read it and a header
         // control's tooltip never takes the first Escape.

@@ -294,7 +294,7 @@ export function SettingsWindow() {
   };
   return (
     <WindowShell
-      className="h-[min(calc(100dvh-2rem),60rem)] w-[min(calc(100vw-2rem),82rem)] min-[1024px]:h-[min(88dvh,60rem)] min-[1024px]:w-[min(88vw,82rem)]"
+      className="h-[min(calc(100dvh-var(--app-banner-offset,0px)-2rem),60rem)] w-[min(calc(100vw-2rem),82rem)] min-[1024px]:h-[min(88dvh,60rem,calc(100dvh-var(--app-banner-offset,0px)-2rem))] min-[1024px]:w-[min(88vw,82rem)]"
       contentLabel={t`Settings content`}
       contentRef={content}
       icon={<SettingsWindowIcon />}

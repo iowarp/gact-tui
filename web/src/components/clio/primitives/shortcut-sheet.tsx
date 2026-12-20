@@ -18,6 +18,7 @@ import {
 import type { KeyPlatform } from '@/lib/shortcuts/keys';
 import { activeShortcutIds, shortcutChords, shortcutLabels } from '@/lib/shortcuts/registry';
 import { CloseIcon } from '@/lib/icon-vocabulary';
+import { DIALOG_FULL_WINDOW_CLASS } from '@/lib/dialog-sheet';
 import { cn } from '@/lib/utils';
 import { useMenuAction } from '@/tauri/menu-actions';
 import { KeyCap, ShortcutKeys } from './key-chip';
@@ -299,8 +300,8 @@ export const ShortcutSheet = memo(function ShortcutSheet({
         data-frame="shortcut-sheet"
         showCloseButton={false}
         className={cn(
-          'top-1/2 flex max-h-[min(640px,calc(100dvh-2rem))] w-[calc(100vw-2rem)] max-w-none -translate-y-1/2 flex-col gap-0 overflow-hidden rounded-[12px] p-0 sm:max-w-none',
-          'max-[599px]:inset-0 max-[599px]:h-dvh max-[599px]:max-h-none max-[599px]:w-full max-[599px]:translate-x-0 max-[599px]:translate-y-0 max-[599px]:rounded-none',
+          'top-[calc(50%+var(--app-banner-offset,0px)/2)] flex max-h-[min(640px,calc(100dvh-var(--app-banner-offset,0px)-2rem))] w-[calc(100vw-2rem)] max-w-none -translate-y-1/2 flex-col gap-0 overflow-hidden rounded-[12px] p-0 sm:max-w-none',
+          DIALOG_FULL_WINDOW_CLASS,
           SHEET_WIDTH[columns],
           className,
         )}

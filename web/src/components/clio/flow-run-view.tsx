@@ -278,7 +278,7 @@ export function FlowRunFullScreen({
     <Dialog onOpenChange={onOpenChange} open={open}>
       <DialogContent
         aria-describedby={undefined}
-        className="grid h-dvh w-screen max-w-none grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden rounded-none p-0 sm:max-w-none"
+        className="inset-x-0 top-[var(--app-banner-offset,0px)] bottom-0 grid h-[calc(100dvh-var(--app-banner-offset,0px))] max-h-none w-screen max-w-none translate-x-0 grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden rounded-none p-0 sm:max-w-none"
         showCloseButton={false}
       >
         <div className="flex min-w-0 items-center gap-3 border-b px-4 py-2">

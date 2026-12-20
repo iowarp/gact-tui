@@ -676,7 +676,7 @@ export function PluginExplorer(props: Omit<PluginDetailPaneProps, 'className'>) 
       open
     >
       <DialogContent
-        className="flex h-[min(48rem,calc(100dvh-2rem))] min-w-0 flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl"
+        className="flex h-[min(48rem,calc(100dvh-var(--app-banner-offset,0px)-2rem))] min-w-0 flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl"
         showCloseButton={false}
       >
         <DialogTitle className="sr-only">{t`Plugin details`}</DialogTitle>
