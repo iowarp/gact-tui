@@ -160,6 +160,94 @@ export function isSingleViewSpec(spec: Record<string, unknown>): boolean {
   );
 }
 
+const DENSE_LINE_POINT_LIMIT = 30;
+
+function unescapeVegaField(field: string): string {
+  return field.replace(/\\([.[\]\\])/gu, '$1');
+}
+
+function seriesFieldFromEncoding(encoding: Record<string, unknown> | undefined): string | undefined {
+  if (!encoding) return undefined;
+  for (const channelName of ['detail', 'color'] as const) {
+    const channel = encoding[channelName];
+    if (isJsonObject(channel) && typeof channel.field === 'string' && channel.field.length > 0) {
+      return unescapeVegaField(channel.field);
+    }
+  }
+  return undefined;
+}
+
+function maxPointsPerSeries(
+  rows: readonly Record<string, unknown>[],
+  encoding: Record<string, unknown> | undefined,
+): number {
+  const seriesField = seriesFieldFromEncoding(encoding);
+  if (!seriesField) return rows.length;
+  const counts = new Map<string, number>();
+  let maxCount = 0;
+  for (const row of rows) {
+    const key = String(row[seriesField] ?? '');
+    const next = (counts.get(key) ?? 0) + 1;
+    counts.set(key, next);
+    if (next > maxCount) maxCount = next;
+  }
+  return maxCount;
+}
+
+/**
+ * Drop point overlays on dense line marks so hundreds of adjacent timestamps
+ * render as crisp lines instead of overlapping dot bands.
+ */
+function suppressDenseLinePoints(
+  spec: Record<string, unknown>,
+  rows: readonly Record<string, unknown>[],
+  inheritedEncoding?: Record<string, unknown>,
+): Record<string, unknown> {
+  const ownEncoding = isJsonObject(spec.encoding) ? spec.encoding : undefined;
+  const effectiveEncoding =
+    inheritedEncoding && ownEncoding
+      ? { ...inheritedEncoding, ...ownEncoding }
+      : (ownEncoding ?? inheritedEncoding);
+
+  let next: Record<string, unknown> | undefined;
+  const assign = (key: string, value: unknown) => {
+    if (!next) next = { ...spec };
+    next[key] = value;
+  };
+
+  if (
+    isJsonObject(spec.mark) &&
+    spec.mark.type === 'line' &&
+    Boolean(spec.mark.point) &&
+    maxPointsPerSeries(rows, effectiveEncoding) > DENSE_LINE_POINT_LIMIT
+  ) {
+    assign('mark', { ...spec.mark, point: false });
+  }
+
+  if (isJsonObject(spec.spec)) {
+    const updated = suppressDenseLinePoints(spec.spec, rows, effectiveEncoding);
+    if (updated !== spec.spec) assign('spec', updated);
+  }
+
+  for (const key of SPEC_ARRAY_KEYS) {
+    const items = spec[key];
+    if (!Array.isArray(items)) continue;
+    let updatedItems: unknown[] | undefined;
+    for (let i = 0; i < items.length; i += 1) {
+      const item = items[i];
+      if (!isJsonObject(item)) continue;
+      const updated = suppressDenseLinePoints(item, rows, effectiveEncoding);
+      if (updated !== item) {
+        if (!updatedItems) updatedItems = [...items];
+        updatedItems[i] = updated;
+      }
+    }
+    if (updatedItems) assign(key, updatedItems);
+  }
+
+  return next ?? spec;
+}
+
 /**
  * The spec as embedded: its rows supplied as the `source` dataset (added
  * here, after the guard, which refuses a producer's own `datasets`), and —
@@ -177,7 +265,7 @@ export function prepareChartSpec(
   // Presets declare the v5 schema URL; v6 compiles them unchanged, and the
   // mode is set explicitly, so the URL would only raise a version warning.
   const { $schema: _schema, ...rest } = spec;
-  const prepared = { ...preserveCategoryOrder(rest) };
+  const prepared = { ...suppressDenseLinePoints(preserveCategoryOrder(rest), rows) };
   if (!('data' in prepared)) prepared.data = { name: DATA_SOURCE_NAME };
   prepared.datasets = { [DATA_SOURCE_NAME]: rows };
   if (isSingleViewSpec(spec)) {
