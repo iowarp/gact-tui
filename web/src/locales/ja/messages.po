@@ -13321,6 +13321,10 @@ msgstr "コミットID"
 msgid "Common Metadata Framework (CMF)"
 msgstr "Common Metadata Framework (CMF)"
 
+#: src/components/clio/science-findings.tsx
+msgid "Compact answer"
+msgstr "????????"
+
 #: src/components/clio/session-history-confirm-dialog.tsx
 msgid "Compact conversation"
 msgstr "会話を圧縮"
@@ -19409,10 +19413,6 @@ msgstr "質問{number}を展開"
 #: src/components/clio/transcript-task-row.tsx
 msgid "Expand task {title}"
 msgstr "タスク{title}を展開"
-
-#: src/components/clio/science-log-filter-bar.tsx
-msgid "Expand the research question"
-msgstr "研究課題を展開する"
 
 #: src/lib/attention-evidence-navigation.ts
 msgid "Expand this message’s activity to inspect the referenced field."
@@ -37546,7 +37546,7 @@ msgstr "{replacement}で置換"
 msgid "replaced by a new question"
 msgstr "新しい問いに置き換えられました"
 
-#. placeholder {0}: check.statement
+#. placeholder {0}: plainProse(check.statement)
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-findings.tsx
 msgid "Replaced: {0}"
@@ -42297,6 +42297,14 @@ msgstr "表示を減らす"
 msgid "Show finished work"
 msgstr "終了した作業を表示"
 
+#: src/components/clio/science-findings.tsx
+msgid "Show full answer"
+msgstr "????????"
+
+#: src/components/clio/science-findings.tsx
+msgid "Show full answer ({count} claims)"
+msgstr "??????????? {count} ??"
+
 #: src/components/clio/latex-list.tsx
 msgid "Show full log"
 msgstr "完全なログを表示"
@@ -42304,6 +42312,10 @@ msgstr "完全なログを表示"
 #: src/components/clio/open-question-list.tsx
 msgid "Show full question"
 msgstr "質問全体を表示"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Show full research question: {cleanName}"
+msgstr "??????????: {cleanName}"
 
 #: src/components/clio/flow-payload-section.tsx
 msgid "Show full text"

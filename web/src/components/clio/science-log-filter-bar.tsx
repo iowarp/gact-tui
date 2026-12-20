@@ -35,14 +35,14 @@ import {
   type ScienceVerticalSpace,
 } from './science-map-layout';
 import { PaneResizeHandle } from './science-marks';
-import type { StudyHeaderFacts } from './science-study-view';
+import { plainProse, type StudyHeaderFacts } from './science-study-view';
 import { ph, plural, t } from '@lingui/core/macro';
 
 export type ScienceLogMode = 'map' | 'findings' | 'checks' | 'explore';
 export type { ScienceVerticalSpace };
 
 const HEADER_MIN = 44;
-const HEADER_MAX = 360;
+const HEADER_MAX = 260;
 
 export interface StudyHeaderProps {
   name: string;
@@ -78,12 +78,13 @@ export function StudyHeader({
   writingReport,
   verticalSpace = 'normal',
   onVerticalSpaceChange,
-  collapsed = false,
+  collapsed = true,
   onToggleCollapsed,
 }: StudyHeaderProps) {
   const reportBusy = Boolean(writingReport || report?.writing);
+  const cleanName = useMemo(() => plainProse(name), [name]);
   const [questionHeight, setQuestionHeight] = useState<number | undefined>(undefined);
-  const [naturalHeight, setNaturalHeight] = useState(96);
+  const [naturalHeight, setNaturalHeight] = useState(88);
   const bodyRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -92,7 +93,7 @@ export function StudyHeader({
     if (!el) return;
     const measured = Math.max(HEADER_MIN, Math.min(HEADER_MAX, el.scrollHeight));
     setNaturalHeight(measured);
-  }, [collapsed, name, views.length]);
+  }, [collapsed, cleanName, views.length]);
 
   const modeTabs: readonly { value: ScienceLogMode; label: string; icon: typeof EyeIcon }[] = [
     { value: 'map', label: t`Map`, icon: WorkflowIcon },
@@ -123,49 +124,57 @@ export function StudyHeader({
     const next = VERTICAL_SPACE_STEPS[(spaceIndex + 1) % VERTICAL_SPACE_STEPS.length] ?? 'normal';
     onVerticalSpaceChange?.(next);
   };
-  const effectiveHeight = questionHeight ?? naturalHeight;
+  const effectiveHeight = questionHeight ?? Math.min(180, naturalHeight);
 
   return (
     <div className="shrink-0 bg-muted/15" data-slot="study-header">
-      <div className={cn('px-4', collapsed ? 'py-1.5' : 'pt-2.5 pb-2', collapsed && 'border-b border-border/70')}>
+      <div className={cn('px-4 py-1.5', collapsed && 'border-b border-border/70')}>
         {collapsed ? (
-          <div className="flex min-w-0 items-center gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
             <button
               aria-expanded={false}
-              className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded px-1 py-0.5 text-left hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded px-1 py-0.5 -ml-1 text-left hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               data-slot="study-question-toggle"
               onClick={onToggleCollapsed}
-              {...hintProps(t`Expand the research question`)}
+              {...hintProps(t`Show full research question: ${cleanName}`)}
               type="button"
             >
               <ChevronRightIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
-              <span className="truncate font-voice text-sm font-semibold text-foreground">{name}</span>
+              <span className="truncate font-voice text-sm font-semibold text-foreground">
+                {cleanName}
+              </span>
             </button>
             <div
-              className="flex shrink-0 items-center gap-2.5 text-xs text-muted-foreground tabular-nums"
+              className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground tabular-nums"
               data-study-facts
             >
-              <span className="inline-flex items-center gap-1 font-medium text-foreground" data-study-status={facts.status}>
+              <span
+                className="inline-flex items-center gap-1 font-medium text-foreground"
+                data-study-status={facts.status}
+              >
                 <StatusIcon aria-hidden="true" className={cn('size-3.5', status.tone)} />
                 {status.label}
               </span>
-              <span className="hidden sm:inline">
+              <span className="hidden min-[440px]:inline">
                 {t`${ph({ met: facts.targetsMet })}/${ph({ targets: facts.targets })} targets`}
               </span>
-              <span className="hidden sm:inline">
+              <span className="hidden min-[520px]:inline">
                 {t`${ph({ passed: facts.evidencePassed })}/${ph({ evidence: facts.evidence })} checks`}
               </span>
+              {facts.notChecked > 0 ? (
+                <span className="hidden min-[680px]:inline">
+                  {t`${ph({ count: facts.notChecked })} not checked`}
+                </span>
+              ) : null}
+              {facts.openConflicts > 0 ? (
+                <span className="text-warning">
+                  {plural(facts.openConflicts, { one: '# open conflict', other: '# open conflicts' })}
+                </span>
+              ) : null}
             </div>
           </div>
         ) : (
-          <div
-            className={cn(
-              'min-w-0',
-              questionHeight !== undefined && 'clio-scrollbar overflow-y-auto pr-1',
-            )}
-            ref={bodyRef}
-            style={questionHeight !== undefined ? { height: questionHeight } : undefined}
-          >
+          <div className="min-w-0" ref={bodyRef}>
             <div className="min-w-0">
               {onToggleCollapsed ? (
                 <button
@@ -182,16 +191,24 @@ export function StudyHeader({
               ) : (
                 <p className="text-xs font-medium text-muted-foreground">{t`Research question`}</p>
               )}
-              <h2 className="mt-0.5 font-voice text-lg leading-snug font-semibold break-words text-foreground">
-                {name}
-              </h2>
+              <div
+                className="clio-scrollbar mt-0.5 overflow-y-auto pr-1"
+                style={{ maxHeight: questionHeight ?? 200, height: questionHeight }}
+              >
+                <h2 className="font-voice text-[15px] leading-snug font-semibold break-words text-foreground">
+                  {cleanName}
+                </h2>
+              </div>
             </div>
             <div
-              className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground tabular-nums"
+              className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground tabular-nums"
               data-study-facts
             >
-              <span className="inline-flex items-center gap-1.5 font-medium text-foreground" data-study-status={facts.status}>
-                <StatusIcon aria-hidden="true" className={cn('size-4', status.tone)} />
+              <span
+                className="inline-flex items-center gap-1 font-medium text-foreground"
+                data-study-status={facts.status}
+              >
+                <StatusIcon aria-hidden="true" className={cn('size-3.5', status.tone)} />
                 {status.label}
               </span>
               <span>{t`${ph({ met: facts.targetsMet })} of ${ph({ targets: facts.targets })} targets met`}</span>
@@ -203,26 +220,11 @@ export function StudyHeader({
                 {plural(facts.openConflicts, { one: '# open conflict', other: '# open conflicts' })}
               </span>
             </div>
-            {views.length > 0 ? (
-              <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                {views.map((view) => (
-                  <button
-                    className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs font-medium text-foreground transition-colors hover:bg-hover"
-                    key={view.entry}
-                    onClick={() => onOpenView(view)}
-                    type="button"
-                  >
-                    <LayoutDashboardIcon aria-hidden="true" className="size-3.5 text-muted-foreground" />
-                    <span className="max-w-[16rem] truncate">{view.title || t`Study view`}</span>
-                  </button>
-                ))}
-              </div>
-            ) : null}
           </div>
         )}
 
-        <div className={cn('flex flex-wrap items-center justify-between gap-2', collapsed ? 'mt-1.5' : 'mt-2')}>
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <div
               aria-label={t`Science log views`}
               className="inline-flex items-center gap-0.5 rounded-md border border-border bg-background/60 p-0.5"
@@ -235,7 +237,7 @@ export function StudyHeader({
                   <button
                     aria-selected={active}
                     className={cn(
-                      'inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium transition-colors',
+                      'inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium transition-colors',
                       active
                         ? 'bg-accent text-accent-foreground shadow-xs'
                         : 'text-muted-foreground hover:bg-hover hover:text-foreground',
@@ -286,16 +288,27 @@ export function StudyHeader({
                 />
               </div>
             ) : null}
+            {views.map((view) => (
+              <button
+                className="inline-flex h-7 items-center gap-1 rounded-md border border-border bg-card px-2 text-xs font-medium text-foreground transition-colors hover:bg-hover"
+                key={view.entry}
+                onClick={() => onOpenView(view)}
+                type="button"
+              >
+                <LayoutDashboardIcon aria-hidden="true" className="size-3.5 text-muted-foreground" />
+                <span className="max-w-[11rem] truncate">{view.title || t`Study view`}</span>
+              </button>
+            ))}
           </div>
           {report?.exists && onOpenReport ? (
             <div className="flex flex-wrap items-center gap-1.5" data-slot="study-report-actions">
               <button
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-hover"
+                className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-hover"
                 data-slot="open-report"
                 onClick={() => onOpenReport(report.path)}
                 type="button"
               >
-                <FileTextIcon aria-hidden="true" className="size-4" />
+                <FileTextIcon aria-hidden="true" className="size-3.5" />
                 {t`Open report`}
                 {report.out_of_date ? (
                   <AlertTriangleIcon
@@ -306,7 +319,7 @@ export function StudyHeader({
               </button>
               {report.out_of_date && onWriteReport ? (
                 <button
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border border-border bg-background px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
                   data-slot="rewrite-report"
                   disabled={reportBusy}
                   onClick={onWriteReport}
@@ -323,16 +336,16 @@ export function StudyHeader({
             </div>
           ) : onWriteReport ? (
             <button
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-60"
               data-slot="write-report"
               disabled={reportBusy}
               onClick={onWriteReport}
               type="button"
             >
               {reportBusy ? (
-                <LoaderCircleIcon aria-hidden="true" className="size-4 animate-spin" />
+                <LoaderCircleIcon aria-hidden="true" className="size-3.5 animate-spin" />
               ) : (
-                <FileTextIcon aria-hidden="true" className="size-4" />
+                <FileTextIcon aria-hidden="true" className="size-3.5" />
               )}
               {reportBusy ? t`Writing report…` : t`Write report`}
             </button>

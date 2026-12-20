@@ -13313,6 +13313,10 @@ msgstr ""
 msgid "Common Metadata Framework (CMF)"
 msgstr ""
 
+#: src/components/clio/science-findings.tsx
+msgid "Compact answer"
+msgstr ""
+
 #: src/components/clio/session-history-confirm-dialog.tsx
 msgid "Compact conversation"
 msgstr ""
@@ -19400,10 +19404,6 @@ msgstr ""
 
 #: src/components/clio/transcript-task-row.tsx
 msgid "Expand task {title}"
-msgstr ""
-
-#: src/components/clio/science-log-filter-bar.tsx
-msgid "Expand the research question"
 msgstr ""
 
 #: src/lib/attention-evidence-navigation.ts
@@ -37529,7 +37529,7 @@ msgstr ""
 msgid "replaced by a new question"
 msgstr ""
 
-#. placeholder {0}: check.statement
+#. placeholder {0}: plainProse(check.statement)
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-findings.tsx
 msgid "Replaced: {0}"
@@ -42280,12 +42280,24 @@ msgstr ""
 msgid "Show finished work"
 msgstr ""
 
+#: src/components/clio/science-findings.tsx
+msgid "Show full answer"
+msgstr ""
+
+#: src/components/clio/science-findings.tsx
+msgid "Show full answer ({count} claims)"
+msgstr ""
+
 #: src/components/clio/latex-list.tsx
 msgid "Show full log"
 msgstr ""
 
 #: src/components/clio/open-question-list.tsx
 msgid "Show full question"
+msgstr ""
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Show full research question: {cleanName}"
 msgstr ""
 
 #: src/components/clio/flow-payload-section.tsx

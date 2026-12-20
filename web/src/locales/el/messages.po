@@ -13321,6 +13321,10 @@ msgstr "Αναγνωριστικό commit"
 msgid "Common Metadata Framework (CMF)"
 msgstr "Common Metadata Framework (CMF)"
 
+#: src/components/clio/science-findings.tsx
+msgid "Compact answer"
+msgstr "???????? ?????????"
+
 #: src/components/clio/session-history-confirm-dialog.tsx
 msgid "Compact conversation"
 msgstr "Συμπύκνωση συνομιλίας"
@@ -19409,10 +19413,6 @@ msgstr "Ανάπτυξη ερώτησης {number}"
 #: src/components/clio/transcript-task-row.tsx
 msgid "Expand task {title}"
 msgstr "Ανάπτυξη εργασίας {title}"
-
-#: src/components/clio/science-log-filter-bar.tsx
-msgid "Expand the research question"
-msgstr "Ανάπτυξη του ερευνητικού ερωτήματος"
 
 #: src/lib/attention-evidence-navigation.ts
 msgid "Expand this message’s activity to inspect the referenced field."
@@ -37546,7 +37546,7 @@ msgstr "Αντικαταστάθηκε από {replacement}"
 msgid "replaced by a new question"
 msgstr "αντικαταστάθηκε από νέο ερώτημα"
 
-#. placeholder {0}: check.statement
+#. placeholder {0}: plainProse(check.statement)
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-findings.tsx
 msgid "Replaced: {0}"
@@ -42297,6 +42297,14 @@ msgstr "Εμφάνιση λιγότερων"
 msgid "Show finished work"
 msgstr "Εμφάνιση ολοκληρωμένης εργασίας"
 
+#: src/components/clio/science-findings.tsx
+msgid "Show full answer"
+msgstr "???????? ??????? ?????????"
+
+#: src/components/clio/science-findings.tsx
+msgid "Show full answer ({count} claims)"
+msgstr "???????? ??????? ????????? ({count} ??????????)"
+
 #: src/components/clio/latex-list.tsx
 msgid "Show full log"
 msgstr "Εμφάνιση πλήρους αρχείου καταγραφής"
@@ -42304,6 +42312,10 @@ msgstr "Εμφάνιση πλήρους αρχείου καταγραφής"
 #: src/components/clio/open-question-list.tsx
 msgid "Show full question"
 msgstr "Εμφάνιση ολόκληρης της ερώτησης"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Show full research question: {cleanName}"
+msgstr "???????? ??????? ??????????? ??????????: {cleanName}"
 
 #: src/components/clio/flow-payload-section.tsx
 msgid "Show full text"

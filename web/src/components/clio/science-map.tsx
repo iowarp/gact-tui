@@ -29,6 +29,7 @@ import {
   checkShortName,
   notCheckedLines,
   originText,
+  plainProse,
   stopReasonText,
   stopTitle,
   supportingClaimsOf,
@@ -69,8 +70,9 @@ export function ScienceMap({
   verticalSpace = 'normal',
 }: ScienceMapProps) {
   const [behindAnswer, setBehindAnswer] = useState(false);
-  const [showMinimap, setShowMinimap] = useState(true);
+  const [showMinimap, setShowMinimap] = useState(false);
   const [zoom, setZoom] = useState(1);
+  const userZoomed = useRef(false);
   const hasAnswer = view.questions.some((question) => question.answer);
   const limits = useMemo(() => verticalSpaceLimits(verticalSpace), [verticalSpace]);
   const layout = useMemo(
@@ -79,6 +81,7 @@ export function ScienceMap({
   );
   const scroller = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState({ left: 0, top: 0, width: 0, height: 0 });
+  const [paneSize, setPaneSize] = useState({ width: 0, height: 0 });
 
   const readViewport = useCallback(() => {
     const el = scroller.current;
@@ -92,29 +95,40 @@ export function ScienceMap({
   }, [zoom]);
 
   const bringIntoView = useCallback(
-    (card: MapCard | undefined) => {
+    (card: MapCard | undefined, nextZoom = zoom) => {
       const el = scroller.current;
       if (!el || !card) return;
-      const centeredLeft = (card.x + card.w / 2) * zoom - el.clientWidth / 2;
-      const readableStartLeft = card.x * zoom - 12;
+      const centeredLeft = (card.x + card.w / 2) * nextZoom - el.clientWidth / 2;
+      const readableStartLeft = card.x * nextZoom - 12;
       el.scrollLeft = Math.max(
         0,
-        card.w * zoom > el.clientWidth - 24 ? readableStartLeft : centeredLeft,
+        card.w * nextZoom > el.clientWidth - 24 ? readableStartLeft : centeredLeft,
       );
-      el.scrollTop = Math.max(0, (card.y + card.h) * zoom - el.clientHeight + 24);
+      el.scrollTop = Math.max(0, (card.y + card.h) * nextZoom - el.clientHeight + 24);
       readViewport();
     },
     [readViewport, zoom],
   );
 
-  // Open at the answer (or the newest card); again when the scope changes.
-  const opened = useRef('');
+  // Auto-fit when opening or resizing the pane (unless the reader zoomed manually).
   useLayoutEffect(() => {
-    const key = `${behindAnswer}:${layout.focus?.key ?? ''}`;
-    if (opened.current === key) return;
-    opened.current = key;
-    bringIntoView(layout.focus);
-  }, [behindAnswer, bringIntoView, layout.focus]);
+    const el = scroller.current;
+    if (!el || paneSize.width <= 0 || paneSize.height <= 0 || userZoomed.current) return;
+    const fitBoth = Math.min(
+      (paneSize.width - 16) / Math.max(1, layout.width),
+      (paneSize.height - 16) / Math.max(1, layout.height),
+      1,
+    );
+    const nextZoom = Math.max(0.2, Math.floor(fitBoth * 100) / 100);
+    setZoom(nextZoom);
+    if (layout.width * nextZoom <= paneSize.width && layout.height * nextZoom <= paneSize.height) {
+      el.scrollLeft = 0;
+      el.scrollTop = 0;
+      readViewport();
+    } else {
+      bringIntoView(layout.focus, nextZoom);
+    }
+  }, [behindAnswer, bringIntoView, layout.focus, layout.height, layout.width, paneSize.height, paneSize.width, readViewport]);
 
   useEffect(() => {
     if (!reveal) return;
@@ -125,14 +139,19 @@ export function ScienceMap({
   useEffect(() => {
     const el = scroller.current;
     if (!el) return;
-    readViewport();
+    const sync = () => {
+      setPaneSize({ width: el.clientWidth, height: el.clientHeight });
+      readViewport();
+    };
+    sync();
     if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(readViewport);
+    const observer = new ResizeObserver(sync);
     observer.observe(el);
     return () => observer.disconnect();
   }, [readViewport]);
 
   const step = (direction: 1 | -1) => {
+    userZoomed.current = true;
     const index = ZOOMS.findIndex((value) => value >= zoom);
     const next = ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, index + direction))];
     if (next) setZoom(next);
@@ -140,7 +159,8 @@ export function ScienceMap({
   const fit = () => {
     const el = scroller.current;
     if (!el) return;
-    const wanted = Math.min(el.clientWidth / layout.width, el.clientHeight / layout.height, 1);
+    userZoomed.current = false;
+    const wanted = Math.min((el.clientWidth - 16) / layout.width, (el.clientHeight - 16) / layout.height, 1);
     setZoom(Math.max(0.2, Math.round(wanted * 100) / 100));
     el.scrollLeft = 0;
     el.scrollTop = 0;
@@ -228,7 +248,7 @@ export function ScienceMap({
           role="region"
           tabIndex={0}
         >
-          <div style={{ width: layout.width * zoom, height: layout.height * zoom }}>
+          <div className="mx-auto" style={{ width: layout.width * zoom, height: layout.height * zoom }}>
             <div
               className="relative origin-top-left"
               style={{ width: layout.width, height: layout.height, transform: `scale(${zoom})` }}
@@ -441,7 +461,7 @@ function cardBody(card: MapCard, view: StudyView, limits: VerticalSpaceLimits): 
         <>
           <Kind label={t`Question`} state={state} tone={question.state === 'concluded' ? 'good' : 'plain'} />
           <span className="font-semibold break-words" style={clamp(limits.question)}>
-            {question.statement}
+            {plainProse(question.statement)}
           </span>
           {question.targets.length ? (
             <span className="block text-[11.5px]" style={clamp(limits.targets)}>
@@ -464,7 +484,7 @@ function cardBody(card: MapCard, view: StudyView, limits: VerticalSpaceLimits): 
         <>
           <Kind label={t`Idea ${idea.number}`} />
           <span className="font-semibold break-words" style={clamp(limits.idea)}>
-            {idea.claim}
+            {plainProse(idea.claim)}
           </span>
           {origin ? (
             <span className="block text-[11.5px] text-muted-foreground" style={clamp(limits.origin)}>
@@ -559,7 +579,7 @@ function cardBody(card: MapCard, view: StudyView, limits: VerticalSpaceLimits): 
         <>
           <Kind label={t`Answer`} />
           <span className="block font-voice text-[15px] leading-[22px] break-words" style={clamp(limits.answerLead)}>
-            {answerText(answer)}
+            {plainProse(answerText(answer))}
           </span>
           {claims.slice(0, limits.maxClaims).map(({ claim, index }) => (
             <span
@@ -567,7 +587,7 @@ function cardBody(card: MapCard, view: StudyView, limits: VerticalSpaceLimits): 
               key={index}
               style={limits.claim > 1 ? clamp(limits.claim) : undefined}
             >
-              {claim.text}
+              {plainProse(claim.text)}
             </span>
           ))}
           <span className="block text-[11.5px] text-muted-foreground break-words" style={clamp(limits.facts)}>

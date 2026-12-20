@@ -29,7 +29,6 @@ export const SLOT = 224;
 export const CARD = 204;
 export const WIDE = 428;
 const MARGIN = 24;
-const GAP = 32;
 const LINE = 18;
 const PAD = 16;
 
@@ -157,20 +156,20 @@ export function verticalSpaceLimits(space: ScienceVerticalSpace = 'normal'): Ver
     };
   }
   return {
-    question: 3,
+    question: 2,
     targets: 2,
-    idea: 4,
-    origin: 2,
+    idea: 3,
+    origin: 1,
     run: 1,
-    verdict: 4,
-    conflict: 3,
-    reframe: 4,
+    verdict: 3,
+    conflict: 2,
+    reframe: 3,
     stop: 2,
     answerLead: 2,
     claim: 1,
-    maxClaims: 7,
-    facts: 4,
-    gap: GAP,
+    maxClaims: 4,
+    facts: 2,
+    gap: 26,
   };
 }
 

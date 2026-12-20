@@ -3,6 +3,7 @@ import {
   AlertTriangleIcon,
   BanIcon,
   CheckIcon,
+  ChevronDownIcon,
   ChevronRightIcon,
   CircleDashedIcon,
   ClockIcon,
@@ -14,7 +15,7 @@ import {
   UserCheckIcon,
 } from 'lucide-react';
 import { RemoveIcon as FailedIcon } from '@/lib/icon-vocabulary';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { hintProps } from '@/lib/hover-hint';
 import { formatList } from '@/lib/locale-format';
@@ -33,6 +34,7 @@ import {
   linksOf,
   notCheckedLines,
   originText,
+  plainProse,
   stopReasonText,
   stopTitle,
   supportingClaimsOf,
@@ -158,25 +160,25 @@ function WaitingQuestion({
 }) {
   const check = view.checks.get(question.check);
   return (
-    <section className="border-b border-border px-4 py-3" data-findings-group="waiting">
-      <p className="flex items-center gap-2 text-sm text-warning">
-        <MessageCircleQuestionIcon aria-hidden="true" className="size-4" />
+    <section className="border-b border-border px-4 py-2" data-findings-group="waiting">
+      <p className="flex items-center gap-1.5 text-xs font-medium text-warning">
+        <MessageCircleQuestionIcon aria-hidden="true" className="size-3.5" />
         {t`The agent asks`}
       </p>
-      <p className="mt-1 font-voice text-lg leading-snug text-foreground">{question.prompt}</p>
+      <p className="mt-0.5 text-sm font-medium leading-snug text-foreground">{question.prompt}</p>
       {check?.runs ? (
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-0.5 text-xs text-muted-foreground">
           {plural(check.runs, {
             one: 'This check already has # run on record.',
             other: 'This check already has # runs on record.',
           })}
         </p>
       ) : null}
-      <div className="mt-2 flex flex-wrap items-center gap-2">
+      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
         {question.options.map((option, index) => (
           <button
             className={cn(
-              'rounded-md border px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-60',
+              'h-7 rounded-md border px-2.5 text-xs font-medium transition-colors disabled:opacity-60',
               index === 0
                 ? 'border-primary bg-primary text-primary-foreground hover:bg-primary/90'
                 : 'border-border hover:bg-hover',
@@ -194,11 +196,11 @@ function WaitingQuestion({
         <span className="flex-1" />
         {check && onSeeRuns ? (
           <button
-            className="inline-flex items-center gap-1.5 rounded px-2 py-1 text-sm font-medium hover:bg-hover"
+            className="inline-flex h-7 items-center gap-1 rounded px-2 text-xs font-medium hover:bg-hover"
             onClick={() => onSeeRuns(check.id)}
             type="button"
           >
-            <GitBranchIcon aria-hidden="true" className="size-4" />
+            <GitBranchIcon aria-hidden="true" className="size-3.5" />
             {plural(check.runs, { one: 'See the run', other: 'See the # runs' })}
           </button>
         ) : null}
@@ -259,7 +261,9 @@ function CheckRow({
   const basisLimit =
     verticalSpace === 'full' ? Number.POSITIVE_INFINITY : verticalSpace === 'tall' ? 160 : 48;
   const rowPad =
-    verticalSpace === 'full' ? 'py-2.5' : verticalSpace === 'tall' ? 'py-2' : 'py-1.5';
+    verticalSpace === 'full' ? 'py-2' : verticalSpace === 'tall' ? 'py-1.5' : 'py-1';
+  const cleanStatement = plainProse(check.statement);
+  const cleanBasis = plainProse(check.basis);
   const bears = check.serves
     .filter((id) => view.byId.get(id)?.type !== 'question')
     .map((id) => view.nameOf(id))
@@ -285,23 +289,32 @@ function CheckRow({
       data-check-row={check.id}
       data-check-role={check.role}
       onClick={() => onTrace({ kind: 'check', check: check.id })}
+      {...hintProps(cleanStatement)}
       type="button"
     >
       <StateMark check={check} />
       <span className="min-w-0 flex-1">
-        <span className="[overflow-wrap:anywhere]">
-          {check.state === 'replaced' ? t`Replaced: ${check.statement}` : check.statement}
-        </span>
         <span
           className={cn(
-            'text-xs text-muted-foreground',
-            verticalSpace === 'normal' ? 'ml-2' : 'mt-0.5 block [overflow-wrap:anywhere]',
+            '[overflow-wrap:anywhere]',
+            verticalSpace === 'normal' && 'line-clamp-2',
+            verticalSpace === 'tall' && 'line-clamp-4',
           )}
-          data-check-basis
-          {...hintProps(check.basis)}
         >
-          {short(check.basis, basisLimit)}
+          {check.state === 'replaced' ? t`Replaced: ${plainProse(check.statement)}` : cleanStatement}
         </span>
+        {cleanBasis ? (
+          <span
+            className={cn(
+              'text-xs text-muted-foreground',
+              verticalSpace === 'normal' ? 'block truncate' : 'mt-0.5 block [overflow-wrap:anywhere]',
+            )}
+            data-check-basis
+            {...hintProps(cleanBasis)}
+          >
+            {short(cleanBasis, basisLimit)}
+          </span>
+        ) : null}
         {bears ? (
           <span className="ml-2 text-xs text-muted-foreground" data-check-bears>
             {t`bears on ${bears}`}
@@ -447,6 +460,7 @@ function QuestionFindings({
   onSelectEntry: (entryId: string) => void;
   verticalSpace?: ScienceVerticalSpace;
 }) {
+  const [answerExpanded, setAnswerExpanded] = useState(false);
   const claims = claimsOf(question.answer);
   const facts = answerFacts(view, question.answer);
   const unchecked = notCheckedLines(question.answer);
@@ -456,10 +470,11 @@ function QuestionFindings({
   const failed = question.evidence.filter((check) => check.state === 'failed').length;
   const targetsAside = question.setAside.filter((check) => check.role === 'objective');
   const evidenceAside = question.setAside.filter((check) => check.role === 'evidence');
+  const showFullAnswer = verticalSpace === 'full' || answerExpanded;
   return (
     <div className={cn('pb-3', earlier && 'border-t border-border')} data-findings-question={question.id}>
       {earlier ? (
-        <div className="px-4 pt-3">
+        <div className="px-4 pt-2.5">
           <p className="text-xs font-medium text-muted-foreground">
             {question.state === 'replaced' ? t`Earlier question, replaced` : t`Earlier question`}
           </p>
@@ -468,11 +483,11 @@ function QuestionFindings({
             onClick={() => onSelectEntry(question.id)}
             type="button"
           >
-            {question.statement}
+            {plainProse(question.statement)}
           </button>
         </div>
       ) : null}
-      <section className="px-4 pt-3 pb-1" data-findings-group="answer">
+      <section className="px-4 pt-2.5 pb-1" data-findings-group="answer">
         <GroupTitle title={t`Answer`} />
         {question.answer ? (
           (() => {
@@ -488,15 +503,30 @@ function QuestionFindings({
               trace.answer === question.answer.id &&
               trace.index === 0;
             const supporting = supportingClaimsOf(question.answer);
+            const leadText = plainProse(answerText(question.answer));
+            const canToggleAnswer =
+              verticalSpace !== 'full' &&
+              (leadText.length > 150 ||
+                supporting.length > 3 ||
+                supporting.some(({ claim }) => claim.text.length > 110));
+            const visibleClaims =
+              !showFullAnswer && verticalSpace === 'normal'
+                ? supporting.slice(0, 3)
+                : supporting;
             return (
               <>
                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                   <button
-                    className="block text-left font-voice text-xl leading-snug text-foreground hover:underline"
+                    className={cn(
+                      'block text-left font-voice text-base leading-snug font-medium text-foreground hover:underline',
+                      !showFullAnswer && verticalSpace === 'normal' && 'line-clamp-2',
+                      !showFullAnswer && verticalSpace === 'tall' && 'line-clamp-4',
+                    )}
                     onClick={() => question.answer && onSelectEntry(question.answer.id)}
+                    {...hintProps(leadText)}
                     type="button"
                   >
-                    {answerText(question.answer)}
+                    {leadText}
                   </button>
                   {leadClaim && (leadRuns > 0 || leadCites > 0) ? (
                     <button
@@ -520,24 +550,25 @@ function QuestionFindings({
                   ) : null}
                 </div>
                 {facts.line ? (
-                  <p className="mt-0.5 text-sm text-muted-foreground" data-answer-facts>
+                  <p className="mt-0.5 text-xs text-muted-foreground" data-answer-facts>
                     {facts.line}.
                   </p>
                 ) : null}
-                {supporting.length ? (
+                {visibleClaims.length ? (
                   <div className="mt-1">
-                    {supporting.map(({ claim, index }) => {
+                    {visibleClaims.map(({ claim, index }) => {
                       const active =
                         trace?.kind === 'claim' &&
                         trace.answer === question.answer?.id &&
                         trace.index === index;
                       const runs = claim.cites.filter((id) => view.runById.has(id)).length;
                       const cites = claim.cites.length;
+                      const cleanClaim = plainProse(claim.text);
                       return (
                         <button
                           aria-pressed={active}
                           className={cn(
-                            'flex w-full items-baseline gap-2 rounded px-1 py-1.5 text-left text-sm hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                            'flex w-full items-baseline gap-2 rounded px-1 py-1 text-left text-sm hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                             active && 'bg-accent/60',
                           )}
                           data-claim-row={index}
@@ -546,13 +577,22 @@ function QuestionFindings({
                             question.answer &&
                             onTrace({ kind: 'claim', answer: question.answer.id, index })
                           }
+                          {...hintProps(cleanClaim)}
                           type="button"
                         >
                           <ChevronRightIcon
                             aria-hidden="true"
-                            className="size-4 shrink-0 self-center text-muted-foreground"
+                            className="size-3.5 shrink-0 self-center text-muted-foreground"
                           />
-                          <span className="min-w-0 [overflow-wrap:anywhere]">{claim.text}</span>
+                          <span
+                            className={cn(
+                              'min-w-0 flex-1 [overflow-wrap:anywhere]',
+                              !showFullAnswer && verticalSpace === 'normal' && 'line-clamp-1',
+                              !showFullAnswer && verticalSpace === 'tall' && 'line-clamp-2',
+                            )}
+                          >
+                            {cleanClaim}
+                          </span>
                           <span className="shrink-0 text-xs text-muted-foreground">
                             {runs
                               ? plural(runs, { one: 'cites # run', other: 'cites # runs' })
@@ -563,11 +603,36 @@ function QuestionFindings({
                     })}
                   </div>
                 ) : null}
+                {canToggleAnswer ? (
+                  <button
+                    aria-expanded={answerExpanded}
+                    className="mt-1 inline-flex cursor-pointer items-center gap-1 rounded px-1 py-0.5 -ml-1 text-xs font-medium text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    data-slot="findings-answer-toggle"
+                    onClick={() => setAnswerExpanded((prev) => !prev)}
+                    type="button"
+                  >
+                    {answerExpanded ? (
+                      <>
+                        <ChevronDownIcon aria-hidden="true" className="size-3.5 shrink-0" />
+                        <span>{t`Compact answer`}</span>
+                      </>
+                    ) : (
+                      <>
+                        <ChevronRightIcon aria-hidden="true" className="size-3.5 shrink-0" />
+                        <span>
+                          {supporting.length > visibleClaims.length
+                            ? t`Show full answer (${ph({ count: supporting.length })} claims)`
+                            : t`Show full answer`}
+                        </span>
+                      </>
+                    )}
+                  </button>
+                ) : null}
               </>
             );
           })()
         ) : (
-          <p className="font-voice text-xl text-muted-foreground" data-no-answer>
+          <p className="text-sm text-muted-foreground" data-no-answer>
             {question.state === 'replaced'
               ? t`This question was replaced before it was answered.`
               : t`No conclusion yet.`}
@@ -637,24 +702,32 @@ function QuestionFindings({
           <GroupTitle title={t`Ideas tried`} />
           {question.ideas.map((idea) => {
             const origin = originText(view, idea);
+            const cleanClaim = plainProse(idea.claim);
             return (
               <button
-                className="flex w-full items-center gap-2 rounded px-1 py-1.5 text-left text-sm hover:bg-hover"
+                className="flex w-full items-center gap-2 rounded px-1 py-1 text-left text-sm hover:bg-hover"
                 data-idea-row={idea.id}
                 key={idea.id}
                 onClick={() => onSelectEntry(idea.id)}
+                {...hintProps(cleanClaim)}
                 type="button"
               >
                 <GitBranchIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-                <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                <span
+                  className={cn(
+                    'min-w-0 flex-1 [overflow-wrap:anywhere]',
+                    verticalSpace === 'normal' && 'line-clamp-2',
+                    verticalSpace === 'tall' && 'line-clamp-4',
+                  )}
+                >
                   <span className="mr-2 text-xs text-muted-foreground">{t`Idea ${idea.number}`}</span>
-                  {idea.claim}
+                  {cleanClaim}
                   <span className="ml-2 text-xs text-muted-foreground">
                     {titles.get(idea.entry.branch) ?? ''}
                   </span>
                   {origin ? <span className="ml-2 text-xs text-muted-foreground">{origin}</span> : null}
                   {idea.reason ? (
-                    <span className="ml-2 text-xs text-muted-foreground">{idea.reason}</span>
+                    <span className="ml-2 text-xs text-muted-foreground">{plainProse(idea.reason)}</span>
                   ) : null}
                 </span>
                 <span className="w-14 shrink-0 text-right font-mono text-xs text-muted-foreground tabular-nums">

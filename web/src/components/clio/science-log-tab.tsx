@@ -219,12 +219,13 @@ function chooseVerticalSpace(study: string, space: ScienceVerticalSpace): void {
   }
 }
 
-const studyHeaderCollapsedKey = (study: string) => `clio.science-log.header-collapsed.v1.${study}`;
+const studyHeaderCollapsedKey = (study: string) => `clio.science-log.header-collapsed.v2.${study}`;
 function chosenHeaderCollapsed(study: string): boolean {
   try {
-    return window.sessionStorage.getItem(studyHeaderCollapsedKey(study)) === '1';
+    const saved = window.sessionStorage.getItem(studyHeaderCollapsedKey(study));
+    return saved === null ? true : saved === '1';
   } catch {
-    return false;
+    return true;
   }
 }
 function chooseHeaderCollapsed(study: string, collapsed: boolean): void {

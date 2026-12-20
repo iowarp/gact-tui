@@ -13321,6 +13321,10 @@ msgstr "ID del commit"
 msgid "Common Metadata Framework (CMF)"
 msgstr "Common Metadata Framework (CMF)"
 
+#: src/components/clio/science-findings.tsx
+msgid "Compact answer"
+msgstr "Contraer respuesta"
+
 #: src/components/clio/session-history-confirm-dialog.tsx
 msgid "Compact conversation"
 msgstr "Compactar conversación"
@@ -19409,10 +19413,6 @@ msgstr "Expandir la pregunta {number}"
 #: src/components/clio/transcript-task-row.tsx
 msgid "Expand task {title}"
 msgstr "Expandir la tarea {title}"
-
-#: src/components/clio/science-log-filter-bar.tsx
-msgid "Expand the research question"
-msgstr "Expandir la pregunta de investigación"
 
 #: src/lib/attention-evidence-navigation.ts
 msgid "Expand this message’s activity to inspect the referenced field."
@@ -37546,7 +37546,7 @@ msgstr "Reemplazado por {replacement}"
 msgid "replaced by a new question"
 msgstr "sustituida por una nueva pregunta"
 
-#. placeholder {0}: check.statement
+#. placeholder {0}: plainProse(check.statement)
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-findings.tsx
 msgid "Replaced: {0}"
@@ -42297,6 +42297,14 @@ msgstr "Mostrar menos"
 msgid "Show finished work"
 msgstr "Mostrar trabajo terminado"
 
+#: src/components/clio/science-findings.tsx
+msgid "Show full answer"
+msgstr "Mostrar respuesta completa"
+
+#: src/components/clio/science-findings.tsx
+msgid "Show full answer ({count} claims)"
+msgstr "Mostrar respuesta completa ({count} afirmaciones)"
+
 #: src/components/clio/latex-list.tsx
 msgid "Show full log"
 msgstr "Mostrar registro completo"
@@ -42304,6 +42312,10 @@ msgstr "Mostrar registro completo"
 #: src/components/clio/open-question-list.tsx
 msgid "Show full question"
 msgstr "Mostrar la pregunta completa"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Show full research question: {cleanName}"
+msgstr "Mostrar la pregunta de investigaci?n completa: {cleanName}"
 
 #: src/components/clio/flow-payload-section.tsx
 msgid "Show full text"

@@ -20,6 +20,7 @@ import {
   checkStateLabel,
   checkTone,
   outcomeLabel,
+  plainProse,
   stopReasonText,
   stopTitle,
   type CheckView,
@@ -101,7 +102,7 @@ export function ScienceChecksGrid({
   onSelectCheck,
   verticalSpace = 'normal',
 }: ScienceChecksGridProps) {
-  const [namesWidth, setNamesWidth] = useState(NAMES_DEFAULT);
+  const [customNamesWidth, setCustomNamesWidth] = useState<number | undefined>(undefined);
   const [containerWidth, setContainerWidth] = useState(0);
   const scroller = useRef<HTMLDivElement>(null);
   const runs = view.runs;
@@ -120,9 +121,12 @@ export function ScienceChecksGrid({
 
   const hasContainerWidth = containerWidth > 0;
   const maxNamesWidth = hasContainerWidth
-    ? Math.min(NAMES_MAX, Math.max(140, containerWidth - COLUMN * 3 - 24))
+    ? Math.min(NAMES_MAX, Math.max(140, containerWidth - Math.min(runs.length, 3) * COLUMN - 24))
     : NAMES_MAX;
-  const width = Math.min(namesWidth, maxNamesWidth);
+  const autoNamesWidth = hasContainerWidth
+    ? Math.min(580, Math.max(240, Math.floor(containerWidth * (runs.length <= 4 ? 0.62 : 0.48))))
+    : NAMES_DEFAULT;
+  const width = Math.min(customNamesWidth ?? autoNamesWidth, maxNamesWidth);
 
   // Open at the newest run once the container width has been measured.
   useLayoutEffect(() => {
@@ -174,8 +178,8 @@ export function ScienceChecksGrid({
               label={t`Resize the check names`}
               max={maxNamesWidth}
               min={Math.min(NAMES_MIN, maxNamesWidth)}
-              onReset={() => setNamesWidth(NAMES_DEFAULT)}
-              onResize={setNamesWidth}
+              onReset={() => setCustomNamesWidth(undefined)}
+              onResize={setCustomNamesWidth}
               orientation="vertical"
               size={width}
               slot="science-checks-resize"
@@ -235,16 +239,16 @@ export function ScienceChecksGrid({
               ? 'min-h-11 py-2'
               : verticalSpace === 'tall'
                 ? 'min-h-11 py-1.5'
-                : 'h-9';
+                : 'min-h-9 py-1';
           return (
             <Fragment key={group.key}>
-              <div className={cn('flex', wrapRows ? 'min-h-9 py-1' : 'h-9')} data-checks-group={group.key}>
+              <div className="flex min-h-9 py-1" data-checks-group={group.key}>
                 {namesCell(
                   <>
                     <span
                       className={cn(
                         'text-xs font-semibold text-muted-foreground',
-                        wrapRows ? 'break-words whitespace-normal' : 'truncate',
+                        wrapRows ? 'break-words whitespace-normal' : 'line-clamp-2 leading-tight break-words whitespace-normal',
                       )}
                     >
                       {group.title}
@@ -253,7 +257,7 @@ export function ScienceChecksGrid({
                       {group.note}
                     </span>
                   </>,
-                  cn(wrapRows ? 'min-h-9 items-end pb-1' : 'h-9 items-end pb-1'),
+                  'min-h-9 items-end pb-1',
                 )}
               </div>
               {group.checks.map((check) => (
@@ -262,17 +266,19 @@ export function ScienceChecksGrid({
                     <>
                       <button
                         className={cn(
-                          'min-w-0 flex-1 text-left text-sm hover:underline',
-                          verticalSpace === 'normal' && 'truncate',
+                          'min-w-0 flex-1 text-left text-sm leading-snug hover:underline',
+                          verticalSpace === 'normal' && 'line-clamp-2 break-words whitespace-normal',
                           verticalSpace === 'tall' && 'line-clamp-3 break-words whitespace-normal',
                           verticalSpace === 'full' && 'break-words whitespace-normal',
                           check.state === 'replaced' && 'pl-5 text-muted-foreground',
                         )}
                         onClick={() => onSelectCheck(check.id)}
-                        {...hintProps(check.statement)}
+                        {...hintProps(plainProse(check.statement))}
                         type="button"
                       >
-                        {check.state === 'replaced' ? t`Replaced: ${check.statement}` : check.statement}
+                        {check.state === 'replaced'
+                          ? t`Replaced: ${plainProse(check.statement)}`
+                          : plainProse(check.statement)}
                       </button>
                       <StateTag label={checkStateLabel(check)} tone={checkTone(check.state)} />
                     </>,

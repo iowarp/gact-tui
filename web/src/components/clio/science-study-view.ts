@@ -131,6 +131,16 @@ export interface StudyView {
 }
 
 const text = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
+
+/** Strip inline markdown markers (`**bold**`, `` `code` ``) for compact single/two-line UI rows. */
+export function plainProse(raw: string): string {
+  return raw
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/__([^_]+)__/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 const record = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
@@ -291,7 +301,7 @@ export function answeredByText(by: unknown): string {
 
 /** A short name for a check, for a mark on a card: its kind, else its statement cut short. */
 export function checkShortName(check: CheckView, limit = 30): string {
-  const name = check.kind || check.statement;
+  const name = plainProse(check.kind || check.statement);
   return name.length <= limit ? name : `${name.slice(0, limit - 1).trimEnd()}…`;
 }
 
