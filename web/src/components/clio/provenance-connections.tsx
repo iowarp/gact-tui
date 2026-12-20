@@ -278,7 +278,7 @@ function ConnectDialog({
         if (!open) onClose();
       }}
     >
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="max-h-[min(90dvh,calc(100dvh-var(--app-banner-offset,0px)-2rem))] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t`Connect ${label}`}</DialogTitle>
           <DialogDescription>

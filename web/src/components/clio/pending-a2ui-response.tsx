@@ -281,7 +281,7 @@ export function PendingA2UIResponse({
         <DialogContent
           aria-describedby={undefined}
           className={cn(
-            'top-1/2 -translate-y-1/2 grid h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden rounded-lg p-0',
+            'top-[calc(50%+var(--app-banner-offset,0px)/2)] -translate-y-1/2 grid h-[calc(100dvh-var(--app-banner-offset,0px)-2rem)] w-[calc(100vw-2rem)] grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden rounded-lg p-0',
             conversationWidth === 'wide' ? 'sm:max-w-6xl' : 'sm:max-w-4xl',
           )}
           showCloseButton={false}

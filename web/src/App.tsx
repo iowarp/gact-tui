@@ -32,6 +32,7 @@ import { returnRouteFromState } from '@/lib/workspace-route-memory';
 import { isSettingsRoute, settingsBackgroundRoute } from '@/lib/settings-window-route';
 import { MemoryEventNotification } from '@/components/clio/memory-event-notification';
 import { SandboxSetupNotification } from '@/components/clio/sandbox-setup-notification';
+import { AppTopBanners } from '@/components/clio/app-top-banners';
 import { DefaultAgentsBanner } from '@/components/clio/default-agents-banner';
 import { SandboxInactiveBanner } from '@/components/clio/sandbox-inactive-banner';
 import { SecretStorePostureBanner } from '@/components/clio/secret-store-posture-notice';
@@ -240,9 +241,11 @@ export default function App() {
       <SandboxSetupNotification />
       <UpdateRestartRecovery />
       <div className="flex h-full min-h-0 flex-col">
-        <SecretStorePostureBanner />
-        <SandboxInactiveBanner />
-        <DefaultAgentsBanner />
+        <AppTopBanners>
+          <SecretStorePostureBanner />
+          <SandboxInactiveBanner />
+          <DefaultAgentsBanner />
+        </AppTopBanners>
         <div className="min-h-0 flex-1">
           <Suspense fallback={<RouteFallback />}>
             <BackgroundRoutes location={routesLocation}>

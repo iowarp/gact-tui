@@ -26,13 +26,13 @@ export function PracticeWindow({
 
   return (
     <div
-      className="fixed inset-0 z-[90] flex items-center justify-center p-2 sm:p-4"
+      className="fixed inset-x-0 top-[var(--app-banner-offset,0px)] bottom-0 z-[90] flex items-center justify-center p-2 sm:p-4"
       data-school-stage-backdrop=""
     >
       <section
         aria-label={title}
         className={cn(
-          'relative flex h-[min(820px,calc(100dvh-1rem))] w-[min(1120px,calc(100vw-1rem))] flex-col overflow-hidden rounded-xl border border-border bg-background text-foreground shadow-2xl sm:h-[min(820px,calc(100dvh-2rem))] sm:w-[min(1120px,calc(100vw-2rem))]',
+          'relative flex h-[min(820px,calc(100dvh-var(--app-banner-offset,0px)-1rem))] w-[min(1120px,calc(100vw-1rem))] flex-col overflow-hidden rounded-xl border border-border bg-background text-foreground shadow-2xl sm:h-[min(820px,calc(100dvh-var(--app-banner-offset,0px)-2rem))] sm:w-[min(1120px,calc(100vw-2rem))]',
           className,
         )}
         data-practice-stage=""
@@ -55,7 +55,7 @@ export function PracticeWindow({
               {children}
             </div>
             <div
-              className="pointer-events-none absolute inset-0 z-[95] [&>*]:pointer-events-auto"
+              className="pointer-events-none absolute inset-0 z-[95] [--app-banner-offset:0px] [&>*]:pointer-events-auto"
               ref={setOverlayHost}
             />
           </div>

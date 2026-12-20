@@ -636,7 +636,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
           maximized &&
             (maximizeScope === 'section'
               ? 'fixed z-40 bg-background'
-              : 'fixed inset-0 z-40 bg-background shadow-2xl'),
+              : 'fixed inset-x-0 top-[var(--app-banner-offset,0px)] bottom-0 z-40 bg-background shadow-2xl'),
         )}
         style={sectionBounds}
       >

@@ -13551,8 +13551,8 @@ msgid "Configured to keep credentials in memory for the current session only."
 msgstr "現在のセッション中のみ、メモリ内に認証情報を保持するよう設定されています。"
 
 #: src/lib/credential-location.ts
-msgid "Configured to store credentials in a file readable only by your user account."
-msgstr "このユーザーアカウントのみが読み取れるファイルに認証情報を保存するよう設定されています。"
+msgid "Configured to store credentials in an unencrypted file readable only by your user account."
+msgstr "お使いのユーザーアカウントのみが読み取れる暗号化されていないファイルに認証情報を保存するよう設定されています。"
 
 #: src/lib/credential-location.ts
 msgid "Configured to use a passphrase-protected encrypted vault."
@@ -16036,8 +16036,8 @@ msgid "Credentials are protected by this device's built-in credential store."
 msgstr "認証情報はこのデバイス内蔵の認証情報ストアで保護されています。"
 
 #: src/lib/credential-location.ts
-msgid "Credentials are saved in a file restricted to your user account because no system credential store was available."
-msgstr "システムの認証情報ストアを利用できないため、このユーザーアカウント限定のファイルに認証情報を保存しています。"
+msgid "Credentials are saved in an unencrypted file restricted to your user account because no system credential store was available."
+msgstr "システムの認証情報ストアが利用できなかったため、お使いのユーザーアカウントに制限された暗号化されていないファイルに認証情報が保存されています。"
 
 #: src/lib/credential-location.ts
 msgid "Credentials are saved in your operating system's credential store rather than plain text files."
@@ -30173,8 +30173,8 @@ msgid "Not signed in. Credentials would be saved in {storeName}"
 msgstr "未サインイン。認証情報は {storeName} に保存されます"
 
 #: src/lib/credential-location.ts
-msgid "Not signed in. Credentials would be saved in an owner-only file"
-msgstr "未サインイン。認証情報は所有者専用ファイルに保存されます"
+msgid "Not signed in. Credentials would be saved in an unencrypted file"
+msgstr "未サインイン。認証情報は暗号化されていないファイルに保存されます"
 
 #: src/lib/credential-location.ts
 msgid "Not signed in. Credentials would be saved in encrypted vault"
@@ -32459,10 +32459,6 @@ msgstr "所有者"
 #: src/lib/plugin-presentation.ts
 msgid "Owner not reported"
 msgstr "所有者は報告されていません"
-
-#: src/lib/credential-location.ts
-msgid "Owner-only file"
-msgstr "所有者限定ファイル"
 
 #: src/components/clio/plugin-explorer.tsx
 #: src/lib/extension-library-entries.ts
@@ -44393,10 +44389,6 @@ msgid "Stored in {storeName}"
 msgstr "{storeName} に保存"
 
 #: src/lib/credential-location.ts
-msgid "Stored in an owner-only file"
-msgstr "所有者限定ファイルに保存"
-
-#: src/lib/credential-location.ts
 msgid "Stored in encrypted vault"
 msgstr "暗号化ボールトに保存"
 
@@ -50300,6 +50292,10 @@ msgstr "元に戻しています…"
 #: src/components/clio/diff-canvas-view.tsx
 msgid "Undone"
 msgstr "元に戻しました"
+
+#: src/lib/credential-location.ts
+msgid "Unencrypted file"
+msgstr "暗号化されていないファイル"
 
 #: src/components/clio/connect-address.tsx
 msgid "Unexpected error"

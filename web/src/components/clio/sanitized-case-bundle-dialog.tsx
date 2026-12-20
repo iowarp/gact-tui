@@ -130,7 +130,7 @@ export function SanitizedCaseBundleDialog({
 
   return (
     <Dialog onOpenChange={handleOpenChange} open={open}>
-      <DialogContent className="flex max-h-[88vh] flex-col gap-4 overflow-hidden sm:max-w-2xl">
+      <DialogContent className="flex max-h-[min(88vh,calc(100dvh-var(--app-banner-offset,0px)-2rem))] flex-col gap-4 overflow-hidden sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{t`Submit a sanitized case bundle`}</DialogTitle>
           <DialogDescription>

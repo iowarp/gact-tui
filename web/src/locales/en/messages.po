@@ -13550,8 +13550,8 @@ msgid "Configured to keep credentials in memory for the current session only."
 msgstr "Configured to keep credentials in memory for the current session only."
 
 #: src/lib/credential-location.ts
-msgid "Configured to store credentials in a file readable only by your user account."
-msgstr "Configured to store credentials in a file readable only by your user account."
+msgid "Configured to store credentials in an unencrypted file readable only by your user account."
+msgstr "Configured to store credentials in an unencrypted file readable only by your user account."
 
 #: src/lib/credential-location.ts
 msgid "Configured to use a passphrase-protected encrypted vault."
@@ -16035,8 +16035,8 @@ msgid "Credentials are protected by this device's built-in credential store."
 msgstr "Credentials are protected by this device's built-in credential store."
 
 #: src/lib/credential-location.ts
-msgid "Credentials are saved in a file restricted to your user account because no system credential store was available."
-msgstr "Credentials are saved in a file restricted to your user account because no system credential store was available."
+msgid "Credentials are saved in an unencrypted file restricted to your user account because no system credential store was available."
+msgstr "Credentials are saved in an unencrypted file restricted to your user account because no system credential store was available."
 
 #: src/lib/credential-location.ts
 msgid "Credentials are saved in your operating system's credential store rather than plain text files."
@@ -30172,8 +30172,8 @@ msgid "Not signed in. Credentials would be saved in {storeName}"
 msgstr "Not signed in. Credentials would be saved in {storeName}"
 
 #: src/lib/credential-location.ts
-msgid "Not signed in. Credentials would be saved in an owner-only file"
-msgstr "Not signed in. Credentials would be saved in an owner-only file"
+msgid "Not signed in. Credentials would be saved in an unencrypted file"
+msgstr "Not signed in. Credentials would be saved in an unencrypted file"
 
 #: src/lib/credential-location.ts
 msgid "Not signed in. Credentials would be saved in encrypted vault"
@@ -32458,10 +32458,6 @@ msgstr "Owner"
 #: src/lib/plugin-presentation.ts
 msgid "Owner not reported"
 msgstr "Owner not reported"
-
-#: src/lib/credential-location.ts
-msgid "Owner-only file"
-msgstr "Owner-only file"
 
 #: src/components/clio/plugin-explorer.tsx
 #: src/lib/extension-library-entries.ts
@@ -44392,10 +44388,6 @@ msgid "Stored in {storeName}"
 msgstr "Stored in {storeName}"
 
 #: src/lib/credential-location.ts
-msgid "Stored in an owner-only file"
-msgstr "Stored in an owner-only file"
-
-#: src/lib/credential-location.ts
 msgid "Stored in encrypted vault"
 msgstr "Stored in encrypted vault"
 
@@ -50299,6 +50291,10 @@ msgstr "Undoing…"
 #: src/components/clio/diff-canvas-view.tsx
 msgid "Undone"
 msgstr "Undone"
+
+#: src/lib/credential-location.ts
+msgid "Unencrypted file"
+msgstr "Unencrypted file"
 
 #: src/components/clio/connect-address.tsx
 msgid "Unexpected error"
