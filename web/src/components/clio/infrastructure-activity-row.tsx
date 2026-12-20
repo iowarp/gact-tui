@@ -331,7 +331,7 @@ function ActivityOperationDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex h-[min(44rem,calc(100dvh-2rem))] flex-col overflow-hidden sm:max-w-3xl">
+      <DialogContent className="flex h-[min(44rem,calc(100dvh-var(--app-banner-offset,0px)-2rem))] flex-col overflow-hidden sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>

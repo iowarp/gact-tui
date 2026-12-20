@@ -13551,8 +13551,8 @@ msgid "Configured to keep credentials in memory for the current session only."
 msgstr "Ρυθμισμένο να διατηρεί τα διαπιστευτήρια στη μνήμη μόνο για την τρέχουσα συνεδρία."
 
 #: src/lib/credential-location.ts
-msgid "Configured to store credentials in a file readable only by your user account."
-msgstr "Ρυθμισμένο να αποθηκεύει τα διαπιστευτήρια σε αρχείο αναγνώσιμο μόνο από τον λογαριασμό χρήστη σας."
+msgid "Configured to store credentials in an unencrypted file readable only by your user account."
+msgstr "Ρυθμισμένο ώστε να αποθηκεύει διαπιστευτήρια σε μη κρυπτογραφημένο αρχείο αναγνώσιμο μόνο από τον λογαριασμό χρήστη σας."
 
 #: src/lib/credential-location.ts
 msgid "Configured to use a passphrase-protected encrypted vault."
@@ -16036,8 +16036,8 @@ msgid "Credentials are protected by this device's built-in credential store."
 msgstr "Τα διαπιστευτήρια προστατεύονται από τον ενσωματωμένο χώρο αποθήκευσης διαπιστευτηρίων αυτής της συσκευής."
 
 #: src/lib/credential-location.ts
-msgid "Credentials are saved in a file restricted to your user account because no system credential store was available."
-msgstr "Τα διαπιστευτήρια αποθηκεύονται σε αρχείο περιορισμένο στον λογαριασμό χρήστη σας επειδή δεν υπήρχε διαθέσιμος χώρος αποθήκευσης συστήματος."
+msgid "Credentials are saved in an unencrypted file restricted to your user account because no system credential store was available."
+msgstr "Τα διαπιστευτήρια αποθηκεύονται σε μη κρυπτογραφημένο αρχείο περιορισμένο στον λογαριασμό χρήστη σας επειδή δεν υπήρχε διαθέσιμος χώρος αποθήκευσης διαπιστευτηρίων συστήματος."
 
 #: src/lib/credential-location.ts
 msgid "Credentials are saved in your operating system's credential store rather than plain text files."
@@ -30173,8 +30173,8 @@ msgid "Not signed in. Credentials would be saved in {storeName}"
 msgstr "Δεν έχετε συνδεθεί. Τα διαπιστευτήρια θα αποθηκεύονταν σε: {storeName}"
 
 #: src/lib/credential-location.ts
-msgid "Not signed in. Credentials would be saved in an owner-only file"
-msgstr "Δεν έχετε συνδεθεί. Τα διαπιστευτήρια θα αποθηκεύονταν σε αρχείο μόνο για τον κάτοχο"
+msgid "Not signed in. Credentials would be saved in an unencrypted file"
+msgstr "Χωρίς σύνδεση. Τα διαπιστευτήρια θα αποθηκεύονταν σε μη κρυπτογραφημένο αρχείο"
 
 #: src/lib/credential-location.ts
 msgid "Not signed in. Credentials would be saved in encrypted vault"
@@ -32459,10 +32459,6 @@ msgstr "Κάτοχος"
 #: src/lib/plugin-presentation.ts
 msgid "Owner not reported"
 msgstr "Ο κάτοχος δεν αναφέρθηκε"
-
-#: src/lib/credential-location.ts
-msgid "Owner-only file"
-msgstr "Αρχείο μόνο για τον κάτοχο"
 
 #: src/components/clio/plugin-explorer.tsx
 #: src/lib/extension-library-entries.ts
@@ -44393,10 +44389,6 @@ msgid "Stored in {storeName}"
 msgstr "Αποθηκευμένο σε: {storeName}"
 
 #: src/lib/credential-location.ts
-msgid "Stored in an owner-only file"
-msgstr "Αποθηκευμένο σε αρχείο μόνο για τον κάτοχο"
-
-#: src/lib/credential-location.ts
 msgid "Stored in encrypted vault"
 msgstr "Αποθηκευμένο σε κρυπτογραφημένο θησαυροφυλάκιο"
 
@@ -50300,6 +50292,10 @@ msgstr "Αναίρεση…"
 #: src/components/clio/diff-canvas-view.tsx
 msgid "Undone"
 msgstr "Αναιρέθηκε"
+
+#: src/lib/credential-location.ts
+msgid "Unencrypted file"
+msgstr "Μη κρυπτογραφημένο αρχείο"
 
 #: src/components/clio/connect-address.tsx
 msgid "Unexpected error"

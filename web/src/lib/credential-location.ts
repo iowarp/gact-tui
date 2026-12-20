@@ -58,7 +58,9 @@ export function localizeStoreLabel(
   if (normalized === 'encrypted vault' || normalized === 'encrypted file') {
     return t`Encrypted vault`;
   }
-  if (normalized === 'owner-only file') return t`Owner-only file`;
+  if (normalized === 'unencrypted file' || normalized === 'owner-only file') {
+    return t`Unencrypted file`;
+  }
   if (normalized === 'memory only' || normalized === 'memory only (not persisted)') {
     return t`Memory only`;
   }
@@ -73,7 +75,7 @@ export function localizeStoreLabel(
     case 'encrypted_file':
       return t`Encrypted vault`;
     case 'owner_file':
-      return t`Owner-only file`;
+      return t`Unencrypted file`;
     case 'memory':
       return t`Memory only`;
     case 'environment':
@@ -108,7 +110,7 @@ export function credentialLocationPhrase(
       case 'encrypted_file':
         return t`Not signed in. Credentials would be saved in encrypted vault`;
       case 'owner_file':
-        return t`Not signed in. Credentials would be saved in an owner-only file`;
+        return t`Not signed in. Credentials would be saved in an unencrypted file`;
       case 'memory':
         return t`Not signed in. Credentials would be kept in memory for this session`;
       case 'external_cli':
@@ -123,7 +125,7 @@ export function credentialLocationPhrase(
     case 'encrypted_file':
       return t`Stored in encrypted vault`;
     case 'owner_file':
-      return t`Stored in an owner-only file`;
+      return t`Unencrypted file`;
     case 'os_keyring':
       return t`Stored in ${storeName}`;
   }
@@ -338,7 +340,7 @@ export function formatSecretStoreDetail(
     case 'configured_home_encrypted_file':
       return t`Configured to use a passphrase-protected encrypted vault.`;
     case 'configured_owner_file':
-      return t`Configured to store credentials in a file readable only by your user account.`;
+      return t`Configured to store credentials in an unencrypted file readable only by your user account.`;
     case 'configured_memory_backend':
       return t`Configured to keep credentials in memory for the current session only.`;
     case 'vault_locked':
@@ -368,7 +370,7 @@ export function defaultBackendExplanation(backend: SecretBackendKind): string {
     case 'encrypted_file':
       return t`Credentials are stored in an encrypted vault protected by a passphrase.`;
     case 'owner_file':
-      return t`Credentials are saved in a file restricted to your user account because no system credential store was available.`;
+      return t`Credentials are saved in an unencrypted file restricted to your user account because no system credential store was available.`;
     case 'memory':
       return t`Credentials stay in memory for this session and are cleared when it stops.`;
     case 'environment':

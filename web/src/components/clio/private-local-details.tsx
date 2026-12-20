@@ -87,7 +87,7 @@ export function SavedAgentFile({
         if (!open) onClose();
       }}
     >
-      <DialogContent className="flex h-[min(40rem,calc(100dvh-2rem))] min-w-0 flex-col overflow-clip sm:max-w-3xl">
+      <DialogContent className="flex h-[min(40rem,calc(100dvh-var(--app-banner-offset,0px)-2rem))] min-w-0 flex-col overflow-clip sm:max-w-3xl">
         <DialogHeader className="shrink-0">
           <DialogTitle>{t`${ph({ agent: agent.name || agent.id })}: saved file`}</DialogTitle>
           <DialogDescription>{t`Local agent definition`}</DialogDescription>

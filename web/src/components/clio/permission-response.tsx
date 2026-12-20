@@ -310,7 +310,7 @@ export function PermissionResponse({
     </AskCard>
     {hasTechnicalDetails ? (
       <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
-        <DialogContent className="max-h-[82vh] max-w-2xl overflow-y-auto clio-scrollbar">
+        <DialogContent className="max-h-[min(82vh,calc(100dvh-var(--app-banner-offset,0px)-2rem))] max-w-2xl overflow-y-auto clio-scrollbar">
           <DialogHeader>
             <DialogTitle>{t`${title}: Technical details`}</DialogTitle>
           </DialogHeader>

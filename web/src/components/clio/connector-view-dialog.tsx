@@ -29,7 +29,7 @@ export function ConnectorViewDialog({
         open
       >
         <DialogContent
-          className="flex max-h-[min(48rem,calc(100dvh-2rem))] min-w-0 flex-col gap-0 overflow-hidden p-0 sm:max-w-xl"
+          className="flex max-h-[min(48rem,calc(100dvh-var(--app-banner-offset,0px)-2rem))] min-w-0 flex-col gap-0 overflow-hidden p-0 sm:max-w-xl"
           showCloseButton={false}
         >
           <DialogTitle className="sr-only">{t`Connector details`}</DialogTitle>

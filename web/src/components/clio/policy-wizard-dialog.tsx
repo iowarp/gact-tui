@@ -400,7 +400,7 @@ export function PolicyWizardDialog({
 
   return (
     <Dialog onOpenChange={handleOpenChange} open={open}>
-      <DialogContent className="flex max-h-[90vh] flex-col gap-4 overflow-hidden sm:max-w-4xl">
+      <DialogContent className="flex max-h-[min(90vh,calc(100dvh-var(--app-banner-offset,0px)-2rem))] flex-col gap-4 overflow-hidden sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle>{t`Configure organization policy`}</DialogTitle>
           <DialogDescription>

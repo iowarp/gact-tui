@@ -37,7 +37,9 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        inPractice ? 'absolute inset-0' : 'fixed inset-0',
+        inPractice
+          ? 'absolute inset-0'
+          : 'fixed inset-x-0 top-[var(--app-banner-offset,0px)] bottom-0',
         'isolate z-50 bg-scrim duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
         className,
       )}
@@ -70,7 +72,7 @@ function DialogContent({
           // Anchor content changes at the top; expanding fields must not move their trigger.
           inPractice
             ? 'absolute top-4 left-1/2 max-h-[calc(100%-2rem)]'
-            : 'fixed top-4 left-1/2 max-h-[calc(100dvh-2rem)]',
+            : 'fixed top-[calc(var(--app-banner-offset,0px)+1rem)] left-1/2 max-h-[calc(100dvh-var(--app-banner-offset,0px)-2rem)]',
           'z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 gap-4 overflow-y-auto rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
           showCloseButton && '[&>[data-slot=dialog-header]>[data-slot=dialog-title]]:pr-8',
           className,

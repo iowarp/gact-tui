@@ -370,7 +370,7 @@ export function Review() {
           if (!open) setOpened(undefined);
         }}
       >
-        <DialogContent className="flex h-[85dvh] max-w-[95vw] flex-col sm:max-w-5xl">
+        <DialogContent className="flex h-[min(85dvh,calc(100dvh-var(--app-banner-offset,0px)-2rem))] max-w-[95vw] flex-col sm:max-w-5xl">
           <DialogHeader>
             <DialogTitle>
               {typeof opened === 'string' ? opened.split(/[\\/]/).at(-1) : opened?.name}

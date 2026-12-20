@@ -598,7 +598,7 @@ export function SchoolOverlay({
             />
           </>
         ) : (
-          <div className="pointer-events-auto fixed inset-0 bg-scrim" />
+          <div className="pointer-events-auto fixed inset-x-0 top-[var(--app-banner-offset,0px)] bottom-0 bg-scrim" />
         )}
       </div>
       {box ? (
