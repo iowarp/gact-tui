@@ -110,7 +110,10 @@ export function FileTextView({
     () => (format === 'json' ? tabularJsonDataset(content, name) : undefined),
     [content, format, name],
   );
-  const diagram = !explicitFormat && /\.(?:mmd|mermaid)$/i.test(name);
+  const diagram =
+    !explicitFormat &&
+    (/\.(?:mmd|mermaid)$/i.test(name) ||
+      mediaType?.split(';', 1)[0]?.trim() === 'text/vnd.mermaid');
   // A patch reads as its changed lines, like the workbench's diff view.
   const patch = !explicitFormat && /\.(?:patch|diff)$/i.test(name);
   const changes = useMemo(() => (patch ? patchSummary(content) : undefined), [content, patch]);
