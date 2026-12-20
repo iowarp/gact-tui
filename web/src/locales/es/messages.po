@@ -20558,6 +20558,10 @@ msgstr "No se pudieron cargar los flujos"
 msgid "Focus {focusLabel}"
 msgstr "Enfocar {focusLabel}"
 
+#: src/components/clio/science-map.tsx
+msgid "Focus on the answer at readable zoom"
+msgstr "Centrar en la respuesta con zoom legible"
+
 #: src/components/clio/a2ui-workflow-catalog.tsx
 msgid "Focus selected step"
 msgstr "Enfocar el paso seleccionado"

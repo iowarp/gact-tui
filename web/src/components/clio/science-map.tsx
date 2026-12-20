@@ -41,8 +41,9 @@ import {
 } from './science-study-view';
 import { plural, t } from '@lingui/core/macro';
 
-const ZOOMS = [0.4, 0.5, 0.65, 0.8, 1, 1.25, 1.5] as const;
-const MINIMAP_WIDTH = 200;
+const READABLE_MIN_ZOOM = 0.85;
+const ZOOMS = [0.25, 0.4, 0.5, 0.65, 0.8, 0.9, 1, 1.25, 1.5] as const;
+const MINIMAP_WIDTH = 176;
 
 export interface ScienceMapProps {
   view: StudyView;
@@ -59,7 +60,8 @@ export interface ScienceMapProps {
 
 /**
  * The study drawn from its recorded links, in a pane that scrolls both ways.
- * It opens with the answer in view, or the most recently written card.
+ * It opens at a readable zoom with the answer and its path in view (or the
+ * most recently written card), while Fit offers a whole-study overview.
  */
 export function ScienceMap({
   view,
@@ -70,9 +72,11 @@ export function ScienceMap({
   verticalSpace = 'normal',
 }: ScienceMapProps) {
   const [behindAnswer, setBehindAnswer] = useState(false);
-  const [showMinimap, setShowMinimap] = useState(false);
-  const [zoom, setZoom] = useState(1);
-  const userZoomed = useRef(false);
+  const [minimapPref, setMinimapPref] = useState<boolean | null>(null);
+  const [posture, setPosture] = useState<'readable' | 'overview' | 'custom'>('readable');
+  const [customZoom, setCustomZoom] = useState(1);
+  const [frameRevision, setFrameRevision] = useState(0);
+  const framedKeyRef = useRef('');
   const hasAnswer = view.questions.some((question) => question.answer);
   const limits = useMemo(() => verticalSpaceLimits(verticalSpace), [verticalSpace]);
   const layout = useMemo(
@@ -82,6 +86,40 @@ export function ScienceMap({
   const scroller = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState({ left: 0, top: 0, width: 0, height: 0 });
   const [paneSize, setPaneSize] = useState({ width: 0, height: 0 });
+
+  const fitBoth = useMemo(() => {
+    if (paneSize.width <= 0 || paneSize.height <= 0) return 1;
+    return Math.min(
+      (paneSize.width - 16) / Math.max(1, layout.width),
+      (paneSize.height - 16) / Math.max(1, layout.height),
+      1,
+    );
+  }, [layout.height, layout.width, paneSize.height, paneSize.width]);
+
+  const readableZoom = useMemo(() => {
+    if (fitBoth >= READABLE_MIN_ZOOM) {
+      return Math.floor(fitBoth * 100) / 100;
+    }
+    return paneSize.width > 0 && paneSize.width < 760 ? 0.9 : 1;
+  }, [fitBoth, paneSize.width]);
+
+  const overviewZoom = useMemo(
+    () => Math.max(0.22, Math.floor(fitBoth * 100) / 100),
+    [fitBoth],
+  );
+
+  const zoom =
+    posture === 'readable'
+      ? readableZoom
+      : posture === 'overview'
+        ? overviewZoom
+        : customZoom;
+
+  const overflows =
+    paneSize.width > 0 &&
+    paneSize.height > 0 &&
+    (layout.width * zoom > paneSize.width + 8 || layout.height * zoom > paneSize.height + 8);
+  const showMinimap = minimapPref ?? (overflows && posture !== 'overview' && paneSize.width >= 820);
 
   const readViewport = useCallback(() => {
     const el = scroller.current;
@@ -104,31 +142,49 @@ export function ScienceMap({
         0,
         card.w * nextZoom > el.clientWidth - 24 ? readableStartLeft : centeredLeft,
       );
-      el.scrollTop = Math.max(0, (card.y + card.h) * nextZoom - el.clientHeight + 24);
+      const bottomAlignedTop = (card.y + card.h) * nextZoom - el.clientHeight + 24;
+      const topAlignedTop = card.y * nextZoom - 16;
+      el.scrollTop = Math.max(
+        0,
+        card.h * nextZoom > el.clientHeight - 40 ? topAlignedTop : bottomAlignedTop,
+      );
       readViewport();
     },
     [readViewport, zoom],
   );
 
-  // Auto-fit when opening or resizing the pane (unless the reader zoomed manually).
+  // Frame at readable zoom on the answer/focus card (or origin in overview mode)
+  // once the DOM container reflects the active scale.
   useLayoutEffect(() => {
     const el = scroller.current;
-    if (!el || paneSize.width <= 0 || paneSize.height <= 0 || userZoomed.current) return;
-    const fitBoth = Math.min(
-      (paneSize.width - 16) / Math.max(1, layout.width),
-      (paneSize.height - 16) / Math.max(1, layout.height),
-      1,
-    );
-    const nextZoom = Math.max(0.2, Math.floor(fitBoth * 100) / 100);
-    setZoom(nextZoom);
-    if (layout.width * nextZoom <= paneSize.width && layout.height * nextZoom <= paneSize.height) {
+    if (!el || paneSize.width <= 0 || paneSize.height <= 0 || posture === 'custom') return;
+    const frameKey = `${posture}:${frameRevision}:${behindAnswer}:${verticalSpace}:${layout.focus?.key ?? 'none'}:${Math.round(paneSize.width)}x${Math.round(paneSize.height)}`;
+    if (framedKeyRef.current === frameKey) return;
+    framedKeyRef.current = frameKey;
+    if (
+      posture === 'overview' ||
+      (layout.width * zoom <= paneSize.width + 4 && layout.height * zoom <= paneSize.height + 4)
+    ) {
       el.scrollLeft = 0;
       el.scrollTop = 0;
       readViewport();
     } else {
-      bringIntoView(layout.focus, nextZoom);
+      bringIntoView(layout.focus, zoom);
     }
-  }, [behindAnswer, bringIntoView, layout.focus, layout.height, layout.width, paneSize.height, paneSize.width, readViewport]);
+  }, [
+    behindAnswer,
+    bringIntoView,
+    frameRevision,
+    layout.focus,
+    layout.height,
+    layout.width,
+    paneSize.height,
+    paneSize.width,
+    posture,
+    readViewport,
+    verticalSpace,
+    zoom,
+  ]);
 
   useEffect(() => {
     if (!reveal) return;
@@ -151,19 +207,24 @@ export function ScienceMap({
   }, [readViewport]);
 
   const step = (direction: 1 | -1) => {
-    userZoomed.current = true;
-    const index = ZOOMS.findIndex((value) => value >= zoom);
-    const next = ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, index + direction))];
-    if (next) setZoom(next);
+    const currentIndex =
+      direction > 0
+        ? ZOOMS.findIndex((value) => value > zoom + 0.005)
+        : ZOOMS.findLastIndex((value) => value < zoom - 0.005);
+    const fallbackIndex = direction > 0 ? ZOOMS.length - 1 : 0;
+    const next = ZOOMS[currentIndex >= 0 ? currentIndex : fallbackIndex];
+    if (next) {
+      setCustomZoom(next);
+      setPosture('custom');
+    }
   };
-  const fit = () => {
-    const el = scroller.current;
-    if (!el) return;
-    userZoomed.current = false;
-    const wanted = Math.min((el.clientWidth - 16) / layout.width, (el.clientHeight - 16) / layout.height, 1);
-    setZoom(Math.max(0.2, Math.round(wanted * 100) / 100));
-    el.scrollLeft = 0;
-    el.scrollTop = 0;
+  const resetReadable = () => {
+    setPosture('readable');
+    setFrameRevision((n) => n + 1);
+  };
+  const toggleOverview = () => {
+    setPosture((prev) => (prev === 'overview' ? 'readable' : 'overview'));
+    setFrameRevision((n) => n + 1);
   };
 
   const scopes: { value: boolean; label: string }[] = [
@@ -195,7 +256,11 @@ export function ScienceMap({
                 data-map-scope={scope.value ? 'behind' : 'whole'}
                 disabled={disabled}
                 key={scope.label}
-                onClick={() => setBehindAnswer(scope.value)}
+                onClick={() => {
+                  setBehindAnswer(scope.value);
+                  if (posture === 'overview') setPosture('readable');
+                  setFrameRevision((n) => n + 1);
+                }}
                 role="radio"
                 {...hintProps(disabled ? t`The study has no answer yet` : undefined)}
                 type="button"
@@ -215,9 +280,15 @@ export function ScienceMap({
           label={t`Zoom out`}
           onClick={() => step(-1)}
         />
-        <span className="w-10 text-center font-mono text-xs text-muted-foreground tabular-nums">
+        <button
+          className="w-11 rounded px-1 py-0.5 text-center font-mono text-xs text-muted-foreground tabular-nums transition-colors hover:bg-hover hover:text-foreground"
+          data-map-zoom-reset
+          onClick={resetReadable}
+          type="button"
+          {...hintProps(t`Focus on the answer at readable zoom`)}
+        >
           {percent}%
-        </span>
+        </button>
         <IconButton
           className="[&_svg]:size-3.5"
           icon={<AddIcon aria-hidden="true" />}
@@ -225,17 +296,23 @@ export function ScienceMap({
           onClick={() => step(1)}
         />
         <IconButton
-          className="[&_svg]:size-3.5"
+          aria-pressed={posture === 'overview'}
+          className={cn('[&_svg]:size-3.5', posture === 'overview' && 'bg-accent/60 text-foreground')}
+          data-map-fit={posture === 'overview' ? 'overview' : 'readable'}
           icon={<Maximize2Icon aria-hidden="true" />}
-          label={t`Fit the whole study`}
-          onClick={fit}
+          label={
+            posture === 'overview'
+              ? t`Focus on the answer at readable zoom`
+              : t`Fit the whole study`
+          }
+          onClick={toggleOverview}
         />
         <IconButton
           aria-pressed={showMinimap}
           className={cn('[&_svg]:size-3.5', showMinimap && 'bg-accent/60 text-foreground')}
           icon={<MapIcon aria-hidden="true" />}
           label={showMinimap ? t`Hide overview map` : t`Show overview map`}
-          onClick={() => setShowMinimap((v) => !v)}
+          onClick={() => setMinimapPref( !showMinimap )}
         />
       </div>
       <div className="relative min-h-0 flex-1">
