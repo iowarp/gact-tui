@@ -48,7 +48,13 @@ import {
   type ScienceGroupBy,
 } from './science-log-explorer';
 import { ScienceExploreView } from './science-log-explore';
-import { StudyFilterBar, StudyHeader, type ScienceLogMode } from './science-log-filter-bar';
+import {
+  StudyFilterBar,
+  StudyHeader,
+  type ScienceLogMode,
+  type ScienceVerticalSpace,
+} from './science-log-filter-bar';
+import { VERTICAL_SPACE_STEPS } from './science-map-layout';
 import {
   backlinks,
   branchTitle,
@@ -196,6 +202,39 @@ function chooseStudyMode(study: string, mode: LogMode): void {
   }
 }
 
+const studySpaceKey = (study: string) => `clio.science-log.vspace.v1.${study}`;
+function chosenVerticalSpace(study: string): ScienceVerticalSpace {
+  try {
+    const saved = window.sessionStorage.getItem(studySpaceKey(study));
+    return VERTICAL_SPACE_STEPS.find((value) => value === saved) ?? 'normal';
+  } catch {
+    return 'normal';
+  }
+}
+function chooseVerticalSpace(study: string, space: ScienceVerticalSpace): void {
+  try {
+    window.sessionStorage.setItem(studySpaceKey(study), space);
+  } catch {
+    // storage blocked
+  }
+}
+
+const studyHeaderCollapsedKey = (study: string) => `clio.science-log.header-collapsed.v1.${study}`;
+function chosenHeaderCollapsed(study: string): boolean {
+  try {
+    return window.sessionStorage.getItem(studyHeaderCollapsedKey(study)) === '1';
+  } catch {
+    return false;
+  }
+}
+function chooseHeaderCollapsed(study: string, collapsed: boolean): void {
+  try {
+    window.sessionStorage.setItem(studyHeaderCollapsedKey(study), collapsed ? '1' : '0');
+  } catch {
+    // storage blocked
+  }
+}
+
 const DASHBOARD_ARTIFACT = /^artifact_[A-Za-z0-9_-]+$/u;
 const TRACE_DEFAULT = 440;
 const TRACE_MIN = 280;
@@ -236,6 +275,26 @@ export function ScienceLogView({
     },
     [study.study],
   );
+  const [verticalSpace, setVerticalSpaceState] = useState<ScienceVerticalSpace>(() =>
+    chosenVerticalSpace(study.study),
+  );
+  const setVerticalSpace = useCallback(
+    (next: ScienceVerticalSpace) => {
+      chooseVerticalSpace(study.study, next);
+      setVerticalSpaceState(next);
+    },
+    [study.study],
+  );
+  const [headerCollapsed, setHeaderCollapsedState] = useState<boolean>(() =>
+    chosenHeaderCollapsed(study.study),
+  );
+  const toggleHeaderCollapsed = useCallback(() => {
+    setHeaderCollapsedState((prev) => {
+      const next = !prev;
+      chooseHeaderCollapsed(study.study, next);
+      return next;
+    });
+  }, [study.study]);
 
   const [selected, setSelected] = useState<string>();
   const [selectedRun, setSelectedRun] = useState<string>();
@@ -473,6 +532,7 @@ export function ScienceLogView({
 
       {!openedView ? (
         <StudyHeader
+          collapsed={headerCollapsed}
           facts={view.header}
           mode={mode}
           name={name}
@@ -482,8 +542,11 @@ export function ScienceLogView({
           }}
           onOpenReport={onOpenReport}
           onOpenView={openView}
+          onToggleCollapsed={toggleHeaderCollapsed}
+          onVerticalSpaceChange={setVerticalSpace}
           onWriteReport={onWriteReport}
           report={study.report}
+          verticalSpace={verticalSpace}
           views={study.views}
           writingReport={writingReport}
         />
@@ -518,6 +581,7 @@ export function ScienceLogView({
                     onSelectStop={() => setMode('findings')}
                     reveal={mapReveal}
                     selected={selected ?? view.runById.get(selectedRun ?? '')?.experiment}
+                    verticalSpace={verticalSpace}
                     view={view}
                   />
                 ) : (
@@ -540,6 +604,7 @@ export function ScienceLogView({
                     study={study}
                     titles={titles}
                     trace={trace}
+                    verticalSpace={verticalSpace}
                     view={view}
                   />
                 ) : (
@@ -556,6 +621,7 @@ export function ScienceLogView({
                   }}
                   selectedRun={selectedRun}
                   stops={study.stops}
+                  verticalSpace={verticalSpace}
                   view={view}
                 />
               </TabsContent>
@@ -576,6 +642,7 @@ export function ScienceLogView({
                   selectedEntryId={selected ?? ''}
                   study={study}
                   titles={titles}
+                  verticalSpace={verticalSpace}
                 />
               </TabsContent>
             </div>

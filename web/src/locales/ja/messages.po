@@ -3628,6 +3628,10 @@ msgstr "{targets}件中{met}件の目標を達成"
 msgid "{met} of {total} met"
 msgstr "{total}件中{met}件達成"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "{met}/{targets} targets"
+msgstr "目標 {met}/{targets}"
+
 #: src/components/clio/service-installation-method.tsx
 msgid "{method}: available"
 msgstr "{method}：利用可能"
@@ -4249,6 +4253,10 @@ msgstr "{total}件中{passed}件合格"
 #: src/components/clio/science-findings.tsx
 msgid "{passed} passed, {failed} failed"
 msgstr "{passed}件合格、{failed}件不合格"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "{passed}/{evidence} checks"
+msgstr "検証 {passed}/{evidence}"
 
 #: src/components/clio/tool-result-workspace-file.tsx
 #: src/components/clio/workspace-image-thumbnail.tsx
@@ -8077,6 +8085,10 @@ msgstr "すべての状態"
 msgid "All steps"
 msgstr "すべての手順"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "All text"
+msgstr "全文表示"
+
 #: src/components/clio/plugin-tool-settings.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
 msgid "All tools"
@@ -8104,6 +8116,14 @@ msgstr "すべての書き込み・削除ツール"
 #: src/components/clio/plugin-tool-settings.tsx
 msgid "All write and delete tools"
 msgstr "すべての書き込み・削除ツール"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Allot less vertical space"
+msgstr "縦方向の表示スペースを減らす"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Allot more vertical space"
+msgstr "縦方向の表示スペースを増やす"
 
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/settings-access-rule-model.ts
@@ -13058,6 +13078,10 @@ msgstr "質問{number}を折りたたむ"
 #: src/components/clio/transcript-task-row.tsx
 msgid "Collapse task {title}"
 msgstr "タスク{title}を折りたたむ"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Collapse the research question to free vertical space"
+msgstr "研究課題を折りたたんで縦方向のスペースを広げる"
 
 #: src/components/clio/workspace-navigation-tree-item.tsx
 msgid "Collapse workspace {labelText}"
@@ -19386,6 +19410,10 @@ msgstr "質問{number}を展開"
 msgid "Expand task {title}"
 msgstr "タスク{title}を展開"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Expand the research question"
+msgstr "研究課題を展開する"
+
 #: src/lib/attention-evidence-navigation.ts
 msgid "Expand this message’s activity to inspect the referenced field."
 msgstr "参照されたフィールドを確認するには、このメッセージのアクティビティを展開してください。"
@@ -21894,6 +21922,10 @@ msgstr "ほかを隠す"
 #: src/components/clio/latex-frame-controls.tsx
 msgid "Hide outline"
 msgstr "アウトラインを非表示"
+
+#: src/components/clio/science-map.tsx
+msgid "Hide overview map"
+msgstr "全体マップを隠す"
 
 #: src/components/clio/model-picker-catalog.tsx
 msgid "Hide providers"
@@ -37962,6 +37994,10 @@ msgstr "ナビゲーションのサイズを変更"
 msgid "Resize source and PDF panes"
 msgstr "ソースとPDFペインのサイズを変更"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Resize study question header"
+msgstr "研究課題ヘッダーの高さを変更"
+
 #: src/components/clio/science-checks-grid.tsx
 msgid "Resize the check names"
 msgstr "チェック名列のサイズを変更"
@@ -42428,6 +42464,10 @@ msgstr "いつでも表示・非表示"
 msgid "Show outline"
 msgstr "アウトラインを表示"
 
+#: src/components/clio/science-map.tsx
+msgid "Show overview map"
+msgstr "全体マップを表示"
+
 #: src/components/clio/composer-queue.tsx
 msgid "Show queued messages"
 msgstr "待機中のメッセージを表示"
@@ -43804,6 +43844,7 @@ msgstr "停滞"
 msgid "Stalled"
 msgstr "停滞"
 
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/tool-operation-result.tsx
 msgid "Standard"
 msgstr "標準"
@@ -45391,6 +45432,10 @@ msgstr "このページを簡単に案内しましょうか？"
 msgid "takes {inputs}"
 msgstr "入力: {inputs}"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Tall"
+msgstr "広め"
+
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-how-we-know.tsx
 msgid "Target"
@@ -46063,7 +46108,7 @@ msgstr "エージェントのウェブブラウザーはインストール済み
 msgid "The agent's web browser needs attention."
 msgstr "エージェントのウェブブラウザーに対応が必要です。"
 
-#. placeholder {0}: short(row.question, 60)
+#. placeholder {0}: short(row.question, questionLimit)
 #: src/components/clio/science-findings.tsx
 msgid "the answer of an earlier study: {0}"
 msgstr "以前の研究の回答: {0}"
@@ -52008,6 +52053,14 @@ msgstr "Vertexのリージョン。"
 #: src/widget-gallery-demos.ts
 msgid "Vertical displacement chart"
 msgstr "鉛直変位のグラフ"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Vertical space allotted to items"
+msgstr "各項目に割り当てる縦方向のスペース"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Vertical space for cards and rows: {spaceLabel}"
+msgstr "カードと行の縦方向スペース: {spaceLabel}"
 
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "via {host}"

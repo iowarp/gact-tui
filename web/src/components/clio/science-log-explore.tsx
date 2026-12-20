@@ -20,6 +20,7 @@ import {
 } from './science-log-explorer';
 import { ScienceEntryDetail } from './science-log-panel';
 import type { ScienceCallLinks } from './science-log-sources';
+import type { ScienceVerticalSpace } from './science-map-layout';
 import { ph, plural, t } from '@lingui/core/macro';
 
 export interface ScienceExploreViewProps {
@@ -36,6 +37,7 @@ export interface ScienceExploreViewProps {
   backlinksMap: ReadonlyMap<string, EntryEdge[]>;
   links: ScienceCallLinks;
   titles: ReadonlyMap<string, string>;
+  verticalSpace?: ScienceVerticalSpace;
 }
 
 const GROUP_PAGE_SIZE = 25;
@@ -53,6 +55,7 @@ export function ScienceExploreView({
   backlinksMap,
   links,
   titles,
+  verticalSpace = 'normal',
 }: ScienceExploreViewProps) {
   const groups = useMemo(
     () => groupStudyEntries(filteredEntries, groupBy, study, index),
@@ -154,7 +157,14 @@ export function ScienceExploreView({
                         state={{ label: group.stateLabel, tone: group.stateTone }}
                       />
                     ) : null}
-                    <span className="min-w-0 truncate text-body-sm font-semibold text-foreground">
+                    <span
+                      className={cn(
+                        'min-w-0 text-body-sm font-semibold text-foreground',
+                        verticalSpace === 'normal' && 'truncate',
+                        verticalSpace === 'tall' && 'line-clamp-3 break-words whitespace-normal',
+                        verticalSpace === 'full' && 'break-words whitespace-normal',
+                      )}
+                    >
                       {group.title}
                     </span>
                   </button>
@@ -226,8 +236,15 @@ export function ScienceExploreView({
                                   {agentLabel}
                                 </span>
                               </div>
-                              <p className="mt-0.5 text-body-sm leading-snug text-foreground">
-                                {entryHeadline(entry, 160)}
+                              <p className="mt-0.5 text-body-sm leading-snug text-foreground [overflow-wrap:anywhere]">
+                                {entryHeadline(
+                                  entry,
+                                  verticalSpace === 'full'
+                                    ? 2400
+                                    : verticalSpace === 'tall'
+                                      ? 400
+                                      : 160,
+                                )}
                               </p>
                               {!expanded && prov.length > 0 ? (
                                 <p className="mt-0.5 text-caption text-muted-foreground">

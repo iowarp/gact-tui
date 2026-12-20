@@ -1,4 +1,4 @@
-import { Maximize2Icon, MinusIcon } from 'lucide-react';
+import { MapIcon, Maximize2Icon, MinusIcon } from 'lucide-react';
 import {
   useCallback,
   useEffect,
@@ -13,7 +13,14 @@ import { AddIcon } from '@/lib/icon-vocabulary';
 import { hintProps } from '@/lib/hover-hint';
 import { cn } from '@/lib/utils';
 import { IconButton } from './primitives/icon-button';
-import { layoutStudyMap, type MapCard, type MapLayout } from './science-map-layout';
+import {
+  layoutStudyMap,
+  verticalSpaceLimits,
+  type MapCard,
+  type MapLayout,
+  type ScienceVerticalSpace,
+  type VerticalSpaceLimits,
+} from './science-map-layout';
 import { OutcomeMark } from './science-marks';
 import {
   answerFacts,
@@ -46,19 +53,29 @@ export interface ScienceMapProps {
   /** Ask the map to bring an entry's card into view. */
   reveal?: { id: string; at: number };
   builtOn?: ReactNode;
+  verticalSpace?: ScienceVerticalSpace;
 }
 
 /**
  * The study drawn from its recorded links, in a pane that scrolls both ways.
  * It opens with the answer in view, or the most recently written card.
  */
-export function ScienceMap({ view, selected, onSelectEntry, onSelectStop, reveal }: ScienceMapProps) {
+export function ScienceMap({
+  view,
+  selected,
+  onSelectEntry,
+  onSelectStop,
+  reveal,
+  verticalSpace = 'normal',
+}: ScienceMapProps) {
   const [behindAnswer, setBehindAnswer] = useState(false);
+  const [showMinimap, setShowMinimap] = useState(true);
   const [zoom, setZoom] = useState(1);
   const hasAnswer = view.questions.some((question) => question.answer);
+  const limits = useMemo(() => verticalSpaceLimits(verticalSpace), [verticalSpace]);
   const layout = useMemo(
-    () => layoutStudyMap(view, { behindAnswer: behindAnswer && hasAnswer }),
-    [view, behindAnswer, hasAnswer],
+    () => layoutStudyMap(view, { behindAnswer: behindAnswer && hasAnswer, verticalSpace }),
+    [view, behindAnswer, hasAnswer, verticalSpace],
   );
   const scroller = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState({ left: 0, top: 0, width: 0, height: 0 });
@@ -193,6 +210,13 @@ export function ScienceMap({ view, selected, onSelectEntry, onSelectStop, reveal
           label={t`Fit the whole study`}
           onClick={fit}
         />
+        <IconButton
+          aria-pressed={showMinimap}
+          className={cn('[&_svg]:size-3.5', showMinimap && 'bg-accent/60 text-foreground')}
+          icon={<MapIcon aria-hidden="true" />}
+          label={showMinimap ? t`Hide overview map` : t`Show overview map`}
+          onClick={() => setShowMinimap((v) => !v)}
+        />
       </div>
       <div className="relative min-h-0 flex-1">
         <div
@@ -231,6 +255,7 @@ export function ScienceMap({ view, selected, onSelectEntry, onSelectStop, reveal
                 <MapCardView
                   card={card}
                   key={card.key}
+                  limits={limits}
                   onSelectEntry={onSelectEntry}
                   onSelectStop={onSelectStop}
                   selected={Boolean(card.entry && card.entry.id === selected)}
@@ -240,16 +265,18 @@ export function ScienceMap({ view, selected, onSelectEntry, onSelectStop, reveal
             </div>
           </div>
         </div>
-        <Minimap
-          layout={layout}
-          onMove={(left, top) => {
-            const el = scroller.current;
-            if (!el) return;
-            el.scrollLeft = left * zoom;
-            el.scrollTop = top * zoom;
-          }}
-          viewport={viewport}
-        />
+        {showMinimap ? (
+          <Minimap
+            layout={layout}
+            onMove={(left, top) => {
+              const el = scroller.current;
+              if (!el) return;
+              el.scrollLeft = left * zoom;
+              el.scrollTop = top * zoom;
+            }}
+            viewport={viewport}
+          />
+        ) : null}
       </div>
     </div>
   );
@@ -363,17 +390,19 @@ function TargetMark({ check }: { check: CheckView }) {
 function MapCardView({
   card,
   view,
+  limits,
   selected,
   onSelectEntry,
   onSelectStop,
 }: {
   card: MapCard;
   view: StudyView;
+  limits: VerticalSpaceLimits;
   selected: boolean;
   onSelectEntry: (entryId: string) => void;
   onSelectStop?: (stopId: string) => void;
 }) {
-  const body = cardBody(card, view);
+  const body = cardBody(card, view, limits);
   return (
     <button
       aria-pressed={selected}
@@ -396,7 +425,7 @@ function MapCardView({
   );
 }
 
-function cardBody(card: MapCard, view: StudyView): ReactNode {
+function cardBody(card: MapCard, view: StudyView, limits: VerticalSpaceLimits): ReactNode {
   switch (card.kind) {
     case 'question': {
       const question = card.question;
@@ -411,11 +440,11 @@ function cardBody(card: MapCard, view: StudyView): ReactNode {
       return (
         <>
           <Kind label={t`Question`} state={state} tone={question.state === 'concluded' ? 'good' : 'plain'} />
-          <span className="font-semibold" style={clamp(3)}>
+          <span className="font-semibold break-words" style={clamp(limits.question)}>
             {question.statement}
           </span>
           {question.targets.length ? (
-            <span className="block text-[11.5px]" style={clamp(2)}>
+            <span className="block text-[11.5px]" style={clamp(limits.targets)}>
               <span className="text-muted-foreground">
                 {t`Targets, ${met} of ${question.targets.length} met`}{' '}
               </span>
@@ -434,11 +463,11 @@ function cardBody(card: MapCard, view: StudyView): ReactNode {
       return (
         <>
           <Kind label={t`Idea ${idea.number}`} />
-          <span className="font-semibold" style={clamp(4)}>
+          <span className="font-semibold break-words" style={clamp(limits.idea)}>
             {idea.claim}
           </span>
           {origin ? (
-            <span className="block text-[11.5px] text-muted-foreground" style={clamp(2)}>
+            <span className="block text-[11.5px] text-muted-foreground" style={clamp(limits.origin)}>
               {origin}
             </span>
           ) : null}
@@ -453,11 +482,15 @@ function cardBody(card: MapCard, view: StudyView): ReactNode {
           <Kind label={method || t`Experiment`} />
           {runs.length ? (
             runs.map((run) => (
-              <span className="flex items-center gap-1" data-map-run={run.id} key={run.id}>
-                <span className="truncate" {...hintProps(t`Run ${run.number}: ${run.text}`)}>
+              <span className="flex items-start gap-1" data-map-run={run.id} key={run.id}>
+                <span
+                  className={cn('min-w-0 flex-1', limits.run <= 1 ? 'truncate' : 'break-words')}
+                  style={limits.run > 1 ? clamp(limits.run) : undefined}
+                  {...hintProps(t`Run ${run.number}: ${run.text}`)}
+                >
                   {run.text}
                 </span>
-                {run.outcome ? <OutcomeMark value={run.outcome} /> : null}
+                {run.outcome ? <OutcomeMark className="mt-0.5" value={run.outcome} /> : null}
               </span>
             ))
           ) : (
@@ -472,7 +505,9 @@ function cardBody(card: MapCard, view: StudyView): ReactNode {
       return (
         <>
           <Kind label={t`Verdict`} state={verdictLabel(idea.status).toLowerCase()} tone={card.tone} />
-          <span style={clamp(4)}>{idea.reason || t`No reason was recorded`}</span>
+          <span className="break-words" style={clamp(limits.verdict)}>
+            {idea.reason || t`No reason was recorded`}
+          </span>
         </>
       );
     }
@@ -480,7 +515,7 @@ function cardBody(card: MapCard, view: StudyView): ReactNode {
       return (
         <>
           <Kind label={t`Question changed`} />
-          <span style={clamp(4)}>
+          <span className="break-words" style={clamp(limits.reframe)}>
             {typeof card.entry?.fields['rationale'] === 'string' ? card.entry.fields['rationale'] : ''}
           </span>
         </>
@@ -492,7 +527,7 @@ function cardBody(card: MapCard, view: StudyView): ReactNode {
           <span className={cn('block text-[11px] leading-[18px]', open ? 'text-warning' : 'text-muted-foreground')}>
             {open ? t`Open conflict` : t`Conflict, resolved`}
           </span>
-          <span style={clamp(3)}>
+          <span className="break-words" style={clamp(limits.conflict)}>
             {typeof card.entry?.fields['description'] === 'string' ? card.entry.fields['description'] : ''}
           </span>
         </>
@@ -508,7 +543,7 @@ function cardBody(card: MapCard, view: StudyView): ReactNode {
           <span className="block text-[11px] leading-[18px] text-warning">
             {decided ? t`Decided by ${who}` : t`Stopped`}
           </span>
-          <span style={clamp(2)}>
+          <span className="break-words" style={clamp(limits.stop)}>
             {stopTitle(stop)}
             {decided ? '' : `, ${stopReasonText(stop)}`}
           </span>
@@ -523,15 +558,19 @@ function cardBody(card: MapCard, view: StudyView): ReactNode {
       return (
         <>
           <Kind label={t`Answer`} />
-          <span className="block font-voice text-[15px] leading-[22px]" style={clamp(2)}>
+          <span className="block font-voice text-[15px] leading-[22px] break-words" style={clamp(limits.answerLead)}>
             {answerText(answer)}
           </span>
-          {claims.slice(0, 7).map(({ claim, index }) => (
-            <span className="block truncate" key={index}>
+          {claims.slice(0, limits.maxClaims).map(({ claim, index }) => (
+            <span
+              className={cn('block', limits.claim <= 1 ? 'truncate' : 'break-words')}
+              key={index}
+              style={limits.claim > 1 ? clamp(limits.claim) : undefined}
+            >
               {claim.text}
             </span>
           ))}
-          <span className="block text-[11.5px] text-muted-foreground" style={clamp(4)}>
+          <span className="block text-[11.5px] text-muted-foreground break-words" style={clamp(limits.facts)}>
             {facts.line ? `${facts.line}. ` : ''}
             {unchecked.length ? t`Not checked: ${unchecked.join('; ')}` : ''}
           </span>

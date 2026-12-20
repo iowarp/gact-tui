@@ -3628,6 +3628,10 @@ msgstr "Επιτεύχθηκαν {met} από {targets} στόχους"
 msgid "{met} of {total} met"
 msgstr "Επιτεύχθηκαν {met} από {total}"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "{met}/{targets} targets"
+msgstr "{met}/{targets} στόχοι"
+
 #: src/components/clio/service-installation-method.tsx
 msgid "{method}: available"
 msgstr "{method}: διαθέσιμο"
@@ -4249,6 +4253,10 @@ msgstr "Επιτυχία σε {passed} από {total}"
 #: src/components/clio/science-findings.tsx
 msgid "{passed} passed, {failed} failed"
 msgstr "{passed} επιτυχείς, {failed} αποτυχημένες"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "{passed}/{evidence} checks"
+msgstr "{passed}/{evidence} έλεγχοι"
 
 #: src/components/clio/tool-result-workspace-file.tsx
 #: src/components/clio/workspace-image-thumbnail.tsx
@@ -8077,6 +8085,10 @@ msgstr "Όλες οι καταστάσεις"
 msgid "All steps"
 msgstr "Όλα τα βήματα"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "All text"
+msgstr "Όλο το κείμενο"
+
 #: src/components/clio/plugin-tool-settings.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
 msgid "All tools"
@@ -8104,6 +8116,14 @@ msgstr "όλα τα εργαλεία εγγραφής και διαγραφής"
 #: src/components/clio/plugin-tool-settings.tsx
 msgid "All write and delete tools"
 msgstr "Όλα τα εργαλεία εγγραφής και διαγραφής"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Allot less vertical space"
+msgstr "Διάθεση λιγότερου κατακόρυφου χώρου"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Allot more vertical space"
+msgstr "Διάθεση περισσότερου κατακόρυφου χώρου"
 
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/settings-access-rule-model.ts
@@ -13058,6 +13078,10 @@ msgstr "Σύμπτυξη ερώτησης {number}"
 #: src/components/clio/transcript-task-row.tsx
 msgid "Collapse task {title}"
 msgstr "Σύμπτυξη εργασίας {title}"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Collapse the research question to free vertical space"
+msgstr "Σύμπτυξη του ερευνητικού ερωτήματος για απελευθέρωση κατακόρυφου χώρου"
 
 #: src/components/clio/workspace-navigation-tree-item.tsx
 msgid "Collapse workspace {labelText}"
@@ -19386,6 +19410,10 @@ msgstr "Ανάπτυξη ερώτησης {number}"
 msgid "Expand task {title}"
 msgstr "Ανάπτυξη εργασίας {title}"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Expand the research question"
+msgstr "Ανάπτυξη του ερευνητικού ερωτήματος"
+
 #: src/lib/attention-evidence-navigation.ts
 msgid "Expand this message’s activity to inspect the referenced field."
 msgstr "Αναπτύξτε τη δραστηριότητα αυτού του μηνύματος για να ελέγξετε το πεδίο αναφοράς."
@@ -21894,6 +21922,10 @@ msgstr "Απόκρυψη άλλων"
 #: src/components/clio/latex-frame-controls.tsx
 msgid "Hide outline"
 msgstr "Απόκρυψη διάρθρωσης"
+
+#: src/components/clio/science-map.tsx
+msgid "Hide overview map"
+msgstr "Απόκρυψη χάρτη επισκόπησης"
 
 #: src/components/clio/model-picker-catalog.tsx
 msgid "Hide providers"
@@ -37962,6 +37994,10 @@ msgstr "Αλλαγή μεγέθους πλοήγησης"
 msgid "Resize source and PDF panes"
 msgstr "Αλλαγή μεγέθους πλαισίων πηγής και PDF"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Resize study question header"
+msgstr "Αλλαγή μεγέθους κεφαλίδας ερωτήματος μελέτης"
+
 #: src/components/clio/science-checks-grid.tsx
 msgid "Resize the check names"
 msgstr "Αλλαγή μεγέθους ονομάτων ελέγχων"
@@ -42428,6 +42464,10 @@ msgstr "Εμφάνιση ή απόκρυψη ανά πάσα στιγμή"
 msgid "Show outline"
 msgstr "Εμφάνιση διάρθρωσης"
 
+#: src/components/clio/science-map.tsx
+msgid "Show overview map"
+msgstr "Εμφάνιση χάρτη επισκόπησης"
+
 #: src/components/clio/composer-queue.tsx
 msgid "Show queued messages"
 msgstr "Εμφάνιση μηνυμάτων σε αναμονή"
@@ -43804,6 +43844,7 @@ msgstr "Στασιμότητα"
 msgid "Stalled"
 msgstr "Κόλλησε"
 
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/tool-operation-result.tsx
 msgid "Standard"
 msgstr "Τυπικό"
@@ -45391,6 +45432,10 @@ msgstr "Θέλετε μια σύντομη ξενάγηση σε αυτήν τη
 msgid "takes {inputs}"
 msgstr "δέχεται {inputs}"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Tall"
+msgstr "Ψηλό"
+
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-how-we-know.tsx
 msgid "Target"
@@ -46063,7 +46108,7 @@ msgstr "Το πρόγραμμα περιήγησης του πράκτορα ε�
 msgid "The agent's web browser needs attention."
 msgstr "Το πρόγραμμα περιήγησης του πράκτορα χρειάζεται προσοχή."
 
-#. placeholder {0}: short(row.question, 60)
+#. placeholder {0}: short(row.question, questionLimit)
 #: src/components/clio/science-findings.tsx
 msgid "the answer of an earlier study: {0}"
 msgstr "απάντηση προηγούμενης μελέτης: {0}"
@@ -52008,6 +52053,14 @@ msgstr "Περιοχή Vertex."
 #: src/widget-gallery-demos.ts
 msgid "Vertical displacement chart"
 msgstr "Γράφημα κατακόρυφης μετατόπισης"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Vertical space allotted to items"
+msgstr "Κατακόρυφος χώρος που διατίθεται στα στοιχεία"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Vertical space for cards and rows: {spaceLabel}"
+msgstr "Κατακόρυφος χώρος για κάρτες και γραμμές: {spaceLabel}"
 
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "via {host}"

@@ -20,6 +20,7 @@ import { hintProps } from '@/lib/hover-hint';
 import { formatList } from '@/lib/locale-format';
 import { cn } from '@/lib/utils';
 import type { TraceStart } from './science-how-we-know';
+import type { ScienceVerticalSpace } from './science-map-layout';
 import { StateTag } from './science-marks';
 import {
   answerFacts,
@@ -57,10 +58,11 @@ export interface ScienceFindingsProps {
   onOpenStudy?: (row: ScienceBuildsOn) => void;
   /** Show the runs a waiting question names. */
   onSeeRuns?: (checkId: string) => void;
+  verticalSpace?: ScienceVerticalSpace;
 }
 
 const short = (value: string, limit: number) =>
-  value.length <= limit ? value : `${value.slice(0, limit - 1).trimEnd()}…`;
+  !Number.isFinite(limit) || value.length <= limit ? value : `${value.slice(0, limit - 1).trimEnd()}…`;
 
 /** Findings: one list that scrolls, the current question first, then each earlier one. */
 export function ScienceFindings({
@@ -74,8 +76,11 @@ export function ScienceFindings({
   answering,
   onOpenStudy,
   onSeeRuns,
+  verticalSpace = 'normal',
 }: ScienceFindingsProps) {
   const ordered = view.questions.toReversed();
+  const questionLimit =
+    verticalSpace === 'full' ? Number.POSITIVE_INFINITY : verticalSpace === 'tall' ? 160 : 60;
   return (
     <div className="clio-scrollbar h-full min-h-0 overflow-auto" data-slot="science-findings">
       {study.questions.map((question) => (
@@ -104,7 +109,7 @@ export function ScienceFindings({
                 <span className="block">{row.summary || row.question}</span>
                 <span className="mt-0.5 block text-xs text-muted-foreground">
                   {row.type === 'conclusion'
-                    ? t`the answer of an earlier study: ${short(row.question, 60)}`
+                    ? t`the answer of an earlier study: ${short(row.question, questionLimit)}`
                     : t`the question of an earlier study`}
                 </span>
               </span>
@@ -121,6 +126,7 @@ export function ScienceFindings({
           question={question}
           titles={titles}
           trace={trace}
+          verticalSpace={verticalSpace}
           view={view}
         />
       ))}
@@ -241,13 +247,19 @@ function CheckRow({
   nested,
   active,
   onTrace,
+  verticalSpace = 'normal',
 }: {
   check: CheckView;
   view: StudyView;
   nested?: boolean;
   active: boolean;
   onTrace: (start: TraceStart) => void;
+  verticalSpace?: ScienceVerticalSpace;
 }) {
+  const basisLimit =
+    verticalSpace === 'full' ? Number.POSITIVE_INFINITY : verticalSpace === 'tall' ? 160 : 48;
+  const rowPad =
+    verticalSpace === 'full' ? 'py-2.5' : verticalSpace === 'tall' ? 'py-2' : 'py-1.5';
   const bears = check.serves
     .filter((id) => view.byId.get(id)?.type !== 'question')
     .map((id) => view.nameOf(id))
@@ -265,7 +277,8 @@ function CheckRow({
     <button
       aria-pressed={active}
       className={cn(
-        'flex w-full items-center gap-2 rounded px-1 py-1.5 text-left text-sm hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+        'flex w-full items-center gap-2 rounded px-1 text-left text-sm hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+        rowPad,
         nested && 'pl-8 text-muted-foreground',
         active && 'bg-accent/60',
       )}
@@ -279,8 +292,15 @@ function CheckRow({
         <span className="[overflow-wrap:anywhere]">
           {check.state === 'replaced' ? t`Replaced: ${check.statement}` : check.statement}
         </span>
-        <span className="ml-2 text-xs text-muted-foreground" data-check-basis {...hintProps(check.basis)}>
-          {short(check.basis, 48)}
+        <span
+          className={cn(
+            'text-xs text-muted-foreground',
+            verticalSpace === 'normal' ? 'ml-2' : 'mt-0.5 block [overflow-wrap:anywhere]',
+          )}
+          data-check-basis
+          {...hintProps(check.basis)}
+        >
+          {short(check.basis, basisLimit)}
         </span>
         {bears ? (
           <span className="ml-2 text-xs text-muted-foreground" data-check-bears>
@@ -330,6 +350,7 @@ function CheckGroup({
   trace,
   onTrace,
   group,
+  verticalSpace = 'normal',
 }: {
   title: string;
   note: string;
@@ -339,6 +360,7 @@ function CheckGroup({
   trace?: TraceStart;
   onTrace: (start: TraceStart) => void;
   group: string;
+  verticalSpace?: ScienceVerticalSpace;
 }) {
   if (!checks.length && !setAside.length) return null;
   const nestedUnder = (id: string) => setAside.filter((check) => check.supersededBy === id);
@@ -351,14 +373,36 @@ function CheckGroup({
       <GroupTitle note={note} title={title} />
       {checks.map((check) => (
         <div key={check.id}>
-          <CheckRow active={isActive(check.id)} check={check} onTrace={onTrace} view={view} />
+          <CheckRow
+            active={isActive(check.id)}
+            check={check}
+            onTrace={onTrace}
+            verticalSpace={verticalSpace}
+            view={view}
+          />
           {nestedUnder(check.id).map((old) => (
-            <CheckRow active={isActive(old.id)} check={old} key={old.id} nested onTrace={onTrace} view={view} />
+            <CheckRow
+              active={isActive(old.id)}
+              check={old}
+              key={old.id}
+              nested
+              onTrace={onTrace}
+              verticalSpace={verticalSpace}
+              view={view}
+            />
           ))}
         </div>
       ))}
       {loose.map((check) => (
-        <CheckRow active={isActive(check.id)} check={check} key={check.id} nested onTrace={onTrace} view={view} />
+        <CheckRow
+          active={isActive(check.id)}
+          check={check}
+          key={check.id}
+          nested
+          onTrace={onTrace}
+          verticalSpace={verticalSpace}
+          view={view}
+        />
       ))}
     </section>
   );
@@ -392,6 +436,7 @@ function QuestionFindings({
   trace,
   onTrace,
   onSelectEntry,
+  verticalSpace = 'normal',
 }: {
   question: QuestionView;
   earlier: boolean;
@@ -400,6 +445,7 @@ function QuestionFindings({
   trace?: TraceStart;
   onTrace: (start: TraceStart) => void;
   onSelectEntry: (entryId: string) => void;
+  verticalSpace?: ScienceVerticalSpace;
 }) {
   const claims = claimsOf(question.answer);
   const facts = answerFacts(view, question.answer);
@@ -539,6 +585,7 @@ function QuestionFindings({
         setAside={targetsAside}
         title={t`Targets`}
         trace={trace}
+        verticalSpace={verticalSpace}
         view={view}
       />
       <CheckGroup
@@ -549,6 +596,7 @@ function QuestionFindings({
         setAside={evidenceAside}
         title={t`Evidence`}
         trace={trace}
+        verticalSpace={verticalSpace}
         view={view}
       />
       {open.length ? (
