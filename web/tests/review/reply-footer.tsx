@@ -20,6 +20,7 @@ import {
   type ClioWorkbenchOpenRequest,
 } from '../../src/components/clio/workbench';
 import type { GroundedMessageSource } from '../../src/lib/grounded-message-sources';
+import type { ReplyBrowserTab } from '../../src/lib/reply-browser-tabs';
 import { activateLocale } from '../../src/i18n/runtime';
 import { applyDocumentLocale } from '../../src/i18n/locales';
 import { TooltipProvider } from '../../src/components/ui/tooltip';
@@ -195,6 +196,25 @@ const CASE4_SOURCES: GroundedMessageSource[] = [
   ...CASE2_SOURCES.slice(4, 6),
 ];
 
+const CASE5_TABS: ReplyBrowserTab[] = [
+  {
+    id: 'p2',
+    pageId: 'p2',
+    label: 'Exoplanet Explorer',
+    url: 'http://127.0.0.1:18815/?access_token=local-demo-token',
+    presentation: 'app',
+    host: '127.0.0.1',
+  },
+  {
+    id: 'p3',
+    pageId: 'p3',
+    label: 'NASA Exoplanet Archive Documentation',
+    url: 'https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html',
+    presentation: 'browser',
+    host: 'exoplanetarchive.ipac.caltech.edu',
+  },
+];
+
 const ALL_ARTIFACTS: Artifact[] = [...CASE1_FILES, ...CASE2_FILES, ...CASE3_FILES];
 const ARTIFACT_MAP = Object.fromEntries(ALL_ARTIFACTS.map((a) => [a.id, a]));
 
@@ -294,7 +314,7 @@ function ReplyFooterReview() {
           </article>
 
           {/* Case 4: Short answer with only sources */}
-          <article className="flex max-w-2xl flex-col gap-2 pb-4" data-case="case-4">
+          <article className="flex max-w-2xl flex-col gap-2 border-b border-border/60 pb-5" data-case="case-4">
             <div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
               Case 4 — Short answer with only sources
             </div>
@@ -303,6 +323,23 @@ function ReplyFooterReview() {
               so you can reuse it without re-running the boundary-layer refinement.
             </p>
             <ReplyFooter sources={CASE4_SOURCES} />
+          </article>
+
+          {/* Case 5: Opened browser app + reference tab + file chip */}
+          <article className="flex max-w-2xl flex-col gap-2 pb-4" data-case="case-5">
+            <div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+              Case 5 — Opened browser tabs (app + website) with file deliverable
+            </div>
+            <p className="text-[14.5px] leading-relaxed text-foreground">
+              Opened Exoplanet Explorer beside the conversation with linked scatter filtering and
+              saved the summary figure.
+            </p>
+            <ReplyFooter
+              artifacts={CASE1_FILES}
+              browserTabs={CASE5_TABS}
+              onOpenArtifact={openArtifact}
+              sessionId={SESSION_ID}
+            />
           </article>
         </PresentationNavigation.Provider>
       </section>

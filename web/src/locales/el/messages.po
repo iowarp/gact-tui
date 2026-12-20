@@ -993,6 +993,11 @@ msgstr "{0, plural, one {Προσθήκη # σήμανσης στο μήνυμα
 msgid "{0, plural, one {Also waits on the fork {forks}.} other {Also waits on the forks {forks}.}}"
 msgstr "{0, plural, one {Περιμένει επίσης τη διακλάδωση {forks}.} other {Περιμένει επίσης τις διακλαδώσεις {forks}.}}"
 
+#. placeholder {0}: tabs.length
+#: src/components/clio/reply-footer.tsx
+msgid "{0, plural, one {Browser tab} other {# browser tabs}}"
+msgstr "{0, plural, one {Καρτέλα προγράμματος περιήγησης} other {# καρτέλες προγράμματος περιήγησης}}"
+
 #. placeholder {0}: repeat.count
 #: src/components/clio/nested-tool-calls.tsx
 msgid "{0, plural, one {Called # time, {span}} other {Called # times, {span}}}"
@@ -8769,6 +8774,7 @@ msgstr "URL του API"
 msgid "API version"
 msgstr "Έκδοση API"
 
+#: src/components/clio/reply-footer.tsx
 #: src/components/clio/school/stages/settings-stage.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/lib/global-search-commands.ts
@@ -10537,6 +10543,10 @@ msgstr "URL επιστροφής προγράμματος περιήγησης"
 #: src/lib/config-source-label.ts
 msgid "Browser setup"
 msgstr "Διαμόρφωση προγράμματος περιήγησης"
+
+#: src/components/clio/reply-footer.tsx
+msgid "Browser tab"
+msgstr "Καρτέλα προγράμματος περιήγησης"
 
 #: src/components/clio/browser-frame.tsx
 msgid "Browser: {label}"
@@ -25899,6 +25909,10 @@ msgstr "Μόνο τοπικά"
 msgid "Local or free"
 msgstr "Τοπικό ή δωρεάν"
 
+#: src/components/clio/reply-footer.tsx
+msgid "Local page"
+msgstr "Τοπική σελίδα"
+
 #: src/components/clio/navigation-footer.tsx
 msgid "Local profile"
 msgstr "Τοπικό προφίλ"
@@ -31299,6 +31313,16 @@ msgctxt "verb: tool action"
 msgid "Open"
 msgstr "Άνοιγμα"
 
+#. placeholder {0}: item.name
+#: src/components/clio/conversation-plugin-change.tsx
+msgid "Open {0} in Plugins"
+msgstr "Άνοιγμα {0} στα Πρόσθετα"
+
+#. placeholder {0}: tab.label
+#: src/components/clio/reply-footer.tsx
+msgid "Open {0} in your browser"
+msgstr "Άνοιγμα {0} στο πρόγραμμα περιήγησής σας"
+
 #: src/components/clio/artifact-card.tsx
 msgid "Open {displayName}"
 msgstr "Άνοιγμα {displayName}"
@@ -31328,6 +31352,7 @@ msgstr "Άνοιγμα {kind} {label}"
 #: src/components/clio/artifact-image-preview.tsx
 #: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/presentation-link.tsx
+#: src/components/clio/reply-chip.tsx
 #: src/components/clio/session-summary-row.tsx
 #: src/components/clio/subagent-card.tsx
 #: src/components/clio/workbench-sources-list.tsx
@@ -48920,6 +48945,10 @@ msgstr "Αυτή η σελίδα δεν είναι διαθέσιμη"
 #: src/lib/open-link.ts
 msgid "This page is on {name}'s computer. Open it from a conversation."
 msgstr "Αυτή η σελίδα βρίσκεται στον υπολογιστή του πράκτορα {name}. Ανοίξτε την από μια συνομιλία."
+
+#: src/components/clio/browser-frame.tsx
+msgid "This page runs on the agent service's computer"
+msgstr "Αυτή η σελίδα εκτελείται στον υπολογιστή της υπηρεσίας πράκτορα"
 
 #: src/components/clio/service-management-confirm-dialog.tsx
 msgid "This permanently deletes this deployment’s databases, environment cache, logs and captured evidence. Separately downloaded models are retained."

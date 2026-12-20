@@ -1,9 +1,10 @@
-import type { BrowserLiveState } from '@clio/core/v3';
+import { isA2uiLoopbackLink, type BrowserLiveState } from '@clio/core/v3';
 import { useQueryClient } from '@tanstack/react-query';
 import { BanIcon, CheckIcon, CopyIcon } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionIsLocal } from '@/lib/connection';
 import { useActiveDeviceSignIn } from '@/lib/device-sign-in';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { BrowserCertificateNotice } from './browser-certificate-notice';
@@ -165,9 +166,15 @@ export function BrowserSurface({
   // app's tab does not open on an empty address row.
   const listed = useBrowserPages(sessionId).data?.find((entry) => entry.id === pageId);
   const presentation = state?.presentation ?? listed?.presentation ?? 'browser';
+  const currentUrl = state?.url ?? listed?.url ?? '';
+  const shareUrl = state?.launch_url || listed?.launch_url || currentUrl;
+  const canOpenExternal =
+    Boolean(shareUrl) &&
+    !shareUrl.toLowerCase().startsWith('file:') &&
+    (!isA2uiLoopbackLink(shareUrl) || connectionIsLocal(settings));
   const blocked = state?.navigation_blocked ?? null;
   const blockedHost = blocked?.host ?? '';
-  const page = { id: pageId, url: state?.url ?? '', title: state?.title || label };
+  const page = { id: pageId, url: currentUrl, title: state?.title || label };
   return (
     <BrowserPageComments
       interactive={interactive}
@@ -177,6 +184,7 @@ export function BrowserSurface({
       send={send}
     >
       <BrowserFrame
+        canOpenExternal={canOpenExternal}
         comments={<BrowserCommentsIcon interactive={interactive} />}
         editable={interactive}
         facts={
@@ -214,8 +222,9 @@ export function BrowserSurface({
         }
         onGo={(url) => send({ type: 'navigate', action: 'goto', url })}
         screenshot={() => frame}
+        shareUrl={shareUrl}
         title={state?.title || label}
-        url={state?.url ?? ''}
+        url={currentUrl}
       >
         {deviceSignIn ? (
           <div

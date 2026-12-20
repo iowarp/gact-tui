@@ -54,6 +54,7 @@ import { isStreamArtifact } from './stream-artifact';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ArtifactTypeIcon } from './artifact-type-icon';
+import { ReplyChip } from './reply-chip';
 import { fileRowTint } from '@/lib/file-presentation';
 import { PresentationNavigation } from './presentation-navigation';
 import { ClioRelativeTime } from './relative-time';
@@ -252,62 +253,44 @@ function ClioArtifactChip({
   };
 
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <div
-          {...tourAnchor('artifact-card')}
-          className={cn(
-            'group/chip relative inline-flex h-[30px] max-w-[240px] min-w-0 items-center gap-1.5 rounded-[7px] border border-border bg-card text-xs text-foreground transition-[background-color,border-color]',
-            thumbnailUrl ? 'pl-1 pr-1.5' : 'pl-2 pr-1.5',
-            onOpen && 'hover:border-primary/50 hover:bg-hover',
-            className,
-          )}
-          data-slot="reply-artifact-chip"
-        >
-          {thumbnailUrl ? (
-            <img
-              alt=""
-              aria-hidden="true"
-              className="size-5 shrink-0 rounded-[4px] object-cover"
-              src={thumbnailUrl}
-            />
-          ) : (
-            <ArtifactTypeIcon artifact={artifact} className="size-3.5 shrink-0" />
-          )}
-          {onOpen ? (
-            <button
-              aria-label={t`Open ${displayName}`}
-              className="min-w-0 flex-1 truncate text-left font-medium leading-[1.35] text-foreground outline-none after:absolute after:inset-0 after:z-10 after:cursor-pointer after:rounded-[7px] after:content-[''] group-hover/chip:text-primary focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"
-              onClick={(event) => onOpen(artifact, event as unknown as MouseEvent<HTMLDivElement>)}
-              type="button"
-            >
-              {displayName}
-            </button>
-          ) : (
-            <span className="min-w-0 flex-1 truncate font-medium leading-[1.35] text-foreground">
-              {displayName}
-            </span>
-          )}
-          {isStreamArtifact(artifact) ? null : (
-            <button
-              aria-label={t`Download ${displayName}`}
-              className="relative z-20 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground opacity-0 outline-none transition-[opacity,background-color,color] hover:bg-accent hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring group-hover/chip:opacity-100 group-focus-within/chip:opacity-100 disabled:pointer-events-none disabled:opacity-40"
-              disabled={downloading}
-              onClick={(event) => void downloadOriginal(event)}
-              type="button"
-            >
-              <DownloadIcon aria-hidden="true" className="size-3" />
-            </button>
-          )}
-        </div>
-      </TooltipTrigger>
-      <TooltipContent className="max-w-xs">
-        <div className="flex flex-col gap-0.5">
-          <span className="font-medium [overflow-wrap:anywhere]">{displayName}</span>
-          <span className="opacity-80">{tooltipMeta}</span>
-        </div>
-      </TooltipContent>
-    </Tooltip>
+    <ReplyChip
+      {...tourAnchor('artifact-card')}
+      className={className}
+      dataSlot="reply-artifact-chip"
+      hasThumbnail={Boolean(thumbnailUrl)}
+      label={displayName}
+      leading={
+        thumbnailUrl ? (
+          <img
+            alt=""
+            aria-hidden="true"
+            className="size-5 shrink-0 rounded-[4px] object-cover"
+            src={thumbnailUrl}
+          />
+        ) : (
+          <ArtifactTypeIcon artifact={artifact} className="size-3.5 shrink-0" />
+        )
+      }
+      onOpen={
+        onOpen
+          ? (event) => onOpen(artifact, event as unknown as MouseEvent<HTMLDivElement>)
+          : undefined
+      }
+      tooltipDetail={tooltipMeta}
+      trailing={
+        isStreamArtifact(artifact) ? null : (
+          <button
+            aria-label={t`Download ${displayName}`}
+            className="relative z-20 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground opacity-0 outline-none transition-[opacity,background-color,color] hover:bg-accent hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring group-hover/chip:opacity-100 group-focus-within/chip:opacity-100 disabled:pointer-events-none disabled:opacity-40"
+            disabled={downloading}
+            onClick={(event) => void downloadOriginal(event)}
+            type="button"
+          >
+            <DownloadIcon aria-hidden="true" className="size-3" />
+          </button>
+        )
+      }
+    />
   );
 }
 

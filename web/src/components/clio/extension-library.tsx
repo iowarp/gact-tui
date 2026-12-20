@@ -31,6 +31,7 @@ import { anyConnectorStarting } from '@/lib/connector-presentation';
 import {
   defaultAdd,
   extensionEntries,
+  isShippedPlugin,
   LOCAL_MARKETPLACE,
   LOCAL_PLACEHOLDER,
   type ExtensionType,
@@ -156,6 +157,7 @@ function ExtensionLibraryContents({
   const requestReady =
     Boolean(requested.selectConnection || requested.selectPluginRef) &&
     !catalog.isPending &&
+    !marketplaces.isPending &&
     !connectorList.isPending;
   const [handledLocation, setHandledLocation] = useState<typeof location>();
   if (requestReady && handledLocation !== location) {
@@ -164,7 +166,8 @@ function ExtensionLibraryContents({
     const matchedConnector = (connectorRows ?? []).find(
       (item) =>
         (selectConnection && item.id === selectConnection) ||
-        (selectPluginRef && item.plugin_ref === selectPluginRef),
+        (selectPluginRef &&
+          (item.plugin_ref === selectPluginRef || item.plugin === selectPluginRef)),
     );
     if (matchedConnector) {
       setType('plugins');
@@ -172,11 +175,14 @@ function ExtensionLibraryContents({
       setDetail({ kind: 'connector', id: matchedConnector.id });
     } else {
       const matchedPlugin = selectPluginRef
-        ? (catalogPlugins ?? []).find((item) => item.ref === selectPluginRef)
+        ? (catalogPlugins ?? []).find(
+            (item) => item.ref === selectPluginRef || item.id === selectPluginRef,
+          )
         : undefined;
       if (matchedPlugin) {
         setType('plugins');
         setView('yours');
+        if (isShippedPlugin(matchedPlugin, installed)) setBuiltInOpen(true);
         setDetail({
           kind: 'plugin',
           ref: matchedPlugin.ref,

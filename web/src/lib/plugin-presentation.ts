@@ -435,6 +435,55 @@ export function pluginKindResolver(
   return (id) => kinds.get(id) ?? (id.startsWith('connector-') ? 'connector' : 'plugin');
 }
 
+export interface PluginChangeItem {
+  id: string;
+  sign: '+' | '−';
+  name: string;
+  kind: PluginKind;
+}
+
+export interface PluginChangeParts {
+  heading: string;
+  items: PluginChangeItem[];
+  count: string;
+}
+
+/**
+ * Structured heading, deduplicated changed items (preserving id), and new-tool
+ * count for a `plugin_change` note.
+ */
+export function pluginChangeParts(
+  text: string,
+  nameOf: (id: string) => string = humanizePluginId,
+  kindOf: (id: string) => PluginKind = () => 'plugin',
+): PluginChangeParts {
+  const { added, removed } = pluginChangeSummary(text);
+  const seen = new Set<string>();
+  const items: PluginChangeItem[] = [];
+  for (const [sign, ids] of [
+    ['+', added],
+    ['−', removed],
+  ] as const) {
+    for (const id of ids) {
+      const name = nameOf(id);
+      const key = `${sign}${name}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      items.push({ id, sign, name, kind: kindOf(id) });
+    }
+  }
+  const kinds = new Set([...added, ...removed].map(kindOf));
+  const heading =
+    kinds.size === 1 && kinds.has('connector')
+      ? t`Connectors changed`
+      : kinds.size > 1
+        ? t`Plugins and connectors changed`
+        : t`Plugins changed`;
+  const tools = pluginChangeTools(text).length;
+  const count = tools ? plural(tools, { one: '# new tool', other: '# new tools' }) : '';
+  return { heading, items, count };
+}
+
 /**
  * "Plugins changed: +Shell, −Document runtime (2 new tools)", "Connectors changed:
  * +SPICE (8 new tools)" when every change is a connector (PL-D1), or "Plugins changed".
@@ -444,22 +493,10 @@ export function pluginChangeLabel(
   nameOf: (id: string) => string = humanizePluginId,
   kindOf: (id: string) => PluginKind = () => 'plugin',
 ): string {
-  const { added, removed } = pluginChangeSummary(text);
-  const items = [
-    ...new Set([...added.map((id) => `+${nameOf(id)}`), ...removed.map((id) => `−${nameOf(id)}`)]),
-  ];
-  const kinds = new Set([...added, ...removed].map(kindOf));
-  const heading =
-    kinds.size === 1 && kinds.has('connector')
-      ? t`Connectors changed`
-      : kinds.size > 1
-        ? t`Plugins and connectors changed`
-        : t`Plugins changed`;
-  const tools = pluginChangeTools(text).length;
-  const list = items.join(', ');
-  const count = tools ? plural(tools, { one: '# new tool', other: '# new tools' }) : '';
-  if (items.length && tools) return t`${ph({ heading })}: ${ph({ list })} (${ph({ count })})`;
+  const { heading, items, count } = pluginChangeParts(text, nameOf, kindOf);
+  const list = items.map((item) => `${item.sign}${item.name}`).join(', ');
+  if (items.length && count) return t`${ph({ heading })}: ${ph({ list })} (${ph({ count })})`;
   if (items.length) return t`${ph({ heading })}: ${ph({ list })}`;
-  if (tools) return t`${ph({ heading })} (${ph({ count })})`;
+  if (count) return t`${ph({ heading })} (${ph({ count })})`;
   return heading;
 }

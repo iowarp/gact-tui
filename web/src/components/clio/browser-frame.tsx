@@ -142,6 +142,8 @@ function BrowserAddress({
  */
 export function BrowserFrame({
   url,
+  shareUrl,
+  canOpenExternal = true,
   title,
   editable,
   autoFocus,
@@ -161,6 +163,10 @@ export function BrowserFrame({
   children,
 }: {
   url: string;
+  /** Initial authenticated address when SPA history replaced query credentials. */
+  shareUrl?: string;
+  /** Whether the person's own system browser can reach this page directly. */
+  canOpenExternal?: boolean;
   title?: string;
   editable: boolean;
   autoFocus?: boolean;
@@ -179,7 +185,11 @@ export function BrowserFrame({
   onShowAddress?: () => void;
   children: ReactNode;
 }) {
-  const pageReason = url ? undefined : NO_PAGE;
+  const effectiveShareUrl = shareUrl || url;
+  const pageReason = effectiveShareUrl ? undefined : NO_PAGE;
+  const externalReason =
+    pageReason ??
+    (canOpenExternal ? undefined : t`This page runs on the agent service's computer`);
   const shotReason = pageReason ?? (screenshot?.() ? undefined : t`The page has not drawn yet`);
   const shot = async () => {
     const image = screenshot?.();
@@ -188,11 +198,13 @@ export function BrowserFrame({
   };
   const openOutside = () =>
     void attempt(async () => {
-      if (!url) throw new Error('There is no page yet.');
-      await openExternalUrl(url);
+      if (externalReason) throw new Error(externalReason);
+      await openExternalUrl(effectiveShareUrl);
     });
   const downloadShot = () =>
-    void attempt(async () => downloadBytes(await shot(), 'image/png', screenshotName(url)));
+    void attempt(async () =>
+      downloadBytes(await shot(), 'image/png', screenshotName(effectiveShareUrl)),
+    );
   const desktop = inTauri();
   const open: OpenTake = {
     face: {
@@ -207,7 +219,7 @@ export function BrowserFrame({
         label: t`In your browser`,
         icon: <ExternalLinkIcon />,
         accelerator: 'B',
-        reason: pageReason,
+        reason: externalReason,
         onSelect: openOutside,
       },
       {
@@ -227,7 +239,7 @@ export function BrowserFrame({
       icon: <LinkIcon />,
       accelerator: 'U',
       reason: pageReason,
-      onSelect: () => void attempt(() => copyText(url), t`Copied the address.`),
+      onSelect: () => void attempt(() => copyText(effectiveShareUrl), t`Copied the address.`),
     },
     {
       id: 'copy-link',
@@ -236,7 +248,10 @@ export function BrowserFrame({
       accelerator: 'L',
       reason: pageReason,
       onSelect: () =>
-        void attempt(() => copyText(`[${title || url}](${url})`), t`Copied the link.`),
+        void attempt(
+          () => copyText(`[${title || effectiveShareUrl}](${effectiveShareUrl})`),
+          t`Copied the link.`,
+        ),
     },
     {
       id: 'copy-screenshot',
@@ -295,6 +310,18 @@ export function BrowserFrame({
                     <TakeMenuRows
                       rows={[
                         ...menu,
+                        ...(canOpenExternal && effectiveShareUrl.startsWith('http')
+                          ? [
+                              {
+                                id: 'open-external',
+                                label: t`In your browser`,
+                                icon: <ExternalLinkIcon />,
+                                accelerator: 'B',
+                                reason: externalReason,
+                                onSelect: openOutside,
+                              },
+                            ]
+                          : []),
                         {
                           id: 'show-address',
                           label: t`Show the address`,
@@ -307,7 +334,7 @@ export function BrowserFrame({
                       ]}
                     />
                   }
-                  menuLetters="ULPS"
+                  menuLetters="ULPBS"
                 />
               </>
             }

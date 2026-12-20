@@ -993,6 +993,11 @@ msgstr "{0, plural, one {#個のマークをメッセージに追加} other {#�
 msgid "{0, plural, one {Also waits on the fork {forks}.} other {Also waits on the forks {forks}.}}"
 msgstr "{0, plural, one {フォーク{forks}も待機します。} other {フォーク{forks}も待機します。}}"
 
+#. placeholder {0}: tabs.length
+#: src/components/clio/reply-footer.tsx
+msgid "{0, plural, one {Browser tab} other {# browser tabs}}"
+msgstr "{0, plural, one {ブラウザタブ} other {# 個のブラウザタブ}}"
+
 #. placeholder {0}: repeat.count
 #: src/components/clio/nested-tool-calls.tsx
 msgid "{0, plural, one {Called # time, {span}} other {Called # times, {span}}}"
@@ -8769,6 +8774,7 @@ msgstr "API URL"
 msgid "API version"
 msgstr "APIバージョン"
 
+#: src/components/clio/reply-footer.tsx
 #: src/components/clio/school/stages/settings-stage.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/lib/global-search-commands.ts
@@ -10537,6 +10543,10 @@ msgstr "ブラウザーの戻り先URL"
 #: src/lib/config-source-label.ts
 msgid "Browser setup"
 msgstr "ブラウザーのセットアップ"
+
+#: src/components/clio/reply-footer.tsx
+msgid "Browser tab"
+msgstr "ブラウザタブ"
 
 #: src/components/clio/browser-frame.tsx
 msgid "Browser: {label}"
@@ -25899,6 +25909,10 @@ msgstr "ローカルのみ"
 msgid "Local or free"
 msgstr "ローカルまたは無料"
 
+#: src/components/clio/reply-footer.tsx
+msgid "Local page"
+msgstr "ローカルページ"
+
 #: src/components/clio/navigation-footer.tsx
 msgid "Local profile"
 msgstr "ローカルプロファイル"
@@ -31299,6 +31313,16 @@ msgctxt "verb: tool action"
 msgid "Open"
 msgstr "開く"
 
+#. placeholder {0}: item.name
+#: src/components/clio/conversation-plugin-change.tsx
+msgid "Open {0} in Plugins"
+msgstr "プラグインで {0} を開く"
+
+#. placeholder {0}: tab.label
+#: src/components/clio/reply-footer.tsx
+msgid "Open {0} in your browser"
+msgstr "ブラウザで {0} を開く"
+
 #: src/components/clio/artifact-card.tsx
 msgid "Open {displayName}"
 msgstr "{displayName}を開く"
@@ -31328,6 +31352,7 @@ msgstr "{kind} {label}を開く"
 #: src/components/clio/artifact-image-preview.tsx
 #: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/presentation-link.tsx
+#: src/components/clio/reply-chip.tsx
 #: src/components/clio/session-summary-row.tsx
 #: src/components/clio/subagent-card.tsx
 #: src/components/clio/workbench-sources-list.tsx
@@ -48920,6 +48945,10 @@ msgstr "このページは利用できません"
 #: src/lib/open-link.ts
 msgid "This page is on {name}'s computer. Open it from a conversation."
 msgstr "このページは {name} のコンピューター上にあります。会話から開いてください。"
+
+#: src/components/clio/browser-frame.tsx
+msgid "This page runs on the agent service's computer"
+msgstr "このページはエージェントサービスのコンピュータ上で動作しています"
 
 #: src/components/clio/service-management-confirm-dialog.tsx
 msgid "This permanently deletes this deployment’s databases, environment cache, logs and captured evidence. Separately downloaded models are retained."
