@@ -48,7 +48,14 @@ import { CadToolColumn } from './cad-tool-panel';
 import { cadViewState } from './cad-view-state';
 import { useClientFileView, type ClientFileViewDeclaration } from './client-file-view';
 import { CadExplodePanel, CadSectionPanel, CadSelectionPanel } from './cad-tool-panels';
-import { formatBox, readLengthUnit, saveLengthUnit, type LengthUnit } from './cad-units';
+import {
+  formatBox,
+  formatHasDeclaredUnits,
+  readLengthUnit,
+  saveLengthUnit,
+  type LengthUnit,
+  type StoredLengthUnit,
+} from './cad-units';
 import { groundAxes, modelParts, partColors, standardViewFrame, upAxisOf, type StandardView } from './cad-view-model';
 import { useFileViewerActions, type FileViewerAction } from './file-viewer-action-context';
 import { useFileViewerFacts } from './file-viewer-facts';
@@ -98,7 +105,9 @@ export function CadModelView({ mesh, name, format }: { mesh: ParsedFeaMesh; name
   const [hidden, setHidden] = useState<ReadonlySet<number>>(() => new Set());
   const [edges, setEdges] = useState(true);
   const [partsOpen, setPartsOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 640);
-  const [unit, setUnitState] = useState<LengthUnit>(readLengthUnit);
+  const hasUnits = formatHasDeclaredUnits(format);
+  const [storedUnit, setUnitState] = useState<StoredLengthUnit>(readLengthUnit);
+  const unit: LengthUnit = hasUnits ? storedUnit : 'unitless';
   const [projection, setProjection] = useState<Projection>('perspective');
   const [measureOpen, setMeasureOpen] = useState(false);
   const [section, setSection] = useState<SectionState>();
@@ -221,7 +230,7 @@ export function CadModelView({ mesh, name, format }: { mesh: ParsedFeaMesh; name
   );
   useEffect(() => () => cancelAnimationFrame(animation.current), []);
 
-  const setUnit = (next: LengthUnit) => {
+  const setUnit = (next: StoredLengthUnit) => {
     setUnitState(next);
     saveLengthUnit(next);
   };
@@ -367,14 +376,16 @@ export function CadModelView({ mesh, name, format }: { mesh: ParsedFeaMesh; name
       icon: Axis3dIcon,
       onSelect: () => setProjection((value) => (value === 'orthographic' ? 'perspective' : 'orthographic')),
     });
-    rows.push({
-      label: t`Inches`,
-      description: t`Read sizes and measurements in inches instead of millimetres`,
-      kind: 'view',
-      selected: unit === 'in',
-      icon: RulerIcon,
-      onSelect: () => setUnit(unit === 'in' ? 'mm' : 'in'),
-    });
+    if (hasUnits) {
+      rows.push({
+        label: t`Inches`,
+        description: t`Read sizes and measurements in inches instead of millimetres`,
+        kind: 'view',
+        selected: storedUnit === 'in',
+        icon: RulerIcon,
+        onSelect: () => setUnit(storedUnit === 'in' ? 'mm' : 'in'),
+      });
+    }
     rows.push({
       label: t`Show edges`,
       kind: 'view',

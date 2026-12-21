@@ -37,16 +37,19 @@ export interface CadViewStateInput {
 const AXES = ['X', 'Y', 'Z'] as const;
 
 function unitWord(unit: LengthUnit): string {
+  if (unit === 'unitless') return '';
   return unit === 'in' ? 'in' : 'mm';
 }
 
-function length(mm: number, unit: LengthUnit, precision: 'size' | 'measure' = 'measure'): string {
-  return `${formatNumber(mm, unit, precision)} ${unitWord(unit)}`;
+function length(value: number, unit: LengthUnit, precision: 'size' | 'measure' = 'measure'): string {
+  const word = unitWord(unit);
+  return word ? `${formatNumber(value, unit, precision)} ${word}` : formatNumber(value, unit, precision);
 }
 
 function box(size: Vec3, unit: LengthUnit): string {
   const [x, y, z] = size.map((value) => formatNumber(value, unit, 'size'));
-  return `${x} × ${y} × ${z} ${unitWord(unit)}`;
+  const word = unitWord(unit);
+  return word ? `${x} × ${y} × ${z} ${word}` : `${x} × ${y} × ${z}`;
 }
 
 function signed(value: number, axis: number): string {
@@ -127,7 +130,9 @@ export function cadViewState(input: CadViewStateInput): string[] {
     // i18n-ignore: view state the agent reads, kept in English
     `Model: ${input.name}, ${parts}; ${input.up.toUpperCase()} is up; ` +
       // i18n-ignore: view state the agent reads, kept in English
-      `lengths in ${unit === 'in' ? 'inches' : 'millimetres'}`,
+      (unit === 'unitless'
+        ? 'units not specified in file'
+        : `lengths in ${unit === 'in' ? 'inches' : 'millimetres'}`),
   );
   // i18n-ignore: view state the agent reads, kept in English
   lines.push(`Size of the shown parts, as modelled: ${box(input.size, unit)}`);
