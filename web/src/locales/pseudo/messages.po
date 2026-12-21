@@ -1299,6 +1299,11 @@ msgstr ""
 msgid "{0} background tasks running"
 msgstr ""
 
+#. placeholder {0}: resource.received_size
+#: src/lib/session-export/archive-workbench.tsx
+msgid "{0} bytes"
+msgstr ""
+
 #. placeholder {0}: agent.name || agent.id
 #: src/components/clio/settings-agents.tsx
 msgid "{0} is now the default agent."
@@ -3705,7 +3710,7 @@ msgid "{mismatchLabel}. Repair restores the runtime to match this app."
 msgstr ""
 
 #: src/offline-review.tsx
-msgid "{mode}, {messageCount}, {toolCount}, {skillCount}"
+msgid "{mode} archive, {messageCount}"
 msgstr ""
 
 #: src/lib/flow-run-usage.ts
@@ -4388,10 +4393,6 @@ msgstr ""
 msgid "{product} did not respond to the local service request. Retry local startup or reopen the app."
 msgstr ""
 
-#: src/offline-review.tsx
-msgid "{product} session archive"
-msgstr ""
-
 #: src/components/clio/update-restart-recovery.tsx
 msgid "{product} updated to v{version}"
 msgstr ""
@@ -4962,10 +4963,6 @@ msgstr ""
 msgid "{size} to download"
 msgstr ""
 
-#: src/offline-review.tsx
-msgid "{skills, plural, one {# skill load} other {# skill loads}}"
-msgstr ""
-
 #: src/components/clio/action-alert-card.tsx
 msgid "{source} finding: {title}"
 msgstr ""
@@ -5435,10 +5432,6 @@ msgstr ""
 
 #: src/lib/plugin-presentation.ts
 msgid "{tools, plural, one {# new tool} other {# new tools}}"
-msgstr ""
-
-#: src/offline-review.tsx
-msgid "{tools, plural, one {# tool record} other {# tool records}}"
 msgstr ""
 
 #: src/components/clio/connector-plugin-contents.tsx
@@ -6924,6 +6917,7 @@ msgstr ""
 #: src/components/clio/workbench-tab-storage.ts
 #: src/lib/application-destinations.ts
 #: src/lib/global-search-commands.ts
+#: src/lib/session-export/archive-workbench.tsx
 #: src/routes/activity-page.tsx
 msgid "Activity"
 msgstr ""
@@ -7671,6 +7665,7 @@ msgstr ""
 #: src/lib/global-search-commands.ts
 #: src/lib/plugin-presentation.ts
 #: src/lib/session-export/archive-orchestration.tsx
+#: src/lib/session-export/archive-workbench.tsx
 #: src/lib/settings-search-rows.ts
 #: src/routes/runs-rows.ts
 msgid "Agent"
@@ -9155,6 +9150,10 @@ msgstr ""
 msgid "Artifact"
 msgstr ""
 
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Artifact actions"
+msgstr ""
+
 #: src/components/clio/artifact-filters.tsx
 msgid "Artifact category"
 msgstr ""
@@ -9187,6 +9186,7 @@ msgstr ""
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-tab-storage.ts
 #: src/lib/command-menu-scopes.ts
+#: src/lib/session-export/archive-workbench.tsx
 #: src/lib/tool-domain-labels.ts
 msgid "Artifacts"
 msgstr ""
@@ -10675,6 +10675,11 @@ msgstr ""
 
 #: src/components/clio/provider-component-status.tsx
 msgid "Bundled {name}"
+msgstr ""
+
+#. placeholder {0}: data.manifest.files.length
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Bundled archive files ({0})"
 msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
@@ -12322,6 +12327,10 @@ msgstr ""
 msgid "Choose data already on this machine"
 msgstr ""
 
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Choose Download ZIP (Effects or Full) to bundle recorded artifacts as separate files alongside the HTML."
+msgstr ""
+
 #: src/components/clio/service-management-panel.tsx
 msgid "Choose either a GGUF file or a Hugging Face model."
 msgstr ""
@@ -12873,6 +12882,10 @@ msgstr ""
 
 #: src/components/clio/connected-source-detail.tsx
 msgid "Close review"
+msgstr ""
+
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Close right pocket"
 msgstr ""
 
 #: src/components/clio/activity-timeline-list.tsx
@@ -14592,10 +14605,6 @@ msgstr ""
 
 #: src/components/clio/memory-source.tsx
 msgid "Conversation {session}"
-msgstr ""
-
-#: src/offline-review.tsx
-msgid "Conversation & activity"
 msgstr ""
 
 #: src/components/clio/subagent-canvas-view.tsx
@@ -18574,10 +18583,6 @@ msgstr ""
 msgid "Embedded terminal"
 msgstr ""
 
-#: src/offline-review.tsx
-msgid "Embedded transcript and skills"
-msgstr ""
-
 #: src/lib/model-filter-tokens.ts
 msgid "Embedding models can't hold a conversation."
 msgstr ""
@@ -19168,6 +19173,7 @@ msgstr ""
 #: src/components/clio/science-findings.tsx
 #: src/components/clio/science-how-we-know.tsx
 #: src/components/clio/workspace-resource-view.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Evidence"
 msgstr ""
 
@@ -19177,7 +19183,7 @@ msgid "Evidence ({0})"
 msgstr ""
 
 #: src/lib/session-export/archive-evidence.tsx
-#: src/offline-review.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Evidence & skills"
 msgstr ""
 
@@ -19544,6 +19550,10 @@ msgstr ""
 msgid "Export and open a saved conversation"
 msgstr ""
 
+#: src/offline-review.tsx
+msgid "Export coverage & omissions — open Evidence"
+msgstr ""
+
 #: src/components/clio/tool-operation-contract.ts
 msgid "Export measurements"
 msgstr ""
@@ -19858,6 +19868,7 @@ msgstr ""
 
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/file-viewer-actions.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "File actions"
 msgstr ""
 
@@ -19887,10 +19898,6 @@ msgstr ""
 
 #: src/components/clio/file-viewer-actions.tsx
 msgid "File information"
-msgstr ""
-
-#: src/offline-review.tsx
-msgid "File inventory and checksums"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
@@ -19953,7 +19960,7 @@ msgstr ""
 #: src/components/clio/workbench-open-request.ts
 #: src/components/clio/workbench-tab-storage.ts
 #: src/lib/command-menu-scopes.ts
-#: src/offline-review.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Files"
 msgstr ""
 
@@ -22762,10 +22769,6 @@ msgstr ""
 msgid "Included file pages"
 msgstr ""
 
-#: src/offline-review.tsx
-msgid "Included files"
-msgstr ""
-
 #: src/components/clio/catalog-tool-bundles.ts
 msgid "Included with {agent} and available in this {workspace}."
 msgstr ""
@@ -25336,6 +25339,7 @@ msgid "Loading extensions…"
 msgstr ""
 
 #: src/components/clio/workbench-resource-browser.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Loading file"
 msgstr ""
 
@@ -25637,6 +25641,10 @@ msgstr ""
 
 #: src/components/clio/settings-context-history.tsx
 msgid "Loading session retention…"
+msgstr ""
+
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Loading session view"
 msgstr ""
 
 #: src/components/clio/session-work.tsx
@@ -26296,6 +26304,10 @@ msgstr ""
 msgid "Managed by your organization's secret-storage policy."
 msgstr ""
 
+#: src/offline-review.tsx
+msgid "Manifest"
+msgstr ""
+
 #: src/components/clio/automations-explorer.tsx
 msgid "Manual"
 msgstr ""
@@ -26497,6 +26509,10 @@ msgstr ""
 
 #: src/components/clio/workbench.tsx
 msgid "Maximize canvas"
+msgstr ""
+
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Maximize workbench (100%)"
 msgstr ""
 
 #: src/components/clio/auth-grants-panel.tsx
@@ -28960,8 +28976,8 @@ msgstr ""
 msgid "No integrations reported"
 msgstr ""
 
-#: src/offline-review.tsx
-msgid "No interactive views were recorded. Images and file references remain in the conversation."
+#: src/lib/session-export/archive-workbench.tsx
+msgid "No interactive dashboards or saved views were recorded for this session. Files, images, and artifacts remain in their tabs."
 msgstr ""
 
 #: src/components/clio/tool-operation.ts
@@ -29615,6 +29631,10 @@ msgstr ""
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "No saved sources in this workspace"
+msgstr ""
+
+#: src/lib/session-export/archive-workbench.tsx
+msgid "No saved views"
 msgstr ""
 
 #: src/components/clio/science-log-sources.tsx
@@ -31693,11 +31713,11 @@ msgstr ""
 msgid "Open in your browser"
 msgstr ""
 
-#: src/offline-review.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Open included file"
 msgstr ""
 
-#: src/offline-review.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Open included source file: {name}"
 msgstr ""
 
@@ -32059,6 +32079,10 @@ msgstr ""
 
 #: src/components/clio/goal-notice.tsx
 msgid "Open Work"
+msgstr ""
+
+#: src/offline-review.tsx
+msgid "Open workbench"
 msgstr ""
 
 #: src/routes/connection-page.tsx
@@ -33476,6 +33500,7 @@ msgstr ""
 #: src/components/clio/workbench-plan-tab.tsx
 #: src/components/clio/workbench-tab-storage.ts
 #: src/lib/composer-reference-domain.ts
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Plan"
 msgstr ""
 
@@ -35322,10 +35347,6 @@ msgstr ""
 msgid "Raw result"
 msgstr ""
 
-#: src/offline-review.tsx
-msgid "Raw transcript"
-msgstr ""
-
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Raw values"
 msgstr ""
@@ -35585,10 +35606,6 @@ msgstr ""
 
 #: src/components/clio/tool-presentation.ts
 msgid "Read task result"
-msgstr ""
-
-#: src/offline-review.tsx
-msgid "Read the conversation and work in order. Saved views support local inspection; asking the agent requires a live session."
 msgstr ""
 
 #: src/components/clio/workspace-resource-view.tsx
@@ -38010,6 +38027,10 @@ msgstr ""
 msgid "Resource {name}"
 msgstr ""
 
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Resource actions"
+msgstr ""
+
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Resource lineage"
 msgstr ""
@@ -38275,6 +38296,10 @@ msgstr ""
 msgid "Restore size"
 msgstr ""
 
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Restore split view (50%)"
+msgstr ""
+
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Restore this version"
 msgstr ""
@@ -38356,7 +38381,7 @@ msgstr ""
 
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/settings-navigation.tsx
-#: src/offline-review.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Results"
 msgstr ""
 
@@ -39392,6 +39417,7 @@ msgstr ""
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-tab-storage.ts
 #: src/lib/global-search-commands.ts
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Runs"
 msgstr ""
 
@@ -40062,10 +40088,6 @@ msgstr ""
 msgid "Saved privately on this host. Nothing is published."
 msgstr ""
 
-#: src/offline-review.tsx
-msgid "Saved results"
-msgstr ""
-
 #: src/components/clio/ssh-jump-host-list.tsx
 msgid "Saved SSH host"
 msgstr ""
@@ -40246,8 +40268,8 @@ msgstr ""
 #: src/components/clio/science-log-tab.tsx
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-tab-storage.ts
+#: src/lib/session-export/archive-workbench.tsx
 #: src/lib/tool-domain-labels.ts
-#: src/offline-review.tsx
 msgid "Science log"
 msgstr ""
 
@@ -43445,10 +43467,6 @@ msgstr ""
 msgid "Some contents are unavailable."
 msgstr ""
 
-#: src/offline-review.tsx
-msgid "Some dependencies or workspace folders were unavailable or excluded. See <0>Evidence and coverage</0>."
-msgstr ""
-
 #: src/components/clio/observability-provenance.tsx
 msgid "Some events or relationships may be missing. Review the available records before relying on the full sequence or timings."
 msgstr ""
@@ -43696,6 +43714,7 @@ msgstr ""
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-resource-browser.tsx
 #: src/components/clio/workbench-tab-storage.ts
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Sources"
 msgstr ""
 
@@ -45266,8 +45285,16 @@ msgstr ""
 msgid "Switch to dark mode"
 msgstr ""
 
+#: src/offline-review.tsx
+msgid "Switch to dark theme"
+msgstr ""
+
 #: src/lib/global-search-commands.ts
 msgid "Switch to light mode"
+msgstr ""
+
+#: src/offline-review.tsx
+msgid "Switch to light theme"
 msgstr ""
 
 #: src/lib/school/tutorials/side-panel.ts
@@ -48466,8 +48493,13 @@ msgstr ""
 msgid "This app's release {tag} is not published, so the runtime cannot be restored to match it."
 msgstr ""
 
+#: src/lib/session-export/archive-workbench.tsx
 #: src/offline-review.tsx
 msgid "This archive is read-only. Open a live session to ask the agent."
+msgstr ""
+
+#: src/lib/session-export/archive-workbench.tsx
+msgid "This artifact has no embedded byte preview in the standalone HTML."
 msgstr ""
 
 #: src/components/clio/cad-file-view.tsx
@@ -48728,10 +48760,6 @@ msgstr ""
 msgid "This file could not be loaded."
 msgstr ""
 
-#: src/offline-review.tsx
-msgid "This file has no embedded preview. Effects and Full include recorded artifacts as separate files; use the source-file link above when available."
-msgstr ""
-
 #: src/lib/a2ui/reference-failure.ts
 msgid "This file is not registered on the connected service."
 msgstr ""
@@ -48759,6 +48787,10 @@ msgstr ""
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/settings-prompts.tsx
 msgid "This file’s {fields} settings are not used."
+msgstr ""
+
+#: src/lib/session-export/archive-workbench.tsx
+msgid "This file's contents were not embedded in this export. Choose Effects or Full to include recorded inputs and artifacts."
 msgstr ""
 
 #: src/components/clio/plugin-flow-shape.tsx
@@ -49078,6 +49110,7 @@ msgstr ""
 msgid "This saved file is no longer in this workspace’s store."
 msgstr ""
 
+#: src/lib/session-export/archive-workbench.tsx
 #: src/offline-review.tsx
 msgid "This saved view could not be decoded. Its exact record remains in Evidence."
 msgstr ""
@@ -49230,10 +49263,6 @@ msgstr ""
 msgid "This skill has no SKILL.md."
 msgstr ""
 
-#: src/offline-review.tsx
-msgid "This source file was not included. Choose Effects or Full to include recorded inputs and artifacts."
-msgstr ""
-
 #: src/components/clio/source-fields.tsx
 msgid "This source has data or transfer history. Its folder identifies that evidence. You can rename it, or connect another folder as a new source."
 msgstr ""
@@ -49354,6 +49383,11 @@ msgstr ""
 
 #: src/lib/a2ui/server-surface.ts
 msgid "This view no longer belongs to {server}, so the action was not sent."
+msgstr ""
+
+#. placeholder {0}: vocab.product
+#: src/lib/session-export/archive-workbench.tsx
+msgid "This view requires a live {0} session."
 msgstr ""
 
 #: src/components/clio/a2ui-surface.tsx
@@ -50038,10 +50072,6 @@ msgstr ""
 
 #: src/offline-review.tsx
 msgid "Transcript"
-msgstr ""
-
-#: src/offline-review.tsx
-msgid "Transcript contains the recorded work. Effects adds touched artifacts and inputs. Full also includes the workspace snapshot."
 msgstr ""
 
 #: src/components/clio/attention-lookup-results.tsx
@@ -53220,6 +53250,10 @@ msgstr ""
 
 #: src/lib/resource-delete.ts
 msgid "Work this conversation started is still running. Wait for it to finish or cancel it, then delete the conversation."
+msgstr ""
+
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Workbench"
 msgstr ""
 
 #: src/components/clio/workbench-strip.tsx

@@ -1300,6 +1300,11 @@ msgstr "{0, select, failed {Η εργασία απέτυχε} error {Σφάλμ�
 msgid "{0} background tasks running"
 msgstr "{0} εργασίες παρασκηνίου σε εξέλιξη"
 
+#. placeholder {0}: resource.received_size
+#: src/lib/session-export/archive-workbench.tsx
+msgid "{0} bytes"
+msgstr "{0} bytes"
+
 #. placeholder {0}: agent.name || agent.id
 #: src/components/clio/settings-agents.tsx
 msgid "{0} is now the default agent."
@@ -3706,8 +3711,8 @@ msgid "{mismatchLabel}. Repair restores the runtime to match this app."
 msgstr "{mismatchLabel}. Η επιδιόρθωση επαναφέρει το περιβάλλον εκτέλεσης ώστε να ταιριάζει με αυτή την εφαρμογή."
 
 #: src/offline-review.tsx
-msgid "{mode}, {messageCount}, {toolCount}, {skillCount}"
-msgstr "{mode}, {messageCount}, {toolCount}, {skillCount}"
+msgid "{mode} archive, {messageCount}"
+msgstr "Αρχείο {mode}, {messageCount}"
 
 #: src/lib/flow-run-usage.ts
 msgid "{model} ({why})"
@@ -4396,10 +4401,6 @@ msgstr "{agentNameType, select, common {Η εφαρμογή {product} και ο 
 msgid "{product} did not respond to the local service request. Retry local startup or reopen the app."
 msgstr "Η εφαρμογή {product} δεν απάντησε στο αίτημα της τοπικής υπηρεσίας. Επαναλάβετε την τοπική εκκίνηση ή ανοίξτε ξανά την εφαρμογή."
 
-#: src/offline-review.tsx
-msgid "{product} session archive"
-msgstr "Αρχειοθήκη συνεδρίας {product}"
-
 #: src/components/clio/update-restart-recovery.tsx
 msgid "{product} updated to v{version}"
 msgstr "Η εφαρμογή {product} ενημερώθηκε στην έκδοση v{version}"
@@ -4970,10 +4971,6 @@ msgstr "{size} εγγενώς"
 msgid "{size} to download"
 msgstr "{size} για λήψη"
 
-#: src/offline-review.tsx
-msgid "{skills, plural, one {# skill load} other {# skill loads}}"
-msgstr "{skills, plural, one {# φόρτωση δεξιότητας} other {# φορτώσεις δεξιοτήτων}}"
-
 #: src/components/clio/action-alert-card.tsx
 msgid "{source} finding: {title}"
 msgstr "Εύρημα {source}: {title}"
@@ -5444,10 +5441,6 @@ msgstr "{toolCount}, η διαμόρφωση έχει {setupToolCount}"
 #: src/lib/plugin-presentation.ts
 msgid "{tools, plural, one {# new tool} other {# new tools}}"
 msgstr "{tools, plural, one {# νέο εργαλείο} other {# νέα εργαλεία}}"
-
-#: src/offline-review.tsx
-msgid "{tools, plural, one {# tool record} other {# tool records}}"
-msgstr "{tools, plural, one {# εγγραφή εργαλείου} other {# εγγραφές εργαλείων}}"
 
 #: src/components/clio/connector-plugin-contents.tsx
 #: src/lib/transcript-message-preview.ts
@@ -6932,6 +6925,7 @@ msgstr "δραστηριότητα"
 #: src/components/clio/workbench-tab-storage.ts
 #: src/lib/application-destinations.ts
 #: src/lib/global-search-commands.ts
+#: src/lib/session-export/archive-workbench.tsx
 #: src/routes/activity-page.tsx
 msgid "Activity"
 msgstr "Δραστηριότητα"
@@ -7679,6 +7673,7 @@ msgstr "πράκτορας"
 #: src/lib/global-search-commands.ts
 #: src/lib/plugin-presentation.ts
 #: src/lib/session-export/archive-orchestration.tsx
+#: src/lib/session-export/archive-workbench.tsx
 #: src/lib/settings-search-rows.ts
 #: src/routes/runs-rows.ts
 msgid "Agent"
@@ -9163,6 +9158,10 @@ msgstr "τεχνούργημα"
 msgid "Artifact"
 msgstr "Τεχνούργημα"
 
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Artifact actions"
+msgstr "Ενέργειες τεχνουργήματος"
+
 #: src/components/clio/artifact-filters.tsx
 msgid "Artifact category"
 msgstr "Κατηγορία τεχνουργήματος"
@@ -9195,6 +9194,7 @@ msgstr "Προβολές τεχνουργήματος"
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-tab-storage.ts
 #: src/lib/command-menu-scopes.ts
+#: src/lib/session-export/archive-workbench.tsx
 #: src/lib/tool-domain-labels.ts
 msgid "Artifacts"
 msgstr "Τεχνουργήματα"
@@ -10684,6 +10684,11 @@ msgstr "Ενσωματωμένο"
 #: src/components/clio/provider-component-status.tsx
 msgid "Bundled {name}"
 msgstr "Ενσωματωμένο {name}"
+
+#. placeholder {0}: data.manifest.files.length
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Bundled archive files ({0})"
+msgstr "Συνημμένα αρχεία πακέτου ({0})"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Bundled Chromium"
@@ -12330,6 +12335,10 @@ msgstr "Επιλογή δυνατοτήτων"
 msgid "Choose data already on this machine"
 msgstr "Επιλέξτε δεδομένα που βρίσκονται ήδη σε αυτό το μηχάνημα"
 
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Choose Download ZIP (Effects or Full) to bundle recorded artifacts as separate files alongside the HTML."
+msgstr "Επιλέξτε Λήψη ZIP (Αποτελέσματα ή Πλήρες) για να συμπεριλάβετε τα καταγεγραμμένα τεχνουργήματα ως ξεχωριστά αρχεία δίπλα στο HTML."
+
 #: src/components/clio/service-management-panel.tsx
 msgid "Choose either a GGUF file or a Hugging Face model."
 msgstr "Επιλέξτε είτε ένα αρχείο GGUF είτε ένα μοντέλο Hugging Face."
@@ -12882,6 +12891,10 @@ msgstr "Κλείσιμο προεπισκόπησης αναφοράς"
 #: src/components/clio/connected-source-detail.tsx
 msgid "Close review"
 msgstr "Κλείσιμο ελέγχου"
+
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Close right pocket"
+msgstr "Κλείσιμο δεξιού πίνακα"
 
 #: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/workbench-activity-list.tsx
@@ -14601,10 +14614,6 @@ msgstr "Συνομιλία"
 #: src/components/clio/memory-source.tsx
 msgid "Conversation {session}"
 msgstr "Συνομιλία {session}"
-
-#: src/offline-review.tsx
-msgid "Conversation & activity"
-msgstr "Συνομιλία και δραστηριότητα"
 
 #: src/components/clio/subagent-canvas-view.tsx
 msgid "Conversation actions"
@@ -18582,10 +18591,6 @@ msgstr "Ενσωματωμένο"
 msgid "Embedded terminal"
 msgstr "Ενσωματωμένο τερματικό"
 
-#: src/offline-review.tsx
-msgid "Embedded transcript and skills"
-msgstr "Ενσωματωμένα πρακτικά και δεξιότητες"
-
 #: src/lib/model-filter-tokens.ts
 msgid "Embedding models can't hold a conversation."
 msgstr "Τα μοντέλα ενσωματώσεων δεν μπορούν να διεξάγουν συνομιλία."
@@ -19176,6 +19181,7 @@ msgstr "Όλα όσα έγραψε ο διακομιστής στην έξοδο
 #: src/components/clio/science-findings.tsx
 #: src/components/clio/science-how-we-know.tsx
 #: src/components/clio/workspace-resource-view.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Evidence"
 msgstr "Τεκμήρια"
 
@@ -19185,7 +19191,7 @@ msgid "Evidence ({0})"
 msgstr "Τεκμήρια ({0})"
 
 #: src/lib/session-export/archive-evidence.tsx
-#: src/offline-review.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Evidence & skills"
 msgstr "Τεκμήρια και δεξιότητες"
 
@@ -19552,6 +19558,10 @@ msgstr "Εξαγωγή όλης της μνήμης"
 msgid "Export and open a saved conversation"
 msgstr "Εξαγωγή και άνοιγμα αποθηκευμένης συνομιλίας"
 
+#: src/offline-review.tsx
+msgid "Export coverage & omissions — open Evidence"
+msgstr "Κάλυψη και παραλείψεις εξαγωγής — άνοιγμα Στοιχείων"
+
 #: src/components/clio/tool-operation-contract.ts
 msgid "Export measurements"
 msgstr "Εξαγωγή μετρήσεων"
@@ -19866,6 +19876,7 @@ msgstr "Αρχείο"
 
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/file-viewer-actions.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "File actions"
 msgstr "Ενέργειες αρχείου"
 
@@ -19896,10 +19907,6 @@ msgstr "Το αρχείο από {host} δεν φορτώθηκε"
 #: src/components/clio/file-viewer-actions.tsx
 msgid "File information"
 msgstr "Πληροφορίες αρχείου"
-
-#: src/offline-review.tsx
-msgid "File inventory and checksums"
-msgstr "Κατάλογος αρχείων και αθροίσματα ελέγχου"
 
 #: src/components/clio/policy-display-labels.ts
 msgid "File lineage tracker"
@@ -19961,7 +19968,7 @@ msgstr "Προβολές αρχείου"
 #: src/components/clio/workbench-open-request.ts
 #: src/components/clio/workbench-tab-storage.ts
 #: src/lib/command-menu-scopes.ts
-#: src/offline-review.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Files"
 msgstr "Αρχεία"
 
@@ -22779,10 +22786,6 @@ msgstr "Συμπερίληψη άγνωστου μεγέθους"
 msgid "Included file pages"
 msgstr "Σελίδες συμπεριλαμβανόμενων αρχείων"
 
-#: src/offline-review.tsx
-msgid "Included files"
-msgstr "Συμπεριλαμβανόμενα αρχεία"
-
 #: src/components/clio/catalog-tool-bundles.ts
 msgid "Included with {agent} and available in this {workspace}."
 msgstr "{agentNameType, select, common {Περιλαμβάνεται με τον πράκτορα και είναι διαθέσιμο σε αυτόν τον χώρο εργασίας ({workspace}).} other {Περιλαμβάνεται με τον πράκτορα {agent} και είναι διαθέσιμο σε αυτόν τον χώρο εργασίας ({workspace}).}}"
@@ -25353,6 +25356,7 @@ msgid "Loading extensions…"
 msgstr "Φόρτωση επεκτάσεων…"
 
 #: src/components/clio/workbench-resource-browser.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Loading file"
 msgstr "Φόρτωση αρχείου"
 
@@ -25655,6 +25659,10 @@ msgstr "Φόρτωση υπηρεσιών"
 #: src/components/clio/settings-context-history.tsx
 msgid "Loading session retention…"
 msgstr "Φόρτωση διατήρησης συνεδρίας…"
+
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Loading session view"
+msgstr "Φόρτωση προβολής συνεδρίας"
 
 #: src/components/clio/session-work.tsx
 msgid "Loading session work…"
@@ -26313,6 +26321,10 @@ msgstr "Διαχειρίζεται από την πολιτική του οργ�
 msgid "Managed by your organization's secret-storage policy."
 msgstr "Διαχειρίζεται από την πολιτική αποθήκευσης μυστικών του οργανισμού σας."
 
+#: src/offline-review.tsx
+msgid "Manifest"
+msgstr "Δήλωση αρχείου"
+
 #: src/components/clio/automations-explorer.tsx
 msgid "Manual"
 msgstr "Χειροκίνητη"
@@ -26515,6 +26527,10 @@ msgstr "Μεγιστοποίηση"
 #: src/components/clio/workbench.tsx
 msgid "Maximize canvas"
 msgstr "Μεγιστοποίηση καμβά"
+
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Maximize workbench (100%)"
+msgstr "Μεγιστοποίηση πάγκου εργασίας (100%)"
 
 #: src/components/clio/auth-grants-panel.tsx
 msgid "Maximum duration allowed by policy: {duration}"
@@ -28977,9 +28993,9 @@ msgstr "Δεν έχουν γραφτεί οδηγίες."
 msgid "No integrations reported"
 msgstr "Δεν αναφέρθηκαν ενσωματώσεις"
 
-#: src/offline-review.tsx
-msgid "No interactive views were recorded. Images and file references remain in the conversation."
-msgstr "Δεν καταγράφηκαν διαδραστικές προβολές. Οι εικόνες και οι αναφορές αρχείων παραμένουν στη συνομιλία."
+#: src/lib/session-export/archive-workbench.tsx
+msgid "No interactive dashboards or saved views were recorded for this session. Files, images, and artifacts remain in their tabs."
+msgstr "Δεν καταγράφηκαν διαδραστικοί πίνακες ή αποθηκευμένες προβολές για αυτή τη συνεδρία. Τα αρχεία, οι εικόνες και τα τεχνουργήματα παραμένουν στις καρτέλες τους."
 
 #: src/components/clio/tool-operation.ts
 msgid "No items"
@@ -29633,6 +29649,10 @@ msgstr "Δεν υπάρχουν ακόμη πακέτα περιβάλλοντο
 #: src/components/clio/connected-source-picker.tsx
 msgid "No saved sources in this workspace"
 msgstr "Δεν υπάρχουν αποθηκευμένες πηγές σε αυτόν τον χώρο εργασίας"
+
+#: src/lib/session-export/archive-workbench.tsx
+msgid "No saved views"
+msgstr "Χωρίς αποθηκευμένες προβολές"
 
 #: src/components/clio/science-log-sources.tsx
 msgid "no script recorded"
@@ -31710,11 +31730,11 @@ msgstr "Άνοιγμα στην εφαρμογή του συστήματος"
 msgid "Open in your browser"
 msgstr "Άνοιγμα στο πρόγραμμα περιήγησής σας"
 
-#: src/offline-review.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Open included file"
 msgstr "Άνοιγμα συμπεριλαμβανόμενου αρχείου"
 
-#: src/offline-review.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Open included source file: {name}"
 msgstr "Άνοιγμα συμπεριλαμβανόμενου αρχείου πηγής: {name}"
 
@@ -32077,6 +32097,10 @@ msgstr "Άνοιγμα ιστότοπου"
 #: src/components/clio/goal-notice.tsx
 msgid "Open Work"
 msgstr "Άνοιγμα Εργασιών"
+
+#: src/offline-review.tsx
+msgid "Open workbench"
+msgstr "Άνοιγμα πάγκου εργασίας"
 
 #: src/routes/connection-page.tsx
 msgid "Open workspace"
@@ -33493,6 +33517,7 @@ msgstr "σχέδιο"
 #: src/components/clio/workbench-plan-tab.tsx
 #: src/components/clio/workbench-tab-storage.ts
 #: src/lib/composer-reference-domain.ts
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Plan"
 msgstr "Σχέδιο"
 
@@ -35339,10 +35364,6 @@ msgstr "Αρχική αιτία"
 msgid "Raw result"
 msgstr "Ακατέργαστο αποτέλεσμα"
 
-#: src/offline-review.tsx
-msgid "Raw transcript"
-msgstr "Ανεπεξέργαστα πρακτικά"
-
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Raw values"
 msgstr "Ακατέργαστες τιμές"
@@ -35603,10 +35624,6 @@ msgstr "Ανάγνωση ροής δεδομένων"
 #: src/components/clio/tool-presentation.ts
 msgid "Read task result"
 msgstr "Ανάγνωση αποτελέσματος εργασίας"
-
-#: src/offline-review.tsx
-msgid "Read the conversation and work in order. Saved views support local inspection; asking the agent requires a live session."
-msgstr "Διαβάστε τη συνομιλία και την εργασία με τη σειρά. Οι αποθηκευμένες προβολές υποστηρίζουν τοπικό έλεγχο· η ερώτηση στον πράκτορα απαιτεί ενεργή συνεδρία."
 
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Read the original uploaded file"
@@ -38027,6 +38044,10 @@ msgstr "Επίλυση του διαδραστικού καταλόγου για
 msgid "Resource {name}"
 msgstr "Πόρος {name}"
 
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Resource actions"
+msgstr "Ενέργειες πόρου"
+
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Resource lineage"
 msgstr "Γενεαλογία πόρου"
@@ -38292,6 +38313,10 @@ msgstr "Επαναφέρετε μία στην πλαϊνή γραμμή ή δι
 msgid "Restore size"
 msgstr "Επαναφορά μεγέθους"
 
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Restore split view (50%)"
+msgstr "Επαναφορά διαιρεμένης προβολής (50%)"
+
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Restore this version"
 msgstr "Επαναφορά αυτής της έκδοσης"
@@ -38373,7 +38398,7 @@ msgstr "Αποτέλεσμα: {title}"
 
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/settings-navigation.tsx
-#: src/offline-review.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Results"
 msgstr "Αποτελέσματα"
 
@@ -39409,6 +39434,7 @@ msgstr "Εκτέλεση…"
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-tab-storage.ts
 #: src/lib/global-search-commands.ts
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Runs"
 msgstr "Εκτελέσεις"
 
@@ -40079,10 +40105,6 @@ msgstr "Αποθηκευμένη προεπισκόπηση PDF"
 msgid "Saved privately on this host. Nothing is published."
 msgstr "Αποθηκεύτηκε ιδιωτικά σε αυτόν τον κεντρικό υπολογιστή. Τίποτα δεν δημοσιεύεται."
 
-#: src/offline-review.tsx
-msgid "Saved results"
-msgstr "Αποθηκευμένα αποτελέσματα"
-
 #: src/components/clio/ssh-jump-host-list.tsx
 msgid "Saved SSH host"
 msgstr "Αποθηκευμένος κεντρικός υπολογιστής SSH"
@@ -40263,8 +40285,8 @@ msgstr "Δεν ήταν δυνατή η φόρτωση των χρονοπρογ
 #: src/components/clio/science-log-tab.tsx
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-tab-storage.ts
+#: src/lib/session-export/archive-workbench.tsx
 #: src/lib/tool-domain-labels.ts
-#: src/offline-review.tsx
 msgid "Science log"
 msgstr "Επιστημονικό ημερολόγιο"
 
@@ -43462,10 +43484,6 @@ msgstr "Ορισμένα χρώματα κατηγοριών επαναλαμβ�
 msgid "Some contents are unavailable."
 msgstr "Ορισμένα περιεχόμενα δεν είναι διαθέσιμα."
 
-#: src/offline-review.tsx
-msgid "Some dependencies or workspace folders were unavailable or excluded. See <0>Evidence and coverage</0>."
-msgstr "Ορισμένες εξαρτήσεις ή φάκελοι του χώρου εργασίας δεν ήταν διαθέσιμοι ή εξαιρέθηκαν. Δείτε <0>Τεκμήρια και κάλυψη</0>."
-
 #: src/components/clio/observability-provenance.tsx
 msgid "Some events or relationships may be missing. Review the available records before relying on the full sequence or timings."
 msgstr "Ορισμένα συμβάντα ή σχέσεις μπορεί να λείπουν. Ελέγξτε τις διαθέσιμες εγγραφές πριν βασιστείτε στην πλήρη ακολουθία ή στους χρόνους."
@@ -43713,6 +43731,7 @@ msgstr "Πηγή: {sourceNode}"
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-resource-browser.tsx
 #: src/components/clio/workbench-tab-storage.ts
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Sources"
 msgstr "Πηγές"
 
@@ -45284,9 +45303,17 @@ msgstr "Εναλλαγή σε Εντολή"
 msgid "Switch to dark mode"
 msgstr "Εναλλαγή σε σκούρα λειτουργία"
 
+#: src/offline-review.tsx
+msgid "Switch to dark theme"
+msgstr "Εναλλαγή σε σκοτεινό θέμα"
+
 #: src/lib/global-search-commands.ts
 msgid "Switch to light mode"
 msgstr "Εναλλαγή σε φωτεινή λειτουργία"
+
+#: src/offline-review.tsx
+msgid "Switch to light theme"
+msgstr "Εναλλαγή σε φωτεινό θέμα"
 
 #: src/lib/school/tutorials/side-panel.ts
 msgid "Switch views from the strip"
@@ -48484,9 +48511,14 @@ msgstr "Η έκδοση {tag} αυτής της εφαρμογής δεν έχε
 msgid "This app's release {tag} is not published, so the runtime cannot be restored to match it."
 msgstr "Η έκδοση {tag} αυτής της εφαρμογής δεν έχει δημοσιευτεί, επομένως το περιβάλλον εκτέλεσης δεν μπορεί να επαναφερθεί ώστε να αντιστοιχεί σε αυτήν."
 
+#: src/lib/session-export/archive-workbench.tsx
 #: src/offline-review.tsx
 msgid "This archive is read-only. Open a live session to ask the agent."
 msgstr "Αυτή η αρχειοθήκη είναι μόνο για ανάγνωση. Ανοίξτε μια ενεργή συνεδρία για να ρωτήσετε τον πράκτορα."
+
+#: src/lib/session-export/archive-workbench.tsx
+msgid "This artifact has no embedded byte preview in the standalone HTML."
+msgstr "Αυτό το τεχνούργημα δεν διαθέτει ενσωματωμένη προεπισκόπηση στο αυτόνομο HTML."
 
 #: src/components/clio/cad-file-view.tsx
 msgid "This browser can't draw 3D graphics, so the model can't be shown here."
@@ -48746,10 +48778,6 @@ msgstr "Αυτό το αρχείο ανήκει σε χώρο εργασίας �
 msgid "This file could not be loaded."
 msgstr "Δεν ήταν δυνατή η φόρτωση αυτού του αρχείου."
 
-#: src/offline-review.tsx
-msgid "This file has no embedded preview. Effects and Full include recorded artifacts as separate files; use the source-file link above when available."
-msgstr "Αυτό το αρχείο δεν έχει ενσωματωμένη προεπισκόπηση. Οι επιλογές Επιδράσεις και Πλήρες περιλαμβάνουν τα καταγεγραμμένα τεχνουργήματα ως ξεχωριστά αρχεία· χρησιμοποιήστε τον σύνδεσμο αρχείου πηγής παραπάνω, όταν είναι διαθέσιμος."
-
 #: src/lib/a2ui/reference-failure.ts
 msgid "This file is not registered on the connected service."
 msgstr "Αυτό το αρχείο δεν είναι καταχωρισμένο στη συνδεδεμένη υπηρεσία."
@@ -48778,6 +48806,10 @@ msgstr "Αυτό το αρχείο."
 #: src/components/clio/settings-prompts.tsx
 msgid "This file’s {fields} settings are not used."
 msgstr "Οι ρυθμίσεις {fields} αυτού του αρχείου δεν χρησιμοποιούνται."
+
+#: src/lib/session-export/archive-workbench.tsx
+msgid "This file's contents were not embedded in this export. Choose Effects or Full to include recorded inputs and artifacts."
+msgstr "Το περιεχόμενο αυτού του αρχείου δεν ενσωματώθηκε σε αυτή την εξαγωγή. Επιλέξτε Αποτελέσματα ή Πλήρες για να συμπεριληφθούν καταγεγραμμένες είσοδοι και τεχνουργήματα."
 
 #: src/components/clio/plugin-flow-shape.tsx
 msgid "This flow's diagram could not be drawn. Here is how it was written:"
@@ -49096,6 +49128,7 @@ msgstr "Αυτό το αποθηκευμένο αρχείο δεν μπόρεσ�
 msgid "This saved file is no longer in this workspace’s store."
 msgstr "Αυτό το αποθηκευμένο αρχείο δεν υπάρχει πλέον στον αποθηκευτικό χώρο αυτού του χώρου εργασίας."
 
+#: src/lib/session-export/archive-workbench.tsx
 #: src/offline-review.tsx
 msgid "This saved view could not be decoded. Its exact record remains in Evidence."
 msgstr "Δεν ήταν δυνατή η αποκωδικοποίηση αυτής της αποθηκευμένης προβολής. Η ακριβής εγγραφή της παραμένει στα Τεκμήρια."
@@ -49248,10 +49281,6 @@ msgstr "{agentNameType, select, common {Αυτό σας αποσυνδέει α�
 msgid "This skill has no SKILL.md."
 msgstr "Αυτή η δεξιότητα δεν έχει SKILL.md."
 
-#: src/offline-review.tsx
-msgid "This source file was not included. Choose Effects or Full to include recorded inputs and artifacts."
-msgstr "Αυτό το αρχείο πηγής δεν συμπεριλήφθηκε. Επιλέξτε Επιδράσεις ή Πλήρες για να συμπεριλάβετε τις καταγεγραμμένες εισόδους και τα τεχνουργήματα."
-
 #: src/components/clio/source-fields.tsx
 msgid "This source has data or transfer history. Its folder identifies that evidence. You can rename it, or connect another folder as a new source."
 msgstr "Αυτή η πηγή έχει δεδομένα ή ιστορικό μεταφορών. Ο φάκελός της ταυτοποιεί αυτά τα τεκμήρια. Μπορείτε να τη μετονομάσετε ή να συνδέσετε άλλον φάκελο ως νέα πηγή."
@@ -49373,6 +49402,11 @@ msgstr "{agentNameType, select, common {Αυτή η προβολή χρειάζ�
 #: src/lib/a2ui/server-surface.ts
 msgid "This view no longer belongs to {server}, so the action was not sent."
 msgstr "Αυτή η προβολή δεν ανήκει πλέον στον διακομιστή {server}, οπότε η ενέργεια δεν στάλθηκε."
+
+#. placeholder {0}: vocab.product
+#: src/lib/session-export/archive-workbench.tsx
+msgid "This view requires a live {0} session."
+msgstr "Αυτή η προβολή απαιτεί ζωντανή συνεδρία {0}."
 
 #: src/components/clio/a2ui-surface.tsx
 msgid "This view uses a catalog this workspace does not have installed."
@@ -50057,10 +50091,6 @@ msgstr "Τα μοντέλα μεταγραφής δεν μπορούν να κά
 #: src/offline-review.tsx
 msgid "Transcript"
 msgstr "Πρακτικά"
-
-#: src/offline-review.tsx
-msgid "Transcript contains the recorded work. Effects adds touched artifacts and inputs. Full also includes the workspace snapshot."
-msgstr "Τα Πρακτικά περιέχουν την καταγεγραμμένη εργασία. Οι Επιδράσεις προσθέτουν τα τεχνουργήματα και τις εισόδους που επηρεάστηκαν. Το Πλήρες περιλαμβάνει επίσης το στιγμιότυπο του χώρου εργασίας."
 
 #: src/components/clio/attention-lookup-results.tsx
 msgid "Transcript content in this call"
@@ -53239,6 +53269,10 @@ msgstr "Η εργασία που ξεκίνησε μια συνομιλία σε
 #: src/lib/resource-delete.ts
 msgid "Work this conversation started is still running. Wait for it to finish or cancel it, then delete the conversation."
 msgstr "Η εργασία που ξεκίνησε αυτή η συνομιλία εκτελείται ακόμη. Περιμένετε να ολοκληρωθεί ή ακυρώστε την και, στη συνέχεια, διαγράψτε τη συνομιλία."
+
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Workbench"
+msgstr "Πάγκος εργασίας"
 
 #: src/components/clio/workbench-strip.tsx
 msgid "Workbench lists"
