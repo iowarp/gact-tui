@@ -525,10 +525,11 @@ export function StudyFilterBar({
             <option value="supported">{t`Supported`}</option>
             <option value="refuted">{t`Refuted`}</option>
             <option value="open">{t`Open`}</option>
+            <option value="planned">{t`Planned`}</option>
             <option value="running">{t`Running`}</option>
-            <option value="stale_running">{t`No active run`}</option>
-            <option value="completed">{t`Completed`}</option>
-            <option value="failed">{t`Failed`}</option>
+            <option value="awaiting_verdict">{t`Awaiting verdict`}</option>
+            <option value="done">{t`Done`}</option>
+            <option value="abandoned">{t`Abandoned`}</option>
             <option value="superseded">{t`Superseded`}</option>
           </select>
 

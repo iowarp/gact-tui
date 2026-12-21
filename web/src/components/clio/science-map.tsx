@@ -13,6 +13,7 @@ import { AddIcon } from '@/lib/icon-vocabulary';
 import { hintProps } from '@/lib/hover-hint';
 import { cn } from '@/lib/utils';
 import { IconButton } from './primitives/icon-button';
+import { entryState } from './science-log-model';
 import {
   layoutStudyMap,
   verticalSpaceLimits,
@@ -679,9 +680,14 @@ function cardBody(card: MapCard, view: StudyView, limits: VerticalSpaceLimits): 
     case 'experiment': {
       const runs = view.runs.filter((run) => run.experiment === card.entry?.id);
       const method = typeof card.entry?.fields['method'] === 'string' ? card.entry.fields['method'] : '';
+      const expState = card.entry ? entryState(card.entry) : undefined;
       return (
         <>
-          <Kind label={method || t`Experiment`} />
+          <Kind
+            label={method || t`Experiment`}
+            state={expState?.label.toLowerCase()}
+            tone={card.tone}
+          />
           {runs.length ? (
             runs.map((run) => (
               <span className="flex items-start gap-1" data-map-run={run.id} key={run.id}>

@@ -5,7 +5,6 @@ import {
   branchTitle,
   entryState,
   entrySummary,
-  isStaleRunningExperiment,
   lineage,
   outgoing,
   type LineageRow,
@@ -315,9 +314,8 @@ export function computeStudyStats(study: ScienceStudy, index: StudyIndex): Study
 
 export function normalizedStatusKey(
   entry: ScienceEntry,
-  branches: readonly ScienceBranch[],
+  _branches?: readonly ScienceBranch[],
 ): string {
-  if (isStaleRunningExperiment(entry, branches)) return 'stale_running';
   const s = entry.status.trim().toLowerCase();
   if (s) return s;
   if (entry.type === 'hypothesis') return 'open';

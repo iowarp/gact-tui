@@ -56,8 +56,6 @@ export const scienceEntrySchema = z
     status_at: z.string().nullish(),
     /** What the log derives: a check's outcomes and facts, a conclusion's checks and targets. */
     derived: z.record(z.unknown()).nullish(),
-    status_stale: z.boolean().optional(),
-    status_stale_reason: z.string().nullish(),
     created_at: text,
     invocation: text,
   })

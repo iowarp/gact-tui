@@ -90,14 +90,14 @@ msgstr "(Κρυφό)"
 msgid "(no comment)"
 msgstr "(χωρίς σχόλιο)"
 
-#: src/components/clio/science-log-panel.tsx
-msgid "(no job currently active)"
-msgstr "(καμία εργασία ενεργή αυτή τη στιγμή)"
-
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/machines/machine-report-view.tsx
 msgid "(optional)"
 msgstr "(προαιρετικό)"
+
+#: src/components/clio/science-log-panel.tsx
+msgid "(runs ended; results waiting for verdict)"
+msgstr "(οι εκτελέσεις ολοκληρώθηκαν· αποτελέσματα σε αναμονή ετυμηγορίας)"
 
 #: src/components/clio/ndp-endpoint-panel.tsx
 msgid "(SSH {route})"
@@ -6369,6 +6369,7 @@ msgstr "A2UI Basic"
 msgid "A2UI catalog skills"
 msgstr "Δεξιότητες καταλόγου A2UI"
 
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
 #: src/lib/plan-status.ts
 msgid "Abandoned"
@@ -9868,6 +9869,11 @@ msgstr "αναμένει έγκριση"
 #: src/components/clio/flow-run-presentation.ts
 msgid "Awaiting approval"
 msgstr "Αναμονή έγκρισης"
+
+#: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-model.ts
+msgid "Awaiting verdict"
+msgstr "Αναμονή ετυμηγορίας"
 
 #: src/components/clio/flow-run-edits.ts
 msgid "awaiting your approval"
@@ -13491,7 +13497,6 @@ msgstr "ολοκληρώθηκε"
 #: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/memory-creation-log.tsx
-#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/session-rail-content.tsx
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-context-history.tsx
@@ -17712,6 +17717,7 @@ msgstr "ολοκληρώθηκε"
 #: src/components/clio/run-list-row.tsx
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 #: src/components/clio/school/school-overlay.tsx
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
 #: src/components/clio/settings-add-server-dialog.tsx
 #: src/components/clio/share-session-dialog.tsx
@@ -19700,7 +19706,6 @@ msgstr "απέτυχε"
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/run-list-row.tsx
 #: src/components/clio/runtime-package-labels.tsx
-#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-study-view.ts
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-health-views.tsx
@@ -24455,10 +24460,6 @@ msgstr "Η τελευταία εγκατάσταση διήρκεσε {duration}
 msgid "Last interaction"
 msgstr "Τελευταία αλληλεπίδραση"
 
-#: src/components/clio/science-log-panel.tsx
-msgid "Last marked running, but no job is currently active in this branch."
-msgstr "Σημειώθηκε ως εκτελούμενο, αλλά καμία εργασία δεν είναι ενεργή σε αυτόν τον κλάδο."
-
 #: src/components/clio/session-usage-readout.tsx
 msgid "Last read"
 msgstr "Τελευταία ανάγνωση"
@@ -28468,11 +28469,6 @@ msgstr "Δεν υπάρχει διαθέσιμη ανάγνωση ορίων λ�
 #: src/components/clio/auth-grants-panel.tsx
 msgid "No active remote access grants."
 msgstr "Δεν υπάρχουν ενεργές άδειες απομακρυσμένης πρόσβασης."
-
-#: src/components/clio/science-log-filter-bar.tsx
-#: src/components/clio/science-log-model.ts
-msgid "No active run"
-msgstr "Χωρίς ενεργή εκτέλεση"
 
 #: src/components/clio/observability-dock-shell.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
@@ -33582,6 +33578,7 @@ msgstr "Επίπεδο στη θέση {axis} = {position}, διατηρείτα
 msgid "Plane at {axis} = {position}, keeping the side below. Cut faces are filled."
 msgstr "Επίπεδο στη θέση {axis} = {position}, διατηρείται η κάτω πλευρά. Οι επιφάνειες τομής γεμίζουν."
 
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
 msgid "Planned"
 msgstr "Προγραμματισμένο"
@@ -39491,6 +39488,10 @@ msgstr "Δεν ήταν δυνατή η φόρτωση των εκτελέσεω
 #: src/components/clio/service-installation-method.tsx
 msgid "Runs directly on this computer"
 msgstr "Εκτελείται απευθείας σε αυτόν τον υπολογιστή"
+
+#: src/components/clio/science-log-panel.tsx
+msgid "Runs have ended; results are waiting to be read until the verdict is recorded."
+msgstr "Οι εκτελέσεις ολοκληρώθηκαν· τα αποτελέσματα αναμένουν ανάγνωση μέχρι να καταγραφεί η ετυμηγορία."
 
 #: src/components/clio/automations-explorer.tsx
 msgid "Runs in"
