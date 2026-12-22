@@ -29,19 +29,26 @@ const SUSPENDED_CONTROL_REFUSAL =
 const CHANGED_BEFORE_CAPTURE = 'The view changed before its capture could start.';
 
 /** The surface's renderer, once the capture mount has committed it. */
-async function mountedSurfaceRoot(host: HTMLElement, matches: () => boolean) {
+export async function mountedSurfaceRoot(
+  hostOrRef: HTMLElement | RefObject<HTMLDivElement | null>,
+  matches: () => boolean,
+) {
   for (let attempt = 0; attempt < 50; attempt += 1) {
-    const root = host.querySelector<HTMLElement>(SURFACE_ROOT);
+    const host = 'current' in hostOrRef ? hostOrRef.current : hostOrRef;
+    const root = host?.querySelector<HTMLElement>(SURFACE_ROOT);
     if (root) return root;
     if (!matches()) break;
     await new Promise((resolve) => window.setTimeout(resolve, 100));
   }
   if (!matches()) throw new Error('The definition or viewer state changed before capture.');
+  const host = 'current' in hostOrRef ? hostOrRef.current : hostOrRef;
   throw new Error(
-    host.querySelector('[role="alert"]')?.textContent ||
+    host?.querySelector('[role="alert"]')?.textContent ||
       'The surface did not render when it was mounted for the capture.',
   );
 }
+
+export { CHANGED_BEFORE_CAPTURE, SUSPENDED_CONTROL_REFUSAL };
 
 /**
  * Keep a suspended transcript surface capturable. While the renderer is unmounted
@@ -99,6 +106,7 @@ export function useSuspendedA2uiViewer(
     // As the mounted viewer: the same reporter, push or polling, answers each request.
     const reporter = new A2uiViewerReporter({
       viewerId: lease.viewerId,
+      watchChanges: false,
       report,
       post: (current, signal, keepalive) =>
         repository.reportA2uiViewer!(sessionId, current, signal, keepalive),

@@ -95,6 +95,11 @@ export interface A2uiViewerReporterOptions {
   ) => Promise<A2uiViewerReply>;
   /** Answer one claimed request; it may `send` reports of its own while it works. */
   respond: (request: A2uiCaptureRequest, reporter: A2uiViewerReporter) => Promise<void>;
+  /**
+   * With push, poll `report()` every second for unannounced canvas/tile changes.
+   * Suspended viewers have no live canvas and pass `false`.
+   */
+  watchChanges?: boolean;
 }
 
 /**
@@ -197,7 +202,10 @@ export class A2uiViewerReporter {
   /** With push, re-read the view for changes; polling already reports them. */
   private watch(): void {
     window.clearInterval(this.checker);
-    this.checker = this.push && !this.stopped ? window.setInterval(this.check, CHANGE_CHECK_MS) : 0;
+    this.checker =
+      this.push && !this.stopped && this.options.watchChanges !== false
+        ? window.setInterval(this.check, CHANGE_CHECK_MS)
+        : 0;
   }
 
   /** Stop reporting; with push, end the lease now instead of letting it run out. */

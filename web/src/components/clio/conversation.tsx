@@ -25,7 +25,7 @@ import type { ConversationDisplayMode } from '@/providers/conversation-display-p
 import { useAppearancePreferences } from '@/providers/appearance-provider';
 import {
   DeferredA2UISurface,
-  SuspendedVirtualizedA2UISurface,
+  VirtualizedA2uiCaptureBridge,
 } from './conversation-message-blocks';
 import { ServerSurfaceRefusalRow } from './server-surface-refusal-row';
 import { useServerSurfaceRefusals } from '@/lib/a2ui/server-surface-refusals';
@@ -428,23 +428,9 @@ function ConversationBody({
     ),
   });
   const virtualRows = virtualizer.getVirtualItems();
-  const unmountedVirtualizedSurfaces = useMemo(() => {
-    if (!virtualized) return [];
-    const mountedRows = new Set(virtualRows.map((row) => row.index));
-    return Object.values(entities.surfaces)
-      .filter((surface) => {
-        if (
-          surface.state === 'deleted' ||
-          surfaceAwaitsPendingResponse(entities.interactions, surface.id)
-        ) {
-          return false;
-        }
-        const ownerRows = referencedSurfaceRowIndices.get(surface.id);
-        if (!ownerRows?.length) return false;
-        return ownerRows.every((rowIndex) => !mountedRows.has(rowIndex));
-      })
-      .sort((left, right) => left.revision - right.revision);
-  }, [entities.interactions, entities.surfaces, referencedSurfaceRowIndices, virtualRows, virtualized]);
+  const mountedRowsRef = useRef<ReadonlySet<number>>(new Set());
+  mountedRowsRef.current = virtualized ? new Set(virtualRows.map((row) => row.index)) : new Set();
+  const mountedRowIndicesKey = virtualized ? virtualRows.map((row) => row.index).join(',') : '';
   const firstVirtualRow = virtualRows[0];
   const lastVirtualRow = virtualRows.at(-1);
   const virtualRangeKey = `${firstVirtualRow?.index ?? -1}:${firstVirtualRow?.start ?? -1}:${lastVirtualRow?.index ?? -1}:${lastVirtualRow?.end ?? -1}`;
@@ -850,13 +836,17 @@ function ConversationBody({
             </div>
           </div>
         ) : null}
-        {unmountedVirtualizedSurfaces.map((surface) => (
-          <SuspendedVirtualizedA2UISurface
-            actionLifecycle={entities.actionLifecycles?.[surface.id]}
-            key={surface.id}
-            surface={surface}
+        {virtualized ? (
+          <VirtualizedA2uiCaptureBridge
+            actionLifecycles={entities.actionLifecycles}
+            interactions={entities.interactions}
+            mountedRowIndicesKey={mountedRowIndicesKey}
+            mountedRowsRef={mountedRowsRef}
+            referencedSurfaceRowIndices={referencedSurfaceRowIndices}
+            scrollContainerRef={scrollRef}
+            surfaces={entities.surfaces}
           />
-        ))}
+        ) : null}
         {preparation && emptyTranscript !== 'error' && emptyTranscript !== 'loading' ? (
           <div
             className={`mx-auto w-full px-(--conversation-gutter) ${conversationWidth === 'wide' ? 'max-w-6xl' : 'max-w-4xl'}`}
