@@ -2,6 +2,7 @@ import { GroundedMessageResponse } from '@/components/clio/grounded-message-resp
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { plural, t } from '@lingui/core/macro';
+import { outputKey } from './archive-pieces';
 
 export interface RecordedPart {
   id?: string;
@@ -30,18 +31,15 @@ export interface RecordedTool {
 
 export interface SavedToolOutput {
   source_path: string;
-  archive_path: string;
+  archive_path?: string;
+  session_id?: string;
   bytes: number;
   text?: string;
   embedded?: boolean;
 }
-function outputKey(path: string) {
-  const key = path.replace(/^\\\\\?\\/, '').replaceAll('\\', '/');
-  return /^[a-z]:/i.test(key) ? key.toLowerCase() : key;
-}
 
 /** Read every part of a complete output without mounting megabytes of text at once. */
-function SavedOutputText({ text }: { text: string }) {
+export function SavedOutputText({ text }: { text: string }) {
   const [page, setPage] = useState(0);
   const pages = Math.max(1, Math.ceil(text.length / 12000));
   return (
@@ -140,7 +138,7 @@ export function RecordedValue({
       const saved = outputs.find((item) => outputKey(item.source_path) === outputKey(path));
       return saved ? (
         <div>
-          {!saved.embedded && (
+          {!saved.embedded && saved.archive_path && (
             <a
               className="underline"
               href={saved.archive_path.split('/').map(encodeURIComponent).join('/')}
