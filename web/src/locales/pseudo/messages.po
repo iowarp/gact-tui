@@ -14493,8 +14493,17 @@ msgstr ""
 msgid "Context was not compacted"
 msgstr ""
 
+#: src/components/clio/model-context-window-choice.tsx
 #: src/components/clio/model-row-facts.tsx
 msgid "Context window"
+msgstr ""
+
+#: src/components/clio/model-context-window-choice.tsx
+msgid "Context window for {name}"
+msgstr ""
+
+#: src/components/clio/model-context-window-choice.tsx
+msgid "Context window: {current} — click to switch between {max} and {standard}"
 msgstr ""
 
 #: src/components/clio/connector-setup-response.tsx
@@ -16656,6 +16665,7 @@ msgstr ""
 
 #: src/components/clio/agent-library-row.tsx
 #: src/components/clio/associated-application-items.tsx
+#: src/components/clio/model-context-window-choice.tsx
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/components/clio/new-conversation-chips.tsx
 #: src/components/clio/offer-list-dialog.tsx
@@ -43980,6 +43990,7 @@ msgstr ""
 msgid "Stalled"
 msgstr ""
 
+#: src/components/clio/model-context-window-choice.tsx
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/tool-operation-result.tsx
 msgid "Standard"

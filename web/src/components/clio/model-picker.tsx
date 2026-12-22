@@ -268,6 +268,13 @@ export function ClioModelPicker({
         data-slot="model-picker"
         onInteractOutside={(event) => {
           if (
+            event.target instanceof Element &&
+            event.target.closest('[data-slot="model-context-popover"]')
+          ) {
+            event.preventDefault();
+            return;
+          }
+          if (
             inPractice &&
             event.target instanceof Element &&
             event.target.closest('[data-tour-card]')
