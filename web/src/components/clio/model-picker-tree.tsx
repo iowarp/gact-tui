@@ -7,13 +7,18 @@ import type { ModelFactSummary } from '@/lib/model-facts';
 import type { ModelFilterToken } from '@/lib/model-filter-tokens';
 import { cachedModelFacts } from './model-picker-fact-cache';
 import { matchesActiveTokens } from '@/lib/model-range-tokens';
-import type { ClioModelOption } from '@/lib/model-options';
+import {
+  parseClaudeModelIdentity,
+  type ClaudeModelIdentity,
+  type ClioModelOption,
+} from '@/lib/model-options';
 import {
   modelRouteName,
   providerDisplayName,
   providerLogoId,
 } from '@/lib/provider-presentation';
 import {
+  MODEL_GROUP_HEADER_PREFIX,
   modelNodeValue,
   providerNodeValue,
   providerSearchDescription,
@@ -69,6 +74,87 @@ function pinFreeRouter(models: readonly ClioModelOption[]): ClioModelOption[] {
     : [...models];
 }
 
+const CLAUDE_FAMILY_RANK: Readonly<Record<string, number>> = {
+  opus: 0,
+  sonnet: 1,
+  haiku: 2,
+};
+
+function claudeFamilyLabel(family: string): string {
+  return family ? family[0]!.toUpperCase() + family.slice(1) : family;
+}
+
+function compareClaudeModelsNewestFirst(
+  left: { choice: ClioModelOption; identity: ClaudeModelIdentity },
+  right: { choice: ClioModelOption; identity: ClaudeModelIdentity },
+): number {
+  if (right.identity.major !== left.identity.major) {
+    return right.identity.major - left.identity.major;
+  }
+  if (right.identity.minor !== left.identity.minor) {
+    return right.identity.minor - left.identity.minor;
+  }
+  const leftReleased = left.choice.modelFacts?.released_at?.value.date ?? '';
+  const rightReleased = right.choice.modelFacts?.released_at?.value.date ?? '';
+  if (rightReleased !== leftReleased) {
+    return rightReleased.localeCompare(leftReleased);
+  }
+  if (right.identity.snapshotDate !== left.identity.snapshotDate) {
+    return right.identity.snapshotDate - left.identity.snapshotDate;
+  }
+  return left.choice.id.localeCompare(right.choice.id);
+}
+
+/**
+ * When every kept model in a provider belongs to a Claude family and at least
+ * two families are present, organize them into family sections (Opus, Sonnet,
+ * Haiku, then other families alphabetically), newest first within each family,
+ * using static `model-group-header` nodes.
+ */
+function groupClaudeChildrenByFamily(
+  providerId: string,
+  kept: readonly { choice: ClioModelOption; node: CascaderNode<PickerNodeData> }[],
+): CascaderNode<PickerNodeData>[] {
+  if (kept.length < 2) return kept.map((item) => item.node);
+  const buckets = new Map<
+    string,
+    { choice: ClioModelOption; identity: ClaudeModelIdentity; node: CascaderNode<PickerNodeData> }[]
+  >();
+  for (const item of kept) {
+    const identity = parseClaudeModelIdentity(item.choice.id);
+    if (!identity) return kept.map((entry) => entry.node);
+    const list = buckets.get(identity.family) ?? [];
+    list.push({ ...item, identity });
+    buckets.set(identity.family, list);
+  }
+  if (buckets.size < 2) return kept.map((item) => item.node);
+  const families = [...buckets.keys()].sort((left, right) => {
+    const leftRank = CLAUDE_FAMILY_RANK[left] ?? 3;
+    const rightRank = CLAUDE_FAMILY_RANK[right] ?? 3;
+    if (leftRank !== rightRank) return leftRank - rightRank;
+    return left.localeCompare(right);
+  });
+  const grouped: CascaderNode<PickerNodeData>[] = [];
+  for (const family of families) {
+    const items = buckets.get(family)!.sort(compareClaudeModelsNewestFirst);
+    const label = claudeFamilyLabel(family);
+    grouped.push({
+      value: `${MODEL_GROUP_HEADER_PREFIX}${providerId}:${family}`,
+      label,
+      static: true,
+      data: {
+        kind: 'model-group-header',
+        providerId,
+        family,
+        label,
+        modelValues: items.map((item) => item.node.value),
+      },
+    });
+    for (const item of items) grouped.push(item.node);
+  }
+  return grouped;
+}
+
 /**
  * The picker's provider -> model tree, filtered by the active tokens (AND):
  * each provider keeps only the models carrying every token, with its own
@@ -104,7 +190,7 @@ export function useModelPickerTree(
     const nodes: CascaderNode<PickerNodeData>[] = providers.map((group) => {
       const providerKeywords = providerSearchKeywords(group, presetsById?.get(group.id));
       const models = pinFreeRouter(providerColumnModels(group));
-      const children: CascaderNode<PickerNodeData>[] = [];
+      const keptModels: { choice: ClioModelOption; node: CascaderNode<PickerNodeData> }[] = [];
       for (const choice of prepared && !prepared.has(group.id) ? [] : models) {
         const carried = tokensByOption.get(choice) ?? {
           tags: [],
@@ -120,7 +206,7 @@ export function useModelPickerTree(
           data: { kind: 'model', choice },
         };
         const kept = matchesActiveTokens(carried.tokens, carried.facts, tokens);
-        if (kept) children.push(node);
+        if (kept) keptModels.push({ choice, node });
         entries.push({
           group,
           choice,
@@ -131,7 +217,8 @@ export function useModelPickerTree(
           kept,
         });
       }
-      counts.set(group.id, { shown: children.length, total: models.length });
+      const children = groupClaudeChildrenByFamily(group.id, keptModels);
+      counts.set(group.id, { shown: keptModels.length, total: models.length });
       return {
         value: providerNodeValue(group.id),
         label: group.name,
@@ -141,7 +228,7 @@ export function useModelPickerTree(
         // A count means "this many usable models" (a provider whose latest
         // check failed shows none). While filters hide some, the row shows
         // "shown / total" itself instead (a 0 count renders nothing).
-        count: children.length === models.length ? models.length : 0,
+        count: keptModels.length === models.length ? models.length : 0,
         keywords: [
           ...providerKeywords,
           group.endpoint ?? '',

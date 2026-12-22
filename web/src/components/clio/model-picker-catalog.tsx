@@ -36,6 +36,7 @@ import {
   MORE_NODE_PREFIX,
   modelNodeValue,
   PROVIDER_NODE_PREFIX,
+  type ModelGroupHeaderNodeData,
   type PickerNodeData,
   providerGroupsFromOptions,
   providerNodeValue,
@@ -414,6 +415,8 @@ export const ModelPickerCatalog = memo(function ModelPickerCatalog({
       renderItem={(node) =>
         node.data?.kind === 'search-header' ? (
           <SearchResultsHeader data={node.data} icon={node.icon} />
+        ) : node.data?.kind === 'model-group-header' ? (
+          <ModelGroupHeader data={node.data} />
         ) : node.data?.kind === 'provider-manage' ? (
           <ProviderManageRow
             fold={foldFilters}
@@ -655,6 +658,19 @@ function footerHints(columns: boolean, searching = false): PickerHint[] {
       ? { label: t`Filters`, shortcut: 'menu-filters' }
       : { label: t`Close`, shortcut: 'menu-close' },
   ];
+}
+
+/** A model-family section header inside a provider's model column (e.g. Opus, Sonnet, Haiku). */
+function ModelGroupHeader({ data }: { data: ModelGroupHeaderNodeData }) {
+  return (
+    <span
+      className="flex h-7 w-full min-w-0 items-center gap-2 px-2 pt-1 text-label text-muted-foreground"
+      data-family={data.family}
+      data-slot="model-group-header"
+    >
+      <span className="min-w-0 flex-1 truncate">{data.label}</span>
+    </span>
+  );
 }
 
 /** A provider's header over its matches in "All providers": `name  3 / 312`. */

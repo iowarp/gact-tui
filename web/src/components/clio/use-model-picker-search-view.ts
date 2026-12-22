@@ -105,6 +105,12 @@ export function useModelPickerSearchView({
       if (node.data?.kind === 'model') {
         return view.matched.has(node.value) && !collapsed.has(node.data.choice.providerId);
       }
+      if (node.data?.kind === 'model-group-header') {
+        return (
+          !collapsed.has(node.data.providerId) &&
+          node.data.modelValues.some((value) => view.matched.has(value))
+        );
+      }
       return matchesFreeSearch(node, normalizedQuery);
     },
     [searching, view, collapsed],

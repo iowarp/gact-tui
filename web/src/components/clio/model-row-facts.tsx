@@ -5,15 +5,18 @@ import {
   type ModelCapabilityTag,
 } from '@/lib/model-capability-tags';
 import { formatPricePer1m, type ModelFactSummary } from '@/lib/model-facts';
+import { supportsContextWindowChoice, type ClioModelOption } from '@/lib/model-options';
 import { cn } from '@/lib/utils';
 import { createElement } from 'react';
 import { tagIcon } from './model-capability-tag-icons';
+import { ModelContextWindowChoice } from './model-context-window-choice';
 import { t, ph } from '@lingui/core/macro';
 
 /** Capability icons a row draws before folding the rest into "+n". */
 const MAX_ICONS = 4;
 
 interface ModelRowFactsProps {
+  choice?: ClioModelOption;
   contextWindow?: number;
   inputPrice?: ModelFactSummary['inputPrice'];
   /** The row's displayed tags; context and price are drawn as text, the rest as icons. */
@@ -27,14 +30,21 @@ function tagTitle(tag: ModelCapabilityTag): string {
 
 /**
  * A model row's trailing facts on one line: context size, input price (or
- * Free) and capability icons, each named on hover. They are display only, so a
- * click anywhere on the row chooses its model; the facet bar filters by them.
+ * Free) and capability icons, each named on hover. Context badges on 1M-capable
+ * Claude Code models open a compact 1M / 200K choice popover; every other fact
+ * is display only so a click anywhere else on the row chooses its model.
  * The name keeps its space first: under a 600px picker only the context size
  * stays, and under 400px the facts fold away (the spec's narrow picker). The
  * tiers are in rem so a larger Interface size folds them sooner, and between
  * tiers the facts yield before the name's floor.
  */
-export function ModelRowFacts({ contextWindow, inputPrice, tags, className }: ModelRowFactsProps) {
+export function ModelRowFacts({
+  choice,
+  contextWindow,
+  inputPrice,
+  tags,
+  className,
+}: ModelRowFactsProps) {
   const contextTag = tags.find((tag) => tag.axis === 'context');
   const freeTag = tags.find((tag) => tag.axis === 'price');
   const icons = tags.filter(
@@ -42,7 +52,9 @@ export function ModelRowFacts({ contextWindow, inputPrice, tags, className }: Mo
   );
   const shown = icons.slice(0, MAX_ICONS);
   const folded = icons.slice(MAX_ICONS);
-  if (!contextWindow && !inputPrice && !freeTag && !icons.length) return null;
+  const effectiveContextWindow = choice?.contextControls?.current ?? contextWindow;
+  const interactiveContext = Boolean(effectiveContextWindow && supportsContextWindowChoice(choice));
+  if (!effectiveContextWindow && !inputPrice && !freeTag && !icons.length) return null;
   return (
     <span
       className={cn(
@@ -51,15 +63,23 @@ export function ModelRowFacts({ contextWindow, inputPrice, tags, className }: Mo
       )}
       data-slot="model-row-facts"
     >
-      {contextWindow ? (
-        <span
-          className="inline-flex items-center gap-1"
-          data-tag={contextTag ? `context:${contextTag.value}` : undefined}
-          data-hint={contextTag ? tagTitle(contextTag) : t`Context window`}
-        >
-          {contextTag ? createElement(tagIcon(contextTag), { 'aria-hidden': true }) : null}
-          {formatContextSize(contextWindow)}
-        </span>
+      {effectiveContextWindow ? (
+        interactiveContext && choice ? (
+          <ModelContextWindowChoice
+            choice={choice}
+            contextTag={contextTag}
+            contextWindow={effectiveContextWindow}
+          />
+        ) : (
+          <span
+            className="inline-flex items-center gap-1"
+            data-tag={contextTag ? `context:${contextTag.value}` : undefined}
+            data-hint={contextTag ? tagTitle(contextTag) : t`Context window`}
+          >
+            {contextTag ? createElement(tagIcon(contextTag), { 'aria-hidden': true }) : null}
+            {formatContextSize(effectiveContextWindow)}
+          </span>
+        )
       ) : null}
       {freeTag ? (
         <span

@@ -14500,9 +14500,18 @@ msgstr "Context usage, retention and compaction for one conversation, as the ser
 msgid "Context was not compacted"
 msgstr "Context was not compacted"
 
+#: src/components/clio/model-context-window-choice.tsx
 #: src/components/clio/model-row-facts.tsx
 msgid "Context window"
 msgstr "Context window"
+
+#: src/components/clio/model-context-window-choice.tsx
+msgid "Context window for {name}"
+msgstr "Context window for {name}"
+
+#: src/components/clio/model-context-window-choice.tsx
+msgid "Context window: {current} — click to switch between {max} and {standard}"
+msgstr "Context window: {current} — click to switch between {max} and {standard}"
 
 #: src/components/clio/connector-setup-response.tsx
 #: src/components/clio/managed-service-instance.tsx
@@ -16663,6 +16672,7 @@ msgstr "Deep research"
 
 #: src/components/clio/agent-library-row.tsx
 #: src/components/clio/associated-application-items.tsx
+#: src/components/clio/model-context-window-choice.tsx
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/components/clio/new-conversation-chips.tsx
 #: src/components/clio/offer-list-dialog.tsx
@@ -43996,6 +44006,7 @@ msgstr "Stall"
 msgid "Stalled"
 msgstr "Stalled"
 
+#: src/components/clio/model-context-window-choice.tsx
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/tool-operation-result.tsx
 msgid "Standard"

@@ -97,7 +97,9 @@ export function useModelPickerNodes({
     const results = nodes.flatMap((node): CascaderNode<PickerNodeData>[] => {
       if (node.data?.kind !== 'provider') return [];
       const group = node.data.group;
-      const models = (node.children ?? []).filter((child) => matched.has(child.value));
+      const models = (node.children ?? []).filter(
+        (child) => child.data?.kind === 'model' && matched.has(child.value),
+      );
       if (!models.length) return [];
       const count = searchCounts.get(group.id);
       return [
@@ -139,13 +141,14 @@ function previewModels(
   /** `provider:model` of the chosen model, or empty. */
   chosenKey: string,
 ): CascaderNode<PickerNodeData>[] {
-  if (all || !group || children.length <= GROUP_PREVIEW + 1) return children;
-  let shown = children.slice(0, GROUP_PREVIEW);
+  const models = children.filter((child) => child.data?.kind === 'model');
+  if (all || !group || models.length <= GROUP_PREVIEW + 1) return children;
+  let shown = models.slice(0, GROUP_PREVIEW);
   const chosen = chosenKey
-    ? children.findIndex((child) => child.value === MODEL_NODE_PREFIX + chosenKey)
+    ? models.findIndex((child) => child.value === MODEL_NODE_PREFIX + chosenKey)
     : -1;
-  if (chosen >= GROUP_PREVIEW) shown = [...shown.slice(0, -1), children[chosen]!];
-  const hidden = children.length - shown.length;
+  if (chosen >= GROUP_PREVIEW) shown = [...shown.slice(0, -1), models[chosen]!];
+  const hidden = models.length - shown.length;
   return [
     ...shown,
     {

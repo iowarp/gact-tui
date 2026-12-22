@@ -235,6 +235,7 @@ export function PickerRowLabel({
       </span>
       {description ? <ModelDescriptionHint description={description} name={name} /> : null}
       <ModelRowFacts
+        choice={choice}
         className="ms-auto"
         contextWindow={facts?.facts.contextWindow}
         inputPrice={facts?.facts.inputPrice}
