@@ -14265,9 +14265,18 @@ msgstr "1つの会話のコンテキスト使用量、保持、圧縮(サービ�
 msgid "Context was not compacted"
 msgstr "コンテキストは圧縮されませんでした"
 
+#: src/components/clio/model-context-window-choice.tsx
 #: src/components/clio/model-row-facts.tsx
 msgid "Context window"
 msgstr "コンテキストウィンドウ"
+
+#: src/components/clio/model-context-window-choice.tsx
+msgid "Context window for {name}"
+msgstr "{name} のコンテキストウィンドウ"
+
+#: src/components/clio/model-context-window-choice.tsx
+msgid "Context window: {current} — click to switch between {max} and {standard}"
+msgstr "コンテキストウィンドウ: {current} — クリックして {max} と {standard} を切り替え"
 
 #: src/components/clio/connector-setup-response.tsx
 #: src/components/clio/managed-service-instance.tsx
@@ -16391,6 +16400,7 @@ msgstr "ディープリサーチ"
 
 #: src/components/clio/agent-library-row.tsx
 #: src/components/clio/associated-application-items.tsx
+#: src/components/clio/model-context-window-choice.tsx
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/components/clio/new-conversation-chips.tsx
 #: src/components/clio/offer-list-dialog.tsx
@@ -43575,6 +43585,7 @@ msgstr "停滞"
 msgid "Stalled"
 msgstr "停滞"
 
+#: src/components/clio/model-context-window-choice.tsx
 #: src/components/clio/tool-operation-result.tsx
 msgid "Standard"
 msgstr "標準"

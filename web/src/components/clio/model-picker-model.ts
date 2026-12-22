@@ -12,6 +12,8 @@ import { plural, t } from '@lingui/core/macro';
 
 export const PROVIDER_NODE_PREFIX = 'provider:';
 export const MODEL_NODE_PREFIX = 'model:';
+/** A family section header within a provider's model column (e.g. Opus, Sonnet, Haiku). */
+export const MODEL_GROUP_HEADER_PREFIX = 'model-group:';
 export const MANAGE_NODE_PREFIX = 'manage:';
 export const MORE_NODE_PREFIX = 'more:';
 /** Search typed, two columns: the providers column's first row, every match grouped. */
@@ -75,6 +77,16 @@ export interface ModelNodeData {
   choice: ClioModelOption;
 }
 
+/** A family header dividing a provider's models (non-selectable, static). */
+export interface ModelGroupHeaderNodeData {
+  kind: 'model-group-header';
+  providerId: string;
+  family: string;
+  label: string;
+  /** Tree node values of the models directly under this header, for search visibility. */
+  modelValues: readonly string[];
+}
+
 /** One column: the row that ends a provider's group with its status and actions. */
 export interface ProviderManageNodeData {
   kind: 'provider-manage';
@@ -92,6 +104,7 @@ export type PickerNodeData =
   | ProviderNodeData
   | ProviderFamilyNodeData
   | ModelNodeData
+  | ModelGroupHeaderNodeData
   | ProviderManageNodeData
   | ProviderMoreNodeData
   | SearchAllNodeData

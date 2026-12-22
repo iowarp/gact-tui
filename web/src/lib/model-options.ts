@@ -1,4 +1,5 @@
 import type {
+  ContextControls,
   LanguageModelPreset,
   ModelCapabilityTags,
   ModelFacts,
@@ -60,6 +61,8 @@ export interface ClioModelOption {
   contextBasis?: 'served' | 'configured' | 'native';
   /** The model's own context ceiling. */
   nativeContextWindow?: number;
+  /** Working-context control state (current choice, maximum, saved override). */
+  contextControls?: ContextControls;
   /** False only for a model known to be another type than chat. */
   chatSelectable?: boolean;
   /** The service's capability tags for this model, each with its evidence
@@ -360,10 +363,12 @@ function liveProviderOptions(
       reasoning: modelReasoningLevels(model.reasoning),
       toolCalling: model.native_tool_calling,
       streamShape: model.stream_shape,
-      contextWindow: model.loaded_context_window || model.context_window,
+      contextWindow:
+        model.context_controls?.current ?? (model.loaded_context_window || model.context_window),
       outputLimit: model.output_limit,
       contextBasis: model.context_basis,
       nativeContextWindow: model.native_context_window,
+      contextControls: model.context_controls,
       chatSelectable: model.chat_selectable,
       capabilityTags: model.capability_tags,
       modelFacts: model.model_facts,
@@ -403,8 +408,43 @@ function conciseModelName(modelId: string): string {
 
 const GPT_FAMILY = /^gpt-(\d+(?:\.\d+)*)-(luna|sol|terra|astra)$/;
 // Any family word (opus, sonnet, haiku and newer ones such as fable), then the version.
-const CLAUDE_FAMILY = /^claude-([a-z]+)-(\d+)(?:[-.](\d{1,2}))?(?:-\d{8})?$/;
-const CLAUDE_FAMILY_LEGACY = /^claude-(\d+)(?:[-.](\d{1,2}))?-([a-z]+)(?:-\d{8})?$/;
+const CLAUDE_FAMILY = /^claude-([a-z]+)-(\d+)(?:[-.](\d{1,2}))?(?:-(\d{8}))?$/;
+const CLAUDE_FAMILY_LEGACY = /^claude-(\d+)(?:[-.](\d{1,2}))?-([a-z]+)(?:-(\d{8}))?$/;
+
+/** Structured Claude model identity parsed from a catalog model ID. */
+export interface ClaudeModelIdentity {
+  family: string;
+  major: number;
+  minor: number;
+  snapshotDate: number;
+}
+
+/**
+ * Parse a Claude model's family and version from its catalog ID (e.g.
+ * `claude-opus-5-6` -> `{ family: 'opus', major: 5, minor: 6, snapshotDate: 0 }`).
+ */
+export function parseClaudeModelIdentity(modelId: string): ClaudeModelIdentity | undefined {
+  const id = conciseModelName(modelId).toLowerCase();
+  const claude = id.match(CLAUDE_FAMILY);
+  if (claude) {
+    return {
+      family: claude[1]!,
+      major: Number(claude[2]),
+      minor: claude[3] ? Number(claude[3]) : 0,
+      snapshotDate: claude[4] ? Number(claude[4]) : 0,
+    };
+  }
+  const legacy = id.match(CLAUDE_FAMILY_LEGACY);
+  if (legacy) {
+    return {
+      family: legacy[3]!,
+      major: Number(legacy[1]),
+      minor: legacy[2] ? Number(legacy[2]) : 0,
+      snapshotDate: legacy[4] ? Number(legacy[4]) : 0,
+    };
+  }
+  return undefined;
+}
 
 /**
  * The model's family and version (gpt-6.1-luna → luna 6.1, claude-sonnet-5-5 →
@@ -414,10 +454,8 @@ export function compactModelName(modelId: string, label: string): string {
   const id = conciseModelName(modelId).toLowerCase();
   const gpt = id.match(GPT_FAMILY);
   if (gpt) return `${gpt[2]} ${gpt[1]}`;
-  const claude = id.match(CLAUDE_FAMILY);
-  if (claude) return `${claude[1]} ${claude[2]}${claude[3] ? `.${claude[3]}` : ''}`;
-  const legacy = id.match(CLAUDE_FAMILY_LEGACY);
-  if (legacy) return `${legacy[3]} ${legacy[1]}${legacy[2] ? `.${legacy[2]}` : ''}`;
+  const claude = parseClaudeModelIdentity(modelId);
+  if (claude) return `${claude.family} ${claude.major}${claude.minor ? `.${claude.minor}` : ''}`;
   return label;
 }
 
@@ -426,6 +464,21 @@ const VENDOR_API: readonly [RegExp, string][] = [
   [/^(?:gpt|o\d|chatgpt|codex)\b/, 'openai'],
   [/^claude\b/, 'anthropic'],
 ];
+
+/** Standard (non-extended) Claude Code context window offered alongside 1M. */
+export const CLAUDE_CODE_STANDARD_CONTEXT = 200_000;
+const CLAUDE_CODE_EXTENDED_CONTEXT = 1_000_000;
+
+/**
+ * Whether a model picker row offers a 1M / 200K context-window choice directly
+ * from its context badge (Claude Code models whose served maximum reaches 1M).
+ */
+export function supportsContextWindowChoice(choice: ClioModelOption | undefined): boolean {
+  if (!choice || choice.providerId !== 'claude_code') return false;
+  const maximum =
+    choice.contextControls?.maximum ?? choice.nativeContextWindow ?? choice.contextWindow;
+  return typeof maximum === 'number' && maximum >= CLAUDE_CODE_EXTENDED_CONTEXT;
+}
 
 /** Whether the model is reached through its maker's own API (gpt-* through OpenAI). */
 export function isVendorApi(providerId: string, modelId: string): boolean {

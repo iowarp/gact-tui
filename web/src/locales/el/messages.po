@@ -14265,9 +14265,18 @@ msgstr "Χρήση, διατήρηση και συμπύκνωση πλαισί�
 msgid "Context was not compacted"
 msgstr "Το πλαίσιο δεν συμπτύχθηκε"
 
+#: src/components/clio/model-context-window-choice.tsx
 #: src/components/clio/model-row-facts.tsx
 msgid "Context window"
 msgstr "Παράθυρο πλαισίου"
+
+#: src/components/clio/model-context-window-choice.tsx
+msgid "Context window for {name}"
+msgstr "Παράθυρο περιβάλλοντος για {name}"
+
+#: src/components/clio/model-context-window-choice.tsx
+msgid "Context window: {current} — click to switch between {max} and {standard}"
+msgstr "Παράθυρο περιβάλλοντος: {current} — κάντε κλικ για εναλλαγή μεταξύ {max} και {standard}"
 
 #: src/components/clio/connector-setup-response.tsx
 #: src/components/clio/managed-service-instance.tsx
@@ -16391,6 +16400,7 @@ msgstr "Σε βάθος έρευνα"
 
 #: src/components/clio/agent-library-row.tsx
 #: src/components/clio/associated-application-items.tsx
+#: src/components/clio/model-context-window-choice.tsx
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/components/clio/new-conversation-chips.tsx
 #: src/components/clio/offer-list-dialog.tsx
@@ -43575,6 +43585,7 @@ msgstr "Στασιμότητα"
 msgid "Stalled"
 msgstr "Κόλλησε"
 
+#: src/components/clio/model-context-window-choice.tsx
 #: src/components/clio/tool-operation-result.tsx
 msgid "Standard"
 msgstr "Τυπικό"
