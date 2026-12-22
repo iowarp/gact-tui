@@ -17,6 +17,7 @@ import {
   jobFromResource,
   jobFromTask,
   jobKey,
+  jobNeverSubmitted,
   jobResourceUri,
   jobsFromToolOutput,
   latestJobs,
@@ -376,7 +377,9 @@ function useSessionJobRowsComputed(
 ): Map<string, JobSnapshot[]> {
   const activeSessionId = enabled ? sessionId : undefined;
   const provided = useContext(PresentationNavigation)?.tools;
-  const live = useLiveStore((state) => (activeSessionId && !provided ? state.entities.tools : EMPTY_TOOLS));
+  const live = useLiveStore((state) =>
+    activeSessionId && !provided ? state.entities.tools : EMPTY_TOOLS,
+  );
   const tools = activeSessionId ? (provided ?? live) : EMPTY_TOOLS;
   const session = useMemo(() => sessionJobs(tools, activeSessionId), [tools, activeSessionId]);
   const following = session.taskRunning || session.jobs.some(jobInFlight);
@@ -405,7 +408,8 @@ function useSessionJobRowsComputed(
     for (const job of latestJobs([...session.jobs, ...fromTasks, ...fromResources])) {
       const row = owners.get(jobKey(job));
       // A planned job's card belongs to the question that asks to submit it.
-      if (row && job.phase !== 'planned') rows.set(row, [...(rows.get(row) ?? []), job]);
+      if (row && job.phase !== 'planned' && !jobNeverSubmitted(job))
+        rows.set(row, [...(rows.get(row) ?? []), job]);
     }
     return rows;
   }, [activeSessionId, session, combinedTasks, fromResources]);
@@ -488,11 +492,9 @@ export function useAllJobs(): JobSnapshot[] {
   );
   return useMemo(
     () =>
-      latestJobs([
-        ...fromCalls,
-        ...[...byHandle, ...open].map(({ job }) => job),
-        ...fromResources,
-      ]).sort((a, b) => (b.updated_at ?? '').localeCompare(a.updated_at ?? '')),
+      latestJobs([...fromCalls, ...[...byHandle, ...open].map(({ job }) => job), ...fromResources])
+        .filter((job) => !jobNeverSubmitted(job))
+        .sort((a, b) => (b.updated_at ?? '').localeCompare(a.updated_at ?? '')),
     [fromCalls, byHandle, open, fromResources],
   );
 }

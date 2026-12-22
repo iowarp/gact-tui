@@ -424,6 +424,15 @@ export function latestJobs(jobs: Iterable<JobSnapshot | null | undefined>): JobS
   return [...latest.values()];
 }
 
+/**
+ * An operation that ended before the scheduler got any job: relay refused it
+ * (an unsized build, say) or it only set things up. Its refusal reaches the
+ * agent in the call's result; it is no job, so no job card or job list shows it.
+ */
+export function jobNeverSubmitted(job: Pick<JobSnapshot, 'outcome'>): boolean {
+  return job.outcome === 'not_submitted';
+}
+
 export type JobStatusTone = 'neutral' | 'waiting' | 'active' | 'good' | 'bad';
 
 export function jobTone(job: Pick<JobSnapshot, 'phase' | 'outcome'>): JobStatusTone {
