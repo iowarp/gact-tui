@@ -57,6 +57,7 @@ export function useSuspendedA2uiViewer(
   mountForCapture: (mounted: boolean) => void,
 ): void {
   const repository = useRepository();
+  const { id: surfaceId, revision: surfaceRevision, session_id: sessionId } = surface;
   useEffect(() => {
     const node = host.current;
     if (!suspended || !node || !repository.reportA2uiViewer) return;
@@ -64,8 +65,8 @@ export function useSuspendedA2uiViewer(
     const epoch = lease.advance();
     const report = (): A2uiViewerReport => ({
       viewer_id: lease.viewerId,
-      surface_id: surface.id,
-      revision: surface.revision,
+      surface_id: surfaceId,
+      revision: surfaceRevision,
       view_revision: epoch,
       artifact_id: '',
       state: SUSPENDED_VIEW_STATE,
@@ -76,7 +77,7 @@ export function useSuspendedA2uiViewer(
       const matches = () =>
         !signal.aborted &&
         lease.epoch === epoch &&
-        request.revision === surface.revision &&
+        request.revision === surfaceRevision &&
         request.view_revision === epoch;
       if (request.data_model_update)
         return {
@@ -100,12 +101,12 @@ export function useSuspendedA2uiViewer(
       viewerId: lease.viewerId,
       report,
       post: (current, signal, keepalive) =>
-        repository.reportA2uiViewer!(surface.session_id, current, signal, keepalive),
+        repository.reportA2uiViewer!(sessionId, current, signal, keepalive),
       respond: async (request, reporter) => {
         const outcome = await capture(request, reporter.signal);
         await reporter.send();
         await repository.completeA2uiCapture(
-          surface.session_id,
+          sessionId,
           {
             request_id: request.request_id,
             viewer_id: lease.viewerId,
@@ -121,5 +122,5 @@ export function useSuspendedA2uiViewer(
       reporter.stop();
       lease.advance();
     };
-  }, [host, lease, mountForCapture, repository, surface, suspended]);
+  }, [host, lease, mountForCapture, repository, sessionId, surfaceId, surfaceRevision, suspended]);
 }

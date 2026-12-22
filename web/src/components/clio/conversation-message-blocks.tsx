@@ -177,6 +177,60 @@ export function DeferredA2UISurface({
   );
 }
 
+/** Keeps an A2UI surface from an unmounted virtualized row capturable without affecting scroll layout. */
+export function SuspendedVirtualizedA2UISurface({
+  actionLifecycle,
+  surface,
+}: {
+  actionLifecycle?: A2UIActionLifecycle;
+  surface: A2UISurface;
+}) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [lease] = useState(() => new A2uiViewerLease());
+  const [captureMounts, setCaptureMounts] = useState(0);
+  const mountForCapture = useCallback(
+    (mounted: boolean) => setCaptureMounts((count) => Math.max(0, count + (mounted ? 1 : -1))),
+    [],
+  );
+  useSuspendedA2uiViewer(hostRef, surface, lease, true, mountForCapture);
+  const leaseContext = useMemo(() => ({ lease, suspended: true }), [lease]);
+  const captureMounted = captureMounts > 0;
+  return (
+    <div
+      aria-hidden="true"
+      data-a2ui-viewport={captureMounted ? 'capture' : 'deferred'}
+      data-slot="virtualized-a2ui-capture-host"
+      inert
+      ref={hostRef}
+      style={
+        captureMounted
+          ? {
+              position: 'fixed',
+              left: -20000,
+              top: 0,
+              width: 'min(896px, calc(100vw - 96px))',
+              pointerEvents: 'none',
+            }
+          : {
+              position: 'fixed',
+              left: -20000,
+              top: 0,
+              width: 1,
+              height: 1,
+              overflow: 'hidden',
+              pointerEvents: 'none',
+            }
+      }
+    >
+      {captureMounted ? (
+        <A2uiViewerLeaseContext.Provider value={leaseContext}>
+          <ClioA2UISurface actionLifecycle={actionLifecycle} surface={surface} />
+        </A2uiViewerLeaseContext.Provider>
+      ) : null}
+    </div>
+  );
+}
+
 type MessageBlockViewProps = Omit<ClioConversationProps, 'messages'> & {
   block: MessageBlock;
   messageId?: string;
