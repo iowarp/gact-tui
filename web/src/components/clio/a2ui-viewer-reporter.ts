@@ -100,6 +100,11 @@ export interface A2uiViewerReporterOptions {
    * Suspended viewers have no live canvas and pass `false`.
    */
   watchChanges?: boolean;
+  /**
+   * When returning `true`, scheduled keepalive ticks pause until
+   * `flushDeferredKeepalive()` is called; incoming push capture claims still run immediately.
+   */
+  shouldDeferKeepalive?: () => boolean;
 }
 
 /**
@@ -119,6 +124,7 @@ export class A2uiViewerReporter {
   private running = false;
   private again = false;
   private stopped = false;
+  private keepaliveDeferred = false;
   private timer = 0;
   private checker = 0;
 
@@ -138,8 +144,26 @@ export class A2uiViewerReporter {
   /** Report the view now, claiming any requests; reports are coalesced while one runs. */
   readonly wake = (): void => {
     if (this.stopped) return;
+    this.keepaliveDeferred = false;
     if (this.running) this.again = true;
     else void this.run();
+  };
+
+  /** Fire a keepalive that was deferred while `shouldDeferKeepalive()` returned true. */
+  readonly flushDeferredKeepalive = (): void => {
+    if (this.stopped || !this.keepaliveDeferred) return;
+    this.keepaliveDeferred = false;
+    this.wake();
+  };
+
+  private readonly onKeepaliveTick = (): void => {
+    if (this.stopped) return;
+    if (this.options.shouldDeferKeepalive?.()) {
+      this.keepaliveDeferred = true;
+      return;
+    }
+    this.keepaliveDeferred = false;
+    this.wake();
   };
 
   /** Report only if the view changed since the last report. */
@@ -196,7 +220,7 @@ export class A2uiViewerReporter {
       this.running = false;
     }
     if (this.stopped || delay === undefined) return;
-    this.timer = window.setTimeout(this.wake, delay);
+    this.timer = window.setTimeout(this.onKeepaliveTick, delay);
   }
 
   /** With push, re-read the view for changes; polling already reports them. */

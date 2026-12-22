@@ -428,9 +428,12 @@ function ConversationBody({
     ),
   });
   const virtualRows = virtualizer.getVirtualItems();
-  const mountedRowsRef = useRef<ReadonlySet<number>>(new Set());
-  mountedRowsRef.current = virtualized ? new Set(virtualRows.map((row) => row.index)) : new Set();
-  const mountedRowIndicesKey = virtualized ? virtualRows.map((row) => row.index).join(',') : '';
+  const virtualizerRef = useRef(virtualizer);
+  virtualizerRef.current = virtualizer;
+  const getMountedRowIndices = useCallback(
+    () => virtualizerRef.current.getVirtualItems().map((row) => row.index),
+    [],
+  );
   const firstVirtualRow = virtualRows[0];
   const lastVirtualRow = virtualRows.at(-1);
   const virtualRangeKey = `${firstVirtualRow?.index ?? -1}:${firstVirtualRow?.start ?? -1}:${lastVirtualRow?.index ?? -1}:${lastVirtualRow?.end ?? -1}`;
@@ -839,9 +842,8 @@ function ConversationBody({
         {virtualized ? (
           <VirtualizedA2uiCaptureBridge
             actionLifecycles={entities.actionLifecycles}
+            getMountedRowIndices={getMountedRowIndices}
             interactions={entities.interactions}
-            mountedRowIndicesKey={mountedRowIndicesKey}
-            mountedRowsRef={mountedRowsRef}
             referencedSurfaceRowIndices={referencedSurfaceRowIndices}
             scrollContainerRef={scrollRef}
             surfaces={entities.surfaces}

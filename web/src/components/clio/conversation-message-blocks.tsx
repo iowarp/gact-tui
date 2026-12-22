@@ -11,6 +11,7 @@ import type {
 } from '@clio/core/v3';
 import { AlertTriangleIcon, ExternalLinkIcon, RouteIcon } from 'lucide-react';
 import {
+  memo,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -222,19 +223,17 @@ const MAX_SUSPENDED_VIRTUALIZED_VIEWERS = 32;
  * off-screen leases (prioritizing most recently revised / latest rows), and lazily
  * mounts a single off-screen host only for the duration of an active capture request.
  */
-export function VirtualizedA2uiCaptureBridge({
+export const VirtualizedA2uiCaptureBridge = memo(function VirtualizedA2uiCaptureBridge({
   actionLifecycles,
+  getMountedRowIndices,
   interactions,
-  mountedRowIndicesKey,
-  mountedRowsRef,
   referencedSurfaceRowIndices,
   scrollContainerRef,
   surfaces,
 }: {
   actionLifecycles?: Record<string, A2UIActionLifecycle>;
+  getMountedRowIndices: () => readonly number[];
   interactions?: readonly A2UIInteraction[];
-  mountedRowIndicesKey: string;
-  mountedRowsRef: RefObject<ReadonlySet<number>>;
   referencedSurfaceRowIndices: ReadonlyMap<string, readonly number[]>;
   scrollContainerRef: RefObject<HTMLDivElement | null>;
   surfaces: Record<string, A2UISurface>;
@@ -265,7 +264,7 @@ export function VirtualizedA2uiCaptureBridge({
       return;
     }
 
-    const mountedRows = mountedRowsRef.current;
+    const mountedRows = new Set(getMountedRowIndices());
     const candidates: Array<{ surface: A2UISurface; priority: number; latestRow: number }> = [];
     for (const surface of Object.values(surfaces)) {
       const prevRev = seenRevisionRef.current.get(surface.id);
@@ -398,6 +397,7 @@ export function VirtualizedA2uiCaptureBridge({
       entry.reporter = new A2uiViewerReporter({
         viewerId: lease.viewerId,
         watchChanges: false,
+        shouldDeferKeepalive: () => scrollingRef.current,
         report,
         post: (current, signal, keepalive) =>
           repository.reportA2uiViewer!(entry.sessionId, current, signal, keepalive),
@@ -419,7 +419,14 @@ export function VirtualizedA2uiCaptureBridge({
       });
       entries.set(surfaceId, entry);
     }
-  }, [interactions, mountedRowsRef, referencedSurfaceRowIndices, repository, scrollContainerRef, surfaces]);
+  }, [
+    getMountedRowIndices,
+    interactions,
+    referencedSurfaceRowIndices,
+    repository,
+    scrollContainerRef,
+    surfaces,
+  ]);
 
   const reconcileRef = useRef(reconcile);
   // Surface creation/revision or interaction changes reconcile immediately so an off-screen
@@ -430,36 +437,38 @@ export function VirtualizedA2uiCaptureBridge({
   }, [reconcile]);
 
   // Passive scroll listener keeps scrollingRef true until scrolling settles for 500ms,
-  // preventing lease churn mid-scroll.
+  // pausing suspended keepalive POSTs and lease churn mid-scroll.
   useEffect(() => {
     const container = scrollContainerRef.current;
     if (!container) return;
-    const onScroll = () => {
-      scrollingRef.current = true;
+    const scheduleSettle = () => {
       window.clearTimeout(scrollIdleTimerRef.current);
       scrollIdleTimerRef.current = window.setTimeout(() => {
         scrollingRef.current = false;
         reconcileRef.current();
+        for (const entry of entriesRef.current.values()) {
+          entry.reporter.flushDeferredKeepalive();
+        }
       }, VIRTUALIZED_SUSPENDED_SCROLL_IDLE_MS);
     };
+    const onScroll = () => {
+      scrollingRef.current = true;
+      scheduleSettle();
+    };
     container.addEventListener('scroll', onScroll, { passive: true });
+    let resizeObserver: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => {
+        if (!scrollingRef.current) scheduleSettle();
+      });
+      resizeObserver.observe(container);
+    }
     return () => {
       container.removeEventListener('scroll', onScroll);
+      resizeObserver?.disconnect();
       window.clearTimeout(scrollIdleTimerRef.current);
     };
   }, [scrollContainerRef]);
-
-  // Mounted-row changes without an active scroll event (e.g. layout resize) also settle gently.
-  const prevMountedKeyRef = useRef(mountedRowIndicesKey);
-  useEffect(() => {
-    if (prevMountedKeyRef.current === mountedRowIndicesKey) return;
-    prevMountedKeyRef.current = mountedRowIndicesKey;
-    if (scrollingRef.current) return;
-    const timer = window.setTimeout(() => {
-      if (!scrollingRef.current) reconcileRef.current();
-    }, VIRTUALIZED_SUSPENDED_SCROLL_IDLE_MS);
-    return () => window.clearTimeout(timer);
-  }, [mountedRowIndicesKey]);
 
   useEffect(
     () => () => {
@@ -502,7 +511,7 @@ export function VirtualizedA2uiCaptureBridge({
       </A2uiViewerLeaseContext.Provider>
     </div>
   );
-}
+});
 
 type MessageBlockViewProps = Omit<ClioConversationProps, 'messages'> & {
   block: MessageBlock;
