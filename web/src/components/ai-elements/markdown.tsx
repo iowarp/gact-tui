@@ -1,9 +1,22 @@
 import { cjk } from '@streamdown/cjk';
-import { type ComponentProps, type CSSProperties, useEffect, useRef, useState } from 'react';
+import {
+  Children,
+  type ComponentProps,
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { defaultRemarkPlugins, Streamdown, type ExtraProps } from 'streamdown';
 import { ExternalLink } from '@/components/ui/external-link';
 import { deferredModule } from '@/lib/deferred-chunk';
-import { isCodeOnlyCell } from '@/lib/markdown-cells';
+import {
+  isCodeOnlyCell,
+  isCompactValueCell,
+  isProseCell,
+  splitHyphenatedTokens,
+} from '@/lib/markdown-cells';
 import { normalizeLiteralStarsInStrong } from '@/lib/markdown-literal-stars';
 import { pendingMathPlugin } from '@/lib/pending-math';
 import {
@@ -72,15 +85,44 @@ function MarkdownLink({
 
 const streamdownComponents = { a: MarkdownLink, ol: MarkdownOrderedList, td: MarkdownTableCell };
 
-/** Streamdown's table cell, marked `data-code-only` when it holds just an identifier. */
-function MarkdownTableCell({ className, node, ...props }: ComponentProps<'td'> & ExtraProps) {
+function protectHyphenatedTokens(children: ReactNode): ReactNode {
+  return Children.map(children, (child) => {
+    if (typeof child !== 'string' || !child.includes('-')) return child;
+    const parts = splitHyphenatedTokens(child);
+    if (parts.length === 1 && !parts[0].nowrap) return child;
+    return parts.map((part, index) =>
+      part.nowrap ? (
+        <span className="whitespace-nowrap" key={index}>
+          {part.text}
+        </span>
+      ) : (
+        part.text
+      ),
+    );
+  });
+}
+
+/** Streamdown's table cell, tagged for code/value nowrap and prose minimum measure. */
+function MarkdownTableCell({
+  children,
+  className,
+  node,
+  ...props
+}: ComponentProps<'td'> & ExtraProps) {
+  const codeOnly = isCodeOnlyCell(node?.children);
+  const compactValue = !codeOnly && isCompactValueCell(node?.children);
+  const proseCell = !codeOnly && !compactValue && isProseCell(node?.children);
   return (
     <td
       {...props}
       className={cn('px-4 py-2 text-sm', className)}
-      data-code-only={isCodeOnlyCell(node?.children) ? '' : undefined}
+      data-code-only={codeOnly ? '' : undefined}
+      data-compact-value={compactValue ? '' : undefined}
+      data-prose-cell={proseCell ? '' : undefined}
       data-streamdown="table-cell"
-    />
+    >
+      {codeOnly || compactValue ? children : protectHyphenatedTokens(children)}
+    </td>
   );
 }
 
