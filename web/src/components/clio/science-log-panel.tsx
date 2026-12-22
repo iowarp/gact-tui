@@ -12,7 +12,6 @@ import {
   entryState,
   entrySummary,
   fromCalls,
-  isStaleRunningExperiment,
   lineage,
   measurements,
   outgoing,
@@ -186,10 +185,10 @@ export function ScienceEntryDetail({
       edge.relation !== 'derived from',
   );
   const rows: Row[] = [...typeRows(entry, links, reference)];
-  if (entry.status_stale) {
+  if (entry.type === 'experiment' && entry.status.trim().toLowerCase() === 'awaiting_verdict') {
     rows.push([
       t`Run status`,
-      entry.status_stale_reason || t`Last marked running, but no job is currently active in this branch.`,
+      t`Runs have ended; results are waiting to be read until the verdict is recorded.`,
     ]);
   }
   if (entry.status_reason) rows.push([t`Why`, entry.status_reason]);
@@ -260,7 +259,8 @@ export function ScienceEntryDetailPanel({
   onViewInTranscript,
 }: ScienceEntryDetailPanelProps) {
   const state = entryState(entry, branches);
-  const stale = isStaleRunningExperiment(entry, branches);
+  const awaitingVerdict =
+    entry.type === 'experiment' && entry.status.trim().toLowerCase() === 'awaiting_verdict';
   const [heightPx, setHeightPx] = useState(240);
 
   return (
@@ -289,9 +289,9 @@ export function ScienceEntryDetailPanel({
               {ENTRY_TYPE_LABELS[entry.type]}
             </span>
             <ScienceStatus state={state} />
-            {stale ? (
+            {awaitingVerdict ? (
               <span className="text-caption text-muted-foreground">
-                {t`(no job currently active)`}
+                {t`(runs ended; results waiting for verdict)`}
               </span>
             ) : null}
           </div>

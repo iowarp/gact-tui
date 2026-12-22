@@ -90,14 +90,14 @@ msgstr "（非表示）"
 msgid "(no comment)"
 msgstr "（コメントなし）"
 
-#: src/components/clio/science-log-panel.tsx
-msgid "(no job currently active)"
-msgstr "(現在アクティブなジョブなし)"
-
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/machines/machine-report-view.tsx
 msgid "(optional)"
 msgstr "(任意)"
+
+#: src/components/clio/science-log-panel.tsx
+msgid "(runs ended; results waiting for verdict)"
+msgstr "（実行終了・結果の判定待ち）"
 
 #: src/components/clio/ndp-endpoint-panel.tsx
 msgid "(SSH {route})"
@@ -1303,6 +1303,11 @@ msgstr "{0, select, failed {タスクが失敗しました} error {タスクエ�
 #: src/routes/activity-page.tsx
 msgid "{0} background tasks running"
 msgstr "バックグラウンドタスク {0} 件を実行中"
+
+#. placeholder {0}: resource.received_size
+#: src/lib/session-export/archive-workbench.tsx
+msgid "{0} bytes"
+msgstr "{0} バイト"
 
 #. placeholder {0}: agent.name || agent.id
 #: src/components/clio/settings-agents.tsx
@@ -3671,6 +3676,10 @@ msgstr "{targets}件中{met}件の目標を達成"
 msgid "{met} of {total} met"
 msgstr "{total}件中{met}件達成"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "{met}/{targets} targets"
+msgstr "目標 {met}/{targets}"
+
 #: src/components/clio/service-installation-method.tsx
 msgid "{method}: available"
 msgstr "{method}：利用可能"
@@ -3745,8 +3754,8 @@ msgid "{mismatchLabel}. Repair restores the runtime to match this app."
 msgstr "{mismatchLabel}。修復すると、ランタイムがこのアプリに合わせて復元されます。"
 
 #: src/offline-review.tsx
-msgid "{mode}, {messageCount}, {toolCount}, {skillCount}"
-msgstr "{mode}、{messageCount}、{toolCount}、{skillCount}"
+msgid "{mode} archive, {messageCount}"
+msgstr "{mode} アーカイブ、{messageCount}"
 
 #: src/lib/flow-run-usage.ts
 msgid "{model} ({why})"
@@ -4297,6 +4306,10 @@ msgstr "{total}件中{passed}件合格"
 msgid "{passed} passed, {failed} failed"
 msgstr "{passed}件合格、{failed}件不合格"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "{passed}/{evidence} checks"
+msgstr "検証 {passed}/{evidence}"
+
 #: src/components/clio/tool-result-workspace-file.tsx
 #: src/components/clio/workspace-image-thumbnail.tsx
 msgid "{path}\n"
@@ -4434,10 +4447,6 @@ msgstr "{product}と{agent}は最新です"
 #: src/tauri/managed-backend.ts
 msgid "{product} did not respond to the local service request. Retry local startup or reopen the app."
 msgstr "{product}がローカルサービスのリクエストに応答しませんでした。ローカルでの起動を再試行するか、アプリを開き直してください。"
-
-#: src/offline-review.tsx
-msgid "{product} session archive"
-msgstr "{product}セッションアーカイブ"
 
 #: src/components/clio/update-restart-recovery.tsx
 msgid "{product} updated to v{version}"
@@ -4988,10 +4997,6 @@ msgstr "ネイティブ{size}"
 msgid "{size} to download"
 msgstr "ダウンロードサイズ{size}"
 
-#: src/offline-review.tsx
-msgid "{skills, plural, one {# skill load} other {# skill loads}}"
-msgstr "{skills, plural, one {スキルの読み込み#回} other {スキルの読み込み#回}}"
-
 #: src/components/clio/action-alert-card.tsx
 msgid "{source} finding: {title}"
 msgstr "{source}の検出事項：{title}"
@@ -5458,10 +5463,6 @@ msgstr "{toolCount}（セットアップには{setupToolCount}）"
 #: src/lib/plugin-presentation.ts
 msgid "{tools, plural, one {# new tool} other {# new tools}}"
 msgstr "{tools, plural, other {新しいツール #個}}"
-
-#: src/offline-review.tsx
-msgid "{tools, plural, one {# tool record} other {# tool records}}"
-msgstr "{tools, plural, one {#件のツール記録} other {#件のツール記録}}"
 
 #: src/components/clio/connector-plugin-contents.tsx
 #: src/lib/transcript-message-preview.ts
@@ -6391,6 +6392,7 @@ msgstr "A2UI Basic"
 msgid "A2UI catalog skills"
 msgstr "A2UIカタログのスキル"
 
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
 #: src/lib/plan-status.ts
 msgid "Abandoned"
@@ -6941,6 +6943,7 @@ msgstr "アクティビティ"
 #: src/components/clio/workbench-tab-storage.ts
 #: src/lib/application-destinations.ts
 #: src/lib/global-search-commands.ts
+#: src/lib/session-export/archive-workbench.tsx
 #: src/routes/activity-page.tsx
 msgid "Activity"
 msgstr "アクティビティ"
@@ -7688,6 +7691,7 @@ msgstr "エージェント"
 #: src/lib/global-search-commands.ts
 #: src/lib/plugin-presentation.ts
 #: src/lib/session-export/archive-orchestration.tsx
+#: src/lib/session-export/archive-workbench.tsx
 #: src/lib/settings-search-rows.ts
 #: src/routes/runs-rows.ts
 msgid "Agent"
@@ -8095,6 +8099,10 @@ msgstr "すべての状態"
 msgid "All steps"
 msgstr "すべての手順"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "All text"
+msgstr "全文表示"
+
 #: src/components/clio/plugin-tool-settings.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
 msgid "All tools"
@@ -8122,6 +8130,14 @@ msgstr "すべての書き込み・削除ツール"
 #: src/components/clio/plugin-tool-settings.tsx
 msgid "All write and delete tools"
 msgstr "すべての書き込み・削除ツール"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Allot less vertical space"
+msgstr "縦方向の表示スペースを減らす"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Allot more vertical space"
+msgstr "縦方向の表示スペースを増やす"
 
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/settings-access-rule-model.ts
@@ -9145,6 +9161,10 @@ msgstr "成果物"
 msgid "Artifact"
 msgstr "成果物"
 
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Artifact actions"
+msgstr "成果物の操作"
+
 #: src/components/clio/artifact-filters.tsx
 msgid "Artifact category"
 msgstr "成果物のカテゴリ"
@@ -9177,6 +9197,7 @@ msgstr "成果物のビュー"
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-tab-storage.ts
 #: src/lib/command-menu-scopes.ts
+#: src/lib/session-export/archive-workbench.tsx
 #: src/lib/tool-domain-labels.ts
 msgid "Artifacts"
 msgstr "成果物"
@@ -9847,6 +9868,11 @@ msgstr "承認待ち"
 #: src/components/clio/flow-run-presentation.ts
 msgid "Awaiting approval"
 msgstr "承認待ち"
+
+#: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-model.ts
+msgid "Awaiting verdict"
+msgstr "判定待ち"
 
 #: src/components/clio/flow-run-edits.ts
 msgid "awaiting your approval"
@@ -10661,6 +10687,11 @@ msgstr "同梱"
 #: src/components/clio/provider-component-status.tsx
 msgid "Bundled {name}"
 msgstr "同梱の{name}"
+
+#. placeholder {0}: data.manifest.files.length
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Bundled archive files ({0})"
+msgstr "同梱アーカイブファイル ({0})"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Bundled Chromium"
@@ -12304,6 +12335,10 @@ msgstr "機能を選択"
 msgid "Choose data already on this machine"
 msgstr "このマシン上にあるデータを選択"
 
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Choose Download ZIP (Effects or Full) to bundle recorded artifacts as separate files alongside the HTML."
+msgstr "記録された成果物を HTML と一緒に別ファイルとして同梱するには、ZIP をダウンロード（効果または完全）を選択してください。"
+
 #: src/components/clio/service-management-panel.tsx
 msgid "Choose either a GGUF file or a Hugging Face model."
 msgstr "GGUFファイルかHugging Faceモデルのいずれかを選択してください。"
@@ -12861,6 +12896,10 @@ msgstr "参照プレビューを閉じる"
 msgid "Close review"
 msgstr "レビューを閉じる"
 
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Close right pocket"
+msgstr "右パネルを閉じる"
+
 #: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/workbench-activity-list.tsx
 #: src/components/clio/workbench-list-column.tsx
@@ -13067,6 +13106,10 @@ msgstr "質問{number}を折りたたむ"
 #: src/components/clio/transcript-task-row.tsx
 msgid "Collapse task {title}"
 msgstr "タスク{title}を折りたたむ"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Collapse the research question to free vertical space"
+msgstr "研究課題を折りたたんで縦方向のスペースを広げる"
 
 #: src/components/clio/workspace-navigation-tree-item.tsx
 msgid "Collapse workspace {labelText}"
@@ -13306,6 +13349,10 @@ msgstr "コミットID"
 msgid "Common Metadata Framework (CMF)"
 msgstr "Common Metadata Framework (CMF)"
 
+#: src/components/clio/science-findings.tsx
+msgid "Compact answer"
+msgstr "回答を折りたたむ"
+
 #: src/components/clio/session-history-confirm-dialog.tsx
 msgid "Compact conversation"
 msgstr "会話を圧縮"
@@ -13472,7 +13519,6 @@ msgstr "完了"
 #: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/memory-creation-log.tsx
-#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/session-rail-content.tsx
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-context-history.tsx
@@ -14572,10 +14618,6 @@ msgstr "会話"
 #: src/components/clio/memory-source.tsx
 msgid "Conversation {session}"
 msgstr "会話{session}"
-
-#: src/offline-review.tsx
-msgid "Conversation & activity"
-msgstr "会話とアクティビティ"
 
 #: src/components/clio/subagent-canvas-view.tsx
 msgid "Conversation actions"
@@ -17730,6 +17772,7 @@ msgstr "完了"
 #: src/components/clio/run-list-row.tsx
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 #: src/components/clio/school/school-overlay.tsx
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
 #: src/components/clio/settings-add-server-dialog.tsx
 #: src/components/clio/share-session-dialog.tsx
@@ -18602,10 +18645,6 @@ msgstr "埋め込み"
 msgid "Embedded terminal"
 msgstr "埋め込みターミナル"
 
-#: src/offline-review.tsx
-msgid "Embedded transcript and skills"
-msgstr "埋め込まれたトランスクリプトとスキル"
-
 #: src/lib/model-filter-tokens.ts
 msgid "Embedding models can't hold a conversation."
 msgstr "埋め込みモデルは会話できません。"
@@ -19206,6 +19245,7 @@ msgstr "サーバーがエラー出力に書き込んだすべての内容を、
 #: src/components/clio/science-findings.tsx
 #: src/components/clio/science-how-we-know.tsx
 #: src/components/clio/workspace-resource-view.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Evidence"
 msgstr "エビデンス"
 
@@ -19215,7 +19255,7 @@ msgid "Evidence ({0})"
 msgstr "根拠 ({0})"
 
 #: src/lib/session-export/archive-evidence.tsx
-#: src/offline-review.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Evidence & skills"
 msgstr "エビデンスとスキル"
 
@@ -19577,6 +19617,10 @@ msgstr "すべてのメモリーをエクスポート"
 msgid "Export and open a saved conversation"
 msgstr "保存した会話をエクスポートして開く"
 
+#: src/offline-review.tsx
+msgid "Export coverage & omissions — open Evidence"
+msgstr "エクスポート範囲と省略項目 — 根拠を開く"
+
 #: src/components/clio/tool-operation-contract.ts
 msgid "Export measurements"
 msgstr "測定値をエクスポート"
@@ -19731,7 +19775,6 @@ msgstr "失敗"
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/run-list-row.tsx
 #: src/components/clio/runtime-package-labels.tsx
-#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-study-view.ts
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-health-views.tsx
@@ -19892,6 +19935,7 @@ msgstr "ファイル"
 
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/file-viewer-actions.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "File actions"
 msgstr "ファイルの操作"
 
@@ -19922,10 +19966,6 @@ msgstr "{host}のファイルは読み込まれていません"
 #: src/components/clio/file-viewer-actions.tsx
 msgid "File information"
 msgstr "ファイル情報"
-
-#: src/offline-review.tsx
-msgid "File inventory and checksums"
-msgstr "ファイル一覧とチェックサム"
 
 #: src/components/clio/policy-display-labels.ts
 msgid "File lineage tracker"
@@ -19987,7 +20027,7 @@ msgstr "ファイルの表示"
 #: src/components/clio/workbench-open-request.ts
 #: src/components/clio/workbench-tab-storage.ts
 #: src/lib/command-menu-scopes.ts
-#: src/offline-review.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Files"
 msgstr "ファイル"
 
@@ -20588,6 +20628,10 @@ msgstr "フローを読み込めませんでした"
 #: src/components/clio/a2ui-workflow-catalog.tsx
 msgid "Focus {focusLabel}"
 msgstr "{focusLabel}にフォーカス"
+
+#: src/components/clio/science-map.tsx
+msgid "Focus on the answer at readable zoom"
+msgstr "読みやすい倍率で回答を中心に表示"
 
 #: src/components/clio/a2ui-workflow-catalog.tsx
 msgid "Focus selected step"
@@ -21954,6 +21998,10 @@ msgstr "ほかを隠す"
 msgid "Hide outline"
 msgstr "アウトラインを非表示"
 
+#: src/components/clio/science-map.tsx
+msgid "Hide overview map"
+msgstr "全体マップを隠す"
+
 #: src/components/clio/model-picker-catalog.tsx
 msgid "Hide providers"
 msgstr "プロバイダーを非表示"
@@ -22796,10 +22844,6 @@ msgstr "不明なサイズを含める"
 #: src/lib/session-export/archive-file-list.tsx
 msgid "Included file pages"
 msgstr "含まれるファイルのページ"
-
-#: src/offline-review.tsx
-msgid "Included files"
-msgstr "含まれるファイル"
 
 #: src/components/clio/catalog-tool-bundles.ts
 msgid "Included with {agent} and available in this {workspace}."
@@ -24474,10 +24518,6 @@ msgstr "前回のインストールには{duration}かかりました。"
 msgid "Last interaction"
 msgstr "最終操作"
 
-#: src/components/clio/science-log-panel.tsx
-msgid "Last marked running, but no job is currently active in this branch."
-msgstr "実行中と記録されていますが、このブランチで稼働中のジョブはありません。"
-
 #: src/components/clio/session-usage-readout.tsx
 msgid "Last read"
 msgstr "最終読み取り"
@@ -25363,6 +25403,7 @@ msgid "Loading extensions…"
 msgstr "拡張機能を読み込み中…"
 
 #: src/components/clio/workbench-resource-browser.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Loading file"
 msgstr "ファイルを読み込み中"
 
@@ -25661,6 +25702,10 @@ msgstr "サービスを読み込み中"
 #: src/components/clio/settings-context-history.tsx
 msgid "Loading session retention…"
 msgstr "セッションの保持を読み込み中…"
+
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Loading session view"
+msgstr "セッションビューを読み込み中"
 
 #: src/components/clio/session-work.tsx
 msgid "Loading session work…"
@@ -26321,6 +26366,10 @@ msgstr "組織のポリシーで管理されています。"
 msgid "Managed by your organization's secret-storage policy."
 msgstr "組織のシークレット保管ポリシーによって管理されています。"
 
+#: src/offline-review.tsx
+msgid "Manifest"
+msgstr "マニフェスト"
+
 #: src/components/clio/automations-explorer.tsx
 msgid "Manual"
 msgstr "手動"
@@ -26525,6 +26574,11 @@ msgid "Maximize canvas"
 msgstr "キャンバスを最大化"
 
 #: src/components/clio/auth-delegations-panel.tsx
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Maximize workbench (100%)"
+msgstr "ワークベンチを最大化 (100%)"
+
+#: src/components/clio/auth-grants-panel.tsx
 msgid "Maximum duration allowed by policy: {duration}"
 msgstr "ポリシーで許可される最長期間: {duration}"
 
@@ -28481,6 +28535,9 @@ msgstr "アカウント上限の読み取り値がありません"
 #: src/components/clio/science-log-model.ts
 msgid "No active run"
 msgstr "実行中のジョブなし"
+#: src/components/clio/auth-grants-panel.tsx
+msgid "No active remote access grants."
+msgstr "有効なリモートアクセス許可はありません。"
 
 #: src/components/clio/observability-dock-shell.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
@@ -28989,9 +29046,9 @@ msgstr "指示は書かれていません。"
 msgid "No integrations reported"
 msgstr "連携は報告されていません"
 
-#: src/offline-review.tsx
-msgid "No interactive views were recorded. Images and file references remain in the conversation."
-msgstr "インタラクティブビューは記録されていません。画像とファイル参照は会話内に残っています。"
+#: src/lib/session-export/archive-workbench.tsx
+msgid "No interactive dashboards or saved views were recorded for this session. Files, images, and artifacts remain in their tabs."
+msgstr "このセッションでは対話型ダッシュボードや保存ビューは記録されませんでした。ファイル、画像、成果物はそれぞれのタブに残っています。"
 
 #: src/components/clio/tool-operation.ts
 msgid "No items"
@@ -29637,6 +29694,10 @@ msgstr "ランタイムパッケージはまだありません"
 #: src/components/clio/connected-source-picker.tsx
 msgid "No saved sources in this workspace"
 msgstr "このワークスペースに保存済みのソースはありません"
+
+#: src/lib/session-export/archive-workbench.tsx
+msgid "No saved views"
+msgstr "保存ビューなし"
 
 #: src/components/clio/science-log-sources.tsx
 msgid "no script recorded"
@@ -31753,11 +31814,11 @@ msgstr "システムのアプリで開く"
 msgid "Open in your browser"
 msgstr "ブラウザーで開く"
 
-#: src/offline-review.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Open included file"
 msgstr "含まれるファイルを開く"
 
-#: src/offline-review.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Open included source file: {name}"
 msgstr "含まれるソースファイルを開く：{name}"
 
@@ -32120,6 +32181,10 @@ msgstr "Web サイトを開く"
 #: src/components/clio/goal-notice.tsx
 msgid "Open Work"
 msgstr "作業を開く"
+
+#: src/offline-review.tsx
+msgid "Open workbench"
+msgstr "ワークベンチを開く"
 
 #: src/routes/connection-page.tsx
 msgid "Open workspace"
@@ -33535,6 +33600,7 @@ msgstr "計画"
 #: src/components/clio/workbench-plan-tab.tsx
 #: src/components/clio/workbench-tab-storage.ts
 #: src/lib/composer-reference-domain.ts
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Plan"
 msgstr "計画"
 
@@ -33620,6 +33686,7 @@ msgstr "{axis} = {position} の平面。上側を残します。断面は塗り�
 msgid "Plane at {axis} = {position}, keeping the side below. Cut faces are filled."
 msgstr "{axis} = {position} の平面。下側を残します。断面は塗りつぶされます。"
 
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
 msgid "Planned"
 msgstr "計画済み"
@@ -35380,10 +35447,6 @@ msgstr "元の理由"
 msgid "Raw result"
 msgstr "生の結果"
 
-#: src/offline-review.tsx
-msgid "Raw transcript"
-msgstr "未加工のトランスクリプト"
-
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Raw values"
 msgstr "生の値"
@@ -35640,10 +35703,6 @@ msgstr "ストリームを読み取る"
 #: src/components/clio/tool-presentation.ts
 msgid "Read task result"
 msgstr "タスクの結果を読み取り"
-
-#: src/offline-review.tsx
-msgid "Read the conversation and work in order. Saved views support local inspection; asking the agent requires a live session."
-msgstr "会話と作業を順番に確認できます。保存されたビューはローカルでの確認に対応しています。エージェントに質問するにはライブセッションが必要です。"
 
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Read the original uploaded file"
@@ -37564,7 +37623,7 @@ msgstr "{replacement}で置換"
 msgid "replaced by a new question"
 msgstr "新しい問いに置き換えられました"
 
-#. placeholder {0}: check.statement
+#. placeholder {0}: plainProse(check.statement)
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-findings.tsx
 msgid "Replaced: {0}"
@@ -38016,6 +38075,10 @@ msgstr "ナビゲーションのサイズを変更"
 msgid "Resize source and PDF panes"
 msgstr "ソースとPDFペインのサイズを変更"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Resize study question header"
+msgstr "研究課題ヘッダーの高さを変更"
+
 #: src/components/clio/science-checks-grid.tsx
 msgid "Resize the check names"
 msgstr "チェック名列のサイズを変更"
@@ -38043,6 +38106,10 @@ msgstr "このセッションのインタラクティブカタログを解決し
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Resource {name}"
 msgstr "リソース{name}"
+
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Resource actions"
+msgstr "リソースの操作"
 
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Resource lineage"
@@ -38309,6 +38376,10 @@ msgstr "サイドバーに復元するか、完全に削除してください。
 msgid "Restore size"
 msgstr "サイズを元に戻す"
 
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Restore split view (50%)"
+msgstr "分割表示に戻す (50%)"
+
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Restore this version"
 msgstr "このバージョンを復元"
@@ -38390,7 +38461,7 @@ msgstr "結果：{title}"
 
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/settings-navigation.tsx
-#: src/offline-review.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Results"
 msgstr "結果"
 
@@ -39396,6 +39467,7 @@ msgstr "実行中…"
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-tab-storage.ts
 #: src/lib/global-search-commands.ts
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Runs"
 msgstr "実行"
 
@@ -39475,6 +39547,10 @@ msgstr "実行を読み込めませんでした"
 #: src/components/clio/service-installation-method.tsx
 msgid "Runs directly on this computer"
 msgstr "このコンピューター上で直接実行"
+
+#: src/components/clio/science-log-panel.tsx
+msgid "Runs have ended; results are waiting to be read until the verdict is recorded."
+msgstr "実行は終了しており、判定が記録されるまで結果の確認を待っています。"
 
 #: src/components/clio/automations-explorer.tsx
 msgid "Runs in"
@@ -40061,10 +40137,6 @@ msgstr "保存済みのPDFプレビュー"
 msgid "Saved privately on this host. Nothing is published."
 msgstr "このホストに非公開で保存されています。何も公開されません。"
 
-#: src/offline-review.tsx
-msgid "Saved results"
-msgstr "保存された結果"
-
 #: src/components/clio/ssh-jump-host-list.tsx
 msgid "Saved SSH host"
 msgstr "保存済みのSSHホスト"
@@ -40245,8 +40317,8 @@ msgstr "スケジュールを読み込めませんでした。"
 #: src/components/clio/science-log-tab.tsx
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-tab-storage.ts
+#: src/lib/session-export/archive-workbench.tsx
 #: src/lib/tool-domain-labels.ts
-#: src/offline-review.tsx
 msgid "Science log"
 msgstr "研究ログ"
 
@@ -42315,6 +42387,14 @@ msgstr "表示を減らす"
 msgid "Show finished work"
 msgstr "終了した作業を表示"
 
+#: src/components/clio/science-findings.tsx
+msgid "Show full answer"
+msgstr "回答全体を表示"
+
+#: src/components/clio/science-findings.tsx
+msgid "Show full answer ({count} claims)"
+msgstr "回答全体を表示（主張 {count} 件）"
+
 #: src/components/clio/latex-list.tsx
 msgid "Show full log"
 msgstr "完全なログを表示"
@@ -42322,6 +42402,10 @@ msgstr "完全なログを表示"
 #: src/components/clio/open-question-list.tsx
 msgid "Show full question"
 msgstr "質問全体を表示"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Show full research question: {cleanName}"
+msgstr "研究質問全体を表示: {cleanName}"
 
 #: src/components/clio/flow-payload-section.tsx
 msgid "Show full text"
@@ -42481,6 +42565,10 @@ msgstr "いつでも表示・非表示"
 #: src/components/clio/latex-frame-controls.tsx
 msgid "Show outline"
 msgstr "アウトラインを表示"
+
+#: src/components/clio/science-map.tsx
+msgid "Show overview map"
+msgstr "全体マップを表示"
 
 #: src/components/clio/composer-queue.tsx
 msgid "Show queued messages"
@@ -43491,10 +43579,6 @@ msgstr "一部のカテゴリの色が重複しています。比較するには
 msgid "Some contents are unavailable."
 msgstr "一部のコンテンツを利用できません。"
 
-#: src/offline-review.tsx
-msgid "Some dependencies or workspace folders were unavailable or excluded. See <0>Evidence and coverage</0>."
-msgstr "一部の依存関係またはワークスペースのフォルダーが利用できないか、除外されました。<0>エビデンスと対象範囲</0>を参照してください。"
-
 #: src/components/clio/observability-provenance.tsx
 msgid "Some events or relationships may be missing. Review the available records before relying on the full sequence or timings."
 msgstr "一部のイベントや関係が欠落している可能性があります。全体の順序やタイミングを信頼する前に、利用可能なレコードを確認してください。"
@@ -43742,6 +43826,7 @@ msgstr "ソース：{sourceNode}"
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-resource-browser.tsx
 #: src/components/clio/workbench-tab-storage.ts
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Sources"
 msgstr "ソース"
 
@@ -43890,6 +43975,7 @@ msgstr "停滞"
 msgid "Stalled"
 msgstr "停滞"
 
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/tool-operation-result.tsx
 msgid "Standard"
 msgstr "標準"
@@ -45316,9 +45402,17 @@ msgstr "コマンドに切り替え"
 msgid "Switch to dark mode"
 msgstr "ダークモードに切り替え"
 
+#: src/offline-review.tsx
+msgid "Switch to dark theme"
+msgstr "ダークテーマに切り替え"
+
 #: src/lib/global-search-commands.ts
 msgid "Switch to light mode"
 msgstr "ライトモードに切り替え"
+
+#: src/offline-review.tsx
+msgid "Switch to light theme"
+msgstr "ライトテーマに切り替え"
 
 #: src/lib/school/tutorials/side-panel.ts
 msgid "Switch views from the strip"
@@ -45492,6 +45586,10 @@ msgstr "取り消し中"
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Taking back…"
 msgstr "取り消し中…"
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Tall"
+msgstr "広め"
+
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-how-we-know.tsx
 msgid "Target"
@@ -46168,7 +46266,7 @@ msgstr "エージェントのウェブブラウザーはインストール済み
 msgid "The agent's web browser needs attention."
 msgstr "エージェントのウェブブラウザーに対応が必要です。"
 
-#. placeholder {0}: short(row.question, 60)
+#. placeholder {0}: short(row.question, questionLimit)
 #: src/components/clio/science-findings.tsx
 msgid "the answer of an earlier study: {0}"
 msgstr "以前の研究の回答: {0}"
@@ -48523,6 +48621,7 @@ msgstr "このアプリのリリース{tag}は公開されていないため、�
 msgid "This app's release {tag} is not published, so the runtime cannot be restored to match it."
 msgstr "このアプリのリリース{tag}は公開されていないため、ランタイムをそれに合わせて復元できません。"
 
+#: src/lib/session-export/archive-workbench.tsx
 #: src/offline-review.tsx
 msgid "This archive is read-only. Open a live session to ask the agent."
 msgstr "このアーカイブは読み取り専用です。エージェントに質問するにはライブセッションを開いてください。"
@@ -48531,6 +48630,9 @@ msgstr "このアーカイブは読み取り専用です。エージェントに
 #: src/lib/credential-location.ts
 msgid "This belongs to one server or app and stays on this computer."
 msgstr "これは単一のサーバーまたはアプリに紐づいており、このコンピューターにとどまります。"
+#: src/lib/session-export/archive-workbench.tsx
+msgid "This artifact has no embedded byte preview in the standalone HTML."
+msgstr "この成果物にはスタンドアロン HTML 内の埋め込みプレビューがありません。"
 
 #: src/components/clio/cad-file-view.tsx
 msgid "This browser can't draw 3D graphics, so the model can't be shown here."
@@ -48790,10 +48892,6 @@ msgstr "このファイルは、この会話からアクセスできないワー
 msgid "This file could not be loaded."
 msgstr "このファイルを読み込めませんでした。"
 
-#: src/offline-review.tsx
-msgid "This file has no embedded preview. Effects and Full include recorded artifacts as separate files; use the source-file link above when available."
-msgstr "このファイルには埋め込みプレビューがありません。「影響」と「完全」では、記録された成果物が個別のファイルとして含まれます。利用可能な場合は上のソースファイルのリンクを使用してください。"
-
 #: src/lib/a2ui/reference-failure.ts
 msgid "This file is not registered on the connected service."
 msgstr "このファイルは接続先のサービスに登録されていません。"
@@ -48822,6 +48920,10 @@ msgstr "このファイル。"
 #: src/components/clio/settings-prompts.tsx
 msgid "This file’s {fields} settings are not used."
 msgstr "このファイルの{fields}設定は使用されません。"
+
+#: src/lib/session-export/archive-workbench.tsx
+msgid "This file's contents were not embedded in this export. Choose Effects or Full to include recorded inputs and artifacts."
+msgstr "このファイルの内容はこのエクスポートに埋め込まれていません。記録された入力や成果物を含めるには効果または完全を選択してください。"
 
 #: src/components/clio/plugin-flow-shape.tsx
 msgid "This flow's diagram could not be drawn. Here is how it was written:"
@@ -49152,6 +49254,7 @@ msgstr "現在この保存済みファイルを読み込めませんでした。
 msgid "This saved file is no longer in this workspace’s store."
 msgstr "この保存済みファイルはこのワークスペースのストアにありません。"
 
+#: src/lib/session-export/archive-workbench.tsx
 #: src/offline-review.tsx
 msgid "This saved view could not be decoded. Its exact record remains in Evidence."
 msgstr "この保存されたビューはデコードできませんでした。正確な記録は「エビデンス」に残っています。"
@@ -49317,10 +49420,6 @@ msgstr "この{agent}のすべてのワークスペースからサインアウ�
 msgid "This skill has no SKILL.md."
 msgstr "このスキルにはSKILL.mdがありません。"
 
-#: src/offline-review.tsx
-msgid "This source file was not included. Choose Effects or Full to include recorded inputs and artifacts."
-msgstr "このソースファイルは含まれていません。記録された入力と成果物を含めるには「影響」または「完全」を選んでください。"
-
 #: src/components/clio/source-fields.tsx
 msgid "This source has data or transfer history. Its folder identifies that evidence. You can rename it, or connect another folder as a new source."
 msgstr "このソースにはデータまたは転送履歴があります。そのフォルダーがエビデンスを識別します。名前を変更するか、別のフォルダーを新しいソースとして接続できます。"
@@ -49447,6 +49546,11 @@ msgstr "このビューには、接続された{agent}ワークスペースに�
 #: src/lib/a2ui/server-surface.ts
 msgid "This view no longer belongs to {server}, so the action was not sent."
 msgstr "このビューはもう {server} のものではないため、操作は送信されませんでした。"
+
+#. placeholder {0}: vocab.product
+#: src/lib/session-export/archive-workbench.tsx
+msgid "This view requires a live {0} session."
+msgstr "このビューにはライブ {0} セッションが必要です。"
 
 #: src/components/clio/a2ui-surface.tsx
 msgid "This view uses a catalog this workspace does not have installed."
@@ -50131,10 +50235,6 @@ msgstr "文字起こしモデルは会話できません。"
 #: src/offline-review.tsx
 msgid "Transcript"
 msgstr "トランスクリプト"
-
-#: src/offline-review.tsx
-msgid "Transcript contains the recorded work. Effects adds touched artifacts and inputs. Full also includes the workspace snapshot."
-msgstr "「トランスクリプト」には記録された作業が含まれます。「影響」では変更された成果物と入力が追加されます。「完全」ではさらにワークスペースのスナップショットも含まれます。"
 
 #: src/components/clio/attention-lookup-results.tsx
 msgid "Transcript content in this call"
@@ -52169,6 +52269,14 @@ msgstr "Vertexのリージョン。"
 msgid "Vertical displacement chart"
 msgstr "鉛直変位のグラフ"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Vertical space allotted to items"
+msgstr "各項目に割り当てる縦方向のスペース"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Vertical space for cards and rows: {spaceLabel}"
+msgstr "カードと行の縦方向スペース: {spaceLabel}"
+
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "via {host}"
 msgstr "{host}経由"
@@ -53321,6 +53429,10 @@ msgstr "この{workspace}内の会話が開始した作業はまだ実行中で�
 #: src/lib/resource-delete.ts
 msgid "Work this conversation started is still running. Wait for it to finish or cancel it, then delete the conversation."
 msgstr "この会話が開始した作業はまだ実行中です。完了を待つかキャンセルしてから、会話を削除してください。"
+
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Workbench"
+msgstr "ワークベンチ"
 
 #: src/components/clio/workbench-strip.tsx
 msgid "Workbench lists"

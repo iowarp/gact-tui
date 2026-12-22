@@ -13,12 +13,14 @@ import { hintProps } from '@/lib/hover-hint';
 import { cn } from '@/lib/utils';
 import { IconButton } from './primitives/icon-button';
 import { lineage } from './science-log-model';
+import type { ScienceVerticalSpace } from './science-map-layout';
 import { OutcomeMark, PaneResizeHandle, StateTag } from './science-marks';
 import {
   answeredByText,
   checkStateLabel,
   checkTone,
   outcomeLabel,
+  plainProse,
   stopReasonText,
   stopTitle,
   type CheckView,
@@ -39,6 +41,7 @@ export interface ScienceChecksGridProps {
   selectedRun?: string;
   onSelectRun: (runId: string | undefined) => void;
   onSelectCheck: (checkId: string) => void;
+  verticalSpace?: ScienceVerticalSpace;
 }
 
 interface Group {
@@ -97,8 +100,9 @@ export function ScienceChecksGrid({
   selectedRun,
   onSelectRun,
   onSelectCheck,
+  verticalSpace = 'normal',
 }: ScienceChecksGridProps) {
-  const [namesWidth, setNamesWidth] = useState(NAMES_DEFAULT);
+  const [customNamesWidth, setCustomNamesWidth] = useState<number | undefined>(undefined);
   const [containerWidth, setContainerWidth] = useState(0);
   const scroller = useRef<HTMLDivElement>(null);
   const runs = view.runs;
@@ -117,9 +121,12 @@ export function ScienceChecksGrid({
 
   const hasContainerWidth = containerWidth > 0;
   const maxNamesWidth = hasContainerWidth
-    ? Math.min(NAMES_MAX, Math.max(140, containerWidth - COLUMN * 3 - 24))
+    ? Math.min(NAMES_MAX, Math.max(140, containerWidth - Math.min(runs.length, 3) * COLUMN - 24))
     : NAMES_MAX;
-  const width = Math.min(namesWidth, maxNamesWidth);
+  const autoNamesWidth = hasContainerWidth
+    ? Math.min(580, Math.max(240, Math.floor(containerWidth * (runs.length <= 4 ? 0.62 : 0.48))))
+    : NAMES_DEFAULT;
+  const width = Math.min(customNamesWidth ?? autoNamesWidth, maxNamesWidth);
 
   // Open at the newest run once the container width has been measured.
   useLayoutEffect(() => {
@@ -171,8 +178,8 @@ export function ScienceChecksGrid({
               label={t`Resize the check names`}
               max={maxNamesWidth}
               min={Math.min(NAMES_MIN, maxNamesWidth)}
-              onReset={() => setNamesWidth(NAMES_DEFAULT)}
-              onResize={setNamesWidth}
+              onReset={() => setCustomNamesWidth(undefined)}
+              onResize={setCustomNamesWidth}
               orientation="vertical"
               size={width}
               slot="science-checks-resize"
@@ -225,75 +232,94 @@ export function ScienceChecksGrid({
               : stops.map((stop) => <StopMark key={stop.id} stop={stop} />)}
           </div>
         ) : null}
-        {groups.map((group) => (
-          <Fragment key={group.key}>
-            <div className="flex h-9" data-checks-group={group.key}>
-              {namesCell(
-                <>
-                  <span className="truncate text-xs font-semibold text-muted-foreground">
-                    {group.title}
-                  </span>
-                  <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                    {group.note}
-                  </span>
-                </>,
-                'h-9 items-end pb-1',
-              )}
-            </div>
-            {group.checks.map((check) => (
-              <div className="flex h-9" data-checks-row={check.id} key={check.id}>
+        {groups.map((group) => {
+          const wrapRows = verticalSpace !== 'normal';
+          const rowHeightCls =
+            verticalSpace === 'full'
+              ? 'min-h-11 py-2'
+              : verticalSpace === 'tall'
+                ? 'min-h-11 py-1.5'
+                : 'min-h-9 py-1';
+          return (
+            <Fragment key={group.key}>
+              <div className="flex min-h-9 py-1" data-checks-group={group.key}>
                 {namesCell(
                   <>
-                    <button
-                      className={cn(
-                        'min-w-0 flex-1 truncate text-left text-sm hover:underline',
-                        check.state === 'replaced' && 'pl-5 text-muted-foreground',
-                      )}
-                      onClick={() => onSelectCheck(check.id)}
-                      {...hintProps(check.statement)}
-                      type="button"
-                    >
-                      {check.state === 'replaced' ? t`Replaced: ${check.statement}` : check.statement}
-                    </button>
-                    <StateTag label={checkStateLabel(check)} tone={checkTone(check.state)} />
-                  </>,
-                  'h-9',
-                )}
-                {runs.map((run) => {
-                  const hit = run.check === check.id;
-                  const selected = hit && selectedRun === run.id;
-                  return hit ? (
-                    <button
-                      aria-label={t`Run ${run.number}, ${outcomeLabel(run.outcome)}`}
-                      aria-pressed={selected}
-                      className={cn(
-                        'flex h-9 shrink-0 items-center justify-center rounded hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                        selected && 'bg-primary/15 ring-1 ring-primary',
-                      )}
-                      data-checks-cell={run.outcome}
-                      data-run={run.id}
-                      key={run.id}
-                      onClick={() => onSelectRun(selected ? undefined : run.id)}
-                      style={{ width: COLUMN }}
-                      type="button"
-                    >
-                      <OutcomeMark value={run.outcome} />
-                    </button>
-                  ) : (
                     <span
-                      aria-hidden="true"
-                      className="flex h-9 shrink-0 items-center justify-center"
-                      key={run.id}
-                      style={{ width: COLUMN }}
+                      className={cn(
+                        'text-xs font-semibold text-muted-foreground',
+                        wrapRows ? 'break-words whitespace-normal' : 'line-clamp-2 leading-tight break-words whitespace-normal',
+                      )}
                     >
-                      <span className="size-1 rounded-full bg-muted-foreground/30" />
+                      {group.title}
                     </span>
-                  );
-                })}
+                    <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                      {group.note}
+                    </span>
+                  </>,
+                  'min-h-9 items-end pb-1',
+                )}
               </div>
-            ))}
-          </Fragment>
-        ))}
+              {group.checks.map((check) => (
+                <div className="flex items-stretch" data-checks-row={check.id} key={check.id}>
+                  {namesCell(
+                    <>
+                      <button
+                        className={cn(
+                          'min-w-0 flex-1 text-left text-sm leading-snug hover:underline',
+                          verticalSpace === 'normal' && 'line-clamp-2 break-words whitespace-normal',
+                          verticalSpace === 'tall' && 'line-clamp-3 break-words whitespace-normal',
+                          verticalSpace === 'full' && 'break-words whitespace-normal',
+                          check.state === 'replaced' && 'pl-5 text-muted-foreground',
+                        )}
+                        onClick={() => onSelectCheck(check.id)}
+                        {...hintProps(plainProse(check.statement))}
+                        type="button"
+                      >
+                        {check.state === 'replaced'
+                          ? t`Replaced: ${plainProse(check.statement)}`
+                          : plainProse(check.statement)}
+                      </button>
+                      <StateTag label={checkStateLabel(check)} tone={checkTone(check.state)} />
+                    </>,
+                    rowHeightCls,
+                  )}
+                  {runs.map((run) => {
+                    const hit = run.check === check.id;
+                    const selected = hit && selectedRun === run.id;
+                    return hit ? (
+                      <button
+                        aria-label={t`Run ${run.number}, ${outcomeLabel(run.outcome)}`}
+                        aria-pressed={selected}
+                        className={cn(
+                          'flex min-h-9 shrink-0 self-stretch items-center justify-center rounded hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                          selected && 'bg-primary/15 ring-1 ring-primary',
+                        )}
+                        data-checks-cell={run.outcome}
+                        data-run={run.id}
+                        key={run.id}
+                        onClick={() => onSelectRun(selected ? undefined : run.id)}
+                        style={{ width: COLUMN }}
+                        type="button"
+                      >
+                        <OutcomeMark value={run.outcome} />
+                      </button>
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        className="flex min-h-9 shrink-0 self-stretch items-center justify-center"
+                        key={run.id}
+                        style={{ width: COLUMN }}
+                      >
+                        <span className="size-1 rounded-full bg-muted-foreground/30" />
+                      </span>
+                    );
+                  })}
+                </div>
+              ))}
+            </Fragment>
+          );
+        })}
       </div>
     </div>
   );

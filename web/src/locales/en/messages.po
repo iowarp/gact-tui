@@ -89,14 +89,14 @@ msgstr "(Hidden)"
 msgid "(no comment)"
 msgstr "(no comment)"
 
-#: src/components/clio/science-log-panel.tsx
-msgid "(no job currently active)"
-msgstr "(no job currently active)"
-
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/machines/machine-report-view.tsx
 msgid "(optional)"
 msgstr "(optional)"
+
+#: src/components/clio/science-log-panel.tsx
+msgid "(runs ended; results waiting for verdict)"
+msgstr "(runs ended; results waiting for verdict)"
 
 #: src/components/clio/ndp-endpoint-panel.tsx
 msgid "(SSH {route})"
@@ -1302,6 +1302,11 @@ msgstr "{0, select, failed {Task failed} error {Task error} denied {Task denied}
 #: src/routes/activity-page.tsx
 msgid "{0} background tasks running"
 msgstr "{0} background tasks running"
+
+#. placeholder {0}: resource.received_size
+#: src/lib/session-export/archive-workbench.tsx
+msgid "{0} bytes"
+msgstr "{0} bytes"
 
 #. placeholder {0}: agent.name || agent.id
 #: src/components/clio/settings-agents.tsx
@@ -3670,6 +3675,10 @@ msgstr "{met} of {targets} targets met"
 msgid "{met} of {total} met"
 msgstr "{met} of {total} met"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "{met}/{targets} targets"
+msgstr "{met}/{targets} targets"
+
 #: src/components/clio/service-installation-method.tsx
 msgid "{method}: available"
 msgstr "{method}: available"
@@ -3744,8 +3753,8 @@ msgid "{mismatchLabel}. Repair restores the runtime to match this app."
 msgstr "{mismatchLabel}. Repair restores the runtime to match this app."
 
 #: src/offline-review.tsx
-msgid "{mode}, {messageCount}, {toolCount}, {skillCount}"
-msgstr "{mode}, {messageCount}, {toolCount}, {skillCount}"
+msgid "{mode} archive, {messageCount}"
+msgstr "{mode} archive, {messageCount}"
 
 #: src/lib/flow-run-usage.ts
 msgid "{model} ({why})"
@@ -4296,6 +4305,10 @@ msgstr "{passed} of {total} passed"
 msgid "{passed} passed, {failed} failed"
 msgstr "{passed} passed, {failed} failed"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "{passed}/{evidence} checks"
+msgstr "{passed}/{evidence} checks"
+
 #: src/components/clio/tool-result-workspace-file.tsx
 #: src/components/clio/workspace-image-thumbnail.tsx
 msgid "{path}\n"
@@ -4433,10 +4446,6 @@ msgstr "{product} and {agentNameType, select, common {the agent} other {{agent}}
 #: src/tauri/managed-backend.ts
 msgid "{product} did not respond to the local service request. Retry local startup or reopen the app."
 msgstr "{product} did not respond to the local service request. Retry local startup or reopen the app."
-
-#: src/offline-review.tsx
-msgid "{product} session archive"
-msgstr "{product} session archive"
 
 #: src/components/clio/update-restart-recovery.tsx
 msgid "{product} updated to v{version}"
@@ -4987,10 +4996,6 @@ msgstr "{size} native"
 msgid "{size} to download"
 msgstr "{size} to download"
 
-#: src/offline-review.tsx
-msgid "{skills, plural, one {# skill load} other {# skill loads}}"
-msgstr "{skills, plural, one {# skill load} other {# skill loads}}"
-
 #: src/components/clio/action-alert-card.tsx
 msgid "{source} finding: {title}"
 msgstr "{source} finding: {title}"
@@ -5457,10 +5462,6 @@ msgstr "{toolCount}, the setup has {setupToolCount}"
 #: src/lib/plugin-presentation.ts
 msgid "{tools, plural, one {# new tool} other {# new tools}}"
 msgstr "{tools, plural, one {# new tool} other {# new tools}}"
-
-#: src/offline-review.tsx
-msgid "{tools, plural, one {# tool record} other {# tool records}}"
-msgstr "{tools, plural, one {# tool record} other {# tool records}}"
 
 #: src/components/clio/connector-plugin-contents.tsx
 #: src/lib/transcript-message-preview.ts
@@ -6390,6 +6391,7 @@ msgstr "A2UI Basic"
 msgid "A2UI catalog skills"
 msgstr "A2UI catalog skills"
 
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
 #: src/lib/plan-status.ts
 msgid "Abandoned"
@@ -6940,6 +6942,7 @@ msgstr "activity"
 #: src/components/clio/workbench-tab-storage.ts
 #: src/lib/application-destinations.ts
 #: src/lib/global-search-commands.ts
+#: src/lib/session-export/archive-workbench.tsx
 #: src/routes/activity-page.tsx
 msgid "Activity"
 msgstr "Activity"
@@ -7687,6 +7690,7 @@ msgstr "agent"
 #: src/lib/global-search-commands.ts
 #: src/lib/plugin-presentation.ts
 #: src/lib/session-export/archive-orchestration.tsx
+#: src/lib/session-export/archive-workbench.tsx
 #: src/lib/settings-search-rows.ts
 #: src/routes/runs-rows.ts
 msgid "Agent"
@@ -8094,6 +8098,10 @@ msgstr "All statuses"
 msgid "All steps"
 msgstr "All steps"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "All text"
+msgstr "All text"
+
 #: src/components/clio/plugin-tool-settings.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
 msgid "All tools"
@@ -8121,6 +8129,14 @@ msgstr "all write and delete tools"
 #: src/components/clio/plugin-tool-settings.tsx
 msgid "All write and delete tools"
 msgstr "All write and delete tools"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Allot less vertical space"
+msgstr "Allot less vertical space"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Allot more vertical space"
+msgstr "Allot more vertical space"
 
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/settings-access-rule-model.ts
@@ -9144,6 +9160,10 @@ msgstr "artifact"
 msgid "Artifact"
 msgstr "Artifact"
 
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Artifact actions"
+msgstr "Artifact actions"
+
 #: src/components/clio/artifact-filters.tsx
 msgid "Artifact category"
 msgstr "Artifact category"
@@ -9176,6 +9196,7 @@ msgstr "Artifact views"
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-tab-storage.ts
 #: src/lib/command-menu-scopes.ts
+#: src/lib/session-export/archive-workbench.tsx
 #: src/lib/tool-domain-labels.ts
 msgid "Artifacts"
 msgstr "Artifacts"
@@ -9846,6 +9867,11 @@ msgstr "awaiting approval"
 #: src/components/clio/flow-run-presentation.ts
 msgid "Awaiting approval"
 msgstr "Awaiting approval"
+
+#: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-model.ts
+msgid "Awaiting verdict"
+msgstr "Awaiting verdict"
 
 #: src/components/clio/flow-run-edits.ts
 msgid "awaiting your approval"
@@ -10660,6 +10686,11 @@ msgstr "Bundled"
 #: src/components/clio/provider-component-status.tsx
 msgid "Bundled {name}"
 msgstr "Bundled {name}"
+
+#. placeholder {0}: data.manifest.files.length
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Bundled archive files ({0})"
+msgstr "Bundled archive files ({0})"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Bundled Chromium"
@@ -12303,6 +12334,10 @@ msgstr "Choose capabilities"
 msgid "Choose data already on this machine"
 msgstr "Choose data already on this machine"
 
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Choose Download ZIP (Effects or Full) to bundle recorded artifacts as separate files alongside the HTML."
+msgstr "Choose Download ZIP (Effects or Full) to bundle recorded artifacts as separate files alongside the HTML."
+
 #: src/components/clio/service-management-panel.tsx
 msgid "Choose either a GGUF file or a Hugging Face model."
 msgstr "Choose either a GGUF file or a Hugging Face model."
@@ -12860,6 +12895,10 @@ msgstr "Close reference preview"
 msgid "Close review"
 msgstr "Close review"
 
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Close right pocket"
+msgstr "Close right pocket"
+
 #: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/workbench-activity-list.tsx
 #: src/components/clio/workbench-list-column.tsx
@@ -13066,6 +13105,10 @@ msgstr "Collapse question {number}"
 #: src/components/clio/transcript-task-row.tsx
 msgid "Collapse task {title}"
 msgstr "Collapse task {title}"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Collapse the research question to free vertical space"
+msgstr "Collapse the research question to free vertical space"
 
 #: src/components/clio/workspace-navigation-tree-item.tsx
 msgid "Collapse workspace {labelText}"
@@ -13305,6 +13348,10 @@ msgstr "Commit ID"
 msgid "Common Metadata Framework (CMF)"
 msgstr "Common Metadata Framework (CMF)"
 
+#: src/components/clio/science-findings.tsx
+msgid "Compact answer"
+msgstr "Compact answer"
+
 #: src/components/clio/session-history-confirm-dialog.tsx
 msgid "Compact conversation"
 msgstr "Compact conversation"
@@ -13471,7 +13518,6 @@ msgstr "completed"
 #: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/memory-creation-log.tsx
-#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/session-rail-content.tsx
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-context-history.tsx
@@ -14571,10 +14617,6 @@ msgstr "Conversation"
 #: src/components/clio/memory-source.tsx
 msgid "Conversation {session}"
 msgstr "Conversation {session}"
-
-#: src/offline-review.tsx
-msgid "Conversation & activity"
-msgstr "Conversation & activity"
 
 #: src/components/clio/subagent-canvas-view.tsx
 msgid "Conversation actions"
@@ -17729,6 +17771,7 @@ msgstr "done"
 #: src/components/clio/run-list-row.tsx
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 #: src/components/clio/school/school-overlay.tsx
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
 #: src/components/clio/settings-add-server-dialog.tsx
 #: src/components/clio/share-session-dialog.tsx
@@ -18601,10 +18644,6 @@ msgstr "Embedded"
 msgid "Embedded terminal"
 msgstr "Embedded terminal"
 
-#: src/offline-review.tsx
-msgid "Embedded transcript and skills"
-msgstr "Embedded transcript and skills"
-
 #: src/lib/model-filter-tokens.ts
 msgid "Embedding models can't hold a conversation."
 msgstr "Embedding models can't hold a conversation."
@@ -19205,6 +19244,7 @@ msgstr "Everything the server wrote to its error output, as it wrote it."
 #: src/components/clio/science-findings.tsx
 #: src/components/clio/science-how-we-know.tsx
 #: src/components/clio/workspace-resource-view.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Evidence"
 msgstr "Evidence"
 
@@ -19214,7 +19254,7 @@ msgid "Evidence ({0})"
 msgstr "Evidence ({0})"
 
 #: src/lib/session-export/archive-evidence.tsx
-#: src/offline-review.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Evidence & skills"
 msgstr "Evidence & skills"
 
@@ -19576,6 +19616,10 @@ msgstr "Export all memory"
 msgid "Export and open a saved conversation"
 msgstr "Export and open a saved conversation"
 
+#: src/offline-review.tsx
+msgid "Export coverage & omissions — open Evidence"
+msgstr "Export coverage & omissions — open Evidence"
+
 #: src/components/clio/tool-operation-contract.ts
 msgid "Export measurements"
 msgstr "Export measurements"
@@ -19730,7 +19774,6 @@ msgstr "failed"
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/run-list-row.tsx
 #: src/components/clio/runtime-package-labels.tsx
-#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-study-view.ts
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-health-views.tsx
@@ -19891,6 +19934,7 @@ msgstr "File"
 
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/file-viewer-actions.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "File actions"
 msgstr "File actions"
 
@@ -19921,10 +19965,6 @@ msgstr "File from {host} not loaded"
 #: src/components/clio/file-viewer-actions.tsx
 msgid "File information"
 msgstr "File information"
-
-#: src/offline-review.tsx
-msgid "File inventory and checksums"
-msgstr "File inventory and checksums"
 
 #: src/components/clio/policy-display-labels.ts
 msgid "File lineage tracker"
@@ -19986,7 +20026,7 @@ msgstr "File views"
 #: src/components/clio/workbench-open-request.ts
 #: src/components/clio/workbench-tab-storage.ts
 #: src/lib/command-menu-scopes.ts
-#: src/offline-review.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Files"
 msgstr "Files"
 
@@ -20587,6 +20627,10 @@ msgstr "Flows couldn't be loaded"
 #: src/components/clio/a2ui-workflow-catalog.tsx
 msgid "Focus {focusLabel}"
 msgstr "Focus {focusLabel}"
+
+#: src/components/clio/science-map.tsx
+msgid "Focus on the answer at readable zoom"
+msgstr "Focus on the answer at readable zoom"
 
 #: src/components/clio/a2ui-workflow-catalog.tsx
 msgid "Focus selected step"
@@ -21953,6 +21997,10 @@ msgstr "Hide Others"
 msgid "Hide outline"
 msgstr "Hide outline"
 
+#: src/components/clio/science-map.tsx
+msgid "Hide overview map"
+msgstr "Hide overview map"
+
 #: src/components/clio/model-picker-catalog.tsx
 msgid "Hide providers"
 msgstr "Hide providers"
@@ -22795,10 +22843,6 @@ msgstr "Include unknown size"
 #: src/lib/session-export/archive-file-list.tsx
 msgid "Included file pages"
 msgstr "Included file pages"
-
-#: src/offline-review.tsx
-msgid "Included files"
-msgstr "Included files"
 
 #: src/components/clio/catalog-tool-bundles.ts
 msgid "Included with {agent} and available in this {workspace}."
@@ -24473,10 +24517,6 @@ msgstr "Last install took {duration}."
 msgid "Last interaction"
 msgstr "Last interaction"
 
-#: src/components/clio/science-log-panel.tsx
-msgid "Last marked running, but no job is currently active in this branch."
-msgstr "Last marked running, but no job is currently active in this branch."
-
 #: src/components/clio/session-usage-readout.tsx
 msgid "Last read"
 msgstr "Last read"
@@ -25362,6 +25402,7 @@ msgid "Loading extensions…"
 msgstr "Loading extensions…"
 
 #: src/components/clio/workbench-resource-browser.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Loading file"
 msgstr "Loading file"
 
@@ -25660,6 +25701,10 @@ msgstr "Loading services"
 #: src/components/clio/settings-context-history.tsx
 msgid "Loading session retention…"
 msgstr "Loading session retention…"
+
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Loading session view"
+msgstr "Loading session view"
 
 #: src/components/clio/session-work.tsx
 msgid "Loading session work…"
@@ -26320,6 +26365,10 @@ msgstr "Managed by your organization's policy."
 msgid "Managed by your organization's secret-storage policy."
 msgstr "Managed by your organization's secret-storage policy."
 
+#: src/offline-review.tsx
+msgid "Manifest"
+msgstr "Manifest"
+
 #: src/components/clio/automations-explorer.tsx
 msgid "Manual"
 msgstr "Manual"
@@ -26524,6 +26573,11 @@ msgid "Maximize canvas"
 msgstr "Maximize canvas"
 
 #: src/components/clio/auth-delegations-panel.tsx
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Maximize workbench (100%)"
+msgstr "Maximize workbench (100%)"
+
+#: src/components/clio/auth-grants-panel.tsx
 msgid "Maximum duration allowed by policy: {duration}"
 msgstr "Maximum duration allowed by policy: {duration}"
 
@@ -28480,6 +28534,9 @@ msgstr "No account-limit reading available"
 #: src/components/clio/science-log-model.ts
 msgid "No active run"
 msgstr "No active run"
+#: src/components/clio/auth-grants-panel.tsx
+msgid "No active remote access grants."
+msgstr "No active remote access grants."
 
 #: src/components/clio/observability-dock-shell.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
@@ -28988,9 +29045,9 @@ msgstr "No instructions written."
 msgid "No integrations reported"
 msgstr "No integrations reported"
 
-#: src/offline-review.tsx
-msgid "No interactive views were recorded. Images and file references remain in the conversation."
-msgstr "No interactive views were recorded. Images and file references remain in the conversation."
+#: src/lib/session-export/archive-workbench.tsx
+msgid "No interactive dashboards or saved views were recorded for this session. Files, images, and artifacts remain in their tabs."
+msgstr "No interactive dashboards or saved views were recorded for this session. Files, images, and artifacts remain in their tabs."
 
 #: src/components/clio/tool-operation.ts
 msgid "No items"
@@ -29636,6 +29693,10 @@ msgstr "No runtime packages yet"
 #: src/components/clio/connected-source-picker.tsx
 msgid "No saved sources in this workspace"
 msgstr "No saved sources in this workspace"
+
+#: src/lib/session-export/archive-workbench.tsx
+msgid "No saved views"
+msgstr "No saved views"
 
 #: src/components/clio/science-log-sources.tsx
 msgid "no script recorded"
@@ -31752,11 +31813,11 @@ msgstr "Open in the system app"
 msgid "Open in your browser"
 msgstr "Open in your browser"
 
-#: src/offline-review.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Open included file"
 msgstr "Open included file"
 
-#: src/offline-review.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Open included source file: {name}"
 msgstr "Open included source file: {name}"
 
@@ -32119,6 +32180,10 @@ msgstr "Open website"
 #: src/components/clio/goal-notice.tsx
 msgid "Open Work"
 msgstr "Open Work"
+
+#: src/offline-review.tsx
+msgid "Open workbench"
+msgstr "Open workbench"
 
 #: src/routes/connection-page.tsx
 msgid "Open workspace"
@@ -33534,6 +33599,7 @@ msgstr "plan"
 #: src/components/clio/workbench-plan-tab.tsx
 #: src/components/clio/workbench-tab-storage.ts
 #: src/lib/composer-reference-domain.ts
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Plan"
 msgstr "Plan"
 
@@ -33619,6 +33685,7 @@ msgstr "Plane at {axis} = {position}, keeping the side above. Cut faces are fill
 msgid "Plane at {axis} = {position}, keeping the side below. Cut faces are filled."
 msgstr "Plane at {axis} = {position}, keeping the side below. Cut faces are filled."
 
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
 msgid "Planned"
 msgstr "Planned"
@@ -35379,10 +35446,6 @@ msgstr "Raw reason"
 msgid "Raw result"
 msgstr "Raw result"
 
-#: src/offline-review.tsx
-msgid "Raw transcript"
-msgstr "Raw transcript"
-
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Raw values"
 msgstr "Raw values"
@@ -35639,10 +35702,6 @@ msgstr "Read stream"
 #: src/components/clio/tool-presentation.ts
 msgid "Read task result"
 msgstr "Read task result"
-
-#: src/offline-review.tsx
-msgid "Read the conversation and work in order. Saved views support local inspection; asking the agent requires a live session."
-msgstr "Read the conversation and work in order. Saved views support local inspection; asking the agent requires a live session."
 
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Read the original uploaded file"
@@ -37563,7 +37622,7 @@ msgstr "Replaced by {replacement}"
 msgid "replaced by a new question"
 msgstr "replaced by a new question"
 
-#. placeholder {0}: check.statement
+#. placeholder {0}: plainProse(check.statement)
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-findings.tsx
 msgid "Replaced: {0}"
@@ -38015,6 +38074,10 @@ msgstr "Resize navigation"
 msgid "Resize source and PDF panes"
 msgstr "Resize source and PDF panes"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Resize study question header"
+msgstr "Resize study question header"
+
 #: src/components/clio/science-checks-grid.tsx
 msgid "Resize the check names"
 msgstr "Resize the check names"
@@ -38042,6 +38105,10 @@ msgstr "Resolving the interactive catalog for this session…"
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Resource {name}"
 msgstr "Resource {name}"
+
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Resource actions"
+msgstr "Resource actions"
 
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Resource lineage"
@@ -38308,6 +38375,10 @@ msgstr "Restore one to the sidebar, or delete it for good."
 msgid "Restore size"
 msgstr "Restore size"
 
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Restore split view (50%)"
+msgstr "Restore split view (50%)"
+
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Restore this version"
 msgstr "Restore this version"
@@ -38389,7 +38460,7 @@ msgstr "Result: {title}"
 
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/settings-navigation.tsx
-#: src/offline-review.tsx
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Results"
 msgstr "Results"
 
@@ -39395,6 +39466,7 @@ msgstr "Running…"
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-tab-storage.ts
 #: src/lib/global-search-commands.ts
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Runs"
 msgstr "Runs"
 
@@ -39474,6 +39546,10 @@ msgstr "Runs couldn't be loaded"
 #: src/components/clio/service-installation-method.tsx
 msgid "Runs directly on this computer"
 msgstr "Runs directly on this computer"
+
+#: src/components/clio/science-log-panel.tsx
+msgid "Runs have ended; results are waiting to be read until the verdict is recorded."
+msgstr "Runs have ended; results are waiting to be read until the verdict is recorded."
 
 #: src/components/clio/automations-explorer.tsx
 msgid "Runs in"
@@ -40060,10 +40136,6 @@ msgstr "Saved PDF preview"
 msgid "Saved privately on this host. Nothing is published."
 msgstr "Saved privately on this host. Nothing is published."
 
-#: src/offline-review.tsx
-msgid "Saved results"
-msgstr "Saved results"
-
 #: src/components/clio/ssh-jump-host-list.tsx
 msgid "Saved SSH host"
 msgstr "Saved SSH host"
@@ -40244,8 +40316,8 @@ msgstr "Schedules could not be loaded."
 #: src/components/clio/science-log-tab.tsx
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-tab-storage.ts
+#: src/lib/session-export/archive-workbench.tsx
 #: src/lib/tool-domain-labels.ts
-#: src/offline-review.tsx
 msgid "Science log"
 msgstr "Science log"
 
@@ -42314,6 +42386,14 @@ msgstr "Show fewer"
 msgid "Show finished work"
 msgstr "Show finished work"
 
+#: src/components/clio/science-findings.tsx
+msgid "Show full answer"
+msgstr "Show full answer"
+
+#: src/components/clio/science-findings.tsx
+msgid "Show full answer ({count} claims)"
+msgstr "Show full answer ({count} claims)"
+
 #: src/components/clio/latex-list.tsx
 msgid "Show full log"
 msgstr "Show full log"
@@ -42321,6 +42401,10 @@ msgstr "Show full log"
 #: src/components/clio/open-question-list.tsx
 msgid "Show full question"
 msgstr "Show full question"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Show full research question: {cleanName}"
+msgstr "Show full research question: {cleanName}"
 
 #: src/components/clio/flow-payload-section.tsx
 msgid "Show full text"
@@ -42480,6 +42564,10 @@ msgstr "Show or hide anytime"
 #: src/components/clio/latex-frame-controls.tsx
 msgid "Show outline"
 msgstr "Show outline"
+
+#: src/components/clio/science-map.tsx
+msgid "Show overview map"
+msgstr "Show overview map"
 
 #: src/components/clio/composer-queue.tsx
 msgid "Show queued messages"
@@ -43490,10 +43578,6 @@ msgstr "Some category colours repeat; use labels or filter to compare them."
 msgid "Some contents are unavailable."
 msgstr "Some contents are unavailable."
 
-#: src/offline-review.tsx
-msgid "Some dependencies or workspace folders were unavailable or excluded. See <0>Evidence and coverage</0>."
-msgstr "Some dependencies or workspace folders were unavailable or excluded. See <0>Evidence and coverage</0>."
-
 #: src/components/clio/observability-provenance.tsx
 msgid "Some events or relationships may be missing. Review the available records before relying on the full sequence or timings."
 msgstr "Some events or relationships may be missing. Review the available records before relying on the full sequence or timings."
@@ -43741,6 +43825,7 @@ msgstr "Source: {sourceNode}"
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-resource-browser.tsx
 #: src/components/clio/workbench-tab-storage.ts
+#: src/lib/session-export/archive-workbench.tsx
 msgid "Sources"
 msgstr "Sources"
 
@@ -43889,6 +43974,7 @@ msgstr "Stall"
 msgid "Stalled"
 msgstr "Stalled"
 
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/tool-operation-result.tsx
 msgid "Standard"
 msgstr "Standard"
@@ -45315,9 +45401,17 @@ msgstr "Switch to Command"
 msgid "Switch to dark mode"
 msgstr "Switch to dark mode"
 
+#: src/offline-review.tsx
+msgid "Switch to dark theme"
+msgstr "Switch to dark theme"
+
 #: src/lib/global-search-commands.ts
 msgid "Switch to light mode"
 msgstr "Switch to light mode"
+
+#: src/offline-review.tsx
+msgid "Switch to light theme"
+msgstr "Switch to light theme"
 
 #: src/lib/school/tutorials/side-panel.ts
 msgid "Switch views from the strip"
@@ -45491,6 +45585,10 @@ msgstr "Taking back"
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Taking back…"
 msgstr "Taking back…"
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Tall"
+msgstr "Tall"
+
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-how-we-know.tsx
 msgid "Target"
@@ -46167,7 +46265,7 @@ msgstr "The agent's web browser is installed."
 msgid "The agent's web browser needs attention."
 msgstr "The agent's web browser needs attention."
 
-#. placeholder {0}: short(row.question, 60)
+#. placeholder {0}: short(row.question, questionLimit)
 #: src/components/clio/science-findings.tsx
 msgid "the answer of an earlier study: {0}"
 msgstr "the answer of an earlier study: {0}"
@@ -48522,6 +48620,7 @@ msgstr "This app's release {tag} is not published, so the runtime ({runtime}) ca
 msgid "This app's release {tag} is not published, so the runtime cannot be restored to match it."
 msgstr "This app's release {tag} is not published, so the runtime cannot be restored to match it."
 
+#: src/lib/session-export/archive-workbench.tsx
 #: src/offline-review.tsx
 msgid "This archive is read-only. Open a live session to ask the agent."
 msgstr "This archive is read-only. Open a live session to ask the agent."
@@ -48530,6 +48629,9 @@ msgstr "This archive is read-only. Open a live session to ask the agent."
 #: src/lib/credential-location.ts
 msgid "This belongs to one server or app and stays on this computer."
 msgstr "This belongs to one server or app and stays on this computer."
+#: src/lib/session-export/archive-workbench.tsx
+msgid "This artifact has no embedded byte preview in the standalone HTML."
+msgstr "This artifact has no embedded byte preview in the standalone HTML."
 
 #: src/components/clio/cad-file-view.tsx
 msgid "This browser can't draw 3D graphics, so the model can't be shown here."
@@ -48789,10 +48891,6 @@ msgstr "This file belongs to a workspace this conversation cannot reach."
 msgid "This file could not be loaded."
 msgstr "This file could not be loaded."
 
-#: src/offline-review.tsx
-msgid "This file has no embedded preview. Effects and Full include recorded artifacts as separate files; use the source-file link above when available."
-msgstr "This file has no embedded preview. Effects and Full include recorded artifacts as separate files; use the source-file link above when available."
-
 #: src/lib/a2ui/reference-failure.ts
 msgid "This file is not registered on the connected service."
 msgstr "This file is not registered on the connected service."
@@ -48821,6 +48919,10 @@ msgstr "This file."
 #: src/components/clio/settings-prompts.tsx
 msgid "This file’s {fields} settings are not used."
 msgstr "This file’s {fields} settings are not used."
+
+#: src/lib/session-export/archive-workbench.tsx
+msgid "This file's contents were not embedded in this export. Choose Effects or Full to include recorded inputs and artifacts."
+msgstr "This file's contents were not embedded in this export. Choose Effects or Full to include recorded inputs and artifacts."
 
 #: src/components/clio/plugin-flow-shape.tsx
 msgid "This flow's diagram could not be drawn. Here is how it was written:"
@@ -49151,6 +49253,7 @@ msgstr "This saved file could not be loaded right now."
 msgid "This saved file is no longer in this workspace’s store."
 msgstr "This saved file is no longer in this workspace’s store."
 
+#: src/lib/session-export/archive-workbench.tsx
 #: src/offline-review.tsx
 msgid "This saved view could not be decoded. Its exact record remains in Evidence."
 msgstr "This saved view could not be decoded. Its exact record remains in Evidence."
@@ -49316,10 +49419,6 @@ msgstr "This signs you out across all workspaces on this {agentNameType, select,
 msgid "This skill has no SKILL.md."
 msgstr "This skill has no SKILL.md."
 
-#: src/offline-review.tsx
-msgid "This source file was not included. Choose Effects or Full to include recorded inputs and artifacts."
-msgstr "This source file was not included. Choose Effects or Full to include recorded inputs and artifacts."
-
 #: src/components/clio/source-fields.tsx
 msgid "This source has data or transfer history. Its folder identifies that evidence. You can rename it, or connect another folder as a new source."
 msgstr "This source has data or transfer history. Its folder identifies that evidence. You can rename it, or connect another folder as a new source."
@@ -49446,6 +49545,11 @@ msgstr "This view needs a registered artifact in a connected {agentNameType, sel
 #: src/lib/a2ui/server-surface.ts
 msgid "This view no longer belongs to {server}, so the action was not sent."
 msgstr "This view no longer belongs to {server}, so the action was not sent."
+
+#. placeholder {0}: vocab.product
+#: src/lib/session-export/archive-workbench.tsx
+msgid "This view requires a live {0} session."
+msgstr "This view requires a live {0} session."
 
 #: src/components/clio/a2ui-surface.tsx
 msgid "This view uses a catalog this workspace does not have installed."
@@ -50130,10 +50234,6 @@ msgstr "Transcribers can't hold a conversation."
 #: src/offline-review.tsx
 msgid "Transcript"
 msgstr "Transcript"
-
-#: src/offline-review.tsx
-msgid "Transcript contains the recorded work. Effects adds touched artifacts and inputs. Full also includes the workspace snapshot."
-msgstr "Transcript contains the recorded work. Effects adds touched artifacts and inputs. Full also includes the workspace snapshot."
 
 #: src/components/clio/attention-lookup-results.tsx
 msgid "Transcript content in this call"
@@ -52168,6 +52268,14 @@ msgstr "Vertex region."
 msgid "Vertical displacement chart"
 msgstr "Vertical displacement chart"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Vertical space allotted to items"
+msgstr "Vertical space allotted to items"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Vertical space for cards and rows: {spaceLabel}"
+msgstr "Vertical space for cards and rows: {spaceLabel}"
+
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "via {host}"
 msgstr "via {host}"
@@ -53320,6 +53428,10 @@ msgstr "Work started by a conversation in this {workspace} is still running. Wai
 #: src/lib/resource-delete.ts
 msgid "Work this conversation started is still running. Wait for it to finish or cancel it, then delete the conversation."
 msgstr "Work this conversation started is still running. Wait for it to finish or cancel it, then delete the conversation."
+
+#: src/lib/session-export/archive-workbench.tsx
+msgid "Workbench"
+msgstr "Workbench"
 
 #: src/components/clio/workbench-strip.tsx
 msgid "Workbench lists"

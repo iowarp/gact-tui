@@ -1,12 +1,19 @@
 import type { ScienceEntry, ScienceStop } from '@clio/core/v3';
 import {
+  answerFacts,
+  answerText,
   citedIds,
   linksOf,
+  notCheckedLines,
+  supportingClaimsOf,
   type CheckTone,
   type IdeaView,
   type QuestionView,
   type StudyView,
 } from './science-study-view';
+
+export type ScienceVerticalSpace = 'normal' | 'tall' | 'full';
+export const VERTICAL_SPACE_STEPS: readonly ScienceVerticalSpace[] = ['normal', 'tall', 'full'];
 
 /**
  * The Map's placement: cards by rank and slot, from the study's recorded links.
@@ -22,7 +29,6 @@ export const SLOT = 224;
 export const CARD = 204;
 export const WIDE = 428;
 const MARGIN = 24;
-const GAP = 32;
 const LINE = 18;
 const PAD = 16;
 
@@ -91,9 +97,85 @@ function holderOf(view: StudyView, id: string): string {
 export interface MapScope {
   /** Keep only the cards on a path to an entry the conclusion's claims cite. */
   behindAnswer: boolean;
+  /** Vertical line allotment for cards with long questions, ideas, runs, and answers. */
+  verticalSpace?: ScienceVerticalSpace;
+}
+
+export interface VerticalSpaceLimits {
+  question: number;
+  targets: number;
+  idea: number;
+  origin: number;
+  run: number;
+  verdict: number;
+  conflict: number;
+  reframe: number;
+  stop: number;
+  answerLead: number;
+  claim: number;
+  maxClaims: number;
+  facts: number;
+  gap: number;
+}
+
+export function verticalSpaceLimits(space: ScienceVerticalSpace = 'normal'): VerticalSpaceLimits {
+  if (space === 'full') {
+    return {
+      question: 30,
+      targets: 10,
+      idea: 30,
+      origin: 10,
+      run: 12,
+      verdict: 30,
+      conflict: 20,
+      reframe: 30,
+      stop: 10,
+      answerLead: 24,
+      claim: 12,
+      maxClaims: 32,
+      facts: 24,
+      gap: 44,
+    };
+  }
+  if (space === 'tall') {
+    return {
+      question: 8,
+      targets: 4,
+      idea: 9,
+      origin: 4,
+      run: 3,
+      verdict: 9,
+      conflict: 7,
+      reframe: 9,
+      stop: 4,
+      answerLead: 6,
+      claim: 3,
+      maxClaims: 12,
+      facts: 8,
+      gap: 40,
+    };
+  }
+  return {
+    question: 2,
+    targets: 2,
+    idea: 3,
+    origin: 1,
+    run: 1,
+    verdict: 3,
+    conflict: 2,
+    reframe: 3,
+    stop: 2,
+    answerLead: 2,
+    claim: 1,
+    maxClaims: 4,
+    facts: 2,
+    gap: 26,
+  };
 }
 
 export function layoutStudyMap(view: StudyView, scope: MapScope): MapLayout {
+  const limits = verticalSpaceLimits(scope.verticalSpace);
+  const bandGap = limits.gap;
   const cards: MapCard[] = [];
   const paths: MapPath[] = [];
   const pos = new Map<string, MapCard>();
@@ -133,8 +215,11 @@ export function layoutStudyMap(view: StudyView, scope: MapScope): MapLayout {
     const slots = Math.max(2, columns.reduce((sum, column) => sum + column.slots, 0));
     const bandWidth = slots * SLOT - (SLOT - CARD);
     const qx = MARGIN + Math.max(0, Math.floor((bandWidth - WIDE) / 2));
-    const targetLines = question.targets.length || question.setAside.length ? 2 : 0;
-    const qLines = 1 + linesFor(question.statement, 56, 3) + targetLines;
+    const targetCount = question.targets.length + question.setAside.length;
+    const targetLines = targetCount
+      ? Math.min(limits.targets, Math.max(2, Math.ceil((targetCount * 22) / 56)))
+      : 0;
+    const qLines = 1 + linesFor(question.statement, 54, limits.question) + targetLines;
     const qCard = add({
       key: `q:${question.id}`,
       kind: 'question',
@@ -149,7 +234,7 @@ export function layoutStudyMap(view: StudyView, scope: MapScope): MapLayout {
       createdAt: question.entry.created_at,
     });
     if (previous) elbow(previous.x, previous.y, qx + WIDE / 2, y);
-    let top = y + qCard.h + GAP;
+    let top = y + qCard.h + bandGap;
 
     // Stops and decisions that name a check with no outcome sit under the question.
     const columnStops = new Map<string, ScienceStop[]>();
@@ -164,26 +249,37 @@ export function layoutStudyMap(view: StudyView, scope: MapScope): MapLayout {
     if (questionStops.length) {
       let sx = qx;
       for (const stop of questionStops) {
-        const card = add(stopCard(stop, sx, top));
+        const card = add(stopCard(stop, sx, top, limits.stop));
         line(`M ${qx + WIDE / 2} ${y + qCard.h} V ${top - 16} H ${card.x + CARD / 2} V ${top}`, 'warn');
         sx += SLOT;
       }
-      top += heightOf(3) + GAP;
+      top += heightOf(1 + limits.stop) + bandGap;
     }
 
     const yIdea = top + 8;
     const ideaLines = (idea: IdeaView) =>
-      1 + linesFor(idea.claim, 25, 4) + (idea.arisesFrom.length ? 2 : 0);
+      1 +
+      linesFor(idea.claim, 24, limits.idea) +
+      (idea.arisesFrom.length ? Math.min(limits.origin, 2) : 0);
     const ideaHeight = Math.max(heightOf(2), ...columns.map((c) => heightOf(ideaLines(c.idea))));
-    const yRuns = yIdea + ideaHeight + GAP;
-    const runLines = (experiment: ScienceEntry) =>
-      1 + Math.max(1, view.runs.filter((run) => run.experiment === experiment.id).length);
+    const yRuns = yIdea + ideaHeight + bandGap;
+    const runLines = (experiment: ScienceEntry) => {
+      const expRuns = view.runs.filter((run) => run.experiment === experiment.id);
+      if (!expRuns.length) return 2;
+      return (
+        1 +
+        expRuns.reduce(
+          (sum, run) => sum + (limits.run <= 1 ? 1 : linesFor(run.text, 24, limits.run)),
+          0,
+        )
+      );
+    };
     const runsHeight = Math.max(
       heightOf(2),
       ...columns.flatMap((c) => c.experiments.map((experiment) => heightOf(runLines(experiment)))),
     );
-    const yVerdict = yRuns + runsHeight + GAP;
-    const verdictLines = (idea: IdeaView) => 1 + linesFor(idea.reason || ' ', 27, 4);
+    const yVerdict = yRuns + runsHeight + bandGap;
+    const verdictLines = (idea: IdeaView) => 1 + linesFor(idea.reason || ' ', 26, limits.verdict);
     const verdictHeight = Math.max(
       heightOf(2),
       ...columns.filter((c) => c.idea.status !== 'open').map((c) => heightOf(verdictLines(c.idea))),
@@ -252,13 +348,13 @@ export function layoutStudyMap(view: StudyView, scope: MapScope): MapLayout {
         });
         columnBottom = yVerdict + verdictHeight;
       }
-      let sy = (experiments.length || hasVerdict ? Math.max(columnBottom, yRuns + runsHeight) : columnBottom) + GAP;
-      let from = { x: cx, y: sy - GAP };
+      let sy = (experiments.length || hasVerdict ? Math.max(columnBottom, yRuns + runsHeight) : columnBottom) + bandGap;
+      let from = { x: cx, y: sy - bandGap };
       for (const stop of columnStops.get(idea.id) ?? []) {
-        const card = add(stopCard(stop, cx - CARD / 2, sy));
+        const card = add(stopCard(stop, cx - CARD / 2, sy, limits.stop));
         line(`M ${from.x} ${from.y} V ${sy}`, 'warn');
         from = { x: cx, y: sy + card.h };
-        sy += card.h + GAP;
+        sy += card.h + bandGap;
         columnBottom = from.y;
       }
       bottom = Math.max(bottom, columnBottom);
@@ -267,7 +363,7 @@ export function layoutStudyMap(view: StudyView, scope: MapScope): MapLayout {
     for (const cx of centers) elbow(qx + WIDE / 2, y + qCard.h, cx, yIdea);
 
     // Conflicts sit under the experiment cards they are between.
-    let cy = bottom + GAP;
+    let cy = bottom + bandGap;
     let conflictBottom = bottom;
     for (const conflict of question.conflicts) {
       const between = [...new Set(linksOf(conflict, 'between').map((id) => holderOf(view, id)))]
@@ -279,7 +375,7 @@ export function layoutStudyMap(view: StudyView, scope: MapScope): MapLayout {
         between.reduce((sum, card) => sum + card.x + card.w / 2, 0) / between.length,
       );
       const summary = text(conflict.fields['description']);
-      const lines = 1 + linesFor(summary, 27, 3);
+      const lines = 1 + linesFor(summary, 26, limits.conflict);
       const open = conflict.status === 'open';
       const taken = cards.filter(
         (card) => card.kind === 'conflict' && card.y === cy && Math.abs(card.x - (mid - CARD / 2)) < SLOT,
@@ -320,9 +416,9 @@ export function layoutStudyMap(view: StudyView, scope: MapScope): MapLayout {
       const rxc = sources.length
         ? Math.floor(sources.reduce((sum, card) => sum + card.x + card.w / 2, 0) / sources.length)
         : qx + WIDE / 2;
-      const ry = bottom + GAP;
+      const ry = bottom + bandGap;
       const why = text(reframe.fields['rationale']);
-      const lines = 1 + linesFor(why, 27, 4);
+      const lines = 1 + linesFor(why, 26, limits.reframe);
       const card = add({
         key: `r:${reframe.id}`,
         kind: 'reframe',
@@ -338,7 +434,7 @@ export function layoutStudyMap(view: StudyView, scope: MapScope): MapLayout {
       for (const source of sources)
         line(`M ${source.x + source.w / 2} ${source.y + source.h} V ${ry - 16} H ${rxc} V ${ry}`);
       previous = { x: rxc, y: ry + card.h };
-      y = ry + card.h + GAP + 16;
+      y = ry + card.h + bandGap + 16;
       continue;
     }
 
@@ -347,19 +443,28 @@ export function layoutStudyMap(view: StudyView, scope: MapScope): MapLayout {
       const cited = [...new Set(citedIds(answer).map((id) => holderOf(view, id)))]
         .map((key) => pos.get(key))
         .filter((card): card is MapCard => Boolean(card) && card?.kind === 'experiment');
-      const xs = cited.map((card) => card.x).toSorted((a, b) => a - b);
+      const supportedCited = cited.filter((card) => card.idea?.status === 'supported');
+      const anchorCited = supportedCited.length > 0 ? supportedCited : cited;
+      const xs = anchorCited.map((card) => card.x).toSorted((a, b) => a - b);
       const first = xs[0];
       const last = xs.at(-1);
+      const maxAx = Math.max(MARGIN, MARGIN + bandWidth - WIDE);
       const ax =
         first !== undefined && last !== undefined
-          ? Math.max(MARGIN, Math.floor((first + last + CARD) / 2) - WIDE / 2)
+          ? Math.min(maxAx, Math.max(MARGIN, Math.floor((first + last + CARD) / 2) - WIDE / 2))
           : qx;
-      const ay = bottom + GAP + 24;
-      const claims = Array.isArray(answer.fields['claims']) ? answer.fields['claims'].length : 0;
-      const notChecked = Array.isArray(answer.fields['unvalidated'])
-        ? answer.fields['unvalidated'].length
-        : 0;
-      const lines = 2 + Math.min(claims, 8) + 2 + Math.min(notChecked ? 2 : 0, 2);
+      const ay = bottom + bandGap + 24;
+      const leadLines = Math.ceil((linesFor(answerText(answer), 48, limits.answerLead) * 22) / LINE);
+      const supporting = supportingClaimsOf(answer).slice(0, limits.maxClaims);
+      const claimLines = supporting.reduce(
+        (sum, { claim }) => sum + (limits.claim <= 1 ? 1 : linesFor(claim.text, 54, limits.claim)),
+        0,
+      );
+      const facts = answerFacts(view, answer);
+      const unchecked = notCheckedLines(answer);
+      const footerText = `${facts.line ? `${facts.line}. ` : ''}${unchecked.length ? unchecked.join('; ') : ''}`;
+      const footerLines = footerText ? linesFor(footerText, 60, limits.facts) : 0;
+      const lines = 1 + leadLines + claimLines + footerLines;
       const card = add({
         key: `a:${answer.id}`,
         kind: 'answer',
@@ -380,7 +485,7 @@ export function layoutStudyMap(view: StudyView, scope: MapScope): MapLayout {
       bottom = ay + card.h;
     }
     previous = { x: qx + WIDE / 2, y: bottom };
-    y = bottom + GAP + 24;
+    y = bottom + bandGap + 24;
   }
 
   const width = Math.max(WIDE + 2 * MARGIN, ...cards.map((card) => card.x + card.w + MARGIN));
@@ -396,17 +501,18 @@ function text(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-function stopCard(stop: ScienceStop, x: number, y: number): MapCard {
+function stopCard(stop: ScienceStop, x: number, y: number, maxLines = 2): MapCard {
+  const lines = 1 + maxLines;
   return {
     key: `s:${stop.id}`,
     kind: 'stop',
     x,
     y,
     w: CARD,
-    h: heightOf(3),
+    h: heightOf(lines),
     tone: 'warn',
     stop,
-    lines: 3,
+    lines,
     createdAt: stop.at,
   };
 }

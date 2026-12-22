@@ -55,28 +55,12 @@ export interface StudyNode {
 
 const RUNNING = new Set(['running', 'queued', 'accepted', 'dispatching', 'pending', 'started']);
 
-/** Whether an experiment is marked running while its branch has no active run. */
-export function isStaleRunningExperiment(
-  entry: Pick<ScienceEntry, 'status' | 'type' | 'status_stale' | 'branch'>,
-  branches?: readonly ScienceBranch[],
-): boolean {
-  if (entry.type !== 'experiment' || !RUNNING.has(entry.status.trim())) return false;
-  if (entry.status_stale) return true;
-  if (!branches?.length) return false;
-  const branch = branches.find((b) => b.session_id === entry.branch);
-  if (!branch) return false;
-  const task = branch.task_status.trim().toLowerCase();
-  if (!task) return false;
-  return !RUNNING.has(task) && task !== 'working' && task !== 'active';
-}
-
 /** Whether an experiment has an active or recorded run that can be inspected. */
 export function hasExperimentRun(
-  entry: Pick<ScienceEntry, 'status' | 'type' | 'status_stale' | 'branch' | 'fields'>,
+  entry: Pick<ScienceEntry, 'status' | 'type' | 'branch' | 'fields'>,
   branches?: readonly ScienceBranch[],
 ): boolean {
   if (entry.type !== 'experiment') return false;
-  if (isStaleRunningExperiment(entry, branches)) return false;
   const status = entry.status.trim().toLowerCase();
   if (status === 'planned') return false;
   const runId = entry.fields?.['run_id'] ?? entry.fields?.['job_id'];
@@ -85,6 +69,7 @@ export function hasExperimentRun(
   if (branch?.handle?.trim()) return true;
   return (
     RUNNING.has(status) ||
+    status === 'awaiting_verdict' ||
     status === 'done' ||
     status === 'completed' ||
     status === 'succeeded' ||
@@ -98,16 +83,17 @@ function capitalizeStatus(raw: string): string {
   return cleaned ? cleaned.charAt(0).toUpperCase() + cleaned.slice(1) : '';
 }
 
-/** An entry's status as text; hypotheses use the log's own vocabulary. */
+/** An entry's status as text; hypotheses and experiments use the log's own vocabulary. */
 export function entryState(
-  entry: Pick<ScienceEntry, 'status' | 'type' | 'status_stale' | 'branch'>,
-  branches?: readonly ScienceBranch[],
+  entry: Pick<ScienceEntry, 'status' | 'type' | 'branch'>,
+  _branches?: readonly ScienceBranch[],
 ): ScienceState {
-  if (isStaleRunningExperiment(entry, branches)) {
-    return { label: t`No active run`, tone: 'superseded' };
-  }
   const status = entry.status.trim().toLowerCase();
   if (status === 'supported') return { label: t`Supported`, tone: 'supported' };
+  if (status === 'refuted') return { label: t`Refuted`, tone: 'refuted' };
+  if (status === 'superseded') return { label: t`Superseded`, tone: 'superseded' };
+  if (RUNNING.has(status)) return { label: t`Running`, tone: 'running' };
+  if (status === 'awaiting_verdict') return { label: t`Awaiting verdict`, tone: 'neutral' };
   if (status === 'refuted') return { label: t`Refuted`, tone: 'refuted' };
   if (status === 'superseded') return { label: t`Superseded`, tone: 'superseded' };
   if (RUNNING.has(status)) return { label: t`Running`, tone: 'running' };

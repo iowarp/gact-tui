@@ -52,9 +52,19 @@ function encodeBytes(bytes: Uint8Array): string {
   return btoa(text);
 }
 
+function canonicalReviewBody(value: unknown): string {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map((item) => canonicalReviewBody(item)).join(',')}]`;
+  const entries = Object.entries(value as Record<string, unknown>)
+    .filter(([, entry]) => entry !== undefined)
+    .sort(([a], [b]) => a.localeCompare(b));
+  return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonicalReviewBody(v)}`).join(',')}}`;
+}
+
 /** Stable request keys shared by live capture and the offline transport. */
-export function sessionReviewRequestKey(method: string, path: string): string {
-  return `${method} ${path}`;
+export function sessionReviewRequestKey(method: string, path: string, body?: unknown): string {
+  if (method === 'GET' || body === undefined) return `${method} ${path}`;
+  return `${method} ${path} ${canonicalReviewBody(body)}`;
 }
 
 const NON_VIEWER_ARCHIVE_MEDIA =
@@ -72,18 +82,19 @@ export async function captureSessionReview(
   const snapshot: SessionReviewSnapshot = { responses: {}, sessions: {}, tables: {}, failures: [] };
   const captured: ClioTransport = {
     async request<T>(request: TransportRequest<T>): Promise<T> {
+      const key = sessionReviewRequestKey(request.method, request.path, request.body);
       try {
         return await transport.request({
           ...request,
           decode: (value) => {
-            snapshot.responses[sessionReviewRequestKey(request.method, request.path)] =
+            snapshot.responses[key] =
               value instanceof Uint8Array ? { bytes: encodeBytes(value) } : { json: value };
             return request.decode(value);
           },
         });
       } catch (error) {
         if (error instanceof TransportError)
-          snapshot.responses[sessionReviewRequestKey(request.method, request.path)] = {
+          snapshot.responses[key] = {
             error: {
               message: error.message,
               status: error.status,
@@ -97,9 +108,16 @@ export async function captureSessionReview(
     stream: (...args) => transport.stream(...args),
   };
   const json = (path: string, body?: unknown) =>
-    captured.request({ method: body ? 'POST' : 'GET', path, body, decode: (v) => v });
+    captured.request({ method: body !== undefined ? 'POST' : 'GET', path, body, decode: (v) => v });
   // A study is read by each of its branches, and a call cited twice: each is stored once.
-  const orchestration: CapturedOrchestration = { studies: new Map(), transforms: new Set() };
+  const orchestration: CapturedOrchestration = {
+    studies: new Map(),
+    transforms: new Set(),
+    globals: new Set(),
+    workspaces: new Set(),
+    taskLogs: new Set(),
+    remoteLogs: new Set(),
+  };
   for (const sid of sessionIds) {
     const prefix = `/v1/sessions/${encodeURIComponent(sid)}`;
     // A dashboard captures its authored views and their data, not unrelated chat questions.
@@ -145,10 +163,10 @@ export async function captureSessionReview(
     snapshot.sessions[sid] = response.surfaces;
     await json(`${prefix}/a2ui/catalogs`);
     await json(`${prefix}/a2ui/capabilities`);
-    // How the session ran: its record, task rows, flow runs and study.
+    // How the session ran: its record, task rows, flow runs, relay job logs, agent and study.
     if (selectedSurfaces?.[sid] === undefined)
       await captureSessionOrchestration(
-        (path) => json(path),
+        (path, body) => json(path, body),
         sid,
         orchestration,
         (path, message) => snapshot.failures.push({ path, message }),

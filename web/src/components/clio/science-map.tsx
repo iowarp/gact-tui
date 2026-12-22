@@ -1,4 +1,4 @@
-import { Maximize2Icon, MinusIcon } from 'lucide-react';
+import { MapIcon, Maximize2Icon, MinusIcon } from 'lucide-react';
 import {
   useCallback,
   useEffect,
@@ -13,7 +13,15 @@ import { AddIcon } from '@/lib/icon-vocabulary';
 import { hintProps } from '@/lib/hover-hint';
 import { cn } from '@/lib/utils';
 import { IconButton } from './primitives/icon-button';
-import { layoutStudyMap, type MapCard, type MapLayout } from './science-map-layout';
+import { entryState } from './science-log-model';
+import {
+  layoutStudyMap,
+  verticalSpaceLimits,
+  type MapCard,
+  type MapLayout,
+  type ScienceVerticalSpace,
+  type VerticalSpaceLimits,
+} from './science-map-layout';
 import { OutcomeMark } from './science-marks';
 import {
   answerFacts,
@@ -22,6 +30,7 @@ import {
   checkShortName,
   notCheckedLines,
   originText,
+  plainProse,
   stopReasonText,
   stopTitle,
   supportingClaimsOf,
@@ -33,8 +42,9 @@ import {
 } from './science-study-view';
 import { plural, t } from '@lingui/core/macro';
 
-const ZOOMS = [0.4, 0.5, 0.65, 0.8, 1, 1.25, 1.5] as const;
-const MINIMAP_WIDTH = 200;
+const READABLE_MIN_ZOOM = 0.85;
+const ZOOMS = [0.25, 0.4, 0.5, 0.65, 0.8, 0.9, 1, 1.25, 1.5] as const;
+const MINIMAP_WIDTH = 176;
 
 export interface ScienceMapProps {
   view: StudyView;
@@ -46,22 +56,107 @@ export interface ScienceMapProps {
   /** Ask the map to bring an entry's card into view. */
   reveal?: { id: string; at: number };
   builtOn?: ReactNode;
+  verticalSpace?: ScienceVerticalSpace;
 }
 
 /**
  * The study drawn from its recorded links, in a pane that scrolls both ways.
- * It opens with the answer in view, or the most recently written card.
+ * It opens at a readable zoom with the answer and its path in view (or the
+ * most recently written card), while Fit offers a whole-study overview.
  */
-export function ScienceMap({ view, selected, onSelectEntry, onSelectStop, reveal }: ScienceMapProps) {
-  const [behindAnswer, setBehindAnswer] = useState(false);
-  const [zoom, setZoom] = useState(1);
+export function ScienceMap({
+  view,
+  selected,
+  onSelectEntry,
+  onSelectStop,
+  reveal,
+  verticalSpace = 'normal',
+}: ScienceMapProps) {
+  const [scopePref, setScopePref] = useState<boolean | null>(null);
+  const [minimapPref, setMinimapPref] = useState<boolean | null>(null);
+  const [posture, setPosture] = useState<'readable' | 'overview' | 'custom'>('readable');
+  const [customZoom, setCustomZoom] = useState(1);
+  const [frameRevision, setFrameRevision] = useState(0);
+  const framedKeyRef = useRef('');
   const hasAnswer = view.questions.some((question) => question.answer);
-  const layout = useMemo(
-    () => layoutStudyMap(view, { behindAnswer: behindAnswer && hasAnswer }),
-    [view, behindAnswer, hasAnswer],
+  const limits = useMemo(() => verticalSpaceLimits(verticalSpace), [verticalSpace]);
+  const wholeLayout = useMemo(
+    () => layoutStudyMap(view, { behindAnswer: false, verticalSpace }),
+    [view, verticalSpace],
+  );
+  const behindLayout = useMemo(
+    () => (hasAnswer ? layoutStudyMap(view, { behindAnswer: true, verticalSpace }) : wholeLayout),
+    [hasAnswer, verticalSpace, view, wholeLayout],
   );
   const scroller = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState({ left: 0, top: 0, width: 0, height: 0 });
+  const [paneSize, setPaneSize] = useState({ width: 0, height: 0 });
+
+  const wholeFit = useMemo(() => {
+    if (paneSize.width <= 0 || paneSize.height <= 0) return 1;
+    return Math.min(
+      (paneSize.width - 16) / Math.max(1, wholeLayout.width),
+      (paneSize.height - 16) / Math.max(1, wholeLayout.height),
+      1,
+    );
+  }, [paneSize.height, paneSize.width, wholeLayout.height, wholeLayout.width]);
+
+  const autoBehind = hasAnswer && paneSize.width > 0 && wholeFit < READABLE_MIN_ZOOM;
+  const behindAnswer = posture === 'overview' ? false : (scopePref ?? autoBehind) && hasAnswer;
+  const layout = behindAnswer ? behindLayout : wholeLayout;
+
+  const fitBoth = useMemo(() => {
+    if (paneSize.width <= 0 || paneSize.height <= 0) return 1;
+    return Math.min(
+      (paneSize.width - 16) / Math.max(1, layout.width),
+      (paneSize.height - 16) / Math.max(1, layout.height),
+      1,
+    );
+  }, [layout.height, layout.width, paneSize.height, paneSize.width]);
+
+  const activeChain = useMemo(() => {
+    const focus = layout.focus;
+    if (!focus) return { top: 0, bottom: layout.height };
+    let top = 0;
+    for (const card of layout.cards) {
+      if (card.kind === 'question' && card.y <= focus.y && card.y >= top) {
+        top = card.y;
+      }
+    }
+    return { top, bottom: focus.y + focus.h };
+  }, [layout.cards, layout.focus, layout.height]);
+
+  const readableZoom = useMemo(() => {
+    if (fitBoth >= READABLE_MIN_ZOOM) {
+      return Math.floor(fitBoth * 100) / 100;
+    }
+    if (paneSize.height > 0) {
+      const chainSpan = Math.max(1, activeChain.bottom - activeChain.top + 32);
+      const fitChainH = Math.min(1, (paneSize.height - 16) / chainSpan);
+      if (fitChainH >= READABLE_MIN_ZOOM) {
+        return Math.floor(fitChainH * 100) / 100;
+      }
+    }
+    return paneSize.width > 0 && paneSize.width < 760 ? 0.88 : 0.92;
+  }, [activeChain.bottom, activeChain.top, fitBoth, paneSize.height, paneSize.width]);
+
+  const overviewZoom = useMemo(
+    () => Math.max(0.22, Math.floor(wholeFit * 100) / 100),
+    [wholeFit],
+  );
+
+  const zoom =
+    posture === 'readable'
+      ? readableZoom
+      : posture === 'overview'
+        ? overviewZoom
+        : customZoom;
+
+  const overflows =
+    paneSize.width > 0 &&
+    paneSize.height > 0 &&
+    (layout.width * zoom > paneSize.width + 8 || layout.height * zoom > paneSize.height + 8);
+  const showMinimap = minimapPref ?? (overflows && posture !== 'overview' && paneSize.width >= 820);
 
   const readViewport = useCallback(() => {
     const el = scroller.current;
@@ -75,29 +170,92 @@ export function ScienceMap({ view, selected, onSelectEntry, onSelectStop, reveal
   }, [zoom]);
 
   const bringIntoView = useCallback(
-    (card: MapCard | undefined) => {
+    (card: MapCard | undefined, nextZoom = zoom) => {
       const el = scroller.current;
       if (!el || !card) return;
-      const centeredLeft = (card.x + card.w / 2) * zoom - el.clientWidth / 2;
-      const readableStartLeft = card.x * zoom - 12;
-      el.scrollLeft = Math.max(
-        0,
-        card.w * zoom > el.clientWidth - 24 ? readableStartLeft : centeredLeft,
+      const maxLeft = Math.max(0, layout.width * nextZoom - el.clientWidth);
+      const centeredLeft = (card.x + card.w / 2) * nextZoom - el.clientWidth / 2;
+      const readableStartLeft = card.x * nextZoom - 12;
+      const nextLeft = Math.min(
+        maxLeft,
+        Math.max(0, card.w * nextZoom > el.clientWidth - 24 ? readableStartLeft : centeredLeft),
       );
-      el.scrollTop = Math.max(0, (card.y + card.h) * zoom - el.clientHeight + 24);
+      el.scrollLeft = nextLeft;
+
+      const extraBottomPad = activeChain.top > 36 && posture !== 'overview' ? 72 : 0;
+      const maxTop = Math.max(0, layout.height * nextZoom + extraBottomPad - el.clientHeight);
+      const chainFits = (activeChain.bottom - activeChain.top + 24) * nextZoom <= el.clientHeight;
+      let nextTop = Math.min(
+        maxTop,
+        Math.max(
+          0,
+          chainFits && card === layout.focus
+            ? (activeChain.top - 12) * nextZoom
+            : card.h * nextZoom > el.clientHeight - 40
+              ? card.y * nextZoom - 16
+              : (card.y + card.h) * nextZoom - el.clientHeight + 24,
+        ),
+      );
+      if (card.h * nextZoom <= el.clientHeight - 40 && nextTop > 0) {
+        const viewLeft = nextLeft / nextZoom + 4;
+        const viewRight = (nextLeft + el.clientWidth) / nextZoom - 4;
+        const viewHeight = el.clientHeight / nextZoom;
+        const topY = nextTop / nextZoom;
+        const sliced = layout.cards.filter(
+          (candidate) =>
+            candidate.x + candidate.w > viewLeft &&
+            candidate.x < viewRight &&
+            candidate.y < topY + 6 &&
+            candidate.y + candidate.h > topY - 2,
+        );
+        if (sliced.length > 0) {
+          const pullUpY = Math.max(0, Math.min(...sliced.map((candidate) => candidate.y)) - 12);
+          const pushDownY = Math.max(...sliced.map((candidate) => candidate.y + candidate.h)) + 10;
+          if (card.y + card.h <= pullUpY + viewHeight - 12) {
+            nextTop = Math.min(maxTop, pullUpY * nextZoom);
+          } else if (pushDownY <= card.y - 8) {
+            nextTop = Math.min(maxTop, pushDownY * nextZoom);
+          }
+        }
+      }
+      el.scrollTop = nextTop;
       readViewport();
     },
-    [readViewport, zoom],
+    [activeChain.bottom, activeChain.top, layout.cards, layout.focus, layout.height, layout.width, posture, readViewport, zoom],
   );
 
-  // Open at the answer (or the newest card); again when the scope changes.
-  const opened = useRef('');
+  // Frame at readable zoom on the answer/focus card (or origin in overview mode)
+  // once the DOM container reflects the active scale.
   useLayoutEffect(() => {
-    const key = `${behindAnswer}:${layout.focus?.key ?? ''}`;
-    if (opened.current === key) return;
-    opened.current = key;
-    bringIntoView(layout.focus);
-  }, [behindAnswer, bringIntoView, layout.focus]);
+    const el = scroller.current;
+    if (!el || paneSize.width <= 0 || paneSize.height <= 0 || posture === 'custom') return;
+    const frameKey = `${posture}:${frameRevision}:${behindAnswer}:${verticalSpace}:${layout.focus?.key ?? 'none'}:${Math.round(paneSize.width)}x${Math.round(paneSize.height)}`;
+    if (framedKeyRef.current === frameKey) return;
+    framedKeyRef.current = frameKey;
+    if (
+      posture === 'overview' ||
+      (layout.width * zoom <= paneSize.width + 4 && layout.height * zoom <= paneSize.height + 4)
+    ) {
+      el.scrollLeft = 0;
+      el.scrollTop = 0;
+      readViewport();
+    } else {
+      bringIntoView(layout.focus, zoom);
+    }
+  }, [
+    behindAnswer,
+    bringIntoView,
+    frameRevision,
+    layout.focus,
+    layout.height,
+    layout.width,
+    paneSize.height,
+    paneSize.width,
+    posture,
+    readViewport,
+    verticalSpace,
+    zoom,
+  ]);
 
   useEffect(() => {
     if (!reveal) return;
@@ -108,25 +266,36 @@ export function ScienceMap({ view, selected, onSelectEntry, onSelectStop, reveal
   useEffect(() => {
     const el = scroller.current;
     if (!el) return;
-    readViewport();
+    const sync = () => {
+      setPaneSize({ width: el.clientWidth, height: el.clientHeight });
+      readViewport();
+    };
+    sync();
     if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(readViewport);
+    const observer = new ResizeObserver(sync);
     observer.observe(el);
     return () => observer.disconnect();
   }, [readViewport]);
 
   const step = (direction: 1 | -1) => {
-    const index = ZOOMS.findIndex((value) => value >= zoom);
-    const next = ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, index + direction))];
-    if (next) setZoom(next);
+    const currentIndex =
+      direction > 0
+        ? ZOOMS.findIndex((value) => value > zoom + 0.005)
+        : ZOOMS.findLastIndex((value) => value < zoom - 0.005);
+    const fallbackIndex = direction > 0 ? ZOOMS.length - 1 : 0;
+    const next = ZOOMS[currentIndex >= 0 ? currentIndex : fallbackIndex];
+    if (next) {
+      setCustomZoom(next);
+      setPosture('custom');
+    }
   };
-  const fit = () => {
-    const el = scroller.current;
-    if (!el) return;
-    const wanted = Math.min(el.clientWidth / layout.width, el.clientHeight / layout.height, 1);
-    setZoom(Math.max(0.2, Math.round(wanted * 100) / 100));
-    el.scrollLeft = 0;
-    el.scrollTop = 0;
+  const resetReadable = () => {
+    setPosture('readable');
+    setFrameRevision((n) => n + 1);
+  };
+  const toggleOverview = () => {
+    setPosture((prev) => (prev === 'overview' ? 'readable' : 'overview'));
+    setFrameRevision((n) => n + 1);
   };
 
   const scopes: { value: boolean; label: string }[] = [
@@ -158,7 +327,11 @@ export function ScienceMap({ view, selected, onSelectEntry, onSelectStop, reveal
                 data-map-scope={scope.value ? 'behind' : 'whole'}
                 disabled={disabled}
                 key={scope.label}
-                onClick={() => setBehindAnswer(scope.value)}
+                onClick={() => {
+                  setScopePref(scope.value);
+                  if (posture === 'overview') setPosture('readable');
+                  setFrameRevision((n) => n + 1);
+                }}
                 role="radio"
                 {...hintProps(disabled ? t`The study has no answer yet` : undefined)}
                 type="button"
@@ -178,9 +351,15 @@ export function ScienceMap({ view, selected, onSelectEntry, onSelectStop, reveal
           label={t`Zoom out`}
           onClick={() => step(-1)}
         />
-        <span className="w-10 text-center font-mono text-xs text-muted-foreground tabular-nums">
+        <button
+          className="w-11 rounded px-1 py-0.5 text-center font-mono text-xs text-muted-foreground tabular-nums transition-colors hover:bg-hover hover:text-foreground"
+          data-map-zoom-reset
+          onClick={resetReadable}
+          type="button"
+          {...hintProps(t`Focus on the answer at readable zoom`)}
+        >
           {percent}%
-        </span>
+        </button>
         <IconButton
           className="[&_svg]:size-3.5"
           icon={<AddIcon aria-hidden="true" />}
@@ -188,10 +367,23 @@ export function ScienceMap({ view, selected, onSelectEntry, onSelectStop, reveal
           onClick={() => step(1)}
         />
         <IconButton
-          className="[&_svg]:size-3.5"
+          aria-pressed={posture === 'overview'}
+          className={cn('[&_svg]:size-3.5', posture === 'overview' && 'bg-accent/60 text-foreground')}
+          data-map-fit={posture === 'overview' ? 'overview' : 'readable'}
           icon={<Maximize2Icon aria-hidden="true" />}
-          label={t`Fit the whole study`}
-          onClick={fit}
+          label={
+            posture === 'overview'
+              ? t`Focus on the answer at readable zoom`
+              : t`Fit the whole study`
+          }
+          onClick={toggleOverview}
+        />
+        <IconButton
+          aria-pressed={showMinimap}
+          className={cn('[&_svg]:size-3.5', showMinimap && 'bg-accent/60 text-foreground')}
+          icon={<MapIcon aria-hidden="true" />}
+          label={showMinimap ? t`Hide overview map` : t`Show overview map`}
+          onClick={() => setMinimapPref( !showMinimap )}
         />
       </div>
       <div className="relative min-h-0 flex-1">
@@ -204,7 +396,13 @@ export function ScienceMap({ view, selected, onSelectEntry, onSelectStop, reveal
           role="region"
           tabIndex={0}
         >
-          <div style={{ width: layout.width * zoom, height: layout.height * zoom }}>
+          <div
+            className="mx-auto"
+            style={{
+              width: layout.width * zoom,
+              height: layout.height * zoom + (activeChain.top > 36 && posture !== 'overview' ? 72 : 0),
+            }}
+          >
             <div
               className="relative origin-top-left"
               style={{ width: layout.width, height: layout.height, transform: `scale(${zoom})` }}
@@ -231,6 +429,7 @@ export function ScienceMap({ view, selected, onSelectEntry, onSelectStop, reveal
                 <MapCardView
                   card={card}
                   key={card.key}
+                  limits={limits}
                   onSelectEntry={onSelectEntry}
                   onSelectStop={onSelectStop}
                   selected={Boolean(card.entry && card.entry.id === selected)}
@@ -240,16 +439,18 @@ export function ScienceMap({ view, selected, onSelectEntry, onSelectStop, reveal
             </div>
           </div>
         </div>
-        <Minimap
-          layout={layout}
-          onMove={(left, top) => {
-            const el = scroller.current;
-            if (!el) return;
-            el.scrollLeft = left * zoom;
-            el.scrollTop = top * zoom;
-          }}
-          viewport={viewport}
-        />
+        {showMinimap ? (
+          <Minimap
+            layout={layout}
+            onMove={(left, top) => {
+              const el = scroller.current;
+              if (!el) return;
+              el.scrollLeft = left * zoom;
+              el.scrollTop = top * zoom;
+            }}
+            viewport={viewport}
+          />
+        ) : null}
       </div>
     </div>
   );
@@ -276,6 +477,32 @@ function Minimap({
   const k = MINIMAP_WIDTH / layout.width;
   const height = Math.max(24, Math.min(180, layout.height * k));
   const ky = height / layout.height;
+  const cornerClass = useMemo(() => {
+    if (viewport.width <= 0 || viewport.height <= 0) return 'bottom-3 left-4';
+    const boxW = Math.min(viewport.width * 0.45, MINIMAP_WIDTH + 16);
+    const boxH = Math.min(viewport.height * 0.45, height + 16);
+    const candidates = [
+      { cls: 'bottom-3 left-4', x: viewport.left + 12, y: viewport.top + viewport.height - boxH - 12 },
+      { cls: 'top-3 right-4', x: viewport.left + viewport.width - boxW - 12, y: viewport.top + 12 },
+      { cls: 'bottom-3 right-4', x: viewport.left + viewport.width - boxW - 12, y: viewport.top + viewport.height - boxH - 12 },
+      { cls: 'top-3 left-4', x: viewport.left + 12, y: viewport.top + 12 },
+    ];
+    let best = candidates[0]!;
+    let bestOverlap = Number.POSITIVE_INFINITY;
+    for (const candidate of candidates) {
+      let overlap = 0;
+      for (const card of layout.cards) {
+        const ox = Math.max(0, Math.min(candidate.x + boxW, card.x + card.w) - Math.max(candidate.x, card.x));
+        const oy = Math.max(0, Math.min(candidate.y + boxH, card.y + card.h) - Math.max(candidate.y, card.y));
+        overlap += ox * oy;
+      }
+      if (overlap < bestOverlap) {
+        bestOverlap = overlap;
+        best = candidate;
+      }
+    }
+    return best.cls;
+  }, [height, layout.cards, viewport.height, viewport.left, viewport.top, viewport.width]);
   const moveTo = (event: PointerEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - box.left) / k;
@@ -284,7 +511,10 @@ function Minimap({
   };
   return (
     <div
-      className="absolute top-3 right-4 hidden rounded-lg border border-border bg-popover p-1.5 shadow-sm min-[520px]:block"
+      className={cn(
+        'absolute hidden rounded-lg border border-border bg-popover p-1.5 shadow-sm min-[520px]:block',
+        cornerClass,
+      )}
       data-slot="science-map-minimap"
     >
       <svg
@@ -363,17 +593,19 @@ function TargetMark({ check }: { check: CheckView }) {
 function MapCardView({
   card,
   view,
+  limits,
   selected,
   onSelectEntry,
   onSelectStop,
 }: {
   card: MapCard;
   view: StudyView;
+  limits: VerticalSpaceLimits;
   selected: boolean;
   onSelectEntry: (entryId: string) => void;
   onSelectStop?: (stopId: string) => void;
 }) {
-  const body = cardBody(card, view);
+  const body = cardBody(card, view, limits);
   return (
     <button
       aria-pressed={selected}
@@ -396,7 +628,7 @@ function MapCardView({
   );
 }
 
-function cardBody(card: MapCard, view: StudyView): ReactNode {
+function cardBody(card: MapCard, view: StudyView, limits: VerticalSpaceLimits): ReactNode {
   switch (card.kind) {
     case 'question': {
       const question = card.question;
@@ -411,11 +643,11 @@ function cardBody(card: MapCard, view: StudyView): ReactNode {
       return (
         <>
           <Kind label={t`Question`} state={state} tone={question.state === 'concluded' ? 'good' : 'plain'} />
-          <span className="font-semibold" style={clamp(3)}>
-            {question.statement}
+          <span className="font-semibold break-words" style={clamp(limits.question)}>
+            {plainProse(question.statement)}
           </span>
           {question.targets.length ? (
-            <span className="block text-[11.5px]" style={clamp(2)}>
+            <span className="block text-[11.5px]" style={clamp(limits.targets)}>
               <span className="text-muted-foreground">
                 {t`Targets, ${met} of ${question.targets.length} met`}{' '}
               </span>
@@ -434,11 +666,11 @@ function cardBody(card: MapCard, view: StudyView): ReactNode {
       return (
         <>
           <Kind label={t`Idea ${idea.number}`} />
-          <span className="font-semibold" style={clamp(4)}>
-            {idea.claim}
+          <span className="font-semibold break-words" style={clamp(limits.idea)}>
+            {plainProse(idea.claim)}
           </span>
           {origin ? (
-            <span className="block text-[11.5px] text-muted-foreground" style={clamp(2)}>
+            <span className="block text-[11.5px] text-muted-foreground" style={clamp(limits.origin)}>
               {origin}
             </span>
           ) : null}
@@ -448,16 +680,25 @@ function cardBody(card: MapCard, view: StudyView): ReactNode {
     case 'experiment': {
       const runs = view.runs.filter((run) => run.experiment === card.entry?.id);
       const method = typeof card.entry?.fields['method'] === 'string' ? card.entry.fields['method'] : '';
+      const expState = card.entry ? entryState(card.entry) : undefined;
       return (
         <>
-          <Kind label={method || t`Experiment`} />
+          <Kind
+            label={method || t`Experiment`}
+            state={expState?.label.toLowerCase()}
+            tone={card.tone}
+          />
           {runs.length ? (
             runs.map((run) => (
-              <span className="flex items-center gap-1" data-map-run={run.id} key={run.id}>
-                <span className="truncate" {...hintProps(t`Run ${run.number}: ${run.text}`)}>
+              <span className="flex items-start gap-1" data-map-run={run.id} key={run.id}>
+                <span
+                  className={cn('min-w-0 flex-1', limits.run <= 1 ? 'truncate' : 'break-words')}
+                  style={limits.run > 1 ? clamp(limits.run) : undefined}
+                  {...hintProps(t`Run ${run.number}: ${run.text}`)}
+                >
                   {run.text}
                 </span>
-                {run.outcome ? <OutcomeMark value={run.outcome} /> : null}
+                {run.outcome ? <OutcomeMark className="mt-0.5" value={run.outcome} /> : null}
               </span>
             ))
           ) : (
@@ -472,7 +713,9 @@ function cardBody(card: MapCard, view: StudyView): ReactNode {
       return (
         <>
           <Kind label={t`Verdict`} state={verdictLabel(idea.status).toLowerCase()} tone={card.tone} />
-          <span style={clamp(4)}>{idea.reason || t`No reason was recorded`}</span>
+          <span className="break-words" style={clamp(limits.verdict)}>
+            {idea.reason || t`No reason was recorded`}
+          </span>
         </>
       );
     }
@@ -480,7 +723,7 @@ function cardBody(card: MapCard, view: StudyView): ReactNode {
       return (
         <>
           <Kind label={t`Question changed`} />
-          <span style={clamp(4)}>
+          <span className="break-words" style={clamp(limits.reframe)}>
             {typeof card.entry?.fields['rationale'] === 'string' ? card.entry.fields['rationale'] : ''}
           </span>
         </>
@@ -492,7 +735,7 @@ function cardBody(card: MapCard, view: StudyView): ReactNode {
           <span className={cn('block text-[11px] leading-[18px]', open ? 'text-warning' : 'text-muted-foreground')}>
             {open ? t`Open conflict` : t`Conflict, resolved`}
           </span>
-          <span style={clamp(3)}>
+          <span className="break-words" style={clamp(limits.conflict)}>
             {typeof card.entry?.fields['description'] === 'string' ? card.entry.fields['description'] : ''}
           </span>
         </>
@@ -508,7 +751,7 @@ function cardBody(card: MapCard, view: StudyView): ReactNode {
           <span className="block text-[11px] leading-[18px] text-warning">
             {decided ? t`Decided by ${who}` : t`Stopped`}
           </span>
-          <span style={clamp(2)}>
+          <span className="break-words" style={clamp(limits.stop)}>
             {stopTitle(stop)}
             {decided ? '' : `, ${stopReasonText(stop)}`}
           </span>
@@ -523,15 +766,19 @@ function cardBody(card: MapCard, view: StudyView): ReactNode {
       return (
         <>
           <Kind label={t`Answer`} />
-          <span className="block font-voice text-[15px] leading-[22px]" style={clamp(2)}>
-            {answerText(answer)}
+          <span className="block font-voice text-[15px] leading-[22px] break-words" style={clamp(limits.answerLead)}>
+            {plainProse(answerText(answer))}
           </span>
-          {claims.slice(0, 7).map(({ claim, index }) => (
-            <span className="block truncate" key={index}>
-              {claim.text}
+          {claims.slice(0, limits.maxClaims).map(({ claim, index }) => (
+            <span
+              className={cn('block', limits.claim <= 1 ? 'truncate' : 'break-words')}
+              key={index}
+              style={limits.claim > 1 ? clamp(limits.claim) : undefined}
+            >
+              {plainProse(claim.text)}
             </span>
           ))}
-          <span className="block text-[11.5px] text-muted-foreground" style={clamp(4)}>
+          <span className="block text-[11.5px] text-muted-foreground break-words" style={clamp(limits.facts)}>
             {facts.line ? `${facts.line}. ` : ''}
             {unchecked.length ? t`Not checked: ${unchecked.join('; ')}` : ''}
           </span>

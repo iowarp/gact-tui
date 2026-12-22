@@ -44,6 +44,7 @@ export function ArchiveConversation({
   onOpenArtifact,
   onOpenFile,
   onOpenSubagent,
+  onOpenRun,
   onOpenFolder,
   folderAvailable,
   nodeFolder,
@@ -59,6 +60,8 @@ export function ArchiveConversation({
   onOpenFile: ClioConversationProps['onOpenFile'];
   /** Open a child agent's conversation (its section of the archive). */
   onOpenSubagent?: ClioConversationProps['onOpenSubagent'];
+  /** Open a task/relay job's run record in the Runs tab. */
+  onOpenRun?: (handle: string, label?: string, sessionId?: string) => void;
   /** Show a folder's included files; only folders `folderAvailable` accepts open. */
   onOpenFolder?: (path: string) => void;
   folderAvailable?: (path: string) => boolean;
@@ -128,6 +131,7 @@ export function ArchiveConversation({
           onOpenArtifact,
           onOpenFile,
           onOpenSubagent,
+          onOpenRun,
           onOpenFolder,
           folderAvailable,
           nodeFolder,
