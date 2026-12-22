@@ -209,6 +209,13 @@ export function ArchiveScienceLog({
   onOpenRun?: (handle: string, sessionId?: string) => void;
 }) {
   const log = useScienceLog(sessionId);
+  if (log.isPending) {
+    return (
+      <p className="rounded-lg border p-4 text-sm text-muted-foreground">
+        {t`Loading science log…`}
+      </p>
+    );
+  }
   if (!log.data?.in_study) return null;
   const study = log.data;
   const viewInTranscript = (entry: ScienceEntry) => {

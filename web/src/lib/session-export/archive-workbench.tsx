@@ -61,6 +61,12 @@ import { ArchiveFileList } from './archive-file-list';
 import { archiveFileHref, type ArchiveFileInventory } from './archive-file-reference';
 import { ArchiveScienceLog } from './archive-orchestration';
 import type { ArchiveRelationship, ArchiveTarget } from './archive-orchestration-model';
+import {
+  snapshotSessionSurfaces,
+  type ArchivePieceStore,
+  type ArchiveSessionPieceEntry,
+  type ArchiveSnapshot,
+} from './archive-pieces';
 import type { RecordedPart, RecordedTool, SavedToolOutput } from './archive-timeline';
 
 const SessionWorkView = lazy(() =>
@@ -126,11 +132,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function readSnapshotJson(snapshot: SessionReviewSnapshot, path: string): unknown {
-  const entry = snapshot.responses[`GET ${path}`];
-  return entry?.json;
-}
-
 function ArchiveSavedView({ value }: { value: unknown }) {
   const result = a2uiSurfaceSchema.safeParse(value);
   if (!result.success) {
@@ -156,24 +157,31 @@ function ArchiveSavedView({ value }: { value: unknown }) {
 function ArchiveInlineFileView({
   path,
   workspaceId,
-  snapshot,
+  store,
   manifest,
 }: {
   path: string;
   workspaceId: string;
-  snapshot: ArchiveSnapshotData;
+  store: ArchivePieceStore;
   manifest: ArchiveManifest;
 }) {
   const repository = useRepository();
-  const capturedText = snapshot.tool_output_text?.[path];
+  const capturedText = store.snapshot.tool_output_text?.[path];
+  const hasSpilled = capturedText === undefined && store.hasSpilledOutput(path);
+  const spilledRead = useQuery({
+    queryKey: ['archive-spilled-output', path],
+    queryFn: () => store.loadSpilledOutput(path),
+    enabled: hasSpilled,
+    retry: false,
+  });
   const fileRead = useQuery({
     queryKey: ['archive-workspace-file', workspaceId, path],
     queryFn: ({ signal }) => repository.readWorkspaceFile(workspaceId, path, signal),
-    enabled: capturedText === undefined && Boolean(workspaceId),
+    enabled: capturedText === undefined && !hasSpilled && Boolean(workspaceId),
     retry: false,
   });
   const href = archiveFileHref(path, manifest);
-  const content = capturedText ?? fileRead.data;
+  const content = capturedText ?? spilledRead.data ?? fileRead.data;
   if (content !== undefined) {
     return (
       <div className="flex h-full min-h-0 flex-col bg-background">
@@ -194,7 +202,7 @@ function ArchiveInlineFileView({
       </div>
     );
   }
-  if (fileRead.isPending) {
+  if ((hasSpilled && spilledRead.isPending) || (!hasSpilled && Boolean(workspaceId) && fileRead.isPending)) {
     return <StateView kind="loading" size="panel" title={t`Loading file`} />;
   }
   return (
@@ -222,7 +230,7 @@ function ArchiveInlineArtifactView({
 }: {
   artifact: Artifact;
   workspaceId: string;
-  snapshot: ArchiveSnapshotData;
+  snapshot: ArchiveSnapshot;
   manifest: ArchiveManifest;
   files: readonly WorkspaceFileEntry[];
 }) {
@@ -273,8 +281,9 @@ function ArchiveInlineArtifactView({
 }
 
 export interface ArchiveWorkbenchProps {
-  data: ArchiveData;
-  rows: readonly ArchiveTranscriptRow[];
+  store: ArchivePieceStore;
+  orderedSessions: readonly ArchiveSessionPieceEntry[];
+  loadedViews: Readonly<Record<string, ArchiveTranscriptView>>;
   ids: readonly string[];
   activeSessionId: string;
   workspaceId: string;
@@ -343,8 +352,9 @@ function stripIdToTabId(id: WorkbenchStripItem['id']): ArchivePrimaryTabId {
 }
 
 export function ArchiveWorkbench({
-  data,
-  rows,
+  store,
+  orderedSessions,
+  loadedViews,
   ids,
   activeSessionId,
   workspaceId,
@@ -371,7 +381,17 @@ export function ArchiveWorkbench({
 }: ArchiveWorkbenchProps) {
   const repository = useRepository();
   const [activityView, setActivityView] = useState<WorkbenchActivityView>('timeline');
-  const dashboards = useArchiveDashboards(ids);
+  const snapshot = store.snapshot;
+  const manifest = store.index.manifest;
+
+  const dashboardSessionIds = useMemo(
+    () =>
+      ids.filter((sid) =>
+        Boolean(snapshot.responses[`GET /v1/sessions/${encodeURIComponent(sid)}/dashboards`]),
+      ),
+    [ids, snapshot.responses],
+  );
+  const dashboards = useArchiveDashboards(dashboardSessionIds);
 
   const filesQuery = useQuery({
     queryKey: ['archive-files', workspaceId],
@@ -391,8 +411,17 @@ export function ArchiveWorkbench({
     enabled: Boolean(activeSessionId),
     retry: false,
   });
+  const resourcesEntry = workspaceId
+    ? snapshot.responses[`GET /v1/workspaces/${encodeURIComponent(workspaceId)}/resources`]
+    : undefined;
+  const resourcesQuery = useQuery({
+    queryKey: ['archive-resources', workspaceId, resourcesEntry?.piece_json],
+    queryFn: () => store.loadJsonPiece<unknown>(resourcesEntry!.piece_json!),
+    enabled: Boolean(resourcesEntry?.piece_json),
+    retry: false,
+  });
 
-  const activeView = data.transcript_views[activeSessionId];
+  const activeView = loadedViews[activeSessionId];
   const sessionTools = useMemo(
     () => (activeView?.tools ?? []) as unknown as ToolInvocation[],
     [activeView],
@@ -413,36 +442,41 @@ export function ArchiveWorkbench({
   const workspaceFiles = filesQuery.data?.entries ?? [];
   const workspaceResources = useMemo<WorkspaceResource[]>(() => {
     if (!workspaceId) return [];
-    const raw = readSnapshotJson(
-      data.snapshot,
-      `/v1/workspaces/${encodeURIComponent(workspaceId)}/resources`,
-    );
+    const raw =
+      resourcesEntry?.json !== undefined
+        ? resourcesEntry.json
+        : resourcesEntry?.piece_json
+          ? resourcesQuery.data
+          : undefined;
     if (Array.isArray(raw)) return raw as WorkspaceResource[];
     if (isRecord(raw) && Array.isArray(raw.resources)) {
       return raw.resources as WorkspaceResource[];
     }
     return [];
-  }, [data.snapshot, workspaceId]);
+  }, [resourcesEntry, resourcesQuery.data, workspaceId]);
   const sessionDiffs = useMemo(() => diffsQuery.data ?? [], [diffsQuery.data]);
   const changedPaths = useMemo(
     () => new Set(sessionDiffs.map((diff) => diff.path)),
     [sessionDiffs],
   );
 
-  // Total runs count from the captured task query for the strip corner badge.
+  // Total runs count from the captured task query (inline or piece_json stub) for the strip badge.
   const runsCount = useMemo(() => {
-    const entry = Object.entries(data.snapshot.responses).find(
+    const entry = Object.entries(snapshot.responses).find(
       ([key, value]) =>
-        value.json !== undefined &&
+        (value.json !== undefined || value.piece_json !== undefined) &&
         (key.startsWith(`GET /v1/sessions/${encodeURIComponent(activeSessionId)}/tasks/query`) ||
           key.startsWith('GET /v1/tasks/query')),
     );
-    if (!entry || entry[1].json === undefined) return sessionTasks.length;
-    const body = entry[1].json;
+    if (!entry) return sessionTasks.length;
+    const recorded = entry[1];
+    if (typeof recorded.total === 'number') return recorded.total;
+    if (typeof recorded.count === 'number') return recorded.count;
+    const body = recorded.json;
     if (isRecord(body) && typeof body.total === 'number') return body.total;
     if (isRecord(body) && Array.isArray(body.tasks)) return body.tasks.length;
     return sessionTasks.length;
-  }, [data.snapshot.responses, activeSessionId, sessionTasks.length]);
+  }, [snapshot.responses, activeSessionId, sessionTasks.length]);
 
   const activitySource = useMemo<WorkbenchActivitySource>(
     () => ({
@@ -508,12 +542,12 @@ export function ArchiveWorkbench({
   };
 
   const resultsCount = useMemo(() => {
-    const surfaceCount = rows.reduce(
-      (sum, row) => sum + (data.snapshot.sessions[row.session.id]?.length ?? 0),
+    const surfaceCount = orderedSessions.reduce(
+      (sum, entry) => sum + snapshotSessionSurfaces(snapshot, entry.session.id).length,
       0,
     );
     return dashboards.length + surfaceCount;
-  }, [dashboards.length, rows, data.snapshot.sessions]);
+  }, [dashboards.length, orderedSessions, snapshot]);
 
   const stripItems = useMemo<WorkbenchStripItem[]>(() => {
     const items: WorkbenchStripItem[] = [
@@ -696,8 +730,8 @@ export function ArchiveWorkbench({
         <ArchiveInlineArtifactView
           artifact={activeDetail.artifact}
           workspaceId={workspaceId}
-          snapshot={data.snapshot}
-          manifest={data.manifest}
+          snapshot={snapshot}
+          manifest={manifest}
           files={workspaceFiles}
         />
       );
@@ -706,8 +740,8 @@ export function ArchiveWorkbench({
         <ArchiveInlineFileView
           path={activeDetail.path}
           workspaceId={activeDetail.workspaceId}
-          snapshot={data.snapshot}
-          manifest={data.manifest}
+          store={store}
+          manifest={manifest}
         />
       );
     } else if (activeDetail.kind === 'archive-resource') {
@@ -788,12 +822,12 @@ export function ArchiveWorkbench({
       case 'science-log':
         tabBody = (
           <ArchiveScienceLog
-            inventory={data.manifest.mode === 'transcript' ? undefined : data.manifest}
+            inventory={manifest.mode === 'transcript' ? undefined : manifest}
             onOpen={onOpenTarget}
             onOpenFolder={onOpenFolder}
             onOpenRun={(handle, sid) => onOpenRun(handle, undefined, sid)}
             sessionId={activeSessionId}
-            views={data.transcript_views}
+            views={loadedViews}
           />
         );
         break;
@@ -805,7 +839,7 @@ export function ArchiveWorkbench({
         break;
       case 'list:files':
         tabBody =
-          data.manifest.mode !== 'transcript' && data.manifest.files.length > 0 ? (
+          manifest.mode !== 'transcript' && manifest.files.length > 0 ? (
             <div className="flex h-full min-h-0 flex-col bg-background">
               {workspaceFiles.length > 0 ? (
                 <div className="min-h-0 flex-1 overflow-hidden">
@@ -820,10 +854,10 @@ export function ArchiveWorkbench({
                 id="included-files"
               >
                 <p className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  {t`Bundled archive files (${data.manifest.files.length})`}
+                  {t`Bundled archive files (${manifest.files.length})`}
                 </p>
                 <ArchiveFileList
-                  files={data.manifest.files}
+                  files={manifest.files}
                   initialSearch={filesSearch}
                   key={filesSearch}
                 />
@@ -872,22 +906,21 @@ export function ArchiveWorkbench({
                 />
               </A2uiReferenceSessionProvider>
             ))}
-            {rows.map((row) => (
-              <A2uiReferenceSessionProvider key={row.session.id} value={row.session.id}>
-                {(data.snapshot.sessions[row.session.id] ?? []).map((view, index) => (
+            {orderedSessions.map((entry) => (
+              <A2uiReferenceSessionProvider key={entry.session.id} value={entry.session.id}>
+                {snapshotSessionSurfaces(snapshot, entry.session.id).map((view, index) => (
                   <ArchiveSavedView key={index} value={view} />
                 ))}
               </A2uiReferenceSessionProvider>
             ))}
-            {!dashboards.length &&
-              !Object.values(data.snapshot.sessions).some((views) => views.length) && (
-                <StateView
-                  kind="empty"
-                  size="panel"
-                  title={t`No saved views`}
-                  detail={t`No interactive dashboards or saved views were recorded for this session. Files, images, and artifacts remain in their tabs.`}
-                />
-              )}
+            {!dashboards.length && resultsCount === 0 && (
+              <StateView
+                kind="empty"
+                size="panel"
+                title={t`No saved views`}
+                detail={t`No interactive dashboards or saved views were recorded for this session. Files, images, and artifacts remain in their tabs.`}
+              />
+            )}
           </div>
         );
         break;
@@ -895,9 +928,9 @@ export function ArchiveWorkbench({
         tabBody = (
           <div className="h-full min-h-0 overflow-auto bg-background p-5">
             <ArchiveEvidence
-              rows={[...rows]}
-              transcript={data.transcript}
-              omissions={data.manifest.omissions}
+              store={store}
+              orderedSessions={orderedSessions}
+              omissions={manifest.omissions}
             />
           </div>
         );
