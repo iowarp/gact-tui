@@ -31,6 +31,7 @@ import { anyConnectorStarting } from '@/lib/connector-presentation';
 import {
   defaultAdd,
   extensionEntries,
+  isShippedPlugin,
   LOCAL_MARKETPLACE,
   LOCAL_PLACEHOLDER,
   type ExtensionType,
@@ -78,8 +79,7 @@ function requestedSelection(locationState: unknown): {
     state,
     selectConnection:
       typeof state?.selectConnection === 'string' ? state.selectConnection.trim() : '',
-    selectPluginRef:
-      typeof state?.selectPluginRef === 'string' ? state.selectPluginRef.trim() : '',
+    selectPluginRef: typeof state?.selectPluginRef === 'string' ? state.selectPluginRef.trim() : '',
   };
 }
 
@@ -157,6 +157,7 @@ function ExtensionLibraryContents({
   const requestReady =
     Boolean(requested.selectConnection || requested.selectPluginRef) &&
     !catalog.isPending &&
+    !marketplaces.isPending &&
     !connectorList.isPending;
   const [handledLocation, setHandledLocation] = useState<typeof location>();
   if (requestReady && handledLocation !== location) {
@@ -165,7 +166,8 @@ function ExtensionLibraryContents({
     const matchedConnector = (connectorRows ?? []).find(
       (item) =>
         (selectConnection && item.id === selectConnection) ||
-        (selectPluginRef && item.plugin_ref === selectPluginRef),
+        (selectPluginRef &&
+          (item.plugin_ref === selectPluginRef || item.plugin === selectPluginRef)),
     );
     if (matchedConnector) {
       setType('plugins');
@@ -173,11 +175,14 @@ function ExtensionLibraryContents({
       setDetail({ kind: 'connector', id: matchedConnector.id });
     } else {
       const matchedPlugin = selectPluginRef
-        ? (catalogPlugins ?? []).find((item) => item.ref === selectPluginRef)
+        ? (catalogPlugins ?? []).find(
+            (item) => item.ref === selectPluginRef || item.id === selectPluginRef,
+          )
         : undefined;
       if (matchedPlugin) {
         setType('plugins');
         setView('yours');
+        if (isShippedPlugin(matchedPlugin, installed)) setBuiltInOpen(true);
         setDetail({
           kind: 'plugin',
           ref: matchedPlugin.ref,
@@ -192,8 +197,11 @@ function ExtensionLibraryContents({
   }
   useEffect(() => {
     if (!requestReady) return;
-    const { selectConnection: _c, selectPluginRef: _p, ...rest } =
-      requestedSelection(location.state).state ?? {};
+    const {
+      selectConnection: _c,
+      selectPluginRef: _p,
+      ...rest
+    } = requestedSelection(location.state).state ?? {};
     void navigate(location, {
       replace: true,
       state: Object.keys(rest).length ? rest : null,
@@ -215,7 +223,9 @@ function ExtensionLibraryContents({
     (item) => item.status === 'incompatible',
   );
   const incompatibleRequiredVersion =
-    incompatibleMarketplace?.required_clio_version || incompatibleMarketplace?.min_clio_version || '';
+    incompatibleMarketplace?.required_clio_version ||
+    incompatibleMarketplace?.min_clio_version ||
+    '';
   const failedMarketplaceCheck = (marketplaceUpdatesQuery.data?.marketplaces ?? []).find(
     (item) => item.status === 'error' && Boolean(item.message || item.error),
   );
@@ -405,10 +415,12 @@ function ExtensionLibraryContents({
     void pluginPages.refetch();
   };
 
+  const compact = Boolean(pane);
   const discoverRow = (item: DiscoverItem) => {
     const target: Detail = { kind: 'discover', key: item.key };
     return (
       <ExtensionRow
+        compact={compact}
         icon={item.icon}
         key={item.key}
         meta={item.meta}
@@ -447,6 +459,7 @@ function ExtensionLibraryContents({
     <ExtensionLibraryYours
       askingRemove={askingRemove}
       builtInOpen={builtInOpen}
+      compact={compact}
       enablingConnector={connectorActions.enable.isPending}
       entries={yoursEntries}
       exporting={exporting}
@@ -504,6 +517,7 @@ function ExtensionLibraryContents({
     <>
       {type !== 'marketplaces' && type !== 'skills' && catalogEntries.length ? (
         <DiscoverCatalog
+          compact={compact}
           entries={catalogEntries}
           isOpen={(connector) => isOpen({ kind: 'connector', id: connector.id })}
           label={catalogHeading}
@@ -544,7 +558,7 @@ function ExtensionLibraryContents({
 
   const list = (
     <div
-      className="@container/ext min-w-0 pt-4 pr-5 pb-17 sm:pr-7"
+      className="@container/ext min-w-0 pt-4 pb-17"
       onKeyDown={newItemKey(
         supported === true
           ? () => (type === 'marketplaces' ? manager.openInstall() : setAdding(defaultAdd(type)))
@@ -552,8 +566,9 @@ function ExtensionLibraryContents({
       )}
     >
       <ExtensionScopeHeading />
-      {supported === true ? <OfferListRow /> : null}
+      {supported === true && !compact ? <OfferListRow /> : null}
       <ExtensionToolbar
+        compact={compact}
         onAdd={setAdding}
         onAddMarketplace={manager.openInstall}
         onSearchChange={(next) => {
@@ -591,7 +606,7 @@ function ExtensionLibraryContents({
 
   return (
     <div
-      className="-mt-4 -mr-5 -mb-17 flex min-w-0 sm:-mr-7"
+      className="-mt-4 -mb-17 flex min-w-0"
       data-slot="extension-library"
       ref={paneRoot}
       style={
@@ -603,7 +618,12 @@ function ExtensionLibraryContents({
           : undefined
       }
     >
-      <ListDetailLayout className="min-w-0 flex-1 items-stretch" detail={pane} list={list} />
+      <ListDetailLayout
+        className="min-w-0 flex-1 items-stretch"
+        compactList
+        detail={pane}
+        list={list}
+      />
       {manager.dialogs}
       {backup ? (
         <BackupDialog

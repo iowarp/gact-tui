@@ -190,7 +190,10 @@ const BUILTIN_TOOL_ICONS: Array<[RegExp, LucideIcon]> = [
   [/^memory_/u, BrainIcon],
   [/artifact/u, ShapesIcon],
   [/(plan|todo|goal)/u, ListTodoIcon],
-  [/^(log_entry|query_log|export_measurements)$/u, NotebookPenIcon],
+  [
+    /^(log_entry|link|set_status|query_log|list_studies|export_measurements|write_study_report)$/u,
+    NotebookPenIcon,
+  ],
 ];
 
 /** What a built-in tool does at a glance; every connected server's tool is a plug. */

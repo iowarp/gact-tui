@@ -45,25 +45,53 @@ export function BrowserLiveView({
 
   useEffect(() => () => cancelAnimationFrame(frameRequest.current), []);
 
-  // The page lays out at this view's size, as in a browser window, so a narrow panel
-  // shows the page's own narrow layout instead of a shrunken wide one.
+  // The page lays out at this view's size and device pixel ratio, as in a browser window,
+  // so a narrow panel shows its own narrow layout and HiDPI displays get sharp text and charts.
   useEffect(() => {
     const element = surface.current;
     if (!interactive || !element || typeof ResizeObserver === 'undefined') return;
     let timer = 0;
+    let last = '';
+    let media: MediaQueryList | null = null;
+    const currentScale = () => {
+      const dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
+      return Math.min(3, Math.max(1, Math.round(dpr * 100) / 100));
+    };
     const report = () => {
       const { width, height } = element.getBoundingClientRect();
-      if (width >= 1 && height >= 1)
-        send({ type: 'resize', width: Math.round(width), height: Math.round(height) });
+      if (width < 1 || height < 1) return;
+      const w = Math.round(width);
+      const h = Math.round(height);
+      const scale = currentScale();
+      const key = `${w}x${h}@${scale}`;
+      if (key === last) return;
+      last = key;
+      send({ type: 'resize', width: w, height: h, scale });
     };
-    const observer = new ResizeObserver(() => {
+    const schedule = () => {
       window.clearTimeout(timer);
-      timer = window.setTimeout(report, 150);
-    });
+      timer = window.setTimeout(report, 120);
+    };
+    const onScaleChange = () => {
+      watchScale();
+      report();
+    };
+    const watchScale = () => {
+      media?.removeEventListener('change', onScaleChange);
+      if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+      media = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+      media.addEventListener('change', onScaleChange);
+    };
+    report();
+    watchScale();
+    const observer = new ResizeObserver(schedule);
     observer.observe(element);
+    window.addEventListener('resize', schedule);
     return () => {
       window.clearTimeout(timer);
       observer.disconnect();
+      window.removeEventListener('resize', schedule);
+      media?.removeEventListener('change', onScaleChange);
     };
   }, [interactive, send]);
 

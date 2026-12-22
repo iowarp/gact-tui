@@ -11,15 +11,17 @@ export function browserPagesKey(endpoint: string, sessionId: string) {
 }
 
 /** A session's open browser pages (the agent's and the person's), for the rail and tabs. */
-export function useBrowserPages(sessionId: string) {
+export function useBrowserPages(sessionId: string, options?: { enabled?: boolean }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
   const streamHealthy = useLiveStreamHealthy();
+  const enabled = (options?.enabled ?? true) && Boolean(sessionId);
   return useQuery({
     queryKey: browserPagesKey(settings.endpoint, sessionId),
     queryFn: ({ signal }) => repository.browserPages(sessionId, signal),
-    enabled: Boolean(sessionId),
-    refetchInterval: streamHealthy ? false : 10_000,
+    enabled,
+    retry: options?.enabled !== undefined ? false : undefined,
+    refetchInterval: enabled && !streamHealthy ? 10_000 : false,
   });
 }
 

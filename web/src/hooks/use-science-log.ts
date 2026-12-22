@@ -1,4 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
+import type { StudyReportStatus } from '@clio/core/v3';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { useRepository } from '@/hooks/use-repository';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -21,6 +23,55 @@ export function useScienceLog(sessionId: string, enabled = true) {
     enabled: Boolean(sessionId) && enabled,
     queryFn: ({ signal }) => repository.scienceLog(sessionId, signal),
     retry: false,
+  });
+}
+
+/**
+ * Compile and version `studies/<study>/report.md` for a study session, refreshing
+ * the science log, workspace file content, and artifact comment target caches.
+ */
+export function useWriteStudyReport(
+  sessionId: string,
+  workspaceId?: string,
+  options?: { onSuccess?: (status: StudyReportStatus) => void },
+) {
+  const repository = useRepository();
+  const queryClient = useQueryClient();
+  const { settings } = useConnectionSettings();
+  return useMutation({
+    mutationFn: () => repository.writeStudyReport(sessionId),
+    onSuccess: (status) => {
+      void queryClient.invalidateQueries({
+        queryKey: scienceLogQueryKey(settings.endpoint, sessionId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.sessionArtifacts(settings.endpoint, sessionId),
+      });
+      if (workspaceId && status.path) {
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.workspaceFile(settings.endpoint, workspaceId, status.path),
+        });
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.workspaceFiles(settings.endpoint, workspaceId),
+        });
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.key(
+            'comment-threads',
+            settings.endpoint,
+            'target',
+            workspaceId,
+            status.path,
+          ),
+        });
+      }
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.key('comment-threads', settings.endpoint),
+      });
+      options?.onSuccess?.(status);
+    },
+    onError: (error: Error) => {
+      toast.error(error.message);
+    },
   });
 }
 

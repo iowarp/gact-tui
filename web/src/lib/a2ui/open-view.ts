@@ -79,6 +79,20 @@ export const useStudyViewFocus = create<{
   clear: () => set({ entry: undefined }),
 }));
 
+/** The study entry the Science log should select next (from a `science-entry:` link). */
+export const useScienceEntryFocus = create<{
+  entryId?: string;
+  studyId?: string;
+  nonce: number;
+  focus: (entryId: string, studyId?: string) => void;
+  clear: () => void;
+}>((set) => ({
+  nonce: 0,
+  focus: (entryId, studyId) =>
+    set((state) => ({ entryId, studyId, nonce: state.nonce + 1 })),
+  clear: () => set({ entryId: undefined, studyId: undefined }),
+}));
+
 /**
  * Applies to a mounted surface's data model each selection `openView` opens onto it,
  * as a selection state at its path (`source: 'openView'`).

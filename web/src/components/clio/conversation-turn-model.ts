@@ -342,10 +342,11 @@ function fallbackIterations(
       // A call whose outcome went unrecorded when its turn ended was cut off with
       // the turn: it reads as stopped, not as an unexplained unknown. A call joined
       // to its execution task carries that task's recorded state, which outlives the turn.
+      const turnFinished = Boolean(message.stop_reason || message.completed_at);
       const tool =
         recorded?.state === 'unknown' &&
         !recorded.execution_task &&
-        (message.stop_reason || message.completed_at)
+        turnFinished
           ? { ...recorded, state: 'cancelled' as const }
           : recorded;
       // An unresolved invocation contributes nothing here; the block stays in the
@@ -379,7 +380,7 @@ function fallbackIterations(
           standIns.add(parentId);
           const standIn = scriptStandIn(tools, parentId, tool);
           current.activity.push({ kind: 'tool', id: parentId, tool: standIn });
-          current.streaming ||= standIn.state === 'running';
+          current.streaming ||= !turnFinished && standIn.state === 'running';
         } else {
           joinText = followsText;
           joinThought = followsThought;
@@ -401,7 +402,7 @@ function fallbackIterations(
           callId: block.tool_id,
         });
       }
-      current.streaming ||= ['pending', 'running'].includes(tool.state);
+      current.streaming ||= !turnFinished && ['pending', 'running'].includes(tool.state);
       consumed.add(block.id);
       continue;
     }
@@ -417,7 +418,8 @@ function fallbackIterations(
       if (!alreadyInLane(current, 'task', task.id)) {
         current.activity.push({ kind: 'task', id: task.id, task });
       }
-      current.streaming ||= ['queued', 'running'].includes(task.state);
+      const turnFinished = Boolean(message.stop_reason || message.completed_at);
+      current.streaming ||= !turnFinished && ['queued', 'running'].includes(task.state);
       consumed.add(block.id);
       continue;
     }

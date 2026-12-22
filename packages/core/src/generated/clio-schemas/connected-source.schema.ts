@@ -38,6 +38,7 @@ export const connectedSourceGeneratedSchema: z.ZodType<ConnectedSource> = z
               'memory',
               'environment',
               'external_cli',
+              'remote_broker',
               'policy_blocked',
             ]),
             detail: z.string().default(''),

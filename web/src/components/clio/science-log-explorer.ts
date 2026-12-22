@@ -11,7 +11,6 @@ import {
   type LineageRow,
 } from './science-log-model';
 
-export type ScienceViewMode = 'findings' | 'explore' | 'lineage';
 
 export type ScienceGroupBy = 'hypothesis' | 'experiment' | 'agent' | 'status' | 'timeline';
 

@@ -54,7 +54,17 @@ export interface ResourceActions {
   exportSession: (
     sessionId: string,
     mode: import('@clio/core/v3').SessionExportMode,
-  ) => Promise<{ download_path: string; filename: string }>;
+    options?: import('@clio/core/v3').SessionExportOptions,
+  ) => Promise<{
+    download_path: string;
+    filename: string;
+    document_omissions?: import('@clio/core/v3').SessionDocumentOmissionsSummary;
+  }>;
+  previewSessionDocumentOmissions?: (
+    sessionId: string,
+    mode: import('@clio/core/v3').SessionExportMode,
+    signal?: AbortSignal,
+  ) => Promise<import('@clio/core/v3').SessionDocumentOmissionsSummary>;
   importSession: (value: unknown) => Promise<void>;
 }
 

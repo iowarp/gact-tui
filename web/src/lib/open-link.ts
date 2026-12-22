@@ -33,6 +33,7 @@ interface ConversationEntry {
   repository: BrowserOpener;
   sessionId: string;
   tabs: boolean;
+  localAgent: boolean;
 }
 
 /** Where links open now: a conversation's Browser, and the view that shows its pages. */
@@ -41,6 +42,8 @@ export interface LinkBrowserHost {
   sessionId: string;
   /** The view keeps pages as tabs, so a new-tab click opens one behind the shown page. */
   tabs: boolean;
+  /** True when the agent service runs directly on this computer (no remote SSH tunnel). */
+  localAgent: boolean;
   /**
    * The view over the conversation that shows the page (Settings' Browser sheet);
    * absent when the conversation's own view shows it.
@@ -64,6 +67,7 @@ function resolve(): LinkBrowserHost | undefined {
     repository: conversation.repository,
     sessionId: conversation.sessionId,
     tabs: conversation.tabs,
+    localAgent: conversation.localAgent,
     ...(view && { view }),
   };
 }
@@ -91,18 +95,18 @@ export function activeLinkBrowserHost(): LinkBrowserHost | undefined {
 export function useLinkBrowserHost(
   repository: BrowserOpener,
   sessionId: string | undefined,
-  { tabs }: { tabs: boolean },
+  { tabs, localAgent = false }: { tabs: boolean; localAgent?: boolean },
 ): void {
   useEffect(() => {
     if (!sessionId) return;
     const id = Symbol('link-browser-host');
-    conversations = [...conversations, { id, repository, sessionId, tabs }];
+    conversations = [...conversations, { id, repository, sessionId, tabs, localAgent }];
     changed();
     return () => {
       conversations = conversations.filter((entry) => entry.id !== id);
       changed();
     };
-  }, [repository, sessionId, tabs]);
+  }, [localAgent, repository, sessionId, tabs]);
 }
 
 /**
@@ -161,6 +165,8 @@ export interface OpenLinkOptions {
   newTab?: boolean;
   /** Open explicitly in the person's own system browser (e.g. Shift-click on sign-in). */
   external?: boolean;
+  /** Override whether the agent runs directly on this computer for loopback external opens. */
+  localAgent?: boolean;
   /** Reports a failed open outside CLIO; defaults to a toast. */
   onOpenError?: (error: unknown) => void;
   /**
@@ -212,11 +218,12 @@ export function consumeShiftExternalLink(): boolean {
 export function openLink(url: string, options: OpenLinkOptions = {}): LinkDestination {
   const host = activeLinkBrowserHost();
   const loopback = isA2uiLoopbackLink(url);
+  const canOpenLoopbackOutside = Boolean(options.localAgent ?? host?.localAgent);
   const openOutside = () =>
     openExternalUrl(url).then(options.onOpened, (error: unknown) =>
       reportOpenError(error, options.onOpenError),
     );
-  if (options.external && !loopback) {
+  if (options.external && (!loopback || canOpenLoopbackOutside)) {
     void openOutside();
     return 'outside';
   }

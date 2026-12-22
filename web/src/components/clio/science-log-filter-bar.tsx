@@ -1,12 +1,20 @@
-import type { ScienceStudy, ScienceView } from '@clio/core/v3';
+import type { ScienceStudy, ScienceView, StudyReportStatus } from '@clio/core/v3';
 import {
+  AlertTriangleIcon,
+  CheckIcon,
+  CircleDotIcon,
+  EyeIcon,
+  FileTextIcon,
   FilterIcon,
-  GitBranchIcon,
   LayersIcon,
   LayoutDashboardIcon,
+  LoaderCircleIcon,
+  LoaderIcon,
   SearchIcon,
-  SparklesIcon,
+  ShieldCheckIcon,
+  WorkflowIcon,
 } from 'lucide-react';
+import { RetryIcon } from '@/lib/icon-vocabulary';
 import { useMemo } from 'react';
 import { RemoveIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
@@ -16,43 +24,79 @@ import {
   entryHeadline,
   type ScienceFilters,
   type StudyIndex,
-  type StudyStats,
 } from './science-log-explorer';
+import type { StudyHeaderFacts } from './science-study-view';
 import { ph, plural, t } from '@lingui/core/macro';
 
-export type ScienceLogMode = 'findings' | 'explore' | 'graph';
+export type ScienceLogMode = 'map' | 'findings' | 'checks' | 'explore';
 
 export interface StudyHeaderProps {
   name: string;
   mode: ScienceLogMode;
   onModeChange: (mode: ScienceLogMode) => void;
-  stats: StudyStats;
-  staleExperiments: number;
+  facts: StudyHeaderFacts;
   views: readonly ScienceView[];
   onOpenView: (view: ScienceView) => void;
+  /** Compiled report status from `GET /v1/sessions/{sid}/science-log`. */
+  report?: StudyReportStatus | null;
+  /** Open the compiled report file in the workbench viewer. */
+  onOpenReport?: (path: string) => void;
+  /** Start the report writer; absent where a report cannot be written. */
+  onWriteReport?: () => void;
+  writingReport?: boolean;
 }
 
+/** The question, one line of where the study stands, the modes, and Write/Open report. */
 export function StudyHeader({
   name,
   mode,
   onModeChange,
-  stats,
-  staleExperiments,
+  facts,
   views,
   onOpenView,
+  report,
+  onOpenReport,
+  onWriteReport,
+  writingReport,
 }: StudyHeaderProps) {
-  const modeTabs: readonly { value: ScienceLogMode; label: string; icon: typeof SparklesIcon }[] = [
-    { value: 'findings', label: t`Findings`, icon: SparklesIcon },
+  const reportBusy = Boolean(writingReport || report?.writing);
+  const modeTabs: readonly { value: ScienceLogMode; label: string; icon: typeof EyeIcon }[] = [
+    { value: 'map', label: t`Map`, icon: WorkflowIcon },
+    { value: 'findings', label: t`Findings`, icon: EyeIcon },
+    { value: 'checks', label: t`Checks`, icon: ShieldCheckIcon },
     { value: 'explore', label: t`Explore`, icon: LayersIcon },
-    { value: 'graph', label: t`Lineage`, icon: GitBranchIcon },
   ];
+  const status =
+    facts.status === 'concluded'
+      ? { label: t`Concluded`, icon: CheckIcon, tone: 'text-primary' }
+      : facts.status === 'needs_you'
+        ? { label: t`Needs you`, icon: CircleDotIcon, tone: 'text-warning' }
+        : { label: t`In progress`, icon: LoaderIcon, tone: 'text-muted-foreground' };
+  const StatusIcon = status.icon;
   return (
-    <div className="shrink-0 border-b border-border/70 bg-muted/15 px-4 py-2.5">
+    <div className="shrink-0 border-b border-border/70 bg-muted/15 px-4 py-2.5" data-slot="study-header">
       <div className="min-w-0">
         <p className="text-xs font-medium text-muted-foreground">{t`Research question`}</p>
-        <h2 className="mt-0.5 text-sm leading-snug font-semibold break-words text-foreground">
+        <h2 className="mt-0.5 font-voice text-lg leading-snug font-semibold break-words text-foreground">
           {name}
         </h2>
+      </div>
+      <div
+        className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground tabular-nums"
+        data-study-facts
+      >
+        <span className="inline-flex items-center gap-1.5 font-medium text-foreground" data-study-status={facts.status}>
+          <StatusIcon aria-hidden="true" className={cn('size-4', status.tone)} />
+          {status.label}
+        </span>
+        <span>{t`${ph({ met: facts.targetsMet })} of ${ph({ targets: facts.targets })} targets met`}</span>
+        <span>
+          {t`${ph({ passed: facts.evidencePassed })} of ${ph({ evidence: facts.evidence })} evidence checks passed`}
+        </span>
+        <span>{t`${ph({ count: facts.notChecked })} not checked`}</span>
+        <span>
+          {plural(facts.openConflicts, { one: '# open conflict', other: '# open conflicts' })}
+        </span>
       </div>
       {views.length > 0 ? (
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -63,87 +107,92 @@ export function StudyHeader({
               onClick={() => onOpenView(view)}
               type="button"
             >
-              <LayoutDashboardIcon
-                aria-hidden="true"
-                className="size-3.5 text-muted-foreground"
-              />
+              <LayoutDashboardIcon aria-hidden="true" className="size-3.5 text-muted-foreground" />
               <span className="max-w-[16rem] truncate">{view.title || t`Study view`}</span>
             </button>
           ))}
         </div>
       ) : null}
-
-      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums">
-        <span>
-          {plural(stats.hypotheses, { one: '# hypothesis', other: '# hypotheses' })}
-          {stats.hypotheses > 0 ? (
-            <>
-              {' '}
-              (
-              {[
-                stats.supported > 0
-                  ? t`${ph({ count: stats.supported })} supported`
-                  : null,
-                stats.refuted > 0
-                  ? t`${ph({ count: stats.refuted })} refuted`
-                  : null,
-                stats.open > 0
-                  ? t`${ph({ count: stats.open })} open`
-                  : null,
-              ]
-                .filter(Boolean)
-                .join(', ')}
-              )
-            </>
-          ) : null}
-        </span>
-        <span>
-          {plural(stats.experiments, { one: '# experiment', other: '# experiments' })}
-          {staleExperiments > 0 ? (
-            <span className="ml-1 text-warning">
-              ({t`${ph({ count: staleExperiments })} with no active run`})
-            </span>
-          ) : null}
-        </span>
-        <span>
-          {plural(stats.observations, { one: '# observation', other: '# observations' })}
-        </span>
-        <span>{plural(stats.agents, { one: '# agent', other: '# agents' })}</span>
-        {stats.conclusions > 0 ? (
-          <span className="font-medium text-foreground">
-            {plural(stats.conclusions, { one: '# conclusion', other: '# conclusions' })}
-          </span>
-        ) : null}
-      </div>
-
-      <div
-        aria-label={t`Science log views`}
-        className="mt-2 inline-flex items-center gap-0.5 rounded-md border border-border bg-background/60 p-0.5"
-        role="tablist"
-      >
-        {modeTabs.map((tab) => {
-          const Icon = tab.icon;
-          const active = mode === tab.value;
-          return (
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+        <div
+          aria-label={t`Science log views`}
+          className="inline-flex items-center gap-0.5 rounded-md border border-border bg-background/60 p-0.5"
+          role="tablist"
+        >
+          {modeTabs.map((tab) => {
+            const Icon = tab.icon;
+            const active = mode === tab.value;
+            return (
+              <button
+                aria-selected={active}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium transition-colors',
+                  active
+                    ? 'bg-accent text-accent-foreground shadow-xs'
+                    : 'text-muted-foreground hover:bg-hover hover:text-foreground',
+                )}
+                data-science-mode={tab.value}
+                key={tab.value}
+                onClick={() => onModeChange(tab.value)}
+                role="tab"
+                type="button"
+              >
+                <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        {report?.exists && onOpenReport ? (
+          <div className="flex flex-wrap items-center gap-1.5" data-slot="study-report-actions">
             <button
-              aria-selected={active}
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium transition-colors',
-                active
-                  ? 'bg-accent text-accent-foreground shadow-xs'
-                  : 'text-muted-foreground hover:bg-hover hover:text-foreground',
-              )}
-              data-science-mode={tab.value}
-              key={tab.value}
-              onClick={() => onModeChange(tab.value)}
-              role="tab"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-hover"
+              data-slot="open-report"
+              onClick={() => onOpenReport(report.path)}
               type="button"
             >
-              <Icon aria-hidden="true" className="size-3.5 shrink-0" />
-              <span>{tab.label}</span>
+              <FileTextIcon aria-hidden="true" className="size-4" />
+              {t`Open report`}
+              {report.out_of_date ? (
+                <AlertTriangleIcon
+                  aria-label={t`Report is out of date`}
+                  className="size-3.5 text-warning"
+                />
+              ) : null}
             </button>
-          );
-        })}
+            {report.out_of_date && onWriteReport ? (
+              <button
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
+                data-slot="rewrite-report"
+                disabled={reportBusy}
+                onClick={onWriteReport}
+                type="button"
+              >
+                {reportBusy ? (
+                  <LoaderCircleIcon aria-hidden="true" className="size-3.5 animate-spin" />
+                ) : (
+                  <RetryIcon aria-hidden="true" className="size-3.5" />
+                )}
+                {reportBusy ? t`Writing report…` : t`Write again`}
+              </button>
+            ) : null}
+          </div>
+        ) : onWriteReport ? (
+          <button
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-60"
+            data-slot="write-report"
+            disabled={reportBusy}
+            onClick={onWriteReport}
+            type="button"
+          >
+            {reportBusy ? (
+              <LoaderCircleIcon aria-hidden="true" className="size-4 animate-spin" />
+            ) : (
+              <FileTextIcon aria-hidden="true" className="size-4" />
+            )}
+            {reportBusy ? t`Writing report…` : t`Write report`}
+          </button>
+        ) : null}
       </div>
     </div>
   );
