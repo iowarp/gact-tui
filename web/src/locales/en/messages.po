@@ -355,7 +355,6 @@ msgstr "{0, plural, one {# element} other {# elements}}"
 msgid "{0, plural, one {# ended sharing record} other {# ended sharing records}}"
 msgstr "{0, plural, one {# ended sharing record} other {# ended sharing records}}"
 
-#. placeholder {0}: activeThreadIds.size
 #. placeholder {0}: filteredEntries.length
 #. placeholder {0}: group.entries.length
 #: src/components/clio/science-log-explore.tsx
@@ -2881,13 +2880,6 @@ msgstr "{entries, plural, one {Indexing folder… # entry} other {Indexing folde
 #: src/lib/extension-library-entries.ts
 msgid "{errors, plural, one {# problem} other {# problems}}"
 msgstr "{errors, plural, one {# problem} other {# problems}}"
-
-#: src/components/clio/science-log-views.tsx
-msgid "{expCount, plural, one {# experiment} other {# experiments}}"
-msgstr "{expCount, plural, one {# experiment} other {# experiments}}"
-#: src/lib/auth-grants.ts
-msgid "{expiry} (up to {cap} active)"
-msgstr "{expiry} (up to {cap} active)"
 
 #: src/lib/agent-needs.ts
 msgid "{failed, plural, one {# could not be enabled} other {# could not be enabled}}"
@@ -8340,10 +8332,6 @@ msgstr "Also removed on arrival: {summary}"
 #: src/components/clio/runtime-package-row.tsx
 msgid "Also requested by"
 msgstr "Also requested by"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Also revoke the upstream token with the provider"
-msgstr "Also revoke the upstream token with the provider"
 
 #: src/components/clio/science-how-we-know.tsx
 msgid "Also tested this result"
@@ -26578,12 +26566,11 @@ msgstr "Maximize"
 msgid "Maximize canvas"
 msgstr "Maximize canvas"
 
-#: src/components/clio/auth-delegations-panel.tsx
 #: src/lib/session-export/archive-workbench.tsx
 msgid "Maximize workbench (100%)"
 msgstr "Maximize workbench (100%)"
 
-#: src/components/clio/auth-grants-panel.tsx
+#: src/components/clio/auth-delegations-panel.tsx
 msgid "Maximum duration allowed by policy: {duration}"
 msgstr "Maximum duration allowed by policy: {duration}"
 
@@ -28544,14 +28531,6 @@ msgstr "No account providers are available on this service."
 msgid "No account-limit reading available"
 msgstr "No account-limit reading available"
 
-#: src/components/clio/science-log-filter-bar.tsx
-#: src/components/clio/science-log-model.ts
-msgid "No active run"
-msgstr "No active run"
-#: src/components/clio/auth-grants-panel.tsx
-msgid "No active remote access grants."
-msgstr "No active remote access grants."
-
 #: src/components/clio/observability-dock-shell.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "No active work"
@@ -28778,13 +28757,6 @@ msgstr "No compute sites connected yet"
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "No computer matches"
 msgstr "No computer matches"
-
-#: src/components/clio/science-findings.tsx
-msgid "No conclusion yet."
-msgstr "No conclusion yet."
-#: src/lib/auth-grants.ts
-msgid "No connected remote sites needed notification."
-msgstr "No connected remote sites needed notification."
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "No connected sources."
@@ -43735,6 +43707,7 @@ msgstr "source"
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/permission-operation-details.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
+#: src/components/clio/resource-viewers.tsx
 #: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-plugins.tsx
 #: src/components/clio/settings-prompts.tsx
@@ -43743,6 +43716,7 @@ msgstr "source"
 #: src/components/clio/source-files-browser.tsx
 #: src/components/clio/source-form-parts.tsx
 #: src/components/clio/tool-result-primitives.tsx
+#: src/components/clio/workspace-file-view.tsx
 #: src/lib/composer-reference-domain.ts
 msgid "Source"
 msgstr "Source"
@@ -45638,6 +45612,7 @@ msgstr "Taking back"
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Taking back…"
 msgstr "Taking back…"
+
 #: src/components/clio/science-log-filter-bar.tsx
 msgid "Tall"
 msgstr "Tall"
@@ -48683,13 +48658,14 @@ msgstr "This app's release {tag} is not published, so the runtime cannot be rest
 msgid "This archive is read-only. Open a live session to ask the agent."
 msgstr "This archive is read-only. Open a live session to ask the agent."
 
+#: src/lib/session-export/archive-workbench.tsx
+msgid "This artifact has no embedded byte preview in the standalone HTML."
+msgstr "This artifact has no embedded byte preview in the standalone HTML."
+
 #: src/lib/auth-delegations.ts
 #: src/lib/credential-location.ts
 msgid "This belongs to one server or app and stays on this computer."
 msgstr "This belongs to one server or app and stays on this computer."
-#: src/lib/session-export/archive-workbench.tsx
-msgid "This artifact has no embedded byte preview in the standalone HTML."
-msgstr "This artifact has no embedded byte preview in the standalone HTML."
 
 #: src/components/clio/cad-file-view.tsx
 msgid "This browser can't draw 3D graphics, so the model can't be shown here."

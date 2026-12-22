@@ -356,7 +356,6 @@ msgstr "{0, plural, one {#個の要素} other {#個の要素}}"
 msgid "{0, plural, one {# ended sharing record} other {# ended sharing records}}"
 msgstr "{0, plural, one {終了した共有記録 # 件} other {終了した共有記録 # 件}}"
 
-#. placeholder {0}: activeThreadIds.size
 #. placeholder {0}: filteredEntries.length
 #. placeholder {0}: group.entries.length
 #: src/components/clio/science-log-explore.tsx
@@ -2882,13 +2881,6 @@ msgstr "{entries, plural, one {フォルダーをインデックス中… #件} 
 #: src/lib/extension-library-entries.ts
 msgid "{errors, plural, one {# problem} other {# problems}}"
 msgstr "{errors, plural, one {#件の問題} other {#件の問題}}"
-
-#: src/components/clio/science-log-views.tsx
-msgid "{expCount, plural, one {# experiment} other {# experiments}}"
-msgstr "{expCount, plural, one {# 件の実験} other {# 件の実験}}"
-#: src/lib/auth-grants.ts
-msgid "{expiry} (up to {cap} active)"
-msgstr "{expiry}（アクティブ実行は最大 {cap}）"
 
 #: src/lib/agent-needs.ts
 msgid "{failed, plural, one {# could not be enabled} other {# could not be enabled}}"
@@ -8341,10 +8333,6 @@ msgstr "受信時にも削除: {summary}"
 #: src/components/clio/runtime-package-row.tsx
 msgid "Also requested by"
 msgstr "ほかのリクエスト元"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Also revoke the upstream token with the provider"
-msgstr "プロバイダー側の元トークンも取り消す"
 
 #: src/components/clio/science-how-we-know.tsx
 msgid "Also tested this result"
@@ -26579,12 +26567,11 @@ msgstr "最大化"
 msgid "Maximize canvas"
 msgstr "キャンバスを最大化"
 
-#: src/components/clio/auth-delegations-panel.tsx
 #: src/lib/session-export/archive-workbench.tsx
 msgid "Maximize workbench (100%)"
 msgstr "ワークベンチを最大化 (100%)"
 
-#: src/components/clio/auth-grants-panel.tsx
+#: src/components/clio/auth-delegations-panel.tsx
 msgid "Maximum duration allowed by policy: {duration}"
 msgstr "ポリシーで許可される最長期間: {duration}"
 
@@ -28545,14 +28532,6 @@ msgstr "このサービスで利用できるアカウントプロバイダーは
 msgid "No account-limit reading available"
 msgstr "アカウント上限の読み取り値がありません"
 
-#: src/components/clio/science-log-filter-bar.tsx
-#: src/components/clio/science-log-model.ts
-msgid "No active run"
-msgstr "実行中のジョブなし"
-#: src/components/clio/auth-grants-panel.tsx
-msgid "No active remote access grants."
-msgstr "有効なリモートアクセス許可はありません。"
-
 #: src/components/clio/observability-dock-shell.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "No active work"
@@ -28779,13 +28758,6 @@ msgstr "接続済みの計算地点はまだありません"
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "No computer matches"
 msgstr "一致するコンピューターはありません"
-
-#: src/components/clio/science-findings.tsx
-msgid "No conclusion yet."
-msgstr "まだ結論はありません。"
-#: src/lib/auth-grants.ts
-msgid "No connected remote sites needed notification."
-msgstr "通知が必要な接続済みリモートサイトはありませんでした。"
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "No connected sources."
@@ -43736,6 +43708,7 @@ msgstr "ソース"
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/permission-operation-details.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
+#: src/components/clio/resource-viewers.tsx
 #: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-plugins.tsx
 #: src/components/clio/settings-prompts.tsx
@@ -43744,6 +43717,7 @@ msgstr "ソース"
 #: src/components/clio/source-files-browser.tsx
 #: src/components/clio/source-form-parts.tsx
 #: src/components/clio/tool-result-primitives.tsx
+#: src/components/clio/workspace-file-view.tsx
 #: src/lib/composer-reference-domain.ts
 msgid "Source"
 msgstr "ソース"
@@ -45639,6 +45613,7 @@ msgstr "取り消し中"
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Taking back…"
 msgstr "取り消し中…"
+
 #: src/components/clio/science-log-filter-bar.tsx
 msgid "Tall"
 msgstr "広め"
@@ -48684,13 +48659,14 @@ msgstr "このアプリのリリース{tag}は公開されていないため、�
 msgid "This archive is read-only. Open a live session to ask the agent."
 msgstr "このアーカイブは読み取り専用です。エージェントに質問するにはライブセッションを開いてください。"
 
+#: src/lib/session-export/archive-workbench.tsx
+msgid "This artifact has no embedded byte preview in the standalone HTML."
+msgstr "この成果物にはスタンドアロン HTML 内の埋め込みプレビューがありません。"
+
 #: src/lib/auth-delegations.ts
 #: src/lib/credential-location.ts
 msgid "This belongs to one server or app and stays on this computer."
 msgstr "これは単一のサーバーまたはアプリに紐づいており、このコンピューターにとどまります。"
-#: src/lib/session-export/archive-workbench.tsx
-msgid "This artifact has no embedded byte preview in the standalone HTML."
-msgstr "この成果物にはスタンドアロン HTML 内の埋め込みプレビューがありません。"
 
 #: src/components/clio/cad-file-view.tsx
 msgid "This browser can't draw 3D graphics, so the model can't be shown here."

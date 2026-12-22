@@ -78,9 +78,9 @@ import { formatClockTime } from '@/lib/locale-format';
 import {
   EMBED_IFRAME_FILL_CLASS,
   EMBED_IFRAME_INLINE_CLASS,
-  WorkbenchEmbedHost,
   embedIframeStyle,
-} from './workbench-embed-host';
+} from './workbench-embed-style';
+import { WorkbenchEmbedHost } from './workbench-embed-host';
 
 export { MCP_APPS_PROTOCOL_VERSION } from './mcp-app-bridge';
 

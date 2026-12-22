@@ -355,7 +355,6 @@ msgstr ""
 msgid "{0, plural, one {# ended sharing record} other {# ended sharing records}}"
 msgstr ""
 
-#. placeholder {0}: activeThreadIds.size
 #. placeholder {0}: filteredEntries.length
 #. placeholder {0}: group.entries.length
 #: src/components/clio/science-log-explore.tsx
@@ -2880,12 +2879,6 @@ msgstr ""
 #: src/components/clio/settings-plugins.tsx
 #: src/lib/extension-library-entries.ts
 msgid "{errors, plural, one {# problem} other {# problems}}"
-msgstr ""
-
-#: src/components/clio/science-log-views.tsx
-msgid "{expCount, plural, one {# experiment} other {# experiments}}"
-#: src/lib/auth-grants.ts
-msgid "{expiry} (up to {cap} active)"
 msgstr ""
 
 #: src/lib/agent-needs.ts
@@ -8331,10 +8324,6 @@ msgstr ""
 
 #: src/components/clio/runtime-package-row.tsx
 msgid "Also requested by"
-msgstr ""
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Also revoke the upstream token with the provider"
 msgstr ""
 
 #: src/components/clio/science-how-we-know.tsx
@@ -26561,12 +26550,11 @@ msgstr ""
 msgid "Maximize canvas"
 msgstr ""
 
-#: src/components/clio/auth-delegations-panel.tsx
 #: src/lib/session-export/archive-workbench.tsx
 msgid "Maximize workbench (100%)"
 msgstr ""
 
-#: src/components/clio/auth-grants-panel.tsx
+#: src/components/clio/auth-delegations-panel.tsx
 msgid "Maximum duration allowed by policy: {duration}"
 msgstr ""
 
@@ -28527,13 +28515,6 @@ msgstr ""
 msgid "No account-limit reading available"
 msgstr ""
 
-#: src/components/clio/science-log-filter-bar.tsx
-#: src/components/clio/science-log-model.ts
-msgid "No active run"
-#: src/components/clio/auth-grants-panel.tsx
-msgid "No active remote access grants."
-msgstr ""
-
 #: src/components/clio/observability-dock-shell.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "No active work"
@@ -28759,12 +28740,6 @@ msgstr ""
 
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "No computer matches"
-msgstr ""
-
-#: src/components/clio/science-findings.tsx
-msgid "No conclusion yet."
-#: src/lib/auth-grants.ts
-msgid "No connected remote sites needed notification."
 msgstr ""
 
 #: src/components/clio/connected-source-picker.tsx
@@ -43716,6 +43691,7 @@ msgstr ""
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/permission-operation-details.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
+#: src/components/clio/resource-viewers.tsx
 #: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-plugins.tsx
 #: src/components/clio/settings-prompts.tsx
@@ -43724,6 +43700,7 @@ msgstr ""
 #: src/components/clio/source-files-browser.tsx
 #: src/components/clio/source-form-parts.tsx
 #: src/components/clio/tool-result-primitives.tsx
+#: src/components/clio/workspace-file-view.tsx
 #: src/lib/composer-reference-domain.ts
 msgid "Source"
 msgstr ""
@@ -45617,6 +45594,8 @@ msgstr ""
 
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Taking back…"
+msgstr ""
+
 #: src/components/clio/science-log-filter-bar.tsx
 msgid "Tall"
 msgstr ""
@@ -48662,11 +48641,13 @@ msgstr ""
 msgid "This archive is read-only. Open a live session to ask the agent."
 msgstr ""
 
+#: src/lib/session-export/archive-workbench.tsx
+msgid "This artifact has no embedded byte preview in the standalone HTML."
+msgstr ""
+
 #: src/lib/auth-delegations.ts
 #: src/lib/credential-location.ts
 msgid "This belongs to one server or app and stays on this computer."
-#: src/lib/session-export/archive-workbench.tsx
-msgid "This artifact has no embedded byte preview in the standalone HTML."
 msgstr ""
 
 #: src/components/clio/cad-file-view.tsx

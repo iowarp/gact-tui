@@ -356,7 +356,6 @@ msgstr "{0, plural, one {# στοιχείο} other {# στοιχεία}}"
 msgid "{0, plural, one {# ended sharing record} other {# ended sharing records}}"
 msgstr "{0, plural, one {# ληγμένη εγγραφή κοινής χρήσης} other {# ληγμένες εγγραφές κοινής χρήσης}}"
 
-#. placeholder {0}: activeThreadIds.size
 #. placeholder {0}: filteredEntries.length
 #. placeholder {0}: group.entries.length
 #: src/components/clio/science-log-explore.tsx
@@ -2882,13 +2881,6 @@ msgstr "{entries, plural, one {Ευρετηρίαση φακέλου… # κατ
 #: src/lib/extension-library-entries.ts
 msgid "{errors, plural, one {# problem} other {# problems}}"
 msgstr "{errors, plural, one {# πρόβλημα} other {# προβλήματα}}"
-
-#: src/components/clio/science-log-views.tsx
-msgid "{expCount, plural, one {# experiment} other {# experiments}}"
-msgstr "{expCount, plural, one {# πείραμα} other {# πειράματα}}"
-#: src/lib/auth-grants.ts
-msgid "{expiry} (up to {cap} active)"
-msgstr "{expiry} (έως {cap} ενεργού χρόνου)"
 
 #: src/lib/agent-needs.ts
 msgid "{failed, plural, one {# could not be enabled} other {# could not be enabled}}"
@@ -8341,10 +8333,6 @@ msgstr "Αφαιρέθηκαν επίσης κατά τη λήψη: {summary}"
 #: src/components/clio/runtime-package-row.tsx
 msgid "Also requested by"
 msgstr "Το ζήτησαν επίσης"
-
-#: src/components/clio/auth-grants-panel.tsx
-msgid "Also revoke the upstream token with the provider"
-msgstr "Ανάκληση και του αρχικού διακριτικού στον πάροχο"
 
 #: src/components/clio/science-how-we-know.tsx
 msgid "Also tested this result"
@@ -26579,12 +26567,11 @@ msgstr "Μεγιστοποίηση"
 msgid "Maximize canvas"
 msgstr "Μεγιστοποίηση καμβά"
 
-#: src/components/clio/auth-delegations-panel.tsx
 #: src/lib/session-export/archive-workbench.tsx
 msgid "Maximize workbench (100%)"
 msgstr "Μεγιστοποίηση πάγκου εργασίας (100%)"
 
-#: src/components/clio/auth-grants-panel.tsx
+#: src/components/clio/auth-delegations-panel.tsx
 msgid "Maximum duration allowed by policy: {duration}"
 msgstr "Μέγιστη διάρκεια που επιτρέπει η πολιτική: {duration}"
 
@@ -28545,14 +28532,6 @@ msgstr "Δεν υπάρχουν διαθέσιμοι πάροχοι λογαρι
 msgid "No account-limit reading available"
 msgstr "Δεν υπάρχει διαθέσιμη ανάγνωση ορίων λογαριασμού"
 
-#: src/components/clio/science-log-filter-bar.tsx
-#: src/components/clio/science-log-model.ts
-msgid "No active run"
-msgstr "Χωρίς ενεργή εκτέλεση"
-#: src/components/clio/auth-grants-panel.tsx
-msgid "No active remote access grants."
-msgstr "Δεν υπάρχουν ενεργές άδειες απομακρυσμένης πρόσβασης."
-
 #: src/components/clio/observability-dock-shell.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "No active work"
@@ -28779,13 +28758,6 @@ msgstr "Δεν έχουν συνδεθεί ακόμη τοποθεσίες υπ�
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "No computer matches"
 msgstr "Κανένας υπολογιστής δεν ταιριάζει"
-
-#: src/components/clio/science-findings.tsx
-msgid "No conclusion yet."
-msgstr "Δεν υπάρχει ακόμη συμπέρασμα."
-#: src/lib/auth-grants.ts
-msgid "No connected remote sites needed notification."
-msgstr "Δεν υπήρχαν συνδεδεμένοι απομακρυσμένοι ιστότοποι για ειδοποίηση."
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "No connected sources."
@@ -43736,6 +43708,7 @@ msgstr "πηγή"
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/permission-operation-details.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
+#: src/components/clio/resource-viewers.tsx
 #: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-plugins.tsx
 #: src/components/clio/settings-prompts.tsx
@@ -43744,6 +43717,7 @@ msgstr "πηγή"
 #: src/components/clio/source-files-browser.tsx
 #: src/components/clio/source-form-parts.tsx
 #: src/components/clio/tool-result-primitives.tsx
+#: src/components/clio/workspace-file-view.tsx
 #: src/lib/composer-reference-domain.ts
 msgid "Source"
 msgstr "Πηγή"
@@ -45639,6 +45613,7 @@ msgstr "Ανάκληση σε εξέλιξη"
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Taking back…"
 msgstr "Γίνεται ανάκληση…"
+
 #: src/components/clio/science-log-filter-bar.tsx
 msgid "Tall"
 msgstr "Ψηλό"
@@ -48684,13 +48659,14 @@ msgstr "Η έκδοση {tag} αυτής της εφαρμογής δεν έχε
 msgid "This archive is read-only. Open a live session to ask the agent."
 msgstr "Αυτή η αρχειοθήκη είναι μόνο για ανάγνωση. Ανοίξτε μια ενεργή συνεδρία για να ρωτήσετε τον πράκτορα."
 
+#: src/lib/session-export/archive-workbench.tsx
+msgid "This artifact has no embedded byte preview in the standalone HTML."
+msgstr "Αυτό το τεχνούργημα δεν διαθέτει ενσωματωμένη προεπισκόπηση στο αυτόνομο HTML."
+
 #: src/lib/auth-delegations.ts
 #: src/lib/credential-location.ts
 msgid "This belongs to one server or app and stays on this computer."
 msgstr "Αυτό ανήκει σε έναν διακομιστή ή εφαρμογή και παραμένει σε αυτόν τον υπολογιστή."
-#: src/lib/session-export/archive-workbench.tsx
-msgid "This artifact has no embedded byte preview in the standalone HTML."
-msgstr "Αυτό το τεχνούργημα δεν διαθέτει ενσωματωμένη προεπισκόπηση στο αυτόνομο HTML."
 
 #: src/components/clio/cad-file-view.tsx
 msgid "This browser can't draw 3D graphics, so the model can't be shown here."

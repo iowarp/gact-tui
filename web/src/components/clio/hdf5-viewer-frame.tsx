@@ -32,11 +32,8 @@ import { NamedTooltip } from './primitives/icon-button';
 import { useFrameModes } from './primitives/frame-modes';
 import { ResourceLoading } from './resource-states';
 import { ToolbarAction, ViewerToolbarContent } from './viewer-toolbar';
-import {
-  EMBED_IFRAME_FILL_CLASS,
-  WorkbenchEmbedHost,
-  embedIframeStyle,
-} from './workbench-embed-host';
+import { EMBED_IFRAME_FILL_CLASS, embedIframeStyle } from './workbench-embed-style';
+import { WorkbenchEmbedHost } from './workbench-embed-host';
 import { ph, t } from '@lingui/core/macro';
 
 /** Most files whose last selection is remembered. */

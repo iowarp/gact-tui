@@ -1,13 +1,7 @@
-import {
-  useEffect,
-  useRef,
-  type CSSProperties,
-  type ReactNode,
-} from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { useThemeKey } from '@/theme/runtime';
-
-export type EmbedThemeMode = 'light' | 'dark';
+import type { EmbedThemeMode } from './workbench-embed-style';
 
 export interface EmbedThemeState {
   theme: EmbedThemeMode;
@@ -18,20 +12,6 @@ export interface EmbedSizeMetrics {
   width: number;
   height: number;
   scale: number;
-}
-
-/** Shared iframe classes so embedded viewers fill the workbench host instead of a fixed box. */
-export const EMBED_IFRAME_FILL_CLASS = 'absolute inset-0 block h-full w-full border-0 bg-background';
-export const EMBED_IFRAME_INLINE_CLASS = 'block w-full border-0 bg-background';
-
-export function embedIframeStyle(
-  theme: EmbedThemeMode,
-  fill: boolean,
-  height?: number,
-): CSSProperties {
-  return fill
-    ? { colorScheme: theme }
-    : { colorScheme: theme, ...(height !== undefined ? { height } : {}) };
 }
 
 function resolveThemeMode(themeKey: string): EmbedThemeMode {
