@@ -40,12 +40,13 @@ function normalizeComparableUrl(raw: string): string {
 
 function pageMatchesRequestedUrl(
   sessionId: string,
-  page: { id: string; url?: string; closed?: boolean },
+  page: { id: string; url?: string; launch_url?: string; closed?: boolean },
   targetNorm: string,
   targetOrigin: string | null,
 ): boolean {
   if (page.closed) return false;
   if (requestedUrlByPage.get(pageKey(sessionId, page.id)) === targetNorm) return true;
+  if (page.launch_url && normalizeComparableUrl(page.launch_url) === targetNorm) return true;
   if (!page.url) return false;
   if (normalizeComparableUrl(page.url) === targetNorm) return true;
   if (!targetOrigin) return false;
@@ -68,7 +69,7 @@ function announceOpening(detail: OpeningBrowserPageDetail): void {
   );
 }
 
-function revealPage(detail: OpenBrowserPageDetail): void {
+export function revealBrowserPage(detail: OpenBrowserPageDetail): void {
   window.dispatchEvent(new CustomEvent<OpenBrowserPageDetail>(OPEN_BROWSER_PAGE_EVENT, { detail }));
 }
 
@@ -84,7 +85,15 @@ export async function openUrlInSharedBrowser(
   repository: BrowserUrlOpener,
   sessionId: string,
   url: string,
-  { view }: { view?: string } = {},
+  {
+    view,
+    label,
+    presentation,
+  }: {
+    view?: string;
+    label?: string;
+    presentation?: 'browser' | 'app';
+  } = {},
 ): Promise<void> {
   const targetNorm = normalizeComparableUrl(url);
   const flightKey = `${sessionId}\n${view ?? ''}\n${targetNorm}`;
@@ -108,10 +117,10 @@ export async function openUrlInSharedBrowser(
         );
         if (reusable) {
           requestedUrlByPage.set(pageKey(sessionId, reusable.id), targetNorm);
-          revealPage({
+          revealBrowserPage({
             pageId: reusable.id,
             sessionId,
-            label: reusable.title || reusable.host || url,
+            label: reusable.label || reusable.title || label || reusable.host || url,
             ...shownIn,
           });
           return;
@@ -124,7 +133,9 @@ export async function openUrlInSharedBrowser(
     announceOpening({ sessionId, url, status: 'opening', ...shownIn });
     let page: Awaited<ReturnType<typeof repository.openBrowserPage>>;
     try {
-      page = await untilBrowserReady(() => repository.openBrowserPage(sessionId, url));
+      page = await untilBrowserReady(() =>
+        repository.openBrowserPage(sessionId, url, undefined, { label, presentation }),
+      );
     } catch (error) {
       announceOpening({
         sessionId,
@@ -136,7 +147,12 @@ export async function openUrlInSharedBrowser(
       throw error;
     }
     requestedUrlByPage.set(pageKey(sessionId, page.id), targetNorm);
-    revealPage({ pageId: page.id, sessionId, label: page.title || page.host || url, ...shownIn });
+    revealBrowserPage({
+      pageId: page.id,
+      sessionId,
+      label: page.label || page.title || label || page.host || url,
+      ...shownIn,
+    });
   })();
 
   inFlightUrlOpens.set(flightKey, run);
@@ -171,7 +187,7 @@ export async function openFileInSharedBrowser(
     });
     throw error;
   }
-  revealPage({ pageId: page.id, sessionId, label: page.title || label });
+  revealBrowserPage({ pageId: page.id, sessionId, label: page.title || label });
 }
 
 /** Tries a failed open again, as it was first asked for. */

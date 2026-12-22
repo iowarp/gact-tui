@@ -329,6 +329,11 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
       revealWorkbench({ kind: 'runs', run: handle, sessionId }),
     [revealWorkbench],
   );
+  const openScienceEntry = useCallback(
+    (entryId: string, studyId?: string) =>
+      revealWorkbench({ kind: 'science-log', entryId, studyId }),
+    [revealWorkbench],
+  );
 
   const openParentSession = useCallback(
     (session: Session) => {
@@ -364,8 +369,15 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
       onOpenFileReference: openWorkspaceFile,
       onOpenFolder: openWorkspaceFolder,
       onOpenResource: openWorkspaceResource,
+      onOpenScienceEntry: openScienceEntry,
     }),
-    [openArtifact, openWorkspaceFile, openWorkspaceFolder, openWorkspaceResource],
+    [
+      openArtifact,
+      openScienceEntry,
+      openWorkspaceFile,
+      openWorkspaceFolder,
+      openWorkspaceResource,
+    ],
   );
 
   return {

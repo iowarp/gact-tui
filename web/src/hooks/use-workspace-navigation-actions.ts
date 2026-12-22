@@ -273,8 +273,15 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
         }
         await refreshNavigation();
       },
-      exportSession: async (targetSessionId, mode) =>
-        repository.prepareSessionArchive(targetSessionId, mode, await loadSessionReviewRenderer()),
+      exportSession: async (targetSessionId, mode, options) =>
+        repository.prepareSessionArchive(
+          targetSessionId,
+          mode,
+          await loadSessionReviewRenderer(),
+          options,
+        ),
+      previewSessionDocumentOmissions: (targetSessionId, mode, signal) =>
+        repository.previewSessionDocumentOmissions(targetSessionId, mode, signal),
       importSession: async (value) => {
         const imported = await repository.importSession(value);
         await refreshNavigation(imported.workspace_id);

@@ -1,9 +1,10 @@
-import type { BrowserLiveState } from '@clio/core/v3';
+import { isA2uiLoopbackLink, type BrowserLiveState } from '@clio/core/v3';
 import { useQueryClient } from '@tanstack/react-query';
 import { BanIcon, CheckIcon, CopyIcon } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionIsLocal } from '@/lib/connection';
 import { useActiveDeviceSignIn } from '@/lib/device-sign-in';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { BrowserCertificateNotice } from './browser-certificate-notice';
@@ -25,7 +26,7 @@ import {
   type BrowserLiveConnection,
   type MarksReport,
 } from './browser-live-socket';
-import { browserPagesKey } from './use-browser-pages';
+import { browserPagesKey, useBrowserPages } from './use-browser-pages';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 
@@ -58,7 +59,9 @@ function accentColor(): string {
  * The Browser surface: one page the person and the agent share, live, in the one frame row
  * (`BrowserFrame`). Back, forward, reload and the address act on the page; Reload's place
  * shows the load, and the row's facts say when the agent is acting, when this window only
- * views it and when Chromium's sandbox is off. Below the row, notices say when the
+ * views it and when Chromium's sandbox is off. A page the server presents as an app
+ * (content opened for the person) draws its label in place of the address; Show the
+ * address in its … menu asks the server for the full row. Below the row, notices say when the
  * page was refused a site (with a control to allow it for this conversation), and when it
  * shows a certificate warning (with a control to trust that certificate).
  */
@@ -153,9 +156,25 @@ export function BrowserSurface({
     }
   };
 
+  // The server switches the page and every viewer's state follows; nothing is drawn ahead.
+  const showAddress = () =>
+    void repository.showBrowserAddress(sessionId, pageId).catch((reason: unknown) => {
+      setNotice(reason instanceof Error ? reason.message : String(reason));
+    });
+
+  // Until the live view's first state, the page list says how the page is drawn, so an
+  // app's tab does not open on an empty address row.
+  const listed = useBrowserPages(sessionId).data?.find((entry) => entry.id === pageId);
+  const presentation = state?.presentation ?? listed?.presentation ?? 'browser';
+  const currentUrl = state?.url ?? listed?.url ?? '';
+  const shareUrl = state?.launch_url || listed?.launch_url || currentUrl;
+  const canOpenExternal =
+    Boolean(shareUrl) &&
+    !shareUrl.toLowerCase().startsWith('file:') &&
+    (!isA2uiLoopbackLink(shareUrl) || connectionIsLocal(settings));
   const blocked = state?.navigation_blocked ?? null;
   const blockedHost = blocked?.host ?? '';
-  const page = { id: pageId, url: state?.url ?? '', title: state?.title || label };
+  const page = { id: pageId, url: currentUrl, title: state?.title || label };
   return (
     <BrowserPageComments
       interactive={interactive}
@@ -165,6 +184,7 @@ export function BrowserSurface({
       send={send}
     >
       <BrowserFrame
+        canOpenExternal={canOpenExternal}
         comments={<BrowserCommentsIcon interactive={interactive} />}
         editable={interactive}
         facts={
@@ -180,8 +200,14 @@ export function BrowserSurface({
             ) : null}
           </>
         }
-        label={label}
+        label={
+          presentation === 'app'
+            ? state?.label || state?.title || listed?.label || listed?.title || label
+            : label
+        }
         loading={Boolean(state?.loading)}
+        onShowAddress={interactive ? showAddress : undefined}
+        presentation={presentation}
         navigation={
           interactive
             ? {
@@ -196,8 +222,9 @@ export function BrowserSurface({
         }
         onGo={(url) => send({ type: 'navigate', action: 'goto', url })}
         screenshot={() => frame}
+        shareUrl={shareUrl}
         title={state?.title || label}
-        url={state?.url ?? ''}
+        url={currentUrl}
       >
         {deviceSignIn ? (
           <div

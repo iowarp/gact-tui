@@ -83,6 +83,9 @@ export default defineConfig({
                   transcriptSpecReview: fileURLToPath(
                     new URL('./tests/review/transcript-spec.html', import.meta.url),
                   ),
+                  toolOperationsReview: fileURLToPath(
+                    new URL('./tests/review/tool-operations.html', import.meta.url),
+                  ),
                 }
               : {}),
           },

@@ -2,17 +2,19 @@ import type { PendingInteraction, Message as DomainMessage } from '@clio/core/v3
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { BookmarkIcon, CircleSlashIcon, GlobeIcon, MapIcon } from 'lucide-react';
 import { m } from 'motion/react';
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useMemo } from 'react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { formatClockTime, formatDateTime } from '@/lib/locale-format';
 import { queryKeys } from '@/lib/query-keys';
+import { collectMessageBrowserTabs } from '@/lib/reply-browser-tabs';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { Message, MessageContent } from '@/components/ai-elements/message';
 import { answerRevisions } from './answer-revisions';
 import { MessageBlockSequence, ReplyErrorLine } from './conversation-message-blocks';
 import { ReplyFooter } from './reply-footer';
+import { useBrowserPages } from './use-browser-pages';
 import {
   mergeGroundedSources,
   trailingGroundedSources,
@@ -274,6 +276,21 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
       footerArtifacts.push(artifact);
     }
   }
+  const rawBrowserTabs = useMemo(
+    () =>
+      message.role === 'assistant' ? collectMessageBrowserTabs(message, entities.tools) : [],
+    [entities.tools, message],
+  );
+  const { data: liveBrowserPages } = useBrowserPages(message.session_id, {
+    enabled: rawBrowserTabs.length > 0,
+  });
+  const footerBrowserTabs = useMemo(
+    () =>
+      rawBrowserTabs.length > 0
+        ? collectMessageBrowserTabs(message, entities.tools, liveBrowserPages)
+        : rawBrowserTabs,
+    [entities.tools, liveBrowserPages, message, rawBrowserTabs],
+  );
   const footerSources =
     message.role === 'assistant'
       ? lastAnswerTextBlock
@@ -412,7 +429,8 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
             >
               <MessageContent
                 className={cn(
-                  message.role === 'assistant' && 'w-full gap-1',
+                  message.role === 'assistant' &&
+                    'w-full gap-1 [&>[data-slot=harness-injection]:first-child]:mt-1.5',
                   message.role === 'user' && 'max-w-full',
                 )}
               >
@@ -585,6 +603,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                               messageAttentionIndex={messageAttentionIndex}
                               messageSessionId={message.session_id}
                               mode={displayMode}
+                              opensReply={segmentIndex === 0}
                               onOpenSubagent={entities.onOpenSubagent}
                               onOpenArtifact={entities.onOpenArtifact}
                               onOpenFile={entities.onOpenFile}
@@ -620,7 +639,9 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                 {message.role === 'assistant' ? (
                   <ReplyFooter
                     artifacts={footerArtifacts}
+                    browserTabs={footerBrowserTabs}
                     onOpenArtifact={entities.onOpenArtifact}
+                    sessionId={message.session_id}
                     sources={footerSources}
                   />
                 ) : null}

@@ -8,9 +8,14 @@ import type { WorkbenchTab } from './workbench-shared';
  * App's view; while one is shown the sheet docks between the conversation's
  * header and its composer. Kept after the workbench unmounts.
  */
-export const useWorkbenchAppTabs = create<{ open: boolean; shown: boolean }>(() => ({
+export const useWorkbenchAppTabs = create<{
+  open: boolean;
+  shown: boolean;
+  wideShown: boolean;
+}>(() => ({
   open: false,
   shown: false,
+  wideShown: false,
 }));
 
 /** The workbench publishes its App tabs. */
@@ -20,9 +25,11 @@ export function usePublishWorkbenchAppTabs(
 ): void {
   const open = tabs.some((tab) => tab.kind === 'mcp-app');
   const shown = activeTab?.kind === 'mcp-app';
+  const wideShown =
+    shown || activeTab?.kind === 'browser' || activeTab?.kind === 'browser-opening';
   useEffect(() => {
-    useWorkbenchAppTabs.setState({ open, shown });
-  }, [open, shown]);
+    useWorkbenchAppTabs.setState({ open, shown, wideShown });
+  }, [open, shown, wideShown]);
 }
 
 function measure(): CSSProperties | undefined {

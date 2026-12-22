@@ -16,8 +16,9 @@ import { AddIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
 import { tourAnchor } from '@/lib/school/anchors';
 import { ConnectorLogo } from './connector-need-rows';
-import { MetaLine } from './extension-parts';
+import { ExtensionRow, MetaLine } from './extension-parts';
 import { IconButton } from './primitives/icon-button';
+import { ItemList } from './primitives/item-row';
 import { RingSpinner } from './primitives/ring-spinner';
 import { StatusIndicator } from './primitives/status-indicator';
 import { ph, t } from '@lingui/core/macro';
@@ -35,6 +36,7 @@ export function DiscoverCatalog({
   entries,
   label,
   showAll = false,
+  compact = false,
   supported,
   shippedMarketplace,
   isOpen,
@@ -45,6 +47,8 @@ export function DiscoverCatalog({
   label: string;
   /** Every card of every group (a search is on): no "Show all". */
   showAll?: boolean;
+  /** Compact names-only rail while a detail pane is open beside the list. */
+  compact?: boolean;
   supported: boolean | undefined;
   /** The shipped marketplace's name: its plugins read as the product's catalog. */
   shippedMarketplace?: string;
@@ -63,8 +67,10 @@ export function DiscoverCatalog({
       {groupCatalogEntries(entries).map((group) => {
         const long = !showAll && group.entries.length > DISCOVER_FIRST;
         const open = !long || expanded.has(group.key);
+        const visible = open ? group.entries : group.entries.slice(0, DISCOVER_FIRST);
         return (
           <DiscoverGroup
+            compact={compact}
             count={group.entries.length}
             groupKey={group.key}
             key={group.key}
@@ -73,17 +79,30 @@ export function DiscoverCatalog({
             onToggle={() => toggle(group.key)}
             open={open}
           >
-            {(open ? group.entries : group.entries.slice(0, DISCOVER_FIRST)).map((entry) => (
-              <li className="min-w-0" key={entry.key}>
-                <DiscoverCard
-                  entry={entry}
-                  onOpen={() => onOpen(entry.connector)}
-                  selected={isOpen(entry.connector)}
-                  shippedMarketplace={shippedMarketplace}
-                  supported={supported}
-                />
-              </li>
-            ))}
+            {compact
+              ? visible.map((entry) => (
+                  <ExtensionRow
+                    compact
+                    icon={
+                      <ConnectorLogo className="size-4 text-[8px]" connector={entry.connector} />
+                    }
+                    key={entry.key}
+                    name={entry.title}
+                    onExplore={() => onOpen(entry.connector)}
+                    selected={isOpen(entry.connector)}
+                  />
+                ))
+              : visible.map((entry) => (
+                  <li className="min-w-0" key={entry.key}>
+                    <DiscoverCard
+                      entry={entry}
+                      onOpen={() => onOpen(entry.connector)}
+                      selected={isOpen(entry.connector)}
+                      shippedMarketplace={shippedMarketplace}
+                      supported={supported}
+                    />
+                  </li>
+                ))}
           </DiscoverGroup>
         );
       })}
@@ -97,6 +116,7 @@ function DiscoverGroup({
   count,
   long,
   open,
+  compact = false,
   onToggle,
   children,
 }: {
@@ -105,6 +125,7 @@ function DiscoverGroup({
   count: number;
   long: boolean;
   open: boolean;
+  compact?: boolean;
   onToggle: () => void;
   children: ReactNode;
 }) {
@@ -128,13 +149,17 @@ function DiscoverGroup({
           </button>
         ) : null}
       </div>
-      <ul
-        aria-label={label}
-        className="grid grid-cols-1 gap-2.5 @xl/ext:grid-cols-2"
-        data-slot="discover-grid"
-      >
-        {children}
-      </ul>
+      {compact ? (
+        <ItemList label={label}>{children}</ItemList>
+      ) : (
+        <ul
+          aria-label={label}
+          className="grid grid-cols-1 gap-2.5 @xl/ext:grid-cols-2"
+          data-slot="discover-grid"
+        >
+          {children}
+        </ul>
+      )}
     </section>
   );
 }

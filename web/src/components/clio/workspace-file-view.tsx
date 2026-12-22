@@ -8,7 +8,7 @@ import { imageRegionAnchor, pdfRegionAnchor } from './comments/region-anchors';
 import { queryKeys } from '@/lib/query-keys';
 import { keepEqualBytes } from '@/lib/keep-equal-bytes';
 import { useQuery } from '@tanstack/react-query';
-import { BookOpenIcon, EyeIcon } from 'lucide-react';
+import { BookOpenIcon, CodeIcon, EyeIcon } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
 
 import { cadFormatOf } from './cad-file-format';
@@ -298,6 +298,23 @@ export function WorkspaceFileView({
         officeMediaType(path)
           ? { value: 'preview', label: t`Read document`, icon: BookOpenIcon, content: hosted }
           : { value: 'preview', label: t`Preview`, icon: EyeIcon, content: hosted },
+        ...(isSvg(resolvedMediaType) && !tooLarge
+          ? [
+              {
+                value: 'source',
+                label: t`Source`,
+                icon: CodeIcon,
+                content: (
+                  <WorkspaceTextView
+                    mediaType="application/xml"
+                    path={path}
+                    size={size}
+                    workspaceId={workspaceId}
+                  />
+                ),
+              },
+            ]
+          : []),
       ]}
       lineage={
         embedded ? undefined : (

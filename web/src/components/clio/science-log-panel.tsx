@@ -1,23 +1,25 @@
 import type { ScienceBranch, ScienceEntry } from '@clio/core/v3';
 import { ChevronRightIcon, GitBranchIcon, ListIcon, MessageSquareTextIcon } from 'lucide-react';
-import { Fragment, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { CloseIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
 import { EntryKindIcon, ScienceStatus } from './science-log-icons';
+import { linkEntryText } from './science-entry-text';
 import {
-  ENTRY_TYPE_LABELS,
   derivedFrom,
   entryHoverHint,
+  entryLabel,
   entryReference,
   entryState,
   entrySummary,
   fromCalls,
-  isStaleRunningExperiment,
+  humanizeText,
   lineage,
   measurements,
   outgoing,
   scienceEntryDomId,
   sourceFiles,
+  statusReason,
   type EntryEdge,
 } from './science-log-model';
 import { humanizeToolName, summarizeCallAction } from './science-log-explorer';
@@ -27,6 +29,7 @@ import {
   type ScienceCallLinks,
   type ScienceFileReference,
 } from './science-log-sources';
+import { PaneResizeHandle } from './science-marks';
 import { formatLocale } from '@/lib/locale-format';
 import { t, ph } from '@lingui/core/macro';
 
@@ -66,7 +69,8 @@ export function ScienceLogList({
   onViewCall,
   fileHref,
 }: ScienceLogListProps) {
-  const links: ScienceCallLinks = { onViewCall, fileHref, titles };
+  const nameOf = (id: string) => entryReference(byId.get(id));
+  const links: ScienceCallLinks = { onViewCall, fileHref, titles, nameOf };
   return (
     // One grid for the whole log: the state column is as wide as the widest state, so every
     // title takes the rest and the states line up. The first track holds the row's inset
@@ -77,7 +81,7 @@ export function ScienceLogList({
     >
       {entries.map((entry) => {
         const selected = entry.id === selectedEntry;
-        const name = t`${ph({ type: ENTRY_TYPE_LABELS[entry.type] })}: ${ph({ summary: entrySummary(entry) || entry.id })}`;
+        const name = entryReference(entry, nameOf);
         const state = entryState(entry);
         return (
           <li
@@ -103,8 +107,8 @@ export function ScienceLogList({
                 className={selected ? 'text-accent-foreground' : 'text-muted-foreground'}
                 type={entry.type}
               />
-              <span className="min-w-0 truncate" data-hint={entryHoverHint(entry)}>
-                {entrySummary(entry) || ENTRY_TYPE_LABELS[entry.type]}
+              <span className="min-w-0 truncate" data-hint={entryHoverHint(entry, nameOf)}>
+                {humanizeText(entrySummary(entry), nameOf) || entryLabel(entry)}
               </span>
               <ScienceStatus
                 className={
@@ -159,21 +163,22 @@ export function ScienceEntryDetail({
   onSelectEntry,
   className,
 }: ScienceEntryDetailProps) {
+  const nameOf = links.nameOf ?? ((id: string) => entryReference(byId.get(id)));
+  const linkedText = (raw: string) => linkEntryText(raw, { byId, nameOf }, onSelectEntry);
   const reference = (id: string) => {
     const target = byId.get(id);
     const elsewhere = target && target.branch !== entry.branch;
-    const text = entryReference(target, id);
-    const fullText = target ? entryHoverHint(target) : text;
+    if (!target) return <span key={id}>{entryReference(target)}</span>;
     const branch = elsewhere ? ` (in ${titles.get(target.branch) || target.branch})` : '';
     return (
       <button
-        className="min-w-0 cursor-pointer break-words text-left text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-primary"
+        className="min-w-0 max-w-full cursor-pointer text-left font-normal break-words whitespace-normal text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-primary"
         key={id}
         onClick={() => onSelectEntry(id)}
-        data-hint={`${fullText}${branch}`}
+        data-hint={`${entryHoverHint(target, nameOf)}${branch}`}
         type="button"
       >
-        {text}
+        {entryReference(target, nameOf)}
         {branch ? <span className="text-muted-foreground">{branch}</span> : null}
       </button>
     );
@@ -184,19 +189,24 @@ export function ScienceEntryDetail({
       !(entry.type === 'conclusion' && edge.relation === 'cites') &&
       edge.relation !== 'derived from',
   );
-  const rows: Row[] = [...typeRows(entry, links, reference)];
-  if (entry.status_stale) {
+  const rows: Row[] = typeRows(entry, links, reference, linkedText).map(([name, value]) =>
+    [name, typeof value === 'string' ? linkedText(value) : value],
+  );
+  if (entry.type === 'experiment' && entry.status.trim().toLowerCase() === 'awaiting_verdict') {
     rows.push([
       t`Run status`,
-      entry.status_stale_reason || t`Last marked running, but no job is currently active in this branch.`,
+      t`Runs have ended; results are waiting to be read until the verdict is recorded.`,
     ]);
   }
-  if (entry.status_reason) rows.push([t`Why`, entry.status_reason]);
+  if (entry.status_reason) rows.push([t`Why`, linkedText(statusReason(entry))]);
   if (linked.length) rows.push([t`Based on`, edgeList(linked, (edge) => edge.to, reference)]);
   // Secondary provenance waits behind one quiet disclosure.
   const more: Row[] = [];
-  if (backlinks.length)
-    more.push([t`Used by`, edgeList(backlinks, (edge) => edge.from, reference)]);
+  if (backlinks.length) {
+    const connections: Row = [t`Used by`, edgeList(backlinks, (edge) => edge.from, reference)];
+    if (entry.type === 'experiment') rows.push(connections);
+    else more.push(connections);
+  }
   if (entry.created_at)
     more.push([
       t`Recorded`,
@@ -210,7 +220,7 @@ export function ScienceEntryDetail({
       className={cn('@container/entry-detail min-w-0', className)}
       data-slot="science-entry-detail"
     >
-      <FactGrid label={t`Details of ${ph({ type: ENTRY_TYPE_LABELS[entry.type] })}`} rows={rows} />
+      <FactGrid label={t`Details of ${ph({ type: entryLabel(entry) })}`} rows={rows} />
       {more.length || sources ? (
         <details className="group/more mt-1.5 min-w-0 text-xs" data-slot="science-entry-more">
           <summary className="flex w-fit cursor-pointer list-none items-center gap-1 leading-[1.375rem] text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
@@ -222,7 +232,7 @@ export function ScienceEntryDetail({
           </summary>
           {more.length ? (
             <FactGrid
-              label={t`More about ${ph({ type: ENTRY_TYPE_LABELS[entry.type] })}`}
+              label={t`More about ${ph({ type: entryLabel(entry) })}`}
               rows={more}
             />
           ) : null}
@@ -242,7 +252,7 @@ export interface ScienceEntryDetailPanelProps extends Omit<ScienceEntryDetailPro
 }
 
 /**
- * Resizable detail drawer used alongside the Lineage graph when an entry is selected,
+ * Resizable detail drawer under the Map, Findings and Checks when an entry is selected,
  * rendering the same shared `ScienceEntryDetail` with a draggable top resize grip.
  */
 export function ScienceEntryDetailPanel({
@@ -259,62 +269,39 @@ export function ScienceEntryDetailPanel({
   onViewInTranscript,
 }: ScienceEntryDetailPanelProps) {
   const state = entryState(entry, branches);
-  const stale = isStaleRunningExperiment(entry, branches);
+  const awaitingVerdict =
+    entry.type === 'experiment' && entry.status.trim().toLowerCase() === 'awaiting_verdict';
   const [heightPx, setHeightPx] = useState(240);
-  const dragRef = useRef<{ y: number; h: number } | null>(null);
-
-  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) return;
-    event.preventDefault();
-    event.currentTarget.setPointerCapture(event.pointerId);
-    dragRef.current = { y: event.clientY, h: heightPx };
-  };
-  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (!dragRef.current) return;
-    const next = Math.max(140, Math.min(520, dragRef.current.h + (dragRef.current.y - event.clientY)));
-    setHeightPx(next);
-  };
-  const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
-    if (!dragRef.current) return;
-    dragRef.current = null;
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-  };
 
   return (
     <section
-      aria-label={t`Details of ${ph({ type: ENTRY_TYPE_LABELS[entry.type] })}`}
+      aria-label={t`Details of ${ph({ type: entryLabel(entry) })}`}
       className="flex shrink-0 flex-col border-t bg-background"
       data-slot="science-entry-detail-panel"
       style={{ height: `${heightPx}px`, maxHeight: '70%' }}
     >
-      <div
-        aria-label={t`Resize detail drawer`}
-        aria-orientation="horizontal"
-        className="group/drawer-resize flex h-3 shrink-0 cursor-row-resize touch-none items-center justify-center border-b border-border/50 bg-muted/20 hover:bg-primary/10"
-        data-slot="science-detail-resize"
-        onDoubleClick={() => setHeightPx(240)}
-        onPointerCancel={onPointerUp}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        role="separator"
-        tabIndex={0}
-      >
-        <span className="h-1 w-9 rounded-full bg-border transition-colors group-hover/drawer-resize:bg-primary/70" />
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-3 py-2.5 sm:px-4">
+      <PaneResizeHandle
+        grows="up"
+        label={t`Resize detail drawer`}
+        max={640}
+        min={140}
+        onReset={() => setHeightPx(240)}
+        onResize={setHeightPx}
+        orientation="horizontal"
+        size={heightPx}
+        slot="science-detail-resize"
+      />
+      <div className="clio-scrollbar min-h-0 flex-1 overflow-auto px-3 py-2.5 sm:px-4" key={entry.id}>
         <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <EntryKindIcon className="text-muted-foreground" type={entry.type} />
-            <span className="text-label font-semibold text-foreground">
-              {ENTRY_TYPE_LABELS[entry.type]}
+            <span className="text-ui font-semibold text-foreground">
+              {entryLabel(entry)}
             </span>
             <ScienceStatus state={state} />
-            {stale ? (
+            {awaitingVerdict ? (
               <span className="text-caption text-muted-foreground">
-                {t`(no job currently active)`}
+                {t`(runs ended; results waiting for verdict)`}
               </span>
             ) : null}
           </div>
@@ -360,11 +347,6 @@ export function ScienceEntryDetailPanel({
             </button>
           </div>
         </div>
-        {entry.type === 'observation' && typeof entry.fields.result === 'string' && entry.fields.result.trim() ? null : (
-          <p className="mb-2 text-body leading-snug font-medium break-words whitespace-pre-wrap text-foreground">
-            {entrySummary(entry)}
-          </p>
-        )}
         <ScienceEntryDetail
           backlinks={backlinks}
           byId={byId}
@@ -383,14 +365,14 @@ function FactGrid({ label, rows }: { label: string; rows: readonly Row[] }) {
   return (
     <dl
       aria-label={label}
-      className="grid min-w-0 grid-cols-1 gap-x-3 gap-y-1 py-0.5 text-xs leading-[1.375rem] font-normal @[340px]/entry-detail:grid-cols-[minmax(84px,120px)_minmax(0,1fr)]"
+      className="grid min-w-0 grid-cols-1 gap-x-3 gap-y-1.5 py-1 font-sans font-normal @[340px]/entry-detail:grid-cols-[minmax(84px,120px)_minmax(0,1fr)]"
     >
       {rows.map(([name, value]) => (
         <Fragment key={name}>
-          <dt className="break-words text-muted-foreground">{name}</dt>
-          <dd className="min-w-0 text-foreground/90">
+          <dt className="text-meta leading-relaxed font-normal break-words text-muted-foreground">{name}</dt>
+          <dd className="min-w-0 text-meta leading-relaxed font-normal break-words whitespace-normal text-foreground [overflow-wrap:anywhere] sm:text-ui">
             {typeof value === 'string' ? (
-              <span className="block break-words whitespace-pre-wrap">{value}</span>
+              <span className="block min-w-0 whitespace-normal">{value}</span>
             ) : (
               value
             )}
@@ -407,13 +389,10 @@ function edgeList(
   reference: (id: string) => ReactNode,
 ) {
   return (
-    <ul className="grid min-w-0 gap-0.5">
-      {edges.map((edge, index) => (
-        <li className="flex min-w-0 flex-wrap items-baseline gap-x-1.5" key={index}>
-          <span className="shrink-0 text-muted-foreground">
-            {edge.relation.replaceAll('_', ' ')}
-          </span>
-          {reference(target(edge))}
+    <ul className="grid min-w-0 grid-cols-1 gap-1.5">
+      {[...new Set(edges.map(target))].map((id) => (
+        <li className="min-w-0" key={id}>
+          {reference(id)}
         </li>
       ))}
     </ul>
@@ -445,6 +424,7 @@ function typeRows(
   entry: ScienceEntry,
   links: ScienceCallLinks,
   reference: (id: string) => ReactNode,
+  linkedText: (raw: string) => ReactNode,
 ): Row[] {
   switch (entry.type) {
     case 'question': {
@@ -463,13 +443,20 @@ function typeRows(
       ]);
     case 'experiment':
       return facts(entry, [
+        [t`Title`, 'title'],
         [t`How it was run`, 'method'],
         [t`Sample size`, 'sample_size'],
+      ]);
+    case 'check':
+      return facts(entry, [
+        [t`Statement`, 'statement'],
+        [t`Decided by`, 'method'],
+        [t`Basis`, 'basis'],
       ]);
     case 'observation': {
       const rows: Row[] = [
         ...facts(entry, [[t`Finding`, 'result']]),
-        ...measurementRows(entry),
+        ...measurementRows(entry, linkedText),
       ];
       const calls = observationCallItems(entry, links);
       if (calls.length) {
@@ -528,14 +515,15 @@ function typeRows(
       return facts(entry, [[t`Description`, 'description']]);
     case 'conclusion':
       return [
+        ...facts(entry, [[t`Answer`, 'answer']]),
         [
           t`Claims`,
-          <ConclusionClaims entry={entry} key="claims" links={links} reference={reference} />,
+          <ConclusionClaims entry={entry} key="claims" linkedText={linkedText} links={links} reference={reference} />,
         ],
         ...facts(entry, [
           [t`Confidence`, 'confidence'],
           [t`Caveats`, 'caveats'],
-          [t`Relation`, 'relation'],
+          [t`Not checked`, 'unvalidated'],
         ]),
       ];
     case 'view':
@@ -551,7 +539,7 @@ function typeRows(
 }
 
 /** One measurement as Metric, Value, Conditions and Source rows; several as a scrollable table. */
-function measurementRows(entry: ScienceEntry): Row[] {
+function measurementRows(entry: ScienceEntry, linkedText: (raw: string) => ReactNode): Row[] {
   const rows = measurements(entry);
   if (!rows.length) return [];
   if (rows.length === 1) {
@@ -562,7 +550,7 @@ function measurementRows(entry: ScienceEntry): Row[] {
       [
         t`Value`,
         <span className="tabular-nums" key="value">
-          {value}
+          {linkedText(value)}
         </span>,
       ],
       ...(row!.conditions ? [[t`Conditions`, row!.conditions] as Row] : []),
@@ -574,7 +562,7 @@ function measurementRows(entry: ScienceEntry): Row[] {
   return [
     [
       t`Measurements`,
-      <div className="min-w-0 overflow-x-auto" key="measurements">
+      <div className="clio-scrollbar min-w-0 overflow-x-auto" key="measurements">
         <table className="w-full min-w-0 border-collapse">
           <thead>
             <tr className="text-left text-muted-foreground">
@@ -599,17 +587,17 @@ function measurementRows(entry: ScienceEntry): Row[] {
           <tbody>
             {rows.map((row, index) => (
               <tr key={index}>
-                <td className="pr-3 align-top break-words">{row.metric}</td>
-                <td className="pr-3 text-right align-top whitespace-nowrap tabular-nums">
-                  {[row.value, row.unit].filter(Boolean).join(' ')}
+                <td className="pr-3 align-top break-words">{linkedText(row.metric)}</td>
+                <td className="pr-3 text-right align-top whitespace-normal tabular-nums">
+                  {linkedText([row.value, row.unit].filter(Boolean).join(' '))}
                 </td>
                 {showConditions ? (
                   <td className="pr-3 align-top break-words text-muted-foreground">
-                    {row.conditions}
+                    {linkedText(row.conditions)}
                   </td>
                 ) : null}
                 {showSource ? (
-                  <td className="align-top break-words text-muted-foreground">{row.source}</td>
+                  <td className="align-top break-words text-muted-foreground">{linkedText(row.source)}</td>
                 ) : null}
               </tr>
             ))}
@@ -682,10 +670,12 @@ function ConclusionClaims({
   entry,
   links,
   reference,
+  linkedText,
 }: {
   entry: ScienceEntry;
   links: ScienceCallLinks;
   reference: (id: string) => ReactNode;
+  linkedText: (raw: string) => ReactNode;
 }) {
   const claims = Array.isArray(entry.fields['claims']) ? entry.fields['claims'] : [];
   return (
@@ -697,7 +687,7 @@ function ConclusionClaims({
           : [];
         return (
           <li className="min-w-0" key={index}>
-            <p>{String(claim['text'] ?? '')}</p>
+            <p>{linkedText(String(claim['text'] ?? ''))}</p>
             {cites.length ? (
               <p className="flex min-w-0 flex-wrap gap-x-2">
                 <span className="text-muted-foreground">{t`Cites`}</span>

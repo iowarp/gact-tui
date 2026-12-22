@@ -52,16 +52,28 @@ export function useBrowserPageTabs({
   const { settings } = useConnectionSettings();
   const pages = useBrowserPages(sessionId);
   const data = pages.data;
+  const isFetching = pages.isFetching;
   useEffect(() => {
     if (!sessionId || !Array.isArray(data)) return;
     const open = data.filter((page) => !page.closed);
+    const openPageIds = new Set(open.map((page) => page.id));
+    const closedPageIds = new Set(data.filter((page) => page.closed).map((page) => page.id));
     const conversation = `${settings.endpoint}\n${sessionId}`;
     const tabbed = new Set(readTabbedPages()[conversation] ?? []);
     const fresh = open.filter((page) => !tabbed.has(page.id));
     const labels = new Map(open.map((page) => [`browser:${page.id}`, browserPageLabel(page)]));
     setTabs((current) => {
       let changed = false;
-      const next = current.map((tab): WorkbenchTab => {
+      const kept = isFetching
+        ? current
+        : current.filter((tab) => {
+            if (tab.kind !== 'browser') return true;
+            const belongsHere = tab.sessionId === sessionId || closedPageIds.has(tab.pageId);
+            if (!belongsHere || openPageIds.has(tab.pageId)) return true;
+            changed = true;
+            return false;
+          });
+      const next = kept.map((tab): WorkbenchTab => {
         if (tab.kind !== 'browser') return tab;
         const label = labels.get(tab.id);
         if (!label || label === tab.label) return tab;
@@ -83,13 +95,21 @@ export function useBrowserPageTabs({
       }
       return changed ? next : current;
     });
-    if (!activeTabId && fresh[0]) setActiveTabId(`browser:${fresh[0].id}`);
-    // Only pages the conversation still lists are remembered.
-    const listed = new Set(data.map((page) => page.id));
-    const remembered = [...tabbed].filter((id) => listed.has(id));
+    const activeClosed =
+      !isFetching &&
+      activeTabId.startsWith('browser:') &&
+      !openPageIds.has(activeTabId.slice('browser:'.length));
+    if (activeClosed) {
+      const fallback = fresh[0] ?? open.at(-1);
+      setActiveTabId(fallback ? `browser:${fallback.id}` : '');
+    } else if (!activeTabId && fresh[0]) {
+      setActiveTabId(`browser:${fresh[0].id}`);
+    }
+    // Only pages the conversation still lists as open are remembered.
+    const remembered = [...tabbed].filter((id) => openPageIds.has(id));
     if (fresh.length || remembered.length !== tabbed.size)
       writeTabbedPages(conversation, [...remembered, ...fresh.map((page) => page.id)]);
     // activeTabId is read, not watched: a tab change must not re-run the sync.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, sessionId, settings.endpoint, setActiveTabId, setTabs, workspaceId]);
+  }, [data, isFetching, sessionId, settings.endpoint, setActiveTabId, setTabs, workspaceId]);
 }

@@ -75,6 +75,12 @@ import {
 } from './mcp-app-first-paint';
 import { t } from '@lingui/core/macro';
 import { formatClockTime } from '@/lib/locale-format';
+import {
+  EMBED_IFRAME_FILL_CLASS,
+  EMBED_IFRAME_INLINE_CLASS,
+  embedIframeStyle,
+} from './workbench-embed-style';
+import { WorkbenchEmbedHost } from './workbench-embed-host';
 
 export { MCP_APPS_PROTOCOL_VERSION } from './mcp-app-bridge';
 
@@ -224,6 +230,11 @@ const McpAppSurfaceInstance = forwardRef<
   const contextRef = useRef<unknown>(undefined);
   // KF2: the view's own tools, to ask it what lies under a comment mark.
   const viewToolsRef = useRef<McpAppViewTools | undefined>(undefined);
+  // Shared embed host resize/theme notifications forward into the active bridge.
+  const notifyHostContextRef = useRef<() => void>(() => undefined);
+  const notifyHostContext = useCallback(() => {
+    notifyHostContextRef.current();
+  }, []);
   // Callbacks read at call time, so a parent re-render never rebuilds the bridge.
   const latest = useRef(props);
   useLayoutEffect(() => {
@@ -503,20 +514,11 @@ const McpAppSurfaceInstance = forwardRef<
         params: hostContext(iframe, placement, mcpAppServiceHostContext(descriptor, identity)),
       });
     };
-    const themeObserver = new MutationObserver(notifyContext);
-    // A theme switch changes the class (dark) or data-theme (the family): resend
-    // theme and styles so the view follows.
-    themeObserver.observe(document.documentElement, {
-      attributeFilter: ['class', 'data-theme'],
-      attributes: true,
-    });
-    // A tab's size is the view's container: report every change of it.
-    const sizeObserver = new ResizeObserver(notifyContext);
-    if (placement === 'tab') sizeObserver.observe(iframe);
-    window.addEventListener('resize', notifyContext);
+    notifyHostContextRef.current = notifyContext;
     window.addEventListener('message', onMessage);
     return () => {
       active = false;
+      notifyHostContextRef.current = () => undefined;
       viewTools.stop();
       if (viewToolsRef.current === viewTools) viewToolsRef.current = undefined;
       looks.stop();
@@ -528,9 +530,6 @@ const McpAppSurfaceInstance = forwardRef<
         pending.reject(new Error('The interactive view closed.'));
       view.pending.clear();
       channel.current = newChannel();
-      themeObserver.disconnect();
-      sizeObserver.disconnect();
-      window.removeEventListener('resize', notifyContext);
       window.removeEventListener('message', onMessage);
       post({
         jsonrpc: '2.0',
@@ -601,26 +600,33 @@ const McpAppSurfaceInstance = forwardRef<
                 {descriptor.service_refusal.message}
               </p>
             ) : null}
-            <div className={cn('relative min-w-0', fill && 'min-h-0 flex-1')}>
-              {/* A view that reports its own state explains it in its own page. */}
-              {ready && paint === 'waiting' && reported === null ? (
-                <McpAppBlankNotice onReload={props.onReload} />
-              ) : null}
-              <iframe
-                className={cn(
-                  'block w-full border-0 bg-background',
-                  fill && 'absolute inset-0 h-full',
-                )}
-                data-mcp-app-iframe={props.appInstanceId}
-                ref={iframeRef}
-                referrerPolicy="origin"
-                sandbox="allow-scripts allow-same-origin"
-                src={descriptor.sandbox_url}
-                style={fill ? undefined : { height: frameHeight }}
-                aria-label={t`${displayName}, interactive view`}
-              />
-              {comments ? <McpAppRegionLayer /> : null}
-            </div>
+            <WorkbenchEmbedHost
+              fill={fill}
+              minHeight={frameHeight}
+              observeResize={fill}
+              onResize={notifyHostContext}
+              onThemeChange={notifyHostContext}
+            >
+              {({ theme }) => (
+                <>
+                  {/* A view that reports its own state explains it in its own page. */}
+                  {ready && paint === 'waiting' && reported === null ? (
+                    <McpAppBlankNotice onReload={props.onReload} />
+                  ) : null}
+                  <iframe
+                    className={fill ? EMBED_IFRAME_FILL_CLASS : EMBED_IFRAME_INLINE_CLASS}
+                    data-mcp-app-iframe={props.appInstanceId}
+                    ref={iframeRef}
+                    referrerPolicy="origin"
+                    sandbox="allow-scripts allow-same-origin"
+                    src={descriptor.sandbox_url}
+                    style={embedIframeStyle(theme, fill, frameHeight)}
+                    aria-label={t`${displayName}, interactive view`}
+                  />
+                  {comments ? <McpAppRegionLayer /> : null}
+                </>
+              )}
+            </WorkbenchEmbedHost>
           </>
         ) : (
           <div

@@ -116,6 +116,8 @@ export interface ClioConversationProps {
   onOpenFile?: (path: string) => void;
   onOpenFolder?: (path: string) => void;
   onOpenFileReference?: (path: string, location: FileSearchLocation) => void;
+  /** Open the Science log tab focused on one entry (e.g. from a `science-entry:` citation). */
+  onOpenScienceEntry?: (entryId: string, studyId?: string) => void;
   onOpenWork?: () => void;
   /** Open the conversation's background tasks (a `task` link then opens its row there). */
   onOpenTasks?: () => void;

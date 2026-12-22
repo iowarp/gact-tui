@@ -67,6 +67,7 @@ export * from './mcp-app-domain.js';
 export * from './mcp-app-reopen.js';
 export * from './mcp-preparation-domain.js';
 export * from './mcp-app-repository.js';
+export * from './presentation-repository.js';
 export * from './search-repository.js';
 export * from './search-settings-repository.js';
 export * from './runtime-packages-repository.js';

@@ -196,6 +196,7 @@ export function ArchiveScienceLog({
   inventory,
   onOpen,
   onOpenFolder,
+  onOpenRun,
 }: {
   sessionId: string;
   views: Readonly<Record<string, ArchiveTranscriptView>>;
@@ -204,6 +205,8 @@ export function ArchiveScienceLog({
   onOpen: (target: ArchiveTarget) => void;
   /** Show an included folder's files (the export's Files section). */
   onOpenFolder?: (path: string) => void;
+  /** Open a task/run handle in the Runs workbench tab. */
+  onOpenRun?: (handle: string, sessionId?: string) => void;
 }) {
   const log = useScienceLog(sessionId);
   if (!log.data?.in_study) return null;
@@ -223,28 +226,31 @@ export function ArchiveScienceLog({
       callId,
     });
   return (
-    <ScienceLogView
-      onOpenTask={(handle) => {
-        const branch = study.branches.find((row) => row.handle === handle);
-        if (branch) onOpen({ sessionId: branch.session_id });
-      }}
-      fileHref={
-        inventory
-          ? (file) =>
-              (file.artifactId
-                ? archiveFileHref(`artifact://${file.artifactId}`, inventory)
-                : undefined) ?? (file.path ? archiveFileHref(file.path, inventory) : undefined)
-          : undefined
-      }
-      folderAvailable={(path) =>
-        Boolean(inventory && archiveFolderPath(path, inventory) !== undefined)
-      }
-      onOpenFolder={onOpenFolder}
-      onViewCall={viewCall}
-      onViewInTranscript={viewInTranscript}
-      sessionId={sessionId}
-      study={study}
-      views={study.views.length ? <StudyViews readOnly study={study} /> : undefined}
-    />
+    <div className="h-full min-h-0 overflow-hidden bg-background" data-slot="archive-science-log">
+      <ScienceLogView
+        onOpenTask={(handle) => {
+          const branch = study.branches.find((row) => row.handle === handle);
+          if (branch) onOpen({ sessionId: branch.session_id });
+          else onOpenRun?.(handle, sessionId);
+        }}
+        fileHref={
+          inventory
+            ? (file) =>
+                (file.artifactId
+                  ? archiveFileHref(`artifact://${file.artifactId}`, inventory)
+                  : undefined) ?? (file.path ? archiveFileHref(file.path, inventory) : undefined)
+            : undefined
+        }
+        folderAvailable={(path) =>
+          Boolean(inventory && archiveFolderPath(path, inventory) !== undefined)
+        }
+        onOpenFolder={onOpenFolder}
+        onViewCall={viewCall}
+        onViewInTranscript={viewInTranscript}
+        sessionId={sessionId}
+        study={study}
+        views={study.views.length ? <StudyViews readOnly study={study} /> : undefined}
+      />
+    </div>
   );
 }

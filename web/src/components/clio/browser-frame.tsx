@@ -4,6 +4,7 @@ import {
   DownloadIcon,
   ExternalLinkIcon,
   FolderDownIcon,
+  GlobeIcon,
   ImageIcon,
   LinkIcon,
   LoaderCircleIcon,
@@ -17,7 +18,7 @@ import { openExternalUrl } from '@/tauri/external-url';
 import { showDownloads } from './show-downloads';
 import { FrameTalkTake, TakeMenuRows } from './file-viewer-take';
 import { attempt, type OpenTake, type TakeRow } from './file-viewer-take-hooks';
-import { FrameBar } from './primitives/frame-bar';
+import { FrameBar, FrameCrumbs } from './primitives/frame-bar';
 import { IconButton } from './primitives/icon-button';
 import { downloadBytes } from './surface-export';
 import { identifierInputProps } from '@/lib/identifier-input';
@@ -133,9 +134,16 @@ function BrowserAddress({
  * Comments, Downloads, Open ▾ and the … menu (Copy and the screenshot). A
  * blank New page and an open page draw the same row, so the tab does not move
  * when the page opens.
+ *
+ * A page in `app` presentation is content opened for the person, not a website:
+ * the row draws its label where the address would be, then Reload, Comments and
+ * the … menu, whose Show the address row (`onShowAddress`) draws the full row
+ * from then on.
  */
 export function BrowserFrame({
   url,
+  shareUrl,
+  canOpenExternal = true,
   title,
   editable,
   autoFocus,
@@ -150,9 +158,15 @@ export function BrowserFrame({
   describedBy,
   onGo,
   label,
+  presentation = 'browser',
+  onShowAddress,
   children,
 }: {
   url: string;
+  /** Initial authenticated address when SPA history replaced query credentials. */
+  shareUrl?: string;
+  /** Whether the person's own system browser can reach this page directly. */
+  canOpenExternal?: boolean;
   title?: string;
   editable: boolean;
   autoFocus?: boolean;
@@ -167,9 +181,15 @@ export function BrowserFrame({
   describedBy?: string;
   onGo: (address: string) => void;
   label: string;
+  presentation?: 'browser' | 'app';
+  onShowAddress?: () => void;
   children: ReactNode;
 }) {
-  const pageReason = url ? undefined : NO_PAGE;
+  const effectiveShareUrl = shareUrl || url;
+  const pageReason = effectiveShareUrl ? undefined : NO_PAGE;
+  const externalReason =
+    pageReason ??
+    (canOpenExternal ? undefined : t`This page runs on the agent service's computer`);
   const shotReason = pageReason ?? (screenshot?.() ? undefined : t`The page has not drawn yet`);
   const shot = async () => {
     const image = screenshot?.();
@@ -178,11 +198,13 @@ export function BrowserFrame({
   };
   const openOutside = () =>
     void attempt(async () => {
-      if (!url) throw new Error('There is no page yet.');
-      await openExternalUrl(url);
+      if (externalReason) throw new Error(externalReason);
+      await openExternalUrl(effectiveShareUrl);
     });
   const downloadShot = () =>
-    void attempt(async () => downloadBytes(await shot(), 'image/png', screenshotName(url)));
+    void attempt(async () =>
+      downloadBytes(await shot(), 'image/png', screenshotName(effectiveShareUrl)),
+    );
   const desktop = inTauri();
   const open: OpenTake = {
     face: {
@@ -197,7 +219,7 @@ export function BrowserFrame({
         label: t`In your browser`,
         icon: <ExternalLinkIcon />,
         accelerator: 'B',
-        reason: pageReason,
+        reason: externalReason,
         onSelect: openOutside,
       },
       {
@@ -217,7 +239,7 @@ export function BrowserFrame({
       icon: <LinkIcon />,
       accelerator: 'U',
       reason: pageReason,
-      onSelect: () => void attempt(() => copyText(url), t`Copied the address.`),
+      onSelect: () => void attempt(() => copyText(effectiveShareUrl), t`Copied the address.`),
     },
     {
       id: 'copy-link',
@@ -226,7 +248,10 @@ export function BrowserFrame({
       accelerator: 'L',
       reason: pageReason,
       onSelect: () =>
-        void attempt(() => copyText(`[${title || url}](${url})`), t`Copied the link.`),
+        void attempt(
+          () => copyText(`[${title || effectiveShareUrl}](${effectiveShareUrl})`),
+          t`Copied the link.`,
+        ),
     },
     {
       id: 'copy-screenshot',
@@ -244,10 +269,85 @@ export function BrowserFrame({
         ),
     },
   ];
+  const reload = loading ? (
+    <IconButton
+      label={loadingLabel}
+      icon={<LoaderCircleIcon aria-hidden="true" className="motion-safe:animate-spin" />}
+      aria-busy
+      disabledReason={t`On its way`}
+      className="[&_svg]:size-3.5"
+      onClick={() => undefined}
+    />
+  ) : (
+    <IconButton
+      label={t`Reload`}
+      icon={<RefreshIcon aria-hidden="true" />}
+      disabledReason={navigation ? undefined : navigationReason}
+      className="[&_svg]:size-3.5"
+      onClick={() => navigation?.reload()}
+    />
+  );
+  if (presentation === 'app')
+    return (
+      <div
+        aria-label={label}
+        className="flex h-full min-h-0 min-w-0 flex-col bg-background"
+        data-presentation="app"
+        data-slot="file-viewer"
+        role="region"
+      >
+        <TooltipProvider>
+          <FrameBar
+            label={t`Page`}
+            where={<FrameCrumbs parts={[{ label }]} />}
+            what={facts}
+            actions={
+              <>
+                {reload}
+                <FrameTalkTake
+                  comments={comments}
+                  menu={
+                    <TakeMenuRows
+                      rows={[
+                        ...menu,
+                        ...(canOpenExternal && effectiveShareUrl.startsWith('http')
+                          ? [
+                              {
+                                id: 'open-external',
+                                label: t`In your browser`,
+                                icon: <ExternalLinkIcon />,
+                                accelerator: 'B',
+                                reason: externalReason,
+                                onSelect: openOutside,
+                              },
+                            ]
+                          : []),
+                        {
+                          id: 'show-address',
+                          label: t`Show the address`,
+                          icon: <GlobeIcon />,
+                          accelerator: 'S',
+                          separatorBefore: true,
+                          reason: onShowAddress ? undefined : navigationReason,
+                          onSelect: () => onShowAddress?.(),
+                        },
+                      ]}
+                    />
+                  }
+                  menuLetters="ULPBS"
+                />
+              </>
+            }
+          />
+        </TooltipProvider>
+        <div className="relative flex min-h-0 flex-1 flex-col">{children}</div>
+      </div>
+    );
   return (
     <div
       aria-label={t`Browser: ${label}`}
       className="flex h-full min-h-0 min-w-0 flex-col bg-background"
+      data-presentation="browser"
       data-slot="file-viewer"
       role="region"
     >
@@ -271,26 +371,7 @@ export function BrowserFrame({
                 className="[&_svg]:size-3.5"
                 onClick={() => navigation?.forward()}
               />
-              {loading ? (
-                <IconButton
-                  label={loadingLabel}
-                  icon={
-                    <LoaderCircleIcon aria-hidden="true" className="motion-safe:animate-spin" />
-                  }
-                  aria-busy
-                  disabledReason={t`On its way`}
-                  className="[&_svg]:size-3.5"
-                  onClick={() => undefined}
-                />
-              ) : (
-                <IconButton
-                  label={t`Reload`}
-                  icon={<RefreshIcon aria-hidden="true" />}
-                  disabledReason={navigation ? undefined : navigationReason}
-                  className="[&_svg]:size-3.5"
-                  onClick={() => navigation?.reload()}
-                />
-              )}
+              {reload}
               <BrowserAddress
                 autoFocus={autoFocus}
                 describedBy={describedBy}
