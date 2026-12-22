@@ -2,12 +2,12 @@ import { ActionAlertCard } from './action-alert-card';
 import { responseArtifactBlocks } from '@/lib/artifact-presentation';
 import type {
   A2UIActionLifecycle,
-  A2UIInteraction,
   A2UISurface,
   A2uiCaptureRequest,
   A2uiViewerReport,
   Artifact,
   MessageBlock,
+  PendingInteraction,
 } from '@clio/core/v3';
 import { AlertTriangleIcon, ExternalLinkIcon, RouteIcon } from 'lucide-react';
 import {
@@ -233,7 +233,7 @@ export const VirtualizedA2uiCaptureBridge = memo(function VirtualizedA2uiCapture
 }: {
   actionLifecycles?: Record<string, A2UIActionLifecycle>;
   getMountedRowIndices: () => readonly number[];
-  interactions?: readonly A2UIInteraction[];
+  interactions?: readonly PendingInteraction[];
   referencedSurfaceRowIndices: ReadonlyMap<string, readonly number[]>;
   scrollContainerRef: RefObject<HTMLDivElement | null>;
   surfaces: Record<string, A2UISurface>;

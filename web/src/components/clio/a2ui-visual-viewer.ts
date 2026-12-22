@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, type RefObject } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import type { SurfaceModel } from '@a2ui/web_core/v0_9';
 import type { ReactComponentImplementation } from '@a2ui/react/v0_9';
 import type {
@@ -408,7 +408,9 @@ export function useA2uiVisualViewer(
   const shared = useContext(A2uiViewerLeaseContext);
   const ownLease = useRef<A2uiViewerLease | null>(null);
   const surfaceRef = useRef(surface);
-  surfaceRef.current = surface;
+  useLayoutEffect(() => {
+    surfaceRef.current = surface;
+  }, [surface]);
   const { id: surfaceId, revision: surfaceRevision, session_id: sessionId } = surface;
   useEffect(() => {
     const node = root.current;
