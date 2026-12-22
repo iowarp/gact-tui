@@ -6,6 +6,33 @@ UI aren't tracked.
 
 ## Unreleased
 
+## [0.17.0] - 2026-12-22
+
+### Added
+
+- Sign-ins and API keys live in the OS token vault, with an encrypted vault option,
+  unlock and reset, sharing to other machines, and one sign-in flow for providers,
+  storage, Obsidian and MCP servers.
+- The Science tab is redesigned with Map, Findings, Checks and How we know, report
+  progress, and entry links in chat.
+- Compute is redesigned on the A2UI 0.9.12 components, with a Stop action, a status
+  line and a live site list.
+- The flow view shows paired lanes, collapsible turns and follow-up input.
+- Session export streams large sessions as pieces and can omit document content or
+  images; HTML export opens offline.
+- Telemetry and policy settings, with a policy wizard in Hub admin.
+- The model picker groups Claude Code families and offers a 1M or 200K context choice.
+- Connector cards say when a connector is not available on this computer, and why.
+- A running shell command can be sent to the background.
+
+### Fixed
+
+- Inline A2UI images load on screen, off screen and in virtualized lists.
+- Report tables wrap prose cells inside the document panel and keep IDs, dates and
+  versions unbroken.
+- An operation the scheduler never received shows no job card.
+- STL and other unitless 3D formats are no longer assumed to be in millimetres.
+
 ## [0.16.1] - 2026-12-14
 
 ### Changed
