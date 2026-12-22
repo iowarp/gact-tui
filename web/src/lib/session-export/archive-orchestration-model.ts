@@ -46,7 +46,7 @@ export function decodedMessages(view: ArchiveTranscriptView | undefined): Messag
   });
 }
 
-function decodedTools(view: ArchiveTranscriptView | undefined): ToolInvocation[] {
+export function decodedTools(view: ArchiveTranscriptView | undefined): ToolInvocation[] {
   return (view?.tools ?? []).flatMap((value) => {
     const result = toolInvocationSchema.safeParse(value);
     return result.success ? [result.data] : [];
@@ -181,19 +181,41 @@ function spawnCalls(
  */
 export function archiveSpawnCalls(
   views: Readonly<Record<string, ArchiveTranscriptView>>,
+  indexSpawnTools?: Readonly<Record<string, readonly unknown[]>>,
 ): Map<string, ArchiveSpawnCall> {
   const calls = new Map<string, ArchiveSpawnCall>();
-  for (const [sessionId, view] of Object.entries(views)) {
-    const messages = decodedMessages(view);
-    for (const tool of decodedTools(view)) {
-      for (const call of spawnCalls(sessionId, tool)) {
-        const known = calls.get(call.childSessionId);
-        if (known && (known.startedAt ?? '') <= (call.startedAt ?? '')) continue;
-        const message = messages.find((row) =>
-          row.blocks.some((block) => block.type === 'tool' && block.tool_id === tool.id),
-        );
-        calls.set(call.childSessionId, { ...call, messageId: message?.id });
+  const messagesBySession = new Map<string, Message[]>();
+  const sessionMessages = (sessionId: string): Message[] => {
+    const existing = messagesBySession.get(sessionId);
+    if (existing) return existing;
+    const decoded = decodedMessages(views[sessionId]);
+    messagesBySession.set(sessionId, decoded);
+    return decoded;
+  };
+  const recordTool = (sessionId: string, tool: ToolInvocation) => {
+    for (const call of spawnCalls(sessionId, tool)) {
+      const known = calls.get(call.childSessionId);
+      const message = sessionMessages(sessionId).find((row) =>
+        row.blocks.some((block) => block.type === 'tool' && block.tool_id === tool.id),
+      );
+      if (known && (known.startedAt ?? '') <= (call.startedAt ?? '')) {
+        if (!known.messageId && message?.id && known.callId === call.callId) {
+          calls.set(call.childSessionId, { ...known, messageId: message.id });
+        }
+        continue;
       }
+      calls.set(call.childSessionId, { ...call, messageId: message?.id });
+    }
+  };
+  for (const [sessionId, view] of Object.entries(views)) {
+    for (const tool of decodedTools(view)) {
+      recordTool(sessionId, tool);
+    }
+  }
+  for (const [sessionId, rawTools] of Object.entries(indexSpawnTools ?? {})) {
+    for (const value of rawTools) {
+      const parsed = toolInvocationSchema.safeParse(value);
+      if (parsed.success) recordTool(sessionId, parsed.data);
     }
   }
   return calls;

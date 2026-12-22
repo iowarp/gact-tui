@@ -303,6 +303,11 @@ msgstr "{0, plural, one {#セル} other {#セル}}"
 msgid "{0, plural, one {# change saved} other {# changes saved}}"
 msgstr "{0, plural, one {#件の変更を保存しました} other {#件の変更を保存しました}}"
 
+#. placeholder {0}: childSessions.length
+#: src/offline-review.tsx
+msgid "{0, plural, one {# child session} other {# child sessions}}"
+msgstr "{0, plural, other {子セッション # 件}}"
+
 #. placeholder {0}: parseIntCount(citedBy[1]!)
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# cited by} other {# cited by}}"
@@ -362,8 +367,10 @@ msgstr "{0, plural, one {終了した共有記録 # 件} other {終了した共�
 msgid "{0, plural, one {# entry} other {# entries}}"
 msgstr "{0, plural, one {# 件の記録} other {# 件の記録}}"
 
+#. placeholder {0}: entry.counts.semantic_events
 #. placeholder {0}: filteredRows.length
 #: src/components/clio/observability-activity.tsx
+#: src/lib/session-export/archive-evidence.tsx
 msgid "{0, plural, one {# event} other {# events}}"
 msgstr "{0, plural, one {#件のイベント} other {#件のイベント}}"
 
@@ -510,9 +517,11 @@ msgstr "{0, plural, one {# 件のメモリ} other {# 件のメモリ}}"
 msgid "{0, plural, one {# mesh node selected} other {# mesh nodes selected}}"
 msgstr "{0, plural, one {#個のメッシュノードを選択} other {#個のメッシュノードを選択}}"
 
+#. placeholder {0}: child.counts.messages
+#. placeholder {0}: entry.counts.messages
 #. placeholder {0}: item.messages.length
-#. placeholder {0}: rows.reduce((n, row) => n + row.messages.length, 0)
 #: src/components/clio/memory-inbox.tsx
+#: src/lib/session-export/archive-evidence.tsx
 #: src/offline-review.tsx
 msgid "{0, plural, one {# message} other {# messages}}"
 msgstr "{0, plural, one {#件のメッセージ} other {#件のメッセージ}}"
@@ -871,6 +880,13 @@ msgstr "{0, plural, other {# 個のツールが利用可能です。}}"
 msgid "{0, plural, one {# tool available} other {# tools available}}"
 msgstr "{0, plural, one {#個のツールが利用可能} other {#個のツールが利用可能}}"
 
+#. placeholder {0}: child.counts.tool_records
+#. placeholder {0}: entry.counts.tool_records
+#: src/lib/session-export/archive-evidence.tsx
+#: src/offline-review.tsx
+msgid "{0, plural, one {# tool call} other {# tool calls}}"
+msgstr "{0, plural, other {ツール呼び出し # 件}}"
+
 #. placeholder {0}: loaded.length
 #: src/components/clio/tool-search-presentation.ts
 msgid "{0, plural, one {# tool loaded} other {# tools loaded}}"
@@ -1209,6 +1225,11 @@ msgstr "{0, plural, one {この返信の # 件のファイルをサイドパネ�
 #: src/components/clio/artifact-card.tsx
 msgid "{0, plural, one {Show # file from this reply} other {Show all # files from this reply}}"
 msgstr "{0, plural, one {この返信の # 件のファイルを表示} other {この返信のすべての # 件のファイルを表示}}"
+
+#. placeholder {0}: Math.min(CHILD_SESSION_PAGE_SIZE, remainingChildren)
+#: src/offline-review.tsx
+msgid "{0, plural, one {Show # more child session} other {Show # more child sessions}}"
+msgstr "{0, plural, other {子セッションをさらに # 件表示}}"
 
 #. placeholder {0}: Math.min(RESOURCE_PAGE_SIZE, remaining)
 #: src/components/clio/ndp-dataset-row.tsx
@@ -2097,6 +2118,10 @@ msgstr "{changes, plural, one {#件の変更} other {#件の変更}}"
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "{changes, plural, one {Published # change to {repository}.} other {Published # changes to {repository}.}}"
 msgstr "{changes, plural, other {{repository} に # 件の変更を公開しました。}}"
+
+#: src/offline-review.tsx
+msgid "{childMsgLabel}, {childToolLabel}"
+msgstr "{childMsgLabel}、{childToolLabel}"
 
 #: src/components/clio/science-findings.tsx
 msgid "{cites, plural, one {cites # entry} other {cites # entries}}"
@@ -3657,6 +3682,10 @@ msgstr "{message}（{row}行目）。"
 msgid "{message} The conversation remains available, and no action was taken by this view."
 msgstr "{message}会話は引き続き利用でき、このビューでは何も操作は行われていません。"
 
+#: src/lib/session-export/archive-evidence.tsx
+msgid "{messageLabel}, {toolLabel}, {eventLabel}"
+msgstr "{messageLabel}、{toolLabel}、{eventLabel}"
+
 #. placeholder {0}: question.targets.length
 #: src/components/clio/science-findings.tsx
 msgid "{met} of {0} met"
@@ -4236,6 +4265,10 @@ msgstr "{nestedFailedCount, plural, one {ネストされた呼び出し # 件が
 #: src/components/clio/study-report-banner.tsx
 msgid "{newerEntries, plural, one {# entry was added to the log after this was written} other {# entries were added to the log after this was written}}"
 msgstr "{newerEntries, plural, one {作成後に#件のエントリがログに追加されました} other {作成後に#件のエントリがログに追加されました}}"
+
+#: src/lib/session-export/archive-conversation.tsx
+msgid "{nextStep, plural, one {Show next # message} other {Show next # messages}}"
+msgstr "{nextStep, plural, other {次の # 件のメッセージを表示}}"
 
 #: src/components/clio/job-card.tsx
 #: src/lib/job-charge.ts
@@ -5534,6 +5567,10 @@ msgstr "{totalCount, plural, one {# 件の記録} other {# 件の記録}}"
 #: src/lib/credential-location.ts
 msgid "{totalHours, plural, one {about an hour} other {about # hours}}"
 msgstr "{totalHours, plural, one {約 1 時間} other {約 # 時間}}"
+
+#: src/offline-review.tsx
+msgid "{totalMessageCount, plural, one {# message} other {# messages}}"
+msgstr "{totalMessageCount, plural, other {メッセージ # 件}}"
 
 #: src/lib/auth-delegations.ts
 msgid "{totalMinutes, plural, one {# minute} other {# minutes}}"
@@ -10683,7 +10720,7 @@ msgstr "同梱"
 msgid "Bundled {name}"
 msgstr "同梱の{name}"
 
-#. placeholder {0}: data.manifest.files.length
+#. placeholder {0}: manifest.files.length
 #: src/lib/session-export/archive-workbench.tsx
 msgid "Bundled archive files ({0})"
 msgstr "同梱アーカイブファイル ({0})"
@@ -15555,6 +15592,18 @@ msgstr "項目を読み込めませんでした。"
 msgid "Could not load preview."
 msgstr "プレビューを読み込めませんでした。"
 
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Could not load saved output: {error}"
+msgstr "保存された出力を読み込めませんでした: {error}"
+
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Could not load session evidence: {metaError}"
+msgstr "セッションの証跡を読み込めませんでした: {metaError}"
+
+#: src/offline-review.tsx
+msgid "Could not load session: {error}"
+msgstr "セッションを読み込めませんでした: {error}"
+
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Could not load sign-ins on other machines."
 msgstr "他のマシンのサインインを読み込めませんでした。"
@@ -19484,6 +19533,10 @@ msgstr "{verb}を展開"
 msgid "Expand all"
 msgstr "すべて展開"
 
+#: src/offline-review.tsx
+msgid "Expand any child session to load its conversation"
+msgstr "子セッションを展開すると会話が読み込まれます"
+
 #: src/components/clio/tool-compact-row.tsx
 msgid "Expand denied {action}"
 msgstr "拒否された{action}を展開"
@@ -21155,6 +21208,10 @@ msgstr "ツールの結果から"
 #: src/lib/plugin-review.ts
 msgid "From an unknown source"
 msgstr "不明なソースから"
+
+#: src/lib/session-export/archive-conversation.tsx
+msgid "From beginning"
+msgstr "最初から表示"
 
 #. placeholder {0}: calls.map((c) => c.callId).join(', ')
 #: src/components/clio/science-log-model.ts
@@ -24221,6 +24278,10 @@ msgstr "{role}のメッセージ{number}に移動"
 msgid "Jump to latest"
 msgstr "最新に移動"
 
+#: src/lib/session-export/archive-conversation.tsx
+msgid "Jump to latest messages"
+msgstr "最新のメッセージへ移動"
+
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Just finished"
 msgstr "完了したばかり"
@@ -25041,6 +25102,11 @@ msgstr "以前のメッセージを読み込む"
 msgid "Load earlier runs"
 msgstr "以前の実行を読み込む"
 
+#. placeholder {0}: entry.counts.tool_records
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Load exact tool records ({0})"
+msgstr "正確なツール記録を読み込む ({0})"
+
 #: src/components/clio/workspace-text-view.tsx
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "Load more"
@@ -25090,6 +25156,19 @@ msgstr "作業をさらに読み込む"
 #: src/components/clio/transcript-inline-states.tsx
 msgid "Load newer messages"
 msgstr "新しいメッセージを読み込む"
+
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Load next batch ({eventBucketsLoaded}/{totalEventBuckets})"
+msgstr "次のバッチを読み込む ({eventBucketsLoaded}/{totalEventBuckets})"
+
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Load next batch ({toolBucketsLoaded}/{totalToolBuckets})"
+msgstr "次のバッチを読み込む ({toolBucketsLoaded}/{totalToolBuckets})"
+
+#. placeholder {0}: entry.counts.semantic_events
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Load raw events ({0})"
+msgstr "生イベントを読み込む ({0})"
 
 #: src/components/clio/skill-tool-presentation.ts
 #: src/components/clio/tool-operation-contract.ts
@@ -25346,6 +25425,10 @@ msgstr "内容を読み込み中…"
 msgid "Loading context frames"
 msgstr "コンテキストフレームを読み込み中"
 
+#: src/offline-review.tsx
+msgid "Loading conversation…"
+msgstr "会話を読み込み中…"
+
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/settings-schedules.tsx
 #: src/components/clio/workspace-navigation-rail-rows.tsx
@@ -25397,6 +25480,10 @@ msgstr "以前のメッセージを読み込み中…"
 #: src/components/clio/run-record.tsx
 msgid "Loading earlier output"
 msgstr "以前の出力を読み込み中"
+
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Loading events…"
+msgstr "イベントを読み込み中…"
 
 #: src/components/clio/observability-provenance.tsx
 msgid "Loading evidence sources"
@@ -25679,6 +25766,10 @@ msgstr "保存済みファイルを読み込み中…"
 msgid "Loading saved files…"
 msgstr "保存済みファイルを読み込み中…"
 
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Loading saved output…"
+msgstr "保存された出力を読み込み中…"
+
 #: src/components/clio/closed-view-card.tsx
 msgid "Loading saved view…"
 msgstr "保存済みビューを読み込み中…"
@@ -25691,6 +25782,10 @@ msgstr "スケジュールを読み込み中…"
 msgid "Loading science log"
 msgstr "サイエンスログを読み込み中"
 
+#: src/lib/session-export/archive-orchestration.tsx
+msgid "Loading science log…"
+msgstr "サイエンスログを読み込み中…"
+
 #: src/components/clio/settings-web-search.tsx
 msgid "Loading search sources…"
 msgstr "検索ソースを読み込んでいます…"
@@ -25702,6 +25797,10 @@ msgstr "サービスを読み込み中…"
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "Loading services"
 msgstr "サービスを読み込み中"
+
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Loading session evidence…"
+msgstr "セッション証跡を読み込み中…"
 
 #: src/components/clio/settings-context-history.tsx
 msgid "Loading session retention…"
@@ -25842,6 +25941,10 @@ msgstr "このワークスペースを読み込み中…"
 #: src/components/clio/infrastructure-tools.tsx
 msgid "Loading tool catalog"
 msgstr "ツールカタログを読み込み中"
+
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Loading tool records…"
+msgstr "ツール記録を読み込み中…"
 
 #: src/components/clio/plugin-tool-settings.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
@@ -28900,6 +29003,10 @@ msgstr "現在の条件に一致する記録はありません。フィルター
 msgid "No entries yet."
 msgstr "エントリーはまだありません。"
 
+#: src/lib/session-export/archive-evidence.tsx
+msgid "No exact tool records stored for this session."
+msgstr "このセッションに保存された正確なツール記録はありません。"
+
 #: src/components/clio/extension-library-list.tsx
 msgid "No extensions match “{term}”."
 msgstr "「{term}」に一致する拡張機能はありません。"
@@ -29084,6 +29191,10 @@ msgstr "制限なし"
 #: src/components/clio/tool-operation.ts
 msgid "No lines"
 msgstr "行なし"
+
+#: src/lib/session-export/archive-evidence.tsx
+msgid "No loaded skills recorded in this session."
+msgstr "このセッションに記録された読み込み済みスキルはありません。"
 
 #: src/components/clio/a2ui-map.tsx
 msgid "No locations match the current filters. Adjust Filters to see them."
@@ -35460,6 +35571,10 @@ msgstr "元の理由"
 msgid "Raw result"
 msgstr "生の結果"
 
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Raw session events"
+msgstr "セッションの生イベント"
+
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Raw values"
 msgstr "生の値"
@@ -38679,6 +38794,8 @@ msgstr "検索取得"
 #: src/components/clio/workspace-route-surfaces.tsx
 #: src/components/clio/workspace-terminal-panel.tsx
 #: src/components/reui/cascader/cascader-i18n.tsx
+#: src/lib/session-export/archive-evidence.tsx
+#: src/offline-review.tsx
 #: src/routes/connection-page.tsx
 #: src/routes/infrastructure-page.tsx
 msgid "Retry"
@@ -40179,6 +40296,11 @@ msgstr "{target}に保存しました。"
 #: src/components/clio/plugin-explorer.tsx
 msgid "Saved to Private local marketplace"
 msgstr "プライベートローカルマーケットプレイスに保存しました"
+
+#. placeholder {0}: spilledOutputs.length
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Saved tool outputs ({0})"
+msgstr "保存されたツール出力 ({0})"
 
 #: src/components/clio/closed-view-card.tsx
 msgid "Saved view"
@@ -42307,6 +42429,11 @@ msgstr "すべてを表示"
 msgid "Show all ({count})"
 msgstr "すべて表示（{count}）"
 
+#. placeholder {0}: childSessions.length
+#: src/offline-review.tsx
+msgid "Show all {0}"
+msgstr "すべて表示 ({0})"
+
 #: src/components/clio/nested-tool-calls.tsx
 msgid "Show all {calls}"
 msgstr "{calls}をすべて表示"
@@ -42388,6 +42515,10 @@ msgstr "拡散を表示"
 #: src/components/clio/flow-step-details.tsx
 msgid "Show earlier ({count})"
 msgstr "以前を表示 ({count})"
+
+#: src/lib/session-export/archive-conversation.tsx
+msgid "Show earlier messages"
+msgstr "以前のメッセージを表示"
 
 #: src/components/clio/run-record.tsx
 msgid "Show earlier output"
@@ -42517,6 +42648,11 @@ msgstr "表示を減らす"
 msgid "Show less of {subject}"
 msgstr "{subject}の表示を減らす"
 
+#. placeholder {0}: events.length
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Show loaded raw events ({0})"
+msgstr "読み込まれた生イベントを表示 ({0})"
+
 #: src/lib/session-export/archive-evidence.tsx
 msgid "Show loaded skill instructions"
 msgstr "読み込まれたスキルの指示を表示"
@@ -42552,6 +42688,16 @@ msgstr "さらにデータセットを表示"
 #: src/components/clio/settings-general.tsx
 msgid "Show more opens the full result. Diff previews use twice this limit."
 msgstr "「さらに表示」で結果全体が開きます。差分のプレビューではこの上限の2倍を使用します。"
+
+#. placeholder {0}: spilledOutputs.length - visibleSpilled
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Show more saved outputs ({0} remaining)"
+msgstr "保存された出力をさらに表示 (残り {0})"
+
+#. placeholder {0}: orderedSessions.length - visibleSessions
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Show more sessions ({0} remaining)"
+msgstr "セッションをさらに表示 (残り {0})"
 
 #. placeholder {0}: rows.length - shown
 #: src/components/clio/context-sources.tsx
@@ -42778,6 +42924,10 @@ msgstr "{total}行中{shown}行を表示しています（{method}でダウン�
 #: src/components/clio/table-query-rows.ts
 msgid "Showing {shown} of {total} rows."
 msgstr "{total}行中{shown}行を表示しています。"
+
+#: src/lib/session-export/archive-conversation.tsx
+msgid "Showing messages {firstShown}–{lastShown} of {total}"
+msgstr "{total} 件中 {firstShown}–{lastShown} 件のメッセージを表示中"
 
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "Showing part of this workspace; filter to find the rest."
@@ -48450,8 +48600,8 @@ msgid "These files are on the selected computer. Adding a file to your message k
 msgstr "これらのファイルは選択したコンピューター上にあります。ファイルをメッセージに追加すると、その時点のコピーが保持されます。"
 
 #: src/lib/session-export/archive-evidence.tsx
-msgid "These instructions and records were saved during this session. Expand an item to read it."
-msgstr "これらの指示と記録はこのセッション中に保存されました。項目を展開すると読めます。"
+msgid "These instructions and records were saved during this session. Expand a session or saved output to decode it on demand."
+msgstr "これらの指示と記録はこのセッション中に保存されました。セッションまたは保存された出力を展開すると、必要に応じてデコードされます。"
 
 #: src/components/clio/a2ui-map.tsx
 msgid "These points have no “{selectionField}” value to select by. Selecting a point here does nothing."

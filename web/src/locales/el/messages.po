@@ -303,6 +303,11 @@ msgstr "{0, plural, one {# κελί} other {# κελιά}}"
 msgid "{0, plural, one {# change saved} other {# changes saved}}"
 msgstr "{0, plural, one {# αλλαγή αποθηκεύτηκε} other {# αλλαγές αποθηκεύτηκαν}}"
 
+#. placeholder {0}: childSessions.length
+#: src/offline-review.tsx
+msgid "{0, plural, one {# child session} other {# child sessions}}"
+msgstr "{0, plural, one {# θυγατρική συνεδρία} other {# θυγατρικές συνεδρίες}}"
+
 #. placeholder {0}: parseIntCount(citedBy[1]!)
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# cited by} other {# cited by}}"
@@ -362,8 +367,10 @@ msgstr "{0, plural, one {# ληγμένη εγγραφή κοινής χρήση
 msgid "{0, plural, one {# entry} other {# entries}}"
 msgstr "{0, plural, one {# καταχώριση} other {# καταχωρίσεις}}"
 
+#. placeholder {0}: entry.counts.semantic_events
 #. placeholder {0}: filteredRows.length
 #: src/components/clio/observability-activity.tsx
+#: src/lib/session-export/archive-evidence.tsx
 msgid "{0, plural, one {# event} other {# events}}"
 msgstr "{0, plural, one {# συμβάν} other {# συμβάντα}}"
 
@@ -510,9 +517,11 @@ msgstr "{0, plural, one {# μνήμη} other {# μνήμες}}"
 msgid "{0, plural, one {# mesh node selected} other {# mesh nodes selected}}"
 msgstr "{0, plural, one {# επιλεγμένος κόμβος πλέγματος} other {# επιλεγμένοι κόμβοι πλέγματος}}"
 
+#. placeholder {0}: child.counts.messages
+#. placeholder {0}: entry.counts.messages
 #. placeholder {0}: item.messages.length
-#. placeholder {0}: rows.reduce((n, row) => n + row.messages.length, 0)
 #: src/components/clio/memory-inbox.tsx
+#: src/lib/session-export/archive-evidence.tsx
 #: src/offline-review.tsx
 msgid "{0, plural, one {# message} other {# messages}}"
 msgstr "{0, plural, one {# μήνυμα} other {# μηνύματα}}"
@@ -871,6 +880,13 @@ msgstr "{0, plural, one {# διαθέσιμο εργαλείο.} other {# δια
 msgid "{0, plural, one {# tool available} other {# tools available}}"
 msgstr "{0, plural, one {# εργαλείο διαθέσιμο} other {# εργαλεία διαθέσιμα}}"
 
+#. placeholder {0}: child.counts.tool_records
+#. placeholder {0}: entry.counts.tool_records
+#: src/lib/session-export/archive-evidence.tsx
+#: src/offline-review.tsx
+msgid "{0, plural, one {# tool call} other {# tool calls}}"
+msgstr "{0, plural, one {# κλήση εργαλείου} other {# κλήσεις εργαλείων}}"
+
 #. placeholder {0}: loaded.length
 #: src/components/clio/tool-search-presentation.ts
 msgid "{0, plural, one {# tool loaded} other {# tools loaded}}"
@@ -1209,6 +1225,11 @@ msgstr "{0, plural, one {Εμφάνιση # αρχείου από αυτή τη�
 #: src/components/clio/artifact-card.tsx
 msgid "{0, plural, one {Show # file from this reply} other {Show all # files from this reply}}"
 msgstr "{0, plural, one {Εμφάνιση # αρχείου από αυτή την απάντηση} other {Εμφάνιση και των # αρχείων από αυτή την απάντηση}}"
+
+#. placeholder {0}: Math.min(CHILD_SESSION_PAGE_SIZE, remainingChildren)
+#: src/offline-review.tsx
+msgid "{0, plural, one {Show # more child session} other {Show # more child sessions}}"
+msgstr "{0, plural, one {Εμφάνιση # ακόμη θυγατρικής συνεδρίας} other {Εμφάνιση # ακόμη θυγατρικών συνεδριών}}"
 
 #. placeholder {0}: Math.min(RESOURCE_PAGE_SIZE, remaining)
 #: src/components/clio/ndp-dataset-row.tsx
@@ -2097,6 +2118,10 @@ msgstr "{changes, plural, one {# αλλαγή} other {# αλλαγές}}"
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "{changes, plural, one {Published # change to {repository}.} other {Published # changes to {repository}.}}"
 msgstr "{changes, plural, one {Δημοσιεύτηκε # αλλαγή στο αποθετήριο {repository}.} other {Δημοσιεύτηκαν # αλλαγές στο αποθετήριο {repository}.}}"
+
+#: src/offline-review.tsx
+msgid "{childMsgLabel}, {childToolLabel}"
+msgstr "{childMsgLabel}, {childToolLabel}"
 
 #: src/components/clio/science-findings.tsx
 msgid "{cites, plural, one {cites # entry} other {cites # entries}}"
@@ -3657,6 +3682,10 @@ msgstr "{message} (γραμμή {row})."
 msgid "{message} The conversation remains available, and no action was taken by this view."
 msgstr "{message} Η συνομιλία παραμένει διαθέσιμη και αυτή η προβολή δεν εκτέλεσε καμία ενέργεια."
 
+#: src/lib/session-export/archive-evidence.tsx
+msgid "{messageLabel}, {toolLabel}, {eventLabel}"
+msgstr "{messageLabel}, {toolLabel}, {eventLabel}"
+
 #. placeholder {0}: question.targets.length
 #: src/components/clio/science-findings.tsx
 msgid "{met} of {0} met"
@@ -4236,6 +4265,10 @@ msgstr "{nestedFailedCount, plural, one {# ένθετη κλήση απέτυχ�
 #: src/components/clio/study-report-banner.tsx
 msgid "{newerEntries, plural, one {# entry was added to the log after this was written} other {# entries were added to the log after this was written}}"
 msgstr "{newerEntries, plural, one {Προστέθηκε # καταχώριση στο ημερολόγιο μετά τη σύνταξη} other {Προστέθηκαν # καταχωρίσεις στο ημερολόγιο μετά τη σύνταξη}}"
+
+#: src/lib/session-export/archive-conversation.tsx
+msgid "{nextStep, plural, one {Show next # message} other {Show next # messages}}"
+msgstr "{nextStep, plural, one {Εμφάνιση επόμενου # μηνύματος} other {Εμφάνιση επόμενων # μηνυμάτων}}"
 
 #: src/components/clio/job-card.tsx
 #: src/lib/job-charge.ts
@@ -5534,6 +5567,10 @@ msgstr "{totalCount, plural, one {# καταχώριση} other {# καταχω�
 #: src/lib/credential-location.ts
 msgid "{totalHours, plural, one {about an hour} other {about # hours}}"
 msgstr "{totalHours, plural, one {περίπου μία ώρα} other {περίπου # ώρες}}"
+
+#: src/offline-review.tsx
+msgid "{totalMessageCount, plural, one {# message} other {# messages}}"
+msgstr "{totalMessageCount, plural, one {# μήνυμα} other {# μηνύματα}}"
 
 #: src/lib/auth-delegations.ts
 msgid "{totalMinutes, plural, one {# minute} other {# minutes}}"
@@ -10683,7 +10720,7 @@ msgstr "Ενσωματωμένο"
 msgid "Bundled {name}"
 msgstr "Ενσωματωμένο {name}"
 
-#. placeholder {0}: data.manifest.files.length
+#. placeholder {0}: manifest.files.length
 #: src/lib/session-export/archive-workbench.tsx
 msgid "Bundled archive files ({0})"
 msgstr "Συνημμένα αρχεία πακέτου ({0})"
@@ -15555,6 +15592,18 @@ msgstr "Δεν ήταν δυνατή η φόρτωση των στοιχείων
 msgid "Could not load preview."
 msgstr "Δεν ήταν δυνατή η φόρτωση της προεπισκόπησης."
 
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Could not load saved output: {error}"
+msgstr "Αδυναμία φόρτωσης αποθηκευμένης εξόδου: {error}"
+
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Could not load session evidence: {metaError}"
+msgstr "Αδυναμία φόρτωσης στοιχείων συνεδρίας: {metaError}"
+
+#: src/offline-review.tsx
+msgid "Could not load session: {error}"
+msgstr "Αδυναμία φόρτωσης συνεδρίας: {error}"
+
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Could not load sign-ins on other machines."
 msgstr "Δεν ήταν δυνατή η φόρτωση των συνδέσεων σε άλλα μηχανήματα."
@@ -19484,6 +19533,10 @@ msgstr "Ανάπτυξη {verb}"
 msgid "Expand all"
 msgstr "Ανάπτυξη όλων"
 
+#: src/offline-review.tsx
+msgid "Expand any child session to load its conversation"
+msgstr "Αναπτύξτε οποιαδήποτε θυγατρική συνεδρία για να φορτώσετε τη συνομιλία της"
+
 #: src/components/clio/tool-compact-row.tsx
 msgid "Expand denied {action}"
 msgstr "Ανάπτυξη απορριφθείσας ενέργειας {action}"
@@ -21155,6 +21208,10 @@ msgstr "Από αποτέλεσμα εργαλείου"
 #: src/lib/plugin-review.ts
 msgid "From an unknown source"
 msgstr "Από άγνωστη πηγή"
+
+#: src/lib/session-export/archive-conversation.tsx
+msgid "From beginning"
+msgstr "Από την αρχή"
 
 #. placeholder {0}: calls.map((c) => c.callId).join(', ')
 #: src/components/clio/science-log-model.ts
@@ -24221,6 +24278,10 @@ msgstr "Μετάβαση στο μήνυμα {number} ({role})"
 msgid "Jump to latest"
 msgstr "Μετάβαση στα πιο πρόσφατα"
 
+#: src/lib/session-export/archive-conversation.tsx
+msgid "Jump to latest messages"
+msgstr "Μετάβαση στα τελευταία μηνύματα"
+
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Just finished"
 msgstr "Μόλις ολοκληρώθηκαν"
@@ -25041,6 +25102,11 @@ msgstr "Φόρτωση προηγούμενων μηνυμάτων"
 msgid "Load earlier runs"
 msgstr "Φόρτωση προηγούμενων εκτελέσεων"
 
+#. placeholder {0}: entry.counts.tool_records
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Load exact tool records ({0})"
+msgstr "Φόρτωση ακριβών εγγραφών εργαλείων ({0})"
+
 #: src/components/clio/workspace-text-view.tsx
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "Load more"
@@ -25090,6 +25156,19 @@ msgstr "Φόρτωση περισσότερης εργασίας"
 #: src/components/clio/transcript-inline-states.tsx
 msgid "Load newer messages"
 msgstr "Φόρτωση νεότερων μηνυμάτων"
+
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Load next batch ({eventBucketsLoaded}/{totalEventBuckets})"
+msgstr "Φόρτωση επόμενης δέσμης ({eventBucketsLoaded}/{totalEventBuckets})"
+
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Load next batch ({toolBucketsLoaded}/{totalToolBuckets})"
+msgstr "Φόρτωση επόμενης δέσμης ({toolBucketsLoaded}/{totalToolBuckets})"
+
+#. placeholder {0}: entry.counts.semantic_events
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Load raw events ({0})"
+msgstr "Φόρτωση ακατέργαστων συμβάντων ({0})"
 
 #: src/components/clio/skill-tool-presentation.ts
 #: src/components/clio/tool-operation-contract.ts
@@ -25346,6 +25425,10 @@ msgstr "Φόρτωση περιεχομένου…"
 msgid "Loading context frames"
 msgstr "Φόρτωση καρέ πλαισίου"
 
+#: src/offline-review.tsx
+msgid "Loading conversation…"
+msgstr "Φόρτωση συνομιλίας…"
+
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/settings-schedules.tsx
 #: src/components/clio/workspace-navigation-rail-rows.tsx
@@ -25397,6 +25480,10 @@ msgstr "Φόρτωση προηγούμενων μηνυμάτων…"
 #: src/components/clio/run-record.tsx
 msgid "Loading earlier output"
 msgstr "Φόρτωση προηγούμενης εξόδου"
+
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Loading events…"
+msgstr "Φόρτωση συμβάντων…"
 
 #: src/components/clio/observability-provenance.tsx
 msgid "Loading evidence sources"
@@ -25679,6 +25766,10 @@ msgstr "Φόρτωση αποθηκευμένου αρχείου…"
 msgid "Loading saved files…"
 msgstr "Φόρτωση αποθηκευμένων αρχείων…"
 
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Loading saved output…"
+msgstr "Φόρτωση αποθηκευμένης εξόδου…"
+
 #: src/components/clio/closed-view-card.tsx
 msgid "Loading saved view…"
 msgstr "Φόρτωση αποθηκευμένης προβολής…"
@@ -25691,6 +25782,10 @@ msgstr "Φόρτωση χρονοπρογραμματισμών…"
 msgid "Loading science log"
 msgstr "Φόρτωση επιστημονικού ημερολογίου"
 
+#: src/lib/session-export/archive-orchestration.tsx
+msgid "Loading science log…"
+msgstr "Φόρτωση επιστημονικού ημερολογίου…"
+
 #: src/components/clio/settings-web-search.tsx
 msgid "Loading search sources…"
 msgstr "Φόρτωση πηγών αναζήτησης…"
@@ -25702,6 +25797,10 @@ msgstr "Φόρτωση υπηρεσίας…"
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "Loading services"
 msgstr "Φόρτωση υπηρεσιών"
+
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Loading session evidence…"
+msgstr "Φόρτωση στοιχείων συνεδρίας…"
 
 #: src/components/clio/settings-context-history.tsx
 msgid "Loading session retention…"
@@ -25842,6 +25941,10 @@ msgstr "Φόρτωση αυτού του χώρου εργασίας…"
 #: src/components/clio/infrastructure-tools.tsx
 msgid "Loading tool catalog"
 msgstr "Φόρτωση καταλόγου εργαλείων"
+
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Loading tool records…"
+msgstr "Φόρτωση εγγραφών εργαλείων…"
 
 #: src/components/clio/plugin-tool-settings.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
@@ -28900,6 +29003,10 @@ msgstr "Καμία καταχώριση δεν ταιριάζει με τα τρ
 msgid "No entries yet."
 msgstr "Δεν υπάρχουν ακόμη καταχωρίσεις."
 
+#: src/lib/session-export/archive-evidence.tsx
+msgid "No exact tool records stored for this session."
+msgstr "Δεν αποθηκεύτηκαν ακριβείς εγγραφές εργαλείων για αυτή τη συνεδρία."
+
 #: src/components/clio/extension-library-list.tsx
 msgid "No extensions match “{term}”."
 msgstr "Καμία επέκταση δεν ταιριάζει με «{term}»."
@@ -29084,6 +29191,10 @@ msgstr "Χωρίς όρια"
 #: src/components/clio/tool-operation.ts
 msgid "No lines"
 msgstr "Καμία γραμμή"
+
+#: src/lib/session-export/archive-evidence.tsx
+msgid "No loaded skills recorded in this session."
+msgstr "Δεν καταγράφηκαν φορτωμένες δεξιότητες σε αυτή τη συνεδρία."
 
 #: src/components/clio/a2ui-map.tsx
 msgid "No locations match the current filters. Adjust Filters to see them."
@@ -35460,6 +35571,10 @@ msgstr "Αρχική αιτία"
 msgid "Raw result"
 msgstr "Ακατέργαστο αποτέλεσμα"
 
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Raw session events"
+msgstr "Ακατέργαστα συμβάντα συνεδρίας"
+
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Raw values"
 msgstr "Ακατέργαστες τιμές"
@@ -38679,6 +38794,8 @@ msgstr "Ανάκτηση"
 #: src/components/clio/workspace-route-surfaces.tsx
 #: src/components/clio/workspace-terminal-panel.tsx
 #: src/components/reui/cascader/cascader-i18n.tsx
+#: src/lib/session-export/archive-evidence.tsx
+#: src/offline-review.tsx
 #: src/routes/connection-page.tsx
 #: src/routes/infrastructure-page.tsx
 msgid "Retry"
@@ -40179,6 +40296,11 @@ msgstr "Αποθηκεύτηκε σε {target}."
 #: src/components/clio/plugin-explorer.tsx
 msgid "Saved to Private local marketplace"
 msgstr "Αποθηκεύτηκε στην Ιδιωτική τοπική αγορά πρόσθετων"
+
+#. placeholder {0}: spilledOutputs.length
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Saved tool outputs ({0})"
+msgstr "Αποθηκευμένες έξοδοι εργαλείων ({0})"
 
 #: src/components/clio/closed-view-card.tsx
 msgid "Saved view"
@@ -42307,6 +42429,11 @@ msgstr "Εμφάνιση όλων"
 msgid "Show all ({count})"
 msgstr "Εμφάνιση όλων ({count})"
 
+#. placeholder {0}: childSessions.length
+#: src/offline-review.tsx
+msgid "Show all {0}"
+msgstr "Εμφάνιση όλων ({0})"
+
 #: src/components/clio/nested-tool-calls.tsx
 msgid "Show all {calls}"
 msgstr "Εμφάνιση όλων των {calls}"
@@ -42388,6 +42515,10 @@ msgstr "Εμφάνιση διάχυσης"
 #: src/components/clio/flow-step-details.tsx
 msgid "Show earlier ({count})"
 msgstr "Εμφάνιση προηγούμενων ({count})"
+
+#: src/lib/session-export/archive-conversation.tsx
+msgid "Show earlier messages"
+msgstr "Εμφάνιση προηγούμενων μηνυμάτων"
 
 #: src/components/clio/run-record.tsx
 msgid "Show earlier output"
@@ -42517,6 +42648,11 @@ msgstr "Εμφάνιση λιγότερων"
 msgid "Show less of {subject}"
 msgstr "Εμφάνιση λιγότερων: {subject}"
 
+#. placeholder {0}: events.length
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Show loaded raw events ({0})"
+msgstr "Εμφάνιση φορτωμένων ακατέργαστων συμβάντων ({0})"
+
 #: src/lib/session-export/archive-evidence.tsx
 msgid "Show loaded skill instructions"
 msgstr "Εμφάνιση φορτωμένων οδηγιών δεξιότητας"
@@ -42552,6 +42688,16 @@ msgstr "Εμφάνιση περισσότερων συνόλων δεδομέν�
 #: src/components/clio/settings-general.tsx
 msgid "Show more opens the full result. Diff previews use twice this limit."
 msgstr "Η επιλογή Εμφάνιση περισσότερων ανοίγει το πλήρες αποτέλεσμα. Οι προεπισκοπήσεις διαφορών χρησιμοποιούν το διπλάσιο αυτού του ορίου."
+
+#. placeholder {0}: spilledOutputs.length - visibleSpilled
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Show more saved outputs ({0} remaining)"
+msgstr "Εμφάνιση περισσότερων αποθηκευμένων εξόδων (απομένουν {0})"
+
+#. placeholder {0}: orderedSessions.length - visibleSessions
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Show more sessions ({0} remaining)"
+msgstr "Εμφάνιση περισσότερων συνεδριών (απομένουν {0})"
 
 #. placeholder {0}: rows.length - shown
 #: src/components/clio/context-sources.tsx
@@ -42778,6 +42924,10 @@ msgstr "Εμφανίζονται {shown} από {total} γραμμές, με υ�
 #: src/components/clio/table-query-rows.ts
 msgid "Showing {shown} of {total} rows."
 msgstr "Εμφανίζονται {shown} από {total} γραμμές."
+
+#: src/lib/session-export/archive-conversation.tsx
+msgid "Showing messages {firstShown}–{lastShown} of {total}"
+msgstr "Εμφάνιση μηνυμάτων {firstShown}–{lastShown} από {total}"
 
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "Showing part of this workspace; filter to find the rest."
@@ -48450,8 +48600,8 @@ msgid "These files are on the selected computer. Adding a file to your message k
 msgstr "Αυτά τα αρχεία βρίσκονται στον επιλεγμένο υπολογιστή. Η προσθήκη ενός αρχείου στο μήνυμά σας διατηρεί ένα αντίγραφό του όπως είναι τώρα."
 
 #: src/lib/session-export/archive-evidence.tsx
-msgid "These instructions and records were saved during this session. Expand an item to read it."
-msgstr "Αυτές οι οδηγίες και εγγραφές αποθηκεύτηκαν κατά τη διάρκεια αυτής της συνεδρίας. Αναπτύξτε ένα στοιχείο για να το διαβάσετε."
+msgid "These instructions and records were saved during this session. Expand a session or saved output to decode it on demand."
+msgstr "Αυτές οι οδηγίες και εγγραφές αποθηκεύτηκαν κατά τη διάρκεια αυτής της συνεδρίας. Αναπτύξτε μια συνεδρία ή αποθηκευμένη έξοδο για αποκωδικοποίηση κατ’ απαίτηση."
 
 #: src/components/clio/a2ui-map.tsx
 msgid "These points have no “{selectionField}” value to select by. Selecting a point here does nothing."

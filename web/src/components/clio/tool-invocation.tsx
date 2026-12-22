@@ -132,32 +132,29 @@ export function ClioToolInvocation({
       activityReveal.ids.has(tool.id) &&
       activityReveal.targetId !== tool.id,
   );
+  const offlineArchive = useOfflineArchive();
   const [resultOpen, setResultOpen] = useTranscriptDisclosure(
     surface !== 'evidence' && tool ? `tool-result:${tool.id}` : undefined,
     defaultOpen ??
       (!compact &&
         !tool?.parent_call_id &&
+        !(offlineArchive && Boolean(tool?.body)) &&
         !['cancelled', 'interrupted'].includes(tool?.state ?? '')),
     isRevealAncestor,
   );
   const timing = useToolTiming(tool);
   const duration = timing.runMs;
   const scriptRecap = useScriptCallsRecap(isRunPythonTool(tool?.name) ? tool?.id : undefined);
-  const offlineArchive = useOfflineArchive();
   const repository = useRepository();
   const hydrateSid = sessionId || tool?.session_id;
   const bodyRefKey = tool?.body ? `${tool.id}:${tool.body.revision ?? tool.body.message_id}` : '';
   const canHydrate = typeof repository.sessionTools === 'function';
   const [hydrationDoneKey, setHydrationDoneKey] = useState('');
   const hydrating = Boolean(
-    canHydrate &&
-      bodyRefKey &&
-      (resultOpen || open) &&
-      !offlineArchive &&
-      hydrationDoneKey !== bodyRefKey,
+    canHydrate && bodyRefKey && (resultOpen || open) && hydrationDoneKey !== bodyRefKey,
   );
   useEffect(() => {
-    if ((!resultOpen && !open) || !bodyRefKey || offlineArchive || !hydrateSid || !tool) return;
+    if ((!resultOpen && !open) || !bodyRefKey || !hydrateSid || !tool) return;
     if (!canHydrate) return;
     const controller = new AbortController();
     void repository
@@ -174,7 +171,7 @@ export function ClioToolInvocation({
         if (!controller.signal.aborted) setHydrationDoneKey(bodyRefKey);
       });
     return () => controller.abort();
-  }, [resultOpen, open, bodyRefKey, offlineArchive, hydrateSid, tool, repository, canHydrate]);
+  }, [resultOpen, open, bodyRefKey, hydrateSid, tool, repository, canHydrate]);
   const boundary = sandboxBoundary(tool?.output);
   useEffect(() => {
     let frame = 0;

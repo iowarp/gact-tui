@@ -302,6 +302,11 @@ msgstr "{0, plural, one {# cell} other {# cells}}"
 msgid "{0, plural, one {# change saved} other {# changes saved}}"
 msgstr "{0, plural, one {# change saved} other {# changes saved}}"
 
+#. placeholder {0}: childSessions.length
+#: src/offline-review.tsx
+msgid "{0, plural, one {# child session} other {# child sessions}}"
+msgstr "{0, plural, one {# child session} other {# child sessions}}"
+
 #. placeholder {0}: parseIntCount(citedBy[1]!)
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# cited by} other {# cited by}}"
@@ -361,8 +366,10 @@ msgstr "{0, plural, one {# ended sharing record} other {# ended sharing records}
 msgid "{0, plural, one {# entry} other {# entries}}"
 msgstr "{0, plural, one {# entry} other {# entries}}"
 
+#. placeholder {0}: entry.counts.semantic_events
 #. placeholder {0}: filteredRows.length
 #: src/components/clio/observability-activity.tsx
+#: src/lib/session-export/archive-evidence.tsx
 msgid "{0, plural, one {# event} other {# events}}"
 msgstr "{0, plural, one {# event} other {# events}}"
 
@@ -509,9 +516,11 @@ msgstr "{0, plural, one {# memory} other {# memories}}"
 msgid "{0, plural, one {# mesh node selected} other {# mesh nodes selected}}"
 msgstr "{0, plural, one {# mesh node selected} other {# mesh nodes selected}}"
 
+#. placeholder {0}: child.counts.messages
+#. placeholder {0}: entry.counts.messages
 #. placeholder {0}: item.messages.length
-#. placeholder {0}: rows.reduce((n, row) => n + row.messages.length, 0)
 #: src/components/clio/memory-inbox.tsx
+#: src/lib/session-export/archive-evidence.tsx
 #: src/offline-review.tsx
 msgid "{0, plural, one {# message} other {# messages}}"
 msgstr "{0, plural, one {# message} other {# messages}}"
@@ -870,6 +879,13 @@ msgstr "{0, plural, one {# tool available.} other {# tools available.}}"
 msgid "{0, plural, one {# tool available} other {# tools available}}"
 msgstr "{0, plural, one {# tool available} other {# tools available}}"
 
+#. placeholder {0}: child.counts.tool_records
+#. placeholder {0}: entry.counts.tool_records
+#: src/lib/session-export/archive-evidence.tsx
+#: src/offline-review.tsx
+msgid "{0, plural, one {# tool call} other {# tool calls}}"
+msgstr "{0, plural, one {# tool call} other {# tool calls}}"
+
 #. placeholder {0}: loaded.length
 #: src/components/clio/tool-search-presentation.ts
 msgid "{0, plural, one {# tool loaded} other {# tools loaded}}"
@@ -1208,6 +1224,11 @@ msgstr "{0, plural, one {Show # file from this reply in the side panel} other {S
 #: src/components/clio/artifact-card.tsx
 msgid "{0, plural, one {Show # file from this reply} other {Show all # files from this reply}}"
 msgstr "{0, plural, one {Show # file from this reply} other {Show all # files from this reply}}"
+
+#. placeholder {0}: Math.min(CHILD_SESSION_PAGE_SIZE, remainingChildren)
+#: src/offline-review.tsx
+msgid "{0, plural, one {Show # more child session} other {Show # more child sessions}}"
+msgstr "{0, plural, one {Show # more child session} other {Show # more child sessions}}"
 
 #. placeholder {0}: Math.min(RESOURCE_PAGE_SIZE, remaining)
 #: src/components/clio/ndp-dataset-row.tsx
@@ -2096,6 +2117,10 @@ msgstr "{changes, plural, one {# change} other {# changes}}"
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "{changes, plural, one {Published # change to {repository}.} other {Published # changes to {repository}.}}"
 msgstr "{changes, plural, one {Published # change to {repository}.} other {Published # changes to {repository}.}}"
+
+#: src/offline-review.tsx
+msgid "{childMsgLabel}, {childToolLabel}"
+msgstr "{childMsgLabel}, {childToolLabel}"
 
 #: src/components/clio/science-findings.tsx
 msgid "{cites, plural, one {cites # entry} other {cites # entries}}"
@@ -3656,6 +3681,10 @@ msgstr "{message} (row {row})."
 msgid "{message} The conversation remains available, and no action was taken by this view."
 msgstr "{message} The conversation remains available, and no action was taken by this view."
 
+#: src/lib/session-export/archive-evidence.tsx
+msgid "{messageLabel}, {toolLabel}, {eventLabel}"
+msgstr "{messageLabel}, {toolLabel}, {eventLabel}"
+
 #. placeholder {0}: question.targets.length
 #: src/components/clio/science-findings.tsx
 msgid "{met} of {0} met"
@@ -4235,6 +4264,10 @@ msgstr "{nestedFailedCount, plural, one {# nested call failed} other {# nested c
 #: src/components/clio/study-report-banner.tsx
 msgid "{newerEntries, plural, one {# entry was added to the log after this was written} other {# entries were added to the log after this was written}}"
 msgstr "{newerEntries, plural, one {# entry was added to the log after this was written} other {# entries were added to the log after this was written}}"
+
+#: src/lib/session-export/archive-conversation.tsx
+msgid "{nextStep, plural, one {Show next # message} other {Show next # messages}}"
+msgstr "{nextStep, plural, one {Show next # message} other {Show next # messages}}"
 
 #: src/components/clio/job-card.tsx
 #: src/lib/job-charge.ts
@@ -5533,6 +5566,10 @@ msgstr "{totalCount, plural, one {# entry} other {# entries}}"
 #: src/lib/credential-location.ts
 msgid "{totalHours, plural, one {about an hour} other {about # hours}}"
 msgstr "{totalHours, plural, one {about an hour} other {about # hours}}"
+
+#: src/offline-review.tsx
+msgid "{totalMessageCount, plural, one {# message} other {# messages}}"
+msgstr "{totalMessageCount, plural, one {# message} other {# messages}}"
 
 #: src/lib/auth-delegations.ts
 msgid "{totalMinutes, plural, one {# minute} other {# minutes}}"
@@ -10682,7 +10719,7 @@ msgstr "Bundled"
 msgid "Bundled {name}"
 msgstr "Bundled {name}"
 
-#. placeholder {0}: data.manifest.files.length
+#. placeholder {0}: manifest.files.length
 #: src/lib/session-export/archive-workbench.tsx
 msgid "Bundled archive files ({0})"
 msgstr "Bundled archive files ({0})"
@@ -15554,6 +15591,18 @@ msgstr "Could not load items."
 msgid "Could not load preview."
 msgstr "Could not load preview."
 
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Could not load saved output: {error}"
+msgstr "Could not load saved output: {error}"
+
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Could not load session evidence: {metaError}"
+msgstr "Could not load session evidence: {metaError}"
+
+#: src/offline-review.tsx
+msgid "Could not load session: {error}"
+msgstr "Could not load session: {error}"
+
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Could not load sign-ins on other machines."
 msgstr "Could not load sign-ins on other machines."
@@ -19483,6 +19532,10 @@ msgstr "Expand {verb}"
 msgid "Expand all"
 msgstr "Expand all"
 
+#: src/offline-review.tsx
+msgid "Expand any child session to load its conversation"
+msgstr "Expand any child session to load its conversation"
+
 #: src/components/clio/tool-compact-row.tsx
 msgid "Expand denied {action}"
 msgstr "Expand denied {action}"
@@ -21154,6 +21207,10 @@ msgstr "From a tool result"
 #: src/lib/plugin-review.ts
 msgid "From an unknown source"
 msgstr "From an unknown source"
+
+#: src/lib/session-export/archive-conversation.tsx
+msgid "From beginning"
+msgstr "From beginning"
 
 #. placeholder {0}: calls.map((c) => c.callId).join(', ')
 #: src/components/clio/science-log-model.ts
@@ -24220,6 +24277,10 @@ msgstr "Jump to {role} message {number}"
 msgid "Jump to latest"
 msgstr "Jump to latest"
 
+#: src/lib/session-export/archive-conversation.tsx
+msgid "Jump to latest messages"
+msgstr "Jump to latest messages"
+
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Just finished"
 msgstr "Just finished"
@@ -25040,6 +25101,11 @@ msgstr "Load earlier messages"
 msgid "Load earlier runs"
 msgstr "Load earlier runs"
 
+#. placeholder {0}: entry.counts.tool_records
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Load exact tool records ({0})"
+msgstr "Load exact tool records ({0})"
+
 #: src/components/clio/workspace-text-view.tsx
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "Load more"
@@ -25089,6 +25155,19 @@ msgstr "Load more work"
 #: src/components/clio/transcript-inline-states.tsx
 msgid "Load newer messages"
 msgstr "Load newer messages"
+
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Load next batch ({eventBucketsLoaded}/{totalEventBuckets})"
+msgstr "Load next batch ({eventBucketsLoaded}/{totalEventBuckets})"
+
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Load next batch ({toolBucketsLoaded}/{totalToolBuckets})"
+msgstr "Load next batch ({toolBucketsLoaded}/{totalToolBuckets})"
+
+#. placeholder {0}: entry.counts.semantic_events
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Load raw events ({0})"
+msgstr "Load raw events ({0})"
 
 #: src/components/clio/skill-tool-presentation.ts
 #: src/components/clio/tool-operation-contract.ts
@@ -25345,6 +25424,10 @@ msgstr "Loading content…"
 msgid "Loading context frames"
 msgstr "Loading context frames"
 
+#: src/offline-review.tsx
+msgid "Loading conversation…"
+msgstr "Loading conversation…"
+
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/settings-schedules.tsx
 #: src/components/clio/workspace-navigation-rail-rows.tsx
@@ -25396,6 +25479,10 @@ msgstr "Loading earlier messages…"
 #: src/components/clio/run-record.tsx
 msgid "Loading earlier output"
 msgstr "Loading earlier output"
+
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Loading events…"
+msgstr "Loading events…"
 
 #: src/components/clio/observability-provenance.tsx
 msgid "Loading evidence sources"
@@ -25678,6 +25765,10 @@ msgstr "Loading saved file…"
 msgid "Loading saved files…"
 msgstr "Loading saved files…"
 
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Loading saved output…"
+msgstr "Loading saved output…"
+
 #: src/components/clio/closed-view-card.tsx
 msgid "Loading saved view…"
 msgstr "Loading saved view…"
@@ -25690,6 +25781,10 @@ msgstr "Loading schedules…"
 msgid "Loading science log"
 msgstr "Loading science log"
 
+#: src/lib/session-export/archive-orchestration.tsx
+msgid "Loading science log…"
+msgstr "Loading science log…"
+
 #: src/components/clio/settings-web-search.tsx
 msgid "Loading search sources…"
 msgstr "Loading search sources…"
@@ -25701,6 +25796,10 @@ msgstr "Loading service…"
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "Loading services"
 msgstr "Loading services"
+
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Loading session evidence…"
+msgstr "Loading session evidence…"
 
 #: src/components/clio/settings-context-history.tsx
 msgid "Loading session retention…"
@@ -25841,6 +25940,10 @@ msgstr "Loading this workspace…"
 #: src/components/clio/infrastructure-tools.tsx
 msgid "Loading tool catalog"
 msgstr "Loading tool catalog"
+
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Loading tool records…"
+msgstr "Loading tool records…"
 
 #: src/components/clio/plugin-tool-settings.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
@@ -28899,6 +29002,10 @@ msgstr "No entries match the current filters. Clear a filter or search term to s
 msgid "No entries yet."
 msgstr "No entries yet."
 
+#: src/lib/session-export/archive-evidence.tsx
+msgid "No exact tool records stored for this session."
+msgstr "No exact tool records stored for this session."
+
 #: src/components/clio/extension-library-list.tsx
 msgid "No extensions match “{term}”."
 msgstr "No extensions match “{term}”."
@@ -29083,6 +29190,10 @@ msgstr "No limits"
 #: src/components/clio/tool-operation.ts
 msgid "No lines"
 msgstr "No lines"
+
+#: src/lib/session-export/archive-evidence.tsx
+msgid "No loaded skills recorded in this session."
+msgstr "No loaded skills recorded in this session."
 
 #: src/components/clio/a2ui-map.tsx
 msgid "No locations match the current filters. Adjust Filters to see them."
@@ -35459,6 +35570,10 @@ msgstr "Raw reason"
 msgid "Raw result"
 msgstr "Raw result"
 
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Raw session events"
+msgstr "Raw session events"
+
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Raw values"
 msgstr "Raw values"
@@ -38678,6 +38793,8 @@ msgstr "Retrieval"
 #: src/components/clio/workspace-route-surfaces.tsx
 #: src/components/clio/workspace-terminal-panel.tsx
 #: src/components/reui/cascader/cascader-i18n.tsx
+#: src/lib/session-export/archive-evidence.tsx
+#: src/offline-review.tsx
 #: src/routes/connection-page.tsx
 #: src/routes/infrastructure-page.tsx
 msgid "Retry"
@@ -40178,6 +40295,11 @@ msgstr "Saved to {target}."
 #: src/components/clio/plugin-explorer.tsx
 msgid "Saved to Private local marketplace"
 msgstr "Saved to Private local marketplace"
+
+#. placeholder {0}: spilledOutputs.length
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Saved tool outputs ({0})"
+msgstr "Saved tool outputs ({0})"
 
 #: src/components/clio/closed-view-card.tsx
 msgid "Saved view"
@@ -42306,6 +42428,11 @@ msgstr "Show All"
 msgid "Show all ({count})"
 msgstr "Show all ({count})"
 
+#. placeholder {0}: childSessions.length
+#: src/offline-review.tsx
+msgid "Show all {0}"
+msgstr "Show all {0}"
+
 #: src/components/clio/nested-tool-calls.tsx
 msgid "Show all {calls}"
 msgstr "Show all {calls}"
@@ -42387,6 +42514,10 @@ msgstr "Show diffusion"
 #: src/components/clio/flow-step-details.tsx
 msgid "Show earlier ({count})"
 msgstr "Show earlier ({count})"
+
+#: src/lib/session-export/archive-conversation.tsx
+msgid "Show earlier messages"
+msgstr "Show earlier messages"
 
 #: src/components/clio/run-record.tsx
 msgid "Show earlier output"
@@ -42516,6 +42647,11 @@ msgstr "Show less"
 msgid "Show less of {subject}"
 msgstr "Show less of {subject}"
 
+#. placeholder {0}: events.length
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Show loaded raw events ({0})"
+msgstr "Show loaded raw events ({0})"
+
 #: src/lib/session-export/archive-evidence.tsx
 msgid "Show loaded skill instructions"
 msgstr "Show loaded skill instructions"
@@ -42551,6 +42687,16 @@ msgstr "Show more datasets"
 #: src/components/clio/settings-general.tsx
 msgid "Show more opens the full result. Diff previews use twice this limit."
 msgstr "Show more opens the full result. Diff previews use twice this limit."
+
+#. placeholder {0}: spilledOutputs.length - visibleSpilled
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Show more saved outputs ({0} remaining)"
+msgstr "Show more saved outputs ({0} remaining)"
+
+#. placeholder {0}: orderedSessions.length - visibleSessions
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Show more sessions ({0} remaining)"
+msgstr "Show more sessions ({0} remaining)"
 
 #. placeholder {0}: rows.length - shown
 #: src/components/clio/context-sources.tsx
@@ -42777,6 +42923,10 @@ msgstr "Showing {shown} of {total} rows, downsampled ({method})."
 #: src/components/clio/table-query-rows.ts
 msgid "Showing {shown} of {total} rows."
 msgstr "Showing {shown} of {total} rows."
+
+#: src/lib/session-export/archive-conversation.tsx
+msgid "Showing messages {firstShown}–{lastShown} of {total}"
+msgstr "Showing messages {firstShown}–{lastShown} of {total}"
 
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "Showing part of this workspace; filter to find the rest."
@@ -48449,8 +48599,8 @@ msgid "These files are on the selected computer. Adding a file to your message k
 msgstr "These files are on the selected computer. Adding a file to your message keeps a copy of it as it is now."
 
 #: src/lib/session-export/archive-evidence.tsx
-msgid "These instructions and records were saved during this session. Expand an item to read it."
-msgstr "These instructions and records were saved during this session. Expand an item to read it."
+msgid "These instructions and records were saved during this session. Expand a session or saved output to decode it on demand."
+msgstr "These instructions and records were saved during this session. Expand a session or saved output to decode it on demand."
 
 #: src/components/clio/a2ui-map.tsx
 msgid "These points have no “{selectionField}” value to select by. Selecting a point here does nothing."
