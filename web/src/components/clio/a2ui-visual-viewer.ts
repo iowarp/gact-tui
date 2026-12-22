@@ -322,6 +322,11 @@ async function captureMounted(target: HTMLElement, matches: () => boolean): Prom
   for (const node of target.querySelectorAll<VisualNode>('[data-slot="a2ui-chart-view"]')) {
     if (displayed(node)) await node.__clioChart?.view.runAsync();
   }
+  await Promise.all(
+    [...target.querySelectorAll('img')]
+      .filter((image) => displayed(image))
+      .map((image) => image.decode().catch(() => undefined)),
+  );
   await nextFrame();
   if (!matches()) throw new Error('The definition or viewer state changed before capture.');
   const rect = target.getBoundingClientRect();
@@ -402,6 +407,9 @@ export function useA2uiVisualViewer(
   const repository = useRepository();
   const shared = useContext(A2uiViewerLeaseContext);
   const ownLease = useRef<A2uiViewerLease | null>(null);
+  const surfaceRef = useRef(surface);
+  surfaceRef.current = surface;
+  const { id: surfaceId, revision: surfaceRevision, session_id: sessionId } = surface;
   useEffect(() => {
     const node = root.current;
     // While the surface is mounted only for an off-screen capture, its suspended
@@ -437,7 +445,7 @@ export function useA2uiVisualViewer(
       if (settledViewport && node.querySelector(CAPTURE_MOUNTED_VIEWERS))
         view.viewport = settledViewport;
       else settledViewport = view.viewport;
-      const state = { ...view, ...boundControls(surface, model) };
+      const state = { ...view, ...boundControls(surfaceRef.current, model) };
       const readiness = viewReadiness(node);
       const observed = {
         ...(compactVisualState(state) as Record<string, unknown>),
@@ -448,8 +456,8 @@ export function useA2uiVisualViewer(
       fingerprint = next;
       return {
         viewer_id: lease.viewerId,
-        surface_id: surface.id,
-        revision: surface.revision,
+        surface_id: surfaceId,
+        revision: surfaceRevision,
         view_revision: lease.epoch,
         artifact_id: artifactId,
         state: observed,
@@ -469,7 +477,7 @@ export function useA2uiVisualViewer(
           )
             throw new Error('The view changed before its control could be applied.');
           const { path, value } = request.data_model_update;
-          if (!boundControls(surface, model).controls.some((control) => control.path === path))
+          if (!boundControls(surfaceRef.current, model).controls.some((control) => control.path === path))
             throw new Error('The requested path is not a declared view binding.');
           model.dataModel.set(path, value);
           lease.advance();
@@ -480,7 +488,7 @@ export function useA2uiVisualViewer(
         const current = report();
         await reporter.send(current);
         await repository.completeA2uiCapture(
-          surface.session_id,
+          sessionId,
           {
             request_id: request.request_id,
             viewer_id: lease.viewerId,
@@ -508,7 +516,7 @@ export function useA2uiVisualViewer(
       // during capture, independently of the local comparison.
       await reporter.send();
       await repository.completeA2uiCapture(
-        surface.session_id,
+        sessionId,
         {
           request_id: request.request_id,
           viewer_id: lease.viewerId,
@@ -523,7 +531,7 @@ export function useA2uiVisualViewer(
       viewerId: lease.viewerId,
       report,
       post: (current, signal, keepalive) =>
-        repository.reportA2uiViewer!(surface.session_id, current, signal, keepalive),
+        repository.reportA2uiViewer!(sessionId, current, signal, keepalive),
       respond,
     });
     return () => {
@@ -532,5 +540,5 @@ export function useA2uiVisualViewer(
       window.clearTimeout(pendingCheck);
       lease.advance();
     };
-  }, [artifactId, enabled, model, repository, root, shared, surface]);
+  }, [artifactId, enabled, model, repository, root, sessionId, shared, surfaceId, surfaceRevision]);
 }

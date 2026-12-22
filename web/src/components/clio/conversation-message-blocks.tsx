@@ -1,8 +1,17 @@
 import { ActionAlertCard } from './action-alert-card';
 import { responseArtifactBlocks } from '@/lib/artifact-presentation';
-import type { A2UIActionLifecycle, A2UISurface, Artifact, MessageBlock } from '@clio/core/v3';
+import type {
+  A2UIActionLifecycle,
+  A2UIInteraction,
+  A2UISurface,
+  A2uiCaptureRequest,
+  A2uiViewerReport,
+  Artifact,
+  MessageBlock,
+} from '@clio/core/v3';
 import { AlertTriangleIcon, ExternalLinkIcon, RouteIcon } from 'lucide-react';
 import {
+  memo,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -10,6 +19,7 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type RefObject,
 } from 'react';
 import {
   Plan,
@@ -20,9 +30,18 @@ import {
   PlanTrigger,
 } from '@/components/ai-elements/plan';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useRepository } from '@/hooks/use-repository';
 import { ClioA2UISurface } from './a2ui-surface';
-import { useSuspendedA2uiViewer } from './a2ui-suspended-viewer';
+import {
+  CHANGED_BEFORE_CAPTURE,
+  SUSPENDED_CONTROL_REFUSAL,
+  SUSPENDED_VIEW_STATE,
+  mountedSurfaceRoot,
+  useSuspendedA2uiViewer,
+} from './a2ui-suspended-viewer';
 import { A2uiViewerLease, A2uiViewerLeaseContext } from './a2ui-viewer-lease';
+import { A2uiViewerReporter } from './a2ui-viewer-reporter';
+import { captureVisualRequest, displayed, runCaptureBudget } from './a2ui-visual-viewer';
 import { ExternalLink } from '@/components/ui/external-link';
 import { McpAppReopenableCard } from './mcp-app-reopen';
 import { ClioArtifactAttachments, ClioArtifactCard } from './artifact-card';
@@ -176,6 +195,323 @@ export function DeferredA2UISurface({
     </div>
   );
 }
+
+interface SuspendedBridgeEntry {
+  surface: A2UISurface;
+  sessionId: string;
+  revision: number;
+  epoch: number;
+  lease: A2uiViewerLease;
+  reporter: A2uiViewerReporter;
+}
+
+interface ActiveVirtualizedCapture {
+  requestId: string;
+  surface: A2UISurface;
+  lease: A2uiViewerLease;
+  actionLifecycle?: A2UIActionLifecycle;
+}
+
+/** Delay after scrolling stops before syncing suspended leases, avoiding churn mid-scroll. */
+const VIRTUALIZED_SUSPENDED_SCROLL_IDLE_MS = 500;
+/** Hard O(1) ceiling on concurrent off-screen suspended leases in very long conversations. */
+const MAX_SUSPENDED_VIRTUALIZED_VIEWERS = 32;
+
+/**
+ * Keeps A2UI surfaces from unmounted virtualized rows capturable with O(1) DOM and
+ * network cost: renders zero capture hosts at rest or during scroll, caps concurrent
+ * off-screen leases (prioritizing most recently revised / latest rows), and lazily
+ * mounts a single off-screen host only for the duration of an active capture request.
+ */
+export const VirtualizedA2uiCaptureBridge = memo(function VirtualizedA2uiCaptureBridge({
+  actionLifecycles,
+  getMountedRowIndices,
+  interactions,
+  referencedSurfaceRowIndices,
+  scrollContainerRef,
+  surfaces,
+}: {
+  actionLifecycles?: Record<string, A2UIActionLifecycle>;
+  getMountedRowIndices: () => readonly number[];
+  interactions?: readonly A2UIInteraction[];
+  referencedSurfaceRowIndices: ReadonlyMap<string, readonly number[]>;
+  scrollContainerRef: RefObject<HTMLDivElement | null>;
+  surfaces: Record<string, A2UISurface>;
+}) {
+  const repository = useRepository();
+  const entriesRef = useRef(new Map<string, SuspendedBridgeEntry>());
+  const captureHostRef = useRef<HTMLDivElement>(null);
+  const captureQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const actionLifecyclesRef = useRef(actionLifecycles);
+  useEffect(() => {
+    actionLifecyclesRef.current = actionLifecycles;
+  }, [actionLifecycles]);
+  const seenRevisionRef = useRef(new Map<string, number>());
+  const touchedOrderRef = useRef(new Map<string, number>());
+  const touchSeqRef = useRef(0);
+  const scrollIdleTimerRef = useRef(0);
+  const scrollingRef = useRef(false);
+  const [activeCapture, setActiveCapture] = useState<ActiveVirtualizedCapture | null>(null);
+
+  const reconcile = useCallback(() => {
+    const entries = entriesRef.current;
+    if (!repository.reportA2uiViewer) {
+      for (const entry of entries.values()) {
+        entry.reporter.stop();
+        entry.lease.advance();
+      }
+      entries.clear();
+      return;
+    }
+
+    const mountedRows = new Set(getMountedRowIndices());
+    const candidates: Array<{ surface: A2UISurface; priority: number; latestRow: number }> = [];
+    for (const surface of Object.values(surfaces)) {
+      const prevRev = seenRevisionRef.current.get(surface.id);
+      if (prevRev !== surface.revision) {
+        seenRevisionRef.current.set(surface.id, surface.revision);
+        if (prevRev !== undefined) {
+          touchSeqRef.current += 1;
+          touchedOrderRef.current.set(surface.id, touchSeqRef.current);
+        }
+      }
+      if (
+        surface.state === 'deleted' ||
+        surfaceAwaitsPendingResponse(interactions, surface.id)
+      ) {
+        continue;
+      }
+      const ownerRows = referencedSurfaceRowIndices.get(surface.id);
+      if (!ownerRows?.length) continue;
+      if (ownerRows.every((rowIndex) => !mountedRows.has(rowIndex))) {
+        const latestRow = ownerRows[ownerRows.length - 1] ?? 0;
+        candidates.push({
+          surface,
+          priority: touchedOrderRef.current.get(surface.id) ?? 0,
+          latestRow,
+        });
+      }
+    }
+
+    candidates.sort((left, right) => right.priority - left.priority || right.latestRow - left.latestRow);
+    const needed = new Map<string, A2UISurface>();
+    for (const item of candidates.slice(0, MAX_SUSPENDED_VIRTUALIZED_VIEWERS)) {
+      needed.set(item.surface.id, item.surface);
+    }
+
+    for (const [surfaceId, entry] of entries) {
+      const next = needed.get(surfaceId);
+      if (!next || next.session_id !== entry.sessionId) {
+        entry.reporter.stop();
+        entry.lease.advance();
+        entries.delete(surfaceId);
+      }
+    }
+
+    for (const [surfaceId, surface] of needed) {
+      const existing = entries.get(surfaceId);
+      if (existing) {
+        existing.surface = surface;
+        if (existing.revision !== surface.revision) {
+          existing.revision = surface.revision;
+          existing.epoch = existing.lease.advance();
+          existing.reporter.wake();
+        }
+        continue;
+      }
+
+      const lease = new A2uiViewerLease();
+      const entry: SuspendedBridgeEntry = {
+        surface,
+        sessionId: surface.session_id,
+        revision: surface.revision,
+        epoch: lease.advance(),
+        lease,
+        reporter: null as unknown as A2uiViewerReporter,
+      };
+      const report = (): A2uiViewerReport => {
+        const container = scrollContainerRef.current;
+        return {
+          viewer_id: lease.viewerId,
+          surface_id: entry.surface.id,
+          revision: entry.revision,
+          view_revision: entry.epoch,
+          artifact_id: '',
+          state: SUSPENDED_VIEW_STATE,
+          visible: Boolean(container && displayed(container)) && document.visibilityState === 'visible',
+          ready: true,
+        };
+      };
+      const capture = (request: A2uiCaptureRequest, signal: AbortSignal) => {
+        const matches = () =>
+          !signal.aborted &&
+          lease.epoch === entry.epoch &&
+          request.revision === entry.revision &&
+          request.view_revision === entry.epoch;
+        if (request.data_model_update) {
+          return Promise.resolve({
+            error: SUSPENDED_CONTROL_REFUSAL,
+            view_revision: entry.epoch,
+            previous_view_revision: request.view_revision,
+          });
+        }
+        if (!matches()) return Promise.resolve({ error: CHANGED_BEFORE_CAPTURE });
+        let resolveOutcome!: (outcome: { png_base64?: string; error?: string }) => void;
+        const resultPromise = new Promise<{ png_base64?: string; error?: string }>((resolve) => {
+          resolveOutcome = resolve;
+        });
+        captureQueueRef.current = captureQueueRef.current
+          .catch(() => undefined)
+          .then(async () => {
+            if (!matches()) {
+              resolveOutcome({ error: CHANGED_BEFORE_CAPTURE });
+              return;
+            }
+            setActiveCapture({
+              requestId: request.request_id,
+              surface: entry.surface,
+              lease,
+              actionLifecycle: actionLifecyclesRef.current?.[entry.surface.id],
+            });
+            try {
+              const { png, error } = await runCaptureBudget(async () =>
+                captureVisualRequest(
+                  await mountedSurfaceRoot(captureHostRef, matches),
+                  request,
+                  matches,
+                ),
+              );
+              resolveOutcome(error ? { error } : { png_base64: png });
+            } catch (err) {
+              resolveOutcome({
+                error: err instanceof Error ? err.message : String(err),
+              });
+            } finally {
+              setActiveCapture((current) =>
+                current?.requestId === request.request_id ? null : current,
+              );
+            }
+          });
+        return resultPromise;
+      };
+      entry.reporter = new A2uiViewerReporter({
+        viewerId: lease.viewerId,
+        watchChanges: false,
+        shouldDeferKeepalive: () => scrollingRef.current,
+        report,
+        post: (current, signal, keepalive) =>
+          repository.reportA2uiViewer!(entry.sessionId, current, signal, keepalive),
+        respond: async (request, reporter) => {
+          const outcome = await capture(request, reporter.signal);
+          await reporter.send();
+          await repository.completeA2uiCapture(
+            entry.sessionId,
+            {
+              request_id: request.request_id,
+              viewer_id: lease.viewerId,
+              revision: request.revision,
+              view_revision: request.view_revision,
+              ...outcome,
+            },
+            reporter.signal,
+          );
+        },
+      });
+      entries.set(surfaceId, entry);
+    }
+  }, [
+    getMountedRowIndices,
+    interactions,
+    referencedSurfaceRowIndices,
+    repository,
+    scrollContainerRef,
+    surfaces,
+  ]);
+
+  const reconcileRef = useRef(reconcile);
+  // Surface creation/revision or interaction changes reconcile immediately so an off-screen
+  // revision is announced without delay.
+  useEffect(() => {
+    reconcileRef.current = reconcile;
+    reconcile();
+  }, [reconcile]);
+
+  // Passive scroll listener keeps scrollingRef true until scrolling settles for 500ms,
+  // pausing suspended keepalive POSTs and lease churn mid-scroll.
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    const scheduleSettle = () => {
+      window.clearTimeout(scrollIdleTimerRef.current);
+      scrollIdleTimerRef.current = window.setTimeout(() => {
+        scrollingRef.current = false;
+        reconcileRef.current();
+        for (const entry of entriesRef.current.values()) {
+          entry.reporter.flushDeferredKeepalive();
+        }
+      }, VIRTUALIZED_SUSPENDED_SCROLL_IDLE_MS);
+    };
+    const onScroll = () => {
+      scrollingRef.current = true;
+      scheduleSettle();
+    };
+    container.addEventListener('scroll', onScroll, { passive: true });
+    let resizeObserver: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => {
+        if (!scrollingRef.current) scheduleSettle();
+      });
+      resizeObserver.observe(container);
+    }
+    return () => {
+      container.removeEventListener('scroll', onScroll);
+      resizeObserver?.disconnect();
+      window.clearTimeout(scrollIdleTimerRef.current);
+    };
+  }, [scrollContainerRef]);
+
+  useEffect(
+    () => () => {
+      for (const entry of entriesRef.current.values()) {
+        entry.reporter.stop();
+        entry.lease.advance();
+      }
+      entriesRef.current.clear();
+    },
+    [],
+  );
+
+  const activeLeaseContext = useMemo(
+    () => (activeCapture ? { lease: activeCapture.lease, suspended: true } : null),
+    [activeCapture],
+  );
+
+  if (!activeCapture || !activeLeaseContext) return null;
+
+  return (
+    <div
+      aria-hidden="true"
+      data-a2ui-viewport="capture"
+      data-slot="virtualized-a2ui-capture-host"
+      inert
+      ref={captureHostRef}
+      style={{
+        position: 'fixed',
+        left: -20000,
+        top: 0,
+        width: 'min(896px, calc(100vw - 96px))',
+        pointerEvents: 'none',
+      }}
+    >
+      <A2uiViewerLeaseContext.Provider value={activeLeaseContext}>
+        <ClioA2UISurface
+          actionLifecycle={activeCapture.actionLifecycle}
+          surface={activeCapture.surface}
+        />
+      </A2uiViewerLeaseContext.Provider>
+    </div>
+  );
+});
 
 type MessageBlockViewProps = Omit<ClioConversationProps, 'messages'> & {
   block: MessageBlock;
