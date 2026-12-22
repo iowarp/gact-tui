@@ -100,7 +100,7 @@ export function PaneResizeHandle({
     if (event.button !== 0) return;
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
-    event.currentTarget.focus();
+    event.currentTarget.focus({ preventScroll: true });
     drag.current = { start: at(event), size };
   };
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {

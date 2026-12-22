@@ -1,24 +1,21 @@
-import type { ScienceStudy, ScienceView, StudyReportStatus } from '@clio/core/v3';
+import type { ScienceStudy, ScienceView } from '@clio/core/v3';
 import {
-  AlertTriangleIcon,
   CheckIcon,
   ChevronDownIcon,
   ChevronRightIcon,
   ChevronsUpDownIcon,
   CircleDotIcon,
   EyeIcon,
-  FileTextIcon,
   FilterIcon,
   LayersIcon,
   LayoutDashboardIcon,
-  LoaderCircleIcon,
   LoaderIcon,
   MinusIcon,
   SearchIcon,
   ShieldCheckIcon,
   WorkflowIcon,
 } from 'lucide-react';
-import { AddIcon, RemoveIcon, RetryIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, RemoveIcon } from '@/lib/icon-vocabulary';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { hintProps } from '@/lib/hover-hint';
 import { cn } from '@/lib/utils';
@@ -35,6 +32,7 @@ import {
   type ScienceVerticalSpace,
 } from './science-map-layout';
 import { PaneResizeHandle } from './science-marks';
+import { ReportActions, type ReportProgress } from './science-report';
 import { plainProse, type StudyHeaderFacts } from './science-study-view';
 import { ph, plural, t } from '@lingui/core/macro';
 
@@ -51,13 +49,7 @@ export interface StudyHeaderProps {
   facts: StudyHeaderFacts;
   views: readonly ScienceView[];
   onOpenView: (view: ScienceView) => void;
-  /** Compiled report status from `GET /v1/sessions/{sid}/science-log`. */
-  report?: StudyReportStatus | null;
-  /** Open the compiled report file in the workbench viewer. */
-  onOpenReport?: (path: string) => void;
-  /** Start the report writer; absent where a report cannot be written. */
-  onWriteReport?: () => void;
-  writingReport?: boolean;
+  progress?: ReportProgress;
   verticalSpace?: ScienceVerticalSpace;
   onVerticalSpaceChange?: (space: ScienceVerticalSpace) => void;
   collapsed?: boolean;
@@ -72,16 +64,12 @@ export function StudyHeader({
   facts,
   views,
   onOpenView,
-  report,
-  onOpenReport,
-  onWriteReport,
-  writingReport,
+  progress,
   verticalSpace = 'normal',
   onVerticalSpaceChange,
   collapsed = true,
   onToggleCollapsed,
 }: StudyHeaderProps) {
-  const reportBusy = Boolean(writingReport || report?.writing);
   const cleanName = useMemo(() => plainProse(name), [name]);
   const [questionHeight, setQuestionHeight] = useState<number | undefined>(undefined);
   const [naturalHeight, setNaturalHeight] = useState(88);
@@ -140,7 +128,7 @@ export function StudyHeader({
               type="button"
             >
               <ChevronRightIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
-              <span className="truncate font-voice text-sm font-semibold text-foreground">
+              <span className="truncate text-ui font-semibold text-foreground">
                 {cleanName}
               </span>
             </button>
@@ -195,7 +183,7 @@ export function StudyHeader({
                 className="clio-scrollbar mt-0.5 overflow-y-auto pr-1"
                 style={{ maxHeight: questionHeight ?? 200, height: questionHeight }}
               >
-                <h2 className="font-voice text-[15px] leading-snug font-semibold break-words text-foreground">
+                <h2 className="text-h3 leading-snug font-semibold break-words text-foreground">
                   {cleanName}
                 </h2>
               </div>
@@ -300,56 +288,7 @@ export function StudyHeader({
               </button>
             ))}
           </div>
-          {report?.exists && onOpenReport ? (
-            <div className="flex flex-wrap items-center gap-1.5" data-slot="study-report-actions">
-              <button
-                className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-hover"
-                data-slot="open-report"
-                onClick={() => onOpenReport(report.path)}
-                type="button"
-              >
-                <FileTextIcon aria-hidden="true" className="size-3.5" />
-                {t`Open report`}
-                {report.out_of_date ? (
-                  <AlertTriangleIcon
-                    aria-label={t`Report is out of date`}
-                    className="size-3.5 text-warning"
-                  />
-                ) : null}
-              </button>
-              {report.out_of_date && onWriteReport ? (
-                <button
-                  className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border border-border bg-background px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
-                  data-slot="rewrite-report"
-                  disabled={reportBusy}
-                  onClick={onWriteReport}
-                  type="button"
-                >
-                  {reportBusy ? (
-                    <LoaderCircleIcon aria-hidden="true" className="size-3.5 animate-spin" />
-                  ) : (
-                    <RetryIcon aria-hidden="true" className="size-3.5" />
-                  )}
-                  {reportBusy ? t`Writing report…` : t`Write again`}
-                </button>
-              ) : null}
-            </div>
-          ) : onWriteReport ? (
-            <button
-              className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-60"
-              data-slot="write-report"
-              disabled={reportBusy}
-              onClick={onWriteReport}
-              type="button"
-            >
-              {reportBusy ? (
-                <LoaderCircleIcon aria-hidden="true" className="size-3.5 animate-spin" />
-              ) : (
-                <FileTextIcon aria-hidden="true" className="size-3.5" />
-              )}
-              {reportBusy ? t`Writing report…` : t`Write report`}
-            </button>
-          ) : null}
+          {progress ? <ReportActions progress={progress} /> : null}
         </div>
       </div>
       {!collapsed ? (
@@ -440,7 +379,7 @@ export function StudyFilterBar({
             aria-label={t`Search entries`}
             className="h-7 w-full rounded-md border border-border bg-card pr-2.5 pl-8 text-xs text-foreground placeholder:text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
             onChange={(event) => onChange({ ...filters, query: event.target.value })}
-            placeholder={t`Search hypotheses, observations, agents…`}
+            placeholder={t`Search ideas, runs, agents…`}
             type="search"
             value={filters.query}
           />
@@ -485,15 +424,15 @@ export function StudyFilterBar({
         <div className="mt-2 flex flex-wrap items-center gap-2">
           {index.hypotheses.length > 0 ? (
             <select
-              aria-label={t`Filter by hypothesis`}
+              aria-label={t`Filter by idea`}
               className={SELECT_CLS}
               onChange={(event) => onChange({ ...filters, hypothesisId: event.target.value })}
               value={filters.hypothesisId}
             >
-              <option value="">{t`All hypotheses`}</option>
+              <option value="">{t`All ideas`}</option>
               {index.hypotheses.map((h) => (
                 <option key={h.id} value={h.id}>
-                  {entryHeadline(h, 52)}
+                  {entryHeadline(h, 52, index.nameOf)}
                 </option>
               ))}
             </select>
@@ -530,7 +469,7 @@ export function StudyFilterBar({
             <option value="awaiting_verdict">{t`Awaiting verdict`}</option>
             <option value="done">{t`Done`}</option>
             <option value="abandoned">{t`Abandoned`}</option>
-            <option value="superseded">{t`Superseded`}</option>
+            <option value="superseded">{t`Replaced`}</option>
           </select>
 
           <select
@@ -549,15 +488,15 @@ export function StudyFilterBar({
 
           {index.experiments.length > 0 ? (
             <select
-              aria-label={t`Filter by experiment`}
+              aria-label={t`Filter by method`}
               className={SELECT_CLS}
               onChange={(event) => onChange({ ...filters, experimentId: event.target.value })}
               value={filters.experimentId}
             >
-              <option value="">{t`All experiments`}</option>
+              <option value="">{t`All methods`}</option>
               {index.experiments.map((exp) => (
                 <option key={exp.id} value={exp.id}>
-                  {entryHeadline(exp, 48)}
+                  {entryHeadline(exp, 48, index.nameOf)}
                 </option>
               ))}
             </select>

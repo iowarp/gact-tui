@@ -1,9 +1,11 @@
 import { AlertTriangleIcon, LoaderCircleIcon } from 'lucide-react';
 import { RetryIcon } from '@/lib/icon-vocabulary';
 import { useContext } from 'react';
-import { useScienceLog, useWriteStudyReport } from '@/hooks/use-science-log';
+import { useWriteStudyReport } from '@/hooks/use-science-log';
 import type { StudyReportHeader } from '@/lib/study-report';
 import { useHasConnection } from '@/providers/connection-provider';
+import { formatDuration } from '@/lib/format';
+import { useSharedNow } from '@/lib/shared-clock';
 import { PresentationNavigation } from './presentation-navigation';
 import { plural, t } from '@lingui/core/macro';
 
@@ -42,8 +44,9 @@ function ConnectedStudyReportOutOfDateBar({
   sessionId: string;
   workspaceId?: string;
 }) {
-  const log = useScienceLog(sessionId);
   const writeReport = useWriteStudyReport(sessionId, workspaceId);
+  const { log, active: writing, startedAt, error } = writeReport;
+  const now = useSharedNow(writing);
   if (!log.data?.in_study) return null;
   if (meta.study && log.data.study && log.data.study !== meta.study) return null;
 
@@ -59,7 +62,6 @@ function ConnectedStudyReportOutOfDateBar({
   const newerEntries = Math.max(serverCount, localCount);
   if (newerEntries <= 0) return null;
 
-  const writing = writeReport.isPending || Boolean(report?.writing);
   return (
     <div
       className="flex shrink-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 border-b border-warning/30 bg-warning/10 px-4 py-2 text-ui"
@@ -74,11 +76,12 @@ function ConnectedStudyReportOutOfDateBar({
           other: '# entries were added to the log after this was written',
         })}
       </span>
+      {error ? <span className="text-destructive [overflow-wrap:anywhere]">{error}</span> : null}
       <button
         className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1 text-caption font-medium text-foreground transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-60"
         data-slot="write-report-again"
         disabled={writing}
-        onClick={() => writeReport.mutate()}
+        onClick={writeReport.start}
         type="button"
       >
         {writing ? (
@@ -86,7 +89,8 @@ function ConnectedStudyReportOutOfDateBar({
         ) : (
           <RetryIcon aria-hidden="true" className="size-3.5" />
         )}
-        {writing ? t`Writing report…` : t`Write again`}
+        {writing ? t`Writing report…` : error ? t`Retry` : t`Write again`}
+        {writing && startedAt ? formatDuration(now - startedAt, 'short') : null}
       </button>
     </div>
   );

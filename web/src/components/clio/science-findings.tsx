@@ -20,6 +20,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { hintProps } from '@/lib/hover-hint';
 import { formatList } from '@/lib/locale-format';
 import { cn } from '@/lib/utils';
+import { linkEntryText } from './science-entry-text';
 import type { TraceStart } from './science-how-we-know';
 import type { ScienceVerticalSpace } from './science-map-layout';
 import { StateTag } from './science-marks';
@@ -90,6 +91,7 @@ export function ScienceFindings({
           answering={answering}
           key={question.handle}
           onAnswer={onAnswer}
+          onSelectEntry={onSelectEntry}
           onSeeRuns={onSeeRuns}
           question={question}
           view={view}
@@ -108,10 +110,10 @@ export function ScienceFindings({
             >
               <GitBranchIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
               <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                <span className="block">{row.summary || row.question}</span>
+                <span className="block">{view.humanizeText(row.summary || row.question)}</span>
                 <span className="mt-0.5 block text-xs text-muted-foreground">
                   {row.type === 'conclusion'
-                    ? t`the answer of an earlier study: ${short(row.question, questionLimit)}`
+                    ? t`the answer of an earlier study: ${short(view.humanizeText(row.question), questionLimit)}`
                     : t`the question of an earlier study`}
                 </span>
               </span>
@@ -148,12 +150,14 @@ function GroupTitle({ title, note }: { title: string; note?: string }) {
 function WaitingQuestion({
   question,
   view,
+  onSelectEntry,
   onAnswer,
   answering,
   onSeeRuns,
 }: {
   question: ScienceWaitingQuestion;
   view: StudyView;
+  onSelectEntry: (id: string) => void;
   onAnswer?: (question: ScienceWaitingQuestion, value: string) => void;
   answering?: boolean;
   onSeeRuns?: (checkId: string) => void;
@@ -165,7 +169,7 @@ function WaitingQuestion({
         <MessageCircleQuestionIcon aria-hidden="true" className="size-3.5" />
         {t`The agent asks`}
       </p>
-      <p className="mt-0.5 text-sm font-medium leading-snug text-foreground">{question.prompt}</p>
+      <p className="mt-0.5 text-sm font-medium leading-snug text-foreground">{linkEntryText(question.prompt, view, onSelectEntry)}</p>
       {check?.runs ? (
         <p className="mt-0.5 text-xs text-muted-foreground">
           {plural(check.runs, {
@@ -190,7 +194,7 @@ function WaitingQuestion({
             {...hintProps(onAnswer ? undefined : t`Answer in the conversation`)}
             type="button"
           >
-            {option.label}
+            {view.humanizeText(option.label)}
           </button>
         ))}
         <span className="flex-1" />
@@ -246,6 +250,7 @@ function FactIcon({ label, children, warn }: { label: string; children: ReactNod
 function CheckRow({
   check,
   view,
+  onSelectEntry,
   nested,
   active,
   onTrace,
@@ -253,6 +258,7 @@ function CheckRow({
 }: {
   check: CheckView;
   view: StudyView;
+  onSelectEntry: (id: string) => void;
   nested?: boolean;
   active: boolean;
   onTrace: (start: TraceStart) => void;
@@ -262,8 +268,8 @@ function CheckRow({
     verticalSpace === 'full' ? Number.POSITIVE_INFINITY : verticalSpace === 'tall' ? 160 : 48;
   const rowPad =
     verticalSpace === 'full' ? 'py-2' : verticalSpace === 'tall' ? 'py-1.5' : 'py-1';
-  const cleanStatement = plainProse(check.statement);
-  const cleanBasis = plainProse(check.basis);
+  const cleanStatement = view.humanizeText(plainProse(check.statement));
+  const cleanBasis = view.humanizeText(plainProse(check.basis));
   const bears = check.serves
     .filter((id) => view.byId.get(id)?.type !== 'question')
     .map((id) => view.nameOf(id))
@@ -277,11 +283,11 @@ function CheckRow({
     : '';
   const by = check.state === 'waived' ? answeredByText(check.entry.status_by) : '';
   const waiveReason = check.entry.status_reason ?? '';
-  return (
+  const row = (
     <button
       aria-pressed={active}
       className={cn(
-        'flex w-full items-center gap-2 rounded px-1 text-left text-sm hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+        'flex w-full items-center gap-2 rounded px-1 text-left text-ui font-normal hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
         rowPad,
         nested && 'pl-8 text-muted-foreground',
         active && 'bg-accent/60',
@@ -301,7 +307,7 @@ function CheckRow({
             verticalSpace === 'tall' && 'line-clamp-4',
           )}
         >
-          {check.state === 'replaced' ? t`Replaced: ${plainProse(check.statement)}` : cleanStatement}
+          {check.state === 'replaced' ? t`Replaced: ${view.humanizeText(plainProse(check.statement))}` : cleanStatement}
         </span>
         {cleanBasis ? (
           <span
@@ -323,11 +329,6 @@ function CheckRow({
         {stoodOn ? (
           <span className="ml-2 text-xs text-muted-foreground" data-check-cited>
             {t`the answer stands on ${stoodOn}`}
-          </span>
-        ) : null}
-        {check.state === 'waived' ? (
-          <span className="ml-2 text-xs text-muted-foreground" data-check-waived>
-            {t`allowed by ${by}: ${waiveReason}`}
           </span>
         ) : null}
       </span>
@@ -352,6 +353,16 @@ function CheckRow({
       <StateTag label={checkStateLabel(check)} tone={checkTone(check.state)} />
     </button>
   );
+  return (
+    <>
+      {row}
+      {check.state === 'waived' ? (
+        <p className="ml-7 text-xs text-muted-foreground" data-check-waived>
+          {linkEntryText(t`allowed by ${by}: ${waiveReason}`, view, onSelectEntry)}
+        </p>
+      ) : null}
+    </>
+  );
 }
 
 function CheckGroup({
@@ -362,6 +373,7 @@ function CheckGroup({
   view,
   trace,
   onTrace,
+  onSelectEntry,
   group,
   verticalSpace = 'normal',
 }: {
@@ -372,6 +384,7 @@ function CheckGroup({
   view: StudyView;
   trace?: TraceStart;
   onTrace: (start: TraceStart) => void;
+  onSelectEntry: (id: string) => void;
   group: string;
   verticalSpace?: ScienceVerticalSpace;
 }) {
@@ -389,6 +402,7 @@ function CheckGroup({
           <CheckRow
             active={isActive(check.id)}
             check={check}
+            onSelectEntry={onSelectEntry}
             onTrace={onTrace}
             verticalSpace={verticalSpace}
             view={view}
@@ -399,6 +413,7 @@ function CheckGroup({
               check={old}
               key={old.id}
               nested
+              onSelectEntry={onSelectEntry}
               onTrace={onTrace}
               verticalSpace={verticalSpace}
               view={view}
@@ -412,6 +427,7 @@ function CheckGroup({
           check={check}
           key={check.id}
           nested
+          onSelectEntry={onSelectEntry}
           onTrace={onTrace}
           verticalSpace={verticalSpace}
           view={view}
@@ -483,7 +499,7 @@ function QuestionFindings({
             onClick={() => onSelectEntry(question.id)}
             type="button"
           >
-            {plainProse(question.statement)}
+            {view.humanizeText(plainProse(question.statement))}
           </button>
         </div>
       ) : null}
@@ -503,7 +519,7 @@ function QuestionFindings({
               trace.answer === question.answer.id &&
               trace.index === 0;
             const supporting = supportingClaimsOf(question.answer);
-            const leadText = plainProse(answerText(question.answer));
+            const leadText = view.humanizeText(plainProse(answerText(question.answer)));
             const canToggleAnswer =
               verticalSpace !== 'full' &&
               (leadText.length > 150 ||
@@ -518,7 +534,7 @@ function QuestionFindings({
                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                   <button
                     className={cn(
-                      'block text-left font-voice text-base leading-snug font-medium text-foreground hover:underline',
+                      'block text-left text-h3 leading-snug font-medium text-foreground hover:underline',
                       !showFullAnswer && verticalSpace === 'normal' && 'line-clamp-2',
                       !showFullAnswer && verticalSpace === 'tall' && 'line-clamp-4',
                     )}
@@ -563,23 +579,24 @@ function QuestionFindings({
                         trace.index === index;
                       const runs = claim.cites.filter((id) => view.runById.has(id)).length;
                       const cites = claim.cites.length;
-                      const cleanClaim = plainProse(claim.text);
+                      const cleanClaim = view.humanizeText(plainProse(claim.text));
                       return (
-                        <button
-                          aria-pressed={active}
+                        <div
                           className={cn(
-                            'flex w-full items-baseline gap-2 rounded px-1 py-1 text-left text-sm hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                            'relative flex w-full items-baseline gap-2 rounded px-1 py-1 text-left text-sm hover:bg-hover',
                             active && 'bg-accent/60',
                           )}
-                          data-claim-row={index}
                           key={index}
-                          onClick={() =>
-                            question.answer &&
-                            onTrace({ kind: 'claim', answer: question.answer.id, index })
-                          }
                           {...hintProps(cleanClaim)}
-                          type="button"
                         >
+                          <button
+                            aria-label={cleanClaim}
+                            aria-pressed={active}
+                            className="absolute inset-0 cursor-pointer rounded focus-visible:ring-2 focus-visible:ring-ring"
+                            data-claim-row={index}
+                            onClick={() => question.answer && onTrace({ kind: 'claim', answer: question.answer.id, index })}
+                            type="button"
+                          />
                           <ChevronRightIcon
                             aria-hidden="true"
                             className="size-3.5 shrink-0 self-center text-muted-foreground"
@@ -591,14 +608,14 @@ function QuestionFindings({
                               !showFullAnswer && verticalSpace === 'tall' && 'line-clamp-2',
                             )}
                           >
-                            {cleanClaim}
+                            {linkEntryText(plainProse(claim.text), view, onSelectEntry)}
                           </span>
                           <span className="shrink-0 text-xs text-muted-foreground">
                             {runs
                               ? plural(runs, { one: 'cites # run', other: 'cites # runs' })
                               : plural(cites, { one: 'cites # entry', other: 'cites # entries' })}
                           </span>
-                        </button>
+                        </div>
                       );
                     })}
                   </div>
@@ -635,7 +652,7 @@ function QuestionFindings({
           <p className="text-sm text-muted-foreground" data-no-answer>
             {question.state === 'replaced'
               ? t`This question was replaced before it was answered.`
-              : t`No conclusion yet.`}
+              : t`No answer yet.`}
           </p>
         )}
         {question.stops.map((stop) => (
@@ -645,6 +662,7 @@ function QuestionFindings({
       <CheckGroup
         checks={question.targets}
         group="targets"
+        onSelectEntry={onSelectEntry}
         note={question.targets.length ? t`${met} of ${question.targets.length} met` : ''}
         onTrace={onTrace}
         setAside={targetsAside}
@@ -656,6 +674,7 @@ function QuestionFindings({
       <CheckGroup
         checks={question.evidence}
         group="evidence"
+        onSelectEntry={onSelectEntry}
         note={question.evidence.length ? t`${passed} passed, ${failed} failed` : ''}
         onTrace={onTrace}
         setAside={evidenceAside}
@@ -676,7 +695,7 @@ function QuestionFindings({
             >
               <AlertTriangleIcon aria-hidden="true" className="size-4 shrink-0 text-warning" />
               <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                {typeof conflict.fields['description'] === 'string' ? conflict.fields['description'] : ''}
+                {typeof conflict.fields['description'] === 'string' ? view.humanizeText(conflict.fields['description']) : ''}
                 <span className="ml-2 text-xs text-muted-foreground">
                   {t`between ${ph({ entries: formatList(linksOf(conflict, 'between').map((id) => view.nameOf(id)), { and: true }) })}`}
                 </span>
@@ -692,7 +711,7 @@ function QuestionFindings({
           {unchecked.map((line, index) => (
             <p className="flex items-baseline gap-2 px-1 py-1.5 text-sm" key={index}>
               <BanIcon aria-hidden="true" className="size-4 shrink-0 self-center text-muted-foreground" />
-              <span className="[overflow-wrap:anywhere]">{line}</span>
+              <span className="[overflow-wrap:anywhere]">{linkEntryText(line, view, onSelectEntry)}</span>
             </p>
           ))}
         </section>
@@ -702,16 +721,20 @@ function QuestionFindings({
           <GroupTitle title={t`Ideas tried`} />
           {question.ideas.map((idea) => {
             const origin = originText(view, idea);
-            const cleanClaim = plainProse(idea.claim);
+            const cleanClaim = view.humanizeText(plainProse(idea.claim));
             return (
-              <button
-                className="flex w-full items-center gap-2 rounded px-1 py-1 text-left text-sm hover:bg-hover"
-                data-idea-row={idea.id}
+              <div
+                className="relative flex w-full items-center gap-2 rounded px-1 py-1 text-left text-sm hover:bg-hover"
                 key={idea.id}
-                onClick={() => onSelectEntry(idea.id)}
                 {...hintProps(cleanClaim)}
-                type="button"
               >
+                <button
+                  aria-label={cleanClaim}
+                  className="absolute inset-0 cursor-pointer rounded focus-visible:ring-2 focus-visible:ring-ring"
+                  data-idea-row={idea.id}
+                  onClick={() => onSelectEntry(idea.id)}
+                  type="button"
+                />
                 <GitBranchIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
                 <span
                   className={cn(
@@ -721,20 +744,20 @@ function QuestionFindings({
                   )}
                 >
                   <span className="mr-2 text-xs text-muted-foreground">{t`Idea ${idea.number}`}</span>
-                  {cleanClaim}
+                  {linkEntryText(plainProse(idea.claim), view, onSelectEntry)}
                   <span className="ml-2 text-xs text-muted-foreground">
                     {titles.get(idea.entry.branch) ?? ''}
                   </span>
                   {origin ? <span className="ml-2 text-xs text-muted-foreground">{origin}</span> : null}
                   {idea.reason ? (
-                    <span className="ml-2 text-xs text-muted-foreground">{plainProse(idea.reason)}</span>
+                    <span className="ml-2 text-xs text-muted-foreground">{linkEntryText(plainProse(idea.reason), view, onSelectEntry)}</span>
                   ) : null}
                 </span>
                 <span className="w-14 shrink-0 text-right font-mono text-xs text-muted-foreground tabular-nums">
                   {plural(idea.runs.length, { one: '# run', other: '# runs' })}
                 </span>
                 <StateTag label={verdictLabel(idea.status)} tone={verdictTone(idea.status)} />
-              </button>
+              </div>
             );
           })}
         </section>

@@ -18,6 +18,7 @@ export interface ScienceFileReference {
 
 /** How the log panel reaches the calls and files a study cites. */
 export interface ScienceCallLinks {
+  nameOf?: (entryId: string) => string;
   /** Scroll the transcript to one recorded call, in the session that made it. */
   onViewCall?: (sessionId: string, callId: string) => void;
   /** A link to a cited file, when this surface carries it (an export's included file). */
