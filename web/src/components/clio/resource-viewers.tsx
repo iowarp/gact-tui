@@ -9,7 +9,7 @@ import { lazy, Suspense, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { artifactDetailVersionEntity } from '@/lib/session-artifacts';
 
-import { FileReadView, FileTextView } from './file-text-view';
+import { FileTextView } from './file-text-view';
 import { cadFormatOf } from './cad-file-format';
 import {
   fileName,
@@ -118,7 +118,10 @@ function ArtifactFileView({
     artifact.producer?.['designation'] === 'dashboard-report' ||
     artifact.name.endsWith('.dashboard.json');
   const canPreviewImage = !cad && isImageArtifact(artifact.media_type, artifact.name);
-  const isKnownText = !cad && isTextArtifact(artifact.media_type, artifact.name);
+  // Images with XML syntax (SVG) open rendered by default; Source is offered one click away.
+  const isKnownText = !cad && !canPreviewImage && isTextArtifact(artifact.media_type, artifact.name);
+  const isSvgArtifact =
+    canPreviewImage && isSvg(artifact.media_type || imageMediaType(artifact.name));
   const isDocument = isDocumentArtifact(artifact.media_type, artifact.name);
   // Images and models are read whole, from the same bytes query.
   const readsBytes = canPreviewImage || cad !== undefined;
@@ -273,7 +276,12 @@ function ArtifactFileView({
             openOnShow
           />
         ) : isMarkdownArtifact(resolvedMediaType, artifact.name) ? (
-          <FileReadView name={artifact.name} content={textData.content} format="markdown" />
+          <FileTextView
+            name={artifact.name}
+            content={textData.content}
+            mediaType={resolvedMediaType}
+            format="markdown"
+          />
         ) : (
           <ArtifactVersionComments artifact={effectiveArtifact} onOpenVersion={openVersion} text>
             <FileTextView
@@ -394,6 +402,21 @@ function ArtifactFileView({
                 label: t`Definition`,
                 icon: CodeIcon,
                 content: <FileSourceView name={artifact.name} content={textData.content} />,
+              },
+            ]
+          : []),
+        ...(isSvgArtifact && image.data?.bytes
+          ? [
+              {
+                value: 'source',
+                label: t`Source`,
+                icon: CodeIcon,
+                content: (
+                  <FileSourceView
+                    name={artifact.name}
+                    content={new TextDecoder('utf-8', { ignoreBOM: true }).decode(image.data.bytes)}
+                  />
+                ),
               },
             ]
           : []),
