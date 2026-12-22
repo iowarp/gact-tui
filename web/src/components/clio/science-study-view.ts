@@ -1,6 +1,6 @@
 import type { ScienceEntry, ScienceStop, ScienceStudy } from '@clio/core/v3';
 import { plural, t } from '@lingui/core/macro';
-import { entrySummary } from './science-log-model';
+import { entryLabel, entrySummary, humanizeText, statusReason } from './science-log-model';
 
 /**
  * The study in the person's words: ideas and runs numbered, checks as targets and
@@ -128,6 +128,7 @@ export interface StudyView {
   byId: Map<string, ScienceEntry>;
   header: StudyHeaderFacts;
   nameOf: (id: string) => string;
+  humanizeText: (raw: string) => string;
 }
 
 const text = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
@@ -168,7 +169,6 @@ export function runText(entry: ScienceEntry): string {
   const rows = list(entry.fields['measurements']).map(record);
   if (rows.length)
     return rows
-      .slice(0, 3)
       .map((row) => `${text(row['metric'])} ${String(row['value'] ?? '')} ${text(row['unit'])}`.trim())
       .join(', ');
   return entrySummary(entry) || t`Run recorded`;
@@ -300,8 +300,8 @@ export function answeredByText(by: unknown): string {
 }
 
 /** A short name for a check, for a mark on a card: its kind, else its statement cut short. */
-export function checkShortName(check: CheckView, limit = 30): string {
-  const name = plainProse(check.kind || check.statement);
+export function checkShortName(check: CheckView, limit = 30, format = humanizeText): string {
+  const name = format(plainProse(check.kind || check.statement));
   return name.length <= limit ? name : `${name.slice(0, limit - 1).trimEnd()}…`;
 }
 
@@ -346,7 +346,7 @@ export function buildStudyView(study: ScienceStudy): StudyView {
       claim: text(entry.fields['claim']) || entrySummary(entry),
       question: linksOf(entry, 'question')[0] ?? '',
       status: entry.status || 'open',
-      reason: text(entry.status_reason),
+      reason: statusReason(entry),
       experiments: own,
       runs: runs.filter((run) => run.idea === entry.id),
       arisesFrom: linksOf(entry, 'arises_from'),
@@ -487,31 +487,37 @@ export function buildStudyView(study: ScienceStudy): StudyView {
     if (run) return t`Run ${run.number}`;
     const idea = ideas.get(id);
     if (idea) return t`Idea ${idea.number}`;
-    const check = checks.get(id);
-    if (check) return checkShortName(check, 48);
     const entry = byId.get(id);
     if (!entry) return t`an entry that is no longer in the log`;
-    const summary = entrySummary(entry);
-    const short = summary.length > 48 ? `${summary.slice(0, 47).trimEnd()}…` : summary;
+    // A title can itself refer to another entry, including back to this one.
+    const summary = humanizeText(entrySummary(entry), (nested) => {
+      const target = byId.get(nested);
+      return target ? entryLabel(target) : t`an entry that is no longer in the log`;
+    });
     switch (entry.type) {
+      case 'check':
+        return summary ? `${entryLabel(entry)}: ${summary}` : entryLabel(entry);
       case 'question':
-        return short || t`Question`;
+        return summary || t`Question`;
       case 'conclusion':
         return t`Answer`;
       case 'reframe':
         return t`Question changed`;
       case 'conflict':
-        return short || t`Conflict`;
+        return summary || t`Conflict`;
       case 'experiment':
-        return short || t`Experiment`;
+        return summary || t`Method`;
       case 'observation':
         return t`A run that was set aside`;
       default:
-        return short || t`Entry`;
+        return summary || t`Entry`;
     }
   };
 
-  return { questions, current, ideas, runs, runById, checks, byId, header, nameOf };
+  return {
+    questions, current, ideas, runs, runById, checks, byId, header, nameOf,
+    humanizeText: (raw) => humanizeText(raw, nameOf),
+  };
 }
 
 /** Where an idea came from, in words: the runs that prompted it or the ideas it combines. */

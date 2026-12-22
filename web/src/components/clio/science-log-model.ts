@@ -91,11 +91,9 @@ export function entryState(
   const status = entry.status.trim().toLowerCase();
   if (status === 'supported') return { label: t`Supported`, tone: 'supported' };
   if (status === 'refuted') return { label: t`Refuted`, tone: 'refuted' };
-  if (status === 'superseded') return { label: t`Superseded`, tone: 'superseded' };
-  if (RUNNING.has(status)) return { label: t`Running`, tone: 'running' };
+  if (status === 'superseded') return { label: t`Replaced`, tone: 'superseded' };
+  if (status === 'reframed') return { label: t`Question changed`, tone: 'superseded' };
   if (status === 'awaiting_verdict') return { label: t`Awaiting verdict`, tone: 'neutral' };
-  if (status === 'refuted') return { label: t`Refuted`, tone: 'refuted' };
-  if (status === 'superseded') return { label: t`Superseded`, tone: 'superseded' };
   if (RUNNING.has(status)) return { label: t`Running`, tone: 'running' };
   if (status === 'open') return { label: t({ message: 'Open', context: 'status' }), tone: 'neutral' };
   if (status === 'recorded') return { label: t`Recorded`, tone: 'neutral' };
@@ -319,18 +317,39 @@ export function fromCalls(entry: ScienceEntry): FromCall[] {
   return result;
 }
 
+export type EntryName = (id: string) => string;
+
+/** Resolve citations only in display text, never in the log's fields or link IDs. */
+const ENTRY_MENTION = /\b(?:(?:question|hypothesis|experiment|observation|evidence|conclusion|check|reframe|conflict)\s+)?(e_[0-9a-f]{12})\b/giu;
+
+export function entryMentions(raw: string): string[] {
+  // Odd-indexed parts are the captured IDs, without redundant schema nouns.
+  return raw.split(ENTRY_MENTION);
+}
+
+export function humanizeText(raw: string, nameOf?: EntryName): string {
+  return raw.replace(ENTRY_MENTION, (_, id: string) =>
+    nameOf ? nameOf(id.toLowerCase()) : t`Entry`,
+  );
+}
+
+export function statusReason(entry: ScienceEntry): string {
+  const replacement = entry.status_reason?.trim() ?? '';
+  return /^e_[0-9a-f]{12}$/iu.test(replacement) ? t`Replaced by ${replacement}` : replacement;
+}
+
 /** Full hover hint for any science-log entry (full text plus key hypothesis fields). */
-export function entryHoverHint(entry: ScienceEntry): string {
-  const kind = ENTRY_TYPE_LABELS[entry.type];
-  const summary = entrySummary(entry) || entry.id;
-  const lines = [t`${kind}: ${summary}`];
+export function entryHoverHint(entry: ScienceEntry, nameOf?: EntryName): string {
+  const kind = entryLabel(entry);
+  const summary = entrySummary(entry);
+  const lines = [summary ? t`${kind}: ${summary}` : kind];
   if (entry.type === 'hypothesis') {
     const refuting = text(entry.fields['refuting_prediction']);
     const formula = text(entry.fields['formula']);
     if (refuting) lines.push(t`Refuted if: ${refuting}`);
     if (formula) lines.push(t`Formula: ${formula}`);
   }
-  return lines.join('\n');
+  return humanizeText(lines.join('\n'), nameOf);
 }
 
 /** Group key for an observation: grouped by its experiment link, or by its branch. */
@@ -345,7 +364,7 @@ export function observationGroupHint(
   stateLabel: string,
   expanded = false,
 ): string {
-  const countLabel = plural(members.length, { one: '# observation', other: '# observations' });
+  const countLabel = plural(members.length, { one: '# run', other: '# runs' });
   const lines = [`${countLabel} (${stateLabel})`];
   const preview = members.slice(0, 3);
   for (const member of preview) {
@@ -354,7 +373,7 @@ export function observationGroupHint(
     lines.push(clean.length > 96 ? `${clean.slice(0, 93)}…` : clean);
   }
   const rest = members.length - preview.length;
-  if (rest > 0) lines.push(plural(rest, { one: '+# more observation', other: '+# more observations' }));
+  if (rest > 0) lines.push(plural(rest, { one: '+# more run', other: '+# more runs' }));
   lines.push(expanded ? t`Click to collapse` : t`Click to expand`);
   return lines.join('\n');
 }
@@ -417,7 +436,7 @@ export function backlinks(entries: readonly ScienceEntry[]): Map<string, EntryEd
 export const ENTRY_TYPE_LABELS: Record<ScienceEntry['type'], string> = {
   question: t`Question`,
   hypothesis: t`Idea`,
-  experiment: t`Experiment`,
+  experiment: t`Method`,
   observation: t`Run`,
   evidence: t`Interpretation`,
   reframe: t`Question changed`,
@@ -428,12 +447,16 @@ export const ENTRY_TYPE_LABELS: Record<ScienceEntry['type'], string> = {
   unknown: t`Entry`,
 };
 
-/** A short, readable reference to an entry: its type and the start of its key field. */
-export function entryReference(entry: ScienceEntry | undefined, id: string): string {
-  if (!entry) return t`entry ${id}`;
-  const summary = entrySummary(entry);
-  const short = summary.length > 60 ? `${summary.slice(0, 57)}…` : summary;
-  return short ? `${ENTRY_TYPE_LABELS[entry.type]}: ${short}` : ENTRY_TYPE_LABELS[entry.type];
+export function entryLabel(entry: ScienceEntry): string {
+  if (entry.type === 'check') return entry.fields.role === 'objective' ? t`Target` : t`Evidence`;
+  return ENTRY_TYPE_LABELS[entry.type];
+}
+
+/** Detail links carry the entire statement, not the list preview. */
+export function entryReference(entry: ScienceEntry | undefined, nameOf?: EntryName): string {
+  if (!entry) return t`an entry that is no longer in the log`;
+  const summary = humanizeText(entrySummary(entry), nameOf);
+  return summary ? `${entryLabel(entry)}: ${summary}` : entryLabel(entry);
 }
 
 /** Entries of one branch in the order they were written. */
@@ -452,6 +475,7 @@ export function studyTree(study: ScienceStudy): StudyNode {
   const { branches, entries } = study;
   const titles = new Map(branches.map((branch) => [branch.session_id, branchTitle(branch)]));
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  const nameOf = (id: string) => entryReference(byId.get(id));
   const known = new Set(branches.map((branch) => branch.session_id));
   const root = study.root_session_id || branches[0]?.session_id || study.session_id;
   const parentOf = (branch: ScienceBranch) => {
@@ -486,8 +510,8 @@ export function studyTree(study: ScienceStudy): StudyNode {
             entryType: 'observation',
             branch,
             entry: obs.id,
-            title: entrySummary(obs) || ENTRY_TYPE_LABELS.observation,
-            hint: entryHoverHint(obs),
+            title: humanizeText(entrySummary(obs), nameOf) || ENTRY_TYPE_LABELS.observation,
+            hint: entryHoverHint(obs, nameOf),
             state: entryState(obs),
             derivedFrom: [],
             children: [],
@@ -503,7 +527,7 @@ export function studyTree(study: ScienceStudy): StudyNode {
             kind: 'observation-group',
             groupId: groupKey,
             branch,
-            title: plural(childNodes.length, { one: '# observation', other: '# observations' }),
+            title: plural(childNodes.length, { one: '# run', other: '# runs' }),
             hint: observationGroupHint(childNodes, groupState.label),
             state: groupState,
             derivedFrom: [],
@@ -525,8 +549,8 @@ export function studyTree(study: ScienceStudy): StudyNode {
         ...(isTopic ? {} : { entryType: entry.type }),
         branch,
         entry: entry.id,
-        title: entrySummary(entry) || ENTRY_TYPE_LABELS[entry.type],
-        hint: entryHoverHint(entry),
+        title: humanizeText(entrySummary(entry), nameOf) || entryLabel(entry),
+        hint: entryHoverHint(entry, nameOf),
         ...(entry.type === 'reframe' || entry.type === 'question' ? { relation: 'reframe' } : {}),
         state: entryState(entry),
         derivedFrom: [],
@@ -589,8 +613,8 @@ export function studyTree(study: ScienceStudy): StudyNode {
     key: `question:${study.study || root}`,
     kind: 'question',
     branch: root,
-    ...(question ? { entry: question.id, hint: entryHoverHint(question) } : {}),
-    title: (question && entrySummary(question)) || t`Study question`,
+    ...(question ? { entry: question.id, hint: entryHoverHint(question, nameOf) } : {}),
+    title: (question && humanizeText(entrySummary(question), nameOf)) || t`Study question`,
     relation: rootBranch ? t`asked in ${ph({ branch: branchTitle(rootBranch) })}` : undefined,
     // The question's own status; the root branch's task state only when no question is logged.
     state: question
@@ -671,9 +695,9 @@ export function studyTopics(study: ScienceStudy, tree: StudyNode = studyTree(stu
 }
 
 /** An entry as plain text, for copying: its type, state, key field and facts. */
-export function entryText(entry: ScienceEntry): string {
+export function entryText(entry: ScienceEntry, nameOf?: EntryName): string {
   const lines = [
-    `${ENTRY_TYPE_LABELS[entry.type]} (${entryState(entry).label}): ${entrySummary(entry)}`,
+    `${entryLabel(entry)} (${entryState(entry).label}): ${entrySummary(entry)}`,
   ];
   if (entry.type === 'hypothesis') {
     const refuting = text(entry.fields['refuting_prediction']);
@@ -693,8 +717,8 @@ export function entryText(entry: ScienceEntry): string {
     );
   const calls = fromCalls(entry);
   if (calls.length) lines.push(t`From calls: ${calls.map((c) => c.callId).join(', ')}`);
-  if (entry.status_reason) lines.push(t`Status reason: ${ph({ reason: entry.status_reason })}`);
-  return lines.join('\n');
+  if (entry.status_reason) lines.push(t`Status reason: ${ph({ reason: statusReason(entry) })}`);
+  return humanizeText(lines.join('\n'), nameOf);
 }
 
 /** The element id of a study view's panel, for opening it in place. */

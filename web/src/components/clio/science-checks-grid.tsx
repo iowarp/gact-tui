@@ -12,6 +12,7 @@ import { RemoveIcon } from '@/lib/icon-vocabulary';
 import { hintProps } from '@/lib/hover-hint';
 import { cn } from '@/lib/utils';
 import { IconButton } from './primitives/icon-button';
+import { linkEntryText } from './science-entry-text';
 import { lineage } from './science-log-model';
 import type { ScienceVerticalSpace } from './science-map-layout';
 import { OutcomeMark, PaneResizeHandle, StateTag } from './science-marks';
@@ -73,8 +74,7 @@ function groupsOf(view: StudyView): Group[] {
     const total = question.targets.length;
     const passed = question.evidence.filter((check) => check.state === 'passed').length;
     const failed = question.evidence.filter((check) => check.state === 'failed').length;
-    const name =
-      question.statement.length > 60 ? `${question.statement.slice(0, 59)}…` : question.statement;
+    const name = view.humanizeText(question.statement);
     if (targets.length)
       groups.push({
         key: `t:${question.id}`,
@@ -192,7 +192,7 @@ export function ScienceChecksGrid({
               key={run.id}
               onClick={() => onSelectRun(run.id)}
               style={{ width: COLUMN }}
-              {...hintProps(t`Run ${run.number}: ${run.text}`)}
+              {...hintProps(view.humanizeText(t`Run ${run.number}: ${run.text}`))}
               type="button"
             >
               {run.number}
@@ -266,19 +266,19 @@ export function ScienceChecksGrid({
                     <>
                       <button
                         className={cn(
-                          'min-w-0 flex-1 text-left text-sm leading-snug hover:underline',
+                          'min-w-0 flex-1 text-left text-ui leading-snug font-normal hover:underline',
                           verticalSpace === 'normal' && 'line-clamp-2 break-words whitespace-normal',
                           verticalSpace === 'tall' && 'line-clamp-3 break-words whitespace-normal',
                           verticalSpace === 'full' && 'break-words whitespace-normal',
                           check.state === 'replaced' && 'pl-5 text-muted-foreground',
                         )}
                         onClick={() => onSelectCheck(check.id)}
-                        {...hintProps(plainProse(check.statement))}
+                        {...hintProps(view.humanizeText(plainProse(check.statement)))}
                         type="button"
                       >
                         {check.state === 'replaced'
-                          ? t`Replaced: ${plainProse(check.statement)}`
-                          : plainProse(check.statement)}
+                          ? t`Replaced: ${view.humanizeText(plainProse(check.statement))}`
+                          : view.humanizeText(plainProse(check.statement))}
                       </button>
                       <StateTag label={checkStateLabel(check)} tone={checkTone(check.state)} />
                     </>,
@@ -363,6 +363,7 @@ export interface RunDrawerProps {
   titles: ReadonlyMap<string, string>;
   onClose: () => void;
   onOpenRun: (runId: string) => void;
+  onSelectEntry?: (id: string) => void;
   onHowWeKnow: (runId: string) => void;
   onShowInConversation?: (runId: string) => void;
   onShowOnMap: (runId: string) => void;
@@ -375,6 +376,7 @@ export function RunDrawer({
   titles,
   onClose,
   onOpenRun,
+  onSelectEntry = onOpenRun,
   onHowWeKnow,
   onShowInConversation,
   onShowOnMap,
@@ -410,7 +412,7 @@ export function RunDrawer({
   if (idea) rows.push([t`Idea`, `${idea.number}, ${idea.claim}`]);
   if (experiment)
     rows.push([
-      t`Experiment`,
+      t`Method`,
       typeof experiment.fields['method'] === 'string' ? experiment.fields['method'] : '',
     ]);
   if (others.length)
@@ -447,12 +449,10 @@ export function RunDrawer({
         size={height}
         slot="science-detail-resize"
       />
-      <div className="clio-scrollbar min-h-0 flex-1 overflow-auto px-4 py-3">
+      <div className="clio-scrollbar min-h-0 min-w-0 flex-1 overflow-auto px-4 py-3" key={run.id}>
         <div className="flex items-center gap-3">
-          <h3 className="min-w-0 flex-1 truncate font-voice text-lg">
+          <h3 className="min-w-0 flex-1 text-h3 font-semibold">
             {t`Run ${run.number}`}
-            {', '}
-            {run.text}
           </h3>
           {run.outcome ? (
             <StateTag
@@ -462,12 +462,12 @@ export function RunDrawer({
           ) : null}
           <IconButton icon={<RemoveIcon aria-hidden="true" />} label={t`Close`} onClick={onClose} />
         </div>
-        <dl className="mt-2 grid grid-cols-[9rem_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
+        <dl className="mt-2 grid grid-cols-[min(30%,120px)_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-ui leading-relaxed font-normal">
           {rows.map(([label, value]) => (
             <Fragment key={label}>
-              <dt className="text-muted-foreground">{label}</dt>
-              <dd className="min-w-0 [overflow-wrap:anywhere]" data-run-fact={label}>
-                {value}
+              <dt className="text-meta text-muted-foreground">{label}</dt>
+              <dd className="min-w-0 whitespace-normal [overflow-wrap:anywhere]" data-run-fact={label}>
+                {typeof value === 'string' ? linkEntryText(value, view, onSelectEntry) : value}
               </dd>
             </Fragment>
           ))}

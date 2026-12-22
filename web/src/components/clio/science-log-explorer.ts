@@ -3,10 +3,15 @@ import { t } from '@lingui/core/macro';
 import {
   backlinks,
   branchTitle,
+  entryLabel,
+  entryReference,
   entryState,
   entrySummary,
+  humanizeText,
   lineage,
   outgoing,
+  statusReason,
+  type EntryName,
   type LineageRow,
 } from './science-log-model';
 
@@ -79,8 +84,7 @@ export function summarizeCallAction(row: LineageRow): { label: string; detail: s
   const raw = typeof candidate === 'string' ? candidate.trim() : '';
   if (!raw) return { label, detail: '' };
   const basename = raw.includes('/') || raw.includes('\\') ? raw.split(/[/\\]/).pop() || raw : raw;
-  const short = basename.length > 44 ? `${basename.slice(0, 41)}…` : basename;
-  return { label, detail: short };
+  return { label, detail: basename };
 }
 
 /** Plain-language summary of an observation's producing calls (deduplicated). */
@@ -101,9 +105,9 @@ export function plainProvenanceBadges(entry: ScienceEntry): string[] {
 }
 
 /** First concise sentence or primary line for crisp scanning. */
-export function entryHeadline(entry: ScienceEntry, maxLength = 150): string {
-  const full = entrySummary(entry).replaceAll(/\s+/g, ' ').trim();
-  if (!full) return entry.id;
+export function entryHeadline(entry: ScienceEntry, maxLength = 150, nameOf?: EntryName): string {
+  const full = humanizeText(entrySummary(entry), nameOf).replaceAll(/\s+/g, ' ').trim();
+  if (!full) return entryLabel(entry);
   if (full.length <= maxLength) return full;
   const sentenceEnd = full.search(/[.!?]\s/);
   if (sentenceEnd > 24 && sentenceEnd <= maxLength) {
@@ -129,6 +133,7 @@ export function branchDisplayName(
 
 /** Precomputed indexes for fast O(1) lookups at 1,000+ entries / 25 hypotheses / 70 agents. */
 export interface StudyIndex {
+  nameOf: EntryName;
   byId: Map<string, ScienceEntry>;
   outgoingById: Map<string, ReturnType<typeof outgoing>>;
   incomingById: Map<string, ReturnType<typeof outgoing>>;
@@ -148,7 +153,7 @@ export interface StudyIndex {
   reframes: ScienceEntry[];
 }
 
-export function buildStudyIndex(study: ScienceStudy): StudyIndex {
+export function buildStudyIndex(study: ScienceStudy, nameOf?: EntryName): StudyIndex {
   const entries = study.entries;
   const byId = new Map<string, ScienceEntry>();
   const outgoingById = new Map<string, ReturnType<typeof outgoing>>();
@@ -213,6 +218,7 @@ export function buildStudyIndex(study: ScienceStudy): StudyIndex {
   }
 
   return {
+    nameOf: nameOf ?? ((id) => entryReference(byId.get(id))),
     byId,
     outgoingById,
     incomingById,
@@ -363,8 +369,8 @@ export function filterStudyEntries(
       if (key !== filters.status) return false;
     }
     if (query) {
-      const summary = entrySummary(entry).toLowerCase();
-      const reason = (entry.status_reason ?? '').toLowerCase();
+      const summary = humanizeText(entrySummary(entry), index.nameOf).toLowerCase();
+      const reason = humanizeText(statusReason(entry), index.nameOf).toLowerCase();
       const agent = branchDisplayName(entry.branch, study.branches, study.root_session_id).toLowerCase();
       const haystack = `${summary} ${reason} ${agent} ${entry.type} ${entry.id}`.toLowerCase();
       if (!haystack.includes(query)) {
@@ -448,8 +454,8 @@ export function groupStudyEntries(
         const st = entryState(hyp, study.branches);
         groups.push({
           key,
-          title: entryHeadline(hyp, 120),
-          subtitle: hyp.status_reason || undefined,
+          title: entryHeadline(hyp, 120, index.nameOf),
+          subtitle: humanizeText(statusReason(hyp), index.nameOf) || undefined,
           anchorEntryId: hyp.id,
           stateLabel: st.label,
           stateTone: st.tone,
@@ -459,7 +465,7 @@ export function groupStudyEntries(
       } else if (key === '__conclusions__') {
         groups.push({
           key,
-          title: t`Conclusions & final results`,
+          title: t`Answers & final results`,
           entries: sorted,
           agentCount: agents,
         });
@@ -484,7 +490,7 @@ export function groupStudyEntries(
         const st = entryState(exp, study.branches);
         groups.push({
           key,
-          title: entryHeadline(exp, 120),
+          title: entryHeadline(exp, 120, index.nameOf),
           anchorEntryId: exp.id,
           stateLabel: st.label,
           stateTone: st.tone,
@@ -494,7 +500,7 @@ export function groupStudyEntries(
       } else {
         groups.push({
           key,
-          title: t`Study-level entries (no experiment)`,
+          title: t`General study entries`,
           entries: sorted,
           agentCount: agents,
         });
@@ -502,7 +508,7 @@ export function groupStudyEntries(
     } else if (groupBy === 'agent') {
       groups.push({
         key,
-        title: branchDisplayName(key, study.branches, study.root_session_id),
+        title: humanizeText(branchDisplayName(key, study.branches, study.root_session_id), index.nameOf),
         entries: sorted,
         agentCount: 1,
       });

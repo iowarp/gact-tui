@@ -21,7 +21,7 @@ import { toast } from 'sonner';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { useOpenTaskHandle } from '@/hooks/use-flow-run';
 import { useRepository } from '@/hooks/use-repository';
-import { scienceLogQueryKey, useScienceLog, useWriteStudyReport } from '@/hooks/use-science-log';
+import { scienceLogQueryKey, useWriteStudyReport } from '@/hooks/use-science-log';
 import {
   activeA2uiOpenViewRuntime,
   useScienceEntryFocus,
@@ -59,7 +59,6 @@ import {
   backlinks,
   branchTitle,
   messageForCall,
-  scienceEntryDomId,
   studyName,
   studyViewDomId,
 } from './science-log-model';
@@ -68,6 +67,7 @@ import type { ScienceCallLinks, ScienceFileReference } from './science-log-sourc
 import { scienceLogTake } from './science-log-take';
 import { ScienceMap } from './science-map';
 import { PaneResizeHandle } from './science-marks';
+import { ReportPreview, type ReportProgress } from './science-report';
 import { buildStudyView } from './science-study-view';
 import { StudyViews } from './study-views';
 import type { SubagentOpenTarget } from './subagent-card';
@@ -91,7 +91,6 @@ export function ScienceLogTab({
   onOpenFolder,
   onOpenFile,
 }: ScienceLogTabProps) {
-  const log = useScienceLog(sessionId);
   const openTask = useOpenTaskHandle(onOpenSubagent);
   const viewInTranscript = useTranscriptJump(sessionId, workspaceId);
   const navigation = useContext(PresentationNavigation);
@@ -100,11 +99,8 @@ export function ScienceLogTab({
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { settings } = useConnectionSettings();
-  const writeReport = useWriteStudyReport(sessionId, workspaceId, {
-    onSuccess: (status) => {
-      if (status.path) openFile?.(status.path);
-    },
-  });
+  const writer = useWriteStudyReport(sessionId, workspaceId, openFile);
+  const { log } = writer;
   const answer = useMutation({
     mutationFn: ({ question, value }: { question: ScienceWaitingQuestion; value: string }) =>
       repository.answerQuestion(question.session_id, question.handle, {
@@ -116,10 +112,10 @@ export function ScienceLogTab({
       queryClient.invalidateQueries({ queryKey: scienceLogQueryKey(settings.endpoint, sessionId) }),
   });
   if (log.isPending) return <StateView kind="loading" title={t`Loading the study`} />;
-  if (log.error)
+  if (!log.data)
     return (
       <StateView
-        detail={log.error.message}
+        detail={log.error?.message}
         kind="error"
         title={t`The science log could not be read`}
       />
@@ -145,11 +141,13 @@ export function ScienceLogTab({
       onViewInTranscript={(entry) =>
         void viewInTranscript(entry.session || entry.branch, entry.invocation)
       }
-      onWriteReport={() => writeReport.mutate()}
+      onWriteReport={writer.start}
+      reportError={writer.error}
+      reportStartedAt={writer.startedAt}
       sessionId={sessionId}
       study={log.data}
       views={log.data.views.length ? <StudyViews study={log.data} /> : undefined}
-      writingReport={writeReport.isPending || Boolean(log.data.report?.writing)}
+      writingReport={writer.active}
     />
   );
 }
@@ -178,6 +176,8 @@ export interface ScienceLogViewProps {
   onOpenReport?: (path: string) => void;
   onWriteReport?: () => void;
   writingReport?: boolean;
+  reportError?: string | null;
+  reportStartedAt?: number;
 }
 
 type LogMode = ScienceLogMode;
@@ -257,14 +257,16 @@ export function ScienceLogView({
   onOpenReport,
   onWriteReport,
   writingReport,
+  reportError,
+  reportStartedAt,
 }: ScienceLogViewProps) {
-  const index = useMemo(() => buildStudyIndex(study), [study]);
   const view = useMemo(() => buildStudyView(study), [study]);
-  const name = view.current?.statement || studyName(study);
+  const index = useMemo(() => buildStudyIndex(study, view.nameOf), [study, view.nameOf]);
+  const name = view.humanizeText(view.current?.statement || studyName(study));
   const byId = index.byId;
   const titles = useMemo(
-    () => new Map(study.branches.map((branch) => [branch.session_id, branchTitle(branch)])),
-    [study],
+    () => new Map(study.branches.map((branch) => [branch.session_id, view.humanizeText(branchTitle(branch))])),
+    [study, view],
   );
   const cited = useMemo(() => backlinks(study.entries), [study]);
 
@@ -307,6 +309,7 @@ export function ScienceLogView({
   const [groupBy, setGroupBy] = useState<ScienceGroupBy>('hypothesis');
   const [filtersExpanded, setFiltersExpanded] = useState(false);
   const [activeViewEntry, setActiveViewEntry] = useState<string>();
+  const [showReport, setShowReport] = useState(false);
   const [paneWidth, setPaneWidth] = useState(960);
 
   const hostRef = useRef<HTMLDivElement>(null);
@@ -353,10 +356,11 @@ export function ScienceLogView({
       setActiveViewEntry(undefined);
       setSelectedRun(undefined);
       setSelected(id);
+      if (!filteredEntries.some((item) => item.id === id)) setFilters(EMPTY_SCIENCE_FILTERS);
       setRevealed({ id, at: Date.now() });
       setMode('explore');
     },
-    [byId, setMode],
+    [byId, filteredEntries, setMode],
   );
 
   const showOnMap = useCallback(
@@ -371,7 +375,7 @@ export function ScienceLogView({
   useEffect(() => {
     if (!revealed || mode !== 'explore') return;
     const frame = window.requestAnimationFrame(() => {
-      const row = document.getElementById(scienceEntryDomId(revealed.id));
+      const row = hostRef.current?.querySelector('[data-slot="science-inline-detail"]')?.parentElement;
       row?.scrollIntoView?.({ block: 'nearest' });
       row?.querySelector<HTMLElement>('[data-entry-row]')?.focus({ preventScroll: true });
     });
@@ -403,6 +407,7 @@ export function ScienceLogView({
     study.views.some((candidate) => candidate.entry === requestedView)
   ) {
     setAnswered(request);
+    setShowReport(false);
     setActiveViewEntry(requestedView);
   }
   useEffect(() => {
@@ -428,6 +433,7 @@ export function ScienceLogView({
     byId.has(requestedEntryId)
   ) {
     setAnsweredEntry(entryRequest);
+    setShowReport(false);
     setActiveViewEntry(undefined);
     const targetEntry = byId.get(requestedEntryId);
     if (targetEntry?.type === 'check') {
@@ -462,23 +468,42 @@ export function ScienceLogView({
   }, [answeredEntry]);
 
   const callLinks: ScienceCallLinks = useMemo(
-    () => ({ onViewCall, fileHref, titles }),
-    [onViewCall, fileHref, titles],
+    () => ({ onViewCall, fileHref, titles, nameOf: view.nameOf }),
+    [onViewCall, fileHref, titles, view.nameOf],
   );
 
   const openedView = activeViewEntry
     ? study.views.find((candidate) => candidate.entry === activeViewEntry)
     : undefined;
 
-  const crumbs: FrameCrumb[] = openedView
+  const progress: ReportProgress | undefined = onWriteReport ? {
+    report: study.report,
+    path: study.report?.path ?? `studies/${study.study}/report.md`,
+    active: Boolean(writingReport),
+    startedAt: reportStartedAt,
+    error: reportError,
+    ideas: view.ideas.size,
+    runs: view.runs.length,
+    onOpen: onOpenReport,
+    onShowStatus: () => setShowReport(true),
+    onWrite: () => {
+      setShowReport(true);
+      onWriteReport();
+    },
+  } : undefined;
+  const crumbs: FrameCrumb[] = openedView || showReport
     ? [
-        { label: t`Science log`, onSelect: () => setActiveViewEntry(undefined) },
-        { label: openedView.title || t`Untitled view` },
+        { label: t`Science log`, onSelect: () => {
+          setActiveViewEntry(undefined);
+          setShowReport(false);
+        } },
+        { label: showReport ? t`Report` : openedView?.title || t`Untitled view` },
       ]
     : [{ label: t`Science log` }];
 
   const take = scienceLogTake({
     study,
+    nameOf: view.nameOf,
     shown: filteredEntries,
     entry,
     ...(mode !== 'explore' && selected ? { onShowInLog: () => showInExplore(selected) } : {}),
@@ -531,7 +556,7 @@ export function ScienceLogView({
         where={<FrameCrumbs parts={crumbs} />}
       />
 
-      {!openedView ? (
+      {!openedView && !showReport ? (
         <StudyHeader
           collapsed={headerCollapsed}
           facts={view.header}
@@ -541,19 +566,16 @@ export function ScienceLogView({
             setActiveViewEntry(undefined);
             setMode(next);
           }}
-          onOpenReport={onOpenReport}
           onOpenView={openView}
           onToggleCollapsed={toggleHeaderCollapsed}
           onVerticalSpaceChange={setVerticalSpace}
-          onWriteReport={onWriteReport}
-          report={study.report}
+          progress={progress}
           verticalSpace={verticalSpace}
           views={study.views}
-          writingReport={writingReport}
         />
       ) : null}
 
-      {!openedView && mode === 'explore' ? (
+      {!openedView && !showReport && mode === 'explore' ? (
         <StudyFilterBar
           expanded={!isNarrow || filtersExpanded}
           filters={filters}
@@ -569,7 +591,9 @@ export function ScienceLogView({
         />
       ) : null}
 
-      {openedView ? (
+      {showReport && progress ? (
+        <ReportPreview progress={progress} />
+      ) : openedView ? (
         <div className="clio-scrollbar min-h-0 min-w-0 flex-1 overflow-auto p-4">{views}</div>
       ) : (
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -635,6 +659,7 @@ export function ScienceLogView({
                   index={index}
                   links={callLinks}
                   onGroupByChange={setGroupBy}
+                  onFollowEntry={showInExplore}
                   onSelectEntry={(id) =>
                     setSelected((current) => (current === id ? undefined : id || undefined))
                   }
@@ -685,6 +710,7 @@ export function ScienceLogView({
             <RunDrawer
               onClose={() => setSelectedRun(undefined)}
               onHowWeKnow={(runId) => setTrace({ kind: 'run', run: runId })}
+              onSelectEntry={selectEntry}
               onOpenRun={showInExplore}
               onShowInConversation={
                 onViewInTranscript ? () => onViewInTranscript(run.entry) : undefined

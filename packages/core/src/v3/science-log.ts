@@ -177,6 +177,9 @@ export const studyReportStatusSchema = z
     entries_at_write: z.number().int().nullish(),
     last_entry_id: z.string().nullish(),
     current_entries: z.number().int().nullish(),
+    started_at: z.string().nullish(),
+    phase: z.string().nullish(),
+    error: z.string().nullish(),
     newer_entries: z
       .number()
       .int()

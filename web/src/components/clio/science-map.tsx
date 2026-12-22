@@ -42,8 +42,7 @@ import {
 } from './science-study-view';
 import { plural, t } from '@lingui/core/macro';
 
-const READABLE_MIN_ZOOM = 0.85;
-const ZOOMS = [0.25, 0.4, 0.5, 0.65, 0.8, 0.9, 1, 1.25, 1.5] as const;
+const ZOOMS = [0.15, 0.2, 0.25, 0.33, 0.4, 0.5, 0.65, 0.8, 0.9, 1, 1.25, 1.5] as const;
 const MINIMAP_WIDTH = 176;
 
 export interface ScienceMapProps {
@@ -78,6 +77,13 @@ export function ScienceMap({
   const [customZoom, setCustomZoom] = useState(1);
   const [frameRevision, setFrameRevision] = useState(0);
   const framedKeyRef = useRef('');
+  const prevScaleRef = useRef<{ height: number; top: number } | null>(null);
+  const revealed = useRef<typeof reveal>(undefined);
+  const anchor = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
+  const pan = useRef<{ id: number; x: number; y: number; left: number; top: number } | null>(null);
+  const dragged = useRef(false);
+  const [dragging, setDragging] = useState(false);
+  const studyKey = view.questions[0]?.id ?? 'empty';
   const hasAnswer = view.questions.some((question) => question.answer);
   const limits = useMemo(() => verticalSpaceLimits(verticalSpace), [verticalSpace]);
   const wholeLayout = useMemo(
@@ -91,28 +97,24 @@ export function ScienceMap({
   const scroller = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState({ left: 0, top: 0, width: 0, height: 0 });
   const [paneSize, setPaneSize] = useState({ width: 0, height: 0 });
+  const hasPaneSize = paneSize.width > 0 && paneSize.height > 0;
 
   const wholeFit = useMemo(() => {
-    if (paneSize.width <= 0 || paneSize.height <= 0) return 1;
+    if (!hasPaneSize) return 1;
     return Math.min(
       (paneSize.width - 16) / Math.max(1, wholeLayout.width),
       (paneSize.height - 16) / Math.max(1, wholeLayout.height),
       1,
     );
-  }, [paneSize.height, paneSize.width, wholeLayout.height, wholeLayout.width]);
+  }, [hasPaneSize, paneSize.height, paneSize.width, wholeLayout.height, wholeLayout.width]);
 
-  const autoBehind = hasAnswer && paneSize.width > 0 && wholeFit < READABLE_MIN_ZOOM;
-  const behindAnswer = posture === 'overview' ? false : (scopePref ?? autoBehind) && hasAnswer;
+  // Pick an initial scope once. A drawer changing the pane dimensions is not navigation.
+  if (hasPaneSize && scopePref === null) {
+    const canReveal = !reveal || behindLayout.cards.some((card) => card.entry?.id === reveal.id);
+    setScopePref(hasAnswer && wholeFit < 0.85 && canReveal);
+  }
+  const behindAnswer = Boolean(scopePref && hasAnswer);
   const layout = behindAnswer ? behindLayout : wholeLayout;
-
-  const fitBoth = useMemo(() => {
-    if (paneSize.width <= 0 || paneSize.height <= 0) return 1;
-    return Math.min(
-      (paneSize.width - 16) / Math.max(1, layout.width),
-      (paneSize.height - 16) / Math.max(1, layout.height),
-      1,
-    );
-  }, [layout.height, layout.width, paneSize.height, paneSize.width]);
 
   const activeChain = useMemo(() => {
     const focus = layout.focus;
@@ -126,48 +128,23 @@ export function ScienceMap({
     return { top, bottom: focus.y + focus.h };
   }, [layout.cards, layout.focus, layout.height]);
 
-  const readableZoom = useMemo(() => {
-    if (fitBoth >= READABLE_MIN_ZOOM) {
-      return Math.floor(fitBoth * 100) / 100;
-    }
-    if (paneSize.height > 0) {
-      const chainSpan = Math.max(1, activeChain.bottom - activeChain.top + 32);
-      const fitChainH = Math.min(1, (paneSize.height - 16) / chainSpan);
-      if (fitChainH >= READABLE_MIN_ZOOM) {
-        return Math.floor(fitChainH * 100) / 100;
-      }
-    }
-    return paneSize.width > 0 && paneSize.width < 760 ? 0.88 : 0.92;
-  }, [activeChain.bottom, activeChain.top, fitBoth, paneSize.height, paneSize.width]);
+  const zoom = posture === 'overview' ? Math.max(0.001, wholeFit) : customZoom;
 
-  const overviewZoom = useMemo(
-    () => Math.max(0.22, Math.floor(wholeFit * 100) / 100),
-    [wholeFit],
-  );
-
-  const zoom =
-    posture === 'readable'
-      ? readableZoom
-      : posture === 'overview'
-        ? overviewZoom
-        : customZoom;
-
-  const overflows =
-    paneSize.width > 0 &&
-    paneSize.height > 0 &&
-    (layout.width * zoom > paneSize.width + 8 || layout.height * zoom > paneSize.height + 8);
-  const showMinimap = minimapPref ?? (overflows && posture !== 'overview' && paneSize.width >= 820);
+  // A vertical-only study fits the width; don't obscure its question with an overlay.
+  const showMinimap = minimapPref ??
+    (layout.width * zoom > paneSize.width + 8 && paneSize.width >= 560 && paneSize.height >= 240);
 
   const readViewport = useCallback(() => {
     const el = scroller.current;
     if (!el) return;
+    prevScaleRef.current = { height: layout.height, top: el.scrollTop };
     setViewport({
       left: el.scrollLeft / zoom,
       top: el.scrollTop / zoom,
       width: el.clientWidth / zoom,
       height: el.clientHeight / zoom,
     });
-  }, [zoom]);
+  }, [layout.height, zoom]);
 
   const bringIntoView = useCallback(
     (card: MapCard | undefined, nextZoom = zoom) => {
@@ -225,43 +202,63 @@ export function ScienceMap({
   );
 
   // Frame at readable zoom on the answer/focus card (or origin in overview mode)
-  // once the DOM container reflects the active scale.
+  // once on open or explicit scope/zoom-mode resets — never when resizing drawers.
   useLayoutEffect(() => {
     const el = scroller.current;
-    if (!el || paneSize.width <= 0 || paneSize.height <= 0 || posture === 'custom') return;
-    const frameKey = `${posture}:${frameRevision}:${behindAnswer}:${verticalSpace}:${layout.focus?.key ?? 'none'}:${Math.round(paneSize.width)}x${Math.round(paneSize.height)}`;
-    if (framedKeyRef.current === frameKey) return;
-    framedKeyRef.current = frameKey;
-    if (
-      posture === 'overview' ||
-      (layout.width * zoom <= paneSize.width + 4 && layout.height * zoom <= paneSize.height + 4)
-    ) {
-      el.scrollLeft = 0;
-      el.scrollTop = 0;
+    if (!el || !hasPaneSize) return;
+    const frameKey = `${studyKey}:${frameRevision}:${behindAnswer}`;
+    const target = reveal && reveal !== revealed.current
+      ? layout.cards.find((candidate) => candidate.entry?.id === reveal.id)
+      : undefined;
+    if (target) {
+      revealed.current = reveal;
+      framedKeyRef.current = frameKey;
+      bringIntoView(target);
+      return;
+    }
+    if (framedKeyRef.current !== frameKey) {
+      framedKeyRef.current = frameKey;
+      if (
+        posture === 'overview' ||
+        (layout.width * zoom <= paneSize.width + 4 && layout.height * zoom <= paneSize.height + 4)
+      ) {
+        el.scrollLeft = 0;
+        el.scrollTop = 0;
+        readViewport();
+      } else {
+        bringIntoView(layout.focus, zoom);
+      }
+      return;
+    }
+    const point = anchor.current;
+    const prev = prevScaleRef.current;
+    if (point) {
+      anchor.current = null;
+      el.scrollLeft = point.x * zoom - point.left;
+      el.scrollTop = point.y * zoom - point.top;
       readViewport();
-    } else {
-      bringIntoView(layout.focus, zoom);
+    } else if (prev && prev.height !== layout.height && prev.height > 0) {
+      el.scrollTop = prev.top * layout.height / prev.height;
+      readViewport();
     }
   }, [
+    activeChain.top,
     behindAnswer,
     bringIntoView,
     frameRevision,
+    hasPaneSize,
     layout.focus,
+    layout.cards,
     layout.height,
     layout.width,
     paneSize.height,
     paneSize.width,
     posture,
     readViewport,
-    verticalSpace,
+    reveal,
+    studyKey,
     zoom,
   ]);
-
-  useEffect(() => {
-    if (!reveal) return;
-    const card = layout.cards.find((candidate) => candidate.entry?.id === reveal.id);
-    bringIntoView(card);
-  }, [bringIntoView, layout.cards, reveal]);
 
   useEffect(() => {
     const el = scroller.current;
@@ -277,24 +274,49 @@ export function ScienceMap({
     return () => observer.disconnect();
   }, [readViewport]);
 
-  const step = (direction: 1 | -1) => {
-    const currentIndex =
-      direction > 0
-        ? ZOOMS.findIndex((value) => value > zoom + 0.005)
-        : ZOOMS.findLastIndex((value) => value < zoom - 0.005);
-    const fallbackIndex = direction > 0 ? ZOOMS.length - 1 : 0;
-    const next = ZOOMS[currentIndex >= 0 ? currentIndex : fallbackIndex];
-    if (next) {
-      setCustomZoom(next);
-      setPosture('custom');
-    }
+  const zoomAt = useCallback((next: number | undefined, event?: WheelEvent) => {
+    const el = scroller.current;
+    if (!el || !next || next === zoom) return;
+    const rect = el.getBoundingClientRect();
+    const left = event ? event.clientX - rect.left : el.clientWidth / 2;
+    const top = event ? event.clientY - rect.top : el.clientHeight / 2;
+    const inset = Math.max(0, (el.clientWidth - layout.width * zoom) / 2);
+    anchor.current = {
+      x: (el.scrollLeft + left - inset) / zoom,
+      y: (el.scrollTop + top) / zoom,
+      left,
+      top,
+    };
+    setCustomZoom(next);
+    setPosture('custom');
+  }, [layout.width, zoom]);
+  const smaller = ZOOMS.findLast((value) => value < zoom);
+  const larger = ZOOMS.find((value) => value > zoom);
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const wheel = (event: WheelEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || !event.deltaY) return;
+      event.preventDefault();
+      zoomAt(event.deltaY > 0 ? smaller : larger, event);
+    };
+    el.addEventListener('wheel', wheel, { passive: false });
+    return () => el.removeEventListener('wheel', wheel);
+  }, [larger, smaller, zoomAt]);
+
+  const endPan = (event: PointerEvent<HTMLDivElement>) => {
+    if (pan.current?.id !== event.pointerId) return;
+    pan.current = null;
+    setDragging(false);
   };
   const resetReadable = () => {
+    setCustomZoom(1);
     setPosture('readable');
     setFrameRevision((n) => n + 1);
   };
-  const toggleOverview = () => {
-    setPosture((prev) => (prev === 'overview' ? 'readable' : 'overview'));
+  const fitAll = () => {
+    setScopePref(false);
+    setPosture('overview');
     setFrameRevision((n) => n + 1);
   };
 
@@ -329,8 +351,7 @@ export function ScienceMap({
                 key={scope.label}
                 onClick={() => {
                   setScopePref(scope.value);
-                  if (posture === 'overview') setPosture('readable');
-                  setFrameRevision((n) => n + 1);
+                  resetReadable();
                 }}
                 role="radio"
                 {...hintProps(disabled ? t`The study has no answer yet` : undefined)}
@@ -345,59 +366,92 @@ export function ScienceMap({
         <span className="text-xs text-muted-foreground tabular-nums" data-map-count>
           {plural(layout.cards.length, { one: '# card', other: '# cards' })}
         </span>
-        <IconButton
-          className="[&_svg]:size-3.5"
-          icon={<MinusIcon aria-hidden="true" />}
-          label={t`Zoom out`}
-          onClick={() => step(-1)}
-        />
-        <button
-          className="w-11 rounded px-1 py-0.5 text-center font-mono text-xs text-muted-foreground tabular-nums transition-colors hover:bg-hover hover:text-foreground"
-          data-map-zoom-reset
-          onClick={resetReadable}
-          type="button"
-          {...hintProps(t`Focus on the answer at readable zoom`)}
-        >
-          {percent}%
-        </button>
-        <IconButton
-          className="[&_svg]:size-3.5"
-          icon={<AddIcon aria-hidden="true" />}
-          label={t`Zoom in`}
-          onClick={() => step(1)}
-        />
-        <IconButton
-          aria-pressed={posture === 'overview'}
-          className={cn('[&_svg]:size-3.5', posture === 'overview' && 'bg-accent/60 text-foreground')}
-          data-map-fit={posture === 'overview' ? 'overview' : 'readable'}
-          icon={<Maximize2Icon aria-hidden="true" />}
-          label={
-            posture === 'overview'
-              ? t`Focus on the answer at readable zoom`
-              : t`Fit the whole study`
-          }
-          onClick={toggleOverview}
-        />
-        <IconButton
-          aria-pressed={showMinimap}
-          className={cn('[&_svg]:size-3.5', showMinimap && 'bg-accent/60 text-foreground')}
-          icon={<MapIcon aria-hidden="true" />}
-          label={showMinimap ? t`Hide overview map` : t`Show overview map`}
-          onClick={() => setMinimapPref( !showMinimap )}
-        />
+        <div className="inline-flex shrink-0 items-center gap-1">
+          <IconButton
+            className="[&_svg]:size-3.5"
+            icon={<MinusIcon aria-hidden="true" />}
+            label={t`Zoom out`}
+            disabled={!smaller}
+            onClick={() => zoomAt(smaller)}
+          />
+          <button
+            className="w-11 rounded px-1 py-0.5 text-center text-meta text-muted-foreground tabular-nums transition-colors hover:bg-hover hover:text-foreground"
+            data-map-zoom-reset
+            onClick={resetReadable}
+            type="button"
+            {...hintProps(t`Focus on the answer at readable zoom`)}
+          >
+            {percent}%
+          </button>
+          <IconButton
+            className="[&_svg]:size-3.5"
+            icon={<AddIcon aria-hidden="true" />}
+            label={t`Zoom in`}
+            disabled={!larger}
+            onClick={() => zoomAt(larger)}
+          />
+          <button
+            aria-pressed={posture === 'overview'}
+            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-meta hover:bg-hover aria-pressed:bg-accent"
+            data-map-fit={posture === 'overview' ? 'overview' : 'readable'}
+            onClick={fitAll}
+            type="button"
+            {...hintProps(t`Fit the whole study`)}
+          >
+            <Maximize2Icon aria-hidden="true" className="size-3.5" />
+            {t`Fit all`}
+          </button>
+          <IconButton
+            aria-pressed={showMinimap}
+            className={cn('[&_svg]:size-3.5', showMinimap && 'bg-accent/60 text-foreground')}
+            icon={<MapIcon aria-hidden="true" />}
+            label={showMinimap ? t`Hide overview map` : t`Show overview map`}
+            onClick={() => setMinimapPref(!showMinimap)}
+          />
+        </div>
       </div>
       <div className="relative min-h-0 flex-1">
         <div
-          aria-label={t`Map of the study. Scroll to move around.`}
-          className="clio-scrollbar absolute inset-0 overflow-auto"
+          aria-label={t`Map of the study. Drag to pan. Ctrl or ⌘ + scroll to zoom.`}
+          className={cn('clio-scrollbar absolute inset-0 overflow-auto select-none [overflow-anchor:none]',
+            dragging ? 'cursor-grabbing [&_*]:cursor-grabbing' : 'cursor-grab')}
           data-slot="science-map-scroll"
+          onPointerDown={(event) => {
+            if (event.button !== 0 || !event.isPrimary || event.pointerType === 'touch') return;
+            const el = event.currentTarget;
+            const rect = el.getBoundingClientRect();
+            if (event.clientX >= rect.left + el.clientWidth || event.clientY >= rect.top + el.clientHeight) return;
+            dragged.current = false;
+            pan.current = { id: event.pointerId, x: event.clientX, y: event.clientY, left: el.scrollLeft, top: el.scrollTop };
+            (event.target as Element).setPointerCapture(event.pointerId);
+          }}
+          onPointerMove={(event) => {
+            const start = pan.current;
+            if (!start || event.pointerId !== start.id) return;
+            const dx = event.clientX - start.x;
+            const dy = event.clientY - start.y;
+            if (!dragged.current && Math.hypot(dx, dy) <= 5) return;
+            dragged.current = true;
+            setDragging(true);
+            event.currentTarget.scrollLeft = start.left - dx;
+            event.currentTarget.scrollTop = start.top - dy;
+          }}
+          onPointerUp={endPan}
+          onPointerCancel={endPan}
+          onLostPointerCapture={endPan}
+          onClickCapture={(event) => {
+            if (!dragged.current || event.detail === 0) return;
+            dragged.current = false;
+            event.preventDefault();
+            event.stopPropagation();
+          }}
           onScroll={readViewport}
           ref={scroller}
           role="region"
           tabIndex={0}
         >
           <div
-            className="mx-auto"
+            className="mx-auto overflow-clip"
             style={{
               width: layout.width * zoom,
               height: layout.height * zoom + (activeChain.top > 36 && posture !== 'overview' ? 72 : 0),
@@ -430,6 +484,22 @@ export function ScienceMap({
                   card={card}
                   key={card.key}
                   limits={limits}
+                  onFocusCard={() => {
+                    const el = scroller.current;
+                    if (!el) return;
+                    if (zoom < 1) {
+                      anchor.current = { x: card.x + card.w / 2, y: card.y, left: el.clientWidth / 2, top: 16 };
+                      setCustomZoom(1);
+                      setPosture('custom');
+                    } else {
+                      el.scrollTo({
+                        left: (card.x + card.w / 2) * zoom - el.clientWidth / 2,
+                        top: card.y * zoom - 16,
+                        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+                      });
+                    }
+                  }}
+                  zoomedOut={zoom < 0.85}
                   onSelectEntry={onSelectEntry}
                   onSelectStop={onSelectStop}
                   selected={Boolean(card.entry && card.entry.id === selected)}
@@ -448,7 +518,9 @@ export function ScienceMap({
               el.scrollLeft = left * zoom;
               el.scrollTop = top * zoom;
             }}
+            paneWidth={paneSize.width}
             viewport={viewport}
+            zoom={zoom}
           />
         ) : null}
       </div>
@@ -468,70 +540,75 @@ const MINIMAP_FILL = {
 function Minimap({
   layout,
   viewport,
+  paneWidth,
+  zoom,
   onMove,
 }: {
   layout: MapLayout;
   viewport: { left: number; top: number; width: number; height: number };
+  paneWidth: number;
+  zoom: number;
   onMove: (left: number, top: number) => void;
 }) {
   const k = MINIMAP_WIDTH / layout.width;
-  const height = Math.max(24, Math.min(180, layout.height * k));
+  const height = Math.max(52, Math.min(128, layout.height * k));
   const ky = height / layout.height;
   const cornerClass = useMemo(() => {
-    if (viewport.width <= 0 || viewport.height <= 0) return 'bottom-3 left-4';
-    const boxW = Math.min(viewport.width * 0.45, MINIMAP_WIDTH + 16);
-    const boxH = Math.min(viewport.height * 0.45, height + 16);
+    if (viewport.width <= 0 || viewport.height <= 0 || zoom <= 0) return 'bottom-3 right-4';
+    const mw = MINIMAP_WIDTH / zoom;
+    const mh = height / zoom;
+    const padX = 16 / zoom;
+    const padY = 12 / zoom;
+    const inset = Math.max(0, (paneWidth - layout.width * zoom) / 2) / zoom;
     const candidates = [
-      { cls: 'bottom-3 left-4', x: viewport.left + 12, y: viewport.top + viewport.height - boxH - 12 },
-      { cls: 'top-3 right-4', x: viewport.left + viewport.width - boxW - 12, y: viewport.top + 12 },
-      { cls: 'bottom-3 right-4', x: viewport.left + viewport.width - boxW - 12, y: viewport.top + viewport.height - boxH - 12 },
-      { cls: 'top-3 left-4', x: viewport.left + 12, y: viewport.top + 12 },
-    ];
-    let best = candidates[0]!;
+      { cls: 'bottom-3 right-4', x: viewport.left + viewport.width - padX - mw, y: viewport.top + viewport.height - padY - mh },
+      { cls: 'top-3 right-4', x: viewport.left + viewport.width - padX - mw, y: viewport.top + padY },
+      { cls: 'bottom-3 left-4', x: viewport.left + padX, y: viewport.top + viewport.height - padY - mh },
+      { cls: 'top-3 left-4', x: viewport.left + padX, y: viewport.top + padY },
+    ] as const;
+    let best: (typeof candidates)[number]['cls'] = candidates[0].cls;
     let bestOverlap = Number.POSITIVE_INFINITY;
-    for (const candidate of candidates) {
+    for (const c of candidates) {
       let overlap = 0;
       for (const card of layout.cards) {
-        const ox = Math.max(0, Math.min(candidate.x + boxW, card.x + card.w) - Math.max(candidate.x, card.x));
-        const oy = Math.max(0, Math.min(candidate.y + boxH, card.y + card.h) - Math.max(candidate.y, card.y));
+        const cx = card.x + inset;
+        const ox = Math.max(0, Math.min(c.x + mw, cx + card.w) - Math.max(c.x, cx));
+        const oy = Math.max(0, Math.min(c.y + mh, card.y + card.h) - Math.max(c.y, card.y));
         overlap += ox * oy;
       }
-      if (overlap < bestOverlap) {
+      if (overlap < bestOverlap - 0.5) {
         bestOverlap = overlap;
-        best = candidate;
+        best = c.cls;
       }
     }
-    return best.cls;
-  }, [height, layout.cards, viewport.height, viewport.left, viewport.top, viewport.width]);
-  const moveTo = (event: PointerEvent<SVGSVGElement>) => {
+    return best;
+  }, [height, layout.cards, layout.width, paneWidth, viewport.height, viewport.left, viewport.top, viewport.width, zoom]);
+  const moveTo = (event: PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
-    const x = (event.clientX - box.left) / k;
-    const y = (event.clientY - box.top) / ky;
+    const x = (event.clientX - box.left) / box.width * layout.width;
+    const y = (event.clientY - box.top) / box.height * layout.height;
     onMove(Math.max(0, x - viewport.width / 2), Math.max(0, y - viewport.height / 2));
   };
   return (
     <div
       className={cn(
-        'absolute hidden rounded-lg border border-border bg-popover p-1.5 shadow-sm min-[520px]:block',
+        'absolute cursor-crosshair touch-none rounded-lg border border-border bg-popover/95 shadow-sm backdrop-blur-xs',
         cornerClass,
       )}
       data-slot="science-map-minimap"
+      onPointerDown={(event) => {
+        if (event.button !== 0) return;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        moveTo(event);
+      }}
+      onPointerMove={(event) => {
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) moveTo(event);
+      }}
     >
       <svg
         aria-label={t`The whole study, with the part in view outlined. Drag to move the view.`}
-        className="block cursor-pointer touch-none"
+        className="block"
         height={height}
-        onPointerDown={(event) => {
-          event.currentTarget.setPointerCapture(event.pointerId);
-          moveTo(event);
-        }}
-        onPointerMove={(event) => {
-          if (event.currentTarget.hasPointerCapture(event.pointerId)) moveTo(event);
-        }}
-        onPointerUp={(event) => {
-          if (event.currentTarget.hasPointerCapture(event.pointerId))
-            event.currentTarget.releasePointerCapture(event.pointerId);
-        }}
         role="img"
         viewBox={`0 0 ${MINIMAP_WIDTH} ${height}`}
         width={MINIMAP_WIDTH}
@@ -564,7 +641,7 @@ function Minimap({
 
 function Kind({ label, state, tone }: { label: string; state?: string; tone?: MapCard['tone'] }) {
   return (
-    <span className="block truncate text-[11px] leading-[18px] text-muted-foreground">
+    <span className="block text-meta leading-[18px] font-medium text-muted-foreground">
       {label}
       {state ? (
         <>
@@ -580,11 +657,11 @@ function clamp(lines: number): { WebkitLineClamp: number; display: string; Webki
   return { WebkitLineClamp: Math.max(1, lines), display: '-webkit-box', WebkitBoxOrient: 'vertical', overflow: 'hidden' };
 }
 
-function TargetMark({ check }: { check: CheckView }) {
+function TargetMark({ check, view }: { check: CheckView; view: StudyView }) {
   const value = check.state === 'met' ? 'pass' : check.state === 'not_met' ? 'fail' : '';
   return (
     <span className="mr-3 inline-flex items-center gap-1 whitespace-nowrap" data-target-mark={check.state}>
-      {checkShortName(check, 24)}
+      {checkShortName(check, 24, view.humanizeText)}
       <OutcomeMark value={value} />
     </span>
   );
@@ -595,6 +672,8 @@ function MapCardView({
   view,
   limits,
   selected,
+  onFocusCard,
+  zoomedOut,
   onSelectEntry,
   onSelectStop,
 }: {
@@ -602,6 +681,8 @@ function MapCardView({
   view: StudyView;
   limits: VerticalSpaceLimits;
   selected: boolean;
+  onFocusCard: () => void;
+  zoomedOut: boolean;
   onSelectEntry: (entryId: string) => void;
   onSelectStop?: (stopId: string) => void;
 }) {
@@ -610,13 +691,15 @@ function MapCardView({
     <button
       aria-pressed={selected}
       className={cn(
-        'absolute overflow-hidden rounded-lg border bg-card px-3 py-2 text-left text-[13px] leading-[18px] text-foreground transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+        'absolute cursor-pointer overflow-hidden rounded-lg border bg-card px-3 py-2 text-left font-sans text-ui leading-[18px] font-normal text-foreground transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
         TONE_BORDER[card.tone],
         selected && 'ring-2 ring-primary',
       )}
       data-map-card={card.kind}
       data-map-entry={card.entry?.id}
-      onClick={() => {
+      onClick={(event) => {
+        if (zoomedOut || event.detail === 2) onFocusCard();
+        if (event.detail > 1) return;
         if (card.stop) onSelectStop?.(card.stop.id);
         else if (card.entry) onSelectEntry(card.entry.id);
       }}
@@ -643,16 +726,16 @@ function cardBody(card: MapCard, view: StudyView, limits: VerticalSpaceLimits): 
       return (
         <>
           <Kind label={t`Question`} state={state} tone={question.state === 'concluded' ? 'good' : 'plain'} />
-          <span className="font-semibold break-words" style={clamp(limits.question)}>
-            {plainProse(question.statement)}
+          <span className="font-medium break-words" style={clamp(limits.question)}>
+            {view.humanizeText(plainProse(question.statement))}
           </span>
           {question.targets.length ? (
-            <span className="block text-[11.5px]" style={clamp(limits.targets)}>
+            <span className="block text-meta leading-[18px]" style={clamp(limits.targets)}>
               <span className="text-muted-foreground">
                 {t`Targets, ${met} of ${question.targets.length} met`}{' '}
               </span>
               {question.targets.map((check) => (
-                <TargetMark check={check} key={check.id} />
+                <TargetMark check={check} key={check.id} view={view} />
               ))}
             </span>
           ) : null}
@@ -666,11 +749,11 @@ function cardBody(card: MapCard, view: StudyView, limits: VerticalSpaceLimits): 
       return (
         <>
           <Kind label={t`Idea ${idea.number}`} />
-          <span className="font-semibold break-words" style={clamp(limits.idea)}>
-            {plainProse(idea.claim)}
+          <span className="break-words" style={clamp(limits.idea)}>
+            {view.humanizeText(plainProse(idea.claim))}
           </span>
           {origin ? (
-            <span className="block text-[11.5px] text-muted-foreground" style={clamp(limits.origin)}>
+            <span className="block text-meta leading-[18px] text-muted-foreground" style={clamp(limits.origin)}>
               {origin}
             </span>
           ) : null}
@@ -679,31 +762,29 @@ function cardBody(card: MapCard, view: StudyView, limits: VerticalSpaceLimits): 
     }
     case 'experiment': {
       const runs = view.runs.filter((run) => run.experiment === card.entry?.id);
-      const method = typeof card.entry?.fields['method'] === 'string' ? card.entry.fields['method'] : '';
+      const method = typeof card.entry?.fields['method'] === 'string' ? view.humanizeText(card.entry.fields['method']) : '';
       const expState = card.entry ? entryState(card.entry) : undefined;
       return (
         <>
           <Kind
-            label={method || t`Experiment`}
+            label={t`Method`}
             state={expState?.label.toLowerCase()}
             tone={card.tone}
           />
-          {runs.length ? (
-            runs.map((run) => (
-              <span className="flex items-start gap-1" data-map-run={run.id} key={run.id}>
-                <span
-                  className={cn('min-w-0 flex-1', limits.run <= 1 ? 'truncate' : 'break-words')}
-                  style={limits.run > 1 ? clamp(limits.run) : undefined}
-                  {...hintProps(t`Run ${run.number}: ${run.text}`)}
-                >
-                  {run.text}
+          <span className="break-words" style={clamp(limits.method)} {...hintProps(method)}>
+            {plainProse(method)}
+          </span>
+          <span className="mt-1 flex items-center gap-2 text-meta leading-[18px] text-muted-foreground tabular-nums">
+            {runs.length ? plural(runs.length, { one: '# run', other: '# runs' }) : t`No runs yet`}
+            {['pass', 'fail', 'inconclusive'].map((value) => {
+              const count = runs.filter((run) => run.outcome === value).length;
+              return count ? (
+                <span className="inline-flex items-center gap-0.5" key={value}>
+                  <OutcomeMark value={value} />{count}
                 </span>
-                {run.outcome ? <OutcomeMark className="mt-0.5" value={run.outcome} /> : null}
-              </span>
-            ))
-          ) : (
-            <span className="text-muted-foreground">{t`No runs yet`}</span>
-          )}
+              ) : null;
+            })}
+          </span>
         </>
       );
     }
@@ -714,7 +795,7 @@ function cardBody(card: MapCard, view: StudyView, limits: VerticalSpaceLimits): 
         <>
           <Kind label={t`Verdict`} state={verdictLabel(idea.status).toLowerCase()} tone={card.tone} />
           <span className="break-words" style={clamp(limits.verdict)}>
-            {idea.reason || t`No reason was recorded`}
+            {view.humanizeText(idea.reason) || t`No reason was recorded`}
           </span>
         </>
       );
@@ -724,7 +805,7 @@ function cardBody(card: MapCard, view: StudyView, limits: VerticalSpaceLimits): 
         <>
           <Kind label={t`Question changed`} />
           <span className="break-words" style={clamp(limits.reframe)}>
-            {typeof card.entry?.fields['rationale'] === 'string' ? card.entry.fields['rationale'] : ''}
+            {typeof card.entry?.fields['rationale'] === 'string' ? view.humanizeText(card.entry.fields['rationale']) : ''}
           </span>
         </>
       );
@@ -732,11 +813,11 @@ function cardBody(card: MapCard, view: StudyView, limits: VerticalSpaceLimits): 
       const open = card.entry?.status === 'open';
       return (
         <>
-          <span className={cn('block text-[11px] leading-[18px]', open ? 'text-warning' : 'text-muted-foreground')}>
+          <span className={cn('block text-meta leading-[18px]', open ? 'text-warning' : 'text-muted-foreground')}>
             {open ? t`Open conflict` : t`Conflict, resolved`}
           </span>
           <span className="break-words" style={clamp(limits.conflict)}>
-            {typeof card.entry?.fields['description'] === 'string' ? card.entry.fields['description'] : ''}
+            {typeof card.entry?.fields['description'] === 'string' ? view.humanizeText(card.entry.fields['description']) : ''}
           </span>
         </>
       );
@@ -748,8 +829,8 @@ function cardBody(card: MapCard, view: StudyView, limits: VerticalSpaceLimits): 
       const who = decided ? answeredByText(stop.answered_by) : '';
       return (
         <>
-          <span className="block text-[11px] leading-[18px] text-warning">
-            {decided ? t`Decided by ${who}` : t`Stopped`}
+          <span className="block text-meta leading-[18px] text-warning">
+            {decided ? t`Decided by ${who}` : t`Stopped here`}
           </span>
           <span className="break-words" style={clamp(limits.stop)}>
             {stopTitle(stop)}
@@ -766,8 +847,8 @@ function cardBody(card: MapCard, view: StudyView, limits: VerticalSpaceLimits): 
       return (
         <>
           <Kind label={t`Answer`} />
-          <span className="block font-voice text-[15px] leading-[22px] break-words" style={clamp(limits.answerLead)}>
-            {plainProse(answerText(answer))}
+          <span className="block text-ui leading-[22px] font-medium break-words" style={clamp(limits.answerLead)}>
+            {view.humanizeText(plainProse(answerText(answer)))}
           </span>
           {claims.slice(0, limits.maxClaims).map(({ claim, index }) => (
             <span
@@ -775,12 +856,12 @@ function cardBody(card: MapCard, view: StudyView, limits: VerticalSpaceLimits): 
               key={index}
               style={limits.claim > 1 ? clamp(limits.claim) : undefined}
             >
-              {plainProse(claim.text)}
+              {view.humanizeText(plainProse(claim.text))}
             </span>
           ))}
-          <span className="block text-[11.5px] text-muted-foreground break-words" style={clamp(limits.facts)}>
+          <span className="block text-meta leading-[18px] text-muted-foreground break-words" style={clamp(limits.facts)}>
             {facts.line ? `${facts.line}. ` : ''}
-            {unchecked.length ? t`Not checked: ${unchecked.join('; ')}` : ''}
+            {unchecked.length ? t`Not checked: ${view.humanizeText(unchecked.join('; '))}` : ''}
           </span>
         </>
       );

@@ -25,12 +25,12 @@ export const VERTICAL_SPACE_STEPS: readonly ScienceVerticalSpace[] = ['normal', 
  * the cards clamp their text to the lines they were given.
  */
 
-export const SLOT = 224;
-export const CARD = 204;
-export const WIDE = 428;
+export const SLOT = 260;
+export const CARD = 240;
+export const WIDE = 500;
 const MARGIN = 24;
 const LINE = 18;
-const PAD = 16;
+const PAD = 24;
 
 export type MapCardKind =
   | 'question'
@@ -106,7 +106,7 @@ export interface VerticalSpaceLimits {
   targets: number;
   idea: number;
   origin: number;
-  run: number;
+  method: number;
   verdict: number;
   conflict: number;
   reframe: number;
@@ -125,7 +125,7 @@ export function verticalSpaceLimits(space: ScienceVerticalSpace = 'normal'): Ver
       targets: 10,
       idea: 30,
       origin: 10,
-      run: 12,
+      method: 24,
       verdict: 30,
       conflict: 20,
       reframe: 30,
@@ -143,7 +143,7 @@ export function verticalSpaceLimits(space: ScienceVerticalSpace = 'normal'): Ver
       targets: 4,
       idea: 9,
       origin: 4,
-      run: 3,
+      method: 7,
       verdict: 9,
       conflict: 7,
       reframe: 9,
@@ -160,7 +160,7 @@ export function verticalSpaceLimits(space: ScienceVerticalSpace = 'normal'): Ver
     targets: 2,
     idea: 3,
     origin: 1,
-    run: 1,
+    method: 3,
     verdict: 3,
     conflict: 2,
     reframe: 3,
@@ -264,15 +264,8 @@ export function layoutStudyMap(view: StudyView, scope: MapScope): MapLayout {
     const ideaHeight = Math.max(heightOf(2), ...columns.map((c) => heightOf(ideaLines(c.idea))));
     const yRuns = yIdea + ideaHeight + bandGap;
     const runLines = (experiment: ScienceEntry) => {
-      const expRuns = view.runs.filter((run) => run.experiment === experiment.id);
-      if (!expRuns.length) return 2;
-      return (
-        1 +
-        expRuns.reduce(
-          (sum, run) => sum + (limits.run <= 1 ? 1 : linesFor(run.text, 24, limits.run)),
-          0,
-        )
-      );
+      const method = String(experiment.fields['method'] ?? '');
+      return 2 + linesFor(method, 24, limits.method);
     };
     const runsHeight = Math.max(
       heightOf(2),

@@ -13,6 +13,7 @@ import { t } from '@lingui/core/macro';
 
 export interface ScienceLogTakeOptions {
   study: ScienceStudy;
+  nameOf?: (entryId: string) => string;
   /** The entries the log shows now. */
   shown: readonly ScienceEntry[];
   /** The selected entry, when one is. */
@@ -30,6 +31,7 @@ export interface ScienceLogTakeOptions {
 /** The Science log's Copy ▾ (the selected entry or the shown log) and Open ▾ rows. */
 export function scienceLogTake({
   study,
+  nameOf,
   shown,
   entry,
   topic,
@@ -40,10 +42,10 @@ export function scienceLogTake({
   folderAvailable,
 }: ScienceLogTakeOptions): { copy: CopyTake; open?: OpenTake } {
   const copyEntry = () => {
-    if (entry) void attempt(() => copyText(entryText(entry)), t`Copied the entry.`);
+    if (entry) void attempt(() => copyText(entryText(entry, nameOf)), t`Copied the entry.`);
   };
   const copyLog = () =>
-    void attempt(() => copyText(shown.map(entryText).join('\n\n')), t`Copied the log.`);
+    void attempt(() => copyText(shown.map((item) => entryText(item, nameOf)).join('\n\n')), t`Copied the log.`);
   const copy: CopyTake = {
     rows: [
       {

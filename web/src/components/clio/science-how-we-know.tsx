@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { hintProps } from '@/lib/hover-hint';
 import { RemoveIcon } from '@/lib/icon-vocabulary';
 import { IconButton } from './primitives/icon-button';
+import { linkEntryText } from './science-entry-text';
 import { humanizeToolName } from './science-log-explorer';
 import { lineage, sourceFiles } from './science-log-model';
 import type { ScienceCallLinks } from './science-log-sources';
@@ -67,8 +68,8 @@ function duration(from: string, to: string): string {
 function Step({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3 py-1.5" data-trace-step={label}>
-      <span className="text-xs font-medium text-muted-foreground">{label}</span>
-      <div className="min-w-0 text-sm">{children}</div>
+      <span className="text-meta text-muted-foreground">{label}</span>
+      <div className="min-w-0 text-ui leading-relaxed font-normal whitespace-normal [overflow-wrap:anywhere]">{children}</div>
     </div>
   );
 }
@@ -147,16 +148,16 @@ export function HowWeKnow({ view, start, links, onClose, onSelectEntry, onShowOn
           onClick={onClose}
         />
       </header>
-      <div className="clio-scrollbar min-h-0 flex-1 overflow-auto px-4 py-3">
+      <div className="clio-scrollbar min-h-0 min-w-0 flex-1 overflow-auto px-4 py-3 [overflow-wrap:anywhere]">
         {claim ? (
           <>
-            <Step label={t`Claim`}>{claim}</Step>
+            <Step label={t`Claim`}>{linkEntryText(claim, view, onSelectEntry)}</Step>
             <Joint>{t`rests on`}</Joint>
           </>
         ) : null}
         {decided && !claim && start.kind === 'check' ? (
           <>
-            <CheckStep check={decided} onSelectEntry={onSelectEntry} />
+            <CheckStep check={decided} onSelectEntry={onSelectEntry} view={view} />
             <Joint>{lead ? t`decided by` : t`no run has decided it yet`}</Joint>
           </>
         ) : null}
@@ -192,7 +193,7 @@ export function HowWeKnow({ view, start, links, onClose, onSelectEntry, onShowOn
                   type="button"
                 >
                   <OutcomeMark value={run.outcome} />
-                  <span className="min-w-0 flex-1 truncate">{other?.statement ?? run.text}</span>
+                  <span className="min-w-0 flex-1 text-ui font-normal whitespace-normal">{view.humanizeText(other?.statement ?? run.text)}</span>
                   <span className="shrink-0 text-xs text-muted-foreground">{t`run ${run.number}`}</span>
                   <StateTag
                     label={outcomeLabel(run.outcome)}
@@ -217,7 +218,7 @@ export function HowWeKnow({ view, start, links, onClose, onSelectEntry, onShowOn
                 type="button"
               >
                 <OutcomeMark value={run.outcome} />
-                <span className="min-w-0 flex-1 truncate">{run.text}</span>
+                <span className="min-w-0 flex-1 text-ui font-normal whitespace-normal">{view.humanizeText(run.text)}</span>
                 <span className="shrink-0 text-xs text-muted-foreground">{t`run ${run.number}`}</span>
                 <StateTag
                   label={outcomeLabel(run.outcome)}
@@ -235,9 +236,11 @@ export function HowWeKnow({ view, start, links, onClose, onSelectEntry, onShowOn
 function CheckStep({
   check,
   onSelectEntry,
+  view,
 }: {
   check: CheckView;
   onSelectEntry: (entryId: string) => void;
+  view: StudyView;
 }) {
   return (
     <Step label={check.role === 'objective' ? t`Target` : t`Evidence`}>
@@ -247,12 +250,12 @@ function CheckStep({
           onClick={() => onSelectEntry(check.id)}
           type="button"
         >
-          {check.statement}
-          <span className="ml-2 text-xs text-muted-foreground">{check.basis}</span>
+          {view.humanizeText(check.statement)}
+          <span className="ml-2 text-xs text-muted-foreground">{view.humanizeText(check.basis)}</span>
         </button>
         <StateTag label={checkStateLabel(check)} tone={checkTone(check.state)} />
       </div>
-      <p className="mt-0.5 text-xs text-muted-foreground">{t`Decided by: ${check.method}`}</p>
+      <p className="mt-0.5 text-xs text-muted-foreground">{linkEntryText(t`Decided by: ${check.method}`, view, onSelectEntry)}</p>
     </Step>
   );
 }
@@ -282,7 +285,7 @@ function RunSteps({
             onClick={() => onSelectEntry(run.id)}
             type="button"
           >
-            {run.text}
+            {view.humanizeText(run.text)}
             <span className="ml-2 text-xs text-muted-foreground">
               {idea ? t`run ${run.number}, idea ${idea.number}` : t`run ${run.number}`}
             </span>
@@ -296,14 +299,14 @@ function RunSteps({
         </div>
         {run.outcomeField ? (
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {t`Verdict read from the result's field ${run.outcomeField}`}
+            {linkEntryText(t`Verdict read from the result's field ${run.outcomeField}`, view, onSelectEntry)}
           </p>
         ) : null}
       </Step>
       {check ? (
         <>
           <Joint>{t`which decided`}</Joint>
-          <CheckStep check={check} onSelectEntry={onSelectEntry} />
+          <CheckStep check={check} onSelectEntry={onSelectEntry} view={view} />
         </>
       ) : null}
       <Joint>{t`produced by`}</Joint>
