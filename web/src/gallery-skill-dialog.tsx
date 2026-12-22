@@ -188,7 +188,7 @@ export function GallerySkillDialog({
       }}
       open={name !== null}
     >
-      <DialogContent className="gallery-skill-dialog grid min-w-0 max-h-[min(820px,calc(100dvh-2rem))] w-[calc(100vw-2rem)] grid-rows-[auto_auto_minmax(0,1fr)] overflow-hidden sm:max-w-3xl">
+      <DialogContent className="gallery-skill-dialog grid min-w-0 max-h-[min(820px,calc(100dvh-var(--app-banner-offset,0px)-2rem))] w-[calc(100vw-2rem)] grid-rows-[auto_auto_minmax(0,1fr)] overflow-hidden sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>
             {name === 'general' ? t`Agent guidance` : t`${ph({ name: name ?? '' })} contract`}

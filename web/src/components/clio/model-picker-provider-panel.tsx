@@ -14,7 +14,12 @@ import { ProviderLoginButton } from './provider-login-button';
 import { ProviderPanelFooter, type ProviderLogOut } from './provider-panel-footer';
 import { ProviderSetupAction } from './provider-setup-action';
 import { ProviderUpdateButton } from './provider-update-button';
-import { providerActionError, providerSetupFlow } from './provider-setup-state';
+import {
+  isProviderActionVaultLockedError,
+  providerActionError,
+  providerSetupFlow,
+} from './provider-setup-state';
+import { useAuthPosture } from '@/hooks/use-auth-posture';
 import { RefreshButton } from './refresh-button';
 import { ProviderEndpointEditor } from './provider-endpoint-editor';
 import { Button } from '@/components/ui/button';
@@ -72,6 +77,7 @@ export function useProviderPanel({
   foldActions = false,
 }: UseProviderPanelInput) {
   const inRouter = useInRouterContext();
+  const posture = useAuthPosture();
   const [keyEntry, setKeyEntry] = useState(false);
   const providerActions = useProviderActions({
     presetId: group?.id ?? '',
@@ -210,8 +216,7 @@ export function useProviderPanel({
   const setupBusy = Boolean(providerActions.stage);
   const logIn = (event?: { shiftKey?: boolean }) =>
     providerActions.authenticate.mutate({ method: 'browser', external: Boolean(event?.shiftKey) });
-  const useCode =
-    preset?.provider === 'codex' ? () => providerActions.authenticate.mutate('device') : undefined;
+  const useCode = undefined;
   const checkLabel =
     group.health === 'setup' ? t({ message: 'Check', context: 'verb' }) : t`Check again`;
   const compactButton = 'h-[22px] shrink-0 gap-[5px] rounded-[6px] px-2 text-caption';
@@ -319,6 +324,13 @@ export function useProviderPanel({
         />
       </div>
     ) : undefined;
+  const manageError =
+    manageDetail &&
+    (flow === 'api_key' || flow === 'sign_in') &&
+    Boolean(posture.data?.locked) &&
+    isProviderActionVaultLockedError(providerActions)
+      ? undefined
+      : providerActionError(providerActions, group);
   const column: ProviderPanelColumn = {
     ...(usable
       ? {}
@@ -354,7 +366,7 @@ export function useProviderPanel({
     ) : (
       <ProviderPanelFooter
         actions={providerActions}
-        error={providerActionError(providerActions, group)}
+        error={manageError}
         group={group}
         settings={manageSettings}
         settingsItem={settingsItem}

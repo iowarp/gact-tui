@@ -52,7 +52,7 @@ export function PluginReviewDialog({
 }) {
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="top-1/2 max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] -translate-y-1/2 overflow-y-auto sm:max-w-3xl">
+      <DialogContent className="top-[calc(50%+var(--app-banner-offset,0px)/2)] max-h-[calc(100dvh-var(--app-banner-offset,0px)-2rem)] w-[calc(100vw-2rem)] -translate-y-1/2 overflow-y-auto sm:max-w-3xl">
         <DialogHeader className="min-w-0">
           <DialogTitle className="break-words">{t`The ${ph({ plugin: request.plugin })} plugin`}</DialogTitle>
           <DialogDescription>{pluginOrigin(request)}</DialogDescription>

@@ -16,7 +16,7 @@
  */
 import type { Connector, ConnectorNeed, PluginEntry } from '@clio/core/v3';
 import { t } from '@lingui/core/macro';
-import { listNeeds } from '@/lib/connector-presentation';
+import { listNeeds, unavailableWords } from '@/lib/connector-presentation';
 import { offerContentParts } from '@/lib/plugin-offer-contents';
 
 /** The plugin that follows `connector` in the catalog, if the catalog lists it. */
@@ -79,6 +79,9 @@ function unmet(needs: readonly ConnectorNeed[]): ConnectorNeed[] {
  * token". Empty when nothing required is missing, or when its state already says so.
  */
 export function connectorSetupWords(connector: Connector): string {
+  // A connector that cannot run on this computer says why, even while it is still on.
+  const unavailable = unavailableWords(connector);
+  if (unavailable) return unavailable;
   if (connector.enabled) return '';
   const needs = listNeeds(unmet(connector.needs));
   // A clio-kit server is downloaded when it is first enabled, not at install (LZ-D1).

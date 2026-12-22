@@ -18,7 +18,7 @@ export function ModalShield({ container }: { container?: HTMLElement | null }) {
     const shield = document.createElement('div');
     shield.setAttribute('aria-hidden', 'true');
     shield.dataset.slot = 'modal-shield';
-    shield.className = 'pointer-events-auto fixed inset-0 z-105';
+    shield.className = 'pointer-events-auto fixed inset-x-0 top-[var(--app-banner-offset,0px)] bottom-0 z-105';
     (container ?? document.body).append(shield);
     return () => shield.remove();
   }, [container]);

@@ -101,8 +101,13 @@ export function CommentRegionLayer({
           width: `${mark.rect[2] * 100}%`,
           height: `${mark.rect[3] * 100}%`,
         };
+        const badgePosition = mark.text
+          ? mark.rect[0] >= 0.04
+            ? 'top-0 -left-6 rounded-l'
+            : 'bottom-0 right-0 rounded-tl'
+          : 'top-0 left-0 rounded-br';
         const badge = mark.label ? (
-          <span className="absolute -top-5 left-0 rounded-t bg-primary px-1.5 text-xs font-bold text-primary-foreground">
+          <span className={`absolute ${badgePosition} bg-primary px-1.5 text-xs font-bold text-primary-foreground`}>
             {mark.label}
           </span>
         ) : null;
@@ -120,7 +125,7 @@ export function CommentRegionLayer({
             >
               <button
                 aria-label={t`Edit ${ph({ label: mark.label })}`}
-                className="pointer-events-auto absolute -top-5 left-0 rounded-t bg-primary px-1.5 text-xs font-bold text-primary-foreground"
+                className={`pointer-events-auto absolute ${badgePosition} bg-primary px-1.5 text-xs font-bold text-primary-foreground`}
                 onClick={() => open(mark.label)}
                 onPointerDown={(event) => event.stopPropagation()}
                 type="button"

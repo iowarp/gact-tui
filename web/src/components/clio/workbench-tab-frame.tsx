@@ -53,6 +53,8 @@ export function WorkbenchTabFrame({
           onOpenFolder: (path) => onOpen({ kind: 'workspace-folder', path }, tabWorkspaceId),
           onOpenFileReference: (path, location) =>
             onOpen({ ...location, kind: 'workspace-file', path }, tabWorkspaceId),
+          onOpenScienceEntry: (entryId, studyId) =>
+            onOpen({ kind: 'science-log', entryId, studyId }, tabWorkspaceId),
           onOpenArtifact: (artifact) => onOpen({ kind: 'artifact', artifact }),
           onOpenResource: (resource) => onOpen({ kind: 'resource', resource }),
           onOpenSubagent,

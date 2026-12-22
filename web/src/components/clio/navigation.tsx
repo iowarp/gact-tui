@@ -179,7 +179,8 @@ const ClioNavigationView = memo(function ClioNavigationView({
     sessionId: string,
     title: string,
     mode: import('@clio/core/v3').SessionExportMode,
-  ) => downloadSessionExport(actions, settings.endpoint, sessionId, title, mode);
+    options?: import('@clio/core/v3').SessionExportOptions,
+  ) => downloadSessionExport(actions, settings.endpoint, sessionId, title, mode, options);
   const runNavigationAction = (action: () => Promise<void>, success: string) => {
     void action()
       .then(() => toast.success(success))

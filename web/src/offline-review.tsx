@@ -1,7 +1,16 @@
 // Must stay first: activates the archive's language before any module translates.
 import './i18n/archive-locale-boot';
 import { createRoot } from 'react-dom/client';
-import { Component, useEffect, useState, type ReactNode } from 'react';
+import {
+  Component,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   ClioRepository,
@@ -11,52 +20,74 @@ import {
   dashboardReportSchema,
   type DashboardReport,
 } from '@clio/core/v3';
+import {
+  AlertTriangleIcon,
+  ChevronDownIcon,
+  ChevronRightIcon,
+  MoonIcon,
+  PanelRightOpenIcon,
+  SunIcon,
+} from 'lucide-react';
+import {
+  AppearanceProvider,
+  useAppearancePreferences,
+} from './providers/appearance-provider';
 import { ArchiveConnectionProvider } from './providers/connection-provider';
 import { RepositoryOverrideProvider } from './providers/repository-override';
 import { ArchiveTransport } from './lib/session-export/archive-transport';
-import { ArchiveFileList } from './lib/session-export/archive-file-list';
 import { archiveFileHref, archiveFolderPath } from './lib/session-export/archive-file-reference';
-import { ArchiveEvidence } from './lib/session-export/archive-evidence';
-import { ArchiveDashboard } from './lib/session-export/archive-dashboards';
-import { useArchiveDashboards } from './lib/session-export/archive-dashboards-query';
-import type {
-  RecordedPart,
-  RecordedTool,
-  SavedToolOutput,
-} from './lib/session-export/archive-timeline';
 import { useA2uiSessionRegistry } from './lib/a2ui/processor-store';
-import { A2uiReferenceSessionProvider } from './lib/a2ui/reference-session';
 import { ClioA2UISurface } from './components/clio/a2ui-surface';
 import './index.css';
 import { configureArchiveMapWorker } from './lib/session-export/map-worker';
+import { Button } from './components/ui/button';
 import { TooltipProvider } from './components/ui/tooltip';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from './components/ui/tabs';
+import { IconButton } from './components/clio/primitives/icon-button';
+import type { RunsSelection } from './components/clio/runs-explorer';
+import { messageForCall } from './components/clio/science-log-model';
 import { vocab } from './lib/brand-vocabulary';
 import {
   ArchiveConversation,
   type ArchiveTranscriptView,
 } from './lib/session-export/archive-conversation';
-import { ArtifactView, TextResourceView } from './components/clio/resource-viewers';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from './components/ui/dialog';
 import { DashboardView } from './components/clio/dashboard-view';
-import {
-  ArchiveScienceLog,
-  ArchiveSessionHeader,
-} from './lib/session-export/archive-orchestration';
+import { ArchiveSessionHeader } from './lib/session-export/archive-orchestration';
 import {
   archiveMessageDomId,
   archiveSessionOrder,
   archiveSpawnCalls,
+  decodedMessages,
+  decodedTools,
   useArchiveSections,
-  type ArchiveSpawnCall,
-  type ArchiveRelationship,
   type ArchiveTarget,
 } from './lib/session-export/archive-orchestration-model';
-import { ph, plural, t } from '@lingui/core/macro';
-import { Trans } from '@lingui/react/macro';
+import {
+  createLegacyArchiveStore,
+  createPiecesArchiveStore,
+  decodeBase64GzipJson,
+  hasArchivePieces,
+  type ArchivePieceStore,
+  type ArchiveSessionPieceEntry,
+  type LegacyArchiveData,
+} from './lib/session-export/archive-pieces';
+import {
+  hydrateArchiveBootStore,
+  mergeArchiveSessionView,
+} from './lib/session-export/archive-store-hydration';
+import {
+  ArchiveWorkbench,
+  type ArchiveDetailTab,
+} from './lib/session-export/archive-workbench';
+import { artifactDisplayName } from './lib/dashboard-presentation';
+import { cn } from './lib/utils';
+import { plural, t } from '@lingui/core/macro';
 import { formatDateTime } from './lib/locale-format';
 
 const { product } = vocab;
+
+const ROOT_MESSAGE_WINDOW = 40;
+const CHILD_MESSAGE_WINDOW = 25;
+const CHILD_SESSION_PAGE_SIZE = 25;
 
 /** The export depth as the archive names it; the same names its copy refers to. */
 function exportModeLabel(mode: string): string {
@@ -73,32 +104,49 @@ declare global {
   }
 }
 configureArchiveMapWorker(import.meta.env.VITE_CLIO_ARCHIVE_MAP_WORKER);
-interface TranscriptRow {
-  session: { id: string; title: string; created_at?: string; metadata?: Record<string, unknown> };
-  messages: { id: string; role: string; created_at?: string; parts: RecordedPart[] }[];
-  tool_records: RecordedTool[];
-  loaded_skills: { event_id: string; skill_id?: string; file?: string; content?: string }[];
-  recording: unknown;
-  relationship?: ArchiveRelationship;
+
+function applyArchiveTheme(theme: 'light' | 'dark'): void {
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.classList.toggle('dark', theme === 'dark');
 }
-interface ArchiveData {
-  transcript_views: Record<string, ArchiveTranscriptView>;
-  transcript: TranscriptRow & { children: TranscriptRow[]; exported_at: string };
-  manifest: {
-    mode: string;
-    omissions: unknown[];
-    files: { archive_path: string; bytes: number; source_path?: string }[];
-    artifacts: { artifact_id: string; name: string; archive_path?: string | null; path?: string }[];
-    workspace_folders?: { source_path: string; archive_path: string }[];
-    tool_output_files?: SavedToolOutput[];
-  };
-  snapshot: SessionReviewSnapshot & { tool_output_text?: Record<string, string> };
+
+function hideFallbackElements(): void {
+  for (const id of ['archive-document', 'clio-export-fallback']) {
+    const el = document.getElementById(id);
+    if (el) el.hidden = true;
+  }
+  const root = document.getElementById('root');
+  if (root) root.hidden = false;
 }
-let data: ArchiveData;
-let rows: TranscriptRow[];
-let ids: string[];
-/** The recorded call that started each exported child session. */
-let spawnCalls: Map<string, ArchiveSpawnCall>;
+
+function explicitTabFromHash(): string | null {
+  switch (location.hash) {
+    case '#evidence':
+      return 'archive:evidence';
+    case '#included-files':
+    case '#files':
+      return 'list:files';
+    case '#results':
+    case '#views':
+      return 'archive:results';
+    case '#plan':
+      return 'archive:plan';
+    case '#runs':
+      return 'list:runs';
+    case '#activity':
+      return 'list:activity';
+    case '#artifacts':
+      return 'list:artifacts';
+    case '#sources':
+      return 'list:sources';
+    case '#agent':
+      return 'agent';
+    case '#science':
+      return null;
+    default:
+      return null;
+  }
+}
 
 export function SavedView({ value }: { value: unknown }) {
   const result = a2uiSurfaceSchema.safeParse(value);
@@ -120,330 +168,567 @@ export function SavedView({ value }: { value: unknown }) {
     </section>
   );
 }
-function sourceLink(uri: string | undefined, references: RecordedPart[] = []): string | undefined {
-  if (!uri) return undefined;
-  if (!uri.startsWith('artifact://')) {
-    if (/^https?:\/\//.test(uri) || uri.startsWith('mailto:') || uri.startsWith('#')) return uri;
-    const matches = [
-      ...new Set(
-        references
-          .filter((part) => part.type === 'resource_link' && part.name === uri)
-          .map((part) => part.uri)
-          .filter((value): value is string => !!value),
-      ),
-    ];
-    if (matches.length === 1) return sourceLink(matches[0]);
-    return archiveFileHref(uri, data.manifest);
-  }
-  return archiveFileHref(uri, data.manifest);
+
+interface ReviewProps {
+  store: ArchivePieceStore;
+  orderedSessions: readonly ArchiveSessionPieceEntry[];
+  initialRootView: ArchiveTranscriptView;
+  rootWorkspaceId: string;
 }
-export function Review() {
-  useA2uiSessionRegistry(ids);
-  const [opened, setOpened] = useState<Artifact | string>();
-  const [section, setSection] = useState(
-    location.hash === '#evidence'
-      ? 'evidence'
-      : location.hash === '#included-files' && data.manifest.mode !== 'transcript'
-        ? 'files'
-        : location.hash === '#results'
-          ? 'results'
-          : location.hash === '#science' || location.hash === '#views'
-            ? location.hash.slice(1)
-            : 'conversation',
+
+export function Review({
+  store,
+  orderedSessions,
+  initialRootView,
+  rootWorkspaceId,
+}: ReviewProps) {
+  const ids = useMemo(
+    () => orderedSessions.map((entry) => entry.session.id),
+    [orderedSessions],
   );
-  useEffect(() => {
-    const fallback = document.getElementById('archive-document');
-    if (fallback) fallback.hidden = true;
-    document.getElementById('root')!.hidden = false;
-  }, []);
-  // A node folder opens the Files section filtered to that folder's included files.
+  useA2uiSessionRegistry(ids);
+
+  const rootEntry = orderedSessions[0]!;
+  const rootSessionId = rootEntry.session.id;
+  const childSessions = useMemo(() => orderedSessions.slice(1), [orderedSessions]);
+  const manifest = store.index.manifest;
+
+  const sections = useArchiveSections(rootSessionId);
+  const hasScience = Boolean(store.index.in_study) || Boolean(sections.science);
+  const { resolvedTheme, setTheme } = useAppearancePreferences();
+  const [workbenchOpen, setWorkbenchOpen] = useState(true);
+  const [maximized, setMaximized] = useState(false);
+  const [selectedTabId, setActiveTabId] = useState<string | null>(() => explicitTabFromHash());
+  const activeTabId = selectedTabId ?? (hasScience ? 'science-log' : 'list:runs');
+  const [detailTabs, setDetailTabs] = useState<ArchiveDetailTab[]>([]);
+  const [runsSelected, setRunsSelected] = useState<RunsSelection | undefined>();
+  const [filesDirectory, setFilesDirectory] = useState<string | undefined>();
   const [filesSearch, setFilesSearch] = useState('');
-  const folderAvailable = (path: string) =>
-    data.manifest.mode !== 'transcript' && archiveFolderPath(path, data.manifest) !== undefined;
-  const openFolder = (path: string) => {
-    const folder = archiveFolderPath(path, data.manifest);
-    if (!folder || data.manifest.mode === 'transcript') return;
-    setFilesSearch(folder);
-    setSection('files');
-    history.replaceState(null, '', '#included-files');
+
+  // Lazy child session state: only root is loaded at boot; children decompress on expand.
+  const [loadedViews, setLoadedViews] = useState<Record<string, ArchiveTranscriptView>>(() => ({
+    [rootSessionId]: initialRootView,
+  }));
+  const loadedViewsRef = useRef<Record<string, ArchiveTranscriptView>>({
+    [rootSessionId]: initialRootView,
+  });
+  const [expandedSessions, setExpandedSessions] = useState<ReadonlySet<string>>(() => new Set());
+  const [loadingSessions, setLoadingSessions] = useState<ReadonlySet<string>>(() => new Set());
+  const [sessionErrors, setSessionErrors] = useState<Record<string, string>>({});
+  const [visibleChildCount, setVisibleChildCount] = useState(CHILD_SESSION_PAGE_SIZE);
+  const [focusedMessages, setFocusedMessages] = useState<Record<string, string>>({});
+
+  const spawnCalls = useMemo(
+    () => archiveSpawnCalls(loadedViews, store.index.spawn_tools),
+    [loadedViews, store.index.spawn_tools],
+  );
+
+  useEffect(() => {
+    hideFallbackElements();
+  }, []);
+
+  const ensureSessionLoaded = useCallback(
+    async (sessionId: string): Promise<ArchiveTranscriptView | undefined> => {
+      const cached = loadedViewsRef.current[sessionId];
+      if (cached) return cached;
+      if (!store.sessionEntry(sessionId)) return undefined;
+      setLoadingSessions((current) => {
+        const next = new Set(current);
+        next.add(sessionId);
+        return next;
+      });
+      setSessionErrors((current) => {
+        if (!(sessionId in current)) return current;
+        const { [sessionId]: _removed, ...rest } = current;
+        return rest;
+      });
+      try {
+        const view = await store.loadSessionView(sessionId);
+        mergeArchiveSessionView(sessionId, view, store.snapshot);
+        loadedViewsRef.current = { ...loadedViewsRef.current, [sessionId]: view };
+        setLoadedViews(loadedViewsRef.current);
+        return view;
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error);
+        setSessionErrors((current) => ({ ...current, [sessionId]: reason }));
+        return undefined;
+      } finally {
+        setLoadingSessions((current) => {
+          if (!current.has(sessionId)) return current;
+          const next = new Set(current);
+          next.delete(sessionId);
+          return next;
+        });
+      }
+    },
+    [store],
+  );
+
+  const toggleChildSession = useCallback(
+    (sessionId: string) => {
+      const isExpanded = expandedSessions.has(sessionId);
+      setExpandedSessions((current) => {
+        const next = new Set(current);
+        if (isExpanded) next.delete(sessionId);
+        else next.add(sessionId);
+        return next;
+      });
+      if (!isExpanded) {
+        void ensureSessionLoaded(sessionId);
+      }
+    },
+    [ensureSessionLoaded, expandedSessions],
+  );
+
+  const openDetailTab = (tab: ArchiveDetailTab) => {
+    setDetailTabs((current) => {
+      if (current.some((item) => item.id === tab.id)) return current;
+      return [...current, tab];
+    });
+    setActiveTabId(tab.id);
+    setWorkbenchOpen(true);
   };
-  // Each exported session's folder in an isolated run, as its record carries it.
-  const nodeFolder = (sessionId: string) => {
-    const value = rows.find((row) => row.session.id === sessionId)?.session.metadata?.[
-      'node_folder'
-    ];
-    return typeof value === 'string' && value ? value : undefined;
-  };
-  const sections = useArchiveSections(data.transcript.session.id);
-  // Go to a session's section, or to one message (and tool call) in it.
-  const open = (target: ArchiveTarget) => {
-    setSection('conversation');
-    const anchor = target.messageId
-      ? `${archiveMessageDomId(target.messageId)}${target.callId ? `/activity-${target.callId}` : ''}`
-      : target.sessionId;
-    history.replaceState(null, '', `#${anchor}`);
-    requestAnimationFrame(() => {
-      // The saved document fallback repeats these ids while hidden; look in the review only.
-      const root = document.getElementById('root');
-      const find = (id: string) => root?.querySelector(`[id="${CSS.escape(id)}"]`);
-      const node =
-        (target.messageId && find(archiveMessageDomId(target.messageId))) ||
-        root?.querySelector(`[data-archive-session="${CSS.escape(target.sessionId)}"]`);
-      node?.scrollIntoView({ block: 'start' });
+
+  const closeDetailTab = (tabId: string) => {
+    setDetailTabs((current) => {
+      const next = current.filter((item) => item.id !== tabId);
+      if (activeTabId === tabId) {
+        setActiveTabId(next.at(-1)?.id ?? (hasScience ? 'science-log' : 'list:runs'));
+      }
+      return next;
     });
   };
-  // The call that started a flow's run, for the run's steps and members to return to.
+
+  const openArtifact = (artifact: Artifact) => {
+    openDetailTab({
+      id: `artifact:${artifact.id}`,
+      kind: 'archive-artifact',
+      label: artifactDisplayName(artifact),
+      artifact,
+    });
+  };
+
+  const openFile = (path: string) => {
+    openDetailTab({
+      id: `file:${path}`,
+      kind: 'archive-file',
+      label: path.split(/[\\/]/).at(-1) || path,
+      path,
+      workspaceId: rootWorkspaceId,
+    });
+  };
+
+  const openRun = (handle: string, _label?: string, sessionId?: string) => {
+    setRunsSelected({ handle, sessionId: sessionId || rootSessionId });
+    setActiveTabId('list:runs');
+    setWorkbenchOpen(true);
+  };
+
+  const folderAvailable = (path: string) =>
+    manifest.mode !== 'transcript' && archiveFolderPath(path, manifest) !== undefined;
+
+  const openFolder = (path: string) => {
+    const folder = archiveFolderPath(path, manifest);
+    if (!folder || manifest.mode === 'transcript') return;
+    setFilesDirectory(undefined);
+    setFilesSearch(folder);
+    setActiveTabId('list:files');
+    setWorkbenchOpen(true);
+    history.replaceState(null, '', '#included-files');
+  };
+
+  // Each exported session's folder in an isolated run, as its record carries it.
+  const nodeFolder = (sessionId: string) => {
+    const value = orderedSessions.find((entry) => entry.session.id === sessionId)?.session
+      .metadata?.['node_folder'];
+    return typeof value === 'string' && value ? value : undefined;
+  };
+
+  // Go to a session's section, expanding & lazily loading it first if needed, then scroll to target.
+  const openTarget = useCallback(
+    (target: ArchiveTarget) => {
+      if (maximized) setMaximized(false);
+      void (async () => {
+        if (target.sessionId !== rootSessionId) {
+          const childIndex = childSessions.findIndex(
+            (entry) => entry.session.id === target.sessionId,
+          );
+          if (childIndex >= 0) {
+            setVisibleChildCount((count) => Math.max(count, childIndex + 1));
+          }
+          setExpandedSessions((current) => {
+            if (current.has(target.sessionId)) return current;
+            const next = new Set(current);
+            next.add(target.sessionId);
+            return next;
+          });
+        }
+        const view = await ensureSessionLoaded(target.sessionId);
+        let messageId = target.messageId;
+        if (!messageId && target.callId && view) {
+          const toolsById = Object.fromEntries(decodedTools(view).map((tool) => [tool.id, tool]));
+          messageId = messageForCall(
+            decodedMessages(view),
+            target.sessionId,
+            target.callId,
+            toolsById,
+          );
+        }
+        if (messageId) {
+          setFocusedMessages((current) => ({ ...current, [target.sessionId]: messageId! }));
+        }
+        const anchor = messageId
+          ? `${archiveMessageDomId(messageId)}${target.callId ? `/activity-${target.callId}` : ''}`
+          : target.sessionId;
+        history.replaceState(null, '', `#${anchor}`);
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            const root = document.getElementById('root');
+            const find = (id: string) => root?.querySelector(`[id="${CSS.escape(id)}"]`);
+            const node =
+              (target.callId &&
+                root?.querySelector(`[data-tool-call-id="${CSS.escape(target.callId)}"]`)) ||
+              (messageId && find(archiveMessageDomId(messageId))) ||
+              root?.querySelector(`[data-archive-session="${CSS.escape(target.sessionId)}"]`);
+            node?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+          });
+        });
+      })();
+    },
+    [childSessions, ensureSessionLoaded, maximized, rootSessionId],
+  );
+
   const flowRunCall = (sessionId: string | undefined) => {
     const call = sessionId ? spawnCalls.get(sessionId) : undefined;
     return call?.flow ? call : undefined;
   };
   const titleOf = (sessionId: string | undefined) =>
-    rows.find((other) => other.session.id === sessionId)?.session.title ?? '';
-  const dashboards = useArchiveDashboards(ids);
-  const tools = rows.reduce((count, row) => count + row.tool_records.length, 0);
-  const skills = rows.reduce((count, row) => count + row.loaded_skills.length, 0);
-  const mode = exportModeLabel(data.manifest.mode);
-  const exportedAt = formatDateTime(data.transcript.exported_at);
-  const messageCount = plural(
-    rows.reduce((n, row) => n + row.messages.length, 0),
-    { one: '# message', other: '# messages' },
+    orderedSessions.find((other) => other.session.id === sessionId)?.session.title ?? '';
+
+  const mode = exportModeLabel(manifest.mode);
+  const exportedAt = formatDateTime(store.index.exported_at ?? '');
+  const totalMessageCount = useMemo(
+    () => orderedSessions.reduce((sum, entry) => sum + entry.counts.messages, 0),
+    [orderedSessions],
   );
-  const toolCount = plural(tools, { one: '# tool record', other: '# tool records' });
-  const skillCount = plural(skills, { one: '# skill load', other: '# skill loads' });
+  const messageCount = plural(totalMessageCount, { one: '# message', other: '# messages' });
+  const hasCoverageNotice =
+    (store.snapshot.failures?.length ?? 0) > 0 || manifest.omissions.length > 0;
+  const visibleChildren = childSessions.slice(0, visibleChildCount);
+  const remainingChildren = Math.max(0, childSessions.length - visibleChildren.length);
+
   return (
-    <main className="mx-auto min-w-0 max-w-5xl space-y-6 p-4 text-foreground sm:p-6">
-      <header className="border-b pb-6">
-        <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-          {t`${product} session archive`}
-        </p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-tight">
-          {data.transcript.session.title}
-        </h1>
-        <p className="mt-3 text-sm text-muted-foreground">
-          {t`${mode}, ${messageCount}, ${toolCount}, ${skillCount}`}
-        </p>
-        <p className="mt-3 text-sm">
-          {t`Read the conversation and work in order. Saved views support local inspection; asking the agent requires a live session.`}
-        </p>
-      </header>
-      {(data.snapshot.failures.length > 0 || data.manifest.omissions.length > 0) && (
-        <p className="rounded-lg bg-muted p-3 text-sm">
-          <Trans>
-            Some dependencies or workspace folders were unavailable or excluded. See{' '}
-            <button className="underline" onClick={() => setSection('evidence')}>
-              Evidence and coverage
-            </button>
-            .
-          </Trans>
-        </p>
-      )}
-      <Tabs
-        value={section}
-        onValueChange={(value) => {
-          setSection(value);
-          history.replaceState(null, '', value === 'files' ? '#included-files' : `#${value}`);
-        }}
+    <div
+      className="flex h-dvh w-full flex-col overflow-hidden bg-background text-foreground"
+      data-slot="archive-shell"
+    >
+      {/* Single quiet top bar — left pocket collapsed by design */}
+      <header
+        className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-border bg-background px-3"
+        data-slot="archive-topbar"
       >
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <TabsList className="h-auto max-w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto">
-            <TabsTrigger className="h-auto whitespace-normal px-3 py-2" value="conversation">
-              {t`Conversation & activity`}
-            </TabsTrigger>
-            <TabsTrigger className="h-auto whitespace-normal px-3 py-2" value="results">
-              {t`Results`}
-            </TabsTrigger>
-            {sections.science && (
-              <TabsTrigger className="h-auto whitespace-normal px-3 py-2" value="science">
-                {t`Science log`}
-              </TabsTrigger>
-            )}
-            {data.manifest.mode !== 'transcript' && (
-              <TabsTrigger className="h-auto whitespace-normal px-3 py-2" value="files">
-                {t`Files`}
-              </TabsTrigger>
-            )}
-            <TabsTrigger className="h-auto whitespace-normal px-3 py-2" value="evidence">
-              {t`Evidence & skills`}
-            </TabsTrigger>
-          </TabsList>
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="shrink-0 text-xs font-medium tracking-wide text-muted-foreground">
+            {product}
+          </span>
+          <span className="text-border">/</span>
+          <h1 className="truncate text-sm font-semibold text-foreground">
+            {rootEntry.session.title}
+          </h1>
+          <span
+            className="hidden shrink-0 rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[11px] text-muted-foreground sm:inline-flex"
+            data-slot="archive-badge"
+          >
+            {t`${mode} archive, ${messageCount}`}
+          </span>
         </div>
-        <TabsContent value="conversation">
-          {rows.map((row) => (
-            <div key={row.session.id} className="space-y-4" data-archive-session={row.session.id}>
-              {(row.relationship || spawnCalls.has(row.session.id)) && (
-                <ArchiveSessionHeader
-                  call={spawnCalls.get(row.session.id)}
-                  flowCall={flowRunCall(row.relationship?.parent_session_id)}
-                  onOpen={open}
-                  parentTitle={titleOf(
-                    spawnCalls.get(row.session.id)?.sessionId ??
-                      row.relationship?.parent_session_id,
-                  )}
-                  parentView={
-                    row.relationship
-                      ? data.transcript_views[row.relationship.parent_session_id]
-                      : undefined
-                  }
-                  row={row}
-                  view={data.transcript_views[row.session.id]}
-                />
-              )}
+        <div className="flex shrink-0 items-center gap-1">
+          {hasCoverageNotice && (
+            <IconButton
+              data-slot="archive-coverage-button"
+              icon={<AlertTriangleIcon className="text-warning" />}
+              label={t`Export coverage & omissions — open Evidence`}
+              onClick={() => {
+                setActiveTabId('archive:evidence');
+                setWorkbenchOpen(true);
+              }}
+            />
+          )}
+          <span className="hidden px-1.5 text-[11px] text-muted-foreground lg:inline">
+            {t`Exported ${exportedAt}`}
+          </span>
+          {manifest.mode !== 'transcript' && (
+            <a
+              className="rounded px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
+              href="manifest.json"
+            >
+              {t`Manifest`}
+            </a>
+          )}
+          <IconButton
+            data-slot="archive-theme-toggle"
+            icon={resolvedTheme.dark ? <SunIcon /> : <MoonIcon />}
+            label={resolvedTheme.dark ? t`Switch to light theme` : t`Switch to dark theme`}
+            onClick={() => setTheme(resolvedTheme.dark ? 'light' : 'dark')}
+          />
+          {!workbenchOpen && (
+            <IconButton
+              data-slot="archive-open-workbench"
+              icon={<PanelRightOpenIcon />}
+              label={t`Open workbench`}
+              onClick={() => setWorkbenchOpen(true)}
+            />
+          )}
+        </div>
+      </header>
+
+      {/* Main split workspace: Conversation on the left, Workbench pocket + strip on the right */}
+      <div className="flex min-h-0 flex-1 overflow-hidden">
+        <main
+          className={cn(
+            'min-h-0 overflow-y-auto bg-background',
+            workbenchOpen && maximized ? 'hidden' : 'min-w-0 flex-1',
+          )}
+          data-slot="archive-conversation-pane"
+        >
+          <div className="mx-auto max-w-3xl space-y-8 px-6 py-5">
+            {/* Root session — loaded at boot and windowed */}
+            <section
+              key={rootSessionId}
+              className="space-y-4"
+              data-archive-session={rootSessionId}
+            >
               <ArchiveConversation
-                sessionId={row.session.id}
-                metadata={row.session.metadata}
-                view={data.transcript_views[row.session.id]}
-                snapshot={data.snapshot}
-                onOpenArtifact={setOpened}
-                onOpenFile={setOpened}
+                sessionId={rootSessionId}
+                metadata={rootEntry.session.metadata}
+                view={loadedViews[rootSessionId] ?? initialRootView}
+                snapshot={store.snapshot}
+                focusedMessageId={focusedMessages[rootSessionId]}
+                windowSize={ROOT_MESSAGE_WINDOW}
+                onOpenArtifact={openArtifact}
+                onOpenFile={openFile}
+                onOpenRun={openRun}
                 folderAvailable={folderAvailable}
                 nodeFolder={nodeFolder}
                 onOpenFolder={openFolder}
-                onOpenSession={(sessionId) => open({ sessionId })}
+                onOpenSession={(sessionId) => openTarget({ sessionId })}
                 sessionAvailable={(sessionId) => ids.includes(sessionId)}
-                artifactHref={(artifact) =>
-                  archiveFileHref(`artifact://${artifact.id}`, data.manifest)
-                }
+                artifactHref={(artifact) => archiveFileHref(`artifact://${artifact.id}`, manifest)}
                 onOpenSubagent={(subagent) => {
-                  if (subagent.child_session_id && ids.includes(subagent.child_session_id))
-                    open({ sessionId: subagent.child_session_id });
+                  if (subagent.child_session_id && ids.includes(subagent.child_session_id)) {
+                    openTarget({ sessionId: subagent.child_session_id });
+                  } else if (subagent.id) {
+                    openRun(subagent.id, subagent.title, rootSessionId);
+                  }
                 }}
               />
-            </div>
-          ))}
-        </TabsContent>
-        <TabsContent value="science">
-          <ArchiveScienceLog
-            inventory={data.manifest.mode === 'transcript' ? undefined : data.manifest}
-            onOpen={open}
-            onOpenFolder={openFolder}
-            sessionId={data.transcript.session.id}
-            views={data.transcript_views}
-          />
-        </TabsContent>
-        <TabsContent value="results">
-          <h2 className="mb-3 text-2xl font-semibold">{t`Saved results`}</h2>
-          {dashboards.map(({ sessionId, dashboard }) => (
-            <A2uiReferenceSessionProvider key={dashboard.artifact_id} value={sessionId}>
-              <ArchiveDashboard
-                sessionId={sessionId}
-                artifactId={dashboard.artifact_id}
-                title={dashboard.title}
-              />
-            </A2uiReferenceSessionProvider>
-          ))}
-          {rows.map((row) => (
-            <A2uiReferenceSessionProvider key={row.session.id} value={row.session.id}>
-              {(data.snapshot.sessions[row.session.id] ?? []).map((view, i) => (
-                <SavedView key={i} value={view} />
-              ))}
-            </A2uiReferenceSessionProvider>
-          ))}
-          {!dashboards.length &&
-            !Object.values(data.snapshot.sessions).some((views) => views.length) && (
-              <p>
-                {t`No interactive views were recorded. Images and file references remain in the conversation.`}
-              </p>
+            </section>
+
+            {/* Child sessions — collapsed by default, lazily decompressed on expand */}
+            {childSessions.length > 0 && (
+              <section className="space-y-3 border-t border-border pt-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-sm font-semibold text-foreground">
+                    {plural(childSessions.length, {
+                      one: '# child session',
+                      other: '# child sessions',
+                    })}
+                  </h2>
+                  <span className="text-xs text-muted-foreground">
+                    {t`Expand any child session to load its conversation`}
+                  </span>
+                </div>
+
+                {visibleChildren.map((child) => {
+                  const sid = child.session.id;
+                  const expanded = expandedSessions.has(sid);
+                  const loading = loadingSessions.has(sid);
+                  const error = sessionErrors[sid];
+                  const view = loadedViews[sid];
+                  const childMsgLabel = plural(child.counts.messages, {
+                    one: '# message',
+                    other: '# messages',
+                  });
+                  const childToolLabel = plural(child.counts.tool_records, {
+                    one: '# tool call',
+                    other: '# tool calls',
+                  });
+
+                  return (
+                    <section
+                      key={sid}
+                      className="rounded-lg border border-border bg-background"
+                      data-archive-session={sid}
+                    >
+                      <button
+                        aria-expanded={expanded}
+                        className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-muted/40"
+                        data-testid={`toggle-session-${sid}`}
+                        type="button"
+                        onClick={() => toggleChildSession(sid)}
+                      >
+                        <span className="flex min-w-0 items-center gap-2">
+                          {expanded ? (
+                            <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />
+                          ) : (
+                            <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
+                          )}
+                          <span className="truncate text-sm font-medium text-foreground">
+                            {child.session.title || sid}
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-xs text-muted-foreground">
+                          {t`${childMsgLabel}, ${childToolLabel}`}
+                        </span>
+                      </button>
+
+                      {expanded && (
+                        <div className="space-y-4 border-t border-border px-4 py-4">
+                          {(child.relationship || spawnCalls.has(sid)) && (
+                            <ArchiveSessionHeader
+                              call={spawnCalls.get(sid)}
+                              flowCall={flowRunCall(child.relationship?.parent_session_id)}
+                              onOpen={openTarget}
+                              parentTitle={titleOf(
+                                spawnCalls.get(sid)?.sessionId ??
+                                  child.relationship?.parent_session_id,
+                              )}
+                              parentView={
+                                child.relationship
+                                  ? loadedViews[child.relationship.parent_session_id]
+                                  : undefined
+                              }
+                              row={child}
+                              view={view}
+                            />
+                          )}
+                          {loading && !view && (
+                            <p className="text-sm text-muted-foreground">
+                              {t`Loading conversation…`}
+                            </p>
+                          )}
+                          {error && !view && (
+                            <div className="flex flex-wrap items-center gap-2 text-sm text-destructive">
+                              <span>{t`Could not load session: ${error}`}</span>
+                              <Button
+                                size="sm"
+                                type="button"
+                                variant="outline"
+                                onClick={() => void ensureSessionLoaded(sid)}
+                              >
+                                {t`Retry`}
+                              </Button>
+                            </div>
+                          )}
+                          {view && (
+                            <ArchiveConversation
+                              sessionId={sid}
+                              metadata={child.session.metadata}
+                              view={view}
+                              snapshot={store.snapshot}
+                              focusedMessageId={focusedMessages[sid]}
+                              windowSize={CHILD_MESSAGE_WINDOW}
+                              onOpenArtifact={openArtifact}
+                              onOpenFile={openFile}
+                              onOpenRun={openRun}
+                              folderAvailable={folderAvailable}
+                              nodeFolder={nodeFolder}
+                              onOpenFolder={openFolder}
+                              onOpenSession={(sessionId) => openTarget({ sessionId })}
+                              sessionAvailable={(sessionId) => ids.includes(sessionId)}
+                              artifactHref={(artifact) =>
+                                archiveFileHref(`artifact://${artifact.id}`, manifest)
+                              }
+                              onOpenSubagent={(subagent) => {
+                                if (
+                                  subagent.child_session_id &&
+                                  ids.includes(subagent.child_session_id)
+                                ) {
+                                  openTarget({ sessionId: subagent.child_session_id });
+                                } else if (subagent.id) {
+                                  openRun(subagent.id, subagent.title, sid);
+                                }
+                              }}
+                            />
+                          )}
+                        </div>
+                      )}
+                    </section>
+                  );
+                })}
+
+                {remainingChildren > 0 && (
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <Button
+                      size="sm"
+                      type="button"
+                      variant="outline"
+                      onClick={() =>
+                        setVisibleChildCount((count) => count + CHILD_SESSION_PAGE_SIZE)
+                      }
+                    >
+                      {plural(Math.min(CHILD_SESSION_PAGE_SIZE, remainingChildren), {
+                        one: 'Show # more child session',
+                        other: 'Show # more child sessions',
+                      })}
+                    </Button>
+                    <Button
+                      size="sm"
+                      type="button"
+                      variant="ghost"
+                      onClick={() => setVisibleChildCount(childSessions.length)}
+                    >
+                      {t`Show all ${childSessions.length}`}
+                    </Button>
+                  </div>
+                )}
+              </section>
             )}
-        </TabsContent>
-        <TabsContent value="files" id="included-files">
-          <h2 className="text-2xl font-semibold">{t`Included files`}</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {t`Transcript contains the recorded work. Effects adds touched artifacts and inputs. Full also includes the workspace snapshot.`}
-          </p>
-          <ArchiveFileList
-            files={data.manifest.files}
-            initialSearch={filesSearch}
-            key={filesSearch}
-          />
-        </TabsContent>
-        <TabsContent value="evidence">
-          <ArchiveEvidence
-            rows={rows}
-            transcript={data.transcript}
-            omissions={data.manifest.omissions}
-          />
-        </TabsContent>
-      </Tabs>
-      <Dialog
-        open={opened !== undefined}
-        onOpenChange={(open) => {
-          if (!open) setOpened(undefined);
-        }}
-      >
-        <DialogContent className="flex h-[85dvh] max-w-[95vw] flex-col sm:max-w-5xl">
-          <DialogHeader>
-            <DialogTitle>
-              {typeof opened === 'string' ? opened.split(/[\\/]/).at(-1) : opened?.name}
-            </DialogTitle>
-          </DialogHeader>
-          <div className="min-h-0 flex-1 overflow-auto">
-            {typeof opened === 'string' ? (
-              data.snapshot.tool_output_text?.[opened] !== undefined ? (
-                <TextResourceView path={opened} content={data.snapshot.tool_output_text[opened]} />
-              ) : (
-                <p className="p-4">
-                  {sourceLink(opened) ? (
-                    <a className="underline" href={sourceLink(opened)}>
-                      {t`Open included file`}
-                    </a>
-                  ) : (
-                    t`This source file was not included. Choose Effects or Full to include recorded inputs and artifacts.`
-                  )}
-                </p>
-              )
-            ) : opened ? (
-              <>
-                {sourceLink(`artifact://${opened.id}`) && (
-                  <p className="p-3 text-sm">
-                    <a className="underline" href={sourceLink(`artifact://${opened.id}`)}>
-                      {t`Open included source file: ${ph({ name: opened.name })}`}
-                    </a>
-                  </p>
-                )}
-                {data.snapshot.responses[
-                  `GET ${opened.fetch_path || `/v1/artifacts/${opened.id}/bytes`}`
-                ] ? (
-                  <ArtifactView
-                    artifact={opened}
-                    workspaceId={opened.workspace_id ?? ''}
-                    files={[]}
-                  />
-                ) : (
-                  <p className="p-3 text-sm">
-                    {t`This file has no embedded preview. Effects and Full include recorded artifacts as separate files; use the source-file link above when available.`}
-                  </p>
-                )}
-              </>
-            ) : null}
           </div>
-        </DialogContent>
-      </Dialog>
-      <footer className="flex flex-wrap gap-x-4 gap-y-1 border-t pt-5 text-xs text-muted-foreground">
-        <span>{t`Exported ${exportedAt}`}</span>
-        {data.manifest.mode === 'transcript' ? (
-          <button className="underline" onClick={() => setSection('evidence')}>
-            {t`Embedded transcript and skills`}
-          </button>
-        ) : (
-          <>
-            <a className="underline" href="transcript.json">
-              {t`Raw transcript`}
-            </a>
-            <a className="underline" href="manifest.json">
-              {t`File inventory and checksums`}
-            </a>
-          </>
-        )}
-      </footer>
-    </main>
+        </main>
+
+        <ArchiveWorkbench
+          store={store}
+          orderedSessions={orderedSessions}
+          loadedViews={loadedViews}
+          ids={ids}
+          activeSessionId={rootSessionId}
+          workspaceId={rootWorkspaceId}
+          hasScience={hasScience}
+          open={workbenchOpen}
+          onOpenChange={setWorkbenchOpen}
+          maximized={maximized}
+          onMaximizedChange={setMaximized}
+          activeTabId={activeTabId}
+          onActiveTabIdChange={(nextId) => {
+            setActiveTabId(nextId);
+            setWorkbenchOpen(true);
+          }}
+          detailTabs={detailTabs}
+          onCloseDetailTab={closeDetailTab}
+          onOpenDetailTab={openDetailTab}
+          runsSelected={runsSelected}
+          onRunsSelectedChange={setRunsSelected}
+          filesDirectory={filesDirectory}
+          onClearFilesDirectory={() => setFilesDirectory(undefined)}
+          filesSearch={filesSearch}
+          onOpenTarget={openTarget}
+          onOpenFolder={openFolder}
+          onOpenRun={openRun}
+          onOpenArtifact={openArtifact}
+          onOpenFile={openFile}
+        />
+      </div>
+    </div>
   );
 }
+
 function showFallback(error: unknown): void {
   const root = document.getElementById('root');
-  const fallback = document.getElementById('archive-document');
-  if (root && fallback) {
-    root.hidden = true;
-    fallback.hidden = false;
+  if (root) root.hidden = true;
+  for (const id of ['archive-document', 'clio-export-fallback']) {
+    const fallback = document.getElementById(id);
+    if (fallback) fallback.hidden = false;
   }
   const status = document.getElementById('archive-status');
   if (status) {
@@ -452,6 +737,7 @@ function showFallback(error: unknown): void {
     status.textContent = t`Interactive views could not start (${reason}). The conversation, tool activity and saved evidence remain readable below.`;
   }
 }
+
 class ReviewBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
@@ -464,11 +750,11 @@ class ReviewBoundary extends Component<{ children: ReactNode }, { failed: boolea
     return this.state.failed ? null : this.props.children;
   }
 }
+
 function OfflineDashboard({ report }: { report: DashboardReport }) {
   useA2uiSessionRegistry([report.session_id]);
   useEffect(() => {
-    document.getElementById('archive-document')!.hidden = true;
-    document.getElementById('root')!.hidden = false;
+    hideFallbackElements();
   }, []);
   return (
     // The archive's document stylesheet has an unlayered prose-width rule.
@@ -480,50 +766,110 @@ function OfflineDashboard({ report }: { report: DashboardReport }) {
 }
 
 async function mountReview(): Promise<void> {
-  const encoded = window.CLIO_DASHBOARD_DATA ?? window.CLIO_EXPORT_DATA;
-  const decoded = encoded
-    ? await new Response(
-        new Blob([Uint8Array.from(atob(encoded), (character) => character.charCodeAt(0))])
-          .stream()
-          .pipeThrough(new DecompressionStream('gzip')),
-      ).text()
-    : document.getElementById('clio-export-data')?.textContent;
-  if (!decoded) throw new Error('The archive review data is missing.');
-  const decodedData = JSON.parse(decoded);
-  const dashboard = window.CLIO_DASHBOARD_DATA
-    ? {
-        report: dashboardReportSchema.parse(decodedData.report),
-        snapshot: decodedData.snapshot as SessionReviewSnapshot,
-      }
-    : undefined;
-  if (!dashboard) {
-    data = decodedData as ArchiveData;
-    spawnCalls = archiveSpawnCalls(data.transcript_views);
-    // Each child below the session that started it, in the order they started.
-    rows = archiveSessionOrder([data.transcript, ...data.transcript.children], spawnCalls);
-    ids = rows.map((row) => row.session.id);
+  if (window.CLIO_DASHBOARD_DATA) {
+    const decodedData = await decodeBase64GzipJson<{
+      report: unknown;
+      snapshot: SessionReviewSnapshot;
+    }>(window.CLIO_DASHBOARD_DATA);
+    const dashboard = {
+      report: dashboardReportSchema.parse(decodedData.report),
+      snapshot: decodedData.snapshot,
+    };
+    const repository = new ClioRepository(new ArchiveTransport(dashboard.snapshot));
+    applyArchiveTheme('light');
+    createRoot(document.getElementById('root')!).render(
+      <ReviewBoundary>
+        <MemoryRouter>
+          <AppearanceProvider defaultTheme="light">
+            <QueryClientProvider
+              client={
+                new QueryClient({
+                  defaultOptions: {
+                    queries: { retry: false, staleTime: Infinity, refetchOnWindowFocus: false },
+                  },
+                })
+              }
+            >
+              <ArchiveConnectionProvider>
+                <RepositoryOverrideProvider repository={repository}>
+                  <TooltipProvider>
+                    <OfflineDashboard report={dashboard.report} />
+                  </TooltipProvider>
+                </RepositoryOverrideProvider>
+              </ArchiveConnectionProvider>
+            </QueryClientProvider>
+          </AppearanceProvider>
+        </MemoryRouter>
+      </ReviewBoundary>,
+    );
+    return;
   }
-  const repository = new ClioRepository(
-    dashboard
-      ? new ArchiveTransport(dashboard.snapshot)
-      : // Message reads are answered from the transcripts the archive carries.
-        new ArchiveTransport(data.snapshot, { views: data.transcript_views }),
+
+  let store: ArchivePieceStore;
+  if (hasArchivePieces()) {
+    store = await createPiecesArchiveStore();
+  } else {
+    let legacyData: LegacyArchiveData | undefined;
+    if (window.CLIO_EXPORT_DATA) {
+      legacyData = await decodeBase64GzipJson<LegacyArchiveData>(window.CLIO_EXPORT_DATA);
+    } else {
+      const inlineText = document.getElementById('clio-export-data')?.textContent;
+      if (inlineText) legacyData = JSON.parse(inlineText) as LegacyArchiveData;
+    }
+    if (!legacyData) throw new Error('The archive review data is missing.');
+    store = createLegacyArchiveStore(legacyData);
+  }
+
+  const rootSessionId = store.sessions[0]?.session.id;
+  if (!rootSessionId) throw new Error('The archive contains no sessions.');
+
+  const initialRootView = await store.loadSessionView(rootSessionId);
+  const initialSpawnCalls = archiveSpawnCalls(
+    { [rootSessionId]: initialRootView },
+    store.index.spawn_tools,
   );
-  document.documentElement.classList.remove('dark');
+  // Each child below the session that started it, in the order they started.
+  const orderedSessions = archiveSessionOrder(store.sessions, initialSpawnCalls);
+  const { workspaceId: rootWorkspaceId } = hydrateArchiveBootStore(
+    store,
+    orderedSessions,
+    initialRootView,
+  );
+
+  const repository = new ClioRepository(
+    new ArchiveTransport(store.snapshot, {}, undefined, store),
+  );
+  applyArchiveTheme('light');
   createRoot(document.getElementById('root')!).render(
     <ReviewBoundary>
-      <QueryClientProvider
-        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-      >
-        <ArchiveConnectionProvider>
-          <RepositoryOverrideProvider repository={repository}>
-            <TooltipProvider>
-              {dashboard ? <OfflineDashboard report={dashboard.report} /> : <Review />}
-            </TooltipProvider>
-          </RepositoryOverrideProvider>
-        </ArchiveConnectionProvider>
-      </QueryClientProvider>
+      <MemoryRouter>
+        <AppearanceProvider defaultTheme="light">
+          <QueryClientProvider
+            client={
+              new QueryClient({
+                defaultOptions: {
+                  queries: { retry: false, staleTime: Infinity, refetchOnWindowFocus: false },
+                },
+              })
+            }
+          >
+            <ArchiveConnectionProvider>
+              <RepositoryOverrideProvider repository={repository}>
+                <TooltipProvider>
+                  <Review
+                    store={store}
+                    orderedSessions={orderedSessions}
+                    initialRootView={initialRootView}
+                    rootWorkspaceId={rootWorkspaceId}
+                  />
+                </TooltipProvider>
+              </RepositoryOverrideProvider>
+            </ArchiveConnectionProvider>
+          </QueryClientProvider>
+        </AppearanceProvider>
+      </MemoryRouter>
     </ReviewBoundary>,
   );
 }
+
 void mountReview().catch(showFallback);

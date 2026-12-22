@@ -10,6 +10,7 @@ import { RevealDesktopWindow } from '@/components/clio/reveal-desktop-window';
 import { removeLegacyCredentialStorage } from '@/lib/legacy-credential-storage';
 import { holdModalBodyPointerEvents } from '@/components/ui/overlay-container';
 import { loadRouteChunk, routeChunkForPath } from '@/lib/route-chunks';
+import { inTauri } from '@/lib/transport/tauri-runtime';
 import { wrapOptionTabInModals } from '@/components/ui/modal-focus';
 import { installWindowChromeMetrics } from '@/tauri/window-chrome';
 
@@ -25,16 +26,13 @@ try {
   console.warn('Could not clear legacy credential storage', error);
 }
 
-// The desktop window is revealed on the first commit (#739 B2). If the opening
-// route is still loading, that commit is the route skeleton and the page swaps
-// in a frame later, which reads as a flicker. Load it before the first render.
 const openingPath = window.location.pathname;
 const openingRoute = openingPath === '/' ? 'connection' : routeChunkForPath(openingPath);
 const openingRouteLoaded = openingRoute
   ? loadRouteChunk(openingRoute).catch(() => undefined)
   : Promise.resolve();
 
-void openingRouteLoaded.then(() => {
+function mountApp() {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <RevealDesktopWindow />
@@ -48,4 +46,14 @@ void openingRouteLoaded.then(() => {
   // The connect screen moves on to a conversation once it reconnects: fetch
   // that page while the connection resolves rather than after it.
   if (openingRoute === 'connection') void loadRouteChunk('workspace').catch(() => undefined);
-});
+}
+
+// The desktop window is revealed on the first commit (#739 B2), so waiting for
+// the opening route avoids revealing a fallback frame. In a browser the window
+// is already visible: mount the app frame immediately while the route chunk
+// loads in parallel so opening a long session never stalls on a blank page.
+if (inTauri()) {
+  void openingRouteLoaded.then(mountApp);
+} else {
+  mountApp();
+}

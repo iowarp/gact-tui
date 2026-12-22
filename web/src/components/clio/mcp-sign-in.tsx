@@ -3,11 +3,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useRepository } from '@/hooks/use-repository';
+import { useAuthSubject } from '@/hooks/use-auth-subject';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { queryKeys } from '@/lib/query-keys';
 import { connectionScope } from '@/lib/connection-scope';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { receiveBrowserSignIn } from '@/tauri/oauth';
+import { formatSignInError } from '@/lib/credential-location';
 import { type PreparedLink, prepareLink } from '@/lib/open-link';
 import { useConnector } from '@/hooks/use-connectors';
 import { useSendConversationMessage } from '@/lib/conversation-message-sender';
@@ -19,6 +21,8 @@ import { LogInIcon } from 'lucide-react';
 import { ConnectCard } from './connect-card';
 import { ConnectorLogo } from './connector-need-rows';
 import { DialogFrame } from './primitives/dialog-frame';
+import { SecretStorePostureNotice } from './secret-store-posture-notice';
+import { UnifiedAuthStatusBadge } from './unified-auth-control';
 import { t, ph, plural } from '@lingui/core/macro';
 
 const TERMINAL = new Set(['connected', 'denied', 'expired', 'failed', 'cancelled']);
@@ -89,7 +93,7 @@ export function McpSignInDialog({
       client.setQueryData(['mcp-sign-in', scope, name, current.flow_id], result);
       setCallbackUrl('');
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : t`Could not finish signing in`);
+      setError(formatSignInError(reason, t`Could not finish signing in`) ?? t`Could not finish signing in`);
     } finally {
       completing.current = false;
     }
@@ -195,7 +199,9 @@ export function McpSignInDialog({
       }
     } catch (reason) {
       if (!abort.signal.aborted)
-        setError(reason instanceof Error ? reason.message : t`Could not start signing in`);
+        setError(
+          formatSignInError(reason, t`Could not start signing in`) ?? t`Could not start signing in`,
+        );
       reserved?.cancel();
     } finally {
       setClientSecret('');
@@ -203,8 +209,14 @@ export function McpSignInDialog({
     }
   }
 
-  const pending = preparing || Boolean(flow && !TERMINAL.has(flow.state));
-  const isConnected = flow?.state === 'connected';
+  const { subject: unifiedMcp } = useAuthSubject(`mcp:oauth:${name}`, {
+    enabled: scope === initiatingScope,
+  });
+  const pending =
+    preparing ||
+    unifiedMcp?.state === 'checking' ||
+    Boolean(flow && !TERMINAL.has(flow.state));
+  const isConnected = flow?.state === 'connected' || unifiedMcp?.state === 'ready';
   const canStart = !pending && !isConnected;
   const displayName = title || connector?.name || name;
   return (
@@ -219,6 +231,12 @@ export function McpSignInDialog({
       title={t`Connect ${ph({ name: displayName })}`}
     >
       <div className="grid gap-3">
+        {unifiedMcp ? (
+          <div className="flex items-center justify-between gap-2">
+            <UnifiedAuthStatusBadge state={unifiedMcp.state} />
+          </div>
+        ) : null}
+        <SecretStorePostureNotice onOpenSettings={onClose} />
         <ConnectCard
           items={[
             {
@@ -233,10 +251,12 @@ export function McpSignInDialog({
               description: connector?.description || t`Remote MCP connector`,
               connected: isConnected,
               connectedLabel: isConnected
-                ? plural(flow.tools.length, {
-                    one: 'Connected, # tool available',
-                    other: 'Connected, # tools available',
-                  })
+                ? flow
+                  ? plural(flow.tools.length, {
+                      one: 'Connected, # tool available',
+                      other: 'Connected, # tools available',
+                    })
+                  : t`Connected`
                 : undefined,
               connecting: pending,
               connectLabel: flow ? t`Try signing in again` : t`Connect`,

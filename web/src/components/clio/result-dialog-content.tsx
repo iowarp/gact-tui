@@ -17,6 +17,7 @@ import { t } from '@lingui/core/macro';
 export function ResultDialogContent({
   icon,
   title,
+  headerAction,
   description,
   descriptionTitle,
   descriptionAction,
@@ -25,6 +26,8 @@ export function ResultDialogContent({
 }: {
   icon: ReactNode;
   title: string;
+  /** Optional inline controls aligned to the right of the dialog title. */
+  headerAction?: ReactNode;
   description?: string;
   /** Truncate the description to one line and reveal this text on hover. */
   descriptionTitle?: string;
@@ -45,7 +48,7 @@ export function ResultDialogContent({
   return (
     <DialogContent
       {...(!description ? { 'aria-describedby': undefined } : {})}
-      className="flex max-h-[85dvh] min-w-0 flex-col gap-0 overflow-hidden rounded-[12px] pt-3.5 pr-3.5 pb-3.5 pl-[18px] sm:max-w-4xl"
+      className="flex max-h-[min(85dvh,calc(100dvh-var(--app-banner-offset,0px)-2rem))] min-w-0 flex-col gap-0 overflow-hidden rounded-[12px] pt-3.5 pr-3.5 pb-3.5 pl-[18px] sm:max-w-4xl"
       onOpenAutoFocus={(event) => {
         // Open on the result itself, so arrow keys read it and a header
         // control's tooltip never takes the first Escape.
@@ -58,13 +61,16 @@ export function ResultDialogContent({
       }}
     >
       <DialogHeader className="shrink-0 gap-0">
-        <div className="flex min-h-7 min-w-0 items-center gap-2.5 pr-8">
+        <div className="flex min-h-7 min-w-0 flex-wrap items-center gap-2.5 pr-8">
           <span aria-hidden="true" className="flex shrink-0 text-muted-foreground [&_svg]:size-4">
             {icon}
           </span>
-          <DialogTitle className="truncate font-sans text-sm leading-5 font-semibold">
+          <DialogTitle className="min-w-0 flex-1 truncate font-sans text-sm leading-5 font-semibold">
             {title}
           </DialogTitle>
+          {headerAction ? (
+            <div className="ml-auto flex shrink-0 items-center gap-1.5">{headerAction}</div>
+          ) : null}
         </div>
         {description ? (
           <div className="mt-1 ml-[26px] flex min-w-0 items-center gap-1">

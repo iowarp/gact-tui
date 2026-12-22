@@ -1,4 +1,5 @@
 import type { LanguageModelPreset } from '@clio/core/v3';
+import { formatSignInError, isVaultLockedError } from '@/lib/credential-location';
 import {
   providerCredentialKind,
   providerNeedsReauthentication,
@@ -40,6 +41,9 @@ function serverAddress(endpoint: string | undefined): string | undefined {
 
 /** The one plain sentence a not-ready provider shows: its reason, or what to do. */
 export function providerSetupSentence(group: ProviderGroup, flow: ProviderActionFlow): string {
+  if (group.health === 'checking') {
+    return t`Checking ${ph({ name: group.name })}…`;
+  }
   if (group.setupNeed === 'start') {
     const address = serverAddress(group.endpoint);
     return address
@@ -99,6 +103,16 @@ export function providerActionError(
   actions: ProviderActions,
   group: ProviderStanding,
 ): string | undefined {
+  if (
+    actions.stage === 'checking' ||
+    actions.stage === 'logging-in' ||
+    actions.stage === 'loading-models' ||
+    actions.stage === 'sign-in-opening' ||
+    actions.stage === 'sign-in-waiting' ||
+    actions.stage?.startsWith('verifying:')
+  ) {
+    return undefined;
+  }
   const providerLabel = group.name;
   const handshakeResult = actions.handshakeResult;
   const rejected =
@@ -113,16 +127,33 @@ export function providerActionError(
       ? translateKnownProviderErrorReason(refreshResult.failed_reason, providerLabel)
       : undefined;
   return (
-    actions.saveApiKey.error?.message ??
-    actions.installProvider.error?.message ??
+    formatSignInError(actions.saveApiKey.error) ??
+    formatSignInError(actions.installProvider.error) ??
     actions.installFailure ??
-    actions.authenticate.error?.message ??
+    formatSignInError(actions.authenticate.error) ??
     (actions.authFailedReason || undefined) ??
-    actions.handshake.error?.message ??
+    formatSignInError(actions.handshake.error) ??
     rejected ??
-    actions.refreshModels.error?.message ??
+    formatSignInError(actions.refreshModels.error) ??
     refreshFailure ??
-    actions.logout.error?.message ??
-    actions.removeApiKey.error?.message
+    formatSignInError(actions.logout.error) ??
+    formatSignInError(actions.removeApiKey.error)
+  );
+}
+
+/**
+ * True when the latest provider action failure is an HTTP 423 locked-vault
+ * refusal, so a surface that already renders `SecretStorePostureNotice` can
+ * avoid repeating the locked-vault message as a second red error line.
+ */
+export function isProviderActionVaultLockedError(actions: ProviderActions): boolean {
+  return (
+    isVaultLockedError(actions.saveApiKey.error) ||
+    isVaultLockedError(actions.installProvider.error) ||
+    isVaultLockedError(actions.authenticate.error) ||
+    isVaultLockedError(actions.handshake.error) ||
+    isVaultLockedError(actions.refreshModels.error) ||
+    isVaultLockedError(actions.logout.error) ||
+    isVaultLockedError(actions.removeApiKey.error)
   );
 }

@@ -2,7 +2,27 @@ import { z } from 'zod';
 import type { Session } from './domain.js';
 import { sessionSchema } from './schemas.js';
 import type { ClioTransport } from './transport.js';
-import { captureSessionReview, type SessionExportMode } from './session-export-snapshot.js';
+import {
+  captureSessionReview,
+  type SessionDocumentOmissionsSummary,
+  type SessionExportMode,
+  type SessionExportOptions,
+} from './session-export-snapshot.js';
+
+const sessionDocumentOmissionsSummarySchema = z.object({
+  mode: z.enum(['transcript', 'effects', 'full']).optional(),
+  documents: z
+    .array(
+      z.object({
+        document: z.string(),
+        passages: z.number().int().nonnegative(),
+        images: z.number().int().nonnegative(),
+      }),
+    )
+    .default([]),
+  total_passages: z.number().int().nonnegative().default(0),
+  total_images: z.number().int().nonnegative().default(0),
+});
 
 const rollbackResultSchema = z.object({
   session_id: z.string(),
@@ -56,12 +76,31 @@ export class SessionHistoryRepository {
     });
   }
 
+  /** Preview per-document counts of omitted passages and images before downloading. */
+  public previewSessionDocumentOmissions(
+    sessionId: string,
+    mode: SessionExportMode = 'transcript',
+    signal?: AbortSignal,
+  ): Promise<SessionDocumentOmissionsSummary> {
+    return this.transport.request({
+      method: 'GET',
+      path: `/v1/sessions/${encodeURIComponent(sessionId)}/export-document-omissions?mode=${encodeURIComponent(mode)}`,
+      decode: (value) => sessionDocumentOmissionsSummarySchema.parse(value),
+      signal,
+    });
+  }
+
   /** Save an offline visual review with optional effect/workspace payloads. */
   public async prepareSessionArchive(
     sessionId: string,
     mode: SessionExportMode,
     renderer: { javascript: string; stylesheet: string },
-  ): Promise<{ download_path: string; filename: string }> {
+    options?: SessionExportOptions,
+  ): Promise<{
+    download_path: string;
+    filename: string;
+    document_omissions?: SessionDocumentOmissionsSummary;
+  }> {
     const raw = (await this.transport.request({
       method: 'GET',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/export-review`,
@@ -73,17 +112,25 @@ export class SessionHistoryRepository {
       this.transport,
       [sessionId, ...(raw.children ?? []).map((row) => row.session.id)],
       raw,
+      undefined,
+      { mode },
     );
+    const omitContent = Boolean(options?.omitDocumentContent || options?.omitDocumentRenders);
     return this.transport.request({
       method: 'POST',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/export-download`,
-      body: { mode, visual_review: { ...renderer, snapshot } },
+      body: {
+        mode,
+        ...(omitContent ? { omit_document_content: true, omit_document_renders: true } : {}),
+        visual_review: { ...renderer, snapshot },
+      },
       timeoutMs: 30 * 60 * 1000,
       decode: (value) => {
         return z
           .object({
             download_path: z.string().regex(/^\/v1\/session-export-downloads\/[a-f0-9]{64}$/u),
             filename: z.string(),
+            document_omissions: sessionDocumentOmissionsSummarySchema.optional(),
           })
           .parse(value);
       },

@@ -58,6 +58,11 @@ impl SlotCache {
                 || (cached_account != account && !cached_account.starts_with(&chunk_prefix))
         });
     }
+
+    /// Clear every remembered slot outcome (used after purging credentials).
+    pub fn clear(&self) {
+        self.entries().clear();
+    }
 }
 
 /// A credential store whose reads are answered from the process cache after the first.

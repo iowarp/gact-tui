@@ -1,5 +1,5 @@
-import { brand } from '@brand';
 import { vocab } from '@/lib/brand-vocabulary';
+import { readStoredSettingsBrandName } from '@/hooks/use-settings-agent-name';
 import {
   ConversationStage,
   type ConversationScene,
@@ -7,9 +7,8 @@ import {
 import { localizedSteps, type Step, type Tutorial } from '../types';
 import { ph, t } from '@lingui/core/macro';
 
-const { name: brandName } = brand;
-
 const getSteps = localizedSteps<Step>(() => {
+  const brandName = readStoredSettingsBrandName();
   const PLOT_REQUEST = t`Plot the vertical displacement at station BKL1.`;
   const TRACKS_REQUEST = t`Show the 2017 and 2019 Atlantic hurricane tracks.`;
   return [

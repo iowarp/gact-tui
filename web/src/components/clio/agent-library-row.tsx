@@ -284,7 +284,7 @@ export function AgentPreviewDialog({ agent, onClose }: { agent: AgentEntry; onCl
         if (!open) onClose();
       }}
     >
-      <DialogContent className="flex h-[min(48rem,calc(100dvh-2rem))] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl">
+      <DialogContent className="flex h-[min(48rem,calc(100dvh-var(--app-banner-offset,0px)-2rem))] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl">
         <DialogTitle className="sr-only">{agent.name || agent.ref}</DialogTitle>
         <DialogDescription className="sr-only">
           {t`Explore this agent and save a local variation.`}

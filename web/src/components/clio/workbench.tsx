@@ -23,6 +23,7 @@ import { Root as DismissableLayer } from '@radix-ui/react-dismissable-layer';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useShortcut } from '@/lib/shortcuts/hooks';
+import { useScienceEntryFocus } from '@/lib/a2ui/open-view';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { IconButton } from './primitives/icon-button';
@@ -215,6 +216,14 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
       latestTabs.current = { active: activeTab, tabs: orderedTabs };
     }, [activeTab, orderedTabs]);
     const [listDirectory, setListDirectory] = useState<string>();
+    const [replyArtifactFilter, setReplyArtifactFilter] = useState<{
+      sessionId: string;
+      ids: readonly string[];
+    } | null>(null);
+    const replyArtifactIds =
+      replyArtifactFilter && replyArtifactFilter.sessionId === sessionId
+        ? replyArtifactFilter.ids
+        : null;
     const {
       maximized,
       setMaximized,
@@ -378,6 +387,13 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
             openSubagentTab(request.subagent);
             return;
           case 'resources':
+            if (request.section === 'artifacts') {
+              setReplyArtifactFilter(
+                request.artifactIds?.length
+                  ? { sessionId, ids: request.artifactIds }
+                  : null,
+              );
+            }
             openCanvasResource(request.section ?? 'files');
             return;
           case 'session':
@@ -391,6 +407,9 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
             showList('activity');
             return;
           case 'science-log':
+            if (request.entryId) {
+              useScienceEntryFocus.getState().focus(request.entryId, request.studyId);
+            }
             openTab(scienceLogTab);
             return;
           case 'runs':
@@ -532,6 +551,8 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
       artifactsError,
       artifactsPending,
       artifactsTruncated,
+      replyArtifactIds,
+      onClearReplyArtifactFilter: () => setReplyArtifactFilter(null),
       changeCounts,
       changedPaths,
       directory: listDirectory,
@@ -619,7 +640,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
           maximized &&
             (maximizeScope === 'section'
               ? 'fixed z-40 bg-background'
-              : 'fixed inset-0 z-40 bg-background shadow-2xl'),
+              : 'fixed inset-x-0 top-[var(--app-banner-offset,0px)] bottom-0 z-40 bg-background shadow-2xl'),
         )}
         style={sectionBounds}
       >

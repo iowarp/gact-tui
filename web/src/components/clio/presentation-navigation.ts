@@ -8,10 +8,12 @@ type Navigation = Pick<
   | 'resources'
   | 'subagents'
   | 'onOpenArtifact'
+  | 'onOpenReplyArtifacts'
   | 'onOpenResource'
   | 'onOpenFile'
   | 'onOpenFolder'
   | 'onOpenFileReference'
+  | 'onOpenScienceEntry'
   | 'onOpenWork'
   | 'onOpenTasks'
   | 'onOpenToolCall'
@@ -63,12 +65,14 @@ export function usePresentationNavigation({
   interactions,
   onInteractionResponse,
   onOpenArtifact,
+  onOpenReplyArtifacts,
   onOpenFile,
   onOpenFileReference,
   onOpenFlow,
   onOpenFolder,
   onOpenRun,
   onOpenResource,
+  onOpenScienceEntry,
   onOpenSubagent,
   onOpenTasks,
   onOpenToolCall,
@@ -86,12 +90,14 @@ export function usePresentationNavigation({
       interactions,
       onInteractionResponse,
       onOpenArtifact,
+      onOpenReplyArtifacts,
       onOpenFile,
       onOpenFileReference,
       onOpenFlow,
       onOpenFolder,
       onOpenRun,
       onOpenResource,
+      onOpenScienceEntry,
       onOpenSubagent,
       onOpenTasks,
       onOpenToolCall,
@@ -108,12 +114,14 @@ export function usePresentationNavigation({
       interactions,
       onInteractionResponse,
       onOpenArtifact,
+      onOpenReplyArtifacts,
       onOpenFile,
       onOpenFileReference,
       onOpenFlow,
       onOpenFolder,
       onOpenRun,
       onOpenResource,
+      onOpenScienceEntry,
       onOpenSubagent,
       onOpenTasks,
       onOpenToolCall,

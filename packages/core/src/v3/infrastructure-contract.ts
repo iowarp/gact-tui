@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { contextSizingSpecSchema } from './context-sizing-contract.js';
 import { modelAcquisitionSchema } from './model-acquisition-contract.js';
+import { forwardCompatibleEnum } from './schema-utils.js';
 
 export const infrastructureTransportStateSchema = z.enum([
   'connected',
@@ -82,6 +83,17 @@ export const gpuFactSchema = z.object({
   uuid: z.string().default(''),
 });
 
+export const DESKTOP_KINDS = ['none', 'x11', 'wayland', 'windows', 'macos'] as const;
+export const desktopKindSchema = forwardCompatibleEnum(DESKTOP_KINDS);
+export type DesktopKind = z.infer<typeof desktopKindSchema>;
+
+/** The graphical session on a target, and whether a process CLIO starts there can reach it. */
+export const desktopFactSchema = z.object({
+  kind: desktopKindSchema,
+  reachable: z.boolean().catch(false),
+});
+export type DesktopFact = z.infer<typeof desktopFactSchema>;
+
 export const targetFactsSchema = z.object({
   target_id: z.string(),
   label: z.string(),
@@ -104,6 +116,11 @@ export const targetFactsSchema = z.object({
   /** The GPUs the target exposes; absent from older servers (no GPU pickers then). */
   gpus: z
     .array(gpuFactSchema)
+    .nullish()
+    .catch(undefined)
+    .transform((value) => value ?? undefined),
+  /** The desktop session; absent when the target was not probed (no Desktop row then). */
+  desktop: desktopFactSchema
     .nullish()
     .catch(undefined)
     .transform((value) => value ?? undefined),

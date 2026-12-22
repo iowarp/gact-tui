@@ -1,6 +1,7 @@
 import { quoteSafe, type SeriesParallel } from './flow-diagram-source';
 import {
   atOnce,
+  flowStepSubtext,
   type FlowMember,
   type FlowState,
   type FlowStep,
@@ -17,7 +18,7 @@ import { t, ph, plural } from '@lingui/core/macro';
  *   with how many may run at once, since a railroad choice otherwise reads as
  *   either/or).
  * - `optional(...)`: a step an editor proposed that waits for approval.
- * - `oneOrMore(...)`: a step that ran more than once (a retry or a repair).
+ * - `oneOrMore(...)`: a step that ran more than once.
  * - a step that runs another flow is that flow's own track, inline, inside a
  *   box labelled with the step's name (`nonterminal("x")` until it starts).
  * - `terminal("x")`: an ordinary step.
@@ -39,6 +40,8 @@ export type RailroadExpr =
 
 export interface RailroadMark {
   tone: FlowTone;
+  /** Short state word for the legend when this node's tone is shown (e.g. "open issues"). */
+  stateWord?: string;
   /** The tooltip and accessible name: the step, its state, and who runs it. */
   title: string;
   /** Unique among the diagram's marks; a nested flow's nodes carry its step's id first. */
@@ -49,6 +52,10 @@ export interface RailroadMark {
   chosen?: boolean;
   /** A fork of a step, drawn beside it. */
   fork?: boolean;
+  /** An original step replaced by an editor's step (drawn muted). */
+  muted?: boolean;
+  /** Compact secondary caption shown quietly beneath the node when space allows. */
+  subtext?: string;
 }
 
 /** A node the person selected: a workflow step, a council member or arena entry, or the closing step. */
@@ -118,12 +125,14 @@ export function railroadDiagram(name: string, expr: RailroadExpr): RailroadDiagr
         if (expr.items.length === 1) return write(expr.items[0]!);
         const from = marks.length;
         const body = expr.items.map(write).join(', ');
+        const activeBranches = expr.items.filter((item) => !isMutedOnly(item)).length;
         // A branch that is a boxed flow carries its own name; the fork itself shows the rest.
-        if (!expr.items.some(boxed))
+        // A replaced (muted) step beside its stand-in is never parallel work.
+        if (!expr.items.some(boxed) && activeBranches >= 2)
           parallels.push({
             from,
             to: marks.length,
-            count: expr.items.length,
+            count: activeBranches,
             ...(expr.atOnce ? { atOnce: expr.atOnce } : {}),
           });
         return `choice(${body})`;
@@ -163,6 +172,21 @@ function boxed(expr: RailroadExpr): boolean {
   }
 }
 
+function isMutedOnly(expr: RailroadExpr): boolean {
+  switch (expr.kind) {
+    case 'terminal':
+    case 'nonterminal':
+      return Boolean(expr.mark.muted);
+    case 'sequence':
+    case 'parallel':
+      return expr.items.length > 0 && expr.items.every(isMutedOnly);
+    case 'optional':
+    case 'repeat':
+    case 'flow':
+      return isMutedOnly(expr.item);
+  }
+}
+
 /** A railroad rule name: letters, digits and underscores. */
 function ruleName(id: string): string {
   const base = id.replaceAll(/[^A-Za-z0-9_]/gu, '_') || 'flow';
@@ -181,13 +205,18 @@ export function workflowRailroadExpr(
   maxConcurrency = 0,
 ): RailroadExpr {
   const byId = new Map(steps.map((step) => [step.id, step]));
+  const firstStepId = (part: SeriesParallel): string | undefined => {
+    if (part.kind === 'step') return part.id;
+    return part.items[0] ? firstStepId(part.items[0]) : undefined;
+  };
   const build = (part: SeriesParallel): RailroadExpr => {
     if (part.kind === 'seq') return { kind: 'sequence', items: part.items.map(build) };
     if (part.kind === 'par') {
       // The flow's bound covers every branch; a gather's covers the calls it started.
-      const limits = part.items.map((item) =>
-        item.kind === 'step' ? byId.get(item.id)?.gatherLimit : undefined,
-      );
+      const limits = part.items.map((item) => {
+        const id = firstStepId(item);
+        return id ? byId.get(id)?.gatherLimit : undefined;
+      });
       const bound = atOnce(maxConcurrency, ...limits);
       return {
         kind: 'parallel',
@@ -199,12 +228,18 @@ export function workflowRailroadExpr(
     const name = stepName(step);
     const status = step.status.label;
     const runs = step.targetLabel;
+    const subtext = flowStepSubtext(step);
+    const turnCount = step.turns && step.turns.length > 1 ? step.turns.length : 0;
     const mark: RailroadMark = {
       tone: step.status.tone,
+      stateWord: step.status.word,
       title: [
-        step.attempts > 1
-          ? t`${name}: ${status}, ${ph({ attempts: step.attempts })} attempts.`
-          : t`${name}: ${status}.`,
+        turnCount > 1
+          ? t`${name}: ${status}, ${ph({ count: turnCount })} turns.`
+          : step.attempts > 1
+            ? t`${name}: ${status}, ${ph({ attempts: step.attempts })} attempts.`
+            : t`${name}: ${status}.`,
+        subtext ? `${subtext}.` : '',
         runs ? t`Runs ${runs}.` : '',
         ...forkSentences(step),
       ]
@@ -213,6 +248,8 @@ export function workflowRailroadExpr(
       key: step.id,
       pick: { kind: 'step', step },
       ...(step.forkOf ? { fork: true } : {}),
+      ...(step.muted ? { muted: true } : {}),
+      ...(subtext ? { subtext } : {}),
     };
     const inner = step.kind === 'flow' ? subflows.get(step.id) : undefined;
     let node: RailroadExpr = inner
@@ -222,7 +259,7 @@ export function workflowRailroadExpr(
           label: name,
           mark,
         };
-    if (step.attempts > 1) node = { kind: 'repeat', item: node };
+    if (step.attempts > 1 && turnCount <= 1) node = { kind: 'repeat', item: node };
     return step.kind === 'proposal' ? { kind: 'optional', item: node } : node;
   };
   return build(shape);

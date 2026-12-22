@@ -1,7 +1,8 @@
-import { useContext, type ComponentProps, type ReactElement } from 'react';
+import { useContext, useMemo, type ComponentProps, type ReactElement, type ReactNode } from 'react';
 import { Link, useInRouterContext, useLocation } from 'react-router-dom';
 import type { ExtraProps } from 'streamdown';
 import { ExternalLink } from '@/components/ui/external-link';
+import { useScienceLog } from '@/hooks/use-science-log';
 import {
   CONTENT_REFERENCE_PATH,
   isMarkdownContentReference,
@@ -11,12 +12,74 @@ import { hintProps } from '@/lib/hover-hint';
 import { cn } from '@/lib/utils';
 import { useConnectionSettings, useHasConnection } from '@/providers/connection-provider';
 import { PresentationNavigation } from './presentation-navigation';
+import { buildStudyView } from './science-study-view';
 import { ScopedDocumentNavigation, SCOPED_DOCUMENT_LINK } from './scoped-document-navigation';
 import { SourceCitation } from './source-citation';
 import { messageSearchHash } from '@/lib/search-matches';
 import { t, ph } from '@lingui/core/macro';
 
 type ContentLinkProps = ComponentProps<'a'> & ExtraProps & { presentation?: 'citation' | 'source' };
+
+const RAW_ENTRY_ID = /^(?:e|entry)_[0-9a-z_-]+$/iu;
+
+function ScienceEntryCitationChip({
+  entryId,
+  studyId,
+  rawText,
+  children,
+  className,
+  onOpen,
+  sessionId,
+}: {
+  entryId: string;
+  studyId?: string;
+  rawText?: string;
+  children: ReactNode;
+  className?: string;
+  onOpen?: (entryId: string, studyId?: string) => void;
+  sessionId?: string;
+}) {
+  const hasConnection = useHasConnection();
+  const log = useScienceLog(sessionId ?? '', hasConnection && Boolean(sessionId));
+  const studyView = useMemo(
+    () => (log.data?.in_study ? buildStudyView(log.data) : undefined),
+    [log.data],
+  );
+  const trimmed = rawText?.trim() ?? '';
+  const looksRaw = !trimmed || RAW_ENTRY_ID.test(trimmed);
+  const resolvedName = studyView?.nameOf(entryId);
+  const safeName = resolvedName && !RAW_ENTRY_ID.test(resolvedName) ? resolvedName : undefined;
+  const display = looksRaw ? (safeName ?? t`Study entry`) : children;
+  const chipClass = cn(
+    'inline-flex items-center gap-1 rounded border border-border bg-muted/60 px-1.5 py-0.5 align-baseline text-caption font-medium text-muted-foreground transition-colors',
+    onOpen &&
+      'cursor-pointer hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+    className,
+  );
+  if (!onOpen) {
+    return (
+      <span
+        aria-disabled="true"
+        className={chipClass}
+        data-hint={t`Science log unavailable in this view`}
+        data-science-entry-chip=""
+      >
+        {display}
+      </span>
+    );
+  }
+  return (
+    <button
+      className={chipClass}
+      data-hint={safeName ?? t`Open in science log`}
+      data-science-entry-chip=""
+      onClick={() => onOpen(entryId, studyId)}
+      type="button"
+    >
+      {display}
+    </button>
+  );
+}
 
 function ConnectedMemorySourceLink({
   from,
@@ -153,6 +216,20 @@ export function MarkdownContentLink({
     return cite(external, label ?? host, href);
   }
   const reference = parseMarkdownContentReference(uri);
+  if (reference?.kind === 'science-entry') {
+    return (
+      <ScienceEntryCitationChip
+        className={className}
+        entryId={reference.entryId}
+        onOpen={navigation?.onOpenScienceEntry}
+        rawText={text}
+        sessionId={navigation?.sessionId}
+        studyId={reference.studyId}
+      >
+        {children}
+      </ScienceEntryCitationChip>
+    );
+  }
   let open: (() => void) | undefined;
   let title = label ?? t`Source`;
   let detail = '';

@@ -22,6 +22,11 @@ import { downloadUrl, filenameStemFromTitle } from './surface-export';
 import { SurfaceFullScreenHost, useSurfaceFullScreen } from './surface-full-screen';
 import { SurfaceToolbar, type SurfaceCapabilities } from './surface-toolbar';
 import { themedSvgBytes, useHtmlPreviewTheme } from './html-preview-theme';
+import {
+  VIEWER_CAPTURE_MOUNT,
+  VIEWER_DEFERRED_ATTRIBUTE,
+  VIEWER_OFFSCREEN_ATTRIBUTE,
+} from './viewer-capture-mount';
 import { t } from '@lingui/core/macro';
 
 export type A2uiMediaKind = 'image' | 'video' | 'audio' | 'file';
@@ -41,7 +46,7 @@ function rememberImageDimensions(url: string, width: number, height: number) {
   }
 }
 
-/** Latches true once the element comes within 400px of the viewport (or immediately when IO is unavailable). */
+/** Latches true once the element is near the viewport, mounted for capture, or IO is absent. */
 function useNearViewport(ref: RefObject<HTMLDivElement | null>): boolean {
   const [near, setNear] = useState(() => typeof IntersectionObserver === 'undefined');
 
@@ -53,17 +58,44 @@ function useNearViewport(ref: RefObject<HTMLDivElement | null>): boolean {
       setNear(true);
       return;
     }
+    const isNearOrCapture = () => {
+      if (node.closest('[data-a2ui-viewport="capture"]')) return true;
+      const rect = node.getBoundingClientRect();
+      // A virtualized transcript can translate rows via CSS transform without
+      // triggering IntersectionObserver; check real viewport bounds too.
+      return (
+        (rect.width > 0 || rect.height > 0) &&
+        rect.top < window.innerHeight + 400 &&
+        rect.bottom > -400
+      );
+    };
+    if (isNearOrCapture()) {
+      setNear(true);
+      return;
+    }
+    const latch = () => {
+      setNear(true);
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll, true);
+      node.removeEventListener(VIEWER_CAPTURE_MOUNT, latch);
+    };
+    const onScroll = () => {
+      if (isNearOrCapture()) latch();
+    };
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setNear(true);
-          observer.disconnect();
-        }
+        if (entries.some((entry) => entry.isIntersecting)) latch();
       },
       { rootMargin: '400px 0px' },
     );
     observer.observe(node);
-    return () => observer.disconnect();
+    window.addEventListener('scroll', onScroll, true);
+    node.addEventListener(VIEWER_CAPTURE_MOUNT, latch);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll, true);
+      node.removeEventListener(VIEWER_CAPTURE_MOUNT, latch);
+    };
   }, [near, ref]);
 
   return near;
@@ -293,7 +325,6 @@ function ReferenceImage({
       }
       decoding="async"
       draggable={false}
-      loading="lazy"
       onDragStart={(event) => event.preventDefault()}
       onError={onError}
       onLoad={onLoad}
@@ -344,6 +375,12 @@ function ReferenceMedia({ componentId, kind, label, objectFit, url, variant }: A
   if (failure) return <A2uiMediaNotice failure={failure} kind={kind} />;
   if (!nearViewport || state.pending || !state.objectUrl) {
     const reservedStyle = knownMediaPlaceholderStyle(kind, variant, url);
+    const readinessAttrs = nearViewport
+      ? { 'aria-busy': true as const, 'data-visual-state': 'loading' }
+      : {
+          [VIEWER_DEFERRED_ATTRIBUTE]: '',
+          [VIEWER_OFFSCREEN_ATTRIBUTE]: '',
+        };
     if (reservedStyle) {
       return (
         <div
@@ -351,6 +388,7 @@ function ReferenceMedia({ componentId, kind, label, objectFit, url, variant }: A
           className="flex items-center justify-center rounded-md border border-border/60 bg-muted/25 px-3 py-2"
           data-slot="a2ui-media-loading"
           style={reservedStyle}
+          {...readinessAttrs}
         >
           {nearViewport ? (
             <StateView kind="loading" size="row" title={KIND_LOADING[kind]} />
@@ -365,6 +403,7 @@ function ReferenceMedia({ componentId, kind, label, objectFit, url, variant }: A
         ref={placeholderRef}
         className="w-fit max-w-full rounded-md border border-border/60 bg-muted/20 px-3 py-1.5"
         data-slot="a2ui-media-loading"
+        {...readinessAttrs}
       >
         {nearViewport ? (
           <StateView kind="loading" size="row" title={KIND_LOADING[kind]} />

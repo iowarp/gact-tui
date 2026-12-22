@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { StateView } from '@/components/clio/primitives/state-view';
 import { ToolsSettingsTabs } from '@/components/clio/settings-tools-tabs';
 import { t } from '@lingui/core/macro';
@@ -7,6 +7,7 @@ import { RelaySettings } from '@/components/clio/relay-settings';
 import { AgentSettings } from '@/components/clio/settings-agents';
 import { SystemSettings } from '@/components/clio/settings-operations';
 import { PermissionsSettings } from '@/components/clio/settings-permissions';
+import { SecuritySettings } from '@/components/clio/settings-security';
 import { ToolsSettings } from '@/components/clio/settings-tools';
 import { ScheduleSettings } from '@/components/clio/settings-schedules';
 import { SessionDefaultsSettings } from '@/components/clio/settings-session-defaults';
@@ -20,6 +21,7 @@ import { WebSearchSettings } from '@/components/clio/settings-web-search';
 import { GeneralSettings } from '@/components/clio/settings-general';
 import { SchoolSettings } from '@/components/clio/settings-school';
 import { AboutSettings } from '@/components/clio/settings-about';
+import { HubAdminSettings } from '@/components/clio/settings-hub-admin';
 import { ReportProblemSettingsRoute } from '@/components/clio/settings-report-problem';
 import { PromptsCommandsSettings } from '@/components/clio/settings-prompts';
 import { MemorySettings } from '@/components/clio/settings-memory';
@@ -76,6 +78,7 @@ export function SettingsSection({
   if (section === 'prompts') return <PromptsCommandsSettings initialWorkspaceId={workspaceId} />;
   if (section === 'schedules') return <ScheduleSettings initialSessionId={sessionId} />;
   if (section === 'permissions') return <PermissionsSettings workspaceId={workspaceId} />;
+  if (section === 'security') return <SecuritySettings />;
   if (section === 'memory') return <MemorySettings workspaceId={workspaceId} />;
   if (section === 'folders') return <FoldersSettings initialWorkspaceId={workspaceId} />;
   if (section === 'profile') return <ProfileSettings />;
@@ -83,6 +86,8 @@ export function SettingsSection({
   if (section === 'notifications') return <NotificationSettings />;
   if (section === 'school') return <SchoolSettings />;
   if (section === 'general') return <GeneralSettings />;
+  if (section === 'telemetry-policy') return <Navigate replace to="/infrastructure/telemetry" />;
+  if (section === 'hub-admin') return <HubAdminSettings />;
   if (section === 'about') return <AboutSettings />;
   if (section === 'report-problem') return <ReportProblemSettingsRoute />;
   if (section === 'appearance') return <AppearanceSettings />;

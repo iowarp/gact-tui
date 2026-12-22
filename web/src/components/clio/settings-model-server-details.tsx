@@ -1,10 +1,16 @@
-import type { LanguageModelPreset, ProviderCatalogEntry, SavedServer } from '@clio/core/v3';
+import type {
+  CredentialLocationInfo,
+  LanguageModelPreset,
+  ProviderCatalogEntry,
+  SavedServer,
+} from '@clio/core/v3';
 import { CircleCheckIcon, ServerIcon } from 'lucide-react';
 import { useSavedServers } from '@/hooks/use-saved-servers';
 import { useServerCheck } from '@/hooks/use-server-check';
 import { RefreshIcon } from '@/lib/icon-vocabulary';
 import { isLoopbackAddress, serverStatus, serverStatusWords } from '@/lib/local-servers';
 import { providerConnectionLabel, providerCredentialStateLabel } from '@/lib/provider-availability';
+import { CredentialLocationRow } from './credential-location-row';
 import { formatFreshness, type ProviderGroup } from './model-picker-model';
 import { DetailPane } from './primitives/detail-pane';
 import { IconButton } from './primitives/icon-button';
@@ -19,6 +25,7 @@ export interface ModelServerDetailsProps {
   saved: SavedServer | undefined;
   group: ProviderGroup | undefined;
   catalogEntry: ProviderCatalogEntry | undefined;
+  credentialLocation?: CredentialLocationInfo;
   isDefault: boolean;
   applying: boolean;
   /** Make this server the default, with `model` when one was found. */
@@ -38,6 +45,7 @@ export function ModelServerDetails({
   saved,
   group,
   catalogEntry,
+  credentialLocation,
   isDefault,
   applying,
   onUse,
@@ -147,6 +155,19 @@ export function ModelServerDetails({
           <span className="truncate">{where}</span>
         </p>
         <KeyValueGrid items={summary} />
+        {credentialLocation ? (
+          <div className="mt-2">
+            <CredentialLocationRow
+              authenticated={
+                preset.requires_api_key ? Boolean(preset.is_authenticated) : undefined
+              }
+              label={t`Credentials`}
+              location={credentialLocation}
+              providerId={!custom ? preset.id : undefined}
+              providerName={label}
+            />
+          </div>
+        ) : null}
         <SettingsGroupLabel className="mt-3">
           {plural(models.length, { one: '# model', other: '# models' })}
         </SettingsGroupLabel>

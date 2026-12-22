@@ -1,4 +1,4 @@
-import type { SubagentRun, ToolInvocation, ToolPresentationBlock } from '@clio/core/v3';
+import type { Artifact, SubagentRun, ToolInvocation, ToolPresentationBlock } from '@clio/core/v3';
 import offerPluginTools from './fixtures/offer-plugin-tools.json';
 
 // Labelled synthetic tool calls for the tool-operations review page.
@@ -595,7 +595,324 @@ const literatureLookup = searched(
     ],
   },
 );
-export const fixture: { tools: ToolInvocation[]; subagents: Record<string, SubagentRun> } = {
+const BROWSER_APP_DESKTOP_PNG =
+  'data:image/png;base64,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';
+
+const BROWSER_APP_MOBILE_PNG =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIIAAADcCAIAAAAz5e4tAAAEPElEQVR42u3dP4sTQRiA8cle+hSKFqJWFgqHjYhY2OonsBCxslIQC7urr7MQQT+AiIWfQFsLOcRGBBvBf3CNnIVgIeKpReAIcbPJ5nY3M7O/pzrMnrnMk/d9Z2ff3RmMDp8KWDWFIaABNNAAGmjADIazXnj75mUfPv/66fOiATTQABpoAA00gIYUGLjeIBpAAw2ggQbQEPWE9eev30ZBNIAGGkADDaAhpNcg837b6DTO+okj9TSEEM6cOmbgGuT1uy+SktoAGmgADTSAhrxO32Zx6fKNFD/ns6cPRQNooAE00IC2Z0qRTzlEAzqMhoRY29wa/7C7cU40rNjB1M80rMZBEiZqJ6XRk6+RO/jx8cMsN5+un+zmbzh6eCQazJRAAw2goYenb9+vHIr+Qx0qnZ7GfBKXZzT8P+KRn0hnm5Qmxz3+xYyc15TiH30lmgbQQANooAE9ap5MuldBNNAAGmgADZonQw8av7KNhrQav/LUkFzjV4btYjE0fgXtYmZKoIEG0OD0LcTZLpZe41ee0ZBc41e2SSmtxq+c28VyHX0lOp1oqHhgJYL9GyQl0EADaKABNDhvsH9DsH9DsH8D1AYaQAMNoAE00IBGNDx4/NzYiQYaQAMNoIGGUPPeNHStYeyAiRVryL61NJmkNDYhIJRoGhCPBnlJNNCA2DSYuUYUDcqDpEQD4tGgPEQUDcpDyOD29P8t9iTIipgd9Ce8hs0+UmHpUSt9xGd/UlzRzZd6uTrfn9WqIp50VFoG1IYQzzNisg+IYZyVuamSU/EWUcVZ0caXuo0v7/6Lf8wRNoy2KjQSELOesT7ZUxJDWKS0GeXa5latIat4zv2k17r/bXUwLSe1yHWDz7l7DexunNt7qVaorW1uNZ7QZj7W6u377Yrb06vvb7j1eXT/+Pe5733r8yiEsMiRdY8fH9nqwdXH37x6MZTdnj7rKQHLayh9p1oZv25qXnAzjSX23FjkVyYjYLnMU6GhyHXj4eUOLk04U//YRkkfRj5HKi2tFUV16cnPVNHu+JpKkdNm3PusnJNFe/GX4o2Gud/ZNiavTW3DtJLTiCKhjLTI1kuJLgUOU/yj9/L4VBZKdzk21c6MzJ5kX7Q6TBXXNfc/antls+36KRr60pijXSx3DaV5KZ61ZdGAbjX0+Sp/dNEwd60GRWczGQ5WXxuy33c7pRLNQVjhmpLRN2GlATTQABpoAA00gIZea6hoYIVooAE00AAaaAANNCB0exG0YmNdhG5uyIWkRANooAE00GAIoj5veLEzMDqNc+Hg39qnb2cPiJUmefXtj6SkNoAGGkADDaChH/e+Hbj9qA/j8u3eNdEgKYEGGkCDmVLkUwjRABpoQAK14c7G3fg/1d3NO6IBNNAAGmhAaO3+hhc7A31Koek+pVntYgZaUgINNCDUWMyoaH2FO0ElJdBAA2igATT0iH9n3YpZRD4FVgAAAABJRU5ErkJggg==';
+
+const browserAppArtifacts: Record<string, Artifact> = {
+  art_shot_desktop: {
+    id: 'art_shot_desktop',
+    session_id: 'parent',
+    workspace_id: 'ws_review',
+    name: 'oscillator-decay-1440.png',
+    media_type: 'image/png',
+    uri: 'artifact://art_shot_desktop',
+    size: 49152,
+    created_at: '2026-12-18T23:40:02Z',
+    session_relation: 'produced',
+  },
+  art_shot_mobile: {
+    id: 'art_shot_mobile',
+    session_id: 'parent',
+    workspace_id: 'ws_review',
+    name: 'oscillator-decay-390.png',
+    media_type: 'image/png',
+    uri: 'artifact://art_shot_mobile',
+    size: 31744,
+    created_at: '2026-12-18T23:40:03Z',
+    session_relation: 'produced',
+  },
+};
+
+const browserAppArtifactUrls: Record<string, string> = {
+  art_shot_desktop: BROWSER_APP_DESKTOP_PNG,
+  art_shot_mobile: BROWSER_APP_MOBILE_PNG,
+};
+
+const BROWSER_APP_CODE = [
+  'page = await browser.open(',
+  '    f"http://127.0.0.1:18815/?access_token={token}",',
+  '    label="Oscillator decay explorer",',
+  '    presentation="app",',
+  ')',
+  'desktop = await page.screenshot(width=1440)',
+  'mobile = await page.screenshot(width=390)',
+  '{"page": page.id, "desktop": desktop, "mobile": mobile}',
+].join('\n');
+
+const browserAppTools: ToolInvocation[] = [
+  {
+    ...tool(
+      'call_browser_app_check',
+      'run_python',
+      {
+        code: BROWSER_APP_CODE,
+        background: false,
+        label: 'Open local app and inspect desktop & phone layouts',
+      },
+      "Value: {'page': 'p2', 'desktop': 'scratch/browser/p2-1440.png', 'mobile': 'scratch/browser/p2-390.png'}",
+    ),
+    title: 'Run Python',
+    started_at: '2026-12-18T23:40:00Z',
+    duration_ms: 1920,
+    presentation: {
+      subject: 'target',
+      summary: '',
+      blocks: [
+        {
+          id: 'target',
+          type: 'text',
+          text: 'Open local app and inspect desktop & phone layouts',
+          label: 'Open local app and inspect desktop & phone layouts',
+        },
+        {
+          id: 'script',
+          type: 'code',
+          text: BROWSER_APP_CODE,
+          label: 'Script',
+          language: 'python',
+        },
+        {
+          id: 'value',
+          type: 'text',
+          text: "{'page': 'p2', 'desktop': 'scratch/browser/p2-1440.png', 'mobile': 'scratch/browser/p2-390.png'}",
+          label: 'Value',
+        },
+      ],
+    },
+  },
+  {
+    ...tool(
+      'call_browser_open_app',
+      'browser_open',
+      {
+        url: 'http://127.0.0.1:18815/?access_token=[redacted]',
+        label: 'Oscillator decay explorer',
+        presentation: 'app',
+      },
+      {
+        page: {
+          id: 'p2',
+          url: 'http://127.0.0.1:18815/?access_token=[redacted]',
+          title: 'Oscillator decay explorer',
+          host: '127.0.0.1',
+        },
+        opened: true,
+        label: 'Oscillator decay explorer',
+        presentation: 'app',
+      },
+    ),
+    title: 'Open page',
+    parent_call_id: 'call_browser_app_check',
+    started_at: '2026-12-18T23:40:01Z',
+    duration_ms: 420,
+    presentation: {
+      subject: 'subject',
+      summary: 'Opened p2 as an app',
+      blocks: [
+        {
+          id: 'subject',
+          type: 'text',
+          label: 'http://127.0.0.1:18815/?access_token=[redacted]',
+          text: 'http://127.0.0.1:18815/?access_token=[redacted]',
+        },
+        {
+          id: 'presentation',
+          type: 'text',
+          text: 'Opened as an app (address hidden)',
+        },
+        {
+          id: 'page',
+          type: 'link',
+          target: 'url',
+          uri: 'http://127.0.0.1:18815/?access_token=[redacted]',
+          label: 'Oscillator decay explorer',
+        },
+      ],
+    },
+  },
+  {
+    ...tool(
+      'call_browser_shot_desktop',
+      'browser_screenshot',
+      { page: 'p2', width: 1440 },
+      {
+        page: {
+          id: 'p2',
+          url: 'http://127.0.0.1:18815/?access_token=[redacted]',
+          title: 'Oscillator decay explorer',
+          host: '127.0.0.1',
+        },
+        screenshot: {
+          path: 'scratch/browser/p2-1440.png',
+          media_type: 'image/png',
+          size_bytes: 49152,
+          width: 1440,
+          artifact_id: 'art_shot_desktop',
+        },
+      },
+    ),
+    title: 'Screenshot page',
+    parent_call_id: 'call_browser_app_check',
+    started_at: '2026-12-18T23:40:02Z',
+    duration_ms: 610,
+    presentation: {
+      subject: 'subject',
+      summary: 'PNG, 48 KB at 1440 px wide',
+      blocks: [
+        {
+          id: 'subject',
+          type: 'text',
+          label: '127.0.0.1 at 1440 px wide',
+          text: '127.0.0.1 at 1440 px wide',
+        },
+        {
+          id: 'screenshot',
+          type: 'link',
+          target: 'artifact',
+          uri: 'art_shot_desktop',
+          label: 'Screenshot of Oscillator decay explorer at 1440 px wide (48 KB PNG)',
+          media_type: 'image/png',
+        },
+      ],
+    },
+  },
+  {
+    ...tool(
+      'call_browser_shot_mobile',
+      'browser_screenshot',
+      { page: 'p2', width: 390 },
+      {
+        page: {
+          id: 'p2',
+          url: 'http://127.0.0.1:18815/?access_token=[redacted]',
+          title: 'Oscillator decay explorer',
+          host: '127.0.0.1',
+        },
+        screenshot: {
+          path: 'scratch/browser/p2-390.png',
+          media_type: 'image/png',
+          size_bytes: 31744,
+          width: 390,
+          artifact_id: 'art_shot_mobile',
+        },
+      },
+    ),
+    title: 'Screenshot page',
+    parent_call_id: 'call_browser_app_check',
+    started_at: '2026-12-18T23:40:03Z',
+    duration_ms: 740,
+    presentation: {
+      subject: 'subject',
+      summary: 'PNG, 31 KB at 390 px wide',
+      blocks: [
+        {
+          id: 'subject',
+          type: 'text',
+          label: '127.0.0.1 at 390 px wide',
+          text: '127.0.0.1 at 390 px wide',
+        },
+        {
+          id: 'screenshot',
+          type: 'link',
+          target: 'artifact',
+          uri: 'art_shot_mobile',
+          label: 'Screenshot of Oscillator decay explorer at 390 px wide (31 KB PNG)',
+          media_type: 'image/png',
+        },
+      ],
+    },
+  },
+  {
+    ...tool('browser-shot-running', 'browser_screenshot', { page: 'p2', width: 390 }, null),
+    title: 'Screenshot page',
+    state: 'running',
+    presentation: {
+      subject: 'subject',
+      summary: '',
+      blocks: [
+        {
+          id: 'subject',
+          type: 'text',
+          label: 'p2 at 390 px wide',
+          text: 'p2 at 390 px wide',
+        },
+      ],
+    },
+  },
+  {
+    ...tool(
+      'browser-shot-failed',
+      'browser_screenshot',
+      { page: 'p2', width: 120 },
+      {
+        error: {
+          code: 'browser_argument_invalid',
+          message: 'width is between 240 and 3840 pixels',
+        },
+      },
+    ),
+    title: 'Screenshot page',
+    state: 'failed',
+    error: 'browser_argument_invalid: width is between 240 and 3840 pixels',
+    presentation: {
+      subject: 'subject',
+      summary: '',
+      status: 'failed',
+      blocks: [
+        {
+          id: 'subject',
+          type: 'text',
+          label: 'p2 at 120 px wide',
+          text: 'p2 at 120 px wide',
+        },
+        {
+          id: 'error',
+          type: 'text',
+          label: 'Request failed',
+          severity: 'error',
+          text: 'browser_argument_invalid: width is between 240 and 3840 pixels',
+        },
+      ],
+    },
+  },
+  {
+    ...tool('browser-shot-interrupted', 'browser_screenshot', { page: 'p2', width: 390 }, null),
+    title: 'Screenshot page',
+    state: 'interrupted',
+    error: 'Stopped while resizing viewport to 390 px',
+    presentation: {
+      subject: 'subject',
+      summary: 'Stopped while resizing viewport to 390 px',
+      status: 'interrupted',
+      blocks: [
+        {
+          id: 'subject',
+          type: 'text',
+          label: 'p2 at 390 px wide',
+          text: 'p2 at 390 px wide',
+        },
+        {
+          id: 'interrupted',
+          type: 'text',
+          severity: 'warning',
+          text: 'Stopped while resizing viewport to 390 px.',
+        },
+      ],
+    },
+  },
+];
+
+export const fixture: {
+  tools: ToolInvocation[];
+  subagents: Record<string, SubagentRun>;
+  artifacts: Record<string, Artifact>;
+  artifactUrls: Record<string, string>;
+} = {
+  artifacts: browserAppArtifacts,
+  artifactUrls: browserAppArtifactUrls,
   subagents: {
     build: {
       id: 'build',
@@ -684,6 +1001,7 @@ export const fixture: { tools: ToolInvocation[]; subagents: Record<string, Subag
     },
     ...looks,
     ...scriptTools,
+    ...browserAppTools,
     webSearch,
     webSearchFailed,
     webFetchLocal,

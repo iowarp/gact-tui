@@ -1,6 +1,7 @@
 import type { A2uiClientAction } from '@a2ui/web_core/v0_9';
 import {
   TransportError,
+  type A2uiActionReply,
   type PendingInteraction,
   type PendingInteractionResponse,
   type PluginPage,
@@ -15,6 +16,7 @@ import { isPendingInteractionEvent } from '@/hooks/use-session-live-stream';
 import { invalidatePluginPages } from '@/lib/a2ui/plugin-pages';
 import { A2uiAwaitingApprovalProvider } from '@/lib/a2ui/awaiting-approval';
 import { A2uiPageAsksProvider } from '@/lib/a2ui/page-asks';
+import { connectionIsLocal } from '@/lib/connection';
 import { useLinkBrowserHost } from '@/lib/open-link';
 import {
   cancelPluginPageOpen,
@@ -151,10 +153,16 @@ function seedStoredCatalogs(queryClient: QueryClient, stored: StoredPluginPage):
 export function PluginPageView({
   page,
   keepOpen = false,
+  onActionCompleted,
+  embedded = false,
 }: {
   page: PluginPage;
   /** When the parent owns the page's lifecycle (e.g. ComputePageView), don't release on unmount. */
   keepOpen?: boolean;
+  /** Called after a remote A2UI action on this page finishes without a tool error. */
+  onActionCompleted?: (action: A2uiClientAction, reply: A2uiActionReply) => void;
+  /** Hide the outer page title when embedded inside a host page that owns the header. */
+  embedded?: boolean;
 }) {
   const repository = useRepository();
   const queryClient = useQueryClient();
@@ -214,7 +222,10 @@ export function PluginPageView({
   const contextSessionId = state?.contextSessionId ?? page.context_session_id ?? undefined;
   usePluginPageStream(contextSessionId);
   // Links open in the Browser sheet beside the page; it has no tabs for a new-tab click.
-  useLinkBrowserHost(repository, contextSessionId, { tabs: false });
+  useLinkBrowserHost(repository, contextSessionId, {
+    tabs: false,
+    localAgent: connectionIsLocal(settings),
+  });
   // The first open created the context: read the list again so the page's requests route here.
   const contextIsNew = Boolean(state?.contextSessionId) && !page.context_session_id;
   useEffect(() => {
@@ -252,14 +263,16 @@ export function PluginPageView({
   const onRemoteAction = useCallback(
     async (message: { version: string; action: A2uiClientAction }) => {
       try {
-        return await repository.pluginPageAction(pageId, message);
+        const reply = await repository.pluginPageAction(pageId, message);
+        if (reply.outcome !== 'tool_error') onActionCompleted?.(message.action, reply);
+        return reply;
       } catch (error) {
         // The service forgot the page (it restarted): read it again.
         if (error instanceof TransportError && error.code === 'plugin_page_not_open') reopen();
         throw error;
       }
     },
-    [repository, reopen, pageId],
+    [onActionCompleted, pageId, reopen, repository],
   );
 
   const label = localizedPluginPageTitle(page);
@@ -395,10 +408,16 @@ export function PluginPageView({
       {...tourAnchor('plugin-page')}
     >
       <div className="clio-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
-        <div className="@container mx-auto flex w-full max-w-[960px] min-w-0 flex-col gap-3 px-4 pt-5 pb-8 sm:px-6">
-          <SettingsSectionHeading
-            actions={
-              state?.stored ? (
+        <div
+          className={
+            embedded
+              ? '@container mx-auto flex w-full max-w-[1280px] min-w-0 flex-col gap-3 px-3 pt-4 pb-8 sm:px-6'
+              : '@container mx-auto flex w-full max-w-[960px] min-w-0 flex-col gap-3 px-4 pt-5 pb-8 sm:px-6'
+          }
+        >
+          {embedded ? (
+            state?.stored ? (
+              <div className="flex justify-end">
                 <span
                   className="flex items-center gap-1.5 text-xs text-muted-foreground"
                   data-slot="plugin-page-updating"
@@ -407,10 +426,25 @@ export function PluginPageView({
                   <RingSpinner />
                   {t`Updating`}
                 </span>
-              ) : undefined
-            }
-            title={label}
-          />
+              </div>
+            ) : null
+          ) : (
+            <SettingsSectionHeading
+              actions={
+                state?.stored ? (
+                  <span
+                    className="flex items-center gap-1.5 text-xs text-muted-foreground"
+                    data-slot="plugin-page-updating"
+                    role="status"
+                  >
+                    <RingSpinner />
+                    {t`Updating`}
+                  </span>
+                ) : undefined
+              }
+              title={label}
+            />
+          )}
           {body}
         </div>
       </div>

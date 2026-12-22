@@ -33,6 +33,15 @@ describe('GPU facts', () => {
   });
 });
 
+describe('desktop fact', () => {
+  it('decodes the session kind and reachability, and tolerates a target not probed', () => {
+    expect(targetFactsSchema.parse({ ...facts, desktop: { kind: 'x11', reachable: true } }).desktop).toEqual({ kind: 'x11', reachable: true });
+    expect(targetFactsSchema.parse({ ...facts, desktop: { kind: 'future', reachable: false } }).desktop?.kind).toBe('unknown');
+    expect(targetFactsSchema.parse(facts).desktop).toBeUndefined();
+    expect(targetFactsSchema.parse({ ...facts, desktop: null }).desktop).toBeUndefined();
+  });
+});
+
 describe('managed service instances', () => {
   const row = {
     id: 'vllm', category: 'model_runtime', label: 'vLLM', description: '', recommended_variant: 'cuda',

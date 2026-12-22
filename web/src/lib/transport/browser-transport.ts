@@ -217,8 +217,10 @@ async function decodeErrorResponse(
   try {
     type Envelope = {
       error?: unknown;
+      code?: unknown;
       message?: unknown;
       details?: unknown;
+      detail?: unknown;
       retry_after_s?: unknown;
     };
     const value = (await response.clone().json()) as {
@@ -231,9 +233,14 @@ async function decodeErrorResponse(
       value.error ?? (typeof value.detail === 'object' ? value.detail?.error : undefined);
     if (!envelope || typeof envelope !== 'object') return {};
     return {
-      code: typeof envelope.error === 'string' ? envelope.error : undefined,
+      code:
+        typeof envelope.error === 'string'
+          ? envelope.error
+          : typeof envelope.code === 'string'
+            ? envelope.code
+            : undefined,
       message: typeof envelope.message === 'string' ? envelope.message : undefined,
-      details: envelope.details,
+      details: envelope.details ?? envelope.detail,
       retryAfterS: envelope.retry_after_s,
     };
   } catch {

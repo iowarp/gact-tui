@@ -49,6 +49,7 @@ export type Components1 = [
 export type Surfaceid5 = string;
 export type Path1 = string | null;
 export type Surfaceid6 = string;
+export type Value = unknown;
 export type Version2 = 'v0.9' | 'v0.9.1';
 /**
  * The value that applies when nothing is set, when a source states one; null means the provider's own default.
@@ -113,6 +114,66 @@ export type Options = string[];
  * A sensible increment for the control; null for an enum.
  */
 export type Step = number | null;
+/**
+ * Whether the SDK/test-only Python trace callback hook is allowed; always false when a managed policy is active.
+ */
+export type AllowDevFactory = boolean;
+/**
+ * Configured privacy tier for Flowcept execution provenance exports.
+ */
+export type PrivacyTier = 'off' | 'metadata' | 'redacted' | 'full';
+/**
+ * Path to Flowcept settings YAML; empty uses the default Flowcept config.
+ */
+export type SettingsPath = string;
+/**
+ * Maximum size in MiB for the bounded non-queryable Flowcept write-ahead spool.
+ */
+export type SpoolMaxMb = number;
+/**
+ * Upper privacy-tier cap enforced on remote execution provenance sinks.
+ */
+export type MaxRemoteTier = 'off' | 'metadata' | 'redacted' | 'full';
+/**
+ * Rotate the active trace file into a compressed segment at this size in MiB.
+ */
+export type MaxSegmentMb = number;
+/**
+ * Maximum total size in MiB retained across rotated trace segments.
+ */
+export type MaxTotalMb = number;
+/**
+ * Directory for native semantic trace files; empty uses the default state traces folder.
+ */
+export type Path2 = string;
+/**
+ * Maximum age in days before rotated trace segments are pruned.
+ */
+export type RetentionDays = number;
+/**
+ * Exclusive execution provenance store: native or flowcept, never both.
+ */
+export type Store = 'native' | 'flowcept';
+/**
+ * Pipeline name registered with CMF.
+ */
+export type PipelineName = string;
+/**
+ * Privacy tier applied to string metadata exported to CMF; sha256 hashes stay intact.
+ */
+export type PrivacyTier1 = 'off' | 'metadata' | 'redacted' | 'full';
+/**
+ * CMF server URL when using remote CMF artifact lineage.
+ */
+export type ServerUrl = string;
+/**
+ * Upper privacy-tier cap enforced on remote artifact lineage exports.
+ */
+export type MaxRemoteTier1 = 'off' | 'metadata' | 'redacted' | 'full';
+/**
+ * Exclusive artifact lineage provider: native or cmf, never both.
+ */
+export type Provider = 'native' | 'cmf';
 export type Name3 = string;
 export type Annotation = string;
 export type ArtifactId = string;
@@ -152,7 +213,7 @@ export type KindWarning = string;
  */
 export type Mechanism = 'harness' | 'tool-schema' | 'change-feed' | 'model' | 'none';
 export type NotIngestedSize = number | null;
-export type Path2 = string;
+export type Path3 = string;
 export type PriorSha256 = string | null;
 export type PriorVersion = number | null;
 export type Version3 = number;
@@ -209,6 +270,50 @@ export type ComponentId1 = string;
 export type Revision = number;
 export type Sha2561 = string;
 export type SurfaceId1 = string;
+/**
+ * Distinct seats that invoked this capability in the window.
+ */
+export type ActiveSeats = number;
+/**
+ * Capability category: tool, skill, viewer, or compute_adapter.
+ */
+export type CapabilityKind = 'tool' | 'skill' | 'viewer' | 'compute_adapter';
+/**
+ * Catalog-verified capability identifier or custom_mcp:<8-hex> bucket.
+ */
+export type CapabilityName = string;
+/**
+ * Median invocation duration in milliseconds.
+ */
+export type DurationP50Ms = number;
+/**
+ * 95th-percentile invocation duration in milliseconds.
+ */
+export type DurationP95Ms = number;
+/**
+ * Failed invocations in the window.
+ */
+export type FailureCount = number;
+/**
+ * Total capability invocations in the window.
+ */
+export type Invocations = number;
+/**
+ * Optional organizational unit or cohort label.
+ */
+export type OrgUnit = string;
+/**
+ * Successful invocations in the window.
+ */
+export type SuccessCount = number;
+/**
+ * Share of invocations that succeeded (0.0 to 1.0).
+ */
+export type SuccessRate = number;
+/**
+ * Optional coarse capability family (for example filesystem, compute, hdf5).
+ */
+export type ToolFamily = string;
 export type $Id = string;
 export type $Schema = string;
 export type Catalogid2 = string;
@@ -243,6 +348,90 @@ export type Search = boolean;
 export type SupportedModes = ('read_only' | 'working_copy' | 'write_enabled')[];
 export type WritableFolder = boolean;
 export type Connection = 'provider' | 'local_vault' | 'headless_sync';
+/**
+ * Backend or external source holding this credential.
+ */
+export type Backend =
+  | 'os_keyring'
+  | 'encrypted_file'
+  | 'owner_file'
+  | 'memory'
+  | 'environment'
+  | 'external_cli'
+  | 'policy_blocked';
+/**
+ * Optional plain-language detail or remediation note (never a secret value).
+ */
+export type Detail1 = string;
+/**
+ * True when the underlying encrypted vault is currently locked.
+ */
+export type Locked = boolean;
+/**
+ * True when a managed policy governs or blocks this credential's backend.
+ */
+export type PolicyLocked = boolean;
+/**
+ * Non-secret scope key, environment variable name, or external CLI path identifying provenance.
+ */
+export type Scope = string;
+/**
+ * Human-readable store label shown in UI and diagnostics.
+ */
+export type StoreLabel = string;
+/**
+ * True when the user can switch swarm sharing on or off for this provider.
+ */
+export type CanToggle = boolean;
+/**
+ * Optional lifetime in seconds of one copy when kept alive from home.
+ */
+export type DurationSeconds = number | null;
+/**
+ * True when this provider is enabled for swarms.
+ */
+export type Enabled = boolean;
+/**
+ * Catalog provider identifier.
+ */
+export type ProviderId = string;
+/**
+ * Human-readable provider name shown in hover text.
+ */
+export type ProviderTitle = string;
+/**
+ * Optional plain-language sentence explaining why state is 'off'.
+ */
+export type Reason = string;
+/**
+ * Optional structured reason code when state is 'off'.
+ */
+export type ReasonCode =
+  | (
+      | 'claude_terms'
+      | 'host_cloud_signin'
+      | 'github_app_rotation'
+      | 'local_only'
+      | 'policy_disabled'
+      | 'user_disabled'
+      | 'custom'
+    )
+  | null;
+/**
+ * Swarm behavior state determining the summary phrase and hover explanation.
+ */
+export type State =
+  | 'copied_forever'
+  | 'copied_until'
+  | 'renews_itself'
+  | 'renews_until'
+  | 'session_per_machine'
+  | 'needs_home'
+  | 'off';
+/**
+ * Optional ISO-8601 UTC timestamp when the copy or sign-in stops working.
+ */
+export type Until = string | null;
 export type Id = string;
 export type Label1 = string;
 export type LocalPath = string | null;
@@ -251,7 +440,7 @@ export type Mode = 'read_only' | 'working_copy' | 'write_enabled';
 export type OperationId = string | null;
 export type ClioId = string;
 export type HostId = string;
-export type Provider =
+export type Provider1 =
   | 'local'
   | 'sftp'
   | 'google_drive'
@@ -265,6 +454,381 @@ export type Root = string;
 export type SchemaVersion3 = 1;
 export type SourceKind = 'files' | 'knowledge';
 export type WorkspaceId1 = string | null;
+/**
+ * Account identifier within the provider.
+ */
+export type Account = string;
+/**
+ * Optional ISO-8601 UTC timestamp when the current secret expires.
+ */
+export type ExpiresAt = string | null;
+/**
+ * Canonical vault entry identifier.
+ */
+export type Id1 = string;
+/**
+ * Credential kind (for example oauth_token, api_key, pat).
+ */
+export type Kind5 = string;
+/**
+ * Optional ISO-8601 UTC timestamp when the active site lease expires.
+ */
+export type LeaseUntil = string | null;
+/**
+ * Stable vault identifier.
+ */
+export type Id2 = string;
+/**
+ * Human-readable vault label (for example hostname or site name).
+ */
+export type Label2 = string;
+/**
+ * Whether this vault acts as a user home vault or a remote site vault.
+ */
+export type Role = 'home' | 'site';
+/**
+ * Home vaults currently leasing this credential to a site vault.
+ */
+export type LeasedFrom = VaultIdentity[];
+/**
+ * Provenance describing where this credential came from.
+ */
+export type Origin = SignedInOrigin | ExternalOrigin | DelegatedOrigin | MintedOrigin;
+/**
+ * Origin kind for a local sign-in.
+ */
+export type Kind6 = 'signed_in';
+/**
+ * Origin kind for an external source.
+ */
+export type Kind7 = 'external';
+/**
+ * Human-readable name of the external source (for example gh CLI or GH_TOKEN).
+ */
+export type Name5 = string;
+/**
+ * Origin kind for a delegated credential received from a home vault.
+ */
+export type Kind8 = 'delegated';
+/**
+ * Stable identifier of the home vault that supplied this credential.
+ */
+export type VaultId = string;
+/**
+ * Human-readable label of the home vault that supplied this credential.
+ */
+export type VaultLabel = string;
+/**
+ * Origin kind for a minted child credential.
+ */
+export type Kind9 = 'minted';
+/**
+ * Vault entry ID of the parent credential used to mint this secret.
+ */
+export type ParentId = string;
+/**
+ * Provider-side identifier for the minted token, used to delete it on recall.
+ */
+export type ProviderRef = string;
+/**
+ * Catalog provider identifier.
+ */
+export type Provider2 = string;
+/**
+ * Human-readable provider name.
+ */
+export type ProviderTitle1 = string;
+/**
+ * Optional ISO-8601 UTC timestamp when upstream rejected this credential.
+ */
+export type RejectedAt = string | null;
+/**
+ * Optional ISO-8601 UTC timestamp after which renewal stops.
+ */
+export type RenewUntil = string | null;
+/**
+ * Optional resource scope for this credential.
+ */
+export type Resource = string | null;
+/**
+ * ISO-8601 UTC timestamp when this entry was last updated.
+ */
+export type UpdatedAt = string;
+/**
+ * How a vaulted credential stays alive over time.
+ */
+export type Upkeep = 'nothing' | 'itself' | 'source';
+/**
+ * Optional provider ID requiring user action when state is not working.
+ */
+export type AttentionProvider = string | null;
+/**
+ * ISO-8601 UTC timestamp when this delegation was created.
+ */
+export type CreatedAt1 = string;
+/**
+ * Optional ISO-8601 UTC timestamp when this delegation ended or was recalled.
+ */
+export type EndedAt = string | null;
+/**
+ * Unique delegation identifier.
+ */
+export type Id3 = string;
+/**
+ * Optional plain-language description of the last failure.
+ */
+export type LastError = string;
+/**
+ * Optional machine-readable code from the last failed upkeep or recall attempt.
+ */
+export type LastErrorCode = string;
+/**
+ * Optional ISO-8601 UTC timestamp when this delegation lease expires.
+ */
+export type LeaseUntil1 = string | null;
+/**
+ * Optional ISO-8601 UTC deadline by which home must push a fresh copy.
+ */
+export type NeedsHomeBy = string | null;
+/**
+ * Account identifier shared under this delegation.
+ */
+export type Account1 = string;
+/**
+ * Vault credential entry identifier.
+ */
+export type CredentialId = string;
+/**
+ * Optional ISO-8601 UTC expiration timestamp of the site copy.
+ */
+export type ExpiresAt1 = string | null;
+/**
+ * Provider-side token reference when minted on demand, empty for copied secrets.
+ */
+export type MintedProviderRef = string;
+/**
+ * Latest observed probe status for this provider on the site.
+ */
+export type Probe = 'ok' | 'rejected' | 'unreachable' | 'skipped';
+/**
+ * Catalog provider identifier.
+ */
+export type Provider3 = string;
+/**
+ * Human-readable provider name.
+ */
+export type ProviderTitle2 = string;
+/**
+ * Providers included in this delegation.
+ */
+export type Providers = DelegationProviderSummary[];
+/**
+ * Target site identifier.
+ */
+export type SiteId = string;
+/**
+ * Human-readable target site name.
+ */
+export type SiteLabel = string;
+/**
+ * Current operational state of this delegation.
+ */
+export type State1 =
+  | 'working'
+  | 'needs_home'
+  | 'needs_site_signin'
+  | 'needs_provider_signin'
+  | 'taking_back'
+  | 'ended';
+/**
+ * True when this delegation remains active until explicitly recalled.
+ */
+export type UntilRecalled = boolean;
+/**
+ * ISO-8601 UTC timestamp when this delegation was last updated.
+ */
+export type UpdatedAt1 = string;
+/**
+ * Optional non-secret diagnostic note.
+ */
+export type Detail2 = string;
+/**
+ * Optional ISO-8601 UTC expiration timestamp of the active entry on the site.
+ */
+export type ExpiresAt2 = string | null;
+/**
+ * Optional HTTP status code observed during the post-receive probe.
+ */
+export type HttpStatus = number | null;
+/**
+ * Vault credential entry identifier.
+ */
+export type Id4 = string;
+/**
+ * True when the site kept an existing entry that outlives the incoming one.
+ */
+export type KeptExistingLongerLived = boolean;
+/**
+ * Result of the site's non-secret credential probe after receive.
+ */
+export type Probe1 = 'ok' | 'rejected' | 'unreachable' | 'skipped';
+/**
+ * Catalog provider identifier.
+ */
+export type Provider4 = string;
+/**
+ * True when the site vault stored or updated this entry.
+ */
+export type Stored = boolean;
+/**
+ * Account identifier being shared.
+ */
+export type Account2 = string;
+/**
+ * Source vault credential entry identifier.
+ */
+export type CredentialId1 = string;
+/**
+ * Optional lifetime in seconds of one copy when kept alive from home.
+ */
+export type DurationSeconds1 = number | null;
+/**
+ * Optional ISO-8601 UTC timestamp when the delivered secret expires.
+ */
+export type ExpiresAt3 = string | null;
+/**
+ * Credential kind being shared.
+ */
+export type Kind10 = string;
+/**
+ * Whether the site receives a copy of the credential or a minted child token.
+ */
+export type Mode1 = 'copy' | 'mint';
+/**
+ * Catalog provider identifier.
+ */
+export type Provider5 = string;
+/**
+ * Human-readable provider name.
+ */
+export type ProviderTitle3 = string;
+/**
+ * Optional ISO-8601 UTC timestamp after which renewal stops.
+ */
+export type RenewUntil1 = string | null;
+/**
+ * True when the site already holds a valid credential that will be reused.
+ */
+export type ReusedExisting = boolean;
+/**
+ * Current prompt cadence configured for this site.
+ */
+export type AskMode = 'every_launch' | 'once_per_site' | 'never';
+/**
+ * Catalog provider identifier.
+ */
+export type Provider6 = string;
+/**
+ * Human-readable provider name.
+ */
+export type ProviderTitle4 = string;
+/**
+ * Plain-language explanation shown to the user.
+ */
+export type Reason1 = string;
+/**
+ * Structured reason why this provider is excluded from the delegation.
+ */
+export type ReasonCode1 =
+  | 'claude_terms'
+  | 'host_cloud_signin'
+  | 'github_app_rotation'
+  | 'local_only'
+  | 'policy_disabled'
+  | 'user_disabled'
+  | 'custom'
+  | 'not_signed_in'
+  | 'site_unsupported'
+  | 'clio_missing'
+  | 'clio_outdated'
+  | 'policy_blocked';
+/**
+ * Providers excluded from this delegation and why.
+ */
+export type Excluded = ExcludedProviderPlan[];
+/**
+ * Provider credentials that will be shared with the target sites.
+ */
+export type Items = DelegationItemPlan[];
+/**
+ * True when managed policy capped the requested lease duration.
+ */
+export type LeaseShortenedByPolicy = boolean;
+/**
+ * Optional ISO-8601 UTC timestamp when the planned lease ends.
+ */
+export type LeaseUntil2 = string | null;
+/**
+ * Optional ISO-8601 UTC ceiling enforced by managed policy.
+ */
+export type MaxLeaseUntil = string | null;
+/**
+ * Unique identifier for this delegation plan.
+ */
+export type PlanId = string;
+/**
+ * True when user confirmation is required before pushing the bundle.
+ */
+export type RequiresApproval = boolean;
+/**
+ * Optional plain-language explanation of the site problem.
+ */
+export type Problem = string;
+/**
+ * Optional structured problem code when supported is False or action is needed.
+ */
+export type ProblemCode =
+  | (
+      | 'site_unsupported'
+      | 'clio_missing'
+      | 'clio_outdated'
+      | 'policy_blocked'
+      | 'unreachable'
+      | 'needs_sign_in'
+    )
+  | null;
+/**
+ * Stable target site identifier.
+ */
+export type SiteId1 = string;
+/**
+ * Human-readable target site name.
+ */
+export type SiteLabel1 = string;
+/**
+ * Vault storage backend used on the target site.
+ */
+export type StoreKind = 'owner_file' | 'os_keyring';
+/**
+ * True when this target site can receive a token-vault bundle.
+ */
+export type Supported = boolean;
+/**
+ * Non-secret vault directory path on the target site when known.
+ */
+export type VaultDir = string;
+/**
+ * Target sites evaluated for this delegation.
+ */
+export type Sites = SiteTargetStatus[];
+/**
+ * Recommended prompt cadence offered in the approval dialog.
+ */
+export type SuggestedAskMode = 'every_launch' | 'once_per_site' | 'never';
+/**
+ * True when the planned lease continues until explicitly recalled.
+ */
+export type UntilRecalled1 = boolean;
 export type Arch = string;
 export type ClioVersion = string;
 export type ImageDigest = string;
@@ -274,7 +838,7 @@ export type ModelId = string;
 export type ModelSource = string;
 export type ModelVariant = string;
 export type Os = string;
-export type ProviderId = string;
+export type ProviderId1 = string;
 export type PythonVersion = string;
 export type SandboxMechanism = string;
 export type SandboxReason = string;
@@ -282,6 +846,114 @@ export type SandboxReason = string;
  * How precisely an execution environment is pinned.
  */
 export type EnvironmentTier = 'declared' | 'lockfile-hash' | 'image-digest';
+/**
+ * Distinct seats affected by this failure signature.
+ */
+export type AffectedSeats = number;
+/**
+ * Optional capability identifier associated with the failure.
+ */
+export type CapabilityName1 = string;
+/**
+ * Typed operational error code (never a raw exception string).
+ */
+export type ErrorCode = string;
+/**
+ * ISO-8601 UTC timestamp of the first occurrence in the window.
+ */
+export type FirstSeenAt = string;
+/**
+ * ISO-8601 UTC timestamp of the latest occurrence in the window.
+ */
+export type LastSeenAt = string;
+/**
+ * 99th-percentile duration in milliseconds for affected operations.
+ */
+export type LatencyP99Ms = number;
+/**
+ * Optional model identifier associated with the failure.
+ */
+export type ModelId1 = string;
+/**
+ * Total occurrences of this failure signature in the window.
+ */
+export type Occurrences = number;
+/**
+ * Operation or lifecycle event name where the failure occurred.
+ */
+export type OperationName = string;
+/**
+ * Optional organizational unit or cohort label.
+ */
+export type OrgUnit1 = string;
+/**
+ * Optional model provider identifier associated with the failure.
+ */
+export type ProviderId2 = string;
+/**
+ * Local session ID for one-click jump in This CLIO scope; always null in Organization scope.
+ */
+export type SampleSessionId = string | null;
+/**
+ * Reported CLIO client version string.
+ */
+export type ClientVersion = string;
+/**
+ * Current embedded clio-core storage posture on the client.
+ */
+export type ClioCorePosture = 'healthy' | 'degraded' | 'error';
+/**
+ * Client CPU architecture (for example x86_64 or arm64).
+ */
+export type HostArch = string;
+/**
+ * ISO-8601 UTC timestamp when the Hub last received telemetry from this seat.
+ */
+export type LastSeenAt1 = string;
+/**
+ * Optional organizational unit or cohort label.
+ */
+export type OrgUnit2 = string;
+/**
+ * Client operating system family.
+ */
+export type OsType = 'windows' | 'darwin' | 'linux';
+/**
+ * True when the client's applied policy differs from the Hub target.
+ */
+export type PolicyDrift = boolean;
+/**
+ * Policy profile ID currently applied on the client.
+ */
+export type PolicyProfileId = string;
+/**
+ * Policy profile version currently applied on the client.
+ */
+export type PolicyVersion = string;
+/**
+ * Current provenance dispatcher queue posture on the client.
+ */
+export type ProvenanceQueuePosture = 'healthy' | 'degraded' | 'error';
+/**
+ * Active gradual rollout ring for this seat.
+ */
+export type RolloutRing = 'canary' | 'pilot' | 'general';
+/**
+ * Current OS sandbox enforcement posture on the client.
+ */
+export type SandboxPosture = 'healthy' | 'degraded' | 'error';
+/**
+ * Seat identifier per identity_mode (daily HMAC, salted cohort HMAC, or OIDC sub); never a hostname or OS username.
+ */
+export type SeatId = string;
+/**
+ * Unsent OTLP spool bytes currently queued on the client.
+ */
+export type SpoolQueuedBytes = number;
+/**
+ * Turns reported by this seat in the active time window.
+ */
+export type TurnsInWindow = number;
 export type Captures = string;
 export type Models = string;
 export type Root1 = string;
@@ -292,7 +964,7 @@ export type ScriptArtifactId = string;
 export type ScriptHash = string;
 export type Tool = string;
 export type Candidates = string[];
-export type Kind5 = 'link' | 'embed';
+export type Kind11 = 'link' | 'embed';
 export type Selector = string;
 export type Source2 = string;
 export type Status = 'resolved' | 'unresolved' | 'ambiguous' | 'external';
@@ -306,8 +978,8 @@ export type Aliases1 = string[];
 export type Blocks = string[];
 export type Excerpt = string;
 export type Headings = string[];
-export type Kind6 = 'note' | 'attachment';
-export type Path3 = string;
+export type Kind12 = 'note' | 'attachment';
+export type Path4 = string;
 export type Revision2 = string;
 export type Tags = string[];
 export type Title1 = string;
@@ -319,7 +991,7 @@ export type Offset = number;
 export type RelationshipsTruncated = boolean;
 export type Revision3 = string;
 export type SourceId = string;
-export type State = 'ready' | 'indexing' | 'failed';
+export type State2 = 'ready' | 'indexing' | 'failed';
 export type Total = number;
 export type Truncated = boolean;
 export type Warnings = string[];
@@ -336,7 +1008,7 @@ export type Offset1 = number;
 export type RelationshipsTruncated1 = boolean;
 export type Revision4 = string;
 export type SourceId1 = string;
-export type State1 = 'ready' | 'indexing' | 'failed';
+export type State3 = 'ready' | 'indexing' | 'failed';
 export type Total1 = number;
 export type Truncated1 = boolean;
 export type Warnings1 = string[];
@@ -363,7 +1035,7 @@ export type MessageBlock =
   | ContextReferenceMessageBlock;
 export type AgentId = string | null;
 export type Channel = string | null;
-export type Id1 = string;
+export type Id5 = string;
 export type Sequence = number | null;
 export type StreamSource = string | null;
 export type Streaming = boolean | null;
@@ -380,7 +1052,7 @@ export type DefaultCollapsed = boolean | null;
  * Monotonic elapsed time for this reasoning passage; excludes tool execution.
  */
 export type DurationMs = number | null;
-export type Id2 = string;
+export type Id6 = string;
 export type ProviderSource = string | null;
 export type Sequence1 = number | null;
 export type Source3 = string | null;
@@ -394,7 +1066,7 @@ export type Text1 = string;
 export type Type1 = 'reasoning';
 export type AgentId2 = string | null;
 export type Channel2 = string | null;
-export type Id3 = string;
+export type Id7 = string;
 export type Sequence2 = number | null;
 export type StreamSource2 = string | null;
 export type Thought = string | null;
@@ -402,22 +1074,22 @@ export type ToolId = string;
 export type Type2 = 'tool';
 export type AgentId3 = string | null;
 export type Channel3 = string | null;
-export type Detail1 = string | null;
-export type Id4 = string;
+export type Detail3 = string | null;
+export type Id8 = string;
 export type Sequence3 = number | null;
 export type StreamSource3 = string | null;
 export type Title2 = string;
 export type Type3 = 'plan';
 export type AgentId4 = string | null;
 export type Channel4 = string | null;
-export type Id5 = string;
+export type Id9 = string;
 export type Sequence4 = number | null;
 export type StreamSource4 = string | null;
 export type TaskId = string;
 export type Type4 = 'task';
 export type AgentId5 = string | null;
 export type Channel5 = string | null;
-export type Id6 = string;
+export type Id10 = string;
 export type Sequence5 = number | null;
 export type StreamSource5 = string | null;
 export type SubagentId = string;
@@ -425,21 +1097,21 @@ export type Type5 = 'subagent';
 export type AgentId6 = string | null;
 export type ArtifactId1 = string;
 export type Channel6 = string | null;
-export type Id7 = string;
+export type Id11 = string;
 export type Sequence6 = number | null;
 export type StreamSource6 = string | null;
 export type Type6 = 'artifact';
 export type HandleId = string | null;
-export type Kind7 = string;
-export type Reason = string | null;
-export type Enabled = boolean;
-export type Id8 = string;
-export type Label2 = string;
+export type Kind13 = string;
+export type Reason2 = string | null;
+export type Enabled1 = boolean;
+export type Id12 = string;
+export type Label3 = string;
 export type Actions = ActionCardAction[];
 export type AgentId7 = string | null;
 export type Channel7 = string | null;
-export type Detail2 = string | null;
-export type Id9 = string;
+export type Detail4 = string | null;
+export type Id13 = string;
 export type Sequence7 = number | null;
 export type Severity = string | null;
 export type Source4 = string | null;
@@ -449,23 +1121,23 @@ export type Title3 = string;
 export type Type7 = 'action_card';
 export type AgentId8 = string | null;
 export type Channel8 = string | null;
-export type Id10 = string;
+export type Id14 = string;
 export type Sequence8 = number | null;
 export type StreamSource8 = string | null;
 export type SurfaceId2 = string;
 export type Type8 = 'a2ui';
 export type AgentId9 = string | null;
 export type Channel9 = string | null;
-export type Id11 = string;
-export type Label3 = string;
+export type Id15 = string;
+export type Label4 = string;
 export type Sequence9 = number | null;
 export type StreamSource9 = string | null;
 export type Type9 = 'citation';
 export type Uri = string;
 export type AgentId10 = string | null;
 export type Channel10 = string | null;
-export type Id12 = string;
-export type Path4 = string;
+export type Id16 = string;
+export type Path5 = string;
 export type Sequence10 = number | null;
 export type StreamSource10 = string | null;
 export type Type10 = 'diff';
@@ -473,7 +1145,7 @@ export type UnifiedDiff = string;
 export type AgentId11 = string | null;
 export type Channel11 = string | null;
 export type Code2 = string;
-export type Id13 = string;
+export type Id17 = string;
 export type Message2 = string;
 export type Recoverable = boolean;
 export type Sequence11 = number | null;
@@ -481,9 +1153,9 @@ export type StreamSource11 = string | null;
 export type Type11 = 'error';
 export type AgentId12 = string | null;
 export type Channel12 = string | null;
-export type Detail3 = string | null;
-export type Id14 = string;
-export type Label4 = string;
+export type Detail5 = string | null;
+export type Id18 = string;
+export type Label5 = string;
 export type Sequence12 = number | null;
 export type StreamSource12 = string | null;
 export type Type12 = 'routing';
@@ -491,7 +1163,7 @@ export type AgentId13 = string | null;
 export type CallId1 = string | null;
 export type Channel13 = string | null;
 export type CompactionId = string | null;
-export type Id15 = string;
+export type Id19 = string;
 /**
  * The messages the summary stands for; their count is the number summarized.
  */
@@ -520,7 +1192,7 @@ export type AgentId14 = string | null;
 export type Channel14 = string | null;
 export type Code3 = string | null;
 export type CompactionId1 = string | null;
-export type Id16 = string;
+export type Id20 = string;
 /**
  * The answer hook that added the notice.
  */
@@ -544,7 +1216,7 @@ export type EvidenceSource = string | null;
 /**
  * Why this representation was chosen, for display.
  */
-export type Reason1 = string | null;
+export type Reason3 = string | null;
 export type Representation =
   | 'native'
   | 'bounded_tools'
@@ -552,12 +1224,12 @@ export type Representation =
   | 'sandbox'
   | 'retrieval'
   | 'metadata_only';
-export type Id17 = string;
+export type Id21 = string;
 export type MediaType = string;
 /**
  * Display name of the resource.
  */
-export type Name5 = string;
+export type Name6 = string;
 export type ResourceId = string;
 /**
  * Revision of the resource the message refers to; a string, not a count.
@@ -569,11 +1241,11 @@ export type Type15 = 'resource';
 export type WorkspaceId2 = string;
 export type AgentId16 = string | null;
 export type Channel16 = string | null;
-export type Id18 = string;
+export type Id22 = string;
 /**
  * Display name of the referenced item.
  */
-export type Label5 = string;
+export type Label6 = string;
 export type MediaType1 = string;
 export type RefId = string;
 export type RefKind =
@@ -767,7 +1439,7 @@ export type Total2 = number | null;
  * @minItems 1
  */
 export type Evidence10 = [TagEvidence, ...TagEvidence[]];
-export type Kind8 = 'usd' | 'variable' | 'subscription';
+export type Kind14 = 'usd' | 'variable' | 'subscription';
 /**
  * USD per 1M tokens for kind `usd`; null for `variable` and `subscription`.
  */
@@ -812,6 +1484,246 @@ export type Evidence13 = [TagEvidence, ...TagEvidence[]];
  */
 export type Date = string;
 export type Precision1 = 'day' | 'month' | 'year';
+/**
+ * Total prompt-cache creation tokens for this row.
+ */
+export type CacheCreationTokens = number;
+/**
+ * Prompt-cache hit ratio (0.0 to 1.0).
+ */
+export type CacheHitRatio = number;
+/**
+ * Total prompt-cache read tokens for this row.
+ */
+export type CacheReadTokens = number;
+/**
+ * Number of failed model chat requests.
+ */
+export type ErrorCount = number;
+/**
+ * Estimated USD spend for this provider/model/cohort.
+ */
+export type EstimatedCostUsd = number;
+/**
+ * Total non-cached input tokens for this row.
+ */
+export type InputTokens = number;
+/**
+ * Median request latency in milliseconds.
+ */
+export type LatencyP50Ms = number;
+/**
+ * 95th-percentile request latency in milliseconds.
+ */
+export type LatencyP95Ms = number;
+/**
+ * Allow-listed model identifier.
+ */
+export type ModelId2 = string;
+/**
+ * Optional organizational unit or cohort label.
+ */
+export type OrgUnit3 = string;
+/**
+ * Total output tokens for this row.
+ */
+export type OutputTokens = number;
+/**
+ * Allow-listed model provider identifier.
+ */
+export type ProviderId3 = string;
+/**
+ * Total reasoning tokens for this row.
+ */
+export type ReasoningTokens = number;
+/**
+ * Number of model chat requests.
+ */
+export type RequestCount = number;
+/**
+ * ISO-8601 UTC timestamp when the approval prompt was created.
+ */
+export type CreatedAt2 = string;
+/**
+ * Unique prompt request identifier used to approve or decline.
+ */
+export type RequestId = string;
+/**
+ * Optional human-readable label for the swarm or remote run requesting access.
+ */
+export type RunLabel = string;
+/**
+ * Optional session identifier that triggered this delegation prompt.
+ */
+export type SessionId1 = string | null;
+/**
+ * Optional Hub enrollment URL from which policy updates are polled.
+ */
+export type EnrollmentUrl = string;
+/**
+ * ISO-8601 UTC timestamp when this policy envelope was compiled or issued.
+ */
+export type IssuedAt = string;
+/**
+ * When true, session and artifact exports offer an AI and provenance disclosure block.
+ */
+export type DisclosureFooter = boolean;
+/**
+ * Institutional support or security contact displayed on locked settings.
+ */
+export type ContactEmail = string;
+/**
+ * Plain-language summary of what this policy governs.
+ */
+export type Description3 = string;
+/**
+ * Explicit list of approved CLIO model provider IDs; required at compile time when require_approved_providers is true.
+ */
+export type AllowedProviders = string[];
+/**
+ * When true, only institution-vetted model providers in allowed_providers may be used.
+ */
+export type RequireApprovedProviders = boolean;
+/**
+ * Human-readable policy profile name.
+ */
+export type Name7 = string;
+/**
+ * Owning organization or institution name.
+ */
+export type Organization = string;
+/**
+ * Stable profile identifier (for example org-policy).
+ */
+export type ProfileId = string;
+/**
+ * Human-readable reason shown in the UI when a setting is locked by this policy.
+ */
+export type Reason4 = string;
+/**
+ * Deterministic percentage of seats assigned to the canary ring.
+ */
+export type CanaryPercent = number;
+/**
+ * Deterministic percentage of seats assigned to the pilot ring.
+ */
+export type PilotPercent = number;
+/**
+ * Optional rollout ring required for seats enrolled under this profile.
+ */
+export type RingRequired = ('canary' | 'pilot' | 'general') | null;
+/**
+ * Canonical schema identifier for CLIO policy profiles.
+ */
+export type SchemaId = 'clio.policy_profile.v1';
+/**
+ * When true, only admin-managed hooks may run.
+ */
+export type HooksManagedOnly = boolean;
+/**
+ * When true, OS sandbox enforcement cannot be disabled by users or workspaces.
+ */
+export type SandboxRequired = boolean;
+/**
+ * When true, credentials may be seeded from environment variables (for example GH_TOKEN in isolated test homes).
+ */
+export type AllowEnvCredentialSeeding = boolean;
+/**
+ * When true, credentials may be shared with remote sites via the token vault. When false, giving a site access fails closed.
+ */
+export type AllowRemoteGrantForwarding = boolean;
+/**
+ * When true, unencrypted owner-only file fallback is forbidden (compiles to at least encrypted_or_os).
+ */
+export type ForbidPlaintextFileFallback = boolean;
+/**
+ * Optional hard ceiling in seconds on the longest lease when giving a site access (None leaves lease duration governed by provider and user choices).
+ */
+export type MaxRemoteGrantTtlS = number | null;
+/**
+ * Allowed secret storage mode: os_preferred (OS store with headless file fallback), encrypted_or_os (OS store or passphrase-encrypted vault only), or os_required (verified OS store required; fails closed otherwise).
+ */
+export type Mode2 = 'os_preferred' | 'encrypted_or_os' | 'os_required';
+/**
+ * When true, sign-out attempts upstream token revocation before purging local state.
+ */
+export type RequireRevokeOnSignout = boolean;
+/**
+ * Whether telemetry may be sent outside the institution-configured collector endpoint.
+ */
+export type AllowExternalCollectors = boolean;
+/**
+ * Institution-owned OTLP/HTTP collector base URL.
+ */
+export type CollectorUrl = string;
+/**
+ * Whether to emit domain capability telemetry (tools, viewers, skills, compute adapters).
+ */
+export type DomainMetrics = boolean;
+/**
+ * Whether network OTLP telemetry export is enabled; public default is false.
+ */
+export type Enabled2 = boolean;
+/**
+ * How seat identity is represented in continuous telemetry.
+ */
+export type IdentityMode = 'anonymous' | 'pseudonymous_cohort' | 'attributed';
+/**
+ * Hard privacy ceiling for operational telemetry; content is never allowed.
+ */
+export type MaxTier = 'off' | 'metadata';
+/**
+ * Optional organizational unit or pilot cohort label attached to telemetry.
+ */
+export type OrgUnit4 = string;
+/**
+ * Whether to emit product telemetry (cost, tokens, latency, reliability, host health).
+ */
+export type ProductMetrics = boolean;
+/**
+ * OTLP signal types to export; sites running Flowcept may omit traces to avoid duplicate step spans.
+ */
+export type Signals = ('metrics' | 'traces' | 'logs')[];
+/**
+ * Maximum age in days for unsent OTLP batches in the local spool.
+ */
+export type MaxAgeDays = number;
+/**
+ * Maximum local disk space in MiB for unsent OTLP batches.
+ */
+export type MaxMb = number;
+/**
+ * Policy profile revision string.
+ */
+export type Version5 = string;
+/**
+ * Workspace data classifications permitted under this policy.
+ */
+export type AllowedClassifications = ('public' | 'restricted_research' | 'confidential')[];
+/**
+ * Default workspace data classification when none is set.
+ */
+export type DefaultClassification = 'public' | 'restricted_research' | 'confidential';
+/**
+ * When true, workspaces must declare a data classification before model use.
+ */
+export type RequireDataClassification = boolean;
+/**
+ * Canonical schema identifier for the wrapped policy envelope.
+ */
+export type SchemaId1 = 'clio.policy_profile.v1';
+/**
+ * SHA-256 hex digest of the canonical policy payload for integrity checks.
+ */
+export type Sha2562 = string;
+/**
+ * Optional Ed25519 signature over the canonical policy payload.
+ */
+export type Signature = string;
+/**
+ * Delivery path that supplied this policy envelope.
+ */
+export type Source7 = 'os_mdm' | 'system_file' | 'hub_enrollment' | 'bundle';
 export type Arg = string;
 export type ArtifactId2 = string;
 export type Authority1 = string;
@@ -822,19 +1734,362 @@ export type CrossWorkspaceBind = boolean;
 export type EdgeEvidence = 'schema-arg' | 'hash-pair' | 'lease-window' | 'authority' | 'assertion';
 export type ExternalRef = string;
 export type FenceProven = boolean;
-export type Name6 = string;
+export type Name8 = string;
 export type NetAt = string;
 export type NetDomain = string;
 export type NetMechanism = string;
 export type NetResolvedIp = string;
 export type Note = string;
-export type Path5 = string;
+export type Path6 = string;
 /**
  * Which side of a transform a provenance edge sits on.
  */
 export type EdgeRole = 'used' | 'generated';
-export type Sha2562 = string | null;
-export type Version5 = number | null;
+export type Sha2563 = string | null;
+export type Version6 = number | null;
+/**
+ * Provider IDs whose copied credentials could not be revoked remotely and may remain valid until rotated or expired.
+ */
+export type CopiedStillValid = string[];
+/**
+ * Identifier of the delegation being recalled.
+ */
+export type DelegationId = string;
+/**
+ * Optional plain-language summary of partial or offline recall outcomes.
+ */
+export type Detail6 = string;
+/**
+ * Number of credential entries deleted or released on the site vault.
+ */
+export type EntriesReleased = number;
+/**
+ * Provider IDs whose minted child tokens were deleted upstream.
+ */
+export type MintedDeleted = string[];
+/**
+ * Provider IDs whose upstream sessions were revoked.
+ */
+export type SessionsRevoked = string[];
+/**
+ * Identifier of the target site.
+ */
+export type SiteId2 = string;
+/**
+ * True when the site vault was reached and instructed to drop the lease.
+ */
+export type SiteReached = boolean;
+/**
+ * Delegation identifier from the received bundle.
+ */
+export type DelegationId1 = string;
+/**
+ * Per-entry storage and probe outcomes.
+ */
+export type Entries = DelegationEntryReport[];
+/**
+ * Number of expired lease entries swept during receive.
+ */
+export type SweptCount = number;
+/**
+ * Optional non-secret diagnostic note explaining a partial or offline outcome.
+ */
+export type Detail7 = string;
+/**
+ * True once local secret chunks, metadata, and materialized grant files are removed.
+ */
+export type LocalPurged = boolean;
+/**
+ * Optional provider account URL where the user can revoke a public-client grant manually.
+ */
+export type ManageUrl = string | null;
+/**
+ * Provider identifier that was signed out (for example github, globus, ndp).
+ */
+export type Provider7 = string;
+/**
+ * Upstream revocation outcome: revoked, local_purged_public_client, or network_failed_local_purged.
+ */
+export type Status2 = 'revoked' | 'local_purged_public_client' | 'network_failed_local_purged';
+/**
+ * Count of upstream tokens revoked (including Globus child collection tokens).
+ */
+export type TokensRevoked = number;
+/**
+ * Active secret storage backend, or policy_blocked when fail-closed.
+ */
+export type ActiveBackend =
+  | 'os_keyring'
+  | 'encrypted_file'
+  | 'owner_file'
+  | 'memory'
+  | 'environment'
+  | 'external_cli'
+  | 'policy_blocked';
+/**
+ * Deterministic CLIO home isolation scope (default or home-<12hex>).
+ */
+export type HomeScope = string;
+/**
+ * Structured or plain-language reason explaining fallback or policy block on this host.
+ */
+export type HostReason = string;
+/**
+ * True when an encrypted file vault is locked and requires passphrase unlock.
+ */
+export type Locked2 = boolean;
+/**
+ * True when the secret storage policy is locked by a managed policy.
+ */
+export type PolicyLocked1 = boolean;
+/**
+ * Effective secret storage policy mode governing this host.
+ */
+export type PolicyMode = 'os_preferred' | 'encrypted_or_os' | 'os_required';
+/**
+ * Human-readable label for the active store (for example Windows Credential Manager or Owner-Only File).
+ */
+export type StoreLabel1 = string;
+/**
+ * Vault credential entry identifier that was signed out.
+ */
+export type CredentialId2 = string;
+/**
+ * Site IDs that could not be reached and remain queued for recall.
+ */
+export type PendingRecallSites = string[];
+/**
+ * Catalog provider identifier.
+ */
+export type Provider8 = string;
+/**
+ * Site IDs reached and cleaned up during sign-out.
+ */
+export type RecalledSites = string[];
+/**
+ * Active exclusive execution provenance store.
+ */
+export type AgenticStore = 'native' | 'flowcept';
+/**
+ * Active exclusive artifact lineage provider.
+ */
+export type ArtifactsProvider = 'native' | 'cmf';
+/**
+ * Storage confirmation state for Flowcept database read-back.
+ */
+export type FlowceptConfirmationStatus =
+  | 'confirmed'
+  | 'pending'
+  | 'flowcept_confirmation_unavailable'
+  | 'disabled';
+/**
+ * Bytes queued in the non-queryable Flowcept write-ahead spool.
+ */
+export type FlowceptSpoolBytes = number;
+/**
+ * Configured Flowcept write-ahead spool cap in MiB.
+ */
+export type FlowceptSpoolMaxMb = number;
+/**
+ * Number of pending Flowcept write-ahead spool segment files.
+ */
+export type FlowceptSpoolSegments = number;
+/**
+ * Observed free disk space in MiB on the state filesystem.
+ */
+export type FreeDiskMb = number;
+/**
+ * Bytes currently occupied by active native .semantic.jsonl files.
+ */
+export type NativeActiveBytes = number;
+/**
+ * Configured native trace retention cap in MiB.
+ */
+export type NativeMaxTotalMb = number;
+/**
+ * Configured native trace retention window in days.
+ */
+export type NativeRetentionDays = number;
+/**
+ * Bytes currently occupied by compressed .semantic.jsonl.zst segments.
+ */
+export type NativeRotatedBytes = number;
+/**
+ * Number of rotated compressed native trace segments on disk.
+ */
+export type NativeRotatedSegments = number;
+/**
+ * Whether remote OTLP telemetry export is currently enabled.
+ */
+export type OtelEnabled = boolean;
+/**
+ * Count of OTLP spool batches currently awaiting retry after failure.
+ */
+export type OtelSpoolFailedBatches = number;
+/**
+ * Configured OTLP local spool maximum age in days.
+ */
+export type OtelSpoolMaxAgeDays = number;
+/**
+ * Configured OTLP local spool cap in MiB.
+ */
+export type OtelSpoolMaxMb = number;
+/**
+ * Bytes of unsent OTLP batches queued on local disk.
+ */
+export type OtelSpoolQueuedBytes = number;
+/**
+ * Distinct active seat identifiers in the window.
+ */
+export type ActiveSeats1 = number;
+/**
+ * Distinct sessions observed in the window.
+ */
+export type ActiveSessions = number;
+/**
+ * Total prompt-cache write tokens.
+ */
+export type CacheCreationTokens1 = number;
+/**
+ * Prompt-cache read tokens divided by total prompt input tokens.
+ */
+export type CacheHitRatio1 = number;
+/**
+ * Total prompt-cache read tokens.
+ */
+export type CacheReadTokens1 = number;
+/**
+ * Turns cancelled before completion.
+ */
+export type CancelledTurns = number;
+/**
+ * Count of hosts currently reporting a degraded or error posture.
+ */
+export type DegradedHosts = number;
+/**
+ * Estimated total USD spend across model calls in the window.
+ */
+export type EstimatedCostUsd1 = number;
+/**
+ * Turns that ended in an error state.
+ */
+export type FailedTurns = number;
+/**
+ * Worst observed runtime health posture across hosts in scope.
+ */
+export type HostPosture = 'healthy' | 'degraded' | 'error';
+/**
+ * Total non-cached prompt input tokens.
+ */
+export type InputTokens1 = number;
+/**
+ * Median model chat request duration in milliseconds.
+ */
+export type LlmLatencyP50Ms = number;
+/**
+ * 95th-percentile model chat request duration in milliseconds.
+ */
+export type LlmLatencyP95Ms = number;
+/**
+ * Total generated output tokens.
+ */
+export type OutputTokens1 = number;
+/**
+ * Total model reasoning tokens.
+ */
+export type ReasoningTokens1 = number;
+/**
+ * Rollup scope: local (This CLIO) or organization (Hub aggregator).
+ */
+export type Scope1 = 'local' | 'organization';
+/**
+ * Share of turns completing successfully (0.0 to 1.0).
+ */
+export type SuccessRate1 = number;
+/**
+ * Turns that completed without error or cancellation.
+ */
+export type SuccessfulTurns = number;
+/**
+ * Total tokens across input, output, cache, and reasoning categories.
+ */
+export type TotalTokens = number;
+/**
+ * Total agent turns observed in the window.
+ */
+export type TotalTurns = number;
+/**
+ * Median end-to-end turn duration in milliseconds.
+ */
+export type TurnLatencyP50Ms = number;
+/**
+ * 95th-percentile end-to-end turn duration in milliseconds.
+ */
+export type TurnLatencyP95Ms = number;
+/**
+ * ISO-8601 UTC end timestamp of the queried aggregation window.
+ */
+export type WindowEnd = string;
+/**
+ * ISO-8601 UTC start timestamp of the queried aggregation window.
+ */
+export type WindowStart = string;
+/**
+ * Distinct active seats in this bucket.
+ */
+export type ActiveSeats2 = number;
+/**
+ * ISO-8601 UTC end timestamp of this time bucket.
+ */
+export type BucketEnd = string;
+/**
+ * ISO-8601 UTC start timestamp of this time bucket.
+ */
+export type BucketStart = string;
+/**
+ * Prompt-cache read tokens in this bucket.
+ */
+export type CacheReadTokens2 = number;
+/**
+ * Total typed operational errors in this bucket.
+ */
+export type ErrorCount1 = number;
+/**
+ * Estimated USD spend in this bucket.
+ */
+export type EstimatedCostUsd2 = number;
+/**
+ * Failed turns in this bucket.
+ */
+export type FailedTurns1 = number;
+/**
+ * Prompt input tokens in this bucket.
+ */
+export type InputTokens2 = number;
+/**
+ * Output tokens in this bucket.
+ */
+export type OutputTokens2 = number;
+/**
+ * Count of 429 / rate-limit errors in this bucket.
+ */
+export type RateLimitErrors = number;
+/**
+ * Reasoning tokens in this bucket.
+ */
+export type ReasoningTokens2 = number;
+/**
+ * Median turn duration in milliseconds for this bucket.
+ */
+export type TurnLatencyP50Ms1 = number;
+/**
+ * 95th-percentile turn duration in milliseconds for this bucket.
+ */
+export type TurnLatencyP95Ms1 = number;
+/**
+ * Turns started or completed in this bucket.
+ */
+export type Turns = number;
 export type AgentId17 = string;
 /**
  * Whether the agent executed or annotated the transform.
@@ -843,7 +2098,7 @@ export type AgentRole = 'executing' | 'annotating';
 export type Annotation1 = string;
 export type CallId2 = string;
 export type Candidates1 = string[];
-export type EndedAt = string;
+export type EndedAt1 = string;
 export type EventId = string;
 export type Generated = ProvEdge[];
 /**
@@ -858,7 +2113,7 @@ export type Notes2 = {
  */
 export type ReplayContract = 'reproducible' | 're-runnable';
 export type ReplayReason = string;
-export type SessionId1 = string;
+export type SessionId2 = string;
 export type StartedAt1 = string;
 /**
  * Whether the producing call succeeded.
@@ -867,6 +2122,63 @@ export type TransformStatus = 'success' | 'failed';
 export type TurnId = string;
 export type Used = ProvEdge[];
 export type WorkspaceId3 = string;
+/**
+ * Optional account identifier associated with the error.
+ */
+export type Account3 = string;
+/**
+ * Available account identifiers when code is 'ambiguous_account'.
+ */
+export type Accounts = string[];
+/**
+ * Machine-readable vault error code.
+ */
+export type Code4 =
+  | 'credential_missing'
+  | 'credential_expired'
+  | 'sign_in_required'
+  | 'consent_required'
+  | 'renewal_failed'
+  | 'ambiguous_account'
+  | 'swarm_off'
+  | 'policy_blocked'
+  | 'vault_locked';
+/**
+ * Home vaults that can supply or refresh this credential.
+ */
+export type HomeVaults = VaultIdentity[];
+/**
+ * Optional provider URL where the user can resolve sign-in or consent.
+ */
+export type ManageUrl1 = string | null;
+/**
+ * Plain-language explanation and remediation guidance.
+ */
+export type Message3 = string;
+/**
+ * Catalog provider identifier associated with the error.
+ */
+export type Provider9 = string;
+/**
+ * Optional resource scope associated with the error.
+ */
+export type Resource1 = string | null;
+/**
+ * Field names omitted by construction from metadata_payload.
+ */
+export type DroppedFields = string[];
+/**
+ * Effective privacy tier enforced for the active Plane A provenance store.
+ */
+export type EffectiveProvenanceTier = 'off' | 'metadata' | 'redacted' | 'full';
+/**
+ * Effective privacy tier enforced for Plane B OTLP export.
+ */
+export type EffectiveTelemetryTier = 'off' | 'metadata';
+/**
+ * SemanticEvent type inspected (for example llm.response.completed).
+ */
+export type EventType = string;
 
 /**
  * Aggregate of all canonical clio-schemas records with shared definitions emitted once. Used to generate TypeScript without duplicate declarations.
@@ -878,15 +2190,29 @@ export interface ClioSchemaRegistry {
   A2UIClientMessage?: A2UIClientMessage;
   A2UIServerMessage?: A2UIServerMessage;
   AcceptedParameter?: AcceptedParameter;
+  AgenticProvenancePolicy?: AgenticProvenancePolicy;
+  ArtifactProvenancePolicy?: ArtifactProvenancePolicy;
   ArtifactRecord?: ArtifactRecord;
   ArtifactVersion?: ArtifactVersion;
   AttentionEvidenceInspection?: AttentionEvidenceInspection;
   AttentionProfile?: AttentionProfile;
+  CapabilityUsageRow?: CapabilityUsageRow;
   CatalogFile?: CatalogFile;
   CatalogSidecar?: CatalogSidecar;
   ConnectedSource?: ConnectedSource;
   ContentSelection?: ContentSelection;
+  CredentialInfo?: CredentialInfo;
+  CredentialLocationInfo?: CredentialLocationInfo;
+  CredentialSwarmInfo?: CredentialSwarmInfo;
+  Delegation?: Delegation;
+  DelegationEntryReport?: DelegationEntryReport;
+  DelegationItemPlan?: DelegationItemPlan;
+  DelegationPlan?: DelegationPlan;
+  DelegationProviderSummary?: DelegationProviderSummary;
   EnvironmentRecord?: EnvironmentRecord;
+  ExcludedProviderPlan?: ExcludedProviderPlan;
+  FailureHotspotRow?: FailureHotspotRow;
+  FleetClientRow?: FleetClientRow;
   HostStorageLocations?: HostStorageLocations;
   IdentityEvidence?: IdentityEvidence;
   Instrument?: Instrument;
@@ -897,8 +2223,25 @@ export interface ClioSchemaRegistry {
   MessageBlock?: MessageBlock;
   ModelCapabilityTags?: ModelCapabilityTags;
   ModelFacts?: ModelFacts;
+  ModelUsageRow?: ModelUsageRow;
+  PendingDelegationPrompt?: PendingDelegationPrompt;
+  PolicyEnvelope?: PolicyEnvelope;
+  PolicyProfile?: PolicyProfile;
   ProvEdge?: ProvEdge;
+  RecallResult?: RecallResult;
+  ReceiveReport?: ReceiveReport;
+  RevocationOutcome?: RevocationOutcome;
+  SecretStoragePolicy?: SecretStoragePolicy;
+  SecretStorePosture?: SecretStorePosture;
+  SignOutResult?: SignOutResult;
+  SiteTargetStatus?: SiteTargetStatus;
+  TelemetryPolicy?: TelemetryPolicy;
+  TelemetryStorageStatus?: TelemetryStorageStatus;
+  TelemetrySummary?: TelemetrySummary;
+  TelemetryTimeseriesPoint?: TelemetryTimeseriesPoint;
   TransformRecord?: TransformRecord;
+  VaultErrorPayload?: VaultErrorPayload;
+  WirePreviewComparison?: WirePreviewComparison;
 }
 /**
  * The server/agent capabilities object, advertised e.g. in an Agent Card.
@@ -1075,9 +2418,6 @@ export interface UpdateDataModelPayload {
   surfaceId: Surfaceid6;
   value?: Value;
 }
-export interface Value {
-  [k: string]: unknown | undefined;
-}
 /**
  * One request setting the model accepts, how to enter it, and who says so.
  */
@@ -1101,6 +2441,49 @@ export interface TagEvidence {
   detail: Detail;
   observed_at: ObservedAt;
   source: Source;
+}
+/**
+ * Exclusive execution provenance store selection and remote privacy cap.
+ */
+export interface AgenticProvenancePolicy {
+  allow_dev_factory?: AllowDevFactory;
+  flowcept?: FlowceptStoreSettings;
+  max_remote_tier?: MaxRemoteTier;
+  native?: NativeStoreSettings;
+  store?: Store;
+}
+/**
+ * Privacy tier and write-ahead spool settings for the Flowcept execution provenance store.
+ */
+export interface FlowceptStoreSettings {
+  privacy_tier?: PrivacyTier;
+  settings_path?: SettingsPath;
+  spool_max_mb?: SpoolMaxMb;
+}
+/**
+ * Rotation and retention limits for the local native execution provenance store.
+ */
+export interface NativeStoreSettings {
+  max_segment_mb?: MaxSegmentMb;
+  max_total_mb?: MaxTotalMb;
+  path?: Path2;
+  retention_days?: RetentionDays;
+}
+/**
+ * Exclusive artifact custody and derivation-lineage provider selection.
+ */
+export interface ArtifactProvenancePolicy {
+  cmf?: CmfProviderSettings;
+  max_remote_tier?: MaxRemoteTier1;
+  provider?: Provider;
+}
+/**
+ * Connection and privacy tier settings for the CMF artifact lineage provider.
+ */
+export interface CmfProviderSettings {
+  pipeline_name?: PipelineName;
+  privacy_tier?: PrivacyTier1;
+  server_url?: ServerUrl;
 }
 /**
  * A mutable logical artifact chain keyed by workspace and name.
@@ -1128,7 +2511,7 @@ export interface ArtifactVersion {
   kind_warning?: KindWarning;
   mechanism?: Mechanism;
   not_ingested_size?: NotIngestedSize;
-  path?: Path2;
+  path?: Path3;
   prior_sha256?: PriorSha256;
   prior_version?: PriorVersion;
   producer?: Producer;
@@ -1234,6 +2617,22 @@ export interface SurfaceSelectionIdentity {
   surface_id: SurfaceId1;
 }
 /**
+ * Domain capability adoption and reliability row (tools, skills, viewers, compute).
+ */
+export interface CapabilityUsageRow {
+  active_seats?: ActiveSeats;
+  capability_kind: CapabilityKind;
+  capability_name: CapabilityName;
+  duration_p50_ms?: DurationP50Ms;
+  duration_p95_ms?: DurationP95Ms;
+  failure_count?: FailureCount;
+  invocations?: Invocations;
+  org_unit?: OrgUnit;
+  success_count?: SuccessCount;
+  success_rate?: SuccessRate;
+  tool_family?: ToolFamily;
+}
+/**
  * One official-shape A2UI catalog document (a ``catalog.json`` file).
  */
 export interface CatalogFile {
@@ -1312,6 +2711,10 @@ export interface _Trust {
 export interface ConnectedSource {
   capabilities: SourceCapabilities;
   connection?: Connection;
+  /**
+   * Non-secret provenance describing where this source's credential is stored.
+   */
+  credential_location?: CredentialLocationInfo | null;
   id: Id;
   label: Label1;
   local_path?: LocalPath;
@@ -1319,7 +2722,7 @@ export interface ConnectedSource {
   mode?: Mode;
   operation_id?: OperationId;
   owner: ResourceOwner;
-  provider: Provider;
+  provider: Provider1;
   revision?: Revision1;
   root: Root;
   schema_version?: SchemaVersion3;
@@ -1350,11 +2753,204 @@ export interface UnavailableReasons {
   [k: string]: string | undefined;
 }
 /**
+ * Non-secret provenance describing where one credential is stored or resolved.
+ */
+export interface CredentialLocationInfo {
+  backend: Backend;
+  detail?: Detail1;
+  locked?: Locked;
+  policy_locked?: PolicyLocked;
+  scope?: Scope;
+  store_label: StoreLabel;
+  /**
+   * Optional swarm sharing behavior and toggle state for signed-in providers.
+   */
+  swarm?: CredentialSwarmInfo | null;
+}
+/**
+ * Non-secret swarm behavior and toggle state for one provider credential.
+ */
+export interface CredentialSwarmInfo {
+  can_toggle?: CanToggle;
+  duration_seconds?: DurationSeconds;
+  enabled?: Enabled;
+  provider_id: ProviderId;
+  provider_title: ProviderTitle;
+  reason?: Reason;
+  reason_code?: ReasonCode;
+  state: State;
+  until?: Until;
+}
+/**
  * The connected CLIO and execution host that own a resource or operation.
  */
 export interface ResourceOwner {
   clio_id: ClioId;
   host_id: HostId;
+}
+/**
+ * Non-secret metadata view of one credential stored in a vault.
+ */
+export interface CredentialInfo {
+  account: Account;
+  expires_at?: ExpiresAt;
+  id: Id1;
+  kind: Kind5;
+  lease_until?: LeaseUntil;
+  leased_from?: LeasedFrom;
+  /**
+   * Optional storage posture and swarm sharing metadata for this credential.
+   */
+  location?: CredentialLocationInfo | null;
+  origin: Origin;
+  provider: Provider2;
+  provider_title?: ProviderTitle1;
+  rejected_at?: RejectedAt;
+  renew_until?: RenewUntil;
+  resource?: Resource;
+  updated_at: UpdatedAt;
+  upkeep: Upkeep;
+}
+/**
+ * Non-secret identity of a home or site vault.
+ */
+export interface VaultIdentity {
+  id: Id2;
+  label: Label2;
+  role?: Role;
+}
+/**
+ * Credential created by signing in directly on this machine.
+ */
+export interface SignedInOrigin {
+  kind?: Kind6;
+}
+/**
+ * Credential discovered from an external CLI or environment source.
+ */
+export interface ExternalOrigin {
+  kind?: Kind7;
+  name: Name5;
+}
+/**
+ * Credential received on a site vault from a home vault.
+ */
+export interface DelegatedOrigin {
+  kind?: Kind8;
+  vault_id: VaultId;
+  vault_label: VaultLabel;
+}
+/**
+ * Credential minted on demand from a parent credential for a site delegation.
+ */
+export interface MintedOrigin {
+  kind?: Kind9;
+  parent_id: ParentId;
+  provider_ref?: ProviderRef;
+}
+/**
+ * Durable record of one home-to-site credential delegation.
+ */
+export interface Delegation {
+  attention_provider?: AttentionProvider;
+  created_at: CreatedAt1;
+  ended_at?: EndedAt;
+  from_vault: VaultIdentity;
+  id: Id3;
+  last_error?: LastError;
+  last_error_code?: LastErrorCode;
+  lease_until?: LeaseUntil1;
+  needs_home_by?: NeedsHomeBy;
+  providers: Providers;
+  site_id: SiteId;
+  site_label: SiteLabel;
+  state?: State1;
+  until_recalled?: UntilRecalled;
+  updated_at: UpdatedAt1;
+}
+/**
+ * Summary of one provider credential active under a site delegation.
+ */
+export interface DelegationProviderSummary {
+  account: Account1;
+  credential_id: CredentialId;
+  expires_at?: ExpiresAt1;
+  minted_provider_ref?: MintedProviderRef;
+  probe?: Probe;
+  provider: Provider3;
+  provider_title: ProviderTitle2;
+  upkeep: Upkeep;
+}
+/**
+ * Per-entry outcome reported by a site vault after receiving a credential bundle.
+ */
+export interface DelegationEntryReport {
+  detail?: Detail2;
+  expires_at?: ExpiresAt2;
+  http_status?: HttpStatus;
+  id: Id4;
+  kept_existing_longer_lived?: KeptExistingLongerLived;
+  probe?: Probe1;
+  provider: Provider4;
+  stored: Stored;
+}
+/**
+ * One provider credential planned for delivery to a target site.
+ */
+export interface DelegationItemPlan {
+  account: Account2;
+  credential_id: CredentialId1;
+  duration_seconds?: DurationSeconds1;
+  expires_at?: ExpiresAt3;
+  kind: Kind10;
+  mode?: Mode1;
+  provider: Provider5;
+  provider_title: ProviderTitle3;
+  renew_until?: RenewUntil1;
+  reused_existing?: ReusedExisting;
+  swarm: CredentialSwarmInfo;
+  upkeep: Upkeep;
+}
+/**
+ * Dry-run plan presented for user review before sharing credentials with target sites.
+ */
+export interface DelegationPlan {
+  ask_mode?: AskMode;
+  excluded?: Excluded;
+  items: Items;
+  lease_shortened_by_policy?: LeaseShortenedByPolicy;
+  lease_until?: LeaseUntil2;
+  max_lease_until?: MaxLeaseUntil;
+  plan_id: PlanId;
+  requires_approval?: RequiresApproval;
+  sites: Sites;
+  suggested_ask_mode?: SuggestedAskMode;
+  until_recalled?: UntilRecalled1;
+}
+/**
+ * One provider excluded from a planned site delegation, with plain-language reason.
+ */
+export interface ExcludedProviderPlan {
+  provider: Provider6;
+  provider_title: ProviderTitle4;
+  reason: Reason1;
+  reason_code: ReasonCode1;
+  /**
+   * Optional swarm state explaining the provider's sharing posture.
+   */
+  swarm?: CredentialSwarmInfo | null;
+}
+/**
+ * Readiness and vault capability status for one target site in a delegation plan.
+ */
+export interface SiteTargetStatus {
+  problem?: Problem;
+  problem_code?: ProblemCode;
+  site_id: SiteId1;
+  site_label: SiteLabel1;
+  store_kind?: StoreKind;
+  supported?: Supported;
+  vault_dir?: VaultDir;
 }
 /**
  * Nested schema for a transform's non-secret execution environment.
@@ -1369,11 +2965,48 @@ export interface EnvironmentRecord {
   model_source?: ModelSource;
   model_variant?: ModelVariant;
   os?: Os;
-  provider_id?: ProviderId;
+  provider_id?: ProviderId1;
   python_version?: PythonVersion;
   sandbox_mechanism?: SandboxMechanism;
   sandbox_reason?: SandboxReason;
   tier?: EnvironmentTier;
+}
+/**
+ * Grouped operational failure signature and tail-latency outlier row.
+ */
+export interface FailureHotspotRow {
+  affected_seats?: AffectedSeats;
+  capability_name?: CapabilityName1;
+  error_code: ErrorCode;
+  first_seen_at?: FirstSeenAt;
+  last_seen_at?: LastSeenAt;
+  latency_p99_ms?: LatencyP99Ms;
+  model_id?: ModelId1;
+  occurrences?: Occurrences;
+  operation_name?: OperationName;
+  org_unit?: OrgUnit1;
+  provider_id?: ProviderId2;
+  sample_session_id?: SampleSessionId;
+}
+/**
+ * Per-seat fleet version, rollout ring, policy alignment, and host health row.
+ */
+export interface FleetClientRow {
+  client_version: ClientVersion;
+  clio_core_posture?: ClioCorePosture;
+  host_arch?: HostArch;
+  last_seen_at?: LastSeenAt1;
+  org_unit?: OrgUnit2;
+  os_type: OsType;
+  policy_drift?: PolicyDrift;
+  policy_profile_id?: PolicyProfileId;
+  policy_version?: PolicyVersion;
+  provenance_queue_posture?: ProvenanceQueuePosture;
+  rollout_ring?: RolloutRing;
+  sandbox_posture?: SandboxPosture;
+  seat_id: SeatId;
+  spool_queued_bytes?: SpoolQueuedBytes;
+  turns_in_window?: TurnsInWindow;
 }
 /**
  * Persistent paths on one host; empty overrides inherit the root's subfolders.
@@ -1409,7 +3042,7 @@ export interface KnowledgeGraphSnapshot {
   relationships_truncated?: RelationshipsTruncated;
   revision: Revision3;
   source_id: SourceId;
-  state?: State;
+  state?: State2;
   total: Total;
   truncated?: Truncated;
   warnings?: Warnings;
@@ -1419,7 +3052,7 @@ export interface KnowledgeGraphSnapshot {
  */
 export interface KnowledgeLink {
   candidates?: Candidates;
-  kind?: Kind5;
+  kind?: Kind11;
   selector?: Selector;
   source: Source2;
   status?: Status;
@@ -1433,8 +3066,8 @@ export interface KnowledgeNote {
   blocks?: Blocks;
   excerpt?: Excerpt;
   headings?: Headings;
-  kind?: Kind6;
-  path: Path3;
+  kind?: Kind12;
+  path: Path4;
   revision: Revision2;
   tags?: Tags;
   title: Title1;
@@ -1450,7 +3083,7 @@ export interface KnowledgeSnapshot {
   relationships_truncated?: RelationshipsTruncated1;
   revision: Revision4;
   source_id: SourceId1;
-  state?: State1;
+  state?: State3;
   total: Total1;
   truncated?: Truncated1;
   warnings?: Warnings1;
@@ -1461,7 +3094,7 @@ export interface KnowledgeSnapshot {
 export interface TextMessageBlock {
   agent_id?: AgentId;
   channel?: Channel;
-  id: Id1;
+  id: Id5;
   sequence?: Sequence;
   stream_source?: StreamSource;
   streaming?: Streaming;
@@ -1477,7 +3110,7 @@ export interface ReasoningMessageBlock {
   completed_at?: CompletedAt;
   default_collapsed?: DefaultCollapsed;
   duration_ms?: DurationMs;
-  id: Id2;
+  id: Id6;
   provider_source?: ProviderSource;
   sequence?: Sequence1;
   source?: Source3;
@@ -1493,7 +3126,7 @@ export interface ReasoningMessageBlock {
 export interface ToolMessageBlock {
   agent_id?: AgentId2;
   channel?: Channel2;
-  id: Id3;
+  id: Id7;
   sequence?: Sequence2;
   stream_source?: StreamSource2;
   thought?: Thought;
@@ -1506,8 +3139,8 @@ export interface ToolMessageBlock {
 export interface PlanMessageBlock {
   agent_id?: AgentId3;
   channel?: Channel3;
-  detail?: Detail1;
-  id: Id4;
+  detail?: Detail3;
+  id: Id8;
   sequence?: Sequence3;
   stream_source?: StreamSource3;
   title: Title2;
@@ -1519,7 +3152,7 @@ export interface PlanMessageBlock {
 export interface TaskMessageBlock {
   agent_id?: AgentId4;
   channel?: Channel4;
-  id: Id5;
+  id: Id9;
   sequence?: Sequence4;
   stream_source?: StreamSource4;
   task_id: TaskId;
@@ -1531,7 +3164,7 @@ export interface TaskMessageBlock {
 export interface SubagentMessageBlock {
   agent_id?: AgentId5;
   channel?: Channel5;
-  id: Id6;
+  id: Id10;
   sequence?: Sequence5;
   stream_source?: StreamSource5;
   subagent_id: SubagentId;
@@ -1544,7 +3177,7 @@ export interface ArtifactMessageBlock {
   agent_id?: AgentId6;
   artifact_id: ArtifactId1;
   channel?: Channel6;
-  id: Id7;
+  id: Id11;
   sequence?: Sequence6;
   stream_source?: StreamSource6;
   type: Type6;
@@ -1556,8 +3189,8 @@ export interface ActionCardMessageBlock {
   actions: Actions;
   agent_id?: AgentId7;
   channel?: Channel7;
-  detail?: Detail2;
-  id: Id9;
+  detail?: Detail4;
+  id: Id13;
   sequence?: Sequence7;
   severity?: Severity;
   source?: Source4;
@@ -1571,17 +3204,17 @@ export interface ActionCardMessageBlock {
  */
 export interface ActionCardAction {
   behavior: ActionCardBehavior;
-  enabled?: Enabled;
-  id: Id8;
-  label: Label2;
+  enabled?: Enabled1;
+  id: Id12;
+  label: Label3;
 }
 /**
  * Registered action-card behavior with forward-compatible parameters.
  */
 export interface ActionCardBehavior {
   handle_id?: HandleId;
-  kind: Kind7;
-  reason?: Reason;
+  kind: Kind13;
+  reason?: Reason2;
   [k: string]: unknown | undefined;
 }
 /**
@@ -1590,7 +3223,7 @@ export interface ActionCardBehavior {
 export interface A2UIMessageBlock {
   agent_id?: AgentId8;
   channel?: Channel8;
-  id: Id10;
+  id: Id14;
   sequence?: Sequence8;
   stream_source?: StreamSource8;
   surface_id: SurfaceId2;
@@ -1602,8 +3235,8 @@ export interface A2UIMessageBlock {
 export interface CitationMessageBlock {
   agent_id?: AgentId9;
   channel?: Channel9;
-  id: Id11;
-  label: Label3;
+  id: Id15;
+  label: Label4;
   sequence?: Sequence9;
   stream_source?: StreamSource9;
   type: Type9;
@@ -1615,8 +3248,8 @@ export interface CitationMessageBlock {
 export interface DiffMessageBlock {
   agent_id?: AgentId10;
   channel?: Channel10;
-  id: Id12;
-  path: Path4;
+  id: Id16;
+  path: Path5;
   sequence?: Sequence10;
   stream_source?: StreamSource10;
   type: Type10;
@@ -1629,7 +3262,7 @@ export interface ErrorMessageBlock {
   agent_id?: AgentId11;
   channel?: Channel11;
   code: Code2;
-  id: Id13;
+  id: Id17;
   message: Message2;
   recoverable: Recoverable;
   sequence?: Sequence11;
@@ -1642,9 +3275,9 @@ export interface ErrorMessageBlock {
 export interface RoutingMessageBlock {
   agent_id?: AgentId12;
   channel?: Channel12;
-  detail?: Detail3;
-  id: Id14;
-  label: Label4;
+  detail?: Detail5;
+  id: Id18;
+  label: Label5;
   sequence?: Sequence12;
   stream_source?: StreamSource12;
   type: Type12;
@@ -1666,7 +3299,7 @@ export interface InjectionMessageBlock {
   call_id?: CallId1;
   channel?: Channel13;
   compaction_id?: CompactionId;
-  id: Id15;
+  id: Id19;
   metadata?: InjectionMetadata | null;
   sequence?: Sequence13;
   source: Source5;
@@ -1697,7 +3330,7 @@ export interface NoticeMessageBlock {
   channel?: Channel14;
   code?: Code3;
   compaction_id?: CompactionId1;
-  id: Id16;
+  id: Id20;
   metadata?: NoticeMetadata | null;
   sequence?: Sequence14;
   source: Source6;
@@ -1720,9 +3353,9 @@ export interface ResourceMessageBlock {
   agent_id?: AgentId15;
   channel?: Channel15;
   delivery?: ResourceDelivery | null;
-  id: Id17;
+  id: Id21;
   media_type: MediaType;
-  name: Name5;
+  name: Name6;
   resource_id: ResourceId;
   resource_revision: ResourceRevision;
   sequence?: Sequence15;
@@ -1735,7 +3368,7 @@ export interface ResourceMessageBlock {
  */
 export interface ResourceDelivery {
   evidence_source?: EvidenceSource;
-  reason?: Reason1;
+  reason?: Reason3;
   representation: Representation;
 }
 /**
@@ -1745,8 +3378,8 @@ export interface ResourceDelivery {
 export interface ContextReferenceMessageBlock {
   agent_id?: AgentId16;
   channel?: Channel16;
-  id: Id18;
-  label: Label5;
+  id: Id22;
+  label: Label6;
   media_type: MediaType1;
   navigation?: Navigation;
   ref_id: RefId;
@@ -1934,7 +3567,7 @@ export interface PricingValue {
  * One side (input or output) of a price, per 1M tokens.
  */
 export interface Price {
-  kind: Kind8;
+  kind: Kind14;
   per_1m: Per1M;
 }
 /**
@@ -1961,6 +3594,182 @@ export interface ReleaseDateValue {
   precision: Precision1;
 }
 /**
+ * Per-provider, per-model, and optional per-cohort token, spend, and latency row.
+ */
+export interface ModelUsageRow {
+  cache_creation_tokens?: CacheCreationTokens;
+  cache_hit_ratio?: CacheHitRatio;
+  cache_read_tokens?: CacheReadTokens;
+  error_count?: ErrorCount;
+  estimated_cost_usd?: EstimatedCostUsd;
+  input_tokens?: InputTokens;
+  latency_p50_ms?: LatencyP50Ms;
+  latency_p95_ms?: LatencyP95Ms;
+  model_id: ModelId2;
+  org_unit?: OrgUnit3;
+  output_tokens?: OutputTokens;
+  provider_id: ProviderId3;
+  reasoning_tokens?: ReasoningTokens;
+  request_count?: RequestCount;
+}
+/**
+ * Pending user approval prompt requesting confirmation for a DelegationPlan.
+ */
+export interface PendingDelegationPrompt {
+  created_at: CreatedAt2;
+  plan: DelegationPlan;
+  request_id: RequestId;
+  run_label?: RunLabel;
+  session_id?: SessionId1;
+}
+/**
+ * Verified policy envelope normalized from OS MDM, system file, Hub enrollment, or export.
+ */
+export interface PolicyEnvelope {
+  defaults?: Defaults;
+  enrollment_url?: EnrollmentUrl;
+  issued_at?: IssuedAt;
+  lock_reasons?: LockReasons;
+  locked?: Locked1;
+  profile: PolicyProfile;
+  schema_id?: SchemaId1;
+  sha256?: Sha2562;
+  signature?: Signature;
+  source?: Source7;
+}
+/**
+ * Compiled dot-path config keys set as org-recommended defaults.
+ */
+export interface Defaults {
+  [k: string]: unknown | undefined;
+}
+/**
+ * Optional per-key human-readable reasons shown when a setting is locked.
+ */
+export interface LockReasons {
+  [k: string]: string | undefined;
+}
+/**
+ * Compiled dot-path config keys unconditionally locked by this policy.
+ */
+export interface Locked1 {
+  [k: string]: unknown | undefined;
+}
+/**
+ * Declarative organizational policy profile (clio.policy_profile.v1).
+ */
+export interface PolicyProfile {
+  academic?: AcademicDisclosurePolicy;
+  contact_email?: ContactEmail;
+  description?: Description3;
+  models?: ModelGovernancePolicy;
+  name: Name7;
+  organization?: Organization;
+  profile_id: ProfileId;
+  provenance?: ProvenancePolicy;
+  reason?: Reason4;
+  rollout?: RolloutPolicy;
+  schema_id?: SchemaId;
+  security?: SecurityGovernancePolicy;
+  telemetry?: TelemetryPolicy;
+  version: Version5;
+  workspace?: WorkspaceGovernancePolicy;
+}
+/**
+ * Academic attribution and provenance disclosure settings.
+ */
+export interface AcademicDisclosurePolicy {
+  disclosure_footer?: DisclosureFooter;
+}
+/**
+ * Approved model provider and per-classification model rules.
+ */
+export interface ModelGovernancePolicy {
+  allowed_providers?: AllowedProviders;
+  by_classification?: ByClassification;
+  require_approved_providers?: RequireApprovedProviders;
+}
+/**
+ * Optional per-data-classification subset of approved model provider IDs.
+ */
+export interface ByClassification {
+  [k: string]: string[] | undefined;
+}
+/**
+ * Plane A scientific and execution provenance policy.
+ */
+export interface ProvenancePolicy {
+  agentic?: AgenticProvenancePolicy;
+  artifacts?: ArtifactProvenancePolicy;
+}
+/**
+ * Gradual rollout ring configuration for institutional deployments.
+ */
+export interface RolloutPolicy {
+  canary_percent?: CanaryPercent;
+  cohort_overrides?: CohortOverrides;
+  pilot_percent?: PilotPercent;
+  ring_required?: RingRequired;
+}
+/**
+ * Explicit cohort-to-ring assignments overriding hash bucketing.
+ */
+export interface CohortOverrides {
+  [k: string]: 'canary' | 'pilot' | 'general' | undefined;
+}
+/**
+ * OS sandbox, hook, and secret-storage enforcement rules.
+ */
+export interface SecurityGovernancePolicy {
+  hooks_managed_only?: HooksManagedOnly;
+  sandbox_required?: SandboxRequired;
+  secret_storage?: SecretStoragePolicy;
+}
+/**
+ * Managed policy constraints governing how CLIO stores user secrets.
+ */
+export interface SecretStoragePolicy {
+  allow_env_credential_seeding?: AllowEnvCredentialSeeding;
+  allow_remote_grant_forwarding?: AllowRemoteGrantForwarding;
+  forbid_plaintext_file_fallback?: ForbidPlaintextFileFallback;
+  max_remote_grant_ttl_s?: MaxRemoteGrantTtlS;
+  mode?: Mode2;
+  require_revoke_on_signout?: RequireRevokeOnSignout;
+}
+/**
+ * Plane B operational and capability telemetry policy (top-level telemetry.*).
+ *
+ * Content (prompts, results, paths, arguments, files) can never enter telemetry:
+ * ``max_tier`` is restricted by schema construction to ``off`` or ``metadata``.
+ */
+export interface TelemetryPolicy {
+  allow_external_collectors?: AllowExternalCollectors;
+  collector_url?: CollectorUrl;
+  domain_metrics?: DomainMetrics;
+  enabled?: Enabled2;
+  identity_mode?: IdentityMode;
+  max_tier?: MaxTier;
+  org_unit?: OrgUnit4;
+  product_metrics?: ProductMetrics;
+  signals?: Signals;
+  spool?: TelemetrySpoolPolicy;
+}
+/**
+ * Bounded local write-ahead disk spool limits for unsent OTLP batches.
+ */
+export interface TelemetrySpoolPolicy {
+  max_age_days?: MaxAgeDays;
+  max_mb?: MaxMb;
+}
+/**
+ * Workspace data classification requirements.
+ */
+export interface WorkspaceGovernancePolicy {
+  allowed_classifications?: AllowedClassifications;
+  default_classification?: DefaultClassification;
+  require_data_classification?: RequireDataClassification;
+}
+/**
  * One used or generated provenance edge with its own evidence.
  */
 export interface ProvEdge {
@@ -1971,16 +3780,148 @@ export interface ProvEdge {
   evidence: EdgeEvidence;
   external_ref?: ExternalRef;
   fence_proven?: FenceProven;
-  name?: Name6;
+  name?: Name8;
   net_at?: NetAt;
   net_domain?: NetDomain;
   net_mechanism?: NetMechanism;
   net_resolved_ip?: NetResolvedIp;
   note?: Note;
-  path?: Path5;
+  path?: Path6;
   role: EdgeRole;
-  sha256?: Sha2562;
-  version?: Version5;
+  sha256?: Sha2563;
+  version?: Version6;
+}
+/**
+ * Truthful outcome of taking back (recalling) a site delegation.
+ */
+export interface RecallResult {
+  copied_still_valid?: CopiedStillValid;
+  delegation_id: DelegationId;
+  detail?: Detail6;
+  entries_released?: EntriesReleased;
+  manage_urls?: ManageUrls;
+  minted_deleted?: MintedDeleted;
+  sessions_revoked?: SessionsRevoked;
+  site_id: SiteId2;
+  site_reached: SiteReached;
+}
+/**
+ * Provider ID to account management URL for manual token rotation.
+ */
+export interface ManageUrls {
+  [k: string]: string | undefined;
+}
+/**
+ * Summary returned by a site vault after applying a received bundle.
+ */
+export interface ReceiveReport {
+  delegation_id: DelegationId1;
+  entries?: Entries;
+  site_vault: VaultIdentity;
+  swept_count?: SweptCount;
+}
+/**
+ * Result of a sign-out attempt covering upstream revocation and local purge.
+ */
+export interface RevocationOutcome {
+  detail?: Detail7;
+  local_purged?: LocalPurged;
+  manage_url?: ManageUrl;
+  provider: Provider7;
+  status: Status2;
+  tokens_revoked?: TokensRevoked;
+}
+/**
+ * Current runtime posture of the host secret store.
+ */
+export interface SecretStorePosture {
+  active_backend: ActiveBackend;
+  home_scope?: HomeScope;
+  host_reason?: HostReason;
+  locked?: Locked2;
+  policy_locked?: PolicyLocked1;
+  policy_mode?: PolicyMode;
+  store_label: StoreLabel1;
+}
+/**
+ * Outcome of signing out a provider credential across home and delegated sites.
+ */
+export interface SignOutResult {
+  credential_id: CredentialId2;
+  pending_recall_sites?: PendingRecallSites;
+  provider: Provider8;
+  recalled_sites?: RecalledSites;
+  revocation: RevocationOutcome;
+}
+/**
+ * Local provenance store rotation, Flowcept WAL spool, and OTLP spool status.
+ */
+export interface TelemetryStorageStatus {
+  agentic_store?: AgenticStore;
+  artifacts_provider?: ArtifactsProvider;
+  flowcept_confirmation_status?: FlowceptConfirmationStatus;
+  flowcept_spool_bytes?: FlowceptSpoolBytes;
+  flowcept_spool_max_mb?: FlowceptSpoolMaxMb;
+  flowcept_spool_segments?: FlowceptSpoolSegments;
+  free_disk_mb?: FreeDiskMb;
+  native_active_bytes?: NativeActiveBytes;
+  native_max_total_mb?: NativeMaxTotalMb;
+  native_retention_days?: NativeRetentionDays;
+  native_rotated_bytes?: NativeRotatedBytes;
+  native_rotated_segments?: NativeRotatedSegments;
+  otel_enabled?: OtelEnabled;
+  otel_spool_failed_batches?: OtelSpoolFailedBatches;
+  otel_spool_max_age_days?: OtelSpoolMaxAgeDays;
+  otel_spool_max_mb?: OtelSpoolMaxMb;
+  otel_spool_queued_bytes?: OtelSpoolQueuedBytes;
+}
+/**
+ * Headline operational KPI rollup shared by This CLIO and Organization scopes.
+ */
+export interface TelemetrySummary {
+  active_seats?: ActiveSeats1;
+  active_sessions?: ActiveSessions;
+  cache_creation_tokens?: CacheCreationTokens1;
+  cache_hit_ratio?: CacheHitRatio1;
+  cache_read_tokens?: CacheReadTokens1;
+  cancelled_turns?: CancelledTurns;
+  degraded_hosts?: DegradedHosts;
+  estimated_cost_usd?: EstimatedCostUsd1;
+  failed_turns?: FailedTurns;
+  host_posture?: HostPosture;
+  input_tokens?: InputTokens1;
+  llm_latency_p50_ms?: LlmLatencyP50Ms;
+  llm_latency_p95_ms?: LlmLatencyP95Ms;
+  output_tokens?: OutputTokens1;
+  reasoning_tokens?: ReasoningTokens1;
+  scope: Scope1;
+  success_rate?: SuccessRate1;
+  successful_turns?: SuccessfulTurns;
+  total_tokens?: TotalTokens;
+  total_turns?: TotalTurns;
+  turn_latency_p50_ms?: TurnLatencyP50Ms;
+  turn_latency_p95_ms?: TurnLatencyP95Ms;
+  window_end: WindowEnd;
+  window_start: WindowStart;
+}
+/**
+ * One time-bucketed operational metrics point for trend charts.
+ */
+export interface TelemetryTimeseriesPoint {
+  active_seats?: ActiveSeats2;
+  bucket_end: BucketEnd;
+  bucket_start: BucketStart;
+  cache_read_tokens?: CacheReadTokens2;
+  error_count?: ErrorCount1;
+  estimated_cost_usd?: EstimatedCostUsd2;
+  failed_turns?: FailedTurns1;
+  input_tokens?: InputTokens2;
+  output_tokens?: OutputTokens2;
+  rate_limit_errors?: RateLimitErrors;
+  reasoning_tokens?: ReasoningTokens2;
+  turn_latency_p50_ms?: TurnLatencyP50Ms1;
+  turn_latency_p95_ms?: TurnLatencyP95Ms1;
+  turns?: Turns;
 }
 /**
  * One coarse transform keyed by the observer call id.
@@ -1991,7 +3932,7 @@ export interface TransformRecord {
   annotation?: Annotation1;
   call_id: CallId2;
   candidates?: Candidates1;
-  ended_at?: EndedAt;
+  ended_at?: EndedAt1;
   environment?: EnvironmentRecord;
   event_id?: EventId;
   generated?: Generated;
@@ -2000,10 +3941,60 @@ export interface TransformRecord {
   notes?: Notes2;
   replay?: ReplayContract;
   replay_reason?: ReplayReason;
-  session_id?: SessionId1;
+  session_id?: SessionId2;
   started_at?: StartedAt1;
   status?: TransformStatus;
   turn_id?: TurnId;
   used?: Used;
   workspace_id?: WorkspaceId3;
+}
+/**
+ * Non-secret structured error payload returned when a vault operation cannot proceed.
+ */
+export interface VaultErrorPayload {
+  account?: Account3;
+  accounts?: Accounts;
+  code: Code4;
+  home_vaults?: HomeVaults;
+  manage_url?: ManageUrl1;
+  message: Message3;
+  provider: Provider9;
+  resource?: Resource1;
+}
+/**
+ * Side-by-side comparison of Plane A provenance vs Plane B telemetry wire payloads.
+ */
+export interface WirePreviewComparison {
+  dropped_fields?: DroppedFields;
+  effective_provenance_tier?: EffectiveProvenanceTier;
+  effective_telemetry_tier?: EffectiveTelemetryTier;
+  event_type: EventType;
+  metadata_payload?: MetadataPayload;
+  provenance_record?: ProvenanceRecord;
+  redacted_payload?: RedactedPayload;
+  redaction_rule_counts?: RedactionRuleCounts;
+}
+/**
+ * Constructive metadata-tier OTLP payload containing only allow-listed operational scalars and zero free-text content.
+ */
+export interface MetadataPayload {
+  [k: string]: unknown | undefined;
+}
+/**
+ * Plane A provenance representation of the event.
+ */
+export interface ProvenanceRecord {
+  [k: string]: unknown | undefined;
+}
+/**
+ * Redactor v2 sanitized payload for redacted provenance or opt-in case bundles.
+ */
+export interface RedactedPayload {
+  [k: string]: unknown | undefined;
+}
+/**
+ * Per-rule replacement counts emitted by Redactor v2.
+ */
+export interface RedactionRuleCounts {
+  [k: string]: number | undefined;
 }

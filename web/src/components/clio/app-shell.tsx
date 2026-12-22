@@ -203,6 +203,7 @@ export function ClioAppShell({
   const workbenchSlotBounds = useWorkbenchSlotBounds(workbenchSlot);
   // An App tab shown on a phone docks between the conversation's header and composer.
   const appTabShown = useWorkbenchAppTabs((state) => state.shown);
+  const wideAppTabShown = useWorkbenchAppTabs((state) => state.wideShown);
   // With an App tab open the closed sheet stays mounted and hidden, so it opens
   // straight back to its box over the docked App.
   const keepSheetMounted = useWorkbenchAppTabs((state) => state.open);
@@ -286,13 +287,13 @@ export function ClioAppShell({
 
   // An app view opens at half the window until the person sizes the canvas themselves.
   useEffect(() => {
-    if (!desktopWorkbench || !workbenchOpen || !appTabShown) return;
+    if (!desktopWorkbench || !workbenchOpen || !wideAppTabShown) return;
     const personSized = Boolean(window.localStorage.getItem(WORKBENCH_SHARE_KEY));
     const share = appTabShare(workbenchShareRef.current, currentWindowWidth(), personSized);
     if (share === workbenchShareRef.current) return;
     workbenchShareRef.current = share;
     applyWorkbenchShare();
-  }, [appTabShown, applyWorkbenchShare, desktopWorkbench, workbenchOpen]);
+  }, [applyWorkbenchShare, desktopWorkbench, wideAppTabShown, workbenchOpen]);
 
   // Under the split breakpoint the canvas is a sheet over the conversation, so
   // the floating conversation rail hides under it: one sheet at a time.
@@ -565,7 +566,7 @@ export function ClioAppShell({
             // width and closes from its own tab row. The sheet is the canvas's box: the
             // keeper over it draws the canvas and takes its input, so the sheet itself is
             // see-through.
-            className="w-screen bg-transparent p-0 pointer-events-none shadow-[-14px_0_30px_color-mix(in_srgb,var(--shadow-color)_60%,transparent)] data-[side=right]:w-screen md:w-[86vw] md:data-[side=right]:w-[86vw] data-[side=right]:sm:max-w-none dark:shadow-[-14px_0_30px_color-mix(in_srgb,var(--shadow-color)_75%,transparent)] [&>[data-slot=sheet-close]]:right-12 [body[data-canvas-maximized]_&]:inset-0 [body[data-canvas-maximized]_&]:w-screen [body[data-canvas-maximized]_&]:max-w-none [body[data-canvas-maximized]_&]:border-0 sm:[body[data-canvas-maximized]_&]:max-w-none data-[state=closed]:invisible"
+            className="w-screen bg-transparent p-0 pointer-events-none shadow-[-14px_0_30px_color-mix(in_srgb,var(--shadow-color)_60%,transparent)] data-[side=right]:w-screen md:w-[86vw] md:data-[side=right]:w-[86vw] data-[side=right]:sm:max-w-none dark:shadow-[-14px_0_30px_color-mix(in_srgb,var(--shadow-color)_75%,transparent)] [&>[data-slot=sheet-close]]:right-12 [body[data-canvas-maximized]_&]:inset-x-0 [body[data-canvas-maximized]_&]:top-[var(--app-banner-offset,0px)] [body[data-canvas-maximized]_&]:bottom-0 [body[data-canvas-maximized]_&]:w-screen [body[data-canvas-maximized]_&]:max-w-none [body[data-canvas-maximized]_&]:border-0 sm:[body[data-canvas-maximized]_&]:max-w-none data-[state=closed]:invisible"
             // Land on the canvas rather than on whichever icon button comes first (which
             // would also pop its tooltip); the keeper is placed over the sheet a frame on.
             onOpenAutoFocus={(event) => {

@@ -1,5 +1,6 @@
 import type { ComponentType, SVGProps } from 'react';
 import {
+  ActivityIcon,
   BellRingIcon,
   BotIcon,
   BoxesIcon,
@@ -15,6 +16,7 @@ import {
   HardDriveIcon,
   HeartPulseIcon,
   HistoryIcon,
+  KeyRoundIcon,
   PackageIcon,
   LifeBuoyIcon,
   LayoutDashboardIcon,
@@ -30,7 +32,6 @@ import {
 } from 'lucide-react';
 import { AdjustIcon, InfoIcon, SettingsIcon } from '@/lib/icon-vocabulary';
 import { vocab } from '@/lib/brand-vocabulary';
-import { brand } from '@brand';
 import { t } from '@lingui/core/macro';
 
 /** Shared names and search terms for application navigation. */
@@ -45,7 +46,6 @@ export interface ApplicationDestination {
 }
 
 const { agent } = vocab;
-const { name: brandName } = brand;
 
 const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
   {
@@ -78,10 +78,19 @@ const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
   },
   {
     id: 'school',
-    label: t`${brandName} School`,
+    // Populated dynamically by settingsDestinations() from the resolved product/agent name.
+    label: '',
     icon: GraduationCapIcon,
     group: 'App',
     keywords: 'school tutorials walkthrough tour onboarding learn practice',
+  },
+  {
+    id: 'hub-admin',
+    label: t`Organization Hub`,
+    icon: ServerIcon,
+    group: 'App',
+    keywords:
+      'hub admin organization policy wizard enrollment telemetry deployment pack support bundles',
   },
   {
     id: 'about',
@@ -202,6 +211,13 @@ const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
     keywords: 'approvals requests access rules policy',
   },
   {
+    id: 'security',
+    label: t`Security`,
+    icon: KeyRoundIcon,
+    group: 'Agent',
+    keywords: 'security credentials tokens vault passphrase keyring policy storage',
+  },
+  {
     id: 'prompts',
     label: t`Prompts and commands`,
     icon: ScrollTextIcon,
@@ -255,23 +271,33 @@ const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
   },
 ];
 /** Settings and global search use the same host-specific destinations. */
-export function settingsDestinations(desktop: boolean): ApplicationDestination[] {
-  return desktop
-    ? SETTINGS_DESTINATIONS.map((item) =>
-        item.id === 'general'
-          ? {
-              ...item,
-              // i18n-ignore: search keywords, kept in English like every other destination's keywords
-              keywords: `${item.keywords} app updates beta release channel`,
-            }
-          : item,
-      )
-    : SETTINGS_DESTINATIONS;
+export function settingsDestinations(
+  desktop: boolean,
+  isHub = false,
+  brandName = vocab.agent,
+): ApplicationDestination[] {
+  const visible = isHub
+    ? SETTINGS_DESTINATIONS
+    : SETTINGS_DESTINATIONS.filter((item) => item.id !== 'hub-admin');
+  return visible.map((item) => {
+    if (item.id === 'school') {
+      return { ...item, label: t`${brandName} School` };
+    }
+    if (desktop && item.id === 'general') {
+      return {
+        ...item,
+        // i18n-ignore: search keywords, kept in English like every other destination's keywords
+        keywords: `${item.keywords} app updates beta release channel`,
+      };
+    }
+    return item;
+  });
 }
 
 export type InfrastructureSection =
   | 'overview'
   | 'agent'
+  | 'telemetry'
   | 'tools'
   | 'services'
   | 'models'
@@ -290,6 +316,12 @@ export const INFRASTRUCTURE_SECTIONS = [
     label: t`${agent} hosts`,
     icon: BotIcon,
     description: t`Confirm that ${agent} itself and the components it depends on are ready.`,
+  },
+  {
+    id: 'telemetry',
+    label: t`Telemetry`,
+    icon: ActivityIcon,
+    description: t`See whether telemetry is on, where it goes, who configured it, and recent send status.`,
   },
   {
     id: 'services',

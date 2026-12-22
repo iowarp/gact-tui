@@ -5,15 +5,15 @@ import {
   BriefcaseIcon,
   ChevronDownIcon,
   ChevronRightIcon,
-  ExternalLinkIcon,
   Loader2Icon,
   ServerIcon,
 } from 'lucide-react';
-import { ManageIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+import { RefreshIcon } from '@/lib/icon-vocabulary';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { ComputeJobDetail, ComputeJobRow } from '@/components/clio/compute-job-components';
 import {
   COMPUTE_SURFACE,
@@ -21,6 +21,7 @@ import {
   sendComputeAction,
   type ComputeEndpoint,
 } from '@/components/clio/machines/machine-compute-surface';
+import { NamedTooltip } from '@/components/clio/primitives/icon-button';
 import { StatusIndicator, type StatusTone } from '@/components/clio/primitives/status-indicator';
 import {
   computeJobKey,
@@ -40,6 +41,18 @@ import { cn } from '@/lib/utils';
 import { useConnectionSettings } from '@/providers/connection-provider';
 
 type ComputeTab = 'jobs' | 'sites';
+
+const SITE_MUTATION_ACTIONS = new Set([
+  'compute_save_endpoint',
+  'compute_save_site',
+  'compute_add_site',
+  'compute_add_from_catalog',
+  'compute_confirm_remove',
+  'compute_remove_site',
+  'compute_undo',
+  'compute_switch_adapter',
+  'compute_set_value',
+]);
 
 function siteEndpointStatus(
   endpoint: ComputeEndpoint | undefined,
@@ -198,7 +211,6 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
   const [selectedSite, setSelectedSite] = useState<string>(() => params.get('site') ?? 'all');
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [recentExpanded, setRecentExpanded] = useState(true);
-  const [manageOpen, setManageOpen] = useState(() => params.get('manage') === '1');
   const [connectingSites, setConnectingSites] = useState<ReadonlySet<string>>(new Set());
   const handledConnectRef = useRef<string | null>(null);
 
@@ -229,9 +241,34 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
     return map;
   }, [computeSurface]);
 
-  // If Relay opened an interactive sign-in dialog on its surface, show site setup so the user sees it.
-  const siteSetupVisible = manageOpen || Boolean(computeSurface?.signInDialogOpen);
+  // Keep the outer Connected sites list in sync when the embedded Relay page saves, edits, or removes a site.
+  const liveEndpointsSignature = useMemo(() => {
+    if (!computeSurface || pageState?.stored || pageState?.status !== 'ready') return null;
+    return computeSurface.endpoints
+      .map(
+        (endpoint) =>
+          `${endpoint.id}\u0000${endpoint.title}\u0000${endpoint.address ?? ''}\u0000${endpoint.protocol ?? ''}`,
+      )
+      .join('\u0001');
+  }, [computeSurface, pageState?.status, pageState?.stored]);
+  const previousEndpointsSignatureRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (liveEndpointsSignature === null) return;
+    const previous = previousEndpointsSignatureRef.current;
+    previousEndpointsSignatureRef.current = liveEndpointsSignature;
+    if (previous !== null && previous !== liveEndpointsSignature) {
+      void queryClient.invalidateQueries({ queryKey: ['compute-sites'] });
+    }
+  }, [liveEndpointsSignature, queryClient]);
 
+  const handleSitePageAction = useCallback(
+    (action: { name: string }) => {
+      if (SITE_MUTATION_ACTIONS.has(action.name)) {
+        void queryClient.invalidateQueries({ queryKey: ['compute-sites'] });
+      }
+    },
+    [queryClient],
+  );
   const connectSite = useCallback(
     async (site: Pick<ComputeSiteSummary, 'id' | 'name'>, endpoint: ComputeEndpoint) => {
       if (!page || !computeSurface || !endpoint.connect) return;
@@ -261,7 +298,6 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
     if (params.get('tab') === 'sites' || params.get('connect')) setTab('sites');
     const siteParam = params.get('site');
     if (siteParam) setSelectedSite(siteParam);
-    if (params.get('manage') === '1') setManageOpen(true);
   }
 
   const connectParam = params.get('connect')?.trim() ?? '';
@@ -522,6 +558,12 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
     </div>
   );
 
+  const selectedSiteName =
+    selectedSite === 'all'
+      ? undefined
+      : (sites.find((entry) => entry.id.toLowerCase() === selectedSite.toLowerCase())?.name ??
+        selectedSite);
+
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2.5 sm:px-6">
@@ -529,7 +571,10 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
           <Button
             aria-selected={tab === 'jobs'}
             className="cursor-pointer gap-1.5"
-            onClick={() => setTab('jobs')}
+            onClick={() => {
+              setTab('jobs');
+              setSelectedJobId(null);
+            }}
             role="tab"
             size="sm"
             type="button"
@@ -546,7 +591,10 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
           <Button
             aria-selected={tab === 'sites'}
             className="cursor-pointer gap-1.5"
-            onClick={() => setTab('sites')}
+            onClick={() => {
+              setTab('sites');
+              setSelectedJobId(null);
+            }}
             role="tab"
             size="sm"
             type="button"
@@ -562,199 +610,226 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
           </Button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {liveStreaming ? (
-            <span className="inline-flex items-center gap-1.5 text-caption text-muted-foreground">
-              <Loader2Icon aria-hidden="true" className="size-3.5 animate-spin" />
-              <span>{t`Checking live cluster status`}</span>
-            </span>
-          ) : null}
-          <Button
-            className="cursor-pointer gap-1"
-            onClick={refresh}
-            size="xs"
-            type="button"
-            variant="ghost"
-          >
-            <RefreshIcon aria-hidden="true" className="size-3.5" />
-            <span>{t`Refresh`}</span>
-          </Button>
-          <Button asChild className="cursor-pointer gap-1" size="xs" variant="ghost">
-            <Link to="/activity">
-              <span>{t`All live activity`}</span>
-              <ExternalLinkIcon aria-hidden="true" className="size-3" />
-            </Link>
-          </Button>
-        </div>
+        <TooltipProvider disableHoverableContent>
+          <div className="flex flex-wrap items-center gap-2">
+            {liveStreaming ? (
+              <span className="inline-flex items-center gap-1.5 text-caption text-muted-foreground">
+                <Loader2Icon aria-hidden="true" className="size-3.5 animate-spin" />
+                <span>{t`Checking live cluster status`}</span>
+              </span>
+            ) : null}
+            <NamedTooltip label={t`Refresh compute jobs and sites`}>
+              <Button
+                className="cursor-pointer gap-1"
+                onClick={refresh}
+                size="xs"
+                type="button"
+                variant="ghost"
+              >
+                <RefreshIcon aria-hidden="true" className="size-3.5" />
+                <span>{t`Refresh`}</span>
+              </Button>
+            </NamedTooltip>
+          </div>
+        </TooltipProvider>
       </div>
 
       {tab === 'jobs' ? (
-        <div
-          className={cn(
-            'grid min-h-0 flex-1 grid-cols-1 overflow-hidden',
-            selectedJob && 'lg:grid-cols-[minmax(0,1fr)_minmax(360px,480px)]',
-          )}
-        >
-          <div
-            className={cn(
-              'min-h-0 overflow-y-auto px-3 py-4 sm:px-6',
-              selectedJob && 'hidden lg:block lg:border-r',
-            )}
-          >
-            <div className="mx-auto flex max-w-3xl flex-col gap-5">
-              {sites.length > 0 ? (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <Button
-                    className="cursor-pointer"
-                    onClick={() => setSelectedSite('all')}
-                    size="xs"
-                    type="button"
-                    variant={selectedSite === 'all' ? 'secondary' : 'outline'}
-                  >
-                    {t`All sites`}
-                  </Button>
-                  {sites.map((site) => (
-                    <Button
-                      className="cursor-pointer"
-                      key={site.id}
-                      onClick={() => setSelectedSite(site.id)}
-                      size="xs"
-                      type="button"
-                      variant={selectedSite === site.id ? 'secondary' : 'outline'}
-                    >
-                      {site.name}
-                    </Button>
-                  ))}
-                </div>
-              ) : null}
-
-              {statusBanners.length > 0 ? (
-                <div className="flex flex-col gap-2">
-                  {statusBanners.map((banner) => (
-                    <div
-                      className="rounded-md border border-border bg-muted/40 px-3.5 py-2.5 text-caption text-muted-foreground"
-                      key={banner}
-                    >
-                      {banner}
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-
-              {activeOpGroups.length > 0 ||
-              (missingOpGroups.length === 0 && unreachableOpGroups.length === 0) ? (
-                <section aria-label={t`Running jobs`} className="flex flex-col gap-2">
-                  <h2 className="font-heading text-h3 font-semibold text-foreground">
-                    {t`Running and queued jobs`}
-                  </h2>
-                  {activeOpGroups.length === 0 ? (
-                    <div className="rounded-md border border-dashed px-4 py-6 text-center text-ui text-muted-foreground">
-                      {sites.length === 0
-                        ? t`No compute sites connected yet. Open the Sites tab to connect a cluster or local scheduler.`
-                        : t`No jobs are running or queued right now.`}
-                    </div>
-                  ) : (
-                    renderOperationGroups(activeOpGroups)
-                  )}
-                </section>
-              ) : null}
-
-              {missingOpGroups.length > 0 ? (
-                <section aria-label={t`Not found on site`} className="flex flex-col gap-2">
-                  <div className="flex items-center gap-2 px-1 py-1">
-                    <h2 className="font-heading text-h3 font-semibold text-foreground">
-                      {t`Not found on site`}
-                    </h2>
-                    <span className="rounded-full bg-muted px-2 py-0.5 text-caption text-muted-foreground tabular-nums">
-                      {missingOpGroups.length}
-                    </span>
-                  </div>
-                  {renderOperationGroups(missingOpGroups, { missingOnSite: true })}
-                </section>
-              ) : null}
-
-              {unreachableOpGroups.length > 0 ? (
-                <section
-                  aria-label={t`Not checked: site unreachable`}
-                  className="flex flex-col gap-2"
+        selectedJob ? (
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
+            <ComputeJobDetail
+              backLabel={
+                selectedSiteName
+                  ? t`Back to ${ph({ site: selectedSiteName })}`
+                  : t`Back to Compute`
+              }
+              displayLabel={jobLabels.get(computeJobKey(selectedJob))}
+              job={selectedJob}
+              onBack={() => setSelectedJobId(null)}
+              onShowAllJobs={
+                selectedSite !== 'all'
+                  ? () => {
+                      setSelectedSite('all');
+                      setSelectedJobId(null);
+                    }
+                  : undefined
+              }
+            />
+          </div>
+        ) : (
+          <div className="clio-scrollbar min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6">
+            <div className="mx-auto flex max-w-4xl flex-col gap-5">
+              {sites.length === 0 && jobs.length === 0 ? (
+                <div
+                  className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-card/40 px-6 py-10 text-center"
+                  data-slot="compute-jobs-no-sites"
                 >
-                  <div className="flex items-center gap-2 px-1 py-1">
+                  <ServerIcon aria-hidden="true" className="size-7 text-muted-foreground" />
+                  <div className="grid max-w-md gap-1">
                     <h2 className="font-heading text-h3 font-semibold text-foreground">
-                      {t`Not checked: site unreachable`}
+                      {t`No compute sites connected yet`}
                     </h2>
-                    <span className="rounded-full bg-muted px-2 py-0.5 text-caption text-muted-foreground tabular-nums">
-                      {unreachableOpGroups.length}
-                    </span>
+                    <p className="text-ui text-muted-foreground">
+                      {t`Connect a cluster, remote server, or local scheduler on Sites to run and monitor jobs here.`}
+                    </p>
                   </div>
-                  {renderOperationGroups(unreachableOpGroups)}
-                </section>
-              ) : null}
-
-              {recentOpGroups.length > 0 ? (
-                <section aria-label={t`Recent jobs`} className="flex flex-col gap-2">
-                  <button
-                    aria-expanded={recentExpanded}
-                    className="flex w-full cursor-pointer items-center gap-2 rounded-md px-1 py-1.5 text-left transition-colors hover:bg-hover"
-                    onClick={() => setRecentExpanded((open) => !open)}
+                  <Button
+                    className="cursor-pointer gap-1.5"
+                    onClick={() => setTab('sites')}
+                    size="sm"
                     type="button"
+                    variant="default"
                   >
-                    {recentExpanded ? (
-                      <ChevronDownIcon aria-hidden="true" className="size-4 text-muted-foreground" />
-                    ) : (
-                      <ChevronRightIcon aria-hidden="true" className="size-4 text-muted-foreground" />
-                    )}
-                    <span className="font-heading text-h3 font-semibold text-foreground">
-                      {t`Past jobs`}
-                    </span>
-                    <span className="rounded-full bg-muted px-2 py-0.5 text-caption text-muted-foreground tabular-nums">
-                      {recentOpGroups.length}
-                    </span>
-                  </button>
-                  {recentExpanded ? renderOperationGroups(recentOpGroups) : null}
-                </section>
-              ) : null}
+                    <ServerIcon aria-hidden="true" className="size-3.5" />
+                    <span>{t`Go to Sites`}</span>
+                  </Button>
+                </div>
+              ) : (
+                <>
+                  {sites.length > 0 ? (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Button
+                        className="cursor-pointer"
+                        onClick={() => setSelectedSite('all')}
+                        size="xs"
+                        type="button"
+                        variant={selectedSite === 'all' ? 'secondary' : 'outline'}
+                      >
+                        {t`All sites`}
+                      </Button>
+                      {sites.map((site) => (
+                        <Button
+                          className="cursor-pointer"
+                          key={site.id}
+                          onClick={() => setSelectedSite(site.id)}
+                          size="xs"
+                          type="button"
+                          variant={selectedSite === site.id ? 'secondary' : 'outline'}
+                        >
+                          {site.name}
+                        </Button>
+                      ))}
+                    </div>
+                  ) : null}
+
+                  {statusBanners.length > 0 ? (
+                    <div className="flex flex-col gap-2">
+                      {statusBanners.map((banner) => (
+                        <div
+                          className="rounded-md border border-border bg-muted/40 px-3.5 py-2.5 text-caption text-muted-foreground"
+                          key={banner}
+                        >
+                          {banner}
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+
+                  {activeOpGroups.length > 0 ||
+                  (missingOpGroups.length === 0 && unreachableOpGroups.length === 0) ? (
+                    <section aria-label={t`Running jobs`} className="flex flex-col gap-2">
+                      <h2 className="font-heading text-h3 font-semibold text-foreground">
+                        {t`Running and queued jobs`}
+                      </h2>
+                      {activeOpGroups.length === 0 ? (
+                        <div className="rounded-md border border-dashed px-4 py-6 text-center text-ui text-muted-foreground">
+                          {t`No jobs are running or queued right now.`}
+                        </div>
+                      ) : (
+                        renderOperationGroups(activeOpGroups)
+                      )}
+                    </section>
+                  ) : null}
+
+                  {missingOpGroups.length > 0 ? (
+                    <section aria-label={t`Not found on site`} className="flex flex-col gap-2">
+                      <div className="flex items-center gap-2 px-1 py-1">
+                        <h2 className="font-heading text-h3 font-semibold text-foreground">
+                          {t`Not found on site`}
+                        </h2>
+                        <span className="rounded-full bg-muted px-2 py-0.5 text-caption text-muted-foreground tabular-nums">
+                          {missingOpGroups.length}
+                        </span>
+                      </div>
+                      {renderOperationGroups(missingOpGroups, { missingOnSite: true })}
+                    </section>
+                  ) : null}
+
+                  {unreachableOpGroups.length > 0 ? (
+                    <section
+                      aria-label={t`Not checked: site unreachable`}
+                      className="flex flex-col gap-2"
+                    >
+                      <div className="flex items-center gap-2 px-1 py-1">
+                        <h2 className="font-heading text-h3 font-semibold text-foreground">
+                          {t`Not checked: site unreachable`}
+                        </h2>
+                        <span className="rounded-full bg-muted px-2 py-0.5 text-caption text-muted-foreground tabular-nums">
+                          {unreachableOpGroups.length}
+                        </span>
+                      </div>
+                      {renderOperationGroups(unreachableOpGroups)}
+                    </section>
+                  ) : null}
+
+                  {recentOpGroups.length > 0 ? (
+                    <section aria-label={t`Recent jobs`} className="flex flex-col gap-2">
+                      <button
+                        aria-expanded={recentExpanded}
+                        className="flex w-full cursor-pointer items-center gap-2 rounded-md px-1 py-1.5 text-left transition-colors hover:bg-hover"
+                        onClick={() => setRecentExpanded((open) => !open)}
+                        type="button"
+                      >
+                        {recentExpanded ? (
+                          <ChevronDownIcon
+                            aria-hidden="true"
+                            className="size-4 text-muted-foreground"
+                          />
+                        ) : (
+                          <ChevronRightIcon
+                            aria-hidden="true"
+                            className="size-4 text-muted-foreground"
+                          />
+                        )}
+                        <span className="font-heading text-h3 font-semibold text-foreground">
+                          {t`Past jobs`}
+                        </span>
+                        <span className="rounded-full bg-muted px-2 py-0.5 text-caption text-muted-foreground tabular-nums">
+                          {recentOpGroups.length}
+                        </span>
+                      </button>
+                      {recentExpanded ? renderOperationGroups(recentOpGroups) : null}
+                    </section>
+                  ) : null}
+                </>
+              )}
             </div>
           </div>
-
-          {selectedJob ? (
-            <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
-              <ComputeJobDetail
-                displayLabel={jobLabels.get(computeJobKey(selectedJob))}
-                job={selectedJob}
-                onClose={() => setSelectedJobId(null)}
-              />
-            </div>
-          ) : null}
+        )
+      ) : page ? (
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <PluginPageView
+            embedded
+            keepOpen
+            key={page.id}
+            onActionCompleted={handleSitePageAction}
+            page={page}
+          />
         </div>
       ) : (
-        <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6">
+        <div className="clio-scrollbar min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6">
           <div className="mx-auto flex max-w-4xl flex-col gap-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="font-heading text-h3 font-semibold text-foreground">
-                  {t`Connected sites`}
-                </h2>
-                <p className="text-caption text-muted-foreground">
-                  {t`Clusters and computers where you can run batch jobs and services.`}
-                </p>
-              </div>
-              {page ? (
-                <Button
-                  className="cursor-pointer gap-1.5"
-                  onClick={() => setManageOpen((open) => !open)}
-                  size="sm"
-                  type="button"
-                  variant={manageOpen ? 'secondary' : 'outline'}
-                >
-                  <ManageIcon aria-hidden="true" className="size-3.5" />
-                  <span>{manageOpen ? t`Hide site setup` : t`Add or edit sites`}</span>
-                </Button>
-              ) : null}
+            <div>
+              <h2 className="font-heading text-h3 font-semibold text-foreground">
+                {t`Connected sites`}
+              </h2>
+              <p className="text-caption text-muted-foreground">
+                {t`Clusters and computers where you can run batch jobs and services.`}
+              </p>
             </div>
-
             {sites.length === 0 ? (
               <div className="rounded-md border border-dashed px-4 py-6 text-center text-ui text-muted-foreground">
-                {t`No sites configured yet. Use Add or edit sites to connect a cluster or local computer.`}
+                {t`No sites configured yet.`}
               </div>
             ) : (
               <div className="grid gap-3">
@@ -781,12 +856,6 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
                 })}
               </div>
             )}
-
-            {page && siteSetupVisible ? (
-              <div className="min-h-[420px] overflow-hidden rounded-lg border">
-                <PluginPageView keepOpen key={page.id} page={page} />
-              </div>
-            ) : null}
           </div>
         </div>
       )}

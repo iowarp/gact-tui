@@ -17,6 +17,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ConnectedSourceAuth } from './connected-source-auth';
 import { sourceAccessNames, sourceSublineParts } from './connected-source-labels';
+import { CredentialLocationRow } from './credential-location-row';
 import { InfoTip } from './info-tip';
 import { useSourceFolderReference } from './use-source-folder-reference';
 import { useSourceFileReference } from './use-source-file-reference';
@@ -28,6 +29,7 @@ import { useSourceTrackingSession } from './use-source-tracking-session';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { RowConfirm } from './primitives/row-confirm';
 import { SourceProviderGlyph, SourceStatusLine } from './source-form-parts';
+import { SourceProviderLogo } from './source-provider-logo';
 import { accessDownload, accessLink, linkAccessRow, type SourceAccess } from './source-access';
 import { useSourceFrameFooter } from './use-source-frame-footer';
 import { SourceDetailAccess } from './source-detail-access';
@@ -152,7 +154,7 @@ function SourceManage({
   const ready =
     Boolean(source.local_path) &&
     ['ready', 'stale', 'transferring'].includes(source.materialization ?? '');
-  const canAccessSource = source.authenticated || Boolean(source.access_without_signin);
+  const canAccessSource = Boolean(source.authenticated || source.access_without_signin);
   const queryPrefix = ['connected-storage', connectionScope(settings), workspaceId];
   const browsingCopies =
     ready &&
@@ -512,10 +514,11 @@ function SourceManage({
   return (
     <div className="flex min-w-0 flex-col gap-[13px]">
       <div className="flex min-w-0 items-center gap-2.5">
-        <SourceProviderGlyph
-          provider={source.origin === 'desktop_upload' ? 'upload' : source.provider}
-          className="text-muted-foreground"
-        />
+        {source.origin === 'desktop_upload' ? (
+          <SourceProviderGlyph provider="upload" className="text-muted-foreground" />
+        ) : (
+          <SourceProviderLogo provider={source.provider} size="icon" />
+        )}
         <div className="min-w-0 flex-1 leading-[1.3]">
           {showName ? <h3 className="truncate text-ui font-medium">{source.label}</h3> : null}
           <p className="flex min-w-0 gap-2.5 truncate text-label whitespace-nowrap text-muted-foreground">
@@ -607,6 +610,13 @@ function SourceManage({
         <GlobusReceivingStorageControl hostLabel={hostLabel} />
       ) : null}
       <KeyValueGrid items={details} actionColumn aria-label={t`Source details`} />
+      {source.credential_location ? (
+        <CredentialLocationRow
+          authenticated={source.authenticated}
+          label={t`Credentials`}
+          location={source.credential_location}
+        />
+      ) : null}
       {confirmRemove ? (
         <RowConfirm
           question={

@@ -104,8 +104,8 @@ export function SurfaceFullScreenHost({
           tabIndex={-1}
           className={
             layout === 'media'
-              ? 'group fixed inset-0 h-dvh max-h-none w-screen max-w-none translate-x-0 grid-rows-[minmax(0,1fr)_auto] gap-0 overflow-hidden rounded-none bg-media-backdrop p-0 text-media-foreground ring-0 sm:max-w-none'
-              : 'grid h-[calc(100dvh-2rem)] w-[calc(100vw-1rem)] max-w-none grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden rounded-lg p-0 sm:max-w-none'
+              ? 'group fixed inset-x-0 top-[var(--app-banner-offset,0px)] bottom-0 h-[calc(100dvh-var(--app-banner-offset,0px))] max-h-none w-screen max-w-none translate-x-0 grid-rows-[minmax(0,1fr)_auto] gap-0 overflow-hidden rounded-none bg-media-backdrop p-0 text-media-foreground ring-0 sm:max-w-none'
+              : 'grid h-[calc(100dvh-var(--app-banner-offset,0px)-2rem)] w-[calc(100vw-1rem)] max-w-none grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden rounded-lg p-0 sm:max-w-none'
           }
           onCloseAutoFocus={(event) => {
             const reference = pendingReference.current;

@@ -410,8 +410,12 @@ function runSettled(
           (!turnLive || !splitWaitingQuestion(questionInteractionsForTool(interactions, tool.id)).waiting),
       ) &&
       // A task waiting on the person is not settled: its row stays where they read.
-      item.tasks.every(
-        (task) => !['queued', 'running', 'waiting_permission', 'waiting_user'].includes(task.state),
+      // Once the turn has finished, a background task still running in the session
+      // does not hold the finished turn's tool group open.
+      item.tasks.every((task) =>
+        turnLive
+          ? !['queued', 'running', 'waiting_permission', 'waiting_user'].includes(task.state)
+          : !['waiting_permission', 'waiting_user'].includes(task.state),
       ),
   );
 }

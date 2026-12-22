@@ -51,6 +51,12 @@ function summaryStderrLine(text: string): string {
   return lines[0] ?? '';
 }
 
+const PATH_LIKE = /^(?:[A-Za-z]:[\\/]|\\\\|\/|~[\\/])/u;
+
+function firstLine(text: string): string {
+  return text.split(/\r?\n/u)[0]?.trim() ?? '';
+}
+
 function compactLine(text: string): string {
   return text.length > 180 ? `${text.slice(0, 179)}…` : text;
 }
@@ -105,6 +111,12 @@ export function formatStructuredError(
     return trimmed;
   };
 
+  // A program given by path names that path: "no program at …", not the whole sentence in quotes.
+  const missingPath = code === 'launcher_missing' ? firstLine(detail) : '';
+  if (missingPath && PATH_LIKE.test(missingPath)) {
+    const text = t`There is no program at ‘${ph({ path: missingPath })}’.`;
+    return { text, technical: dedupedTechnical(text, rawMessage || undefined) };
+  }
   if (missingLauncherCommand) {
     const text = t`‘${ph({ command: missingLauncherCommand })}’ is not installed or not on PATH.`;
     const redundantDetail =

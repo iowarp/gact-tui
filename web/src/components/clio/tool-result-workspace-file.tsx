@@ -62,14 +62,30 @@ export function WorkspaceFilePresentationBlock({ block }: { block: ToolPresentat
   const name = fileName(path);
   const workspaceId = block.workspace_id || navigation?.workspaceId || '';
   const mediaType = block.media_type ?? '';
+  const omitted = block.status === 'omitted_from_export';
   const { status: integrity, bytes } = useWorkspaceFileIntegrity({
-    workspaceId,
-    path,
+    workspaceId: omitted ? '' : workspaceId,
+    path: omitted ? '' : path,
     expectedSha256: block.sha256,
   });
   const isImage = mediaType.startsWith('image/');
   const imageSize = useImageSize(isImage ? bytes : undefined, mediaType);
   const canOpen = Boolean(path && navigation?.onOpenFile);
+
+  if (omitted) {
+    const notice = block.detail || t`Document image omitted from this export.`;
+    return (
+      <Empty aria-label={notice} className="w-full">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <FileTypeIcon mediaType={mediaType} name={name} />
+          </EmptyMedia>
+          <EmptyTitle>{name || t`Document image`}</EmptyTitle>
+          <EmptyDescription>{notice}</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    );
+  }
 
   if (!path || !workspaceId) {
     return (

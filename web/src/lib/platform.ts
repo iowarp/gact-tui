@@ -25,3 +25,12 @@ export function isWindows(): boolean {
   const agent = navigator.userAgent ?? '';
   return /^Win/u.test(platform) || /Windows/u.test(agent);
 }
+
+/** Best-effort Linux sniff, excluding Android user agents. */
+export function isLinux(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const platform = navigator.platform ?? '';
+  const agent = navigator.userAgent ?? '';
+  if (/Android/u.test(agent)) return false;
+  return /Linux|X11/u.test(platform) || /Linux/u.test(agent);
+}

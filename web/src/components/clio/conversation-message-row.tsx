@@ -2,17 +2,23 @@ import type { PendingInteraction, Message as DomainMessage } from '@clio/core/v3
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { BookmarkIcon, CircleSlashIcon, GlobeIcon, MapIcon } from 'lucide-react';
 import { m } from 'motion/react';
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useMemo } from 'react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { formatClockTime, formatDateTime } from '@/lib/locale-format';
 import { queryKeys } from '@/lib/query-keys';
+import { collectMessageBrowserTabs } from '@/lib/reply-browser-tabs';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { Message, MessageContent } from '@/components/ai-elements/message';
 import { answerRevisions } from './answer-revisions';
 import { MessageBlockSequence, ReplyErrorLine } from './conversation-message-blocks';
-import { GroundedSourcesList } from './grounded-message-response';
+import { ReplyFooter } from './reply-footer';
+import { useBrowserPages } from './use-browser-pages';
+import {
+  mergeGroundedSources,
+  trailingGroundedSources,
+} from '@/lib/grounded-message-sources';
 import { useTurnMemorySources } from '@/lib/turn-memory-sources';
 import { replyEnding } from './reply-ending';
 import { replyFailureActionLabels, replyFailureNeedsProviderInstall } from './reply-failure';
@@ -246,18 +252,56 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
   const turnMemorySources = useTurnMemorySources(message, entities.tools, entities.workspaceId);
   const revisedBlockIds =
     message.role === 'assistant' ? answerRevisions(message.blocks) : undefined;
-  const lastAnswerTextBlockId =
+  const lastAnswerTextBlock =
     message.role === 'assistant'
       ? [...message.blocks]
           .reverse()
           .find(
-            (block) =>
+            (block): block is Extract<(typeof message.blocks)[number], { type: 'text' }> =>
               block.type === 'text' &&
               !block.streaming &&
               block.text.trim().length > 0 &&
               !revisedBlockIds?.has(block.id),
-          )?.id
+          )
       : undefined;
+  const lastAnswerTextBlockId = lastAnswerTextBlock?.id;
+  const footerArtifactBlockIds = new Set<string>();
+  const footerArtifacts = [];
+  if (message.role === 'assistant') {
+    for (const candidate of message.blocks) {
+      if (candidate.type !== 'artifact') continue;
+      const artifact = entities.artifacts[candidate.artifact_id];
+      if (!artifact) continue;
+      footerArtifactBlockIds.add(candidate.id);
+      footerArtifacts.push(artifact);
+    }
+  }
+  const rawBrowserTabs = useMemo(
+    () =>
+      message.role === 'assistant' ? collectMessageBrowserTabs(message, entities.tools) : [],
+    [entities.tools, message],
+  );
+  const { data: liveBrowserPages } = useBrowserPages(message.session_id, {
+    enabled: rawBrowserTabs.length > 0,
+  });
+  const footerBrowserTabs = useMemo(
+    () =>
+      rawBrowserTabs.length > 0
+        ? collectMessageBrowserTabs(message, entities.tools, liveBrowserPages)
+        : rawBrowserTabs,
+    [entities.tools, liveBrowserPages, message, rawBrowserTabs],
+  );
+  const footerSources =
+    message.role === 'assistant'
+      ? lastAnswerTextBlock
+        ? mergeGroundedSources(
+            trailingGroundedSources(lastAnswerTextBlock.text),
+            turnMemorySources,
+          )
+        : !turnLive
+          ? turnMemorySources
+          : []
+      : [];
 
   if (mcpAppResponse) {
     return (
@@ -385,7 +429,8 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
             >
               <MessageContent
                 className={cn(
-                  message.role === 'assistant' && 'w-full gap-1',
+                  message.role === 'assistant' &&
+                    'w-full gap-1 [&>[data-slot=harness-injection]:first-child]:mt-1.5',
                   message.role === 'user' && 'max-w-full',
                 )}
               >
@@ -500,8 +545,10 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                           />
                         ) : segment.kind === 'blocks' ? (
                           <MessageBlockSequence
-                            additionalSources={turnMemorySources}
-                            additionalSourcesBlockId={lastAnswerTextBlockId}
+                            omitTrailingSourcesBlockId={lastAnswerTextBlockId}
+                            omittedArtifactBlockIds={
+                              footerArtifactBlockIds.size > 0 ? footerArtifactBlockIds : undefined
+                            }
                             blocks={segment.blocks}
                             messageBlocks={message.blocks}
                             key={segment.blocks[0]?.id ?? `blocks-${segmentIndex}`}
@@ -556,6 +603,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                               messageAttentionIndex={messageAttentionIndex}
                               messageSessionId={message.session_id}
                               mode={displayMode}
+                              opensReply={segmentIndex === 0}
                               onOpenSubagent={entities.onOpenSubagent}
                               onOpenArtifact={entities.onOpenArtifact}
                               onOpenFile={entities.onOpenFile}
@@ -573,8 +621,10 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                   <>
                     <VariantRunsForMessage message={message} />
                     <MessageBlockSequence
-                      additionalSources={turnMemorySources}
-                      additionalSourcesBlockId={lastAnswerTextBlockId}
+                      omitTrailingSourcesBlockId={lastAnswerTextBlockId}
+                      omittedArtifactBlockIds={
+                        footerArtifactBlockIds.size > 0 ? footerArtifactBlockIds : undefined
+                      }
                       blocks={message.blocks}
                       messageId={message.id}
                       messageAttentionIndex={messageAttentionIndex}
@@ -586,11 +636,14 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                     <ConversationSummonedWork metadata={message.metadata} />
                   </>
                 )}
-                {message.role === 'assistant' &&
-                turnMemorySources.length > 0 &&
-                !lastAnswerTextBlockId &&
-                !turnLive ? (
-                  <GroundedSourcesList className="mt-1.5" sources={turnMemorySources} />
+                {message.role === 'assistant' ? (
+                  <ReplyFooter
+                    artifacts={footerArtifacts}
+                    browserTabs={footerBrowserTabs}
+                    onOpenArtifact={entities.onOpenArtifact}
+                    sessionId={message.session_id}
+                    sources={footerSources}
+                  />
                 ) : null}
                 {message.role === 'assistant' && message.canvas ? (
                   <DiffusionCanvas canvas={message.canvas} />

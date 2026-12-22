@@ -12,9 +12,10 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useConnectorLogo } from '@/hooks/use-connectors';
-import { perConversation, type ConnectorDraft } from '@/lib/connector-draft';
+import { perConversation, shownValue, type ConnectorDraft } from '@/lib/connector-draft';
 import { cn } from '@/lib/utils';
 import { Monogram } from './primitives/monogram';
+import { SecretStorePostureNotice } from './secret-store-posture-notice';
 import { ph, t } from '@lingui/core/macro';
 
 /**
@@ -88,6 +89,7 @@ export function ConnectorNeedRows({
   onSaveAsDefault?: (key: string, save: boolean) => void;
 }) {
   const ids = useId();
+  const storesCredentials = needs.some((need) => need.kind === 'sign-in' || need.kind === 'secret');
   return (
     <form
       aria-label={submitLabel}
@@ -98,6 +100,7 @@ export function ConnectorNeedRows({
         onSubmit?.();
       }}
     >
+      {storesCredentials ? <SecretStorePostureNotice /> : null}
       {needs.map((need, index) => {
         const id = `${ids}-${need.key}`;
         // Needs of one group (such as "Part catalogs") sit under its heading, once.
@@ -107,7 +110,12 @@ export function ConnectorNeedRows({
           group && (!previous || !('group' in previous) || previous.group !== group) ? group : '';
         // A catalog's help may end without a full stop (a URL); the next sentence needs one.
         const help = need.help?.trim().replace(/([^.!?…])$/u, '$1.');
-        const hint = [help, need.agent_settable ? t`The agent can set this.` : '']
+        const suggested = need.offered !== undefined && perConversation(need);
+        const hint = [
+          help,
+          need.agent_settable ? t`The agent can set this.` : '',
+          suggested ? t`The agent suggested this value.` : '',
+        ]
           .filter(Boolean)
           .join(' ');
         return (
@@ -187,7 +195,7 @@ export function ConnectorNeedRows({
               <Select
                 disabled={disabled}
                 onValueChange={(value) => onDraft(need.key, value)}
-                value={draft[need.key] ?? need.value ?? ''}
+                value={draft[need.key] ?? shownValue(need)}
               >
                 <SelectTrigger
                   aria-describedby={hint ? `${id}-hint` : undefined}
@@ -214,7 +222,7 @@ export function ConnectorNeedRows({
                 onChange={(event) => onDraft(need.key, event.target.value)}
                 placeholder={need.default ?? ''}
                 spellCheck={false}
-                value={draft[need.key] ?? need.value ?? ''}
+                value={draft[need.key] ?? shownValue(need)}
               />
             )}
             {saveAsDefault && onSaveAsDefault && perConversation(need) ? (

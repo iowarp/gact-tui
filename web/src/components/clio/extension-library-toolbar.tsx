@@ -63,6 +63,7 @@ export function ExtensionToolbar({
   onSearchChange,
   onSearchSubmit,
   supported,
+  compact = false,
   onAdd,
   onAddMarketplace,
 }: {
@@ -75,6 +76,7 @@ export function ExtensionToolbar({
   /** Enter in the field: in Discover, also search the MCP Registry for it. */
   onSearchSubmit: (search: string) => void;
   supported: boolean | undefined;
+  compact?: boolean;
   onAdd: (choice: ExtensionAdd) => void;
   onAddMarketplace: () => void;
 }) {
@@ -85,11 +87,14 @@ export function ExtensionToolbar({
       aria-label={t`Extensions`}
     >
       <div
-        className="flex max-w-full min-w-0 flex-wrap items-center gap-2"
+        className={cn(
+          'flex max-w-full min-w-0 flex-wrap items-center gap-2',
+          compact && 'contents',
+        )}
         {...tourAnchor('extensions-show')}
       >
         <TypeTabs onValueChange={onTypeChange} value={type} />
-        <div className="inline-flex">
+        <div className={cn('inline-flex', compact && 'order-2 basis-full')}>
           <SegmentedControl
             label={t`Show`}
             onValueChange={onViewChange}
@@ -109,7 +114,7 @@ export function ExtensionToolbar({
         search={search}
       />
       <span
-        className="ml-auto inline-flex shrink-0 items-center gap-2"
+        className={cn('ml-auto inline-flex shrink-0 items-center gap-2', compact && 'order-1')}
         {...tourAnchor('extensions-add')}
       >
         {supported === false ? (
@@ -125,7 +130,7 @@ export function ExtensionToolbar({
           onClick={() => (type === 'marketplaces' ? onAddMarketplace() : onAdd(defaultAdd(type)))}
           // Disabled keeps readable words; the ⓘ beside it says why.
           className="[&_button:disabled]:text-muted-foreground [&_button:disabled]:opacity-100!"
-          showLabel
+          showLabel={!compact}
           variant="outline"
         >
           <DropdownMenuItem onSelect={onAddMarketplace}>

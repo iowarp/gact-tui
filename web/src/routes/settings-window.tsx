@@ -15,10 +15,11 @@ import {
 } from '@/components/clio/settings-navigation';
 import { SettingsResults } from '@/components/clio/settings-results';
 import { useConnectionIndicatorState } from '@/hooks/use-connection-indicator-state';
+import { useTelemetryStatus } from '@/hooks/use-policy-telemetry';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
-import { useSettingsAgentName } from '@/hooks/use-settings-agent-name';
-import { agentScopeHeading } from '@/lib/settings-agent-name';
+import { useSettingsBrandName } from '@/hooks/use-settings-agent-name';
+import { agentScopeHeading, formatAgentScopeName } from '@/lib/settings-agent-name';
 import { useSettingsWorkspaceName } from '@/hooks/use-settings-workspace-name';
 import { useUnavailableSettingsSections } from '@/hooks/use-unavailable-settings-sections';
 import { settingsDestinations } from '@/lib/application-destinations';
@@ -74,7 +75,15 @@ export function SettingsWindow() {
   const offline = connection === 'offline';
   // The history entry the window opened on; closing goes back past it.
   const [openedAt] = useState(historyIndex);
-  const destinations = settingsDestinations(inTauri());
+  const telemetryStatus = useTelemetryStatus();
+  const isHub = telemetryStatus.data?.deployment_mode === 'hub';
+  const brandName = useSettingsBrandName();
+  const agentName = formatAgentScopeName({
+    label: settings.label,
+    endpoint: settings.endpoint,
+    name: brandName,
+  });
+  const destinations = settingsDestinations(inTauri(), isHub, brandName);
   const repository = useRepository();
   const memory = useQuery({
     queryKey: ['memory', 'summary'],
@@ -114,7 +123,6 @@ export function SettingsWindow() {
   const sessionId =
     workspaceId === routeWorkspaceId ? sessionIdFromRoute(workspaceRoute) : undefined;
   const workspaceName = useSettingsWorkspaceName(workspaceId);
-  const agentName = useSettingsAgentName();
   const destination = destinations.find((item) => item.id === section);
   const scopeLabels = {
     App: t`App`,
@@ -286,7 +294,7 @@ export function SettingsWindow() {
   };
   return (
     <WindowShell
-      className="h-[min(calc(100dvh-2rem),60rem)] w-[min(calc(100vw-2rem),82rem)] min-[1024px]:h-[min(88dvh,60rem)] min-[1024px]:w-[min(88vw,82rem)]"
+      className="h-[min(calc(100dvh-var(--app-banner-offset,0px)-2rem),60rem)] w-[min(calc(100vw-2rem),82rem)] min-[1024px]:h-[min(88dvh,60rem,calc(100dvh-var(--app-banner-offset,0px)-2rem))] min-[1024px]:w-[min(88vw,82rem)]"
       contentLabel={t`Settings content`}
       contentRef={content}
       icon={<SettingsWindowIcon />}

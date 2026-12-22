@@ -9,6 +9,7 @@ import {
 import { cn } from '@/lib/utils';
 import type { BrowserInput } from './browser-live-socket';
 import { BUTTONS, keyInput, pagePoint, type Viewport } from './browser-live-input';
+import { WorkbenchEmbedHost } from './workbench-embed-host';
 import { t } from '@lingui/core/macro';
 
 /**
@@ -45,28 +46,6 @@ export function BrowserLiveView({
 
   useEffect(() => () => cancelAnimationFrame(frameRequest.current), []);
 
-  // The page lays out at this view's size, as in a browser window, so a narrow panel
-  // shows the page's own narrow layout instead of a shrunken wide one.
-  useEffect(() => {
-    const element = surface.current;
-    if (!interactive || !element || typeof ResizeObserver === 'undefined') return;
-    let timer = 0;
-    const report = () => {
-      const { width, height } = element.getBoundingClientRect();
-      if (width >= 1 && height >= 1)
-        send({ type: 'resize', width: Math.round(width), height: Math.round(height) });
-    };
-    const observer = new ResizeObserver(() => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(report, 150);
-    });
-    observer.observe(element);
-    return () => {
-      window.clearTimeout(timer);
-      observer.disconnect();
-    };
-  }, [interactive, send]);
-
   const point = (event: { clientX: number; clientY: number }) => {
     const rect = surface.current?.getBoundingClientRect();
     return rect ? pagePoint(event.clientX, event.clientY, rect, viewport) : null;
@@ -102,29 +81,36 @@ export function BrowserLiveView({
   };
 
   return (
-    <div
-      ref={surface}
-      role="application"
-      aria-label={interactive ? t`${label}, live. Click to use the page.` : t`${label}, view only`}
-      tabIndex={interactive ? 0 : -1}
-      data-slot="browser-live-view"
-      className={cn(
-        'relative flex min-h-0 flex-1 touch-none items-center justify-center overflow-hidden bg-muted outline-none select-none',
-        'focus-visible:ring-2 focus-visible:ring-ring',
-        interactive ? 'cursor-default' : 'cursor-not-allowed',
-      )}
-      onPointerMove={onPointerMove}
-      onPointerDown={(event) => onPointerButton(event, 'down')}
-      onPointerUp={(event) => onPointerButton(event, 'up')}
-      onContextMenu={(event) => event.preventDefault()}
-      onWheel={onWheel}
-      onKeyDown={onKeyDown}
-      onPaste={(event) => {
-        if (!interactive) return;
-        const text = event.clipboardData.getData('text');
-        if (text) send({ type: 'text', text });
-      }}
+    <WorkbenchEmbedHost
+      fill
+      debounceMs={120}
+      observeResize={interactive}
+      onResize={({ width, height, scale }) => send({ type: 'resize', width, height, scale })}
+      className="bg-muted"
     >
+      <div
+        ref={surface}
+        role="application"
+        aria-label={interactive ? t`${label}, live. Click to use the page.` : t`${label}, view only`}
+        tabIndex={interactive ? 0 : -1}
+        data-slot="browser-live-view"
+        className={cn(
+          'relative flex h-full min-h-0 w-full flex-1 touch-none items-center justify-center overflow-hidden bg-muted outline-none select-none',
+          'focus-visible:ring-2 focus-visible:ring-ring',
+          interactive ? 'cursor-default' : 'cursor-not-allowed',
+        )}
+        onPointerMove={onPointerMove}
+        onPointerDown={(event) => onPointerButton(event, 'down')}
+        onPointerUp={(event) => onPointerButton(event, 'up')}
+        onContextMenu={(event) => event.preventDefault()}
+        onWheel={onWheel}
+        onKeyDown={onKeyDown}
+        onPaste={(event) => {
+          if (!interactive) return;
+          const text = event.clipboardData.getData('text');
+          if (text) send({ type: 'text', text });
+        }}
+      >
       {frame ? (
         // The frame fills the view (contained), as `pagePoint` and `frameRect` assume: a
         // frame narrower than the view (frames are capped in width) is scaled up, not
@@ -139,6 +125,7 @@ export function BrowserLiveView({
         <p className="text-sm text-muted-foreground">{t`Waiting for the page…`}</p>
       )}
       {children}
-    </div>
+      </div>
+    </WorkbenchEmbedHost>
   );
 }

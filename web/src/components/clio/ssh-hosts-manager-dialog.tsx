@@ -155,7 +155,7 @@ export function SshHostsManagerDialog({
   return (
     <>
       <Dialog onOpenChange={onOpenChange} open={open}>
-        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl">
+        <DialogContent className="max-h-[calc(100dvh-var(--app-banner-offset,0px)-2rem)] overflow-y-auto sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>{t`Manage SSH hosts`}</DialogTitle>
             <DialogDescription>

@@ -111,9 +111,13 @@ export interface ClioConversationProps {
   onRetryMessage?: (messageId: string) => void | Promise<unknown>;
   retryingMessageId?: string;
   onOpenArtifact?: (artifact: Artifact) => void;
+  /** Open the workbench Artifacts list filtered to one reply's files ("+N more"). */
+  onOpenReplyArtifacts?: (artifacts: readonly Artifact[]) => void;
   onOpenFile?: (path: string) => void;
   onOpenFolder?: (path: string) => void;
   onOpenFileReference?: (path: string, location: FileSearchLocation) => void;
+  /** Open the Science log tab focused on one entry (e.g. from a `science-entry:` citation). */
+  onOpenScienceEntry?: (entryId: string, studyId?: string) => void;
   onOpenWork?: () => void;
   /** Open the conversation's background tasks (a `task` link then opens its row there). */
   onOpenTasks?: () => void;

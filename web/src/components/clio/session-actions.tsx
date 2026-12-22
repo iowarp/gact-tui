@@ -156,7 +156,7 @@ export function ClioSessionActions({
       <SessionShareMenuItem onSelect={() => setSharing(true)} />
       {management ? (
         <SessionExportMenu
-          onExport={(mode) =>
+          onExport={(mode, options) =>
             runManagementAction(
               () =>
                 downloadSessionExport(
@@ -165,9 +165,20 @@ export function ClioSessionActions({
                   management.session.id,
                   title,
                   mode,
+                  options,
                 ),
               t`Session archive prepared for download`,
             )
+          }
+          onPreviewOmissions={
+            management.actions.previewSessionDocumentOmissions
+              ? (mode, signal) =>
+                  management.actions.previewSessionDocumentOmissions!(
+                    management.session.id,
+                    mode,
+                    signal,
+                  )
+              : undefined
           }
         />
       ) : null}

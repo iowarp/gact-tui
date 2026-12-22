@@ -32,6 +32,8 @@ import { NamedTooltip } from './primitives/icon-button';
 import { useFrameModes } from './primitives/frame-modes';
 import { ResourceLoading } from './resource-states';
 import { ToolbarAction, ViewerToolbarContent } from './viewer-toolbar';
+import { EMBED_IFRAME_FILL_CLASS, embedIframeStyle } from './workbench-embed-style';
+import { WorkbenchEmbedHost } from './workbench-embed-host';
 import { ph, t } from '@lingui/core/macro';
 
 /** Most files whose last selection is remembered. */
@@ -277,21 +279,26 @@ export function Hdf5ViewerFrame({
       {view ? <Hdf5Modes view={view} onShow={show} /> : null}
       {/* No sandbox: the page is first-party, and h5web's exports need
           downloads. Isolation comes from the separate origin on desktop. */}
-      <div className="relative size-full">
-        <iframe
-          className="block size-full min-h-[32rem] border-0 bg-background"
-          data-hdf5-viewer={path}
-          ref={iframeRef}
-          src={viewer.src}
-          aria-label={t`HDF5 viewer: ${path}`}
-        />
-        {settled === fileKey ? null : (
-          <ResourceLoading
-            className="absolute inset-0 bg-background"
-            label={t`Loading ${ph({ name: path.split('/').at(-1) ?? path })}`}
-          />
+      <WorkbenchEmbedHost fill observeResize={false}>
+        {({ theme: embedTheme }) => (
+          <>
+            <iframe
+              className={EMBED_IFRAME_FILL_CLASS}
+              data-hdf5-viewer={path}
+              ref={iframeRef}
+              src={viewer.src}
+              style={embedIframeStyle(embedTheme, true)}
+              aria-label={t`HDF5 viewer: ${path}`}
+            />
+            {settled === fileKey ? null : (
+              <ResourceLoading
+                className="absolute inset-0 bg-background"
+                label={t`Loading ${ph({ name: path.split('/').at(-1) ?? path })}`}
+              />
+            )}
+          </>
         )}
-      </div>
+      </WorkbenchEmbedHost>
     </>
   );
 }

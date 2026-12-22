@@ -22,6 +22,7 @@ use std::time::{Duration, Instant};
 use tauri::{Emitter, Manager};
 
 use crate::blocking_command::off_main;
+use crate::ssh_ephemeral_key::EphemeralSshKey;
 use crate::ssh_transport_command::{
     compatible_route, posix_command, powershell_command, remote_shell_command, safe_host,
     ssh_arguments, validate_command, validate_route, SshTransportRoute, TransportCommand,
@@ -111,6 +112,7 @@ struct Session {
     capture: Arc<(Mutex<Capture>, Condvar)>,
     operation: Mutex<()>,
     forwards: Mutex<Vec<LocalForward>>,
+    ephemeral_key: Mutex<Option<EphemeralSshKey>>,
 }
 
 impl Session {
@@ -161,6 +163,12 @@ impl Session {
         }
     }
 
+    fn cleanup_ephemeral_key(&self) {
+        if let Ok(mut key) = self.ephemeral_key.lock() {
+            key.take();
+        }
+    }
+
     /// End the session and everything OpenSSH started for it — including the
     /// `ssh -W` helper processes a `-J` route spawns, which would otherwise
     /// outlive their parent on Windows.
@@ -178,6 +186,7 @@ impl Session {
             master.take();
         }
         self.socks.remove();
+        self.cleanup_ephemeral_key();
     }
 }
 
@@ -379,9 +388,16 @@ fn ssh_transport_open_blocking(
         }
     };
 
+    let ephemeral_key = EphemeralSshKey::materialize_if_keyring(&request.route.identity_file)
+        .inspect_err(|_| release_authentication())?;
+    let mut effective_route = request.route.clone();
+    if let Some(key) = &ephemeral_key {
+        effective_route.identity_file = key.path().to_string_lossy().into_owned();
+    }
+
     let socks = Arc::new(SocksEndpoint::new().inspect_err(|_| release_authentication())?);
     let mut command = CommandBuilder::new("ssh");
-    for argument in ssh_arguments(&request.route, request.interactive, &socks.ssh_argument()) {
+    for argument in ssh_arguments(&effective_route, request.interactive, &socks.ssh_argument()) {
         command.arg(argument);
     }
     command.arg(remote_shell_command(&request.route.platform, READY_MARKER));
@@ -418,6 +434,7 @@ fn ssh_transport_open_blocking(
         capture,
         operation: Mutex::new(()),
         forwards: Mutex::new(Vec::new()),
+        ephemeral_key: Mutex::new(ephemeral_key),
     });
     registry.insert(&request.target_id, session.clone())?;
 
@@ -433,6 +450,7 @@ fn ssh_transport_open_blocking(
         // Wake a command waiting on output: it ends now, not at its deadline.
         waiter_session.capture.1.notify_all();
         waiter_session.stop_forwards();
+        waiter_session.cleanup_ephemeral_key();
         if let Some(registry) = waiter_app.try_state::<SshTransportRegistry>() {
             registry.remove(&waiter_session.id);
             if let Ok(mut authenticating) = registry.authenticating.lock() {

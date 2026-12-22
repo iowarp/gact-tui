@@ -23,10 +23,12 @@ export function Review() {
   return (
     <PresentationNavigation.Provider
       value={{
-        artifacts: {},
+        artifacts: fixture.artifacts,
+        artifactHref: (artifact) => fixture.artifactUrls[artifact.id],
         subagents: fixture.subagents,
         tools,
         workspaceId: 'ws_review',
+        onOpenArtifact: (artifact) => setOpened(artifact.id),
         onOpenFile: setOpened,
         onOpenFlow: (handle) => setOpened(handle),
         onOpenSubagent: (child) => setOpened(child.child_session_id || child.id),

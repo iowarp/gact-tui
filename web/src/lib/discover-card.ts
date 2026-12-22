@@ -9,6 +9,7 @@ import { vocab } from '@/lib/brand-vocabulary';
 import {
   connectorStatus,
   listNeeds,
+  unavailableWords,
   type ConnectorChange,
   type ConnectorStatusWords,
 } from '@/lib/connector-presentation';
@@ -60,6 +61,8 @@ export function cardSourceWords(
 export type DiscoverCardAction =
   /** Off and ready to enable: the "+" enables it. */
   | { kind: 'enable' }
+  /** Off and cannot run on this computer: no action, the reason is a line on the card. */
+  | { kind: 'unavailable'; words: string }
   /** Off and something required is missing: the "+" opens its setup. */
   | { kind: 'setup'; needs: string }
   /** Enabling or turning off: progress in words. */
@@ -82,6 +85,7 @@ export function discoverCardAction(
     };
   if (change === 'turning-off') return { kind: 'busy', words: t`Turning off…` };
   if (!connector.enabled) {
+    if (connector.unavailable) return { kind: 'unavailable', words: unavailableWords(connector) };
     const needs = cardNeedsWords(connector);
     return needs ? { kind: 'setup', needs } : { kind: 'enable' };
   }

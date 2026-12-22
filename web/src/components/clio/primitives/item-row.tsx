@@ -129,7 +129,7 @@ export const ItemRow = memo(
       confirm,
       iconWidth,
       statusWidth = 158,
-      actionsWidth = 104,
+      actionsWidth,
       slotWidth = 84,
       selected = false,
       size = 'default',
@@ -148,11 +148,14 @@ export const ItemRow = memo(
     // Narrow, hidden actions float over the status (its words return when the
     // pointer leaves), never over the name or meta; a row without a status
     // keeps their column.
-    const overlay = !actionsVisible && status !== undefined;
-    const floats = floatActions && !actionsVisible && status === undefined && !foldActions;
+    const overlay = !actionsVisible && status !== undefined && !confirm;
+    const floats =
+      floatActions && !actionsVisible && status === undefined && !foldActions && !confirm;
     const hasSlot = slot !== undefined && slot !== null && slot !== false;
-    // Aligned rows pass slot={null} to reserve the trailing column even when this row has no button.
+    // Aligned rows pass slot={null} to reserve the trailing column when another row in the list has a button.
     const keepSlot = slot !== undefined;
+    const alignedSlot = keepSlot && !hasSlot;
+    const collapseEmpty = status === undefined && !floats && !folds && !confirm;
     // Stacked, hidden actions with no status or slot to sit over float over the
     // name's end, so a long name (a folder path) gets the row instead of a column
     // that stays empty until hover.
@@ -167,10 +170,18 @@ export const ItemRow = memo(
     // A row that opens something shows it across its whole width: the pointer
     // cursor on every part, as the hover highlight already is.
     const opens = rest.onClick !== undefined || rest.role === 'button';
+    const resolvedActionsWidth =
+      actions === undefined
+        ? '0px'
+        : actionsWidth !== undefined
+          ? `${actionsWidth}px`
+          : collapseEmpty
+            ? 'auto'
+            : '104px';
     const columns: CSSProperties = {
       ['--item-icon' as string]: iconWidth === undefined ? '1.25rem' : `${iconWidth}px`,
       ['--item-status' as string]: `${status === undefined ? 0 : statusWidth}px`,
-      ['--item-actions' as string]: `${actions === undefined ? 0 : actionsWidth}px`,
+      ['--item-actions' as string]: resolvedActionsWidth,
       ['--item-slot' as string]: `${slot === undefined ? 0 : slotWidth}px`,
       ...style,
     };
@@ -179,6 +190,7 @@ export const ItemRow = memo(
         ref={ref}
         data-slot="item-row"
         data-confirm={confirm ? '' : undefined}
+        data-has-slot={hasSlot ? '' : undefined}
         data-selected={selected || undefined}
         style={columns}
         className={cn(
@@ -195,9 +207,35 @@ export const ItemRow = memo(
           // The slot track fits its button: a localized "Enable" outgrows the fixed column.
           '@max-2xl:grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)_var(--item-actions)_minmax(var(--item-slot),max-content)]',
           overlay &&
-            (keepSlot
+            (hasSlot
               ? 'grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)_minmax(var(--item-slot),max-content)]!'
-              : 'grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)]!'),
+              : alignedSlot
+                ? [
+                    'grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)]!',
+                    '@sm:group-has-[[data-slot=item-row][data-has-slot]]/item-list:grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)_minmax(var(--item-slot),max-content)]!',
+                    '@sm:[:is([data-has-slot]~&,&:has(~[data-has-slot]))]:grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)_minmax(var(--item-slot),max-content)]!',
+                  ]
+                : 'grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)]!'),
+          collapseEmpty &&
+            (actions !== undefined
+              ? hasSlot
+                ? '@sm:grid-cols-[var(--item-icon)_minmax(0,1fr)_var(--item-actions)_minmax(var(--item-slot),max-content)]!'
+                : alignedSlot
+                  ? [
+                      '@sm:grid-cols-[var(--item-icon)_minmax(0,1fr)_var(--item-actions)]!',
+                      '@sm:group-has-[[data-slot=item-row][data-has-slot]]/item-list:grid-cols-[var(--item-icon)_minmax(0,1fr)_var(--item-actions)_minmax(var(--item-slot),max-content)]!',
+                      '@sm:[:is([data-has-slot]~&,&:has(~[data-has-slot]))]:grid-cols-[var(--item-icon)_minmax(0,1fr)_var(--item-actions)_minmax(var(--item-slot),max-content)]!',
+                    ]
+                  : '@sm:grid-cols-[var(--item-icon)_minmax(0,1fr)_var(--item-actions)]!'
+              : hasSlot
+                ? '@sm:grid-cols-[var(--item-icon)_minmax(0,1fr)_minmax(var(--item-slot),max-content)]!'
+                : alignedSlot
+                  ? [
+                      '@sm:grid-cols-[var(--item-icon)_minmax(0,1fr)]!',
+                      '@sm:group-has-[[data-slot=item-row][data-has-slot]]/item-list:grid-cols-[var(--item-icon)_minmax(0,1fr)_minmax(var(--item-slot),max-content)]!',
+                      '@sm:[:is([data-has-slot]~&,&:has(~[data-has-slot]))]:grid-cols-[var(--item-icon)_minmax(0,1fr)_minmax(var(--item-slot),max-content)]!',
+                    ]
+                  : '@sm:grid-cols-[var(--item-icon)_minmax(0,1fr)]!'),
           // Stacked, the slot track fits its button: a localized "Update" outgrows the fixed column.
           stacks &&
             (folds
@@ -337,6 +375,7 @@ export const ItemRow = memo(
               className={cn(
                 'flex min-w-0 items-center justify-end overflow-hidden text-xs text-muted-foreground',
                 ABOVE_TRIGGER,
+                collapseEmpty && '@sm:hidden',
                 // Pinned with the actions that float over it, so the slot keeps its column.
                 overlay && 'col-start-3 row-start-1',
                 stacks && '@max-sm:col-start-2 @max-sm:row-start-2 @max-sm:justify-start',
@@ -357,6 +396,7 @@ export const ItemRow = memo(
               className={cn(
                 'flex min-w-0 items-center justify-end gap-px',
                 ABOVE_TRIGGER,
+                collapseEmpty && actions === undefined && '@sm:hidden',
                 !actionsVisible &&
                   'pointer-events-none opacity-0 group-focus-within/item-row:pointer-events-auto group-focus-within/item-row:opacity-100 group-hover/item-row:pointer-events-auto group-hover/item-row:opacity-100',
                 // In the status cell, over its words; stacked, the status line under the name.
@@ -385,6 +425,11 @@ export const ItemRow = memo(
                 // Spec `.xi .btn`: slot buttons read 12px/500 whatever size they were given.
                 'flex min-w-0 items-center justify-end gap-2 [&_[data-slot=button]]:text-xs',
                 ABOVE_TRIGGER,
+                overlay && !keepSlot && 'hidden',
+                collapseEmpty && !keepSlot && '@sm:hidden',
+                (overlay || collapseEmpty) &&
+                  alignedSlot &&
+                  'hidden @sm:group-has-[[data-slot=item-row][data-has-slot]]/item-list:flex @sm:[:is([data-has-slot]~&,&:has(~[data-has-slot]))]:flex',
                 stacks &&
                   (hasSlot && !folds
                     ? '@max-sm:col-end-[-1] @max-sm:row-start-1'
@@ -424,7 +469,7 @@ export function ItemList({
   return (
     <div
       aria-label={label}
-      className={cn('@container min-w-0', className)}
+      className={cn('group/item-list @container min-w-0', className)}
       onKeyDown={(event) => {
         // A section that moves between its lists ([data-row-keys]) owns the keys.
         if (event.currentTarget.parentElement?.closest('[data-row-keys]')) return;

@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useKnownConnections, type KnownConnection } from '@/hooks/use-known-connections';
+import { useSettingsBrandName } from '@/hooks/use-settings-agent-name';
 import { useSwitchConnection } from '@/hooks/use-switch-connection';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -39,6 +40,7 @@ export function useGlobalSearchMatches(
 ) {
   const repository = useRepository();
   const { settings, credentialsReady = true } = useConnectionSettings();
+  const brandName = useSettingsBrandName();
   const connections = useKnownConnections();
   const switchConnection = useSwitchConnection();
   const switching = useMutation({
@@ -67,7 +69,7 @@ export function useGlobalSearchMatches(
           : scope === 'actions'
             ? ['Navigation', 'Actions']
             : ['Navigation'];
-    const matched = globalSearchCommands(inTauri()).filter((item) =>
+    const matched = globalSearchCommands(inTauri(), brandName).filter((item) =>
       searching
         ? matchesGlobalSearch(query, item.label, item.group, item.keywords)
         : !item.setting && browsing.includes(item.group),
@@ -87,7 +89,7 @@ export function useGlobalSearchMatches(
       ),
       Infrastructure: matched.filter((item) => item.group === 'Infrastructure'),
     };
-  }, [query, scope, searching]);
+  }, [brandName, query, scope, searching]);
   const matchedConnections = useMemo(
     () =>
       // Browsing, saved connections belong to More only: All starts on places.

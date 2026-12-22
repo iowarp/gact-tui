@@ -68,8 +68,11 @@ const SETTINGS_GROUP_LABELS: Record<string, string> = {
   Agent: t`Agent`,
 };
 
-export function globalSearchCommands(desktop: boolean): GlobalSearchCommand[] {
-  const sections = settingsDestinations(desktop);
+export function globalSearchCommands(
+  desktop: boolean,
+  brandName?: string,
+): GlobalSearchCommand[] {
+  const sections = settingsDestinations(desktop, false, brandName);
   const settingRows = settingsSearchRows().flatMap((row): GlobalSearchCommand[] => {
     const section = sections.find((item) => item.id === row.section);
     if (!section) return [];

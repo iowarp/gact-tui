@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import { formatDuration } from '@/lib/format';
 import { formatLocale } from '@/lib/locale-format';
 import { t } from '@lingui/core/macro';
@@ -43,7 +44,8 @@ function calendarDaysBetween(now: Date, earlier: Date): number {
 /**
  * Shared compact relative age ("Now", "4m", "10h", "Tue", "Mar 3", "Mar 3, 25").
  * Always rounds down (Math.floor) so file cards, sidebar timestamps, lineage nodes,
- * and waiting run rows agree on the same moment.
+ * and every Runs row (Needs you, Recent, Earlier) agree on the same moment and cross
+ * the 24-hour boundary the same way.
  */
 export function formatCompactRelativeTime(
   timestamp: string | Date,
@@ -65,24 +67,40 @@ export function formatCompactRelativeTime(
   return monthDayYear.format(time);
 }
 
-/**
- * Shared "ago" relative age ("now", "4m ago", "10h ago", "Tue", "Mar 3").
- * Uses the same floor-based minute/hour bucketing as formatCompactRelativeTime.
- */
-export function formatRelativeTimeAgo(
-  timestamp: string | Date,
-  nowMs: number = Date.now(),
-): string {
-  const time = toDate(timestamp);
-  if (!time) return '—';
-  const now = new Date(nowMs);
-  const minutes = Math.max(0, Math.floor((now.getTime() - time.getTime()) / 60_000));
-  if (minutes < 1) return t`now`;
-  if (minutes < 60) return t`${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return t`${hours}h ago`;
+// One coarse clock for every compact label: it ticks only while one is mounted.
+const CLOCK_TICK_MS = 30_000;
+const clockListeners = new Set<() => void>();
+let clockTimer: ReturnType<typeof setInterval> | undefined;
+let clockAt = Date.now();
 
-  const { weekday, monthDay } = getFormatters();
-  if (calendarDaysBetween(now, time) < 7) return weekday.format(time);
-  return monthDay.format(time);
+function clockNow(): number {
+  return clockTimer === undefined ? Date.now() : clockAt;
+}
+
+function subscribeClock(listener: () => void): () => void {
+  clockListeners.add(listener);
+  if (clockTimer === undefined) {
+    clockAt = Date.now();
+    clockTimer = setInterval(() => {
+      clockAt = Date.now();
+      for (const notify of clockListeners) notify();
+    }, CLOCK_TICK_MS);
+  }
+  return () => {
+    clockListeners.delete(listener);
+    if (clockListeners.size === 0 && clockTimer !== undefined) {
+      clearInterval(clockTimer);
+      clockTimer = undefined;
+    }
+  };
+}
+
+/**
+ * Subscribes to the shared coarse clock and returns the compact relative age
+ * ("Now", "4m", "10h", "Tue", "Mar 3"), re-rendering only when the text changes.
+ */
+export function useCompactRelativeTime(timestamp: string | Date | undefined): string {
+  return useSyncExternalStore(subscribeClock, () =>
+    timestamp ? formatCompactRelativeTime(timestamp, clockNow()) : '—',
+  );
 }

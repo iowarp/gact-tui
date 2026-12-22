@@ -28,6 +28,7 @@ import {
   knowledgeSyncSchema,
   obsidianStatusSchema,
 } from './knowledge-contract.js';
+import { revocationOutcomeSchema } from './secret-storage-domain.js';
 
 const root = (workspaceId: string) => `/v1/workspaces/${encodeURIComponent(workspaceId)}/sources`;
 const sourcePath = (workspaceId: string, sourceId: string) =>
@@ -389,7 +390,13 @@ export class ConnectedStorageRepository extends A2uiRepository {
     return this.transport.request({
       method: 'DELETE',
       path: `/v1/storage/accounts/${encodeURIComponent(provider)}`,
-      decode: (value) => z.object({ signed_out: z.boolean() }).parse(value),
+      decode: (value) =>
+        z
+          .object({
+            signed_out: z.boolean(),
+            revocation: z.array(revocationOutcomeSchema).default([]),
+          })
+          .parse(value),
     });
   }
   public startStorageAccountSignIn(provider: string, desktopRedirect?: string) {

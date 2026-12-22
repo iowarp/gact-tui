@@ -24,10 +24,13 @@ export function inOffscreenViewer(node: Node): boolean {
   return !node.isConnected || Boolean(element?.closest(`[${VIEWER_OFFSCREEN_ATTRIBUTE}]`));
 }
 
+/** Selectors for gated viewers or media placeholders that defer loading while off screen. */
+const CAPTURE_GATE_SELECTOR = '[data-slot="viewer-file-gate"], [data-slot="a2ui-media-loading"]';
+
 function gates(target: HTMLElement): HTMLElement[] {
   return [
-    ...(target.matches('[data-slot="viewer-file-gate"]') ? [target] : []),
-    ...target.querySelectorAll<HTMLElement>('[data-slot="viewer-file-gate"]'),
+    ...(target.matches(CAPTURE_GATE_SELECTOR) ? [target] : []),
+    ...target.querySelectorAll<HTMLElement>(CAPTURE_GATE_SELECTOR),
   ];
 }
 

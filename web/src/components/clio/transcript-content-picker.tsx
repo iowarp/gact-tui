@@ -65,7 +65,7 @@ function ContentPicker({ sessionId, messageId }: { sessionId: string; messageId:
           type="button"
         />
       </DialogTrigger>
-      <DialogContent className="max-h-[85dvh] flex flex-col">
+      <DialogContent className="max-h-[min(85dvh,calc(100dvh-var(--app-banner-offset,0px)-2rem))] flex flex-col">
         <DialogHeader>
           <DialogTitle>{t`Select content`}</DialogTitle>
           <DialogDescription>

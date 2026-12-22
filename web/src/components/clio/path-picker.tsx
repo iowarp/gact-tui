@@ -99,7 +99,7 @@ export function ClioPathPicker({
         </Button>
       </div>
       <Dialog onOpenChange={setBrowserOpen} open={browserOpen}>
-        <DialogContent className="grid max-h-[min(620px,calc(100dvh-2rem))] grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-lg">
+        <DialogContent className="grid max-h-[min(620px,calc(100dvh-var(--app-banner-offset,0px)-2rem))] grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>{t`Choose a folder`}</DialogTitle>
             <DialogDescription>

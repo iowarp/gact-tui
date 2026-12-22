@@ -3,7 +3,7 @@
 export const WORKBENCH_SHARE_KEY = 'clio.workbench-share.v1';
 /** The open or closed canvas, kept for this browser tab so a reload shows what was on screen. */
 const WORKBENCH_OPEN_KEY = 'clio.workbench-open.v1';
-const DEFAULT_WORKBENCH_SHARE = 0.4;
+const DEFAULT_WORKBENCH_SHARE = 0.5;
 const MAX_WORKBENCH_SHARE = 0.7;
 const MIN_WORKBENCH_WIDTH = 320;
 export const MIN_CONVERSATION_WIDTH = 360;
@@ -12,7 +12,7 @@ export const OPEN_NAVIGATION_WIDTH = 292;
 /** How long after reopening the window's re-layout may still move the bar. */
 export const RESTORE_WIDTH_MS = 400;
 
-/** The workbench width as a share of the window: 40% to start, then what the user dragged. */
+/** The workbench width as a share of the window: 50% to start, then what the user dragged. */
 export function storedWorkbenchShare(): number {
   if (typeof window === 'undefined') return DEFAULT_WORKBENCH_SHARE;
   const value = Number(window.localStorage.getItem(WORKBENCH_SHARE_KEY));

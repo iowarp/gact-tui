@@ -2818,6 +2818,7 @@ a2ui.surface.deleted implemented
 a2ui.surface.upserted implemented
 approval.resolved implemented
 approval.upserted implemented
+auth.status.changed implemented
 compaction.completed implemented
 compaction.failed implemented
 compaction.started implemented

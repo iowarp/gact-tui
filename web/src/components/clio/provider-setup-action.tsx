@@ -4,12 +4,15 @@ import { RefreshButton } from './refresh-button';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useAuthPosture } from '@/hooks/use-auth-posture';
+import { formatSignInError, isVaultLockedError } from '@/lib/credential-location';
 import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 import { cn } from '@/lib/utils';
 import type { ProviderActionFlow } from './provider-action-flows';
 import { ProviderActionSteps } from './provider-action-steps';
 import { ProviderAuthPanel } from './provider-auth-panel';
 import { ProviderLoginButton } from './provider-login-button';
+import { SecretStorePostureNotice } from './secret-store-posture-notice';
 import type { ProviderActions } from './provider-setup-state';
 import { ph, t } from '@lingui/core/macro';
 
@@ -46,9 +49,17 @@ export function ProviderSetupAction({
   failed = false,
 }: ProviderSetupActionProps) {
   const inPractice = usePracticeLayer();
+  const posture = useAuthPosture();
   const [apiKey, setApiKey] = useState(() => (inPractice ? 'sk-practice-demo-key' : ''));
   const busy = Boolean(actions.stage);
   const waitingForPerson = Boolean(actions.authFlow);
+
+  const storesCredentials = flow === 'api_key' || flow === 'sign_in';
+  const vaultCardShown = storesCredentials && Boolean(posture.data?.locked);
+  const completeError =
+    vaultCardShown && isVaultLockedError(actions.completeAuthentication.error)
+      ? undefined
+      : formatSignInError(actions.completeAuthentication.error);
 
   return (
     <div
@@ -58,19 +69,29 @@ export function ProviderSetupAction({
       )}
       data-slot="provider-setup-action"
     >
+      {storesCredentials ? <SecretStorePostureNotice className="w-full text-left" /> : null}
       {actions.stage ? <ProviderActionSteps flow={flow} stage={actions.stage} /> : null}
       {waitingForPerson && actions.authFlow ? (
         <ProviderAuthPanel
           authFlow={actions.authFlow}
           authPaste={actions.authPaste}
-          completeError={actions.completeAuthentication.error?.message}
+          completeError={completeError}
           completePending={actions.completeAuthentication.isPending}
           launchError={actions.authLaunchError}
           onComplete={() => actions.completeAuthentication.mutate()}
           onLaunchError={actions.setAuthLaunchError}
           onPasteChange={actions.setAuthPaste}
+          onStartOver={(options) => {
+            actions.setAuthPaste('');
+            actions.completeAuthentication.reset();
+            actions.authenticate.mutate({
+              method: actions.authFlow?.device && !actions.authFlow.browser ? 'device' : 'browser',
+              external: options?.external,
+            });
+          }}
           pollingState={actions.authStatus.data?.state}
           providerLabel={providerLabel}
+          startOverPending={actions.authenticate.isPending}
         />
       ) : busy ? null : flow === 'api_key' ? (
         <form
