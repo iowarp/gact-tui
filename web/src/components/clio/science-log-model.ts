@@ -20,6 +20,8 @@ import { t, ph, plural } from '@lingui/core/macro';
 export interface ScienceState {
   label: string;
   tone: 'running' | 'supported' | 'refuted' | 'superseded' | 'neutral';
+  /** A plain explanation for the hover hint, when the label alone needs one. */
+  hint?: string;
 }
 
 export interface StudyNode {
@@ -69,6 +71,7 @@ export function hasExperimentRun(
   if (branch?.handle?.trim()) return true;
   return (
     RUNNING.has(status) ||
+    status === 'unknown' ||
     status === 'awaiting_verdict' ||
     status === 'done' ||
     status === 'completed' ||
@@ -83,6 +86,11 @@ function capitalizeStatus(raw: string): string {
   return cleaned ? cleaned.charAt(0).toUpperCase() + cleaned.slice(1) : '';
 }
 
+/** Why an experiment's run state is unknown: the server cannot yet read whether it ended. */
+export function unknownRunHint(): string {
+  return t`Can't confirm yet whether this run is still going.`;
+}
+
 /** An entry's status as text; hypotheses and experiments use the log's own vocabulary. */
 export function entryState(
   entry: Pick<ScienceEntry, 'status' | 'type' | 'branch'>,
@@ -94,6 +102,8 @@ export function entryState(
   if (status === 'superseded') return { label: t`Replaced`, tone: 'superseded' };
   if (status === 'reframed') return { label: t`Question changed`, tone: 'superseded' };
   if (status === 'awaiting_verdict') return { label: t`Awaiting verdict`, tone: 'neutral' };
+  if (status === 'unknown' && entry.type === 'experiment')
+    return { label: t`Run status unknown`, tone: 'neutral', hint: unknownRunHint() };
   if (RUNNING.has(status)) return { label: t`Running`, tone: 'running' };
   if (status === 'open') return { label: t({ message: 'Open', context: 'status' }), tone: 'neutral' };
   if (status === 'recorded') return { label: t`Recorded`, tone: 'neutral' };

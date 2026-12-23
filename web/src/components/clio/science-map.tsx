@@ -639,14 +639,26 @@ function Minimap({
   );
 }
 
-function Kind({ label, state, tone }: { label: string; state?: string; tone?: MapCard['tone'] }) {
+function Kind({
+  label,
+  state,
+  tone,
+  hint,
+}: {
+  label: string;
+  state?: string;
+  tone?: MapCard['tone'];
+  hint?: string;
+}) {
   return (
     <span className="block text-meta leading-[18px] font-medium text-muted-foreground">
       {label}
       {state ? (
         <>
           {', '}
-          <span className={toneText(tone ?? 'plain')}>{state}</span>
+          <span className={toneText(tone ?? 'plain')} {...hintProps(hint)}>
+            {state}
+          </span>
         </>
       ) : null}
     </span>
@@ -767,6 +779,7 @@ function cardBody(card: MapCard, view: StudyView, limits: VerticalSpaceLimits): 
       return (
         <>
           <Kind
+            hint={expState?.hint}
             label={t`Method`}
             state={expState?.label.toLowerCase()}
             tone={card.tone}

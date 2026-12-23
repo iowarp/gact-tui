@@ -10899,6 +10899,10 @@ msgstr "Δεν είναι προσβάσιμο"
 msgid "Can't check updates"
 msgstr "Δεν είναι δυνατός ο έλεγχος για ενημερώσεις"
 
+#: src/components/clio/science-log-model.ts
+msgid "Can't confirm yet whether this run is still going."
+msgstr "Δεν μπορεί ακόμη να επιβεβαιωθεί αν αυτή η εκτέλεση συνεχίζεται."
+
 #: src/lib/connection-attempt.ts
 #: src/routes/connection-page.tsx
 msgid "Can't connect"
@@ -39583,6 +39587,11 @@ msgstr "Εκτέλεση κελύφους"
 #: src/components/clio/science-log-panel.tsx
 msgid "Run status"
 msgstr "Κατάσταση εκτέλεσης"
+
+#: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-model.ts
+msgid "Run status unknown"
+msgstr "Άγνωστη κατάσταση εκτέλεσης"
 
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Run this conversation on"
