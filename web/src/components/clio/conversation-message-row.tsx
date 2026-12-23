@@ -945,6 +945,7 @@ export function conversationMessageRowPropsEqual(
     left.onActionCardAction !== right.onActionCardAction ||
     left.onForkFromMessage !== right.onForkFromMessage ||
     left.onRewindToMessage !== right.onRewindToMessage ||
+    left.onRestoreCheckpoint !== right.onRestoreCheckpoint ||
     left.onRetryMessage !== right.onRetryMessage ||
     left.onCancelPendingSteer !== right.onCancelPendingSteer ||
     left.onInteractionResponse !== right.onInteractionResponse ||

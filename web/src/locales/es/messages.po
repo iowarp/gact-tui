@@ -25043,6 +25043,10 @@ msgstr "Hay salida posterior abajo. Desplázate hacia abajo para leerla."
 msgid "Later step"
 msgstr "Paso posterior"
 
+#: src/components/clio/message-history-actions.tsx
+msgid "Later work is kept in an archived continuation. Ignored files, running services and external shell effects are not restored."
+msgstr "El trabajo posterior se guarda en una continuación archivada. Los archivos ignorados, los servicios en ejecución y los efectos externos del shell no se restauran."
+
 #: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
 msgid "Latest"
@@ -37047,6 +37051,10 @@ msgstr "Registros revisados"
 msgid "Records to capture"
 msgstr "Registros que capturar"
 
+#: src/components/clio/message-history-actions.tsx
+msgid "Recover interrupted rewind"
+msgstr "Recuperar tras un retroceso interrumpido"
+
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Recovered conversation context"
 msgstr "Contexto de conversación recuperado"
@@ -38990,6 +38998,10 @@ msgstr "Reiniciar asignación"
 msgid "Restart flow"
 msgstr "Reiniciar flujo"
 
+#: src/components/clio/message-history-actions.tsx
+msgid "Restart from conversation excerpts; keep the current files"
+msgstr "Reiniciar desde extractos de la conversación; conservar los archivos actuales"
+
 #: src/components/clio/closed-view-card.tsx
 msgid "Restart live view"
 msgstr "Reiniciar vista en vivo"
@@ -39051,6 +39063,7 @@ msgid "Restarting and reconnecting"
 msgstr "Reiniciando y reconectando"
 
 #: src/components/clio/archived-sessions-dialog.tsx
+#: src/components/clio/message-history-actions.tsx
 #: src/components/clio/window-controls.tsx
 msgid "Restore"
 msgstr "Restaurar"
@@ -39071,9 +39084,22 @@ msgstr "Restaurar {title}"
 msgid "Restore canvas beside conversation"
 msgstr "Restaurar el lienzo junto a la conversación"
 
+#: src/components/clio/message-history-actions.tsx
+msgid "Restore checkpoint"
+msgstr "Restaurar punto de control"
+
 #: src/components/clio/runtime-package-labels.tsx
+#: src/hooks/use-session-history-actions.ts
 msgid "Restore failed"
 msgstr "Falló la restauración"
+
+#: src/components/clio/message-history-actions.tsx
+msgid "Restore files and conversation"
+msgstr "Restaurar archivos y conversación"
+
+#: src/components/clio/message-history-actions.tsx
+msgid "Restore files only; keep the current conversation"
+msgstr "Restaurar solo archivos; conservar la conversación actual"
 
 #: src/components/clio/archived-sessions-dialog.tsx
 msgid "Restore one to the sidebar, or delete it for good."
@@ -39087,12 +39113,21 @@ msgstr "Restaurar tamaño"
 msgid "Restore split view (50%)"
 msgstr "Restaurar vista dividida (50 %)"
 
+#: src/components/clio/message-history-actions.tsx
+msgid "Restore the conversation and any affected files to their state before the interrupted rewind."
+msgstr "Restaura la conversación y los archivos afectados al estado en que se encontraban antes del retroceso interrumpido."
+
+#: src/components/clio/message-history-actions.tsx
+msgid "Restore this checkpoint?"
+msgstr "¿Restaurar este punto de control?"
+
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Restore this version"
 msgstr "Restaurar esta versión"
 
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/runtime-package-labels.tsx
+#: src/hooks/use-session-history-actions.ts
 msgid "Restored"
 msgstr "Restaurado"
 

@@ -30,6 +30,12 @@ const rollbackResultSchema = z.object({
   deleted_message_ids: z.array(z.string()).default([]),
   message_count: z.number().int().nonnegative(),
 });
+
+export interface CheckpointRewind {
+  messageId: string;
+  mode: 'paired' | 'files' | 'summary' | 'recover';
+}
+
 const compactResultSchema = z.object({
   session_id: z.string(),
   compacted: z.boolean(),
@@ -220,6 +226,28 @@ export class SessionHistoryRepository {
       body: { message_id: messageId, include_target: includeTarget },
       decode: (value) => rollbackResultSchema.parse(value),
       signal,
+    });
+  }
+
+  /** The peer keeps the checkpoint message. Files and recovery do not delete messages. */
+  public restoreCheckpoint(sessionId: string, { messageId, mode }: CheckpointRewind) {
+    const result = z.object({
+      session_id: z.literal(sessionId),
+      mode: z.literal(mode),
+      archive_id: z.string().min(1),
+    });
+    return this.transport.request({
+      method: 'POST',
+      path: `/v1/sessions/${encodeURIComponent(sessionId)}/rewind`,
+      body: { message_id: messageId, include_target: false, mode },
+      decode: (value) => {
+        const restored = result.parse(value);
+        const deleted_message_ids =
+          mode === 'files' || mode === 'recover'
+            ? []
+            : rollbackResultSchema.parse(value).deleted_message_ids;
+        return { ...restored, deleted_message_ids };
+      },
     });
   }
 

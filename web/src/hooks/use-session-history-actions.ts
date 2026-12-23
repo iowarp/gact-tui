@@ -1,3 +1,5 @@
+import type { CheckpointRewind } from '@clio/core/v3';
+import { externalAgentQueryKeys } from '@/lib/external-agents';
 import { queryKeys } from '@/lib/query-keys';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
@@ -101,6 +103,27 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
       toast.error(t`Unable to rewind this conversation`, { description: error.message }),
   });
 
+  const restore = useMutation({
+    mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'rewind'),
+    mutationFn: (target: CheckpointRewind) => repository.restoreCheckpoint(sessionId, target),
+    onSuccess: (result) => {
+      removeSessionMessages(sessionId, result.deleted_message_ids);
+      toast.success(t`Restored`);
+    },
+    onError: (error) => toast.error(t`Restore failed`, { description: error.message }),
+    onSettled: async () => {
+      // A failed request may have left a recovery intent on the peer.
+      await Promise.all([
+        refreshFocusedSession(),
+        ...[
+          queryKeys.sessionFamily(settings.endpoint, sessionId),
+          externalAgentQueryKeys.settings(settings.endpoint, sessionId),
+          externalAgentQueryKeys.diff(settings.endpoint, sessionId),
+        ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+      ]);
+    },
+  });
+
   const share = useMutation({
     mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'share'),
     mutationFn: async (ttlSeconds: number) => {
@@ -111,6 +134,6 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
       toast.error(t`Unable to create a share link`, { description: error.message }),
   });
 
-  const isPending = [compact, fork, rewind, share, undo].some((action) => action.isPending);
-  return { compact, fork, rewind, share, undo, isPending };
+  const isPending = [compact, fork, restore, rewind, share, undo].some((action) => action.isPending);
+  return { compact, fork, restore, rewind, share, undo, isPending };
 }

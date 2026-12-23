@@ -25043,6 +25043,10 @@ msgstr "Υπάρχει επόμενη έξοδος πιο κάτω. Κάντε �
 msgid "Later step"
 msgstr "Μεταγενέστερο βήμα"
 
+#: src/components/clio/message-history-actions.tsx
+msgid "Later work is kept in an archived continuation. Ignored files, running services and external shell effects are not restored."
+msgstr "Η μεταγενέστερη εργασία διατηρείται σε αρχειοθετημένη συνέχεια. Τα αγνοημένα αρχεία, οι εκτελούμενες υπηρεσίες και οι εξωτερικές επιδράσεις του κελύφους δεν επαναφέρονται."
+
 #: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
 msgid "Latest"
@@ -37047,6 +37051,10 @@ msgstr "Εγγραφές που ελέγχθηκαν"
 msgid "Records to capture"
 msgstr "Εγγραφές προς καταγραφή"
 
+#: src/components/clio/message-history-actions.tsx
+msgid "Recover interrupted rewind"
+msgstr "Ανάκτηση μετά από διακοπή επαναφοράς"
+
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Recovered conversation context"
 msgstr "Ανακτημένο πλαίσιο συνομιλίας"
@@ -38990,6 +38998,10 @@ msgstr "Επανεκκίνηση ανάθεσης"
 msgid "Restart flow"
 msgstr "Επανεκκίνηση ροής"
 
+#: src/components/clio/message-history-actions.tsx
+msgid "Restart from conversation excerpts; keep the current files"
+msgstr "Επανεκκίνηση από αποσπάσματα της συνομιλίας· διατήρηση των τρεχόντων αρχείων"
+
 #: src/components/clio/closed-view-card.tsx
 msgid "Restart live view"
 msgstr "Επανεκκίνηση ζωντανής προβολής"
@@ -39051,6 +39063,7 @@ msgid "Restarting and reconnecting"
 msgstr "Επανεκκίνηση και επανασύνδεση"
 
 #: src/components/clio/archived-sessions-dialog.tsx
+#: src/components/clio/message-history-actions.tsx
 #: src/components/clio/window-controls.tsx
 msgid "Restore"
 msgstr "Επαναφορά"
@@ -39071,9 +39084,22 @@ msgstr "Επαναφορά {title}"
 msgid "Restore canvas beside conversation"
 msgstr "Επαναφορά καμβά δίπλα στη συνομιλία"
 
+#: src/components/clio/message-history-actions.tsx
+msgid "Restore checkpoint"
+msgstr "Επαναφορά σημείου ελέγχου"
+
 #: src/components/clio/runtime-package-labels.tsx
+#: src/hooks/use-session-history-actions.ts
 msgid "Restore failed"
 msgstr "Η επαναφορά απέτυχε"
+
+#: src/components/clio/message-history-actions.tsx
+msgid "Restore files and conversation"
+msgstr "Επαναφορά αρχείων και συνομιλίας"
+
+#: src/components/clio/message-history-actions.tsx
+msgid "Restore files only; keep the current conversation"
+msgstr "Επαναφορά μόνο αρχείων· διατήρηση της τρέχουσας συνομιλίας"
 
 #: src/components/clio/archived-sessions-dialog.tsx
 msgid "Restore one to the sidebar, or delete it for good."
@@ -39087,12 +39113,21 @@ msgstr "Επαναφορά μεγέθους"
 msgid "Restore split view (50%)"
 msgstr "Επαναφορά διαιρεμένης προβολής (50%)"
 
+#: src/components/clio/message-history-actions.tsx
+msgid "Restore the conversation and any affected files to their state before the interrupted rewind."
+msgstr "Επαναφέρετε τη συνομιλία και τυχόν επηρεαζόμενα αρχεία στην κατάσταση που είχαν πριν από την επαναφορά που διακόπηκε."
+
+#: src/components/clio/message-history-actions.tsx
+msgid "Restore this checkpoint?"
+msgstr "Να γίνει επαναφορά αυτού του σημείου ελέγχου;"
+
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Restore this version"
 msgstr "Επαναφορά αυτής της έκδοσης"
 
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/runtime-package-labels.tsx
+#: src/hooks/use-session-history-actions.ts
 msgid "Restored"
 msgstr "Επαναφέρθηκε"
 

@@ -25042,6 +25042,10 @@ msgstr "Later output is below. Scroll down to read it."
 msgid "Later step"
 msgstr "Later step"
 
+#: src/components/clio/message-history-actions.tsx
+msgid "Later work is kept in an archived continuation. Ignored files, running services and external shell effects are not restored."
+msgstr "Later work is kept in an archived continuation. Ignored files, running services and external shell effects are not restored."
+
 #: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
 msgid "Latest"
@@ -37046,6 +37050,10 @@ msgstr "Records reviewed"
 msgid "Records to capture"
 msgstr "Records to capture"
 
+#: src/components/clio/message-history-actions.tsx
+msgid "Recover interrupted rewind"
+msgstr "Recover interrupted rewind"
+
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Recovered conversation context"
 msgstr "Recovered conversation context"
@@ -38989,6 +38997,10 @@ msgstr "Restart assignment"
 msgid "Restart flow"
 msgstr "Restart flow"
 
+#: src/components/clio/message-history-actions.tsx
+msgid "Restart from conversation excerpts; keep the current files"
+msgstr "Restart from conversation excerpts; keep the current files"
+
 #: src/components/clio/closed-view-card.tsx
 msgid "Restart live view"
 msgstr "Restart live view"
@@ -39050,6 +39062,7 @@ msgid "Restarting and reconnecting"
 msgstr "Restarting and reconnecting"
 
 #: src/components/clio/archived-sessions-dialog.tsx
+#: src/components/clio/message-history-actions.tsx
 #: src/components/clio/window-controls.tsx
 msgid "Restore"
 msgstr "Restore"
@@ -39070,9 +39083,22 @@ msgstr "Restore {title}"
 msgid "Restore canvas beside conversation"
 msgstr "Restore canvas beside conversation"
 
+#: src/components/clio/message-history-actions.tsx
+msgid "Restore checkpoint"
+msgstr "Restore checkpoint"
+
 #: src/components/clio/runtime-package-labels.tsx
+#: src/hooks/use-session-history-actions.ts
 msgid "Restore failed"
 msgstr "Restore failed"
+
+#: src/components/clio/message-history-actions.tsx
+msgid "Restore files and conversation"
+msgstr "Restore files and conversation"
+
+#: src/components/clio/message-history-actions.tsx
+msgid "Restore files only; keep the current conversation"
+msgstr "Restore files only; keep the current conversation"
 
 #: src/components/clio/archived-sessions-dialog.tsx
 msgid "Restore one to the sidebar, or delete it for good."
@@ -39086,12 +39112,21 @@ msgstr "Restore size"
 msgid "Restore split view (50%)"
 msgstr "Restore split view (50%)"
 
+#: src/components/clio/message-history-actions.tsx
+msgid "Restore the conversation and any affected files to their state before the interrupted rewind."
+msgstr "Restore the conversation and any affected files to their state before the interrupted rewind."
+
+#: src/components/clio/message-history-actions.tsx
+msgid "Restore this checkpoint?"
+msgstr "Restore this checkpoint?"
+
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Restore this version"
 msgstr "Restore this version"
 
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/runtime-package-labels.tsx
+#: src/hooks/use-session-history-actions.ts
 msgid "Restored"
 msgstr "Restored"
 

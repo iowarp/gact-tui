@@ -136,6 +136,13 @@ export interface CreateExternalAgentSessionResponse {
   agent_card?: Record<string, unknown> | null;
 }
 
+export interface CodeCheckpoint {
+  paired: boolean;
+  files: boolean;
+  summary: boolean;
+  detail: string;
+}
+
 export function sessionExternalAgentMeta(
   metadata: Record<string, unknown> | null | undefined,
 ): {
@@ -146,12 +153,17 @@ export function sessionExternalAgentMeta(
   branch?: string;
   base_branch?: string;
   repo_root?: string;
+  checkpoints: boolean;
+  pendingRewindMessageId?: string;
+  checkpoint?: CodeCheckpoint;
 } | null {
   if (!metadata || typeof metadata !== 'object') return null;
   const raw = metadata.external_agent;
   if (!raw || typeof raw !== 'object') return null;
   const record = raw as Record<string, unknown>;
   if (typeof record.id !== 'string' || !record.id.trim()) return null;
+  const point = record.checkpoint;
+  const pending = record.pending_rewind;
   return {
     id: record.id.trim(),
     protocol: typeof record.protocol === 'string' ? record.protocol : undefined,
@@ -160,6 +172,23 @@ export function sessionExternalAgentMeta(
     branch: typeof record.branch === 'string' ? record.branch : undefined,
     base_branch: typeof record.base_branch === 'string' ? record.base_branch : undefined,
     repo_root: typeof record.repo_root === 'string' ? record.repo_root : undefined,
+    checkpoints: record.checkpoints === true,
+    pendingRewindMessageId:
+      pending &&
+      typeof pending === 'object' &&
+      'message_id' in pending &&
+      typeof pending.message_id === 'string'
+        ? pending.message_id
+        : undefined,
+    checkpoint:
+      point && typeof point === 'object' && !Array.isArray(point)
+        ? {
+            paired: 'ready' in point && point.ready === true,
+            files: 'files' in point && point.files === true,
+            summary: 'summary' in point && point.summary === true,
+            detail: 'detail' in point && typeof point.detail === 'string' ? point.detail : '',
+          }
+        : undefined,
   };
 }
 
@@ -245,12 +274,15 @@ export function selectExternalAgentsForSurface(
   return [...available, ...unavailable];
 }
 
+export function isClioCoder(agent: { id: string; protocol?: string } | null): boolean {
+  return agent?.id === 'clio-coder' && agent.protocol === 'acp';
+}
+
 export function selectCodeExternalAgents(
   agents: readonly ExternalAgentEntry[] | undefined,
 ): ExternalAgentEntry[] {
   return selectExternalAgentsForSurface(agents, 'code').filter(
-    (entry) =>
-      entry.plugin_id === 'coding' && entry.id === 'clio-coder' && entry.protocol === 'acp',
+    (entry) => entry.plugin_id === 'coding' && isClioCoder(entry),
   );
 }
 

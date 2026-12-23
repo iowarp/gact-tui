@@ -25043,6 +25043,10 @@ msgstr "下に後続の出力があります。下にスクロールすると読
 msgid "Later step"
 msgstr "後続のステップ"
 
+#: src/components/clio/message-history-actions.tsx
+msgid "Later work is kept in an archived continuation. Ignored files, running services and external shell effects are not restored."
+msgstr "それ以降の作業はアーカイブ済みの継続に保持されます。無視されたファイル、実行中のサービス、外部シェルの影響は復元されません。"
+
 #: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
 msgid "Latest"
@@ -37047,6 +37051,10 @@ msgstr "確認済みのレコード"
 msgid "Records to capture"
 msgstr "取得するレコード数"
 
+#: src/components/clio/message-history-actions.tsx
+msgid "Recover interrupted rewind"
+msgstr "中断した巻き戻しから復旧"
+
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Recovered conversation context"
 msgstr "復元された会話のコンテキスト"
@@ -38990,6 +38998,10 @@ msgstr "割り当てを再開始"
 msgid "Restart flow"
 msgstr "フローを再開始"
 
+#: src/components/clio/message-history-actions.tsx
+msgid "Restart from conversation excerpts; keep the current files"
+msgstr "会話の抜粋から再開し、現在のファイルは保持する"
+
 #: src/components/clio/closed-view-card.tsx
 msgid "Restart live view"
 msgstr "ライブビューを再起動"
@@ -39051,6 +39063,7 @@ msgid "Restarting and reconnecting"
 msgstr "再起動して再接続中"
 
 #: src/components/clio/archived-sessions-dialog.tsx
+#: src/components/clio/message-history-actions.tsx
 #: src/components/clio/window-controls.tsx
 msgid "Restore"
 msgstr "復元"
@@ -39071,9 +39084,22 @@ msgstr "{title}を復元"
 msgid "Restore canvas beside conversation"
 msgstr "キャンバスを会話の横に戻す"
 
+#: src/components/clio/message-history-actions.tsx
+msgid "Restore checkpoint"
+msgstr "チェックポイントを復元"
+
 #: src/components/clio/runtime-package-labels.tsx
+#: src/hooks/use-session-history-actions.ts
 msgid "Restore failed"
 msgstr "復元に失敗しました"
+
+#: src/components/clio/message-history-actions.tsx
+msgid "Restore files and conversation"
+msgstr "ファイルと会話を復元"
+
+#: src/components/clio/message-history-actions.tsx
+msgid "Restore files only; keep the current conversation"
+msgstr "ファイルのみ復元し、現在の会話は保持する"
 
 #: src/components/clio/archived-sessions-dialog.tsx
 msgid "Restore one to the sidebar, or delete it for good."
@@ -39087,12 +39113,21 @@ msgstr "サイズを元に戻す"
 msgid "Restore split view (50%)"
 msgstr "分割表示に戻す (50%)"
 
+#: src/components/clio/message-history-actions.tsx
+msgid "Restore the conversation and any affected files to their state before the interrupted rewind."
+msgstr "会話と影響を受けたファイルを、中断した巻き戻しを開始する前の状態に戻します。"
+
+#: src/components/clio/message-history-actions.tsx
+msgid "Restore this checkpoint?"
+msgstr "このチェックポイントを復元しますか？"
+
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Restore this version"
 msgstr "このバージョンを復元"
 
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/runtime-package-labels.tsx
+#: src/hooks/use-session-history-actions.ts
 msgid "Restored"
 msgstr "復元済み"
 

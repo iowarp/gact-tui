@@ -11,8 +11,10 @@ import type { useWorkbenchNavigation } from '@/hooks/use-workbench-navigation';
 import type { useWorkspaceData } from '@/hooks/use-workspace-data';
 import type { useWorkspaceNavigationActions } from '@/hooks/use-workspace-navigation-actions';
 import type { useWorkspaceResourceMap } from '@/hooks/use-workspace-resource-map';
-import { canForkSession } from '@/lib/session-state';
+import { isClioCoder, sessionExternalAgentMeta } from '@/lib/external-agents';
+import { canForkSession, isSessionActive } from '@/lib/session-state';
 import { ClioConversationWelcome } from './conversation-welcome';
+import { CheckpointRecovery } from './message-history-actions';
 import { SessionAttentionTools } from './session-attention-tools';
 import type { useWorkspaceQuestions } from './use-workspace-questions';
 import { WorkspaceLiveConversation } from './workspace-live-projections';
@@ -75,7 +77,7 @@ export function WorkspaceTranscript({
     SessionMutations,
     'actionCard' | 'cancelPendingSteer' | 'pendingSteers' | 'retry' | 'send'
   >;
-  history: Pick<ReturnType<typeof useSessionHistoryActions>, 'fork' | 'rewind'>;
+  history: Pick<ReturnType<typeof useSessionHistoryActions>, 'fork' | 'rewind' | 'restore'>;
   navigation: Pick<
     ReturnType<typeof useWorkbenchNavigation>,
     'conversationNavigation' | 'openFlow' | 'openRun' | 'openSubagent' | 'revealWorkbench'
@@ -105,6 +107,10 @@ export function WorkspaceTranscript({
   const catchUpSyncing = transcript.isPlaceholderData || !streamHealthy || manualReloading;
 
   const { actionCard, cancelPendingSteer, retry } = mutations;
+  const peer = sessionExternalAgentMeta(session.metadata);
+  const coder = isClioCoder(peer);
+  const recoveryTarget = coder ? peer?.pendingRewindMessageId : undefined;
+  const checkpointBusy = isSessionActive(state) || mutations.send.isPending;
   const { pendingMessageIds, cancellablePendingMessageIds } =
     workspaceRouteState.pendingSteerMessageIds(mutations.pendingSteers.data ?? []);
   const resetSharedLayout = useResetProjection();
@@ -145,6 +151,12 @@ export function WorkspaceTranscript({
         onRetry={reloadTranscript}
         removal={damaged ? { actions: navigationActions, session } : undefined}
       />
+      {recoveryTarget ? (
+        <CheckpointRecovery
+          disabled={checkpointBusy || history.restore.isPending}
+          onRecover={() => history.restore.mutate({ messageId: recoveryTarget, mode: 'recover' })}
+        />
+      ) : null}
       <SessionAttentionTools attention={attention} sessionId={sessionId} />
       <LayoutGroup>
         {/* popLayout already takes the leaving surface out of flow; letting presence
@@ -192,7 +204,14 @@ export function WorkspaceTranscript({
                 onOpenSubagent={navigation.openSubagent}
                 onOpenFlow={navigation.openFlow}
                 onOpenRun={navigation.openRun}
-                onRewindToMessage={history.rewind.mutateAsync}
+                onRewindToMessage={
+                  coder || peer?.checkpoints ? undefined : history.rewind.mutateAsync
+                }
+                onRestoreCheckpoint={
+                  coder && !checkpointBusy && !recoveryTarget
+                    ? history.restore.mutateAsync
+                    : undefined
+                }
                 onRetryMessage={retry.mutateAsync}
                 cancellablePendingMessageIds={cancellablePendingMessageIds}
                 cancellingPendingMessageId={
@@ -200,7 +219,13 @@ export function WorkspaceTranscript({
                 }
                 onCancelPendingSteer={cancelPendingSteer.mutateAsync}
                 pendingMessageIds={pendingMessageIds}
-                rewindingMessageId={history.rewind.isPending ? history.rewind.variables : undefined}
+                rewindingMessageId={
+                  history.restore.isPending
+                    ? history.restore.variables.messageId
+                    : history.rewind.isPending
+                      ? history.rewind.variables
+                      : undefined
+                }
                 retryingMessageId={retry.isPending ? retry.variables : undefined}
                 resources={resources}
                 mcpAppRepository={repository}
