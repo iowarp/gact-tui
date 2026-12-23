@@ -11,6 +11,8 @@ export interface SourceBuild {
   short: string;
   /** The checkout's branch, when the service names one. */
   branch?: string;
+  /** The GitHub `owner/repo` already holding the commit, when the service vouches for it. */
+  repository?: string;
 }
 
 /**
@@ -25,10 +27,12 @@ export function sourceBuildOf(versions: CapabilityVersions | undefined): SourceB
     /\+g?([0-9a-f]{7,40})$/iu.exec(versions.backend_build ?? '')?.[1];
   if (!commit) return undefined;
   const branch = versions.source_branch?.trim();
+  const repository = versions.source_repository?.trim();
   return {
     commit,
     short: commit.slice(0, 7),
     branch: branch && branch !== 'HEAD' ? branch : undefined,
+    repository: repository || undefined,
   };
 }
 
