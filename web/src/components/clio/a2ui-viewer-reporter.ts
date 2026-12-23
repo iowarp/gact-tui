@@ -101,10 +101,17 @@ export interface A2uiViewerReporterOptions {
    */
   watchChanges?: boolean;
   /**
-   * When returning `true`, scheduled keepalive ticks pause until
-   * `flushDeferredKeepalive()` is called; incoming push capture claims still run immediately.
+   * When returning `true`, scheduled keepalive ticks and periodic change checks
+   * pause until `flushDeferredKeepalive()` is called; incoming push capture
+   * claims still run immediately.
    */
   shouldDeferKeepalive?: () => boolean;
+  /**
+   * Wait this many milliseconds before sending the first report so transient
+   * mounts (e.g. fast-scrolled rows) and initial hydration mutations coalesce
+   * into one settled report. Incoming push capture claims bypass the wait.
+   */
+  initialDelayMs?: number;
 }
 
 /**
@@ -124,7 +131,9 @@ export class A2uiViewerReporter {
   private running = false;
   private again = false;
   private stopped = false;
+  private initialDeferred = false;
   private keepaliveDeferred = false;
+  private checkDeferred = false;
   private timer = 0;
   private checker = 0;
 
@@ -134,7 +143,14 @@ export class A2uiViewerReporter {
     live.add(this);
     watchPage();
     document.addEventListener('visibilitychange', this.check);
-    void this.run();
+    const delay = options.initialDelayMs ?? 0;
+    if (delay > 0) {
+      this.timer = window.setTimeout(this.onInitialTick, delay);
+    } else if (options.shouldDeferKeepalive?.()) {
+      this.initialDeferred = true;
+    } else {
+      void this.run();
+    }
   }
 
   get signal(): AbortSignal {
@@ -144,16 +160,37 @@ export class A2uiViewerReporter {
   /** Report the view now, claiming any requests; reports are coalesced while one runs. */
   readonly wake = (): void => {
     if (this.stopped) return;
+    this.initialDeferred = false;
     this.keepaliveDeferred = false;
+    this.checkDeferred = false;
     if (this.running) this.again = true;
     else void this.run();
   };
 
-  /** Fire a keepalive that was deferred while `shouldDeferKeepalive()` returned true. */
+  /** Fire an initial report, keepalive, or change check deferred during scrolling. */
   readonly flushDeferredKeepalive = (): void => {
-    if (this.stopped || !this.keepaliveDeferred) return;
-    this.keepaliveDeferred = false;
-    this.wake();
+    if (this.stopped) return;
+    if (this.initialDeferred || this.keepaliveDeferred) {
+      this.initialDeferred = false;
+      this.keepaliveDeferred = false;
+      this.checkDeferred = false;
+      this.wake();
+      return;
+    }
+    if (this.checkDeferred) {
+      this.checkDeferred = false;
+      this.check();
+    }
+  };
+
+  private readonly onInitialTick = (): void => {
+    if (this.stopped) return;
+    if (this.options.shouldDeferKeepalive?.()) {
+      this.initialDeferred = true;
+      return;
+    }
+    this.initialDeferred = false;
+    void this.run();
   };
 
   private readonly onKeepaliveTick = (): void => {
@@ -169,12 +206,21 @@ export class A2uiViewerReporter {
   /** Report only if the view changed since the last report. */
   readonly check = (): void => {
     if (this.stopped || this.running) return;
+    // Before the first report runs, mutations fold into that initial report.
+    if (!this.sent) return;
+    if (this.options.shouldDeferKeepalive?.()) {
+      this.checkDeferred = true;
+      return;
+    }
+    this.checkDeferred = false;
     if (signature(this.options.report()) !== this.sent) this.wake();
   };
 
   /** A request names this viewer: claim it now, even while another is being answered. */
   private readonly claim = (): void => {
     if (this.stopped) return;
+    this.initialDeferred = false;
+    window.clearTimeout(this.timer);
     if (!this.running) return this.wake();
     void this.send().catch(() => undefined);
   };
