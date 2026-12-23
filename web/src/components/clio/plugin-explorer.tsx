@@ -702,13 +702,11 @@ export function PluginExplorer(props: Omit<PluginDetailPaneProps, 'className'>) 
 function PluginExternalAgentSettingsPanel({ agentId }: { agentId: string }) {
   const sessionsQuery = useExternalAgentSessions(agentId);
   const boundSessions = sessionsQuery.data ?? [];
-  const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
+  const [selectedSessionId, setSelectedSessionId] = useState<string>('');
   const effectiveSessionId =
-    selectedSessionId === null
-      ? (boundSessions[0]?.id ?? '')
-      : boundSessions.some((row) => row.id === selectedSessionId)
-        ? selectedSessionId
-        : '';
+    selectedSessionId && boundSessions.some((row) => row.id === selectedSessionId)
+      ? selectedSessionId
+      : '';
 
   return (
     <div className="mt-3 grid gap-2 rounded-md border border-border p-3">

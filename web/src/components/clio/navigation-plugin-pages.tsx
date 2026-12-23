@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/components/ui/sidebar';
 import { localizedPluginPageTitle, pluginPageRoute, usePluginPages } from '@/lib/a2ui/plugin-pages';
 import { PluginTabIcon } from '@/lib/a2ui/plugin-tab-icons';
-import { useExternalAgents } from '@/lib/external-agents';
+import { findCodeExternalAgent, useExternalAgents } from '@/lib/external-agents';
 import { useMenuAction } from '@/tauri/menu-actions';
 import { toast } from 'sonner';
 import { findComputePage } from './machines/machine-compute-surface';
@@ -19,12 +19,7 @@ export function NavigationPluginPages() {
   const pages = usePluginPages();
   const availablePages = pages.filter((page) => page.available);
   const externalAgents = useExternalAgents();
-  const codeAgent = (externalAgents.data ?? []).find(
-    (agent) =>
-      agent.plugin_id === 'coding' ||
-      agent.subagent?.id === 'coder' ||
-      agent.id === 'clio-coder',
-  );
+  const codeAgent = findCodeExternalAgent(externalAgents.data);
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { isMobile, setOpenMobile } = useSidebar();

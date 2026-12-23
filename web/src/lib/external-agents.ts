@@ -43,6 +43,7 @@ export interface ExternalAgentEntry {
   platforms: string[];
   model_proxy: boolean;
   workspace_mode?: string;
+  surfaces?: string[];
   endpoint?: string;
   subagent?: {
     id?: string;
@@ -214,6 +215,29 @@ export const externalAgentQueryKeys = {
   diff: (endpoint: string, sessionId: string) =>
     ['external-agent-diff', endpoint, sessionId] as const,
 };
+
+export function selectExternalAgentsForSurface(
+  agents: readonly ExternalAgentEntry[] | undefined,
+  surface: string,
+): ExternalAgentEntry[] {
+  if (!agents?.length) return [];
+  const target = surface.trim().toLowerCase();
+  return agents.filter((entry) =>
+    (entry.surfaces ?? []).some((item) => item.trim().toLowerCase() === target),
+  );
+}
+
+export function selectCodeExternalAgents(
+  agents: readonly ExternalAgentEntry[] | undefined,
+): ExternalAgentEntry[] {
+  return selectExternalAgentsForSurface(agents, 'code');
+}
+
+export function findCodeExternalAgent(
+  agents: readonly ExternalAgentEntry[] | undefined,
+): ExternalAgentEntry | undefined {
+  return selectCodeExternalAgents(agents)[0];
+}
 
 export function useExternalAgents(enabled = true) {
   const { settings } = useConnectionSettings();

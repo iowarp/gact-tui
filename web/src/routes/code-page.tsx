@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
 import { useWorkspaceData } from '@/hooks/use-workspace-data';
 import {
+  selectCodeExternalAgents,
   sessionExternalAgentMeta,
   useCreateExternalAgentSession,
   useExternalAgents,
@@ -68,13 +69,7 @@ export function CodePage() {
 
   const agentsQuery = useExternalAgents();
   const codingAgents = useMemo(
-    () =>
-      (agentsQuery.data ?? []).filter(
-        (entry) =>
-          entry.plugin_id === 'coding' ||
-          entry.subagent?.id === 'coder' ||
-          entry.id === 'clio-coder',
-      ),
+    () => selectCodeExternalAgents(agentsQuery.data),
     [agentsQuery.data],
   );
   const [selectedAgentId, setSelectedAgentId] = useState<string>('');
