@@ -170,11 +170,11 @@ function WaitingQuestion({
         {t`The agent asks`}
       </p>
       <p className="mt-0.5 text-sm font-medium leading-snug text-foreground">{linkEntryText(question.prompt, view, onSelectEntry)}</p>
-      {check?.runs ? (
+      {check?.results ? (
         <p className="mt-0.5 text-xs text-muted-foreground">
-          {plural(check.runs, {
-            one: 'This check already has # run on record.',
-            other: 'This check already has # runs on record.',
+          {plural(check.results, {
+            one: 'This check already has # result on record.',
+            other: 'This check already has # results on record.',
           })}
         </p>
       ) : null}
@@ -205,7 +205,7 @@ function WaitingQuestion({
             type="button"
           >
             <GitBranchIcon aria-hidden="true" className="size-3.5" />
-            {plural(check.runs, { one: 'See the run', other: 'See the # runs' })}
+            {plural(check.results, { one: 'See the result', other: 'See the # results' })}
           </button>
         ) : null}
       </div>
@@ -274,12 +274,12 @@ function CheckRow({
     .filter((id) => view.byId.get(id)?.type !== 'question')
     .map((id) => view.nameOf(id))
     .join(', ');
-  const cited = check.citedRun ? view.runById.get(check.citedRun) : undefined;
+  const cited = check.citedResult ? view.resultById.get(check.citedResult) : undefined;
   const citedIdea = cited ? view.ideas.get(cited.idea) : undefined;
   const stoodOn = cited
     ? citedIdea
-      ? t`run ${cited.number}, idea ${citedIdea.number}`
-      : t`run ${cited.number}`
+      ? t`result ${cited.number}, idea ${citedIdea.number}`
+      : t`result ${cited.number}`
     : '';
   const by = check.state === 'waived' ? answeredByText(check.entry.status_by) : '';
   const waiveReason = check.entry.status_reason ?? '';
@@ -333,12 +333,12 @@ function CheckRow({
         ) : null}
       </span>
       {check.changedAfterOutcome ? (
-        <FactIcon label={t`Changed after a result: it replaced a check that already had a run`} warn>
+        <FactIcon label={t`Changed after a result: it replaced a check that already had a result`} warn>
           <AlertTriangleIcon aria-hidden="true" className="size-4" />
         </FactIcon>
       ) : null}
       {check.declaredAfterRun ? (
-        <FactIcon label={t`Written after a run it cites had already started`} warn>
+        <FactIcon label={t`Written after the calls behind a result it cites had begun`} warn>
           <ClockIcon aria-hidden="true" className="size-4" />
         </FactIcon>
       ) : null}
@@ -348,7 +348,7 @@ function CheckRow({
         </FactIcon>
       ) : null}
       <span className="w-14 shrink-0 text-right font-mono text-xs text-muted-foreground tabular-nums" data-check-runs>
-        {plural(check.runs, { one: '# run', other: '# runs' })}
+        {plural(check.results, { one: '# result', other: '# results' })}
       </span>
       <StateTag label={checkStateLabel(check)} tone={checkTone(check.state)} />
     </button>
@@ -509,8 +509,8 @@ function QuestionFindings({
           (() => {
             const leadFromClaim = !explicitAnswerText(question.answer) && Boolean(claims[0]);
             const leadClaim = leadFromClaim ? claims[0] : undefined;
-            const leadRuns = leadClaim
-              ? leadClaim.cites.filter((id) => view.runById.has(id)).length
+            const leadResults = leadClaim
+              ? leadClaim.cites.filter((id) => view.resultById.has(id)).length
               : 0;
             const leadCites = leadClaim ? leadClaim.cites.length : 0;
             const leadActive =
@@ -544,7 +544,7 @@ function QuestionFindings({
                   >
                     {leadText}
                   </button>
-                  {leadClaim && (leadRuns > 0 || leadCites > 0) ? (
+                  {leadClaim && (leadResults > 0 || leadCites > 0) ? (
                     <button
                       aria-pressed={leadActive}
                       className={cn(
@@ -559,8 +559,8 @@ function QuestionFindings({
                       type="button"
                     >
                       <ChevronRightIcon aria-hidden="true" className="size-3.5 shrink-0" />
-                      {leadRuns
-                        ? plural(leadRuns, { one: 'cites # run', other: 'cites # runs' })
+                      {leadResults
+                        ? plural(leadResults, { one: 'cites # result', other: 'cites # results' })
                         : plural(leadCites, { one: 'cites # entry', other: 'cites # entries' })}
                     </button>
                   ) : null}
@@ -577,7 +577,7 @@ function QuestionFindings({
                         trace?.kind === 'claim' &&
                         trace.answer === question.answer?.id &&
                         trace.index === index;
-                      const runs = claim.cites.filter((id) => view.runById.has(id)).length;
+                      const results = claim.cites.filter((id) => view.resultById.has(id)).length;
                       const cites = claim.cites.length;
                       const cleanClaim = view.humanizeText(plainProse(claim.text));
                       return (
@@ -611,8 +611,8 @@ function QuestionFindings({
                             {linkEntryText(plainProse(claim.text), view, onSelectEntry)}
                           </span>
                           <span className="shrink-0 text-xs text-muted-foreground">
-                            {runs
-                              ? plural(runs, { one: 'cites # run', other: 'cites # runs' })
+                            {results
+                              ? plural(results, { one: 'cites # result', other: 'cites # results' })
                               : plural(cites, { one: 'cites # entry', other: 'cites # entries' })}
                           </span>
                         </div>
@@ -754,7 +754,7 @@ function QuestionFindings({
                   ) : null}
                 </span>
                 <span className="w-14 shrink-0 text-right font-mono text-xs text-muted-foreground tabular-nums">
-                  {plural(idea.runs.length, { one: '# run', other: '# runs' })}
+                  {plural(idea.results.length, { one: '# result', other: '# results' })}
                 </span>
                 <StateTag label={verdictLabel(idea.status)} tone={verdictTone(idea.status)} />
               </div>

@@ -773,7 +773,8 @@ function cardBody(card: MapCard, view: StudyView, limits: VerticalSpaceLimits): 
       );
     }
     case 'experiment': {
-      const runs = view.runs.filter((run) => run.experiment === card.entry?.id);
+      const runs = view.runsOf(card.entry?.id ?? '');
+      const results = view.results.filter((result) => result.experiment === card.entry?.id);
       const method = typeof card.entry?.fields['method'] === 'string' ? view.humanizeText(card.entry.fields['method']) : '';
       const expState = card.entry ? entryState(card.entry) : undefined;
       return (
@@ -789,8 +790,11 @@ function cardBody(card: MapCard, view: StudyView, limits: VerticalSpaceLimits): 
           </span>
           <span className="mt-1 flex items-center gap-2 text-meta leading-[18px] text-muted-foreground tabular-nums">
             {runs.length ? plural(runs.length, { one: '# run', other: '# runs' }) : t`No runs yet`}
+            {results.length ? (
+              <span>{plural(results.length, { one: '# result', other: '# results' })}</span>
+            ) : null}
             {['pass', 'fail', 'inconclusive'].map((value) => {
-              const count = runs.filter((run) => run.outcome === value).length;
+              const count = results.filter((result) => result.outcome === value).length;
               return count ? (
                 <span className="inline-flex items-center gap-0.5" key={value}>
                   <OutcomeMark value={value} />{count}

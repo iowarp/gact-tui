@@ -25,7 +25,7 @@ import {
   stopReasonText,
   stopTitle,
   type CheckView,
-  type RunView,
+  type ResultView,
   type StudyView,
 } from './science-study-view';
 import { t } from '@lingui/core/macro';
@@ -105,7 +105,7 @@ export function ScienceChecksGrid({
   const [customNamesWidth, setCustomNamesWidth] = useState<number | undefined>(undefined);
   const [containerWidth, setContainerWidth] = useState(0);
   const scroller = useRef<HTMLDivElement>(null);
-  const runs = view.runs;
+  const runs = view.results;
   const groups = groupsOf(view);
 
   useLayoutEffect(() => {
@@ -171,7 +171,7 @@ export function ScienceChecksGrid({
       <div className="relative" style={{ width: width + 8 + runs.length * COLUMN + 16 }}>
         <div className={cn('flex h-8', head)}>
           <div className={cn(sticky, 'z-30 h-8')} style={{ width: width + 8 }}>
-            <span className="flex-1 px-4 text-xs text-muted-foreground">{t`Run`}</span>
+            <span className="flex-1 px-4 text-xs text-muted-foreground">{t`Result`}</span>
             <PaneResizeHandle
               className="h-8"
               grows="right"
@@ -192,7 +192,7 @@ export function ScienceChecksGrid({
               key={run.id}
               onClick={() => onSelectRun(run.id)}
               style={{ width: COLUMN }}
-              {...hintProps(view.humanizeText(t`Run ${run.number}: ${run.text}`))}
+              {...hintProps(view.humanizeText(t`Result ${run.number}: ${run.text}`))}
               type="button"
             >
               {run.number}
@@ -289,7 +289,7 @@ export function ScienceChecksGrid({
                     const selected = hit && selectedRun === run.id;
                     return hit ? (
                       <button
-                        aria-label={t`Run ${run.number}, ${outcomeLabel(run.outcome)}`}
+                        aria-label={t`Result ${run.number}, ${outcomeLabel(run.outcome)}`}
                         aria-pressed={selected}
                         className={cn(
                           'flex min-h-9 shrink-0 self-stretch items-center justify-center rounded hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
@@ -358,7 +358,7 @@ function took(from: string, to: string): string {
 }
 
 export interface RunDrawerProps {
-  run: RunView;
+  run: ResultView;
   view: StudyView;
   titles: ReadonlyMap<string, string>;
   onClose: () => void;
@@ -392,8 +392,8 @@ export function RunDrawer({
   const before = check ? check.entry.created_at <= (first?.startedAt || run.entry.created_at) : false;
   const others = check
     ? check.outcomes
-        .map((outcome) => view.runById.get(outcome.observation))
-        .filter((other): other is RunView => Boolean(other) && other?.id !== run.id)
+        .map((outcome) => view.resultById.get(outcome.observation))
+        .filter((other): other is ResultView => Boolean(other) && other?.id !== run.id)
     : [];
   const rows: [string, React.ReactNode][] = [];
   if (check)
@@ -405,7 +405,7 @@ export function RunDrawer({
     rows.push([
       t`Check written`,
       [
-        before ? t`before this run` : t`after this run had started`,
+        before ? t`before the calls behind this result began` : t`after the calls behind this result had begun`,
         check.approvedInPlan ? t`in the approved plan` : t`not in the approved plan`,
       ].join(', '),
     ]);
@@ -417,15 +417,15 @@ export function RunDrawer({
     ]);
   if (others.length)
     rows.push([
-      t`Other runs`,
+      t`Other results`,
       others
-        .map((other) => t`Run ${other.number}, ${outcomeLabel(other.outcome).toLowerCase()}`)
+        .map((other) => t`Result ${other.number}, ${outcomeLabel(other.outcome).toLowerCase()}`)
         .join('; '),
     ]);
   const branch = titles.get(run.entry.branch) ?? '';
   rows.push([
     t`Written`,
-    [when(run.entry.created_at), branch ? t`by ${branch}` : '', duration ? t`the run took ${duration}` : '']
+    [when(run.entry.created_at), branch ? t`by ${branch}` : '', duration ? t`its calls took ${duration}` : '']
       .filter(Boolean)
       .join(', '),
   ]);
@@ -433,14 +433,14 @@ export function RunDrawer({
     'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium hover:bg-hover';
   return (
     <section
-      aria-label={t`Run ${run.number}`}
+      aria-label={t`Result ${run.number}`}
       className="flex shrink-0 flex-col bg-background"
       data-slot="science-run-drawer"
       style={{ height, maxHeight: '75%' }}
     >
       <PaneResizeHandle
         grows="up"
-        label={t`Resize the run details`}
+        label={t`Resize the result details`}
         max={640}
         min={140}
         onReset={() => setHeight(DRAWER_DEFAULT)}
@@ -452,7 +452,7 @@ export function RunDrawer({
       <div className="clio-scrollbar min-h-0 min-w-0 flex-1 overflow-auto px-4 py-3" key={run.id}>
         <div className="flex items-center gap-3">
           <h3 className="min-w-0 flex-1 text-h3 font-semibold">
-            {t`Run ${run.number}`}
+            {t`Result ${run.number}`}
           </h3>
           {run.outcome ? (
             <StateTag
@@ -475,7 +475,7 @@ export function RunDrawer({
         <div className="mt-3 flex flex-wrap items-center gap-1">
           <button className={cn(action, 'border border-border')} onClick={() => onOpenRun(run.id)} type="button">
             <ExternalLinkIcon aria-hidden="true" className="size-4" />
-            {t`Open run`}
+            {t`Open result`}
           </button>
           <button className={action} onClick={() => onHowWeKnow(run.id)} type="button">
             <GitBranchIcon aria-hidden="true" className="size-4" />

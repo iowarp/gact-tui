@@ -374,7 +374,7 @@ export function observationGroupHint(
   stateLabel: string,
   expanded = false,
 ): string {
-  const countLabel = plural(members.length, { one: '# run', other: '# runs' });
+  const countLabel = plural(members.length, { one: '# result', other: '# results' });
   const lines = [`${countLabel} (${stateLabel})`];
   const preview = members.slice(0, 3);
   for (const member of preview) {
@@ -383,7 +383,7 @@ export function observationGroupHint(
     lines.push(clean.length > 96 ? `${clean.slice(0, 93)}…` : clean);
   }
   const rest = members.length - preview.length;
-  if (rest > 0) lines.push(plural(rest, { one: '+# more run', other: '+# more runs' }));
+  if (rest > 0) lines.push(plural(rest, { one: '+# more result', other: '+# more results' }));
   lines.push(expanded ? t`Click to collapse` : t`Click to expand`);
   return lines.join('\n');
 }
@@ -447,7 +447,7 @@ export const ENTRY_TYPE_LABELS: Record<ScienceEntry['type'], string> = {
   question: t`Question`,
   hypothesis: t`Idea`,
   experiment: t`Method`,
-  observation: t`Run`,
+  observation: t`Result`,
   evidence: t`Interpretation`,
   reframe: t`Question changed`,
   conclusion: t`Answer`,
@@ -537,7 +537,7 @@ export function studyTree(study: ScienceStudy): StudyNode {
             kind: 'observation-group',
             groupId: groupKey,
             branch,
-            title: plural(childNodes.length, { one: '# run', other: '# runs' }),
+            title: plural(childNodes.length, { one: '# result', other: '# results' }),
             hint: observationGroupHint(childNodes, groupState.label),
             state: groupState,
             derivedFrom: [],

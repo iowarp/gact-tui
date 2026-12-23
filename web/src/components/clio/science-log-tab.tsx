@@ -331,14 +331,14 @@ export function ScienceLogView({
   );
 
   const entry = selected ? byId.get(selected) : undefined;
-  const run = selectedRun ? view.runById.get(selectedRun) : undefined;
+  const run = selectedRun ? view.resultById.get(selectedRun) : undefined;
 
   /** Open an entry's details where the person is; a run that resolved a check opens as a run. */
   const selectEntry = useCallback(
     (id: string) => {
       if (!byId.has(id)) return;
       setActiveViewEntry(undefined);
-      if (view.runById.get(id)?.check) {
+      if (view.resultById.get(id)?.check) {
         setSelected(undefined);
         setSelectedRun((current) => (current === id ? undefined : id));
         return;
@@ -346,7 +346,7 @@ export function ScienceLogView({
       setSelectedRun(undefined);
       setSelected((current) => (current === id ? undefined : id));
     },
-    [byId, view.runById],
+    [byId, view.resultById],
   );
 
   /** Show an entry in Explore, scrolled to and focused. */
@@ -365,11 +365,11 @@ export function ScienceLogView({
 
   const showOnMap = useCallback(
     (id: string) => {
-      const target = view.runById.get(id)?.experiment ?? id;
+      const target = view.resultById.get(id)?.experiment ?? id;
       setMode('map');
       setMapReveal({ id: target, at: Date.now() });
     },
-    [setMode, view.runById],
+    [setMode, view.resultById],
   );
 
   useEffect(() => {
@@ -441,14 +441,14 @@ export function ScienceLogView({
       setSelectedRun(undefined);
       setTrace({ kind: 'check', check: requestedEntryId });
       if (mode === 'explore') setMode('findings');
-    } else if (view.runById.get(requestedEntryId)?.check) {
+    } else if (view.resultById.get(requestedEntryId)?.check) {
       setTrace(undefined);
       setSelected(undefined);
       setSelectedRun(requestedEntryId);
       const nextMode = mode === 'explore' ? 'map' : mode;
       if (nextMode !== mode) setMode(nextMode);
       if (nextMode === 'map') {
-        const target = view.runById.get(requestedEntryId)?.experiment ?? requestedEntryId;
+        const target = view.resultById.get(requestedEntryId)?.experiment ?? requestedEntryId;
         setMapReveal({ id: target, at: entryRequest });
       }
     } else {
@@ -458,7 +458,7 @@ export function ScienceLogView({
       const nextMode = mode === 'explore' || mode === 'checks' ? 'map' : mode;
       if (nextMode !== mode) setMode(nextMode);
       if (nextMode === 'map') {
-        const target = view.runById.get(requestedEntryId)?.experiment ?? requestedEntryId;
+        const target = view.resultById.get(requestedEntryId)?.experiment ?? requestedEntryId;
         setMapReveal({ id: target, at: entryRequest });
       }
     }
@@ -605,7 +605,7 @@ export function ScienceLogView({
                     onSelectEntry={selectEntry}
                     onSelectStop={() => setMode('findings')}
                     reveal={mapReveal}
-                    selected={selected ?? view.runById.get(selectedRun ?? '')?.experiment}
+                    selected={selected ?? view.resultById.get(selectedRun ?? '')?.experiment}
                     verticalSpace={verticalSpace}
                     view={view}
                   />
