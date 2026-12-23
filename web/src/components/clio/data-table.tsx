@@ -18,6 +18,7 @@ import {
   type DataGridFeatures,
 } from '@/components/reui/data-grid/data-grid';
 import { DATA_GRID_PAGE_SIZES } from '@/lib/runtime-limits';
+import { useRetainedState, useRetainsViewState } from '@/lib/a2ui/retained-state';
 import { cn } from '@/lib/utils';
 import {
   ClioRangeColumnFilter,
@@ -31,6 +32,9 @@ import { SurfaceToolbar, type SurfaceCapabilities } from './surface-toolbar';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { formatNumber } from '@/lib/locale-format';
 import { ph, plural, t } from '@lingui/core/macro';
+
+/** TanStack's own page size for an inline table whose producer names none. */
+const DEFAULT_INLINE_PAGE_SIZE = 10;
 
 /** `size` is a starting width in pixels, for a caller that knows its columns' content. */
 export type ClioDataColumn = string | { key: string; label: string; size?: number };
@@ -279,6 +283,34 @@ export function ClioDataTable({
     return sort ? [{ desc: sort.desc, id: sort.column }] : [];
   }, [inlineSort, server]);
 
+  // Inside an A2UI surface an inline table's page outlives a redraw: the
+  // producer's fresh `rows` would otherwise send it back to page one. It turns
+  // back only when the person sorts or filters, and stays within the rows.
+  const retainsPage = useRetainsViewState() && !server;
+  const [keptPage, setKeptPage] = useRetainedState<PaginationState>(`page:${label}`, () => ({
+    pageIndex: 0,
+    pageSize: initialPageSize ?? DEFAULT_INLINE_PAGE_SIZE,
+  }));
+  const viewKey = JSON.stringify([inlineSort ?? null, [...(inlineFilters ?? new Map())]]);
+  const [lastViewKey, setLastViewKey] = useRetainedState(`page:${label}:view`, viewKey);
+  if (viewKey !== lastViewKey) {
+    setLastViewKey(viewKey);
+    if (keptPage.pageIndex) setKeptPage((current) => ({ ...current, pageIndex: 0 }));
+  }
+  const inlinePagination = useMemo<PaginationState | undefined>(() => {
+    if (!retainsPage) return undefined;
+    const lastPage = Math.max(0, Math.ceil(rows.length / keptPage.pageSize) - 1);
+    return { pageIndex: Math.min(keptPage.pageIndex, lastPage), pageSize: keptPage.pageSize };
+  }, [keptPage, retainsPage, rows.length]);
+  const inlinePaging = inlinePagination
+    ? {
+        autoResetPageIndex: false,
+        onPaginationChange: (updater: Updater<PaginationState>) =>
+          setKeptPage(typeof updater === 'function' ? updater(inlinePagination) : updater),
+      }
+    : {};
+  const inlinePageState = inlinePagination ? { pagination: inlinePagination } : {};
+
   const table = useTable({
     columns,
     data,
@@ -309,18 +341,21 @@ export function ClioDataTable({
         }
       : onInlineSortChange
         ? {
+            ...inlinePaging,
             manualSorting: true,
             onSortingChange: (updater: Updater<SortingState>) => {
               const next = typeof updater === 'function' ? updater(sorting) : updater;
               const first = next[0];
               onInlineSortChange(first ? { column: first.id, desc: first.desc } : undefined);
             },
-            state: { rowSelection, sorting },
+            state: { ...inlinePageState, rowSelection, sorting },
           }
         : selectedRows
-          ? { state: { rowSelection } }
-          : {}),
-    ...(!server && initialPageSize
+          ? { ...inlinePaging, state: { ...inlinePageState, rowSelection } }
+          : inlinePagination
+            ? { ...inlinePaging, state: inlinePageState }
+            : {}),
+    ...(!server && !inlinePagination && initialPageSize
       ? { initialState: { pagination: { pageIndex: 0, pageSize: initialPageSize } } }
       : {}),
     // Row ids are the row's index in `rows` (TanStack's default), matching `selectedRows`.

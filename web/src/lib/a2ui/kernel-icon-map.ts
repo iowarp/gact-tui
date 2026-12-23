@@ -16,7 +16,10 @@ import {
   CalendarIcon,
   CameraIcon,
   CheckIcon,
+  ChevronDownIcon,
+  ChevronLeftIcon,
   ChevronRightIcon,
+  ChevronUpIcon,
   CircleAlertIcon,
   CircleCheckIcon,
   CircleXIcon,
@@ -195,6 +198,11 @@ const KERNEL_ICON_MAP = new Map<string, LucideIcon>([
   ['bookOpen', BookOpenIcon],
   ['bookmark', BookmarkIcon],
   ['chevronRight', ChevronRightIcon],
+  // Disclosure glyphs for a collapsible section's toggle (A2UI's foundation
+  // catalog names them chevron-down/-up/-left/-right).
+  ['chevronDown', ChevronDownIcon],
+  ['chevronUp', ChevronUpIcon],
+  ['chevronLeft', ChevronLeftIcon],
   ['cpu', CpuIcon],
   ['externalLink', ExternalLinkIcon],
   ['eye', EyeIcon],

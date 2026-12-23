@@ -14,6 +14,7 @@ import type { SubagentOpenTarget } from './subagent-card';
 import { ConversationInteractionActivity } from './conversation-interaction-activity';
 import {
   isCausalQuestionInteraction,
+  isTurnEndingApprovalInteraction,
   permissionInteractionForTool,
   questionInteractionsForTool,
   splitWaitingQuestion,
@@ -210,34 +211,34 @@ export const ConversationTurn = memo(function ConversationTurn({
       ),
     [recordedIterations, interactions, holdsWaitingCalls, effectiveSessionId, allTools],
   );
-  // Plan decisions are conversation boundaries, not details of hidden activity.
-  // Split at the owning tool (including mid-iteration) without changing wire order.
-  // A pending question is said on its own tool's row ("waiting for you"), so it
-  // stays in place; settled question records keep their tool position and answer.
-  const planReviews = useMemo(
+  // Non-plain pending questions stay anchored at their owning tool (split mid-iteration
+  // without changing wire order). Plain pending questions are said on their tool's row
+  // ("waiting for you"), and turn-ending approvals (such as `plan_exit`) render after
+  // the turn's closing message text in ConversationMessageRow.
+  const toolReviews = useMemo(
     () =>
       interactions?.length
         ? interactions.filter(
             (item) =>
-              item.source.tool_name === 'plan_exit' ||
-              (isToolAnchoredQuestion(item) &&
-                item.status === 'pending' &&
-                !splitWaitingQuestion([item]).waiting),
+              !isTurnEndingApprovalInteraction(item) &&
+              isToolAnchoredQuestion(item) &&
+              item.status === 'pending' &&
+              !splitWaitingQuestion([item]).waiting,
           )
         : EMPTY_PLAN_REVIEWS,
     [interactions],
   );
   const boundaries = useMemo(() => {
-    if (planReviews.length === 0 || iterations.length === 0) return EMPTY_BOUNDARIES;
+    if (toolReviews.length === 0 || iterations.length === 0) return EMPTY_BOUNDARIES;
     const map = new Map<string, PendingInteraction[]>();
     for (const iteration of iterations) {
       for (const tool of iteration.tools) {
-        const reviews = questionInteractionsForTool(planReviews, tool.id);
+        const reviews = questionInteractionsForTool(toolReviews, tool.id);
         if (reviews.length) map.set(tool.id, reviews);
       }
     }
     return map;
-  }, [planReviews, iterations]);
+  }, [toolReviews, iterations]);
   // A started flow is a conversation boundary too: its card stays in the
   // conversation instead of folding into the activity summary (whether started
   // directly or inside a run_code script).
@@ -310,7 +311,7 @@ export const ConversationTurn = memo(function ConversationTurn({
         appendSegment(iteration.activity.length);
     }
     if (group.length) sections.push({ kind: 'activity', iterations: group });
-    const activityInteractions = interactions?.filter((item) => !planReviews.includes(item));
+    const activityInteractions = interactions?.filter((item) => !toolReviews.includes(item));
     const lastActivity = sections.findLastIndex((section) => section.kind === 'activity');
     return (
       <div className="flex min-w-0 flex-col gap-1" data-slot="plan-review-sequence">

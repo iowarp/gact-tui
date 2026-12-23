@@ -5,6 +5,7 @@
 import { createComponentImplementation } from '@a2ui/react/v0_9';
 import { CommonSchemas } from '@a2ui/web_core/v0_9';
 import { z } from 'zod';
+import { RetainViewState } from '@/lib/a2ui/retain-view-state';
 import { ClioDataTableArtifactSource, ClioSelectableDataTable } from './a2ui-data-table';
 import { refinedStrictObject } from './a2ui-refined-schema';
 import { BoundDataQuery } from './bound-data-query';
@@ -72,41 +73,43 @@ export const ClioDataTableCatalogComponent = createComponentImplementation(
       ? (props.setSelection as unknown as SelectionWriter)
       : undefined;
     return (
-      <div style={dataViewFlexStyle(props.weight)}>
-        {props.dataUri ? (
-          <BoundDataQuery
-            dataContext={context.dataContext}
-            query={props.dataQuery as TableDataQuery | undefined}
-          >
-            {(resolvedQuery) => (
-              <ClioDataTableArtifactSource
-                accessibility={props.accessibility}
-                action={props.action ? () => void props.action?.() : undefined}
-                columns={props.columns as ClioDataColumn[] | undefined}
-                componentId={context.componentModel.id}
-                dataQuery={resolvedQuery}
-                dataUri={props.dataUri!}
-                selection={props.selection}
-                selectionField={props.selectionField}
-                setSelection={setSelection}
-                pageSize={props.pageSize}
-              />
-            )}
-          </BoundDataQuery>
-        ) : (
-          <ClioSelectableDataTable
-            accessibility={props.accessibility}
-            action={props.action ? () => void props.action?.() : undefined}
-            columns={props.columns as ClioDataColumn[]}
-            componentId={context.componentModel.id}
-            rows={props.rows as ClioDataRow[]}
-            selection={props.selection}
-            selectionField={props.selectionField}
-            setSelection={setSelection}
-            pageSize={props.pageSize}
-          />
-        )}
-      </div>
+      <RetainViewState id={context.componentModel.id} owner={context.surfaceComponents}>
+        <div style={dataViewFlexStyle(props.weight)}>
+          {props.dataUri ? (
+            <BoundDataQuery
+              dataContext={context.dataContext}
+              query={props.dataQuery as TableDataQuery | undefined}
+            >
+              {(resolvedQuery) => (
+                <ClioDataTableArtifactSource
+                  accessibility={props.accessibility}
+                  action={props.action ? () => void props.action?.() : undefined}
+                  columns={props.columns as ClioDataColumn[] | undefined}
+                  componentId={context.componentModel.id}
+                  dataQuery={resolvedQuery}
+                  dataUri={props.dataUri!}
+                  selection={props.selection}
+                  selectionField={props.selectionField}
+                  setSelection={setSelection}
+                  pageSize={props.pageSize}
+                />
+              )}
+            </BoundDataQuery>
+          ) : (
+            <ClioSelectableDataTable
+              accessibility={props.accessibility}
+              action={props.action ? () => void props.action?.() : undefined}
+              columns={props.columns as ClioDataColumn[]}
+              componentId={context.componentModel.id}
+              rows={props.rows as ClioDataRow[]}
+              selection={props.selection}
+              selectionField={props.selectionField}
+              setSelection={setSelection}
+              pageSize={props.pageSize}
+            />
+          )}
+        </div>
+      </RetainViewState>
     );
   },
 );

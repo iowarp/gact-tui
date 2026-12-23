@@ -12,7 +12,6 @@ import {
   List,
   Modal,
   Slider,
-  Text,
   createComponentImplementation,
   type ReactComponentImplementation,
 } from '@a2ui/react/v0_9';
@@ -73,6 +72,7 @@ import { useArtifactText } from '@/components/clio/artifact-text-query';
 import { ClioStatus, type ClioStatusProps } from '@/components/clio/status';
 import { resolvedCardAction } from './kernel-catalog-card-actions';
 import { KernelIcon } from './kernel-catalog-icon';
+import { KernelText } from './kernel-catalog-text';
 import { A2uiSurface } from './kernel-surface';
 import { dataViewFlexStyle } from '@/components/clio/data-view-layout';
 import { MetricView } from './kernel-metric';
@@ -675,7 +675,7 @@ const AudioPlayer = createComponentImplementation(AudioPlayerApi, ({ props, cont
 // --- Kernel maps ------------------------------------------------------------
 
 const KERNEL_COMPONENT_LIST: ReactComponentImplementation[] = [
-  Text,
+  KernelText,
   Image,
   KernelIcon,
   Video,

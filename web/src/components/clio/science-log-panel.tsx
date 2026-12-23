@@ -20,6 +20,7 @@ import {
   scienceEntryDomId,
   sourceFiles,
   statusReason,
+  unknownRunHint,
   type EntryEdge,
 } from './science-log-model';
 import { humanizeToolName, summarizeCallAction } from './science-log-explorer';
@@ -197,6 +198,9 @@ export function ScienceEntryDetail({
       t`Run status`,
       t`Runs have ended; results are waiting to be read until the verdict is recorded.`,
     ]);
+  }
+  if (entry.type === 'experiment' && entry.status.trim().toLowerCase() === 'unknown') {
+    rows.push([t`Run status`, unknownRunHint()]);
   }
   if (entry.status_reason) rows.push([t`Why`, linkedText(statusReason(entry))]);
   if (linked.length) rows.push([t`Based on`, edgeList(linked, (edge) => edge.to, reference)]);
@@ -445,7 +449,7 @@ function typeRows(
       return facts(entry, [
         [t`Title`, 'title'],
         [t`How it was run`, 'method'],
-        [t`Sample size`, 'sample_size'],
+        [t`Planned runs`, 'sample_size'],
       ]);
     case 'check':
       return facts(entry, [
@@ -515,7 +519,7 @@ function typeRows(
       return facts(entry, [[t`Description`, 'description']]);
     case 'conclusion':
       return [
-        ...facts(entry, [[t`Answer`, 'answer']]),
+        ...facts(entry, [[t({ message: 'Answer', context: 'noun' }), 'answer']]),
         [
           t`Claims`,
           <ConclusionClaims entry={entry} key="claims" linkedText={linkedText} links={links} reference={reference} />,

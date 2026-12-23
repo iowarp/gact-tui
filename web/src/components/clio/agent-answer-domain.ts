@@ -19,6 +19,50 @@ export function isCausalQuestionInteraction(interaction: PendingInteraction): bo
 }
 
 /**
+ * True for a turn-ending approval card (such as `plan_exit`) whose owning tool
+ * runs before the assistant writes its closing message text. Unlike mid-turn
+ * questions (which stay anchored at their tool call), a turn-ending approval
+ * renders after the turn's closing text as the final item the person acts on.
+ */
+export function isTurnEndingApprovalInteraction(interaction: PendingInteraction): boolean {
+  return interaction.source.tool_name === 'plan_exit' || Boolean(interaction.payload?.plan_exit);
+}
+
+/**
+ * Turn-ending approval cards whose owning tool belongs to this message, ordered
+ * by tool appearance (then interaction creation order).
+ */
+export function turnEndingApprovalsForMessage(
+  message: { blocks: readonly { type: string; tool_id?: string }[] },
+  interactions: readonly PendingInteraction[] | undefined,
+  turnToolIds?: readonly string[],
+): PendingInteraction[] {
+  if (!interactions?.length) return [];
+  const toolOrder = new Map<string, number>();
+  const add = (toolId: string | undefined) => {
+    if (toolId && !toolOrder.has(toolId)) toolOrder.set(toolId, toolOrder.size);
+  };
+  for (const block of message.blocks) {
+    if (block.type === 'tool') add(block.tool_id);
+  }
+  for (const toolId of turnToolIds ?? []) add(toolId);
+  if (toolOrder.size === 0) return [];
+  return interactions
+    .filter(
+      (interaction) =>
+        isTurnEndingApprovalInteraction(interaction) &&
+        Boolean(interaction.source.invocation_id) &&
+        toolOrder.has(interaction.source.invocation_id!),
+    )
+    .sort(
+      (left, right) =>
+        (toolOrder.get(left.source.invocation_id!) ?? 0) -
+          (toolOrder.get(right.source.invocation_id!) ?? 0) ||
+        compareQuestionInteractions(left, right),
+    );
+}
+
+/**
  * Return questions correlated with one causal tool invocation, and the connector setup
  * card a connector's call waits on (CN5): its line sits under the call it holds.
  */
@@ -221,7 +265,7 @@ export function splitWaitingQuestion(
     interaction.kind !== 'connector_setup' &&
     !isAgentMcpInteraction(interaction) &&
     !isVariantPickInteraction(interaction) &&
-    interaction.source.tool_name !== 'plan_exit';
+    !isTurnEndingApprovalInteraction(interaction);
   const waiting = questions.find(
     (interaction) => interaction.status === 'pending' && plain(interaction),
   );
@@ -230,6 +274,7 @@ export function splitWaitingQuestion(
     rest: questions.filter(
       (interaction) =>
         interaction !== waiting &&
+        !isTurnEndingApprovalInteraction(interaction) &&
         !(
           toolName === 'ask_user' &&
           interaction.kind === 'question' &&
@@ -258,7 +303,7 @@ export function askedQuestionsForTool(
     (interaction) =>
       interaction.kind !== 'connector_setup' &&
       !isVariantPickInteraction(interaction) &&
-      interaction.source.tool_name !== 'plan_exit' &&
+      !isTurnEndingApprovalInteraction(interaction) &&
       !(toolHasJob && jobFromInteraction(interaction.payload)),
   );
 }
