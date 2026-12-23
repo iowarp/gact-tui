@@ -710,23 +710,36 @@ function PluginExternalAgentSettingsPanel({ agentId }: { agentId: string }) {
 
   return (
     <div className="mt-3 grid gap-2 rounded-md border border-border p-3">
-      {boundSessions.length > 0 ? (
-        <label className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span>{t`Settings scope`}</span>
-          <select
-            aria-label={t`External agent session`}
-            className="h-7 max-w-full rounded border border-border bg-background px-2 text-xs text-foreground"
-            onChange={(event) => setSelectedSessionId(event.target.value)}
-            value={effectiveSessionId}
-          >
-            <option value="">{t`Agent card (read-only)`}</option>
-            {boundSessions.map((row) => (
-              <option key={row.id} value={row.id}>
-                {row.branch ? `${row.title} (${row.branch})` : row.title}
-              </option>
-            ))}
-          </select>
-        </label>
+      {boundSessions.length > 0 || sessionsQuery.hasNextPage ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+          <label className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2">
+            <span>{t`Settings scope`}</span>
+            <select
+              aria-label={t`External agent session`}
+              className="h-7 max-w-full rounded border border-border bg-background px-2 text-xs text-foreground"
+              onChange={(event) => setSelectedSessionId(event.target.value)}
+              value={effectiveSessionId}
+            >
+              <option value="">{t`Agent card (read-only)`}</option>
+              {boundSessions.map((row) => (
+                <option key={row.id} value={row.id}>
+                  {row.branch ? `${row.title} (${row.branch})` : row.title}
+                </option>
+              ))}
+            </select>
+          </label>
+          {sessionsQuery.hasNextPage ? (
+            <Button
+              disabled={sessionsQuery.isFetchingNextPage}
+              onClick={() => void sessionsQuery.fetchNextPage()}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              {sessionsQuery.isFetchingNextPage ? t`Loading…` : t`Load more`}
+            </Button>
+          ) : null}
+        </div>
       ) : null}
       <ExternalAgentSettings
         agentId={agentId}

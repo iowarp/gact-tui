@@ -7,6 +7,210 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: pseudo\n"
 
+#: src/components/clio/plugin-explorer.tsx
+msgid "Agent card (read-only)"
+msgstr ""
+
+#: src/routes/code-page.tsx
+msgid "Base branch"
+msgstr ""
+
+#: src/routes/code-page.tsx
+msgid "Base branch (current)"
+msgstr ""
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Base:"
+msgstr ""
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Changes landed"
+msgstr ""
+
+#: src/routes/code-page.tsx
+msgid "Changes run in an isolated Git worktree."
+msgstr ""
+
+#: src/routes/code-page.tsx
+msgid "Checking connected coding agents…"
+msgstr ""
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Commit message"
+msgstr ""
+
+#: src/routes/code-page.tsx
+msgid "Connected agent"
+msgstr ""
+
+#: src/components/clio/external-agent-settings.tsx
+msgid "Connected agent settings"
+msgstr ""
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Could not land branch"
+msgstr ""
+
+#: src/routes/code-page.tsx
+msgid "Could not start external agent session"
+msgstr ""
+
+#: src/components/clio/external-agent-settings.tsx
+msgid "Could not update agent setting"
+msgstr ""
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Diff truncated to keep the preview responsive."
+msgstr ""
+
+#: src/lib/extension-library-entries.ts
+msgid "External agent"
+msgstr ""
+
+#: src/components/clio/plugin-explorer.tsx
+msgid "External agent session"
+msgstr ""
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Fast-forward {branch}"
+msgstr ""
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Land changes"
+msgstr ""
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Landing strategy"
+msgstr ""
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Landing…"
+msgstr ""
+
+#: src/routes/code-page.tsx
+msgid "Leave blank to use workspace root"
+msgstr ""
+
+#: src/components/clio/external-agent-settings.tsx
+msgid "Loading agent settings…"
+msgstr ""
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Merge into {branch}"
+msgstr ""
+
+#: src/routes/code-page.tsx
+msgid "New Code session"
+msgstr ""
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "No changes in this worktree yet."
+msgstr ""
+
+#: src/components/clio/external-agent-settings.tsx
+msgid "No configurable settings reported for this session yet."
+msgstr ""
+
+#: src/routes/code-page.tsx
+msgid "No external coding agent plugin is installed yet."
+msgstr ""
+
+#: src/routes/code-page.tsx
+msgid "No sessions with this agent yet."
+msgstr ""
+
+#: src/routes/code-page.tsx
+msgid "Open Extensions"
+msgstr ""
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Optional commit message…"
+msgstr ""
+
+#: src/lib/streaming/stream-notices.ts
+msgid "Permission declined ({label})"
+msgstr ""
+
+#: src/components/clio/external-agent-settings.tsx
+msgid "Push notifications"
+msgstr ""
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Reading worktree diff…"
+msgstr ""
+
+#: src/routes/code-page.tsx
+msgid "Recent sessions"
+msgstr ""
+
+#: src/routes/code-page.tsx
+msgid "Repository or folder path (optional — defaults to workspace root)"
+msgstr ""
+
+#: src/routes/code-page.tsx
+msgid "Select a workspace before starting a Code session."
+msgstr ""
+
+#: src/routes/code-page.tsx
+msgid "Select a workspace…"
+msgstr ""
+
+#: src/routes/code-page.tsx
+msgid "Session title"
+msgstr ""
+
+#: src/components/clio/plugin-explorer.tsx
+msgid "Settings scope"
+msgstr ""
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Squash onto {branch}"
+msgstr ""
+
+#: src/routes/code-page.tsx
+msgid "Start a new Code session"
+msgstr ""
+
+#: src/components/clio/external-agent-settings.tsx
+msgid "Start a session with this agent to view and change its live settings."
+msgstr ""
+
+#: src/components/clio/external-agent-settings.tsx
+msgid "State history"
+msgstr ""
+
+#: src/components/clio/external-agent-settings.tsx
+msgid "Streaming"
+msgstr ""
+
+#: src/lib/streaming/stream-notices.ts
+msgid "The external agent permission request was declined."
+msgstr ""
+
+#: src/components/clio/external-agent-settings.tsx
+msgid "This A2A agent did not advertise configurable settings (Agent Card is read-only)."
+msgstr ""
+
+#: src/routes/code-page.tsx
+msgid "Uses your CLIO sign-in and model catalog"
+msgstr ""
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Worktree changes"
+msgstr ""
+
+#: src/routes/code-page.tsx
+msgid "e.g. Fix parser edge cases"
+msgstr ""
+
+#: src/components/clio/extension-library-list.tsx
+msgid "{name} unavailable"
+msgstr ""
+
+#: src/lib/extension-library-entries.ts
+msgid "{protocol} agent"
+msgstr ""
+
 #: src/components/clio/settings-models-rows.tsx
 msgid "— s"
 msgstr ""
@@ -12680,6 +12884,7 @@ msgid "Clear search"
 msgstr ""
 
 #: src/components/clio/ndp-source-picker.tsx
+#: src/routes/code-page.tsx
 msgid "Clear selection"
 msgstr ""
 
@@ -25095,8 +25300,10 @@ msgstr ""
 msgid "Load exact tool records ({0})"
 msgstr ""
 
+#: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/workspace-text-view.tsx
 #: src/components/reui/cascader/cascader-i18n.tsx
+#: src/routes/code-page.tsx
 msgid "Load more"
 msgstr ""
 
@@ -25978,6 +26185,7 @@ msgstr ""
 #: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/model-download-search.tsx
 #: src/components/clio/offer-list-row.tsx
+#: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/runs-explorer.tsx
 #: src/components/clio/settings-about.tsx
 #: src/components/clio/settings-hub-admin.tsx
@@ -25985,6 +26193,7 @@ msgstr ""
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/settings-schedule-dialog.tsx
 #: src/components/clio/workspace-directory-tree.tsx
+#: src/routes/code-page.tsx
 msgid "Loading…"
 msgstr ""
 
