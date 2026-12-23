@@ -53,19 +53,27 @@ export interface ExternalAgentEntry {
 }
 
 export interface ExternalAgentSettingsState {
-  session_id: string;
+  session_id?: string | null;
   agent_id: string;
   protocol: 'acp' | 'a2a' | string;
   active: boolean;
+  editable?: boolean;
   settings: ExternalAgentSetting[];
   settings_extension?: string | null;
+  extension_uri?: string | null;
   agent_card?: {
     name?: string;
     description?: string;
     version?: string;
     url?: string;
     skills?: Array<{ id?: string; name?: string; description?: string; tags?: string[] }>;
-    capabilities?: Record<string, unknown>;
+    capabilities?: {
+      streaming?: boolean;
+      pushNotifications?: boolean;
+      stateTransitionHistory?: boolean;
+      extensions?: Array<{ uri?: string; description?: string; required?: boolean }>;
+      [key: string]: unknown;
+    };
     [key: string]: unknown;
   } | null;
 }
@@ -124,7 +132,7 @@ export interface CreateExternalAgentSessionResponse {
     base_branch?: string;
     repo_root?: string;
   };
-  settings: ExternalAgentSetting[];
+  settings: ExternalAgentSettingsState;
   agent_card?: Record<string, unknown> | null;
 }
 
@@ -202,6 +210,8 @@ export const externalAgentQueryKeys = {
   list: (endpoint: string) => ['external-agents', endpoint] as const,
   settings: (endpoint: string, sessionId: string) =>
     ['external-agent-settings', endpoint, sessionId] as const,
+  agentSettings: (endpoint: string, agentId: string) =>
+    ['external-agent-settings-by-agent', endpoint, agentId] as const,
   diff: (endpoint: string, sessionId: string) =>
     ['external-agent-diff', endpoint, sessionId] as const,
 };
@@ -213,12 +223,11 @@ export function useExternalAgents(enabled = true) {
     enabled: enabled && Boolean(settings.endpoint),
     staleTime: 15_000,
     queryFn: async () => {
-      const payload = await externalAgentRequest<{ agents?: ExternalAgentEntry[] }>(
-        settings.endpoint,
-        settings.token,
-        '/v1/external-agents',
-      );
-      return payload.agents ?? [];
+      const payload = await externalAgentRequest<{
+        agents?: ExternalAgentEntry[];
+        external_agents?: ExternalAgentEntry[];
+      }>(settings.endpoint, settings.token, '/v1/external-agents');
+      return payload.agents ?? payload.external_agents ?? [];
     },
   });
 }
@@ -234,6 +243,21 @@ export function useSessionExternalAgentSettings(sessionId: string | undefined, e
         settings.endpoint,
         settings.token,
         `/v1/sessions/${encodeURIComponent(sessionId ?? '')}/external-agent/settings`,
+      ),
+  });
+}
+
+export function useAgentExternalSettings(agentId: string | undefined, enabled = true) {
+  const { settings } = useConnectionSettings();
+  return useQuery({
+    queryKey: externalAgentQueryKeys.agentSettings(settings.endpoint, agentId ?? ''),
+    enabled: enabled && Boolean(settings.endpoint && agentId),
+    staleTime: 5_000,
+    queryFn: () =>
+      externalAgentRequest<ExternalAgentSettingsState>(
+        settings.endpoint,
+        settings.token,
+        `/v1/external-agents/${encodeURIComponent(agentId ?? '')}/settings`,
       ),
   });
 }
@@ -258,8 +282,14 @@ export function useSetExternalAgentSetting(sessionId: string | undefined) {
       );
     },
     onSuccess: (next) => {
-      if (!sessionId) return;
-      queryClient.setQueryData(externalAgentQueryKeys.settings(settings.endpoint, sessionId), next);
+      if (sessionId) {
+        queryClient.setQueryData(externalAgentQueryKeys.settings(settings.endpoint, sessionId), next);
+      }
+      if (next.agent_id) {
+        void queryClient.invalidateQueries({
+          queryKey: externalAgentQueryKeys.agentSettings(settings.endpoint, next.agent_id),
+        });
+      }
     },
   });
 }

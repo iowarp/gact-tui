@@ -22,7 +22,8 @@ import {
 } from '@/lib/external-agents';
 import { cn } from '@/lib/utils';
 import { DEFAULT_WORKSPACE_ID, workspaceName } from '@/lib/workspace-labels';
-import { workspaceIdFromRoute } from '@/lib/workspace-route-memory';
+import { returnRouteFromState, workspaceIdFromRoute } from '@/lib/workspace-route-memory';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { t } from '@lingui/core/macro';
 
 /**
@@ -33,7 +34,12 @@ import { t } from '@lingui/core/macro';
 export function CodePage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const routeWorkspaceId = workspaceIdFromRoute(location.pathname) ?? DEFAULT_WORKSPACE_ID;
+  const { settings: connectionSettings } = useConnectionSettings();
+  const rememberedRoute = returnRouteFromState(location.state, connectionSettings.endpoint);
+  const routeWorkspaceId =
+    workspaceIdFromRoute(location.pathname) ??
+    workspaceIdFromRoute(rememberedRoute) ??
+    DEFAULT_WORKSPACE_ID;
 
   const workspaceData = useWorkspaceData({
     contextTargetId: '',
@@ -43,21 +49,30 @@ export function CodePage() {
   });
   const workspaces = workspaceData.workspaces.data ?? [];
   const allSessions = workspaceData.allSessions.data ?? workspaceData.sessions.data ?? [];
-  const activeWorkspaceId = workspaces[0]?.id ?? routeWorkspaceId;
+  const activeWorkspaceId =
+    workspaces.find((ws) => ws.id === routeWorkspaceId)?.id ??
+    workspaces[0]?.id ??
+    routeWorkspaceId;
 
   const agentsQuery = useExternalAgents();
-  const agents = agentsQuery.data ?? [];
+  const codingAgents = useMemo(
+    () =>
+      (agentsQuery.data ?? []).filter(
+        (entry) =>
+          entry.workspace_mode === 'worktree' ||
+          entry.subagent?.id === 'coder' ||
+          entry.id === 'clio-coder',
+      ),
+    [agentsQuery.data],
+  );
   const [selectedAgentId, setSelectedAgentId] = useState<string>('');
   const selectedAgent = useMemo(() => {
     if (selectedAgentId) {
-      const explicit = agents.find((a) => a.id === selectedAgentId);
+      const explicit = codingAgents.find((a) => a.id === selectedAgentId);
       if (explicit) return explicit;
     }
-    return (
-      agents.find((a) => a.workspace_mode === 'worktree' || a.subagent?.id === 'coder') ??
-      agents[0]
-    );
-  }, [agents, selectedAgentId]);
+    return codingAgents[0];
+  }, [codingAgents, selectedAgentId]);
 
   const agentSessions = useMemo(() => {
     if (!selectedAgent) return [];
@@ -196,14 +211,14 @@ export function CodePage() {
                   <p className="mt-1 text-sm text-muted-foreground">{selectedAgent.description}</p>
                 ) : null}
               </div>
-              {agents.length > 1 ? (
+              {codingAgents.length > 1 ? (
                 <select
                   aria-label={t`Connected agent`}
                   className="h-8 rounded-md border border-border bg-background px-2 text-xs font-medium text-foreground"
                   onChange={(event) => setSelectedAgentId(event.currentTarget.value)}
                   value={selectedAgent.id}
                 >
-                  {agents.map((entry) => (
+                  {codingAgents.map((entry) => (
                     <option key={entry.id} value={entry.id}>
                       {entry.title || entry.id} ({entry.protocol.toUpperCase()})
                     </option>

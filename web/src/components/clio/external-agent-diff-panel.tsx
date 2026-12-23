@@ -33,6 +33,7 @@ export function ExternalAgentDiffPanel({ sessionId, className }: ExternalAgentDi
       .mutateAsync({
         strategy,
         message: commitMessage.trim() || undefined,
+        targetBranch: diff?.base_branch || undefined,
       })
       .then((result) => {
         setLastLand(result);

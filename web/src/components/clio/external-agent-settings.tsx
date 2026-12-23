@@ -1,6 +1,7 @@
 import { AlertCircleIcon, CheckCircle2Icon, SlidersHorizontalIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import {
+  useAgentExternalSettings,
   useExternalAgents,
   useSessionExternalAgentSettings,
   useSetExternalAgentSetting,
@@ -173,15 +174,46 @@ export function ExternalAgentSettings({
   className,
 }: ExternalAgentSettingsProps) {
   const agentsQuery = useExternalAgents(Boolean(agentId || variant === 'panel'));
-  const settingsQuery = useSessionExternalAgentSettings(sessionId, Boolean(sessionId));
-  const setSetting = useSetExternalAgentSetting(sessionId);
+  const sessionSettingsQuery = useSessionExternalAgentSettings(sessionId, Boolean(sessionId));
+  const agentSettingsQuery = useAgentExternalSettings(agentId, Boolean(!sessionId && agentId));
+
+  const state = sessionId ? sessionSettingsQuery.data : agentSettingsQuery.data;
+  const effectiveSessionId = sessionId ?? state?.session_id ?? undefined;
+  const activeQuery = sessionId ? sessionSettingsQuery : agentSettingsQuery;
+  const setSetting = useSetExternalAgentSetting(effectiveSessionId);
 
   const agent: ExternalAgentEntry | undefined = (agentsQuery.data ?? []).find(
-    (entry) => entry.id === (agentId ?? settingsQuery.data?.agent_id),
+    (entry) => entry.id === (agentId ?? state?.agent_id),
   );
-  const state = settingsQuery.data;
   const settings = state?.settings ?? [];
   const protocol = (state?.protocol ?? agent?.protocol ?? '').toUpperCase();
+  const canEdit = Boolean(effectiveSessionId) && (state?.active ?? true);
+
+  const cardCaps = state?.agent_card?.capabilities;
+  const capabilityBadges: Array<{ key: string; label: string; title?: string }> = [];
+  if (cardCaps && typeof cardCaps === 'object') {
+    if (cardCaps.streaming) {
+      capabilityBadges.push({ key: 'streaming', label: t`Streaming` });
+    }
+    if (cardCaps.pushNotifications) {
+      capabilityBadges.push({ key: 'pushNotifications', label: t`Push notifications` });
+    }
+    if (cardCaps.stateTransitionHistory) {
+      capabilityBadges.push({ key: 'stateTransitionHistory', label: t`State history` });
+    }
+    if (Array.isArray(cardCaps.extensions)) {
+      for (const ext of cardCaps.extensions) {
+        if (ext && typeof ext.uri === 'string' && ext.uri.trim()) {
+          const shortLabel = ext.uri.split(':').slice(-2).join(':');
+          capabilityBadges.push({
+            key: `ext:${ext.uri}`,
+            label: shortLabel || ext.uri,
+            title: ext.description ? `${ext.uri} — ${ext.description}` : ext.uri,
+          });
+        }
+      }
+    }
+  }
 
   const handleChange = (setting: ExternalAgentSetting, value: string | boolean) => {
     void setSetting.mutateAsync({ settingId: setting.id, value }).catch((error: unknown) => {
@@ -194,7 +226,7 @@ export function ExternalAgentSettings({
   };
 
   if (variant === 'strip') {
-    if (!sessionId) return null;
+    if (!effectiveSessionId) return null;
     // Skip duplicate model option in the compact strip when CLIO's own model picker is beside it
     const stripSettings = settings.filter((item) => item.category !== 'model');
     if (stripSettings.length === 0) return null;
@@ -207,7 +239,7 @@ export function ExternalAgentSettings({
         {stripSettings.map((setting) => (
           <SettingControl
             compact
-            disabled={setSetting.isPending}
+            disabled={!canEdit || setSetting.isPending}
             key={setting.id}
             onChange={(value) => handleChange(setting, value)}
             setting={setting}
@@ -278,6 +310,19 @@ export function ExternalAgentSettings({
           {state.agent_card.description ? (
             <p className="mt-1 text-muted-foreground">{state.agent_card.description}</p>
           ) : null}
+          {capabilityBadges.length > 0 ? (
+            <div className="mt-2 flex flex-wrap gap-1" data-slot="a2a-card-capabilities">
+              {capabilityBadges.map((cap) => (
+                <span
+                  className="rounded border border-border bg-background px-1.5 py-0.5 text-[11px] text-muted-foreground"
+                  key={cap.key}
+                  title={cap.title ?? cap.label}
+                >
+                  {cap.label}
+                </span>
+              ))}
+            </div>
+          ) : null}
           {Array.isArray(state.agent_card.skills) && state.agent_card.skills.length > 0 ? (
             <div className="mt-2 flex flex-wrap gap-1">
               {state.agent_card.skills.map((skill, index) => (
@@ -294,17 +339,17 @@ export function ExternalAgentSettings({
         </div>
       ) : null}
 
-      {sessionId ? (
-        settingsQuery.isPending ? (
+      {effectiveSessionId || state ? (
+        activeQuery.isPending ? (
           <p className="text-xs text-muted-foreground">{t`Loading agent settings…`}</p>
-        ) : settingsQuery.error ? (
-          <p className="text-xs text-destructive">{settingsQuery.error.message}</p>
+        ) : activeQuery.error ? (
+          <p className="text-xs text-destructive">{activeQuery.error.message}</p>
         ) : settings.length > 0 ? (
           <div className="space-y-2">
             {settings.map((setting) => (
               <SettingControl
                 compact={false}
-                disabled={setSetting.isPending}
+                disabled={!canEdit || setSetting.isPending}
                 key={setting.id}
                 onChange={(value) => handleChange(setting, value)}
                 setting={setting}
@@ -315,7 +360,9 @@ export function ExternalAgentSettings({
           <p className="text-xs text-muted-foreground">
             {state?.protocol === 'a2a'
               ? t`This A2A agent did not advertise configurable settings (Agent Card is read-only).`
-              : t`No configurable settings reported for this session yet.`}
+              : effectiveSessionId
+                ? t`No configurable settings reported for this session yet.`
+                : t`Start a session with this agent to view and change its live settings.`}
           </p>
         )
       ) : (

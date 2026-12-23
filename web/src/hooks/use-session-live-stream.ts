@@ -315,6 +315,9 @@ export function useSessionLiveStream({
               void queryClient.invalidateQueries({
                 queryKey: externalAgentQueryKeys.settings(settings.endpoint, sessionId),
               });
+              void queryClient.invalidateQueries({
+                queryKey: ['external-agent-settings-by-agent', settings.endpoint],
+              });
             }
             if (
               frame.eventName === 'external_agent.tool_call' ||
