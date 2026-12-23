@@ -16,7 +16,7 @@ import {
   linksOf,
   outcomeLabel,
   type CheckView,
-  type RunView,
+  type ResultView,
   type StudyView,
 } from './science-study-view';
 import { t } from '@lingui/core/macro';
@@ -36,8 +36,8 @@ export interface HowWeKnowProps {
   onShowOnMap: (entryId: string) => void;
 }
 
-function runsBehind(view: StudyView, ids: readonly string[]): RunView[] {
-  const found = new Map<string, RunView>();
+function runsBehind(view: StudyView, ids: readonly string[]): ResultView[] {
+  const found = new Map<string, ResultView>();
   for (const id of ids) {
     const entry = view.byId.get(id);
     if (!entry) continue;
@@ -45,10 +45,10 @@ function runsBehind(view: StudyView, ids: readonly string[]): RunView[] {
       entry.type === 'evidence'
         ? linksOf(entry, 'observation')
         : entry.type === 'experiment'
-          ? view.runs.filter((run) => run.experiment === id).map((run) => run.id)
+          ? view.results.filter((run) => run.experiment === id).map((run) => run.id)
           : [id];
     for (const observation of observations) {
-      const run = view.runById.get(observation);
+      const run = view.resultById.get(observation);
       if (run) found.set(run.id, run);
     }
   }
@@ -90,7 +90,7 @@ function Joint({ children }: { children: string }) {
  */
 export function HowWeKnow({ view, start, links, onClose, onSelectEntry, onShowOnMap }: HowWeKnowProps) {
   let claim = '';
-  let runs: RunView[] = [];
+  let runs: ResultView[] = [];
   let check: CheckView | undefined;
   if (start.kind === 'claim') {
     const picked = claimsOf(view.byId.get(start.answer))[start.index];
@@ -99,28 +99,28 @@ export function HowWeKnow({ view, start, links, onClose, onSelectEntry, onShowOn
   } else if (start.kind === 'check') {
     check = view.checks.get(start.check);
     const chosen =
-      (check?.citedRun && view.runById.get(check.citedRun)) ||
+      (check?.citedResult && view.resultById.get(check.citedResult)) ||
       check?.outcomes
         .toReversed()
-        .map((outcome) => view.runById.get(outcome.observation))
+        .map((outcome) => view.resultById.get(outcome.observation))
         .find((run) => run?.outcome === 'pass') ||
-      view.runById.get(check?.outcomes.at(-1)?.observation ?? '');
+      view.resultById.get(check?.outcomes.at(-1)?.observation ?? '');
     runs = chosen ? [chosen] : [];
   } else {
-    const run = view.runById.get(start.run);
+    const run = view.resultById.get(start.run);
     runs = run ? [run] : [];
   }
   const lead = runs.find((run) => run.outcome === 'pass') ?? runs[0];
   const decided = check ?? (lead?.check ? view.checks.get(lead.check) : undefined);
   const sameResult = lead
-    ? view.runs.filter(
+    ? view.results.filter(
         (run) => run.experiment === lead.experiment && run.check && run.check !== decided?.id,
       )
     : [];
   const earlier = decided
     ? decided.outcomes
-        .map((outcome) => view.runById.get(outcome.observation))
-        .filter((run): run is RunView => Boolean(run) && run?.id !== lead?.id)
+        .map((outcome) => view.resultById.get(outcome.observation))
+        .filter((run): run is ResultView => Boolean(run) && run?.id !== lead?.id)
     : [];
 
   return (
@@ -158,7 +158,7 @@ export function HowWeKnow({ view, start, links, onClose, onSelectEntry, onShowOn
         {decided && !claim && start.kind === 'check' ? (
           <>
             <CheckStep check={decided} onSelectEntry={onSelectEntry} view={view} />
-            <Joint>{lead ? t`decided by` : t`no run has decided it yet`}</Joint>
+            <Joint>{lead ? t`decided by` : t`no result has decided it yet`}</Joint>
           </>
         ) : null}
         {runs.length ? (
@@ -174,7 +174,7 @@ export function HowWeKnow({ view, start, links, onClose, onSelectEntry, onShowOn
           ))
         ) : claim ? (
           <p className="py-2 text-sm text-muted-foreground">
-            {t`This claim cites no run. It cites: ${claimsOf(view.byId.get(start.kind === 'claim' ? start.answer : ''))[start.kind === 'claim' ? start.index : 0]?.cites.map((id) => view.nameOf(id)).join(', ') ?? ''}`}
+            {t`This claim cites no result. It cites: ${claimsOf(view.byId.get(start.kind === 'claim' ? start.answer : ''))[start.kind === 'claim' ? start.index : 0]?.cites.map((id) => view.nameOf(id)).join(', ') ?? ''}`}
           </p>
         ) : null}
 
@@ -194,7 +194,7 @@ export function HowWeKnow({ view, start, links, onClose, onSelectEntry, onShowOn
                 >
                   <OutcomeMark value={run.outcome} />
                   <span className="min-w-0 flex-1 text-ui font-normal whitespace-normal">{view.humanizeText(other?.statement ?? run.text)}</span>
-                  <span className="shrink-0 text-xs text-muted-foreground">{t`run ${run.number}`}</span>
+                  <span className="shrink-0 text-xs text-muted-foreground">{t`result ${run.number}`}</span>
                   <StateTag
                     label={outcomeLabel(run.outcome)}
                     tone={run.outcome === 'pass' ? 'good' : run.outcome === 'fail' ? 'bad' : 'warn'}
@@ -208,7 +208,7 @@ export function HowWeKnow({ view, start, links, onClose, onSelectEntry, onShowOn
         {earlier.length ? (
           <section className="mt-4 border-t border-border pt-3" data-trace-section="earlier">
             <h4 className="mb-1 text-xs font-semibold text-muted-foreground">
-              {t`Other runs of the same check`}
+              {t`Other results of the same check`}
             </h4>
             {earlier.map((run) => (
               <button
@@ -219,7 +219,7 @@ export function HowWeKnow({ view, start, links, onClose, onSelectEntry, onShowOn
               >
                 <OutcomeMark value={run.outcome} />
                 <span className="min-w-0 flex-1 text-ui font-normal whitespace-normal">{view.humanizeText(run.text)}</span>
-                <span className="shrink-0 text-xs text-muted-foreground">{t`run ${run.number}`}</span>
+                <span className="shrink-0 text-xs text-muted-foreground">{t`result ${run.number}`}</span>
                 <StateTag
                   label={outcomeLabel(run.outcome)}
                   tone={run.outcome === 'pass' ? 'good' : run.outcome === 'fail' ? 'bad' : 'warn'}
@@ -267,7 +267,7 @@ function RunSteps({
   links,
   onSelectEntry,
 }: {
-  run: RunView;
+  run: ResultView;
   check?: CheckView;
   view: StudyView;
   links: ScienceCallLinks;
@@ -287,7 +287,7 @@ function RunSteps({
           >
             {view.humanizeText(run.text)}
             <span className="ml-2 text-xs text-muted-foreground">
-              {idea ? t`run ${run.number}, idea ${idea.number}` : t`run ${run.number}`}
+              {idea ? t`result ${run.number}, idea ${idea.number}` : t`result ${run.number}`}
             </span>
           </button>
           {run.outcome ? (
@@ -314,7 +314,7 @@ function RunSteps({
         {calls.length ? (
           calls.map((call) => <CallLine call={call} entry={run.entry} key={call.callId} links={links} />)
         ) : (
-          <span className="text-muted-foreground">{t`No call is recorded for this run`}</span>
+          <span className="text-muted-foreground">{t`No call is recorded for this result`}</span>
         )}
       </Step>
       <Joint>{t`which wrote`}</Joint>
@@ -347,7 +347,7 @@ function RunSteps({
             })}
           </span>
         ) : (
-          <span className="text-muted-foreground">{t`This run wrote no files`}</span>
+          <span className="text-muted-foreground">{t`The calls behind this result wrote no files`}</span>
         )}
       </Step>
     </div>

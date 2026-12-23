@@ -3,10 +3,14 @@ import { plural, t } from '@lingui/core/macro';
 import { entryLabel, entrySummary, humanizeText, statusReason } from './science-log-model';
 
 /**
- * The study in the person's words: ideas and runs numbered, checks as targets and
+ * The study in the person's words: ideas and results numbered, checks as targets and
  * evidence with their states, the answer, stops and decisions. Everything is read
  * from the log's entries and the facts the log derives for them. Nothing is judged
  * here, and no entry id is ever a name: {@link StudyView.nameOf} names an entry.
+ *
+ * A run is a recorded call a method is linked to with `ran` (the log's `runs` on the
+ * method); a result is an observation entry, what the agent read from a run. A study
+ * can hold results with no run and runs with no result yet, so they are counted apart.
  */
 
 export type CheckTone = 'good' | 'bad' | 'warn' | 'muted';
@@ -42,7 +46,7 @@ export interface CheckView {
   question: string;
   serves: string[];
   state: CheckStateKey;
-  runs: number;
+  results: number;
   passes: number;
   failures: number;
   inconclusive: number;
@@ -53,22 +57,32 @@ export interface CheckView {
   /** The check this one replaced, and the one that replaced it. */
   supersedes: string;
   supersededBy: string;
-  /** The passing run the answer stands on for this target, when it cites one. */
-  citedRun: string;
+  /** The passing result the answer stands on for this target, when it cites one. */
+  citedResult: string;
 }
 
-export interface RunView {
+/** An observation entry: what was read from a run, numbered in the order written. */
+export interface ResultView {
   entry: ScienceEntry;
   id: string;
   number: number;
   text: string;
   experiment: string;
   idea: string;
-  /** The check this run resolved and how, when it resolved one. */
+  /** The check this result resolved and how, when it resolved one. */
   check: string;
   outcome: OutcomeView['value'] | '';
   /** Which field of the call's result was read as the verdict. */
   outcomeField: string;
+}
+
+/** A call a method is linked to with `ran`, as the log lists it on the method. */
+export interface RunView {
+  /** The call reference, `call:<session>/<call id>`. */
+  call: string;
+  experiment: string;
+  tool: string;
+  startedAt: string;
 }
 
 export interface IdeaView {
@@ -80,12 +94,12 @@ export interface IdeaView {
   status: string;
   reason: string;
   experiments: ScienceEntry[];
-  runs: RunView[];
+  results: ResultView[];
   arisesFrom: string[];
 }
 
 export interface AnswerFacts {
-  /** One line for the reader: the idea the cited runs sit under and the versions used. */
+  /** One line for the reader: the idea the cited results sit under and the versions used. */
   line: string;
   sameInputsFailure: boolean;
 }
@@ -122,8 +136,12 @@ export interface StudyView {
   /** The question the header and the tab open on: the newest one. */
   current?: QuestionView;
   ideas: Map<string, IdeaView>;
+  /** Every run linked to a method, in the order the methods were written. */
   runs: RunView[];
-  runById: Map<string, RunView>;
+  /** The runs linked to one method. */
+  runsOf: (experiment: string) => RunView[];
+  results: ResultView[];
+  resultById: Map<string, ResultView>;
   checks: Map<string, CheckView>;
   byId: Map<string, ScienceEntry>;
   header: StudyHeaderFacts;
@@ -162,8 +180,8 @@ function outcomeOf(entry: ScienceEntry): { value: OutcomeView['value'] | ''; fie
   };
 }
 
-/** A run's one line: what it showed, else its measurements, else that it ran. */
-export function runText(entry: ScienceEntry): string {
+/** A result's one line: what it showed, else its measurements, else that it was recorded. */
+export function resultText(entry: ScienceEntry): string {
   const result = text(entry.fields['result']);
   if (result) return result;
   const rows = list(entry.fields['measurements']).map(record);
@@ -171,17 +189,30 @@ export function runText(entry: ScienceEntry): string {
     return rows
       .map((row) => `${text(row['metric'])} ${String(row['value'] ?? '')} ${text(row['unit'])}`.trim())
       .join(', ');
-  return entrySummary(entry) || t`Run recorded`;
+  return entrySummary(entry) || t`Result recorded`;
+}
+
+/** The runs the log lists on a method: the calls linked to it with `ran`. */
+export function runsOfEntry(entry: ScienceEntry): RunView[] {
+  return list((entry as Record<string, unknown>)['runs'])
+    .map(record)
+    .map((run) => ({
+      call: text(run['call']),
+      experiment: entry.id,
+      tool: text(run['tool']),
+      startedAt: text(run['started_at']),
+    }))
+    .filter((run) => run.call);
 }
 
 function checkState(check: Omit<CheckView, 'state'>, status: string, concluded: boolean): CheckStateKey {
   if (status === 'superseded') return 'replaced';
   if (status === 'waived') return 'waived';
   if (status === 'withdrawn') return 'withdrawn';
-  if (!check.runs) return 'no_run';
+  if (!check.results) return 'no_run';
   if (check.role === 'objective') {
-    // After a conclusion a target is met when the answer cites a passing run of it.
-    if (concluded) return check.citedRun ? 'met' : 'not_met';
+    // After a conclusion a target is met when the answer cites a passing result of it.
+    if (concluded) return check.citedResult ? 'met' : 'not_met';
     return check.passes ? 'met' : 'not_met';
   }
   if (check.passes && check.failures) return 'mixed';
@@ -205,7 +236,7 @@ export function checkStateLabel(check: CheckView): string {
     case 'inconclusive':
       return t`Inconclusive`;
     case 'no_run':
-      return t`No run`;
+      return t`No result`;
     case 'replaced':
       return t`Replaced`;
     case 'waived':
@@ -255,7 +286,7 @@ export function verdictTone(status: string): CheckTone {
 export function stopReasonText(stop: ScienceStop): string {
   switch (stop.reason) {
     case 'check_unresolved':
-      return t`a check has no run yet`;
+      return t`a check has no result yet`;
     case 'objective_unmet':
       return t`a target is not met`;
     case 'validation_missing':
@@ -317,16 +348,22 @@ export function buildStudyView(study: ScienceStudy): StudyView {
     experiments.map((entry) => [entry.id, linksOf(entry, 'hypothesis')[0] ?? '']),
   );
 
-  const runs: RunView[] = [];
+  const runsByExperiment = new Map(experiments.map((entry) => [entry.id, runsOfEntry(entry)]));
+  const runs = [
+    ...new Map([...runsByExperiment.values()].flat().map((run) => [run.call, run])).values(),
+  ];
+  const runsOf = (experiment: string): RunView[] => runsByExperiment.get(experiment) ?? [];
+
+  const results: ResultView[] = [];
   for (const entry of of('observation')) {
     if (SET_ASIDE.has(entry.status)) continue;
     const experiment = linksOf(entry, 'experiment')[0] ?? '';
     const outcome = outcomeOf(entry);
-    runs.push({
+    results.push({
       entry,
       id: entry.id,
-      number: runs.length + 1,
-      text: runText(entry),
+      number: results.length + 1,
+      text: resultText(entry),
       experiment,
       idea: ideaOfExperiment.get(experiment) ?? '',
       check: linksOf(entry, 'check')[0] ?? '',
@@ -334,7 +371,7 @@ export function buildStudyView(study: ScienceStudy): StudyView {
       outcomeField: outcome.field,
     });
   }
-  const runById = new Map(runs.map((run) => [run.id, run]));
+  const resultById = new Map(results.map((result) => [result.id, result]));
 
   const ideas = new Map<string, IdeaView>();
   for (const [index, entry] of of('hypothesis').entries()) {
@@ -348,7 +385,7 @@ export function buildStudyView(study: ScienceStudy): StudyView {
       status: entry.status || 'open',
       reason: statusReason(entry),
       experiments: own,
-      runs: runs.filter((run) => run.idea === entry.id),
+      results: results.filter((result) => result.idea === entry.id),
       arisesFrom: linksOf(entry, 'arises_from'),
     });
   }
@@ -400,7 +437,7 @@ export function buildStudyView(study: ScienceStudy): StudyView {
     const target = list(record(answer?.derived)['targets'])
       .map(record)
       .find((row) => text(row['check']) === entry.id);
-    const citedRun = text(list(target?.['cited'])[0]);
+    const citedResult = text(list(target?.['cited'])[0]);
     const base: Omit<CheckView, 'state'> = {
       entry,
       id: entry.id,
@@ -411,7 +448,7 @@ export function buildStudyView(study: ScienceStudy): StudyView {
       basis: text(entry.fields['basis']),
       question,
       serves,
-      runs: Number(derived['runs'] ?? outcomes.length) || 0,
+      results: Number(derived['runs'] ?? outcomes.length) || 0,
       passes: Number(derived['passes'] ?? 0) || 0,
       failures: Number(derived['failures'] ?? 0) || 0,
       inconclusive: Number(derived['inconclusive'] ?? 0) || 0,
@@ -421,7 +458,7 @@ export function buildStudyView(study: ScienceStudy): StudyView {
       outcomes,
       supersedes: linksOf(entry, 'supersedes')[0] ?? '',
       supersededBy: supersededBy.get(entry.id) ?? '',
-      citedRun,
+      citedResult,
     };
     checks.set(entry.id, { ...base, state: checkState(base, entry.status, Boolean(answer)) });
   }
@@ -430,7 +467,8 @@ export function buildStudyView(study: ScienceStudy): StudyView {
   const questionOfEntry = (id: string): string => {
     const entry = byId.get(id);
     if (!entry) return '';
-    if (entry.type === 'observation') return ideas.get(runById.get(id)?.idea ?? '')?.question ?? '';
+    if (entry.type === 'observation')
+      return ideas.get(resultById.get(id)?.idea ?? '')?.question ?? '';
     if (entry.type === 'evidence')
       return linksOf(entry, 'observation').map(questionOfEntry).find(Boolean) ?? '';
     if (entry.type === 'check') return checks.get(id)?.question ?? '';
@@ -483,8 +521,8 @@ export function buildStudyView(study: ScienceStudy): StudyView {
   };
 
   const nameOf = (id: string): string => {
-    const run = runById.get(id);
-    if (run) return t`Run ${run.number}`;
+    const result = resultById.get(id);
+    if (result) return t`Result ${result.number}`;
     const idea = ideas.get(id);
     if (idea) return t`Idea ${idea.number}`;
     const entry = byId.get(id);
@@ -508,22 +546,22 @@ export function buildStudyView(study: ScienceStudy): StudyView {
       case 'experiment':
         return summary || t`Method`;
       case 'observation':
-        return t`A run that was set aside`;
+        return t`A result that was set aside`;
       default:
         return summary || t`Entry`;
     }
   };
 
   return {
-    questions, current, ideas, runs, runById, checks, byId, header, nameOf,
+    questions, current, ideas, runs, runsOf, results, resultById, checks, byId, header, nameOf,
     humanizeText: (raw) => humanizeText(raw, nameOf),
   };
 }
 
-/** Where an idea came from, in words: the runs that prompted it or the ideas it combines. */
+/** Where an idea came from, in words: the results that prompted it or the ideas it combines. */
 export function originText(view: StudyView, idea: IdeaView): string {
   if (!idea.arisesFrom.length) return '';
-  const runNumbers: string[] = [];
+  const resultNumbers: string[] = [];
   const ideaNumbers: number[] = [];
   for (const id of idea.arisesFrom) {
     const entry = view.byId.get(id);
@@ -535,16 +573,16 @@ export function originText(view: StudyView, idea: IdeaView): string {
     }
     const observations = entry.type === 'evidence' ? linksOf(entry, 'observation') : [id];
     for (const observation of observations) {
-      const run = view.runById.get(observation);
-      if (!run) continue;
-      const of = view.ideas.get(run.idea);
-      runNumbers.push(
-        of ? t`run ${run.number} of idea ${of.number}` : t`run ${run.number}`,
+      const result = view.resultById.get(observation);
+      if (!result) continue;
+      const of = view.ideas.get(result.idea);
+      resultNumbers.push(
+        of ? t`result ${result.number} of idea ${of.number}` : t`result ${result.number}`,
       );
     }
   }
   const parts: string[] = [];
-  if (runNumbers.length) parts.push(t`From ${runNumbers.join(', ')}`);
+  if (resultNumbers.length) parts.push(t`From ${resultNumbers.join(', ')}`);
   if (ideaNumbers.length)
     parts.push(
       plural(ideaNumbers.length, {
@@ -586,17 +624,17 @@ export function answerFacts(view: StudyView, answer: ScienceEntry | undefined): 
   const stoodOn = targets.filter((row) => list(row['cited']).length);
   const parts: string[] = [];
   const ideaIds = [...new Set(stoodOn.map((row) => text(row['hypothesis'])).filter(Boolean))];
-  const runNumbers = stoodOn
-    .map((row) => view.runById.get(text(list(row['cited'])[0]))?.number)
+  const resultNumbers = stoodOn
+    .map((row) => view.resultById.get(text(list(row['cited'])[0]))?.number)
     .filter((n): n is number => typeof n === 'number')
     .toSorted((a, b) => a - b);
-  if (ideaIds.length === 1 && runNumbers.length) {
+  if (ideaIds.length === 1 && resultNumbers.length) {
     const idea = view.ideas.get(ideaIds[0] ?? '');
     const verdict = idea ? verdictLabel(idea.status).toLowerCase() : '';
     parts.push(
       idea
-        ? t`Met under idea ${idea.number} (${verdict}): ${plural(runNumbers.length, { one: 'run', other: 'runs' })} ${runNumbers.join(', ')}`
-        : t`Met on ${plural(runNumbers.length, { one: 'run', other: 'runs' })} ${runNumbers.join(', ')}`,
+        ? t`Met under idea ${idea.number} (${verdict}): ${plural(resultNumbers.length, { one: 'result', other: 'results' })} ${resultNumbers.join(', ')}`
+        : t`Met on ${plural(resultNumbers.length, { one: 'result', other: 'results' })} ${resultNumbers.join(', ')}`,
     );
   } else if (ideaIds.length > 1) {
     const numbers = ideaIds
@@ -611,16 +649,16 @@ export function answerFacts(view: StudyView, answer: ScienceEntry | undefined): 
       .map((version, index) => {
         const label = version['version'] ? `v${String(version['version'])}` : t`version ${index + 1}`;
         const numbers = list(version['observations'])
-          .map((id) => view.runById.get(String(id))?.number)
+          .map((id) => view.resultById.get(String(id))?.number)
           .filter(Boolean)
           .join(', ');
-        return numbers ? t`${label} (run ${numbers})` : label;
+        return numbers ? t`${label} (result ${numbers})` : label;
       })
       .join(', ');
     parts.push(t`${text(artifact['artifact'])} was used in ${versions.length} versions: ${named}`);
   }
   const same = stoodOn.some((row) => row['failing_same_inputs'] === true);
-  if (same) parts.push(t`A failing run used the same inputs as a run this stands on`);
+  if (same) parts.push(t`A failing result used the same inputs as a result this stands on`);
   const elsewhere = stoodOn.reduce(
     (count, row) =>
       count + list(row['elsewhere']).map(record).filter((o) => text(o['value']) === 'fail').length,
@@ -629,8 +667,8 @@ export function answerFacts(view: StudyView, answer: ScienceEntry | undefined): 
   if (elsewhere)
     parts.push(
       plural(elsewhere, {
-        one: '# run of a target failed under another idea',
-        other: '# runs of a target failed under other ideas',
+        one: '# result of a target failed under another idea',
+        other: '# results of a target failed under other ideas',
       }),
     );
   const conflicts = list(derived['open_conflicts']).length;
