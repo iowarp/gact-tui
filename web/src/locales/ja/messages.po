@@ -42578,7 +42578,6 @@ msgstr "{title}を表示"
 #: src/components/clio/conversation-list-groups.tsx
 #: src/components/clio/data-table.tsx
 #: src/components/clio/flow-run-parts.tsx
-#: src/components/clio/plan-exit-interaction.tsx
 #: src/components/clio/tool-technical-details.tsx
 msgid "Show all"
 msgstr "すべて表示"
@@ -42721,6 +42720,10 @@ msgstr "回答全体を表示（主張 {count} 件）"
 #: src/components/clio/latex-list.tsx
 msgid "Show full log"
 msgstr "完全なログを表示"
+
+#: src/components/clio/plan-exit-interaction.tsx
+msgid "Show full plan"
+msgstr "プラン全体を表示"
 
 #: src/components/clio/open-question-list.tsx
 msgid "Show full question"

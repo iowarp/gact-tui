@@ -42561,7 +42561,6 @@ msgstr ""
 #: src/components/clio/conversation-list-groups.tsx
 #: src/components/clio/data-table.tsx
 #: src/components/clio/flow-run-parts.tsx
-#: src/components/clio/plan-exit-interaction.tsx
 #: src/components/clio/tool-technical-details.tsx
 msgid "Show all"
 msgstr ""
@@ -42703,6 +42702,10 @@ msgstr ""
 
 #: src/components/clio/latex-list.tsx
 msgid "Show full log"
+msgstr ""
+
+#: src/components/clio/plan-exit-interaction.tsx
+msgid "Show full plan"
 msgstr ""
 
 #: src/components/clio/open-question-list.tsx
