@@ -321,6 +321,7 @@ export function useSessionLiveStream({
             }
             if (
               frame.eventName === 'external_agent.tool_call' ||
+              frame.eventName === 'external_agent.permission_declined' ||
               frame.eventName === 'turn.completed' ||
               frame.eventName === 'message.completed'
             ) {

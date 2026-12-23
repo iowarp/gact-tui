@@ -185,14 +185,29 @@ async function externalAgentRequest<T>(
   if (!response.ok) {
     let detail = `${response.status} ${response.statusText}`;
     try {
-      const payload = (await response.json()) as { detail?: unknown; message?: unknown };
-      if (typeof payload.detail === 'string' && payload.detail.trim()) {
+      const payload = (await response.json()) as {
+        error?: unknown;
+        detail?: unknown;
+        message?: unknown;
+      };
+      if (
+        payload.error &&
+        typeof payload.error === 'object' &&
+        'message' in payload.error &&
+        typeof (payload.error as { message?: unknown }).message === 'string' &&
+        (payload.error as { message: string }).message.trim()
+      ) {
+        detail = (payload.error as { message: string }).message;
+      } else if (typeof payload.error === 'string' && payload.error.trim()) {
+        detail = payload.error;
+      } else if (typeof payload.detail === 'string' && payload.detail.trim()) {
         detail = payload.detail;
       } else if (
         payload.detail &&
         typeof payload.detail === 'object' &&
         'message' in payload.detail &&
-        typeof (payload.detail as { message?: unknown }).message === 'string'
+        typeof (payload.detail as { message?: unknown }).message === 'string' &&
+        (payload.detail as { message: string }).message.trim()
       ) {
         detail = (payload.detail as { message: string }).message;
       } else if (typeof payload.message === 'string' && payload.message.trim()) {
@@ -222,9 +237,12 @@ export function selectExternalAgentsForSurface(
 ): ExternalAgentEntry[] {
   if (!agents?.length) return [];
   const target = surface.trim().toLowerCase();
-  return agents.filter((entry) =>
+  const matched = agents.filter((entry) =>
     (entry.surfaces ?? []).some((item) => item.trim().toLowerCase() === target),
   );
+  const available = matched.filter((entry) => entry.availability.available);
+  const unavailable = matched.filter((entry) => !entry.availability.available);
+  return [...available, ...unavailable];
 }
 
 export function selectCodeExternalAgents(
