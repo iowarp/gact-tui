@@ -21,7 +21,6 @@ import { planOutline, planSections } from './plan-outline';
 import { NamedTooltip } from './primitives/icon-button';
 import { ActivityBody } from './activity-row';
 import { CopyAction } from './tool-compact-row';
-import { useScrollClipped } from './use-scroll-clipped';
 import { formatNumber } from '@/lib/locale-format';
 import { planDocumentTitle } from '@/lib/plan-status';
 import { plainInlineCode } from '@/lib/inline-code';
@@ -45,9 +44,6 @@ function planFileName(path: string) {
     .filter((part) => part && !/^(?:(?:fld|res)_)?[0-9a-f]{16,}$/iu.test(part));
   return parts.slice(-2).join('/') || path;
 }
-
-/** A plan's own "Steps" heading; the preview drops it (the full plan keeps it). */
-const STEPS_HEADING = /^#{2,6}[ \t]+steps?[ \t]*:?[ \t]*(?:\r?\n|$)/imu;
 
 /** The payload's guidance when the markdown does not already carry it. */
 function PlanGuidance({ plan }: { plan: PlanExit | undefined }) {
@@ -81,7 +77,7 @@ function missingPlanText(plan: PlanExit | undefined) {
   return t`The agent is still writing the plan.`;
 }
 
-function footerText(plan: PlanExit | undefined) {
+function footerText(plan: PlanExit | undefined, showOutline: boolean) {
   // Only counts add anything here: "Plan truncated" by Execute already says the rest.
   if (plan?.plan_content_status === 'truncated') {
     const shown = plan.plan_content_included_chars;
@@ -89,13 +85,13 @@ function footerText(plan: PlanExit | undefined) {
     if (shown !== undefined && total !== undefined)
       return t`Showing ${ph({ shown: formatNumber(shown) })} of ${ph({ total: formatNumber(total) })} characters`;
   }
-  return planOutline(plan?.plan_content, plan ?? {});
+  return showOutline ? planOutline(plan?.plan_content, plan ?? {}) : '';
 }
 
 /**
- * The plan at a glance: the first lines with a fade, what it contains, and
- * Open plan (O) beside the conversation. Without a place to open it, O shows
- * all of it here.
+ * The plan as one continuous read-only document: either in full or a single top
+ * preview that expands inline with "Show full plan", alongside "Open plan" (O)
+ * for the side panel.
  */
 function PlanPreview({
   interaction,
@@ -114,18 +110,6 @@ function PlanPreview({
   const plan = interaction.payload?.plan_exit;
   const content = plan?.plan_content?.trim();
   const [expanded, setExpanded] = useAttentionDraft(`${interaction.id}:plan-expanded`, false);
-  // What will count as done stays in view below the glance; the full plan shows it in place.
-  const found = planSections(content).checklist;
-  const checklist = !expanded && content && found?.body ? found : undefined;
-  const checklistRef = useRef<HTMLDivElement>(null);
-  useScrollClipped(checklistRef, Boolean(checklist));
-  // The glance goes from the summary straight to the numbered steps, as the spec draws.
-  const glance = expanded
-    ? content
-    : (checklist && content
-        ? content.slice(0, checklist.start) + content.slice(checklist.end)
-        : content
-      )?.replace(STEPS_HEADING, '');
   const [overflowing, setOverflowing] = useState(false);
   // Under a tight height cap the reading area can get less than a line: show none of it, not a sliver.
   const [cramped, setCramped] = useState(false);
@@ -157,12 +141,12 @@ function PlanPreview({
     return () => observer.disconnect();
   }, [expanded, content]);
   const opens = Boolean(artifact && onOpenArtifact);
-  const toggles = Boolean(content) && !opens && (overflowing || expanded);
+  const toggles = Boolean(content) && (overflowing || expanded);
   const clipped = !expanded && overflowing;
   const hidden = !expanded && cramped;
-  const footer = footerText(plan);
-  const hasFooter = Boolean(footer || opens || toggles);
-  // Once the button has taken its own line, the summary has the row to itself and wraps whole.
+  const footer = footerText(plan, clipped || hidden);
+  const hasFooter = Boolean(footer || opens || toggles || (!keys && content));
+  // Once the actions have taken their own line, the summary has the row to itself and wraps whole.
   const [stacked, setStacked] = useState(false);
   useLayoutEffect(() => {
     const row = footerRef.current;
@@ -181,7 +165,7 @@ function PlanPreview({
     const observer = new ResizeObserver(measure);
     observer.observe(row);
     return () => observer.disconnect();
-  }, [hasFooter]);
+  }, [hasFooter, footer, expanded]);
   return (
     <AskSection
       // Under the card's height cap the reading area gives up height; the footer stays whole.
@@ -196,20 +180,22 @@ function PlanPreview({
           // The padding sits on the body, so the reading area can give up all of its height.
           'min-h-0',
           expanded
-            ? 'clio-scrollbar max-h-[min(28rem,50dvh)] overflow-auto'
-            : // A narrow card wraps the plan to more lines, so its glance gets more height.
-              'max-h-[118px] overflow-hidden @max-[420px]/ask:max-h-[11rem]',
-          clipped && '[mask-image:linear-gradient(#000_55%,transparent)]',
+            ? 'in-data-ask-capped:clio-scrollbar in-data-ask-capped:max-h-[min(28rem,50dvh)] in-data-ask-capped:overflow-auto'
+            : 'max-h-[16rem] overflow-hidden',
+          clipped && '[mask-image:linear-gradient(#000_72%,transparent)]',
           hidden && 'hidden',
         )}
         data-plan-clipped={clipped || undefined}
         data-plan-cramped={hidden || undefined}
+        data-plan-expanded={expanded || undefined}
         ref={clipRef}
         tabIndex={expanded ? 0 : undefined}
       >
         <div className="px-3.5 py-2.5" ref={bodyRef}>
           {content ? (
-            <MessageResponse className={PLAN_MARKDOWN}>{glance}</MessageResponse>
+            <MessageResponse className={cn(PLAN_MARKDOWN, CHECKLIST_MARKDOWN)}>
+              {content}
+            </MessageResponse>
           ) : (
             <div className="grid gap-1 text-menu leading-[1.6]">
               {plan?.summary ? <p className="text-foreground/90">{plan.summary}</p> : null}
@@ -221,71 +207,62 @@ function PlanPreview({
           <PlanGuidance plan={plan} />
         </div>
       </div>
-      {checklist ? (
-        <section
-          aria-label={checklist.heading}
-          className={cn('min-h-0 shrink-0 border-border', !hidden && 'border-t')}
-          data-slot="plan-checklist"
-        >
-          <div
-            className="clio-scrollbar max-h-[9.5rem] overflow-y-auto px-3.5 py-2 data-clipped:[mask-image:linear-gradient(#000_calc(100%-24px),transparent)] @max-[420px]/ask:max-h-[11rem]"
-            ref={checklistRef}
-            tabIndex={0}
-          >
-            <h3 className="text-menu leading-5 font-medium text-foreground">{checklist.heading}</h3>
-            <MessageResponse className={cn(PLAN_MARKDOWN, CHECKLIST_MARKDOWN)}>
-              {checklist.body}
-            </MessageResponse>
-          </div>
-        </section>
-      ) : null}
       {hasFooter ? (
         <div
           ref={footerRef}
-          // rem, so the footer grows with its button at larger interface sizes. The summary's
-          // basis is its whole line, so whenever it can't fit beside the button, the button
-          // takes its own line rather than cutting the summary short.
+          // rem, so the footer grows with its buttons at larger interface sizes. The summary's
+          // basis is its whole line, so whenever it can't fit beside the buttons, the actions
+          // take their own line rather than cutting the summary short.
           className={cn(
             'flex min-h-[2.125rem] min-w-0 shrink-0 flex-wrap items-center gap-x-2.5 gap-y-1 border-border py-[0.3125rem] pr-1.5 pl-3 text-label whitespace-nowrap text-muted-foreground',
-            (!hidden || checklist) && 'border-t',
+            !hidden && 'border-t',
+            !footer && !opens && !toggles && 'hidden pointer-coarse:flex max-sm:flex',
           )}
           data-slot="plan-preview-footer"
         >
-          <span
-            className={cn(
-              'min-w-0',
-              stacked ? 'whitespace-normal' : 'truncate',
-              footer && 'flex-auto',
-            )}
-            data-plan-summary-stacked={stacked || undefined}
-          >
-            {footer}
-          </span>
-          {!keys && content ? (
-            // The row's hover Copy can't be reached by touch or on a phone; the footer carries it there.
-            <span className="ml-auto hidden shrink-0 pointer-coarse:inline-flex max-sm:inline-flex">
-              <CopyAction label={t`Copy plan`} value={content} />
+          {footer ? (
+            <span
+              className={cn('min-w-0 flex-auto', stacked ? 'whitespace-normal' : 'truncate')}
+              data-plan-summary-stacked={stacked || undefined}
+            >
+              {footer}
             </span>
           ) : null}
-          {opens || toggles ? (
-            <AskButton
-              {...(keys ? askKeyAttributes(['o']) : {})}
-              aria-expanded={opens ? undefined : expanded}
-              className={cn(
-                'h-6 px-2 text-meta',
-                keys || !content ? 'ml-auto' : 'ml-auto pointer-coarse:ml-0 max-sm:ml-0',
-              )}
-              onClick={() =>
-                opens && artifact ? onOpenArtifact?.(artifact) : setExpanded((value) => !value)
-              }
-            >
-              <span className="inline-flex items-center gap-1.5">
-                {opens ? <PanelRightIcon aria-hidden="true" className="size-3.5" /> : null}
-                {opens ? t`Open plan` : expanded ? t`Show less` : t`Show all`}
-                {keys ? <AskKeyChip askKey="o" /> : null}
+          <div className="ml-auto flex shrink-0 items-center gap-1.5">
+            {!keys && content ? (
+              // The row's hover Copy can't be reached by touch or on a phone; the footer carries it there.
+              <span className="hidden shrink-0 pointer-coarse:inline-flex max-sm:inline-flex">
+                <CopyAction label={t`Copy plan`} value={content} />
               </span>
-            </AskButton>
-          ) : null}
+            ) : null}
+            {toggles ? (
+              <AskButton
+                {...(keys && !opens ? askKeyAttributes(['o']) : {})}
+                aria-expanded={expanded}
+                className="h-6 px-2 text-meta"
+                data-plan-toggle
+                onClick={() => setExpanded((value) => !value)}
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  {expanded ? t`Show less` : t`Show full plan`}
+                  {keys && !opens ? <AskKeyChip askKey="o" /> : null}
+                </span>
+              </AskButton>
+            ) : null}
+            {opens && artifact ? (
+              <AskButton
+                {...(keys ? askKeyAttributes(['o']) : {})}
+                className="h-6 px-2 text-meta"
+                onClick={() => onOpenArtifact?.(artifact)}
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <PanelRightIcon aria-hidden="true" className="size-3.5" />
+                  {t`Open plan`}
+                  {keys ? <AskKeyChip askKey="o" /> : null}
+                </span>
+              </AskButton>
+            ) : null}
+          </div>
         </div>
       ) : null}
     </AskSection>
