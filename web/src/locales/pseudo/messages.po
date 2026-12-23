@@ -2040,6 +2040,18 @@ msgstr ""
 msgid "{amount} used"
 msgstr ""
 
+#: src/components/clio/model-stall.ts
+msgid "{answered, selectordinal, one {{provider} didn’t respond for {silent}; the #st try answered.} two {{provider} didn’t respond for {silent}; the #nd try answered.} few {{provider} didn’t respond for {silent}; the #rd try answered.} other {{provider} didn’t respond for {silent}; the #th try answered.}}"
+msgstr ""
+
+#: src/components/clio/model-stall.ts
+msgid "{answered, selectordinal, one {{provider} stopped responding after {silent}; the #st try answered.} two {{provider} stopped responding after {silent}; the #nd try answered.} few {{provider} stopped responding after {silent}; the #rd try answered.} other {{provider} stopped responding after {silent}; the #th try answered.}}"
+msgstr ""
+
+#: src/components/clio/model-stall.ts
+msgid "{answered, selectordinal, one {{who} sent nothing for {silent}; the #st try answered.} two {{who} sent nothing for {silent}; the #nd try answered.} few {{who} sent nothing for {silent}; the #rd try answered.} other {{who} sent nothing for {silent}; the #th try answered.}}"
+msgstr ""
+
 #: src/components/clio/attention-center.tsx
 msgid "{approvals, plural, one {# approval} other {# approvals}}"
 msgstr ""
@@ -5617,15 +5629,15 @@ msgid "{totalThreads, plural, one {# thread} other {# threads}}"
 msgstr ""
 
 #: src/components/clio/model-stall.ts
-msgid "{tries, plural, one {{model} sent nothing for {silent}.} other {{model} sent nothing for {silent} on # tries.}}"
-msgstr ""
-
-#: src/components/clio/model-stall.ts
 msgid "{tries, plural, one {{provider} didn’t respond for {silent}.} other {{provider} didn’t respond for {silent} on # tries.}}"
 msgstr ""
 
 #: src/components/clio/model-stall.ts
 msgid "{tries, plural, one {{provider} stopped responding after {silent}.} other {{provider} stopped responding after {silent} on # tries.}}"
+msgstr ""
+
+#: src/components/clio/model-stall.ts
+msgid "{tries, plural, one {{who} sent nothing for {silent}.} other {{who} sent nothing for {silent} on # tries.}}"
 msgstr ""
 
 #: src/components/clio/resource-states.tsx

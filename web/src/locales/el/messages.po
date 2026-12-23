@@ -2041,6 +2041,18 @@ msgstr "Απομένουν {amount} από {limit}"
 msgid "{amount} used"
 msgstr "{amount} σε χρήση"
 
+#: src/components/clio/model-stall.ts
+msgid "{answered, selectordinal, one {{provider} didn’t respond for {silent}; the #st try answered.} two {{provider} didn’t respond for {silent}; the #nd try answered.} few {{provider} didn’t respond for {silent}; the #rd try answered.} other {{provider} didn’t respond for {silent}; the #th try answered.}}"
+msgstr "{answered, selectordinal, other {{provider} δεν απάντησε για {silent}· απάντησε στην προσπάθεια #.}}"
+
+#: src/components/clio/model-stall.ts
+msgid "{answered, selectordinal, one {{provider} stopped responding after {silent}; the #st try answered.} two {{provider} stopped responding after {silent}; the #nd try answered.} few {{provider} stopped responding after {silent}; the #rd try answered.} other {{provider} stopped responding after {silent}; the #th try answered.}}"
+msgstr "{answered, selectordinal, other {{provider} σταμάτησε να απαντά μετά από {silent}· απάντησε στην προσπάθεια #.}}"
+
+#: src/components/clio/model-stall.ts
+msgid "{answered, selectordinal, one {{who} sent nothing for {silent}; the #st try answered.} two {{who} sent nothing for {silent}; the #nd try answered.} few {{who} sent nothing for {silent}; the #rd try answered.} other {{who} sent nothing for {silent}; the #th try answered.}}"
+msgstr "{answered, selectordinal, other {{who} δεν έστειλε τίποτα για {silent}· απάντησε στην προσπάθεια #.}}"
+
 #: src/components/clio/attention-center.tsx
 msgid "{approvals, plural, one {# approval} other {# approvals}}"
 msgstr "{approvals, plural, one {# έγκριση} other {# εγκρίσεις}}"
@@ -5625,16 +5637,16 @@ msgid "{totalThreads, plural, one {# thread} other {# threads}}"
 msgstr "{totalThreads, plural, one {# νήμα} other {# νήματα}}"
 
 #: src/components/clio/model-stall.ts
-msgid "{tries, plural, one {{model} sent nothing for {silent}.} other {{model} sent nothing for {silent} on # tries.}}"
-msgstr "{tries, plural, one {{model} δεν έστειλε τίποτα για {silent}.} other {{model} δεν έστειλε τίποτα για {silent} σε # προσπάθειες.}}"
-
-#: src/components/clio/model-stall.ts
 msgid "{tries, plural, one {{provider} didn’t respond for {silent}.} other {{provider} didn’t respond for {silent} on # tries.}}"
 msgstr "{tries, plural, one {{provider} δεν απάντησε για {silent}.} other {{provider} δεν απάντησε για {silent} σε # προσπάθειες.}}"
 
 #: src/components/clio/model-stall.ts
 msgid "{tries, plural, one {{provider} stopped responding after {silent}.} other {{provider} stopped responding after {silent} on # tries.}}"
 msgstr "{tries, plural, one {{provider} σταμάτησε να απαντά μετά από {silent}.} other {{provider} σταμάτησε να απαντά μετά από {silent} σε # προσπάθειες.}}"
+
+#: src/components/clio/model-stall.ts
+msgid "{tries, plural, one {{who} sent nothing for {silent}.} other {{who} sent nothing for {silent} on # tries.}}"
+msgstr "{tries, plural, one {{who} δεν έστειλε τίποτα για {silent}.} other {{who} δεν έστειλε τίποτα για {silent} σε # προσπάθειες.}}"
 
 #: src/components/clio/resource-states.tsx
 msgid "{trimmed} Nothing in the file changed."
