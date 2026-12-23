@@ -1,6 +1,7 @@
 import type { PendingInteraction, PendingInteractionResponse } from '@clio/core/v3';
 import { useState } from 'react';
 import { AskButton, AskError, AskOptions } from './ask-card';
+import { AskComment } from './ask-comment';
 import { useAttentionDraft } from './attention-drafts';
 import { bundleQuestions, type BundleQuestion } from './question-bundle';
 import { QuestionChoiceRows, QuestionWriteIn } from './question-choice-card';
@@ -9,6 +10,7 @@ import { t } from '@lingui/core/macro';
 
 interface BundleAnswer {
   answer: string;
+  comment?: string;
   selected_options: string[];
   other?: boolean;
   freeform?: string;
@@ -62,7 +64,12 @@ export function QuestionBundleResponse(props: {
           answers: Object.fromEntries(
             Object.entries(answers).map(([id, answer]) => [
               id,
-              { answer: answer.answer, selected_options: answer.selected_options },
+              {
+                answer: answer.selected_options.length
+                  ? (answer.comment ?? '').trim()
+                  : answer.answer.trim(),
+                selected_options: answer.selected_options,
+              },
             ]),
           ),
         },
@@ -79,6 +86,8 @@ export function QuestionBundleResponse(props: {
       ? [{ value: otherValue, label: t`Other answer` }]
       : []),
   ];
+  const writesFreeform =
+    !question.options.length || (question.allow_freeform && selection === otherValue);
   return (
     <QuestionResponseFrame
       {...props}
@@ -108,7 +117,15 @@ export function QuestionBundleResponse(props: {
           selected={[selection]}
         />
       ) : null}
-      {!question.options.length || (question.allow_freeform && selection === otherValue) ? (
+      {question.options.length && !writesFreeform ? (
+        <AskComment
+          disabled={disabled}
+          key={question.id}
+          onValueChange={(text) => setValue({ ...value, comment: text })}
+          value={value.comment ?? ''}
+        />
+      ) : null}
+      {writesFreeform ? (
         <QuestionWriteIn
           disabled={disabled}
           label={question.question}

@@ -29,6 +29,8 @@ interface UseQuestionAnsweringInput {
   respond: (interaction: PendingInteraction, response: PendingInteractionResponse) => Promise<void>;
   /** Send a composer message. */
   send: (value: SessionSendInput) => Promise<unknown>;
+  /** Navigate to a question across main or helper sessions. */
+  onGoToQuestion?: (question: PendingInteraction) => void;
 }
 
 interface QuestionAnswering {
@@ -60,6 +62,7 @@ export function useQuestionAnswering({
   focusComposer,
   respond,
   send,
+  onGoToQuestion,
 }: UseQuestionAnsweringInput): QuestionAnswering {
   const [answeringId, setAnsweringId] = useState<string>();
   const toolIds = useMemo(() => new Set(tools.map((tool) => tool.id)), [tools]);
@@ -102,10 +105,14 @@ export function useQuestionAnswering({
   );
   const goToQuestion = useCallback(
     (question: PendingInteraction) => {
+      if (onGoToQuestion) {
+        onGoToQuestion(question);
+        return;
+      }
       const link = questionLink(messages, question);
       if (link) followTranscriptLink(link);
     },
-    [messages],
+    [messages, onGoToQuestion],
   );
   const notice =
     answering || questions.some((row) => !row.payload?.response_mode) ? (

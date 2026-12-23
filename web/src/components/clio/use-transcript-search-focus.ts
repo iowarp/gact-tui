@@ -69,6 +69,7 @@ export function buildActivityReveal(
  */
 export function useTranscriptSearchFocus({
   messages,
+  virtualized = true,
   virtualizer,
   scrollRef,
   engaged,
@@ -86,6 +87,7 @@ export function useTranscriptSearchFocus({
   setTurnDisplayMode,
 }: {
   messages: readonly Message[];
+  virtualized?: boolean;
   virtualizer: Virtualizer<HTMLDivElement, Element>;
   scrollRef: RefObject<HTMLDivElement | null>;
   engaged?: boolean;
@@ -107,6 +109,7 @@ export function useTranscriptSearchFocus({
 }) {
   const latestRef = useRef({
     messages,
+    virtualized,
     virtualizer,
     scrollRef,
     followingRef,
@@ -123,6 +126,7 @@ export function useTranscriptSearchFocus({
   useLayoutEffect(() => {
     latestRef.current = {
       messages,
+      virtualized,
       virtualizer,
       scrollRef,
       followingRef,
@@ -152,6 +156,7 @@ export function useTranscriptSearchFocus({
     if (!hash || !hash.startsWith('#message-')) return;
     const {
       messages: currentMessages,
+      virtualized: isVirtualized,
       virtualizer: currentVirtualizer,
       scrollRef: currentScrollRef,
       markUserScrollIntent: markIntent,
@@ -253,7 +258,20 @@ export function useTranscriptSearchFocus({
 
     markIntent();
     disengageFollow();
-    currentVirtualizer.scrollToIndex(fallbackIndex, { align: 'center' });
+    const findActivity = () =>
+      activityId
+        ? (currentScrollRef.current?.querySelector<HTMLElement>(
+            `#${CSS.escape(`tool-${activityId}`)}`,
+          ) ?? document.getElementById(`tool-${activityId}`))
+        : null;
+    // Skip jumping the whole message when the exact activity row is already in
+    // the DOM — on tall turns with large widgets, centering the message pulls
+    // the reader up toward the top job card instead of landing on the question.
+    if (isVirtualized && (!activityId || !findActivity())) {
+      currentVirtualizer.scrollToIndex(fallbackIndex, {
+        align: activityId ? 'end' : 'center',
+      });
+    }
 
     const landOn = (element: HTMLElement) => {
       ringTarget = element;
@@ -269,12 +287,12 @@ export function useTranscriptSearchFocus({
     };
 
     let attempts = 0;
-    const maxAttempts = activityId ? 12 : 1;
+    const maxAttempts = activityId ? 24 : 1;
     const attemptFocus = () => {
       if (cancelled) return;
       if (focusAttentionEvidence(messageId, new URLSearchParams(query))) return;
       // A tool call's activity row is the landmark for its deep link.
-      const activity = activityId ? document.getElementById(`tool-${activityId}`) : null;
+      const activity = findActivity();
       if (activity) {
         activity.scrollIntoView({ block: 'center' });
         landOn(activity);
@@ -285,8 +303,14 @@ export function useTranscriptSearchFocus({
         frame = window.requestAnimationFrame(attemptFocus);
         return;
       }
-      const messageEl = document.getElementById(`message-${messageId}`);
-      if (messageEl) landOn(messageEl);
+      const messageEl =
+        currentScrollRef.current?.querySelector<HTMLElement>(
+          `#${CSS.escape(`message-${messageId}`)}`,
+        ) ?? document.getElementById(`message-${messageId}`);
+      if (messageEl) {
+        if (!isVirtualized) messageEl.scrollIntoView({ block: 'center' });
+        landOn(messageEl);
+      }
     };
     frame = window.requestAnimationFrame(() => {
       frame = window.requestAnimationFrame(attemptFocus);
