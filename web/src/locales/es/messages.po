@@ -40029,6 +40029,11 @@ msgstr "Script bloqueado"
 msgid "Script covered"
 msgstr "Cubierto por script"
 
+#: src/components/clio/tool-compact-row.tsx
+msgctxt "tool outcome"
+msgid "script not running"
+msgstr "el script no se está ejecutando"
+
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Script runs"
 msgstr "El script se ejecuta"

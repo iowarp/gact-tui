@@ -40012,6 +40012,11 @@ msgstr ""
 msgid "Script covered"
 msgstr ""
 
+#: src/components/clio/tool-compact-row.tsx
+msgctxt "tool outcome"
+msgid "script not running"
+msgstr ""
+
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Script runs"
 msgstr ""

@@ -40029,6 +40029,11 @@ msgstr "Αποκλεισμός σεναρίου"
 msgid "Script covered"
 msgstr "Καλύπτεται από σενάριο"
 
+#: src/components/clio/tool-compact-row.tsx
+msgctxt "tool outcome"
+msgid "script not running"
+msgstr "το σενάριο δεν εκτελείται"
+
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Script runs"
 msgstr "Το σενάριο εκτελείται"
