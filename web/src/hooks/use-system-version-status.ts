@@ -103,21 +103,20 @@ export function useSystemVersionStatus() {
   const runtimeStarting = desktopShell && capabilities.data === null;
   const sourceBuild = sourceBuildOf(capabilities.data?.versions);
   const sourceComparison = useQuery({
-    enabled: Boolean(sourceBuild && brand.agentReleaseUrl),
-    queryKey: queryKeys.key('source-build-comparison', sourceBuild?.branch, sourceBuild?.commit),
-    // A local branch GitHub has never seen is measured against the integration branch.
-    queryFn: async ({ signal }) =>
-      (sourceBuild!.branch
-        ? await compareWithBranch(
-            brand.agentReleaseUrl!,
-            sourceBuild!.branch,
-            sourceBuild!.commit,
-            signal,
-          )
-        : null) ??
+    // Only a commit the service says is on GitHub is compared, in the repository that
+    // holds it: the brand's release feed can name another product, and asking GitHub
+    // about a commit it lacks only logs 404s on every page load.
+    enabled: Boolean(sourceBuild?.repository),
+    queryKey: queryKeys.key(
+      'source-build-comparison',
+      sourceBuild?.repository,
+      sourceBuild?.branch,
+      sourceBuild?.commit,
+    ),
+    queryFn: ({ signal }) =>
       compareWithBranch(
-        brand.agentReleaseUrl!,
-        SOURCE_INTEGRATION_BRANCH,
+        sourceBuild!.repository!,
+        sourceBuild!.branch ?? SOURCE_INTEGRATION_BRANCH,
         sourceBuild!.commit,
         signal,
       ),

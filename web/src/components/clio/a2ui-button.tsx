@@ -3,11 +3,10 @@ import { CommonSchemas } from '@a2ui/web_core/v0_9';
 import { ButtonApi } from '@a2ui/web_core/v0_9/basic_catalog';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
-import { TooltipProvider } from '@/components/ui/tooltip';
 import { signInBrowserTooltip, withShiftExternalLink } from '@/lib/open-link';
 import { cn } from '@/lib/utils';
-import { a2uiAccessibilityLabel } from './a2ui-accessibility';
-import { NamedTooltip } from './primitives/icon-button';
+import { a2uiAccessibilityDescription, a2uiAccessibilityLabel } from './a2ui-accessibility';
+import { A2uiTooltip } from './a2ui-tooltip';
 
 const buttonApi = {
   ...ButtonApi,
@@ -29,6 +28,7 @@ export const ClioA2UIButton = createComponentImplementation(
   buttonApi,
   ({ props, context, buildChild }) => {
     const accessibilityLabel = a2uiAccessibilityLabel(props.accessibility);
+    const description = a2uiAccessibilityDescription(props.accessibility);
     const explicitTooltip =
       typeof props.tooltip === 'string' && props.tooltip.trim() ? props.tooltip.trim() : undefined;
     const label = accessibilityLabel ?? explicitTooltip;
@@ -55,6 +55,7 @@ export const ClioA2UIButton = createComponentImplementation(
                 : 'outline'
         }
         aria-label={label}
+        aria-description={description}
         size={iconOnly ? 'icon-sm' : undefined}
         className={cn(
           'max-w-full cursor-pointer self-start [&_p]:m-0',
@@ -75,11 +76,10 @@ export const ClioA2UIButton = createComponentImplementation(
       </Button>
     );
     const tooltip = explicitTooltip ?? (iconOnly ? label : opensUrl ? signInBrowserTooltip() : undefined);
-    if (!tooltip) return button;
     return (
-      <TooltipProvider disableHoverableContent>
-        <NamedTooltip label={tooltip}>{button}</NamedTooltip>
-      </TooltipProvider>
+      <A2uiTooltip name={tooltip} description={description}>
+        {button}
+      </A2uiTooltip>
     );
   },
 );

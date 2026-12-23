@@ -20,6 +20,8 @@ import { t, ph, plural } from '@lingui/core/macro';
 export interface ScienceState {
   label: string;
   tone: 'running' | 'supported' | 'refuted' | 'superseded' | 'neutral';
+  /** A plain explanation for the hover hint, when the label alone needs one. */
+  hint?: string;
 }
 
 export interface StudyNode {
@@ -69,6 +71,7 @@ export function hasExperimentRun(
   if (branch?.handle?.trim()) return true;
   return (
     RUNNING.has(status) ||
+    status === 'unknown' ||
     status === 'awaiting_verdict' ||
     status === 'done' ||
     status === 'completed' ||
@@ -83,6 +86,11 @@ function capitalizeStatus(raw: string): string {
   return cleaned ? cleaned.charAt(0).toUpperCase() + cleaned.slice(1) : '';
 }
 
+/** Why an experiment's run state is unknown: the server cannot yet read whether it ended. */
+export function unknownRunHint(): string {
+  return t`Can't confirm yet whether this run is still going.`;
+}
+
 /** An entry's status as text; hypotheses and experiments use the log's own vocabulary. */
 export function entryState(
   entry: Pick<ScienceEntry, 'status' | 'type' | 'branch'>,
@@ -94,12 +102,20 @@ export function entryState(
   if (status === 'superseded') return { label: t`Replaced`, tone: 'superseded' };
   if (status === 'reframed') return { label: t`Question changed`, tone: 'superseded' };
   if (status === 'awaiting_verdict') return { label: t`Awaiting verdict`, tone: 'neutral' };
+  if (status === 'unknown' && entry.type === 'experiment')
+    return { label: t`Run status unknown`, tone: 'neutral', hint: unknownRunHint() };
   if (RUNNING.has(status)) return { label: t`Running`, tone: 'running' };
   if (status === 'open') return { label: t({ message: 'Open', context: 'status' }), tone: 'neutral' };
   if (status === 'recorded') return { label: t`Recorded`, tone: 'neutral' };
   if (status === 'planned') return { label: t`Planned`, tone: 'neutral' };
   if (status === 'done') return { label: t`Done`, tone: 'supported' };
   if (status === 'abandoned') return { label: t`Abandoned`, tone: 'superseded' };
+  if (status === 'deferred' && entry.type === 'experiment')
+    return {
+      label: t`Deferred`,
+      tone: 'neutral',
+      hint: t`Kept for later at your request. It hasn't run.`,
+    };
   if (status === 'answered') return { label: t`Answered`, tone: 'supported' };
   if (status === 'withdrawn') return { label: t`Withdrawn`, tone: 'superseded' };
   if (status === 'resolved') return { label: t`Resolved`, tone: 'supported' };
@@ -364,7 +380,7 @@ export function observationGroupHint(
   stateLabel: string,
   expanded = false,
 ): string {
-  const countLabel = plural(members.length, { one: '# run', other: '# runs' });
+  const countLabel = plural(members.length, { one: '# result', other: '# results' });
   const lines = [`${countLabel} (${stateLabel})`];
   const preview = members.slice(0, 3);
   for (const member of preview) {
@@ -373,7 +389,7 @@ export function observationGroupHint(
     lines.push(clean.length > 96 ? `${clean.slice(0, 93)}…` : clean);
   }
   const rest = members.length - preview.length;
-  if (rest > 0) lines.push(plural(rest, { one: '+# more run', other: '+# more runs' }));
+  if (rest > 0) lines.push(plural(rest, { one: '+# more result', other: '+# more results' }));
   lines.push(expanded ? t`Click to collapse` : t`Click to expand`);
   return lines.join('\n');
 }
@@ -437,10 +453,10 @@ export const ENTRY_TYPE_LABELS: Record<ScienceEntry['type'], string> = {
   question: t`Question`,
   hypothesis: t`Idea`,
   experiment: t`Method`,
-  observation: t`Run`,
+  observation: t`Result`,
   evidence: t`Interpretation`,
   reframe: t`Question changed`,
-  conclusion: t`Answer`,
+  conclusion: t({ message: 'Answer', context: 'noun' }),
   conflict: t`Conflict`,
   view: t`View`,
   check: t`Check`,
@@ -527,7 +543,7 @@ export function studyTree(study: ScienceStudy): StudyNode {
             kind: 'observation-group',
             groupId: groupKey,
             branch,
-            title: plural(childNodes.length, { one: '# run', other: '# runs' }),
+            title: plural(childNodes.length, { one: '# result', other: '# results' }),
             hint: observationGroupHint(childNodes, groupState.label),
             state: groupState,
             derivedFrom: [],

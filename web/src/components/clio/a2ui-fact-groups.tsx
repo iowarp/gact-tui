@@ -3,6 +3,7 @@ import { CommonSchemas } from '@a2ui/web_core/v0_9';
 import { z } from 'zod';
 import { cn } from '@/lib/utils';
 import { a2uiAccessibilityProps } from './a2ui-accessibility';
+import { A2uiTooltip } from './a2ui-tooltip';
 import { t } from '@lingui/core/macro';
 
 /*
@@ -22,6 +23,8 @@ const factItemSchema = z
     unknown: z.boolean().optional(),
     source: z.string().optional(),
     sourceTone: sourceToneSchema.optional(),
+    // The source's hover tooltip, like `accessibility.description` on a Text.
+    sourceDescription: z.string().optional(),
   })
   .strict();
 
@@ -133,14 +136,17 @@ export function ClioFactGroups({ props }: { props: Props }) {
 
                     <div className="flex shrink-0 items-center sm:justify-end">
                       {fact.source ? (
-                        <span
-                          className={cn(
-                            'inline-flex max-w-full items-center rounded-md border px-2 py-0.5 text-xs leading-tight break-words',
-                            SOURCE_BADGE_TONE[tone],
-                          )}
-                        >
-                          {fact.source}
-                        </span>
+                        <A2uiTooltip description={fact.sourceDescription}>
+                          <span
+                            className={cn(
+                              'inline-flex max-w-full items-center rounded-md border px-2 py-0.5 text-xs leading-tight break-words',
+                              SOURCE_BADGE_TONE[tone],
+                              fact.sourceDescription ? 'cursor-help' : undefined,
+                            )}
+                          >
+                            {fact.source}
+                          </span>
+                        </A2uiTooltip>
                       ) : null}
                     </div>
                   </div>

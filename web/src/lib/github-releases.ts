@@ -84,16 +84,17 @@ export interface BranchComparison {
 }
 
 /**
- * Compare a build's commit with a branch of the product's repository; null
- * when GitHub knows neither (a commit never pushed, a local branch).
+ * Compare a build's commit with a branch of the GitHub repository (`owner/repo`)
+ * the service says already holds it; null when GitHub still answers 404.
  */
 export async function compareWithBranch(
-  releaseUrl: string,
+  repository: string,
   branch: string,
   commit: string,
   signal?: AbortSignal,
 ): Promise<BranchComparison | null> {
-  const api = repositoryApi(releaseUrl);
+  if (!/^[\w.-]+\/[\w.-]+$/u.test(repository)) return null;
+  const api = `https://api.github.com/repos/${repository}`;
   const limitedUntil = rateLimitedUntil(api);
   if (limitedUntil !== undefined) throw new ReleaseFeedRateLimited(limitedUntil);
   const response = await fetch(
