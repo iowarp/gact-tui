@@ -110,7 +110,6 @@ export interface CreateExternalAgentSessionInput {
   workspaceId?: string;
   title?: string;
   repoPath?: string;
-  worktree?: boolean;
   baseBranch?: string;
   providerId?: string;
   modelId?: string;
@@ -309,7 +308,6 @@ export function useCreateExternalAgentSession() {
             workspace_id: input.workspaceId,
             title: input.title,
             repo_path: input.repoPath,
-            worktree: input.worktree ?? false,
             base_branch: input.baseBranch,
             provider_id: input.providerId,
             model_id: input.modelId,

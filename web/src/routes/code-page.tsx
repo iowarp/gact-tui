@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import {
   AlertCircleIcon,
   ArrowUpRightIcon,
@@ -14,12 +15,14 @@ import { ExternalAgentSettings } from '@/components/clio/external-agent-settings
 import { RunsNavigation } from '@/components/clio/runs-navigation';
 import { StateView } from '@/components/clio/primitives/state-view';
 import { Button } from '@/components/ui/button';
+import { useRepository } from '@/hooks/use-repository';
 import { useWorkspaceData } from '@/hooks/use-workspace-data';
 import {
   sessionExternalAgentMeta,
   useCreateExternalAgentSession,
   useExternalAgents,
 } from '@/lib/external-agents';
+import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
 import { DEFAULT_WORKSPACE_ID, workspaceName } from '@/lib/workspace-labels';
 import { returnRouteFromState, workspaceIdFromRoute } from '@/lib/workspace-route-memory';
@@ -35,11 +38,18 @@ export function CodePage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { settings: connectionSettings } = useConnectionSettings();
+  const repository = useRepository();
   const rememberedRoute = returnRouteFromState(location.state, connectionSettings.endpoint);
-  const routeWorkspaceId =
-    workspaceIdFromRoute(location.pathname) ??
-    workspaceIdFromRoute(rememberedRoute) ??
-    DEFAULT_WORKSPACE_ID;
+  const explicitRouteWorkspaceId =
+    workspaceIdFromRoute(location.pathname) ?? workspaceIdFromRoute(rememberedRoute) ?? '';
+  const routeWorkspaceId = explicitRouteWorkspaceId || DEFAULT_WORKSPACE_ID;
+
+  const sessionDefaultsQuery = useQuery({
+    queryKey: queryKeys.key('session-defaults', connectionSettings.endpoint),
+    enabled: Boolean(connectionSettings.endpoint),
+    queryFn: ({ signal }) => repository.sessionDefaults(signal),
+    staleTime: 15_000,
+  });
 
   const workspaceData = useWorkspaceData({
     contextTargetId: '',
@@ -50,16 +60,18 @@ export function CodePage() {
   const workspaces = workspaceData.workspaces.data ?? [];
   const allSessions = workspaceData.allSessions.data ?? workspaceData.sessions.data ?? [];
   const activeWorkspaceId =
-    workspaces.find((ws) => ws.id === routeWorkspaceId)?.id ??
-    workspaces[0]?.id ??
-    routeWorkspaceId;
+    (explicitRouteWorkspaceId
+      ? workspaces.find((ws) => ws.id === explicitRouteWorkspaceId)?.id
+      : undefined) ??
+    (workspaces.length === 1 ? workspaces[0]?.id : '') ??
+    '';
 
   const agentsQuery = useExternalAgents();
   const codingAgents = useMemo(
     () =>
       (agentsQuery.data ?? []).filter(
         (entry) =>
-          entry.workspace_mode === 'worktree' ||
+          entry.plugin_id === 'coding' ||
           entry.subagent?.id === 'coder' ||
           entry.id === 'clio-coder',
       ),
@@ -95,7 +107,6 @@ export function CodePage() {
   const targetWorkspaceId = workspaceId || activeWorkspaceId;
   const [title, setTitle] = useState('');
   const [repoPath, setRepoPath] = useState('');
-  const [useWorktree, setUseWorktree] = useState(true);
   const [baseBranch, setBaseBranch] = useState('');
 
   const createSession = useCreateExternalAgentSession();
@@ -110,14 +121,28 @@ export function CodePage() {
       toast.error(selectedAgent.availability.message);
       return;
     }
+    if (workspaces.length > 0 && !targetWorkspaceId) {
+      toast.error(t`Select a workspace before starting a Code session.`);
+      return;
+    }
+    const defaultProviderId =
+      sessionDefaultsQuery.data?.provider_id?.trim() ||
+      workspaceData.capabilities.data?.active_model?.provider_id?.trim() ||
+      undefined;
+    const defaultModelId =
+      sessionDefaultsQuery.data?.model_id?.trim() ||
+      workspaceData.capabilities.data?.active_model?.model_id?.trim() ||
+      undefined;
+    const hasDefaultPair = Boolean(defaultProviderId && defaultModelId);
     void createSession
       .mutateAsync({
         agentId: selectedAgent.id,
-        workspaceId: targetWorkspaceId,
+        workspaceId: targetWorkspaceId || undefined,
         title: title.trim() || undefined,
         repoPath: repoPath.trim() || undefined,
-        worktree: selectedAgent.workspace_mode === 'worktree' ? useWorktree : false,
         baseBranch: baseBranch.trim() || undefined,
+        providerId: hasDefaultPair ? defaultProviderId : undefined,
+        modelId: hasDefaultPair ? defaultModelId : undefined,
       })
       .then((created) => {
         setSelectedSessionId(created.session.id);
@@ -276,6 +301,9 @@ export function CodePage() {
                         onChange={(event) => setWorkspaceId(event.currentTarget.value)}
                         value={targetWorkspaceId}
                       >
+                        {!targetWorkspaceId ? (
+                          <option value="">{t`Select a workspace…`}</option>
+                        ) : null}
                         {workspaces.map((ws) => (
                           <option key={ws.id} value={ws.id}>
                             {workspaceName(ws)}
@@ -299,32 +327,24 @@ export function CodePage() {
                 </div>
 
                 {selectedAgent.workspace_mode === 'worktree' ? (
-                  <div className="flex flex-wrap items-center gap-4 pt-1 text-xs">
-                    <label className="inline-flex cursor-pointer items-center gap-2 text-foreground">
-                      <input
-                        checked={useWorktree}
-                        className="size-3.5 accent-primary"
-                        onChange={(event) => setUseWorktree(event.currentTarget.checked)}
-                        type="checkbox"
-                      />
-                      <span>{t`Isolate changes in a Git worktree`}</span>
-                    </label>
-                    {useWorktree ? (
-                      <input
-                        aria-label={t`Base branch`}
-                        className="h-7 w-44 rounded-md border border-border bg-background px-2 font-mono text-xs text-foreground"
-                        onChange={(event) => setBaseBranch(event.currentTarget.value)}
-                        placeholder={t`Base branch (auto)`}
-                        type="text"
-                        value={baseBranch}
-                      />
-                    ) : null}
+                  <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
+                    <span className="text-muted-foreground">
+                      {t`Changes run in an isolated Git worktree.`}
+                    </span>
+                    <input
+                      aria-label={t`Base branch`}
+                      className="h-7 w-44 rounded-md border border-border bg-background px-2 font-mono text-xs text-foreground"
+                      onChange={(event) => setBaseBranch(event.currentTarget.value)}
+                      placeholder={t`Base branch (current)`}
+                      type="text"
+                      value={baseBranch}
+                    />
                   </div>
                 ) : null}
 
                 <div className="flex justify-end pt-1">
                   <Button
-                    disabled={createSession.isPending}
+                    disabled={createSession.isPending || (workspaces.length > 0 && !targetWorkspaceId)}
                     onClick={handleStartSession}
                     size="sm"
                     type="button"

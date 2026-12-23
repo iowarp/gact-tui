@@ -178,7 +178,7 @@ export function ExternalAgentSettings({
   const agentSettingsQuery = useAgentExternalSettings(agentId, Boolean(!sessionId && agentId));
 
   const state = sessionId ? sessionSettingsQuery.data : agentSettingsQuery.data;
-  const effectiveSessionId = sessionId ?? state?.session_id ?? undefined;
+  const effectiveSessionId = sessionId;
   const activeQuery = sessionId ? sessionSettingsQuery : agentSettingsQuery;
   const setSetting = useSetExternalAgentSetting(effectiveSessionId);
 
@@ -187,7 +187,7 @@ export function ExternalAgentSettings({
   );
   const settings = state?.settings ?? [];
   const protocol = (state?.protocol ?? agent?.protocol ?? '').toUpperCase();
-  const canEdit = Boolean(effectiveSessionId) && (state?.active ?? true);
+  const canEdit = Boolean(effectiveSessionId) && Boolean(state?.active);
 
   const cardCaps = state?.agent_card?.capabilities;
   const capabilityBadges: Array<{ key: string; label: string; title?: string }> = [];
