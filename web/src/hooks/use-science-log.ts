@@ -11,6 +11,27 @@ export function scienceLogQueryKey(endpoint: string, sessionId: string) {
   return queryKeys.key('science-log', endpoint, sessionId);
 }
 
+/** How often the log is re-read while a run's state can change without a log event. */
+const LIVE_RUN_REREAD_MS = 10_000;
+
+/** Experiment statuses that no run can change: only a log entry moves them. */
+const SETTLED_EXPERIMENT_STATUSES = new Set(['done', 'abandoned', 'superseded']);
+
+/**
+ * Whether an experiment is still open to its runs. A run that starts, ends or
+ * becomes readable writes no log entry, so a planned, running, unknown or
+ * awaiting-verdict status is re-read from the server until every experiment
+ * is settled.
+ */
+export function hasLiveExperiment(log: ScienceLog | undefined): boolean {
+  if (!log?.in_study) return false;
+  return log.entries.some(
+    (entry) =>
+      entry.type === 'experiment' &&
+      !SETTLED_EXPERIMENT_STATUSES.has(entry.status.trim().toLowerCase()),
+  );
+}
+
 /**
  * The study a session belongs to, or `in_study: false`. Live `science.entry`
  * events merge into this read, and a `science.view` event (a study session
@@ -23,7 +44,8 @@ export function useScienceLog(sessionId: string, enabled = true, monitorReport =
     queryKey: scienceLogQueryKey(settings.endpoint, sessionId),
     enabled: Boolean(sessionId) && enabled,
     queryFn: ({ signal }) => repository.scienceLog(sessionId, signal),
-    refetchInterval: monitorReport ? 3000 : false,
+    refetchInterval: (query) =>
+      monitorReport ? 3000 : hasLiveExperiment(query.state.data) ? LIVE_RUN_REREAD_MS : false,
     retry: false,
   });
 }

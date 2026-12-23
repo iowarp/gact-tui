@@ -16,6 +16,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { hintProps } from '@/lib/hover-hint';
 import { cn } from '@/lib/utils';
 import type { ScienceState, StudyNode } from './science-log-model';
 
@@ -85,6 +86,7 @@ export function ScienceStatus({ state, className }: { state: ScienceState; class
         className,
       )}
       data-tone={state.tone}
+      {...hintProps(state.hint)}
     >
       {state.tone === 'running' ? (
         <LoaderCircleIcon aria-hidden="true" className="size-3 motion-safe:animate-spin" />

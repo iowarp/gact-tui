@@ -10898,6 +10898,10 @@ msgstr "Can’t be reached"
 msgid "Can't check updates"
 msgstr "Can't check updates"
 
+#: src/components/clio/science-log-model.ts
+msgid "Can't confirm yet whether this run is still going."
+msgstr "Can't confirm yet whether this run is still going."
+
 #: src/lib/connection-attempt.ts
 #: src/routes/connection-page.tsx
 msgid "Can't connect"
@@ -39582,6 +39586,11 @@ msgstr "Run Shell"
 #: src/components/clio/science-log-panel.tsx
 msgid "Run status"
 msgstr "Run status"
+
+#: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-model.ts
+msgid "Run status unknown"
+msgstr "Run status unknown"
 
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Run this conversation on"
