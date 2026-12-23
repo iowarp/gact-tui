@@ -6266,6 +6266,10 @@ msgstr "パスまたはパターン"
 msgid "A plugin folder containing plugin.json or .claude-plugin/plugin.json."
 msgstr "plugin.jsonまたは .claude-plugin/plugin.jsonを含むプラグインフォルダー。"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "A plugin named \"{plugin}\" already exists in {repo}."
+msgstr "\"{plugin}\" という名前のプラグインはすでに {repo} に存在します。"
+
 #: src/components/clio/question-interaction-forms.tsx
 msgid "A plugin names this address as its own"
 msgstr "プラグインがこのアドレスを自身のものとして指定しています"
@@ -10420,6 +10424,7 @@ msgid "Box selection is unavailable for this chart."
 msgstr "このグラフでは範囲選択を利用できません。"
 
 #: src/components/clio/github-revision-picker.tsx
+#: src/components/clio/marketplace-submit-dialog.tsx
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/settings-plugins.tsx
 msgid "Branch"
@@ -11531,6 +11536,7 @@ msgid "Changed since the agent viewed it"
 msgstr "エージェントが表示した後に変更されました"
 
 #: src/components/clio/marketplace-github-publish.tsx
+#: src/components/clio/marketplace-submit-dialog.tsx
 msgid "Changed since you last published to {repository}."
 msgstr "前回 {repository} に公開してから変更があります。"
 
@@ -11712,6 +11718,11 @@ msgstr "品質を確認"
 msgid "Check server"
 msgstr "サーバーを確認"
 
+#: src/components/clio/marketplace-github-publish.tsx
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Check sign-in"
+msgstr "サインインを確認"
+
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/service-management-panel.tsx
 msgid "Check status"
@@ -11736,6 +11747,10 @@ msgstr "実行中かどうか確認してから、再試行してください。
 #: src/lib/health-messages.ts
 msgid "Check that the disk holding {agent}'s memory has free space. This clears after the next successful save."
 msgstr "{agent}のメモリーを保存しているディスクに空き容量があるか確認してください。次回の保存が成功すると解消されます。"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Check that this plugin stands on its own, review the pull request draft, and submit it to {repo} ({branch}) from your GitHub account."
+msgstr "このプラグインが単体で動作することを確認し、プルリクエストの下書きを見直して、GitHub アカウントから {repo}（{branch}）へ提出します。"
 
 #: src/components/clio/settings-tools.tsx
 msgid "Check the command, arguments, or URL in Edit."
@@ -11907,6 +11922,10 @@ msgstr "NDPアドレスを確認しています"
 msgid "Checking Obsidian Sync…"
 msgstr "Obsidian Syncを確認しています…"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Checking plugin and GitHub account…"
+msgstr "プラグインと GitHub アカウントを確認中…"
+
 #: src/components/clio/deploy-progress-model.ts
 msgid "Checking saved {agent} installs"
 msgstr "保存済みの{agent}インストールを確認中"
@@ -12030,6 +12049,10 @@ msgstr "チェックがまだ未完了です"
 #: src/components/clio/settings-fleet.tsx
 msgid "Checks evidence of completion and guides the next step."
 msgstr "完了のエビデンスを確認し、次のステップを導きます。"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Checks found issues to fix before submitting"
+msgstr "提出前に修正が必要な問題が見つかりました"
 
 #: src/components/clio/activity-causal.ts
 #: src/components/clio/observability-activity.tsx
@@ -12851,6 +12874,7 @@ msgstr "閉じる"
 #: src/components/clio/connect-frame.tsx
 #: src/components/clio/extension-library-panes.tsx
 #: src/components/clio/managed-service-host-selector.tsx
+#: src/components/clio/marketplace-submit-dialog.tsx
 #: src/components/clio/memory-scope-picker.tsx
 #: src/components/clio/model-acquisition.tsx
 #: src/components/clio/model-picker-catalog.tsx
@@ -13000,6 +13024,7 @@ msgid "Close workspace canvas"
 msgstr "ワークスペースキャンバスを閉じる"
 
 #: src/components/clio/ask-answered-row.tsx
+#: src/components/clio/marketplace-submit-dialog.tsx
 #: src/lib/variant-runs.ts
 msgid "Closed"
 msgstr "終了"
@@ -15622,6 +15647,10 @@ msgstr "セッションを読み込めませんでした: {error}"
 msgid "Could not load sign-ins on other machines."
 msgstr "他のマシンのサインインを読み込めませんでした。"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Could not load submission checks."
+msgstr "提出チェックを読み込めませんでした。"
+
 #: src/components/clio/script-run-body.tsx
 msgid "Could not load the rest: {error}"
 msgstr "残りを読み込めませんでした: {error}"
@@ -15842,6 +15871,10 @@ msgstr "{label}を停止できませんでした：{message}"
 #: src/components/clio/sign-in-error-alert.tsx
 msgid "Could not stop the active turn."
 msgstr "実行中のターンを停止できませんでした。"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Could not submit plugin."
+msgstr "プラグインを提出できませんでした。"
 
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "Could not submit sanitized case bundle."
@@ -16692,6 +16725,10 @@ msgstr "{type}として宣言されています。"
 #: src/components/clio/tool-schema-section.tsx
 msgid "Declared as a structured value."
 msgstr "構造化された値として宣言されています。"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Declared dependencies"
+msgstr "宣言済みの依存関係"
 
 #: src/components/clio/connector-setup-response.tsx
 #: src/components/clio/interaction-frame-header.tsx
@@ -18204,6 +18241,10 @@ msgstr "下書き{number}を選択済み"
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Draft copied"
 msgstr "下書きをコピーしました"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Draft pull request"
+msgstr "下書きプルリクエスト"
 
 #: src/components/clio/science-report.tsx
 msgid "Draft the report with citations"
@@ -21541,6 +21582,10 @@ msgstr "GitHub Copilot"
 msgid "GitHub release assets and git LFS objects"
 msgstr "GitHub リリースアセットおよび git LFS オブジェクト"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "GitHub sign-in required"
+msgstr "GitHub へのサインインが必要です"
+
 #: src/lib/github-releases.ts
 msgid "GitHub's limit for update checks from this network is used up until {time}."
 msgstr "このネットワークからのアップデート確認に対するGitHubの上限に達しました。{time}まで利用できません。"
@@ -22432,6 +22477,10 @@ msgstr "ハリケーンの経路"
 #: src/components/clio/a2ui-steps.tsx
 msgid "I did this"
 msgstr "完了しました"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "I reviewed this plugin and pull request description and approve opening a pull request to {repo} from my GitHub account."
+msgstr "このプラグインとプルリクエストの説明を確認し、自分の GitHub アカウントから {repo} へプルリクエストを作成することを承認します。"
 
 #: src/components/clio/settings-folders.tsx
 #: src/lib/a2ui/kernel-catalog-icon.tsx
@@ -27251,6 +27300,10 @@ msgstr "メニュー"
 msgid "Merge"
 msgstr "マージ"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Merged"
+msgstr "マージ済み"
+
 #: src/components/clio/settings-fleet.tsx
 msgid "Merges, replaces and retires remembered facts."
 msgstr "記憶された事実を統合、置き換え、廃止します。"
@@ -31497,6 +31550,7 @@ msgstr "未解決"
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/file-viewer-take.tsx
+#: src/components/clio/marketplace-submit-dialog.tsx
 #: src/components/clio/science-findings.tsx
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-study-view.ts
@@ -32071,6 +32125,10 @@ msgstr "プロバイダーのセットアップを開き、Codex を選択して
 msgid "Open Providers"
 msgstr "プロバイダーを開く"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Open pull request"
+msgstr "プルリクエストを作成"
+
 #: src/components/clio/observability-activity.tsx
 msgid "Open question; agent can continue"
 msgstr "未回答の質問。エージェントは続行できます"
@@ -32417,6 +32475,10 @@ msgstr "他のアプリで開くにはデスクトップアプリが必要です
 #: src/tauri/workspace-terminal.ts
 msgid "Opening folders is available in the installed desktop app."
 msgstr "フォルダーを開く機能は、インストール済みのデスクトップアプリで利用できます。"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Opening pull request…"
+msgstr "プルリクエストを作成中…"
 
 #: src/routes/runs-page.tsx
 msgid "Opening Runs"
@@ -33974,6 +34036,10 @@ msgstr "Agent Plugins形式とClaude Code形式のプラグインマーケット
 msgid "Plugin pages"
 msgstr "プラグインページ"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Plugin skills"
+msgstr "プラグインのスキル"
+
 #: src/components/clio/plugin-explorer.tsx
 msgid "Plugin source"
 msgstr "プラグインのソース"
@@ -35167,6 +35233,10 @@ msgstr "公開：{state}。{count, plural, one {#個のファイルが公開さ�
 msgid "Publish"
 msgstr "公開"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Publish and share"
+msgstr "公開と共有"
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "Publish selected edits"
 msgstr "選択した編集を公開"
@@ -35180,9 +35250,21 @@ msgstr "レポートを公開しますか？"
 msgid "Publish to GitHub"
 msgstr "GitHub に公開"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Publish to GitHub…"
+msgstr "GitHub に公開…"
+
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Publish to the public repository"
 msgstr "公開リポジトリに公開する"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Publish to your GitHub repository"
+msgstr "自分の GitHub リポジトリに公開"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Publish your private plugins and agents to a GitHub repository you control, using your {agent} GitHub sign-in."
+msgstr "{agent} の GitHub サインインを使用して、プライベートプラグインとエージェントを管理下の GitHub リポジトリに公開します。"
 
 #: src/components/clio/extension-library-panes.tsx
 msgid "Publish your saved agents, skills and plugins to a GitHub repository you control."
@@ -35195,6 +35277,10 @@ msgstr "公開されたクライアントメタデータURL"
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Published policy"
 msgstr "公開済みポリシー"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Published to {repository}. Add its URL from Marketplaces to load it in another {agent} home."
+msgstr "{repository} に公開済みです。別の {agent} ホームで読み込むには、マーケットプレイスからこの URL を追加してください。"
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Publishing isn’t available from this host."
@@ -35212,9 +35298,25 @@ msgstr "公開しています…"
 msgid "Pull"
 msgstr "取得"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Pull request #{number}"
+msgstr "プルリクエスト #{number}"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Pull request description"
+msgstr "プルリクエストの説明"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Pull request title"
+msgstr "プルリクエストのタイトル"
+
 #: src/components/clio/science-log-panel.tsx
 msgid "Purpose"
 msgstr "目的"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Push your private marketplace to a GitHub repository so you can install and load this plugin in another session or {agent} home."
+msgstr "別のセッションや {agent} ホームでこのプラグインをインストールして読み込めるよう、プライベートマーケットプレイスを GitHub リポジトリにプッシュします。"
 
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Put the parts back together"
@@ -35606,6 +35708,10 @@ msgstr "セッションの生イベント"
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Raw values"
 msgstr "生の値"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Re-check"
+msgstr "再確認"
 
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Re-enter passphrase"
@@ -36678,6 +36784,10 @@ msgstr "モデルカタログを更新"
 msgid "Refresh preview"
 msgstr "プレビューを更新"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Refresh status"
+msgstr "ステータスを更新"
+
 #: src/routes/new-conversation-page.tsx
 msgid "Refresh the reference and try again."
 msgstr "参照を更新して、もう一度お試しください。"
@@ -36698,6 +36808,7 @@ msgstr "モデルを更新中…"
 msgid "Refreshing organizations…"
 msgstr "組織を更新中…"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
 #: src/components/clio/ndp-source-picker.tsx
 #: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/refresh-button.tsx
@@ -38767,6 +38878,7 @@ msgstr "検索取得"
 #: src/components/clio/managed-packages-progress.tsx
 #: src/components/clio/managed-packages-repair.tsx
 #: src/components/clio/marketplace-github-publish.tsx
+#: src/components/clio/marketplace-submit-dialog.tsx
 #: src/components/clio/mcp-app-reopen.tsx
 #: src/components/clio/mcp-server-log-viewer.tsx
 #: src/components/clio/memory-error-line.tsx
@@ -39091,6 +39203,10 @@ msgstr "サービスの状態、ストレージ、アクティビティ、自動
 #: src/components/clio/source-review-panel.tsx
 msgid "Review source changes"
 msgstr "ソースの変更を確認"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Review submission…"
+msgstr "提出内容を確認…"
 
 #: src/components/clio/flow-trust-details.tsx
 msgid "Review the {plugin} plugin"
@@ -43162,9 +43278,13 @@ msgstr "データソースにサインイン"
 msgid "Sign in to GitHub in {agent}, then check GitHub Copilot in Models."
 msgstr "{agent}で GitHub にサインインしてから、モデルで GitHub Copilot を確認してください。"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Sign in to GitHub once in {agent} Settings so it can fork {repo} and open the pull request from your account."
+msgstr "{repo} をフォークしてアカウントからプルリクエストを作成できるよう、{agent} の設定で一度 GitHub にサインインしてください。"
+
 #: src/components/clio/marketplace-github-publish.tsx
-msgid "Sign in to GitHub to publish your plugins and agents to a repository with one click."
-msgstr "GitHub にサインインすると、プラグインとエージェントをワンクリックでリポジトリに公開できます。"
+msgid "Sign in to GitHub once in {agent} Settings to publish your plugins and agents to a repository from your account."
+msgstr "アカウントからプラグインとエージェントをリポジトリに公開するため、{agent} の設定で一度 GitHub にサインインしてください。"
 
 #: src/components/clio/connected-source-form.tsx
 msgid "Sign in to Globus to reach your collections."
@@ -43542,6 +43662,14 @@ msgstr "{account}としてサインイン済み"
 #: src/components/clio/provider-connect-state.tsx
 msgid "Signed in to {name}."
 msgstr "{name}にサインインしました。"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Signed in to GitHub"
+msgstr "GitHub にサインイン済み"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Signed in to GitHub as {account}"
+msgstr "{account} として GitHub にサインイン済み"
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Signed in to GitHub as {account}."
@@ -44193,6 +44321,10 @@ msgstr "停滞"
 #: src/components/clio/flow-run-presentation.ts
 msgid "Stalled"
 msgstr "停滞"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Standalone and marketplace checks passed"
+msgstr "単体チェックとマーケットプレイスチェックに合格しました"
 
 #: src/components/clio/model-context-window-choice.tsx
 #: src/components/clio/science-log-filter-bar.tsx
@@ -45330,6 +45462,10 @@ msgstr "送信の応答"
 msgid "Submit"
 msgstr "送信"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Submit {plugin} to the public marketplace"
+msgstr "{plugin} を公開マーケットプレイスに提出"
+
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "Submit a sanitized case bundle"
 msgstr "匿名化ケースバンドルを送信"
@@ -45345,6 +45481,14 @@ msgstr "匿名化バンドルを送信"
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "Submit support bundle"
 msgstr "サポートバンドルを送信"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Submit to public marketplace…"
+msgstr "公開マーケットプレイスに提出…"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Submit to the public marketplace"
+msgstr "公開マーケットプレイスに提出"
 
 #: src/components/clio/question-form-shapes.ts
 msgid "Submits to the {queue} queue on {allocation}."
@@ -45820,6 +45964,7 @@ msgstr "取り消し中…"
 msgid "Tall"
 msgstr "広め"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-how-we-know.tsx
 #: src/components/clio/science-log-model.ts
@@ -51940,10 +52085,6 @@ msgstr "暗号化ボールトを使用"
 msgid "Use an http:// or https:// address."
 msgstr "http:// または https:// のアドレスを使用してください。"
 
-#: src/components/clio/marketplace-github-publish.tsx
-msgid "Use another account"
-msgstr "別のアカウントを使う"
-
 #: src/components/clio/settings-schema-copy.ts
 msgid "Use conversation history"
 msgstr "会話履歴を使用"
@@ -52242,6 +52383,10 @@ msgstr "有効期限: {date}"
 msgid "Validate"
 msgstr "検証"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Validate that this plugin stands on its own and open a pull request to iowarp/clio-agent-marketplace from your GitHub account."
+msgstr "このプラグインが単体で成立することを検証し、GitHub アカウントから iowarp/clio-agent-marketplace へプルリクエストを作成します。"
+
 #: src/components/clio/agent-answer-activity.tsx
 msgid "Validated by MCP schema"
 msgstr "MCPスキーマで検証済み"
@@ -52428,6 +52573,7 @@ msgstr "検証中…"
 #: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
+#: src/components/clio/marketplace-submit-dialog.tsx
 #: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Version"

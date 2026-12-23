@@ -10,7 +10,6 @@ import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { vocab } from '@/lib/brand-vocabulary';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { ConnectedAccountSignIn } from './connected-source-auth';
 import { plural, ph, t } from '@lingui/core/macro';
 
 /** What the person can do after a refused publication, by its typed reason. */
@@ -53,7 +52,6 @@ export function GitHubPublish({ hasLocalItems }: { hasLocalItems: boolean }) {
     retry: false,
   });
   const [typed, setTyped] = useState<string>();
-  const [signingIn, setSigningIn] = useState(false);
   const [published, setPublished] = useState<LocalPublishResult>();
   const last = status.data?.last;
   // What the person typed, otherwise the repository they last published to.
@@ -82,22 +80,27 @@ export function GitHubPublish({ hasLocalItems }: { hasLocalItems: boolean }) {
     );
   const github = status.data.github;
 
-  if (!github.signed_in || signingIn || refused?.code === 'github_sign_in_expired')
+  if (!github.signed_in || refused?.code === 'github_sign_in_expired')
     return (
-      <section aria-label={t`Publish to GitHub`} className="grid gap-2">
-        <p className="leading-5">
-          {t`Sign in to GitHub to publish your plugins and agents to a repository with one click.`}
+      <section aria-label={t`Publish to GitHub`} className="grid justify-items-start gap-2">
+        {refused?.code === 'github_sign_in_expired' ? (
+          <p role="alert" className="text-destructive">
+            {refused.message}
+          </p>
+        ) : null}
+        <p className="leading-5 text-muted-foreground">
+          {t`Sign in to GitHub once in ${ph({ agent: vocab.agent })} Settings to publish your plugins and agents to a repository from your account.`}
         </p>
-        <ConnectedAccountSignIn
-          appUrl={github.account_url}
-          provider="github"
-          purpose="publish"
-          onComplete={() => {
-            setSigningIn(false);
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => {
             publish.reset();
             void status.refetch();
           }}
-        />
+        >
+          {t`Check sign-in`}
+        </Button>
       </section>
     );
 
@@ -106,14 +109,7 @@ export function GitHubPublish({ hasLocalItems }: { hasLocalItems: boolean }) {
       <p className="leading-5 text-muted-foreground">
         {github.account_name
           ? t`Signed in to GitHub as ${ph({ account: github.account_name })}.`
-          : t`Signed in to GitHub.`}{' '}
-        <button
-          className="underline underline-offset-4"
-          type="button"
-          onClick={() => setSigningIn(true)}
-        >
-          {t`Use another account`}
-        </button>
+          : t`Signed in to GitHub.`}
       </p>
       <div className="grid gap-1.5">
         <Label htmlFor={inputId}>{t`Repository`}</Label>

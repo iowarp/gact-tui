@@ -6266,6 +6266,10 @@ msgstr "Μια διαδρομή ή ένα μοτίβο"
 msgid "A plugin folder containing plugin.json or .claude-plugin/plugin.json."
 msgstr "Φάκελος πρόσθετου που περιέχει plugin.json ή .claude-plugin/plugin.json."
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "A plugin named \"{plugin}\" already exists in {repo}."
+msgstr "Υπάρχει ήδη πρόσθετο με όνομα \"{plugin}\" στο αποθετήριο {repo}."
+
 #: src/components/clio/question-interaction-forms.tsx
 msgid "A plugin names this address as its own"
 msgstr "Ένα πρόσθετο δηλώνει αυτή τη διεύθυνση ως δική του"
@@ -10420,6 +10424,7 @@ msgid "Box selection is unavailable for this chart."
 msgstr "Η επιλογή πλαισίου δεν είναι διαθέσιμη για αυτό το γράφημα."
 
 #: src/components/clio/github-revision-picker.tsx
+#: src/components/clio/marketplace-submit-dialog.tsx
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/settings-plugins.tsx
 msgid "Branch"
@@ -11531,6 +11536,7 @@ msgid "Changed since the agent viewed it"
 msgstr "Άλλαξε αφότου το είδε ο πράκτορας"
 
 #: src/components/clio/marketplace-github-publish.tsx
+#: src/components/clio/marketplace-submit-dialog.tsx
 msgid "Changed since you last published to {repository}."
 msgstr "Υπάρχουν αλλαγές από την τελευταία δημοσίευση στο αποθετήριο {repository}."
 
@@ -11712,6 +11718,11 @@ msgstr "Έλεγχος ποιότητας"
 msgid "Check server"
 msgstr "Έλεγχος διακομιστή"
 
+#: src/components/clio/marketplace-github-publish.tsx
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Check sign-in"
+msgstr "Έλεγχος σύνδεσης"
+
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/service-management-panel.tsx
 msgid "Check status"
@@ -11736,6 +11747,10 @@ msgstr "Βεβαιωθείτε ότι εκτελείται και δοκιμάσ
 #: src/lib/health-messages.ts
 msgid "Check that the disk holding {agent}'s memory has free space. This clears after the next successful save."
 msgstr "{agentNameType, select, common {Ελέγξτε ότι ο δίσκος με τη μνήμη του πράκτορα έχει ελεύθερο χώρο. Αυτό διορθώνεται μετά την επόμενη επιτυχή αποθήκευση.} other {Ελέγξτε ότι ο δίσκος με τη μνήμη του πράκτορα {agent} έχει ελεύθερο χώρο. Αυτό διορθώνεται μετά την επόμενη επιτυχή αποθήκευση.}}"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Check that this plugin stands on its own, review the pull request draft, and submit it to {repo} ({branch}) from your GitHub account."
+msgstr "Ελέγξτε ότι αυτό το πρόσθετο λειτουργεί αυτόνομα, εξετάστε το προσχέδιο αιτήματος ενσωμάτωσης και υποβάλετέ το στο αποθετήριο {repo} ({branch}) από τον λογαριασμό σας στο GitHub."
 
 #: src/components/clio/settings-tools.tsx
 msgid "Check the command, arguments, or URL in Edit."
@@ -11907,6 +11922,10 @@ msgstr "Έλεγχος διευθύνσεων NDP"
 msgid "Checking Obsidian Sync…"
 msgstr "Έλεγχος του Obsidian Sync…"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Checking plugin and GitHub account…"
+msgstr "Έλεγχος προσθέτου και λογαριασμού GitHub…"
+
 #: src/components/clio/deploy-progress-model.ts
 msgid "Checking saved {agent} installs"
 msgstr "{agentNameType, select, common {Έλεγχος αποθηκευμένων εγκαταστάσεων του πράκτορα} other {Έλεγχος αποθηκευμένων εγκαταστάσεων {agent}}}"
@@ -12030,6 +12049,10 @@ msgstr "υπάρχουν ακόμη ανοιχτοί έλεγχοι"
 #: src/components/clio/settings-fleet.tsx
 msgid "Checks evidence of completion and guides the next step."
 msgstr "Ελέγχει τα τεκμήρια ολοκλήρωσης και καθοδηγεί το επόμενο βήμα."
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Checks found issues to fix before submitting"
+msgstr "Οι έλεγχοι εντόπισαν ζητήματα που πρέπει να διορθωθούν πριν από την υποβολή"
 
 #: src/components/clio/activity-causal.ts
 #: src/components/clio/observability-activity.tsx
@@ -12851,6 +12874,7 @@ msgstr "κλείσιμο"
 #: src/components/clio/connect-frame.tsx
 #: src/components/clio/extension-library-panes.tsx
 #: src/components/clio/managed-service-host-selector.tsx
+#: src/components/clio/marketplace-submit-dialog.tsx
 #: src/components/clio/memory-scope-picker.tsx
 #: src/components/clio/model-acquisition.tsx
 #: src/components/clio/model-picker-catalog.tsx
@@ -13000,6 +13024,7 @@ msgid "Close workspace canvas"
 msgstr "Κλείσιμο καμβά χώρου εργασίας"
 
 #: src/components/clio/ask-answered-row.tsx
+#: src/components/clio/marketplace-submit-dialog.tsx
 #: src/lib/variant-runs.ts
 msgid "Closed"
 msgstr "Κλειστό"
@@ -15622,6 +15647,10 @@ msgstr "Αδυναμία φόρτωσης συνεδρίας: {error}"
 msgid "Could not load sign-ins on other machines."
 msgstr "Δεν ήταν δυνατή η φόρτωση των συνδέσεων σε άλλα μηχανήματα."
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Could not load submission checks."
+msgstr "Δεν ήταν δυνατή η φόρτωση των ελέγχων υποβολής."
+
 #: src/components/clio/script-run-body.tsx
 msgid "Could not load the rest: {error}"
 msgstr "Δεν ήταν δυνατή η φόρτωση του υπολοίπου: {error}"
@@ -15842,6 +15871,10 @@ msgstr "Δεν ήταν δυνατή η διακοπή της εκτέλεσης
 #: src/components/clio/sign-in-error-alert.tsx
 msgid "Could not stop the active turn."
 msgstr "Δεν ήταν δυνατή η διακοπή του ενεργού κύκλου."
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Could not submit plugin."
+msgstr "Δεν ήταν δυνατή η υποβολή του προσθέτου."
 
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "Could not submit sanitized case bundle."
@@ -16692,6 +16725,10 @@ msgstr "Δηλώθηκε ως {type}."
 #: src/components/clio/tool-schema-section.tsx
 msgid "Declared as a structured value."
 msgstr "Δηλώθηκε ως δομημένη τιμή."
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Declared dependencies"
+msgstr "Δηλωμένες εξαρτήσεις"
 
 #: src/components/clio/connector-setup-response.tsx
 #: src/components/clio/interaction-frame-header.tsx
@@ -18204,6 +18241,10 @@ msgstr "Επιλέχθηκε το πρόχειρο {number}"
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Draft copied"
 msgstr "Το πρόχειρο αντιγράφηκε"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Draft pull request"
+msgstr "Προσχέδιο αιτήματος ενσωμάτωσης"
 
 #: src/components/clio/science-report.tsx
 msgid "Draft the report with citations"
@@ -21541,6 +21582,10 @@ msgstr "GitHub Copilot"
 msgid "GitHub release assets and git LFS objects"
 msgstr "Στοιχεία εκδόσεων GitHub και αντικείμενα git LFS"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "GitHub sign-in required"
+msgstr "Απαιτείται σύνδεση στο GitHub"
+
 #: src/lib/github-releases.ts
 msgid "GitHub's limit for update checks from this network is used up until {time}."
 msgstr "Το όριο του GitHub για ελέγχους ενημερώσεων από αυτό το δίκτυο έχει εξαντληθεί έως τις {time}."
@@ -22432,6 +22477,10 @@ msgstr "Τροχιές τυφώνων"
 #: src/components/clio/a2ui-steps.tsx
 msgid "I did this"
 msgstr "Το έκανα"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "I reviewed this plugin and pull request description and approve opening a pull request to {repo} from my GitHub account."
+msgstr "Εξέτασα αυτό το πρόσθετο και την περιγραφή του αιτήματος ενσωμάτωσης και εγκρίνω το άνοιγμα αιτήματος ενσωμάτωσης στο αποθετήριο {repo} από τον λογαριασμό μου στο GitHub."
 
 #: src/components/clio/settings-folders.tsx
 #: src/lib/a2ui/kernel-catalog-icon.tsx
@@ -27251,6 +27300,10 @@ msgstr "Μενού"
 msgid "Merge"
 msgstr "Συγχώνευση"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Merged"
+msgstr "Συγχωνεύτηκε"
+
 #: src/components/clio/settings-fleet.tsx
 msgid "Merges, replaces and retires remembered facts."
 msgstr "Συγχωνεύει, αντικαθιστά και αποσύρει απομνημονευμένα στοιχεία."
@@ -31497,6 +31550,7 @@ msgstr "ανοιχτό"
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/file-viewer-take.tsx
+#: src/components/clio/marketplace-submit-dialog.tsx
 #: src/components/clio/science-findings.tsx
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-study-view.ts
@@ -32071,6 +32125,10 @@ msgstr "Ανοίξτε τη Ρύθμιση παρόχου, επιλέξτε Code
 msgid "Open Providers"
 msgstr "Άνοιγμα Παρόχων"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Open pull request"
+msgstr "Άνοιγμα αιτήματος ενσωμάτωσης"
+
 #: src/components/clio/observability-activity.tsx
 msgid "Open question; agent can continue"
 msgstr "Ανοιχτή ερώτηση· ο πράκτορας μπορεί να συνεχίσει"
@@ -32417,6 +32475,10 @@ msgstr "Για το άνοιγμα σε άλλες εφαρμογές απαιτ
 #: src/tauri/workspace-terminal.ts
 msgid "Opening folders is available in the installed desktop app."
 msgstr "Το άνοιγμα φακέλων είναι διαθέσιμο μόνο στην εγκατεστημένη εφαρμογή υπολογιστή."
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Opening pull request…"
+msgstr "Άνοιγμα αιτήματος ενσωμάτωσης…"
 
 #: src/routes/runs-page.tsx
 msgid "Opening Runs"
@@ -33974,6 +34036,10 @@ msgstr "{agentNameType, select, common {Υποστηρίζονται αγορέ�
 msgid "Plugin pages"
 msgstr "Σελίδες προσθέτων"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Plugin skills"
+msgstr "Δεξιότητες προσθέτου"
+
 #: src/components/clio/plugin-explorer.tsx
 msgid "Plugin source"
 msgstr "Πηγή πρόσθετου"
@@ -35167,6 +35233,10 @@ msgstr "Δημοσίευση: {state}. {count, plural, one {Δημοσιεύτη
 msgid "Publish"
 msgstr "Δημοσίευση"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Publish and share"
+msgstr "Δημοσίευση και κοινοποίηση"
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "Publish selected edits"
 msgstr "Δημοσίευση επιλεγμένων επεξεργασιών"
@@ -35180,9 +35250,21 @@ msgstr "Να δημοσιευτεί η αναφορά;"
 msgid "Publish to GitHub"
 msgstr "Δημοσίευση στο GitHub"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Publish to GitHub…"
+msgstr "Δημοσίευση στο GitHub…"
+
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Publish to the public repository"
 msgstr "Δημοσίευση στο δημόσιο αποθετήριο"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Publish to your GitHub repository"
+msgstr "Δημοσίευση στο αποθετήριό σας στο GitHub"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Publish your private plugins and agents to a GitHub repository you control, using your {agent} GitHub sign-in."
+msgstr "Δημοσιεύστε τα ιδιωτικά σας πρόσθετα και πράκτορες σε αποθετήριο GitHub που ελέγχετε, χρησιμοποιώντας τη σύνδεση GitHub ({agent})."
 
 #: src/components/clio/extension-library-panes.tsx
 msgid "Publish your saved agents, skills and plugins to a GitHub repository you control."
@@ -35195,6 +35277,10 @@ msgstr "Δημοσιευμένο URL μεταδεδομένων πελάτη"
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Published policy"
 msgstr "Δημοσιευμένη πολιτική"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Published to {repository}. Add its URL from Marketplaces to load it in another {agent} home."
+msgstr "Δημοσιεύτηκε στο αποθετήριο {repository}. Προσθέστε το URL του από την ενότητα Αγορές για φόρτωση σε άλλο περιβάλλον {agent}."
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Publishing isn’t available from this host."
@@ -35212,9 +35298,25 @@ msgstr "Δημοσίευση…"
 msgid "Pull"
 msgstr "Λήψη"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Pull request #{number}"
+msgstr "Αίτημα ενσωμάτωσης #{number}"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Pull request description"
+msgstr "Περιγραφή αιτήματος ενσωμάτωσης"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Pull request title"
+msgstr "Τίτλος αιτήματος ενσωμάτωσης"
+
 #: src/components/clio/science-log-panel.tsx
 msgid "Purpose"
 msgstr "Σκοπός"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Push your private marketplace to a GitHub repository so you can install and load this plugin in another session or {agent} home."
+msgstr "Ανεβάστε την ιδιωτική σας αγορά σε αποθετήριο GitHub ώστε να εγκαταστήσετε και να φορτώσετε αυτό το πρόσθετο σε άλλη συνεδρία ή περιβάλλον {agent}."
 
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Put the parts back together"
@@ -35606,6 +35708,10 @@ msgstr "Ακατέργαστα συμβάντα συνεδρίας"
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Raw values"
 msgstr "Ακατέργαστες τιμές"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Re-check"
+msgstr "Επανέλεγχος"
 
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Re-enter passphrase"
@@ -36678,6 +36784,10 @@ msgstr "Ανανέωση καταλόγων μοντέλων"
 msgid "Refresh preview"
 msgstr "Ανανέωση προεπισκόπησης"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Refresh status"
+msgstr "Ανανέωση κατάστασης"
+
 #: src/routes/new-conversation-page.tsx
 msgid "Refresh the reference and try again."
 msgstr "Ανανεώστε την αναφορά και δοκιμάστε ξανά."
@@ -36698,6 +36808,7 @@ msgstr "Ανανέωση μοντέλων…"
 msgid "Refreshing organizations…"
 msgstr "Ανανέωση οργανισμών…"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
 #: src/components/clio/ndp-source-picker.tsx
 #: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/refresh-button.tsx
@@ -38767,6 +38878,7 @@ msgstr "Ανάκτηση"
 #: src/components/clio/managed-packages-progress.tsx
 #: src/components/clio/managed-packages-repair.tsx
 #: src/components/clio/marketplace-github-publish.tsx
+#: src/components/clio/marketplace-submit-dialog.tsx
 #: src/components/clio/mcp-app-reopen.tsx
 #: src/components/clio/mcp-server-log-viewer.tsx
 #: src/components/clio/memory-error-line.tsx
@@ -39091,6 +39203,10 @@ msgstr "Ελέγξτε την κατάσταση της υπηρεσίας, τη
 #: src/components/clio/source-review-panel.tsx
 msgid "Review source changes"
 msgstr "Έλεγχος αλλαγών πηγής"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Review submission…"
+msgstr "Επισκόπηση υποβολής…"
 
 #: src/components/clio/flow-trust-details.tsx
 msgid "Review the {plugin} plugin"
@@ -43162,9 +43278,13 @@ msgstr "Σύνδεση στην πηγή δεδομένων"
 msgid "Sign in to GitHub in {agent}, then check GitHub Copilot in Models."
 msgstr "{agentNameType, select, common {Συνδεθείτε στο GitHub από τον πράκτορα και ελέγξτε το GitHub Copilot στα Μοντέλα.} other {Συνδεθείτε στο GitHub από τον πράκτορα {agent} και ελέγξτε το GitHub Copilot στα Μοντέλα.}}"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Sign in to GitHub once in {agent} Settings so it can fork {repo} and open the pull request from your account."
+msgstr "Συνδεθείτε μία φορά στο GitHub στις Ρυθμίσεις ({agent}) ώστε να δημιουργηθεί διακλάδωση για {repo} και να ανοίξει το αίτημα ενσωμάτωσης από τον λογαριασμό σας."
+
 #: src/components/clio/marketplace-github-publish.tsx
-msgid "Sign in to GitHub to publish your plugins and agents to a repository with one click."
-msgstr "Συνδεθείτε στο GitHub για να δημοσιεύετε τα πρόσθετα και τους πράκτορές σας σε ένα αποθετήριο με ένα κλικ."
+msgid "Sign in to GitHub once in {agent} Settings to publish your plugins and agents to a repository from your account."
+msgstr "Συνδεθείτε μία φορά στο GitHub στις Ρυθμίσεις ({agent}) για να δημοσιεύετε πρόσθετα και πράκτορες σε αποθετήριο από τον λογαριασμό σας."
 
 #: src/components/clio/connected-source-form.tsx
 msgid "Sign in to Globus to reach your collections."
@@ -43542,6 +43662,14 @@ msgstr "Συνδεδεμένος ως {account}"
 #: src/components/clio/provider-connect-state.tsx
 msgid "Signed in to {name}."
 msgstr "Συνδεθήκατε στον πάροχο {name}."
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Signed in to GitHub"
+msgstr "Συνδεδεμένος στο GitHub"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Signed in to GitHub as {account}"
+msgstr "Συνδεδεμένος στο GitHub ως {account}"
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Signed in to GitHub as {account}."
@@ -44193,6 +44321,10 @@ msgstr "Στασιμότητα"
 #: src/components/clio/flow-run-presentation.ts
 msgid "Stalled"
 msgstr "Κόλλησε"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Standalone and marketplace checks passed"
+msgstr "Οι έλεγχοι αυτονομίας και αγοράς ολοκληρώθηκαν επιτυχώς"
 
 #: src/components/clio/model-context-window-choice.tsx
 #: src/components/clio/science-log-filter-bar.tsx
@@ -45330,6 +45462,10 @@ msgstr "Απόκριση υποβολής"
 msgid "Submit"
 msgstr "Υποβολή"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Submit {plugin} to the public marketplace"
+msgstr "Υποβολή προσθέτου {plugin} στη δημόσια αγορά"
+
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "Submit a sanitized case bundle"
 msgstr "Υποβολή εξυγιασμένου πακέτου συμβάντος"
@@ -45345,6 +45481,14 @@ msgstr "Υποβολή εξυγιασμένου πακέτου"
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "Submit support bundle"
 msgstr "Υποβολή πακέτου υποστήριξης"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Submit to public marketplace…"
+msgstr "Υποβολή στη δημόσια αγορά…"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Submit to the public marketplace"
+msgstr "Υποβολή στη δημόσια αγορά"
 
 #: src/components/clio/question-form-shapes.ts
 msgid "Submits to the {queue} queue on {allocation}."
@@ -45820,6 +45964,7 @@ msgstr "Γίνεται ανάκληση…"
 msgid "Tall"
 msgstr "Ψηλό"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-how-we-know.tsx
 #: src/components/clio/science-log-model.ts
@@ -51940,10 +52085,6 @@ msgstr "Χρήση κρυπτογραφημένης θυρίδας"
 msgid "Use an http:// or https:// address."
 msgstr "Χρησιμοποιήστε μια διεύθυνση http:// ή https://."
 
-#: src/components/clio/marketplace-github-publish.tsx
-msgid "Use another account"
-msgstr "Χρήση άλλου λογαριασμού"
-
 #: src/components/clio/settings-schema-copy.ts
 msgid "Use conversation history"
 msgstr "Χρήση ιστορικού συνομιλιών"
@@ -52242,6 +52383,10 @@ msgstr "Ισχύει έως: {date}"
 msgid "Validate"
 msgstr "Επικύρωση"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Validate that this plugin stands on its own and open a pull request to iowarp/clio-agent-marketplace from your GitHub account."
+msgstr "Επαληθεύστε ότι αυτό το πρόσθετο λειτουργεί αυτόνομα και ανοίξτε αίτημα ενσωμάτωσης στο αποθετήριο iowarp/clio-agent-marketplace από τον λογαριασμό σας στο GitHub."
+
 #: src/components/clio/agent-answer-activity.tsx
 msgid "Validated by MCP schema"
 msgstr "Επικυρώθηκε από το σχήμα MCP"
@@ -52428,6 +52573,7 @@ msgstr "Επαλήθευση…"
 #: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
+#: src/components/clio/marketplace-submit-dialog.tsx
 #: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Version"
