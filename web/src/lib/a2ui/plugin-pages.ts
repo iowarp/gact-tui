@@ -46,13 +46,20 @@ function rememberContexts(pages: readonly PluginPage[]): readonly PluginPage[] {
   return pages;
 }
 
+const EMPTY_POLL_FAST_UPDATES = 30;
+const EMPTY_POLL_SLOW_UPDATES = 60;
+
+export function pluginPagesQueryKey(scope: string) {
+  return ['plugin-pages', scope] as const;
+}
+
 export function usePluginPagesQuery() {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
   const inPractice = usePracticeLayer();
   const scope = connectionScope(settings);
   return useQuery<readonly PluginPage[]>({
-    queryKey: ['plugin-pages', scope],
+    queryKey: pluginPagesQueryKey(scope),
     queryFn: async ({ signal }) => {
       const raw = await repository.pluginPages(signal);
       if (inPractice) return raw;
@@ -68,9 +75,19 @@ export function usePluginPagesQuery() {
     },
     retry: (failures, error) => serviceStillStarting(error) && failures < STARTING_READ_RETRIES,
     retryDelay: readRetryDelayMs,
-    // Refresh automatically while any plugin page is unavailable so it appears as soon as it recovers (#80).
-    refetchInterval: (query) =>
-      query.state.data?.some((page) => !page.available) ? 10_000 : false,
+    // Refresh automatically while startup marketplace sync has not yet registered
+    // any pages, or while any plugin page is unavailable, so it appears without a
+    // manual reload (#80).
+    refetchInterval: (query) => {
+      const pages = query.state.data;
+      if (!pages || pages.length === 0) {
+        const attempts = query.state.dataUpdateCount + query.state.errorUpdateCount;
+        if (attempts < EMPTY_POLL_FAST_UPDATES) return 1_000;
+        if (attempts < EMPTY_POLL_SLOW_UPDATES) return 5_000;
+        return false;
+      }
+      return pages.some((page) => !page.available) ? 5_000 : false;
+    },
     refetchOnWindowFocus: true,
     staleTime: 30_000,
   });
