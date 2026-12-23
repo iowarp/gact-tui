@@ -248,7 +248,10 @@ export function selectExternalAgentsForSurface(
 export function selectCodeExternalAgents(
   agents: readonly ExternalAgentEntry[] | undefined,
 ): ExternalAgentEntry[] {
-  return selectExternalAgentsForSurface(agents, 'code');
+  return selectExternalAgentsForSurface(agents, 'code').filter(
+    (entry) =>
+      entry.plugin_id === 'coding' && entry.id === 'clio-coder' && entry.protocol === 'acp',
+  );
 }
 
 export function findCodeExternalAgent(

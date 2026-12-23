@@ -40,10 +40,6 @@ msgstr "Έλεγχος συνδεδεμένων πρακτόρων προγρα�
 msgid "Commit message"
 msgstr "Μήνυμα commit"
 
-#: src/routes/code-page.tsx
-msgid "Connected agent"
-msgstr "Συνδεδεμένος πράκτορας"
-
 #: src/components/clio/external-agent-settings.tsx
 msgid "Connected agent settings"
 msgstr "Ρυθμίσεις συνδεδεμένου πράκτορα"

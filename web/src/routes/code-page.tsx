@@ -18,7 +18,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { useWorkspaceData } from '@/hooks/use-workspace-data';
 import { vocab } from '@/lib/brand-vocabulary';
 import {
-  selectCodeExternalAgents,
+  findCodeExternalAgent,
   sessionExternalAgentMeta,
   useCreateExternalAgentSession,
   useExternalAgents,
@@ -33,7 +33,7 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { ph, t } from '@lingui/core/macro';
 
 /**
- * Thin direct view of an installed external coding agent (ACP or A2A).
+ * Direct view of the coding plugin's clio-coder connection.
  * Reuses CLIO's existing shell, sidebar, logo, session routes, model picker,
  * and shared ExternalAgentSettings component rather than duplicating a second shell.
  */
@@ -72,18 +72,7 @@ export function CodePage() {
     '';
 
   const agentsQuery = useExternalAgents();
-  const codingAgents = useMemo(
-    () => selectCodeExternalAgents(agentsQuery.data),
-    [agentsQuery.data],
-  );
-  const [selectedAgentId, setSelectedAgentId] = useState<string>('');
-  const selectedAgent = useMemo(() => {
-    if (selectedAgentId) {
-      const explicit = codingAgents.find((a) => a.id === selectedAgentId);
-      if (explicit) return explicit;
-    }
-    return codingAgents[0];
-  }, [codingAgents, selectedAgentId]);
+  const selectedAgent = findCodeExternalAgent(agentsQuery.data);
 
   const [workspaceId, setWorkspaceId] = useState<string>('');
   const targetWorkspaceId = workspaceId || activeWorkspaceId;
@@ -241,23 +230,6 @@ export function CodePage() {
                   <p className="mt-1 text-sm text-muted-foreground">{selectedAgent.description}</p>
                 ) : null}
               </div>
-              {codingAgents.length > 1 ? (
-                <select
-                  aria-label={t`Connected agent`}
-                  className="h-8 rounded-md border border-border bg-background px-2 text-xs font-medium text-foreground"
-                  onChange={(event) => {
-                    setSelectedAgentId(event.currentTarget.value);
-                    setSelectedSessionId('');
-                  }}
-                  value={selectedAgent.id}
-                >
-                  {codingAgents.map((entry) => (
-                    <option key={entry.id} value={entry.id}>
-                      {entry.title || entry.id} ({entry.protocol.toUpperCase()})
-                    </option>
-                  ))}
-                </select>
-              ) : null}
             </div>
 
             {!selectedAgent.availability.available ? (

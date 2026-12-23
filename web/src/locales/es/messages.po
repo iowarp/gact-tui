@@ -40,10 +40,6 @@ msgstr "Comprobando agentes de programación conectados…"
 msgid "Commit message"
 msgstr "Mensaje de commit"
 
-#: src/routes/code-page.tsx
-msgid "Connected agent"
-msgstr "Agente conectado"
-
 #: src/components/clio/external-agent-settings.tsx
 msgid "Connected agent settings"
 msgstr "Ajustes del agente conectado"

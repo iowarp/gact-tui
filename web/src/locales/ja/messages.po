@@ -40,10 +40,6 @@ msgstr "接続済みのコーディングエージェントを確認中…"
 msgid "Commit message"
 msgstr "コミットメッセージ"
 
-#: src/routes/code-page.tsx
-msgid "Connected agent"
-msgstr "接続中のエージェント"
-
 #: src/components/clio/external-agent-settings.tsx
 msgid "Connected agent settings"
 msgstr "接続中のエージェント設定"
