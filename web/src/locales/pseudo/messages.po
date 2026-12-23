@@ -33914,6 +33914,10 @@ msgctxt "job component not submitted yet"
 msgid "Planned"
 msgstr ""
 
+#: src/components/clio/science-log-panel.tsx
+msgid "Planned runs"
+msgstr ""
+
 #: src/widget-gallery-demos.ts
 msgid "Planned stations"
 msgstr ""
@@ -40059,10 +40063,6 @@ msgstr ""
 
 #: src/components/clio/settings-models-form.ts
 msgid "Sample only from this many of the most likely tokens (0 turns it off)."
-msgstr ""
-
-#: src/components/clio/science-log-panel.tsx
-msgid "Sample size"
 msgstr ""
 
 #: src/widget-gallery-demos.ts

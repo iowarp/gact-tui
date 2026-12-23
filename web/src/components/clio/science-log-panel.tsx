@@ -449,7 +449,7 @@ function typeRows(
       return facts(entry, [
         [t`Title`, 'title'],
         [t`How it was run`, 'method'],
-        [t`Sample size`, 'sample_size'],
+        [t`Planned runs`, 'sample_size'],
       ]);
     case 'check':
       return facts(entry, [
