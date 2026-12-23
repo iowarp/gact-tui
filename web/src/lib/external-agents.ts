@@ -276,7 +276,9 @@ export function useExternalAgents(enabled = true) {
 export interface ExternalAgentSessionSummary {
   id: string;
   title: string;
+  workspace_id: string;
   branch?: string;
+  metadata?: Record<string, unknown>;
 }
 
 export function useExternalAgentSessions(agentId: string | undefined, enabled = true) {
@@ -290,6 +292,7 @@ export function useExternalAgentSessions(agentId: string | undefined, enabled = 
         sessions?: Array<{
           id?: string;
           title?: string;
+          workspace_id?: string;
           metadata?: Record<string, unknown>;
         }>;
       }>(settings.endpoint, settings.token, '/v1/sessions?include_all_workspaces=true');
@@ -300,7 +303,9 @@ export function useExternalAgentSessions(agentId: string | undefined, enabled = 
         matched.push({
           id: row.id,
           title: (row.title && row.title.trim()) || row.id,
+          workspace_id: row.workspace_id || 'ws_default',
           branch: meta.branch,
+          metadata: row.metadata,
         });
       }
       return matched;

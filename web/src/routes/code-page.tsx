@@ -22,6 +22,7 @@ import {
   sessionExternalAgentMeta,
   useCreateExternalAgentSession,
   useExternalAgents,
+  useExternalAgentSessions,
 } from '@/lib/external-agents';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
@@ -59,7 +60,6 @@ export function CodePage() {
     filesViewActive: false,
   });
   const workspaces = workspaceData.workspaces.data ?? [];
-  const allSessions = workspaceData.allSessions.data ?? workspaceData.sessions.data ?? [];
   const activeWorkspaceId =
     (explicitRouteWorkspaceId
       ? workspaces.find((ws) => ws.id === explicitRouteWorkspaceId)?.id
@@ -81,13 +81,11 @@ export function CodePage() {
     return codingAgents[0];
   }, [codingAgents, selectedAgentId]);
 
-  const agentSessions = useMemo(() => {
-    if (!selectedAgent) return [];
-    return allSessions.filter((session) => {
-      const meta = sessionExternalAgentMeta(session.metadata);
-      return meta?.id === selectedAgent.id;
-    });
-  }, [allSessions, selectedAgent]);
+  const externalAgentSessionsQuery = useExternalAgentSessions(selectedAgent?.id);
+  const agentSessions = useMemo(
+    () => externalAgentSessionsQuery.data ?? [],
+    [externalAgentSessionsQuery.data],
+  );
 
   const [selectedSessionId, setSelectedSessionId] = useState<string>('');
   const activeSession = useMemo(() => {
