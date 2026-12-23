@@ -1,65 +1,77 @@
-import type { ScienceEntry, ScienceStudy, ScienceView, SubagentRun } from '@clio/core/v3';
+import type {
+  ScienceBuildsOn,
+  ScienceEntry,
+  ScienceStudy,
+  ScienceView,
+  ScienceWaitingQuestion,
+  SubagentRun,
+} from '@clio/core/v3';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  ArrowDownUpIcon,
-  ArrowLeftRightIcon,
-  ChevronsDownUpIcon,
-  CompassIcon,
-  FocusIcon,
-} from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { useOpenTaskHandle } from '@/hooks/use-flow-run';
 import { useRepository } from '@/hooks/use-repository';
-import { useScienceLog } from '@/hooks/use-science-log';
-import { activeA2uiOpenViewRuntime, useStudyViewFocus } from '@/lib/a2ui/open-view';
-import { RemoveIcon } from '@/lib/icon-vocabulary';
+import { scienceLogQueryKey, useWriteStudyReport } from '@/hooks/use-science-log';
+import {
+  activeA2uiOpenViewRuntime,
+  useScienceEntryFocus,
+  useStudyViewFocus,
+} from '@/lib/a2ui/open-view';
 import { TRANSCRIPT_PAGE_SIZE } from '@/lib/runtime-limits';
-import { useShortcut } from '@/lib/shortcuts/hooks';
+import { cn } from '@/lib/utils';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
 import { FrameCommentsUnavailable } from './comments/frame-comments';
-import { keepFocusInFrame, useFrameKeyRegion } from './file-viewer-modes';
 import { FrameTalkTake } from './file-viewer-take';
+import { PresentationNavigation } from './presentation-navigation';
 import { FrameBar, FrameCrumbs, type FrameCrumb } from './primitives/frame-bar';
-import { IconButton } from './primitives/icon-button';
 import { StateView } from './primitives/state-view';
+import { RunDrawer, ScienceChecksGrid } from './science-checks-grid';
+import { ScienceFindings } from './science-findings';
+import { HowWeKnow, type TraceStart } from './science-how-we-know';
 import {
   buildStudyIndex,
-  computeStudyStats,
   EMPTY_SCIENCE_FILTERS,
-  entryHeadline,
   filterStudyEntries,
   hasActiveFilters,
-  traceThreadIds,
   type ScienceFilters,
   type ScienceGroupBy,
 } from './science-log-explorer';
 import { ScienceExploreView } from './science-log-explore';
-import { StudyFilterBar, StudyHeader } from './science-log-filter-bar';
+import {
+  StudyFilterBar,
+  StudyHeader,
+  type ScienceLogMode,
+  type ScienceVerticalSpace,
+} from './science-log-filter-bar';
+import { VERTICAL_SPACE_STEPS } from './science-map-layout';
 import {
   backlinks,
   branchTitle,
-  isStaleRunningExperiment,
   messageForCall,
-  scienceEntryDomId,
   studyName,
   studyViewDomId,
 } from './science-log-model';
 import { ScienceEntryDetailPanel } from './science-log-panel';
 import type { ScienceCallLinks, ScienceFileReference } from './science-log-sources';
 import { scienceLogTake } from './science-log-take';
-import { ScienceFindingsView } from './science-log-views';
-import { StudyGraph } from './study-graph';
-import {
-  useStudyGraphLayout,
-  type StudyGraphDirection,
-  type StudyGraphScope,
-} from './study-graph-layout';
-import { observationGroups } from './study-graph-model';
+import { ScienceMap } from './science-map';
+import { PaneResizeHandle } from './science-marks';
+import { ReportPreview, type ReportProgress } from './science-report';
+import { buildStudyView } from './science-study-view';
 import { StudyViews } from './study-views';
 import type { SubagentOpenTarget } from './subagent-card';
-import { ph, plural, t } from '@lingui/core/macro';
+import { plural, t } from '@lingui/core/macro';
 
 export interface ScienceLogTabProps {
   sessionId: string;
@@ -67,23 +79,43 @@ export interface ScienceLogTabProps {
   onOpenSubagent: (subagent: SubagentRun, target: SubagentOpenTarget) => void;
   /** Open a folder in the Files view. */
   onOpenFolder?: (path: string) => void;
+  /** Open a workspace file in the workbench viewer (defaults to PresentationNavigation). */
+  onOpenFile?: (path: string) => void;
 }
 
-/** The Science log tab: Findings first, filterable Explore, and responsive Lineage graph. */
+/** The Science log tab: the Map, Findings, Checks by runs, and the filterable Explore. */
 export function ScienceLogTab({
   sessionId,
   workspaceId,
   onOpenSubagent,
   onOpenFolder,
+  onOpenFile,
 }: ScienceLogTabProps) {
-  const log = useScienceLog(sessionId);
   const openTask = useOpenTaskHandle(onOpenSubagent);
   const viewInTranscript = useTranscriptJump(sessionId, workspaceId);
+  const navigation = useContext(PresentationNavigation);
+  const openFile = onOpenFile ?? navigation?.onOpenFile;
+  const repository = useRepository();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const { settings } = useConnectionSettings();
+  const writer = useWriteStudyReport(sessionId, workspaceId, openFile);
+  const { log } = writer;
+  const answer = useMutation({
+    mutationFn: ({ question, value }: { question: ScienceWaitingQuestion; value: string }) =>
+      repository.answerQuestion(question.session_id, question.handle, {
+        answer: value,
+        selected_options: [value],
+      }),
+    onError: (error: Error) => toast.error(error.message),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: scienceLogQueryKey(settings.endpoint, sessionId) }),
+  });
   if (log.isPending) return <StateView kind="loading" title={t`Loading the study`} />;
-  if (log.error)
+  if (!log.data)
     return (
       <StateView
-        detail={log.error.message}
+        detail={log.error?.message}
         kind="error"
         title={t`The science log could not be read`}
       />
@@ -92,16 +124,30 @@ export function ScienceLogTab({
     return <StateView kind="empty" title={t`This session is not part of a study`} />;
   return (
     <ScienceLogView
+      answering={answer.isPending}
       key={sessionId}
+      onAnswerQuestion={(question, value) => answer.mutate({ question, value })}
       onOpenFolder={onOpenFolder}
+      onOpenReport={openFile}
+      onOpenStudy={(row) =>
+        row.session_id
+          ? navigate(
+              `/workspaces/${encodeURIComponent(workspaceId)}/sessions/${encodeURIComponent(row.session_id)}?panel=science-log`,
+            )
+          : undefined
+      }
       onOpenTask={(handle) => openTask.mutate({ handle, target: 'canvas' })}
       onViewCall={(session, callId) => void viewInTranscript(session, callId)}
       onViewInTranscript={(entry) =>
         void viewInTranscript(entry.session || entry.branch, entry.invocation)
       }
+      onWriteReport={writer.start}
+      reportError={writer.error}
+      reportStartedAt={writer.startedAt}
       sessionId={sessionId}
       study={log.data}
       views={log.data.views.length ? <StudyViews study={log.data} /> : undefined}
+      writingReport={writer.active}
     />
   );
 }
@@ -121,24 +167,31 @@ export interface ScienceLogViewProps {
   folderAvailable?: (path: string) => boolean;
   /** Attached study views, shown in place when opened. */
   views?: ReactNode;
+  /** Answer a question of the study that waits on the person. */
+  onAnswerQuestion?: (question: ScienceWaitingQuestion, value: string) => void;
+  answering?: boolean;
+  /** Open the study a question builds on. */
+  onOpenStudy?: (row: ScienceBuildsOn) => void;
+  /** Open the compiled report file in the workbench viewer. */
+  onOpenReport?: (path: string) => void;
+  onWriteReport?: () => void;
+  writingReport?: boolean;
+  reportError?: string | null;
+  reportStartedAt?: number;
 }
 
-type LogMode = 'findings' | 'explore' | 'graph';
+type LogMode = ScienceLogMode;
 
-const LARGE_STUDY_GRAPH_THRESHOLD = 35;
+const MODES: readonly LogMode[] = ['map', 'findings', 'checks', 'explore'];
 
-/**
- * Each study's chosen mode for this browser tab, defaulting to `findings` so the
- * person starts from results and hypotheses rather than a flat chronological log.
- */
-const studyModeKey = (study: string) => `clio.science-log.mode.v2.${study}`;
+/** Each study's chosen mode for this browser tab. A study opens on the Map. */
+const studyModeKey = (study: string) => `clio.science-log.mode.v3.${study}`;
 function chosenStudyMode(study: string): LogMode {
   try {
     const saved = window.sessionStorage.getItem(studyModeKey(study));
-    if (saved === 'explore' || saved === 'graph' || saved === 'findings') return saved;
-    return 'findings';
+    return MODES.find((mode) => mode === saved) ?? 'map';
   } catch {
-    return 'findings';
+    return 'map';
   }
 }
 function chooseStudyMode(study: string, mode: LogMode): void {
@@ -149,9 +202,46 @@ function chooseStudyMode(study: string, mode: LogMode): void {
   }
 }
 
-const DASHBOARD_ARTIFACT = /^artifact_[A-Za-z0-9_-]+$/u;
+const studySpaceKey = (study: string) => `clio.science-log.vspace.v1.${study}`;
+function chosenVerticalSpace(study: string): ScienceVerticalSpace {
+  try {
+    const saved = window.sessionStorage.getItem(studySpaceKey(study));
+    return VERTICAL_SPACE_STEPS.find((value) => value === saved) ?? 'normal';
+  } catch {
+    return 'normal';
+  }
+}
+function chooseVerticalSpace(study: string, space: ScienceVerticalSpace): void {
+  try {
+    window.sessionStorage.setItem(studySpaceKey(study), space);
+  } catch {
+    // storage blocked
+  }
+}
 
-/** Full-width science explorer: Findings first, multi-filter Explore, responsive Lineage. */
+const studyHeaderCollapsedKey = (study: string) => `clio.science-log.header-collapsed.v2.${study}`;
+function chosenHeaderCollapsed(study: string): boolean {
+  try {
+    const saved = window.sessionStorage.getItem(studyHeaderCollapsedKey(study));
+    return saved === null ? true : saved === '1';
+  } catch {
+    return true;
+  }
+}
+function chooseHeaderCollapsed(study: string, collapsed: boolean): void {
+  try {
+    window.sessionStorage.setItem(studyHeaderCollapsedKey(study), collapsed ? '1' : '0');
+  } catch {
+    // storage blocked
+  }
+}
+
+const DASHBOARD_ARTIFACT = /^artifact_[A-Za-z0-9_-]+$/u;
+const TRACE_DEFAULT = 440;
+const TRACE_MIN = 280;
+const TRACE_MAX = 900;
+
+/** The Science log: Map first, Findings, Checks by runs, and the filterable Explore. */
 export function ScienceLogView({
   study,
   onOpenTask,
@@ -161,26 +251,24 @@ export function ScienceLogView({
   fileHref,
   folderAvailable,
   views,
+  onAnswerQuestion,
+  answering,
+  onOpenStudy,
+  onOpenReport,
+  onWriteReport,
+  writingReport,
+  reportError,
+  reportStartedAt,
 }: ScienceLogViewProps) {
-  const index = useMemo(() => buildStudyIndex(study), [study]);
-  const stats = useMemo(() => computeStudyStats(study, index), [study, index]);
-  const staleExperiments = useMemo(
-    () => index.experiments.filter((exp) => isStaleRunningExperiment(exp, study.branches)).length,
-    [index.experiments, study.branches],
-  );
-  const name = useMemo(() => studyName(study), [study]);
+  const view = useMemo(() => buildStudyView(study), [study]);
+  const index = useMemo(() => buildStudyIndex(study, view.nameOf), [study, view.nameOf]);
+  const name = view.humanizeText(view.current?.statement || studyName(study));
   const byId = index.byId;
   const titles = useMemo(
-    () => new Map(study.branches.map((branch) => [branch.session_id, branchTitle(branch)])),
-    [study],
+    () => new Map(study.branches.map((branch) => [branch.session_id, view.humanizeText(branchTitle(branch))])),
+    [study, view],
   );
   const cited = useMemo(() => backlinks(study.entries), [study]);
-  const groups = useMemo(() => observationGroups(study), [study]);
-  const groupOfEntry = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const [groupId, ids] of groups) for (const id of ids) map.set(id, groupId);
-    return map;
-  }, [groups]);
 
   const [mode, setModeState] = useState<LogMode>(() => chosenStudyMode(study.study));
   const setMode = useCallback(
@@ -190,22 +278,41 @@ export function ScienceLogView({
     },
     [study.study],
   );
+  const [verticalSpace, setVerticalSpaceState] = useState<ScienceVerticalSpace>(() =>
+    chosenVerticalSpace(study.study),
+  );
+  const setVerticalSpace = useCallback(
+    (next: ScienceVerticalSpace) => {
+      chooseVerticalSpace(study.study, next);
+      setVerticalSpaceState(next);
+    },
+    [study.study],
+  );
+  const [headerCollapsed, setHeaderCollapsedState] = useState<boolean>(() =>
+    chosenHeaderCollapsed(study.study),
+  );
+  const toggleHeaderCollapsed = useCallback(() => {
+    setHeaderCollapsedState((prev) => {
+      const next = !prev;
+      chooseHeaderCollapsed(study.study, next);
+      return next;
+    });
+  }, [study.study]);
 
   const [selected, setSelected] = useState<string>();
+  const [selectedRun, setSelectedRun] = useState<string>();
+  const [trace, setTrace] = useState<TraceStart>();
+  const [traceWidth, setTraceWidth] = useState(TRACE_DEFAULT);
   const [revealed, setRevealed] = useState<{ id: string; at: number }>();
-  const [threadRoot, setThreadRoot] = useState<string>();
+  const [mapReveal, setMapReveal] = useState<{ id: string; at: number }>();
   const [filters, setFilters] = useState<ScienceFilters>(EMPTY_SCIENCE_FILTERS);
   const [groupBy, setGroupBy] = useState<ScienceGroupBy>('hypothesis');
   const [filtersExpanded, setFiltersExpanded] = useState(false);
   const [activeViewEntry, setActiveViewEntry] = useState<string>();
-  const [expandedGroups, setExpandedGroups] = useState<ReadonlySet<string>>(() => new Set());
-  const [scope, setScope] = useState<StudyGraphScope>('all');
-  const [graphFullMode, setGraphFullMode] = useState(false);
-  const [directionOverride, setDirectionOverride] = useState<StudyGraphDirection>();
+  const [showReport, setShowReport] = useState(false);
   const [paneWidth, setPaneWidth] = useState(960);
 
   const hostRef = useRef<HTMLDivElement>(null);
-  const keyRegion = useFrameKeyRegion(hostRef);
 
   useEffect(() => {
     const el = hostRef.current;
@@ -218,103 +325,74 @@ export function ScienceLogView({
     return () => observer.disconnect();
   }, []);
 
-  useShortcut(
-    'lineage',
-    () => {
-      setMode(mode === 'graph' ? 'findings' : 'graph');
-      keepFocusInFrame(hostRef.current);
-    },
-    { region: keyRegion },
-  );
-
-  const toggleGroup = useCallback((groupId: string) => {
-    setExpandedGroups((current) => {
-      const next = new Set(current);
-      if (next.has(groupId)) next.delete(groupId);
-      else next.add(groupId);
-      return next;
-    });
-  }, []);
-  const collapseAllGroups = useCallback(() => setExpandedGroups(new Set()), []);
-  const ensureGroupExpanded = useCallback(
-    (entryId: string) => {
-      const groupId = groupOfEntry.get(entryId);
-      if (!groupId) return;
-      setExpandedGroups((current) => {
-        if (current.has(groupId)) return current;
-        const next = new Set(current);
-        next.add(groupId);
-        return next;
-      });
-    },
-    [groupOfEntry],
-  );
-
-  const activeThreadIds = useMemo(
-    () => (threadRoot ? traceThreadIds(threadRoot, index) : undefined),
-    [index, threadRoot],
-  );
-  const threadRootEntry = threadRoot ? byId.get(threadRoot) : undefined;
-
-  const effectiveFilters = useMemo<ScienceFilters>(
-    () => (threadRoot ? { ...filters, threadId: threadRoot } : filters),
-    [filters, threadRoot],
-  );
-
   const filteredEntries = useMemo(
-    () => filterStudyEntries(study, index, effectiveFilters),
-    [study, index, effectiveFilters],
+    () => filterStudyEntries(study, index, filters),
+    [study, index, filters],
   );
 
   const entry = selected ? byId.get(selected) : undefined;
+  const run = selectedRun ? view.runById.get(selectedRun) : undefined;
 
-  /** Follow a citation or node to its entry, switching to Explore if needed. */
-  const revealEntry = useCallback(
+  /** Open an entry's details where the person is; a run that resolved a check opens as a run. */
+  const selectEntry = useCallback(
     (id: string) => {
       if (!byId.has(id)) return;
-      ensureGroupExpanded(id);
       setActiveViewEntry(undefined);
-      setSelected(id);
-      setRevealed({ id, at: Date.now() });
-      if (mode === 'findings') setMode('explore');
+      if (view.runById.get(id)?.check) {
+        setSelected(undefined);
+        setSelectedRun((current) => (current === id ? undefined : id));
+        return;
+      }
+      setSelectedRun(undefined);
+      setSelected((current) => (current === id ? undefined : id));
     },
-    [byId, ensureGroupExpanded, mode, setMode],
+    [byId, view.runById],
   );
 
-  /** Focus a single scientific thread across Findings, Explore, and Lineage. */
-  const traceThread = useCallback(
-    (id: string, targetMode?: LogMode) => {
+  /** Show an entry in Explore, scrolled to and focused. */
+  const showInExplore = useCallback(
+    (id: string) => {
       if (!byId.has(id)) return;
       setActiveViewEntry(undefined);
-      setThreadRoot(id);
+      setSelectedRun(undefined);
       setSelected(id);
-      setScope('all');
-      if (targetMode) setMode(targetMode);
+      if (!filteredEntries.some((item) => item.id === id)) setFilters(EMPTY_SCIENCE_FILTERS);
+      setRevealed({ id, at: Date.now() });
+      setMode('explore');
     },
-    [byId, setMode],
+    [byId, filteredEntries, setMode],
+  );
+
+  const showOnMap = useCallback(
+    (id: string) => {
+      const target = view.runById.get(id)?.experiment ?? id;
+      setMode('map');
+      setMapReveal({ id: target, at: Date.now() });
+    },
+    [setMode, view.runById],
   );
 
   useEffect(() => {
     if (!revealed || mode !== 'explore') return;
     const frame = window.requestAnimationFrame(() => {
-      const row = document.getElementById(scienceEntryDomId(revealed.id));
+      const row = hostRef.current?.querySelector('[data-slot="science-inline-detail"]')?.parentElement;
       row?.scrollIntoView?.({ block: 'nearest' });
       row?.querySelector<HTMLElement>('[data-entry-row]')?.focus({ preventScroll: true });
     });
     return () => window.cancelAnimationFrame(frame);
   }, [revealed, mode]);
 
-  const openView = (view: ScienceView) => {
+  const openView = (opened: ScienceView) => {
     const runtime = activeA2uiOpenViewRuntime();
     if (
       runtime &&
-      view.kind === 'dashboard' &&
-      view.artifact_id &&
-      DASHBOARD_ARTIFACT.test(view.artifact_id)
+      opened.kind === 'dashboard' &&
+      opened.artifact_id &&
+      DASHBOARD_ARTIFACT.test(opened.artifact_id)
     ) {
-      runtime.openView(`artifact://${view.artifact_id}`);
+      runtime.openView(`artifact://${opened.artifact_id}`);
     } else if (views) {
-      setActiveViewEntry(view.entry);
+      setActiveViewEntry(opened.entry);
     }
   };
 
@@ -326,9 +404,10 @@ export function ScienceLogView({
     views &&
     requestedView &&
     request !== answered &&
-    study.views.some((view) => view.entry === requestedView)
+    study.views.some((candidate) => candidate.entry === requestedView)
   ) {
     setAnswered(request);
+    setShowReport(false);
     setActiveViewEntry(requestedView);
   }
   useEffect(() => {
@@ -342,72 +421,92 @@ export function ScienceLogView({
     }
   }, [activeViewEntry]);
 
-  // Decide which entries the Lineage graph displays so large studies stay crisp.
-  const isLargeStudy = study.entries.length > LARGE_STUDY_GRAPH_THRESHOLD;
-  const graphAllowedIds = useMemo(() => {
-    if (activeThreadIds) return activeThreadIds;
-    if (hasActiveFilters(filters)) return new Set(filteredEntries.map((e) => e.id));
-    if (isLargeStudy && !graphFullMode) {
-      // Study overview spine: questions, hypotheses, conclusions, conflicts, reframes.
-      const spine = new Set<string>();
-      for (const e of study.entries) {
-        if (
-          e.type === 'question' ||
-          e.type === 'hypothesis' ||
-          e.type === 'conclusion' ||
-          e.type === 'conflict' ||
-          e.type === 'reframe'
-        ) {
-          spine.add(e.id);
-        }
+  // Honor `science-entry:` focus requests from report or transcript links.
+  const requestedEntryId = useScienceEntryFocus((state) => state.entryId);
+  const requestedStudyId = useScienceEntryFocus((state) => state.studyId);
+  const entryRequest = useScienceEntryFocus((state) => state.nonce);
+  const [answeredEntry, setAnsweredEntry] = useState<number>();
+  if (
+    requestedEntryId &&
+    entryRequest !== answeredEntry &&
+    (!requestedStudyId || requestedStudyId === study.study) &&
+    byId.has(requestedEntryId)
+  ) {
+    setAnsweredEntry(entryRequest);
+    setShowReport(false);
+    setActiveViewEntry(undefined);
+    const targetEntry = byId.get(requestedEntryId);
+    if (targetEntry?.type === 'check') {
+      setSelected(undefined);
+      setSelectedRun(undefined);
+      setTrace({ kind: 'check', check: requestedEntryId });
+      if (mode === 'explore') setMode('findings');
+    } else if (view.runById.get(requestedEntryId)?.check) {
+      setTrace(undefined);
+      setSelected(undefined);
+      setSelectedRun(requestedEntryId);
+      const nextMode = mode === 'explore' ? 'map' : mode;
+      if (nextMode !== mode) setMode(nextMode);
+      if (nextMode === 'map') {
+        const target = view.runById.get(requestedEntryId)?.experiment ?? requestedEntryId;
+        setMapReveal({ id: target, at: entryRequest });
       }
-      if (selected) spine.add(selected);
-      return spine;
+    } else {
+      setTrace(undefined);
+      setSelectedRun(undefined);
+      setSelected(requestedEntryId);
+      const nextMode = mode === 'explore' || mode === 'checks' ? 'map' : mode;
+      if (nextMode !== mode) setMode(nextMode);
+      if (nextMode === 'map') {
+        const target = view.runById.get(requestedEntryId)?.experiment ?? requestedEntryId;
+        setMapReveal({ id: target, at: entryRequest });
+      }
     }
-    return undefined;
-  }, [activeThreadIds, filters, filteredEntries, isLargeStudy, graphFullMode, study.entries, selected]);
-
-  const effectiveDirection: StudyGraphDirection =
-    directionOverride ?? (paneWidth < 640 ? 'vertical' : 'horizontal');
-
-  const graph = useStudyGraphLayout(
-    study,
-    selected,
-    scope,
-    mode === 'graph',
-    expandedGroups,
-    effectiveDirection,
-    graphAllowedIds,
-  );
+  }
+  useEffect(() => {
+    if (answeredEntry !== undefined) useScienceEntryFocus.getState().clear();
+  }, [answeredEntry]);
 
   const callLinks: ScienceCallLinks = useMemo(
-    () => ({ onViewCall, fileHref, titles }),
-    [onViewCall, fileHref, titles],
+    () => ({ onViewCall, fileHref, titles, nameOf: view.nameOf }),
+    [onViewCall, fileHref, titles, view.nameOf],
   );
 
   const openedView = activeViewEntry
-    ? study.views.find((view) => view.entry === activeViewEntry)
+    ? study.views.find((candidate) => candidate.entry === activeViewEntry)
     : undefined;
 
-  const crumbs: FrameCrumb[] = openedView
+  const progress: ReportProgress | undefined = onWriteReport ? {
+    report: study.report,
+    path: study.report?.path ?? `studies/${study.study}/report.md`,
+    active: Boolean(writingReport),
+    startedAt: reportStartedAt,
+    error: reportError,
+    ideas: view.ideas.size,
+    runs: view.runs.length,
+    onOpen: onOpenReport,
+    onShowStatus: () => setShowReport(true),
+    onWrite: () => {
+      setShowReport(true);
+      onWriteReport();
+    },
+  } : undefined;
+  const crumbs: FrameCrumb[] = openedView || showReport
     ? [
-        { label: t`Science log`, onSelect: () => setActiveViewEntry(undefined) },
-        { label: openedView.title || t`Untitled view` },
+        { label: t`Science log`, onSelect: () => {
+          setActiveViewEntry(undefined);
+          setShowReport(false);
+        } },
+        { label: showReport ? t`Report` : openedView?.title || t`Untitled view` },
       ]
     : [{ label: t`Science log` }];
 
   const take = scienceLogTake({
     study,
+    nameOf: view.nameOf,
     shown: filteredEntries,
     entry,
-    ...(mode === 'graph' && selected
-      ? {
-          onShowInLog: () => {
-            setMode('explore');
-            if (!groups.has(selected)) revealEntry(selected);
-          },
-        }
-      : {}),
+    ...(mode !== 'explore' && selected ? { onShowInLog: () => showInExplore(selected) } : {}),
     onViewInTranscript,
     onOpenTask,
     onOpenFolder,
@@ -416,13 +515,18 @@ export function ScienceLogView({
 
   const filtersActive = hasActiveFilters(filters);
   const isNarrow = paneWidth < 640;
+  const ideas = view.ideas.size;
+  const runs = view.runs.length;
+  const traceOpen = Boolean(trace) && mode !== 'explore';
+  const traceMax = Math.max(TRACE_MIN, Math.min(TRACE_MAX, paneWidth - 240));
 
   return (
     <Tabs
       className="flex h-full min-h-0 min-w-0 flex-col gap-0"
       onValueChange={(value) => {
         setActiveViewEntry(undefined);
-        if (value === 'findings' || value === 'explore' || value === 'graph') setMode(value);
+        const next = MODES.find((candidate) => candidate === value);
+        if (next) setMode(next);
       }}
       ref={hostRef}
       value={mode}
@@ -441,61 +545,21 @@ export function ScienceLogView({
             open={take.open}
           />
         }
-        format={
-          mode === 'graph' ? (
-            <>
-              <IconButton
-                aria-pressed={effectiveDirection === 'vertical'}
-                className="[&_svg]:size-3.5"
-                icon={
-                  effectiveDirection === 'vertical' ? (
-                    <ArrowLeftRightIcon aria-hidden="true" />
-                  ) : (
-                    <ArrowDownUpIcon aria-hidden="true" />
-                  )
-                }
-                label={
-                  effectiveDirection === 'vertical'
-                    ? t`Switch to left-to-right layout`
-                    : t`Switch to top-to-bottom layout`
-                }
-                onClick={() =>
-                  setDirectionOverride(
-                    effectiveDirection === 'vertical' ? 'horizontal' : 'vertical',
-                  )
-                }
-              />
-              <IconButton
-                aria-pressed={scope === 'linked'}
-                className="[&_svg]:size-3.5"
-                disabledReason={selected ? undefined : t`Select an entry first`}
-                icon={<FocusIcon aria-hidden="true" />}
-                label={t`Only the selected entry and its links`}
-                onClick={() => setScope(scope === 'linked' ? 'all' : 'linked')}
-              />
-              {expandedGroups.size > 0 ? (
-                <IconButton
-                  className="[&_svg]:size-3.5"
-                  icon={<ChevronsDownUpIcon aria-hidden="true" />}
-                  label={t`Collapse observations`}
-                  onClick={collapseAllGroups}
-                />
-              ) : null}
-            </>
-          ) : undefined
-        }
         label={t`Science log`}
         what={
           <span className="tabular-nums">
-            {plural(filteredEntries.length, { one: '# entry', other: '# entries' })}
+            {plural(ideas, { one: '# idea', other: '# ideas' })}
+            {', '}
+            {plural(runs, { one: '# run', other: '# runs' })}
           </span>
         }
         where={<FrameCrumbs parts={crumbs} />}
       />
 
-      {/* Shared Study Header: Research Question + plain stats pulse + mode tabs + attached views */}
-      {!openedView ? (
+      {!openedView && !showReport ? (
         <StudyHeader
+          collapsed={headerCollapsed}
+          facts={view.header}
           mode={mode}
           name={name}
           onModeChange={(next) => {
@@ -503,60 +567,15 @@ export function ScienceLogView({
             setMode(next);
           }}
           onOpenView={openView}
-          staleExperiments={staleExperiments}
-          stats={stats}
+          onToggleCollapsed={toggleHeaderCollapsed}
+          onVerticalSpaceChange={setVerticalSpace}
+          progress={progress}
+          verticalSpace={verticalSpace}
           views={study.views}
         />
       ) : null}
 
-      {/* Shared Active Thread Banner */}
-      {!openedView && threadRootEntry && activeThreadIds ? (
-        <div
-          className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-primary/25 bg-primary/5 px-4 py-1.5 text-xs"
-          data-thread-banner
-        >
-          <div className="flex min-w-0 items-center gap-1.5">
-            <CompassIcon aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
-            <span className="font-medium text-foreground">{t`Tracing thread:`}</span>
-            <span className="truncate text-muted-foreground">
-              {entryHeadline(threadRootEntry)}
-            </span>
-            <span className="shrink-0 text-muted-foreground tabular-nums">
-              ({plural(activeThreadIds.size, { one: '# entry', other: '# entries' })})
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            {mode !== 'graph' ? (
-              <button
-                className="font-medium text-primary hover:underline"
-                onClick={() => setMode('graph')}
-                type="button"
-              >
-                {t`View in lineage`}
-              </button>
-            ) : (
-              <button
-                className="font-medium text-primary hover:underline"
-                onClick={() => setMode('explore')}
-                type="button"
-              >
-                {t`View in explore`}
-              </button>
-            )}
-            <button
-              className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-muted-foreground hover:bg-hover hover:text-foreground"
-              onClick={() => setThreadRoot(undefined)}
-              type="button"
-            >
-              <RemoveIcon aria-hidden="true" className="size-3" />
-              {t`Clear`}
-            </button>
-          </div>
-        </div>
-      ) : null}
-
-      {/* Shared Multi-Dimensional Filter Bar (visible in Explore & Lineage) */}
-      {!openedView && (mode === 'explore' || mode === 'graph') ? (
+      {!openedView && !showReport && mode === 'explore' ? (
         <StudyFilterBar
           expanded={!isNarrow || filtersExpanded}
           filters={filters}
@@ -572,102 +591,149 @@ export function ScienceLogView({
         />
       ) : null}
 
-      {/* Main content area (full width, no redundant Study sidebar) */}
-      {openedView ? (
-        <div className="min-h-0 min-w-0 flex-1 overflow-y-auto p-4">{views}</div>
+      {showReport && progress ? (
+        <ReportPreview progress={progress} />
+      ) : openedView ? (
+        <div className="clio-scrollbar min-h-0 min-w-0 flex-1 overflow-auto p-4">{views}</div>
       ) : (
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <TabsContent className="min-h-0 min-w-0 flex-1 overflow-y-auto" value="findings">
-            {study.entries.length ? (
-              <ScienceFindingsView
-                activeThreadId={threadRoot ?? ''}
-                filteredEntries={filteredEntries}
-                index={index}
-                links={callLinks}
-                onFollowThread={(id, openLineage) =>
-                  traceThread(id, openLineage ? 'graph' : 'explore')
-                }
-                onSelectEntry={revealEntry}
-                onViewInTranscript={onViewInTranscript}
-                study={study}
-                titles={titles}
-              />
-            ) : (
-              <StateView kind="empty" title={t`This study has written no entries yet`} />
-            )}
-          </TabsContent>
+          <div className="relative flex min-h-0 min-w-0 flex-1">
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+              <TabsContent className="flex min-h-0 min-w-0 flex-1 flex-col" value="map">
+                {study.entries.length ? (
+                  <ScienceMap
+                    onSelectEntry={selectEntry}
+                    onSelectStop={() => setMode('findings')}
+                    reveal={mapReveal}
+                    selected={selected ?? view.runById.get(selectedRun ?? '')?.experiment}
+                    verticalSpace={verticalSpace}
+                    view={view}
+                  />
+                ) : (
+                  <StateView kind="empty" title={t`This study has written no entries yet`} />
+                )}
+              </TabsContent>
 
-          <TabsContent className="min-h-0 min-w-0 flex-1 overflow-y-auto" value="explore">
-            <ScienceExploreView
-              backlinksMap={cited}
-              filteredEntries={filteredEntries}
-              groupBy={groupBy}
-              index={index}
-              links={callLinks}
-              onGroupByChange={setGroupBy}
-              onSelectEntry={(id) => setSelected((current) => (current === id ? undefined : id || undefined))}
-              onTraceThread={(id, openLineage) =>
-                traceThread(id, openLineage ? 'graph' : 'explore')
-              }
-              onViewInTranscript={onViewInTranscript}
-              selectedEntryId={selected ?? ''}
-              study={study}
-              titles={titles}
-            />
-          </TabsContent>
+              <TabsContent className="min-h-0 min-w-0 flex-1" value="findings">
+                {study.entries.length ? (
+                  <ScienceFindings
+                    answering={answering}
+                    onAnswer={onAnswerQuestion}
+                    onOpenStudy={onOpenStudy}
+                    onSeeRuns={(checkId) => {
+                      setMode('checks');
+                      setTrace({ kind: 'check', check: checkId });
+                    }}
+                    onSelectEntry={selectEntry}
+                    onTrace={setTrace}
+                    study={study}
+                    titles={titles}
+                    trace={trace}
+                    verticalSpace={verticalSpace}
+                    view={view}
+                  />
+                ) : (
+                  <StateView kind="empty" title={t`This study has written no entries yet`} />
+                )}
+              </TabsContent>
 
-          <TabsContent className="flex min-h-0 min-w-0 flex-1 flex-col" value="graph">
-            {isLargeStudy && !activeThreadIds && !filtersActive ? (
-              <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border/60 bg-muted/20 px-4 py-1.5 text-xs text-muted-foreground">
-                <span>
-                  {graphFullMode
-                    ? t`Showing all ${ph({ count: study.entries.length })} entries.`
-                    : t`Showing study overview (questions, hypotheses, and conclusions) for clarity. Click any node to trace its full thread.`}
-                </span>
-                <button
-                  className="font-medium text-primary hover:underline"
-                  onClick={() => setGraphFullMode((v) => !v)}
-                  type="button"
-                >
-                  {graphFullMode ? t`Show study overview` : t`Show all entries`}
-                </button>
-              </div>
-            ) : null}
-            {graph && !graph.empty ? (
-              <>
-                <div className="min-h-0 flex-1">
-                  <StudyGraph
-                    graph={graph}
-                    onSelectEntry={(id) =>
-                      setSelected((current) => (current === id ? undefined : id))
-                    }
-                    onToggleGroup={toggleGroup}
-                    selectedEntry={selected}
+              <TabsContent className="min-h-0 min-w-0 flex-1" value="checks">
+                <ScienceChecksGrid
+                  onSelectCheck={(checkId) => setTrace({ kind: 'check', check: checkId })}
+                  onSelectRun={(runId) => {
+                    setSelected(undefined);
+                    setSelectedRun(runId);
+                  }}
+                  selectedRun={selectedRun}
+                  stops={study.stops}
+                  verticalSpace={verticalSpace}
+                  view={view}
+                />
+              </TabsContent>
+
+              <TabsContent className="clio-scrollbar min-h-0 min-w-0 flex-1 overflow-auto" value="explore">
+                <ScienceExploreView
+                  backlinksMap={cited}
+                  filteredEntries={filteredEntries}
+                  groupBy={groupBy}
+                  index={index}
+                  links={callLinks}
+                  onGroupByChange={setGroupBy}
+                  onFollowEntry={showInExplore}
+                  onSelectEntry={(id) =>
+                    setSelected((current) => (current === id ? undefined : id || undefined))
+                  }
+                  onShowOnMap={showOnMap}
+                  onViewInTranscript={onViewInTranscript}
+                  selectedEntryId={selected ?? ''}
+                  study={study}
+                  titles={titles}
+                  verticalSpace={verticalSpace}
+                />
+              </TabsContent>
+            </div>
+            {traceOpen && trace ? (
+              <div
+                className={cn(
+                  'flex min-h-0 shrink-0',
+                  isNarrow && 'absolute inset-0 z-20 bg-background',
+                )}
+                style={isNarrow ? undefined : { width: Math.min(traceWidth, traceMax) }}
+              >
+                {isNarrow ? null : (
+                  <PaneResizeHandle
+                    grows="left"
+                    label={t`Resize How we know`}
+                    max={traceMax}
+                    min={TRACE_MIN}
+                    onReset={() => setTraceWidth(TRACE_DEFAULT)}
+                    onResize={setTraceWidth}
+                    orientation="vertical"
+                    size={Math.min(traceWidth, traceMax)}
+                    slot="science-trace-resize"
+                  />
+                )}
+                <div className="min-h-0 min-w-0 flex-1">
+                  <HowWeKnow
+                    links={callLinks}
+                    onClose={() => setTrace(undefined)}
+                    onSelectEntry={selectEntry}
+                    onShowOnMap={showOnMap}
+                    start={trace}
+                    view={view}
                   />
                 </div>
-                {entry ? (
-                  <ScienceEntryDetailPanel
-                    backlinks={cited.get(entry.id) ?? []}
-                    branches={study.branches}
-                    byId={byId}
-                    entry={entry}
-                    links={callLinks}
-                    onClose={() => setSelected(undefined)}
-                    onSelectEntry={revealEntry}
-                    onShowInLog={() => {
-                      setMode('explore');
-                      revealEntry(entry.id);
-                    }}
-                    onTraceThread={(id) => traceThread(id, 'graph')}
-                    onViewInTranscript={onViewInTranscript}
-                    titles={titles}
-                  />
-                ) : null}
-              </>
-            ) : (
-              <StateView kind="empty" title={t`No entries to graph yet`} />
-            )}
-          </TabsContent>
+              </div>
+            ) : null}
+          </div>
+          {mode !== 'explore' && run ? (
+            <RunDrawer
+              onClose={() => setSelectedRun(undefined)}
+              onHowWeKnow={(runId) => setTrace({ kind: 'run', run: runId })}
+              onSelectEntry={selectEntry}
+              onOpenRun={showInExplore}
+              onShowInConversation={
+                onViewInTranscript ? () => onViewInTranscript(run.entry) : undefined
+              }
+              onShowOnMap={showOnMap}
+              run={run}
+              titles={titles}
+              view={view}
+            />
+          ) : mode !== 'explore' && entry ? (
+            <ScienceEntryDetailPanel
+              backlinks={cited.get(entry.id) ?? []}
+              branches={study.branches}
+              byId={byId}
+              entry={entry}
+              links={callLinks}
+              onClose={() => setSelected(undefined)}
+              onSelectEntry={selectEntry}
+              onShowInLog={() => showInExplore(entry.id)}
+              onViewInTranscript={onViewInTranscript}
+              titles={titles}
+            />
+          ) : null}
         </div>
       )}
     </Tabs>

@@ -4,9 +4,13 @@ import {
   localLibrarySchema,
   localPublishResultSchema,
   localPublishStatusSchema,
+  marketplaceSubmissionResultSchema,
+  marketplaceSubmissionStatusSchema,
   type LocalLibrary,
   type LocalPublishResult,
   type LocalPublishStatus,
+  type MarketplaceSubmissionResult,
+  type MarketplaceSubmissionStatus,
   agentResolutionSchema,
   defaultMarketplaceRetrySchema,
   type DefaultMarketplaceRetry,
@@ -139,6 +143,32 @@ export class PluginRepository extends SessionObservabilityRepository {
       path: '/v1/plugins/local/publish',
       body: { repository, allow_public: allowPublic },
       decode: (value) => localPublishResultSchema.parse(value),
+    });
+  }
+  /** Validate a private plugin, draft its public-marketplace PR, and read live PR state. */
+  public marketplaceSubmissionStatus(
+    name: string,
+    options?: { refresh?: boolean },
+    signal?: AbortSignal,
+  ): Promise<MarketplaceSubmissionStatus> {
+    const query = options?.refresh ? '?refresh=1' : '';
+    return this.transport.request({
+      method: 'GET',
+      path: `/v1/plugins/local/${encodeURIComponent(name)}/marketplace-submission${query}`,
+      signal,
+      decode: (value) => marketplaceSubmissionStatusSchema.parse(value),
+    });
+  }
+  /** Submit a private plugin to the public marketplace as a pull request from the user's GitHub account. */
+  public submitPluginToMarketplace(
+    name: string,
+    input: { title: string; body: string; approved: boolean },
+  ): Promise<MarketplaceSubmissionResult> {
+    return this.transport.request({
+      method: 'POST',
+      path: `/v1/plugins/local/${encodeURIComponent(name)}/marketplace-submission`,
+      body: input,
+      decode: (value) => marketplaceSubmissionResultSchema.parse(value),
     });
   }
   public uploadExtension(

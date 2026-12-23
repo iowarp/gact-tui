@@ -5,6 +5,7 @@ import type { Dispatch, SetStateAction } from 'react';
 /** Unsubmitted form values; accepted answers remain owned by the service. */
 export interface QuestionResponseDraft {
   answer: string;
+  comment: string;
   selection: string;
   multiSelection: string[];
   optionComments: Record<string, string>;
@@ -38,6 +39,7 @@ export interface QuestionAnswerState {
   typedAnswerId?: string;
   openQuestion?: (interaction: PendingInteraction) => void;
   openSurfaceQuestion?: (interaction: PendingInteraction) => void;
+  goToQuestion?: (interaction: PendingInteraction) => void;
   surfaceTarget?: SurfaceQuestionTarget;
   /** The loaded transcript location of a question, when its source is available. */
   questionLink?: (interaction: PendingInteraction) => string | undefined;

@@ -25,18 +25,60 @@ export type SeriesParallel =
 const MAX_RAILROAD_STEPS = 24;
 
 /**
+ * Effective layout parents for drawing a workflow map.
+ * When step B replaces step A (`replacesOriginal` / `replacedBy`), A ran first
+ * and failed or timed out before an editor added B as its stand-in. Ordering B
+ * after A keeps the replacement sequential on the track instead of grouping a
+ * replaced step and its stand-in under a misleading "2 in parallel" band,
+ * while skipping any edge that would introduce a cycle.
+ */
+export function layoutParents(
+  steps: readonly {
+    id: string;
+    after: readonly string[];
+    replacedBy?: string;
+    replacesOriginal?: string;
+  }[],
+): Map<string, string[]> {
+  const known = new Set(steps.map((step) => step.id));
+  const parents = new Map<string, string[]>(
+    steps.map((step) => [step.id, [...new Set(step.after.filter((id) => known.has(id)))]] as const),
+  );
+  const reaches = (from: string, target: string, seen = new Set<string>()): boolean => {
+    if (from === target) return true;
+    if (seen.has(from)) return false;
+    seen.add(from);
+    return (parents.get(from) ?? []).some((parent) => reaches(parent, target, seen));
+  };
+  for (const step of steps) {
+    const original =
+      step.replacesOriginal && known.has(step.replacesOriginal)
+        ? step.replacesOriginal
+        : steps.find((candidate) => candidate.replacedBy === step.id)?.id;
+    if (!original || original === step.id) continue;
+    const list = parents.get(step.id)!;
+    if (!list.includes(original) && !reaches(original, step.id)) {
+      list.push(original);
+    }
+  }
+  return parents;
+}
+
+/**
  * Decompose a dependency graph into series and parallel parts, or `null` when
  * it has another shape (an N-shaped dependency, a cycle, too many steps).
  */
 export function seriesParallel(
-  steps: readonly { id: string; after: readonly string[] }[],
+  steps: readonly {
+    id: string;
+    after: readonly string[];
+    replacedBy?: string;
+    replacesOriginal?: string;
+  }[],
 ): SeriesParallel | null {
   if (!steps.length || steps.length > MAX_RAILROAD_STEPS) return null;
   const ids = steps.map((step) => step.id);
-  const known = new Set(ids);
-  const parents = new Map(
-    steps.map((step) => [step.id, step.after.filter((id) => known.has(id))] as const),
-  );
+  const parents = layoutParents(steps);
   const ancestors = ancestorSets(ids, parents);
   if (!ancestors) return null;
   // Every ancestor precedes its descendants: sorting by ancestor count is a topological order.
@@ -100,9 +142,7 @@ export function workflowAgentflowSource(
     // i18n-ignore: Mermaid source
     if (step.addedBy) lines.push(`  class ${ids.get(step.id)} st-added`);
   }
-  const parents = new Map(
-    steps.map((step) => [step.id, step.after.filter((id) => ids.has(id))] as const),
-  );
+  const parents = layoutParents(steps);
   for (const step of steps) {
     for (const parent of directParents(step.id, parents)) {
       // Agentflow draws a reference edge dashed: a proposal waits on these steps but has not joined the workflow.

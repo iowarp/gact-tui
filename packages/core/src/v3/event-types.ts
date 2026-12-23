@@ -10,6 +10,7 @@ export const GACT_V3_EVENT_TYPES = [
   'approval.resolved',
   'approval.upserted',
   'artifact.upserted',
+  'auth.status.changed',
   'compaction.completed',
   'compaction.failed',
   'compaction.started',

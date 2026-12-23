@@ -373,8 +373,8 @@ export function ClioComposerAttachments({
           className={cn(
             'grid max-w-none grid-rows-[auto_minmax(0,1fr)] overflow-hidden p-0 sm:max-w-none',
             preview?.mediaType === 'application/pdf'
-              ? 'h-[calc(100dvh-1rem)] w-[min(90rem,calc(100vw-1rem))]'
-              : 'h-[min(46rem,calc(100dvh-2rem))] w-[min(64rem,calc(100vw-2rem))]',
+              ? 'h-[calc(100dvh-var(--app-banner-offset,0px)-2rem)] w-[min(90rem,calc(100vw-1rem))]'
+              : 'h-[min(46rem,calc(100dvh-var(--app-banner-offset,0px)-2rem))] w-[min(64rem,calc(100vw-2rem))]',
           )}
         >
           <DialogHeader className="border-b px-5 py-4">

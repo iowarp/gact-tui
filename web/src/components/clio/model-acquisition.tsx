@@ -288,9 +288,9 @@ export function ModelAcquisitions({
           showCloseButton={false}
           className={cn(
             // Spec `.c3d`: 56% of the window, centred; the details go below the list under 900 px.
-            'flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 min-[600px]:top-1/2 min-[600px]:-translate-y-1/2 sm:w-[clamp(560px,56vw,1040px)] sm:max-w-[calc(100%-2rem)]',
+            'flex max-h-[calc(100dvh-var(--app-banner-offset,0px)-2rem)] flex-col gap-0 overflow-hidden p-0 min-[600px]:top-[calc(50%+var(--app-banner-offset,0px)/2)] min-[600px]:-translate-y-1/2 sm:w-[clamp(560px,56vw,1040px)] sm:max-w-[calc(100%-2rem)]',
             // A fixed height while choosing, so loading results never moves the frame.
-            !acquire.data && 'min-[600px]:h-[min(640px,calc(100dvh-2rem))]',
+            !acquire.data && 'min-[600px]:h-[min(640px,calc(100dvh-var(--app-banner-offset,0px)-2rem))]',
             DIALOG_FULL_WINDOW_CLASS,
           )}
           // Search first, as the spec pickers do, rather than the title's info tip.

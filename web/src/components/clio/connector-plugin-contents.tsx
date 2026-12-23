@@ -41,7 +41,7 @@ export function ConnectorPluginContents({
                   icon: <SparklesIcon aria-hidden="true" className="size-3.5" />,
                   wrap: true,
                   value: (
-                    <span className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5">
+                    <span className="flex min-w-0 flex-wrap justify-end gap-x-3 gap-y-0.5">
                       {skills.map((skill) =>
                         onViewSkill ? (
                           <button

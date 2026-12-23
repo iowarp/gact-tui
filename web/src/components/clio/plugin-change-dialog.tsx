@@ -64,7 +64,7 @@ export function PluginChangeDialog({
   const blocked = Boolean(applying) || Boolean(change?.removing && !preview);
   return (
     <AlertDialog open={Boolean(change)} onOpenChange={(open) => (open ? undefined : onCancel())}>
-      <AlertDialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden data-[size=default]:sm:max-w-lg">
+      <AlertDialogContent className="flex max-h-[calc(100dvh-var(--app-banner-offset,0px)-2rem)] flex-col overflow-hidden data-[size=default]:sm:max-w-lg">
         <AlertDialogHeader className="shrink-0">
           <AlertDialogTitle>
             {cached ? t`Warning` : t`Change this conversation’s plugins?`}

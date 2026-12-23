@@ -1473,11 +1473,11 @@ function catalogue({ settings, infrastructure }) {
         },
       ],
       [
-        'study-graph',
+        'study-findings',
         async (page) => {
           await openScienceLog(page);
           await phoneTabBody(page, 'Study');
-          await pickMode(page, ['Lineage', 'Study graph', 'Graph']);
+          await pickMode(page, ['Findings', 'Checks']);
         },
       ],
       ['knowledge', (page) => openVaultNote(page, 'Opal sites')],

@@ -13,8 +13,8 @@ import { studyCitedCalls, transformRecordPath } from './transform-record.js';
  * components.
  */
 
-/** One captured GET, returning the decoded JSON or throwing the transport's error. */
-export type OrchestrationRead = (path: string) => Promise<unknown>;
+/** One captured read (GET when `body` is omitted, read-only POST when supplied). */
+export type OrchestrationRead = (path: string, body?: unknown) => Promise<unknown>;
 
 /** A study already captured under one session, by every branch it covers. */
 export type CapturedStudies = Map<string, string>;
@@ -24,9 +24,21 @@ export interface CapturedOrchestration {
   studies: CapturedStudies;
   /** The `call_id`s whose transform record is captured. */
   transforms: Set<string>;
+  /** Service-wide reads already captured once for the export. */
+  globals?: Set<string>;
+  /** Workspaces whose file/resource/source listings are already captured. */
+  workspaces?: Set<string>;
+  /** Task handles whose observation logs are already captured. */
+  taskLogs?: Set<string>;
+  /** Remote relay logs already pulled (`operation_id::path`). */
+  remoteLogs?: Set<string>;
 }
 
 const MAX_FLOW_DEPTH = 8;
+const MAX_TASK_QUERY_PAGES = 10;
+const MAX_OBSERVE_LOG_PAGES = 8;
+const MAX_ARTIFACT_PAGES = 5;
+const RELAY_JOB_META_KEY = 'io.iowarp.clio-relay/job';
 
 function record(value: unknown): Record<string, unknown> | undefined {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -38,11 +50,34 @@ function text(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
+function relayJobFromTask(task: Record<string, unknown>): Record<string, unknown> | undefined {
+  const fromMeta = (container: unknown) => {
+    const bag = record(container);
+    return bag ? record(bag[RELAY_JOB_META_KEY]) : undefined;
+  };
+  return (
+    fromMeta(task.metadata) ??
+    fromMeta(record(task.metadata)?._meta) ??
+    fromMeta(task.progress)
+  );
+}
+
 /** The path the live task rows read, page by page (`asyncProcessesPage`, direct children). */
 export function sessionTaskRowsPath(sessionId: string, cursor?: string): string {
   const query = cursorPageQuery({ cursor });
   query.set('include_descendants', 'false');
   return `/v1/sessions/${encodeURIComponent(sessionId)}/async-processes?${query}`;
+}
+
+/** The path used to capture a session's full task tree (newest first). */
+export function sessionTaskTreePath(sessionId: string, cursor?: string): string {
+  const query = new URLSearchParams({
+    scope: 'tree',
+    order: 'newest',
+    limit: '200',
+  });
+  if (cursor) query.set('cursor', cursor);
+  return `/v1/sessions/${encodeURIComponent(sessionId)}/tasks/query?${query}`;
 }
 
 /**
@@ -60,17 +95,63 @@ export async function captureSessionOrchestration(
   alias: (path: string, sameAs: string) => void,
 ): Promise<void> {
   const prefix = `/v1/sessions/${encodeURIComponent(sessionId)}`;
-  const attempt = async (path: string): Promise<unknown> => {
+  const globals = (captured.globals ??= new Set());
+  const workspaces = (captured.workspaces ??= new Set());
+  const taskLogs = (captured.taskLogs ??= new Set());
+  const remoteLogs = (captured.remoteLogs ??= new Set());
+
+  const attempt = async (path: string, body?: unknown): Promise<unknown> => {
     try {
-      return await read(path);
+      return await read(path, body);
     } catch (error) {
-      if (!(error instanceof TransportError && error.status === 404))
+      if (!(error instanceof TransportError && (error.status === 404 || error.status === 501)))
         fail(path, error instanceof Error ? error.message : String(error));
       return undefined;
     }
   };
-  await attempt(prefix);
+  const attemptOnce = async (path: string): Promise<unknown> => {
+    if (globals.has(path)) return undefined;
+    globals.add(path);
+    return attempt(path);
+  };
+
+  // Service-wide catalogs shared by Agent, Runs, and Sources views.
+  await attemptOnce('/v1/capabilities');
+  await attemptOnce('/v1/plugins');
+  await attemptOnce('/v1/agents');
+  await attemptOnce('/v1/workspaces');
+  await attemptOnce('/v1/compute/sites');
+
+  const sessionRecord = record(await attempt(prefix));
+  const workspaceId = text(sessionRecord?.workspace_id);
+  if (workspaceId && !workspaces.has(workspaceId)) {
+    workspaces.add(workspaceId);
+    const wsPrefix = `/v1/workspaces/${encodeURIComponent(workspaceId)}`;
+    await attempt(`${wsPrefix}/files?include_hidden=true&exclude_service_storage=false`);
+    await attempt(`${wsPrefix}/resources`);
+    await attempt(`${wsPrefix}/sources`);
+  }
+
   await attempt(`${prefix}/work?cursor=0`);
+  await attempt(`${prefix}/agent`);
+  await attempt(`${prefix}/diffs`);
+  await attempt(`${prefix}/plugin-tabs`);
+
+  // Session artifacts listing (produced + used) for the Artifacts tab.
+  let artifactCursor: string | undefined;
+  const seenArtifactCursors = new Set<string>();
+  for (let pageIndex = 0; pageIndex < MAX_ARTIFACT_PAGES; pageIndex += 1) {
+    const query = new URLSearchParams({
+      include_children: 'true',
+      include_used: 'true',
+      limit: '200',
+    });
+    if (artifactCursor) query.set('before', artifactCursor);
+    const page = record(await attempt(`${prefix}/artifacts?${query}`));
+    artifactCursor = text(page?.next_cursor) || undefined;
+    if (!artifactCursor || seenArtifactCursors.has(artifactCursor)) break;
+    seenArtifactCursors.add(artifactCursor);
+  }
 
   const { studies, transforms } = captured;
   const covered = studies.get(sessionId);
@@ -89,6 +170,22 @@ export async function captureSessionOrchestration(
         transforms.add(call);
         await attempt(transformRecordPath(call));
       }
+  }
+
+  // Full task tree (relay jobs, child jobs, shell, subagents, questions, flows).
+  const treeTasks: Record<string, unknown>[] = [];
+  const seenTaskCursors = new Set<string>();
+  let taskCursor: string | undefined;
+  for (let pageIndex = 0; pageIndex < MAX_TASK_QUERY_PAGES; pageIndex += 1) {
+    const page = record(await attempt(sessionTaskTreePath(sessionId, taskCursor)));
+    const rows = Array.isArray(page?.tasks) ? page.tasks : [];
+    for (const row of rows) {
+      const task = record(row);
+      if (task) treeTasks.push(task);
+    }
+    taskCursor = text(page?.cursor) || undefined;
+    if (!taskCursor || seenTaskCursors.has(taskCursor)) break;
+    seenTaskCursors.add(taskCursor);
   }
 
   const flows: string[] = [];
@@ -136,6 +233,108 @@ export async function captureSessionOrchestration(
     for (const child of nested) await captureFlow(child, depth + 1);
   };
   for (const handle of flows) await captureFlow(handle, 0);
-  // The questions the runs asked (approvals of forks and added steps), with the answers.
-  if (flows.length) await attempt(flowQuestionsPath(sessionId));
+
+  // Questions asked by any run in this session tree (flows, relay runs, subagents, turns).
+  await attempt(flowQuestionsPath(sessionId));
+
+  // Capture run detail & logs for every task in the session tree:
+  // - Remote relay jobs: pull their job log plus ended stdout/stderr full files.
+  // - Non-remote tasks: capture paged task observation logs (and agent-task records for subagents).
+  for (const task of treeTasks) {
+    const handle = text(task.handle);
+    if (!handle) continue;
+    const ownerSessionId = text(record(task.owner)?.session_id) || sessionId;
+    const kind = text(task.kind);
+
+    if (kind === 'Subagent' && !tasks.has(handle)) {
+      tasks.add(handle);
+      await attempt(`/v1/agent-tasks/${encodeURIComponent(handle)}`);
+    }
+
+    const job = relayJobFromTask(task);
+    const opId = job ? text(job.operation_id) : '';
+    const siteId = job ? text(record(job.site)?.id) || null : null;
+    const jobId =
+      job && job.job_id !== null && job.job_id !== undefined && String(job.job_id).trim()
+        ? String(job.job_id)
+        : null;
+    const logPath = job ? text(job.log) : '';
+
+    if (opId) {
+      const pullPath = `/v1/compute/jobs/${encodeURIComponent(opId)}/results/pull`;
+      if (logPath) {
+        const key = `${opId}::${logPath}`;
+        if (!remoteLogs.has(key)) {
+          remoteLogs.add(key);
+          await attempt(pullPath, {
+            site: siteId,
+            path: logPath,
+            job_id: jobId,
+            handle,
+          });
+        }
+      }
+      const nestedJobs = Array.isArray(job?.jobs) ? job.jobs : [];
+      for (const nested of nestedJobs) {
+        const nestedJob = record(nested);
+        const nestedLog = text(nestedJob?.log);
+        if (!nestedLog) continue;
+        const key = `${opId}::${nestedLog}`;
+        if (remoteLogs.has(key)) continue;
+        remoteLogs.add(key);
+        const nestedJobId =
+          nestedJob &&
+          nestedJob.job_id !== null &&
+          nestedJob.job_id !== undefined &&
+          String(nestedJob.job_id).trim()
+            ? String(nestedJob.job_id)
+            : jobId;
+        await attempt(pullPath, {
+          site: siteId,
+          path: nestedLog,
+          job_id: nestedJobId,
+          handle,
+        });
+      }
+      const endOutput = record(record(job?.end)?.output);
+      if (endOutput) {
+        for (const streamValue of Object.values(endOutput)) {
+          const streamPath = text(record(streamValue)?.path);
+          if (!streamPath) continue;
+          const key = `${opId}::${streamPath}`;
+          if (remoteLogs.has(key)) continue;
+          remoteLogs.add(key);
+          await attempt(pullPath, {
+            site: siteId,
+            path: streamPath,
+            job_id: jobId,
+          });
+        }
+      }
+      // RunLog reads remoteJobLog only when both operation_id and job.log are present;
+      // otherwise it falls back to observeTasks, so only skip observeTasks when logPath exists.
+      if (logPath) continue;
+    }
+
+    if (kind === 'Question' || kind === 'Session' || taskLogs.has(handle)) continue;
+    taskLogs.add(handle);
+    const observePath = `/v1/sessions/${encodeURIComponent(ownerSessionId)}/tasks/observe`;
+    let obsCursor: string | undefined;
+    const seenObsCursors = new Set<string>();
+    for (let pageIndex = 0; pageIndex < MAX_OBSERVE_LOG_PAGES; pageIndex += 1) {
+      const body: Record<string, unknown> = {
+        tasks: [handle],
+        view: 'progress',
+        history: 'assignment',
+        limit: 50,
+      };
+      if (obsCursor) body.cursor = obsCursor;
+      const obs = record(await attempt(observePath, body));
+      const firstTask = Array.isArray(obs?.tasks) ? record(obs.tasks[0]) : undefined;
+      const truncated = firstTask?.output_truncated === true;
+      obsCursor = truncated ? text(obs?.cursor) || undefined : undefined;
+      if (!obsCursor || seenObsCursors.has(obsCursor)) break;
+      seenObsCursors.add(obsCursor);
+    }
+  }
 }

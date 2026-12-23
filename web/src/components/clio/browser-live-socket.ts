@@ -20,7 +20,7 @@ export type BrowserInput =
   | { type: 'wheel'; dx: number; dy: number }
   | { type: 'key'; action: 'down' | 'up' | 'press'; key: string }
   | { type: 'text'; text: string }
-  | { type: 'resize'; width: number; height: number }
+  | { type: 'resize'; width: number; height: number; scale?: number }
   | { type: 'navigate'; action: 'goto' | 'back' | 'forward' | 'reload'; url?: string }
   | { type: 'theme'; accent: string }
   | { type: 'pick.start'; mode: 'element' | 'text' }
@@ -191,10 +191,24 @@ export function openBrowserLive(
       handlers.onNotice?.(String(reason ?? kind), detail);
     }
   });
-  socket.addEventListener('close', (event) => handlers.onClose(event.code, event.reason));
+  const pending: string[] = [];
+  socket.addEventListener('open', () => {
+    for (const payload of pending.splice(0)) {
+      if (socket.readyState === WebSocket.OPEN) socket.send(payload);
+    }
+  });
+  socket.addEventListener('close', (event) => {
+    pending.length = 0;
+    handlers.onClose(event.code, event.reason);
+  });
   return {
     send: (input) => {
-      if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(input));
+      const payload = JSON.stringify(input);
+      if (socket.readyState === WebSocket.OPEN) {
+        socket.send(payload);
+      } else if (socket.readyState === WebSocket.CONNECTING && pending.length < 16) {
+        pending.push(payload);
+      }
     },
     close: () => socket.close(1000, 'closed'),
   };

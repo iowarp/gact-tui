@@ -46,7 +46,7 @@ import { t, ph } from '@lingui/core/macro';
 
 function ModelCardDialog({ modelId, model }: { modelId: string; model?: ModelRegistryDetails }) {
   return (
-    <DialogContent className="flex h-[min(54rem,calc(100dvh-2rem))] flex-col overflow-hidden sm:max-w-4xl">
+    <DialogContent className="flex h-[min(54rem,calc(100dvh-var(--app-banner-offset,0px)-2rem))] flex-col overflow-hidden sm:max-w-4xl">
       <DialogHeader>
         <DialogTitle>{modelId}</DialogTitle>
         <DialogDescription>{t`Model card`}</DialogDescription>

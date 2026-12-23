@@ -310,12 +310,12 @@ export function rereadPluginTabs(sessionId: string): void {
 }
 
 /**
- * Whether a frame says the conversation's plugins were updated in place
- * (`session.updated` with `reason: "plugin_updated"`): its tab list, titles
- * and plugin names may have changed, so read them again. The open tabs'
- * surfaces re-stream on their own.
+ * Whether a frame says plugins were updated in place (`plugins.updated`, or
+ * `session.updated` with `reason: "plugin_updated"`): tab and page lists, titles
+ * and plugin names may have changed, so read them again.
  */
 export function pluginsUpdatedByFrame(frame: { eventName?: string; data: unknown }): boolean {
+  if (frame.eventName === 'plugins.updated') return true;
   if (frame.eventName !== 'session.updated') return false;
   try {
     const payload = decodeEventEnvelope(frame.data).payload as { reason?: unknown } | undefined;

@@ -20,6 +20,12 @@ function providerNameForApiKeyCopy(preset: LanguageModelPreset | undefined): str
  * sharpens the generic connectivity/auth sentence when the caller has one.
  */
 export function translateKnownProviderErrorReason(text: string, providerLabel?: string): string {
+  if (/\bchatgpt_plan_required\b/iu.test(text)) {
+    return t`Codex requires an active ChatGPT Plus, Pro, Team, Edu, or Enterprise plan.`;
+  }
+  if (/\bcodex_reauthentication_required\b/iu.test(text)) {
+    return t`Your ChatGPT sign-in expired. Sign in again to use Codex.`;
+  }
   if (/^argonne_reauthentication_required\b/iu.test(text)) {
     return t`Your ALCF session needs to be verified again. Sign in again to continue.`;
   }

@@ -313,7 +313,7 @@ export function ImageResourceView({
       <ViewerToolbarHost.Provider value={framed ? toolbarHost : localToolbarHost}>
         <div
           ref={hostRef}
-          className="@container/viewer flex h-full min-h-0 flex-col overflow-hidden bg-background"
+          className="@container/viewer flex h-full min-h-0 flex-col overflow-hidden bg-background [--app-banner-offset:0px]"
         >
           {!framed ? (
             <div className="flex h-[34px] shrink-0 items-center gap-px border-b border-border px-1.5">

@@ -313,7 +313,7 @@ export function FileViewerShell({
                         <div
                           ref={hostRef}
                           data-slot="file-viewer"
-                          className="@container/viewer flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-background"
+                          className="@container/viewer flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-background [--app-banner-offset:0px]"
                         >
                           <TooltipProvider>
                             <Tabs

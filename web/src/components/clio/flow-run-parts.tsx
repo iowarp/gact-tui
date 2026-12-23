@@ -22,7 +22,7 @@ const TONE_WORDS: readonly (readonly [FlowTone, string])[] = [
   ['running', t({ message: 'running', context: 'flow step state' })],
   ['partial', t({ message: 'partial', context: 'flow step state' })],
   ['blocked', t({ message: 'blocked', context: 'flow step state' })],
-  ['failed', t`stopped or rejected`],
+  ['failed', t({ message: 'failed', context: 'flow step state' })],
   ['waiting', t({ message: 'waiting', context: 'flow step state' })],
   ['proposed', t({ message: 'awaiting approval', context: 'flow step state' })],
   ['cancelled', t`did not run or cancelled`],
@@ -46,18 +46,26 @@ const TONE_SWATCH: Record<FlowTone, string> = {
  * What the colours of the diagram mean, for the states it shows, and how to
  * see a step. The diagram's labels are names only.
  */
-export function FlowLegend({ tones, hint }: { tones: readonly FlowTone[]; hint?: string }) {
+export function FlowLegend({
+  tones,
+  toneWords,
+  hint,
+}: {
+  tones: readonly FlowTone[];
+  toneWords?: ReadonlyMap<FlowTone, string>;
+  hint?: string;
+}) {
   const shown = TONE_WORDS.filter(([tone]) => tones.includes(tone));
   if (!shown.length && !hint) return null;
   return (
     <p className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-caption text-muted-foreground">
-      {shown.map(([tone, word]) => (
+      {shown.map(([tone, defaultWord]) => (
         <span className="inline-flex items-center gap-1" key={tone}>
           <span
             aria-hidden="true"
             className={cn('inline-block h-2.5 w-4 rounded-full border-[1.5px]', TONE_SWATCH[tone])}
           />
-          {word}
+          {toneWords?.get(tone) ?? defaultWord}
         </span>
       ))}
       {hint ? <span className="ml-auto">{hint}</span> : null}

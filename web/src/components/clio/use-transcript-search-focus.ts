@@ -6,6 +6,10 @@ import { highlightSearchPassage } from '@/lib/search-passage';
 import type { ConversationDisplayMode } from '@/providers/conversation-display-provider';
 import { subagentsForTool } from './subagent-tool-link';
 import type { TranscriptActivityReveal } from './transcript-disclosure-context';
+import {
+  pinJumpTargetThroughLayout,
+  scrollElementIntoTranscriptView,
+} from './transcript-jump-scroll';
 
 /** Duration of the jump-arrival ring fade animation (matches `index.css`). */
 const JUMP_RING_FADE_MS = 2200;
@@ -69,6 +73,7 @@ export function buildActivityReveal(
  */
 export function useTranscriptSearchFocus({
   messages,
+  virtualized = true,
   virtualizer,
   scrollRef,
   engaged,
@@ -86,6 +91,7 @@ export function useTranscriptSearchFocus({
   setTurnDisplayMode,
 }: {
   messages: readonly Message[];
+  virtualized?: boolean;
   virtualizer: Virtualizer<HTMLDivElement, Element>;
   scrollRef: RefObject<HTMLDivElement | null>;
   engaged?: boolean;
@@ -107,6 +113,7 @@ export function useTranscriptSearchFocus({
 }) {
   const latestRef = useRef({
     messages,
+    virtualized,
     virtualizer,
     scrollRef,
     followingRef,
@@ -123,6 +130,7 @@ export function useTranscriptSearchFocus({
   useLayoutEffect(() => {
     latestRef.current = {
       messages,
+      virtualized,
       virtualizer,
       scrollRef,
       followingRef,
@@ -152,6 +160,7 @@ export function useTranscriptSearchFocus({
     if (!hash || !hash.startsWith('#message-')) return;
     const {
       messages: currentMessages,
+      virtualized: isVirtualized,
       virtualizer: currentVirtualizer,
       scrollRef: currentScrollRef,
       markUserScrollIntent: markIntent,
@@ -210,6 +219,7 @@ export function useTranscriptSearchFocus({
     let fadeTimer = 0;
     let cancelled = false;
     let clearSearch: (() => void) | undefined;
+    let stopPinning: (() => void) | undefined;
     let ringTarget: HTMLElement | null = null;
     let removeKeyListener: (() => void) | undefined;
 
@@ -228,6 +238,8 @@ export function useTranscriptSearchFocus({
     cleanupRef.current = () => {
       cancelled = true;
       window.cancelAnimationFrame(frame);
+      stopPinning?.();
+      stopPinning = undefined;
       clearRing(false);
       clearSearch?.();
       clearSearch = undefined;
@@ -253,7 +265,25 @@ export function useTranscriptSearchFocus({
 
     markIntent();
     disengageFollow();
-    currentVirtualizer.scrollToIndex(fallbackIndex, { align: 'center' });
+    const findActivity = () =>
+      activityId
+        ? (currentScrollRef.current?.querySelector<HTMLElement>(
+            `#${CSS.escape(`tool-${activityId}`)}`,
+          ) ?? document.getElementById(`tool-${activityId}`))
+        : null;
+    const findMessage = () =>
+      currentScrollRef.current?.querySelector<HTMLElement>(
+        `#${CSS.escape(`message-${messageId}`)}`,
+      ) ?? document.getElementById(`message-${messageId}`);
+    // Skip jumping the whole message when the exact activity row is already in
+    // the DOM — on tall turns with large widgets, centering the message pulls
+    // the reader up toward the top job card instead of landing on the question.
+    const virtualizerAlign = activityId ? 'end' : 'center';
+    if (isVirtualized && (!activityId || !findActivity())) {
+      currentVirtualizer.scrollToIndex(fallbackIndex, {
+        align: virtualizerAlign,
+      });
+    }
 
     const landOn = (element: HTMLElement) => {
       ringTarget = element;
@@ -269,24 +299,51 @@ export function useTranscriptSearchFocus({
     };
 
     let attempts = 0;
-    const maxAttempts = activityId ? 12 : 1;
+    const maxAttempts = activityId ? 60 : 1;
     const attemptFocus = () => {
       if (cancelled) return;
       if (focusAttentionEvidence(messageId, new URLSearchParams(query))) return;
+      const container = currentScrollRef.current;
       // A tool call's activity row is the landmark for its deep link.
-      const activity = activityId ? document.getElementById(`tool-${activityId}`) : null;
+      const activity = findActivity();
       if (activity) {
-        activity.scrollIntoView({ block: 'center' });
+        if (container) {
+          stopPinning?.();
+          stopPinning = pinJumpTargetThroughLayout({
+            container,
+            findElement: findActivity,
+            virtualized: isVirtualized,
+            virtualizer: currentVirtualizer,
+            targetIndex: fallbackIndex,
+            fallbackAlign: 'end',
+          });
+        } else {
+          if (isVirtualized) currentVirtualizer.cancelScroll();
+          activity.scrollIntoView({ block: 'center' });
+        }
         landOn(activity);
         return;
       }
       attempts += 1;
       if (attempts < maxAttempts) {
+        // Re-nudge the virtualizer while unmeasured rows between the reader's
+        // old position and the target turn finish measuring and shift offsets.
+        if (isVirtualized && attempts % 10 === 0 && !findMessage()) {
+          currentVirtualizer.scrollToIndex(fallbackIndex, { align: virtualizerAlign });
+        }
         frame = window.requestAnimationFrame(attemptFocus);
         return;
       }
-      const messageEl = document.getElementById(`message-${messageId}`);
-      if (messageEl) landOn(messageEl);
+      const messageEl = findMessage();
+      if (messageEl) {
+        if (container) {
+          if (isVirtualized) currentVirtualizer.cancelScroll();
+          scrollElementIntoTranscriptView(container, messageEl, 'center');
+        } else if (!isVirtualized) {
+          messageEl.scrollIntoView({ block: 'center' });
+        }
+        landOn(messageEl);
+      }
     };
     frame = window.requestAnimationFrame(() => {
       frame = window.requestAnimationFrame(attemptFocus);

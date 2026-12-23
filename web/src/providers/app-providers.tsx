@@ -3,6 +3,7 @@ import { setA2uiClientMetadataResolver } from '@clio/core/v3';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type PropsWithChildren } from 'react';
 import { ClioMotionProvider } from '@/components/clio/motion';
+import { PendingDelegationGate } from '@/components/clio/auth-delegations-panel';
 import { ShortcutSheetLauncher } from '@/components/clio/primitives/shortcut-sheet';
 import { ProviderInstallMonitor } from '@/components/clio/provider-install-jobs';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -11,9 +12,11 @@ import { readRetryDelayMs, retryRead } from '@/lib/connection-attempt';
 import { QUERY_STALE_TIME_MS } from '@/lib/runtime-limits';
 import { useRepository } from '@/hooks/use-repository';
 import { ConnectionProvider } from './connection-provider';
+import { AuthLiveStreamSubscriber } from './auth-live-stream-provider';
 import { AppearanceProvider } from './appearance-provider';
 import { ConversationDisplayProvider } from './conversation-display-provider';
 import { NotificationPreferencesProvider } from './notification-preferences-provider';
+import { HostThemePublisher } from '@/theme/host-theme-publisher';
 
 function A2uiClientMetadataRegistrar() {
   const repository = useRepository();
@@ -47,7 +50,9 @@ export function AppProviders({ children }: PropsWithChildren) {
     <QueryClientProvider client={queryClient}>
       <ConnectionProvider>
         <A2uiClientMetadataRegistrar />
+        <AuthLiveStreamSubscriber />
         <AppearanceProvider>
+          <HostThemePublisher />
           <NotificationPreferencesProvider>
             <ConversationDisplayProvider>
               <ClioMotionProvider>
@@ -55,6 +60,7 @@ export function AppProviders({ children }: PropsWithChildren) {
                   {children}
                   <ShortcutSheetLauncher />
                   <ProviderInstallMonitor />
+                  <PendingDelegationGate />
                 </TooltipProvider>
               </ClioMotionProvider>
             </ConversationDisplayProvider>

@@ -285,7 +285,7 @@ export function ModelInventoryRow({
         title={<span data-hint={model.repository}>{withAddressBreaks(model.repository)}</span>}
       />
       <Dialog open={cardOpen} onOpenChange={setCardOpen}>
-        <DialogContent className="flex max-h-[90dvh] flex-col overflow-hidden sm:max-w-3xl">
+        <DialogContent className="flex max-h-[min(90dvh,calc(100dvh-var(--app-banner-offset,0px)-2rem))] flex-col overflow-hidden sm:max-w-3xl">
           <DialogHeader>
             <DialogTitle className="break-all">{model.repository}</DialogTitle>
           </DialogHeader>

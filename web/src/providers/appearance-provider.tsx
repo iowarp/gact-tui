@@ -65,8 +65,11 @@ const defaults: AppearancePreferences = {
 
 const AppearanceContext = createContext<AppearanceContextValue | null>(null);
 
-export function AppearanceProvider({ children }: PropsWithChildren) {
-  const [preferences, setPreferences] = useState(readPreferences);
+export function AppearanceProvider({
+  children,
+  defaultTheme,
+}: PropsWithChildren<{ defaultTheme?: ThemePreference }>) {
+  const [preferences, setPreferences] = useState(() => readPreferences(defaultTheme));
   const update = useCallback((next: Partial<AppearancePreferences>) => {
     setPreferences((current) => {
       const value = { ...current, ...next };
@@ -149,15 +152,25 @@ export function useAppearancePreferences(): AppearanceContextValue {
   return value;
 }
 
-function readPreferences(): AppearancePreferences {
-  if (typeof window === 'undefined') return defaults;
+function readPreferences(defaultTheme?: ThemePreference): AppearancePreferences {
+  const fallback: AppearancePreferences = defaultTheme
+    ? { ...defaults, theme: defaultTheme }
+    : defaults;
+  if (typeof window === 'undefined') return fallback;
   try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    const hasStoredTheme =
+      Boolean(stored && stored.includes('"theme"')) ||
+      Boolean(window.localStorage.getItem('theme'));
     return {
-      ...parsePreferences(window.localStorage.getItem(STORAGE_KEY)),
-      theme: readThemePreference(window.localStorage),
+      ...parsePreferences(stored),
+      theme:
+        !hasStoredTheme && defaultTheme
+          ? defaultTheme
+          : readThemePreference(window.localStorage),
     };
   } catch {
-    return defaults;
+    return fallback;
   }
 }
 

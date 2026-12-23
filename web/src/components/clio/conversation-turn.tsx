@@ -1,4 +1,5 @@
 import { isToolAnchoredQuestion } from '@/lib/inline-question';
+import { cn } from '@/lib/utils';
 import { Fragment, memo, useContext, useMemo } from 'react';
 import type {
   Artifact,
@@ -78,6 +79,8 @@ interface ConversationTurnProps {
   messageAttentionIndex?: MessageAttentionIndex;
   /** Present each started flow as a card; off inside a section already split at its flow. */
   flowCards?: boolean;
+  /** Whether this turn opens the reply (false when preceded by an earlier block/injection). */
+  opensReply?: boolean;
 }
 
 /**
@@ -174,6 +177,7 @@ export const ConversationTurn = memo(function ConversationTurn({
   turnRunning = false,
   turnEnd,
   holdsWaitingCalls = turnLive,
+  opensReply = true,
   iterations: recordedIterations,
   mode,
   onOpenSubagent,
@@ -365,6 +369,7 @@ export const ConversationTurn = memo(function ConversationTurn({
               onInteractionResponse={onInteractionResponse}
               messageAttentionIndex={messageAttentionIndex}
               flowCards={false}
+              opensReply={opensReply && index === 0}
             />
           ),
         )}
@@ -438,8 +443,13 @@ export const ConversationTurn = memo(function ConversationTurn({
   return (
     <div
       // A row run that opens the reply starts 6px down, where reply text starts
-      // (the lane's own first row adds 4px of its 6).
-      className="flex min-w-0 flex-col gap-1 [&>[data-row-run]+[data-row-run]]:-mt-1 [&>[data-slot=transcript-activity-timeline]:first-child]:mt-0.5 [&>[data-slot=transcript-thought-run]:first-child]:mt-1.5"
+      // (the lane's own first row adds 4px of its 6). Following an earlier block
+      // (such as a plugin-change row), MessageContent's gap-1 already provides 4px.
+      className={cn(
+        'flex min-w-0 flex-col gap-1 [&>[data-row-run]+[data-row-run]]:-mt-1',
+        opensReply &&
+          '[&>[data-slot=transcript-activity-timeline]:first-child]:mt-0.5 [&>[data-slot=transcript-thought-run]:first-child]:mt-1.5',
+      )}
       data-slot="transcript-entry-sequence"
     >
       {blocks.map(({ text: iteration, steps: group }, index) => {

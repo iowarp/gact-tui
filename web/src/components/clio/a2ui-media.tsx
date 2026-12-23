@@ -2,10 +2,12 @@ import { isClioReference } from '@clio/core/v3';
 import { ExternalLinkIcon, ImageOffIcon } from 'lucide-react';
 import {
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type CSSProperties,
+  type ReactNode,
   type RefObject,
   type SyntheticEvent,
 } from 'react';
@@ -22,6 +24,12 @@ import { downloadUrl, filenameStemFromTitle } from './surface-export';
 import { SurfaceFullScreenHost, useSurfaceFullScreen } from './surface-full-screen';
 import { SurfaceToolbar, type SurfaceCapabilities } from './surface-toolbar';
 import { themedSvgBytes, useHtmlPreviewTheme } from './html-preview-theme';
+import {
+  VIEWER_CAPTURE_MOUNT,
+  VIEWER_CAPTURE_RELEASE,
+  VIEWER_DEFERRED_ATTRIBUTE,
+  VIEWER_OFFSCREEN_ATTRIBUTE,
+} from './viewer-capture-mount';
 import { t } from '@lingui/core/macro';
 
 export type A2uiMediaKind = 'image' | 'video' | 'audio' | 'file';
@@ -41,9 +49,32 @@ function rememberImageDimensions(url: string, width: number, height: number) {
   }
 }
 
-/** Latches true once the element comes within 400px of the viewport (or immediately when IO is unavailable). */
+function isNearOrCaptureViewport(node: HTMLElement): boolean {
+  if (node.closest('[data-a2ui-viewport="capture"]')) return true;
+  const rect = node.getBoundingClientRect();
+  // A virtualized transcript can translate rows via CSS transform without
+  // triggering IntersectionObserver; check real viewport bounds too.
+  return (
+    (rect.width > 0 || rect.height > 0) &&
+    rect.top < window.innerHeight + 400 &&
+    rect.bottom > -400
+  );
+}
+
+/** Latches true once the element is near the viewport, in a capture portal, or IO is absent. */
 function useNearViewport(ref: RefObject<HTMLDivElement | null>): boolean {
   const [near, setNear] = useState(() => typeof IntersectionObserver === 'undefined');
+
+  // Check initial bounds before passive effects (such as useA2uiVisualViewer)
+  // report readiness, so on-screen media never sends a premature offscreen report.
+  useLayoutEffect(() => {
+    if (near) return;
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === 'undefined' || isNearOrCaptureViewport(node)) {
+      // oxlint-disable-next-line react/set-state-in-effect -- commit initial viewport state before paint/report
+      setNear(true);
+    }
+  }, [near, ref]);
 
   useEffect(() => {
     if (near) return;
@@ -53,17 +84,30 @@ function useNearViewport(ref: RefObject<HTMLDivElement | null>): boolean {
       setNear(true);
       return;
     }
+    if (isNearOrCaptureViewport(node)) {
+      setNear(true);
+      return;
+    }
+    const latch = () => {
+      setNear(true);
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll, true);
+    };
+    const onScroll = () => {
+      if (isNearOrCaptureViewport(node)) latch();
+    };
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setNear(true);
-          observer.disconnect();
-        }
+        if (entries.some((entry) => entry.isIntersecting)) latch();
       },
       { rootMargin: '400px 0px' },
     );
     observer.observe(node);
-    return () => observer.disconnect();
+    window.addEventListener('scroll', onScroll, true);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll, true);
+    };
   }, [near, ref]);
 
   return near;
@@ -228,6 +272,7 @@ function ReferenceImage({
   label,
   objectFit,
   onError,
+  rememberDimensions = true,
   state,
   variant,
 }: {
@@ -236,6 +281,7 @@ function ReferenceImage({
   label: string | undefined;
   objectFit: CSSProperties['objectFit'];
   onError: () => void;
+  rememberDimensions?: boolean;
   state: A2uiReferenceState;
   variant: A2uiMediaProps['variant'];
 }) {
@@ -281,6 +327,7 @@ function ReferenceImage({
   };
 
   const onLoad = (event: SyntheticEvent<HTMLImageElement>) => {
+    if (!rememberDimensions) return;
     const target = event.currentTarget;
     rememberImageDimensions(sourceRef, target.naturalWidth, target.naturalHeight);
   };
@@ -293,7 +340,6 @@ function ReferenceImage({
       }
       decoding="async"
       draggable={false}
-      loading="lazy"
       onDragStart={(event) => event.preventDefault()}
       onError={onError}
       onLoad={onLoad}
@@ -329,81 +375,124 @@ function ReferenceImage({
 }
 
 function ReferenceMedia({ componentId, kind, label, objectFit, url, variant }: A2uiMediaProps) {
-  const placeholderRef = useRef<HTMLDivElement>(null);
-  const nearViewport = useNearViewport(placeholderRef);
-  const state = useA2uiReference(url, { enabled: nearViewport });
+  const frameRef = useRef<HTMLDivElement>(null);
+  const nearViewport = useNearViewport(frameRef);
+  const [captured, setCaptured] = useState(0);
+  useEffect(() => {
+    const element = frameRef.current;
+    if (!element) return;
+    const onMount = () => setCaptured((count) => count + 1);
+    const onRelease = () => setCaptured((count) => Math.max(0, count - 1));
+    element.addEventListener(VIEWER_CAPTURE_MOUNT, onMount);
+    element.addEventListener(VIEWER_CAPTURE_RELEASE, onRelease);
+    return () => {
+      element.removeEventListener(VIEWER_CAPTURE_MOUNT, onMount);
+      element.removeEventListener(VIEWER_CAPTURE_RELEASE, onRelease);
+    };
+  }, []);
+  const active = nearViewport || captured > 0;
+  const offscreen = !nearViewport;
+  const deferred = offscreen && captured === 0;
+  const state = useA2uiReference(url, { enabled: active });
   const [undisplayable, setUndisplayable] = useState<string>();
   const failure =
     state.failure ??
     (undisplayable && undisplayable === state.objectUrl
       ? referenceFailure('undisplayable')
       : undefined);
+
+  let body: ReactNode;
   if (failure?.closedView) {
-    return <ClosedViewCard fallbackName={label} record={failure.closedView} />;
-  }
-  if (failure) return <A2uiMediaNotice failure={failure} kind={kind} />;
-  if (!nearViewport || state.pending || !state.objectUrl) {
+    body = <ClosedViewCard fallbackName={label} record={failure.closedView} />;
+  } else if (failure) {
+    body = <A2uiMediaNotice failure={failure} kind={kind} />;
+  } else if (!active || state.pending || !state.objectUrl) {
     const reservedStyle = knownMediaPlaceholderStyle(kind, variant, url);
-    if (reservedStyle) {
-      return (
-        <div
-          ref={placeholderRef}
-          className="flex items-center justify-center rounded-md border border-border/60 bg-muted/25 px-3 py-2"
-          data-slot="a2ui-media-loading"
-          style={reservedStyle}
-        >
-          {nearViewport ? (
-            <StateView kind="loading" size="row" title={KIND_LOADING[kind]} />
-          ) : (
-            <span className="sr-only">{KIND_LOADING[kind]}</span>
-          )}
-        </div>
-      );
-    }
-    return (
+    const readinessAttrs = active
+      ? { 'aria-busy': true as const, 'data-visual-state': 'loading' }
+      : {};
+    body = reservedStyle ? (
       <div
-        ref={placeholderRef}
+        className="flex items-center justify-center rounded-md border border-border/60 bg-muted/25 px-3 py-2"
+        data-slot="a2ui-media-loading"
+        style={reservedStyle}
+        {...readinessAttrs}
+      >
+        {active ? (
+          <StateView kind="loading" size="row" title={KIND_LOADING[kind]} />
+        ) : (
+          <span className="sr-only">{KIND_LOADING[kind]}</span>
+        )}
+      </div>
+    ) : (
+      <div
         className="w-fit max-w-full rounded-md border border-border/60 bg-muted/20 px-3 py-1.5"
         data-slot="a2ui-media-loading"
+        {...readinessAttrs}
       >
-        {nearViewport ? (
+        {active ? (
           <StateView kind="loading" size="row" title={KIND_LOADING[kind]} />
         ) : (
           <span className="text-xs text-muted-foreground">{KIND_LOADING[kind]}</span>
         )}
       </div>
     );
+  } else {
+    const onError = () => setUndisplayable(state.objectUrl);
+    if (kind === 'image') {
+      body = (
+        <ReferenceImage
+          componentId={componentId}
+          sourceRef={url}
+          label={label}
+          objectFit={objectFit}
+          onError={onError}
+          rememberDimensions={!offscreen}
+          state={state}
+          variant={variant}
+        />
+      );
+    } else if (kind === 'video') {
+      body = (
+        // eslint-disable-next-line jsx-a11y/media-has-caption -- protocol carries no caption track
+        <video
+          aria-label={label}
+          className="w-full rounded-md"
+          controls
+          playsInline
+          preload="metadata"
+          onError={onError}
+          src={state.objectUrl}
+        />
+      );
+    } else {
+      body = (
+        <audio
+          aria-label={label}
+          className="w-full"
+          controls
+          onError={onError}
+          src={state.objectUrl}
+        />
+      );
+    }
   }
-  const onError = () => setUndisplayable(state.objectUrl);
-  if (kind === 'image') {
-    return (
-      <ReferenceImage
-        componentId={componentId}
-        sourceRef={url}
-        label={label}
-        objectFit={objectFit}
-        onError={onError}
-        state={state}
-        variant={variant}
-      />
-    );
-  }
-  if (kind === 'video') {
-    return (
-      // eslint-disable-next-line jsx-a11y/media-has-caption -- protocol carries no caption track
-      <video
-        aria-label={label}
-        className="w-full rounded-md"
-        controls
-        playsInline
-        preload="metadata"
-        onError={onError}
-        src={state.objectUrl}
-      />
-    );
-  }
+
+  // Keep a persistent outer frame matching ViewerFileGate: while off screen,
+  // data-viewer-offscreen stays on the frame even during capture-only mounts so
+  // the capture does not invalidate its own view_revision.
   return (
-    <audio aria-label={label} className="w-full" controls onError={onError} src={state.objectUrl} />
+    <div
+      className="min-w-0"
+      data-slot="a2ui-media-gate"
+      ref={frameRef}
+      {...{
+        [VIEWER_DEFERRED_ATTRIBUTE]: deferred ? '' : undefined,
+        [VIEWER_OFFSCREEN_ATTRIBUTE]: offscreen ? '' : undefined,
+      }}
+    >
+      {body}
+    </div>
   );
 }
 

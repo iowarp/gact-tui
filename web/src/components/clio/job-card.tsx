@@ -864,7 +864,7 @@ function JobOutputFileDialog({
         if (!open) onClose();
       }}
     >
-      <DialogContent className="flex h-[min(42rem,calc(100dvh-2rem))] min-w-0 flex-col overflow-clip sm:max-w-3xl">
+      <DialogContent className="flex h-[min(42rem,calc(100dvh-var(--app-banner-offset,0px)-2rem))] min-w-0 flex-col overflow-clip sm:max-w-3xl">
         <DialogHeader className="shrink-0">
           <DialogTitle>{streamName}</DialogTitle>
           <DialogDescription>

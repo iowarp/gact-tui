@@ -38,6 +38,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ExtensionRow, MetaLine, SlotButton, TrustBanner } from './extension-parts';
 import { FileViewerShell } from './file-viewer-shell';
+import { PrivatePluginReleaseSection } from './marketplace-submit-dialog';
 import { PluginSourceEditor } from './plugin-source-editor';
 import { PluginToolSettings } from './plugin-tool-settings';
 import { DetailPane } from './primitives/detail-pane';
@@ -365,15 +366,20 @@ export function PluginDetailPane({
               value={current}
             />
             {current === 'capabilities' ? (
-              <Capabilities
-                catalog={catalog.data?.plugins ?? []}
-                files={files}
-                onMember={open}
-                onSkill={openSkill}
-                plugin={plugin}
-                servers={servers.data ?? []}
-                skillView={Boolean(selected.skill)}
-              />
+              <>
+                <Capabilities
+                  catalog={catalog.data?.plugins ?? []}
+                  files={files}
+                  onMember={open}
+                  onSkill={openSkill}
+                  plugin={plugin}
+                  servers={servers.data ?? []}
+                  skillView={Boolean(selected.skill)}
+                />
+                {plugin.marketplace === 'private-local' && !selected.skill ? (
+                  <PrivatePluginReleaseSection pluginId={plugin.id} />
+                ) : null}
+              </>
             ) : null}
             {current === 'tools' ? (
               <div className="mt-3">
@@ -676,7 +682,7 @@ export function PluginExplorer(props: Omit<PluginDetailPaneProps, 'className'>) 
       open
     >
       <DialogContent
-        className="flex h-[min(48rem,calc(100dvh-2rem))] min-w-0 flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl"
+        className="flex h-[min(48rem,calc(100dvh-var(--app-banner-offset,0px)-2rem))] min-w-0 flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl"
         showCloseButton={false}
       >
         <DialogTitle className="sr-only">{t`Plugin details`}</DialogTitle>

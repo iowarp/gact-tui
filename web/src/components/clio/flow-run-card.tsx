@@ -1,15 +1,8 @@
 import { useNearViewport } from '@/hooks/use-near-viewport';
-import { Maximize2Icon, PanelRightOpenIcon, WorkflowIcon } from 'lucide-react';
-import { useCallback, useContext, useEffect, useState, useRef } from 'react';
-import {
-  Artifact,
-  ArtifactAction,
-  ArtifactActions,
-  ArtifactContent,
-  ArtifactDescription,
-  ArtifactHeader,
-  ArtifactTitle,
-} from '@/components/ai-elements/artifact';
+import { PanelRightOpenIcon } from 'lucide-react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Artifact } from '@/components/ai-elements/artifact';
+import { Button } from '@/components/ui/button';
 import {
   useFlowQuestions,
   useFlowRun,
@@ -21,30 +14,36 @@ import {
   useFlowPresentation,
   useSessionAgentRef,
 } from '@/hooks/use-flow-presentation';
-import { Button } from '@/components/ui/button';
+import { FlowDetailBand } from './flow-detail-band';
+import { FlowPayloadSection } from './flow-payload-section';
 import { FlowEdits } from './flow-run-edit-list';
-import { FlowScript, FlowStall, FlowVerdictView } from './flow-run-parts';
 import {
+  flowRowCount,
+  flowRunInput,
   flowRunStatus,
   flowTaskHistoryUnavailable,
   settledTaskStatus,
-  stepTally,
-  flowRowCount,
 } from './flow-run-presentation';
 import { FlowUsageSummary } from './flow-run-usage';
-import { FlowRunDetails, FlowRunFullScreen } from './flow-run-view';
+import { FlowModeSwitch, FlowRunDetails, FlowRunFullScreen, type FlowViewMode } from './flow-run-view';
+import { FlowTimeline } from './flow-timeline';
+import { flowPresentationPicks } from './flow-presentation-picks';
 import { FlowTrack } from './flow-track';
 import { flowRunTitle, type FlowToolDescriptor } from './flow-tool-presentation';
+import { IconButton } from './primitives/icon-button';
 import { PresentationNavigation } from './presentation-navigation';
 import { ClioStatus } from './status';
 import type { SubagentOpenTarget } from './subagent-card';
-import { ph, plural, t } from '@lingui/core/macro';
+import { plural, t } from '@lingui/core/macro';
 
 /**
- * The flow an agent started, as a card in the conversation where it started
- * it: the railroad, coloured by state, whose nodes open their details; the
- * result; and the workflow or request the agent wrote. It follows the run live, opens it in
- * the side panel, and shows it full screen.
+ * The flow an agent started, rendered inline in the conversation:
+ * - Header: status pill, flow title, step summary (no middle dots), duration;
+ *   right side: `Flow map | Timeline` switch and icon-only `Open in panel`.
+ * - Flow `Input` (`<FlowPayloadSection>`).
+ * - Middle visualization (`<FlowTrack>` railroad / auto-vertical stage track, or `<FlowTimeline>`).
+ * - Bottom neutral `<FlowDetailBand>`: `Flow result` by default, swapping in place
+ *   to `<FlowStepInlineBand>` when a step is selected.
  */
 export function FlowRunCard({
   flow,
@@ -53,7 +52,7 @@ export function FlowRunCard({
 }: {
   flow: FlowToolDescriptor & { handle: string };
   sessionId: string;
-  /** Omit the inline synthesis block when the assistant reply right below already presents it. */
+  /** Retained for caller compatibility; Flow result always lives inside the card's bottom band. */
   suppressSynthesis?: boolean;
 }) {
   return (
@@ -61,21 +60,14 @@ export function FlowRunCard({
   );
 }
 
-/** How a card that follows a restart links back to the run that was stopped. */
 interface RestartLink {
-  /** Show the stopped run in place of the restart that continues it. */
   onShowStopped: () => void;
 }
 
-/**
- * One run's card. A stopped run that was restarted shows the run that continues it,
- * live, with a way back to the stopped one; that one offers the way forward again.
- */
 function FlowRunCardBody({
   flow,
   sessionId,
   restartOf,
-  suppressSynthesis = false,
 }: {
   flow: FlowToolDescriptor & { handle: string };
   sessionId: string;
@@ -83,6 +75,11 @@ function FlowRunCardBody({
   suppressSynthesis?: boolean;
 }) {
   const [showStopped, setShowStopped] = useState(false);
+  const [viewMode, setViewMode] = useState<FlowViewMode>('map');
+  const [selectedKey, setSelectedKey] = useState<string>();
+  const [openInPanelKey, setOpenInPanelKey] = useState<string>();
+  const [fullScreen, setFullScreen] = useState(false);
+
   const viewport = useRef<HTMLDivElement>(null);
   const near = useNearViewport(viewport);
   const navigation = useContext(PresentationNavigation);
@@ -95,37 +92,30 @@ function FlowRunCardBody({
     (handle: string, how: SubagentOpenTarget = 'canvas') => open.mutate({ handle, target: how }),
     [open],
   );
+
   const agentRef = useSessionAgentRef(sessionId);
   const presentation = useFlowPresentation(run.data, agentRef, flow.args, sessionId, near);
-  const [fullScreen, setFullScreen] = useState(false);
   const title = flowRunTitle(flow.flow, Boolean(restartOf));
   const data = run.data;
   const questions = useFlowQuestions(sessionId, data, near || fullScreen);
-  // No checkpoint: a flow that ended before writing one reads from its task, not as unstarted.
   const task = useFlowTaskRecord(flow.handle, near && data === null);
   const ended = data === null && task.data ? settledTaskStatus(task.data) : undefined;
-  // A card shown before the run wrote its first checkpoint keeps asking for it while the
-  // task runs; once it exists, the run's own polling takes over.
   const awaitingCheckpoint = data === null && Boolean(task.data) && !ended;
   const refetchRun = run.refetch;
   useEffect(() => {
     if (awaitingCheckpoint) void refetchRun();
   }, [awaitingCheckpoint, task.dataUpdatedAt, refetchRun]);
-  const { steps, members, verdict, closing, runElapsed } = presentation;
-  const rows = data?.view || data?.execution?.length ? steps : members;
+
+  const { steps, members, runElapsed } = presentation;
+  const stepwise = Boolean(data?.view || data?.execution?.length);
+  const rows = stepwise ? steps : members;
   const status = data ? flowRunStatus(data, rows) : ended;
   const historyUnavailable = data ? flowTaskHistoryUnavailable(data, rows.length) : false;
-  const stepwise = Boolean(data?.view || data?.execution?.length);
-  const summary = data
-    ? [
-        historyUnavailable
-          ? t`Task history not recorded`
-          : flowRowCount(rows.length, stepwise, data.flow),
-        historyUnavailable ? '' : stepTally(rows.map((row) => row.status)),
-        rowDuration(runElapsed),
-      ]
-        .filter(Boolean)
-        .join(', ')
+
+  const stepSummary = data
+    ? historyUnavailable
+      ? t`Task history not recorded`
+      : flowRowCount(rows.length, stepwise, data.flow)
     : run.isPending
       ? t`Loading the run…`
       : run.error
@@ -133,15 +123,44 @@ function FlowRunCardBody({
         : ended
           ? task.data?.error_reason || t`Ended before its run was recorded`
           : t`Not started yet`;
+
+  const duration = data ? rowDuration(runElapsed) : undefined;
+  const inputPayload = useMemo(
+    () => (data ? flowRunInput(data, flow.args) : undefined),
+    [data, flow.args],
+  );
+  const picks = useMemo(
+    () => (data ? flowPresentationPicks(data.flow, presentation) : new Map()),
+    [data, presentation],
+  );
+  const selectedPick = selectedKey ? picks.get(selectedKey)?.pick : undefined;
+
+  const handleSelectStep = useCallback((key: string) => {
+    setSelectedKey((prev) => (prev === key ? undefined : key));
+  }, []);
+
+  const handleClearSelection = useCallback(() => {
+    setSelectedKey(undefined);
+  }, []);
+
+  const handleOpenStepTranscript = useCallback(
+    (targetHandle: string) => {
+      // Mark the step as open in the side panel and restore Flow result in the card.
+      if (selectedKey) setOpenInPanelKey(selectedKey);
+      setSelectedKey(undefined);
+      openHandle(targetHandle, 'canvas');
+    },
+    [openHandle, selectedKey],
+  );
+
   const openPanel = navigation?.onOpenFlow
     ? () => navigation.onOpenFlow?.(flow.handle, title)
     : undefined;
+
   const successor = data?.restarted_as;
-  // The wrapper keeps this card's viewport observed while it shows the restart, so
-  // switching back draws the stopped run's track at once.
-  if (successor && !showStopped)
+  if (successor && !showStopped) {
     return (
-      <div ref={viewport} className="min-w-0">
+      <div className="min-w-0" ref={viewport}>
         <FlowRunCardBody
           flow={{ ...flow, handle: successor }}
           restartOf={{ onShowStopped: () => setShowStopped(true) }}
@@ -149,6 +168,8 @@ function FlowRunCardBody({
         />
       </div>
     );
+  }
+
   const restartNote = restartOf ? (
     <RestartNotice
       action={t`Show the stopped run`}
@@ -162,96 +183,131 @@ function FlowRunCardBody({
       onAction={() => setShowStopped(false)}
     />
   ) : null;
+
   return (
-    <div ref={viewport} className="min-w-0">
-      <Artifact className="w-full min-w-0 shadow-none" data-slot="flow-run-card">
-        <ArtifactHeader className="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1 px-3 py-2 sm:flex">
-          <span className="grid size-8 shrink-0 place-items-center rounded-md bg-muted/60 text-primary">
-            <WorkflowIcon aria-hidden="true" className="size-4" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <ArtifactTitle className="truncate">{title}</ArtifactTitle>
-            <ArtifactDescription className="line-clamp-2 text-xs">{summary}</ArtifactDescription>
-          </div>
-          {status ? (
-            <ClioStatus
-              className="col-start-2 row-start-2 shrink-0 justify-self-start"
-              label={status.label}
-              value={status.value}
-            />
-          ) : null}
-          <ArtifactActions className="col-start-3 row-span-2 row-start-1 shrink-0 gap-1">
-            {data && (openPanel || true) ? (
-              <Button
-                className="h-7 cursor-pointer gap-1.5 px-2.5 text-xs"
-                onClick={openPanel ?? (() => setFullScreen(true))}
-                size="xs"
-                variant="outline"
-              >
-                <PanelRightOpenIcon aria-hidden="true" className="size-3.5" />
-                {t`Explore flow`}
-              </Button>
-            ) : null}
-            {data ? (
-              <ArtifactAction
-                icon={Maximize2Icon}
-                label={t`Show the ${ph({ flow: flow.label.toLowerCase() })} run full screen`}
-                onClick={() => setFullScreen(true)}
-                tooltip={t`Full screen`}
+    <div className="min-w-0" ref={viewport}>
+      <Artifact
+        className="w-full min-w-0 overflow-hidden shadow-none"
+        data-slot="flow-run-card"
+      >
+        <header className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 border-b border-border/70 bg-card/50 px-3.5 py-2.5">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
+            {status ? (
+              <ClioStatus
+                className="shrink-0 px-1.5 py-0 text-caption"
+                label={status.label}
+                value={status.value}
               />
             ) : null}
-          </ArtifactActions>
-        </ArtifactHeader>
+            <span className="min-w-0 truncate text-sm font-semibold text-foreground">{title}</span>
+            {stepSummary ? (
+              <span className="min-w-0 text-xs text-muted-foreground">{stepSummary}</span>
+            ) : null}
+            {duration ? (
+              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                {duration}
+              </span>
+            ) : null}
+          </div>
+
+          {data ? (
+            <div className="ml-auto flex shrink-0 items-center gap-1.5">
+              <FlowModeSwitch onChange={setViewMode} value={viewMode} />
+              <IconButton
+                icon={<PanelRightOpenIcon />}
+                label={t`Open in panel`}
+                onClick={openPanel ?? (() => setFullScreen(true))}
+                size="sm"
+              />
+            </div>
+          ) : null}
+        </header>
+
         {data ? (
-          <ArtifactContent className="grid min-w-0 gap-2 p-3">
-            {restartNote}
-            <FlowTrack
-              active={near || fullScreen}
-              flow={data.flow}
-              fontSize={12}
-              onOpenHandle={openHandle}
+          <>
+            <div className="grid min-w-0 gap-3 px-3.5 py-3">
+              {restartNote}
+
+              {inputPayload !== undefined ? (
+                <FlowPayloadSection
+                  dialogTitle={t`${title}: Input`}
+                  label={t`Input`}
+                  previewLines={3}
+                  raw={inputPayload}
+                />
+              ) : null}
+
+              {viewMode === 'map' ? (
+                <FlowTrack
+                  active={near || fullScreen}
+                  flow={data.flow}
+                  fontSize={12}
+                  historyUnavailable={historyUnavailable}
+                  onClearSelection={handleClearSelection}
+                  onOpenHandle={handleOpenStepTranscript}
+                  onSelect={handleSelectStep}
+                  openInPanel={openInPanelKey}
+                  presentation={presentation}
+                  questions={questions}
+                  renderInlineDetails={false}
+                  selected={selectedKey}
+                  sessionId={sessionId}
+                  usage={data.usage}
+                />
+              ) : (
+                <FlowTimeline
+                  onSelect={handleSelectStep}
+                  openInPanel={openInPanelKey}
+                  presentation={presentation}
+                  selected={selectedKey}
+                />
+              )}
+
+              {data.view?.awaiting_approval.length ? (
+                <p
+                  className="rounded-md border border-warning/40 bg-warning/5 px-2.5 py-1.5 text-xs"
+                  role="status"
+                >
+                  {plural(data.view.awaiting_approval.length, {
+                    one: 'A proposed step is waiting for your approval.',
+                    other: '# proposed steps are waiting for your approval.',
+                  })}
+                </p>
+              ) : null}
+
+              <FlowEdits
+                onOpenHandle={openHandle}
+                questions={questions}
+                run={data}
+                steps={steps}
+              />
+
+              <FlowUsageSummary usage={data.usage} />
+
+              {open.error ? (
+                <p className="text-xs text-destructive" role="alert">
+                  {open.error.message}
+                </p>
+              ) : null}
+            </div>
+
+            <FlowDetailBand
+              flowTitle={title}
+              onClearSelection={handleClearSelection}
+              onOpenHandle={handleOpenStepTranscript}
               presentation={presentation}
               questions={questions}
+              run={data}
+              selectedPick={selectedPick}
               sessionId={sessionId}
-              usage={data.usage}
-              historyUnavailable={historyUnavailable}
             />
-            <FlowUsageSummary usage={data.usage} />
-            {data.outcome ? (
-              <FlowStall
-                cancelled={data.status === 'cancelled'}
-                details
-                onOpenHandle={openHandle}
-                outcome={data.outcome}
-              />
-            ) : null}
-            {data.view?.awaiting_approval.length ? (
-              <p
-                className="rounded-md border border-warning/40 bg-warning/5 px-2 py-1.5 text-xs"
-                role="status"
-              >
-                {plural(data.view.awaiting_approval.length, {
-                  one: 'A proposed step is waiting for your approval.',
-                  other: '# proposed steps are waiting for your approval.',
-                })}
-              </p>
-            ) : null}
-            <FlowEdits onOpenHandle={openHandle} questions={questions} run={data} steps={steps} />
-            {closing && data.status === 'completed' && (!suppressSynthesis || data.flow === 'arena') ? (
-              <FlowVerdictView clamp flow={data.flow} verdict={verdict} />
-            ) : null}
-            <FlowScript args={flow.args} run={data} steps={steps} />
-            {open.error ? (
-              <p className="text-xs text-destructive" role="alert">
-                {open.error.message}
-              </p>
-            ) : null}
-          </ArtifactContent>
+          </>
         ) : run.error ? (
-          <ArtifactContent className="p-3 text-xs text-destructive" role="alert">
+          <div className="p-3.5 text-xs text-destructive" role="alert">
             {run.error.message}
-          </ArtifactContent>
+          </div>
         ) : null}
+
         {data ? (
           <FlowRunFullScreen
             onOpenChange={setFullScreen}
@@ -262,7 +318,6 @@ function FlowRunCardBody({
             <FlowRunDetails
               args={flow.args}
               handle={flow.handle}
-              initialView="communication"
               label={title}
               layout="wide"
               onOpenHandle={(target, how) => {
@@ -282,7 +337,6 @@ function FlowRunCardBody({
   );
 }
 
-/** One line linking a restarted run and the run it continues, with the way to the other. */
 function RestartNotice({
   message,
   action,
@@ -294,7 +348,7 @@ function RestartNotice({
 }) {
   return (
     <div
-      className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-md border bg-muted/40 px-2 py-1.5 text-xs"
+      className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-md border bg-muted/40 px-2.5 py-1.5 text-xs"
       role="status"
     >
       <span className="min-w-[min(100%,14rem)] flex-1">{message}</span>

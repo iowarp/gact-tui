@@ -1,6 +1,6 @@
 import type { FlowRun, SubagentRun } from '@clio/core/v3';
-import { Maximize2Icon, MessagesSquareIcon, Minimize2Icon, NetworkIcon, WorkflowIcon } from 'lucide-react';
-import { lazy, Suspense, useCallback, useState, type ReactNode } from 'react';
+import { Maximize2Icon, MessagesSquareIcon, Minimize2Icon, WorkflowIcon } from 'lucide-react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import {
@@ -19,47 +19,81 @@ import {
 import { formatDuration } from '@/lib/format';
 import { RetryIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
-import { ContentMarkdown } from './content-markdown';
+import { FlowDetailBand } from './flow-detail-band';
+import { FlowPayloadSection } from './flow-payload-section';
 import type { FlowQuestion } from './flow-run-edits';
 import { FlowEdits } from './flow-run-edit-list';
+import { FlowApprovals, FlowScript, WorkflowBounds } from './flow-run-parts';
 import {
-  FlowApprovals,
-  FlowScript,
-  FlowStall,
-  FlowVerdictView,
-  WorkflowBounds,
-} from './flow-run-parts';
-import {
+  flowRowCount,
+  flowRunInput,
   flowRunStatus,
   flowTaskHistoryUnavailable,
   settledTaskStatus,
-  stepTally,
-  flowRowCount,
 } from './flow-run-presentation';
-import { flowLabel, flowRunTitle } from './flow-tool-presentation';
-import { FlowTrack } from './flow-track';
 import { FlowUsageSummary } from './flow-run-usage';
+import { FlowTimeline } from './flow-timeline';
+import { flowPresentationPicks } from './flow-presentation-picks';
+import { FlowTrack } from './flow-track';
+import { flowRunTitle } from './flow-tool-presentation';
 import { FrameBar, FrameCrumbs, type FrameCrumb } from './primitives/frame-bar';
 import { IconButton } from './primitives/icon-button';
 import { StateView } from './primitives/state-view';
 import { ClioStatus } from './status';
 import type { SubagentOpenTarget } from './subagent-card';
-import { t, ph } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 
-const FlowCommunicationView = lazy(() =>
-  import('./flow-communication-graph').then((module) => ({
-    default: module.FlowCommunicationView,
-  })),
-);
+export type FlowViewMode = 'map' | 'timeline';
+
+/** Segmented `Flow map | Timeline` switch shared between the inline card and side panel. */
+export function FlowModeSwitch({
+  value,
+  onChange,
+}: {
+  value: FlowViewMode;
+  onChange: (next: FlowViewMode) => void;
+}) {
+  return (
+    <div
+      aria-label={t`Flow visualization`}
+      className="inline-flex items-center rounded-md border border-border bg-muted/50 p-0.5"
+      data-slot="flow-mode-switch"
+      role="group"
+    >
+      <button
+        aria-pressed={value === 'map'}
+        className={cn(
+          'cursor-pointer rounded-sm px-2 py-0.5 text-xs font-medium transition-colors',
+          value === 'map'
+            ? 'bg-background text-foreground shadow-2xs'
+            : 'text-muted-foreground hover:text-foreground',
+        )}
+        onClick={() => onChange('map')}
+        type="button"
+      >
+        {t`Flow map`}
+      </button>
+      <button
+        aria-pressed={value === 'timeline'}
+        className={cn(
+          'cursor-pointer rounded-sm px-2 py-0.5 text-xs font-medium transition-colors',
+          value === 'timeline'
+            ? 'bg-background text-foreground shadow-2xs'
+            : 'text-muted-foreground hover:text-foreground',
+        )}
+        onClick={() => onChange('timeline')}
+        type="button"
+      >
+        {t`Timeline`}
+      </button>
+    </div>
+  );
+}
 
 /**
- * A flow run drawn from the task layer: the live workflow, council or arena as a
- * Pele railroad coloured by state, whose nodes open their instructions or
- * answers, and any typed stall. Each task handle opens its conversation; Full
- * screen shows the same run large, for following (or recording) it as it
- * changes. Given `crumbs`, it brings its own frame bar (where it ran, its state,
- * elapsed time and counts, Full screen and See conversation) and the body
- * drops the matching header.
+ * Panel and full-screen view of a flow run using the same Option B layout as
+ * `FlowRunCard`: Flow Input, `Flow map | Timeline` (with automatic vertical
+ * stage track at `<= 640px`), and `<FlowDetailBand>`.
  */
 export function FlowRunView({
   sessionId,
@@ -88,6 +122,7 @@ export function FlowRunView({
   const questions = useFlowQuestions(sessionId, run.data);
   const task = useFlowTaskRecord(handle, run.data === null);
   const ended = run.data === null && task.data ? settledTaskStatus(task.data) : undefined;
+
   const framed = (body: ReactNode, what?: ReactNode, actions?: ReactNode) =>
     crumbs ? (
       <div className="flex h-full min-h-0 flex-col bg-background">
@@ -102,6 +137,7 @@ export function FlowRunView({
     ) : (
       body
     );
+
   const stateSize = crumbs ? 'viewer' : 'panel';
   if (run.isPending) {
     return framed(
@@ -156,7 +192,9 @@ export function FlowRunView({
       />,
     );
   }
+
   const data = run.data;
+  const facts = flowRunFacts(data, presentation);
   const details = (layout: 'panel' | 'wide') => (
     <FlowRunDetails
       args={args}
@@ -171,12 +209,12 @@ export function FlowRunView({
       }}
       openError={open.error?.message}
       presentation={presentation}
-      sessionId={sessionId}
       questions={questions}
       run={data}
+      sessionId={sessionId}
     />
   );
-  const facts = flowRunFacts(data, presentation);
+
   return (
     <>
       {crumbs ? (
@@ -188,14 +226,16 @@ export function FlowRunView({
             <span className="tabular-nums" data-frame-position="">
               {facts.state}
             </span>
-            {[facts.count, facts.tally, facts.depth].filter(Boolean).map((fact) => (
-              <span className="tabular-nums" key={fact}>
-                {fact}
-              </span>
-            ))}
+            {facts.summary ? <span className="tabular-nums">{facts.summary}</span> : null}
             <FlowUsageSummary inline usage={data.usage} />
           </>,
           <>
+            <IconButton
+              icon={<Maximize2Icon />}
+              label={t`Full screen`}
+              onClick={() => setFullScreen(true)}
+              size="sm"
+            />
             <IconButton
               icon={<MessagesSquareIcon />}
               label={t`See conversation`}
@@ -219,7 +259,7 @@ export function FlowRunView({
   );
 }
 
-/** The whole viewport for one run, closed with Exit full screen or Escape. */
+/** Full-viewport dialog for one run, closed with Exit full screen or Escape. */
 export function FlowRunFullScreen({
   open,
   onOpenChange,
@@ -238,7 +278,7 @@ export function FlowRunFullScreen({
     <Dialog onOpenChange={onOpenChange} open={open}>
       <DialogContent
         aria-describedby={undefined}
-        className="grid h-dvh w-screen max-w-none grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden rounded-none p-0 sm:max-w-none"
+        className="inset-x-0 top-[var(--app-banner-offset,0px)] bottom-0 grid h-[calc(100dvh-var(--app-banner-offset,0px))] max-h-none w-screen max-w-none translate-x-0 grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden rounded-none p-0 sm:max-w-none"
         showCloseButton={false}
       >
         <div className="flex min-w-0 items-center gap-3 border-b px-4 py-2">
@@ -255,98 +295,26 @@ export function FlowRunFullScreen({
   );
 }
 
-const TABLE_DELIMITER_RE = /^\|?(?:\s*:?-{3,}:?\s*\|)+\s*:?-{3,}:?\s*\|?$/u;
-
-function isTableStart(lines: readonly string[], index: number): boolean {
-  const line = lines[index]?.trim() ?? '';
-  if (!line) return false;
-  if (line.startsWith('|')) return true;
-  const next = lines[index + 1]?.trim() ?? '';
-  return line.includes('|') && TABLE_DELIMITER_RE.test(next);
-}
-
-/**
- * Leading prose of a synthesis for the compact Outcome preview. Stops before
- * any table or code block so non-prose blocks are never cropped mid-frame;
- * returns undefined when the synthesis opens with a non-prose block so the
- * Outcome box shows the member tally and "Full synthesis" cleanly.
- */
-function openingProseMarkdown(raw: string | undefined): string | undefined {
-  if (!raw?.trim()) return undefined;
-  const lines = raw.split(/\r?\n/u);
-  const kept: string[] = [];
-  let hasProse = false;
-  for (let i = 0; i < lines.length; i += 1) {
-    const rawLine = lines[i] ?? '';
-    const trimmed = rawLine.trim();
-    if (!trimmed) {
-      if (kept.length > 0) kept.push('');
-      continue;
-    }
-    if (
-      isTableStart(lines, i) ||
-      /^(?:`{3,}|~{3,})/u.test(trimmed) ||
-      /^(?: {4}|\t)/u.test(rawLine) ||
-      /^<(?:table|pre|div|details|svg)\b/iu.test(trimmed)
-    ) {
-      break;
-    }
-    if (/^(?:[-*_]\s*){3,}$/u.test(trimmed)) {
-      if (hasProse) break;
-      continue;
-    }
-    kept.push(rawLine);
-    if (!/^#{1,6}\s/u.test(trimmed)) {
-      hasProse = true;
-    }
-  }
-  if (!hasProse) return undefined;
-  while (kept.length > 0) {
-    const last = kept[kept.length - 1]?.trim() ?? '';
-    if (!last || /^#{1,6}\s/u.test(last)) {
-      kept.pop();
-    } else {
-      break;
-    }
-  }
-  const result = kept.join('\n').trim();
-  return result || undefined;
-}
-
-/**
- * What a run is in words: its state with how long it has run ("running 2m 5s"),
- * then its kind, size, tally and nesting. The frame bar and the panel header
- * read the same facts.
- */
 function flowRunFacts(run: FlowRun, presentation: FlowPresentation) {
   const { steps, members, runElapsed } = presentation;
   const stepwise = Boolean(run.view || run.execution?.length);
-  const status = flowRunStatus(run, stepwise ? steps : members);
-  const historyUnavailable = flowTaskHistoryUnavailable(
-    run,
-    stepwise ? steps.length : members.length,
-  );
-  const tally = historyUnavailable
-    ? ''
-    : stepTally((stepwise ? steps : members).map((row) => row.status));
-  const count = historyUnavailable
+  const rows = stepwise ? steps : members;
+  const status = flowRunStatus(run, rows);
+  const historyUnavailable = flowTaskHistoryUnavailable(run, rows.length);
+  const summary = historyUnavailable
     ? t`Task history not recorded`
-    : stepwise
-      ? flowRowCount(steps.length, true, run.flow)
-      : flowRowCount(members.length, false, run.flow);
+    : flowRowCount(rows.length, stepwise, run.flow);
   const elapsed = runElapsed === undefined ? '' : formatDuration(runElapsed, 'short');
   return {
     status,
     historyUnavailable,
     state: [status.label.toLowerCase(), elapsed].filter(Boolean).join(' '),
-    kind: flowLabel(run.flow),
-    count,
-    tally,
+    summary,
     depth: run.depth > 1 ? t`nested ${ph({ depth: run.depth })} flows deep` : '',
   };
 }
 
-/** The run's header, outcome, track, script and result, shared by the panel and full screen. */
+/** Shared panel & full-screen run view matching the Option B design. */
 export function FlowRunDetails({
   run,
   handle,
@@ -354,7 +322,6 @@ export function FlowRunDetails({
   args,
   presentation,
   layout,
-  initialView = 'communication',
   framed = false,
   onOpenHandle,
   onFullScreen,
@@ -363,13 +330,10 @@ export function FlowRunDetails({
   sessionId,
 }: {
   run: FlowRun;
-  /** The conversation that started the run: a selected step's input is read from it. */
   sessionId?: string;
-  /** A frame bar above already names the run, its facts, Full screen and its conversation. */
   framed?: boolean;
-  /** Which visualization opens first: the step track or the communication graph. */
-  initialView?: 'steps' | 'communication';
-  /** The approval questions the run asked, with the answers. */
+  /** Retained for caller compatibility. */
+  initialView?: 'steps' | 'communication' | FlowViewMode;
   questions?: readonly FlowQuestion[];
   handle: string;
   label?: string;
@@ -382,218 +346,100 @@ export function FlowRunDetails({
 }) {
   const facts = flowRunFacts(run, presentation);
   const { status, historyUnavailable } = facts;
-  const { steps, verdict, closing, runElapsed } = presentation;
+  const { steps, runElapsed } = presentation;
   const workflow = run.view;
   const wide = layout === 'wide';
-  const [viewMode, setViewMode] = useState<'steps' | 'communication'>(
-    workflow ? initialView : 'communication',
+  const title = label || flowRunTitle(run.flow);
+
+  const [viewMode, setViewMode] = useState<FlowViewMode>('map');
+  const [selectedKey, setSelectedKey] = useState<string>();
+  const [openInPanelKey, setOpenInPanelKey] = useState<string>();
+
+  const inputPayload = useMemo(() => flowRunInput(run, args), [run, args]);
+  const picks = useMemo(() => flowPresentationPicks(run.flow, presentation), [run.flow, presentation]);
+  const selectedPick = selectedKey ? picks.get(selectedKey)?.pick : undefined;
+
+  const handleSelectStep = useCallback((key: string) => {
+    setSelectedKey((prev) => (prev === key ? undefined : key));
+  }, []);
+
+  const handleClearSelection = useCallback(() => {
+    setSelectedKey(undefined);
+  }, []);
+
+  const handleOpenStepTranscript = useCallback(
+    (targetHandle: string) => {
+      if (selectedKey) setOpenInPanelKey(selectedKey);
+      setSelectedKey(undefined);
+      onOpenHandle(targetHandle, 'canvas');
+    },
+    [onOpenHandle, selectedKey],
   );
-  const header =
-    framed && !workflow && !openError ? null : (
-      <header className="grid min-w-0 gap-1">
-        {/* Full screen names the run and its state in its own title bar. */}
-        {wide || framed ? null : (
-          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-            <h2 className="flex min-w-0 items-center gap-2 text-base font-semibold tracking-tight">
-              <WorkflowIcon aria-hidden="true" className="size-4 shrink-0 text-primary" />
-              <span className="truncate">{label || flowRunTitle(run.flow)}</span>
-            </h2>
-            <ClioStatus label={status.label} value={status.value} />
-          </div>
-        )}
-        {framed ? null : (
-          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-            <p className="min-w-0 text-xs text-muted-foreground">
-              {[facts.kind, facts.count, facts.tally, rowDuration(runElapsed), facts.depth]
-                .filter(Boolean)
-                .join(', ')}
-            </p>
-            <FlowUsageSummary inline usage={run.usage} />
-            <div className="ml-auto flex items-center gap-1">
-              {onFullScreen ? (
-                <Button onClick={onFullScreen} size="xs" variant="ghost">
-                  <Maximize2Icon aria-hidden="true" /> {t`Full screen`}
-                </Button>
-              ) : null}
-              <Button onClick={() => onOpenHandle(handle)} size="xs" variant="ghost">
-                {t`See conversation`}
-              </Button>
-            </div>
-          </div>
-        )}
-        {workflow ? <WorkflowBounds view={workflow} /> : null}
-        {openError ? (
-          <p className="text-sm text-destructive" role="alert">
-            {openError}
-          </p>
-        ) : null}
-      </header>
-    );
-  // Councils/arenas keep their compact railroad on the inline card and use the
-  // unified Explorer here; only scripted workflows keep the separate Steps DAG tab.
-  const viewSwitcher = workflow ? (
-    <div
-      aria-label={t`Flow visualization`}
-      className="flex items-center gap-1"
-      role="group"
-      data-slot="flow-view-switcher"
-    >
-      <Button
-        aria-pressed={viewMode === 'communication'}
-        className="cursor-pointer"
-        onClick={() => setViewMode('communication')}
-        size="xs"
-        variant={viewMode === 'communication' ? 'secondary' : 'ghost'}
-      >
-        <NetworkIcon aria-hidden="true" className="size-3.5" />
-        {t`Explorer`}
-      </Button>
-      <Button
-        aria-pressed={viewMode === 'steps'}
-        className="cursor-pointer"
-        onClick={() => setViewMode('steps')}
-        size="xs"
-        variant={viewMode === 'steps' ? 'secondary' : 'ghost'}
-      >
-        <WorkflowIcon aria-hidden="true" className="size-3.5" />
-        {t`Steps`}
-      </Button>
-    </div>
-  ) : null;
-  const topOutcomeVerdict =
-    !workflow && closing && run.status === 'completed'
-      ? verdict.verdict?.trim() || undefined
-      : undefined;
-  const topOutcomeMarkdown =
-    !workflow && closing && run.status === 'completed' && !topOutcomeVerdict
-      ? openingProseMarkdown(
-          run.flow === 'arena'
-            ? verdict.rationale?.trim() || verdict.answer?.trim()
-            : verdict.answer?.trim() || verdict.rationale?.trim(),
-        )
-      : undefined;
-  const topOutcome =
-    !workflow && closing && run.status === 'completed' && verdict ? (
-      <details
-        className="group rounded-lg border bg-card/40 px-3 py-2 text-xs"
-        data-slot="flow-outcome-summary"
-      >
-        <summary className="flex cursor-pointer list-none items-start justify-between gap-2 [&::-webkit-details-marker]:hidden">
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <span className="font-semibold text-foreground">{t`Outcome`}</span>
-              {facts.tally ? (
-                <span className="text-[11px] text-muted-foreground">{facts.tally}</span>
-              ) : null}
-            </div>
-            {topOutcomeVerdict ? (
-              <p className="mt-1.5 text-xs leading-5 text-muted-foreground group-open:hidden">
-                {topOutcomeVerdict}
-              </p>
-            ) : topOutcomeMarkdown ? (
-              <div className="relative mt-1.5 max-h-[5.5rem] overflow-hidden text-xs leading-5 text-muted-foreground group-open:hidden">
-                <ContentMarkdown
-                  className="text-xs leading-5 [&_h1]:text-xs [&_h1]:font-semibold [&_h2]:text-xs [&_h2]:font-semibold [&_h3]:text-xs [&_h3]:font-semibold [&_h4]:text-xs [&_h4]:font-semibold [&_ol]:my-0.5 [&_p]:my-0.5 [&_ul]:my-0.5"
-                  controls={false}
-                >
-                  {topOutcomeMarkdown}
-                </ContentMarkdown>
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-card/95 to-transparent"
-                />
-              </div>
-            ) : null}
-          </div>
-          <span className="shrink-0 text-[11px] font-medium text-primary group-open:hidden">
-            {t`Full synthesis`}
-          </span>
-          <span className="hidden shrink-0 text-[11px] font-medium text-primary group-open:inline">
-            {t`Hide synthesis`}
-          </span>
-        </summary>
-        <div className="mt-2.5 border-t pt-2.5">
-          <FlowVerdictView flow={run.flow} verdict={verdict} />
-        </div>
-      </details>
-    ) : null;
-  const track =
-    viewMode === 'communication' ? (
-      <Suspense
-        fallback={<StateView kind="loading" size="panel" title={t`Loading flow explorer`} />}
-      >
-        <FlowCommunicationView
-          handle={handle}
-          label={label}
-          layout={layout}
-          onOpenHandle={onOpenHandle}
-          presentation={presentation}
-          run={run}
-          sessionId={sessionId}
-        />
-      </Suspense>
-    ) : (
-      <FlowTrack
-        className={cn('rounded-md border bg-background/60 p-2', wide && 'p-4 sm:p-6 [&_svg]:mx-auto')}
-        flow={run.flow}
-        fontSize={wide ? 14 : 12}
-        onOpenHandle={onOpenHandle}
-        presentation={presentation}
-        questions={questions}
-        scale={wide ? 1.5 : 1}
-        sessionId={sessionId}
-        usage={run.usage}
-        historyUnavailable={historyUnavailable}
-      />
-    );
-  const after = (
-    <>
-      {!workflow && !closing && run.status === 'completed' && run.result !== undefined ? (
-        <FlowResult result={run.result} />
-      ) : null}
-      {workflow && run.status === 'completed' && run.result !== undefined && run.result !== null ? (
-        <FlowResult result={run.result} />
-      ) : null}
-      <FlowScript args={args} run={run} steps={steps} />
-      {run.events.length ? (
-        <details className="rounded-md border px-2 py-1.5 text-xs">
-          <summary className="cursor-pointer font-medium">
-            {t`What happened, in order (${ph({ count: run.events.length })})`}
-          </summary>
-          <ol className="mt-2 grid gap-1">
-            {run.events.map((event, index) => (
-              <li
-                className="flex flex-wrap gap-x-2"
-                key={`${event.event}:${event.step ?? ''}:${index}`}
-              >
-                <span className="font-medium">{event.event.replaceAll('_', ' ')}</span>
-                {event.step ? <span className="text-muted-foreground">{event.step}</span> : null}
-                {typeof event.by === 'string' && event.by ? (
-                  <span className="text-muted-foreground">{t`by ${ph({ by: event.by })}`}</span>
-                ) : null}
-                {typeof event.message === 'string' ? (
-                  <span className="text-muted-foreground">{event.message}</span>
-                ) : null}
-              </li>
-            ))}
-          </ol>
-        </details>
-      ) : null}
-    </>
-  );
+
   return (
     <div className="@container grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
-      {header}
-      {topOutcome}
-      {viewSwitcher}
-      {run.outcome ? (
-        <FlowStall
-          cancelled={run.status === 'cancelled'}
-          details
-          onOpenHandle={onOpenHandle}
-          outcome={run.outcome}
+      <header className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5">
+        {!wide && !framed ? (
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
+            <ClioStatus label={status.label} value={status.value} />
+            <h2 className="min-w-0 truncate text-sm font-semibold text-foreground">{title}</h2>
+            {facts.summary ? (
+              <span className="text-xs text-muted-foreground">{facts.summary}</span>
+            ) : null}
+            {rowDuration(runElapsed) ? (
+              <span className="text-xs tabular-nums text-muted-foreground">
+                {rowDuration(runElapsed)}
+              </span>
+            ) : null}
+          </div>
+        ) : (
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
+            {facts.summary ? (
+              <span className="text-xs text-muted-foreground">{facts.summary}</span>
+            ) : null}
+            {facts.depth ? (
+              <span className="text-xs text-muted-foreground">{facts.depth}</span>
+            ) : null}
+          </div>
+        )}
+
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">
+          <FlowModeSwitch onChange={setViewMode} value={viewMode} />
+          {!framed && onFullScreen ? (
+            <IconButton
+              icon={<Maximize2Icon />}
+              label={t`Full screen`}
+              onClick={onFullScreen}
+              size="sm"
+            />
+          ) : null}
+          {!framed ? (
+            <IconButton
+              icon={<MessagesSquareIcon />}
+              label={t`See conversation`}
+              onClick={() => onOpenHandle(handle)}
+              size="sm"
+            />
+          ) : null}
+        </div>
+      </header>
+
+      {workflow ? <WorkflowBounds view={workflow} /> : null}
+      {openError ? (
+        <p className="text-sm text-destructive" role="alert">
+          {openError}
+        </p>
+      ) : null}
+
+      {inputPayload !== undefined ? (
+        <FlowPayloadSection
+          dialogTitle={t`${title}: Input`}
+          label={t`Input`}
+          previewLines={3}
+          raw={inputPayload}
         />
       ) : null}
+
       {workflow ? (
         <FlowApprovals
           onOpenQuestions={() => onOpenHandle(handle, 'conversation')}
@@ -601,6 +447,7 @@ export function FlowRunDetails({
           view={workflow}
         />
       ) : null}
+
       <FlowEdits
         onOpenHandle={onOpenHandle}
         questions={questions}
@@ -608,58 +455,92 @@ export function FlowRunDetails({
         showAwaiting={false}
         steps={steps}
       />
-      {/* Full screen gives the diagram the whole width, to follow (or record) the run. */}
-      {track}
-      {after}
+
+      {viewMode === 'map' ? (
+        <FlowTrack
+          className={cn(wide && 'p-4 sm:p-6 [&_svg]:mx-auto')}
+          flow={run.flow}
+          fontSize={wide ? 14 : 12}
+          historyUnavailable={historyUnavailable}
+          onClearSelection={handleClearSelection}
+          onOpenHandle={handleOpenStepTranscript}
+          onSelect={handleSelectStep}
+          openInPanel={openInPanelKey}
+          presentation={presentation}
+          questions={questions}
+          renderInlineDetails={false}
+          scale={wide ? 1.5 : 1}
+          selected={selectedKey}
+          sessionId={sessionId}
+          usage={run.usage}
+        />
+      ) : (
+        <FlowTimeline
+          onSelect={handleSelectStep}
+          openInPanel={openInPanelKey}
+          presentation={presentation}
+          selected={selectedKey}
+        />
+      )}
+
+      <FlowDetailBand
+        className="rounded-lg border border-border/70"
+        flowTitle={title}
+        onClearSelection={handleClearSelection}
+        onOpenHandle={handleOpenStepTranscript}
+        presentation={presentation}
+        questions={questions}
+        run={run}
+        selectedPick={selectedPick}
+        sessionId={sessionId}
+      />
+
+      {workflow ? <FlowScript args={args} run={run} steps={steps} /> : null}
+
+      {run.events.length ? (
+        <details className="rounded-md border px-2.5 py-1.5 text-xs">
+          <summary className="cursor-pointer font-medium">
+            {t`What happened, in order (${ph({ count: run.events.length })})`}
+          </summary>
+          <ol className="mt-2 grid gap-1">
+            {run.events.map((event, index) => {
+              const isStateReplaced = event.event === 'workflow_state_conflict';
+              const eventLabel = isStateReplaced
+                ? t`state value replaced`
+                : event.event.replaceAll('_', ' ');
+              const stateKey =
+                isStateReplaced && typeof event.key === 'string' && event.key ? event.key : '';
+              const earlierStep =
+                isStateReplaced && typeof event.earlier_step === 'string' ? event.earlier_step : '';
+              const laterStep =
+                isStateReplaced && typeof event.later_step === 'string' ? event.later_step : '';
+              return (
+                <li
+                  className="flex flex-wrap gap-x-2"
+                  key={`${event.event}:${event.step ?? stateKey}:${index}`}
+                >
+                  <span className="font-medium">{eventLabel}</span>
+                  {stateKey ? (
+                    <code className="font-mono text-muted-foreground">{stateKey}</code>
+                  ) : null}
+                  {earlierStep && laterStep ? (
+                    <span className="text-muted-foreground">
+                      {earlierStep} → {laterStep}
+                    </span>
+                  ) : null}
+                  {event.step ? <span className="text-muted-foreground">{event.step}</span> : null}
+                  {typeof event.by === 'string' && event.by ? (
+                    <span className="text-muted-foreground">{t`by ${ph({ by: event.by })}`}</span>
+                  ) : null}
+                  {typeof event.message === 'string' ? (
+                    <span className="text-muted-foreground">{event.message}</span>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ol>
+        </details>
+      ) : null}
     </div>
   );
-}
-
-function FlowResult({ result }: { result: unknown }) {
-  const finals = workflowFinalAnswers(result);
-  const answer =
-    result && typeof result === 'object' && 'answer' in result
-      ? (result as { answer: unknown }).answer
-      : result;
-  return (
-    <section aria-label={t`Flow result`} className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1">
-      <h3 className="text-xs font-medium text-muted-foreground">{t`Result`}</h3>
-      {finals ? (
-        // A workflow's result is its final steps' answers; each earlier step's answer is
-        // on that step in the diagram, not repeated here.
-        finals.map(([step, text]) => (
-          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1" key={step}>
-            {finals.length > 1 ? <p className="text-xs font-medium">{step}</p> : null}
-            <ContentMarkdown className="text-sm leading-6">{text}</ContentMarkdown>
-          </div>
-        ))
-      ) : typeof answer === 'string' ? (
-        // The answer is the model's Markdown, rendered as the conversation renders it.
-        <ContentMarkdown className="text-sm leading-6">{answer}</ContentMarkdown>
-      ) : (
-        <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted/30 p-3 font-mono text-xs">
-          {JSON.stringify(answer, null, 2)}
-        </pre>
-      )}
-    </section>
-  );
-}
-
-/** A completed workflow's final steps (none waits on them) with their answers, in order. */
-function workflowFinalAnswers(result: unknown): Array<[string, string]> | undefined {
-  if (!result || typeof result !== 'object') return undefined;
-  const { results, workflow } = result as {
-    results?: Record<string, unknown>;
-    workflow?: { steps?: Array<{ id?: unknown; after?: unknown }> };
-  };
-  const steps = workflow?.steps;
-  if (!results || typeof results !== 'object' || !Array.isArray(steps)) return undefined;
-  const waitedOn = new Set(
-    steps.flatMap((step) => (Array.isArray(step.after) ? step.after.map(String) : [])),
-  );
-  const finals = steps
-    .map((step) => String(step.id ?? ''))
-    .filter((id) => id && !waitedOn.has(id) && typeof results[id] === 'string')
-    .map((id): [string, string] => [id, String(results[id])]);
-  return finals.length ? finals : undefined;
 }

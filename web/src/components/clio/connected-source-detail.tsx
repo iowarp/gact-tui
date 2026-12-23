@@ -29,6 +29,7 @@ import { useSourceTrackingSession } from './use-source-tracking-session';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { RowConfirm } from './primitives/row-confirm';
 import { SourceProviderGlyph, SourceStatusLine } from './source-form-parts';
+import { SourceProviderLogo } from './source-provider-logo';
 import { accessDownload, accessLink, linkAccessRow, type SourceAccess } from './source-access';
 import { useSourceFrameFooter } from './use-source-frame-footer';
 import { SourceDetailAccess } from './source-detail-access';
@@ -513,10 +514,11 @@ function SourceManage({
   return (
     <div className="flex min-w-0 flex-col gap-[13px]">
       <div className="flex min-w-0 items-center gap-2.5">
-        <SourceProviderGlyph
-          provider={source.origin === 'desktop_upload' ? 'upload' : source.provider}
-          className="text-muted-foreground"
-        />
+        {source.origin === 'desktop_upload' ? (
+          <SourceProviderGlyph provider="upload" className="text-muted-foreground" />
+        ) : (
+          <SourceProviderLogo provider={source.provider} size="icon" />
+        )}
         <div className="min-w-0 flex-1 leading-[1.3]">
           {showName ? <h3 className="truncate text-ui font-medium">{source.label}</h3> : null}
           <p className="flex min-w-0 gap-2.5 truncate text-label whitespace-nowrap text-muted-foreground">

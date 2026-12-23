@@ -1,14 +1,18 @@
 import {
   TransportError,
   type CredentialLocationInfo,
+  type CredentialSwarmInfo,
   type RevocationOutcome,
   type SecretBackendKind,
   type SecretStorageMode,
   type SecretStorePosture,
 } from '@clio/core/v3';
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
+import { vocab } from '@/lib/brand-vocabulary';
 import { isLinux, isMacOS, isWindows } from '@/lib/platform';
-import { ph, t } from '@lingui/core/macro';
+import { ph, plural, t } from '@lingui/core/macro';
+
+const { agent } = vocab;
 
 const ENV_VAR_PATTERN = /^(?:env:)?([A-Z][A-Z0-9_]{2,})$/;
 const ENV_STORE_LABEL_PATTERN = /^Environment\s*\(([A-Z][A-Z0-9_]{2,})\)$/i;
@@ -54,7 +58,9 @@ export function localizeStoreLabel(
   if (normalized === 'encrypted vault' || normalized === 'encrypted file') {
     return t`Encrypted vault`;
   }
-  if (normalized === 'owner-only file') return t`Owner-only file`;
+  if (normalized === 'unencrypted file' || normalized === 'owner-only file') {
+    return t`Unencrypted file`;
+  }
   if (normalized === 'memory only' || normalized === 'memory only (not persisted)') {
     return t`Memory only`;
   }
@@ -69,7 +75,7 @@ export function localizeStoreLabel(
     case 'encrypted_file':
       return t`Encrypted vault`;
     case 'owner_file':
-      return t`Owner-only file`;
+      return t`Unencrypted file`;
     case 'memory':
       return t`Memory only`;
     case 'environment':
@@ -104,7 +110,7 @@ export function credentialLocationPhrase(
       case 'encrypted_file':
         return t`Not signed in. Credentials would be saved in encrypted vault`;
       case 'owner_file':
-        return t`Not signed in. Credentials would be saved in an owner-only file`;
+        return t`Not signed in. Credentials would be saved in an unencrypted file`;
       case 'memory':
         return t`Not signed in. Credentials would be kept in memory for this session`;
       case 'external_cli':
@@ -119,7 +125,7 @@ export function credentialLocationPhrase(
     case 'encrypted_file':
       return t`Stored in encrypted vault`;
     case 'owner_file':
-      return t`Stored in an owner-only file`;
+      return t`Unencrypted file`;
     case 'os_keyring':
       return t`Stored in ${storeName}`;
   }
@@ -334,7 +340,7 @@ export function formatSecretStoreDetail(
     case 'configured_home_encrypted_file':
       return t`Configured to use a passphrase-protected encrypted vault.`;
     case 'configured_owner_file':
-      return t`Configured to store credentials in a file readable only by your user account.`;
+      return t`Configured to store credentials in an unencrypted file readable only by your user account.`;
     case 'configured_memory_backend':
       return t`Configured to keep credentials in memory for the current session only.`;
     case 'vault_locked':
@@ -364,7 +370,7 @@ export function defaultBackendExplanation(backend: SecretBackendKind): string {
     case 'encrypted_file':
       return t`Credentials are stored in an encrypted vault protected by a passphrase.`;
     case 'owner_file':
-      return t`Credentials are saved in a file restricted to your user account because no system credential store was available.`;
+      return t`Credentials are saved in an unencrypted file restricted to your user account because no system credential store was available.`;
     case 'memory':
       return t`Credentials stay in memory for this session and are cleared when it stops.`;
     case 'environment':
@@ -401,21 +407,200 @@ export function isVaultLockedError(error: unknown): boolean {
   return /\bvault_locked\b/i.test(raw) || /\b423\b/.test(raw);
 }
 
+function formatShortMonthDay(ms: number): string {
+  try {
+    return new Intl.DateTimeFormat(undefined, {
+      month: 'short',
+      day: 'numeric',
+    }).format(new Date(ms));
+  } catch {
+    return new Date(ms).toLocaleDateString();
+  }
+}
+
+function formatLocalizedSwarmDuration(seconds: number): string {
+  const safe = Math.max(60, Math.round(seconds));
+  const totalMinutes = Math.round(safe / 60);
+  if (totalMinutes < 60) {
+    return plural(totalMinutes, {
+      one: 'about a minute',
+      other: 'about # minutes',
+    });
+  }
+  const totalHours = Math.round(safe / 3600);
+  if (totalHours < 24) {
+    return plural(totalHours, {
+      one: 'about an hour',
+      other: 'about # hours',
+    });
+  }
+  const days = Math.round(totalHours / 24);
+  return plural(days, {
+    one: 'about a day',
+    other: 'about # days',
+  });
+}
+
+function swarmOffHover(swarm: CredentialSwarmInfo): string {
+  switch (swarm.reason_code) {
+    case 'claude_terms':
+      return t`Anthropic's terms do not allow copying this sign-in to other machines. Turn this on only if your agreement allows it.`;
+    case 'host_cloud_signin':
+      return t`This uses the cloud sign-in on this computer, which ${agent} cannot copy.`;
+    case 'github_app_rotation':
+      return t`This sign-in ends everywhere each time it renews and must be renewed from this computer.`;
+    case 'local_only':
+      return t`This belongs to one server or app and stays on this computer.`;
+    case 'policy_disabled':
+      return t`Your organization's policy turns off sharing credentials with other machines.`;
+    case 'user_disabled':
+      return t`Turned off for other machines. Turn this on to let ${agent} copy this sign-in to other machines.`;
+    case 'not_signed_in':
+      return t`Sign in first to use this on other machines.`;
+    default: {
+      const trimmed = swarm.reason.trim();
+      if (trimmed && /\s/.test(trimmed)) return trimmed;
+      return t`This sign-in stays on this computer and is not copied to other machines.`;
+    }
+  }
+}
+
+/**
+ * Plain-words one-line status and hover explanation describing how one
+ * credential behaves when used across machines in a swarm.
+ */
+export function swarmPhrase(
+  swarm: CredentialSwarmInfo,
+  options?: { providerName?: string; nowMs?: number },
+): { line: string; hover: string; tone: StatusTone } {
+  const nowMs = options?.nowMs ?? Date.now();
+  const parsedUntil = swarm.until ? Date.parse(swarm.until) : Number.NaN;
+  const hasValidUntil = !Number.isNaN(parsedUntil);
+
+  switch (swarm.state) {
+    case 'copied_forever':
+      return {
+        line: t`Works on any machine`,
+        hover: t`${agent} copies this to each machine once. It keeps working there until you take it back.`,
+        tone: 'success',
+      };
+    case 'copied_until': {
+      if (!hasValidUntil) {
+        return {
+          line: t`Works on any machine`,
+          hover: t`${agent} copies this to each machine once. It keeps working there until you take it back.`,
+          tone: 'success',
+        };
+      }
+      const deltaMs = parsedUntil - nowMs;
+      if (deltaMs > 0 && deltaMs < 24 * 60 * 60 * 1000) {
+        const duration = formatLocalizedSwarmDuration(Math.round(deltaMs / 1000));
+        return {
+          line: t`Works on any machine`,
+          hover: t`${agent} copies this to each machine once. It stops working in ${ph({ duration })}.`,
+          tone: 'success',
+        };
+      }
+      const date = formatShortMonthDay(parsedUntil);
+      return {
+        line: t`Works on any machine until ${ph({ date })}`,
+        hover: t`${agent} copies this to each machine once. It stops working on ${ph({ date })}.`,
+        tone: 'success',
+      };
+    }
+    case 'renews_itself':
+      return {
+        line: t`Stays signed in on its own`,
+        hover: t`${agent} copies this sign-in to each machine once. Each machine keeps it going, so this computer can be off.`,
+        tone: 'success',
+      };
+    case 'renews_until': {
+      if (!hasValidUntil) {
+        return {
+          line: t`Stays signed in on its own`,
+          hover: t`${agent} copies this sign-in to each machine once. Each machine keeps it going, so this computer can be off.`,
+          tone: 'success',
+        };
+      }
+      const provider =
+        options?.providerName?.trim() || swarm.provider_title?.trim() || t`This provider`;
+      const deltaMs = parsedUntil - nowMs;
+      if (deltaMs > 0 && deltaMs < 24 * 60 * 60 * 1000) {
+        const duration = formatLocalizedSwarmDuration(Math.round(deltaMs / 1000));
+        return {
+          line: t`Stays signed in on its own`,
+          hover: t`Each machine keeps this going by itself. ${ph({ provider })} asks you to sign in again in ${ph({ duration })}. Sign in here and ${agent} passes it on.`,
+          tone: 'success',
+        };
+      }
+      const date = formatShortMonthDay(parsedUntil);
+      return {
+        line: t`Stays signed in on its own until ${ph({ date })}`,
+        hover: t`Each machine keeps this going by itself. ${ph({ provider })} asks you to sign in again by ${ph({ date })}. Sign in here and ${agent} passes it on.`,
+        tone: 'success',
+      };
+    }
+    case 'session_per_machine': {
+      const provider =
+        options?.providerName?.trim() || swarm.provider_title?.trim() || t`this service`;
+      return {
+        line: t`Each machine gets its own sign-in`,
+        hover: t`The first time a machine uses ${ph({ provider })}, your browser opens here for a moment. After that the machine stays signed in, even with this computer off.`,
+        tone: 'success',
+      };
+    }
+    case 'needs_home': {
+      const deltaSeconds =
+        hasValidUntil && parsedUntil > nowMs
+          ? Math.round((parsedUntil - nowMs) / 1000)
+          : swarm.duration_seconds && swarm.duration_seconds > 0
+            ? swarm.duration_seconds
+            : null;
+      const duration =
+        deltaSeconds !== null ? formatLocalizedSwarmDuration(deltaSeconds) : t`about an hour`;
+      return {
+        line: t`Renews through this computer`,
+        hover: t`The shared copy stays working while this computer can reach the machine to renew it (each renewal lasts ${ph({ duration })}).`,
+        tone: 'info',
+      };
+    }
+    case 'off':
+      return {
+        line: t`Not used on other machines`,
+        hover: swarmOffHover(swarm),
+        tone: 'idle',
+      };
+  }
+}
+
 /**
  * Plain-words sign-in error message, replacing HTTP 423 / `vault_locked`
- * failures with a clear localized unlock prompt instead of a raw status or CLI hint.
+ * and known provider codes with clear localized guidance.
  */
 export function formatSignInError(error: unknown, fallback?: string): string | undefined {
   if (!error) return undefined;
   if (isVaultLockedError(error)) {
     return t`Your sign-in vault is locked. Unlock it first to sign in or save credentials.`;
   }
+  const code =
+    error instanceof TransportError
+      ? error.code
+      : error && typeof error === 'object' && 'code' in error && typeof error.code === 'string'
+        ? error.code
+        : undefined;
   const message =
     error instanceof Error
       ? error.message.trim()
       : typeof error === 'string'
         ? error.trim()
         : '';
+  const combined = `${code ?? ''} ${message}`;
+  if (/\bchatgpt_plan_required\b/iu.test(combined)) {
+    return t`Codex requires an active ChatGPT Plus, Pro, Team, Edu, or Enterprise plan.`;
+  }
+  if (/\bcodex_reauthentication_required\b/iu.test(combined)) {
+    return t`Your ChatGPT sign-in expired. Sign in again to use Codex.`;
+  }
   return message || fallback;
 }
 

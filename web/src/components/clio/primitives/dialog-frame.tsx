@@ -3,7 +3,11 @@ import { Dialog as DialogPrimitive } from 'radix-ui';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { CloseIcon } from '@/lib/icon-vocabulary';
-import { DIALOG_FULL_WINDOW_LAYOUT, DIALOG_SHEET_CLASS } from '@/lib/dialog-sheet';
+import {
+  DIALOG_FULL_WINDOW_CLASS,
+  DIALOG_FULL_WINDOW_LAYOUT,
+  DIALOG_SHEET_CLASS,
+} from '@/lib/dialog-sheet';
 import { useKeysAria } from '@/lib/shortcuts/hooks';
 import { cn } from '@/lib/utils';
 import { InfoTip } from '../info-tip';
@@ -41,10 +45,16 @@ function pinTopEdge(node: HTMLDivElement | null) {
       node.style.removeProperty(name);
     }
     if (window.innerWidth < 600) return;
-    const confined =
-      getComputedStyle(node).position === 'absolute' && node.offsetParent instanceof HTMLElement;
+    const style = getComputedStyle(node);
+    const confined = style.position === 'absolute' && node.offsetParent instanceof HTMLElement;
     const hostHeight = confined ? node.offsetParent.clientHeight : window.innerHeight;
-    const top = Math.max(16, Math.round((hostHeight - node.offsetHeight) / 2));
+    const bannerOffset = confined
+      ? 0
+      : parseFloat(style.getPropertyValue('--app-banner-offset')) || 0;
+    const top = Math.max(
+      bannerOffset + 16,
+      Math.round(bannerOffset + (hostHeight - bannerOffset - node.offsetHeight) / 2),
+    );
     node.style.top = `${top}px`;
     node.style.maxHeight = confined
       ? `${Math.max(120, hostHeight - top - 16)}px`
@@ -240,7 +250,7 @@ export const DialogFrame = memo(function DialogFrame({
         {...contentProps}
         data-frame="dialog"
         className={cn(
-          '@container/dialog top-1/2 max-w-[calc(100%-2rem)] -translate-y-1/2 gap-0 p-0 sm:max-w-[calc(100%-2rem)]',
+          '@container/dialog top-[calc(50%+var(--app-banner-offset,0px)/2)] max-w-[calc(100%-2rem)] -translate-y-1/2 gap-0 p-0 sm:max-w-[calc(100%-2rem)]',
           DIALOG_FRAME_WIDTH,
           fullWindow ? DIALOG_FULL_WINDOW_LAYOUT : DIALOG_SHEET_CLASS,
           className,
@@ -329,8 +339,8 @@ export const DialogFrame = memo(function DialogFrame({
           className="@container flex min-w-0 flex-wrap items-center justify-end gap-2 pt-[18px] pr-3.5 pb-3.5 pl-[18px]"
         >
           {footerStart ? (
-            // Supplemental text truncates; an action button (Back) keeps its whole label.
-            <div className="mr-auto flex min-w-0 items-center overflow-hidden text-meta whitespace-nowrap text-muted-foreground has-[[data-footer-action]]:shrink-0">
+            // Supplemental text truncates; action buttons (Back + icon tools) keep their full size and focus ring.
+            <div className="mr-auto flex min-w-0 items-center overflow-hidden text-meta whitespace-nowrap text-muted-foreground has-[[data-footer-action]]:shrink-0 has-[[data-footer-action]]:overflow-visible">
               {footerStart}
             </div>
           ) : null}
@@ -463,8 +473,8 @@ export const WindowShell = memo(function WindowShell({
             ?.focus({ preventScroll: true });
         }}
         className={cn(
-          'top-1/2 flex h-[min(720px,calc(100dvh-2rem))] w-[min(980px,calc(100vw-2rem))] max-w-none -translate-y-1/2 flex-col gap-0 overflow-hidden bg-background p-0 [--window-header-height:3rem] sm:max-w-none',
-          'max-[599px]:inset-0 max-[599px]:h-dvh max-[599px]:max-h-none max-[599px]:w-full max-[599px]:translate-x-0 max-[599px]:translate-y-0 max-[599px]:rounded-none',
+          'top-[calc(50%+var(--app-banner-offset,0px)/2)] flex h-[min(720px,calc(100dvh-var(--app-banner-offset,0px)-2rem))] w-[min(980px,calc(100vw-2rem))] max-w-none -translate-y-1/2 flex-col gap-0 overflow-hidden bg-background p-0 [--window-header-height:3rem] sm:max-w-none',
+          DIALOG_FULL_WINDOW_CLASS,
           className,
         )}
       >

@@ -246,7 +246,7 @@ export function ClioModelPicker({
         ? createPortal(
             <div
               aria-hidden="true"
-              className="pointer-events-none fixed inset-0 z-[105] bg-scrim/80 motion-safe:animate-in motion-safe:fade-in-0"
+              className="pointer-events-none fixed inset-x-0 top-[var(--app-banner-offset,0px)] bottom-0 z-[105] bg-scrim/80 motion-safe:animate-in motion-safe:fade-in-0"
               data-slot="model-picker-backdrop"
             />,
             document.body,
@@ -267,6 +267,13 @@ export function ClioModelPicker({
         collisionPadding={8}
         data-slot="model-picker"
         onInteractOutside={(event) => {
+          if (
+            event.target instanceof Element &&
+            event.target.closest('[data-slot="model-context-popover"]')
+          ) {
+            event.preventDefault();
+            return;
+          }
           if (
             inPractice &&
             event.target instanceof Element &&

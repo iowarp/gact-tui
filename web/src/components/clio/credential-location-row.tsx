@@ -1,8 +1,13 @@
 import type { CredentialLocationInfo, RevocationOutcome } from '@clio/core/v3';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ExternalLinkIcon, ShieldAlertIcon } from 'lucide-react';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 import { useEffectivePolicy } from '@/hooks/use-policy-telemetry';
+import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import {
   credentialLocationPhrase,
   credentialLocationTone,
@@ -10,8 +15,11 @@ import {
   externalCliCredentialsPath,
   formatRevocationOutcome,
   formatSecretStoreDetail,
+  swarmPhrase,
 } from '@/lib/credential-location';
+import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { EncryptedVaultDialog } from './encrypted-vault-dialog';
 import { InfoTip } from './info-tip';
 import { StatusIndicator } from './primitives/status-indicator';
@@ -99,6 +107,12 @@ export interface CredentialLocationRowProps {
   showPolicyNotice?: boolean;
   /** Extra trailing action (e.g. Lock button in Settings > Security). */
   trailingAction?: React.ReactNode;
+  /** Canonical provider identifier enabling the inline swarm sharing toggle when allowed. */
+  providerId?: string;
+  /** Plain-words provider display name used in swarm hover copy and toggle label. */
+  providerName?: string;
+  /** Render the second compact "On other machines" row when swarm metadata is present. Defaults to true. */
+  showSwarm?: boolean;
   className?: string;
 }
 
@@ -117,9 +131,55 @@ export function CredentialLocationRow({
   label,
   showPolicyNotice = true,
   trailingAction,
+  providerId,
+  providerName,
+  showSwarm = true,
   className,
 }: CredentialLocationRowProps) {
   const [unlockOpen, setUnlockOpen] = useState(false);
+  const repository = useRepository();
+  const queryClient = useQueryClient();
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
+
+  const toggleSwarm = useMutation({
+    mutationFn: (enabled: boolean) => {
+      if (!providerId) {
+        return Promise.reject(new Error('Missing provider id'));
+      }
+      return repository.setProviderSwarm(providerId, { enabled });
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.key('providers', settings.endpoint),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.providerCatalog(settings.endpoint),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.languageModelConfiguration(settings.endpoint),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ['connected-storage', scope],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.key('auth-credentials', settings.endpoint),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.key('mcp-servers', settings.endpoint),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.key('mcp-configurations', settings.endpoint),
+      });
+    },
+    onError: (error) => {
+      toast.error(
+        error instanceof Error && error.message.trim()
+          ? error.message.trim()
+          : t`Could not update sharing for this sign-in.`,
+      );
+    },
+  });
 
   if (!location) return null;
 
@@ -136,6 +196,13 @@ export function CredentialLocationRow({
   const isPolicyBlocked = location.backend === 'policy_blocked';
   const showInlinePolicyDetail = !isPolicyBlocked && location.policy_locked && Boolean(formattedDetail);
   const showUnlock = location.locked && location.backend === 'encrypted_file';
+  const swarmInfo =
+    showSwarm !== false && authenticated !== false ? location.swarm : undefined;
+  const swarmCopy = swarmInfo ? swarmPhrase(swarmInfo, { providerName }) : undefined;
+  const canToggleSwarm = Boolean(providerId && swarmInfo?.can_toggle);
+  const swarmToggleLabel = providerName
+    ? t`Use ${ph({ provider: providerName })} on other machines`
+    : t`Use this sign-in on other machines`;
 
   return (
     <div
@@ -185,6 +252,37 @@ export function CredentialLocationRow({
           {trailingAction}
         </div>
       </div>
+
+      {swarmInfo && swarmCopy ? (
+        <div
+          data-slot="credential-swarm-row"
+          data-swarm-state={swarmInfo.state}
+          className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs"
+        >
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="text-muted-foreground">{t`On other machines`}</span>
+            <StatusIndicator
+              className="whitespace-normal [&>span:last-child]:overflow-visible [&>span:last-child]:whitespace-normal"
+              tone={swarmCopy.tone}
+              label={swarmCopy.line}
+            />
+            <InfoTip label={t`About using this on other machines`}>
+              <p>{swarmCopy.hover}</p>
+            </InfoTip>
+          </div>
+          {canToggleSwarm ? (
+            <div className="flex shrink-0 items-center">
+              <Switch
+                aria-label={swarmToggleLabel}
+                checked={swarmInfo.enabled}
+                disabled={toggleSwarm.isPending}
+                onCheckedChange={(checked) => toggleSwarm.mutate(checked)}
+                size="sm"
+              />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
       {isPolicyBlocked && showPolicyNotice ? (
         <PolicyBlockedCredentialNotice detail={location.detail} />

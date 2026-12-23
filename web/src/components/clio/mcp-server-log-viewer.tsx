@@ -116,7 +116,7 @@ export function McpServerLogDialog({
       }}
     >
       <DialogContent
-        className="flex h-[calc(100dvh-2rem)] flex-col sm:h-[min(44rem,calc(100dvh-2rem))] gap-3 overflow-hidden sm:max-w-5xl"
+        className="flex h-[calc(100dvh-var(--app-banner-offset,0px)-2rem)] flex-col sm:h-[min(44rem,calc(100dvh-var(--app-banner-offset,0px)-2rem))] gap-3 overflow-hidden sm:max-w-5xl"
         data-log-viewer="mcp-server"
       >
         <DialogHeader>

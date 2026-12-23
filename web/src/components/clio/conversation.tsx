@@ -23,7 +23,10 @@ import { useHeldFlag } from './use-held-flag';
 import { useDialogReturnHost } from './dialog-aside-store';
 import type { ConversationDisplayMode } from '@/providers/conversation-display-provider';
 import { useAppearancePreferences } from '@/providers/appearance-provider';
-import { DeferredA2UISurface } from './conversation-message-blocks';
+import {
+  DeferredA2UISurface,
+  VirtualizedA2uiCaptureBridge,
+} from './conversation-message-blocks';
 import { ServerSurfaceRefusalRow } from './server-surface-refusal-row';
 import { useServerSurfaceRefusals } from '@/lib/a2ui/server-surface-refusals';
 import { ClioCompactionProgress } from './conversation-summarization';
@@ -275,14 +278,21 @@ function ConversationBody({
       compactionPlacement,
     ],
   );
+  const referencedSurfaceRowIndices = useMemo(() => {
+    const map = new Map<string, number[]>();
+    messages.forEach((message, index) => {
+      for (const block of message.blocks) {
+        if (block.type !== 'a2ui') continue;
+        const rows = map.get(block.surface_id);
+        if (rows) rows.push(index);
+        else map.set(block.surface_id, [index]);
+      }
+    });
+    return map;
+  }, [messages]);
   const referencedSurfaceIds = useMemo(
-    () =>
-      new Set(
-        messages.flatMap((message) =>
-          message.blocks.filter((block) => block.type === 'a2ui').map((block) => block.surface_id),
-        ),
-      ),
-    [messages],
+    () => new Set(referencedSurfaceRowIndices.keys()),
+    [referencedSurfaceRowIndices],
   );
   // Show each provider's sign-in card once in the transcript, on its latest failure.
   const lastSignInMessageByProvider = useMemo(() => {
@@ -346,6 +356,13 @@ function ConversationBody({
     [entities.interactions, entities.surfaces, referencedSurfaceIds],
   );
   const surfaceRefusals = useServerSurfaceRefusals(entities.sessionId);
+  const activeRunIndex = activeRunId
+    ? messages.findLastIndex(
+        (message) =>
+          message.role !== 'user' &&
+          (message.run_id === activeRunId || message.turn_id === activeRunId),
+      )
+    : -1;
   const activeStreamingIndex = messages.findLastIndex((message) =>
     message.blocks.some(
       (block) => (block.type === 'text' || block.type === 'reasoning') && block.streaming,
@@ -392,7 +409,7 @@ function ConversationBody({
     rangeExtractor: useCallback(
       (range) => {
         const indexes = defaultRangeExtractor(range);
-        for (const index of [activeStreamingIndex, activeActivityIndex]) {
+        for (const index of [activeStreamingIndex, activeActivityIndex, activeRunIndex]) {
           if (index >= 0 && !indexes.includes(index)) indexes.push(index);
         }
         const anchor = readingAnchorRef.current;
@@ -407,10 +424,16 @@ function ConversationBody({
         }
         return indexes.sort((left, right) => left - right);
       },
-      [activeActivityIndex, activeStreamingIndex, messages],
+      [activeActivityIndex, activeRunIndex, activeStreamingIndex, messages],
     ),
   });
   const virtualRows = virtualizer.getVirtualItems();
+  const virtualizerRef = useRef(virtualizer);
+  virtualizerRef.current = virtualizer;
+  const getMountedRowIndices = useCallback(
+    () => virtualizerRef.current.getVirtualItems().map((row) => row.index),
+    [],
+  );
   const firstVirtualRow = virtualRows[0];
   const lastVirtualRow = virtualRows.at(-1);
   const virtualRangeKey = `${firstVirtualRow?.index ?? -1}:${firstVirtualRow?.start ?? -1}:${lastVirtualRow?.index ?? -1}:${lastVirtualRow?.end ?? -1}`;
@@ -501,7 +524,14 @@ function ConversationBody({
     messages,
     sessionId: entities.sessionId,
     scrollRef,
-    jumpToMessage,
+    virtualized,
+    virtualizer,
+    markUserScrollIntent,
+    disengage,
+    revealActivity: disclosure?.revealActivity,
+    tools: entities.tools,
+    subagents: entities.subagents,
+    later,
   });
 
   const conversationViewportWidth = useTranscriptWidth({
@@ -535,6 +565,7 @@ function ConversationBody({
 
   useTranscriptSearchFocus({
     messages,
+    virtualized,
     virtualizer,
     scrollRef,
     engaged: autoscroll.engaged,
@@ -815,6 +846,16 @@ function ConversationBody({
               ))}
             </div>
           </div>
+        ) : null}
+        {virtualized ? (
+          <VirtualizedA2uiCaptureBridge
+            actionLifecycles={entities.actionLifecycles}
+            getMountedRowIndices={getMountedRowIndices}
+            interactions={entities.interactions}
+            referencedSurfaceRowIndices={referencedSurfaceRowIndices}
+            scrollContainerRef={scrollRef}
+            surfaces={entities.surfaces}
+          />
         ) : null}
         {preparation && emptyTranscript !== 'error' && emptyTranscript !== 'loading' ? (
           <div

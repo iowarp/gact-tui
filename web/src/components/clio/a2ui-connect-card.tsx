@@ -170,8 +170,18 @@ export function ProviderConnectRow({
             onComplete={() => actions.completeAuthentication.mutate()}
             onLaunchError={actions.setAuthLaunchError}
             onPasteChange={actions.setAuthPaste}
+            onStartOver={(options) => {
+              actions.setAuthPaste('');
+              actions.completeAuthentication.reset();
+              actions.authenticate.mutate({
+                method:
+                  actions.authFlow?.device && !actions.authFlow.browser ? 'device' : 'browser',
+                external: options?.external,
+              });
+            }}
             pollingState={authState}
             providerLabel={displayName}
+            startOverPending={actions.authenticate.isPending}
           />
         ) : null}
         {failure ? (

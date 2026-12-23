@@ -44,6 +44,7 @@ interface WorkspaceNavigationProps {
     sessionId: string,
     title: string,
     mode: import('@clio/core/v3').SessionExportMode,
+    options?: import('@clio/core/v3').SessionExportOptions,
   ) => Promise<void>;
   onOpenWorkspaceFiles?: (workspaceId: string) => void;
   onNewWorkspace: () => void;

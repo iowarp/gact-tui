@@ -9,7 +9,7 @@ import {
 import { useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { EntryKindIcon, ScienceStatus } from './science-log-icons';
-import { ENTRY_TYPE_LABELS, entryState, type EntryEdge } from './science-log-model';
+import { entryLabel, entryState, humanizeText, type EntryEdge } from './science-log-model';
 import {
   branchDisplayName,
   entryHeadline,
@@ -20,6 +20,7 @@ import {
 } from './science-log-explorer';
 import { ScienceEntryDetail } from './science-log-panel';
 import type { ScienceCallLinks } from './science-log-sources';
+import type { ScienceVerticalSpace } from './science-map-layout';
 import { ph, plural, t } from '@lingui/core/macro';
 
 export interface ScienceExploreViewProps {
@@ -30,11 +31,14 @@ export interface ScienceExploreViewProps {
   onGroupByChange: (next: ScienceGroupBy) => void;
   selectedEntryId: string;
   onSelectEntry: (entryId: string) => void;
-  onTraceThread: (entryId: string, openLineage?: boolean) => void;
+  onFollowEntry?: (entryId: string) => void;
+  /** Bring an entry's card into view on the Map. */
+  onShowOnMap: (entryId: string) => void;
   onViewInTranscript?: (entry: ScienceEntry) => void;
   backlinksMap: ReadonlyMap<string, EntryEdge[]>;
   links: ScienceCallLinks;
   titles: ReadonlyMap<string, string>;
+  verticalSpace?: ScienceVerticalSpace;
 }
 
 const GROUP_PAGE_SIZE = 25;
@@ -47,11 +51,13 @@ export function ScienceExploreView({
   onGroupByChange,
   selectedEntryId,
   onSelectEntry,
-  onTraceThread,
+  onFollowEntry = onSelectEntry,
+  onShowOnMap,
   onViewInTranscript,
   backlinksMap,
   links,
   titles,
+  verticalSpace = 'normal',
 }: ScienceExploreViewProps) {
   const groups = useMemo(
     () => groupStudyEntries(filteredEntries, groupBy, study, index),
@@ -80,8 +86,8 @@ export function ScienceExploreView({
           </span>
           {(
             [
-              ['hypothesis', t`Hypothesis`],
-              ['experiment', t`Experiment`],
+              ['hypothesis', t`Idea`],
+              ['experiment', t`Method`],
               ['agent', t`Agent`],
               ['status', t`Status`],
               ['timeline', t`Timeline`],
@@ -116,11 +122,9 @@ export function ScienceExploreView({
       ) : (
         <div className="flex flex-col gap-2.5">
           {groups.map((group) => {
-            const containsSelected = Boolean(
-              selectedEntryId && group.entries.some((e) => e.id === selectedEntryId),
-            );
-            const isCollapsed = !containsSelected && collapsedGroups.has(group.key);
-            const limit = visibleCounts[group.key] ?? GROUP_PAGE_SIZE;
+            const selectedIndex = group.entries.findIndex((e) => e.id === selectedEntryId);
+            const isCollapsed = selectedIndex < 0 && collapsedGroups.has(group.key);
+            const limit = Math.max(visibleCounts[group.key] ?? GROUP_PAGE_SIZE, selectedIndex + 1);
             const visibleRows = group.entries.slice(0, limit);
             const remaining = group.entries.length - visibleRows.length;
 
@@ -153,7 +157,14 @@ export function ScienceExploreView({
                         state={{ label: group.stateLabel, tone: group.stateTone }}
                       />
                     ) : null}
-                    <span className="min-w-0 truncate text-body-sm font-semibold text-foreground">
+                    <span
+                      className={cn(
+                        'min-w-0 text-ui font-semibold text-foreground',
+                        verticalSpace === 'normal' && 'truncate',
+                        verticalSpace === 'tall' && 'line-clamp-3 break-words whitespace-normal',
+                        verticalSpace === 'full' && 'break-words whitespace-normal',
+                      )}
+                    >
                       {group.title}
                     </span>
                   </button>
@@ -169,11 +180,11 @@ export function ScienceExploreView({
                     {group.anchorEntryId ? (
                       <button
                         className="inline-flex cursor-pointer items-center gap-1 rounded border border-border bg-background px-2 py-0.5 text-caption text-primary hover:bg-primary/10"
-                        onClick={() => onTraceThread(group.anchorEntryId!, true)}
+                        onClick={() => onShowOnMap(group.anchorEntryId!)}
                         type="button"
                       >
                         <GitBranchIcon aria-hidden="true" className="size-3" />
-                        {t`Lineage`}
+                        {t`Show on the map`}
                       </button>
                     ) : null}
                   </div>
@@ -217,20 +228,28 @@ export function ScienceExploreView({
                             />
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="text-caption font-medium text-muted-foreground">
-                                  {ENTRY_TYPE_LABELS[entry.type]}
+                                <span className="text-meta font-medium text-muted-foreground">
+                                  {entryLabel(entry)}
                                 </span>
                                 <ScienceStatus state={state} />
                                 <span className="ml-auto text-caption text-muted-foreground">
-                                  {agentLabel}
+                                  {humanizeText(agentLabel, index.nameOf)}
                                 </span>
                               </div>
-                              <p className="mt-0.5 text-body-sm leading-snug text-foreground">
-                                {entryHeadline(entry, 160)}
+                              <p className="mt-0.5 text-ui leading-relaxed font-normal text-foreground [overflow-wrap:anywhere]">
+                                {entryHeadline(
+                                  entry,
+                                  expanded || verticalSpace === 'full'
+                                    ? Number.POSITIVE_INFINITY
+                                    : verticalSpace === 'tall'
+                                      ? 400
+                                      : 160,
+                                  index.nameOf,
+                                )}
                               </p>
                               {!expanded && prov.length > 0 ? (
                                 <p className="mt-0.5 text-caption text-muted-foreground">
-                                  {t`Produced by: ${ph({ actions: prov.join(', ') })}`}
+                                  {t`Produced by: ${ph({ actions: humanizeText(prov.join(', '), index.nameOf) })}`}
                                 </p>
                               ) : null}
                             </div>
@@ -244,11 +263,11 @@ export function ScienceExploreView({
                               <div className="mb-2 flex flex-wrap items-center gap-1.5">
                                 <button
                                   className="inline-flex cursor-pointer items-center gap-1 rounded border border-primary/40 bg-primary/10 px-2 py-0.5 text-caption font-medium text-primary hover:bg-primary/15"
-                                  onClick={() => onTraceThread(entry.id, true)}
+                                  onClick={() => onShowOnMap(entry.id)}
                                   type="button"
                                 >
                                   <GitBranchIcon aria-hidden="true" className="size-3" />
-                                  {t`Trace in Lineage`}
+                                  {t`Show on the map`}
                                 </button>
                                 {entry.invocation && onViewInTranscript ? (
                                   <button
@@ -266,7 +285,7 @@ export function ScienceExploreView({
                                 byId={index.byId}
                                 entry={entry}
                                 links={links}
-                                onSelectEntry={onSelectEntry}
+                                onSelectEntry={onFollowEntry}
                                 titles={titles}
                               />
                             </div>
