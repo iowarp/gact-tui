@@ -26,6 +26,7 @@ import {
   type SurfaceQuestionTarget,
 } from '@/lib/a2ui/question-navigation';
 import { followTranscriptLink, questionLink } from '@/lib/inline-question';
+import { useLiveStore } from '@/store/live-store';
 
 type Respond = (
   interaction: PendingInteraction,
@@ -131,7 +132,13 @@ export function useWorkspaceQuestions({
         openSurfaceQuestion(interaction);
         return;
       }
-      const link = questionLink(messages, interaction);
+      // Read live store messages first so SSE-delivered ask_user blocks are
+      // always resolvable before React Query's transcript query refetches.
+      const liveMessages = Object.values(useLiveStore.getState().entities.messages).filter(
+        (candidate): candidate is Message => candidate.session_id === sessionId,
+      );
+      const link =
+        questionLink(liveMessages, interaction) ?? questionLink(messages, interaction);
       if (link) {
         followTranscriptLink(link);
         if (trayInteractions.some((row) => row.id === interaction.id))
@@ -139,12 +146,13 @@ export function useWorkspaceQuestions({
         return;
       }
       const surfaceId = interaction.source.surface_id;
+      const invocationId = interaction.source.invocation_id;
       if (interaction.owner_session_id !== sessionId) {
         if (revealSurfaceOwner?.(interaction.owner_session_id) === false) return;
-        if (interaction.source.invocation_id || surfaceId) {
+        if (invocationId || surfaceId) {
           setSurfaceTarget((previous) => ({
             sessionId: interaction.owner_session_id,
-            invocationId: interaction.source.invocation_id ?? undefined,
+            invocationId: invocationId ?? undefined,
             surfaceId: surfaceId ?? undefined,
             answerAction: String(
               questionSurfaceMetadata(interaction)['a2ui_answer_action'] || 'question.submit',
@@ -152,6 +160,24 @@ export function useWorkspaceQuestions({
             request: (previous?.request ?? 0) + 1,
           }));
         }
+        if (trayInteractions.some((row) => row.id === interaction.id))
+          revealPendingInteraction(interaction.id, { focus: false });
+        return;
+      }
+      // When the reader scrolled far enough back in a paged session that the
+      // newest page holding the question was evicted, route through
+      // surfaceTarget so the conversation reloads the latest page and lands on
+      // the Ask row once it arrives.
+      if (invocationId) {
+        setSurfaceTarget((previous) => ({
+          sessionId,
+          invocationId,
+          surfaceId: surfaceId ?? undefined,
+          answerAction: String(
+            questionSurfaceMetadata(interaction)['a2ui_answer_action'] || 'question.submit',
+          ),
+          request: (previous?.request ?? 0) + 1,
+        }));
         if (trayInteractions.some((row) => row.id === interaction.id))
           revealPendingInteraction(interaction.id, { focus: false });
         return;
