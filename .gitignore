@@ -21,6 +21,7 @@ build/
 .turbo/
 .cache/
 .pnpm-store/
+.pnpm-workspace-state*.json
 coverage/
 test-results/
 playwright-report/

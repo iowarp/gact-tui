@@ -8,10 +8,28 @@ export type CellChild = {
 
 const COMPACT_SINGLE_TOKEN_MAX = 40;
 const COMPACT_VALUE_PAIR_MAX = 32;
+const CJK_COMPACT_VALUE_MAX = 10;
 const PROSE_CELL_MIN = 48;
+const CJK_PROSE_CELL_MIN = 20;
 const HYPHENATED_TOKEN_MAX = 32;
-const SENTENCE_PUNCTUATION = /[,;:()[\]{}]/;
-const HYPHENATED_TOKEN_RE = /([A-Za-z0-9_.]+(?:-[A-Za-z0-9_.]+)+)/g;
+const SENTENCE_PUNCTUATION = /[,;:()[\]{}、。！？；]/;
+const CJK_RE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+const INLINE_FORMATTING_TAGS = new Set([
+  'b',
+  'code',
+  'del',
+  'em',
+  'i',
+  'mark',
+  's',
+  'small',
+  'span',
+  'strong',
+  'sub',
+  'sup',
+]);
+const HYPHENATED_TOKEN_RE =
+  /(?:--?)?[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Nd}_.]+(?:-[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Nd}_.]+)+/gu;
 
 /**
  * True when a markdown table cell holds one inline code element and nothing
@@ -37,7 +55,7 @@ function extractInlineText(children: readonly CellChild[] | undefined): string |
   for (const child of children ?? []) {
     if (child.type === 'text') {
       text += child.value ?? '';
-    } else if (child.type === 'element' && child.tagName === 'code') {
+    } else if (child.type === 'element' && child.tagName && INLINE_FORMATTING_TAGS.has(child.tagName)) {
       const inner = extractInlineText(child.children);
       if (inner === null) return null;
       text += inner;
@@ -70,6 +88,9 @@ export function isCompactValueCell(children: readonly CellChild[] | undefined): 
   if (!text) return false;
   const tokens = text.split(/\s+/);
   if (tokens.length === 1) {
+    if (CJK_RE.test(text)) {
+      return !SENTENCE_PUNCTUATION.test(text) && text.length <= CJK_COMPACT_VALUE_MAX;
+    }
     return text.length <= COMPACT_SINGLE_TOKEN_MAX;
   }
   if (tokens.length === 2) {
@@ -83,6 +104,7 @@ export function isCompactValueCell(children: readonly CellChild[] | undefined): 
 /** True when a table cell holds a multi-word prose description that needs a readable measure. */
 export function isProseCell(children: readonly CellChild[] | undefined): boolean {
   const text = extractAnyText(children);
+  if (CJK_RE.test(text)) return text.length >= CJK_PROSE_CELL_MIN;
   return text.length >= PROSE_CELL_MIN && /\s/.test(text);
 }
 

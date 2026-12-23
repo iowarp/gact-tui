@@ -2,12 +2,22 @@ import { cn } from '@/lib/utils';
 import type { QueryKey } from '@tanstack/react-query';
 import { SessionJobRowsProvider } from '@/hooks/use-job-snapshots';
 import { useQueryFetching } from '@/lib/query-notify';
-import { useContext } from 'react';
+import {
+  memo,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ComponentProps,
+} from 'react';
 import { useInRouterContext, useLocation } from 'react-router-dom';
 import { TranscriptDisclosureContext } from './transcript-disclosure-context';
 import { GitBranchIcon } from 'lucide-react';
 import { defaultRangeExtractor, useVirtualizer } from '@tanstack/react-virtual';
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ConversationEmptyState } from '@/components/ai-elements/conversation';
 import {
   EarlierMessagesRow,
@@ -66,6 +76,11 @@ import {
   useTranscriptWidth,
   type TranscriptReadingAnchor,
 } from './use-transcript-reading-position';
+import {
+  ActiveMessageIndexStore,
+  TranscriptScrollContext,
+  createTranscriptScrollController,
+} from './transcript-scroll-context';
 
 const VIRTUALIZATION_THRESHOLD = 30;
 /**
@@ -176,6 +191,16 @@ function TranscriptSyncStatus({
   const syncing = useTranscriptSyncing(loading, catchUp, queryKey);
   return syncing ? <TranscriptSyncOverlay /> : null;
 }
+const TranscriptMinimapHost = memo(function TranscriptMinimapHost({
+  activeIndexStore,
+  ...props
+}: Omit<ComponentProps<typeof ClioTranscriptMinimap>, 'activeIndex'> & {
+  activeIndexStore: ActiveMessageIndexStore;
+}) {
+  const activeIndex = useSyncExternalStore(activeIndexStore.subscribe, activeIndexStore.get);
+  return <ClioTranscriptMinimap activeIndex={activeIndex} {...props} />;
+});
+
 function RoutedConversationBody(props: ClioConversationProps) {
   const location = useLocation();
   return <ConversationBody {...props} searchHash={location.hash} searchKey={location.key} />;
@@ -236,13 +261,18 @@ function ConversationBody({
   const replyRecovery = useMemo(() => replyRecoveryPoints(messages), [messages]);
   const { conversationWidth } = useAppearancePreferences();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const lastScrollTopRef = useRef<number | null>(null);
+  const [transcriptScroll] = useState(() => createTranscriptScrollController(scrollRef));
+  useEffect(() => () => transcriptScroll.dispose(), [transcriptScroll]);
+  const [activeIndexStore] = useState(() => new ActiveMessageIndexStore());
+  useEffect(() => () => activeIndexStore.dispose(), [activeIndexStore]);
+  const setActiveMessageIndex = activeIndexStore.set;
   const disclosure = useContext(TranscriptDisclosureContext);
   const revealDisclosure = disclosure?.setOpen;
   const initialScrollComplete = useRef(false);
   const autoscroll = useTranscriptAutoscroll(scrollRef);
   const { followingRef, scrollToBottom, disengage } = autoscroll;
   const readingAnchorRef = useRef<TranscriptReadingAnchor | null>(null);
-  const [activeMessageIndex, setActiveMessageIndex] = useState(0);
   const [turnDisplayModes, setTurnDisplayModes] = useState<Record<string, ConversationDisplayMode>>(
     {},
   );
@@ -251,6 +281,13 @@ function ConversationBody({
       current[messageId] === mode ? current : { ...current, [messageId]: mode },
     );
   }, []);
+  const displayModeHandlers = useMemo(() => {
+    const map = new Map<string, (mode: ConversationDisplayMode) => void>();
+    for (const message of messages) {
+      map.set(message.id, (mode: ConversationDisplayMode) => setTurnDisplayMode(message.id, mode));
+    }
+    return map;
+  }, [messages, setTurnDisplayMode]);
   const activityPlacement = useMemo(
     () =>
       placeContinuedActivity(
@@ -445,23 +482,37 @@ function ConversationBody({
     virtualRangeKey,
   });
 
-  const { scrollIntentVersionRef, captureReadingAnchor, markUserScrollIntent } =
-    useTranscriptReadingPosition({
-      messageCount: messages.length,
-      setActiveMessageIndex,
-      scrollRef,
-      pinnedToBottomRef: followingRef,
-      readingAnchorRef,
-      virtualized,
-      virtualizer,
-      virtualRangeKey,
-    });
+  const {
+    scrollIntentVersionRef,
+    captureReadingAnchor,
+    captureVirtualReadingAnchor,
+    markUserScrollIntent,
+  } = useTranscriptReadingPosition({
+    messageCount: messages.length,
+    setActiveMessageIndex,
+    scrollRef,
+    pinnedToBottomRef: followingRef,
+    readingAnchorRef,
+    transcriptScroll,
+    virtualized,
+    virtualizer,
+    virtualRangeKey,
+  });
 
   const onAutoscroll = autoscroll.onScroll;
   const handleScroll = useCallback(() => {
     const element = scrollRef.current;
     if (!element) return;
     onAutoscroll();
+    const prevTop = lastScrollTopRef.current;
+    const nextTop = element.scrollTop;
+    lastScrollTopRef.current = nextTop;
+    if (
+      !followingRef.current ||
+      (prevTop !== null && Math.abs(nextTop - prevTop) >= 120)
+    ) {
+      transcriptScroll.markScrolling();
+    }
     // Reaching the top of a paged transcript reads its next older page, once
     // the reader has disengaged from following the bottom (never on initial
     // mount before scroll-to-bottom settles).
@@ -469,14 +520,14 @@ function ConversationBody({
       !followingRef.current &&
       earlier?.hasEarlier &&
       !earlier.loading &&
-      element.scrollTop < EARLIER_LOAD_THRESHOLD_PX
+      nextTop < EARLIER_LOAD_THRESHOLD_PX
     )
       earlier.load();
     // Reaching the bottom of a scrolled-back window refetches the next newer evicted page.
     if (
       later?.hasLater &&
       !later.loading &&
-      element.scrollHeight - element.scrollTop - element.clientHeight < EARLIER_LOAD_THRESHOLD_PX
+      element.scrollHeight - nextTop - element.clientHeight < EARLIER_LOAD_THRESHOLD_PX
     )
       later.load();
     if (followingRef.current) {
@@ -484,14 +535,35 @@ function ConversationBody({
       setActiveMessageIndex(messages.length - 1);
       return;
     }
-    const firstVisible = virtualizer
-      .getVirtualItems()
-      .find((item) => item.end >= element.scrollTop);
+    const firstVisible = virtualizer.getVirtualItems().find((item) => item.end >= nextTop);
     if (firstVisible) setActiveMessageIndex(firstVisible.index);
     // Layout scrolls after expanding a disclosure must retain its exact row.
     // New wheel/key/pointer navigation clears the anchor before this handler.
-    if (!readingAnchorRef.current?.disclosure) captureReadingAnchor();
-  }, [messages.length, virtualizer, captureReadingAnchor, onAutoscroll, followingRef, earlier, later]);
+    if (!readingAnchorRef.current?.disclosure) {
+      const visibleMessage = firstVisible ? messages[firstVisible.index] : undefined;
+      if (virtualized && firstVisible && visibleMessage) {
+        captureVirtualReadingAnchor(
+          firstVisible.index,
+          visibleMessage.id,
+          firstVisible.start - nextTop,
+        );
+      } else {
+        captureReadingAnchor();
+      }
+    }
+  }, [
+    messages,
+    virtualized,
+    virtualizer,
+    captureReadingAnchor,
+    captureVirtualReadingAnchor,
+    onAutoscroll,
+    followingRef,
+    earlier,
+    later,
+    setActiveMessageIndex,
+    transcriptScroll,
+  ]);
 
   const jumpToMessage = useCallback(
     (index: number) => {
@@ -510,7 +582,7 @@ function ConversationBody({
         document.getElementById(`message-${message.id}`)?.focus({ preventScroll: true });
       });
     },
-    [disengage, markUserScrollIntent, messages, virtualized, virtualizer],
+    [disengage, markUserScrollIntent, messages, setActiveMessageIndex, virtualized, virtualizer],
   );
 
   useAttentionHighlights(
@@ -561,7 +633,7 @@ function ConversationBody({
       setActiveMessageIndex(messages.length - 1);
       virtualizer.scrollToIndex(messages.length - 1, { align: 'end' });
     } else scrollToBottom('instant');
-  }, [messages.length, scrollToBottom, virtualized, virtualizer]);
+  }, [messages.length, scrollToBottom, setActiveMessageIndex, virtualized, virtualizer]);
 
   useTranscriptSearchFocus({
     messages,
@@ -627,20 +699,21 @@ function ConversationBody({
             : 'empty';
 
   return (
-    <div className="relative h-full min-h-0">
-      {messages.length > 0 ? (
-        <ClioTranscriptMinimap
-          activeIndex={activeMessageIndex}
-          attention={entities.attentionData}
-          messages={messages}
-          markedMessageIds={entities.markedMessageIds}
-          markingMessageId={entities.markingMessageId}
-          onMarkMessage={entities.onMarkMessage}
-          onJump={jumpToMessage}
-          visible={minimapVisible}
-          maxMarkerWidth={minimapMarkerWidth}
-        />
-      ) : null}
+    <TranscriptScrollContext.Provider value={transcriptScroll}>
+      <div className="relative h-full min-h-0">
+        {messages.length > 0 ? (
+          <TranscriptMinimapHost
+            activeIndexStore={activeIndexStore}
+            attention={entities.attentionData}
+            messages={messages}
+            markedMessageIds={entities.markedMessageIds}
+            markingMessageId={entities.markingMessageId}
+            onMarkMessage={entities.onMarkMessage}
+            onJump={jumpToMessage}
+            visible={minimapVisible}
+            maxMarkerWidth={minimapMarkerWidth}
+          />
+        ) : null}
       {/* `overflow-anchor: none`: the virtualizer and the autoscroll hook own
           scroll position here. With the browser's own scroll anchoring on, it
           picked an anchor near the bottom and, each time the virtualizer
@@ -810,7 +883,10 @@ function ConversationBody({
                     messageCompactions={compactionPlacement.byMessage.get(message.id)}
                     modelBoundary={modelBoundaries.get(message.id)}
                     replyRecovery={replyRecovery.get(message.id)}
-                    onDisplayModeChange={(mode) => setTurnDisplayMode(message.id, mode)}
+                    onDisplayModeChange={
+                      displayModeHandlers.get(message.id) ??
+                      ((mode) => setTurnDisplayMode(message.id, mode))
+                    }
                     recent={index >= messages.length - 2}
                     start={start}
                     virtualized={virtualized}
@@ -900,5 +976,6 @@ function ConversationBody({
         />
       ) : null}
     </div>
+    </TranscriptScrollContext.Provider>
   );
 }

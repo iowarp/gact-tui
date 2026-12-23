@@ -13,6 +13,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { captureRenderedSurfacePng } from './a2ui-region-capture';
 import { A2uiViewerLease, A2uiViewerLeaseContext } from './a2ui-viewer-lease';
 import { A2uiViewerReporter } from './a2ui-viewer-reporter';
+import { TranscriptScrollContext } from './transcript-scroll-context';
 import {
   CAPTURE_MOUNTED_VIEWERS,
   inOffscreenViewer,
@@ -391,6 +392,8 @@ export async function runCaptureBudget(
 
 /** Coalesces the checks a burst of view mutations asks for. Unit: ms. */
 const MUTATION_CHECK_MS = 250;
+/** Settling delay before a transcript viewer posts its first report. Unit: ms. */
+const TRANSCRIPT_INITIAL_REPORT_MS = 150;
 
 /**
  * One lease per mounted renderer, reported by an `A2uiViewerReporter` that stops on
@@ -406,6 +409,7 @@ export function useA2uiVisualViewer(
 ): void {
   const repository = useRepository();
   const shared = useContext(A2uiViewerLeaseContext);
+  const transcriptScroll = useContext(TranscriptScrollContext);
   const ownLease = useRef<A2uiViewerLease | null>(null);
   const surfaceRef = useRef(surface);
   useLayoutEffect(() => {
@@ -425,6 +429,10 @@ export function useA2uiVisualViewer(
       if (!visualMutationsChanged(records.filter((record) => !inOffscreenViewer(record.target))))
         return;
       lease.advance();
+      if (transcriptScroll?.isScrolling()) {
+        reporter.check();
+        return;
+      }
       pendingCheck ||= window.setTimeout(() => {
         pendingCheck = 0;
         reporter.check();
@@ -531,16 +539,33 @@ export function useA2uiVisualViewer(
     };
     const reporter = new A2uiViewerReporter({
       viewerId: lease.viewerId,
+      initialDelayMs: transcriptScroll ? TRANSCRIPT_INITIAL_REPORT_MS : 0,
+      shouldDeferKeepalive: transcriptScroll ? () => transcriptScroll.isScrolling() : undefined,
       report,
       post: (current, signal, keepalive) =>
         repository.reportA2uiViewer!(sessionId, current, signal, keepalive),
       respond,
     });
+    const unsubscribeScroll = transcriptScroll?.subscribe(() => {
+      if (!transcriptScroll.isScrolling()) reporter.flushDeferredKeepalive();
+    });
     return () => {
+      unsubscribeScroll?.();
       reporter.stop();
       observer.disconnect();
       window.clearTimeout(pendingCheck);
       lease.advance();
     };
-  }, [artifactId, enabled, model, repository, root, sessionId, shared, surfaceId, surfaceRevision]);
+  }, [
+    artifactId,
+    enabled,
+    model,
+    repository,
+    root,
+    sessionId,
+    shared,
+    surfaceId,
+    surfaceRevision,
+    transcriptScroll,
+  ]);
 }

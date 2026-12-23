@@ -1,13 +1,13 @@
 import type { Virtualizer } from '@tanstack/react-virtual';
 import {
   useCallback,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
   type RefObject,
-  type Dispatch,
-  type SetStateAction,
 } from 'react';
+import type { TranscriptScrollState } from './transcript-scroll-context';
 
 export interface TranscriptReadingAnchor {
   id: string;
@@ -19,10 +19,11 @@ export interface TranscriptReadingAnchor {
 
 interface ReadingPositionOptions {
   messageCount: number;
-  setActiveMessageIndex: Dispatch<SetStateAction<number>>;
+  setActiveMessageIndex: (index: number) => void;
   scrollRef: RefObject<HTMLDivElement | null>;
   pinnedToBottomRef: RefObject<boolean>;
   readingAnchorRef: RefObject<TranscriptReadingAnchor | null>;
+  transcriptScroll: TranscriptScrollState;
   virtualized: boolean;
   virtualizer: Virtualizer<HTMLDivElement, Element>;
   virtualRangeKey: string;
@@ -35,6 +36,7 @@ export function useTranscriptReadingPosition({
   scrollRef,
   pinnedToBottomRef,
   readingAnchorRef,
+  transcriptScroll,
   virtualized,
   virtualizer,
   virtualRangeKey,
@@ -59,8 +61,7 @@ export function useTranscriptReadingPosition({
     const element = scrollRef.current;
     if (!element) return;
     if (pinnedToBottomRef.current) {
-      const latestIndex = messageCount - 1;
-      setActiveMessageIndex((current) => (current === latestIndex ? current : latestIndex));
+      setActiveMessageIndex(messageCount - 1);
       return;
     }
     // The virtualizer measures all mounted rows, including the in-flow layout;
@@ -68,10 +69,7 @@ export function useTranscriptReadingPosition({
     const firstVisible = virtualizer
       .getVirtualItems()
       .find((item) => item.end >= element.scrollTop);
-    if (firstVisible)
-      setActiveMessageIndex((current) =>
-        current === firstVisible.index ? current : firstVisible.index,
-      );
+    if (firstVisible) setActiveMessageIndex(firstVisible.index);
   }, [
     messageCount,
     virtualizer,
@@ -112,11 +110,48 @@ export function useTranscriptReadingPosition({
     [scrollRef, readingAnchorRef],
   );
 
+  const captureVirtualReadingAnchor = useCallback(
+    (index: number, messageId: string, offset: number) => {
+      const element = scrollRef.current;
+      if (!element) return;
+      const current = readingAnchorRef.current;
+      if (current && current.viewportWidth !== element.clientWidth) return;
+      readingAnchorRef.current = {
+        id: `message-${messageId}`,
+        index,
+        offset,
+        disclosure: false,
+        viewportWidth: element.clientWidth,
+      };
+    },
+    [scrollRef, readingAnchorRef],
+  );
+
   useLayoutEffect(() => {
     // Measurement can settle after the last native scroll. Refresh ordinary
-    // reading positions at the same width, preserving explicit disclosures.
+    // reading positions at the same width, preserving explicit disclosures,
+    // without forcing DOM layout scans mid-scroll in virtualized transcripts.
+    if (virtualized && transcriptScroll.isScrolling()) return;
     if (!pinnedToBottomRef.current && !readingAnchorRef.current?.disclosure) captureReadingAnchor();
-  }, [virtualRangeKey, captureReadingAnchor, pinnedToBottomRef, readingAnchorRef]);
+  }, [
+    virtualRangeKey,
+    virtualized,
+    transcriptScroll,
+    captureReadingAnchor,
+    pinnedToBottomRef,
+    readingAnchorRef,
+  ]);
+
+  useEffect(
+    () =>
+      transcriptScroll.subscribe(() => {
+        if (transcriptScroll.isScrolling()) return;
+        if (!pinnedToBottomRef.current && !readingAnchorRef.current?.disclosure) {
+          captureReadingAnchor();
+        }
+      }),
+    [transcriptScroll, pinnedToBottomRef, readingAnchorRef, captureReadingAnchor],
+  );
 
   /**
    * Record explicit reader navigation. It invalidates a queued resize anchor
@@ -137,6 +172,7 @@ export function useTranscriptReadingPosition({
   return {
     scrollIntentVersionRef,
     captureReadingAnchor,
+    captureVirtualReadingAnchor,
     markUserScrollIntent,
   };
 }
