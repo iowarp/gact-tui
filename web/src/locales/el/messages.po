@@ -29886,10 +29886,6 @@ msgstr "Δεν υπάρχουν συνδέσεις σε κοινή χρήση μ
 msgid "No signed-in providers are turned on for other machines."
 msgstr "Κανένας συνδεδεμένος πάροχος δεν είναι ενεργοποιημένος για άλλα μηχανήματα."
 
-#: src/components/clio/compute-page-view.tsx
-msgid "No sites configured yet."
-msgstr "Δεν έχουν ρυθμιστεί ακόμη τοποθεσίες."
-
 #: src/components/clio/extension-library-list.tsx
 msgid "No skills yet."
 msgstr "Δεν υπάρχουν δεξιότητες ακόμη."

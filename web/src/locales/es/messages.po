@@ -29886,10 +29886,6 @@ msgstr "Actualmente no hay inicios de sesión compartidos con otros equipos."
 msgid "No signed-in providers are turned on for other machines."
 msgstr "No hay inicios de sesión activados para otras máquinas."
 
-#: src/components/clio/compute-page-view.tsx
-msgid "No sites configured yet."
-msgstr "Aún no hay sitios configurados."
-
 #: src/components/clio/extension-library-list.tsx
 msgid "No skills yet."
 msgstr "Todavía no hay habilidades."

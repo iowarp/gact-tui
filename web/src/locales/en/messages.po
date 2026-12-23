@@ -29885,10 +29885,6 @@ msgstr "No sign-ins are currently shared with other machines."
 msgid "No signed-in providers are turned on for other machines."
 msgstr "No signed-in providers are turned on for other machines."
 
-#: src/components/clio/compute-page-view.tsx
-msgid "No sites configured yet."
-msgstr "No sites configured yet."
-
 #: src/components/clio/extension-library-list.tsx
 msgid "No skills yet."
 msgstr "No skills yet."

@@ -29869,10 +29869,6 @@ msgstr ""
 msgid "No signed-in providers are turned on for other machines."
 msgstr ""
 
-#: src/components/clio/compute-page-view.tsx
-msgid "No sites configured yet."
-msgstr ""
-
 #: src/components/clio/extension-library-list.tsx
 msgid "No skills yet."
 msgstr ""
