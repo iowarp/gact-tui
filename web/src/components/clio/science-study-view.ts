@@ -538,7 +538,7 @@ export function buildStudyView(study: ScienceStudy): StudyView {
       case 'question':
         return summary || t`Question`;
       case 'conclusion':
-        return t`Answer`;
+        return t({ message: 'Answer', context: 'noun' });
       case 'reframe':
         return t`Question changed`;
       case 'conflict':

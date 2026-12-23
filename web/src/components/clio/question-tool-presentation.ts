@@ -311,7 +311,7 @@ export function withQuestionPresentation(
     blocks.push({
       id: 'question-state',
       type: 'text',
-      label: t`Answer`,
+      label: t({ message: 'Answer', context: 'noun' }),
       text:
         status === 'pending'
           ? t`Waiting for your answer`

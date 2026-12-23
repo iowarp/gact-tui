@@ -504,7 +504,7 @@ function QuestionFindings({
         </div>
       ) : null}
       <section className="px-4 pt-2.5 pb-1" data-findings-group="answer">
-        <GroupTitle title={t`Answer`} />
+        <GroupTitle title={t({ message: 'Answer', context: 'noun' })} />
         {question.answer ? (
           (() => {
             const leadFromClaim = !explicitAnswerText(question.answer) && Boolean(claims[0]);

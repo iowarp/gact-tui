@@ -863,7 +863,7 @@ function cardBody(card: MapCard, view: StudyView, limits: VerticalSpaceLimits): 
       const unchecked = notCheckedLines(answer);
       return (
         <>
-          <Kind label={t`Answer`} />
+          <Kind label={t({ message: 'Answer', context: 'noun' })} />
           <span className="block text-ui leading-[22px] font-medium break-words" style={clamp(limits.answerLead)}>
             {view.humanizeText(plainProse(answerText(answer)))}
           </span>
