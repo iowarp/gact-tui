@@ -20,7 +20,10 @@ export function NavigationPluginPages() {
   const availablePages = pages.filter((page) => page.available);
   const externalAgents = useExternalAgents();
   const codeAgent = (externalAgents.data ?? []).find(
-    (agent) => agent.workspace_mode === 'worktree' || agent.subagent?.id === 'coder',
+    (agent) =>
+      agent.plugin_id === 'coding' ||
+      agent.subagent?.id === 'coder' ||
+      agent.id === 'clio-coder',
   );
   const navigate = useNavigate();
   const { pathname } = useLocation();

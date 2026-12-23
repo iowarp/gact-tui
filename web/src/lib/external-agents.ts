@@ -231,6 +231,41 @@ export function useExternalAgents(enabled = true) {
   });
 }
 
+export interface ExternalAgentSessionSummary {
+  id: string;
+  title: string;
+  branch?: string;
+}
+
+export function useExternalAgentSessions(agentId: string | undefined, enabled = true) {
+  const { settings } = useConnectionSettings();
+  return useQuery({
+    queryKey: ['external-agent-sessions', settings.endpoint, agentId ?? ''] as const,
+    enabled: enabled && Boolean(settings.endpoint && agentId),
+    staleTime: 10_000,
+    queryFn: async (): Promise<ExternalAgentSessionSummary[]> => {
+      const payload = await externalAgentRequest<{
+        sessions?: Array<{
+          id?: string;
+          title?: string;
+          metadata?: Record<string, unknown>;
+        }>;
+      }>(settings.endpoint, settings.token, '/v1/sessions?include_all_workspaces=true');
+      const matched: ExternalAgentSessionSummary[] = [];
+      for (const row of payload.sessions ?? []) {
+        const meta = sessionExternalAgentMeta(row.metadata);
+        if (!meta || meta.id !== agentId || !row.id) continue;
+        matched.push({
+          id: row.id,
+          title: (row.title && row.title.trim()) || row.id,
+          branch: meta.branch,
+        });
+      }
+      return matched;
+    },
+  });
+}
+
 export function useSessionExternalAgentSettings(sessionId: string | undefined, enabled = true) {
   const { settings } = useConnectionSettings();
   return useQuery({

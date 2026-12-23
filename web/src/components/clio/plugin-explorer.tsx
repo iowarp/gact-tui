@@ -37,6 +37,7 @@ import { catalogMember } from '@/lib/plugin-catalog-tree';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ExtensionRow, MetaLine, SlotButton, TrustBanner } from './extension-parts';
+import { useExternalAgentSessions } from '@/lib/external-agents';
 import { ExternalAgentSettings } from './external-agent-settings';
 import { FileViewerShell } from './file-viewer-shell';
 import { PluginSourceEditor } from './plugin-source-editor';
@@ -368,14 +369,12 @@ export function PluginDetailPane({
             {current === 'capabilities' ? (
               <>
                 {plugin.external_agent && !selected.skill ? (
-                  <ExternalAgentSettings
+                  <PluginExternalAgentSettingsPanel
                     agentId={
                       typeof plugin.external_agent.id === 'string'
                         ? plugin.external_agent.id
                         : plugin.id
                     }
-                    className="mt-3 rounded-md border border-border p-3"
-                    variant="panel"
                   />
                 ) : null}
                 <Capabilities
@@ -697,6 +696,46 @@ export function PluginExplorer(props: Omit<PluginDetailPaneProps, 'className'>) 
         <PluginDetailPane {...props} />
       </DialogContent>
     </Dialog>
+  );
+}
+
+function PluginExternalAgentSettingsPanel({ agentId }: { agentId: string }) {
+  const sessionsQuery = useExternalAgentSessions(agentId);
+  const boundSessions = sessionsQuery.data ?? [];
+  const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
+  const effectiveSessionId =
+    selectedSessionId === null
+      ? (boundSessions[0]?.id ?? '')
+      : boundSessions.some((row) => row.id === selectedSessionId)
+        ? selectedSessionId
+        : '';
+
+  return (
+    <div className="mt-3 grid gap-2 rounded-md border border-border p-3">
+      {boundSessions.length > 0 ? (
+        <label className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+          <span>{t`Settings scope`}</span>
+          <select
+            aria-label={t`External agent session`}
+            className="h-7 max-w-full rounded border border-border bg-background px-2 text-xs text-foreground"
+            onChange={(event) => setSelectedSessionId(event.target.value)}
+            value={effectiveSessionId}
+          >
+            <option value="">{t`Agent card (read-only)`}</option>
+            {boundSessions.map((row) => (
+              <option key={row.id} value={row.id}>
+                {row.branch ? `${row.title} (${row.branch})` : row.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
+      <ExternalAgentSettings
+        agentId={agentId}
+        sessionId={effectiveSessionId || undefined}
+        variant="panel"
+      />
+    </div>
   );
 }
 
