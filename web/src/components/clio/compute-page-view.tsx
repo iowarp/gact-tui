@@ -22,6 +22,7 @@ import {
   type ComputeEndpoint,
 } from '@/components/clio/machines/machine-compute-surface';
 import { NamedTooltip } from '@/components/clio/primitives/icon-button';
+import { StateView } from '@/components/clio/primitives/state-view';
 import { StatusIndicator, type StatusTone } from '@/components/clio/primitives/status-indicator';
 import {
   computeJobKey,
@@ -34,9 +35,12 @@ import {
 } from '@/lib/compute-job-helpers';
 import { PluginPageView } from '@/components/clio/plugin-page-view';
 import { useRepository } from '@/hooks/use-repository';
+import { invalidatePluginPages } from '@/lib/a2ui/plugin-pages';
 import { openPluginPage, usePluginPageState } from '@/lib/a2ui/plugin-tab-store';
+import { readRetryDelayMs, serviceStillStarting } from '@/lib/connection-attempt';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
+import { STARTING_READ_RETRIES } from '@/lib/runtime-limits';
 import { cn } from '@/lib/utils';
 import { useConnectionSettings } from '@/providers/connection-provider';
 
@@ -197,7 +201,13 @@ function SiteCard({
  * Fast-opening Compute experience: renders immediately from local site config and
  * recorded job history while live cluster jobs and site-management controls stream in.
  */
-export function ComputePageView({ page }: { page?: PluginPage }) {
+export function ComputePageView({
+  page,
+  pagesLoading = false,
+}: {
+  page?: PluginPage;
+  pagesLoading?: boolean;
+}) {
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
@@ -205,8 +215,12 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
 
   // The Overview, Runs, Bell and Machines menu open Sites or sign-in directly: /compute?tab=sites&connect=<id>.
   const [params, setParams] = useSearchParams();
-  const [tab, setTab] = useState<ComputeTab>(() =>
-    params.get('tab') === 'sites' || Boolean(params.get('connect')) ? 'sites' : 'jobs',
+  const [explicitTab, setExplicitTab] = useState<ComputeTab | null>(() =>
+    params.get('tab') === 'sites' || Boolean(params.get('connect'))
+      ? 'sites'
+      : params.get('tab') === 'jobs'
+        ? 'jobs'
+        : null,
   );
   const [selectedSite, setSelectedSite] = useState<string>(() => params.get('site') ?? 'all');
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
@@ -216,14 +230,6 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
 
   const pageId = page?.id ?? '';
   const pageState = usePluginPageState(pageId);
-
-  // Read live site connection/sign-in status from Relay's Compute page when on the Sites tab.
-  const needsPageRead =
-    tab === 'sites' && Boolean(page?.available) && (!pageState || pageState.stale);
-  useEffect(() => {
-    if (!needsPageRead || !page) return;
-    void openPluginPage(repository, page.id);
-  }, [needsPageRead, page, repository]);
 
   const pageSurfaces = pageState?.surfaces;
   const computeSurface = useMemo(() => {
@@ -264,10 +270,11 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
   const handleSitePageAction = useCallback(
     (action: { name: string }) => {
       if (SITE_MUTATION_ACTIONS.has(action.name)) {
+        setExplicitTab('sites');
         void queryClient.invalidateQueries({ queryKey: ['compute-sites'] });
       }
     },
-    [queryClient],
+    [queryClient, setExplicitTab],
   );
   const connectSite = useCallback(
     async (site: Pick<ComputeSiteSummary, 'id' | 'name'>, endpoint: ComputeEndpoint) => {
@@ -295,7 +302,8 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
   const [appliedParams, setAppliedParams] = useState(params);
   if (appliedParams !== params) {
     setAppliedParams(params);
-    if (params.get('tab') === 'sites' || params.get('connect')) setTab('sites');
+    if (params.get('tab') === 'sites' || params.get('connect')) setExplicitTab('sites');
+    else if (params.get('tab') === 'jobs') setExplicitTab('jobs');
     const siteParam = params.get('site');
     if (siteParam) setSelectedSite(siteParam);
   }
@@ -325,6 +333,9 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
   const sitesQuery = useQuery({
     queryKey: queryKeys.key('compute-sites', settings.endpoint, scope),
     queryFn: ({ signal }) => repository.computeSites(signal),
+    retry: (failures, error) => serviceStillStarting(error) && failures < STARTING_READ_RETRIES,
+    retryDelay: readRetryDelayMs,
+    refetchInterval: (query) => (query.state.status === 'error' ? 2_000 : false),
     staleTime: 10_000,
   });
 
@@ -335,8 +346,12 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
         { site: selectedSite === 'all' ? undefined : selectedSite, live: false },
         signal,
       ),
+    retry: (failures, error) => serviceStillStarting(error) && failures < STARTING_READ_RETRIES,
+    retryDelay: readRetryDelayMs,
     refetchInterval: 5_000,
   });
+
+  const sites = sitesQuery.data?.sites ?? [];
 
   const liveJobsQuery = useQuery({
     queryKey: queryKeys.key('compute-jobs', settings.endpoint, scope, 'compute-live', selectedSite),
@@ -345,17 +360,36 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
         { site: selectedSite === 'all' ? undefined : selectedSite, live: true, timeoutS: 12 },
         signal,
       ),
+    enabled: sites.length > 0,
     refetchInterval: 15_000,
     retry: false,
   });
-
-  const sites = sitesQuery.data?.sites ?? [];
 
   const jobs: ComputeJob[] = useMemo(() => {
     const live = liveJobsQuery.data?.jobs;
     if (live && live.length > 0) return live;
     return recordedJobsQuery.data?.jobs ?? [];
   }, [liveJobsQuery.data?.jobs, recordedJobsQuery.data?.jobs]);
+
+  const initialEmptyCheckPending =
+    (!sitesQuery.data && (sitesQuery.isPending || sitesQuery.isError)) ||
+    (!recordedJobsQuery.data && (recordedJobsQuery.isPending || recordedJobsQuery.isError));
+  const hasNoSitesOrJobs =
+    sitesQuery.isSuccess &&
+    recordedJobsQuery.isSuccess &&
+    sites.length === 0 &&
+    jobs.length === 0;
+  // On a fresh home with no configured sites and no recorded jobs, default to Sites so
+  // setup progress and Add Site controls appear immediately without a reload or extra click.
+  const tab: ComputeTab = explicitTab ?? (hasNoSitesOrJobs ? 'sites' : 'jobs');
+
+  // Read live site connection/sign-in status from Relay's Compute page when on the Sites tab.
+  const needsPageRead =
+    tab === 'sites' && Boolean(page?.available) && (!pageState || pageState.stale);
+  useEffect(() => {
+    if (!needsPageRead || !page) return;
+    void openPluginPage(repository, page.id);
+  }, [needsPageRead, page, repository]);
 
   const activeJobs = useMemo(() => jobs.filter(isComputeJobActive), [jobs]);
   const jobLabels = useMemo(() => disambiguateComputeJobLabels(jobs), [jobs]);
@@ -380,6 +414,7 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
   }, [jobs]);
 
   const refresh = () => {
+    invalidatePluginPages(queryClient);
     void queryClient.invalidateQueries({ queryKey: ['compute-sites'] });
     void queryClient.invalidateQueries({ queryKey: ['compute-jobs'] });
     if (page?.available && tab === 'sites') void openPluginPage(repository, page.id);
@@ -572,7 +607,7 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
             aria-selected={tab === 'jobs'}
             className="cursor-pointer gap-1.5"
             onClick={() => {
-              setTab('jobs');
+              setExplicitTab('jobs');
               setSelectedJobId(null);
             }}
             role="tab"
@@ -592,7 +627,7 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
             aria-selected={tab === 'sites'}
             className="cursor-pointer gap-1.5"
             onClick={() => {
-              setTab('sites');
+              setExplicitTab('sites');
               setSelectedJobId(null);
             }}
             role="tab"
@@ -659,7 +694,13 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
         ) : (
           <div className="clio-scrollbar min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6">
             <div className="mx-auto flex max-w-4xl flex-col gap-5">
-              {sites.length === 0 && jobs.length === 0 ? (
+              {initialEmptyCheckPending && explicitTab === null ? (
+                <StateView
+                  kind="loading"
+                  size="viewer"
+                  title={t`Opening ${ph({ label: t`Compute` })}`}
+                />
+              ) : sites.length === 0 && jobs.length === 0 ? (
                 <div
                   className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-card/40 px-6 py-10 text-center"
                   data-slot="compute-jobs-no-sites"
@@ -675,7 +716,9 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
                   </div>
                   <Button
                     className="cursor-pointer gap-1.5"
-                    onClick={() => setTab('sites')}
+                    onClick={() => {
+                      setExplicitTab('sites');
+                    }}
                     size="sm"
                     type="button"
                     variant="default"
@@ -816,6 +859,33 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
             page={page}
           />
         </div>
+      ) : sites.length === 0 && pagesLoading ? (
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <StateView
+            kind="loading"
+            size="viewer"
+            title={t`Opening ${ph({ label: t`Compute` })}`}
+          />
+        </div>
+      ) : sites.length === 0 ? (
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <StateView
+            kind="unavailable"
+            size="viewer"
+            title={t`This machine needs Relay to reach compute`}
+          >
+            <Button
+              className="cursor-pointer gap-1.5"
+              onClick={refresh}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              <RefreshIcon aria-hidden="true" className="size-3.5" />
+              <span>{t`Retry`}</span>
+            </Button>
+          </StateView>
+        </div>
       ) : (
         <div className="clio-scrollbar min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6">
           <div className="mx-auto flex max-w-4xl flex-col gap-5">
@@ -827,35 +897,29 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
                 {t`Clusters and computers where you can run batch jobs and services.`}
               </p>
             </div>
-            {sites.length === 0 ? (
-              <div className="rounded-md border border-dashed px-4 py-6 text-center text-ui text-muted-foreground">
-                {t`No sites configured yet.`}
-              </div>
-            ) : (
-              <div className="grid gap-3">
-                {sites.map((site) => {
-                  const counts = countsBySite.get(site.id.toLowerCase()) ?? { total: 0, active: 0 };
-                  const endpoint = endpointsById.get(site.id.toLowerCase());
-                  return (
-                    <SiteCard
-                      activeJobCount={counts.active}
-                      connecting={connectingSites.has(site.id)}
-                      endpoint={endpoint}
-                      jobCount={counts.total}
-                      key={site.id}
-                      onConnect={
-                        endpoint?.connect ? () => void connectSite(site, endpoint) : undefined
-                      }
-                      onViewJobs={() => {
-                        setSelectedSite(site.id);
-                        setTab('jobs');
-                      }}
-                      site={site}
-                    />
-                  );
-                })}
-              </div>
-            )}
+            <div className="grid gap-3">
+              {sites.map((site) => {
+                const counts = countsBySite.get(site.id.toLowerCase()) ?? { total: 0, active: 0 };
+                const endpoint = endpointsById.get(site.id.toLowerCase());
+                return (
+                  <SiteCard
+                    activeJobCount={counts.active}
+                    connecting={connectingSites.has(site.id)}
+                    endpoint={endpoint}
+                    jobCount={counts.total}
+                    key={site.id}
+                    onConnect={
+                      endpoint?.connect ? () => void connectSite(site, endpoint) : undefined
+                    }
+                    onViewJobs={() => {
+                      setExplicitTab('jobs');
+                      setSelectedSite(site.id);
+                    }}
+                    site={site}
+                  />
+                );
+              })}
+            </div>
           </div>
         </div>
       )}

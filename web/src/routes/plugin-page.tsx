@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { CpuIcon } from 'lucide-react';
 import { useSchool } from '@/lib/school/context';
 import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
@@ -10,9 +11,14 @@ import { HeaderIconButton } from '@/components/clio/primitives/icon-button';
 import { StateView } from '@/components/clio/primitives/state-view';
 import { RunsNavigation } from '@/components/clio/runs-navigation';
 import { useRepository } from '@/hooks/use-repository';
-import { localizedPluginPageTitle, usePluginPagesQuery } from '@/lib/a2ui/plugin-pages';
+import {
+  localizedPluginPageTitle,
+  pluginPagesQueryKey,
+  usePluginPagesQuery,
+} from '@/lib/a2ui/plugin-pages';
 import { PluginTabIcon } from '@/lib/a2ui/plugin-tab-icons';
 import { openPluginPage, usePluginPageState } from '@/lib/a2ui/plugin-tab-store';
+import { connectionScope } from '@/lib/connection-scope';
 import { RefreshIcon } from '@/lib/icon-vocabulary';
 import { returnRouteFromState, workspaceIdFromRoute } from '@/lib/workspace-route-memory';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -51,12 +57,20 @@ export function PluginPageRoute() {
       school.offer('relay');
     }
   }, [inPractice, isCompute, school]);
+  const queryClient = useQueryClient();
   const pages = usePluginPagesQuery();
   const page = pages.data?.find((entry) =>
     isCompute
       ? entry.plugin === 'clio-relay' && entry.page === 'compute'
       : entry.plugin === plugin && entry.page === pageName,
   );
+  const pagesUpdateCount =
+    queryClient.getQueryState(pluginPagesQueryKey(connectionScope(settings)))?.dataUpdateCount ??
+    0;
+  const pagesLoading =
+    pages.isPending ||
+    pages.isPlaceholderData ||
+    ((pages.data?.length ?? 0) === 0 && pagesUpdateCount < 30);
   const workspaceId =
     workspaceIdFromRoute(returnRouteFromState(location.state, settings.endpoint)) ?? '';
   const label = isCompute ? t`Compute` : page ? localizedPluginPageTitle(page) : '';
@@ -78,10 +92,10 @@ export function PluginPageRoute() {
       workbench={null}
     >
       {isCompute ? (
-        <ComputePageView page={page} />
+        <ComputePageView page={page} pagesLoading={pagesLoading} />
       ) : page ? (
         <PluginPageView key={page.id} page={page} />
-      ) : pages.isPending || pages.isPlaceholderData ? (
+      ) : pagesLoading ? (
         <StateView kind="loading" size="viewer" title={t`Opening the page`} />
       ) : (
         <StateView
