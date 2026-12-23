@@ -4,7 +4,6 @@ import {
   ArrowUpRightIcon,
   Code2Icon,
   GitBranchIcon,
-  PlusIcon,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -17,6 +16,7 @@ import { StateView } from '@/components/clio/primitives/state-view';
 import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
 import { useWorkspaceData } from '@/hooks/use-workspace-data';
+import { vocab } from '@/lib/brand-vocabulary';
 import {
   selectCodeExternalAgents,
   sessionExternalAgentMeta,
@@ -24,12 +24,13 @@ import {
   useExternalAgents,
   useExternalAgentSessions,
 } from '@/lib/external-agents';
+import { AddIcon } from '@/lib/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
 import { DEFAULT_WORKSPACE_ID, workspaceName } from '@/lib/workspace-labels';
 import { returnRouteFromState, workspaceIdFromRoute } from '@/lib/workspace-route-memory';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 
 /**
  * Thin direct view of an installed external coding agent (ACP or A2A).
@@ -59,7 +60,10 @@ export function CodePage() {
     workspaceId: routeWorkspaceId,
     filesViewActive: false,
   });
-  const workspaces = workspaceData.workspaces.data ?? [];
+  const workspaces = useMemo(
+    () => workspaceData.workspaces.data ?? [],
+    [workspaceData.workspaces.data],
+  );
   const activeWorkspaceId =
     (explicitRouteWorkspaceId
       ? workspaces.find((ws) => ws.id === explicitRouteWorkspaceId)?.id
@@ -205,6 +209,7 @@ export function CodePage() {
         </div>
       }
       navigation={<RunsNavigation workspaceId={activeWorkspaceId} />}
+      statusStrip={null}
       workbench={workbench}
     >
       <div className="mx-auto flex h-full w-full max-w-4xl flex-col gap-6 overflow-y-auto p-6">
@@ -282,7 +287,7 @@ export function CodePage() {
                     {t`Start a new Code session`}
                   </h2>
                   <span className="text-xs text-muted-foreground">
-                    {t`Uses your CLIO sign-in and model catalog`}
+                    {t`Uses your ${ph({ agent: vocab.agent })} sign-in and model catalog`}
                   </span>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -355,7 +360,7 @@ export function CodePage() {
                     size="sm"
                     type="button"
                   >
-                    <PlusIcon aria-hidden="true" className="mr-1.5 size-3.5" />
+                    <AddIcon aria-hidden="true" className="mr-1.5 size-3.5" />
                     {createSession.isPending ? t`Starting…` : t`New Code session`}
                   </Button>
                 </div>

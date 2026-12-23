@@ -193,8 +193,8 @@ msgid "This A2A agent did not advertise configurable settings (Agent Card is rea
 msgstr "このA2Aエージェントは設定可能な項目を公開していません（エージェントカードは読み取り専用です）。"
 
 #: src/routes/code-page.tsx
-msgid "Uses your CLIO sign-in and model catalog"
-msgstr "CLIOのサインインとモデルカタログを使用します"
+msgid "Uses your {agent} sign-in and model catalog"
+msgstr "{agent}のサインインとモデルカタログを使用します"
 
 #: src/components/clio/external-agent-diff-panel.tsx
 msgid "Worktree changes"

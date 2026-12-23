@@ -1,4 +1,4 @@
-import { AlertCircleIcon, CheckCircle2Icon, SlidersHorizontalIcon } from 'lucide-react';
+import { AlertCircleIcon, CheckCircle2Icon } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   useAgentExternalSettings,
@@ -8,6 +8,8 @@ import {
   type ExternalAgentEntry,
   type ExternalAgentSetting,
 } from '@/lib/external-agents';
+import { hintProps } from '@/lib/hover-hint';
+import { AdjustIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
 import { t } from '@lingui/core/macro';
 
@@ -50,7 +52,7 @@ function SettingControl({
           )}
           disabled={disabled}
           onClick={() => onChange(!checked)}
-          title={setting.description || setting.name}
+          {...hintProps(setting.description || setting.name)}
           type="button"
         >
           <span
@@ -93,7 +95,7 @@ function SettingControl({
     return (
       <label
         className="inline-flex h-6 items-center gap-1 rounded-md border border-border bg-background px-1.5 text-xs text-muted-foreground hover:border-foreground/30"
-        title={setting.description || setting.name}
+        {...hintProps(setting.description || setting.name)}
       >
         <span className="shrink-0 text-[11px]">{setting.name}:</span>
         <select
@@ -256,7 +258,7 @@ export function ExternalAgentSettings({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-          <SlidersHorizontalIcon aria-hidden="true" className="size-4 text-muted-foreground" />
+          <AdjustIcon aria-hidden="true" className="size-4 text-muted-foreground" />
           <span>{t`Connected agent settings`}</span>
           {protocol ? (
             <span className="rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
@@ -266,15 +268,14 @@ export function ExternalAgentSettings({
         </div>
         {agent ? (
           agent.availability.available ? (
-            <span className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400">
+            <span className="inline-flex items-center gap-1 text-xs text-success">
               <CheckCircle2Icon aria-hidden="true" className="size-3.5" />
               {t`Available`}
             </span>
           ) : (
             <span
               className="inline-flex items-center gap-1 text-xs text-muted-foreground"
-              data-hint={agent.availability.message}
-              title={agent.availability.message}
+              {...hintProps(agent.availability.message)}
             >
               <AlertCircleIcon aria-hidden="true" className="size-3.5" />
               {t`Unavailable`}
@@ -316,7 +317,7 @@ export function ExternalAgentSettings({
                 <span
                   className="rounded border border-border bg-background px-1.5 py-0.5 text-[11px] text-muted-foreground"
                   key={cap.key}
-                  title={cap.title ?? cap.label}
+                  {...hintProps(cap.title ?? cap.label)}
                 >
                   {cap.label}
                 </span>
@@ -329,7 +330,7 @@ export function ExternalAgentSettings({
                 <span
                   className="rounded bg-muted px-1.5 py-0.5 text-[11px] text-foreground"
                   key={skill.id ?? skill.name ?? index}
-                  title={skill.description}
+                  {...hintProps(skill.description)}
                 >
                   {skill.name || skill.id}
                 </span>

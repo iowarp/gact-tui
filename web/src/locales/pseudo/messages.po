@@ -192,7 +192,7 @@ msgid "This A2A agent did not advertise configurable settings (Agent Card is rea
 msgstr ""
 
 #: src/routes/code-page.tsx
-msgid "Uses your CLIO sign-in and model catalog"
+msgid "Uses your {agent} sign-in and model catalog"
 msgstr ""
 
 #: src/components/clio/external-agent-diff-panel.tsx

@@ -1,4 +1,4 @@
-import { GitBranchIcon, GitMergeIcon, RefreshCwIcon } from 'lucide-react';
+import { GitBranchIcon, GitMergeIcon } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import {
@@ -6,6 +6,7 @@ import {
   useSessionExternalAgentDiff,
   type ExternalAgentLandResult,
 } from '@/lib/external-agents';
+import { RefreshIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
 import { ph, t } from '@lingui/core/macro';
 
@@ -72,7 +73,7 @@ export function ExternalAgentDiffPanel({ sessionId, className }: ExternalAgentDi
           onClick={() => void diffQuery.refetch()}
           type="button"
         >
-          <RefreshCwIcon
+          <RefreshIcon
             aria-hidden="true"
             className={cn('size-3.5', diffQuery.isFetching && 'animate-spin')}
           />
@@ -103,12 +104,10 @@ export function ExternalAgentDiffPanel({ sessionId, className }: ExternalAgentDi
                   </span>
                   <span className="shrink-0 space-x-1.5">
                     {file.insertions > 0 ? (
-                      <span className="text-emerald-600 dark:text-emerald-400">
-                        +{file.insertions}
-                      </span>
+                      <span className="text-success">+{file.insertions}</span>
                     ) : null}
                     {file.deletions > 0 ? (
-                      <span className="text-rose-600 dark:text-rose-400">-{file.deletions}</span>
+                      <span className="text-destructive-text">-{file.deletions}</span>
                     ) : null}
                   </span>
                 </li>
@@ -177,8 +176,8 @@ export function ExternalAgentDiffPanel({ sessionId, className }: ExternalAgentDi
                   className={cn(
                     'rounded-md border p-2 text-xs',
                     lastLand.landed
-                      ? 'border-emerald-500/40 bg-emerald-500/10 text-foreground'
-                      : 'border-rose-500/40 bg-rose-500/10 text-foreground',
+                      ? 'border-success/40 bg-success/10 text-foreground'
+                      : 'border-destructive/40 bg-destructive/10 text-foreground',
                   )}
                   role="status"
                 >

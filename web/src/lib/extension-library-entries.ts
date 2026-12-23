@@ -194,7 +194,7 @@ function problems(diagnostics: readonly { severity: string }[]): number {
 }
 
 export function pluginStatus(plugin: PluginEntry): ExtensionStatus {
-  if (plugin.unavailable) return { tone: 'muted', label: t`Unavailable` };
+  if (plugin.unavailable) return { tone: 'inactive', label: t`Unavailable` };
   if (!plugin.trusted) return { tone: 'warning', label: t`Not enabled` };
   const errors = problems(plugin.diagnostics);
   if (errors)

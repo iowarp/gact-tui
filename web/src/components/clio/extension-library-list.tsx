@@ -221,6 +221,7 @@ export function ExtensionLibraryYours({
               <SlotButton
                 disabled
                 label={t`${ph({ name: entry.title })} unavailable`}
+                onClick={() => {}}
                 reason={unavailableHint}
               >
                 {t`Unavailable`}
@@ -237,7 +238,7 @@ export function ExtensionLibraryYours({
           }
           status={
             unavailableReason
-              ? { tone: 'muted', label: t`Unavailable` }
+              ? { tone: 'inactive', label: t`Unavailable` }
               : unavailablePage
                 ? { tone: 'error', label: t`Page unavailable` }
                 : entry.status

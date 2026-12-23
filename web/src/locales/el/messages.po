@@ -193,8 +193,8 @@ msgid "This A2A agent did not advertise configurable settings (Agent Card is rea
 msgstr "Αυτός ο πράκτορας A2A δεν δήλωσε παραμετροποιήσιμες ρυθμίσεις (η κάρτα πράκτορα είναι μόνο για ανάγνωση)."
 
 #: src/routes/code-page.tsx
-msgid "Uses your CLIO sign-in and model catalog"
-msgstr "Χρησιμοποιεί τη σύνδεση και τον κατάλογο μοντέλων CLIO"
+msgid "Uses your {agent} sign-in and model catalog"
+msgstr "Χρησιμοποιεί τη σύνδεση και τον κατάλογο μοντέλων {agent}"
 
 #: src/components/clio/external-agent-diff-panel.tsx
 msgid "Worktree changes"

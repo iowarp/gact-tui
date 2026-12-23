@@ -55,9 +55,6 @@ export function NavigationPluginPages() {
               if (isMobile) setOpenMobile(false);
               navigate('/code');
             }}
-            title={
-              codeAgent.availability.available ? t`Code` : codeAgent.availability.message
-            }
             tooltip={
               codeAgent.availability.available ? t`Code` : codeAgent.availability.message
             }
