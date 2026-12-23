@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useMemo, useRef, useState } from 'react';
+import { useRetainedState } from '@/lib/a2ui/retained-state';
 import { useRepository } from '@/hooks/use-repository';
 import { useAutoDatasetSelection } from '@/lib/a2ui/auto-dataset-selection';
 import { inlineSelectionKey } from '@/lib/a2ui/inline-selection-key';
@@ -123,12 +124,14 @@ export function ClioSelectableDataTable({
   setSelection,
   pageSize,
 }: ClioSelectableDataTableProps) {
-  const [localSelectedOnly, setLocalSelectedOnly] = useState(false);
+  const [localSelectedOnly, setLocalSelectedOnly] = useRetainedState('inline:selectedOnly', false);
   const [localSelection, setLocalSelection] = useState<SelectionState>();
-  const [inlineFilters, setInlineFilters] = useState<ReadonlyMap<string, ClioColumnFilterValue>>(
-    new Map(),
-  );
-  const [inlineSort, setInlineSort] = useState<{ column: string; desc: boolean } | undefined>();
+  const [inlineFilters, setInlineFilters] = useRetainedState<
+    ReadonlyMap<string, ClioColumnFilterValue>
+  >('inline:filters', () => new Map());
+  const [inlineSort, setInlineSort] = useRetainedState<
+    { column: string; desc: boolean } | undefined
+  >('inline:sort', undefined);
   const keys = useMemo(() => columns.map(columnKey), [columns]);
   const inlineIdentity = useMemo(() => {
     if (server || setSelection) return undefined;
@@ -420,9 +423,12 @@ export function ClioDataTableArtifactSource({
   const effectiveSelection = setSelection ? selection : autoSelection.selection;
   const effectiveSetSelection = setSelection ?? autoSelection.setSelection;
   const repository = useRepository();
-  const [pageIndex, setPageIndex] = useState(0);
-  const [pageSize, setPageSize] = useState(initialPageSize ?? DEFAULT_DATA_TABLE_PAGE_SIZE);
-  const [selectedOnly, setSelectedOnly] = useState(false);
+  const [pageIndex, setPageIndex] = useRetainedState('pageIndex', 0);
+  const [pageSize, setPageSize] = useRetainedState(
+    'pageSize',
+    initialPageSize ?? DEFAULT_DATA_TABLE_PAGE_SIZE,
+  );
+  const [selectedOnly, setSelectedOnly] = useRetainedState('selectedOnly', false);
   const selectionState = useMemo(
     () => selectionForField(parseSelectionState(effectiveSelection), effectiveSelectionField),
     [effectiveSelection, effectiveSelectionField],
@@ -437,7 +443,10 @@ export function ClioDataTableArtifactSource({
   const selectedValuesKey = JSON.stringify(selectedValues);
   const activeSelectedOnly =
     selectedOnly && selectedValues.length > 0 && selectedValues.length <= 10_000;
-  const [lastSelectedValuesKey, setLastSelectedValuesKey] = useState(selectedValuesKey);
+  const [lastSelectedValuesKey, setLastSelectedValuesKey] = useRetainedState(
+    'selectedValuesKey',
+    selectedValuesKey,
+  );
   if (selectedValuesKey !== lastSelectedValuesKey) {
     setLastSelectedValuesKey(selectedValuesKey);
     if (selectedOnly) setPageIndex(0);
@@ -448,10 +457,13 @@ export function ClioDataTableArtifactSource({
   // own `dataQuery.sort` (already a list; multiple keys apply in order)
   // shows and applies unchanged, so clearing a click-to-sort column restores
   // the producer's base ordering rather than falling back to no sort at all.
-  const [sortOverride, setSortOverride] = useState<{ column: string; desc: boolean } | undefined>(
-    undefined,
+  const [sortOverride, setSortOverride] = useRetainedState<
+    { column: string; desc: boolean } | undefined
+  >('sort', undefined);
+  const [filters, setFilters] = useRetainedState<ReadonlyMap<string, ClioColumnFilterValue>>(
+    'filters',
+    () => new Map(),
   );
-  const [filters, setFilters] = useState<ReadonlyMap<string, ClioColumnFilterValue>>(new Map());
 
   // A new artifact or a materially different base query is a new dataset:
   // the viewer's own page/sort/filter overrides describe the OLD one and
@@ -460,7 +472,7 @@ export function ClioDataTableArtifactSource({
   // Adjusted during render (see https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes),
   // same pattern as `data-table-column-filter.tsx`'s `syncedValue`.
   const resetKey = `${dataUri}\u0000${JSON.stringify(dataQuery ?? null)}`;
-  const [lastResetKey, setLastResetKey] = useState(resetKey);
+  const [lastResetKey, setLastResetKey] = useRetainedState('resetKey', resetKey);
   if (resetKey !== lastResetKey) {
     setLastResetKey(resetKey);
     setPageIndex(0);
@@ -514,14 +526,20 @@ export function ClioDataTableArtifactSource({
     return rows?.[0] ? Object.keys(rows[0]) : undefined;
   }, [columns, rows, schema]);
 
-  const handlePaginationChange = useCallback((next: { pageIndex: number; pageSize: number }) => {
-    setPageSize(next.pageSize);
-    setPageIndex(next.pageIndex);
-  }, []);
-  const handleSortChange = useCallback((next: { column: string; desc: boolean } | undefined) => {
-    setSortOverride(next);
-    setPageIndex(0);
-  }, []);
+  const handlePaginationChange = useCallback(
+    (next: { pageIndex: number; pageSize: number }) => {
+      setPageSize(next.pageSize);
+      setPageIndex(next.pageIndex);
+    },
+    [setPageIndex, setPageSize],
+  );
+  const handleSortChange = useCallback(
+    (next: { column: string; desc: boolean } | undefined) => {
+      setSortOverride(next);
+      setPageIndex(0);
+    },
+    [setPageIndex, setSortOverride],
+  );
   const handleFilterChange = useCallback(
     (column: string, value: ClioColumnFilterValue | undefined) => {
       setFilters((current) => {
@@ -532,7 +550,7 @@ export function ClioDataTableArtifactSource({
       });
       setPageIndex(0);
     },
-    [],
+    [setFilters, setPageIndex],
   );
   const columnKind = useCallback(
     (key: string) => columnKindFromSchema(schema, key) ?? columnKindFromRows(rows, key),
@@ -573,6 +591,8 @@ export function ClioDataTableArtifactSource({
       rows,
       activeSelectedOnly,
       selectedValues.length,
+      setPageIndex,
+      setSelectedOnly,
     ],
   );
 

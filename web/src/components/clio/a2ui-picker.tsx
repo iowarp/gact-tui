@@ -1,7 +1,7 @@
 import { createComponentImplementation } from '@a2ui/react/v0_9';
 import { CommonSchemas } from '@a2ui/web_core/v0_9';
 import { ChevronRightIcon, SearchIcon } from 'lucide-react';
-import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useId, useMemo, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { z } from 'zod';
 import { ClioDataTable, type ClioDataColumn, type ClioDataRow } from './data-table';
 import { Button } from '@/components/ui/button';
@@ -16,6 +16,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { fireRawAction, type RawActionContext } from '@/lib/a2ui/raw-action';
+import { RetainViewState } from '@/lib/a2ui/retain-view-state';
+import { useRetainedState } from '@/lib/a2ui/retained-state';
 import { cn } from '@/lib/utils';
 import { t, ph } from '@lingui/core/macro';
 
@@ -198,12 +200,12 @@ function PickerList({
   labelId: string;
   pick: (value: string) => void;
 }) {
-  const [query, setQuery] = useState('');
-  const [expanded, setExpanded] = useState(false);
-  const [toggled, setToggled] = useState<{ key: string; open: Record<string, boolean> }>({
-    key: '',
-    open: {},
-  });
+  const [query, setQuery] = useRetainedState('query', '');
+  const [expanded, setExpanded] = useRetainedState('expanded', false);
+  const [toggled, setToggled] = useRetainedState<{ key: string; open: Record<string, boolean> }>(
+    'groups',
+    { key: '', open: {} },
+  );
   const listRef = useRef<HTMLDivElement>(null);
   const found = useMemo(
     () => props.items.filter((item) => matches(item, query)),
@@ -493,14 +495,17 @@ function PickerTable({
   labelId: string;
   pick: (value: string) => void;
 }) {
-  const [query, setQuery] = useState('');
-  const [sort, setSort] = useState<{ column: string; desc: boolean } | undefined>();
-  const [facets, setFacets] = useState<Record<string, string>>({});
+  const [query, setQuery] = useRetainedState('query', '');
+  const [sort, setSort] = useRetainedState<{ column: string; desc: boolean } | undefined>(
+    'sort',
+    undefined,
+  );
+  const [facets, setFacets] = useRetainedState<Record<string, string>>('facets', {});
   // Groups the person opened or closed, for the search and filters they were set under.
-  const [toggled, setToggled] = useState<{ key: string; open: Record<string, boolean> }>({
-    key: '',
-    open: {},
-  });
+  const [toggled, setToggled] = useRetainedState<{ key: string; open: Record<string, boolean> }>(
+    'groups',
+    { key: '', open: {} },
+  );
   const columns = useMemo(() => props.columns ?? [], [props.columns]);
   const facetColumns = useMemo(() => columns.filter((column) => column.filter), [columns]);
   const columnKinds = useMemo(
@@ -849,9 +854,11 @@ export function ClioPicker({
 export const ClioPickerCatalogComponent = createComponentImplementation(
   { name: 'clio.picker.v1', schema: pickerSchema },
   ({ props, context }) => (
-    <ClioPicker
-      context={context as unknown as Parameters<typeof ClioPicker>[0]['context']}
-      props={props as unknown as Parameters<typeof ClioPicker>[0]['props']}
-    />
+    <RetainViewState id={context.componentModel.id} owner={context.surfaceComponents}>
+      <ClioPicker
+        context={context as unknown as Parameters<typeof ClioPicker>[0]['context']}
+        props={props as unknown as Parameters<typeof ClioPicker>[0]['props']}
+      />
+    </RetainViewState>
   ),
 );
