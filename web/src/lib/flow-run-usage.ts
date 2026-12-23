@@ -7,6 +7,7 @@ export const MODEL_CHOICE_SOURCE: Record<string, string> = {
   prefers: t`its preference`,
   inherited: t`the caller’s model`,
   person: t`chosen by you`,
+  script: t`this conversation’s settings`,
 };
 
 export function shortModel(ref: string): string {

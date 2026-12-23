@@ -1231,6 +1231,11 @@ msgstr "{0, plural, one {Mostrar # archivo de esta respuesta} other {Mostrar los
 msgid "{0, plural, one {Show # more resource} other {Show # more resources}}"
 msgstr "{0, plural, one {Mostrar # recurso más} other {Mostrar # recursos más}}"
 
+#. placeholder {0}: tools.length
+#: src/components/clio/session-settings-tools.tsx
+msgid "{0, plural, one {Show # tool} other {Show all # tools}}"
+msgstr "{0, plural, one {Mostrar # herramienta} other {Mostrar las # herramientas}}"
+
 #. placeholder {0}: otherFields.length
 #: src/components/clio/tool-operation-value.tsx
 msgid "{0, plural, one {Show all # field} other {Show all # fields}}"
@@ -4871,6 +4876,10 @@ msgstr "{source}, ref {ref}, commit instalado {commit}"
 msgid "{source}, ref {ref}, installed commit unavailable"
 msgstr "{source}, ref {ref}, commit instalado no disponible"
 
+#: src/components/clio/session-settings-numbers.tsx
+msgid "{source}. No limit"
+msgstr "{source}. Sin límite"
+
 #: src/components/ai-elements/sources.tsx
 msgid "{sourceCount, plural, one {# source} other {# sources}}"
 msgstr "{sourceCount, plural, one {# fuente} other {# fuentes}}"
@@ -5905,6 +5914,10 @@ msgstr "Un script en segundo plano no tiene un paso del modelo al que adjuntarse
 #: src/components/clio/image-reach.ts
 msgid "A background script has no model step to attach to, so the model did not see this PDF."
 msgstr "Un script en segundo plano no tiene un paso del modelo al que adjuntarse, así que el modelo no vio este PDF."
+
+#: src/components/clio/session-settings-tools.tsx
+msgid "A blocked tool is hidden from the agent, and a call to it is refused. The agent can call a tool itself, from a script it writes, or both."
+msgstr "Una herramienta bloqueada queda oculta para el agente y las llamadas a ella se rechazan. El agente puede llamar a una herramienta directamente, desde un script que escribe o de ambas formas."
 
 #: src/components/clio/model-acquisition.tsx
 msgid "A branch or tag is resolved once to a commit. Retries keep that same commit even if the branch changes."
@@ -7465,6 +7478,7 @@ msgid "agent"
 msgstr "agente"
 
 #: src/components/clio/activity-timeline-list.tsx
+#: src/components/clio/agent-window.tsx
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/infrastructure-overview.tsx
@@ -7479,7 +7493,6 @@ msgstr "agente"
 #: src/components/clio/task-activity-row.tsx
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/work-kind-status.tsx
-#: src/components/clio/workbench-tab-storage.ts
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/lib/composer-reference-domain.ts
 #: src/lib/global-search-commands.ts
@@ -8973,6 +8986,10 @@ msgstr "Artefactos"
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "Artifacts couldn't be listed"
 msgstr "No se pudieron listar los artefactos"
+
+#: src/components/clio/session-settings-tools.tsx
+msgid "As every other tool"
+msgstr "Como las demás herramientas"
 
 #: src/components/clio/memory-import-dialog.tsx
 msgid "As in the export"
@@ -10525,6 +10542,7 @@ msgstr "ID de llamada"
 msgid "Call tools"
 msgstr "Ejecutar herramientas"
 
+#: src/components/clio/session-settings-tools.tsx
 #: src/components/clio/settings-tool-detail.tsx
 #: src/components/clio/settings-tools-group-row.tsx
 #: src/components/clio/settings-tools-header.tsx
@@ -10541,6 +10559,11 @@ msgstr "Llamado por para {group}"
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "Called by for {name}"
 msgstr "Llamado por para {name}"
+
+#. placeholder {0}: tool.title
+#: src/components/clio/session-settings-tools.tsx
+msgid "Called by: {0}"
+msgstr "Quién la llama: {0}"
 
 #: src/components/clio/settings-tools-group-row.tsx
 msgid "Called by: {callersLabel}"
@@ -11907,6 +11930,7 @@ msgstr "Elige un puerto más bajo para iniciar otro agente."
 
 #: src/components/clio/composer-model-label.tsx
 #: src/components/clio/model-picker.tsx
+#: src/components/clio/session-settings-models.tsx
 #: src/lib/school/tutorials/basics.ts
 msgid "Choose a model"
 msgstr "Elegir un modelo"
@@ -12192,6 +12216,10 @@ msgstr "Elige el motor para la nueva instancia con nombre."
 #: src/components/clio/settings-models-rows.tsx
 msgid "Choose the fast model"
 msgstr "Elegir el modelo rápido"
+
+#: src/components/clio/session-settings-models.tsx
+msgid "Choose the model it runs on."
+msgstr "Elige el modelo con el que se ejecuta."
 
 #: src/components/clio/composer-model-label.tsx
 msgid "Choose the model this conversation uses"
@@ -12533,6 +12561,7 @@ msgid "close"
 msgstr "cerrar"
 
 #: src/components/clio/agent-needs-response.tsx
+#: src/components/clio/agent-window.tsx
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/composer-references.tsx
@@ -18504,6 +18533,10 @@ msgstr "Enriqueciendo metadatos"
 msgid "Enrollment and organization telemetry"
 msgstr "Inscripción y telemetría de la organización"
 
+#: src/components/clio/session-settings-numbers.tsx
+msgid "Enter {low} or more."
+msgstr "Escribe {low} o más."
+
 #: src/components/clio/settings-response-setting-error.ts
 msgid "Enter {minimum} to {maximum}."
 msgstr "Introduce un valor de {minimum} a {maximum}."
@@ -18539,6 +18572,10 @@ msgstr "Introduce una URL completa que empiece por http:// o https://."
 #: src/components/clio/github-revision-picker.tsx
 msgid "Enter a GitHub repository to choose its branch, tag, or commit."
 msgstr "Introduce un repositorio de GitHub para elegir su rama, etiqueta o commit."
+
+#: src/components/clio/session-settings-numbers.tsx
+msgid "Enter a number from {low} to {high}."
+msgstr "Escribe un número entre {low} y {high}."
 
 #: src/components/clio/settings-runtime.tsx
 msgid "Enter a number within the allowed range."
@@ -18578,6 +18615,7 @@ msgid "Enter a web address, like example.org"
 msgstr "Introduce una dirección web, como example.org"
 
 #: src/components/clio/question-form-shapes.ts
+#: src/components/clio/session-settings-numbers.tsx
 #: src/components/clio/settings-response-setting-error.ts
 msgid "Enter a whole number."
 msgstr "Introduce un número entero."
@@ -18859,6 +18897,10 @@ msgstr "Todas las teclas, agrupadas según dónde funcionan."
 #: src/components/clio/settings-schedule-time.ts
 msgid "Every Monday"
 msgstr "Todos los lunes"
+
+#: src/components/clio/session-settings-tools.tsx
+msgid "Every other tool"
+msgstr "Las demás herramientas"
 
 #: src/components/clio/cad-model-view.tsx
 msgid "Every part's triangles, for a slicer"
@@ -19545,6 +19587,7 @@ msgid "Fast file search isn't available, so searching files is slower."
 msgstr "La búsqueda rápida de archivos no está disponible, así que buscar archivos es más lento."
 
 #: src/components/clio/search-assistant.tsx
+#: src/components/clio/session-settings-models.tsx
 #: src/components/clio/settings-fleet.tsx
 #: src/components/clio/settings-models-rows.tsx
 #: src/lib/settings-search-rows.ts
@@ -20490,6 +20533,14 @@ msgstr "Según el sistema, ahora oscuro"
 msgid "Following your system, now light"
 msgstr "Según el sistema, ahora claro"
 
+#: src/components/clio/session-settings-tools.tsx
+msgid "Follows the line for every other tool."
+msgstr "Sigue la fila de las demás herramientas."
+
+#: src/components/clio/session-settings-models.tsx
+msgid "Follows the model of this conversation."
+msgstr "Sigue el modelo de esta conversación."
+
 #: src/components/reui/file-type.tsx
 msgid "Font file"
 msgstr "Archivo de fuente"
@@ -20756,6 +20807,7 @@ msgstr "Gratis, sin clave"
 msgid "Free, with your contact email"
 msgstr "Gratis, con tu correo de contacto"
 
+#: src/components/clio/session-settings-numbers.tsx
 #: src/components/clio/settings-models-form.ts
 msgid "Frequency penalty"
 msgstr "Penalización por frecuencia"
@@ -23733,6 +23785,10 @@ msgstr "Sus entradas se conocen cuando una conversación carga la herramienta."
 msgid "Its menu"
 msgstr "Su menú"
 
+#: src/components/clio/session-settings-models.tsx
+msgid "Its own choice"
+msgstr "Su propia elección"
+
 #: src/lib/search-source-text.ts
 msgid "Its own web index; filters by date and excluded sites."
 msgstr "Su propio índice web; filtra por fecha y sitios excluidos."
@@ -23752,6 +23808,10 @@ msgstr "Su página no está disponible en este momento."
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Its parts"
 msgstr "Sus partes"
+
+#: src/components/clio/session-settings-tools.tsx
+msgid "Its plugin decides"
+msgstr "Lo decide su complemento"
 
 #: src/lib/a2ui/server-surface.ts
 msgid "Its plugin does not declare the component catalog it uses."
@@ -24339,6 +24399,10 @@ msgstr "Capas"
 msgid "Layout and media"
 msgstr "Diseño y multimedia"
 
+#: src/components/clio/session-settings-numbers.tsx
+msgid "Leave {title} to the service"
+msgstr "Dejar al servicio: {title}"
+
 #: src/components/clio/managed-service-parameters.tsx
 msgid "Leave a field empty to keep the engine’s default. After it starts, the values actually in force are shown here."
 msgstr "Deja un campo vacío para mantener el valor predeterminado del motor. Una vez iniciado, aquí se muestran los valores realmente vigentes."
@@ -24362,6 +24426,10 @@ msgstr "Dejarlo en ejecución e iniciar otro"
 #: src/components/clio/plan-decision-controls.tsx
 msgid "Leave Plan mode"
 msgstr "Salir del modo Plan"
+
+#: src/components/clio/session-settings-tools.tsx
+msgid "Leave to the service"
+msgstr "Dejar al servicio"
 
 #: src/lib/plugin-presentation.ts
 msgid "leaves with it"
@@ -25444,6 +25512,10 @@ msgstr "Cargando la conservación de la sesión…"
 msgid "Loading session work…"
 msgstr "Cargando el trabajo de la sesión…"
 
+#: src/components/clio/session-settings-view.tsx
+msgid "Loading settings"
+msgstr "Cargando ajustes"
+
 #: src/routes/settings-window.tsx
 msgid "Loading settings…"
 msgstr "Cargando ajustes…"
@@ -25753,6 +25825,14 @@ msgstr "Bloqueado por política de organización"
 msgid "Locked by policy"
 msgstr "Bloqueado por política"
 
+#: src/lib/session-settings.ts
+msgid "Locked by your organization"
+msgstr "Bloqueado por tu organización"
+
+#: src/lib/session-settings.ts
+msgid "Locked by your organization: {reason}"
+msgstr "Bloqueado por tu organización: {reason}"
+
 #: src/lib/credential-location.ts
 msgid "Locked in encrypted vault"
 msgstr "Bloqueado en bóveda cifrada"
@@ -25824,6 +25904,7 @@ msgstr "Texto de prueba largo con acentos"
 msgid "Long conversations can be summarized to save space."
 msgstr "Las conversaciones largas se pueden resumir para ahorrar espacio."
 
+#: src/components/clio/session-settings-numbers.tsx
 #: src/components/clio/settings-models-form.ts
 msgid "Longest reply"
 msgstr "Respuesta más larga"
@@ -25888,6 +25969,10 @@ msgstr "Bajo"
 #: src/components/clio/settings-permissions-requests.tsx
 msgid "Low risk"
 msgstr "Riesgo bajo"
+
+#: src/components/clio/session-settings-numbers.tsx
+msgid "Lower repeats itself more between runs; higher varies more."
+msgstr "Un valor bajo da respuestas más parecidas entre ejecuciones; uno alto, más variadas."
 
 #: src/components/clio/primitives/shortcut-sheet.tsx
 msgid "Mac"
@@ -26991,6 +27076,7 @@ msgstr "Mín."
 msgid "Min {agent}"
 msgstr "{agentNameType, select, common {Versión mín. del agente} other {{agent} mín.}}"
 
+#: src/components/clio/session-settings-numbers.tsx
 #: src/components/clio/settings-models-form.ts
 msgid "Min P"
 msgstr "Min P"
@@ -27076,6 +27162,10 @@ msgstr "Modo: {modeLabel}"
 msgid "Model"
 msgstr "Modelo"
 
+#: src/components/clio/session-settings-models.tsx
+msgid "Model {name} runs on"
+msgstr "Modelo con el que se ejecuta {name}"
+
 #: src/lib/auth-grants.ts
 msgid "Model API gateway"
 msgstr "Pasarela de API de modelos"
@@ -27137,6 +27227,10 @@ msgstr "Descarga del modelo"
 #: src/components/clio/settings-models.tsx
 msgid "Model for new work. Also the service default."
 msgstr "Modelo para el trabajo nuevo. También es el predeterminado del servicio."
+
+#: src/components/clio/session-settings-models.tsx
+msgid "Model of {name}"
+msgstr "Modelo de {name}"
 
 #: src/components/clio/policy-payload-preview.tsx
 msgid "Model provider"
@@ -27250,6 +27344,10 @@ msgstr "No se pudieron cargar los modelos"
 #: src/components/clio/model-acquisition.tsx
 msgid "Models folder/repository--revision"
 msgstr "Carpeta de modelos/repositorio--revisión"
+
+#: src/components/clio/session-settings-models.tsx
+msgid "Models for other work"
+msgstr "Modelos para otras tareas"
 
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Models from {providerName}"
@@ -29453,6 +29551,14 @@ msgstr "Esta dirección no devolvió ningún servicio."
 msgid "No services selected"
 msgstr "Ningún servicio seleccionado"
 
+#: src/components/clio/session-settings-tools.tsx
+msgid "No setting"
+msgstr "Sin ajuste"
+
+#: src/components/clio/session-settings-tools.tsx
+msgid "No setting here"
+msgstr "Sin ajuste aquí"
+
 #: src/components/clio/settings-results.tsx
 msgid "No settings match “{query}”"
 msgstr "Ningún ajuste coincide con “{query}”"
@@ -29553,6 +29659,10 @@ msgstr "No hay ningún terminal aquí"
 #: src/components/clio/todo-tool-presentation.ts
 msgid "No todos in this list"
 msgstr "No hay pendientes en esta lista"
+
+#: src/components/clio/session-settings-tools.tsx
+msgid "No tool matches."
+msgstr "Ninguna herramienta coincide."
 
 #: src/lib/health-messages.ts
 msgid "No tools are available to the agent."
@@ -29690,6 +29800,7 @@ msgstr "Nodos {first} a {last}"
 #: src/components/clio/policy-display-labels.ts
 #: src/components/clio/policy-payload-preview.tsx
 #: src/lib/auth-grants.ts
+#: src/lib/session-settings.ts
 msgid "None"
 msgstr "Ninguno"
 
@@ -29705,6 +29816,10 @@ msgstr "Ninguno activo"
 #: src/components/clio/infrastructure-topology.tsx
 msgid "None added"
 msgstr "Ninguno añadido"
+
+#: src/components/clio/session-settings-models.tsx
+msgid "None chosen. This work runs on the conversation’s model."
+msgstr "Ninguno elegido. Estas tareas usan el modelo de la conversación."
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/infrastructure-overview.tsx
@@ -30153,6 +30268,7 @@ msgstr "Sin enviar"
 #: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/settings-runtime-control.tsx
+#: src/lib/session-settings.ts
 msgid "Not set"
 msgstr "Sin establecer"
 
@@ -30705,6 +30821,7 @@ msgstr "Bóveda de Obsidian Sync"
 #: src/components/clio/settings-reminders.tsx
 #: src/components/clio/settings-schema-copy.ts
 #: src/lib/reasoning-levels.ts
+#: src/lib/session-settings.ts
 msgid "Off"
 msgstr "Desactivado"
 
@@ -30842,6 +30959,7 @@ msgstr "Omitida"
 #: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/settings-reminders.tsx
 #: src/components/clio/settings-schema-copy.ts
+#: src/lib/session-settings.ts
 msgid "On"
 msgstr "Activado"
 
@@ -30947,6 +31065,10 @@ msgstr "Un dato o preferencia por línea"
 #: src/components/clio/attention-heat-view-controls.tsx
 msgid "One highlight per model token"
 msgstr "Un resaltado por token del modelo"
+
+#: src/components/clio/session-settings-models.tsx
+msgid "One model"
+msgstr "Un modelo concreto"
 
 #: src/components/clio/offer-list-dialog.tsx
 msgid "One of the first {cap}, brought in unless you untick it"
@@ -32323,6 +32445,10 @@ msgstr "Otros paquetes lo necesitan."
 msgid "Other parts"
 msgstr "Otras piezas"
 
+#: src/components/clio/session-settings-view.tsx
+msgid "Other settings"
+msgstr "Otros ajustes"
+
 #: src/lib/model-facets.ts
 msgid "Other tasks"
 msgstr "Otras tareas"
@@ -32972,6 +33098,7 @@ msgstr "permiso"
 
 #: src/components/clio/observability-activity.tsx
 #: src/components/clio/pending-interactions.tsx
+#: src/components/clio/session-settings-tools.tsx
 #: src/components/clio/settings-tool-detail.tsx
 #: src/components/clio/settings-tools-group-row.tsx
 #: src/components/clio/settings-tools-header.tsx
@@ -33022,6 +33149,11 @@ msgstr "Política de permisos"
 #: src/components/clio/composer-behavior-controls.tsx
 msgid "Permission policy: {approvalLabel}"
 msgstr "Política de permisos: {approvalLabel}"
+
+#. placeholder {0}: tool.title
+#: src/components/clio/session-settings-tools.tsx
+msgid "Permission: {0}"
+msgstr "Permiso: {0}"
 
 #: src/components/clio/settings-tools-group-row.tsx
 msgid "Permission: {group}"
@@ -33430,6 +33562,10 @@ msgstr "plugin"
 msgid "Plugin"
 msgstr "Complemento"
 
+#: src/components/clio/session-settings-tools.tsx
+msgid "Plugin and approval mode"
+msgstr "Complemento y modo de aprobación"
+
 #: src/lib/config-source-label.ts
 msgid "Plugin and tool settings"
 msgstr "Configuración de complementos y herramientas"
@@ -33806,6 +33942,7 @@ msgstr "Preparando…"
 msgid "Preprints in physics, computing, mathematics and more."
 msgstr "Preprints de física, computación, matemáticas y más."
 
+#: src/components/clio/session-settings-numbers.tsx
 #: src/components/clio/settings-models-form.ts
 msgid "Presence penalty"
 msgstr "Penalización por presencia"
@@ -37278,6 +37415,7 @@ msgstr "El trabajo recurrente sigue la zona horaria del servicio conectado."
 msgid "Repeats"
 msgstr "Se repite"
 
+#: src/components/clio/session-settings-numbers.tsx
 #: src/components/clio/settings-models-form.ts
 msgid "Repetition penalty"
 msgstr "Penalización por repetición"
@@ -38246,6 +38384,7 @@ msgstr "Recuperación"
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runs-load-state.tsx
 #: src/components/clio/script-run-body.tsx
+#: src/components/clio/session-settings-view.tsx
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-about.tsx
 #: src/components/clio/settings-agents.tsx
@@ -39378,6 +39517,10 @@ msgstr "Espectros de muestra"
 #: src/components/clio/settings-response-settings.tsx
 msgid "Sampling"
 msgstr "Muestreo"
+
+#: src/components/clio/session-settings-view.tsx
+msgid "Sampling and time"
+msgstr "Muestreo y tiempo"
 
 #: src/components/clio/a2ui-raster-viewport.tsx
 msgid "Sampling…"
@@ -40655,6 +40798,7 @@ msgid "See, add and remove the Python, npm and browser packages {agent}’s own 
 msgstr "Consulta, añade y quita los paquetes de Python, npm y navegador que usan las herramientas propias {agentNameType, select, common {del agente} other {de {agent}}}."
 
 #: src/components/clio/science-log-panel.tsx
+#: src/components/clio/session-settings-numbers.tsx
 #: src/components/clio/settings-models-form.ts
 msgid "Seed"
 msgstr "Semilla"
@@ -41305,6 +41449,11 @@ msgstr "Servicio en {hostLabel}"
 msgid "Service record"
 msgstr "Registro del servicio"
 
+#: src/components/clio/session-settings-tools.tsx
+#: src/lib/session-settings.ts
+msgid "Service setting"
+msgstr "Ajuste del servicio"
+
 #: src/components/clio/mcp-app-surface.tsx
 msgid "Service unavailable"
 msgstr "Servicio no disponible"
@@ -41650,6 +41799,10 @@ msgstr "Archivo de configuración {name}"
 msgid "Settings file on {host}"
 msgstr "Archivo de ajustes en {host}"
 
+#: src/components/clio/session-settings-view.tsx
+msgid "Settings for this conversation"
+msgstr "Ajustes de esta conversación"
+
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Settings locked by {org} on enrolled computers."
 msgstr "Ajustes bloqueados por {org} en los equipos inscritos."
@@ -41744,6 +41897,14 @@ msgstr "Caché compartida, gestionada fuera {agentNameType, select, common {del 
 #: src/components/clio/agent-packages.tsx
 msgid "Shared packages"
 msgstr "Paquetes compartidos"
+
+#: src/components/clio/session-settings-view.tsx
+msgid "Shared with “{rootTitle}”, which this conversation came from. A change applies to both."
+msgstr "Se comparten con “{rootTitle}”, de la que procede esta conversación. Un cambio se aplica a ambas."
+
+#: src/components/clio/session-settings-view.tsx
+msgid "Shared with the conversation this one came from. A change applies to both."
+msgstr "Se comparten con la conversación de la que procede esta. Un cambio se aplica a ambas."
 
 #: src/components/clio/conversation-inspector.tsx
 msgid "Shared workspace files"
@@ -41998,6 +42159,10 @@ msgstr "Ver tal como se envió"
 msgid "Show fewer"
 msgstr "Mostrar menos"
 
+#: src/components/clio/session-settings-numbers.tsx
+msgid "Show fewer sampling values"
+msgstr "Mostrar menos valores de muestreo"
+
 #: src/components/clio/workbench-activity-list.tsx
 msgid "Show finished work"
 msgstr "Mostrar trabajo terminado"
@@ -42119,6 +42284,10 @@ msgstr "Mostrar más conjuntos de datos"
 msgid "Show more opens the full result. Diff previews use twice this limit."
 msgstr "Mostrar más abre el resultado completo. Las vistas previas de diferencias usan el doble de este límite."
 
+#: src/components/clio/session-settings-numbers.tsx
+msgid "Show more sampling values"
+msgstr "Mostrar más valores de muestreo"
+
 #. placeholder {0}: rows.length - shown
 #: src/components/clio/context-sources.tsx
 msgid "Show more sources ({0})"
@@ -42143,6 +42312,10 @@ msgstr "Mostrar solo los complementos que añaden estos elementos"
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Show only the plugins that add tools"
 msgstr "Mostrar solo los complementos que añaden herramientas"
+
+#: src/components/clio/session-settings-tools.tsx
+msgid "Show only tools with a setting"
+msgstr "Mostrar solo las herramientas con ajustes"
 
 #: src/components/clio/workbench-strip.tsx
 msgid "Show open terminals"
@@ -44650,6 +44823,10 @@ msgstr "subagente"
 msgid "Subagent"
 msgstr "Subagente"
 
+#: src/components/clio/session-settings-models.tsx
+msgid "Subagent {name}"
+msgstr "Subagente {name}"
+
 #: src/components/clio/subagent-card.tsx
 msgid "Subagent cancelled"
 msgstr "Subagente cancelado"
@@ -44938,8 +45115,8 @@ msgid "Switch between this computer and remote hosts running {agent}."
 msgstr "Cambia entre este equipo y equipos remotos que ejecutan {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/components/clio/conversation-session-chip.tsx
-msgid "Switch conversation shown in Agent tab"
-msgstr "Cambiar la conversación mostrada en la pestaña Agente"
+msgid "Switch conversation shown in Agent window"
+msgstr "Cambiar la conversación que se muestra en la ventana Agente"
 
 #: src/lib/shortcuts/catalog.ts
 msgid "Switch machine"
@@ -44958,8 +45135,8 @@ msgid "Switch sources automatically"
 msgstr "Cambiar de fuente automáticamente"
 
 #: src/components/clio/agent-composition-view.tsx
-msgid "Switch this tab back to the conversation open in the transcript"
-msgstr "Volver a mostrar en esta pestaña la conversación abierta en la transcripción"
+msgid "Switch this window back to the conversation open in the transcript"
+msgstr "Volver a mostrar en esta ventana la conversación abierta en la transcripción"
 
 #: src/components/clio/settings-connection.tsx
 #: src/routes/connection-page.tsx
@@ -45386,6 +45563,7 @@ msgstr "Estado de telemetría actualizado."
 msgid "Tells the agent now; the prompt changes at the next compaction. Added tools are announced, not listed; removed plugins stay visible to the agent until then."
 msgstr "Se lo comunica al agente ahora; la instrucción cambia en la próxima compactación. Las herramientas añadidas se anuncian, no se enumeran; los complementos quitados siguen visibles para el agente hasta entonces."
 
+#: src/components/clio/session-settings-numbers.tsx
 #: src/components/clio/settings-models-form.ts
 msgid "Temperature"
 msgstr "Temperatura"
@@ -45699,6 +45877,10 @@ msgstr "El agente está listo."
 msgid "The agent is still writing the plan."
 msgstr "El agente aún está escribiendo el plan."
 
+#: src/components/clio/session-settings-numbers.tsx
+msgid "The agent is stopped when it shows no progress for this long. 0 means no limit."
+msgstr "El agente se detiene cuando no muestra avances durante este tiempo. 0 significa sin límite."
+
 #: src/components/clio/task-activity-row.tsx
 msgid "The agent is stopping. New input stays queued until its current execution exits."
 msgstr "El agente se está deteniendo. Las nuevas entradas permanecen en cola hasta que termine su ejecución actual."
@@ -45710,6 +45892,14 @@ msgstr "Se informa al agente de sus herramientas y puede llamarlas ya; la caché
 #: src/components/clio/mcp-app-look-waiting-notice.tsx
 msgid "The agent is waiting to see this view."
 msgstr "El agente espera para ver esta vista."
+
+#: src/components/clio/session-settings-view.tsx
+msgid "The agent is working and reads this setting when it starts. Change it when the agent finishes, or stop it first."
+msgstr "El agente está trabajando y lee este ajuste al empezar. Cámbialo cuando termine o detenlo antes."
+
+#: src/components/clio/session-settings-view.tsx
+msgid "The agent is working. Settings that are dimmed can change when it finishes."
+msgstr "El agente está trabajando. Los ajustes atenuados podrán cambiarse cuando termine."
 
 #: src/lib/plugin-presentation.ts
 msgid "The agent layer selects this plugin."
@@ -45772,6 +45962,10 @@ msgstr "La llamada del agente espera esto y después continúa."
 #: src/components/clio/settings-connection-dialogs.tsx
 msgid "The agent’s full address, including http or https."
 msgstr "La dirección completa del agente, incluido http o https."
+
+#: src/components/clio/session-settings-models.tsx
+msgid "The agent’s model"
+msgstr "El modelo del agente"
 
 #: src/components/clio/machines/machine-report-view.tsx
 msgid "The agent's report could not be read; the issue holds only what you write."
@@ -46093,7 +46287,7 @@ msgstr "La conversación no se cambió a {name}"
 msgid "The conversation you came from"
 msgstr "La conversación de la que vienes"
 
-#: src/components/clio/workbench-tab-content.tsx
+#: src/components/clio/agent-window.tsx
 msgid "The conversation's agent appears after you send your first message."
 msgstr "El agente de la conversación aparece después de que envíes tu primer mensaje."
 
@@ -46656,6 +46850,10 @@ msgstr "El valor predeterminado del modelo"
 msgid "The model's own default ({defaultName})"
 msgstr "El valor predeterminado del modelo ({defaultName})"
 
+#: src/components/clio/session-settings-numbers.tsx
+msgid "The model’s own value"
+msgstr "El valor propio del modelo"
+
 #: src/components/clio/workspace-resource-view.tsx
 msgid "The most recent conversion failed, so this structure is from the run before it."
 msgstr "La conversión más reciente falló, así que esta estructura es de la ejecución anterior."
@@ -46663,6 +46861,10 @@ msgstr "La conversión más reciente falló, así que esta estructura es de la e
 #: src/components/clio/workspace-resource-view.tsx
 msgid "The most recent conversion was cancelled, so this structure is from the run before it."
 msgstr "La conversión más reciente se canceló, así que esta estructura es de la ejecución anterior."
+
+#: src/components/clio/session-settings-numbers.tsx
+msgid "The most tokens of one model reply."
+msgstr "El máximo de tokens de una respuesta del modelo."
 
 #: src/components/clio/settings-models-form.ts
 msgid "The most tokens one reply may use."
@@ -47119,6 +47321,10 @@ msgstr "el entorno de ejecución se está iniciando"
 msgid "The same seed and settings repeat the same reply where the server supports it."
 msgstr "La misma semilla y los mismos ajustes repiten la misma respuesta si el servidor lo admite."
 
+#: src/components/clio/session-settings-numbers.tsx
+msgid "The same seed asks the model for the same choices again."
+msgstr "La misma semilla pide al modelo que repita las mismas elecciones."
+
 #: src/components/clio/school/stages/conversation-stage.tsx
 msgid "The sample catalog did not load."
 msgstr "No se cargó el catálogo de ejemplo."
@@ -47236,6 +47442,10 @@ msgstr "El servidor dejó de responder mientras se iniciaba."
 msgid "The server’s software could not be installed."
 msgstr "No se pudo instalar el software del servidor."
 
+#: src/components/clio/session-settings-tools.tsx
+msgid "The service and the plugin decide."
+msgstr "Deciden el servicio y el complemento."
+
 #: src/components/clio/composer-failure.ts
 msgid "The service answered, but its reply could not be read."
 msgstr "El servicio respondi?, pero no se pudo leer su respuesta."
@@ -47247,6 +47457,10 @@ msgstr "El servicio añade un punto de control; los mensajes anteriores permanec
 #: src/lib/service-version-error.ts
 msgid "The service at this address is not a {agent} this app can open."
 msgstr "El servicio en esta dirección no es un {agentNameType, select, common {agente} other {{agent}}} que esta aplicación pueda abrir."
+
+#: src/components/clio/session-settings-tools.tsx
+msgid "The service blocks it"
+msgstr "El servicio la bloquea"
 
 #: src/components/clio/composer-failure.ts
 msgid "The service can't be reached."
@@ -47495,6 +47709,14 @@ msgstr "Falló la solicitud al registro de catálogos A2UI del servidor de sesio
 msgid "The session server's A2UI catalog registry response could not be parsed: {detail}"
 msgstr "No se pudo analizar la respuesta del registro de catálogos A2UI del servidor de sesiones: {detail}"
 
+#: src/components/clio/session-settings-view.tsx
+msgid "The setting was not changed"
+msgstr "El ajuste no se cambió"
+
+#: src/components/clio/session-settings-view.tsx
+msgid "The settings couldn’t be loaded"
+msgstr "No se pudieron cargar los ajustes"
+
 #: src/components/clio/workspace-terminal-panel.tsx
 msgid "The shell is not running"
 msgstr "El shell no está en ejecución"
@@ -47588,6 +47810,10 @@ msgstr "el estudio no está en este servidor."
 #: src/components/clio/table-query-rows.ts
 msgid "the study source is not measurements, entries or records/<name>."
 msgstr "la fuente del estudio no es measurements, entries ni records/<name>."
+
+#: src/components/clio/session-settings-models.tsx
+msgid "The subagent’s own choice"
+msgstr "Lo elige el propio subagente"
 
 #: src/components/clio/conversation-summarization.tsx
 msgid "The summary replaced every earlier message"
@@ -47917,6 +48143,10 @@ msgstr "Estas instrucciones y registros se guardaron durante esta sesión. Expan
 #: src/components/clio/a2ui-map.tsx
 msgid "These points have no “{selectionField}” value to select by. Selecting a point here does nothing."
 msgstr "Estos puntos no tienen ningún valor de “{selectionField}” por el que seleccionar. Seleccionar un punto aquí no tiene efecto."
+
+#: src/components/clio/session-settings-view.tsx
+msgid "They apply to this conversation and its subagents, and change nothing else."
+msgstr "Se aplican a esta conversación y a sus subagentes, y no cambian nada más."
 
 #: src/components/clio/conversation-turn-model.ts
 #: src/components/clio/settings-connection-runtime.ts
@@ -48260,7 +48490,10 @@ msgstr "Esta conexión no puede modificar la memoria."
 #: src/components/clio/child-conversation-followup.tsx
 #: src/components/clio/conversation-rail.tsx
 #: src/components/clio/infrastructure-tools.tsx
+#: src/components/clio/session-settings-numbers.tsx
+#: src/components/clio/session-settings-tools.tsx
 #: src/components/clio/workbench-list-column.tsx
+#: src/lib/session-settings.ts
 msgid "This conversation"
 msgstr "Esta conversación"
 
@@ -48316,6 +48549,10 @@ msgstr "Esta conversación ejecuta un subagente definido. Sus complementos sigue
 msgid "This conversation runs a fixed helper agent whose mode cannot change."
 msgstr "Esta conversación usa un agente auxiliar fijo cuyo modo no puede cambiar."
 
+#: src/components/clio/session-settings-view.tsx
+msgid "This conversation runs from a script and nobody watches it, so a tool cannot wait for approval. Allow the tool or block it."
+msgstr "Esta conversación se ejecuta desde un script y nadie la supervisa, así que una herramienta no puede esperar aprobación. Permite la herramienta o bloquéala."
+
 #: src/components/clio/session-usage-readout.tsx
 msgid "This conversation’s account"
 msgstr "Cuenta de esta conversación"
@@ -48339,6 +48576,10 @@ msgstr "No se pudo guardar el progreso de esta conversación."
 #: src/components/clio/reply-failure.ts
 msgid "This conversation’s saved history couldn’t be read."
 msgstr "No se pudo leer el historial guardado de esta conversación."
+
+#: src/lib/flow-run-usage.ts
+msgid "this conversation’s settings"
+msgstr "los ajustes de esta conversación"
 
 #: src/lib/credential-location.ts
 msgid "This credential is supplied by your environment rather than stored locally."
@@ -48810,6 +49051,10 @@ msgstr "Este servicio no ofrece recordatorios."
 msgid "This service doesn’t offer web search settings."
 msgstr "Este servicio no ofrece configuración de búsqueda web."
 
+#: src/components/clio/session-settings-view.tsx
+msgid "This service has no settings for one conversation"
+msgstr "Este servicio no tiene ajustes por conversación"
+
 #: src/components/clio/path-picker.tsx
 msgid "This service has not exposed any folders yet. Enter a path manually, or use {product} for native folder browsing."
 msgstr "Este servicio aún no ha expuesto ninguna carpeta. Introduce una ruta manualmente o usa {product} para explorar carpetas de forma nativa."
@@ -49117,6 +49362,10 @@ msgstr "Tiempo que tardó el agente en responder"
 msgid "Time unavailable"
 msgstr "Hora no disponible"
 
+#: src/components/clio/session-settings-numbers.tsx
+msgid "Time without progress"
+msgstr "Tiempo sin avances"
+
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "Time zone"
 msgstr "Zona horaria"
@@ -49308,6 +49557,7 @@ msgstr "Duración"
 #: src/components/clio/run-record.tsx
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/server-surface-refusal-row.tsx
+#: src/components/clio/session-settings-tools.tsx
 #: src/components/clio/settings-tools-header.tsx
 #: src/components/clio/task-activity-row.tsx
 #: src/components/clio/tool-technical-details.tsx
@@ -49562,6 +49812,14 @@ msgstr "las herramientas leen en cualquier lugar de este equipo"
 msgid "Tools that leave"
 msgstr "Herramientas que se van"
 
+#: src/components/clio/session-settings-tools.tsx
+msgid "Tools the agent may call"
+msgstr "Herramientas que el agente puede usar"
+
+#: src/components/clio/session-settings-tools.tsx
+msgid "Tools without a line of their own"
+msgstr "Herramientas sin fila propia"
+
 #: src/components/clio/local-setup-status.tsx
 msgid "Tools: Python, Node.js, the browser and Office"
 msgstr "Herramientas: Python, Node.js, el navegador y Office"
@@ -49575,6 +49833,7 @@ msgstr "Herramientas: si cada herramienta de complemento se ejecuta, pregunta an
 msgid "Top"
 msgstr "Arriba"
 
+#: src/components/clio/session-settings-numbers.tsx
 #: src/components/clio/settings-models-form.ts
 msgid "Top K"
 msgstr "Top K"
@@ -49583,6 +49842,7 @@ msgstr "Top K"
 msgid "Top level"
 msgstr "Nivel superior"
 
+#: src/components/clio/session-settings-numbers.tsx
 #: src/components/clio/settings-models-form.ts
 msgid "Top P"
 msgstr "Top P"
@@ -50789,6 +51049,10 @@ msgstr "Actualiza el servicio del agente conectado para añadir conexiones MCP"
 msgid "Update the connected agent service to use this extension setup"
 msgstr "Actualiza el servicio de agente conectado para usar esta configuración de extensiones"
 
+#: src/components/clio/session-settings-view.tsx
+msgid "Update the service to give one conversation settings of its own."
+msgstr "Actualiza el servicio para dar ajustes propios a una conversación."
+
 #: src/components/clio/settings-fleet.tsx
 msgid "Update this connection’s agent to enable search."
 msgstr "Actualiza el agente de esta conexión para habilitar la búsqueda."
@@ -51281,6 +51545,10 @@ msgstr "Usa la tecla Flecha derecha para abrir una rama y la tecla Flecha izquie
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "Use the Right Arrow key to open the next column and the Left Arrow key to go back."
 msgstr "Usa la tecla Flecha derecha para abrir la columna siguiente y la tecla Flecha izquierda para volver."
+
+#: src/components/clio/session-settings-models.tsx
+msgid "Use the service’s fast model"
+msgstr "Usar el modelo rápido del servicio"
 
 #: src/components/clio/composer-spotter-model.tsx
 msgid "Use the Settings default for supervised review"
@@ -52477,6 +52745,14 @@ msgstr "Qué contiene el almacén de memoria del agente y con qué frecuencia re
 msgid "What the conversation is asked to do when the time comes."
 msgstr "Lo que se le pedirá hacer a la conversación cuando llegue el momento."
 
+#: src/components/clio/agent-window.tsx
+msgid "What the new conversation’s agent is made of."
+msgstr "De qué se compone el agente de la conversación nueva."
+
+#: src/components/clio/session-settings-models.tsx
+msgid "What the subagent prefers, else the agent’s model."
+msgstr "El que prefiere el subagente o, si no, el modelo del agente."
+
 #: src/components/clio/settings-connection.tsx
 msgid "What this agent cannot do on this connection."
 msgstr "Lo que este agente no puede hacer en esta conexión."
@@ -52484,6 +52760,10 @@ msgstr "Lo que este agente no puede hacer en esta conexión."
 #: src/components/clio/connector-setup-activity.tsx
 msgid "what this agent uses"
 msgstr "lo que usa este agente"
+
+#: src/components/clio/agent-window.tsx
+msgid "What this conversation’s agent is made of, and the settings of this conversation."
+msgstr "De qué se compone el agente de esta conversación y los ajustes de esta conversación."
 
 #: src/components/clio/flow-run-usage.tsx
 msgid "What this run used"
@@ -53227,6 +53507,10 @@ msgstr "Escribe o actúa"
 #: src/lib/model-capability-tags.ts
 msgid "Writes the whole answer at once and refines it in parallel steps (a diffusion model)."
 msgstr "Escribe toda la respuesta de una vez y la refina en pasos paralelos (un modelo de difusión)."
+
+#: src/components/clio/session-settings-models.tsx
+msgid "Writes titles, judges goals and explores files. The conversation keeps its own model."
+msgstr "Escribe títulos, evalúa objetivos y explora archivos. La conversación conserva su propio modelo."
 
 #: src/components/clio/workbench-variant-try-tab.tsx
 msgid "Writing {label}…"

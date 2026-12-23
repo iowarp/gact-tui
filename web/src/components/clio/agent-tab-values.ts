@@ -2,7 +2,7 @@ import type { AgentResolution } from '@clio/core/v3';
 import type { PluginContributions } from '@/lib/plugin-presentation';
 import { plural, t } from '@lingui/core/macro';
 
-/** The things an agent can use, each opening its own view in the Agent tab. */
+/** The things an agent can use, each opening its own view in the Agent window. */
 export type AgentUseKind = 'tools' | 'subagents' | 'skills' | 'instructions';
 
 export const AGENT_USE_LABELS: Record<AgentUseKind, string> = {

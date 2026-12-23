@@ -21,7 +21,6 @@ import { SessionWorkView } from './session-work';
 import { WorkspaceResourceBrowser } from './workspace-resource-browser';
 import { resourceDisplayName } from './host-folder';
 import { ClioSubagentCanvasView } from './subagent-canvas-view';
-import { AgentCompositionView } from './agent-composition-view';
 import { WorkbenchFlowTab } from './workbench-flow-tab';
 import { WorkbenchPlanTab } from './workbench-plan-tab';
 import { WorkbenchRunTab } from './workbench-run-tab';
@@ -93,8 +92,6 @@ export interface WorkbenchTabContentProps {
   diffActionError?: string;
   diffActionPending?: boolean;
   sessionView: ReactNode;
-  /** The Agent tab before the conversation exists (a new conversation's draft agent). */
-  agentView?: ReactNode;
   maximized: boolean;
   onOpenSubagent: (subagent: SubagentRun, target: SubagentOpenTarget) => void;
   onUndoDiff: (sessionId: string, workspaceId: string, changeId: string) => Promise<unknown>;
@@ -134,7 +131,6 @@ export function WorkbenchTabContent({
   diffActionError,
   diffActionPending,
   sessionView,
-  agentView,
   maximized,
   onOpenSubagent,
   onUndoDiff,
@@ -242,16 +238,6 @@ export function WorkbenchTabContent({
           resources={resources}
           workspaceId={workspaceId}
         />
-      );
-    case 'agent':
-      return sessionId ? (
-        <AgentCompositionView key={sessionId} sessionId={sessionId} workspaceId={workspaceId} />
-      ) : agentView ? (
-        agentView
-      ) : (
-        <p className="p-6 text-sm text-muted-foreground">
-          {t`The conversation's agent appears after you send your first message.`}
-        </p>
       );
     case 'workspace-file':
       return (

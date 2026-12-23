@@ -601,14 +601,14 @@ export async function workbenchJourney(r) {
   const agent = strip.getByRole('button', { name: 'Agent', exact: true }).first();
   if (await r.visible(agent, 1000)) {
     await r.measure(
-      'open canvas tab: Agent',
-      'tab',
+      'open window: Agent',
+      'dialog',
       () => agent.click(),
-      { css: '[aria-label="Workspace canvas"] [role="tab"][aria-selected="true"]', text: 'Agent' },
-      { control: agent, close: undefined },
+      { css: '[data-agent-window]' },
+      { close: 'Escape', control: agent },
     );
   }
-  // A fresh pocket opens no tab, so the menu is measured once the Agent tab is open.
+  // A fresh pocket opens no tab, so the menu is measured once a list is open.
   const activeTab = page
     .locator('[aria-label="Workspace canvas"] [role="tab"][aria-selected="true"]')
     .filter({ visible: true })

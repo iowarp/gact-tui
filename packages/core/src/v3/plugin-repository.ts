@@ -32,6 +32,11 @@ import {
   type SessionAgent,
 } from './plugin-domain.js';
 import { pluginReviewSchema, type PluginReview } from './plugin-review-schemas.js';
+import {
+  sessionSettingsSchema,
+  type SessionSettings,
+  type SessionSettingsPatch,
+} from './session-settings-domain.js';
 import { SessionObservabilityRepository } from './session-observability-repository.js';
 import {
   toolSettingsSchema,
@@ -464,6 +469,31 @@ export class PluginRepository extends SessionObservabilityRepository {
         ...(input.apply ? { apply: input.apply } : {}),
       },
       decode: (value) => sessionAgentSchema.parse(value),
+      signal,
+    });
+  }
+
+  /** The conversation's settings, each with its value and where it comes from. */
+  public sessionSettings(sessionId: string, signal?: AbortSignal): Promise<SessionSettings> {
+    return this.transport.request({
+      method: 'GET',
+      path: `/v1/sessions/${encodeURIComponent(sessionId)}/settings`,
+      decode: (value) => sessionSettingsSchema.parse(value),
+      signal,
+    });
+  }
+
+  /** Change some of the conversation's settings; a key not named keeps its value. */
+  public updateSessionSettings(
+    sessionId: string,
+    changes: SessionSettingsPatch,
+    signal?: AbortSignal,
+  ): Promise<SessionSettings> {
+    return this.transport.request({
+      method: 'PATCH',
+      path: `/v1/sessions/${encodeURIComponent(sessionId)}/settings`,
+      body: changes,
+      decode: (value) => sessionSettingsSchema.parse(value),
       signal,
     });
   }
