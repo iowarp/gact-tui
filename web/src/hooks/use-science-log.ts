@@ -11,6 +11,23 @@ export function scienceLogQueryKey(endpoint: string, sessionId: string) {
   return queryKeys.key('science-log', endpoint, sessionId);
 }
 
+/** How often the log is re-read while a run's state can change without a log event. */
+const LIVE_RUN_REREAD_MS = 10_000;
+
+/**
+ * Whether an experiment is running or its run state is unknown. A run that ends,
+ * or becomes readable, writes no log entry, so the server's status is re-read
+ * until no experiment is in either state.
+ */
+export function hasLiveExperiment(log: ScienceLog | undefined): boolean {
+  if (!log?.in_study) return false;
+  return log.entries.some((entry) => {
+    if (entry.type !== 'experiment') return false;
+    const status = entry.status.trim().toLowerCase();
+    return status === 'running' || status === 'unknown';
+  });
+}
+
 /**
  * The study a session belongs to, or `in_study: false`. Live `science.entry`
  * events merge into this read, and a `science.view` event (a study session
@@ -23,7 +40,8 @@ export function useScienceLog(sessionId: string, enabled = true, monitorReport =
     queryKey: scienceLogQueryKey(settings.endpoint, sessionId),
     enabled: Boolean(sessionId) && enabled,
     queryFn: ({ signal }) => repository.scienceLog(sessionId, signal),
-    refetchInterval: monitorReport ? 3000 : false,
+    refetchInterval: (query) =>
+      monitorReport ? 3000 : hasLiveExperiment(query.state.data) ? LIVE_RUN_REREAD_MS : false,
     retry: false,
   });
 }

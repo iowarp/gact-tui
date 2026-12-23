@@ -10899,6 +10899,10 @@ msgstr "接続できません"
 msgid "Can't check updates"
 msgstr "アップデートを確認できません"
 
+#: src/components/clio/science-log-model.ts
+msgid "Can't confirm yet whether this run is still going."
+msgstr "この実行が続いているかは、まだ確認できません。"
+
 #: src/lib/connection-attempt.ts
 #: src/routes/connection-page.tsx
 msgid "Can't connect"
@@ -39583,6 +39587,11 @@ msgstr "シェルを実行"
 #: src/components/clio/science-log-panel.tsx
 msgid "Run status"
 msgstr "実行状態"
+
+#: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-model.ts
+msgid "Run status unknown"
+msgstr "実行状態は不明"
 
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Run this conversation on"
