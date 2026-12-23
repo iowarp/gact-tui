@@ -65,7 +65,8 @@ function prPresentation(pr: MarketplaceSubmissionRecord): { tone: StatusTone; la
 }
 
 function formatIssue(issue: MarketplaceSubmissionIssue): string {
-  return issue.path ? `${issue.path}: ${issue.message}` : issue.message;
+  if (!issue.path || issue.message.startsWith(issue.path)) return issue.message;
+  return `${issue.path}: ${issue.message}`;
 }
 
 /** Pull request summary card showing the live link, status badge, and target branch. */
@@ -227,12 +228,11 @@ export function MarketplaceSubmitDialog({
             }
       }
       description={t`Check that this plugin stands on its own, review the pull request draft, and submit it to ${ph({ repo: targetRepo })} (${ph({ branch: targetBranch })}) from your GitHub account.`}
-      growDown
       onOpenChange={(open) => (open ? undefined : onClose())}
       open
       title={t`Submit ${ph({ plugin: pluginId })} to the public marketplace`}
     >
-      <div className="clio-scrollbar grid max-h-[64dvh] gap-4 overflow-y-auto pr-1">
+      <div className="clio-scrollbar grid max-h-[58dvh] gap-4 overflow-y-auto pr-1">
         {status.isPending ? (
           <StateView
             kind="loading"
