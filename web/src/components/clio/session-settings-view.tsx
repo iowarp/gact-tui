@@ -101,7 +101,7 @@ export function SessionSettingsView({
         <>
           <SettingsGroupLabel>{t`Other settings`}</SettingsGroupLabel>
           {other.map(([key, setting]) => (
-            <SettingsRow key={key} note={settingSourceText(setting)} title={key}>
+            <SettingsRow key={key} note={settingSourceText(setting)} title={otherSettingTitle(key)}>
               <span
                 className="min-w-0 text-meta whitespace-pre-wrap break-words"
                 data-slot="settings-value"
@@ -114,6 +114,20 @@ export function SessionSettingsView({
       ) : null}
     </section>
   );
+}
+
+/** A name a person can read for a setting this window shows and does not edit. */
+function otherSettingTitle(key: string): string {
+  switch (key) {
+    case 'sandbox.write':
+      return t`Folders its commands may write`;
+    case 'sandbox.env':
+      return t`Variables its commands see`;
+    case 'sandbox.network':
+      return t`Hosts it may reach`;
+    default:
+      return key;
+  }
 }
 
 function refusalText(error: Error): string {

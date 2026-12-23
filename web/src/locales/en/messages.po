@@ -20889,6 +20889,10 @@ msgstr "Folder, in place"
 msgid "Folders"
 msgstr "Folders"
 
+#: src/components/clio/session-settings-view.tsx
+msgid "Folders its commands may write"
+msgstr "Folders its commands may write"
+
 #: src/components/clio/workspace-folders.tsx
 msgid "Folders the agent may write"
 msgstr "Folders the agent may write"
@@ -22351,6 +22355,10 @@ msgstr "Hosts"
 #: src/components/clio/global-search-results.tsx
 msgid "Hosts could not be searched. Try again, or open Infrastructure."
 msgstr "Hosts could not be searched. Try again, or open Infrastructure."
+
+#: src/components/clio/session-settings-view.tsx
+msgid "Hosts it may reach"
+msgstr "Hosts it may reach"
 
 #: src/components/reui/time-picker.tsx
 msgid "Hour"
@@ -52712,6 +52720,10 @@ msgstr "Variable {number}"
 #: src/components/clio/model-picker-filter-ranges.ts
 msgid "Variable price (routers)"
 msgstr "Variable price (routers)"
+
+#: src/components/clio/session-settings-view.tsx
+msgid "Variables its commands see"
+msgstr "Variables its commands see"
 
 #: src/components/clio/knowledge-source-view.tsx
 msgid "vault"
