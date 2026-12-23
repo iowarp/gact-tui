@@ -531,6 +531,7 @@ function ConversationBody({
     revealActivity: disclosure?.revealActivity,
     tools: entities.tools,
     subagents: entities.subagents,
+    later,
   });
 
   const conversationViewportWidth = useTranscriptWidth({
