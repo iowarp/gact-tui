@@ -1,8 +1,11 @@
 import { cjk } from '@streamdown/cjk';
 import {
   Children,
+  cloneElement,
+  isValidElement,
   type ComponentProps,
   type CSSProperties,
+  type ReactElement,
   type ReactNode,
   useEffect,
   useRef,
@@ -83,23 +86,99 @@ function MarkdownLink({
   );
 }
 
-const streamdownComponents = { a: MarkdownLink, ol: MarkdownOrderedList, td: MarkdownTableCell };
+const streamdownComponents = {
+  a: MarkdownLink,
+  ol: MarkdownOrderedList,
+  td: MarkdownTableCell,
+  th: MarkdownTableHeaderCell,
+};
+
+const INLINE_PROTECT_TAGS = new Set([
+  'b',
+  'code',
+  'del',
+  'em',
+  'i',
+  'mark',
+  's',
+  'small',
+  'span',
+  'strong',
+  'sub',
+  'sup',
+]);
+
+type ProtectableElementProps = {
+  children?: ReactNode;
+  className?: string;
+  node?: { tagName?: string };
+};
+
+function inlineElementTag(element: ReactElement<ProtectableElementProps>): string | undefined {
+  if (typeof element.type === 'string') return element.type;
+  return typeof element.props.node?.tagName === 'string' ? element.props.node.tagName : undefined;
+}
+
+function protectNodes(children: ReactNode): { changed: boolean; node: ReactNode } {
+  let changed = false;
+  const mapped = Children.map(children, (child) => {
+    if (typeof child === 'string') {
+      if (!child.includes('-')) return child;
+      const parts = splitHyphenatedTokens(child);
+      if (parts.length === 1 && !parts[0].nowrap) return child;
+      changed = true;
+      return parts.map((part, index) =>
+        part.nowrap ? (
+          <span className="whitespace-nowrap" key={index}>
+            {part.text}
+          </span>
+        ) : (
+          part.text
+        ),
+      );
+    }
+    if (isValidElement<ProtectableElementProps>(child)) {
+      const tag = inlineElementTag(child);
+      if (
+        tag &&
+        INLINE_PROTECT_TAGS.has(tag) &&
+        child.props.children !== undefined &&
+        !(
+          typeof child.props.className === 'string' &&
+          child.props.className.includes('whitespace-nowrap')
+        )
+      ) {
+        const inner = protectNodes(child.props.children);
+        if (!inner.changed) return child;
+        changed = true;
+        return cloneElement(child, undefined, inner.node);
+      }
+    }
+    return child;
+  });
+  return { changed, node: changed ? mapped : children };
+}
 
 function protectHyphenatedTokens(children: ReactNode): ReactNode {
-  return Children.map(children, (child) => {
-    if (typeof child !== 'string' || !child.includes('-')) return child;
-    const parts = splitHyphenatedTokens(child);
-    if (parts.length === 1 && !parts[0].nowrap) return child;
-    return parts.map((part, index) =>
-      part.nowrap ? (
-        <span className="whitespace-nowrap" key={index}>
-          {part.text}
-        </span>
-      ) : (
-        part.text
-      ),
-    );
-  });
+  return protectNodes(children).node;
+}
+
+/** Streamdown's table header cell: wraps multi-word titles while keeping hyphenated tokens whole. */
+function MarkdownTableHeaderCell({
+  children,
+  className,
+  node: _node,
+  ...props
+}: ComponentProps<'th'> & ExtraProps) {
+  return (
+    <th
+      {...props}
+      className={cn('px-4 py-2 text-left font-semibold text-sm whitespace-normal', className)}
+      data-streamdown="table-header-cell"
+    >
+      {protectHyphenatedTokens(children)}
+    </th>
+  );
 }
 
 /** Streamdown's table cell, tagged for code/value nowrap and prose minimum measure. */
