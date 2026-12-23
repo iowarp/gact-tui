@@ -952,7 +952,7 @@ msgstr "{0, plural, one {# ενημέρωση} other {# ενημερώσεις}}
 #. placeholder {0}: normalized.replacedState.length
 #: src/components/clio/flow-detail-band.tsx
 msgid "{0, plural, one {# value replaced by a later step} other {# values replaced by a later step}}"
-msgstr "{0, plural, one {# ???? ??????????????? ??? ????????????? ????} other {# ????? ???????????????? ??? ????????????? ????}}"
+msgstr "{0, plural, one {# τιμή αντικαταστάθηκε από μεταγενέστερο βήμα} other {# τιμές αντικαταστάθηκαν από μεταγενέστερο βήμα}}"
 
 #. placeholder {0}: parseIntCount(worksFrom[1]!)
 #: src/components/clio/tool-operation.ts
@@ -4249,7 +4249,7 @@ msgstr "{name}: σε εκτέλεση"
 
 #: src/components/clio/flow-detail-band.tsx
 msgid "{name}: State values replaced"
-msgstr "{name}: ????? ?????????? ??? ????????????????"
+msgstr "{name}: Τιμές κατάστασης που αντικαταστάθηκαν"
 
 #: src/components/clio/machines/machine-compute.tsx
 msgid "{name}. Check again"
@@ -18479,7 +18479,7 @@ msgstr "Προηγούμενες εκτελέσεις"
 
 #: src/components/clio/flow-detail-band.tsx
 msgid "Earlier step"
-msgstr "??????????? ????"
+msgstr "Προηγούμενο βήμα"
 
 #: src/components/clio/comments/file-comments.tsx
 #: src/components/clio/document-workspace.tsx
@@ -24517,7 +24517,7 @@ msgstr "Διατηρεί την περιοχή της εικόνας και τη
 
 #: src/components/clio/flow-detail-band.tsx
 msgid "Kept ({step})"
-msgstr "??????????? ({step})"
+msgstr "Διατηρήθηκε ({step})"
 
 #: src/components/clio/source-s3-fields.tsx
 msgid "Kept by {agent} on the computer it runs on, for this source only; scripts and tools never see it."
@@ -24533,7 +24533,7 @@ msgstr "Διατηρείται στη μνήμη για αυτή τη συνεδ
 
 #: src/components/clio/flow-detail-band.tsx
 msgid "Kept value"
-msgstr "???? ??? ???????????"
+msgstr "Τιμή που διατηρήθηκε"
 
 #: src/components/clio/search-source-key-dialog.tsx
 msgid "Key"
@@ -24708,7 +24708,7 @@ msgstr "Υπάρχει επόμενη έξοδος πιο κάτω. Κάντε �
 
 #: src/components/clio/flow-detail-band.tsx
 msgid "Later step"
-msgstr "????????????? ????"
+msgstr "Μεταγενέστερο βήμα"
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
@@ -37886,7 +37886,7 @@ msgstr "Αντικαταστάθηκε"
 
 #: src/components/clio/flow-detail-band.tsx
 msgid "Replaced ({step})"
-msgstr "??????????????? ({step})"
+msgstr "Αντικαταστάθηκε ({step})"
 
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/science-log-model.ts
@@ -37899,7 +37899,7 @@ msgstr "αντικαταστάθηκε από νέο ερώτημα"
 
 #: src/components/clio/flow-detail-band.tsx
 msgid "Replaced value"
-msgstr "???? ??? ???????????????"
+msgstr "Τιμή που αντικαταστάθηκε"
 
 #. placeholder {0}: view.humanizeText(plainProse(check.statement))
 #: src/components/clio/science-checks-grid.tsx
@@ -44730,7 +44730,7 @@ msgstr "Άγνωστη κατάσταση"
 
 #: src/components/clio/flow-run-view.tsx
 msgid "state value replaced"
-msgstr "???? ?????????? ???????????????"
+msgstr "τιμή κατάστασης αντικαταστάθηκε"
 
 #: src/components/clio/science-log-panel.tsx
 msgid "Statement"
@@ -53495,7 +53495,7 @@ msgstr "Όταν εξαντληθεί το δωρεάν όριο μιας πηγ
 
 #: src/components/clio/flow-detail-band.tsx
 msgid "When more than one step writes the same workflow state key, the later step in the workflow definition wins and replaces the earlier value."
-msgstr "???? ??????????? ??? ??? ?????? ??????? ?? ???? ?????? ?????????? ????, ?????????? ?? ????????????? ???? ???? ?????? ??? ???? ??? ??????????? ??? ??????????? ????."
+msgstr "Όταν περισσότερα από ένα βήματα γράφουν το ίδιο κλειδί κατάστασης ροής εργασιών, υπερισχύει το μεταγενέστερο βήμα στον ορισμό της ροής εργασιών και αντικαθιστά την προηγούμενη τιμή."
 
 #: src/components/clio/source-s3-fields.tsx
 msgid "When to set an endpoint"

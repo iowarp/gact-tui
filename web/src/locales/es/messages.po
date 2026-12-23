@@ -53495,7 +53495,7 @@ msgstr "Cuando se agote la cuota gratuita de una fuente, usar la siguiente sin p
 
 #: src/components/clio/flow-detail-band.tsx
 msgid "When more than one step writes the same workflow state key, the later step in the workflow definition wins and replaces the earlier value."
-msgstr "Cuando m?s de un paso escribe la misma clave de estado del flujo, prevalece el paso posterior en la definici?n del flujo y reemplaza el valor anterior."
+msgstr "Cuando más de un paso escribe la misma clave de estado del flujo, prevalece el paso posterior en la definición del flujo y reemplaza el valor anterior."
 
 #: src/components/clio/source-s3-fields.tsx
 msgid "When to set an endpoint"
