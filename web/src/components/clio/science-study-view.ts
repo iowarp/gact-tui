@@ -448,7 +448,7 @@ export function buildStudyView(study: ScienceStudy): StudyView {
       basis: text(entry.fields['basis']),
       question,
       serves,
-      results: Number(derived['runs'] ?? outcomes.length) || 0,
+      results: Number(derived['results'] ?? outcomes.length) || 0,
       passes: Number(derived['passes'] ?? 0) || 0,
       failures: Number(derived['failures'] ?? 0) || 0,
       inconclusive: Number(derived['inconclusive'] ?? 0) || 0,
