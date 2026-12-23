@@ -149,6 +149,13 @@ test('an MCP App view closes and reopens through the agent', async ({ page, requ
   await expect(log.getByText('The timeline is open.')).toHaveCount(2, { timeout: 90_000 });
   await expect(views).toHaveCount(1);
 
+  await page.reload();
+  const activities = log.locator('[role="group"][data-row-run]:not([aria-busy="true"])');
+  await expect(activities).toHaveCount(2);
+  // During rehydration the tool's own disclosure can appear before the run folds.
+  const firstTurn = activities.first();
+  const disclosure = firstTurn.locator('[data-run-summary] [data-slot="activity-disclosure"]');
+  await expect(disclosure).toHaveAttribute('aria-expanded', 'false');
   const closedLookup = page.waitForResponse((response) =>
     response
       .url()
@@ -156,12 +163,7 @@ test('an MCP App view closes and reopens through the agent', async ({ page, requ
         `${agentUrl}/v1/sessions/${conversation.sessionId}/mcp-apps/${encodeURIComponent(firstApp!)}/closed?data_ref=`,
       ),
   );
-  await page.reload();
-  const firstTurn = log.getByRole('group', { name: /^Activity:/u }).first();
-  await firstTurn
-    .getByRole('button', { name: /^Expand /u })
-    .first()
-    .click();
+  await disclosure.click();
   const lookup = await closedLookup;
   expect(lookup.status(), await lookup.text()).toBe(200);
   // The agent kept the closed view's record: the card says why it closed, and the
