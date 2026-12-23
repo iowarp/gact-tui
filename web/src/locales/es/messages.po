@@ -42578,7 +42578,6 @@ msgstr "Mostrar {title}"
 #: src/components/clio/conversation-list-groups.tsx
 #: src/components/clio/data-table.tsx
 #: src/components/clio/flow-run-parts.tsx
-#: src/components/clio/plan-exit-interaction.tsx
 #: src/components/clio/tool-technical-details.tsx
 msgid "Show all"
 msgstr "Mostrar todo"
@@ -42721,6 +42720,10 @@ msgstr "Mostrar respuesta completa ({count} afirmaciones)"
 #: src/components/clio/latex-list.tsx
 msgid "Show full log"
 msgstr "Mostrar registro completo"
+
+#: src/components/clio/plan-exit-interaction.tsx
+msgid "Show full plan"
+msgstr "Mostrar plan completo"
 
 #: src/components/clio/open-question-list.tsx
 msgid "Show full question"

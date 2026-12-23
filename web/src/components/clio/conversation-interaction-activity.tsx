@@ -1,5 +1,6 @@
 import type { Artifact, PendingInteraction, PendingInteractionResponse } from '@clio/core/v3';
 import { isVariantPickInteraction } from '@/lib/variant-runs';
+import { isTurnEndingApprovalInteraction } from './agent-answer-domain';
 import { AgentAnswerActivity } from './agent-answer-activity';
 import { ConnectorSetupActivity } from './connector-setup-activity';
 import { InlinePlanExitResponse } from './plan-exit-interaction';
@@ -25,7 +26,7 @@ export function ConversationInteractionActivity({
   if (isVariantPickInteraction(interaction)) return null;
   if (interaction.kind === 'connector_setup')
     return <ConnectorSetupActivity interaction={interaction} />;
-  if (interaction.source.tool_name === 'plan_exit' && !compact) {
+  if (isTurnEndingApprovalInteraction(interaction) && !compact) {
     return (
       <InlinePlanExitResponse
         artifacts={artifacts}

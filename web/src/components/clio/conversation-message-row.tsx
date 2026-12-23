@@ -24,6 +24,8 @@ import { replyEnding } from './reply-ending';
 import { replyFailureActionLabels, replyFailureNeedsProviderInstall } from './reply-failure';
 import { ReplyRecoveryActions } from './reply-failure-recovery';
 import { ConversationTurn } from './conversation-turn';
+import { ConversationInteractionActivity } from './conversation-interaction-activity';
+import { turnEndingApprovalsForMessage } from './agent-answer-domain';
 import type { TurnEnd } from './conversation-activity-lane';
 import { VariantRunsForMessage } from './variant-runs-for-message';
 import { subagentsForTool } from './subagent-tool-link';
@@ -204,6 +206,18 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
     turnPresentation,
   );
   const { linkedSubagentIds, residualBlocks } = turn;
+  const turnEndingApprovals = useMemo(() => {
+    if (message.role !== 'assistant') return [];
+    const turnToolIds = turn.iterations.flatMap((iteration) =>
+      iteration.tools.map((tool) => tool.id),
+    );
+    return turnEndingApprovalsForMessage(message, entities.interactions, turnToolIds);
+  }, [entities.interactions, message, turn.iterations]);
+  const inlineActivityInteractions = useMemo(() => {
+    if (turnEndingApprovals.length === 0 || !entities.interactions) return entities.interactions;
+    const hoistedIds = new Set(turnEndingApprovals.map((item) => item.id));
+    return entities.interactions.filter((item) => !hoistedIds.has(item.id));
+  }, [entities.interactions, turnEndingApprovals]);
   // A delegation is recorded inside an assistant turn by the runtime. Keep its
   // input visible before the response while retaining later prompts at their step.
   const leadingDelegations = [];
@@ -556,6 +570,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                             messageAttentionIndex={messageAttentionIndex}
                             messageSessionId={message.session_id}
                             {...entities}
+                            interactions={inlineActivityInteractions}
                           />
                         ) : segment.kind === 'block' ? (
                           <ParentDelegationMessage
@@ -597,7 +612,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                               }
                               answerStarted={answerStarted}
                               artifacts={entities.artifacts}
-                              interactions={entities.interactions}
+                              interactions={inlineActivityInteractions}
                               iterations={segment.iterations}
                               mcpAppRepository={entities.mcpAppRepository}
                               messageAttentionIndex={messageAttentionIndex}
@@ -619,7 +634,6 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                   </>
                 ) : (
                   <>
-                    <VariantRunsForMessage message={message} />
                     <MessageBlockSequence
                       omitTrailingSourcesBlockId={lastAnswerTextBlockId}
                       omittedArtifactBlockIds={
@@ -632,7 +646,9 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                       resourcesFirst={message.role === 'user'}
                       compactReferences={message.role === 'user'}
                       {...entities}
+                      interactions={inlineActivityInteractions}
                     />
+                    <VariantRunsForMessage message={message} />
                     <ConversationSummonedWork metadata={message.metadata} />
                   </>
                 )}
@@ -686,6 +702,23 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                       signInProvider={signInProvider}
                     />
                   </>
+                ) : null}
+                {message.role === 'assistant' && turnEndingApprovals.length > 0 ? (
+                  <div className="flex min-w-0 flex-col gap-1" data-slot="turn-ending-approvals">
+                    {turnEndingApprovals.map((interaction) => (
+                      <div
+                        className={interaction.status === 'pending' ? 'my-1.5' : undefined}
+                        key={interaction.id}
+                      >
+                        <ConversationInteractionActivity
+                          artifacts={entities.artifacts}
+                          interaction={interaction}
+                          onOpenArtifact={entities.onOpenArtifact}
+                          onResponse={entities.onInteractionResponse}
+                        />
+                      </div>
+                    ))}
+                  </div>
                 ) : null}
               </MessageContent>
               {message.role === 'user' ? (
