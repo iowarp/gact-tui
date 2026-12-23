@@ -470,6 +470,7 @@ export function StudyFilterBar({
             <option value="unknown">{t`Run status unknown`}</option>
             <option value="done">{t`Done`}</option>
             <option value="abandoned">{t`Abandoned`}</option>
+            <option value="deferred">{t`Deferred`}</option>
             <option value="superseded">{t`Replaced`}</option>
           </select>
 

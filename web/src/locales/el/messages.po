@@ -8611,15 +8611,19 @@ msgstr "Άλλο παράθυρο χρησιμοποιεί αυτή τη σελ�
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/pending-interaction-question-response.tsx
 #: src/components/clio/question-interaction-forms.tsx
-#: src/components/clio/question-tool-presentation.ts
 #: src/components/clio/run-record.tsx
 #: src/components/clio/run-tab.tsx
+#: src/components/clio/variant-pick-card.tsx
+msgid "Answer"
+msgstr "Απάντηση"
+
+#: src/components/clio/question-tool-presentation.ts
 #: src/components/clio/science-findings.tsx
 #: src/components/clio/science-log-model.ts
 #: src/components/clio/science-log-panel.tsx
 #: src/components/clio/science-map.tsx
 #: src/components/clio/science-study-view.ts
-#: src/components/clio/variant-pick-card.tsx
+msgctxt "noun"
 msgid "Answer"
 msgstr "Απάντηση"
 
@@ -16880,6 +16884,11 @@ msgstr "Προεπιλογή: {tokens} token ({reason})"
 msgid "Default: no branch yet"
 msgstr "Προεπιλογή: δεν υπάρχει ακόμη κλάδος"
 
+#: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-model.ts
+msgid "Deferred"
+msgstr "Σε αναμονή"
+
 #: src/components/clio/resource-viewers.tsx
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Definition"
@@ -24533,6 +24542,10 @@ msgstr "Διατηρήθηκε ({step})"
 #: src/components/clio/source-s3-fields.tsx
 msgid "Kept by {agent} on the computer it runs on, for this source only; scripts and tools never see it."
 msgstr "{agentNameType, select, common {Το φυλάσσει ο πράκτορας στον υπολογιστή όπου εκτελείται, μόνο για αυτή την πηγή· τα σενάρια και τα εργαλεία δεν το βλέπουν ποτέ.} other {Το φυλάσσει ο πράκτορας {agent} στον υπολογιστή όπου εκτελείται, μόνο για αυτή την πηγή· τα σενάρια και τα εργαλεία δεν το βλέπουν ποτέ.}}"
+
+#: src/components/clio/science-log-model.ts
+msgid "Kept for later at your request. It hasn't run."
+msgstr "Κρατήθηκε για αργότερα, όπως ζητήσατε. Δεν έχει εκτελεστεί."
 
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Kept in"
@@ -33892,6 +33905,7 @@ msgid "Plan unavailable"
 msgstr "Το σχέδιο δεν είναι διαθέσιμο"
 
 #: src/components/clio/plan-decision-dock.tsx
+#: src/components/clio/plan-exit-interaction.tsx
 msgid "Plan waiting for your decision"
 msgstr "Σχέδιο που περιμένει την απόφασή σας"
 

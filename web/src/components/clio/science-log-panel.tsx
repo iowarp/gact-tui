@@ -519,7 +519,7 @@ function typeRows(
       return facts(entry, [[t`Description`, 'description']]);
     case 'conclusion':
       return [
-        ...facts(entry, [[t`Answer`, 'answer']]),
+        ...facts(entry, [[t({ message: 'Answer', context: 'noun' }), 'answer']]),
         [
           t`Claims`,
           <ConclusionClaims entry={entry} key="claims" linkedText={linkedText} links={links} reference={reference} />,
