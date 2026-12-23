@@ -40172,6 +40172,11 @@ msgstr "スクリプトでブロック"
 msgid "Script covered"
 msgstr "スクリプトで対応済み"
 
+#: src/components/clio/tool-compact-row.tsx
+msgctxt "tool outcome"
+msgid "script not running"
+msgstr "スクリプトは実行されていません"
+
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Script runs"
 msgstr "スクリプトで実行"
