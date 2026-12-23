@@ -6265,6 +6265,10 @@ msgstr "A path or pattern"
 msgid "A plugin folder containing plugin.json or .claude-plugin/plugin.json."
 msgstr "A plugin folder containing plugin.json or .claude-plugin/plugin.json."
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "A plugin named \"{plugin}\" already exists in {repo}."
+msgstr "A plugin named \"{plugin}\" already exists in {repo}."
+
 #: src/components/clio/question-interaction-forms.tsx
 msgid "A plugin names this address as its own"
 msgstr "A plugin names this address as its own"
@@ -10419,6 +10423,7 @@ msgid "Box selection is unavailable for this chart."
 msgstr "Box selection is unavailable for this chart."
 
 #: src/components/clio/github-revision-picker.tsx
+#: src/components/clio/marketplace-submit-dialog.tsx
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/settings-plugins.tsx
 msgid "Branch"
@@ -11530,6 +11535,7 @@ msgid "Changed since the agent viewed it"
 msgstr "Changed since the agent viewed it"
 
 #: src/components/clio/marketplace-github-publish.tsx
+#: src/components/clio/marketplace-submit-dialog.tsx
 msgid "Changed since you last published to {repository}."
 msgstr "Changed since you last published to {repository}."
 
@@ -11711,6 +11717,11 @@ msgstr "Check quality"
 msgid "Check server"
 msgstr "Check server"
 
+#: src/components/clio/marketplace-github-publish.tsx
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Check sign-in"
+msgstr "Check sign-in"
+
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/service-management-panel.tsx
 msgid "Check status"
@@ -11735,6 +11746,10 @@ msgstr "Check that it's running, then retry. Runs appear once it answers."
 #: src/lib/health-messages.ts
 msgid "Check that the disk holding {agent}'s memory has free space. This clears after the next successful save."
 msgstr "Check that the disk holding {agentNameType, select, common {the agent} other {{agent}}}'s memory has free space. This clears after the next successful save."
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Check that this plugin stands on its own, review the pull request draft, and submit it to {repo} ({branch}) from your GitHub account."
+msgstr "Check that this plugin stands on its own, review the pull request draft, and submit it to {repo} ({branch}) from your GitHub account."
 
 #: src/components/clio/settings-tools.tsx
 msgid "Check the command, arguments, or URL in Edit."
@@ -11906,6 +11921,10 @@ msgstr "Checking NDP endpoints"
 msgid "Checking Obsidian Sync…"
 msgstr "Checking Obsidian Sync…"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Checking plugin and GitHub account…"
+msgstr "Checking plugin and GitHub account…"
+
 #: src/components/clio/deploy-progress-model.ts
 msgid "Checking saved {agent} installs"
 msgstr "Checking saved {agentNameType, select, common {agent} other {{agent}}} installs"
@@ -12029,6 +12048,10 @@ msgstr "checks are still open"
 #: src/components/clio/settings-fleet.tsx
 msgid "Checks evidence of completion and guides the next step."
 msgstr "Checks evidence of completion and guides the next step."
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Checks found issues to fix before submitting"
+msgstr "Checks found issues to fix before submitting"
 
 #: src/components/clio/activity-causal.ts
 #: src/components/clio/observability-activity.tsx
@@ -12850,6 +12873,7 @@ msgstr "close"
 #: src/components/clio/connect-frame.tsx
 #: src/components/clio/extension-library-panes.tsx
 #: src/components/clio/managed-service-host-selector.tsx
+#: src/components/clio/marketplace-submit-dialog.tsx
 #: src/components/clio/memory-scope-picker.tsx
 #: src/components/clio/model-acquisition.tsx
 #: src/components/clio/model-picker-catalog.tsx
@@ -12999,6 +13023,7 @@ msgid "Close workspace canvas"
 msgstr "Close workspace canvas"
 
 #: src/components/clio/ask-answered-row.tsx
+#: src/components/clio/marketplace-submit-dialog.tsx
 #: src/lib/variant-runs.ts
 msgid "Closed"
 msgstr "Closed"
@@ -15621,6 +15646,10 @@ msgstr "Could not load session: {error}"
 msgid "Could not load sign-ins on other machines."
 msgstr "Could not load sign-ins on other machines."
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Could not load submission checks."
+msgstr "Could not load submission checks."
+
 #: src/components/clio/script-run-body.tsx
 msgid "Could not load the rest: {error}"
 msgstr "Could not load the rest: {error}"
@@ -15841,6 +15870,10 @@ msgstr "Could not stop {label}: {message}"
 #: src/components/clio/sign-in-error-alert.tsx
 msgid "Could not stop the active turn."
 msgstr "Could not stop the active turn."
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Could not submit plugin."
+msgstr "Could not submit plugin."
 
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "Could not submit sanitized case bundle."
@@ -16691,6 +16724,10 @@ msgstr "Declared as {type}."
 #: src/components/clio/tool-schema-section.tsx
 msgid "Declared as a structured value."
 msgstr "Declared as a structured value."
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Declared dependencies"
+msgstr "Declared dependencies"
 
 #: src/components/clio/connector-setup-response.tsx
 #: src/components/clio/interaction-frame-header.tsx
@@ -18203,6 +18240,10 @@ msgstr "Draft {number} selected"
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Draft copied"
 msgstr "Draft copied"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Draft pull request"
+msgstr "Draft pull request"
 
 #: src/components/clio/science-report.tsx
 msgid "Draft the report with citations"
@@ -21540,6 +21581,10 @@ msgstr "GitHub Copilot"
 msgid "GitHub release assets and git LFS objects"
 msgstr "GitHub release assets and git LFS objects"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "GitHub sign-in required"
+msgstr "GitHub sign-in required"
+
 #: src/lib/github-releases.ts
 msgid "GitHub's limit for update checks from this network is used up until {time}."
 msgstr "GitHub's limit for update checks from this network is used up until {time}."
@@ -22431,6 +22476,10 @@ msgstr "Hurricane tracks"
 #: src/components/clio/a2ui-steps.tsx
 msgid "I did this"
 msgstr "I did this"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "I reviewed this plugin and pull request description and approve opening a pull request to {repo} from my GitHub account."
+msgstr "I reviewed this plugin and pull request description and approve opening a pull request to {repo} from my GitHub account."
 
 #: src/components/clio/settings-folders.tsx
 #: src/lib/a2ui/kernel-catalog-icon.tsx
@@ -27250,6 +27299,10 @@ msgstr "Menu"
 msgid "Merge"
 msgstr "Merge"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Merged"
+msgstr "Merged"
+
 #: src/components/clio/settings-fleet.tsx
 msgid "Merges, replaces and retires remembered facts."
 msgstr "Merges, replaces and retires remembered facts."
@@ -31496,6 +31549,7 @@ msgstr "open"
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/file-viewer-take.tsx
+#: src/components/clio/marketplace-submit-dialog.tsx
 #: src/components/clio/science-findings.tsx
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-study-view.ts
@@ -32070,6 +32124,10 @@ msgstr "Open Provider setup, select Codex and refresh its models."
 msgid "Open Providers"
 msgstr "Open Providers"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Open pull request"
+msgstr "Open pull request"
+
 #: src/components/clio/observability-activity.tsx
 msgid "Open question; agent can continue"
 msgstr "Open question; agent can continue"
@@ -32416,6 +32474,10 @@ msgstr "Opening desktop apps requires the desktop application."
 #: src/tauri/workspace-terminal.ts
 msgid "Opening folders is available in the installed desktop app."
 msgstr "Opening folders is available in the installed desktop app."
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Opening pull request…"
+msgstr "Opening pull request…"
 
 #: src/routes/runs-page.tsx
 msgid "Opening Runs"
@@ -33973,6 +34035,10 @@ msgstr "Plugin marketplaces in the Agent Plugins or Claude Code format are both 
 msgid "Plugin pages"
 msgstr "Plugin pages"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Plugin skills"
+msgstr "Plugin skills"
+
 #: src/components/clio/plugin-explorer.tsx
 msgid "Plugin source"
 msgstr "Plugin source"
@@ -35166,6 +35232,10 @@ msgstr "Publication {state}. {count, plural, one {# file was published.} other {
 msgid "Publish"
 msgstr "Publish"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Publish and share"
+msgstr "Publish and share"
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "Publish selected edits"
 msgstr "Publish selected edits"
@@ -35179,9 +35249,21 @@ msgstr "Publish the report?"
 msgid "Publish to GitHub"
 msgstr "Publish to GitHub"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Publish to GitHub…"
+msgstr "Publish to GitHub…"
+
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Publish to the public repository"
 msgstr "Publish to the public repository"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Publish to your GitHub repository"
+msgstr "Publish to your GitHub repository"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Publish your private plugins and agents to a GitHub repository you control, using your {agent} GitHub sign-in."
+msgstr "Publish your private plugins and agents to a GitHub repository you control, using your {agent} GitHub sign-in."
 
 #: src/components/clio/extension-library-panes.tsx
 msgid "Publish your saved agents, skills and plugins to a GitHub repository you control."
@@ -35194,6 +35276,10 @@ msgstr "Published client metadata URL"
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Published policy"
 msgstr "Published policy"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Published to {repository}. Add its URL from Marketplaces to load it in another {agent} home."
+msgstr "Published to {repository}. Add its URL from Marketplaces to load it in another {agent} home."
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Publishing isn’t available from this host."
@@ -35211,9 +35297,25 @@ msgstr "Publishing…"
 msgid "Pull"
 msgstr "Pull"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Pull request #{number}"
+msgstr "Pull request #{number}"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Pull request description"
+msgstr "Pull request description"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Pull request title"
+msgstr "Pull request title"
+
 #: src/components/clio/science-log-panel.tsx
 msgid "Purpose"
 msgstr "Purpose"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Push your private marketplace to a GitHub repository so you can install and load this plugin in another session or {agent} home."
+msgstr "Push your private marketplace to a GitHub repository so you can install and load this plugin in another session or {agent} home."
 
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Put the parts back together"
@@ -35605,6 +35707,10 @@ msgstr "Raw session events"
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Raw values"
 msgstr "Raw values"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Re-check"
+msgstr "Re-check"
 
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Re-enter passphrase"
@@ -36677,6 +36783,10 @@ msgstr "Refresh model catalogs"
 msgid "Refresh preview"
 msgstr "Refresh preview"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Refresh status"
+msgstr "Refresh status"
+
 #: src/routes/new-conversation-page.tsx
 msgid "Refresh the reference and try again."
 msgstr "Refresh the reference and try again."
@@ -36697,6 +36807,7 @@ msgstr "Refreshing models…"
 msgid "Refreshing organizations…"
 msgstr "Refreshing organizations…"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
 #: src/components/clio/ndp-source-picker.tsx
 #: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/refresh-button.tsx
@@ -38766,6 +38877,7 @@ msgstr "Retrieval"
 #: src/components/clio/managed-packages-progress.tsx
 #: src/components/clio/managed-packages-repair.tsx
 #: src/components/clio/marketplace-github-publish.tsx
+#: src/components/clio/marketplace-submit-dialog.tsx
 #: src/components/clio/mcp-app-reopen.tsx
 #: src/components/clio/mcp-server-log-viewer.tsx
 #: src/components/clio/memory-error-line.tsx
@@ -39090,6 +39202,10 @@ msgstr "Review service health, storage, activity and automation hooks. Status co
 #: src/components/clio/source-review-panel.tsx
 msgid "Review source changes"
 msgstr "Review source changes"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Review submission…"
+msgstr "Review submission…"
 
 #: src/components/clio/flow-trust-details.tsx
 msgid "Review the {plugin} plugin"
@@ -43161,9 +43277,13 @@ msgstr "Sign in to data source"
 msgid "Sign in to GitHub in {agent}, then check GitHub Copilot in Models."
 msgstr "Sign in to GitHub in {agentNameType, select, common {the agent} other {{agent}}}, then check GitHub Copilot in Models."
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Sign in to GitHub once in {agent} Settings so it can fork {repo} and open the pull request from your account."
+msgstr "Sign in to GitHub once in {agent} Settings so it can fork {repo} and open the pull request from your account."
+
 #: src/components/clio/marketplace-github-publish.tsx
-msgid "Sign in to GitHub to publish your plugins and agents to a repository with one click."
-msgstr "Sign in to GitHub to publish your plugins and agents to a repository with one click."
+msgid "Sign in to GitHub once in {agent} Settings to publish your plugins and agents to a repository from your account."
+msgstr "Sign in to GitHub once in {agent} Settings to publish your plugins and agents to a repository from your account."
 
 #: src/components/clio/connected-source-form.tsx
 msgid "Sign in to Globus to reach your collections."
@@ -43541,6 +43661,14 @@ msgstr "Signed in as {account}"
 #: src/components/clio/provider-connect-state.tsx
 msgid "Signed in to {name}."
 msgstr "Signed in to {name}."
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Signed in to GitHub"
+msgstr "Signed in to GitHub"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Signed in to GitHub as {account}"
+msgstr "Signed in to GitHub as {account}"
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Signed in to GitHub as {account}."
@@ -44192,6 +44320,10 @@ msgstr "Stall"
 #: src/components/clio/flow-run-presentation.ts
 msgid "Stalled"
 msgstr "Stalled"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Standalone and marketplace checks passed"
+msgstr "Standalone and marketplace checks passed"
 
 #: src/components/clio/model-context-window-choice.tsx
 #: src/components/clio/science-log-filter-bar.tsx
@@ -45329,6 +45461,10 @@ msgstr "Submission response"
 msgid "Submit"
 msgstr "Submit"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Submit {plugin} to the public marketplace"
+msgstr "Submit {plugin} to the public marketplace"
+
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "Submit a sanitized case bundle"
 msgstr "Submit a sanitized case bundle"
@@ -45344,6 +45480,14 @@ msgstr "Submit sanitized bundle"
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "Submit support bundle"
 msgstr "Submit support bundle"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Submit to public marketplace…"
+msgstr "Submit to public marketplace…"
+
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Submit to the public marketplace"
+msgstr "Submit to the public marketplace"
 
 #: src/components/clio/question-form-shapes.ts
 msgid "Submits to the {queue} queue on {allocation}."
@@ -45819,6 +45963,7 @@ msgstr "Taking back…"
 msgid "Tall"
 msgstr "Tall"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/science-how-we-know.tsx
 #: src/components/clio/science-log-model.ts
@@ -51939,10 +52084,6 @@ msgstr "Use an encrypted vault"
 msgid "Use an http:// or https:// address."
 msgstr "Use an http:// or https:// address."
 
-#: src/components/clio/marketplace-github-publish.tsx
-msgid "Use another account"
-msgstr "Use another account"
-
 #: src/components/clio/settings-schema-copy.ts
 msgid "Use conversation history"
 msgstr "Use conversation history"
@@ -52241,6 +52382,10 @@ msgstr "Valid until: {date}"
 msgid "Validate"
 msgstr "Validate"
 
+#: src/components/clio/marketplace-submit-dialog.tsx
+msgid "Validate that this plugin stands on its own and open a pull request to iowarp/clio-agent-marketplace from your GitHub account."
+msgstr "Validate that this plugin stands on its own and open a pull request to iowarp/clio-agent-marketplace from your GitHub account."
+
 #: src/components/clio/agent-answer-activity.tsx
 msgid "Validated by MCP schema"
 msgstr "Validated by MCP schema"
@@ -52427,6 +52572,7 @@ msgstr "Verifying…"
 #: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
+#: src/components/clio/marketplace-submit-dialog.tsx
 #: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Version"

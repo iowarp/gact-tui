@@ -330,6 +330,78 @@ export const localPublishResultSchema = localPublicationSchema.extend({
 });
 export type LocalPublishResult = z.infer<typeof localPublishResultSchema>;
 
+/** One finding from standalone and public-marketplace CI validation. */
+export const marketplaceSubmissionIssueSchema = z.object({
+  code: z.string(),
+  severity: forwardCompatibleEnum(['error', 'warning']).default('error'),
+  path: z.string().default(''),
+  message: z.string(),
+});
+export type MarketplaceSubmissionIssue = z.infer<typeof marketplaceSubmissionIssueSchema>;
+
+/** Standalone & public-marketplace validation verdict for a private plugin. */
+export const marketplaceValidationSchema = z.object({
+  ok: z.boolean(),
+  errors: z.array(marketplaceSubmissionIssueSchema).default([]),
+  warnings: z.array(marketplaceSubmissionIssueSchema).default([]),
+  own_skills: strings,
+  declared_requires: strings,
+  missing_skills: strings,
+});
+export type MarketplaceValidation = z.infer<typeof marketplaceValidationSchema>;
+
+/** Persisted pull request record for a public-marketplace submission. */
+export const marketplaceSubmissionRecordSchema = z
+  .object({
+    plugin: z.string(),
+    version: z.string().default(''),
+    target_repo: z.string(),
+    base_branch: z.string(),
+    fork_repo: z.string(),
+    head_branch: z.string(),
+    commit: z.string().default(''),
+    pr_number: z.number().int(),
+    pr_url: z.string(),
+    title: z.string().default(''),
+    state: forwardCompatibleEnum(['open', 'closed', 'merged']).default('open'),
+    merged: z.boolean().default(false),
+    draft: z.boolean().default(false),
+    submitted_by: z.string().default(''),
+    submitted_at: z.string().default(''),
+    refreshed_at: z.string().optional(),
+    refresh_error: z.string().optional(),
+  })
+  .passthrough();
+export type MarketplaceSubmissionRecord = z.infer<typeof marketplaceSubmissionRecordSchema>;
+
+/** Readiness, validation, drafted PR and live PR state for submitting a private plugin. */
+export const marketplaceSubmissionStatusSchema = z.object({
+  plugin: z.string(),
+  target_repo: z.string(),
+  target_branch: z.string(),
+  github: z.object({
+    signed_in: z.boolean(),
+    account_name: z.string(),
+    account_url: z.string(),
+  }),
+  validation: marketplaceValidationSchema,
+  name_available: z.boolean().nullable(),
+  name_check_error: z.string().default(''),
+  draft: z.object({
+    title: z.string(),
+    body: z.string(),
+  }),
+  submission: marketplaceSubmissionRecordSchema.nullable(),
+});
+export type MarketplaceSubmissionStatus = z.infer<typeof marketplaceSubmissionStatusSchema>;
+
+/** Result of opening a public-marketplace pull request for a private plugin. */
+export const marketplaceSubmissionResultSchema = z.object({
+  submission: marketplaceSubmissionRecordSchema,
+  validation: marketplaceValidationSchema,
+});
+export type MarketplaceSubmissionResult = z.infer<typeof marketplaceSubmissionResultSchema>;
+
 /**
  * Where an active plugin came from: `core` (every agent), `agent` (an agent
  * layer such as standard or science, named by `via`), `pack` (a member of the
