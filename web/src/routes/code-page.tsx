@@ -81,7 +81,19 @@ export function CodePage() {
     return codingAgents[0];
   }, [codingAgents, selectedAgentId]);
 
-  const externalAgentSessionsQuery = useExternalAgentSessions(selectedAgent?.id);
+  const [workspaceId, setWorkspaceId] = useState<string>('');
+  const targetWorkspaceId = workspaceId || activeWorkspaceId;
+  const workspaceNamesById = useMemo(
+    () => new Map(workspaces.map((ws) => [ws.id, workspaceName(ws)])),
+    [workspaces],
+  );
+
+  const workspaceScopeReady = !workspaceData.workspaces.isPending;
+  const externalAgentSessionsQuery = useExternalAgentSessions(selectedAgent?.id, {
+    enabled: workspaceScopeReady,
+    workspaceId: targetWorkspaceId || undefined,
+    limit: 20,
+  });
   const agentSessions = useMemo(
     () => externalAgentSessionsQuery.data ?? [],
     [externalAgentSessionsQuery.data],
@@ -89,15 +101,10 @@ export function CodePage() {
 
   const [selectedSessionId, setSelectedSessionId] = useState<string>('');
   const activeSession = useMemo(() => {
-    if (selectedSessionId) {
-      const explicit = agentSessions.find((s) => s.id === selectedSessionId);
-      if (explicit) return explicit;
-    }
-    return agentSessions[0];
+    if (!selectedSessionId) return undefined;
+    return agentSessions.find((s) => s.id === selectedSessionId);
   }, [agentSessions, selectedSessionId]);
 
-  const [workspaceId, setWorkspaceId] = useState<string>('');
-  const targetWorkspaceId = workspaceId || activeWorkspaceId;
   const [title, setTitle] = useState('');
   const [repoPath, setRepoPath] = useState('');
   const [baseBranch, setBaseBranch] = useState('');
@@ -233,7 +240,10 @@ export function CodePage() {
                 <select
                   aria-label={t`Connected agent`}
                   className="h-8 rounded-md border border-border bg-background px-2 text-xs font-medium text-foreground"
-                  onChange={(event) => setSelectedAgentId(event.currentTarget.value)}
+                  onChange={(event) => {
+                    setSelectedAgentId(event.currentTarget.value);
+                    setSelectedSessionId('');
+                  }}
                   value={selectedAgent.id}
                 >
                   {codingAgents.map((entry) => (
@@ -291,7 +301,10 @@ export function CodePage() {
                       <span className="text-muted-foreground">{t`Workspace`}</span>
                       <select
                         className="h-8 w-full rounded-md border border-border bg-background px-2 text-sm text-foreground"
-                        onChange={(event) => setWorkspaceId(event.currentTarget.value)}
+                        onChange={(event) => {
+                          setWorkspaceId(event.currentTarget.value);
+                          setSelectedSessionId('');
+                        }}
                         value={targetWorkspaceId}
                       >
                         {!targetWorkspaceId ? (
@@ -350,54 +363,98 @@ export function CodePage() {
             )}
 
             <section className="space-y-2.5">
-              <h2 className="text-sm font-medium text-foreground">
-                {t`Recent sessions`} ({agentSessions.length})
-              </h2>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-medium text-foreground">
+                  {t`Recent sessions`} ({agentSessions.length}
+                  {externalAgentSessionsQuery.hasNextPage ? '+' : ''})
+                </h2>
+                {activeSession ? (
+                  <button
+                    className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                    onClick={() => setSelectedSessionId('')}
+                    type="button"
+                  >
+                    {t`Clear selection`}
+                  </button>
+                ) : null}
+              </div>
               {agentSessions.length === 0 ? (
                 <p className="text-xs text-muted-foreground">
                   {t`No sessions with this agent yet.`}
                 </p>
               ) : (
-                <ul className="divide-y divide-border rounded-lg border border-border">
-                  {agentSessions.map((session) => {
-                    const meta = sessionExternalAgentMeta(session.metadata);
-                    const selected = activeSession?.id === session.id;
-                    return (
-                      <li
-                        className={cn(
-                          'flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm transition-colors',
-                          selected ? 'bg-muted/60' : 'hover:bg-muted/30',
-                        )}
-                        key={session.id}
-                      >
-                        <button
-                          className="min-w-0 flex-1 text-left"
-                          onClick={() => setSelectedSessionId(session.id)}
-                          type="button"
+                <>
+                  <ul className="divide-y divide-border rounded-lg border border-border">
+                    {agentSessions.map((session) => {
+                      const meta = sessionExternalAgentMeta(session.metadata);
+                      const selected = activeSession?.id === session.id;
+                      const sessionWorkspaceLabel =
+                        !targetWorkspaceId && workspaces.length > 1
+                          ? workspaceNamesById.get(session.workspace_id)
+                          : undefined;
+                      return (
+                        <li
+                          className={cn(
+                            'flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm transition-colors',
+                            selected ? 'bg-muted/60' : 'hover:bg-muted/30',
+                          )}
+                          key={session.id}
                         >
-                          <div className="truncate font-medium text-foreground">
-                            {session.title || session.id}
-                          </div>
-                          {meta?.branch ? (
-                            <div className="mt-0.5 flex items-center gap-1 font-mono text-xs text-muted-foreground">
-                              <GitBranchIcon aria-hidden="true" className="size-3" />
-                              <span className="truncate">{meta.branch}</span>
+                          <button
+                            className="min-w-0 flex-1 text-left"
+                            onClick={() =>
+                              setSelectedSessionId(selected ? '' : session.id)
+                            }
+                            type="button"
+                          >
+                            <div className="truncate font-medium text-foreground">
+                              {session.title || session.id}
                             </div>
-                          ) : null}
-                        </button>
-                        <Button
-                          onClick={() => openConversation(session.workspace_id, session.id)}
-                          size="sm"
-                          type="button"
-                          variant="outline"
-                        >
-                          <span>{t`Open`}</span>
-                          <ArrowUpRightIcon aria-hidden="true" className="ml-1 size-3.5" />
-                        </Button>
-                      </li>
-                    );
-                  })}
-                </ul>
+                            {meta?.branch || sessionWorkspaceLabel ? (
+                              <div className="mt-0.5 flex items-center gap-2 font-mono text-xs text-muted-foreground">
+                                {meta?.branch ? (
+                                  <span className="flex min-w-0 items-center gap-1">
+                                    <GitBranchIcon aria-hidden="true" className="size-3 shrink-0" />
+                                    <span className="truncate">{meta.branch}</span>
+                                  </span>
+                                ) : null}
+                                {sessionWorkspaceLabel ? (
+                                  <span className="truncate font-sans text-[11px] text-muted-foreground">
+                                    {sessionWorkspaceLabel}
+                                  </span>
+                                ) : null}
+                              </div>
+                            ) : null}
+                          </button>
+                          <Button
+                            onClick={() => openConversation(session.workspace_id, session.id)}
+                            size="sm"
+                            type="button"
+                            variant="outline"
+                          >
+                            <span>{t`Open`}</span>
+                            <ArrowUpRightIcon aria-hidden="true" className="ml-1 size-3.5" />
+                          </Button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  {externalAgentSessionsQuery.hasNextPage ? (
+                    <div className="flex justify-center pt-1">
+                      <Button
+                        disabled={externalAgentSessionsQuery.isFetchingNextPage}
+                        onClick={() => void externalAgentSessionsQuery.fetchNextPage()}
+                        size="sm"
+                        type="button"
+                        variant="outline"
+                      >
+                        {externalAgentSessionsQuery.isFetchingNextPage
+                          ? t`Loading…`
+                          : t`Load more`}
+                      </Button>
+                    </div>
+                  ) : null}
+                </>
               )}
             </section>
           </>

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useConnectionSettings } from '@/providers/connection-provider';
 
 export interface ExternalAgentAvailability {
@@ -281,13 +281,44 @@ export interface ExternalAgentSessionSummary {
   metadata?: Record<string, unknown>;
 }
 
-export function useExternalAgentSessions(agentId: string | undefined, enabled = true) {
+export interface ExternalAgentSessionsOptions {
+  enabled?: boolean;
+  workspaceId?: string;
+  limit?: number;
+}
+
+interface ExternalAgentSessionsPage {
+  sessions: ExternalAgentSessionSummary[];
+  next_cursor: string | null;
+  has_more: boolean;
+}
+
+export function useExternalAgentSessions(
+  agentId: string | undefined,
+  options: boolean | ExternalAgentSessionsOptions = true,
+) {
   const { settings } = useConnectionSettings();
-  return useQuery({
-    queryKey: ['external-agent-sessions', settings.endpoint, agentId ?? ''] as const,
+  const opts: ExternalAgentSessionsOptions =
+    typeof options === 'boolean' ? { enabled: options } : options;
+  const enabled = opts.enabled ?? true;
+  const workspaceId = opts.workspaceId?.trim() || '';
+  const limit = opts.limit ?? 20;
+
+  return useInfiniteQuery({
+    queryKey: [
+      'external-agent-sessions',
+      settings.endpoint,
+      agentId ?? '',
+      workspaceId,
+      limit,
+    ] as const,
     enabled: enabled && Boolean(settings.endpoint && agentId),
     staleTime: 10_000,
-    queryFn: async (): Promise<ExternalAgentSessionSummary[]> => {
+    initialPageParam: '',
+    queryFn: async ({ pageParam }): Promise<ExternalAgentSessionsPage> => {
+      const params = new URLSearchParams({ limit: String(limit) });
+      if (workspaceId) params.set('workspace_id', workspaceId);
+      if (pageParam) params.set('cursor', pageParam);
       const payload = await externalAgentRequest<{
         sessions?: Array<{
           id?: string;
@@ -295,7 +326,13 @@ export function useExternalAgentSessions(agentId: string | undefined, enabled = 
           workspace_id?: string;
           metadata?: Record<string, unknown>;
         }>;
-      }>(settings.endpoint, settings.token, '/v1/sessions?include_all_workspaces=true');
+        next_cursor?: string | null;
+        has_more?: boolean;
+      }>(
+        settings.endpoint,
+        settings.token,
+        `/v1/external-agents/${encodeURIComponent(agentId ?? '')}/sessions?${params.toString()}`,
+      );
       const matched: ExternalAgentSessionSummary[] = [];
       for (const row of payload.sessions ?? []) {
         const meta = sessionExternalAgentMeta(row.metadata);
@@ -308,7 +345,24 @@ export function useExternalAgentSessions(agentId: string | undefined, enabled = 
           metadata: row.metadata,
         });
       }
-      return matched;
+      return {
+        sessions: matched,
+        next_cursor: payload.next_cursor ?? null,
+        has_more: Boolean(payload.has_more && payload.next_cursor),
+      };
+    },
+    getNextPageParam: (lastPage) => (lastPage.has_more ? lastPage.next_cursor ?? undefined : undefined),
+    select: (infiniteData): ExternalAgentSessionSummary[] => {
+      const seen = new Set<string>();
+      const flattened: ExternalAgentSessionSummary[] = [];
+      for (const page of infiniteData.pages) {
+        for (const row of page.sessions) {
+          if (seen.has(row.id)) continue;
+          seen.add(row.id);
+          flattened.push(row);
+        }
+      }
+      return flattened;
     },
   });
 }
@@ -399,6 +453,9 @@ export function useCreateExternalAgentSession() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['sessions'] });
       void queryClient.invalidateQueries({ queryKey: ['workspaces'] });
+      void queryClient.invalidateQueries({
+        queryKey: ['external-agent-sessions', settings.endpoint],
+      });
     },
   });
 }
