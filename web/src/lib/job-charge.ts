@@ -119,10 +119,30 @@ export function jobNodesFact(job: JobSnapshot): string | undefined {
   return exclusive ? t`${ph({ count: formatted })} (exclusive)` : formatted;
 }
 
+function positiveInt(value: number | null | undefined): number | null {
+  return value != null && value > 0 ? value : null;
+}
+
+function consistentPositiveInt(
+  values: ReadonlyArray<number | null>,
+): { value: number | null; conflict: boolean } {
+  let resolved: number | null = null;
+  for (const value of values) {
+    if (value == null) continue;
+    if (resolved != null && resolved !== value) {
+      return { value: null, conflict: true };
+    }
+    resolved = value;
+  }
+  return { value: resolved, conflict: false };
+}
+
 function resolvedNodeCount(job: JobSnapshot): number | null {
-  return (
-    job.nodes ?? (job.charge?.nodes != null && job.charge.nodes > 0 ? job.charge.nodes : null)
-  );
+  const nodes = consistentPositiveInt([
+    positiveInt(job.nodes),
+    positiveInt(job.charge?.nodes),
+  ]);
+  return nodes.conflict ? null : nodes.value;
 }
 
 /**
@@ -183,42 +203,75 @@ export function jobReservedCapacityFact(job: JobSnapshot): string | undefined {
 
 /**
  * Header-row Requested workload fact value for uniform single-step jobs when actual
- * process or per-process core counts are present (e.g. "1 process" or
+ * process or per-process physical core counts are present and mutually consistent
+ * across job, charge, single-step, and single-component facts (e.g. "1 process" or
  * "1 process, 1 core per process").
  *
  * Relay's `Charge.threads_per_rank` carries `JobResources.cpu_cores_per_process`
- * (requested physical CPU cores per process, not measured application threads).
- * Never invents omitted counts or flattens multi-step/heterogeneous pipelines.
+ * (requested whole physical CPU cores per process, not measured utilization, Slurm
+ * CPUs, or node hardware threads). Never invents omitted counts, flattens
+ * multi-step/heterogeneous pipelines, or picks one side of a conflicting count.
  */
 export function jobRequestedWorkloadFact(job: JobSnapshot): string | undefined {
   const chargeSteps = job.charge?.steps ?? [];
   if (job.components.length > 1 || chargeSteps.length > 1) return undefined;
 
   const singleStep = chargeSteps.length === 1 ? chargeSteps[0] : null;
-  const chargeRanks = job.charge?.ranks ?? singleStep?.ranks ?? null;
-  const componentRanks =
-    job.components.length === 1 &&
-    job.components[0]?.ranks != null &&
-    job.components[0].ranks > 0
-      ? job.components[0].ranks
-      : null;
-  const ranksConflict =
-    chargeRanks != null && componentRanks != null && chargeRanks !== componentRanks;
+  const singleComponent = job.components.length === 1 ? job.components[0] : null;
 
-  const processes =
-    job.source === 'jarvis' ? (componentRanks ?? chargeRanks) : (chargeRanks ?? componentRanks);
-  const processesPerNode = ranksConflict
-    ? null
-    : (job.charge?.ranks_per_node ?? singleStep?.ranks_per_node ?? null);
-  const coresPerProcess = ranksConflict ? null : (job.charge?.threads_per_rank ?? null);
+  const jobNodes = consistentPositiveInt([
+    positiveInt(job.nodes),
+    positiveInt(job.charge?.nodes),
+  ]);
+  if (jobNodes.conflict) return undefined;
+
+  const stepNodes = consistentPositiveInt([
+    positiveInt(singleStep?.nodes),
+    positiveInt(singleComponent?.nodes),
+  ]);
+  if (stepNodes.conflict) return undefined;
+
+  // A step may legitimately run on a subset of the job's nodes, but never more.
+  if (jobNodes.value != null && stepNodes.value != null && stepNodes.value > jobNodes.value) {
+    return undefined;
+  }
+
+  const ranks = consistentPositiveInt([
+    positiveInt(job.charge?.ranks),
+    positiveInt(singleStep?.ranks),
+    positiveInt(singleComponent?.ranks),
+  ]);
+  if (ranks.conflict) return undefined;
+
+  const ranksPerNode = consistentPositiveInt([
+    positiveInt(job.charge?.ranks_per_node),
+    positiveInt(singleStep?.ranks_per_node),
+  ]);
+  if (ranksPerNode.conflict) return undefined;
+
+  const processes = ranks.value;
+  const processesPerNode = ranksPerNode.value;
+  const effectiveNodes = stepNodes.value ?? jobNodes.value;
+
+  // ranks_per_node * nodes can exceed ranks (ceil division or explicit placement),
+  // but per-node processes cannot exceed total processes, and total processes
+  // cannot exceed processesPerNode * effectiveNodes.
+  if (processes != null && processesPerNode != null) {
+    if (processesPerNode > processes) return undefined;
+    if (effectiveNodes != null && processes > processesPerNode * effectiveNodes) {
+      return undefined;
+    }
+  }
+
+  const coresPerProcess = positiveInt(job.charge?.threads_per_rank);
 
   let processesLabel: string | undefined;
-  if (processes != null && processes > 0) {
+  if (processes != null) {
     processesLabel = plural(processes, {
       one: '# process',
       other: '# processes',
     });
-  } else if (processesPerNode != null && processesPerNode > 0) {
+  } else if (processesPerNode != null) {
     processesLabel = plural(processesPerNode, {
       one: '# process per node',
       other: '# processes per node',
@@ -226,7 +279,7 @@ export function jobRequestedWorkloadFact(job: JobSnapshot): string | undefined {
   }
 
   const coresPerProcessLabel =
-    coresPerProcess != null && coresPerProcess > 0
+    coresPerProcess != null
       ? plural(coresPerProcess, {
           one: '# core per process',
           other: '# cores per process',
