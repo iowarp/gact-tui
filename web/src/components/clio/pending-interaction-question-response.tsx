@@ -1,11 +1,15 @@
 import type { PendingInteraction, PendingInteractionResponse } from '@clio/core/v3';
-import { embedsQuestionSurface } from '@/lib/a2ui/question-navigation';
+import {
+  embedsQuestionSurface,
+  usesSurfaceQuestionNotice,
+} from '@/lib/a2ui/question-navigation';
 import { answerWord, binaryPair } from '@/lib/binary-answers';
 import { AskButton, AskError, AskOptions, AskSubject } from './ask-card';
 import { BinaryAsk } from './ask-binary';
+import { AskComment } from './ask-comment';
 import { respondFromControl } from './interaction-control';
 import { useComposerAnswer } from './question-card-model';
-import { useQuestionDraftValue } from './question-answer-context';
+import { useQuestionAnswer, useQuestionDraftValue } from './question-answer-context';
 import { QuestionBundleResponse } from './question-bundle-response';
 import { bundleQuestions } from './question-bundle';
 import { QuestionChoiceRows, QuestionWriteIn } from './question-choice-card';
@@ -36,16 +40,23 @@ export function QuestionResponse(props: {
   ) => Promise<void>;
 }) {
   const { interaction, disabled, onResponse, responseError } = props;
+  const answerState = useQuestionAnswer();
   const [answer, setAnswer] = useQuestionDraftValue(interaction.id, 'answer', '');
+  const [comment, setComment] = useQuestionDraftValue(interaction.id, 'comment', '');
   const [multiSelection, setMultiSelection] = useQuestionDraftValue(
     interaction.id,
     'multiSelection',
     [],
   );
   const composer = useComposerAnswer(interaction);
+  const surfaceId = interaction.source.surface_id;
+  const surface = surfaceId
+    ? (answerState?.surfaces?.[`${interaction.owner_session_id}:${surfaceId}`] ??
+      answerState?.surfaces?.[surfaceId])
+    : undefined;
   if (bundleQuestions(interaction).length) return <QuestionBundleResponse {...props} />;
-  if (interaction.source.surface_id && !embedsQuestionSurface(interaction))
-    return <SurfaceQuestionNotice {...props} />;
+  if (usesSurfaceQuestionNotice(interaction, surface))
+    return <SurfaceQuestionNotice {...props} rawSurface={surface} />;
   if (interaction.payload?.mode === 'url') return <UrlConsentResponse {...props} />;
   if (interaction.payload?.mode === 'form' && interaction.payload.fields?.length)
     return <StructuredQuestionResponse {...props} />;
@@ -66,6 +77,12 @@ export function QuestionResponse(props: {
   const unknown = actions.filter((action) => !QUESTION_ACTIONS.has(action));
   const respond = (response: PendingInteractionResponse) =>
     respondFromControl(onResponse(interaction, response));
+  const note = comment.trim();
+  const withNote = (selectedOptions: string[]): PendingInteractionResponse => ({
+    action: 'answer',
+    selected_options: selectedOptions,
+    ...(note ? { answer: note } : {}),
+  });
   const label = interaction.prompt ?? interaction.title;
   // Two choices where one is the way out (Yes/No, Approve/Decline) are the buttons themselves,
   // unless they say what they mean or one is recommended: then the choice rows show it.
@@ -78,7 +95,7 @@ export function QuestionResponse(props: {
       composerOnly={choices.length === 0}
       formDeclines={Boolean(pair)}
     >
-      <QuestionSurface interaction={interaction} />
+      {embedsQuestionSurface(interaction) ? <QuestionSurface interaction={interaction} /> : null}
       <AskError error={responseError} />
       {!canAnswer ? (
         <AskSubject>{t`Input controls are not available yet.`}</AskSubject>
@@ -86,14 +103,12 @@ export function QuestionResponse(props: {
         <BinaryAsk
           accept={{
             label: answerWord(pair.accept.label),
-            onChoose: () =>
-              onResponse(interaction, { action: 'answer', selected_options: [pair.accept.value] }),
+            onChoose: () => onResponse(interaction, withNote([pair.accept.value])),
             title: pair.accept.description,
           }}
           decline={{
             label: answerWord(pair.decline.label),
-            onChoose: () =>
-              onResponse(interaction, { action: 'answer', selected_options: [pair.decline.value] }),
+            onChoose: () => onResponse(interaction, withNote([pair.decline.value])),
             title: pair.decline.description,
           }}
           disabled={disabled}
@@ -112,10 +127,13 @@ export function QuestionResponse(props: {
                     ? current.filter((item) => item !== value)
                     : [...current, value],
                 )
-              : respond({ action: 'answer', selected_options: [value] })
+              : respond(withNote([value]))
           }
           selected={multiSelection}
         />
+      ) : null}
+      {canAnswer && choices.length ? (
+        <AskComment disabled={disabled} onValueChange={setComment} value={comment} />
       ) : null}
       {canAnswer && writesHere ? (
         <QuestionWriteIn
@@ -135,7 +153,7 @@ export function QuestionResponse(props: {
               disabled={disabled || multiSelection.length === 0}
               // i18n-ignore: key name
               hint="Enter"
-              onClick={() => respond({ action: 'answer', selected_options: multiSelection })}
+              onClick={() => respond(withNote(multiSelection))}
               primary
             >
               {t`Submit`}

@@ -22,6 +22,11 @@ export function OpenQuestionList({
     <ul aria-label={t`Questions awaiting your answer`} className="min-w-0 space-y-1">
       {questions.map((row, index) => {
         const link = answer?.questionLink?.(row);
+        const canGoTo = Boolean(
+          link ||
+            (answer?.goToQuestion &&
+              (row.source.invocation_id || row.source.surface_id)),
+        );
         const open = expanded.includes(row.id);
         const text = row.prompt ?? row.title;
         return (
@@ -47,7 +52,7 @@ export function OpenQuestionList({
                   <MessageCircleQuestionIcon className="size-3.5 shrink-0 text-muted-foreground" />
                   <span className="truncate">{text}</span>
                 </Button>
-                {link ? (
+                {canGoTo ? (
                   <Button
                     size="icon-sm"
                     variant="ghost"
@@ -55,7 +60,8 @@ export function OpenQuestionList({
                     data-hint={t`Go to question`}
                     onClick={() => {
                       onNavigate?.();
-                      followTranscriptLink(link);
+                      if (answer?.goToQuestion) answer.goToQuestion(row);
+                      else if (link) followTranscriptLink(link);
                     }}
                   >
                     <ArrowUpRightIcon className="size-3.5" />

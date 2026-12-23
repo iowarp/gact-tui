@@ -2743,6 +2743,10 @@ msgstr ""
 msgid "{count}+ links"
 msgstr ""
 
+#: src/components/clio/ask-card.tsx
+msgid "{current} of {total}"
+msgstr ""
+
 #: src/components/clio/flow-run-parts.tsx
 msgid "{cut, plural, one {Message (the record kept its start; # more character was cut)} other {Message (the record kept its start; # more characters were cut)}}"
 msgstr ""
@@ -13612,6 +13616,7 @@ msgstr ""
 
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/compute-job-components.tsx
+#: src/components/clio/compute-page-view.tsx
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/school/stages/relay-stage.tsx
 #: src/lib/a2ui/plugin-pages.ts
@@ -32333,6 +32338,7 @@ msgstr ""
 msgid "Opening"
 msgstr ""
 
+#: src/components/clio/compute-page-view.tsx
 #: src/components/clio/plugin-page-view.tsx
 #: src/components/clio/plugin-tab-view.tsx
 msgid "Opening {label}"
@@ -38689,6 +38695,7 @@ msgstr ""
 #: src/components/clio/composer-references.tsx
 #: src/components/clio/composer.tsx
 #: src/components/clio/compute-job-components.tsx
+#: src/components/clio/compute-page-view.tsx
 #: src/components/clio/connect-address.tsx
 #: src/components/clio/conversation-message-blocks.tsx
 #: src/components/clio/default-agents-banner.tsx
@@ -49190,6 +49197,7 @@ msgstr ""
 msgid "This machine cannot receive shared sign-ins."
 msgstr ""
 
+#: src/components/clio/compute-page-view.tsx
 #: src/components/clio/navigation-plugin-pages.tsx
 msgid "This machine needs Relay to reach compute"
 msgstr ""
@@ -52637,6 +52645,10 @@ msgstr ""
 
 #: src/components/clio/bound-data-query.tsx
 msgid "View unavailable: filter “{column}” bound to {path} has no valid {op} value."
+msgstr ""
+
+#: src/components/clio/question-response-frame.tsx
+msgid "View visual"
 msgstr ""
 
 #: src/components/clio/ndp-dataset-row.tsx

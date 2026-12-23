@@ -2744,6 +2744,10 @@ msgstr "{count}件、一度に最大{atOnce}件"
 msgid "{count}+ links"
 msgstr "{count}件以上のリンク"
 
+#: src/components/clio/ask-card.tsx
+msgid "{current} of {total}"
+msgstr "{current} / {total}"
+
 #: src/components/clio/flow-run-parts.tsx
 msgid "{cut, plural, one {Message (the record kept its start; # more character was cut)} other {Message (the record kept its start; # more characters were cut)}}"
 msgstr "{cut, plural, other {メッセージ (記録には冒頭のみ保存。残り # 文字は省略されました)}}"
@@ -13620,6 +13624,7 @@ msgstr "圧縮されたVTP配列はサポートされていません。非圧縮
 
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/compute-job-components.tsx
+#: src/components/clio/compute-page-view.tsx
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/school/stages/relay-stage.tsx
 #: src/lib/a2ui/plugin-pages.ts
@@ -32350,6 +32355,7 @@ msgstr "ブラウザーで開きました"
 msgid "Opening"
 msgstr "開いています"
 
+#: src/components/clio/compute-page-view.tsx
 #: src/components/clio/plugin-page-view.tsx
 #: src/components/clio/plugin-tab-view.tsx
 msgid "Opening {label}"
@@ -38706,6 +38712,7 @@ msgstr "検索取得"
 #: src/components/clio/composer-references.tsx
 #: src/components/clio/composer.tsx
 #: src/components/clio/compute-job-components.tsx
+#: src/components/clio/compute-page-view.tsx
 #: src/components/clio/connect-address.tsx
 #: src/components/clio/conversation-message-blocks.tsx
 #: src/components/clio/default-agents-banner.tsx
@@ -49208,6 +49215,7 @@ msgstr "現在、このマシンは共有サインインを受け入れられま
 msgid "This machine cannot receive shared sign-ins."
 msgstr "このマシンは共有サインインを受信できません。"
 
+#: src/components/clio/compute-page-view.tsx
 #: src/components/clio/navigation-plugin-pages.tsx
 msgid "This machine needs Relay to reach compute"
 msgstr "このマシンで計算資源を使うには Relay が必要です"
@@ -52656,6 +52664,10 @@ msgstr "タスク、その状態、報告内容を表示"
 #: src/components/clio/bound-data-query.tsx
 msgid "View unavailable: filter “{column}” bound to {path} has no valid {op} value."
 msgstr "表示できません: {path}にバインドされたフィルター「{column}」に有効な{op}の値がありません。"
+
+#: src/components/clio/question-response-frame.tsx
+msgid "View visual"
+msgstr "ビジュアルを表示"
 
 #: src/components/clio/ndp-dataset-row.tsx
 msgid "Viewer"

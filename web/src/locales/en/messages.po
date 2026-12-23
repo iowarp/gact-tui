@@ -2743,6 +2743,10 @@ msgstr "{count}, up to {atOnce} at a time"
 msgid "{count}+ links"
 msgstr "{count}+ links"
 
+#: src/components/clio/ask-card.tsx
+msgid "{current} of {total}"
+msgstr "{current} of {total}"
+
 #: src/components/clio/flow-run-parts.tsx
 msgid "{cut, plural, one {Message (the record kept its start; # more character was cut)} other {Message (the record kept its start; # more characters were cut)}}"
 msgstr "{cut, plural, one {Message (the record kept its start; # more character was cut)} other {Message (the record kept its start; # more characters were cut)}}"
@@ -13619,6 +13623,7 @@ msgstr "Compressed VTP arrays are not supported; export uncompressed ASCII PolyD
 
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/compute-job-components.tsx
+#: src/components/clio/compute-page-view.tsx
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/school/stages/relay-stage.tsx
 #: src/lib/a2ui/plugin-pages.ts
@@ -32349,6 +32354,7 @@ msgstr "Opened in your browser"
 msgid "Opening"
 msgstr "Opening"
 
+#: src/components/clio/compute-page-view.tsx
 #: src/components/clio/plugin-page-view.tsx
 #: src/components/clio/plugin-tab-view.tsx
 msgid "Opening {label}"
@@ -38705,6 +38711,7 @@ msgstr "Retrieval"
 #: src/components/clio/composer-references.tsx
 #: src/components/clio/composer.tsx
 #: src/components/clio/compute-job-components.tsx
+#: src/components/clio/compute-page-view.tsx
 #: src/components/clio/connect-address.tsx
 #: src/components/clio/conversation-message-blocks.tsx
 #: src/components/clio/default-agents-banner.tsx
@@ -49207,6 +49214,7 @@ msgstr "This machine cannot accept shared sign-ins right now."
 msgid "This machine cannot receive shared sign-ins."
 msgstr "This machine cannot receive shared sign-ins."
 
+#: src/components/clio/compute-page-view.tsx
 #: src/components/clio/navigation-plugin-pages.tsx
 msgid "This machine needs Relay to reach compute"
 msgstr "This machine needs Relay to reach compute"
@@ -52655,6 +52663,10 @@ msgstr "View the task, its state, and what it reported"
 #: src/components/clio/bound-data-query.tsx
 msgid "View unavailable: filter “{column}” bound to {path} has no valid {op} value."
 msgstr "View unavailable: filter “{column}” bound to {path} has no valid {op} value."
+
+#: src/components/clio/question-response-frame.tsx
+msgid "View visual"
+msgstr "View visual"
 
 #: src/components/clio/ndp-dataset-row.tsx
 msgid "Viewer"

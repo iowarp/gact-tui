@@ -26,7 +26,7 @@ import { TechnicalDetails } from './technical-details';
 import { publishAskBodyContent, publishAskCardNeed } from './ask-card-fit';
 import { useOverflowMark, useScrollClipped } from './use-scroll-clipped';
 import { composerFailureReason } from './composer-failure';
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 
 /**
  * The ask card: the one surface for every moment the agent waits on you
@@ -99,8 +99,17 @@ export function AskPagerControls({
           onClick={pager.onPrevious}
           size="sm"
         />
-        <span aria-atomic="true" aria-live="polite" className="min-w-7 text-center tabular-nums">
-          {pager.index + 1}/{pager.total}
+        <span
+          aria-atomic="true"
+          aria-live="polite"
+          className={cn(
+            'text-center tabular-nums whitespace-nowrap',
+            noun === 'question' ? 'px-1' : 'min-w-7',
+          )}
+        >
+          {noun === 'question'
+            ? t`${ph({ current: pager.index + 1 })} of ${ph({ total: pager.total })}`
+            : `${pager.index + 1}/${pager.total}`}
         </span>
         <IconButton
           {...askKeyAttributes(keyed ? [']'] : [])}

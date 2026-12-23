@@ -21,10 +21,11 @@ import { useQuestionAnswering } from './use-question-answering';
 import { useQuestionDrafts } from './question-answer-context';
 import * as workspaceRouteState from './workspace-route-state';
 import {
-  embedsQuestionSurface,
   questionSurfaceMetadata,
+  usesSurfaceQuestionNotice,
   type SurfaceQuestionTarget,
 } from '@/lib/a2ui/question-navigation';
+import { followTranscriptLink, questionLink } from '@/lib/inline-question';
 
 type Respond = (
   interaction: PendingInteraction,
@@ -102,11 +103,71 @@ export function useWorkspaceQuestions({
     },
     [revealSurfaceOwner, sessionId],
   );
+  const surfaceFor = useCallback(
+    (interaction: PendingInteraction) => {
+      const surfaceId = interaction.source.surface_id;
+      return surfaceId
+        ? (tray.surfaces?.[`${interaction.owner_session_id}:${surfaceId}`] ??
+          tray.surfaces?.[surfaceId])
+        : undefined;
+    },
+    [tray.surfaces],
+  );
   const handleInteractionResponse = useCallback<Respond>(
     async (interaction, response) => {
       await respondInteraction({ interaction, response });
     },
     [respondInteraction],
+  );
+  const trayToolIds = tools.map((tool) => tool.id).join('\n');
+  const trayInteractions = useMemo(
+    () =>
+      workspaceRouteState.responseTrayInteractions(interactions, new Set(trayToolIds.split('\n'))),
+    [interactions, trayToolIds],
+  );
+  const goToQuestion = useCallback(
+    (interaction: PendingInteraction) => {
+      if (usesSurfaceQuestionNotice(interaction, surfaceFor(interaction))) {
+        openSurfaceQuestion(interaction);
+        return;
+      }
+      const link = questionLink(messages, interaction);
+      if (link) {
+        followTranscriptLink(link);
+        if (trayInteractions.some((row) => row.id === interaction.id))
+          revealPendingInteraction(interaction.id, { focus: false });
+        return;
+      }
+      const surfaceId = interaction.source.surface_id;
+      if (interaction.owner_session_id !== sessionId) {
+        if (revealSurfaceOwner?.(interaction.owner_session_id) === false) return;
+        if (interaction.source.invocation_id || surfaceId) {
+          setSurfaceTarget((previous) => ({
+            sessionId: interaction.owner_session_id,
+            invocationId: interaction.source.invocation_id ?? undefined,
+            surfaceId: surfaceId ?? undefined,
+            answerAction: String(
+              questionSurfaceMetadata(interaction)['a2ui_answer_action'] || 'question.submit',
+            ),
+            request: (previous?.request ?? 0) + 1,
+          }));
+        }
+        if (trayInteractions.some((row) => row.id === interaction.id))
+          revealPendingInteraction(interaction.id, { focus: false });
+        return;
+      }
+      if (trayInteractions.some((row) => row.id === interaction.id))
+        revealPendingInteraction(interaction.id);
+      else if (surfaceId) openSurfaceQuestion(interaction);
+    },
+    [
+      messages,
+      openSurfaceQuestion,
+      revealSurfaceOwner,
+      sessionId,
+      surfaceFor,
+      trayInteractions,
+    ],
   );
   const questionAnswering = useQuestionAnswering({
     interactions,
@@ -116,13 +177,8 @@ export function useWorkspaceQuestions({
     focusComposer,
     respond: handleInteractionResponse,
     send,
+    onGoToQuestion: goToQuestion,
   });
-  const trayToolIds = tools.map((tool) => tool.id).join('\n');
-  const trayInteractions = useMemo(
-    () =>
-      workspaceRouteState.responseTrayInteractions(interactions, new Set(trayToolIds.split('\n'))),
-    [interactions, trayToolIds],
-  );
   // The log answers a plan in its card; while that card's decision is out of view (a long reply
   // follows it), the same decision waits over the composer.
   const anchoredPlan = pendingPlanReview(interactions, sessionId);
@@ -177,13 +233,14 @@ export function useWorkspaceQuestions({
         interactions,
         respond: handleInteractionResponse,
         openQuestion: (interaction: PendingInteraction) => {
-          if (interaction.source.surface_id && !embedsQuestionSurface(interaction))
+          if (usesSurfaceQuestionNotice(interaction, surfaceFor(interaction)))
             openSurfaceQuestion(interaction);
           else if (trayInteractions.some((row) => row.id === interaction.id))
             revealPendingInteraction(interaction.id);
           else setOpened({ sessionId, id: interaction.id });
         },
         openSurfaceQuestion,
+        goToQuestion,
         surfaceTarget,
         surfaces: tray.surfaces,
         refetchSurfaces: tray.onRefetchSurfaces,
