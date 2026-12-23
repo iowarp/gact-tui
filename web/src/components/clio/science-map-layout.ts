@@ -316,7 +316,7 @@ export function layoutStudyMap(view: StudyView, scope: MapScope): MapLayout {
           idea,
           lines: runLines(experiment),
           createdAt:
-            view.runs.findLast((run) => run.experiment === experiment.id)?.entry.created_at ??
+            view.results.findLast((run) => run.experiment === experiment.id)?.entry.created_at ??
             experiment.created_at,
         });
         elbow(cx, yIdea + ideaHeight, rx + CARD / 2, yRuns);

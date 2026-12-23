@@ -721,6 +721,15 @@ function scienceStudy(sessionId, asSession, view) {
     status_reason: extra.reason ?? null,
     created_at: at(minute),
     invocation: `call_${id}`,
+    ...(extra.runs ? { runs: extra.runs } : {}),
+  });
+  const ran = (call, by, tool, minute, settled = true) => ({
+    call,
+    by,
+    tool,
+    started_at: at(minute),
+    handle: '',
+    settled,
   });
   return {
     session_id: asSession,
@@ -825,6 +834,7 @@ function scienceStudy(sessionId, asSession, view) {
           ['tests', 'h_drift'],
         ],
         'running',
+        { runs: [ran('call_regrid', sessionId, 'bash', 5)] },
       ),
       entry(
         5,
@@ -890,6 +900,8 @@ function scienceStudy(sessionId, asSession, view) {
           design: 'Daily granules, 2020 to 2023, Opal bounding box.',
         },
         [['serves', 'e_exp_regrid']],
+        '',
+        { runs: [ran('call_ndp_search', NDP, 'ndp_search', 6)] },
       ),
       entry(
         7,
@@ -920,6 +932,8 @@ function scienceStudy(sessionId, asSession, view) {
           design: 'Jun to Aug 2022 against 1991 to 2020 normals.',
         },
         [['tests', 'h_drought']],
+        '',
+        { runs: [ran('call_prism', DROUGHT, 'bash', 8)] },
       ),
       entry(
         9,
