@@ -1149,11 +1149,24 @@ export interface FlowProducedArtifact {
   value?: string;
 }
 
+/** A workflow_state key that a later step replaced under later-wins fold semantics. */
+export interface FlowReplacedStateValue {
+  key: string;
+  earlierHandle?: string;
+  laterHandle?: string;
+  earlierStep?: string;
+  laterStep?: string;
+  earlierValue?: unknown;
+  laterValue?: unknown;
+  index?: number;
+}
+
 export interface FlowNormalizedResult {
   answer?: string;
   verdict?: string;
   raw: unknown;
   alsoProduced: FlowProducedArtifact[];
+  replacedState: FlowReplacedStateValue[];
 }
 
 const READABLE_TEXT_KEYS = [
@@ -1193,6 +1206,7 @@ const FILE_PATH_KEYS = [
 
 const GENERIC_PAYLOAD_SKIP_KEYS = new Set([
   'also_produced',
+  'conflicts',
   'members',
   'entries',
   'steps',
@@ -1489,6 +1503,13 @@ export function flowNormalizedResult(run: FlowRun): FlowNormalizedResult {
     }
   }
 
+  const payloadRecord = record
+    ? hasNormalizedShape
+      ? asRecord(record.payload)
+      : record
+    : undefined;
+  const replacedState = extractReplacedState(run, payloadRecord);
+
   let answer: string | undefined;
   if (typeof run.result === 'string' && run.result.trim()) {
     answer = run.result.trim();
@@ -1513,7 +1534,78 @@ export function flowNormalizedResult(run: FlowRun): FlowNormalizedResult {
     ...(verdict.verdict ? { verdict: verdict.verdict } : {}),
     raw,
     alsoProduced,
+    replacedState,
   };
+}
+
+function handleToStepLabelMap(run: FlowRun): Map<string, string> {
+  const labels = new Map<string, string>();
+  if (run.view?.steps) {
+    for (const step of run.view.steps) {
+      const handle = typeof step.handle === 'string' ? step.handle.trim() : '';
+      if (!handle) continue;
+      const stepLabel =
+        (typeof step.label === 'string' && step.label.trim()) ||
+        (typeof step.id === 'string' && step.id.trim()) ||
+        (typeof step.target === 'string' && step.target.trim()) ||
+        '';
+      if (stepLabel) labels.set(handle, stepLabel);
+    }
+  }
+  for (const call of run.calls) {
+    const handle = call.handle.trim();
+    if (!handle || labels.has(handle)) continue;
+    const callLabel = call.label?.trim() || call.title?.trim() || call.target.trim();
+    if (callLabel) labels.set(handle, callLabel);
+  }
+  return labels;
+}
+
+function extractReplacedState(
+  run: FlowRun,
+  payloadRecord: Record<string, unknown> | undefined,
+): FlowReplacedStateValue[] {
+  const rawRows: unknown[] = Array.isArray(payloadRecord?.conflicts)
+    ? payloadRecord.conflicts
+    : run.events.filter((event) => event.event === 'workflow_state_conflict');
+  if (rawRows.length === 0) return [];
+  const stepLabels = handleToStepLabelMap(run);
+  const finalState = asRecord(payloadRecord?.workflow_state);
+  const items: FlowReplacedStateValue[] = [];
+  for (const raw of rawRows) {
+    const row = asRecord(raw);
+    if (!row) continue;
+    const key = typeof row.key === 'string' ? row.key.trim() : '';
+    if (!key) continue;
+    const earlierHandle =
+      typeof row.earlier === 'string' && row.earlier.trim() ? row.earlier.trim() : undefined;
+    const laterHandle =
+      typeof row.later === 'string' && row.later.trim() ? row.later.trim() : undefined;
+    const earlierStep =
+      (typeof row.earlier_step === 'string' && row.earlier_step.trim()) ||
+      (earlierHandle ? stepLabels.get(earlierHandle) : undefined);
+    const laterStep =
+      (typeof row.later_step === 'string' && row.later_step.trim()) ||
+      (laterHandle ? stepLabels.get(laterHandle) : undefined);
+    const hasEarlierValue = Object.prototype.hasOwnProperty.call(row, 'earlier_value');
+    const hasLaterValue = Object.prototype.hasOwnProperty.call(row, 'later_value');
+    const laterValue = hasLaterValue
+      ? row.later_value
+      : finalState && Object.prototype.hasOwnProperty.call(finalState, key)
+        ? finalState[key]
+        : undefined;
+    items.push({
+      key,
+      ...(earlierHandle ? { earlierHandle } : {}),
+      ...(laterHandle ? { laterHandle } : {}),
+      ...(earlierStep ? { earlierStep } : {}),
+      ...(laterStep ? { laterStep } : {}),
+      ...(hasEarlierValue ? { earlierValue: row.earlier_value } : {}),
+      ...(laterValue !== undefined ? { laterValue } : {}),
+      ...(typeof row.index === 'number' ? { index: row.index } : {}),
+    });
+  }
+  return items;
 }
 
 function asRecord(value: unknown): Record<string, unknown> | undefined {
