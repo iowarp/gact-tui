@@ -949,6 +949,11 @@ msgstr "{0, plural, one {# edición sin publicar} other {# ediciones sin publica
 msgid "{0, plural, one {# update} other {# updates}}"
 msgstr "{0, plural, one {# actualización} other {# actualizaciones}}"
 
+#. placeholder {0}: normalized.replacedState.length
+#: src/components/clio/flow-detail-band.tsx
+msgid "{0, plural, one {# value replaced by a later step} other {# values replaced by a later step}}"
+msgstr "{0, plural, one {# valor reemplazado por un paso posterior} other {# valores reemplazados por un paso posterior}}"
+
 #. placeholder {0}: parseIntCount(worksFrom[1]!)
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# work from {source}} other {# works from {source}}}"
@@ -4241,6 +4246,10 @@ msgstr "{name}: Salida"
 #: src/tauri/native-copy.ts
 msgid "{name}: running"
 msgstr "{name}: en ejecución"
+
+#: src/components/clio/flow-detail-band.tsx
+msgid "{name}: State values replaced"
+msgstr "{name}: Valores de estado reemplazados"
 
 #: src/components/clio/machines/machine-compute.tsx
 msgid "{name}. Check again"
@@ -18427,6 +18436,10 @@ msgstr "Pregunta anterior, sustituida"
 msgid "Earlier runs"
 msgstr "Ejecuciones anteriores"
 
+#: src/components/clio/flow-detail-band.tsx
+msgid "Earlier step"
+msgstr "Paso anterior"
+
 #: src/components/clio/comments/file-comments.tsx
 #: src/components/clio/document-workspace.tsx
 msgid "Earlier threads"
@@ -24453,6 +24466,10 @@ msgstr "Mantener<0> programación</0>"
 msgid "Keeps the image region and recorded source. Heat is available only when the capture includes a verified image-patch mapping."
 msgstr "Conserva la región de la imagen y la fuente registrada. El mapa de calor solo está disponible cuando la captura incluye una correspondencia verificada de parches de imagen."
 
+#: src/components/clio/flow-detail-band.tsx
+msgid "Kept ({step})"
+msgstr "Conservado ({step})"
+
 #: src/components/clio/source-s3-fields.tsx
 msgid "Kept by {agent} on the computer it runs on, for this source only; scripts and tools never see it."
 msgstr "{agentNameType, select, common {El agente} other {{agent}}} la guarda en el equipo donde se ejecuta, solo para esta fuente; los scripts y las herramientas nunca la ven."
@@ -24464,6 +24481,10 @@ msgstr "Guardado en"
 #: src/lib/credential-location.ts
 msgid "Kept in memory for this session"
 msgstr "Guardado en memoria para esta sesión"
+
+#: src/components/clio/flow-detail-band.tsx
+msgid "Kept value"
+msgstr "Valor conservado"
 
 #: src/components/clio/search-source-key-dialog.tsx
 msgid "Key"
@@ -24635,6 +24656,10 @@ msgstr "Generación posterior: {share} de masa de origen retenida"
 #: src/components/clio/mcp-server-log-viewer.tsx
 msgid "Later output is below. Scroll down to read it."
 msgstr "Hay salida posterior abajo. Desplázate hacia abajo para leerla."
+
+#: src/components/clio/flow-detail-band.tsx
+msgid "Later step"
+msgstr "Paso posterior"
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
@@ -30501,6 +30526,7 @@ msgid "not recorded"
 msgstr "no registrado"
 
 #: src/components/clio/conversation-summarization.tsx
+#: src/components/clio/flow-detail-band.tsx
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/runtime-package-labels.tsx
@@ -37747,6 +37773,10 @@ msgstr "Sustituye el contexto antiguo por un resumen. La conversación y las ins
 msgid "Replaced"
 msgstr "Sustituido"
 
+#: src/components/clio/flow-detail-band.tsx
+msgid "Replaced ({step})"
+msgstr "Reemplazado ({step})"
+
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/science-log-model.ts
 msgid "Replaced by {replacement}"
@@ -37755,6 +37785,10 @@ msgstr "Reemplazado por {replacement}"
 #: src/components/clio/science-map.tsx
 msgid "replaced by a new question"
 msgstr "sustituida por una nueva pregunta"
+
+#: src/components/clio/flow-detail-band.tsx
+msgid "Replaced value"
+msgstr "Valor reemplazado"
 
 #. placeholder {0}: view.humanizeText(plainProse(check.statement))
 #: src/components/clio/science-checks-grid.tsx
@@ -44561,6 +44595,10 @@ msgstr "estado desconocido"
 #: src/components/clio/managed-services.tsx
 msgid "State unknown"
 msgstr "Estado desconocido"
+
+#: src/components/clio/flow-run-view.tsx
+msgid "state value replaced"
+msgstr "valor de estado reemplazado"
 
 #: src/components/clio/science-log-panel.tsx
 msgid "Statement"
@@ -53308,6 +53346,10 @@ msgstr "Cuando {trigger}"
 #: src/components/clio/settings-web-search.tsx
 msgid "When a source's free allowance runs out, use the next one without asking."
 msgstr "Cuando se agote la cuota gratuita de una fuente, usar la siguiente sin preguntar."
+
+#: src/components/clio/flow-detail-band.tsx
+msgid "When more than one step writes the same workflow state key, the later step in the workflow definition wins and replaces the earlier value."
+msgstr "Cuando m?s de un paso escribe la misma clave de estado del flujo, prevalece el paso posterior en la definici?n del flujo y reemplaza el valor anterior."
 
 #: src/components/clio/source-s3-fields.tsx
 msgid "When to set an endpoint"

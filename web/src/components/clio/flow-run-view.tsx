@@ -503,21 +503,41 @@ export function FlowRunDetails({
             {t`What happened, in order (${ph({ count: run.events.length })})`}
           </summary>
           <ol className="mt-2 grid gap-1">
-            {run.events.map((event, index) => (
-              <li
-                className="flex flex-wrap gap-x-2"
-                key={`${event.event}:${event.step ?? ''}:${index}`}
-              >
-                <span className="font-medium">{event.event.replaceAll('_', ' ')}</span>
-                {event.step ? <span className="text-muted-foreground">{event.step}</span> : null}
-                {typeof event.by === 'string' && event.by ? (
-                  <span className="text-muted-foreground">{t`by ${ph({ by: event.by })}`}</span>
-                ) : null}
-                {typeof event.message === 'string' ? (
-                  <span className="text-muted-foreground">{event.message}</span>
-                ) : null}
-              </li>
-            ))}
+            {run.events.map((event, index) => {
+              const isStateReplaced = event.event === 'workflow_state_conflict';
+              const eventLabel = isStateReplaced
+                ? t`state value replaced`
+                : event.event.replaceAll('_', ' ');
+              const stateKey =
+                isStateReplaced && typeof event.key === 'string' && event.key ? event.key : '';
+              const earlierStep =
+                isStateReplaced && typeof event.earlier_step === 'string' ? event.earlier_step : '';
+              const laterStep =
+                isStateReplaced && typeof event.later_step === 'string' ? event.later_step : '';
+              return (
+                <li
+                  className="flex flex-wrap gap-x-2"
+                  key={`${event.event}:${event.step ?? stateKey}:${index}`}
+                >
+                  <span className="font-medium">{eventLabel}</span>
+                  {stateKey ? (
+                    <code className="font-mono text-muted-foreground">{stateKey}</code>
+                  ) : null}
+                  {earlierStep && laterStep ? (
+                    <span className="text-muted-foreground">
+                      {earlierStep} → {laterStep}
+                    </span>
+                  ) : null}
+                  {event.step ? <span className="text-muted-foreground">{event.step}</span> : null}
+                  {typeof event.by === 'string' && event.by ? (
+                    <span className="text-muted-foreground">{t`by ${ph({ by: event.by })}`}</span>
+                  ) : null}
+                  {typeof event.message === 'string' ? (
+                    <span className="text-muted-foreground">{event.message}</span>
+                  ) : null}
+                </li>
+              );
+            })}
           </ol>
         </details>
       ) : null}
