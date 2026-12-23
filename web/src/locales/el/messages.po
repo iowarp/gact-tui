@@ -2220,6 +2220,10 @@ msgstr "{cores} σε {nodes}"
 msgid "{coresClaimed, plural, one {# core} other {# cores}}"
 msgstr "{coresClaimed, plural, one {# πυρήνας} other {# πυρήνες}}"
 
+#: src/lib/job-charge.ts
+msgid "{coresPerProcess, plural, one {# core per process} other {# cores per process}}"
+msgstr "{coresPerProcess, plural, one {# πυρήνας ανά διεργασία} other {# πυρήνες ανά διεργασία}}"
+
 #: src/components/clio/settings-general.tsx
 msgid "{count, plural, =1 {Change saved} other {# changes saved}}"
 msgstr "{count, plural, =1 {Η αλλαγή αποθηκεύτηκε} other {Αποθηκεύτηκαν # αλλαγές}}"
@@ -4499,6 +4503,18 @@ msgstr "{problemCount}, {errors, plural, one {# σφάλμα} other {# σφάλ�
 msgid "{problems, plural, one {# problem to fix} other {# problems to fix}}"
 msgstr "{problems, plural, one {# πρόβλημα προς διόρθωση} other {# προβλήματα προς διόρθωση}}"
 
+#: src/lib/job-charge.ts
+msgid "{processes, plural, one {# process} other {# processes}}"
+msgstr "{processes, plural, one {# διεργασία} other {# διεργασίες}}"
+
+#: src/lib/job-charge.ts
+msgid "{processes}, {coresPerProcess}"
+msgstr "{processes}, {coresPerProcess}"
+
+#: src/lib/job-charge.ts
+msgid "{processesPerNode, plural, one {# process per node} other {# processes per node}}"
+msgstr "{processesPerNode, plural, one {# διεργασία ανά κόμβο} other {# διεργασίες ανά κόμβο}}"
+
 #: src/hooks/use-system-version-status.ts
 msgid "{product} and {agent} are up to date"
 msgstr "{agentNameType, select, common {Η εφαρμογή {product} και ο πράκτορας είναι ενημερωμένοι} other {Η εφαρμογή {product} και ο πράκτορας {agent} είναι ενημερωμένοι}}"
@@ -5603,6 +5619,10 @@ msgstr "{total, plural, one {η τρέχουσα φιλτραρισμένη πρ
 #: src/routes/runs-page-copy.tsx
 msgid "{total} in total. Search covers loaded runs."
 msgstr "{total} συνολικά. Η αναζήτηση καλύπτει τις φορτωμένες εκτελέσεις."
+
+#: src/lib/job-charge.ts
+msgid "{totalCores, plural, one {# core} other {# cores}}"
+msgstr "{totalCores, plural, one {# πυρήνας} other {# πυρήνες}}"
 
 #: src/components/clio/science-log-filter-bar.tsx
 msgid "{totalCount, plural, one {# entry} other {# entries}}"
@@ -38207,6 +38227,10 @@ msgstr "Ζητήθηκε από τη συνεδρία {session}"
 msgid "Requested for {run}. Choose how long these sign-ins stay available."
 msgstr "Ζητήθηκε για την εκτέλεση «{run}». Επιλέξτε για πόσο διάστημα θα παραμείνουν διαθέσιμες αυτές οι συνδέσεις."
 
+#: src/components/clio/job-card.tsx
+msgid "Requested workload"
+msgstr "Ζητούμενος φόρτος"
+
 #: src/components/clio/runs-explorer.tsx
 msgid "Requesting cancellation…"
 msgstr "Αίτημα ακύρωσης…"
@@ -38326,6 +38350,10 @@ msgstr "Ερευνητής"
 #: src/components/clio/settings-prompts.tsx
 msgid "Reserved name"
 msgstr "Δεσμευμένο όνομα"
+
+#: src/components/clio/job-card.tsx
+msgid "Reserved capacity"
+msgstr "Δεσμευμένη χωρητικότητα"
 
 #: src/components/clio/settings-model-server-row.tsx
 msgid "Reset"

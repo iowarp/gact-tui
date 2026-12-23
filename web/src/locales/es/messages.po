@@ -2220,6 +2220,10 @@ msgstr "{cores} en {nodes}"
 msgid "{coresClaimed, plural, one {# core} other {# cores}}"
 msgstr "{coresClaimed, plural, one {# núcleo} other {# núcleos}}"
 
+#: src/lib/job-charge.ts
+msgid "{coresPerProcess, plural, one {# core per process} other {# cores per process}}"
+msgstr "{coresPerProcess, plural, one {# núcleo por proceso} other {# núcleos por proceso}}"
+
 #: src/components/clio/settings-general.tsx
 msgid "{count, plural, =1 {Change saved} other {# changes saved}}"
 msgstr "{count, plural, =1 {Cambio guardado} other {# cambios guardados}}"
@@ -4499,6 +4503,18 @@ msgstr "{problemCount}, {errors, plural, one {# error} other {# errores}}"
 msgid "{problems, plural, one {# problem to fix} other {# problems to fix}}"
 msgstr "{problems, plural, one {# problema por corregir} other {# problemas por corregir}}"
 
+#: src/lib/job-charge.ts
+msgid "{processes, plural, one {# process} other {# processes}}"
+msgstr "{processes, plural, one {# proceso} other {# procesos}}"
+
+#: src/lib/job-charge.ts
+msgid "{processes}, {coresPerProcess}"
+msgstr "{processes}, {coresPerProcess}"
+
+#: src/lib/job-charge.ts
+msgid "{processesPerNode, plural, one {# process per node} other {# processes per node}}"
+msgstr "{processesPerNode, plural, one {# proceso por nodo} other {# procesos por nodo}}"
+
 #: src/hooks/use-system-version-status.ts
 msgid "{product} and {agent} are up to date"
 msgstr "{product} y {agentNameType, select, common {el agente} other {{agent}}} están actualizados"
@@ -5603,6 +5619,10 @@ msgstr "{total, plural, one {la vista actual filtrada (# fila){sortSuffix}} othe
 #: src/routes/runs-page-copy.tsx
 msgid "{total} in total. Search covers loaded runs."
 msgstr "{total} en total. La búsqueda abarca las ejecuciones cargadas."
+
+#: src/lib/job-charge.ts
+msgid "{totalCores, plural, one {# core} other {# cores}}"
+msgstr "{totalCores, plural, one {# núcleo} other {# núcleos}}"
 
 #: src/components/clio/science-log-filter-bar.tsx
 msgid "{totalCount, plural, one {# entry} other {# entries}}"
@@ -38207,6 +38227,10 @@ msgstr "Solicitado por la sesión {session}"
 msgid "Requested for {run}. Choose how long these sign-ins stay available."
 msgstr "Solicitado para {run}. Elige durante cuánto tiempo permanecerán disponibles estos inicios de sesión."
 
+#: src/components/clio/job-card.tsx
+msgid "Requested workload"
+msgstr "Carga solicitada"
+
 #: src/components/clio/runs-explorer.tsx
 msgid "Requesting cancellation…"
 msgstr "Solicitando la cancelación…"
@@ -38326,6 +38350,10 @@ msgstr "Investigador"
 #: src/components/clio/settings-prompts.tsx
 msgid "Reserved name"
 msgstr "Nombre reservado"
+
+#: src/components/clio/job-card.tsx
+msgid "Reserved capacity"
+msgstr "Capacidad reservada"
 
 #: src/components/clio/settings-model-server-row.tsx
 msgid "Reset"

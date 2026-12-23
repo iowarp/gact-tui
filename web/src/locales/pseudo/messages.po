@@ -2219,6 +2219,10 @@ msgstr ""
 msgid "{coresClaimed, plural, one {# core} other {# cores}}"
 msgstr ""
 
+#: src/lib/job-charge.ts
+msgid "{coresPerProcess, plural, one {# core per process} other {# cores per process}}"
+msgstr ""
+
 #: src/components/clio/settings-general.tsx
 msgid "{count, plural, =1 {Change saved} other {# changes saved}}"
 msgstr ""
@@ -4491,6 +4495,18 @@ msgstr ""
 msgid "{problems, plural, one {# problem to fix} other {# problems to fix}}"
 msgstr ""
 
+#: src/lib/job-charge.ts
+msgid "{processes, plural, one {# process} other {# processes}}"
+msgstr ""
+
+#: src/lib/job-charge.ts
+msgid "{processes}, {coresPerProcess}"
+msgstr ""
+
+#: src/lib/job-charge.ts
+msgid "{processesPerNode, plural, one {# process per node} other {# processes per node}}"
+msgstr ""
+
 #: src/hooks/use-system-version-status.ts
 msgid "{product} and {agent} are up to date"
 msgstr ""
@@ -5594,6 +5610,10 @@ msgstr ""
 
 #: src/routes/runs-page-copy.tsx
 msgid "{total} in total. Search covers loaded runs."
+msgstr ""
+
+#: src/lib/job-charge.ts
+msgid "{totalCores, plural, one {# core} other {# cores}}"
 msgstr ""
 
 #: src/components/clio/science-log-filter-bar.tsx
@@ -38190,6 +38210,10 @@ msgstr ""
 msgid "Requested for {run}. Choose how long these sign-ins stay available."
 msgstr ""
 
+#: src/components/clio/job-card.tsx
+msgid "Requested workload"
+msgstr ""
+
 #: src/components/clio/runs-explorer.tsx
 msgid "Requesting cancellation…"
 msgstr ""
@@ -38308,6 +38332,10 @@ msgstr ""
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/settings-prompts.tsx
 msgid "Reserved name"
+msgstr ""
+
+#: src/components/clio/job-card.tsx
+msgid "Reserved capacity"
 msgstr ""
 
 #: src/components/clio/settings-model-server-row.tsx

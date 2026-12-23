@@ -2220,6 +2220,10 @@ msgstr "{nodes}上の{cores}"
 msgid "{coresClaimed, plural, one {# core} other {# cores}}"
 msgstr "{coresClaimed, plural, one {#コア} other {#コア}}"
 
+#: src/lib/job-charge.ts
+msgid "{coresPerProcess, plural, one {# core per process} other {# cores per process}}"
+msgstr "{coresPerProcess, plural, one {プロセスあたり#コア} other {プロセスあたり#コア}}"
+
 #: src/components/clio/settings-general.tsx
 msgid "{count, plural, =1 {Change saved} other {# changes saved}}"
 msgstr "{count, plural, =1 {変更を保存しました} other {#件の変更を保存しました}}"
@@ -4499,6 +4503,18 @@ msgstr "{problemCount}、{errors, plural, one {#件のエラー} other {#件の�
 msgid "{problems, plural, one {# problem to fix} other {# problems to fix}}"
 msgstr "{problems, plural, one {#件の修正すべき問題} other {#件の修正すべき問題}}"
 
+#: src/lib/job-charge.ts
+msgid "{processes, plural, one {# process} other {# processes}}"
+msgstr "{processes, plural, one {#プロセス} other {#プロセス}}"
+
+#: src/lib/job-charge.ts
+msgid "{processes}, {coresPerProcess}"
+msgstr "{processes}、{coresPerProcess}"
+
+#: src/lib/job-charge.ts
+msgid "{processesPerNode, plural, one {# process per node} other {# processes per node}}"
+msgstr "{processesPerNode, plural, one {ノードあたり#プロセス} other {ノードあたり#プロセス}}"
+
 #: src/hooks/use-system-version-status.ts
 msgid "{product} and {agent} are up to date"
 msgstr "{product}と{agent}は最新です"
@@ -5603,6 +5619,10 @@ msgstr "{total, plural, one {フィルター適用後の現在の表示（#行�
 #: src/routes/runs-page-copy.tsx
 msgid "{total} in total. Search covers loaded runs."
 msgstr "合計{total}件。検索対象は読み込まれた実行です。"
+
+#: src/lib/job-charge.ts
+msgid "{totalCores, plural, one {# core} other {# cores}}"
+msgstr "{totalCores, plural, one {#コア} other {#コア}}"
 
 #: src/components/clio/science-log-filter-bar.tsx
 msgid "{totalCount, plural, one {# entry} other {# entries}}"
@@ -38207,6 +38227,10 @@ msgstr "セッション{session}からのリクエスト"
 msgid "Requested for {run}. Choose how long these sign-ins stay available."
 msgstr "{run} のためにリクエストされました。これらのサインインを利用できる期間を選択してください。"
 
+#: src/components/clio/job-card.tsx
+msgid "Requested workload"
+msgstr "要求ワークロード"
+
 #: src/components/clio/runs-explorer.tsx
 msgid "Requesting cancellation…"
 msgstr "キャンセルを要求中…"
@@ -38326,6 +38350,10 @@ msgstr "リサーチャー"
 #: src/components/clio/settings-prompts.tsx
 msgid "Reserved name"
 msgstr "予約済みの名前"
+
+#: src/components/clio/job-card.tsx
+msgid "Reserved capacity"
+msgstr "確保容量"
 
 #: src/components/clio/settings-model-server-row.tsx
 msgid "Reset"

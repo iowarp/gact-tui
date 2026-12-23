@@ -119,16 +119,26 @@ export function jobNodesFact(job: JobSnapshot): string | undefined {
   return exclusive ? t`${ph({ count: formatted })} (exclusive)` : formatted;
 }
 
-/** Header-row Cores fact value (e.g. "1 of 20", "1", "20", or "20 (40 threads)" on an exclusive node). */
+function resolvedNodeCount(job: JobSnapshot): number | null {
+  return (
+    job.nodes ?? (job.charge?.nodes != null && job.charge.nodes > 0 ? job.charge.nodes : null)
+  );
+}
+
+/**
+ * Header-row Cores fact value for shared (non-exclusive) jobs (e.g. "1 of 20" or "4").
+ * Returns undefined for exclusive whole-node reservations (shown separately as reserved
+ * capacity) and when claimed cores are unknown.
+ */
 export function jobCoresFact(job: JobSnapshot): string | undefined {
-  const nodes =
-    job.nodes ?? (job.charge?.nodes != null && job.charge.nodes > 0 ? job.charge.nodes : null);
   const exclusive = job.exclusive ?? job.charge?.exclusive ?? false;
+  if (exclusive) return undefined;
+
+  const nodes = resolvedNodeCount(job);
   const coresClaimed = job.cores ?? job.charge?.cores_claimed ?? null;
   const coresPerNode = job.charge?.cores_per_node ?? null;
-  const threadsPerNode = job.charge?.threads_per_node ?? null;
 
-  if (!exclusive && coresClaimed != null && coresClaimed > 0) {
+  if (coresClaimed != null && coresClaimed > 0) {
     if (coresPerNode != null && coresPerNode > 0 && nodes != null && nodes > 0) {
       const claimed = formatInteger(coresClaimed);
       const total = formatInteger(nodes * coresPerNode);
@@ -136,18 +146,95 @@ export function jobCoresFact(job: JobSnapshot): string | undefined {
     }
     return formatInteger(coresClaimed);
   }
-  if (exclusive && coresPerNode != null && coresPerNode > 0 && nodes != null && nodes > 0) {
+  return undefined;
+}
+
+/**
+ * Header-row Reserved capacity fact value for exclusive whole-node allocations
+ * (e.g. "20 cores (40 threads)" or "20 cores").
+ * Returns undefined for shared jobs or when node capacity is unknown.
+ */
+export function jobReservedCapacityFact(job: JobSnapshot): string | undefined {
+  const exclusive = job.exclusive ?? job.charge?.exclusive ?? false;
+  if (!exclusive) return undefined;
+
+  const nodes = resolvedNodeCount(job);
+  const coresPerNode = job.charge?.cores_per_node ?? null;
+  const threadsPerNode = job.charge?.threads_per_node ?? null;
+
+  if (coresPerNode != null && coresPerNode > 0 && nodes != null && nodes > 0) {
     const totalCores = nodes * coresPerNode;
-    const formattedCores = formatInteger(totalCores);
+    const cores = plural(totalCores, {
+      one: '# core',
+      other: '# cores',
+    });
     if (threadsPerNode != null && threadsPerNode > coresPerNode) {
       const totalThreads = nodes * threadsPerNode;
       const threads = plural(totalThreads, {
         one: '# thread',
         other: '# threads',
       });
-      return t`${ph({ cores: formattedCores })} (${ph({ threads })})`;
+      return t`${ph({ cores })} (${ph({ threads })})`;
     }
-    return formattedCores;
+    return cores;
   }
   return undefined;
+}
+
+/**
+ * Header-row Requested workload fact value for uniform single-step jobs when actual
+ * process or per-process core counts are present (e.g. "1 process" or
+ * "1 process, 1 core per process").
+ *
+ * Relay's `Charge.threads_per_rank` carries `JobResources.cpu_cores_per_process`
+ * (requested physical CPU cores per process, not measured application threads).
+ * Never invents omitted counts or flattens multi-step/heterogeneous pipelines.
+ */
+export function jobRequestedWorkloadFact(job: JobSnapshot): string | undefined {
+  const chargeSteps = job.charge?.steps ?? [];
+  if (job.components.length > 1 || chargeSteps.length > 1) return undefined;
+
+  const singleStep = chargeSteps.length === 1 ? chargeSteps[0] : null;
+  const chargeRanks = job.charge?.ranks ?? singleStep?.ranks ?? null;
+  const componentRanks =
+    job.components.length === 1 &&
+    job.components[0]?.ranks != null &&
+    job.components[0].ranks > 0
+      ? job.components[0].ranks
+      : null;
+  const ranksConflict =
+    chargeRanks != null && componentRanks != null && chargeRanks !== componentRanks;
+
+  const processes =
+    job.source === 'jarvis' ? (componentRanks ?? chargeRanks) : (chargeRanks ?? componentRanks);
+  const processesPerNode = ranksConflict
+    ? null
+    : (job.charge?.ranks_per_node ?? singleStep?.ranks_per_node ?? null);
+  const coresPerProcess = ranksConflict ? null : (job.charge?.threads_per_rank ?? null);
+
+  let processesLabel: string | undefined;
+  if (processes != null && processes > 0) {
+    processesLabel = plural(processes, {
+      one: '# process',
+      other: '# processes',
+    });
+  } else if (processesPerNode != null && processesPerNode > 0) {
+    processesLabel = plural(processesPerNode, {
+      one: '# process per node',
+      other: '# processes per node',
+    });
+  }
+
+  const coresPerProcessLabel =
+    coresPerProcess != null && coresPerProcess > 0
+      ? plural(coresPerProcess, {
+          one: '# core per process',
+          other: '# cores per process',
+        })
+      : undefined;
+
+  if (processesLabel && coresPerProcessLabel) {
+    return t`${ph({ processes: processesLabel })}, ${ph({ coresPerProcess: coresPerProcessLabel })}`;
+  }
+  return processesLabel ?? coresPerProcessLabel;
 }
