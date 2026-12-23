@@ -2,11 +2,15 @@ import { CommonSchemas } from '@a2ui/web_core/v0_9';
 import { createComponentImplementation } from '@a2ui/react/v0_9';
 import { CircleIcon as FallbackIcon } from 'lucide-react';
 import { t } from '@lingui/core/macro';
+import type { ReactElement } from 'react';
 import { z } from 'zod';
 import {
+  a2uiAccessibilityDescription,
   a2uiAccessibilityLabel,
   a2uiAccessibilityProps,
 } from '@/components/clio/a2ui-accessibility';
+import { A2uiTooltip } from '@/components/clio/a2ui-tooltip';
+import { cn } from '@/lib/utils';
 import { kernelIconGlyph } from './kernel-icon-map';
 
 /**
@@ -45,25 +49,34 @@ const weight = z.number().optional();
 
 /**
  * CLIO's kernel override of `Icon`: renders lucide glyphs instead of an
- * unloaded icon font, and never prints a name as text.
+ * unloaded icon font, and never prints a name as text. An icon with an
+ * `accessibility.description` shows it in the shared hover tooltip (under its
+ * label, when it has one), as a Text does.
  */
 export const KernelIcon = createComponentImplementation(
   { name: 'Icon', schema: z.object({ name: iconName, accessibility, weight }).strict() },
   ({ props }) => {
     const label = a2uiAccessibilityLabel(props.accessibility);
+    const description = a2uiAccessibilityDescription(props.accessibility);
+    const described = description ? 'cursor-help' : undefined;
+    const withTooltip = (element: ReactElement) => (
+      <A2uiTooltip name={description ? label : undefined} description={description}>
+        {element}
+      </A2uiTooltip>
+    );
 
     if (typeof props.name === 'object' && props.name !== null && 'svgPath' in props.name) {
-      return (
+      return withTooltip(
         <svg
           {...a2uiAccessibilityProps(props.accessibility)}
-          aria-hidden={label ? undefined : true}
-          className="size-4 shrink-0"
+          aria-hidden={label || description ? undefined : true}
+          className={cn('size-4 shrink-0', described)}
           fill="currentColor"
-          role={label ? 'img' : undefined}
+          role={label || description ? 'img' : undefined}
           viewBox="0 0 24 24"
         >
           <path d={props.name.svgPath} />
-        </svg>
+        </svg>,
       );
     }
 
@@ -76,28 +89,28 @@ export const KernelIcon = createComponentImplementation(
     // available for debugging only in the hover tooltip.
     if (!IconGlyph) {
       const title = rawName ? t`Icon: ${rawName}` : t`Icon`;
-      return (
+      return withTooltip(
         <span
           {...a2uiAccessibilityProps(props.accessibility)}
           aria-label={label ?? t`Icon`}
-          className="inline-flex"
+          className={cn('inline-flex', described)}
           role="img"
           data-hint={title}
         >
           <FallbackIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-        </span>
+        </span>,
       );
     }
 
-    return (
+    return withTooltip(
       <span
         {...a2uiAccessibilityProps(props.accessibility)}
-        aria-hidden={label ? undefined : true}
-        className="inline-flex"
-        role={label ? 'img' : undefined}
+        aria-hidden={label || description ? undefined : true}
+        className={cn('inline-flex', described)}
+        role={label || description ? 'img' : undefined}
       >
         <IconGlyph className="size-4 shrink-0" />
-      </span>
+      </span>,
     );
   },
 );
