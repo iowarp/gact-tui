@@ -4,9 +4,13 @@ import {
   localLibrarySchema,
   localPublishResultSchema,
   localPublishStatusSchema,
+  marketplaceSubmissionResultSchema,
+  marketplaceSubmissionStatusSchema,
   type LocalLibrary,
   type LocalPublishResult,
   type LocalPublishStatus,
+  type MarketplaceSubmissionResult,
+  type MarketplaceSubmissionStatus,
   agentResolutionSchema,
   defaultMarketplaceRetrySchema,
   type DefaultMarketplaceRetry,
@@ -32,6 +36,11 @@ import {
   type SessionAgent,
 } from './plugin-domain.js';
 import { pluginReviewSchema, type PluginReview } from './plugin-review-schemas.js';
+import {
+  sessionSettingsSchema,
+  type SessionSettings,
+  type SessionSettingsPatch,
+} from './session-settings-domain.js';
 import { SessionObservabilityRepository } from './session-observability-repository.js';
 import {
   toolSettingsSchema,
@@ -134,6 +143,32 @@ export class PluginRepository extends SessionObservabilityRepository {
       path: '/v1/plugins/local/publish',
       body: { repository, allow_public: allowPublic },
       decode: (value) => localPublishResultSchema.parse(value),
+    });
+  }
+  /** Validate a private plugin, draft its public-marketplace PR, and read live PR state. */
+  public marketplaceSubmissionStatus(
+    name: string,
+    options?: { refresh?: boolean },
+    signal?: AbortSignal,
+  ): Promise<MarketplaceSubmissionStatus> {
+    const query = options?.refresh ? '?refresh=1' : '';
+    return this.transport.request({
+      method: 'GET',
+      path: `/v1/plugins/local/${encodeURIComponent(name)}/marketplace-submission${query}`,
+      signal,
+      decode: (value) => marketplaceSubmissionStatusSchema.parse(value),
+    });
+  }
+  /** Submit a private plugin to the public marketplace as a pull request from the user's GitHub account. */
+  public submitPluginToMarketplace(
+    name: string,
+    input: { title: string; body: string; approved: boolean },
+  ): Promise<MarketplaceSubmissionResult> {
+    return this.transport.request({
+      method: 'POST',
+      path: `/v1/plugins/local/${encodeURIComponent(name)}/marketplace-submission`,
+      body: input,
+      decode: (value) => marketplaceSubmissionResultSchema.parse(value),
     });
   }
   public uploadExtension(
@@ -464,6 +499,31 @@ export class PluginRepository extends SessionObservabilityRepository {
         ...(input.apply ? { apply: input.apply } : {}),
       },
       decode: (value) => sessionAgentSchema.parse(value),
+      signal,
+    });
+  }
+
+  /** The conversation's settings, each with its value and where it comes from. */
+  public sessionSettings(sessionId: string, signal?: AbortSignal): Promise<SessionSettings> {
+    return this.transport.request({
+      method: 'GET',
+      path: `/v1/sessions/${encodeURIComponent(sessionId)}/settings`,
+      decode: (value) => sessionSettingsSchema.parse(value),
+      signal,
+    });
+  }
+
+  /** Change some of the conversation's settings; a key not named keeps its value. */
+  public updateSessionSettings(
+    sessionId: string,
+    changes: SessionSettingsPatch,
+    signal?: AbortSignal,
+  ): Promise<SessionSettings> {
+    return this.transport.request({
+      method: 'PATCH',
+      path: `/v1/sessions/${encodeURIComponent(sessionId)}/settings`,
+      body: changes,
+      decode: (value) => sessionSettingsSchema.parse(value),
       signal,
     });
   }

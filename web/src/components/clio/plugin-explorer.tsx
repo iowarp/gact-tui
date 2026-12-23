@@ -40,6 +40,7 @@ import { ExtensionRow, MetaLine, SlotButton, TrustBanner } from './extension-par
 import { useExternalAgentSessions } from '@/lib/external-agents';
 import { ExternalAgentSettings } from './external-agent-settings';
 import { FileViewerShell } from './file-viewer-shell';
+import { PrivatePluginReleaseSection } from './marketplace-submit-dialog';
 import { PluginSourceEditor } from './plugin-source-editor';
 import { PluginToolSettings } from './plugin-tool-settings';
 import { DetailPane } from './primitives/detail-pane';
@@ -386,6 +387,9 @@ export function PluginDetailPane({
                   servers={servers.data ?? []}
                   skillView={Boolean(selected.skill)}
                 />
+                {plugin.marketplace === 'private-local' && !selected.skill ? (
+                  <PrivatePluginReleaseSection pluginId={plugin.id} />
+                ) : null}
               </>
             ) : null}
             {current === 'tools' ? (

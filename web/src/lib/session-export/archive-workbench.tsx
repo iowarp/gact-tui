@@ -515,11 +515,6 @@ export function ArchiveWorkbench({
       onOpenChange(true);
       return;
     }
-    if (tab.kind === 'agent') {
-      onActiveTabIdChange('agent');
-      onOpenChange(true);
-      return;
-    }
     if (tab.kind === 'list') {
       onActiveTabIdChange(`list:${tab.view}`);
       onOpenChange(true);
@@ -876,7 +871,12 @@ export function ArchiveWorkbench({
       case 'agent':
         tabBody = (
           <div className="h-full min-h-0 overflow-auto bg-background">
-            <AgentCompositionView sessionId={activeSessionId} workspaceId={workspaceId} />
+            <AgentCompositionView
+              sessionId={activeSessionId}
+              selectedSessionId={activeSessionId}
+              onSelectSession={() => undefined}
+              workspaceId={workspaceId}
+            />
           </div>
         );
         break;

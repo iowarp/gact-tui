@@ -38,7 +38,7 @@ export interface AgentDrillInProps {
 }
 
 /**
- * One "What it can use" row opened inside the Agent tab: the plugins that
+ * One "What it can use" row opened inside the Agent window: the plugins that
  * bring that kind of thing (remove, add back, compact, inspect, add), or for
  * Instructions the composed prompt. The back control returns to the rows.
  */

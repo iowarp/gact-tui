@@ -1004,7 +1004,7 @@ function catalogue({ settings, infrastructure }) {
     s('canvas', 'tab-menu-list-hidden', SESSION, async (page) => {
       await openFile(page, 'results/stations.csv');
       await openFile(page, 'results/vertical-displacement.png');
-      await stripList(page, 'Agent');
+      await stripList(page, 'Activity');
       const tabs = page
         .locator('[aria-label="Workspace canvas"] [role="tab"]')
         .filter({ visible: true });

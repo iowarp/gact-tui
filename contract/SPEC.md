@@ -2005,6 +2005,8 @@ diagnostics. Optional.
 | DELETE | `/v1/agents/user/{id}`                   | delete a user agent                                                                                                                                                                      |
 | GET    | `/v1/sessions/{id}/agent`                | `{session_id, delta, subagent, resolution}`                                                                                                                                              |
 | PATCH  | `/v1/sessions/{id}/agent`                | `{ref?, add?, remove?}`; `add`/`remove` replace the whole session delta; pins and returns the new resolution                                                                             |
+| GET    | `/v1/sessions/{id}/settings`             | `{session_id, root_session_id, settings: {key: {value, source, reason?}}, own: {key: value}, fixed_while_running: [key]}`; `source` is `session`, `server` or `managed`                  |
+| PATCH  | `/v1/sessions/{id}/settings`             | `{key: value \| null}`; a named key is replaced whole on the root session, `null` clears it; same answer; `422 session_setting_*` refusals, `409 session_setting_turn_running`            |
 | GET    | `/v1/sessions/{id}/tasks/{handle}/flow`  | the flow run checkpointed under a task (`plan` runs publish `view.nodes`, `view.awaiting_approval`; typed stalls in `outcome`); `404` when the task runs no flow                         |
 
 `provenance.source` is `core`, `agent` (`via` names the agent layer),
@@ -2852,6 +2854,7 @@ resource.processing_failed implemented
 resource.processing_started implemented
 resource.ready implemented
 resource.upload_progress implemented
+session.settings.updated implemented
 session.updated implemented
 session.upserted implemented
 session.work.updated implemented
@@ -2883,6 +2886,10 @@ Its payload is `{event_id, action, origin}` plus, when known, `session_id`, `nam
 `created`, `updated`, `refined`, `merged`, `forgotten` or `proposed`.
 
 `session.updated` carries the full Session object, as in §7.3a, on the 0.3 stream too.
+
+`session.settings.updated` is a refresh hint: the settings of the session's tree changed. Its
+payload is `{session_id, root_session_id, keys}`, sent on the stream of the root session and of
+the session the change named. The client re-reads `GET /v1/sessions/{sid}/settings`.
 
 `session.work.updated` is a refresh hint for the session's working state on the Work rail: the
 agent wrote its plan or its todos. Its payload is `{part}`, `plan` or `todos`. It carries no

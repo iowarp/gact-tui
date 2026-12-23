@@ -636,6 +636,9 @@ export function queryInvalidationKeysForEvent({
     keys.push(queryKeys.sessionObservabilityDetail(endpoint, sessionId, 'agent-iterations'));
     keys.push(['session-work', endpoint, sessionId]);
   }
+  if (eventName === 'session.settings.updated') {
+    keys.push(queryKeys.key('session-settings', endpoint, sessionId));
+  }
   // The agent wrote its plan or todos: the Work rail refreshes now, not on its next poll.
   if (eventName === 'session.work.updated') {
     keys.push(['session-work', endpoint, sessionId]);

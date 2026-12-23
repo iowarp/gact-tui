@@ -167,7 +167,7 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
     if (startup.text) takeStartupMessage();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only the arrival state
   }, []);
-  // Plugin changes made to the agent before the first message (the Agent tab).
+  // Plugin changes made to the agent before the first message (the Agent window).
   const [draftDelta, setDraftDelta] = useState<AgentDelta>(emptyAgentDelta);
   const draftChanges = draftDelta.add.length + draftDelta.remove.length;
   const { send, runDraftCommand, prepareFiles, discardFiles, openDraftBrowserPage, claimDraft } =

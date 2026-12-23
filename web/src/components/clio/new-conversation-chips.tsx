@@ -158,7 +158,7 @@ function AgentGroup({
 
 /**
  * The agent the draft will run, chosen from installed agents and the user's
- * own; changes made in the Agent tab show beside its name.
+ * own; changes made in the Agent window show beside its name.
  */
 export function DraftAgentChip({
   agents,
@@ -235,7 +235,7 @@ export function DraftAgentChip({
 }
 
 /**
- * Opens the Agent tab in the workbench, where plugins, prompt and tools are
+ * Opens the Agent window, where plugins, prompt and tools are
  * changed. On a narrow draft it folds to its gear, named by its tooltip.
  */
 export function DraftCustomizeChip({

@@ -75,9 +75,13 @@ function renderChildren(
   buildChild: (id: string, basePath?: string) => React.ReactNode,
 ) {
   if (!Array.isArray(children)) return null;
+  const seen = new Map<string, number>();
   return children.map((childRef, index) => {
     if (typeof childRef === 'string') {
-      return <Fragment key={`${childRef}-${index}`}>{buildChild(childRef)}</Fragment>;
+      const count = seen.get(childRef) ?? 0;
+      seen.set(childRef, count + 1);
+      const key = count === 0 ? childRef : `${childRef}#${count}`;
+      return <Fragment key={key}>{buildChild(childRef)}</Fragment>;
     }
     return (
       <Fragment key={`${childRef.id}-${childRef.basePath ?? index}`}>

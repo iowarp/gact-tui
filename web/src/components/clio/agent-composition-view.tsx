@@ -66,19 +66,24 @@ interface AgentChangeSource {
 }
 
 /**
- * The conversation's Agent tab: the setup it runs with (agent, model,
+ * What the Agent window shows of a conversation: the setup it runs with (agent, model,
  * reasoning, confirmations) and what it can use (tools, subagents, skills,
  * instructions), each opening the plugins that bring it. Every plugin change
  * goes through the plugin-change warning (`usePluginChange`).
  */
 export function AgentCompositionView({
   sessionId,
+  selectedSessionId: effectiveSessionId,
+  onSelectSession,
   workspaceId,
 }: {
+  /** The open conversation. */
   sessionId: string;
+  /** The conversation whose agent is shown: the open one, or another of its workspace. */
+  selectedSessionId: string;
+  onSelectSession: (sessionId: string | undefined) => void;
   workspaceId?: string;
 }) {
-  const [inspectedSessionId, setInspectedSessionId] = useState<string>();
   const entitySessions = useLiveStore((state) => state.entities.sessions);
   const resolvedWorkspaceId = workspaceId || entitySessions[sessionId]?.workspace_id || '';
   const workspaceSessions = useMemo(
@@ -88,8 +93,6 @@ export function AgentCompositionView({
       ),
     [entitySessions, resolvedWorkspaceId],
   );
-  const effectiveSessionId =
-    inspectedSessionId && entitySessions[inspectedSessionId] ? inspectedSessionId : sessionId;
   const change = usePluginChange(effectiveSessionId);
   const { compact } = change;
   const compactNow = () =>
@@ -112,8 +115,8 @@ export function AgentCompositionView({
       key={effectiveSessionId}
       change={change}
       onCompact={compactNow}
-      onFollowOpen={() => setInspectedSessionId(undefined)}
-      onSelectSession={setInspectedSessionId}
+      onFollowOpen={() => onSelectSession(undefined)}
+      onSelectSession={onSelectSession}
       openSessionId={sessionId}
       sessionId={effectiveSessionId}
       sessions={workspaceSessions}
@@ -443,7 +446,10 @@ function AgentComposition({
         embedded
           ? // A detail pane already pads its body; the rows' own gutters would inset twice.
             '@container/agent-tab -mx-3.5 flex min-w-0 flex-col'
-          : 'clio-scrollbar @container/agent-tab flex h-full min-h-0 min-w-0 flex-col overflow-y-auto'
+          : draft
+            ? 'clio-scrollbar @container/agent-tab flex h-full min-h-0 min-w-0 flex-col overflow-y-auto'
+            : // Beside the settings it scrolls by itself; above them the window scrolls.
+              'clio-scrollbar @container/agent-tab flex min-w-0 shrink-0 flex-col @3xl/agent-window:h-full @3xl/agent-window:min-h-0 @3xl/agent-window:shrink @3xl/agent-window:overflow-y-auto'
       }
       data-slot="agent-tab"
       ref={rows}
@@ -484,7 +490,7 @@ function AgentComposition({
           </span>
           <Button
             className="h-6 shrink-0 cursor-pointer px-2 text-caption font-medium text-primary hover:bg-primary/10 hover:text-primary"
-            data-hint={t`Switch this tab back to the conversation open in the transcript`}
+            data-hint={t`Switch this window back to the conversation open in the transcript`}
             onClick={onFollowOpen}
             size="xs"
             type="button"
