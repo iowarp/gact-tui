@@ -33931,6 +33931,10 @@ msgctxt "job component not submitted yet"
 msgid "Planned"
 msgstr "予定"
 
+#: src/components/clio/science-log-panel.tsx
+msgid "Planned runs"
+msgstr "予定の実行回数"
+
 #: src/widget-gallery-demos.ts
 msgid "Planned stations"
 msgstr "予定の観測点"
@@ -40077,10 +40081,6 @@ msgstr "確率の合計がこの値になるまでの、最も可能性の高い
 #: src/components/clio/settings-models-form.ts
 msgid "Sample only from this many of the most likely tokens (0 turns it off)."
 msgstr "最も可能性の高いこの数のトークンだけからサンプリングします(0でオフ)。"
-
-#: src/components/clio/science-log-panel.tsx
-msgid "Sample size"
-msgstr "サンプルサイズ"
 
 #: src/widget-gallery-demos.ts
 msgid "Sample spectra"

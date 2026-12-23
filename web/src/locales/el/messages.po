@@ -33931,6 +33931,10 @@ msgctxt "job component not submitted yet"
 msgid "Planned"
 msgstr "Προγραμματισμένο"
 
+#: src/components/clio/science-log-panel.tsx
+msgid "Planned runs"
+msgstr "Προγραμματισμένες εκτελέσεις"
+
 #: src/widget-gallery-demos.ts
 msgid "Planned stations"
 msgstr "Προγραμματισμένοι σταθμοί"
@@ -40077,10 +40081,6 @@ msgstr "Δειγματοληψία μόνο από τα πιο πιθανά toke
 #: src/components/clio/settings-models-form.ts
 msgid "Sample only from this many of the most likely tokens (0 turns it off)."
 msgstr "Δειγματοληψία μόνο από τόσα από τα πιο πιθανά tokens (το 0 το απενεργοποιεί)."
-
-#: src/components/clio/science-log-panel.tsx
-msgid "Sample size"
-msgstr "Μέγεθος δείγματος"
 
 #: src/widget-gallery-demos.ts
 msgid "Sample spectra"

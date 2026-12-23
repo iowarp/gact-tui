@@ -27,6 +27,8 @@ export interface CapabilityVersions {
   source_commit?: string | null;
   /** The checkout's branch, when the service can name one. */
   source_branch?: string | null;
+  /** The GitHub `owner/repo` that already holds `source_commit`; absent when unknown or unpushed. */
+  source_repository?: string | null;
   python?: string;
   gact_contract?: string;
   marketplace: {
