@@ -535,6 +535,9 @@
         "source": {
           "type": "string"
         },
+        "sourceDescription": {
+          "type": "string"
+        },
         "sourceTone": {
           "enum": [
             "neutral",
