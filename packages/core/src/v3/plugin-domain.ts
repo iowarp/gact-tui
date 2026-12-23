@@ -376,7 +376,12 @@ export type MarketplaceSubmissionRecord = z.infer<typeof marketplaceSubmissionRe
 
 /** Readiness, validation, drafted PR and live PR state for submitting a private plugin. */
 export const marketplaceSubmissionStatusSchema = z.object({
-  plugin: z.string(),
+  plugin: z.object({
+    name: z.string(),
+    ref: z.string(),
+    version: z.string().default(''),
+    description: z.string().default(''),
+  }),
   target_repo: z.string(),
   target_branch: z.string(),
   github: z.object({

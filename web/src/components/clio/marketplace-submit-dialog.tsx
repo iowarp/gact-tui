@@ -341,11 +341,10 @@ export function MarketplaceSubmitDialog({
 
                   {nameTaken ? (
                     <p className="text-xs leading-5 text-destructive" role="alert">
-                      {t`A plugin named "${ph({ plugin: pluginId })}" already exists in ${ph({ repo: targetRepo })}.`}
+                      {data.name_check_error ||
+                        t`A plugin named "${ph({ plugin: pluginId })}" already exists in ${ph({ repo: targetRepo })}.`}
                     </p>
-                  ) : null}
-
-                  {data.name_check_error ? (
+                  ) : data.name_check_error ? (
                     <p className="text-xs leading-5 text-warning" role="status">
                       {data.name_check_error}
                     </p>
