@@ -3796,6 +3796,10 @@ msgstr "Archivo {mode}, {messageCount}"
 msgid "{model} ({why})"
 msgstr "{model} ({why})"
 
+#: src/components/clio/model-stall.ts
+msgid "{model} has sent nothing for {silent}. Trying again ({next} of {limit})…"
+msgstr "{model} no ha enviado nada durante {silent}. Reintentando ({next} de {limit})…"
+
 #: src/components/clio/turn-model-exhausted.tsx
 msgid "{model} has used its window; it {when}."
 msgstr "{model} ha agotado su ventana de uso; {when}."
@@ -4507,6 +4511,14 @@ msgstr "Superficie {protocol}"
 msgid "{provider} execution provenance is unavailable."
 msgstr "La procedencia de ejecución de {provider} no está disponible."
 
+#: src/components/clio/model-stall.ts
+msgid "{provider} has sent nothing for {silent}. Trying again (try {attempt})…"
+msgstr "{provider} no ha enviado nada durante {silent}. Reintentando (intento {attempt})…"
+
+#: src/components/clio/model-stall.ts
+msgid "{provider} hasn’t responded for {silent}. Trying again ({next} of {limit})…"
+msgstr "{provider} no ha respondido durante {silent}. Reintentando ({next} de {limit})…"
+
 #: src/components/ai-elements/model-selector.tsx
 msgid "{provider} logo"
 msgstr "Logotipo de {provider}"
@@ -4526,6 +4538,10 @@ msgstr "Proveedor {provider}"
 #: src/components/clio/unified-auth-control.tsx
 msgid "{provider} sign-in"
 msgstr "Inicio de sesión en {provider}"
+
+#: src/components/clio/model-stall.ts
+msgid "{provider} stopped responding after {silent}. Trying again ({next} of {limit})…"
+msgstr "{provider} dejó de responder tras {silent}. Reintentando ({next} de {limit})…"
 
 #: src/components/clio/reply-failure.ts
 msgid "{provider} support is not installed on the connected agent. Install it from Models, then try again."
@@ -5607,6 +5623,18 @@ msgstr "{totalSteps, plural, one {{completedCount}/# paso completado} other {{co
 #: src/lib/job-charge.ts
 msgid "{totalThreads, plural, one {# thread} other {# threads}}"
 msgstr "{totalThreads, plural, one {# hilo} other {# hilos}}"
+
+#: src/components/clio/model-stall.ts
+msgid "{tries, plural, one {{model} sent nothing for {silent}.} other {{model} sent nothing for {silent} on # tries.}}"
+msgstr "{tries, plural, one {{model} no envió nada durante {silent}.} other {{model} no envió nada durante {silent} en # intentos.}}"
+
+#: src/components/clio/model-stall.ts
+msgid "{tries, plural, one {{provider} didn’t respond for {silent}.} other {{provider} didn’t respond for {silent} on # tries.}}"
+msgstr "{tries, plural, one {{provider} no respondió durante {silent}.} other {{provider} no respondió durante {silent} en # intentos.}}"
+
+#: src/components/clio/model-stall.ts
+msgid "{tries, plural, one {{provider} stopped responding after {silent}.} other {{provider} stopped responding after {silent} on # tries.}}"
+msgstr "{tries, plural, one {{provider} dejó de responder tras {silent}.} other {{provider} dejó de responder tras {silent} en # intentos.}}"
 
 #: src/components/clio/resource-states.tsx
 msgid "{trimmed} Nothing in the file changed."
@@ -44917,6 +44945,10 @@ msgstr "Pasos que pueden añadir los editores"
 msgid "Steps of {label}"
 msgstr "Pasos de {label}"
 
+#: src/components/clio/reply-ending.ts
+msgid "Steps that already finished are kept."
+msgstr "Los pasos que ya terminaron se conservan."
+
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Still in the agent’s prompt until compaction"
 msgstr "Sigue en la instrucción del agente hasta la compactación"
@@ -46127,6 +46159,7 @@ msgstr "Solo equipo"
 #: src/components/clio/infrastructure-foundation-row.tsx
 #: src/components/clio/managed-packages-progress.tsx
 #: src/components/clio/model-inventory-row.tsx
+#: src/components/clio/model-stall-notice.tsx
 #: src/components/clio/observability-provenance.tsx
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/plugin-review-dialog.tsx

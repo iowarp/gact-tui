@@ -3795,6 +3795,10 @@ msgstr ""
 msgid "{model} ({why})"
 msgstr ""
 
+#: src/components/clio/model-stall.ts
+msgid "{model} has sent nothing for {silent}. Trying again ({next} of {limit})…"
+msgstr ""
+
 #: src/components/clio/turn-model-exhausted.tsx
 msgid "{model} has used its window; it {when}."
 msgstr ""
@@ -4499,6 +4503,14 @@ msgstr ""
 msgid "{provider} execution provenance is unavailable."
 msgstr ""
 
+#: src/components/clio/model-stall.ts
+msgid "{provider} has sent nothing for {silent}. Trying again (try {attempt})…"
+msgstr ""
+
+#: src/components/clio/model-stall.ts
+msgid "{provider} hasn’t responded for {silent}. Trying again ({next} of {limit})…"
+msgstr ""
+
 #: src/components/ai-elements/model-selector.tsx
 msgid "{provider} logo"
 msgstr ""
@@ -4517,6 +4529,10 @@ msgstr ""
 
 #: src/components/clio/unified-auth-control.tsx
 msgid "{provider} sign-in"
+msgstr ""
+
+#: src/components/clio/model-stall.ts
+msgid "{provider} stopped responding after {silent}. Trying again ({next} of {limit})…"
 msgstr ""
 
 #: src/components/clio/reply-failure.ts
@@ -5598,6 +5614,18 @@ msgstr ""
 
 #: src/lib/job-charge.ts
 msgid "{totalThreads, plural, one {# thread} other {# threads}}"
+msgstr ""
+
+#: src/components/clio/model-stall.ts
+msgid "{tries, plural, one {{model} sent nothing for {silent}.} other {{model} sent nothing for {silent} on # tries.}}"
+msgstr ""
+
+#: src/components/clio/model-stall.ts
+msgid "{tries, plural, one {{provider} didn’t respond for {silent}.} other {{provider} didn’t respond for {silent} on # tries.}}"
+msgstr ""
+
+#: src/components/clio/model-stall.ts
+msgid "{tries, plural, one {{provider} stopped responding after {silent}.} other {{provider} stopped responding after {silent} on # tries.}}"
 msgstr ""
 
 #: src/components/clio/resource-states.tsx
@@ -44899,6 +44927,10 @@ msgstr ""
 msgid "Steps of {label}"
 msgstr ""
 
+#: src/components/clio/reply-ending.ts
+msgid "Steps that already finished are kept."
+msgstr ""
+
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Still in the agent’s prompt until compaction"
 msgstr ""
@@ -46109,6 +46141,7 @@ msgstr ""
 #: src/components/clio/infrastructure-foundation-row.tsx
 #: src/components/clio/managed-packages-progress.tsx
 #: src/components/clio/model-inventory-row.tsx
+#: src/components/clio/model-stall-notice.tsx
 #: src/components/clio/observability-provenance.tsx
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/plugin-review-dialog.tsx
