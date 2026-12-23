@@ -2041,6 +2041,18 @@ msgstr "{limit}中残り{amount}"
 msgid "{amount} used"
 msgstr "{amount}使用済み"
 
+#: src/components/clio/model-stall.ts
+msgid "{answered, selectordinal, one {{provider} didn’t respond for {silent}; the #st try answered.} two {{provider} didn’t respond for {silent}; the #nd try answered.} few {{provider} didn’t respond for {silent}; the #rd try answered.} other {{provider} didn’t respond for {silent}; the #th try answered.}}"
+msgstr "{answered, selectordinal, other {{provider}が{silent}間応答しませんでしたが、#回目の試行で応答しました。}}"
+
+#: src/components/clio/model-stall.ts
+msgid "{answered, selectordinal, one {{provider} stopped responding after {silent}; the #st try answered.} two {{provider} stopped responding after {silent}; the #nd try answered.} few {{provider} stopped responding after {silent}; the #rd try answered.} other {{provider} stopped responding after {silent}; the #th try answered.}}"
+msgstr "{answered, selectordinal, other {{provider}が{silent}後に応答しなくなりましたが、#回目の試行で応答しました。}}"
+
+#: src/components/clio/model-stall.ts
+msgid "{answered, selectordinal, one {{who} sent nothing for {silent}; the #st try answered.} two {{who} sent nothing for {silent}; the #nd try answered.} few {{who} sent nothing for {silent}; the #rd try answered.} other {{who} sent nothing for {silent}; the #th try answered.}}"
+msgstr "{answered, selectordinal, other {{who}から{silent}間何も届きませんでしたが、#回目の試行で応答しました。}}"
+
 #: src/components/clio/attention-center.tsx
 msgid "{approvals, plural, one {# approval} other {# approvals}}"
 msgstr "{approvals, plural, one {承認#件} other {承認#件}}"
@@ -3796,6 +3808,10 @@ msgstr "{mode} アーカイブ、{messageCount}"
 msgid "{model} ({why})"
 msgstr "{model}（{why}）"
 
+#: src/components/clio/model-stall.ts
+msgid "{model} has sent nothing for {silent}. Trying again ({next} of {limit})…"
+msgstr "{model}から{silent}間何も届いていません。再試行しています（{next}/{limit}）…"
+
 #: src/components/clio/turn-model-exhausted.tsx
 msgid "{model} has used its window; it {when}."
 msgstr "{model}は利用枠を使い切りました。{when}。"
@@ -4507,6 +4523,14 @@ msgstr "{protocol}サーフェス"
 msgid "{provider} execution provenance is unavailable."
 msgstr "{provider}の実行の来歴を利用できません。"
 
+#: src/components/clio/model-stall.ts
+msgid "{provider} has sent nothing for {silent}. Trying again (try {attempt})…"
+msgstr "{provider}から{silent}間何も届いていません。再試行しています（{attempt}回目）…"
+
+#: src/components/clio/model-stall.ts
+msgid "{provider} hasn’t responded for {silent}. Trying again ({next} of {limit})…"
+msgstr "{provider}が{silent}間応答していません。再試行しています（{next}/{limit}）…"
+
 #: src/components/ai-elements/model-selector.tsx
 msgid "{provider} logo"
 msgstr "{provider}のロゴ"
@@ -4526,6 +4550,10 @@ msgstr "{provider}プロバイダー"
 #: src/components/clio/unified-auth-control.tsx
 msgid "{provider} sign-in"
 msgstr "{provider} サインイン"
+
+#: src/components/clio/model-stall.ts
+msgid "{provider} stopped responding after {silent}. Trying again ({next} of {limit})…"
+msgstr "{provider}が{silent}後に応答しなくなりました。再試行しています（{next}/{limit}）…"
 
 #: src/components/clio/reply-failure.ts
 msgid "{provider} support is not installed on the connected agent. Install it from Models, then try again."
@@ -5607,6 +5635,18 @@ msgstr "{totalSteps, plural, one {{completedCount}/# ステップ完了} other {
 #: src/lib/job-charge.ts
 msgid "{totalThreads, plural, one {# thread} other {# threads}}"
 msgstr "{totalThreads, plural, one {# スレッド} other {# スレッド}}"
+
+#: src/components/clio/model-stall.ts
+msgid "{tries, plural, one {{provider} didn’t respond for {silent}.} other {{provider} didn’t respond for {silent} on # tries.}}"
+msgstr "{tries, plural, =1 {{provider}が{silent}間応答しませんでした。} other {{provider}が{silent}間応答しませんでした（#回試行）。}}"
+
+#: src/components/clio/model-stall.ts
+msgid "{tries, plural, one {{provider} stopped responding after {silent}.} other {{provider} stopped responding after {silent} on # tries.}}"
+msgstr "{tries, plural, =1 {{provider}が{silent}後に応答しなくなりました。} other {{provider}が{silent}後に応答しなくなりました（#回試行）。}}"
+
+#: src/components/clio/model-stall.ts
+msgid "{tries, plural, one {{who} sent nothing for {silent}.} other {{who} sent nothing for {silent} on # tries.}}"
+msgstr "{tries, plural, =1 {{who}から{silent}間何も届きませんでした。} other {{who}から{silent}間何も届きませんでした（#回試行）。}}"
 
 #: src/components/clio/resource-states.tsx
 msgid "{trimmed} Nothing in the file changed."
@@ -44917,6 +44957,10 @@ msgstr "編集者が追加できるステップ数"
 msgid "Steps of {label}"
 msgstr "{label}のステップ"
 
+#: src/components/clio/reply-ending.ts
+msgid "Steps that already finished are kept."
+msgstr "完了済みの手順は保持されています。"
+
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Still in the agent’s prompt until compaction"
 msgstr "圧縮されるまでエージェントのプロンプトに残ります"
@@ -46127,6 +46171,7 @@ msgstr "チーム単位のみ"
 #: src/components/clio/infrastructure-foundation-row.tsx
 #: src/components/clio/managed-packages-progress.tsx
 #: src/components/clio/model-inventory-row.tsx
+#: src/components/clio/model-stall-notice.tsx
 #: src/components/clio/observability-provenance.tsx
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/plugin-review-dialog.tsx

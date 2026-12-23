@@ -2041,6 +2041,18 @@ msgstr "Απομένουν {amount} από {limit}"
 msgid "{amount} used"
 msgstr "{amount} σε χρήση"
 
+#: src/components/clio/model-stall.ts
+msgid "{answered, selectordinal, one {{provider} didn’t respond for {silent}; the #st try answered.} two {{provider} didn’t respond for {silent}; the #nd try answered.} few {{provider} didn’t respond for {silent}; the #rd try answered.} other {{provider} didn’t respond for {silent}; the #th try answered.}}"
+msgstr "{answered, selectordinal, other {{provider} δεν απάντησε για {silent}· απάντησε στην προσπάθεια #.}}"
+
+#: src/components/clio/model-stall.ts
+msgid "{answered, selectordinal, one {{provider} stopped responding after {silent}; the #st try answered.} two {{provider} stopped responding after {silent}; the #nd try answered.} few {{provider} stopped responding after {silent}; the #rd try answered.} other {{provider} stopped responding after {silent}; the #th try answered.}}"
+msgstr "{answered, selectordinal, other {{provider} σταμάτησε να απαντά μετά από {silent}· απάντησε στην προσπάθεια #.}}"
+
+#: src/components/clio/model-stall.ts
+msgid "{answered, selectordinal, one {{who} sent nothing for {silent}; the #st try answered.} two {{who} sent nothing for {silent}; the #nd try answered.} few {{who} sent nothing for {silent}; the #rd try answered.} other {{who} sent nothing for {silent}; the #th try answered.}}"
+msgstr "{answered, selectordinal, other {{who} δεν έστειλε τίποτα για {silent}· απάντησε στην προσπάθεια #.}}"
+
 #: src/components/clio/attention-center.tsx
 msgid "{approvals, plural, one {# approval} other {# approvals}}"
 msgstr "{approvals, plural, one {# έγκριση} other {# εγκρίσεις}}"
@@ -3796,6 +3808,10 @@ msgstr "Αρχείο {mode}, {messageCount}"
 msgid "{model} ({why})"
 msgstr "{model} ({why})"
 
+#: src/components/clio/model-stall.ts
+msgid "{model} has sent nothing for {silent}. Trying again ({next} of {limit})…"
+msgstr "{model} δεν έχει στείλει τίποτα εδώ και {silent}. Νέα προσπάθεια ({next} από {limit})…"
+
 #: src/components/clio/turn-model-exhausted.tsx
 msgid "{model} has used its window; it {when}."
 msgstr "Το μοντέλο {model} εξάντλησε το παράθυρο χρήσης του· {when}."
@@ -4507,6 +4523,14 @@ msgstr "Επιφάνεια {protocol}"
 msgid "{provider} execution provenance is unavailable."
 msgstr "{provider}: η προέλευση εκτέλεσης δεν είναι διαθέσιμη."
 
+#: src/components/clio/model-stall.ts
+msgid "{provider} has sent nothing for {silent}. Trying again (try {attempt})…"
+msgstr "{provider} δεν έχει στείλει τίποτα εδώ και {silent}. Νέα προσπάθεια (προσπάθεια {attempt})…"
+
+#: src/components/clio/model-stall.ts
+msgid "{provider} hasn’t responded for {silent}. Trying again ({next} of {limit})…"
+msgstr "{provider} δεν έχει απαντήσει εδώ και {silent}. Νέα προσπάθεια ({next} από {limit})…"
+
 #: src/components/ai-elements/model-selector.tsx
 msgid "{provider} logo"
 msgstr "Λογότυπο {provider}"
@@ -4526,6 +4550,10 @@ msgstr "Πάροχος {provider}"
 #: src/components/clio/unified-auth-control.tsx
 msgid "{provider} sign-in"
 msgstr "Σύνδεση {provider}"
+
+#: src/components/clio/model-stall.ts
+msgid "{provider} stopped responding after {silent}. Trying again ({next} of {limit})…"
+msgstr "{provider} σταμάτησε να απαντά μετά από {silent}. Νέα προσπάθεια ({next} από {limit})…"
 
 #: src/components/clio/reply-failure.ts
 msgid "{provider} support is not installed on the connected agent. Install it from Models, then try again."
@@ -5607,6 +5635,18 @@ msgstr "{totalSteps, plural, one {{completedCount}/# βήμα ολοκληρώθ
 #: src/lib/job-charge.ts
 msgid "{totalThreads, plural, one {# thread} other {# threads}}"
 msgstr "{totalThreads, plural, one {# νήμα} other {# νήματα}}"
+
+#: src/components/clio/model-stall.ts
+msgid "{tries, plural, one {{provider} didn’t respond for {silent}.} other {{provider} didn’t respond for {silent} on # tries.}}"
+msgstr "{tries, plural, one {{provider} δεν απάντησε για {silent}.} other {{provider} δεν απάντησε για {silent} σε # προσπάθειες.}}"
+
+#: src/components/clio/model-stall.ts
+msgid "{tries, plural, one {{provider} stopped responding after {silent}.} other {{provider} stopped responding after {silent} on # tries.}}"
+msgstr "{tries, plural, one {{provider} σταμάτησε να απαντά μετά από {silent}.} other {{provider} σταμάτησε να απαντά μετά από {silent} σε # προσπάθειες.}}"
+
+#: src/components/clio/model-stall.ts
+msgid "{tries, plural, one {{who} sent nothing for {silent}.} other {{who} sent nothing for {silent} on # tries.}}"
+msgstr "{tries, plural, one {{who} δεν έστειλε τίποτα για {silent}.} other {{who} δεν έστειλε τίποτα για {silent} σε # προσπάθειες.}}"
 
 #: src/components/clio/resource-states.tsx
 msgid "{trimmed} Nothing in the file changed."
@@ -44917,6 +44957,10 @@ msgstr "Βήματα που μπορούν να προσθέσουν οι επε
 msgid "Steps of {label}"
 msgstr "Βήματα της ροής «{label}»"
 
+#: src/components/clio/reply-ending.ts
+msgid "Steps that already finished are kept."
+msgstr "Τα βήματα που είχαν ήδη ολοκληρωθεί διατηρούνται."
+
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Still in the agent’s prompt until compaction"
 msgstr "Παραμένει στην προτροπή του πράκτορα μέχρι τη σύμπτυξη"
@@ -46127,6 +46171,7 @@ msgstr "Μόνο ομάδα"
 #: src/components/clio/infrastructure-foundation-row.tsx
 #: src/components/clio/managed-packages-progress.tsx
 #: src/components/clio/model-inventory-row.tsx
+#: src/components/clio/model-stall-notice.tsx
 #: src/components/clio/observability-provenance.tsx
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/plugin-review-dialog.tsx

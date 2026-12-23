@@ -1,6 +1,7 @@
 import type { Message } from '@clio/core/v3';
 import { t } from '@lingui/core/macro';
 import { turnSignInProvider } from '@/lib/turn-sign-in-provider';
+import { replyEndedOnStall } from './model-stall';
 import { replyFailureCode, replyFailureProviderLabel, replyFailureReason } from './reply-failure';
 
 function errorDetail(message: Message, key: string): unknown {
@@ -80,10 +81,13 @@ export function replyEnding(
         : resuming
           ? t`The agent service restarted before this reply finished. It is continuing on its own.`
           : t`The agent service restarted before this reply finished. Your request was kept, so you can retry it.`
-      : replyFailureReason(replyFailureCode(message.error_info), errorMessage, {
-          providerLabel,
-          scheduled: options?.scheduled,
-        });
+      : // The stall notice above already says the model sent nothing and for how long.
+        replyEndedOnStall(message)
+        ? t`Steps that already finished are kept.`
+        : replyFailureReason(replyFailureCode(message.error_info), errorMessage, {
+            providerLabel,
+            scheduled: options?.scheduled,
+          });
   // A reply the service failed as recoverable (a timed-out model call: error_info
   // recoverable, recovery "retry") can be retried even when it streamed something
   // first; only the person's own cancellation is not offered again, and a reply the
