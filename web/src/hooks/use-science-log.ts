@@ -15,7 +15,7 @@ export function scienceLogQueryKey(endpoint: string, sessionId: string) {
 const LIVE_RUN_REREAD_MS = 10_000;
 
 /** Experiment statuses that no run can change: only a log entry moves them. */
-const SETTLED_EXPERIMENT_STATUSES = new Set(['done', 'abandoned', 'superseded']);
+const SETTLED_EXPERIMENT_STATUSES = new Set(['done', 'abandoned', 'superseded', 'deferred']);
 
 /**
  * Whether an experiment is still open to its runs. A run that starts, ends or

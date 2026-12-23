@@ -110,6 +110,12 @@ export function entryState(
   if (status === 'planned') return { label: t`Planned`, tone: 'neutral' };
   if (status === 'done') return { label: t`Done`, tone: 'supported' };
   if (status === 'abandoned') return { label: t`Abandoned`, tone: 'superseded' };
+  if (status === 'deferred' && entry.type === 'experiment')
+    return {
+      label: t`Deferred`,
+      tone: 'neutral',
+      hint: t`Kept for later at your request. It hasn't run.`,
+    };
   if (status === 'answered') return { label: t`Answered`, tone: 'supported' };
   if (status === 'withdrawn') return { label: t`Withdrawn`, tone: 'superseded' };
   if (status === 'resolved') return { label: t`Resolved`, tone: 'supported' };
@@ -450,7 +456,7 @@ export const ENTRY_TYPE_LABELS: Record<ScienceEntry['type'], string> = {
   observation: t`Result`,
   evidence: t`Interpretation`,
   reframe: t`Question changed`,
-  conclusion: t`Answer`,
+  conclusion: t({ message: 'Answer', context: 'noun' }),
   conflict: t`Conflict`,
   view: t`View`,
   check: t`Check`,
