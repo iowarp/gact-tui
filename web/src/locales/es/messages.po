@@ -2744,6 +2744,10 @@ msgstr "{count}, hasta {atOnce} a la vez"
 msgid "{count}+ links"
 msgstr "{count}+ enlaces"
 
+#: src/components/clio/ask-card.tsx
+msgid "{current} of {total}"
+msgstr "{current} de {total}"
+
 #: src/components/clio/flow-run-parts.tsx
 msgid "{cut, plural, one {Message (the record kept its start; # more character was cut)} other {Message (the record kept its start; # more characters were cut)}}"
 msgstr "{cut, plural, one {Mensaje (el registro conservó el inicio; se recortó # carácter más)} other {Mensaje (el registro conservó el inicio; se recortaron # caracteres más)}}"
@@ -13620,6 +13624,7 @@ msgstr "No se admiten matrices VTP comprimidas; exporta PolyData ASCII sin compr
 
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/compute-job-components.tsx
+#: src/components/clio/compute-page-view.tsx
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/school/stages/relay-stage.tsx
 #: src/lib/a2ui/plugin-pages.ts
@@ -32350,6 +32355,7 @@ msgstr "Se abrió en tu navegador"
 msgid "Opening"
 msgstr "Abriendo"
 
+#: src/components/clio/compute-page-view.tsx
 #: src/components/clio/plugin-page-view.tsx
 #: src/components/clio/plugin-tab-view.tsx
 msgid "Opening {label}"
@@ -38706,6 +38712,7 @@ msgstr "Recuperación"
 #: src/components/clio/composer-references.tsx
 #: src/components/clio/composer.tsx
 #: src/components/clio/compute-job-components.tsx
+#: src/components/clio/compute-page-view.tsx
 #: src/components/clio/connect-address.tsx
 #: src/components/clio/conversation-message-blocks.tsx
 #: src/components/clio/default-agents-banner.tsx
@@ -49208,6 +49215,7 @@ msgstr "Este equipo no puede aceptar inicios de sesión compartidos en este mome
 msgid "This machine cannot receive shared sign-ins."
 msgstr "Este equipo no puede recibir inicios de sesión compartidos."
 
+#: src/components/clio/compute-page-view.tsx
 #: src/components/clio/navigation-plugin-pages.tsx
 msgid "This machine needs Relay to reach compute"
 msgstr "Esta máquina necesita Relay para usar recursos de cómputo"
@@ -52656,6 +52664,10 @@ msgstr "Ver la tarea, su estado y lo que informó"
 #: src/components/clio/bound-data-query.tsx
 msgid "View unavailable: filter “{column}” bound to {path} has no valid {op} value."
 msgstr "Vista no disponible: el filtro “{column}” vinculado a {path} no tiene un valor {op} válido."
+
+#: src/components/clio/question-response-frame.tsx
+msgid "View visual"
+msgstr "Ver vista"
 
 #: src/components/clio/ndp-dataset-row.tsx
 msgid "Viewer"

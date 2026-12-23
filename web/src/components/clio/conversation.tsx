@@ -524,7 +524,13 @@ function ConversationBody({
     messages,
     sessionId: entities.sessionId,
     scrollRef,
-    jumpToMessage,
+    virtualized,
+    virtualizer,
+    markUserScrollIntent,
+    disengage,
+    revealActivity: disclosure?.revealActivity,
+    tools: entities.tools,
+    subagents: entities.subagents,
   });
 
   const conversationViewportWidth = useTranscriptWidth({
@@ -558,6 +564,7 @@ function ConversationBody({
 
   useTranscriptSearchFocus({
     messages,
+    virtualized,
     virtualizer,
     scrollRef,
     engaged: autoscroll.engaged,

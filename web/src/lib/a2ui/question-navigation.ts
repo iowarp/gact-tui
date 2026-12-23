@@ -4,7 +4,8 @@ import { surfaceComponents } from './surface-components';
 
 export interface SurfaceQuestionTarget {
   sessionId: string;
-  surfaceId: string;
+  surfaceId?: string;
+  invocationId?: string;
   answerAction: string;
   request: number;
 }
@@ -22,6 +23,57 @@ export function questionSurfaceMetadata(interaction: PendingInteraction): Record
     : {};
 }
 
+function hasAnswerEvent(value: unknown, answerAction: string): boolean {
+  if (Array.isArray(value)) return value.some((item) => hasAnswerEvent(item, answerAction));
+  if (!value || typeof value !== 'object') return false;
+  const row = value as Record<string, unknown>;
+  const event = row['event'] as { name?: unknown } | undefined;
+  return (
+    event?.name === answerAction ||
+    Object.values(row).some((child) => hasAnswerEvent(child, answerAction))
+  );
+}
+
+/** True when the surface itself carries a control that emits the question's answer action. */
+export function surfaceHasAnswerAction(
+  surface: A2UISurface | undefined,
+  interaction: PendingInteraction,
+): boolean {
+  if (!surface || surface.session_id !== interaction.owner_session_id || surface.state === 'deleted')
+    return false;
+  const answerAction = String(
+    questionSurfaceMetadata(interaction)['a2ui_answer_action'] || 'question.submit',
+  );
+  for (const component of surfaceComponents(surface).values()) {
+    if (hasAnswerEvent(component, answerAction)) return true;
+  }
+  return false;
+}
+
+/**
+ * True when an interaction is answered only on its transcript surface (via
+ * `SurfaceQuestionNotice`) rather than inside the shared Question card.
+ *
+ * A native `question` with choices, a bundle, or a structured/URL form always
+ * renders in the shared Question card — a referenced `surface_id` is visual
+ * context to review alongside the choices, never a reason to hide them.
+ */
+export function usesSurfaceQuestionNotice(
+  interaction: PendingInteraction,
+  surface?: A2UISurface,
+): boolean {
+  if (!interaction.source.surface_id || embedsQuestionSurface(interaction)) return false;
+  if (interaction.kind === 'a2ui') return true;
+  if (interaction.kind !== 'question') return false;
+  const payload = interaction.payload;
+  const bundle = Array.isArray(payload?.questions) && payload.questions.length > 0;
+  const protocolForm =
+    payload?.mode === 'url' || (payload?.mode === 'form' && Boolean(payload.fields?.length));
+  const hasChoices = (payload?.options?.length ?? 0) > 0;
+  if (bundle || protocolForm || hasChoices) return false;
+  return surfaceHasAnswerAction(surface, interaction);
+}
+
 export const SurfaceQuestionTabs = createContext<
   { tabs: ReadonlyMap<string, string>; request: number } | undefined
 >(undefined);
@@ -32,13 +84,6 @@ export function questionTabPath(
   answerAction: string,
 ): ReadonlyMap<string, string> {
   const components = surfaceComponents(surface);
-  const hasAnswer = (value: unknown): boolean => {
-    if (Array.isArray(value)) return value.some(hasAnswer);
-    if (!value || typeof value !== 'object') return false;
-    const row = value as Record<string, unknown>;
-    const event = row['event'] as { name?: unknown } | undefined;
-    return event?.name === answerAction || Object.values(row).some(hasAnswer);
-  };
   const descendants = (value: unknown, key = ''): string[] => {
     if (typeof value === 'string')
       return ['child', 'children', 'explicitList', 'content', 'trigger'].includes(key) &&
@@ -55,7 +100,7 @@ export function questionTabPath(
     const component = components.get(id);
     return Boolean(
       component &&
-        (hasAnswer(component) ||
+        (hasAnswerEvent(component, answerAction) ||
           descendants(component).some((child) => containsAnswer(child, seen))),
     );
   };

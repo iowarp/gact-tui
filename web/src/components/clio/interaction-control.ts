@@ -34,8 +34,12 @@ export function focusLost(element: Element | null = document.activeElement): boo
 }
 
 /** Select and expand a pending request before scrolling to its controls. */
-export function revealPendingInteraction(interactionId: string): void {
+export function revealPendingInteraction(
+  interactionId: string,
+  options?: { focus?: boolean },
+): void {
   window.dispatchEvent(new CustomEvent(ATTENTION_REVEAL_EVENT, { detail: interactionId }));
+  if (options?.focus === false) return;
   requestAnimationFrame(() => {
     const target = document.getElementById(pendingInteractionDomId(interactionId));
     if (!target || target.closest('[hidden]')) return;

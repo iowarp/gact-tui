@@ -1,11 +1,14 @@
 import type { PendingInteraction, PendingInteractionResponse } from '@clio/core/v3';
+import { ArrowUpRightIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { embedsQuestionSurface } from '@/lib/a2ui/question-navigation';
 import type { AskPager } from './ask-card-keys';
-import { AskPagerControls } from './ask-card';
+import { AskHint, AskPagerControls } from './ask-card';
 import { CloseIcon } from '@/lib/icon-vocabulary';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { respondFromControl } from './interaction-control';
 import { QuestionCard, QuestionFooter, type QuestionCardProps } from './interaction-frame-header';
+import { useQuestionAnswer } from './question-answer-context';
 import { canDismissQuestion, declinesElicitation } from './question-card-model';
 import { PendingA2UIResponse } from './pending-a2ui-response';
 import { IconButton } from './primitives/icon-button';
@@ -68,7 +71,8 @@ export function QuestionResponseFrame({
   /** Frame attributes for a card shown outside the tray (the transcript's inline question). */
   card?: QuestionFrameCard;
 }) {
-  if (interaction.source.surface_id) {
+  const answerState = useQuestionAnswer();
+  if (interaction.source.surface_id && embedsQuestionSurface(interaction)) {
     return (
       <PendingA2UIResponse
         allowsComposer={allowsComposer}
@@ -87,6 +91,15 @@ export function QuestionResponseFrame({
       />
     );
   }
+  const linkedSurfaceId = interaction.source.surface_id;
+  const linkedSurface = linkedSurfaceId
+    ? (answerState?.surfaces?.[`${interaction.owner_session_id}:${linkedSurfaceId}`] ??
+      answerState?.surfaces?.[linkedSurfaceId])
+    : undefined;
+  const canViewLinkedVisual =
+    Boolean(linkedSurfaceId && answerState?.openSurfaceQuestion) &&
+    linkedSurface?.session_id === interaction.owner_session_id &&
+    linkedSurface.state !== 'deleted';
   const dismiss = canDismissQuestion(interaction)
     ? () => respondFromControl(onResponse(interaction, { action: 'cancel' }))
     : undefined;
@@ -137,6 +150,15 @@ export function QuestionResponseFrame({
         onDismiss={formDeclines ? undefined : dismiss}
         onDecline={formDeclines ? undefined : decline}
       >
+        {canViewLinkedVisual ? (
+          <AskHint
+            disabled={disabled}
+            onClick={() => answerState?.openSurfaceQuestion?.(interaction)}
+          >
+            <ArrowUpRightIcon aria-hidden="true" className="mr-1 inline size-3.5 align-[-3px]" />
+            {t`View visual`}
+          </AskHint>
+        ) : null}
         {hints}
       </QuestionFooter>
     </QuestionCard>

@@ -2744,6 +2744,10 @@ msgstr "{count}, έως {atOnce} ταυτόχρονα"
 msgid "{count}+ links"
 msgstr "{count}+ σύνδεσμοι"
 
+#: src/components/clio/ask-card.tsx
+msgid "{current} of {total}"
+msgstr "{current} από {total}"
+
 #: src/components/clio/flow-run-parts.tsx
 msgid "{cut, plural, one {Message (the record kept its start; # more character was cut)} other {Message (the record kept its start; # more characters were cut)}}"
 msgstr "{cut, plural, one {Μήνυμα (η εγγραφή κράτησε την αρχή του· αποκόπηκε # ακόμη χαρακτήρας)} other {Μήνυμα (η εγγραφή κράτησε την αρχή του· αποκόπηκαν # ακόμη χαρακτήρες)}}"
@@ -13620,6 +13624,7 @@ msgstr "Οι συμπιεσμένοι πίνακες VTP δεν υποστηρί
 
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/compute-job-components.tsx
+#: src/components/clio/compute-page-view.tsx
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/school/stages/relay-stage.tsx
 #: src/lib/a2ui/plugin-pages.ts
@@ -32350,6 +32355,7 @@ msgstr "Άνοιξε στο πρόγραμμα περιήγησής σας"
 msgid "Opening"
 msgstr "Άνοιγμα"
 
+#: src/components/clio/compute-page-view.tsx
 #: src/components/clio/plugin-page-view.tsx
 #: src/components/clio/plugin-tab-view.tsx
 msgid "Opening {label}"
@@ -38706,6 +38712,7 @@ msgstr "Ανάκτηση"
 #: src/components/clio/composer-references.tsx
 #: src/components/clio/composer.tsx
 #: src/components/clio/compute-job-components.tsx
+#: src/components/clio/compute-page-view.tsx
 #: src/components/clio/connect-address.tsx
 #: src/components/clio/conversation-message-blocks.tsx
 #: src/components/clio/default-agents-banner.tsx
@@ -49208,6 +49215,7 @@ msgstr "Αυτό το μηχάνημα δεν μπορεί να δεχτεί κ�
 msgid "This machine cannot receive shared sign-ins."
 msgstr "Αυτό το μηχάνημα δεν μπορεί να λάβει κοινόχρηστες συνδέσεις."
 
+#: src/components/clio/compute-page-view.tsx
 #: src/components/clio/navigation-plugin-pages.tsx
 msgid "This machine needs Relay to reach compute"
 msgstr "Αυτό το μηχάνημα χρειάζεται το Relay για πρόσβαση σε υπολογιστές"
@@ -52656,6 +52664,10 @@ msgstr "Προβολή της εργασίας, της κατάστασής τη
 #: src/components/clio/bound-data-query.tsx
 msgid "View unavailable: filter “{column}” bound to {path} has no valid {op} value."
 msgstr "Η προβολή δεν είναι διαθέσιμη: το φίλτρο «{column}» που συνδέεται με τη διαδρομή {path} δεν έχει έγκυρη τιμή {op}."
+
+#: src/components/clio/question-response-frame.tsx
+msgid "View visual"
+msgstr "Προβολή οπτικού"
 
 #: src/components/clio/ndp-dataset-row.tsx
 msgid "Viewer"
