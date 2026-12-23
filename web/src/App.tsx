@@ -83,6 +83,7 @@ const NewConversationPage = lazyRoute('newConversation', (module) => module.NewC
 // The window frame travels with its sections: one chunk, prefetched on idle and link hover.
 const SettingsWindow = lazyRoute('settings', (module) => module.SettingsWindow);
 const ActivityPage = lazyRoute('activity', (module) => module.ActivityPage);
+const CodePage = lazyRoute('code', (module) => module.CodePage);
 const RunsPage = lazyRoute('runs', (module) => module.RunsPage);
 const InfrastructurePage = lazyRoute('infrastructure', (module) => module.InfrastructurePage);
 const PluginPageRoute = lazyRoute('pluginPage', (module) => module.PluginPageRoute);
@@ -256,6 +257,7 @@ export default function App() {
               />
               <Route element={<NewConversationPage />} path="/workspaces/:workspaceId/new" />
               <Route element={<ActivityPage />} path="/activity" />
+              <Route element={<CodePage />} path="/code" />
               <Route element={<RunsPage />} path="/runs" />
               <Route element={<InfrastructurePage />} path="/infrastructure/:section?" />
               <Route element={<PluginPageRoute />} path="/compute" />

@@ -6,6 +6,7 @@ const routeModules = {
   workspace: () => import('@/routes/workspace-page'),
   newConversation: () => import('@/routes/new-conversation-page'),
   activity: () => import('@/routes/activity-page'),
+  code: () => import('@/routes/code-page'),
   runs: () => import('@/routes/runs-page'),
   infrastructure: () => import('@/routes/infrastructure-page'),
   settings: () => import('@/routes/settings-page'),
@@ -44,6 +45,7 @@ export function routeChunkForPath(pathname: string): RouteChunk | undefined {
   if (/^\/workspaces\/[^/]+\/sessions\/[^/]+\/?$/.test(pathname)) return 'workspace';
   if (/^\/workspaces\/[^/]+\/new\/?$/.test(pathname)) return 'newConversation';
   if (pathname === '/activity' || pathname.startsWith('/activity/')) return 'activity';
+  if (pathname === '/code' || pathname.startsWith('/code/')) return 'code';
   if (pathname === '/runs' || pathname.startsWith('/runs/')) return 'runs';
   if (pathname === '/infrastructure' || pathname.startsWith('/infrastructure/'))
     return 'infrastructure';

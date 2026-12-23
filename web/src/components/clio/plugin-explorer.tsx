@@ -37,6 +37,7 @@ import { catalogMember } from '@/lib/plugin-catalog-tree';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ExtensionRow, MetaLine, SlotButton, TrustBanner } from './extension-parts';
+import { ExternalAgentSettings } from './external-agent-settings';
 import { FileViewerShell } from './file-viewer-shell';
 import { PluginSourceEditor } from './plugin-source-editor';
 import { PluginToolSettings } from './plugin-tool-settings';
@@ -365,15 +366,28 @@ export function PluginDetailPane({
               value={current}
             />
             {current === 'capabilities' ? (
-              <Capabilities
-                catalog={catalog.data?.plugins ?? []}
-                files={files}
-                onMember={open}
-                onSkill={openSkill}
-                plugin={plugin}
-                servers={servers.data ?? []}
-                skillView={Boolean(selected.skill)}
-              />
+              <>
+                {plugin.external_agent && !selected.skill ? (
+                  <ExternalAgentSettings
+                    agentId={
+                      typeof plugin.external_agent.id === 'string'
+                        ? plugin.external_agent.id
+                        : plugin.id
+                    }
+                    className="mt-3 rounded-md border border-border p-3"
+                    variant="panel"
+                  />
+                ) : null}
+                <Capabilities
+                  catalog={catalog.data?.plugins ?? []}
+                  files={files}
+                  onMember={open}
+                  onSkill={openSkill}
+                  plugin={plugin}
+                  servers={servers.data ?? []}
+                  skillView={Boolean(selected.skill)}
+                />
+              </>
             ) : null}
             {current === 'tools' ? (
               <div className="mt-3">

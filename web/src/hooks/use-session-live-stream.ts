@@ -28,6 +28,7 @@ import { useLiveStore } from '@/store/live-store';
 import { listenForDesktopResume } from '@/tauri/desktop-lifecycle';
 import { notifyA2uiViewersReconnected } from '@/components/clio/a2ui-viewer-reporter';
 import { resetConditionalInteractions } from '@/lib/conditional-poll';
+import { externalAgentQueryKeys } from '@/lib/external-agents';
 import { pluginsUpdatedByFrame, rereadPluginTabs } from '@/lib/a2ui/plugin-tab-store';
 import { invalidatePluginPages } from '@/lib/a2ui/plugin-pages';
 import { rereadServerResourcesForFrame } from '@/lib/server-resource';
@@ -309,6 +310,20 @@ export function useSessionLiveStream({
             if (frame.eventName === 'stream.gap') {
               rereadPluginTabs(sessionId);
               notifyA2uiViewersReconnected();
+            }
+            if (frame.eventName === 'external_agent.settings_updated') {
+              void queryClient.invalidateQueries({
+                queryKey: externalAgentQueryKeys.settings(settings.endpoint, sessionId),
+              });
+            }
+            if (
+              frame.eventName === 'external_agent.tool_call' ||
+              frame.eventName === 'turn.completed' ||
+              frame.eventName === 'message.completed'
+            ) {
+              void queryClient.invalidateQueries({
+                queryKey: externalAgentQueryKeys.diff(settings.endpoint, sessionId),
+              });
             }
             if (pluginsUpdatedByFrame(frame)) {
               void queryClient.invalidateQueries({

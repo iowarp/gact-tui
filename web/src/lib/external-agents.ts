@@ -1,0 +1,342 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useConnectionSettings } from '@/providers/connection-provider';
+
+export interface ExternalAgentAvailability {
+  available: boolean;
+  reason: string;
+  message: string;
+  fix?: string;
+  details?: Record<string, unknown>;
+}
+
+export interface ExternalAgentSettingOption {
+  value: string;
+  name: string;
+  description?: string;
+}
+
+export interface ExternalAgentSettingGroup {
+  group: string;
+  name: string;
+  options: ExternalAgentSettingOption[];
+}
+
+export interface ExternalAgentSetting {
+  id: string;
+  name: string;
+  description?: string;
+  category?: string;
+  type: 'select' | 'boolean';
+  current_value: string | boolean;
+  options?: ExternalAgentSettingOption[];
+  groups?: ExternalAgentSettingGroup[];
+}
+
+export interface ExternalAgentEntry {
+  id: string;
+  plugin_id: string;
+  plugin_ref: string;
+  title: string;
+  description: string;
+  protocol: 'acp' | 'a2a' | string;
+  profile?: string;
+  platforms: string[];
+  model_proxy: boolean;
+  workspace_mode?: string;
+  endpoint?: string;
+  subagent?: {
+    id?: string;
+    name?: string;
+    description?: string;
+  } | null;
+  availability: ExternalAgentAvailability;
+}
+
+export interface ExternalAgentSettingsState {
+  session_id: string;
+  agent_id: string;
+  protocol: 'acp' | 'a2a' | string;
+  active: boolean;
+  settings: ExternalAgentSetting[];
+  settings_extension?: string | null;
+  agent_card?: {
+    name?: string;
+    description?: string;
+    version?: string;
+    url?: string;
+    skills?: Array<{ id?: string; name?: string; description?: string; tags?: string[] }>;
+    capabilities?: Record<string, unknown>;
+    [key: string]: unknown;
+  } | null;
+}
+
+export interface ExternalAgentDiffFile {
+  path: string;
+  status: string;
+  insertions: number;
+  deletions: number;
+}
+
+export interface ExternalAgentDiff {
+  branch: string;
+  base_branch: string;
+  worktree_path: string;
+  files: ExternalAgentDiffFile[];
+  patch: string;
+  truncated: boolean;
+  dirty: boolean;
+}
+
+export interface ExternalAgentLandResult {
+  landed: boolean;
+  strategy: string;
+  source_branch: string;
+  target_branch: string;
+  commit_sha: string;
+  conflicts: string[];
+  message: string;
+}
+
+export interface CreateExternalAgentSessionInput {
+  agentId: string;
+  workspaceId?: string;
+  title?: string;
+  repoPath?: string;
+  worktree?: boolean;
+  baseBranch?: string;
+  providerId?: string;
+  modelId?: string;
+}
+
+export interface CreateExternalAgentSessionResponse {
+  session: {
+    id: string;
+    workspace_id: string;
+    title: string;
+    metadata?: Record<string, unknown>;
+  };
+  external_agent: {
+    id: string;
+    protocol: string;
+    plugin_ref?: string;
+    worktree_path?: string;
+    branch?: string;
+    base_branch?: string;
+    repo_root?: string;
+  };
+  settings: ExternalAgentSetting[];
+  agent_card?: Record<string, unknown> | null;
+}
+
+export function sessionExternalAgentMeta(
+  metadata: Record<string, unknown> | null | undefined,
+): {
+  id: string;
+  protocol?: string;
+  plugin_ref?: string;
+  worktree_path?: string;
+  branch?: string;
+  base_branch?: string;
+  repo_root?: string;
+} | null {
+  if (!metadata || typeof metadata !== 'object') return null;
+  const raw = metadata.external_agent;
+  if (!raw || typeof raw !== 'object') return null;
+  const record = raw as Record<string, unknown>;
+  if (typeof record.id !== 'string' || !record.id.trim()) return null;
+  return {
+    id: record.id.trim(),
+    protocol: typeof record.protocol === 'string' ? record.protocol : undefined,
+    plugin_ref: typeof record.plugin_ref === 'string' ? record.plugin_ref : undefined,
+    worktree_path: typeof record.worktree_path === 'string' ? record.worktree_path : undefined,
+    branch: typeof record.branch === 'string' ? record.branch : undefined,
+    base_branch: typeof record.base_branch === 'string' ? record.base_branch : undefined,
+    repo_root: typeof record.repo_root === 'string' ? record.repo_root : undefined,
+  };
+}
+
+async function externalAgentRequest<T>(
+  endpoint: string,
+  token: string | undefined,
+  path: string,
+  init?: RequestInit,
+): Promise<T> {
+  const base = endpoint.replace(/\/+$/u, '');
+  const headers = new Headers(init?.headers);
+  headers.set('Accept', 'application/json');
+  if (init?.body && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+  const response = await fetch(`${base}${path}`, {
+    ...init,
+    headers,
+  });
+  if (!response.ok) {
+    let detail = `${response.status} ${response.statusText}`;
+    try {
+      const payload = (await response.json()) as { detail?: unknown; message?: unknown };
+      if (typeof payload.detail === 'string' && payload.detail.trim()) {
+        detail = payload.detail;
+      } else if (
+        payload.detail &&
+        typeof payload.detail === 'object' &&
+        'message' in payload.detail &&
+        typeof (payload.detail as { message?: unknown }).message === 'string'
+      ) {
+        detail = (payload.detail as { message: string }).message;
+      } else if (typeof payload.message === 'string' && payload.message.trim()) {
+        detail = payload.message;
+      }
+    } catch {
+      // keep status text
+    }
+    throw new Error(detail);
+  }
+  return (await response.json()) as T;
+}
+
+export const externalAgentQueryKeys = {
+  list: (endpoint: string) => ['external-agents', endpoint] as const,
+  settings: (endpoint: string, sessionId: string) =>
+    ['external-agent-settings', endpoint, sessionId] as const,
+  diff: (endpoint: string, sessionId: string) =>
+    ['external-agent-diff', endpoint, sessionId] as const,
+};
+
+export function useExternalAgents(enabled = true) {
+  const { settings } = useConnectionSettings();
+  return useQuery({
+    queryKey: externalAgentQueryKeys.list(settings.endpoint),
+    enabled: enabled && Boolean(settings.endpoint),
+    staleTime: 15_000,
+    queryFn: async () => {
+      const payload = await externalAgentRequest<{ agents?: ExternalAgentEntry[] }>(
+        settings.endpoint,
+        settings.token,
+        '/v1/external-agents',
+      );
+      return payload.agents ?? [];
+    },
+  });
+}
+
+export function useSessionExternalAgentSettings(sessionId: string | undefined, enabled = true) {
+  const { settings } = useConnectionSettings();
+  return useQuery({
+    queryKey: externalAgentQueryKeys.settings(settings.endpoint, sessionId ?? ''),
+    enabled: enabled && Boolean(settings.endpoint && sessionId),
+    staleTime: 5_000,
+    queryFn: () =>
+      externalAgentRequest<ExternalAgentSettingsState>(
+        settings.endpoint,
+        settings.token,
+        `/v1/sessions/${encodeURIComponent(sessionId ?? '')}/external-agent/settings`,
+      ),
+  });
+}
+
+export function useSetExternalAgentSetting(sessionId: string | undefined) {
+  const { settings } = useConnectionSettings();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { settingId: string; value: string | boolean }) => {
+      if (!sessionId) throw new Error('No session selected');
+      return externalAgentRequest<ExternalAgentSettingsState>(
+        settings.endpoint,
+        settings.token,
+        `/v1/sessions/${encodeURIComponent(sessionId)}/external-agent/settings`,
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            setting_id: input.settingId,
+            value: input.value,
+          }),
+        },
+      );
+    },
+    onSuccess: (next) => {
+      if (!sessionId) return;
+      queryClient.setQueryData(externalAgentQueryKeys.settings(settings.endpoint, sessionId), next);
+    },
+  });
+}
+
+export function useCreateExternalAgentSession() {
+  const { settings } = useConnectionSettings();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateExternalAgentSessionInput) =>
+      externalAgentRequest<CreateExternalAgentSessionResponse>(
+        settings.endpoint,
+        settings.token,
+        `/v1/external-agents/${encodeURIComponent(input.agentId)}/sessions`,
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            workspace_id: input.workspaceId,
+            title: input.title,
+            repo_path: input.repoPath,
+            worktree: input.worktree ?? false,
+            base_branch: input.baseBranch,
+            provider_id: input.providerId,
+            model_id: input.modelId,
+          }),
+        },
+      ),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['sessions'] });
+      void queryClient.invalidateQueries({ queryKey: ['workspaces'] });
+    },
+  });
+}
+
+export function useSessionExternalAgentDiff(sessionId: string | undefined, enabled = true) {
+  const { settings } = useConnectionSettings();
+  return useQuery({
+    queryKey: externalAgentQueryKeys.diff(settings.endpoint, sessionId ?? ''),
+    enabled: enabled && Boolean(settings.endpoint && sessionId),
+    staleTime: 4_000,
+    queryFn: () =>
+      externalAgentRequest<ExternalAgentDiff>(
+        settings.endpoint,
+        settings.token,
+        `/v1/sessions/${encodeURIComponent(sessionId ?? '')}/external-agent/diff`,
+      ),
+  });
+}
+
+export function useLandExternalAgentBranch(sessionId: string | undefined) {
+  const { settings } = useConnectionSettings();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: {
+      strategy: 'squash' | 'merge' | 'ff-only';
+      message?: string;
+      targetBranch?: string;
+    }) => {
+      if (!sessionId) throw new Error('No session selected');
+      return externalAgentRequest<ExternalAgentLandResult>(
+        settings.endpoint,
+        settings.token,
+        `/v1/sessions/${encodeURIComponent(sessionId)}/external-agent/land`,
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            strategy: input.strategy,
+            message: input.message,
+            target_branch: input.targetBranch,
+          }),
+        },
+      );
+    },
+    onSuccess: () => {
+      if (!sessionId) return;
+      void queryClient.invalidateQueries({
+        queryKey: externalAgentQueryKeys.diff(settings.endpoint, sessionId),
+      });
+    },
+  });
+}

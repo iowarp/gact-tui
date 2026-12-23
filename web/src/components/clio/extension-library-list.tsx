@@ -193,6 +193,11 @@ export function ExtensionLibraryYours({
       };
       const unavailablePage =
         unavailablePageByPlugin.get(plugin.id) ?? unavailablePageByPlugin.get(plugin.ref);
+      const unavailableReason = plugin.unavailable?.message;
+      const unavailableHint =
+        plugin.unavailable?.fix && unavailableReason
+          ? `${unavailableReason} ${plugin.unavailable.fix}`
+          : unavailableReason;
       return (
         <ExtensionRow
           compact={compact}
@@ -202,15 +207,25 @@ export function ExtensionLibraryYours({
           meta={entry.meta}
           name={entry.title}
           needs={
-            unavailablePage
-              ? unavailablePage.reason || t`Its page is currently unavailable.`
-              : undefined
+            unavailableReason
+              ? unavailableReason
+              : unavailablePage
+                ? unavailablePage.reason || t`Its page is currently unavailable.`
+                : undefined
           }
           onExplore={() => onOpen(target)}
           selected={isOpen(target)}
           aligned
           slot={
-            unavailablePage ? (
+            unavailableReason ? (
+              <SlotButton
+                disabled
+                label={t`${ph({ name: entry.title })} unavailable`}
+                reason={unavailableHint}
+              >
+                {t`Unavailable`}
+              </SlotButton>
+            ) : unavailablePage ? (
               <SlotButton
                 disabled={pluginPagesFetching}
                 label={t`Retry ${ph({ name: entry.title })}`}
@@ -220,7 +235,13 @@ export function ExtensionLibraryYours({
               </SlotButton>
             ) : undefined
           }
-          status={unavailablePage ? { tone: 'error', label: t`Page unavailable` } : entry.status}
+          status={
+            unavailableReason
+              ? { tone: 'muted', label: t`Unavailable` }
+              : unavailablePage
+                ? { tone: 'error', label: t`Page unavailable` }
+                : entry.status
+          }
           actions={
             marketplace && marketplace.name !== LOCAL_MARKETPLACE ? (
               <IconButton

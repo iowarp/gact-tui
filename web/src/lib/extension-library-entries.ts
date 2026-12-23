@@ -175,6 +175,13 @@ export function pluginContents(plugin: PluginEntry): string {
     .filter(([count]) => count > 0)
     .slice(0, 2)
     .map(([count, label]) => label(count));
+  if (parts.length === 0 && plugin.external_agent) {
+    const protocol =
+      typeof plugin.external_agent.protocol === 'string'
+        ? plugin.external_agent.protocol.toUpperCase()
+        : '';
+    return protocol ? t`${ph({ protocol })} agent` : t`External agent`;
+  }
   return parts.join(', ') || t`Nothing of its own`;
 }
 
@@ -187,6 +194,7 @@ function problems(diagnostics: readonly { severity: string }[]): number {
 }
 
 export function pluginStatus(plugin: PluginEntry): ExtensionStatus {
+  if (plugin.unavailable) return { tone: 'muted', label: t`Unavailable` };
   if (!plugin.trusted) return { tone: 'warning', label: t`Not enabled` };
   const errors = problems(plugin.diagnostics);
   if (errors)

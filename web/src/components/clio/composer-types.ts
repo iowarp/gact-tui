@@ -67,6 +67,8 @@ export interface ClioComposerProps extends ComposerQueueControls {
   capabilitiesPending?: boolean;
   workspaceId?: string;
   sessionId?: string;
+  /** Optional inline settings strip for a connected external agent (ACP/A2A). */
+  externalAgentControl?: ReactNode;
   commands?: CommandDefinition[];
   /** Whether `commands` is the agent's list yet (default `ready`). */
   commandsState?: CommandListState;

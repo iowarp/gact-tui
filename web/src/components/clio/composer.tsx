@@ -93,6 +93,7 @@ export function ClioComposer({
   capabilitiesPending = false,
   workspaceId = '',
   sessionId,
+  externalAgentControl,
   commands = [],
   commandsState = 'ready',
   summonTargets: summonTargetsProp,
@@ -705,6 +706,7 @@ export function ClioComposer({
               onBehaviorChange={chooseBehavior}
               activityControl={activityControl}
               workSummary={workSummary}
+              externalAgentControl={externalAgentControl}
               spotterAvailability={spotterAvailability}
               spotterModel={spotter.value}
               onSpotterModelChange={setSpotterModel}

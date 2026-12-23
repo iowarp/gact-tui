@@ -11,8 +11,10 @@ import { useModelCatalogStatus } from '@/hooks/use-model-catalog-status';
 import { useStopWithChildren } from '@/hooks/use-stop-with-children';
 import { isManagedChildSession } from '@/lib/session-state';
 import { sessionSpotterModel } from '@/lib/spotter-model-ref';
+import { sessionExternalAgentMeta } from '@/lib/external-agents';
 import { ChildSessionComposer } from './child-session-composer';
 import { ClioComposer } from './composer';
+import { ExternalAgentSettings } from './external-agent-settings';
 import { sessionPatchForMessageBehavior } from './session-behavior-options';
 import { StopChildrenDialog } from './stop-children-dialog';
 import type { useWorkspaceQuestions } from './use-workspace-questions';
@@ -166,6 +168,15 @@ export function WorkspaceComposer({
       ) : (
         <ClioComposer
           sessionId={sessionId}
+          externalAgentControl={
+            sessionExternalAgentMeta(session.metadata) ? (
+              <ExternalAgentSettings
+                agentId={sessionExternalAgentMeta(session.metadata)?.id}
+                sessionId={sessionId}
+                variant="strip"
+              />
+            ) : undefined
+          }
           catalogPreparing={catalogPreparing}
           attachments={workspaceRouteState.canUploadWorkspaceResources(
             data.capabilities.data?.capabilities,

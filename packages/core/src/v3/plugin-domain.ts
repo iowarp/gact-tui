@@ -70,6 +70,15 @@ export const pluginConnectorSchema = z
 
 export type PluginConnector = z.infer<typeof pluginConnectorSchema>;
 
+export const pluginUnavailableSchema = z.object({
+  reason: z.string(),
+  message: z.string(),
+  fix: z.string().optional(),
+  details: z.record(z.string(), z.unknown()).optional(),
+});
+
+export type PluginUnavailable = z.infer<typeof pluginUnavailableSchema>;
+
 export const pluginEntrySchema = z.object({
   id: z.string(),
   ref: z.string(),
@@ -79,6 +88,7 @@ export const pluginEntrySchema = z.object({
   kind: forwardCompatibleEnum(['plugin', 'pack']).default('plugin'),
   format: z.string().default(''),
   marketplace: z.string().default(''),
+  platforms: strings,
   requires: strings,
   members: strings,
   tools: strings,
@@ -102,6 +112,13 @@ export const pluginEntrySchema = z.object({
     .transform((value) => value ?? ''),
   /** The followed connector as a picker shows it: logo, name, whether it is on, its state. */
   connector: pluginConnectorSchema.nullish().transform((value) => value ?? null),
+  /** Optional declared external agent (ACP or A2A) metadata. */
+  external_agent: z
+    .record(z.string(), z.unknown())
+    .nullish()
+    .transform((value) => value ?? null),
+  /** Structured platform/runtime unavailability reason surfaced on hover. */
+  unavailable: pluginUnavailableSchema.nullish().transform((value) => value ?? null),
   diagnostics,
 });
 

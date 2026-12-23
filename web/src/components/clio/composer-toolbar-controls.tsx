@@ -25,6 +25,7 @@ export interface ComposerToolbarControlsProps {
   onBehaviorChange: (behavior: MessageBehavior) => void;
   activityControl?: ReactNode;
   workSummary?: ReactNode;
+  externalAgentControl?: ReactNode;
   spotterAvailability?: SpotterAvailability;
   spotterModel: string;
   onSpotterModelChange: (ref: string) => void;
@@ -62,6 +63,7 @@ export const ComposerToolbarControls = memo(function ComposerToolbarControls({
   onBehaviorChange,
   activityControl,
   workSummary,
+  externalAgentControl,
   spotterAvailability,
   spotterModel,
   onSpotterModelChange,
@@ -108,10 +110,13 @@ export const ComposerToolbarControls = memo(function ComposerToolbarControls({
       <ClioComposerBehaviorControls
         behavior={behavior}
         beforeModel={
-          <ClioComposerEvidenceControls
-            activityControl={activityControl}
-            workSummary={workSummary}
-          />
+          <>
+            <ClioComposerEvidenceControls
+              activityControl={activityControl}
+              workSummary={workSummary}
+            />
+            {externalAgentControl}
+          </>
         }
         spotterAvailability={spotterAvailability}
         spotterModelControl={
