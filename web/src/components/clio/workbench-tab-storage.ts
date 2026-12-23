@@ -4,12 +4,10 @@ import { workbenchTabIcons } from './workbench-tab-icons';
 import { t } from '@lingui/core/macro';
 
 export const workTab: WorkbenchTab = { id: 'work', kind: 'work', label: t`Work` };
-export const agentTab: WorkbenchTab = { id: 'agent', kind: 'agent', label: t`Agent` };
 
 /** Tabs whose name is fixed by their kind, in the interface language. */
 const FIXED_TAB_LABELS: Partial<Record<WorkbenchTab['kind'], string>> = {
   work: workTab.label,
-  agent: agentTab.label,
   files: t`Files`,
   artifacts: t`Artifacts`,
   resources: t`Resources`,

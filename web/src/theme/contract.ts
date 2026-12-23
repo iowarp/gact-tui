@@ -72,7 +72,7 @@ export const COLOR_TOKENS = [
   'success-foreground',
   'warning',
   'warning-foreground',
-  // A value changed from its setup default (the Agent tab's teal rows)
+  // A value changed from its setup default (the Agent window's teal rows)
   'changed',
   // The faint ring a busy spinner's arc turns on
   'spin-track',

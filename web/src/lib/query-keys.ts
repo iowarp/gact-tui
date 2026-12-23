@@ -123,6 +123,7 @@ export type ClioQueryNamespace =
   | 'session-defaults'
   | 'session-diffs'
   | 'session-observability'
+  | 'session-settings'
   | 'session-toolset'
   | 'session-directory'
   | 'session-pages'

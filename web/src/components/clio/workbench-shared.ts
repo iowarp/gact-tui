@@ -39,7 +39,6 @@ type WorkbenchTabKind =
       workspaceId?: string;
     }
   | { id: 'artifacts'; kind: 'artifacts'; label: string }
-  | { id: 'agent'; kind: 'agent'; label: string }
   | { id: 'resources'; kind: 'resources'; label: string }
   | { id: 'science-log'; kind: 'science-log'; label: string }
   /** A strip list (Files, Sources, Artifacts, Activity, Terminal, Browser pages) as a tab. */

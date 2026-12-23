@@ -34,7 +34,6 @@ export const workbenchTabIcons = {
   activity: ActivityIcon,
   files: FolderIcon,
   artifacts: BoxIcon,
-  agent: BotIcon,
   resources: PaperclipIcon,
   'science-log': FlaskConicalIcon,
   'workspace-file': FileCode2Icon,

@@ -121,7 +121,7 @@ export function ConversationSessionChip({
       <Popover modal open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <button
-            aria-label={t`Switch conversation shown in Agent tab`}
+            aria-label={t`Switch conversation shown in Agent window`}
             className="inline-flex h-full w-6 shrink-0 cursor-pointer items-center justify-center border-l border-border/70 text-muted-foreground transition-colors hover:bg-hover hover:text-foreground aria-expanded:bg-hover aria-expanded:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             data-hint={t`Show another conversation’s agent`}
             type="button"
