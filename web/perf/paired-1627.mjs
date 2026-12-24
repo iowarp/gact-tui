@@ -185,6 +185,7 @@ function findFile(dir, tail) {
 
 // ---------------------------------------------------------------- run
 let failure;
+let lastPage;
 try {
   mkdirSync(sources, { recursive: true });
   commitMarketplace('mkt-alpha', { description: 'Alpha source copy.', version: '1.1.0' }, 'alpha 1.1.0');
@@ -239,6 +240,11 @@ try {
 } catch (error) {
   failure = error;
   check('proof ran to completion', false, String(error?.stack ?? error));
+  if (lastPage && !lastPage.isClosed()) {
+    await lastPage.screenshot({ path: join(outDir, 'failure.png'), fullPage: true }).catch(() => undefined);
+    const text = await lastPage.locator('body').innerText().catch(() => '');
+    writeFileSync(join(outDir, 'failure.txt'), `${lastPage.url()}\n\n${text}`);
+  }
 } finally {
   writeFileSync(join(outDir, 'proof.json'), JSON.stringify({ agent: process.env.CLIO_AGENT_REF ?? '', checks, transcript }, null, 2));
   for (const name of ['ui', 'agent', 'model', 'git']) await stopChild(name);
@@ -267,6 +273,7 @@ async function openContext(browser, locale, width) {
     { endpoint: agentUrl, locale },
   );
   const page = await context.newPage();
+  lastPage = page;
   const tag = `${locale}-${width}`;
   const seen = { inspect: [], errors: [] };
   page.on('pageerror', (error) => seen.errors.push(error.message));
