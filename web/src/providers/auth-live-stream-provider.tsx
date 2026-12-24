@@ -9,9 +9,32 @@ import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { STREAM_RECONNECT_BASE_MS } from '@/lib/runtime-limits';
-import { dispatchMemoryChangeFrame } from '@/lib/streaming/memory-events';
+import {
+  dispatchMemoryChangeFrame,
+  resetMemoryChangeSeenIds,
+} from '@/lib/streaming/memory-events';
 import { abortableDelay, nextReconnectDelay } from '@/lib/streaming/reconnect';
 import { useConnectionSettings } from '@/providers/connection-provider';
+
+interface GlobalStreamState {
+  scope: string;
+  cursor: string | undefined;
+  hasConnected: boolean;
+  tabConnectedAt: number | undefined;
+  disconnectedAt: number | undefined;
+  wasHidden: boolean;
+}
+
+function createGlobalStreamState(scope: string): GlobalStreamState {
+  return {
+    scope,
+    cursor: undefined,
+    hasConnected: false,
+    tabConnectedAt: undefined,
+    disconnectedAt: undefined,
+    wasHidden: false,
+  };
+}
 
 /**
  * Single app-wide `/v1/events` SSE subscriber for auth lifecycle, catalog updates,
@@ -28,31 +51,27 @@ export function AuthLiveStreamSubscriber() {
   const [visible, setVisible] = useState(() =>
     typeof document === 'undefined' ? true : document.visibilityState === 'visible',
   );
-  const cursorRef = useRef<string | undefined>(undefined);
-  const hasConnectedRef = useRef(false);
-  const tabConnectedAtRef = useRef<number | undefined>(undefined);
-  const disconnectedAtRef = useRef<number | undefined>(undefined);
-  const wasHiddenRef = useRef(false);
+  const streamStateRef = useRef<GlobalStreamState>(createGlobalStreamState(scope));
 
   useEffect(() => {
-    cursorRef.current = undefined;
-    hasConnectedRef.current = false;
-    tabConnectedAtRef.current = undefined;
-    disconnectedAtRef.current = undefined;
-    wasHiddenRef.current = false;
-  }, [settings.endpoint]);
+    if (streamStateRef.current.scope !== scope) {
+      streamStateRef.current = createGlobalStreamState(scope);
+      resetMemoryChangeSeenIds();
+    }
+  }, [scope]);
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
     const onVisibility = () => {
       const nextVisible = document.visibilityState === 'visible';
+      const state = streamStateRef.current;
       if (!nextVisible) {
-        wasHiddenRef.current = true;
-        if (disconnectedAtRef.current === undefined) {
-          disconnectedAtRef.current = Date.now();
+        state.wasHidden = true;
+        if (state.disconnectedAt === undefined) {
+          state.disconnectedAt = Date.now();
         }
-      } else if (wasHiddenRef.current) {
-        wasHiddenRef.current = false;
+      } else if (state.wasHidden) {
+        state.wasHidden = false;
         // Reconcile Memory queries on return in case the server could not replay
         // changes that occurred while this tab was hidden.
         void queryClient.invalidateQueries({ queryKey: ['memory'] });
@@ -60,8 +79,9 @@ export function AuthLiveStreamSubscriber() {
       setVisible(nextVisible);
     };
     const onUnload = () => {
-      if (disconnectedAtRef.current === undefined) {
-        disconnectedAtRef.current = Date.now();
+      const state = streamStateRef.current;
+      if (state.disconnectedAt === undefined) {
+        state.disconnectedAt = Date.now();
       }
     };
     document.addEventListener('visibilitychange', onVisibility);
@@ -75,19 +95,24 @@ export function AuthLiveStreamSubscriber() {
   }, [queryClient]);
 
   useEffect(() => {
+    if (streamStateRef.current.scope !== scope) {
+      streamStateRef.current = createGlobalStreamState(scope);
+      resetMemoryChangeSeenIds();
+    }
     if (!credentialsReady || !settings.endpoint || !visible) return;
     const controller = new AbortController();
     let reconnectDelay = STREAM_RECONNECT_BASE_MS;
 
     const run = async () => {
       while (!controller.signal.aborted) {
-        const resumeCursor = cursorRef.current;
-        const resuming = hasConnectedRef.current;
-        const resumeSince = disconnectedAtRef.current;
+        const state = streamStateRef.current;
+        const resumeCursor = state.cursor;
+        const resuming = state.hasConnected;
+        const resumeSince = state.disconnectedAt;
         try {
           const connectedAt = Date.now();
-          if (tabConnectedAtRef.current === undefined) {
-            tabConnectedAtRef.current = connectedAt;
+          if (state.tabConnectedAt === undefined) {
+            state.tabConnectedAt = connectedAt;
           }
           let streamLive = false;
           for await (const frame of repository.stream(
@@ -95,11 +120,11 @@ export function AuthLiveStreamSubscriber() {
             resumeCursor,
             controller.signal,
           )) {
-            if (frame.cursor) cursorRef.current = frame.cursor;
-            hasConnectedRef.current = true;
+            if (frame.cursor) state.cursor = frame.cursor;
+            state.hasConnected = true;
             if (frame.eventName === 'stream.live') {
               streamLive = true;
-              disconnectedAtRef.current = undefined;
+              state.disconnectedAt = undefined;
             } else if (frame.eventName === 'stream.gap') {
               void queryClient.invalidateQueries({ queryKey: ['memory'] });
               void queryClient.invalidateQueries({
@@ -113,7 +138,7 @@ export function AuthLiveStreamSubscriber() {
               resuming,
               hadCursor: Boolean(resumeCursor),
               resumeSince,
-              tabConnectedAt: tabConnectedAtRef.current,
+              tabConnectedAt: state.tabConnectedAt,
             });
             if (frame.eventName === 'auth.status.changed') {
               const payload =
@@ -171,9 +196,9 @@ export function AuthLiveStreamSubscriber() {
               });
             }
           }
-          if (!controller.signal.aborted && hasConnectedRef.current) {
-            if (disconnectedAtRef.current === undefined) {
-              disconnectedAtRef.current = Date.now();
+          if (!controller.signal.aborted && state.hasConnected) {
+            if (state.disconnectedAt === undefined) {
+              state.disconnectedAt = Date.now();
             }
             // Refresh Memory views after an unexpected disconnect or cancelled unload
             // in case events occurred while the stream was closed.
@@ -182,8 +207,8 @@ export function AuthLiveStreamSubscriber() {
         } catch (error) {
           if (controller.signal.aborted) break;
           if (error instanceof Error && error.name === 'AbortError') break;
-          if (disconnectedAtRef.current === undefined) {
-            disconnectedAtRef.current = Date.now();
+          if (state.disconnectedAt === undefined) {
+            state.disconnectedAt = Date.now();
           }
         }
         await abortableDelay(controller, reconnectDelay);

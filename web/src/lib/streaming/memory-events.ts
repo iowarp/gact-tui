@@ -183,6 +183,11 @@ function recordSeen(id: string): boolean {
   return true;
 }
 
+/** Clear deduplication state when switching connection endpoint or signed-in identity. */
+export function resetMemoryChangeSeenIds(): void {
+  seenIds.clear();
+}
+
 /** Dispatch a memory change frame once when live or newly replayed after resume; initial replay is recorded silently. */
 export function dispatchMemoryChangeFrame(
   frame: TransportFrame,
