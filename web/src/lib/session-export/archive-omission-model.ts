@@ -11,6 +11,8 @@ export interface ArchiveOmission {
   session_id?: string;
   expected_sha256?: string;
   actual_sha256?: string;
+  /** The service's own read error, for unreadable files. */
+  error?: string;
   [key: string]: unknown;
 }
 

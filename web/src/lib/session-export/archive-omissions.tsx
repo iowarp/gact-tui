@@ -43,6 +43,15 @@ function OmissionHashes({ omission }: { omission: ArchiveOmission }) {
     </span>
   );
 }
+
+/** The underlying read error, verbatim. */
+function OmissionError({ omission }: { omission: ArchiveOmission }) {
+  if (typeof omission.error !== 'string' || !omission.error) return null;
+  return (
+    <span className="font-mono text-xs break-all text-muted-foreground">{omission.error}</span>
+  );
+}
+
 function OmissionDetail({ omission }: { omission: ArchiveOmission }) {
   const subject = omissionSubject(omission);
   return (
@@ -53,6 +62,7 @@ function OmissionDetail({ omission }: { omission: ArchiveOmission }) {
         <span className="font-mono text-xs break-all text-muted-foreground">{omission.path}</span>
       ) : null}
       <OmissionHashes omission={omission} />
+      <OmissionError omission={omission} />
     </>
   );
 }
@@ -101,6 +111,7 @@ export function ArchiveOmissionNotice({ omission }: { omission: ArchiveOmission 
       </span>
       <span className="text-muted-foreground">{reasonLabel(omission.reason)}</span>
       <OmissionHashes omission={omission} />
+      <OmissionError omission={omission} />
     </div>
   );
 }
