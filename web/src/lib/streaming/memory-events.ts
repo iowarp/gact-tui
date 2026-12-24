@@ -107,24 +107,52 @@ export function parseMemoryChangeFrame(frame: TransportFrame): MemoryChangeEvent
 
 const REPLAY_CLOCK_SKEW_MS = 2_000;
 
-function isFrameLive(
-  frame: TransportFrame,
-  options: { live?: boolean; connectedAt?: number },
-): boolean {
-  const dataRecord = asRecord(frame.data);
-  if (dataRecord?.replay === true) return false;
-  if (dataRecord?.replay === false) return true;
-  if (options.live === true) return true;
-  if (typeof options.connectedAt !== 'number') return false;
+export interface MemoryFrameDispatchOptions {
+  live?: boolean;
+  connectedAt?: number;
+  /** True when reconnecting an already-active tab (e.g. after hidden-tab return or cancelled navigation). */
+  resuming?: boolean;
+  /** True when the reconnect sent a saved Last-Event-ID cursor. */
+  hadCursor?: boolean;
+  /** Timestamp when the stream last disconnected or the tab became hidden. */
+  resumeSince?: number;
+  /** Timestamp when this tab first established the stream for the current endpoint. */
+  tabConnectedAt?: number;
+}
+
+function frameTimestampMs(frame: TransportFrame): number | undefined {
   const { payload, occurredAt } = unwrapFrame(frame);
   const payloadRecord = asRecord(payload);
   const timestamp =
     occurredAt ??
     optionalString(payloadRecord?.completed_at) ??
     optionalString(payloadRecord?.at);
-  if (!timestamp) return false;
+  if (!timestamp) return undefined;
   const parsedMs = Date.parse(timestamp);
-  if (!Number.isFinite(parsedMs)) return false;
+  return Number.isFinite(parsedMs) ? parsedMs : undefined;
+}
+
+function isFrameLive(
+  frame: TransportFrame,
+  options: MemoryFrameDispatchOptions,
+): boolean {
+  const dataRecord = asRecord(frame.data);
+  if (dataRecord?.replay === false) return true;
+  if (options.live === true) return true;
+  if (options.resuming === true) {
+    const parsedMs = frameTimestampMs(frame);
+    const floor = options.hadCursor
+      ? (options.tabConnectedAt ?? options.resumeSince)
+      : (options.resumeSince ?? options.connectedAt);
+    if (parsedMs !== undefined && typeof floor === 'number') {
+      return parsedMs >= floor - REPLAY_CLOCK_SKEW_MS;
+    }
+    return options.hadCursor === true;
+  }
+  if (dataRecord?.replay === true) return false;
+  if (typeof options.connectedAt !== 'number') return false;
+  const parsedMs = frameTimestampMs(frame);
+  if (parsedMs === undefined) return false;
   return parsedMs >= options.connectedAt - REPLAY_CLOCK_SKEW_MS;
 }
 
@@ -155,10 +183,10 @@ function recordSeen(id: string): boolean {
   return true;
 }
 
-/** Dispatch a memory change frame once when live; replayed frames are recorded silently. */
+/** Dispatch a memory change frame once when live or newly replayed after resume; initial replay is recorded silently. */
 export function dispatchMemoryChangeFrame(
   frame: TransportFrame,
-  options: { live?: boolean; connectedAt?: number },
+  options: MemoryFrameDispatchOptions,
 ): void {
   const event = parseMemoryChangeFrame(frame);
   if (!event) return;

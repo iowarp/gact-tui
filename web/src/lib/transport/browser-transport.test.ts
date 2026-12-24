@@ -228,4 +228,40 @@ describe('BrowserClioTransport', () => {
     controller.abort();
     await expect(pending).resolves.toEqual({ done: true, value: undefined });
   });
+
+  it('completes cleanly after unload grace on cancelled navigation so callers reconnect', async () => {
+    vi.useFakeTimers();
+    try {
+      const cancel = vi.fn();
+      const body = new ReadableStream<Uint8Array>({
+        pull: () => new Promise(() => undefined),
+        cancel,
+      });
+      const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(body, { status: 200 }));
+      const unloadTarget = new EventTarget();
+      const transport = new BrowserClioTransport({
+        endpoint: 'http://clio.test',
+        fetcher,
+        unloadTarget,
+      });
+      const controller = new AbortController();
+      const iterator = transport
+        .stream({ connection_id: 'auth-global' }, 'cur_10', controller.signal)
+        [Symbol.asyncIterator]();
+
+      const pending = iterator.next();
+      await vi.waitFor(() => expect(fetcher).toHaveBeenCalledOnce());
+      const [, init] = fetcher.mock.calls[0] ?? [];
+      expect(new Headers(init?.headers).get('Last-Event-ID')).toBe('cur_10');
+
+      unloadTarget.dispatchEvent(new Event('beforeunload'));
+      await vi.waitFor(() => expect(cancel).toHaveBeenCalledOnce());
+      await vi.advanceTimersByTimeAsync(2_000);
+
+      await expect(pending).resolves.toEqual({ done: true, value: undefined });
+      expect(controller.signal.aborted).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
