@@ -3,6 +3,7 @@ import type {
   ComputeJob,
   LiveViewActivity,
   ScheduledTurn,
+  TaskSnapshot,
 } from '@clio/core/v3';
 import { t } from '@lingui/core/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -39,6 +40,7 @@ import { StateView } from '@/components/clio/primitives/state-view';
 import { RunStatusMark } from '@/components/clio/run-list-row';
 import {
   RUNNING_STATES,
+  WAITING_USER_STATES,
   elapsedSince,
   runConversationHref,
   runKindName,
@@ -60,6 +62,7 @@ import { buildRows, type RunRow } from '@/routes/runs-rows';
 
 const ACTIVITY_POLL_MS = 3_000;
 const RUNNING_SET = new Set<string>(RUNNING_STATES);
+const WAITING_SET = new Set<string>(WAITING_USER_STATES);
 
 type SelectedDetail =
   | { kind: 'run'; handle: string }
@@ -74,6 +77,37 @@ type ConfirmStop =
 
 function isRunActive(row: RunRow): boolean {
   return RUNNING_SET.has(row.state);
+}
+
+function isRunWaiting(row: RunRow): boolean {
+  return WAITING_SET.has(row.state);
+}
+
+function pickFresherTask(a: TaskSnapshot, b: TaskSnapshot): TaskSnapshot {
+  const ta = Date.parse(a.updated_at);
+  const tb = Date.parse(b.updated_at);
+  if (Number.isFinite(ta) && Number.isFinite(tb) && ta !== tb) {
+    return tb > ta ? b : a;
+  }
+  if (Boolean(a.terminal_at) !== Boolean(b.terminal_at)) {
+    return b.terminal_at ? b : a;
+  }
+  return a;
+}
+
+function mergeActivityTasks(
+  activeTasks: readonly TaskSnapshot[] | undefined,
+  recentTasks: readonly TaskSnapshot[] | undefined,
+): TaskSnapshot[] {
+  const byHandle = new Map<string, TaskSnapshot>();
+  for (const task of activeTasks ?? []) {
+    byHandle.set(task.handle, task);
+  }
+  for (const task of recentTasks ?? []) {
+    const existing = byHandle.get(task.handle);
+    byHandle.set(task.handle, existing ? pickFresherTask(existing, task) : task);
+  }
+  return [...byHandle.values()];
 }
 
 function conversationRoute(workspaceId: string, sessionId: string): string | null {
@@ -99,16 +133,19 @@ function ActivityRunRow({
   stopping: boolean;
 }) {
   const active = isRunActive(row);
+  const waiting = isRunWaiting(row);
   const elapsed = elapsedSince(row.createdAt, now);
   const stateWord = runStateLabel(row, Boolean(row.cancelRequested));
   const kindWord = runKindName(row.taskKind ?? '');
   const ownerSession = row.ownerSessionId ?? row.targetSessionId;
   const canStop = active && Boolean(row.handleId && ownerSession);
+  const conversationHref = waiting ? runConversationHref(row) : undefined;
 
   return (
     <div
       className={cn(
         'group flex min-w-0 cursor-pointer flex-col gap-1.5 rounded-md border border-transparent px-3 py-2.5 transition-colors hover:bg-hover',
+        waiting && !selected && 'border-warning/30 bg-warning/5 hover:bg-warning/10',
         selected && 'border-border bg-accent/50',
       )}
       onClick={onSelect}
@@ -121,15 +158,17 @@ function ActivityRunRow({
       role="button"
       tabIndex={0}
     >
-      <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-        <RunStatusMark
-          cancelRequested={Boolean(row.cancelRequested)}
-          className="size-3.5 shrink-0"
-          row={row}
-        />
-        <span className="min-w-0 flex-1 truncate text-ui font-medium text-foreground">
-          {row.label}
-        </span>
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5">
+        <div className="flex min-w-[10rem] flex-1 items-center gap-2.5">
+          <RunStatusMark
+            cancelRequested={Boolean(row.cancelRequested)}
+            className="size-3.5 shrink-0"
+            row={row}
+          />
+          <span className="min-w-0 truncate text-ui font-medium text-foreground">
+            {row.label}
+          </span>
+        </div>
         {kindWord ? (
           <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-caption text-muted-foreground">
             {kindWord}
@@ -140,13 +179,28 @@ function ActivityRunRow({
             'shrink-0 text-meta font-medium',
             active
               ? 'text-accent-foreground'
-              : row.state === 'failed'
-                ? 'text-destructive-text'
-                : 'text-muted-foreground',
+              : waiting
+                ? 'text-warning'
+                : row.state === 'failed'
+                  ? 'text-destructive-text'
+                  : 'text-muted-foreground',
           )}
         >
           {stateWord}
         </span>
+        {waiting && conversationHref ? (
+          <Button
+            asChild
+            className="shrink-0 cursor-pointer"
+            onClick={(event) => event.stopPropagation()}
+            size="xs"
+            variant="outline"
+          >
+            <Link to={conversationHref}>
+              {row.state === 'waiting_user' ? t`Answer` : t`Review`}
+            </Link>
+          </Button>
+        ) : null}
         {canStop ? (
           <Button
             className="cursor-pointer gap-1 text-destructive-text hover:bg-destructive/10 hover:text-destructive-text"
@@ -194,10 +248,19 @@ function ActiveSessionRow({
   const elapsed =
     Number.isFinite(startedMs) && now >= startedMs ? formatDuration(now - startedMs) : null;
   const title = session.session_title || t`Untitled conversation`;
+  const waiting = WAITING_SET.has(session.state);
+  const waitingState: RunRow['state'] =
+    session.state === 'waiting_permission' ? 'waiting_permission' : 'waiting_user';
+  const conversationHref = waiting
+    ? conversationRoute(session.workspace_id, session.session_id)
+    : null;
 
   return (
     <div
-      className="group flex min-w-0 cursor-pointer flex-col gap-1.5 rounded-md border border-transparent px-3 py-2.5 transition-colors hover:bg-hover"
+      className={cn(
+        'group flex min-w-0 cursor-pointer flex-col gap-1.5 rounded-md border border-transparent px-3 py-2.5 transition-colors hover:bg-hover',
+        waiting && 'border-warning/30 bg-warning/5 hover:bg-warning/10',
+      )}
       onClick={onOpen}
       onKeyDown={(event) => {
         if (event.key === 'Enter' || event.key === ' ') {
@@ -208,31 +271,62 @@ function ActiveSessionRow({
       role="button"
       tabIndex={0}
     >
-      <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-        <RunStatusMark cancelRequested={false} className="size-3.5 shrink-0" row={{ state: 'running' }} />
-        <span className="min-w-0 flex-1 truncate text-ui font-medium text-foreground">{title}</span>
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5">
+        <div className="flex min-w-[10rem] flex-1 items-center gap-2.5">
+          <RunStatusMark
+            cancelRequested={false}
+            className="size-3.5 shrink-0"
+            row={{ state: waiting ? waitingState : 'running' }}
+          />
+          <span className="min-w-0 truncate text-ui font-medium text-foreground">{title}</span>
+        </div>
         <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-caption text-muted-foreground">
           {t`Conversation`}
         </span>
-        <span className="shrink-0 text-meta font-medium text-accent-foreground">{t`Replying`}</span>
-        <Button
-          className="cursor-pointer gap-1 text-destructive-text hover:bg-destructive/10 hover:text-destructive-text"
-          disabled={stopping}
-          onClick={(event) => {
-            event.stopPropagation();
-            onRequestStop();
-          }}
-          size="xs"
-          type="button"
-          variant="ghost"
-        >
-          {stopping ? (
-            <Loader2Icon aria-hidden="true" className="size-3.5 animate-spin" />
-          ) : (
-            <SquareIcon aria-hidden="true" className="size-3" />
+        <span
+          className={cn(
+            'shrink-0 text-meta font-medium',
+            waiting ? 'text-warning' : 'text-accent-foreground',
           )}
-          <span>{t`Stop`}</span>
-        </Button>
+        >
+          {waiting
+            ? waitingState === 'waiting_permission'
+              ? t`Waiting for approval`
+              : t`Waiting for you`
+            : t`Replying`}
+        </span>
+        {waiting && conversationHref ? (
+          <Button
+            asChild
+            className="shrink-0 cursor-pointer"
+            onClick={(event) => event.stopPropagation()}
+            size="xs"
+            variant="outline"
+          >
+            <Link to={conversationHref}>
+              {waitingState === 'waiting_permission' ? t`Review` : t`Answer`}
+            </Link>
+          </Button>
+        ) : (
+          <Button
+            className="cursor-pointer gap-1 text-destructive-text hover:bg-destructive/10 hover:text-destructive-text"
+            disabled={stopping}
+            onClick={(event) => {
+              event.stopPropagation();
+              onRequestStop();
+            }}
+            size="xs"
+            type="button"
+            variant="ghost"
+          >
+            {stopping ? (
+              <Loader2Icon aria-hidden="true" className="size-3.5 animate-spin" />
+            ) : (
+              <SquareIcon aria-hidden="true" className="size-3" />
+            )}
+            <span>{t`Stop`}</span>
+          </Button>
+        )}
       </div>
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 pl-6 text-caption text-muted-foreground">
         <span className="inline-flex items-center gap-1">
@@ -240,7 +334,7 @@ function ActiveSessionRow({
           <span>{title}</span>
         </span>
         {elapsed ? <span className="tabular-nums">{elapsed}</span> : null}
-        {session.has_children ? (
+        {!waiting && session.has_children ? (
           <span>
             {session.child_count === 1
               ? t`1 background task running`
@@ -387,11 +481,55 @@ export function ActivityPage() {
     refetchInterval: ACTIVITY_POLL_MS,
   });
 
+  const activeTasksQuery = useQuery({
+    queryKey: queryKeys.key('tasks', settings.endpoint, scope, 'activity-active'),
+    queryFn: ({ signal }) =>
+      repository.queryTasks({ activeOnly: true, limit: 200, order: 'newest' }, signal),
+    refetchInterval: ACTIVITY_POLL_MS,
+  });
+
   const sessionsQuery = useQuery({
     queryKey: queryKeys.key('session-pages', settings.endpoint, scope, 'activity-sessions'),
     queryFn: async ({ signal }) => (await repository.sessionPage({ limit: 200 }, signal)).sessions,
     staleTime: 15_000,
   });
+
+  const mergedTasks = useMemo(
+    () => mergeActivityTasks(activeTasksQuery.data?.tasks, tasksQuery.data?.tasks),
+    [activeTasksQuery.data?.tasks, tasksQuery.data?.tasks],
+  );
+
+  const missingSessionIds = useMemo(() => {
+    const known = new Set((sessionsQuery.data ?? []).map((session) => session.id));
+    const missing = new Set<string>();
+    for (const task of mergedTasks) {
+      const sid = task.owner.session_id;
+      if (sid && !known.has(sid)) missing.add(sid);
+    }
+    return [...missing].sort();
+  }, [mergedTasks, sessionsQuery.data]);
+
+  const missingSessionsQuery = useQuery({
+    queryKey: queryKeys.key(
+      'session-pages',
+      settings.endpoint,
+      scope,
+      'activity-missing-sessions',
+      missingSessionIds.join(','),
+    ),
+    queryFn: ({ signal }) => repository.sessionsById(missingSessionIds, signal),
+    enabled: !sessionsQuery.isPending && missingSessionIds.length > 0,
+    staleTime: 15_000,
+  });
+
+  const allSessions = useMemo(() => {
+    const base = sessionsQuery.data ?? [];
+    const extra = missingSessionsQuery.data ?? [];
+    if (extra.length === 0) return base;
+    const byId = new Map(base.map((session) => [session.id, session]));
+    for (const session of extra) byId.set(session.id, session);
+    return [...byId.values()];
+  }, [sessionsQuery.data, missingSessionsQuery.data]);
 
   const workspacesQuery = useQuery({
     queryKey: queryKeys.key('workspaces', settings.endpoint, scope),
@@ -466,19 +604,17 @@ export function ActivityPage() {
   }, [allJobs]);
 
   const allRows = useMemo(() => {
-    const tasks = tasksQuery.data?.tasks ?? [];
-    const sessions = sessionsQuery.data ?? [];
     const workspaces = workspacesQuery.data ?? [];
-    return buildRows(tasks, sessions, workspaces);
-  }, [tasksQuery.data?.tasks, sessionsQuery.data, workspacesQuery.data]);
+    return buildRows(mergedTasks, allSessions, workspaces);
+  }, [mergedTasks, allSessions, workspacesQuery.data]);
 
   const sessionTitlesById = useMemo(() => {
     const map = new Map<string, string>();
-    for (const session of sessionsQuery.data ?? []) {
+    for (const session of allSessions) {
       if (session.title) map.set(session.id, session.title);
     }
     return map;
-  }, [sessionsQuery.data]);
+  }, [allSessions]);
 
   // Exclude cluster-job tasks that are already represented as ComputeJobRow.
   const nonJobRows = useMemo(
@@ -491,19 +627,20 @@ export function ActivityPage() {
     [allRows, jobHandles],
   );
 
+  const waitingRuns = useMemo(() => nonJobRows.filter(isRunWaiting), [nonJobRows]);
   const activeRuns = useMemo(() => nonJobRows.filter(isRunActive), [nonJobRows]);
   const recentRuns = useMemo(
-    () => nonJobRows.filter((row) => !isRunActive(row)).slice(0, 30),
+    () => nonJobRows.filter((row) => !isRunActive(row) && !isRunWaiting(row)).slice(0, 30),
     [nonJobRows],
   );
 
   const activeJobs = useMemo(() => allJobs.filter(isComputeJobActive), [allJobs]);
   const recentJobs = useMemo(() => allJobs.filter((job) => !isComputeJobActive(job)), [allJobs]);
 
-  // Deduplicate active_sessions that already appear as an active Session or Subagent task.
+  // Deduplicate active_sessions that already appear as an active or waiting Session/Subagent task.
   const activeSessionIdsWithTask = useMemo(() => {
     const ids = new Set<string>();
-    for (const row of activeRuns) {
+    for (const row of [...activeRuns, ...waitingRuns]) {
       if (row.taskKind === 'Session') {
         const sid = row.ownerSessionId ?? row.targetSessionId;
         if (sid) ids.add(sid);
@@ -512,14 +649,24 @@ export function ActivityPage() {
       }
     }
     return ids;
-  }, [activeRuns]);
+  }, [activeRuns, waitingRuns]);
 
-  const activeSessions = useMemo(
+  const deduplicatedSessions = useMemo(
     () =>
       (activityQuery.data?.active_sessions ?? []).filter(
         (item) => !activeSessionIdsWithTask.has(item.session_id),
       ),
     [activityQuery.data?.active_sessions, activeSessionIdsWithTask],
+  );
+
+  const waitingSessions = useMemo(
+    () => deduplicatedSessions.filter((item) => WAITING_SET.has(item.state)),
+    [deduplicatedSessions],
+  );
+
+  const activeSessions = useMemo(
+    () => deduplicatedSessions.filter((item) => !WAITING_SET.has(item.state)),
+    [deduplicatedSessions],
   );
 
   const liveViews = activityQuery.data?.live_views ?? [];
@@ -535,6 +682,7 @@ export function ActivityPage() {
       });
   }, [schedulesQuery.data?.schedules]);
 
+  const waitingCount = waitingSessions.length + waitingRuns.length;
   const runningCount =
     activeSessions.length + activeRuns.length + activeJobs.length + liveViews.length;
   const recentCount = recentRuns.length + recentJobs.length;
@@ -554,6 +702,7 @@ export function ActivityPage() {
   const refreshAll = () => {
     void queryClient.invalidateQueries({ queryKey: ['activity-snapshot'] });
     void queryClient.invalidateQueries({ queryKey: ['tasks'] });
+    void queryClient.invalidateQueries({ queryKey: ['session-pages'] });
     void queryClient.invalidateQueries({ queryKey: ['compute-jobs'] });
     void queryClient.invalidateQueries({ queryKey: ['scheduled-turns'] });
   };
@@ -594,7 +743,10 @@ export function ActivityPage() {
   };
 
   const isLoadingInitial =
-    activityQuery.isPending && tasksQuery.isPending && recordedJobsQuery.isPending;
+    activityQuery.isPending &&
+    tasksQuery.isPending &&
+    activeTasksQuery.isPending &&
+    recordedJobsQuery.isPending;
 
   return (
     <ClioAppShell
@@ -602,6 +754,12 @@ export function ActivityPage() {
         <h1 className="flex min-w-0 items-center gap-2 text-ui font-semibold whitespace-nowrap text-foreground">
           <ActivityIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
           <span className="min-w-0 truncate">{t`Activity`}</span>
+          {waitingCount > 0 ? (
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-caption font-medium text-warning tabular-nums">
+              <span>{t`Needs you`}</span>
+              <span>{waitingCount}</span>
+            </span>
+          ) : null}
           {runningCount > 0 ? (
             <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-caption font-medium text-accent-foreground tabular-nums">
               {runningCount}
@@ -637,6 +795,63 @@ export function ActivityPage() {
               <StateView kind="loading" size="viewer" title={t`Loading activity`} />
             ) : (
               <>
+                {waitingCount > 0 ? (
+                  <section aria-label={t`Needs you`} className="flex flex-col gap-2">
+                    <div className="flex items-center gap-2">
+                      <h2 className="font-heading text-h3 font-semibold text-foreground">
+                        {t`Needs you`}
+                      </h2>
+                      <span className="rounded-full bg-warning/15 px-2 py-0.5 text-caption font-medium text-warning tabular-nums">
+                        {waitingCount}
+                      </span>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      {waitingSessions.map((session) => (
+                        <ActiveSessionRow
+                          key={`waiting-session:${session.session_id}`}
+                          now={now}
+                          onOpen={() => {
+                            const href = conversationRoute(session.workspace_id, session.session_id);
+                            if (href) void navigate(href);
+                          }}
+                          onRequestStop={() => handleStopSessionClick(session)}
+                          session={session}
+                          stopping={
+                            cancelSessionMutation.isPending &&
+                            cancelSessionMutation.variables?.sessionId === session.session_id
+                          }
+                        />
+                      ))}
+
+                      {waitingRuns.map((row) => {
+                        const sid = row.targetSessionId ?? row.ownerSessionId;
+                        return (
+                          <ActivityRunRow
+                            key={`waiting-run:${row.handleId}`}
+                            now={now}
+                            onRequestStop={() => handleStopRunClick(row)}
+                            onSelect={() => {
+                              if (row.handleId) {
+                                setSelected({ kind: 'run', handle: row.handleId });
+                              } else {
+                                const href = runConversationHref(row);
+                                if (href) void navigate(href);
+                              }
+                            }}
+                            row={row}
+                            selected={selected?.kind === 'run' && selected.handle === row.handleId}
+                            sessionTitle={sid ? sessionTitlesById.get(sid) : undefined}
+                            stopping={
+                              cancelTaskMutation.isPending &&
+                              cancelTaskMutation.variables?.handle === row.handleId
+                            }
+                          />
+                        );
+                      })}
+                    </div>
+                  </section>
+                ) : null}
+
                 <section aria-label={t`Running now`} className="flex flex-col gap-2">
                   <div className="flex items-center justify-between gap-2">
                     <h2 className="font-heading text-h3 font-semibold text-foreground">
@@ -826,7 +1041,8 @@ export function ActivityPage() {
                 embedded
                 onClose={() => setSelected(null)}
                 onStop={
-                  isRunActive(selectedRun) &&
+                  (isRunActive(selectedRun) ||
+                    (isRunWaiting(selectedRun) && selectedRun.cancellable)) &&
                   selectedRun.handleId &&
                   (selectedRun.ownerSessionId ?? selectedRun.targetSessionId)
                     ? () => handleStopRunClick(selectedRun)
