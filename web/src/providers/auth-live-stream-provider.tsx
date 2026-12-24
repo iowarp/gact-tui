@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { authSubjectSchema } from '@clio/core/v3';
 import {
   invalidateAuthDependents,
@@ -11,12 +11,68 @@ import { changesMcpServerStatus, invalidateMcpServerStatus } from '@/lib/mcp-ser
 import { invalidatePluginDependents } from '@/lib/plugin-dependent-reads';
 import { queryKeys } from '@/lib/query-keys';
 import { STREAM_RECONNECT_BASE_MS } from '@/lib/runtime-limits';
+import { clearCachedSessionModelReferences } from '@/lib/session-model-state';
 import {
   dispatchMemoryChangeFrame,
   resetMemoryChangeSeenIds,
 } from '@/lib/streaming/memory-events';
 import { abortableDelay, nextReconnectDelay } from '@/lib/streaming/reconnect';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { useLiveStore } from '@/store/live-store';
+
+function extractFramePayload(data: unknown): unknown {
+  return data && typeof data === 'object' && 'payload' in data
+    ? (data as { payload?: unknown }).payload
+    : data;
+}
+
+function modelAndDefaultsQueryKeys(endpoint: string) {
+  return [
+    queryKeys.key('session-defaults', endpoint),
+    queryKeys.providerCatalog(endpoint),
+    queryKeys.providerModels(endpoint),
+    queryKeys.languageModelConfiguration(endpoint),
+    queryKeys.capabilities(endpoint),
+    queryKeys.key('saved-servers', endpoint),
+  ] as const;
+}
+
+function invalidateModelAndDefaultsQueries(
+  queryClient: QueryClient,
+  endpoint: string,
+  onlyBefore?: number,
+) {
+  for (const queryKey of modelAndDefaultsQueryKeys(endpoint)) {
+    void queryClient.invalidateQueries({
+      queryKey,
+      ...(onlyBefore === undefined
+        ? {}
+        : {
+            predicate: (query) =>
+              query.state.dataUpdatedAt > 0 && query.state.dataUpdatedAt <= onlyBefore,
+          }),
+    });
+  }
+}
+
+function invalidateProviderCatalogQueries(queryClient: QueryClient, endpoint: string) {
+  for (const queryKey of [
+    queryKeys.providerCatalog(endpoint),
+    queryKeys.providerModels(endpoint),
+    queryKeys.languageModelConfiguration(endpoint),
+    queryKeys.capabilities(endpoint),
+    queryKeys.key('saved-servers', endpoint),
+  ]) {
+    void queryClient.invalidateQueries({ queryKey });
+  }
+}
+
+function shouldRefreshProviderModelsForDefaults(payload: unknown): boolean {
+  if (!payload || typeof payload !== 'object') return true;
+  const changedFields = (payload as { changed_fields?: unknown }).changed_fields;
+  if (!Array.isArray(changedFields) || changedFields.length === 0) return true;
+  return changedFields.includes('provider_id') || changedFields.includes('model_id');
+}
 
 interface GlobalStreamState {
   scope: string;
@@ -128,11 +184,17 @@ export function AuthLiveStreamSubscriber() {
             if (frame.eventName === 'stream.live') {
               streamLive = true;
               state.disconnectedAt = undefined;
+              // Reconcile model/defaults/catalog reads that either predated the
+              // stream becoming live (closing the initial boot race) or may have
+              // missed invalidations while the stream was disconnected.
+              invalidateModelAndDefaultsQueries(
+                queryClient,
+                settings.endpoint,
+                resuming ? undefined : Date.now(),
+              );
             } else if (frame.eventName === 'stream.gap') {
               void queryClient.invalidateQueries({ queryKey: ['memory'] });
-              void queryClient.invalidateQueries({
-                queryKey: queryKeys.providerCatalog(settings.endpoint),
-              });
+              invalidateModelAndDefaultsQueries(queryClient, settings.endpoint);
               void invalidatePluginDependents(queryClient, { endpoint: settings.endpoint, token });
               void invalidateMcpServerStatus(queryClient, settings.endpoint);
             } else if (frame.eventName === 'plugins.updated') {
@@ -152,20 +214,26 @@ export function AuthLiveStreamSubscriber() {
               tabConnectedAt: state.tabConnectedAt,
             });
             if (frame.eventName === 'auth.status.changed') {
-              const payload =
-                frame.data && typeof frame.data === 'object' && 'payload' in frame.data
-                  ? (frame.data as { payload?: unknown }).payload
-                  : frame.data;
+              const payload = extractFramePayload(frame.data);
               const parsed = authSubjectSchema.safeParse(payload);
               if (parsed.success) {
                 upsertAuthSubjectInCache(queryClient, settings.endpoint, parsed.data);
                 invalidateAuthDependents(queryClient, settings.endpoint, scope, parsed.data);
               }
+            } else if (frame.eventName === 'session_defaults.updated') {
+              const payload = extractFramePayload(frame.data);
+              void queryClient.invalidateQueries({
+                queryKey: queryKeys.key('session-defaults', settings.endpoint),
+              });
+              if (shouldRefreshProviderModelsForDefaults(payload)) {
+                void queryClient.invalidateQueries({
+                  queryKey: queryKeys.providerModels(settings.endpoint),
+                });
+              }
+            } else if (frame.eventName === 'provider_catalog.invalidated') {
+              invalidateProviderCatalogQueries(queryClient, settings.endpoint);
             } else if (frame.eventName === 'provider_catalog.refreshed') {
-              const catalogPayload =
-                frame.data && typeof frame.data === 'object' && 'payload' in frame.data
-                  ? (frame.data as { payload?: unknown }).payload
-                  : frame.data;
+              const catalogPayload = extractFramePayload(frame.data);
               if (
                 catalogPayload &&
                 typeof catalogPayload === 'object' &&
@@ -176,9 +244,36 @@ export function AuthLiveStreamSubscriber() {
                   queryKeys.providerCatalog(settings.endpoint),
                   catalogPayload,
                 );
+              } else {
+                void queryClient.invalidateQueries({
+                  queryKey: queryKeys.providerCatalog(settings.endpoint),
+                });
               }
               void queryClient.invalidateQueries({
-                queryKey: queryKeys.key('language-model-configuration', settings.endpoint),
+                queryKey: queryKeys.languageModelConfiguration(settings.endpoint),
+              });
+              void queryClient.invalidateQueries({
+                queryKey: queryKeys.providerModels(settings.endpoint),
+              });
+            } else if (frame.eventName === 'lm.provider.changed') {
+              clearCachedSessionModelReferences(queryClient, settings.endpoint);
+              useLiveStore.getState().clearSessionModelReferences();
+              invalidateModelAndDefaultsQueries(queryClient, settings.endpoint);
+              void queryClient.invalidateQueries({
+                queryKey: queryKeys.key('sessions', settings.endpoint),
+              });
+            } else if (frame.eventName === 'lm.provider.failed') {
+              void queryClient.invalidateQueries({
+                queryKey: queryKeys.capabilities(settings.endpoint),
+              });
+              void queryClient.invalidateQueries({
+                queryKey: queryKeys.languageModelConfiguration(settings.endpoint),
+              });
+              void queryClient.invalidateQueries({
+                queryKey: queryKeys.providerModels(settings.endpoint),
+              });
+              void queryClient.invalidateQueries({
+                queryKey: queryKeys.providerCatalog(settings.endpoint),
               });
             } else if (
               frame.eventName === 'auth.delegation.updated' ||
