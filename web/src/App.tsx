@@ -18,7 +18,7 @@ import { openMachinesMenu } from '@/lib/clio-menu-request';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { AppWindowBand } from '@/components/clio/app-window-band';
 import { DesktopWindowLifecycle } from '@/components/clio/desktop-window-lifecycle';
-import { onStartupWindowRevealed } from '@/components/clio/reveal-desktop-window';
+import { onStartupWindowRevealed } from '@/lib/startup-window-reveal';
 import { WindowControls } from '@/components/clio/window-controls';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { checkForDesktopUpdate, scheduleBackgroundUpdateCheck } from '@/tauri/desktop-updater';

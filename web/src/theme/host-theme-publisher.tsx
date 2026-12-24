@@ -1,6 +1,6 @@
 import type { HostThemeSnapshot, HostThemeVariant } from '@clio/core/v3';
 import { useEffect } from 'react';
-import { onStartupWindowRevealed } from '@/components/clio/reveal-desktop-window';
+import { onStartupWindowRevealed } from '@/lib/startup-window-reveal';
 import { useRepository } from '@/hooks/use-repository';
 import { useTheme } from '@/providers/appearance-provider';
 import { useConnectionSettings } from '@/providers/connection-provider';
