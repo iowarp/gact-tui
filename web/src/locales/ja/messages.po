@@ -4417,7 +4417,6 @@ msgstr "{path}\n"
 msgid "{paused, plural, one {# paused} other {# paused}}"
 msgstr "{paused, plural, one {#件一時停止} other {#件一時停止}}"
 
-#: src/components/clio/settings-plugins.tsx
 #: src/lib/extension-library-entries.ts
 msgid "{pendingUpdates, plural, one {# update waits for trust} other {# updates wait for trust}}"
 msgstr "{pendingUpdates, plural, one {#件のアップデートが信頼待ち} other {#件のアップデートが信頼待ち}}"
@@ -8001,6 +8000,10 @@ msgstr "エージェントの試行"
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Agent unavailable"
 msgstr "エージェントは利用できません"
+
+#: src/lib/extension-library-entries.ts
+msgid "Agent update waits for trust"
+msgstr "エージェントのアップデートが信頼待ち"
 
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Agent, tools and application changes shipped in this release."
@@ -49301,8 +49304,8 @@ msgid "The transport log is unavailable: {reason}"
 msgstr "トランスポートログを利用できません：{reason}"
 
 #: src/components/clio/marketplace-manager.tsx
-msgid "The update changes parts that run on this service: commands, servers or hooks. Until you trust it, the installed version keeps running."
-msgstr "このアップデートは、このサービス上で実行される部分 (コマンド、サーバー、フック) を変更します。信頼するまでは、インストール済みのバージョンが引き続き実行されます。"
+msgid "The update changes parts that run on this service: agents, commands, servers or hooks. Until you trust it, the installed version keeps running."
+msgstr "このアップデートは、このサービス上で実行される部分 (エージェント、コマンド、サーバー、フック) を変更します。信頼するまでは、インストール済みのバージョンが引き続き実行されます。"
 
 #: src/tauri/desktop-updater.ts
 msgid "The update channel changed. Check for updates again."

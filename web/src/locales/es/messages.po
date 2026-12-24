@@ -4417,7 +4417,6 @@ msgstr "{path}\n"
 msgid "{paused, plural, one {# paused} other {# paused}}"
 msgstr "{paused, plural, one {# en pausa} other {# en pausa}}"
 
-#: src/components/clio/settings-plugins.tsx
 #: src/lib/extension-library-entries.ts
 msgid "{pendingUpdates, plural, one {# update waits for trust} other {# updates wait for trust}}"
 msgstr "{pendingUpdates, plural, one {# actualización espera confianza} other {# actualizaciones esperan confianza}}"
@@ -8001,6 +8000,10 @@ msgstr "Intentos del agente"
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Agent unavailable"
 msgstr "Agente no disponible"
+
+#: src/lib/extension-library-entries.ts
+msgid "Agent update waits for trust"
+msgstr "La actualización de agentes espera confianza"
 
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Agent, tools and application changes shipped in this release."
@@ -49301,8 +49304,8 @@ msgid "The transport log is unavailable: {reason}"
 msgstr "El registro de transporte no está disponible: {reason}"
 
 #: src/components/clio/marketplace-manager.tsx
-msgid "The update changes parts that run on this service: commands, servers or hooks. Until you trust it, the installed version keeps running."
-msgstr "La actualización cambia partes que se ejecutan en este servicio: comandos, servidores o hooks. Hasta que confíes en ella, se sigue ejecutando la versión instalada."
+msgid "The update changes parts that run on this service: agents, commands, servers or hooks. Until you trust it, the installed version keeps running."
+msgstr "La actualización cambia partes que se ejecutan en este servicio: agentes, comandos, servidores o hooks. Hasta que confíes en ella, se sigue ejecutando la versión instalada."
 
 #: src/tauri/desktop-updater.ts
 msgid "The update channel changed. Check for updates again."

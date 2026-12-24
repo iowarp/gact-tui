@@ -4409,7 +4409,6 @@ msgstr ""
 msgid "{paused, plural, one {# paused} other {# paused}}"
 msgstr ""
 
-#: src/components/clio/settings-plugins.tsx
 #: src/lib/extension-library-entries.ts
 msgid "{pendingUpdates, plural, one {# update waits for trust} other {# updates wait for trust}}"
 msgstr ""
@@ -7992,6 +7991,10 @@ msgstr ""
 
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Agent unavailable"
+msgstr ""
+
+#: src/lib/extension-library-entries.ts
+msgid "Agent update waits for trust"
 msgstr ""
 
 #: src/components/clio/whats-new-dialog.tsx
@@ -49283,7 +49286,7 @@ msgid "The transport log is unavailable: {reason}"
 msgstr ""
 
 #: src/components/clio/marketplace-manager.tsx
-msgid "The update changes parts that run on this service: commands, servers or hooks. Until you trust it, the installed version keeps running."
+msgid "The update changes parts that run on this service: agents, commands, servers or hooks. Until you trust it, the installed version keeps running."
 msgstr ""
 
 #: src/tauri/desktop-updater.ts
