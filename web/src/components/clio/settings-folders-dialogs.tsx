@@ -101,7 +101,7 @@ function useDialogRequest() {
 function DialogError({ children }: { children?: ReactNode }) {
   if (!children) return null;
   return (
-    <p className="truncate pt-2 text-xs text-destructive" role="alert">
+    <p className="min-w-0 pt-2 text-xs whitespace-normal break-words text-destructive" role="alert">
       {children}
     </p>
   );
