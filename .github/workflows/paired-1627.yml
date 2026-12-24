@@ -4,16 +4,16 @@ name: paired-1627
 # corrected real clio-agent. Lives only on its paired-proof branch.
 on:
   push:
-    branches: [jaimecernuda-1627-web-paired]
+    branches: [jaimecernuda-1627-web-paired, jaimecernuda-1627-web-paired-control]
   workflow_dispatch:
     inputs:
       agent_ref:
         description: clio-agent commit SHA
         required: true
-        default: 84ddcf51c14edf087b2a17ddf11e92ff1de99bda
+        default: 599476fdd03385928b3ef812b4033b38a6484cdc
 
 env:
-  AGENT_REF: ${{ inputs.agent_ref || '84ddcf51c14edf087b2a17ddf11e92ff1de99bda' }}
+  AGENT_REF: ${{ inputs.agent_ref || '599476fdd03385928b3ef812b4033b38a6484cdc' }}
 
 jobs:
   paired:

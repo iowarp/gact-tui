@@ -24,8 +24,9 @@ const root = resolve(process.env.PAIRED_DIR ?? join(tmpdir(), `clio-paired-1627-
 rmSync(root, { recursive: true, force: true });
 mkdirSync(root, { recursive: true });
 
-const PORT = { agent: 18880, model: 18882, core: 19430, git: 19418, ui: 4183 };
+const PORT = { agent: 18880, other: 18890, model: 18882, core: 19430, git: 19418, ui: 4183 };
 const agentUrl = `http://127.0.0.1:${PORT.agent}`;
+const otherUrl = `http://127.0.0.1:${PORT.other}`;
 const uiUrl = `http://127.0.0.1:${PORT.ui}`;
 const sources = join(root, 'sources');
 const FRESH = '[data-sonner-toast]:not([data-proof-seen])';
@@ -128,22 +129,38 @@ for (const key of ['XDG_CONFIG_HOME', 'XDG_DATA_HOME', 'XDG_STATE_HOME', 'XDG_CA
   mkdirSync(agentEnv[key], { recursive: true });
 }
 mkdirSync(home, { recursive: true });
+// A second, unrelated service for the separate connection. It shares the node's
+// clio-core daemon (as every local agent does) but has its own home and state.
+const otherRoot = join(root, 'other');
+const otherEnv = {
+  ...agentEnv,
+  CLIO_AGENT_HOME: join(otherRoot, 'home'),
+  CLIO_RUNTIME_STATE_DIR: join(otherRoot, 'runtime'),
+  XDG_CONFIG_HOME: join(otherRoot, 'xdg', 'config'),
+  XDG_DATA_HOME: join(otherRoot, 'xdg', 'data'),
+  XDG_STATE_HOME: join(otherRoot, 'xdg', 'state'),
+  XDG_CACHE_HOME: join(otherRoot, 'xdg', 'cache'),
+  CLIO_LOG: join(otherRoot, 'agent.log'),
+};
+for (const key of ['CLIO_AGENT_HOME', 'XDG_CONFIG_HOME', 'XDG_DATA_HOME', 'XDG_STATE_HOME', 'XDG_CACHE_HOME']) {
+  mkdirSync(otherEnv[key], { recursive: true });
+}
 
-async function startAgent() {
+async function startAgent(name = 'agent', port = PORT.agent, env = agentEnv) {
   const startedAt = Date.now();
-  start('agent', 'uv', ['run', '--no-sync', 'clio-agent', 'serve', '--host', '127.0.0.1', '--port', String(PORT.agent)], {
+  start(name, 'uv', ['run', '--no-sync', 'clio-agent', 'serve', '--host', '127.0.0.1', '--port', String(port)], {
     cwd: checkout,
-    env: agentEnv,
+    env,
   });
   await waitFor(
-    'agent task runtime',
+    `${name} task runtime`,
     async () => {
-      const health = await (await fetch(`${agentUrl}/v1/health`)).json();
+      const health = await (await fetch(`http://127.0.0.1:${port}/v1/health`)).json();
       return Boolean(health?.boot?.marks && 'task_runtime_ready' in health.boot.marks);
     },
     420_000,
   );
-  console.log(`agent ready in ${Math.round((Date.now() - startedAt) / 1000)}s`);
+  console.log(`${name} ready in ${Math.round((Date.now() - startedAt) / 1000)}s`);
 }
 
 // ---------------------------------------------------------------- real API
@@ -236,6 +253,7 @@ try {
     revision += 1;
     await outcomesPass(browser, locale, width, revision);
   }
+  await crossClientPass(browser, revision);
   await lifecyclePass(browser);
   await browser.close();
 } catch (error) {
@@ -248,14 +266,14 @@ try {
   }
 } finally {
   writeFileSync(join(outDir, 'proof.json'), JSON.stringify({ agent: process.env.CLIO_AGENT_REF ?? '', checks, transcript }, null, 2));
-  for (const name of ['ui', 'agent', 'model', 'git']) await stopChild(name);
+  for (const name of ['ui', 'other', 'agent', 'model', 'git']) await stopChild(name);
 }
 const failed = checks.filter((row) => !row.ok);
 console.log(`${checks.length - failed.length}/${checks.length} checks passed`);
 process.exit(failed.length || failure ? 1 : 0);
 
 // ---------------------------------------------------------------- browser
-async function openContext(browser, locale, width) {
+async function openContext(browser, locale, width, endpoint = agentUrl) {
   const mobile = width < 600;
   const context = await browser.newContext({
     viewport: { width, height: mobile ? 844 : 800 },
@@ -271,16 +289,19 @@ async function openContext(browser, locale, width) {
       localStorage.setItem('clio.recent-connections', JSON.stringify([endpoint]));
       localStorage.setItem('clio.locale.v1', locale);
     },
-    { endpoint: agentUrl, locale },
+    { endpoint, locale },
   );
   const page = await context.newPage();
   lastPage = page;
   const tag = `${locale}-${width}`;
-  const seen = { inspect: [], errors: [] };
+  const seen = { inspect: [], errors: [], reads: [] };
   page.on('pageerror', (error) => seen.errors.push(error.message));
   page.on('request', (request) => {
     const url = new URL(request.url());
     if (url.pathname === '/v1/plugins/inspect') seen.inspect.push(url.searchParams.get('ref') ?? '');
+    if (request.method() === 'GET' && /^\/v1\/(plugins|plugin-pages|agents|capabilities)/u.test(url.pathname)) {
+      seen.reads.push({ at: Date.now(), origin: url.origin, path: url.pathname + url.search });
+    }
   });
   page.on('response', async (response) => {
     const url = new URL(response.url());
@@ -480,6 +501,91 @@ async function diagnosticsCase(ui, currentText) {
   await apiOk('POST', '/v1/plugins/marketplaces/mkt-beta/update');
   const repaired = await updateStatus('mkt-beta');
   check(`${tag} repaired source is current again`, repaired?.status === 'up_to_date', JSON.stringify(repaired));
+}
+
+// plugins.updated: an update made by one client reaches every other client of the
+// same service through its /v1/events stream, with no reload, while a client of a
+// separate service is left alone.
+async function crossClientPass(browser, revision) {
+  await startAgent('other', PORT.other, otherEnv);
+  const beforeText = `Beta source copy r${revision}.`;
+  const beforeVersion = `2.${revision}.0`;
+  const nextText = 'Beta source copy r9.';
+  const nextVersion = '2.9.0';
+
+  const actor = await openContext(browser, 'en', 1280);
+  const library = await openContext(browser, 'el', 1280);
+  const detail = await openContext(browser, 'en', 1280);
+  const separate = await openContext(browser, 'en', 1280, otherUrl);
+  const clients = [actor, library, detail, separate];
+  try {
+    await actor.ui.open();
+    await actor.ui.row(beforeText).waitFor({ timeout: 60_000 });
+    await library.ui.open();
+    await library.ui.row(beforeText).waitFor({ timeout: 60_000 });
+    await detail.ui.open();
+    await detail.ui.row(beforeText).waitFor({ timeout: 60_000 });
+    await detail.ui.select('mkt-beta/same-plugin');
+    const detailOpen = await detail.ui.page.getByText(beforeVersion).first().waitFor().then(() => true, () => false);
+    check('cross-client: observer shows the selected mkt-beta plugin', detailOpen, beforeVersion);
+    await separate.ui.open();
+    const separateRows = await separate.ui.page.locator('[data-slot="item-row"]').allInnerTexts();
+    check(
+      'cross-client: separate service lists none of the synthetic sources',
+      separateRows.length > 0 && !separateRows.some((text) => text.includes('Beta source copy')),
+      `${separateRows.length} rows`,
+    );
+    // Let every client finish its first reads and settle.
+    await actor.ui.page.waitForTimeout(3000);
+    await library.ui.shot('20-observer-library-before');
+    await detail.ui.shot('21-observer-detail-before');
+    await separate.ui.shot('22-separate-before');
+
+    const nextCommit = commitMarketplace('mkt-beta', { description: nextText, version: nextVersion }, 'beta r9');
+    const startedAt = Date.now();
+    await actor.ui.clearToasts();
+    await actor.ui.update('mkt-beta', beforeText);
+    const applied = await actor.ui.toast('mkt-beta');
+    check('cross-client: actor update succeeds', applied.shown && applied.type === 'success', applied.text);
+    check('cross-client: service installed the new commit', (await installedCommit('mkt-beta')) === nextCommit);
+
+    const listFresh = await library.ui.row(nextText).waitFor({ timeout: 20_000 }).then(() => true, () => false);
+    const listReads = library.ui.seen.reads.filter((row) => row.at >= startedAt);
+    check(
+      'cross-client: observer library shows the update without reload',
+      listFresh && (await library.ui.page.getByText(beforeText).count()) === 0,
+      `${Date.now() - startedAt} ms; ${listReads.map((row) => row.path).join(', ')}`,
+    );
+    const detailFresh = await detail.ui.page.getByText(nextVersion).first().waitFor({ timeout: 20_000 }).then(() => true, () => false);
+    const detailReads = detail.ui.seen.reads.filter((row) => row.at >= startedAt);
+    check(
+      'cross-client: observer selected plugin shows the new version without reload',
+      detailFresh && detailReads.some((row) => row.path.startsWith('/v1/plugins/inspect') && row.path.includes('mkt-beta')),
+      detailReads.map((row) => row.path).join(', '),
+    );
+    // Give a stray refresh of the separate client time to happen before judging it.
+    await actor.ui.page.waitForTimeout(4000);
+    const separateReads = separate.ui.seen.reads.filter((row) => row.at >= startedAt);
+    check(
+      'cross-client: separate service client makes no plugin reads',
+      separateReads.length === 0,
+      separateReads.map((row) => `${row.origin}${row.path}`).join(', '),
+    );
+    const separateAfter = await separate.ui.page.locator('[data-slot="item-row"]').allInnerTexts();
+    check('cross-client: separate service list unchanged', JSON.stringify(separateAfter) === JSON.stringify(separateRows));
+    check(
+      'cross-client: every client stays on its own service',
+      [actor, library, detail].every(({ ui }) => ui.seen.reads.every((row) => row.origin === agentUrl)) &&
+        separate.ui.seen.reads.every((row) => row.origin === otherUrl),
+    );
+    await library.ui.shot('23-observer-library-after');
+    await detail.ui.shot('24-observer-detail-after');
+    await separate.ui.shot('25-separate-after');
+    for (const { ui } of clients) check(`cross-client: ${ui.tag} ${ui === separate.ui ? 'separate' : 'same-service'} client has no page errors`, ui.seen.errors.length === 0, ui.seen.errors.join(' | '));
+  } finally {
+    for (const { context } of clients) await context.close();
+    await stopChild('other');
+  }
 }
 
 async function lifecyclePass(browser) {
