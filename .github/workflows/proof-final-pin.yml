@@ -1,0 +1,55 @@
+name: proof-final-pin
+
+# Temporary hosted proof of the combined Web pin (export/folder + MCP status + marketplace trust)
+# against candidate agent 26fd737 on Windows. Lives only on its proof branch.
+on:
+  push:
+    branches: [jaimecernuda-web-final-pin-proof]
+  workflow_dispatch:
+
+jobs:
+  proof:
+    name: proof (windows, agent 26fd737)
+    runs-on: windows-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: agent
+        uses: ./.github/actions/clio-agent-stack
+        with:
+          ref: 26fd7379311bd53ae5737c1d62a59a493c411ac2
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '9.15.9'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm --dir web exec playwright install chromium
+      - name: Export, MCP status and marketplace trust through the real service
+        env:
+          CLIO_AGENT_CHECKOUT: ${{ steps.agent.outputs.checkout }}
+          REAL_STACK_DIR: ${{ runner.temp }}/real-stack
+          REAL_STACK_PYTHON: python
+          PROOF_AGENT: candidate
+          PROOF_WEB: combined
+          # Keep the tiny synthetic files referenced, not copied into CAS, so
+          # changing or deleting them is a real historical omission.
+          CLIO_ARTIFACT_CAS_MAX_FILE_BYTES: '4'
+        run: pnpm --dir web exec playwright test e2e/proof-1921.spec.ts e2e/proof-635.spec.ts e2e/proof-marketplace.spec.ts --workers 1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: proof-final-pin-windows
+          path: |
+            web/test-results/**/*.png
+            web/test-results/**/*.json
+            web/test-results/**/*.md
+            ${{ runner.temp }}/real-stack/agent.log
+          retention-days: 14
