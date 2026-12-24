@@ -976,7 +976,7 @@ export function ArchiveWorkbench({
           open
             ? maximized
               ? 'min-w-0 flex-1 border-l border-border'
-              : 'w-1/2 min-w-0 border-l border-border'
+              : 'w-1/2 min-w-0 border-l border-border max-sm:w-auto max-sm:flex-1 max-sm:border-l-0'
             : 'w-auto',
         )}
         data-slot="archive-workbench"
