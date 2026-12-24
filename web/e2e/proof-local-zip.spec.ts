@@ -155,12 +155,29 @@ test('an empty private marketplace and its last removed item offer no ZIP (el)',
   await page.setViewportSize({ width: 390, height: 844 });
   await settle(page);
   // The unrelated protected-execution toast would cover the row at phone width.
+  // Closing it must answer the toast only and leave Settings where it was.
+  let toastsClosed = 0;
+  await page
+    .locator('[data-sonner-toast] [data-close-button]')
+    .first()
+    .waitFor({ state: 'visible', timeout: 10_000 })
+    .catch(() => undefined);
   for (let index = 0; index < 5; index += 1) {
     const close = page.locator('[data-sonner-toast] [data-close-button]').first();
     if (!(await close.isVisible().catch(() => false))) break;
     await close.click();
+    toastsClosed += 1;
     await page.waitForTimeout(400);
   }
+  const settingsAfterToast = {
+    toasts_closed: toastsClosed,
+    url: new URL(page.url()).pathname,
+    dialog_open: await page.getByRole('dialog').first().isVisible(),
+    delete_visible: await deleteButton.isVisible(),
+  };
+  observe('el.settings_after_toast_close', settingsAfterToast);
+  expect(settingsAfterToast.dialog_open, 'closing a toast keeps Settings open').toBe(true);
+  expect(settingsAfterToast.url).toContain('/settings/');
   await deleteButton.focus();
   await page.keyboard.press('Enter');
   const question = label(locale, 'Delete {name}?', name);
