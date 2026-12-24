@@ -180,8 +180,22 @@ for (const locale of ['en', 'el'] as const) {
         .toBe(first);
       const width = locale === 'el' ? 390 : 1280;
       await page.setViewportSize({ width, height: locale === 'el' ? 844 : 800 });
+      // Narrow widths fold the type tabs to the current one plus a More types menu.
+      const openMarketplaces = async () => {
+        const segment = page.locator('[data-segment-value="marketplaces"]:visible').first();
+        const moreTypes = page.getByRole('button', {
+          name: label(locale, 'More types'),
+          exact: true,
+        });
+        await expect(segment.or(moreTypes)).toBeVisible({ timeout: 45_000 });
+        if (await segment.isVisible()) await segment.click();
+        else {
+          await moreTypes.click();
+          await page.getByRole('menuitemradio', { name: label(locale, 'Marketplaces') }).click();
+        }
+      };
       await page.goto(`/settings/plugins?locale=${locale}`);
-      await page.locator('[data-segment-value="marketplaces"]').first().click();
+      await openMarketplaces();
 
       const dialog = page.getByRole('dialog', { name: label(locale, 'Install a marketplace') });
       const alert = dialog.getByRole('alert');
@@ -360,7 +374,7 @@ for (const locale of ['en', 'el'] as const) {
         .poll(async () => (await marketplaces(request)).some((entry) => entry.name === name))
         .toBe(false);
       await page.reload();
-      await page.locator('[data-segment-value="marketplaces"]').first().click();
+      await openMarketplaces();
       await expect(page.locator('[data-slot="item-row"]').first()).toBeVisible({ timeout: 45_000 });
       await expect(row).toHaveCount(0);
       await shot(page, `${locale}-8-uninstalled-fresh-${width}`);
