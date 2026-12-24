@@ -157,7 +157,7 @@ const TARGET_VISIBLE_RUNS = 50;
 /** Safety cap on raw backend pages scanned per step so a huge history stays bounded. */
 const MAX_RAW_PAGES_PER_STEP = 10;
 /** Safety cap on active-task pages followed by Activity so waiting work stays bounded. */
-const MAX_ACTIVE_TASK_PAGES = 25;
+export const MAX_ACTIVE_TASK_PAGES = 25;
 
 export interface FetchActiveTasksOptions {
   cursor?: string;

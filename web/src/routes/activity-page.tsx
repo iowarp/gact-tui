@@ -18,7 +18,7 @@ import {
   MessageSquareTextIcon,
   SquareIcon,
 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertDialog,
@@ -58,7 +58,12 @@ import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
 import { returnRouteFromState, workspaceIdFromRoute } from '@/lib/workspace-route-memory';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { buildRows, fetchAllActiveTasks, type RunRow } from '@/routes/runs-rows';
+import {
+  MAX_ACTIVE_TASK_PAGES,
+  buildRows,
+  fetchAllActiveTasks,
+  type RunRow,
+} from '@/routes/runs-rows';
 
 const ACTIVITY_POLL_MS = 3_000;
 const ACTIVITY_LARGE_ACTIVE_POLL_MS = 5_000;
@@ -471,31 +476,13 @@ export function ActivityPage() {
   const [recentExpanded, setRecentExpanded] = useState(false);
   const [confirmStop, setConfirmStop] = useState<ConfirmStop>(null);
   const continuationScopeKey = `${settings.endpoint}:${scope}`;
-  const [continuation, setContinuation] = useState<{
+  const [continuationBatches, setContinuationBatches] = useState<{
     scopeKey: string;
-    baseCursor: string | null;
-    tasks: TaskSnapshot[];
-    cursor: string | null;
-    exhausted: boolean;
-    loading: boolean;
-    error: boolean;
+    batches: number;
   }>({
     scopeKey: continuationScopeKey,
-    baseCursor: null,
-    tasks: [],
-    cursor: null,
-    exhausted: false,
-    loading: false,
-    error: false,
+    batches: 0,
   });
-  const continuationAbortRef = useRef<AbortController | null>(null);
-
-  useEffect(() => {
-    return () => {
-      continuationAbortRef.current?.abort();
-      continuationAbortRef.current = null;
-    };
-  }, [continuationScopeKey]);
 
   const activityQuery = useQuery({
     queryKey: queryKeys.key('activity-snapshot', settings.endpoint, scope),
@@ -519,23 +506,61 @@ export function ActivityPage() {
   });
 
   const baseActiveCursor = activeTasksQuery.data?.cursor ?? null;
-  const continuationMatchesBase =
-    continuation.scopeKey === continuationScopeKey &&
-    baseActiveCursor !== null &&
-    continuation.baseCursor === baseActiveCursor;
-  const extraActiveTasks = continuationMatchesBase ? continuation.tasks : EMPTY_TASKS;
+  const activeBatches =
+    continuationBatches.scopeKey === continuationScopeKey ? continuationBatches.batches : 0;
+
+  // Key continuation by `activeTasksQuery.dataUpdatedAt` in addition to `baseActiveCursor`
+  // so every subsequent active-task poll re-validates continued pages even when pages 1-25
+  // still end at the same cursor (preventing resolved waiting tasks from sticking).
+  const activeTasksContinuationQuery = useQuery({
+    queryKey: queryKeys.key(
+      'tasks',
+      settings.endpoint,
+      scope,
+      'activity-active-continuation',
+      baseActiveCursor ?? '',
+      String(activeTasksQuery.dataUpdatedAt),
+      String(activeBatches),
+    ),
+    queryFn: ({ signal }) =>
+      fetchAllActiveTasks(repository, signal, {
+        cursor: baseActiveCursor ?? undefined,
+        maxPages: activeBatches * MAX_ACTIVE_TASK_PAGES,
+      }),
+    enabled: Boolean(baseActiveCursor) && activeBatches > 0,
+    retry: false,
+    staleTime: Infinity,
+    gcTime: ACTIVITY_LARGE_ACTIVE_POLL_MS,
+    placeholderData: (previousData, previousQuery) => {
+      const prevKey = previousQuery?.queryKey;
+      if (
+        Array.isArray(prevKey) &&
+        prevKey[0] === 'tasks' &&
+        prevKey[1] === settings.endpoint &&
+        prevKey[2] === scope &&
+        prevKey[3] === 'activity-active-continuation'
+      ) {
+        return previousData;
+      }
+      return undefined;
+    },
+  });
+
+  const continuationData =
+    activeBatches > 0 && baseActiveCursor && !activeTasksContinuationQuery.isError
+      ? activeTasksContinuationQuery.data
+      : undefined;
+  const extraActiveTasks = continuationData?.tasks ?? EMPTY_TASKS;
   const continuationLoading =
-    continuation.scopeKey === continuationScopeKey && continuation.loading;
+    activeBatches > 0 && Boolean(baseActiveCursor) && activeTasksContinuationQuery.isFetching;
   const continuationError =
-    continuation.scopeKey === continuationScopeKey && continuation.error;
+    activeBatches > 0 && Boolean(baseActiveCursor) && activeTasksContinuationQuery.isError;
   const remainingActiveCursor =
     baseActiveCursor === null
       ? null
-      : !continuationMatchesBase
+      : activeBatches === 0 || continuationError || !continuationData
         ? baseActiveCursor
-        : continuation.exhausted
-          ? null
-          : (continuation.cursor ?? baseActiveCursor);
+        : continuationData.cursor;
   const hasMoreActiveTasks = Boolean(remainingActiveCursor);
   const activeTasksTotal = activeTasksQuery.data?.total ?? null;
   const loadedActiveTaskCount = useMemo(() => {
@@ -545,52 +570,16 @@ export function ActivityPage() {
     return handles.size;
   }, [activeTasksQuery.data?.tasks, extraActiveTasks]);
 
-  const handleLoadMoreActiveTasks = async () => {
+  const handleLoadMoreActiveTasks = () => {
     if (!remainingActiveCursor || !baseActiveCursor || continuationLoading) return;
-    continuationAbortRef.current?.abort();
-    const controller = new AbortController();
-    continuationAbortRef.current = controller;
-    const startCursor = remainingActiveCursor;
-    const snapshotBaseCursor = baseActiveCursor;
-    setContinuation((prev) => ({
-      ...prev,
-      scopeKey: continuationScopeKey,
-      baseCursor: snapshotBaseCursor,
-      loading: true,
-      error: false,
-    }));
-    try {
-      const nextPage = await fetchAllActiveTasks(repository, controller.signal, {
-        cursor: startCursor,
-      });
-      if (controller.signal.aborted) return;
-      setContinuation((prev) => {
-        const sameBase =
-          prev.scopeKey === continuationScopeKey && prev.baseCursor === snapshotBaseCursor;
-        const existing = sameBase ? prev.tasks : [];
-        const byHandle = new Map(existing.map((task) => [task.handle, task]));
-        for (const task of nextPage.tasks) {
-          const current = byHandle.get(task.handle);
-          byHandle.set(task.handle, current ? pickFresherTask(current, task) : task);
-        }
-        return {
-          scopeKey: continuationScopeKey,
-          baseCursor: snapshotBaseCursor,
-          tasks: [...byHandle.values()],
-          cursor: nextPage.cursor,
-          exhausted: nextPage.cursor === null,
-          loading: false,
-          error: false,
-        };
-      });
-    } catch {
-      if (controller.signal.aborted) return;
-      setContinuation((prev) => ({
-        ...prev,
-        loading: false,
-        error: true,
-      }));
+    if (continuationError) {
+      void activeTasksContinuationQuery.refetch();
+      return;
     }
+    setContinuationBatches({
+      scopeKey: continuationScopeKey,
+      batches: activeBatches + 1,
+    });
   };
 
   const sessionsQuery = useQuery({
@@ -806,16 +795,9 @@ export function ActivityPage() {
   const hasDetail = Boolean(selectedRun || selectedJob);
 
   const refreshAll = () => {
-    continuationAbortRef.current?.abort();
-    continuationAbortRef.current = null;
-    setContinuation({
+    setContinuationBatches({
       scopeKey: continuationScopeKey,
-      baseCursor: null,
-      tasks: [],
-      cursor: null,
-      exhausted: false,
-      loading: false,
-      error: false,
+      batches: 0,
     });
     void queryClient.invalidateQueries({ queryKey: ['activity-snapshot'] });
     void queryClient.invalidateQueries({ queryKey: ['tasks'] });
@@ -932,7 +914,7 @@ export function ActivityPage() {
                     <Button
                       className="shrink-0 cursor-pointer gap-1.5"
                       disabled={continuationLoading}
-                      onClick={() => void handleLoadMoreActiveTasks()}
+                      onClick={handleLoadMoreActiveTasks}
                       size="xs"
                       type="button"
                       variant="outline"
