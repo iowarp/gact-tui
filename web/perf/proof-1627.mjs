@@ -333,7 +333,14 @@ async function runPass(browser, locale, width) {
     // The Switch to button; the row's Rename icon button also ends in the name.
     const switchB = page.locator('button[aria-label$="agent-b"]:not([data-slot="icon-button"])').first();
     await switchB.waitFor();
+    await page
+      .waitForFunction((selector) => document.querySelector(selector)?.disabled === false, 'button[aria-label$="agent-b"]:not([data-slot="icon-button"])', { timeout: 20_000 })
+      .catch(() => undefined);
+    const switchState = await switchB.evaluate((button) => ({ disabled: button.disabled, hint: button.getAttribute('data-hint') }));
+    check(`${tag} agent B can be switched to`, !switchState.disabled, JSON.stringify(switchState));
     await switchB.dispatchEvent('click');
+    // Once agent B is current it leaves the Switch to list.
+    await switchB.waitFor({ state: 'detached', timeout: 20_000 });
     await page.locator('a[href^="/settings/plugins"]').filter({ visible: true }).first().click();
     await row('Agent B copy.').waitFor({ timeout: 20_000 });
     check(`${tag} agent B list has no agent A rows`, (await page.getByText('Alpha source copy.').count()) === 0 && (await page.getByText('Beta source copy.').count()) === 0);
