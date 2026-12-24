@@ -154,6 +154,13 @@ test('an empty private marketplace and its last removed item offer no ZIP (el)',
   // Ask and confirm at phone width; hold the delete so its busy state is visible.
   await page.setViewportSize({ width: 390, height: 844 });
   await settle(page);
+  // The unrelated protected-execution toast would cover the row at phone width.
+  for (let index = 0; index < 5; index += 1) {
+    const close = page.locator('[data-sonner-toast] [data-close-button]').first();
+    if (!(await close.isVisible().catch(() => false))) break;
+    await close.click();
+    await page.waitForTimeout(400);
+  }
   await deleteButton.focus();
   await page.keyboard.press('Enter');
   const question = label(locale, 'Delete {name}?', name);
@@ -162,16 +169,28 @@ test('an empty private marketplace and its last removed item offer no ZIP (el)',
   await expect(confirm.getByRole('alert')).toHaveText(question);
   const action = confirm.getByRole('button', { name: label(locale, 'Delete'), exact: true });
   await expect(action).toBeVisible();
+  await confirm.evaluate((node) => node.scrollIntoView({ block: 'center' }));
   await settle(page);
   await shot(page, 'el-1b-delete-confirm-390');
-  observe('el.delete_confirm', {
+  const deleteConfirm = {
     question,
     action: await action.textContent(),
     keep: await confirm.getByRole('button').first().textContent(),
     question_clipped: await confirm
       .getByRole('alert')
       .evaluate((node) => node.scrollWidth > node.clientWidth),
-  });
+    question_lines: await confirm
+      .getByRole('alert')
+      .evaluate((node) =>
+        Math.round(
+          node.getBoundingClientRect().height / parseFloat(getComputedStyle(node).lineHeight),
+        ),
+      ),
+    row_overflows: await confirm.evaluate((node) => node.scrollWidth > node.clientWidth + 1),
+  };
+  observe('el.delete_confirm', deleteConfirm);
+  expect(deleteConfirm.question_clipped, 'the whole question is visible').toBe(false);
+  expect(deleteConfirm.row_overflows).toBe(false);
   let releaseDelete!: () => void;
   const deleteHeld = new Promise<void>((resolve) => (releaseDelete = resolve));
   const isDelete = (url: URL) => url.pathname.startsWith('/v1/agents/user/');

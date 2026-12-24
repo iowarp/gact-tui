@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import {
+  agentUrl,
   composerInput,
   conversationLog,
   newConversation,
@@ -93,4 +94,69 @@ test('text typed at startup is kept and the first send works (en)', async ({ pag
   };
   writeFileSync(join(OUT, 'observations.json'), JSON.stringify(observations, null, 2));
   expect(observations.first_message_has_a2ui_capabilities).toBe(true);
+});
+
+// Run 51633269906 lost the early text once, when this spec ran in a worker restarted
+// after a failure (a freshly launched browser). Repeat the cold case in new browsers.
+test('text typed at startup is kept in a freshly launched browser (en, 3 cold starts)', async ({
+  browser,
+  request,
+}) => {
+  test.setTimeout(300_000);
+  const runs: unknown[] = [];
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    const fresh = await browser.browserType().launch();
+    try {
+      const context = await fresh.newContext({ baseURL: test.info().project.use.baseURL });
+      await context.addInitScript((endpoint) => {
+        localStorage.setItem('clio.recent-connections', JSON.stringify([endpoint]));
+      }, agentUrl);
+      const page = await context.newPage();
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      const conversation = await newConversation(request, `Cold startup ${attempt}`);
+      const started = Date.now();
+      await page.goto(`${conversation.url}?locale=en`, { waitUntil: 'commit' });
+      const input = composerInput(page);
+      await expect(input).toBeEditable({ timeout: 45_000 });
+      const editableMs = Date.now() - started;
+      await input.evaluate((node) => {
+        (node as unknown as { __probe: boolean }).__probe = true;
+      });
+      await input.click();
+      await page.keyboard.type('COLD_PROBE early text', { delay: 15 });
+      const typedMs = Date.now() - started;
+      const samples: unknown[] = [];
+      for (let index = 0; index < 16; index += 1) {
+        samples.push(
+          await page.evaluate((at) => {
+            const field = document.querySelector<HTMLElement>(
+              '[role="combobox"][aria-label^="Ask "]',
+            );
+            return {
+              at,
+              text: field?.innerText ?? null,
+              same_node: Boolean(field && (field as unknown as { __probe?: boolean }).__probe),
+              active:
+                document.activeElement?.getAttribute('aria-label') ??
+                document.activeElement?.tagName,
+            };
+          }, Date.now() - started),
+        );
+        await page.waitForTimeout(250);
+      }
+      await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => undefined);
+      await page.waitForTimeout(3_000);
+      const final = await input.innerText();
+      runs.push({ attempt, editableMs, typedMs, final, errors, samples });
+      if (attempt === 1) await page.screenshot({ path: join(OUT, 'en-3-cold-typed-1280.png') });
+    } finally {
+      await fresh.close();
+    }
+  }
+  writeFileSync(join(OUT, 'cold-diagnostics.json'), JSON.stringify(runs, null, 2));
+  for (const run of runs as { final: string; errors: string[] }[]) {
+    expect(run.final).toBe('COLD_PROBE early text');
+    expect(run.errors).toEqual([]);
+  }
 });
