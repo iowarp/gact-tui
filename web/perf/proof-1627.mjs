@@ -247,7 +247,7 @@ async function runPass(browser, locale, width) {
   const page = await context.newPage();
   lastPage = page;
   const shot = (name) => page.screenshot({ path: join(outDir, `${tag}--${name}.png`) });
-  const row = (text) => page.locator('[data-slot="list-row"]').filter({ hasText: text }).filter({ visible: true }).first();
+  const row = (text) => page.locator('[data-slot="item-row"]').filter({ hasText: text }).filter({ visible: true }).first();
   const toastWith = (text) => page.locator('[data-sonner-toast]').filter({ hasText: text });
   const inspected = (agent, ref) =>
     requests.filter((r) => r.pass === tag && r.agent === agent && r.path === '/v1/plugins/inspect' && r.ref === ref).length;
