@@ -11,6 +11,7 @@ const outIndex = process.argv.indexOf('--out');
 const outDir = resolve(webRoot, outIndex > 0 ? process.argv[outIndex + 1] : 'test-results/proof-1627');
 mkdirSync(outDir, { recursive: true });
 
+const pageLog = [];
 const AGENT_B = 'https://agent-b.example.org';
 const checks = [];
 const check = (name, ok, detail = '') => {
@@ -137,7 +138,7 @@ try {
   if (lastPage && !lastPage.isClosed()) {
     await lastPage.screenshot({ path: join(outDir, 'failure.png'), fullPage: true }).catch(() => undefined);
     const text = await lastPage.locator('body').innerText().catch(() => '');
-    writeFileSync(join(outDir, 'failure.txt'), `${lastPage.url()}\n\n${text}`);
+    writeFileSync(join(outDir, 'failure.txt'), `${lastPage.url()}\n\n${text}\n\n--- page log ---\n${pageLog.slice(-200).join('\n')}`);
   }
   throw error;
 } finally {
@@ -246,6 +247,14 @@ async function runPass(browser, locale, width) {
 
   const page = await context.newPage();
   lastPage = page;
+  page.on('console', (message) => {
+    if (message.type() === 'error' || message.type() === 'warning') pageLog.push(`${message.type()}: ${message.text()}`);
+  });
+  page.on('pageerror', (error) => pageLog.push(`pageerror: ${error.message}`));
+  page.on('requestfailed', (request) => pageLog.push(`failed ${request.method()} ${request.url()}: ${request.failure()?.errorText}`));
+  page.on('response', (response) => {
+    if (response.status() >= 400 || response.url().startsWith(AGENT_B)) pageLog.push(`${response.status()} ${response.request().method()} ${response.url()}`);
+  });
   const shot = (name) => page.screenshot({ path: join(outDir, `${tag}--${name}.png`) });
   const row = (text) => page.locator('[data-slot="item-row"]').filter({ hasText: text }).filter({ visible: true }).first();
   const toastWith = (text) => page.locator('[data-sonner-toast]').filter({ hasText: text });
