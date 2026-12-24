@@ -55447,3 +55447,19 @@ msgstr "ズーム可能な画像{name}"
 #: src/components/clio/cad-measure-tool.tsx
 msgid "ΔX {x}  ΔY {y}  ΔZ {z}"
 msgstr "ΔX {x}  ΔY {y}  ΔZ {z}"
+
+#: src/routes/activity-page.tsx
+msgid "Could not load more active tasks. Try again."
+msgstr "アクティブなタスクをさらに読み込めませんでした。もう一度お試しください。"
+
+#: src/routes/activity-page.tsx
+msgid "More active work remains, so Needs you counts may be incomplete."
+msgstr "アクティブな作業がまだ残っているため、「対応が必要」の件数は不完全な場合があります。"
+
+#: src/routes/activity-page.tsx
+msgid "Showing {loaded} of {total} active tasks."
+msgstr "アクティブなタスク {total} 件中 {loaded} 件を表示しています。"
+
+#: src/routes/activity-page.tsx
+msgid "Showing the first {loaded} active tasks."
+msgstr "先頭 {loaded} 件のアクティブなタスクを表示しています。"

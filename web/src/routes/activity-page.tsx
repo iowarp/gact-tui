@@ -5,7 +5,7 @@ import type {
   ScheduledTurn,
   TaskSnapshot,
 } from '@clio/core/v3';
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ActivityIcon,
@@ -18,7 +18,7 @@ import {
   MessageSquareTextIcon,
   SquareIcon,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertDialog,
@@ -97,17 +97,17 @@ function pickFresherTask(a: TaskSnapshot, b: TaskSnapshot): TaskSnapshot {
   return a;
 }
 
+const EMPTY_TASKS: readonly TaskSnapshot[] = [];
+
 function mergeActivityTasks(
-  activeTasks: readonly TaskSnapshot[] | undefined,
-  recentTasks: readonly TaskSnapshot[] | undefined,
+  ...lists: ReadonlyArray<readonly TaskSnapshot[] | undefined>
 ): TaskSnapshot[] {
   const byHandle = new Map<string, TaskSnapshot>();
-  for (const task of activeTasks ?? []) {
-    byHandle.set(task.handle, task);
-  }
-  for (const task of recentTasks ?? []) {
-    const existing = byHandle.get(task.handle);
-    byHandle.set(task.handle, existing ? pickFresherTask(existing, task) : task);
+  for (const list of lists) {
+    for (const task of list ?? []) {
+      const existing = byHandle.get(task.handle);
+      byHandle.set(task.handle, existing ? pickFresherTask(existing, task) : task);
+    }
   }
   return [...byHandle.values()];
 }
@@ -470,6 +470,32 @@ export function ActivityPage() {
   const [selected, setSelected] = useState<SelectedDetail>(null);
   const [recentExpanded, setRecentExpanded] = useState(false);
   const [confirmStop, setConfirmStop] = useState<ConfirmStop>(null);
+  const continuationScopeKey = `${settings.endpoint}:${scope}`;
+  const [continuation, setContinuation] = useState<{
+    scopeKey: string;
+    baseCursor: string | null;
+    tasks: TaskSnapshot[];
+    cursor: string | null;
+    exhausted: boolean;
+    loading: boolean;
+    error: boolean;
+  }>({
+    scopeKey: continuationScopeKey,
+    baseCursor: null,
+    tasks: [],
+    cursor: null,
+    exhausted: false,
+    loading: false,
+    error: false,
+  });
+  const continuationAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      continuationAbortRef.current?.abort();
+      continuationAbortRef.current = null;
+    };
+  }, [continuationScopeKey]);
 
   const activityQuery = useQuery({
     queryKey: queryKeys.key('activity-snapshot', settings.endpoint, scope),
@@ -492,6 +518,81 @@ export function ActivityPage() {
         : ACTIVITY_POLL_MS,
   });
 
+  const baseActiveCursor = activeTasksQuery.data?.cursor ?? null;
+  const continuationMatchesBase =
+    continuation.scopeKey === continuationScopeKey &&
+    baseActiveCursor !== null &&
+    continuation.baseCursor === baseActiveCursor;
+  const extraActiveTasks = continuationMatchesBase ? continuation.tasks : EMPTY_TASKS;
+  const continuationLoading =
+    continuation.scopeKey === continuationScopeKey && continuation.loading;
+  const continuationError =
+    continuation.scopeKey === continuationScopeKey && continuation.error;
+  const remainingActiveCursor =
+    baseActiveCursor === null
+      ? null
+      : !continuationMatchesBase
+        ? baseActiveCursor
+        : continuation.exhausted
+          ? null
+          : (continuation.cursor ?? baseActiveCursor);
+  const hasMoreActiveTasks = Boolean(remainingActiveCursor);
+  const activeTasksTotal = activeTasksQuery.data?.total ?? null;
+  const loadedActiveTaskCount = useMemo(() => {
+    const handles = new Set<string>();
+    for (const task of activeTasksQuery.data?.tasks ?? []) handles.add(task.handle);
+    for (const task of extraActiveTasks) handles.add(task.handle);
+    return handles.size;
+  }, [activeTasksQuery.data?.tasks, extraActiveTasks]);
+
+  const handleLoadMoreActiveTasks = async () => {
+    if (!remainingActiveCursor || !baseActiveCursor || continuationLoading) return;
+    continuationAbortRef.current?.abort();
+    const controller = new AbortController();
+    continuationAbortRef.current = controller;
+    const startCursor = remainingActiveCursor;
+    const snapshotBaseCursor = baseActiveCursor;
+    setContinuation((prev) => ({
+      ...prev,
+      scopeKey: continuationScopeKey,
+      baseCursor: snapshotBaseCursor,
+      loading: true,
+      error: false,
+    }));
+    try {
+      const nextPage = await fetchAllActiveTasks(repository, controller.signal, {
+        cursor: startCursor,
+      });
+      if (controller.signal.aborted) return;
+      setContinuation((prev) => {
+        const sameBase =
+          prev.scopeKey === continuationScopeKey && prev.baseCursor === snapshotBaseCursor;
+        const existing = sameBase ? prev.tasks : [];
+        const byHandle = new Map(existing.map((task) => [task.handle, task]));
+        for (const task of nextPage.tasks) {
+          const current = byHandle.get(task.handle);
+          byHandle.set(task.handle, current ? pickFresherTask(current, task) : task);
+        }
+        return {
+          scopeKey: continuationScopeKey,
+          baseCursor: snapshotBaseCursor,
+          tasks: [...byHandle.values()],
+          cursor: nextPage.cursor,
+          exhausted: nextPage.cursor === null,
+          loading: false,
+          error: false,
+        };
+      });
+    } catch {
+      if (controller.signal.aborted) return;
+      setContinuation((prev) => ({
+        ...prev,
+        loading: false,
+        error: true,
+      }));
+    }
+  };
+
   const sessionsQuery = useQuery({
     queryKey: queryKeys.key('session-pages', settings.endpoint, scope, 'activity-sessions'),
     queryFn: async ({ signal }) => (await repository.sessionPage({ limit: 200 }, signal)).sessions,
@@ -499,8 +600,8 @@ export function ActivityPage() {
   });
 
   const mergedTasks = useMemo(
-    () => mergeActivityTasks(activeTasksQuery.data?.tasks, tasksQuery.data?.tasks),
-    [activeTasksQuery.data?.tasks, tasksQuery.data?.tasks],
+    () => mergeActivityTasks(activeTasksQuery.data?.tasks, extraActiveTasks, tasksQuery.data?.tasks),
+    [activeTasksQuery.data?.tasks, extraActiveTasks, tasksQuery.data?.tasks],
   );
 
   const missingSessionIds = useMemo(() => {
@@ -705,6 +806,17 @@ export function ActivityPage() {
   const hasDetail = Boolean(selectedRun || selectedJob);
 
   const refreshAll = () => {
+    continuationAbortRef.current?.abort();
+    continuationAbortRef.current = null;
+    setContinuation({
+      scopeKey: continuationScopeKey,
+      baseCursor: null,
+      tasks: [],
+      cursor: null,
+      exhausted: false,
+      loading: false,
+      error: false,
+    });
     void queryClient.invalidateQueries({ queryKey: ['activity-snapshot'] });
     void queryClient.invalidateQueries({ queryKey: ['tasks'] });
     void queryClient.invalidateQueries({ queryKey: ['session-pages'] });
@@ -759,15 +871,15 @@ export function ActivityPage() {
         <h1 className="flex min-w-0 items-center gap-2 text-ui font-semibold whitespace-nowrap text-foreground">
           <ActivityIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
           <span className="min-w-0 truncate">{t`Activity`}</span>
-          {waitingCount > 0 ? (
+          {waitingCount > 0 || hasMoreActiveTasks ? (
             <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-caption font-medium text-warning tabular-nums">
               <span>{t`Needs you`}</span>
-              <span>{waitingCount}</span>
+              <span>{hasMoreActiveTasks ? `${waitingCount}+` : waitingCount}</span>
             </span>
           ) : null}
           {runningCount > 0 ? (
             <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-caption font-medium text-accent-foreground tabular-nums">
-              {runningCount}
+              {hasMoreActiveTasks ? `${runningCount}+` : runningCount}
             </span>
           ) : null}
         </h1>
@@ -800,6 +912,43 @@ export function ActivityPage() {
               <StateView kind="loading" size="viewer" title={t`Loading activity`} />
             ) : (
               <>
+                {hasMoreActiveTasks ? (
+                  <div
+                    className="flex flex-col items-start gap-3 rounded-md border border-warning/30 bg-warning/5 px-3.5 py-2.5 text-ui sm:flex-row sm:items-center sm:justify-between"
+                    role="status"
+                  >
+                    <div className="flex min-w-0 flex-col gap-0.5 sm:flex-1">
+                      <span className="font-medium text-foreground">
+                        {activeTasksTotal !== null && activeTasksTotal > loadedActiveTaskCount
+                          ? t`Showing ${ph({ loaded: loadedActiveTaskCount })} of ${ph({ total: activeTasksTotal })} active tasks.`
+                          : t`Showing the first ${ph({ loaded: loadedActiveTaskCount })} active tasks.`}
+                      </span>
+                      <span className="text-caption text-muted-foreground">
+                        {continuationError
+                          ? t`Could not load more active tasks. Try again.`
+                          : t`More active work remains, so Needs you counts may be incomplete.`}
+                      </span>
+                    </div>
+                    <Button
+                      className="shrink-0 cursor-pointer gap-1.5"
+                      disabled={continuationLoading}
+                      onClick={() => void handleLoadMoreActiveTasks()}
+                      size="xs"
+                      type="button"
+                      variant="outline"
+                    >
+                      {continuationLoading ? (
+                        <>
+                          <Loader2Icon aria-hidden="true" className="size-3.5 animate-spin" />
+                          <span>{t`Loading more...`}</span>
+                        </>
+                      ) : (
+                        <span>{t`Load more tasks`}</span>
+                      )}
+                    </Button>
+                  </div>
+                ) : null}
+
                 {waitingCount > 0 ? (
                   <section aria-label={t`Needs you`} className="flex flex-col gap-2">
                     <div className="flex items-center gap-2">
@@ -807,7 +956,7 @@ export function ActivityPage() {
                         {t`Needs you`}
                       </h2>
                       <span className="rounded-full bg-warning/15 px-2 py-0.5 text-caption font-medium text-warning tabular-nums">
-                        {waitingCount}
+                        {hasMoreActiveTasks ? `${waitingCount}+` : waitingCount}
                       </span>
                     </div>
                     <div className="flex flex-col gap-1">

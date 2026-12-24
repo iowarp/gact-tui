@@ -55429,3 +55429,19 @@ msgstr ""
 #: src/components/clio/cad-measure-tool.tsx
 msgid "ΔX {x}  ΔY {y}  ΔZ {z}"
 msgstr ""
+
+#: src/routes/activity-page.tsx
+msgid "Could not load more active tasks. Try again."
+msgstr ""
+
+#: src/routes/activity-page.tsx
+msgid "More active work remains, so Needs you counts may be incomplete."
+msgstr ""
+
+#: src/routes/activity-page.tsx
+msgid "Showing {loaded} of {total} active tasks."
+msgstr ""
+
+#: src/routes/activity-page.tsx
+msgid "Showing the first {loaded} active tasks."
+msgstr ""

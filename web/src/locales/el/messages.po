@@ -55447,3 +55447,19 @@ msgstr "Εικόνα με δυνατότητα μεγέθυνσης {name}"
 #: src/components/clio/cad-measure-tool.tsx
 msgid "ΔX {x}  ΔY {y}  ΔZ {z}"
 msgstr "ΔX {x}  ΔY {y}  ΔZ {z}"
+
+#: src/routes/activity-page.tsx
+msgid "Could not load more active tasks. Try again."
+msgstr "Δεν ήταν δυνατή η φόρτωση περισσότερων ενεργών εργασιών. Δοκιμάστε ξανά."
+
+#: src/routes/activity-page.tsx
+msgid "More active work remains, so Needs you counts may be incomplete."
+msgstr "Απομένουν περισσότερες ενεργές εργασίες, επομένως το πλήθος «Σας χρειάζεται» ενδέχεται να είναι ελλιπές."
+
+#: src/routes/activity-page.tsx
+msgid "Showing {loaded} of {total} active tasks."
+msgstr "Εμφανίζονται {loaded} από {total} ενεργές εργασίες."
+
+#: src/routes/activity-page.tsx
+msgid "Showing the first {loaded} active tasks."
+msgstr "Εμφανίζονται οι πρώτες {loaded} ενεργές εργασίες."

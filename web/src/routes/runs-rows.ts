@@ -159,21 +159,30 @@ const MAX_RAW_PAGES_PER_STEP = 10;
 /** Safety cap on active-task pages followed by Activity so waiting work stays bounded. */
 const MAX_ACTIVE_TASK_PAGES = 25;
 
+export interface FetchActiveTasksOptions {
+  cursor?: string;
+  maxPages?: number;
+}
+
 /**
- * Walk every page of `active_only=true` tasks so older waiting work (such as a
- * Subagent waiting for input behind >200 newer active tasks) still surfaces.
- * When active tasks fit in a single page (<=200), this performs one request.
+ * Walk a bounded batch of `active_only=true` task pages so older waiting work
+ * (such as a Subagent waiting for input behind >200 newer active tasks) still
+ * surfaces. When active tasks fit in a single page (<=200), this performs one
+ * request. If more pages remain after the page cap, `cursor` is returned so the
+ * caller can show an explicit incomplete state and continue on demand.
  */
 export async function fetchAllActiveTasks(
   repository: Pick<ClioRepository, 'queryTasks'>,
   signal?: AbortSignal,
+  options: FetchActiveTasksOptions = {},
 ): Promise<TaskPage> {
   const seen = new Set<string>();
   const tasks: TaskSnapshot[] = [];
-  let cursor: string | undefined;
+  const maxPages = options.maxPages ?? MAX_ACTIVE_TASK_PAGES;
+  let cursor: string | undefined = options.cursor;
   let total: number | null = null;
   let revision = 0;
-  for (let i = 0; i < MAX_ACTIVE_TASK_PAGES; i += 1) {
+  for (let i = 0; i < maxPages; i += 1) {
     const page = await repository.queryTasks(
       { cursor, activeOnly: true, order: 'newest', limit: TASK_RAW_PAGE_LIMIT },
       signal,
@@ -189,7 +198,7 @@ export async function fetchAllActiveTasks(
     }
     const next = page.cursor ?? undefined;
     if (!next || next === cursor || page.tasks.length === 0) {
-      cursor = next && next !== cursor ? next : undefined;
+      cursor = undefined;
       break;
     }
     cursor = next;
