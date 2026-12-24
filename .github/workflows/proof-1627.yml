@@ -1,0 +1,35 @@
+name: proof-1627
+
+# Temporary hosted proof for the Web part of iowarp/clio-agent#1627; lives only
+# on its proof branch.
+on:
+  push:
+    branches: [jaimecernuda-1627-web-proof]
+  workflow_dispatch:
+
+jobs:
+  proof:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '9.15.9'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm --dir web exec playwright install --with-deps chromium
+      - name: Drive the synthetic sources
+        run: node perf/proof-1627.mjs --out test-results/proof-1627
+        working-directory: web
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: proof-1627
+          path: web/test-results/proof-1627
+          retention-days: 14
