@@ -124,7 +124,10 @@ export function useActiveModelOptions({
   }, [modelOptions, activeProvider]);
   // Background fetches are added by useModelCatalogStatus in the picker's owner.
   const settledCatalogStatus =
-    providerCatalog.refreshPending || (providerCatalog.isPending && !providerCatalog.data)
+    providerCatalog.refreshPending ||
+    (providerCatalog.isPending && !providerCatalog.data) ||
+    (modelConfiguration.isPending && !modelConfiguration.data) ||
+    (capabilities.isPending && !capabilities.data)
       ? 'loading'
       : providerCatalog.isError && !providerCatalog.data
         ? 'error'
