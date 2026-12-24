@@ -27,6 +27,16 @@ export function permissionOperationLabel(
   name: string,
   input: Record<string, unknown> = {},
 ): string | undefined {
+  // clio-agent's permission_relay normalizes all supported ACP edit locations/rawInput
+  // into canonical input.path alongside input.kind === "edit".
+  if (
+    name === 'external_edit' &&
+    typeof input.kind === 'string' &&
+    input.kind.trim().toLowerCase() === 'edit' &&
+    typeof input.path === 'string' &&
+    input.path.trim().length > 0
+  )
+    return t`Edit file`;
   if (name === 'web_fetch' && input.to_file === true) return t`Save web source`;
   if (name === 'browser_host' && typeof input.host === 'string' && input.host.trim())
     return t`Let the browser load ${ph({ host: input.host.trim() })}`;
@@ -119,7 +129,19 @@ export function permissionTitle(
   // The agent's curated title for an operation named here ("Write file") is the same
   // action in English only; the translated name reads in the person's language.
   const curated = toolName ? permissionOperationLabel(toolName, fields) : undefined;
-  if (curated) return curated;
+  if (curated) {
+    // External ACP relays carry a peer's own title when it supplied one; only replace
+    // CLIO's generic fallback titles ("Use a tool", "Edit", "Edit file", "Permission required", empty).
+    if (
+      toolName === 'external_edit' &&
+      title &&
+      !generic &&
+      !/^(?:use a tool|edit|edit file)$/iu.test(title)
+    ) {
+      return interaction.title;
+    }
+    return curated;
+  }
   // A tool's description ("List, read, write, delete and stage files on a site") is not
   // what this call does, and the agent's stock "Permission required" says nothing: the
   // operation is named from the tool and its arguments instead. If neither supplies a
