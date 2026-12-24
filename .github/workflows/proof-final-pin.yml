@@ -1,7 +1,8 @@
 name: proof-final-pin
 
 # Temporary hosted proof of the combined Web pin with the startup change and the local ZIP fix
-# (export/folder, MCP status, marketplace trust, local ZIP, startup input) against agent 171eacf
+# (export/folder, MCP status, marketplace trust, local ZIP, agent delete, inline provider reason,
+# startup input) against agent 171eacf
 # on Windows. The control branch runs the local ZIP case on the product without its fix.
 # Lives only on proof branches.
 on:
@@ -44,7 +45,9 @@ jobs:
           # Keep the tiny synthetic files referenced, not copied into CAS, so
           # changing or deleting them is a real historical omission.
           CLIO_ARTIFACT_CAS_MAX_FILE_BYTES: '4'
-          PROOF_SPECS: ${{ github.ref_name == 'jaimecernuda-web-startup-pin-control' && 'e2e/proof-local-zip.spec.ts' || 'e2e/proof-1921.spec.ts e2e/proof-635.spec.ts e2e/proof-local-zip.spec.ts e2e/proof-marketplace.spec.ts e2e/proof-startup.spec.ts' }}
+          # The synthetic 429 provider fails each turn at once, as in win_1529_proof.
+          CLIO_LM_TRANSIENT_RETRIES: '0'
+          PROOF_SPECS: ${{ github.ref_name == 'jaimecernuda-web-startup-pin-control' && 'e2e/proof-local-zip.spec.ts' || 'e2e/proof-1921.spec.ts e2e/proof-635.spec.ts e2e/proof-local-zip.spec.ts e2e/proof-marketplace.spec.ts e2e/proof-provider-error.spec.ts e2e/proof-startup.spec.ts' }}
         shell: bash
         run: pnpm --dir web exec playwright test $PROOF_SPECS --workers 1
       - if: always()
