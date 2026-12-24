@@ -17177,6 +17177,7 @@ msgstr "Εργασία που ανατέθηκε"
 msgid "Delegation"
 msgstr "Ανάθεση"
 
+#: src/components/clio/agent-library-row.tsx
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/composer-queue-row.tsx
 #: src/components/clio/memory-document-dialog.tsx
@@ -17198,6 +17199,10 @@ msgstr "Διαγραφή {label}"
 #: src/components/clio/agent-library-row.tsx
 msgid "Delete {name}"
 msgstr "Διαγραφή {name}"
+
+#: src/components/clio/agent-library-row.tsx
+msgid "Delete {name}?"
+msgstr "Διαγραφή {name};"
 
 #: src/components/clio/model-inventory-row.tsx
 msgid "Delete {repository} files?"
@@ -17300,6 +17305,7 @@ msgstr "Διαγραφή αρχείων..."
 msgid "Deleting retained data…"
 msgstr "Διαγραφή διατηρημένων δεδομένων…"
 
+#: src/components/clio/agent-library-row.tsx
 #: src/components/clio/resource-dialogs.tsx
 msgid "Deleting…"
 msgstr "Διαγραφή…"

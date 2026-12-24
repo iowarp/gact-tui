@@ -142,11 +142,11 @@ export function AgentRow({
       confirm={
         confirming && onDelete ? (
           <RowConfirm
-            action="Delete"
-            busyAction="Deleting…"
+            action={t`Delete`}
+            busyAction={t`Deleting…`}
             onConfirm={onDelete}
             onKeep={() => setAsking(false)}
-            question={`Delete ${name}?`}
+            question={t`Delete ${name}?`}
           />
         ) : undefined
       }

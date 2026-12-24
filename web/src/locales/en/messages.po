@@ -17176,6 +17176,7 @@ msgstr "Delegated work"
 msgid "Delegation"
 msgstr "Delegation"
 
+#: src/components/clio/agent-library-row.tsx
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/composer-queue-row.tsx
 #: src/components/clio/memory-document-dialog.tsx
@@ -17197,6 +17198,10 @@ msgstr "Delete {label}"
 #: src/components/clio/agent-library-row.tsx
 msgid "Delete {name}"
 msgstr "Delete {name}"
+
+#: src/components/clio/agent-library-row.tsx
+msgid "Delete {name}?"
+msgstr "Delete {name}?"
 
 #: src/components/clio/model-inventory-row.tsx
 msgid "Delete {repository} files?"
@@ -17299,6 +17304,7 @@ msgstr "Deleting files..."
 msgid "Deleting retained data…"
 msgstr "Deleting retained data…"
 
+#: src/components/clio/agent-library-row.tsx
 #: src/components/clio/resource-dialogs.tsx
 msgid "Deleting…"
 msgstr "Deleting…"
