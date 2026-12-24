@@ -7,6 +7,7 @@ import {
 } from '@/hooks/use-auth-subject';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
+import { invalidatePluginDependents } from '@/lib/plugin-dependent-reads';
 import { queryKeys } from '@/lib/query-keys';
 import { STREAM_RECONNECT_BASE_MS } from '@/lib/runtime-limits';
 import {
@@ -38,7 +39,7 @@ function createGlobalStreamState(scope: string): GlobalStreamState {
 
 /**
  * Single app-wide `/v1/events` SSE subscriber for auth lifecycle, catalog updates,
- * delegation changes, and memory notifications.
+ * delegation changes, plugin updates, and memory notifications.
  * Works on every route (Settings, Home, Model Picker, Workspace) while holding only
  * one global HTTP/1.1 SSE connection per tab, persisting its cursor across hidden-tab
  * pauses and cancelled navigations.
@@ -48,6 +49,7 @@ export function AuthLiveStreamSubscriber() {
   const queryClient = useQueryClient();
   const { credentialsReady, settings } = useConnectionSettings();
   const scope = connectionScope(settings);
+  const token = settings.token;
   const [visible, setVisible] = useState(() =>
     typeof document === 'undefined' ? true : document.visibilityState === 'visible',
   );
@@ -130,6 +132,10 @@ export function AuthLiveStreamSubscriber() {
               void queryClient.invalidateQueries({
                 queryKey: queryKeys.providerCatalog(settings.endpoint),
               });
+              void invalidatePluginDependents(queryClient, { endpoint: settings.endpoint, token });
+            } else if (frame.eventName === 'plugins.updated') {
+              // Another client or the service changed installed plugins or marketplaces.
+              void invalidatePluginDependents(queryClient, { endpoint: settings.endpoint, token });
             }
             reconnectDelay = STREAM_RECONNECT_BASE_MS;
             dispatchMemoryChangeFrame(frame, {
@@ -218,7 +224,7 @@ export function AuthLiveStreamSubscriber() {
 
     void run();
     return () => controller.abort();
-  }, [credentialsReady, queryClient, repository, scope, settings.endpoint, visible]);
+  }, [credentialsReady, queryClient, repository, scope, settings.endpoint, token, visible]);
 
   return null;
 }
