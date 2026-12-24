@@ -254,6 +254,82 @@ test.describe.serial('first Send across the agent startup window', () => {
     stopAgent(failing);
   });
 
+  test('a failed agent build is reported, the draft is kept, nothing is resent', async ({
+    page,
+    request,
+  }) => {
+    test.setTimeout(600_000);
+    await scriptModel(request, [], REPLY);
+    const root = mkdtempSync(join(process.env['RUNNER_TEMP'] ?? OUT, 'ready-failed-'));
+    failing = startAgent('agent-failed', 18891, 19470, root, { fail: true });
+    await waitForTaskRuntime(failing);
+    await expect
+      .poll(async () => healthSummary(await health(failing!)).agent_row !== null, {
+        timeout: 240_000,
+      })
+      .toBe(true);
+    const folder = join(root, 'workspace');
+    mkdirSync(folder, { recursive: true });
+    const workspace = await api<{ id: string }>(failing, 'POST', '/v1/workspaces', {
+      name: 'Failed build',
+      root_path: folder,
+      metadata: {},
+    });
+    const session = await api<{ id: string }>(failing, 'POST', '/v1/sessions', {
+      workspace_id: workspace.id,
+      title: 'Failed build',
+      approval_mode: 'ask',
+    });
+    const path = `/workspaces/${encodeURIComponent(workspace.id)}/sessions/${encodeURIComponent(session.id)}`;
+
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 800 });
+      const started = Date.now();
+      const posts = recordPosts(page, failing, started);
+      const failed: Record<string, unknown> = { posts };
+      evidence[`failed_${width}`] = failed;
+      await openOn(page, failing, path);
+      const input = composerInput(page);
+      await expect(input).toBeEditable({ timeout: 120_000 });
+      await page.screenshot({ path: join(OUT, `failed-1-open-${width}.png`) });
+      await input.click();
+      const text = `READY_WINDOW failed build ${width}`;
+      await page.keyboard.type(text, { delay: 10 });
+      const atType = {
+        health: healthSummary(await health(failing)),
+        composer: await composerState(page),
+      };
+      failed['atType'] = atType;
+      await sendButton(page).click({ timeout: 60_000 });
+      await expect.poll(() => posts[0]?.status, { timeout: 120_000 }).toBeDefined();
+      const alert = page.getByRole('alert').filter({ hasText: /\S/ });
+      const shown = await alert
+        .first()
+        .waitFor({ timeout: 15_000 })
+        .then(async () => (await alert.allInnerTexts()).join(' | '))
+        .catch(() => null);
+      // Observe a few seconds more: a blind resend would show up here.
+      await page.waitForTimeout(8_000);
+      await page.screenshot({ path: join(OUT, `failed-2-refused-${width}.png`) });
+      const after = {
+        alert: shown,
+        composer: await composerState(page),
+        transcript_user_copies: await transcriptCount(failing, session.id, text),
+      };
+      failed['after'] = after;
+      expect(posts).toHaveLength(1);
+      expect(posts[0]!.status).toBe(503);
+      expect(posts[0]!.reply).toContain('"failed"');
+      expect(after.composer.text ?? '').toContain(text);
+      expect(after.composer.path).toContain(session.id);
+      await input.click();
+      await page.keyboard.press('ControlOrMeta+A');
+      await page.keyboard.press('Delete');
+    }
+    stopAgent(failing);
+    failing = undefined;
+  });
+
   test('cold start: the first Send while the agent builds is accepted once', async ({
     page,
     request,
@@ -406,79 +482,5 @@ test.describe.serial('first Send across the agent startup window', () => {
     expect(after.transcript_user_copies).toBe(1);
     expect(after.composer.path).toContain(sessionId);
     expect(after.composer.text ?? '').not.toContain('READY_WINDOW');
-  });
-
-  test('a failed agent build is reported, the draft is kept, nothing is resent', async ({
-    page,
-    request,
-  }) => {
-    test.setTimeout(600_000);
-    await scriptModel(request, [], REPLY);
-    const root = mkdtempSync(join(process.env['RUNNER_TEMP'] ?? OUT, 'ready-failed-'));
-    failing = startAgent('agent-failed', 18891, 19470, root, { fail: true });
-    await waitForTaskRuntime(failing);
-    await expect
-      .poll(async () => healthSummary(await health(failing!)).agent_row !== null, {
-        timeout: 240_000,
-      })
-      .toBe(true);
-    const folder = join(root, 'workspace');
-    mkdirSync(folder, { recursive: true });
-    const workspace = await api<{ id: string }>(failing, 'POST', '/v1/workspaces', {
-      name: 'Failed build',
-      root_path: folder,
-      metadata: {},
-    });
-    const session = await api<{ id: string }>(failing, 'POST', '/v1/sessions', {
-      workspace_id: workspace.id,
-      title: 'Failed build',
-      approval_mode: 'ask',
-    });
-    const path = `/workspaces/${encodeURIComponent(workspace.id)}/sessions/${encodeURIComponent(session.id)}`;
-
-    for (const width of [1280, 390]) {
-      await page.setViewportSize({ width, height: width === 390 ? 844 : 800 });
-      const started = Date.now();
-      const posts = recordPosts(page, failing, started);
-      const failed: Record<string, unknown> = { posts };
-      evidence[`failed_${width}`] = failed;
-      await openOn(page, failing, path);
-      const input = composerInput(page);
-      await expect(input).toBeEditable({ timeout: 120_000 });
-      await page.screenshot({ path: join(OUT, `failed-1-open-${width}.png`) });
-      await input.click();
-      const text = `READY_WINDOW failed build ${width}`;
-      await page.keyboard.type(text, { delay: 10 });
-      const atType = {
-        health: healthSummary(await health(failing)),
-        composer: await composerState(page),
-      };
-      failed['atType'] = atType;
-      await sendButton(page).click({ timeout: 60_000 });
-      await expect.poll(() => posts[0]?.status, { timeout: 120_000 }).toBeDefined();
-      const alert = page.getByRole('alert').filter({ hasText: /\S/ });
-      const shown = await alert
-        .first()
-        .waitFor({ timeout: 15_000 })
-        .then(async () => (await alert.allInnerTexts()).join(' | '))
-        .catch(() => null);
-      // Observe a few seconds more: a blind resend would show up here.
-      await page.waitForTimeout(8_000);
-      await page.screenshot({ path: join(OUT, `failed-2-refused-${width}.png`) });
-      const after = {
-        alert: shown,
-        composer: await composerState(page),
-        transcript_user_copies: await transcriptCount(failing, session.id, text),
-      };
-      failed['after'] = after;
-      expect(posts).toHaveLength(1);
-      expect(posts[0]!.status).toBe(503);
-      expect(posts[0]!.reply).toContain('"failed"');
-      expect(after.composer.text ?? '').toContain(text);
-      expect(after.composer.path).toContain(session.id);
-      await input.click();
-      await page.keyboard.press('ControlOrMeta+A');
-      await page.keyboard.press('Delete');
-    }
   });
 });
