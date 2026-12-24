@@ -47175,6 +47175,10 @@ msgstr ""
 msgid "The agent couldn't start, so conversations can't run."
 msgstr ""
 
+#: src/components/clio/composer-failure.ts
+msgid "The agent couldn’t start, so it can’t take messages."
+msgstr ""
+
 #: src/components/clio/settings-connection-runtime.ts
 msgid "The agent did not answer. Check that it is running, then retry."
 msgstr ""
@@ -47193,6 +47197,10 @@ msgstr ""
 
 #: src/lib/health-messages.ts
 msgid "The agent is ready."
+msgstr ""
+
+#: src/components/clio/composer-failure.ts
+msgid "The agent is still starting. Try again in a moment."
 msgstr ""
 
 #: src/components/clio/plan-exit-interaction.tsx

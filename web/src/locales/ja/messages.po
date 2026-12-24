@@ -47193,6 +47193,10 @@ msgstr "エージェントを読み込めませんでした"
 msgid "The agent couldn't start, so conversations can't run."
 msgstr "エージェントを起動できなかったため、会話を実行できません。"
 
+#: src/components/clio/composer-failure.ts
+msgid "The agent couldn’t start, so it can’t take messages."
+msgstr "エージェントを起動できなかったため、メッセージを受け付けられません。"
+
 #: src/components/clio/settings-connection-runtime.ts
 msgid "The agent did not answer. Check that it is running, then retry."
 msgstr "エージェントが応答しませんでした。実行中であることを確認してから、再試行してください。"
@@ -47212,6 +47216,10 @@ msgstr "この会話でエージェントが管理している ToDo はありま
 #: src/lib/health-messages.ts
 msgid "The agent is ready."
 msgstr "エージェントの準備ができています。"
+
+#: src/components/clio/composer-failure.ts
+msgid "The agent is still starting. Try again in a moment."
+msgstr "エージェントはまだ起動中です。しばらくしてからもう一度お試しください。"
 
 #: src/components/clio/plan-exit-interaction.tsx
 msgid "The agent is still writing the plan."

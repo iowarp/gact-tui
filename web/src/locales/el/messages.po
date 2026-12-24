@@ -47193,6 +47193,10 @@ msgstr "Δεν ήταν δυνατή η φόρτωση του πράκτορα"
 msgid "The agent couldn't start, so conversations can't run."
 msgstr "Ο πράκτορας δεν μπόρεσε να ξεκινήσει, οπότε οι συνομιλίες δεν μπορούν να εκτελεστούν."
 
+#: src/components/clio/composer-failure.ts
+msgid "The agent couldn’t start, so it can’t take messages."
+msgstr "Ο πράκτορας δεν μπόρεσε να ξεκινήσει, οπότε δεν μπορεί να δεχτεί μηνύματα."
+
 #: src/components/clio/settings-connection-runtime.ts
 msgid "The agent did not answer. Check that it is running, then retry."
 msgstr "Ο πράκτορας δεν απάντησε. Ελέγξτε ότι εκτελείται και δοκιμάστε ξανά."
@@ -47212,6 +47216,10 @@ msgstr "Ο πράκτορας δεν έχει κρατήσει εκκρεμότ�
 #: src/lib/health-messages.ts
 msgid "The agent is ready."
 msgstr "Ο πράκτορας είναι έτοιμος."
+
+#: src/components/clio/composer-failure.ts
+msgid "The agent is still starting. Try again in a moment."
+msgstr "Ο πράκτορας ξεκινά ακόμη. Δοκιμάστε ξανά σε λίγο."
 
 #: src/components/clio/plan-exit-interaction.tsx
 msgid "The agent is still writing the plan."

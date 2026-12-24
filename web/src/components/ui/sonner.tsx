@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useMediaQuery } from '@/hooks/use-media-query';
 import { useTheme } from '@/providers/appearance-provider';
 import { Toaster as Sonner, toast, type ToasterProps } from 'sonner';
 import { CheckIcon, CircleAlertIcon, Loader2Icon, TriangleAlertIcon } from 'lucide-react';
@@ -9,14 +10,17 @@ import { t } from '@lingui/core/macro';
  * Toasts sit in the bottom-right corner on desktop so they never cover the
  * top page header or the workbench panel header. When a conversation is
  * showing (`composerClearance`), they lift clear of the composer's Send button
- * at narrow and medium widths. Under 600px Sonner widens them using
- * `mobileOffset`. `expand` lays several toasts out one under another instead
- * of the collapsed deck.
+ * at medium widths. On a phone (Sonner's 600px breakpoint, where they span the
+ * width) they drop in from the top instead: the composer sits anywhere from
+ * mid-screen (a new conversation's welcome) to the bottom edge with the
+ * keyboard below it, and a stack of full-width toasts there covered the very
+ * draft a "Message was not sent" toast says is kept. `expand` lays several
+ * toasts out one under another instead of the collapsed deck.
  */
 const TOAST_OFFSET = { bottom: 16, right: 16 } as const;
 const TOAST_COMPOSER_OFFSET = { bottom: 112, right: 16 } as const;
-const TOAST_MOBILE_OFFSET = { bottom: 16, left: 12, right: 12 } as const;
-const TOAST_COMPOSER_MOBILE_OFFSET = { bottom: 112, left: 12, right: 12 } as const;
+const TOAST_PHONE_OFFSET = { top: 12, left: 12, right: 12 } as const;
+const PHONE_QUERY = '(max-width: 600px)';
 const VISIBLE_TOASTS = 3;
 const TOAST_GAP = 10;
 /** The spec's lifetime: gone after five seconds, kept while hovered. */
@@ -59,6 +63,7 @@ const Toaster = ({
   ...props
 }: ToasterProps & { composerClearance?: boolean }) => {
   const { resolvedTheme } = useTheme();
+  const phone = useMediaQuery(PHONE_QUERY);
 
   return (
     <Sonner
@@ -66,9 +71,9 @@ const Toaster = ({
       className="toaster group"
       // The library's default names the region in English ("Notifications alt+T").
       containerAriaLabel={t`Notifications`}
-      position="bottom-right"
+      position={phone ? 'top-center' : 'bottom-right'}
       offset={composerClearance ? TOAST_COMPOSER_OFFSET : TOAST_OFFSET}
-      mobileOffset={composerClearance ? TOAST_COMPOSER_MOBILE_OFFSET : TOAST_MOBILE_OFFSET}
+      mobileOffset={TOAST_PHONE_OFFSET}
       visibleToasts={VISIBLE_TOASTS}
       gap={TOAST_GAP}
       duration={TOAST_DURATION}
@@ -109,13 +114,7 @@ const Toaster = ({
  * expandable Details disclosure so validation or transport strings never leak
  * into primary user copy.
  */
-function ToastDetailsDescription({
-  description,
-  detail,
-}: {
-  description: string;
-  detail: string;
-}) {
+function ToastDetailsDescription({ description, detail }: { description: string; detail: string }) {
   return (
     <div className="flex flex-col gap-1">
       <p>{description}</p>

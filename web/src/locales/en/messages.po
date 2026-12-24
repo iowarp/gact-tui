@@ -47192,6 +47192,10 @@ msgstr "The agent couldn't be loaded"
 msgid "The agent couldn't start, so conversations can't run."
 msgstr "The agent couldn't start, so conversations can't run."
 
+#: src/components/clio/composer-failure.ts
+msgid "The agent couldn’t start, so it can’t take messages."
+msgstr "The agent couldn’t start, so it can’t take messages."
+
 #: src/components/clio/settings-connection-runtime.ts
 msgid "The agent did not answer. Check that it is running, then retry."
 msgstr "The agent did not answer. Check that it is running, then retry."
@@ -47211,6 +47215,10 @@ msgstr "The agent has kept no todos in this conversation."
 #: src/lib/health-messages.ts
 msgid "The agent is ready."
 msgstr "The agent is ready."
+
+#: src/components/clio/composer-failure.ts
+msgid "The agent is still starting. Try again in a moment."
+msgstr "The agent is still starting. Try again in a moment."
 
 #: src/components/clio/plan-exit-interaction.tsx
 msgid "The agent is still writing the plan."

@@ -47193,6 +47193,10 @@ msgstr "No se pudo cargar el agente"
 msgid "The agent couldn't start, so conversations can't run."
 msgstr "El agente no pudo iniciarse, así que las conversaciones no pueden ejecutarse."
 
+#: src/components/clio/composer-failure.ts
+msgid "The agent couldn’t start, so it can’t take messages."
+msgstr "El agente no pudo iniciarse, así que no puede recibir mensajes."
+
 #: src/components/clio/settings-connection-runtime.ts
 msgid "The agent did not answer. Check that it is running, then retry."
 msgstr "El agente no respondió. Comprueba que esté en ejecución y vuelve a intentarlo."
@@ -47212,6 +47216,10 @@ msgstr "El agente no ha llevado pendientes en esta conversación."
 #: src/lib/health-messages.ts
 msgid "The agent is ready."
 msgstr "El agente está listo."
+
+#: src/components/clio/composer-failure.ts
+msgid "The agent is still starting. Try again in a moment."
+msgstr "El agente todavía se está iniciando. Inténtalo de nuevo en un momento."
 
 #: src/components/clio/plan-exit-interaction.tsx
 msgid "The agent is still writing the plan."
