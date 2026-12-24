@@ -161,7 +161,7 @@ for (const locale of ['en', 'el'] as const) {
     await expect
       .poll(async () => (await marketplace(request, name)).agents_pending_trust)
       .toBe(true);
-    const waiting = label(locale, 'Agent update waits for trust');
+    const waiting = label(locale, 'Agents wait for trust');
     await expect(pane).toContainText(waiting);
     await expect(pane.locator('[data-slot="trust-banner"]')).toHaveCount(1);
     await expect(
@@ -177,7 +177,24 @@ for (const locale of ['en', 'el'] as const) {
     await pane.getByRole('button', { name: label(locale, 'Close details') }).click();
     await expect(pane).toHaveCount(0);
     await expect(row).toContainText(waiting);
+    const unclipped = async () =>
+      row
+        .getByText(waiting)
+        .first()
+        .evaluate((element) => {
+          const box = element as HTMLElement;
+          return { scroll: box.scrollWidth, client: box.clientWidth };
+        });
+    const wide = await unclipped();
+    expect(wide.scroll, 'the status is shown in full at 1280').toBeLessThanOrEqual(wide.client);
     await shot(page, `${locale}-5-row-waits-1280`);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(row.getByText(waiting).first()).toBeVisible();
+    const narrow = await unclipped();
+    observe(`${locale}.status.width`, { wide, narrow });
+    expect(narrow.scroll, 'the status is shown in full at 390').toBeLessThanOrEqual(narrow.client);
+    await shot(page, `${locale}-5-row-waits-390`);
+    await page.setViewportSize({ width: 1280, height: 800 });
     await row
       .getByRole('button', { name: label(locale, 'Trust the update from {name}', name) })
       .click();

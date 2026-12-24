@@ -1,15 +1,15 @@
 name: proof-final-pin
 
 # Temporary hosted proof of the combined Web pin (export/folder + MCP status + marketplace trust)
-# against candidate agent c8c0da6 on Windows. Lives only on its proof branch.
+# against candidate agent a110833 on Windows. Lives only on its proof branch.
 on:
   push:
-    branches: [jaimecernuda-web-final-pin-proof]
+    branches: [jaimecernuda-web-final-pin-proof-2]
   workflow_dispatch:
 
 jobs:
   proof:
-    name: proof (windows, agent c8c0da6)
+    name: proof (windows, agent a110833)
     runs-on: windows-latest
     timeout-minutes: 75
     steps:
@@ -20,7 +20,7 @@ jobs:
       - id: agent
         uses: ./.github/actions/clio-agent-stack
         with:
-          ref: c8c0da6a17e9f681a57ddb6b81a023e7d970470a
+          ref: a1108330371b0f5ae40636ff3a92e5547ec10228
       - uses: pnpm/action-setup@v4
         with:
           version: '9.15.9'
