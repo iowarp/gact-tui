@@ -94,7 +94,6 @@ export function downloadPreparedExport(
   frame.setAttribute('aria-hidden', 'true');
   frame.tabIndex = -1;
   frame.dataset['slot'] = 'prepared-export-download';
-  frame.title = prepared.filename;
   const remove = () => frame.remove();
   const timer = window.setTimeout(remove, PREPARED_DOWNLOAD_WATCH_MS);
   frame.addEventListener('load', () => {

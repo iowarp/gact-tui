@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { hintProps } from '@/lib/hover-hint';
 import {
   omissionKind,
   reasonLabel,
@@ -31,12 +32,12 @@ function OmissionHashes({ omission }: { omission: ArchiveOmission }) {
   return (
     <span className="flex flex-wrap gap-x-3 font-mono text-xs text-muted-foreground">
       {omission.expected_sha256 ? (
-        <span title={omission.expected_sha256}>
+        <span {...hintProps(omission.expected_sha256)}>
           {t`Recorded ${ph({ hash: shortHash(omission.expected_sha256) })}`}
         </span>
       ) : null}
       {omission.actual_sha256 ? (
-        <span title={omission.actual_sha256}>
+        <span {...hintProps(omission.actual_sha256)}>
           {t`Now ${ph({ hash: shortHash(omission.actual_sha256) })}`}
         </span>
       ) : null}
