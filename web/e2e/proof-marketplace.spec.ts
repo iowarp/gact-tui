@@ -112,6 +112,21 @@ for (const locale of ['en', 'el'] as const) {
     observe(`${locale}.installed`, await marketplace(request, name));
     expect((await marketplace(request, name)).trusted).toBe(false);
 
+    // Let layout and the dialog's transitions settle after a resize before a shot or measurement.
+    const resize = async (width: number, height: number) => {
+      await page.setViewportSize({ width, height });
+      await page.evaluate(() =>
+        Promise.all(
+          document.getAnimations().map((animation) => animation.finished.catch(() => undefined)),
+        ),
+      );
+      await expect
+        .poll(async () => {
+          const box = await page.getByRole('dialog').first().boundingBox();
+          return box !== null && box.x >= 0 && box.x + box.width <= width + 1;
+        })
+        .toBe(true);
+    };
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`/settings/plugins?locale=${locale}`);
     await page.locator('[data-segment-value="marketplaces"]').first().click();
@@ -169,9 +184,9 @@ for (const locale of ['en', 'el'] as const) {
     ).toBeVisible();
     observe(`${locale}.waiting.pane`, await pane.innerText());
     await shot(page, `${locale}-4-agent-update-waits-1280`);
-    await page.setViewportSize({ width: 390, height: 844 });
+    await resize(390, 844);
     await shot(page, `${locale}-4-agent-update-waits-390`);
-    await page.setViewportSize({ width: 1280, height: 800 });
+    await resize(1280, 800);
 
     // Back in the full list the row says the same and offers the same Trust.
     await pane.getByRole('button', { name: label(locale, 'Close details') }).click();
@@ -205,13 +220,13 @@ for (const locale of ['en', 'el'] as const) {
     expect(wide.scroll, 'the status is shown in full at 1280').toBeLessThanOrEqual(wide.client);
     expect(wide.uncovered, 'nothing covers the status at 1280').toBe(true);
     await shot(page, `${locale}-5-row-waits-1280`);
-    await page.setViewportSize({ width: 390, height: 844 });
+    await resize(390, 844);
     const narrow = await unclipped();
     observe(`${locale}.status.width`, { wide, narrow });
     expect(narrow.scroll, 'the status is shown in full at 390').toBeLessThanOrEqual(narrow.client);
     expect(narrow.uncovered, 'nothing covers the status at 390').toBe(true);
     await shot(page, `${locale}-5-row-waits-390`);
-    await page.setViewportSize({ width: 1280, height: 800 });
+    await resize(1280, 800);
     await row
       .getByRole('button', { name: label(locale, 'Trust the update from {name}', name) })
       .click();
