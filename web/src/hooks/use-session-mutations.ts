@@ -323,8 +323,42 @@ export function useSessionMutations({
   // What every delivery needs first: the route, a retry-stable identity and the
   // message parts, with any attachments uploaded.
   const prepareSend = async (value: SessionSendInput) => {
-    const provider = value.provider ?? activeProvider;
-    const model = value.model ?? activeModel;
+    let provider = value.provider ?? activeProvider;
+    let model = value.model ?? activeModel;
+    if (!provider || !model) {
+      // A send clicked right after an out-of-band defaults/LM change can beat
+      // the SSE invalidation refetch. Re-read authoritative defaults once before
+      // refusing so valid server defaults work immediately while genuinely
+      // unconfigured setups still refuse cleanly.
+      const freshDefaults = await queryClient
+        .fetchQuery({
+          queryKey: queryKeys.key('session-defaults', settings.endpoint),
+          queryFn: ({ signal }) => repository.sessionDefaults(signal),
+          staleTime: 0,
+        })
+        .catch(() => undefined);
+      if (freshDefaults?.provider_id && freshDefaults.model_id) {
+        provider = freshDefaults.provider_id;
+        model = freshDefaults.model_id;
+      } else {
+        const freshConfig = await queryClient
+          .fetchQuery({
+            queryKey: queryKeys.languageModelConfiguration(settings.endpoint),
+            queryFn: ({ signal }) => repository.languageModelConfiguration(signal),
+            staleTime: 0,
+          })
+          .catch(() => undefined);
+        if (freshConfig?.provider_id && freshConfig.model) {
+          provider = freshConfig.provider_id;
+          model = freshConfig.model;
+        }
+      }
+      if (provider && model) {
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.providerCatalog(settings.endpoint),
+        });
+      }
+    }
     if (!provider || !model) throw new Error('Choose an available provider and model.');
     const identity = sendIdentities.current.forSend(sendFingerprint(value));
 

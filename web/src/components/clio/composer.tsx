@@ -146,10 +146,11 @@ export function ClioComposer({
 }: ClioComposerProps) {
   const spotterAvailability = useSpotterAvailability(workspaceId);
   const {
+    explicit: explicitModelSelection,
     missing: missingModel,
     selectedOption: resolvedSelectedOption,
     selectModel,
-  } = useComposerModelSelection(modelOptions, provider, model, connecting, picks);
+  } = useComposerModelSelection(modelOptions, provider, model, connecting, picks, !sessionId);
   // While the catalog is still loading for a conversation that already ran on a
   // model, keep displaying that model rather than flashing "Choose a model".
   const selectedOption =
@@ -335,7 +336,7 @@ export function ClioComposer({
     onHeldChange,
     slot: picks?.slot<HeldSendRecord | null>('held-send'),
   });
-  const arrivalNeedsModel = !selectedOption;
+  const arrivalNeedsModel = !input.trim().startsWith('/') && !selectedOption;
   const arrivalSend = useComposerArrivalSend({
     sendOnArrival,
     ready: readyToSubmit,
@@ -586,8 +587,12 @@ export function ClioComposer({
                 // Each typed reference stays where it was typed, as `@path` /
                 // `@label`; attached sources live in the tray, not the sentence.
                 text: withReferenceMentions(text, sourceAttachments.inlineReferences).trim(),
-                provider: selectedOption?.providerId,
-                model: selectedOption?.id,
+                provider:
+                  selectedOption?.providerId ??
+                  (explicitModelSelection ? missingModel?.providerId : undefined),
+                model:
+                  selectedOption?.id ??
+                  (explicitModelSelection ? missingModel?.modelId : undefined),
                 onUploadProgress: (progress) => {
                   uploadingFilenameRef.current = progress.filename;
                   setUploadProgress(progress);

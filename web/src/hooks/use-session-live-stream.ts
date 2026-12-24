@@ -15,7 +15,6 @@ import {
   TRANSCRIPT_PAGE_SIZE,
 } from '@/lib/runtime-limits';
 import { serviceUnreachable } from '@/lib/connection-attempt';
-import { clearCachedSessionModelReferences } from '@/lib/session-model-state';
 import { FrameBatcher } from '@/lib/streaming/frame-batcher';
 import { abortableDelay, nextReconnectDelay } from '@/lib/streaming/reconnect';
 import { frameGapNotice, streamNoticeForFrame } from '@/lib/streaming/stream-notices';
@@ -65,7 +64,6 @@ export function useSessionLiveStream({
   const gapCount = useLiveStore((state) => state.entities.streamGaps ?? 0);
   const streamError = useLiveStore((state) => state.error);
   const applyFrames = useLiveStore((state) => state.applyFrames);
-  const clearSessionModelReferences = useLiveStore((state) => state.clearSessionModelReferences);
   const reconcileSnapshots = useLiveStore((state) => state.reconcileSnapshots);
   const setStreamError = useLiveStore((state) => state.setStreamError);
   const setStreamState = useLiveStore((state) => state.setStreamState);
@@ -298,10 +296,6 @@ export function useSessionLiveStream({
             failingSince = undefined;
             isOffline = false;
             setStreamState('live');
-            if (frame.eventName === 'lm.provider.changed') {
-              clearCachedSessionModelReferences(queryClient, settings.endpoint);
-              clearSessionModelReferences();
-            }
             batcher.push(frame);
             science.push(frame);
             liveSources.push(frame);
@@ -386,7 +380,6 @@ export function useSessionLiveStream({
     };
   }, [
     applyFrames,
-    clearSessionModelReferences,
     documentVisible,
     enabled,
     queryClient,
@@ -510,14 +503,6 @@ function isProcessEvent(eventName: string): boolean {
     'run.',
     'subagent.',
   ].some((prefix) => eventName.startsWith(prefix));
-}
-
-function isModelConfigurationEvent(eventName: string): boolean {
-  return (
-    eventName === 'lm.provider.changed' ||
-    eventName === 'lm.provider.failed' ||
-    eventName === 'provider_catalog.refreshed'
-  );
 }
 
 function isPendingSteerEvent(eventName: string): boolean {
@@ -656,17 +641,9 @@ export function queryInvalidationKeysForEvent({
   if (eventName.startsWith('connector.')) {
     keys.push(...CONNECTOR_DEPENDENT_READS.map((key) => queryKeys.key(key, endpoint)));
   }
-  if (isModelConfigurationEvent(eventName)) {
-    keys.push(
-      queryKeys.capabilities(endpoint),
-      queryKeys.languageModelConfiguration(endpoint),
-      queryKeys.providerModels(endpoint),
-      queryKeys.providerCatalog(endpoint),
-    );
-  }
-  if (eventName === 'lm.provider.changed') {
-    keys.push(queryKeys.key('sessions', endpoint), queryKeys.key('session-defaults', endpoint));
-  }
+  // Global model/defaults/catalog events (`lm.provider.*`, `provider_catalog.*`,
+  // `session_defaults.updated`) are owned by `AuthLiveStreamSubscriber` on
+  // `/v1/events` so mounted sessions do not double-refetch them.
   if (isPendingSteerEvent(eventName)) {
     keys.push(queryKeys.pendingSteers(endpoint, sessionId));
   }

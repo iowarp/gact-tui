@@ -141,21 +141,33 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
     filesViewActive,
   });
   const modelCatalogStatus = useModelCatalogStatus(data.modelCatalogStatus);
+  const modelConfigurationFetching = useQueryFetching(
+    queryKeys.languageModelConfiguration(settings.endpoint),
+  );
   const diffActions = useSessionDiffActions();
   const defaults = useQuery({
     queryKey: queryKeys.key('session-defaults', settings.endpoint),
     queryFn: ({ signal }) => repository.sessionDefaults(signal),
   });
-  const provider =
-    carriedModel?.provider ||
-    defaults.data?.provider_id ||
-    data.activeProvider ||
-    data.capabilities.data?.active_model?.provider_id;
-  const model =
-    carriedModel?.model ||
-    defaults.data?.model_id ||
-    data.activeModel ||
-    data.capabilities.data?.active_model?.model_id;
+  const draftModelCatalogStatus =
+    modelCatalogStatus === 'loading' || defaults.isFetching || modelConfigurationFetching
+      ? 'loading'
+      : modelCatalogStatus;
+  const resolvedDefault = carriedModel
+    ? { provider: carriedModel.provider, model: carriedModel.model }
+    : defaults.data?.provider_id && defaults.data?.model_id
+      ? { provider: defaults.data.provider_id, model: defaults.data.model_id }
+      : data.activeProvider && data.activeModel
+        ? { provider: data.activeProvider, model: data.activeModel }
+        : data.capabilities.data?.active_model?.provider_id &&
+            data.capabilities.data?.active_model?.model_id
+          ? {
+              provider: data.capabilities.data.active_model.provider_id,
+              model: data.capabilities.data.active_model.model_id,
+            }
+          : undefined;
+  const provider = resolvedDefault?.provider;
+  const model = resolvedDefault?.model;
   const [agentChoice, setAgentChoice] = useState<string | undefined>(moved?.agentRef);
   const pickedModel = useRef<{ provider: string; model: string }>(undefined);
   // The first message typed while the desktop's local service was starting.
@@ -424,8 +436,7 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
                   workspaceId={workspaceId}
                   disabled={send.isPending}
                   onSelect={(id) => {
-                    const pick =
-                      pickedModel.current ?? (provider && model ? { provider, model } : {});
+                    const pick = pickedModel.current ?? {};
                     const movedDraft: MovedDraft = {
                       ...pick,
                       agentRef: agentChoice,
@@ -485,7 +496,7 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
               pickedModel.current = { provider: option.providerId, model: option.id };
             }}
             modelOptions={data.modelOptions}
-            modelCatalogStatus={modelCatalogStatus}
+            modelCatalogStatus={draftModelCatalogStatus}
             configuredEffort={data.configuredEffort}
             effort={defaults.data?.effort}
             executionMode={
