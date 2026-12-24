@@ -23,15 +23,19 @@
 //! path (`runtime_pack.rs`) and the new `--stop-managed-runtime` installer
 //! step that the NSIS hooks invoke in place of the old encoded PowerShell.
 
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::Path;
 use std::time::{Duration, Instant};
 
 use crate::clio_core_daemon::is_any_daemon_image;
+use crate::supervisor_shutdown::ProcessEntry;
 
 #[cfg(windows)]
 use std::ffi::OsString;
 #[cfg(windows)]
 use std::os::windows::ffi::OsStringExt;
+#[cfg(windows)]
+use std::os::windows::process::CommandExt;
 #[cfg(windows)]
 use std::process::{Command, Stdio};
 
@@ -45,7 +49,12 @@ use windows_sys::Win32::{
 };
 
 #[cfg(windows)]
-use crate::supervisor_shutdown::{windows_process_snapshot, ProcessEntry, SYNCHRONIZE};
+use crate::supervisor_boot_log::boot_log_line;
+#[cfg(windows)]
+use crate::supervisor_shutdown::{windows_process_snapshot, SYNCHRONIZE};
+
+#[cfg(windows)]
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 /// Executable names (case-insensitive) that belong to a CLIO-managed install,
 /// besides the clio-core daemon ([`is_any_daemon_image`]). Mirrors the process
@@ -166,6 +175,57 @@ pub(crate) fn is_stop_target(
         })
 }
 
+/// Compute the set of PIDs belonging to independent live CLIO clients so a
+/// desktop-quit sweep under a shared installed runtime never terminates
+/// another client (CLI, script, or second Desktop) or its children.
+///
+/// Includes every PID in `live_client_pids`, every descendant beneath them in
+/// `snapshot`, and any direct managed ancestor chain (such as a Python venv
+/// shim, `clio-agent.exe` launcher, or second `clio-desktop.exe`) above them.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub(crate) fn protected_client_pids(
+    snapshot: &[ProcessEntry],
+    live_client_pids: &[u32],
+) -> HashSet<u32> {
+    if live_client_pids.is_empty() {
+        return HashSet::new();
+    }
+    let mut by_parent: HashMap<u32, Vec<u32>> = HashMap::new();
+    let mut by_pid: HashMap<u32, &ProcessEntry> = HashMap::new();
+    for entry in snapshot {
+        by_parent.entry(entry.parent_pid).or_default().push(entry.pid);
+        by_pid.insert(entry.pid, entry);
+    }
+
+    let mut protected: HashSet<u32> = HashSet::new();
+    let mut queue: VecDeque<u32> = VecDeque::new();
+    for &pid in live_client_pids {
+        if protected.insert(pid) {
+            queue.push_back(pid);
+        }
+    }
+    while let Some(pid) = queue.pop_front() {
+        for &child in by_parent.get(&pid).into_iter().flatten() {
+            if protected.insert(child) {
+                queue.push_back(child);
+            }
+        }
+    }
+    for &pid in live_client_pids {
+        let mut current = by_pid.get(&pid).map(|entry| entry.parent_pid);
+        while let Some(parent_pid) = current {
+            let Some(parent_entry) = by_pid.get(&parent_pid) else {
+                break;
+            };
+            if !is_managed_process_name(&parent_entry.name) || !protected.insert(parent_pid) {
+                break;
+            }
+            current = Some(parent_entry.parent_pid);
+        }
+    }
+    protected
+}
+
 /// Find every CLIO-managed process under `root`, ask a managed daemon
 /// to stop cleanly, then terminate and wait out whatever is left.
 ///
@@ -182,7 +242,7 @@ pub(crate) fn stop_processes_under_root(
     root: &Path,
     keep_agent_services: bool,
 ) -> Vec<StoppedProcess> {
-    stop_processes_under_root_with_options(root, keep_agent_services, true)
+    stop_processes_under_root_with_options(root, keep_agent_services, true, &[])
 }
 
 #[cfg(windows)]
@@ -190,6 +250,7 @@ fn stop_processes_under_root_with_options(
     root: &Path,
     keep_agent_services: bool,
     include_daemons: bool,
+    live_client_pids: &[u32],
 ) -> Vec<StoppedProcess> {
     let root_str = root.to_string_lossy().into_owned();
     let spared = if keep_agent_services {
@@ -199,10 +260,12 @@ fn stop_processes_under_root_with_options(
     };
     let own_pid = std::process::id();
     let snapshot = windows_process_snapshot();
+    let protected = protected_client_pids(&snapshot, live_client_pids);
     let matches: Vec<ProcessEntry> = snapshot
         .into_iter()
         .filter(|process| {
-            (include_daemons || !is_any_daemon_image(&process.name))
+            !protected.contains(&process.pid)
+                && (include_daemons || !is_any_daemon_image(&process.name))
                 && is_stop_target(
                     process.pid,
                     &process.name,
@@ -252,20 +315,26 @@ fn stop_processes_under_root_with_options(
 /// Returns how many matched processes did not confirm their exit.
 #[cfg(windows)]
 pub(crate) fn stop_and_log(root: &Path, label: &str, keep_agent_services: bool) -> usize {
-    stop_and_log_with_options(root, label, keep_agent_services, true)
+    stop_and_log_with_options(root, label, keep_agent_services, true, &[])
 }
 
-/// Same as [`stop_and_log`], but skips clio-core daemon images so a desktop
-/// quit never kills a daemon belonging to another home sharing the same
-/// installed runtime binary (`release_idle_clio_core_daemon` already reaps
-/// this home's daemon).
+/// Same as [`stop_and_log`], but skips clio-core daemon images and any
+/// independent registered live clients (plus their process subtrees and
+/// managed ancestors) so a desktop quit never kills another client or daemon
+/// sharing the same installed runtime binary.
 #[cfg(windows)]
-pub(crate) fn stop_and_log_excluding_daemons(
+pub(crate) fn stop_and_log_excluding_daemons_and_clients(
     root: &Path,
     label: &str,
     keep_agent_services: bool,
+    live_client_pids: &[u32],
 ) -> usize {
-    stop_and_log_with_options(root, label, keep_agent_services, false)
+    if !live_client_pids.is_empty() {
+        boot_log_line(&format!(
+            "[{label}] sparing independent registered client pid(s) {live_client_pids:?} during runtime sweep"
+        ));
+    }
+    stop_and_log_with_options(root, label, keep_agent_services, false, live_client_pids)
 }
 
 #[cfg(windows)]
@@ -274,20 +343,28 @@ fn stop_and_log_with_options(
     label: &str,
     keep_agent_services: bool,
     include_daemons: bool,
+    live_client_pids: &[u32],
 ) -> usize {
     let mut survivors = 0;
-    for stopped in
-        stop_processes_under_root_with_options(root, keep_agent_services, include_daemons)
-    {
+    for stopped in stop_processes_under_root_with_options(
+        root,
+        keep_agent_services,
+        include_daemons,
+        live_client_pids,
+    ) {
         if stopped.exited {
-            eprintln!("[{label}] stopped {} (pid {})", stopped.name, stopped.pid);
+            let line = format!("[{label}] stopped {} (pid {})", stopped.name, stopped.pid);
+            eprintln!("{line}");
+            boot_log_line(&line);
         } else {
             survivors += 1;
-            eprintln!(
+            let line = format!(
                 "[{label}] {} (pid {}) did not confirm exit within its wait budget; the \
                  directory-swap retry will handle any lock it still holds",
                 stopped.name, stopped.pid
             );
+            eprintln!("{line}");
+            boot_log_line(&line);
         }
     }
     survivors
@@ -342,6 +419,30 @@ pub(crate) fn windows_try_clean_stop(exe_path: &Path) {
 
 #[cfg(windows)]
 pub(crate) fn windows_try_clean_stop_with_config(exe_path: &Path, config_path: Option<&Path>) {
+    windows_try_clean_stop_inner(exe_path, config_path, None);
+}
+
+/// Spawn `<exe_path> stop` targeting a specific daemon PID and stop waiting on
+/// the stop helper the moment the target daemon itself has confirmed exit —
+/// Windows `clio-run.exe stop` helpers can linger past daemon exit, so waiting
+/// out the helper wastes up to `CLEAN_STOP_TIMEOUT` after the daemon is already
+/// dead.
+#[cfg(windows)]
+pub(crate) fn windows_try_clean_stop_for_daemon(
+    exe_path: &Path,
+    config_path: Option<&Path>,
+    daemon_pid: u32,
+    daemon_created_at: Option<f64>,
+) {
+    windows_try_clean_stop_inner(exe_path, config_path, Some((daemon_pid, daemon_created_at)));
+}
+
+#[cfg(windows)]
+fn windows_try_clean_stop_inner(
+    exe_path: &Path,
+    config_path: Option<&Path>,
+    target_daemon: Option<(u32, Option<f64>)>,
+) {
     let Some(bin_dir) = exe_path.parent() else {
         return;
     };
@@ -351,7 +452,8 @@ pub(crate) fn windows_try_clean_stop_with_config(exe_path: &Path, config_path: O
         .current_dir(bin_dir)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
-        .stderr(Stdio::null());
+        .stderr(Stdio::null())
+        .creation_flags(CREATE_NO_WINDOW);
     if let Some(config) = config_path {
         command.env("CLIO_SERVER_CONF", config);
     }
@@ -362,12 +464,17 @@ pub(crate) fn windows_try_clean_stop_with_config(exe_path: &Path, config_path: O
     loop {
         match child.try_wait() {
             Ok(Some(_)) => return,
-            Ok(None) if Instant::now() >= deadline => {
-                let _ = child.kill();
-                let _ = child.wait();
-                return;
+            Ok(None) => {
+                let daemon_already_gone = target_daemon.is_some_and(|(pid, created_at)| {
+                    !crate::clio_core_registry::pid_is_alive(pid, created_at)
+                });
+                if daemon_already_gone || Instant::now() >= deadline {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    return;
+                }
+                std::thread::sleep(Duration::from_millis(25));
             }
-            Ok(None) => std::thread::sleep(Duration::from_millis(50)),
             Err(_) => return,
         }
     }
@@ -397,4 +504,48 @@ pub(crate) fn windows_terminate_and_wait(pid: u32, timeout: Duration) -> bool {
         CloseHandle(handle);
     }
     result == WAIT_OBJECT_0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn protected_client_pids_spares_independent_client_subtree_and_managed_ancestors() {
+        let snapshot = vec![
+            ProcessEntry {
+                name: "explorer.exe".into(),
+                parent_pid: 1,
+                pid: 10,
+            },
+            ProcessEntry {
+                name: "clio-agent.exe".into(),
+                parent_pid: 10,
+                pid: 100,
+            },
+            ProcessEntry {
+                name: "python.exe".into(),
+                parent_pid: 100,
+                pid: 200,
+            },
+            ProcessEntry {
+                name: "python.exe".into(),
+                parent_pid: 200,
+                pid: 300,
+            },
+            ProcessEntry {
+                name: "soffice.bin".into(),
+                parent_pid: 10,
+                pid: 999,
+            },
+        ];
+
+        let protected = protected_client_pids(&snapshot, &[200]);
+
+        assert!(protected.contains(&200));
+        assert!(protected.contains(&300));
+        assert!(protected.contains(&100));
+        assert!(!protected.contains(&10));
+        assert!(!protected.contains(&999));
+    }
 }

@@ -38,6 +38,7 @@ use windows_sys::Win32::{
 };
 
 use crate::clio_core_daemon::is_bundled_daemon_image;
+use crate::supervisor_boot_log::boot_log_line;
 use crate::supervisor_types::BackendHandle;
 
 /// Grace period between SIGTERM (or graceful kill on Windows) and SIGKILL.
@@ -49,7 +50,7 @@ const GRACEFUL_SHUTDOWN_STALL: Duration = Duration::from_secs(3);
 /// Once the launcher itself has exited on Windows, allow at most this long for
 /// straggler descendants to finish exiting before force-reaping them.
 #[cfg(windows)]
-const POST_LAUNCHER_STRAGGLER_GRACE: Duration = Duration::from_millis(300);
+const POST_LAUNCHER_STRAGGLER_GRACE: Duration = Duration::from_millis(200);
 /// Per-handle wait after `TerminateProcess` so Windows releases every file lock
 /// before quit returns.
 #[cfg(windows)]
@@ -185,6 +186,33 @@ pub(crate) fn kill_candidates(
     targets
 }
 
+struct GracefulShutdownOutcome {
+    accepted: bool,
+    status: Option<u16>,
+    error: Option<String>,
+    elapsed: Duration,
+}
+
+/// Format `(pid, image_name)` pairs in deterministic ascending PID order,
+/// deduplicating by PID so boot logs clearly distinguish launcher, agent,
+/// MCP/child, and console processes.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub(crate) fn format_process_list(mut entries: Vec<(u32, String)>) -> String {
+    entries.sort_unstable_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+    entries.dedup_by_key(|entry| entry.0);
+    entries
+        .into_iter()
+        .map(|(pid, name)| {
+            if name.is_empty() {
+                pid.to_string()
+            } else {
+                format!("{pid}:{name}")
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
 /// Ask an owned GACT server to unwind gracefully before forcing its process
 /// tree down.
 ///
@@ -193,9 +221,15 @@ pub(crate) fn kill_candidates(
 ///
 /// Takes the endpoint pieces directly (not a [`BackendHandle`]) so it is
 /// testable against a local stub listener without constructing one.
-fn request_graceful_shutdown(base_url: &str, bearer_token: &str) -> bool {
+fn request_graceful_shutdown(base_url: &str, bearer_token: &str) -> GracefulShutdownOutcome {
+    let started = Instant::now();
     if base_url.is_empty() || bearer_token.is_empty() {
-        return false;
+        return GracefulShutdownOutcome {
+            accepted: false,
+            status: None,
+            error: Some("missing backend endpoint or token".to_string()),
+            elapsed: started.elapsed(),
+        };
     }
     let endpoint = format!("{}/v1/desktop/shutdown", base_url.trim_end_matches('/'));
     let authorization = format!("Bearer {bearer_token}");
@@ -208,8 +242,27 @@ fn request_graceful_shutdown(base_url: &str, bearer_token: &str) -> bool {
         .set("Authorization", &authorization)
         .call()
     {
-        Ok(response) => matches!(response.status(), 200 | 202),
-        Err(_) => false,
+        Ok(response) => {
+            let status = response.status();
+            GracefulShutdownOutcome {
+                accepted: matches!(status, 200 | 202),
+                status: Some(status),
+                error: None,
+                elapsed: started.elapsed(),
+            }
+        }
+        Err(ureq::Error::Status(code, _)) => GracefulShutdownOutcome {
+            accepted: false,
+            status: Some(code),
+            error: Some(format!("HTTP {code}")),
+            elapsed: started.elapsed(),
+        },
+        Err(error) => GracefulShutdownOutcome {
+            accepted: false,
+            status: None,
+            error: Some(error.to_string()),
+            elapsed: started.elapsed(),
+        },
     }
 }
 
@@ -223,6 +276,9 @@ pub(crate) fn reap_owned_child_tree(mut child: Child, handle: &BackendHandle) {
 }
 
 fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandle>) {
+    let shutdown_started = Instant::now();
+    let launcher_pid = child.id();
+
     // Windows: capture the launcher's own creation time and pin the
     // PRE-DRAIN descendant topology — BEFORE the graceful wait, while
     // everything is still alive — for the whole rest of this call. See the
@@ -240,38 +296,120 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
     // (deeper links are still age-checked), as before.
     #[cfg(windows)]
     let pinned: Vec<PinnedProcess> = windows_owned_tree(
-        child.id(),
+        launcher_pid,
         launcher_created_at.unwrap_or(0),
         PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE,
     );
 
-    let graceful_requested =
-        handle.is_some_and(|h| request_graceful_shutdown(&h.url, &h.bearer_token));
+    let graceful_outcome = handle.map(|h| request_graceful_shutdown(&h.url, &h.bearer_token));
+    let graceful_requested = graceful_outcome.as_ref().is_some_and(|o| o.accepted);
+    match &graceful_outcome {
+        Some(outcome) if outcome.accepted => {
+            boot_log_line(&format!(
+                "supervisor_shutdown: POST /v1/desktop/shutdown accepted \
+                 (launcher_pid={launcher_pid}, status={}, request_ms={})",
+                outcome.status.unwrap_or(0),
+                outcome.elapsed.as_millis()
+            ));
+        }
+        Some(outcome) => {
+            boot_log_line(&format!(
+                "supervisor_shutdown: POST /v1/desktop/shutdown rejected/failed \
+                 (launcher_pid={launcher_pid}, status={:?}, error={}, request_ms={}); \
+                 escalating to process-tree termination",
+                outcome.status,
+                outcome.error.as_deref().unwrap_or("none"),
+                outcome.elapsed.as_millis()
+            ));
+        }
+        None => {}
+    }
+
+    #[cfg(windows)]
+    let mut launcher_already_exited = false;
+    #[cfg(windows)]
+    let mut escalation_path = if graceful_requested {
+        "stalled_force_killed"
+    } else {
+        "unrequested_force_killed"
+    };
 
     if graceful_requested {
         let deadline = Instant::now() + GRACEFUL_SHUTDOWN_STALL;
         #[cfg(windows)]
-        let mut launcher_exited_at: Option<Instant> = None;
+        {
+            // Wait directly on the launcher's process handle instead of
+            // sleeping in 100ms polling steps so clean shutdown completes the
+            // exact millisecond the launcher exits while still enforcing the
+            // strict 3s stall cap.
+            let remaining_ms = deadline
+                .saturating_duration_since(Instant::now())
+                .as_millis()
+                .min(u128::from(u32::MAX - 1)) as u32;
+            if remaining_ms > 0 {
+                unsafe {
+                    WaitForSingleObject(child.as_raw_handle() as HANDLE, remaining_ms);
+                }
+            }
+            let launcher_exited = matches!(child.try_wait(), Ok(Some(_)));
+            let launcher_exit_ms = shutdown_started.elapsed().as_millis();
+            if launcher_exited {
+                launcher_already_exited = true;
+                if windows_everything_gone(&pinned, launcher_pid, launcher_created_at.unwrap_or(0))
+                {
+                    boot_log_line(&format!(
+                        "supervisor_shutdown: completed cleanly \
+                         (path=graceful, launcher_pid={launcher_pid}, \
+                         launcher_exit_ms={launcher_exit_ms}, total_ms={}, forced=0)",
+                        shutdown_started.elapsed().as_millis()
+                    ));
+                    return;
+                }
+                let straggler_deadline = Instant::now() + POST_LAUNCHER_STRAGGLER_GRACE;
+                windows_wait_for_pinned_exit(&pinned, straggler_deadline);
+                if windows_everything_gone(&pinned, launcher_pid, launcher_created_at.unwrap_or(0))
+                {
+                    boot_log_line(&format!(
+                        "supervisor_shutdown: completed cleanly after straggler drain \
+                         (path=graceful, launcher_pid={launcher_pid}, \
+                         launcher_exit_ms={launcher_exit_ms}, total_ms={}, forced=0)",
+                        shutdown_started.elapsed().as_millis()
+                    ));
+                    return;
+                }
+                let surviving = windows_surviving_descendants_summary(
+                    &pinned,
+                    launcher_pid,
+                    launcher_created_at.unwrap_or(0),
+                );
+                let message = format!(
+                    "[supervisor_shutdown] launcher exited cleanly after {launcher_exit_ms}ms \
+                     (launcher_pid={launcher_pid}), but straggler descendants remained after \
+                     {POST_LAUNCHER_STRAGGLER_GRACE:?}: [{surviving}]; force-reaping stragglers"
+                );
+                eprintln!("{message}");
+                boot_log_line(&message);
+                escalation_path = "launcher_exited_stragglers_reaped";
+            } else {
+                let surviving = windows_surviving_descendants_summary(
+                    &pinned,
+                    launcher_pid,
+                    launcher_created_at.unwrap_or(0),
+                );
+                let message = format!(
+                    "[supervisor_shutdown] graceful shutdown stalled after \
+                     {GRACEFUL_SHUTDOWN_STALL:?}; launcher_pid={launcher_pid}; \
+                     launcher exited: false; descendants still running: [{surviving}]"
+                );
+                eprintln!("{message}");
+                boot_log_line(&message);
+                escalation_path = "stalled_force_killed";
+            }
+        }
+        #[cfg(not(windows))]
         loop {
             let launcher_exited = matches!(child.try_wait(), Ok(Some(_)));
             if launcher_exited {
-                // R1: identity-checked via the pinned handles + a fresh
-                // live re-walk rather than trusting the pre-drain snapshot
-                // alone — see `windows_everything_gone`.
-                #[cfg(windows)]
-                {
-                    if windows_everything_gone(
-                        &pinned,
-                        child.id(),
-                        launcher_created_at.unwrap_or(0),
-                    ) {
-                        return;
-                    }
-                    let first_seen = *launcher_exited_at.get_or_insert_with(Instant::now);
-                    if first_seen.elapsed() >= POST_LAUNCHER_STRAGGLER_GRACE {
-                        break;
-                    }
-                }
                 // R2: the old code returned here without ever signaling the
                 // process group, so a graceful shutdown that let the
                 // launcher exit on its own could leak detached stdio MCP
@@ -279,38 +417,23 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
                 // no-op once it's already empty — before returning.
                 #[cfg(unix)]
                 {
-                    terminate_process_group(child.id(), libc::SIGTERM);
+                    terminate_process_group(launcher_pid, libc::SIGTERM);
+                    boot_log_line(&format!(
+                        "supervisor_shutdown: completed cleanly \
+                         (path=graceful, launcher_pid={launcher_pid}, total_ms={}, forced=0)",
+                        shutdown_started.elapsed().as_millis()
+                    ));
                     return;
                 }
                 #[cfg(not(any(windows, unix)))]
                 return;
             }
             if Instant::now() >= deadline {
-                #[cfg(windows)]
-                {
-                    let mut alive: Vec<u32> = pinned
-                        .iter()
-                        .filter(|p| windows_handle_is_alive(p.handle))
-                        .map(|p| p.pid)
-                        .collect();
-                    alive.extend(
-                        windows_owned_tree(
-                            child.id(),
-                            launcher_created_at.unwrap_or(0),
-                            PROCESS_QUERY_LIMITED_INFORMATION,
-                        )
-                        .iter()
-                        .filter(|p| windows_handle_is_alive(p.handle))
-                        .map(|p| p.pid),
-                    );
-                    alive.sort_unstable();
-                    alive.dedup();
-                    eprintln!(
-                        "[supervisor_shutdown] graceful shutdown stalled after {:?}; \
-                         launcher exited: {launcher_exited}; descendants still running: {alive:?}",
-                        GRACEFUL_SHUTDOWN_STALL
-                    );
-                }
+                boot_log_line(&format!(
+                    "[supervisor_shutdown] graceful shutdown stalled after \
+                     {GRACEFUL_SHUTDOWN_STALL:?}; launcher_pid={launcher_pid}; \
+                     launcher exited: false"
+                ));
                 break;
             }
             thread::sleep(Duration::from_millis(100));
@@ -387,6 +510,7 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
         // transient "parent already gone" noise; every target is killed
         // regardless of order, so correctness never depends on it.
         let mut terminated_handles: Vec<HANDLE> = Vec::new();
+        let forced_count = targets.len();
         for pid in targets.into_iter().rev() {
             // Terminate through the ALREADY-HELD handle — either the one
             // pinned at the top of this function or the one opened for the
@@ -406,14 +530,17 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
                 None => windows_terminate(pid),
             }
         }
-        let _ = child.kill();
+        if !launcher_already_exited {
+            let _ = child.kill();
+            terminated_handles.push(child.as_raw_handle() as HANDLE);
+        }
         // Wait for every terminated descendant handle AND the launcher/server
         // `child` itself so Windows actually finishes tearing down every
         // process (including the GACT server registered in
         // `clio-runtime.clients`) and releases all file locks before quit
         // proceeds to `release_idle_clio_core_daemon`.
-        terminated_handles.push(child.as_raw_handle() as HANDLE);
-        let wait_deadline = Instant::now() + Duration::from_millis(u64::from(TERMINATE_HANDLE_WAIT_MS));
+        let wait_started = Instant::now();
+        let wait_deadline = wait_started + Duration::from_millis(u64::from(TERMINATE_HANDLE_WAIT_MS));
         for h in terminated_handles {
             let remaining_ms = wait_deadline
                 .saturating_duration_since(Instant::now())
@@ -427,6 +554,14 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
             }
         }
         let _ = child.try_wait();
+        boot_log_line(&format!(
+            "supervisor_shutdown: escalation complete \
+             (path={escalation_path}, launcher_pid={launcher_pid}, \
+             forced={forced_count}, launcher_killed={}, handle_wait_ms={}, total_ms={})",
+            !launcher_already_exited,
+            wait_started.elapsed().as_millis(),
+            shutdown_started.elapsed().as_millis()
+        ));
         // `pinned` and `live_pinned`'s handles close here as they drop at
         // end of scope.
     }
@@ -528,8 +663,14 @@ pub(crate) fn windows_process_snapshot() -> Vec<ProcessEntry> {
 /// `pinned` pre-drain walk in `reap_child_tree_with_shutdown` for that case.
 #[cfg(windows)]
 fn windows_owned_tree(root: u32, root_created_at: u64, access: u32) -> Vec<PinnedProcess> {
-    owned_descendants_by_age(&windows_process_snapshot(), root, root_created_at, |pid| {
-        windows_pin_process(pid, access).map(|process| {
+    let snapshot = windows_process_snapshot();
+    let names: HashMap<u32, String> = snapshot
+        .iter()
+        .map(|entry| (entry.pid, entry.name.clone()))
+        .collect();
+    owned_descendants_by_age(&snapshot, root, root_created_at, |pid| {
+        let name = names.get(&pid).cloned().unwrap_or_default();
+        windows_pin_process(pid, name, access).map(|process| {
             let created_at = process.created_at;
             (process, created_at)
         })
@@ -543,8 +684,9 @@ fn windows_owned_tree(root: u32, root_created_at: u64, access: u32) -> Vec<Pinne
 /// before.
 #[cfg(windows)]
 pub(crate) fn windows_kill_descendants(pid: u32) {
-    let root_created_at = windows_pin_process(pid, PROCESS_QUERY_LIMITED_INFORMATION)
-        .map_or(0, |root| root.created_at);
+    let root_created_at =
+        windows_pin_process(pid, String::new(), PROCESS_QUERY_LIMITED_INFORMATION)
+            .map_or(0, |root| root.created_at);
     let tree = windows_owned_tree(
         pid,
         root_created_at,
@@ -567,6 +709,7 @@ struct PinnedProcess {
     handle: HANDLE,
     pid: u32,
     created_at: u64,
+    name: String,
 }
 
 #[cfg(windows)]
@@ -589,7 +732,7 @@ impl Drop for PinnedProcess {
 /// the creation time and terminates through this same handle and nothing
 /// else — see the Windows kill block in `reap_child_tree_with_shutdown`.
 #[cfg(windows)]
-fn windows_pin_process(pid: u32, access: u32) -> Option<PinnedProcess> {
+fn windows_pin_process(pid: u32, name: String, access: u32) -> Option<PinnedProcess> {
     let handle = unsafe { OpenProcess(access, 0, pid) };
     if handle.is_null() {
         return None;
@@ -599,6 +742,7 @@ fn windows_pin_process(pid: u32, access: u32) -> Option<PinnedProcess> {
             handle,
             pid,
             created_at,
+            name,
         }),
         None => {
             unsafe {
@@ -607,6 +751,49 @@ fn windows_pin_process(pid: u32, access: u32) -> Option<PinnedProcess> {
             None
         }
     }
+}
+
+#[cfg(windows)]
+fn windows_wait_for_pinned_exit(pinned: &[PinnedProcess], deadline: Instant) {
+    for process in pinned {
+        if !windows_handle_is_alive(process.handle) {
+            continue;
+        }
+        let remaining_ms = deadline
+            .saturating_duration_since(Instant::now())
+            .as_millis()
+            .min(u128::from(u32::MAX - 1)) as u32;
+        if remaining_ms == 0 {
+            break;
+        }
+        unsafe {
+            WaitForSingleObject(process.handle, remaining_ms);
+        }
+    }
+}
+
+#[cfg(windows)]
+fn windows_surviving_descendants_summary(
+    pinned: &[PinnedProcess],
+    launcher_pid: u32,
+    launcher_created_at: u64,
+) -> String {
+    let mut alive: Vec<(u32, String)> = pinned
+        .iter()
+        .filter(|p| windows_handle_is_alive(p.handle))
+        .map(|p| (p.pid, p.name.clone()))
+        .collect();
+    alive.extend(
+        windows_owned_tree(
+            launcher_pid,
+            launcher_created_at,
+            PROCESS_QUERY_LIMITED_INFORMATION,
+        )
+        .into_iter()
+        .filter(|p| windows_handle_is_alive(p.handle))
+        .map(|p| (p.pid, p.name.clone())),
+    );
+    format_process_list(alive)
 }
 
 #[cfg(windows)]
@@ -688,4 +875,24 @@ pub(crate) fn unix_process_group_is_empty(pid: u32) -> bool {
     let pgid = pid as libc::pid_t;
     let result = unsafe { libc::kill(-pgid, 0) };
     result == -1 && std::io::Error::last_os_error().raw_os_error() == Some(libc::ESRCH)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn format_process_list_sorts_dedups_and_labels_images() {
+        let formatted = format_process_list(vec![
+            (8528, "python.exe".into()),
+            (2520, "python.exe".into()),
+            (8528, "python.exe".into()),
+            (3248, "conhost.exe".into()),
+            (4000, String::new()),
+        ]);
+        assert_eq!(
+            formatted,
+            "2520:python.exe, 3248:conhost.exe, 4000, 8528:python.exe"
+        );
+    }
 }

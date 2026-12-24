@@ -197,7 +197,7 @@ fn stop_daemon(state_dir: &Path, daemon: &DaemonPid) -> DaemonOutcome {
 #[cfg(windows)]
 fn windows_stop_daemon(state_dir: &Path, daemon: &DaemonPid) -> DaemonOutcome {
     use crate::installer_runtime_stop::{
-        windows_full_image_path, windows_terminate_and_wait, windows_try_clean_stop_with_config,
+        windows_full_image_path, windows_terminate_and_wait, windows_try_clean_stop_for_daemon,
     };
 
     let pid = daemon.pid;
@@ -213,7 +213,12 @@ fn windows_stop_daemon(state_dir: &Path, daemon: &DaemonPid) -> DaemonOutcome {
     // is the shared host daemon), ask that exact daemon to stop cleanly first.
     if config_path.is_some() || !is_per_home_dir {
         if let Some(exe_path) = windows_full_image_path(pid) {
-            windows_try_clean_stop_with_config(Path::new(&exe_path), config_path.as_deref());
+            windows_try_clean_stop_for_daemon(
+                Path::new(&exe_path),
+                config_path.as_deref(),
+                pid,
+                daemon.created_at,
+            );
             let deadline = std::time::Instant::now() + WINDOWS_CLEAN_STOP_CONFIRM_TIMEOUT;
             while std::time::Instant::now() < deadline {
                 if !clio_core_registry::pid_is_alive(pid, daemon.created_at) {
