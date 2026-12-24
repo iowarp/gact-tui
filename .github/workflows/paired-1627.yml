@@ -1,0 +1,53 @@
+name: paired-1627
+
+# Temporary paired proof for iowarp/clio-agent#1627: this Web build against the
+# corrected real clio-agent. Lives only on its paired-proof branch.
+on:
+  push:
+    branches: [jaimecernuda-1627-web-paired]
+  workflow_dispatch:
+    inputs:
+      agent_ref:
+        description: clio-agent commit SHA
+        required: true
+        default: e203b269dc53a0a81add380d88b6c97fdba2b6a5
+
+env:
+  AGENT_REF: ${{ inputs.agent_ref || 'e203b269dc53a0a81add380d88b6c97fdba2b6a5' }}
+
+jobs:
+  paired:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - id: agent
+        uses: ./.github/actions/clio-agent-stack
+        with:
+          ref: ${{ env.AGENT_REF }}
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '9.15.9'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm --dir web exec playwright install --with-deps chromium
+      - name: Drive the real service with synthetic sources
+        env:
+          CLIO_AGENT_CHECKOUT: ${{ steps.agent.outputs.checkout }}
+          CLIO_AGENT_REF: ${{ env.AGENT_REF }}
+          PAIRED_DIR: ${{ runner.temp }}/paired
+        run: node perf/paired-1627.mjs --out test-results/paired-1627
+        working-directory: web
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paired-1627
+          path: |
+            web/test-results/paired-1627
+            ${{ runner.temp }}/paired/agent.log
+          retention-days: 14
