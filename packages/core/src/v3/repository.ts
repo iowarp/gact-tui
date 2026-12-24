@@ -194,8 +194,20 @@ export class ClioRepository extends PolicyTelemetryRepository {
 
   /** The named sessions (unknown ids are left out). */
   public async sessionsById(ids: readonly string[], signal?: AbortSignal): Promise<Session[]> {
-    if (!ids.length) return [];
-    return this.sessionList(`ids=${ids.map(encodeURIComponent).join(',')}`, signal);
+    const unique = [...new Set(ids.filter(Boolean))];
+    if (!unique.length) return [];
+    const CHUNK_SIZE = 50;
+    if (unique.length <= CHUNK_SIZE) {
+      return this.sessionList(`ids=${unique.map(encodeURIComponent).join(',')}`, signal);
+    }
+    const sessions: Session[] = [];
+    for (let i = 0; i < unique.length; i += CHUNK_SIZE) {
+      const chunk = unique.slice(i, i + CHUNK_SIZE);
+      sessions.push(
+        ...(await this.sessionList(`ids=${chunk.map(encodeURIComponent).join(',')}`, signal)),
+      );
+    }
+    return sessions;
   }
 
   private async sessionList(query: string, signal?: AbortSignal): Promise<Session[]> {

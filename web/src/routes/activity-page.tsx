@@ -6,7 +6,7 @@ import type {
   TaskSnapshot,
 } from '@clio/core/v3';
 import { t } from '@lingui/core/macro';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ActivityIcon,
   CalendarClockIcon,
@@ -58,9 +58,11 @@ import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
 import { returnRouteFromState, workspaceIdFromRoute } from '@/lib/workspace-route-memory';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { buildRows, type RunRow } from '@/routes/runs-rows';
+import { buildRows, fetchAllActiveTasks, type RunRow } from '@/routes/runs-rows';
 
 const ACTIVITY_POLL_MS = 3_000;
+const ACTIVITY_LARGE_ACTIVE_POLL_MS = 5_000;
+const ACTIVITY_SINGLE_PAGE_LIMIT = 200;
 const RUNNING_SET = new Set<string>(RUNNING_STATES);
 const WAITING_SET = new Set<string>(WAITING_USER_STATES);
 
@@ -483,9 +485,11 @@ export function ActivityPage() {
 
   const activeTasksQuery = useQuery({
     queryKey: queryKeys.key('tasks', settings.endpoint, scope, 'activity-active'),
-    queryFn: ({ signal }) =>
-      repository.queryTasks({ activeOnly: true, limit: 200, order: 'newest' }, signal),
-    refetchInterval: ACTIVITY_POLL_MS,
+    queryFn: ({ signal }) => fetchAllActiveTasks(repository, signal),
+    refetchInterval: (query) =>
+      (query.state.data?.tasks.length ?? 0) > ACTIVITY_SINGLE_PAGE_LIMIT
+        ? ACTIVITY_LARGE_ACTIVE_POLL_MS
+        : ACTIVITY_POLL_MS,
   });
 
   const sessionsQuery = useQuery({
@@ -519,6 +523,7 @@ export function ActivityPage() {
     ),
     queryFn: ({ signal }) => repository.sessionsById(missingSessionIds, signal),
     enabled: !sessionsQuery.isPending && missingSessionIds.length > 0,
+    placeholderData: keepPreviousData,
     staleTime: 15_000,
   });
 
