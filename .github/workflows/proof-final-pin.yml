@@ -2,7 +2,8 @@ name: proof-final-pin
 
 # Temporary hosted proof of the combined Web pin with the startup change and the local ZIP fix
 # (export/folder, MCP status, marketplace trust, local ZIP, agent delete, inline provider reason,
-# startup input) against agent 415f3ae
+# startup input) against agent 415f3ae. This run: the first Send across the agent startup window
+# against installed agent 5ccf41b.
 # on Windows. The control branch runs the local ZIP case on the product without its fix.
 # Lives only on proof branches.
 on:
@@ -12,7 +13,7 @@ on:
 
 jobs:
   proof:
-    name: proof (windows, agent 415f3ae, ${{ github.ref_name }})
+    name: proof (windows, agent 5ccf41b, ${{ github.ref_name }})
     runs-on: windows-latest
     timeout-minutes: 75
     steps:
@@ -23,7 +24,7 @@ jobs:
       - id: agent
         uses: ./.github/actions/clio-agent-stack
         with:
-          ref: 415f3ae9b89ba2ef48955f2ce5247a361fc252a1
+          ref: 5ccf41b4014ff7bd6b41c624eda1f1ae8c2dec3d
       - uses: pnpm/action-setup@v4
         with:
           version: '9.15.9'
@@ -47,7 +48,7 @@ jobs:
           CLIO_ARTIFACT_CAS_MAX_FILE_BYTES: '4'
           # The synthetic 429 provider fails each turn at once, as in win_1529_proof.
           CLIO_LM_TRANSIENT_RETRIES: '0'
-          PROOF_SPECS: ${{ github.ref_name == 'jaimecernuda-web-startup-pin-control' && 'e2e/proof-local-zip.spec.ts' || 'e2e/proof-1921.spec.ts e2e/proof-635.spec.ts e2e/proof-local-zip.spec.ts e2e/proof-marketplace.spec.ts e2e/proof-provider-error.spec.ts e2e/proof-startup.spec.ts' }}
+          PROOF_SPECS: ${{ github.ref_name == 'jaimecernuda-web-startup-pin-control' && 'e2e/proof-local-zip.spec.ts' || 'e2e/proof-ready-window.spec.ts' }}
         shell: bash
         run: pnpm --dir web exec playwright test $PROOF_SPECS --workers 1
       - if: always()
@@ -58,5 +59,7 @@ jobs:
             web/test-results/**/*.png
             web/test-results/**/*.json
             web/test-results/**/*.md
+            web/test-results/**/*.log
             ${{ runner.temp }}/real-stack/agent.log
+            ${{ runner.temp }}/ready-*/agent.log
           retention-days: 14
