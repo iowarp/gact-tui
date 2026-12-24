@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { GroundedMessageResponse } from '@/components/clio/grounded-message-response';
 import { Button } from '@/components/ui/button';
+import { archiveOmissions } from './archive-omission-model';
+import { ArchiveOmissionsSection } from './archive-omissions';
 import { RecordedValue, SavedOutputText, type RecordedTool } from './archive-timeline';
 import type {
   ArchivePieceStore,
@@ -166,7 +168,10 @@ function SessionEvidenceCard({
   };
 
   const messageLabel = plural(entry.counts.messages, { one: '# message', other: '# messages' });
-  const toolLabel = plural(entry.counts.tool_records, { one: '# tool call', other: '# tool calls' });
+  const toolLabel = plural(entry.counts.tool_records, {
+    one: '# tool call',
+    other: '# tool calls',
+  });
   const eventLabel = plural(entry.counts.semantic_events, { one: '# event', other: '# events' });
 
   return (
@@ -390,7 +395,8 @@ export function ArchiveEvidence({
           label={t`Show complete raw transcript and traces`}
         />
       )}
-      <ExactRecord value={omissions} label={t`Show unavailable or excluded files`} />
+      <ArchiveOmissionsSection omissions={archiveOmissions(omissions)} />
+      <ExactRecord value={omissions} label={t`Show exact records of what is not in this archive`} />
     </div>
   );
 }

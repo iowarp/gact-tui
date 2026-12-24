@@ -58,6 +58,60 @@ export function downloadUrl(url: string, filename: string): void {
   // or completes (WebKit); clicking an anchor alone may be blocked or fail.
 }
 
+/** How long a hidden download frame waits for an error page before it is removed. */
+const PREPARED_DOWNLOAD_WATCH_MS = 120_000;
+
+/** The service's own `{error: {message}}`, when the error page is readable. */
+function servedErrorMessage(frame: HTMLIFrameElement): string | undefined {
+  try {
+    const text = frame.contentDocument?.body?.textContent?.trim();
+    if (!text) return undefined;
+    const parsed = JSON.parse(text) as { error?: { message?: unknown } | string };
+    const message = typeof parsed.error === 'object' ? parsed.error?.message : parsed.error;
+    return typeof message === 'string' && message ? message : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Hand a download the service prepared (a one-time ticket path) to the
+ * browser's download manager, keeping a service base path (the Desktop/dev
+ * remote proxy). It opens in a hidden frame, not the page: a service on
+ * another origin ignores an anchor's `download` attribute, so a ticket that
+ * expired or was used would otherwise replace the app with its error page. A
+ * file never loads a document into the frame, so a load that leaves the frame
+ * off `about:blank` is the service's error page, reported to `onUnavailable`.
+ * The archive bytes are never read here.
+ */
+export function downloadPreparedExport(
+  endpoint: string,
+  prepared: { download_path: string; filename: string },
+  onUnavailable: (serviceMessage: string | undefined) => void,
+): void {
+  const frame = document.createElement('iframe');
+  frame.hidden = true;
+  frame.setAttribute('aria-hidden', 'true');
+  frame.tabIndex = -1;
+  frame.dataset['slot'] = 'prepared-export-download';
+  frame.title = prepared.filename;
+  const remove = () => frame.remove();
+  const timer = window.setTimeout(remove, PREPARED_DOWNLOAD_WATCH_MS);
+  frame.addEventListener('load', () => {
+    let blank = false;
+    try {
+      blank = frame.contentWindow?.location.href === 'about:blank';
+    } catch {
+      // A cross-origin document is the service's error page.
+    }
+    if (blank) return;
+    window.clearTimeout(timer);
+    onUnavailable(servedErrorMessage(frame));
+    remove();
+  });
+  document.body.append(frame);
+  frame.src = `${endpoint.replace(/\/$/u, '')}${prepared.download_path}`;
+}
 /** `downloadBlob`, for bytes already in hand (a fetched export, a canvas export, ...). */
 export function downloadBytes(
   data: BlobPart | Uint8Array,
