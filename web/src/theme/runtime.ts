@@ -112,6 +112,50 @@ export function readThemeColor(token: ColorToken): string {
   return resolveThemeColor(`var(--${token})`);
 }
 
+/**
+ * Resolve a batch of color tokens in one DOM attachment so reading every theme
+ * token forces a single style pass rather than one per token.
+ */
+export function readThemeColors(tokens: readonly ColorToken[]): Record<string, string> {
+  const activeKey = themeKey();
+  const result: Record<string, string> = {};
+  const missing: Array<{ token: ColorToken; key: string; probe: HTMLSpanElement }> = [];
+  for (const token of tokens) {
+    const expression = `var(--${token})`;
+    const key = `${activeKey}|${expression}`;
+    const cached = cache.get(key);
+    if (cached) {
+      if (!cached.includes('var(')) result[token] = cached;
+      continue;
+    }
+    const probe = document.createElement('span');
+    probe.style.color = expression;
+    missing.push({ token, key, probe });
+  }
+  if (missing.length === 0) return result;
+  const container = document.createElement('span');
+  container.style.display = 'none';
+  for (const item of missing) container.append(item.probe);
+  document.documentElement.append(container);
+  let rootStyle: CSSStyleDeclaration | undefined;
+  try {
+    for (const item of missing) {
+      let computed = getComputedStyle(item.probe).color;
+      if (!computed || computed.includes('var(')) {
+        rootStyle ??= getComputedStyle(document.documentElement);
+        computed = rootStyle.getPropertyValue(`--${item.token}`).trim();
+      }
+      if (!computed || computed.includes('var(')) continue;
+      const value = toSrgb(computed);
+      cache.set(item.key, value);
+      result[item.token] = value;
+    }
+  } finally {
+    container.remove();
+  }
+  return result;
+}
+
 /** The active theme's font stack for a typeface token. */
 export function readThemeFont(token: FontToken): string {
   return getComputedStyle(document.documentElement).getPropertyValue(`--${token}`).trim();

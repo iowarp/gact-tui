@@ -10,6 +10,13 @@ pub(crate) const STARTUP_WINDOW: &str = "main";
 /// The default Dark theme's page background (`#1e1c19` in themes.css).
 const STARTUP_BACKGROUND: Color = Color(0x1e, 0x1c, 0x19, 255);
 
+/// Skip Edge browser-only consumer features when launching the embedded WebView2
+/// host on Windows so startup does not spin up onboarding, translation, cloud
+/// optimization hints, or Cast discovery before the first frame commits.
+#[cfg(target_os = "windows")]
+const WINDOWS_BROWSER_ARGS: &str =
+    "--no-first-run --disable-features=msEdgeOnRamp,Translate,OptimizationHints,MediaRouter";
+
 /// Reveal the window anyway when the page never reports its first frame.
 const REVEAL_FALLBACK: Duration = Duration::from_millis(2_500);
 
@@ -86,10 +93,13 @@ pub(crate) fn prepare<'a, R: Runtime, M: Manager<R>>(
     builder: WebviewWindowBuilder<'a, R, M>,
     version: &str,
 ) -> WebviewWindowBuilder<'a, R, M> {
-    builder
+    let builder = builder
         .visible(false)
         .background_color(STARTUP_BACKGROUND)
-        .initialization_script(desktop_marker_script(version))
+        .initialization_script(desktop_marker_script(version));
+    #[cfg(target_os = "windows")]
+    let builder = builder.additional_browser_args(WINDOWS_BROWSER_ARGS);
+    builder
 }
 
 pub(crate) fn reveal_after_fallback<R: Runtime>(window: WebviewWindow<R>) {

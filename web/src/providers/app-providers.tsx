@@ -7,7 +7,6 @@ import { PendingDelegationGate } from '@/components/clio/auth-delegations-panel'
 import { ShortcutSheetLauncher } from '@/components/clio/primitives/shortcut-sheet';
 import { ProviderInstallMonitor } from '@/components/clio/provider-install-jobs';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { firstMessageMetadata } from '@/lib/a2ui/first-message-metadata';
 import { readRetryDelayMs, retryRead } from '@/lib/connection-attempt';
 import { QUERY_STALE_TIME_MS } from '@/lib/runtime-limits';
 import { useRepository } from '@/hooks/use-repository';
@@ -22,9 +21,10 @@ function A2uiClientMetadataRegistrar() {
   const repository = useRepository();
   const queryClient = useQueryClient();
   useEffect(() => {
-    setA2uiClientMetadataResolver((sessionId) =>
-      firstMessageMetadata(repository, queryClient, sessionId),
-    );
+    setA2uiClientMetadataResolver(async (sessionId) => {
+      const { firstMessageMetadata } = await import('@/lib/a2ui/first-message-metadata');
+      return firstMessageMetadata(repository, queryClient, sessionId);
+    });
     return () => setA2uiClientMetadataResolver(undefined);
   }, [repository, queryClient]);
   return null;

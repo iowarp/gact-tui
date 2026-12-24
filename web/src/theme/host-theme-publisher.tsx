@@ -1,10 +1,12 @@
 import type { HostThemeSnapshot, HostThemeVariant } from '@clio/core/v3';
 import { useEffect } from 'react';
+import { onStartupWindowRevealed } from '@/components/clio/reveal-desktop-window';
 import { useRepository } from '@/hooks/use-repository';
 import { useTheme } from '@/providers/appearance-provider';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { COLOR_TOKENS, FONT_TOKENS, LENGTH_TOKENS, type ThemeId } from './contract';
 import { applyTheme, type ResolvedTheme } from './preference';
-import { readThemeColor, readThemeFont } from './runtime';
+import { readThemeColors, readThemeFont } from './runtime';
 
 const variantCache = new Map<string, HostThemeVariant>();
 
@@ -34,13 +36,7 @@ function pairedVariantTheme(theme: ResolvedTheme): ResolvedTheme {
 function readCurrentDomVariant(): HostThemeVariant {
   const root = document.documentElement;
   const computed = getComputedStyle(root);
-  const tokens: Record<string, string> = {};
-  for (const token of COLOR_TOKENS) {
-    const value = readThemeColor(token);
-    if (value && !value.includes('var(')) {
-      tokens[token] = value;
-    }
-  }
+  const tokens = readThemeColors(COLOR_TOKENS);
   const fonts: Record<string, string> = {};
   for (const token of FONT_TOKENS) {
     const value = readThemeFont(token);
@@ -105,28 +101,42 @@ function resolveSnapshot(active: ResolvedTheme): HostThemeSnapshot | null {
 /** Publishes CLIO's resolved appearance tokens to the host for plugin-served pages. */
 export function HostThemePublisher() {
   const repository = useRepository();
+  const { credentialsReady } = useConnectionSettings();
   const { resolvedTheme } = useTheme();
 
   useEffect(() => {
-    const snapshot = resolveSnapshot(resolvedTheme);
-    if (!snapshot) return;
+    if (!credentialsReady) return;
     const controller = new AbortController();
+    let deferTimer: number | undefined;
     let retryTimer: number | undefined;
-    repository.publishHostTheme(snapshot, controller.signal).catch(() => {
+    const cancelReveal = onStartupWindowRevealed(() => {
       if (controller.signal.aborted) return;
-      retryTimer = window.setTimeout(() => {
-        if (!controller.signal.aborted) {
-          repository.publishHostTheme(snapshot, controller.signal).catch(() => undefined);
-        }
-      }, 2000);
+      // Yield past the reveal commit so resolving the paired theme never blocks first paint.
+      deferTimer = window.setTimeout(() => {
+        if (controller.signal.aborted) return;
+        const snapshot = resolveSnapshot(resolvedTheme);
+        if (!snapshot) return;
+        repository.publishHostTheme(snapshot, controller.signal).catch(() => {
+          if (controller.signal.aborted) return;
+          retryTimer = window.setTimeout(() => {
+            if (!controller.signal.aborted) {
+              repository.publishHostTheme(snapshot, controller.signal).catch(() => undefined);
+            }
+          }, 2000);
+        });
+      }, 0);
     });
     return () => {
+      cancelReveal();
       controller.abort();
+      if (deferTimer !== undefined) {
+        window.clearTimeout(deferTimer);
+      }
       if (retryTimer !== undefined) {
         window.clearTimeout(retryTimer);
       }
     };
-  }, [repository, resolvedTheme]);
+  }, [credentialsReady, repository, resolvedTheme]);
 
   return null;
 }
