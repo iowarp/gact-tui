@@ -242,7 +242,12 @@ export function useMarketplaceManager(options?: { onInstalled?: () => void }): M
     checking: (name) => check.isPending && check.variables === name,
     configuring: (name) => configure.isPending && configure.variables?.name === name,
     reloading,
-    openInstall: () => setInstalling(true),
+    openInstall: () => {
+      // A new install form starts clean: the last attempt's refusal belongs to that attempt.
+      // An install still running keeps its state so its outcome still reaches this form.
+      if (!install.isPending) install.reset();
+      setInstalling(true);
+    },
     requestTrust: (marketplace) => setConfirm({ kind: 'trust', marketplace }),
     requestUninstall: (marketplace) => setConfirm({ kind: 'uninstall', marketplace }),
     update: (name) => update.mutate(name),
