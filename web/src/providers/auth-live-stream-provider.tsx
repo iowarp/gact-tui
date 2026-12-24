@@ -9,18 +9,20 @@ import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { STREAM_RECONNECT_BASE_MS } from '@/lib/runtime-limits';
+import { dispatchMemoryChangeFrame } from '@/lib/streaming/memory-events';
 import { abortableDelay, nextReconnectDelay } from '@/lib/streaming/reconnect';
 import { useConnectionSettings } from '@/providers/connection-provider';
 
 /**
- * Single app-wide `/v1/events` SSE subscriber for auth lifecycle and catalog updates.
- * Works on every route (Settings, Home, Model Picker, Workspace) so sign-in, probe
- * settlement (`checking -> ready`), sign-out, and expiry update live with zero reload.
+ * Single app-wide `/v1/events` SSE subscriber for auth lifecycle, catalog updates,
+ * delegation changes, and memory notifications.
+ * Works on every route (Settings, Home, Model Picker, Workspace) while holding only
+ * one global HTTP/1.1 SSE connection per tab.
  */
 export function AuthLiveStreamSubscriber() {
   const repository = useRepository();
   const queryClient = useQueryClient();
-  const { settings } = useConnectionSettings();
+  const { credentialsReady, settings } = useConnectionSettings();
   const scope = connectionScope(settings);
   const [visible, setVisible] = useState(() =>
     typeof document === 'undefined' ? true : document.visibilityState === 'visible',
@@ -34,7 +36,7 @@ export function AuthLiveStreamSubscriber() {
   }, []);
 
   useEffect(() => {
-    if (!settings.endpoint || !visible) return;
+    if (!credentialsReady || !settings.endpoint || !visible) return;
     const controller = new AbortController();
     let reconnectDelay = STREAM_RECONNECT_BASE_MS;
     let cursor: string | undefined;
@@ -42,13 +44,17 @@ export function AuthLiveStreamSubscriber() {
     const run = async () => {
       while (!controller.signal.aborted) {
         try {
+          const connectedAt = Date.now();
+          let streamLive = false;
           for await (const frame of repository.stream(
             { connection_id: 'auth-global' },
             cursor,
             controller.signal,
           )) {
             if (frame.cursor) cursor = frame.cursor;
+            if (frame.eventName === 'stream.live') streamLive = true;
             reconnectDelay = STREAM_RECONNECT_BASE_MS;
+            dispatchMemoryChangeFrame(frame, { live: streamLive, connectedAt });
             if (frame.eventName === 'auth.status.changed') {
               const payload =
                 frame.data && typeof frame.data === 'object' && 'payload' in frame.data
@@ -116,7 +122,7 @@ export function AuthLiveStreamSubscriber() {
 
     void run();
     return () => controller.abort();
-  }, [queryClient, repository, scope, settings.endpoint, visible]);
+  }, [credentialsReady, queryClient, repository, scope, settings.endpoint, visible]);
 
   return null;
 }

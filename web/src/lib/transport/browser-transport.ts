@@ -13,12 +13,30 @@ import { LOCALE_HEADER, requestLocale } from './request-locale';
 
 const GACT_ACCEPT = PROTOCOL_VERSION;
 const A2UI_ACCEPT = A2UI_VERSION;
+const UNLOAD_RELEASE_GRACE_MS = 2_000;
+
+function waitForUnloadGrace(ms: number, signal?: AbortSignal): Promise<void> {
+  if (signal?.aborted) return Promise.resolve();
+  return new Promise((resolve) => {
+    const finish = () => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    };
+    const onAbort = () => {
+      globalThis.clearTimeout(timer);
+      finish();
+    };
+    const timer = globalThis.setTimeout(finish, ms);
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+}
 
 export interface BrowserTransportOptions {
   endpoint: string;
   token?: string;
   fetcher?: typeof fetch;
   now?: () => string;
+  unloadTarget?: Pick<EventTarget, 'addEventListener' | 'removeEventListener'>;
 }
 
 function endpointUrl(endpoint: string, path: string): string {
@@ -64,12 +82,15 @@ export class BrowserClioTransport implements ClioTransport {
   private readonly token?: string;
   private readonly fetcher: typeof fetch;
   private readonly now: () => string;
+  private readonly unloadTarget?: Pick<EventTarget, 'addEventListener' | 'removeEventListener'>;
 
   public constructor(options: BrowserTransportOptions) {
     this.endpoint = options.endpoint;
     this.token = options.token;
     this.fetcher = options.fetcher ?? globalThis.fetch.bind(globalThis);
     this.now = options.now ?? (() => new Date().toISOString());
+    this.unloadTarget =
+      options.unloadTarget ?? (typeof window !== 'undefined' ? window : undefined);
   }
 
   public async request<T>(request: TransportRequest<T>): Promise<T> {
@@ -135,10 +156,38 @@ export class BrowserClioTransport implements ClioTransport {
     if (cursor) headers.set('Last-Event-ID', cursor);
 
     const url = endpointUrl(this.endpoint, path);
+    const streamController = new AbortController();
+    let releasedForUnload = false;
+    let cancelActiveReader: (() => void) | undefined;
+    const onCallerAbort = () => {
+      streamController.abort();
+      cancelActiveReader?.();
+    };
+    const onPageUnload = () => {
+      releasedForUnload = true;
+      streamController.abort();
+      cancelActiveReader?.();
+    };
+    if (signal?.aborted) {
+      streamController.abort();
+    } else {
+      signal?.addEventListener('abort', onCallerAbort, { once: true });
+    }
+    const unloadTarget = this.unloadTarget;
+    unloadTarget?.addEventListener('beforeunload', onPageUnload);
+    unloadTarget?.addEventListener('pagehide', onPageUnload);
+
     let response: Response;
     try {
-      response = await this.fetcher(url, { headers, signal });
+      response = await this.fetcher(url, { headers, signal: streamController.signal });
     } catch (error) {
+      signal?.removeEventListener('abort', onCallerAbort);
+      unloadTarget?.removeEventListener('beforeunload', onPageUnload);
+      unloadTarget?.removeEventListener('pagehide', onPageUnload);
+      if (releasedForUnload && !signal?.aborted) {
+        await waitForUnloadGrace(UNLOAD_RELEASE_GRACE_MS, signal);
+        return;
+      }
       if (error instanceof Error && error.name === 'AbortError') throw error;
       throw new TransportError(
         `Unable to reach the service at ${this.endpoint}`,
@@ -147,6 +196,9 @@ export class BrowserClioTransport implements ClioTransport {
       );
     }
     if (!response.ok || !response.body) {
+      signal?.removeEventListener('abort', onCallerAbort);
+      unloadTarget?.removeEventListener('beforeunload', onPageUnload);
+      unloadTarget?.removeEventListener('pagehide', onPageUnload);
       throw new TransportError(
         `Live connection failed with ${response.status} ${response.statusText}`,
         response.status,
@@ -165,36 +217,52 @@ export class BrowserClioTransport implements ClioTransport {
         // caller's AbortSignal remains the authoritative shutdown reason.
       });
     };
-    signal?.addEventListener('abort', cancelReader, { once: true });
+    cancelActiveReader = cancelReader;
     try {
       if (signal?.aborted) {
         cancelReader();
         // i18n-ignore: AbortError reason, developer output
         throw new DOMException('The operation was aborted', 'AbortError');
       }
-      for (;;) {
-        const chunk = await reader.read();
-        if (chunk.done) break;
-        buffer += decoder.decode(chunk.value, { stream: true });
-        let boundary = eventBoundary(buffer);
-        while (boundary) {
-          const event = parseEventBlock(buffer.slice(0, boundary.end));
-          buffer = buffer.slice(boundary.next);
-          if (event) {
-            yield {
-              cursor: event.cursor,
-              eventName: event.eventName,
-              data: event.data,
-              receivedAt: this.now(),
-            };
+      if (releasedForUnload) {
+        cancelReader();
+      } else {
+        for (;;) {
+          let chunk: ReadableStreamReadResult<Uint8Array>;
+          try {
+            chunk = await reader.read();
+          } catch (error) {
+            if (releasedForUnload && !signal?.aborted) break;
+            throw error;
           }
-          boundary = eventBoundary(buffer);
+          if (chunk.done) break;
+          buffer += decoder.decode(chunk.value, { stream: true });
+          let boundary = eventBoundary(buffer);
+          while (boundary) {
+            const event = parseEventBlock(buffer.slice(0, boundary.end));
+            buffer = buffer.slice(boundary.next);
+            if (event) {
+              yield {
+                cursor: event.cursor,
+                eventName: event.eventName,
+                data: event.data,
+                receivedAt: this.now(),
+              };
+            }
+            boundary = eventBoundary(buffer);
+          }
         }
       }
     } finally {
-      signal?.removeEventListener('abort', cancelReader);
+      cancelActiveReader = undefined;
+      signal?.removeEventListener('abort', onCallerAbort);
+      unloadTarget?.removeEventListener('beforeunload', onPageUnload);
+      unloadTarget?.removeEventListener('pagehide', onPageUnload);
       cancelReader();
       reader.releaseLock();
+    }
+    if (releasedForUnload && !signal?.aborted) {
+      await waitForUnloadGrace(UNLOAD_RELEASE_GRACE_MS, signal);
     }
   }
 
