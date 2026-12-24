@@ -339,17 +339,16 @@ async function runPass(browser, locale, width) {
     await page.getByText('1.0.0-agent-a-mkt-a').first().waitFor();
     await shot('08-agent-a-detail');
     await page.locator('a[href^="/settings/connections"]').filter({ visible: true }).first().click();
-    // The Switch to button; the row's Rename icon button also ends in the name.
-    const switchB = page.locator('button[aria-label$="agent-b"]:not([data-slot="icon-button"])').first();
+    // In agent B's row, Switch is the only button with visible text; Rename, Remove and More are icon-only.
+    const agentRow = page.locator('[data-slot="item-row"]').filter({ hasText: 'agent-b.example.org' }).first();
+    const switchB = agentRow.locator('button').filter({ hasText: /\S/u }).first();
     await switchB.waitFor();
-    await page
-      .waitForFunction((selector) => document.querySelector(selector)?.disabled === false, 'button[aria-label$="agent-b"]:not([data-slot="icon-button"])', { timeout: 20_000 })
-      .catch(() => undefined);
-    const switchState = await switchB.evaluate((button) => ({ disabled: button.disabled, hint: button.getAttribute('data-hint') }));
+    for (let i = 0; i < 80 && !(await switchB.isEnabled()); i += 1) await page.waitForTimeout(250);
+    const switchState = await switchB.evaluate((button) => ({ label: button.getAttribute('aria-label'), disabled: button.disabled, hint: button.getAttribute('data-hint') }));
     check(`${tag} agent B can be switched to`, !switchState.disabled, JSON.stringify(switchState));
     await switchB.dispatchEvent('click');
     // Once agent B is current it leaves the Switch to list.
-    await switchB.waitFor({ state: 'detached', timeout: 20_000 });
+    await agentRow.waitFor({ state: 'detached', timeout: 20_000 });
     await page.locator('a[href^="/settings/plugins"]').filter({ visible: true }).first().click();
     await row('Agent B copy.').waitFor({ timeout: 20_000 });
     check(`${tag} agent B list has no agent A rows`, (await page.getByText('Alpha source copy.').count()) === 0 && (await page.getByText('Beta source copy.').count()) === 0);
