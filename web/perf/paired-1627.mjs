@@ -367,10 +367,9 @@ async function outcomesPass(browser, locale, width, revision) {
   );
   await page.waitForTimeout(400);
   await ui.shot('02-exact-ref-mkt-beta');
-  if (ui.mobile) {
-    await ui.open();
-    await ui.row(betaText).waitFor();
-  }
+  // An open detail pane turns the list into names-only rows; reopen the full list.
+  await ui.open();
+  await ui.row(betaText).waitFor();
 
   // Pinned: a new upstream commit is not taken.
   const pinnedCommit = await installedCommit('mkt-alpha');
