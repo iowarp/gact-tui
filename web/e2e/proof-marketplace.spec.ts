@@ -178,8 +178,10 @@ for (const locale of ['en', 'el'] as const) {
     await expect(pane).toHaveCount(0);
     await expect(row).toContainText(waiting);
     const unclipped = async () => {
-      // The row's hover actions sit over its status; read it as an unhovered row shows it.
+      // The row's hover/focus actions sit over its status (shared ItemRow behaviour, and Close
+      // details returns focus to the row); read the status as a resting row shows it.
       await page.mouse.move(640, 20);
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
       await expect(row.getByText(waiting).first()).toBeVisible();
       return row
         .getByText(waiting)
