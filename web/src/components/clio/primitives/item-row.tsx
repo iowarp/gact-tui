@@ -194,7 +194,7 @@ export const ItemRow = memo(
         data-selected={selected || undefined}
         style={columns}
         className={cn(
-          'group/item-row relative grid min-w-0 grid-cols-[var(--item-icon)_minmax(0,1fr)_var(--item-status)_var(--item-actions)_minmax(var(--item-slot),max-content)] items-center gap-x-2.5 border-b border-border/70 px-2 whitespace-nowrap outline-none',
+          'group/item-row relative grid min-w-0 grid-cols-[var(--item-icon)_minmax(0,1fr)_var(--item-status-col)_var(--item-actions)_minmax(var(--item-slot),max-content)] items-center gap-x-2.5 border-b border-border/70 px-2 whitespace-nowrap outline-none [--item-status-col:var(--item-status)] @max-2xl:[--item-status-col:min(var(--item-status),9.875rem)]',
           'hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset',
           // A stretched trigger holds the focus; the row shows the ring.
           'has-[[data-slot=item-row-trigger]:focus-visible]:ring-1 has-[[data-slot=item-row-trigger]:focus-visible]:ring-ring has-[[data-slot=item-row-trigger]:focus-visible]:ring-inset',
@@ -204,18 +204,29 @@ export const ItemRow = memo(
           'data-confirm:bg-destructive/[0.08] data-confirm:hover:bg-destructive/[0.08]',
           // A confirm sizes to its question and buttons; the name gives way, not the question.
           'data-confirm:grid-cols-[var(--item-icon)_minmax(0,1fr)_auto]!',
-          // The slot track fits its button: a localized "Enable" outgrows the fixed column.
-          '@max-2xl:grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)_var(--item-actions)_minmax(var(--item-slot),max-content)]',
+          // At 36rem and wider, hover/focus actions keep their own column after status;
+          // empty slots still collapse unless another row in the list has one.
+          overlay &&
+            !hasSlot &&
+            (alignedSlot
+              ? [
+                  '@xl:grid-cols-[var(--item-icon)_minmax(0,1fr)_var(--item-status-col)_var(--item-actions)]',
+                  '@xl:group-has-[[data-slot=item-row][data-has-slot]]/item-list:grid-cols-[var(--item-icon)_minmax(0,1fr)_var(--item-status-col)_var(--item-actions)_minmax(var(--item-slot),max-content)]',
+                  '@xl:[:is([data-has-slot]~&,&:has(~[data-has-slot]))]:grid-cols-[var(--item-icon)_minmax(0,1fr)_var(--item-status-col)_var(--item-actions)_minmax(var(--item-slot),max-content)]',
+                ]
+              : '@xl:grid-cols-[var(--item-icon)_minmax(0,1fr)_var(--item-status-col)_var(--item-actions)]'),
+          // Below 36rem, the actions column would squeeze the name under ~150 px, so
+          // drop that track and let hidden actions float over the status cell instead.
           overlay &&
             (hasSlot
-              ? 'grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)_minmax(var(--item-slot),max-content)]!'
+              ? '@max-xl:grid-cols-[var(--item-icon)_minmax(0,1fr)_var(--item-status-col)_minmax(var(--item-slot),max-content)]'
               : alignedSlot
                 ? [
-                    'grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)]!',
-                    '@sm:group-has-[[data-slot=item-row][data-has-slot]]/item-list:grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)_minmax(var(--item-slot),max-content)]!',
-                    '@sm:[:is([data-has-slot]~&,&:has(~[data-has-slot]))]:grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)_minmax(var(--item-slot),max-content)]!',
+                    '@max-xl:grid-cols-[var(--item-icon)_minmax(0,1fr)_var(--item-status-col)]',
+                    '@sm:@max-xl:group-has-[[data-slot=item-row][data-has-slot]]/item-list:grid-cols-[var(--item-icon)_minmax(0,1fr)_var(--item-status-col)_minmax(var(--item-slot),max-content)]',
+                    '@sm:@max-xl:[:is([data-has-slot]~&,&:has(~[data-has-slot]))]:grid-cols-[var(--item-icon)_minmax(0,1fr)_var(--item-status-col)_minmax(var(--item-slot),max-content)]',
                   ]
-                : 'grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)]!'),
+                : '@max-xl:grid-cols-[var(--item-icon)_minmax(0,1fr)_var(--item-status-col)]'),
           collapseEmpty &&
             (actions !== undefined
               ? hasSlot
@@ -239,7 +250,9 @@ export const ItemRow = memo(
           // Stacked, the slot track fits its button: a localized "Update" outgrows the fixed column.
           stacks &&
             (folds
-              ? '@max-sm:grid-cols-[var(--item-icon)_minmax(0,1fr)_1.625rem_minmax(var(--item-slot),max-content)]'
+              ? hasSlot
+                ? '@max-sm:grid-cols-[var(--item-icon)_minmax(0,1fr)_1.625rem_minmax(var(--item-slot),max-content)]'
+                : '@max-sm:grid-cols-[var(--item-icon)_minmax(0,1fr)_1.625rem]'
               : !overlay
                 ? '@max-sm:grid-cols-[var(--item-icon)_minmax(0,1fr)_var(--item-actions)_minmax(var(--item-slot),max-content)]'
                 : '@max-sm:grid-cols-[var(--item-icon)_minmax(0,1fr)_minmax(var(--item-slot),max-content)]'),
@@ -373,11 +386,14 @@ export const ItemRow = memo(
           <>
             <span
               className={cn(
-                'flex min-w-0 items-center justify-end overflow-hidden text-xs text-muted-foreground',
+                'flex min-w-0 items-center overflow-hidden text-xs text-muted-foreground',
                 ABOVE_TRIGGER,
                 collapseEmpty && '@sm:hidden',
-                // Pinned with the actions that float over it, so the slot keeps its column.
-                overlay && 'col-start-3 row-start-1',
+                // Below 36rem, pinned with the actions that float over it so the slot keeps its column.
+                overlay &&
+                  (stacks
+                    ? '@sm:@max-xl:col-start-3 @sm:@max-xl:row-start-1'
+                    : '@max-xl:col-start-3 @max-xl:row-start-1'),
                 stacks && '@max-sm:col-start-2 @max-sm:row-start-2 @max-sm:justify-start',
                 // Beside a slot button, the status line runs under it too, so its words stay whole.
                 stacks && hasSlot && !folds && '@max-sm:col-[2/-1]',
@@ -399,14 +415,20 @@ export const ItemRow = memo(
                 collapseEmpty && actions === undefined && '@sm:hidden',
                 !actionsVisible &&
                   'pointer-events-none opacity-0 group-focus-within/item-row:pointer-events-auto group-focus-within/item-row:opacity-100 group-hover/item-row:pointer-events-auto group-hover/item-row:opacity-100',
-                // In the status cell, over its words; stacked, the status line under the name.
-                overlay && 'col-start-3 row-start-1 bg-hover pl-1',
-                overlay && stacks && !folds && '@max-sm:col-start-2 @max-sm:row-start-2',
-                // Beside a labelled slot button on its own line, at that line's end.
-                stacks &&
-                  !overlay &&
+                // Below 36rem, float over the status cell so the name keeps its width.
+                overlay &&
+                  (stacks
+                    ? '@sm:@max-xl:col-start-3 @sm:@max-xl:row-start-1 @sm:@max-xl:bg-background @sm:@max-xl:pl-1 @sm:@max-xl:group-hover/item-row:bg-hover'
+                    : '@max-xl:col-start-3 @max-xl:row-start-1 @max-xl:bg-background @max-xl:pl-1 @max-xl:group-hover/item-row:bg-hover'),
+                // Stacked without a labelled slot button, align to the end of the status line instead of covering it.
+                overlay &&
+                  stacks &&
                   !folds &&
-                  '@max-sm:group-has-[[data-slot=item-row-slot]_[data-slot=button]]/item-row:col-[2/-1] @max-sm:group-has-[[data-slot=item-row-slot]_[data-slot=button]]/item-row:row-[3] @max-sm:group-has-[[data-slot=item-row-slot]_[data-slot=button]]/item-row:justify-self-end @max-sm:group-has-[[data-slot=item-row-slot]_[data-slot=button]]/item-row:pt-1',
+                  '@max-sm:col-[2/-1] @max-sm:row-start-2 @max-sm:justify-self-end @max-sm:bg-background @max-sm:pl-1 @max-sm:group-hover/item-row:bg-hover',
+                // Beside a labelled slot button on its own line, at that line's end (clear of the status line).
+                stacks &&
+                  !folds &&
+                  '@max-sm:group-has-[[data-slot=item-row-slot]_[data-slot=button]]/item-row:col-[2/-1] @max-sm:group-has-[[data-slot=item-row-slot]_[data-slot=button]]/item-row:row-[3] @max-sm:group-has-[[data-slot=item-row-slot]_[data-slot=button]]/item-row:justify-self-end @max-sm:group-has-[[data-slot=item-row-slot]_[data-slot=button]]/item-row:bg-transparent @max-sm:group-has-[[data-slot=item-row-slot]_[data-slot=button]]/item-row:pt-1 @max-sm:group-has-[[data-slot=item-row-slot]_[data-slot=button]]/item-row:pl-0',
                 // Over the end of the name's first line, as overlay actions sit over the status.
                 // One line tall (a 12.5px/1.4 line), so a wrapped name's second line stays clear.
                 floatsOverName &&

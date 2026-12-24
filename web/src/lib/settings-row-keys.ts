@@ -18,7 +18,7 @@ function editable(target: EventTarget | null): boolean {
  * the ⋯ anchors the menu and takes focus back when it closes.
  */
 export const ROW_MENU_OPEN_VISIBLE =
-  '[&:has([data-slot=item-row-actions]_[aria-expanded=true])_[data-slot=item-row-actions]]:visible';
+  '[&:has([data-slot=item-row-actions]_[aria-expanded=true])_[data-slot=item-row-actions]]:pointer-events-auto [&:has([data-slot=item-row-actions]_[aria-expanded=true])_[data-slot=item-row-actions]]:visible [&:has([data-slot=item-row-actions]_[aria-expanded=true])_[data-slot=item-row-actions]]:opacity-100';
 
 export function isRowMenuKey(event: KeyboardEvent): boolean {
   return (event.key === 'F10' && event.shiftKey) || event.key === 'ContextMenu';
