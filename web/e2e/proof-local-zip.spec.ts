@@ -26,8 +26,10 @@ const observe = (key: string, value: unknown) => {
 const greek = (() => {
   const po = readFileSync(new URL('../src/locales/el/messages.po', import.meta.url), 'utf8');
   const table = new Map<string, string>();
-  const pattern = /^msgid "((?:[^"\\]|\\.)*)"\r?\nmsgstr "((?:[^"\\]|\\.)*)"/gmu;
-  for (const match of po.matchAll(pattern)) if (match[2]) table.set(match[1]!, match[2]!);
+  const pattern =
+    /^(msgctxt "[^"\n]*"\r?\n)?msgid "((?:[^"\\]|\\.)*)"\r?\nmsgstr "((?:[^"\\]|\\.)*)"/gmu;
+  for (const match of po.matchAll(pattern))
+    if (!match[1] && match[3]) table.set(match[2]!, match[3]!);
   return table;
 })();
 type Locale = 'en' | 'el';
@@ -145,22 +147,57 @@ test('an empty private marketplace and its last removed item offer no ZIP (el)',
     .first()
     .click();
   const name = saved.name || 'ZIP probe agent';
-  await page
+  const deleteButton = page
     .getByRole('button', { name: label(locale, 'Delete {name}', name) })
-    .first()
-    .focus();
+    .first();
+  await expect(deleteButton).toBeAttached({ timeout: 30_000 });
+  // Ask and confirm at phone width; hold the delete so its busy state is visible.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await settle(page);
+  await deleteButton.focus();
   await page.keyboard.press('Enter');
+  const question = label(locale, 'Delete {name}?', name);
+  const confirm = page.getByRole('group', { name: question, exact: true });
+  await expect(confirm).toBeVisible();
+  await expect(confirm.getByRole('alert')).toHaveText(question);
+  const action = confirm.getByRole('button', { name: label(locale, 'Delete'), exact: true });
+  await expect(action).toBeVisible();
+  await settle(page);
+  await shot(page, 'el-1b-delete-confirm-390');
+  observe('el.delete_confirm', {
+    question,
+    action: await action.textContent(),
+    keep: await confirm.getByRole('button').first().textContent(),
+    question_clipped: await confirm
+      .getByRole('alert')
+      .evaluate((node) => node.scrollWidth > node.clientWidth),
+  });
+  let releaseDelete!: () => void;
+  const deleteHeld = new Promise<void>((resolve) => (releaseDelete = resolve));
+  const isDelete = (url: URL) => url.pathname.startsWith('/v1/agents/user/');
+  await page.route(isDelete, async (route) => {
+    if (route.request().method() !== 'DELETE') return route.continue();
+    await deleteHeld;
+    await route.continue();
+  });
   const deleted = page.waitForResponse(
     (response) =>
       response.url().includes('/v1/agents/user/') && response.request().method() === 'DELETE',
   );
-  // RowConfirm's question and action are passed in untranslated by the agent row.
-  await page
-    .getByRole('group', { name: `Delete ${name}?` })
-    .getByRole('button', { name: 'Delete', exact: true })
-    .click();
+  await action.click();
+  const busy = confirm.getByRole('button', { name: label(locale, 'Deleting…'), exact: true });
+  await expect(busy).toBeVisible();
+  await expect(busy).toBeDisabled();
+  await settle(page);
+  await shot(page, 'el-1c-deleting-busy-390');
+  observe('el.delete_busy', { label: await busy.textContent() });
+  releaseDelete();
   observe('el.delete_status', (await deleted).status());
+  await page.unroute(isDelete);
+  await expect(confirm).toHaveCount(0);
   expect(await userAgents(request)).toEqual([]);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await settle(page);
   await page
     .getByRole('dialog')
     .getByRole('link', { name: label(locale, 'Extensions and connectors'), exact: true })
