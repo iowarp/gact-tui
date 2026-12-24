@@ -288,7 +288,9 @@ async function runPass(browser, locale, width) {
   check(`${tag} exact ref opens mkt-b`, inspected('a', 'mkt-b/same-plugin') > 0 && inspected('a', 'mkt-a/same-plugin') === 0);
   await page.waitForTimeout(400);
   await shot('03-selected-mkt-b');
-  if (mobile) await page.goto(`${stack.baseURL}/settings/plugins?locale=${locale}`);
+  // An open detail pane turns the list into names-only rows; reopen the full list.
+  await page.goto(`${stack.baseURL}/settings/plugins?locale=${locale}`);
+  await row('Beta source copy.').waitFor();
 
   // Update outcomes report what the service did.
   const pressUpdate = async (name) => {
@@ -296,7 +298,8 @@ async function runPass(browser, locale, width) {
       `button[aria-label$="${name}"]`,
     );
     const target = (await scoped.count()) ? scoped.first() : page.locator(`button[aria-label$="${name}"]`).first();
-    await target.click({ force: true });
+    // The row action is hover-revealed; a dispatched click reaches it at every width.
+    await target.dispatchEvent('click');
   };
   const titles = () => page.locator('[data-sonner-toast] [data-title]').allInnerTexts();
   const before = requests.length;
