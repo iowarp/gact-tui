@@ -1,6 +1,7 @@
 import type { MessageDelivery, RunState } from '@clio/core/v3';
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { composerDelivery } from '@/hooks/use-composer-delivery';
+import type { ComposerDraftSlot } from '@/hooks/use-composer-draft';
 
 export type HeldDelivery = MessageDelivery | 'queued';
 
@@ -21,13 +22,25 @@ export interface UseComposerHeldSendOptions {
   nextDeliveryRef: RefObject<HeldDelivery | undefined>;
   initiallyHeld?: boolean;
   onHeldChange?: (held: boolean) => void;
+  /**
+   * The session draft's record of the held send. A composer remounted for the
+   * same draft (a new session's loading view giving way to its welcome screen)
+   * adopts it, and whichever composer submits first claims it, so the send goes
+   * out once even while the leaving composer is still mounted.
+   */
+  slot?: ComposerDraftSlot<HeldSendRecord | null>;
+}
+
+export interface HeldSendRecord {
+  delivery?: HeldDelivery;
 }
 
 /**
  * A send intent held while the composer is still settling (connection, catalog,
  * or model). The draft stays editable; clearing the draft, changing sessions,
- * submitting manually, or unmounting cancels it. Once all readiness signals
- * are satisfied, it submits the current draft once with its retained delivery.
+ * submitting manually, or unmounting cancels it, unless the draft keeps it in
+ * `slot` for the next composer. Once all readiness signals are satisfied, it
+ * submits the current draft once with its retained delivery.
  */
 export function useComposerHeldSend({
   ready,
@@ -37,12 +50,16 @@ export function useComposerHeldSend({
   nextDeliveryRef,
   initiallyHeld = false,
   onHeldChange,
+  slot,
 }: UseComposerHeldSendOptions) {
   const nextIdRef = useRef(0);
   const dispatchedIdRef = useRef<number | undefined>(undefined);
-  const [heldSend, setHeldSend] = useState<HeldSendIntent | undefined>(() =>
-    initiallyHeld && hasContent ? { id: 0, scopeKey } : undefined,
-  );
+  const [heldSend, setHeldSend] = useState<HeldSendIntent | undefined>(() => {
+    const kept = slot?.read();
+    return (initiallyHeld || kept) && hasContent
+      ? { id: 0, scopeKey, delivery: kept?.delivery }
+      : undefined;
+  });
 
   // Immediately clear a held intent if the session/workspace changes or the draft is cleared.
   if (heldSend && (heldSend.scopeKey !== scopeKey || !hasContent)) {
@@ -60,6 +77,12 @@ export function useComposerHeldSend({
     onHeldChangeRef.current?.(held);
   }, [held]);
 
+  // Declared before the dispatch effect so a remounted composer records the
+  // intent it adopted before deciding whether it may still submit it.
+  useEffect(() => {
+    slot?.write(activeHeldSend ? { delivery: activeHeldSend.delivery } : null);
+  }, [slot, activeHeldSend]);
+
   useEffect(() => {
     if (!ready || !activeHeldSend) return;
     if (dispatchedIdRef.current === activeHeldSend.id) return;
@@ -68,12 +91,20 @@ export function useComposerHeldSend({
     if (!form || !submit || submit.disabled) return;
     const intentId = activeHeldSend.id;
     dispatchedIdRef.current = intentId;
+    if (slot && !slot.read()) {
+      // Another composer for this draft already sent it.
+      queueMicrotask(() => {
+        setHeldSend((current) => (current?.id === intentId ? undefined : current));
+      });
+      return;
+    }
+    slot?.write(null);
     nextDeliveryRef.current = activeHeldSend.delivery;
     form.requestSubmit();
     queueMicrotask(() => {
       setHeldSend((current) => (current?.id === intentId ? undefined : current));
     });
-  }, [ready, activeHeldSend, nextDeliveryRef, rootRef]);
+  }, [ready, activeHeldSend, nextDeliveryRef, rootRef, slot]);
 
   const hold = useCallback(
     (delivery: HeldDelivery) => {

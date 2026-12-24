@@ -13,7 +13,11 @@ import { composerDelivery } from '@/hooks/use-composer-delivery';
 import { useStableCallback } from '@/hooks/use-stable-callback';
 import { ComposerToolbarControls } from './composer-toolbar-controls';
 import { ComposerToolbarStatus } from './composer-toolbar-status';
-import { useComposerArrivalSend, useComposerHeldSend } from './use-composer-held-send';
+import {
+  useComposerArrivalSend,
+  useComposerHeldSend,
+  type HeldSendRecord,
+} from './use-composer-held-send';
 import { ModelFitNotice } from './model-fit-notice';
 import { useComposerModelSelection } from './use-composer-model-selection';
 import { useSpotterAvailability } from '@/hooks/use-spotter-availability';
@@ -329,6 +333,7 @@ export function ClioComposer({
     nextDeliveryRef,
     initiallyHeld,
     onHeldChange,
+    slot: picks?.slot<HeldSendRecord | null>('held-send'),
   });
   const arrivalNeedsModel = !selectedOption;
   const arrivalSend = useComposerArrivalSend({
@@ -505,7 +510,8 @@ export function ClioComposer({
         onError={onAttachmentError}
         onSubmit={async ({ files, text }) => {
           if (holdableWait) {
-            if (canHoldSend) heldSend.hold(nextDeliveryRef.current ?? composerDelivery(state, false));
+            if (canHoldSend)
+              heldSend.hold(nextDeliveryRef.current ?? composerDelivery(state, false));
             throw new Error('Composer is waiting to finish connecting before sending.');
           }
           heldSend.cancel();
