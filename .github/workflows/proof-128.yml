@@ -1,0 +1,53 @@
+name: proof-128
+
+# Temporary hosted proof for gact-tui #128 on the current Web: a loopback Git marketplace
+# managed from Settings › Extensions › Marketplaces against installed agent 5ccf41b on
+# Windows. The proof branch carries product e2b1fe1c1; the control branch runs the same
+# spec on d559cf321 without the install-form fix. Lives only on proof branches.
+on:
+  push:
+    branches: [jaimecernuda-web-128-proof, jaimecernuda-web-128-control]
+  workflow_dispatch:
+
+jobs:
+  proof:
+    name: proof (windows, agent 5ccf41b, ${{ github.ref_name }})
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: agent
+        uses: ./.github/actions/clio-agent-stack
+        with:
+          ref: 5ccf41b4014ff7bd6b41c624eda1f1ae8c2dec3d
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '9.15.9'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm --dir web exec playwright install chromium
+      - name: Git marketplace from the Web through the real service
+        env:
+          CLIO_AGENT_CHECKOUT: ${{ steps.agent.outputs.checkout }}
+          REAL_STACK_DIR: ${{ runner.temp }}/real-stack
+          REAL_STACK_PYTHON: python
+        shell: bash
+        run: pnpm --dir web exec playwright test e2e/proof-128.spec.ts --workers 1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: proof-${{ github.ref_name }}-windows
+          path: |
+            web/test-results/**/*.png
+            web/test-results/**/*.json
+            web/test-results/**/*.md
+            ${{ runner.temp }}/real-stack/agent.log
+          retention-days: 14
