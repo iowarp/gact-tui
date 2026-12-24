@@ -57,6 +57,7 @@ export interface ResourceUploadFailure {
 
 /** Adaptive AI Elements attachment tray backed by PromptInput file state. */
 export function ClioComposerAttachments({
+  onHasFilesChange,
   onPrepareFiles,
   onDiscardFiles,
   onRemovingChange,
@@ -65,6 +66,8 @@ export function ClioComposerAttachments({
   uploadProgress,
 }: {
   onDiscardFiles?: (files: readonly UploadableFilePart[]) => Promise<void>;
+  /** True while one or more files are attached to the draft. */
+  onHasFilesChange?: (hasFiles: boolean) => void;
   /** True while an uploaded attachment's discard is in flight. */
   onRemovingChange?: (removing: boolean) => void;
   onPrepareFiles?: (
@@ -91,6 +94,8 @@ export function ClioComposerAttachments({
   const [removing, setRemoving] = useState<ReadonlySet<string>>(() => new Set());
   const removingAny = removing.size > 0;
   useEffect(() => onRemovingChange?.(removingAny), [onRemovingChange, removingAny]);
+  const hasFiles = attachments.files.length > 0;
+  useEffect(() => onHasFilesChange?.(hasFiles), [onHasFilesChange, hasFiles]);
   // A keyboard removal hands focus on once the removed chip has left the DOM.
   const removalFocus = useRef<{
     editor: HTMLDivElement | null;
