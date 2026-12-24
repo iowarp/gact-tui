@@ -310,7 +310,6 @@ async function runPass(browser, locale, width) {
     ['mkt-b', 'Updated mkt-b with warnings', 'The tools field is deprecated.', '07-warnings'],
   ];
   for (const [name, title, detail, file] of outcomes) {
-    await page.locator('[data-sonner-toast]').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
     await pressUpdate(name);
     const toast = toastWith(detail).first();
     const seen = await toast.waitFor().then(() => true, () => false);
