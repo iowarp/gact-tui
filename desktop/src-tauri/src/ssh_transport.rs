@@ -30,6 +30,7 @@ use crate::ssh_transport_command::{
 use crate::ssh_transport_forward::{start_forward, verify_http, LocalForward};
 use crate::ssh_transport_output::{
     classify_prompt, clean_transport_log, last_meaningful_line, SshPrompt,
+    StartupCursorHandshake, STARTUP_CURSOR_REPLY,
 };
 use crate::ssh_transport_socks::SocksEndpoint;
 use crate::ssh_transport_steps::{
@@ -478,11 +479,16 @@ fn read_transport<R: tauri::Runtime>(
     mut reader: Box<dyn Read + Send>,
 ) {
     let mut bytes = [0_u8; 8192];
+    let mut cursor_handshake = StartupCursorHandshake::new(cfg!(target_os = "windows"));
     while let Ok(count) = reader.read(&mut bytes) {
         if count == 0 {
             break;
         }
-        let data = String::from_utf8_lossy(&bytes[..count]).to_string();
+        let chunk = &bytes[..count];
+        if cursor_handshake.observe(chunk) {
+            let _ = session.write(STARTUP_CURSOR_REPLY);
+        }
+        let data = String::from_utf8_lossy(chunk).to_string();
         let (lock, wake) = &*session.capture;
         if let Ok(mut capture) = lock.lock() {
             capture.text.push_str(&data);
@@ -495,6 +501,7 @@ fn read_transport<R: tauri::Runtime>(
             }
             if capture.state != "connected" {
                 if capture.text.contains(READY_MARKER) {
+                    cursor_handshake.disarm();
                     capture.state = "connected".to_string();
                     capture.prompt = None;
                     if let Some(registry) = app.try_state::<SshTransportRegistry>() {
