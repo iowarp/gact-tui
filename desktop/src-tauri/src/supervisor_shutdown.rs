@@ -24,15 +24,18 @@ use std::{os::windows::io::AsRawHandle, path::PathBuf};
 
 #[cfg(windows)]
 use windows_sys::Win32::{
-    Foundation::{CloseHandle, FILETIME, HANDLE, INVALID_HANDLE_VALUE, STILL_ACTIVE},
+    Foundation::{
+        CloseHandle, GetLastError, FILETIME, HANDLE, INVALID_HANDLE_VALUE, WAIT_FAILED,
+        WAIT_OBJECT_0, WAIT_TIMEOUT,
+    },
     System::{
         Diagnostics::ToolHelp::{
             CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W,
             TH32CS_SNAPPROCESS,
         },
         Threading::{
-            GetExitCodeProcess, GetProcessTimes, OpenProcess, TerminateProcess,
-            WaitForSingleObject, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_TERMINATE,
+            GetProcessTimes, OpenProcess, TerminateProcess, WaitForSingleObject,
+            PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_TERMINATE,
         },
     },
 };
@@ -72,6 +75,32 @@ const UNIX_GROUP_EMPTY_TIMEOUT: Duration = Duration::from_secs(5);
 /// second time.
 #[cfg(windows)]
 pub(crate) const SYNCHRONIZE: u32 = 0x0010_0000;
+
+/// Access mask for querying creation time / image path and waiting on real
+/// kernel process-handle completion (`WaitForSingleObject`).
+#[cfg(windows)]
+const WINDOWS_QUERY_WAIT_ACCESS: u32 = PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE;
+
+/// Access mask for pinning a descendant that may also need `TerminateProcess`.
+#[cfg(windows)]
+const WINDOWS_TERMINATE_WAIT_ACCESS: u32 =
+    PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE;
+
+#[cfg(windows)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum WindowsHandleWaitOutcome {
+    Exited,
+    StillRunning,
+    WaitFailed(u32),
+}
+
+#[cfg(windows)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum WindowsTerminateOutcome {
+    AlreadyExited,
+    Terminated,
+    Failed(u32),
+}
 
 /// A single process observed in a process-tree snapshot: just enough
 /// parent/child linkage plus the executable name to walk descendants and
@@ -142,7 +171,7 @@ pub(crate) fn owned_descendants_by_age_scoped<P, S: Clone>(
     descendants
 }
 
-#[cfg_attr(not(windows), allow(dead_code))]
+#[allow(dead_code)]
 pub(crate) fn owned_descendants_by_age<P>(
     snapshot: &[ProcessEntry],
     root: u32,
@@ -312,7 +341,7 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
     let pinned: Vec<PinnedProcess> = windows_owned_tree(
         launcher_pid,
         launcher_created_at.unwrap_or(0),
-        PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE,
+        WINDOWS_TERMINATE_WAIT_ACCESS,
     );
 
     let graceful_outcome = handle.map(|h| request_graceful_shutdown(&h.url, &h.bearer_token));
@@ -360,12 +389,23 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
                 .saturating_duration_since(Instant::now())
                 .as_millis()
                 .min(u128::from(u32::MAX - 1)) as u32;
-            if remaining_ms > 0 {
-                unsafe {
-                    WaitForSingleObject(child.as_raw_handle() as HANDLE, remaining_ms);
+            let launcher_wait =
+                windows_wait_handle(child.as_raw_handle() as HANDLE, remaining_ms);
+            let launcher_exited = match launcher_wait {
+                WindowsHandleWaitOutcome::Exited => {
+                    let _ = child.try_wait();
+                    true
                 }
-            }
-            let launcher_exited = matches!(child.try_wait(), Ok(Some(_)));
+                WindowsHandleWaitOutcome::StillRunning => false,
+                WindowsHandleWaitOutcome::WaitFailed(err) => {
+                    boot_log_line(&format!(
+                        "[supervisor_shutdown] launcher handle wait failed \
+                         (launcher_pid={launcher_pid}, win32_err={err}); \
+                         treating launcher as still running"
+                    ));
+                    false
+                }
+            };
             let launcher_exit_ms = shutdown_started.elapsed().as_millis();
             if launcher_exited {
                 launcher_already_exited = true;
@@ -503,19 +543,20 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
         let (targets, live_pinned): (Vec<u32>, Vec<PinnedProcess>) = match launcher_created_at {
             Some(created_at) => {
                 // Opened ONCE per live-walk PID with TERMINATE +
-                // QUERY_LIMITED_INFORMATION and held through the kill below,
-                // so the creation-time read and the terminate act on the
-                // SAME handle — never a second OpenProcess-by-PID, which
-                // would reopen a fresh (and possibly PID-reused) process in
-                // the gap between the read and the kill.
+                // QUERY_LIMITED_INFORMATION + SYNCHRONIZE and held through the
+                // kill and handle wait below, so creation-time verification,
+                // liveness check, termination, and completion wait all act on
+                // the SAME handle — never a second OpenProcess-by-PID race.
                 let live_pinned: Vec<PinnedProcess> = windows_owned_tree(
                     child.id(),
                     created_at,
-                    PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE,
+                    WINDOWS_TERMINATE_WAIT_ACCESS,
                 );
                 let live_candidates: Vec<KillCandidate> = live_pinned
                     .iter()
-                    .filter(|p| !pinned_is_spared_daemon_helper(p))
+                    .filter(|p| {
+                        windows_handle_is_alive(p.handle) && !pinned_is_spared_daemon_helper(p)
+                    })
                     .map(|p| KillCandidate {
                         pid: p.pid,
                         created_at: p.created_at,
@@ -544,31 +585,83 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
         // so this can be wrong). It only reduces, never eliminates,
         // transient "parent already gone" noise; every target is killed
         // regardless of order, so correctness never depends on it.
-        let mut terminated_handles: Vec<HANDLE> = Vec::new();
-        let forced_count = targets.len();
+        let mut terminated_handles: Vec<(u32, HANDLE)> = Vec::new();
+        let mut forced_attempted: usize = 0;
+        let mut forced_succeeded: usize = 0;
+        let mut forced_failed: usize = 0;
+        let mut already_exited_before_kill: usize = 0;
+        let mut forced_pids: Vec<(u32, String)> = Vec::new();
+        let mut failed_kills: Vec<String> = Vec::new();
+
         for pid in targets.into_iter().rev() {
             // Terminate through the ALREADY-HELD handle — either the one
             // pinned at the top of this function or the one opened for the
             // live walk above — guaranteed to be the exact process object
             // identified, never a fresh OpenProcess-by-PID race against a
             // PID reused in the meantime.
-            let handle = pinned
+            let pinned_target = pinned
                 .iter()
                 .find(|p| p.pid == pid)
-                .map(|p| p.handle)
-                .or_else(|| live_pinned.iter().find(|p| p.pid == pid).map(|p| p.handle));
-            match handle {
-                Some(h) => unsafe {
-                    TerminateProcess(h, 1);
-                    terminated_handles.push(h);
+                .or_else(|| live_pinned.iter().find(|p| p.pid == pid));
+            match pinned_target {
+                Some(proc_ref) => match windows_terminate_handle(proc_ref.handle) {
+                    WindowsTerminateOutcome::AlreadyExited => {
+                        already_exited_before_kill += 1;
+                    }
+                    WindowsTerminateOutcome::Terminated => {
+                        forced_attempted += 1;
+                        forced_succeeded += 1;
+                        forced_pids.push((pid, proc_ref.name.clone()));
+                        terminated_handles.push((pid, proc_ref.handle));
+                    }
+                    WindowsTerminateOutcome::Failed(err) => {
+                        forced_attempted += 1;
+                        forced_failed += 1;
+                        failed_kills.push(format!("{pid}:{}:err={err}", proc_ref.name));
+                        terminated_handles.push((pid, proc_ref.handle));
+                    }
                 },
-                None => windows_terminate(pid),
+                None => match windows_terminate_pid_checked(pid) {
+                    WindowsTerminateOutcome::AlreadyExited => {
+                        already_exited_before_kill += 1;
+                    }
+                    WindowsTerminateOutcome::Terminated => {
+                        forced_attempted += 1;
+                        forced_succeeded += 1;
+                        forced_pids.push((pid, String::new()));
+                    }
+                    WindowsTerminateOutcome::Failed(err) => {
+                        forced_attempted += 1;
+                        forced_failed += 1;
+                        failed_kills.push(format!("{pid}:err={err}"));
+                    }
+                },
             }
         }
+
+        let mut launcher_kill_attempted = false;
+        let mut launcher_killed = false;
+        let mut launcher_kill_failed = false;
         if !launcher_already_exited {
-            let _ = child.kill();
-            terminated_handles.push(child.as_raw_handle() as HANDLE);
+            let launcher_handle = child.as_raw_handle() as HANDLE;
+            match windows_terminate_handle(launcher_handle) {
+                WindowsTerminateOutcome::AlreadyExited => {
+                    let _ = child.try_wait();
+                }
+                WindowsTerminateOutcome::Terminated => {
+                    launcher_kill_attempted = true;
+                    launcher_killed = true;
+                    terminated_handles.push((launcher_pid, launcher_handle));
+                }
+                WindowsTerminateOutcome::Failed(err) => {
+                    launcher_kill_attempted = true;
+                    launcher_kill_failed = true;
+                    failed_kills.push(format!("{launcher_pid}:launcher:err={err}"));
+                    terminated_handles.push((launcher_pid, launcher_handle));
+                }
+            }
         }
+
         // Wait for every terminated descendant handle AND the launcher/server
         // `child` itself so Windows actually finishes tearing down every
         // process (including the GACT server registered in
@@ -576,24 +669,44 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
         // proceeds to `release_idle_clio_core_daemon`.
         let wait_started = Instant::now();
         let wait_deadline = wait_started + Duration::from_millis(u64::from(TERMINATE_HANDLE_WAIT_MS));
-        for h in terminated_handles {
+        let mut handle_wait_incomplete: usize = 0;
+        let mut handle_wait_failed: usize = 0;
+        for (pid, h) in terminated_handles {
             let remaining_ms = wait_deadline
                 .saturating_duration_since(Instant::now())
                 .as_millis()
                 .min(u128::from(TERMINATE_HANDLE_WAIT_MS)) as u32;
-            if remaining_ms == 0 {
-                break;
-            }
-            unsafe {
-                WaitForSingleObject(h, remaining_ms);
+            match windows_wait_handle(h, remaining_ms) {
+                WindowsHandleWaitOutcome::Exited => {}
+                WindowsHandleWaitOutcome::StillRunning => {
+                    handle_wait_incomplete += 1;
+                }
+                WindowsHandleWaitOutcome::WaitFailed(err) => {
+                    handle_wait_failed += 1;
+                    boot_log_line(&format!(
+                        "[supervisor_shutdown] post-terminate WaitForSingleObject failed \
+                         (pid={pid}, win32_err={err})"
+                    ));
+                }
             }
         }
         let _ = child.try_wait();
+        let forced_pids_summary = format_process_list(forced_pids);
+        let failed_suffix = if failed_kills.is_empty() {
+            String::new()
+        } else {
+            format!(", forced_failures=[{}]", failed_kills.join(", "))
+        };
         boot_log_line(&format!(
             "supervisor_shutdown: escalation complete \
              (path={escalation_path}, launcher_pid={launcher_pid}, \
-             forced={forced_count}, launcher_killed={}, handle_wait_ms={}, total_ms={})",
-            !launcher_already_exited,
+             forced={forced_succeeded}, forced_attempted={forced_attempted}, \
+             forced_failed={forced_failed}, already_exited={already_exited_before_kill}, \
+             forced_pids=[{forced_pids_summary}], \
+             launcher_kill_attempted={launcher_kill_attempted}, \
+             launcher_killed={launcher_killed}, launcher_kill_failed={launcher_kill_failed}, \
+             handle_wait_ms={}, handle_wait_incomplete={handle_wait_incomplete}, \
+             handle_wait_failed={handle_wait_failed}, total_ms={}{failed_suffix})",
             wait_started.elapsed().as_millis(),
             shutdown_started.elapsed().as_millis()
         ));
@@ -691,7 +804,8 @@ pub(crate) fn windows_process_snapshot() -> Vec<ProcessEntry> {
 }
 
 /// Live descendants of `root` from a snapshot taken right now, each pinned
-/// with `access` (which must include `PROCESS_QUERY_LIMITED_INFORMATION`)
+/// with `access` (which must include `PROCESS_QUERY_LIMITED_INFORMATION` and
+/// `SYNCHRONIZE` whenever the caller inspects liveness or waits on the handle)
 /// and reached only through age-consistent links — see
 /// [`owned_descendants_by_age`]. Cannot, by construction, reach a
 /// descendant whose intermediate parent has already exited — see the
@@ -734,18 +848,12 @@ pub(crate) fn windows_kill_descendants(pid: u32) {
     let root_created_at =
         windows_pin_process(pid, String::new(), PROCESS_QUERY_LIMITED_INFORMATION)
             .map_or(0, |root| root.created_at);
-    let tree = windows_owned_tree(
-        pid,
-        root_created_at,
-        PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION,
-    );
+    let tree = windows_owned_tree(pid, root_created_at, WINDOWS_TERMINATE_WAIT_ACCESS);
     for process in tree.iter().rev() {
         if pinned_is_spared_daemon_helper(process) {
             continue;
         }
-        unsafe {
-            TerminateProcess(process.handle, 1);
-        }
+        let _ = windows_terminate_handle(process.handle);
     }
 }
 
@@ -790,11 +898,10 @@ impl Drop for PinnedProcess {
 /// gone or access is denied — best-effort, matching the rest of this
 /// module.
 ///
-/// Callers pass exactly the access bits they need: the pre-drain walk holds
-/// `SYNCHRONIZE` too (for a possible future wait), the live walk at kill
-/// time only needs `TERMINATE | QUERY_LIMITED_INFORMATION` since it reads
-/// the creation time and terminates through this same handle and nothing
-/// else — see the Windows kill block in `reap_child_tree_with_shutdown`.
+/// Callers pass `WINDOWS_QUERY_WAIT_ACCESS` when inspecting liveness/waiting
+/// for completion and `WINDOWS_TERMINATE_WAIT_ACCESS` when the handle may also
+/// be terminated — both include `SYNCHRONIZE` so `WaitForSingleObject` checks
+/// real kernel process completion on the pinned handle.
 #[cfg(windows)]
 fn windows_pin_process(pid: u32, name: String, access: u32) -> Option<PinnedProcess> {
     let handle = unsafe { OpenProcess(access, 0, pid) };
@@ -819,6 +926,20 @@ fn windows_pin_process(pid: u32, name: String, access: u32) -> Option<PinnedProc
 }
 
 #[cfg(windows)]
+fn windows_wait_handle(handle: HANDLE, timeout_ms: u32) -> WindowsHandleWaitOutcome {
+    let status = unsafe { WaitForSingleObject(handle, timeout_ms) };
+    if status == WAIT_OBJECT_0 {
+        WindowsHandleWaitOutcome::Exited
+    } else if status == WAIT_TIMEOUT {
+        WindowsHandleWaitOutcome::StillRunning
+    } else if status == WAIT_FAILED {
+        WindowsHandleWaitOutcome::WaitFailed(unsafe { GetLastError() })
+    } else {
+        WindowsHandleWaitOutcome::WaitFailed(status)
+    }
+}
+
+#[cfg(windows)]
 fn windows_wait_for_pinned_exit(pinned: &[PinnedProcess], deadline: Instant) {
     for process in pinned {
         if !windows_handle_is_alive(process.handle) || pinned_is_spared_daemon_helper(process) {
@@ -831,8 +952,14 @@ fn windows_wait_for_pinned_exit(pinned: &[PinnedProcess], deadline: Instant) {
         if remaining_ms == 0 {
             break;
         }
-        unsafe {
-            WaitForSingleObject(process.handle, remaining_ms);
+        if let WindowsHandleWaitOutcome::WaitFailed(err) =
+            windows_wait_handle(process.handle, remaining_ms)
+        {
+            boot_log_line(&format!(
+                "[supervisor_shutdown] straggler WaitForSingleObject failed \
+                 (pid={}, name={}, win32_err={err})",
+                process.pid, process.name
+            ));
         }
     }
 }
@@ -849,14 +976,10 @@ fn windows_spared_daemon_helpers_summary(
         .map(|p| (p.pid, p.name.clone()))
         .collect();
     spared.extend(
-        windows_owned_tree(
-            launcher_pid,
-            launcher_created_at,
-            PROCESS_QUERY_LIMITED_INFORMATION,
-        )
-        .into_iter()
-        .filter(|p| windows_handle_is_alive(p.handle) && pinned_is_spared_daemon_helper(p))
-        .map(|p| (p.pid, p.name.clone())),
+        windows_owned_tree(launcher_pid, launcher_created_at, WINDOWS_QUERY_WAIT_ACCESS)
+            .into_iter()
+            .filter(|p| windows_handle_is_alive(p.handle) && pinned_is_spared_daemon_helper(p))
+            .map(|p| (p.pid, p.name.clone())),
     );
     format_process_list(spared)
 }
@@ -873,14 +996,10 @@ fn windows_surviving_descendants_summary(
         .map(|p| (p.pid, p.name.clone()))
         .collect();
     alive.extend(
-        windows_owned_tree(
-            launcher_pid,
-            launcher_created_at,
-            PROCESS_QUERY_LIMITED_INFORMATION,
-        )
-        .into_iter()
-        .filter(|p| windows_handle_is_alive(p.handle) && !pinned_is_spared_daemon_helper(p))
-        .map(|p| (p.pid, p.name.clone())),
+        windows_owned_tree(launcher_pid, launcher_created_at, WINDOWS_QUERY_WAIT_ACCESS)
+            .into_iter()
+            .filter(|p| windows_handle_is_alive(p.handle) && !pinned_is_spared_daemon_helper(p))
+            .map(|p| (p.pid, p.name.clone())),
     );
     format_process_list(alive)
 }
@@ -901,14 +1020,28 @@ fn windows_handle_created_at(handle: HANDLE) -> Option<u64> {
     Some(((creation.dwHighDateTime as u64) << 32) | creation.dwLowDateTime as u64)
 }
 
-/// Whether a pinned handle's process is still running, via
-/// `GetExitCodeProcess` rather than re-snapshotting — precise and does not
-/// need `SYNCHRONIZE`/`WaitForSingleObject`.
+/// Whether a pinned handle's process has not completed kernel exit yet, via
+/// non-blocking `WaitForSingleObject(handle, 0)` (requires `SYNCHRONIZE`).
+///
+/// Unlike `GetExitCodeProcess == STILL_ACTIVE`, process-handle completion
+/// stays unsignaled throughout Windows `ExitProcess` / `TerminateProcess`
+/// kernel rundown until the process actually finishes tearing down, and is
+/// unaffected by a process legitimately exiting with code 259 (`STILL_ACTIVE`).
+/// Wait errors fail closed (`true`) and are logged so a missing right or
+/// invalid handle is never miscounted as a completed exit.
 #[cfg(windows)]
 fn windows_handle_is_alive(handle: HANDLE) -> bool {
-    let mut exit_code: u32 = 0;
-    let ok = unsafe { GetExitCodeProcess(handle, &mut exit_code) };
-    ok != 0 && exit_code == STILL_ACTIVE as u32
+    match windows_wait_handle(handle, 0) {
+        WindowsHandleWaitOutcome::Exited => false,
+        WindowsHandleWaitOutcome::StillRunning => true,
+        WindowsHandleWaitOutcome::WaitFailed(err) => {
+            boot_log_line(&format!(
+                "[supervisor_shutdown] WaitForSingleObject(0) failed (win32_err={err}); \
+                 treating process handle as still alive"
+            ));
+            true
+        }
+    }
 }
 
 /// Everything we would need to kill is already gone: every pinned
@@ -930,25 +1063,53 @@ fn windows_everything_gone(
     {
         return false;
     }
-    windows_owned_tree(
-        launcher_pid,
-        launcher_created_at,
-        PROCESS_QUERY_LIMITED_INFORMATION,
-    )
-    .iter()
-    .all(|p| !windows_handle_is_alive(p.handle) || pinned_is_spared_daemon_helper(p))
+    windows_owned_tree(launcher_pid, launcher_created_at, WINDOWS_QUERY_WAIT_ACCESS)
+        .iter()
+        .all(|p| !windows_handle_is_alive(p.handle) || pinned_is_spared_daemon_helper(p))
 }
 
 #[cfg(windows)]
-pub(crate) fn windows_terminate(pid: u32) {
-    let process = unsafe { OpenProcess(PROCESS_TERMINATE, 0, pid) };
-    if process.is_null() {
-        return;
+fn windows_terminate_handle(handle: HANDLE) -> WindowsTerminateOutcome {
+    if matches!(
+        windows_wait_handle(handle, 0),
+        WindowsHandleWaitOutcome::Exited
+    ) {
+        return WindowsTerminateOutcome::AlreadyExited;
     }
+    if unsafe { TerminateProcess(handle, 1) } != 0 {
+        return WindowsTerminateOutcome::Terminated;
+    }
+    let err = unsafe { GetLastError() };
+    // `TerminateProcess` can return ERROR_ACCESS_DENIED if the process finished
+    // exiting concurrently; only treat it as already exited when kernel handle
+    // completion explicitly confirms `WAIT_OBJECT_0`.
+    if matches!(
+        windows_wait_handle(handle, 0),
+        WindowsHandleWaitOutcome::Exited
+    ) {
+        WindowsTerminateOutcome::AlreadyExited
+    } else {
+        WindowsTerminateOutcome::Failed(err)
+    }
+}
+
+#[cfg(windows)]
+fn windows_terminate_pid_checked(pid: u32) -> WindowsTerminateOutcome {
+    const ERROR_INVALID_PARAMETER: u32 = 87;
+    let process = unsafe { OpenProcess(PROCESS_TERMINATE | SYNCHRONIZE, 0, pid) };
+    if process.is_null() {
+        let err = unsafe { GetLastError() };
+        return if err == ERROR_INVALID_PARAMETER {
+            WindowsTerminateOutcome::AlreadyExited
+        } else {
+            WindowsTerminateOutcome::Failed(err)
+        };
+    }
+    let outcome = windows_terminate_handle(process);
     unsafe {
-        TerminateProcess(process, 1);
         CloseHandle(process);
     }
+    outcome
 }
 
 #[cfg(unix)]
@@ -1037,5 +1198,322 @@ mod tests {
                 (41, None),
             ]
         );
+    }
+
+    #[cfg(windows)]
+    mod windows_handle_tests {
+        use super::*;
+        use crate::supervisor_boot_log::set_boot_log_path_for_test;
+        use crate::supervisor_types::BackendStatus;
+        use std::io::{Read, Write};
+        use std::net::TcpListener;
+        use std::os::windows::process::CommandExt;
+        use std::process::{Command, Stdio};
+        use std::sync::mpsc;
+
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+        fn spawn_sleeper() -> Child {
+            Command::new("ping.exe")
+                .args(["-n", "30", "127.0.0.1"])
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .creation_flags(CREATE_NO_WINDOW)
+                .spawn()
+                .expect("spawn ping.exe sleeper")
+        }
+
+        fn spawn_parent_with_sleeper_grandchild() -> Child {
+            Command::new("cmd.exe")
+                .args(["/C", "ping.exe -n 30 127.0.0.1 >nul"])
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .creation_flags(CREATE_NO_WINDOW)
+                .spawn()
+                .expect("spawn cmd.exe with ping.exe child")
+        }
+
+        fn wait_for_ping_descendant(root_pid: u32, root_created_at: u64) -> Vec<PinnedProcess> {
+            let deadline = Instant::now() + Duration::from_secs(5);
+            while Instant::now() < deadline {
+                let tree =
+                    windows_owned_tree(root_pid, root_created_at, WINDOWS_TERMINATE_WAIT_ACCESS);
+                if tree.iter().any(|p| p.name.eq_ignore_ascii_case("ping.exe")) {
+                    return tree;
+                }
+                thread::sleep(Duration::from_millis(25));
+            }
+            Vec::new()
+        }
+
+        fn start_mock_shutdown_server(
+            token: &'static str,
+            on_accept: Option<mpsc::Sender<()>>,
+        ) -> String {
+            let listener = TcpListener::bind("127.0.0.1:0").expect("bind mock shutdown server");
+            let addr = listener.local_addr().expect("mock server addr");
+            thread::spawn(move || {
+                if let Ok((mut stream, _)) = listener.accept() {
+                    let mut buf = [0u8; 1024];
+                    let n = stream.read(&mut buf).unwrap_or(0);
+                    let req = String::from_utf8_lossy(&buf[..n]);
+                    let authed = req.contains(&format!("Authorization: Bearer {token}"));
+                    let resp = if authed {
+                        "HTTP/1.1 202 Accepted\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}"
+                    } else {
+                        "HTTP/1.1 401 Unauthorized\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}"
+                    };
+                    let _ = stream.write_all(resp.as_bytes());
+                    let _ = stream.flush();
+                    if authed {
+                        if let Some(tx) = on_accept {
+                            let _ = tx.send(());
+                        }
+                    }
+                }
+            });
+            format!("http://{addr}")
+        }
+
+        static BOOT_LOG_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+        #[test]
+        fn handle_completion_and_fail_closed_wait_errors() {
+            let _log_guard = BOOT_LOG_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+            const ERROR_ACCESS_DENIED: u32 = 5;
+            let mut child = spawn_sleeper();
+            let pid = child.id();
+
+            let query_wait = unsafe { OpenProcess(WINDOWS_QUERY_WAIT_ACCESS, 0, pid) };
+            let query_only = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid) };
+            let term_wait = unsafe { OpenProcess(WINDOWS_TERMINATE_WAIT_ACCESS, 0, pid) };
+            assert!(!query_wait.is_null());
+            assert!(!query_only.is_null());
+            assert!(!term_wait.is_null());
+
+            // Live process: SYNCHRONIZE handle reports StillRunning.
+            assert_eq!(
+                windows_wait_handle(query_wait, 0),
+                WindowsHandleWaitOutcome::StillRunning
+            );
+            assert!(windows_handle_is_alive(query_wait));
+
+            // Handle WITHOUT SYNCHRONIZE: WaitForSingleObject fails with
+            // ERROR_ACCESS_DENIED and must fail closed (never counted as exited).
+            assert_eq!(
+                windows_wait_handle(query_only, 0),
+                WindowsHandleWaitOutcome::WaitFailed(ERROR_ACCESS_DENIED)
+            );
+            assert!(windows_handle_is_alive(query_only));
+
+            // Terminate through handle with PROCESS_TERMINATE succeeds once.
+            assert_eq!(
+                windows_terminate_handle(term_wait),
+                WindowsTerminateOutcome::Terminated
+            );
+            assert_eq!(
+                windows_wait_handle(term_wait, 2_000),
+                WindowsHandleWaitOutcome::Exited
+            );
+            let _ = child.wait();
+
+            // After kernel completion: SYNCHRONIZE handle reports Exited,
+            // re-termination reports AlreadyExited (not forced/failed), and the
+            // handle lacking SYNCHRONIZE STILL fails closed rather than
+            // returning Exited on a WaitFailed error.
+            assert!(!windows_handle_is_alive(query_wait));
+            assert_eq!(
+                windows_terminate_handle(term_wait),
+                WindowsTerminateOutcome::AlreadyExited
+            );
+            assert_eq!(
+                windows_wait_handle(query_only, 0),
+                WindowsHandleWaitOutcome::WaitFailed(ERROR_ACCESS_DENIED)
+            );
+            assert!(windows_handle_is_alive(query_only));
+
+            unsafe {
+                CloseHandle(query_wait);
+                CloseHandle(query_only);
+                CloseHandle(term_wait);
+            }
+        }
+
+        #[test]
+        fn terminate_handle_reports_failure_separately_from_success() {
+            const ERROR_ACCESS_DENIED: u32 = 5;
+            let mut child = spawn_sleeper();
+            let pid = child.id();
+
+            let no_terminate = unsafe { OpenProcess(WINDOWS_QUERY_WAIT_ACCESS, 0, pid) };
+            assert!(!no_terminate.is_null());
+
+            assert_eq!(
+                windows_terminate_handle(no_terminate),
+                WindowsTerminateOutcome::Failed(ERROR_ACCESS_DENIED)
+            );
+            assert!(windows_handle_is_alive(no_terminate));
+
+            let _ = child.kill();
+            let _ = child.wait();
+            assert_eq!(
+                windows_wait_handle(no_terminate, 2_000),
+                WindowsHandleWaitOutcome::Exited
+            );
+            unsafe {
+                CloseHandle(no_terminate);
+            }
+        }
+
+        #[test]
+        fn exited_pinned_descendant_is_filtered_from_live_checks() {
+            let mut parent = spawn_parent_with_sleeper_grandchild();
+            let parent_created_at =
+                windows_handle_created_at(parent.as_raw_handle() as HANDLE).expect("parent ctime");
+            let tree = wait_for_ping_descendant(parent.id(), parent_created_at);
+            assert!(
+                tree.iter().any(|p| p.name.eq_ignore_ascii_case("ping.exe")),
+                "expected cmd.exe parent to have live ping.exe descendant"
+            );
+            assert!(!windows_everything_gone(
+                &tree,
+                parent.id(),
+                parent_created_at
+            ));
+
+            for proc_ref in &tree {
+                assert_eq!(
+                    windows_terminate_handle(proc_ref.handle),
+                    WindowsTerminateOutcome::Terminated
+                );
+                assert_eq!(
+                    windows_wait_handle(proc_ref.handle, 2_000),
+                    WindowsHandleWaitOutcome::Exited
+                );
+            }
+            let _ = parent.wait();
+
+            assert!(tree.iter().all(|p| !windows_handle_is_alive(p.handle)));
+            assert!(windows_everything_gone(
+                &tree,
+                parent.id(),
+                parent_created_at
+            ));
+        }
+
+        #[test]
+        fn graceful_shutdown_completes_under_3s_with_zero_forced_kills() {
+            let _log_guard = BOOT_LOG_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+            let log_path = std::env::temp_dir()
+                .join(format!("clio-shutdown-graceful-{}.log", std::process::id()));
+            let _ = std::fs::remove_file(&log_path);
+            set_boot_log_path_for_test(Some(log_path.clone()));
+
+            let mut child = Command::new("cmd.exe")
+                .args(["/C", "sort.exe >nul"])
+                .stdin(Stdio::piped())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .creation_flags(CREATE_NO_WINDOW)
+                .spawn()
+                .expect("spawn graceful cmd.exe");
+            let stdin = child.stdin.take().expect("child stdin");
+            let (tx, rx) = mpsc::channel();
+            thread::spawn(move || {
+                let _ = rx.recv();
+                drop(stdin);
+            });
+
+            let url = start_mock_shutdown_server("graceful-tok", Some(tx));
+            let handle = BackendHandle {
+                url,
+                bearer_token: "graceful-tok".into(),
+                status: BackendStatus::Ready,
+                progress: None,
+            };
+
+            let started = Instant::now();
+            reap_child_tree_with_shutdown(&mut child, Some(&handle));
+            let elapsed = started.elapsed();
+
+            set_boot_log_path_for_test(None);
+            let log = std::fs::read_to_string(&log_path).unwrap_or_default();
+            let _ = std::fs::remove_file(&log_path);
+
+            assert!(
+                elapsed < GRACEFUL_SHUTDOWN_STALL,
+                "graceful shutdown took {elapsed:?}, expected < 3s; log:\n{log}"
+            );
+            assert!(matches!(child.try_wait(), Ok(Some(_))));
+            assert!(
+                log.contains("path=graceful") && log.contains("forced=0"),
+                "expected clean graceful log without escalation; got:\n{log}"
+            );
+            assert!(
+                !log.contains("escalation complete"),
+                "unexpected forced escalation on clean shutdown:\n{log}"
+            );
+        }
+
+        #[test]
+        fn stalled_shutdown_escalates_accurately_and_leaves_zero_survivors() {
+            let _log_guard = BOOT_LOG_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+            let log_path = std::env::temp_dir()
+                .join(format!("clio-shutdown-stalled-{}.log", std::process::id()));
+            let _ = std::fs::remove_file(&log_path);
+            set_boot_log_path_for_test(Some(log_path.clone()));
+
+            let mut child = spawn_parent_with_sleeper_grandchild();
+            let parent_created_at =
+                windows_handle_created_at(child.as_raw_handle() as HANDLE).expect("parent ctime");
+            let descendants_before = wait_for_ping_descendant(child.id(), parent_created_at);
+            let ping_pid = descendants_before
+                .iter()
+                .find(|p| p.name.eq_ignore_ascii_case("ping.exe"))
+                .map(|p| p.pid)
+                .expect("expected live ping.exe descendant before stall");
+
+            let url = start_mock_shutdown_server("stalled-tok", None);
+            let handle = BackendHandle {
+                url,
+                bearer_token: "stalled-tok".into(),
+                status: BackendStatus::Ready,
+                progress: None,
+            };
+
+            reap_child_tree_with_shutdown(&mut child, Some(&handle));
+
+            set_boot_log_path_for_test(None);
+            let log = std::fs::read_to_string(&log_path).unwrap_or_default();
+            let _ = std::fs::remove_file(&log_path);
+
+            assert!(matches!(child.try_wait(), Ok(Some(_))));
+            assert!(
+                descendants_before
+                    .iter()
+                    .all(|p| !windows_handle_is_alive(p.handle)),
+                "all descendants must reach kernel completion after escalation; log:\n{log}"
+            );
+            assert!(
+                windows_everything_gone(&descendants_before, child.id(), parent_created_at),
+                "zero survivors allowed after stalled escalation"
+            );
+            let expected_ping = format!("{ping_pid}:ping.exe");
+            let log_lower = log.to_ascii_lowercase();
+            assert!(
+                log.contains("path=stalled_force_killed")
+                    && log.contains("forced_failed=0")
+                    && log.contains("launcher_kill_attempted=true")
+                    && log.contains("launcher_killed=true")
+                    && log.contains("launcher_kill_failed=false")
+                    && log.contains("handle_wait_incomplete=0")
+                    && log.contains("handle_wait_failed=0")
+                    && log_lower.contains(&expected_ping)
+                    && !log.contains("forced=0"),
+                "expected accurate forced/failure/wait accounting including {expected_ping}; got:\n{log}"
+            );
+        }
     }
 }
