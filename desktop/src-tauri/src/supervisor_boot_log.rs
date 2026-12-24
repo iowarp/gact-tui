@@ -50,6 +50,13 @@ pub(crate) fn boot_log_path() -> Option<PathBuf> {
     BOOT_LOG_PATH.lock().ok().and_then(|g| g.clone())
 }
 
+#[cfg(test)]
+pub(crate) fn set_boot_log_path_for_test(path: Option<PathBuf>) {
+    if let Ok(mut g) = BOOT_LOG_PATH.lock() {
+        *g = path;
+    }
+}
+
 /// Current boot-transcript size, used as a monotone startup-progress marker.
 pub(crate) fn boot_log_size() -> Option<u64> {
     fs::metadata(boot_log_path()?)

@@ -660,9 +660,9 @@ enum WindowsCreationTime {
 /// process — `ERROR_ACCESS_DENIED`).
 #[cfg(windows)]
 fn windows_process_created_at(pid: u32) -> Option<WindowsCreationTime> {
-    use windows_sys::Win32::Foundation::{CloseHandle, FILETIME, STILL_ACTIVE};
+    use windows_sys::Win32::Foundation::{CloseHandle, FILETIME, WAIT_OBJECT_0};
     use windows_sys::Win32::System::Threading::{
-        GetExitCodeProcess, GetProcessTimes, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION,
+        GetProcessTimes, OpenProcess, WaitForSingleObject, PROCESS_QUERY_LIMITED_INFORMATION,
     };
 
     // ERROR_ACCESS_DENIED: the process exists but this caller cannot query
@@ -670,23 +670,37 @@ fn windows_process_created_at(pid: u32) -> Option<WindowsCreationTime> {
     // (most commonly ERROR_INVALID_PARAMETER for a PID with no process) is
     // treated as "does not exist".
     const ERROR_ACCESS_DENIED: i32 = 5;
+    let synchronize = crate::supervisor_shutdown::SYNCHRONIZE;
 
-    let handle = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid) };
-    if handle.is_null() {
-        let denied = std::io::Error::last_os_error().raw_os_error() == Some(ERROR_ACCESS_DENIED);
-        return if denied {
-            Some(WindowsCreationTime::Unknown)
+    let (handle, has_synchronize) = {
+        let with_sync =
+            unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | synchronize, 0, pid) };
+        if !with_sync.is_null() {
+            (with_sync, true)
+        } else if std::io::Error::last_os_error().raw_os_error() == Some(ERROR_ACCESS_DENIED) {
+            let query_only = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid) };
+            if !query_only.is_null() {
+                (query_only, false)
+            } else if std::io::Error::last_os_error().raw_os_error() == Some(ERROR_ACCESS_DENIED) {
+                return Some(WindowsCreationTime::Unknown);
+            } else {
+                return None;
+            }
         } else {
-            None
-        };
-    }
-    let mut exit_code: u32 = 0;
-    let got_exit = unsafe { GetExitCodeProcess(handle, &mut exit_code) };
-    if got_exit != 0 && exit_code != STILL_ACTIVE as u32 {
-        unsafe {
-            CloseHandle(handle);
+            return None;
         }
-        return None;
+    };
+    if has_synchronize {
+        // Only treat the process as gone when kernel handle completion
+        // explicitly returns WAIT_OBJECT_0; WAIT_TIMEOUT and WAIT_FAILED both
+        // fail closed so an exiting or unwaitable process is never miscounted
+        // as exited.
+        if unsafe { WaitForSingleObject(handle, 0) } == WAIT_OBJECT_0 {
+            unsafe {
+                CloseHandle(handle);
+            }
+            return None;
+        }
     }
     let mut creation = FILETIME {
         dwLowDateTime: 0,
