@@ -36,9 +36,12 @@ export function unreadableReply(error: unknown): boolean {
 }
 
 /** `text` when it reads as a short sentence for people; otherwise `undefined`. */
-export function humanFailureText(text: string | undefined | null): string | undefined {
+export function humanFailureText(
+  text: string | undefined | null,
+  maxLength = 160,
+): string | undefined {
   const trimmed = text?.trim();
-  if (!trimmed || trimmed.length > 160 || TECHNICAL.test(trimmed)) return undefined;
+  if (!trimmed || trimmed.length > maxLength || TECHNICAL.test(trimmed)) return undefined;
   return /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
 }
 

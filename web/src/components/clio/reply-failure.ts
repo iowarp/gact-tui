@@ -32,6 +32,18 @@ export function replyFailureCode(errorInfo: Record<string, unknown> | undefined)
 /** Identifiers a sentence for people does not contain (`unanswered_call`, a record id). */
 const IDENTIFIER = /\b[a-z]+_[a-z\d_]+\b|\b[\da-f]{8}-[\da-f]{4}-/u;
 
+/** The longest first sentence of a provider's own message shown in the reply's row. */
+const PROVIDER_SENTENCE_CHARS = 300;
+
+function peopleSentence(text: string | undefined, maxLength?: number): string | undefined {
+  return text && !IDENTIFIER.test(text) ? humanFailureText(text, maxLength) : undefined;
+}
+
+/** The first sentence of `text`, as written. */
+function firstSentence(text: string): string {
+  return text.split(/(?<=[.!?])\s+(?=[\p{Lu}\p{N}])/u, 1)[0] ?? text;
+}
+
 /** True when the reply failed on the conversation's saved context. */
 export function storedContextFailed(errorInfo: Record<string, unknown> | undefined): boolean {
   return STORED_CONTEXT_FAILURES.has(replyFailureCode(errorInfo));
@@ -100,7 +112,9 @@ export function replyFailureReason(
   ) {
     const provider =
       options?.providerLabel?.trim() ||
-      (cleaned && /copilot/iu.test(cleaned) ? providerDisplayName(undefined, 'copilot') : undefined);
+      (cleaned && /copilot/iu.test(cleaned)
+        ? providerDisplayName(undefined, 'copilot')
+        : undefined);
     return provider
       ? t`${ph({ provider })} support is not installed on the connected agent. Install it from Models, then try again.`
       : t`This model provider’s support is not installed on the connected agent. Install it from Models, then try again.`;
@@ -122,7 +136,13 @@ export function replyFailureReason(
     return t`This conversation’s saved history couldn’t be read.`;
   if (code === 'arc_context_write_failed')
     return t`This conversation’s progress couldn’t be saved.`;
-  const sentence = cleaned && !IDENTIFIER.test(cleaned) ? humanFailureText(cleaned) : undefined;
+  // A provider's message is its own words; when it goes on past one short sentence
+  // (advice for developers, the HTTP status), its first sentence still stands alone.
+  const sentence =
+    peopleSentence(cleaned) ??
+    (code === 'provider_error' && cleaned
+      ? peopleSentence(firstSentence(cleaned), PROVIDER_SENTENCE_CHARS)
+      : undefined);
   if (sentence) return sentence;
   if (code && code !== 'agent_error') return humanizeProtocolValue(code);
   return cleaned ? t`The service hit an error.` : undefined;
