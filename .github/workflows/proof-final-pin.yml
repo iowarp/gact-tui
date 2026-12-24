@@ -2,7 +2,7 @@ name: proof-final-pin
 
 # Temporary hosted proof of the combined Web pin with the startup change and the local ZIP fix
 # (export/folder, MCP status, marketplace trust, local ZIP, agent delete, inline provider reason,
-# startup input) against agent 171eacf
+# startup input) against agent 415f3ae
 # on Windows. The control branch runs the local ZIP case on the product without its fix.
 # Lives only on proof branches.
 on:
@@ -12,7 +12,7 @@ on:
 
 jobs:
   proof:
-    name: proof (windows, agent 171eacf, ${{ github.ref_name }})
+    name: proof (windows, agent 415f3ae, ${{ github.ref_name }})
     runs-on: windows-latest
     timeout-minutes: 75
     steps:
@@ -23,7 +23,7 @@ jobs:
       - id: agent
         uses: ./.github/actions/clio-agent-stack
         with:
-          ref: 171eacffddca2cba549c974ece7ed8ffaeda9066
+          ref: 415f3ae9b89ba2ef48955f2ce5247a361fc252a1
       - uses: pnpm/action-setup@v4
         with:
           version: '9.15.9'

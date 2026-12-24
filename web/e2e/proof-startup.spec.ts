@@ -32,12 +32,45 @@ test('text typed at startup is kept and the first send works (en)', async ({ pag
   const input = composerInput(page);
   await expect(input).toBeEditable({ timeout: 45_000 });
   const editableMs = Date.now() - started;
+  const requests: string[] = [];
+  page.on('request', (sent) => {
+    if (sent.resourceType() === 'fetch' || sent.resourceType() === 'xhr')
+      requests.push(`${Date.now() - started} ${sent.method()} ${new URL(sent.url()).pathname}`);
+  });
+  await input.evaluate((node) => {
+    (node as unknown as { __probe: boolean }).__probe = true;
+  });
   await input.click();
   await page.keyboard.type('STARTUP_PROBE early text', { delay: 15 });
   const typedMs = Date.now() - started;
+  // Diagnose a lost draft: same node or a remount, cleared in place, or focus elsewhere.
+  const samples: unknown[] = [];
+  for (let index = 0; index < 24; index += 1) {
+    samples.push(
+      await page.evaluate((at) => {
+        const field = document.querySelector<HTMLElement>('[role="combobox"][aria-label^="Ask "]');
+        const active = document.activeElement;
+        return {
+          at,
+          text: field?.innerText ?? null,
+          same_node: Boolean(field && (field as unknown as { __probe?: boolean }).__probe),
+          fields: document.querySelectorAll('[role="combobox"][aria-label^="Ask "]').length,
+          active: active
+            ? `${active.tagName}${active.getAttribute('aria-label') ? `[${active.getAttribute('aria-label')}]` : ''}`
+            : null,
+          path: location.pathname,
+        };
+      }, Date.now() - started),
+    );
+    await page.waitForTimeout(250);
+  }
   // Let every deferred module, query and the stream settle, then read the field again.
   await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => undefined);
   await page.waitForTimeout(3_000);
+  writeFileSync(
+    join(OUT, 'diagnostics.json'),
+    JSON.stringify({ editableMs, typedMs, samples, requests }, null, 2),
+  );
   await expect(input).toHaveText('STARTUP_PROBE early text');
   await page.screenshot({ path: join(OUT, 'en-1-typed-retained-1280.png') });
 

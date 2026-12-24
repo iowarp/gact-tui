@@ -102,39 +102,28 @@ async function settle(page: Page): Promise<void> {
   );
 }
 
-interface Preset {
-  id: string;
-  provider_id?: string;
-  api_base?: string;
-  models?: unknown[];
-}
-
-/** Save the synthetic server as a llama.cpp server and find the provider id its models carry. */
+/** Save the synthetic server as the llama.cpp server; its id is the provider id its models carry. */
 async function syntheticProvider(request: APIRequestContext): Promise<string> {
-  const saved = await apiJson<Record<string, unknown>>(request, 'POST', '/v1/providers/servers', {
+  const saved = await apiJson<{ id: string }>(request, 'POST', '/v1/providers/servers', {
     preset_id: 'llama_cpp',
     address: base,
     label: 'Synthetic quota provider',
   });
   observe('server.saved', saved);
-  let found: Preset | undefined;
+  let models: unknown;
   await expect
     .poll(
       async () => {
-        await apiJson(request, 'POST', '/v1/providers/models/refresh', {}).catch(() => undefined);
-        const lm = await apiJson<{ presets?: Preset[] }>(request, 'GET', '/v1/providers/lm');
-        found = (lm.presets ?? []).find(
-          (preset) =>
-            (preset.api_base ?? '').includes(new URL(base).host) &&
-            JSON.stringify(preset.models ?? []).includes(MODEL),
+        models = await apiJson(request, 'GET', `/v1/providers/${saved.id}/models`).catch(
+          (error: unknown) => String(error),
         );
-        return Boolean(found);
+        return JSON.stringify(models).includes(MODEL);
       },
       { timeout: 60_000 },
     )
     .toBe(true);
-  observe('server.preset', found);
-  return found!.provider_id || found!.id;
+  observe('server.models', models);
+  return saved.id;
 }
 
 async function failingSession(
