@@ -6,7 +6,7 @@ import { AppRouter } from '@/lib/app-router';
 import './index.css';
 import { AppProviders } from '@/providers/app-providers';
 import { RouteErrorBoundary } from '@/components/clio/route-error-boundary';
-import { RevealDesktopWindow } from '@/components/clio/reveal-desktop-window';
+import { onStartupWindowRevealed, RevealDesktopWindow } from '@/components/clio/reveal-desktop-window';
 import { removeLegacyCredentialStorage } from '@/lib/legacy-credential-storage';
 import { holdModalBodyPointerEvents } from '@/components/ui/overlay-container';
 import { loadRouteChunk, routeChunkForPath } from '@/lib/route-chunks';
@@ -43,9 +43,14 @@ function mountApp() {
       </AppRouter>
     </StrictMode>,
   );
-  // The connect screen moves on to a conversation once it reconnects: fetch
-  // that page while the connection resolves rather than after it.
-  if (openingRoute === 'connection') void loadRouteChunk('workspace').catch(() => undefined);
+  // Defer non-first-paint desktop startup work (native menu/tray copy and
+  // workspace route prefetch) until the startup window is on screen.
+  onStartupWindowRevealed(() => {
+    void import('@/tauri/native-copy').then(({ sendNativeCopy }) => sendNativeCopy());
+    if (openingRoute === 'connection') {
+      void loadRouteChunk('workspace').catch(() => undefined);
+    }
+  });
 }
 
 // The desktop window is revealed on the first commit (#739 B2), so waiting for

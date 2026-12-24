@@ -18,6 +18,7 @@ import { openMachinesMenu } from '@/lib/clio-menu-request';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { AppWindowBand } from '@/components/clio/app-window-band';
 import { DesktopWindowLifecycle } from '@/components/clio/desktop-window-lifecycle';
+import { onStartupWindowRevealed } from '@/components/clio/reveal-desktop-window';
 import { WindowControls } from '@/components/clio/window-controls';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { checkForDesktopUpdate, scheduleBackgroundUpdateCheck } from '@/tauri/desktop-updater';
@@ -231,6 +232,11 @@ export default function App() {
     if (brand.homeUrl) openLink(brand.homeUrl);
     else navigate('/settings/about', { state: settingsReturnState });
   });
+  const [startupWindowRevealed, setStartupWindowRevealed] = useState(() => !desktopHost);
+  useEffect(() => {
+    if (!desktopHost) return;
+    return onStartupWindowRevealed(() => setStartupWindowRevealed(true));
+  }, [desktopHost]);
 
   if (location.pathname === '/oauth/mcp') return <McpOAuthReturn />;
 
@@ -300,9 +306,11 @@ export default function App() {
       <AppWindowBand />
       <div className="desktop-content min-h-0 flex-1 overflow-hidden">{appContent}</div>
       <WindowControls />
-      <Suspense fallback={null}>
-        <WhatsNewDialog />
-      </Suspense>
+      {startupWindowRevealed ? (
+        <Suspense fallback={null}>
+          <WhatsNewDialog />
+        </Suspense>
+      ) : null}
     </div>
   );
 }
