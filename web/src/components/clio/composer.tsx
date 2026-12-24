@@ -313,22 +313,14 @@ export function ClioComposer({
     inputRef,
   });
   const catalogBlocking = catalogPreparing && state !== 'running';
-  const submitControlsDisabled = Boolean(
-    controlsDisabled || catalogBlocking || connectedSources.pending || removingAttachment,
-  );
+  const submitBlocked = Boolean(disabled || connectedSources.pending || removingAttachment);
   const hasDraftContent = Boolean(input.trim() || selectedReferences.length || annotations.length);
   const hasSendableContent = hasDraftContent || hasAttachedFiles;
   const modelSettling =
     !input.trim().startsWith('/') && modelCatalogStatus === 'loading' && !selectedOption;
   const holdableWait = awaitingService || catalogBlocking || modelSettling;
-  const canHoldSend =
-    hasSendableContent &&
-    !disabled &&
-    !connectedSources.pending &&
-    !removingAttachment &&
-    holdableWait;
-  const readyToSubmit =
-    !awaitingService && !submitControlsDisabled && !modelSettling && hasSendableContent;
+  const canHoldSend = hasSendableContent && !submitBlocked && holdableWait;
+  const readyToSubmit = !holdableWait && !submitBlocked && hasSendableContent;
   const heldSend = useComposerHeldSend({
     ready: readyToSubmit,
     hasContent: hasSendableContent,
@@ -352,7 +344,7 @@ export function ClioComposer({
     const form = rootRef.current?.querySelector('form');
     const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
     if (!form || !submit) return;
-    if (submit.disabled || awaitingService || modelSettling) {
+    if (submit.disabled || holdableWait) {
       if (canHoldSend) heldSend.hold(delivery ?? composerDelivery(state, false));
       return;
     }
@@ -512,6 +504,10 @@ export function ClioComposer({
         multiple
         onError={onAttachmentError}
         onSubmit={async ({ files, text }) => {
+          if (holdableWait) {
+            if (canHoldSend) heldSend.hold(nextDeliveryRef.current ?? composerDelivery(state, false));
+            throw new Error('Composer is waiting to finish connecting before sending.');
+          }
           heldSend.cancel();
           arrivalSend.cancel();
           if (connectedSources.pending)
@@ -692,7 +688,7 @@ export function ClioComposer({
             // No submit square (Stop shows while work runs with nothing typed): nothing to send.
             if (!submit) return;
             const delivery = composerDelivery(state, event.ctrlKey || event.metaKey);
-            if (submit.disabled || awaitingService || modelSettling) {
+            if (submit.disabled || holdableWait) {
               if (canHoldSend) heldSend.hold(delivery);
               return;
             }
@@ -757,12 +753,12 @@ export function ClioComposer({
               state={state}
               hasContent={hasDraftContent}
               referenced={selectedReferences.length > 0 || annotations.length > 0}
-              disabled={submitControlsDisabled}
+              disabled={submitBlocked}
               onSubmit={(event) => {
                 const delivery = composerDelivery(state, event.ctrlKey || event.metaKey);
                 // Send while the service is starting, reconnecting, or settling keeps the
                 // message and sends it once ready, as Enter does.
-                if (awaitingService || modelSettling) {
+                if (holdableWait) {
                   event.preventDefault();
                   if (canHoldSend) heldSend.hold(delivery);
                   return;
