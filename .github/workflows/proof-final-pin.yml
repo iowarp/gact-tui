@@ -1,0 +1,59 @@
+name: proof-final-pin
+
+# Temporary hosted proof of the combined Web pin with the startup change and the local ZIP fix
+# (export/folder, MCP status, marketplace trust, local ZIP, startup input) against agent 171eacf
+# on Windows. The control branch runs the local ZIP case on the product without its fix.
+# Lives only on proof branches.
+on:
+  push:
+    branches: [jaimecernuda-web-startup-pin-proof, jaimecernuda-web-startup-pin-control]
+  workflow_dispatch:
+
+jobs:
+  proof:
+    name: proof (windows, agent 171eacf, ${{ github.ref_name }})
+    runs-on: windows-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: agent
+        uses: ./.github/actions/clio-agent-stack
+        with:
+          ref: 171eacffddca2cba549c974ece7ed8ffaeda9066
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '9.15.9'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm --dir web exec playwright install chromium
+      - name: Export, MCP status, marketplace trust, local ZIP and startup through the real service
+        env:
+          CLIO_AGENT_CHECKOUT: ${{ steps.agent.outputs.checkout }}
+          REAL_STACK_DIR: ${{ runner.temp }}/real-stack
+          REAL_STACK_PYTHON: python
+          PROOF_AGENT: candidate
+          PROOF_WEB: combined
+          # Keep the tiny synthetic files referenced, not copied into CAS, so
+          # changing or deleting them is a real historical omission.
+          CLIO_ARTIFACT_CAS_MAX_FILE_BYTES: '4'
+          PROOF_SPECS: ${{ github.ref_name == 'jaimecernuda-web-startup-pin-control' && 'e2e/proof-local-zip.spec.ts' || 'e2e/proof-1921.spec.ts e2e/proof-635.spec.ts e2e/proof-local-zip.spec.ts e2e/proof-marketplace.spec.ts e2e/proof-startup.spec.ts' }}
+        shell: bash
+        run: pnpm --dir web exec playwright test $PROOF_SPECS --workers 1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: proof-${{ github.ref_name }}-windows
+          path: |
+            web/test-results/**/*.png
+            web/test-results/**/*.json
+            web/test-results/**/*.md
+            ${{ runner.temp }}/real-stack/agent.log
+          retention-days: 14
