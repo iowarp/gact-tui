@@ -571,8 +571,16 @@ async function crossClientPass(browser, revision) {
       separateReads.length === 0,
       separateReads.map((row) => `${row.origin}${row.path}`).join(', '),
     );
+    // Rows carry live readiness text of their own; judge the list by its plugins.
     const separateAfter = await separate.ui.page.locator('[data-slot="item-row"]').allInnerTexts();
-    check('cross-client: separate service list unchanged', JSON.stringify(separateAfter) === JSON.stringify(separateRows));
+    const names = (rows) => rows.map((text) => text.split('\n')[0].trim());
+    const changed = separateAfter.findIndex((text, index) => text !== separateRows[index]);
+    check(
+      'cross-client: separate service lists the same plugins',
+      JSON.stringify(names(separateAfter)) === JSON.stringify(names(separateRows)) &&
+        !separateAfter.some((text) => text.includes('Beta source copy')),
+      changed < 0 ? 'no row text changed' : `row ${changed}: ${JSON.stringify(separateRows[changed] ?? '')} -> ${JSON.stringify(separateAfter[changed] ?? '')}`.slice(0, 600),
+    );
     check(
       'cross-client: every client stays on its own service',
       [actor, library, detail].every(({ ui }) => ui.seen.reads.every((row) => row.origin === agentUrl)) &&
