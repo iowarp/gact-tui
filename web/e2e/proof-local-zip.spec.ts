@@ -86,8 +86,10 @@ async function downloadItem(page: Page, locale: Locale) {
   const actions = page
     .getByRole('button', { name: label(locale, 'Actions for {name}', 'private-local') })
     .first();
-  await expect(actions).toBeVisible({ timeout: 30_000 });
-  await actions.click();
+  await expect(actions).toBeAttached({ timeout: 30_000 });
+  // Row actions are revealed by hover or focus; open the menu from the keyboard.
+  await actions.focus();
+  await page.keyboard.press('Enter');
   const item = page.getByRole('menuitem', { name: label(locale, 'Download marketplace ZIP') });
   await expect(item).toBeVisible();
   return item;
@@ -146,7 +148,8 @@ test('an empty private marketplace and its last removed item offer no ZIP (el)',
   await page
     .getByRole('button', { name: label(locale, 'Delete {name}', name) })
     .first()
-    .click();
+    .focus();
+  await page.keyboard.press('Enter');
   const deleted = page.waitForResponse(
     (response) =>
       response.url().includes('/v1/agents/user/') && response.request().method() === 'DELETE',
