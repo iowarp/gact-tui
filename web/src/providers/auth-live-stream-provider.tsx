@@ -7,6 +7,7 @@ import {
 } from '@/hooks/use-auth-subject';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
+import { changesMcpServerStatus, invalidateMcpServerStatus } from '@/lib/mcp-server-status-reads';
 import { invalidatePluginDependents } from '@/lib/plugin-dependent-reads';
 import { queryKeys } from '@/lib/query-keys';
 import { STREAM_RECONNECT_BASE_MS } from '@/lib/runtime-limits';
@@ -39,7 +40,7 @@ function createGlobalStreamState(scope: string): GlobalStreamState {
 
 /**
  * Single app-wide `/v1/events` SSE subscriber for auth lifecycle, catalog updates,
- * delegation changes, plugin updates, and memory notifications.
+ * delegation changes, plugin updates, MCP server status and memory notifications.
  * Works on every route (Settings, Home, Model Picker, Workspace) while holding only
  * one global HTTP/1.1 SSE connection per tab, persisting its cursor across hidden-tab
  * pauses and cancelled navigations.
@@ -133,9 +134,13 @@ export function AuthLiveStreamSubscriber() {
                 queryKey: queryKeys.providerCatalog(settings.endpoint),
               });
               void invalidatePluginDependents(queryClient, { endpoint: settings.endpoint, token });
+              void invalidateMcpServerStatus(queryClient, settings.endpoint);
             } else if (frame.eventName === 'plugins.updated') {
               // Another client or the service changed installed plugins or marketplaces.
               void invalidatePluginDependents(queryClient, { endpoint: settings.endpoint, token });
+            } else if (changesMcpServerStatus(frame.eventName)) {
+              // A server failed or answers again, possibly from another client's reconnect.
+              void invalidateMcpServerStatus(queryClient, settings.endpoint);
             }
             reconnectDelay = STREAM_RECONNECT_BASE_MS;
             dispatchMemoryChangeFrame(frame, {
