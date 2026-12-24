@@ -191,8 +191,7 @@ export function ExtensionLibraryYours({
         ref: plugin.ref,
         pending: plugin.pending_trust,
       };
-      const unavailablePage =
-        unavailablePageByPlugin.get(plugin.id) ?? unavailablePageByPlugin.get(plugin.ref);
+      const unavailablePage = unavailablePageByPlugin.get(plugin.ref);
       const unavailableReason = plugin.unavailable?.message;
       const unavailableHint =
         plugin.unavailable?.fix && unavailableReason

@@ -137,6 +137,7 @@ export type ClioQueryNamespace =
   | 'pending-steers'
   | 'plugin-marketplaces'
   | 'plugin-marketplace-updates'
+  | 'plugin-inspection'
   | 'plugins'
   | 'queued-messages'
   | 'tools'

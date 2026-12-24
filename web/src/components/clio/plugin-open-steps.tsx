@@ -1,7 +1,9 @@
 import type { PluginPageStatus } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { formatDuration } from '@/lib/format';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { StepList, type StepListStep, type StepState } from './primitives/step-list';
 import { t } from '@lingui/core/macro';
 
@@ -36,8 +38,9 @@ function stepLabel(id: string): string | undefined {
  */
 export function PluginOpenSteps({ pageId }: { pageId: string }) {
   const repository = useRepository();
+  const { settings } = useConnectionSettings();
   const status = useQuery({
-    queryKey: ['plugin-page-status', pageId],
+    queryKey: ['plugin-page-status', connectionScope(settings), pageId],
     queryFn: ({ signal }) => repository.pluginPageStatus(pageId, signal),
     refetchInterval: (query) => (query.state.status === 'error' ? false : POLL_MS),
     retry: false,

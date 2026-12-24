@@ -1,9 +1,4 @@
-import type {
-  MarketplaceUpdateStatus,
-  PluginEntry,
-  PluginPage,
-  SavedMcpService,
-} from '@clio/core/v3';
+import type { MarketplaceUpdateStatus, PluginEntry, SavedMcpService } from '@clio/core/v3';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -37,6 +32,7 @@ import {
   type ExtensionType,
 } from '@/lib/extension-library-entries';
 import { queryKeys } from '@/lib/query-keys';
+import { catalogPluginByReference, unavailablePagesByPluginRef } from '@/lib/plugin-catalog-tree';
 import { newItemKey } from '@/lib/settings-row-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ConnectorPane } from './connector-pane';
@@ -163,21 +159,27 @@ function ExtensionLibraryContents({
   if (requestReady && handledLocation !== location) {
     setHandledLocation(location);
     const { selectConnection, selectPluginRef } = requested;
-    const matchedConnector = (connectorRows ?? []).find(
-      (item) =>
-        (selectConnection && item.id === selectConnection) ||
-        (selectPluginRef &&
-          (item.plugin_ref === selectPluginRef || item.plugin === selectPluginRef)),
-    );
+    const bareConnectorPlugin =
+      selectPluginRef && !selectPluginRef.includes('/') ? selectPluginRef : undefined;
+    const bareConnectors = bareConnectorPlugin
+      ? (connectorRows ?? []).filter((item) => item.plugin === bareConnectorPlugin)
+      : [];
+    const bareIsUnique =
+      bareConnectors.length === 1 &&
+      (catalogPlugins ?? []).filter((item) => item.id === bareConnectorPlugin).length <= 1;
+    const matchedConnector =
+      (connectorRows ?? []).find(
+        (item) =>
+          (selectConnection && item.id === selectConnection) ||
+          (selectPluginRef && item.plugin_ref === selectPluginRef),
+      ) ?? (bareIsUnique ? bareConnectors[0] : undefined);
     if (matchedConnector) {
       setType('plugins');
       setView(listedInYours(matchedConnector) ? 'yours' : 'discover');
       setDetail({ kind: 'connector', id: matchedConnector.id });
     } else {
       const matchedPlugin = selectPluginRef
-        ? (catalogPlugins ?? []).find(
-            (item) => item.ref === selectPluginRef || item.id === selectPluginRef,
-          )
+        ? catalogPluginByReference(catalogPlugins ?? [], selectPluginRef)
         : undefined;
       if (matchedPlugin) {
         setType('plugins');
@@ -404,12 +406,10 @@ function ExtensionLibraryContents({
 
   // Unavailable plugin pages are hidden in the left bar (#80); surface their real cause
   // and a Retry control on the owning plugin's Extensions row instead.
-  const unavailablePageByPlugin = new Map<string, PluginPage>();
-  for (const page of pluginPages.data ?? []) {
-    if (!page.available && !unavailablePageByPlugin.has(page.plugin)) {
-      unavailablePageByPlugin.set(page.plugin, page);
-    }
-  }
+  const unavailablePageByPlugin = unavailablePagesByPluginRef(
+    pluginPages.data ?? [],
+    catalogPlugins ?? [],
+  );
   const retryPluginPages = () => {
     invalidatePluginPages(queryClient);
     void pluginPages.refetch();

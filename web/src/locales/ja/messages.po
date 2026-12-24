@@ -8,206 +8,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: @lingui/cli\n"
 
-#: src/components/clio/plugin-explorer.tsx
-msgid "Agent card (read-only)"
-msgstr "エージェントカード（読み取り専用）"
-
-#: src/routes/code-page.tsx
-msgid "Base branch"
-msgstr "ベースブランチ"
-
-#: src/routes/code-page.tsx
-msgid "Base branch (current)"
-msgstr "ベースブランチ（現在）"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Base:"
-msgstr "ベース:"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Changes landed"
-msgstr "変更を反映しました"
-
-#: src/routes/code-page.tsx
-msgid "Changes run in an isolated Git worktree."
-msgstr "変更は分離されたGitワークツリーで実行されます。"
-
-#: src/routes/code-page.tsx
-msgid "Checking connected coding agents…"
-msgstr "接続済みのコーディングエージェントを確認中…"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Commit message"
-msgstr "コミットメッセージ"
-
-#: src/components/clio/external-agent-settings.tsx
-msgid "Connected agent settings"
-msgstr "接続中のエージェント設定"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Could not land branch"
-msgstr "ブランチを反映できませんでした"
-
-#: src/routes/code-page.tsx
-msgid "Could not start external agent session"
-msgstr "外部エージェントのセッションを開始できませんでした"
-
-#: src/components/clio/external-agent-settings.tsx
-msgid "Could not update agent setting"
-msgstr "エージェント設定を更新できませんでした"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Diff truncated to keep the preview responsive."
-msgstr "プレビューの応答性を保つため差分を省略しました。"
-
-#: src/lib/extension-library-entries.ts
-msgid "External agent"
-msgstr "外部エージェント"
-
-#: src/components/clio/plugin-explorer.tsx
-msgid "External agent session"
-msgstr "外部エージェントセッション"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Fast-forward {branch}"
-msgstr "{branch}を早送りマージ"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Land changes"
-msgstr "変更を反映"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Landing strategy"
-msgstr "反映方法"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Landing…"
-msgstr "反映中…"
-
-#: src/routes/code-page.tsx
-msgid "Leave blank to use workspace root"
-msgstr "空欄の場合はワークスペースルートを使用"
-
-#: src/components/clio/external-agent-settings.tsx
-msgid "Loading agent settings…"
-msgstr "エージェント設定を読み込み中…"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Merge into {branch}"
-msgstr "{branch}にマージ"
-
-#: src/routes/code-page.tsx
-msgid "New Code session"
-msgstr "新しいCodeセッション"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "No changes in this worktree yet."
-msgstr "このワークツリーにはまだ変更がありません。"
-
-#: src/components/clio/external-agent-settings.tsx
-msgid "No configurable settings reported for this session yet."
-msgstr "このセッションで設定可能な項目はまだ報告されていません。"
-
-#: src/routes/code-page.tsx
-msgid "No external coding agent plugin is installed yet."
-msgstr "外部コーディングエージェントのプラグインはまだインストールされていません。"
-
-#: src/routes/code-page.tsx
-msgid "No sessions with this agent yet."
-msgstr "このエージェントのセッションはまだありません。"
-
-#: src/routes/code-page.tsx
-msgid "Open Extensions"
-msgstr "拡張機能を開く"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Optional commit message…"
-msgstr "任意のコミットメッセージ…"
-
-#: src/lib/streaming/stream-notices.ts
-msgid "Permission declined ({label})"
-msgstr "権限が拒否されました（{label}）"
-
-#: src/components/clio/external-agent-settings.tsx
-msgid "Push notifications"
-msgstr "プッシュ通知"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Reading worktree diff…"
-msgstr "ワークツリーの差分を読み込み中…"
-
-#: src/routes/code-page.tsx
-msgid "Recent sessions"
-msgstr "最近のセッション"
-
-#: src/routes/code-page.tsx
-msgid "Repository or folder path (optional — defaults to workspace root)"
-msgstr "リポジトリまたはフォルダーのパス（任意・既定はワークスペースルート）"
-
-#: src/routes/code-page.tsx
-msgid "Select a workspace before starting a Code session."
-msgstr "Codeセッションを開始する前にワークスペースを選択してください。"
-
-#: src/routes/code-page.tsx
-msgid "Select a workspace…"
-msgstr "ワークスペースを選択…"
-
-#: src/routes/code-page.tsx
-msgid "Session title"
-msgstr "セッションタイトル"
-
-#: src/components/clio/plugin-explorer.tsx
-msgid "Settings scope"
-msgstr "設定の対象"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Squash onto {branch}"
-msgstr "{branch}にスカッシュ統合"
-
-#: src/routes/code-page.tsx
-msgid "Start a new Code session"
-msgstr "新しいCodeセッションを開始"
-
-#: src/components/clio/external-agent-settings.tsx
-msgid "Start a session with this agent to view and change its live settings."
-msgstr "このエージェントのライブ設定を確認・変更するにはセッションを開始してください。"
-
-#: src/components/clio/external-agent-settings.tsx
-msgid "State history"
-msgstr "状態履歴"
-
-#: src/components/clio/external-agent-settings.tsx
-msgid "Streaming"
-msgstr "ストリーミング"
-
-#: src/lib/streaming/stream-notices.ts
-msgid "The external agent permission request was declined."
-msgstr "外部エージェントの権限リクエストが拒否されました。"
-
-#: src/components/clio/external-agent-settings.tsx
-msgid "This A2A agent did not advertise configurable settings (Agent Card is read-only)."
-msgstr "このA2Aエージェントは設定可能な項目を公開していません（エージェントカードは読み取り専用です）。"
-
-#: src/routes/code-page.tsx
-msgid "Uses your {agent} sign-in and model catalog"
-msgstr "{agent}のサインインとモデルカタログを使用します"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Worktree changes"
-msgstr "ワークツリーの変更"
-
-#: src/routes/code-page.tsx
-msgid "e.g. Fix parser edge cases"
-msgstr "例: パーサーのエッジケースを修正"
-
-#: src/components/clio/extension-library-list.tsx
-msgid "{name} unavailable"
-msgstr "{name}は利用できません"
-
-#: src/lib/extension-library-entries.ts
-msgid "{protocol} agent"
-msgstr "{protocol}エージェント"
-
 #: src/components/clio/settings-models-rows.tsx
 msgid "— s"
 msgstr "— s"
@@ -4218,6 +4018,10 @@ msgstr "{name}の保持データを削除"
 msgid "{name} delivered to the agent's turn"
 msgstr "{name}をエージェントのターンに届けました"
 
+#: src/components/clio/marketplace-manager.tsx
+msgid "{name} did not change"
+msgstr "{name} は変更されませんでした"
+
 #: src/components/clio/a2ui-action-lifecycle.tsx
 msgid "{name} failed"
 msgstr "{name}に失敗しました"
@@ -4238,6 +4042,10 @@ msgstr "{name}は重複として無視されました"
 #: src/components/clio/service-management-panel.tsx
 msgid "{name} install"
 msgstr "{name}をインストール"
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "{name} is already up to date"
+msgstr "{name} はすでに最新です"
 
 #: src/components/clio/ndp-browser-tab.tsx
 msgid "{name} is in this workspace's Sources."
@@ -4379,9 +4187,17 @@ msgstr "{name}の状態は不明です"
 msgid "{name} status: {status}"
 msgstr "{name}の状態：{status}"
 
+#: src/components/clio/marketplace-manager.tsx
+msgid "{name} stays pinned"
+msgstr "{name} は固定されたままです"
+
 #: src/components/clio/service-management-panel.tsx
 msgid "{name} stop"
 msgstr "{name}を停止"
+
+#: src/components/clio/extension-library-list.tsx
+msgid "{name} unavailable"
+msgstr "{name}は利用できません"
 
 #: src/components/clio/service-management-panel.tsx
 msgid "{name} uninstall"
@@ -4719,6 +4535,10 @@ msgstr "{product}をv{version}にアップデートしました"
 #: src/components/clio/settings-prompts.tsx
 msgid "{profiles, plural, one {# profile} other {# profiles}}"
 msgstr "{profiles, plural, one {#個のプロファイル} other {#個のプロファイル}}"
+
+#: src/lib/extension-library-entries.ts
+msgid "{protocol} agent"
+msgstr "{protocol}エージェント"
 
 #: src/components/clio/pending-a2ui-response.tsx
 msgid "{protocol} surface"
@@ -8041,6 +7861,10 @@ msgstr "エージェントからの質問"
 msgid "Agent can't call it"
 msgstr "エージェントは呼び出せません"
 
+#: src/components/clio/plugin-explorer.tsx
+msgid "Agent card (read-only)"
+msgstr "エージェントカード（読み取り専用）"
+
 #: src/lib/health-messages.ts
 msgid "Agent commands run with operating-system protection."
 msgstr "エージェントのコマンドは OS の保護下で実行されます。"
@@ -8867,6 +8691,7 @@ msgstr "別のウィンドウがこのページを使用しています。"
 #: src/components/clio/run-record.tsx
 #: src/components/clio/run-tab.tsx
 #: src/components/clio/variant-pick-card.tsx
+#: src/routes/activity-page.tsx
 msgid "Answer"
 msgstr "回答"
 
@@ -10138,6 +9963,7 @@ msgid "Availability could not be verified for this historical attachment."
 msgstr "この過去の添付ファイルの利用可否を検証できませんでした。"
 
 #: src/components/clio/catalog-toolset.tsx
+#: src/components/clio/external-agent-settings.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/lib/model-options.ts
 msgid "Available"
@@ -10410,6 +10236,18 @@ msgstr "悪い応答"
 #: src/components/clio/session-usage-readout.tsx
 msgid "Balance"
 msgstr "残高"
+
+#: src/routes/code-page.tsx
+msgid "Base branch"
+msgstr "ベースブランチ"
+
+#: src/routes/code-page.tsx
+msgid "Base branch (current)"
+msgstr "ベースブランチ（現在）"
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Base:"
+msgstr "ベース:"
 
 #: src/components/clio/science-log-panel.tsx
 msgid "Based on"
@@ -11828,9 +11666,17 @@ msgstr "信頼してからの変更"
 msgid "Changes"
 msgstr "変更"
 
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Changes landed"
+msgstr "変更を反映しました"
+
 #: src/components/clio/plan-decision-controls.tsx
 msgid "Changes requested"
 msgstr "変更をリクエスト済み"
+
+#: src/routes/code-page.tsx
+msgid "Changes run in an isolated Git worktree."
+msgstr "変更は分離されたGitワークツリーで実行されます。"
 
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "Changes while it ran"
@@ -12126,6 +11972,10 @@ msgstr "クライアントのアップデートを確認中…"
 #: src/components/clio/workbench-activity-model.ts
 msgid "checking completion"
 msgstr "完了を確認中"
+
+#: src/routes/code-page.tsx
+msgid "Checking connected coding agents…"
+msgstr "接続済みのコーディングエージェントを確認中…"
 
 #: src/components/clio/unified-auth-control.tsx
 msgid "Checking connection…"
@@ -13360,8 +13210,10 @@ msgid "Clusters could not load"
 msgstr "クラスターを読み込めませんでした"
 
 #: src/components/clio/a2ui-presentation.ts
+#: src/components/clio/navigation-plugin-pages.tsx
 #: src/components/clio/server-surface-refusal-row.tsx
 #: src/components/clio/settings-folders-model.ts
+#: src/routes/code-page.tsx
 #: src/widget-gallery-demos.ts
 msgid "Code"
 msgstr "コード"
@@ -13695,6 +13547,10 @@ msgstr "変更を git にコミット"
 #: src/components/clio/github-revision-picker.tsx
 msgid "Commit ID"
 msgstr "コミットID"
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Commit message"
+msgstr "コミットメッセージ"
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Common Metadata Framework (CMF)"
@@ -14418,6 +14274,10 @@ msgstr "接続中の{agent}"
 #: src/components/clio/mcp-sign-in.tsx
 msgid "Connected {name}"
 msgstr "{name}に接続しました"
+
+#: src/components/clio/external-agent-settings.tsx
+msgid "Connected agent settings"
+msgstr "接続中のエージェント設定"
 
 #: src/components/clio/a2ui-connect-card.tsx
 #: src/components/clio/a2ui-source-sign-in.tsx
@@ -15896,6 +15756,10 @@ msgstr "{target} をインストールできませんでした"
 msgid "Could not keep the draft comments"
 msgstr "下書きのコメントを保持できませんでした"
 
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Could not land branch"
+msgstr "ブランチを反映できませんでした"
+
 #: src/components/clio/host-folder-view.tsx
 msgid "Could not list this folder. {message}"
 msgstr "このフォルダーの一覧を取得できませんでした。{message}"
@@ -15904,9 +15768,21 @@ msgstr "このフォルダーの一覧を取得できませんでした。{messa
 msgid "Could not load"
 msgstr "読み込めませんでした"
 
+#: src/routes/activity-page.tsx
+msgid "Could not load finished and failed tasks. Try again."
+msgstr "完了および失敗したタスクを読み込めませんでした。もう一度お試しください。"
+
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "Could not load items."
 msgstr "項目を読み込めませんでした。"
+
+#: src/routes/activity-page.tsx
+msgid "Could not load more active tasks. Try again."
+msgstr "アクティブなタスクをさらに読み込めませんでした。もう一度お試しください。"
+
+#: src/routes/activity-page.tsx
+msgid "Could not load older tasks. Try again."
+msgstr "以前のタスクを読み込めませんでした。もう一度お試しください。"
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Could not load preview."
@@ -16141,6 +16017,10 @@ msgstr "これらのサインインを共有できませんでした。"
 msgid "Could not size the context yet: {message}"
 msgstr "まだコンテキストのサイズを決定できません：{message}"
 
+#: src/routes/code-page.tsx
+msgid "Could not start external agent session"
+msgstr "外部エージェントのセッションを開始できませんでした"
+
 #: src/components/clio/mcp-sign-in.tsx
 msgid "Could not start signing in"
 msgstr "サインインを開始できませんでした"
@@ -16184,6 +16064,14 @@ msgstr "ソースを信頼できませんでした"
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Could not unlock the credential vault."
 msgstr "認証情報ボールトのロックを解除できませんでした。"
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "Could not update {name}"
+msgstr "{name} をアップデートできませんでした"
+
+#: src/components/clio/external-agent-settings.tsx
+msgid "Could not update agent setting"
+msgstr "エージェント設定を更新できませんでした"
 
 #: src/components/clio/marketplace-manager.tsx
 msgid "Could not update marketplace settings"
@@ -17793,6 +17681,10 @@ msgstr "差分"
 msgid "Diff content unavailable"
 msgstr "差分の内容を利用できません"
 
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Diff truncated to keep the preview responsive."
+msgstr "プレビューの応答性を保つため差分を省略しました。"
+
 #: src/lib/a2ui/kernel-catalog.tsx
 msgid "Diff unavailable"
 msgstr "差分は利用できません"
@@ -18679,6 +18571,10 @@ msgstr "ルールを複製"
 #: src/components/clio/infrastructure-activity-row.tsx
 msgid "Duration: {seconds} seconds"
 msgstr "所要時間：{seconds}秒"
+
+#: src/routes/code-page.tsx
+msgid "e.g. Fix parser edge cases"
+msgstr "例: パーサーのエッジケースを修正"
 
 #: src/components/clio/settings-fleet.tsx
 msgid "Each helper runs on the fast model unless you choose one for it here."
@@ -20097,6 +19993,14 @@ msgstr "外部（{count}）"
 msgid "External (0)"
 msgstr "外部（0）"
 
+#: src/lib/extension-library-entries.ts
+msgid "External agent"
+msgstr "外部エージェント"
+
+#: src/components/clio/plugin-explorer.tsx
+msgid "External agent session"
+msgstr "外部エージェントセッション"
+
 #: src/lib/credential-location.ts
 msgid "External sign-in tool"
 msgstr "外部サインインツール"
@@ -20279,6 +20183,10 @@ msgstr "高速ファイル検索を使用できないため、ファイル検索
 #: src/lib/settings-search-rows.ts
 msgid "Fast model"
 msgstr "高速モデル"
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Fast-forward {branch}"
+msgstr "{branch}を早送りマージ"
 
 #: src/widget-gallery-demos.ts
 msgid "Fasten the four mounting bolts"
@@ -23863,6 +23771,14 @@ msgstr "インストール済み"
 msgid "Installed {marketplace}"
 msgstr "{marketplace}をインストールしました"
 
+#: src/components/clio/marketplace-manager.tsx
+msgid "Installed {marketplace} with errors"
+msgstr "{marketplace} をインストールしましたが、エラーがあります"
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "Installed {marketplace} with warnings"
+msgstr "{marketplace} をインストールしましたが、警告があります"
+
 #: src/components/clio/provider-component-status.tsx
 msgid "Installed {name}"
 msgstr "インストール済みの{name}"
@@ -24372,6 +24288,18 @@ msgstr "すべてのメンバーが回答すると実行されます。"
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "It runs there"
 msgstr "そこで動作しています"
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "It stays on commit {commit}."
+msgstr "コミット {commit} のままです。"
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "It stays on commit {commit}. Unpin it to follow its branch."
+msgstr "コミット {commit} のままです。ブランチを追跡するには固定を解除してください。"
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "It stays on its pinned commit. Unpin it to follow its branch."
+msgstr "固定されたコミットのままです。ブランチを追跡するには固定を解除してください。"
 
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "It took no input"
@@ -24942,6 +24870,18 @@ msgstr "ラボ"
 msgid "lab-relay now appears in Remote MCP servers with its tools ready for conversations and plugin pages."
 msgstr "lab-relayがリモートMCPサーバーに追加され、会話やプラグインページでツールを使えるようになりました。"
 
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Land changes"
+msgstr "変更を反映"
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Landing strategy"
+msgstr "反映方法"
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Landing…"
+msgstr "反映中…"
+
 #: src/components/clio/settings-language.tsx
 #: src/lib/global-search-commands.ts
 #: src/lib/model-facets.ts
@@ -25107,6 +25047,10 @@ msgstr "エンジンの既定値を使う場合はフィールドを空のまま
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "Leave blank to use the connected service"
 msgstr "空欄の場合は接続中のサービスを使用します"
+
+#: src/routes/code-page.tsx
+msgid "Leave blank to use workspace root"
+msgstr "空欄の場合はワークスペースルートを使用"
 
 #: src/components/clio/source-s3-fields.tsx
 msgid "Leave it empty for Amazon S3. For an S3-compatible store such as MinIO, Ceph or the Open Storage Network, enter its address."
@@ -25571,6 +25515,7 @@ msgid "Load more tags"
 msgstr "さらにタグを読み込む"
 
 #: src/components/clio/runs-explorer.tsx
+#: src/routes/activity-page.tsx
 msgid "Load more tasks"
 msgstr "さらにタスクを読み込む"
 
@@ -25742,6 +25687,10 @@ msgstr "アクティビティを読み込み中…"
 #: src/components/clio/agent-composition-view.tsx
 msgid "Loading agent"
 msgstr "エージェントを読み込み中"
+
+#: src/components/clio/external-agent-settings.tsx
+msgid "Loading agent settings…"
+msgstr "エージェント設定を読み込み中…"
 
 #: src/components/clio/agent-switch-menu.tsx
 #: src/components/clio/new-conversation-chips.tsx
@@ -26052,6 +26001,7 @@ msgid "Loading more conversations…"
 msgstr "会話をさらに読み込んでいます…"
 
 #: src/components/reui/cascader/cascader-i18n.tsx
+#: src/routes/activity-page.tsx
 msgid "Loading more..."
 msgstr "さらに読み込み中..."
 
@@ -27666,6 +27616,10 @@ msgstr "メニュー"
 msgid "Merge"
 msgstr "マージ"
 
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Merge into {branch}"
+msgstr "{branch}にマージ"
+
 #: src/components/clio/marketplace-submit-dialog.tsx
 msgid "Merged"
 msgstr "マージ済み"
@@ -28207,6 +28161,10 @@ msgstr "{title}のその他の操作"
 msgid "More actions for the plan"
 msgstr "計画のその他の操作"
 
+#: src/routes/activity-page.tsx
+msgid "More active work remains, so Needs you counts may be incomplete."
+msgstr "アクティブな作業がまだ残っているため、「対応が必要」の件数は不完全な場合があります。"
+
 #: src/components/clio/runs-explorer.tsx
 msgid "More available; search covers loaded runs."
 msgstr "ほかにもあります。検索対象は読み込まれた実行です。"
@@ -28737,6 +28695,7 @@ msgstr "対応が必要"
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/settings-notifications.tsx
 #: src/components/clio/settings-permissions-requests.tsx
+#: src/routes/activity-page.tsx
 msgid "Needs you"
 msgstr "対応が必要"
 
@@ -28821,6 +28780,10 @@ msgstr "新着"
 #: src/components/clio/settings-schedules.tsx
 msgid "New automation"
 msgstr "新しいオートメーション"
+
+#: src/routes/code-page.tsx
+msgid "New Code session"
+msgstr "新しいCodeセッション"
 
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/navigation-header.tsx
@@ -29258,6 +29221,10 @@ msgstr "`{name}`のカタログエントリはありません。"
 msgid "No catalog returned by this Endpoint."
 msgstr "このアドレスはカタログを返しませんでした。"
 
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "No changes in this worktree yet."
+msgstr "このワークツリーにはまだ変更がありません。"
+
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "No changes yet"
 msgstr "まだ変更はありません"
@@ -29333,6 +29300,10 @@ msgstr "接続済みの計算地点はまだありません"
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "No computer matches"
 msgstr "一致するコンピューターはありません"
+
+#: src/components/clio/external-agent-settings.tsx
+msgid "No configurable settings reported for this session yet."
+msgstr "このセッションで設定可能な項目はまだ報告されていません。"
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "No connected sources."
@@ -29477,6 +29448,10 @@ msgstr "「{term}」に一致する拡張機能はありません。"
 msgid "No extensions yet."
 msgstr "拡張機能はまだありません。"
 
+#: src/routes/code-page.tsx
+msgid "No external coding agent plugin is installed yet."
+msgstr "外部コーディングエージェントのプラグインはまだインストールされていません。"
+
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "No external MCP servers or plugins added yet."
 msgstr "外部 MCP サーバーやプラグインはまだ追加されていません。"
@@ -29556,6 +29531,10 @@ msgstr "このアドレスはファイルを返しませんでした。"
 #: src/components/clio/science-log-sources.tsx
 msgid "No files were recorded for this call."
 msgstr "この呼び出しで記録されたファイルはありません。"
+
+#: src/routes/activity-page.tsx
+msgid "No finished or failed tasks in the loaded pages yet."
+msgstr "読み込まれたページには完了または失敗したタスクがまだありません。"
 
 #: src/components/clio/flow-run-view.tsx
 msgid "No flow run is recorded for this task yet."
@@ -30320,6 +30299,10 @@ msgstr "「{0}」に一致するサービスはありません"
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "No services returned by this Endpoint."
 msgstr "このアドレスはサービスを返しませんでした。"
+
+#: src/routes/code-page.tsx
+msgid "No sessions with this agent yet."
+msgstr "このエージェントのセッションはまだありません。"
 
 #: src/components/clio/session-settings-tools.tsx
 msgid "No setting"
@@ -31727,6 +31710,10 @@ msgstr "OK"
 msgid "Older"
 msgstr "それ以前"
 
+#: src/routes/activity-page.tsx
+msgid "Older finished and failed tasks are available."
+msgstr "さらに以前の完了および失敗したタスクがあります。"
+
 #: src/components/clio/school/stages/conversation-stage.tsx
 msgid "Ollama (this computer)"
 msgstr "Ollama（このコンピューター）"
@@ -31956,6 +31943,7 @@ msgstr "未解決"
 #: src/components/clio/science-study-view.ts
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/routes/activity-page.tsx
+#: src/routes/code-page.tsx
 msgid "Open"
 msgstr "開く"
 
@@ -32273,6 +32261,10 @@ msgstr "ダウンロードを開く"
 #: src/components/clio/task-activity-row.tsx
 msgid "Open earlier flow attempt"
 msgstr "以前のフローの試行を開く"
+
+#: src/routes/code-page.tsx
+msgid "Open Extensions"
+msgstr "拡張機能を開く"
 
 #: src/components/ai-elements/sources.tsx
 msgid "Open file in side panel"
@@ -33044,6 +33036,10 @@ msgstr "任意"
 #: src/gallery-skill-dialog.tsx
 msgid "Optional"
 msgstr "任意"
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Optional commit message…"
+msgstr "任意のコミットメッセージ…"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Optional fast model for noticing candidate facts before curation. Leave blank to use the fleet or default model."
@@ -33946,6 +33942,10 @@ msgstr "権限と呼び出し元: {name}"
 #: src/components/clio/settings-tools-group-row.tsx
 msgid "Permission and callers: {permissionLabel}"
 msgstr "権限と呼び出し元: {permissionLabel}"
+
+#: src/lib/streaming/stream-notices.ts
+msgid "Permission declined ({label})"
+msgstr "権限が拒否されました（{label}）"
 
 #: src/components/clio/settings-tools-group-row.tsx
 msgid "Permission for {group}"
@@ -35737,6 +35737,10 @@ msgstr "プルリクエストのタイトル"
 msgid "Purpose"
 msgstr "目的"
 
+#: src/components/clio/external-agent-settings.tsx
+msgid "Push notifications"
+msgstr "プッシュ通知"
+
 #: src/components/clio/marketplace-submit-dialog.tsx
 msgid "Push your private marketplace to a GitHub repository so you can install and load this plugin in another session or {agent} home."
 msgstr "別のセッションや {agent} ホームでこのプラグインをインストールして読み込めるよう、プライベートマーケットプレイスを GitHub リポジトリにプッシュします。"
@@ -36567,6 +36571,10 @@ msgstr "このコンピューターの機能を読み取り中"
 msgid "Reading usage…"
 msgstr "使用量を読み取り中…"
 
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Reading worktree diff…"
+msgstr "ワークツリーの差分を読み込み中…"
+
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Reading, editing, and recalculating Excel (.xlsx) spreadsheets will stop working."
 msgstr "Excel (.xlsx) スプレッドシートの読み込み、編集、再計算ができなくなります。"
@@ -36882,6 +36890,10 @@ msgstr "最近の送信状況"
 msgid "Recent session excerpts"
 msgstr "最近のセッションの抜粋"
 
+#: src/routes/code-page.tsx
+msgid "Recent sessions"
+msgstr "最近のセッション"
+
 #: src/components/clio/conversation-summarization.tsx
 msgid "Recent turns kept verbatim"
 msgstr "そのまま保持した最近のターン"
@@ -37157,6 +37169,7 @@ msgid "Refined from {forkedFromLabel}"
 msgstr "{forkedFromLabel}から改良"
 
 #: src/components/clio/compute-page-view.tsx
+#: src/components/clio/external-agent-diff-panel.tsx
 #: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/knowledge-vault-actions.tsx
 #: src/components/clio/memory-creation-log.tsx
@@ -38481,6 +38494,10 @@ msgstr "ブランチ、タグ、またはコミット時点のリポジトリフ
 msgid "Repository or folder link"
 msgstr "リポジトリまたはフォルダーのリンク"
 
+#: src/routes/code-page.tsx
+msgid "Repository or folder path (optional — defaults to workspace root)"
+msgstr "リポジトリまたはフォルダーのパス（任意・既定はワークスペースルート）"
+
 #: src/components/clio/extension-add-dialog.tsx
 #: src/components/clio/extension-library-toolbar.tsx
 msgid "Repository or host folder"
@@ -39452,6 +39469,8 @@ msgstr "検索取得"
 #: src/components/reui/cascader/cascader-i18n.tsx
 #: src/lib/session-export/archive-evidence.tsx
 #: src/offline-review.tsx
+#: src/routes/activity-page.tsx
+#: src/routes/code-page.tsx
 #: src/routes/connection-page.tsx
 #: src/routes/infrastructure-page.tsx
 msgid "Retry"
@@ -39646,6 +39665,7 @@ msgstr "元に戻しました、{lines}、{removed}行削除"
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/run-tab.tsx
+#: src/routes/activity-page.tsx
 msgid "Review"
 msgstr "確認"
 
@@ -41870,9 +41890,17 @@ msgstr "ステップを選択"
 msgid "Select a step to inspect"
 msgstr "確認するステップを選択"
 
+#: src/routes/code-page.tsx
+msgid "Select a workspace before starting a Code session."
+msgstr "Codeセッションを開始する前にワークスペースを選択してください。"
+
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Select a workspace in the toolbar first."
 msgstr "まずツールバーでワークスペースを選択してください。"
+
+#: src/routes/code-page.tsx
+msgid "Select a workspace…"
+msgstr "ワークスペースを選択…"
 
 #: src/components/clio/app-menu.tsx
 msgid "Select all"
@@ -42556,6 +42584,10 @@ msgstr "セッションの保持を利用できません。"
 msgid "Session summary"
 msgstr "セッションの要約"
 
+#: src/routes/code-page.tsx
+msgid "Session title"
+msgstr "セッションタイトル"
+
 #: src/components/clio/session-access.tsx
 #: src/components/clio/session-context-bar.tsx
 msgid "Session unavailable"
@@ -42790,6 +42822,10 @@ msgstr "登録済みコンピューターで {org} によってロックされ�
 #: src/routes/settings-page.tsx
 msgid "Settings page not found"
 msgstr "設定ページが見つかりません"
+
+#: src/components/clio/plugin-explorer.tsx
+msgid "Settings scope"
+msgstr "設定の対象"
 
 #: src/components/clio/settings-navigation.tsx
 msgid "Settings sections"
@@ -43547,6 +43583,10 @@ msgstr "パッケージが提供する内容を表示"
 msgid "Show where it continued"
 msgstr "続きの場所を表示"
 
+#: src/routes/activity-page.tsx
+msgid "Showing {loaded} of {total} active tasks."
+msgstr "アクティブなタスク {total} 件中 {loaded} 件を表示しています。"
+
 #: src/components/clio/a2ui-map-data-source.tsx
 msgid "Showing {returned} of {matched} points."
 msgstr "{matched}ポイント中{returned}ポイントを表示しています。"
@@ -43590,6 +43630,10 @@ msgstr "このワークスペースの一部を表示しています。残りを
 #: src/components/clio/ndp-source-picker.tsx
 msgid "Showing saved results."
 msgstr "保存済みの結果を表示しています。"
+
+#: src/routes/activity-page.tsx
+msgid "Showing the first {loaded} active tasks."
+msgstr "先頭 {loaded} 件のアクティブなタスクを表示しています。"
 
 #: src/components/clio/workspace-text-view.tsx
 msgid "Showing the first {loaded} of {total}."
@@ -44731,6 +44775,10 @@ msgstr "薄く分散: {share}。{SPREAD_THIN_TOOLTIP}"
 msgid "Spreadsheet"
 msgstr "スプレッドシート"
 
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Squash onto {branch}"
+msgstr "{branch}にスカッシュ統合"
+
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "SSE (legacy)"
 msgstr "SSE (レガシー)"
@@ -44896,6 +44944,10 @@ msgstr "{provider} を起動するか、モデル選択で別の言語モデル�
 msgid "Start a conversation to see messages here"
 msgstr "会話を開始すると、ここにメッセージが表示されます"
 
+#: src/routes/code-page.tsx
+msgid "Start a new Code session"
+msgstr "新しいCodeセッションを開始"
+
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Start a new deployment from the agents list. Everything in this walkthrough is scripted."
 msgstr "エージェント一覧から新しいデプロイを開始します。このガイドの操作はすべて模擬動作です。"
@@ -44907,6 +44959,10 @@ msgstr "新しく起動"
 #: src/components/clio/managed-service-target-utils.ts
 msgid "Start a separate remote agent"
 msgstr "別のリモートエージェントを開始"
+
+#: src/components/clio/external-agent-settings.tsx
+msgid "Start a session with this agent to view and change its live settings."
+msgstr "このエージェントのライブ設定を確認・変更するにはセッションを開始してください。"
 
 #: src/components/clio/managed-services.tsx
 msgid "Start completed. View logs for the server output."
@@ -45146,6 +45202,7 @@ msgstr "起動中、{elapsed}"
 #: src/lib/connector-presentation.ts
 #: src/lib/discover-card.ts
 #: src/lib/mcp-service-presentation.ts
+#: src/routes/code-page.tsx
 msgid "Starting…"
 msgstr "開始中…"
 
@@ -45203,6 +45260,10 @@ msgstr "起動時間"
 #: src/lib/session-export/archive-orchestration.tsx
 msgid "State"
 msgstr "状態"
+
+#: src/components/clio/external-agent-settings.tsx
+msgid "State history"
+msgstr "状態履歴"
 
 #: src/lib/connector-presentation.ts
 msgid "State not known"
@@ -45807,6 +45868,10 @@ msgstr "ストリーミング可能なHTTP"
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "streaming"
 msgstr "ストリーミング中"
+
+#: src/components/clio/external-agent-settings.tsx
+msgid "Streaming"
+msgstr "ストリーミング"
 
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Streaming runtime"
@@ -47577,6 +47642,10 @@ msgstr "ここに表示されるエビデンスは、会話の他の部分から
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "The exact text added to the agent's context."
 msgstr "エージェントのコンテキストに追加された正確なテキストです。"
+
+#: src/lib/streaming/stream-notices.ts
+msgid "The external agent permission request was declined."
+msgstr "外部エージェントの権限リクエストが拒否されました。"
 
 #: src/components/clio/memory-tool-result.tsx
 msgid "The facts were not retained with this result."
@@ -49447,6 +49516,10 @@ msgstr "この{workspace}を開けませんでした"
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "This {workspace} isn't available"
 msgstr "この{workspace}は利用できません"
+
+#: src/components/clio/external-agent-settings.tsx
+msgid "This A2A agent did not advertise configurable settings (Agent Card is read-only)."
+msgstr "このA2Aエージェントは設定可能な項目を公開していません（エージェントカードは読み取り専用です）。"
 
 #: src/components/clio/action-card-button.tsx
 msgid "This action is not available in this client."
@@ -51655,6 +51728,8 @@ msgstr "出所不明のプロンプト"
 
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/compute-page-view.tsx
+#: src/components/clio/extension-library-list.tsx
+#: src/components/clio/external-agent-settings.tsx
 #: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/managed-service-inventory.tsx
 #: src/components/clio/mcp-app-surface.tsx
@@ -51671,6 +51746,7 @@ msgstr "出所不明のプロンプト"
 #: src/components/clio/tool-result-resource-memory.tsx
 #: src/components/clio/transcript-task-row.tsx
 #: src/components/clio/workspace-resource-view.tsx
+#: src/lib/extension-library-entries.ts
 #: src/lib/model-options.ts
 #: src/routes/infrastructure-foundation.ts
 msgid "Unavailable"
@@ -52368,6 +52444,14 @@ msgstr "{name}をアップデートしました"
 msgid "Updated {name} to {version}"
 msgstr "{name} を {version} に更新しました"
 
+#: src/components/clio/marketplace-manager.tsx
+msgid "Updated {name} with errors"
+msgstr "{name} をアップデートしましたが、エラーがあります"
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "Updated {name} with warnings"
+msgstr "{name} をアップデートしましたが、警告があります"
+
 #: src/components/clio/transcript-activity-summary.ts
 msgid "updated context"
 msgstr "コンテキストを更新"
@@ -52947,6 +53031,10 @@ msgstr "CMFサーバーAPIを直接使用して成果物の系譜を保持しま
 #: src/lib/plugin-review.ts
 msgid "Uses the network directly"
 msgstr "ネットワークを直接使用します"
+
+#: src/routes/code-page.tsx
+msgid "Uses your {agent} sign-in and model catalog"
+msgstr "{agent}のサインインとモデルカタログを使用します"
 
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Uses your background memory models and follows the review policy in Create memories."
@@ -53577,6 +53665,7 @@ msgstr "承認待ち"
 
 #: src/components/clio/a2ui-surface.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
+#: src/routes/activity-page.tsx
 msgid "Waiting for approval"
 msgstr "承認待ち"
 
@@ -53673,6 +53762,7 @@ msgstr "あなたの対応待ち"
 #: src/components/clio/tool-technical-details.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
+#: src/routes/activity-page.tsx
 #: src/routes/runs-page-copy.tsx
 msgid "Waiting for you"
 msgstr "あなたの対応待ち"
@@ -54569,6 +54659,7 @@ msgstr "{agent}のエージェントを通じてのみ動作します。自ら�
 #: src/hooks/use-settings-workspace-name.ts
 #: src/lib/global-search-commands.ts
 #: src/lib/turn-memory-sources.ts
+#: src/routes/code-page.tsx
 msgid "Workspace"
 msgstr "ワークスペース"
 
@@ -54754,6 +54845,10 @@ msgstr "ワークスペースが一覧にありません"
 #: src/components/clio/workspace-navigation-rail-rows.tsx
 msgid "Workspaces not listed. Retry"
 msgstr "ワークスペースを一覧表示できません。再試行"
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Worktree changes"
+msgstr "ワークツリーの変更"
 
 #: src/components/clio/science-log-panel.tsx
 msgid "Would be disproved if"
@@ -55447,35 +55542,3 @@ msgstr "ズーム可能な画像{name}"
 #: src/components/clio/cad-measure-tool.tsx
 msgid "ΔX {x}  ΔY {y}  ΔZ {z}"
 msgstr "ΔX {x}  ΔY {y}  ΔZ {z}"
-
-#: src/routes/activity-page.tsx
-msgid "Could not load more active tasks. Try again."
-msgstr "アクティブなタスクをさらに読み込めませんでした。もう一度お試しください。"
-
-#: src/routes/activity-page.tsx
-msgid "More active work remains, so Needs you counts may be incomplete."
-msgstr "アクティブな作業がまだ残っているため、「対応が必要」の件数は不完全な場合があります。"
-
-#: src/routes/activity-page.tsx
-msgid "Showing {loaded} of {total} active tasks."
-msgstr "アクティブなタスク {total} 件中 {loaded} 件を表示しています。"
-
-#: src/routes/activity-page.tsx
-msgid "Showing the first {loaded} active tasks."
-msgstr "先頭 {loaded} 件のアクティブなタスクを表示しています。"
-
-#: src/routes/activity-page.tsx
-msgid "Could not load older tasks. Try again."
-msgstr "以前のタスクを読み込めませんでした。もう一度お試しください。"
-
-#: src/routes/activity-page.tsx
-msgid "No finished or failed tasks in the loaded pages yet."
-msgstr "読み込まれたページには完了または失敗したタスクがまだありません。"
-
-#: src/routes/activity-page.tsx
-msgid "Older finished and failed tasks are available."
-msgstr "さらに以前の完了および失敗したタスクがあります。"
-
-#: src/routes/activity-page.tsx
-msgid "Could not load finished and failed tasks. Try again."
-msgstr "完了および失敗したタスクを読み込めませんでした。もう一度お試しください。"

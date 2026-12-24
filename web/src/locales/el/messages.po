@@ -8,206 +8,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: @lingui/cli\n"
 
-#: src/components/clio/plugin-explorer.tsx
-msgid "Agent card (read-only)"
-msgstr "Κάρτα πράκτορα (μόνο για ανάγνωση)"
-
-#: src/routes/code-page.tsx
-msgid "Base branch"
-msgstr "Βασικός κλάδος"
-
-#: src/routes/code-page.tsx
-msgid "Base branch (current)"
-msgstr "Βασικός κλάδος (τρέχων)"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Base:"
-msgstr "Βάση:"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Changes landed"
-msgstr "Οι αλλαγές ενσωματώθηκαν"
-
-#: src/routes/code-page.tsx
-msgid "Changes run in an isolated Git worktree."
-msgstr "Οι αλλαγές εκτελούνται σε απομονωμένο δέντρο εργασίας Git."
-
-#: src/routes/code-page.tsx
-msgid "Checking connected coding agents…"
-msgstr "Έλεγχος συνδεδεμένων πρακτόρων προγραμματισμού…"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Commit message"
-msgstr "Μήνυμα commit"
-
-#: src/components/clio/external-agent-settings.tsx
-msgid "Connected agent settings"
-msgstr "Ρυθμίσεις συνδεδεμένου πράκτορα"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Could not land branch"
-msgstr "Δεν ήταν δυνατή η ενσωμάτωση του κλάδου"
-
-#: src/routes/code-page.tsx
-msgid "Could not start external agent session"
-msgstr "Δεν ήταν δυνατή η έναρξη συνεδρίας εξωτερικού πράκτορα"
-
-#: src/components/clio/external-agent-settings.tsx
-msgid "Could not update agent setting"
-msgstr "Δεν ήταν δυνατή η ενημέρωση της ρύθμισης πράκτορα"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Diff truncated to keep the preview responsive."
-msgstr "Η σύγκριση περικόπηκε για να παραμείνει γρήγορη η προεπισκόπηση."
-
-#: src/lib/extension-library-entries.ts
-msgid "External agent"
-msgstr "Εξωτερικός πράκτορας"
-
-#: src/components/clio/plugin-explorer.tsx
-msgid "External agent session"
-msgstr "Συνεδρία εξωτερικού πράκτορα"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Fast-forward {branch}"
-msgstr "Γρήγορη προώθηση κλάδου «{branch}»"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Land changes"
-msgstr "Ενσωμάτωση αλλαγών"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Landing strategy"
-msgstr "Στρατηγική ενσωμάτωσης"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Landing…"
-msgstr "Ενσωμάτωση…"
-
-#: src/routes/code-page.tsx
-msgid "Leave blank to use workspace root"
-msgstr "Αφήστε το κενό για τη ρίζα του χώρου εργασίας"
-
-#: src/components/clio/external-agent-settings.tsx
-msgid "Loading agent settings…"
-msgstr "Φόρτωση ρυθμίσεων πράκτορα…"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Merge into {branch}"
-msgstr "Συγχώνευση στον κλάδο «{branch}»"
-
-#: src/routes/code-page.tsx
-msgid "New Code session"
-msgstr "Νέα συνεδρία Code"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "No changes in this worktree yet."
-msgstr "Δεν υπάρχουν ακόμη αλλαγές σε αυτό το δέντρο εργασίας."
-
-#: src/components/clio/external-agent-settings.tsx
-msgid "No configurable settings reported for this session yet."
-msgstr "Δεν έχουν αναφερθεί ακόμη παραμετροποιήσιμες ρυθμίσεις για αυτή τη συνεδρία."
-
-#: src/routes/code-page.tsx
-msgid "No external coding agent plugin is installed yet."
-msgstr "Δεν έχει εγκατασταθεί ακόμη κάποιο πρόσθετο εξωτερικού πράκτορα προγραμματισμού."
-
-#: src/routes/code-page.tsx
-msgid "No sessions with this agent yet."
-msgstr "Δεν υπάρχουν ακόμη συνεδρίες με αυτόν τον πράκτορα."
-
-#: src/routes/code-page.tsx
-msgid "Open Extensions"
-msgstr "Άνοιγμα επεκτάσεων"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Optional commit message…"
-msgstr "Προαιρετικό μήνυμα commit…"
-
-#: src/lib/streaming/stream-notices.ts
-msgid "Permission declined ({label})"
-msgstr "Απόρριψη άδειας ({label})"
-
-#: src/components/clio/external-agent-settings.tsx
-msgid "Push notifications"
-msgstr "Ειδοποιήσεις push"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Reading worktree diff…"
-msgstr "Ανάγνωση σύγκρισης δέντρου εργασίας…"
-
-#: src/routes/code-page.tsx
-msgid "Recent sessions"
-msgstr "Πρόσφατες συνεδρίες"
-
-#: src/routes/code-page.tsx
-msgid "Repository or folder path (optional — defaults to workspace root)"
-msgstr "Διαδρομή αποθετηρίου ή φακέλου (προαιρετικό — προεπιλογή η ρίζα του χώρου εργασίας)"
-
-#: src/routes/code-page.tsx
-msgid "Select a workspace before starting a Code session."
-msgstr "Επιλέξτε έναν χώρο εργασίας πριν ξεκινήσετε μια συνεδρία Code."
-
-#: src/routes/code-page.tsx
-msgid "Select a workspace…"
-msgstr "Επιλέξτε χώρο εργασίας…"
-
-#: src/routes/code-page.tsx
-msgid "Session title"
-msgstr "Τίτλος συνεδρίας"
-
-#: src/components/clio/plugin-explorer.tsx
-msgid "Settings scope"
-msgstr "Εύρος ρυθμίσεων"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Squash onto {branch}"
-msgstr "Συμπίεση στον κλάδο «{branch}»"
-
-#: src/routes/code-page.tsx
-msgid "Start a new Code session"
-msgstr "Έναρξη νέας συνεδρίας Code"
-
-#: src/components/clio/external-agent-settings.tsx
-msgid "Start a session with this agent to view and change its live settings."
-msgstr "Ξεκινήστε μια συνεδρία με αυτόν τον πράκτορα για να δείτε και να αλλάξετε τις ενεργές ρυθμίσεις του."
-
-#: src/components/clio/external-agent-settings.tsx
-msgid "State history"
-msgstr "Ιστορικό κατάστασης"
-
-#: src/components/clio/external-agent-settings.tsx
-msgid "Streaming"
-msgstr "Ροή δεδομένων"
-
-#: src/lib/streaming/stream-notices.ts
-msgid "The external agent permission request was declined."
-msgstr "Το αίτημα άδειας του εξωτερικού πράκτορα απορρίφθηκε."
-
-#: src/components/clio/external-agent-settings.tsx
-msgid "This A2A agent did not advertise configurable settings (Agent Card is read-only)."
-msgstr "Αυτός ο πράκτορας A2A δεν δήλωσε παραμετροποιήσιμες ρυθμίσεις (η κάρτα πράκτορα είναι μόνο για ανάγνωση)."
-
-#: src/routes/code-page.tsx
-msgid "Uses your {agent} sign-in and model catalog"
-msgstr "Χρησιμοποιεί τη σύνδεση και τον κατάλογο μοντέλων {agent}"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Worktree changes"
-msgstr "Αλλαγές δέντρου εργασίας"
-
-#: src/routes/code-page.tsx
-msgid "e.g. Fix parser edge cases"
-msgstr "π.χ. Διόρθωση οριακών περιπτώσεων αναλυτή"
-
-#: src/components/clio/extension-library-list.tsx
-msgid "{name} unavailable"
-msgstr "{name}: μη διαθέσιμο"
-
-#: src/lib/extension-library-entries.ts
-msgid "{protocol} agent"
-msgstr "Πράκτορας {protocol}"
-
 #: src/components/clio/settings-models-rows.tsx
 msgid "— s"
 msgstr "— s"
@@ -4218,6 +4018,10 @@ msgstr "Διαγραφή διατηρημένων δεδομένων {name}"
 msgid "{name} delivered to the agent's turn"
 msgstr "Η ενέργεια {name} παραδόθηκε στον γύρο του πράκτορα"
 
+#: src/components/clio/marketplace-manager.tsx
+msgid "{name} did not change"
+msgstr "Δεν άλλαξε: {name}"
+
 #: src/components/clio/a2ui-action-lifecycle.tsx
 msgid "{name} failed"
 msgstr "Η ενέργεια {name} απέτυχε"
@@ -4238,6 +4042,10 @@ msgstr "Η ενέργεια {name} αγνοήθηκε ως διπλότυπη"
 #: src/components/clio/service-management-panel.tsx
 msgid "{name} install"
 msgstr "Εγκατάσταση {name}"
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "{name} is already up to date"
+msgstr "Ήδη ενημερωμένο: {name}"
 
 #: src/components/clio/ndp-browser-tab.tsx
 msgid "{name} is in this workspace's Sources."
@@ -4379,9 +4187,17 @@ msgstr "Άγνωστη κατάσταση ενέργειας {name}"
 msgid "{name} status: {status}"
 msgstr "Κατάσταση {name}: {status}"
 
+#: src/components/clio/marketplace-manager.tsx
+msgid "{name} stays pinned"
+msgstr "Παραμένει καρφιτσωμένο: {name}"
+
 #: src/components/clio/service-management-panel.tsx
 msgid "{name} stop"
 msgstr "Διακοπή {name}"
+
+#: src/components/clio/extension-library-list.tsx
+msgid "{name} unavailable"
+msgstr "{name}: μη διαθέσιμο"
 
 #: src/components/clio/service-management-panel.tsx
 msgid "{name} uninstall"
@@ -4719,6 +4535,10 @@ msgstr "Η εφαρμογή {product} ενημερώθηκε στην έκδοσ
 #: src/components/clio/settings-prompts.tsx
 msgid "{profiles, plural, one {# profile} other {# profiles}}"
 msgstr "{profiles, plural, one {# προφίλ} other {# προφίλ}}"
+
+#: src/lib/extension-library-entries.ts
+msgid "{protocol} agent"
+msgstr "Πράκτορας {protocol}"
 
 #: src/components/clio/pending-a2ui-response.tsx
 msgid "{protocol} surface"
@@ -8041,6 +7861,10 @@ msgstr "Ο πράκτορας ρώτησε"
 msgid "Agent can't call it"
 msgstr "Ο πράκτορας δεν μπορεί να το καλέσει"
 
+#: src/components/clio/plugin-explorer.tsx
+msgid "Agent card (read-only)"
+msgstr "Κάρτα πράκτορα (μόνο για ανάγνωση)"
+
 #: src/lib/health-messages.ts
 msgid "Agent commands run with operating-system protection."
 msgstr "Οι εντολές του πράκτορα εκτελούνται με την προστασία του λειτουργικού συστήματος."
@@ -8867,6 +8691,7 @@ msgstr "Άλλο παράθυρο χρησιμοποιεί αυτή τη σελ�
 #: src/components/clio/run-record.tsx
 #: src/components/clio/run-tab.tsx
 #: src/components/clio/variant-pick-card.tsx
+#: src/routes/activity-page.tsx
 msgid "Answer"
 msgstr "Απάντηση"
 
@@ -10138,6 +9963,7 @@ msgid "Availability could not be verified for this historical attachment."
 msgstr "Δεν ήταν δυνατή η επαλήθευση της διαθεσιμότητας αυτού του ιστορικού συνημμένου."
 
 #: src/components/clio/catalog-toolset.tsx
+#: src/components/clio/external-agent-settings.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/lib/model-options.ts
 msgid "Available"
@@ -10410,6 +10236,18 @@ msgstr "Κακή απόκριση"
 #: src/components/clio/session-usage-readout.tsx
 msgid "Balance"
 msgstr "Υπόλοιπο"
+
+#: src/routes/code-page.tsx
+msgid "Base branch"
+msgstr "Βασικός κλάδος"
+
+#: src/routes/code-page.tsx
+msgid "Base branch (current)"
+msgstr "Βασικός κλάδος (τρέχων)"
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Base:"
+msgstr "Βάση:"
 
 #: src/components/clio/science-log-panel.tsx
 msgid "Based on"
@@ -11828,9 +11666,17 @@ msgstr "Αλλαγές από τότε που το εμπιστευτήκατε"
 msgid "Changes"
 msgstr "Αλλαγές"
 
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Changes landed"
+msgstr "Οι αλλαγές ενσωματώθηκαν"
+
 #: src/components/clio/plan-decision-controls.tsx
 msgid "Changes requested"
 msgstr "Ζητήθηκαν αλλαγές"
+
+#: src/routes/code-page.tsx
+msgid "Changes run in an isolated Git worktree."
+msgstr "Οι αλλαγές εκτελούνται σε απομονωμένο δέντρο εργασίας Git."
 
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "Changes while it ran"
@@ -12126,6 +11972,10 @@ msgstr "Έλεγχος για ενημερώσεις πελάτη…"
 #: src/components/clio/workbench-activity-model.ts
 msgid "checking completion"
 msgstr "έλεγχος ολοκλήρωσης"
+
+#: src/routes/code-page.tsx
+msgid "Checking connected coding agents…"
+msgstr "Έλεγχος συνδεδεμένων πρακτόρων προγραμματισμού…"
 
 #: src/components/clio/unified-auth-control.tsx
 msgid "Checking connection…"
@@ -13360,8 +13210,10 @@ msgid "Clusters could not load"
 msgstr "Δεν ήταν δυνατή η φόρτωση των συστοιχιών"
 
 #: src/components/clio/a2ui-presentation.ts
+#: src/components/clio/navigation-plugin-pages.tsx
 #: src/components/clio/server-surface-refusal-row.tsx
 #: src/components/clio/settings-folders-model.ts
+#: src/routes/code-page.tsx
 #: src/widget-gallery-demos.ts
 msgid "Code"
 msgstr "Κώδικας"
@@ -13695,6 +13547,10 @@ msgstr "Καταχώριση αλλαγών στο git"
 #: src/components/clio/github-revision-picker.tsx
 msgid "Commit ID"
 msgstr "Αναγνωριστικό commit"
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Commit message"
+msgstr "Μήνυμα commit"
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Common Metadata Framework (CMF)"
@@ -14418,6 +14274,10 @@ msgstr "{agentNameType, select, common {Συνδεδεμένος πράκτορ�
 #: src/components/clio/mcp-sign-in.tsx
 msgid "Connected {name}"
 msgstr "Συνδέθηκε: {name}"
+
+#: src/components/clio/external-agent-settings.tsx
+msgid "Connected agent settings"
+msgstr "Ρυθμίσεις συνδεδεμένου πράκτορα"
 
 #: src/components/clio/a2ui-connect-card.tsx
 #: src/components/clio/a2ui-source-sign-in.tsx
@@ -15896,6 +15756,10 @@ msgstr "Δεν ήταν δυνατή η εγκατάσταση του {target}"
 msgid "Could not keep the draft comments"
 msgstr "Δεν ήταν δυνατή η διατήρηση των πρόχειρων σχολίων"
 
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Could not land branch"
+msgstr "Δεν ήταν δυνατή η ενσωμάτωση του κλάδου"
+
 #: src/components/clio/host-folder-view.tsx
 msgid "Could not list this folder. {message}"
 msgstr "Δεν ήταν δυνατή η εμφάνιση των περιεχομένων αυτού του φακέλου. {message}"
@@ -15904,9 +15768,21 @@ msgstr "Δεν ήταν δυνατή η εμφάνιση των περιεχομ
 msgid "Could not load"
 msgstr "Δεν ήταν δυνατή η φόρτωση"
 
+#: src/routes/activity-page.tsx
+msgid "Could not load finished and failed tasks. Try again."
+msgstr "Δεν ήταν δυνατή η φόρτωση των ολοκληρωμένων και αποτυχημένων εργασιών. Δοκιμάστε ξανά."
+
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "Could not load items."
 msgstr "Δεν ήταν δυνατή η φόρτωση των στοιχείων."
+
+#: src/routes/activity-page.tsx
+msgid "Could not load more active tasks. Try again."
+msgstr "Δεν ήταν δυνατή η φόρτωση περισσότερων ενεργών εργασιών. Δοκιμάστε ξανά."
+
+#: src/routes/activity-page.tsx
+msgid "Could not load older tasks. Try again."
+msgstr "Δεν ήταν δυνατή η φόρτωση παλαιότερων εργασιών. Δοκιμάστε ξανά."
 
 #: src/components/clio/policy-wizard-dialog.tsx
 msgid "Could not load preview."
@@ -16141,6 +16017,10 @@ msgstr "Δεν ήταν δυνατή η κοινή χρήση αυτών των 
 msgid "Could not size the context yet: {message}"
 msgstr "Δεν ήταν ακόμη δυνατός ο προσδιορισμός μεγέθους του πλαισίου: {message}"
 
+#: src/routes/code-page.tsx
+msgid "Could not start external agent session"
+msgstr "Δεν ήταν δυνατή η έναρξη συνεδρίας εξωτερικού πράκτορα"
+
 #: src/components/clio/mcp-sign-in.tsx
 msgid "Could not start signing in"
 msgstr "Δεν ήταν δυνατή η έναρξη της σύνδεσης"
@@ -16184,6 +16064,14 @@ msgstr "Δεν ήταν δυνατή η εμπιστοσύνη στην πηγή
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Could not unlock the credential vault."
 msgstr "Δεν ήταν δυνατό το ξεκλείδωμα του θησαυροφυλακίου διαπιστευτηρίων."
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "Could not update {name}"
+msgstr "Δεν ήταν δυνατή η ενημέρωση: {name}"
+
+#: src/components/clio/external-agent-settings.tsx
+msgid "Could not update agent setting"
+msgstr "Δεν ήταν δυνατή η ενημέρωση της ρύθμισης πράκτορα"
 
 #: src/components/clio/marketplace-manager.tsx
 msgid "Could not update marketplace settings"
@@ -17793,6 +17681,10 @@ msgstr "Διαφορές"
 msgid "Diff content unavailable"
 msgstr "Το περιεχόμενο διαφορών δεν είναι διαθέσιμο"
 
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Diff truncated to keep the preview responsive."
+msgstr "Η σύγκριση περικόπηκε για να παραμείνει γρήγορη η προεπισκόπηση."
+
 #: src/lib/a2ui/kernel-catalog.tsx
 msgid "Diff unavailable"
 msgstr "Οι διαφορές δεν είναι διαθέσιμες"
@@ -18679,6 +18571,10 @@ msgstr "Δημιουργία αντιγράφου κανόνα"
 #: src/components/clio/infrastructure-activity-row.tsx
 msgid "Duration: {seconds} seconds"
 msgstr "Διάρκεια: {seconds} δευτερόλεπτα"
+
+#: src/routes/code-page.tsx
+msgid "e.g. Fix parser edge cases"
+msgstr "π.χ. Διόρθωση οριακών περιπτώσεων αναλυτή"
 
 #: src/components/clio/settings-fleet.tsx
 msgid "Each helper runs on the fast model unless you choose one for it here."
@@ -20097,6 +19993,14 @@ msgstr "Εξωτερικά ({count})"
 msgid "External (0)"
 msgstr "Εξωτερικά (0)"
 
+#: src/lib/extension-library-entries.ts
+msgid "External agent"
+msgstr "Εξωτερικός πράκτορας"
+
+#: src/components/clio/plugin-explorer.tsx
+msgid "External agent session"
+msgstr "Συνεδρία εξωτερικού πράκτορα"
+
 #: src/lib/credential-location.ts
 msgid "External sign-in tool"
 msgstr "Εξωτερικό εργαλείο σύνδεσης"
@@ -20279,6 +20183,10 @@ msgstr "Η γρήγορη αναζήτηση αρχείων δεν είναι δ
 #: src/lib/settings-search-rows.ts
 msgid "Fast model"
 msgstr "Γρήγορο μοντέλο"
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Fast-forward {branch}"
+msgstr "Γρήγορη προώθηση κλάδου «{branch}»"
 
 #: src/widget-gallery-demos.ts
 msgid "Fasten the four mounting bolts"
@@ -23863,6 +23771,14 @@ msgstr "Εγκατεστημένα"
 msgid "Installed {marketplace}"
 msgstr "Εγκαταστάθηκε: {marketplace}"
 
+#: src/components/clio/marketplace-manager.tsx
+msgid "Installed {marketplace} with errors"
+msgstr "Εγκαταστάθηκε με σφάλματα: {marketplace}"
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "Installed {marketplace} with warnings"
+msgstr "Εγκαταστάθηκε με προειδοποιήσεις: {marketplace}"
+
 #: src/components/clio/provider-component-status.tsx
 msgid "Installed {name}"
 msgstr "Εγκατεστημένο {name}"
@@ -24372,6 +24288,18 @@ msgstr "Εκτελείται μόλις απαντήσουν όλα τα μέλ�
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "It runs there"
 msgstr "Εκτελείται εκεί"
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "It stays on commit {commit}."
+msgstr "Παραμένει στην υποβολή {commit}."
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "It stays on commit {commit}. Unpin it to follow its branch."
+msgstr "Παραμένει στην υποβολή {commit}. Ξεκαρφιτσώστε το για να παρακολουθεί τον κλάδο του."
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "It stays on its pinned commit. Unpin it to follow its branch."
+msgstr "Παραμένει στην καρφιτσωμένη υποβολή του. Ξεκαρφιτσώστε το για να παρακολουθεί τον κλάδο του."
 
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "It took no input"
@@ -24942,6 +24870,18 @@ msgstr "Εργαστήριο"
 msgid "lab-relay now appears in Remote MCP servers with its tools ready for conversations and plugin pages."
 msgstr "Το lab-relay εμφανίζεται πλέον στους Απομακρυσμένους διακομιστές MCP με τα εργαλεία του έτοιμα για συνομιλίες και σελίδες πρόσθετων."
 
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Land changes"
+msgstr "Ενσωμάτωση αλλαγών"
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Landing strategy"
+msgstr "Στρατηγική ενσωμάτωσης"
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Landing…"
+msgstr "Ενσωμάτωση…"
+
 #: src/components/clio/settings-language.tsx
 #: src/lib/global-search-commands.ts
 #: src/lib/model-facets.ts
@@ -25107,6 +25047,10 @@ msgstr "Αφήστε ένα πεδίο κενό για να διατηρηθεί
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "Leave blank to use the connected service"
 msgstr "Αφήστε κενό για χρήση της συνδεδεμένης υπηρεσίας"
+
+#: src/routes/code-page.tsx
+msgid "Leave blank to use workspace root"
+msgstr "Αφήστε το κενό για τη ρίζα του χώρου εργασίας"
 
 #: src/components/clio/source-s3-fields.tsx
 msgid "Leave it empty for Amazon S3. For an S3-compatible store such as MinIO, Ceph or the Open Storage Network, enter its address."
@@ -25571,6 +25515,7 @@ msgid "Load more tags"
 msgstr "Φόρτωση περισσότερων ετικετών"
 
 #: src/components/clio/runs-explorer.tsx
+#: src/routes/activity-page.tsx
 msgid "Load more tasks"
 msgstr "Φόρτωση περισσότερων εργασιών"
 
@@ -25742,6 +25687,10 @@ msgstr "Φόρτωση δραστηριότητας…"
 #: src/components/clio/agent-composition-view.tsx
 msgid "Loading agent"
 msgstr "Φόρτωση πράκτορα"
+
+#: src/components/clio/external-agent-settings.tsx
+msgid "Loading agent settings…"
+msgstr "Φόρτωση ρυθμίσεων πράκτορα…"
 
 #: src/components/clio/agent-switch-menu.tsx
 #: src/components/clio/new-conversation-chips.tsx
@@ -26052,6 +26001,7 @@ msgid "Loading more conversations…"
 msgstr "Φόρτωση περισσότερων συνομιλιών…"
 
 #: src/components/reui/cascader/cascader-i18n.tsx
+#: src/routes/activity-page.tsx
 msgid "Loading more..."
 msgstr "Φόρτωση περισσότερων..."
 
@@ -27666,6 +27616,10 @@ msgstr "Μενού"
 msgid "Merge"
 msgstr "Συγχώνευση"
 
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Merge into {branch}"
+msgstr "Συγχώνευση στον κλάδο «{branch}»"
+
 #: src/components/clio/marketplace-submit-dialog.tsx
 msgid "Merged"
 msgstr "Συγχωνεύτηκε"
@@ -28207,6 +28161,10 @@ msgstr "Περισσότερες ενέργειες για {title}"
 msgid "More actions for the plan"
 msgstr "Περισσότερες ενέργειες για το σχέδιο"
 
+#: src/routes/activity-page.tsx
+msgid "More active work remains, so Needs you counts may be incomplete."
+msgstr "Απομένουν περισσότερες ενεργές εργασίες, επομένως το πλήθος «Σας χρειάζεται» ενδέχεται να είναι ελλιπές."
+
 #: src/components/clio/runs-explorer.tsx
 msgid "More available; search covers loaded runs."
 msgstr "Υπάρχουν περισσότερες· η αναζήτηση καλύπτει τις φορτωμένες εκτελέσεις."
@@ -28737,6 +28695,7 @@ msgstr "σας χρειάζεται"
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/settings-notifications.tsx
 #: src/components/clio/settings-permissions-requests.tsx
+#: src/routes/activity-page.tsx
 msgid "Needs you"
 msgstr "Σας χρειάζεται"
 
@@ -28821,6 +28780,10 @@ msgstr "Νέες αφίξεις"
 #: src/components/clio/settings-schedules.tsx
 msgid "New automation"
 msgstr "Νέος αυτοματισμός"
+
+#: src/routes/code-page.tsx
+msgid "New Code session"
+msgstr "Νέα συνεδρία Code"
 
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/navigation-header.tsx
@@ -29258,6 +29221,10 @@ msgstr "Δεν υπάρχει διαθέσιμη καταχώριση καταλ
 msgid "No catalog returned by this Endpoint."
 msgstr "Αυτή η διεύθυνση δεν επέστρεψε κατάλογο."
 
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "No changes in this worktree yet."
+msgstr "Δεν υπάρχουν ακόμη αλλαγές σε αυτό το δέντρο εργασίας."
+
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "No changes yet"
 msgstr "Δεν υπάρχουν ακόμη αλλαγές"
@@ -29333,6 +29300,10 @@ msgstr "Δεν έχουν συνδεθεί ακόμη τοποθεσίες υπ�
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "No computer matches"
 msgstr "Κανένας υπολογιστής δεν ταιριάζει"
+
+#: src/components/clio/external-agent-settings.tsx
+msgid "No configurable settings reported for this session yet."
+msgstr "Δεν έχουν αναφερθεί ακόμη παραμετροποιήσιμες ρυθμίσεις για αυτή τη συνεδρία."
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "No connected sources."
@@ -29477,6 +29448,10 @@ msgstr "Καμία επέκταση δεν ταιριάζει με «{term}»."
 msgid "No extensions yet."
 msgstr "Δεν υπάρχουν επεκτάσεις ακόμη."
 
+#: src/routes/code-page.tsx
+msgid "No external coding agent plugin is installed yet."
+msgstr "Δεν έχει εγκατασταθεί ακόμη κάποιο πρόσθετο εξωτερικού πράκτορα προγραμματισμού."
+
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "No external MCP servers or plugins added yet."
 msgstr "Δεν έχουν προστεθεί ακόμα εξωτερικοί διακομιστές MCP ή πρόσθετα."
@@ -29556,6 +29531,10 @@ msgstr "Αυτή η διεύθυνση δεν επέστρεψε αρχεία."
 #: src/components/clio/science-log-sources.tsx
 msgid "No files were recorded for this call."
 msgstr "Δεν καταγράφηκαν αρχεία για αυτή την κλήση."
+
+#: src/routes/activity-page.tsx
+msgid "No finished or failed tasks in the loaded pages yet."
+msgstr "Δεν υπάρχουν ακόμη ολοκληρωμένες ή αποτυχημένες εργασίες στις φορτωμένες σελίδες."
 
 #: src/components/clio/flow-run-view.tsx
 msgid "No flow run is recorded for this task yet."
@@ -30320,6 +30299,10 @@ msgstr "Καμία υπηρεσία δεν ταιριάζει με «{0}»"
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "No services returned by this Endpoint."
 msgstr "Αυτή η διεύθυνση δεν επέστρεψε υπηρεσίες."
+
+#: src/routes/code-page.tsx
+msgid "No sessions with this agent yet."
+msgstr "Δεν υπάρχουν ακόμη συνεδρίες με αυτόν τον πράκτορα."
 
 #: src/components/clio/session-settings-tools.tsx
 msgid "No setting"
@@ -31727,6 +31710,10 @@ msgstr "OK"
 msgid "Older"
 msgstr "Παλαιότερα"
 
+#: src/routes/activity-page.tsx
+msgid "Older finished and failed tasks are available."
+msgstr "Υπάρχουν διαθέσιμες παλαιότερες ολοκληρωμένες και αποτυχημένες εργασίες."
+
 #: src/components/clio/school/stages/conversation-stage.tsx
 msgid "Ollama (this computer)"
 msgstr "Ollama (αυτός ο υπολογιστής)"
@@ -31956,6 +31943,7 @@ msgstr "ανοιχτό"
 #: src/components/clio/science-study-view.ts
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/routes/activity-page.tsx
+#: src/routes/code-page.tsx
 msgid "Open"
 msgstr "Άνοιγμα"
 
@@ -32273,6 +32261,10 @@ msgstr "Άνοιγμα λήψεων"
 #: src/components/clio/task-activity-row.tsx
 msgid "Open earlier flow attempt"
 msgstr "Άνοιγμα προηγούμενης απόπειρας ροής"
+
+#: src/routes/code-page.tsx
+msgid "Open Extensions"
+msgstr "Άνοιγμα επεκτάσεων"
 
 #: src/components/ai-elements/sources.tsx
 msgid "Open file in side panel"
@@ -33044,6 +33036,10 @@ msgstr "προαιρετικό"
 #: src/gallery-skill-dialog.tsx
 msgid "Optional"
 msgstr "Προαιρετικό"
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Optional commit message…"
+msgstr "Προαιρετικό μήνυμα commit…"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Optional fast model for noticing candidate facts before curation. Leave blank to use the fleet or default model."
@@ -33946,6 +33942,10 @@ msgstr "Άδεια και καλούντες: {name}"
 #: src/components/clio/settings-tools-group-row.tsx
 msgid "Permission and callers: {permissionLabel}"
 msgstr "Άδεια και καλούντες: {permissionLabel}"
+
+#: src/lib/streaming/stream-notices.ts
+msgid "Permission declined ({label})"
+msgstr "Απόρριψη άδειας ({label})"
 
 #: src/components/clio/settings-tools-group-row.tsx
 msgid "Permission for {group}"
@@ -35737,6 +35737,10 @@ msgstr "Τίτλος αιτήματος ενσωμάτωσης"
 msgid "Purpose"
 msgstr "Σκοπός"
 
+#: src/components/clio/external-agent-settings.tsx
+msgid "Push notifications"
+msgstr "Ειδοποιήσεις push"
+
 #: src/components/clio/marketplace-submit-dialog.tsx
 msgid "Push your private marketplace to a GitHub repository so you can install and load this plugin in another session or {agent} home."
 msgstr "Ανεβάστε την ιδιωτική σας αγορά σε αποθετήριο GitHub ώστε να εγκαταστήσετε και να φορτώσετε αυτό το πρόσθετο σε άλλη συνεδρία ή περιβάλλον {agent}."
@@ -36567,6 +36571,10 @@ msgstr "Ανάγνωση των δυνατοτήτων αυτού του υπο�
 msgid "Reading usage…"
 msgstr "Ανάγνωση χρήσης…"
 
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Reading worktree diff…"
+msgstr "Ανάγνωση σύγκρισης δέντρου εργασίας…"
+
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Reading, editing, and recalculating Excel (.xlsx) spreadsheets will stop working."
 msgstr "Η ανάγνωση, η επεξεργασία και ο επανυπολογισμός υπολογιστικών φύλλων Excel (.xlsx) θα σταματήσουν να λειτουργούν."
@@ -36882,6 +36890,10 @@ msgstr "Κατάσταση πρόσφατων αποστολών"
 msgid "Recent session excerpts"
 msgstr "Πρόσφατα αποσπάσματα συνεδρίας"
 
+#: src/routes/code-page.tsx
+msgid "Recent sessions"
+msgstr "Πρόσφατες συνεδρίες"
+
 #: src/components/clio/conversation-summarization.tsx
 msgid "Recent turns kept verbatim"
 msgstr "Πρόσφατοι γύροι που κρατήθηκαν αυτούσιοι"
@@ -37157,6 +37169,7 @@ msgid "Refined from {forkedFromLabel}"
 msgstr "Βελτιωμένο από {forkedFromLabel}"
 
 #: src/components/clio/compute-page-view.tsx
+#: src/components/clio/external-agent-diff-panel.tsx
 #: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/knowledge-vault-actions.tsx
 #: src/components/clio/memory-creation-log.tsx
@@ -38481,6 +38494,10 @@ msgstr "Φάκελοι αποθετηρίου σε κλάδο, ετικέτα ή
 msgid "Repository or folder link"
 msgstr "Σύνδεσμος αποθετηρίου ή φακέλου"
 
+#: src/routes/code-page.tsx
+msgid "Repository or folder path (optional — defaults to workspace root)"
+msgstr "Διαδρομή αποθετηρίου ή φακέλου (προαιρετικό — προεπιλογή η ρίζα του χώρου εργασίας)"
+
 #: src/components/clio/extension-add-dialog.tsx
 #: src/components/clio/extension-library-toolbar.tsx
 msgid "Repository or host folder"
@@ -39452,6 +39469,8 @@ msgstr "Ανάκτηση"
 #: src/components/reui/cascader/cascader-i18n.tsx
 #: src/lib/session-export/archive-evidence.tsx
 #: src/offline-review.tsx
+#: src/routes/activity-page.tsx
+#: src/routes/code-page.tsx
 #: src/routes/connection-page.tsx
 #: src/routes/infrastructure-page.tsx
 msgid "Retry"
@@ -39646,6 +39665,7 @@ msgstr "αναιρέθηκε, {lines}, {removed} αφαιρέθηκαν"
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/run-tab.tsx
+#: src/routes/activity-page.tsx
 msgid "Review"
 msgstr "Έλεγχος"
 
@@ -41870,9 +41890,17 @@ msgstr "Επιλέξτε βήμα"
 msgid "Select a step to inspect"
 msgstr "Επιλέξτε ένα βήμα για επιθεώρηση"
 
+#: src/routes/code-page.tsx
+msgid "Select a workspace before starting a Code session."
+msgstr "Επιλέξτε έναν χώρο εργασίας πριν ξεκινήσετε μια συνεδρία Code."
+
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Select a workspace in the toolbar first."
 msgstr "Επιλέξτε πρώτα έναν χώρο εργασίας στη γραμμή εργαλείων."
+
+#: src/routes/code-page.tsx
+msgid "Select a workspace…"
+msgstr "Επιλέξτε χώρο εργασίας…"
 
 #: src/components/clio/app-menu.tsx
 msgid "Select all"
@@ -42556,6 +42584,10 @@ msgstr "Η διατήρηση συνεδρίας δεν είναι διαθέσ�
 msgid "Session summary"
 msgstr "Σύνοψη συνεδρίας"
 
+#: src/routes/code-page.tsx
+msgid "Session title"
+msgstr "Τίτλος συνεδρίας"
+
 #: src/components/clio/session-access.tsx
 #: src/components/clio/session-context-bar.tsx
 msgid "Session unavailable"
@@ -42790,6 +42822,10 @@ msgstr "Ρυθμίσεις κλειδωμένες από {org} στους εγγ
 #: src/routes/settings-page.tsx
 msgid "Settings page not found"
 msgstr "Η σελίδα ρυθμίσεων δεν βρέθηκε"
+
+#: src/components/clio/plugin-explorer.tsx
+msgid "Settings scope"
+msgstr "Εύρος ρυθμίσεων"
 
 #: src/components/clio/settings-navigation.tsx
 msgid "Settings sections"
@@ -43547,6 +43583,10 @@ msgstr "Εμφάνιση του τι φέρνουν τα πακέτα"
 msgid "Show where it continued"
 msgstr "Εμφάνιση του σημείου όπου συνεχίστηκε"
 
+#: src/routes/activity-page.tsx
+msgid "Showing {loaded} of {total} active tasks."
+msgstr "Εμφανίζονται {loaded} από {total} ενεργές εργασίες."
+
 #: src/components/clio/a2ui-map-data-source.tsx
 msgid "Showing {returned} of {matched} points."
 msgstr "Εμφανίζονται {returned} από {matched} σημεία."
@@ -43590,6 +43630,10 @@ msgstr "Εμφανίζεται μέρος αυτού του χώρου εργα�
 #: src/components/clio/ndp-source-picker.tsx
 msgid "Showing saved results."
 msgstr "Εμφανίζονται τα αποθηκευμένα αποτελέσματα."
+
+#: src/routes/activity-page.tsx
+msgid "Showing the first {loaded} active tasks."
+msgstr "Εμφανίζονται οι πρώτες {loaded} ενεργές εργασίες."
 
 #: src/components/clio/workspace-text-view.tsx
 msgid "Showing the first {loaded} of {total}."
@@ -44731,6 +44775,10 @@ msgstr "Αραιή διασπορά: {share}. {SPREAD_THIN_TOOLTIP}"
 msgid "Spreadsheet"
 msgstr "Υπολογιστικό φύλλο"
 
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Squash onto {branch}"
+msgstr "Συμπίεση στον κλάδο «{branch}»"
+
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "SSE (legacy)"
 msgstr "SSE (παλαιού τύπου)"
@@ -44896,6 +44944,10 @@ msgstr "Ξεκινήστε τον πάροχο {provider} ή επιλέξτε ά
 msgid "Start a conversation to see messages here"
 msgstr "Ξεκινήστε μια συνομιλία για να δείτε μηνύματα εδώ"
 
+#: src/routes/code-page.tsx
+msgid "Start a new Code session"
+msgstr "Έναρξη νέας συνεδρίας Code"
+
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Start a new deployment from the agents list. Everything in this walkthrough is scripted."
 msgstr "Ξεκινήστε μια νέα ανάπτυξη από τη λίστα πρακτόρων. Όλα σε αυτόν τον οδηγό είναι προσομοιωμένα."
@@ -44907,6 +44959,10 @@ msgstr "Εκκίνηση νέου"
 #: src/components/clio/managed-service-target-utils.ts
 msgid "Start a separate remote agent"
 msgstr "Εκκίνηση ξεχωριστού απομακρυσμένου πράκτορα"
+
+#: src/components/clio/external-agent-settings.tsx
+msgid "Start a session with this agent to view and change its live settings."
+msgstr "Ξεκινήστε μια συνεδρία με αυτόν τον πράκτορα για να δείτε και να αλλάξετε τις ενεργές ρυθμίσεις του."
 
 #: src/components/clio/managed-services.tsx
 msgid "Start completed. View logs for the server output."
@@ -45146,6 +45202,7 @@ msgstr "Εκκίνηση, {elapsed}"
 #: src/lib/connector-presentation.ts
 #: src/lib/discover-card.ts
 #: src/lib/mcp-service-presentation.ts
+#: src/routes/code-page.tsx
 msgid "Starting…"
 msgstr "Εκκίνηση…"
 
@@ -45203,6 +45260,10 @@ msgstr "Χρόνος εκκίνησης"
 #: src/lib/session-export/archive-orchestration.tsx
 msgid "State"
 msgstr "Κατάσταση"
+
+#: src/components/clio/external-agent-settings.tsx
+msgid "State history"
+msgstr "Ιστορικό κατάστασης"
 
 #: src/lib/connector-presentation.ts
 msgid "State not known"
@@ -45807,6 +45868,10 @@ msgstr "HTTP με ροή"
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "streaming"
 msgstr "ροή σε εξέλιξη"
+
+#: src/components/clio/external-agent-settings.tsx
+msgid "Streaming"
+msgstr "Ροή δεδομένων"
 
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Streaming runtime"
@@ -47577,6 +47642,10 @@ msgstr "Τα τεκμήρια που εμφανίζονται εδώ μπορε�
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "The exact text added to the agent's context."
 msgstr "Το ακριβές κείμενο που προστέθηκε στο πλαίσιο του πράκτορα."
+
+#: src/lib/streaming/stream-notices.ts
+msgid "The external agent permission request was declined."
+msgstr "Το αίτημα άδειας του εξωτερικού πράκτορα απορρίφθηκε."
 
 #: src/components/clio/memory-tool-result.tsx
 msgid "The facts were not retained with this result."
@@ -49447,6 +49516,10 @@ msgstr "{workspace}: δεν ήταν δυνατό το άνοιγμα"
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "This {workspace} isn't available"
 msgstr "{workspace}: μη διαθέσιμο"
+
+#: src/components/clio/external-agent-settings.tsx
+msgid "This A2A agent did not advertise configurable settings (Agent Card is read-only)."
+msgstr "Αυτός ο πράκτορας A2A δεν δήλωσε παραμετροποιήσιμες ρυθμίσεις (η κάρτα πράκτορα είναι μόνο για ανάγνωση)."
 
 #: src/components/clio/action-card-button.tsx
 msgid "This action is not available in this client."
@@ -51655,6 +51728,8 @@ msgstr "Προτροπή χωρίς απόδοση"
 
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/compute-page-view.tsx
+#: src/components/clio/extension-library-list.tsx
+#: src/components/clio/external-agent-settings.tsx
 #: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/managed-service-inventory.tsx
 #: src/components/clio/mcp-app-surface.tsx
@@ -51671,6 +51746,7 @@ msgstr "Προτροπή χωρίς απόδοση"
 #: src/components/clio/tool-result-resource-memory.tsx
 #: src/components/clio/transcript-task-row.tsx
 #: src/components/clio/workspace-resource-view.tsx
+#: src/lib/extension-library-entries.ts
 #: src/lib/model-options.ts
 #: src/routes/infrastructure-foundation.ts
 msgid "Unavailable"
@@ -52368,6 +52444,14 @@ msgstr "Ενημερώθηκε: {name}"
 msgid "Updated {name} to {version}"
 msgstr "Ενημερώθηκε το τεχνούργημα «{name}» σε {version}"
 
+#: src/components/clio/marketplace-manager.tsx
+msgid "Updated {name} with errors"
+msgstr "Ενημερώθηκε με σφάλματα: {name}"
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "Updated {name} with warnings"
+msgstr "Ενημερώθηκε με προειδοποιήσεις: {name}"
+
 #: src/components/clio/transcript-activity-summary.ts
 msgid "updated context"
 msgstr "ενημερωμένο πλαίσιο"
@@ -52947,6 +53031,10 @@ msgstr "Χρησιμοποιεί απευθείας το API του διακομ
 #: src/lib/plugin-review.ts
 msgid "Uses the network directly"
 msgstr "Χρησιμοποιεί το δίκτυο απευθείας"
+
+#: src/routes/code-page.tsx
+msgid "Uses your {agent} sign-in and model catalog"
+msgstr "Χρησιμοποιεί τη σύνδεση και τον κατάλογο μοντέλων {agent}"
 
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Uses your background memory models and follows the review policy in Create memories."
@@ -53577,6 +53665,7 @@ msgstr "σε αναμονή έγκρισης"
 
 #: src/components/clio/a2ui-surface.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
+#: src/routes/activity-page.tsx
 msgid "Waiting for approval"
 msgstr "Αναμονή για έγκριση"
 
@@ -53673,6 +53762,7 @@ msgstr "σε αναμονή για εσάς"
 #: src/components/clio/tool-technical-details.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
+#: src/routes/activity-page.tsx
 #: src/routes/runs-page-copy.tsx
 msgid "Waiting for you"
 msgstr "Σας περιμένει"
@@ -54569,6 +54659,7 @@ msgstr "{agentNameType, select, common {Λειτουργεί μόνο μέσω �
 #: src/hooks/use-settings-workspace-name.ts
 #: src/lib/global-search-commands.ts
 #: src/lib/turn-memory-sources.ts
+#: src/routes/code-page.tsx
 msgid "Workspace"
 msgstr "Χώρος εργασίας"
 
@@ -54754,6 +54845,10 @@ msgstr "Οι χώροι εργασίας δεν παρατέθηκαν"
 #: src/components/clio/workspace-navigation-rail-rows.tsx
 msgid "Workspaces not listed. Retry"
 msgstr "Οι χώροι εργασίας δεν εμφανίστηκαν. Επανάληψη"
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Worktree changes"
+msgstr "Αλλαγές δέντρου εργασίας"
 
 #: src/components/clio/science-log-panel.tsx
 msgid "Would be disproved if"
@@ -55447,35 +55542,3 @@ msgstr "Εικόνα με δυνατότητα μεγέθυνσης {name}"
 #: src/components/clio/cad-measure-tool.tsx
 msgid "ΔX {x}  ΔY {y}  ΔZ {z}"
 msgstr "ΔX {x}  ΔY {y}  ΔZ {z}"
-
-#: src/routes/activity-page.tsx
-msgid "Could not load more active tasks. Try again."
-msgstr "Δεν ήταν δυνατή η φόρτωση περισσότερων ενεργών εργασιών. Δοκιμάστε ξανά."
-
-#: src/routes/activity-page.tsx
-msgid "More active work remains, so Needs you counts may be incomplete."
-msgstr "Απομένουν περισσότερες ενεργές εργασίες, επομένως το πλήθος «Σας χρειάζεται» ενδέχεται να είναι ελλιπές."
-
-#: src/routes/activity-page.tsx
-msgid "Showing {loaded} of {total} active tasks."
-msgstr "Εμφανίζονται {loaded} από {total} ενεργές εργασίες."
-
-#: src/routes/activity-page.tsx
-msgid "Showing the first {loaded} active tasks."
-msgstr "Εμφανίζονται οι πρώτες {loaded} ενεργές εργασίες."
-
-#: src/routes/activity-page.tsx
-msgid "Could not load older tasks. Try again."
-msgstr "Δεν ήταν δυνατή η φόρτωση παλαιότερων εργασιών. Δοκιμάστε ξανά."
-
-#: src/routes/activity-page.tsx
-msgid "No finished or failed tasks in the loaded pages yet."
-msgstr "Δεν υπάρχουν ακόμη ολοκληρωμένες ή αποτυχημένες εργασίες στις φορτωμένες σελίδες."
-
-#: src/routes/activity-page.tsx
-msgid "Older finished and failed tasks are available."
-msgstr "Υπάρχουν διαθέσιμες παλαιότερες ολοκληρωμένες και αποτυχημένες εργασίες."
-
-#: src/routes/activity-page.tsx
-msgid "Could not load finished and failed tasks. Try again."
-msgstr "Δεν ήταν δυνατή η φόρτωση των ολοκληρωμένων και αποτυχημένων εργασιών. Δοκιμάστε ξανά."

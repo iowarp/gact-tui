@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
 import { unavailableDefaultMarketplace } from '@/lib/default-marketplace-health';
 import { RetryIcon } from '@/lib/icon-vocabulary';
+import { invalidatePluginDependents } from '@/lib/plugin-dependent-reads';
 import { queryKeys, type ClioQueryNamespace } from '@/lib/query-keys';
 import { QUERY_RESULT_FIELDS } from '@/lib/query-notify';
 import {
@@ -16,15 +17,8 @@ import { NoticeStrip } from './notice-strip';
 import { RingSpinner } from './primitives/ring-spinner';
 import { ph, t } from '@lingui/core/macro';
 
-/** Reads that change once the default agents install: the catalog, agents and health. */
-const INSTALL_READS: readonly ClioQueryNamespace[] = [
-  'service-health',
-  'connection-availability',
-  'plugins',
-  'plugin-marketplaces',
-  'agents',
-  'agent-resolution',
-];
+/** Reads besides the plugin ones that change once the default agents install: health. */
+const INSTALL_READS: readonly ClioQueryNamespace[] = ['service-health', 'connection-availability'];
 
 /**
  * When the service's boot install of its default agents failed, no conversation can
@@ -57,11 +51,14 @@ export function DefaultAgentsBanner() {
 export function DefaultAgentsStrip({ text }: { text: string }) {
   const repository = useRepository();
   const queryClient = useQueryClient();
+  const { settings } = useConnectionSettings();
   const retry = useMutation({
     mutationFn: () => repository.retryDefaultMarketplace(),
     onSettled: () =>
-      Promise.all(
-        INSTALL_READS.map((namespace) => queryClient.invalidateQueries({ queryKey: [namespace] })),
+      invalidatePluginDependents(
+        queryClient,
+        settings,
+        INSTALL_READS.map((namespace) => queryKeys.key(namespace, settings.endpoint)),
       ),
   });
   const outcome = retry.isPending

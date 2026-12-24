@@ -234,6 +234,12 @@ export const marketplaceSummarySchema = z
     agents: strings,
     diagnostics,
     updated: z.boolean().optional(),
+    /** The marketplace already matched its source; nothing was applied. */
+    up_to_date: z.boolean().optional(),
+    /** Pinned to its installed commit; an update reinstalls that same commit. */
+    pinned: z.boolean().optional(),
+    commit: z.string().optional(),
+    remote_commit: z.string().optional(),
     held_reason: z.string().optional(),
     required_clio_version: z.string().optional(),
     clio_version: z.string().optional(),

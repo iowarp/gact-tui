@@ -34,6 +34,7 @@ import {
 import { EditIcon, MoreIcon, RefreshIcon } from '@/lib/icon-vocabulary';
 import { serviceStatus, specTarget } from '@/lib/mcp-service-presentation';
 import { catalogMember } from '@/lib/plugin-catalog-tree';
+import { invalidatePluginDependents } from '@/lib/plugin-dependent-reads';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ExtensionRow, MetaLine, SlotButton, TrustBanner } from './extension-parts';
@@ -113,13 +114,14 @@ export function PluginDetailPane({
   const catalog = usePluginCatalog();
   const supported = useExtensionsSupported();
   const inspection = useQuery({
-    queryKey: [
+    queryKey: queryKeys.key(
       'plugin-inspection',
+      settings.endpoint,
       connectionScope(settings),
       selected.reference,
       selected.pending,
       selected.skill,
-    ],
+    ),
     queryFn: ({ signal }) =>
       selected.skill
         ? repository.inspectPlugin(selected.reference, selected.pending, signal, selected.skill)
@@ -171,12 +173,7 @@ export function PluginDetailPane({
     setTrustError('');
     try {
       await repository.trustPluginMarketplace(plugin.marketplace);
-      await Promise.all(
-        (['plugins', 'plugin-marketplaces', 'agents', 'agent-resolution'] as const).map((key) =>
-          queryClient.invalidateQueries({ queryKey: queryKeys.key(key, settings.endpoint) }),
-        ),
-      );
-      await inspection.refetch();
+      await invalidatePluginDependents(queryClient, settings);
     } catch (reason) {
       setTrustError(reason instanceof Error ? reason.message : t`Could not trust source`);
     } finally {
@@ -191,11 +188,7 @@ export function PluginDetailPane({
         name: variation,
         files: Object.fromEntries(files.map((row) => [row.path, changes[row.path] ?? row.text])),
       });
-      await Promise.all(
-        (['plugins', 'plugin-marketplaces', 'agents'] as const).map((key) =>
-          queryClient.invalidateQueries({ queryKey: queryKeys.key(key, settings.endpoint) }),
-        ),
-      );
+      await invalidatePluginDependents(queryClient, settings);
       setEditing(false);
       setChanges({});
       const ref = `private-local/${variation.trim()}`;
@@ -407,7 +400,8 @@ export function PluginDetailPane({
               <div className="mt-3 grid gap-2.5">
                 {inspection.data?.incomplete ? (
                   <p className="text-xs text-muted-foreground">
-                    {inspection.data.reason || t`Some source files could not be fully included.`}{sentenceGap()}
+                    {inspection.data.reason || t`Some source files could not be fully included.`}
+                    {sentenceGap()}
                     {t`A complete source is required to save a variation.`}
                   </p>
                 ) : null}

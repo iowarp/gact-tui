@@ -4,6 +4,8 @@ import { BoxIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
+import { invalidatePluginDependents } from '@/lib/plugin-dependent-reads';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { SlotButton } from './extension-parts';
@@ -14,6 +16,25 @@ import { t, ph, plural } from '@lingui/core/macro';
 import { vocab } from '@/lib/brand-vocabulary';
 
 type Confirm = { kind: 'trust' | 'uninstall'; marketplace: PluginMarketplace };
+
+const shortCommit = (commit?: string) => (commit ? commit.slice(0, 7) : '');
+
+/** Several of the service's sentences, one per line. */
+const lines = (sentences: readonly string[]) => (
+  <span className="whitespace-pre-line">{sentences.join('\n')}</span>
+);
+
+/** The service's own error and warning sentences for an install or update. */
+function diagnosticProblems(summary: MarketplaceSummary): { errors: string[]; warnings: string[] } {
+  const sentence = (diagnostic: MarketplaceSummary['diagnostics'][number]) => {
+    const message = diagnostic.message || diagnostic.code;
+    return diagnostic.plugin ? `${diagnostic.plugin}: ${message}` : message;
+  };
+  return {
+    errors: summary.diagnostics.filter((d) => d.severity === 'error').map(sentence),
+    warnings: summary.diagnostics.filter((d) => d.severity === 'warning').map(sentence),
+  };
+}
 
 function summaryText(summary: MarketplaceSummary): string {
   const parts = [
@@ -47,9 +68,7 @@ export interface MarketplaceManager {
 }
 
 /** The single owner of marketplace installation, trust, updates, checks and removal. */
-export function useMarketplaceManager(options?: {
-  onInstalled?: () => void;
-}): MarketplaceManager {
+export function useMarketplaceManager(options?: { onInstalled?: () => void }): MarketplaceManager {
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
@@ -57,32 +76,37 @@ export function useMarketplaceManager(options?: {
   const [reloading, setReloading] = useState(false);
   const [confirm, setConfirm] = useState<Confirm>();
   const [report, setReport] = useState<PluginCheckReport>();
-  const invalidate = () =>
-    Promise.all(
-      (
-        [
-          'plugin-marketplaces',
-          'plugin-marketplace-updates',
-          'plugins',
-          'agents',
-          'agent-resolution',
-          'session-agent',
-        ] as const
-      ).map((namespace) =>
-        queryClient.invalidateQueries({ queryKey: queryKeys.key(namespace, settings.endpoint) }),
-      ),
-    );
+  const invalidate = () => invalidatePluginDependents(queryClient, settings);
+  /** Whether this connection lists the marketplace as pinned to its installed commit. */
+  const knownPinned = (name: string) =>
+    queryClient
+      .getQueryData<
+        PluginMarketplace[]
+      >(queryKeys.key('plugin-marketplaces', settings.endpoint, connectionScope(settings)))
+      ?.some((marketplace) => marketplace.name === name && marketplace.pinned) ?? false;
   const install = useMutation({
     mutationFn: (input: PluginMarketplaceInput) => repository.installPluginMarketplace(input),
     onSuccess: async (summary) => {
       setInstalling(false);
       options?.onInstalled?.();
       await invalidate();
-      toast.success(t`Installed ${ph({ marketplace: summary.marketplace })}`, {
-        description: summary.trusted
-          ? summaryText(summary)
-          : t`${ph({ summary: summaryText(summary) })}. Trust it to load its plugins.`,
-      });
+      const problems = diagnosticProblems(summary);
+      if (problems.errors.length) {
+        toast.error(t`Installed ${ph({ marketplace: summary.marketplace })} with errors`, {
+          description: lines(problems.errors),
+        });
+        return;
+      }
+      const description = summary.trusted
+        ? summaryText(summary)
+        : t`${ph({ summary: summaryText(summary) })}. Trust it to load its plugins.`;
+      if (problems.warnings.length) {
+        toast.warning(t`Installed ${ph({ marketplace: summary.marketplace })} with warnings`, {
+          description: lines([description, ...problems.warnings]),
+        });
+        return;
+      }
+      toast.success(t`Installed ${ph({ marketplace: summary.marketplace })}`, { description });
     },
   });
   const trust = useMutation({
@@ -94,6 +118,17 @@ export function useMarketplaceManager(options?: {
     onSettled: () => setConfirm(undefined),
   });
   const reportUpdateSummary = (summary: MarketplaceSummary) => {
+    const name = summary.marketplace;
+    const problems = diagnosticProblems(summary);
+    if (problems.errors.length) {
+      toast.error(
+        summary.updated === false
+          ? t`Could not update ${ph({ name })}`
+          : t`Updated ${ph({ name })} with errors`,
+        { description: lines(problems.errors) },
+      );
+      return;
+    }
     if (summary.updated === false && summary.held_reason === 'clio_version_too_old') {
       toast.info(t`Update held for ${ph({ name: summary.marketplace })}`, {
         description: summary.required_clio_version
@@ -102,11 +137,43 @@ export function useMarketplaceManager(options?: {
       });
       return;
     }
-    toast.success(t`Updated ${ph({ name: summary.marketplace })}`, {
-      description: summary.pending_trust.length
-        ? t`${ph({ summary: summaryText(summary) })}. Changed executable parts wait for the trust step.`
-        : summaryText(summary),
-    });
+    const commit = shortCommit(summary.commit);
+    const warnings = problems.warnings;
+    const withWarnings = (description: string) => lines([description, ...warnings]);
+    if (summary.pinned || summary.held_reason === 'pinned' || knownPinned(name)) {
+      toast.info(t`${ph({ name })} stays pinned`, {
+        description: withWarnings(
+          commit
+            ? t`It stays on commit ${ph({ commit })}. Unpin it to follow its branch.`
+            : t`It stays on its pinned commit. Unpin it to follow its branch.`,
+        ),
+      });
+      return;
+    }
+    if (summary.updated === false) {
+      toast.info(
+        summary.up_to_date
+          ? t`${ph({ name })} is already up to date`
+          : t`${ph({ name })} did not change`,
+        {
+          description: withWarnings(
+            summary.message ||
+              (commit ? t`It stays on commit ${ph({ commit })}.` : summaryText(summary)),
+          ),
+        },
+      );
+      return;
+    }
+    const description = summary.pending_trust.length
+      ? t`${ph({ summary: summaryText(summary) })}. Changed executable parts wait for the trust step.`
+      : summaryText(summary);
+    if (warnings.length) {
+      toast.warning(t`Updated ${ph({ name })} with warnings`, {
+        description: withWarnings(description),
+      });
+      return;
+    }
+    toast.success(t`Updated ${ph({ name })}`, { description });
   };
   const update = useMutation({
     mutationFn: (name: string) => repository.updatePluginMarketplace(name),
@@ -229,9 +296,7 @@ export function useMarketplaceManager(options?: {
               : t`Its plugins and agents leave the + menu. Conversations already running keep their pinned plugins until they end.`}
           </p>
           {target?.source ? (
-            <p className="mt-2 truncate font-mono text-xs text-faint">
-              {target.source}
-            </p>
+            <p className="mt-2 truncate font-mono text-xs text-faint">{target.source}</p>
           ) : null}
         </DialogFrame>
       </>

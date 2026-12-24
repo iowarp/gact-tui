@@ -169,8 +169,10 @@ export function useInstalledAgents(enabled = true) {
 }
 
 /**
- * IDs of plugins required by the default agent's operational layers
- * (`core`, `agent`, `pack`, `required` — never `user` or `connector`).
+ * Plugins required by the default agent's operational layers
+ * (`core`, `agent`, `pack`, `required` — never `user` or `connector`), as
+ * `marketplace/id` references. Two sources may ship the same id, so a bare id
+ * stands in only when the resolution names no source.
  * Used by Extensions and Tools to separate CLIO's operational plugins
  * from optional domain plugins without a hardcoded name list.
  */
@@ -185,7 +187,12 @@ export function useOperationalPluginIds(enabled = true): ReadonlySet<string> {
   });
   const defaultRef = defaults.data?.default_agent_ref || defaults.data?.agent_ref || '';
   const resolution = useQuery({
-    queryKey: queryKeys.key('agent-resolution', settings.endpoint, defaultRef),
+    queryKey: queryKeys.key(
+      'agent-resolution',
+      settings.endpoint,
+      connectionScope(settings),
+      defaultRef,
+    ),
     enabled: enabled && supported === true && Boolean(defaultRef),
     queryFn: ({ signal }) => repository.resolveAgent(defaultRef, emptyAgentDelta, signal),
   });
@@ -193,7 +200,7 @@ export function useOperationalPluginIds(enabled = true): ReadonlySet<string> {
     const ids = new Set<string>();
     for (const plugin of resolution.data?.plugins ?? []) {
       if (plugin.provenance.source !== 'user' && plugin.provenance.source !== 'connector') {
-        ids.add(plugin.id);
+        ids.add(plugin.marketplace ? `${plugin.marketplace}/${plugin.id}` : plugin.id);
       }
     }
     return ids;
@@ -205,5 +212,8 @@ export function isOperationalPlugin(
   plugin: { id: string; marketplace?: string },
   operationalIds: ReadonlySet<string>,
 ): boolean {
-  return plugin.marketplace === 'clio-builtin' || operationalIds.has(plugin.id);
+  if (plugin.marketplace === 'clio-builtin') return true;
+  return (
+    operationalIds.has(`${plugin.marketplace ?? ''}/${plugin.id}`) || operationalIds.has(plugin.id)
+  );
 }

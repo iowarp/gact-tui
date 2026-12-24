@@ -7,6 +7,7 @@ import { DOCUMENT_MARKDOWN_CLASS_NAME, READ_TYPE_SCALE } from '@/lib/document-ma
 import { splitFrontmatter } from '@/lib/frontmatter';
 import { vocab } from '@/lib/brand-vocabulary';
 import { formatBytes } from '@/lib/format';
+import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import type { PackageItem } from './agent-package-items';
@@ -94,7 +95,14 @@ export function SkillContent({
   const repository = useRepository();
   const { settings } = useConnectionSettings();
   const inspection = useQuery({
-    queryKey: ['plugin-inspection', connectionScope(settings), reference, false, item.id],
+    queryKey: queryKeys.key(
+      'plugin-inspection',
+      settings.endpoint,
+      connectionScope(settings),
+      reference,
+      false,
+      item.id,
+    ),
     enabled: Boolean(reference),
     queryFn: ({ signal }) => repository.inspectPlugin(reference!, false, signal, item.id),
   });

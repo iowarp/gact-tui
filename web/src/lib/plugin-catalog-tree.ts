@@ -1,4 +1,4 @@
-import { pluginReferenceId, type PluginEntry } from '@clio/core/v3';
+import { pluginReferenceId, type PluginEntry, type PluginPage } from '@clio/core/v3';
 
 /** Match pack members within their marketplace; ambiguous short names stay unresolved. */
 export function catalogMember(
@@ -15,6 +15,43 @@ export function catalogMember(
     exact[0] ??
     (candidates.length === 1 ? candidates[0] : undefined)
   );
+}
+
+/**
+ * The catalog entry a reference names: its exact `marketplace/id`, or a bare id only
+ * when one source provides it. Two sources may ship the same id, so an ambiguous bare
+ * id resolves to nothing rather than to whichever source the catalog lists first.
+ */
+export function catalogPluginByReference(
+  plugins: readonly PluginEntry[],
+  reference: string,
+): PluginEntry | undefined {
+  const name = reference.split('@')[0]!;
+  const exact = plugins.find((p) => p.ref === name);
+  if (exact || name.includes('/')) return exact;
+  const candidates = plugins.filter((p) => p.id === name);
+  return new Set(candidates.map((p) => p.ref)).size === 1 ? candidates[0] : undefined;
+}
+
+/**
+ * Unavailable plugin pages by their owning plugin's catalog ref. A page names its plugin
+ * by id (and its source when the service sends one); a page whose bare id more than one
+ * source provides is left unattributed instead of being shown on the wrong source.
+ */
+export function unavailablePagesByPluginRef(
+  pages: readonly PluginPage[],
+  plugins: readonly PluginEntry[],
+): Map<string, PluginPage> {
+  const byRef = new Map<string, PluginPage>();
+  for (const page of pages) {
+    if (page.available) continue;
+    const owner = catalogPluginByReference(
+      plugins,
+      page.marketplace ? `${page.marketplace}/${page.plugin}` : page.plugin,
+    );
+    if (owner && !byRef.has(owner.ref)) byRef.set(owner.ref, page);
+  }
+  return byRef;
 }
 
 /** Search an entry's own identity and capabilities, independent of pack membership. */

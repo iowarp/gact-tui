@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { useRepository } from '@/hooks/use-repository';
+import { invalidatePluginDependents } from '@/lib/plugin-dependent-reads';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { downloadBytes } from './surface-export';
@@ -16,21 +17,7 @@ export function useExtensionLibraryActions() {
   const [exporting, setExporting] = useState(false);
 
   const invalidate = () =>
-    Promise.all(
-      (
-        [
-          'connectors',
-          'plugins',
-          'plugin-marketplaces',
-          'agents',
-          'agent-resolution',
-          'session-agent',
-          'mcp-configurations',
-          'mcp-servers',
-          'tools',
-        ] as const
-      ).map((key) => client.invalidateQueries({ queryKey: queryKeys.key(key, settings.endpoint) })),
-    );
+    invalidatePluginDependents(client, settings, [queryKeys.key('connectors', settings.endpoint)]);
   const reconnect = useMutation({
     mutationFn: (server: McpServerDefinition) => repository.reconnectMcpServer(server.id),
     onSuccess: async (_value, server) => {

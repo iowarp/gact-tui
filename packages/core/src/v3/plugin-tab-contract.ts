@@ -48,6 +48,8 @@ export const pluginTabSchema = z
     /** `<plugin>/<tab>`. */
     id: z.string(),
     plugin: z.string(),
+    /** The plugin's source, when the service names it; two sources may ship the same id. */
+    marketplace: z.string().optional(),
     /** The plugin's display name, when it declares one. */
     plugin_title: z.string().default(''),
     title: z.string(),
