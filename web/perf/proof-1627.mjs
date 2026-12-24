@@ -115,6 +115,7 @@ const updateReplies = {
 
 const stack = await startStack({ portOffset: 37 });
 const requests = [];
+let lastPage;
 try {
   const browser = await chromium.launch();
   for (const [locale, width] of [
@@ -132,6 +133,13 @@ try {
     await runPass(browser, locale, width);
   }
   await browser.close();
+} catch (error) {
+  if (lastPage && !lastPage.isClosed()) {
+    await lastPage.screenshot({ path: join(outDir, 'failure.png'), fullPage: true }).catch(() => undefined);
+    const text = await lastPage.locator('body').innerText().catch(() => '');
+    writeFileSync(join(outDir, 'failure.txt'), `${lastPage.url()}\n\n${text}`);
+  }
+  throw error;
 } finally {
   writeFileSync(join(outDir, 'proof.json'), JSON.stringify({ checks, requests }, null, 2));
   await stack.stop();
@@ -237,6 +245,7 @@ async function runPass(browser, locale, width) {
   });
 
   const page = await context.newPage();
+  lastPage = page;
   const shot = (name) => page.screenshot({ path: join(outDir, `${tag}--${name}.png`) });
   const row = (text) => page.locator('[data-slot="list-row"]').filter({ hasText: text }).filter({ visible: true }).first();
   const toastWith = (text) => page.locator('[data-sonner-toast]').filter({ hasText: text });
