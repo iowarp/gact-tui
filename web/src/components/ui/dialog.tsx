@@ -48,6 +48,14 @@ function DialogOverlay({
   );
 }
 
+/** Closing or answering a toast that appeared over a dialog acts on that toast, not the dialog. */
+function pressKeepsDialogOpen(target: EventTarget | null): boolean {
+  return (
+    pressKeepsDialog(target) ||
+    (target instanceof Element && Boolean(target.closest('[data-sonner-toaster]')))
+  );
+}
+
 function DialogContent({
   className,
   children,
@@ -85,14 +93,14 @@ function DialogContent({
           onFocusOutside?.(event);
         }}
         onInteractOutside={(event) => {
-          if (pressKeepsDialog(event.target)) {
+          if (pressKeepsDialogOpen(event.target)) {
             event.preventDefault();
             return;
           }
           onInteractOutside?.(event);
         }}
         onPointerDownOutside={(event) => {
-          if (pressKeepsDialog(event.target)) {
+          if (pressKeepsDialogOpen(event.target)) {
             event.preventDefault();
             return;
           }
