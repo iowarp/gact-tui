@@ -7993,10 +7993,6 @@ msgstr ""
 msgid "Agent unavailable"
 msgstr ""
 
-#: src/lib/extension-library-entries.ts
-msgid "Agent update waits for trust"
-msgstr ""
-
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Agent, tools and application changes shipped in this release."
 msgstr ""
@@ -8044,6 +8040,10 @@ msgstr ""
 
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Agents unavailable"
+msgstr ""
+
+#: src/lib/extension-library-entries.ts
+msgid "Agents wait for trust"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts

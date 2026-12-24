@@ -337,7 +337,7 @@ export function marketplacePendingTrust(
 
 export function marketplacePendingTrustLabel(pending: MarketplacePendingTrust): string {
   if (pending.agents && pending.plugins === 0) {
-    return t`Agent update waits for trust`;
+    return t`Agents wait for trust`;
   }
   const pendingUpdates = pending.plugins + (pending.agents ? 1 : 0);
   return plural(pendingUpdates, {

@@ -8001,10 +8001,6 @@ msgstr "エージェントの試行"
 msgid "Agent unavailable"
 msgstr "エージェントは利用できません"
 
-#: src/lib/extension-library-entries.ts
-msgid "Agent update waits for trust"
-msgstr "エージェントのアップデートが信頼待ち"
-
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Agent, tools and application changes shipped in this release."
 msgstr "このリリースで提供されたエージェント、ツール、アプリケーションの変更点。"
@@ -8053,6 +8049,10 @@ msgstr "切り替え先のエージェント"
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Agents unavailable"
 msgstr "エージェントを利用できません"
+
+#: src/lib/extension-library-entries.ts
+msgid "Agents wait for trust"
+msgstr "エージェントの信頼待ち"
 
 #: src/components/clio/policy-display-labels.ts
 msgid "AI & Provenance Disclosure"

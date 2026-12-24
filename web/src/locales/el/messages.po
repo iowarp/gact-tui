@@ -8001,10 +8001,6 @@ msgstr "Προσπάθειες πράκτορα"
 msgid "Agent unavailable"
 msgstr "Ο πράκτορας δεν είναι διαθέσιμος"
 
-#: src/lib/extension-library-entries.ts
-msgid "Agent update waits for trust"
-msgstr "Ενημέρωση πράκτορα αναμένει εμπιστοσύνη"
-
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Agent, tools and application changes shipped in this release."
 msgstr "Αλλαγές σε πράκτορες, εργαλεία και την εφαρμογή που περιλαμβάνονται σε αυτήν την έκδοση."
@@ -8053,6 +8049,10 @@ msgstr "Πράκτορες για εναλλαγή"
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Agents unavailable"
 msgstr "Οι πράκτορες δεν είναι διαθέσιμοι"
+
+#: src/lib/extension-library-entries.ts
+msgid "Agents wait for trust"
+msgstr "Αναμένει εμπιστοσύνη"
 
 #: src/components/clio/policy-display-labels.ts
 msgid "AI & Provenance Disclosure"
