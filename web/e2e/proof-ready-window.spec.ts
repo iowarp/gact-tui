@@ -184,11 +184,18 @@ interface Post {
   reply?: string;
 }
 
-/** Every POST the page sends to a session's messages, with its answer. */
-function recordPosts(page: Page, agent: Agent, started: number): Post[] {
+/**
+ * Every POST the page sends to a session's messages, with its answer. `stop`
+ * detaches the listeners so a later case on the same page records its own.
+ */
+function recordPosts(
+  page: Page,
+  agent: Agent,
+  started: number,
+): { posts: Post[]; stop: () => void } {
   const posts: Post[] = [];
   const pending = new Map<Request, Post>();
-  page.on('request', (sent) => {
+  const onRequest = (sent: Request) => {
     const url = new URL(sent.url());
     const match = /^\/v1\/sessions\/([^/]+)\/messages$/.exec(url.pathname);
     if (url.origin !== agent.url || sent.method() !== 'POST' || !match) return;
@@ -199,19 +206,54 @@ function recordPosts(page: Page, agent: Agent, started: number): Post[] {
     };
     posts.push(post);
     pending.set(sent, post);
-  });
-  page.on('response', async (response: Response) => {
+  };
+  const onResponse = async (response: Response) => {
     const post = pending.get(response.request());
     if (!post) return;
     post.status = response.status();
     post.answeredAt = Date.now() - started;
     post.reply = (await response.text().catch(() => '')).slice(0, 2_000);
-  });
-  page.on('requestfailed', (failed) => {
+  };
+  const onFailed = (failed: Request) => {
     const post = pending.get(failed);
     if (post) post.reply = `request failed: ${failed.failure()?.errorText ?? ''}`;
-  });
-  return posts;
+  };
+  page.on('request', onRequest);
+  page.on('response', onResponse);
+  page.on('requestfailed', onFailed);
+  return {
+    posts,
+    stop: () => {
+      page.off('request', onRequest);
+      page.off('response', onResponse);
+      page.off('requestfailed', onFailed);
+    },
+  };
+}
+
+const toasts = (page: Page) => page.locator('[data-sonner-toast]:not([data-removed="true"])');
+
+/** Visible toasts, where they sit, and whether one of them covers the composer. */
+async function toastState(page: Page) {
+  const shown = toasts(page);
+  const items: { text: string; box: unknown }[] = [];
+  for (let index = 0; index < (await shown.count()); index += 1) {
+    const toast = shown.nth(index);
+    items.push({
+      text: (await toast.innerText().catch(() => '')).replace(/\s+/g, ' ').trim(),
+      box: await toast.boundingBox().catch(() => null),
+    });
+  }
+  const input = composerInput(page);
+  const box = await input.boundingBox().catch(() => null);
+  const composerCovered =
+    box === null
+      ? null
+      : await page.evaluate(
+          ({ x, y }) => Boolean(document.elementFromPoint(x, y)?.closest('[data-sonner-toast]')),
+          { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+        );
+  return { items, composer_box: box, composer_covered: composerCovered };
 }
 
 async function openOn(page: Page, agent: Agent, path: string): Promise<void> {
@@ -239,22 +281,19 @@ async function composerState(page: Page) {
   };
 }
 
-test.describe.serial('first Send across the agent startup window', () => {
-  let agent: Agent | undefined;
+function writeEvidence(file: string, evidence: Record<string, unknown>): void {
+  writeFileSync(join(OUT, file), JSON.stringify(evidence, null, 2));
+}
+
+// Independent of the startup cases below: a failure here must not skip them.
+test.describe('a failed agent build', () => {
   let failing: Agent | undefined;
   const evidence: Record<string, unknown> = {};
-  let workspaceId = '';
-  let sessionId = '';
 
-  test.afterEach(() => {
-    writeFileSync(join(OUT, 'ready-window.json'), JSON.stringify(evidence, null, 2));
-  });
-  test.afterAll(() => {
-    stopAgent(agent);
-    stopAgent(failing);
-  });
+  test.afterEach(() => writeEvidence('ready-window-failed.json', evidence));
+  test.afterAll(() => stopAgent(failing));
 
-  test('a failed agent build is reported, the draft is kept, nothing is resent', async ({
+  test('is reported, the draft is kept and editable, nothing is resent', async ({
     page,
     request,
   }) => {
@@ -285,50 +324,95 @@ test.describe.serial('first Send across the agent startup window', () => {
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 800 });
       const started = Date.now();
-      const posts = recordPosts(page, failing, started);
+      const recorder = recordPosts(page, failing, started);
+      const { posts } = recorder;
       const failed: Record<string, unknown> = { posts };
       evidence[`failed_${width}`] = failed;
-      await openOn(page, failing, path);
-      const input = composerInput(page);
-      await expect(input).toBeEditable({ timeout: 120_000 });
-      await page.screenshot({ path: join(OUT, `failed-1-open-${width}.png`) });
-      await input.click();
-      const text = `READY_WINDOW failed build ${width}`;
-      await page.keyboard.type(text, { delay: 10 });
-      const atType = {
-        health: healthSummary(await health(failing)),
-        composer: await composerState(page),
-      };
-      failed['atType'] = atType;
-      await sendButton(page).click({ timeout: 60_000 });
-      await expect.poll(() => posts[0]?.status, { timeout: 120_000 }).toBeDefined();
-      const alert = page.getByRole('alert').filter({ hasText: /\S/ });
-      const shown = await alert
-        .first()
-        .waitFor({ timeout: 15_000 })
-        .then(async () => (await alert.allInnerTexts()).join(' | '))
-        .catch(() => null);
-      // Observe a few seconds more: a blind resend would show up here.
-      await page.waitForTimeout(8_000);
-      await page.screenshot({ path: join(OUT, `failed-2-refused-${width}.png`) });
-      const after = {
-        alert: shown,
-        composer: await composerState(page),
-        transcript_user_copies: await transcriptCount(failing, session.id, text),
-      };
-      failed['after'] = after;
-      expect(posts).toHaveLength(1);
-      expect(posts[0]!.status).toBe(503);
-      expect(posts[0]!.reply).toContain('"failed"');
-      expect(after.composer.text ?? '').toContain(text);
-      expect(after.composer.path).toContain(session.id);
-      await input.click();
-      await page.keyboard.press('ControlOrMeta+A');
-      await page.keyboard.press('Delete');
+      try {
+        await openOn(page, failing, path);
+        const input = composerInput(page);
+        await expect(input).toBeEditable({ timeout: 120_000 });
+        await page.screenshot({ path: join(OUT, `failed-1-open-${width}.png`) });
+        await input.click();
+        const text = `READY_WINDOW failed build ${width}`;
+        await page.keyboard.type(text, { delay: 10 });
+        failed['atType'] = {
+          health: healthSummary(await health(failing)),
+          composer: await composerState(page),
+        };
+        await sendButton(page).click({ timeout: 60_000 });
+        await expect.poll(() => posts[0]?.status, { timeout: 120_000 }).toBeDefined();
+        await expect(
+          toasts(page)
+            .filter({ hasText: /not sent/i })
+            .first(),
+        ).toBeVisible({
+          timeout: 15_000,
+        });
+        const shown = {
+          toasts: await toastState(page),
+          composer: await composerState(page),
+        };
+        failed['refused'] = shown;
+        await page.screenshot({ path: join(OUT, `failed-2-refused-${width}.png`) });
+        expect(posts[0]!.status).toBe(503);
+        expect(posts[0]!.reply).toContain('"failed"');
+        expect(shown.composer.text ?? '').toContain(text);
+        expect(shown.composer.path).toContain(session.id);
+        expect(shown.toasts.composer_covered, 'a toast covers the kept draft').toBe(false);
+        expect(shown.toasts.items.map((item) => item.text).join(' | ')).toContain('couldn’t start');
+
+        // Re-edit the kept draft with an ordinary click while the toasts are still up.
+        await input.click({ timeout: 10_000 });
+        await page.keyboard.press('End');
+        await page.keyboard.type(' edited', { delay: 10 });
+        await expect(input).toContainText(`${text} edited`);
+        await page.screenshot({ path: join(OUT, `failed-3-edited-${width}.png`) });
+
+        // Ordinary dismissal: each toast's own close button.
+        const dismissed: string[] = [];
+        for (let round = 0; round < 6 && (await toasts(page).count()) > 0; round += 1) {
+          const toast = toasts(page).first();
+          await toast.hover();
+          dismissed.push((await toast.innerText().catch(() => '')).replace(/\s+/g, ' ').trim());
+          await toast.getByRole('button', { name: 'Close notification' }).click({
+            timeout: 10_000,
+          });
+          await page.waitForTimeout(500);
+        }
+        await expect(toasts(page)).toHaveCount(0, { timeout: 15_000 });
+        failed['dismissed'] = dismissed;
+        expect(dismissed.length, 'at least one toast was closed by its button').toBeGreaterThan(0);
+        await page.screenshot({ path: join(OUT, `failed-4-dismissed-${width}.png`) });
+
+        // Observe a few seconds more: a blind resend would show up here.
+        await page.waitForTimeout(8_000);
+        const after = {
+          composer: await composerState(page),
+          transcript_user_copies: await transcriptCount(failing, session.id, text),
+        };
+        failed['after'] = after;
+        expect(posts).toHaveLength(1);
+        expect(after.transcript_user_copies).toBe(0);
+        expect(after.composer.text ?? '').toContain(`${text} edited`);
+        await input.click({ timeout: 10_000 });
+        await page.keyboard.press('ControlOrMeta+A');
+        await page.keyboard.press('Delete');
+      } finally {
+        recorder.stop();
+      }
     }
-    stopAgent(failing);
-    failing = undefined;
   });
+});
+
+test.describe.serial('first Send across the agent startup window', () => {
+  let agent: Agent | undefined;
+  const evidence: Record<string, unknown> = {};
+  let workspaceId = '';
+  let sessionId = '';
+
+  test.afterEach(() => writeEvidence('ready-window.json', evidence));
+  test.afterAll(() => stopAgent(agent));
 
   test('cold start: the first Send while the agent builds is accepted once', async ({
     page,
@@ -357,7 +441,7 @@ test.describe.serial('first Send across the agent startup window', () => {
 
     await page.setViewportSize({ width: 1280, height: 800 });
     const started = Date.now();
-    const posts = recordPosts(page, agent, started);
+    const { posts } = recordPosts(page, agent, started);
     const cold: Record<string, unknown> = { posts };
     evidence['cold'] = cold;
     const atOpen = healthSummary(await health(agent));
@@ -412,7 +496,7 @@ test.describe.serial('first Send across the agent startup window', () => {
     const path = `/workspaces/${encodeURIComponent(workspaceId)}/sessions/${encodeURIComponent(sessionId)}`;
     await page.setViewportSize({ width: 1280, height: 800 });
     const started = Date.now();
-    const posts = recordPosts(page, agent!, started);
+    const { posts } = recordPosts(page, agent!, started);
     const restart: Record<string, unknown> = { posts };
     evidence['restart'] = restart;
     await openOn(page, agent!, path);
