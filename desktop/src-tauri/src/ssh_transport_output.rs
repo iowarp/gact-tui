@@ -212,6 +212,132 @@ pub fn classify_prompt(raw: &str) -> Option<SshPrompt> {
     })
 }
 
+/// Windows ConPTY startup cursor-position request (`ESC [ 6 n`) and the
+/// single Cursor Position Report (`ESC [ 1 ; 1 R`) that completes it.
+///
+/// `portable-pty` 0.9 creates Windows pseudo-consoles with
+/// `PSEUDOCONSOLE_INHERIT_CURSOR` and exposes no option to disable cursor
+/// inheritance. On Windows, `conhost.exe --headless --inheritcursor` emits
+/// `ESC [ 6 n` on startup and blocks child console I/O until the host replies
+/// with `ESC [ 1 ; 1 R`. Interactive terminals rely on xterm.js to answer this;
+/// the noninteractive SSH transport has no terminal emulator, so it answers the
+/// single startup handshake once and immediately disarms so later remote output
+/// can never trigger automatic writes to OpenSSH stdin.
+pub const STARTUP_CURSOR_REQUEST: &[u8] = b"\x1b[6n";
+pub const STARTUP_CURSOR_REPLY: &[u8] = b"\x1b[1;1R";
+const STARTUP_CURSOR_SCAN_LIMIT: usize = 1024;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum StartupEscapeState {
+    None,
+    Esc,
+    Csi,
+    Osc,
+    OscEsc,
+    Charset,
+}
+
+#[derive(Debug)]
+pub struct StartupCursorHandshake {
+    active: bool,
+    seen_bytes: usize,
+    matched: usize,
+    escape: StartupEscapeState,
+}
+
+impl StartupCursorHandshake {
+    pub fn new(enabled: bool) -> Self {
+        Self {
+            active: enabled,
+            seen_bytes: 0,
+            matched: 0,
+            escape: StartupEscapeState::None,
+        }
+    }
+
+    pub fn disarm(&mut self) {
+        self.active = false;
+        self.matched = 0;
+    }
+
+    /// Inspect raw bytes from the PTY reader. Returns `true` at most once per
+    /// session when the startup `ESC [ 6 n` handshake completes (including
+    /// across split or coalesced reads), then permanently disarms.
+    pub fn observe(&mut self, chunk: &[u8]) -> bool {
+        if !self.active {
+            return false;
+        }
+        for &byte in chunk {
+            if !self.active {
+                break;
+            }
+            self.seen_bytes += 1;
+            if self.seen_bytes > STARTUP_CURSOR_SCAN_LIMIT {
+                self.disarm();
+                break;
+            }
+
+            let in_osc = matches!(
+                self.escape,
+                StartupEscapeState::Osc | StartupEscapeState::OscEsc
+            );
+
+            match self.escape {
+                StartupEscapeState::None => match byte {
+                    0x1b => self.escape = StartupEscapeState::Esc,
+                    0x00..=0x20 | 0x7f => {}
+                    _ => {
+                        self.disarm();
+                        break;
+                    }
+                },
+                StartupEscapeState::Esc => match byte {
+                    b'[' => self.escape = StartupEscapeState::Csi,
+                    b']' => self.escape = StartupEscapeState::Osc,
+                    b'(' | b')' => self.escape = StartupEscapeState::Charset,
+                    0x1b => self.escape = StartupEscapeState::Esc,
+                    _ => self.escape = StartupEscapeState::None,
+                },
+                StartupEscapeState::Csi => match byte {
+                    0x1b => self.escape = StartupEscapeState::Esc,
+                    0x40..=0x7e => self.escape = StartupEscapeState::None,
+                    _ => {}
+                },
+                StartupEscapeState::Osc => match byte {
+                    0x07 => self.escape = StartupEscapeState::None,
+                    0x1b => self.escape = StartupEscapeState::OscEsc,
+                    _ => {}
+                },
+                StartupEscapeState::OscEsc => match byte {
+                    b'\\' => self.escape = StartupEscapeState::None,
+                    0x1b => self.escape = StartupEscapeState::Esc,
+                    _ => self.escape = StartupEscapeState::Osc,
+                },
+                StartupEscapeState::Charset => match byte {
+                    0x1b => self.escape = StartupEscapeState::Esc,
+                    _ => self.escape = StartupEscapeState::None,
+                },
+            }
+
+            if in_osc {
+                self.matched = 0;
+                continue;
+            }
+
+            if byte == STARTUP_CURSOR_REQUEST[self.matched] {
+                self.matched += 1;
+                if self.matched == STARTUP_CURSOR_REQUEST.len() {
+                    self.disarm();
+                    return true;
+                }
+            } else {
+                self.matched = usize::from(byte == STARTUP_CURSOR_REQUEST[0]);
+            }
+        }
+        false
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -320,5 +446,50 @@ mod tests {
             Some("error: no space left".to_string())
         );
         assert_eq!(last_meaningful_line("\r\n$ \r\n"), None);
+    }
+
+    #[test]
+    fn startup_cursor_handshake_handles_exact_split_and_coalesced_reads() {
+        let mut exact = StartupCursorHandshake::new(true);
+        assert!(exact.observe(b"\x1b[6n"));
+        assert!(!exact.observe(b"\x1b[6n"));
+
+        let mut split = StartupCursorHandshake::new(true);
+        assert!(!split.observe(b"\x1b"));
+        assert!(!split.observe(b"[6"));
+        assert!(split.observe(b"nuser@127.0.0.1's password: "));
+        assert!(!split.observe(b"\x1b[6n"));
+        assert_eq!(
+            classify_prompt("\x1b[6nuser@127.0.0.1's password: ")
+                .unwrap()
+                .kind,
+            "password"
+        );
+
+        let mut coalesced = StartupCursorHandshake::new(true);
+        assert!(coalesced.observe(
+            b"\x1b]0;C:\\WINDOWS\\System32\\OpenSSH\\ssh.EXE\x07\x1b[?25l\x1b[6nPassword: "
+        ));
+        assert!(!coalesced.observe(b"\x1b[6n"));
+
+        let mut st_osc = StartupCursorHandshake::new(true);
+        assert!(st_osc.observe(b"\x1b]0;title\x1b\\\x1b[6n"));
+    }
+
+    #[test]
+    fn startup_cursor_handshake_disarms_on_printable_output_or_disabled() {
+        let mut disabled = StartupCursorHandshake::new(false);
+        assert!(!disabled.observe(b"\x1b[6n"));
+
+        let mut printable = StartupCursorHandshake::new(true);
+        assert!(!printable.observe(b"Password: \x1b[6n"));
+        assert!(!printable.observe(b"\x1b[6n"));
+
+        let mut non_dsr = StartupCursorHandshake::new(true);
+        assert!(!non_dsr.observe(b"\x1b[?6n\x1b[1;6n"));
+        assert!(non_dsr.observe(b"\x1b[6n"));
+
+        let mut osc_payload = StartupCursorHandshake::new(true);
+        assert!(!osc_payload.observe(b"\x1b]0;\x1b[6n\x07Password: "));
     }
 }
