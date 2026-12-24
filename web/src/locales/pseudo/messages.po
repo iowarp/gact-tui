@@ -55457,3 +55457,7 @@ msgstr ""
 #: src/routes/activity-page.tsx
 msgid "Older finished and failed tasks are available."
 msgstr ""
+
+#: src/routes/activity-page.tsx
+msgid "Could not load finished and failed tasks. Try again."
+msgstr ""

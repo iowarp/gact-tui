@@ -8,7 +8,7 @@ import type {
   TranscriptSnapshot,
   Workspace,
 } from '@clio/core/v3';
-import { operationalRunStateSchema } from '@clio/core/v3';
+import { TransportError, operationalRunStateSchema } from '@clio/core/v3';
 import type { ComputeEndpoint } from '@/components/clio/machines/machine-compute-surface';
 import { flowToolDescriptor } from '@/components/clio/flow-tool-presentation';
 import { TOOL_OPERATIONS } from '@/components/clio/tool-operation-contract';
@@ -250,9 +250,12 @@ export function isRecentActivityTask(task: TaskSnapshot): boolean {
   return !ACTIVE_OR_WAITING_TASK_STATES.has(taskState(task));
 }
 
+export type TaskPageOrder = 'oldest' | 'newest' | 'finished';
+
 export interface FetchVisibleTasksPageOptions {
   cursor?: string;
   activeOnly?: boolean;
+  order?: TaskPageOrder;
   /**
    * Predicate selecting which tasks count toward the page's visible-row target
    * (defaults to `isTopLevelRun`). Callers interested in settled history (such as
@@ -276,13 +279,14 @@ export async function fetchVisibleTasksPage(
   const tasks: TaskSnapshot[] = [];
   const countTask = options.countTask ?? isTopLevelRun;
   const targetCount = options.targetCount ?? TARGET_VISIBLE_RUNS;
+  const order = options.order ?? 'newest';
   let visibleCount = 0;
   let cursor = options.cursor;
   let total: number | null = null;
   let revision = 0;
   for (let i = 0; i < MAX_RAW_PAGES_PER_STEP; i += 1) {
     const page = await repository.queryTasks(
-      { cursor, activeOnly: options.activeOnly, order: 'newest', limit: TASK_RAW_PAGE_LIMIT },
+      { cursor, activeOnly: options.activeOnly, order, limit: TASK_RAW_PAGE_LIMIT },
       signal,
     );
     if (i === 0) {
@@ -309,6 +313,95 @@ export async function fetchVisibleTasksPage(
     cursor: cursor ?? null,
     revision,
   };
+}
+
+/**
+ * Narrowly recognize an older server rejecting `order=finished` on `/v1/tasks/query`
+ * (FastAPI 422 Literal validation or 400 order error) without swallowing real
+ * failures (5xx, auth, network, or cursor errors).
+ */
+export function isUnsupportedFinishedOrderError(error: unknown): boolean {
+  if (!(error instanceof TransportError)) return false;
+  let detailsText = '';
+  if (typeof error.details === 'string') {
+    detailsText = error.details;
+  } else if (error.details !== undefined) {
+    try {
+      detailsText = JSON.stringify(error.details);
+    } catch {
+      detailsText = '';
+    }
+  }
+  const text = `${error.message} ${detailsText}`;
+  if (error.status === 422) {
+    // FastAPI's Literal validation error returns an array `detail` that the
+    // transport decodes to the generic status line, or a validation payload
+    // referencing `order` / `finished`.
+    if (!error.code && /^Request failed with 422\b/i.test(error.message)) return true;
+    return /\border\b|\bfinished\b|literal_error|validation/i.test(text);
+  }
+  if (error.status === 400) {
+    return /\border\b|\bfinished\b/i.test(text);
+  }
+  return false;
+}
+
+export type RecentTasksPage = TaskPage & { order: 'finished' | 'newest' };
+
+export interface FetchRecentActivityTasksOptions {
+  cursor?: string;
+  order?: 'finished' | 'newest';
+  targetCount?: number;
+  onFallbackToNewest?: () => void;
+}
+
+/**
+ * Fetch one page of Activity's Recent finished/failed tasks using `order=finished`
+ * when supported, falling back to `order=newest` only on page 1 when an older
+ * server explicitly rejects `order=finished`. Returns the effective `order`
+ * alongside `cursor` so continuation pages always pair cursor and order cleanly.
+ */
+export async function fetchRecentActivityTasksPage(
+  repository: Pick<ClioRepository, 'queryTasks'>,
+  options: FetchRecentActivityTasksOptions,
+  signal?: AbortSignal,
+): Promise<RecentTasksPage> {
+  const requestedOrder = options.order ?? 'finished';
+  try {
+    const page = await fetchVisibleTasksPage(
+      repository,
+      {
+        cursor: options.cursor,
+        activeOnly: false,
+        order: requestedOrder,
+        countTask: isRecentActivityTask,
+        targetCount: options.targetCount,
+      },
+      signal,
+    );
+    return { ...page, order: requestedOrder };
+  } catch (error) {
+    if (
+      requestedOrder === 'finished' &&
+      !options.cursor &&
+      isUnsupportedFinishedOrderError(error)
+    ) {
+      options.onFallbackToNewest?.();
+      const fallbackPage = await fetchVisibleTasksPage(
+        repository,
+        {
+          cursor: undefined,
+          activeOnly: false,
+          order: 'newest',
+          countTask: isRecentActivityTask,
+          targetCount: options.targetCount,
+        },
+        signal,
+      );
+      return { ...fallbackPage, order: 'newest' };
+    }
+    throw error;
+  }
 }
 
 export function buildRows(

@@ -55475,3 +55475,7 @@ msgstr "読み込まれたページには完了または失敗したタスクが
 #: src/routes/activity-page.tsx
 msgid "Older finished and failed tasks are available."
 msgstr "さらに以前の完了および失敗したタスクがあります。"
+
+#: src/routes/activity-page.tsx
+msgid "Could not load finished and failed tasks. Try again."
+msgstr "完了および失敗したタスクを読み込めませんでした。もう一度お試しください。"

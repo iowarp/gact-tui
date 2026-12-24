@@ -210,8 +210,11 @@ export class TaskRepository extends MemoryRepository {
       kind?: TaskSnapshot['kind'];
       activeOnly?: boolean;
       limit?: number;
-      /** ``newest`` lists the most recently created work first. */
-      order?: 'oldest' | 'newest';
+      /**
+       * `newest` lists the most recently created work first; `finished` lists
+       * terminal work by finish time descending.
+       */
+      order?: 'oldest' | 'newest' | 'finished';
     } = {},
     signal?: AbortSignal,
   ): Promise<TaskPage> {

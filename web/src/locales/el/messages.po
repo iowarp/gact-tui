@@ -55475,3 +55475,7 @@ msgstr "Δεν υπάρχουν ακόμη ολοκληρωμένες ή απο�
 #: src/routes/activity-page.tsx
 msgid "Older finished and failed tasks are available."
 msgstr "Υπάρχουν διαθέσιμες παλαιότερες ολοκληρωμένες και αποτυχημένες εργασίες."
+
+#: src/routes/activity-page.tsx
+msgid "Could not load finished and failed tasks. Try again."
+msgstr "Δεν ήταν δυνατή η φόρτωση των ολοκληρωμένων και αποτυχημένων εργασιών. Δοκιμάστε ξανά."

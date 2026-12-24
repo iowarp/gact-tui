@@ -24,7 +24,7 @@ import {
   MessageSquareTextIcon,
   SquareIcon,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertDialog,
@@ -68,8 +68,7 @@ import {
   MAX_ACTIVE_TASK_PAGES,
   buildRows,
   fetchAllActiveTasks,
-  fetchVisibleTasksPage,
-  isRecentActivityTask,
+  fetchRecentActivityTasksPage,
   type RunRow,
 } from '@/routes/runs-rows';
 
@@ -493,6 +492,8 @@ export function ActivityPage() {
     batches: 0,
   });
 
+  const fallbackNewestEndpointRef = useRef<string | null>(null);
+
   const activityQuery = useQuery({
     queryKey: queryKeys.key('activity-snapshot', settings.endpoint, scope),
     queryFn: ({ signal }) => repository.activitySnapshot(signal),
@@ -501,19 +502,26 @@ export function ActivityPage() {
 
   const tasksQuery = useInfiniteQuery({
     queryKey: queryKeys.key('tasks', settings.endpoint, scope, 'activity-all'),
-    initialPageParam: undefined as string | undefined,
-    queryFn: ({ signal, pageParam }) =>
-      fetchVisibleTasksPage(
+    initialPageParam: undefined as { cursor?: string; order?: 'finished' | 'newest' } | undefined,
+    queryFn: ({ signal, pageParam }) => {
+      const preferredOrder =
+        pageParam?.order ??
+        (fallbackNewestEndpointRef.current === settings.endpoint ? 'newest' : 'finished');
+      return fetchRecentActivityTasksPage(
         repository,
         {
-          cursor: pageParam,
-          activeOnly: false,
-          countTask: isRecentActivityTask,
+          cursor: pageParam?.cursor,
+          order: preferredOrder,
           targetCount: ACTIVITY_RECENT_PAGE_TARGET,
+          onFallbackToNewest: () => {
+            fallbackNewestEndpointRef.current = settings.endpoint;
+          },
         },
         signal,
-      ),
-    getNextPageParam: (page) => page.cursor ?? undefined,
+      );
+    },
+    getNextPageParam: (page) =>
+      page.cursor ? { cursor: page.cursor, order: page.order } : undefined,
     // Space background polls by loaded page count (and slower when a large
     // active backlog already requires multi-page walks) so pagination never
     // causes a poll storm.
@@ -535,6 +543,7 @@ export function ActivityPage() {
   const hasMoreRecentTasks = Boolean(tasksQuery.hasNextPage);
   const loadingMoreRecentTasks = tasksQuery.isFetchingNextPage;
   const recentNextPageError = Boolean(tasksQuery.isFetchNextPageError);
+  const recentInitialError = Boolean(tasksQuery.isError && historyTasks.length === 0);
 
   const activeTasksQuery = useQuery({
     queryKey: queryKeys.key('tasks', settings.endpoint, scope, 'activity-active'),
@@ -771,7 +780,8 @@ export function ActivityPage() {
         .sort((a, b) => {
           const at = Date.parse(a.terminalAt || a.updatedAt || a.createdAt || '') || 0;
           const bt = Date.parse(b.terminalAt || b.updatedAt || b.createdAt || '') || 0;
-          return bt - at;
+          if (bt !== at) return bt - at;
+          return b.handleId.localeCompare(a.handleId);
         }),
     [nonJobRows],
   );
@@ -793,12 +803,105 @@ export function ActivityPage() {
     return ids;
   }, [activeRuns, waitingRuns]);
 
+  const latestTerminalSessionAtById = useMemo(() => {
+    const latest = new Map<string, number>();
+    for (const row of recentRuns) {
+      if (row.taskKind !== 'Session') continue;
+      const sid = row.ownerSessionId ?? row.targetSessionId;
+      if (!sid) continue;
+      const terminalTs = Date.parse(row.terminalAt || '') || 0;
+      if (terminalTs <= 0) continue;
+      const existing = latest.get(sid) ?? 0;
+      if (terminalTs > existing) latest.set(sid, terminalTs);
+    }
+    return latest;
+  }, [recentRuns]);
+
+  // When tasksQuery has refreshed at or after activityQuery and already reports a
+  // terminal Session task for a conversation whose terminal_at is at or after the
+  // stale active_sessions snapshot's timestamp, suppress that stale Replying row
+  // instead of showing the same turn as both Replying and Completed. Genuine newer
+  // turns have a newer session timestamp or a fresher activityQuery snapshot.
+  const supersededActiveSessionIds = useMemo(() => {
+    const ids = new Set<string>();
+    if (
+      activityQuery.dataUpdatedAt <= 0 ||
+      tasksQuery.dataUpdatedAt < activityQuery.dataUpdatedAt
+    ) {
+      return ids;
+    }
+    for (const item of activityQuery.data?.active_sessions ?? []) {
+      if (item.state !== 'running') continue;
+      if (activeSessionIdsWithTask.has(item.session_id)) continue;
+      const terminalTs = latestTerminalSessionAtById.get(item.session_id);
+      if (!terminalTs) continue;
+      const sessionTs = Date.parse(item.updated_at || item.started_at || '') || 0;
+      if (sessionTs > 0 && terminalTs >= sessionTs) {
+        ids.add(item.session_id);
+      }
+    }
+    return ids;
+  }, [
+    activityQuery.data?.active_sessions,
+    activityQuery.dataUpdatedAt,
+    tasksQuery.dataUpdatedAt,
+    activeSessionIdsWithTask,
+    latestTerminalSessionAtById,
+  ]);
+
+  const prevActiveSessionIdsRef = useRef<Set<string>>(new Set());
+  const lastReconciledActivityAtRef = useRef<number>(0);
+
+  // Immediately reconcile /v1/activity when a Session/Subagent task settles while
+  // the cached activity snapshot still reports that session active.
+  useEffect(() => {
+    const prev = prevActiveSessionIdsRef.current;
+    prevActiveSessionIdsRef.current = activeSessionIdsWithTask;
+
+    const activeSnapshotAt = activityQuery.dataUpdatedAt;
+    if (activeSnapshotAt <= 0 || lastReconciledActivityAtRef.current === activeSnapshotAt) {
+      return;
+    }
+    const reportedActiveIds = new Set(
+      (activityQuery.data?.active_sessions ?? []).map((item) => item.session_id),
+    );
+    let taskJustSettled = supersededActiveSessionIds.size > 0;
+    if (!taskJustSettled) {
+      for (const sid of prev) {
+        if (!activeSessionIdsWithTask.has(sid) && reportedActiveIds.has(sid)) {
+          taskJustSettled = true;
+          break;
+        }
+      }
+    }
+    if (taskJustSettled) {
+      lastReconciledActivityAtRef.current = activeSnapshotAt;
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.key('activity-snapshot', settings.endpoint, scope),
+      });
+    }
+  }, [
+    activeSessionIdsWithTask,
+    supersededActiveSessionIds,
+    activityQuery.data?.active_sessions,
+    activityQuery.dataUpdatedAt,
+    queryClient,
+    settings.endpoint,
+    scope,
+  ]);
+
   const deduplicatedSessions = useMemo(
     () =>
       (activityQuery.data?.active_sessions ?? []).filter(
-        (item) => !activeSessionIdsWithTask.has(item.session_id),
+        (item) =>
+          !activeSessionIdsWithTask.has(item.session_id) &&
+          !supersededActiveSessionIds.has(item.session_id),
       ),
-    [activityQuery.data?.active_sessions, activeSessionIdsWithTask],
+    [
+      activityQuery.data?.active_sessions,
+      activeSessionIdsWithTask,
+      supersededActiveSessionIds,
+    ],
   );
 
   const waitingSessions = useMemo(
@@ -842,6 +945,7 @@ export function ActivityPage() {
   const hasDetail = Boolean(selectedRun || selectedJob);
 
   const refreshAll = () => {
+    fallbackNewestEndpointRef.current = null;
     setContinuationBatches({
       scopeKey: continuationScopeKey,
       batches: 0,
@@ -1149,7 +1253,7 @@ export function ActivityPage() {
                   </section>
                 ) : null}
 
-                {recentCount > 0 || hasMoreRecentTasks ? (
+                {recentCount > 0 || hasMoreRecentTasks || recentInitialError ? (
                   <section aria-label={t`Recent finished and failed`} className="flex flex-col gap-2">
                     <button
                       aria-expanded={recentExpanded}
@@ -1171,6 +1275,27 @@ export function ActivityPage() {
                         </span>
                       ) : null}
                     </button>
+
+                    {recentInitialError ? (
+                      <div
+                        className="flex flex-col gap-2 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-meta sm:flex-row sm:items-center sm:justify-between"
+                        role="alert"
+                      >
+                        <span className="min-w-0 text-caption text-destructive">
+                          {t`Could not load finished and failed tasks. Try again.`}
+                        </span>
+                        <Button
+                          className="shrink-0 cursor-pointer self-start sm:self-auto"
+                          disabled={tasksQuery.isFetching}
+                          onClick={() => void tasksQuery.refetch()}
+                          size="xs"
+                          type="button"
+                          variant="outline"
+                        >
+                          {t`Retry`}
+                        </Button>
+                      </div>
+                    ) : null}
 
                     {recentExpanded ? (
                       <div className="flex flex-col gap-1">
