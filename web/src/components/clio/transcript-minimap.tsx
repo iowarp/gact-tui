@@ -1,6 +1,6 @@
 import type { AttentionAvailable, Message } from '@clio/core/v3';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 import { handleScrollableRegionKeys } from '@/lib/scrollable-region-keys';
 import {
@@ -30,6 +30,7 @@ interface ClioTranscriptMinimapProps {
 }
 
 type RailProps = Omit<ClioTranscriptMinimapProps, 'visible'> & {
+  hasMarkedMessages: boolean;
   previews: ReadonlyMap<string, Preview>;
 };
 
@@ -43,7 +44,10 @@ export function ClioTranscriptMinimap({
   ...marks
 }: ClioTranscriptMinimapProps) {
   const previews = useMemo(() => transcriptMessagePreviews(messages), [messages]);
-  const hasMarkedMessages = messages.some((message) => marks.markedMessageIds?.has(message.id));
+  const hasMarkedMessages = useMemo(
+    () => messages.some((message) => marks.markedMessageIds?.has(message.id)),
+    [messages, marks.markedMessageIds],
+  );
   if (!attention && !hasMarkedMessages && messages.length <= 5) {
     return null;
   }
@@ -62,6 +66,7 @@ export function ClioTranscriptMinimap({
     <MinimapRail
       activeIndex={activeIndex}
       attention={attention}
+      hasMarkedMessages={hasMarkedMessages}
       messages={messages}
       onJump={onJump}
       maxMarkerWidth={maxMarkerWidth}
@@ -71,9 +76,119 @@ export function ClioTranscriptMinimap({
   );
 }
 
+interface MinimapLandmarkRowProps {
+  active: boolean;
+  attentionActive: boolean;
+  base: number;
+  color: string;
+  heatBucket: number | undefined;
+  heated: boolean;
+  height: number;
+  index: number;
+  lift: number;
+  marked: boolean;
+  markingPending: boolean;
+  maxMarkerWidth: number;
+  messageId: string;
+  onJump: (index: number) => void;
+  onMarkMessage?: (messageId: string, marked: boolean) => Promise<void>;
+  opacity: number;
+  percent: string | undefined;
+  preview: Preview;
+  role: Message['role'];
+  y: number;
+}
+
+const MinimapLandmarkRow = memo(function MinimapLandmarkRow({
+  active,
+  attentionActive,
+  base,
+  color,
+  heatBucket,
+  heated,
+  height,
+  index,
+  lift,
+  marked,
+  markingPending,
+  maxMarkerWidth,
+  messageId,
+  onJump,
+  onMarkMessage,
+  opacity,
+  percent,
+  preview,
+  role,
+  y,
+}: MinimapLandmarkRowProps) {
+  const restingWidth = base * Math.min(1.5, maxMarkerWidth / 24);
+  const activeWidth = Math.min(maxMarkerWidth * 0.5, restingWidth * 1.5);
+  const baseWidth = active ? Math.max(restingWidth, activeWidth) : restingWidth;
+  const number = index + 1;
+  return (
+    <HoverCard openDelay={120}>
+      <HoverCardTrigger asChild>
+        <button
+          aria-label={t`Jump to ${role} message ${number}`}
+          aria-current={active ? 'location' : undefined}
+          className="group absolute left-0 flex w-full items-center outline-none"
+          onClick={() => onJump(index)}
+          data-hint={t`Jump to ${role} message ${number}`}
+          style={{
+            height,
+            // i18n-ignore: CSS transform, not copy
+            transform: `translateY(${y}px)`,
+            transition: 'transform 120ms ease-out, height 120ms ease-out',
+          }}
+          type="button"
+        >
+          <span
+            className={cn(
+              'rounded-full transition-[width,height,opacity] duration-150 ease-out group-focus-visible:opacity-100',
+              marked && !attentionActive ? 'bg-foreground' : color,
+              marked && 'ring-1 ring-foreground/30',
+            )}
+            data-heat={heatBucket}
+            data-slot="transcript-minimap-landmark"
+            data-marked={marked || undefined}
+            style={{
+              height: (active ? 4 : 3) + 2 * lift,
+              opacity: active || marked ? 1 : opacity + (1 - opacity) * lift,
+              width: Math.max(
+                marked ? Math.min(maxMarkerWidth, 15) : 0,
+                baseWidth + (maxMarkerWidth - baseWidth) * lift,
+              ),
+            }}
+          />
+        </button>
+      </HoverCardTrigger>
+      <HoverCardContent
+        align="start"
+        aria-label={t`${role} message ${number} preview`}
+        className="w-72 max-w-[calc(100vw-2rem)] p-3"
+        role="region"
+        side="right"
+      >
+        <TranscriptMessagePreview
+          preview={preview}
+          marked={marked}
+          pending={markingPending}
+          onMark={onMarkMessage ? (value) => onMarkMessage(messageId, value) : undefined}
+        />
+        {percent ? (
+          <p className={cn('mt-1 text-xs', heated ? 'text-chart-5' : 'text-muted-foreground')}>
+            {t`${percent} of the attention on the conversation`}
+          </p>
+        ) : null}
+      </HoverCardContent>
+    </HoverCard>
+  );
+});
+
 function MinimapRail({
   activeIndex,
   attention,
+  hasMarkedMessages,
   messages,
   onJump,
   maxMarkerWidth = 24,
@@ -82,6 +197,7 @@ function MinimapRail({
 }: RailProps) {
   const railRef = useRef<HTMLDivElement>(null);
   const [pointerY, setPointerY] = useState<number | null>(null);
+  const landmarkLooks = useMemo(() => messages.map(landmarkLook), [messages]);
   const heat = useMemo(
     () =>
       new Map<number, AttentionMinimapMark>(
@@ -99,11 +215,14 @@ function MinimapRail({
     overscan: 10,
   });
   const rows = virtualizer.getVirtualItems();
-  const placed = magnifyRows(
-    rows.map((row) => row.start),
-    ROW_HEIGHT,
-    pointerY,
-  );
+  const placed =
+    pointerY === null
+      ? null
+      : magnifyRows(
+          rows.map((row) => row.start),
+          ROW_HEIGHT,
+          pointerY,
+        );
   useLayoutEffect(() => {
     if (activeIndex < 0 || lastRevealedActiveIndexRef.current === activeIndex) return;
     const rail = railRef.current;
@@ -113,6 +232,8 @@ function MinimapRail({
       activeIndex === 0 ? 'start' : activeIndex === messages.length - 1 ? 'end' : 'auto';
     virtualizer.scrollToIndex(activeIndex, { align });
   }, [activeIndex, messages.length, virtualizer]);
+  const attentionActive = Boolean(attention);
+  const markingPending = marks.markingMessageId !== undefined;
   const content = (
     <div className="flex min-h-full w-full items-center" data-slot="transcript-minimap-landmarks">
       <div
@@ -127,82 +248,34 @@ function MinimapRail({
           const message = messages[row.index];
           if (!message) return null;
           const mark = heat.get(row.index);
-          const look = attention ? heatLook(mark) : landmarkLook(message);
-          const restingWidth = look.base * Math.min(1.5, maxMarkerWidth / 24);
-          const active = row.index === activeIndex;
-          const marked = marks.markedMessageIds?.has(message.id) ?? false;
-          const lift = placed[position]?.lift ?? 0;
-          const activeWidth = Math.min(maxMarkerWidth * 0.5, restingWidth * 1.5);
-          const baseWidth = active ? Math.max(restingWidth, activeWidth) : restingWidth;
-          const role = message.role;
-          const number = row.index + 1;
+          const look = attentionActive
+            ? heatLook(mark)
+            : (landmarkLooks[row.index] ?? landmarkLook(message));
           const percent = mark ? formatSharePercent(mark.conversationShare) : undefined;
           return (
-            <HoverCard key={message.id} openDelay={120}>
-              <HoverCardTrigger asChild>
-                <button
-                  aria-label={t`Jump to ${role} message ${number}`}
-                  aria-current={active ? 'location' : undefined}
-                  className="group absolute left-0 flex w-full items-center outline-none"
-                  onClick={() => onJump(row.index)}
-                  data-hint={t`Jump to ${role} message ${number}`}
-                  style={{
-                    height: placed[position]?.height ?? ROW_HEIGHT,
-                    // i18n-ignore: CSS transform, not copy
-                    transform: `translateY(${placed[position]?.y ?? row.start}px)`,
-                    transition: 'transform 120ms ease-out, height 120ms ease-out',
-                  }}
-                  type="button"
-                >
-                  <span
-                    className={cn(
-                      'rounded-full transition-[width,height,opacity] duration-150 ease-out group-focus-visible:opacity-100',
-                      marked && !attention ? 'bg-foreground' : look.color,
-                      marked && 'ring-1 ring-foreground/30',
-                    )}
-                    data-heat={mark?.heated ? mark.bucket : undefined}
-                    data-slot="transcript-minimap-landmark"
-                    data-marked={marked || undefined}
-                    style={{
-                      height: (active ? 4 : 3) + 2 * lift,
-                      opacity: active || marked ? 1 : look.opacity + (1 - look.opacity) * lift,
-                      width: Math.max(
-                        marked ? Math.min(maxMarkerWidth, 15) : 0,
-                        baseWidth + (maxMarkerWidth - baseWidth) * lift,
-                      ),
-                    }}
-                  />
-                </button>
-              </HoverCardTrigger>
-              <HoverCardContent
-                align="start"
-                aria-label={t`${role} message ${number} preview`}
-                className="w-72 max-w-[calc(100vw-2rem)] p-3"
-                role="region"
-                side="right"
-              >
-                <TranscriptMessagePreview
-                  preview={previews.get(message.id)!}
-                  marked={marked}
-                  pending={marks.markingMessageId !== undefined}
-                  onMark={
-                    marks.onMarkMessage
-                      ? (value) => marks.onMarkMessage!(message.id, value)
-                      : undefined
-                  }
-                />
-                {percent ? (
-                  <p
-                    className={cn(
-                      'mt-1 text-xs',
-                      mark?.heated ? 'text-chart-5' : 'text-muted-foreground',
-                    )}
-                  >
-                    {t`${percent} of the attention on the conversation`}
-                  </p>
-                ) : null}
-              </HoverCardContent>
-            </HoverCard>
+            <MinimapLandmarkRow
+              key={message.id}
+              active={row.index === activeIndex}
+              attentionActive={attentionActive}
+              base={look.base}
+              color={look.color}
+              heatBucket={mark?.heated ? mark.bucket : undefined}
+              heated={Boolean(mark?.heated)}
+              height={placed?.[position]?.height ?? ROW_HEIGHT}
+              index={row.index}
+              lift={placed?.[position]?.lift ?? 0}
+              marked={marks.markedMessageIds?.has(message.id) ?? false}
+              markingPending={markingPending}
+              maxMarkerWidth={maxMarkerWidth}
+              messageId={message.id}
+              onJump={onJump}
+              onMarkMessage={marks.onMarkMessage}
+              opacity={look.opacity}
+              percent={percent}
+              preview={previews.get(message.id)!}
+              role={message.role}
+              y={placed?.[position]?.y ?? row.start}
+            />
           );
         })}
       </div>
@@ -215,7 +288,7 @@ function MinimapRail({
       data-slot="transcript-minimap"
       style={{ width: maxMarkerWidth + 4 }}
     >
-      {messages.some((message) => marks.markedMessageIds?.has(message.id)) ? (
+      {hasMarkedMessages ? (
         <ClioTranscriptOutline
           activeIndex={activeIndex}
           attention={attention}
