@@ -302,12 +302,12 @@ async function openContext(browser, locale, width) {
     en: locale === 'en',
     seen,
     shot: (name) => page.screenshot({ path: join(outDir, `${tag}--${name}.png`) }),
-    row: (text) => page.locator('[data-slot="list-row"]').filter({ hasText: text }).filter({ visible: true }).first(),
+    row: (text) => page.locator('[data-slot="item-row"]').filter({ hasText: text }).filter({ visible: true }).first(),
     titles: () => page.locator('[data-sonner-toast] [data-title]').allInnerTexts(),
     clearToasts: () => page.locator('[data-sonner-toast]').evaluateAll((nodes) => nodes.forEach((node) => node.remove())),
     open: async () => {
       await page.goto(`${uiUrl}/settings/plugins?locale=${locale}`);
-      await page.locator('[data-slot="list-row"]').first().waitFor({ timeout: 60_000 });
+      await page.locator('[data-slot="item-row"]').first().waitFor({ timeout: 60_000 });
     },
     tab: async (type) => {
       const segment = page.locator(`[data-segment-value="${type}"]`).filter({ visible: true }).first();
