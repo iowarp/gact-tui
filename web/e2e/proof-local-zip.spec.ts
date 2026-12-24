@@ -297,6 +297,9 @@ test('a first skill enables the ZIP right away, even over an in-flight first rea
   // Phone settings open on their index; load at desktop width, then narrow.
   await page.setViewportSize({ width: 1280, height: 800 });
   await openExtensions(page, 'el');
+  // The phone segment control shows only the active segment, so select Marketplaces first.
+  await downloadItem(page, 'el');
+  await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 390, height: 844 });
   await settle(page);
   await downloadItem(page, 'el');
