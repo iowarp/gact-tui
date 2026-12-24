@@ -156,7 +156,57 @@ fn decide_and_act(state_dir: &Path) -> DaemonOutcome {
     }
     let outcome = stop_daemon(state_dir, &daemon);
     clio_core_registry::remove_daemon_pidfile(state_dir);
+    #[cfg(windows)]
+    wait_for_daemon_log_pumps_eof(state_dir, Duration::from_millis(500));
     outcome
+}
+
+/// After stopping a daemon ourselves (e.g. stall fallback), wait briefly for
+/// its detached `runtime_log_pump.py` to observe pipe EOF and finish flushing
+/// `clio-runtime.log` naturally — never force-killing it.
+#[cfg(windows)]
+fn wait_for_daemon_log_pumps_eof(state_dir: &Path, timeout: Duration) {
+    use windows_sys::Win32::Foundation::CloseHandle;
+    use windows_sys::Win32::System::Threading::{OpenProcess, WaitForSingleObject};
+
+    let target_pidfile = state_dir.join(clio_core_registry::DAEMON_PIDFILE_NAME);
+    let target_lower = target_pidfile
+        .to_string_lossy()
+        .replace('/', "\\")
+        .to_ascii_lowercase();
+    let deadline = std::time::Instant::now() + timeout;
+    for entry in crate::supervisor_shutdown::windows_process_snapshot() {
+        if !clio_core_registry::is_python_image(&entry.name) {
+            continue;
+        }
+        let Some(pidfile) = clio_core_registry::windows_process_command_line(entry.pid)
+            .and_then(|cmd| clio_core_registry::daemon_log_pump_pidfile_from_cmdline(&cmd))
+        else {
+            continue;
+        };
+        let candidate_lower = pidfile
+            .to_string_lossy()
+            .replace('/', "\\")
+            .to_ascii_lowercase();
+        if candidate_lower != target_lower {
+            continue;
+        }
+        let remaining_ms = deadline
+            .saturating_duration_since(std::time::Instant::now())
+            .as_millis()
+            .min(u128::from(u32::MAX - 1)) as u32;
+        if remaining_ms == 0 {
+            break;
+        }
+        const SYNCHRONIZE: u32 = 0x0010_0000;
+        let handle = unsafe { OpenProcess(SYNCHRONIZE, 0, entry.pid) };
+        if !handle.is_null() {
+            unsafe {
+                WaitForSingleObject(handle, remaining_ms);
+                CloseHandle(handle);
+            }
+        }
+    }
 }
 
 fn stop_daemon(state_dir: &Path, daemon: &DaemonPid) -> DaemonOutcome {

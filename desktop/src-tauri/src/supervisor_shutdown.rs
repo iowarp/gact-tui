@@ -20,7 +20,7 @@ use std::{
 };
 
 #[cfg(windows)]
-use std::os::windows::io::AsRawHandle;
+use std::{os::windows::io::AsRawHandle, path::PathBuf};
 
 #[cfg(windows)]
 use windows_sys::Win32::{
@@ -101,15 +101,17 @@ pub(crate) struct ProcessEntry {
 /// than its parent, so the age check drops exactly those stale links and
 /// everything beneath them.
 ///
-/// `open` resolves a PID to the caller's held handle and that process's
-/// creation time, so the age check and any later use act on the same
-/// process object; `None` means it is already gone.
+/// `open` receives the child PID and any inherited `scope` tag from its
+/// parent (used on Windows to propagate a `runtime_log_pump.py`'s daemon
+/// `--pidfile` down to its child `conhost.exe`) and resolves that PID to the
+/// caller's held handle, creation time, and scope tag for that subtree; `None`
+/// means it is already gone.
 #[cfg_attr(not(windows), allow(dead_code))]
-pub(crate) fn owned_descendants_by_age<P>(
+pub(crate) fn owned_descendants_by_age_scoped<P, S: Clone>(
     snapshot: &[ProcessEntry],
     root: u32,
     root_created_at: u64,
-    mut open: impl FnMut(u32) -> Option<(P, u64)>,
+    mut open: impl FnMut(u32, Option<S>) -> Option<(P, u64, Option<S>)>,
 ) -> Vec<P> {
     let mut by_parent: HashMap<u32, Vec<&ProcessEntry>> = HashMap::new();
     for process in snapshot {
@@ -118,15 +120,15 @@ pub(crate) fn owned_descendants_by_age<P>(
             .or_default()
             .push(process);
     }
-    let mut queue: VecDeque<(u32, u64)> = VecDeque::from([(root, root_created_at)]);
+    let mut queue: VecDeque<(u32, u64, Option<S>)> = VecDeque::from([(root, root_created_at, None)]);
     let mut visited: HashSet<u32> = HashSet::from([root]);
     let mut descendants = Vec::new();
-    while let Some((parent, parent_created_at)) = queue.pop_front() {
+    while let Some((parent, parent_created_at, parent_scope)) = queue.pop_front() {
         for process in by_parent.get(&parent).into_iter().flatten() {
             if is_bundled_daemon_image(&process.name) || visited.contains(&process.pid) {
                 continue;
             }
-            let Some((opened, created_at)) = open(process.pid) else {
+            let Some((opened, created_at, scope)) = open(process.pid, parent_scope.clone()) else {
                 continue;
             };
             if created_at < parent_created_at {
@@ -134,10 +136,22 @@ pub(crate) fn owned_descendants_by_age<P>(
             }
             visited.insert(process.pid);
             descendants.push(opened);
-            queue.push_back((process.pid, created_at));
+            queue.push_back((process.pid, created_at, scope));
         }
     }
     descendants
+}
+
+#[cfg_attr(not(windows), allow(dead_code))]
+pub(crate) fn owned_descendants_by_age<P>(
+    snapshot: &[ProcessEntry],
+    root: u32,
+    root_created_at: u64,
+    mut open: impl FnMut(u32) -> Option<(P, u64)>,
+) -> Vec<P> {
+    owned_descendants_by_age_scoped(snapshot, root, root_created_at, |pid, _: Option<()>| {
+        open(pid).map(|(opened, created_at)| (opened, created_at, None))
+    })
 }
 
 /// A shutdown-time kill candidate together with the identity data needed to
@@ -357,10 +371,20 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
                 launcher_already_exited = true;
                 if windows_everything_gone(&pinned, launcher_pid, launcher_created_at.unwrap_or(0))
                 {
+                    let spared = windows_spared_daemon_helpers_summary(
+                        &pinned,
+                        launcher_pid,
+                        launcher_created_at.unwrap_or(0),
+                    );
+                    let spared_suffix = if spared.is_empty() {
+                        String::new()
+                    } else {
+                        format!(", spared_daemon_helpers=[{spared}]")
+                    };
                     boot_log_line(&format!(
                         "supervisor_shutdown: completed cleanly \
                          (path=graceful, launcher_pid={launcher_pid}, \
-                         launcher_exit_ms={launcher_exit_ms}, total_ms={}, forced=0)",
+                         launcher_exit_ms={launcher_exit_ms}, total_ms={}, forced=0{spared_suffix})",
                         shutdown_started.elapsed().as_millis()
                     ));
                     return;
@@ -369,10 +393,20 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
                 windows_wait_for_pinned_exit(&pinned, straggler_deadline);
                 if windows_everything_gone(&pinned, launcher_pid, launcher_created_at.unwrap_or(0))
                 {
+                    let spared = windows_spared_daemon_helpers_summary(
+                        &pinned,
+                        launcher_pid,
+                        launcher_created_at.unwrap_or(0),
+                    );
+                    let spared_suffix = if spared.is_empty() {
+                        String::new()
+                    } else {
+                        format!(", spared_daemon_helpers=[{spared}]")
+                    };
                     boot_log_line(&format!(
                         "supervisor_shutdown: completed cleanly after straggler drain \
                          (path=graceful, launcher_pid={launcher_pid}, \
-                         launcher_exit_ms={launcher_exit_ms}, total_ms={}, forced=0)",
+                         launcher_exit_ms={launcher_exit_ms}, total_ms={}, forced=0{spared_suffix})",
                         shutdown_started.elapsed().as_millis()
                     ));
                     return;
@@ -450,7 +484,7 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
     {
         let pinned_candidates: Vec<KillCandidate> = pinned
             .iter()
-            .filter(|p| windows_handle_is_alive(p.handle))
+            .filter(|p| windows_handle_is_alive(p.handle) && !pinned_is_spared_daemon_helper(p))
             .map(|p| KillCandidate {
                 pid: p.pid,
                 created_at: p.created_at,
@@ -481,6 +515,7 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
                 );
                 let live_candidates: Vec<KillCandidate> = live_pinned
                     .iter()
+                    .filter(|p| !pinned_is_spared_daemon_helper(p))
                     .map(|p| KillCandidate {
                         pid: p.pid,
                         created_at: p.created_at,
@@ -668,13 +703,25 @@ fn windows_owned_tree(root: u32, root_created_at: u64, access: u32) -> Vec<Pinne
         .iter()
         .map(|entry| (entry.pid, entry.name.clone()))
         .collect();
-    owned_descendants_by_age(&snapshot, root, root_created_at, |pid| {
-        let name = names.get(&pid).cloned().unwrap_or_default();
-        windows_pin_process(pid, name, access).map(|process| {
-            let created_at = process.created_at;
-            (process, created_at)
-        })
-    })
+    owned_descendants_by_age_scoped(
+        &snapshot,
+        root,
+        root_created_at,
+        |pid, inherited_daemon_pidfile: Option<PathBuf>| {
+            let name = names.get(&pid).cloned().unwrap_or_default();
+            windows_pin_process(pid, name, access).map(|mut process| {
+                let daemon_pidfile = inherited_daemon_pidfile.or_else(|| {
+                    crate::clio_core_registry::daemon_log_pump_pidfile_for_handle(
+                        process.handle,
+                        &process.name,
+                    )
+                });
+                process.daemon_pidfile = daemon_pidfile.clone();
+                let created_at = process.created_at;
+                (process, created_at, daemon_pidfile)
+            })
+        },
+    )
 }
 
 /// Terminate every live descendant of `pid`, following only age-consistent
@@ -693,6 +740,9 @@ pub(crate) fn windows_kill_descendants(pid: u32) {
         PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION,
     );
     for process in tree.iter().rev() {
+        if pinned_is_spared_daemon_helper(process) {
+            continue;
+        }
         unsafe {
             TerminateProcess(process.handle, 1);
         }
@@ -710,6 +760,20 @@ struct PinnedProcess {
     pid: u32,
     created_at: u64,
     name: String,
+    /// When this process is `clio_agent`'s detached `runtime_log_pump.py` (or
+    /// a descendant such as its `conhost.exe`), holds the owning daemon's
+    /// `--pidfile` path so shutdown spares it while that daemon stays alive
+    /// for another client and waits for its natural EOF exit once the daemon
+    /// stops.
+    daemon_pidfile: Option<PathBuf>,
+}
+
+#[cfg(windows)]
+fn pinned_is_spared_daemon_helper(process: &PinnedProcess) -> bool {
+    process
+        .daemon_pidfile
+        .as_deref()
+        .is_some_and(crate::clio_core_registry::daemon_pidfile_is_alive)
 }
 
 #[cfg(windows)]
@@ -743,6 +807,7 @@ fn windows_pin_process(pid: u32, name: String, access: u32) -> Option<PinnedProc
             pid,
             created_at,
             name,
+            daemon_pidfile: None,
         }),
         None => {
             unsafe {
@@ -756,7 +821,7 @@ fn windows_pin_process(pid: u32, name: String, access: u32) -> Option<PinnedProc
 #[cfg(windows)]
 fn windows_wait_for_pinned_exit(pinned: &[PinnedProcess], deadline: Instant) {
     for process in pinned {
-        if !windows_handle_is_alive(process.handle) {
+        if !windows_handle_is_alive(process.handle) || pinned_is_spared_daemon_helper(process) {
             continue;
         }
         let remaining_ms = deadline
@@ -773,6 +838,30 @@ fn windows_wait_for_pinned_exit(pinned: &[PinnedProcess], deadline: Instant) {
 }
 
 #[cfg(windows)]
+fn windows_spared_daemon_helpers_summary(
+    pinned: &[PinnedProcess],
+    launcher_pid: u32,
+    launcher_created_at: u64,
+) -> String {
+    let mut spared: Vec<(u32, String)> = pinned
+        .iter()
+        .filter(|p| windows_handle_is_alive(p.handle) && pinned_is_spared_daemon_helper(p))
+        .map(|p| (p.pid, p.name.clone()))
+        .collect();
+    spared.extend(
+        windows_owned_tree(
+            launcher_pid,
+            launcher_created_at,
+            PROCESS_QUERY_LIMITED_INFORMATION,
+        )
+        .into_iter()
+        .filter(|p| windows_handle_is_alive(p.handle) && pinned_is_spared_daemon_helper(p))
+        .map(|p| (p.pid, p.name.clone())),
+    );
+    format_process_list(spared)
+}
+
+#[cfg(windows)]
 fn windows_surviving_descendants_summary(
     pinned: &[PinnedProcess],
     launcher_pid: u32,
@@ -780,7 +869,7 @@ fn windows_surviving_descendants_summary(
 ) -> String {
     let mut alive: Vec<(u32, String)> = pinned
         .iter()
-        .filter(|p| windows_handle_is_alive(p.handle))
+        .filter(|p| windows_handle_is_alive(p.handle) && !pinned_is_spared_daemon_helper(p))
         .map(|p| (p.pid, p.name.clone()))
         .collect();
     alive.extend(
@@ -790,7 +879,7 @@ fn windows_surviving_descendants_summary(
             PROCESS_QUERY_LIMITED_INFORMATION,
         )
         .into_iter()
-        .filter(|p| windows_handle_is_alive(p.handle))
+        .filter(|p| windows_handle_is_alive(p.handle) && !pinned_is_spared_daemon_helper(p))
         .map(|p| (p.pid, p.name.clone())),
     );
     format_process_list(alive)
@@ -824,17 +913,21 @@ fn windows_handle_is_alive(handle: HANDLE) -> bool {
 
 /// Everything we would need to kill is already gone: every pinned
 /// descendant has exited AND a fresh, age-checked live re-walk from
-/// `launcher_pid` finds nothing running. Checked from the held handles
-/// directly (not a snapshot), so it is precise for the set we pinned; the
-/// live re-walk exists only to catch something spawned after the pre-drain
-/// snapshot.
+/// `launcher_pid` finds nothing running (ignoring detached daemon log pumps
+/// whose owning daemon is still alive for another client). Checked from the
+/// held handles directly (not a snapshot), so it is precise for the set we
+/// pinned; the live re-walk exists only to catch something spawned after the
+/// pre-drain snapshot.
 #[cfg(windows)]
 fn windows_everything_gone(
     pinned: &[PinnedProcess],
     launcher_pid: u32,
     launcher_created_at: u64,
 ) -> bool {
-    if pinned.iter().any(|p| windows_handle_is_alive(p.handle)) {
+    if pinned
+        .iter()
+        .any(|p| windows_handle_is_alive(p.handle) && !pinned_is_spared_daemon_helper(p))
+    {
         return false;
     }
     windows_owned_tree(
@@ -843,7 +936,7 @@ fn windows_everything_gone(
         PROCESS_QUERY_LIMITED_INFORMATION,
     )
     .iter()
-    .all(|p| !windows_handle_is_alive(p.handle))
+    .all(|p| !windows_handle_is_alive(p.handle) || pinned_is_spared_daemon_helper(p))
 }
 
 #[cfg(windows)]
@@ -893,6 +986,56 @@ mod tests {
         assert_eq!(
             formatted,
             "2520:python.exe, 3248:conhost.exe, 4000, 8528:python.exe"
+        );
+    }
+
+    #[test]
+    fn owned_descendants_by_age_scoped_propagates_pump_tag_to_conhost_only() {
+        let snapshot = vec![
+            ProcessEntry {
+                pid: 20,
+                parent_pid: 10,
+                name: "python.exe".into(),
+            },
+            ProcessEntry {
+                pid: 30,
+                parent_pid: 20,
+                name: "python.exe".into(), // runtime_log_pump.py
+            },
+            ProcessEntry {
+                pid: 31,
+                parent_pid: 30,
+                name: "conhost.exe".into(), // child of runtime_log_pump.py
+            },
+            ProcessEntry {
+                pid: 40,
+                parent_pid: 20,
+                name: "python.exe".into(), // MCP server
+            },
+            ProcessEntry {
+                pid: 41,
+                parent_pid: 40,
+                name: "conhost.exe".into(), // child of MCP server
+            },
+            ProcessEntry {
+                pid: 50,
+                parent_pid: 20,
+                name: "clio-run.exe".into(), // daemon, excluded directly
+            },
+        ];
+        let walked = owned_descendants_by_age_scoped(&snapshot, 10, 100, |pid, inherited| {
+            let scope = inherited.or_else(|| (pid == 30).then_some("clio-runtime.pid"));
+            Some(((pid, scope), 100 + u64::from(pid), scope))
+        });
+        assert_eq!(
+            walked,
+            vec![
+                (20, None),
+                (30, Some("clio-runtime.pid")),
+                (40, None),
+                (31, Some("clio-runtime.pid")),
+                (41, None),
+            ]
         );
     }
 }

@@ -264,16 +264,31 @@ fn stop_processes_under_root_with_options(
     let matches: Vec<ProcessEntry> = snapshot
         .into_iter()
         .filter(|process| {
-            !protected.contains(&process.pid)
-                && (include_daemons || !is_any_daemon_image(&process.name))
-                && is_stop_target(
-                    process.pid,
-                    &process.name,
-                    windows_full_image_path(process.pid).as_deref(),
-                    &root_str,
-                    &spared,
-                    own_pid,
-                )
+            if protected.contains(&process.pid)
+                || (!include_daemons && is_any_daemon_image(&process.name))
+            {
+                return false;
+            }
+            if !is_stop_target(
+                process.pid,
+                &process.name,
+                windows_full_image_path(process.pid).as_deref(),
+                &root_str,
+                &spared,
+                own_pid,
+            ) {
+                return false;
+            }
+            if !include_daemons
+                && crate::clio_core_registry::is_live_daemon_log_pump(process.pid, &process.name)
+            {
+                boot_log_line(&format!(
+                    "[desktop-quit] sparing live daemon log pump {} (pid {}) during runtime sweep",
+                    process.name, process.pid
+                ));
+                return false;
+            }
+            true
         })
         .collect();
 

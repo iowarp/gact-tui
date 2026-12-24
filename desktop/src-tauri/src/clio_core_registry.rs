@@ -290,14 +290,272 @@ fn system_hostname() -> String {
     }
 }
 
-/// Read the daemon pidfile without judging liveness. `None` when absent,
-/// empty, or the leading token isn't a valid PID — never panics.
-pub(crate) fn read_daemon_pidfile(state_dir: &Path) -> Option<DaemonPid> {
-    let text = fs::read_to_string(state_dir.join(DAEMON_PIDFILE_NAME)).ok()?;
+/// Read the daemon pidfile at an explicit path without judging liveness.
+/// `None` when absent, empty, or the leading token isn't a valid PID.
+pub(crate) fn read_daemon_pidfile_path(pidfile: &Path) -> Option<DaemonPid> {
+    let text = fs::read_to_string(pidfile).ok()?;
     let mut parts = text.split_whitespace();
     let pid: u32 = parts.next()?.parse().ok()?;
     let created_at = parts.next().and_then(|token| token.parse::<f64>().ok());
     Some(DaemonPid { pid, created_at })
+}
+
+/// Read the daemon pidfile without judging liveness. `None` when absent,
+/// empty, or the leading token isn't a valid PID — never panics.
+pub(crate) fn read_daemon_pidfile(state_dir: &Path) -> Option<DaemonPid> {
+    read_daemon_pidfile_path(&state_dir.join(DAEMON_PIDFILE_NAME))
+}
+
+/// Whether `image_name` is a Windows Python interpreter image that can host
+/// `clio_agent`'s detached `runtime_log_pump.py` companion.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub(crate) fn is_python_image(image_name: &str) -> bool {
+    image_name.eq_ignore_ascii_case("python.exe") || image_name.eq_ignore_ascii_case("pythonw.exe")
+}
+
+/// Split a Windows process command line into argv tokens, honoring double
+/// quotes (and `\"` escapes) so paths with spaces stay intact.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub(crate) fn parse_windows_command_line(cmdline: &str) -> Vec<String> {
+    let mut args = Vec::new();
+    let mut chars = cmdline.chars().peekable();
+    while let Some(&ch) = chars.peek() {
+        if ch.is_whitespace() {
+            chars.next();
+            continue;
+        }
+        let mut arg = String::new();
+        let mut in_quotes = false;
+        while let Some(c) = chars.next() {
+            if c == '\\' {
+                let mut slashes = 1usize;
+                while chars.peek() == Some(&'\\') {
+                    chars.next();
+                    slashes += 1;
+                }
+                if chars.peek() == Some(&'"') {
+                    for _ in 0..(slashes / 2) {
+                        arg.push('\\');
+                    }
+                    if slashes % 2 == 1 {
+                        chars.next();
+                        arg.push('"');
+                    }
+                } else {
+                    for _ in 0..slashes {
+                        arg.push('\\');
+                    }
+                }
+            } else if c == '"' {
+                if in_quotes && chars.peek() == Some(&'"') {
+                    chars.next();
+                    arg.push('"');
+                } else {
+                    in_quotes = !in_quotes;
+                }
+            } else if c.is_whitespace() && !in_quotes {
+                break;
+            } else {
+                arg.push(c);
+            }
+        }
+        args.push(arg);
+    }
+    args
+}
+
+fn path_file_name_ascii(path: &str) -> &str {
+    path.rsplit(['\\', '/']).next().unwrap_or(path)
+}
+
+/// If `cmdline` invokes `clio_agent.arc.runtime_log_pump` (the detached stdout/
+/// stderr log pump owned by a `clio-core` daemon), return its `--pidfile` path
+/// (`.../clio-runtime.pid`). Returns `None` for every other Python process.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub(crate) fn daemon_log_pump_pidfile_from_cmdline(cmdline: &str) -> Option<PathBuf> {
+    let args = parse_windows_command_line(cmdline);
+    if args.len() < 2 {
+        return None;
+    }
+    let has_pump_script = args[1..]
+        .iter()
+        .any(|arg| path_file_name_ascii(arg).eq_ignore_ascii_case("runtime_log_pump.py"));
+    if !has_pump_script {
+        return None;
+    }
+    let mut pidfile: Option<&str> = None;
+    let mut i = 1usize;
+    while i < args.len() {
+        if args[i] == "--pidfile" {
+            if let Some(value) = args.get(i + 1) {
+                pidfile = Some(value.as_str());
+                break;
+            }
+        } else if let Some(value) = args[i].strip_prefix("--pidfile=") {
+            pidfile = Some(value);
+            break;
+        }
+        i += 1;
+    }
+    let pidfile = pidfile?.trim();
+    if pidfile.is_empty()
+        || !path_file_name_ascii(pidfile).eq_ignore_ascii_case(DAEMON_PIDFILE_NAME)
+    {
+        return None;
+    }
+    Some(PathBuf::from(pidfile))
+}
+
+/// Whether `pidfile` currently records a live `clio-core` daemon process
+/// (verified by creation time and, on Windows, by daemon executable image name).
+#[cfg_attr(not(windows), allow(dead_code))]
+pub(crate) fn daemon_pidfile_is_alive(pidfile: &Path) -> bool {
+    let Some(daemon) = read_daemon_pidfile_path(pidfile) else {
+        return false;
+    };
+    if !pid_is_alive(daemon.pid, daemon.created_at) {
+        return false;
+    }
+    #[cfg(windows)]
+    {
+        if let Some(image_path) = crate::installer_runtime_stop::windows_full_image_path(daemon.pid)
+        {
+            return crate::clio_core_daemon::is_any_daemon_image(path_file_name_ascii(
+                &image_path,
+            ));
+        }
+    }
+    true
+}
+
+/// Read another process's command line via `NtQueryInformationProcess`
+/// (`ProcessCommandLineInformation = 60`), which requires only
+/// `PROCESS_QUERY_LIMITED_INFORMATION` (no `PROCESS_VM_READ` or PEB offsets).
+#[cfg(windows)]
+pub(crate) fn windows_process_command_line_from_handle(
+    handle: windows_sys::Win32::Foundation::HANDLE,
+) -> Option<String> {
+    #[repr(C)]
+    struct UnicodeString {
+        length: u16,
+        maximum_length: u16,
+        buffer: *mut u16,
+    }
+
+    #[link(name = "ntdll")]
+    extern "system" {
+        fn NtQueryInformationProcess(
+            process_handle: windows_sys::Win32::Foundation::HANDLE,
+            process_information_class: u32,
+            process_information: *mut core::ffi::c_void,
+            process_information_length: u32,
+            return_length: *mut u32,
+        ) -> i32;
+    }
+
+    const PROCESS_COMMAND_LINE_INFORMATION: u32 = 60;
+    const STATUS_SUCCESS: i32 = 0;
+    const STATUS_BUFFER_OVERFLOW: i32 = 0x8000_0005_u32 as i32;
+    const STATUS_INFO_LENGTH_MISMATCH: i32 = 0xC000_0004_u32 as i32;
+    const STATUS_BUFFER_TOO_SMALL: i32 = 0xC000_0023_u32 as i32;
+    const MAX_CMDLINE_BYTES: usize = 64 * 1024;
+
+    let mut words: Vec<u64> = vec![0; 512]; // 4 KiB, 8-byte aligned
+    for attempt in 0..2 {
+        let byte_cap = words.len() * std::mem::size_of::<u64>();
+        let mut returned: u32 = 0;
+        let status = unsafe {
+            NtQueryInformationProcess(
+                handle,
+                PROCESS_COMMAND_LINE_INFORMATION,
+                words.as_mut_ptr().cast(),
+                byte_cap as u32,
+                &mut returned,
+            )
+        };
+        if status == STATUS_SUCCESS {
+            if byte_cap < std::mem::size_of::<UnicodeString>() {
+                return None;
+            }
+            let us = unsafe { &*(words.as_ptr() as *const UnicodeString) };
+            let byte_len = us.length as usize;
+            if byte_len == 0 {
+                return Some(String::new());
+            }
+            if byte_len % 2 != 0 || us.buffer.is_null() {
+                return None;
+            }
+            let buf_start = words.as_ptr() as usize;
+            let buf_end = buf_start + byte_cap;
+            let str_start = us.buffer as usize;
+            if str_start % std::mem::align_of::<u16>() != 0
+                || str_start < buf_start
+                || !str_start.checked_add(byte_len).is_some_and(|e| e <= buf_end)
+            {
+                return None;
+            }
+            let slice = unsafe { std::slice::from_raw_parts(us.buffer, byte_len / 2) };
+            return Some(String::from_utf16_lossy(slice));
+        }
+        let needs_grow = matches!(
+            status,
+            STATUS_INFO_LENGTH_MISMATCH | STATUS_BUFFER_OVERFLOW | STATUS_BUFFER_TOO_SMALL
+        );
+        if attempt == 0
+            && needs_grow
+            && (returned as usize) > byte_cap
+            && (returned as usize) <= MAX_CMDLINE_BYTES
+        {
+            let needed_words = (returned as usize).div_ceil(std::mem::size_of::<u64>());
+            words.resize(needed_words, 0);
+            continue;
+        }
+        return None;
+    }
+    None
+}
+
+#[cfg(windows)]
+pub(crate) fn windows_process_command_line(pid: u32) -> Option<String> {
+    use windows_sys::Win32::Foundation::CloseHandle;
+    use windows_sys::Win32::System::Threading::{OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION};
+
+    let handle = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid) };
+    if handle.is_null() {
+        return None;
+    }
+    let cmdline = windows_process_command_line_from_handle(handle);
+    unsafe {
+        CloseHandle(handle);
+    }
+    cmdline
+}
+
+/// If `handle` (`image_name`) is a `clio-core` daemon log pump
+/// (`runtime_log_pump.py`), return its `--pidfile` path.
+#[cfg(windows)]
+pub(crate) fn daemon_log_pump_pidfile_for_handle(
+    handle: windows_sys::Win32::Foundation::HANDLE,
+    image_name: &str,
+) -> Option<PathBuf> {
+    if !is_python_image(image_name) {
+        return None;
+    }
+    let cmdline = windows_process_command_line_from_handle(handle)?;
+    daemon_log_pump_pidfile_from_cmdline(&cmdline)
+}
+
+/// If `pid` (`image_name`) is a `clio-core` daemon log pump whose owning
+/// daemon is still alive, return `true`.
+#[cfg(windows)]
+pub(crate) fn is_live_daemon_log_pump(pid: u32, image_name: &str) -> bool {
+    if !is_python_image(image_name) {
+        return false;
+    }
+    windows_process_command_line(pid)
+        .and_then(|cmdline| daemon_log_pump_pidfile_from_cmdline(&cmdline))
+        .as_deref()
+        .is_some_and(daemon_pidfile_is_alive)
 }
 
 /// Remove the daemon pidfile (best-effort; a missing file is not an error).
@@ -461,3 +719,44 @@ fn filetime_ticks_to_unix_seconds(ticks: u64) -> f64 {
     const FILETIME_UNIX_EPOCH_DIFF_TICKS: u64 = 116_444_736_000_000_000;
     (ticks as f64 - FILETIME_UNIX_EPOCH_DIFF_TICKS as f64) / 10_000_000.0
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn daemon_log_pump_cmdline_extracts_pidfile_with_spaces_and_flags() {
+        let cmdline = r#""C:\Program Files\CLIO Desktop\resources\gact-runtime\python\python.exe" -I -B "C:\Program Files\CLIO Desktop\resources\gact-runtime\venv\Lib\site-packages\clio_agent\arc\runtime_log_pump.py" --log "D:\My Data\clio home\state\clio-runtime.log" --max-bytes 16777216 --pidfile "D:\My Data\clio home\state\clio-runtime.pid" --flood-lines-per-s 1000"#;
+        assert_eq!(
+            daemon_log_pump_pidfile_from_cmdline(cmdline),
+            Some(PathBuf::from(r"D:\My Data\clio home\state\clio-runtime.pid"))
+        );
+
+        let eq_cmdline = r#"python.exe C:\site-packages\clio_agent\arc\runtime_log_pump.py --pidfile=D:\clio\clio-runtime.pid"#;
+        assert_eq!(
+            daemon_log_pump_pidfile_from_cmdline(eq_cmdline),
+            Some(PathBuf::from(r"D:\clio\clio-runtime.pid"))
+        );
+    }
+
+    #[test]
+    fn daemon_log_pump_cmdline_ignores_other_python_and_non_daemon_pidfiles() {
+        assert_eq!(
+            daemon_log_pump_pidfile_from_cmdline(
+                r#"python.exe -m clio_agent.cli serve --pidfile D:\clio\clio-runtime.pid"#
+            ),
+            None
+        );
+        assert_eq!(
+            daemon_log_pump_pidfile_from_cmdline(
+                r#"python.exe runtime_log_pump.py --pidfile D:\clio\other.pid"#
+            ),
+            None
+        );
+        assert_eq!(
+            daemon_log_pump_pidfile_from_cmdline(r#"python.exe runtime_log_pump.py --log foo.log"#),
+            None
+        );
+    }
+}
+
