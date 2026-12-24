@@ -43,9 +43,17 @@ export async function invalidatePluginDependents(
   settings: { endpoint: string; token?: string },
   extra: readonly QueryKey[] = [],
 ): Promise<void> {
+  const keys = [...pluginDependentKeys(settings), ...extra];
+  // Invalidation reuses a first read that is still in flight instead of restarting it, so
+  // a read sent before the change would settle as the current answer. Drop it to read again.
   await Promise.allSettled(
-    [...pluginDependentKeys(settings), ...extra].map((queryKey) =>
-      queryClient.invalidateQueries({ queryKey }),
+    keys.map((queryKey) =>
+      queryClient.cancelQueries({
+        queryKey,
+        predicate: (query) =>
+          query.state.data === undefined && query.state.fetchStatus === 'fetching',
+      }),
     ),
   );
+  await Promise.allSettled(keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
 }
