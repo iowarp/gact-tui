@@ -330,7 +330,10 @@ async function runPass(browser, locale, width) {
     await page.getByText('1.0.0-agent-a-mkt-a').first().waitFor();
     await shot('08-agent-a-detail');
     await page.locator('a[href^="/settings/connections"]').filter({ visible: true }).first().click();
-    await page.locator('button[aria-label$="agent-b"]').first().click();
+    // The Switch to button; the row's Rename icon button also ends in the name.
+    const switchB = page.locator('button[aria-label$="agent-b"]:not([data-slot="icon-button"])').first();
+    await switchB.waitFor();
+    await switchB.dispatchEvent('click');
     await page.locator('a[href^="/settings/plugins"]').filter({ visible: true }).first().click();
     await row('Agent B copy.').waitFor({ timeout: 20_000 });
     check(`${tag} agent B list has no agent A rows`, (await page.getByText('Alpha source copy.').count()) === 0 && (await page.getByText('Beta source copy.').count()) === 0);
