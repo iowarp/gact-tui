@@ -8,7 +8,8 @@ import { ClioA2UISurface } from './a2ui-surface';
 import { ArtifactReferenceContext } from './artifact-reference-context';
 import { A2uiRegionCaptureProvider, captureRenderedSurfacePng } from './a2ui-region-capture';
 import { SurfaceToolbar } from './surface-toolbar';
-import { downloadUrl } from './surface-export';
+import { reportUnavailablePreparedExport } from './session-export-download';
+import { downloadPreparedExport } from './surface-export';
 import { ResourceUnavailable } from './resource-states';
 import { useSavedA2uiCatalogs } from '@/lib/a2ui/saved-catalogs';
 import { FileViewerActionRegistry, useFileViewerActions } from './file-viewer-action-context';
@@ -96,9 +97,10 @@ export function DashboardView({
       await loadSessionReviewRenderer(),
       snapshot,
     );
-    downloadUrl(
-      `${settings.endpoint.replace(/\/$/u, '')}${prepared.download_path}`,
-      prepared.filename,
+    downloadPreparedExport(
+      settings.endpoint,
+      prepared,
+      reportUnavailablePreparedExport(prepared.filename),
     );
   }, [artifactId, report, repository, settings.endpoint]);
   const exportPng = useCallback(async () => {
@@ -120,9 +122,10 @@ export function DashboardView({
       artifactId,
       encoded,
     );
-    downloadUrl(
-      `${settings.endpoint.replace(/\/$/u, '')}${prepared.download_path}`,
-      prepared.filename,
+    downloadPreparedExport(
+      settings.endpoint,
+      prepared,
+      reportUnavailablePreparedExport(prepared.filename),
     );
   }, [artifactId, report.session_id, repository, root, settings.endpoint]);
   const exportFormats = useMemo(
@@ -200,9 +203,7 @@ export function DashboardView({
             ) : (
               // Without the file frame the page still needs its name and tools.
               <header className="flex min-w-0 items-center gap-2">
-                <h1 className="min-w-0 flex-1 truncate text-h3 font-semibold">
-                  {report.title}
-                </h1>
+                <h1 className="min-w-0 flex-1 truncate text-h3 font-semibold">{report.title}</h1>
                 {!offline && (
                   <SurfaceToolbar
                     floating={false}

@@ -2589,6 +2589,10 @@ msgstr "{count, plural, one {Añadir # marca al mensaje} other {Añadir # marcas
 msgid "{count, plural, one {Attach # dataset} other {Attach # datasets}}"
 msgstr "{count, plural, one {Adjuntar # conjunto de datos} other {Adjuntar # conjuntos de datos}}"
 
+#: src/lib/session-export/archive-omissions.tsx
+msgid "{count, plural, one {Changed since recorded (# file)} other {Changed since recorded (# files)}}"
+msgstr "{count, plural, one {Cambiado desde que se registró (# archivo)} other {Cambiados desde que se registraron (# archivos)}}"
+
 #: src/components/clio/settings-schedule-row.tsx
 msgid "{count, plural, one {Completed # run, last {last}} other {Completed # runs, last {last}}}"
 msgstr "{count, plural, one {# ejecución completada, la última {last}} other {# ejecuciones completadas, la última {last}}}"
@@ -2600,6 +2604,10 @@ msgstr "{count, plural, one {# ejecución completada} other {# ejecuciones compl
 #: src/lib/local-servers.ts
 msgid "{count, plural, one {It is running, with # model.} other {It is running, with # models.}}"
 msgstr "{count, plural, one {Está en ejecución, con # modelo.} other {Está en ejecución, con # modelos.}}"
+
+#: src/lib/session-export/archive-omissions.tsx
+msgid "{count, plural, one {Left out (# item)} other {Left out (# items)}}"
+msgstr "{count, plural, one {Excluido (# elemento)} other {Excluidos (# elementos)}}"
 
 #: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {Line {start}–{end} of {total}} other {Lines {start}–{end} of {total}}}"
@@ -2636,6 +2644,10 @@ msgstr "{count, plural, one {Enviar # comentario} other {Enviar # comentarios}}"
 #: src/components/clio/stop-children-dialog.tsx
 msgid "{count, plural, one {This conversation started # task that is still open. Stopping everything cancels it and anything it started; finished results are kept, and you can restart it later.} other {This conversation started # tasks that are still open. Stopping everything cancels them and anything they started; finished results are kept, and you can restart them later.}}"
 msgstr "{count, plural, one {Esta conversación inició # tarea que sigue abierta. Detener todo la cancela junto con lo que haya iniciado; los resultados terminados se conservan y puede reiniciarla más tarde.} other {Esta conversación inició # tareas que siguen abiertas. Detener todo las cancela junto con lo que hayan iniciado; los resultados terminados se conservan y puede reiniciarlas más tarde.}}"
+
+#: src/lib/session-export/archive-omissions.tsx
+msgid "{count, plural, one {Unavailable (# item)} other {Unavailable (# items)}}"
+msgstr "{count, plural, one {No disponible (# elemento)} other {No disponibles (# elementos)}}"
 
 #: src/components/clio/memory-used-action.tsx
 msgid "{count, plural, one {Used # memory document} other {Used # memory documents}}"
@@ -2828,6 +2840,10 @@ msgstr "Vista de {displayName} cerrada"
 #: src/components/clio/mcp-app-surface.tsx
 msgid "{displayName}, interactive view"
 msgstr "{displayName}, vista interactiva"
+
+#: src/lib/session-export/archive-omissions.tsx
+msgid "{document}, page {page}"
+msgstr "{document}, página {page}"
 
 #: src/components/clio/task-progress-label.ts
 msgid "{done, plural, one {{doneText} entry indexed} other {{doneText} entries indexed}}"
@@ -6281,6 +6297,10 @@ msgstr "Un bloque de diseño o de control del catálogo Basic de A2UI."
 #: src/components/clio/source-detail-access.tsx
 msgid "A link reads the originals when {agent} needs them. A download saves a copy in this workspace."
 msgstr "Un vínculo lee los originales cuando {agentNameType, select, common {el agente} other {{agent}}} los necesita. Una descarga guarda una copia en este espacio de trabajo."
+
+#: src/lib/session-export/archive-omission-model.ts
+msgid "A link, not followed"
+msgstr "Un enlace, no se siguió"
 
 #: src/lib/model-capability-tags.ts
 msgid "a live check"
@@ -11660,6 +11680,10 @@ msgstr "Cambió desde que lo abriste"
 msgid "Changed since you trusted it"
 msgstr "Cambios desde que confiaste en él"
 
+#: src/lib/session-export/archive-omission-model.ts
+msgid "Changed while the archive was being made"
+msgstr "Cambió mientras se creaba el archivo"
+
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/session-rail-layout.ts
 #: src/components/clio/transcript-tool-bodies.tsx
@@ -16134,6 +16158,14 @@ msgstr "No se pudo copiar"
 msgid "Couldn't copy source"
 msgstr "No se pudo copiar el código fuente"
 
+#: src/components/clio/session-export-download.ts
+msgid "Couldn't download {filename}: {reason} Export it again."
+msgstr "No se pudo descargar {filename}: {reason} Vuelve a exportarlo."
+
+#: src/components/clio/session-export-download.ts
+msgid "Couldn't download {filename}: the service did not send the file. Export it again."
+msgstr "No se pudo descargar {filename}: el servicio no envió el archivo. Vuelve a exportarlo."
+
 #: src/components/clio/surface-toolbar.tsx
 msgid "Couldn't download {label}"
 msgstr "No se pudo descargar {label}"
@@ -16145,6 +16177,10 @@ msgstr "No se pudo descargar el registro"
 #: src/components/clio/artifact-lineage-graph.tsx
 msgid "Couldn't draw the lineage. Reopen the tab to try again."
 msgstr "No se pudo dibujar el linaje. Vuelve a abrir la pestaña para intentarlo de nuevo."
+
+#: src/components/clio/session-export-download.ts
+msgid "Couldn't export {title} as {format}: {reason}"
+msgstr "No se pudo exportar {title} como {format}: {reason}"
 
 #: src/components/clio/comments/browser-page-comments.tsx
 msgid "Couldn't find this anchor on the page"
@@ -17909,6 +17945,10 @@ msgstr "Documento"
 msgid "Document ({type})"
 msgstr "Documento ({type})"
 
+#: src/lib/session-export/archive-omission-model.ts
+msgid "Document content left out on request"
+msgstr "Contenido del documento excluido a petición"
+
 #: src/components/clio/workspace-resource-derivatives.tsx
 msgid "Document conversion cancelled"
 msgstr "Conversión del documento cancelada"
@@ -18830,6 +18870,14 @@ msgstr "editó archivos"
 #: src/components/clio/memory-source.tsx
 msgid "Edited on the memory page"
 msgstr "Editado en la página de memoria"
+
+#: src/lib/session-export/archive-omission-model.ts
+msgid "Edited or replaced after the session read it"
+msgstr "Se editó o reemplazó después de que la sesión lo leyera"
+
+#: src/lib/session-export/archive-omission-model.ts
+msgid "Edited or replaced after the session recorded it"
+msgstr "Se editó o reemplazó después de que la sesión lo registrara"
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Edited outside"
@@ -20991,6 +21039,10 @@ msgstr "Carpeta {name}"
 #: src/components/clio/host-storage-settings.tsx
 msgid "Folder capacity and permissions"
 msgstr "Capacidad y permisos de la carpeta"
+
+#: src/lib/session-export/archive-omission-model.ts
+msgid "Folder excluded from workspace copies"
+msgstr "Carpeta excluida de las copias del espacio de trabajo"
 
 #: src/components/clio/source-fields.tsx
 msgid "Folder in the collection"
@@ -24184,6 +24236,10 @@ msgstr "No se puede habilitar en este equipo."
 msgid "It changed before your edit was saved."
 msgstr "Cambió antes de que se guardara tu edición."
 
+#: src/lib/session-export/archive-omission-model.ts
+msgid "It could not be read"
+msgstr "No se pudo leer"
+
 #: src/components/clio/flow-step-details.tsx
 msgid "It did not run."
 msgstr "No se ejecutó."
@@ -24501,6 +24557,10 @@ msgstr "Su vista no superó la validación."
 #: src/components/clio/plugin-tab-view.tsx
 msgid "Its view was not shown. {reason}"
 msgstr "Su vista no se mostró. {reason}"
+
+#: src/lib/session-export/archive-omission-model.ts
+msgid "Its workspace folder was not available"
+msgstr "Su carpeta del espacio de trabajo no estaba disponible"
 
 #: src/components/clio/job-card.tsx
 msgid "JARVIS notes"
@@ -30099,6 +30159,10 @@ msgstr "Sin lectura"
 msgid "No README was found at this revision."
 msgstr "No se encontró ningún README en esta revisión."
 
+#: src/lib/session-export/archive-omission-model.ts
+msgid "No reason recorded"
+msgstr "No se registró ningún motivo"
+
 #: src/components/clio/flow-run-edits.ts
 msgid "no reason was recorded"
 msgstr "no se registró ningún motivo"
@@ -30619,6 +30683,10 @@ msgstr "No es un modelo de chat"
 msgid "Not a file or artifact"
 msgstr "No es un archivo ni un artefacto"
 
+#: src/lib/session-export/archive-omission-model.ts
+msgid "Not a regular file"
+msgstr "No es un archivo normal"
+
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Not a workspace file"
 msgstr "No es un archivo del espacio de trabajo"
@@ -30818,6 +30886,22 @@ msgstr "No encontrada en el sitio"
 #: src/components/clio/science-checks-grid.tsx
 msgid "not in the approved plan"
 msgstr "no está en el plan aprobado"
+
+#: src/lib/session-export/archive-omissions.tsx
+msgid "Not in this archive"
+msgstr "No incluido en este archivo"
+
+#: src/lib/session-export/archive-omissions.tsx
+msgid "Not in this archive: changed since recorded"
+msgstr "No incluido en este archivo: cambió desde que se registró"
+
+#: src/lib/session-export/archive-omissions.tsx
+msgid "Not in this archive: left out of the export"
+msgstr "No incluido en este archivo: se excluyó de la exportación"
+
+#: src/lib/session-export/archive-omissions.tsx
+msgid "Not in this archive: recorded version unavailable"
+msgstr "No incluido en este archivo: la versión registrada no está disponible"
 
 #: src/components/clio/knowledge-note-markdown.tsx
 msgid "Not in this vault"
@@ -31479,6 +31563,10 @@ msgstr "ahora"
 #: src/lib/relative-time.ts
 msgid "Now"
 msgstr "Ahora"
+
+#: src/lib/session-export/archive-omissions.tsx
+msgid "Now {hash}"
+msgstr "Ahora {hash}"
 
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/machines/use-machines.ts
@@ -33396,6 +33484,10 @@ msgstr "Salidas no disponibles"
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "outside {agent}"
 msgstr "fuera {agentNameType, select, common {del agente} other {de {agent}}}"
+
+#: src/lib/session-export/archive-omission-model.ts
+msgid "Outside the workspace"
+msgstr "Fuera del espacio de trabajo"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Over SSH"
@@ -36994,6 +37086,10 @@ msgstr "Registrado"
 #: src/components/clio/memory-source.tsx
 msgid "Recorded {at}"
 msgstr "Registrado {at}"
+
+#: src/lib/session-export/archive-omissions.tsx
+msgid "Recorded {hash}"
+msgstr "Registrado {hash}"
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Recorded action"
@@ -40933,6 +41029,10 @@ msgstr "Guardado en {target}."
 msgid "Saved to Private local marketplace"
 msgstr "Guardado en el catálogo de complementos local privado"
 
+#: src/lib/session-export/archive-omission-model.ts
+msgid "Saved tool output was not available"
+msgstr "La salida guardada de la herramienta no estaba disponible"
+
 #. placeholder {0}: spilledOutputs.length
 #: src/lib/session-export/archive-evidence.tsx
 msgid "Saved tool outputs ({0})"
@@ -43211,6 +43311,10 @@ msgstr "Mostrar dirección"
 msgid "Show every section"
 msgstr "Mostrar todas las secciones"
 
+#: src/lib/session-export/archive-evidence.tsx
+msgid "Show exact records of what is not in this archive"
+msgstr "Mostrar los registros exactos de lo que no está en este archivo"
+
 #: src/components/clio/discover-catalog.tsx
 #: src/components/clio/knowledge-note-body.tsx
 #: src/components/clio/layered-map-category-legend.tsx
@@ -43361,6 +43465,10 @@ msgstr "Mostrar más"
 #: src/components/clio/context-usage.tsx
 msgid "Show more ({hidden})"
 msgstr "Mostrar más ({hidden})"
+
+#: src/lib/session-export/archive-omissions.tsx
+msgid "Show more ({remaining} remaining)"
+msgstr "Mostrar más (quedan {remaining})"
 
 #: src/components/clio/ndp-browser-tab.tsx
 #: src/components/clio/ndp-source-picker.tsx
@@ -43570,10 +43678,6 @@ msgstr "Mostrar esta llamada en la conversación"
 #: src/components/clio/attention-lookup-results.tsx
 msgid "Show transcript heat"
 msgstr "Mostrar calor en la transcripción"
-
-#: src/lib/session-export/archive-evidence.tsx
-msgid "Show unavailable or excluded files"
-msgstr "Mostrar los archivos no disponibles o excluidos"
 
 #: src/components/clio/agent-package-filter.tsx
 msgid "Show what packages bring"
@@ -47643,6 +47747,10 @@ msgstr "La evidencia que se muestra aquí puede limitarse a los registros dispon
 msgid "The exact text added to the agent's context."
 msgstr "El texto exacto añadido al contexto del agente."
 
+#: src/lib/session-export/archive-omissions.tsx
+msgid "The export's scope or options did not include these."
+msgstr "El alcance o las opciones de la exportación no los incluían."
+
 #: src/lib/streaming/stream-notices.ts
 msgid "The external agent permission request was declined."
 msgstr "Se rechazó la solicitud de permiso del agente externo."
@@ -47843,6 +47951,10 @@ msgstr "No se pudo cargar la imagen."
 #: src/components/clio/a2ui-mesh-viewport.tsx
 msgid "The image was not saved: {snapshotError}"
 msgstr "No se guardó la imagen: {snapshotError}"
+
+#: src/lib/session-export/archive-omission-model.ts
+msgid "The input the session read was not found"
+msgstr "No se encontró la entrada que leyó la sesión"
 
 #: src/components/clio/provider-install-jobs.ts
 msgid "The install failed."
@@ -48387,6 +48499,14 @@ msgstr "No se puede cargar la tarea registrada del curador. Su resultado es desc
 msgid "The recorded result changed while reading."
 msgstr "El resultado registrado cambió durante la lectura."
 
+#: src/lib/session-export/archive-omission-model.ts
+msgid "The recorded version was not found"
+msgstr "No se encontró la versión registrada"
+
+#: src/lib/session-export/archive-omissions.tsx
+msgid "The recorded versions could not be found or read when this archive was made."
+msgstr "Las versiones registradas no se pudieron encontrar ni leer al crear este archivo."
+
 #: src/components/clio/observability-provenance.tsx
 msgid "The recording source cannot confirm that this view contains the full activity history."
 msgstr "La fuente de registro no puede confirmar que esta vista contenga el historial completo de actividad."
@@ -48809,6 +48929,10 @@ msgstr "El servicio falló y no dio ningún motivo."
 #: src/components/clio/service-error.ts
 msgid "The service found nothing here. It may have moved."
 msgstr "El servicio no encontró nada aquí. Puede que se haya movido."
+
+#: src/components/clio/session-export-download.ts
+msgid "The service gave no reason."
+msgstr "El servicio no indicó ningún motivo."
 
 #: src/components/clio/composer-queue-row.tsx
 msgid "The service hit an error starting it."
@@ -49412,6 +49536,10 @@ msgstr "Estos datos ya estaban guardados; no se añadió ningún duplicado."
 #: src/components/clio/connected-source-detail.tsx
 msgid "These files are on the selected computer. Adding a file to your message keeps a copy of it as it is now."
 msgstr "Estos archivos están en el equipo seleccionado. Al añadir un archivo a tu mensaje se conserva una copia tal como está ahora."
+
+#: src/lib/session-export/archive-omissions.tsx
+msgid "These files no longer match the version this session recorded. The archive leaves them out instead of including different contents."
+msgstr "Estos archivos ya no coinciden con la versión que registró la sesión. El archivo los excluye en lugar de incluir un contenido distinto."
 
 #: src/lib/session-export/archive-evidence.tsx
 msgid "These instructions and records were saved during this session. Expand a session or saved output to decode it on demand."
@@ -52059,6 +52187,10 @@ msgstr "Sin nombre"
 #: src/components/clio/science-log-sources.tsx
 msgid "unnamed file"
 msgstr "archivo sin nombre"
+
+#: src/lib/session-export/archive-omissions.tsx
+msgid "Unnamed record"
+msgstr "Registro sin nombre"
 
 #: src/routes/runs-rows.ts
 msgid "Unnamed task"
