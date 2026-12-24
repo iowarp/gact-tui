@@ -241,7 +241,13 @@ async function exportFromMenu(
 function unzip(archive: string, into: string): string[] {
   rmSync(into, { recursive: true, force: true });
   mkdirSync(into, { recursive: true });
-  if (process.platform === 'win32') execFileSync('tar', ['-xf', archive, '-C', into]);
+  if (process.platform === 'win32')
+    execFileSync(join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe'), [
+      '-xf',
+      archive,
+      '-C',
+      into,
+    ]);
   else execFileSync('unzip', ['-q', archive, '-d', into]);
   return (readdirSync(into, { recursive: true, withFileTypes: true }) as Dirent[])
     .filter((entry) => entry.isFile())

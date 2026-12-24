@@ -294,7 +294,11 @@ test('a first skill enables the ZIP right away, even over an in-flight first rea
   await page.keyboard.press('Escape');
 
   await page.unroute((url) => isCatalog(url.toString()), holder);
+  // Phone settings open on their index; load at desktop width, then narrow.
+  await page.setViewportSize({ width: 1280, height: 800 });
   await openExtensions(page, 'el');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await settle(page);
   await downloadItem(page, 'el');
   await settle(page);
   await shot(page, 'el-3-skill-enabled-390');
