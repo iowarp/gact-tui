@@ -123,12 +123,16 @@ for (const locale of ['en', 'el'] as const) {
     await expect(row).toContainText(label(locale, 'Not trusted'));
     await shot(page, `${locale}-1-untrusted-1280`);
 
+    // Settings is itself a dialog, so each confirmation is found by its own button.
+    const confirmation = (button: string) =>
+      page.getByRole('dialog').filter({ has: page.getByRole('button', { name: button }) });
+
     // First trust: the row's visible Trust control and its confirmation.
     await row.getByRole('button', { name: label(locale, 'Trust {name}', name) }).click();
-    const dialog = page.getByRole('dialog');
-    await expect(dialog).toBeVisible();
+    const trustDialog = confirmation(label(locale, 'Trust marketplace'));
+    await expect(trustDialog).toBeVisible();
     await shot(page, `${locale}-2-trust-dialog-1280`);
-    await dialog.getByRole('button', { name: label(locale, 'Trust marketplace') }).click();
+    await trustDialog.getByRole('button', { name: label(locale, 'Trust marketplace') }).click();
     await expect.poll(async () => (await marketplace(request, name)).trusted).toBe(true);
     await expect(row).not.toContainText(label(locale, 'Not trusted'));
 
@@ -148,34 +152,50 @@ for (const locale of ['en', 'el'] as const) {
         response.url().includes(`/v1/plugins/marketplaces/${name}/update`) &&
         response.request().method() === 'POST',
     );
-    await row.getByRole('button', { name: label(locale, 'Reload {name}', name) }).click();
+    // With the pane open the list is names only; the pane carries this marketplace's Reload.
+    await expect(
+      row.getByRole('button', { name: label(locale, 'Reload {name}', name) }),
+    ).toHaveCount(0);
+    await pane.getByRole('button', { name: label(locale, 'Reload'), exact: true }).click();
     observe(`${locale}.reload.status`, (await updated).status());
     await expect
       .poll(async () => (await marketplace(request, name)).agents_pending_trust)
       .toBe(true);
     const waiting = label(locale, 'Agent update waits for trust');
-    await expect(row).toContainText(waiting);
     await expect(pane).toContainText(waiting);
     await expect(pane.locator('[data-slot="trust-banner"]')).toHaveCount(1);
+    await expect(
+      pane.getByRole('button', { name: label(locale, 'Trust the update from {name}', name) }),
+    ).toBeVisible();
+    observe(`${locale}.waiting.pane`, await pane.innerText());
     await shot(page, `${locale}-4-agent-update-waits-1280`);
     await page.setViewportSize({ width: 390, height: 844 });
     await shot(page, `${locale}-4-agent-update-waits-390`);
     await page.setViewportSize({ width: 1280, height: 800 });
 
+    // Back in the full list the row says the same and offers the same Trust.
+    await pane.getByRole('button', { name: label(locale, 'Close details') }).click();
+    await expect(pane).toHaveCount(0);
+    await expect(row).toContainText(waiting);
+    await shot(page, `${locale}-5-row-waits-1280`);
     await row
       .getByRole('button', { name: label(locale, 'Trust the update from {name}', name) })
       .click();
-    await expect(dialog).toBeVisible();
-    await dialog.getByRole('button', { name: label(locale, 'Trust update') }).click();
+    const updateDialog = confirmation(label(locale, 'Trust update'));
+    await expect(updateDialog).toBeVisible();
+    await shot(page, `${locale}-6-trust-update-dialog-1280`);
+    await updateDialog.getByRole('button', { name: label(locale, 'Trust update') }).click();
     await expect
       .poll(async () => (await marketplace(request, name)).agents_pending_trust)
       .toBe(false);
     await expect(row).not.toContainText(waiting);
-    await expect(pane.locator('[data-slot="trust-banner"]')).toHaveCount(0);
     await expect(
       row.getByRole('button', { name: label(locale, 'Reload {name}', name) }),
     ).toBeVisible();
+    await ((await trigger.count()) ? trigger.first() : row).click();
+    await expect(pane).toContainText(name);
+    await expect(pane.locator('[data-slot="trust-banner"]')).toHaveCount(0);
     observe(`${locale}.after-trust`, await marketplace(request, name));
-    await shot(page, `${locale}-5-agent-update-trusted-1280`);
+    await shot(page, `${locale}-7-agent-update-trusted-1280`);
   });
 }
