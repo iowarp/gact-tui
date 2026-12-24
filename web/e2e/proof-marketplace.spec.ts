@@ -177,22 +177,37 @@ for (const locale of ['en', 'el'] as const) {
     await pane.getByRole('button', { name: label(locale, 'Close details') }).click();
     await expect(pane).toHaveCount(0);
     await expect(row).toContainText(waiting);
-    const unclipped = async () =>
-      row
+    const unclipped = async () => {
+      // The row's hover actions sit over its status; read it as an unhovered row shows it.
+      await page.mouse.move(640, 20);
+      await expect(row.getByText(waiting).first()).toBeVisible();
+      return row
         .getByText(waiting)
         .first()
         .evaluate((element) => {
           const box = element as HTMLElement;
-          return { scroll: box.scrollWidth, client: box.clientWidth };
+          const rect = box.getBoundingClientRect();
+          const top = document.elementFromPoint(
+            rect.left + rect.width / 2,
+            rect.top + rect.height / 2,
+          );
+          return {
+            scroll: box.scrollWidth,
+            client: box.clientWidth,
+            uncovered: Boolean(top && (box === top || box.contains(top) || top.contains(box))),
+          };
         });
+    };
     const wide = await unclipped();
+    observe(`${locale}.status.wide`, wide);
     expect(wide.scroll, 'the status is shown in full at 1280').toBeLessThanOrEqual(wide.client);
+    expect(wide.uncovered, 'nothing covers the status at 1280').toBe(true);
     await shot(page, `${locale}-5-row-waits-1280`);
     await page.setViewportSize({ width: 390, height: 844 });
-    await expect(row.getByText(waiting).first()).toBeVisible();
     const narrow = await unclipped();
     observe(`${locale}.status.width`, { wide, narrow });
     expect(narrow.scroll, 'the status is shown in full at 390').toBeLessThanOrEqual(narrow.client);
+    expect(narrow.uncovered, 'nothing covers the status at 390').toBe(true);
     await shot(page, `${locale}-5-row-waits-390`);
     await page.setViewportSize({ width: 1280, height: 800 });
     await row
