@@ -263,11 +263,29 @@ test('switching to a conversation with unseen events shows them without a reload
   await say('echo b-one');
   await expect(log.getByText('Reply to echo b-one.')).toBeVisible({ timeout: 60_000 });
 
-  // Switch to A and talk there.
+  // Switch to A and talk there once A's own (empty) view has replaced B's.
   await page.locator(`a[href$="/sessions/${first.sessionId}"]`).first().click();
   await expect(page).toHaveURL(new RegExp(`/sessions/${first.sessionId}`));
+  await expect(page.getByText('Reply to echo b-one.')).toHaveCount(0, { timeout: 30_000 });
   await say('echo a-one');
-  await expect(log.getByText('Reply to echo a-one.')).toBeVisible({ timeout: 60_000 });
+  const transcriptText = async (sessionId: string) =>
+    JSON.stringify(
+      await apiJson(request, 'GET', `/v1/sessions/${encodeURIComponent(sessionId)}/messages`),
+    );
+  try {
+    await expect(log.getByText('Reply to echo a-one.')).toBeVisible({ timeout: 60_000 });
+  } catch (error) {
+    const a = await transcriptText(first.sessionId);
+    const b = await transcriptText(other);
+    observe('switch.a-one', {
+      inA: a.includes('echo a-one'),
+      inB: b.includes('echo a-one'),
+      replyInA: a.includes('Reply to echo a-one.'),
+      composer: await composer.textContent(),
+    });
+    await shot(page, 'switch-a-one-missing');
+    throw error;
+  }
 
   // B moves on elsewhere (another client), then A moves past it.
   await apiJson(request, 'POST', `/v1/sessions/${encodeURIComponent(other)}/messages`, {
