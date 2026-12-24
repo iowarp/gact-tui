@@ -55445,3 +55445,15 @@ msgstr ""
 #: src/routes/activity-page.tsx
 msgid "Showing the first {loaded} active tasks."
 msgstr ""
+
+#: src/routes/activity-page.tsx
+msgid "Could not load older tasks. Try again."
+msgstr ""
+
+#: src/routes/activity-page.tsx
+msgid "No finished or failed tasks in the loaded pages yet."
+msgstr ""
+
+#: src/routes/activity-page.tsx
+msgid "Older finished and failed tasks are available."
+msgstr ""

@@ -6,7 +6,13 @@ import type {
   TaskSnapshot,
 } from '@clio/core/v3';
 import { ph, t } from '@lingui/core/macro';
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import {
   ActivityIcon,
   CalendarClockIcon,
@@ -62,12 +68,15 @@ import {
   MAX_ACTIVE_TASK_PAGES,
   buildRows,
   fetchAllActiveTasks,
+  fetchVisibleTasksPage,
+  isRecentActivityTask,
   type RunRow,
 } from '@/routes/runs-rows';
 
 const ACTIVITY_POLL_MS = 3_000;
 const ACTIVITY_LARGE_ACTIVE_POLL_MS = 5_000;
 const ACTIVITY_SINGLE_PAGE_LIMIT = 200;
+const ACTIVITY_RECENT_PAGE_TARGET = 30;
 const RUNNING_SET = new Set<string>(RUNNING_STATES);
 const WAITING_SET = new Set<string>(WAITING_USER_STATES);
 
@@ -490,11 +499,42 @@ export function ActivityPage() {
     refetchInterval: ACTIVITY_POLL_MS,
   });
 
-  const tasksQuery = useQuery({
+  const tasksQuery = useInfiniteQuery({
     queryKey: queryKeys.key('tasks', settings.endpoint, scope, 'activity-all'),
-    queryFn: ({ signal }) => repository.queryTasks({ limit: 200, order: 'newest' }, signal),
-    refetchInterval: ACTIVITY_POLL_MS,
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ signal, pageParam }) =>
+      fetchVisibleTasksPage(
+        repository,
+        {
+          cursor: pageParam,
+          activeOnly: false,
+          countTask: isRecentActivityTask,
+          targetCount: ACTIVITY_RECENT_PAGE_TARGET,
+        },
+        signal,
+      ),
+    getNextPageParam: (page) => page.cursor ?? undefined,
+    // Space background polls by loaded page count (and slower when a large
+    // active backlog already requires multi-page walks) so pagination never
+    // causes a poll storm.
+    refetchInterval: (query) => {
+      const pages = query.state.data?.pages ?? [];
+      const loadedCount = pages.reduce((sum, page) => sum + page.tasks.length, 0);
+      const baseInterval =
+        loadedCount > ACTIVITY_SINGLE_PAGE_LIMIT
+          ? ACTIVITY_LARGE_ACTIVE_POLL_MS
+          : ACTIVITY_POLL_MS;
+      return baseInterval * Math.max(1, pages.length);
+    },
   });
+
+  const historyTasks = useMemo(
+    () => tasksQuery.data?.pages.flatMap((page) => page.tasks) ?? EMPTY_TASKS,
+    [tasksQuery.data],
+  );
+  const hasMoreRecentTasks = Boolean(tasksQuery.hasNextPage);
+  const loadingMoreRecentTasks = tasksQuery.isFetchingNextPage;
+  const recentNextPageError = Boolean(tasksQuery.isFetchNextPageError);
 
   const activeTasksQuery = useQuery({
     queryKey: queryKeys.key('tasks', settings.endpoint, scope, 'activity-active'),
@@ -589,8 +629,8 @@ export function ActivityPage() {
   });
 
   const mergedTasks = useMemo(
-    () => mergeActivityTasks(activeTasksQuery.data?.tasks, extraActiveTasks, tasksQuery.data?.tasks),
-    [activeTasksQuery.data?.tasks, extraActiveTasks, tasksQuery.data?.tasks],
+    () => mergeActivityTasks(activeTasksQuery.data?.tasks, extraActiveTasks, historyTasks),
+    [activeTasksQuery.data?.tasks, extraActiveTasks, historyTasks],
   );
 
   const missingSessionIds = useMemo(() => {
@@ -725,7 +765,14 @@ export function ActivityPage() {
   const waitingRuns = useMemo(() => nonJobRows.filter(isRunWaiting), [nonJobRows]);
   const activeRuns = useMemo(() => nonJobRows.filter(isRunActive), [nonJobRows]);
   const recentRuns = useMemo(
-    () => nonJobRows.filter((row) => !isRunActive(row) && !isRunWaiting(row)).slice(0, 30),
+    () =>
+      nonJobRows
+        .filter((row) => !isRunActive(row) && !isRunWaiting(row))
+        .sort((a, b) => {
+          const at = Date.parse(a.terminalAt || a.updatedAt || a.createdAt || '') || 0;
+          const bt = Date.parse(b.terminalAt || b.updatedAt || b.createdAt || '') || 0;
+          return bt - at;
+        }),
     [nonJobRows],
   );
 
@@ -1102,7 +1149,7 @@ export function ActivityPage() {
                   </section>
                 ) : null}
 
-                {recentCount > 0 ? (
+                {recentCount > 0 || hasMoreRecentTasks ? (
                   <section aria-label={t`Recent finished and failed`} className="flex flex-col gap-2">
                     <button
                       aria-expanded={recentExpanded}
@@ -1118,9 +1165,11 @@ export function ActivityPage() {
                       <span className="font-heading text-h3 font-semibold text-foreground">
                         {t`Recent finished and failed`}
                       </span>
-                      <span className="rounded-full bg-muted px-2 py-0.5 text-caption text-muted-foreground tabular-nums">
-                        {recentCount}
-                      </span>
+                      {recentCount > 0 ? (
+                        <span className="rounded-full bg-muted px-2 py-0.5 text-caption text-muted-foreground tabular-nums">
+                          {hasMoreRecentTasks ? `${recentCount}+` : recentCount}
+                        </span>
+                      ) : null}
                     </button>
 
                     {recentExpanded ? (
@@ -1161,6 +1210,37 @@ export function ActivityPage() {
                             />
                           );
                         })}
+                        {hasMoreRecentTasks ? (
+                          <div
+                            className="mt-1 flex flex-col gap-2 rounded-md border border-border/70 bg-muted/30 px-3 py-2 text-meta sm:flex-row sm:items-center sm:justify-between"
+                            role="status"
+                          >
+                            <span className="min-w-0 text-caption text-muted-foreground">
+                              {recentNextPageError
+                                ? t`Could not load older tasks. Try again.`
+                                : recentCount === 0
+                                  ? t`No finished or failed tasks in the loaded pages yet.`
+                                  : t`Older finished and failed tasks are available.`}
+                            </span>
+                            <Button
+                              className="shrink-0 cursor-pointer gap-1.5 self-start sm:self-auto"
+                              disabled={loadingMoreRecentTasks}
+                              onClick={() => void tasksQuery.fetchNextPage()}
+                              size="xs"
+                              type="button"
+                              variant="outline"
+                            >
+                              {loadingMoreRecentTasks ? (
+                                <>
+                                  <Loader2Icon aria-hidden="true" className="size-3.5 animate-spin" />
+                                  <span>{t`Loading more...`}</span>
+                                </>
+                              ) : (
+                                <span>{t`Load more tasks`}</span>
+                              )}
+                            </Button>
+                          </div>
+                        ) : null}
                       </div>
                     ) : null}
                   </section>

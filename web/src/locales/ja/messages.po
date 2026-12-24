@@ -55463,3 +55463,15 @@ msgstr "アクティブなタスク {total} 件中 {loaded} 件を表示して�
 #: src/routes/activity-page.tsx
 msgid "Showing the first {loaded} active tasks."
 msgstr "先頭 {loaded} 件のアクティブなタスクを表示しています。"
+
+#: src/routes/activity-page.tsx
+msgid "Could not load older tasks. Try again."
+msgstr "以前のタスクを読み込めませんでした。もう一度お試しください。"
+
+#: src/routes/activity-page.tsx
+msgid "No finished or failed tasks in the loaded pages yet."
+msgstr "読み込まれたページには完了または失敗したタスクがまだありません。"
+
+#: src/routes/activity-page.tsx
+msgid "Older finished and failed tasks are available."
+msgstr "さらに以前の完了および失敗したタスクがあります。"

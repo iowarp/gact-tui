@@ -55463,3 +55463,15 @@ msgstr "Εμφανίζονται {loaded} από {total} ενεργές εργα
 #: src/routes/activity-page.tsx
 msgid "Showing the first {loaded} active tasks."
 msgstr "Εμφανίζονται οι πρώτες {loaded} ενεργές εργασίες."
+
+#: src/routes/activity-page.tsx
+msgid "Could not load older tasks. Try again."
+msgstr "Δεν ήταν δυνατή η φόρτωση παλαιότερων εργασιών. Δοκιμάστε ξανά."
+
+#: src/routes/activity-page.tsx
+msgid "No finished or failed tasks in the loaded pages yet."
+msgstr "Δεν υπάρχουν ακόμη ολοκληρωμένες ή αποτυχημένες εργασίες στις φορτωμένες σελίδες."
+
+#: src/routes/activity-page.tsx
+msgid "Older finished and failed tasks are available."
+msgstr "Υπάρχουν διαθέσιμες παλαιότερες ολοκληρωμένες και αποτυχημένες εργασίες."

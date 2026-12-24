@@ -234,17 +234,48 @@ export function isTopLevelRun(run: TaskSnapshot): boolean {
   );
 }
 
+const ACTIVE_OR_WAITING_TASK_STATES = new Set<RunState>([
+  'running',
+  'recovering',
+  'stopping',
+  'cancellation_requested',
+  'pause_requested',
+  'waiting_user',
+  'waiting_permission',
+]);
+
+/** Whether a task snapshot belongs to Activity's settled Recent history rather than active work. */
+export function isRecentActivityTask(task: TaskSnapshot): boolean {
+  if (!isTopLevelRun(task) || jobFromTask(task)) return false;
+  return !ACTIVE_OR_WAITING_TASK_STATES.has(taskState(task));
+}
+
+export interface FetchVisibleTasksPageOptions {
+  cursor?: string;
+  activeOnly?: boolean;
+  /**
+   * Predicate selecting which tasks count toward the page's visible-row target
+   * (defaults to `isTopLevelRun`). Callers interested in settled history (such as
+   * Activity's Recent list) can count non-active top-level runs so an active
+   * backlog does not starve the first page.
+   */
+  countTask?: (task: TaskSnapshot) => boolean;
+  targetCount?: number;
+}
+
 /**
  * Fetch enough raw `/v1/tasks/query` pages to accumulate a batch of visible top-level
  * runs, so routine child tool calls never push finished runs off the Runs list.
  */
 export async function fetchVisibleTasksPage(
   repository: Pick<ClioRepository, 'queryTasks'>,
-  options: { cursor?: string; activeOnly?: boolean },
+  options: FetchVisibleTasksPageOptions,
   signal?: AbortSignal,
 ): Promise<TaskPage> {
   const seen = new Set<string>();
   const tasks: TaskSnapshot[] = [];
+  const countTask = options.countTask ?? isTopLevelRun;
+  const targetCount = options.targetCount ?? TARGET_VISIBLE_RUNS;
   let visibleCount = 0;
   let cursor = options.cursor;
   let total: number | null = null;
@@ -262,10 +293,15 @@ export async function fetchVisibleTasksPage(
       if (seen.has(task.handle)) continue;
       seen.add(task.handle);
       tasks.push(task);
-      if (isTopLevelRun(task)) visibleCount += 1;
+      if (countTask(task)) visibleCount += 1;
     }
-    cursor = page.cursor ?? undefined;
-    if (!cursor || visibleCount >= TARGET_VISIBLE_RUNS) break;
+    const next = page.cursor ?? undefined;
+    if (!next || next === cursor || page.tasks.length === 0) {
+      cursor = undefined;
+      break;
+    }
+    cursor = next;
+    if (visibleCount >= targetCount) break;
   }
   return {
     tasks,
