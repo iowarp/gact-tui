@@ -28,6 +28,7 @@ const PORT = { agent: 18880, model: 18882, core: 19430, git: 19418, ui: 4183 };
 const agentUrl = `http://127.0.0.1:${PORT.agent}`;
 const uiUrl = `http://127.0.0.1:${PORT.ui}`;
 const sources = join(root, 'sources');
+const FRESH = '[data-sonner-toast]:not([data-proof-seen])';
 const SCHEMA = 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json';
 
 const checks = [];
@@ -303,8 +304,9 @@ async function openContext(browser, locale, width) {
     seen,
     shot: (name) => page.screenshot({ path: join(outDir, `${tag}--${name}.png`) }),
     row: (text) => page.locator('[data-slot="item-row"]').filter({ hasText: text }).filter({ visible: true }).first(),
-    titles: () => page.locator('[data-sonner-toast] [data-title]').allInnerTexts(),
-    clearToasts: () => page.locator('[data-sonner-toast]').evaluateAll((nodes) => nodes.forEach((node) => node.remove())),
+    titles: () => page.locator(`${FRESH} [data-title]`).allInnerTexts(),
+    // Marks the toasts already shown so checks read only the ones an action adds.
+    clearToasts: () => page.locator('[data-sonner-toast]').evaluateAll((nodes) => nodes.forEach((node) => node.setAttribute('data-proof-seen', ''))),
     open: async () => {
       await page.goto(`${uiUrl}/settings/plugins?locale=${locale}`);
       await page.locator('[data-slot="item-row"]').first().waitFor({ timeout: 60_000 });
@@ -329,7 +331,7 @@ async function openContext(browser, locale, width) {
       await target.dispatchEvent('click');
     },
     toast: async (text) => {
-      const toast = page.locator('[data-sonner-toast]').filter({ hasText: text }).first();
+      const toast = page.locator(FRESH).filter({ hasText: text }).first();
       const shown = await toast.waitFor({ timeout: 30_000 }).then(() => true, () => false);
       return {
         shown,
@@ -425,7 +427,7 @@ async function outcomesPass(browser, locale, width, revision) {
   try {
     await ui.clearToasts();
     await ui.update('mkt-beta', nextText);
-    const toast = page.locator('[data-sonner-toast][data-type="error"]').first();
+    const toast = page.locator(`${FRESH}[data-type="error"]`).first();
     const shown = await toast.waitFor({ timeout: 30_000 }).then(() => true, () => false);
     const text = shown ? (await toast.innerText()).replace(/\s+/gu, ' ') : '(no toast)';
     check(`${tag} unreachable source reports an error`, shown, text);
@@ -459,7 +461,7 @@ async function diagnosticsCase(ui, currentText) {
   const reply = transcript.slice(before).find((row) => row.method === 'POST' && row.path.endsWith('/mkt-beta/update'));
   const errors = (reply?.response?.diagnostics ?? []).filter((row) => row.severity === 'error');
   const titles = await ui.titles();
-  const text = (await page.locator('[data-sonner-toast]').allInnerTexts()).join(' | ').replace(/\s+/gu, ' ');
+  const text = (await page.locator(FRESH).allInnerTexts()).join(' | ').replace(/\s+/gu, ' ');
   check(`${tag} broken manifest outcome recorded`, Boolean(reply), JSON.stringify(reply?.response ?? null).slice(0, 600));
   check(
     `${tag} broken manifest never reported as a plain update`,
@@ -470,7 +472,7 @@ async function diagnosticsCase(ui, currentText) {
     check(`${tag} toast carries the manifest error`, errors.some((row) => text.includes(row.message)), text);
   }
   if (reply && reply.status >= 300) {
-    check(`${tag} HTTP failure shown as an error toast`, (await page.locator('[data-sonner-toast][data-type="error"]').count()) > 0, text);
+    check(`${tag} HTTP failure shown as an error toast`, (await page.locator(`${FRESH}[data-type="error"]`).count()) > 0, text);
   }
   await ui.shot('08-broken-manifest');
   // Repair the source so later passes start from a healthy marketplace.

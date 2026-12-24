@@ -10,10 +10,10 @@ on:
       agent_ref:
         description: clio-agent commit SHA
         required: true
-        default: e203b269dc53a0a81add380d88b6c97fdba2b6a5
+        default: 84ddcf51c14edf087b2a17ddf11e92ff1de99bda
 
 env:
-  AGENT_REF: ${{ inputs.agent_ref || 'e203b269dc53a0a81add380d88b6c97fdba2b6a5' }}
+  AGENT_REF: ${{ inputs.agent_ref || '84ddcf51c14edf087b2a17ddf11e92ff1de99bda' }}
 
 jobs:
   paired:
