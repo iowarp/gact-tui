@@ -174,6 +174,7 @@ export const pluginMarketplaceSchema = z.object({
   min_clio_version: z.string().default(''),
   format: z.string().default(''),
   trusted: z.boolean().default(false),
+  agents_pending_trust: z.boolean().default(false),
   trust_reason: z.string().default(''),
   default: z.boolean().default(false),
   parent: z.string().default(''),

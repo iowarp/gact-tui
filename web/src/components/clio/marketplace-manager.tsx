@@ -291,7 +291,7 @@ export function useMarketplaceManager(options?: { onInstalled?: () => void }): M
           <p className="leading-5 text-muted-foreground">
             {confirm?.kind === 'trust'
               ? trustingUpdate
-                ? t`The update changes parts that run on this service: commands, servers or hooks. Until you trust it, the installed version keeps running.`
+                ? t`The update changes parts that run on this service: agents, commands, servers or hooks. Until you trust it, the installed version keeps running.`
                 : t`Its plugins can run commands, start servers and run hooks on this service. Trust only sources you know. An update that changes executable parts asks again.`
               : t`Its plugins and agents leave the + menu. Conversations already running keep their pinned plugins until they end.`}
           </p>
@@ -320,7 +320,7 @@ export function marketplaceSlot(
         {t`Trust`}
       </SlotButton>
     );
-  if (pendingUpdates)
+  if (pendingUpdates || marketplace.agents_pending_trust)
     return (
       <SlotButton
         disabled={manager.busy}

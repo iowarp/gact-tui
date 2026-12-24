@@ -73,6 +73,7 @@ export const LOCAL_PLACEHOLDER: PluginMarketplace = {
   min_clio_version: '',
   format: '',
   trusted: true,
+  agents_pending_trust: false,
   trust_reason: 'local',
   default: false,
   parent: '',
@@ -117,8 +118,10 @@ export type ExtensionEntry =
   | (EntryBase & {
       kind: 'marketplace';
       marketplace: PluginMarketplace;
-      /** Installed plugins whose update waits for the trust step. */
+      /** Installed plugins or marketplace agents whose update waits for the trust step. */
       pendingUpdates: number;
+      /** Detailed pending-trust breakdown (plugins and/or agents). */
+      pendingTrust: MarketplacePendingTrust;
     })
   | (EntryBase & {
       kind: 'mcp';
@@ -280,24 +283,84 @@ export function marketplaceTitle(marketplace: Pick<PluginMarketplace, 'name'>): 
   return marketplace.name === LOCAL_MARKETPLACE ? t`Private local marketplace` : marketplace.name;
 }
 
+const GIT_ADDRESS =
+  /^(?:[A-Za-z][A-Za-z0-9+.-]*:\/\/|[\w.-]+@[\w.-]+:|[\w-]+(?:\.[\w-]+)+:)/u;
+const GITHUB_SHORTHAND = /^github:[^\s]+$/u;
+const OWNER_REPO_SHORTHAND = /^[^./~:\\\s]+\/[^/\\\s]+$/u;
+
+/**
+ * Whether a marketplace source is a Git repository address rather than a
+ * local folder on the service's host (mirrors clio-agent's `is_local`).
+ */
+export function isGitMarketplaceSource(source: string): boolean {
+  const text = source.trim();
+  if (!text) return false;
+  if (/^file:\/\//iu.test(text)) return false;
+  if (GITHUB_SHORTHAND.test(text)) return true;
+  if (GIT_ADDRESS.test(text)) return true;
+  return OWNER_REPO_SHORTHAND.test(text);
+}
+
+/** Whether a marketplace tracks a Git repository (and therefore has branches to follow). */
+export function isGitMarketplace(
+  marketplace: Pick<PluginMarketplace, 'name' | 'source'>,
+  updateStatus?: Pick<MarketplaceUpdateStatus, 'status'>,
+): boolean {
+  if (marketplace.name === LOCAL_MARKETPLACE) return false;
+  if (updateStatus?.status === 'local') return false;
+  return isGitMarketplaceSource(marketplace.source);
+}
+
+export interface MarketplacePendingTrust {
+  /** Installed plugins from this marketplace whose update waits for trust. */
+  plugins: number;
+  /** Whether changed marketplace `agents/*.py` blueprints wait for trust. */
+  agents: boolean;
+  /** Whether any update (plugin or agent) waits for explicit trust. */
+  any: boolean;
+}
+
+export function marketplacePendingTrust(
+  marketplace: Pick<PluginMarketplace, 'name' | 'agents_pending_trust'>,
+  plugins: readonly Pick<PluginEntry, 'marketplace' | 'pending_trust'>[],
+): MarketplacePendingTrust {
+  const pendingPlugins = plugins.filter(
+    (plugin) => plugin.pending_trust && plugin.marketplace === marketplace.name,
+  ).length;
+  const agents = Boolean(marketplace.agents_pending_trust);
+  return {
+    plugins: pendingPlugins,
+    agents,
+    any: pendingPlugins > 0 || agents,
+  };
+}
+
+export function marketplacePendingTrustLabel(pending: MarketplacePendingTrust): string {
+  if (pending.agents && pending.plugins === 0) {
+    return t`Agent update waits for trust`;
+  }
+  const pendingUpdates = pending.plugins + (pending.agents ? 1 : 0);
+  return plural(pendingUpdates, {
+    one: '# update waits for trust',
+    other: '# updates wait for trust',
+  });
+}
+
 export function marketplaceRow(
   marketplace: PluginMarketplace,
   plugins: readonly PluginEntry[],
   updateStatus?: MarketplaceUpdateStatus,
 ): ExtensionEntry {
-  const pendingUpdates = plugins.filter(
-    (plugin) => plugin.pending_trust && plugin.marketplace === marketplace.name,
-  ).length;
+  const pendingTrust = marketplacePendingTrust(marketplace, plugins);
+  const pendingUpdates = pendingTrust.plugins + (pendingTrust.agents ? 1 : 0);
+  const gitSource = isGitMarketplace(marketplace, updateStatus);
   const errors = problems(marketplace.diagnostics);
   const status: ExtensionStatus = !marketplace.trusted
     ? { tone: 'warning', label: t`Not trusted` }
-    : pendingUpdates
+    : pendingTrust.any
       ? {
           tone: 'warning',
-          label: plural(pendingUpdates, {
-            one: '# update waits for trust',
-            other: '# updates wait for trust',
-          }),
+          label: marketplacePendingTrustLabel(pendingTrust),
         }
       : errors
         ? { tone: 'error', label: plural(errors, { one: '# problem', other: '# problems' }) }
@@ -316,7 +379,7 @@ export function marketplaceRow(
         ? { text: t`Shipped` }
         : { text: shortSource(marketplace.source), mono: true },
     );
-    if (!marketplace.pinned && marketplace.ref) {
+    if (gitSource && !marketplace.pinned && marketplace.ref) {
       meta.push({ text: marketplace.ref, mono: true });
     }
   }
@@ -329,6 +392,7 @@ export function marketplaceRow(
     title: marketplaceTitle(marketplace),
     marketplace,
     pendingUpdates,
+    pendingTrust,
     meta,
     status,
   };
