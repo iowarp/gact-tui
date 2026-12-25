@@ -261,11 +261,19 @@ export function permissionOperationTitle(
   return permissionOperationLabel(toolName, fields) ?? TOOL_OPERATIONS[toolName]?.action;
 }
 
+const SAFE_ARGV_TOKEN = /^[A-Za-z0-9_./:@%+=-]+$/u;
+
+function formatArgvToken(arg: string): string {
+  if (arg.length === 0) return "''";
+  if (SAFE_ARGV_TOKEN.test(arg)) return arg;
+  return `'${arg.replaceAll("'", "'\\''")}'`;
+}
+
 function commandText(value: unknown): string {
   if (typeof value === 'string') return value.trim() ? value : '';
   if (Array.isArray(value)) {
-    const parts = value.filter((item): item is string => typeof item === 'string' && item.length > 0);
-    return parts.length ? parts.join(' ') : '';
+    const parts = value.filter((item): item is string => typeof item === 'string');
+    return parts.length ? parts.map(formatArgvToken).join(' ') : '';
   }
   return '';
 }
