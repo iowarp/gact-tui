@@ -1,5 +1,5 @@
 import { createElement, useEffect, useRef, useState } from 'react';
-import type { TransportFrame } from '@clio/core/v3';
+import { flowRunActive, type AgentTaskRecord, type FlowRun, type TransportFrame } from '@clio/core/v3';
 import { useQueryClient, type Query, type QueryClient, type QueryKey } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ToastDetailsDescription } from '@/components/ui/sonner';
@@ -26,6 +26,7 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
 import { listenForDesktopResume } from '@/tauri/desktop-lifecycle';
 import { notifyA2uiViewersReconnected } from '@/components/clio/a2ui-viewer-reporter';
+import { settledTaskStatus } from '@/components/clio/flow-run-presentation';
 import { resetConditionalInteractions } from '@/lib/conditional-poll';
 import { externalAgentQueryKeys } from '@/lib/external-agents';
 import { pluginsUpdatedByFrame, rereadPluginTabs } from '@/lib/a2ui/plugin-tab-store';
@@ -253,9 +254,15 @@ export function useSessionLiveStream({
         }),
         queryClient.invalidateQueries({
           queryKey: queryKeys.key('task-flow', settings.endpoint, sessionId),
+          predicate: (query) => refreshedByStream(query, queryClient),
         }),
         queryClient.invalidateQueries({
           queryKey: queryKeys.key('flow-questions', settings.endpoint, sessionId),
+          predicate: (query) => refreshedByStream(query, queryClient),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.key('flow-task-record', settings.endpoint, sessionId),
+          predicate: (query) => refreshedByStream(query, queryClient),
         }),
         // A queued message drained while the stream was down leaves no event to replay.
         queryClient.invalidateQueries({
@@ -451,9 +458,15 @@ export function useSessionLiveStream({
           }),
           queryClient.invalidateQueries({
             queryKey: queryKeys.key('task-flow', settings.endpoint, sessionId),
+            predicate: (query) => refreshedByStream(query, queryClient),
           }),
           queryClient.invalidateQueries({
             queryKey: queryKeys.key('flow-questions', settings.endpoint, sessionId),
+            predicate: (query) => refreshedByStream(query, queryClient),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.key('flow-task-record', settings.endpoint, sessionId),
+            predicate: (query) => refreshedByStream(query, queryClient),
           }),
           queryClient.invalidateQueries({
             queryKey: ['artifact-mesh', settings.endpoint],
@@ -631,7 +644,7 @@ export function queryInvalidationKeysForEvent({
       queryKeys.sessionObservabilityDetail(endpoint, sessionId, 'processes'),
       queryKeys.allSessionReads(endpoint),
       queryKeys.key('task-flow', endpoint, sessionId),
-      queryKeys.key('flow-task-record', endpoint),
+      queryKeys.key('flow-task-record', endpoint, sessionId),
     );
   }
   if (eventName === 'semantic.event') {
@@ -688,14 +701,14 @@ export function queryInvalidationKeysForEvent({
       queryKeys.sessionContext(endpoint, sessionId),
       queryKeys.key('task-flow', endpoint, sessionId),
       queryKeys.key('flow-questions', endpoint, sessionId),
-      queryKeys.key('flow-task-record', endpoint),
+      queryKeys.key('flow-task-record', endpoint, sessionId),
     );
   }
   if (eventName === 'turn.completed') {
     keys.push(
       queryKeys.key('task-flow', endpoint, sessionId),
       queryKeys.key('flow-questions', endpoint, sessionId),
-      queryKeys.key('flow-task-record', endpoint),
+      queryKeys.key('flow-task-record', endpoint, sessionId),
     );
   }
   // The Files view no longer has a live-event trigger (owner decision: the
@@ -750,8 +763,11 @@ export function queryInvalidationKeysForEvent({
  */
 const THROTTLED_INVALIDATION_MS: Readonly<Record<string, number>> = {
   'execution-provenance': LIVE_PROVENANCE_REFRESH_MS,
+  'flow-questions': LIVE_SESSION_LIST_REFRESH_MS,
+  'flow-task-record': LIVE_SESSION_LIST_REFRESH_MS,
   sessions: LIVE_SESSION_LIST_REFRESH_MS,
   'session-work': LIVE_SESSION_LIST_REFRESH_MS,
+  'task-flow': LIVE_SESSION_LIST_REFRESH_MS,
   transcript: LIVE_PROVENANCE_REFRESH_MS,
 };
 
@@ -761,8 +777,35 @@ const THROTTLED_INVALIDATION_MS: Readonly<Record<string, number>> = {
  */
 export const OUTSIDE_LIVE_STREAM = { liveStreamInvalidation: false } as const;
 
-function refreshedByStream(query: Query): boolean {
-  return query.meta?.liveStreamInvalidation !== false;
+function refreshedByStream(
+  query: Query,
+  queryClient: Pick<QueryClient, 'getQueriesData'>,
+): boolean {
+  if (query.meta?.liveStreamInvalidation === false) return false;
+  const namespace = query.queryKey[0];
+  if (namespace === 'task-flow') {
+    const data = query.state.data as FlowRun | null | undefined;
+    // Settled flow checkpoints are terminal; later process or turn events in the
+    // same session must not refetch historical flow cards.
+    if (data && !flowRunActive(data)) return false;
+  }
+  if (namespace === 'flow-task-record') {
+    const data = query.state.data as Pick<AgentTaskRecord, 'status' | 'live_state'> | undefined;
+    if (data && settledTaskStatus(data)) return false;
+  }
+  if (namespace === 'flow-questions') {
+    const endpoint = query.queryKey[1];
+    const sessionId = query.queryKey[2];
+    if (typeof endpoint === 'string' && typeof sessionId === 'string') {
+      const flows = queryClient.getQueriesData<FlowRun | null>({
+        queryKey: queryKeys.key('task-flow', endpoint, sessionId),
+      });
+      if (flows.length > 0 && flows.every(([, run]) => run != null && !flowRunActive(run))) {
+        return false;
+      }
+    }
+  }
+  return true;
 }
 
 class QueryInvalidationBatcher {
@@ -776,7 +819,10 @@ class QueryInvalidationBatcher {
   private stopped = false;
 
   constructor(
-    private readonly queryClient: Pick<QueryClient, 'invalidateQueries' | 'isFetching'>,
+    private readonly queryClient: Pick<
+      QueryClient,
+      'invalidateQueries' | 'isFetching' | 'getQueriesData'
+    >,
   ) {}
 
   push(...keys: QueryKey[]): void {
@@ -813,7 +859,8 @@ class QueryInvalidationBatcher {
   flushThrottled(): void {
     for (const [id, entry] of this.throttled) {
       window.clearTimeout(entry.timer);
-      if (entry.due) this.refreshAfterInFlight(entry.key);
+      const wasLeading = this.leading.delete(id);
+      if (entry.due || wasLeading) this.refreshAfterInFlight(entry.key);
       this.lastRefresh.set(id, Date.now());
     }
     this.throttled.clear();
@@ -855,12 +902,10 @@ class QueryInvalidationBatcher {
 
   private refreshAfterInFlight(queryKey: QueryKey): void {
     const id = JSON.stringify(queryKey);
-    const inFlight = this.queryClient.isFetching({ queryKey, predicate: refreshedByStream }) > 0;
+    const predicate = (query: Query) => refreshedByStream(query, this.queryClient);
+    const inFlight = this.queryClient.isFetching({ queryKey, predicate }) > 0;
     const refresh = () =>
-      this.queryClient.invalidateQueries(
-        { queryKey, predicate: refreshedByStream },
-        { cancelRefetch: false },
-      );
+      this.queryClient.invalidateQueries({ queryKey, predicate }, { cancelRefetch: false });
     // One trailing read per key covers every event that arrived during the read in flight.
     const trailing = inFlight && !this.rereads.has(id);
     if (trailing) this.rereads.add(id);
@@ -876,12 +921,10 @@ class QueryInvalidationBatcher {
 
   private invalidate(keys: readonly QueryKey[], cancelRefetch: boolean): void {
     if (keys.length === 0) return;
+    const predicate = (query: Query) => refreshedByStream(query, this.queryClient);
     void Promise.allSettled(
       keys.map((queryKey) =>
-        this.queryClient.invalidateQueries(
-          { queryKey, predicate: refreshedByStream },
-          { cancelRefetch },
-        ),
+        this.queryClient.invalidateQueries({ queryKey, predicate }, { cancelRefetch }),
       ),
     );
   }

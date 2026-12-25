@@ -61,12 +61,12 @@ export function useMessageAssignment(sessionId: string, messageId: string, enabl
  * A flow refused before it wrote one (a limit hit on its first call) is then shown
  * from the task's own terminal state. Re-read until the task settles.
  */
-export function useFlowTaskRecord(handle: string, enabled: boolean) {
+export function useFlowTaskRecord(sessionId: string, handle: string, enabled: boolean) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
   return useQuery({
-    queryKey: queryKeys.key('flow-task-record', settings.endpoint, handle),
-    enabled: Boolean(handle) && enabled,
+    queryKey: queryKeys.key('flow-task-record', settings.endpoint, sessionId, handle),
+    enabled: Boolean(sessionId && handle) && enabled,
     queryFn: ({ signal }) => repository.agentTask(handle, signal),
     refetchInterval: (query) =>
       query.state.data && !settledTaskStatus(query.state.data) ? FLOW_RUN_POLL_MS : false,

@@ -100,7 +100,7 @@ function FlowRunCardBody({
   const data = run.data;
   const activeRun = Boolean(data && flowRunActive(data));
   const questions = useFlowQuestions(sessionId, data, near || fullScreen || activeRun);
-  const task = useFlowTaskRecord(flow.handle, near && data === null);
+  const task = useFlowTaskRecord(sessionId, flow.handle, near && data === null);
   const ended = data === null && task.data ? settledTaskStatus(task.data) : undefined;
   const awaitingCheckpoint = data === null && Boolean(task.data) && !ended;
   const refetchRun = run.refetch;

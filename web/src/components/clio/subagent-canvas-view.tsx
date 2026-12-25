@@ -165,6 +165,7 @@ export function ClioSubagentCanvasView({
   const childSession = childSessionId ? entities.sessions[childSessionId] : undefined;
   const childRunning = childSession?.state === 'running' || Boolean(activeTurnId);
   const taskQuery = useFlowTaskRecord(
+    activeSessionId || storeSubagent.session_id,
     storeSubagent.id,
     Boolean(storeSubagent.id) && !SETTLED_RUN_STATES.has(storeSubagent.state),
   );

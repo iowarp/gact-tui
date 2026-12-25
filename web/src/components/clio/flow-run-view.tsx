@@ -120,7 +120,7 @@ export function FlowRunView({
   const presentation = useFlowPresentation(run.data, agentRef, args, sessionId);
   const [fullScreen, setFullScreen] = useState(false);
   const questions = useFlowQuestions(sessionId, run.data);
-  const task = useFlowTaskRecord(handle, run.data === null);
+  const task = useFlowTaskRecord(sessionId, handle, run.data === null);
   const ended = run.data === null && task.data ? settledTaskStatus(task.data) : undefined;
 
   const framed = (body: ReactNode, what?: ReactNode, actions?: ReactNode) =>
