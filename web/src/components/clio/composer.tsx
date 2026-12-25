@@ -330,6 +330,7 @@ export function ClioComposer({
   const submitOrVoiceBlocked = submitBlocked || voiceListening;
   const hasDraftContent = Boolean(input.trim() || selectedReferences.length || annotations.length);
   const hasSendableContent = hasDraftContent || hasAttachedFiles;
+  const modelLoading = !awaitingService && modelCatalogStatus === 'loading' && !selectedOption;
   const modelSettling =
     !input.trim().startsWith('/') && modelCatalogStatus === 'loading' && !selectedOption;
   const holdableWait = awaitingService || catalogBlocking || modelSettling;
@@ -889,6 +890,7 @@ export function ClioComposer({
               spotterModel={spotter.value}
               onSpotterModelChange={setSpotterModel}
               modelCatalogStatus={modelCatalogStatus}
+              modelLoading={modelLoading}
               modelOptions={modelOptions}
               onRetryModelCatalog={onRetryModelCatalog ? retryModelCatalog : undefined}
               selectedModel={selectedOption}
@@ -918,8 +920,9 @@ export function ClioComposer({
             />
             {!voice.isListeningHere || pendingSend ? (
               <ComposerToolbarStatus
-                connecting={connecting || ((streamOpening || modelSettling) && pendingSend)}
+                connecting={connecting || (streamOpening && pendingSend)}
                 held={pendingSend}
+                loadingModels={modelSettling && pendingSend}
                 offline={offline}
                 onCancelPending={pendingSend ? cancelPendingSend : undefined}
                 sending={sendingSlow && !uploadProgress}

@@ -19653,6 +19653,7 @@ msgid "Error detail"
 msgstr "Λεπτομέρεια σφάλματος"
 
 #: src/components/clio/job-card.tsx
+#: src/components/clio/run-record.tsx
 msgid "Error details"
 msgstr "Λεπτομέρειες σφάλματος"
 
@@ -26104,6 +26105,7 @@ msgstr "Φόρτωση αυτοματισμών…"
 msgid "Loading available models"
 msgstr "Φόρτωση διαθέσιμων μοντέλων"
 
+#: src/components/clio/composer-model-label.tsx
 #: src/components/clio/model-picker.tsx
 msgid "Loading available models…"
 msgstr "Φόρτωση διαθέσιμων μοντέλων…"
@@ -26358,6 +26360,7 @@ msgstr "Φόρτωση εγγραφών παράδοσης στο μοντέλο
 msgid "Loading models"
 msgstr "Φόρτωση μοντέλων"
 
+#: src/components/clio/composer-model-label.tsx
 #: src/components/clio/provider-action-flows.ts
 #: src/components/clio/provider-actions.ts
 #: src/components/clio/settings-models.tsx
@@ -26734,6 +26737,7 @@ msgstr "Φόρτωση χώρων εργασίας…"
 msgid "Loading..."
 msgstr "Φόρτωση..."
 
+#: src/components/clio/composer-toolbar-status.tsx
 #: src/components/clio/github-revision-picker.tsx
 #: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/model-download-search.tsx
@@ -38974,7 +38978,7 @@ msgstr "Αναφέρθηκε από τον διακομιστή"
 msgid "Reported issue"
 msgstr "Αναφερθέν πρόβλημα"
 
-#. placeholder {0}: row.statusDetail
+#. placeholder {0}: String(reportedIssue)
 #: src/components/clio/run-record.tsx
 msgid "Reported issue: {0}"
 msgstr "Αναφερθέν πρόβλημα: {0}"
@@ -42779,6 +42783,10 @@ msgstr "Θα σταλεί μόλις επιλέξετε μοντέλο"
 #: src/components/clio/composer-toolbar-status.tsx
 msgid "Sends when connected"
 msgstr "Αποστέλλεται μόλις συνδεθεί"
+
+#: src/components/clio/composer-toolbar-status.tsx
+msgid "Sends when models load"
+msgstr "Αποστέλλεται μόλις φορτωθούν τα μοντέλα"
 
 #: src/components/clio/composer-toolbar-status.tsx
 msgid "Sends when reconnected"

@@ -1,4 +1,4 @@
-import { CircleAlertIcon, TriangleAlertIcon } from 'lucide-react';
+import { CircleAlertIcon, LoaderCircleIcon, TriangleAlertIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { ModelSelectorLogo } from '@/components/ai-elements/model-selector';
 import { Button } from '@/components/ui/button';
@@ -21,6 +21,7 @@ import { t } from '@lingui/core/macro';
 export function ComposerModelButton({
   option,
   placeholder = t`Choose a model`,
+  loading = false,
   problem,
   appearance = 'pill',
   shortcut,
@@ -31,6 +32,8 @@ export function ComposerModelButton({
 }: ComponentProps<typeof Button> & {
   option?: ClioModelOption;
   placeholder?: string;
+  /** The service is connected and the model catalog is still loading with no resolved model. */
+  loading?: boolean;
   /** Why no model is shown, as a short word and its sentence for the tooltip. */
   problem?: { label: string; detail: string };
   appearance?: 'pill' | 'text';
@@ -43,9 +46,11 @@ export function ComposerModelButton({
   const presentation = useShortcutPresentation(shortcut);
   const route = option && !isVendorApi(option.providerId, option.id);
   const needsSignIn = Boolean(option && !option.available);
+  const isLoading = Boolean(loading && !option && !problem);
   const baseName = option
     ? `${option.providerName} / ${option.label}${option.label === option.id ? '' : ` (${option.id})`}`
-    : (problem?.detail ?? t`Choose the model this conversation uses`);
+    : (problem?.detail ??
+      (isLoading ? t`Loading available models…` : t`Choose the model this conversation uses`));
   const fullName =
     option && needsSignIn
       ? `${baseName} — ${option.availabilityDetail || t`Sign in required`}`
@@ -56,7 +61,8 @@ export function ComposerModelButton({
         <TooltipTrigger asChild>
           <Button
             {...props}
-            aria-description={option || problem ? fullName : undefined}
+            aria-busy={isLoading || undefined}
+            aria-description={option || problem || isLoading ? fullName : undefined}
             aria-keyshortcuts={presentation?.aria}
             className={cn(
               shortcut && 'relative',
@@ -67,6 +73,7 @@ export function ComposerModelButton({
               // this button stops at that minimum.
               text &&
                 'h-[26px] shrink-[1000000] gap-1.5 rounded-[6px] px-1.5 text-meta font-normal text-muted-foreground hover:bg-hover hover:text-foreground aria-expanded:bg-hover @max-[300px]/composer:min-w-0',
+              text && !option && 'min-w-0',
               className,
             )}
           >
@@ -141,6 +148,14 @@ export function ComposerModelButton({
                   className="size-3.5 shrink-0 text-destructive"
                 />
                 <span className="truncate">{problem.label}</span>
+              </>
+            ) : isLoading ? (
+              <>
+                <LoaderCircleIcon
+                  aria-hidden="true"
+                  className="size-3.5 shrink-0 motion-safe:animate-spin"
+                />
+                <span className="truncate">{t`Loading models…`}</span>
               </>
             ) : (
               <span className="truncate">{placeholder}</span>

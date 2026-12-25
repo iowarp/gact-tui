@@ -19652,6 +19652,7 @@ msgid "Error detail"
 msgstr "Error detail"
 
 #: src/components/clio/job-card.tsx
+#: src/components/clio/run-record.tsx
 msgid "Error details"
 msgstr "Error details"
 
@@ -26103,6 +26104,7 @@ msgstr "Loading automations…"
 msgid "Loading available models"
 msgstr "Loading available models"
 
+#: src/components/clio/composer-model-label.tsx
 #: src/components/clio/model-picker.tsx
 msgid "Loading available models…"
 msgstr "Loading available models…"
@@ -26357,6 +26359,7 @@ msgstr "Loading model delivery records"
 msgid "Loading models"
 msgstr "Loading models"
 
+#: src/components/clio/composer-model-label.tsx
 #: src/components/clio/provider-action-flows.ts
 #: src/components/clio/provider-actions.ts
 #: src/components/clio/settings-models.tsx
@@ -26733,6 +26736,7 @@ msgstr "Loading workspaces…"
 msgid "Loading..."
 msgstr "Loading..."
 
+#: src/components/clio/composer-toolbar-status.tsx
 #: src/components/clio/github-revision-picker.tsx
 #: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/model-download-search.tsx
@@ -38973,7 +38977,7 @@ msgstr "Reported by the server"
 msgid "Reported issue"
 msgstr "Reported issue"
 
-#. placeholder {0}: row.statusDetail
+#. placeholder {0}: String(reportedIssue)
 #: src/components/clio/run-record.tsx
 msgid "Reported issue: {0}"
 msgstr "Reported issue: {0}"
@@ -42778,6 +42782,10 @@ msgstr "Sends once you choose a model"
 #: src/components/clio/composer-toolbar-status.tsx
 msgid "Sends when connected"
 msgstr "Sends when connected"
+
+#: src/components/clio/composer-toolbar-status.tsx
+msgid "Sends when models load"
+msgstr "Sends when models load"
 
 #: src/components/clio/composer-toolbar-status.tsx
 msgid "Sends when reconnected"

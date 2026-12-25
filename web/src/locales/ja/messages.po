@@ -19653,6 +19653,7 @@ msgid "Error detail"
 msgstr "エラーの詳細"
 
 #: src/components/clio/job-card.tsx
+#: src/components/clio/run-record.tsx
 msgid "Error details"
 msgstr "エラーの詳細"
 
@@ -26104,6 +26105,7 @@ msgstr "オートメーションを読み込み中…"
 msgid "Loading available models"
 msgstr "利用可能なモデルを読み込み中"
 
+#: src/components/clio/composer-model-label.tsx
 #: src/components/clio/model-picker.tsx
 msgid "Loading available models…"
 msgstr "利用可能なモデルを読み込み中…"
@@ -26358,6 +26360,7 @@ msgstr "モデルへの配信記録を読み込み中"
 msgid "Loading models"
 msgstr "モデルを読み込み中"
 
+#: src/components/clio/composer-model-label.tsx
 #: src/components/clio/provider-action-flows.ts
 #: src/components/clio/provider-actions.ts
 #: src/components/clio/settings-models.tsx
@@ -26734,6 +26737,7 @@ msgstr "ワークスペースを読み込み中…"
 msgid "Loading..."
 msgstr "読み込み中..."
 
+#: src/components/clio/composer-toolbar-status.tsx
 #: src/components/clio/github-revision-picker.tsx
 #: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/model-download-search.tsx
@@ -38974,7 +38978,7 @@ msgstr "サーバーからの報告"
 msgid "Reported issue"
 msgstr "報告された問題"
 
-#. placeholder {0}: row.statusDetail
+#. placeholder {0}: String(reportedIssue)
 #: src/components/clio/run-record.tsx
 msgid "Reported issue: {0}"
 msgstr "報告された問題: {0}"
@@ -42779,6 +42783,10 @@ msgstr "モデルを選ぶと送信します"
 #: src/components/clio/composer-toolbar-status.tsx
 msgid "Sends when connected"
 msgstr "接続時に送信"
+
+#: src/components/clio/composer-toolbar-status.tsx
+msgid "Sends when models load"
+msgstr "モデルの読み込み後に送信"
 
 #: src/components/clio/composer-toolbar-status.tsx
 msgid "Sends when reconnected"

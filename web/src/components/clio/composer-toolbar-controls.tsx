@@ -30,6 +30,7 @@ export interface ComposerToolbarControlsProps {
   spotterModel: string;
   onSpotterModelChange: (ref: string) => void;
   modelCatalogStatus: 'error' | 'loading' | 'ready';
+  modelLoading: boolean;
   modelOptions: readonly ClioModelOption[];
   onRetryModelCatalog?: (providerId?: string) => void;
   selectedModel?: ClioModelOption;
@@ -70,6 +71,7 @@ export const ComposerToolbarControls = memo(function ComposerToolbarControls({
   spotterModel,
   onSpotterModelChange,
   modelCatalogStatus,
+  modelLoading,
   modelOptions,
   onRetryModelCatalog,
   selectedModel,
@@ -141,6 +143,7 @@ export const ComposerToolbarControls = memo(function ComposerToolbarControls({
         modelControl={
           <ComposerModelControl
             catalogStatus={modelCatalogStatus}
+            loading={modelLoading}
             onChange={onModelChange}
             onReselect={onModelReselect}
             onRetryCatalog={onRetryModelCatalog}

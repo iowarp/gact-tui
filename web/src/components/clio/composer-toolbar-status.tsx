@@ -18,6 +18,7 @@ function CancelPendingButton({ onClick }: { onClick: () => void }) {
 export function ComposerToolbarStatus({
   connecting,
   held,
+  loadingModels = false,
   offline = false,
   onCancelPending,
   preparing,
@@ -26,6 +27,8 @@ export function ComposerToolbarStatus({
 }: {
   connecting: boolean;
   held: boolean;
+  /** The service is connected, a send is held, and model metadata is still loading. */
+  loadingModels?: boolean;
   offline?: boolean;
   /** Cancels a held or arrival-queued send without clearing the draft. */
   onCancelPending?: () => void;
@@ -60,6 +63,9 @@ export function ComposerToolbarStatus({
     );
   }
   const preparingViews = !connecting && !sending && preparing;
+  const loadingModelList = !connecting && !sending && !preparing && loadingModels;
+  const waitingModelView =
+    !connecting && !sending && !preparing && !loadingModels && waitingForModel;
   const text = connecting
     ? held
       ? t`Sends when connected`
@@ -68,21 +74,24 @@ export function ComposerToolbarStatus({
       ? t`Sending…`
       : preparing
         ? t`Preparing views…`
-        : waitingForModel
-          ? t`Sends once you choose a model`
-          : undefined;
+        : loadingModels
+          ? t`Sends when models load`
+          : waitingForModel
+            ? t`Sends once you choose a model`
+            : undefined;
   if (!text) return null;
   // A narrow composer keeps room for the model chip: the longer waits read shorter
   // there, with the full wording in the title and for screen readers.
-  const waitingModelView = !connecting && !sending && !preparing && waitingForModel;
   const short =
     held && connecting
       ? t`Connecting…`
       : preparingViews
         ? t`Preparing…`
-        : waitingModelView
-          ? t`Waiting`
-          : undefined;
+        : loadingModelList
+          ? t`Loading…`
+          : waitingModelView
+            ? t`Waiting`
+            : undefined;
   return (
     <span className="flex shrink-0 items-center gap-1 px-1 text-meta whitespace-nowrap text-muted-foreground">
       <span role="status" data-hint={short ? text : undefined}>

@@ -10,6 +10,7 @@ import { ph, t } from '@lingui/core/macro';
 /** The composer's model chip and the picker it opens (`Ctrl '`). */
 export function ComposerModelControl({
   catalogStatus,
+  loading = false,
   onChange,
   onReselect,
   onRetryCatalog,
@@ -19,6 +20,7 @@ export function ComposerModelControl({
   selected,
 }: {
   catalogStatus: 'error' | 'loading' | 'ready';
+  loading?: boolean;
   onChange: (option: ClioModelOption) => void;
   onReselect?: (option: ClioModelOption) => void;
   onRetryCatalog?: (providerId?: string) => void;
@@ -50,6 +52,7 @@ export function ComposerModelControl({
             className="max-w-56 @min-[48rem]/composer:max-w-72"
             data-tour="model-picker"
             hideSignInBadge={needsSignIn}
+            loading={loading}
             option={selected}
             problem={problem}
             shortcut="model-picker"
