@@ -924,23 +924,46 @@ impl ModelManager {
                 continue;
             }
             let emit_clone = Arc::clone(&emit);
-            self.start_download(id, move |state| emit_clone(state));
+            let _ = self.start_download(id, move |state| emit_clone(state));
         }
     }
 
     /// Start an asynchronous download for `id`. Idempotent if already running.
-    pub fn start_download<F>(self: &Arc<Self>, id: VoiceModelId, emit: F)
+    pub fn start_download<F>(self: &Arc<Self>, id: VoiceModelId, emit: F) -> Result<(), String>
     where
         F: Fn(VoiceModelState) + Send + Sync + 'static,
+    {
+        self.start_download_with_spawner(id, emit, |thread_name, work| {
+            std::thread::Builder::new()
+                .name(thread_name)
+                .spawn(work)
+                .map(|_| ())
+        })
+    }
+
+    /// Internal seam allowing contract tests to simulate thread-spawn failure
+    /// and concurrent cancellation/replacement deterministically.
+    pub(crate) fn start_download_with_spawner<F, S>(
+        self: &Arc<Self>,
+        id: VoiceModelId,
+        emit: F,
+        spawn_worker: S,
+    ) -> Result<(), String>
+    where
+        F: Fn(VoiceModelState) + Send + Sync + 'static,
+        S: FnOnce(String, Box<dyn FnOnce() + Send + 'static>) -> io::Result<()>,
     {
         let entry = self.catalog_for(id);
         let cancel = Arc::new(AtomicBool::new(false));
         let delete_part_on_cancel = Arc::new(AtomicBool::new(false));
         let run_id = self.next_run_id.fetch_add(1, Ordering::Relaxed);
-        {
-            let Ok(mut map) = self.active.lock() else {
-                return;
-            };
+        let emit = Arc::new(emit);
+
+        let initial = {
+            let mut map = self
+                .active
+                .lock()
+                .map_err(|_| "Voice model manager state poisoned".to_string())?;
             if let Some(existing) = map.get(&id) {
                 if matches!(
                     existing.state.phase,
@@ -948,7 +971,7 @@ impl ModelManager {
                         | VoiceModelPhase::Checking
                         | VoiceModelPhase::Unpacking
                 ) {
-                    return;
+                    return Ok(());
                 }
             }
             let initial = VoiceModelState {
@@ -972,16 +995,20 @@ impl ModelManager {
                     state: initial.clone(),
                 },
             );
-            emit(initial);
-        }
+            initial
+        };
+        emit(initial);
 
         let manager = Arc::clone(self);
-        std::thread::Builder::new()
-            .name(format!("clio-voice-download-{}", id.as_str()))
-            .spawn(move || {
+        let worker_entry = entry.clone();
+        let worker_emit = Arc::clone(&emit);
+        let thread_name = format!("clio-voice-download-{}", id.as_str());
+        let spawn_result = spawn_worker(
+            thread_name,
+            Box::new(move || {
                 let outcome = download_and_install_entry_with_cancel_policy(
                     &manager.models_dir,
-                    &entry,
+                    &worker_entry,
                     &cancel,
                     &delete_part_on_cancel,
                     None,
@@ -993,7 +1020,7 @@ impl ModelManager {
                                 }
                             }
                         }
-                        emit(state);
+                        worker_emit(state);
                     },
                 );
                 if let Ok(mut map) = manager.active.lock() {
@@ -1010,8 +1037,60 @@ impl ModelManager {
                         map.remove(&id);
                     }
                 }
-            })
-            .ok();
+            }),
+        );
+
+        match spawn_result {
+            Ok(()) => Ok(()),
+            Err(err) => {
+                let err_msg = format!("Could not start model download worker: {err}");
+                let mut post_emit: Option<VoiceModelState> = None;
+                let mut cancelled_delete_part: Option<bool> = None;
+
+                if let Ok(mut map) = self.active.lock() {
+                    if let Some(active) = map.get_mut(&id) {
+                        if active.run_id == run_id {
+                            if active.cancel.load(Ordering::Acquire) {
+                                let delete_part =
+                                    active.delete_part_on_cancel.load(Ordering::Acquire);
+                                map.remove(&id);
+                                cancelled_delete_part = Some(delete_part);
+                            } else {
+                                let existing_part_bytes =
+                                    fs::metadata(model_part_path(&self.models_dir, id))
+                                        .map(|m| m.len().min(entry.download_bytes))
+                                        .unwrap_or(0);
+                                let failed = failed_state(
+                                    &entry,
+                                    existing_part_bytes,
+                                    VoiceModelErrorCode::Unknown,
+                                    None,
+                                    err_msg.clone(),
+                                );
+                                active.state = failed.clone();
+                                post_emit = Some(failed);
+                            }
+                        }
+                    }
+                }
+
+                if let Some(delete_part) = cancelled_delete_part {
+                    if delete_part {
+                        let part = model_part_path(&self.models_dir, id);
+                        if part.exists() {
+                            let _ = fs::remove_file(&part);
+                        }
+                    }
+                    emit(disk_model_state(&self.models_dir, &entry));
+                    return Ok(());
+                }
+
+                if let Some(failed) = post_emit {
+                    emit(failed);
+                }
+                Err(err_msg)
+            }
+        }
     }
 
     /// User-initiated cancel: abort any active download and remove `<id>.part`

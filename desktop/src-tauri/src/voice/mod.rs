@@ -628,7 +628,7 @@ pub async fn voice_model_download(
         let manager = wait_for_model_manager(&storage)?;
         manager.start_download(model_id, move |progress| {
             let _ = app.emit(EVENT_VOICE_MODEL_PROGRESS, progress);
-        });
+        })?;
         Ok(())
     })
     .await

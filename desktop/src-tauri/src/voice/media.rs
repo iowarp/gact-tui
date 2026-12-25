@@ -12,7 +12,7 @@
 #[derive(Debug, Default)]
 pub struct MediaGuard {
     #[cfg(target_os = "windows")]
-    paused_app_ids: Vec<String>,
+    paused_windows_media: Option<windows_impl::PausedWindowsMedia>,
     #[cfg(target_os = "linux")]
     paused_bus_names: Vec<String>,
     #[cfg(target_os = "macos")]
@@ -27,7 +27,7 @@ impl MediaGuard {
         #[cfg(target_os = "windows")]
         {
             Self {
-                paused_app_ids: windows_impl::pause_playing_sessions(),
+                paused_windows_media: windows_impl::pause_playing_sessions(),
             }
         }
         #[cfg(target_os = "linux")]
@@ -52,9 +52,8 @@ impl MediaGuard {
     pub fn restore(&mut self) {
         #[cfg(target_os = "windows")]
         {
-            let ids = std::mem::take(&mut self.paused_app_ids);
-            if !ids.is_empty() {
-                windows_impl::resume_sessions(&ids);
+            if let Some(paused) = self.paused_windows_media.take() {
+                windows_impl::resume_sessions(paused);
             }
         }
         #[cfg(target_os = "linux")]
@@ -79,84 +78,266 @@ impl Drop for MediaGuard {
     }
 }
 
+#[cfg_attr(not(any(target_os = "windows", test)), allow(dead_code))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum PlaybackState {
+    Closed,
+    Opened,
+    Changing,
+    Stopped,
+    Playing,
+    Paused,
+    Other,
+}
+
+#[cfg_attr(not(any(target_os = "windows", test)), allow(dead_code))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct PlaybackSnapshot {
+    pub status: PlaybackState,
+    pub is_pause_enabled: bool,
+    pub is_play_enabled: bool,
+}
+
+#[cfg_attr(not(any(target_os = "windows", test)), allow(dead_code))]
+pub(crate) fn should_pause_session(snapshot: Option<PlaybackSnapshot>) -> bool {
+    matches!(
+        snapshot,
+        Some(PlaybackSnapshot {
+            status: PlaybackState::Playing,
+            is_pause_enabled: true,
+            ..
+        })
+    )
+}
+
+#[cfg_attr(not(any(target_os = "windows", test)), allow(dead_code))]
+pub(crate) fn should_resume_session(
+    present_in_live_sessions: bool,
+    snapshot: Option<PlaybackSnapshot>,
+) -> bool {
+    present_in_live_sessions
+        && matches!(
+            snapshot,
+            Some(PlaybackSnapshot {
+                status: PlaybackState::Paused,
+                is_play_enabled: true,
+                ..
+            })
+        )
+}
+
+/// Select only the exact live sessions that match a session CLIO paused by
+/// identity and are still eligible to resume (`Paused` with play enabled).
+/// Unrelated sessions from the same app, removed sessions, replacement
+/// sessions, already-playing sessions, and ineligible sessions are skipped.
+#[cfg_attr(not(any(target_os = "windows", test)), allow(dead_code))]
+pub(crate) fn select_resumable_live_indices<T, FMatch, FInspect>(
+    tracked: &[T],
+    live: &[T],
+    same_identity: FMatch,
+    inspect: FInspect,
+) -> Vec<usize>
+where
+    FMatch: Fn(&T, &T) -> bool,
+    FInspect: Fn(&T) -> Option<PlaybackSnapshot>,
+{
+    let mut used_live = vec![false; live.len()];
+    let mut resumable = Vec::new();
+    for saved in tracked {
+        let Some((idx, matched_live)) = live
+            .iter()
+            .enumerate()
+            .find(|(idx, candidate)| !used_live[*idx] && same_identity(saved, candidate))
+        else {
+            continue;
+        };
+        used_live[idx] = true;
+        if should_resume_session(true, inspect(matched_live)) {
+            resumable.push(idx);
+        }
+    }
+    resumable
+}
+
 #[cfg(target_os = "windows")]
 mod windows_impl {
+    use super::{
+        select_resumable_live_indices, should_pause_session, PlaybackSnapshot, PlaybackState,
+    };
+    use std::sync::Once;
+    use windows::core::{AgileReference, IUnknown, Interface};
     use windows::Media::Control::{
+        GlobalSystemMediaTransportControlsSession,
         GlobalSystemMediaTransportControlsSessionManager,
         GlobalSystemMediaTransportControlsSessionPlaybackStatus,
     };
+    use windows::Win32::System::Com::CoIncrementMTAUsage;
 
-    pub fn pause_playing_sessions() -> Vec<String> {
-        let mut paused = Vec::new();
-        let Ok(op) = GlobalSystemMediaTransportControlsSessionManager::RequestAsync() else {
-            return paused;
-        };
-        let Ok(manager) = op.join() else {
-            return paused;
-        };
-        let Ok(sessions) = manager.GetSessions() else {
-            return paused;
-        };
+    /// Holds agile COM references to the exact GSMTC manager and exact
+    /// playback session objects that CLIO successfully paused.
+    ///
+    /// Both `GlobalSystemMediaTransportControlsSessionManager` and
+    /// `GlobalSystemMediaTransportControlsSession` are agile WinRT runtime
+    /// classes (`windows 0.62` marks them `Send + Sync`), and wrapping them in
+    /// `AgileReference` guarantees apartment-safe resolution across Tokio
+    /// blocking threads, cleanup threads, and Tauri's STA UI thread.
+    #[derive(Debug)]
+    pub(super) struct PausedWindowsMedia {
+        manager: AgileReference<GlobalSystemMediaTransportControlsSessionManager>,
+        sessions: Vec<AgileReference<GlobalSystemMediaTransportControlsSession>>,
+    }
+
+    fn ensure_mta_available() {
+        static MTA_INIT: Once = Once::new();
+        MTA_INIT.call_once(|| {
+            // Keep the process implicit MTA alive without altering any thread's
+            // existing STA apartment (such as Tauri's UI thread) so resolving
+            // AgileReference on fresh background threads never hits
+            // CO_E_NOTINITIALIZED.
+            let _ = unsafe { CoIncrementMTAUsage() };
+        });
+    }
+
+    /// Compare COM object identity without invoking `IUnknown::eq`'s `.unwrap()`
+    /// fallback on `QueryInterface(IID_IUnknown)`, which would panic if a dead
+    /// or disconnected proxy fails `QueryInterface`.
+    fn same_com_identity(
+        a: &GlobalSystemMediaTransportControlsSession,
+        b: &GlobalSystemMediaTransportControlsSession,
+    ) -> bool {
+        if std::ptr::eq(a.as_raw(), b.as_raw()) {
+            return true;
+        }
+        match (a.cast::<IUnknown>(), b.cast::<IUnknown>()) {
+            (Ok(ua), Ok(ub)) => std::ptr::eq(ua.as_raw(), ub.as_raw()),
+            _ => false,
+        }
+    }
+
+    fn map_playback_status(
+        status: GlobalSystemMediaTransportControlsSessionPlaybackStatus,
+    ) -> PlaybackState {
+        match status {
+            GlobalSystemMediaTransportControlsSessionPlaybackStatus::Closed => {
+                PlaybackState::Closed
+            }
+            GlobalSystemMediaTransportControlsSessionPlaybackStatus::Opened => {
+                PlaybackState::Opened
+            }
+            GlobalSystemMediaTransportControlsSessionPlaybackStatus::Changing => {
+                PlaybackState::Changing
+            }
+            GlobalSystemMediaTransportControlsSessionPlaybackStatus::Stopped => {
+                PlaybackState::Stopped
+            }
+            GlobalSystemMediaTransportControlsSessionPlaybackStatus::Playing => {
+                PlaybackState::Playing
+            }
+            GlobalSystemMediaTransportControlsSessionPlaybackStatus::Paused => {
+                PlaybackState::Paused
+            }
+            _ => PlaybackState::Other,
+        }
+    }
+
+    fn inspect_session(
+        session: &GlobalSystemMediaTransportControlsSession,
+    ) -> Option<PlaybackSnapshot> {
+        let info = session.GetPlaybackInfo().ok()?;
+        let status = map_playback_status(info.PlaybackStatus().ok()?);
+        let controls = info.Controls().ok()?;
+        let is_pause_enabled = controls.IsPauseEnabled().ok()?;
+        let is_play_enabled = controls.IsPlayEnabled().ok()?;
+        Some(PlaybackSnapshot {
+            status,
+            is_pause_enabled,
+            is_play_enabled,
+        })
+    }
+
+    pub fn pause_playing_sessions() -> Option<PausedWindowsMedia> {
+        ensure_mta_available();
+        let manager = GlobalSystemMediaTransportControlsSessionManager::RequestAsync()
+            .ok()?
+            .join()
+            .ok()?;
+        let agile_manager = AgileReference::new(&manager).ok()?;
+        let sessions = manager.GetSessions().ok()?;
         let count = sessions.Size().unwrap_or(0);
+
+        let mut paused_live: Vec<GlobalSystemMediaTransportControlsSession> = Vec::new();
+        let mut paused_agile: Vec<AgileReference<GlobalSystemMediaTransportControlsSession>> =
+            Vec::new();
+
         for idx in 0..count {
             let Ok(session) = sessions.GetAt(idx) else {
                 continue;
             };
-            let is_playing = session
-                .GetPlaybackInfo()
-                .and_then(|info| info.PlaybackStatus())
-                .map(|s| s == GlobalSystemMediaTransportControlsSessionPlaybackStatus::Playing)
-                .unwrap_or(false);
-            if !is_playing {
+            if paused_live
+                .iter()
+                .any(|existing| same_com_identity(existing, &session))
+            {
                 continue;
             }
-            let app_id = session
-                .SourceAppUserModelId()
-                .map(|s| s.to_string())
-                .unwrap_or_default();
-            if app_id.is_empty() {
+            if !should_pause_session(inspect_session(&session)) {
                 continue;
             }
+            // Capture an agile reference before pausing so we never pause a
+            // session that we cannot track back on restore.
+            let Ok(agile_session) = AgileReference::new(&session) else {
+                continue;
+            };
             if let Ok(pause_op) = session.TryPauseAsync() {
                 if pause_op.join().unwrap_or(false) {
-                    paused.push(app_id);
+                    paused_live.push(session);
+                    paused_agile.push(agile_session);
                 }
             }
         }
-        paused
+
+        if paused_agile.is_empty() {
+            None
+        } else {
+            Some(PausedWindowsMedia {
+                manager: agile_manager,
+                sessions: paused_agile,
+            })
+        }
     }
 
-    pub fn resume_sessions(app_ids: &[String]) {
-        let Ok(op) = GlobalSystemMediaTransportControlsSessionManager::RequestAsync() else {
+    pub fn resume_sessions(paused: PausedWindowsMedia) {
+        ensure_mta_available();
+        let Ok(manager) = paused.manager.resolve() else {
             return;
         };
-        let Ok(manager) = op.join() else {
+        let Ok(live_view) = manager.GetSessions() else {
             return;
         };
-        let Ok(sessions) = manager.GetSessions() else {
-            return;
-        };
-        let count = sessions.Size().unwrap_or(0);
+        let count = live_view.Size().unwrap_or(0);
+        let mut live_sessions = Vec::with_capacity(count as usize);
         for idx in 0..count {
-            let Ok(session) = sessions.GetAt(idx) else {
-                continue;
-            };
-            let Ok(app_id) = session.SourceAppUserModelId() else {
-                continue;
-            };
-            let app_id_str = app_id.to_string();
-            if !app_ids.iter().any(|target| target == &app_id_str) {
-                continue;
+            if let Ok(session) = live_view.GetAt(idx) {
+                live_sessions.push(session);
             }
-            let is_paused = session
-                .GetPlaybackInfo()
-                .and_then(|info| info.PlaybackStatus())
-                .map(|s| s == GlobalSystemMediaTransportControlsSessionPlaybackStatus::Paused)
-                .unwrap_or(false);
-            if is_paused {
-                if let Ok(play_op) = session.TryPlayAsync() {
-                    let _ = play_op.join();
-                }
+        }
+        if live_sessions.is_empty() {
+            return;
+        }
+
+        let tracked_sessions: Vec<GlobalSystemMediaTransportControlsSession> = paused
+            .sessions
+            .into_iter()
+            .filter_map(|saved| saved.resolve().ok())
+            .collect();
+
+        for idx in select_resumable_live_indices(
+            &tracked_sessions,
+            &live_sessions,
+            same_com_identity,
+            inspect_session,
+        ) {
+            if let Ok(play_op) = live_sessions[idx].TryPlayAsync() {
+                let _ = play_op.join();
             }
         }
     }
