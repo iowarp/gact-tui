@@ -6,6 +6,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -117,6 +118,8 @@ function parseInfrastructure(value: unknown): ConnectionSettings['infrastructure
 interface ConnectionContextValue {
   readOnly?: boolean;
   settings: ConnectionSettings;
+  /** Latest active connection settings, readable across unmounts of child views. */
+  getCurrentSettings: () => ConnectionSettings;
   recents: SavedConnection[];
   credentialsReady: boolean;
   managedConnectionReady: boolean;
@@ -166,10 +169,16 @@ export function PracticeConnectionProvider({
 }) {
   const [settings, setSettings] = useState<ConnectionSettings>({ endpoint, label });
   const [recents, setRecents] = useState<SavedConnection[]>([...initialRecents]);
+  const currentSettingsRef = useRef(settings);
+  useLayoutEffect(() => {
+    currentSettingsRef.current = settings;
+  }, [settings]);
+  const getCurrentSettings = useCallback(() => currentSettingsRef.current, []);
 
   const value = useMemo<ConnectionContextValue>(
     () => ({
       settings,
+      getCurrentSettings,
       readOnly: false,
       recents,
       credentialsReady: true,
@@ -179,6 +188,7 @@ export function PracticeConnectionProvider({
       managedLabel: label,
       resolveConnection: async (candidate) => candidate,
       connect: async (next) => {
+        currentSettingsRef.current = next;
         setSettings(next);
         setRecents((current) => {
           const filtered = current.filter((item) => item.endpoint !== next.endpoint);
@@ -205,7 +215,7 @@ export function PracticeConnectionProvider({
         );
       },
     }),
-    [endpoint, label, onConnect, recents, settings],
+    [endpoint, getCurrentSettings, label, onConnect, recents, settings],
   );
 
   return <ConnectionContext.Provider value={value}>{children}</ConnectionContext.Provider>;
@@ -213,13 +223,19 @@ export function PracticeConnectionProvider({
 
 /** An archive has no live connection or credential storage. */
 export function ArchiveConnectionProvider({ children }: { children: ReactNode }) {
+  const archiveSettings = useMemo<ConnectionSettings>(
+    () => ({ endpoint: 'https://archive.invalid', label: t`Offline archive` }),
+    [],
+  );
+  const getCurrentSettings = useCallback(() => archiveSettings, [archiveSettings]);
   const unavailable = async (): Promise<never> => {
     throw new Error('This archive has no live connection.');
   };
   return (
     <ConnectionContext.Provider
       value={{
-        settings: { endpoint: 'https://archive.invalid', label: t`Offline archive` },
+        settings: archiveSettings,
+        getCurrentSettings,
         readOnly: true,
         recents: [],
         credentialsReady: true,
@@ -309,6 +325,11 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
     location: recents[0]?.location,
     infrastructure: recents[0]?.infrastructure,
   }));
+  const currentSettingsRef = useRef(settings);
+  useLayoutEffect(() => {
+    currentSettingsRef.current = settings;
+  }, [settings]);
+  const getCurrentSettings = useCallback(() => currentSettingsRef.current, []);
   const [credentialsReady, setCredentialsReady] = useState(() => !inTauri());
   const [managedConnectionReady, setManagedConnectionReady] = useState(false);
   const [managedBackendStatus, setManagedBackendStatus] = useState<ManagedBackendStatus>();
@@ -616,6 +637,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
         await storeConnectionCredential(endpoint, normalized.token);
       }
       setCredentialError(undefined);
+      currentSettingsRef.current = normalized;
       setSettings(normalized);
       // The supervisor owns the managed address and its token for this launch only;
       // recording it would evict remembered remote endpoints from the saved list.
@@ -710,6 +732,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
   const value = useMemo<ConnectionContextValue>(
     () => ({
       settings,
+      getCurrentSettings,
       recents,
       credentialsReady,
       managedConnectionReady,
@@ -730,6 +753,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
       credentialError,
       credentialsReady,
       forget,
+      getCurrentSettings,
       managedConnection,
       managedConnectionReady,
       managedLabel,

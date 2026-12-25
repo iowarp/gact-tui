@@ -3,7 +3,7 @@ import { connectionScope } from '@/lib/connection-scope';
 import { externalAgentQueryKeys } from '@/lib/external-agents';
 import { queryKeys } from '@/lib/query-keys';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -11,17 +11,20 @@ import { useLiveStore } from '@/store/live-store';
 import { useRepository } from './use-repository';
 import { plural, t, ph } from '@lingui/core/macro';
 
+interface HistoryActionOrigin {
+  scope: string;
+  endpoint: string;
+  sessionId: string;
+  workspaceId: string;
+}
+
 /** Authoritative branching and destructive transcript-history mutations for the focused session. */
 export function useSessionHistoryActions(sessionId: string, workspaceId: string) {
   const repository = useRepository();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const { settings } = useConnectionSettings();
+  const { settings, getCurrentSettings } = useConnectionSettings();
   const scope = connectionScope(settings);
-  const currentConnectionRef = useRef({ scope, endpoint: settings.endpoint });
-  useLayoutEffect(() => {
-    currentConnectionRef.current = { scope, endpoint: settings.endpoint };
-  }, [scope, settings.endpoint]);
   const mountedRef = useRef(true);
   useEffect(() => {
     mountedRef.current = true;
@@ -30,6 +33,31 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
     };
   }, []);
   const removeSessionMessages = useLiveStore((state) => state.removeSessionMessages);
+
+  const captureOrigin = (): HistoryActionOrigin => ({
+    scope,
+    endpoint: settings.endpoint,
+    sessionId,
+    workspaceId,
+  });
+
+  const liveConnection = () => {
+    const live = getCurrentSettings();
+    return { scope: connectionScope(live), endpoint: live.endpoint };
+  };
+
+  const isOriginConnection = (origin?: HistoryActionOrigin) =>
+    liveConnection().scope === (origin?.scope ?? scope);
+
+  const canApplyLiveUi = (origin?: HistoryActionOrigin) =>
+    mountedRef.current && isOriginConnection(origin);
+
+  const canInvalidateEndpointCache = (origin?: HistoryActionOrigin) => {
+    const targetScope = origin?.scope ?? scope;
+    const targetEndpoint = origin?.endpoint ?? settings.endpoint;
+    const live = liveConnection();
+    return live.scope === targetScope || live.endpoint !== targetEndpoint;
+  };
 
   const refreshFocusedSession = async (
     targetEndpoint = settings.endpoint,
@@ -47,6 +75,58 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
         queryKey: queryKeys.key('sessions', targetEndpoint, 'all'),
       }),
     ]);
+  };
+
+  const applyMessageRemoval = (
+    origin: HistoryActionOrigin | undefined,
+    deletedMessageIds: readonly string[],
+    successMessage: string,
+  ) => {
+    if (!isOriginConnection(origin)) return;
+    const targetSessionId = origin?.sessionId ?? sessionId;
+    removeSessionMessages(targetSessionId, deletedMessageIds);
+    if (mountedRef.current) toast.success(successMessage);
+  };
+
+  const reportActionError = (
+    origin: HistoryActionOrigin | undefined,
+    title: string,
+    error: Error,
+  ) => {
+    if (!canApplyLiveUi(origin)) return;
+    toast.error(title, { description: error.message });
+  };
+
+  const invalidateOriginSession = async (
+    origin: HistoryActionOrigin | undefined,
+    options?: { includeSessionFamily?: boolean; includeExternalAgent?: boolean },
+  ) => {
+    const targetScope = origin?.scope ?? scope;
+    const targetEndpoint = origin?.endpoint ?? settings.endpoint;
+    const targetSessionId = origin?.sessionId ?? sessionId;
+    const targetWorkspaceId = origin?.workspaceId ?? workspaceId;
+    const invalidations: Promise<unknown>[] = [];
+    if (canInvalidateEndpointCache(origin)) {
+      invalidations.push(refreshFocusedSession(targetEndpoint, targetSessionId, targetWorkspaceId));
+      if (options?.includeSessionFamily) {
+        invalidations.push(
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.sessionFamily(targetEndpoint, targetSessionId),
+          }),
+        );
+      }
+    }
+    if (options?.includeExternalAgent) {
+      invalidations.push(
+        queryClient.invalidateQueries({
+          queryKey: externalAgentQueryKeys.settings(targetScope, targetSessionId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: externalAgentQueryKeys.diff(targetScope, targetSessionId),
+        }),
+      );
+    }
+    await Promise.all(invalidations);
   };
 
   const fork = useMutation({
@@ -89,82 +169,56 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
 
   const undo = useMutation({
     mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'undo'),
+    onMutate: captureOrigin,
     mutationFn: () => repository.undoSession(sessionId),
-    onSuccess: async (result) => {
-      removeSessionMessages(sessionId, result.deleted_message_ids);
-      await refreshFocusedSession();
-      toast.success(
+    onSuccess: async (result, _variables, origin) => {
+      applyMessageRemoval(
+        origin,
+        result.deleted_message_ids,
         plural(result.deleted_message_ids.length, {
           1: 'Last message removed',
           other: '# messages removed',
         }),
       );
+      await invalidateOriginSession(origin);
     },
-    onError: (error) =>
-      toast.error(t`Unable to remove the last message`, { description: error.message }),
+    onError: (error, _variables, origin) =>
+      reportActionError(origin, t`Unable to remove the last message`, error),
   });
 
   const rewind = useMutation({
     mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'rewind'),
+    onMutate: captureOrigin,
     mutationFn: (messageId: string) => repository.rewindSession(sessionId, messageId),
-    onSuccess: async (result) => {
-      removeSessionMessages(sessionId, result.deleted_message_ids);
-      await refreshFocusedSession();
-      toast.success(
+    onSuccess: async (result, _variables, origin) => {
+      applyMessageRemoval(
+        origin,
+        result.deleted_message_ids,
         plural(result.deleted_message_ids.length, {
           1: 'One later message removed',
           other: '# later messages removed',
         }),
       );
+      await invalidateOriginSession(origin);
     },
-    onError: (error) =>
-      toast.error(t`Unable to rewind this conversation`, { description: error.message }),
+    onError: (error, _variables, origin) =>
+      reportActionError(origin, t`Unable to rewind this conversation`, error),
   });
 
   const restore = useMutation({
     mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'rewind'),
-    onMutate: () => ({
-      scope,
-      endpoint: settings.endpoint,
-      sessionId,
-      workspaceId,
-    }),
+    onMutate: captureOrigin,
     mutationFn: (target: CheckpointRewind) => repository.restoreCheckpoint(sessionId, target),
-    onSuccess: (result, _variables, context) => {
-      const targetScope = context?.scope ?? scope;
-      const targetSessionId = context?.sessionId ?? sessionId;
-      if (!mountedRef.current || currentConnectionRef.current.scope !== targetScope) return;
-      removeSessionMessages(targetSessionId, result.deleted_message_ids);
-      toast.success(t`Restored`);
+    onSuccess: (result, _variables, origin) => {
+      applyMessageRemoval(origin, result.deleted_message_ids, t`Restored`);
     },
-    onError: (error, _variables, context) => {
-      const targetScope = context?.scope ?? scope;
-      if (!mountedRef.current || currentConnectionRef.current.scope !== targetScope) return;
-      toast.error(t`Restore failed`, { description: error.message });
-    },
-    onSettled: async (_data, _error, _variables, context) => {
-      const targetScope = context?.scope ?? scope;
-      const targetEndpoint = context?.endpoint ?? settings.endpoint;
-      const targetSessionId = context?.sessionId ?? sessionId;
-      const targetWorkspaceId = context?.workspaceId ?? workspaceId;
-      const isActiveScope = mountedRef.current && currentConnectionRef.current.scope === targetScope;
-      const endpointInvalidations =
-        isActiveScope || currentConnectionRef.current.endpoint !== targetEndpoint
-          ? [
-              refreshFocusedSession(targetEndpoint, targetSessionId, targetWorkspaceId),
-              queryClient.invalidateQueries({
-                queryKey: queryKeys.sessionFamily(targetEndpoint, targetSessionId),
-              }),
-            ]
-          : [];
+    onError: (error, _variables, origin) => reportActionError(origin, t`Restore failed`, error),
+    onSettled: async (_data, _error, _variables, origin) => {
       // A failed request may have left a recovery intent on the peer.
-      await Promise.all([
-        ...endpointInvalidations,
-        ...[
-          externalAgentQueryKeys.settings(targetScope, targetSessionId),
-          externalAgentQueryKeys.diff(targetScope, targetSessionId),
-        ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
-      ]);
+      await invalidateOriginSession(origin, {
+        includeSessionFamily: true,
+        includeExternalAgent: true,
+      });
     },
   });
 
