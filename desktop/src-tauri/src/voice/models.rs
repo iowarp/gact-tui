@@ -391,7 +391,7 @@ impl<'a> RunContext<'a> {
 
     fn with_owner_lock<T>(
         &self,
-        f: impl FnOnce(Option<&mut HashMap<VoiceModelId, ActiveDownload>>) -> Result<T, RunAbort>,
+        f: impl FnOnce(Option<&mut ManagerState>) -> Result<T, RunAbort>,
     ) -> Result<T, RunAbort> {
         match &self.owner {
             None => f(None),
@@ -405,7 +405,7 @@ impl<'a> RunContext<'a> {
                 if !owns {
                     return Err(RunAbort::Stale);
                 }
-                f(Some(&mut mgr_state.active))
+                f(Some(&mut mgr_state))
             }
         }
     }
@@ -481,8 +481,8 @@ impl<'a> RunContext<'a> {
         staging_dir: &Path,
         final_dir: &Path,
         bytes: u64,
-    ) -> Result<(), RunAbort> {
-        self.with_owner_lock(|map| {
+    ) -> Result<Option<u64>, RunAbort> {
+        self.with_owner_lock(|mgr_state| {
             if self.cancel.load(Ordering::Acquire) {
                 return Err(RunAbort::Cancelled(bytes));
             }
@@ -503,10 +503,14 @@ impl<'a> RunContext<'a> {
             }
             let _ = remove_file_if_exists(&self.part_path);
             let _ = remove_file_if_exists(&self.marker_path);
-            if let (Some(map), Some(owner)) = (map, &self.owner) {
-                map.remove(&owner.id);
-            }
-            Ok(())
+            let promoted_seq = match (mgr_state, &self.owner) {
+                (Some(mgr_state), Some(owner)) => {
+                    mgr_state.active.remove(&owner.id);
+                    Some(mgr_state.next_seq(owner.id))
+                }
+                _ => None,
+            };
+            Ok(promoted_seq)
         })
     }
 }
@@ -546,7 +550,7 @@ where
 {
     let ctx = RunContext::new(models_dir, entry, cancel, None);
     let outcome = match run_download_pipeline(&ctx, available_space_override, &mut on_progress) {
-        Ok(ready) => DownloadOutcome {
+        Ok((ready, _)) => DownloadOutcome {
             final_state: ready,
             cancelled: false,
         },
@@ -597,7 +601,7 @@ fn run_download_pipeline<F>(
     ctx: &RunContext<'_>,
     available_space_override: Option<u64>,
     on_progress: &mut F,
-) -> Result<VoiceModelState, RunAbort>
+) -> Result<(VoiceModelState, Option<u64>), RunAbort>
 where
     F: FnMut(VoiceModelState),
 {
@@ -724,15 +728,18 @@ where
         Ok(true) => {
             ctx.check_active(existing_bytes)?;
             let final_dir = model_dir(ctx.models_dir, entry.id);
-            ctx.promote_if_owner(staging.path(), &final_dir, existing_bytes)?;
+            let promoted_seq = ctx.promote_if_owner(staging.path(), &final_dir, existing_bytes)?;
             staging.disarm();
             let final_bytes = entry.download_bytes.max(existing_bytes);
-            Ok(phase_state(
-                entry.id,
-                VoiceModelPhase::Ready,
-                final_bytes,
-                final_bytes,
-                None,
+            Ok((
+                phase_state(
+                    entry.id,
+                    VoiceModelPhase::Ready,
+                    final_bytes,
+                    final_bytes,
+                    None,
+                ),
+                promoted_seq,
             ))
         }
         Ok(false) => {
@@ -1121,6 +1128,28 @@ struct ActiveDownload {
 struct ManagerState {
     active: HashMap<VoiceModelId, ActiveDownload>,
     shutting_down: bool,
+    /// Monotonic per-model sequence counter incremented on every authoritative
+    /// state transition so delayed notifications cannot overwrite newer state
+    /// after `self.state` is unlocked.
+    seq: HashMap<VoiceModelId, u64>,
+}
+
+impl ManagerState {
+    fn next_seq(&mut self, id: VoiceModelId) -> u64 {
+        let entry = self.seq.entry(id).or_insert(0);
+        *entry += 1;
+        *entry
+    }
+
+    fn current_seq(&self, id: VoiceModelId) -> u64 {
+        self.seq.get(&id).copied().unwrap_or(0)
+    }
+}
+
+struct PendingEmit {
+    id: VoiceModelId,
+    seq: u64,
+    state: VoiceModelState,
 }
 
 /// Download already validated and registered in `ModelManager` under its state
@@ -1128,6 +1157,7 @@ struct ManagerState {
 pub(crate) struct PreparedDownload {
     id: VoiceModelId,
     run_id: u64,
+    seq: u64,
     entry: ModelCatalogEntry,
     cancel: Arc<AtomicBool>,
     delete_part_on_cancel: Arc<AtomicBool>,
@@ -1139,6 +1169,10 @@ pub struct ModelManager {
     models_dir: PathBuf,
     catalog: HashMap<VoiceModelId, ModelCatalogEntry>,
     state: Mutex<ManagerState>,
+    /// Per-model emission gate serializing event delivery for one model
+    /// without blocking concurrent models or holding `self.state` across
+    /// callbacks. Stores the highest sequence number delivered for that model.
+    emit_gates: HashMap<VoiceModelId, Mutex<u64>>,
     next_run_id: AtomicU64,
 }
 
@@ -1150,8 +1184,10 @@ impl ModelManager {
 
     pub fn new_with_catalog(storage_root: &Path, entries: Vec<ModelCatalogEntry>) -> Self {
         let mut catalog = HashMap::new();
+        let mut emit_gates = HashMap::new();
         for id in VoiceModelId::ALL {
             catalog.insert(id, catalog_entry(id));
+            emit_gates.insert(id, Mutex::new(0));
         }
         for entry in entries {
             catalog.insert(entry.id, entry);
@@ -1162,9 +1198,36 @@ impl ModelManager {
             state: Mutex::new(ManagerState {
                 active: HashMap::new(),
                 shutting_down: false,
+                seq: HashMap::new(),
             }),
+            emit_gates,
             next_run_id: AtomicU64::new(1),
         }
+    }
+
+    /// Deliver a state notification strictly in per-model sequence order
+    /// without holding `self.state` across `emit`. Drops any delayed event
+    /// superseded by a newer committed transition (e.g. Remove, Cancel, or a
+    /// replacement download).
+    fn emit_ordered<F>(&self, pending: PendingEmit, emit: F)
+    where
+        F: FnOnce(VoiceModelState),
+    {
+        let Some(gate) = self.emit_gates.get(&pending.id) else {
+            return;
+        };
+        let Ok(mut last_emitted) = gate.lock() else {
+            return;
+        };
+        let current_seq = match self.state.lock() {
+            Ok(mgr_state) => mgr_state.current_seq(pending.id),
+            Err(_) => return,
+        };
+        if pending.seq < current_seq || pending.seq <= *last_emitted {
+            return;
+        }
+        *last_emitted = pending.seq;
+        emit(pending.state);
     }
 
     fn catalog_for(&self, id: VoiceModelId) -> ModelCatalogEntry {
@@ -1274,9 +1337,11 @@ impl ModelManager {
                     state: initial.clone(),
                 },
             );
+            let seq = mgr_state.next_seq(id);
             prepared.push(PreparedDownload {
                 id,
                 run_id,
+                seq,
                 entry,
                 cancel,
                 delete_part_on_cancel,
@@ -1391,9 +1456,11 @@ impl ModelManager {
                     state: initial.clone(),
                 },
             );
+            let seq = mgr_state.next_seq(id);
             PreparedDownload {
                 id,
                 run_id,
+                seq,
                 entry,
                 cancel,
                 delete_part_on_cancel,
@@ -1417,6 +1484,7 @@ impl ModelManager {
         let PreparedDownload {
             id,
             run_id,
+            seq,
             entry,
             cancel,
             delete_part_on_cancel,
@@ -1436,7 +1504,14 @@ impl ModelManager {
             );
         }
 
-        emit(initial);
+        self.emit_ordered(
+            PendingEmit {
+                id,
+                seq,
+                state: initial,
+            },
+            &*emit,
+        );
 
         if cancel.load(Ordering::Acquire) {
             return self.finalize_cancelled_before_spawn(
@@ -1470,22 +1545,23 @@ impl ModelManager {
                     }),
                 );
                 let result = run_download_pipeline(&ctx, None, &mut |state| {
-                    let should_emit = if let Ok(mut mgr_state) = manager.state.lock() {
+                    let pending = if let Ok(mut mgr_state) = manager.state.lock() {
                         if let Some(active) = mgr_state.active.get_mut(&id) {
                             if active.run_id == run_id && !worker_cancel.load(Ordering::Acquire) {
                                 active.state = state.clone();
-                                true
+                                let seq = mgr_state.next_seq(id);
+                                Some(PendingEmit { id, seq, state })
                             } else {
-                                false
+                                None
                             }
                         } else {
-                            false
+                            None
                         }
                     } else {
-                        false
+                        None
                     };
-                    if should_emit {
-                        worker_emit(state);
+                    if let Some(pending) = pending {
+                        manager.emit_ordered(pending, &*worker_emit);
                     }
                 });
 
@@ -1497,7 +1573,7 @@ impl ModelManager {
                     &worker_delete_on_cancel,
                     result,
                 ) {
-                    worker_emit(terminal);
+                    manager.emit_ordered(terminal, &*worker_emit);
                 }
             }),
         );
@@ -1522,10 +1598,10 @@ impl ModelManager {
                         detail: err_msg.clone(),
                     }),
                 );
-                if let Some(state) = terminal {
-                    let was_clean_cancel = state.phase != VoiceModelPhase::Failed;
-                    let error_detail = state.error_message.clone();
-                    emit(state);
+                if let Some(pending) = terminal {
+                    let was_clean_cancel = pending.state.phase != VoiceModelPhase::Failed;
+                    let error_detail = pending.state.error_message.clone();
+                    self.emit_ordered(pending, &*emit);
                     if was_clean_cancel {
                         return Ok(());
                     }
@@ -1550,7 +1626,7 @@ impl ModelManager {
     where
         F: Fn(VoiceModelState),
     {
-        if let Some(state) = self.finalize_run(
+        if let Some(pending) = self.finalize_run(
             id,
             run_id,
             entry,
@@ -1558,9 +1634,9 @@ impl ModelManager {
             delete_part_on_cancel,
             Err(RunAbort::Cancelled(bytes)),
         ) {
-            let was_failed = state.phase == VoiceModelPhase::Failed;
-            let error_detail = state.error_message.clone();
-            emit(state);
+            let was_failed = pending.state.phase == VoiceModelPhase::Failed;
+            let error_detail = pending.state.error_message.clone();
+            self.emit_ordered(pending, emit);
             if was_failed {
                 return Err(error_detail.unwrap_or_else(|| {
                     "Could not finalize cancelled model download.".to_string()
@@ -1577,24 +1653,28 @@ impl ModelManager {
         entry: &ModelCatalogEntry,
         cancel: &AtomicBool,
         delete_part_on_cancel: &AtomicBool,
-        result: Result<VoiceModelState, RunAbort>,
-    ) -> Option<VoiceModelState> {
+        result: Result<(VoiceModelState, Option<u64>), RunAbort>,
+    ) -> Option<PendingEmit> {
         let mut mgr_state = self.state.lock().ok()?;
-        let map = &mut mgr_state.active;
 
-        if let Ok(ready) = result {
-            // `RunContext::promote_if_owner` already verified ownership and
-            // removed `id` atomically when promotion succeeded; emit `Ready`
-            // unless a newer run has since taken this slot.
-            let still_ours = map.get(&id).map_or(true, |active| active.run_id == run_id);
-            if still_ours {
-                map.remove(&id);
-                return Some(ready);
+        if let Ok((ready, promoted_seq)) = result {
+            // `RunContext::promote_if_owner` removed `id` and stamped
+            // `promoted_seq` atomically under `self.state.lock()`. Emit `Ready`
+            // ONLY if no newer transition (Remove, Cancel, or replacement
+            // download) has committed since promotion.
+            let seq = promoted_seq?;
+            if mgr_state.current_seq(id) == seq && !mgr_state.active.contains_key(&id) {
+                return Some(PendingEmit {
+                    id,
+                    seq,
+                    state: ready,
+                });
             }
             return None;
         }
 
-        let is_owner = map
+        let is_owner = mgr_state
+            .active
             .get(&id)
             .map(|active| active.run_id == run_id)
             .unwrap_or(false);
@@ -1611,14 +1691,20 @@ impl ModelManager {
             let delete_part = delete_part_on_cancel.load(Ordering::Acquire);
             return match cleanup_part_for_cancel(&self.models_dir, entry, bytes, delete_part) {
                 Ok(state) => {
-                    map.remove(&id);
-                    Some(state)
+                    mgr_state.active.remove(&id);
+                    let seq = mgr_state.next_seq(id);
+                    Some(PendingEmit { id, seq, state })
                 }
                 Err(failed) => {
-                    if let Some(active) = map.get_mut(&id) {
+                    if let Some(active) = mgr_state.active.get_mut(&id) {
                         active.state = failed.clone();
                     }
-                    Some(failed)
+                    let seq = mgr_state.next_seq(id);
+                    Some(PendingEmit {
+                        id,
+                        seq,
+                        state: failed,
+                    })
                 }
             };
         }
@@ -1632,10 +1718,15 @@ impl ModelManager {
                 detail,
             }) => {
                 let failed = failed_state(entry, bytes, code, required_bytes, detail);
-                if let Some(active) = map.get_mut(&id) {
+                if let Some(active) = mgr_state.active.get_mut(&id) {
                     active.state = failed.clone();
                 }
-                Some(failed)
+                let seq = mgr_state.next_seq(id);
+                Some(PendingEmit {
+                    id,
+                    seq,
+                    state: failed,
+                })
             }
         }
     }
@@ -1649,36 +1740,39 @@ impl ModelManager {
         F: Fn(VoiceModelState),
     {
         let entry = self.catalog_for(id);
-        let (state_to_emit, result) = {
+        let (pending_emit, result) = {
             let mut mgr_state = self
                 .state
                 .lock()
                 .map_err(|_| "Voice model manager state poisoned".to_string())?;
-            let map = &mut mgr_state.active;
             let marker_path = model_cancel_marker_path(&self.models_dir, id);
 
-            if let Some(active) = map.get(&id) {
+            if let Some(active) = mgr_state.active.get(&id) {
                 if is_inflight_phase(active.state.phase) {
                     active.delete_part_on_cancel.store(true, Ordering::Release);
                     active.cancel.store(true, Ordering::Release);
+                    mgr_state.next_seq(id);
                     return write_cancel_marker(&self.models_dir, &marker_path)
                         .map_err(|err| format!("Could not record download cancellation: {err}"));
                 }
-                map.remove(&id);
+                mgr_state.active.remove(&id);
             }
 
             let existing_bytes = fs::metadata(model_part_path(&self.models_dir, id))
                 .map(|m| m.len().min(entry.download_bytes))
                 .unwrap_or(0);
             match cleanup_part_for_cancel(&self.models_dir, &entry, existing_bytes, true) {
-                Ok(state) => (Some(state), Ok(())),
+                Ok(state) => {
+                    let seq = mgr_state.next_seq(id);
+                    (Some(PendingEmit { id, seq, state }), Ok(()))
+                }
                 Err(failed) => {
                     let error = failed
                         .error_message
                         .clone()
                         .unwrap_or_else(|| "Could not remove cancelled partial model file.".into());
                     let run_id = self.next_run_id.fetch_add(1, Ordering::Relaxed);
-                    map.insert(
+                    mgr_state.active.insert(
                         id,
                         ActiveDownload {
                             run_id,
@@ -1687,13 +1781,21 @@ impl ModelManager {
                             state: failed.clone(),
                         },
                     );
-                    (Some(failed), Err(error))
+                    let seq = mgr_state.next_seq(id);
+                    (
+                        Some(PendingEmit {
+                            id,
+                            seq,
+                            state: failed,
+                        }),
+                        Err(error),
+                    )
                 }
             }
         };
 
-        if let Some(state) = state_to_emit {
-            emit(state);
+        if let Some(pending) = pending_emit {
+            self.emit_ordered(pending, emit);
         }
         result
     }
@@ -1705,10 +1807,15 @@ impl ModelManager {
     pub fn pause_all_for_shutdown(&self) {
         if let Ok(mut mgr_state) = self.state.lock() {
             mgr_state.shutting_down = true;
-            for active in mgr_state.active.values() {
+            let mut paused_ids = Vec::new();
+            for (&id, active) in &mgr_state.active {
                 if is_inflight_phase(active.state.phase) {
                     active.cancel.store(true, Ordering::Release);
+                    paused_ids.push(id);
                 }
+            }
+            for id in paused_ids {
+                mgr_state.next_seq(id);
             }
         }
     }
@@ -1718,7 +1825,7 @@ impl ModelManager {
         F: Fn(VoiceModelState),
     {
         let entry = self.catalog_for(id);
-        let state = {
+        let pending = {
             let mut mgr_state = self
                 .state
                 .lock()
@@ -1726,6 +1833,7 @@ impl ModelManager {
             if let Some(active) = mgr_state.active.remove(&id) {
                 active.delete_part_on_cancel.store(true, Ordering::Release);
                 active.cancel.store(true, Ordering::Release);
+                mgr_state.next_seq(id);
             }
             let dir = model_dir(&self.models_dir, id);
             if dir.exists() {
@@ -1739,9 +1847,11 @@ impl ModelManager {
                 return Err(format!("Could not remove partial model file: {err}"));
             }
             let _ = remove_file_if_exists(&marker);
-            disk_model_state(&self.models_dir, &entry)
+            let state = disk_model_state(&self.models_dir, &entry);
+            let seq = mgr_state.next_seq(id);
+            PendingEmit { id, seq, state }
         };
-        emit(state);
+        self.emit_ordered(pending, emit);
         Ok(())
     }
 }
