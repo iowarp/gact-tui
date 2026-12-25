@@ -24,6 +24,22 @@ export function replyCancelledByPerson(message: Message): boolean {
   );
 }
 
+/**
+ * An assistant message created for a turn that is still running and has not yet
+ * streamed its first block or settled (e.g. external-agent setup hooks running
+ * between `message.created` and the first part/delta).
+ */
+export function replyAwaitingFirstBlock(message: Message, active?: boolean): boolean {
+  return (
+    message.role === 'assistant' &&
+    Boolean(active) &&
+    message.blocks.length === 0 &&
+    !message.completed_at &&
+    !message.stop_reason &&
+    !message.error_info
+  );
+}
+
 /** The reply's row shows a notice of how it ended: an error part or the service's reason. */
 export function replyStatesItsEnd(message: Message): boolean {
   const reason = message.error_info?.message;
@@ -92,8 +108,10 @@ export function replyEnding(
   // recoverable, recovery "retry") can be retried even when it streamed something
   // first; only the person's own cancellation is not offered again, and a reply the
   // restart resumes or already resumed is not retried, which would ask again (CC-O1).
+  const awaitingFirstBlock = replyAwaitingFirstBlock(message, options?.active);
   const retryable =
     message.role === 'assistant' &&
+    !awaitingFirstBlock &&
     !resumedBy &&
     !resuming &&
     (message.blocks.length === 0 ||

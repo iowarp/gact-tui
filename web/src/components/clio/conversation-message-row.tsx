@@ -20,7 +20,7 @@ import {
   trailingGroundedSources,
 } from '@/lib/grounded-message-sources';
 import { useTurnMemorySources } from '@/lib/turn-memory-sources';
-import { replyEnding } from './reply-ending';
+import { replyAwaitingFirstBlock, replyEnding } from './reply-ending';
 import { replyFailureActionLabels, replyFailureNeedsProviderInstall } from './reply-failure';
 import { ReplyRecoveryActions } from './reply-failure-recovery';
 import { ConversationTurn } from './conversation-turn';
@@ -164,6 +164,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
     failureReason,
     retryable: canRetry,
   } = replyEnding(message, resumedBy, { active, scheduled: isScheduledReply });
+  const awaitingFirstBlock = replyAwaitingFirstBlock(message, active);
   const signInProvider = showSignInCard ? turnSignInProvider(message.error_info) : undefined;
   const modelExhausted = turnModelExhausted(message.error_info);
   const pendingSteer = message.role === 'user' && entities.pendingMessageIds?.has(message.id);
@@ -192,7 +193,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
   // An inline reply line (didn’t load, didn’t finish, cancelled) already names the outcome.
   const replyLineShown =
     message.role === 'assistant' &&
-    ((message.blocks.length === 0 && !message.canvas) ||
+    ((message.blocks.length === 0 && !message.canvas && !awaitingFirstBlock) ||
       (Boolean(emptyResponseErrorMessage) && !emptyResponseWasClientCancelled) ||
       message.blocks.some((block) => block.type === 'error'));
 
@@ -451,6 +452,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                 {message.blocks.length === 0 &&
                 message.role === 'assistant' &&
                 !message.canvas &&
+                !awaitingFirstBlock &&
                 !injectionMessages?.length ? (
                   <>
                     <ReplyErrorLine

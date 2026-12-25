@@ -345,7 +345,8 @@ function ConversationBody({
   const sessionLive = ['running', 'queued', 'waiting_permission', 'waiting_user'].includes(
     preparation?.sessionState ?? '',
   );
-  const latestPrompt = messages.findLast((message) => message.role === 'user');
+  const latestPromptIndex = messages.findLastIndex((message) => message.role === 'user');
+  const latestPrompt = latestPromptIndex >= 0 ? messages[latestPromptIndex] : undefined;
   const activeRunId = sessionLive
     ? (preparation?.activeTurnId ?? latestPrompt?.run_id ?? latestPrompt?.turn_id)
     : undefined;
@@ -871,7 +872,13 @@ function ConversationBody({
                     )}
                     turnPresentation={activityPlacement.get(message.id)}
                     active={
-                      Boolean(activeRunId) && (message.run_id ?? message.turn_id) === activeRunId
+                      sessionLive &&
+                      (activeRunId
+                        ? message.run_id === activeRunId || message.turn_id === activeRunId
+                        : message.role === 'assistant' &&
+                          !message.completed_at &&
+                          !message.stop_reason &&
+                          index > latestPromptIndex)
                     }
                     {...entities}
                     displayMode={turnDisplayModes[message.id] ?? 'chain'}
