@@ -33,6 +33,73 @@ export function stagedVoiceEnginePath(triple) {
   return resolve(binariesDir, `clio-voice-${triple}${ext}`);
 }
 
+const CRT_STATIC_FLAG = '-C target-feature=+crt-static';
+const CRT_STATIC_ENCODED = '-C\x1ftarget-feature=+crt-static';
+
+function applyWindowsMsvcCrtStatic(childEnv, triple) {
+  if (childEnv.CARGO_ENCODED_RUSTFLAGS !== undefined) {
+    childEnv.CARGO_ENCODED_RUSTFLAGS = childEnv.CARGO_ENCODED_RUSTFLAGS
+      ? `${childEnv.CARGO_ENCODED_RUSTFLAGS}\x1f${CRT_STATIC_ENCODED}`
+      : CRT_STATIC_ENCODED;
+    return;
+  }
+  if (childEnv.RUSTFLAGS !== undefined) {
+    childEnv.RUSTFLAGS = `${childEnv.RUSTFLAGS} ${CRT_STATIC_FLAG}`.trim();
+    return;
+  }
+  const targetFlagsKey = `CARGO_TARGET_${triple.toUpperCase().replace(/[-.]/g, '_')}_RUSTFLAGS`;
+  if (childEnv[targetFlagsKey] !== undefined) {
+    childEnv[targetFlagsKey] = `${childEnv[targetFlagsKey]} ${CRT_STATIC_FLAG}`.trim();
+    return;
+  }
+  if (childEnv.CARGO_BUILD_RUSTFLAGS !== undefined) {
+    childEnv.CARGO_BUILD_RUSTFLAGS = `${childEnv.CARGO_BUILD_RUSTFLAGS} ${CRT_STATIC_FLAG}`.trim();
+    return;
+  }
+  childEnv[targetFlagsKey] = CRT_STATIC_FLAG;
+}
+
+export function resolveVoiceEngineBuild({
+  target = null,
+  debug = false,
+  noDefaultFeatures = false,
+  env = process.env,
+  hostTriple = null,
+} = {}) {
+  const explicitTarget = target || env.CARGO_BUILD_TARGET?.trim() || null;
+  const triple = explicitTarget || hostTriple || detectHostTriple();
+  const isWindowsMsvc = triple.includes('windows-msvc');
+  // Pass `--target` on Windows MSVC even for native builds so Cargo applies
+  // `+crt-static` only to target crates, not host proc-macros or build scripts.
+  const cargoTarget = explicitTarget || (isWindowsMsvc ? triple : null);
+
+  const cargoArgs = ['build', '--manifest-path', resolve(engineDir, 'Cargo.toml')];
+  if (!debug) cargoArgs.push('--release');
+  if (cargoTarget) cargoArgs.push('--target', cargoTarget);
+  if (noDefaultFeatures) cargoArgs.push('--no-default-features');
+
+  const childEnv = { ...env };
+  const rawTargetDir = env.CARGO_TARGET_DIR?.trim();
+  const targetRoot = resolve(engineDir, rawTargetDir || 'target');
+  if (rawTargetDir) {
+    childEnv.CARGO_TARGET_DIR = targetRoot;
+  } else {
+    delete childEnv.CARGO_TARGET_DIR;
+  }
+  if (isWindowsMsvc) {
+    applyWindowsMsvcCrtStatic(childEnv, triple);
+  }
+
+  const profileDir = debug ? 'debug' : 'release';
+  const ext = triple.includes('windows') ? '.exe' : '';
+  const built = cargoTarget
+    ? resolve(targetRoot, cargoTarget, profileDir, `clio-voice${ext}`)
+    : resolve(targetRoot, profileDir, `clio-voice${ext}`);
+  const dest = stagedVoiceEnginePath(triple);
+
+  return { triple, cargoTarget, cargoArgs, childEnv, targetRoot, built, dest };
+}
+
 export function buildVoiceEngine({
   target = null,
   debug = false,
@@ -40,30 +107,15 @@ export function buildVoiceEngine({
   skipIfPresent = false,
   env = process.env,
 } = {}) {
-  const hostTriple = detectHostTriple();
-  const triple = target || hostTriple;
-  const dest = stagedVoiceEnginePath(triple);
+  const plan = resolveVoiceEngineBuild({ target, debug, noDefaultFeatures, env });
 
-  if ((skipIfPresent || env.CLIO_VOICE_SKIP_BUILD === '1') && existsSync(dest)) {
-    return dest;
+  if ((skipIfPresent || env.CLIO_VOICE_SKIP_BUILD === '1') && existsSync(plan.dest)) {
+    return plan.dest;
   }
 
-  const cargoArgs = ['build', '--manifest-path', resolve(engineDir, 'Cargo.toml')];
-  if (!debug) cargoArgs.push('--release');
-  if (target) cargoArgs.push('--target', target);
-  if (noDefaultFeatures) cargoArgs.push('--no-default-features');
-
-  const childEnv = { ...env };
-  if (triple.includes('windows-msvc')) {
-    const existing = childEnv.RUSTFLAGS ?? '';
-    if (!existing.includes('crt-static')) {
-      childEnv.RUSTFLAGS = `${existing} -C target-feature=+crt-static`.trim();
-    }
-  }
-
-  const build = spawnSync('cargo', cargoArgs, {
+  const build = spawnSync('cargo', plan.cargoArgs, {
     cwd: engineDir,
-    env: childEnv,
+    env: plan.childEnv,
     stdio: 'inherit',
   });
   if (build.error) throw build.error;
@@ -71,24 +123,16 @@ export function buildVoiceEngine({
     throw new Error(`cargo build for clio-voice failed with exit code ${build.status}`);
   }
 
-  const profileDir = debug ? 'debug' : 'release';
-  const ext = triple.includes('windows') ? '.exe' : '';
-  const targetRoot = childEnv.CARGO_TARGET_DIR
-    ? resolve(childEnv.CARGO_TARGET_DIR)
-    : resolve(engineDir, 'target');
-  const built = target
-    ? resolve(targetRoot, target, profileDir, `clio-voice${ext}`)
-    : resolve(targetRoot, profileDir, `clio-voice${ext}`);
-  if (!existsSync(built)) {
-    throw new Error(`Expected built clio-voice binary at ${built}`);
+  if (!existsSync(plan.built)) {
+    throw new Error(`Expected built clio-voice binary at ${plan.built}`);
   }
 
   mkdirSync(binariesDir, { recursive: true });
-  copyFileSync(built, dest);
-  if (!triple.includes('windows')) {
-    chmodSync(dest, 0o755);
+  copyFileSync(plan.built, plan.dest);
+  if (!plan.triple.includes('windows')) {
+    chmodSync(plan.dest, 0o755);
   }
-  return dest;
+  return plan.dest;
 }
 
 function parseCli(argv) {
