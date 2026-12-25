@@ -34,7 +34,13 @@ import { useCountedTaskProgress } from '@/hooks/use-count-up';
 import { formatLocale } from '@/lib/locale-format';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { isScheduledTask, type RunRow } from '@/routes/runs-rows';
+import {
+  isScheduledTask,
+  readableFailureReason,
+  runFailureReason,
+  sameFailureReason,
+  type RunRow,
+} from '@/routes/runs-rows';
 import { plural, t, ph } from '@lingui/core/macro';
 
 const FlowRunView = lazy(() =>
@@ -180,11 +186,12 @@ export function RunSummary({
   const reported: ReturnType<typeof readableProgress> | undefined = raw
     ? live
       ? readableProgress(raw)
-      : { text: raw }
+      : { text: readableFailureReason(raw) ?? raw }
     : undefined;
   const message = reported?.text;
+  const failureReason = runFailureReason(row);
   const reason =
-    row.statusReason && row.state !== 'task_state_uncertain' ? row.statusReason : undefined;
+    failureReason && row.state !== 'task_state_uncertain' ? failureReason : undefined;
   if (row.state === 'queued') {
     const host = row.source === 'flow' ? '' : row.host;
     return (
@@ -242,14 +249,14 @@ export function RunSummary({
     ? waitingQuestion
     : row.state === 'failed'
       ? (latestFailedMessage ||
-        row.statusDetail?.trim() ||
+        failureReason ||
         message ||
-        reason ||
         t`The run stopped with an error`)
       : settled
         ? stateLabel
         : (message ?? (RUNNING_STATES.includes(row.state) ? t`Working` : stateLabel));
-  const secondaryReason = reason && reason !== headline ? reason : undefined;
+  const secondaryReason =
+    reason && !sameFailureReason(reason, headline) ? reason : undefined;
   const meta =
     progress && progress !== headline && progress !== row.progress?.message
       ? progress

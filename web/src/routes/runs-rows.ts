@@ -109,34 +109,102 @@ export function runSourceLabel(source: RunSource): string {
   }
 }
 
-/** One readable line from a server-authored failure reason (JSON or text). */
-export function conciseReason(reason: string | undefined): string | undefined {
-  if (!reason) return undefined;
+function embeddedFailureMessage(raw: string): string | undefined {
+  const embeddedReason = raw.match(
+    /"(?:last_error|protocol_error|message|error)"\s*:\s*"([^"\\]*(?:\\.[^"\\]*)*)"/,
+  );
+  if (!embeddedReason?.[1]) return undefined;
   try {
-    const parsed = JSON.parse(reason) as Record<string, unknown>;
-    const lastError = parsed.last_error;
-    if (typeof lastError === 'string' && lastError.trim()) return lastError;
-    const result = parsed.mcp_result;
-    if (result && typeof result === 'object') {
-      const protocolError = (result as Record<string, unknown>).protocol_error;
-      if (typeof protocolError === 'string' && protocolError.trim()) return protocolError;
+    const decoded = (JSON.parse(`"${embeddedReason[1]}"`) as string).trim();
+    return decoded || undefined;
+  } catch {
+    const fallback = embeddedReason[1].trim();
+    return fallback || undefined;
+  }
+}
+
+/** Human-readable text from a server-authored failure or uncertain reason (JSON or plain text). */
+export function readableFailureReason(reason: string | undefined): string | undefined {
+  const trimmed = reason?.trim();
+  if (!trimmed) return undefined;
+  try {
+    const parsed: unknown = JSON.parse(trimmed);
+    if (parsed && typeof parsed === 'object') {
+      if (!Array.isArray(parsed)) {
+        const record = parsed as Record<string, unknown>;
+        const result = record.mcp_result;
+        const nestedProtocolError =
+          result && typeof result === 'object'
+            ? (result as Record<string, unknown>).protocol_error
+            : undefined;
+        const nestedErrorMessage =
+          record.error && typeof record.error === 'object'
+            ? (record.error as Record<string, unknown>).message
+            : undefined;
+        for (const candidate of [
+          record.last_error,
+          nestedProtocolError,
+          record.protocol_error,
+          record.message,
+          record.error,
+          nestedErrorMessage,
+        ]) {
+          if (typeof candidate === 'string' && candidate.trim()) return candidate.trim();
+        }
+      }
+      return (
+        embeddedFailureMessage(trimmed) ??
+        t`The server reported structured failure details for this run.`
+      );
     }
   } catch {
-    // Plain server-authored reasons are already suitable for display.
+    // Plain or truncated server-authored reasons fall through below.
   }
-  const embeddedReason = reason.match(
-    /"(?:last_error|protocol_error|message)"\s*:\s*"([^"\\]*(?:\\.[^"\\]*)*)"/,
-  );
-  if (embeddedReason?.[1]) {
-    try {
-      return JSON.parse(`"${embeddedReason[1]}"`) as string;
-    } catch {
-      return embeddedReason[1];
-    }
-  }
-  if (reason.trimStart().startsWith('{'))
+  const embedded = embeddedFailureMessage(trimmed);
+  if (embedded) return embedded;
+  if (trimmed.startsWith('{') || trimmed.startsWith('['))
     return t`The server reported structured failure details for this run.`;
-  return truncate(reason, RUN_REASON_TRUNCATE_CHARS);
+  return trimmed;
+}
+
+/** One readable line from a server-authored failure reason (JSON or text). */
+export function conciseReason(reason: string | undefined): string | undefined {
+  const readable = readableFailureReason(reason);
+  if (!readable) return undefined;
+  return truncate(readable, RUN_REASON_TRUNCATE_CHARS);
+}
+
+/** Shared human-readable failure reason for a run row (never raw structured JSON). */
+export function runFailureReason(
+  row: Pick<RunRow, 'statusReason' | 'statusDetail'>,
+): string | undefined {
+  return readableFailureReason(row.statusDetail) ?? (row.statusReason?.trim() || undefined);
+}
+
+/** Raw server status payload when it carries structured/extra content beyond the readable reason. */
+export function rawFailurePayload(
+  row: Pick<RunRow, 'statusReason' | 'statusDetail'>,
+): string | undefined {
+  const raw = row.statusDetail?.trim();
+  if (!raw) return undefined;
+  const readable = runFailureReason(row);
+  return readable && raw === readable ? undefined : raw;
+}
+
+function normalizeFailureReason(text: string): string {
+  return text
+    .trim()
+    .replace(/\s+/gu, ' ')
+    .replace(/[.!?:;…。\s]+$/gu, '')
+    .toLowerCase();
+}
+
+/** True when two failure reasons convey the same cause aside from whitespace, case, or trailing punctuation. */
+export function sameFailureReason(a: string | undefined, b: string | undefined): boolean {
+  if (!a || !b) return false;
+  const left = normalizeFailureReason(a);
+  const right = normalizeFailureReason(b);
+  return Boolean(left) && left === right;
 }
 
 function isRemoteOrRelayJob(run: TaskSnapshot): boolean {

@@ -69,6 +69,7 @@ import {
   buildRows,
   fetchAllActiveTasks,
   fetchRecentActivityTasksPage,
+  runFailureReason,
   type RunRow,
 } from '@/routes/runs-rows';
 
@@ -155,6 +156,10 @@ function ActivityRunRow({
   const ownerSession = row.ownerSessionId ?? row.targetSessionId;
   const canStop = active && Boolean(row.handleId && ownerSession);
   const conversationHref = waiting ? runConversationHref(row) : undefined;
+  const failureReason =
+    row.state === 'failed' || row.state === 'task_state_uncertain'
+      ? (row.statusReason ?? runFailureReason(row))
+      : undefined;
 
   return (
     <div
@@ -240,7 +245,7 @@ function ActivityRunRow({
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 pl-6 text-caption text-muted-foreground">
         {sessionTitle ? <span className="truncate">{sessionTitle}</span> : null}
         {elapsed ? <span className="tabular-nums">{elapsed}</span> : null}
-        {row.statusDetail ? <span className="truncate">{row.statusDetail}</span> : null}
+        {failureReason ? <span className="truncate">{failureReason}</span> : null}
       </div>
     </div>
   );
