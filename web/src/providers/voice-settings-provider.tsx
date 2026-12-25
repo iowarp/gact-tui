@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -49,6 +50,11 @@ import {
   httpVoiceToken,
 } from '@/lib/voice/http-client';
 import {
+  buildElevenLabsScopeKey,
+  ElevenLabsKeyController,
+} from '@/lib/voice/elevenlabs-key-controller';
+import {
+  extractBridgeErrorMessage,
   isModelBusyPhase,
   VoiceModelController,
   type VoiceModelActionError,
@@ -158,6 +164,7 @@ export interface VoiceSettingsContextValue {
   cancellingModels: Record<VoiceModelId, boolean>;
   modelActionErrors: Record<VoiceModelId, VoiceModelActionError | null>;
   activeDownload: VoiceModelState | null;
+  elevenLabsScopeKey: string;
   hasElevenLabsKey: boolean;
   elevenLabsStatusError: 'vault_locked' | null;
   devices: readonly VoiceInputDevice[];
@@ -207,8 +214,17 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
     modelController.subscribe,
     modelController.getSnapshot,
   );
-  const [hasElevenLabsKey, setHasElevenLabsKey] = useState(false);
-  const [elevenLabsStatusError, setElevenLabsStatusError] = useState<'vault_locked' | null>(null);
+  const [keyController] = useState(
+    () => new ElevenLabsKeyController(buildElevenLabsScopeKey(desktop, connection)),
+  );
+  const keySnapshot = useSyncExternalStore(
+    keyController.subscribe,
+    keyController.getSnapshot,
+  );
+  const elevenLabsScopeKey = buildElevenLabsScopeKey(desktop, connection);
+  const keyScopeMatches = keySnapshot.scopeKey === elevenLabsScopeKey;
+  const hasElevenLabsKey = keyScopeMatches ? keySnapshot.hasKey : false;
+  const elevenLabsStatusError = keyScopeMatches ? keySnapshot.statusError : null;
   const [progressListenFailed, setProgressListenFailed] = useState(false);
   const [devices, setDevices] = useState<VoiceInputDevice[]>([]);
   const [micPermission, setMicPermission] = useState<VoicePermissionStatus>('undetermined');
@@ -267,19 +283,11 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
     setMediaControlMode(null);
   }, [desktop]);
 
-  // Load desktop ElevenLabs key status and input devices immediately without
-  // waiting on model progress subscription or model status reads.
+  // Load desktop input devices immediately without waiting on model progress
+  // subscription, model status reads, or ElevenLabs key status.
   useEffect(() => {
     if (!desktop) return undefined;
     let cancelled = false;
-
-    void voiceElevenLabsStatus()
-      .then((status) => {
-        if (!cancelled) setHasElevenLabsKey(status.has_key);
-      })
-      .catch(() => {
-        // Ignore status failure when desktop voice key command is unavailable.
-      });
 
     void voiceListDevices()
       .then((result) => {
@@ -298,31 +306,11 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
     };
   }, [desktop]);
 
-  // Load browser ElevenLabs key status and audio devices.
+  // Load browser audio devices independently of connection changes.
   useEffect(() => {
     if (desktop) return undefined;
     let cancelled = false;
 
-    const loadBrowserKey = async () => {
-      if (!connection.endpoint) return;
-      try {
-        const status = await httpVoiceStatus({
-          endpoint: connection.endpoint,
-          token: connection.token,
-        });
-        if (!cancelled) {
-          setHasElevenLabsKey(status.has_key);
-          setElevenLabsStatusError(status.error_code === 'vault_locked' ? 'vault_locked' : null);
-        }
-      } catch {
-        if (!cancelled) {
-          setHasElevenLabsKey(false);
-          setElevenLabsStatusError(null);
-        }
-      }
-    };
-
-    void loadBrowserKey();
     void listBrowserAudioDevices()
       .then((list) => {
         if (cancelled) return;
@@ -335,7 +323,48 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
     return () => {
       cancelled = true;
     };
-  }, [connection.endpoint, connection.token, desktop]);
+  }, [desktop]);
+
+  // Synchronize scope immediately on connection changes so neither renders nor
+  // early Save/Remove clicks observe a previous endpoint's key state.
+  useLayoutEffect(() => {
+    keyController.setScope(elevenLabsScopeKey);
+  }, [elevenLabsScopeKey, keyController]);
+
+  // Load ElevenLabs key status scoped to the active desktop or browser
+  // connection. Stale responses from mount or a previous connection cannot
+  // overwrite a newer successful Save/Remove or bleed across endpoints.
+  useEffect(() => {
+    if (desktop) {
+      return keyController.loadStatus(
+        elevenLabsScopeKey,
+        async () => {
+          const status = await voiceElevenLabsStatus();
+          return { hasKey: status.has_key };
+        },
+        { clearOnError: false },
+      );
+    }
+
+    const endpoint = connection.endpoint.trim();
+    if (!endpoint) {
+      keyController.setScope(elevenLabsScopeKey);
+      return undefined;
+    }
+
+    const token = connection.token;
+    return keyController.loadStatus(
+      elevenLabsScopeKey,
+      async () => {
+        const status = await httpVoiceStatus({ endpoint, token });
+        return {
+          hasKey: status.has_key,
+          statusError: status.error_code === 'vault_locked' ? 'vault_locked' : null,
+        };
+      },
+      { clearOnError: true },
+    );
+  }, [connection.endpoint, connection.token, desktop, elevenLabsScopeKey, keyController]);
 
   // Subscribe to live model download progress events on desktop before reading
   // the definitive model status snapshot, so an auto-resumed transfer that
@@ -542,37 +571,51 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
     async (apiKey: string): Promise<VoiceElevenLabsSaveResult> => {
       const trimmed = apiKey.trim();
       if (!trimmed) return { ok: false, code: 'key_rejected' };
-      const result = desktop
-        ? await voiceElevenLabsSaveKey(trimmed)
-        : await httpVoiceSaveKey(
-            { endpoint: connectionRef.current.endpoint, token: connectionRef.current.token },
-            trimmed,
-          );
-      if (result.ok) {
-        setHasElevenLabsKey(true);
-        setElevenLabsStatusError(null);
+      const endpoint = connection.endpoint.trim();
+      const token = connection.token;
+      if (!desktop && !endpoint) {
+        return { ok: false, code: 'unreachable' };
       }
-      return result;
+      return keyController.saveKey(elevenLabsScopeKey, async () => {
+        if (desktop) {
+          try {
+            return await voiceElevenLabsSaveKey(trimmed);
+          } catch (error) {
+            return {
+              ok: false,
+              code: 'unreachable',
+              message: extractBridgeErrorMessage(error) ?? undefined,
+            };
+          }
+        }
+        return httpVoiceSaveKey({ endpoint, token }, trimmed);
+      });
     },
-    [desktop],
+    [connection.endpoint, connection.token, desktop, elevenLabsScopeKey, keyController],
   );
 
   const removeElevenLabsKey = useCallback(async (): Promise<VoiceElevenLabsRemoveResult> => {
-    if (desktop) {
-      await voiceElevenLabsRemoveKey();
-      setHasElevenLabsKey(false);
-      return { ok: true };
+    const endpoint = connection.endpoint.trim();
+    const token = connection.token;
+    if (!desktop && !endpoint) {
+      return { ok: false, code: 'unreachable' };
     }
-    const result = await httpVoiceRemoveKey({
-      endpoint: connectionRef.current.endpoint,
-      token: connectionRef.current.token,
+    return keyController.removeKey(elevenLabsScopeKey, async () => {
+      if (desktop) {
+        try {
+          await voiceElevenLabsRemoveKey();
+          return { ok: true };
+        } catch (error) {
+          return {
+            ok: false,
+            code: 'unreachable',
+            message: extractBridgeErrorMessage(error) ?? undefined,
+          };
+        }
+      }
+      return httpVoiceRemoveKey({ endpoint, token });
     });
-    if (result.ok) {
-      setHasElevenLabsKey(false);
-      setElevenLabsStatusError(null);
-    }
-    return result;
-  }, [desktop]);
+  }, [connection.endpoint, connection.token, desktop, elevenLabsScopeKey, keyController]);
 
   const fetchElevenLabsToken = useCallback(
     async (options?: { signal?: AbortSignal }): Promise<VoiceElevenLabsTokenResult> => {
@@ -712,6 +755,7 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
       cancellingModels,
       modelActionErrors,
       activeDownload,
+      elevenLabsScopeKey,
       hasElevenLabsKey,
       elevenLabsStatusError,
       devices,
@@ -744,6 +788,7 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
       cancellingModels,
       modelActionErrors,
       activeDownload,
+      elevenLabsScopeKey,
       hasElevenLabsKey,
       elevenLabsStatusError,
       devices,

@@ -40,7 +40,12 @@ import {
   type VoiceTerm,
 } from '@/lib/voice/types';
 import { useVoiceSettings } from '@/providers/voice-settings-provider';
-import type { VoiceModelId, VoiceProblem } from '@/tauri/voice';
+import type {
+  VoiceElevenLabsRemoveResult,
+  VoiceElevenLabsSaveResult,
+  VoiceModelId,
+  VoiceProblem,
+} from '@/tauri/voice';
 import { IconButton } from './primitives/icon-button';
 import { SegmentedControl } from './primitives/segmented-control';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
@@ -92,6 +97,7 @@ export function VoiceSettings() {
     models,
     cancellingModels,
     modelActionErrors,
+    elevenLabsScopeKey,
     hasElevenLabsKey,
     elevenLabsStatusError,
     devices,
@@ -112,15 +118,6 @@ export function VoiceSettings() {
 
   const [tab, setTab] = useState<VoiceSettingsTab>('setup');
   const [advancedOpen, setAdvancedOpen] = useState(false);
-
-  // ElevenLabs key form state
-  const [apiKeyInput, setApiKeyInput] = useState('');
-  const [savingKey, setSavingKey] = useState(false);
-  const [removingKey, setRemovingKey] = useState(false);
-  const [keyStatusError, setKeyStatusError] = useState<{
-    message: string;
-    showAccountLink: boolean;
-  } | null>(null);
 
   // Microphone test state
   const [testingMic, setTestingMic] = useState(false);
@@ -207,38 +204,6 @@ export function VoiceSettings() {
       return;
     }
     stopTestRef.current = started.stop;
-  };
-
-  const handleSaveKey = async (event: React.FormEvent) => {
-    event.preventDefault();
-    const trimmed = apiKeyInput.trim();
-    if (!trimmed || savingKey) return;
-    setSavingKey(true);
-    setKeyStatusError(null);
-    const result = await saveElevenLabsKey(trimmed);
-    setSavingKey(false);
-    if (result.ok) {
-      setApiKeyInput('');
-      return;
-    }
-    setKeyStatusError({
-      message: formatElevenLabsSaveError(result),
-      showAccountLink: result.code === 'quota_exceeded',
-    });
-  };
-
-  const handleRemoveKey = async () => {
-    if (removingKey) return;
-    setRemovingKey(true);
-    setKeyStatusError(null);
-    const result = await removeElevenLabsKey();
-    setRemovingKey(false);
-    if (!result.ok) {
-      setKeyStatusError({
-        message: formatElevenLabsRemoveError(result),
-        showAccountLink: false,
-      });
-    }
   };
 
   const handleAddTerm = (event: React.FormEvent) => {
@@ -554,92 +519,13 @@ export function VoiceSettings() {
               ) : null}
             </>
           ) : (
-            <>
-              <SettingsGroupLabel className={SETTINGS_COLUMN}>{t`ElevenLabs`}</SettingsGroupLabel>
-              <SettingsRow
-                description={t`Stored encrypted on this machine and verified before saving. Never shown again after saving.`}
-                error={
-                  keyStatusError ? (
-                    <span className="inline-flex flex-wrap items-center gap-2">
-                      <span>{keyStatusError.message}</span>
-                      {keyStatusError.showAccountLink ? (
-                        <a
-                          className="inline-flex items-center gap-1 underline underline-offset-4"
-                          href={ELEVENLABS_ACCOUNT_URL}
-                          rel="noreferrer"
-                          target="_blank"
-                        >
-                          {t`ElevenLabs account`}
-                          <ExternalLinkIcon className="size-3" />
-                        </a>
-                      ) : null}
-                    </span>
-                  ) : elevenLabsStatusError === 'vault_locked' ? (
-                    formatElevenLabsSaveError({ ok: false, code: 'vault_locked' })
-                  ) : undefined
-                }
-                htmlFor={hasElevenLabsKey ? undefined : 'voice-settings-el-key'}
-                note={
-                  hasElevenLabsKey ? (
-                    t`Saved securely and never shown again.`
-                  ) : (
-                    <span>
-                      {t`Saved securely and never shown again.`}{' '}
-                      <a
-                        className="text-primary underline-offset-4 hover:underline"
-                        href={ELEVENLABS_API_KEYS_URL}
-                        rel="noreferrer"
-                        target="_blank"
-                      >
-                        {t`Get a key`}
-                      </a>
-                    </span>
-                  )
-                }
-                title={t`API key`}
-              >
-                {hasElevenLabsKey ? (
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="inline-flex items-center gap-1.5 text-meta text-muted-foreground">
-                      <CheckIcon aria-hidden="true" className="size-3.5 text-primary" />
-                      <span>{t`Saved`}</span>
-                    </span>
-                    <Button
-                      disabled={removingKey}
-                      onClick={() => void handleRemoveKey()}
-                      size="sm"
-                      type="button"
-                      variant="ghost"
-                    >
-                      {t`Remove key`}
-                    </Button>
-                  </div>
-                ) : (
-                  <form
-                    className="flex flex-wrap items-center gap-2"
-                    onSubmit={(event) => void handleSaveKey(event)}
-                  >
-                    <Input
-                      autoComplete="off"
-                      className="h-[30px] min-w-[12rem] flex-1"
-                      disabled={savingKey}
-                      id="voice-settings-el-key"
-                      onChange={(event) => {
-                        setApiKeyInput(event.target.value);
-                        setKeyStatusError(null);
-                      }}
-                      placeholder={t`Paste your key`}
-                      spellCheck={false}
-                      type="password"
-                      value={apiKeyInput}
-                    />
-                    <Button disabled={!apiKeyInput.trim() || savingKey} size="sm" type="submit">
-                      {savingKey ? t`Checking` : t`Save key`}
-                    </Button>
-                  </form>
-                )}
-              </SettingsRow>
-            </>
+            <SettingsElevenLabsKeySection
+              key={elevenLabsScopeKey}
+              elevenLabsStatusError={elevenLabsStatusError}
+              hasElevenLabsKey={hasElevenLabsKey}
+              removeElevenLabsKey={removeElevenLabsKey}
+              saveElevenLabsKey={saveElevenLabsKey}
+            />
           )}
 
           <SettingsGroupLabel className={SETTINGS_COLUMN}>{t`Microphone`}</SettingsGroupLabel>
@@ -981,6 +867,157 @@ export function VoiceSettings() {
         </div>
       )}
     </div>
+  );
+}
+
+function SettingsElevenLabsKeySection({
+  hasElevenLabsKey,
+  elevenLabsStatusError,
+  saveElevenLabsKey,
+  removeElevenLabsKey,
+}: {
+  hasElevenLabsKey: boolean;
+  elevenLabsStatusError: 'vault_locked' | null;
+  saveElevenLabsKey: (apiKey: string) => Promise<VoiceElevenLabsSaveResult>;
+  removeElevenLabsKey: () => Promise<VoiceElevenLabsRemoveResult>;
+}) {
+  const [apiKeyInput, setApiKeyInput] = useState('');
+  const [savingKey, setSavingKey] = useState(false);
+  const [removingKey, setRemovingKey] = useState(false);
+  const [keyStatusError, setKeyStatusError] = useState<{
+    message: string;
+    showAccountLink: boolean;
+  } | null>(null);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const handleSaveKey = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const trimmed = apiKeyInput.trim();
+    if (!trimmed || savingKey) return;
+    setSavingKey(true);
+    setKeyStatusError(null);
+    const result = await saveElevenLabsKey(trimmed);
+    if (!mountedRef.current) return;
+    setSavingKey(false);
+    if (result.ok) {
+      setApiKeyInput('');
+      return;
+    }
+    setKeyStatusError({
+      message: formatElevenLabsSaveError(result),
+      showAccountLink: result.code === 'quota_exceeded',
+    });
+  };
+
+  const handleRemoveKey = async () => {
+    if (removingKey) return;
+    setRemovingKey(true);
+    setKeyStatusError(null);
+    const result = await removeElevenLabsKey();
+    if (!mountedRef.current) return;
+    setRemovingKey(false);
+    if (!result.ok) {
+      setKeyStatusError({
+        message: formatElevenLabsRemoveError(result),
+        showAccountLink: false,
+      });
+    }
+  };
+
+  return (
+    <>
+      <SettingsGroupLabel className={SETTINGS_COLUMN}>{t`ElevenLabs`}</SettingsGroupLabel>
+      <SettingsRow
+        description={t`Stored encrypted on this machine and verified before saving. Never shown again after saving.`}
+        error={
+          keyStatusError ? (
+            <span className="inline-flex flex-wrap items-center gap-2">
+              <span>{keyStatusError.message}</span>
+              {keyStatusError.showAccountLink ? (
+                <a
+                  className="inline-flex items-center gap-1 underline underline-offset-4"
+                  href={ELEVENLABS_ACCOUNT_URL}
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  {t`ElevenLabs account`}
+                  <ExternalLinkIcon className="size-3" />
+                </a>
+              ) : null}
+            </span>
+          ) : elevenLabsStatusError === 'vault_locked' ? (
+            formatElevenLabsSaveError({ ok: false, code: 'vault_locked' })
+          ) : undefined
+        }
+        htmlFor={hasElevenLabsKey ? undefined : 'voice-settings-el-key'}
+        note={
+          hasElevenLabsKey ? (
+            t`Saved securely and never shown again.`
+          ) : (
+            <span>
+              {t`Saved securely and never shown again.`}{' '}
+              <a
+                className="text-primary underline-offset-4 hover:underline"
+                href={ELEVENLABS_API_KEYS_URL}
+                rel="noreferrer"
+                target="_blank"
+              >
+                {t`Get a key`}
+              </a>
+            </span>
+          )
+        }
+        title={t`API key`}
+      >
+        {hasElevenLabsKey ? (
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 text-meta text-muted-foreground">
+              <CheckIcon aria-hidden="true" className="size-3.5 text-primary" />
+              <span>{t`Saved`}</span>
+            </span>
+            <Button
+              disabled={removingKey}
+              onClick={() => void handleRemoveKey()}
+              size="sm"
+              type="button"
+              variant="ghost"
+            >
+              {t`Remove key`}
+            </Button>
+          </div>
+        ) : (
+          <form
+            className="flex flex-wrap items-center gap-2"
+            onSubmit={(event) => void handleSaveKey(event)}
+          >
+            <Input
+              autoComplete="off"
+              className="h-[30px] min-w-[12rem] flex-1"
+              disabled={savingKey}
+              id="voice-settings-el-key"
+              onChange={(event) => {
+                setApiKeyInput(event.target.value);
+                setKeyStatusError(null);
+              }}
+              placeholder={t`Paste your key`}
+              spellCheck={false}
+              type="password"
+              value={apiKeyInput}
+            />
+            <Button disabled={!apiKeyInput.trim() || savingKey} size="sm" type="submit">
+              {savingKey ? t`Checking` : t`Save key`}
+            </Button>
+          </form>
+        )}
+      </SettingsRow>
+    </>
   );
 }
 

@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { t } from '@lingui/core/macro';
 import { CheckIcon, ExternalLinkIcon, Loader2Icon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -44,9 +44,69 @@ export function VoiceMenu({
   onOpenVoiceSettings: () => void;
   children: React.ReactNode;
 }) {
+  const { elevenLabsScopeKey } = useVoiceSettings();
   const titleId = useId();
   const anchorRef = useRef<HTMLSpanElement>(null);
   const closeActionRef = useRef<'dismiss' | 'start' | 'navigate'>('dismiss');
+
+  return (
+    <Popover onOpenChange={onOpenChange} open={open}>
+      <PopoverAnchor asChild>
+        <span className="inline-flex" ref={anchorRef}>
+          {children}
+        </span>
+      </PopoverAnchor>
+      <PopoverContent
+        align="end"
+        aria-labelledby={titleId}
+        className="w-[min(372px,calc(100vw-1.5rem))] gap-0 overflow-hidden p-0 text-ui"
+        collisionPadding={12}
+        data-slot="voice-menu"
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          const action = closeActionRef.current;
+          closeActionRef.current = 'dismiss';
+          if (action === 'dismiss') {
+            anchorRef.current
+              ?.querySelector<HTMLElement>('[data-slot="composer-voice-button"]')
+              ?.focus();
+          }
+        }}
+        side="top"
+        sideOffset={8}
+      >
+        <VoiceMenuPanel
+          key={elevenLabsScopeKey}
+          closeActionRef={closeActionRef}
+          onClose={() => onOpenChange(false)}
+          onOpenVoiceSettings={onOpenVoiceSettings}
+          onStartDictation={onStartDictation}
+          open={open}
+          reason={reason}
+          titleId={titleId}
+        />
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function VoiceMenuPanel({
+  open,
+  reason,
+  titleId,
+  closeActionRef,
+  onClose,
+  onStartDictation,
+  onOpenVoiceSettings,
+}: {
+  open: boolean;
+  reason: VoiceMenuReason;
+  titleId: string;
+  closeActionRef: React.RefObject<'dismiss' | 'start' | 'navigate'>;
+  onClose: () => void;
+  onStartDictation: (override?: VoiceStartOverride) => void;
+  onOpenVoiceSettings: () => void;
+}) {
   const {
     desktop,
     settings,
@@ -73,6 +133,14 @@ export function VoiceMenu({
     showAccountLink: boolean;
   } | null>(null);
   const [keyAccepted, setKeyAccepted] = useState(false);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const tab: VoiceEngineKind = !desktop
     ? 'elevenlabs'
@@ -106,13 +174,11 @@ export function VoiceMenu({
 
   const canOpenSystemMicSettings = desktop && (platform === 'macos' || platform === 'windows');
 
-  const handleOpenChange = (nextOpen: boolean) => {
-    if (!nextOpen) {
-      setTabOverride(null);
-      setSubmitKeyError(null);
-      setKeyAccepted(false);
-    }
-    onOpenChange(nextOpen);
+  const handleClose = () => {
+    setTabOverride(null);
+    setSubmitKeyError(null);
+    setKeyAccepted(false);
+    onClose();
   };
 
   const handleEngineSwitch = (next: VoiceEngineKind) => {
@@ -134,6 +200,7 @@ export function VoiceMenu({
     setSavingKey(true);
     setSubmitKeyError(null);
     const result = await saveElevenLabsKey(trimmed);
+    if (!mountedRef.current) return;
     setSavingKey(false);
     if (result.ok) {
       setApiKey('');
@@ -152,6 +219,7 @@ export function VoiceMenu({
     setRemovingKey(true);
     setSubmitKeyError(null);
     const result = await removeElevenLabsKey();
+    if (!mountedRef.current) return;
     setRemovingKey(false);
     if (result.ok) {
       setKeyAccepted(false);
@@ -173,58 +241,36 @@ export function VoiceMenu({
             ? 'en'
             : 'ml';
       updateSettings({ engine: 'local', model: targetModel });
-      handleOpenChange(false);
+      handleClose();
       onStartDictation({ engine: 'local', model: targetModel });
       return;
     }
     if (desktop) {
       updateSettings({ engine: 'elevenlabs' });
     }
-    handleOpenChange(false);
+    handleClose();
     onStartDictation({ engine: 'elevenlabs' });
   };
 
+  if (!open) return null;
+
   return (
-    <Popover onOpenChange={handleOpenChange} open={open}>
-      <PopoverAnchor asChild>
-        <span className="inline-flex" ref={anchorRef}>
-          {children}
-        </span>
-      </PopoverAnchor>
-      <PopoverContent
-        align="end"
-        aria-labelledby={titleId}
-        className="w-[min(372px,calc(100vw-1.5rem))] gap-0 overflow-hidden p-0 text-ui"
-        collisionPadding={12}
-        data-slot="voice-menu"
-        onCloseAutoFocus={(event) => {
-          event.preventDefault();
-          const action = closeActionRef.current;
-          closeActionRef.current = 'dismiss';
-          if (action === 'dismiss') {
-            anchorRef.current
-              ?.querySelector<HTMLElement>('[data-slot="composer-voice-button"]')
-              ?.focus();
-          }
-        }}
-        side="top"
-        sideOffset={8}
-      >
-        <div className="flex items-center justify-between gap-2 px-3.5 pt-2.5 pb-1.5">
-          <h2 className="font-heading text-[15px] font-semibold text-foreground" id={titleId}>
-            {menuTitle}
-          </h2>
-          <Button
-            aria-label={t`Close`}
-            className="size-7 rounded-md text-muted-foreground hover:bg-hover hover:text-foreground"
-            onClick={() => handleOpenChange(false)}
-            size="icon-sm"
-            type="button"
-            variant="ghost"
-          >
-            <CloseIcon className="size-4" />
-          </Button>
-        </div>
+    <>
+      <div className="flex items-center justify-between gap-2 px-3.5 pt-2.5 pb-1.5">
+        <h2 className="font-heading text-[15px] font-semibold text-foreground" id={titleId}>
+          {menuTitle}
+        </h2>
+        <Button
+          aria-label={t`Close`}
+          className="size-7 rounded-md text-muted-foreground hover:bg-hover hover:text-foreground"
+          onClick={handleClose}
+          size="icon-sm"
+          type="button"
+          variant="ghost"
+        >
+          <CloseIcon className="size-4" />
+        </Button>
+      </div>
 
         {reason === 'mic_blocked' ? (
           <div>
@@ -511,7 +557,7 @@ export function VoiceMenu({
               <Button
                 onClick={() => {
                   closeActionRef.current = 'navigate';
-                  handleOpenChange(false);
+                  handleClose();
                   onOpenVoiceSettings();
                 }}
                 size="sm"
@@ -528,7 +574,6 @@ export function VoiceMenu({
             </div>
           </div>
         )}
-      </PopoverContent>
-    </Popover>
+    </>
   );
 }
