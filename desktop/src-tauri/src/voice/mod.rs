@@ -646,8 +646,7 @@ pub async fn voice_model_cancel(
         let manager = wait_for_model_manager(&storage)?;
         manager.cancel_download(model_id, move |progress| {
             let _ = app.emit(EVENT_VOICE_MODEL_PROGRESS, progress);
-        });
-        Ok(())
+        })
     })
     .await
     .map_err(|err| format!("Failed to cancel voice model download: {err}"))?
