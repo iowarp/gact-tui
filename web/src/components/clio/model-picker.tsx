@@ -30,6 +30,7 @@ interface ClioModelPickerProps {
   catalogStatus?: 'error' | 'loading' | 'ready';
   model?: string;
   onChange: (choice: ClioModelOption) => void;
+  onReselect?: (choice: ClioModelOption) => void;
   onRetryCatalog?: (providerId?: string) => void;
   options: readonly ClioModelOption[];
   provider?: string;
@@ -105,6 +106,7 @@ export function ClioModelPicker({
   catalogStatus = 'ready',
   model,
   onChange,
+  onReselect,
   onRetryCatalog,
   options,
   provider,
@@ -216,6 +218,13 @@ export function ClioModelPicker({
       onChange(choice);
     },
     [onChange],
+  );
+  const reselect = useCallback(
+    (choice: ClioModelOption) => {
+      toReturnFocus.current = true;
+      onReselect?.(choice);
+    },
+    [onReselect],
   );
   useShortcut(
     shortcut ?? 'model-picker',
@@ -334,6 +343,7 @@ export function ClioModelPicker({
             <Catalog
               model={model}
               onChange={pick}
+              onReselect={onReselect ? reselect : undefined}
               onClose={close}
               onOpenSettings={openSettings}
               onProviderChange={setActiveProvider}

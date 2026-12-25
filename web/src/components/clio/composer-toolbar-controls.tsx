@@ -36,6 +36,7 @@ export interface ComposerToolbarControlsProps {
   modelProblemLabel?: string;
   modelProblemDetail?: string;
   onModelChange: (option: ClioModelOption) => void;
+  onModelReselect?: (option: ClioModelOption) => void;
   reasoningPending: boolean;
   defaultEffortLabel: string;
   unrecognizedEffort?: string;
@@ -74,6 +75,7 @@ export const ComposerToolbarControls = memo(function ComposerToolbarControls({
   modelProblemLabel,
   modelProblemDetail,
   onModelChange,
+  onModelReselect,
   reasoningPending,
   defaultEffortLabel,
   unrecognizedEffort,
@@ -137,6 +139,7 @@ export const ComposerToolbarControls = memo(function ComposerToolbarControls({
           <ComposerModelControl
             catalogStatus={modelCatalogStatus}
             onChange={onModelChange}
+            onReselect={onModelReselect}
             onRetryCatalog={onRetryModelCatalog}
             options={modelOptions}
             problem={problem}

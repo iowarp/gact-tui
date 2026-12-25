@@ -66,6 +66,7 @@ interface ModelPickerCatalogProps {
   loading?: boolean;
   model?: string;
   onChange: (choice: ClioModelOption) => void;
+  onReselect?: (choice: ClioModelOption) => void;
   onClose: () => void;
   onOpenSettings: () => void;
   options: readonly ClioModelOption[];
@@ -95,6 +96,7 @@ export const ModelPickerCatalog = memo(function ModelPickerCatalog({
   loading = false,
   model,
   onChange,
+  onReselect,
   onClose,
   onOpenSettings,
   options,
@@ -407,8 +409,10 @@ export const ModelPickerCatalog = memo(function ModelPickerCatalog({
           setNotice(surrogateChatReason(modelTypeOf(choice)));
           return;
         }
-        // Enter or a click on the current model confirms it: just close.
-        if (details.reason !== 'reselect') onChange(choice);
+        // Enter or a click on the current model confirms it: notify callers that
+        // distinguish an explicit confirmation from a passive default, then close.
+        if (details.reason === 'reselect') onReselect?.(choice);
+        else onChange(choice);
         onClose();
       }}
       path={grouped ? EMPTY_PATH : path}

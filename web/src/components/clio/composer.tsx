@@ -411,6 +411,10 @@ export function ClioComposer({
     keepOfferedEffort(option.reasoning);
     onModelChange?.(option);
   });
+  const confirmModel = useStableCallback((option: ClioModelOption) => {
+    selectModel(option);
+    onModelChange?.(option);
+  });
   // PromptInput's attachment context depends on this; a fresh one per keystroke
   // re-rendered every attachment consumer.
   const onAttachmentError = useStableCallback(attachmentRefused);
@@ -767,6 +771,7 @@ export function ClioComposer({
               modelProblemLabel={modelProblem?.label}
               modelProblemDetail={modelProblem?.detail}
               onModelChange={changeModel}
+              onModelReselect={!sessionId ? confirmModel : undefined}
               reasoningPending={
                 (connecting || modelCatalogStatus === 'loading') &&
                 !selectedOption?.reasoning?.levels?.length
