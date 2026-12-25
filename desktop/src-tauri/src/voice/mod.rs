@@ -120,6 +120,46 @@ fn is_token_active(active: &Arc<Mutex<Option<CaptureSlot>>>, token: CaptureToken
         == Some(token)
 }
 
+/// Atomically verify that `token` still owns a `Starting` slot (and that its
+/// window is still visible) and enqueue `EngineCmd::Start` under the same
+/// `active_capture` lock. Because `start_dictation` only performs a nonblocking
+/// `mpsc::Sender::send`, a superseded starter can never enqueue a stale `Start`
+/// after a newer owner's `reserve_capture` or after its own release/discard.
+/// If enqueue fails (or the owner window hid), the `Starting` reservation for
+/// `token` is cleared immediately under the same lock.
+fn start_dictation_if_starting(
+    active: &Arc<Mutex<Option<CaptureSlot>>>,
+    engine: &LocalEngineSupervisor,
+    token: CaptureToken,
+    is_owner_visible: impl FnOnce() -> bool,
+    request: LocalDictationRequest,
+    sink: Box<dyn EngineSink>,
+) -> Result<(), VoiceProblem> {
+    let Ok(mut guard) = active.lock() else {
+        return Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded));
+    };
+    let is_starting_owner =
+        matches!(guard.as_ref(), Some(CaptureSlot::Starting { token: t, .. }) if *t == token);
+    if !is_starting_owner {
+        return Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded));
+    }
+    if !is_owner_visible() {
+        if let Some(CaptureSlot::Starting { allow_chunks, .. }) = guard.take() {
+            allow_chunks.store(false, Ordering::Release);
+        }
+        return Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded));
+    }
+    match engine.start_dictation(request, sink) {
+        Ok(()) => Ok(()),
+        Err(problem) => {
+            if let Some(CaptureSlot::Starting { allow_chunks, .. }) = guard.take() {
+                allow_chunks.store(false, Ordering::Release);
+            }
+            Err(problem)
+        }
+    }
+}
+
 fn teardown_slot(
     slot: CaptureSlot,
     engine: &LocalEngineSupervisor,
@@ -751,15 +791,15 @@ pub async fn voice_local_start(
     let device_owned = device_id.clone();
 
     let capture_res = tauri::async_runtime::spawn_blocking(move || -> Result<Result<_, VoiceProblem>, String> {
-        let still_owned = || -> bool {
-            if !is_token_active(&active_for_startup, token) {
-                return false;
-            }
+        let owner_is_visible = || -> bool {
             #[cfg(windows)]
             if started_visible && owner_hwnd.map(|h| !is_hwnd_visible(h)).unwrap_or(false) {
                 return false;
             }
             true
+        };
+        let still_owned = || -> bool {
+            is_token_active(&active_for_startup, token) && owner_is_visible()
         };
 
         if !still_owned() {
@@ -822,22 +862,26 @@ pub async fn voice_local_start(
             keep_loaded_minutes,
         };
 
-        // Start local dictation BEFORE pausing media or opening the microphone
-        // stream so supervisor startup/channel failures never open capture or
-        // disturb OS media, and early audio frames are never dropped.
+        // Atomically check `Starting(token)` and enqueue `Start` BEFORE pausing
+        // media or opening the microphone stream so a superseded starter can
+        // never enqueue a stale `Start` over a newer owner, supervisor startup
+        // or channel failures never open capture or disturb OS media, and early
+        // audio frames are never dropped.
         let sink = Box::new(TauriEngineSink {
             app: app_for_sink,
             active: active_for_sink,
             engine: engine_for_sink,
             token,
         });
-        if let Err(problem) = engine_for_startup.start_dictation(request, sink) {
+        if let Err(problem) = start_dictation_if_starting(
+            &active_for_startup,
+            &engine_for_startup,
+            token,
+            &owner_is_visible,
+            request,
+            sink,
+        ) {
             return Ok(Err(problem));
-        }
-
-        if !still_owned() {
-            engine_for_startup.discard_dictation(session_for_startup);
-            return Ok(Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded)));
         }
 
         let media_guard = if pause_media {
