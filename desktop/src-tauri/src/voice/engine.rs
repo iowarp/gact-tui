@@ -32,9 +32,16 @@ const TAG_FAILED: u8 = 0x82;
 const TAG_TEXT: u8 = 0x83;
 const TAG_DONE: u8 = 0x84;
 
-/// Maximum PCM samples buffered in memory for startup/crash replay (180 seconds
-/// at 16 kHz = ~5.76 MB). Audio never touches disk.
-const MAX_REPLAY_SAMPLES: usize = 16_000 * 180;
+/// Maximum PCM samples sent per framed `TAG_AUDIO` message (1 second at 16 kHz
+/// = 32 KiB, well under `MAX_FRAME_LEN`). Full utterances remain in memory only
+/// and are never written to disk or logs.
+pub(crate) const REPLAY_FRAME_SAMPLES: usize = 16_000;
+
+/// Maximum time to wait with zero helper replies while loading a model.
+const HELPER_LOAD_STALL_TIMEOUT: Duration = Duration::from_secs(120);
+
+/// Maximum time to wait with zero helper replies after `End` has been sent.
+const HELPER_FINISH_STALL_TIMEOUT: Duration = Duration::from_secs(30);
 
 #[derive(Serialize)]
 struct LoadFrame<'a> {
@@ -156,14 +163,24 @@ fn read_reply<R: Read>(reader: &mut R) -> io::Result<Option<HelperReply>> {
     Ok(Some(reply))
 }
 
-/// Map UI bias strength (`0..=3`) to a `sherpa-onnx` hotwords boost score.
+/// Map UI bias strength (`0..=3`) to the plan's `sherpa-onnx` hotwords boost score
+/// (`0.0 / 1.0 / 2.0 / 3.0`).
 pub fn strength_to_boost_score(strength: u8) -> f32 {
     match strength {
         0 => 0.0,
         1 => 1.0,
-        2 => 1.8,
-        _ => 2.8,
+        2 => 2.0,
+        _ => 3.0,
     }
+}
+
+/// Decide whether an incoming `Text` hypothesis during crash-recovery replay
+/// should be emitted without regressing text already shown to the user.
+pub(crate) fn replay_text_caught_up(candidate: &str, replay_floor: &str) -> bool {
+    if replay_floor.is_empty() {
+        return true;
+    }
+    candidate.trim().chars().count() >= replay_floor.trim().chars().count()
 }
 
 /// Locate the packaged `clio-voice` helper binary.
@@ -283,6 +300,7 @@ struct RunningChild {
     loaded_dir: PathBuf,
     loaded_threads: u32,
     ready: bool,
+    last_activity: Instant,
     reader_join: Option<JoinHandle<()>>,
 }
 
@@ -348,11 +366,16 @@ struct ActiveDictation {
     request: LocalDictationRequest,
     stream_id: u64,
     sink: Box<dyn EngineSink>,
+    /// Full utterance PCM kept strictly in RAM for load-buffering and crash replay.
     replay_pcm: Vec<i16>,
     /// Number of samples from `replay_pcm` already delivered to the current helper stream.
     flushed_samples: usize,
     stream_begun: bool,
+    end_sent: bool,
     last_text: String,
+    /// Non-empty while replaying after a mid-utterance crash so shorter partial
+    /// replays never regress text already shown to the user.
+    replay_floor_text: String,
     restarts: u8,
     finishing_reply: Option<Sender<String>>,
 }
@@ -399,7 +422,9 @@ impl LocalEngineSupervisor {
         {
             return String::new();
         }
-        rx.recv_timeout(Duration::from_secs(15)).unwrap_or_default()
+        // Wait for actual helper completion or a real failure/stall cleanup in
+        // the supervisor (which always resolves `tx` with final or preserved text).
+        rx.recv().unwrap_or_default()
     }
 
     pub fn discard_dictation(&self, session_id: String) {
@@ -487,6 +512,7 @@ fn spawn_helper_child(
         loaded_dir: model_dir.to_path_buf(),
         loaded_threads: threads,
         ready: false,
+        last_activity: Instant::now(),
         reader_join,
     };
 
@@ -525,8 +551,27 @@ fn run_supervisor(cmd_rx: Receiver<EngineCmd>) {
     let mut last_keep_loaded_minutes: u32 = 10;
 
     loop {
-        let recv_result = match idle_deadline {
-            Some(deadline) if active.is_none() && child.is_some() => {
+        enum WaitKind {
+            None,
+            IdleUnload(Instant),
+            LoadStall(Instant),
+            FinishStall(Instant),
+        }
+
+        let wait_kind = match (&active, &child, idle_deadline) {
+            (Some(_), Some(c), _) if !c.ready => {
+                WaitKind::LoadStall(c.last_activity + HELPER_LOAD_STALL_TIMEOUT)
+            }
+            (Some(act), Some(c), _) if act.end_sent => {
+                WaitKind::FinishStall(c.last_activity + HELPER_FINISH_STALL_TIMEOUT)
+            }
+            (None, Some(_), Some(deadline)) => WaitKind::IdleUnload(deadline),
+            _ => WaitKind::None,
+        };
+
+        let recv_result = match wait_kind {
+            WaitKind::None => event_rx.recv().map_err(|_| ()),
+            WaitKind::IdleUnload(deadline) => {
                 let now = Instant::now();
                 if now >= deadline {
                     if let Some(c) = child.take() {
@@ -549,7 +594,38 @@ fn run_supervisor(cmd_rx: Receiver<EngineCmd>) {
                     Err(mpsc::RecvTimeoutError::Disconnected) => break,
                 }
             }
-            _ => event_rx.recv().map_err(|_| ()),
+            WaitKind::LoadStall(deadline) | WaitKind::FinishStall(deadline) => {
+                let reason = if matches!(wait_kind, WaitKind::LoadStall(_)) {
+                    "Local voice engine timed out while loading the model."
+                } else {
+                    "Local voice engine stopped responding while finishing transcription."
+                };
+                let now = Instant::now();
+                let ev_opt = if now >= deadline {
+                    None
+                } else {
+                    match event_rx.recv_timeout(deadline.saturating_duration_since(now)) {
+                        Ok(ev) => Some(ev),
+                        Err(mpsc::RecvTimeoutError::Timeout) => None,
+                        Err(mpsc::RecvTimeoutError::Disconnected) => break,
+                    }
+                };
+                match ev_opt {
+                    Some(ev) => Ok(ev),
+                    None => {
+                        let taken = active.take();
+                        handle_helper_crash(
+                            &mut child,
+                            &mut active,
+                            taken,
+                            &mut generation,
+                            &event_tx,
+                            Some(reason.to_string()),
+                        );
+                        continue;
+                    }
+                }
+            }
         };
 
         let Ok(event) = recv_result else {
@@ -571,9 +647,13 @@ fn run_supervisor(cmd_rx: Receiver<EngineCmd>) {
             ActorEvent::Cmd(EngineCmd::Start { request, sink }) => {
                 // Cancel any prior active dictation on the helper.
                 if let Some(mut prev) = active.take() {
-                    if let Some(ref mut c) = child {
-                        if prev.stream_begun {
-                            let _ = c.send_drop(prev.stream_id);
+                    let drop_failed = match child.as_mut() {
+                        Some(c) if prev.stream_begun => c.send_drop(prev.stream_id).is_err(),
+                        _ => false,
+                    };
+                    if drop_failed {
+                        if let Some(old) = child.take() {
+                            old.stop();
                         }
                     }
                     if let Some(reply) = prev.finishing_reply.take() {
@@ -594,7 +674,9 @@ fn run_supervisor(cmd_rx: Receiver<EngineCmd>) {
                     replay_pcm: Vec::new(),
                     flushed_samples: 0,
                     stream_begun: false,
+                    end_sent: false,
                     last_text: String::new(),
+                    replay_floor_text: String::new(),
                     restarts: 0,
                     finishing_reply: None,
                 };
@@ -664,19 +746,12 @@ fn run_supervisor(cmd_rx: Receiver<EngineCmd>) {
                 if act.request.session_id != session_id || act.finishing_reply.is_some() {
                     continue;
                 }
-                // Keep bounded replay buffer in RAM for startup-ready and crash replay.
-                if act.replay_pcm.len() + samples.len() <= MAX_REPLAY_SAMPLES {
-                    act.replay_pcm.extend_from_slice(&samples);
-                }
+                // Retain the full utterance strictly in RAM for load buffering
+                // and mid-utterance helper restart replay. Never written to disk.
+                act.replay_pcm.extend_from_slice(&samples);
                 if let Some(ref mut c) = child {
                     if c.ready && act.stream_begun {
-                        let start = act.flushed_samples;
-                        if start < act.replay_pcm.len() {
-                            let slice = &act.replay_pcm[start..];
-                            if c.send_audio(slice).is_ok() {
-                                act.flushed_samples = act.replay_pcm.len();
-                            }
-                        } else if c.send_audio(&samples).is_err() {
+                        if let Err(err) = flush_pending_audio(c, act) {
                             let taken = active.take();
                             handle_helper_crash(
                                 &mut child,
@@ -684,7 +759,7 @@ fn run_supervisor(cmd_rx: Receiver<EngineCmd>) {
                                 taken,
                                 &mut generation,
                                 &event_tx,
-                                None,
+                                Some(err.to_string()),
                             );
                         }
                     }
@@ -727,9 +802,13 @@ fn run_supervisor(cmd_rx: Receiver<EngineCmd>) {
                     .unwrap_or(false);
                 if should_drop {
                     if let Some(mut act) = active.take() {
-                        if let Some(ref mut c) = child {
-                            if act.stream_begun {
-                                let _ = c.send_drop(act.stream_id);
+                        let drop_failed = match child.as_mut() {
+                            Some(c) if act.stream_begun => c.send_drop(act.stream_id).is_err(),
+                            _ => false,
+                        };
+                        if drop_failed {
+                            if let Some(old) = child.take() {
+                                old.stop();
                             }
                         }
                         if let Some(r) = act.finishing_reply.take() {
@@ -742,6 +821,9 @@ fn run_supervisor(cmd_rx: Receiver<EngineCmd>) {
             ActorEvent::Reply(reply_gen, reply) => {
                 if reply_gen != generation {
                     continue;
+                }
+                if let Some(ref mut c) = child {
+                    c.last_activity = Instant::now();
                 }
                 match reply {
                     HelperReply::Ready => {
@@ -771,7 +853,10 @@ fn run_supervisor(cmd_rx: Receiver<EngineCmd>) {
                     }
                     HelperReply::Text { id, text } => {
                         if let Some(ref mut act) = active {
-                            if act.stream_id == id {
+                            if act.stream_id == id
+                                && replay_text_caught_up(&text, &act.replay_floor_text)
+                            {
+                                act.replay_floor_text.clear();
                                 act.last_text = text.clone();
                                 act.sink.on_text(&act.request.session_id, text);
                             }
@@ -782,7 +867,13 @@ fn run_supervisor(cmd_rx: Receiver<EngineCmd>) {
                             active.as_ref().map(|a| a.stream_id == id).unwrap_or(false);
                         if matches_active {
                             if let Some(mut act) = active.take() {
-                                let final_text = if text.is_empty() { act.last_text } else { text };
+                                let final_text = if text.trim().is_empty()
+                                    || !replay_text_caught_up(&text, &act.replay_floor_text)
+                                {
+                                    act.last_text
+                                } else {
+                                    text
+                                };
                                 if let Some(reply_tx) = act.finishing_reply.take() {
                                     let _ = reply_tx.send(final_text);
                                 }
@@ -827,6 +918,16 @@ fn run_supervisor(cmd_rx: Receiver<EngineCmd>) {
     }
 }
 
+fn flush_pending_audio(child: &mut RunningChild, act: &mut ActiveDictation) -> io::Result<()> {
+    while act.flushed_samples < act.replay_pcm.len() {
+        let end = (act.flushed_samples + REPLAY_FRAME_SAMPLES).min(act.replay_pcm.len());
+        child.send_audio(&act.replay_pcm[act.flushed_samples..end])?;
+        act.flushed_samples = end;
+        child.last_activity = Instant::now();
+    }
+    Ok(())
+}
+
 fn begin_and_flush(child: &mut RunningChild, act: &mut ActiveDictation) -> io::Result<()> {
     child.send_begin(
         act.stream_id,
@@ -835,24 +936,18 @@ fn begin_and_flush(child: &mut RunningChild, act: &mut ActiveDictation) -> io::R
         act.request.boost_score,
     )?;
     act.stream_begun = true;
+    act.end_sent = false;
     act.flushed_samples = 0;
-    if !act.replay_pcm.is_empty() {
-        for chunk in act.replay_pcm.chunks(16_000) {
-            child.send_audio(chunk)?;
-        }
-        act.flushed_samples = act.replay_pcm.len();
-    }
-    Ok(())
+    child.last_activity = Instant::now();
+    flush_pending_audio(child, act)
 }
 
 fn flush_remaining_and_end(child: &mut RunningChild, act: &mut ActiveDictation) -> io::Result<()> {
-    if act.flushed_samples < act.replay_pcm.len() {
-        for chunk in act.replay_pcm[act.flushed_samples..].chunks(16_000) {
-            child.send_audio(chunk)?;
-        }
-        act.flushed_samples = act.replay_pcm.len();
-    }
-    child.send_end(act.stream_id)
+    flush_pending_audio(child, act)?;
+    child.send_end(act.stream_id)?;
+    act.end_sent = true;
+    child.last_activity = Instant::now();
+    Ok(())
 }
 
 fn handle_helper_crash(
@@ -870,12 +965,16 @@ fn handle_helper_crash(
         return;
     };
 
-    // Spec: restart helper once and replay buffered audio; on a second exit,
-    // end dictation with whatever text was emitted so far and report HelperStopped.
+    // Spec: restart helper once and replay the full utterance; on a second exit
+    // or stall, end dictation with text displayed so far and report HelperStopped.
     if act.restarts == 0 {
         act.restarts = 1;
         act.stream_begun = false;
+        act.end_sent = false;
         act.flushed_samples = 0;
+        if act.replay_floor_text.is_empty() && !act.last_text.is_empty() {
+            act.replay_floor_text = act.last_text.clone();
+        }
         *generation = generation.wrapping_add(1);
 
         let respawn = locate_voice_helper().and_then(|bin| {

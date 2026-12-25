@@ -195,8 +195,15 @@ impl RecognizerBackend for SherpaBackend {
             }
         }
 
-        let alphabet = TokenAlphabet::from_file(&tokens)
+        let tokens_contents = std::fs::read_to_string(&tokens)
             .map_err(|e| format!("failed to read tokens.txt: {e}"))?;
+        let alphabet = TokenAlphabet::parse(&tokens_contents);
+
+        if !bpe_vocab.is_file() {
+            let vocab = crate::vocab::generate_bpe_vocab(&tokens_contents);
+            std::fs::write(&bpe_vocab, vocab)
+                .map_err(|e| format!("failed to create bpe.vocab: {e}"))?;
+        }
 
         let mut config = sherpa_onnx::OnlineRecognizerConfig::default();
         config.model_config.transducer.encoder = Some(encoder.to_string_lossy().into_owned());
@@ -209,18 +216,14 @@ impl RecognizerBackend for SherpaBackend {
         config.max_active_paths = 4;
         config.enable_endpoint = false;
         config.hotwords_score = 1.5;
-
-        let has_bpe_vocab = bpe_vocab.is_file();
-        if has_bpe_vocab {
-            config.model_config.modeling_unit = Some("bpe".to_string());
-            config.model_config.bpe_vocab = Some(bpe_vocab.to_string_lossy().into_owned());
-        }
+        config.model_config.modeling_unit = Some("bpe".to_string());
+        config.model_config.bpe_vocab = Some(bpe_vocab.to_string_lossy().into_owned());
 
         let recognizer = sherpa_onnx::OnlineRecognizer::create(&config)
             .ok_or_else(|| "sherpa-onnx failed to initialize OnlineRecognizer".to_string())?;
 
         self.recognizer = Some(recognizer);
-        self.hotwords_enabled = has_bpe_vocab;
+        self.hotwords_enabled = true;
         Ok(alphabet)
     }
 

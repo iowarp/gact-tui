@@ -8,7 +8,7 @@ use std::collections::{HashMap, HashSet};
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufReader, Read, Write};
 use std::path::{Component, Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -88,11 +88,25 @@ pub fn ensure_bpe_vocab(dir: &Path) -> io::Result<()> {
     let tokens_path = dir.join("tokens.txt");
     let tokens = fs::read_to_string(&tokens_path)?;
     let vocab = generate_bpe_vocab(&tokens);
-    fs::write(&vocab_path, vocab)
+    let tmp_path = dir.join(format!(
+        ".bpe.vocab.tmp-{}-{}",
+        std::process::id(),
+        rand::random::<u32>()
+    ));
+    fs::write(&tmp_path, vocab)?;
+    if let Err(err) = fs::rename(&tmp_path, &vocab_path) {
+        let _ = fs::remove_file(&tmp_path);
+        if vocab_path.is_file() {
+            return Ok(());
+        }
+        return Err(err);
+    }
+    Ok(())
 }
 
 /// Generate SentencePiece-style `bpe.vocab` (`<token>\t-<line_number>`) from
-/// `tokens.txt` while skipping the appended `<blk>` blank token.
+/// `tokens.txt` using 1-based line numbers (e.g. line 2 `▁th` -> `▁th\t-2`)
+/// while skipping the appended `<blk>` blank token.
 pub fn generate_bpe_vocab(tokens_txt: &str) -> String {
     let mut out = String::new();
     for (line_idx, line) in tokens_txt.lines().enumerate() {
@@ -107,10 +121,11 @@ pub fn generate_bpe_vocab(tokens_txt: &str) -> String {
         if parts.next().is_none() || token == "<blk>" {
             continue;
         }
+        let line_number = line_idx + 1;
         out.push_str(token);
         out.push('\t');
         out.push('-');
-        out.push_str(&line_idx.to_string());
+        out.push_str(&line_number.to_string());
         out.push('\n');
     }
     out
@@ -220,6 +235,31 @@ pub fn download_and_install_entry<F>(
     entry: &ModelCatalogEntry,
     cancel: &AtomicBool,
     available_space_override: Option<u64>,
+    on_progress: F,
+) -> DownloadOutcome
+where
+    F: FnMut(VoiceModelState),
+{
+    let keep_part = AtomicBool::new(false);
+    download_and_install_entry_with_cancel_policy(
+        models_dir,
+        entry,
+        cancel,
+        &keep_part,
+        available_space_override,
+        on_progress,
+    )
+}
+
+/// Like [`download_and_install_entry`], with explicit control over whether a
+/// cancellation deletes `<id>.part` (user-initiated cancel) or preserves it
+/// (app shutdown / pause for next-startup auto-resume).
+pub fn download_and_install_entry_with_cancel_policy<F>(
+    models_dir: &Path,
+    entry: &ModelCatalogEntry,
+    cancel: &AtomicBool,
+    delete_part_on_cancel: &AtomicBool,
+    available_space_override: Option<u64>,
     mut on_progress: F,
 ) -> DownloadOutcome
 where
@@ -281,16 +321,8 @@ where
                 existing_bytes = downloaded;
             }
             Err(DownloadErr::Cancelled(bytes)) => {
-                let state = VoiceModelState {
-                    id: entry.id,
-                    phase: VoiceModelPhase::NotInstalled,
-                    bytes_downloaded: bytes,
-                    total_bytes: entry.download_bytes,
-                    bytes_per_second: None,
-                    error_code: None,
-                    required_bytes: None,
-                    error_message: None,
-                };
+                let state =
+                    finalize_cancelled_state(&part_path, entry, bytes, delete_part_on_cancel);
                 on_progress(state.clone());
                 return DownloadOutcome {
                     final_state: state,
@@ -323,16 +355,8 @@ where
     }
 
     if cancel.load(Ordering::Relaxed) {
-        let state = VoiceModelState {
-            id: entry.id,
-            phase: VoiceModelPhase::NotInstalled,
-            bytes_downloaded: existing_bytes,
-            total_bytes: entry.download_bytes,
-            bytes_per_second: None,
-            error_code: None,
-            required_bytes: None,
-            error_message: None,
-        };
+        let state =
+            finalize_cancelled_state(&part_path, entry, existing_bytes, delete_part_on_cancel);
         on_progress(state.clone());
         return DownloadOutcome {
             final_state: state,
@@ -372,16 +396,8 @@ where
             }
         }
         Ok(None) => {
-            let state = VoiceModelState {
-                id: entry.id,
-                phase: VoiceModelPhase::NotInstalled,
-                bytes_downloaded: existing_bytes,
-                total_bytes: entry.download_bytes,
-                bytes_per_second: None,
-                error_code: None,
-                required_bytes: None,
-                error_message: None,
-            };
+            let state =
+                finalize_cancelled_state(&part_path, entry, existing_bytes, delete_part_on_cancel);
             on_progress(state.clone());
             return DownloadOutcome {
                 final_state: state,
@@ -463,16 +479,8 @@ where
         }
         Ok(false) => {
             let _ = fs::remove_dir_all(&staging_dir);
-            let state = VoiceModelState {
-                id: entry.id,
-                phase: VoiceModelPhase::NotInstalled,
-                bytes_downloaded: existing_bytes,
-                total_bytes: entry.download_bytes,
-                bytes_per_second: None,
-                error_code: None,
-                required_bytes: None,
-                error_message: None,
-            };
+            let state =
+                finalize_cancelled_state(&part_path, entry, existing_bytes, delete_part_on_cancel);
             on_progress(state.clone());
             DownloadOutcome {
                 final_state: state,
@@ -770,6 +778,30 @@ fn unpack_model_archive(
     Ok(true)
 }
 
+fn finalize_cancelled_state(
+    part_path: &Path,
+    entry: &ModelCatalogEntry,
+    bytes_downloaded: u64,
+    delete_part_on_cancel: &AtomicBool,
+) -> VoiceModelState {
+    let remaining_bytes = if delete_part_on_cancel.load(Ordering::Acquire) {
+        let _ = fs::remove_file(part_path);
+        0
+    } else {
+        bytes_downloaded
+    };
+    VoiceModelState {
+        id: entry.id,
+        phase: VoiceModelPhase::NotInstalled,
+        bytes_downloaded: remaining_bytes,
+        total_bytes: entry.download_bytes,
+        bytes_per_second: None,
+        error_code: None,
+        required_bytes: None,
+        error_message: None,
+    }
+}
+
 fn failed_state(
     entry: &ModelCatalogEntry,
     bytes_downloaded: u64,
@@ -790,22 +822,47 @@ fn failed_state(
 }
 
 struct ActiveDownload {
+    run_id: u64,
     cancel: Arc<AtomicBool>,
+    delete_part_on_cancel: Arc<AtomicBool>,
     state: VoiceModelState,
 }
 
 /// Coordinates active model downloads and disk status across all desktop windows.
 pub struct ModelManager {
     models_dir: PathBuf,
+    catalog: HashMap<VoiceModelId, ModelCatalogEntry>,
     active: Mutex<HashMap<VoiceModelId, ActiveDownload>>,
+    next_run_id: AtomicU64,
 }
 
 impl ModelManager {
     pub fn new(storage_root: &Path) -> Self {
+        let entries = VoiceModelId::ALL.into_iter().map(catalog_entry).collect();
+        Self::new_with_catalog(storage_root, entries)
+    }
+
+    pub fn new_with_catalog(storage_root: &Path, entries: Vec<ModelCatalogEntry>) -> Self {
+        let mut catalog = HashMap::new();
+        for id in VoiceModelId::ALL {
+            catalog.insert(id, catalog_entry(id));
+        }
+        for entry in entries {
+            catalog.insert(entry.id, entry);
+        }
         Self {
             models_dir: models_dir_from_storage_root(storage_root),
+            catalog,
             active: Mutex::new(HashMap::new()),
+            next_run_id: AtomicU64::new(1),
         }
+    }
+
+    fn catalog_for(&self, id: VoiceModelId) -> ModelCatalogEntry {
+        self.catalog
+            .get(&id)
+            .cloned()
+            .unwrap_or_else(|| catalog_entry(id))
     }
 
     pub fn models_dir(&self) -> &Path {
@@ -820,19 +877,54 @@ impl ModelManager {
                 if let Some(active) = guard.as_ref().and_then(|map| map.get(&id)) {
                     active.state.clone()
                 } else {
-                    disk_model_state(&self.models_dir, &catalog_entry(id))
+                    disk_model_state(&self.models_dir, &self.catalog_for(id))
                 }
             })
             .collect()
     }
 
-    pub fn installed_model_dir(&self, id: VoiceModelId) -> Option<PathBuf> {
+    /// Return the installed model directory, ensuring `bpe.vocab` exists and
+    /// propagating any `bpe.vocab` creation/read failure instead of swallowing it.
+    pub fn installed_model_dir(&self, id: VoiceModelId) -> Result<Option<PathBuf>, String> {
         if is_model_installed(&self.models_dir, id) {
             let dir = model_dir(&self.models_dir, id);
-            let _ = ensure_bpe_vocab(&dir);
-            Some(dir)
+            ensure_bpe_vocab(&dir).map_err(|err| {
+                format!(
+                    "Could not prepare bpe.vocab for model {}: {err}",
+                    id.as_str()
+                )
+            })?;
+            Ok(Some(dir))
         } else {
-            None
+            Ok(None)
+        }
+    }
+
+    /// Automatically resume any interrupted `.part` downloads found on disk at
+    /// startup (from a network drop, app exit, or crash). User-initiated
+    /// cancellations delete `.part`, so cancelled downloads are never resumed.
+    pub fn resume_interrupted_downloads<F>(self: &Arc<Self>, emit: F)
+    where
+        F: Fn(VoiceModelState) + Send + Sync + 'static,
+    {
+        let emit = Arc::new(emit);
+        for id in VoiceModelId::ALL {
+            if is_model_installed(&self.models_dir, id) {
+                continue;
+            }
+            let part_path = model_part_path(&self.models_dir, id);
+            let Ok(meta) = fs::metadata(&part_path) else {
+                continue;
+            };
+            if !meta.is_file() {
+                continue;
+            }
+            if meta.len() == 0 {
+                let _ = fs::remove_file(&part_path);
+                continue;
+            }
+            let emit_clone = Arc::clone(&emit);
+            self.start_download(id, move |state| emit_clone(state));
         }
     }
 
@@ -841,8 +933,10 @@ impl ModelManager {
     where
         F: Fn(VoiceModelState) + Send + Sync + 'static,
     {
-        let entry = catalog_entry(id);
+        let entry = self.catalog_for(id);
         let cancel = Arc::new(AtomicBool::new(false));
+        let delete_part_on_cancel = Arc::new(AtomicBool::new(false));
+        let run_id = self.next_run_id.fetch_add(1, Ordering::Relaxed);
         {
             let Ok(mut map) = self.active.lock() else {
                 return;
@@ -872,7 +966,9 @@ impl ModelManager {
             map.insert(
                 id,
                 ActiveDownload {
+                    run_id,
                     cancel: Arc::clone(&cancel),
+                    delete_part_on_cancel: Arc::clone(&delete_part_on_cancel),
                     state: initial.clone(),
                 },
             );
@@ -883,25 +979,34 @@ impl ModelManager {
         std::thread::Builder::new()
             .name(format!("clio-voice-download-{}", id.as_str()))
             .spawn(move || {
-                let outcome = download_and_install_entry(
+                let outcome = download_and_install_entry_with_cancel_policy(
                     &manager.models_dir,
                     &entry,
                     &cancel,
+                    &delete_part_on_cancel,
                     None,
                     |state| {
                         if let Ok(mut map) = manager.active.lock() {
                             if let Some(active) = map.get_mut(&id) {
-                                active.state = state.clone();
+                                if active.run_id == run_id {
+                                    active.state = state.clone();
+                                }
                             }
                         }
                         emit(state);
                     },
                 );
                 if let Ok(mut map) = manager.active.lock() {
-                    if matches!(
-                        outcome.final_state.phase,
-                        VoiceModelPhase::Ready | VoiceModelPhase::NotInstalled
-                    ) {
+                    let is_same_run = map
+                        .get(&id)
+                        .map(|active| active.run_id == run_id)
+                        .unwrap_or(false);
+                    if is_same_run
+                        && matches!(
+                            outcome.final_state.phase,
+                            VoiceModelPhase::Ready | VoiceModelPhase::NotInstalled
+                        )
+                    {
                         map.remove(&id);
                     }
                 }
@@ -909,18 +1014,45 @@ impl ModelManager {
             .ok();
     }
 
-    pub fn cancel_download(&self, id: VoiceModelId) {
-        if let Ok(map) = self.active.lock() {
+    /// User-initiated cancel: abort any active download and remove `<id>.part`
+    /// so startup auto-resume will NOT restart a download the person cancelled.
+    pub fn cancel_download<F>(&self, id: VoiceModelId, emit: F)
+    where
+        F: Fn(VoiceModelState),
+    {
+        let mut had_inflight_worker = false;
+        if let Ok(mut map) = self.active.lock() {
             if let Some(active) = map.get(&id) {
-                active.cancel.store(true, Ordering::Relaxed);
+                if matches!(
+                    active.state.phase,
+                    VoiceModelPhase::Downloading
+                        | VoiceModelPhase::Checking
+                        | VoiceModelPhase::Unpacking
+                ) {
+                    active.delete_part_on_cancel.store(true, Ordering::Release);
+                    active.cancel.store(true, Ordering::Release);
+                    had_inflight_worker = true;
+                } else {
+                    map.remove(&id);
+                }
             }
+        }
+        if !had_inflight_worker {
+            let part = model_part_path(&self.models_dir, id);
+            if part.exists() {
+                let _ = fs::remove_file(&part);
+            }
+            let state = disk_model_state(&self.models_dir, &self.catalog_for(id));
+            emit(state);
         }
     }
 
-    pub fn cancel_all(&self) {
+    /// App-shutdown pause: signal active downloads to stop while preserving
+    /// `<id>.part` on disk so the next startup automatically resumes them.
+    pub fn pause_all_for_shutdown(&self) {
         if let Ok(map) = self.active.lock() {
             for active in map.values() {
-                active.cancel.store(true, Ordering::Relaxed);
+                active.cancel.store(true, Ordering::Release);
             }
         }
     }
@@ -929,9 +1061,11 @@ impl ModelManager {
     where
         F: Fn(VoiceModelState),
     {
-        self.cancel_download(id);
         if let Ok(mut map) = self.active.lock() {
-            map.remove(&id);
+            if let Some(active) = map.remove(&id) {
+                active.delete_part_on_cancel.store(true, Ordering::Release);
+                active.cancel.store(true, Ordering::Release);
+            }
         }
         let dir = model_dir(&self.models_dir, id);
         if dir.exists() {
@@ -942,7 +1076,7 @@ impl ModelManager {
         if part.exists() {
             let _ = fs::remove_file(&part);
         }
-        let state = disk_model_state(&self.models_dir, &catalog_entry(id));
+        let state = disk_model_state(&self.models_dir, &self.catalog_for(id));
         emit(state);
         Ok(())
     }

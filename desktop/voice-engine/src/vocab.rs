@@ -289,10 +289,11 @@ fn strip_accents(ch: char) -> String {
     stripped
 }
 
-/// Generate a `bpe.vocab` file from `tokens.txt` lines (`<token>\t-<line_number>`).
+/// Generate a `bpe.vocab` file from `tokens.txt` lines (`<token>\t-<line_number>`)
+/// using 1-based line numbers (e.g. line 2 `▁th` -> `▁th\t-2`).
 ///
-/// Matches SentencePiece's expected descending merge priority order while
-/// skipping the appended CTC/transducer `<blk>` blank token.
+/// Matches SentencePiece's expected strictly negative descending merge priority
+/// scores while skipping the appended CTC/transducer `<blk>` blank token.
 pub fn generate_bpe_vocab(tokens_txt: &str) -> String {
     let mut out = String::new();
     for (line_idx, line) in tokens_txt.lines().enumerate() {
@@ -306,10 +307,11 @@ pub fn generate_bpe_vocab(tokens_txt: &str) -> String {
         if token == "<blk>" {
             continue;
         }
+        let line_number = line_idx + 1;
         out.push_str(token);
         out.push('\t');
         out.push('-');
-        out.push_str(&line_idx.to_string());
+        out.push_str(&line_number.to_string());
         out.push('\n');
     }
     out

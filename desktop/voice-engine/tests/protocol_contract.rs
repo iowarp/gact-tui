@@ -184,7 +184,14 @@ fn hotwords_sanitizer_preserves_accents_when_model_has_accented_tokens() {
 fn generate_bpe_vocab_skips_blank_and_orders_descending() {
     let tokens = "<unk> 0\n\u{2581} 1\n\u{2581}th 2\n<blk> 3\n";
     let vocab = generate_bpe_vocab(tokens);
-    assert_eq!(vocab, "<unk>\t-0\n\u{2581}\t-1\n\u{2581}th\t-2\n");
+    assert_eq!(vocab, "<unk>\t-1\n\u{2581}\t-2\n\u{2581}th\t-3\n");
+
+    // Line 2 `▁th` maps directly to `▁th\t-2` as specified in the plan.
+    let plan_example = "<unk> 0\n\u{2581}th 1\n<blk> 2\n";
+    assert_eq!(
+        generate_bpe_vocab(plan_example),
+        "<unk>\t-1\n\u{2581}th\t-2\n"
+    );
 }
 
 struct FakeBackend {

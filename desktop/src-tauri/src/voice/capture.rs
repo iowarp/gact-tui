@@ -11,7 +11,8 @@ use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{DeviceId, ErrorKind, SampleFormat, StreamConfig};
 use std::f64::consts::PI;
 use std::str::FromStr;
-use std::sync::mpsc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{mpsc, Arc, Mutex};
 
 /// Target sample rate for both Nemotron local models and ElevenLabs Scribe.
 pub const TARGET_SAMPLE_RATE: u32 = 16_000;
@@ -180,6 +181,19 @@ impl PcmResampler {
             }
         }
     }
+
+    /// Flush any remaining buffered tail samples (`< CHUNK_SAMPLES`) when
+    /// capture finishes cleanly so the end of the utterance is never clipped.
+    pub fn flush<F>(&mut self, mut on_chunk: F)
+    where
+        F: FnMut(Vec<i16>, f32),
+    {
+        if !self.pending_pcm.is_empty() {
+            let tail: Vec<i16> = self.pending_pcm.drain(..).collect();
+            let level = compute_audio_level(&tail);
+            on_chunk(tail, level);
+        }
+    }
 }
 
 #[inline]
@@ -204,31 +218,53 @@ pub fn compute_audio_level(samples: &[i16]) -> f32 {
     boosted as f32
 }
 
-/// Running capture handle. Dropping or calling `stop` immediately stops the
-/// `cpal` stream and releases the microphone.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum CaptureStopMode {
+    Flush,
+    Discard,
+}
+
+/// Running capture handle. Stopping cleanly releases the microphone and either
+/// flushes remaining buffered tail samples (`stop_and_flush`) or discards them
+/// (`stop_discard`).
 pub struct CaptureHandle {
-    stop_tx: Option<mpsc::Sender<()>>,
+    stop_tx: Option<mpsc::Sender<CaptureStopMode>>,
     join: Option<std::thread::JoinHandle<()>>,
 }
 
 impl CaptureHandle {
-    pub fn stop(mut self) {
-        self.stop_inner();
+    /// Stop the stream and synchronously flush any remaining buffered tail
+    /// samples through `on_chunk` before returning.
+    pub fn stop_and_flush(mut self) {
+        self.stop_inner(CaptureStopMode::Flush, true);
     }
 
-    fn stop_inner(&mut self) {
+    /// Stop the stream without flushing pending tail samples.
+    pub fn stop_discard(mut self) {
+        self.stop_inner(CaptureStopMode::Discard, true);
+    }
+
+    /// Signal the stream to stop without joining synchronously on the caller's
+    /// thread (safe if invoked from an audio or error callback).
+    pub fn detach_stop(mut self) {
+        self.stop_inner(CaptureStopMode::Discard, false);
+    }
+
+    fn stop_inner(&mut self, mode: CaptureStopMode, join_thread: bool) {
         if let Some(tx) = self.stop_tx.take() {
-            let _ = tx.send(());
+            let _ = tx.send(mode);
         }
         if let Some(handle) = self.join.take() {
-            let _ = handle.join();
+            if join_thread && std::thread::current().id() != handle.thread().id() {
+                let _ = handle.join();
+            }
         }
     }
 }
 
 impl Drop for CaptureHandle {
     fn drop(&mut self) {
-        self.stop_inner();
+        self.stop_inner(CaptureStopMode::Discard, true);
     }
 }
 
@@ -241,7 +277,7 @@ pub struct StartedCapture {
 ///
 /// The `cpal::Stream` is kept on a dedicated capture thread because `Stream` is
 /// `!Send` on some platforms; stopping `CaptureHandle` cleanly drops the stream
-/// on that same thread.
+/// on that same thread and optionally flushes final buffered samples.
 pub fn start_capture<FChunk, FProblem>(
     requested_device_id: Option<&str>,
     on_chunk: FChunk,
@@ -267,7 +303,9 @@ where
         .map(ToString::to_string);
 
     let (ready_tx, ready_rx) = mpsc::channel::<Result<bool, VoiceProblem>>();
-    let (stop_tx, stop_rx) = mpsc::channel::<()>();
+    let (stop_tx, stop_rx) = mpsc::channel::<CaptureStopMode>();
+    let stop_tx_for_err = stop_tx.clone();
+    let on_problem = Arc::new(on_problem);
 
     let join = std::thread::Builder::new()
         .name("clio-voice-capture".to_string())
@@ -317,13 +355,17 @@ where
             let channels = supported_config.channels();
             let stream_config: StreamConfig = supported_config.into();
 
+            let shared_sink = Arc::new(Mutex::new((
+                PcmResampler::new(sample_rate, channels),
+                on_chunk,
+            )));
+
             let stream_result = build_typed_input_stream(
                 &device,
                 stream_config,
                 sample_format,
-                sample_rate,
-                channels,
-                on_chunk,
+                Arc::clone(&shared_sink),
+                stop_tx_for_err,
                 on_problem,
             );
 
@@ -343,8 +385,17 @@ where
             let _ = ready_tx.send(Ok(using_default_fallback));
 
             // Keep stream alive until stop signal arrives.
-            let _ = stop_rx.recv();
+            let stop_mode = stop_rx.recv().unwrap_or(CaptureStopMode::Discard);
+            // Drop stream first so no further cpal audio callbacks can execute
+            // while we flush the remaining buffered tail samples.
             drop(stream);
+
+            if stop_mode == CaptureStopMode::Flush {
+                if let Ok(mut guard) = shared_sink.lock() {
+                    let (ref mut resampler, ref mut chunk_cb) = *guard;
+                    resampler.flush(chunk_cb);
+                }
+            }
         })
         .map_err(|err| {
             VoiceProblem::with_message(
@@ -376,28 +427,40 @@ fn build_typed_input_stream<FChunk, FProblem>(
     device: &cpal::Device,
     config: StreamConfig,
     sample_format: SampleFormat,
-    sample_rate: u32,
-    channels: u16,
-    mut on_chunk: FChunk,
-    on_problem: FProblem,
+    shared_sink: Arc<Mutex<(PcmResampler, FChunk)>>,
+    stop_tx_for_err: mpsc::Sender<CaptureStopMode>,
+    on_problem: Arc<FProblem>,
 ) -> Result<cpal::Stream, cpal::Error>
 where
     FChunk: FnMut(Vec<i16>, f32) + Send + 'static,
     FProblem: Fn(VoiceProblem) + Send + Sync + 'static,
 {
-    let mut resampler = PcmResampler::new(sample_rate, channels);
+    let problem_sent = Arc::new(AtomicBool::new(false));
     let err_cb = move |err: cpal::Error| {
         if matches!(err.kind(), ErrorKind::DeviceChanged | ErrorKind::Xrun) {
             return;
         }
-        on_problem(map_cpal_error(&err));
+        if problem_sent.swap(true, Ordering::AcqRel) {
+            return;
+        }
+        // Signal the capture thread to tear down the stream without blocking or
+        // joining from cpal's audio/error callback thread.
+        let _ = stop_tx_for_err.send(CaptureStopMode::Discard);
+        let mapped = map_cpal_error(&err);
+        let cb = Arc::clone(&on_problem);
+        let _ = std::thread::Builder::new()
+            .name("clio-voice-err".to_string())
+            .spawn(move || cb(mapped));
     };
 
     match sample_format {
         SampleFormat::F32 => device.build_input_stream(
             config,
             move |data: &[f32], _| {
-                resampler.push_interleaved_f32(data, &mut on_chunk);
+                if let Ok(mut guard) = shared_sink.lock() {
+                    let (ref mut resampler, ref mut on_chunk) = *guard;
+                    resampler.push_interleaved_f32(data, on_chunk);
+                }
             },
             err_cb,
             None,
@@ -412,7 +475,10 @@ where
                     for &s in data {
                         f32_buf.push(f32::from(s) / 32768.0);
                     }
-                    resampler.push_interleaved_f32(&f32_buf, &mut on_chunk);
+                    if let Ok(mut guard) = shared_sink.lock() {
+                        let (ref mut resampler, ref mut on_chunk) = *guard;
+                        resampler.push_interleaved_f32(&f32_buf, on_chunk);
+                    }
                 },
                 err_cb,
                 None,
@@ -428,7 +494,10 @@ where
                     for &s in data {
                         f32_buf.push((f64::from(s) / 2_147_483_648.0) as f32);
                     }
-                    resampler.push_interleaved_f32(&f32_buf, &mut on_chunk);
+                    if let Ok(mut guard) = shared_sink.lock() {
+                        let (ref mut resampler, ref mut on_chunk) = *guard;
+                        resampler.push_interleaved_f32(&f32_buf, on_chunk);
+                    }
                 },
                 err_cb,
                 None,
@@ -444,7 +513,10 @@ where
                     for &s in data {
                         f32_buf.push((f32::from(s) - 32768.0) / 32768.0);
                     }
-                    resampler.push_interleaved_f32(&f32_buf, &mut on_chunk);
+                    if let Ok(mut guard) = shared_sink.lock() {
+                        let (ref mut resampler, ref mut on_chunk) = *guard;
+                        resampler.push_interleaved_f32(&f32_buf, on_chunk);
+                    }
                 },
                 err_cb,
                 None,

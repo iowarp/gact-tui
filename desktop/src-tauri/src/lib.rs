@@ -333,22 +333,6 @@ pub fn run() {
         .setup(move |app| {
             startup_window::record_setup_entered();
             notifications::install(app.handle());
-            if let Ok(app_data) = app.path().app_local_data_dir() {
-                let voice_storage = if brand_backend::is_managed_install() {
-                    app.path()
-                        .resource_dir()
-                        .map(sidecar_setup::plain_path)
-                        .ok()
-                        .and_then(|res| {
-                            sidecar_setup::prepare_managed_storage_root(&res, &app_data).ok()
-                        })
-                        .unwrap_or_else(|| app_data.clone())
-                } else {
-                    app_data
-                };
-                app.state::<voice::VoiceService>()
-                    .init_storage(sidecar_setup::plain_path(voice_storage));
-            }
             let version = app.package_info().version.to_string();
             package_version::remember_app_version(&version);
             // Resolve + remember the persisted boot-log path before anything
@@ -384,6 +368,9 @@ pub fn run() {
                         Err(error) => {
                             let msg = format!("resolve desktop app-data directory: {error}");
                             supervisor_boot_log::boot_log_line(&msg);
+                            boot_handle
+                                .state::<voice::VoiceService>()
+                                .fail_storage(msg.clone());
                             let sup = boot_handle.state::<Mutex<Supervisor>>();
                             supervisor_state::lock_recover(&sup).set_error(msg);
                             return;
@@ -398,6 +385,9 @@ pub fn run() {
                         Err(error) => {
                             let msg = format!("resolve desktop resource directory: {error}");
                             supervisor_boot_log::boot_log_line(&msg);
+                            boot_handle
+                                .state::<voice::VoiceService>()
+                                .fail_storage(msg.clone());
                             let sup = boot_handle.state::<Mutex<Supervisor>>();
                             supervisor_state::lock_recover(&sup).set_error(msg);
                             return;
@@ -410,6 +400,9 @@ pub fn run() {
                             Err(error) => {
                                 let msg = format!("prepare managed storage root: {error}");
                                 supervisor_boot_log::boot_log_line(&msg);
+                                boot_handle
+                                    .state::<voice::VoiceService>()
+                                    .fail_storage(msg.clone());
                                 let sup = boot_handle.state::<Mutex<Supervisor>>();
                                 supervisor_state::lock_recover(&sup).set_error(msg);
                                 return;
@@ -418,6 +411,14 @@ pub fn run() {
                     } else {
                         app_data.clone()
                     };
+
+                    // Reuse the resolved managed storage root for voice models
+                    // without blocking first paint or silently falling back elsewhere,
+                    // and auto-resume any interrupted `.part` downloads.
+                    boot_handle.state::<voice::VoiceService>().init_storage(
+                        boot_handle.clone(),
+                        sidecar_setup::plain_path(managed_storage.clone()),
+                    );
 
                     if let Err(error) = sidecar_setup::install_model_cache_env(&managed_storage) {
                         supervisor_boot_log::boot_log_line(&format!(
@@ -523,6 +524,9 @@ pub fn run() {
                 #[cfg(target_os = "macos")]
                 tauri::WindowEvent::CloseRequested { api, .. } => {
                     api.prevent_close();
+                    if let Some(voice) = window.app_handle().try_state::<voice::VoiceService>() {
+                        voice.release_capture_for_window(window.label());
+                    }
                     // Hiding a fullscreen window leaves an empty black Space;
                     // leave fullscreen first and hide once its animation ends.
                     if window.is_fullscreen().unwrap_or(false) {
@@ -546,6 +550,7 @@ pub fn run() {
                     api.prevent_close();
                     let seq = CLOSE_PROMPT_SEQ.fetch_add(1, Ordering::SeqCst) + 1;
                     let app_handle = window.app_handle().clone();
+                    let window_label = window.label().to_string();
                     let _ = app_handle.emit(CLOSE_REQUESTED_EVENT, CloseRequestedPayload { seq });
                     thread::spawn(move || {
                         thread::sleep(CLOSE_PROMPT_ACK_TIMEOUT);
@@ -555,6 +560,9 @@ pub fn run() {
                         // cycle is in flight), so compare, don't just
                         // check "any ack ever happened".
                         if CLOSE_PROMPT_ACKED_SEQ.load(Ordering::SeqCst) < seq {
+                            if let Some(voice) = app_handle.try_state::<voice::VoiceService>() {
+                                voice.release_capture_for_window(&window_label);
+                            }
                             if let Some(window) = app_handle.get_webview_window("main") {
                                 let _ = window.hide();
                             }
@@ -564,7 +572,12 @@ pub fn run() {
                 }
                 // Native window destruction is one of the quit entry points
                 // request_quit guards against double teardown.
-                tauri::WindowEvent::Destroyed => request_quit(window.app_handle()),
+                tauri::WindowEvent::Destroyed => {
+                    if let Some(voice) = window.app_handle().try_state::<voice::VoiceService>() {
+                        voice.release_capture_for_window(window.label());
+                    }
+                    request_quit(window.app_handle());
+                }
                 _ => {}
             }
         })

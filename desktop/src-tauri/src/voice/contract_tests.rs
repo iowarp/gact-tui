@@ -10,8 +10,10 @@
 
 use crate::voice::capture::{PcmResampler, CHUNK_SAMPLES};
 use crate::voice::elevenlabs::{exchange_single_use_token, save_api_key_at, TokenExchangeError};
+use crate::voice::engine::{replay_text_caught_up, strength_to_boost_score};
 use crate::voice::models::{
-    download_and_install_entry, model_part_path, ModelCatalogEntry, REQUIRED_MODEL_FILES,
+    download_and_install_entry, model_dir, model_part_path, ModelCatalogEntry, ModelManager,
+    REQUIRED_MODEL_FILES,
 };
 use crate::voice::types::{
     ElevenlabsSaveKeyErrorCode, VoiceCaptureChunk, VoiceElevenlabsSaveKeyResponse,
@@ -237,12 +239,134 @@ fn interrupted_download_resumes_via_http_range_and_extracts_with_bpe_vocab() {
         "non-required archive files must not be extracted"
     );
     let bpe = fs::read_to_string(installed.join("bpe.vocab")).unwrap();
-    assert!(bpe.contains("\u{2581}hello\t-1"));
-    assert!(bpe.contains("\u{2581}world\t-2"));
+    assert!(bpe.contains("\u{2581}hello\t-2"));
+    assert!(bpe.contains("\u{2581}world\t-3"));
     assert!(!bpe.contains("<blk>"));
 
     let _ = server.join();
     let _ = fs::remove_dir_all(&root);
+}
+
+#[test]
+fn startup_auto_resumes_interrupted_part_but_not_user_cancelled_download() {
+    let (archive, sha256) = build_synthetic_model_archive(None);
+    let cut_point = archive.len() / 2;
+    let (url, requests, server) = spawn_range_server(Arc::new(archive.clone()), Some(cut_point), 0);
+
+    let storage_root = temp_test_dir("auto-resume");
+    let entry = ModelCatalogEntry {
+        id: VoiceModelId::En,
+        url: url.clone(),
+        download_bytes: archive.len() as u64,
+        unpacked_bytes: 1024,
+        sha256: sha256.clone(),
+    };
+
+    // Simulate an interrupted download leaving `<storage_root>/voice/models/en.part`.
+    let manager1 = Arc::new(ModelManager::new_with_catalog(
+        &storage_root,
+        vec![entry.clone()],
+    ));
+    let cancel = AtomicBool::new(false);
+    let out1 = download_and_install_entry(
+        manager1.models_dir(),
+        &entry,
+        &cancel,
+        Some(1024 * 1024 * 1024),
+        |_| {},
+    );
+    assert_eq!(out1.final_state.phase, VoiceModelPhase::Failed);
+    let part_path = model_part_path(manager1.models_dir(), VoiceModelId::En);
+    assert!(part_path.is_file());
+
+    // A fresh manager on next startup automatically resumes `en.part` to Ready.
+    let manager2 = Arc::new(ModelManager::new_with_catalog(
+        &storage_root,
+        vec![entry.clone()],
+    ));
+    let (done_tx, done_rx) = std::sync::mpsc::channel();
+    manager2.resume_interrupted_downloads(move |state| {
+        if matches!(
+            state.phase,
+            VoiceModelPhase::Ready | VoiceModelPhase::Failed
+        ) {
+            let _ = done_tx.send(state);
+        }
+    });
+    let resumed = done_rx
+        .recv_timeout(Duration::from_secs(10))
+        .expect("startup auto-resume finishes");
+    assert_eq!(resumed.phase, VoiceModelPhase::Ready);
+    assert!(requests.load(Ordering::SeqCst) >= 2);
+    assert!(!part_path.exists());
+    let _ = server.join();
+
+    // User cancellation must delete `.part` so next startup does NOT auto-resume it.
+    let cancel_root = temp_test_dir("cancel-no-resume");
+    let cancel_entry = ModelCatalogEntry {
+        id: VoiceModelId::Ml,
+        url: "http://127.0.0.1:1/must-not-be-called".to_string(),
+        download_bytes: archive.len() as u64,
+        unpacked_bytes: 1024,
+        sha256,
+    };
+    let manager_cancel = Arc::new(ModelManager::new_with_catalog(
+        &cancel_root,
+        vec![cancel_entry.clone()],
+    ));
+    fs::create_dir_all(manager_cancel.models_dir()).unwrap();
+    let ml_part = model_part_path(manager_cancel.models_dir(), VoiceModelId::Ml);
+    fs::write(&ml_part, &archive[..cut_point]).unwrap();
+    assert!(ml_part.is_file());
+
+    let mut cancelled_state = None;
+    manager_cancel.cancel_download(VoiceModelId::Ml, |s| cancelled_state = Some(s));
+    assert_eq!(
+        cancelled_state.expect("emitted cancel state").phase,
+        VoiceModelPhase::NotInstalled
+    );
+    assert!(
+        !ml_part.exists(),
+        "user cancel must remove .part so startup does not resume it"
+    );
+
+    let manager_after_cancel = Arc::new(ModelManager::new_with_catalog(
+        &cancel_root,
+        vec![cancel_entry],
+    ));
+    let resumed_any = Arc::new(AtomicBool::new(false));
+    let resumed_flag = Arc::clone(&resumed_any);
+    manager_after_cancel.resume_interrupted_downloads(move |_| {
+        resumed_flag.store(true, Ordering::SeqCst);
+    });
+    assert!(
+        !resumed_any.load(Ordering::SeqCst),
+        "cancelled download must not be auto-resumed on startup"
+    );
+
+    let _ = fs::remove_dir_all(&storage_root);
+    let _ = fs::remove_dir_all(&cancel_root);
+}
+
+#[test]
+fn installed_model_dir_propagates_bpe_vocab_creation_failure() {
+    let storage_root = temp_test_dir("bpe-fail");
+    let manager = ModelManager::new(&storage_root);
+    let dir = model_dir(manager.models_dir(), VoiceModelId::En);
+    fs::create_dir_all(&dir).unwrap();
+    for file in REQUIRED_MODEL_FILES {
+        fs::write(dir.join(file), b"<unk> 0\n\xe2\x96\x81th 1\n").unwrap();
+    }
+    // Block `bpe.vocab` with a directory so writing/renaming into `bpe.vocab` fails.
+    fs::create_dir(dir.join("bpe.vocab")).unwrap();
+
+    let res = manager.installed_model_dir(VoiceModelId::En);
+    assert!(
+        res.is_err(),
+        "bpe.vocab creation failure must propagate instead of silently disabling hotwords"
+    );
+
+    let _ = fs::remove_dir_all(&storage_root);
 }
 
 #[test]
@@ -531,4 +655,51 @@ fn resampler_downmixes_and_attenuates_above_nyquist() {
         max_abs_high * 4 < max_abs_pass,
         "anti-aliasing low-pass must attenuate 14 kHz tone well below 1 kHz tone ({max_abs_high} vs {max_abs_pass})"
     );
+}
+
+#[test]
+fn resampler_flush_delivers_final_partial_tail_samples() {
+    // 16 kHz mono: push 400 samples (< CHUNK_SAMPLES = 1600) so nothing emits
+    // yet, then flush() and confirm all 400 tail samples are delivered.
+    let mut resampler = PcmResampler::new(16_000, 1);
+    let tail_in: Vec<f32> = (0..400)
+        .map(|i| if i % 2 == 0 { 0.25 } else { -0.25 })
+        .collect();
+    let mut chunks = Vec::new();
+    resampler.push_interleaved_f32(&tail_in, |pcm, level| chunks.push((pcm, level)));
+    assert!(
+        chunks.is_empty(),
+        "sub-chunk input stays buffered until flush"
+    );
+
+    resampler.flush(|pcm, level| chunks.push((pcm, level)));
+    assert_eq!(chunks.len(), 1);
+    assert_eq!(chunks[0].0.len(), 400);
+    assert!(chunks[0].1 > 0.0);
+
+    // Flushing again with empty buffer emits nothing.
+    resampler.flush(|pcm, level| chunks.push((pcm, level)));
+    assert_eq!(chunks.len(), 1);
+}
+
+#[test]
+fn boost_strength_and_replay_regression_guard_match_plan() {
+    assert_eq!(strength_to_boost_score(0), 0.0);
+    assert_eq!(strength_to_boost_score(1), 1.0);
+    assert_eq!(strength_to_boost_score(2), 2.0);
+    assert_eq!(strength_to_boost_score(3), 3.0);
+
+    // Empty floor always passes.
+    assert!(replay_text_caught_up("hello", ""));
+    // Shorter prefix during restart replay must not overwrite already-shown text.
+    assert!(!replay_text_caught_up("hello", "hello world from clio"));
+    // Once replay reaches or exceeds prior length, updates resume.
+    assert!(replay_text_caught_up(
+        "hello world from clio",
+        "hello world from clio"
+    ));
+    assert!(replay_text_caught_up(
+        "hello world from clio desktop",
+        "hello world from clio"
+    ));
 }

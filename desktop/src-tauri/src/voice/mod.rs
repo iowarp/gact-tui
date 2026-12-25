@@ -28,21 +28,30 @@ use crate::voice::engine::{
 use crate::voice::media::MediaGuard;
 use crate::voice::models::ModelManager;
 use crate::voice::permissions::{
-    current_platform, media_control_mode, microphone_permission_status, open_microphone_settings,
+    current_platform, ensure_microphone_permission, media_control_mode,
+    microphone_permission_status, open_microphone_settings,
 };
 use crate::voice::types::{
     VoiceCaptureChunk, VoiceCaptureMode, VoiceDevicesResponse, VoiceElevenlabsSaveKeyResponse,
     VoiceElevenlabsStatusResponse, VoiceElevenlabsTokenResponse, VoiceLevelEvent,
-    VoiceLocalFinishResponse, VoiceLocalProblemEvent, VoiceLocalTextEvent, VoiceModelId,
-    VoiceModelState, VoiceProblem, VoiceProblemCode, VoiceStartResult, EVENT_VOICE_LEVEL,
-    EVENT_VOICE_LOCAL_PROBLEM, EVENT_VOICE_LOCAL_TEXT, EVENT_VOICE_MODEL_PROGRESS,
+    VoiceLocalFinishResponse, VoiceLocalProblemEvent, VoiceLocalTextEvent, VoiceMicPermission,
+    VoiceModelId, VoiceModelState, VoiceProblem, VoiceProblemCode, VoiceStartResult,
+    EVENT_VOICE_LEVEL, EVENT_VOICE_LOCAL_PROBLEM, EVENT_VOICE_LOCAL_TEXT,
+    EVENT_VOICE_MODEL_PROGRESS,
 };
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use base64::Engine as _;
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Arc, Condvar, Mutex};
+use std::time::Duration;
 use tauri::ipc::Channel;
-use tauri::{AppHandle, Emitter, State};
+use tauri::{AppHandle, Emitter, State, WebviewWindow};
+
+const STORAGE_WAIT_TIMEOUT: Duration = Duration::from_secs(15);
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+struct CaptureToken(u64);
 
 enum ActiveCaptureKind {
     Local {
@@ -54,15 +63,201 @@ enum ActiveCaptureKind {
 }
 
 struct ActiveCapture {
+    token: CaptureToken,
     session_id: String,
+    owner_window: String,
+    allow_chunks: Arc<AtomicBool>,
     capture: CaptureHandle,
     media_guard: Option<MediaGuard>,
     kind: ActiveCaptureKind,
 }
 
+enum CaptureSlot {
+    Starting {
+        token: CaptureToken,
+        session_id: String,
+        owner_window: String,
+        allow_chunks: Arc<AtomicBool>,
+        kind: ActiveCaptureKind,
+    },
+    Running(ActiveCapture),
+}
+
+impl CaptureSlot {
+    fn token(&self) -> CaptureToken {
+        match self {
+            Self::Starting { token, .. } => *token,
+            Self::Running(act) => act.token,
+        }
+    }
+
+    fn session_id(&self) -> &str {
+        match self {
+            Self::Starting { session_id, .. } => session_id,
+            Self::Running(act) => &act.session_id,
+        }
+    }
+
+    fn owner_window(&self) -> &str {
+        match self {
+            Self::Starting { owner_window, .. } => owner_window,
+            Self::Running(act) => &act.owner_window,
+        }
+    }
+}
+
+enum StorageInit {
+    Pending,
+    Ready(Arc<ModelManager>),
+    Failed(String),
+}
+
+fn is_token_active(active: &Arc<Mutex<Option<CaptureSlot>>>, token: CaptureToken) -> bool {
+    active
+        .lock()
+        .ok()
+        .and_then(|guard| guard.as_ref().map(CaptureSlot::token))
+        == Some(token)
+}
+
+fn teardown_slot(
+    slot: CaptureSlot,
+    engine: &LocalEngineSupervisor,
+    flush: bool,
+    notify_superseded: bool,
+) {
+    match slot {
+        CaptureSlot::Starting {
+            session_id,
+            allow_chunks,
+            kind,
+            ..
+        } => {
+            allow_chunks.store(false, Ordering::Release);
+            match kind {
+                ActiveCaptureKind::Local { app } => {
+                    if !flush {
+                        engine.discard_dictation(session_id.clone());
+                    }
+                    if notify_superseded {
+                        let _ = app.emit(
+                            EVENT_VOICE_LOCAL_PROBLEM,
+                            VoiceLocalProblemEvent {
+                                session_id,
+                                problem: VoiceProblem::new(VoiceProblemCode::CaptureSuperseded),
+                            },
+                        );
+                    }
+                }
+                ActiveCaptureKind::Raw { on_chunk } => {
+                    if notify_superseded {
+                        let _ = on_chunk.send(VoiceCaptureChunk::Problem {
+                            problem: VoiceProblem::new(VoiceProblemCode::CaptureSuperseded),
+                        });
+                    }
+                }
+            }
+        }
+        CaptureSlot::Running(mut act) => {
+            if flush {
+                // Keep `allow_chunks` true while `stop_and_flush()` drains final
+                // buffered tail samples synchronously before joining.
+                act.capture.stop_and_flush();
+                act.allow_chunks.store(false, Ordering::Release);
+            } else {
+                act.allow_chunks.store(false, Ordering::Release);
+                act.capture.stop_discard();
+            }
+            if let Some(mut media) = act.media_guard.take() {
+                media.restore();
+            }
+            match act.kind {
+                ActiveCaptureKind::Local { app } => {
+                    if !flush {
+                        engine.discard_dictation(act.session_id.clone());
+                    }
+                    if notify_superseded {
+                        let _ = app.emit(
+                            EVENT_VOICE_LOCAL_PROBLEM,
+                            VoiceLocalProblemEvent {
+                                session_id: act.session_id,
+                                problem: VoiceProblem::new(VoiceProblemCode::CaptureSuperseded),
+                            },
+                        );
+                    }
+                }
+                ActiveCaptureKind::Raw { on_chunk } => {
+                    if notify_superseded {
+                        let _ = on_chunk.send(VoiceCaptureChunk::Problem {
+                            problem: VoiceProblem::new(VoiceProblemCode::CaptureSuperseded),
+                        });
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn release_capture_for_session_inner(
+    active: &Arc<Mutex<Option<CaptureSlot>>>,
+    engine: &LocalEngineSupervisor,
+    session_id: &str,
+    flush: bool,
+) {
+    let released = active.lock().ok().and_then(|mut guard| {
+        if guard
+            .as_ref()
+            .map(|slot| slot.session_id() == session_id)
+            .unwrap_or(false)
+        {
+            guard.take()
+        } else {
+            None
+        }
+    });
+    if let Some(slot) = released {
+        teardown_slot(slot, engine, flush, false);
+    }
+}
+
+fn release_capture_for_token_off_thread(
+    active: &Arc<Mutex<Option<CaptureSlot>>>,
+    token: CaptureToken,
+) {
+    let released = active.lock().ok().and_then(|mut guard| {
+        if guard.as_ref().map(CaptureSlot::token) == Some(token) {
+            guard.take()
+        } else {
+            None
+        }
+    });
+    if let Some(slot) = released {
+        match slot {
+            CaptureSlot::Starting { allow_chunks, .. } => {
+                allow_chunks.store(false, Ordering::Release);
+            }
+            CaptureSlot::Running(mut act) => {
+                act.allow_chunks.store(false, Ordering::Release);
+                // Never synchronously join the capture thread from an error/supervisor
+                // callback; detach stop first and release media off-thread.
+                act.capture.detach_stop();
+                let _ = std::thread::Builder::new()
+                    .name("clio-voice-cleanup".to_string())
+                    .spawn(move || {
+                        if let Some(mut media) = act.media_guard.take() {
+                            media.restore();
+                        }
+                        drop(act);
+                    });
+            }
+        }
+    }
+}
+
 struct TauriEngineSink {
     app: AppHandle,
-    active: Arc<Mutex<Option<ActiveCapture>>>,
+    active: Arc<Mutex<Option<CaptureSlot>>>,
+    token: CaptureToken,
 }
 
 impl EngineSink for TauriEngineSink {
@@ -77,24 +272,7 @@ impl EngineSink for TauriEngineSink {
     }
 
     fn on_problem(&self, session_id: &str, problem: VoiceProblem) {
-        // Stop capture and restore media if this session is still active.
-        let mut released: Option<ActiveCapture> = None;
-        if let Ok(mut guard) = self.active.lock() {
-            if guard
-                .as_ref()
-                .map(|a| a.session_id == session_id)
-                .unwrap_or(false)
-            {
-                released = guard.take();
-            }
-        }
-        if let Some(mut act) = released {
-            act.capture.stop();
-            if let Some(mut media) = act.media_guard.take() {
-                media.restore();
-            }
-        }
-
+        release_capture_for_token_off_thread(&self.active, self.token);
         let _ = self.app.emit(
             EVENT_VOICE_LOCAL_PROBLEM,
             VoiceLocalProblemEvent {
@@ -105,86 +283,199 @@ impl EngineSink for TauriEngineSink {
     }
 }
 
+fn wait_for_model_manager(
+    storage: &Arc<(Mutex<StorageInit>, Condvar)>,
+) -> Result<Arc<ModelManager>, String> {
+    let (lock, cvar) = &**storage;
+    let mut guard = lock
+        .lock()
+        .map_err(|_| "Voice service state poisoned".to_string())?;
+    let deadline = std::time::Instant::now() + STORAGE_WAIT_TIMEOUT;
+    loop {
+        match &*guard {
+            StorageInit::Ready(manager) => return Ok(Arc::clone(manager)),
+            StorageInit::Failed(err) => return Err(err.clone()),
+            StorageInit::Pending => {
+                let remaining = deadline.saturating_duration_since(std::time::Instant::now());
+                if remaining.is_zero() {
+                    return Err("Voice model storage is still initializing.".to_string());
+                }
+                let (next_guard, result) = cvar
+                    .wait_timeout(guard, remaining)
+                    .map_err(|_| "Voice service state poisoned".to_string())?;
+                guard = next_guard;
+                if result.timed_out() && matches!(&*guard, StorageInit::Pending) {
+                    return Err("Voice model storage is still initializing.".to_string());
+                }
+            }
+        }
+    }
+}
+
 /// Application-wide voice service managed via `tauri::Builder::manage`.
 pub struct VoiceService {
-    models: Mutex<Option<Arc<ModelManager>>>,
+    storage: Arc<(Mutex<StorageInit>, Condvar)>,
     engine: Arc<LocalEngineSupervisor>,
-    active_capture: Arc<Mutex<Option<ActiveCapture>>>,
+    active_capture: Arc<Mutex<Option<CaptureSlot>>>,
+    next_capture_token: AtomicU64,
 }
 
 impl VoiceService {
     pub fn new() -> Self {
         Self {
-            models: Mutex::new(None),
+            storage: Arc::new((Mutex::new(StorageInit::Pending), Condvar::new())),
             engine: Arc::new(LocalEngineSupervisor::new()),
             active_capture: Arc::new(Mutex::new(None)),
+            next_capture_token: AtomicU64::new(1),
         }
     }
 
-    /// Initialize model storage under `app_data_dir/voice/models`.
-    pub fn init_storage(&self, app_data_dir: PathBuf) {
-        let manager = Arc::new(ModelManager::new(&app_data_dir));
-        if let Ok(mut guard) = self.models.lock() {
-            *guard = Some(manager);
+    /// Initialize model storage under the resolved managed storage root
+    /// (`<storage_root>/voice/models`) and automatically resume any interrupted
+    /// `.part` downloads left from a prior crash, network drop, or app exit.
+    pub fn init_storage(&self, app: AppHandle, storage_root: PathBuf) {
+        let manager = Arc::new(ModelManager::new(&storage_root));
+        {
+            let (lock, cvar) = &*self.storage;
+            if let Ok(mut guard) = lock.lock() {
+                *guard = StorageInit::Ready(Arc::clone(&manager));
+            }
+            cvar.notify_all();
+        }
+        manager.resume_interrupted_downloads(move |progress| {
+            let _ = app.emit(EVENT_VOICE_MODEL_PROGRESS, progress);
+        });
+    }
+
+    /// Record a managed-storage initialization failure instead of silently
+    /// moving models to an unexpected fallback directory.
+    pub fn fail_storage(&self, reason: String) {
+        let (lock, cvar) = &*self.storage;
+        if let Ok(mut guard) = lock.lock() {
+            if matches!(&*guard, StorageInit::Pending) {
+                *guard = StorageInit::Failed(reason);
+            }
+        }
+        cvar.notify_all();
+    }
+
+    fn try_model_manager(&self) -> Option<Arc<ModelManager>> {
+        let (lock, _) = &*self.storage;
+        lock.lock().ok().and_then(|guard| match &*guard {
+            StorageInit::Ready(manager) => Some(Arc::clone(manager)),
+            _ => None,
+        })
+    }
+
+    /// Atomically reserve capture ownership BEFORE starting any async/blocking
+    /// permission check, media pause, or device open, superseding any existing
+    /// starting or running capture across all windows.
+    fn reserve_capture(
+        &self,
+        session_id: String,
+        owner_window: String,
+        kind: ActiveCaptureKind,
+    ) -> (CaptureToken, Arc<AtomicBool>) {
+        let token = CaptureToken(self.next_capture_token.fetch_add(1, Ordering::Relaxed));
+        let allow_chunks = Arc::new(AtomicBool::new(true));
+        let previous = self.active_capture.lock().ok().and_then(|mut guard| {
+            guard.replace(CaptureSlot::Starting {
+                token,
+                session_id,
+                owner_window,
+                allow_chunks: Arc::clone(&allow_chunks),
+                kind,
+            })
+        });
+        if let Some(prev) = previous {
+            teardown_slot(prev, &self.engine, false, true);
+        }
+        (token, allow_chunks)
+    }
+
+    /// Transition a `Starting` reservation into `Running` only if `token` still
+    /// owns the slot. If cancelled, superseded, or window-closed mid-startup,
+    /// immediately tears down the opened stream & media guard and returns false.
+    fn commit_capture(
+        &self,
+        token: CaptureToken,
+        capture: CaptureHandle,
+        media_guard: Option<MediaGuard>,
+    ) -> bool {
+        let mut rejected_capture = Some(capture);
+        let mut rejected_media = media_guard;
+
+        if let Ok(mut guard) = self.active_capture.lock() {
+            if matches!(guard.as_ref(), Some(CaptureSlot::Starting { token: t, .. }) if *t == token)
+            {
+                if let Some(CaptureSlot::Starting {
+                    token,
+                    session_id,
+                    owner_window,
+                    allow_chunks,
+                    kind,
+                }) = guard.take()
+                {
+                    *guard = Some(CaptureSlot::Running(ActiveCapture {
+                        token,
+                        session_id,
+                        owner_window,
+                        allow_chunks,
+                        capture: rejected_capture.take().expect("capture present"),
+                        media_guard: rejected_media.take(),
+                        kind,
+                    }));
+                    return true;
+                }
+            }
+        }
+
+        if let Some(cap) = rejected_capture {
+            cap.stop_discard();
+        }
+        if let Some(mut media) = rejected_media {
+            media.restore();
+        }
+        false
+    }
+
+    fn abort_reservation(&self, token: CaptureToken) {
+        if let Ok(mut guard) = self.active_capture.lock() {
+            if guard.as_ref().map(CaptureSlot::token) == Some(token) {
+                if let Some(slot) = guard.take() {
+                    match slot {
+                        CaptureSlot::Starting { allow_chunks, .. } => {
+                            allow_chunks.store(false, Ordering::Release);
+                        }
+                        CaptureSlot::Running(act) => {
+                            act.allow_chunks.store(false, Ordering::Release);
+                            act.capture.stop_discard();
+                        }
+                    }
+                }
+            }
         }
     }
 
-    fn model_manager(&self) -> Result<Arc<ModelManager>, String> {
-        self.models
-            .lock()
-            .map_err(|_| "Voice service state poisoned".to_string())?
-            .clone()
-            .ok_or_else(|| "Voice model storage has not been initialized.".to_string())
-    }
-
-    /// Stop any active capture across all windows. When `notify_superseded` is
-    /// true, notifies the displaced session with `capture_superseded` so its UI
-    /// exits listening cleanly without showing an error banner.
+    /// Stop any active or starting capture across all windows.
     fn release_active_capture(&self, notify_superseded: bool) {
         let previous = self
             .active_capture
             .lock()
             .ok()
             .and_then(|mut guard| guard.take());
-        let Some(mut prev) = previous else {
-            return;
-        };
-
-        prev.capture.stop();
-        if let Some(mut media) = prev.media_guard.take() {
-            media.restore();
-        }
-
-        match prev.kind {
-            ActiveCaptureKind::Local { app } => {
-                self.engine.discard_dictation(prev.session_id.clone());
-                if notify_superseded {
-                    let _ = app.emit(
-                        EVENT_VOICE_LOCAL_PROBLEM,
-                        VoiceLocalProblemEvent {
-                            session_id: prev.session_id,
-                            problem: VoiceProblem::new(VoiceProblemCode::CaptureSuperseded),
-                        },
-                    );
-                }
-            }
-            ActiveCaptureKind::Raw { on_chunk } => {
-                if notify_superseded {
-                    let _ = on_chunk.send(VoiceCaptureChunk::Problem {
-                        problem: VoiceProblem::new(VoiceProblemCode::CaptureSuperseded),
-                    });
-                }
-            }
+        if let Some(prev) = previous {
+            teardown_slot(prev, &self.engine, false, notify_superseded);
         }
     }
 
-    /// Release any active capture matching `session_id`, stopping the microphone
-    /// and restoring OS media state.
-    fn release_capture_for_session(&self, session_id: &str) {
+    /// Stop or cancel any starting/running capture owned by `window_label` when
+    /// that window closes or hides.
+    pub fn release_capture_for_window(&self, window_label: &str) {
         let released = self.active_capture.lock().ok().and_then(|mut guard| {
             if guard
                 .as_ref()
-                .map(|a| a.session_id == session_id)
+                .map(|slot| slot.owner_window() == window_label)
                 .unwrap_or(false)
             {
                 guard.take()
@@ -192,20 +483,18 @@ impl VoiceService {
                 None
             }
         });
-        if let Some(mut act) = released {
-            act.capture.stop();
-            if let Some(mut media) = act.media_guard.take() {
-                media.restore();
-            }
+        if let Some(slot) = released {
+            teardown_slot(slot, &self.engine, false, false);
         }
     }
 
-    /// Cleanly stop any active capture, restore OS media, cancel in-flight model
-    /// downloads, and terminate the `clio-voice` helper before app exit.
+    /// Cleanly stop any active capture, restore OS media, pause in-flight model
+    /// downloads (preserving `.part` for next-startup auto-resume), and stop
+    /// the `clio-voice` helper before app exit.
     pub fn shutdown(&self) {
         self.release_active_capture(false);
-        if let Ok(manager) = self.model_manager() {
-            manager.cancel_all();
+        if let Some(manager) = self.try_model_manager() {
+            manager.pause_all_for_shutdown();
         }
         self.engine.shutdown();
     }
@@ -222,43 +511,66 @@ impl Default for VoiceService {
 // ---------------------------------------------------------------------------
 
 #[tauri::command]
-pub fn voice_models_status(state: State<'_, VoiceService>) -> Result<Vec<VoiceModelState>, String> {
-    Ok(state.model_manager()?.status_all())
+pub async fn voice_models_status(
+    state: State<'_, VoiceService>,
+) -> Result<Vec<VoiceModelState>, String> {
+    let storage = Arc::clone(&state.storage);
+    tauri::async_runtime::spawn_blocking(move || Ok(wait_for_model_manager(&storage)?.status_all()))
+        .await
+        .map_err(|err| format!("Failed to read voice model status: {err}"))?
 }
 
 #[tauri::command]
-pub fn voice_model_download(
+pub async fn voice_model_download(
     app: AppHandle,
     state: State<'_, VoiceService>,
     model_id: VoiceModelId,
 ) -> Result<(), String> {
-    let manager = state.model_manager()?;
-    manager.start_download(model_id, move |progress| {
-        let _ = app.emit(EVENT_VOICE_MODEL_PROGRESS, progress);
-    });
-    Ok(())
+    let storage = Arc::clone(&state.storage);
+    tauri::async_runtime::spawn_blocking(move || {
+        let manager = wait_for_model_manager(&storage)?;
+        manager.start_download(model_id, move |progress| {
+            let _ = app.emit(EVENT_VOICE_MODEL_PROGRESS, progress);
+        });
+        Ok(())
+    })
+    .await
+    .map_err(|err| format!("Failed to start voice model download: {err}"))?
 }
 
 #[tauri::command]
-pub fn voice_model_cancel(
-    state: State<'_, VoiceService>,
-    model_id: VoiceModelId,
-) -> Result<(), String> {
-    state.model_manager()?.cancel_download(model_id);
-    Ok(())
-}
-
-#[tauri::command]
-pub fn voice_model_remove(
+pub async fn voice_model_cancel(
     app: AppHandle,
     state: State<'_, VoiceService>,
     model_id: VoiceModelId,
 ) -> Result<(), String> {
-    let manager = state.model_manager()?;
-    manager.remove_model(model_id, |progress| {
-        let _ = app.emit(EVENT_VOICE_MODEL_PROGRESS, progress);
-    })?;
-    Ok(())
+    let storage = Arc::clone(&state.storage);
+    tauri::async_runtime::spawn_blocking(move || {
+        let manager = wait_for_model_manager(&storage)?;
+        manager.cancel_download(model_id, move |progress| {
+            let _ = app.emit(EVENT_VOICE_MODEL_PROGRESS, progress);
+        });
+        Ok(())
+    })
+    .await
+    .map_err(|err| format!("Failed to cancel voice model download: {err}"))?
+}
+
+#[tauri::command]
+pub async fn voice_model_remove(
+    app: AppHandle,
+    state: State<'_, VoiceService>,
+    model_id: VoiceModelId,
+) -> Result<(), String> {
+    let storage = Arc::clone(&state.storage);
+    tauri::async_runtime::spawn_blocking(move || {
+        let manager = wait_for_model_manager(&storage)?;
+        manager.remove_model(model_id, |progress| {
+            let _ = app.emit(EVENT_VOICE_MODEL_PROGRESS, progress);
+        })
+    })
+    .await
+    .map_err(|err| format!("Failed to remove voice model: {err}"))?
 }
 
 // ---------------------------------------------------------------------------
@@ -290,6 +602,7 @@ pub fn voice_open_mic_settings() -> Result<(), String> {
 #[tauri::command]
 pub async fn voice_local_start(
     app: AppHandle,
+    window: WebviewWindow,
     state: State<'_, VoiceService>,
     session_id: String,
     model_id: VoiceModelId,
@@ -301,39 +614,120 @@ pub async fn voice_local_start(
     threads: u32,
     keep_loaded_minutes: u32,
 ) -> Result<VoiceStartResult, String> {
-    let manager = state.model_manager()?;
-    let Some(model_dir) = manager.installed_model_dir(model_id) else {
-        return Ok(VoiceStartResult::err(VoiceProblem::with_message(
-            VoiceProblemCode::HelperStopped,
-            "Selected voice model is not installed.",
-        )));
+    let storage = Arc::clone(&state.storage);
+    let model_dir_result = tauri::async_runtime::spawn_blocking(move || {
+        let manager = wait_for_model_manager(&storage)?;
+        Ok::<_, String>(manager.installed_model_dir(model_id))
+    })
+    .await
+    .map_err(|err| format!("Failed to inspect installed voice model: {err}"))??;
+
+    let model_dir = match model_dir_result {
+        Ok(Some(dir)) => dir,
+        Ok(None) => {
+            return Ok(VoiceStartResult::err(VoiceProblem::with_message(
+                VoiceProblemCode::HelperStopped,
+                "Selected voice model is not installed.",
+            )));
+        }
+        Err(reason) => {
+            return Ok(VoiceStartResult::err(VoiceProblem::with_message(
+                VoiceProblemCode::HelperStopped,
+                reason,
+            )));
+        }
     };
 
-    // One capture across all windows: cleanly supersede any active session.
-    state.release_active_capture(true);
+    // Reserve capture ownership BEFORE awaiting permission, media pause, helper
+    // startup, or device open so concurrent starts/stops/discards/window closes
+    // cannot leave an unintended microphone active.
+    let (token, allow_chunks) = state.reserve_capture(
+        session_id.clone(),
+        window.label().to_string(),
+        ActiveCaptureKind::Local { app: app.clone() },
+    );
 
     let engine = Arc::clone(&state.engine);
     let active_arc = Arc::clone(&state.active_capture);
 
+    let request = LocalDictationRequest {
+        session_id: session_id.clone(),
+        model_id,
+        model_dir,
+        language,
+        hotwords,
+        boost_score: strength_to_boost_score(strength),
+        threads: threads.clamp(1, 32),
+        keep_loaded_minutes,
+    };
+
+    let app_for_sink = app.clone();
+    let active_for_sink = Arc::clone(&active_arc);
+
     let session_for_chunk = session_id.clone();
     let app_for_level = app.clone();
     let engine_for_chunk = Arc::clone(&engine);
+    let allow_for_chunk = Arc::clone(&allow_chunks);
 
     let session_for_err = session_id.clone();
     let app_for_err = app.clone();
     let active_for_err = Arc::clone(&active_arc);
     let engine_for_err = Arc::clone(&engine);
 
+    let active_for_startup = Arc::clone(&active_arc);
+    let engine_for_startup = Arc::clone(&engine);
+    let session_for_startup = session_id.clone();
     let device_owned = device_id.clone();
+
     let capture_res = tauri::async_runtime::spawn_blocking(move || {
+        if !is_token_active(&active_for_startup, token) {
+            return Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded));
+        }
+
+        if matches!(ensure_microphone_permission(), VoiceMicPermission::Denied) {
+            return Err(VoiceProblem::new(VoiceProblemCode::MicPermissionDenied));
+        }
+
+        if !is_token_active(&active_for_startup, token) {
+            return Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded));
+        }
+
         let media_guard = if pause_media {
             Some(MediaGuard::pause_or_mute())
         } else {
             None
         };
+
+        if !is_token_active(&active_for_startup, token) {
+            if let Some(mut media) = media_guard {
+                media.restore();
+            }
+            return Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded));
+        }
+
+        // Start local dictation BEFORE opening the microphone stream so sample 0
+        // and all early frames are buffered in the helper supervisor and never dropped.
+        let sink = Box::new(TauriEngineSink {
+            app: app_for_sink,
+            active: active_for_sink,
+            token,
+        });
+        engine_for_startup.start_dictation(request, sink);
+
+        if !is_token_active(&active_for_startup, token) {
+            engine_for_startup.discard_dictation(session_for_startup);
+            if let Some(mut media) = media_guard {
+                media.restore();
+            }
+            return Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded));
+        }
+
         match start_capture(
             device_owned.as_deref(),
             move |samples, level| {
+                if !allow_for_chunk.load(Ordering::Acquire) {
+                    return;
+                }
                 let _ = app_for_level.emit(
                     EVENT_VOICE_LEVEL,
                     VoiceLevelEvent {
@@ -344,22 +738,7 @@ pub async fn voice_local_start(
                 engine_for_chunk.push_audio(session_for_chunk.clone(), samples);
             },
             move |problem| {
-                let released = active_for_err.lock().ok().and_then(|mut guard| {
-                    if guard
-                        .as_ref()
-                        .map(|a| a.session_id == session_for_err)
-                        .unwrap_or(false)
-                    {
-                        guard.take()
-                    } else {
-                        None
-                    }
-                });
-                if let Some(mut act) = released {
-                    if let Some(mut media) = act.media_guard.take() {
-                        media.restore();
-                    }
-                }
+                release_capture_for_token_off_thread(&active_for_err, token);
                 engine_for_err.discard_dictation(session_for_err.clone());
                 let _ = app_for_err.emit(
                     EVENT_VOICE_LOCAL_PROBLEM,
@@ -372,6 +751,7 @@ pub async fn voice_local_start(
         ) {
             Ok(started) => Ok((started, media_guard)),
             Err(problem) => {
+                engine_for_startup.discard_dictation(session_for_startup);
                 if let Some(mut media) = media_guard {
                     media.restore();
                 }
@@ -384,34 +764,18 @@ pub async fn voice_local_start(
 
     let (started, media_guard) = match capture_res {
         Ok(pair) => pair,
-        Err(problem) => return Ok(VoiceStartResult::err(problem)),
+        Err(problem) => {
+            state.abort_reservation(token);
+            return Ok(VoiceStartResult::err(problem));
+        }
     };
 
-    if let Ok(mut guard) = state.active_capture.lock() {
-        *guard = Some(ActiveCapture {
-            session_id: session_id.clone(),
-            capture: started.handle,
-            media_guard,
-            kind: ActiveCaptureKind::Local { app: app.clone() },
-        });
+    if !state.commit_capture(token, started.handle, media_guard) {
+        state.engine.discard_dictation(session_id);
+        return Ok(VoiceStartResult::err(VoiceProblem::new(
+            VoiceProblemCode::CaptureSuperseded,
+        )));
     }
-
-    let request = LocalDictationRequest {
-        session_id,
-        model_id,
-        model_dir,
-        language,
-        hotwords,
-        boost_score: strength_to_boost_score(strength),
-        threads: threads.clamp(1, 32),
-        keep_loaded_minutes,
-    };
-
-    let sink = Box::new(TauriEngineSink {
-        app,
-        active: active_arc,
-    });
-    engine.start_dictation(request, sink);
 
     Ok(VoiceStartResult::ok(started.using_default_fallback))
 }
@@ -421,21 +785,32 @@ pub async fn voice_local_finish(
     state: State<'_, VoiceService>,
     session_id: String,
 ) -> Result<VoiceLocalFinishResponse, String> {
-    state.release_capture_for_session(&session_id);
+    let active = Arc::clone(&state.active_capture);
     let engine = Arc::clone(&state.engine);
-    let text = tauri::async_runtime::spawn_blocking(move || engine.finish_dictation(session_id))
-        .await
-        .map_err(|err| format!("Failed to finish local dictation: {err}"))?;
+    let text = tauri::async_runtime::spawn_blocking(move || {
+        // Stop capture and synchronously flush any remaining <100 ms tail
+        // samples into `engine.push_audio` before sending `Finish`.
+        release_capture_for_session_inner(&active, &engine, &session_id, true);
+        engine.finish_dictation(session_id)
+    })
+    .await
+    .map_err(|err| format!("Failed to finish local dictation: {err}"))?;
     Ok(VoiceLocalFinishResponse { text })
 }
 
 #[tauri::command]
-pub fn voice_local_discard(
+pub async fn voice_local_discard(
     state: State<'_, VoiceService>,
     session_id: String,
 ) -> Result<(), String> {
-    state.release_capture_for_session(&session_id);
-    state.engine.discard_dictation(session_id);
+    let active = Arc::clone(&state.active_capture);
+    let engine = Arc::clone(&state.engine);
+    tauri::async_runtime::spawn_blocking(move || {
+        release_capture_for_session_inner(&active, &engine, &session_id, false);
+        engine.discard_dictation(session_id);
+    })
+    .await
+    .map_err(|err| format!("Failed to discard local dictation: {err}"))?;
     Ok(())
 }
 
@@ -445,6 +820,7 @@ pub fn voice_local_discard(
 
 #[tauri::command]
 pub async fn voice_capture_start(
+    window: WebviewWindow,
     state: State<'_, VoiceService>,
     session_id: String,
     device_id: Option<String>,
@@ -452,55 +828,73 @@ pub async fn voice_capture_start(
     mode: VoiceCaptureMode,
     on_chunk: Channel<VoiceCaptureChunk>,
 ) -> Result<VoiceStartResult, String> {
-    // One capture across all windows: cleanly supersede any active session.
-    state.release_active_capture(true);
+    // Reserve capture ownership BEFORE awaiting permission, media pause, or
+    // device open so concurrent starts/stops/window closes stay consistent.
+    let (token, allow_chunks) = state.reserve_capture(
+        session_id.clone(),
+        window.label().to_string(),
+        ActiveCaptureKind::Raw {
+            on_chunk: on_chunk.clone(),
+        },
+    );
 
     let channel_for_data = on_chunk.clone();
-    let channel_for_err = on_chunk.clone();
+    let channel_for_err = on_chunk;
+    let active_for_startup = Arc::clone(&state.active_capture);
+    let allow_for_data = Arc::clone(&allow_chunks);
     let active_for_err = Arc::clone(&state.active_capture);
-    let session_for_err = session_id.clone();
 
     let capture_res = tauri::async_runtime::spawn_blocking(move || {
+        if !is_token_active(&active_for_startup, token) {
+            return Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded));
+        }
+
+        if matches!(ensure_microphone_permission(), VoiceMicPermission::Denied) {
+            return Err(VoiceProblem::new(VoiceProblemCode::MicPermissionDenied));
+        }
+
+        if !is_token_active(&active_for_startup, token) {
+            return Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded));
+        }
+
         let media_guard = if pause_media {
             Some(MediaGuard::pause_or_mute())
         } else {
             None
         };
+
+        if !is_token_active(&active_for_startup, token) {
+            if let Some(mut media) = media_guard {
+                media.restore();
+            }
+            return Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded));
+        }
+
         match start_capture(
             device_id.as_deref(),
-            move |samples, level| match mode {
-                VoiceCaptureMode::LevelOnly => {
-                    let _ = channel_for_data.send(VoiceCaptureChunk::Level { level });
+            move |samples, level| {
+                if !allow_for_data.load(Ordering::Acquire) {
+                    return;
                 }
-                VoiceCaptureMode::Pcm => {
-                    let mut bytes = Vec::with_capacity(samples.len() * 2);
-                    for s in samples {
-                        bytes.extend_from_slice(&s.to_le_bytes());
+                match mode {
+                    VoiceCaptureMode::LevelOnly => {
+                        let _ = channel_for_data.send(VoiceCaptureChunk::Level { level });
                     }
-                    let pcm16_base64 = BASE64_STANDARD.encode(&bytes);
-                    let _ = channel_for_data.send(VoiceCaptureChunk::Audio {
-                        pcm16_base64,
-                        level,
-                    });
+                    VoiceCaptureMode::Pcm => {
+                        let mut bytes = Vec::with_capacity(samples.len() * 2);
+                        for s in samples {
+                            bytes.extend_from_slice(&s.to_le_bytes());
+                        }
+                        let pcm16_base64 = BASE64_STANDARD.encode(&bytes);
+                        let _ = channel_for_data.send(VoiceCaptureChunk::Audio {
+                            pcm16_base64,
+                            level,
+                        });
+                    }
                 }
             },
             move |problem| {
-                let released = active_for_err.lock().ok().and_then(|mut guard| {
-                    if guard
-                        .as_ref()
-                        .map(|a| a.session_id == session_for_err)
-                        .unwrap_or(false)
-                    {
-                        guard.take()
-                    } else {
-                        None
-                    }
-                });
-                if let Some(mut act) = released {
-                    if let Some(mut media) = act.media_guard.take() {
-                        media.restore();
-                    }
-                }
+                release_capture_for_token_off_thread(&active_for_err, token);
                 let _ = channel_for_err.send(VoiceCaptureChunk::Problem { problem });
             },
         ) {
@@ -518,27 +912,33 @@ pub async fn voice_capture_start(
 
     let (started, media_guard) = match capture_res {
         Ok(pair) => pair,
-        Err(problem) => return Ok(VoiceStartResult::err(problem)),
+        Err(problem) => {
+            state.abort_reservation(token);
+            return Ok(VoiceStartResult::err(problem));
+        }
     };
 
-    if let Ok(mut guard) = state.active_capture.lock() {
-        *guard = Some(ActiveCapture {
-            session_id,
-            capture: started.handle,
-            media_guard,
-            kind: ActiveCaptureKind::Raw { on_chunk },
-        });
+    if !state.commit_capture(token, started.handle, media_guard) {
+        return Ok(VoiceStartResult::err(VoiceProblem::new(
+            VoiceProblemCode::CaptureSuperseded,
+        )));
     }
 
     Ok(VoiceStartResult::ok(started.using_default_fallback))
 }
 
 #[tauri::command]
-pub fn voice_capture_stop(
+pub async fn voice_capture_stop(
     state: State<'_, VoiceService>,
     session_id: String,
 ) -> Result<(), String> {
-    state.release_capture_for_session(&session_id);
+    let active = Arc::clone(&state.active_capture);
+    let engine = Arc::clone(&state.engine);
+    tauri::async_runtime::spawn_blocking(move || {
+        release_capture_for_session_inner(&active, &engine, &session_id, true);
+    })
+    .await
+    .map_err(|err| format!("Failed to stop microphone capture: {err}"))?;
     Ok(())
 }
 
