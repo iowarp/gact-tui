@@ -11,6 +11,7 @@ import { ph, t } from '@lingui/core/macro';
 export function ComposerModelControl({
   catalogStatus,
   onChange,
+  onReselect,
   onRetryCatalog,
   options,
   problem,
@@ -19,6 +20,7 @@ export function ComposerModelControl({
 }: {
   catalogStatus: 'error' | 'loading' | 'ready';
   onChange: (option: ClioModelOption) => void;
+  onReselect?: (option: ClioModelOption) => void;
   onRetryCatalog?: (providerId?: string) => void;
   options: readonly ClioModelOption[];
   /** Shown on the chip when no model can be: why, as a word and a sentence. */
@@ -34,6 +36,7 @@ export function ComposerModelControl({
         catalogStatus={catalogStatus}
         model={selected?.id}
         onChange={onChange}
+        onReselect={onReselect}
         onRetryCatalog={onRetryCatalog}
         options={options}
         provider={selected?.providerId}
