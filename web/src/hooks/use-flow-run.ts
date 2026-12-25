@@ -1,5 +1,5 @@
 import { flowRunActive, type FlowRun, type SubagentRun } from '@clio/core/v3';
-import { useMutation, useQueries, useQuery } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRepository } from '@/hooks/use-repository';
 import { agentTaskToSubagent } from '@/lib/session-agent-tasks';
 import { queryKeys } from '@/lib/query-keys';
@@ -20,12 +20,23 @@ export const FLOW_RUN_POLL_MS = 2_000;
  * The flow run checkpointed under one task, re-read while it runs so the workflow,
  * its proposals and any stall appear as the task layer records them.
  */
-export function useFlowRun(sessionId: string, handle: string, enabled = true) {
+export function useFlowRun(
+  sessionId: string,
+  handle: string,
+  enabled = true,
+  options?: { keepWhileRunning?: boolean },
+) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const queryClient = useQueryClient();
+  const queryKey = queryKeys.key('task-flow', settings.endpoint, sessionId, handle);
+  const cached = options?.keepWhileRunning
+    ? queryClient.getQueryData<FlowRun | null>(queryKey)
+    : undefined;
+  const keepAlive = Boolean(cached && flowRunActive(cached));
   return useQuery({
-    queryKey: queryKeys.key('task-flow', settings.endpoint, sessionId, handle),
-    enabled: Boolean(sessionId && handle) && enabled,
+    queryKey,
+    enabled: Boolean(sessionId && handle) && (enabled || keepAlive),
     queryFn: ({ signal }) => repository.taskFlow(sessionId, handle, signal),
     refetchInterval: (query) =>
       query.state.data && flowRunActive(query.state.data) ? FLOW_RUN_POLL_MS : false,

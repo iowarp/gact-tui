@@ -251,6 +251,12 @@ export function useSessionLiveStream({
         queryClient.invalidateQueries({
           queryKey: queryKeys.sessionContext(settings.endpoint, sessionId),
         }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.key('task-flow', settings.endpoint, sessionId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.key('flow-questions', settings.endpoint, sessionId),
+        }),
         // A queued message drained while the stream was down leaves no event to replay.
         queryClient.invalidateQueries({
           queryKey: queryKeys.queuedMessages(settings.endpoint, sessionId),
@@ -346,7 +352,9 @@ export function useSessionLiveStream({
                 cursor: frame.cursor,
               }),
             );
-            if (frame.eventName === 'message.completed') invalidations.flushThrottled();
+            if (frame.eventName === 'message.completed' || frame.eventName === 'turn.completed') {
+              invalidations.flushThrottled();
+            }
             const notice = streamNoticeForFrame(frame);
             if (notice)
               toast.error(notice.title, { id: notice.id, description: notice.description });
@@ -440,6 +448,12 @@ export function useSessionLiveStream({
           }),
           queryClient.invalidateQueries({
             queryKey: queryKeys.queuedMessages(settings.endpoint, sessionId),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.key('task-flow', settings.endpoint, sessionId),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.key('flow-questions', settings.endpoint, sessionId),
           }),
           queryClient.invalidateQueries({
             queryKey: ['artifact-mesh', settings.endpoint],
@@ -609,12 +623,15 @@ export function queryInvalidationKeysForEvent({
       queryKeys.pendingInteractions(endpoint),
       queryKeys.pendingApprovals(endpoint),
       queryKeys.key('pending-questions', endpoint),
+      queryKeys.key('flow-questions', endpoint, sessionId),
     );
   }
   if (isProcessEvent(eventName)) {
     keys.push(
       queryKeys.sessionObservabilityDetail(endpoint, sessionId, 'processes'),
       queryKeys.allSessionReads(endpoint),
+      queryKeys.key('task-flow', endpoint, sessionId),
+      queryKeys.key('flow-task-record', endpoint),
     );
   }
   if (eventName === 'semantic.event') {
@@ -669,6 +686,16 @@ export function queryInvalidationKeysForEvent({
       queryKeys.sessionArtifacts(endpoint, sessionId),
       queryKeys.sessionObservability(endpoint, sessionId),
       queryKeys.sessionContext(endpoint, sessionId),
+      queryKeys.key('task-flow', endpoint, sessionId),
+      queryKeys.key('flow-questions', endpoint, sessionId),
+      queryKeys.key('flow-task-record', endpoint),
+    );
+  }
+  if (eventName === 'turn.completed') {
+    keys.push(
+      queryKeys.key('task-flow', endpoint, sessionId),
+      queryKeys.key('flow-questions', endpoint, sessionId),
+      queryKeys.key('flow-task-record', endpoint),
     );
   }
   // The Files view no longer has a live-event trigger (owner decision: the
@@ -685,6 +712,12 @@ export function queryInvalidationKeysForEvent({
     eventName === 'session.updated'
   ) {
     keys.push(queryKeys.allSessionReads(endpoint));
+    if (eventName === 'session.status_changed' && sessionId) {
+      keys.push(
+        queryKeys.key('task-flow', endpoint, sessionId),
+        queryKeys.key('flow-questions', endpoint, sessionId),
+      );
+    }
     if ((eventName === 'session.upserted' || eventName === 'session.updated') && sessionId) {
       keys.push(queryKeys.key('session', endpoint, sessionId));
       keys.push(queryKeys.key('session-agent', endpoint, sessionId));

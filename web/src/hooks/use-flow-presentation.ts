@@ -1,5 +1,5 @@
 import { flowRunActive, sessionAgentRef, type FlowRun } from '@clio/core/v3';
-import { useQueries } from '@tanstack/react-query';
+import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { FLOW_RUN_POLL_MS, useFlowTaskTimes } from '@/hooks/use-flow-run';
 import { useNow } from '@/hooks/use-now';
@@ -96,19 +96,25 @@ export function useFlowToolArgs(handle: string): Record<string, unknown> | undef
 function useNestedFlowRuns(sessionId: string, steps: readonly FlowStep[], enabled = true) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const queryClient = useQueryClient();
   const nested = steps.filter(
     (step): step is FlowStep & { handle: string } => step.kind === 'flow' && Boolean(step.handle),
   );
   const results = useQueries({
-    queries: nested.map((step) => ({
-      queryKey: queryKeys.key('task-flow', settings.endpoint, sessionId, step.handle),
-      enabled,
-      queryFn: ({ signal }: { signal: AbortSignal }) =>
-        repository.taskFlow(sessionId, step.handle, signal),
-      retry: false,
-      refetchInterval: (query: { state: { data?: FlowRun | null } }) =>
-        query.state.data && flowRunActive(query.state.data) ? FLOW_RUN_POLL_MS : false,
-    })),
+    queries: nested.map((step) => {
+      const queryKey = queryKeys.key('task-flow', settings.endpoint, sessionId, step.handle);
+      const cached = queryClient.getQueryData<FlowRun | null>(queryKey);
+      const keepAlive = Boolean(cached && flowRunActive(cached));
+      return {
+        queryKey,
+        enabled: enabled || keepAlive,
+        queryFn: ({ signal }: { signal: AbortSignal }) =>
+          repository.taskFlow(sessionId, step.handle, signal),
+        retry: false,
+        refetchInterval: (query: { state: { data?: FlowRun | null } }) =>
+          query.state.data && flowRunActive(query.state.data) ? FLOW_RUN_POLL_MS : false,
+      };
+    }),
   });
   return new Map(
     nested.flatMap((step, index) => {

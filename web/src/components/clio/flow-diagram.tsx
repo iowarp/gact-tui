@@ -126,8 +126,9 @@ export function FlowDiagram({
     element.scrollBy({ left: direction * delta, behavior: 'smooth' });
   };
 
+  const hasGeometry = geometry !== null;
   useEffect(() => {
-    if (!measured || !active || geometry?.key === renderKey) return;
+    if (!measured || (!active && !hasGeometry) || geometry?.key === renderKey) return;
     let cancelled = false;
     // Both forms keep their natural label size and pan on a narrow surface.
     renderPeleDiagram(source, `flow-${id}`, renderWidth, {
@@ -155,7 +156,7 @@ export function FlowDiagram({
     return () => {
       cancelled = true;
     };
-  }, [active, measured, fontSize, id, isRailroad, renderWidth, renderKey, source, geometry?.key]);
+  }, [active, hasGeometry, measured, fontSize, id, isRailroad, renderWidth, renderKey, source, geometry?.key]);
 
   // The selection and open-in-panel marks are classes on the drawn node, so toggling never redraws.
   useEffect(() => {

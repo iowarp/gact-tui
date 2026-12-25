@@ -1,3 +1,4 @@
+import { flowRunActive } from '@clio/core/v3';
 import { useNearViewport } from '@/hooks/use-near-viewport';
 import { PanelRightOpenIcon } from 'lucide-react';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -83,7 +84,7 @@ function FlowRunCardBody({
   const viewport = useRef<HTMLDivElement>(null);
   const near = useNearViewport(viewport);
   const navigation = useContext(PresentationNavigation);
-  const run = useFlowRun(sessionId, flow.handle, near);
+  const run = useFlowRun(sessionId, flow.handle, near, { keepWhileRunning: true });
   const onOpenSubagent = navigation?.onOpenSubagent;
   const open = useOpenTaskHandle(
     useCallback((subagent, target) => onOpenSubagent?.(subagent, target), [onOpenSubagent]),
@@ -97,7 +98,8 @@ function FlowRunCardBody({
   const presentation = useFlowPresentation(run.data, agentRef, flow.args, sessionId, near);
   const title = flowRunTitle(flow.flow, Boolean(restartOf));
   const data = run.data;
-  const questions = useFlowQuestions(sessionId, data, near || fullScreen);
+  const activeRun = Boolean(data && flowRunActive(data));
+  const questions = useFlowQuestions(sessionId, data, near || fullScreen || activeRun);
   const task = useFlowTaskRecord(flow.handle, near && data === null);
   const ended = data === null && task.data ? settledTaskStatus(task.data) : undefined;
   const awaitingCheckpoint = data === null && Boolean(task.data) && !ended;
