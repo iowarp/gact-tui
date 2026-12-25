@@ -2073,6 +2073,14 @@ msgstr ""
 msgid "{axis} at {position}"
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+msgid "{basePrice} / hr ({vocabPrice} / hr with your vocabulary)."
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "{basePrice} / hr."
+msgstr ""
+
 #: src/components/clio/a2ui-compare.tsx
 msgid "{beforeLabel} vs {afterLabel}"
 msgstr ""
@@ -2871,6 +2879,10 @@ msgstr ""
 
 #: src/components/clio/settings-app-updates.tsx
 msgid "{downloaded} downloaded"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "{downloadSize} download, {unpackedSize} on disk"
 msgstr ""
 
 #: src/components/ai-elements/reasoning.tsx
@@ -3694,6 +3706,10 @@ msgstr ""
 msgid "{matches} of {total} models match"
 msgstr ""
 
+#: src/components/clio/voice-copy.ts
+msgid "{mbps} MB/s"
+msgstr ""
+
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "{member} (not in this conversation)"
 msgstr ""
@@ -3818,6 +3834,10 @@ msgstr ""
 
 #: src/hooks/use-system-version-status.ts
 msgid "{mismatchLabel}. Repair restores the runtime to match this app."
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "{missingDeviceLabel} isn't plugged in — using System default"
 msgstr ""
 
 #: src/offline-review.tsx
@@ -5369,6 +5389,10 @@ msgstr ""
 msgid "{tasks, plural, one {ran # task} other {ran # tasks}}"
 msgstr ""
 
+#: src/components/clio/voice-button.tsx
+msgid "{term} added"
+msgstr ""
+
 #. Joins sentences of a screen-reader announcement when the first already ends in full-width 。 ？ or ！
 #: src/components/clio/pending-interactions.tsx
 msgid "{text} {sentence}"
@@ -5754,8 +5778,16 @@ msgstr ""
 msgid "{value, plural, one {{amount} node-hour} other {{amount} node-hours}}"
 msgstr ""
 
+#: src/components/clio/voice-copy.ts
+msgid "{value} GB"
+msgstr ""
+
 #: src/components/clio/cad-units.ts
 msgid "{value} in"
+msgstr ""
+
+#: src/components/clio/voice-copy.ts
+msgid "{value} MB"
 msgstr ""
 
 #: src/components/clio/cad-units.ts
@@ -6040,6 +6072,10 @@ msgstr ""
 msgid "0 B"
 msgstr ""
 
+#: src/components/clio/voice-copy.ts
+msgid "0 MB"
+msgstr ""
+
 #: src/components/clio/flow-timeline.tsx
 msgid "0s"
 msgstr ""
@@ -6102,6 +6138,14 @@ msgstr ""
 
 #: src/lib/model-range-scales.ts
 msgid "30 days"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "32 languages offline"
+msgstr ""
+
+#: src/components/clio/voice-menu.tsx
+msgid "32 languages, offline"
 msgstr ""
 
 #: src/components/clio/cad-file-view.tsx
@@ -7148,6 +7192,7 @@ msgstr ""
 msgid "Actual size ({percent}%)"
 msgstr ""
 
+#: src/components/clio/add-to-vocabulary.tsx
 #: src/components/clio/agent-plugin-menu.tsx
 #: src/components/clio/composer-references.tsx
 #: src/components/clio/extension-discover.tsx
@@ -7158,6 +7203,7 @@ msgstr ""
 #: src/components/clio/settings-connection-dialogs.tsx
 #: src/components/clio/settings-row.tsx
 #: src/components/clio/settings-tools.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/components/clio/transcript-content-picker.tsx
 msgid "Add"
 msgstr ""
@@ -7373,6 +7419,10 @@ msgstr ""
 msgid "Add named instance"
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+msgid "Add names, acronyms, and how they are often misheard. You can also select text in any prompt box and choose Add to vocabulary."
+msgstr ""
+
 #: src/components/clio/connected-source-picker.tsx
 msgid "Add one with + in the Sources list."
 msgstr ""
@@ -7469,6 +7519,10 @@ msgstr ""
 
 #: src/components/clio/connector-offer-response.tsx
 msgid "Add to the tool list"
+msgstr ""
+
+#: src/components/clio/add-to-vocabulary.tsx
+msgid "Add to vocabulary"
 msgstr ""
 
 #: src/components/clio/ndp-browser-tab.tsx
@@ -7727,6 +7781,7 @@ msgstr ""
 
 #: src/components/clio/mcp-connection-dialog.tsx
 #: src/components/clio/settings-response-settings.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/components/clio/settings-web-search.tsx
 msgid "Advanced"
 msgstr ""
@@ -8331,6 +8386,18 @@ msgstr ""
 msgid "Allow for workspace"
 msgstr ""
 
+#: src/components/clio/voice-copy.ts
+msgid "Allow it for this site in your browser, then press the mic again."
+msgstr ""
+
+#: src/components/clio/voice-copy.ts
+msgid "Allow microphone access for {product} in your system audio settings."
+msgstr ""
+
+#: src/components/clio/voice-copy.ts
+msgid "Allow microphone access for desktop apps in Windows Settings → Privacy & security → Microphone."
+msgstr ""
+
 #: src/components/clio/settings-notifications.tsx
 msgid "Allow notifications for this app in System Settings › Notifications."
 msgstr ""
@@ -8457,6 +8524,10 @@ msgstr ""
 
 #: src/components/clio/settings-plugins.tsx
 msgid "Already following {branch}"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "Already used by {conflictLabel}."
 msgstr ""
 
 #: src/components/clio/settings-prompts.tsx
@@ -9818,6 +9889,14 @@ msgstr ""
 msgid "Audio from {host} not loaded"
 msgstr ""
 
+#: src/components/clio/voice-menu.tsx
+msgid "Audio streams directly to ElevenLabs ({basePrice} / hr, {vocabPrice} / hr with your vocabulary)."
+msgstr ""
+
+#: src/components/clio/voice-menu.tsx
+msgid "Audio streams directly to ElevenLabs ({basePrice} / hr)."
+msgstr ""
+
 #: src/components/clio/a2ui-media.tsx
 msgid "Audio unavailable"
 msgstr ""
@@ -9880,6 +9959,10 @@ msgstr ""
 
 #: src/components/clio/provider-auth-panel.tsx
 msgid "Automatic sign-in unavailable"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "Automatically hints file names, tool names, and identifiers from the active conversation and workspace."
 msgstr ""
 
 #: src/components/clio/automations-explorer.tsx
@@ -11085,9 +11168,11 @@ msgstr ""
 msgid "Can't start"
 msgstr ""
 
+#: src/components/clio/add-to-vocabulary.tsx
 #: src/components/clio/auth-delegations-panel.tsx
 #: src/components/clio/comments/comment-editor.tsx
 #: src/components/clio/composer-queue-row.tsx
+#: src/components/clio/composer-toolbar-status.tsx
 #: src/components/clio/connected-account-actions.tsx
 #: src/components/clio/connected-source-actions.tsx
 #: src/components/clio/context-compaction-controls.tsx
@@ -11124,9 +11209,11 @@ msgstr ""
 #: src/components/clio/session-history-confirm-dialog.tsx
 #: src/components/clio/settings-add-server-dialog.tsx
 #: src/components/clio/settings-model-server-row.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/components/clio/share-session-dialog.tsx
 #: src/components/clio/source-operation-status.tsx
 #: src/components/clio/unified-auth-control.tsx
+#: src/components/clio/voice-menu.tsx
 #: src/components/reui/date-selector.tsx
 #: src/providers/connection-provider.tsx
 #: src/routes/connection-page.tsx
@@ -11208,8 +11295,13 @@ msgstr ""
 msgid "Cancel operation"
 msgstr ""
 
+#: src/components/clio/composer-toolbar-status.tsx
 #: src/components/clio/message-row-actions.tsx
 msgid "Cancel pending message"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "Cancel recording shortcut"
 msgstr ""
 
 #: src/components/clio/flow-run-edits.ts
@@ -11595,6 +11687,10 @@ msgstr ""
 msgid "Change review"
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+msgid "Change shortcut"
+msgstr ""
+
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Change the primary folder?"
 msgstr ""
@@ -11795,6 +11891,11 @@ msgstr ""
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Check connections"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "Check ElevenLabs account"
 msgstr ""
 
 #: src/components/clio/answer-hook-notice.tsx
@@ -12006,6 +12107,11 @@ msgstr ""
 
 #: src/components/clio/document-workspace.tsx
 msgid "Checking document capabilities…"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "Checking download"
 msgstr ""
 
 #: src/components/clio/host-storage-settings.tsx
@@ -12724,6 +12830,10 @@ msgstr ""
 
 #: src/providers/connection-provider.tsx
 msgid "Choose whether to connect to the running {agent} or replace it."
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "Choose whether transcription runs locally on this computer or streams directly to ElevenLabs."
 msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
@@ -16169,6 +16279,10 @@ msgstr ""
 msgid "Couldn’t download the log"
 msgstr ""
 
+#: src/components/clio/voice-copy.ts
+msgid "Couldn't download the voice model."
+msgstr ""
+
 #: src/components/clio/artifact-lineage-graph.tsx
 msgid "Couldn't draw the lineage. Reopen the tab to try again."
 msgstr ""
@@ -16269,6 +16383,10 @@ msgstr ""
 msgid "Couldn't remove {where}"
 msgstr ""
 
+#: src/components/clio/voice-copy.ts
+msgid "Couldn't remove the ElevenLabs API key right now."
+msgstr ""
+
 #: src/components/clio/background-mcp-status.tsx
 msgid "Couldn’t retry server"
 msgstr ""
@@ -16349,6 +16467,10 @@ msgstr ""
 
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Covered by the script's approval"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "CPU threads used by the local speech model."
 msgstr ""
 
 #: src/components/clio/settings-memory.tsx
@@ -17073,6 +17195,10 @@ msgstr ""
 msgid "Default: no branch yet"
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+msgid "Defaults to your interface language."
+msgstr ""
+
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
 msgid "Deferred"
@@ -17683,6 +17809,27 @@ msgstr ""
 msgid "Diagram zoom"
 msgstr ""
 
+#: src/components/clio/voice-button.tsx
+#: src/lib/shortcuts/catalog.ts
+msgid "Dictate"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "Dictate into any prompt box. Audio is never sent to {product} or saved to disk."
+msgstr ""
+
+#: src/components/clio/voice-menu.tsx
+msgid "Dictate with ElevenLabs"
+msgstr ""
+
+#: src/components/clio/use-composer-voice.ts
+msgid "Dictation stopped"
+msgstr ""
+
+#: src/components/clio/voice-copy.ts
+msgid "Dictation stopped. Your text is still here."
+msgstr ""
+
 #: src/components/clio/flow-diagram-source.ts
 #: src/components/clio/flow-run-presentation.ts
 msgctxt "flow step state"
@@ -17779,6 +17926,7 @@ msgstr ""
 
 #: src/components/clio/primitives/save-bar.tsx
 #: src/components/clio/source-review-panel.tsx
+#: src/components/clio/voice-button.tsx
 msgid "Discard"
 msgstr ""
 
@@ -17883,6 +18031,7 @@ msgstr ""
 #: src/components/clio/interaction-frame-header.tsx
 #: src/components/clio/settings-web-search.tsx
 #: src/components/clio/update-restart-overlay.tsx
+#: src/components/clio/voice-button.tsx
 msgid "Dismiss"
 msgstr ""
 
@@ -18152,9 +18301,11 @@ msgstr ""
 #: src/components/clio/resource-states.tsx
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/settings-app-updates.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/components/clio/stop-children-dialog.tsx
 #: src/components/clio/storage-tool-presentation.ts
 #: src/components/clio/surface-toolbar.tsx
+#: src/components/clio/voice-menu.tsx
 #: src/components/clio/workspace-terminal-panel.tsx
 msgid "Download"
 msgstr ""
@@ -18382,6 +18533,10 @@ msgstr ""
 msgid "Downloading client…"
 msgstr ""
 
+#: src/components/clio/voice-menu.tsx
+msgid "Downloading English"
+msgstr ""
+
 #: src/components/clio/source-download-attachment.tsx
 msgid "Downloading file…"
 msgstr ""
@@ -18393,6 +18548,10 @@ msgstr ""
 #: src/lib/agent-needs.ts
 #: src/lib/discover-card.ts
 msgid "Downloading its tools…"
+msgstr ""
+
+#: src/components/clio/voice-menu.tsx
+msgid "Downloading Multilingual"
 msgstr ""
 
 #: src/components/clio/browser-new-page.tsx
@@ -18421,6 +18580,10 @@ msgstr ""
 
 #: src/tauri/desktop-updater.ts
 msgid "Downloading update…"
+msgstr ""
+
+#: src/components/clio/voice-button.tsx
+msgid "Downloading voice model ({percent}%)"
 msgstr ""
 
 #: src/components/clio/update-restart-overlay.tsx
@@ -18980,6 +19143,34 @@ msgstr ""
 msgid "Element"
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "ElevenLabs"
+msgstr ""
+
+#: src/components/clio/voice-button.tsx
+msgid "ElevenLabs account"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
+#: src/lib/settings-search-rows.ts
+msgid "ElevenLabs API key"
+msgstr ""
+
+#: src/components/clio/voice-copy.ts
+msgid "ElevenLabs can't be reached."
+msgstr ""
+
+#: src/components/clio/voice-copy.ts
+#: src/components/clio/voice-menu.tsx
+msgid "ElevenLabs didn't accept this key."
+msgstr ""
+
+#: src/components/clio/voice-copy.ts
+msgid "ElevenLabs is temporarily rate-limiting requests. Try again shortly."
+msgstr ""
+
 #: src/components/clio/policy-payload-preview.tsx
 #: src/components/clio/settings-profile.tsx
 #: src/lib/settings-search-rows.ts
@@ -19158,6 +19349,11 @@ msgstr ""
 
 #: src/components/clio/monitoring-image-storage.tsx
 msgid "Engine storage"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "English"
 msgstr ""
 
 #: src/components/clio/a2ui-media.tsx
@@ -20233,8 +20429,16 @@ msgstr ""
 msgid "Fast model"
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+msgid "Fast offline English transcription"
+msgstr ""
+
 #: src/components/clio/external-agent-diff-panel.tsx
 msgid "Fast-forward {branch}"
+msgstr ""
+
+#: src/components/clio/voice-menu.tsx
+msgid "Fast, offline English transcription"
 msgstr ""
 
 #: src/widget-gallery-demos.ts
@@ -20744,6 +20948,10 @@ msgstr ""
 msgid "Finish"
 msgstr ""
 
+#: src/components/clio/voice-button.tsx
+msgid "Finish dictation"
+msgstr ""
+
 #: src/components/clio/a2ui-layered-map.tsx
 msgid "Finish path"
 msgstr ""
@@ -20809,8 +21017,14 @@ msgid "Finished. Awaiting your decision."
 msgstr ""
 
 #: src/components/clio/job-card.tsx
+#: src/components/clio/voice-button.tsx
 #: src/lib/compute-job-helpers.ts
 msgid "Finishing"
+msgstr ""
+
+#: src/components/clio/use-composer-voice.ts
+#: src/components/clio/voice-button.tsx
+msgid "Finishing dictation"
 msgstr ""
 
 #: src/components/clio/local-setup-status.tsx
@@ -21796,6 +22010,8 @@ msgid "Get a free OpenAlex key"
 msgstr ""
 
 #: src/components/clio/search-source-key-dialog.tsx
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
 msgid "Get a key"
 msgstr ""
 
@@ -22502,6 +22718,14 @@ msgstr ""
 msgid "hold {key}"
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+msgid "Hold the shortcut to speak and release to finish; tap quickly to toggle hands-free."
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "Hold time (ms)"
+msgstr ""
+
 #: src/components/clio/infrastructure-host-inspection.tsx
 msgid "Home"
 msgstr ""
@@ -22624,6 +22848,10 @@ msgstr ""
 
 #: src/components/clio/model-picker-filter-ranges.ts
 msgid "How long ago the model was released"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "How long you must hold the shortcut before releasing it finishes dictation."
 msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
@@ -23023,6 +23251,10 @@ msgstr ""
 #: src/components/clio/file-viewer-take-hooks.tsx
 #: src/components/clio/workspace-terminal-panel.tsx
 msgid "In a browser tab"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "In a browser, dictation streams directly from your microphone to ElevenLabs."
 msgstr ""
 
 #: src/widget-preview-app.tsx
@@ -23431,9 +23663,11 @@ msgstr ""
 #: src/components/clio/parent-delegation-message.tsx
 #: src/components/clio/pending-interactions.tsx
 #: src/components/clio/science-log-sources.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/lib/hub-search-facets.ts
 #: src/lib/model-facets.ts
+#: src/lib/settings-search-rows.ts
 msgid "Input"
 msgstr ""
 
@@ -24757,6 +24991,10 @@ msgstr ""
 msgid "Keep model"
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+msgid "Keep model loaded (minutes)"
+msgstr ""
+
 #: src/lib/school/tutorials/side-panel.ts
 msgid "Keep multiple tabs open"
 msgstr ""
@@ -24876,6 +25114,10 @@ msgstr ""
 msgid "Key required"
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+msgid "Key saved."
+msgstr ""
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "key sha256/{fingerprint}"
 msgstr ""
@@ -24935,6 +25177,7 @@ msgid "Landing…"
 msgstr ""
 
 #: src/components/clio/settings-language.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/lib/global-search-commands.ts
 #: src/lib/model-facets.ts
 #: src/lib/settings-search-rows.ts
@@ -25088,6 +25331,22 @@ msgstr ""
 msgid "Layout and media"
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+msgid "Leans slightly towards your terms."
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "Leans slightly towards your terms. ElevenLabs charges {vocabPrice} / hr with your vocabulary."
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "Leans towards your terms."
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "Leans towards your terms. ElevenLabs charges {vocabPrice} / hr with your vocabulary."
+msgstr ""
+
 #: src/components/clio/session-settings-numbers.tsx
 msgid "Leave {title} to the service"
 msgstr ""
@@ -25206,6 +25465,7 @@ msgstr ""
 
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/settings-appearance.tsx
+#: src/components/clio/settings-voice.tsx
 msgid "Light"
 msgstr ""
 
@@ -25450,6 +25710,15 @@ msgstr ""
 
 #: src/components/clio/mcp-app-host-hooks.ts
 msgid "Listed in Artifacts"
+msgstr ""
+
+#: src/components/clio/composer.tsx
+#: src/components/clio/use-composer-voice.ts
+msgid "Listening"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "Listening for keys…"
 msgstr ""
 
 #: src/components/clio/knowledge-vault-files.tsx
@@ -27184,6 +27453,14 @@ msgstr ""
 msgid "May have been blocked by the sandbox"
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+msgid "May put your terms where you didn't say them."
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "May put your terms where you didn't say them. ElevenLabs charges {vocabPrice} / hr with your vocabulary."
+msgstr ""
+
 #: src/components/clio/extension-discover.tsx
 #: src/lib/extension-library-entries.ts
 msgid "MCP connection"
@@ -27817,6 +28094,14 @@ msgstr ""
 msgid "Metrics"
 msgstr ""
 
+#: src/components/clio/voice-menu.tsx
+msgid "Microphone access is off"
+msgstr ""
+
+#: src/components/clio/voice-copy.ts
+msgid "Microphone access is off."
+msgstr ""
+
 #: src/components/clio/settings-folders-model.ts
 msgid "Microscope"
 msgstr ""
@@ -27876,6 +28161,10 @@ msgstr ""
 
 #: src/components/clio/settings-runtime-number.tsx
 msgid "minutes"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "Minutes to keep the local speech model in memory between dictations."
 msgstr ""
 
 #: src/lib/provider-availability.ts
@@ -27993,6 +28282,10 @@ msgstr ""
 msgid "Model for new work. Also the service default."
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+msgid "Model licenses"
+msgstr ""
+
 #: src/components/clio/session-settings-models.tsx
 msgid "Model of {name}"
 msgstr ""
@@ -28081,6 +28374,7 @@ msgstr ""
 #: src/components/clio/infrastructure-topology.tsx
 #: src/components/clio/model-storage-locations.tsx
 #: src/components/clio/settings-models.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/lib/application-destinations.ts
 msgid "Models"
 msgstr ""
@@ -28430,8 +28724,17 @@ msgstr ""
 msgid "Moved to version {headVersion}"
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "Multilingual"
+msgstr ""
+
 #: src/lib/model-facets.ts
 msgid "Multimodal"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "Mute other sound while I speak"
 msgstr ""
 
 #: src/components/clio/settings-tools-header.tsx
@@ -28588,6 +28891,10 @@ msgstr ""
 
 #: src/lib/agent-needs.ts
 msgid "needs {missing}"
+msgstr ""
+
+#: src/components/clio/voice-copy.ts
+msgid "Needs {needed} free."
 msgstr ""
 
 #: src/lib/connector-plugin.ts
@@ -29400,6 +29707,10 @@ msgstr ""
 msgid "No custody receipt was returned for {path}"
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+msgid "No custom terms yet."
+msgstr ""
+
 #: src/lib/search-source-text.ts
 msgid "No daily limit; paced"
 msgstr ""
@@ -29669,6 +29980,10 @@ msgstr ""
 msgid "No key needed"
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+msgid "No key saved."
+msgstr ""
+
 #: src/components/clio/settings-security.tsx
 msgid "No legacy credential files needed to be moved."
 msgstr ""
@@ -29860,6 +30175,10 @@ msgstr ""
 #: src/components/clio/run-record.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "No messages yet"
+msgstr ""
+
+#: src/components/clio/voice-copy.ts
+msgid "No microphone found."
 msgstr ""
 
 #: src/components/clio/memory-creation-log.tsx
@@ -30661,6 +30980,10 @@ msgstr ""
 
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "None yet"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "Normal"
 msgstr ""
 
 #: src/widget-gallery-demos.ts
@@ -31498,6 +31821,10 @@ msgstr ""
 msgid "nothing was checked and nothing says so"
 msgstr ""
 
+#: src/components/clio/voice-copy.ts
+msgid "Nothing was heard."
+msgstr ""
+
 #: src/components/clio/a2ui-markdown.tsx
 msgid "Nothing written yet."
 msgstr ""
@@ -31663,6 +31990,7 @@ msgstr ""
 #: src/components/clio/settings-notifications.tsx
 #: src/components/clio/settings-reminders.tsx
 #: src/components/clio/settings-schema-copy.ts
+#: src/components/clio/settings-voice.tsx
 #: src/lib/reasoning-levels.ts
 #: src/lib/session-settings.ts
 msgid "Off"
@@ -31869,6 +32197,8 @@ msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
 #: src/components/clio/policy-wizard-dialog.tsx
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
 msgid "On this computer"
 msgstr ""
 
@@ -32662,6 +32992,11 @@ msgstr ""
 
 #: src/components/clio/session-work.tsx
 msgid "Open session Work"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "Open Settings"
 msgstr ""
 
 #: src/components/clio/provider-auth-panel.tsx
@@ -33867,6 +34202,10 @@ msgstr ""
 msgid "Pause agent"
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+msgid "Pause media while I speak"
+msgstr ""
+
 #: src/components/clio/status.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Pause requested"
@@ -33917,6 +34256,10 @@ msgstr ""
 
 #: src/lib/search-source-status.ts
 msgid "Paused after errors until {time}"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "Pauses playing media while dictation is active and resumes it when finished."
 msgstr ""
 
 #: src/components/clio/run-presentation.ts
@@ -34948,12 +35291,20 @@ msgstr ""
 msgid "Press the + button on Remote MCP servers."
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+msgid "Press to start dictation anywhere a prompt box is visible."
+msgstr ""
+
 #: src/widget-gallery-demos.ts
 msgid "Press Use"
 msgstr ""
 
 #: src/lib/school/tutorials/providers.ts
 msgid "Press Use on {name}."
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "Press your new shortcut, or Escape to cancel."
 msgstr ""
 
 #: src/components/clio/resource-viewers.tsx
@@ -35823,6 +36174,11 @@ msgstr ""
 
 #: src/components/clio/external-agent-settings.tsx
 msgid "Push notifications"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Push to talk"
 msgstr ""
 
 #: src/components/clio/marketplace-submit-dialog.tsx
@@ -36758,6 +37114,10 @@ msgstr ""
 
 #: src/components/clio/composer-attachments.tsx
 msgid "Ready locally"
+msgstr ""
+
+#: src/components/clio/voice-menu.tsx
+msgid "Ready to dictate"
 msgstr ""
 
 #: src/lib/school/tutorials/providers.ts
@@ -37788,6 +38148,7 @@ msgstr ""
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/settings-saved-mcp.tsx
 #: src/components/clio/settings-tool-detail.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 #: src/components/clio/ssh-jump-host-list.tsx
 msgid "Remove"
@@ -37798,8 +38159,10 @@ msgctxt "verb: remove the saved key"
 msgid "Remove"
 msgstr ""
 
+#. placeholder {0}: item.term
 #. placeholder {0}: row?.title ?? value
 #: src/components/clio/capability-picker.tsx
+#: src/components/clio/settings-voice.tsx
 msgid "Remove {0}"
 msgstr ""
 
@@ -38407,6 +38770,10 @@ msgstr ""
 msgid "Replace older context with a summary. The conversation and saved snapshots remain available."
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+msgid "Replace saved key"
+msgstr ""
+
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
 #: src/components/clio/science-study-view.ts
@@ -38809,6 +39176,10 @@ msgstr ""
 
 #: src/components/clio/session-rail-customize.tsx
 msgid "Reset layout"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "Reset shortcut to default"
 msgstr ""
 
 #: src/components/clio/offer-list-dialog.tsx
@@ -39547,6 +39918,7 @@ msgstr ""
 #: src/components/clio/study-report-banner.tsx
 #: src/components/clio/surface-question-notice.tsx
 #: src/components/clio/transcript-inline-states.tsx
+#: src/components/clio/voice-button.tsx
 #: src/components/clio/workbench-file-tree.tsx
 #: src/components/clio/workbench-list-column.tsx
 #: src/components/clio/workbench-resource-browser.tsx
@@ -40049,6 +40421,7 @@ msgstr ""
 msgid "Run categories"
 msgstr ""
 
+#: src/components/clio/permission-operation-labels.ts
 #: src/routes/runs-rows.ts
 msgid "Run command"
 msgstr ""
@@ -40683,6 +41056,7 @@ msgstr ""
 #: src/components/clio/offer-list-dialog.tsx
 #: src/components/clio/primitives/save-bar.tsx
 #: src/components/clio/settings-model-server-row.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/components/clio/source-edit-form.tsx
 msgid "Save"
 msgstr ""
@@ -40720,6 +41094,10 @@ msgstr ""
 
 #: src/components/clio/provider-endpoint-editor.tsx
 msgid "Save and check"
+msgstr ""
+
+#: src/components/clio/voice-menu.tsx
+msgid "Save and start"
 msgstr ""
 
 #: src/components/clio/settings-connection-dialogs.tsx
@@ -40986,6 +41364,10 @@ msgstr ""
 
 #: src/components/clio/settings-memory.tsx
 msgid "Saved memories are kept. Turn memory on under Settings."
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "Saved microphone"
 msgstr ""
 
 #: src/components/clio/infrastructure-overview.tsx
@@ -42111,6 +42493,7 @@ msgstr ""
 #: src/components/clio/cad-parts-panel.tsx
 #: src/components/clio/capability-picker.tsx
 #: src/components/clio/model-download-search.tsx
+#: src/components/clio/settings-voice.tsx
 msgid "Selected"
 msgstr ""
 
@@ -42934,6 +43317,7 @@ msgstr ""
 #: src/components/clio/agent-composition-view.tsx
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/pending-interactions.tsx
+#: src/components/clio/settings-voice.tsx
 msgid "Setup"
 msgstr ""
 
@@ -43114,6 +43498,11 @@ msgstr ""
 
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "Short description of the issue or workflow"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Shortcut"
 msgstr ""
 
 #: src/components/clio/activity-timeline-list.tsx
@@ -44391,6 +44780,11 @@ msgstr ""
 msgid "Size unavailable"
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "sk_..."
+msgstr ""
+
 #: src/components/clio/agent-package-items.ts
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/subagent-card.tsx
@@ -44655,6 +45049,23 @@ msgstr ""
 msgid "Sound only while this app is not focused."
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+msgid "Sounds like"
+msgstr ""
+
+#. placeholder {0}: item.term
+#: src/components/clio/settings-voice.tsx
+msgid "Sounds like for {0}"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "Sounds like, comma-separated"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "Sounds like…"
+msgstr ""
+
 #: src/components/clio/search-source-key-dialog.tsx
 #: src/components/clio/workbench-activity-model.ts
 #: src/lib/composer-reference-domain.ts
@@ -44834,6 +45245,14 @@ msgstr ""
 msgid "Speech generators can't hold a conversation."
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+msgid "Speech models are downloaded once and run locally."
+msgstr ""
+
+#: src/components/clio/voice-menu.tsx
+msgid "Speech recognition engine"
+msgstr ""
+
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Spending: {policy}"
 msgstr ""
@@ -45002,6 +45421,7 @@ msgstr ""
 #: src/components/clio/obsidian-source-form.tsx
 #: src/components/clio/school/school-provider.tsx
 #: src/components/clio/settings-school.tsx
+#: src/components/clio/voice-menu.tsx
 msgid "Start"
 msgstr ""
 
@@ -45683,6 +46103,10 @@ msgstr ""
 msgid "Stop sync"
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+msgid "Stop test"
+msgstr ""
+
 #: src/components/clio/work-record-controls.tsx
 msgid "Stop text"
 msgstr ""
@@ -45875,6 +46299,10 @@ msgstr ""
 msgid "Stored conversations"
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+msgid "Stored encrypted on this machine and verified before saving. Never shown again after saving."
+msgstr ""
+
 #: src/lib/credential-location.ts
 msgid "Stored in {storeName}"
 msgstr ""
@@ -45985,6 +46413,8 @@ msgid "Streams to"
 msgstr ""
 
 #: src/components/clio/science-log-panel.tsx
+#: src/components/clio/settings-voice.tsx
+#: src/lib/settings-search-rows.ts
 msgid "Strength"
 msgstr ""
 
@@ -45994,6 +46424,10 @@ msgstr ""
 
 #: src/lib/shortcuts/catalog.ts
 msgid "Strip icon by position"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "Strong"
 msgstr ""
 
 #: src/components/clio/workspace-resource-view.tsx
@@ -46563,6 +46997,10 @@ msgstr ""
 msgid "System credential store required"
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+msgid "System default"
+msgstr ""
+
 #: src/components/clio/policy-display-labels.ts
 msgid "System environment"
 msgstr ""
@@ -46892,9 +47330,21 @@ msgstr ""
 msgid "Template placeholders are checked by the service allowlist."
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+msgid "Temporarily mutes system output while dictation is active and restores it when finished."
+msgstr ""
+
 #: src/components/clio/host-storage-settings.tsx
 #: src/components/clio/model-storage-locations.tsx
 msgid "Temporary files"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "Term"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "Term (e.g. CTE)"
 msgstr ""
 
 #: src/components/ai-elements/terminal.tsx
@@ -46918,6 +47368,10 @@ msgstr ""
 msgid "Terminals run in the desktop app, on this computer."
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+msgid "Terms are only fixed after you speak."
+msgstr ""
+
 #: src/components/clio/ssh-host-dialog.tsx
 msgctxt "verb: test the connection"
 msgid "Test"
@@ -46926,6 +47380,10 @@ msgstr ""
 #: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Test connection"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "Test microphone"
 msgstr ""
 
 #: src/components/clio/a2ui-dialog.tsx
@@ -47726,6 +48184,10 @@ msgstr ""
 msgid "The earlier value was not retained."
 msgstr ""
 
+#: src/components/clio/voice-copy.ts
+msgid "The ElevenLabs API key can only be changed from the machine running {product}."
+msgstr ""
+
 #: src/tauri/workspace-terminal.ts
 msgid "The embedded terminal is available in the installed desktop app."
 msgstr ""
@@ -48174,6 +48636,10 @@ msgstr ""
 
 #: src/components/clio/reply-failure-recovery.tsx
 msgid "The messages after that reply are removed from this conversation, including the ones that failed. Files and artifacts already created or edited are kept."
+msgstr ""
+
+#: src/components/clio/voice-copy.ts
+msgid "The microphone needs a secure address (https)."
 msgstr ""
 
 #: src/components/clio/registry-model-card.tsx
@@ -50770,6 +51236,10 @@ msgstr ""
 msgid "Thought for a few seconds"
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+msgid "Threads"
+msgstr ""
+
 #: src/widget-gallery-demos.ts
 msgid "Three field sites were reviewed this morning."
 msgstr ""
@@ -51395,6 +51865,11 @@ msgstr ""
 msgid "Track work in"
 msgstr ""
 
+#: src/components/clio/settings-voice.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Transcribe"
+msgstr ""
+
 #: src/lib/model-capability-tags.ts
 msgid "Transcriber"
 msgstr ""
@@ -51580,7 +52055,10 @@ msgstr ""
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/marketplace-github-publish.tsx
 #: src/components/clio/plugin-review-dialog.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/components/clio/use-extension-library-actions.ts
+#: src/components/clio/voice-button.tsx
+#: src/components/clio/voice-menu.tsx
 #: src/components/clio/workbench-tab-error-boundary.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Try again"
@@ -51642,6 +52120,10 @@ msgstr ""
 
 #: src/components/clio/connector-pane.tsx
 msgid "Turn off"
+msgstr ""
+
+#: src/components/clio/voice-copy.ts
+msgid "Turn on Microphone for {product} in System Settings → Privacy & Security → Microphone."
 msgstr ""
 
 #: src/lib/school/tutorials/marketplace.ts
@@ -51952,6 +52434,7 @@ msgstr ""
 #: src/components/clio/diff-canvas-view.tsx
 #: src/components/clio/settings-folders.tsx
 #: src/components/clio/settings-web-search.tsx
+#: src/components/clio/voice-button.tsx
 msgid "Undo"
 msgstr ""
 
@@ -52171,6 +52654,10 @@ msgstr ""
 msgid "Unlock vault"
 msgstr ""
 
+#: src/components/clio/voice-copy.ts
+msgid "Unlock your {product} vault before changing the ElevenLabs API key."
+msgstr ""
+
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Unlocking…"
 msgstr ""
@@ -52193,6 +52680,11 @@ msgstr ""
 
 #: src/routes/runs-rows.ts
 msgid "Unnamed task"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "Unpacking model"
 msgstr ""
 
 #: src/lib/runtime-install-progress.ts
@@ -52827,6 +53319,7 @@ msgstr ""
 #: src/components/clio/agent-subagent-facts.tsx
 #: src/components/clio/connect-card.tsx
 #: src/components/clio/settings-model-server-row.tsx
+#: src/components/clio/settings-voice.tsx
 msgid "Use"
 msgstr ""
 
@@ -52948,6 +53441,10 @@ msgstr ""
 
 #: src/components/clio/search-contact-email.tsx
 msgid "Use my profile email ({profileEmail})"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "Use names from the current conversation"
 msgstr ""
 
 #: src/components/clio/ssh-route-utils.ts
@@ -53711,8 +54208,30 @@ msgstr ""
 msgid "Visualization check"
 msgstr ""
 
-#: src/components/clio/settings-connection-runtime.ts
-msgid "Voice input"
+#: src/components/clio/settings-voice.tsx
+msgid "Vocabulary"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "Vocabulary strength"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+#: src/lib/application-destinations.ts
+msgid "Voice"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+msgid "Voice sections"
+msgstr ""
+
+#: src/components/clio/voice-button.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "Voice settings"
+msgstr ""
+
+#: src/components/clio/voice-menu.tsx
+msgid "Voice stays on this computer. Download a speech model once to dictate offline."
 msgstr ""
 
 #: src/lib/health-messages.ts
@@ -54993,6 +55512,10 @@ msgstr ""
 msgid "Wrap long lines"
 msgstr ""
 
+#: src/components/clio/add-to-vocabulary.tsx
+msgid "Write \"{selectedText}\" as"
+msgstr ""
+
 #: src/components/clio/memory-create.tsx
 msgid "Write a memory"
 msgstr ""
@@ -55220,6 +55743,10 @@ msgstr ""
 msgid "You blocked it"
 msgstr ""
 
+#: src/components/clio/voice-menu.tsx
+msgid "You can keep typing"
+msgstr ""
+
 #: src/components/clio/install-expectation-model.ts
 msgid "You can leave this page; progress continues."
 msgstr ""
@@ -55406,6 +55933,10 @@ msgstr ""
 msgid "Your edits after version {head_version} were not saved"
 msgstr ""
 
+#: src/components/clio/voice-copy.ts
+msgid "Your ElevenLabs credit is used up."
+msgstr ""
+
 #: src/components/clio/openalex-key-request.tsx
 msgid "Your email address. OpenAlex sends the key’s activation link there."
 msgstr ""
@@ -55566,6 +56097,11 @@ msgstr ""
 
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Your team"
+msgstr ""
+
+#: src/components/clio/settings-voice.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Your terms"
 msgstr ""
 
 #: src/components/clio/knowledge-source-view.tsx

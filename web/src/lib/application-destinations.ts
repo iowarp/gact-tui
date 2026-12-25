@@ -20,6 +20,7 @@ import {
   PackageIcon,
   LifeBuoyIcon,
   LayoutDashboardIcon,
+  MicIcon,
   PaletteIcon,
   PlugIcon,
   PlugZapIcon,
@@ -75,6 +76,13 @@ const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
     icon: BellRingIcon,
     group: 'App',
     keywords: 'sound attention alerts',
+  },
+  {
+    id: 'voice',
+    label: t`Voice`,
+    icon: MicIcon,
+    group: 'App',
+    keywords: 'voice dictate speech microphone elevenlabs parakeet vocabulary shortcut push to talk',
   },
   {
     id: 'school',

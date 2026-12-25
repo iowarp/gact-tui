@@ -158,6 +158,8 @@ export interface UseShortcutOptions {
   overrideHandled?: boolean;
   /** Fire only while this holds; otherwise the key does what it usually does. */
   when?: (event: KeyboardEvent) => boolean;
+  /** Called when the pressed shortcut chord is released or the window loses focus. */
+  onRelease?: (reason: 'keyup' | 'blur') => void;
 }
 
 /**
@@ -186,6 +188,7 @@ export function useShortcut(
         allowInTextField: optionsRef.current.allowInTextField,
         overrideHandled: optionsRef.current.overrideHandled,
         when: optionsRef.current.when,
+        onRelease: optionsRef.current.onRelease,
       }),
     );
   }, [id, enabled]);

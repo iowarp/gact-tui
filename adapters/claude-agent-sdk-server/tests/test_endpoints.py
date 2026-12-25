@@ -44,7 +44,7 @@ def test_capabilities_advertises_expected_caps() -> None:
     for on in ("agents", "commands", "metrics"):
         assert caps[on] is True, f"{on} should be on"
     # Not yet wired — must be False so the TUI hides the UI:
-    for off in ("voice", "lsp", "scheduled_sessions", "hooks"):
+    for off in ("lsp", "scheduled_sessions", "hooks"):
         assert caps[off] is False, f"{off} should be off"
 
 

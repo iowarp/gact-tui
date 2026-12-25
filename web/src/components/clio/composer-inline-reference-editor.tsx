@@ -19,7 +19,13 @@ import {
   workspaceReferenceIdentity,
   type InlineReferenceSelection,
 } from '@/lib/composer-reference-domain';
-import { collectPlainText, editorCaretOffset, focusEditorAtOffset } from './composer-editor-model';
+import {
+  collectPlainText,
+  editorCaretOffset,
+  editorSelectionOffsets,
+  focusEditorAtOffset,
+  type EditorSelectionOffsets,
+} from './composer-editor-model';
 import { useActiveOption } from './composer-reference-controller-active-option';
 import { StableInput } from './primitives/stable-input';
 import { t, ph } from '@lingui/core/macro';
@@ -47,9 +53,14 @@ interface ComposerInlineReferenceEditorProps {
   onKeyDown?: (event: KeyboardEvent<HTMLDivElement>) => void;
   onOpenReference?: (reference: WorkspaceReference) => void;
   onReferencesChange: (references: InlineReferenceSelection[]) => void;
+  onSelectionChange?: (selection: EditorSelectionOffsets | null) => void;
   placeholder: string;
   /** Accessible name when it should differ from the placeholder. */
   ariaLabel?: string;
+  /** Read-only while dictating; keeps focus so Enter finishes and Escape discards. */
+  readOnly?: boolean;
+  /** Range of plain-text characters currently unsettled during live dictation (rendered faint). */
+  unsettledRange?: { start: number; end: number } | null;
   /**
    * DOM id of the popup this editor controls. `combobox` requires
    * `aria-controls`, so the id is stable whether or not the popup is mounted;
@@ -60,10 +71,15 @@ interface ComposerInlineReferenceEditorProps {
   value: string;
 }
 
-function modelSignature(value: string, references: readonly InlineReferenceSelection[]): string {
+function modelSignature(
+  value: string,
+  references: readonly InlineReferenceSelection[],
+  unsettledRange?: { start: number; end: number } | null,
+): string {
   return JSON.stringify([
     value,
     references.map(({ offset, reference }) => [workspaceReferenceIdentity(reference), offset]),
+    unsettledRange ? [unsettledRange.start, unsettledRange.end] : null,
   ]);
 }
 
@@ -102,10 +118,40 @@ function appendToken(root: HTMLDivElement, selection: InlineReferenceSelection):
   root.append(token);
 }
 
+function appendTextSlice(
+  root: HTMLDivElement,
+  value: string,
+  sliceStart: number,
+  sliceEnd: number,
+  unsettledRange?: { start: number; end: number } | null,
+): void {
+  if (sliceEnd <= sliceStart) return;
+  if (!unsettledRange || unsettledRange.end <= sliceStart || unsettledRange.start >= sliceEnd) {
+    root.append(document.createTextNode(value.slice(sliceStart, sliceEnd)));
+    return;
+  }
+  const overlapStart = Math.max(sliceStart, unsettledRange.start);
+  const overlapEnd = Math.min(sliceEnd, unsettledRange.end);
+  if (overlapStart > sliceStart) {
+    root.append(document.createTextNode(value.slice(sliceStart, overlapStart)));
+  }
+  if (overlapEnd > overlapStart) {
+    const faint = document.createElement('span');
+    faint.className = 'text-muted-foreground';
+    faint.dataset.voiceUnsettled = 'true';
+    faint.textContent = value.slice(overlapStart, overlapEnd);
+    root.append(faint);
+  }
+  if (overlapEnd < sliceEnd) {
+    root.append(document.createTextNode(value.slice(overlapEnd, sliceEnd)));
+  }
+}
+
 function writeModel(
   root: HTMLDivElement,
   value: string,
   references: readonly InlineReferenceSelection[],
+  unsettledRange?: { start: number; end: number } | null,
 ): void {
   root.replaceChildren();
   const ordered = references
@@ -114,11 +160,11 @@ function writeModel(
   let cursor = 0;
   for (const selection of ordered) {
     const offset = Math.max(cursor, Math.min(selection.offset, value.length));
-    if (offset > cursor) root.append(document.createTextNode(value.slice(cursor, offset)));
+    if (offset > cursor) appendTextSlice(root, value, cursor, offset, unsettledRange);
     appendToken(root, selection);
     cursor = offset;
   }
-  if (cursor < value.length) root.append(document.createTextNode(value.slice(cursor)));
+  if (cursor < value.length) appendTextSlice(root, value, cursor, value.length, unsettledRange);
 }
 
 function readModel(
@@ -167,9 +213,12 @@ export const ComposerInlineReferenceEditor = forwardRef<
     onKeyDown,
     onOpenReference,
     onReferencesChange,
+    onSelectionChange,
     placeholder,
     popoverId,
+    readOnly = false,
     references,
+    unsettledRange = null,
     value,
   },
   forwardedRef,
@@ -182,11 +231,11 @@ export const ComposerInlineReferenceEditor = forwardRef<
 
   useLayoutEffect(() => {
     const root = localRef.current;
-    const signature = modelSignature(value, references);
+    const signature = modelSignature(value, references, unsettledRange);
     if (!root || renderedSignature.current === signature) return;
-    writeModel(root, value, references);
+    writeModel(root, value, references, unsettledRange);
     renderedSignature.current = signature;
-  }, [references, value]);
+  }, [references, unsettledRange, value]);
 
   useEffect(() => {
     const reportSelection = () => {
@@ -201,10 +250,11 @@ export const ComposerInlineReferenceEditor = forwardRef<
       // render per caret move inside the editor, which is bounded by the
       // composer subtree and only while a draft is being edited.
       if (offset !== undefined) onCaretChange?.(offset);
+      onSelectionChange?.(editorSelectionOffsets(localRef.current) ?? null);
     };
     document.addEventListener('selectionchange', reportSelection);
     return () => document.removeEventListener('selectionchange', reportSelection);
-  }, [onCaretChange]);
+  }, [onCaretChange, onSelectionChange]);
 
   const setRef = (element: HTMLDivElement | null) => {
     localRef.current = element;
@@ -226,6 +276,7 @@ export const ComposerInlineReferenceEditor = forwardRef<
   const reportCaret = (root: HTMLDivElement) => onCaretChange?.(editorCaretOffset(root));
 
   const handleInput = (event: FormEvent<HTMLDivElement>) => {
+    if (readOnly) return;
     syncModel(event.currentTarget);
     reportCaret(event.currentTarget);
   };
@@ -254,7 +305,7 @@ export const ComposerInlineReferenceEditor = forwardRef<
   };
 
   const handlePaste = (event: ClipboardEvent<HTMLDivElement>) => {
-    if (disabled) return;
+    if (disabled || readOnly) return;
     const files = Array.from(event.clipboardData?.items ?? [])
       .filter((item) => item.kind === 'file')
       .map((item) => item.getAsFile())
@@ -311,12 +362,13 @@ export const ComposerInlineReferenceEditor = forwardRef<
         aria-disabled={disabled}
         aria-expanded={expanded}
         aria-label={ariaLabel ?? placeholder}
+        aria-readonly={readOnly || undefined}
         className={cn(
           'max-h-48 min-h-11 w-full flex-1 overflow-y-auto whitespace-pre-wrap break-words bg-transparent px-3 py-2 text-sm outline-none empty:before:pointer-events-none empty:before:text-muted-foreground empty:before:content-[attr(data-placeholder)]',
           disabled && 'cursor-not-allowed opacity-50',
           className,
         )}
-        contentEditable={!disabled}
+        contentEditable={!disabled && !readOnly}
         data-placeholder={placeholder}
         data-slot="input-group-control"
         onClick={handleClick}

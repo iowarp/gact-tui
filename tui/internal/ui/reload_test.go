@@ -26,7 +26,7 @@ func TestReloadConfig_FiresOnCtrlL(t *testing.T) {
 	called := false
 	a.ReloadConfig = func() (string, error) {
 		called = true
-		return "config reloaded (theme=light, voice=false)", nil
+		return "config reloaded (theme=light)", nil
 	}
 	a.handleKey(tea.KeyPressMsg{Code: 'l', Mod: tea.ModCtrl})
 	if !called {

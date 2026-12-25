@@ -2074,6 +2074,14 @@ msgstr "{author}、まだ信頼されていません"
 msgid "{axis} at {position}"
 msgstr "{axis} = {position}"
 
+#: src/components/clio/settings-voice.tsx
+msgid "{basePrice} / hr ({vocabPrice} / hr with your vocabulary)."
+msgstr "{basePrice} / 時間（語彙ありは {vocabPrice} / 時間）。"
+
+#: src/components/clio/settings-voice.tsx
+msgid "{basePrice} / hr."
+msgstr "{basePrice} / 時間。"
+
 #: src/components/clio/a2ui-compare.tsx
 msgid "{beforeLabel} vs {afterLabel}"
 msgstr "{beforeLabel} と {afterLabel}"
@@ -2873,6 +2881,10 @@ msgstr "出力{doneText}"
 #: src/components/clio/settings-app-updates.tsx
 msgid "{downloaded} downloaded"
 msgstr "{downloaded}ダウンロード済み"
+
+#: src/components/clio/settings-voice.tsx
+msgid "{downloadSize} download, {unpackedSize} on disk"
+msgstr "ダウンロード {downloadSize}、ディスク使用量 {unpackedSize}"
 
 #: src/components/ai-elements/reasoning.tsx
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
@@ -3695,6 +3707,10 @@ msgstr "{matches}個のモデルが一致"
 msgid "{matches} of {total} models match"
 msgstr "{total}件中{matches}件のモデルが一致"
 
+#: src/components/clio/voice-copy.ts
+msgid "{mbps} MB/s"
+msgstr "{mbps} MB/秒"
+
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "{member} (not in this conversation)"
 msgstr "{member}（この会話にはありません）"
@@ -3820,6 +3836,10 @@ msgstr "{mismatchLabel}。復元元となるこのアプリのリリースが公
 #: src/hooks/use-system-version-status.ts
 msgid "{mismatchLabel}. Repair restores the runtime to match this app."
 msgstr "{mismatchLabel}。修復すると、ランタイムがこのアプリに合わせて復元されます。"
+
+#: src/components/clio/settings-voice.tsx
+msgid "{missingDeviceLabel} isn't plugged in — using System default"
+msgstr "{missingDeviceLabel} が接続されていません — システムの既定を使用します"
 
 #: src/offline-review.tsx
 msgid "{mode} archive, {messageCount}"
@@ -5377,6 +5397,10 @@ msgstr "{tasks, plural, one {#件のタスク} other {#件のタスク}}"
 msgid "{tasks, plural, one {ran # task} other {ran # tasks}}"
 msgstr "{tasks, plural, one {#件のタスクを実行} other {#件のタスクを実行}}"
 
+#: src/components/clio/voice-button.tsx
+msgid "{term} added"
+msgstr "{term} を追加しました"
+
 #. Joins sentences of a screen-reader announcement when the first already ends in full-width 。 ？ or ！
 #: src/components/clio/pending-interactions.tsx
 msgid "{text} {sentence}"
@@ -5762,9 +5786,17 @@ msgstr "{value, plural, one {{amount}コア時間} other {{amount}コア時間}}
 msgid "{value, plural, one {{amount} node-hour} other {{amount} node-hours}}"
 msgstr "{value, plural, one {{amount}ノード時間} other {{amount}ノード時間}}"
 
+#: src/components/clio/voice-copy.ts
+msgid "{value} GB"
+msgstr "{value} GB"
+
 #: src/components/clio/cad-units.ts
 msgid "{value} in"
 msgstr "{value} in"
+
+#: src/components/clio/voice-copy.ts
+msgid "{value} MB"
+msgstr "{value} MB"
 
 #: src/components/clio/cad-units.ts
 msgid "{value} mm"
@@ -6048,6 +6080,10 @@ msgstr "約{minutes}分"
 msgid "0 B"
 msgstr "0 B"
 
+#: src/components/clio/voice-copy.ts
+msgid "0 MB"
+msgstr "0 MB"
+
 #: src/components/clio/flow-timeline.tsx
 msgid "0s"
 msgstr "0秒"
@@ -6111,6 +6147,14 @@ msgstr "3か月"
 #: src/lib/model-range-scales.ts
 msgid "30 days"
 msgstr "30日"
+
+#: src/components/clio/settings-voice.tsx
+msgid "32 languages offline"
+msgstr "32言語・オフライン対応"
+
+#: src/components/clio/voice-menu.tsx
+msgid "32 languages, offline"
+msgstr "32言語、オフライン対応"
 
 #: src/components/clio/cad-file-view.tsx
 msgid "3D view needs WebGL"
@@ -7156,6 +7200,7 @@ msgstr "実際のサイズ"
 msgid "Actual size ({percent}%)"
 msgstr "実際のサイズ（{percent}%）"
 
+#: src/components/clio/add-to-vocabulary.tsx
 #: src/components/clio/agent-plugin-menu.tsx
 #: src/components/clio/composer-references.tsx
 #: src/components/clio/extension-discover.tsx
@@ -7166,6 +7211,7 @@ msgstr "実際のサイズ（{percent}%）"
 #: src/components/clio/settings-connection-dialogs.tsx
 #: src/components/clio/settings-row.tsx
 #: src/components/clio/settings-tools.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/components/clio/transcript-content-picker.tsx
 msgid "Add"
 msgstr "追加"
@@ -7381,6 +7427,10 @@ msgstr "MCPを追加"
 msgid "Add named instance"
 msgstr "名前付きインスタンスを追加"
 
+#: src/components/clio/settings-voice.tsx
+msgid "Add names, acronyms, and how they are often misheard. You can also select text in any prompt box and choose Add to vocabulary."
+msgstr "固有名詞や略語、誤認識されやすい読み方を追加します。プロンプト入力欄でテキストを選択して「語彙に追加」を選ぶこともできます。"
+
 #: src/components/clio/connected-source-picker.tsx
 msgid "Add one with + in the Sources list."
 msgstr "ソースの一覧で + を使って追加してください。"
@@ -7478,6 +7528,10 @@ msgstr "メッセージに追加"
 #: src/components/clio/connector-offer-response.tsx
 msgid "Add to the tool list"
 msgstr "ツール一覧に追加"
+
+#: src/components/clio/add-to-vocabulary.tsx
+msgid "Add to vocabulary"
+msgstr "語彙に追加"
 
 #: src/components/clio/ndp-browser-tab.tsx
 msgid "Add to workspace"
@@ -7735,6 +7789,7 @@ msgstr "管理者連絡先: {email}"
 
 #: src/components/clio/mcp-connection-dialog.tsx
 #: src/components/clio/settings-response-settings.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/components/clio/settings-web-search.tsx
 msgid "Advanced"
 msgstr "詳細設定"
@@ -8339,6 +8394,18 @@ msgstr "この会話で許可"
 msgid "Allow for workspace"
 msgstr "このワークスペースで許可"
 
+#: src/components/clio/voice-copy.ts
+msgid "Allow it for this site in your browser, then press the mic again."
+msgstr "ブラウザーでこのサイトのマイクを許可してから、もう一度マイクを押してください。"
+
+#: src/components/clio/voice-copy.ts
+msgid "Allow microphone access for {product} in your system audio settings."
+msgstr "システムのオーディオ設定で {product} へのマイクアクセスを許可してください。"
+
+#: src/components/clio/voice-copy.ts
+msgid "Allow microphone access for desktop apps in Windows Settings → Privacy & security → Microphone."
+msgstr "Windows の「設定 → プライバシーとセキュリティ → マイク」でデスクトップアプリのマイクアクセスを許可してください。"
+
 #: src/components/clio/settings-notifications.tsx
 msgid "Allow notifications for this app in System Settings › Notifications."
 msgstr "「システム設定」›「通知」で、このアプリの通知を許可してください。"
@@ -8466,6 +8533,10 @@ msgstr "すでに許可されています。"
 #: src/components/clio/settings-plugins.tsx
 msgid "Already following {branch}"
 msgstr "すでに {branch} を追従中です"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Already used by {conflictLabel}."
+msgstr "{conflictLabel} で既に使用されています。"
 
 #: src/components/clio/settings-prompts.tsx
 msgid "Also available as"
@@ -9826,6 +9897,14 @@ msgstr "音声ファイル"
 msgid "Audio from {host} not loaded"
 msgstr "{host}の音声は読み込まれていません"
 
+#: src/components/clio/voice-menu.tsx
+msgid "Audio streams directly to ElevenLabs ({basePrice} / hr, {vocabPrice} / hr with your vocabulary)."
+msgstr "音声は ElevenLabs に直接送信されます（{basePrice} / 時間、語彙ありは {vocabPrice} / 時間）。"
+
+#: src/components/clio/voice-menu.tsx
+msgid "Audio streams directly to ElevenLabs ({basePrice} / hr)."
+msgstr "音声は ElevenLabs に直接送信されます（{basePrice} / 時間）。"
+
 #: src/components/clio/a2ui-media.tsx
 msgid "Audio unavailable"
 msgstr "音声を利用できません"
@@ -9889,6 +9968,10 @@ msgstr "現在、自動サインインは利用できません（ローカルポ
 #: src/components/clio/provider-auth-panel.tsx
 msgid "Automatic sign-in unavailable"
 msgstr "自動サインインは利用できません"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Automatically hints file names, tool names, and identifiers from the active conversation and workspace."
+msgstr "現在の会話やワークスペースのファイル名・ツール名・識別子を自動で候補に含めます。"
 
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/conversation-harness-injection.tsx
@@ -11093,9 +11176,11 @@ msgstr "実行中の{agent}にサインインできません"
 msgid "Can't start"
 msgstr "起動できません"
 
+#: src/components/clio/add-to-vocabulary.tsx
 #: src/components/clio/auth-delegations-panel.tsx
 #: src/components/clio/comments/comment-editor.tsx
 #: src/components/clio/composer-queue-row.tsx
+#: src/components/clio/composer-toolbar-status.tsx
 #: src/components/clio/connected-account-actions.tsx
 #: src/components/clio/connected-source-actions.tsx
 #: src/components/clio/context-compaction-controls.tsx
@@ -11132,9 +11217,11 @@ msgstr "起動できません"
 #: src/components/clio/session-history-confirm-dialog.tsx
 #: src/components/clio/settings-add-server-dialog.tsx
 #: src/components/clio/settings-model-server-row.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/components/clio/share-session-dialog.tsx
 #: src/components/clio/source-operation-status.tsx
 #: src/components/clio/unified-auth-control.tsx
+#: src/components/clio/voice-menu.tsx
 #: src/components/reui/date-selector.tsx
 #: src/providers/connection-provider.tsx
 #: src/routes/connection-page.tsx
@@ -11216,9 +11303,14 @@ msgstr "ジョブをキャンセル"
 msgid "Cancel operation"
 msgstr "操作をキャンセル"
 
+#: src/components/clio/composer-toolbar-status.tsx
 #: src/components/clio/message-row-actions.tsx
 msgid "Cancel pending message"
 msgstr "保留中のメッセージをキャンセル"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Cancel recording shortcut"
+msgstr "ショートカット記録をキャンセル"
 
 #: src/components/clio/flow-run-edits.ts
 msgid "cancel refused: {reason}"
@@ -11603,6 +11695,10 @@ msgstr "変更を却下しました"
 msgid "Change review"
 msgstr "変更のレビュー"
 
+#: src/components/clio/settings-voice.tsx
+msgid "Change shortcut"
+msgstr "ショートカットを変更"
+
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Change the primary folder?"
 msgstr "プライマリフォルダーを変更しますか？"
@@ -11804,6 +11900,11 @@ msgstr "このリンクを開く前に、両方の形式のホストを確認し
 #: src/components/clio/tool-operation-contract.ts
 msgid "Check connections"
 msgstr "接続を確認"
+
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "Check ElevenLabs account"
+msgstr "ElevenLabs アカウントを確認"
 
 #: src/components/clio/answer-hook-notice.tsx
 msgid "Check failed, by {hook}"
@@ -12015,6 +12116,11 @@ msgstr "認証情報の保存状態を確認中…"
 #: src/components/clio/document-workspace.tsx
 msgid "Checking document capabilities…"
 msgstr "ドキュメントの機能を確認中…"
+
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "Checking download"
+msgstr "ダウンロードを確認中"
 
 #: src/components/clio/host-storage-settings.tsx
 msgid "Checking folder…"
@@ -12733,6 +12839,10 @@ msgstr "サービスを実行する場所を選択してください。{agent}�
 #: src/providers/connection-provider.tsx
 msgid "Choose whether to connect to the running {agent} or replace it."
 msgstr "実行中の{agent}に接続するか、置き換えるかを選んでください。"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Choose whether transcription runs locally on this computer or streams directly to ElevenLabs."
+msgstr "文字起こしをこのコンピューター上で実行するか、ElevenLabs に直接ストリーミングするかを選択します。"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Choose which new and updated memories save automatically. Retirement and uncertain changes need review."
@@ -16177,6 +16287,10 @@ msgstr "{label}をダウンロードできませんでした"
 msgid "Couldn’t download the log"
 msgstr "ログをダウンロードできませんでした"
 
+#: src/components/clio/voice-copy.ts
+msgid "Couldn't download the voice model."
+msgstr "音声モデルをダウンロードできませんでした。"
+
 #: src/components/clio/artifact-lineage-graph.tsx
 msgid "Couldn't draw the lineage. Reopen the tab to try again."
 msgstr "系譜を描画できませんでした。タブを開き直してもう一度お試しください。"
@@ -16277,6 +16391,10 @@ msgstr "{agent} が使える計算資源を読み込めませんでした"
 msgid "Couldn't remove {where}"
 msgstr "{where} を削除できませんでした"
 
+#: src/components/clio/voice-copy.ts
+msgid "Couldn't remove the ElevenLabs API key right now."
+msgstr "ElevenLabs API キーを今削除できませんでした。"
+
 #: src/components/clio/background-mcp-status.tsx
 msgid "Couldn’t retry server"
 msgstr "サーバーを再試行できませんでした"
@@ -16358,6 +16476,10 @@ msgstr "スクリプトの承認の対象"
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Covered by the script's approval"
 msgstr "スクリプトの承認に含まれる"
+
+#: src/components/clio/settings-voice.tsx
+msgid "CPU threads used by the local speech model."
+msgstr "ローカル音声モデルが使用する CPU スレッド数。"
 
 #: src/components/clio/settings-memory.tsx
 msgid "Create"
@@ -17081,6 +17203,10 @@ msgstr "デフォルト：{tokens}トークン（{reason}）"
 msgid "Default: no branch yet"
 msgstr "デフォルト：まだブランチがありません"
 
+#: src/components/clio/settings-voice.tsx
+msgid "Defaults to your interface language."
+msgstr "既定ではインターフェースの言語を使用します。"
+
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
 msgid "Deferred"
@@ -17691,6 +17817,27 @@ msgstr "図のビュー"
 msgid "Diagram zoom"
 msgstr "図のズーム"
 
+#: src/components/clio/voice-button.tsx
+#: src/lib/shortcuts/catalog.ts
+msgid "Dictate"
+msgstr "音声入力"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Dictate into any prompt box. Audio is never sent to {product} or saved to disk."
+msgstr "どのプロンプト欄でも音声入力できます。音声が {product} に送信されたりディスクに保存されたりすることはありません。"
+
+#: src/components/clio/voice-menu.tsx
+msgid "Dictate with ElevenLabs"
+msgstr "ElevenLabs で音声入力"
+
+#: src/components/clio/use-composer-voice.ts
+msgid "Dictation stopped"
+msgstr "音声入力を停止しました"
+
+#: src/components/clio/voice-copy.ts
+msgid "Dictation stopped. Your text is still here."
+msgstr "音声入力が停止しました。入力済みのテキストは残っています。"
+
 #: src/components/clio/flow-diagram-source.ts
 #: src/components/clio/flow-run-presentation.ts
 msgctxt "flow step state"
@@ -17787,6 +17934,7 @@ msgstr "無効"
 
 #: src/components/clio/primitives/save-bar.tsx
 #: src/components/clio/source-review-panel.tsx
+#: src/components/clio/voice-button.tsx
 msgid "Discard"
 msgstr "破棄"
 
@@ -17891,6 +18039,7 @@ msgstr "ディスク容量の確認"
 #: src/components/clio/interaction-frame-header.tsx
 #: src/components/clio/settings-web-search.tsx
 #: src/components/clio/update-restart-overlay.tsx
+#: src/components/clio/voice-button.tsx
 msgid "Dismiss"
 msgstr "閉じる"
 
@@ -18160,9 +18309,11 @@ msgstr "ドットファイルとフォルダー"
 #: src/components/clio/resource-states.tsx
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/settings-app-updates.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/components/clio/stop-children-dialog.tsx
 #: src/components/clio/storage-tool-presentation.ts
 #: src/components/clio/surface-toolbar.tsx
+#: src/components/clio/voice-menu.tsx
 #: src/components/clio/workspace-terminal-panel.tsx
 msgid "Download"
 msgstr "ダウンロード"
@@ -18390,6 +18541,10 @@ msgstr "{label}をダウンロード中"
 msgid "Downloading client…"
 msgstr "クライアントをダウンロード中…"
 
+#: src/components/clio/voice-menu.tsx
+msgid "Downloading English"
+msgstr "英語モデルをダウンロード中"
+
 #: src/components/clio/source-download-attachment.tsx
 msgid "Downloading file…"
 msgstr "ファイルをダウンロード中…"
@@ -18402,6 +18557,10 @@ msgstr "フォルダーをダウンロード中…"
 #: src/lib/discover-card.ts
 msgid "Downloading its tools…"
 msgstr "ツールをダウンロードしています…"
+
+#: src/components/clio/voice-menu.tsx
+msgid "Downloading Multilingual"
+msgstr "多言語モデルをダウンロード中"
 
 #: src/components/clio/browser-new-page.tsx
 msgid "Downloading the browser"
@@ -18430,6 +18589,10 @@ msgstr "アップデートをダウンロード中、{received}受信済み"
 #: src/tauri/desktop-updater.ts
 msgid "Downloading update…"
 msgstr "アップデートをダウンロード中…"
+
+#: src/components/clio/voice-button.tsx
+msgid "Downloading voice model ({percent}%)"
+msgstr "音声モデルをダウンロード中（{percent}%）"
 
 #: src/components/clio/update-restart-overlay.tsx
 msgid "Downloading, {downloaded}"
@@ -18988,6 +19151,34 @@ msgstr "経過時間: {elapsed}"
 msgid "Element"
 msgstr "要素"
 
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "ElevenLabs"
+msgstr "ElevenLabs"
+
+#: src/components/clio/voice-button.tsx
+msgid "ElevenLabs account"
+msgstr "ElevenLabs アカウント"
+
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
+#: src/lib/settings-search-rows.ts
+msgid "ElevenLabs API key"
+msgstr "ElevenLabs API キー"
+
+#: src/components/clio/voice-copy.ts
+msgid "ElevenLabs can't be reached."
+msgstr "ElevenLabs に接続できません。"
+
+#: src/components/clio/voice-copy.ts
+#: src/components/clio/voice-menu.tsx
+msgid "ElevenLabs didn't accept this key."
+msgstr "ElevenLabs でこのキーが拒否されました。"
+
+#: src/components/clio/voice-copy.ts
+msgid "ElevenLabs is temporarily rate-limiting requests. Try again shortly."
+msgstr "ElevenLabs のリクエストが一時的に制限されています。しばらくしてから再試行してください。"
+
 #: src/components/clio/policy-payload-preview.tsx
 #: src/components/clio/settings-profile.tsx
 #: src/lib/settings-search-rows.ts
@@ -19167,6 +19358,11 @@ msgstr "エンジンの既定値"
 #: src/components/clio/monitoring-image-storage.tsx
 msgid "Engine storage"
 msgstr "エンジンストレージ"
+
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "English"
+msgstr "英語"
 
 #: src/components/clio/a2ui-media.tsx
 msgid "Enlarge {name}"
@@ -20241,9 +20437,17 @@ msgstr "高速ファイル検索を使用できないため、ファイル検索
 msgid "Fast model"
 msgstr "高速モデル"
 
+#: src/components/clio/settings-voice.tsx
+msgid "Fast offline English transcription"
+msgstr "高速なオフライン英語文字起こし"
+
 #: src/components/clio/external-agent-diff-panel.tsx
 msgid "Fast-forward {branch}"
 msgstr "{branch}を早送りマージ"
+
+#: src/components/clio/voice-menu.tsx
+msgid "Fast, offline English transcription"
+msgstr "高速・オフライン英語文字起こし"
 
 #: src/widget-gallery-demos.ts
 msgid "Fasten the four mounting bolts"
@@ -20752,6 +20956,10 @@ msgstr "知見"
 msgid "Finish"
 msgstr "完了"
 
+#: src/components/clio/voice-button.tsx
+msgid "Finish dictation"
+msgstr "音声入力を完了"
+
 #: src/components/clio/a2ui-layered-map.tsx
 msgid "Finish path"
 msgstr "経路を完了"
@@ -20817,9 +21025,15 @@ msgid "Finished. Awaiting your decision."
 msgstr "完了しました。判断をお待ちしています。"
 
 #: src/components/clio/job-card.tsx
+#: src/components/clio/voice-button.tsx
 #: src/lib/compute-job-helpers.ts
 msgid "Finishing"
 msgstr "終了処理中"
+
+#: src/components/clio/use-composer-voice.ts
+#: src/components/clio/voice-button.tsx
+msgid "Finishing dictation"
+msgstr "音声入力を確定中"
 
 #: src/components/clio/local-setup-status.tsx
 msgid "Finishing startup"
@@ -21804,6 +22018,8 @@ msgid "Get a free OpenAlex key"
 msgstr "OpenAlexの無料キーを取得"
 
 #: src/components/clio/search-source-key-dialog.tsx
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
 msgid "Get a key"
 msgstr "キーを取得"
 
@@ -22519,6 +22735,14 @@ msgstr "履歴の記録が確認されていません。再試行する前にタ
 msgid "hold {key}"
 msgstr "{key}を押し続ける"
 
+#: src/components/clio/settings-voice.tsx
+msgid "Hold the shortcut to speak and release to finish; tap quickly to toggle hands-free."
+msgstr "ショートカットを長押しして話し、離すと完了します。短く押すとハンズフリーを切り替えます。"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Hold time (ms)"
+msgstr "長押し判定時間 (ms)"
+
 #: src/components/clio/infrastructure-host-inspection.tsx
 msgid "Home"
 msgstr "ホーム"
@@ -22642,6 +22866,10 @@ msgstr "期間"
 #: src/components/clio/model-picker-filter-ranges.ts
 msgid "How long ago the model was released"
 msgstr "モデルがリリースされてからの期間"
+
+#: src/components/clio/settings-voice.tsx
+msgid "How long you must hold the shortcut before releasing it finishes dictation."
+msgstr "キーを離したときに音声入力を終了するまでの長押し時間。"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "How many levels of subagents may be created. The first child is level 1."
@@ -23041,6 +23269,10 @@ msgstr "7日後"
 #: src/components/clio/workspace-terminal-panel.tsx
 msgid "In a browser tab"
 msgstr "ブラウザーのタブで"
+
+#: src/components/clio/settings-voice.tsx
+msgid "In a browser, dictation streams directly from your microphone to ElevenLabs."
+msgstr "ブラウザーでは、マイクの音声が ElevenLabs に直接送信されます。"
 
 #: src/widget-preview-app.tsx
 msgid "In a connected session, the captured image can guide a new annotated image."
@@ -23448,9 +23680,11 @@ msgstr "入力"
 #: src/components/clio/parent-delegation-message.tsx
 #: src/components/clio/pending-interactions.tsx
 #: src/components/clio/science-log-sources.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/lib/hub-search-facets.ts
 #: src/lib/model-facets.ts
+#: src/lib/settings-search-rows.ts
 msgid "Input"
 msgstr "入力"
 
@@ -24774,6 +25008,10 @@ msgstr "保持する"
 msgid "Keep model"
 msgstr "モデルを保持"
 
+#: src/components/clio/settings-voice.tsx
+msgid "Keep model loaded (minutes)"
+msgstr "モデルをメモリに保持する時間（分）"
+
 #: src/lib/school/tutorials/side-panel.ts
 msgid "Keep multiple tabs open"
 msgstr "複数タブを開いたままにする"
@@ -24893,6 +25131,10 @@ msgstr "キーが拒否されました"
 msgid "Key required"
 msgstr "キーが必要"
 
+#: src/components/clio/settings-voice.tsx
+msgid "Key saved."
+msgstr "キーを保存済みです。"
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "key sha256/{fingerprint}"
 msgstr "キーsha256/{fingerprint}"
@@ -24952,6 +25194,7 @@ msgid "Landing…"
 msgstr "反映中…"
 
 #: src/components/clio/settings-language.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/lib/global-search-commands.ts
 #: src/lib/model-facets.ts
 #: src/lib/settings-search-rows.ts
@@ -25105,6 +25348,22 @@ msgstr "レイヤー"
 msgid "Layout and media"
 msgstr "レイアウトとメディア"
 
+#: src/components/clio/settings-voice.tsx
+msgid "Leans slightly towards your terms."
+msgstr "登録語彙をやや優先します。"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Leans slightly towards your terms. ElevenLabs charges {vocabPrice} / hr with your vocabulary."
+msgstr "登録語彙をやや優先します。ElevenLabs では語彙使用時に {vocabPrice} / 時間かかります。"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Leans towards your terms."
+msgstr "登録語彙を優先します。"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Leans towards your terms. ElevenLabs charges {vocabPrice} / hr with your vocabulary."
+msgstr "登録語彙を優先します。ElevenLabs では語彙使用時に {vocabPrice} / 時間かかります。"
+
 #: src/components/clio/session-settings-numbers.tsx
 msgid "Leave {title} to the service"
 msgstr "サービスに任せる: {title}"
@@ -25223,6 +25482,7 @@ msgstr "隔離を解除"
 
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/settings-appearance.tsx
+#: src/components/clio/settings-voice.tsx
 msgid "Light"
 msgstr "ライト"
 
@@ -25468,6 +25728,15 @@ msgstr "インデックスに1行の要約として掲載されています。�
 #: src/components/clio/mcp-app-host-hooks.ts
 msgid "Listed in Artifacts"
 msgstr "アーティファクトに表示されます"
+
+#: src/components/clio/composer.tsx
+#: src/components/clio/use-composer-voice.ts
+msgid "Listening"
+msgstr "聞き取り中"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Listening for keys…"
+msgstr "キー入力を待機中…"
 
 #: src/components/clio/knowledge-vault-files.tsx
 msgid "Listing notes"
@@ -27201,6 +27470,14 @@ msgstr "ツールをダウンロードする場合があります"
 msgid "May have been blocked by the sandbox"
 msgstr "サンドボックスによりブロックされた可能性があります"
 
+#: src/components/clio/settings-voice.tsx
+msgid "May put your terms where you didn't say them."
+msgstr "発話していない箇所にも登録語彙が入ることがあります。"
+
+#: src/components/clio/settings-voice.tsx
+msgid "May put your terms where you didn't say them. ElevenLabs charges {vocabPrice} / hr with your vocabulary."
+msgstr "発話していない箇所にも登録語彙が入ることがあります。ElevenLabs では語彙使用時に {vocabPrice} / 時間かかります。"
+
 #: src/components/clio/extension-discover.tsx
 #: src/lib/extension-library-entries.ts
 msgid "MCP connection"
@@ -27834,6 +28111,14 @@ msgstr "指標"
 msgid "Metrics"
 msgstr "メトリクス"
 
+#: src/components/clio/voice-menu.tsx
+msgid "Microphone access is off"
+msgstr "マイクへのアクセスがオフです"
+
+#: src/components/clio/voice-copy.ts
+msgid "Microphone access is off."
+msgstr "マイクへのアクセスがオフです。"
+
 #: src/components/clio/settings-folders-model.ts
 msgid "Microscope"
 msgstr "顕微鏡"
@@ -27894,6 +28179,10 @@ msgstr "分"
 #: src/components/clio/settings-runtime-number.tsx
 msgid "minutes"
 msgstr "分"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Minutes to keep the local speech model in memory between dictations."
+msgstr "音声入力の合間にローカルモデルをメモリに保持する分数。"
 
 #: src/lib/provider-availability.ts
 msgid "Missing"
@@ -28010,6 +28299,10 @@ msgstr "モデルのダウンロード"
 msgid "Model for new work. Also the service default."
 msgstr "新しい作業用のモデル。サービスのデフォルトでもあります。"
 
+#: src/components/clio/settings-voice.tsx
+msgid "Model licenses"
+msgstr "モデルのライセンス"
+
 #: src/components/clio/session-settings-models.tsx
 msgid "Model of {name}"
 msgstr "{name}のモデル"
@@ -28098,6 +28391,7 @@ msgstr "モデル：{modelText}、この会話用に変更済み"
 #: src/components/clio/infrastructure-topology.tsx
 #: src/components/clio/model-storage-locations.tsx
 #: src/components/clio/settings-models.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/lib/application-destinations.ts
 msgid "Models"
 msgstr "モデル"
@@ -28447,9 +28741,18 @@ msgstr "バックグラウンドに移動しました"
 msgid "Moved to version {headVersion}"
 msgstr "バージョン{headVersion}に移動"
 
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "Multilingual"
+msgstr "多言語"
+
 #: src/lib/model-facets.ts
 msgid "Multimodal"
 msgstr "マルチモーダル"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Mute other sound while I speak"
+msgstr "話している間は他の音声をミュート"
 
 #: src/components/clio/settings-tools-header.tsx
 msgid "Muted values use the plugin default. Choose a value to override it."
@@ -28606,6 +28909,10 @@ msgstr "エージェントに必要"
 #: src/lib/agent-needs.ts
 msgid "needs {missing}"
 msgstr "{missing} が必要です"
+
+#: src/components/clio/voice-copy.ts
+msgid "Needs {needed} free."
+msgstr "{needed} の空き容量が必要です。"
 
 #: src/lib/connector-plugin.ts
 #: src/lib/connector-presentation.ts
@@ -29417,6 +29724,10 @@ msgstr "現在のToDoはありません。"
 msgid "No custody receipt was returned for {path}"
 msgstr "{path}の受領証明が返されませんでした"
 
+#: src/components/clio/settings-voice.tsx
+msgid "No custom terms yet."
+msgstr "登録された語彙はまだありません。"
+
 #: src/lib/search-source-text.ts
 msgid "No daily limit; paced"
 msgstr "1 日の上限なし。間隔を空けて実行"
@@ -29686,6 +29997,10 @@ msgstr "実行中のジョブはありません"
 msgid "No key needed"
 msgstr "キー不要"
 
+#: src/components/clio/settings-voice.tsx
+msgid "No key saved."
+msgstr "キーは保存されていません。"
+
 #: src/components/clio/settings-security.tsx
 msgid "No legacy credential files needed to be moved."
 msgstr "移行が必要な旧形式の認証情報ファイルはありませんでした。"
@@ -29878,6 +30193,10 @@ msgstr "メッセージは記録されていません。"
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "No messages yet"
 msgstr "メッセージはまだありません"
+
+#: src/components/clio/voice-copy.ts
+msgid "No microphone found."
+msgstr "マイクが見つかりません。"
 
 #: src/components/clio/memory-creation-log.tsx
 msgid "No model call"
@@ -30679,6 +30998,10 @@ msgstr "記述なし。ステップはワークフローのタスクと、待機
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "None yet"
 msgstr "まだなし"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Normal"
+msgstr "標準"
 
 #: src/widget-gallery-demos.ts
 msgid "Northern California"
@@ -31515,6 +31838,10 @@ msgstr "レビューする項目はありません"
 msgid "nothing was checked and nothing says so"
 msgstr "何も検証されておらず、その旨も記載されていません"
 
+#: src/components/clio/voice-copy.ts
+msgid "Nothing was heard."
+msgstr "音声が検出されませんでした。"
+
 #: src/components/clio/a2ui-markdown.tsx
 msgid "Nothing written yet."
 msgstr "まだ何も書かれていません。"
@@ -31680,6 +32007,7 @@ msgstr "Obsidian Syncの保管庫"
 #: src/components/clio/settings-notifications.tsx
 #: src/components/clio/settings-reminders.tsx
 #: src/components/clio/settings-schema-copy.ts
+#: src/components/clio/settings-voice.tsx
 #: src/lib/reasoning-levels.ts
 #: src/lib/session-settings.ts
 msgid "Off"
@@ -31886,6 +32214,8 @@ msgstr "このコンピューター上"
 
 #: src/components/clio/policy-display-labels.ts
 #: src/components/clio/policy-wizard-dialog.tsx
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
 msgid "On this computer"
 msgstr "このコンピューター上"
 
@@ -32680,6 +33010,11 @@ msgstr "セクションを開く"
 #: src/components/clio/session-work.tsx
 msgid "Open session Work"
 msgstr "セッションの作業を開く"
+
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "Open Settings"
+msgstr "設定を開く"
 
 #: src/components/clio/provider-auth-panel.tsx
 #: src/components/clio/unified-auth-control.tsx
@@ -33884,6 +34219,10 @@ msgstr "一時停止"
 msgid "Pause agent"
 msgstr "エージェントを一時停止"
 
+#: src/components/clio/settings-voice.tsx
+msgid "Pause media while I speak"
+msgstr "話している間はメディアを一時停止"
+
 #: src/components/clio/status.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Pause requested"
@@ -33935,6 +34274,10 @@ msgstr "一時停止"
 #: src/lib/search-source-status.ts
 msgid "Paused after errors until {time}"
 msgstr "エラーのため{time}まで一時停止"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Pauses playing media while dictation is active and resumes it when finished."
+msgstr "音声入力中は再生中のメディアを一時停止し、終了後に再開します。"
 
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/workbench-activity-model.ts
@@ -34965,6 +35308,10 @@ msgstr "モデルサーバー横の+ボタンを押します。"
 msgid "Press the + button on Remote MCP servers."
 msgstr "リモートMCPサーバーの+ボタンを押します。"
 
+#: src/components/clio/settings-voice.tsx
+msgid "Press to start dictation anywhere a prompt box is visible."
+msgstr "プロンプト入力欄が表示されている場所ならどこでも音声入力を開始できます。"
+
 #: src/widget-gallery-demos.ts
 msgid "Press Use"
 msgstr "使用を押す"
@@ -34972,6 +35319,10 @@ msgstr "使用を押す"
 #: src/lib/school/tutorials/providers.ts
 msgid "Press Use on {name}."
 msgstr "{name} の「使用」を押します。"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Press your new shortcut, or Escape to cancel."
+msgstr "新しいショートカットを押すか、Esc でキャンセルします。"
 
 #: src/components/clio/resource-viewers.tsx
 #: src/components/clio/settings-prompt-editor.tsx
@@ -35841,6 +36192,11 @@ msgstr "目的"
 #: src/components/clio/external-agent-settings.tsx
 msgid "Push notifications"
 msgstr "プッシュ通知"
+
+#: src/components/clio/settings-voice.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Push to talk"
+msgstr "プッシュトゥトーク"
 
 #: src/components/clio/marketplace-submit-dialog.tsx
 msgid "Push your private marketplace to a GitHub repository so you can install and load this plugin in another session or {agent} home."
@@ -36776,6 +37132,10 @@ msgstr "準備完了・稼働中"
 #: src/components/clio/composer-attachments.tsx
 msgid "Ready locally"
 msgstr "ローカルで準備完了"
+
+#: src/components/clio/voice-menu.tsx
+msgid "Ready to dictate"
+msgstr "音声入力の準備ができました"
 
 #: src/lib/school/tutorials/providers.ts
 msgid "Ready to switch anytime"
@@ -37805,6 +38165,7 @@ msgstr "削除に失敗しました"
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/settings-saved-mcp.tsx
 #: src/components/clio/settings-tool-detail.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 #: src/components/clio/ssh-jump-host-list.tsx
 msgid "Remove"
@@ -37815,8 +38176,10 @@ msgctxt "verb: remove the saved key"
 msgid "Remove"
 msgstr "削除"
 
+#. placeholder {0}: item.term
 #. placeholder {0}: row?.title ?? value
 #: src/components/clio/capability-picker.tsx
+#: src/components/clio/settings-voice.tsx
 msgid "Remove {0}"
 msgstr "{0}を削除"
 
@@ -38424,6 +38787,10 @@ msgstr "置き換え"
 msgid "Replace older context with a summary. The conversation and saved snapshots remain available."
 msgstr "古いコンテキストを要約に置き換えます。会話と保存済みのスナップショットは引き続き利用できます。"
 
+#: src/components/clio/settings-voice.tsx
+msgid "Replace saved key"
+msgstr "保存済みのキーを置き換え"
+
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
 #: src/components/clio/science-study-view.ts
@@ -38827,6 +39194,10 @@ msgstr "暗号化ボールトをリセットしますか？"
 #: src/components/clio/session-rail-customize.tsx
 msgid "Reset layout"
 msgstr "レイアウトをリセット"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Reset shortcut to default"
+msgstr "ショートカットを既定に戻す"
 
 #: src/components/clio/offer-list-dialog.tsx
 msgid "Reset to default"
@@ -39564,6 +39935,7 @@ msgstr "検索取得"
 #: src/components/clio/study-report-banner.tsx
 #: src/components/clio/surface-question-notice.tsx
 #: src/components/clio/transcript-inline-states.tsx
+#: src/components/clio/voice-button.tsx
 #: src/components/clio/workbench-file-tree.tsx
 #: src/components/clio/workbench-list-column.tsx
 #: src/components/clio/workbench-resource-browser.tsx
@@ -40066,6 +40438,7 @@ msgstr "Bash を実行"
 msgid "Run categories"
 msgstr "実行のカテゴリ"
 
+#: src/components/clio/permission-operation-labels.ts
 #: src/routes/runs-rows.ts
 msgid "Run command"
 msgstr "コマンドを実行"
@@ -40700,6 +41073,7 @@ msgstr "土曜日"
 #: src/components/clio/offer-list-dialog.tsx
 #: src/components/clio/primitives/save-bar.tsx
 #: src/components/clio/settings-model-server-row.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/components/clio/source-edit-form.tsx
 msgid "Save"
 msgstr "保存"
@@ -40738,6 +41112,10 @@ msgstr "まずエージェント、スキル、またはプラグインを保存
 #: src/components/clio/provider-endpoint-editor.tsx
 msgid "Save and check"
 msgstr "保存して確認"
+
+#: src/components/clio/voice-menu.tsx
+msgid "Save and start"
+msgstr "保存して開始"
 
 #: src/components/clio/settings-connection-dialogs.tsx
 msgid "Save another agent to switch to. Nothing changes until you switch."
@@ -41004,6 +41382,10 @@ msgstr "保存済みのMCP接続"
 #: src/components/clio/settings-memory.tsx
 msgid "Saved memories are kept. Turn memory on under Settings."
 msgstr "保存済みのメモリは保持されます。設定でメモリを有効にしてください。"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Saved microphone"
+msgstr "保存済みのマイク"
 
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Saved model servers could not load"
@@ -42128,6 +42510,7 @@ msgstr "選択済み"
 #: src/components/clio/cad-parts-panel.tsx
 #: src/components/clio/capability-picker.tsx
 #: src/components/clio/model-download-search.tsx
+#: src/components/clio/settings-voice.tsx
 msgid "Selected"
 msgstr "選択済み"
 
@@ -42951,6 +43334,7 @@ msgstr "完了"
 #: src/components/clio/agent-composition-view.tsx
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/pending-interactions.tsx
+#: src/components/clio/settings-voice.tsx
 msgid "Setup"
 msgstr "セットアップ"
 
@@ -43132,6 +43516,11 @@ msgstr "{agent}に付属します。この環境が初めて準備されると�
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "Short description of the issue or workflow"
 msgstr "問題またはワークフローの簡潔な説明"
+
+#: src/components/clio/settings-voice.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Shortcut"
+msgstr "ショートカット"
 
 #: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/composer-queue.tsx
@@ -44408,6 +44797,11 @@ msgstr "サイズ"
 msgid "Size unavailable"
 msgstr "サイズ不明"
 
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "sk_..."
+msgstr "sk_..."
+
 #: src/components/clio/agent-package-items.ts
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/subagent-card.tsx
@@ -44672,6 +45066,23 @@ msgstr "アプリを使用中でもサウンドを鳴らします。"
 msgid "Sound only while this app is not focused."
 msgstr "このアプリにフォーカスがないときのみサウンドを鳴らします。"
 
+#: src/components/clio/settings-voice.tsx
+msgid "Sounds like"
+msgstr "誤認識の読み"
+
+#. placeholder {0}: item.term
+#: src/components/clio/settings-voice.tsx
+msgid "Sounds like for {0}"
+msgstr "{0} の誤認識の読み"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Sounds like, comma-separated"
+msgstr "誤認識の読み（カンマ区切り）"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Sounds like…"
+msgstr "誤認識の読み…"
+
 #: src/components/clio/search-source-key-dialog.tsx
 #: src/components/clio/workbench-activity-model.ts
 #: src/lib/composer-reference-domain.ts
@@ -44851,6 +45262,14 @@ msgstr "音声生成"
 msgid "Speech generators can't hold a conversation."
 msgstr "音声生成モデルは会話できません。"
 
+#: src/components/clio/settings-voice.tsx
+msgid "Speech models are downloaded once and run locally."
+msgstr "音声モデルは一度ダウンロードするとローカルで動作します。"
+
+#: src/components/clio/voice-menu.tsx
+msgid "Speech recognition engine"
+msgstr "音声認識エンジン"
+
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Spending: {policy}"
 msgstr "支出: {policy}"
@@ -45020,6 +45439,7 @@ msgstr "標準ビュー"
 #: src/components/clio/obsidian-source-form.tsx
 #: src/components/clio/school/school-provider.tsx
 #: src/components/clio/settings-school.tsx
+#: src/components/clio/voice-menu.tsx
 msgid "Start"
 msgstr "開始"
 
@@ -45701,6 +46121,10 @@ msgstr "ストリームビューを停止"
 msgid "Stop sync"
 msgstr "同期を停止"
 
+#: src/components/clio/settings-voice.tsx
+msgid "Stop test"
+msgstr "テストを停止"
+
 #: src/components/clio/work-record-controls.tsx
 msgid "Stop text"
 msgstr "停止テキスト"
@@ -45893,6 +46317,10 @@ msgstr "ストレージの統計を利用できません。"
 msgid "Stored conversations"
 msgstr "保存された会話"
 
+#: src/components/clio/settings-voice.tsx
+msgid "Stored encrypted on this machine and verified before saving. Never shown again after saving."
+msgstr "このマシンに暗号化して保存され、保存前に検証されます。保存後は再表示されません。"
+
 #: src/lib/credential-location.ts
 msgid "Stored in {storeName}"
 msgstr "{storeName} に保存"
@@ -46003,6 +46431,8 @@ msgid "Streams to"
 msgstr "ストリーム送信"
 
 #: src/components/clio/science-log-panel.tsx
+#: src/components/clio/settings-voice.tsx
+#: src/lib/settings-search-rows.ts
 msgid "Strength"
 msgstr "強度"
 
@@ -46013,6 +46443,10 @@ msgstr "厳格"
 #: src/lib/shortcuts/catalog.ts
 msgid "Strip icon by position"
 msgstr "位置でストリップのアイコンを選択"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Strong"
+msgstr "強"
 
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Structure"
@@ -46581,6 +47015,10 @@ msgstr "システムの認証情報ストアを優先"
 msgid "System credential store required"
 msgstr "システムの認証情報ストアが必須"
 
+#: src/components/clio/settings-voice.tsx
+msgid "System default"
+msgstr "システムの既定"
+
 #: src/components/clio/policy-display-labels.ts
 msgid "System environment"
 msgstr "システム環境"
@@ -46910,10 +47348,22 @@ msgstr "温度場"
 msgid "Template placeholders are checked by the service allowlist."
 msgstr "テンプレートのプレースホルダーはサービスの許可リストで検査されます。"
 
+#: src/components/clio/settings-voice.tsx
+msgid "Temporarily mutes system output while dictation is active and restores it when finished."
+msgstr "音声入力中はシステム出力を一時ミュートし、終了後に元に戻します。"
+
 #: src/components/clio/host-storage-settings.tsx
 #: src/components/clio/model-storage-locations.tsx
 msgid "Temporary files"
 msgstr "一時ファイル"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Term"
+msgstr "語彙"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Term (e.g. CTE)"
+msgstr "語彙（例: CTE）"
 
 #: src/components/ai-elements/terminal.tsx
 #: src/components/clio/use-workbench-strip.tsx
@@ -46936,6 +47386,10 @@ msgstr "ターミナル"
 msgid "Terminals run in the desktop app, on this computer."
 msgstr "ターミナルはこのコンピューター上のデスクトップアプリで実行されます。"
 
+#: src/components/clio/settings-voice.tsx
+msgid "Terms are only fixed after you speak."
+msgstr "語彙は発話後にのみ補正されます。"
+
 #: src/components/clio/ssh-host-dialog.tsx
 msgctxt "verb: test the connection"
 msgid "Test"
@@ -46945,6 +47399,10 @@ msgstr "テスト"
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Test connection"
 msgstr "接続をテスト"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Test microphone"
+msgstr "マイクをテスト"
 
 #: src/components/clio/a2ui-dialog.tsx
 #: src/components/clio/ssh-host-dialog.tsx
@@ -47744,6 +48202,10 @@ msgstr "以前のニュートラルなダークテーマ。"
 msgid "The earlier value was not retained."
 msgstr "以前の値は保持されていません。"
 
+#: src/components/clio/voice-copy.ts
+msgid "The ElevenLabs API key can only be changed from the machine running {product}."
+msgstr "ElevenLabs API キーは {product} を実行しているマシン上からのみ変更できます。"
+
 #: src/tauri/workspace-terminal.ts
 msgid "The embedded terminal is available in the installed desktop app."
 msgstr "埋め込みターミナルは、インストール済みのデスクトップアプリで利用できます。"
@@ -48193,6 +48655,10 @@ msgstr "メッシュのソースが登録済みの成果物IDではありませ�
 #: src/components/clio/reply-failure-recovery.tsx
 msgid "The messages after that reply are removed from this conversation, including the ones that failed. Files and artifacts already created or edited are kept."
 msgstr "その返信より後のメッセージは、失敗したものも含めてこの会話から削除されます。作成または編集済みのファイルと成果物は残ります。"
+
+#: src/components/clio/voice-copy.ts
+msgid "The microphone needs a secure address (https)."
+msgstr "マイクを使用するには安全なアドレス（https）が必要です。"
 
 #: src/components/clio/registry-model-card.tsx
 msgid "The model card could not be retrieved."
@@ -50788,6 +51254,10 @@ msgstr "思考"
 msgid "Thought for a few seconds"
 msgstr "数秒間思考しました"
 
+#: src/components/clio/settings-voice.tsx
+msgid "Threads"
+msgstr "スレッド数"
+
 #: src/widget-gallery-demos.ts
 msgid "Three field sites were reviewed this morning."
 msgstr "今朝、3つの調査地点を確認しました。"
@@ -51413,6 +51883,11 @@ msgstr "成果物の系譜を追跡します。"
 msgid "Track work in"
 msgstr "作業の追跡先"
 
+#: src/components/clio/settings-voice.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Transcribe"
+msgstr "文字起こし"
+
 #: src/lib/model-capability-tags.ts
 msgid "Transcriber"
 msgstr "文字起こし"
@@ -51598,7 +52073,10 @@ msgstr "試行{number}を選択済み"
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/marketplace-github-publish.tsx
 #: src/components/clio/plugin-review-dialog.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/components/clio/use-extension-library-actions.ts
+#: src/components/clio/voice-button.tsx
+#: src/components/clio/voice-menu.tsx
 #: src/components/clio/workbench-tab-error-boundary.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Try again"
@@ -51661,6 +52139,10 @@ msgstr "ターン数の上限"
 #: src/components/clio/connector-pane.tsx
 msgid "Turn off"
 msgstr "オフにする"
+
+#: src/components/clio/voice-copy.ts
+msgid "Turn on Microphone for {product} in System Settings → Privacy & Security → Microphone."
+msgstr "「システム設定 → プライバシーとセキュリティ → マイク」で {product} のマイクをオンにしてください。"
 
 #: src/lib/school/tutorials/marketplace.ts
 msgid "Turn one on"
@@ -51970,6 +52452,7 @@ msgstr "PDFファイルを理解します。"
 #: src/components/clio/diff-canvas-view.tsx
 #: src/components/clio/settings-folders.tsx
 #: src/components/clio/settings-web-search.tsx
+#: src/components/clio/voice-button.tsx
 msgid "Undo"
 msgstr "元に戻す"
 
@@ -52189,6 +52672,10 @@ msgstr "認証情報を読み書きするには、暗号化ボールトのロッ
 msgid "Unlock vault"
 msgstr "ボールトのロックを解除"
 
+#: src/components/clio/voice-copy.ts
+msgid "Unlock your {product} vault before changing the ElevenLabs API key."
+msgstr "ElevenLabs API キーを変更する前に {product} ボールトのロックを解除してください。"
+
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Unlocking…"
 msgstr "ロック解除中…"
@@ -52212,6 +52699,11 @@ msgstr "名前のない記録"
 #: src/routes/runs-rows.ts
 msgid "Unnamed task"
 msgstr "名前のないタスク"
+
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "Unpacking model"
+msgstr "モデルを展開中"
 
 #: src/lib/runtime-install-progress.ts
 msgid "Unpacking the runtime"
@@ -52845,6 +53337,7 @@ msgstr "使用量の設定"
 #: src/components/clio/agent-subagent-facts.tsx
 #: src/components/clio/connect-card.tsx
 #: src/components/clio/settings-model-server-row.tsx
+#: src/components/clio/settings-voice.tsx
 msgid "Use"
 msgstr "使用"
 
@@ -52967,6 +53460,10 @@ msgstr "自分のNDPサインインを使用"
 #: src/components/clio/search-contact-email.tsx
 msgid "Use my profile email ({profileEmail})"
 msgstr "プロフィールのメールアドレスを使う({profileEmail})"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Use names from the current conversation"
+msgstr "現在の会話内の名前を使用"
 
 #: src/components/clio/ssh-route-utils.ts
 msgid "Use one OpenSSH destination, without spaces, commas, quotes or #."
@@ -53729,9 +54226,31 @@ msgstr "ビジュアル表示の提案"
 msgid "Visualization check"
 msgstr "可視化確認"
 
-#: src/components/clio/settings-connection-runtime.ts
-msgid "Voice input"
-msgstr "音声入力"
+#: src/components/clio/settings-voice.tsx
+msgid "Vocabulary"
+msgstr "語彙"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Vocabulary strength"
+msgstr "語彙の優先度"
+
+#: src/components/clio/settings-voice.tsx
+#: src/lib/application-destinations.ts
+msgid "Voice"
+msgstr "音声"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Voice sections"
+msgstr "音声のセクション"
+
+#: src/components/clio/voice-button.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "Voice settings"
+msgstr "音声設定"
+
+#: src/components/clio/voice-menu.tsx
+msgid "Voice stays on this computer. Download a speech model once to dictate offline."
+msgstr "音声はこのコンピューター内に留まります。モデルを一度ダウンロードするとオフラインで音声入力できます。"
 
 #: src/lib/health-messages.ts
 msgid "Wait a moment; this updates on its own."
@@ -55011,6 +55530,10 @@ msgstr "反証条件"
 msgid "Wrap long lines"
 msgstr "長い行を折り返す"
 
+#: src/components/clio/add-to-vocabulary.tsx
+msgid "Write \"{selectedText}\" as"
+msgstr "「{selectedText}」の表記"
+
 #: src/components/clio/memory-create.tsx
 msgid "Write a memory"
 msgstr "メモリーを書く"
@@ -55238,6 +55761,10 @@ msgstr "このメッセージのためにプラグイン {target} の追加を�
 msgid "You blocked it"
 msgstr "あなたがブロックしました"
 
+#: src/components/clio/voice-menu.tsx
+msgid "You can keep typing"
+msgstr "入力を続けられます"
+
 #: src/components/clio/install-expectation-model.ts
 msgid "You can leave this page; progress continues."
 msgstr "このページを離れても進行は続きます。"
@@ -55424,6 +55951,10 @@ msgstr "あなたの決定"
 msgid "Your edits after version {head_version} were not saved"
 msgstr "バージョン{head_version}以降の編集は保存されませんでした"
 
+#: src/components/clio/voice-copy.ts
+msgid "Your ElevenLabs credit is used up."
+msgstr "ElevenLabs のクレジット残高が不足しています。"
+
 #: src/components/clio/openalex-key-request.tsx
 msgid "Your email address. OpenAlex sends the key’s activation link there."
 msgstr "あなたのメールアドレス。OpenAlexはそこにキーの有効化リンクを送ります。"
@@ -55585,6 +56116,11 @@ msgstr "SSH接続は別途認証されます。"
 #: src/components/clio/infrastructure-telemetry.tsx
 msgid "Your team"
 msgstr "チーム"
+
+#: src/components/clio/settings-voice.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Your terms"
+msgstr "登録語彙"
 
 #: src/components/clio/knowledge-source-view.tsx
 msgid "Your vault is ready"

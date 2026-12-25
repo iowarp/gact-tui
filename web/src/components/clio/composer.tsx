@@ -71,6 +71,9 @@ import type { ClioComposerProps } from './composer-types';
 import { useComposerDraftInsertion } from './use-composer-draft-insertion';
 import { useComposerFocus } from './use-composer-focus';
 import { useComposerSavedDrafts } from './use-composer-saved-drafts';
+import { useComposerVoice } from './use-composer-voice';
+import { AddToVocabularyPopover } from './add-to-vocabulary';
+import { VoiceButton, VoiceInlineNotice, VoiceListeningControls } from './voice-button';
 import { plural, t, ph } from '@lingui/core/macro';
 import { formatLocale } from '@/lib/locale-format';
 
@@ -398,6 +401,29 @@ export function ClioComposer({
     disabled,
   });
 
+  const summonTargetNames = useMemo(
+    () => summonRows.map((target) => target.label),
+    [summonRows],
+  );
+  const resourceNames = useMemo(
+    () => resources.map((resource) => resource.name ?? '').filter(Boolean),
+    [resources],
+  );
+  const voice = useComposerVoice({
+    disabled,
+    sessionId,
+    workspaceId,
+    input,
+    latestInputRef,
+    setInput,
+    inlineReferences: sourceAttachments.inlineReferences,
+    setInlineReferences: sourceAttachments.setInlineReferences,
+    summonTargetNames,
+    resourceNames,
+    rootRef,
+    inputRef,
+  });
+
   // Stable handlers for the memoized toolbar, so a keystroke doesn't re-render its menus.
   const openSources = useStableCallback(() => connectedSources.open?.());
   const openReferencePicker = useStableCallback(() => composerReferences.openPicker());
@@ -446,6 +472,18 @@ export function ClioComposer({
       )}
       ref={rootRef}
     >
+      <span aria-live="polite" className="sr-only" role="status">
+        {voice.liveAnnouncement}
+      </span>
+      {voice.vocabSelection ? (
+        <AddToVocabularyPopover
+          key={`${voice.vocabSelection.start}:${voice.vocabSelection.end}:${voice.vocabSelection.trimmed}`}
+          anchorRect={voice.vocabSelection.rect}
+          onCancel={voice.handleCancelVocabularyPopover}
+          onSubmit={voice.handleAddVocabularyTerm}
+          selectedText={voice.vocabSelection.trimmed}
+        />
+      ) : null}
       <ComposerRunAnnouncer queued={queuedMessages.length} sending={sending} state={state} />
       {showCommands ? (
         <ClioComposerCommandMenu
@@ -700,16 +738,35 @@ export function ClioComposer({
           className="min-h-6 p-0 text-ui leading-6"
           disabled={disabled}
           expanded={popoverOpen}
-          onCaretChange={composerReferences.onCaretChange}
+          onCaretChange={(offset) => {
+            composerReferences.onCaretChange(offset);
+            voice.onCaretChange(offset);
+          }}
           onChange={setInput}
           onOpenReference={onOpenReference}
           onReferencesChange={sourceAttachments.setInlineReferences}
-          placeholder={placeholder}
+          onSelectionChange={voice.onSelectionChange}
+          placeholder={voice.isListeningHere ? t`Listening` : placeholder}
           popoverId={showCommands ? commandPopoverId : composerReferences.popoverId}
+          readOnly={voice.isListeningHere}
           ref={inputRef}
           references={sourceAttachments.inlineReferences}
+          unsettledRange={voice.unsettledRange}
           value={input}
           onKeyDown={(event) => {
+            if (voice.isListeningHere) {
+              if (event.key === 'Escape') {
+                event.preventDefault();
+                voice.discardDictation();
+                return;
+              }
+              if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                voice.finishDictation();
+                return;
+              }
+              return;
+            }
             if (composerReferences.handleKeyDown(event)) return;
             if (
               event.key === 'Escape' &&
@@ -739,63 +796,98 @@ export function ClioComposer({
             form?.requestSubmit();
           }}
         />
+        {!voice.isListeningHere && (voice.localProblem || voice.addedTermNotice) ? (
+          <div className="pt-1.5">
+            <VoiceInlineNotice
+              addedTerm={voice.addedTermNotice}
+              onDismiss={voice.dismissLocalProblem}
+              onOpenVoiceSettings={voice.openVoiceSettings}
+              onRetry={() => void voice.startDictation()}
+              onUndoTerm={voice.handleUndoAddedTerm}
+              problem={voice.localProblem}
+            />
+          </div>
+        ) : null}
         <TooltipProvider>
           <PromptInputFooter
             className="@container/composer mt-3 -ml-1.5 min-h-[30px] w-[calc(100%+0.375rem)] min-w-0 cursor-default flex-nowrap justify-start gap-[2px] p-0 font-normal group-has-[>input]/input-group:pb-0"
             data-slot="composer-toolbar"
           >
-            <ComposerToolbarControls
-              attachments={attachments}
-              contextReferences={contextReferences}
-              capabilitiesPending={capabilitiesPending}
-              sourcesOffered={Boolean(connectedSources.open)}
-              sourcesPending={connectedSources.probing}
-              disabled={controlsDisabled}
-              onOpenSources={openSources}
-              onOpenReferences={openReferencePicker}
-              onReturnFocus={focusEditorSoon}
-              executionMode={messageBehavior.execution_mode}
-              confirmationPolicy={messageBehavior.confirmation_policy}
-              reasoningEffort={messageBehavior.reasoning_effort}
-              onBehaviorChange={chooseBehavior}
-              activityControl={activityControl}
-              workSummary={workSummary}
-              externalAgentControl={externalAgentControl}
-              spotterAvailability={spotterAvailability}
-              spotterModel={spotter.value}
-              onSpotterModelChange={setSpotterModel}
-              modelCatalogStatus={modelCatalogStatus}
-              modelOptions={modelOptions}
-              onRetryModelCatalog={onRetryModelCatalog ? retryModelCatalog : undefined}
-              selectedModel={selectedOption}
-              modelProblemLabel={modelProblem?.label}
-              modelProblemDetail={modelProblem?.detail}
-              onModelChange={changeModel}
-              onModelReselect={!sessionId ? confirmModel : undefined}
-              reasoningPending={
-                (connecting || modelCatalogStatus === 'loading') &&
-                !selectedOption?.reasoning?.levels?.length
-              }
-              defaultEffortLabel={defaultReasoningLabel(
-                configuredEffort,
-                selectedOption?.reasoning,
-              )}
-              unrecognizedEffort={unrecognizedEffort}
-            />
-            <ComposerToolbarStatus
-              connecting={connecting || ((streamOpening || modelSettling) && pendingSend)}
-              held={pendingSend}
-              offline={offline}
-              onCancelPending={pendingSend ? cancelPendingSend : undefined}
-              sending={sendingSlow && !uploadProgress}
-              preparing={catalogBlocking}
-              waitingForModel={waitingForModel}
+            {voice.isListeningHere ? (
+              <VoiceListeningControls
+                elapsedMs={voice.elapsedMs}
+                finishing={voice.isFinishingHere}
+                levels={voice.levels}
+                onDiscard={voice.discardDictation}
+              />
+            ) : (
+              <>
+                <ComposerToolbarControls
+                  attachments={attachments}
+                  contextReferences={contextReferences}
+                  capabilitiesPending={capabilitiesPending}
+                  sourcesOffered={Boolean(connectedSources.open)}
+                  sourcesPending={connectedSources.probing}
+                  disabled={controlsDisabled}
+                  onOpenSources={openSources}
+                  onOpenReferences={openReferencePicker}
+                  onReturnFocus={focusEditorSoon}
+                  executionMode={messageBehavior.execution_mode}
+                  confirmationPolicy={messageBehavior.confirmation_policy}
+                  reasoningEffort={messageBehavior.reasoning_effort}
+                  onBehaviorChange={chooseBehavior}
+                  activityControl={activityControl}
+                  workSummary={workSummary}
+                  externalAgentControl={externalAgentControl}
+                  spotterAvailability={spotterAvailability}
+                  spotterModel={spotter.value}
+                  onSpotterModelChange={setSpotterModel}
+                  modelCatalogStatus={modelCatalogStatus}
+                  modelOptions={modelOptions}
+                  onRetryModelCatalog={onRetryModelCatalog ? retryModelCatalog : undefined}
+                  selectedModel={selectedOption}
+                  modelProblemLabel={modelProblem?.label}
+                  modelProblemDetail={modelProblem?.detail}
+                  onModelChange={changeModel}
+                  onModelReselect={!sessionId ? confirmModel : undefined}
+                  reasoningPending={
+                    (connecting || modelCatalogStatus === 'loading') &&
+                    !selectedOption?.reasoning?.levels?.length
+                  }
+                  defaultEffortLabel={defaultReasoningLabel(
+                    configuredEffort,
+                    selectedOption?.reasoning,
+                  )}
+                  unrecognizedEffort={unrecognizedEffort}
+                />
+                <ComposerToolbarStatus
+                  connecting={connecting || ((streamOpening || modelSettling) && pendingSend)}
+                  held={pendingSend}
+                  offline={offline}
+                  onCancelPending={pendingSend ? cancelPendingSend : undefined}
+                  sending={sendingSlow && !uploadProgress}
+                  preparing={catalogBlocking}
+                  waitingForModel={waitingForModel}
+                />
+              </>
+            )}
+            <VoiceButton
+              active={voice.isListeningHere}
+              activeDownload={voice.activeDownload}
+              disabled={disabled}
+              finishing={voice.isFinishingHere}
+              menuOpen={voice.menuOpen}
+              menuReason={voice.menuReason}
+              onClick={voice.handleMicClick}
+              onMenuOpenChange={voice.setMenuOpen}
+              onOpenVoiceSettings={voice.openVoiceSettings}
+              onStartDictation={() => void voice.startDictation()}
             />
             <ComposerSubmitControls
               state={state}
               hasContent={hasDraftContent}
               referenced={selectedReferences.length > 0 || annotations.length > 0}
-              disabled={submitBlocked}
+              disabled={submitBlocked || voice.isListeningHere}
               onSubmit={(event) => {
                 const delivery = composerDelivery(state, event.ctrlKey || event.metaKey);
                 // Send while the service is starting, reconnecting, or settling keeps the

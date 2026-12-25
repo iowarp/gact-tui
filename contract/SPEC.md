@@ -210,7 +210,6 @@ consumers have an authority for the values.
     "permissions": true, // §6.11
     "providers": true, // §6.12
     "commands": true, // §6.13
-    "voice": false, // §6.14 (optional)
     "scheduled_sessions": true, // §6.15 — /v1/sessions/{id}/schedules (vendor-ish, see note)
     "hooks": true, // §6.17 — /v1/hooks
     "session_tasks": true, // §6.18 — /v1/sessions/{id}/tasks
@@ -321,8 +320,7 @@ Response wrapper: `{"capability_gaps": map<feature, row>}`. Each row is
 }
 ```
 
-Current rows (clio 3527143): `voice` (`unsupported`, advertised false),
-`lsp` (`unsupported`, advertised false), `optimizer_command`
+Current rows (clio 3527143): `lsp` (`unsupported`, advertised false), `optimizer_command`
 (`unavailable`, advertised **true** — the command surface exists but
 execution is stubbed; it carries both `related_endpoints` and
 `related_commands`).
@@ -1782,15 +1780,6 @@ The catalog of invocable commands: built-in, MCP prompts, user-defined, and reci
   "shortcut": "ctrl+a"                       // optional keyboard hint
 }
 ```
-
-### §6.14 Voice (optional)
-
-If `capabilities.voice = true`:
-
-| Method | Path                                 | Body                  | Response                           |
-| ------ | ------------------------------------ | --------------------- | ---------------------------------- |
-| POST   | `/v1/sessions/{id}/voice/transcribe` | `audio/*` (multipart) | `{text: string, duration_ms: int}` |
-| POST   | `/v1/sessions/{id}/voice/synthesize` | `{text}`              | `audio/*` (stream)                 |
 
 ### §6.15 Scheduled sessions (optional)
 

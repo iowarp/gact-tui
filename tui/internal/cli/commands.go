@@ -408,11 +408,6 @@ func commandSpecs() []commandSpec {
 			Run: func(r []string) int { return runSession(r) },
 		},
 		{
-			Name: "voice", Group: groupAll, Argspec: "<sid> <audio>",
-			Summary: "POST audio bytes to /voice/transcribe; print text",
-			Run:     func(r []string) int { return runVoice(r) },
-		},
-		{
 			Name: "bench", Group: groupAll, Argspec: "[-n N]",
 			Summary: "run N turns; report p50/p90/p99 latency",
 			Run:     func(r []string) int { return runBench(r) },
@@ -600,7 +595,4 @@ Common flags (all subcommands):
 TUI-only flags:
   --workspace STR  startup workspace id, exact name, or root path
                    (env: GACT_WORKSPACE; config: workspace).
-  --voice-cmd STR  shell command that records audio to stdout, run on
-                   Ctrl+Y. See scripts/voice-record.sh for an example.
-                   (env: GACT_VOICE_CMD, config: voice_command)
 `

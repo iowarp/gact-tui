@@ -75,7 +75,6 @@ const FEATURE_NAMES: Record<string, string> = {
   skills_extraction: t`Skill extraction`,
   subagents: t`Subagents`,
   thinking_blocks: t`Thinking`,
-  voice: t`Voice input`,
   workspaces: t`Workspaces`,
 };
 

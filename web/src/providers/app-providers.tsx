@@ -15,6 +15,7 @@ import { AuthLiveStreamSubscriber } from './auth-live-stream-provider';
 import { AppearanceProvider } from './appearance-provider';
 import { ConversationDisplayProvider } from './conversation-display-provider';
 import { NotificationPreferencesProvider } from './notification-preferences-provider';
+import { VoiceSettingsProvider } from './voice-settings-provider';
 import { HostThemePublisher } from '@/theme/host-theme-publisher';
 
 function A2uiClientMetadataRegistrar() {
@@ -54,16 +55,18 @@ export function AppProviders({ children }: PropsWithChildren) {
         <AppearanceProvider>
           <HostThemePublisher />
           <NotificationPreferencesProvider>
-            <ConversationDisplayProvider>
-              <ClioMotionProvider>
-                <TooltipProvider>
-                  {children}
-                  <ShortcutSheetLauncher />
-                  <ProviderInstallMonitor />
-                  <PendingDelegationGate />
-                </TooltipProvider>
-              </ClioMotionProvider>
-            </ConversationDisplayProvider>
+            <VoiceSettingsProvider>
+              <ConversationDisplayProvider>
+                <ClioMotionProvider>
+                  <TooltipProvider>
+                    {children}
+                    <ShortcutSheetLauncher />
+                    <ProviderInstallMonitor />
+                    <PendingDelegationGate />
+                  </TooltipProvider>
+                </ClioMotionProvider>
+              </ConversationDisplayProvider>
+            </VoiceSettingsProvider>
           </NotificationPreferencesProvider>
         </AppearanceProvider>
       </ConnectionProvider>

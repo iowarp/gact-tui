@@ -298,6 +298,67 @@ export function chordMatches(parsed: ParsedChord, event: ChordEvent): boolean {
   );
 }
 
+/** Whether two parsed chords on the same platform would match the same keypress. */
+export function chordsOverlap(a: ParsedChord, b: ParsedChord): boolean {
+  if (a.hold || b.hold || !a.key || !b.key) return false;
+  if (a.modifiers.size !== b.modifiers.size) return false;
+  for (const modifier of a.modifiers) {
+    if (!b.modifiers.has(modifier)) return false;
+  }
+  return keysOverlap(a.key, b.key);
+}
+
+const BARE_MODIFIER_KEYS = new Set([
+  'Control',
+  'Shift',
+  'Alt',
+  'Meta',
+  'OS',
+  'Super',
+  'Hyper',
+  'AltGraph',
+]);
+
+const CHORD_KEY_NAMES: Record<string, string> = {
+  '+': 'Plus',
+};
+
+/**
+ * Turns a real key press into a storable chord string for `platform`, or
+ * undefined when the press is not a valid customizable shortcut (bare modifier,
+ * Escape/Tab, or a plain character key without a modifier).
+ */
+export function chordFromEvent(event: ChordEvent, platform: KeyPlatform): string | undefined {
+  if (BARE_MODIFIER_KEYS.has(event.key)) return undefined;
+  const key = eventKey(event);
+  if (!key || key === 'Esc' || key === 'Tab' || key === 'Enter') return undefined;
+  const isFunctionKey = /^F(?:[1-9]|1[0-2])$/u.test(key);
+  const hasModifier = event.ctrlKey || event.altKey || event.metaKey || event.shiftKey;
+  if (!isFunctionKey && !hasModifier) return undefined;
+  if (!isFunctionKey && event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey) {
+    return undefined;
+  }
+  const parts: string[] = [];
+  if (event.ctrlKey) parts.push('Ctrl');
+  if (event.altKey) parts.push('Alt');
+  if (event.shiftKey) parts.push('Shift');
+  if (event.metaKey) parts.push(platform === 'mac' ? 'Cmd' : 'Meta');
+  parts.push(CHORD_KEY_NAMES[key] ?? key);
+  return parts.join('+');
+}
+
+/** Whether a keyup event releases any part of `parsed` (the main key or a required modifier). */
+export function chordReleasedByEvent(parsed: ParsedChord, event: ChordEvent): boolean {
+  if (parsed.hold || !parsed.key) return false;
+  const releasedKey = eventKey(event);
+  if (keysOverlap(parsed.key, releasedKey)) return true;
+  if (parsed.modifiers.has('ctrl') && (!event.ctrlKey || event.key === 'Control')) return true;
+  if (parsed.modifiers.has('alt') && (!event.altKey || event.key === 'Alt')) return true;
+  if (parsed.modifiers.has('shift') && (!event.shiftKey || event.key === 'Shift')) return true;
+  if (parsed.modifiers.has('meta') && (!event.metaKey || event.key === 'Meta')) return true;
+  return false;
+}
+
 /** The position a range chord matched (`Ctrl+Shift+1–7` pressed as 3 gives 3). */
 export function chordPosition(parsed: ParsedChord, event: ChordEvent): number | undefined {
   if (!digitRange(parsed.key)) return undefined;

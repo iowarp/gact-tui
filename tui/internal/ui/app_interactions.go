@@ -128,8 +128,8 @@ func (a *App) handleKey(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		// Otherwise fall back to the "latest bulky" heuristic (L3).
 		return a, a.detail.openModal()
 	case "ctrl+l":
-		// Reload on-disk config without restarting. Hot-applies theme +
-		// voice command; backend changes are flagged but not applied
+		// Reload on-disk config without restarting. Hot-applies theme;
+		// backend changes are flagged but not applied
 		// (would need to reconnect SSE, refetch caps, drop sessions).
 		if a.ReloadConfig != nil {
 			toast, err := a.ReloadConfig()
@@ -171,15 +171,6 @@ func (a *App) handleKey(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		// round-trip. Selection defaults to the current workspace so
 		// Enter is a no-op unless the user moves off it.
 		a.chrome.openWorkspaceSwitch()
-		return a, nil
-	case "ctrl+y":
-		// "Yo" — voice transcribe. If VoiceCommand is set, run it to
-		// capture WAV bytes; otherwise post a tiny placeholder so the
-		// emulator's canned transcript still fires for demos.
-		// See scripts/voice-record.sh for a reference arecord wrapper.
-		if sid := a.session.currentID(); sid != "" {
-			return a, transcribeCmd(a.c, sid, a.VoiceCommand)
-		}
 		return a, nil
 	}
 	switch a.focus {

@@ -25,7 +25,6 @@ var helpTabs = []struct {
 			{"Ctrl+R", "help.global.refresh"},
 			{"Ctrl+L", "help.global.reload_config"},
 			{"Ctrl+X", "help.global.cancel_turn"},
-			{"Ctrl+Y", "help.global.voice"},
 			{"Ctrl+Z", "help.global.detach"},
 			{"?", "help.global.toggle_help"},
 			{"Esc", "help.global.escape"},

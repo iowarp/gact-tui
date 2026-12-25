@@ -17,7 +17,6 @@ func runEmitConfig() {
 	bk := "http://localhost:7777"
 	th := "dark"
 	locale := "en"
-	vc := ""
 	defaultAgent := ""
 	ct := 5
 	cw := 100_000
@@ -29,7 +28,6 @@ func runEmitConfig() {
 		BackendURL:             &bk,
 		Theme:                  &th,
 		Locale:                 &locale,
-		VoiceCommand:           &vc,
 		DefaultAgent:           &defaultAgent,
 		CollapseThreshold:      &ct,
 		CostWarnTokens:         &cw,

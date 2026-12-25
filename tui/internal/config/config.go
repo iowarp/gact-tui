@@ -41,7 +41,6 @@ type Config struct {
 	Workspace         *string `json:"workspace,omitempty"`     // startup workspace id, name, or root path
 	Theme             *string `json:"theme,omitempty"`         // "dark" | "light"
 	Locale            *string `json:"locale,omitempty"`        // "en" | "es" | "ja"
-	VoiceCommand      *string `json:"voice_command,omitempty"` // shell cmd; stdout = audio/wav
 	DefaultAgent      *string `json:"default_agent,omitempty"` // agent ref new sessions run, e.g. "clio/standard"
 	CollapseThreshold *int    `json:"collapse_threshold,omitempty"`
 	CostWarnTokens    *int    `json:"cost_warn_tokens,omitempty"`

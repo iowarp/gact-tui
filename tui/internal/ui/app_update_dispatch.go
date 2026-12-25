@@ -167,9 +167,6 @@ func (a *App) dispatchUpdateMessage(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case settingsLoadedMsg:
 		return a.settings.handleLoaded(m)
 
-	case voiceTranscribedMsg:
-		return a.inputComposer.handleVoiceTranscribed(m)
-
 	case metricsLoadedMsg:
 		return a.metrics.handleLoaded(m)
 

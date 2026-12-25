@@ -9,7 +9,7 @@ import (
 	"github.com/JaimeCernuda/gact-tui/tui/internal/ui"
 )
 
-func wireConfigCallbacks(app *ui.App, startBackend string, backendFlag, themeFlag, voiceCmdFlag *string) {
+func wireConfigCallbacks(app *ui.App, startBackend string, backendFlag, themeFlag *string) {
 	persistPath, _ := config.DefaultPath()
 	app.SaveConfig = func() error {
 		cur, _, _ := config.Load() // preserve fields we don't touch
@@ -51,11 +51,9 @@ func wireConfigCallbacks(app *ui.App, startBackend string, backendFlag, themeFla
 		}
 		nextTheme := config.Resolve(newCfg.Theme, os.Getenv("GACT_THEME"), *themeFlag, config.DefaultTheme)
 		nextLocale := config.Resolve(newCfg.Locale, os.Getenv("GACT_LOCALE"), "", "en")
-		nextVoice := config.Resolve(newCfg.VoiceCommand, os.Getenv("GACT_VOICE_CMD"), *voiceCmdFlag, "")
 		nextBackend := config.Resolve(newCfg.BackendURL, os.Getenv("GACT_BACKEND"), *backendFlag, config.DefaultBackend)
 		app.Theme = ui.ThemeForMode(ui.ParseThemeMode(nextTheme))
 		app.SetLocale(nextLocale)
-		app.VoiceCommand = nextVoice
 		if newCfg.MouseEnabled != nil {
 			app.MouseEnabled = *newCfg.MouseEnabled
 		}
@@ -65,6 +63,6 @@ func wireConfigCallbacks(app *ui.App, startBackend string, backendFlag, themeFla
 		if nextBackend != startBackend {
 			return fmt.Sprintf("config reloaded (theme=%s, locale=%s); backend changed — restart to apply", nextTheme, nextLocale), nil
 		}
-		return fmt.Sprintf("config reloaded (theme=%s, locale=%s, voice=%t)", nextTheme, nextLocale, nextVoice != ""), nil
+		return fmt.Sprintf("config reloaded (theme=%s, locale=%s)", nextTheme, nextLocale), nil
 	}
 }

@@ -13,57 +13,6 @@ import (
 	"github.com/JaimeCernuda/gact-tui/tui/internal/client"
 )
 
-// runVoice implements `gact voice <sid> <audio-file|->`. Reads the
-// audio bytes (file path or `-` for stdin), POSTs to the §6.14 voice
-// endpoint via client.VoiceTranscribe, prints the transcribed text.
-// Mime type defaults to audio/wav (matches scripts/voice-record.sh
-// output) and is overridable via --mime. (PPP1)
-func runVoice(args []string) int {
-	var mime *string
-	cc, rest, code := newCmdCtx("voice", args, withFlags(func(fs *flag.FlagSet) {
-		mime = fs.String("mime", "audio/wav", "audio MIME type (e.g. audio/wav, audio/webm)")
-	}))
-	if cc == nil {
-		return code
-	}
-	if len(rest) != 2 {
-		fmt.Fprintln(os.Stderr, "usage: gact voice <session_id> <audio-file|->")
-		return 2
-	}
-	sid := rest[0]
-	src := rest[1]
-	var audio []byte
-	if src == "-" {
-		b, err := io.ReadAll(os.Stdin)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "gact voice: read stdin: %v\n", err)
-			return 1
-		}
-		audio = b
-	} else {
-		b, err := os.ReadFile(src)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "gact voice: read %s: %v\n", src, err)
-			return 1
-		}
-		audio = b
-	}
-	if len(audio) == 0 {
-		fmt.Fprintln(os.Stderr, "gact voice: empty audio")
-		return 2
-	}
-	c := cc.client
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
-	resp, err := c.VoiceTranscribe(ctx, sid, audio, *mime)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "gact voice: %v\n", err)
-		return 1
-	}
-	fmt.Print(resp.Text)
-	return 0
-}
-
 // runTell implements `gact tell <name> <msg>` — name-based, idempotent
 // session messaging. First call creates a session titled <name>;
 // subsequent calls resume that same session. Always: post the user

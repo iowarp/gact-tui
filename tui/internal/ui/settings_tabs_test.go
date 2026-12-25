@@ -63,12 +63,12 @@ func TestSettingsTUITabUsesOperatorPreferenceLabels(t *testing.T) {
 			t.Fatalf("TUI settings missing operator label %q:\n%s", want, out)
 		}
 	}
-	for _, want := range []string{"Current connection", "connected to", "voice input", "screen mode"} {
+	for _, want := range []string{"Current connection", "connected to", "screen mode"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("TUI settings missing runtime context label %q:\n%s", want, out)
 		}
 	}
-	for _, unwanted := range []string{"collapse threshold", "cost warn tokens", "cost danger tokens", "paste compress", "Current runtime context", "Runtime state", "edit config.json", "server", "backend URL", "voice cmd", "terminal screen", "AltScreen"} {
+	for _, unwanted := range []string{"collapse threshold", "cost warn tokens", "cost danger tokens", "paste compress", "Current runtime context", "Runtime state", "edit config.json", "server", "backend URL", "terminal screen", "AltScreen"} {
 		if strings.Contains(out, unwanted) {
 			t.Fatalf("TUI settings leaked old backend-style label %q:\n%s", unwanted, out)
 		}

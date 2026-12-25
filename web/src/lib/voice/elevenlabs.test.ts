@@ -1,0 +1,853 @@
+// @vitest-environment node
+import { createHash } from 'node:crypto';
+import { createServer, type IncomingMessage } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import type { Socket } from 'node:net';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { VoiceCaptureChunk, VoiceProblem } from '@/tauri/voice';
+import { ElevenLabsVoiceEngine, type AudioSourceHandle } from './elevenlabs';
+import { VoiceDictationController, type DictationTarget } from './session';
+import type { VoiceEngine, VoiceEngineStartOptions } from './types';
+
+const WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
+
+interface MockWsConnection {
+  url: string;
+  received: unknown[];
+  sendJson: (payload: unknown) => void;
+  close: (code?: number) => void;
+}
+
+/**
+ * Minimal RFC 6455 local WebSocket server over node:http for contract testing
+ * without extra third-party dependencies.
+ */
+class LocalWsServer {
+  private server = createServer();
+  private sockets = new Set<Socket>();
+  readonly connections: MockWsConnection[] = [];
+  onConnection?: (conn: MockWsConnection) => void;
+
+  async start(): Promise<string> {
+    this.server.on('upgrade', (req: IncomingMessage, socket: Socket) => {
+      const key = req.headers['sec-websocket-key'];
+      if (!key || typeof key !== 'string') {
+        socket.destroy();
+        return;
+      }
+      const accept = createHash('sha1').update(key + WS_GUID).digest('base64');
+      socket.write(
+        'HTTP/1.1 101 Switching Protocols\r\n' +
+          'Upgrade: websocket\r\n' +
+          'Connection: Upgrade\r\n' +
+          `Sec-WebSocket-Accept: ${accept}\r\n\r\n`,
+      );
+      this.sockets.add(socket);
+      socket.on('close', () => this.sockets.delete(socket));
+
+      const conn: MockWsConnection = {
+        url: req.url ?? '/',
+        received: [],
+        sendJson: (payload) => {
+          const body = Buffer.from(JSON.stringify(payload), 'utf8');
+          const header =
+            body.length < 126
+              ? Buffer.from([0x81, body.length])
+              : Buffer.from([0x81, 126, (body.length >> 8) & 0xff, body.length & 0xff]);
+          socket.write(Buffer.concat([header, body]));
+        },
+        close: (code = 1000) => {
+          const payload = Buffer.from([(code >> 8) & 0xff, code & 0xff]);
+          socket.write(Buffer.concat([Buffer.from([0x88, 2]), payload]));
+          socket.end();
+        },
+      };
+
+      let buffer = Buffer.alloc(0);
+      socket.on('data', (chunk: Buffer) => {
+        buffer = Buffer.concat([buffer, chunk]);
+        while (buffer.length >= 2) {
+          const opcode = buffer[0]! & 0x0f;
+          const masked = (buffer[1]! & 0x80) !== 0;
+          let length = buffer[1]! & 0x7f;
+          let offset = 2;
+          if (length === 126) {
+            if (buffer.length < 4) return;
+            length = buffer.readUInt16BE(2);
+            offset = 4;
+          } else if (length === 127) {
+            if (buffer.length < 10) return;
+            length = Number(buffer.readBigUInt64BE(2));
+            offset = 10;
+          }
+          const maskLen = masked ? 4 : 0;
+          if (buffer.length < offset + maskLen + length) return;
+          const mask = masked ? buffer.subarray(offset, offset + 4) : null;
+          const data = Buffer.from(buffer.subarray(offset + maskLen, offset + maskLen + length));
+          buffer = buffer.subarray(offset + maskLen + length);
+          if (mask) {
+            for (let i = 0; i < data.length; i += 1) {
+              data[i] = data[i]! ^ mask[i % 4]!;
+            }
+          }
+          if (opcode === 0x8) {
+            socket.end();
+            return;
+          }
+          if (opcode === 0x1) {
+            try {
+              conn.received.push(JSON.parse(data.toString('utf8')));
+            } catch {
+              conn.received.push(data.toString('utf8'));
+            }
+          }
+        }
+      });
+
+      this.connections.push(conn);
+      this.onConnection?.(conn);
+    });
+
+    await new Promise<void>((resolve) => this.server.listen(0, '127.0.0.1', resolve));
+    const addr = this.server.address() as AddressInfo;
+    return `ws://127.0.0.1:${addr.port}/v1/speech-to-text/realtime`;
+  }
+
+  async stop(): Promise<void> {
+    for (const s of this.sockets) s.destroy();
+    this.sockets.clear();
+    await new Promise<void>((resolve) => this.server.close(() => resolve()));
+  }
+}
+
+async function waitFor(predicate: () => boolean, timeoutMs = 3000): Promise<void> {
+  const start = Date.now();
+  while (!predicate()) {
+    if (Date.now() - start > timeoutMs) {
+      throw new Error('Timed out waiting for condition');
+    }
+    await new Promise((r) => setTimeout(r, 15));
+  }
+}
+
+describe('ElevenLabsVoiceEngine contract (local WebSocket)', () => {
+  let server: LocalWsServer | null = null;
+
+  afterEach(async () => {
+    if (server) {
+      await server.stop();
+      server = null;
+    }
+  });
+
+  it('buffers audio captured before session_started, streams partials, and commits on finish', async () => {
+    server = new LocalWsServer();
+    const wsUrl = await server.start();
+
+    let emitChunk: ((chunk: VoiceCaptureChunk) => void) | null = null;
+    const stopAudio = vi.fn(async () => {});
+
+    let connRef: MockWsConnection | null = null;
+    server.onConnection = (conn) => {
+      connRef = conn;
+    };
+
+    const engine = new ElevenLabsVoiceEngine({
+      wsUrl,
+      fetchToken: async () => ({ ok: true, token: 'tok_test_1' }),
+      startAudio: async (onChunk) => {
+        emitChunk = onChunk;
+        const handle: AudioSourceHandle = { usingDefaultFallback: false, stop: stopAudio };
+        return { ok: true, handle };
+      },
+    });
+
+    const updates: Array<{ text: string; settled: boolean }> = [];
+    const levels: number[] = [];
+    const problems: VoiceProblem[] = [];
+
+    engine.onText((text, settled) => updates.push({ text, settled }));
+    engine.onLevel((level) => levels.push(level));
+    engine.onProblem((problem) => problems.push(problem));
+
+    const started = await engine.start({
+      terms: ['ParaView'],
+      strength: 'normal',
+      language: 'en',
+    });
+
+    expect(started.usingDefaultFallback).toBe(false);
+    // Emit audio BEFORE session_started arrives — must buffer and flush once ready!
+    emitChunk!({ kind: 'audio', pcm16_base64: 'AAAA', level: 0.5 });
+    expect(levels).toEqual([0.5]);
+
+    await waitFor(() => connRef !== null);
+    expect(connRef!.url).toContain('model_id=scribe_v3_live');
+    expect(connRef!.url).toContain('audio_format=pcm_16000');
+    expect(connRef!.url).toContain('commit_strategy=manual');
+    expect(connRef!.url).toContain('token=tok_test_1');
+    expect(connRef!.url).toContain('keyterms=');
+    // Nothing sent yet before session_started
+    expect(connRef!.received).toHaveLength(0);
+
+    // Server sends session_started -> buffered audio flushes immediately
+    connRef!.sendJson({ message_type: 'session_started' });
+    await waitFor(() => connRef!.received.length >= 1);
+    expect(connRef!.received[0]).toMatchObject({
+      message_type: 'input_audio_chunk',
+      audio_base_64: 'AAAA',
+      commit: false,
+      sample_rate: 16000,
+    });
+
+    // Server emits partial then committed
+    connRef!.sendJson({ message_type: 'partial_transcript', text: 'hello para' });
+    await waitFor(() => updates.some((u) => !u.settled && u.text === 'hello para'));
+
+    // Finish sends final commit chunk and waits for committed_transcript
+    const finishPromise = engine.finish();
+    await waitFor(() =>
+      connRef!.received.some(
+        (msg) => (msg as { commit?: boolean }).commit === true,
+      ),
+    );
+    connRef!.sendJson({ message_type: 'committed_transcript', text: 'hello ParaView' });
+    const finalText = await finishPromise;
+
+    expect(finalText).toBe('hello ParaView');
+    expect(stopAudio).toHaveBeenCalledOnce();
+    expect(problems).toEqual([]);
+  });
+
+  it('reconnects mid-stream with a fresh token and replays buffered audio without losing committed text', async () => {
+    server = new LocalWsServer();
+    const wsUrl = await server.start();
+
+    let emitChunk: ((chunk: VoiceCaptureChunk) => void) | null = null;
+    let tokenCount = 0;
+
+    const engine = new ElevenLabsVoiceEngine({
+      wsUrl,
+      fetchToken: async () => {
+        tokenCount += 1;
+        return { ok: true, token: `tok_${tokenCount}` };
+      },
+      startAudio: async (onChunk) => {
+        emitChunk = onChunk;
+        return {
+          ok: true,
+          handle: { usingDefaultFallback: false, stop: async () => {} },
+        };
+      },
+      reconnectDelayMs: 25,
+    });
+
+    const updates: Array<{ text: string; settled: boolean }> = [];
+    const problems: VoiceProblem[] = [];
+
+    engine.onText((text, settled) => updates.push({ text, settled }));
+    engine.onProblem((problem) => problems.push(problem));
+
+    await engine.start({
+      terms: [],
+      strength: 'off',
+    });
+
+    await waitFor(() => server!.connections.length === 1);
+    const firstConn = server.connections[0]!;
+    expect(firstConn.url).not.toContain('keyterms=');
+    firstConn.sendJson({ message_type: 'session_started' });
+    firstConn.sendJson({ message_type: 'committed_transcript', text: 'First sentence.' });
+    await waitFor(() => updates.some((u) => u.settled && u.text === 'First sentence.'));
+
+    // Cut the WebSocket abruptly while user keeps speaking!
+    firstConn.close(1011);
+    emitChunk!({ kind: 'audio', pcm16_base64: 'BBBB', level: 0.4 });
+
+    // Engine fetches a fresh token and opens connection #2
+    await waitFor(() => server!.connections.length === 2, 4000);
+    const secondConn = server.connections[1]!;
+    expect(secondConn.url).toContain('token=tok_2');
+
+    secondConn.sendJson({ message_type: 'session_started' });
+    await waitFor(() =>
+      secondConn.received.some(
+        (msg) => (msg as { audio_base_64?: string }).audio_base_64 === 'BBBB',
+      ),
+    );
+
+    const finishPromise = engine.finish();
+    await waitFor(() =>
+      secondConn.received.some((msg) => (msg as { commit?: boolean }).commit === true),
+    );
+    secondConn.sendJson({ message_type: 'committed_transcript', text: 'Second sentence.' });
+    const finalText = await finishPromise;
+
+    expect(finalText).toBe('First sentence. Second sentence.');
+    expect(problems).toEqual([]);
+  });
+
+  it('maps quota_exceeded and key_rejected token failures to the exact VoiceProblem codes and stops capture', async () => {
+    const stopQuota = vi.fn(async () => {});
+    const quotaProblems: VoiceProblem[] = [];
+    const quotaEngine = new ElevenLabsVoiceEngine({
+      fetchToken: async () => ({ ok: false, code: 'quota_exceeded' }),
+      startAudio: async () => ({
+        ok: true,
+        handle: { usingDefaultFallback: false, stop: stopQuota },
+      }),
+    });
+    quotaEngine.onProblem((problem) => quotaProblems.push(problem));
+    await expect(
+      quotaEngine.start({
+        terms: [],
+        strength: 'normal',
+      }),
+    ).rejects.toMatchObject({ code: 'elevenlabs_quota_exceeded' });
+    expect(quotaProblems[0]?.code).toBe('elevenlabs_quota_exceeded');
+    expect(stopQuota).toHaveBeenCalledOnce();
+
+    const stopBadKey = vi.fn(async () => {});
+    const badKeyProblems: VoiceProblem[] = [];
+    const badKeyEngine = new ElevenLabsVoiceEngine({
+      fetchToken: async () => ({ ok: false, code: 'key_rejected' }),
+      startAudio: async () => ({
+        ok: true,
+        handle: { usingDefaultFallback: false, stop: stopBadKey },
+      }),
+    });
+    badKeyEngine.onProblem((problem) => badKeyProblems.push(problem));
+    await expect(
+      badKeyEngine.start({
+        terms: [],
+        strength: 'normal',
+      }),
+    ).rejects.toMatchObject({ code: 'elevenlabs_key_rejected' });
+    expect(badKeyProblems[0]?.code).toBe('elevenlabs_key_rejected');
+    expect(stopBadKey).toHaveBeenCalledOnce();
+  });
+
+  it('stops a late-resolving audio handle when discard() happens during startup', async () => {
+    const stopLateHandle = vi.fn(async () => {});
+    let resolveAudio!: (
+      value: { ok: true; handle: AudioSourceHandle } | { ok: false; problem: VoiceProblem },
+    ) => void;
+    let resolveToken!: (value: { ok: true; token: string }) => void;
+
+    const engine = new ElevenLabsVoiceEngine({
+      fetchToken: () =>
+        new Promise((resolve) => {
+          resolveToken = resolve;
+        }),
+      startAudio: () =>
+        new Promise((resolve) => {
+          resolveAudio = resolve;
+        }),
+    });
+
+    const startPromise = engine.start({ terms: [], strength: 'off' });
+    const discardPromise = engine.discard();
+
+    resolveAudio({
+      ok: true,
+      handle: { usingDefaultFallback: false, stop: stopLateHandle },
+    });
+    resolveToken({ ok: true, token: 'tok_late' });
+
+    await Promise.all([startPromise, discardPromise]);
+    expect(stopLateHandle).toHaveBeenCalledOnce();
+  });
+
+  it('drains buffered audio instead of finalizing empty when finish() is called before token and session_started', async () => {
+    server = new LocalWsServer();
+    const wsUrl = await server.start();
+
+    let emitChunk!: (chunk: VoiceCaptureChunk) => void;
+    let resolveToken!: (value: { ok: true; token: string }) => void;
+    const stopAudio = vi.fn(async () => {});
+
+    const engine = new ElevenLabsVoiceEngine({
+      wsUrl,
+      fetchToken: () =>
+        new Promise((resolve) => {
+          resolveToken = resolve;
+        }),
+      startAudio: async (onChunk) => {
+        emitChunk = onChunk;
+        return {
+          ok: true,
+          handle: { usingDefaultFallback: false, stop: stopAudio },
+        };
+      },
+      finishTimeoutMs: 3000,
+    });
+
+    const startPromise = engine.start({ terms: [], strength: 'off' });
+    await waitFor(() => typeof emitChunk === 'function');
+    emitChunk({ kind: 'audio', pcm16_base64: 'PRE_TOKEN_FRAME', level: 0.4 });
+
+    // Finish before token resolves or WebSocket opens
+    const finishPromise = engine.finish();
+    resolveToken({ ok: true, token: 'tok_early_finish' });
+
+    await startPromise;
+    await waitFor(() => server!.connections.length === 1);
+    const conn = server.connections[0]!;
+    conn.sendJson({ message_type: 'session_started' });
+
+    await waitFor(() =>
+      conn.received.some(
+        (msg) => (msg as { audio_base_64?: string }).audio_base_64 === 'PRE_TOKEN_FRAME',
+      ),
+    );
+    await waitFor(() =>
+      conn.received.some((msg) => (msg as { commit?: boolean }).commit === true),
+    );
+    conn.sendJson({ message_type: 'committed_transcript', text: 'early finish words' });
+
+    expect(await finishPromise).toBe('early finish words');
+    expect(stopAudio).toHaveBeenCalledOnce();
+  });
+
+  it('preserves post-commit audio, replays only unacknowledged frames, and drains finish to the final commit ack', async () => {
+    server = new LocalWsServer();
+    const wsUrl = await server.start();
+
+    let emitChunk!: (chunk: VoiceCaptureChunk) => void;
+    let clock = 0;
+    let tokenCount = 0;
+
+    const engine = new ElevenLabsVoiceEngine({
+      wsUrl,
+      fetchToken: async () => {
+        tokenCount += 1;
+        return { ok: true, token: `tok_wm_${tokenCount}` };
+      },
+      startAudio: async (onChunk) => {
+        emitChunk = onChunk;
+        return {
+          ok: true,
+          handle: { usingDefaultFallback: false, stop: async () => {} },
+        };
+      },
+      now: () => clock,
+      commitMinIntervalMs: 100,
+      silenceDurationMs: 50,
+      reconnectDelayMs: 20,
+      finishTimeoutMs: 3000,
+    });
+
+    await engine.start({ terms: [], strength: 'off' });
+    await waitFor(() => server!.connections.length === 1);
+    const conn1 = server.connections[0]!;
+    conn1.sendJson({ message_type: 'session_started' });
+
+    // Frame 1 + silence triggers pause commit #1
+    clock = 100;
+    emitChunk({ kind: 'audio', pcm16_base64: 'FRAME_1', level: 0.5 });
+    clock = 250;
+    emitChunk({ kind: 'audio', pcm16_base64: 'SILENCE_1', level: 0.01 });
+    clock = 320;
+    emitChunk({ kind: 'audio', pcm16_base64: 'SILENCE_2', level: 0.01 });
+
+    await waitFor(() =>
+      conn1.received.some((msg) => (msg as { commit?: boolean }).commit === true),
+    );
+
+    // Frame 2 arrives AFTER commit #1 was sent, BEFORE commit #1 is acknowledged
+    clock = 350;
+    emitChunk({ kind: 'audio', pcm16_base64: 'FRAME_2', level: 0.5 });
+    await waitFor(() =>
+      conn1.received.some((msg) => (msg as { audio_base_64?: string }).audio_base_64 === 'FRAME_2'),
+    );
+
+    // Start finish while commit #1 is still in flight; engine sends final commit #2 for FRAME_2
+    let finishSettled = false;
+    const finishPromise = engine.finish().then((text) => {
+      finishSettled = true;
+      return text;
+    });
+
+    await waitFor(
+      () =>
+        conn1.received.filter((msg) => (msg as { commit?: boolean }).commit === true).length === 2,
+    );
+
+    // Ack commit #1 — must NOT resolve finish yet, and must drop ONLY FRAME_1/SILENCE_*, keeping FRAME_2
+    conn1.sendJson({ message_type: 'committed_transcript', text: 'First half.' });
+    await new Promise((r) => setTimeout(r, 40));
+    expect(finishSettled).toBe(false);
+
+    // Drop socket before commit #2 is acknowledged — reconnect must replay ONLY FRAME_2 (not FRAME_1)
+    conn1.close(1011);
+    await waitFor(() => server!.connections.length === 2, 4000);
+    const conn2 = server.connections[1]!;
+    conn2.sendJson({ message_type: 'session_started' });
+
+    await waitFor(() =>
+      conn2.received.some((msg) => (msg as { commit?: boolean }).commit === true),
+    );
+    const replayedAudio = conn2.received
+      .map((msg) => (msg as { audio_base_64?: string }).audio_base_64)
+      .filter((chunk): chunk is string => Boolean(chunk));
+    expect(replayedAudio).toEqual(['FRAME_2']);
+
+    // Ack commit #2 on conn2 -> finish resolves with both halves
+    conn2.sendJson({ message_type: 'committed_transcript', text: 'Second half.' });
+    expect(await finishPromise).toBe('First half. Second half.');
+  });
+
+  it('bounds reconnect attempts when sockets fail before session_started and surfaces unreachable while retaining text', async () => {
+    server = new LocalWsServer();
+    const wsUrl = await server.start();
+
+    let tokenCount = 0;
+    const updates: Array<{ text: string; settled: boolean }> = [];
+    const problems: VoiceProblem[] = [];
+
+    const engine = new ElevenLabsVoiceEngine({
+      wsUrl,
+      fetchToken: async () => {
+        tokenCount += 1;
+        return { ok: true, token: `tok_retry_${tokenCount}` };
+      },
+      startAudio: async () => ({
+        ok: true,
+        handle: { usingDefaultFallback: false, stop: async () => {} },
+      }),
+      reconnectDelayMs: 10,
+    });
+
+    engine.onText((text, settled) => updates.push({ text, settled }));
+    engine.onProblem((problem) => problems.push(problem));
+
+    // Close every reconnect socket immediately before session_started
+    server.onConnection = (conn) => {
+      if (server!.connections.length > 1) {
+        setTimeout(() => conn.close(1011), 5);
+      }
+    };
+
+    await engine.start({ terms: [], strength: 'off' });
+    await waitFor(() => server!.connections.length === 1);
+    const first = server.connections[0]!;
+    first.sendJson({ message_type: 'session_started' });
+    first.sendJson({ message_type: 'committed_transcript', text: 'Kept before drop.' });
+    await waitFor(() => updates.some((u) => u.settled && u.text === 'Kept before drop.'));
+
+    first.close(1011);
+
+    await waitFor(() => problems.length === 1, 4000);
+    expect(problems[0]?.code).toBe('elevenlabs_unreachable');
+    // 1 initial connection + 3 bounded reconnect attempts
+    expect(server.connections.length).toBe(4);
+    expect(updates[updates.length - 1]).toEqual({ text: 'Kept before drop.', settled: true });
+  });
+
+  it('rejects finish() with elevenlabs_unreachable on timeout instead of silent success', async () => {
+    server = new LocalWsServer();
+    const wsUrl = await server.start();
+
+    let emitChunk!: (chunk: VoiceCaptureChunk) => void;
+    const engine = new ElevenLabsVoiceEngine({
+      wsUrl,
+      fetchToken: async () => ({ ok: true, token: 'tok_timeout' }),
+      startAudio: async (onChunk) => {
+        emitChunk = onChunk;
+        return {
+          ok: true,
+          handle: { usingDefaultFallback: false, stop: async () => {} },
+        };
+      },
+      finishTimeoutMs: 60,
+    });
+
+    await engine.start({ terms: [], strength: 'off' });
+    await waitFor(() => server!.connections.length === 1);
+    const conn = server.connections[0]!;
+    conn.sendJson({ message_type: 'session_started' });
+    emitChunk({ kind: 'audio', pcm16_base64: 'UNACKED', level: 0.5 });
+
+    // Server never sends committed_transcript
+    await expect(engine.finish()).rejects.toMatchObject({ code: 'elevenlabs_unreachable' });
+  });
+
+  it('keeps tail frames flushed by stopAudio() during finish() and sends them before the final commit', async () => {
+    server = new LocalWsServer();
+    const wsUrl = await server.start();
+
+    let emitChunk!: (chunk: VoiceCaptureChunk) => void;
+    const engine = new ElevenLabsVoiceEngine({
+      wsUrl,
+      fetchToken: async () => ({ ok: true, token: 'tok_tail' }),
+      startAudio: async (onChunk) => {
+        emitChunk = onChunk;
+        return {
+          ok: true,
+          handle: {
+            usingDefaultFallback: false,
+            stop: async () => {
+              // Flush a final ring-buffer frame right before capture stops.
+              onChunk({ kind: 'audio', pcm16_base64: 'TAIL_FRAME', level: 0.4 });
+            },
+          },
+        };
+      },
+      finishTimeoutMs: 3000,
+    });
+
+    await engine.start({ terms: [], strength: 'off' });
+    await waitFor(() => server!.connections.length === 1);
+    const conn = server.connections[0]!;
+    conn.sendJson({ message_type: 'session_started' });
+
+    emitChunk({ kind: 'audio', pcm16_base64: 'HEAD_FRAME', level: 0.5 });
+
+    const finishPromise = engine.finish();
+    await waitFor(() =>
+      conn.received.some((msg) => (msg as { commit?: boolean }).commit === true),
+    );
+
+    const orderedAudio = conn.received
+      .map((msg) => (msg as { audio_base_64?: string }).audio_base_64)
+      .filter((chunk): chunk is string => Boolean(chunk));
+    expect(orderedAudio).toEqual(['HEAD_FRAME', 'TAIL_FRAME']);
+
+    const tailIndex = conn.received.findIndex(
+      (msg) => (msg as { audio_base_64?: string }).audio_base_64 === 'TAIL_FRAME',
+    );
+    const commitIndex = conn.received.findIndex(
+      (msg) => (msg as { commit?: boolean }).commit === true,
+    );
+    expect(tailIndex).toBeGreaterThanOrEqual(0);
+    expect(commitIndex).toBeGreaterThan(tailIndex);
+
+    conn.sendJson({ message_type: 'committed_transcript', text: 'head and tail' });
+    expect(await finishPromise).toBe('head and tail');
+  });
+
+  it('does not block discard() on a pending audio permission prompt and stops any late handle', async () => {
+    server = new LocalWsServer();
+    const wsUrl = await server.start();
+
+    let resolveAudio!: (value: { ok: true; handle: AudioSourceHandle }) => void;
+    const lateStop = vi.fn(async () => {});
+
+    const engine = new ElevenLabsVoiceEngine({
+      wsUrl,
+      fetchToken: async () => ({ ok: true, token: 'tok_perm' }),
+      startAudio: () =>
+        new Promise((resolve) => {
+          resolveAudio = resolve;
+        }),
+    });
+
+    const startPromise = engine.start({ terms: [], strength: 'off' });
+
+    // Discard immediately while startAudio() is still pending (e.g. browser permission prompt).
+    await engine.discard();
+
+    // Now the permission prompt resolves late: engine must stop the handle and never leak capture.
+    resolveAudio({ ok: true, handle: { usingDefaultFallback: false, stop: lateStop } });
+    await startPromise;
+    await waitFor(() => lateStop.mock.calls.length === 1);
+    expect(lateStop).toHaveBeenCalledOnce();
+  });
+
+  it('reconnects and replays unacknowledged frames on transient provider error without losing speech', async () => {
+    server = new LocalWsServer();
+    const wsUrl = await server.start();
+
+    let emitChunk!: (chunk: VoiceCaptureChunk) => void;
+    let tokenCount = 0;
+
+    const engine = new ElevenLabsVoiceEngine({
+      wsUrl,
+      fetchToken: async () => {
+        tokenCount += 1;
+        return { ok: true, token: `tok_err_${tokenCount}` };
+      },
+      startAudio: async (onChunk) => {
+        emitChunk = onChunk;
+        return {
+          ok: true,
+          handle: { usingDefaultFallback: false, stop: async () => {} },
+        };
+      },
+      reconnectDelayMs: 15,
+      finishTimeoutMs: 3000,
+    });
+
+    await engine.start({ terms: [], strength: 'off' });
+    await waitFor(() => server!.connections.length === 1);
+    const conn1 = server.connections[0]!;
+    conn1.sendJson({ message_type: 'session_started' });
+
+    emitChunk({ kind: 'audio', pcm16_base64: 'REPLAY_ME', level: 0.5 });
+    await waitFor(() =>
+      conn1.received.some((msg) => (msg as { audio_base_64?: string }).audio_base_64 === 'REPLAY_ME'),
+    );
+
+    // Transient provider error triggers bounded reconnect + replay.
+    conn1.sendJson({ message_type: 'transcriber_error', code: 'temporary_overload' });
+
+    await waitFor(() => server!.connections.length === 2, 4000);
+    const conn2 = server.connections[1]!;
+    conn2.sendJson({ message_type: 'session_started' });
+
+    await waitFor(() =>
+      conn2.received.some((msg) => (msg as { audio_base_64?: string }).audio_base_64 === 'REPLAY_ME'),
+    );
+
+    const finishPromise = engine.finish();
+    await waitFor(() =>
+      conn2.received.some((msg) => (msg as { commit?: boolean }).commit === true),
+    );
+    conn2.sendJson({ message_type: 'committed_transcript', text: 'recovered words' });
+    expect(await finishPromise).toBe('recovered words');
+  });
+});
+
+function createControlledMockEngine() {
+  let textHandler: ((text: string, settled: boolean) => void) | null = null;
+  let problemHandler: ((problem: VoiceProblem) => void) | null = null;
+  let resolveStart!: (value: { usingDefaultFallback: boolean }) => void;
+  let rejectStart!: (error: unknown) => void;
+  const discard = vi.fn(async () => {});
+  const finish = vi.fn(async () => '');
+
+  const engine: VoiceEngine = {
+    start: (_options: VoiceEngineStartOptions) =>
+      new Promise((resolve, reject) => {
+        resolveStart = resolve;
+        rejectStart = reject;
+      }),
+    finish,
+    discard,
+    onText: (handler) => {
+      textHandler = handler;
+      return () => {
+        if (textHandler === handler) textHandler = null;
+      };
+    },
+    onLevel: () => () => {},
+    onProblem: (handler) => {
+      problemHandler = handler;
+      return () => {
+        if (problemHandler === handler) problemHandler = null;
+      };
+    },
+  };
+
+  return {
+    engine,
+    discard,
+    finish,
+    emitText: (text: string, settled: boolean) => textHandler?.(text, settled),
+    emitProblem: (problem: VoiceProblem) => problemHandler?.(problem),
+    resolveStart: (usingDefaultFallback = false) => resolveStart({ usingDefaultFallback }),
+    rejectStart: (error: unknown) => rejectStart(error),
+  };
+}
+
+function createTarget(ownerKey: string, appliedTexts: string[]): DictationTarget {
+  return {
+    ownerKey,
+    beforeText: '',
+    beforeReferences: [],
+    selectionStart: 0,
+    selectionEnd: 0,
+    apply: (text) => {
+      appliedTexts.push(text);
+    },
+  };
+}
+
+describe('VoiceDictationController ownership and recovery invariants', () => {
+  it('retains already-transcribed text with term fixes applied when the engine reports a mid-stream problem', async () => {
+    const controller = new VoiceDictationController();
+    const mock = createControlledMockEngine();
+    const appliedTexts: string[] = [];
+
+    const startPromise = controller.start({
+      engine: mock.engine,
+      target: createTarget('composer-a', appliedTexts),
+      startOptions: {
+        terms: ['ParaView'],
+        strength: 'normal',
+      },
+      fixList: [{ term: 'ParaView', sounds: ['para view'], mine: true }],
+    });
+    mock.resolveStart();
+    await startPromise;
+
+    mock.emitText('open para view now', false);
+    mock.emitProblem({ code: 'elevenlabs_unreachable' });
+
+    expect(appliedTexts[appliedTexts.length - 1]).toBe('open ParaView now');
+    expect(controller.getSnapshot().phase).toBe('idle');
+    expect(controller.getSnapshot().problem?.code).toBe('elevenlabs_unreachable');
+  });
+
+  it('ignores stale startup rejection from a superseded owner without clobbering the new owner', async () => {
+    const controller = new VoiceDictationController();
+    const engineA = createControlledMockEngine();
+    const engineB = createControlledMockEngine();
+
+    const startA = controller.start({
+      engine: engineA.engine,
+      target: createTarget('composer-a', []),
+      startOptions: { terms: [], strength: 'off' },
+      fixList: [],
+    });
+
+    // Owner B takes over before Owner A's start settles
+    const startB = controller.start({
+      engine: engineB.engine,
+      target: createTarget('composer-b', []),
+      startOptions: { terms: [], strength: 'off' },
+      fixList: [],
+    });
+
+    // Owner A's startup rejects late; Owner B succeeds
+    engineA.rejectStart({ code: 'capture_failed' });
+    engineB.resolveStart();
+
+    expect(await startA).toBe(false);
+    expect(await startB).toBe(true);
+    expect(engineA.discard).toHaveBeenCalled();
+
+    const snap = controller.getSnapshot();
+    expect(snap.phase).toBe('listening');
+    expect(snap.ownerKey).toBe('composer-b');
+    expect(snap.problem).toBeNull();
+  });
+
+  it('finishIfOwner only finishes the matching owner and leaves an unrelated composer recording', async () => {
+    const controller = new VoiceDictationController();
+    const mock = createControlledMockEngine();
+    mock.finish.mockResolvedValue('kept text');
+    const appliedTexts: string[] = [];
+
+    const startPromise = controller.start({
+      engine: mock.engine,
+      target: createTarget('composer-a::sess-1', appliedTexts),
+      startOptions: { terms: [], strength: 'off' },
+      fixList: [],
+    });
+    mock.resolveStart();
+    await startPromise;
+
+    // An unrelated composer unmounting/changing scope must NOT stop composer-a.
+    await controller.finishIfOwner('composer-b::sess-2');
+    expect(mock.finish).not.toHaveBeenCalled();
+    expect(controller.getSnapshot().phase).toBe('listening');
+    expect(controller.getSnapshot().ownerKey).toBe('composer-a::sess-1');
+
+    // Only composer-a departing finishes composer-a cleanly.
+    await controller.finishIfOwner('composer-a::sess-1');
+    expect(mock.finish).toHaveBeenCalledOnce();
+    expect(controller.getSnapshot().phase).toBe('idle');
+    expect(appliedTexts[appliedTexts.length - 1]).toBe('kept text');
+  });
+});
