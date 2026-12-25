@@ -148,9 +148,22 @@ function permissionOperation(
     call?.input && typeof call.input === 'object' ? (call.input as Record<string, unknown>) : {};
   const name = access?.operation ?? call?.tool_name ?? interaction.source.tool_name ?? '';
   const text = (key: string) => (typeof input[key] === 'string' ? (input[key] as string) : '');
+  const rawInput =
+    input.raw_input && typeof input.raw_input === 'object'
+      ? (input.raw_input as Record<string, unknown>)
+      : input.rawInput && typeof input.rawInput === 'object'
+        ? (input.rawInput as Record<string, unknown>)
+        : undefined;
+  const rawText = (key: string) =>
+    rawInput && typeof rawInput[key] === 'string' ? (rawInput[key] as string) : '';
   const { command, computer } = permissionCommand(interaction);
   const path = text('path') || text('output_path');
-  const cwd = access?.cwd || interaction.payload?.execution?.cwd || text('cwd');
+  const cwd =
+    access?.cwd ||
+    interaction.payload?.execution?.cwd ||
+    text('cwd') ||
+    rawText('cwd') ||
+    rawText('workdir');
   const isWebRequest = name === 'web_fetch' || name === 'web_search' || name === 'browser_host';
   const isConnection = name === 'network_egress';
   const isSourceConnection = name === 'connected_data_connect';

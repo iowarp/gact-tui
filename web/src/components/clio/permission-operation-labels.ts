@@ -37,6 +37,11 @@ export function permissionOperationLabel(
     input.path.trim().length > 0
   )
     return t`Edit file`;
+  if (
+    name === 'external_execute' &&
+    (typeof input.kind !== 'string' || input.kind.trim().toLowerCase() === 'execute')
+  )
+    return t`Run command`;
   if (name === 'web_fetch' && input.to_file === true) return t`Save web source`;
   if (name === 'browser_host' && typeof input.host === 'string' && input.host.trim())
     return t`Let the browser load ${ph({ host: input.host.trim() })}`;
@@ -137,6 +142,15 @@ export function permissionTitle(
       title &&
       !generic &&
       !/^(?:use a tool|edit|edit file)$/iu.test(title)
+    ) {
+      return interaction.title;
+    }
+    if (
+      toolName === 'external_execute' &&
+      !permissionCommand(interaction).command &&
+      title &&
+      !generic &&
+      !/^(?:use a tool|run|running|execute|run command)$/iu.test(title)
     ) {
       return interaction.title;
     }
@@ -247,6 +261,26 @@ export function permissionOperationTitle(
   return permissionOperationLabel(toolName, fields) ?? TOOL_OPERATIONS[toolName]?.action;
 }
 
+function commandText(value: unknown): string {
+  if (typeof value === 'string') return value.trim() ? value : '';
+  if (Array.isArray(value)) {
+    const parts = value.filter((item): item is string => typeof item === 'string' && item.length > 0);
+    return parts.length ? parts.join(' ') : '';
+  }
+  return '';
+}
+
+function recordCommand(source: unknown): string {
+  if (!source || typeof source !== 'object') return '';
+  const record = source as Record<string, unknown>;
+  return (
+    commandText(record.command) ||
+    commandText(record.cmd) ||
+    commandText(record.shell_command) ||
+    commandText(record.script_command)
+  );
+}
+
 /** The command a permission would run and the computer it runs on, when the request names them. */
 export function permissionCommand(interaction: PendingInteraction): {
   command: string;
@@ -254,13 +288,14 @@ export function permissionCommand(interaction: PendingInteraction): {
 } {
   const access = interaction.payload?.access;
   const input = interaction.payload?.tool_call?.input;
+  const fields =
+    input && typeof input === 'object' ? (input as Record<string, unknown>) : undefined;
   const command =
     access?.command ||
-    (input &&
-    typeof input === 'object' &&
-    typeof (input as { command?: unknown }).command === 'string'
-      ? (input as { command: string }).command
-      : '');
+    recordCommand(fields) ||
+    recordCommand(fields?.raw_input) ||
+    recordCommand(fields?.rawInput) ||
+    '';
   const computer = access?.computer || interaction.payload?.execution?.computer || '';
   return { command, computer };
 }
