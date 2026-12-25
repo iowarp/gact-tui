@@ -34,8 +34,8 @@ use windows_sys::Win32::{
             TH32CS_SNAPPROCESS,
         },
         Threading::{
-            GetProcessTimes, OpenProcess, TerminateProcess, WaitForSingleObject,
-            PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_TERMINATE,
+            GetExitCodeProcess, GetProcessTimes, OpenProcess, TerminateProcess,
+            WaitForSingleObject, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_TERMINATE,
         },
     },
 };
@@ -83,12 +83,12 @@ const WINDOWS_QUERY_WAIT_ACCESS: u32 = PROCESS_QUERY_LIMITED_INFORMATION | SYNCH
 
 /// Access mask for pinning a descendant that may also need `TerminateProcess`.
 #[cfg(windows)]
-const WINDOWS_TERMINATE_WAIT_ACCESS: u32 =
+pub(crate) const WINDOWS_TERMINATE_WAIT_ACCESS: u32 =
     PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE;
 
 #[cfg(windows)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum WindowsHandleWaitOutcome {
+pub(crate) enum WindowsHandleWaitOutcome {
     Exited,
     StillRunning,
     WaitFailed(u32),
@@ -96,8 +96,14 @@ enum WindowsHandleWaitOutcome {
 
 #[cfg(windows)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum WindowsTerminateOutcome {
+pub(crate) enum WindowsTerminateOutcome {
     AlreadyExited,
+    /// `TerminateProcess` returned `ERROR_ACCESS_DENIED` on a handle opened with
+    /// `PROCESS_TERMINATE`, AND `GetExitCodeProcess` confirmed the kernel already
+    /// recorded a non-`STILL_ACTIVE` exit status (`STATUS_PROCESS_IS_TERMINATING`
+    /// during `ExitProcess` kernel rundown), while `WaitForSingleObject(0)` is
+    /// still unsignaled. Callers MUST still wait for `WAIT_OBJECT_0` completion.
+    AlreadyTerminating,
     Terminated,
     Failed(u32),
 }
@@ -585,12 +591,14 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
         // so this can be wrong). It only reduces, never eliminates,
         // transient "parent already gone" noise; every target is killed
         // regardless of order, so correctness never depends on it.
-        let mut terminated_handles: Vec<(u32, HANDLE)> = Vec::new();
+        let mut terminated_handles: Vec<(u32, String, HANDLE)> = Vec::new();
         let mut forced_attempted: usize = 0;
         let mut forced_succeeded: usize = 0;
         let mut forced_failed: usize = 0;
         let mut already_exited_before_kill: usize = 0;
+        let mut already_terminating_before_kill: usize = 0;
         let mut forced_pids: Vec<(u32, String)> = Vec::new();
+        let mut already_terminating_pids: Vec<(u32, String)> = Vec::new();
         let mut failed_kills: Vec<String> = Vec::new();
 
         for pid in targets.into_iter().rev() {
@@ -608,22 +616,31 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
                     WindowsTerminateOutcome::AlreadyExited => {
                         already_exited_before_kill += 1;
                     }
+                    WindowsTerminateOutcome::AlreadyTerminating => {
+                        already_terminating_before_kill += 1;
+                        already_terminating_pids.push((pid, proc_ref.name.clone()));
+                        terminated_handles.push((pid, proc_ref.name.clone(), proc_ref.handle));
+                    }
                     WindowsTerminateOutcome::Terminated => {
                         forced_attempted += 1;
                         forced_succeeded += 1;
                         forced_pids.push((pid, proc_ref.name.clone()));
-                        terminated_handles.push((pid, proc_ref.handle));
+                        terminated_handles.push((pid, proc_ref.name.clone(), proc_ref.handle));
                     }
                     WindowsTerminateOutcome::Failed(err) => {
                         forced_attempted += 1;
                         forced_failed += 1;
                         failed_kills.push(format!("{pid}:{}:err={err}", proc_ref.name));
-                        terminated_handles.push((pid, proc_ref.handle));
+                        terminated_handles.push((pid, proc_ref.name.clone(), proc_ref.handle));
                     }
                 },
                 None => match windows_terminate_pid_checked(pid) {
                     WindowsTerminateOutcome::AlreadyExited => {
                         already_exited_before_kill += 1;
+                    }
+                    WindowsTerminateOutcome::AlreadyTerminating => {
+                        already_terminating_before_kill += 1;
+                        already_terminating_pids.push((pid, String::new()));
                     }
                     WindowsTerminateOutcome::Terminated => {
                         forced_attempted += 1;
@@ -648,16 +665,33 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
                 WindowsTerminateOutcome::AlreadyExited => {
                     let _ = child.try_wait();
                 }
+                WindowsTerminateOutcome::AlreadyTerminating => {
+                    already_terminating_before_kill += 1;
+                    already_terminating_pids.push((launcher_pid, "launcher".to_string()));
+                    terminated_handles.push((
+                        launcher_pid,
+                        "launcher".to_string(),
+                        launcher_handle,
+                    ));
+                }
                 WindowsTerminateOutcome::Terminated => {
                     launcher_kill_attempted = true;
                     launcher_killed = true;
-                    terminated_handles.push((launcher_pid, launcher_handle));
+                    terminated_handles.push((
+                        launcher_pid,
+                        "launcher".to_string(),
+                        launcher_handle,
+                    ));
                 }
                 WindowsTerminateOutcome::Failed(err) => {
                     launcher_kill_attempted = true;
                     launcher_kill_failed = true;
                     failed_kills.push(format!("{launcher_pid}:launcher:err={err}"));
-                    terminated_handles.push((launcher_pid, launcher_handle));
+                    terminated_handles.push((
+                        launcher_pid,
+                        "launcher".to_string(),
+                        launcher_handle,
+                    ));
                 }
             }
         }
@@ -671,7 +705,8 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
         let wait_deadline = wait_started + Duration::from_millis(u64::from(TERMINATE_HANDLE_WAIT_MS));
         let mut handle_wait_incomplete: usize = 0;
         let mut handle_wait_failed: usize = 0;
-        for (pid, h) in terminated_handles {
+        let mut incomplete_pids: Vec<(u32, String)> = Vec::new();
+        for (pid, name, h) in terminated_handles {
             let remaining_ms = wait_deadline
                 .saturating_duration_since(Instant::now())
                 .as_millis()
@@ -680,18 +715,39 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
                 WindowsHandleWaitOutcome::Exited => {}
                 WindowsHandleWaitOutcome::StillRunning => {
                     handle_wait_incomplete += 1;
+                    incomplete_pids.push((pid, name.clone()));
+                    boot_log_line(&format!(
+                        "[supervisor_shutdown] post-terminate handle still unsignaled after \
+                         {TERMINATE_HANDLE_WAIT_MS}ms (pid={pid}, image={name})"
+                    ));
                 }
                 WindowsHandleWaitOutcome::WaitFailed(err) => {
                     handle_wait_failed += 1;
                     boot_log_line(&format!(
                         "[supervisor_shutdown] post-terminate WaitForSingleObject failed \
-                         (pid={pid}, win32_err={err})"
+                         (pid={pid}, image={name}, win32_err={err})"
                     ));
                 }
             }
         }
         let _ = child.try_wait();
         let forced_pids_summary = format_process_list(forced_pids);
+        let already_terminating_suffix = if already_terminating_pids.is_empty() {
+            String::new()
+        } else {
+            format!(
+                ", already_terminating_pids=[{}]",
+                format_process_list(already_terminating_pids)
+            )
+        };
+        let incomplete_suffix = if incomplete_pids.is_empty() {
+            String::new()
+        } else {
+            format!(
+                ", handle_wait_incomplete_pids=[{}]",
+                format_process_list(incomplete_pids)
+            )
+        };
         let failed_suffix = if failed_kills.is_empty() {
             String::new()
         } else {
@@ -702,11 +758,12 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
              (path={escalation_path}, launcher_pid={launcher_pid}, \
              forced={forced_succeeded}, forced_attempted={forced_attempted}, \
              forced_failed={forced_failed}, already_exited={already_exited_before_kill}, \
+             already_terminating={already_terminating_before_kill}, \
              forced_pids=[{forced_pids_summary}], \
              launcher_kill_attempted={launcher_kill_attempted}, \
              launcher_killed={launcher_killed}, launcher_kill_failed={launcher_kill_failed}, \
              handle_wait_ms={}, handle_wait_incomplete={handle_wait_incomplete}, \
-             handle_wait_failed={handle_wait_failed}, total_ms={}{failed_suffix})",
+             handle_wait_failed={handle_wait_failed}, total_ms={}{already_terminating_suffix}{incomplete_suffix}{failed_suffix})",
             wait_started.elapsed().as_millis(),
             shutdown_started.elapsed().as_millis()
         ));
@@ -926,7 +983,7 @@ fn windows_pin_process(pid: u32, name: String, access: u32) -> Option<PinnedProc
 }
 
 #[cfg(windows)]
-fn windows_wait_handle(handle: HANDLE, timeout_ms: u32) -> WindowsHandleWaitOutcome {
+pub(crate) fn windows_wait_handle(handle: HANDLE, timeout_ms: u32) -> WindowsHandleWaitOutcome {
     let status = unsafe { WaitForSingleObject(handle, timeout_ms) };
     if status == WAIT_OBJECT_0 {
         WindowsHandleWaitOutcome::Exited
@@ -1069,7 +1126,46 @@ fn windows_everything_gone(
 }
 
 #[cfg(windows)]
-fn windows_terminate_handle(handle: HANDLE) -> WindowsTerminateOutcome {
+fn windows_process_exit_code(handle: HANDLE) -> Option<u32> {
+    let mut exit_code: u32 = 0;
+    if unsafe { GetExitCodeProcess(handle, &mut exit_code) } != 0 {
+        Some(exit_code)
+    } else {
+        None
+    }
+}
+
+#[cfg(windows)]
+fn classify_terminate_error(
+    err: u32,
+    wait_outcome: WindowsHandleWaitOutcome,
+    exit_code: Option<u32>,
+) -> WindowsTerminateOutcome {
+    const ERROR_ACCESS_DENIED: u32 = 5;
+    const STILL_ACTIVE: u32 = 259;
+    // `TerminateProcess` can return ERROR_ACCESS_DENIED either when the
+    // process just finished exiting (`WAIT_OBJECT_0`) or when Windows has
+    // already entered `ExitProcess` kernel rundown (`STATUS_PROCESS_IS_TERMINATING`,
+    // mapped to `ERROR_ACCESS_DENIED`, where `GetExitCodeProcess` already
+    // reports the non-`STILL_ACTIVE` exit status while `WaitForSingleObject(0)`
+    // stays unsignaled until kernel teardown finishes). A real permission
+    // denial on a live process keeps `STILL_ACTIVE` (or fails `GetExitCodeProcess`)
+    // and stays `Failed(err)`.
+    if matches!(wait_outcome, WindowsHandleWaitOutcome::Exited) {
+        WindowsTerminateOutcome::AlreadyExited
+    } else if err == ERROR_ACCESS_DENIED
+        && matches!(wait_outcome, WindowsHandleWaitOutcome::StillRunning)
+        && exit_code.is_some_and(|code| code != STILL_ACTIVE)
+    {
+        WindowsTerminateOutcome::AlreadyTerminating
+    } else {
+        WindowsTerminateOutcome::Failed(err)
+    }
+}
+
+#[cfg(windows)]
+pub(crate) fn windows_terminate_handle(handle: HANDLE) -> WindowsTerminateOutcome {
+    const ERROR_ACCESS_DENIED: u32 = 5;
     if matches!(
         windows_wait_handle(handle, 0),
         WindowsHandleWaitOutcome::Exited
@@ -1080,23 +1176,21 @@ fn windows_terminate_handle(handle: HANDLE) -> WindowsTerminateOutcome {
         return WindowsTerminateOutcome::Terminated;
     }
     let err = unsafe { GetLastError() };
-    // `TerminateProcess` can return ERROR_ACCESS_DENIED if the process finished
-    // exiting concurrently; only treat it as already exited when kernel handle
-    // completion explicitly confirms `WAIT_OBJECT_0`.
-    if matches!(
-        windows_wait_handle(handle, 0),
-        WindowsHandleWaitOutcome::Exited
-    ) {
-        WindowsTerminateOutcome::AlreadyExited
+    let wait_outcome = windows_wait_handle(handle, 0);
+    let exit_code = if err == ERROR_ACCESS_DENIED
+        && matches!(wait_outcome, WindowsHandleWaitOutcome::StillRunning)
+    {
+        windows_process_exit_code(handle)
     } else {
-        WindowsTerminateOutcome::Failed(err)
-    }
+        None
+    };
+    classify_terminate_error(err, wait_outcome, exit_code)
 }
 
 #[cfg(windows)]
 fn windows_terminate_pid_checked(pid: u32) -> WindowsTerminateOutcome {
     const ERROR_INVALID_PARAMETER: u32 = 87;
-    let process = unsafe { OpenProcess(PROCESS_TERMINATE | SYNCHRONIZE, 0, pid) };
+    let process = unsafe { OpenProcess(WINDOWS_TERMINATE_WAIT_ACCESS, 0, pid) };
     if process.is_null() {
         let err = unsafe { GetLastError() };
         return if err == ERROR_INVALID_PARAMETER {
@@ -1505,6 +1599,7 @@ mod tests {
             assert!(
                 log.contains("path=stalled_force_killed")
                     && log.contains("forced_failed=0")
+                    && log.contains("already_terminating=0")
                     && log.contains("launcher_kill_attempted=true")
                     && log.contains("launcher_killed=true")
                     && log.contains("launcher_kill_failed=false")
@@ -1513,6 +1608,58 @@ mod tests {
                     && log_lower.contains(&expected_ping)
                     && !log.contains("forced=0"),
                 "expected accurate forced/failure/wait accounting including {expected_ping}; got:\n{log}"
+            );
+        }
+
+        #[test]
+        fn classify_terminate_error_distinguishes_kernel_rundown_from_access_denied() {
+            const ERROR_ACCESS_DENIED: u32 = 5;
+            const STILL_ACTIVE: u32 = 259;
+
+            // Process finished kernel exit before we re-probed: AlreadyExited.
+            assert_eq!(
+                classify_terminate_error(
+                    ERROR_ACCESS_DENIED,
+                    WindowsHandleWaitOutcome::Exited,
+                    Some(0),
+                ),
+                WindowsTerminateOutcome::AlreadyExited
+            );
+            // Process is in ExitProcess(0) kernel rundown (STATUS_PROCESS_IS_TERMINATING ->
+            // ERROR_ACCESS_DENIED, exit code already 0, handle still unsignaled): AlreadyTerminating.
+            assert_eq!(
+                classify_terminate_error(
+                    ERROR_ACCESS_DENIED,
+                    WindowsHandleWaitOutcome::StillRunning,
+                    Some(0),
+                ),
+                WindowsTerminateOutcome::AlreadyTerminating
+            );
+            // Live process with real permission denial still reports STILL_ACTIVE (or None): Failed(5).
+            assert_eq!(
+                classify_terminate_error(
+                    ERROR_ACCESS_DENIED,
+                    WindowsHandleWaitOutcome::StillRunning,
+                    Some(STILL_ACTIVE),
+                ),
+                WindowsTerminateOutcome::Failed(ERROR_ACCESS_DENIED)
+            );
+            assert_eq!(
+                classify_terminate_error(
+                    ERROR_ACCESS_DENIED,
+                    WindowsHandleWaitOutcome::StillRunning,
+                    None,
+                ),
+                WindowsTerminateOutcome::Failed(ERROR_ACCESS_DENIED)
+            );
+            // Wait failure must never be downgraded to AlreadyExited or AlreadyTerminating.
+            assert_eq!(
+                classify_terminate_error(
+                    ERROR_ACCESS_DENIED,
+                    WindowsHandleWaitOutcome::WaitFailed(ERROR_ACCESS_DENIED),
+                    Some(0),
+                ),
+                WindowsTerminateOutcome::Failed(ERROR_ACCESS_DENIED)
             );
         }
     }

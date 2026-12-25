@@ -41,17 +41,20 @@ use std::process::{Command, Stdio};
 
 #[cfg(windows)]
 use windows_sys::Win32::{
-    Foundation::{CloseHandle, HANDLE, WAIT_OBJECT_0},
+    Foundation::{CloseHandle, GetLastError, HANDLE},
     System::Threading::{
-        OpenProcess, QueryFullProcessImageNameW, TerminateProcess, WaitForSingleObject,
-        PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_TERMINATE,
+        OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32,
+        PROCESS_QUERY_LIMITED_INFORMATION,
     },
 };
 
 #[cfg(windows)]
 use crate::supervisor_boot_log::boot_log_line;
 #[cfg(windows)]
-use crate::supervisor_shutdown::{windows_process_snapshot, SYNCHRONIZE};
+use crate::supervisor_shutdown::{
+    windows_process_snapshot, windows_terminate_handle, windows_wait_handle,
+    WindowsHandleWaitOutcome, WindowsTerminateOutcome, WINDOWS_TERMINATE_WAIT_ACCESS,
+};
 
 #[cfg(windows)]
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
@@ -99,6 +102,9 @@ pub(crate) struct StoppedProcess {
     /// Whether it was confirmed to have exited (waited on its own handle),
     /// as opposed to `TerminateProcess` merely being requested.
     pub exited: bool,
+    pub state: &'static str,
+    pub wait_ms: u128,
+    pub error: Option<u32>,
 }
 
 /// Case-insensitive membership in [`MANAGED_PROCESS_NAMES`], or the daemon under any
@@ -310,11 +316,14 @@ fn stop_processes_under_root_with_options(
         .map(|process| {
             let remaining = deadline.saturating_duration_since(Instant::now());
             let wait_budget = remaining.min(TERMINATE_WAIT_TIMEOUT);
-            let exited = windows_terminate_and_wait(process.pid, wait_budget);
+            let outcome = windows_terminate_and_wait_detailed(process.pid, wait_budget);
             StoppedProcess {
                 pid: process.pid,
                 name: process.name,
-                exited,
+                exited: outcome.exited,
+                state: outcome.state,
+                wait_ms: outcome.wait_ms,
+                error: outcome.error,
             }
         })
         .collect()
@@ -368,15 +377,22 @@ fn stop_and_log_with_options(
         live_client_pids,
     ) {
         if stopped.exited {
-            let line = format!("[{label}] stopped {} (pid {})", stopped.name, stopped.pid);
+            let line = format!(
+                "[{label}] stopped {} (pid {}, state={}, wait_ms={})",
+                stopped.name, stopped.pid, stopped.state, stopped.wait_ms
+            );
             eprintln!("{line}");
             boot_log_line(&line);
         } else {
             survivors += 1;
+            let err_suffix = stopped
+                .error
+                .map(|err| format!(", win32_err={err}"))
+                .unwrap_or_default();
             let line = format!(
-                "[{label}] {} (pid {}) did not confirm exit within its wait budget; the \
-                 directory-swap retry will handle any lock it still holds",
-                stopped.name, stopped.pid
+                "[{label}] {} (pid {}, state={}, wait_ms={}{err_suffix}) did not confirm exit \
+                 within its wait budget; the directory-swap retry will handle any lock it still holds",
+                stopped.name, stopped.pid, stopped.state, stopped.wait_ms
             );
             eprintln!("{line}");
             boot_log_line(&line);
@@ -495,30 +511,129 @@ fn windows_try_clean_stop_inner(
     }
 }
 
+#[cfg(windows)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct TerminateWaitResult {
+    exited: bool,
+    state: &'static str,
+    wait_ms: u128,
+    error: Option<u32>,
+}
+
+#[cfg(windows)]
+fn open_process_error_means_already_gone(win32_err: u32) -> bool {
+    const ERROR_INVALID_PARAMETER: u32 = 87;
+    win32_err == ERROR_INVALID_PARAMETER
+}
+
+#[cfg(windows)]
+fn bounded_wait_millis(timeout: Duration) -> u32 {
+    // Clamp below `u32::MAX` (`INFINITE`) so a large duration can never turn
+    // into an unbounded `WaitForSingleObject` wait.
+    timeout
+        .as_millis()
+        .min(u128::from(u32::MAX - 1)) as u32
+}
+
+#[cfg(windows)]
+fn windows_terminate_and_wait_detailed(pid: u32, timeout: Duration) -> TerminateWaitResult {
+    let handle: HANDLE = unsafe { OpenProcess(WINDOWS_TERMINATE_WAIT_ACCESS, 0, pid) };
+    if handle.is_null() {
+        let err = unsafe { GetLastError() };
+        if open_process_error_means_already_gone(err) {
+            return TerminateWaitResult {
+                exited: true,
+                state: "already_exited",
+                wait_ms: 0,
+                error: None,
+            };
+        }
+        boot_log_line(&format!(
+            "[runtime-stop] OpenProcess failed (pid={pid}, win32_err={err}); \
+             treating process as unconfirmed"
+        ));
+        return TerminateWaitResult {
+            exited: false,
+            state: "open_failed",
+            wait_ms: 0,
+            error: Some(err),
+        };
+    }
+
+    let term_outcome = windows_terminate_handle(handle);
+    let result = match term_outcome {
+        WindowsTerminateOutcome::AlreadyExited => TerminateWaitResult {
+            exited: true,
+            state: "already_exited",
+            wait_ms: 0,
+            error: None,
+        },
+        WindowsTerminateOutcome::Failed(err) => {
+            boot_log_line(&format!(
+                "[runtime-stop] TerminateProcess failed (pid={pid}, win32_err={err})"
+            ));
+            TerminateWaitResult {
+                exited: false,
+                state: "terminate_failed",
+                wait_ms: 0,
+                error: Some(err),
+            }
+        }
+        WindowsTerminateOutcome::Terminated | WindowsTerminateOutcome::AlreadyTerminating => {
+            let state = if matches!(term_outcome, WindowsTerminateOutcome::AlreadyTerminating) {
+                "already_terminating"
+            } else {
+                "terminated"
+            };
+            let wait_started = Instant::now();
+            let millis = bounded_wait_millis(timeout);
+            match windows_wait_handle(handle, millis) {
+                WindowsHandleWaitOutcome::Exited => TerminateWaitResult {
+                    exited: true,
+                    state,
+                    wait_ms: wait_started.elapsed().as_millis(),
+                    error: None,
+                },
+                WindowsHandleWaitOutcome::StillRunning => TerminateWaitResult {
+                    exited: false,
+                    state,
+                    wait_ms: wait_started.elapsed().as_millis(),
+                    error: None,
+                },
+                WindowsHandleWaitOutcome::WaitFailed(err) => {
+                    boot_log_line(&format!(
+                        "[runtime-stop] WaitForSingleObject failed (pid={pid}, win32_err={err})"
+                    ));
+                    TerminateWaitResult {
+                        exited: false,
+                        state: "wait_failed",
+                        wait_ms: wait_started.elapsed().as_millis(),
+                        error: Some(err),
+                    }
+                }
+            }
+        }
+    };
+    unsafe {
+        CloseHandle(handle);
+    }
+    result
+}
+
 /// `TerminateProcess`, then actually wait on the handle (`WaitForSingleObject`)
 /// rather than assume the call took effect immediately — `TerminateProcess`
 /// only *requests* termination; the target still needs time to unwind and
 /// release its open handles into the directory this sweep exists to free up.
 /// Returns whether the process was confirmed to exit within `timeout`.
 ///
+/// Fails closed on `OpenProcess` errors other than `ERROR_INVALID_PARAMETER`
+/// (87, nonexistent PID), `TerminateProcess` failures, and `WAIT_FAILED`.
+///
 /// `pub(crate)`: shared with `clio_core_daemon` (#D1)'s hard-kill fallback
 /// when the clean `stop` above doesn't confirm in time.
 #[cfg(windows)]
 pub(crate) fn windows_terminate_and_wait(pid: u32, timeout: Duration) -> bool {
-    let handle: HANDLE = unsafe { OpenProcess(PROCESS_TERMINATE | SYNCHRONIZE, 0, pid) };
-    if handle.is_null() {
-        // Cannot open it at all -- most likely already gone.
-        return true;
-    }
-    unsafe {
-        TerminateProcess(handle, 1);
-    }
-    let millis = u32::try_from(timeout.as_millis()).unwrap_or(u32::MAX);
-    let result = unsafe { WaitForSingleObject(handle, millis) };
-    unsafe {
-        CloseHandle(handle);
-    }
-    result == WAIT_OBJECT_0
+    windows_terminate_and_wait_detailed(pid, timeout).exited
 }
 
 #[cfg(test)]
@@ -562,5 +677,45 @@ mod tests {
         assert!(protected.contains(&100));
         assert!(!protected.contains(&10));
         assert!(!protected.contains(&999));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn open_process_errors_fail_closed_except_invalid_parameter() {
+        const ERROR_ACCESS_DENIED: u32 = 5;
+        const ERROR_INVALID_PARAMETER: u32 = 87;
+
+        assert!(open_process_error_means_already_gone(
+            ERROR_INVALID_PARAMETER
+        ));
+        assert!(!open_process_error_means_already_gone(ERROR_ACCESS_DENIED));
+        assert!(!open_process_error_means_already_gone(0));
+        assert_eq!(bounded_wait_millis(Duration::MAX), u32::MAX - 1);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_terminate_and_wait_confirms_real_exit_and_nonexistent_pid() {
+        let mut child = Command::new("ping.exe")
+            .args(["127.0.0.1", "-n", "30"])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .creation_flags(CREATE_NO_WINDOW)
+            .spawn()
+            .expect("spawn ping sleeper");
+        let pid = child.id();
+
+        let outcome = windows_terminate_and_wait_detailed(pid, Duration::from_secs(5));
+        assert!(outcome.exited, "expected confirmed exit, got {outcome:?}");
+        assert_eq!(outcome.state, "terminated");
+        assert_eq!(outcome.error, None);
+        let _ = child.wait();
+
+        let after_exit = windows_terminate_and_wait_detailed(pid, Duration::from_secs(1));
+        assert!(
+            after_exit.exited && after_exit.state == "already_exited",
+            "expected already_exited after handle reaped, got {after_exit:?}"
+        );
     }
 }
