@@ -545,7 +545,10 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
     }
     return new ElevenLabsVoiceEngine({
       fetchToken: fetchElevenLabsToken,
-      startAudio: async (onChunk: (chunk: VoiceCaptureChunk) => void) => {
+      startAudio: async (
+        onChunk: (chunk: VoiceCaptureChunk) => void,
+        startOptions?: { signal?: AbortSignal },
+      ) => {
         if (desktop) {
           const captureId = `cap-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
           const started = await voiceCaptureStart({
@@ -566,6 +569,7 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
           deviceId: current.deviceId,
           mode: 'pcm',
           onChunk,
+          signal: startOptions?.signal,
         });
       },
     });

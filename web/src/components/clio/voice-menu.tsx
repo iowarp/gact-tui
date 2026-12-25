@@ -142,7 +142,9 @@ export function VoiceMenu({
 
   return (
     <Popover onOpenChange={handleOpenChange} open={open}>
-      <PopoverAnchor asChild>{children}</PopoverAnchor>
+      <PopoverAnchor asChild>
+        <span className="inline-flex">{children}</span>
+      </PopoverAnchor>
       <PopoverContent
         align="end"
         className="w-[min(320px,calc(100vw-2rem))] p-3.5 text-ui"

@@ -5,7 +5,12 @@ import type { AddressInfo } from 'node:net';
 import type { Socket } from 'node:net';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { VoiceCaptureChunk, VoiceProblem } from '@/tauri/voice';
-import { ElevenLabsVoiceEngine, type AudioSourceHandle } from './elevenlabs';
+import { startBrowserAudioCapture, WORKLET_SOURCE } from './browser-capture';
+import {
+  ELEVENLABS_MAX_RECONNECT_ATTEMPTS,
+  ElevenLabsVoiceEngine,
+  type AudioSourceHandle,
+} from './elevenlabs';
 import { VoiceDictationController, type DictationTarget } from './session';
 import type { VoiceEngine, VoiceEngineStartOptions } from './types';
 
@@ -626,6 +631,162 @@ describe('ElevenLabsVoiceEngine contract (local WebSocket)', () => {
     expect(await finishPromise).toBe('head and tail');
   });
 
+  it('defers no-data finish decision while worklet is draining when token arrives mid-drain before first full frame', async () => {
+    server = new LocalWsServer();
+    const wsUrl = await server.start();
+
+    let emitChunk!: (chunk: VoiceCaptureChunk) => void;
+    let resolveToken!: (value: { ok: true; token: string }) => void;
+    let finishDrain!: () => void;
+    const stopOptions: Array<{ flush?: boolean } | undefined> = [];
+
+    const engine = new ElevenLabsVoiceEngine({
+      wsUrl,
+      fetchToken: () =>
+        new Promise((resolve) => {
+          resolveToken = resolve;
+        }),
+      startAudio: async (onChunk) => {
+        emitChunk = onChunk;
+        return {
+          ok: true,
+          handle: {
+            usingDefaultFallback: false,
+            stop: (options) => {
+              stopOptions.push(options);
+              return new Promise<void>((resolve) => {
+                finishDrain = () => {
+                  // Only emit the trailing partial chunk AFTER token has arrived.
+                  emitChunk({ kind: 'audio', pcm16_base64: 'PARTIAL_TAIL_ONLY', level: 0.45 });
+                  resolve();
+                };
+              });
+            },
+          },
+        };
+      },
+      finishTimeoutMs: 3000,
+    });
+
+    const startPromise = engine.start({ terms: [], strength: 'off' });
+    // Audio handle resolves immediately, before any full frame is emitted and before token resolves.
+    await Promise.resolve();
+    await Promise.resolve();
+
+    // User presses Finish before the first full frame arrives; worklet begins draining.
+    const finishPromise = engine.finish();
+    await waitFor(() => stopOptions.length === 1);
+    expect(stopOptions[0]).toEqual({ flush: true });
+
+    // Token arrives WHILE stop({ flush: true }) is still draining and uncommittedAudio is still empty.
+    resolveToken({ ok: true, token: 'tok_mid_drain' });
+    await startPromise;
+    // Socket must not open prematurely before drain completes.
+    expect(server.connections.length).toBe(0);
+
+    // Worklet flushes its trailing partial frame and finishes draining.
+    finishDrain();
+
+    await waitFor(() => server!.connections.length === 1);
+    const conn = server.connections[0]!;
+    conn.sendJson({ message_type: 'session_started' });
+    await waitFor(() =>
+      conn.received.some((msg) => (msg as { commit?: boolean }).commit === true),
+    );
+
+    const sentAudio = conn.received
+      .map((msg) => (msg as { audio_base_64?: string }).audio_base_64)
+      .filter((chunk): chunk is string => Boolean(chunk));
+    expect(sentAudio).toEqual(['PARTIAL_TAIL_ONLY']);
+
+    conn.sendJson({ message_type: 'committed_transcript', text: 'short word' });
+    expect(await finishPromise).toBe('short word');
+  });
+
+  it('hands an audio handle resolving during normal Finish over to flush/drain while still aborting on timeout or discard', async () => {
+    server = new LocalWsServer();
+    const wsUrl = await server.start();
+
+    let emitChunk!: (chunk: VoiceCaptureChunk) => void;
+    let resolveAudio!: (value: { ok: true; handle: AudioSourceHandle }) => void;
+    const stopOptions: Array<{ flush?: boolean } | undefined> = [];
+
+    const engine = new ElevenLabsVoiceEngine({
+      wsUrl,
+      fetchToken: async () => ({ ok: true, token: 'tok_handle_during_finish' }),
+      startAudio: (onChunk) => {
+        emitChunk = onChunk;
+        return new Promise((resolve) => {
+          resolveAudio = resolve;
+        });
+      },
+      finishTimeoutMs: 3000,
+    });
+
+    const startPromise = engine.start({ terms: [], strength: 'off' });
+
+    // Finish is pressed while startAudio() is still resolving (not timed out, not discarded).
+    const finishPromise = engine.finish();
+
+    // Handle resolves during normal Finish -> must be handed to finish() for flush:true, not stop({flush:false}).
+    resolveAudio({
+      ok: true,
+      handle: {
+        usingDefaultFallback: false,
+        stop: async (options) => {
+          stopOptions.push(options);
+          if (options?.flush) {
+            emitChunk({ kind: 'audio', pcm16_base64: 'DRAINED_ON_FINISH', level: 0.35 });
+          }
+        },
+      },
+    });
+
+    await startPromise;
+    await waitFor(() => server!.connections.length === 1);
+    const conn = server.connections[0]!;
+    conn.sendJson({ message_type: 'session_started' });
+    await waitFor(() =>
+      conn.received.some((msg) => (msg as { commit?: boolean }).commit === true),
+    );
+
+    expect(stopOptions).toEqual([{ flush: true }]);
+    const sentAudio = conn.received
+      .map((msg) => (msg as { audio_base_64?: string }).audio_base_64)
+      .filter((chunk): chunk is string => Boolean(chunk));
+    expect(sentAudio).toEqual(['DRAINED_ON_FINISH']);
+
+    conn.sendJson({ message_type: 'committed_transcript', text: 'caught tail' });
+    expect(await finishPromise).toBe('caught tail');
+
+    // Timeout case: if startAudio() hangs past finishTimeoutMs, finish rejects and any late handle gets flush:false.
+    let resolveLateAudio!: (value: { ok: true; handle: AudioSourceHandle }) => void;
+    const lateStopOptions: Array<{ flush?: boolean } | undefined> = [];
+    const timeoutEngine = new ElevenLabsVoiceEngine({
+      wsUrl,
+      fetchToken: async () => ({ ok: true, token: 'tok_timeout_handle' }),
+      startAudio: () =>
+        new Promise((resolve) => {
+          resolveLateAudio = resolve;
+        }),
+      finishTimeoutMs: 40,
+    });
+
+    const timeoutStart = timeoutEngine.start({ terms: [], strength: 'off' });
+    await expect(timeoutEngine.finish()).rejects.toMatchObject({ code: 'capture_failed' });
+    resolveLateAudio({
+      ok: true,
+      handle: {
+        usingDefaultFallback: false,
+        stop: async (options) => {
+          lateStopOptions.push(options);
+        },
+      },
+    });
+    await timeoutStart;
+    expect(lateStopOptions).toEqual([{ flush: false }]);
+  });
+
   it('does not block discard() on a pending audio permission prompt and stops any late handle', async () => {
     server = new LocalWsServer();
     const wsUrl = await server.start();
@@ -1171,3 +1332,371 @@ describe('VoiceDictationController ownership and recovery invariants', () => {
     expect(controller.getSnapshot().ownerKey).toBe('sess-c');
   });
 });
+
+describe('Browser audio lifecycle and bounded reconnect contracts', () => {
+  let server: LocalWsServer | null = null;
+
+  afterEach(async () => {
+    if (server) {
+      await server.stop();
+      server = null;
+    }
+  });
+
+  it('finish() flushes tail audio in order before commit; discard() drops without flushing', async () => {
+    server = new LocalWsServer();
+    const wsUrl = await server.start();
+
+    let emitChunk!: (chunk: VoiceCaptureChunk) => void;
+    const stopCalls: Array<boolean | undefined> = [];
+    const engine = new ElevenLabsVoiceEngine({
+      wsUrl,
+      fetchToken: async () => ({ ok: true, token: 'tok-flush' }),
+      startAudio: async (onChunk) => {
+        emitChunk = onChunk;
+        const handle: AudioSourceHandle = {
+          usingDefaultFallback: false,
+          stop: async (opts) => {
+            stopCalls.push(opts?.flush);
+            if (opts?.flush) {
+              emitChunk({ kind: 'audio', pcm16_base64: 'TAIL_PARTIAL', level: 0.3 });
+            }
+          },
+        };
+        return { ok: true, handle };
+      },
+      reconnectDelayMs: 10,
+      finishTimeoutMs: 1500,
+    });
+
+    await engine.start({ terms: [], strength: 'off' });
+    await waitFor(() => server!.connections.length === 1);
+    const conn = server.connections[0]!;
+    conn.sendJson({ message_type: 'session_started' });
+
+    emitChunk({ kind: 'audio', pcm16_base64: 'FULL_1', level: 0.5 });
+    await waitFor(() =>
+      conn.received.some((m) => (m as { audio_base_64?: string }).audio_base_64 === 'FULL_1'),
+    );
+
+    const finishPromise = engine.finish();
+    await waitFor(() => conn.received.some((m) => (m as { commit?: boolean }).commit === true));
+
+    const payloads = conn.received as Array<{ audio_base_64?: string; commit?: boolean }>;
+    const fullIdx = payloads.findIndex((m) => m.audio_base_64 === 'FULL_1');
+    const tailIdx = payloads.findIndex((m) => m.audio_base_64 === 'TAIL_PARTIAL');
+    const commitIdx = payloads.findIndex((m) => m.commit === true);
+    expect(stopCalls).toEqual([true]);
+    expect(fullIdx).toBeGreaterThanOrEqual(0);
+    expect(tailIdx).toBeGreaterThan(fullIdx);
+    expect(commitIdx).toBeGreaterThan(tailIdx);
+
+    conn.sendJson({ message_type: 'committed_transcript', text: 'complete tail' });
+    expect(await finishPromise).toBe('complete tail');
+
+    // Now verify discard passes flush=false and never sends buffered audio.
+    stopCalls.length = 0;
+    await engine.start({ terms: [], strength: 'off' });
+    await waitFor(() => server!.connections.length === 2);
+    const conn2 = server.connections[1]!;
+    conn2.sendJson({ message_type: 'session_started' });
+    await engine.discard();
+    expect(stopCalls).toEqual([false]);
+    expect(
+      conn2.received.some((m) => (m as { audio_base_64?: string }).audio_base_64 === 'TAIL_PARTIAL'),
+    ).toBe(false);
+  });
+
+  it('cleans up capture and surfaces elevenlabs_unreachable when WebSocket constructor throws on initial connect or reconnect', async () => {
+    const initialStop = vi.fn(async () => {});
+    const initialEngine = new ElevenLabsVoiceEngine({
+      wsUrl: 'ws://127.0.0.1:1/realtime',
+      fetchToken: async () => ({ ok: true, token: 'tok-ctor-fail' }),
+      startAudio: async () => ({
+        ok: true,
+        handle: { usingDefaultFallback: false, stop: initialStop },
+      }),
+      createWebSocket: () => {
+        throw new Error('SecurityError: blocked');
+      },
+    });
+
+    await expect(initialEngine.start({ terms: [], strength: 'off' })).rejects.toMatchObject({
+      code: 'elevenlabs_unreachable',
+    });
+    expect(initialStop).toHaveBeenCalledWith({ flush: false });
+
+    // Reconnect constructor throw: preserves transcript, stops audio, emits problem.
+    server = new LocalWsServer();
+    const wsUrl = await server.start();
+    let wsCreateCount = 0;
+    const reconnectStop = vi.fn(async () => {});
+    const problems: VoiceProblem[] = [];
+    const texts: Array<{ text: string; settled: boolean }> = [];
+
+    const reconnectEngine = new ElevenLabsVoiceEngine({
+      wsUrl,
+      fetchToken: async () => ({ ok: true, token: `tok-${wsCreateCount}` }),
+      startAudio: async () => ({
+        ok: true,
+        handle: { usingDefaultFallback: false, stop: reconnectStop },
+      }),
+      createWebSocket: (url) => {
+        wsCreateCount += 1;
+        if (wsCreateCount >= 2) {
+          throw new Error('SecurityError: blocked on reconnect');
+        }
+        return new WebSocket(url) as unknown as import('./elevenlabs').WebSocketLike;
+      },
+      reconnectDelayMs: 10,
+    });
+    reconnectEngine.onProblem((p) => problems.push(p));
+    reconnectEngine.onText((text, settled) => texts.push({ text, settled }));
+
+    await reconnectEngine.start({ terms: [], strength: 'off' });
+    await waitFor(() => server!.connections.length === 1);
+    const conn1 = server.connections[0]!;
+    conn1.sendJson({ message_type: 'session_started' });
+    conn1.sendJson({ message_type: 'partial_transcript', text: 'kept before drop' });
+    await waitFor(() => texts.some((t) => t.text === 'kept before drop'));
+
+    conn1.close(1006);
+    await waitFor(() => problems.length === 1, 2000);
+    expect(problems[0]?.code).toBe('elevenlabs_unreachable');
+    expect(reconnectStop).toHaveBeenCalledWith({ flush: false });
+    expect(texts[texts.length - 1]).toEqual({ text: 'kept before drop', settled: true });
+  });
+
+  it('bounds repeated post-handshake no-progress reconnects and resets only on meaningful recovery', async () => {
+    server = new LocalWsServer();
+    const wsUrl = await server.start();
+
+    let tokenCalls = 0;
+    const stopAudio = vi.fn(async () => {});
+    const problems: VoiceProblem[] = [];
+    const settledTexts: string[] = [];
+
+    // Every connection sends session_started, then replays an identical/empty partial and rate_limited.
+    server.onConnection = (conn) => {
+      conn.sendJson({ message_type: 'session_started' });
+      if (server!.connections.length === 1) {
+        conn.sendJson({ message_type: 'partial_transcript', text: 'preserved partial' });
+      } else {
+        // Replaying the same or shorter partial must NOT reset reconnectAttempts.
+        conn.sendJson({ message_type: 'partial_transcript', text: 'preserved' });
+        conn.sendJson({ message_type: 'partial_transcript', text: 'preserved partial' });
+      }
+      setTimeout(() => {
+        conn.sendJson({ message_type: 'rate_limited', error: 'too many requests' });
+      }, 10);
+    };
+
+    const engine = new ElevenLabsVoiceEngine({
+      wsUrl,
+      fetchToken: async () => {
+        tokenCalls += 1;
+        return { ok: true, token: `tok-${tokenCalls}` };
+      },
+      startAudio: async () => ({
+        ok: true,
+        handle: { usingDefaultFallback: false, stop: stopAudio },
+      }),
+      reconnectDelayMs: 10,
+    });
+    engine.onProblem((p) => problems.push(p));
+    engine.onText((text, settled) => {
+      if (settled) settledTexts.push(text);
+    });
+
+    await engine.start({ terms: [], strength: 'off' });
+    await waitFor(() => problems.length === 1, 3000);
+
+    // 1 initial token + ELEVENLABS_MAX_RECONNECT_ATTEMPTS retries, then stops.
+    expect(tokenCalls).toBe(1 + ELEVENLABS_MAX_RECONNECT_ATTEMPTS);
+    expect(problems[0]?.code).toBe('elevenlabs_unreachable');
+    expect(stopAudio).toHaveBeenCalledWith({ flush: false });
+    expect(settledTexts[settledTexts.length - 1]).toBe('preserved partial');
+  });
+
+  it('browser capture cleans up tracks/context on AudioContext or createMediaStreamSource or stalled resume failure', async () => {
+    const origWindow = globalThis.window;
+    const origNavigator = globalThis.navigator;
+
+    const makeTrack = () => ({ stop: vi.fn() });
+    const restoreGlobals = () => {
+      Object.defineProperty(globalThis, 'window', { value: origWindow, configurable: true });
+      Object.defineProperty(globalThis, 'navigator', { value: origNavigator, configurable: true });
+    };
+
+    try {
+      // Case A: new AudioContext() throws synchronously -> media track still stopped.
+      const trackA = makeTrack();
+      Object.defineProperty(globalThis, 'navigator', {
+        value: {
+          mediaDevices: {
+            getUserMedia: async () => ({ getTracks: () => [trackA] }),
+          },
+        },
+        configurable: true,
+      });
+      Object.defineProperty(globalThis, 'window', {
+        value: {
+          isSecureContext: true,
+          location: { hostname: '127.0.0.1' },
+          AudioContext: class {
+            constructor() {
+              throw new Error('AudioContext failed');
+            }
+          },
+        },
+        configurable: true,
+      });
+
+      const resA = await startBrowserAudioCapture({
+        deviceId: null,
+        mode: 'pcm',
+        onChunk: () => {},
+      });
+      expect(resA).toEqual({ ok: false, problem: { code: 'capture_failed' } });
+      expect(trackA.stop).toHaveBeenCalledOnce();
+
+      // Case B: createMediaStreamSource throws -> track stopped AND ctx.close called.
+      const trackB = makeTrack();
+      const closeB = vi.fn(async () => {});
+      Object.defineProperty(globalThis, 'navigator', {
+        value: {
+          mediaDevices: {
+            getUserMedia: async () => ({ getTracks: () => [trackB] }),
+          },
+        },
+        configurable: true,
+      });
+      Object.defineProperty(globalThis, 'window', {
+        value: {
+          isSecureContext: true,
+          location: { hostname: '127.0.0.1' },
+          AudioContext: class {
+            state = 'running';
+            close = closeB;
+            createMediaStreamSource() {
+              throw new Error('bad stream');
+            }
+          },
+        },
+        configurable: true,
+      });
+
+      const resB = await startBrowserAudioCapture({
+        deviceId: null,
+        mode: 'pcm',
+        onChunk: () => {},
+      });
+      expect(resB).toEqual({ ok: false, problem: { code: 'capture_failed' } });
+      expect(trackB.stop).toHaveBeenCalledOnce();
+      expect(closeB).toHaveBeenCalledOnce();
+
+      // Case C: stalled ctx.resume() hits bounded setupTimeoutMs -> releases track & ctx.
+      const trackC = makeTrack();
+      const closeC = vi.fn(async () => {});
+      Object.defineProperty(globalThis, 'navigator', {
+        value: {
+          mediaDevices: {
+            getUserMedia: async () => ({ getTracks: () => [trackC] }),
+          },
+        },
+        configurable: true,
+      });
+      Object.defineProperty(globalThis, 'window', {
+        value: {
+          isSecureContext: true,
+          location: { hostname: '127.0.0.1' },
+          AudioContext: class {
+            state = 'suspended';
+            close = closeC;
+            resume() {
+              return new Promise(() => {});
+            }
+          },
+        },
+        configurable: true,
+      });
+
+      const resC = await startBrowserAudioCapture({
+        deviceId: null,
+        mode: 'pcm',
+        onChunk: () => {},
+        setupTimeoutMs: 30,
+      });
+      expect(resC).toEqual({ ok: false, problem: { code: 'capture_failed' } });
+      expect(trackC.stop).toHaveBeenCalledOnce();
+      expect(closeC).toHaveBeenCalledOnce();
+    } finally {
+      restoreGlobals();
+    }
+  });
+
+  it('WORKLET_SOURCE drains a partial tail (< 1600 samples) before flushed on flush, and drops it on abort', () => {
+    // Evaluate WORKLET_SOURCE against a minimal AudioWorkletGlobalScope harness.
+    let RegisteredCtor: (new (opts: unknown) => {
+      port: {
+        onmessage: ((ev: { data: unknown }) => void) | null;
+        postMessage: (msg: unknown) => void;
+      };
+      process: (inputs: Float32Array[][]) => boolean;
+    }) | null = null;
+
+    const posted: Array<{ kind: string; pcm16?: ArrayBuffer }> = [];
+    class MockAudioWorkletProcessor {
+      port = {
+        onmessage: null as ((ev: { data: unknown }) => void) | null,
+        postMessage: (msg: unknown) => {
+          posted.push(msg as { kind: string; pcm16?: ArrayBuffer });
+        },
+      };
+    }
+
+    const factory = new Function(
+      'AudioWorkletProcessor',
+      'registerProcessor',
+      'sampleRate',
+      WORKLET_SOURCE,
+    );
+    factory(
+      MockAudioWorkletProcessor,
+      (_name: string, ctor: typeof RegisteredCtor) => {
+        RegisteredCtor = ctor;
+      },
+      16000,
+    );
+    expect(RegisteredCtor).not.toBeNull();
+
+    // Feed 1600 + 300 samples -> 1 full chunk during process(), then 300-sample tail on flush.
+    const proc = new RegisteredCtor!({
+      processorOptions: { targetRate: 16000, mode: 'pcm', chunkSize: 1600 },
+    });
+    const block1900 = new Float32Array(1900).fill(0.25);
+    expect(proc.process([[block1900]])).toBe(true);
+    expect(posted.length).toBe(1);
+    expect(posted[0]?.kind).toBe('audio');
+    expect(new Int16Array(posted[0]!.pcm16!).length).toBe(1600);
+
+    proc.port.onmessage?.({ data: { kind: 'flush' } });
+    expect(posted.length).toBe(3);
+    expect(posted[1]?.kind).toBe('audio');
+    expect(new Int16Array(posted[1]!.pcm16!).length).toBe(300);
+    expect(posted[2]?.kind).toBe('flushed');
+    expect(proc.process([[new Float32Array(128)]])).toBe(false);
+
+    // Abort must drop buffered partial samples without posting audio.
+    posted.length = 0;
+    const proc2 = new RegisteredCtor!({
+      processorOptions: { targetRate: 16000, mode: 'pcm', chunkSize: 1600 },
+    });
+    proc2.process([[new Float32Array(400).fill(0.25)]]);
+    expect(posted.length).toBe(0);
+    proc2.port.onmessage?.({ data: { kind: 'abort' } });
+    expect(posted.length).toBe(0);
+    expect(proc2.process([[new Float32Array(128)]])).toBe(false);
+  });
+});
+

@@ -2,12 +2,17 @@ import type { VoiceCaptureChunk, VoiceInputDevice, VoiceProblem } from '@/tauri/
 
 const TARGET_SAMPLE_RATE = 16_000;
 const CHUNK_SAMPLES = 1600; // 100 ms at 16 kHz
+const DEFAULT_FLUSH_TIMEOUT_MS = 250;
+const DEFAULT_SETUP_TIMEOUT_MS = 5_000;
 
 /**
  * Inline AudioWorklet processor that mixes input channels to mono, linearly
  * resamples to 16 kHz, computes RMS level, and posts 100 ms Int16Array buffers.
+ * Supports `{ kind: 'flush' }` (drains any trailing partial chunk < 1600 samples
+ * and replies `{ kind: 'flushed' }` in FIFO order) and `{ kind: 'abort' }`
+ * (drops buffered audio immediately on Discard).
  */
-const WORKLET_SOURCE = `
+export const WORKLET_SOURCE = `
 class ClioPcm16Processor extends AudioWorkletProcessor {
   constructor(options) {
     super();
@@ -20,9 +25,37 @@ class ClioPcm16Processor extends AudioWorkletProcessor {
     this.outIndex = 0;
     this.sumSq = 0;
     this.sumCount = 0;
+    this.closed = false;
+
+    this.port.onmessage = (event) => {
+      const msg = event && event.data;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.kind === 'abort') {
+        this.closed = true;
+        this.outIndex = 0;
+        this.sumSq = 0;
+        this.sumCount = 0;
+        return;
+      }
+      if (msg.kind === 'flush') {
+        if (this.closed) return;
+        this.closed = true;
+        if (this.mode === 'pcm' && this.outIndex > 0) {
+          const rms = this.sumCount > 0 ? Math.sqrt(this.sumSq / this.sumCount) : 0;
+          const level = Math.min(1, rms * 3.5);
+          const partial = this.out.slice(0, this.outIndex);
+          this.port.postMessage({ kind: 'audio', pcm16: partial.buffer, level }, [partial.buffer]);
+        }
+        this.outIndex = 0;
+        this.sumSq = 0;
+        this.sumCount = 0;
+        this.port.postMessage({ kind: 'flushed' });
+      }
+    };
   }
 
   process(inputs) {
+    if (this.closed) return false;
     const input = inputs[0];
     if (!input || input.length === 0 || !input[0]) return true;
     const channels = input.length;
@@ -120,19 +153,86 @@ export function mapBrowserCaptureError(error: unknown): VoiceProblem {
 
 export interface BrowserCaptureHandle {
   usingDefaultFallback: boolean;
-  stop: () => Promise<void>;
+  stop: (options?: { flush?: boolean }) => Promise<void>;
+}
+
+function raceWithAbortAndTimeout<T>(
+  promise: Promise<T>,
+  timeoutMs: number,
+  signal?: AbortSignal,
+): Promise<T> {
+  if (signal?.aborted) {
+    return Promise.reject(new Error('capture_aborted'));
+  }
+  return new Promise<T>((resolve, reject) => {
+    let settled = false;
+    const cleanup = () => {
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      signal?.removeEventListener('abort', onAbort);
+    };
+    const onAbort = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error('capture_aborted'));
+    };
+    let timer: ReturnType<typeof setTimeout> | null = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error('capture_setup_timeout'));
+    }, timeoutMs);
+
+    signal?.addEventListener('abort', onAbort, { once: true });
+
+    promise.then(
+      (value) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve(value);
+      },
+      (error) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        reject(error);
+      },
+    );
+  });
+}
+
+function stopStreamTracks(stream: MediaStream | null): void {
+  if (!stream) return;
+  for (const track of stream.getTracks()) {
+    try {
+      track.stop();
+    } catch {
+      // Ignore individual track stop failures.
+    }
+  }
 }
 
 /**
- * Starts browser microphone capture via getUserMedia + AudioWorklet (with
- * ScriptProcessor fallback only if AudioWorklet is unavailable).
+ * Starts browser microphone capture via getUserMedia + AudioWorklet.
  * Never stores, logs, or uploads audio anywhere outside the provided callback.
+ * Every startup failure, stall, or abort cleans up all acquired tracks, graph
+ * nodes, AudioContext, and blob URLs.
  */
 export async function startBrowserAudioCapture(options: {
   deviceId: string | null;
   mode: 'pcm' | 'level_only';
   onChunk: (chunk: VoiceCaptureChunk) => void;
+  signal?: AbortSignal;
+  flushTimeoutMs?: number;
+  setupTimeoutMs?: number;
 }): Promise<{ ok: true; handle: BrowserCaptureHandle } | { ok: false; problem: VoiceProblem }> {
+  if (options.signal?.aborted) {
+    return { ok: false, problem: { code: 'capture_failed' } };
+  }
   if (!isBrowserSecureContext()) {
     return { ok: false, problem: { code: 'insecure_context' } };
   }
@@ -140,7 +240,10 @@ export async function startBrowserAudioCapture(options: {
     return { ok: false, problem: { code: 'no_microphone' } };
   }
 
-  let stream: MediaStream;
+  const flushTimeoutMs = options.flushTimeoutMs ?? DEFAULT_FLUSH_TIMEOUT_MS;
+  const setupTimeoutMs = options.setupTimeoutMs ?? DEFAULT_SETUP_TIMEOUT_MS;
+
+  let stream: MediaStream | null = null;
   let usingDefaultFallback = false;
 
   const baseAudio: MediaTrackConstraints = {
@@ -172,84 +275,198 @@ export async function startBrowserAudioCapture(options: {
     return { ok: false, problem: mapBrowserCaptureError(error) };
   }
 
+  if (options.signal?.aborted) {
+    stopStreamTracks(stream);
+    return { ok: false, problem: { code: 'capture_failed' } };
+  }
+
   const AudioCtx =
     window.AudioContext ||
     (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AudioCtx) {
-    for (const track of stream.getTracks()) track.stop();
+    stopStreamTracks(stream);
     return { ok: false, problem: { code: 'capture_failed' } };
   }
 
-  const ctx = new AudioCtx();
-  if (ctx.state === 'suspended') {
-    await ctx.resume().catch(() => undefined);
-  }
-  const source = ctx.createMediaStreamSource(stream);
-  let stopped = false;
+  let ctx: AudioContext | null = null;
+  let source: MediaStreamAudioSourceNode | null = null;
   let workletNode: AudioWorkletNode | null = null;
   let blobUrl: string | null = null;
+  let phase: 'running' | 'flushing' | 'stopped' = 'running';
+  let flushResolve: (() => void) | null = null;
+  let flushTimer: ReturnType<typeof setTimeout> | null = null;
 
-  try {
-    if (ctx.audioWorklet) {
-      blobUrl = URL.createObjectURL(new Blob([WORKLET_SOURCE], { type: 'application/javascript' }));
-      await ctx.audioWorklet.addModule(blobUrl);
-      if (stopped) {
-        URL.revokeObjectURL(blobUrl);
-        return {
-          ok: true,
-          handle: { usingDefaultFallback, stop: async () => undefined },
-        };
+  const finishFlushWait = () => {
+    if (flushTimer) {
+      clearTimeout(flushTimer);
+      flushTimer = null;
+    }
+    const resolve = flushResolve;
+    flushResolve = null;
+    resolve?.();
+  };
+
+  const cleanupResources = async () => {
+    phase = 'stopped';
+    finishFlushWait();
+    if (workletNode) {
+      try {
+        workletNode.port.onmessage = null;
+        workletNode.port.postMessage?.({ kind: 'abort' });
+      } catch {
+        // Ignore port messaging errors during teardown.
       }
-      workletNode = new AudioWorkletNode(ctx, 'clio-pcm16-processor', {
-        processorOptions: {
-          targetRate: TARGET_SAMPLE_RATE,
-          mode: options.mode,
-          chunkSize: CHUNK_SAMPLES,
-        },
-      });
-      workletNode.port.onmessage = (event: MessageEvent) => {
-        if (stopped) return;
-        const msg = event.data as
-          | { kind: 'audio'; pcm16: ArrayBuffer; level: number }
-          | { kind: 'level'; level: number };
-        if (msg.kind === 'audio') {
-          options.onChunk({
-            kind: 'audio',
-            pcm16_base64: encodeInt16Base64(msg.pcm16),
-            level: msg.level,
-          });
-        } else if (msg.kind === 'level') {
-          options.onChunk({ kind: 'level', level: msg.level });
-        }
-      };
-      source.connect(workletNode);
-      workletNode.connect(ctx.destination);
-    } else {
-      throw new Error('AudioWorklet unavailable');
+      try {
+        workletNode.port.close();
+      } catch {
+        // Ignore port close errors.
+      }
+      try {
+        workletNode.disconnect();
+      } catch {
+        // Ignore node disconnect errors.
+      }
+      workletNode = null;
     }
-  } catch {
-    for (const track of stream.getTracks()) track.stop();
-    await ctx.close().catch(() => undefined);
-    if (blobUrl) URL.revokeObjectURL(blobUrl);
-    return { ok: false, problem: { code: 'capture_failed' } };
-  }
-
-  const stop = async () => {
-    if (stopped) return;
-    stopped = true;
-    try {
-      workletNode?.port.close();
-      workletNode?.disconnect();
-      source.disconnect();
-    } catch {
-      // Ignore cleanup errors on already-closed graph.
+    if (source) {
+      try {
+        source.disconnect();
+      } catch {
+        // Ignore source disconnect errors.
+      }
+      source = null;
     }
-    for (const track of stream.getTracks()) track.stop();
-    await ctx.close().catch(() => undefined);
+    stopStreamTracks(stream);
+    stream = null;
+    if (ctx) {
+      const toClose = ctx;
+      ctx = null;
+      await toClose.close().catch(() => undefined);
+    }
     if (blobUrl) {
       URL.revokeObjectURL(blobUrl);
       blobUrl = null;
     }
+  };
+
+  try {
+    ctx = new AudioCtx();
+    if (ctx.state === 'suspended') {
+      await raceWithAbortAndTimeout(ctx.resume(), setupTimeoutMs, options.signal);
+      if (ctx.state === 'suspended') {
+        throw new Error('audio_context_suspended');
+      }
+    }
+    if (options.signal?.aborted) {
+      throw new Error('capture_aborted');
+    }
+    source = ctx.createMediaStreamSource(stream);
+    if (!ctx.audioWorklet) {
+      throw new Error('AudioWorklet unavailable');
+    }
+
+    blobUrl = URL.createObjectURL(new Blob([WORKLET_SOURCE], { type: 'application/javascript' }));
+    await raceWithAbortAndTimeout(
+      ctx.audioWorklet.addModule(blobUrl),
+      setupTimeoutMs,
+      options.signal,
+    );
+    if (options.signal?.aborted) {
+      throw new Error('capture_aborted');
+    }
+
+    workletNode = new AudioWorkletNode(ctx, 'clio-pcm16-processor', {
+      processorOptions: {
+        targetRate: TARGET_SAMPLE_RATE,
+        mode: options.mode,
+        chunkSize: CHUNK_SAMPLES,
+      },
+    });
+    workletNode.port.onmessage = (event: MessageEvent) => {
+      if (phase === 'stopped') return;
+      const msg = event.data as
+        | { kind: 'audio'; pcm16: ArrayBuffer; level: number }
+        | { kind: 'level'; level: number }
+        | { kind: 'flushed' }
+        | null;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.kind === 'flushed') {
+        finishFlushWait();
+        return;
+      }
+      if (msg.kind === 'audio') {
+        options.onChunk({
+          kind: 'audio',
+          pcm16_base64: encodeInt16Base64(msg.pcm16),
+          level: msg.level,
+        });
+      } else if (msg.kind === 'level') {
+        options.onChunk({ kind: 'level', level: msg.level });
+      }
+    };
+    source.connect(workletNode);
+    workletNode.connect(ctx.destination);
+  } catch {
+    await cleanupResources();
+    return { ok: false, problem: { code: 'capture_failed' } };
+  }
+
+  let cleanupPromise: Promise<void> | null = null;
+
+  const stop = async (stopOptions?: { flush?: boolean }) => {
+    const shouldFlush = stopOptions?.flush === true;
+    if (!shouldFlush) {
+      // Discard/abort must immediately stop delivering any queued or buffered audio.
+      if (phase === 'flushing') {
+        phase = 'stopped';
+        finishFlushWait();
+      }
+      if (!cleanupPromise) {
+        cleanupPromise = cleanupResources();
+      }
+      await cleanupPromise;
+      return;
+    }
+
+    if (phase === 'stopped') {
+      if (cleanupPromise) await cleanupPromise;
+      return;
+    }
+
+    if (phase === 'running') {
+      phase = 'flushing';
+      // Disconnect source first so no further live mic samples enter the worklet while
+      // any queued full chunks and the trailing partial chunk flush out in FIFO order.
+      try {
+        source?.disconnect();
+      } catch {
+        // Ignore disconnect errors.
+      }
+      if (
+        options.mode === 'pcm' &&
+        workletNode &&
+        ctx &&
+        ctx.state === 'running' &&
+        typeof workletNode.port.postMessage === 'function'
+      ) {
+        await new Promise<void>((resolve) => {
+          flushResolve = resolve;
+          flushTimer = setTimeout(() => {
+            finishFlushWait();
+          }, flushTimeoutMs);
+          try {
+            workletNode?.port.postMessage({ kind: 'flush' });
+          } catch {
+            finishFlushWait();
+          }
+        });
+      }
+    }
+
+    if (!cleanupPromise) {
+      cleanupPromise = cleanupResources();
+    }
+    await cleanupPromise;
   };
 
   return { ok: true, handle: { usingDefaultFallback, stop } };

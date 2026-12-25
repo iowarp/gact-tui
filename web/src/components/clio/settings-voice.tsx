@@ -516,8 +516,14 @@ export function VoiceSettings() {
               note={
                 <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <span>
-                    {hasElevenLabsKey ? t`Key saved.` : t`No key saved.`}
-                    {' '}
+                    {elevenLabsStatusError
+                      ? null
+                      : (
+                        <>
+                          {hasElevenLabsKey ? t`Key saved.` : t`No key saved.`}
+                          {' '}
+                        </>
+                      )}
                     {hasCustomTerms && settings.strength !== 'off'
                       ? t`${basePrice} / hr (${vocabPrice} / hr with your vocabulary).`
                       : t`${basePrice} / hr.`}
@@ -606,7 +612,10 @@ export function VoiceSettings() {
                 }}
                 value={selectedDeviceValue}
               >
-                <SelectTrigger className="w-full min-w-[11rem] flex-1 sm:w-56" id="voice-device-select">
+                <SelectTrigger
+                  className="w-full min-w-[13rem] flex-1 sm:w-56 sm:flex-none"
+                  id="voice-device-select"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
