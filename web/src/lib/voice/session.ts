@@ -445,6 +445,7 @@ export class VoiceDictationController {
       elapsedSeconds: 0,
       bars: ZERO_BARS,
       unsettledRange: null,
+      settledAnnouncement: '',
       problem: null,
     });
   }
@@ -596,7 +597,9 @@ export class VoiceDictationController {
     );
     this.update({
       unsettledRange,
-      ...(settled ? { settledAnnouncement: corrected } : {}),
+      ...(settled && this.snapshot.phase === 'listening'
+        ? { settledAnnouncement: corrected }
+        : {}),
     });
   }
 

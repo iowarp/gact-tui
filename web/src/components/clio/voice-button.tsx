@@ -196,6 +196,7 @@ export function VoiceListeningControls({
 export function VoiceInlineNotice({
   problem,
   addedTerm,
+  retryDisabled = false,
   onRetry,
   onOpenVoiceSettings,
   onUndoTerm,
@@ -203,6 +204,7 @@ export function VoiceInlineNotice({
 }: {
   problem: VoiceProblem | null;
   addedTerm: { term: string } | null;
+  retryDisabled?: boolean;
   onRetry: () => void;
   onOpenVoiceSettings: () => void;
   onUndoTerm: () => void;
@@ -264,7 +266,8 @@ export function VoiceInlineNotice({
         problem.code === 'download_interrupted' ||
         problem.code === 'insufficient_space' ? (
         <button
-          className="shrink-0 rounded font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="shrink-0 rounded font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+          disabled={retryDisabled}
           onClick={onRetry}
           type="button"
         >

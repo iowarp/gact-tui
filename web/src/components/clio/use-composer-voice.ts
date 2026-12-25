@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -57,6 +58,7 @@ interface UndoTermOperation {
 
 export interface UseComposerVoiceOptions {
   disabled?: boolean;
+  ownerKey?: string;
   sessionId?: string;
   workspaceId: string;
   picks?: ComposerDraftPicks;
@@ -71,8 +73,29 @@ export interface UseComposerVoiceOptions {
   inputRef: RefObject<HTMLDivElement | null>;
 }
 
+/**
+ * Stable per-composer dictation owner key and live listening state. Callers
+ * that coordinate submit/pending-send readiness with voice can read this
+ * before calling `useComposerVoice` and pass `ownerKey` through.
+ */
+export function useComposerVoiceOwner(workspaceId: string, sessionId?: string) {
+  const composerId = useId();
+  const { settings: connection } = useConnectionSettings();
+  const ownerKey = `${composerId}::${connection.endpoint}::${workspaceId}::${sessionId ?? 'new'}`;
+  const snapshot = useSyncExternalStore(
+    voiceDictationController.subscribe,
+    voiceDictationController.getSnapshot,
+    voiceDictationController.getSnapshot,
+  );
+  const isListeningHere =
+    snapshot.ownerKey === ownerKey &&
+    (snapshot.phase === 'listening' || snapshot.phase === 'finishing');
+  return { ownerKey, isListeningHere };
+}
+
 export function useComposerVoice({
   disabled = false,
+  ownerKey: providedOwnerKey,
   sessionId,
   workspaceId,
   picks,
@@ -110,7 +133,9 @@ export function useComposerVoice({
   // Bind ownership to the actual draft scope (composer + endpoint + workspace + session)
   // so switching conversations or workspaces finishes only the departing owner and routes
   // any late-arriving text/references back to the original conversation draft.
-  const ownerKey = `${composerId}::${connection.endpoint}::${workspaceId}::${sessionId ?? 'new'}`;
+  const ownerKey =
+    providedOwnerKey ??
+    `${composerId}::${connection.endpoint}::${workspaceId}::${sessionId ?? 'new'}`;
 
   const snapshot = useSyncExternalStore(
     voiceDictationController.subscribe,
@@ -144,7 +169,8 @@ export function useComposerVoice({
   const [trackedOwnerKey, setTrackedOwnerKey] = useState(ownerKey);
 
   // Reset owner-scoped ephemeral UI state immediately on conversation/workspace change
-  // so pinned selections, Undo notices, setup popovers, and local errors never carry over or resurrect on A→B→A.
+  // so pinned selections, Undo notices, setup popovers, local errors, and live announcements
+  // never carry over or resurrect on A→B→A.
   if (trackedOwnerKey !== ownerKey) {
     setTrackedOwnerKey(ownerKey);
     setMenuOpen(false);
@@ -152,6 +178,11 @@ export function useComposerVoice({
     setSelectionState(null);
     setPinnedVocabSelection(null);
     setAddedTermNoticeState(null);
+    setLiveAnnouncement('');
+  }
+
+  if (disabled && menuOpen) {
+    setMenuOpen(false);
   }
 
   const localProblem =
@@ -162,6 +193,7 @@ export function useComposerVoice({
 
   const lastCaretRef = useRef<number | undefined>(undefined);
   const lastSelectionRef = useRef<EditorSelectionOffsets | null>(null);
+  const pressedAtRef = useRef<number | null>(null);
   const mountedRef = useRef(true);
   const activeOwnerKeyRef = useRef(ownerKey);
   const disabledRef = useRef(disabled);
@@ -176,12 +208,18 @@ export function useComposerVoice({
     };
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     disabledRef.current = disabled;
     setInputRef.current = setInput;
     setInlineReferencesRef.current = setInlineReferences;
     inlineReferencesRef.current = inlineReferences;
   }, [disabled, inlineReferences, setInlineReferences, setInput]);
+
+  useEffect(() => {
+    if (!disabled) return;
+    pressedAtRef.current = null;
+    voiceDictationController.cancelPendingStart(ownerKey);
+  }, [disabled, ownerKey]);
 
   // Preload workspace references, installed plugins, and MCP servers on workspace/session
   // open and change so dictation starts immediately without waiting on network requests.
@@ -268,7 +306,6 @@ export function useComposerVoice({
     };
   }, [conversationPlainTexts, pluginTerms, workspaceTerms]);
 
-  const pressedAtRef = useRef<number | null>(null);
   const prevPhaseRef = useRef(snapshot.phase);
   const prevOwnedRef = useRef(snapshot.ownerKey === ownerKey);
   const prevSettledAnnouncementRef = useRef(snapshot.settledAnnouncement);
@@ -276,6 +313,12 @@ export function useComposerVoice({
   // Subscribe to controller transitions for problem routing and screen-reader announcements
   // directly inside the external store callback (never cascading setState inside useEffect).
   useEffect(() => {
+    const initial = voiceDictationController.getSnapshot();
+    prevPhaseRef.current = initial.phase;
+    prevOwnedRef.current = initial.ownerKey === ownerKey;
+    prevSettledAnnouncementRef.current =
+      initial.ownerKey === ownerKey ? initial.settledAnnouncement : '';
+
     return voiceDictationController.subscribe(() => {
       const next = voiceDictationController.getSnapshot();
       const owned = next.ownerKey === ownerKey;
@@ -285,12 +328,21 @@ export function useComposerVoice({
       const prev = prevPhaseRef.current;
       prevPhaseRef.current = next.phase;
 
-      if (
-        (owned || wasOwned) &&
-        next.settledAnnouncement &&
-        next.settledAnnouncement !== prevSettledAnnouncementRef.current
-      ) {
+      const prevSettled = prevSettledAnnouncementRef.current;
+      const departingToIdle = wasOwned && !owned && next.ownerKey === null;
+
+      if (owned || departingToIdle) {
         prevSettledAnnouncementRef.current = next.settledAnnouncement;
+      } else {
+        prevSettledAnnouncementRef.current = '';
+      }
+
+      const hasNewSettled =
+        (owned || departingToIdle) &&
+        Boolean(next.settledAnnouncement) &&
+        next.settledAnnouncement !== prevSettled;
+
+      if (hasNewSettled) {
         setLiveAnnouncement(next.settledAnnouncement);
       } else if (owned) {
         if (prev !== 'listening' && next.phase === 'listening') {
@@ -300,9 +352,11 @@ export function useComposerVoice({
         } else if (prev !== 'idle' && next.phase === 'idle') {
           setLiveAnnouncement(t`Dictation stopped`);
         }
+      } else if (wasOwned && prev !== 'idle' && (next.phase === 'idle' || next.ownerKey !== ownerKey)) {
+        setLiveAnnouncement(t`Dictation stopped`);
       }
 
-      const problem = owned || (wasOwned && next.ownerKey === null) ? next.problem : null;
+      const problem = owned || departingToIdle ? next.problem : null;
       if (!problem) return;
       if (problem.code === 'capture_superseded') {
         voiceDictationController.clearProblem();
@@ -310,14 +364,14 @@ export function useComposerVoice({
       }
       if (problem.code === 'mic_permission_denied') {
         setMenuReason('mic_blocked');
-        setMenuOpen(true);
+        if (!disabledRef.current) setMenuOpen(true);
         setLocalProblemState(null);
         voiceDictationController.clearProblem();
         return;
       }
       if (problem.code === 'elevenlabs_key_rejected') {
         setMenuReason('bad_key');
-        setMenuOpen(true);
+        if (!disabledRef.current) setMenuOpen(true);
         setLocalProblemState(null);
         voiceDictationController.clearProblem();
         return;
@@ -540,13 +594,21 @@ export function useComposerVoice({
       finishDictation();
       return;
     }
+    if (disabled) return;
     if (activeDownload && !isReady) {
       setMenuReason('setup');
       setMenuOpen((open) => !open);
       return;
     }
     void startDictation();
-  }, [activeDownload, finishDictation, isListeningHere, isReady, ownerKey, startDictation]);
+  }, [activeDownload, disabled, finishDictation, isListeningHere, isReady, ownerKey, startDictation]);
+
+  const handleMenuOpenChange = useCallback(
+    (nextOpen: boolean) => {
+      setMenuOpen(disabled ? false : nextOpen);
+    },
+    [disabled],
+  );
 
   const openVoiceSettings = useCallback(() => {
     const from = `${location.pathname}${location.search}`;
@@ -592,7 +654,14 @@ export function useComposerVoice({
 
   // Compute eligible selection for "Add to vocabulary".
   const liveVocabSelection = useMemo(() => {
-    if (!isReady || isListeningHere || !selection || !selection.rect || selection.containsReference) {
+    if (
+      disabled ||
+      !isReady ||
+      isListeningHere ||
+      !selection ||
+      !selection.rect ||
+      selection.containsReference
+    ) {
       return null;
     }
     if (selection.end <= selection.start) return null;
@@ -606,16 +675,16 @@ export function useComposerVoice({
       trimmed,
       rect: selection.rect,
     };
-  }, [input, isListeningHere, isReady, selection]);
+  }, [disabled, input, isListeningHere, isReady, selection]);
 
   const activePinnedVocabSelection = useMemo(() => {
-    if (!pinnedVocabSelection || !isReady || isListeningHere) return null;
+    if (disabled || !pinnedVocabSelection || !isReady || isListeningHere) return null;
     if (pinnedVocabSelection.ownerKey !== ownerKey) return null;
     if (input.slice(pinnedVocabSelection.start, pinnedVocabSelection.end) !== pinnedVocabSelection.text) {
       return null;
     }
     return pinnedVocabSelection;
-  }, [input, isListeningHere, isReady, ownerKey, pinnedVocabSelection]);
+  }, [disabled, input, isListeningHere, isReady, ownerKey, pinnedVocabSelection]);
 
   const vocabSelection = activePinnedVocabSelection ?? liveVocabSelection;
 
@@ -780,9 +849,9 @@ export function useComposerVoice({
     elapsedMs: snapshot.elapsedSeconds * 1000,
     unsettledRange: isOwnedHere ? snapshot.unsettledRange : null,
     activeDownload,
-    menuOpen,
+    menuOpen: disabled ? false : menuOpen,
     menuReason,
-    setMenuOpen,
+    setMenuOpen: handleMenuOpenChange,
     localProblem,
     dismissLocalProblem,
     addedTermNotice,

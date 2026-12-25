@@ -71,7 +71,7 @@ import type { ClioComposerProps } from './composer-types';
 import { useComposerDraftInsertion } from './use-composer-draft-insertion';
 import { useComposerFocus } from './use-composer-focus';
 import { useComposerSavedDrafts } from './use-composer-saved-drafts';
-import { useComposerVoice } from './use-composer-voice';
+import { useComposerVoice, useComposerVoiceOwner } from './use-composer-voice';
 import { AddToVocabularyPopover } from './add-to-vocabulary';
 import { VoiceButton, VoiceInlineNotice, VoiceListeningControls } from './voice-button';
 import { plural, t, ph } from '@lingui/core/macro';
@@ -321,15 +321,20 @@ export function ClioComposer({
     rootRef,
     inputRef,
   });
+  const { ownerKey: voiceOwnerKey, isListeningHere: voiceListening } = useComposerVoiceOwner(
+    workspaceId,
+    sessionId,
+  );
   const catalogBlocking = catalogPreparing && state !== 'running';
   const submitBlocked = Boolean(disabled || connectedSources.pending || removingAttachment);
+  const submitOrVoiceBlocked = submitBlocked || voiceListening;
   const hasDraftContent = Boolean(input.trim() || selectedReferences.length || annotations.length);
   const hasSendableContent = hasDraftContent || hasAttachedFiles;
   const modelSettling =
     !input.trim().startsWith('/') && modelCatalogStatus === 'loading' && !selectedOption;
   const holdableWait = awaitingService || catalogBlocking || modelSettling;
-  const canHoldSend = hasSendableContent && !submitBlocked && holdableWait;
-  const readyToSubmit = !holdableWait && !submitBlocked && hasSendableContent;
+  const canHoldSend = hasSendableContent && !submitOrVoiceBlocked && holdableWait;
+  const readyToSubmit = !holdableWait && !submitOrVoiceBlocked && hasSendableContent;
   const heldSend = useComposerHeldSend({
     ready: readyToSubmit,
     hasContent: hasSendableContent,
@@ -352,6 +357,7 @@ export function ClioComposer({
     slot: picks?.slot<ArrivalSendRecord | null>('arrival-send'),
   });
   const pendingSend = heldSend.held || arrivalSend.pending;
+  const voiceDisabled = Boolean(disabled || pendingSend);
   const waitingForModel =
     arrivalSend.pending && arrivalNeedsModel && modelCatalogStatus !== 'loading';
   const { cancel: cancelHeldSend } = heldSend;
@@ -362,6 +368,7 @@ export function ClioComposer({
     focusEditorSoon();
   }, [cancelArrivalSend, cancelHeldSend, focusEditorSoon]);
   const retrySend = (delivery: MessageDelivery | 'queued' | undefined) => {
+    if (voiceListening) return;
     const form = rootRef.current?.querySelector('form');
     const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
     if (!form || !submit) return;
@@ -410,7 +417,8 @@ export function ClioComposer({
     [resources],
   );
   const voice = useComposerVoice({
-    disabled,
+    disabled: voiceDisabled,
+    ownerKey: voiceOwnerKey,
     sessionId,
     workspaceId,
     picks,
@@ -585,6 +593,9 @@ export function ClioComposer({
         multiple
         onError={onAttachmentError}
         onSubmit={async ({ files, text }) => {
+          if (voiceListening) {
+            throw new Error('Finish dictation before sending.');
+          }
           if (holdableWait) {
             if (canHoldSend && !arrivalSend.pending)
               heldSend.hold(nextDeliveryRef.current ?? composerDelivery(state, false));
@@ -848,6 +859,7 @@ export function ClioComposer({
               onRetry={() => void voice.startDictation()}
               onUndoTerm={voice.handleUndoAddedTerm}
               problem={voice.localProblem}
+              retryDisabled={voiceDisabled}
             />
           </div>
         ) : null}
@@ -904,7 +916,7 @@ export function ClioComposer({
                 ) : undefined
               }
             />
-            {!voice.isListeningHere ? (
+            {!voice.isListeningHere || pendingSend ? (
               <ComposerToolbarStatus
                 connecting={connecting || ((streamOpening || modelSettling) && pendingSend)}
                 held={pendingSend}
@@ -919,7 +931,7 @@ export function ClioComposer({
               ready={voice.isReady}
               active={voice.isListeningHere}
               activeDownload={voice.activeDownload}
-              disabled={disabled}
+              disabled={disabled || (pendingSend && !voice.isListeningHere)}
               finishing={voice.isFinishingHere}
               menuOpen={voice.menuOpen}
               menuReason={voice.menuReason}
@@ -932,7 +944,7 @@ export function ClioComposer({
               state={state}
               hasContent={hasDraftContent}
               referenced={selectedReferences.length > 0 || annotations.length > 0}
-              disabled={submitBlocked || voice.isListeningHere}
+              disabled={submitOrVoiceBlocked}
               onSubmit={(event) => {
                 const delivery = composerDelivery(state, event.ctrlKey || event.metaKey);
                 // Send while the service is starting, reconnecting, or settling keeps the
