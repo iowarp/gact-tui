@@ -109,6 +109,22 @@ export function runSourceLabel(source: RunSource): string {
   }
 }
 
+const JSON_STRING_BODY = '[^"\\\\]*(?:\\\\.[^"\\\\]*)*';
+const TRUNCATED_JSON_OBJECT_RE = new RegExp(
+  `^\\{\\s*(?:"${JSON_STRING_BODY}"\\s*:|"${JSON_STRING_BODY}$)`,
+  'u',
+);
+const TRUNCATED_JSON_ARRAY_RE = new RegExp(
+  `^\\[(?:\\s*\\[)*\\s*(?:\\{\\s*(?:"${JSON_STRING_BODY}"\\s*:|"${JSON_STRING_BODY}$|\\})|"${JSON_STRING_BODY}"\\s*(?:,|$)|"${JSON_STRING_BODY}$|(?:true|false|null|-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\s*,)`,
+  'u',
+);
+
+function looksLikeTruncatedJson(trimmed: string): boolean {
+  if (trimmed.startsWith('{')) return TRUNCATED_JSON_OBJECT_RE.test(trimmed);
+  if (trimmed.startsWith('[')) return TRUNCATED_JSON_ARRAY_RE.test(trimmed);
+  return false;
+}
+
 function embeddedFailureMessage(raw: string): string | undefined {
   const embeddedReason = raw.match(
     /"(?:last_error|protocol_error|message|error)"\s*:\s*"([^"\\]*(?:\\.[^"\\]*)*)"/,
@@ -162,7 +178,7 @@ export function readableFailureReason(reason: string | undefined): string | unde
   }
   const embedded = embeddedFailureMessage(trimmed);
   if (embedded) return embedded;
-  if (trimmed.startsWith('{') || trimmed.startsWith('['))
+  if (looksLikeTruncatedJson(trimmed))
     return t`The server reported structured failure details for this run.`;
   return trimmed;
 }
