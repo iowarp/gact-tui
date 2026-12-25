@@ -131,40 +131,47 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
 
   const fork = useMutation({
     mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'fork'),
+    onMutate: captureOrigin,
     mutationFn: (atMessageId?: string) =>
       repository.forkSession(sessionId, atMessageId ? { at_message_id: atMessageId } : {}),
-    onSuccess: async (forked) => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.key('workspaces', settings.endpoint) }),
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.key('sessions', settings.endpoint, 'all'),
-        }),
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.key('sessions', settings.endpoint, forked.workspace_id),
-        }),
-      ]);
+    onSuccess: async (forked, _variables, origin) => {
+      if (canInvalidateEndpointCache(origin)) {
+        const targetEndpoint = origin?.endpoint ?? settings.endpoint;
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: queryKeys.key('workspaces', targetEndpoint) }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.key('sessions', targetEndpoint, 'all'),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.key('sessions', targetEndpoint, forked.workspace_id),
+          }),
+        ]);
+      }
+      if (!canApplyLiveUi(origin)) return;
       toast.success(t`Branched into ${ph({ title: forked.title })}`);
       await navigate(
         `/workspaces/${encodeURIComponent(forked.workspace_id)}/sessions/${encodeURIComponent(forked.id)}`,
       );
     },
-    onError: (error) =>
-      toast.error(t`Unable to branch this session`, { description: error.message }),
+    onError: (error, _variables, origin) =>
+      reportActionError(origin, t`Unable to branch this session`, error),
   });
 
   const compact = useMutation({
     mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'compact'),
+    onMutate: captureOrigin,
     mutationFn: () => repository.compactSession(sessionId),
-    onSuccess: async (result) => {
-      await refreshFocusedSession();
+    onSuccess: async (result, _variables, origin) => {
+      await invalidateOriginSession(origin);
+      if (!canApplyLiveUi(origin)) return;
       if (result.compacted) toast.success(t`Conversation compacted`);
       else
         toast.info(t`Conversation was not compacted`, {
           description: result.reason ?? t`The service did not report a reason.`,
         });
     },
-    onError: (error) =>
-      toast.error(t`Unable to compact this conversation`, { description: error.message }),
+    onError: (error, _variables, origin) =>
+      reportActionError(origin, t`Unable to compact this conversation`, error),
   });
 
   const undo = useMutation({
