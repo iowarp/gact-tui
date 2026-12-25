@@ -3,6 +3,7 @@ import { connectionScope } from '@/lib/connection-scope';
 import { externalAgentQueryKeys } from '@/lib/external-agents';
 import { queryKeys } from '@/lib/query-keys';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -17,18 +18,33 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
   const navigate = useNavigate();
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);
+  const currentConnectionRef = useRef({ scope, endpoint: settings.endpoint });
+  useLayoutEffect(() => {
+    currentConnectionRef.current = { scope, endpoint: settings.endpoint };
+  }, [scope, settings.endpoint]);
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
   const removeSessionMessages = useLiveStore((state) => state.removeSessionMessages);
 
-  const refreshFocusedSession = async () => {
+  const refreshFocusedSession = async (
+    targetEndpoint = settings.endpoint,
+    targetSessionId = sessionId,
+    targetWorkspaceId = workspaceId,
+  ) => {
     await Promise.all([
       queryClient.invalidateQueries({
-        queryKey: queryKeys.key('transcript', settings.endpoint, sessionId),
+        queryKey: queryKeys.key('transcript', targetEndpoint, targetSessionId),
       }),
       queryClient.invalidateQueries({
-        queryKey: queryKeys.key('sessions', settings.endpoint, workspaceId),
+        queryKey: queryKeys.key('sessions', targetEndpoint, targetWorkspaceId),
       }),
       queryClient.invalidateQueries({
-        queryKey: queryKeys.key('sessions', settings.endpoint, 'all'),
+        queryKey: queryKeys.key('sessions', targetEndpoint, 'all'),
       }),
     ]);
   };
@@ -107,21 +123,44 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
 
   const restore = useMutation({
     mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'rewind'),
-    onMutate: () => ({ scope, sessionId }),
+    onMutate: () => ({
+      scope,
+      endpoint: settings.endpoint,
+      sessionId,
+      workspaceId,
+    }),
     mutationFn: (target: CheckpointRewind) => repository.restoreCheckpoint(sessionId, target),
-    onSuccess: (result) => {
-      removeSessionMessages(sessionId, result.deleted_message_ids);
-      toast.success(t`Restored`);
-    },
-    onError: (error) => toast.error(t`Restore failed`, { description: error.message }),
-    onSettled: async (_data, _error, _variables, context) => {
+    onSuccess: (result, _variables, context) => {
       const targetScope = context?.scope ?? scope;
       const targetSessionId = context?.sessionId ?? sessionId;
+      if (!mountedRef.current || currentConnectionRef.current.scope !== targetScope) return;
+      removeSessionMessages(targetSessionId, result.deleted_message_ids);
+      toast.success(t`Restored`);
+    },
+    onError: (error, _variables, context) => {
+      const targetScope = context?.scope ?? scope;
+      if (!mountedRef.current || currentConnectionRef.current.scope !== targetScope) return;
+      toast.error(t`Restore failed`, { description: error.message });
+    },
+    onSettled: async (_data, _error, _variables, context) => {
+      const targetScope = context?.scope ?? scope;
+      const targetEndpoint = context?.endpoint ?? settings.endpoint;
+      const targetSessionId = context?.sessionId ?? sessionId;
+      const targetWorkspaceId = context?.workspaceId ?? workspaceId;
+      const isActiveScope = mountedRef.current && currentConnectionRef.current.scope === targetScope;
+      const endpointInvalidations =
+        isActiveScope || currentConnectionRef.current.endpoint !== targetEndpoint
+          ? [
+              refreshFocusedSession(targetEndpoint, targetSessionId, targetWorkspaceId),
+              queryClient.invalidateQueries({
+                queryKey: queryKeys.sessionFamily(targetEndpoint, targetSessionId),
+              }),
+            ]
+          : [];
       // A failed request may have left a recovery intent on the peer.
       await Promise.all([
-        refreshFocusedSession(),
+        ...endpointInvalidations,
         ...[
-          queryKeys.sessionFamily(settings.endpoint, targetSessionId),
           externalAgentQueryKeys.settings(targetScope, targetSessionId),
           externalAgentQueryKeys.diff(targetScope, targetSessionId),
         ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
