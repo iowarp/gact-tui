@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { t } from '@lingui/core/macro';
 import { CheckIcon, ExternalLinkIcon, Loader2Icon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -14,7 +14,7 @@ import {
   ELEVENLABS_WITH_VOCABULARY_HOURLY_LABEL,
 } from '@/lib/voice/pricing';
 import { VOICE_MODEL_METADATA, type VoiceEngineKind } from '@/lib/voice/types';
-import { useVoiceSettings } from '@/providers/voice-settings-provider';
+import { useVoiceSettings, type VoiceStartOverride } from '@/providers/voice-settings-provider';
 import type { VoiceModelId } from '@/tauri/voice';
 import { SegmentedControl } from './primitives/segmented-control';
 import {
@@ -40,10 +40,13 @@ export function VoiceMenu({
   open: boolean;
   reason?: VoiceMenuReason;
   onOpenChange: (open: boolean) => void;
-  onStartDictation: () => void;
+  onStartDictation: (override?: VoiceStartOverride) => void;
   onOpenVoiceSettings: () => void;
   children: React.ReactNode;
 }) {
+  const titleId = useId();
+  const anchorRef = useRef<HTMLSpanElement>(null);
+  const closeActionRef = useRef<'dismiss' | 'start' | 'navigate'>('dismiss');
   const {
     desktop,
     settings,
@@ -161,6 +164,7 @@ export function VoiceMenu({
   };
 
   const handleStart = () => {
+    closeActionRef.current = 'start';
     if (tab === 'local' && desktop) {
       const targetModel: VoiceModelId =
         models[settings.model].phase === 'ready'
@@ -169,28 +173,47 @@ export function VoiceMenu({
             ? 'en'
             : 'ml';
       updateSettings({ engine: 'local', model: targetModel });
-    } else if (desktop) {
+      handleOpenChange(false);
+      onStartDictation({ engine: 'local', model: targetModel });
+      return;
+    }
+    if (desktop) {
       updateSettings({ engine: 'elevenlabs' });
     }
     handleOpenChange(false);
-    onStartDictation();
+    onStartDictation({ engine: 'elevenlabs' });
   };
 
   return (
     <Popover onOpenChange={handleOpenChange} open={open}>
       <PopoverAnchor asChild>
-        <span className="inline-flex">{children}</span>
+        <span className="inline-flex" ref={anchorRef}>
+          {children}
+        </span>
       </PopoverAnchor>
       <PopoverContent
         align="end"
+        aria-labelledby={titleId}
         className="w-[min(372px,calc(100vw-1.5rem))] gap-0 overflow-hidden p-0 text-ui"
         collisionPadding={12}
         data-slot="voice-menu"
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          const action = closeActionRef.current;
+          closeActionRef.current = 'dismiss';
+          if (action === 'dismiss') {
+            anchorRef.current
+              ?.querySelector<HTMLElement>('[data-slot="composer-voice-button"]')
+              ?.focus();
+          }
+        }}
         side="top"
         sideOffset={8}
       >
         <div className="flex items-center justify-between gap-2 px-3.5 pt-2.5 pb-1.5">
-          <h2 className="font-heading text-[15px] font-semibold text-foreground">{menuTitle}</h2>
+          <h2 className="font-heading text-[15px] font-semibold text-foreground" id={titleId}>
+            {menuTitle}
+          </h2>
           <Button
             aria-label={t`Close`}
             className="size-7 rounded-md text-muted-foreground hover:bg-hover hover:text-foreground"
@@ -337,6 +360,7 @@ export function VoiceMenu({
                           </div>
                         ) : failed ? (
                           <Button
+                            aria-label={t`Retry ${title}`}
                             onClick={() => handleStartDownload(modelId)}
                             size="sm"
                             type="button"
@@ -486,6 +510,7 @@ export function VoiceMenu({
               </span>
               <Button
                 onClick={() => {
+                  closeActionRef.current = 'navigate';
                   handleOpenChange(false);
                   onOpenVoiceSettings();
                 }}

@@ -82,7 +82,7 @@ const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
     label: t`Voice`,
     icon: MicIcon,
     group: 'App',
-    keywords: 'voice dictate speech microphone elevenlabs parakeet vocabulary shortcut push to talk',
+    keywords: 'voice dictate speech microphone elevenlabs nemotron vocabulary shortcut push to talk',
   },
   {
     id: 'school',

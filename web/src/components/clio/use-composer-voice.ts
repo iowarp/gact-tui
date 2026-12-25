@@ -26,7 +26,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { QUERY_STALE_TIME_MS } from '@/lib/runtime-limits';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { buildOrderedTerms } from '@/lib/voice/engine-terms';
-import { resolveVoiceLanguage } from '@/lib/voice/languages';
+import { resolveElevenLabsLanguageCode, resolveVoiceLanguage } from '@/lib/voice/languages';
 import { voiceDictationController } from '@/lib/voice/session';
 import {
   extractConversationTerms,
@@ -34,11 +34,11 @@ import {
   extractPluginTerms,
   extractTermsFromWorkspaceReferences,
 } from '@/lib/voice/session-terms';
-import type { VoiceTerm } from '@/lib/voice/types';
+import type { VoiceEngineKind, VoiceTerm } from '@/lib/voice/types';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { useVoiceSettings } from '@/providers/voice-settings-provider';
+import { useVoiceSettings, type VoiceStartOverride } from '@/providers/voice-settings-provider';
 import { useLiveStore } from '@/store/live-store';
-import type { VoiceProblem } from '@/tauri/voice';
+import type { VoiceModelId, VoiceProblem } from '@/tauri/voice';
 import {
   editorSelectionOffsets,
   focusEditorAtOffset,
@@ -94,8 +94,11 @@ export function useComposerVoice({
   const { settings: connection } = useConnectionSettings();
   const locale = formatLocale();
   const {
+    desktop,
     settings,
     effectiveEngine,
+    models,
+    hasElevenLabsKey,
     activeDownload,
     isReady,
     createEngine,
@@ -141,9 +144,10 @@ export function useComposerVoice({
   const [trackedOwnerKey, setTrackedOwnerKey] = useState(ownerKey);
 
   // Reset owner-scoped ephemeral UI state immediately on conversation/workspace change
-  // so pinned selections, Undo notices, and local errors never carry over or resurrect on A→B→A.
+  // so pinned selections, Undo notices, setup popovers, and local errors never carry over or resurrect on A→B→A.
   if (trackedOwnerKey !== ownerKey) {
     setTrackedOwnerKey(ownerKey);
+    setMenuOpen(false);
     setLocalProblemState(null);
     setSelectionState(null);
     setPinnedVocabSelection(null);
@@ -368,138 +372,155 @@ export function useComposerVoice({
     );
   }, [latestInputRef, settings.sessionNames, settings.terms]);
 
-  const startDictation = useCallback(async () => {
-    if (disabled) return;
-    setLocalProblemState(null);
-    setAddedTermNoticeState(null);
+  const startDictation = useCallback(
+    async (override?: VoiceStartOverride) => {
+      if (disabled) return;
+      setLocalProblemState(null);
+      setAddedTermNoticeState(null);
 
-    if (!isReady) {
+      const targetEngine: VoiceEngineKind = desktop
+        ? (override?.engine ?? effectiveEngine)
+        : 'elevenlabs';
+      const targetModel: VoiceModelId = override?.model ?? settings.model;
+      const targetReady =
+        targetEngine === 'elevenlabs'
+          ? hasElevenLabsKey
+          : desktop && models[targetModel].phase === 'ready';
+
+      if (!targetReady) {
+        setPinnedVocabSelection(null);
+        setSelectionState(null);
+        setMenuReason('setup');
+        setMenuOpen(true);
+        return;
+      }
+
+      const currentText = latestInputRef.current;
+      // Capture the real editor selection BEFORE dismissing the vocabulary popover.
+      const liveSelection = editorSelectionOffsets(inputRef.current);
+      const activeSelection =
+        liveSelection && liveSelection.end > liveSelection.start
+          ? liveSelection
+          : lastSelectionRef.current &&
+              lastSelectionRef.current.end > lastSelectionRef.current.start
+            ? lastSelectionRef.current
+            : null;
       setPinnedVocabSelection(null);
       setSelectionState(null);
-      setMenuReason('setup');
-      setMenuOpen(true);
-      return;
-    }
+      lastSelectionRef.current = null;
 
-    const currentText = latestInputRef.current;
-    // Capture the real editor selection BEFORE dismissing the vocabulary popover.
-    const liveSelection = editorSelectionOffsets(inputRef.current);
-    const activeSelection =
-      liveSelection && liveSelection.end > liveSelection.start
-        ? liveSelection
-        : lastSelectionRef.current && lastSelectionRef.current.end > lastSelectionRef.current.start
-          ? lastSelectionRef.current
+      const insertAt = Math.min(
+        Math.max(0, liveSelection?.end ?? lastCaretRef.current ?? currentText.length),
+        currentText.length,
+      );
+      const selectionStart = activeSelection
+        ? Math.min(Math.max(0, activeSelection.start), currentText.length)
+        : insertAt;
+      const selectionEnd = activeSelection
+        ? Math.min(Math.max(selectionStart, activeSelection.end), currentText.length)
+        : insertAt;
+
+      const { fixList, engineTerms } = collectSessionTerms();
+      const language =
+        targetEngine === 'local'
+          ? targetModel === 'ml'
+            ? resolveVoiceLanguage(settings.language, locale)
+            : undefined
+          : resolveElevenLabsLanguageCode(settings.language);
+
+      const capturedOwnerKey = ownerKey;
+      const capturedDraftBridge = picks?.draft ?? null;
+      const capturedStorageKey =
+        sessionId && connection.endpoint
+          ? composerDraftStorageKey(connection.endpoint, sessionId)
           : null;
-    setPinnedVocabSelection(null);
-    setSelectionState(null);
-    lastSelectionRef.current = null;
 
-    const insertAt = Math.min(
-      Math.max(0, liveSelection?.end ?? lastCaretRef.current ?? currentText.length),
-      currentText.length,
-    );
-    const selectionStart = activeSelection
-      ? Math.min(Math.max(0, activeSelection.start), currentText.length)
-      : insertAt;
-    const selectionEnd = activeSelection
-      ? Math.min(Math.max(selectionStart, activeSelection.end), currentText.length)
-      : insertAt;
-
-    const { fixList, engineTerms } = collectSessionTerms();
-    const language =
-      effectiveEngine === 'local' && settings.model === 'ml'
-        ? resolveVoiceLanguage(settings.language, locale)
-        : undefined;
-
-    const capturedOwnerKey = ownerKey;
-    const capturedDraftBridge = picks?.draft ?? null;
-    const capturedStorageKey =
-      sessionId && connection.endpoint
-        ? composerDraftStorageKey(connection.endpoint, sessionId)
-        : null;
-
-    const started = await voiceDictationController.start({
-      engine: createEngine(),
-      shouldStart: () =>
-        mountedRef.current &&
-        activeOwnerKeyRef.current === capturedOwnerKey &&
-        !disabledRef.current &&
-        rootRef.current !== null &&
-        rootRef.current.offsetParent !== null,
-      target: {
-        ownerKey: capturedOwnerKey,
-        beforeText: currentText,
-        beforeReferences: [...inlineReferencesRef.current],
-        selectionStart,
-        selectionEnd,
-        readCurrent: () => {
-          if (mountedRef.current && activeOwnerKeyRef.current === capturedOwnerKey) {
-            return {
-              text: latestInputRef.current,
-              references: [...inlineReferencesRef.current],
-            };
-          }
-          if (capturedDraftBridge) {
-            return capturedDraftBridge.read();
-          }
-          if (capturedStorageKey) {
-            return readComposerDraftForStorageKey(capturedStorageKey);
-          }
-          return null;
-        },
-        apply: (nextText, nextReferences) => {
-          if (mountedRef.current && activeOwnerKeyRef.current === capturedOwnerKey) {
-            setInputRef.current(nextText);
-            setInlineReferencesRef.current(nextReferences);
-          } else if (capturedDraftBridge) {
-            // Routes directly into the same held draft (including non-persisted new-conversation
-            // drafts across layout remounts) without persisting transient drafts or leaking to
-            // a different workspace.
-            capturedDraftBridge.write(nextText, nextReferences);
-          } else if (capturedStorageKey) {
-            writeComposerDraftForStorageKey(capturedStorageKey, nextText, nextReferences);
-          }
-        },
-        focusAt: (offset) => {
-          window.requestAnimationFrame(() => {
+      const started = await voiceDictationController.start({
+        engine: createEngine({ engine: targetEngine, model: targetModel }),
+        shouldStart: () =>
+          mountedRef.current &&
+          activeOwnerKeyRef.current === capturedOwnerKey &&
+          !disabledRef.current &&
+          rootRef.current !== null &&
+          rootRef.current.offsetParent !== null,
+        target: {
+          ownerKey: capturedOwnerKey,
+          beforeText: currentText,
+          beforeReferences: [...inlineReferencesRef.current],
+          selectionStart,
+          selectionEnd,
+          readCurrent: () => {
             if (mountedRef.current && activeOwnerKeyRef.current === capturedOwnerKey) {
-              focusEditorAtOffset(inputRef.current, offset);
+              return {
+                text: latestInputRef.current,
+                references: [...inlineReferencesRef.current],
+              };
             }
-          });
+            if (capturedDraftBridge) {
+              return capturedDraftBridge.read();
+            }
+            if (capturedStorageKey) {
+              return readComposerDraftForStorageKey(capturedStorageKey);
+            }
+            return null;
+          },
+          apply: (nextText, nextReferences) => {
+            if (mountedRef.current && activeOwnerKeyRef.current === capturedOwnerKey) {
+              setInputRef.current(nextText);
+              setInlineReferencesRef.current(nextReferences);
+            } else if (capturedDraftBridge) {
+              // Routes directly into the same held draft (including non-persisted new-conversation
+              // drafts across layout remounts) without persisting transient drafts or leaking to
+              // a different workspace.
+              capturedDraftBridge.write(nextText, nextReferences);
+            } else if (capturedStorageKey) {
+              writeComposerDraftForStorageKey(capturedStorageKey, nextText, nextReferences);
+            }
+          },
+          focusAt: (offset) => {
+            window.requestAnimationFrame(() => {
+              if (mountedRef.current && activeOwnerKeyRef.current === capturedOwnerKey) {
+                focusEditorAtOffset(inputRef.current, offset);
+              }
+            });
+          },
         },
-      },
-      startOptions: {
-        language,
-        terms: engineTerms,
-        strength: settings.strength,
-      },
-      fixList,
-    });
-    if (started) {
-      window.requestAnimationFrame(() => {
-        if (mountedRef.current && activeOwnerKeyRef.current === capturedOwnerKey) {
-          inputRef.current?.focus();
-        }
+        startOptions: {
+          language,
+          terms: engineTerms,
+          strength: settings.strength,
+        },
+        fixList,
       });
-    }
-  }, [
-    collectSessionTerms,
-    connection.endpoint,
-    createEngine,
-    disabled,
-    effectiveEngine,
-    inputRef,
-    isReady,
-    latestInputRef,
-    locale,
-    ownerKey,
-    picks,
-    rootRef,
-    sessionId,
-    settings.language,
-    settings.model,
-    settings.strength,
-  ]);
+      if (started) {
+        window.requestAnimationFrame(() => {
+          if (mountedRef.current && activeOwnerKeyRef.current === capturedOwnerKey) {
+            inputRef.current?.focus();
+          }
+        });
+      }
+    },
+    [
+      collectSessionTerms,
+      connection.endpoint,
+      createEngine,
+      desktop,
+      disabled,
+      effectiveEngine,
+      hasElevenLabsKey,
+      inputRef,
+      latestInputRef,
+      locale,
+      models,
+      ownerKey,
+      picks,
+      rootRef,
+      sessionId,
+      settings.language,
+      settings.model,
+      settings.strength,
+    ],
+  );
 
   const finishDictation = useCallback(() => {
     if (voiceDictationController.cancelPendingStart(ownerKey)) return;
@@ -603,6 +624,29 @@ export function useComposerVoice({
       setPinnedVocabSelection({ ownerKey, ...liveVocabSelection });
     }
   }, [liveVocabSelection, ownerKey]);
+
+  const handleUnpinVocabularySelection = useCallback(() => {
+    setPinnedVocabSelection(null);
+    setSelectionState(null);
+    lastSelectionRef.current = null;
+  }, []);
+
+  const handleDismissVocabularyTrigger = useCallback(() => {
+    const prev = vocabSelection;
+    setPinnedVocabSelection(null);
+    setSelectionState(null);
+    lastSelectionRef.current = null;
+    window.requestAnimationFrame(() => {
+      focusEditorAtOffset(inputRef.current, prev?.end);
+    });
+  }, [inputRef, vocabSelection]);
+
+  const dismissLocalProblem = useCallback(() => {
+    setLocalProblemState(null);
+    window.requestAnimationFrame(() => {
+      focusEditorAtOffset(inputRef.current);
+    });
+  }, [inputRef]);
 
   const handleAddVocabularyTerm = useCallback(
     (replacement: string) => {
@@ -740,7 +784,7 @@ export function useComposerVoice({
     menuReason,
     setMenuOpen,
     localProblem,
-    dismissLocalProblem: () => setLocalProblemState(null),
+    dismissLocalProblem,
     addedTermNotice,
     liveAnnouncement,
     vocabSelection,
@@ -755,7 +799,9 @@ export function useComposerVoice({
     openVoiceSettings,
     handleAddVocabularyTerm,
     handleCancelVocabularyPopover,
+    handleDismissVocabularyTrigger,
     handleExpandVocabularyPopover,
+    handleUnpinVocabularySelection,
     handleUndoAddedTerm,
   };
 }

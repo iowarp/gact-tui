@@ -162,6 +162,11 @@ export interface VoiceModelActionError {
   message: string | null;
 }
 
+export interface VoiceStartOverride {
+  engine?: VoiceEngineKind;
+  model?: VoiceModelId;
+}
+
 function isModelBusyPhase(phase: VoiceModelState['phase']): boolean {
   return phase === 'downloading' || phase === 'checking' || phase === 'unpacking';
 }
@@ -216,7 +221,7 @@ export interface VoiceSettingsContextValue {
   removeElevenLabsKey: () => Promise<VoiceElevenLabsRemoveResult>;
   fetchElevenLabsToken: () => Promise<VoiceElevenLabsTokenResult>;
   openMicSettings: () => Promise<void>;
-  createEngine: () => VoiceEngine;
+  createEngine: (override?: VoiceStartOverride) => VoiceEngine;
   startMicTest: (
     onLevel: (level: number) => void,
     onProblem?: (problem: VoiceProblem) => void,
@@ -431,7 +436,12 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
   }, [refreshDevices]);
 
   const updateSettings = useCallback((patch: Partial<VoiceSettings>) => {
-    setSettings((current) => ({ ...current, ...patch }));
+    settingsRef.current = { ...settingsRef.current, ...patch };
+    setSettings((current) => {
+      const next = { ...current, ...patch };
+      settingsRef.current = next;
+      return next;
+    });
   }, []);
 
   const addTerm = useCallback((rawTerm: string, rawSounds: readonly string[] = []): VoiceTerm => {
@@ -751,41 +761,46 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
 
   const effectiveEngine: VoiceEngineKind = desktop ? settings.engine : 'elevenlabs';
 
-  const createEngine = useCallback((): VoiceEngine => {
-    const current = settingsRef.current;
-    const engineKind: VoiceEngineKind = desktop ? current.engine : 'elevenlabs';
-    if (engineKind === 'local' && desktop) {
-      return new DesktopLocalVoiceEngine({
-        modelId: current.model,
-        deviceId: current.deviceId,
-        pauseMedia: current.pauseMedia,
-        threads: current.threads,
-        keepLoadedMinutes: current.keepLoadedMinutes,
-      });
-    }
-    return new ElevenLabsVoiceEngine({
-      fetchToken: fetchElevenLabsToken,
-      startAudio: async (
-        onChunk: (chunk: VoiceCaptureChunk) => void,
-        startOptions?: { signal?: AbortSignal },
-      ) => {
-        if (desktop) {
-          return startDesktopCaptureAudio({
+  const createEngine = useCallback(
+    (override?: VoiceStartOverride): VoiceEngine => {
+      const current = settingsRef.current;
+      const engineKind: VoiceEngineKind = desktop
+        ? (override?.engine ?? current.engine)
+        : 'elevenlabs';
+      if (engineKind === 'local' && desktop) {
+        return new DesktopLocalVoiceEngine({
+          modelId: override?.model ?? current.model,
+          deviceId: current.deviceId,
+          pauseMedia: current.pauseMedia,
+          threads: current.threads,
+          keepLoadedMinutes: current.keepLoadedMinutes,
+        });
+      }
+      return new ElevenLabsVoiceEngine({
+        fetchToken: fetchElevenLabsToken,
+        startAudio: async (
+          onChunk: (chunk: VoiceCaptureChunk) => void,
+          startOptions?: { signal?: AbortSignal },
+        ) => {
+          if (desktop) {
+            return startDesktopCaptureAudio({
+              deviceId: current.deviceId,
+              pauseMedia: current.pauseMedia,
+              onChunk,
+              signal: startOptions?.signal,
+            });
+          }
+          return startBrowserAudioCapture({
             deviceId: current.deviceId,
-            pauseMedia: current.pauseMedia,
+            mode: 'pcm',
             onChunk,
             signal: startOptions?.signal,
           });
-        }
-        return startBrowserAudioCapture({
-          deviceId: current.deviceId,
-          mode: 'pcm',
-          onChunk,
-          signal: startOptions?.signal,
-        });
-      },
-    });
-  }, [desktop, fetchElevenLabsToken]);
+        },
+      });
+    },
+    [desktop, fetchElevenLabsToken],
+  );
 
   const startMicTest = useCallback(
     async (

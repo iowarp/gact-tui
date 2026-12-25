@@ -8,10 +8,16 @@ import type { VoiceCaptureChunk, VoiceProblem } from '@/tauri/voice';
 import { startBrowserAudioCapture, WORKLET_SOURCE } from './browser-capture';
 import { startDesktopCaptureAudio } from './desktop-engine';
 import {
+  buildElevenLabsRealtimeUrl,
   ELEVENLABS_MAX_RECONNECT_ATTEMPTS,
   ElevenLabsVoiceEngine,
   type AudioSourceHandle,
 } from './elevenlabs';
+import {
+  MULTILINGUAL_VOICE_LANGUAGES,
+  resolveElevenLabsLanguageCode,
+  resolveVoiceLanguage,
+} from './languages';
 import { VoiceDictationController, type DictationTarget } from './session';
 import type { VoiceEngine, VoiceEngineStartOptions } from './types';
 
@@ -1800,6 +1806,87 @@ describe('Browser audio lifecycle and bounded reconnect contracts', () => {
     }
     expect(chunksC).toEqual([]);
     expect(stoppedIds[stoppedIds.length - 1]).toBe('cap-discard');
+  });
+
+  it('offers the exact 32 Nemotron 3.5 out-of-box locales and formats ElevenLabs language_code', () => {
+    const codes = MULTILINGUAL_VOICE_LANGUAGES.map((entry) => entry.code);
+    expect(codes).toHaveLength(32);
+    expect(codes).toEqual([
+      'en-US',
+      'en-GB',
+      'es-US',
+      'es-ES',
+      'fr-FR',
+      'fr-CA',
+      'it-IT',
+      'pt-BR',
+      'pt-PT',
+      'nl-NL',
+      'de-DE',
+      'tr-TR',
+      'ru-RU',
+      'ar-AR',
+      'hi-IN',
+      'ja-JP',
+      'ko-KR',
+      'vi-VN',
+      'uk-UA',
+      'pl-PL',
+      'sv-SE',
+      'cs-CZ',
+      'nb-NO',
+      'da-DK',
+      'bg-BG',
+      'fi-FI',
+      'hr-HR',
+      'sk-SK',
+      'zh-CN',
+      'hu-HU',
+      'ro-RO',
+      'et-EE',
+    ]);
+
+    // Excludes the 8 adaptation-ready locales requiring fine-tuning
+    for (const excluded of ['el-GR', 'lt-LT', 'lv-LV', 'mt-MT', 'sl-SI', 'he-IL', 'th-TH', 'nn-NO']) {
+      expect(codes).not.toContain(excluded);
+    }
+
+    // App locale mapping, regional preservation, legacy upgrades, and unavailable UI locale fallback
+    expect(resolveVoiceLanguage(null, 'ja')).toBe('ja-JP');
+    expect(resolveVoiceLanguage(null, 'es')).toBe('es-ES');
+    expect(resolveVoiceLanguage(null, 'el')).toBe('en-US');
+    expect(resolveVoiceLanguage('es-US', 'en')).toBe('es-US');
+    expect(resolveVoiceLanguage('fr-CA', 'en')).toBe('fr-CA');
+    expect(resolveVoiceLanguage('es-MX', 'en')).toBe('es-US');
+    expect(resolveVoiceLanguage('es', 'en')).toBe('es-ES');
+    expect(resolveVoiceLanguage('el', 'ja')).toBe('ja-JP');
+    expect(resolveVoiceLanguage('el', 'el')).toBe('en-US');
+
+    // ElevenLabs language_code: ISO-639 when explicitly set, omitted when unset
+    expect(resolveElevenLabsLanguageCode(null)).toBeUndefined();
+    expect(resolveElevenLabsLanguageCode('auto')).toBeUndefined();
+    expect(resolveElevenLabsLanguageCode('ja-JP')).toBe('ja');
+    expect(resolveElevenLabsLanguageCode('es-US')).toBe('es');
+    expect(resolveElevenLabsLanguageCode('en-GB')).toBe('en');
+
+    const withJa = new URL(
+      buildElevenLabsRealtimeUrl({
+        baseUrl: 'ws://127.0.0.1:9999/v1/speech-to-text/realtime',
+        token: 'tok-ja',
+        language: 'ja-JP',
+        keyterms: [],
+      }),
+    );
+    expect(withJa.searchParams.get('language_code')).toBe('ja');
+
+    const omitted = new URL(
+      buildElevenLabsRealtimeUrl({
+        baseUrl: 'ws://127.0.0.1:9999/v1/speech-to-text/realtime',
+        token: 'tok-auto',
+        keyterms: [],
+      }),
+    );
+    expect(omitted.searchParams.has('language_code')).toBe(false);
   });
 });
 

@@ -16,12 +16,20 @@ export function AddToVocabularyPopover({
   onExpand,
   onSubmit,
   onCancel,
+  onDismissTrigger,
+  onDismissOutside,
+  onTabForward,
+  onTabBackward,
 }: {
   selectedText: string;
   anchorRect: { left: number; top: number; width: number; height: number };
   onExpand?: () => void;
   onSubmit: (replacement: string) => void;
   onCancel: () => void;
+  onDismissTrigger?: () => void;
+  onDismissOutside?: () => void;
+  onTabForward?: () => void;
+  onTabBackward?: () => void;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [value, setValue] = useState(selectedText);
@@ -66,6 +74,7 @@ export function AddToVocabularyPopover({
       </PopoverAnchor>
       <PopoverContent
         align="center"
+        aria-label={t`Add to vocabulary`}
         avoidCollisions
         className={
           expanded
@@ -76,14 +85,17 @@ export function AddToVocabularyPopover({
         data-slot="add-to-vocabulary-popover"
         onCloseAutoFocus={(event) => event.preventDefault()}
         onEscapeKeyDown={(event) => {
+          event.preventDefault();
           if (expanded) {
-            event.preventDefault();
             onCancel();
+          } else {
+            (onDismissTrigger ?? onCancel)();
           }
         }}
         onInteractOutside={(event) => {
           if (!expanded) {
             event.preventDefault();
+            onDismissOutside?.();
           }
         }}
         onMouseDown={(event) => {
@@ -118,9 +130,26 @@ export function AddToVocabularyPopover({
         ) : (
           <Button
             className="h-7 rounded-md border border-border bg-popover px-2.5 text-micro font-medium text-popover-foreground shadow-sm hover:bg-accent"
+            data-slot="add-to-vocabulary-trigger"
             onClick={() => {
               onExpand?.();
+              setValue(selectedText);
               setExpanded(true);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                event.preventDefault();
+                (onDismissTrigger ?? onCancel)();
+                return;
+              }
+              if (event.key === 'Tab') {
+                event.preventDefault();
+                if (event.shiftKey) {
+                  (onTabBackward ?? onCancel)();
+                } else {
+                  onTabForward?.();
+                }
+              }
             }}
             size="sm"
             type="button"

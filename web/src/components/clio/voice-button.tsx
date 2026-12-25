@@ -7,6 +7,7 @@ import { NamedTooltip } from './primitives/icon-button';
 import { VoiceLevelMeter } from './voice-level-meter';
 import { VoiceMenu, type VoiceMenuReason } from './voice-menu';
 import { ELEVENLABS_ACCOUNT_URL } from '@/lib/voice/pricing';
+import type { VoiceStartOverride } from '@/providers/voice-settings-provider';
 import type { VoiceModelState, VoiceProblem } from '@/tauri/voice';
 import { formatVoiceDuration, formatVoiceProblemMessage } from './voice-copy';
 
@@ -37,7 +38,7 @@ export function VoiceButton({
   activeDownload: VoiceModelState | null;
   onMenuOpenChange: (open: boolean) => void;
   onClick: () => void;
-  onStartDictation: () => void;
+  onStartDictation: (override?: VoiceStartOverride) => void;
   onOpenVoiceSettings: () => void;
 }) {
   const showRing = Boolean(activeDownload && !active);
@@ -218,7 +219,7 @@ export function VoiceInlineNotice({
         <CheckIcon aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
         <span className="truncate">{t`${term} added`}</span>
         <button
-          className="shrink-0 rounded px-1.5 py-0.5 font-medium text-muted-foreground hover:bg-hover hover:text-foreground"
+          className="shrink-0 rounded px-1.5 py-0.5 font-medium text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onClick={onUndoTerm}
           type="button"
         >
@@ -241,7 +242,7 @@ export function VoiceInlineNotice({
       <span className="min-w-0 truncate">{message}</span>
       {problem.code === 'no_microphone' ? (
         <button
-          className="shrink-0 font-medium text-foreground underline-offset-4 hover:underline"
+          className="shrink-0 rounded font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onClick={onOpenVoiceSettings}
           type="button"
         >
@@ -249,7 +250,7 @@ export function VoiceInlineNotice({
         </button>
       ) : problem.code === 'elevenlabs_quota_exceeded' ? (
         <a
-          className="inline-flex shrink-0 items-center gap-1 font-medium text-foreground underline-offset-4 hover:underline"
+          className="inline-flex shrink-0 items-center gap-1 rounded font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           href={ELEVENLABS_ACCOUNT_URL}
           rel="noreferrer"
           target="_blank"
@@ -263,7 +264,7 @@ export function VoiceInlineNotice({
         problem.code === 'download_interrupted' ||
         problem.code === 'insufficient_space' ? (
         <button
-          className="shrink-0 font-medium text-foreground underline-offset-4 hover:underline"
+          className="shrink-0 rounded font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onClick={onRetry}
           type="button"
         >
@@ -272,7 +273,7 @@ export function VoiceInlineNotice({
       ) : null}
       <button
         aria-label={t`Dismiss`}
-        className="inline-flex shrink-0 items-center justify-center rounded p-0.5 text-muted-foreground hover:text-foreground"
+        className="inline-flex shrink-0 items-center justify-center rounded p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         onClick={onDismiss}
         type="button"
       >

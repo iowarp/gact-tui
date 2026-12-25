@@ -39988,6 +39988,7 @@ msgstr ""
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/settings-mcp-services.tsx
+#: src/components/clio/voice-menu.tsx
 msgid "Retry {title}"
 msgstr ""
 

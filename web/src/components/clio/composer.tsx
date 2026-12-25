@@ -471,6 +471,12 @@ export function ClioComposer({
             )
           : 'w-full',
       )}
+      onKeyDown={(event) => {
+        if (voice.isListeningHere && event.key === 'Escape') {
+          event.preventDefault();
+          voice.discardDictation();
+        }
+      }}
       ref={rootRef}
     >
       <span aria-live="polite" className="sr-only" role="status">
@@ -478,11 +484,21 @@ export function ClioComposer({
       </span>
       {voice.vocabSelection ? (
         <AddToVocabularyPopover
-          key={`${voice.ownerKey}:${voice.vocabSelection.start}:${voice.vocabSelection.end}:${voice.vocabSelection.trimmed}`}
+          key={voice.ownerKey}
           anchorRect={voice.vocabSelection.rect}
           onCancel={voice.handleCancelVocabularyPopover}
+          onDismissOutside={voice.handleUnpinVocabularySelection}
+          onDismissTrigger={voice.handleDismissVocabularyTrigger}
           onExpand={voice.handleExpandVocabularyPopover}
           onSubmit={voice.handleAddVocabularyTerm}
+          onTabBackward={voice.handleCancelVocabularyPopover}
+          onTabForward={() => {
+            voice.handleUnpinVocabularySelection();
+            const nextControl = rootRef.current?.querySelector<HTMLElement>(
+              '[data-slot="composer-voice-notice"] button:not([disabled]), [data-slot="composer-voice-problem"] button:not([disabled]), [data-slot="composer-toolbar"] button:not([disabled])',
+            );
+            nextControl?.focus();
+          }}
           selectedText={voice.vocabSelection.trimmed}
         />
       ) : null}
@@ -771,6 +787,31 @@ export function ClioComposer({
             }
             if (composerReferences.handleKeyDown(event)) return;
             if (
+              event.key === 'Tab' &&
+              !event.shiftKey &&
+              !event.ctrlKey &&
+              !event.altKey &&
+              !event.metaKey &&
+              !popoverOpen &&
+              voice.vocabSelection
+            ) {
+              event.preventDefault();
+              voice.handleExpandVocabularyPopover();
+              const trigger = document.querySelector<HTMLElement>(
+                '[data-slot="add-to-vocabulary-trigger"]',
+              );
+              if (trigger) {
+                trigger.focus();
+              } else {
+                window.requestAnimationFrame(() => {
+                  document
+                    .querySelector<HTMLElement>('[data-slot="add-to-vocabulary-trigger"]')
+                    ?.focus();
+                });
+              }
+              return;
+            }
+            if (
               event.key === 'Escape' &&
               !popoverOpen &&
               pendingSend &&
@@ -885,7 +926,7 @@ export function ClioComposer({
               onClick={voice.handleMicClick}
               onMenuOpenChange={voice.setMenuOpen}
               onOpenVoiceSettings={voice.openVoiceSettings}
-              onStartDictation={() => void voice.startDictation()}
+              onStartDictation={(override) => void voice.startDictation(override)}
             />
             <ComposerSubmitControls
               state={state}

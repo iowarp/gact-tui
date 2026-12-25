@@ -4,6 +4,7 @@ import type {
   VoiceProblem,
 } from '@/tauri/voice';
 import { buildElevenLabsKeyterms } from './engine-terms';
+import { resolveElevenLabsLanguageCode } from './languages';
 import type { VoiceEngine, VoiceEngineStartOptions } from './types';
 
 export const ELEVENLABS_REALTIME_URL = 'wss://api.elevenlabs.io/v1/speech-to-text/realtime';
@@ -77,8 +78,9 @@ export function buildElevenLabsRealtimeUrl(params: {
   url.searchParams.set('audio_format', 'pcm_16000');
   url.searchParams.set('commit_strategy', 'manual');
   url.searchParams.set('token', params.token);
-  if (params.language) {
-    url.searchParams.set('language_code', params.language);
+  const languageCode = resolveElevenLabsLanguageCode(params.language);
+  if (languageCode) {
+    url.searchParams.set('language_code', languageCode);
   }
   for (const term of params.keyterms) {
     url.searchParams.append('keyterms', term);

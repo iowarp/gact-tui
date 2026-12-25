@@ -140,6 +140,25 @@ export interface DesktopLocalEngineConfig {
   keepLoadedMinutes: number;
 }
 
+interface LocalVoiceSession {
+  readonly id: string;
+  cancelled: boolean;
+  finishStarted: boolean;
+  finishCompleted: boolean;
+  closed: boolean;
+  nativeStartCalled: boolean;
+  nativeStartSettled: boolean;
+  unlisteners: UnlistenFn[];
+}
+
+function safeUnlisten(unlisten: UnlistenFn): void {
+  try {
+    unlisten();
+  } catch {
+    // Ignore unlisten errors.
+  }
+}
+
 /**
  * Local speech recognition engine backed by Tauri commands and the `clio-voice` helper.
  * Exposes `faintTailWords = 3` so the composer renders the last three words faint
@@ -149,8 +168,7 @@ export class DesktopLocalVoiceEngine implements VoiceEngine {
   readonly faintTailWords = 3;
 
   private readonly config: DesktopLocalEngineConfig;
-  private sessionId = '';
-  private unlisteners: UnlistenFn[] = [];
+  private activeSession: LocalVoiceSession | null = null;
   private textListeners = new Set<(text: string, settled: boolean) => void>();
   private levelListeners = new Set<(level: number) => void>();
   private problemListeners = new Set<(problem: VoiceProblem) => void>();
@@ -176,41 +194,145 @@ export class DesktopLocalVoiceEngine implements VoiceEngine {
   }
 
   async start(options: VoiceEngineStartOptions): Promise<{ usingDefaultFallback: boolean }> {
-    this.sessionId = `voice-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const previous = this.activeSession;
+    if (previous) {
+      this.cancelSession(previous);
+      if (previous.nativeStartCalled) {
+        await voiceLocalDiscard(previous.id).catch(() => undefined);
+      }
+    }
+
+    const session: LocalVoiceSession = {
+      id: `voice-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      cancelled: false,
+      finishStarted: false,
+      finishCompleted: false,
+      closed: false,
+      nativeStartCalled: false,
+      nativeStartSettled: false,
+      unlisteners: [],
+    };
+    this.activeSession = session;
     this.lastText = '';
-    await this.cleanupListeners();
 
-    const currentSessionId = this.sessionId;
-    this.unlisteners = await Promise.all([
-      listenVoiceLocalText((payload) => {
-        if (payload.session_id !== currentSessionId) return;
-        this.lastText = payload.text;
-        for (const listener of this.textListeners) listener(payload.text, false);
-      }),
-      listenVoiceLevel((payload) => {
-        if (payload.session_id !== currentSessionId) return;
-        for (const listener of this.levelListeners) listener(payload.level);
-      }),
-      listenVoiceLocalProblem((payload) => {
-        if (payload.session_id !== currentSessionId) return;
-        for (const listener of this.problemListeners) listener(payload.problem);
-      }),
-    ]);
+    const isLive = () =>
+      !session.cancelled &&
+      !session.finishStarted &&
+      !session.closed &&
+      this.activeSession === session;
 
-    const result = await voiceLocalStart({
-      sessionId: currentSessionId,
-      modelId: this.config.modelId,
-      language: options.language ?? null,
-      hotwords: buildLocalHotwords(options.terms, options.strength),
-      strength: VOICE_STRENGTH_SCORE[options.strength],
-      deviceId: this.config.deviceId,
-      pauseMedia: this.config.pauseMedia,
-      threads: this.config.threads,
-      keepLoadedMinutes: this.config.keepLoadedMinutes,
-    });
+    const attach = (promise: Promise<UnlistenFn>): Promise<void> =>
+      promise.then((unlisten) => {
+        if (!isLive()) {
+          safeUnlisten(unlisten);
+          return;
+        }
+        session.unlisteners.push(unlisten);
+      });
+
+    try {
+      await Promise.all([
+        attach(
+          listenVoiceLocalText((payload) => {
+            if (payload.session_id !== session.id || !isLive()) return;
+            this.lastText = payload.text;
+            for (const listener of this.textListeners) listener(payload.text, false);
+          }),
+        ),
+        attach(
+          listenVoiceLevel((payload) => {
+            if (payload.session_id !== session.id || !isLive()) return;
+            for (const listener of this.levelListeners) listener(payload.level);
+          }),
+        ),
+        attach(
+          listenVoiceLocalProblem((payload) => {
+            if (payload.session_id !== session.id || !isLive()) return;
+            this.teardownSession(session);
+            for (const listener of this.problemListeners) listener(payload.problem);
+          }),
+        ),
+      ]);
+    } catch (error) {
+      this.teardownSession(session);
+      throw error;
+    }
+
+    if (!isLive()) {
+      this.teardownSession(session);
+      return { usingDefaultFallback: false };
+    }
+
+    session.nativeStartCalled = true;
+    let result: Awaited<ReturnType<typeof voiceLocalStart>>;
+    try {
+      result = await voiceLocalStart({
+        sessionId: session.id,
+        modelId: this.config.modelId,
+        language: options.language ?? null,
+        hotwords: buildLocalHotwords(options.terms, options.strength),
+        strength: VOICE_STRENGTH_SCORE[options.strength],
+        deviceId: this.config.deviceId,
+        pauseMedia: this.config.pauseMedia,
+        threads: this.config.threads,
+        keepLoadedMinutes: this.config.keepLoadedMinutes,
+      });
+    } catch (error) {
+      session.nativeStartSettled = true;
+      const finishInFlight =
+        session.finishStarted &&
+        !session.finishCompleted &&
+        !session.cancelled &&
+        this.activeSession === session;
+      if (finishInFlight) {
+        return { usingDefaultFallback: false };
+      }
+      const alreadyTerminated =
+        session.cancelled ||
+        session.finishStarted ||
+        session.finishCompleted ||
+        session.closed ||
+        this.activeSession !== session;
+      this.teardownSession(session);
+      if (alreadyTerminated) {
+        return { usingDefaultFallback: false };
+      }
+      throw error;
+    }
+
+    session.nativeStartSettled = true;
+
+    const finishInFlight =
+      session.finishStarted &&
+      !session.finishCompleted &&
+      !session.cancelled &&
+      this.activeSession === session;
+    if (finishInFlight) {
+      // Finish is already in flight on Rust for this exact session ID.
+      // Do NOT send voiceLocalDiscard here: Rust EngineCmd::Discard actively resolves
+      // an in-progress finishing_reply with an empty string, which would erase the
+      // dictated sentence when Start's IPC reply merely lagged behind Finish.
+      // finish()'s finally block owns teardown once voiceLocalFinish settles.
+      return { usingDefaultFallback: false };
+    }
+
+    if (
+      session.cancelled ||
+      session.finishCompleted ||
+      session.closed ||
+      this.activeSession !== session
+    ) {
+      this.teardownSession(session);
+      if (result.ok) {
+        // Truly late native start resolved after Discard or after Finish already completed:
+        // discard by this exact session ID so capture cannot remain open or affect a newer session.
+        await voiceLocalDiscard(session.id).catch(() => undefined);
+      }
+      return { usingDefaultFallback: false };
+    }
 
     if (!result.ok) {
-      await this.cleanupListeners();
+      this.teardownSession(session);
       for (const listener of this.problemListeners) listener(result.problem);
       throw result.problem;
     }
@@ -219,38 +341,62 @@ export class DesktopLocalVoiceEngine implements VoiceEngine {
   }
 
   async finish(): Promise<string> {
-    const id = this.sessionId;
-    if (!id) return this.lastText;
+    const session = this.activeSession;
+    if (!session || session.cancelled || session.closed) return this.lastText;
+
+    if (!session.nativeStartCalled) {
+      // Finish arrived before native start was invoked; cancel cleanly without starting mic.
+      session.finishStarted = true;
+      session.finishCompleted = true;
+      this.teardownSession(session);
+      return this.lastText;
+    }
+
+    session.finishStarted = true;
     try {
-      const response = await voiceLocalFinish(id);
+      // Send voiceLocalFinish immediately by session ID without awaiting an unresolved
+      // voiceLocalStart: Rust reserves its Starting slot before the first await and
+      // releases it immediately on voice_local_finish(session_id), preventing a delayed
+      // permission/storage prompt from opening the mic after push-to-talk release, while
+      // still flushing and returning final text for normal running dictation.
+      const response = await voiceLocalFinish(session.id);
+      if (session.cancelled) {
+        return this.lastText;
+      }
       const finalText = response?.text ?? this.lastText;
       this.lastText = finalText;
       for (const listener of this.textListeners) listener(finalText, true);
       return finalText;
     } finally {
-      this.sessionId = '';
-      await this.cleanupListeners();
+      session.finishCompleted = true;
+      this.teardownSession(session);
     }
   }
 
   async discard(): Promise<void> {
-    const id = this.sessionId;
-    this.sessionId = '';
-    await this.cleanupListeners();
-    if (id) {
-      await voiceLocalDiscard(id).catch(() => undefined);
+    const session = this.activeSession;
+    if (!session) return;
+    const shouldDiscardNative = session.nativeStartCalled;
+    this.cancelSession(session);
+    if (shouldDiscardNative) {
+      await voiceLocalDiscard(session.id).catch(() => undefined);
     }
   }
 
-  private async cleanupListeners(): Promise<void> {
-    const current = this.unlisteners;
-    this.unlisteners = [];
+  private cancelSession(session: LocalVoiceSession): void {
+    session.cancelled = true;
+    this.teardownSession(session);
+  }
+
+  private teardownSession(session: LocalVoiceSession): void {
+    session.closed = true;
+    if (this.activeSession === session) {
+      this.activeSession = null;
+    }
+    const current = session.unlisteners;
+    session.unlisteners = [];
     for (const unlisten of current) {
-      try {
-        unlisten();
-      } catch {
-        // Ignore unlisten errors.
-      }
+      safeUnlisten(unlisten);
     }
   }
 }
