@@ -122,6 +122,10 @@ export function useComposerHeldSend({
   return { held, hold, cancel };
 }
 
+export interface ArrivalSendRecord {
+  status: 'pending' | 'cancelled' | 'dispatched';
+}
+
 /**
  * A first message typed while the local service was starting goes out once, as
  * soon as the composer is ready and has a resolved model.
@@ -134,6 +138,7 @@ export function useComposerArrivalSend({
   state,
   rootRef,
   nextDeliveryRef,
+  slot,
 }: {
   sendOnArrival: boolean;
   ready: boolean;
@@ -142,18 +147,33 @@ export function useComposerArrivalSend({
   state: RunState;
   rootRef: RefObject<HTMLDivElement | null>;
   nextDeliveryRef: RefObject<HeldDelivery | undefined>;
+  slot?: ComposerDraftSlot<ArrivalSendRecord | null>;
 }) {
   const dispatchedRef = useRef(false);
-  const [pending, setPending] = useState(sendOnArrival);
+  const [pending, setPending] = useState(() => {
+    const kept = slot?.read();
+    if (kept) return kept.status === 'pending' && hasContent;
+    return sendOnArrival && hasContent;
+  });
 
   if (pending && !hasContent) {
     setPending(false);
   }
   const activePending = pending && hasContent;
 
+  useEffect(() => {
+    if (dispatchedRef.current) return;
+    if (activePending) {
+      slot?.write({ status: 'pending' });
+    } else if (slot?.read()?.status === 'pending') {
+      slot?.write({ status: 'cancelled' });
+    }
+  }, [activePending, slot]);
+
   const cancel = useCallback(() => {
+    slot?.write({ status: 'cancelled' });
     setPending(false);
-  }, []);
+  }, [slot]);
 
   useEffect(() => {
     if (!activePending || dispatchedRef.current) return;
@@ -161,11 +181,17 @@ export function useComposerArrivalSend({
     const form = rootRef.current?.querySelector('form');
     const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
     if (!form || !submit || submit.disabled) return;
+    const kept = slot?.read();
+    if (kept && kept.status !== 'pending') {
+      queueMicrotask(() => setPending(false));
+      return;
+    }
     dispatchedRef.current = true;
+    slot?.write({ status: 'dispatched' });
     nextDeliveryRef.current = composerDelivery(state, false);
     form.requestSubmit();
     queueMicrotask(() => setPending(false));
-  }, [activePending, needsModel, nextDeliveryRef, ready, rootRef, state]);
+  }, [activePending, needsModel, nextDeliveryRef, ready, rootRef, slot, state]);
 
   return { pending: activePending, cancel };
 }

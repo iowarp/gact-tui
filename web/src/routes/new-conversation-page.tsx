@@ -132,7 +132,11 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
   const connectSource = intent?.scope === connectionScope(settings) ? intent : undefined;
   const connection = useConnectionIndicatorState();
   const repository = useRepository();
-  const draft = useComposerDraft(workspaceId, { persist: false });
+  // The first message typed while the desktop's local service was starting.
+  // Seed the draft synchronously so render #1 sees its content before arrival-send hooks run.
+  const [startup] = useState(readStartupMessage);
+  const initialDraftText = moved?.text || (startup.text.trim() ? startup.text : '');
+  const draft = useComposerDraft(workspaceId, { persist: false }, initialDraftText);
   const [filesViewActive, setFilesViewActive] = useState(false);
   const data = useWorkspaceData({
     contextTargetId: '',
@@ -170,14 +174,9 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
   const model = resolvedDefault?.model;
   const [agentChoice, setAgentChoice] = useState<string | undefined>(moved?.agentRef);
   const pickedModel = useRef<{ provider: string; model: string }>(undefined);
-  // The first message typed while the desktop's local service was starting.
-  const [startup] = useState(readStartupMessage);
   useEffect(() => {
-    // Once, on arrival: the moved draft's text, unless this workspace's draft has its own.
-    if (moved?.text && !draft.readValue()) draft.onValueChange(moved.text);
-    else if (startup.text.trim() && !draft.readValue()) draft.onValueChange(startup.text);
     if (startup.text) takeStartupMessage();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the arrival state
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- consume the arrival message once
   }, []);
   // Plugin changes made to the agent before the first message (the Agent window).
   const [draftDelta, setDraftDelta] = useState<AgentDelta>(emptyAgentDelta);
