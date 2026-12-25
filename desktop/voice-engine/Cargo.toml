@@ -1,0 +1,21 @@
+[package]
+name = "clio-voice"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Local streaming speech recognition helper for CLIO Desktop powered by sherpa-onnx."
+
+[features]
+default = ["sherpa"]
+sherpa = ["dep:sherpa-onnx"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+unicode-normalization = "0.1"
+sherpa-onnx = { version = "2.0.4", optional = true }
+
+[profile.release]
+strip = true
+lto = "thin"
+codegen-units = 1

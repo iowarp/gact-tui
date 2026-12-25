@@ -101,6 +101,7 @@ mod tray;
 mod update_channel;
 mod update_lease;
 mod viewer_origin;
+mod voice;
 mod workspace_terminal;
 
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -245,6 +246,7 @@ pub fn run() {
         .manage(sse_registry::SseRegistry::new())
         .manage(storage_oauth::StorageOAuth::default())
         .manage(terminal_pty::TerminalRegistry::new())
+        .manage(voice::VoiceService::new())
         .invoke_handler(tauri::generate_handler![
             storage_oauth::storage_oauth_listen,
             storage_oauth::storage_oauth_receive,
@@ -311,11 +313,42 @@ pub fn run() {
             notifications::show_notification,
             notifications::take_notification_open,
             notifications::set_attention_badge,
-            notifications::open_notification_settings
+            notifications::open_notification_settings,
+            voice::voice_models_status,
+            voice::voice_model_download,
+            voice::voice_model_cancel,
+            voice::voice_model_remove,
+            voice::voice_list_devices,
+            voice::voice_open_mic_settings,
+            voice::voice_local_start,
+            voice::voice_local_finish,
+            voice::voice_local_discard,
+            voice::voice_capture_start,
+            voice::voice_capture_stop,
+            voice::voice_elevenlabs_status,
+            voice::voice_elevenlabs_save_key,
+            voice::voice_elevenlabs_remove_key,
+            voice::voice_elevenlabs_token
         ])
         .setup(move |app| {
             startup_window::record_setup_entered();
             notifications::install(app.handle());
+            if let Ok(app_data) = app.path().app_local_data_dir() {
+                let voice_storage = if brand_backend::is_managed_install() {
+                    app.path()
+                        .resource_dir()
+                        .map(sidecar_setup::plain_path)
+                        .ok()
+                        .and_then(|res| {
+                            sidecar_setup::prepare_managed_storage_root(&res, &app_data).ok()
+                        })
+                        .unwrap_or_else(|| app_data.clone())
+                } else {
+                    app_data
+                };
+                app.state::<voice::VoiceService>()
+                    .init_storage(sidecar_setup::plain_path(voice_storage));
+            }
             let version = app.package_info().version.to_string();
             package_version::remember_app_version(&version);
             // Resolve + remember the persisted boot-log path before anything
@@ -953,6 +986,9 @@ pub(crate) fn shutdown_owned_services<R: tauri::Runtime>(
         }
         if let Some(terminals) = aux_app.try_state::<terminal_pty::TerminalRegistry>() {
             terminals.shutdown_all();
+        }
+        if let Some(voice) = aux_app.try_state::<voice::VoiceService>() {
+            voice.shutdown();
         }
     });
 

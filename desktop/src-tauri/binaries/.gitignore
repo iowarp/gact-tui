@@ -1,3 +1,4 @@
 clio-agent-*
+clio-voice-*
 !.gitignore
 !README.md
