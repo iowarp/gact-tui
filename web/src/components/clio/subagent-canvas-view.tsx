@@ -1,13 +1,14 @@
-import type { Artifact, SubagentRun } from '@clio/core/v3';
+import type { Artifact, RunState, SubagentRun } from '@clio/core/v3';
 import { ArrowUpLeftIcon, WorkflowIcon } from 'lucide-react';
-import { useContext, type ReactNode } from 'react';
+import { useContext, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useActiveModelOptions } from '@/hooks/use-active-model-options';
-import { useFlowRun } from '@/hooks/use-flow-run';
+import { useFlowRun, useFlowTaskRecord } from '@/hooks/use-flow-run';
 import { useLiveSessionTranscript } from '@/hooks/use-live-session-transcript';
 import { useNow } from '@/hooks/use-now';
 import { useWorkspaceCapabilities } from '@/hooks/use-workspace-capabilities';
 import { formatDuration } from '@/lib/format';
+import { agentTaskToSubagent } from '@/lib/session-agent-tasks';
 import { useLiveStore } from '@/store/live-store';
 import { ClioConversation } from './conversation';
 import { FlowRunCard } from './flow-run-card';
@@ -85,12 +86,55 @@ function SubagentFrame({
   );
 }
 
+const SETTLED_RUN_STATES: ReadonlySet<RunState> = new Set([
+  'completed',
+  'failed',
+  'cancelled',
+  'interrupted',
+  'stopped',
+  'yielded',
+]);
+
+function isWaitingRunState(state: RunState | undefined): boolean {
+  return state === 'waiting_permission' || state === 'waiting_user';
+}
+
+function resolveSubagentState(
+  storeState: RunState,
+  taskState: RunState | undefined,
+  childSessionState: RunState | undefined,
+  childRunning: boolean,
+): RunState {
+  if (childRunning && !isWaitingRunState(taskState) && !isWaitingRunState(childSessionState)) {
+    return 'running';
+  }
+  if (taskState && SETTLED_RUN_STATES.has(taskState)) return taskState;
+  if (SETTLED_RUN_STATES.has(storeState)) return storeState;
+  if (taskState) return taskState;
+  if (childSessionState && SETTLED_RUN_STATES.has(childSessionState)) return childSessionState;
+  return storeState;
+}
+
 /** "running 2m", "completed 14m": the child's state in words and how long it ran. */
-function stateFact(subagent: SubagentRun, startedAt: string | undefined, now: number): string {
+function stateFact(
+  subagent: SubagentRun,
+  startedAt: string | undefined,
+  endedAt: string | undefined,
+  now: number,
+): string {
   const word = subagent.state.replaceAll('_', ' ');
   const started = startedAt ? Date.parse(startedAt) : Number.NaN;
+  const ended = endedAt ? Date.parse(endedAt) : Number.NaN;
   const span =
-    subagent.state === 'running' && Number.isFinite(started) ? now - started : subagent.duration_ms;
+    subagent.state === 'running' && Number.isFinite(started)
+      ? now - started
+      : (subagent.duration_ms ??
+        (SETTLED_RUN_STATES.has(subagent.state) &&
+        Number.isFinite(started) &&
+        Number.isFinite(ended) &&
+        ended >= started
+          ? ended - started
+          : undefined));
   return span === undefined || span < 0 ? word : `${word} ${formatDuration(span, 'compact')}`;
 }
 
@@ -104,7 +148,20 @@ export function ClioSubagentCanvasView({
   onOpenConversation,
 }: ClioSubagentCanvasViewProps) {
   const navigation = useContext(PresentationNavigation);
-  const childSessionId = subagent.child_session_id;
+  const liveSubagent = useLiveStore(
+    (state) =>
+      state.entities.subagents[subagent.id] ??
+      (subagent.child_session_id
+        ? Object.values(state.entities.subagents).find(
+            (entry) => entry.child_session_id === subagent.child_session_id,
+          )
+        : undefined),
+  );
+  const storeSubagent = useMemo(
+    () => (liveSubagent ? { ...subagent, ...liveSubagent } : subagent),
+    [liveSubagent, subagent],
+  );
+  const childSessionId = storeSubagent.child_session_id;
   const { entities, messages, transcript, earlier } = useLiveSessionTranscript(
     workspaceId,
     childSessionId,
@@ -114,16 +171,60 @@ export function ClioSubagentCanvasView({
   // activity stays open step by step and folds once the answer begins.
   const activeTurnId = childSessionId ? entities.active_turns[childSessionId] : undefined;
   const childSession = childSessionId ? entities.sessions[childSessionId] : undefined;
+  const childRunning = childSession?.state === 'running' || Boolean(activeTurnId);
+  const taskQuery = useFlowTaskRecord(
+    storeSubagent.id,
+    Boolean(storeSubagent.id) && (!SETTLED_RUN_STATES.has(storeSubagent.state) || childRunning),
+  );
+  const wasChildRunningRef = useRef(childRunning);
+  const refetchTask = taskQuery.refetch;
+  useEffect(() => {
+    const wasRunning = wasChildRunningRef.current;
+    wasChildRunningRef.current = childRunning;
+    if (
+      wasRunning &&
+      !childRunning &&
+      storeSubagent.id &&
+      !SETTLED_RUN_STATES.has(storeSubagent.state)
+    ) {
+      void refetchTask();
+    }
+  }, [childRunning, refetchTask, storeSubagent.id, storeSubagent.state]);
+  const taskSubagent = useMemo(
+    () => (taskQuery.data ? agentTaskToSubagent(taskQuery.data) : undefined),
+    [taskQuery.data],
+  );
+  const currentSubagent = useMemo<SubagentRun>(
+    () => ({
+      ...storeSubagent,
+      ...(taskSubagent ?? {}),
+      session_id: taskSubagent?.session_id || storeSubagent.session_id,
+      ...(taskSubagent?.child_session_id || storeSubagent.child_session_id
+        ? { child_session_id: taskSubagent?.child_session_id || storeSubagent.child_session_id }
+        : {}),
+      title: storeSubagent.title || taskSubagent?.title || subagent.title,
+      ...(storeSubagent.duration_ms !== undefined ? { duration_ms: storeSubagent.duration_ms } : {}),
+      ...(storeSubagent.model_choice ? { model_choice: storeSubagent.model_choice } : {}),
+      state: resolveSubagentState(
+        storeSubagent.state,
+        taskSubagent?.state,
+        childSession?.state,
+        childRunning,
+      ),
+    }),
+    [childRunning, childSession?.state, storeSubagent, subagent.title, taskSubagent],
+  );
   const preparation = {
     sessionState:
-      childSession?.state ?? (subagent.state === 'running' ? ('running' as const) : undefined),
+      childSession?.state ??
+      (currentSubagent.state === 'running' ? ('running' as const) : undefined),
     activeTurnId,
     activeTurnResponded: Boolean(
       activeTurnId && childSessionId && entities.responded_turns[childSessionId] === activeTurnId,
     ),
   };
 
-  const now = useNow(subagent.state === 'running');
+  const now = useNow(currentSubagent.state === 'running');
   const workspaceCapabilities = useWorkspaceCapabilities();
   const modelState = useActiveModelOptions({
     ...workspaceCapabilities,
@@ -131,15 +232,15 @@ export function ClioSubagentCanvasView({
     session: childSession,
   });
   const flowRun = useFlowRun(
-    subagent.session_id,
-    subagent.id,
-    Boolean(subagent.session_id && subagent.id),
+    currentSubagent.session_id,
+    currentSubagent.id,
+    Boolean(currentSubagent.session_id && currentSubagent.id),
   );
   const flowData = flowRun.data ?? undefined;
 
   if (!childSessionId) {
     return (
-      <SubagentFrame subagent={subagent}>
+      <SubagentFrame subagent={currentSubagent}>
         <StateView
           className="min-h-0 flex-1"
           detail={t`The service did not provide a child-session destination.`}
@@ -159,7 +260,7 @@ export function ClioSubagentCanvasView({
             <IconButton
               icon={<WorkflowIcon />}
               label={t`Open flow view`}
-              onClick={() => navigation.onOpenFlow?.(subagent.id, subagent.title)}
+              onClick={() => navigation.onOpenFlow?.(currentSubagent.id, currentSubagent.title)}
               size="sm"
             />
           ) : null}
@@ -169,22 +270,27 @@ export function ClioSubagentCanvasView({
             <IconButton
               icon={<ArrowUpLeftIcon />}
               label={t`Make central`}
-              onClick={() => onOpenConversation(subagent)}
+              onClick={() => onOpenConversation(currentSubagent)}
               size="sm"
             />
           )}
         </>
       }
-      subagent={subagent}
+      subagent={currentSubagent}
       what={
         <>
           <span className="tabular-nums" data-frame-position="">
-            {stateFact(subagent, childSession?.created_at, now)}
+            {stateFact(
+              currentSubagent,
+              taskQuery.data?.created_at || childSession?.created_at,
+              taskQuery.data?.updated_at || childSession?.updated_at,
+              now,
+            )}
           </span>
-          {subagent.agent_id ? <span>{subagent.agent_id}</span> : null}
-          {subagent.model_choice ? (
+          {currentSubagent.agent_id ? <span>{currentSubagent.agent_id}</span> : null}
+          {currentSubagent.model_choice ? (
             <span className="flex min-w-0 [&_[data-slot=subagent-model]]:border-0 [&_[data-slot=subagent-model]]:p-0 [&_[data-slot=subagent-model]]:text-caption">
-              <SubagentModel choice={subagent.model_choice} />
+              <SubagentModel choice={currentSubagent.model_choice} />
             </span>
           ) : null}
           {entities.stream === 'live' ? null : (
@@ -205,15 +311,15 @@ export function ClioSubagentCanvasView({
             flow={{
               flow: flowData.flow,
               label: flowLabel(flowData.flow),
-              handle: subagent.id,
+              handle: currentSubagent.id,
             }}
-            sessionId={subagent.session_id}
+            sessionId={currentSubagent.session_id}
           />
         </div>
       ) : null}
       <div className="min-h-0 flex-1">
         <ClioConversation
-          agentName={subagent.title}
+          agentName={currentSubagent.title}
           sessionId={childSessionId}
           actionLifecycles={entities.a2ui_action_lifecycles}
           artifacts={entities.artifacts}
@@ -236,12 +342,12 @@ export function ClioSubagentCanvasView({
       <div className="shrink-0 border-t border-border/60 bg-background px-3 py-2.5">
         <ChildSessionComposer
           effort={modelState.activeEffort}
-          model={subagent.model_choice?.ran.model_id ?? modelState.activeModel}
+          model={currentSubagent.model_choice?.ran.model_id ?? modelState.activeModel}
           modelOptions={modelState.modelOptions}
-          parentSessionId={subagent.session_id}
-          provider={subagent.model_choice?.ran.provider_id ?? modelState.activeProvider}
+          parentSessionId={currentSubagent.session_id}
+          provider={currentSubagent.model_choice?.ran.provider_id ?? modelState.activeProvider}
           sessionId={childSessionId}
-          state={childSession?.state ?? (subagent.state === 'running' ? 'running' : 'completed')}
+          state={childSession?.state ?? (currentSubagent.state === 'running' ? 'running' : 'completed')}
           variant="welcome"
           workspaceId={workspaceId}
         />
