@@ -13,6 +13,10 @@ use crate::voice::elevenlabs::{exchange_single_use_token, save_api_key_at, Token
 use crate::voice::engine::{
     compute_wait_action, replay_text_caught_up, strength_to_boost_score, StallKind, WaitAction,
 };
+use crate::voice::media::{
+    select_resumable_live_indices, should_pause_session, should_resume_session, PlaybackSnapshot,
+    PlaybackState,
+};
 use crate::voice::models::{
     download_and_install_entry, model_dir, model_part_path, ModelCatalogEntry, ModelManager,
     REQUIRED_MODEL_FILES,
@@ -27,11 +31,11 @@ use bzip2::Compression;
 use sha2::{Digest, Sha256};
 use std::f64::consts::PI;
 use std::fs;
-use std::io::{BufRead, BufReader, Write};
+use std::io::{self, BufRead, BufReader, Write};
 use std::net::TcpListener;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -824,4 +828,314 @@ fn engine_wait_action_handles_write_stall_without_false_timeouts_on_healthy_spee
             ..
         }
     ));
+}
+
+#[test]
+fn v16_media_resumes_only_exact_paused_eligible_sessions() {
+    #[derive(Clone, Debug)]
+    struct FakeSession {
+        com_id: u64,
+        _app_id: &'static str,
+        snapshot: Option<PlaybackSnapshot>,
+    }
+
+    let paused_playable = Some(PlaybackSnapshot {
+        status: PlaybackState::Paused,
+        is_pause_enabled: false,
+        is_play_enabled: true,
+    });
+    let playing_pausable = Some(PlaybackSnapshot {
+        status: PlaybackState::Playing,
+        is_pause_enabled: true,
+        is_play_enabled: false,
+    });
+
+    assert!(should_pause_session(playing_pausable));
+    assert!(!should_pause_session(paused_playable));
+    assert!(!should_pause_session(Some(PlaybackSnapshot {
+        status: PlaybackState::Playing,
+        is_pause_enabled: false,
+        is_play_enabled: false,
+    })));
+    assert!(!should_pause_session(None));
+
+    assert!(should_resume_session(true, paused_playable));
+    assert!(!should_resume_session(false, paused_playable));
+    assert!(!should_resume_session(true, playing_pausable));
+    assert!(!should_resume_session(
+        true,
+        Some(PlaybackSnapshot {
+            status: PlaybackState::Paused,
+            is_pause_enabled: false,
+            is_play_enabled: false,
+        })
+    ));
+    for state in [
+        PlaybackState::Closed,
+        PlaybackState::Opened,
+        PlaybackState::Changing,
+        PlaybackState::Stopped,
+        PlaybackState::Playing,
+        PlaybackState::Other,
+    ] {
+        assert!(!should_resume_session(
+            true,
+            Some(PlaybackSnapshot {
+                status: state,
+                is_pause_enabled: true,
+                is_play_enabled: true,
+            })
+        ));
+    }
+
+    // CLIO paused Chrome tab 1 (com_id 101), Chrome tab 2 (com_id 102) was already paused
+    // (never tracked), Spotify session (com_id 201) was paused by CLIO then removed,
+    // VLC session (com_id 301) was paused by CLIO then manually resumed by user,
+    // Edge session (com_id 401) was paused by CLIO then stopped,
+    // Firefox session (com_id 501) was paused by CLIO then play control disabled.
+    let tracked = vec![
+        FakeSession {
+            com_id: 101,
+            _app_id: "Chrome",
+            snapshot: paused_playable,
+        },
+        FakeSession {
+            com_id: 201,
+            _app_id: "Spotify",
+            snapshot: paused_playable,
+        },
+        FakeSession {
+            com_id: 301,
+            _app_id: "VLC",
+            snapshot: paused_playable,
+        },
+        FakeSession {
+            com_id: 401,
+            _app_id: "Edge",
+            snapshot: paused_playable,
+        },
+        FakeSession {
+            com_id: 501,
+            _app_id: "Firefox",
+            snapshot: paused_playable,
+        },
+    ];
+
+    let live = vec![
+        // Unrelated already-paused tab from the SAME app ("Chrome"): must NOT resume.
+        FakeSession {
+            com_id: 102,
+            _app_id: "Chrome",
+            snapshot: paused_playable,
+        },
+        // Exact Chrome tab CLIO paused, still Paused and play-enabled: MUST resume.
+        FakeSession {
+            com_id: 101,
+            _app_id: "Chrome",
+            snapshot: paused_playable,
+        },
+        // Replacement Spotify session with same app_id ("Spotify") but new com_id: must NOT resume.
+        FakeSession {
+            com_id: 202,
+            _app_id: "Spotify",
+            snapshot: paused_playable,
+        },
+        // Already playing VLC session: must NOT resume.
+        FakeSession {
+            com_id: 301,
+            _app_id: "VLC",
+            snapshot: playing_pausable,
+        },
+        // Stopped Edge session: must NOT resume.
+        FakeSession {
+            com_id: 401,
+            _app_id: "Edge",
+            snapshot: Some(PlaybackSnapshot {
+                status: PlaybackState::Stopped,
+                is_pause_enabled: false,
+                is_play_enabled: true,
+            }),
+        },
+        // Ineligible Firefox session (play control disabled): must NOT resume.
+        FakeSession {
+            com_id: 501,
+            _app_id: "Firefox",
+            snapshot: Some(PlaybackSnapshot {
+                status: PlaybackState::Paused,
+                is_pause_enabled: false,
+                is_play_enabled: false,
+            }),
+        },
+    ];
+
+    let resumable =
+        select_resumable_live_indices(&tracked, &live, |a, b| a.com_id == b.com_id, |s| s.snapshot);
+    assert_eq!(resumable, vec![1]);
+}
+
+#[test]
+fn models_spawn_failure_clears_busy_preserves_part_and_allows_retry_and_cancel() {
+    let dir = temp_test_dir("spawn-failure");
+    let entry = ModelCatalogEntry {
+        id: VoiceModelId::En,
+        url: "http://127.0.0.1:1/unused.tar.bz2".to_string(),
+        download_bytes: 1024,
+        unpacked_bytes: 2048,
+        sha256: "0".repeat(64),
+    };
+    let manager = Arc::new(ModelManager::new_with_catalog(&dir, vec![entry]));
+    fs::create_dir_all(manager.models_dir()).expect("create models dir");
+
+    // Seed a resumable .part file that must be preserved across a spawn failure.
+    let part_path = model_part_path(manager.models_dir(), VoiceModelId::En);
+    let partial_payload = b"partial-resumable-bytes";
+    fs::write(&part_path, partial_payload).expect("seed part file");
+
+    let events: Arc<Mutex<Vec<VoiceModelState>>> = Arc::new(Mutex::new(Vec::new()));
+    let events_for_run1 = Arc::clone(&events);
+    let err = manager
+        .start_download_with_spawner(
+            VoiceModelId::En,
+            move |state| events_for_run1.lock().unwrap().push(state),
+            |_name, _work| Err(io::Error::new(io::ErrorKind::WouldBlock, "thread limit")),
+        )
+        .expect_err("spawn failure must be surfaced");
+    assert!(err.contains("thread limit"));
+
+    // Emitted Downloading then Failed with preserved bytes_downloaded.
+    let recorded = events.lock().unwrap().clone();
+    assert_eq!(recorded.len(), 2);
+    assert_eq!(recorded[0].phase, VoiceModelPhase::Downloading);
+    assert_eq!(recorded[1].phase, VoiceModelPhase::Failed);
+    assert_eq!(recorded[1].error_code, Some(VoiceModelErrorCode::Unknown));
+    assert_eq!(recorded[1].bytes_downloaded, partial_payload.len() as u64);
+
+    // Status reflects Failed (not stuck Downloading), and .part is intact on disk.
+    let status = manager
+        .status_all()
+        .into_iter()
+        .find(|s| s.id == VoiceModelId::En)
+        .expect("en status");
+    assert_eq!(status.phase, VoiceModelPhase::Failed);
+    assert_eq!(
+        fs::read(&part_path).expect("part preserved"),
+        partial_payload
+    );
+
+    // Retry is NOT blocked after spawn failure.
+    let retry_spawned = Arc::new(AtomicBool::new(false));
+    let retry_spawned_clone = Arc::clone(&retry_spawned);
+    manager
+        .start_download_with_spawner(
+            VoiceModelId::En,
+            |_| {},
+            move |_name, _work| {
+                retry_spawned_clone.store(true, Ordering::SeqCst);
+                Ok(())
+            },
+        )
+        .expect("retry after spawn failure must proceed");
+    assert!(retry_spawned.load(Ordering::SeqCst));
+
+    // Simulate another spawn failure, then verify cancel_download clears it immediately
+    // without waiting on a nonexistent worker.
+    let _ = manager.remove_model(VoiceModelId::En, |_| {});
+    fs::write(&part_path, partial_payload).expect("re-seed part");
+    let _ = manager.start_download_with_spawner(
+        VoiceModelId::En,
+        |_| {},
+        |_name, _work| Err(io::Error::new(io::ErrorKind::WouldBlock, "thread limit")),
+    );
+    let cancel_events: Arc<Mutex<Vec<VoiceModelState>>> = Arc::new(Mutex::new(Vec::new()));
+    let cancel_events_clone = Arc::clone(&cancel_events);
+    manager.cancel_download(VoiceModelId::En, move |state| {
+        cancel_events_clone.lock().unwrap().push(state);
+    });
+    let cancelled = cancel_events.lock().unwrap().clone();
+    assert_eq!(cancelled.len(), 1);
+    assert_eq!(cancelled[0].phase, VoiceModelPhase::NotInstalled);
+    assert!(!part_path.exists());
+
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn models_spawn_failure_clears_only_own_run_and_handles_concurrent_cancel() {
+    let dir = temp_test_dir("spawn-failure-races");
+    let entry = ModelCatalogEntry {
+        id: VoiceModelId::En,
+        url: "http://127.0.0.1:1/unused.tar.bz2".to_string(),
+        download_bytes: 1024,
+        unpacked_bytes: 2048,
+        sha256: "0".repeat(64),
+    };
+    let manager = Arc::new(ModelManager::new_with_catalog(&dir, vec![entry]));
+    fs::create_dir_all(manager.models_dir()).expect("create models dir");
+    let part_path = model_part_path(manager.models_dir(), VoiceModelId::En);
+    fs::write(&part_path, b"resumable").expect("seed part");
+
+    // Case 1: Run 1 is replaced by Run 2 before Run 1's spawner returns Err.
+    // Run 1's cleanup must NOT overwrite Run 2's Downloading state or emit stale Failed.
+    let run1_events: Arc<Mutex<Vec<VoiceModelState>>> = Arc::new(Mutex::new(Vec::new()));
+    let run1_events_clone = Arc::clone(&run1_events);
+    let manager_in_spawner = Arc::clone(&manager);
+    let err = manager
+        .start_download_with_spawner(
+            VoiceModelId::En,
+            move |state| run1_events_clone.lock().unwrap().push(state),
+            move |_name, _work| {
+                // Remove Run 1 and start Run 2 (leaves Run 2 in Downloading).
+                let _ = manager_in_spawner.remove_model(VoiceModelId::En, |_| {});
+                manager_in_spawner
+                    .start_download_with_spawner(VoiceModelId::En, |_| {}, |_, _| Ok(()))
+                    .expect("run 2 starts");
+                Err(io::Error::new(
+                    io::ErrorKind::WouldBlock,
+                    "run1 spawn failed",
+                ))
+            },
+        )
+        .expect_err("run 1 spawn error returned");
+    assert!(err.contains("run1 spawn failed"));
+    assert_eq!(run1_events.lock().unwrap().len(), 1); // only Run 1's initial Downloading
+    let status = manager
+        .status_all()
+        .into_iter()
+        .find(|s| s.id == VoiceModelId::En)
+        .expect("en status");
+    assert_eq!(status.phase, VoiceModelPhase::Downloading);
+
+    // Case 2: Concurrent cancel_download fires while Run 3's spawn fails.
+    // Cleanup must remove Run 3, delete .part, and emit NotInstalled so cancel never hangs.
+    let _ = manager.remove_model(VoiceModelId::En, |_| {});
+    fs::write(&part_path, b"resumable").expect("re-seed part");
+    let run3_events: Arc<Mutex<Vec<VoiceModelState>>> = Arc::new(Mutex::new(Vec::new()));
+    let run3_events_clone = Arc::clone(&run3_events);
+    let manager_for_cancel = Arc::clone(&manager);
+    manager
+        .start_download_with_spawner(
+            VoiceModelId::En,
+            move |state| run3_events_clone.lock().unwrap().push(state),
+            move |_name, _work| {
+                manager_for_cancel.cancel_download(VoiceModelId::En, |_| {});
+                Err(io::Error::new(
+                    io::ErrorKind::WouldBlock,
+                    "run3 spawn failed",
+                ))
+            },
+        )
+        .expect("concurrently cancelled run completes cleanly");
+    let run3_recorded = run3_events.lock().unwrap().clone();
+    assert_eq!(run3_recorded.len(), 2);
+    assert_eq!(run3_recorded[0].phase, VoiceModelPhase::Downloading);
+    assert_eq!(run3_recorded[1].phase, VoiceModelPhase::NotInstalled);
+    assert!(!part_path.exists());
+    let status_after_cancel = manager
+        .status_all()
+        .into_iter()
+        .find(|s| s.id == VoiceModelId::En)
+        .expect("en status");
+    assert_eq!(status_after_cancel.phase, VoiceModelPhase::NotInstalled);
+
+    let _ = fs::remove_dir_all(&dir);
 }
