@@ -101,6 +101,7 @@ mod tray;
 mod update_channel;
 mod update_lease;
 mod viewer_origin;
+mod voice;
 mod workspace_terminal;
 
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -245,6 +246,7 @@ pub fn run() {
         .manage(sse_registry::SseRegistry::new())
         .manage(storage_oauth::StorageOAuth::default())
         .manage(terminal_pty::TerminalRegistry::new())
+        .manage(voice::VoiceService::new())
         .invoke_handler(tauri::generate_handler![
             storage_oauth::storage_oauth_listen,
             storage_oauth::storage_oauth_receive,
@@ -311,7 +313,22 @@ pub fn run() {
             notifications::show_notification,
             notifications::take_notification_open,
             notifications::set_attention_badge,
-            notifications::open_notification_settings
+            notifications::open_notification_settings,
+            voice::voice_models_status,
+            voice::voice_model_download,
+            voice::voice_model_cancel,
+            voice::voice_model_remove,
+            voice::voice_list_devices,
+            voice::voice_open_mic_settings,
+            voice::voice_local_start,
+            voice::voice_local_finish,
+            voice::voice_local_discard,
+            voice::voice_capture_start,
+            voice::voice_capture_stop,
+            voice::voice_elevenlabs_status,
+            voice::voice_elevenlabs_save_key,
+            voice::voice_elevenlabs_remove_key,
+            voice::voice_elevenlabs_token
         ])
         .setup(move |app| {
             startup_window::record_setup_entered();
@@ -351,6 +368,9 @@ pub fn run() {
                         Err(error) => {
                             let msg = format!("resolve desktop app-data directory: {error}");
                             supervisor_boot_log::boot_log_line(&msg);
+                            boot_handle
+                                .state::<voice::VoiceService>()
+                                .fail_storage(msg.clone());
                             let sup = boot_handle.state::<Mutex<Supervisor>>();
                             supervisor_state::lock_recover(&sup).set_error(msg);
                             return;
@@ -365,6 +385,9 @@ pub fn run() {
                         Err(error) => {
                             let msg = format!("resolve desktop resource directory: {error}");
                             supervisor_boot_log::boot_log_line(&msg);
+                            boot_handle
+                                .state::<voice::VoiceService>()
+                                .fail_storage(msg.clone());
                             let sup = boot_handle.state::<Mutex<Supervisor>>();
                             supervisor_state::lock_recover(&sup).set_error(msg);
                             return;
@@ -377,6 +400,9 @@ pub fn run() {
                             Err(error) => {
                                 let msg = format!("prepare managed storage root: {error}");
                                 supervisor_boot_log::boot_log_line(&msg);
+                                boot_handle
+                                    .state::<voice::VoiceService>()
+                                    .fail_storage(msg.clone());
                                 let sup = boot_handle.state::<Mutex<Supervisor>>();
                                 supervisor_state::lock_recover(&sup).set_error(msg);
                                 return;
@@ -385,6 +411,14 @@ pub fn run() {
                     } else {
                         app_data.clone()
                     };
+
+                    // Reuse the resolved managed storage root for voice models
+                    // without blocking first paint or silently falling back elsewhere,
+                    // and auto-resume any interrupted `.part` downloads.
+                    boot_handle.state::<voice::VoiceService>().init_storage(
+                        boot_handle.clone(),
+                        sidecar_setup::plain_path(managed_storage.clone()),
+                    );
 
                     if let Err(error) = sidecar_setup::install_model_cache_env(&managed_storage) {
                         supervisor_boot_log::boot_log_line(&format!(
@@ -490,6 +524,9 @@ pub fn run() {
                 #[cfg(target_os = "macos")]
                 tauri::WindowEvent::CloseRequested { api, .. } => {
                     api.prevent_close();
+                    if let Some(voice) = window.app_handle().try_state::<voice::VoiceService>() {
+                        voice.release_capture_for_window(window.label());
+                    }
                     // Hiding a fullscreen window leaves an empty black Space;
                     // leave fullscreen first and hide once its animation ends.
                     if window.is_fullscreen().unwrap_or(false) {
@@ -513,6 +550,7 @@ pub fn run() {
                     api.prevent_close();
                     let seq = CLOSE_PROMPT_SEQ.fetch_add(1, Ordering::SeqCst) + 1;
                     let app_handle = window.app_handle().clone();
+                    let window_label = window.label().to_string();
                     let _ = app_handle.emit(CLOSE_REQUESTED_EVENT, CloseRequestedPayload { seq });
                     thread::spawn(move || {
                         thread::sleep(CLOSE_PROMPT_ACK_TIMEOUT);
@@ -522,6 +560,12 @@ pub fn run() {
                         // cycle is in flight), so compare, don't just
                         // check "any ack ever happened".
                         if CLOSE_PROMPT_ACKED_SEQ.load(Ordering::SeqCst) < seq {
+                            if let Some(voice) = app_handle.try_state::<voice::VoiceService>() {
+                                voice.release_capture_for_window(&window_label);
+                                if window_label != "main" {
+                                    voice.release_capture_for_window("main");
+                                }
+                            }
                             if let Some(window) = app_handle.get_webview_window("main") {
                                 let _ = window.hide();
                             }
@@ -529,9 +573,28 @@ pub fn run() {
                         }
                     });
                 }
+                // Hiding a focused window (e.g. Windows/Linux "Keep running"
+                // hide-to-tray via `getCurrentWindow().hide()`) delivers
+                // `Focused(false)` after clearing visibility, whereas Alt-Tab
+                // leaves `is_visible() == Ok(true)`. Release capture owned by
+                // this window immediately and notify the WebView so its
+                // listening indicator is already cleared when reopened.
+                tauri::WindowEvent::Focused(false) => {
+                    if matches!(window.is_visible(), Ok(false)) {
+                        if let Some(voice) = window.app_handle().try_state::<voice::VoiceService>()
+                        {
+                            voice.release_capture_for_window(window.label());
+                        }
+                    }
+                }
                 // Native window destruction is one of the quit entry points
                 // request_quit guards against double teardown.
-                tauri::WindowEvent::Destroyed => request_quit(window.app_handle()),
+                tauri::WindowEvent::Destroyed => {
+                    if let Some(voice) = window.app_handle().try_state::<voice::VoiceService>() {
+                        voice.release_capture_for_window(window.label());
+                    }
+                    request_quit(window.app_handle());
+                }
                 _ => {}
             }
         })
@@ -825,6 +888,9 @@ pub(crate) fn request_quit_with<R: tauri::Runtime>(app: &tauri::AppHandle<R>, re
         supervisor_boot_log::boot_log_line("relays on quit: left running, as chosen");
     }
     if !keep_window {
+        if let Some(voice) = app.try_state::<voice::VoiceService>() {
+            voice.release_capture_for_window("main");
+        }
         if let Some(window) = app.get_webview_window("main") {
             let _ = window.hide();
         }
@@ -953,6 +1019,9 @@ pub(crate) fn shutdown_owned_services<R: tauri::Runtime>(
         }
         if let Some(terminals) = aux_app.try_state::<terminal_pty::TerminalRegistry>() {
             terminals.shutdown_all();
+        }
+        if let Some(voice) = aux_app.try_state::<voice::VoiceService>() {
+            voice.shutdown();
         }
     });
 

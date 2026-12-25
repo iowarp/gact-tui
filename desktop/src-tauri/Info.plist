@@ -17,5 +17,7 @@
     <string>ja</string>
     <string>el</string>
   </array>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>CLIO uses your microphone for voice dictation.</string>
 </dict>
 </plist>

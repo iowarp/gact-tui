@@ -43,6 +43,7 @@ import { dirname, isAbsolute, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { resolveBrandConfig } from '../../branding/brand-config.mjs';
+import { buildVoiceEngine } from './build-voice-engine.mjs';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const desktopDir = resolve(scriptDir, '..');
@@ -309,8 +310,21 @@ function signBundledRuntime(tauriArgs, overlays) {
   }
 }
 
+function ensureVoiceEngineSidecar(tauriArgs) {
+  const command = tauriArgs[0];
+  if (command !== 'build' && command !== 'dev') return;
+  const targetIndex = tauriArgs.indexOf('--target');
+  const target = targetIndex >= 0 ? tauriArgs[targetIndex + 1] ?? null : null;
+  buildVoiceEngine({
+    target,
+    debug: false,
+    skipIfPresent: command === 'dev',
+  });
+}
+
 function main(argv) {
   const { tauriArgs, extraOverlayPaths } = parseArgv(argv);
+  ensureVoiceEngineSidecar(tauriArgs);
   const overlays = resolveOverlayPaths({ extraOverlayPaths, platform: process.platform });
   signBundledRuntime(tauriArgs, overlays);
   let configArgs = [];

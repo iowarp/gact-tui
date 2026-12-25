@@ -184,9 +184,10 @@ jobs:
         with:
           path: |
             desktop/src-tauri/target/
+            desktop/voice-engine/target/
             ~/.cargo/registry/
             ~/.cargo/git/
-          key: ${{ matrix.os }}-cargo-${{ hashFiles('desktop/src-tauri/Cargo.toml', 'desktop/src-tauri/Cargo.lock') }}
+          key: ${{ matrix.os }}-cargo-${{ hashFiles('desktop/src-tauri/Cargo.toml', 'desktop/src-tauri/Cargo.lock', 'desktop/voice-engine/Cargo.toml', 'desktop/voice-engine/Cargo.lock') }}
           restore-keys: ${{ matrix.os }}-cargo-
       - name: Linux desktop and WebDriver dependencies
         if: runner.os == 'Linux'
@@ -198,6 +199,7 @@ jobs:
             librsvg2-dev \
             libayatana-appindicator3-dev \
             libdbus-1-dev \
+            libasound2-dev \
             patchelf \
             webkit2gtk-driver \
             xvfb
@@ -208,6 +210,9 @@ jobs:
         env:
           GOWORK: 'off'
         run: go test ./... -count=1
+      - name: Voice engine protocol and vocabulary tests
+        working-directory: desktop/voice-engine
+        run: cargo test --no-default-features
       # Tauri's beforeBuildCommand (build:bundle) builds the webview bundle.
       - name: Build the native debug application
         run: pnpm --filter @clio/desktop tauri:build:debug

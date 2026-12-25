@@ -12,15 +12,17 @@ use std::sync::Mutex;
 const CREDENTIAL_SERVICE: &str = "ai.iowarp.gact.desktop.connection";
 const PROVIDER_CREDENTIAL_SERVICE: &str = "ai.iowarp.gact.desktop.provider";
 pub(crate) const SSH_KEY_CREDENTIAL_SERVICE: &str = "ai.iowarp.gact.desktop.ssh_key";
+pub(crate) const VOICE_CREDENTIAL_SERVICE: &str = "ai.iowarp.gact.desktop.voice";
 pub(crate) const SSH_KEYRING_REF_PREFIX: &str = "clio-keyring:";
 const ACCOUNT_INDEX_SLOT: &str = "__clio_account_index__";
 
 static INDEX_LOCK: Mutex<()> = Mutex::new(());
 
-const DESKTOP_SERVICES: [&str; 3] = [
+const DESKTOP_SERVICES: [&str; 4] = [
     CREDENTIAL_SERVICE,
     PROVIDER_CREDENTIAL_SERVICE,
     SSH_KEY_CREDENTIAL_SERVICE,
+    VOICE_CREDENTIAL_SERVICE,
 ];
 
 /// Return true if `value` is a CLIO OS-keyring reference for an SSH private key.
@@ -358,6 +360,35 @@ pub async fn delete_remote_ssh_identity(credential_id: String) -> Result<(), Str
     tauri::async_runtime::spawn_blocking(move || ssh_identity_delete_sync(&credential_id))
         .await
         .map_err(|error| format!("SSH identity removal task failed: {error}"))?
+}
+
+/// Load a voice-provider secret from the dedicated OS keyring service.
+pub(crate) fn voice_secret_load_sync(account: &str) -> Result<Option<String>, String> {
+    credential_chunks::load(&cached_slots(VOICE_CREDENTIAL_SERVICE), account)
+}
+
+/// Save a voice-provider secret in the dedicated OS keyring service.
+pub(crate) fn voice_secret_save_sync(account: &str, secret: &str) -> Result<(), String> {
+    if secret.is_empty() {
+        return Err("An empty API key cannot be stored.".to_string());
+    }
+    credential_chunks::save(
+        &cached_slots_for_write(VOICE_CREDENTIAL_SERVICE, account),
+        account,
+        secret,
+    )?;
+    record_indexed_account(VOICE_CREDENTIAL_SERVICE, account);
+    Ok(())
+}
+
+/// Delete a voice-provider secret from the dedicated OS keyring service.
+pub(crate) fn voice_secret_delete_sync(account: &str) -> Result<(), String> {
+    credential_chunks::delete(
+        &cached_slots_for_write(VOICE_CREDENTIAL_SERVICE, account),
+        account,
+    )?;
+    forget_indexed_account(VOICE_CREDENTIAL_SERVICE, account);
+    Ok(())
 }
 
 /// Purge all credentials owned by CLIO Desktop (connections, providers, SSH
