@@ -326,7 +326,9 @@ fn startup_auto_resumes_interrupted_part_but_not_user_cancelled_download() {
     assert!(ml_part.is_file());
 
     let mut cancelled_state = None;
-    manager_cancel.cancel_download(VoiceModelId::Ml, |s| cancelled_state = Some(s));
+    manager_cancel
+        .cancel_download(VoiceModelId::Ml, |s| cancelled_state = Some(s))
+        .expect("cancel_download succeeds");
     assert_eq!(
         cancelled_state.expect("emitted cancel state").phase,
         VoiceModelPhase::NotInstalled
@@ -1048,9 +1050,11 @@ fn models_spawn_failure_clears_busy_preserves_part_and_allows_retry_and_cancel()
     );
     let cancel_events: Arc<Mutex<Vec<VoiceModelState>>> = Arc::new(Mutex::new(Vec::new()));
     let cancel_events_clone = Arc::clone(&cancel_events);
-    manager.cancel_download(VoiceModelId::En, move |state| {
-        cancel_events_clone.lock().unwrap().push(state);
-    });
+    manager
+        .cancel_download(VoiceModelId::En, move |state| {
+            cancel_events_clone.lock().unwrap().push(state);
+        })
+        .expect("cancel_download succeeds");
     let cancelled = cancel_events.lock().unwrap().clone();
     assert_eq!(cancelled.len(), 1);
     assert_eq!(cancelled[0].phase, VoiceModelPhase::NotInstalled);
@@ -1117,7 +1121,9 @@ fn models_spawn_failure_clears_only_own_run_and_handles_concurrent_cancel() {
             VoiceModelId::En,
             move |state| run3_events_clone.lock().unwrap().push(state),
             move |_name, _work| {
-                manager_for_cancel.cancel_download(VoiceModelId::En, |_| {});
+                manager_for_cancel
+                    .cancel_download(VoiceModelId::En, |_| {})
+                    .expect("cancel_download succeeds");
                 Err(io::Error::new(
                     io::ErrorKind::WouldBlock,
                     "run3 spawn failed",
