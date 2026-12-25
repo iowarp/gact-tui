@@ -16,7 +16,10 @@ import { SANDBOX_SETUP_POLL_MS } from '@/lib/runtime-limits';
 import { configSourceLabel } from '@/lib/config-source-label';
 import { humanizeProtocolValue } from '@/components/clio/presentation-labels';
 import { TechnicalDetails } from '@/components/clio/technical-details';
-import { sandboxReasonLabel } from '@/components/clio/sandbox-acknowledgement';
+import {
+  sandboxReasonLabel,
+  useSyncExternalAgentsWithSandbox,
+} from '@/components/clio/sandbox-acknowledgement';
 import { INFRA_FACTS_GRID, InfraRow, type InfraStatus } from '@/components/clio/infrastructure-row';
 import { InfraRowChevron, InfraRowToggle } from '@/components/clio/infrastructure-row-toggle';
 import { KeyValueGrid, type KeyValueItem } from '@/components/clio/primitives/key-value-grid';
@@ -96,6 +99,7 @@ export function SandboxFoundationRow({ integration }: { integration: ServiceInte
     },
   });
   const row = sandbox.data;
+  useSyncExternalAgentsWithSandbox(row);
   const pollGaveUpOnErrors = sandbox.failureCount >= MAX_CONSECUTIVE_POLL_ERRORS;
   const polling = (row?.setup_in_progress ?? false) && !pollGaveUpOnErrors && !pollExhausted;
 
