@@ -736,12 +736,9 @@ pub async fn voice_local_start(
 
     let session_for_chunk = session_id.clone();
     let app_for_level = app.clone();
+    let active_for_chunk = Arc::clone(&active_arc);
     let engine_for_chunk = Arc::clone(&engine);
     let allow_for_chunk = Arc::clone(&allow_chunks);
-    #[cfg(windows)]
-    let active_for_vis = Arc::clone(&active_arc);
-    #[cfg(windows)]
-    let engine_for_vis = Arc::clone(&engine);
 
     let session_for_err = session_id.clone();
     let app_for_err = app.clone();
@@ -814,19 +811,6 @@ pub async fn voice_local_start(
             return Ok(Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded)));
         }
 
-        let media_guard = if pause_media {
-            Some(MediaGuard::pause_or_mute())
-        } else {
-            None
-        };
-
-        if !still_owned() {
-            if let Some(mut media) = media_guard {
-                media.restore();
-            }
-            return Ok(Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded)));
-        }
-
         let request = LocalDictationRequest {
             session_id: session_for_startup.clone(),
             model_id,
@@ -838,15 +822,29 @@ pub async fn voice_local_start(
             keep_loaded_minutes,
         };
 
-        // Start local dictation BEFORE opening the microphone stream so sample 0
-        // and all early frames are buffered in the helper supervisor and never dropped.
+        // Start local dictation BEFORE pausing media or opening the microphone
+        // stream so supervisor startup/channel failures never open capture or
+        // disturb OS media, and early audio frames are never dropped.
         let sink = Box::new(TauriEngineSink {
             app: app_for_sink,
             active: active_for_sink,
             engine: engine_for_sink,
             token,
         });
-        engine_for_startup.start_dictation(request, sink);
+        if let Err(problem) = engine_for_startup.start_dictation(request, sink) {
+            return Ok(Err(problem));
+        }
+
+        if !still_owned() {
+            engine_for_startup.discard_dictation(session_for_startup);
+            return Ok(Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded)));
+        }
+
+        let media_guard = if pause_media {
+            Some(MediaGuard::pause_or_mute())
+        } else {
+            None
+        };
 
         if !still_owned() {
             engine_for_startup.discard_dictation(session_for_startup);
@@ -865,11 +863,31 @@ pub async fn voice_local_start(
                 #[cfg(windows)]
                 if started_visible && owner_hwnd.map(|h| !is_hwnd_visible(h)).unwrap_or(false) {
                     release_capture_for_token_off_thread(
-                        &active_for_vis,
-                        &engine_for_vis,
+                        &active_for_chunk,
+                        &engine_for_chunk,
                         token,
                         true,
                     );
+                    return;
+                }
+                if let Err(problem) =
+                    engine_for_chunk.push_audio(session_for_chunk.clone(), samples)
+                {
+                    if allow_for_chunk.swap(false, Ordering::AcqRel) {
+                        release_capture_for_token_off_thread(
+                            &active_for_chunk,
+                            &engine_for_chunk,
+                            token,
+                            false,
+                        );
+                        let _ = app_for_level.emit(
+                            EVENT_VOICE_LOCAL_PROBLEM,
+                            VoiceLocalProblemEvent {
+                                session_id: session_for_chunk.clone(),
+                                problem,
+                            },
+                        );
+                    }
                     return;
                 }
                 let _ = app_for_level.emit(
@@ -879,7 +897,6 @@ pub async fn voice_local_start(
                         level,
                     },
                 );
-                engine_for_chunk.push_audio(session_for_chunk.clone(), samples);
             },
             move |problem| {
                 release_capture_for_token_off_thread(&active_for_err, &engine_for_err, token, false);
@@ -946,7 +963,7 @@ pub async fn voice_local_finish(
         engine.finish_dictation(session_id)
     })
     .await
-    .map_err(|err| format!("Failed to finish local dictation: {err}"))?;
+    .map_err(|err| format!("Failed to finish local dictation: {err}"))??;
     Ok(VoiceLocalFinishResponse { text })
 }
 
@@ -1114,7 +1131,6 @@ pub async fn voice_capture_start(
     };
 
     if !state.commit_capture(token, started.handle, media_guard) {
-        state.engine.discard_dictation(session_id);
         return Ok(VoiceStartResult::err(VoiceProblem::new(
             VoiceProblemCode::CaptureSuperseded,
         )));

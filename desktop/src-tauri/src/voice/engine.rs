@@ -500,57 +500,87 @@ struct ActiveDictation {
 
 /// Handle to the single background `clio-voice` supervisor actor.
 pub struct LocalEngineSupervisor {
-    cmd_tx: Sender<EngineCmd>,
-    join: std::sync::Mutex<Option<JoinHandle<()>>>,
+    event_tx: Option<Sender<ActorEvent>>,
+    startup_error: Option<String>,
+    join: Mutex<Option<JoinHandle<()>>>,
 }
 
 impl LocalEngineSupervisor {
     pub fn new() -> Self {
-        let (cmd_tx, cmd_rx) = mpsc::channel();
-        let join = std::thread::Builder::new()
+        let (event_tx, event_rx) = mpsc::channel::<ActorEvent>();
+        let actor_tx = event_tx.clone();
+        match std::thread::Builder::new()
             .name("clio-voice-supervisor".to_string())
-            .spawn(move || run_supervisor(cmd_rx))
-            .ok();
-        Self {
-            cmd_tx,
-            join: std::sync::Mutex::new(join),
+            .spawn(move || run_supervisor(actor_tx, event_rx))
+        {
+            Ok(join) => Self {
+                event_tx: Some(event_tx),
+                startup_error: None,
+                join: Mutex::new(Some(join)),
+            },
+            Err(err) => {
+                // `actor_tx` and `event_rx` were dropped with the unspawned
+                // closure; drop `event_tx` as well so no endpoints linger.
+                drop(event_tx);
+                Self {
+                    event_tx: None,
+                    startup_error: Some(format!(
+                        "Could not start local voice supervisor thread: {err}"
+                    )),
+                    join: Mutex::new(None),
+                }
+            }
         }
     }
 
-    pub fn start_dictation(&self, request: LocalDictationRequest, sink: Box<dyn EngineSink>) {
-        let _ = self.cmd_tx.send(EngineCmd::Start { request, sink });
+    fn unavailable_reason(&self) -> String {
+        self.startup_error
+            .clone()
+            .unwrap_or_else(|| "Local voice supervisor is no longer running.".to_string())
     }
 
-    pub fn push_audio(&self, session_id: String, samples: Vec<i16>) {
-        let _ = self.cmd_tx.send(EngineCmd::Audio {
+    fn send_cmd(&self, cmd: EngineCmd) -> Result<(), String> {
+        let Some(ref tx) = self.event_tx else {
+            return Err(self.unavailable_reason());
+        };
+        tx.send(ActorEvent::Cmd(cmd))
+            .map_err(|_| self.unavailable_reason())
+    }
+
+    pub fn start_dictation(
+        &self,
+        request: LocalDictationRequest,
+        sink: Box<dyn EngineSink>,
+    ) -> Result<(), VoiceProblem> {
+        self.send_cmd(EngineCmd::Start { request, sink })
+            .map_err(|msg| VoiceProblem::with_message(VoiceProblemCode::HelperStopped, msg))
+    }
+
+    pub fn push_audio(&self, session_id: String, samples: Vec<i16>) -> Result<(), VoiceProblem> {
+        self.send_cmd(EngineCmd::Audio {
             session_id,
             samples,
-        });
+        })
+        .map_err(|msg| VoiceProblem::with_message(VoiceProblemCode::HelperStopped, msg))
     }
 
-    pub fn finish_dictation(&self, session_id: String) -> String {
+    pub fn finish_dictation(&self, session_id: String) -> Result<String, String> {
         let (tx, rx) = mpsc::channel();
-        if self
-            .cmd_tx
-            .send(EngineCmd::Finish {
-                session_id,
-                reply: tx,
-            })
-            .is_err()
-        {
-            return String::new();
-        }
+        self.send_cmd(EngineCmd::Finish {
+            session_id,
+            reply: tx,
+        })?;
         // Wait for actual helper completion or a real failure/stall cleanup in
         // the supervisor (which always resolves `tx` with final or preserved text).
-        rx.recv().unwrap_or_default()
+        rx.recv().map_err(|_| self.unavailable_reason())
     }
 
     pub fn discard_dictation(&self, session_id: String) {
-        let _ = self.cmd_tx.send(EngineCmd::Discard { session_id });
+        let _ = self.send_cmd(EngineCmd::Discard { session_id });
     }
 
     pub fn shutdown(&self) {
-        let _ = self.cmd_tx.send(EngineCmd::Shutdown);
+        let _ = self.send_cmd(EngineCmd::Shutdown);
         if let Ok(mut guard) = self.join.lock() {
             if let Some(join) = guard.take() {
                 let _ = join.join();
@@ -810,23 +840,7 @@ fn spawn_helper_child(
     Ok(running)
 }
 
-fn run_supervisor(cmd_rx: Receiver<EngineCmd>) {
-    let (event_tx, event_rx) = mpsc::channel::<ActorEvent>();
-
-    // Forward commands into the unified actor event stream.
-    let forward_tx = event_tx.clone();
-    std::thread::Builder::new()
-        .name("clio-voice-cmd-fwd".to_string())
-        .spawn(move || {
-            while let Ok(cmd) = cmd_rx.recv() {
-                let is_shutdown = matches!(cmd, EngineCmd::Shutdown);
-                if forward_tx.send(ActorEvent::Cmd(cmd)).is_err() || is_shutdown {
-                    break;
-                }
-            }
-        })
-        .ok();
-
+fn run_supervisor(event_tx: Sender<ActorEvent>, event_rx: Receiver<ActorEvent>) {
     let mut child: Option<RunningChild> = None;
     let mut generation: u64 = 0;
     let mut next_stream_id: u64 = 1;
