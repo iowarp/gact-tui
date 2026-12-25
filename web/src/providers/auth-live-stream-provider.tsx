@@ -11,6 +11,7 @@ import { changesMcpServerStatus, invalidateMcpServerStatus } from '@/lib/mcp-ser
 import { invalidatePluginDependents } from '@/lib/plugin-dependent-reads';
 import { queryKeys } from '@/lib/query-keys';
 import { STREAM_RECONNECT_BASE_MS } from '@/lib/runtime-limits';
+import { clearPluginPages } from '@/lib/a2ui/plugin-tab-store';
 import { clearCachedSessionModelReferences } from '@/lib/session-model-state';
 import {
   dispatchMemoryChangeFrame,
@@ -117,6 +118,9 @@ export function AuthLiveStreamSubscriber() {
       streamStateRef.current = createGlobalStreamState(scope);
       resetMemoryChangeSeenIds();
     }
+    return () => {
+      clearPluginPages(scope);
+    };
   }, [scope]);
 
   useEffect(() => {

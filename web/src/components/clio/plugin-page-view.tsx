@@ -77,12 +77,13 @@ function usePluginPageStream(contextSessionId: string | undefined) {
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   useEffect(() => {
     if (!contextSessionId) return;
     const controller = new AbortController();
     const interactionsKey = [
       'plugin-page-interactions',
-      connectionScope(settings),
+      scope,
       contextSessionId,
     ];
     const listen = async () => {
@@ -91,7 +92,7 @@ function usePluginPageStream(contextSessionId: string | undefined) {
       while (!controller.signal.aborted) {
         try {
           if (!first) {
-            rereadPluginPages();
+            rereadPluginPages(scope);
             notifyA2uiViewersReconnected();
           }
           first = false;
@@ -101,11 +102,11 @@ function usePluginPageStream(contextSessionId: string | undefined) {
             controller.signal,
           )) {
             if (frame.cursor) cursor = frame.cursor;
-            dispatchPluginTabFrame(frame, contextSessionId);
+            dispatchPluginTabFrame(frame, contextSessionId, scope);
             dispatchServerSurfaceRefusalFrame(frame, contextSessionId);
             dispatchA2uiVisualRequestFrame(frame);
             if (frame.eventName === 'stream.gap') {
-              rereadPluginPages();
+              rereadPluginPages(scope);
               notifyA2uiViewersReconnected();
             }
             if (pluginsUpdatedByFrame(frame)) {
@@ -124,7 +125,7 @@ function usePluginPageStream(contextSessionId: string | undefined) {
     };
     void listen();
     return () => controller.abort();
-  }, [contextSessionId, queryClient, repository, settings]);
+  }, [contextSessionId, queryClient, repository, scope]);
 }
 
 /**
@@ -169,14 +170,17 @@ export function PluginPageView({
   const { settings } = useConnectionSettings();
   const inPractice = usePracticeLayer();
   const pageId = page.id;
-  const state = usePluginPageState(pageId);
-  const reopen = useCallback(() => void openPluginPage(repository, pageId), [repository, pageId]);
-  const retry = useCallback(
-    () => void openPluginPage(repository, pageId, { retry: true }),
-    [repository, pageId],
-  );
-  const cancel = useCallback(() => cancelPluginPageOpen(pageId), [pageId]);
   const scope = connectionScope(settings);
+  const state = usePluginPageState(pageId, scope);
+  const reopen = useCallback(
+    () => void openPluginPage(repository, pageId, { scope }),
+    [repository, pageId, scope],
+  );
+  const retry = useCallback(
+    () => void openPluginPage(repository, pageId, { retry: true, scope }),
+    [repository, pageId, scope],
+  );
+  const cancel = useCallback(() => cancelPluginPageOpen(pageId, scope), [pageId, scope]);
   const needsRead = !state || state.stale;
   // Before the first paint: the last stored view shows while the live read runs.
   useLayoutEffect(() => {
@@ -184,7 +188,7 @@ export function PluginPageView({
     if (!inPractice) {
       const stored = readStoredPluginPage(scope, pageId);
       if (stored) {
-        seedPluginPage(pageId, stored);
+        seedPluginPage(pageId, stored, scope);
         seedStoredCatalogs(queryClient, stored);
       }
     }
@@ -217,8 +221,8 @@ export function PluginPageView({
   // The page's surfaces and watch end when it leaves the screen, unless the parent keeps it open.
   useEffect(() => {
     if (keepOpen) return;
-    return () => releasePluginPage(pageId);
-  }, [keepOpen, pageId]);
+    return () => releasePluginPage(pageId, scope);
+  }, [keepOpen, pageId, scope]);
   const contextSessionId = state?.contextSessionId ?? page.context_session_id ?? undefined;
   usePluginPageStream(contextSessionId);
   // Links open in the Browser sheet beside the page; it has no tabs for a new-tab click.

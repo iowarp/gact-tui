@@ -98,6 +98,10 @@ function stillWaitingAfter(attempt: number): number {
  */
 export const PLUGIN_PAGE_SCOPE = '\u0001page';
 
+function pluginPageScope(connection?: string): string {
+  return connection ? `${PLUGIN_PAGE_SCOPE}\u0002${connection}` : PLUGIN_PAGE_SCOPE;
+}
+
 function key(sessionId: string, tabId: string): string {
   return `${sessionId}\u0000${tabId}`;
 }
@@ -190,12 +194,12 @@ export async function openPluginTab(
   }, stillWaitingAfter(attempt));
   try {
     if (pending?.sent) await pending.sent;
-    if (controller.signal.aborted || !opened.has(entry)) return;
+    if (controller.signal.aborted || opened.get(entry)?.controller !== controller) return;
     const result = await openWhileStarting(
       () => repository.openPluginTab(sessionId, tabId, controller.signal),
       controller.signal,
     );
-    if (controller.signal.aborted || !opened.has(entry)) return;
+    if (controller.signal.aborted || opened.get(entry)?.controller !== controller) return;
     const owner: A2UISurfaceOwner = {
       kind: 'server',
       plugin: result.tab.plugin,
@@ -226,7 +230,7 @@ export async function openPluginTab(
         if (event.revision > result.revision)
           update(entry, (state) => applySurfaceEvent(state, event));
   } catch (error) {
-    if (controller.signal.aborted || !opened.has(entry)) return;
+    if (controller.signal.aborted || opened.get(entry)?.controller !== controller) return;
     const code = error instanceof TransportError ? error.code : undefined;
     usePluginTabStore.setState((store) => ({
       tabs: {
@@ -363,10 +367,27 @@ function applySurfaceEvent(state: PluginTabState, event: SurfaceEvent): PluginTa
   };
 }
 
+function resolvePageFrameScope(pageId: string, contextSessionId: string, connection?: string): string {
+  if (connection) return pluginPageScope(connection);
+  const suffix = `\u0000${pageId}`;
+  const tabs = usePluginTabStore.getState().tabs;
+  for (const [entry, state] of Object.entries(tabs)) {
+    if (
+      entry.startsWith(PLUGIN_PAGE_SCOPE) &&
+      entry.endsWith(suffix) &&
+      state.contextSessionId === contextSessionId
+    ) {
+      return entry.slice(0, entry.length - suffix.length);
+    }
+  }
+  return PLUGIN_PAGE_SCOPE;
+}
+
 /** Applies a live `plugin_tab.*` frame to the conversation's open tab, or a `plugin_page.*` one to its page. */
 export function dispatchPluginTabFrame(
   frame: { eventName?: string; data: unknown },
   sessionId: string,
+  connection?: string,
 ): void {
   const page = frame.eventName?.startsWith('plugin_page.') ?? false;
   if (!page && !frame.eventName?.startsWith('plugin_tab.')) return;
@@ -380,7 +401,7 @@ export function dispatchPluginTabFrame(
     ? decodePluginPageEvent(frame.eventName!, payload)
     : decodePluginTabEvent(frame.eventName!, payload);
   if (!event) return;
-  const scope = page ? PLUGIN_PAGE_SCOPE : sessionId;
+  const scope = page ? resolvePageFrameScope(event.tab_id, sessionId, connection) : sessionId;
   const entry = key(scope, event.tab_id);
   if (event.type === 'plugin_tab.unavailable') {
     // No revision, and the surfaces stay: the next `refreshed` brings the tab back.
@@ -429,8 +450,8 @@ function pageRoutes(repository: PluginPageRepository): PluginTabRepository {
   };
 }
 
-export function usePluginPageState(pageId: string): PluginTabState | undefined {
-  return usePluginTabState(PLUGIN_PAGE_SCOPE, pageId);
+export function usePluginPageState(pageId: string, connection?: string): PluginTabState | undefined {
+  return usePluginTabState(pluginPageScope(connection), pageId);
 }
 
 /**
@@ -440,8 +461,9 @@ export function usePluginPageState(pageId: string): PluginTabState | undefined {
 export function seedPluginPage(
   pageId: string,
   seed: { surfaces: A2UISurface[]; owner?: A2UISurfaceOwner; contextSessionId?: string },
+  connection?: string,
 ): void {
-  const entry = key(PLUGIN_PAGE_SCOPE, pageId);
+  const entry = key(pluginPageScope(connection), pageId);
   usePluginTabStore.setState((store) => {
     if (store.tabs[entry] || seed.surfaces.length === 0) return store;
     return {
@@ -465,22 +487,53 @@ export function seedPluginPage(
 export function openPluginPage(
   repository: PluginPageRepository,
   pageId: string,
-  options: { retry?: boolean } = {},
+  options: { retry?: boolean; scope?: string } = {},
 ): Promise<void> {
-  return openPluginTab(pageRoutes(repository), PLUGIN_PAGE_SCOPE, pageId, options);
+  return openPluginTab(pageRoutes(repository), pluginPageScope(options.scope), pageId, options);
 }
 
 /** The person stopped waiting for the page to open. */
-export function cancelPluginPageOpen(pageId: string): void {
-  cancelPluginTabOpen(PLUGIN_PAGE_SCOPE, pageId);
+export function cancelPluginPageOpen(pageId: string, connection?: string): void {
+  cancelPluginTabOpen(pluginPageScope(connection), pageId);
 }
 
 /** The page left the screen: forget its surfaces and tell the service. */
-export function releasePluginPage(pageId: string): void {
-  releasePluginTab(PLUGIN_PAGE_SCOPE, pageId);
+export function releasePluginPage(pageId: string, connection?: string): void {
+  releasePluginTab(pluginPageScope(connection), pageId);
 }
 
 /** After a reconnect or a gap on the context's stream, read every open page again. */
-export function rereadPluginPages(): void {
-  rereadPluginTabs(PLUGIN_PAGE_SCOPE);
+export function rereadPluginPages(connection?: string): void {
+  rereadPluginTabs(pluginPageScope(connection));
+}
+
+/**
+ * Drops every plugin page opened under a departing connection scope and aborts
+ * any in-flight reads so switching endpoints never leaks surfaces or lets late
+ * responses overwrite the next connection.
+ */
+export function clearPluginPages(connection: string): void {
+  const prefix = key(pluginPageScope(connection), '');
+  for (const [entry, handle] of [...opened]) {
+    if (!entry.startsWith(prefix)) continue;
+    opened.delete(entry);
+    handle.controller?.abort();
+  }
+  for (const entry of [...heldDuringRead.keys()]) {
+    if (entry.startsWith(prefix)) heldDuringRead.delete(entry);
+  }
+  for (const [entry, pending] of [...closing]) {
+    if (!entry.startsWith(prefix)) continue;
+    if (pending.timer !== undefined) clearTimeout(pending.timer);
+    closing.delete(entry);
+  }
+  usePluginTabStore.setState((store) => {
+    let removed = false;
+    const next: Record<string, PluginTabState> = {};
+    for (const [entry, state] of Object.entries(store.tabs)) {
+      if (entry.startsWith(prefix)) removed = true;
+      else next[entry] = state;
+    }
+    return removed ? { tabs: next } : store;
+  });
 }

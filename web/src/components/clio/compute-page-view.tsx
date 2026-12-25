@@ -229,7 +229,7 @@ export function ComputePageView({
   const handledConnectRef = useRef<string | null>(null);
 
   const pageId = page?.id ?? '';
-  const pageState = usePluginPageState(pageId);
+  const pageState = usePluginPageState(pageId, scope);
 
   const pageSurfaces = pageState?.surfaces;
   const computeSurface = useMemo(() => {
@@ -282,7 +282,7 @@ export function ComputePageView({
       setConnectingSites((current) => new Set(current).add(site.id));
       try {
         await sendComputeAction(repository, computeSurface, endpoint.connect, { row: endpoint.id });
-        await openPluginPage(repository, page.id);
+        await openPluginPage(repository, page.id, { scope });
         void queryClient.invalidateQueries({ queryKey: ['compute-sites'] });
       } catch (error) {
         toast.error(t`Couldn't connect ${ph({ site: site.name })}`, {
@@ -296,7 +296,7 @@ export function ComputePageView({
         });
       }
     },
-    [computeSurface, page, queryClient, repository],
+    [computeSurface, page, queryClient, repository, scope],
   );
 
   const [appliedParams, setAppliedParams] = useState(params);
@@ -388,8 +388,8 @@ export function ComputePageView({
     tab === 'sites' && Boolean(page?.available) && (!pageState || pageState.stale);
   useEffect(() => {
     if (!needsPageRead || !page) return;
-    void openPluginPage(repository, page.id);
-  }, [needsPageRead, page, repository]);
+    void openPluginPage(repository, page.id, { scope });
+  }, [needsPageRead, page, repository, scope]);
 
   const activeJobs = useMemo(() => jobs.filter(isComputeJobActive), [jobs]);
   const jobLabels = useMemo(() => disambiguateComputeJobLabels(jobs), [jobs]);
@@ -417,7 +417,7 @@ export function ComputePageView({
     invalidatePluginPages(queryClient);
     void queryClient.invalidateQueries({ queryKey: ['compute-sites'] });
     void queryClient.invalidateQueries({ queryKey: ['compute-jobs'] });
-    if (page?.available && tab === 'sites') void openPluginPage(repository, page.id);
+    if (page?.available && tab === 'sites') void openPluginPage(repository, page.id, { scope });
   };
 
   const liveStreaming = liveJobsQuery.isFetching;

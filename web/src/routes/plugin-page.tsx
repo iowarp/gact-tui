@@ -26,14 +26,16 @@ import { ph, t } from '@lingui/core/macro';
 
 function ReloadPage({ pageId, label }: { pageId: string; label: string }) {
   const repository = useRepository();
-  const state = usePluginPageState(pageId);
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
+  const state = usePluginPageState(pageId, scope);
   const stillWaiting = state?.status === 'loading' && state.stillWaiting;
   return (
     <HeaderIconButton
       disabled={state?.status === 'loading' && !stillWaiting}
       icon={<RefreshIcon />}
       label={t`Reload ${ph({ label })}`}
-      onClick={() => void openPluginPage(repository, pageId, { retry: stillWaiting })}
+      onClick={() => void openPluginPage(repository, pageId, { retry: stillWaiting, scope })}
     />
   );
 }
