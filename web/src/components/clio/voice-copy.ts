@@ -73,6 +73,15 @@ export function formatModelError(model: VoiceModelState): string {
   return model.error_message?.trim() || t`Couldn't download the voice model.`;
 }
 
+export function formatModelActionError(error: {
+  action: 'cancel' | 'remove';
+  message: string | null;
+}): string {
+  if (error.message?.trim()) return error.message.trim();
+  if (error.action === 'cancel') return t`Couldn't cancel the download.`;
+  return t`Couldn't remove the voice model.`;
+}
+
 export function formatElevenLabsSaveError(
   result: Extract<VoiceElevenLabsSaveResult, { ok: false }>,
 ): string {

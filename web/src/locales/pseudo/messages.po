@@ -11426,7 +11426,9 @@ msgid "Cancelling, {amount}"
 msgstr ""
 
 #: src/components/clio/deploy-clio-dialog.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/components/clio/source-operation-status.tsx
+#: src/components/clio/voice-menu.tsx
 msgid "Cancelling…"
 msgstr ""
 
@@ -16214,6 +16216,10 @@ msgstr ""
 msgid "Could not update the provider client."
 msgstr ""
 
+#: src/components/clio/voice-copy.ts
+msgid "Couldn't cancel the download."
+msgstr ""
+
 #: src/components/clio/settings-tools.tsx
 msgid "Couldn’t check {label}"
 msgstr ""
@@ -16385,6 +16391,10 @@ msgstr ""
 
 #: src/components/clio/voice-copy.ts
 msgid "Couldn't remove the ElevenLabs API key right now."
+msgstr ""
+
+#: src/components/clio/voice-copy.ts
+msgid "Couldn't remove the voice model."
 msgstr ""
 
 #: src/components/clio/background-mcp-status.tsx

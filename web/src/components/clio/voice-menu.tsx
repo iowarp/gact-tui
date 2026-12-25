@@ -19,6 +19,7 @@ import type { VoiceModelId } from '@/tauri/voice';
 import {
   formatElevenLabsSaveError,
   formatMicPermissionGuidance,
+  formatModelActionError,
   formatModelError,
   formatVoiceBytes,
   formatVoiceSpeed,
@@ -46,6 +47,8 @@ export function VoiceMenu({
     settings,
     effectiveEngine,
     models,
+    cancellingModels,
+    modelActionErrors,
     platform,
     hasElevenLabsKey,
     updateSettings,
@@ -79,6 +82,8 @@ export function VoiceMenu({
       : null);
 
   const modelState = models[selectedModel];
+  const isCancellingModel = cancellingModels[selectedModel];
+  const modelActionError = modelActionErrors[selectedModel];
   const isDownloading =
     modelState.phase === 'downloading' ||
     modelState.phase === 'checking' ||
@@ -230,14 +235,20 @@ export function VoiceMenu({
                     </span>
                     <span>{t`You can keep typing`}</span>
                   </div>
+                  {modelActionError ? (
+                    <div className="text-micro text-destructive" role="alert">
+                      {formatModelActionError(modelActionError)}
+                    </div>
+                  ) : null}
                   <div className="flex items-center justify-end">
                     <Button
+                      disabled={isCancellingModel}
                       onClick={() => void cancelModelDownload(selectedModel)}
                       size="sm"
                       type="button"
                       variant="outline"
                     >
-                      {t`Cancel`}
+                      {isCancellingModel ? t`Cancelling…` : t`Cancel`}
                     </Button>
                   </div>
                 </div>

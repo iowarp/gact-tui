@@ -49,6 +49,7 @@ import { SettingsSectionHeading } from './settings-section-heading';
 import {
   formatElevenLabsRemoveError,
   formatElevenLabsSaveError,
+  formatModelActionError,
   formatModelError,
   formatVoiceBytes,
   formatVoiceProblemMessage,
@@ -90,6 +91,8 @@ export function VoiceSettings() {
     settings,
     effectiveEngine,
     models,
+    cancellingModels,
+    modelActionErrors,
     hasElevenLabsKey,
     elevenLabsStatusError,
     devices,
@@ -340,6 +343,8 @@ export function VoiceSettings() {
                 <div className="grid gap-2">
                   {(['en', 'ml'] as const).map((modelId: VoiceModelId) => {
                     const state = models[modelId];
+                    const isCancelling = cancellingModels[modelId];
+                    const actionError = modelActionErrors[modelId];
                     const meta = VOICE_MODEL_METADATA[modelId];
                     const isActive = settings.model === modelId;
                     const busy =
@@ -410,12 +415,13 @@ export function VoiceSettings() {
                               </>
                             ) : busy ? (
                               <Button
+                                disabled={isCancelling}
                                 onClick={() => void cancelModelDownload(modelId)}
                                 size="sm"
                                 type="button"
                                 variant="outline"
                               >
-                                {t`Cancel`}
+                                {isCancelling ? t`Cancelling…` : t`Cancel`}
                               </Button>
                             ) : (
                               <Button
@@ -457,6 +463,10 @@ export function VoiceSettings() {
                         {state.phase === 'failed' ? (
                           <div className="text-micro text-destructive" role="alert">
                             {formatModelError(state)}
+                          </div>
+                        ) : actionError ? (
+                          <div className="text-micro text-destructive" role="alert">
+                            {formatModelActionError(actionError)}
                           </div>
                         ) : null}
                       </div>

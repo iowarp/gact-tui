@@ -157,12 +157,41 @@ export interface MicTestResult {
   stop: () => Promise<void>;
 }
 
+export interface VoiceModelActionError {
+  action: 'cancel' | 'remove';
+  message: string | null;
+}
+
+function isModelBusyPhase(phase: VoiceModelState['phase']): boolean {
+  return phase === 'downloading' || phase === 'checking' || phase === 'unpacking';
+}
+
+function extractBridgeErrorMessage(error: unknown): string | null {
+  if (typeof error === 'string') {
+    const trimmed = error.trim();
+    return trimmed || null;
+  }
+  if (error instanceof Error) {
+    const trimmed = error.message.trim();
+    return trimmed || null;
+  }
+  if (error && typeof error === 'object' && 'message' in error) {
+    const message = (error as { message?: unknown }).message;
+    if (typeof message === 'string' && message.trim()) {
+      return message.trim();
+    }
+  }
+  return null;
+}
+
 export interface VoiceSettingsContextValue {
   desktop: boolean;
   settings: VoiceSettings;
   /** Effective engine: always `'elevenlabs'` in a browser, user's selection on desktop. */
   effectiveEngine: VoiceEngineKind;
   models: Record<VoiceModelId, VoiceModelState>;
+  cancellingModels: Record<VoiceModelId, boolean>;
+  modelActionErrors: Record<VoiceModelId, VoiceModelActionError | null>;
   activeDownload: VoiceModelState | null;
   hasElevenLabsKey: boolean;
   elevenLabsStatusError: 'vault_locked' | null;
@@ -201,7 +230,21 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
   const { settings: connection } = useConnectionSettings();
   const [settings, setSettings] = useState<VoiceSettings>(readStoredSettings);
   const [models, setModels] = useState<Record<VoiceModelId, VoiceModelState>>(defaultModelsMap);
+  const [cancellingModels, setCancellingModels] = useState<Record<VoiceModelId, boolean>>({
+    en: false,
+    ml: false,
+  });
+  const [modelActionErrors, setModelActionErrors] = useState<
+    Record<VoiceModelId, VoiceModelActionError | null>
+  >({
+    en: null,
+    ml: null,
+  });
   const [hasElevenLabsKey, setHasElevenLabsKey] = useState(false);
+
+  const modelProgressSeqRef = useRef<Record<VoiceModelId, number>>({ en: 0, ml: 0 });
+  const modelOpSeqRef = useRef<Record<VoiceModelId, number>>({ en: 0, ml: 0 });
+  const optimisticDownloadRef = useRef<Record<VoiceModelId, boolean>>({ en: false, ml: false });
   const [elevenLabsStatusError, setElevenLabsStatusError] = useState<'vault_locked' | null>(null);
   const [devices, setDevices] = useState<VoiceInputDevice[]>([]);
   const [micPermission, setMicPermission] = useState<VoicePermissionStatus>('undetermined');
@@ -264,13 +307,20 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     let cancelled = false;
     const loadDesktop = async () => {
+      const startProgress = { ...modelProgressSeqRef.current };
+      const startOp = { ...modelOpSeqRef.current };
       try {
         const list = await voiceModelsStatus();
         if (cancelled) return;
         setModels((prev) => {
           const next = { ...prev };
           for (const state of list) {
-            if (state.id === 'en' || state.id === 'ml') {
+            if (
+              (state.id === 'en' || state.id === 'ml') &&
+              modelProgressSeqRef.current[state.id] === startProgress[state.id] &&
+              modelOpSeqRef.current[state.id] === startOp[state.id]
+            ) {
+              optimisticDownloadRef.current[state.id] = false;
               next[state.id] = state;
             }
           }
@@ -341,10 +391,22 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
     let active = true;
     void listenVoiceModelProgress((state) => {
       if (!active) return;
+      modelProgressSeqRef.current[state.id] += 1;
+      optimisticDownloadRef.current[state.id] = false;
       setModels((prev) => ({
         ...prev,
         [state.id]: state,
       }));
+      if (!isModelBusyPhase(state.phase)) {
+        setCancellingModels((prev) =>
+          prev[state.id] ? { ...prev, [state.id]: false } : prev,
+        );
+        if (state.phase === 'not_installed' || state.phase === 'ready') {
+          setModelActionErrors((prev) =>
+            prev[state.id] ? { ...prev, [state.id]: null } : prev,
+          );
+        }
+      }
     }).then((fn) => {
       if (!active) fn();
       else unlisten = fn;
@@ -427,27 +489,67 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
   const downloadModel = useCallback(
     async (modelId: VoiceModelId) => {
       if (!desktop) return;
-      setModels((prev) => ({
-        ...prev,
-        [modelId]: {
-          ...prev[modelId],
-          phase: 'downloading',
-          error_code: null,
-          error_message: null,
-        },
-      }));
+      const startProgressSeq = modelProgressSeqRef.current[modelId];
+      const opSeq = ++modelOpSeqRef.current[modelId];
+      setCancellingModels((prev) => (prev[modelId] ? { ...prev, [modelId]: false } : prev));
+      setModelActionErrors((prev) => (prev[modelId] ? { ...prev, [modelId]: null } : prev));
+      setModels((prev) => {
+        const current = prev[modelId];
+        if (isModelBusyPhase(current.phase)) {
+          return prev;
+        }
+        optimisticDownloadRef.current[modelId] = true;
+        return {
+          ...prev,
+          [modelId]: {
+            ...current,
+            phase: 'downloading',
+            bytes_per_second: null,
+            error_code: null,
+            required_bytes: null,
+            error_message: null,
+          },
+        };
+      });
       try {
         await voiceModelDownload(modelId);
-      } catch {
-        // Progress event handles error state; refresh status as fallback.
-        const list = await voiceModelsStatus().catch(() => []);
-        if (list.length) {
-          setModels((prev) => {
-            const next = { ...prev };
-            for (const state of list) next[state.id] = state;
-            return next;
-          });
+      } catch (error) {
+        // Never overwrite newer authoritative progress or a newer user action.
+        if (
+          modelProgressSeqRef.current[modelId] !== startProgressSeq ||
+          modelOpSeqRef.current[modelId] !== opSeq
+        ) {
+          return;
         }
+        const list = await voiceModelsStatus().catch(() => null);
+        if (
+          modelProgressSeqRef.current[modelId] !== startProgressSeq ||
+          modelOpSeqRef.current[modelId] !== opSeq
+        ) {
+          return;
+        }
+        const authoritative = list?.find((state) => state.id === modelId) ?? null;
+        if (authoritative && authoritative.phase !== 'not_installed') {
+          optimisticDownloadRef.current[modelId] = false;
+          setModels((prev) => ({
+            ...prev,
+            [modelId]: authoritative,
+          }));
+          return;
+        }
+        optimisticDownloadRef.current[modelId] = false;
+        const message = extractBridgeErrorMessage(error);
+        setModels((prev) => ({
+          ...prev,
+          [modelId]: {
+            ...(authoritative ?? prev[modelId]),
+            phase: 'failed',
+            bytes_per_second: null,
+            error_code: 'unknown',
+            required_bytes: null,
+            error_message: message,
+          },
+        }));
       }
     },
     [desktop],
@@ -456,11 +558,84 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
   const cancelModelDownload = useCallback(
     async (modelId: VoiceModelId) => {
       if (!desktop) return;
-      await voiceModelCancel(modelId);
-      setModels((prev) => ({
-        ...prev,
-        [modelId]: emptyModelState(modelId),
-      }));
+      const startProgressSeq = modelProgressSeqRef.current[modelId];
+      const opSeq = ++modelOpSeqRef.current[modelId];
+      setModelActionErrors((prev) => (prev[modelId] ? { ...prev, [modelId]: null } : prev));
+      setCancellingModels((prev) => ({ ...prev, [modelId]: true }));
+      try {
+        await voiceModelCancel(modelId);
+        // Keep model state consistent with native progress: while the native worker
+        // is still stopping, wait for its progress event rather than reporting the
+        // model absent immediately.
+        if (
+          modelProgressSeqRef.current[modelId] !== startProgressSeq ||
+          modelOpSeqRef.current[modelId] !== opSeq
+        ) {
+          return;
+        }
+        const list = await voiceModelsStatus().catch(() => null);
+        if (
+          modelProgressSeqRef.current[modelId] !== startProgressSeq ||
+          modelOpSeqRef.current[modelId] !== opSeq
+        ) {
+          return;
+        }
+        const authoritative = list?.find((state) => state.id === modelId) ?? null;
+        if (authoritative) {
+          optimisticDownloadRef.current[modelId] = false;
+          setModels((prev) => ({
+            ...prev,
+            [modelId]: authoritative,
+          }));
+          if (!isModelBusyPhase(authoritative.phase)) {
+            setCancellingModels((prev) =>
+              prev[modelId] ? { ...prev, [modelId]: false } : prev,
+            );
+          }
+        }
+      } catch (error) {
+        if (modelOpSeqRef.current[modelId] !== opSeq) return;
+        setCancellingModels((prev) => (prev[modelId] ? { ...prev, [modelId]: false } : prev));
+        const message = extractBridgeErrorMessage(error);
+        if (modelProgressSeqRef.current[modelId] === startProgressSeq) {
+          const list = await voiceModelsStatus().catch(() => null);
+          if (
+            modelProgressSeqRef.current[modelId] === startProgressSeq &&
+            modelOpSeqRef.current[modelId] === opSeq
+          ) {
+            const authoritative = list?.find((state) => state.id === modelId) ?? null;
+            if (authoritative) {
+              optimisticDownloadRef.current[modelId] = false;
+              setModels((prev) => ({
+                ...prev,
+                [modelId]: authoritative,
+              }));
+            } else if (optimisticDownloadRef.current[modelId]) {
+              // Cancel also rejected while only an optimistic downloading state existed:
+              // surface a visible retryable failure rather than leaving it stuck.
+              optimisticDownloadRef.current[modelId] = false;
+              setModels((prev) => ({
+                ...prev,
+                [modelId]: {
+                  ...prev[modelId],
+                  phase: 'failed',
+                  bytes_per_second: null,
+                  error_code: 'unknown',
+                  required_bytes: null,
+                  error_message: message,
+                },
+              }));
+              return;
+            }
+          }
+        }
+        if (modelOpSeqRef.current[modelId] === opSeq) {
+          setModelActionErrors((prev) => ({
+            ...prev,
+            [modelId]: { action: 'cancel', message },
+          }));
+        }
+      }
     },
     [desktop],
   );
@@ -468,11 +643,56 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
   const removeModel = useCallback(
     async (modelId: VoiceModelId) => {
       if (!desktop) return;
-      await voiceModelRemove(modelId);
-      setModels((prev) => ({
-        ...prev,
-        [modelId]: emptyModelState(modelId),
-      }));
+      const startProgressSeq = modelProgressSeqRef.current[modelId];
+      const opSeq = ++modelOpSeqRef.current[modelId];
+      setModelActionErrors((prev) => (prev[modelId] ? { ...prev, [modelId]: null } : prev));
+      try {
+        await voiceModelRemove(modelId);
+        if (
+          modelProgressSeqRef.current[modelId] !== startProgressSeq ||
+          modelOpSeqRef.current[modelId] !== opSeq
+        ) {
+          return;
+        }
+        const list = await voiceModelsStatus().catch(() => null);
+        if (
+          modelProgressSeqRef.current[modelId] !== startProgressSeq ||
+          modelOpSeqRef.current[modelId] !== opSeq
+        ) {
+          return;
+        }
+        const authoritative = list?.find((state) => state.id === modelId) ?? null;
+        optimisticDownloadRef.current[modelId] = false;
+        setModels((prev) => ({
+          ...prev,
+          [modelId]: authoritative ?? emptyModelState(modelId),
+        }));
+      } catch (error) {
+        if (modelOpSeqRef.current[modelId] !== opSeq) return;
+        const message = extractBridgeErrorMessage(error);
+        if (modelProgressSeqRef.current[modelId] === startProgressSeq) {
+          const list = await voiceModelsStatus().catch(() => null);
+          if (
+            modelProgressSeqRef.current[modelId] === startProgressSeq &&
+            modelOpSeqRef.current[modelId] === opSeq
+          ) {
+            const authoritative = list?.find((state) => state.id === modelId) ?? null;
+            if (authoritative) {
+              optimisticDownloadRef.current[modelId] = false;
+              setModels((prev) => ({
+                ...prev,
+                [modelId]: authoritative,
+              }));
+            }
+          }
+        }
+        if (modelOpSeqRef.current[modelId] === opSeq) {
+          setModelActionErrors((prev) => ({
+            ...prev,
+            [modelId]: { action: 'remove', message },
+          }));
+        }
+      }
     },
     [desktop],
   );
@@ -639,6 +859,8 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
       settings,
       effectiveEngine,
       models,
+      cancellingModels,
+      modelActionErrors,
       activeDownload,
       hasElevenLabsKey,
       elevenLabsStatusError,
@@ -669,6 +891,8 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
       settings,
       effectiveEngine,
       models,
+      cancellingModels,
+      modelActionErrors,
       activeDownload,
       hasElevenLabsKey,
       elevenLabsStatusError,

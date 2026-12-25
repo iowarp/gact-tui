@@ -11434,7 +11434,9 @@ msgid "Cancelling, {amount}"
 msgstr "キャンセル中、{amount}"
 
 #: src/components/clio/deploy-clio-dialog.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/components/clio/source-operation-status.tsx
+#: src/components/clio/voice-menu.tsx
 msgid "Cancelling…"
 msgstr "キャンセル中…"
 
@@ -16222,6 +16224,10 @@ msgstr "このサインインの共有設定を更新できませんでした。
 msgid "Could not update the provider client."
 msgstr "プロバイダーのクライアントをアップデートできませんでした。"
 
+#: src/components/clio/voice-copy.ts
+msgid "Couldn't cancel the download."
+msgstr "ダウンロードをキャンセルできませんでした。"
+
 #: src/components/clio/settings-tools.tsx
 msgid "Couldn’t check {label}"
 msgstr "{label} を確認できませんでした"
@@ -16394,6 +16400,10 @@ msgstr "{where} を削除できませんでした"
 #: src/components/clio/voice-copy.ts
 msgid "Couldn't remove the ElevenLabs API key right now."
 msgstr "ElevenLabs API キーを今削除できませんでした。"
+
+#: src/components/clio/voice-copy.ts
+msgid "Couldn't remove the voice model."
+msgstr "音声モデルを削除できませんでした。"
 
 #: src/components/clio/background-mcp-status.tsx
 msgid "Couldn’t retry server"

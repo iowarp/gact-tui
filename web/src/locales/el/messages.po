@@ -11434,7 +11434,9 @@ msgid "Cancelling, {amount}"
 msgstr "Ακύρωση, {amount}"
 
 #: src/components/clio/deploy-clio-dialog.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/components/clio/source-operation-status.tsx
+#: src/components/clio/voice-menu.tsx
 msgid "Cancelling…"
 msgstr "Ακύρωση…"
 
@@ -16222,6 +16224,10 @@ msgstr "Δεν ήταν δυνατή η ενημέρωση της κοινής �
 msgid "Could not update the provider client."
 msgstr "Δεν ήταν δυνατή η ενημέρωση του πελάτη του παρόχου."
 
+#: src/components/clio/voice-copy.ts
+msgid "Couldn't cancel the download."
+msgstr "Δεν ήταν δυνατή η ακύρωση της λήψης."
+
 #: src/components/clio/settings-tools.tsx
 msgid "Couldn’t check {label}"
 msgstr "Δεν ήταν δυνατός ο έλεγχος της υπηρεσίας {label}"
@@ -16394,6 +16400,10 @@ msgstr "Δεν ήταν δυνατή η αφαίρεση: {where}"
 #: src/components/clio/voice-copy.ts
 msgid "Couldn't remove the ElevenLabs API key right now."
 msgstr "Δεν ήταν δυνατή η αφαίρεση του κλειδιού API του ElevenLabs αυτή τη στιγμή."
+
+#: src/components/clio/voice-copy.ts
+msgid "Couldn't remove the voice model."
+msgstr "Δεν ήταν δυνατή η κατάργηση του μοντέλου φωνής."
 
 #: src/components/clio/background-mcp-status.tsx
 msgid "Couldn’t retry server"

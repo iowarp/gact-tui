@@ -11433,7 +11433,9 @@ msgid "Cancelling, {amount}"
 msgstr "Cancelling, {amount}"
 
 #: src/components/clio/deploy-clio-dialog.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/components/clio/source-operation-status.tsx
+#: src/components/clio/voice-menu.tsx
 msgid "Cancelling…"
 msgstr "Cancelling…"
 
@@ -16221,6 +16223,10 @@ msgstr "Could not update sharing for this sign-in."
 msgid "Could not update the provider client."
 msgstr "Could not update the provider client."
 
+#: src/components/clio/voice-copy.ts
+msgid "Couldn't cancel the download."
+msgstr "Couldn't cancel the download."
+
 #: src/components/clio/settings-tools.tsx
 msgid "Couldn’t check {label}"
 msgstr "Couldn’t check {label}"
@@ -16393,6 +16399,10 @@ msgstr "Couldn't remove {where}"
 #: src/components/clio/voice-copy.ts
 msgid "Couldn't remove the ElevenLabs API key right now."
 msgstr "Couldn't remove the ElevenLabs API key right now."
+
+#: src/components/clio/voice-copy.ts
+msgid "Couldn't remove the voice model."
+msgstr "Couldn't remove the voice model."
 
 #: src/components/clio/background-mcp-status.tsx
 msgid "Couldn’t retry server"
