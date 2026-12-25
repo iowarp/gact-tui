@@ -28,6 +28,28 @@ export function formatVoiceSpeed(bytesPerSecond: number | null): string | null {
   return t`${mbps} MB/s`;
 }
 
+export function formatVoiceEta(
+  bytesDownloaded: number,
+  totalBytes: number,
+  bytesPerSecond: number | null,
+): string | null {
+  if (
+    bytesPerSecond === null ||
+    !Number.isFinite(bytesPerSecond) ||
+    bytesPerSecond <= 0 ||
+    !Number.isFinite(totalBytes) ||
+    totalBytes <= bytesDownloaded
+  ) {
+    return null;
+  }
+  const remainingSeconds = Math.max(1, Math.ceil((totalBytes - bytesDownloaded) / bytesPerSecond));
+  if (remainingSeconds < 60) {
+    return t`${remainingSeconds} s left`;
+  }
+  const minutes = Math.ceil(remainingSeconds / 60);
+  return t`${minutes} min left`;
+}
+
 export function formatVoiceDuration(elapsedMs: number): string {
   const totalSeconds = Math.max(0, Math.floor(elapsedMs / 1000));
   const minutes = Math.floor(totalSeconds / 60);
@@ -69,6 +91,12 @@ export function formatModelError(model: VoiceModelState): string {
   if (model.error_code === 'insufficient_space') {
     const needed = formatVoiceBytes(model.required_bytes ?? 1_100_000_000);
     return t`Needs ${needed} free.`;
+  }
+  if (model.error_code === 'checksum_mismatch') {
+    return t`The download was damaged`;
+  }
+  if (model.error_code === 'network_interrupted') {
+    return t`The connection dropped`;
   }
   return model.error_message?.trim() || t`Couldn't download the voice model.`;
 }
@@ -117,14 +145,12 @@ export function formatElevenLabsRemoveError(
 }
 
 export function formatMicPermissionGuidance(platform: VoicePlatform | 'browser'): string {
-  const product = vocab.product;
   switch (platform) {
     case 'macos':
-      return t`Turn on Microphone for ${product} in System Settings → Privacy & Security → Microphone.`;
     case 'windows':
-      return t`Allow microphone access for desktop apps in Windows Settings → Privacy & security → Microphone.`;
+      return t`Allow it in system settings, then press the mic again.`;
     case 'linux':
-      return t`Allow microphone access for ${product} in your system audio settings.`;
+      return t`Allow microphone access in your system audio settings, then press the mic again.`;
     case 'browser':
       return t`Allow it for this site in your browser, then press the mic again.`;
   }

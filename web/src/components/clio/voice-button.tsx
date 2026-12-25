@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro';
-import { ExternalLinkIcon, Loader2Icon, MicIcon, SquareIcon } from 'lucide-react';
+import { CheckIcon, ExternalLinkIcon, Loader2Icon, MicIcon } from 'lucide-react';
 import { CloseIcon } from '@/lib/icon-vocabulary';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -13,9 +13,10 @@ import { formatVoiceDuration, formatVoiceProblemMessage } from './voice-copy';
 /**
  * Mic trigger in the composer toolbar (sits between the model control and
  * submit square). When a local model is downloading and the menu is closed,
- * renders a circular progress ring and compact percentage beside the icon.
+ * renders a circular progress ring on the mic and compact percentage beside it.
  */
 export function VoiceButton({
+  ready,
   active,
   finishing,
   disabled,
@@ -27,6 +28,7 @@ export function VoiceButton({
   onStartDictation,
   onOpenVoiceSettings,
 }: {
+  ready: boolean;
   active: boolean;
   finishing: boolean;
   disabled?: boolean;
@@ -38,83 +40,83 @@ export function VoiceButton({
   onStartDictation: () => void;
   onOpenVoiceSettings: () => void;
 }) {
-  const showDownloadProgress = Boolean(activeDownload && !menuOpen && !active);
+  const showRing = Boolean(activeDownload && !active);
+  const showPercent = Boolean(showRing && !menuOpen);
   const percent =
     activeDownload && activeDownload.total_bytes > 0
       ? Math.min(100, Math.round((activeDownload.bytes_downloaded / activeDownload.total_bytes) * 100))
       : 0;
-  const ringRadius = 11;
+  const ringRadius = 12.5;
   const ringCircumference = 2 * Math.PI * ringRadius;
   const ringDashOffset = ringCircumference * (1 - percent / 100);
 
   const label = active
     ? finishing
-      ? t`Finishing dictation`
-      : t`Finish dictation`
-    : showDownloadProgress
-      ? t`Downloading voice model (${percent}%)`
-      : t`Dictate`;
+      ? t`Finishing`
+      : t`Finish`
+    : ready
+      ? t`Dictate`
+      : showRing && activeDownload
+        ? activeDownload.id === 'en'
+          ? t`Downloading English`
+          : t`Downloading Multilingual`
+        : t`Set up voice dictation`;
 
   const button = (
-    <NamedTooltip label={label} shortcut={active ? undefined : 'dictate'}>
+    <NamedTooltip label={label} shortcut={ready && !active && !menuOpen ? 'dictate' : undefined}>
       <Button
+        aria-expanded={menuOpen}
         aria-label={label}
         aria-pressed={active}
         className={cn(
-          'relative shrink-0 rounded-full',
-          showDownloadProgress ? 'h-8 gap-1.5 px-2.5' : 'size-8',
+          'relative size-7 shrink-0',
           active
-            ? 'bg-primary text-primary-foreground hover:bg-primary/90'
-            : 'text-muted-foreground hover:bg-hover hover:text-foreground',
+            ? 'rounded-lg bg-primary text-primary-foreground hover:bg-primary/90'
+            : menuOpen
+              ? 'rounded-md bg-menu-highlight text-foreground hover:bg-menu-highlight'
+              : 'rounded-md text-muted-foreground hover:bg-hover hover:text-foreground',
         )}
         data-slot="composer-voice-button"
         disabled={disabled || finishing}
         onClick={onClick}
         onMouseDown={(event) => event.preventDefault()}
-        size={showDownloadProgress ? 'sm' : 'icon-sm'}
+        size="icon-sm"
         type="button"
         variant={active ? 'default' : 'ghost'}
       >
-        {showDownloadProgress ? (
-          <>
-            <span className="relative inline-flex size-6 items-center justify-center">
-              <svg
-                aria-hidden="true"
-                className="absolute inset-0 -rotate-90"
-                height="24"
-                viewBox="0 0 26 26"
-                width="24"
-              >
-                <circle
-                  className="text-muted-foreground/25"
-                  cx="13"
-                  cy="13"
-                  fill="none"
-                  r={ringRadius}
-                  stroke="currentColor"
-                  strokeWidth="2"
-                />
-                <circle
-                  className="text-primary transition-[stroke-dashoffset] duration-150"
-                  cx="13"
-                  cy="13"
-                  fill="none"
-                  r={ringRadius}
-                  stroke="currentColor"
-                  strokeDasharray={ringCircumference}
-                  strokeDashoffset={ringDashOffset}
-                  strokeLinecap="round"
-                  strokeWidth="2"
-                />
-              </svg>
-              <MicIcon className="size-3.5" />
-            </span>
-            <span className="text-micro tabular-nums">{percent}%</span>
-          </>
-        ) : finishing ? (
+        {showRing ? (
+          <svg
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -rotate-90"
+            height="28"
+            viewBox="0 0 28 28"
+            width="28"
+          >
+            <circle
+              className="text-border"
+              cx="14"
+              cy="14"
+              fill="none"
+              r={ringRadius}
+              stroke="currentColor"
+              strokeWidth="1.5"
+            />
+            <circle
+              className="text-primary transition-[stroke-dashoffset] duration-150"
+              cx="14"
+              cy="14"
+              fill="none"
+              r={ringRadius}
+              stroke="currentColor"
+              strokeDasharray={ringCircumference}
+              strokeDashoffset={ringDashOffset}
+              strokeLinecap="round"
+              strokeWidth="1.5"
+            />
+          </svg>
+        ) : null}
+        {finishing ? (
           <Loader2Icon className="size-4 animate-spin" />
-        ) : active ? (
-          <SquareIcon className="size-3 fill-current" />
         ) : (
           <MicIcon className="size-4" />
         )}
@@ -123,20 +125,30 @@ export function VoiceButton({
   );
 
   return (
-    <VoiceMenu
-      onOpenChange={onMenuOpenChange}
-      onOpenVoiceSettings={onOpenVoiceSettings}
-      onStartDictation={onStartDictation}
-      open={menuOpen}
-      reason={menuReason}
-    >
-      {button}
-    </VoiceMenu>
+    <span className="mx-0.5 inline-flex shrink-0 items-center gap-1.5">
+      {showPercent ? (
+        <span
+          className="text-meta text-foreground tabular-nums"
+          data-slot="composer-voice-percent"
+        >
+          {percent}%
+        </span>
+      ) : null}
+      <VoiceMenu
+        onOpenChange={onMenuOpenChange}
+        onOpenVoiceSettings={onOpenVoiceSettings}
+        onStartDictation={onStartDictation}
+        open={menuOpen}
+        reason={menuReason}
+      >
+        {button}
+      </VoiceMenu>
+    </span>
   );
 }
 
 /**
- * Replaces the left side of the composer toolbar while listening or finishing:
+ * Replaces the right-side model chip while listening or finishing:
  * 9-bar level meter, elapsed timer (or "Finishing"), and Discard control.
  */
 export function VoiceListeningControls({
@@ -152,23 +164,27 @@ export function VoiceListeningControls({
 }) {
   return (
     <div
-      className="flex min-w-0 flex-1 items-center gap-2.5 px-1"
+      className="flex shrink-0 items-center gap-1.5"
       data-slot="composer-voice-listening"
     >
       <VoiceLevelMeter active={!finishing} levels={levels} />
-      <span className="text-meta text-foreground tabular-nums">
+      <span className="min-w-9 text-right text-meta text-foreground tabular-nums">
         {finishing ? t`Finishing` : formatVoiceDuration(elapsedMs)}
       </span>
-      <Button
-        className="h-7 px-2 text-meta text-muted-foreground hover:text-foreground"
-        disabled={finishing}
-        onClick={onDiscard}
-        size="sm"
-        type="button"
-        variant="ghost"
-      >
-        {t`Discard`}
-      </Button>
+      <NamedTooltip label={t`Discard`}>
+        <Button
+          aria-label={t`Discard`}
+          className="size-7 rounded-md text-muted-foreground hover:bg-hover hover:text-foreground"
+          disabled={finishing}
+          onClick={onDiscard}
+          onMouseDown={(event) => event.preventDefault()}
+          size="icon-sm"
+          type="button"
+          variant="ghost"
+        >
+          <CloseIcon className="size-4" />
+        </Button>
+      </NamedTooltip>
     </div>
   );
 }
@@ -195,13 +211,14 @@ export function VoiceInlineNotice({
     const term = addedTerm.term;
     return (
       <div
-        className="flex min-w-0 items-center gap-2 px-1 text-meta text-muted-foreground"
+        className="flex min-w-0 items-center gap-1.5 px-1 text-meta text-foreground"
         data-slot="composer-voice-notice"
         role="status"
       >
+        <CheckIcon aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
         <span className="truncate">{t`${term} added`}</span>
         <button
-          className="shrink-0 font-medium text-foreground underline-offset-4 hover:underline"
+          className="shrink-0 rounded px-1.5 py-0.5 font-medium text-muted-foreground hover:bg-hover hover:text-foreground"
           onClick={onUndoTerm}
           type="button"
         >

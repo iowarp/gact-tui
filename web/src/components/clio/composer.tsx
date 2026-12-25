@@ -815,65 +815,67 @@ export function ClioComposer({
             className="@container/composer mt-3 -ml-1.5 min-h-[30px] w-[calc(100%+0.375rem)] min-w-0 cursor-default flex-nowrap justify-start gap-[2px] p-0 font-normal group-has-[>input]/input-group:pb-0"
             data-slot="composer-toolbar"
           >
-            {voice.isListeningHere ? (
-              <VoiceListeningControls
-                elapsedMs={voice.elapsedMs}
-                finishing={voice.isFinishingHere}
-                levels={voice.levels}
-                onDiscard={voice.discardDictation}
+            <ComposerToolbarControls
+              attachments={attachments}
+              contextReferences={contextReferences}
+              capabilitiesPending={capabilitiesPending}
+              sourcesOffered={Boolean(connectedSources.open)}
+              sourcesPending={connectedSources.probing}
+              disabled={controlsDisabled}
+              onOpenSources={openSources}
+              onOpenReferences={openReferencePicker}
+              onReturnFocus={focusEditorSoon}
+              executionMode={messageBehavior.execution_mode}
+              confirmationPolicy={messageBehavior.confirmation_policy}
+              reasoningEffort={messageBehavior.reasoning_effort}
+              onBehaviorChange={chooseBehavior}
+              activityControl={activityControl}
+              workSummary={workSummary}
+              externalAgentControl={externalAgentControl}
+              spotterAvailability={spotterAvailability}
+              spotterModel={spotter.value}
+              onSpotterModelChange={setSpotterModel}
+              modelCatalogStatus={modelCatalogStatus}
+              modelOptions={modelOptions}
+              onRetryModelCatalog={onRetryModelCatalog ? retryModelCatalog : undefined}
+              selectedModel={selectedOption}
+              modelProblemLabel={modelProblem?.label}
+              modelProblemDetail={modelProblem?.detail}
+              onModelChange={changeModel}
+              onModelReselect={!sessionId ? confirmModel : undefined}
+              reasoningPending={
+                (connecting || modelCatalogStatus === 'loading') &&
+                !selectedOption?.reasoning?.levels?.length
+              }
+              defaultEffortLabel={defaultReasoningLabel(
+                configuredEffort,
+                selectedOption?.reasoning,
+              )}
+              unrecognizedEffort={unrecognizedEffort}
+              voiceListeningControl={
+                voice.isListeningHere ? (
+                  <VoiceListeningControls
+                    elapsedMs={voice.elapsedMs}
+                    finishing={voice.isFinishingHere}
+                    levels={voice.levels}
+                    onDiscard={voice.discardDictation}
+                  />
+                ) : undefined
+              }
+            />
+            {!voice.isListeningHere ? (
+              <ComposerToolbarStatus
+                connecting={connecting || ((streamOpening || modelSettling) && pendingSend)}
+                held={pendingSend}
+                offline={offline}
+                onCancelPending={pendingSend ? cancelPendingSend : undefined}
+                sending={sendingSlow && !uploadProgress}
+                preparing={catalogBlocking}
+                waitingForModel={waitingForModel}
               />
-            ) : (
-              <>
-                <ComposerToolbarControls
-                  attachments={attachments}
-                  contextReferences={contextReferences}
-                  capabilitiesPending={capabilitiesPending}
-                  sourcesOffered={Boolean(connectedSources.open)}
-                  sourcesPending={connectedSources.probing}
-                  disabled={controlsDisabled}
-                  onOpenSources={openSources}
-                  onOpenReferences={openReferencePicker}
-                  onReturnFocus={focusEditorSoon}
-                  executionMode={messageBehavior.execution_mode}
-                  confirmationPolicy={messageBehavior.confirmation_policy}
-                  reasoningEffort={messageBehavior.reasoning_effort}
-                  onBehaviorChange={chooseBehavior}
-                  activityControl={activityControl}
-                  workSummary={workSummary}
-                  externalAgentControl={externalAgentControl}
-                  spotterAvailability={spotterAvailability}
-                  spotterModel={spotter.value}
-                  onSpotterModelChange={setSpotterModel}
-                  modelCatalogStatus={modelCatalogStatus}
-                  modelOptions={modelOptions}
-                  onRetryModelCatalog={onRetryModelCatalog ? retryModelCatalog : undefined}
-                  selectedModel={selectedOption}
-                  modelProblemLabel={modelProblem?.label}
-                  modelProblemDetail={modelProblem?.detail}
-                  onModelChange={changeModel}
-                  onModelReselect={!sessionId ? confirmModel : undefined}
-                  reasoningPending={
-                    (connecting || modelCatalogStatus === 'loading') &&
-                    !selectedOption?.reasoning?.levels?.length
-                  }
-                  defaultEffortLabel={defaultReasoningLabel(
-                    configuredEffort,
-                    selectedOption?.reasoning,
-                  )}
-                  unrecognizedEffort={unrecognizedEffort}
-                />
-                <ComposerToolbarStatus
-                  connecting={connecting || ((streamOpening || modelSettling) && pendingSend)}
-                  held={pendingSend}
-                  offline={offline}
-                  onCancelPending={pendingSend ? cancelPendingSend : undefined}
-                  sending={sendingSlow && !uploadProgress}
-                  preparing={catalogBlocking}
-                  waitingForModel={waitingForModel}
-                />
-              </>
-            )}
+            ) : null}
             <VoiceButton
+              ready={voice.isReady}
               active={voice.isListeningHere}
               activeDownload={voice.activeDownload}
               disabled={disabled}

@@ -40,6 +40,7 @@ export interface ComposerToolbarControlsProps {
   reasoningPending: boolean;
   defaultEffortLabel: string;
   unrecognizedEffort?: string;
+  voiceListeningControl?: ReactNode;
 }
 
 /**
@@ -79,6 +80,7 @@ export const ComposerToolbarControls = memo(function ComposerToolbarControls({
   reasoningPending,
   defaultEffortLabel,
   unrecognizedEffort,
+  voiceListeningControl,
 }: ComposerToolbarControlsProps) {
   const behavior = useMemo<MessageBehavior>(
     () => ({
@@ -111,6 +113,7 @@ export const ComposerToolbarControls = memo(function ComposerToolbarControls({
       ) : null}
       <ClioComposerBehaviorControls
         behavior={behavior}
+        listeningControl={voiceListeningControl}
         beforeModel={
           <>
             <ClioComposerEvidenceControls

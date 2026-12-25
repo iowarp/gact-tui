@@ -858,6 +858,11 @@ msgstr "{0, plural, one {# τρίγωνο επιφάνειας} other {# τρί�
 msgid "{0, plural, one {# task} other {# tasks}}"
 msgstr "{0, plural, one {# εργασία} other {# εργασίες}}"
 
+#. placeholder {0}: settings.terms.length
+#: src/components/clio/settings-voice.tsx
+msgid "{0, plural, one {# term} other {# terms}}"
+msgstr "{0, plural, one {# όρος} other {# όροι}}"
+
 #. placeholder {0}: parseIntCount(todosChanged[1]!)
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# todo changed} other {# todos changed}}"
@@ -2074,14 +2079,6 @@ msgstr "{author}, δεν είναι ακόμη αξιόπιστος"
 msgid "{axis} at {position}"
 msgstr "{axis} στη θέση {position}"
 
-#: src/components/clio/settings-voice.tsx
-msgid "{basePrice} / hr ({vocabPrice} / hr with your vocabulary)."
-msgstr "{basePrice} / ώρα ({vocabPrice} / ώρα με το λεξιλόγιό σας)."
-
-#: src/components/clio/settings-voice.tsx
-msgid "{basePrice} / hr."
-msgstr "{basePrice} / ώρα."
-
 #: src/components/clio/a2ui-compare.tsx
 msgid "{beforeLabel} vs {afterLabel}"
 msgstr "{beforeLabel} έναντι {afterLabel}"
@@ -2883,8 +2880,9 @@ msgid "{downloaded} downloaded"
 msgstr "Λήφθηκαν {downloaded}"
 
 #: src/components/clio/settings-voice.tsx
-msgid "{downloadSize} download, {unpackedSize} on disk"
-msgstr "{downloadSize} λήψη, {unpackedSize} στον δίσκο"
+#: src/components/clio/voice-menu.tsx
+msgid "{downloadedText} of {totalText}"
+msgstr "{downloadedText} από {totalText}"
 
 #: src/components/ai-elements/reasoning.tsx
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
@@ -3809,6 +3807,10 @@ msgstr "{minutes} λ. {rest} δ."
 msgid "{minutes} min {seconds} s"
 msgstr "{minutes} λεπ. {seconds} δευτ."
 
+#: src/components/clio/voice-copy.ts
+msgid "{minutes} min left"
+msgstr "απομένουν {minutes} λεπτά"
+
 #: src/components/clio/a2ui-steps.tsx
 msgid "{minutes} min timer"
 msgstr "Χρονόμετρο {minutes} λεπ."
@@ -4559,6 +4561,10 @@ msgstr "{problems, plural, one {# πρόβλημα προς διόρθωση} ot
 msgid "{product} and {agent} are up to date"
 msgstr "{agentNameType, select, common {Η εφαρμογή {product} και ο πράκτορας είναι ενημερωμένοι} other {Η εφαρμογή {product} και ο πράκτορας {agent} είναι ενημερωμένοι}}"
 
+#: src/components/clio/voice-menu.tsx
+msgid "{product} can't use the microphone"
+msgstr "{product} δεν μπορεί να χρησιμοποιήσει το μικρόφωνο"
+
 #: src/tauri/managed-backend.ts
 msgid "{product} did not respond to the local service request. Retry local startup or reopen the app."
 msgstr "Η εφαρμογή {product} δεν απάντησε στο αίτημα της τοπικής υπηρεσίας. Επαναλάβετε την τοπική εκκίνηση ή ανοίξτε ξανά την εφαρμογή."
@@ -4754,6 +4760,10 @@ msgstr "Απομένουν {remaining}"
 #: src/components/clio/session-usage-readout.tsx
 msgid "{remaining} left of {limit}"
 msgstr "Απομένουν {remaining} από {limit}"
+
+#: src/components/clio/voice-copy.ts
+msgid "{remainingSeconds} s left"
+msgstr "απομένουν {remainingSeconds} δευτ."
 
 #: src/lib/auth-delegations.ts
 msgid "{remHours, plural, one {# hour} other {# hours}}"
@@ -6149,12 +6159,16 @@ msgid "30 days"
 msgstr "30 ημέρες"
 
 #: src/components/clio/settings-voice.tsx
-msgid "32 languages offline"
-msgstr "32 γλώσσες εκτός σύνδεσης"
+msgid "32 languages and regions, {downloadSize}"
+msgstr "32 γλώσσες και περιοχές, {downloadSize}"
 
 #: src/components/clio/voice-menu.tsx
-msgid "32 languages, offline"
-msgstr "32 γλώσσες, εκτός σύνδεσης"
+msgid "32 languages and regions, {sizeLabel}"
+msgstr "32 γλώσσες και περιοχές, {sizeLabel}"
+
+#: src/components/clio/settings-voice.tsx
+msgid "32 languages and regions, {unpackedSize} on disk"
+msgstr "32 γλώσσες και περιοχές, {unpackedSize} στον δίσκο"
 
 #: src/components/clio/cad-file-view.tsx
 msgid "3D view needs WebGL"
@@ -7427,10 +7441,6 @@ msgstr "Προσθήκη MCP"
 msgid "Add named instance"
 msgstr "Προσθήκη επώνυμου στιγμιότυπου"
 
-#: src/components/clio/settings-voice.tsx
-msgid "Add names, acronyms, and how they are often misheard. You can also select text in any prompt box and choose Add to vocabulary."
-msgstr "Προσθέστε ονόματα, ακρωνύμια και πώς συχνά ακούγονται λάθος. Μπορείτε επίσης να επιλέξετε κείμενο σε οποιοδήποτε πεδίο προτροπής και να διαλέξετε Προσθήκη στο λεξιλόγιο."
-
 #: src/components/clio/connected-source-picker.tsx
 msgid "Add one with + in the Sources list."
 msgstr "Προσθέστε μία με το + στη λίστα Πηγών."
@@ -8399,12 +8409,12 @@ msgid "Allow it for this site in your browser, then press the mic again."
 msgstr "Επιτρέψτε το για αυτόν τον ιστότοπο στο πρόγραμμα περιήγησης και πατήστε ξανά το μικρόφωνο."
 
 #: src/components/clio/voice-copy.ts
-msgid "Allow microphone access for {product} in your system audio settings."
-msgstr "Επιτρέψτε την πρόσβαση στο μικρόφωνο για την εφαρμογή {product} στις ρυθμίσεις ήχου συστήματος."
+msgid "Allow it in system settings, then press the mic again."
+msgstr "Επιτρέψτε την πρόσβαση στις ρυθμίσεις συστήματος και πατήστε ξανά το μικρόφωνο."
 
 #: src/components/clio/voice-copy.ts
-msgid "Allow microphone access for desktop apps in Windows Settings → Privacy & security → Microphone."
-msgstr "Επιτρέψτε την πρόσβαση στο μικρόφωνο για εφαρμογές υπολογιστή στις Ρυθμίσεις Windows → Απόρρητο και ασφάλεια → Μικρόφωνο."
+msgid "Allow microphone access in your system audio settings, then press the mic again."
+msgstr "Επιτρέψτε την πρόσβαση στο μικρόφωνο στις ρυθμίσεις ήχου του συστήματος και πατήστε ξανά το μικρόφωνο."
 
 #: src/components/clio/settings-notifications.tsx
 msgid "Allow notifications for this app in System Settings › Notifications."
@@ -8978,6 +8988,7 @@ msgid "Anywhere"
 msgstr "Οπουδήποτε"
 
 #: src/components/clio/policy-payload-preview.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/components/clio/unified-auth-control.tsx
 #: src/lib/provider-availability.ts
 msgid "API key"
@@ -9439,6 +9450,10 @@ msgstr "Όπως τα υπόλοιπα εργαλεία"
 msgid "As in the export"
 msgstr "Όπως στην εξαγωγή"
 
+#: src/components/clio/settings-voice.tsx
+msgid "As it is written"
+msgstr "Όπως γράφεται"
+
 #: src/components/clio/managed-service-parameters.tsx
 msgid "As launched"
 msgstr "Όπως εκκινήθηκε"
@@ -9896,14 +9911,6 @@ msgstr "Αρχείο ήχου"
 #: src/components/clio/a2ui-media.tsx
 msgid "Audio from {host} not loaded"
 msgstr "Ο ήχος από {host} δεν φορτώθηκε"
-
-#: src/components/clio/voice-menu.tsx
-msgid "Audio streams directly to ElevenLabs ({basePrice} / hr, {vocabPrice} / hr with your vocabulary)."
-msgstr "Ο ήχος μεταδίδεται απευθείας στο ElevenLabs ({basePrice} / ώρα, {vocabPrice} / ώρα με το λεξιλόγιό σας)."
-
-#: src/components/clio/voice-menu.tsx
-msgid "Audio streams directly to ElevenLabs ({basePrice} / hr)."
-msgstr "Ο ήχος μεταδίδεται απευθείας στο ElevenLabs ({basePrice} / ώρα)."
 
 #: src/components/clio/a2ui-media.tsx
 msgid "Audio unavailable"
@@ -11217,11 +11224,9 @@ msgstr "Δεν είναι δυνατή η εκκίνηση"
 #: src/components/clio/session-history-confirm-dialog.tsx
 #: src/components/clio/settings-add-server-dialog.tsx
 #: src/components/clio/settings-model-server-row.tsx
-#: src/components/clio/settings-voice.tsx
 #: src/components/clio/share-session-dialog.tsx
 #: src/components/clio/source-operation-status.tsx
 #: src/components/clio/unified-auth-control.tsx
-#: src/components/clio/voice-menu.tsx
 #: src/components/reui/date-selector.tsx
 #: src/providers/connection-provider.tsx
 #: src/routes/connection-page.tsx
@@ -11267,6 +11272,8 @@ msgid "Cancel correction"
 msgstr "Ακύρωση διόρθωσης"
 
 #: src/components/clio/model-inventory-row.tsx
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
 msgid "Cancel download"
 msgstr "Ακύρωση λήψης"
 
@@ -11903,11 +11910,6 @@ msgstr "Ελέγξτε και τις δύο μορφές του κεντρικο
 msgid "Check connections"
 msgstr "Έλεγχος συνδέσεων"
 
-#: src/components/clio/settings-voice.tsx
-#: src/components/clio/voice-menu.tsx
-msgid "Check ElevenLabs account"
-msgstr "Έλεγχος λογαριασμού ElevenLabs"
-
 #: src/components/clio/answer-hook-notice.tsx
 msgid "Check failed, by {hook}"
 msgstr "Ο έλεγχος απέτυχε, από {hook}"
@@ -12072,6 +12074,8 @@ msgstr "{agentNameType, select, common {Ελέγχεται ενώ εκτελεί
 #: src/components/clio/settings-model-server-details.tsx
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/settings-tools.tsx
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
 #: src/hooks/use-connection-availability.ts
 #: src/hooks/use-known-connections.ts
 msgid "Checking"
@@ -12118,11 +12122,6 @@ msgstr "Έλεγχος αποθήκευσης διαπιστευτηρίων…"
 #: src/components/clio/document-workspace.tsx
 msgid "Checking document capabilities…"
 msgstr "Έλεγχος δυνατοτήτων εγγράφου…"
-
-#: src/components/clio/settings-voice.tsx
-#: src/components/clio/voice-menu.tsx
-msgid "Checking download"
-msgstr "Έλεγχος λήψης"
 
 #: src/components/clio/host-storage-settings.tsx
 msgid "Checking folder…"
@@ -12222,6 +12221,11 @@ msgstr "Έλεγχος της υπηρεσίας πράκτορα…"
 #: src/components/clio/connected-data-setup-link.tsx
 msgid "Checking the connected {agent}…"
 msgstr "{agentNameType, select, common {Έλεγχος του συνδεδεμένου πράκτορα…} other {Έλεγχος του συνδεδεμένου {agent}…}}"
+
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "Checking the download"
+msgstr "Έλεγχος της λήψης"
 
 #: src/components/clio/local-startup-steps.tsx
 msgid "Checking the local service"
@@ -13152,6 +13156,7 @@ msgstr "κλείσιμο"
 #: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/primitives/shortcut-sheet.tsx
 #: src/components/clio/science-checks-grid.tsx
+#: src/components/clio/voice-menu.tsx
 #: src/components/clio/window-controls.tsx
 #: src/components/clio/workbench-tab-row.tsx
 #: src/components/ui/dialog.tsx
@@ -14922,6 +14927,11 @@ msgstr "Συνέχεια υποπράκτορα"
 #: src/components/clio/sandbox-inactive-banner.tsx
 msgid "Continue without protection"
 msgstr "Συνέχεια χωρίς προστασία"
+
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "Continues from {percent}%"
+msgstr "Συνεχίζει από {percent}%"
 
 #: src/widget-gallery.tsx
 msgid "Contract"
@@ -17836,9 +17846,9 @@ msgstr "Υπαγόρευση"
 msgid "Dictate into any prompt box. Audio is never sent to {product} or saved to disk."
 msgstr "Υπαγορεύστε σε οποιοδήποτε πεδίο προτροπής. Ο ήχος δεν αποστέλλεται ποτέ στην εφαρμογή {product} ούτε αποθηκεύεται στον δίσκο."
 
-#: src/components/clio/voice-menu.tsx
-msgid "Dictate with ElevenLabs"
-msgstr "Υπαγόρευση με ElevenLabs"
+#: src/components/clio/settings-voice.tsx
+msgid "Dictation"
+msgstr "Υπαγόρευση"
 
 #: src/components/clio/use-composer-voice.ts
 msgid "Dictation stopped"
@@ -18381,6 +18391,10 @@ msgstr "Η λήψη ακυρώθηκε, {amount}"
 msgid "Download completed"
 msgstr "Η λήψη ολοκληρώθηκε"
 
+#: src/components/clio/voice-menu.tsx
+msgid "Download English"
+msgstr "Λήψη Αγγλικών"
+
 #: src/components/clio/connected-source-labels.ts
 #: src/components/clio/source-download-attachment.tsx
 msgid "Download failed"
@@ -18427,6 +18441,10 @@ msgstr "Λήψη ZIP αγοράς πρόσθετων"
 #: src/components/clio/model-acquisition.tsx
 msgid "Download model"
 msgstr "Λήψη μοντέλου"
+
+#: src/components/clio/voice-menu.tsx
+msgid "Download Multilingual"
+msgstr "Λήψη Πολύγλωσσου"
 
 #: src/components/clio/file-viewer-take.tsx
 msgid "Download options"
@@ -18551,7 +18569,7 @@ msgstr "Λήψη {label}"
 msgid "Downloading client…"
 msgstr "Λήψη πελάτη…"
 
-#: src/components/clio/voice-menu.tsx
+#: src/components/clio/voice-button.tsx
 msgid "Downloading English"
 msgstr "Λήψη Αγγλικών"
 
@@ -18568,7 +18586,7 @@ msgstr "Λήψη φακέλου…"
 msgid "Downloading its tools…"
 msgstr "Λήψη των εργαλείων του…"
 
-#: src/components/clio/voice-menu.tsx
+#: src/components/clio/voice-button.tsx
 msgid "Downloading Multilingual"
 msgstr "Λήψη Πολύγλωσσου"
 
@@ -18599,10 +18617,6 @@ msgstr "Λήψη ενημέρωσης, ελήφθησαν {received}"
 #: src/tauri/desktop-updater.ts
 msgid "Downloading update…"
 msgstr "Λήψη ενημέρωσης…"
-
-#: src/components/clio/voice-button.tsx
-msgid "Downloading voice model ({percent}%)"
-msgstr "Λήψη μοντέλου φωνής ({percent}%)"
 
 #: src/components/clio/update-restart-overlay.tsx
 msgid "Downloading, {downloaded}"
@@ -19166,12 +19180,12 @@ msgstr "Στοιχείο"
 msgid "ElevenLabs"
 msgstr "ElevenLabs"
 
+#: src/components/clio/settings-voice.tsx
 #: src/components/clio/voice-button.tsx
+#: src/components/clio/voice-menu.tsx
 msgid "ElevenLabs account"
 msgstr "Λογαριασμός ElevenLabs"
 
-#: src/components/clio/settings-voice.tsx
-#: src/components/clio/voice-menu.tsx
 #: src/lib/settings-search-rows.ts
 msgid "ElevenLabs API key"
 msgstr "Κλειδί API ElevenLabs"
@@ -19180,8 +19194,11 @@ msgstr "Κλειδί API ElevenLabs"
 msgid "ElevenLabs can't be reached."
 msgstr "Δεν είναι δυνατή η σύνδεση με το ElevenLabs."
 
-#: src/components/clio/voice-copy.ts
 #: src/components/clio/voice-menu.tsx
+msgid "ElevenLabs didn't accept this key"
+msgstr "Η ElevenLabs δεν αποδέχτηκε αυτό το κλειδί"
+
+#: src/components/clio/voice-copy.ts
 msgid "ElevenLabs didn't accept this key."
 msgstr "Το ElevenLabs δεν αποδέχτηκε αυτό το κλειδί."
 
@@ -20447,17 +20464,9 @@ msgstr "Η γρήγορη αναζήτηση αρχείων δεν είναι δ
 msgid "Fast model"
 msgstr "Γρήγορο μοντέλο"
 
-#: src/components/clio/settings-voice.tsx
-msgid "Fast offline English transcription"
-msgstr "Γρήγορη απομαγνητοφώνηση Αγγλικών εκτός σύνδεσης"
-
 #: src/components/clio/external-agent-diff-panel.tsx
 msgid "Fast-forward {branch}"
 msgstr "Γρήγορη προώθηση κλάδου «{branch}»"
-
-#: src/components/clio/voice-menu.tsx
-msgid "Fast, offline English transcription"
-msgstr "Γρήγορη απομαγνητοφώνηση Αγγλικών, εκτός σύνδεσης"
 
 #: src/widget-gallery-demos.ts
 msgid "Fasten the four mounting bolts"
@@ -20963,12 +20972,9 @@ msgstr "Ευρήματα"
 
 #: src/components/clio/provider-auth-panel.tsx
 #: src/components/clio/unified-auth-control.tsx
+#: src/components/clio/voice-button.tsx
 msgid "Finish"
 msgstr "Ολοκλήρωση"
-
-#: src/components/clio/voice-button.tsx
-msgid "Finish dictation"
-msgstr "Ολοκλήρωση υπαγόρευσης"
 
 #: src/components/clio/a2ui-layered-map.tsx
 msgid "Finish path"
@@ -21041,7 +21047,6 @@ msgid "Finishing"
 msgstr "Ολοκληρώνεται"
 
 #: src/components/clio/use-composer-voice.ts
-#: src/components/clio/voice-button.tsx
 msgid "Finishing dictation"
 msgstr "Ολοκλήρωση υπαγόρευσης"
 
@@ -22266,6 +22271,16 @@ msgstr "Στόχος: {title}"
 msgid "Goals"
 msgstr "Στόχοι"
 
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "Goes to ElevenLabs, {basePrice} an hour"
+msgstr "Στέλνεται στην ElevenLabs, {basePrice} την ώρα"
+
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "Goes to ElevenLabs, {basePrice} an hour, {vocabPrice} with your vocabulary"
+msgstr "Στέλνεται στην ElevenLabs, {basePrice} την ώρα, {vocabPrice} με το λεξιλόγιό σας"
+
 #: src/components/clio/reply-failure-recovery.tsx
 msgid "Going back…"
 msgstr "Γίνεται επιστροφή…"
@@ -22748,6 +22763,10 @@ msgstr "κρατήστε πατημένο το πλήκτρο {key}"
 #: src/components/clio/settings-voice.tsx
 msgid "Hold the shortcut to speak and release to finish; tap quickly to toggle hands-free."
 msgstr "Κρατήστε πατημένη τη συντόμευση για να μιλήσετε και αφήστε την για ολοκλήρωση· πατήστε στιγμιαία για εναλλαγή χωρίς κράτημα."
+
+#: src/components/clio/settings-voice.tsx
+msgid "Hold the shortcut to speak; release to finish"
+msgstr "Κρατήστε πατημένη τη συντόμευση για να μιλήσετε· αφήστε την για ολοκλήρωση"
 
 #: src/components/clio/settings-voice.tsx
 msgid "Hold time (ms)"
@@ -23434,6 +23453,7 @@ msgstr "Σε αυτόν τον γύρο"
 
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/settings-model-server-row.tsx
+#: src/components/clio/settings-voice.tsx
 msgid "In use"
 msgstr "Σε χρήση"
 
@@ -25141,9 +25161,9 @@ msgstr "Το κλειδί απορρίφθηκε"
 msgid "Key required"
 msgstr "Απαιτείται κλειδί"
 
-#: src/components/clio/settings-voice.tsx
-msgid "Key saved."
-msgstr "Το κλειδί αποθηκεύτηκε."
+#: src/components/clio/voice-menu.tsx
+msgid "Key saved"
+msgstr "Το κλειδί αποθηκεύτηκε"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "key sha256/{fingerprint}"
@@ -28121,9 +28141,9 @@ msgstr "Μετρική"
 msgid "Metrics"
 msgstr "Μετρήσεις"
 
-#: src/components/clio/voice-menu.tsx
-msgid "Microphone access is off"
-msgstr "Η πρόσβαση στο μικρόφωνο είναι απενεργοποιημένη"
+#: src/components/clio/settings-voice.tsx
+msgid "Microphone"
+msgstr "Μικρόφωνο"
 
 #: src/components/clio/voice-copy.ts
 msgid "Microphone access is off."
@@ -28308,10 +28328,6 @@ msgstr "Λήψη μοντέλου"
 #: src/components/clio/settings-models.tsx
 msgid "Model for new work. Also the service default."
 msgstr "Μοντέλο για νέα εργασία. Επίσης η προεπιλογή της υπηρεσίας."
-
-#: src/components/clio/settings-voice.tsx
-msgid "Model licenses"
-msgstr "Άδειες μοντέλων"
 
 #: src/components/clio/session-settings-models.tsx
 msgid "Model of {name}"
@@ -29734,10 +29750,6 @@ msgstr "Δεν υπάρχουν τρέχουσες εκκρεμότητες."
 msgid "No custody receipt was returned for {path}"
 msgstr "Δεν επιστράφηκε απόδειξη παραλαβής για {path}"
 
-#: src/components/clio/settings-voice.tsx
-msgid "No custom terms yet."
-msgstr "Δεν υπάρχουν ακόμα προσαρμοσμένοι όροι."
-
 #: src/lib/search-source-text.ts
 msgid "No daily limit; paced"
 msgstr "Χωρίς ημερήσιο όριο· με ρυθμό"
@@ -30006,10 +30018,6 @@ msgstr "Καμία εργασία σε εκτέλεση"
 #: src/lib/search-source-text.ts
 msgid "No key needed"
 msgstr "Δεν χρειάζεται κλειδί"
-
-#: src/components/clio/settings-voice.tsx
-msgid "No key saved."
-msgstr "Δεν υπάρχει αποθηκευμένο κλειδί."
 
 #: src/components/clio/settings-security.tsx
 msgid "No legacy credential files needed to be moved."
@@ -30822,6 +30830,10 @@ msgstr "Δεν έχει ρυθμιστεί διεύθυνση δέκτη τηλ�
 #: src/components/clio/workbench-list-column.tsx
 msgid "No terminal here"
 msgstr "Δεν υπάρχει τερματικό εδώ"
+
+#: src/components/clio/settings-voice.tsx
+msgid "No terms yet."
+msgstr "Δεν υπάρχουν ακόμη όροι."
 
 #: src/components/clio/todo-tool-presentation.ts
 msgid "No todos in this list"
@@ -32205,6 +32217,10 @@ msgstr "Σε εικόνα, PDF ή διάγραμμα"
 msgid "on another machine"
 msgstr "σε άλλο μηχάνημα"
 
+#: src/components/clio/settings-voice.tsx
+msgid "On disk, {unpackedSize}"
+msgstr "Στον δίσκο, {unpackedSize}"
+
 #: src/components/clio/browser-frame.tsx
 msgid "On its way"
 msgstr "Σε εξέλιξη"
@@ -33021,11 +33037,6 @@ msgstr "Άνοιγμα ενότητας"
 msgid "Open session Work"
 msgstr "Άνοιγμα Εργασίας συνεδρίας"
 
-#: src/components/clio/settings-voice.tsx
-#: src/components/clio/voice-menu.tsx
-msgid "Open Settings"
-msgstr "Άνοιγμα Ρυθμίσεων"
-
 #: src/components/clio/provider-auth-panel.tsx
 #: src/components/clio/unified-auth-control.tsx
 msgid "Open sign-in page"
@@ -33042,6 +33053,11 @@ msgstr "Άνοιγμα προβολής ροής δεδομένων"
 #: src/components/clio/conversation-inspector.tsx
 msgid "Open subagent"
 msgstr "Άνοιγμα υποπράκτορα"
+
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "Open system settings"
+msgstr "Άνοιγμα ρυθμίσεων συστήματος"
 
 #: src/components/clio/settings-notifications.tsx
 msgid "Open System Settings"
@@ -34178,6 +34194,11 @@ msgstr "Επικολλήστε το κλειδί σας για την πηγή {
 #: src/components/clio/provider-setup-action.tsx
 msgid "Paste your {provider} key"
 msgstr "Επικολλήστε το κλειδί σας για {provider}"
+
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "Paste your key"
+msgstr "Επικολλήστε το κλειδί σας"
 
 #: src/components/clio/a2ui-code-view.tsx
 msgid "Patch file"
@@ -37118,6 +37139,7 @@ msgstr "Διαβάζει έως {tokens} token ταυτόχρονα. Το ίδι
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/settings-tools.tsx
 #: src/components/clio/unified-auth-control.tsx
+#: src/components/clio/voice-menu.tsx
 #: src/components/clio/workbench-sources-list.tsx
 #: src/hooks/use-connection-availability.ts
 #: src/hooks/use-known-connections.ts
@@ -37372,6 +37394,8 @@ msgstr "Πρόσφατοι γύροι που κρατήθηκαν αυτούσι
 #: src/components/clio/plan-decision-controls.tsx
 #: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/question-choice-card.tsx
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
 msgid "Recommended"
 msgstr "Προτείνεται"
 
@@ -38175,7 +38199,6 @@ msgstr "Η αφαίρεση απέτυχε"
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/settings-saved-mcp.tsx
 #: src/components/clio/settings-tool-detail.tsx
-#: src/components/clio/settings-voice.tsx
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 #: src/components/clio/ssh-jump-host-list.tsx
 msgid "Remove"
@@ -38326,6 +38349,10 @@ msgstr "Αφαίρεση διεύθυνσης"
 msgid "Remove endpoint…"
 msgstr "Αφαίρεση διεύθυνσης…"
 
+#: src/components/clio/settings-voice.tsx
+msgid "Remove English"
+msgstr "Αφαίρεση Αγγλικών"
+
 #: src/components/clio/message-history-actions.tsx
 msgid "Remove every later message from this conversation. The selected message remains as the new end. Files and artifacts already created or edited are kept."
 msgstr "Αφαιρεί κάθε μεταγενέστερο μήνυμα από αυτή τη συνομιλία. Το επιλεγμένο μήνυμα παραμένει ως το νέο τέλος. Τα αρχεία και τα τεχνουργήματα που έχουν ήδη δημιουργηθεί ή επεξεργαστεί διατηρούνται."
@@ -38356,6 +38383,8 @@ msgstr "Αφαίρεση ενδιάμεσου κεντρικού υπολογι�
 
 #: src/components/clio/model-picker-provider-panel.tsx
 #: src/components/clio/search-source-row.tsx
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
 msgid "Remove key"
 msgstr "Αφαίρεση κλειδιού"
 
@@ -38382,6 +38411,10 @@ msgstr "Αφαίρεση μηχανήματος"
 #: src/components/clio/session-history-confirm-dialog.tsx
 msgid "Remove message"
 msgstr "Αφαίρεση μηνύματος"
+
+#: src/components/clio/settings-voice.tsx
+msgid "Remove Multilingual"
+msgstr "Αφαίρεση Πολύγλωσσου"
 
 #: src/components/clio/permission-operation-labels.ts
 msgid "Remove packages"
@@ -38796,10 +38829,6 @@ msgstr "Αντικατάσταση"
 #: src/components/clio/context-compaction-controls.tsx
 msgid "Replace older context with a summary. The conversation and saved snapshots remain available."
 msgstr "Αντικαθιστά το παλαιότερο πλαίσιο με μια σύνοψη. Η συνομιλία και τα αποθηκευμένα στιγμιότυπα παραμένουν διαθέσιμα."
-
-#: src/components/clio/settings-voice.tsx
-msgid "Replace saved key"
-msgstr "Αντικατάσταση αποθηκευμένου κλειδιού"
 
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
@@ -39941,11 +39970,13 @@ msgstr "Ανάκτηση"
 #: src/components/clio/settings-tools-group-row.tsx
 #: src/components/clio/settings-tools.tsx
 #: src/components/clio/settings-usage.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/components/clio/settings-web-search.tsx
 #: src/components/clio/study-report-banner.tsx
 #: src/components/clio/surface-question-notice.tsx
 #: src/components/clio/transcript-inline-states.tsx
 #: src/components/clio/voice-button.tsx
+#: src/components/clio/voice-menu.tsx
 #: src/components/clio/workbench-file-tree.tsx
 #: src/components/clio/workbench-list-column.tsx
 #: src/components/clio/workbench-resource-browser.tsx
@@ -41083,7 +41114,6 @@ msgstr "Σάββατο"
 #: src/components/clio/offer-list-dialog.tsx
 #: src/components/clio/primitives/save-bar.tsx
 #: src/components/clio/settings-model-server-row.tsx
-#: src/components/clio/settings-voice.tsx
 #: src/components/clio/source-edit-form.tsx
 msgid "Save"
 msgstr "Αποθήκευση"
@@ -41122,10 +41152,6 @@ msgstr "Αποθηκεύστε πρώτα έναν πράκτορα, μια δε
 #: src/components/clio/provider-endpoint-editor.tsx
 msgid "Save and check"
 msgstr "Αποθήκευση και έλεγχος"
-
-#: src/components/clio/voice-menu.tsx
-msgid "Save and start"
-msgstr "Αποθήκευση και έναρξη"
 
 #: src/components/clio/settings-connection-dialogs.tsx
 msgid "Save another agent to switch to. Nothing changes until you switch."
@@ -41172,7 +41198,9 @@ msgid "Save host"
 msgstr "Αποθήκευση κεντρικού υπολογιστή"
 
 #: src/components/clio/search-source-key-dialog.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/components/clio/unified-auth-control.tsx
+#: src/components/clio/voice-menu.tsx
 msgid "Save key"
 msgstr "Αποθήκευση κλειδιού"
 
@@ -41261,6 +41289,7 @@ msgstr "Αποθήκευση παράκαμψης χώρου εργασίας"
 #: src/components/clio/settings-models.tsx
 #: src/components/clio/settings-tool-detail.tsx
 #: src/components/clio/settings-tools-tool-row.tsx
+#: src/components/clio/settings-voice.tsx
 msgid "Saved"
 msgstr "Αποθηκεύτηκε"
 
@@ -41416,6 +41445,11 @@ msgstr "Αποθηκευμένη προεπισκόπηση PDF"
 #: src/components/clio/private-local-details.tsx
 msgid "Saved privately on this host. Nothing is published."
 msgstr "Αποθηκεύτηκε ιδιωτικά σε αυτόν τον κεντρικό υπολογιστή. Τίποτα δεν δημοσιεύεται."
+
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "Saved securely and never shown again."
+msgstr "Αποθηκεύεται με ασφάλεια και δεν εμφανίζεται ξανά."
 
 #: src/components/clio/ssh-jump-host-list.tsx
 msgid "Saved SSH host"
@@ -42520,7 +42554,6 @@ msgstr "επιλεγμένο"
 #: src/components/clio/cad-parts-panel.tsx
 #: src/components/clio/capability-picker.tsx
 #: src/components/clio/model-download-search.tsx
-#: src/components/clio/settings-voice.tsx
 msgid "Selected"
 msgstr "Επιλεγμένο"
 
@@ -43205,6 +43238,11 @@ msgstr "Ρύθμιση περιβάλλοντος εκτέλεσης"
 #: src/components/clio/encrypted-vault-dialog.tsx
 msgid "Set up vault"
 msgstr "Ρύθμιση θυρίδας"
+
+#: src/components/clio/voice-button.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "Set up voice dictation"
+msgstr "Ρύθμιση φωνητικής υπαγόρευσης"
 
 #: src/components/clio/sandbox-acknowledgement.ts
 msgid "Set up, restart {agent} to activate"
@@ -44807,11 +44845,6 @@ msgstr "Μέγεθος"
 msgid "Size unavailable"
 msgstr "Μη διαθέσιμο μέγεθος"
 
-#: src/components/clio/settings-voice.tsx
-#: src/components/clio/voice-menu.tsx
-msgid "sk_..."
-msgstr "sk_..."
-
 #: src/components/clio/agent-package-items.ts
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/subagent-card.tsx
@@ -45080,18 +45113,14 @@ msgstr "Ήχος μόνο όταν αυτή η εφαρμογή δεν είνα�
 msgid "Sounds like"
 msgstr "Ακούγεται σαν"
 
+#: src/components/clio/settings-voice.tsx
+msgid "Sounds like (optional)"
+msgstr "Ακούγεται σαν (προαιρετικό)"
+
 #. placeholder {0}: item.term
 #: src/components/clio/settings-voice.tsx
 msgid "Sounds like for {0}"
 msgstr "Ακούγεται σαν για {0}"
-
-#: src/components/clio/settings-voice.tsx
-msgid "Sounds like, comma-separated"
-msgstr "Ακούγεται σαν, χωρισμένα με κόμμα"
-
-#: src/components/clio/settings-voice.tsx
-msgid "Sounds like…"
-msgstr "Ακούγεται σαν…"
 
 #: src/components/clio/search-source-key-dialog.tsx
 #: src/components/clio/workbench-activity-model.ts
@@ -45275,10 +45304,6 @@ msgstr "Οι δημιουργοί ομιλίας δεν μπορούν να δι
 #: src/components/clio/settings-voice.tsx
 msgid "Speech models are downloaded once and run locally."
 msgstr "Τα μοντέλα φωνής λαμβάνονται μία φορά και εκτελούνται τοπικά."
-
-#: src/components/clio/voice-menu.tsx
-msgid "Speech recognition engine"
-msgstr "Μηχανή αναγνώρισης φωνής"
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Spending: {policy}"
@@ -45905,6 +45930,11 @@ msgstr "Άγνωστη κατάσταση"
 msgid "Stays local. Saved only on this computer."
 msgstr "Παραμένει τοπικά. Αποθηκεύεται μόνο σε αυτόν τον υπολογιστή."
 
+#: src/components/clio/settings-voice.tsx
+#: src/components/clio/voice-menu.tsx
+msgid "Stays on this computer"
+msgstr "Παραμένει σε αυτόν τον υπολογιστή"
+
 #: src/lib/credential-location.ts
 msgid "Stays signed in on its own"
 msgstr "Παραμένει σε σύνδεση αυτόνομα"
@@ -46024,6 +46054,7 @@ msgstr "STL (δυαδικό)"
 #: src/components/clio/run-actions.tsx
 #: src/components/clio/run-tab.tsx
 #: src/components/clio/session-work.tsx
+#: src/components/clio/settings-voice.tsx
 #: src/components/clio/work-record-controls.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/lib/shortcuts/catalog.ts
@@ -46130,10 +46161,6 @@ msgstr "Διακοπή προβολής ροής δεδομένων"
 #: src/components/clio/knowledge-vault-actions.tsx
 msgid "Stop sync"
 msgstr "Διακοπή συγχρονισμού"
-
-#: src/components/clio/settings-voice.tsx
-msgid "Stop test"
-msgstr "Διακοπή δοκιμής"
 
 #: src/components/clio/work-record-controls.tsx
 msgid "Stop text"
@@ -47372,8 +47399,8 @@ msgid "Term"
 msgstr "Όρος"
 
 #: src/components/clio/settings-voice.tsx
-msgid "Term (e.g. CTE)"
-msgstr "Όρος (π.χ. CTE)"
+msgid "Term, as it is written"
+msgstr "Όρος, όπως γράφεται"
 
 #: src/components/ai-elements/terminal.tsx
 #: src/components/clio/use-workbench-strip.tsx
@@ -47399,6 +47426,10 @@ msgstr "Τα τερματικά εκτελούνται στην εφαρμογή
 #: src/components/clio/settings-voice.tsx
 msgid "Terms are only fixed after you speak."
 msgstr "Οι όροι διορθώνονται μόνο αφού μιλήσετε."
+
+#: src/components/clio/settings-voice.tsx
+msgid "Test"
+msgstr "Δοκιμή"
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgctxt "verb: test the connection"
@@ -48051,6 +48082,10 @@ msgstr "Η συνδεδεμένη υπηρεσία αρνήθηκε την πρ�
 msgid "The connected service validates changes before they are saved."
 msgstr "Η συνδεδεμένη υπηρεσία επικυρώνει τις αλλαγές πριν αποθηκευτούν."
 
+#: src/components/clio/voice-copy.ts
+msgid "The connection dropped"
+msgstr "Η σύνδεση διακόπηκε"
+
 #: src/hooks/use-connectors.ts
 msgid "The connector was not enabled"
 msgstr "Ο σύνδεσμος δεν ενεργοποιήθηκε"
@@ -48195,6 +48230,10 @@ msgstr "Δεν ήταν δυνατή η απόδοση του διαγράμμα
 #: src/components/clio/memory-document-dialog.tsx
 msgid "The document before this change, compared with the current one."
 msgstr "Το έγγραφο πριν από αυτή την αλλαγή, σε σύγκριση με το τρέχον."
+
+#: src/components/clio/voice-copy.ts
+msgid "The download was damaged"
+msgstr "Η λήψη ήταν κατεστραμμένη"
 
 #: src/components/clio/settings-health-views.tsx
 msgid "The duration within which 95% of reported calls completed, slowest first."
@@ -51898,6 +51937,10 @@ msgstr "Παρακολούθηση εργασίας σε"
 msgid "Transcribe"
 msgstr "Απομαγνητοφώνηση"
 
+#: src/components/clio/voice-menu.tsx
+msgid "Transcribe with"
+msgstr "Μεταγραφή με"
+
 #: src/lib/model-capability-tags.ts
 msgid "Transcriber"
 msgstr "Μεταγραφέας"
@@ -52083,10 +52126,8 @@ msgstr "Επιλέχθηκε η προσπάθεια {number}"
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/marketplace-github-publish.tsx
 #: src/components/clio/plugin-review-dialog.tsx
-#: src/components/clio/settings-voice.tsx
 #: src/components/clio/use-extension-library-actions.ts
 #: src/components/clio/voice-button.tsx
-#: src/components/clio/voice-menu.tsx
 #: src/components/clio/workbench-tab-error-boundary.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Try again"
@@ -52149,10 +52190,6 @@ msgstr "Όριο γύρων"
 #: src/components/clio/connector-pane.tsx
 msgid "Turn off"
 msgstr "Απενεργοποίηση"
-
-#: src/components/clio/voice-copy.ts
-msgid "Turn on Microphone for {product} in System Settings → Privacy & Security → Microphone."
-msgstr "Ενεργοποιήστε το Μικρόφωνο για την εφαρμογή {product} στις Ρυθμίσεις συστήματος → Απόρρητο και ασφάλεια → Μικρόφωνο."
 
 #: src/lib/school/tutorials/marketplace.ts
 msgid "Turn one on"
@@ -52712,8 +52749,8 @@ msgstr "Εργασία χωρίς όνομα"
 
 #: src/components/clio/settings-voice.tsx
 #: src/components/clio/voice-menu.tsx
-msgid "Unpacking model"
-msgstr "Αποσυμπίεση μοντέλου"
+msgid "Unpacking"
+msgstr "Αποσυμπίεση"
 
 #: src/lib/runtime-install-progress.ts
 msgid "Unpacking the runtime"
@@ -54258,10 +54295,6 @@ msgstr "Ενότητες φωνής"
 msgid "Voice settings"
 msgstr "Ρυθμίσεις φωνής"
 
-#: src/components/clio/voice-menu.tsx
-msgid "Voice stays on this computer. Download a speech model once to dictate offline."
-msgstr "Η φωνή μένει σε αυτόν τον υπολογιστή. Κατεβάστε ένα μοντέλο μία φορά για υπαγόρευση εκτός σύνδεσης."
-
 #: src/lib/health-messages.ts
 msgid "Wait a moment; this updates on its own."
 msgstr "Περιμένετε λίγο· αυτό ενημερώνεται μόνο του."
@@ -55123,6 +55156,10 @@ msgstr "Με"
 msgid "With another app"
 msgstr "Με άλλη εφαρμογή"
 
+#: src/components/clio/settings-voice.tsx
+msgid "With ElevenLabs"
+msgstr "Με ElevenLabs"
+
 #: src/components/clio/extension-library-panes.tsx
 msgid "With every conversation"
 msgstr "Σε κάθε συνομιλία"
@@ -55771,10 +55808,6 @@ msgstr "Ζήτησες να προστεθεί το πρόσθετο {target} γ
 msgid "You blocked it"
 msgstr "Το αποκλείσατε"
 
-#: src/components/clio/voice-menu.tsx
-msgid "You can keep typing"
-msgstr "Μπορείτε να συνεχίσετε να πληκτρολογείτε"
-
 #: src/components/clio/install-expectation-model.ts
 msgid "You can leave this page; progress continues."
 msgstr "Μπορείτε να φύγετε από αυτήν τη σελίδα. Η πρόοδος συνεχίζεται."
@@ -55964,6 +55997,10 @@ msgstr "Οι επεξεργασίες σας μετά την έκδοση {head_
 #: src/components/clio/voice-copy.ts
 msgid "Your ElevenLabs credit is used up."
 msgstr "Η πίστωση του ElevenLabs έχει εξαντληθεί."
+
+#: src/components/clio/voice-menu.tsx
+msgid "Your ElevenLabs key"
+msgstr "Το κλειδί σας ElevenLabs"
 
 #: src/components/clio/openalex-key-request.tsx
 msgid "Your email address. OpenAlex sends the key’s activation link there."

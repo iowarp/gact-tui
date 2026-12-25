@@ -553,15 +553,17 @@ export function useComposerVoice({
     {
       enabled: !disabled,
       allowInTextField: true,
-      onRelease: () => {
+      onRelease: (reason) => {
         const pressedAt = pressedAtRef.current;
         pressedAtRef.current = null;
         if (!settings.pushToTalk || pressedAt === null) return;
-        const heldLongEnough = performance.now() - pressedAt >= settings.holdMs;
+        const heldLongEnough =
+          reason === 'blur' || performance.now() - pressedAt >= settings.holdMs;
         if (!heldLongEnough) return;
         if (voiceDictationController.cancelPendingStart(ownerKey)) return;
-        if (isListeningHere) {
-          finishDictation();
+        const current = voiceDictationController.getSnapshot();
+        if (current.ownerKey === ownerKey && current.phase === 'listening') {
+          void voiceDictationController.finish();
         }
       },
     },
@@ -727,6 +729,7 @@ export function useComposerVoice({
 
   return {
     ownerKey,
+    isReady,
     isListeningHere,
     isFinishingHere,
     levels: snapshot.bars,

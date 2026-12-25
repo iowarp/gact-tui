@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { t } from '@lingui/core/macro';
-import { ExternalLinkIcon, Loader2Icon } from 'lucide-react';
+import { CheckIcon, ExternalLinkIcon, Loader2Icon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
-import { SegmentedControl } from './primitives/segmented-control';
-import { useVoiceSettings } from '@/providers/voice-settings-provider';
+import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
+import { vocab } from '@/lib/brand-vocabulary';
+import { CloseIcon } from '@/lib/icon-vocabulary';
 import {
   ELEVENLABS_ACCOUNT_URL,
   ELEVENLABS_API_KEYS_URL,
@@ -15,14 +14,17 @@ import {
   ELEVENLABS_WITH_VOCABULARY_HOURLY_LABEL,
 } from '@/lib/voice/pricing';
 import { VOICE_MODEL_METADATA, type VoiceEngineKind } from '@/lib/voice/types';
+import { useVoiceSettings } from '@/providers/voice-settings-provider';
 import type { VoiceModelId } from '@/tauri/voice';
+import { SegmentedControl } from './primitives/segmented-control';
 import {
+  formatElevenLabsRemoveError,
   formatElevenLabsSaveError,
   formatMicPermissionGuidance,
   formatModelActionError,
   formatModelError,
   formatVoiceBytes,
-  formatVoiceSpeed,
+  formatVoiceEta,
 } from './voice-copy';
 
 export type VoiceMenuReason = 'setup' | 'mic_blocked' | 'bad_key';
@@ -55,52 +57,57 @@ export function VoiceMenu({
     downloadModel,
     cancelModelDownload,
     saveElevenLabsKey,
+    removeElevenLabsKey,
     openMicSettings,
   } = useVoiceSettings();
 
   const [tabOverride, setTabOverride] = useState<VoiceEngineKind | null>(null);
-  const [selectedModelOverride, setSelectedModelOverride] = useState<VoiceModelId | null>(null);
   const [apiKey, setApiKey] = useState('');
   const [savingKey, setSavingKey] = useState(false);
+  const [removingKey, setRemovingKey] = useState(false);
   const [submitKeyError, setSubmitKeyError] = useState<{
     message: string;
     showAccountLink: boolean;
   } | null>(null);
-  const [startedDownloadModel, setStartedDownloadModel] = useState<VoiceModelId | null>(null);
+  const [keyAccepted, setKeyAccepted] = useState(false);
 
   const tab: VoiceEngineKind = !desktop
     ? 'elevenlabs'
     : (tabOverride ?? (reason === 'bad_key' ? 'elevenlabs' : effectiveEngine));
-  const selectedModel: VoiceModelId = selectedModelOverride ?? settings.model;
+  const showBadKey = reason === 'bad_key' && !keyAccepted;
   const keyError =
     submitKeyError ??
-    (reason === 'bad_key'
+    (showBadKey
       ? {
-          message: t`ElevenLabs didn't accept this key.`,
+          message: t`ElevenLabs didn't accept this key`,
           showAccountLink: false,
         }
       : null);
 
-  const modelState = models[selectedModel];
-  const isCancellingModel = cancellingModels[selectedModel];
-  const modelActionError = modelActionErrors[selectedModel];
-  const isDownloading =
-    modelState.phase === 'downloading' ||
-    modelState.phase === 'checking' ||
-    modelState.phase === 'unpacking';
-  const downloadedWhileOpen =
-    startedDownloadModel === selectedModel && modelState.phase === 'ready';
+  const hasSavedKey = hasElevenLabsKey && !showBadKey;
+  const localReady = models.en.phase === 'ready' || models.ml.phase === 'ready';
+  const tabReady = tab === 'local' && desktop ? localReady : hasSavedKey;
 
-  const hasCustomVocab = settings.strength !== 'off' && settings.terms.length > 0;
+  const hasCustomVocab =
+    settings.strength !== 'off' && (settings.terms.length > 0 || settings.sessionNames);
   const basePrice = ELEVENLABS_BASE_HOURLY_LABEL;
   const vocabPrice = ELEVENLABS_WITH_VOCABULARY_HOURLY_LABEL;
+  const product = vocab.product;
+
+  const menuTitle =
+    reason === 'mic_blocked'
+      ? t`${product} can't use the microphone`
+      : tabReady
+        ? t`Ready to dictate`
+        : t`Set up voice dictation`;
+
+  const canOpenSystemMicSettings = desktop && (platform === 'macos' || platform === 'windows');
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (!nextOpen) {
       setTabOverride(null);
-      setSelectedModelOverride(null);
       setSubmitKeyError(null);
-      setStartedDownloadModel(null);
+      setKeyAccepted(false);
     }
     onOpenChange(nextOpen);
   };
@@ -112,10 +119,9 @@ export function VoiceMenu({
     }
   };
 
-  const handleStartDownload = () => {
-    setStartedDownloadModel(selectedModel);
-    updateSettings({ engine: 'local', model: selectedModel });
-    void downloadModel(selectedModel);
+  const handleStartDownload = (modelId: VoiceModelId) => {
+    updateSettings({ engine: 'local', model: modelId });
+    void downloadModel(modelId);
   };
 
   const handleSaveKey = async (event: React.FormEvent) => {
@@ -128,9 +134,8 @@ export function VoiceMenu({
     setSavingKey(false);
     if (result.ok) {
       setApiKey('');
+      setKeyAccepted(true);
       if (desktop) updateSettings({ engine: 'elevenlabs' });
-      handleOpenChange(false);
-      onStartDictation();
       return;
     }
     setSubmitKeyError({
@@ -139,11 +144,37 @@ export function VoiceMenu({
     });
   };
 
-  const percent =
-    modelState.total_bytes > 0
-      ? Math.min(100, Math.round((modelState.bytes_downloaded / modelState.total_bytes) * 100))
-      : 0;
-  const speedText = formatVoiceSpeed(modelState.bytes_per_second);
+  const handleRemoveKey = async () => {
+    if (removingKey) return;
+    setRemovingKey(true);
+    setSubmitKeyError(null);
+    const result = await removeElevenLabsKey();
+    setRemovingKey(false);
+    if (result.ok) {
+      setKeyAccepted(false);
+      return;
+    }
+    setSubmitKeyError({
+      message: formatElevenLabsRemoveError(result),
+      showAccountLink: false,
+    });
+  };
+
+  const handleStart = () => {
+    if (tab === 'local' && desktop) {
+      const targetModel: VoiceModelId =
+        models[settings.model].phase === 'ready'
+          ? settings.model
+          : models.en.phase === 'ready'
+            ? 'en'
+            : 'ml';
+      updateSettings({ engine: 'local', model: targetModel });
+    } else if (desktop) {
+      updateSettings({ engine: 'elevenlabs' });
+    }
+    handleOpenChange(false);
+    onStartDictation();
+  };
 
   return (
     <Popover onOpenChange={handleOpenChange} open={open}>
@@ -152,299 +183,324 @@ export function VoiceMenu({
       </PopoverAnchor>
       <PopoverContent
         align="end"
-        className="w-[min(320px,calc(100vw-2rem))] p-3.5 text-ui"
+        className="w-[min(372px,calc(100vw-1.5rem))] gap-0 overflow-hidden p-0 text-ui"
+        collisionPadding={12}
         data-slot="voice-menu"
         side="top"
         sideOffset={8}
       >
+        <div className="flex items-center justify-between gap-2 px-3.5 pt-2.5 pb-1.5">
+          <h2 className="font-heading text-[15px] font-semibold text-foreground">{menuTitle}</h2>
+          <Button
+            aria-label={t`Close`}
+            className="size-7 rounded-md text-muted-foreground hover:bg-hover hover:text-foreground"
+            onClick={() => handleOpenChange(false)}
+            size="icon-sm"
+            type="button"
+            variant="ghost"
+          >
+            <CloseIcon className="size-4" />
+          </Button>
+        </div>
+
         {reason === 'mic_blocked' ? (
-          <div className="grid gap-3">
-            <div className="grid gap-1">
-              <div className="font-medium text-foreground">{t`Microphone access is off`}</div>
-              <p className="text-meta leading-relaxed text-muted-foreground">
-                {formatMicPermissionGuidance(platform)}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              {desktop ? (
-                <Button
-                  onClick={() => void openMicSettings()}
-                  size="sm"
-                  type="button"
-                  variant="outline"
-                >
-                  {t`Open Settings`}
+          <div>
+            <p className="px-3.5 pb-3 text-meta leading-relaxed text-muted-foreground">
+              {formatMicPermissionGuidance(platform)}
+            </p>
+            {canOpenSystemMicSettings ? (
+              <div className="flex items-center justify-end border-t border-border/70 px-3.5 py-2.5">
+                <Button onClick={() => void openMicSettings()} size="sm" type="button">
+                  {t`Open system settings`}
                 </Button>
-              ) : null}
-              <Button
-                onClick={() => {
-                  onOpenChange(false);
-                  onStartDictation();
-                }}
-                size="sm"
-                type="button"
-              >
-                {t`Try again`}
-              </Button>
-            </div>
+              </div>
+            ) : null}
           </div>
         ) : (
-          <div className="grid gap-3">
+          <div>
             {desktop ? (
-              <SegmentedControl
-                fill
-                label={t`Speech recognition engine`}
-                onValueChange={handleEngineSwitch}
-                options={[
-                  { value: 'local', label: t`On this computer` },
-                  { value: 'elevenlabs', label: t`ElevenLabs` },
-                ]}
-                radiogroup
-                value={tab}
-              />
-            ) : (
-              <div className="font-medium text-foreground">{t`Dictate with ElevenLabs`}</div>
-            )}
+              <div className="px-3.5 pb-2">
+                <SegmentedControl
+                  label={t`Transcribe with`}
+                  onValueChange={handleEngineSwitch}
+                  options={[
+                    { value: 'local', label: t`On this computer` },
+                    { value: 'elevenlabs', label: t`ElevenLabs` },
+                  ]}
+                  radiogroup
+                  value={tab}
+                />
+              </div>
+            ) : null}
 
             {tab === 'local' && desktop ? (
-              isDownloading ? (
-                <div className="grid gap-2.5">
-                  <div className="flex items-center justify-between gap-2 text-meta">
-                    <span className="font-medium text-foreground">
-                      {modelState.phase === 'checking'
-                        ? t`Checking download`
-                        : modelState.phase === 'unpacking'
-                          ? t`Unpacking model`
-                          : selectedModel === 'en'
-                            ? t`Downloading English`
-                            : t`Downloading Multilingual`}
-                    </span>
-                    <span className="tabular-nums text-muted-foreground">{percent}%</span>
-                  </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+              <div className="px-3.5">
+                {(['en', 'ml'] as const).map((modelId) => {
+                  const state = models[modelId];
+                  const isCancelling = cancellingModels[modelId];
+                  const actionError = modelActionErrors[modelId];
+                  const meta = VOICE_MODEL_METADATA[modelId];
+                  const title = modelId === 'en' ? t`English` : t`Multilingual`;
+                  const sizeLabel = formatVoiceBytes(meta.downloadBytes);
+                  const about =
+                    modelId === 'en' ? sizeLabel : t`32 languages and regions, ${sizeLabel}`;
+                  const busy =
+                    state.phase === 'downloading' ||
+                    state.phase === 'checking' ||
+                    state.phase === 'unpacking';
+                  const failed = state.phase === 'failed';
+                  const isReady = state.phase === 'ready';
+                  const totalBytes = state.total_bytes > 0 ? state.total_bytes : meta.downloadBytes;
+                  const percent =
+                    totalBytes > 0
+                      ? Math.min(100, Math.round((state.bytes_downloaded / totalBytes) * 100))
+                      : 0;
+                  const hasPartialResume =
+                    failed &&
+                    state.bytes_downloaded > 0 &&
+                    state.error_code !== 'insufficient_space';
+                  const showBar = busy || hasPartialResume;
+                  const downloadedText = formatVoiceBytes(state.bytes_downloaded);
+                  const totalText = formatVoiceBytes(totalBytes);
+                  const etaText =
+                    state.phase === 'downloading'
+                      ? formatVoiceEta(state.bytes_downloaded, totalBytes, state.bytes_per_second)
+                      : null;
+                  const leftStatus =
+                    state.phase === 'checking'
+                      ? t`Checking the download`
+                      : state.phase === 'unpacking'
+                        ? t`Unpacking`
+                        : failed
+                          ? formatModelError(state)
+                          : t`${downloadedText} of ${totalText}`;
+                  const rightStatus =
+                    state.phase === 'downloading'
+                      ? etaText
+                      : hasPartialResume && percent > 0 && percent < 100
+                        ? t`Continues from ${percent}%`
+                        : null;
+
+                  return (
                     <div
-                      className="h-full rounded-full bg-primary transition-[width] duration-150"
-                      style={{ width: `${percent}%` }}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between gap-2 text-micro text-muted-foreground tabular-nums">
-                    <span>
-                      {formatVoiceBytes(modelState.bytes_downloaded)} /{' '}
-                      {formatVoiceBytes(modelState.total_bytes)}
-                      {speedText ? `, ${speedText}` : ''}
-                    </span>
-                    <span>{t`You can keep typing`}</span>
-                  </div>
-                  {modelActionError ? (
-                    <div className="text-micro text-destructive" role="alert">
-                      {formatModelActionError(modelActionError)}
-                    </div>
-                  ) : null}
-                  <div className="flex items-center justify-end">
-                    <Button
-                      disabled={isCancellingModel}
-                      onClick={() => void cancelModelDownload(selectedModel)}
-                      size="sm"
-                      type="button"
-                      variant="outline"
+                      key={modelId}
+                      className="min-h-[60px] border-t border-border/70 py-2.5"
+                      data-voice-menu-model={modelId}
                     >
-                      {isCancellingModel ? t`Cancelling…` : t`Cancel`}
-                    </Button>
-                  </div>
-                </div>
-              ) : modelState.phase === 'failed' ? (
-                <div className="grid gap-2.5">
-                  <div className="rounded-md bg-destructive/10 px-2.5 py-2 text-meta text-destructive">
-                    {formatModelError(modelState)}
-                  </div>
-                  <div className="flex items-center justify-end gap-2">
-                    <Button
-                      onClick={handleStartDownload}
-                      size="sm"
-                      type="button"
-                    >
-                      {t`Try again`}
-                    </Button>
-                  </div>
-                </div>
-              ) : downloadedWhileOpen || modelState.phase === 'ready' ? (
-                <div className="grid gap-2.5">
-                  <div className="text-meta text-foreground">{t`Ready to dictate`}</div>
-                  <div className="flex items-center justify-end gap-2">
-                    <Button
-                      onClick={() => {
-                        updateSettings({ engine: 'local', model: selectedModel });
-                        onOpenChange(false);
-                        onStartDictation();
-                      }}
-                      size="sm"
-                      type="button"
-                    >
-                      {t`Start`}
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <div className="grid gap-3">
-                  <p className="text-meta leading-relaxed text-muted-foreground">
-                    {t`Voice stays on this computer. Download a speech model once to dictate offline.`}
-                  </p>
-                  <RadioGroup
-                    className="grid gap-2"
-                    onValueChange={(value) => setSelectedModelOverride(value === 'ml' ? 'ml' : 'en')}
-                    value={selectedModel}
-                  >
-                    <Label
-                      className="flex cursor-pointer items-start gap-2.5 rounded-md border border-border/80 px-2.5 py-2 has-[[data-state=checked]]:border-primary/60 has-[[data-state=checked]]:bg-accent/40"
-                      htmlFor="voice-menu-model-en"
-                    >
-                      <RadioGroupItem className="mt-0.5" id="voice-menu-model-en" value="en" />
-                      <span className="grid min-w-0 flex-1 gap-0.5">
-                        <span className="flex items-center justify-between gap-2 text-ui font-medium text-foreground">
-                          <span>{t`English`}</span>
-                          <span className="text-micro font-normal text-muted-foreground tabular-nums">
-                            {formatVoiceBytes(VOICE_MODEL_METADATA.en.downloadBytes)}
+                      <div className="flex items-center gap-2.5">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                            <span className="font-medium text-foreground">{title}</span>
+                            {modelId === 'en' ? (
+                              <span className="text-meta text-muted-foreground">
+                                {t`Recommended`}
+                              </span>
+                            ) : null}
+                          </div>
+                          {!showBar && !failed ? (
+                            <p className="text-meta text-muted-foreground">{about}</p>
+                          ) : null}
+                        </div>
+
+                        {state.phase === 'not_installed' ? (
+                          <Button
+                            aria-label={
+                              modelId === 'en' ? t`Download English` : t`Download Multilingual`
+                            }
+                            onClick={() => handleStartDownload(modelId)}
+                            size="sm"
+                            type="button"
+                            variant={modelId === 'en' ? 'default' : 'outline'}
+                          >
+                            {t`Download`}
+                          </Button>
+                        ) : busy ? (
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            <span className="text-[15px] font-medium text-foreground tabular-nums">
+                              {percent}%
+                            </span>
+                            <Button
+                              aria-label={isCancelling ? t`Cancelling…` : t`Cancel download`}
+                              className="size-7 rounded-md text-muted-foreground hover:bg-hover hover:text-foreground"
+                              disabled={isCancelling}
+                              onClick={() => void cancelModelDownload(modelId)}
+                              size="icon-sm"
+                              type="button"
+                              variant="ghost"
+                            >
+                              {isCancelling ? (
+                                <Loader2Icon className="size-3.5 animate-spin" />
+                              ) : (
+                                <CloseIcon className="size-3.5" />
+                              )}
+                            </Button>
+                          </div>
+                        ) : failed ? (
+                          <Button
+                            onClick={() => handleStartDownload(modelId)}
+                            size="sm"
+                            type="button"
+                            variant="outline"
+                          >
+                            {t`Retry`}
+                          </Button>
+                        ) : isReady ? (
+                          <span className="inline-flex shrink-0 items-center gap-1.5 text-meta text-muted-foreground">
+                            <CheckIcon aria-hidden="true" className="size-3.5 text-primary" />
+                            <span>{t`Ready`}</span>
                           </span>
-                        </span>
-                        <span className="text-micro font-normal text-muted-foreground">
-                          {t`Fast, offline English transcription`}
-                        </span>
-                      </span>
-                    </Label>
-                    <Label
-                      className="flex cursor-pointer items-start gap-2.5 rounded-md border border-border/80 px-2.5 py-2 has-[[data-state=checked]]:border-primary/60 has-[[data-state=checked]]:bg-accent/40"
-                      htmlFor="voice-menu-model-ml"
-                    >
-                      <RadioGroupItem className="mt-0.5" id="voice-menu-model-ml" value="ml" />
-                      <span className="grid min-w-0 flex-1 gap-0.5">
-                        <span className="flex items-center justify-between gap-2 text-ui font-medium text-foreground">
-                          <span>{t`Multilingual`}</span>
-                          <span className="text-micro font-normal text-muted-foreground tabular-nums">
-                            {formatVoiceBytes(VOICE_MODEL_METADATA.ml.downloadBytes)}
-                          </span>
-                        </span>
-                        <span className="text-micro font-normal text-muted-foreground">
-                          {t`32 languages, offline`}
-                        </span>
-                      </span>
-                    </Label>
-                  </RadioGroup>
-                  <div className="flex items-center justify-between gap-2">
-                    <button
-                      className="text-micro text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                      onClick={() => {
-                        onOpenChange(false);
-                        onOpenVoiceSettings();
-                      }}
-                      type="button"
-                    >
-                      {t`Voice settings`}
-                    </button>
-                    <Button onClick={handleStartDownload} size="sm" type="button">
-                      {t`Download`}
-                    </Button>
-                  </div>
-                </div>
-              )
-            ) : (
-              <form className="grid gap-3" onSubmit={(event) => void handleSaveKey(event)}>
-                <p className="text-meta leading-relaxed text-muted-foreground">
-                  {hasCustomVocab
-                    ? t`Audio streams directly to ElevenLabs (${basePrice} / hr, ${vocabPrice} / hr with your vocabulary).`
-                    : t`Audio streams directly to ElevenLabs (${basePrice} / hr).`}
-                </p>
-                {keyError ? (
-                  <div
-                    className="grid gap-1.5 rounded-md bg-destructive/10 px-2.5 py-2 text-meta text-destructive"
-                    role="alert"
-                  >
-                    <span>{keyError.message}</span>
-                    {keyError.showAccountLink ? (
-                      <a
-                        className="inline-flex items-center gap-1 text-micro font-medium underline underline-offset-4"
-                        href={ELEVENLABS_ACCOUNT_URL}
-                        rel="noreferrer"
-                        target="_blank"
-                      >
-                        {t`Check ElevenLabs account`}
-                        <ExternalLinkIcon className="size-3" />
-                      </a>
-                    ) : null}
-                  </div>
-                ) : null}
-                {hasElevenLabsKey && reason !== 'bad_key' ? (
-                  <div className="flex items-center justify-between gap-2">
-                    <button
-                      className="text-micro text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                      onClick={() => {
-                        onOpenChange(false);
-                        onOpenVoiceSettings();
-                      }}
-                      type="button"
-                    >
-                      {t`Voice settings`}
-                    </button>
-                    <Button
-                      onClick={() => {
-                        if (desktop) updateSettings({ engine: 'elevenlabs' });
-                        onOpenChange(false);
-                        onStartDictation();
-                      }}
-                      size="sm"
-                      type="button"
-                    >
-                      {t`Start`}
-                    </Button>
-                  </div>
-                ) : (
-                  <>
-                    <div className="grid gap-1.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <Label className="text-meta" htmlFor="voice-menu-el-key">
-                          {t`ElevenLabs API key`}
-                        </Label>
-                        <a
-                          className="inline-flex items-center gap-1 text-micro text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                          href={ELEVENLABS_API_KEYS_URL}
-                          rel="noreferrer"
-                          target="_blank"
-                        >
-                          {t`Get a key`}
-                          <ExternalLinkIcon className="size-3" />
-                        </a>
+                        ) : null}
                       </div>
+
+                      {showBar ? (
+                        <div className="mt-2 grid gap-1">
+                          <div
+                            aria-label={title}
+                            aria-valuemax={100}
+                            aria-valuemin={0}
+                            aria-valuenow={percent}
+                            className="h-1 w-full overflow-hidden rounded-full bg-border"
+                            role="progressbar"
+                          >
+                            <div
+                              className="h-full rounded-full bg-primary transition-[width] duration-150"
+                              style={{ width: `${percent}%` }}
+                            />
+                          </div>
+                          <div className="flex items-center justify-between gap-2 text-meta tabular-nums">
+                            <span
+                              className={failed ? 'text-destructive' : 'text-muted-foreground'}
+                              role={failed ? 'alert' : undefined}
+                            >
+                              {leftStatus}
+                            </span>
+                            {rightStatus ? (
+                              <span className="shrink-0 text-muted-foreground">{rightStatus}</span>
+                            ) : null}
+                          </div>
+                        </div>
+                      ) : failed ? (
+                        <p className="mt-1.5 text-meta text-destructive" role="alert">
+                          {formatModelError(state)}
+                        </p>
+                      ) : null}
+
+                      {actionError ? (
+                        <p className="mt-1.5 text-micro text-destructive" role="alert">
+                          {formatModelActionError(actionError)}
+                        </p>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="grid gap-2 border-t border-border/70 px-3.5 py-3">
+                {!hasSavedKey ? (
+                  <form className="grid gap-2" onSubmit={(event) => void handleSaveKey(event)}>
+                    <Label className="font-medium text-foreground" htmlFor="voice-menu-el-key">
+                      {t`Your ElevenLabs key`}
+                    </Label>
+                    <div className="flex items-center gap-2">
                       <Input
                         autoComplete="off"
                         autoFocus
+                        className="h-[30px] min-w-0 flex-1"
                         disabled={savingKey}
                         id="voice-menu-el-key"
-                        onChange={(event) => setApiKey(event.target.value)}
-                        placeholder={t`sk_...`}
+                        onChange={(event) => {
+                          setApiKey(event.target.value);
+                          setSubmitKeyError(null);
+                        }}
+                        placeholder={t`Paste your key`}
                         spellCheck={false}
                         type="password"
                         value={apiKey}
                       />
-                    </div>
-                    <div className="flex items-center justify-between gap-2">
-                      <button
-                        className="text-micro text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                        onClick={() => {
-                          onOpenChange(false);
-                          onOpenVoiceSettings();
-                        }}
-                        type="button"
-                      >
-                        {t`Voice settings`}
-                      </button>
                       <Button disabled={!apiKey.trim() || savingKey} size="sm" type="submit">
-                        {savingKey ? <Loader2Icon className="mr-1.5 size-3.5 animate-spin" /> : null}
-                        {t`Save and start`}
+                        {savingKey ? t`Checking` : t`Save key`}
                       </Button>
                     </div>
-                  </>
+                    {keyError ? (
+                      <p className="grid gap-1 text-meta text-destructive" role="alert">
+                        <span>{keyError.message}</span>
+                        {keyError.showAccountLink ? (
+                          <a
+                            className="inline-flex items-center gap-1 font-medium underline underline-offset-4"
+                            href={ELEVENLABS_ACCOUNT_URL}
+                            rel="noreferrer"
+                            target="_blank"
+                          >
+                            {t`ElevenLabs account`}
+                            <ExternalLinkIcon className="size-3" />
+                          </a>
+                        ) : null}
+                      </p>
+                    ) : null}
+                    <p className="text-meta text-muted-foreground">
+                      {t`Saved securely and never shown again.`}{' '}
+                      <a
+                        className="text-primary underline-offset-4 hover:underline"
+                        href={ELEVENLABS_API_KEYS_URL}
+                        rel="noreferrer"
+                        target="_blank"
+                      >
+                        {t`Get a key`}
+                      </a>
+                    </p>
+                  </form>
+                ) : (
+                  <div className="grid gap-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-ui text-foreground">
+                        <CheckIcon aria-hidden="true" className="size-3.5 text-primary" />
+                        <span>{t`Key saved`}</span>
+                      </span>
+                      <Button
+                        disabled={removingKey}
+                        onClick={() => void handleRemoveKey()}
+                        size="sm"
+                        type="button"
+                        variant="ghost"
+                      >
+                        {t`Remove key`}
+                      </Button>
+                    </div>
+                    {submitKeyError ? (
+                      <p className="text-meta text-destructive" role="alert">
+                        {submitKeyError.message}
+                      </p>
+                    ) : null}
+                  </div>
                 )}
-              </form>
+              </div>
             )}
+
+            <div className="flex min-h-12 flex-wrap items-center gap-2 border-t border-border/70 px-3.5 py-2">
+              <span className="min-w-0 flex-1 text-meta text-muted-foreground">
+                {tab === 'local' && desktop
+                  ? t`Stays on this computer`
+                  : hasCustomVocab
+                    ? t`Goes to ElevenLabs, ${basePrice} an hour, ${vocabPrice} with your vocabulary`
+                    : t`Goes to ElevenLabs, ${basePrice} an hour`}
+              </span>
+              <Button
+                onClick={() => {
+                  handleOpenChange(false);
+                  onOpenVoiceSettings();
+                }}
+                size="sm"
+                type="button"
+                variant="ghost"
+              >
+                {t`Voice settings`}
+              </Button>
+              {tabReady ? (
+                <Button onClick={handleStart} size="sm" type="button">
+                  {t`Start`}
+                </Button>
+              ) : null}
+            </div>
           </div>
         )}
       </PopoverContent>
