@@ -47,14 +47,17 @@ export interface VoiceHttpStatusResult {
   message?: string;
 }
 
-export async function httpVoiceStatus(config: VoiceHttpConfig): Promise<VoiceHttpStatusResult> {
+export async function httpVoiceStatus(
+  config: VoiceHttpConfig & { signal?: AbortSignal },
+): Promise<VoiceHttpStatusResult> {
   return scheduleBackgroundRead(
     config.endpoint,
-    undefined,
+    config.signal,
     async () => {
       const response = await fetch(voiceUrl(config.endpoint, '/v1/voice'), {
         method: 'GET',
         headers: buildHeaders(config.token),
+        signal: config.signal,
       });
       if (!response.ok) {
         const { code, message } = await readErrorEnvelope(response);

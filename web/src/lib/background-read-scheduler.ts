@@ -57,14 +57,43 @@ const WORKSPACE_WARMUP_PATH = /^\/v1\/workspaces\/[^/]+\/warmup$/;
 
 const queues = new Map<string, EndpointQueue>();
 
+function normalizeQueueKey(endpoint: string): string {
+  const trimmed = endpoint.trim();
+  if (!trimmed) return '__default__';
+  try {
+    const parsed = new URL(trimmed);
+    return `${parsed.origin}${parsed.pathname.replace(/\/+$/u, '')}`;
+  } catch {
+    return trimmed.replace(/\/+$/u, '') || '__default__';
+  }
+}
+
 function queueFor(endpoint: string): EndpointQueue {
-  const key = endpoint.trim() || '__default__';
+  const key = normalizeQueueKey(endpoint);
   let queue = queues.get(key);
   if (!queue) {
     queue = { running: 0, primaryInFlight: 0, high: [], normal: [] };
     queues.set(key, queue);
   }
   return queue;
+}
+
+function routePathname(parsed: URL, endpoint?: string): string {
+  if (!endpoint) return parsed.pathname;
+  try {
+    const base = new URL(endpoint);
+    if (parsed.origin !== base.origin) return parsed.pathname;
+    const basePathname = base.pathname.endsWith('/') ? base.pathname : `${base.pathname}/`;
+    const basePrefix = basePathname.slice(0, -1);
+    if (!basePrefix) return parsed.pathname;
+    if (parsed.pathname === basePrefix) return '/';
+    if (parsed.pathname.startsWith(`${basePrefix}/`)) {
+      return parsed.pathname.slice(basePrefix.length);
+    }
+  } catch {
+    return parsed.pathname;
+  }
+  return parsed.pathname;
 }
 
 function concurrencyLimit(queue: EndpointQueue): number {
@@ -85,12 +114,16 @@ function drain(queue: EndpointQueue) {
  * workspace warmup), open-session reads, model lists, and legacy interaction
  * ledgers stay foreground so they never queue behind slow ambient work.
  */
-export function classifyTransportRequest(method: string, url: string): TransportRequestLane {
+export function classifyTransportRequest(
+  method: string,
+  url: string,
+  endpoint?: string,
+): TransportRequestLane {
   let pathname: string;
   let searchParams: URLSearchParams;
   try {
     const parsed = new URL(url);
-    pathname = parsed.pathname;
+    pathname = routePathname(parsed, endpoint);
     searchParams = parsed.searchParams;
   } catch {
     return 'foreground';
@@ -156,7 +189,13 @@ export function scheduleBackgroundRead<T>(
         }
         queue.running += 1;
         Promise.resolve()
-          .then(read)
+          .then(() => {
+            if (signal?.aborted) {
+              // i18n-ignore: AbortError reason, developer output
+              throw signal.reason ?? new DOMException('Background read cancelled', 'AbortError');
+            }
+            return read();
+          })
           .then(resolve, reject)
           .finally(() => {
             queue.running -= 1;

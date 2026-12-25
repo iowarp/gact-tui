@@ -42,6 +42,7 @@ export class ElevenLabsKeyController {
   private appliedReadSeq = 0;
   private nextMutationSeq = 0;
   private appliedMutationSeq = 0;
+  private cancelActiveLoad: (() => void) | null = null;
 
   constructor(initialScopeKey: string, onChange?: (snapshot: ElevenLabsKeySnapshot) => void) {
     this.scopeKey = initialScopeKey;
@@ -66,6 +67,7 @@ export class ElevenLabsKeyController {
 
   setScope(scopeKey: string): void {
     if (scopeKey === this.scopeKey) return;
+    this.cancelActiveLoad?.();
     this.scopeKey = scopeKey;
     this.scopeEpoch += 1;
     this.appliedReadSeq = 0;
@@ -75,38 +77,51 @@ export class ElevenLabsKeyController {
 
   loadStatus(
     scopeKey: string,
-    fetchStatus: () => Promise<ElevenLabsKeyStatusOutcome>,
+    fetchStatus: (signal: AbortSignal) => Promise<ElevenLabsKeyStatusOutcome>,
     options: { clearOnError: boolean },
   ): () => void {
     this.setScope(scopeKey);
+    this.cancelActiveLoad?.();
     const epoch = this.scopeEpoch;
     const readSeq = ++this.nextReadSeq;
     const mutationBaseline = this.appliedMutationSeq;
+    const controller = new AbortController();
     let cancelled = false;
+
+    const cancel = () => {
+      if (cancelled) return;
+      cancelled = true;
+      if (this.cancelActiveLoad === cancel) {
+        this.cancelActiveLoad = null;
+      }
+      controller.abort();
+    };
+    this.cancelActiveLoad = cancel;
 
     const isCurrent = () =>
       !cancelled &&
+      !controller.signal.aborted &&
       this.scopeKey === scopeKey &&
       this.scopeEpoch === epoch &&
       this.appliedMutationSeq === mutationBaseline &&
       readSeq >= this.appliedReadSeq;
 
-    void fetchStatus().then(
+    void fetchStatus(controller.signal).then(
       (status) => {
+        if (this.cancelActiveLoad === cancel) this.cancelActiveLoad = null;
         if (!isCurrent()) return;
         this.appliedReadSeq = readSeq;
         this.setSnapshot(status.hasKey, status.statusError ?? null);
       },
       () => {
+        if (this.cancelActiveLoad === cancel) this.cancelActiveLoad = null;
         if (!options.clearOnError || !isCurrent()) return;
         this.appliedReadSeq = readSeq;
         this.setSnapshot(false, null);
       },
     );
 
-    return () => {
-      cancelled = true;
-    };
+    return cancel;
   }
 
   async saveKey(

@@ -307,7 +307,7 @@ export function useExternalAgents(enabled = true) {
           externalAgentRequest<{
             agents?: ExternalAgentEntry[];
             external_agents?: ExternalAgentEntry[];
-          }>(settings.endpoint, settings.token, '/v1/external-agents'),
+          }>(settings.endpoint, settings.token, '/v1/external-agents', { signal }),
         'normal',
       );
       return payload.agents ?? payload.external_agents ?? [];

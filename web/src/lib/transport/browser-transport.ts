@@ -148,7 +148,7 @@ export class BrowserClioTransport implements ClioTransport {
       return request.decode(value);
     };
 
-    const lane = classifyTransportRequest(request.method, url);
+    const lane = classifyTransportRequest(request.method, url, this.endpoint);
     if (lane === 'primary') return trackPrimaryBootRead(this.endpoint, execute);
     if (lane === 'high' || lane === 'normal') {
       return scheduleBackgroundRead(this.endpoint, request.signal, execute, lane);

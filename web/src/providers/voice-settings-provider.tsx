@@ -354,8 +354,8 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
     const token = connection.token;
     return keyController.loadStatus(
       elevenLabsScopeKey,
-      async () => {
-        const status = await httpVoiceStatus({ endpoint, token });
+      async (signal) => {
+        const status = await httpVoiceStatus({ endpoint, token, signal });
         return {
           hasKey: status.has_key,
           statusError: status.error_code === 'vault_locked' ? 'vault_locked' : null,
