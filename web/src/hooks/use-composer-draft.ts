@@ -85,11 +85,16 @@ function storedText(storageKey: string | null): string {
 }
 
 /** The draft text for one scope at a time, with change listeners. */
-function createTextStore() {
+function createTextStore(initialValue = '') {
   const listeners = new Set<() => void>();
   let held: { scope: string; value: string } | null = null;
+  let seed = initialValue;
   const read = (scope: string, storageKey: string | null) => {
-    if (held?.scope !== scope) held = { scope, value: storedText(storageKey) };
+    if (held?.scope !== scope) {
+      const seeded = seed;
+      seed = '';
+      held = { scope, value: storedText(storageKey) || seeded };
+    }
     return held.value;
   };
   return {
@@ -179,11 +184,12 @@ export function useComposerDraftValue(
 export function useComposerDraft(
   sessionId: string,
   persistence: DraftPersistence = { persist: false },
+  initialValue = '',
 ): ComposerDraft {
   const scope = JSON.stringify([persistence.persist ? persistence.endpoint : null, sessionId]);
   const storageKey = persistence.persist ? `clio:composer-draft:${scope}` : null;
   const [draft, setDraft] = useState<HeldDraft>(() => emptyDraft(scope));
-  const [text] = useState(createTextStore);
+  const [text] = useState(() => createTextStore(initialValue));
   const [saver] = useState(createDraftSaver);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- a new scope is a new draft
   const picks = useMemo(createDraftPicks, [scope]);

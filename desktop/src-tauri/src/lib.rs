@@ -198,6 +198,7 @@ pub use install_prepare::prepare_runtime_command;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    startup_window::record_launch_start();
     // Before any thread starts: children inherit the adopted PATH.
     #[cfg(target_os = "macos")]
     login_path::adopt_login_shell_path();
@@ -313,6 +314,7 @@ pub fn run() {
             notifications::open_notification_settings
         ])
         .setup(move |app| {
+            startup_window::record_setup_entered();
             notifications::install(app.handle());
             let version = app.package_info().version.to_string();
             package_version::remember_app_version(&version);
@@ -330,6 +332,7 @@ pub fn run() {
                             .initialization_script(startup_window::desktop_marker_script(&version))
                     }
                 })?;
+            startup_window::record_webview_created();
             for window in windows {
                 if window.label() == startup_window::STARTUP_WINDOW {
                     startup_window::reveal_after_fallback(window);
@@ -338,7 +341,7 @@ pub fn run() {
 
             // Defer managed storage prep + backend supervisor start until the
             // startup window commits its first frame (`after_reveal`, bounded by
-            // `REVEAL_FALLBACK = 2.5s`) so WebView2 has uncontested CPU, disk,
+            // `REVEAL_FALLBACK`) so WebView2 has uncontested CPU, disk,
             // and `Mutex<Supervisor>` for first paint (<2 s warm and clean).
             let boot_handle = app.handle().clone();
             startup_window::after_reveal(move || {

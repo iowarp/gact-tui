@@ -16,6 +16,7 @@ import { ComposerToolbarStatus } from './composer-toolbar-status';
 import {
   useComposerArrivalSend,
   useComposerHeldSend,
+  type ArrivalSendRecord,
   type HeldSendRecord,
 } from './use-composer-held-send';
 import { ModelFitNotice } from './model-fit-notice';
@@ -345,16 +346,30 @@ export function ClioComposer({
     state,
     rootRef,
     nextDeliveryRef,
+    slot: picks?.slot<ArrivalSendRecord | null>('arrival-send'),
   });
+  const pendingSend = heldSend.held || arrivalSend.pending;
+  const waitingForModel =
+    arrivalSend.pending && arrivalNeedsModel && modelCatalogStatus !== 'loading';
+  const { cancel: cancelHeldSend } = heldSend;
+  const { cancel: cancelArrivalSend } = arrivalSend;
+  const cancelPendingSend = useCallback(() => {
+    cancelHeldSend();
+    cancelArrivalSend();
+    focusEditorSoon();
+  }, [cancelArrivalSend, cancelHeldSend, focusEditorSoon]);
   const retrySend = (delivery: MessageDelivery | 'queued' | undefined) => {
     const form = rootRef.current?.querySelector('form');
     const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
     if (!form || !submit) return;
     if (submit.disabled || holdableWait) {
-      if (canHoldSend) heldSend.hold(delivery ?? composerDelivery(state, false));
+      if (canHoldSend && !arrivalSend.pending) {
+        heldSend.hold(delivery ?? composerDelivery(state, false));
+      }
       return;
     }
     heldSend.cancel();
+    arrivalSend.cancel();
     nextDeliveryRef.current = delivery;
     form.requestSubmit();
   };
@@ -511,7 +526,7 @@ export function ClioComposer({
         onError={onAttachmentError}
         onSubmit={async ({ files, text }) => {
           if (holdableWait) {
-            if (canHoldSend)
+            if (canHoldSend && !arrivalSend.pending)
               heldSend.hold(nextDeliveryRef.current ?? composerDelivery(state, false));
             throw new Error('Composer is waiting to finish connecting before sending.');
           }
@@ -692,6 +707,17 @@ export function ClioComposer({
           value={input}
           onKeyDown={(event) => {
             if (composerReferences.handleKeyDown(event)) return;
+            if (
+              event.key === 'Escape' &&
+              !popoverOpen &&
+              pendingSend &&
+              state !== 'running' &&
+              state !== 'queued'
+            ) {
+              event.preventDefault();
+              cancelPendingSend();
+              return;
+            }
             if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
             event.preventDefault();
             const form = event.currentTarget.closest('form');
@@ -700,10 +726,11 @@ export function ClioComposer({
             if (!submit) return;
             const delivery = composerDelivery(state, event.ctrlKey || event.metaKey);
             if (submit.disabled || holdableWait) {
-              if (canHoldSend) heldSend.hold(delivery);
+              if (canHoldSend && !arrivalSend.pending) heldSend.hold(delivery);
               return;
             }
             heldSend.cancel();
+            arrivalSend.cancel();
             nextDeliveryRef.current = delivery;
             form?.requestSubmit();
           }}
@@ -751,14 +778,13 @@ export function ClioComposer({
               unrecognizedEffort={unrecognizedEffort}
             />
             <ComposerToolbarStatus
-              connecting={connecting || ((streamOpening || modelSettling) && heldSend.held)}
-              held={heldSend.held}
+              connecting={connecting || ((streamOpening || modelSettling) && pendingSend)}
+              held={pendingSend}
               offline={offline}
+              onCancelPending={pendingSend ? cancelPendingSend : undefined}
               sending={sendingSlow && !uploadProgress}
               preparing={catalogBlocking}
-              waitingForModel={
-                arrivalSend.pending && arrivalNeedsModel && modelCatalogStatus !== 'loading'
-              }
+              waitingForModel={waitingForModel}
             />
             <ComposerSubmitControls
               state={state}
@@ -771,10 +797,11 @@ export function ClioComposer({
                 // message and sends it once ready, as Enter does.
                 if (holdableWait) {
                   event.preventDefault();
-                  if (canHoldSend) heldSend.hold(delivery);
+                  if (canHoldSend && !arrivalSend.pending) heldSend.hold(delivery);
                   return;
                 }
                 heldSend.cancel();
+                arrivalSend.cancel();
                 nextDeliveryRef.current = delivery;
               }}
               onStop={onStop}
