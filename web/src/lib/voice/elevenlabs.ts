@@ -13,6 +13,9 @@ export const ELEVENLABS_COMMIT_PAUSE_MIN_MS = 20_000;
 export const ELEVENLABS_SILENCE_THRESHOLD = 0.04;
 export const ELEVENLABS_SILENCE_DURATION_MS = 500;
 export const ELEVENLABS_FINISH_TIMEOUT_MS = 4_000;
+export const ELEVENLABS_HANDSHAKE_TIMEOUT_MS = 8_000;
+export const ELEVENLABS_COMMIT_ACK_TIMEOUT_MS = 8_000;
+export const ELEVENLABS_TOKEN_TIMEOUT_MS = 10_000;
 export const ELEVENLABS_MAX_RECONNECT_ATTEMPTS = 3;
 
 export interface WebSocketLike {
@@ -38,7 +41,7 @@ export type AudioSourceStarter = (
 ) => Promise<{ ok: true; handle: AudioSourceHandle } | { ok: false; problem: VoiceProblem }>;
 
 export interface ElevenLabsEngineOptions {
-  fetchToken: () => Promise<VoiceElevenLabsTokenResult>;
+  fetchToken: (options?: { signal?: AbortSignal }) => Promise<VoiceElevenLabsTokenResult>;
   startAudio: AudioSourceStarter;
   wsUrl?: string;
   createWebSocket?: WebSocketFactory;
@@ -46,6 +49,9 @@ export interface ElevenLabsEngineOptions {
   commitMinIntervalMs?: number;
   silenceDurationMs?: number;
   finishTimeoutMs?: number;
+  handshakeTimeoutMs?: number;
+  commitAckTimeoutMs?: number;
+  tokenTimeoutMs?: number;
   reconnectDelayMs?: number;
 }
 
@@ -112,7 +118,9 @@ interface SequencedAudioFrame {
  * zero lost speech.
  */
 export class ElevenLabsVoiceEngine implements VoiceEngine {
-  private readonly fetchToken: () => Promise<VoiceElevenLabsTokenResult>;
+  private readonly fetchToken: (options?: {
+    signal?: AbortSignal;
+  }) => Promise<VoiceElevenLabsTokenResult>;
   private readonly startAudio: AudioSourceStarter;
   private readonly wsUrl: string;
   private readonly createWebSocket: WebSocketFactory;
@@ -120,6 +128,9 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
   private readonly commitMinIntervalMs: number;
   private readonly silenceDurationMs: number;
   private readonly finishTimeoutMs: number;
+  private readonly handshakeTimeoutMs: number;
+  private readonly commitAckTimeoutMs: number;
+  private readonly tokenTimeoutMs: number;
   private readonly reconnectDelayMs: number;
 
   private textListeners = new Set<(text: string, settled: boolean) => void>();
@@ -130,6 +141,8 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
   private audioHandle: AudioSourceHandle | null = null;
   private audioAbortController: AbortController | null = null;
   private pendingAudioStart: Promise<void> | null = null;
+  private tokenAbortController: AbortController | null = null;
+  private tokenTimer: ReturnType<typeof setTimeout> | null = null;
   private startupSettled = false;
   private captureStopped = false;
   private pendingFinishToken: string | null = null;
@@ -144,6 +157,9 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
   private reconnectAttempts = 0;
   private bestPartialLengthOnUncommitted = 0;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  private handshakeTimer: ReturnType<typeof setTimeout> | null = null;
+  private commitAckTimer: ReturnType<typeof setTimeout> | null = null;
+  private replayPendingCommitOnReconnect = false;
 
   private language: string | undefined;
   private keyterms: string[] = [];
@@ -175,6 +191,9 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
     this.commitMinIntervalMs = options.commitMinIntervalMs ?? ELEVENLABS_COMMIT_PAUSE_MIN_MS;
     this.silenceDurationMs = options.silenceDurationMs ?? ELEVENLABS_SILENCE_DURATION_MS;
     this.finishTimeoutMs = options.finishTimeoutMs ?? ELEVENLABS_FINISH_TIMEOUT_MS;
+    this.handshakeTimeoutMs = options.handshakeTimeoutMs ?? ELEVENLABS_HANDSHAKE_TIMEOUT_MS;
+    this.commitAckTimeoutMs = options.commitAckTimeoutMs ?? ELEVENLABS_COMMIT_ACK_TIMEOUT_MS;
+    this.tokenTimeoutMs = options.tokenTimeoutMs ?? ELEVENLABS_TOKEN_TIMEOUT_MS;
     this.reconnectDelayMs = options.reconnectDelayMs ?? 150;
   }
 
@@ -211,6 +230,7 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
     this.audioAbortController?.abort();
     this.audioAbortController = new AbortController();
     const audioSignal = this.audioAbortController.signal;
+    this.clearTokenWait();
     this.clearReconnectTimer();
     this.cleanupSocket();
     await this.stopAudio({ flush: false });
@@ -227,6 +247,7 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
     this.reconnectScheduled = false;
     this.reconnectAttempts = 0;
     this.bestPartialLengthOnUncommitted = 0;
+    this.replayPendingCommitOnReconnect = false;
     this.committedSegments = [];
     this.partialText = '';
     this.nextFrameSeq = 1;
@@ -244,6 +265,7 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
       | { ok: false; problem: VoiceProblem }
       | null = null;
     let tokenResult: VoiceElevenLabsTokenResult | null = null;
+    let tokenAbortedAudio = false;
 
     // Start audio capture and token fetch concurrently, settling each independently so
     // a late handle can never leak if the other arm rejects or discard()/finish() runs first.
@@ -270,6 +292,8 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
           } else {
             this.audioHandle = res.handle;
           }
+        } else {
+          this.clearTokenWait();
         }
       })
       .catch((error: unknown) => {
@@ -280,15 +304,24 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
               ? (error as VoiceProblem)
               : { code: 'capture_failed' },
         };
+        this.clearTokenWait();
       });
     this.pendingAudioStart = audioTask;
 
-    const tokenTask = this.fetchToken()
+    const tokenTask = this.fetchTokenBounded(myRunId)
       .then((res) => {
         tokenResult = res;
+        if (!res.ok && !this.audioHandle && !this.discarded && this.runId === myRunId) {
+          tokenAbortedAudio = true;
+          this.audioAbortController?.abort();
+        }
       })
       .catch(() => {
         tokenResult = { ok: false, code: 'unreachable' };
+        if (!this.audioHandle && !this.discarded && this.runId === myRunId) {
+          tokenAbortedAudio = true;
+          this.audioAbortController?.abort();
+        }
       });
 
     await Promise.all([audioTask, tokenTask]);
@@ -305,6 +338,14 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
       | { ok: true; handle: AudioSourceHandle }
       | { ok: false; problem: VoiceProblem }
       | null;
+    const resolvedToken = tokenResult as VoiceElevenLabsTokenResult | null;
+
+    if (tokenAbortedAudio && resolvedToken && !resolvedToken.ok) {
+      const problem = mapTokenFailureToProblem(resolvedToken);
+      this.failWithProblem(problem);
+      throw problem;
+    }
+
     if (!resolvedAudio || !resolvedAudio.ok) {
       const problem: VoiceProblem =
         resolvedAudio?.ok === false ? resolvedAudio.problem : { code: 'capture_failed' };
@@ -312,7 +353,6 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
       throw problem;
     }
 
-    const resolvedToken = tokenResult as VoiceElevenLabsTokenResult | null;
     if (!resolvedToken || !resolvedToken.ok) {
       const problem = mapTokenFailureToProblem(
         resolvedToken ?? { ok: false, code: 'unreachable' },
@@ -421,6 +461,8 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
     // Nothing captured and startup has already settled (capture is already drained).
     if (!hasUncommitted && this.startupSettled) {
       const final = this.finalizeTranscript();
+      this.replayPendingCommitOnReconnect = false;
+      this.clearTokenWait();
       this.clearReconnectTimer();
       this.cleanupSocket();
       this.active = false;
@@ -464,17 +506,19 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
     this.pendingFinishToken = null;
     this.terminalProblem = null;
     this.reconnectScheduled = false;
+    this.replayPendingCommitOnReconnect = false;
     this.pendingAudioStart = null;
     this.audioAbortController?.abort();
     this.audioAbortController = null;
+    this.clearTokenWait();
     this.clearReconnectTimer();
     this.clearFinishWaiter(true);
+    this.cleanupSocket();
     // Do NOT await an in-flight startAudio() (it may be blocked indefinitely on a browser
     // microphone permission prompt); aborting audioAbortController plus the runId/discarded
     // check in start()'s audioTask.then() guarantees any late-resolving handle is stopped
     // immediately without flushing discarded audio.
     await this.stopAudio({ flush: false });
-    this.cleanupSocket();
     this.committedSegments = [];
     this.partialText = '';
     this.bestPartialLengthOnUncommitted = 0;
@@ -501,6 +545,8 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
     const resolve = this.finishResolve;
     this.finishResolve = null;
     this.finishReject = null;
+    this.replayPendingCommitOnReconnect = false;
+    this.clearTokenWait();
     this.clearReconnectTimer();
     this.cleanupSocket();
     this.active = false;
@@ -529,6 +575,122 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
     this.reconnectScheduled = false;
   }
 
+  private clearTokenWait(): void {
+    if (this.tokenTimer) {
+      clearTimeout(this.tokenTimer);
+      this.tokenTimer = null;
+    }
+    if (this.tokenAbortController) {
+      this.tokenAbortController.abort();
+      this.tokenAbortController = null;
+    }
+  }
+
+  private fetchTokenBounded(expectedRunId: number): Promise<VoiceElevenLabsTokenResult> {
+    this.clearTokenWait();
+    if (this.runId !== expectedRunId || !this.active || this.discarded) {
+      return Promise.resolve({ ok: false, code: 'unreachable' });
+    }
+    const controller = new AbortController();
+    this.tokenAbortController = controller;
+
+    return new Promise<VoiceElevenLabsTokenResult>((resolve) => {
+      let settled = false;
+      let timer: ReturnType<typeof setTimeout> | null = null;
+      const finish = (result: VoiceElevenLabsTokenResult) => {
+        if (settled) return;
+        settled = true;
+        if (timer !== null) {
+          clearTimeout(timer);
+          if (this.tokenTimer === timer) this.tokenTimer = null;
+        }
+        if (this.tokenAbortController === controller) {
+          this.tokenAbortController = null;
+        }
+        resolve(result);
+      };
+
+      if (this.tokenTimeoutMs > 0 && Number.isFinite(this.tokenTimeoutMs)) {
+        timer = setTimeout(() => {
+          controller.abort();
+          finish({ ok: false, code: 'unreachable' });
+        }, this.tokenTimeoutMs);
+        this.tokenTimer = timer;
+      }
+
+      const onAbort = () => finish({ ok: false, code: 'unreachable' });
+      controller.signal.addEventListener('abort', onAbort, { once: true });
+
+      Promise.resolve()
+        .then(() => this.fetchToken({ signal: controller.signal }))
+        .then(
+          (res) => {
+            controller.signal.removeEventListener('abort', onAbort);
+            finish(res);
+          },
+          () => {
+            controller.signal.removeEventListener('abort', onAbort);
+            finish({ ok: false, code: 'unreachable' });
+          },
+        );
+    });
+  }
+
+  private clearHandshakeTimer(): void {
+    if (this.handshakeTimer) {
+      clearTimeout(this.handshakeTimer);
+      this.handshakeTimer = null;
+    }
+  }
+
+  private startHandshakeTimer(ws: WebSocketLike, expectedRunId: number): void {
+    this.clearHandshakeTimer();
+    if (!(this.handshakeTimeoutMs > 0 && Number.isFinite(this.handshakeTimeoutMs))) return;
+    this.handshakeTimer = setTimeout(() => {
+      this.handshakeTimer = null;
+      if (
+        this.ws !== ws ||
+        this.runId !== expectedRunId ||
+        !this.active ||
+        this.discarded ||
+        this.sessionStarted
+      ) {
+        return;
+      }
+      this.cleanupSocket();
+      void this.reconnect(expectedRunId);
+    }, this.handshakeTimeoutMs);
+  }
+
+  private clearCommitAckTimer(): void {
+    if (this.commitAckTimer) {
+      clearTimeout(this.commitAckTimer);
+      this.commitAckTimer = null;
+    }
+  }
+
+  private startCommitAckTimer(ws: WebSocketLike, expectedRunId: number): void {
+    this.clearCommitAckTimer();
+    if (!(this.commitAckTimeoutMs > 0 && Number.isFinite(this.commitAckTimeoutMs))) return;
+    this.commitAckTimer = setTimeout(() => {
+      this.commitAckTimer = null;
+      if (
+        this.ws !== ws ||
+        this.runId !== expectedRunId ||
+        !this.active ||
+        this.discarded ||
+        this.pendingCommitWatermarks.length === 0
+      ) {
+        return;
+      }
+      if (!this.finishing) {
+        this.replayPendingCommitOnReconnect = true;
+      }
+      this.cleanupSocket();
+      void this.reconnect(expectedRunId);
+    }, this.commitAckTimeoutMs);
+  }
+
   private async stopAudio(options?: { flush?: boolean }): Promise<void> {
     const handle = this.audioHandle;
     this.audioHandle = null;
@@ -538,6 +700,8 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
   }
 
   private cleanupSocket(): void {
+    this.clearHandshakeTimer();
+    this.clearCommitAckTimer();
     const ws = this.ws;
     this.ws = null;
     this.sessionStarted = false;
@@ -593,10 +757,16 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
 
     ws.onclose = (event) => {
       if (this.ws !== ws || this.runId !== expectedRunId || this.discarded) return;
+      this.clearHandshakeTimer();
+      this.clearCommitAckTimer();
       this.ws = null;
       this.sessionStarted = false;
       this.handleSocketClose(event?.code, expectedRunId);
     };
+
+    // Bound waiting for `session_started` so an open or connecting socket that never
+    // completes the protocol handshake recovers via the bounded reconnect path.
+    this.startHandshakeTimer(ws, expectedRunId);
 
     return true;
   }
@@ -651,6 +821,7 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
 
     const type = msg.message_type;
     if (type === 'session_started') {
+      this.clearHandshakeTimer();
       this.sessionStarted = true;
       // Do NOT reset reconnectAttempts on bare handshake: reset only once the server
       // makes meaningful transcription progress (committed_transcript or new non-empty
@@ -659,10 +830,17 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
 
       // Flush every unacknowledged frame in order (works identically for initial startup
       // pre-session_started frames and for mid-stream reconnect replay).
-      this.flushUnsentFrames();
+      if (!this.flushUnsentFrames()) {
+        return;
+      }
 
       if (this.finishing) {
+        this.replayPendingCommitOnReconnect = false;
         this.flushPendingFramesAndFinalCommit();
+      } else if (this.replayPendingCommitOnReconnect && this.uncommittedAudio.length > 0) {
+        if (this.sendCommit()) {
+          this.replayPendingCommitOnReconnect = false;
+        }
       }
       return;
     }
@@ -680,6 +858,8 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
     }
 
     if (type === 'committed_transcript' || type === 'committed_transcript_with_timestamps') {
+      this.clearCommitAckTimer();
+      this.replayPendingCommitOnReconnect = false;
       this.reconnectAttempts = 0;
       this.bestPartialLengthOnUncommitted = 0;
       const committed = typeof msg.text === 'string' ? msg.text.trim() : '';
@@ -697,6 +877,9 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
         );
       } else {
         this.uncommittedAudio = [];
+      }
+      if (this.pendingCommitWatermarks.length > 0 && this.ws) {
+        this.startCommitAckTimer(this.ws, expectedRunId);
       }
       this.lastCommitAt = this.now();
       this.emitText(true);
@@ -725,6 +908,9 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
     }
 
     if (type === 'session_time_limit_exceeded') {
+      if (!this.finishing && this.pendingCommitWatermarks.length > 0) {
+        this.replayPendingCommitOnReconnect = true;
+      }
       this.cleanupSocket();
       void this.reconnect(expectedRunId);
       return;
@@ -748,6 +934,9 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
       }
       // Recover transient provider errors via bounded reconnect + replay of unacknowledged
       // frames so speech is never silently lost.
+      if (!this.finishing && this.pendingCommitWatermarks.length > 0) {
+        this.replayPendingCommitOnReconnect = true;
+      }
       this.cleanupSocket();
       void this.reconnect(expectedRunId);
     }
@@ -762,6 +951,9 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
     if (closeCode === 4002) {
       this.failWithProblem({ code: 'elevenlabs_quota_exceeded' });
       return;
+    }
+    if (!this.finishing && this.pendingCommitWatermarks.length > 0) {
+      this.replayPendingCommitOnReconnect = true;
     }
     // Even during finishing, if unacknowledged frames/commits remain, reconnect to drain
     // rather than silently dropping speech or reporting false success.
@@ -798,18 +990,17 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
       return;
     }
 
-    let tokenResult: VoiceElevenLabsTokenResult;
-    try {
-      tokenResult = await this.fetchToken();
-    } catch {
-      tokenResult = { ok: false, code: 'unreachable' };
-    }
+    const tokenResult = await this.fetchTokenBounded(expectedRunId);
     if (this.runId !== expectedRunId || !this.active || this.discarded) {
       this.reconnectScheduled = false;
       return;
     }
     if (!tokenResult.ok) {
       this.reconnectScheduled = false;
+      if (tokenResult.code === 'unreachable' || tokenResult.code === 'rate_limited') {
+        void this.reconnect(expectedRunId);
+        return;
+      }
       this.failWithProblem(mapTokenFailureToProblem(tokenResult));
       return;
     }
@@ -827,8 +1018,10 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
     this.finishing = false;
     this.captureStopped = true;
     this.pendingFinishToken = null;
+    this.replayPendingCommitOnReconnect = false;
     this.audioAbortController?.abort();
     this.audioAbortController = null;
+    this.clearTokenWait();
     this.clearReconnectTimer();
     this.clearFinishWaiter(false);
     void this.stopAudio({ flush: false });
@@ -911,6 +1104,9 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
       // Do not advance lastSentFrameSeq or silently drop audio: close the broken socket
       // and trigger bounded reconnect + replay of all unacknowledged frames.
       const runId = this.runId;
+      if (!this.finishing && (commit || this.pendingCommitWatermarks.length > 0)) {
+        this.replayPendingCommitOnReconnect = true;
+      }
       this.cleanupSocket();
       void this.reconnect(runId);
       return false;
@@ -919,8 +1115,12 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
 
   private sendCommit(): boolean {
     if (!this.ws || this.ws.readyState !== 1) return false;
+    const ws = this.ws;
     if (!this.sendAudioChunk('', true)) return false;
     this.pendingCommitWatermarks.push(this.lastSentFrameSeq);
+    if (this.commitAckTimer === null && this.ws === ws) {
+      this.startCommitAckTimer(ws, this.runId);
+    }
     return true;
   }
 }

@@ -13,6 +13,7 @@ import {
   ElevenLabsVoiceEngine,
   type AudioSourceHandle,
 } from './elevenlabs';
+import { httpVoiceToken } from './http-client';
 import {
   MULTILINGUAL_VOICE_LANGUAGES,
   resolveElevenLabsLanguageCode,
@@ -873,6 +874,382 @@ describe('ElevenLabsVoiceEngine contract (local WebSocket)', () => {
     );
     conn2.sendJson({ message_type: 'committed_transcript', text: 'recovered words' });
     expect(await finishPromise).toBe('recovered words');
+  });
+
+  it('recovers when an open socket never sends session_started, replays buffered audio, and ignores stale callbacks', async () => {
+    server = new LocalWsServer();
+    const wsUrl = await server.start();
+
+    let emitChunk!: (chunk: VoiceCaptureChunk) => void;
+    let tokenCount = 0;
+    const problems: VoiceProblem[] = [];
+
+    const engine = new ElevenLabsVoiceEngine({
+      wsUrl,
+      fetchToken: async () => {
+        tokenCount += 1;
+        return { ok: true, token: `tok_hs_${tokenCount}` };
+      },
+      startAudio: async (onChunk) => {
+        emitChunk = onChunk;
+        return {
+          ok: true,
+          handle: { usingDefaultFallback: false, stop: async () => {} },
+        };
+      },
+      handshakeTimeoutMs: 60,
+      reconnectDelayMs: 10,
+      finishTimeoutMs: 3000,
+    });
+    engine.onProblem((p) => problems.push(p));
+
+    await engine.start({ terms: [], strength: 'off' });
+    await waitFor(() => server!.connections.length === 1);
+    const conn1 = server.connections[0]!;
+    emitChunk({ kind: 'audio', pcm16_base64: 'BUFFERED_BEFORE_HS', level: 0.4 });
+
+    // Socket 1 stays open without sending session_started -> handshake timer triggers reconnect.
+    await waitFor(() => server!.connections.length === 2, 3000);
+    // Late stale message on socket 1 must be ignored.
+    conn1.sendJson({ message_type: 'committed_transcript', text: 'STALE_SOCKET_TEXT' });
+
+    const conn2 = server.connections[1]!;
+    conn2.sendJson({ message_type: 'session_started' });
+    await waitFor(() =>
+      conn2.received.some(
+        (msg) => (msg as { audio_base_64?: string }).audio_base_64 === 'BUFFERED_BEFORE_HS',
+      ),
+    );
+
+    const finishPromise = engine.finish();
+    await waitFor(() =>
+      conn2.received.some((msg) => (msg as { commit?: boolean }).commit === true),
+    );
+    conn2.sendJson({ message_type: 'committed_transcript', text: 'fresh handshake' });
+    expect(await finishPromise).toBe('fresh handshake');
+    expect(problems).toEqual([]);
+  });
+
+  it('bounds handshake stalls and stops capture with elevenlabs_unreachable when exhausted', async () => {
+    server = new LocalWsServer();
+    const wsUrl = await server.start();
+
+    const stopOptions: Array<{ flush?: boolean } | undefined> = [];
+    const problems: VoiceProblem[] = [];
+    let tokenCount = 0;
+
+    const engine = new ElevenLabsVoiceEngine({
+      wsUrl,
+      fetchToken: async () => {
+        tokenCount += 1;
+        return { ok: true, token: `tok_hs_fail_${tokenCount}` };
+      },
+      startAudio: async () => ({
+        ok: true,
+        handle: {
+          usingDefaultFallback: false,
+          stop: async (opts) => {
+            stopOptions.push(opts);
+          },
+        },
+      }),
+      handshakeTimeoutMs: 40,
+      reconnectDelayMs: 5,
+    });
+    engine.onProblem((p) => problems.push(p));
+
+    await engine.start({ terms: [], strength: 'off' });
+    await waitFor(() => problems.length === 1, 3000);
+    expect(problems[0]).toEqual({ code: 'elevenlabs_unreachable' });
+    expect(tokenCount).toBe(1 + ELEVENLABS_MAX_RECONNECT_ATTEMPTS);
+    expect(stopOptions).toEqual([{ flush: false }]);
+  });
+
+  it('recovers from an unacknowledged pause commit without socket close and exhausts cleanly while preserving text', async () => {
+    server = new LocalWsServer();
+    const wsUrl = await server.start();
+
+    let emitChunk!: (chunk: VoiceCaptureChunk) => void;
+    let fakeNow = 1000;
+    let tokenCount = 0;
+
+    const engine = new ElevenLabsVoiceEngine({
+      wsUrl,
+      now: () => fakeNow,
+      commitMinIntervalMs: 1000,
+      silenceDurationMs: 200,
+      commitAckTimeoutMs: 60,
+      reconnectDelayMs: 10,
+      finishTimeoutMs: 3000,
+      fetchToken: async () => {
+        tokenCount += 1;
+        return { ok: true, token: `tok_ack_${tokenCount}` };
+      },
+      startAudio: async (onChunk) => {
+        emitChunk = onChunk;
+        return {
+          ok: true,
+          handle: { usingDefaultFallback: false, stop: async () => {} },
+        };
+      },
+    });
+
+    await engine.start({ terms: [], strength: 'off' });
+    await waitFor(() => server!.connections.length === 1);
+    const conn1 = server.connections[0]!;
+    conn1.sendJson({ message_type: 'session_started' });
+
+    emitChunk({ kind: 'audio', pcm16_base64: 'PAUSE_SPEECH', level: 0.5 });
+    await waitFor(() =>
+      conn1.received.some(
+        (msg) => (msg as { audio_base_64?: string }).audio_base_64 === 'PAUSE_SPEECH',
+      ),
+    );
+    fakeNow = 2100;
+    emitChunk({ kind: 'audio', pcm16_base64: 'SIL1', level: 0.01 });
+    fakeNow = 2400;
+    emitChunk({ kind: 'audio', pcm16_base64: 'SIL2', level: 0.01 });
+
+    await waitFor(() =>
+      conn1.received.some((msg) => (msg as { commit?: boolean }).commit === true),
+    );
+    // conn1 never replies with committed_transcript -> commitAckTimer triggers reconnect + commit replay.
+    await waitFor(() => server!.connections.length === 2, 3000);
+    conn1.sendJson({ message_type: 'committed_transcript', text: 'STALE_ACK' });
+
+    const conn2 = server.connections[1]!;
+    conn2.sendJson({ message_type: 'session_started' });
+    await waitFor(() =>
+      conn2.received.some((msg) => (msg as { commit?: boolean }).commit === true),
+    );
+    const replayedAudio = conn2.received
+      .map((msg) => (msg as { audio_base_64?: string }).audio_base_64)
+      .filter((c): c is string => Boolean(c));
+    expect(replayedAudio).toEqual(['PAUSE_SPEECH', 'SIL1', 'SIL2']);
+
+    conn2.sendJson({ message_type: 'committed_transcript', text: 'pause recovered' });
+    const finishPromise = engine.finish();
+    expect(await finishPromise).toBe('pause recovered');
+
+    // Exhaustion case: preserves prior committed text and stops capture.
+    const stopOptions: Array<{ flush?: boolean } | undefined> = [];
+    const problems: VoiceProblem[] = [];
+    const texts: Array<{ text: string; settled: boolean }> = [];
+    let emit2!: (chunk: VoiceCaptureChunk) => void;
+    let fakeNow2 = 1000;
+    let tokenCount2 = 0;
+
+    const exhaustEngine = new ElevenLabsVoiceEngine({
+      wsUrl,
+      now: () => fakeNow2,
+      commitMinIntervalMs: 1000,
+      silenceDurationMs: 200,
+      commitAckTimeoutMs: 40,
+      reconnectDelayMs: 5,
+      fetchToken: async () => {
+        tokenCount2 += 1;
+        return { ok: true, token: `tok_ack_exh_${tokenCount2}` };
+      },
+      startAudio: async (onChunk) => {
+        emit2 = onChunk;
+        return {
+          ok: true,
+          handle: {
+            usingDefaultFallback: false,
+            stop: async (opts) => {
+              stopOptions.push(opts);
+            },
+          },
+        };
+      },
+    });
+    exhaustEngine.onText((text, settled) => texts.push({ text, settled }));
+    exhaustEngine.onProblem((p) => problems.push(p));
+
+    const baseConns = server.connections.length;
+    await exhaustEngine.start({ terms: [], strength: 'off' });
+    await waitFor(() => server!.connections.length === baseConns + 1);
+    const c1 = server.connections[baseConns]!;
+    c1.sendJson({ message_type: 'session_started' });
+    c1.sendJson({ message_type: 'committed_transcript', text: 'kept earlier' });
+
+    // Every subsequent socket sends session_started so the pause commit is replayed and unacked.
+    let handled = baseConns + 1;
+    const poller = setInterval(() => {
+      while (server && server.connections.length > handled) {
+        server.connections[handled]!.sendJson({ message_type: 'session_started' });
+        handled += 1;
+      }
+    }, 5);
+
+    try {
+      emit2({ kind: 'audio', pcm16_base64: 'UNACKED_SPEECH', level: 0.5 });
+      await waitFor(() =>
+        c1.received.some(
+          (msg) => (msg as { audio_base_64?: string }).audio_base_64 === 'UNACKED_SPEECH',
+        ),
+      );
+      fakeNow2 = 2500;
+      emit2({ kind: 'audio', pcm16_base64: 'S1', level: 0.01 });
+      fakeNow2 = 2800;
+      emit2({ kind: 'audio', pcm16_base64: 'S2', level: 0.01 });
+
+      await waitFor(() => problems.length === 1, 3000);
+      expect(problems[0]).toEqual({ code: 'elevenlabs_unreachable' });
+      expect(stopOptions).toEqual([{ flush: false }]);
+      expect(texts.some((t) => t.settled && t.text === 'kept earlier')).toBe(true);
+    } finally {
+      clearInterval(poller);
+    }
+  });
+
+  it('does not time out healthy silence or long continuous dictation without an outstanding protocol reply', async () => {
+    server = new LocalWsServer();
+    const wsUrl = await server.start();
+
+    let emitChunk!: (chunk: VoiceCaptureChunk) => void;
+    const problems: VoiceProblem[] = [];
+
+    const engine = new ElevenLabsVoiceEngine({
+      wsUrl,
+      handshakeTimeoutMs: 40,
+      commitAckTimeoutMs: 40,
+      commitMinIntervalMs: 60_000,
+      finishTimeoutMs: 3000,
+      fetchToken: async () => ({ ok: true, token: 'tok_healthy' }),
+      startAudio: async (onChunk) => {
+        emitChunk = onChunk;
+        return {
+          ok: true,
+          handle: { usingDefaultFallback: false, stop: async () => {} },
+        };
+      },
+    });
+    engine.onProblem((p) => problems.push(p));
+
+    await engine.start({ terms: [], strength: 'off' });
+    await waitFor(() => server!.connections.length === 1);
+    const conn = server.connections[0]!;
+    conn.sendJson({ message_type: 'session_started' });
+
+    // Wait well past both handshakeTimeoutMs and commitAckTimeoutMs with silence & speech.
+    emitChunk({ kind: 'audio', pcm16_base64: 'QUIET', level: 0.005 });
+    await new Promise((r) => setTimeout(r, 90));
+    emitChunk({ kind: 'audio', pcm16_base64: 'TALKING', level: 0.5 });
+    await new Promise((r) => setTimeout(r, 90));
+
+    expect(server.connections.length).toBe(1);
+    expect(problems).toEqual([]);
+
+    const finishPromise = engine.finish();
+    await waitFor(() =>
+      conn.received.some((msg) => (msg as { commit?: boolean }).commit === true),
+    );
+    conn.sendJson({ message_type: 'committed_transcript', text: 'long dictation ok' });
+    expect(await finishPromise).toBe('long dictation ok');
+  });
+
+  it('bounds stalled browser httpVoiceToken fetches and retries or exhausts cleanly on token stalls, with silent discard', async () => {
+    // 1. Real local HTTP server that accepts POST /v1/voice/token and never replies.
+    const hangingServer = createServer((_req, _res) => {
+      // Intentionally hang without ending the response.
+    });
+    await new Promise<void>((resolve) => hangingServer.listen(0, '127.0.0.1', resolve));
+    const port = (hangingServer.address() as AddressInfo).port;
+    try {
+      const result = await httpVoiceToken({
+        endpoint: `http://127.0.0.1:${port}`,
+        timeoutMs: 50,
+      });
+      expect(result).toEqual({ ok: false, code: 'unreachable' });
+    } finally {
+      hangingServer.closeAllConnections();
+      await new Promise<void>((resolve) => hangingServer.close(() => resolve()));
+    }
+
+    // 2. Engine recovers when a reconnect token fetch stalls once then succeeds on the next attempt.
+    server = new LocalWsServer();
+    const wsUrl = await server.start();
+    let emitChunk!: (chunk: VoiceCaptureChunk) => void;
+    let tokenCalls = 0;
+
+    const engine = new ElevenLabsVoiceEngine({
+      wsUrl,
+      tokenTimeoutMs: 50,
+      reconnectDelayMs: 10,
+      finishTimeoutMs: 3000,
+      fetchToken: async ({ signal } = {}) => {
+        tokenCalls += 1;
+        if (tokenCalls === 2) {
+          // Hang until aborted by tokenTimeoutMs.
+          return new Promise((resolve) => {
+            signal?.addEventListener('abort', () => resolve({ ok: false, code: 'unreachable' }), {
+              once: true,
+            });
+          });
+        }
+        return { ok: true, token: `tok_rec_${tokenCalls}` };
+      },
+      startAudio: async (onChunk) => {
+        emitChunk = onChunk;
+        return {
+          ok: true,
+          handle: { usingDefaultFallback: false, stop: async () => {} },
+        };
+      },
+    });
+
+    await engine.start({ terms: [], strength: 'off' });
+    await waitFor(() => server!.connections.length === 1);
+    const conn1 = server.connections[0]!;
+    conn1.sendJson({ message_type: 'session_started' });
+    emitChunk({ kind: 'audio', pcm16_base64: 'RETRY_TOKEN_AUDIO', level: 0.4 });
+    conn1.close(1011);
+
+    await waitFor(() => server!.connections.length === 2, 3000);
+    expect(tokenCalls).toBe(3);
+    const conn2 = server.connections[1]!;
+    conn2.sendJson({ message_type: 'session_started' });
+
+    const finishPromise = engine.finish();
+    await waitFor(() =>
+      conn2.received.some((msg) => (msg as { commit?: boolean }).commit === true),
+    );
+    conn2.sendJson({ message_type: 'committed_transcript', text: 'token recovered' });
+    expect(await finishPromise).toBe('token recovered');
+
+    // 3. Silent discard during handshake wait emits no problems and triggers no reconnects.
+    const discardProblems: VoiceProblem[] = [];
+    const discardStops: Array<{ flush?: boolean } | undefined> = [];
+    let discardTokens = 0;
+    const discardEngine = new ElevenLabsVoiceEngine({
+      wsUrl,
+      handshakeTimeoutMs: 40,
+      reconnectDelayMs: 5,
+      fetchToken: async () => {
+        discardTokens += 1;
+        return { ok: true, token: `tok_disc_${discardTokens}` };
+      },
+      startAudio: async () => ({
+        ok: true,
+        handle: {
+          usingDefaultFallback: false,
+          stop: async (opts) => {
+            discardStops.push(opts);
+          },
+        },
+      }),
+    });
+    discardEngine.onProblem((p) => discardProblems.push(p));
+
+    const beforeDiscardConns = server.connections.length;
+    await discardEngine.start({ terms: [], strength: 'off' });
+    await waitFor(() => server!.connections.length === beforeDiscardConns + 1);
+    await discardEngine.discard();
+    await new Promise((r) => setTimeout(r, 90));
+    expect(discardProblems).toEqual([]);
+    expect(discardTokens).toBe(1);
+    expect(discardStops).toEqual([{ flush: false }]);
   });
 });
 

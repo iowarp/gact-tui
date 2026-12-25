@@ -136,11 +136,31 @@ export async function httpVoiceRemoveKey(
   }
 }
 
-export async function httpVoiceToken(config: VoiceHttpConfig): Promise<VoiceElevenLabsTokenResult> {
+export const VOICE_HTTP_TOKEN_TIMEOUT_MS = 10_000;
+
+export async function httpVoiceToken(
+  config: VoiceHttpConfig & { timeoutMs?: number; signal?: AbortSignal },
+): Promise<VoiceElevenLabsTokenResult> {
+  const timeoutMs = config.timeoutMs ?? VOICE_HTTP_TOKEN_TIMEOUT_MS;
+  const controller = new AbortController();
+  const externalSignal = config.signal;
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      return { ok: false, code: 'unreachable' };
+    }
+    externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+  }
+  const timer =
+    timeoutMs > 0 && Number.isFinite(timeoutMs)
+      ? setTimeout(() => controller.abort(), timeoutMs)
+      : null;
+
   try {
     const response = await fetch(voiceUrl(config.endpoint, '/v1/voice/token'), {
       method: 'POST',
       headers: buildHeaders(config.token),
+      signal: controller.signal,
     });
     if (response.ok) {
       const data = (await response.json()) as { token?: unknown };
@@ -173,5 +193,8 @@ export async function httpVoiceToken(config: VoiceHttpConfig): Promise<VoiceElev
     return { ok: false, code: 'unreachable', message };
   } catch {
     return { ok: false, code: 'unreachable' };
+  } finally {
+    if (timer !== null) clearTimeout(timer);
+    externalSignal?.removeEventListener('abort', onExternalAbort);
   }
 }

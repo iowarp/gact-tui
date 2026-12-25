@@ -743,15 +743,19 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
     return result;
   }, [desktop]);
 
-  const fetchElevenLabsToken = useCallback(async (): Promise<VoiceElevenLabsTokenResult> => {
-    if (desktop) {
-      return voiceElevenLabsToken();
-    }
-    return httpVoiceToken({
-      endpoint: connectionRef.current.endpoint,
-      token: connectionRef.current.token,
-    });
-  }, [desktop]);
+  const fetchElevenLabsToken = useCallback(
+    async (options?: { signal?: AbortSignal }): Promise<VoiceElevenLabsTokenResult> => {
+      if (desktop) {
+        return voiceElevenLabsToken();
+      }
+      return httpVoiceToken({
+        endpoint: connectionRef.current.endpoint,
+        token: connectionRef.current.token,
+        signal: options?.signal,
+      });
+    },
+    [desktop],
+  );
 
   const openMicSettings = useCallback(async () => {
     if (desktop) {
