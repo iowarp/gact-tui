@@ -141,6 +141,7 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
   private audioHandle: AudioSourceHandle | null = null;
   private audioAbortController: AbortController | null = null;
   private pendingAudioStart: Promise<void> | null = null;
+  private startupWake: (() => void) | null = null;
   private tokenAbortController: AbortController | null = null;
   private tokenTimer: ReturnType<typeof setTimeout> | null = null;
   private startupSettled = false;
@@ -227,6 +228,8 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
 
   async start(options: VoiceEngineStartOptions): Promise<{ usingDefaultFallback: boolean }> {
     const myRunId = ++this.runId;
+    this.startupWake?.();
+    this.startupWake = null;
     this.audioAbortController?.abort();
     this.audioAbortController = new AbortController();
     const audioSignal = this.audioAbortController.signal;
@@ -265,10 +268,24 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
       | { ok: false; problem: VoiceProblem }
       | null = null;
     let tokenResult: VoiceElevenLabsTokenResult | null = null;
-    let tokenAbortedAudio = false;
+    let firstFailure: 'audio' | 'token' | null = null;
+    let audioSettled = false;
+    let tokenSettled = false;
+    let resolveStartup!: () => void;
+    const startupDone = new Promise<void>((resolve) => {
+      resolveStartup = resolve;
+    });
+    const settleStartup = () => {
+      if (this.startupWake === settleStartup) this.startupWake = null;
+      resolveStartup();
+    };
+    this.startupWake = settleStartup;
 
-    // Start audio capture and token fetch concurrently, settling each independently so
-    // a late handle can never leak if the other arm rejects or discard()/finish() runs first.
+    // Start audio capture and token fetch concurrently, settling each independently so:
+    // - A healthy permission prompt has no artificial deadline while token is already ok.
+    // - Whichever arm fails first surfaces immediately (even if a non-cooperative browser
+    //   getUserMedia permission prompt ignores abort) while any late handle is disposed
+    //   without affecting a newer session.
     const audioTask = this.startAudio(
       (chunk) => {
         if (this.runId !== myRunId) return;
@@ -278,6 +295,7 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
     )
       .then(async (res) => {
         audioResult = res;
+        audioSettled = true;
         if (res.ok) {
           // If finish() is actively awaiting startup (not timed out, aborted, or discarded),
           // hand the handle over so finish() owns the flush/drain. Otherwise stop immediately.
@@ -292,8 +310,15 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
           } else {
             this.audioHandle = res.handle;
           }
+          if (tokenSettled || this.runId !== myRunId || this.discarded) {
+            settleStartup();
+          }
         } else {
-          this.clearTokenWait();
+          if (firstFailure === null) firstFailure = 'audio';
+          if (this.runId === myRunId) {
+            this.clearTokenWait();
+          }
+          settleStartup();
         }
       })
       .catch((error: unknown) => {
@@ -304,33 +329,62 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
               ? (error as VoiceProblem)
               : { code: 'capture_failed' },
         };
-        this.clearTokenWait();
+        audioSettled = true;
+        if (firstFailure === null) firstFailure = 'audio';
+        if (this.runId === myRunId) {
+          this.clearTokenWait();
+        }
+        settleStartup();
       });
-    this.pendingAudioStart = audioTask;
+    const startupAudioWait = Promise.race([audioTask, startupDone]);
+    this.pendingAudioStart = startupAudioWait;
 
     const tokenTask = this.fetchTokenBounded(myRunId)
       .then((res) => {
         tokenResult = res;
-        if (!res.ok && !this.audioHandle && !this.discarded && this.runId === myRunId) {
-          tokenAbortedAudio = true;
-          this.audioAbortController?.abort();
+        tokenSettled = true;
+        if (!res.ok) {
+          if (firstFailure === null) firstFailure = 'token';
+          if (
+            firstFailure === 'token' &&
+            !this.audioHandle &&
+            !this.discarded &&
+            this.runId === myRunId
+          ) {
+            this.audioAbortController?.abort();
+          }
+          settleStartup();
+        } else if (audioSettled || this.runId !== myRunId || this.discarded) {
+          settleStartup();
         }
       })
       .catch(() => {
         tokenResult = { ok: false, code: 'unreachable' };
-        if (!this.audioHandle && !this.discarded && this.runId === myRunId) {
-          tokenAbortedAudio = true;
+        tokenSettled = true;
+        if (firstFailure === null) firstFailure = 'token';
+        if (
+          firstFailure === 'token' &&
+          !this.audioHandle &&
+          !this.discarded &&
+          this.runId === myRunId
+        ) {
           this.audioAbortController?.abort();
         }
+        settleStartup();
       });
+    void tokenTask;
 
-    await Promise.all([audioTask, tokenTask]);
+    await startupDone;
 
-    if (this.pendingAudioStart === audioTask) this.pendingAudioStart = null;
-    this.startupSettled = true;
+    if (this.pendingAudioStart === startupAudioWait) this.pendingAudioStart = null;
+    if (this.runId === myRunId) {
+      this.startupSettled = true;
+    }
 
     if (this.runId !== myRunId || this.discarded || !this.active) {
-      await this.stopAudio({ flush: false });
+      if (this.runId === myRunId) {
+        await this.stopAudio({ flush: false });
+      }
       return { usingDefaultFallback: false };
     }
 
@@ -340,7 +394,7 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
       | null;
     const resolvedToken = tokenResult as VoiceElevenLabsTokenResult | null;
 
-    if (tokenAbortedAudio && resolvedToken && !resolvedToken.ok) {
+    if (firstFailure === 'token' && resolvedToken && !resolvedToken.ok) {
       const problem = mapTokenFailureToProblem(resolvedToken);
       this.failWithProblem(problem);
       throw problem;
@@ -508,6 +562,8 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
     this.reconnectScheduled = false;
     this.replayPendingCommitOnReconnect = false;
     this.pendingAudioStart = null;
+    this.startupWake?.();
+    this.startupWake = null;
     this.audioAbortController?.abort();
     this.audioAbortController = null;
     this.clearTokenWait();
@@ -621,18 +677,24 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
       const onAbort = () => finish({ ok: false, code: 'unreachable' });
       controller.signal.addEventListener('abort', onAbort, { once: true });
 
-      Promise.resolve()
-        .then(() => this.fetchToken({ signal: controller.signal }))
-        .then(
-          (res) => {
-            controller.signal.removeEventListener('abort', onAbort);
-            finish(res);
-          },
-          () => {
-            controller.signal.removeEventListener('abort', onAbort);
-            finish({ ok: false, code: 'unreachable' });
-          },
-        );
+      let pending: Promise<VoiceElevenLabsTokenResult>;
+      try {
+        pending = Promise.resolve(this.fetchToken({ signal: controller.signal }));
+      } catch {
+        controller.signal.removeEventListener('abort', onAbort);
+        finish({ ok: false, code: 'unreachable' });
+        return;
+      }
+      pending.then(
+        (res) => {
+          controller.signal.removeEventListener('abort', onAbort);
+          finish(res);
+        },
+        () => {
+          controller.signal.removeEventListener('abort', onAbort);
+          finish({ ok: false, code: 'unreachable' });
+        },
+      );
     });
   }
 
@@ -848,7 +910,9 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
     if (type === 'partial_transcript') {
       const nextPartial = typeof msg.text === 'string' ? msg.text : '';
       const trimmed = nextPartial.trim();
-      if (trimmed.length > this.bestPartialLengthOnUncommitted) {
+      const hasOutstandingCommit =
+        this.pendingCommitWatermarks.length > 0 || this.replayPendingCommitOnReconnect;
+      if (!hasOutstandingCommit && trimmed.length > this.bestPartialLengthOnUncommitted) {
         this.reconnectAttempts = 0;
         this.bestPartialLengthOnUncommitted = trimmed.length;
       }
@@ -1019,6 +1083,8 @@ export class ElevenLabsVoiceEngine implements VoiceEngine {
     this.captureStopped = true;
     this.pendingFinishToken = null;
     this.replayPendingCommitOnReconnect = false;
+    this.startupWake?.();
+    this.startupWake = null;
     this.audioAbortController?.abort();
     this.audioAbortController = null;
     this.clearTokenWait();
