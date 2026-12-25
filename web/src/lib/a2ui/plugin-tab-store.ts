@@ -57,7 +57,10 @@ interface PluginTabStore {
 const usePluginTabStore = create<PluginTabStore>(() => ({ tabs: {} }));
 
 /** Who to tell when a tab closes, and the read in flight, per open tab. */
-const opened = new Map<string, { repository: PluginTabRepository; controller?: AbortController }>();
+const opened = new Map<
+  string,
+  { repository: PluginTabRepository; controller?: AbortController; openStarted: boolean }
+>();
 
 /**
  * Surface events that arrived while a read was in flight, per tab. The read
@@ -102,8 +105,46 @@ function pluginPageScope(connection?: string): string {
   return connection ? `${PLUGIN_PAGE_SCOPE}\u0002${connection}` : PLUGIN_PAGE_SCOPE;
 }
 
+function parsePageScopeEndpoint(scope: string): string | undefined {
+  if (!scope.startsWith(`${PLUGIN_PAGE_SCOPE}\u0002`)) return undefined;
+  const connection = scope.slice(PLUGIN_PAGE_SCOPE.length + 1);
+  try {
+    const parsed = JSON.parse(connection) as unknown;
+    if (Array.isArray(parsed) && typeof parsed[0] === 'string' && parsed[0]) {
+      return parsed[0];
+    }
+  } catch {
+    // Non-JSON custom scope strings fall back to the raw scope value below.
+  }
+  return connection;
+}
+
 function key(sessionId: string, tabId: string): string {
   return `${sessionId}\u0000${tabId}`;
+}
+
+/**
+ * Key for pending/in-flight service closes. Plugin pages are shared per
+ * endpoint + pageId on the server even when connection scopes differ (e.g.
+ * token refresh), so close ordering and grace cancellation follow that server
+ * page identity while UI surfaces remain isolated per connection scope.
+ */
+function closeKey(sessionId: string, tabId: string): string {
+  const endpoint = parsePageScopeEndpoint(sessionId);
+  return endpoint !== undefined
+    ? `${PLUGIN_PAGE_SCOPE}\u0003${endpoint}\u0000${tabId}`
+    : key(sessionId, tabId);
+}
+
+function hasOpenWithCloseKey(targetCloseKey: string): boolean {
+  for (const entry of opened.keys()) {
+    const separator = entry.indexOf('\u0000');
+    if (separator < 0) continue;
+    if (closeKey(entry.slice(0, separator), entry.slice(separator + 1)) === targetCloseKey) {
+      return true;
+    }
+  }
+  return false;
 }
 
 function owned(surface: A2UISurface, owner: A2UISurfaceOwner | undefined): A2UISurface {
@@ -156,14 +197,16 @@ export async function openPluginTab(
   options: { retry?: boolean } = {},
 ): Promise<void> {
   const entry = key(sessionId, tabId);
+  const cKey = closeKey(sessionId, tabId);
   opened.get(entry)?.controller?.abort();
-  const pending = closing.get(entry);
+  const pending = closing.get(cKey);
   if (pending?.timer !== undefined) {
     clearTimeout(pending.timer);
-    closing.delete(entry);
+    closing.delete(cKey);
   }
   const controller = new AbortController();
-  opened.set(entry, { repository, controller });
+  const handle = { repository, controller, openStarted: false };
+  opened.set(entry, handle);
   const previous = usePluginTabStore.getState().tabs[entry];
   // A re-read during a long wait keeps its count; an answered open starts over.
   const waited = previous?.status === 'loading' || previous?.status === 'cancelled';
@@ -195,6 +238,7 @@ export async function openPluginTab(
   try {
     if (pending?.sent) await pending.sent;
     if (controller.signal.aborted || opened.get(entry)?.controller !== controller) return;
+    handle.openStarted = true;
     const result = await openWhileStarting(
       () => repository.openPluginTab(sessionId, tabId, controller.signal),
       controller.signal,
@@ -256,9 +300,9 @@ export async function openPluginTab(
     if (current?.controller === controller) current.controller = undefined;
   }
   // A held event showed a gap: the view is read again.
-  const handle = opened.get(entry);
-  if (replayed && handle && !handle.controller && usePluginTabStore.getState().tabs[entry]?.stale)
-    void openPluginTab(handle.repository, sessionId, tabId);
+  const active = opened.get(entry);
+  if (replayed && active && !active.controller && usePluginTabStore.getState().tabs[entry]?.stale)
+    void openPluginTab(active.repository, sessionId, tabId);
 }
 
 /**
@@ -278,6 +322,7 @@ export function cancelPluginTabOpen(sessionId: string, tabId: string): void {
 /** The tab closed: forget its surfaces and tell the service. */
 export function releasePluginTab(sessionId: string, tabId: string): void {
   const entry = key(sessionId, tabId);
+  const cKey = closeKey(sessionId, tabId);
   const handle = opened.get(entry);
   opened.delete(entry);
   handle?.controller?.abort();
@@ -286,7 +331,12 @@ export function releasePluginTab(sessionId: string, tabId: string): void {
     const { [entry]: _closed, ...rest } = store.tabs;
     return { tabs: rest };
   });
-  if (!handle) return;
+  if (!handle || !handle.openStarted || hasOpenWithCloseKey(cKey)) return;
+  const existing = closing.get(cKey);
+  if (existing?.timer !== undefined) {
+    clearTimeout(existing.timer);
+    closing.delete(cKey);
+  }
   const pending: { timer?: ReturnType<typeof setTimeout>; sent?: Promise<unknown> } = {};
   pending.timer = setTimeout(() => {
     pending.timer = undefined;
@@ -294,10 +344,10 @@ export function releasePluginTab(sessionId: string, tabId: string): void {
       .closePluginTab(sessionId, tabId)
       .catch(() => undefined)
       .finally(() => {
-        if (closing.get(entry) === pending) closing.delete(entry);
+        if (closing.get(cKey) === pending) closing.delete(cKey);
       });
   }, CLOSE_GRACE_MS);
-  closing.set(entry, pending);
+  closing.set(cKey, pending);
 }
 
 /**
@@ -508,24 +558,20 @@ export function rereadPluginPages(connection?: string): void {
 }
 
 /**
- * Drops every plugin page opened under a departing connection scope and aborts
- * any in-flight reads so switching endpoints never leaks surfaces or lets late
- * responses overwrite the next connection.
+ * Releases every plugin page opened under a departing connection scope through
+ * the ordinary close/grace lifecycle, drops any remaining scoped UI state, and
+ * preserves pending/in-flight closes so server watches close cleanly and a
+ * rapid return awaits any close already sent.
  */
 export function clearPluginPages(connection: string): void {
-  const prefix = key(pluginPageScope(connection), '');
-  for (const [entry, handle] of [...opened]) {
+  const scope = pluginPageScope(connection);
+  const prefix = key(scope, '');
+  for (const entry of [...opened.keys()]) {
     if (!entry.startsWith(prefix)) continue;
-    opened.delete(entry);
-    handle.controller?.abort();
+    releasePluginTab(scope, entry.slice(prefix.length));
   }
   for (const entry of [...heldDuringRead.keys()]) {
     if (entry.startsWith(prefix)) heldDuringRead.delete(entry);
-  }
-  for (const [entry, pending] of [...closing]) {
-    if (!entry.startsWith(prefix)) continue;
-    if (pending.timer !== undefined) clearTimeout(pending.timer);
-    closing.delete(entry);
   }
   usePluginTabStore.setState((store) => {
     let removed = false;
