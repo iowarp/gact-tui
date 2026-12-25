@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { scheduleBackgroundRead } from '@/lib/background-read-scheduler';
+import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
 
 export interface ExternalAgentAvailability {
@@ -252,13 +253,18 @@ async function externalAgentRequest<T>(
 }
 
 export const externalAgentQueryKeys = {
-  list: (endpoint: string) => ['external-agents', endpoint] as const,
-  settings: (endpoint: string, sessionId: string) =>
-    ['external-agent-settings', endpoint, sessionId] as const,
-  agentSettings: (endpoint: string, agentId: string) =>
-    ['external-agent-settings-by-agent', endpoint, agentId] as const,
-  diff: (endpoint: string, sessionId: string) =>
-    ['external-agent-diff', endpoint, sessionId] as const,
+  list: (scope: string) => ['external-agents', scope] as const,
+  sessionsPrefix: (scope: string) => ['external-agent-sessions', scope] as const,
+  sessions: (scope: string, agentId: string, workspaceId: string, limit: number) =>
+    ['external-agent-sessions', scope, agentId, workspaceId, limit] as const,
+  settings: (scope: string, sessionId: string) =>
+    ['external-agent-settings', scope, sessionId] as const,
+  agentSettingsPrefix: (scope: string) =>
+    ['external-agent-settings-by-agent', scope] as const,
+  agentSettings: (scope: string, agentId: string) =>
+    ['external-agent-settings-by-agent', scope, agentId] as const,
+  diff: (scope: string, sessionId: string) =>
+    ['external-agent-diff', scope, sessionId] as const,
 };
 
 export function selectExternalAgentsForSurface(
@@ -295,8 +301,9 @@ export function findCodeExternalAgent(
 
 export function useExternalAgents(enabled = true) {
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   return useQuery({
-    queryKey: externalAgentQueryKeys.list(settings.endpoint),
+    queryKey: externalAgentQueryKeys.list(scope),
     enabled: enabled && Boolean(settings.endpoint),
     staleTime: 15_000,
     queryFn: async ({ signal }) => {
@@ -340,6 +347,7 @@ export function useExternalAgentSessions(
   options: boolean | ExternalAgentSessionsOptions = true,
 ) {
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const opts: ExternalAgentSessionsOptions =
     typeof options === 'boolean' ? { enabled: options } : options;
   const enabled = opts.enabled ?? true;
@@ -347,17 +355,11 @@ export function useExternalAgentSessions(
   const limit = opts.limit ?? 20;
 
   return useInfiniteQuery({
-    queryKey: [
-      'external-agent-sessions',
-      settings.endpoint,
-      agentId ?? '',
-      workspaceId,
-      limit,
-    ] as const,
+    queryKey: externalAgentQueryKeys.sessions(scope, agentId ?? '', workspaceId, limit),
     enabled: enabled && Boolean(settings.endpoint && agentId),
     staleTime: 10_000,
     initialPageParam: '',
-    queryFn: async ({ pageParam }): Promise<ExternalAgentSessionsPage> => {
+    queryFn: async ({ pageParam, signal }): Promise<ExternalAgentSessionsPage> => {
       const params = new URLSearchParams({ limit: String(limit) });
       if (workspaceId) params.set('workspace_id', workspaceId);
       if (pageParam) params.set('cursor', pageParam);
@@ -374,6 +376,7 @@ export function useExternalAgentSessions(
         settings.endpoint,
         settings.token,
         `/v1/external-agents/${encodeURIComponent(agentId ?? '')}/sessions?${params.toString()}`,
+        { signal },
       );
       const matched: ExternalAgentSessionSummary[] = [];
       for (const row of payload.sessions ?? []) {
@@ -411,38 +414,44 @@ export function useExternalAgentSessions(
 
 export function useSessionExternalAgentSettings(sessionId: string | undefined, enabled = true) {
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   return useQuery({
-    queryKey: externalAgentQueryKeys.settings(settings.endpoint, sessionId ?? ''),
+    queryKey: externalAgentQueryKeys.settings(scope, sessionId ?? ''),
     enabled: enabled && Boolean(settings.endpoint && sessionId),
     staleTime: 5_000,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       externalAgentRequest<ExternalAgentSettingsState>(
         settings.endpoint,
         settings.token,
         `/v1/sessions/${encodeURIComponent(sessionId ?? '')}/external-agent/settings`,
+        { signal },
       ),
   });
 }
 
 export function useAgentExternalSettings(agentId: string | undefined, enabled = true) {
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   return useQuery({
-    queryKey: externalAgentQueryKeys.agentSettings(settings.endpoint, agentId ?? ''),
+    queryKey: externalAgentQueryKeys.agentSettings(scope, agentId ?? ''),
     enabled: enabled && Boolean(settings.endpoint && agentId),
     staleTime: 5_000,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       externalAgentRequest<ExternalAgentSettingsState>(
         settings.endpoint,
         settings.token,
         `/v1/external-agents/${encodeURIComponent(agentId ?? '')}/settings`,
+        { signal },
       ),
   });
 }
 
 export function useSetExternalAgentSetting(sessionId: string | undefined) {
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const queryClient = useQueryClient();
   return useMutation({
+    onMutate: () => ({ scope, sessionId }),
     mutationFn: async (input: { settingId: string; value: string | boolean }) => {
       if (!sessionId) throw new Error('No session selected');
       return externalAgentRequest<ExternalAgentSettingsState>(
@@ -458,13 +467,15 @@ export function useSetExternalAgentSetting(sessionId: string | undefined) {
         },
       );
     },
-    onSuccess: (next) => {
-      if (sessionId) {
-        queryClient.setQueryData(externalAgentQueryKeys.settings(settings.endpoint, sessionId), next);
+    onSuccess: (next, _variables, context) => {
+      const targetScope = context?.scope ?? scope;
+      const targetSessionId = context?.sessionId ?? sessionId;
+      if (targetSessionId) {
+        queryClient.setQueryData(externalAgentQueryKeys.settings(targetScope, targetSessionId), next);
       }
       if (next.agent_id) {
         void queryClient.invalidateQueries({
-          queryKey: externalAgentQueryKeys.agentSettings(settings.endpoint, next.agent_id),
+          queryKey: externalAgentQueryKeys.agentSettings(targetScope, next.agent_id),
         });
       }
     },
@@ -473,8 +484,10 @@ export function useSetExternalAgentSetting(sessionId: string | undefined) {
 
 export function useCreateExternalAgentSession() {
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const queryClient = useQueryClient();
   return useMutation({
+    onMutate: () => ({ scope }),
     mutationFn: (input: CreateExternalAgentSessionInput) =>
       externalAgentRequest<CreateExternalAgentSessionResponse>(
         settings.endpoint,
@@ -492,11 +505,12 @@ export function useCreateExternalAgentSession() {
           }),
         },
       ),
-    onSuccess: () => {
+    onSuccess: (_result, _variables, context) => {
+      const targetScope = context?.scope ?? scope;
       void queryClient.invalidateQueries({ queryKey: ['sessions'] });
       void queryClient.invalidateQueries({ queryKey: ['workspaces'] });
       void queryClient.invalidateQueries({
-        queryKey: ['external-agent-sessions', settings.endpoint],
+        queryKey: externalAgentQueryKeys.sessionsPrefix(targetScope),
       });
     },
   });
@@ -504,23 +518,27 @@ export function useCreateExternalAgentSession() {
 
 export function useSessionExternalAgentDiff(sessionId: string | undefined, enabled = true) {
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   return useQuery({
-    queryKey: externalAgentQueryKeys.diff(settings.endpoint, sessionId ?? ''),
+    queryKey: externalAgentQueryKeys.diff(scope, sessionId ?? ''),
     enabled: enabled && Boolean(settings.endpoint && sessionId),
     staleTime: 4_000,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       externalAgentRequest<ExternalAgentDiff>(
         settings.endpoint,
         settings.token,
         `/v1/sessions/${encodeURIComponent(sessionId ?? '')}/external-agent/diff`,
+        { signal },
       ),
   });
 }
 
 export function useLandExternalAgentBranch(sessionId: string | undefined) {
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const queryClient = useQueryClient();
   return useMutation({
+    onMutate: () => ({ scope, sessionId }),
     mutationFn: async (input: {
       strategy: 'squash' | 'merge' | 'ff-only';
       message?: string;
@@ -541,10 +559,12 @@ export function useLandExternalAgentBranch(sessionId: string | undefined) {
         },
       );
     },
-    onSuccess: () => {
-      if (!sessionId) return;
+    onSuccess: (_result, _variables, context) => {
+      const targetScope = context?.scope ?? scope;
+      const targetSessionId = context?.sessionId ?? sessionId;
+      if (!targetSessionId) return;
       void queryClient.invalidateQueries({
-        queryKey: externalAgentQueryKeys.diff(settings.endpoint, sessionId),
+        queryKey: externalAgentQueryKeys.diff(targetScope, targetSessionId),
       });
     },
   });

@@ -28,6 +28,7 @@ import { listenForDesktopResume } from '@/tauri/desktop-lifecycle';
 import { notifyA2uiViewersReconnected } from '@/components/clio/a2ui-viewer-reporter';
 import { settledTaskStatus } from '@/components/clio/flow-run-presentation';
 import { resetConditionalInteractions } from '@/lib/conditional-poll';
+import { connectionScope } from '@/lib/connection-scope';
 import { externalAgentQueryKeys } from '@/lib/external-agents';
 import { pluginsUpdatedByFrame, rereadPluginTabs } from '@/lib/a2ui/plugin-tab-store';
 import { invalidatePluginPages } from '@/lib/a2ui/plugin-pages';
@@ -61,6 +62,7 @@ export function useSessionLiveStream({
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const streamState = useLiveStore((state) => state.entities.stream);
   const gapCount = useLiveStore((state) => state.entities.streamGaps ?? 0);
   const streamError = useLiveStore((state) => state.error);
@@ -320,10 +322,10 @@ export function useSessionLiveStream({
             }
             if (frame.eventName === 'external_agent.settings_updated') {
               void queryClient.invalidateQueries({
-                queryKey: externalAgentQueryKeys.settings(settings.endpoint, sessionId),
+                queryKey: externalAgentQueryKeys.settings(scope, sessionId),
               });
               void queryClient.invalidateQueries({
-                queryKey: ['external-agent-settings-by-agent', settings.endpoint],
+                queryKey: externalAgentQueryKeys.agentSettingsPrefix(scope),
               });
             }
             if (
@@ -333,7 +335,7 @@ export function useSessionLiveStream({
               frame.eventName === 'message.completed'
             ) {
               void queryClient.invalidateQueries({
-                queryKey: externalAgentQueryKeys.diff(settings.endpoint, sessionId),
+                queryKey: externalAgentQueryKeys.diff(scope, sessionId),
               });
             }
             if (pluginsUpdatedByFrame(frame)) {
@@ -401,6 +403,7 @@ export function useSessionLiveStream({
     reconcileSnapshots,
     reconnectEpoch,
     repository,
+    scope,
     sessionId,
     setStreamState,
     settings.endpoint,

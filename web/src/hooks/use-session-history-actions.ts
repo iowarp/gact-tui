@@ -1,4 +1,5 @@
 import type { CheckpointRewind } from '@clio/core/v3';
+import { connectionScope } from '@/lib/connection-scope';
 import { externalAgentQueryKeys } from '@/lib/external-agents';
 import { queryKeys } from '@/lib/query-keys';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -15,6 +16,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const removeSessionMessages = useLiveStore((state) => state.removeSessionMessages);
 
   const refreshFocusedSession = async () => {
@@ -105,20 +107,23 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
 
   const restore = useMutation({
     mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'rewind'),
+    onMutate: () => ({ scope, sessionId }),
     mutationFn: (target: CheckpointRewind) => repository.restoreCheckpoint(sessionId, target),
     onSuccess: (result) => {
       removeSessionMessages(sessionId, result.deleted_message_ids);
       toast.success(t`Restored`);
     },
     onError: (error) => toast.error(t`Restore failed`, { description: error.message }),
-    onSettled: async () => {
+    onSettled: async (_data, _error, _variables, context) => {
+      const targetScope = context?.scope ?? scope;
+      const targetSessionId = context?.sessionId ?? sessionId;
       // A failed request may have left a recovery intent on the peer.
       await Promise.all([
         refreshFocusedSession(),
         ...[
-          queryKeys.sessionFamily(settings.endpoint, sessionId),
-          externalAgentQueryKeys.settings(settings.endpoint, sessionId),
-          externalAgentQueryKeys.diff(settings.endpoint, sessionId),
+          queryKeys.sessionFamily(settings.endpoint, targetSessionId),
+          externalAgentQueryKeys.settings(targetScope, targetSessionId),
+          externalAgentQueryKeys.diff(targetScope, targetSessionId),
         ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
       ]);
     },
