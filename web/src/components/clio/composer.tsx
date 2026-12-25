@@ -478,7 +478,7 @@ export function ClioComposer({
       </span>
       {voice.vocabSelection ? (
         <AddToVocabularyPopover
-          key={`${voice.vocabSelection.start}:${voice.vocabSelection.end}:${voice.vocabSelection.trimmed}`}
+          key={`${voice.ownerKey}:${voice.vocabSelection.start}:${voice.vocabSelection.end}:${voice.vocabSelection.trimmed}`}
           anchorRect={voice.vocabSelection.rect}
           onCancel={voice.handleCancelVocabularyPopover}
           onExpand={voice.handleExpandVocabularyPopover}

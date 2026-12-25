@@ -116,20 +116,45 @@ export function useComposerVoice({
   );
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuReason, setMenuReason] = useState<VoiceMenuReason>('setup');
-  const [localProblem, setLocalProblem] = useState<VoiceProblem | null>(null);
-  const [selection, setSelection] = useState<EditorSelectionOffsets | null>(null);
+  const [localProblemState, setLocalProblemState] = useState<{
+    ownerKey: string;
+    problem: VoiceProblem;
+  } | null>(null);
+  const [selectionState, setSelectionState] = useState<{
+    ownerKey: string;
+    value: EditorSelectionOffsets;
+  } | null>(null);
   const [pinnedVocabSelection, setPinnedVocabSelection] = useState<{
+    ownerKey: string;
     start: number;
     end: number;
     text: string;
     trimmed: string;
     rect: { left: number; top: number; width: number; height: number };
   } | null>(null);
-  const [addedTermNotice, setAddedTermNotice] = useState<{
+  const [addedTermNoticeState, setAddedTermNoticeState] = useState<{
+    ownerKey: string;
     term: string;
     undo: UndoTermOperation;
   } | null>(null);
   const [liveAnnouncement, setLiveAnnouncement] = useState('');
+  const [trackedOwnerKey, setTrackedOwnerKey] = useState(ownerKey);
+
+  // Reset owner-scoped ephemeral UI state immediately on conversation/workspace change
+  // so pinned selections, Undo notices, and local errors never carry over or resurrect on A→B→A.
+  if (trackedOwnerKey !== ownerKey) {
+    setTrackedOwnerKey(ownerKey);
+    setLocalProblemState(null);
+    setSelectionState(null);
+    setPinnedVocabSelection(null);
+    setAddedTermNoticeState(null);
+  }
+
+  const localProblem =
+    localProblemState?.ownerKey === ownerKey ? localProblemState.problem : null;
+  const selection = selectionState?.ownerKey === ownerKey ? selectionState.value : null;
+  const addedTermNotice =
+    addedTermNoticeState?.ownerKey === ownerKey ? addedTermNoticeState : null;
 
   const lastCaretRef = useRef<number | undefined>(undefined);
   const lastSelectionRef = useRef<EditorSelectionOffsets | null>(null);
@@ -282,18 +307,18 @@ export function useComposerVoice({
       if (problem.code === 'mic_permission_denied') {
         setMenuReason('mic_blocked');
         setMenuOpen(true);
-        setLocalProblem(null);
+        setLocalProblemState(null);
         voiceDictationController.clearProblem();
         return;
       }
       if (problem.code === 'elevenlabs_key_rejected') {
         setMenuReason('bad_key');
         setMenuOpen(true);
-        setLocalProblem(null);
+        setLocalProblemState(null);
         voiceDictationController.clearProblem();
         return;
       }
-      setLocalProblem(problem);
+      setLocalProblemState({ ownerKey, problem });
       voiceDictationController.clearProblem();
     });
   }, [ownerKey]);
@@ -306,7 +331,7 @@ export function useComposerVoice({
   // Auto-clear "{term} added · Undo" notice after 8 seconds.
   useEffect(() => {
     if (!addedTermNotice) return undefined;
-    const timer = window.setTimeout(() => setAddedTermNotice(null), 8000);
+    const timer = window.setTimeout(() => setAddedTermNoticeState(null), 8000);
     return () => window.clearTimeout(timer);
   }, [addedTermNotice]);
 
@@ -314,6 +339,7 @@ export function useComposerVoice({
   // without stopping an unrelated composer that owns the active recording.
   useEffect(() => {
     activeOwnerKeyRef.current = ownerKey;
+    lastSelectionRef.current = null;
     const departingOwnerKey = ownerKey;
     return () => {
       void voiceDictationController.finishIfOwner(departingOwnerKey);
@@ -344,11 +370,12 @@ export function useComposerVoice({
 
   const startDictation = useCallback(async () => {
     if (disabled) return;
-    setLocalProblem(null);
-    setAddedTermNotice(null);
+    setLocalProblemState(null);
+    setAddedTermNoticeState(null);
 
     if (!isReady) {
-      setSelection(null);
+      setPinnedVocabSelection(null);
+      setSelectionState(null);
       setMenuReason('setup');
       setMenuOpen(true);
       return;
@@ -363,7 +390,8 @@ export function useComposerVoice({
         : lastSelectionRef.current && lastSelectionRef.current.end > lastSelectionRef.current.start
           ? lastSelectionRef.current
           : null;
-    setSelection(null);
+    setPinnedVocabSelection(null);
+    setSelectionState(null);
     lastSelectionRef.current = null;
 
     const insertAt = Math.min(
@@ -559,19 +587,20 @@ export function useComposerVoice({
 
   const activePinnedVocabSelection = useMemo(() => {
     if (!pinnedVocabSelection || !isReady || isListeningHere) return null;
+    if (pinnedVocabSelection.ownerKey !== ownerKey) return null;
     if (input.slice(pinnedVocabSelection.start, pinnedVocabSelection.end) !== pinnedVocabSelection.text) {
       return null;
     }
     return pinnedVocabSelection;
-  }, [input, isListeningHere, isReady, pinnedVocabSelection]);
+  }, [input, isListeningHere, isReady, ownerKey, pinnedVocabSelection]);
 
   const vocabSelection = activePinnedVocabSelection ?? liveVocabSelection;
 
   const handleExpandVocabularyPopover = useCallback(() => {
     if (liveVocabSelection) {
-      setPinnedVocabSelection(liveVocabSelection);
+      setPinnedVocabSelection({ ownerKey, ...liveVocabSelection });
     }
-  }, [liveVocabSelection]);
+  }, [liveVocabSelection, ownerKey]);
 
   const handleAddVocabularyTerm = useCallback(
     (replacement: string) => {
@@ -605,10 +634,10 @@ export function useComposerVoice({
       setInput(nextText);
       setInlineReferences(nextRefs);
       setPinnedVocabSelection(null);
-      setSelection(null);
+      setSelectionState(null);
       lastSelectionRef.current = null;
-      setLocalProblem(null);
-      setAddedTermNotice({ term: replacement, undo });
+      setLocalProblemState(null);
+      setAddedTermNoticeState({ ownerKey, term: replacement, undo });
       window.requestAnimationFrame(() => {
         focusEditorAtOffset(inputRef.current, vocabSelection.start + replacement.length);
       });
@@ -617,6 +646,7 @@ export function useComposerVoice({
       addTerm,
       inputRef,
       latestInputRef,
+      ownerKey,
       setInlineReferences,
       setInput,
       settings.terms,
@@ -627,7 +657,7 @@ export function useComposerVoice({
   const handleCancelVocabularyPopover = useCallback(() => {
     const prev = vocabSelection;
     setPinnedVocabSelection(null);
-    setSelection(null);
+    setSelectionState(null);
     lastSelectionRef.current = null;
     if (prev) {
       window.requestAnimationFrame(() => {
@@ -637,7 +667,7 @@ export function useComposerVoice({
   }, [inputRef, vocabSelection]);
 
   const handleUndoAddedTerm = useCallback(() => {
-    if (!addedTermNotice) return;
+    if (!addedTermNotice || addedTermNotice.ownerKey !== ownerKey) return;
     const { undo } = addedTermNotice;
 
     // Revert ONLY the term that this action added or merged, preserving any other terms.
@@ -675,23 +705,28 @@ export function useComposerVoice({
         focusEditorAtOffset(inputRef.current);
       });
     }
-    setAddedTermNotice(null);
+    setAddedTermNoticeState(null);
   }, [
     addedTermNotice,
     inputRef,
     latestInputRef,
+    ownerKey,
     removeTerm,
     setInlineReferences,
     setInput,
     updateTerm,
   ]);
 
-  const handleSelectionChange = useCallback((next: EditorSelectionOffsets | null) => {
-    lastSelectionRef.current = next;
-    setSelection(next);
-  }, []);
+  const handleSelectionChange = useCallback(
+    (next: EditorSelectionOffsets | null) => {
+      lastSelectionRef.current = next;
+      setSelectionState(next ? { ownerKey, value: next } : null);
+    },
+    [ownerKey],
+  );
 
   return {
+    ownerKey,
     isListeningHere,
     isFinishingHere,
     levels: snapshot.bars,
@@ -702,7 +737,7 @@ export function useComposerVoice({
     menuReason,
     setMenuOpen,
     localProblem,
-    dismissLocalProblem: () => setLocalProblem(null),
+    dismissLocalProblem: () => setLocalProblemState(null),
     addedTermNotice,
     liveAnnouncement,
     vocabSelection,
