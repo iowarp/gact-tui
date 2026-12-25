@@ -110,6 +110,7 @@ enum StorageInit {
     Pending,
     Ready(Arc<ModelManager>),
     Failed(String),
+    ShuttingDown,
 }
 
 fn is_token_active(active: &Arc<Mutex<Option<CaptureSlot>>>, token: CaptureToken) -> bool {
@@ -405,6 +406,9 @@ fn wait_for_model_manager(
         match &*guard {
             StorageInit::Ready(manager) => return Ok(Arc::clone(manager)),
             StorageInit::Failed(err) => return Err(err.clone()),
+            StorageInit::ShuttingDown => {
+                return Err("Voice service is shutting down.".to_string());
+            }
             StorageInit::Pending => {
                 let remaining = deadline.saturating_duration_since(std::time::Instant::now());
                 if remaining.is_zero() {
@@ -443,16 +447,48 @@ impl VoiceService {
     /// Initialize model storage under the resolved managed storage root
     /// (`<storage_root>/voice/models`) and automatically resume any interrupted
     /// `.part` downloads left from a prior crash, network drop, or app exit.
+    ///
+    /// Startup discovery and registration complete on the unpublished manager
+    /// before publishing `StorageInit::Ready` to IPC and shutdown, and worker
+    /// threads are launched only after publishing succeeds while not shutting
+    /// down.
     pub fn init_storage(&self, app: AppHandle, storage_root: PathBuf) {
-        let manager = Arc::new(ModelManager::new(&storage_root));
         {
-            let (lock, cvar) = &*self.storage;
-            if let Ok(mut guard) = lock.lock() {
-                *guard = StorageInit::Ready(Arc::clone(&manager));
+            let (lock, _) = &*self.storage;
+            if let Ok(guard) = lock.lock() {
+                if !matches!(&*guard, StorageInit::Pending) {
+                    return;
+                }
             }
-            cvar.notify_all();
         }
-        manager.resume_interrupted_downloads(move |progress| {
+
+        let manager = Arc::new(ModelManager::new(&storage_root));
+        let prepared = manager.prepare_interrupted_downloads();
+
+        let published = {
+            let (lock, cvar) = &*self.storage;
+            let ok = if let Ok(mut guard) = lock.lock() {
+                if matches!(&*guard, StorageInit::Pending) {
+                    *guard = StorageInit::Ready(Arc::clone(&manager));
+                    true
+                } else {
+                    false
+                }
+            } else {
+                false
+            };
+            if ok {
+                cvar.notify_all();
+            }
+            ok
+        };
+
+        if !published {
+            manager.pause_all_for_shutdown();
+            return;
+        }
+
+        manager.launch_prepared_downloads(prepared, move |progress| {
             let _ = app.emit(EVENT_VOICE_MODEL_PROGRESS, progress);
         });
     }
@@ -467,14 +503,6 @@ impl VoiceService {
             }
         }
         cvar.notify_all();
-    }
-
-    fn try_model_manager(&self) -> Option<Arc<ModelManager>> {
-        let (lock, _) = &*self.storage;
-        lock.lock().ok().and_then(|guard| match &*guard {
-            StorageInit::Ready(manager) => Some(Arc::clone(manager)),
-            _ => None,
-        })
     }
 
     /// Atomically reserve capture ownership BEFORE starting any async/blocking
@@ -604,11 +632,25 @@ impl VoiceService {
     }
 
     /// Cleanly stop any active capture, restore OS media, pause in-flight model
-    /// downloads (preserving `.part` for next-startup auto-resume), and stop
-    /// the `clio-voice` helper before app exit.
+    /// downloads (preserving `.part` for next-startup auto-resume), block any
+    /// later storage initialization or download registration, and stop the
+    /// `clio-voice` helper before app exit.
     pub fn shutdown(&self) {
         self.release_active_capture(false);
-        if let Some(manager) = self.try_model_manager() {
+        let manager = {
+            let (lock, cvar) = &*self.storage;
+            let taken = if let Ok(mut guard) = lock.lock() {
+                match std::mem::replace(&mut *guard, StorageInit::ShuttingDown) {
+                    StorageInit::Ready(manager) => Some(manager),
+                    _ => None,
+                }
+            } else {
+                None
+            };
+            cvar.notify_all();
+            taken
+        };
+        if let Some(manager) = manager {
             manager.pause_all_for_shutdown();
         }
         self.engine.shutdown();
