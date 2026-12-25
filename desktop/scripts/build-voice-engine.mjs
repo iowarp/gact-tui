@@ -33,218 +33,71 @@ export function stagedVoiceEnginePath(triple) {
   return resolve(binariesDir, `clio-voice-${triple}${ext}`);
 }
 
-const CARGO_ENCODED_RUSTFLAGS_SEP = '\x1f';
+const CRT_STATIC_FLAG = '-C target-feature=+crt-static';
+const CRT_STATIC_ENCODED = '-C\x1ftarget-feature=+crt-static';
 
-function findEnvKey(env, name, caseInsensitive = process.platform === 'win32') {
-  if (Object.prototype.hasOwnProperty.call(env, name)) return name;
-  if (!caseInsensitive) return null;
-  const upper = name.toUpperCase();
-  return Object.keys(env).find((key) => key.toUpperCase() === upper) ?? null;
-}
-
-function getEnvValue(env, name, caseInsensitive = process.platform === 'win32') {
-  const key = findEnvKey(env, name, caseInsensitive);
-  return key === null ? undefined : env[key];
-}
-
-function setEnvValue(env, name, value, caseInsensitive = process.platform === 'win32') {
-  const existingKey = findEnvKey(env, name, caseInsensitive);
-  if (existingKey !== null && existingKey !== name) {
-    delete env[existingKey];
+function applyWindowsMsvcCrtStatic(childEnv, triple) {
+  if (childEnv.CARGO_ENCODED_RUSTFLAGS !== undefined) {
+    childEnv.CARGO_ENCODED_RUSTFLAGS = childEnv.CARGO_ENCODED_RUSTFLAGS
+      ? `${childEnv.CARGO_ENCODED_RUSTFLAGS}\x1f${CRT_STATIC_ENCODED}`
+      : CRT_STATIC_ENCODED;
+    return;
   }
-  env[name] = value;
-}
-
-function splitWhitespaceFlags(raw) {
-  const trimmed = raw.trim();
-  return trimmed ? trimmed.split(/\s+/) : [];
-}
-
-function parseTargetFeatureOption(option) {
-  if (option.startsWith('target-feature=')) {
-    return {
-      prefix: 'target-feature=',
-      value: option.slice('target-feature='.length),
-    };
+  if (childEnv.RUSTFLAGS !== undefined) {
+    childEnv.RUSTFLAGS = `${childEnv.RUSTFLAGS} ${CRT_STATIC_FLAG}`.trim();
+    return;
   }
-  if (option.startsWith('target_feature=')) {
-    return {
-      prefix: 'target_feature=',
-      value: option.slice('target_feature='.length),
-    };
+  const targetFlagsKey = `CARGO_TARGET_${triple.toUpperCase().replace(/[-.]/g, '_')}_RUSTFLAGS`;
+  if (childEnv[targetFlagsKey] !== undefined) {
+    childEnv[targetFlagsKey] = `${childEnv[targetFlagsKey]} ${CRT_STATIC_FLAG}`.trim();
+    return;
   }
-  return null;
+  if (childEnv.CARGO_BUILD_RUSTFLAGS !== undefined) {
+    childEnv.CARGO_BUILD_RUSTFLAGS = `${childEnv.CARGO_BUILD_RUSTFLAGS} ${CRT_STATIC_FLAG}`.trim();
+    return;
+  }
+  childEnv[targetFlagsKey] = CRT_STATIC_FLAG;
 }
 
-function stripNegativeCrtStatic(rawFeatureList) {
-  const kept = [];
-  let hasPositive = false;
-  for (const rawFeature of rawFeatureList.split(',')) {
-    const feature = rawFeature.trim();
-    if (!feature) continue;
-    if (feature === '-crt-static') continue;
-    if (feature === '+crt-static') hasPositive = true;
-    kept.push(feature);
-  }
-  return { kept, hasPositive };
-}
-
-/**
- * Return a copy of `tokens` with any `-crt-static` target-feature entries
- * removed and `+crt-static` enabled, preserving all other rustc flags and
- * target features.
- */
-export function ensureCrtStaticFlags(tokens) {
-  const result = [];
-  let hasPositive = false;
-
-  for (let i = 0; i < tokens.length; i += 1) {
-    const token = tokens[i];
-
-    if ((token === '-C' || token === '--codegen') && i + 1 < tokens.length) {
-      const next = tokens[i + 1];
-      const parsed = parseTargetFeatureOption(next);
-      if (parsed) {
-        const { kept, hasPositive: foundPositive } = stripNegativeCrtStatic(parsed.value);
-        if (foundPositive) hasPositive = true;
-        if (kept.length > 0) {
-          result.push(token, `${parsed.prefix}${kept.join(',')}`);
-        }
-      } else {
-        result.push(token, next);
-      }
-      i += 1;
-      continue;
-    }
-
-    if (token.startsWith('-C') && token.length > 2) {
-      const parsed = parseTargetFeatureOption(token.slice(2));
-      if (parsed) {
-        const { kept, hasPositive: foundPositive } = stripNegativeCrtStatic(parsed.value);
-        if (foundPositive) hasPositive = true;
-        if (kept.length > 0) {
-          result.push(`-C${parsed.prefix}${kept.join(',')}`);
-        }
-        continue;
-      }
-    }
-
-    if (token.startsWith('--codegen=')) {
-      const parsed = parseTargetFeatureOption(token.slice('--codegen='.length));
-      if (parsed) {
-        const { kept, hasPositive: foundPositive } = stripNegativeCrtStatic(parsed.value);
-        if (foundPositive) hasPositive = true;
-        if (kept.length > 0) {
-          result.push(`--codegen=${parsed.prefix}${kept.join(',')}`);
-        }
-        continue;
-      }
-    }
-
-    result.push(token);
-  }
-
-  if (!hasPositive) {
-    result.push('-C', 'target-feature=+crt-static');
-  }
-  return result;
-}
-
-/**
- * Resolve Cargo's target directory for `clio-voice`. Relative `CARGO_TARGET_DIR`
- * values resolve against `engineDir` (Cargo's `cwd`), while absolute paths are
- * preserved as-is.
- */
-export function resolveVoiceEngineTargetRoot(
-  env = process.env,
-  { caseInsensitive = process.platform === 'win32' } = {},
-) {
-  const configured = getEnvValue(env, 'CARGO_TARGET_DIR', caseInsensitive)?.trim();
-  return configured ? resolve(engineDir, configured) : resolve(engineDir, 'target');
-}
-
-export function resolveVoiceEngineBuiltPath({
+export function resolveVoiceEngineBuild({
   target = null,
   debug = false,
-  triple = null,
+  noDefaultFeatures = false,
   env = process.env,
-  caseInsensitive = process.platform === 'win32',
+  hostTriple = null,
 } = {}) {
-  const cargoTarget =
-    target || getEnvValue(env, 'CARGO_BUILD_TARGET', caseInsensitive)?.trim() || null;
-  const effectiveTriple = triple || cargoTarget || detectHostTriple();
+  const explicitTarget = target || env.CARGO_BUILD_TARGET?.trim() || null;
+  const triple = explicitTarget || hostTriple || detectHostTriple();
+  const isWindowsMsvc = triple.includes('windows-msvc');
+  // Pass `--target` on Windows MSVC even for native builds so Cargo applies
+  // `+crt-static` only to target crates, not host proc-macros or build scripts.
+  const cargoTarget = explicitTarget || (isWindowsMsvc ? triple : null);
+
+  const cargoArgs = ['build', '--manifest-path', resolve(engineDir, 'Cargo.toml')];
+  if (!debug) cargoArgs.push('--release');
+  if (cargoTarget) cargoArgs.push('--target', cargoTarget);
+  if (noDefaultFeatures) cargoArgs.push('--no-default-features');
+
+  const childEnv = { ...env };
+  const rawTargetDir = env.CARGO_TARGET_DIR?.trim();
+  const targetRoot = resolve(engineDir, rawTargetDir || 'target');
+  if (rawTargetDir) {
+    childEnv.CARGO_TARGET_DIR = targetRoot;
+  } else {
+    delete childEnv.CARGO_TARGET_DIR;
+  }
+  if (isWindowsMsvc) {
+    applyWindowsMsvcCrtStatic(childEnv, triple);
+  }
+
   const profileDir = debug ? 'debug' : 'release';
-  const ext = effectiveTriple.includes('windows') ? '.exe' : '';
-  const targetRoot = resolveVoiceEngineTargetRoot(env, { caseInsensitive });
-  return cargoTarget
+  const ext = triple.includes('windows') ? '.exe' : '';
+  const built = cargoTarget
     ? resolve(targetRoot, cargoTarget, profileDir, `clio-voice${ext}`)
     : resolve(targetRoot, profileDir, `clio-voice${ext}`);
-}
+  const dest = stagedVoiceEnginePath(triple);
 
-/**
- * Build the child Cargo environment for `clio-voice` without mutating `env`:
- * - Aligns relative `CARGO_TARGET_DIR` against `engineDir` (matching Cargo's cwd).
- * - On `windows-msvc`, ensures the highest-precedence active Cargo rustflags
- *   variable (`CARGO_ENCODED_RUSTFLAGS` > `RUSTFLAGS` >
- *   `CARGO_TARGET_<TRIPLE>_RUSTFLAGS` > `CARGO_BUILD_RUSTFLAGS`) enables
- *   `+crt-static` and strips any `-crt-static` without dropping other flags.
- */
-export function prepareVoiceEngineEnv({
-  env = process.env,
-  triple,
-  caseInsensitive = process.platform === 'win32',
-} = {}) {
-  const childEnv = { ...env };
-
-  const targetDirKey = findEnvKey(childEnv, 'CARGO_TARGET_DIR', caseInsensitive);
-  if (targetDirKey !== null) {
-    const configured = childEnv[targetDirKey]?.trim();
-    if (configured) {
-      setEnvValue(childEnv, 'CARGO_TARGET_DIR', resolve(engineDir, configured), caseInsensitive);
-    } else {
-      delete childEnv[targetDirKey];
-    }
-  }
-
-  if (triple && triple.includes('windows-msvc')) {
-    const encodedKey = findEnvKey(childEnv, 'CARGO_ENCODED_RUSTFLAGS', caseInsensitive);
-    if (encodedKey !== null && childEnv[encodedKey] !== undefined) {
-      const raw = childEnv[encodedKey];
-      const tokens = raw === '' ? [] : raw.split(CARGO_ENCODED_RUSTFLAGS_SEP);
-      const updated = ensureCrtStaticFlags(tokens).join(CARGO_ENCODED_RUSTFLAGS_SEP);
-      setEnvValue(childEnv, 'CARGO_ENCODED_RUSTFLAGS', updated, caseInsensitive);
-      return childEnv;
-    }
-
-    const rustflagsKey = findEnvKey(childEnv, 'RUSTFLAGS', caseInsensitive);
-    if (rustflagsKey !== null && childEnv[rustflagsKey] !== undefined) {
-      const tokens = splitWhitespaceFlags(childEnv[rustflagsKey]);
-      const updated = ensureCrtStaticFlags(tokens).join(' ');
-      setEnvValue(childEnv, 'RUSTFLAGS', updated, caseInsensitive);
-      return childEnv;
-    }
-
-    const targetEnvName = `CARGO_TARGET_${triple.toUpperCase().replace(/[-.]/g, '_')}_RUSTFLAGS`;
-    const targetKey = findEnvKey(childEnv, targetEnvName, caseInsensitive);
-    if (targetKey !== null && childEnv[targetKey] !== undefined) {
-      const tokens = splitWhitespaceFlags(childEnv[targetKey]);
-      const updated = ensureCrtStaticFlags(tokens).join(' ');
-      setEnvValue(childEnv, targetEnvName, updated, caseInsensitive);
-      return childEnv;
-    }
-
-    const buildKey = findEnvKey(childEnv, 'CARGO_BUILD_RUSTFLAGS', caseInsensitive);
-    if (buildKey !== null && childEnv[buildKey] !== undefined) {
-      const tokens = splitWhitespaceFlags(childEnv[buildKey]);
-      const updated = ensureCrtStaticFlags(tokens).join(' ');
-      setEnvValue(childEnv, 'CARGO_BUILD_RUSTFLAGS', updated, caseInsensitive);
-      return childEnv;
-    }
-
-    setEnvValue(childEnv, 'RUSTFLAGS', '-C target-feature=+crt-static', caseInsensitive);
-  }
-
-  return childEnv;
+  return { triple, cargoTarget, cargoArgs, childEnv, targetRoot, built, dest };
 }
 
 export function buildVoiceEngine({
@@ -254,25 +107,15 @@ export function buildVoiceEngine({
   skipIfPresent = false,
   env = process.env,
 } = {}) {
-  const cargoTarget = target || getEnvValue(env, 'CARGO_BUILD_TARGET')?.trim() || null;
-  const hostTriple = cargoTarget ? null : detectHostTriple();
-  const triple = cargoTarget || hostTriple;
-  const dest = stagedVoiceEnginePath(triple);
+  const plan = resolveVoiceEngineBuild({ target, debug, noDefaultFeatures, env });
 
-  if ((skipIfPresent || getEnvValue(env, 'CLIO_VOICE_SKIP_BUILD') === '1') && existsSync(dest)) {
-    return dest;
+  if ((skipIfPresent || env.CLIO_VOICE_SKIP_BUILD === '1') && existsSync(plan.dest)) {
+    return plan.dest;
   }
 
-  const cargoArgs = ['build', '--manifest-path', resolve(engineDir, 'Cargo.toml')];
-  if (!debug) cargoArgs.push('--release');
-  if (target) cargoArgs.push('--target', target);
-  if (noDefaultFeatures) cargoArgs.push('--no-default-features');
-
-  const childEnv = prepareVoiceEngineEnv({ env, triple });
-
-  const build = spawnSync('cargo', cargoArgs, {
+  const build = spawnSync('cargo', plan.cargoArgs, {
     cwd: engineDir,
-    env: childEnv,
+    env: plan.childEnv,
     stdio: 'inherit',
   });
   if (build.error) throw build.error;
@@ -280,22 +123,16 @@ export function buildVoiceEngine({
     throw new Error(`cargo build for clio-voice failed with exit code ${build.status}`);
   }
 
-  const built = resolveVoiceEngineBuiltPath({
-    target,
-    debug,
-    triple,
-    env: childEnv,
-  });
-  if (!existsSync(built)) {
-    throw new Error(`Expected built clio-voice binary at ${built}`);
+  if (!existsSync(plan.built)) {
+    throw new Error(`Expected built clio-voice binary at ${plan.built}`);
   }
 
   mkdirSync(binariesDir, { recursive: true });
-  copyFileSync(built, dest);
-  if (!triple.includes('windows')) {
-    chmodSync(dest, 0o755);
+  copyFileSync(plan.built, plan.dest);
+  if (!plan.triple.includes('windows')) {
+    chmodSync(plan.dest, 0o755);
   }
-  return dest;
+  return plan.dest;
 }
 
 function parseCli(argv) {
