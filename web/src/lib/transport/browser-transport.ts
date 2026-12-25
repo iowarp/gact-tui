@@ -7,6 +7,11 @@ import {
   type TransportFrame,
   type TransportRequest,
 } from '@clio/core/v3';
+import {
+  classifyTransportRequest,
+  scheduleBackgroundRead,
+  trackPrimaryBootRead,
+} from '../background-read-scheduler';
 import { sameOriginUrl } from './endpoint-origin';
 import { retryAfterMs } from './retry-after';
 import { LOCALE_HEADER, requestLocale } from './request-locale';
@@ -100,46 +105,55 @@ export class BrowserClioTransport implements ClioTransport {
     }
     const rawBody = request.rawBody ? Uint8Array.from(request.rawBody).buffer : undefined;
     const url = endpointUrl(this.endpoint, request.path);
-    let response: Response;
-    try {
-      response = await this.fetcher(url, {
-        method: request.method,
-        signal: request.signal,
-        keepalive: request.keepalive,
-        headers,
-        body: rawBody ?? (request.body === undefined ? undefined : JSON.stringify(request.body)),
+    const execute = async (): Promise<T> => {
+      let response: Response;
+      try {
+        response = await this.fetcher(url, {
+          method: request.method,
+          signal: request.signal,
+          keepalive: request.keepalive,
+          headers,
+          body: rawBody ?? (request.body === undefined ? undefined : JSON.stringify(request.body)),
+        });
+      } catch (error) {
+        if (error instanceof Error && error.name === 'AbortError') throw error;
+        throw new TransportError(
+          `Unable to reach the service at ${this.endpoint}`,
+          undefined,
+          'network_unavailable',
+        );
+      }
+      if (!response.ok && !request.acceptStatuses?.includes(response.status)) {
+        const error = await decodeErrorResponse(response);
+        throw new TransportError(
+          error.message || `Request failed with ${response.status} ${response.statusText}`,
+          response.status,
+          error.code,
+          error.details,
+          retryAfterMs(response.headers.get('Retry-After'), error.retryAfterS),
+        );
+      }
+      request.onResponse?.({
+        status: response.status,
+        etag: response.headers.get('ETag') ?? undefined,
       });
-    } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') throw error;
-      throw new TransportError(
-        `Unable to reach the service at ${this.endpoint}`,
-        undefined,
-        'network_unavailable',
-      );
+      const value =
+        response.status === 204 || response.status === 304
+          ? undefined
+          : request.responseType === 'text'
+            ? await response.text()
+            : request.responseType === 'bytes'
+              ? new Uint8Array(await response.arrayBuffer())
+              : ((await response.json()) as unknown);
+      return request.decode(value);
+    };
+
+    const lane = classifyTransportRequest(request.method, url);
+    if (lane === 'primary') return trackPrimaryBootRead(this.endpoint, execute);
+    if (lane === 'high' || lane === 'normal') {
+      return scheduleBackgroundRead(this.endpoint, request.signal, execute, lane);
     }
-    if (!response.ok && !request.acceptStatuses?.includes(response.status)) {
-      const error = await decodeErrorResponse(response);
-      throw new TransportError(
-        error.message || `Request failed with ${response.status} ${response.statusText}`,
-        response.status,
-        error.code,
-        error.details,
-        retryAfterMs(response.headers.get('Retry-After'), error.retryAfterS),
-      );
-    }
-    request.onResponse?.({
-      status: response.status,
-      etag: response.headers.get('ETag') ?? undefined,
-    });
-    const value =
-      response.status === 204 || response.status === 304
-        ? undefined
-        : request.responseType === 'text'
-          ? await response.text()
-          : request.responseType === 'bytes'
-            ? new Uint8Array(await response.arrayBuffer())
-            : ((await response.json()) as unknown);
-    return request.decode(value);
+    return execute();
   }
 
   public async *stream(

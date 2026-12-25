@@ -1,3 +1,4 @@
+import { scheduleBackgroundRead } from '@/lib/background-read-scheduler';
 import type {
   VoiceElevenLabsRemoveResult,
   VoiceElevenLabsSaveResult,
@@ -47,24 +48,31 @@ export interface VoiceHttpStatusResult {
 }
 
 export async function httpVoiceStatus(config: VoiceHttpConfig): Promise<VoiceHttpStatusResult> {
-  const response = await fetch(voiceUrl(config.endpoint, '/v1/voice'), {
-    method: 'GET',
-    headers: buildHeaders(config.token),
-  });
-  if (!response.ok) {
-    const { code, message } = await readErrorEnvelope(response);
-    if (
-      code === 'vault_locked' ||
-      code === 'secret_store_policy_blocked' ||
-      response.status === 423 ||
-      response.status === 409
-    ) {
-      return { has_key: false, error_code: 'vault_locked', message };
-    }
-    return { has_key: false, error_code: 'unreachable', message };
-  }
-  const data = (await response.json()) as { has_key?: unknown };
-  return { has_key: data.has_key === true };
+  return scheduleBackgroundRead(
+    config.endpoint,
+    undefined,
+    async () => {
+      const response = await fetch(voiceUrl(config.endpoint, '/v1/voice'), {
+        method: 'GET',
+        headers: buildHeaders(config.token),
+      });
+      if (!response.ok) {
+        const { code, message } = await readErrorEnvelope(response);
+        if (
+          code === 'vault_locked' ||
+          code === 'secret_store_policy_blocked' ||
+          response.status === 423 ||
+          response.status === 409
+        ) {
+          return { has_key: false, error_code: 'vault_locked', message };
+        }
+        return { has_key: false, error_code: 'unreachable', message };
+      }
+      const data = (await response.json()) as { has_key?: unknown };
+      return { has_key: data.has_key === true };
+    },
+    'normal',
+  );
 }
 
 export async function httpVoiceSaveKey(

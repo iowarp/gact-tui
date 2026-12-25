@@ -1,4 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { scheduleBackgroundRead } from '@/lib/background-read-scheduler';
 import { useConnectionSettings } from '@/providers/connection-provider';
 
 export interface ExternalAgentAvailability {
@@ -298,11 +299,17 @@ export function useExternalAgents(enabled = true) {
     queryKey: externalAgentQueryKeys.list(settings.endpoint),
     enabled: enabled && Boolean(settings.endpoint),
     staleTime: 15_000,
-    queryFn: async () => {
-      const payload = await externalAgentRequest<{
-        agents?: ExternalAgentEntry[];
-        external_agents?: ExternalAgentEntry[];
-      }>(settings.endpoint, settings.token, '/v1/external-agents');
+    queryFn: async ({ signal }) => {
+      const payload = await scheduleBackgroundRead(
+        settings.endpoint,
+        signal,
+        () =>
+          externalAgentRequest<{
+            agents?: ExternalAgentEntry[];
+            external_agents?: ExternalAgentEntry[];
+          }>(settings.endpoint, settings.token, '/v1/external-agents'),
+        'normal',
+      );
       return payload.agents ?? payload.external_agents ?? [];
     },
   });

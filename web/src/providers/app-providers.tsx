@@ -10,6 +10,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { readRetryDelayMs, retryRead } from '@/lib/connection-attempt';
 import { QUERY_STALE_TIME_MS } from '@/lib/runtime-limits';
 import { useRepository } from '@/hooks/use-repository';
+import { InteractiveReadinessBootstrap } from '@/hooks/use-interactive-readiness';
 import { ConnectionProvider } from './connection-provider';
 import { AuthLiveStreamSubscriber } from './auth-live-stream-provider';
 import { AppearanceProvider } from './appearance-provider';
@@ -50,6 +51,7 @@ export function AppProviders({ children }: PropsWithChildren) {
   return (
     <QueryClientProvider client={queryClient}>
       <ConnectionProvider>
+        <InteractiveReadinessBootstrap />
         <A2uiClientMetadataRegistrar />
         <AuthLiveStreamSubscriber />
         <AppearanceProvider>

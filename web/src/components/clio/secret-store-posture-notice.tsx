@@ -412,7 +412,6 @@ function postureHomeKey(
 export function SecretStorePostureBanner() {
   const { credentialsReady, isManagedConnection, settings } = useConnectionSettings();
   const postureQuery = useAuthPosture(credentialsReady);
-  const effectivePolicy = useEffectivePolicy(credentialsReady);
   const [vaultDialogMode, setVaultDialogMode] = useState<EncryptedVaultDialogMode | null>(null);
   const dismissedRaw = useSyncExternalStore(subscribeDismissedStates, readDismissedRaw, () => '');
   const dismissedStates = useMemo(() => parseDismissedStates(dismissedRaw), [dismissedRaw]);
@@ -421,6 +420,9 @@ export function SecretStorePostureBanner() {
   const isLocal = connectionIsLocal(settings, isManagedConnection);
   const homeKey = posture ? postureHomeKey(posture, isLocal, settings.endpoint) : undefined;
   const currentState = posture ? postureBannerState(posture) : undefined;
+  const effectivePolicy = useEffectivePolicy(
+    credentialsReady && Boolean(currentState) && currentState !== 'os_keyring',
+  );
   const storedDismissedState = homeKey ? dismissedStates[homeKey] : undefined;
 
   // Clear any saved dismissal for this home once its storage state changes
