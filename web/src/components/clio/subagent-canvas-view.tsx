@@ -105,12 +105,10 @@ function resolveSubagentState(
   childSessionState: RunState | undefined,
   childRunning: boolean,
 ): RunState {
-  if (childRunning && !isWaitingRunState(taskState) && !isWaitingRunState(childSessionState)) {
-    return 'running';
-  }
   if (taskState && SETTLED_RUN_STATES.has(taskState)) return taskState;
   if (SETTLED_RUN_STATES.has(storeState)) return storeState;
   if (taskState) return taskState;
+  if (childRunning && !isWaitingRunState(childSessionState)) return 'running';
   if (childSessionState && SETTLED_RUN_STATES.has(childSessionState)) return childSessionState;
   return storeState;
 }
@@ -148,14 +146,8 @@ export function ClioSubagentCanvasView({
   onOpenConversation,
 }: ClioSubagentCanvasViewProps) {
   const navigation = useContext(PresentationNavigation);
-  const liveSubagent = useLiveStore(
-    (state) =>
-      state.entities.subagents[subagent.id] ??
-      (subagent.child_session_id
-        ? Object.values(state.entities.subagents).find(
-            (entry) => entry.child_session_id === subagent.child_session_id,
-          )
-        : undefined),
+  const liveSubagent = useLiveStore((state) =>
+    subagent.id ? state.entities.subagents[subagent.id] : undefined,
   );
   const storeSubagent = useMemo(
     () => (liveSubagent ? { ...subagent, ...liveSubagent } : subagent),
@@ -174,8 +166,13 @@ export function ClioSubagentCanvasView({
   const childRunning = childSession?.state === 'running' || Boolean(activeTurnId);
   const taskQuery = useFlowTaskRecord(
     storeSubagent.id,
-    Boolean(storeSubagent.id) && (!SETTLED_RUN_STATES.has(storeSubagent.state) || childRunning),
+    Boolean(storeSubagent.id) && !SETTLED_RUN_STATES.has(storeSubagent.state),
   );
+  const taskSubagent = useMemo(
+    () => (taskQuery.data ? agentTaskToSubagent(taskQuery.data) : undefined),
+    [taskQuery.data],
+  );
+  const taskSettled = Boolean(taskSubagent && SETTLED_RUN_STATES.has(taskSubagent.state));
   const wasChildRunningRef = useRef(childRunning);
   const refetchTask = taskQuery.refetch;
   useEffect(() => {
@@ -185,15 +182,12 @@ export function ClioSubagentCanvasView({
       wasRunning &&
       !childRunning &&
       storeSubagent.id &&
-      !SETTLED_RUN_STATES.has(storeSubagent.state)
+      !SETTLED_RUN_STATES.has(storeSubagent.state) &&
+      !taskSettled
     ) {
       void refetchTask();
     }
-  }, [childRunning, refetchTask, storeSubagent.id, storeSubagent.state]);
-  const taskSubagent = useMemo(
-    () => (taskQuery.data ? agentTaskToSubagent(taskQuery.data) : undefined),
-    [taskQuery.data],
-  );
+  }, [childRunning, refetchTask, storeSubagent.id, storeSubagent.state, taskSettled]);
   const currentSubagent = useMemo<SubagentRun>(
     () => ({
       ...storeSubagent,
