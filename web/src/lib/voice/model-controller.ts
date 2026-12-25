@@ -22,6 +22,7 @@ export interface VoiceModelSnapshot {
 export interface VoiceModelStatusBaseline {
   progress: Record<VoiceModelId, number>;
   op: Record<VoiceModelId, number>;
+  pendingRegistration: Record<VoiceModelId, boolean>;
 }
 
 type ModelOpKind = 'download' | 'cancel' | 'remove';
@@ -127,6 +128,10 @@ export class VoiceModelController {
     return {
       progress: { ...this.progressSeq },
       op: { ...this.opSeq },
+      pendingRegistration: {
+        en: this.optimisticDownload.en && !this.downloadRegistered.en,
+        ml: this.optimisticDownload.ml && !this.downloadRegistered.ml,
+      },
     };
   }
 
@@ -136,20 +141,71 @@ export class VoiceModelController {
   ): void {
     let changed = false;
     const nextModels = { ...this.models };
+    const nextCancelling = { ...this.cancellingModels };
+    let cancellingChanged = false;
     for (const state of list) {
+      if (state.id !== 'en' && state.id !== 'ml') continue;
+      const id = state.id;
       if (
-        (state.id === 'en' || state.id === 'ml') &&
-        this.progressSeq[state.id] === baseline.progress[state.id] &&
-        this.opSeq[state.id] === baseline.op[state.id]
+        this.progressSeq[id] !== baseline.progress[id] ||
+        this.opSeq[id] !== baseline.op[id]
       ) {
-        this.optimisticDownload[state.id] = false;
-        this.downloadRegistered[state.id] = isModelBusyPhase(state.phase);
-        nextModels[state.id] = state;
-        changed = true;
+        continue;
       }
+      const awaitingRegistration =
+        baseline.pendingRegistration[id] ||
+        (this.optimisticDownload[id] && !this.downloadRegistered[id]);
+      if (awaitingRegistration && state.phase === 'not_installed') {
+        continue;
+      }
+      this.optimisticDownload[id] = false;
+      this.downloadRegistered[id] = isModelBusyPhase(state.phase);
+      nextModels[id] = state;
+      if (!isModelBusyPhase(state.phase) && nextCancelling[id]) {
+        nextCancelling[id] = false;
+        cancellingChanged = true;
+      }
+      changed = true;
     }
     if (changed) {
       this.models = nextModels;
+      if (cancellingChanged) {
+        this.cancellingModels = nextCancelling;
+      }
+      this.emit();
+    }
+  }
+
+  failBusyModels(error: unknown): void {
+    const message = extractBridgeErrorMessage(error);
+    let changed = false;
+    const nextModels = { ...this.models };
+    const nextCancelling = { ...this.cancellingModels };
+    let cancellingChanged = false;
+    for (const id of ['en', 'ml'] as const) {
+      const current = this.models[id];
+      if (!isModelBusyPhase(current.phase)) continue;
+      this.optimisticDownload[id] = false;
+      this.downloadRegistered[id] = false;
+      nextModels[id] = {
+        ...current,
+        phase: 'failed',
+        bytes_per_second: null,
+        error_code: 'unknown',
+        required_bytes: null,
+        error_message: message,
+      };
+      if (nextCancelling[id]) {
+        nextCancelling[id] = false;
+        cancellingChanged = true;
+      }
+      changed = true;
+    }
+    if (changed) {
+      this.models = nextModels;
+      if (cancellingChanged) {
+        this.cancellingModels = nextCancelling;
+      }
       this.emit();
     }
   }

@@ -49,6 +49,7 @@ import {
   httpVoiceToken,
 } from '@/lib/voice/http-client';
 import {
+  isModelBusyPhase,
   VoiceModelController,
   type VoiceModelActionError,
 } from '@/lib/voice/model-controller';
@@ -208,6 +209,7 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
   );
   const [hasElevenLabsKey, setHasElevenLabsKey] = useState(false);
   const [elevenLabsStatusError, setElevenLabsStatusError] = useState<'vault_locked' | null>(null);
+  const [progressListenFailed, setProgressListenFailed] = useState(false);
   const [devices, setDevices] = useState<VoiceInputDevice[]>([]);
   const [micPermission, setMicPermission] = useState<VoicePermissionStatus>('undetermined');
   const [platform, setPlatform] = useState<VoicePlatform | 'browser'>(
@@ -265,27 +267,43 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
     setMediaControlMode(null);
   }, [desktop]);
 
-  // Load initial model statuses, ElevenLabs key presence, and input devices.
+  // Load desktop ElevenLabs key status and input devices immediately without
+  // waiting on model progress subscription or model status reads.
   useEffect(() => {
+    if (!desktop) return undefined;
     let cancelled = false;
-    const loadDesktop = async () => {
-      const baseline = modelController.captureStatusBaseline();
-      try {
-        const list = await voiceModelsStatus();
-        if (cancelled) return;
-        modelController.applyInitialStatus(list, baseline);
-      } catch {
-        // Desktop command may not be registered in older builds.
-      }
-      try {
-        const status = await voiceElevenLabsStatus();
-        if (!cancelled) setHasElevenLabsKey(status.has_key);
-      } catch {
-        // Ignore status failure.
-      }
-    };
 
-    const loadBrowser = async () => {
+    void voiceElevenLabsStatus()
+      .then((status) => {
+        if (!cancelled) setHasElevenLabsKey(status.has_key);
+      })
+      .catch(() => {
+        // Ignore status failure when desktop voice key command is unavailable.
+      });
+
+    void voiceListDevices()
+      .then((result) => {
+        if (cancelled || !result) return;
+        setDevices(result.devices);
+        setMicPermission(result.permission);
+        setPlatform(result.platform);
+        setMediaControlMode(result.media_control_mode);
+      })
+      .catch(() => {
+        // Ignore device refresh failures when desktop bridge isn't ready yet.
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [desktop]);
+
+  // Load browser ElevenLabs key status and audio devices.
+  useEffect(() => {
+    if (desktop) return undefined;
+    let cancelled = false;
+
+    const loadBrowserKey = async () => {
       if (!connection.endpoint) return;
       try {
         const status = await httpVoiceStatus({
@@ -304,51 +322,123 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
       }
     };
 
-    if (desktop) {
-      void loadDesktop();
-      void voiceListDevices()
-        .then((result) => {
-          if (cancelled || !result) return;
-          setDevices(result.devices);
-          setMicPermission(result.permission);
-          setPlatform(result.platform);
-          setMediaControlMode(result.media_control_mode);
-        })
-        .catch(() => {});
-    } else {
-      void loadBrowser();
-      void listBrowserAudioDevices()
-        .then((list) => {
-          if (cancelled) return;
-          setDevices(list);
-          setPlatform('browser');
-          setMediaControlMode(null);
-        })
-        .catch(() => {});
-    }
+    void loadBrowserKey();
+    void listBrowserAudioDevices()
+      .then((list) => {
+        if (cancelled) return;
+        setDevices(list);
+        setPlatform('browser');
+        setMediaControlMode(null);
+      })
+      .catch(() => {});
 
     return () => {
       cancelled = true;
     };
-  }, [connection.endpoint, connection.token, desktop, modelController, refreshDevices]);
+  }, [connection.endpoint, connection.token, desktop]);
 
-  // Subscribe to live model download progress events on desktop.
+  // Subscribe to live model download progress events on desktop before reading
+  // the definitive model status snapshot, so an auto-resumed transfer that
+  // finishes during startup cannot leave the UI stuck busy. Capturing the
+  // controller baseline right before voiceModelsStatus() distinguishes a fast
+  // native completion/failure during listener startup from an optimistic
+  // download that is still awaiting native registration, while still guarding
+  // against newer live events or user actions during a delayed status read.
   useEffect(() => {
     if (!desktop) return undefined;
-    let unlisten: (() => void) | undefined;
     let active = true;
-    void listenVoiceModelProgress((state) => {
+    let unlisten: (() => void) | undefined;
+
+    const safeUnlisten = (fn: () => void) => {
+      try {
+        fn();
+      } catch {
+        // Ignore teardown errors from late or stale Tauri unlisten handles.
+      }
+    };
+
+    void (async () => {
+      try {
+        const fn = await listenVoiceModelProgress((state) => {
+          if (!active) return;
+          modelController.applyProgress(state);
+        });
+        if (!active) {
+          safeUnlisten(fn);
+          return;
+        }
+        unlisten = fn;
+        setProgressListenFailed(false);
+      } catch (error) {
+        if (!active) return;
+        setProgressListenFailed(true);
+        console.error('[voice] Could not subscribe to voice model progress', error);
+      }
+
       if (!active) return;
-      modelController.applyProgress(state);
-    }).then((fn) => {
-      if (!active) fn();
-      else unlisten = fn;
-    });
+
+      const baseline = modelController.captureStatusBaseline();
+      try {
+        const list = await voiceModelsStatus();
+        if (!active) return;
+        modelController.applyInitialStatus(list, baseline);
+      } catch (error) {
+        if (!active) return;
+        console.warn('[voice] Could not load voice model status', error);
+      }
+    })();
+
     return () => {
       active = false;
-      unlisten?.();
+      if (unlisten) {
+        const fn = unlisten;
+        unlisten = undefined;
+        safeUnlisten(fn);
+      }
     };
   }, [desktop, modelController]);
+
+  const hasBusyModel = isModelBusyPhase(models.en.phase) || isModelBusyPhase(models.ml.phase);
+
+  // Fallback completion path when desktop model progress subscription fails:
+  // poll voiceModelsStatus() while any model is busy so auto-resumed or newly
+  // started transfers still progress and settle instead of staying busy forever.
+  useEffect(() => {
+    if (!desktop || !progressListenFailed || !hasBusyModel) return undefined;
+    let active = true;
+    let inFlight = false;
+    let consecutiveFailures = 0;
+
+    const pollStatus = async () => {
+      if (!active || inFlight) return;
+      inFlight = true;
+      const baseline = modelController.captureStatusBaseline();
+      try {
+        const list = await voiceModelsStatus();
+        if (!active) return;
+        consecutiveFailures = 0;
+        modelController.applyInitialStatus(list, baseline);
+      } catch (error) {
+        if (!active) return;
+        consecutiveFailures += 1;
+        console.warn('[voice] Could not refresh voice model status', error);
+        if (consecutiveFailures >= 3) {
+          modelController.failBusyModels(error);
+        }
+      } finally {
+        inFlight = false;
+      }
+    };
+
+    const timer = window.setInterval(() => {
+      void pollStatus();
+    }, 1000);
+
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [desktop, hasBusyModel, modelController, progressListenFailed]);
 
   // Refresh devices on window focus (e.g. after returning from OS mic settings or plugging in a headset).
   useEffect(() => {
