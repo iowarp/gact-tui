@@ -42,7 +42,12 @@ import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
 import { DEFAULT_WORKSPACE_ID } from '@/lib/workspace-labels';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { runSourceLabel, type RunRow } from '@/routes/runs-rows';
+import {
+  rawFailurePayload,
+  runFailureReason,
+  runSourceLabel,
+  type RunRow,
+} from '@/routes/runs-rows';
 import { t } from '@lingui/core/macro';
 
 /** How often a live run's log, questions and conversation are read again. */
@@ -810,6 +815,8 @@ function RunDetails({ row, live }: { row: RunRow; live: boolean }) {
     ...(allowed.length ? [{ label: t`Allowed automatically`, value: formatList(allowed) }] : []),
     ...(blocked.length ? [{ label: t`Blocked automatically`, value: formatList(blocked) }] : []),
   ];
+  const reportedIssue = row.statusDetail ? runFailureReason(row) : undefined;
+  const rawPayload = rawFailurePayload(row);
   const backend = row.task?.backend;
   const ids: KeyValueItem[] = [
     { label: t`Backend status`, value: row.reportedStatus, mono: true },
@@ -822,6 +829,9 @@ function RunDetails({ row, live }: { row: RunRow; live: boolean }) {
     ...(row.task?.invocation_id
       ? [{ label: t`Call`, value: row.task.invocation_id, mono: true }]
       : []),
+    ...(rawPayload
+      ? [{ label: t`Error details`, value: rawPayload, mono: true, wrap: true }]
+      : []),
   ];
   return (
     <RunSection title={t`Details`}>
@@ -832,15 +842,15 @@ function RunDetails({ row, live }: { row: RunRow; live: boolean }) {
           </GroundedMessageResponse>
         </div>
       ) : null}
-      {row.statusDetail ? (
+      {reportedIssue ? (
         <p className="mb-1 min-w-0 whitespace-pre-wrap text-destructive-text [overflow-wrap:anywhere]">
-          {t`Reported issue: ${row.statusDetail}`}
+          {t`Reported issue: ${String(reportedIssue)}`}
         </p>
       ) : null}
       <div className="@container min-w-0">
         <KeyValueGrid items={facts} variant="facts" />
       </div>
-      <TechnicalDetails className="mt-1 text-meta" title={t`Technical details`}>
+      <TechnicalDetails className="mt-1 text-meta" key={row.handleId} title={t`Technical details`}>
         <div className="@container mt-1 min-w-0">
           <KeyValueGrid items={ids} variant="facts" />
         </div>
