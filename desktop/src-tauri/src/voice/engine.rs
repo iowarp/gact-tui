@@ -914,6 +914,20 @@ fn run_supervisor(event_tx: Sender<ActorEvent>, event_rx: Receiver<ActorEvent>) 
                 match ev_opt {
                     Some(ev) => Ok(ev),
                     None => {
+                        if kind == StallKind::WriteStall {
+                            // The writer thread advances `active_write_started` per frame without
+                            // notifying until `remaining` reaches `WRITE_DRAIN_LOW_WATER` or 0.
+                            // Recheck the live in-flight write before treating expiry as a stall.
+                            let still_stalled = child
+                                .as_ref()
+                                .map(|c| {
+                                    c.is_write_stalled(Instant::now(), HELPER_WRITE_STALL_TIMEOUT)
+                                })
+                                .unwrap_or(false);
+                            if !still_stalled {
+                                continue;
+                            }
+                        }
                         let taken = active.take();
                         if taken.is_none() {
                             idle_deadline = None;
