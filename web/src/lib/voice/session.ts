@@ -16,6 +16,15 @@ export interface DictationTarget {
   selectionStart: number;
   /** Selection end offset (replaced by dictated text). */
   selectionEnd: number;
+  /**
+   * Optional live reader for the owning draft's current text & references.
+   * Return `null` if a transient draft has been closed/switched away so late
+   * completions neither overwrite newer edits nor leak into another workspace.
+   */
+  readCurrent?: () => {
+    text: string;
+    references: readonly InlineReferenceSelection[];
+  } | null;
   /** Applies the updated plain text and shifted inline references back to the owning composer. */
   apply: (text: string, references: readonly InlineReferenceSelection[]) => void;
   /** Restores caret focus after dictation finishes or discards. */
@@ -154,6 +163,9 @@ export class VoiceDictationController {
 
   private listeners = new Set<() => void>();
   private sessionToken = 0;
+  private startTicket = 0;
+  private pendingStart: { ticket: number; ownerKey: string; cancelled: boolean } | null = null;
+  private activeFinishPromise: Promise<void> | null = null;
   private engine: VoiceEngine | null = null;
   private target: DictationTarget | null = null;
   private fixList: readonly Term[] = [];
@@ -162,6 +174,8 @@ export class VoiceDictationController {
   private startedAt = 0;
   private lastRawText = '';
   private lastSettledLength = 0;
+  private lastAppliedText = '';
+  private lastAppliedSpan: { start: number; end: number } = { start: 0, end: 0 };
   private latestLevel = 0;
   private levelFrame: number | null = null;
 
@@ -192,16 +206,41 @@ export class VoiceDictationController {
     target: DictationTarget;
     startOptions: VoiceEngineStartOptions;
     fixList: readonly Term[];
+    /**
+     * Optional intent check re-evaluated right when a queued start wakes up
+     * after a prior session finishes (e.g. still mounted, same owner, not disabled).
+     */
+    shouldStart?: () => boolean;
   }): Promise<boolean> {
-    if (this.snapshot.phase === 'listening') {
-      await this.finish();
-    } else if (this.snapshot.phase === 'finishing') {
-      const previousEngine = this.engine;
-      this.sessionToken += 1;
-      this.cleanupSession();
-      if (previousEngine) {
-        await previousEngine.discard().catch(() => undefined);
+    // Serialize competing starts and ALWAYS let an in-flight finish() complete so
+    // switching A -> B and pressing mic in B preserves A's final words.
+    const ticket = ++this.startTicket;
+    const pending = { ticket, ownerKey: params.target.ownerKey, cancelled: false };
+    this.pendingStart = pending;
+    while (this.snapshot.phase !== 'idle') {
+      if (this.snapshot.phase === 'listening') {
+        await this.finish();
+      } else if (this.activeFinishPromise) {
+        await this.activeFinishPromise;
+      } else {
+        break;
       }
+      if (
+        this.startTicket !== ticket ||
+        pending.cancelled ||
+        params.shouldStart?.() === false
+      ) {
+        if (this.pendingStart === pending) this.pendingStart = null;
+        return false;
+      }
+    }
+    if (this.pendingStart === pending) this.pendingStart = null;
+    if (
+      this.startTicket !== ticket ||
+      pending.cancelled ||
+      params.shouldStart?.() === false
+    ) {
+      return false;
     }
 
     const token = ++this.sessionToken;
@@ -210,6 +249,14 @@ export class VoiceDictationController {
     this.fixList = params.fixList;
     this.lastRawText = '';
     this.lastSettledLength = 0;
+    this.lastAppliedText = params.target.beforeText;
+    this.lastAppliedSpan = {
+      start: Math.max(0, Math.min(params.target.selectionStart, params.target.beforeText.length)),
+      end: Math.max(
+        Math.max(0, Math.min(params.target.selectionStart, params.target.beforeText.length)),
+        Math.min(params.target.selectionEnd, params.target.beforeText.length),
+      ),
+    };
     this.latestLevel = 0;
     this.startedAt = Date.now();
 
@@ -248,7 +295,7 @@ export class VoiceDictationController {
         await params.engine.discard().catch(() => undefined);
         return false;
       }
-      if (this.snapshot.phase === 'listening') {
+      if (this.getSnapshot().phase === 'listening') {
         this.update({ usingDefaultFallback });
       }
       return true;
@@ -259,7 +306,7 @@ export class VoiceDictationController {
         await params.engine.discard().catch(() => undefined);
         return false;
       }
-      if (this.snapshot.phase === 'finishing') {
+      if (this.getSnapshot().phase === 'finishing') {
         return false;
       }
       const problem: VoiceProblem =
@@ -269,17 +316,12 @@ export class VoiceDictationController {
       const target = this.target;
       const fixList = this.fixList;
       const lastText = this.lastRawText.trim();
+      const lastAppliedText = this.lastAppliedText;
+      const lastAppliedSpan = { ...this.lastAppliedSpan };
       this.cleanupSession();
       if (target && lastText) {
         const corrected = fixTerms(lastText, fixList);
-        const spliced = spliceDictatedText(
-          target.beforeText,
-          target.beforeReferences,
-          target.selectionStart,
-          target.selectionEnd,
-          corrected,
-        );
-        target.apply(spliced.text, spliced.references);
+        this.applyToTarget(target, corrected, lastAppliedText, lastAppliedSpan, false);
       }
       this.update({
         phase: 'idle',
@@ -294,6 +336,9 @@ export class VoiceDictationController {
   }
 
   async finish(): Promise<void> {
+    if (this.snapshot.phase === 'finishing' && this.activeFinishPromise) {
+      return this.activeFinishPromise;
+    }
     if (this.snapshot.phase !== 'listening' || !this.engine || !this.target) return;
     const token = this.sessionToken;
     const engine = this.engine;
@@ -303,61 +348,77 @@ export class VoiceDictationController {
     this.stopClock();
     this.update({ phase: 'finishing', bars: ZERO_BARS });
 
-    let finalRaw = this.lastRawText;
-    let finishProblem: VoiceProblem | null = null;
-    try {
-      finalRaw = await engine.finish();
-    } catch (error) {
-      // Keep whatever was already transcribed, and surface the problem instead of silent success.
-      finalRaw = this.lastRawText;
-      finishProblem =
-        error && typeof error === 'object' && 'code' in error
-          ? (error as VoiceProblem)
-          : { code: 'capture_failed' };
-    }
+    const finishWork = (async () => {
+      let finalRaw = this.lastRawText;
+      let finishProblem: VoiceProblem | null = null;
+      try {
+        finalRaw = await engine.finish();
+      } catch (error) {
+        // Keep whatever was already transcribed, and surface the problem instead of silent success.
+        finalRaw = this.lastRawText;
+        finishProblem =
+          error && typeof error === 'object' && 'code' in error
+            ? (error as VoiceProblem)
+            : { code: 'capture_failed' };
+      }
 
-    // If discarded or superseded while finishing, do not overwrite the new owner.
-    if (this.sessionToken !== token || this.engine !== engine) return;
+      // If discarded while finishing, do not apply text or clobber a newer session.
+      if (this.sessionToken !== token || this.engine !== engine) return;
 
-    const corrected = fixTerms(finalRaw.trim(), fixList);
-    this.cleanupSession();
+      const corrected = fixTerms(finalRaw.trim(), fixList);
+      const lastAppliedText = this.lastAppliedText;
+      const lastAppliedSpan = { ...this.lastAppliedSpan };
+      this.cleanupSession();
 
-    if (!corrected) {
-      target.apply(target.beforeText, target.beforeReferences);
-      target.focusAt?.(target.selectionStart);
+      if (!corrected) {
+        const outcome = this.applyToTarget(target, '', lastAppliedText, lastAppliedSpan, true);
+        if (outcome.applied) {
+          target.focusAt?.(outcome.insertStart);
+        }
+        this.update({
+          phase: 'idle',
+          ownerKey: null,
+          elapsedSeconds: 0,
+          bars: ZERO_BARS,
+          unsettledRange: null,
+          problem:
+            finishProblem && finishProblem.code !== 'capture_superseded'
+              ? finishProblem
+              : { code: 'nothing_heard' },
+        });
+        return;
+      }
+
+      const outcome = this.applyToTarget(
+        target,
+        corrected,
+        lastAppliedText,
+        lastAppliedSpan,
+        false,
+      );
+      if (outcome.applied) {
+        target.focusAt?.(outcome.insertEnd);
+      }
       this.update({
         phase: 'idle',
         ownerKey: null,
         elapsedSeconds: 0,
         bars: ZERO_BARS,
         unsettledRange: null,
+        settledAnnouncement: corrected,
         problem:
-          finishProblem && finishProblem.code !== 'capture_superseded'
-            ? finishProblem
-            : { code: 'nothing_heard' },
+          finishProblem && finishProblem.code !== 'capture_superseded' ? finishProblem : null,
       });
-      return;
-    }
+    })();
 
-    const spliced = spliceDictatedText(
-      target.beforeText,
-      target.beforeReferences,
-      target.selectionStart,
-      target.selectionEnd,
-      corrected,
-    );
-    target.apply(spliced.text, spliced.references);
-    target.focusAt?.(spliced.insertEnd);
-    this.update({
-      phase: 'idle',
-      ownerKey: null,
-      elapsedSeconds: 0,
-      bars: ZERO_BARS,
-      unsettledRange: null,
-      settledAnnouncement: corrected,
-      problem:
-        finishProblem && finishProblem.code !== 'capture_superseded' ? finishProblem : null,
-    });
+    this.activeFinishPromise = finishWork;
+    try {
+      await finishWork;
+    } finally {
+      if (this.activeFinishPromise === finishWork) {
+        this.activeFinishPromise = null;
+      }
+    }
   }
 
   async discard(): Promise<void> {
@@ -365,14 +426,18 @@ export class VoiceDictationController {
     this.sessionToken += 1;
     const engine = this.engine;
     const target = this.target;
+    const lastAppliedText = this.lastAppliedText;
+    const lastAppliedSpan = { ...this.lastAppliedSpan };
     this.cleanupSession();
 
     if (engine) {
       await engine.discard().catch(() => undefined);
     }
     if (target) {
-      target.apply(target.beforeText, target.beforeReferences);
-      target.focusAt?.(target.selectionStart);
+      const outcome = this.applyToTarget(target, '', lastAppliedText, lastAppliedSpan, true);
+      if (outcome.applied) {
+        target.focusAt?.(outcome.insertStart);
+      }
     }
     this.update({
       phase: 'idle',
@@ -385,14 +450,123 @@ export class VoiceDictationController {
   }
 
   /**
+   * Cancels a queued start for `ownerKey` (for example if B unmounts or releases
+   * a held shortcut while A is still finishing) without disturbing A's finish or
+   * any newer C request.
+   */
+  cancelPendingStart(ownerKey: string): boolean {
+    if (this.pendingStart && this.pendingStart.ownerKey === ownerKey) {
+      this.pendingStart.cancelled = true;
+      this.pendingStart = null;
+      return true;
+    }
+    return false;
+  }
+
+  hasPendingStart(ownerKey: string): boolean {
+    return this.pendingStart !== null && !this.pendingStart.cancelled && this.pendingStart.ownerKey === ownerKey;
+  }
+
+  /**
    * Called when a composer's draft scope departs (conversation/workspace switch
-   * or unmount): finishes ONLY if that departing scope owns the active dictation,
-   * leaving any unrelated composer's dictation running undisturbed.
+   * or unmount): cancels any queued start for that departing scope, and finishes
+   * ONLY if that departing scope owns the active dictation, leaving any unrelated
+   * composer's dictation or newer queued request undisturbed.
    */
   async finishIfOwner(ownerKey: string): Promise<void> {
-    if (this.snapshot.phase === 'listening' && this.snapshot.ownerKey === ownerKey) {
+    this.cancelPendingStart(ownerKey);
+    if (
+      (this.snapshot.phase === 'listening' || this.snapshot.phase === 'finishing') &&
+      this.snapshot.ownerKey === ownerKey
+    ) {
       await this.finish();
     }
+  }
+
+  /**
+   * Applies dictated text to `target` without overwriting newer user edits if the
+   * user reopened or continued editing the draft while dictation was settling.
+   */
+  private applyToTarget(
+    target: DictationTarget,
+    corrected: string,
+    lastAppliedText: string,
+    lastAppliedSpan: { start: number; end: number },
+    revertIfEmpty: boolean,
+  ): { applied: boolean; insertStart: number; insertEnd: number } {
+    if (target.readCurrent) {
+      const current = target.readCurrent();
+      if (current === null) {
+        // Transient draft scope is no longer active; never leak or persist.
+        return { applied: false, insertStart: target.selectionStart, insertEnd: target.selectionStart };
+      }
+      if (current.text !== lastAppliedText) {
+        if (!corrected) {
+          // Never wipe newer user edits back to beforeText on nothing_heard or discard.
+          return { applied: false, insertStart: current.text.length, insertEnd: current.text.length };
+        }
+        const { start, end } = lastAppliedSpan;
+        const spanText = lastAppliedText.slice(start, end);
+        // Case 1: prefix + previously applied dictation span remain intact (user typed after it).
+        if (
+          current.text.slice(0, start) === lastAppliedText.slice(0, start) &&
+          current.text.slice(start, end) === spanText
+        ) {
+          const spliced = spliceDictatedText(
+            current.text,
+            current.references,
+            start,
+            end,
+            corrected,
+          );
+          target.apply(spliced.text, spliced.references);
+          this.lastAppliedText = spliced.text;
+          this.lastAppliedSpan = { start: spliced.insertStart, end: spliced.insertEnd };
+          return { applied: true, insertStart: spliced.insertStart, insertEnd: spliced.insertEnd };
+        }
+        // Case 2: dictation span + suffix remain intact (user typed before it).
+        const suffixFromSpan = lastAppliedText.slice(start);
+        if (suffixFromSpan.length > 0 && current.text.endsWith(suffixFromSpan)) {
+          const shiftedStart = current.text.length - suffixFromSpan.length;
+          const shiftedEnd = shiftedStart + (end - start);
+          const spliced = spliceDictatedText(
+            current.text,
+            current.references,
+            shiftedStart,
+            shiftedEnd,
+            corrected,
+          );
+          target.apply(spliced.text, spliced.references);
+          this.lastAppliedText = spliced.text;
+          this.lastAppliedSpan = { start: spliced.insertStart, end: spliced.insertEnd };
+          return { applied: true, insertStart: spliced.insertStart, insertEnd: spliced.insertEnd };
+        }
+        // User edited over or replaced the draft after reopening it: preserve their newer edits.
+        return { applied: false, insertStart: current.text.length, insertEnd: current.text.length };
+      }
+    }
+
+    if (!corrected) {
+      if (!revertIfEmpty) {
+        return { applied: false, insertStart: target.selectionStart, insertEnd: target.selectionStart };
+      }
+      target.apply(target.beforeText, target.beforeReferences);
+      this.lastAppliedText = target.beforeText;
+      this.lastAppliedSpan = { start: target.selectionStart, end: target.selectionEnd };
+      return { applied: true, insertStart: target.selectionStart, insertEnd: target.selectionStart };
+    }
+
+    const spliced = spliceDictatedText(
+      target.beforeText,
+      target.beforeReferences,
+      target.selectionStart,
+      target.selectionEnd,
+      corrected,
+    );
+    target.apply(spliced.text, spliced.references);
+    this.lastAppliedText = spliced.text;
+    this.lastAppliedSpan = { start: spliced.insertStart, end: spliced.insertEnd };
+    return { applied: true, insertStart: spliced.insertStart, insertEnd: spliced.insertEnd };
   }
 
   private handleEngineText(rawText: string, settled: boolean): void {
@@ -401,21 +575,21 @@ export class VoiceDictationController {
     const corrected = fixTerms(rawText.trim(), this.fixList);
     if (!corrected) return;
 
-    const spliced = spliceDictatedText(
-      this.target.beforeText,
-      this.target.beforeReferences,
-      this.target.selectionStart,
-      this.target.selectionEnd,
+    const outcome = this.applyToTarget(
+      this.target,
       corrected,
+      this.lastAppliedText,
+      this.lastAppliedSpan,
+      false,
     );
-    this.target.apply(spliced.text, spliced.references);
+    if (!outcome.applied) return;
 
     if (settled) {
       this.lastSettledLength = corrected.length;
     }
     const unsettledRange = computeUnsettledRange(
       corrected,
-      spliced.insertStart,
+      outcome.insertStart,
       settled,
       this.engine.faintTailWords,
       this.lastSettledLength,
@@ -441,20 +615,16 @@ export class VoiceDictationController {
     const target = this.target;
     const fixList = this.fixList;
     const lastText = this.lastRawText.trim();
+    const lastAppliedText = this.lastAppliedText;
+    const lastAppliedSpan = { ...this.lastAppliedSpan };
     this.sessionToken += 1;
     this.cleanupSession();
 
-    // Always keep any text that was already transcribed, with term fixes applied.
+    // Always keep any text that was already transcribed, with term fixes applied,
+    // without overwriting newer user edits if the draft reopened.
     if (target && lastText) {
       const corrected = fixTerms(lastText, fixList);
-      const spliced = spliceDictatedText(
-        target.beforeText,
-        target.beforeReferences,
-        target.selectionStart,
-        target.selectionEnd,
-        corrected,
-      );
-      target.apply(spliced.text, spliced.references);
+      this.applyToTarget(target, corrected, lastAppliedText, lastAppliedSpan, false);
     }
 
     this.update({

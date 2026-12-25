@@ -413,6 +413,7 @@ export function ClioComposer({
     disabled,
     sessionId,
     workspaceId,
+    picks,
     input,
     latestInputRef,
     setInput,

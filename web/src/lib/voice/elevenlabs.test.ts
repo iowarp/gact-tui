@@ -850,4 +850,324 @@ describe('VoiceDictationController ownership and recovery invariants', () => {
     expect(controller.getSnapshot().phase).toBe('idle');
     expect(appliedTexts[appliedTexts.length - 1]).toBe('kept text');
   });
+
+  it('preserves A final words when switching A -> B and starting B while A is still finishing', async () => {
+    const controller = new VoiceDictationController();
+    const engineA = createControlledMockEngine();
+    const engineB = createControlledMockEngine();
+
+    let resolveFinishA!: (text: string) => void;
+    engineA.finish.mockImplementation(
+      () =>
+        new Promise<string>((resolve) => {
+          resolveFinishA = resolve;
+        }),
+    );
+
+    const draftA: string[] = [];
+    const draftB: string[] = [];
+
+    const startA = controller.start({
+      engine: engineA.engine,
+      target: createTarget('sess-a', draftA),
+      startOptions: { terms: [], strength: 'off' },
+      fixList: [],
+    });
+    engineA.resolveStart();
+    await startA;
+    engineA.emitText('first part', false);
+
+    // Departing A triggers finish() -> enters finishing phase
+    const finishA = controller.finishIfOwner('sess-a');
+    expect(controller.getSnapshot().phase).toBe('finishing');
+
+    // Immediately press mic in B while A is still finishing
+    const startB = controller.start({
+      engine: engineB.engine,
+      target: createTarget('sess-b', draftB),
+      startOptions: { terms: [], strength: 'off' },
+      fixList: [],
+    });
+
+    // A must NOT be discarded while finishing
+    expect(engineA.discard).not.toHaveBeenCalled();
+
+    // A's final transcript arrives -> routed to A, then B starts cleanly
+    resolveFinishA('first part and final words');
+    await finishA;
+
+    await waitFor(() => controller.getSnapshot().ownerKey === 'sess-b');
+    engineB.resolveStart();
+    expect(await startB).toBe(true);
+
+    expect(draftA[draftA.length - 1]).toBe('first part and final words');
+    expect(controller.getSnapshot().phase).toBe('listening');
+    expect(controller.getSnapshot().ownerKey).toBe('sess-b');
+  });
+
+  it('serializes competing start() calls so superseded callers yield without starting their engine', async () => {
+    const controller = new VoiceDictationController();
+    const engineA = createControlledMockEngine();
+    const engineB = createControlledMockEngine();
+    const engineC = createControlledMockEngine();
+    const startSpyB = vi.spyOn(engineB.engine, 'start');
+
+    let resolveFinishA!: (text: string) => void;
+    engineA.finish.mockImplementation(
+      () =>
+        new Promise<string>((resolve) => {
+          resolveFinishA = resolve;
+        }),
+    );
+
+    const startA = controller.start({
+      engine: engineA.engine,
+      target: createTarget('sess-a', []),
+      startOptions: { terms: [], strength: 'off' },
+      fixList: [],
+    });
+    engineA.resolveStart();
+    await startA;
+
+    const finishA = controller.finish();
+    const startB = controller.start({
+      engine: engineB.engine,
+      target: createTarget('sess-b', []),
+      startOptions: { terms: [], strength: 'off' },
+      fixList: [],
+    });
+    const startC = controller.start({
+      engine: engineC.engine,
+      target: createTarget('sess-c', []),
+      startOptions: { terms: [], strength: 'off' },
+      fixList: [],
+    });
+
+    resolveFinishA('done A');
+    await finishA;
+
+    await waitFor(() => controller.getSnapshot().ownerKey === 'sess-c');
+    engineC.resolveStart();
+
+    expect(await startB).toBe(false);
+    expect(startSpyB).not.toHaveBeenCalled();
+    expect(await startC).toBe(true);
+    expect(controller.getSnapshot().ownerKey).toBe('sess-c');
+  });
+
+  it('does not overwrite newer edits when A reopens and is edited before finish() settles', async () => {
+    const controller = new VoiceDictationController();
+    const engineA = createControlledMockEngine();
+
+    let resolveFinishA!: (text: string) => void;
+    engineA.finish.mockImplementation(
+      () =>
+        new Promise<string>((resolve) => {
+          resolveFinishA = resolve;
+        }),
+    );
+
+    let liveDraft = '';
+    const applySpy = vi.fn((text: string) => {
+      liveDraft = text;
+    });
+
+    const startA = controller.start({
+      engine: engineA.engine,
+      target: {
+        ownerKey: 'sess-a',
+        beforeText: '',
+        beforeReferences: [],
+        selectionStart: 0,
+        selectionEnd: 0,
+        readCurrent: () => ({ text: liveDraft, references: [] }),
+        apply: applySpy,
+      },
+      startOptions: { terms: [], strength: 'off' },
+      fixList: [],
+    });
+    engineA.resolveStart();
+    await startA;
+    engineA.emitText('partial draft', false);
+    expect(liveDraft).toBe('partial draft');
+
+    const finishPromise = controller.finish();
+
+    // User reopens A and replaces the draft before finish() settles
+    liveDraft = 'manual replacement after reopen';
+    resolveFinishA('stale final words');
+    await finishPromise;
+
+    expect(liveDraft).toBe('manual replacement after reopen');
+  });
+
+  it('routes transient new-conversation dictation to the held draft across remount and drops cleanly when closed', async () => {
+    const controller = new VoiceDictationController();
+    const engineA = createControlledMockEngine();
+
+    let resolveFinishA!: (text: string) => void;
+    engineA.finish.mockImplementation(
+      () =>
+        new Promise<string>((resolve) => {
+          resolveFinishA = resolve;
+        }),
+    );
+
+    // Held draft survives a composer layout remount (no sessionStorage needed).
+    let heldDraft = 'Draft: ';
+    let sameWorkspaceActive = true;
+    const heldApply = vi.fn((text: string) => {
+      if (sameWorkspaceActive) heldDraft = text;
+    });
+
+    const startA = controller.start({
+      engine: engineA.engine,
+      target: {
+        ownerKey: 'new:ws-1',
+        beforeText: heldDraft,
+        beforeReferences: [],
+        selectionStart: heldDraft.length,
+        selectionEnd: heldDraft.length,
+        readCurrent: () => (sameWorkspaceActive ? { text: heldDraft, references: [] } : null),
+        apply: heldApply,
+      },
+      startOptions: { terms: [], strength: 'off' },
+      fixList: [],
+    });
+    engineA.resolveStart();
+    await startA;
+
+    // Layout remount unmounts composer -> finishIfOwner starts finishing while sameWorkspaceActive stays true.
+    const finishRemount = controller.finishIfOwner('new:ws-1');
+    resolveFinishA('final words after remount');
+    await finishRemount;
+    expect(heldDraft).toBe('Draft: final words after remount');
+
+    // Now start again and switch workspace before finish resolves -> must not write or leak.
+    const engineB = createControlledMockEngine();
+    let resolveFinishB!: (text: string) => void;
+    engineB.finish.mockImplementation(
+      () =>
+        new Promise<string>((resolve) => {
+          resolveFinishB = resolve;
+        }),
+    );
+    const leakedWrites: string[] = [];
+    const startB = controller.start({
+      engine: engineB.engine,
+      target: {
+        ownerKey: 'new:ws-1',
+        beforeText: '',
+        beforeReferences: [],
+        selectionStart: 0,
+        selectionEnd: 0,
+        readCurrent: () => (sameWorkspaceActive ? { text: '', references: [] } : null),
+        apply: (text) => leakedWrites.push(text),
+      },
+      startOptions: { terms: [], strength: 'off' },
+      fixList: [],
+    });
+    engineB.resolveStart();
+    await startB;
+
+    const finishSwitch = controller.finishIfOwner('new:ws-1');
+    sameWorkspaceActive = false;
+    resolveFinishB('must not leak');
+    await finishSwitch;
+    expect(leakedWrites).toEqual([]);
+  });
+
+  it('cancels a queued start for B on finishIfOwner(B) or shouldStart()=false without disturbing A or a newer C', async () => {
+    const controller = new VoiceDictationController();
+    const engineA = createControlledMockEngine();
+    const engineB = createControlledMockEngine();
+    const engineC = createControlledMockEngine();
+    const startSpyB = vi.spyOn(engineB.engine, 'start');
+
+    let resolveFinishA!: (text: string) => void;
+    engineA.finish.mockImplementation(
+      () =>
+        new Promise<string>((resolve) => {
+          resolveFinishA = resolve;
+        }),
+    );
+
+    const draftA: string[] = [];
+    const startA = controller.start({
+      engine: engineA.engine,
+      target: createTarget('sess-a', draftA),
+      startOptions: { terms: [], strength: 'off' },
+      fixList: [],
+    });
+    engineA.resolveStart();
+    await startA;
+
+    const finishA = controller.finishIfOwner('sess-a');
+    expect(controller.getSnapshot().phase).toBe('finishing');
+
+    // B queues behind A's finish, then unmounts / releases hold before A settles.
+    const startB = controller.start({
+      engine: engineB.engine,
+      target: createTarget('sess-b', []),
+      startOptions: { terms: [], strength: 'off' },
+      fixList: [],
+    });
+    await controller.finishIfOwner('sess-b');
+
+    // A finishes undisturbed; B must NOT wake up into an invisible mic.
+    resolveFinishA('preserved A final');
+    await finishA;
+    expect(await startB).toBe(false);
+    expect(startSpyB).not.toHaveBeenCalled();
+    expect(draftA[draftA.length - 1]).toBe('preserved A final');
+    expect(controller.getSnapshot().phase).toBe('idle');
+
+    // Now test B queued, then C supersedes B, then B calls finishIfOwner(B): C must still start!
+    const engineA2 = createControlledMockEngine();
+    const engineB2 = createControlledMockEngine();
+    const startSpyB2 = vi.spyOn(engineB2.engine, 'start');
+    let resolveFinishA2!: (text: string) => void;
+    engineA2.finish.mockImplementation(
+      () =>
+        new Promise<string>((resolve) => {
+          resolveFinishA2 = resolve;
+        }),
+    );
+
+    const startA2 = controller.start({
+      engine: engineA2.engine,
+      target: createTarget('sess-a2', []),
+      startOptions: { terms: [], strength: 'off' },
+      fixList: [],
+    });
+    engineA2.resolveStart();
+    await startA2;
+
+    const finishA2 = controller.finish();
+    const startB2 = controller.start({
+      engine: engineB2.engine,
+      target: createTarget('sess-b2', []),
+      startOptions: { terms: [], strength: 'off' },
+      fixList: [],
+    });
+    const startC = controller.start({
+      engine: engineC.engine,
+      target: createTarget('sess-c', []),
+      startOptions: { terms: [], strength: 'off' },
+      fixList: [],
+      shouldStart: () => true,
+    });
+    // B2 departing must not cancel C's queued request
+    await controller.finishIfOwner('sess-b2');
+
+    resolveFinishA2('done A2');
+    await finishA2;
+
+    await waitFor(() => controller.getSnapshot().ownerKey === 'sess-c');
+    engineC.resolveStart();
+    expect(await startB2).toBe(false);
+    expect(startSpyB2).not.toHaveBeenCalled();
+    expect(await startC).toBe(true);
+    expect(controller.getSnapshot().ownerKey).toBe('sess-c');
+  });
 });

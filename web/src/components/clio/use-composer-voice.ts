@@ -14,7 +14,9 @@ import type { Message, TranscriptSnapshot } from '@clio/core/v3';
 import { t } from '@lingui/core/macro';
 import {
   composerDraftStorageKey,
+  readComposerDraftForStorageKey,
   writeComposerDraftForStorageKey,
+  type ComposerDraftPicks,
 } from '@/hooks/use-composer-draft';
 import { useRepository } from '@/hooks/use-repository';
 import { usePluginCatalog } from '@/hooks/use-session-agent';
@@ -57,6 +59,7 @@ export interface UseComposerVoiceOptions {
   disabled?: boolean;
   sessionId?: string;
   workspaceId: string;
+  picks?: ComposerDraftPicks;
   input: string;
   latestInputRef: RefObject<string>;
   setInput: (value: string) => void;
@@ -72,6 +75,7 @@ export function useComposerVoice({
   disabled = false,
   sessionId,
   workspaceId,
+  picks,
   input,
   latestInputRef,
   setInput,
@@ -124,6 +128,7 @@ export function useComposerVoice({
   const lastSelectionRef = useRef<EditorSelectionOffsets | null>(null);
   const mountedRef = useRef(true);
   const activeOwnerKeyRef = useRef(ownerKey);
+  const disabledRef = useRef(disabled);
   const setInputRef = useRef(setInput);
   const setInlineReferencesRef = useRef(setInlineReferences);
   const inlineReferencesRef = useRef(inlineReferences);
@@ -136,10 +141,11 @@ export function useComposerVoice({
   }, []);
 
   useEffect(() => {
+    disabledRef.current = disabled;
     setInputRef.current = setInput;
     setInlineReferencesRef.current = setInlineReferences;
     inlineReferencesRef.current = inlineReferences;
-  }, [inlineReferences, setInlineReferences, setInput]);
+  }, [disabled, inlineReferences, setInlineReferences, setInput]);
 
   // Preload workspace references, installed plugins, and MCP servers on workspace/session
   // open and change so dictation starts immediately without waiting on network requests.
@@ -371,23 +377,50 @@ export function useComposerVoice({
         : undefined;
 
     const capturedOwnerKey = ownerKey;
+    const capturedDraftBridge = picks?.draft ?? null;
     const capturedStorageKey =
       sessionId && connection.endpoint
         ? composerDraftStorageKey(connection.endpoint, sessionId)
         : null;
 
-    await voiceDictationController.start({
+    const started = await voiceDictationController.start({
       engine: createEngine(),
+      shouldStart: () =>
+        mountedRef.current &&
+        activeOwnerKeyRef.current === capturedOwnerKey &&
+        !disabledRef.current &&
+        rootRef.current !== null &&
+        rootRef.current.offsetParent !== null,
       target: {
         ownerKey: capturedOwnerKey,
         beforeText: currentText,
         beforeReferences: [...inlineReferencesRef.current],
         selectionStart,
         selectionEnd,
+        readCurrent: () => {
+          if (mountedRef.current && activeOwnerKeyRef.current === capturedOwnerKey) {
+            return {
+              text: latestInputRef.current,
+              references: [...inlineReferencesRef.current],
+            };
+          }
+          if (capturedDraftBridge) {
+            return capturedDraftBridge.read();
+          }
+          if (capturedStorageKey) {
+            return readComposerDraftForStorageKey(capturedStorageKey);
+          }
+          return null;
+        },
         apply: (nextText, nextReferences) => {
           if (mountedRef.current && activeOwnerKeyRef.current === capturedOwnerKey) {
             setInputRef.current(nextText);
             setInlineReferencesRef.current(nextReferences);
+          } else if (capturedDraftBridge) {
+            // Routes directly into the same held draft (including non-persisted new-conversation
+            // drafts across layout remounts) without persisting transient drafts or leaking to
+            // a different workspace.
+            capturedDraftBridge.write(nextText, nextReferences);
           } else if (capturedStorageKey) {
             writeComposerDraftForStorageKey(capturedStorageKey, nextText, nextReferences);
           }
@@ -407,11 +440,13 @@ export function useComposerVoice({
       },
       fixList,
     });
-    window.requestAnimationFrame(() => {
-      if (mountedRef.current && activeOwnerKeyRef.current === capturedOwnerKey) {
-        inputRef.current?.focus();
-      }
-    });
+    if (started) {
+      window.requestAnimationFrame(() => {
+        if (mountedRef.current && activeOwnerKeyRef.current === capturedOwnerKey) {
+          inputRef.current?.focus();
+        }
+      });
+    }
   }, [
     collectSessionTerms,
     connection.endpoint,
@@ -423,6 +458,8 @@ export function useComposerVoice({
     latestInputRef,
     locale,
     ownerKey,
+    picks,
+    rootRef,
     sessionId,
     settings.language,
     settings.model,
@@ -430,16 +467,19 @@ export function useComposerVoice({
   ]);
 
   const finishDictation = useCallback(() => {
+    if (voiceDictationController.cancelPendingStart(ownerKey)) return;
     if (!isListeningHere) return;
     void voiceDictationController.finish();
-  }, [isListeningHere]);
+  }, [isListeningHere, ownerKey]);
 
   const discardDictation = useCallback(() => {
+    if (voiceDictationController.cancelPendingStart(ownerKey)) return;
     if (!isListeningHere) return;
     void voiceDictationController.discard();
-  }, [isListeningHere]);
+  }, [isListeningHere, ownerKey]);
 
   const handleMicClick = useCallback(() => {
+    if (voiceDictationController.cancelPendingStart(ownerKey)) return;
     if (isListeningHere) {
       finishDictation();
       return;
@@ -450,7 +490,7 @@ export function useComposerVoice({
       return;
     }
     void startDictation();
-  }, [activeDownload, finishDictation, isListeningHere, isReady, startDictation]);
+  }, [activeDownload, finishDictation, isListeningHere, isReady, ownerKey, startDictation]);
 
   const openVoiceSettings = useCallback(() => {
     const from = `${location.pathname}${location.search}`;
@@ -463,6 +503,10 @@ export function useComposerVoice({
     () => {
       // Only handle if this composer is mounted and visible.
       if (!rootRef.current || rootRef.current.offsetParent === null) return;
+      if (voiceDictationController.cancelPendingStart(ownerKey)) {
+        pressedAtRef.current = null;
+        return;
+      }
       if (isListeningHere) {
         pressedAtRef.current = null;
         finishDictation();
@@ -477,8 +521,11 @@ export function useComposerVoice({
       onRelease: () => {
         const pressedAt = pressedAtRef.current;
         pressedAtRef.current = null;
-        if (!settings.pushToTalk || !isListeningHere || pressedAt === null) return;
-        if (performance.now() - pressedAt >= settings.holdMs) {
+        if (!settings.pushToTalk || pressedAt === null) return;
+        const heldLongEnough = performance.now() - pressedAt >= settings.holdMs;
+        if (!heldLongEnough) return;
+        if (voiceDictationController.cancelPendingStart(ownerKey)) return;
+        if (isListeningHere) {
           finishDictation();
         }
       },
