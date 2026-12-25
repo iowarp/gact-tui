@@ -6,6 +6,7 @@ import type { Socket } from 'node:net';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { VoiceCaptureChunk, VoiceProblem } from '@/tauri/voice';
 import { startBrowserAudioCapture, WORKLET_SOURCE } from './browser-capture';
+import { startDesktopCaptureAudio } from './desktop-engine';
 import {
   ELEVENLABS_MAX_RECONNECT_ATTEMPTS,
   ElevenLabsVoiceEngine,
@@ -1697,6 +1698,108 @@ describe('Browser audio lifecycle and bounded reconnect contracts', () => {
     proc2.port.onmessage?.({ data: { kind: 'abort' } });
     expect(posted.length).toBe(0);
     expect(proc2.process([[new Float32Array(128)]])).toBe(false);
+  });
+
+  it('Desktop ElevenLabs capture aborts pending permission immediately by sessionId, isolates late handles, and preserves Finish tail drain', async () => {
+    const stoppedIds: string[] = [];
+    const chunksA: VoiceCaptureChunk[] = [];
+    const chunksB: VoiceCaptureChunk[] = [];
+
+    let emitA!: (chunk: VoiceCaptureChunk) => void;
+    let resolveStartA!: (
+      value: { ok: true; using_default_fallback: boolean } | { ok: false; problem: VoiceProblem },
+    ) => void;
+
+    const controllerA = new AbortController();
+    const removeSpy = vi.spyOn(controllerA.signal, 'removeEventListener');
+
+    const startA = startDesktopCaptureAudio({
+      deviceId: null,
+      pauseMedia: false,
+      onChunk: (chunk) => chunksA.push(chunk),
+      signal: controllerA.signal,
+      createCaptureId: () => 'cap-old',
+      captureStart: async (opts) => {
+        emitA = opts.onChunk;
+        return new Promise((resolve) => {
+          resolveStartA = resolve;
+        });
+      },
+      captureStop: async (sessionId) => {
+        stoppedIds.push(sessionId);
+      },
+    });
+
+    // Discard / timeout aborts while voiceCaptureStart('cap-old') is still awaiting OS permission.
+    controllerA.abort();
+    expect(stoppedIds).toEqual(['cap-old']);
+
+    // A new capture starts with a fresh sessionId while 'cap-old' has not yet resolved.
+    let emitB!: (chunk: VoiceCaptureChunk) => void;
+    let emitTailOnStopB = false;
+    const startB = await startDesktopCaptureAudio({
+      deviceId: null,
+      pauseMedia: false,
+      onChunk: (chunk) => chunksB.push(chunk),
+      createCaptureId: () => 'cap-new',
+      captureStart: async (opts) => {
+        emitB = opts.onChunk;
+        return { ok: true, using_default_fallback: false };
+      },
+      captureStop: async (sessionId) => {
+        stoppedIds.push(sessionId);
+        if (sessionId === 'cap-new' && emitTailOnStopB) {
+          emitB({ kind: 'audio', pcm16_base64: 'DESKTOP_TAIL', level: 0.4 });
+        }
+      },
+    });
+    expect(startB.ok).toBe(true);
+
+    // Late permission grant for 'cap-old' arrives + stray chunk -> drops chunk, stops ONLY 'cap-old',
+    // removes abort listener, and leaves 'cap-new' untouched.
+    emitA({ kind: 'audio', pcm16_base64: 'STALE_CHUNK', level: 0.5 });
+    resolveStartA({ ok: true, using_default_fallback: false });
+    const resultA = await startA;
+    expect(resultA).toEqual({ ok: false, problem: { code: 'capture_failed' } });
+    expect(chunksA).toEqual([]);
+    expect(removeSpy).toHaveBeenCalledWith('abort', expect.any(Function));
+    expect(stoppedIds).toEqual(['cap-old', 'cap-old']);
+
+    // Normal Finish on 'cap-new' ({ flush: true }) preserves tail audio emitted before captureStop resolves.
+    emitTailOnStopB = true;
+    if (startB.ok) {
+      await startB.handle.stop({ flush: true });
+    }
+    expect(chunksB).toEqual([{ kind: 'audio', pcm16_base64: 'DESKTOP_TAIL', level: 0.4 }]);
+    expect(stoppedIds).toEqual(['cap-old', 'cap-old', 'cap-new']);
+
+    // Post-stop noise on 'cap-new' is ignored.
+    emitB({ kind: 'audio', pcm16_base64: 'AFTER_STOP', level: 0.1 });
+    expect(chunksB).toHaveLength(1);
+
+    // Active Discard ({ flush: false }) stops forwarding chunks BEFORE calling captureStop.
+    const chunksC: VoiceCaptureChunk[] = [];
+    let emitC!: (chunk: VoiceCaptureChunk) => void;
+    const startC = await startDesktopCaptureAudio({
+      deviceId: null,
+      pauseMedia: false,
+      onChunk: (chunk) => chunksC.push(chunk),
+      createCaptureId: () => 'cap-discard',
+      captureStart: async (opts) => {
+        emitC = opts.onChunk;
+        return { ok: true, using_default_fallback: false };
+      },
+      captureStop: async (sessionId) => {
+        stoppedIds.push(sessionId);
+        emitC({ kind: 'audio', pcm16_base64: 'DISCARDED_TAIL', level: 0.2 });
+      },
+    });
+    expect(startC.ok).toBe(true);
+    if (startC.ok) {
+      await startC.handle.stop({ flush: false });
+    }
+    expect(chunksC).toEqual([]);
+    expect(stoppedIds[stoppedIds.length - 1]).toBe('cap-discard');
   });
 });
 

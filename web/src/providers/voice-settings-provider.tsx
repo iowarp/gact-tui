@@ -39,8 +39,8 @@ import {
   listBrowserAudioDevices,
   startBrowserAudioCapture,
 } from '@/lib/voice/browser-capture';
-import { DesktopLocalVoiceEngine } from '@/lib/voice/desktop-engine';
-import { ElevenLabsVoiceEngine, type AudioSourceHandle } from '@/lib/voice/elevenlabs';
+import { DesktopLocalVoiceEngine, startDesktopCaptureAudio } from '@/lib/voice/desktop-engine';
+import { ElevenLabsVoiceEngine } from '@/lib/voice/elevenlabs';
 import {
   httpVoiceRemoveKey,
   httpVoiceSaveKey,
@@ -550,20 +550,12 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
         startOptions?: { signal?: AbortSignal },
       ) => {
         if (desktop) {
-          const captureId = `cap-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-          const started = await voiceCaptureStart({
-            sessionId: captureId,
+          return startDesktopCaptureAudio({
             deviceId: current.deviceId,
             pauseMedia: current.pauseMedia,
-            mode: 'pcm',
             onChunk,
+            signal: startOptions?.signal,
           });
-          if (!started.ok) return { ok: false, problem: started.problem };
-          const handle: AudioSourceHandle = {
-            usingDefaultFallback: started.using_default_fallback,
-            stop: () => voiceCaptureStop(captureId),
-          };
-          return { ok: true, handle };
         }
         return startBrowserAudioCapture({
           deviceId: current.deviceId,

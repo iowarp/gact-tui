@@ -11,11 +11,13 @@ import { Input } from '@/components/ui/input';
 export function AddToVocabularyPopover({
   selectedText,
   anchorRect,
+  onExpand,
   onSubmit,
   onCancel,
 }: {
   selectedText: string;
   anchorRect: { left: number; top: number; width: number; height: number };
+  onExpand?: () => void;
   onSubmit: (replacement: string) => void;
   onCancel: () => void;
 }) {
@@ -42,8 +44,17 @@ export function AddToVocabularyPopover({
       inputRef.current?.focus();
       inputRef.current?.select();
     });
-    return () => window.cancelAnimationFrame(frame);
-  }, [expanded]);
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (target instanceof Node && wrapperRef.current?.contains(target)) return;
+      onCancel();
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.removeEventListener('pointerdown', handlePointerDown);
+    };
+  }, [expanded, onCancel]);
 
   const handleConfirm = (event?: React.FormEvent) => {
     event?.preventDefault();
@@ -101,7 +112,10 @@ export function AddToVocabularyPopover({
       ) : (
         <Button
           className="h-7 rounded-md border border-border bg-popover px-2.5 text-micro font-medium text-popover-foreground shadow-sm hover:bg-accent"
-          onClick={() => setExpanded(true)}
+          onClick={() => {
+            onExpand?.();
+            setExpanded(true);
+          }}
           size="sm"
           type="button"
           variant="ghost"

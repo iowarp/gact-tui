@@ -3,14 +3,134 @@ import {
   listenVoiceLevel,
   listenVoiceLocalProblem,
   listenVoiceLocalText,
+  voiceCaptureStart,
+  voiceCaptureStop,
   voiceLocalDiscard,
   voiceLocalFinish,
   voiceLocalStart,
+  type VoiceCaptureChunk,
   type VoiceModelId,
   type VoiceProblem,
 } from '@/tauri/voice';
 import { buildLocalHotwords } from './engine-terms';
+import type { AudioSourceHandle } from './elevenlabs';
 import { VOICE_STRENGTH_SCORE, type VoiceEngine, type VoiceEngineStartOptions } from './types';
+
+export interface DesktopCaptureStartOptions {
+  deviceId: string | null;
+  pauseMedia: boolean;
+  onChunk: (chunk: VoiceCaptureChunk) => void;
+  signal?: AbortSignal;
+  captureStart?: typeof voiceCaptureStart;
+  captureStop?: typeof voiceCaptureStop;
+  createCaptureId?: () => string;
+}
+
+/**
+ * Starts native Tauri PCM audio capture for Desktop ElevenLabs mode with immediate
+ * session-scoped abort propagation.
+ *
+ * - If `signal` aborts while `voiceCaptureStart` is awaiting OS permission, calls
+ *   `voiceCaptureStop(captureId)` immediately to release native's Starting reservation,
+ *   cleans up the abort listener, drops any late chunks, and stops any late handle
+ *   strictly by its own `captureId` so a newer capture is unaffected.
+ * - Normal Finish (`handle.stop({ flush: true })`) keeps forwarding chunks until
+ *   `voiceCaptureStop(captureId)` completes so native's tail drain reaches ElevenLabs.
+ * - Discard (`handle.stop({ flush: false })` or omitted) stops forwarding chunks
+ *   immediately before calling `voiceCaptureStop(captureId)`.
+ */
+export async function startDesktopCaptureAudio(
+  options: DesktopCaptureStartOptions,
+): Promise<{ ok: true; handle: AudioSourceHandle } | { ok: false; problem: VoiceProblem }> {
+  const {
+    deviceId,
+    pauseMedia,
+    onChunk,
+    signal,
+    captureStart = voiceCaptureStart,
+    captureStop = voiceCaptureStop,
+    createCaptureId = () => `cap-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+  } = options;
+
+  if (signal?.aborted) {
+    return { ok: false, problem: { code: 'capture_failed' } };
+  }
+
+  const captureId = createCaptureId();
+  let aborted = false;
+  let stopped = false;
+  let stopPromise: Promise<void> | null = null;
+
+  const stopSession = (flush: boolean): Promise<void> => {
+    if (!flush) {
+      stopped = true;
+    }
+    if (!stopPromise) {
+      stopPromise = captureStop(captureId)
+        .catch(() => undefined)
+        .finally(() => {
+          stopped = true;
+        });
+    }
+    return stopPromise;
+  };
+
+  const handleAbort = () => {
+    if (aborted) return;
+    aborted = true;
+    stopped = true;
+    void stopSession(false);
+  };
+
+  signal?.addEventListener('abort', handleAbort, { once: true });
+
+  let started: Awaited<ReturnType<typeof voiceCaptureStart>>;
+  try {
+    started = await captureStart({
+      sessionId: captureId,
+      deviceId,
+      pauseMedia,
+      mode: 'pcm',
+      onChunk: (chunk) => {
+        if (aborted || stopped) return;
+        onChunk(chunk);
+      },
+    });
+  } catch (error) {
+    signal?.removeEventListener('abort', handleAbort);
+    if (aborted || signal?.aborted) {
+      await stopSession(false);
+      return { ok: false, problem: { code: 'capture_failed' } };
+    }
+    const problem: VoiceProblem =
+      error && typeof error === 'object' && 'code' in error
+        ? (error as VoiceProblem)
+        : { code: 'capture_failed' };
+    return { ok: false, problem };
+  }
+
+  signal?.removeEventListener('abort', handleAbort);
+
+  if (aborted || signal?.aborted) {
+    // Late start resolved after cancellation: ensure native does not stay active
+    // even if activation happened after the initial abort stop. Scoped strictly to
+    // this old captureId so any subsequent capture is untouched.
+    if (started.ok) {
+      await captureStop(captureId).catch(() => undefined);
+    }
+    return { ok: false, problem: { code: 'capture_failed' } };
+  }
+
+  if (!started.ok) {
+    return { ok: false, problem: started.problem };
+  }
+
+  const handle: AudioSourceHandle = {
+    usingDefaultFallback: started.using_default_fallback,
+    stop: (stopOptions) => stopSession(stopOptions?.flush === true),
+  };
+  return { ok: true, handle };
+}
 
 export interface DesktopLocalEngineConfig {
   modelId: VoiceModelId;

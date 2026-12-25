@@ -118,6 +118,13 @@ export function useComposerVoice({
   const [menuReason, setMenuReason] = useState<VoiceMenuReason>('setup');
   const [localProblem, setLocalProblem] = useState<VoiceProblem | null>(null);
   const [selection, setSelection] = useState<EditorSelectionOffsets | null>(null);
+  const [pinnedVocabSelection, setPinnedVocabSelection] = useState<{
+    start: number;
+    end: number;
+    text: string;
+    trimmed: string;
+    rect: { left: number; top: number; width: number; height: number };
+  } | null>(null);
   const [addedTermNotice, setAddedTermNotice] = useState<{
     term: string;
     undo: UndoTermOperation;
@@ -533,7 +540,7 @@ export function useComposerVoice({
   );
 
   // Compute eligible selection for "Add to vocabulary".
-  const vocabSelection = useMemo(() => {
+  const liveVocabSelection = useMemo(() => {
     if (!isReady || isListeningHere || !selection || !selection.rect || selection.containsReference) {
       return null;
     }
@@ -549,6 +556,22 @@ export function useComposerVoice({
       rect: selection.rect,
     };
   }, [input, isListeningHere, isReady, selection]);
+
+  const activePinnedVocabSelection = useMemo(() => {
+    if (!pinnedVocabSelection || !isReady || isListeningHere) return null;
+    if (input.slice(pinnedVocabSelection.start, pinnedVocabSelection.end) !== pinnedVocabSelection.text) {
+      return null;
+    }
+    return pinnedVocabSelection;
+  }, [input, isListeningHere, isReady, pinnedVocabSelection]);
+
+  const vocabSelection = activePinnedVocabSelection ?? liveVocabSelection;
+
+  const handleExpandVocabularyPopover = useCallback(() => {
+    if (liveVocabSelection) {
+      setPinnedVocabSelection(liveVocabSelection);
+    }
+  }, [liveVocabSelection]);
 
   const handleAddVocabularyTerm = useCallback(
     (replacement: string) => {
@@ -581,6 +604,7 @@ export function useComposerVoice({
       };
       setInput(nextText);
       setInlineReferences(nextRefs);
+      setPinnedVocabSelection(null);
       setSelection(null);
       lastSelectionRef.current = null;
       setLocalProblem(null);
@@ -602,6 +626,7 @@ export function useComposerVoice({
 
   const handleCancelVocabularyPopover = useCallback(() => {
     const prev = vocabSelection;
+    setPinnedVocabSelection(null);
     setSelection(null);
     lastSelectionRef.current = null;
     if (prev) {
@@ -692,6 +717,7 @@ export function useComposerVoice({
     openVoiceSettings,
     handleAddVocabularyTerm,
     handleCancelVocabularyPopover,
+    handleExpandVocabularyPopover,
     handleUndoAddedTerm,
   };
 }

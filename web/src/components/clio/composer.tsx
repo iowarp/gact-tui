@@ -481,6 +481,7 @@ export function ClioComposer({
           key={`${voice.vocabSelection.start}:${voice.vocabSelection.end}:${voice.vocabSelection.trimmed}`}
           anchorRect={voice.vocabSelection.rect}
           onCancel={voice.handleCancelVocabularyPopover}
+          onExpand={voice.handleExpandVocabularyPopover}
           onSubmit={voice.handleAddVocabularyTerm}
           selectedText={voice.vocabSelection.trimmed}
         />
