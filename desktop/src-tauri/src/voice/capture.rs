@@ -218,10 +218,11 @@ pub fn compute_audio_level(samples: &[i16]) -> f32 {
     boosted as f32
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum CaptureStopMode {
     Flush,
     Discard,
+    DiscardThen(Box<dyn FnOnce() + Send + 'static>),
+    Failed(VoiceProblem),
 }
 
 /// Running capture handle. Stopping cleanly releases the microphone and either
@@ -245,9 +246,26 @@ impl CaptureHandle {
     }
 
     /// Signal the stream to stop without joining synchronously on the caller's
-    /// thread (safe if invoked from an audio or error callback).
-    pub fn detach_stop(mut self) {
-        self.stop_inner(CaptureStopMode::Discard, false);
+    /// thread (safe from audio, error, or supervisor callbacks), running
+    /// `on_stopped` on the capture worker thread once the stream is dropped.
+    /// If the capture worker has already closed its control channel, runs
+    /// `on_stopped` inline so cleanup and notifications are never lost.
+    pub fn detach_stop_then(mut self, on_stopped: impl FnOnce() + Send + 'static) {
+        let mut fallback: Option<Box<dyn FnOnce() + Send + 'static>> = Some(Box::new(on_stopped));
+        if let Some(tx) = self.stop_tx.take() {
+            let cb = fallback.take().expect("cleanup callback present");
+            if let Err(mpsc::SendError(CaptureStopMode::DiscardThen(cb))) =
+                tx.send(CaptureStopMode::DiscardThen(cb))
+            {
+                fallback = Some(cb);
+            }
+        }
+        // Detach the handle so Drop will not synchronously join the capture
+        // thread (which may be the caller itself during error teardown).
+        let _ = self.join.take();
+        if let Some(cb) = fallback {
+            cb();
+        }
     }
 
     fn stop_inner(&mut self, mode: CaptureStopMode, join_thread: bool) {
@@ -305,7 +323,6 @@ where
     let (ready_tx, ready_rx) = mpsc::channel::<Result<bool, VoiceProblem>>();
     let (stop_tx, stop_rx) = mpsc::channel::<CaptureStopMode>();
     let stop_tx_for_err = stop_tx.clone();
-    let on_problem = Arc::new(on_problem);
 
     let join = std::thread::Builder::new()
         .name("clio-voice-capture".to_string())
@@ -366,7 +383,6 @@ where
                 sample_format,
                 Arc::clone(&shared_sink),
                 stop_tx_for_err,
-                on_problem,
             );
 
             let stream = match stream_result {
@@ -387,14 +403,40 @@ where
             // Keep stream alive until stop signal arrives.
             let stop_mode = stop_rx.recv().unwrap_or(CaptureStopMode::Discard);
             // Drop stream first so no further cpal audio callbacks can execute
-            // while we flush the remaining buffered tail samples.
+            // while we flush tail samples or run post-stop cleanup.
             drop(stream);
 
-            if stop_mode == CaptureStopMode::Flush {
-                if let Ok(mut guard) = shared_sink.lock() {
-                    let (ref mut resampler, ref mut chunk_cb) = *guard;
-                    resampler.flush(chunk_cb);
+            let mut deferred_cleanups = Vec::new();
+            let mut stream_problem = None;
+            match stop_mode {
+                CaptureStopMode::Flush => {
+                    if let Ok(mut guard) = shared_sink.lock() {
+                        let (ref mut resampler, ref mut chunk_cb) = *guard;
+                        resampler.flush(chunk_cb);
+                    }
                 }
+                CaptureStopMode::Discard => {}
+                CaptureStopMode::DiscardThen(cb) => deferred_cleanups.push(cb),
+                CaptureStopMode::Failed(problem) => stream_problem = Some(problem),
+            }
+            // Drain any DiscardThen callbacks already queued before closing
+            // `stop_rx` so cleanup/notifications sent concurrently with a
+            // stream error or stop are never dropped.
+            while let Ok(extra) = stop_rx.try_recv() {
+                if let CaptureStopMode::DiscardThen(cb) = extra {
+                    deferred_cleanups.push(cb);
+                }
+            }
+            // Close the receiver before running callbacks so any nested
+            // `detach_stop_then` invoked by `on_problem` sees a closed channel
+            // and runs its cleanup inline on this worker thread.
+            drop(stop_rx);
+
+            if let Some(problem) = stream_problem {
+                on_problem(problem);
+            }
+            for cb in deferred_cleanups {
+                cb();
             }
         })
         .map_err(|err| {
@@ -423,17 +465,15 @@ where
     }
 }
 
-fn build_typed_input_stream<FChunk, FProblem>(
+fn build_typed_input_stream<FChunk>(
     device: &cpal::Device,
     config: StreamConfig,
     sample_format: SampleFormat,
     shared_sink: Arc<Mutex<(PcmResampler, FChunk)>>,
     stop_tx_for_err: mpsc::Sender<CaptureStopMode>,
-    on_problem: Arc<FProblem>,
 ) -> Result<cpal::Stream, cpal::Error>
 where
     FChunk: FnMut(Vec<i16>, f32) + Send + 'static,
-    FProblem: Fn(VoiceProblem) + Send + Sync + 'static,
 {
     let problem_sent = Arc::new(AtomicBool::new(false));
     let err_cb = move |err: cpal::Error| {
@@ -443,14 +483,10 @@ where
         if problem_sent.swap(true, Ordering::AcqRel) {
             return;
         }
-        // Signal the capture thread to tear down the stream without blocking or
-        // joining from cpal's audio/error callback thread.
-        let _ = stop_tx_for_err.send(CaptureStopMode::Discard);
-        let mapped = map_cpal_error(&err);
-        let cb = Arc::clone(&on_problem);
-        let _ = std::thread::Builder::new()
-            .name("clio-voice-err".to_string())
-            .spawn(move || cb(mapped));
+        // Hand the error to the existing capture worker thread so it drops the
+        // stream and delivers `on_problem` without spawning another thread or
+        // blocking/joining from cpal's audio/error callback thread.
+        let _ = stop_tx_for_err.send(CaptureStopMode::Failed(map_cpal_error(&err)));
     };
 
     match sample_format {
