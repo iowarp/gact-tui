@@ -155,7 +155,14 @@ export function ComposerModelButton({
                   aria-hidden="true"
                   className="size-3.5 shrink-0 motion-safe:animate-spin"
                 />
-                <span className="truncate">{t`Loading models…`}</span>
+                {text ? (
+                  <span className="flex h-4 min-w-0 flex-1 flex-wrap items-center overflow-hidden leading-4">
+                    <span aria-hidden="true" className="h-full w-0" />
+                    <span className="shrink-0 whitespace-nowrap">{t`Loading models…`}</span>
+                  </span>
+                ) : (
+                  <span className="truncate">{t`Loading models…`}</span>
+                )}
               </>
             ) : (
               <span className="truncate">{placeholder}</span>
