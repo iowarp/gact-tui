@@ -19,6 +19,7 @@ import { VOICE_STRENGTH_SCORE, type VoiceEngine, type VoiceEngineStartOptions } 
 export interface DesktopCaptureStartOptions {
   deviceId: string | null;
   pauseMedia: boolean;
+  mode?: 'pcm' | 'level_only';
   onChunk: (chunk: VoiceCaptureChunk) => void;
   signal?: AbortSignal;
   captureStart?: typeof voiceCaptureStart;
@@ -45,6 +46,7 @@ export async function startDesktopCaptureAudio(
   const {
     deviceId,
     pauseMedia,
+    mode = 'pcm',
     onChunk,
     signal,
     captureStart = voiceCaptureStart,
@@ -90,7 +92,7 @@ export async function startDesktopCaptureAudio(
       sessionId: captureId,
       deviceId,
       pauseMedia,
-      mode: 'pcm',
+      mode,
       onChunk: (chunk) => {
         if (aborted || stopped) return;
         onChunk(chunk);

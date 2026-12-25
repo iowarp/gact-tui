@@ -216,11 +216,67 @@ function stopStreamTracks(stream: MediaStream | null): void {
   }
 }
 
+function getStreamAudioTracks(stream: MediaStream | null): MediaStreamTrack[] {
+  if (!stream) return [];
+  if (typeof stream.getAudioTracks === 'function') {
+    return stream.getAudioTracks();
+  }
+  return typeof stream.getTracks === 'function' ? stream.getTracks() : [];
+}
+
+/**
+ * Races an async operation (such as `getUserMedia` awaiting a permission dialog)
+ * against an optional `AbortSignal` with no artificial deadline. If the promise
+ * resolves after abort, `onLateResolve` disposes the late resource immediately.
+ */
+function awaitWithAbort<T>(
+  promise: Promise<T>,
+  signal: AbortSignal | undefined,
+  onLateResolve?: (value: T) => void,
+): Promise<T> {
+  if (!signal) return promise;
+  if (signal.aborted) {
+    promise.then(
+      (value) => onLateResolve?.(value),
+      () => undefined,
+    );
+    return Promise.reject(new Error('capture_aborted'));
+  }
+  return new Promise<T>((resolve, reject) => {
+    let settled = false;
+    const onAbort = () => {
+      if (settled) return;
+      settled = true;
+      reject(new Error('capture_aborted'));
+    };
+    signal.addEventListener('abort', onAbort, { once: true });
+    promise.then(
+      (value) => {
+        signal.removeEventListener('abort', onAbort);
+        if (settled) {
+          onLateResolve?.(value);
+          return;
+        }
+        settled = true;
+        resolve(value);
+      },
+      (error) => {
+        signal.removeEventListener('abort', onAbort);
+        if (settled) return;
+        settled = true;
+        reject(error);
+      },
+    );
+  });
+}
+
 /**
  * Starts browser microphone capture via getUserMedia + AudioWorklet.
  * Never stores, logs, or uploads audio anywhere outside the provided callback.
  * Every startup failure, stall, or abort cleans up all acquired tracks, graph
- * nodes, AudioContext, and blob URLs.
+ * nodes, AudioContext, and blob URLs. Unexpected track termination or worklet
+ * processor errors during active capture tear down resources and report once
+ * via `onChunk({ kind: 'problem', problem: { code: 'capture_failed' } })`.
  */
 export async function startBrowserAudioCapture(options: {
   deviceId: string | null;
@@ -256,26 +312,50 @@ export async function startBrowserAudioCapture(options: {
   try {
     if (options.deviceId && options.deviceId !== 'default') {
       try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          audio: { ...baseAudio, deviceId: { exact: options.deviceId } },
-        });
+        stream = await awaitWithAbort(
+          navigator.mediaDevices.getUserMedia({
+            audio: { ...baseAudio, deviceId: { exact: options.deviceId } },
+          }),
+          options.signal,
+          stopStreamTracks,
+        );
       } catch (exactError) {
+        if (options.signal?.aborted) {
+          return { ok: false, problem: { code: 'capture_failed' } };
+        }
         const name = exactError instanceof DOMException ? exactError.name : '';
         if (name === 'OverconstrainedError' || name === 'NotFoundError') {
-          stream = await navigator.mediaDevices.getUserMedia({ audio: baseAudio });
+          stream = await awaitWithAbort(
+            navigator.mediaDevices.getUserMedia({ audio: baseAudio }),
+            options.signal,
+            stopStreamTracks,
+          );
           usingDefaultFallback = true;
         } else {
           throw exactError;
         }
       }
     } else {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: baseAudio });
+      stream = await awaitWithAbort(
+        navigator.mediaDevices.getUserMedia({ audio: baseAudio }),
+        options.signal,
+        stopStreamTracks,
+      );
     }
   } catch (error) {
+    if (options.signal?.aborted) {
+      return { ok: false, problem: { code: 'capture_failed' } };
+    }
     return { ok: false, problem: mapBrowserCaptureError(error) };
   }
 
   if (options.signal?.aborted) {
+    stopStreamTracks(stream);
+    return { ok: false, problem: { code: 'capture_failed' } };
+  }
+
+  const audioTracks = getStreamAudioTracks(stream);
+  if (audioTracks.length === 0 || audioTracks.some((track) => track.readyState === 'ended')) {
     stopStreamTracks(stream);
     return { ok: false, problem: { code: 'capture_failed' } };
   }
@@ -292,9 +372,41 @@ export async function startBrowserAudioCapture(options: {
   let source: MediaStreamAudioSourceNode | null = null;
   let workletNode: AudioWorkletNode | null = null;
   let blobUrl: string | null = null;
-  let phase: 'running' | 'flushing' | 'stopped' = 'running';
+  let phase: 'starting' | 'running' | 'flushing' | 'stopped' = 'starting';
+  let lossReported = false;
+  let lostDuringSetup = false;
   let flushResolve: (() => void) | null = null;
   let flushTimer: ReturnType<typeof setTimeout> | null = null;
+  let cleanupPromise: Promise<void> | null = null;
+
+  const trackCleanups: Array<() => void> = [];
+  let workletCleanup: (() => void) | null = null;
+
+  const detachTrackListeners = () => {
+    for (const remove of trackCleanups.splice(0, trackCleanups.length)) {
+      try {
+        remove();
+      } catch {
+        // Ignore listener removal errors.
+      }
+    }
+  };
+
+  const detachWorkletListener = () => {
+    const remove = workletCleanup;
+    workletCleanup = null;
+    if (!remove) return;
+    try {
+      remove();
+    } catch {
+      // Ignore listener removal errors.
+    }
+  };
+
+  const detachLossListeners = () => {
+    detachTrackListeners();
+    detachWorkletListener();
+  };
 
   const finishFlushWait = () => {
     if (flushTimer) {
@@ -308,6 +420,7 @@ export async function startBrowserAudioCapture(options: {
 
   const cleanupResources = async () => {
     phase = 'stopped';
+    detachLossListeners();
     finishFlushWait();
     if (workletNode) {
       try {
@@ -349,15 +462,69 @@ export async function startBrowserAudioCapture(options: {
     }
   };
 
+  const setupAbortController = new AbortController();
+  const forwardExternalAbort = () => {
+    setupAbortController.abort();
+  };
+  options.signal?.addEventListener('abort', forwardExternalAbort, { once: true });
+
+  const handleUnexpectedLoss = () => {
+    if (lossReported || phase !== 'running') return;
+    lossReported = true;
+    phase = 'stopped';
+    detachLossListeners();
+    if (!cleanupPromise) {
+      cleanupPromise = cleanupResources();
+    }
+    options.onChunk({ kind: 'problem', problem: { code: 'capture_failed' } });
+  };
+
+  const onTrackEnded = () => {
+    if (phase === 'starting') {
+      lostDuringSetup = true;
+      setupAbortController.abort();
+      return;
+    }
+    handleUnexpectedLoss();
+  };
+
+  const onProcessorError = () => {
+    if (phase === 'starting') {
+      lostDuringSetup = true;
+      setupAbortController.abort();
+      return;
+    }
+    if (phase === 'flushing') {
+      finishFlushWait();
+      return;
+    }
+    handleUnexpectedLoss();
+  };
+
+  for (const track of audioTracks) {
+    if (typeof track.addEventListener === 'function') {
+      track.addEventListener('ended', onTrackEnded);
+      trackCleanups.push(() => track.removeEventListener('ended', onTrackEnded));
+    } else if ('onended' in track) {
+      const previousOnEnded = track.onended;
+      track.onended = onTrackEnded;
+      trackCleanups.push(() => {
+        if (track.onended === onTrackEnded) {
+          track.onended = previousOnEnded ?? null;
+        }
+      });
+    }
+  }
+
   try {
     ctx = new AudioCtx();
     if (ctx.state === 'suspended') {
-      await raceWithAbortAndTimeout(ctx.resume(), setupTimeoutMs, options.signal);
+      await raceWithAbortAndTimeout(ctx.resume(), setupTimeoutMs, setupAbortController.signal);
       if (ctx.state === 'suspended') {
         throw new Error('audio_context_suspended');
       }
     }
-    if (options.signal?.aborted) {
+    if (lostDuringSetup || options.signal?.aborted) {
       throw new Error('capture_aborted');
     }
     source = ctx.createMediaStreamSource(stream);
@@ -369,9 +536,9 @@ export async function startBrowserAudioCapture(options: {
     await raceWithAbortAndTimeout(
       ctx.audioWorklet.addModule(blobUrl),
       setupTimeoutMs,
-      options.signal,
+      setupAbortController.signal,
     );
-    if (options.signal?.aborted) {
+    if (lostDuringSetup || options.signal?.aborted) {
       throw new Error('capture_aborted');
     }
 
@@ -382,6 +549,20 @@ export async function startBrowserAudioCapture(options: {
         chunkSize: CHUNK_SAMPLES,
       },
     });
+    const node = workletNode;
+    if (typeof node.addEventListener === 'function') {
+      node.addEventListener('processorerror', onProcessorError);
+      workletCleanup = () => node.removeEventListener('processorerror', onProcessorError);
+    } else if ('onprocessorerror' in node) {
+      const previousOnError = node.onprocessorerror;
+      node.onprocessorerror = onProcessorError;
+      workletCleanup = () => {
+        if (node.onprocessorerror === onProcessorError) {
+          node.onprocessorerror = previousOnError ?? null;
+        }
+      };
+    }
+
     workletNode.port.onmessage = (event: MessageEvent) => {
       if (phase === 'stopped') return;
       const msg = event.data as
@@ -406,20 +587,34 @@ export async function startBrowserAudioCapture(options: {
     };
     source.connect(workletNode);
     workletNode.connect(ctx.destination);
+
+    if (
+      lostDuringSetup ||
+      options.signal?.aborted ||
+      audioTracks.some((track) => track.readyState === 'ended')
+    ) {
+      throw new Error('capture_lost_during_setup');
+    }
+    phase = 'running';
   } catch {
+    options.signal?.removeEventListener('abort', forwardExternalAbort);
     await cleanupResources();
     return { ok: false, problem: { code: 'capture_failed' } };
   }
 
-  let cleanupPromise: Promise<void> | null = null;
+  options.signal?.removeEventListener('abort', forwardExternalAbort);
 
   const stop = async (stopOptions?: { flush?: boolean }) => {
     const shouldFlush = stopOptions?.flush === true;
     if (!shouldFlush) {
-      // Discard/abort must immediately stop delivering any queued or buffered audio.
+      // Discard/abort/Stop must immediately detach loss listeners and stop delivering
+      // any queued or buffered audio without reporting normal stop as a capture error.
+      detachLossListeners();
       if (phase === 'flushing') {
         phase = 'stopped';
         finishFlushWait();
+      } else {
+        phase = 'stopped';
       }
       if (!cleanupPromise) {
         cleanupPromise = cleanupResources();
@@ -434,6 +629,9 @@ export async function startBrowserAudioCapture(options: {
     }
 
     if (phase === 'running') {
+      // Detach track ended listeners before disconnecting the source for Finish drain
+      // so intentional Finish teardown is never misreported as capture loss.
+      detachTrackListeners();
       phase = 'flushing';
       // Disconnect source first so no further live mic samples enter the worklet while
       // any queued full chunks and the trailing partial chunk flush out in FIFO order.

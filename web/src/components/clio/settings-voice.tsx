@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { plural, t } from '@lingui/core/macro';
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, ExternalLinkIcon, Loader2Icon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -27,6 +27,7 @@ import {
 import { cn } from '@/lib/utils';
 import { formatLocale } from '@/lib/locale-format';
 import { MULTILINGUAL_VOICE_LANGUAGES, resolveVoiceLanguage } from '@/lib/voice/languages';
+import { MicTestController } from '@/lib/voice/mic-test-controller';
 import {
   ELEVENLABS_ACCOUNT_URL,
   ELEVENLABS_API_KEYS_URL,
@@ -44,7 +45,6 @@ import type {
   VoiceElevenLabsRemoveResult,
   VoiceElevenLabsSaveResult,
   VoiceModelId,
-  VoiceProblem,
 } from '@/tauri/voice';
 import { IconButton } from './primitives/icon-button';
 import { SegmentedControl } from './primitives/segmented-control';
@@ -120,10 +120,12 @@ export function VoiceSettings() {
   const [advancedOpen, setAdvancedOpen] = useState(false);
 
   // Microphone test state
-  const [testingMic, setTestingMic] = useState(false);
-  const [testLevels, setTestLevels] = useState<number[]>(() => new Array<number>(9).fill(0.12));
-  const [testProblem, setTestProblem] = useState<VoiceProblem | null>(null);
-  const stopTestRef = useRef<(() => Promise<void>) | null>(null);
+  const [micTestController] = useState(() => new MicTestController());
+  const {
+    testing: testingMic,
+    levels: testLevels,
+    problem: testProblem,
+  } = useSyncExternalStore(micTestController.subscribe, micTestController.getSnapshot);
 
   // Shortcut recording state
   const [recordingShortcut, setRecordingShortcut] = useState(false);
@@ -135,21 +137,26 @@ export function VoiceSettings() {
   const [newTerm, setNewTerm] = useState('');
   const [newSounds, setNewSounds] = useState('');
 
-  const stopMicTest = useCallback(async () => {
-    const stop = stopTestRef.current;
-    stopTestRef.current = null;
-    setTestingMic(false);
-    setTestLevels(new Array<number>(9).fill(0.12));
-    if (stop) {
-      await stop().catch(() => {});
-    }
-  }, []);
+  useEffect(() => {
+    micTestController.activate();
+    return () => {
+      micTestController.dispose();
+    };
+  }, [micTestController]);
 
   useEffect(() => {
-    return () => {
-      void stopMicTest();
-    };
-  }, [stopMicTest]);
+    if (tab !== 'setup') {
+      void micTestController.stop({ clearProblem: true });
+    }
+  }, [micTestController, tab]);
+
+  const micTestDeviceIdRef = useRef(settings.deviceId);
+  useEffect(() => {
+    if (micTestDeviceIdRef.current !== settings.deviceId) {
+      micTestDeviceIdRef.current = settings.deviceId;
+      void micTestController.stop({ clearProblem: true });
+    }
+  }, [micTestController, settings.deviceId]);
 
   // Shortcut capture listener
   useEffect(() => {
@@ -183,27 +190,9 @@ export function VoiceSettings() {
   }, [recordingShortcut]);
 
   const handleToggleMicTest = async () => {
-    if (testingMic) {
-      await stopMicTest();
-      return;
-    }
-    setTestProblem(null);
-    setTestingMic(true);
-    const started = await startMicTest(
-      (level) => {
-        setTestLevels((prev) => [...prev.slice(1), Math.max(0.08, Math.min(1, level))]);
-      },
-      (problem) => {
-        setTestProblem(problem);
-        void stopMicTest();
-      },
+    await micTestController.toggle(({ onLevel, onProblem, signal }) =>
+      startMicTest(onLevel, onProblem, { signal }),
     );
-    if (!started.ok) {
-      setTestingMic(false);
-      setTestProblem(started.problem);
-      return;
-    }
-    stopTestRef.current = started.stop;
   };
 
   const handleAddTerm = (event: React.FormEvent) => {

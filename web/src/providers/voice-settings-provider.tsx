@@ -13,8 +13,6 @@ import {
 import {
   isDesktopVoiceAvailable,
   listenVoiceModelProgress,
-  voiceCaptureStart,
-  voiceCaptureStop,
   voiceElevenLabsRemoveKey,
   voiceElevenLabsSaveKey,
   voiceElevenLabsStatus,
@@ -192,6 +190,7 @@ export interface VoiceSettingsContextValue {
   startMicTest: (
     onLevel: (level: number) => void,
     onProblem?: (problem: VoiceProblem) => void,
+    options?: { signal?: AbortSignal },
   ) => Promise<MicTestResult | { ok: false; problem: VoiceProblem }>;
 }
 
@@ -684,6 +683,7 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
     async (
       onLevel: (level: number) => void,
       onProblem?: (problem: VoiceProblem) => void,
+      options?: { signal?: AbortSignal },
     ): Promise<MicTestResult | { ok: false; problem: VoiceProblem }> => {
       const current = settingsRef.current;
       const handleChunk = (chunk: VoiceCaptureChunk) => {
@@ -695,33 +695,38 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
       };
 
       if (desktop) {
-        const testId = `test-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-        const started = await voiceCaptureStart({
-          sessionId: testId,
+        const started = await startDesktopCaptureAudio({
           deviceId: current.deviceId,
           pauseMedia: false,
           mode: 'level_only',
           onChunk: handleChunk,
+          signal: options?.signal,
+          createCaptureId: () => `test-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         });
         if (!started.ok) return { ok: false, problem: started.problem };
         return {
           ok: true,
-          usingDefaultFallback: started.using_default_fallback,
-          stop: () => voiceCaptureStop(testId),
+          usingDefaultFallback: started.handle.usingDefaultFallback,
+          stop: () => started.handle.stop({ flush: false }),
         };
       }
 
-      const started = await startBrowserAudioCapture({
-        deviceId: current.deviceId,
-        mode: 'level_only',
-        onChunk: handleChunk,
-      });
-      if (!started.ok) return { ok: false, problem: started.problem };
-      return {
-        ok: true,
-        usingDefaultFallback: started.handle.usingDefaultFallback,
-        stop: started.handle.stop,
-      };
+      try {
+        const started = await startBrowserAudioCapture({
+          deviceId: current.deviceId,
+          mode: 'level_only',
+          onChunk: handleChunk,
+          signal: options?.signal,
+        });
+        if (!started.ok) return { ok: false, problem: started.problem };
+        return {
+          ok: true,
+          usingDefaultFallback: started.handle.usingDefaultFallback,
+          stop: () => started.handle.stop({ flush: false }),
+        };
+      } catch {
+        return { ok: false, problem: { code: 'capture_failed' } };
+      }
     },
     [desktop],
   );
