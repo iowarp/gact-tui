@@ -251,6 +251,193 @@ where
     )
 }
 
+enum OpenPartError {
+    Stale,
+    Cancelled,
+    Io(io::Error),
+}
+
+enum PromoteDecision {
+    Promoted,
+    Cancelled,
+    Stale,
+    Failed(String),
+}
+
+trait DownloadRunGuard {
+    fn is_owner(&self) -> bool;
+    fn delete_part_if_owner(&self, part_path: &Path);
+    fn open_part_if_owner(
+        &self,
+        part_path: &Path,
+        append_mode: bool,
+        cancel: &AtomicBool,
+    ) -> Result<File, OpenPartError>;
+    fn promote_if_owner(
+        &self,
+        staging_dir: &Path,
+        final_dir: &Path,
+        part_path: &Path,
+        ready: &VoiceModelState,
+        cancel: &AtomicBool,
+    ) -> PromoteDecision;
+}
+
+fn open_part_file(part_path: &Path, append_mode: bool) -> io::Result<File> {
+    if append_mode {
+        OpenOptions::new().create(true).append(true).open(part_path)
+    } else {
+        OpenOptions::new()
+            .create(true)
+            .write(true)
+            .truncate(true)
+            .open(part_path)
+    }
+}
+
+struct StandaloneRunGuard;
+
+impl DownloadRunGuard for StandaloneRunGuard {
+    fn is_owner(&self) -> bool {
+        true
+    }
+
+    fn delete_part_if_owner(&self, part_path: &Path) {
+        let _ = fs::remove_file(part_path);
+    }
+
+    fn open_part_if_owner(
+        &self,
+        part_path: &Path,
+        append_mode: bool,
+        cancel: &AtomicBool,
+    ) -> Result<File, OpenPartError> {
+        if cancel.load(Ordering::Acquire) {
+            return Err(OpenPartError::Cancelled);
+        }
+        open_part_file(part_path, append_mode).map_err(|err| {
+            if cancel.load(Ordering::Acquire) {
+                OpenPartError::Cancelled
+            } else {
+                OpenPartError::Io(err)
+            }
+        })
+    }
+
+    fn promote_if_owner(
+        &self,
+        staging_dir: &Path,
+        final_dir: &Path,
+        part_path: &Path,
+        _ready: &VoiceModelState,
+        cancel: &AtomicBool,
+    ) -> PromoteDecision {
+        if cancel.load(Ordering::Acquire) {
+            return PromoteDecision::Cancelled;
+        }
+        if final_dir.exists() {
+            let _ = fs::remove_dir_all(final_dir);
+        }
+        if let Err(err) = fs::rename(staging_dir, final_dir) {
+            return PromoteDecision::Failed(format!(
+                "Could not move unpacked model into place: {err}"
+            ));
+        }
+        let _ = fs::remove_file(part_path);
+        PromoteDecision::Promoted
+    }
+}
+
+struct ManagedRunGuard {
+    manager: Arc<ModelManager>,
+    id: VoiceModelId,
+    run_id: u64,
+}
+
+impl DownloadRunGuard for ManagedRunGuard {
+    fn is_owner(&self) -> bool {
+        self.manager
+            .active
+            .lock()
+            .ok()
+            .and_then(|map| map.get(&self.id).map(|active| active.run_id == self.run_id))
+            .unwrap_or(false)
+    }
+
+    fn delete_part_if_owner(&self, part_path: &Path) {
+        if let Ok(map) = self.manager.active.lock() {
+            if map
+                .get(&self.id)
+                .map(|active| active.run_id == self.run_id)
+                .unwrap_or(false)
+            {
+                let _ = fs::remove_file(part_path);
+            }
+        }
+    }
+
+    fn open_part_if_owner(
+        &self,
+        part_path: &Path,
+        append_mode: bool,
+        cancel: &AtomicBool,
+    ) -> Result<File, OpenPartError> {
+        let Ok(map) = self.manager.active.lock() else {
+            return Err(OpenPartError::Stale);
+        };
+        if !map
+            .get(&self.id)
+            .map(|active| active.run_id == self.run_id)
+            .unwrap_or(false)
+        {
+            return Err(OpenPartError::Stale);
+        }
+        if cancel.load(Ordering::Acquire) {
+            return Err(OpenPartError::Cancelled);
+        }
+        open_part_file(part_path, append_mode).map_err(|err| {
+            if cancel.load(Ordering::Acquire) {
+                OpenPartError::Cancelled
+            } else {
+                OpenPartError::Io(err)
+            }
+        })
+    }
+
+    fn promote_if_owner(
+        &self,
+        staging_dir: &Path,
+        final_dir: &Path,
+        part_path: &Path,
+        ready: &VoiceModelState,
+        cancel: &AtomicBool,
+    ) -> PromoteDecision {
+        let Ok(mut map) = self.manager.active.lock() else {
+            return PromoteDecision::Stale;
+        };
+        let Some(active) = map.get_mut(&self.id) else {
+            return PromoteDecision::Stale;
+        };
+        if active.run_id != self.run_id {
+            return PromoteDecision::Stale;
+        }
+        if cancel.load(Ordering::Acquire) {
+            return PromoteDecision::Cancelled;
+        }
+        if final_dir.exists() {
+            let _ = fs::remove_dir_all(final_dir);
+        }
+        if let Err(err) = fs::rename(staging_dir, final_dir) {
+            return PromoteDecision::Failed(format!(
+                "Could not move unpacked model into place: {err}"
+            ));
+        }
+        let _ = fs::remove_file(part_path);
+        active.state = ready.clone();
+        PromoteDecision::Promoted
+    }
+}
+
 /// Like [`download_and_install_entry`], with explicit control over whether a
 /// cancellation deletes `<id>.part` (user-initiated cancel) or preserves it
 /// (app shutdown / pause for next-startup auto-resume).
@@ -260,12 +447,113 @@ pub fn download_and_install_entry_with_cancel_policy<F>(
     cancel: &AtomicBool,
     delete_part_on_cancel: &AtomicBool,
     available_space_override: Option<u64>,
-    mut on_progress: F,
+    on_progress: F,
 ) -> DownloadOutcome
 where
     F: FnMut(VoiceModelState),
 {
+    download_and_install_entry_guarded(
+        models_dir,
+        entry,
+        cancel,
+        delete_part_on_cancel,
+        available_space_override,
+        &StandaloneRunGuard,
+        on_progress,
+    )
+}
+
+fn stale_outcome(entry: &ModelCatalogEntry) -> DownloadOutcome {
+    DownloadOutcome {
+        final_state: VoiceModelState {
+            id: entry.id,
+            phase: VoiceModelPhase::NotInstalled,
+            bytes_downloaded: 0,
+            total_bytes: entry.download_bytes,
+            bytes_per_second: None,
+            error_code: None,
+            required_bytes: None,
+            error_message: None,
+        },
+        cancelled: true,
+    }
+}
+
+fn cancelled_outcome<F, G>(
+    part_path: &Path,
+    entry: &ModelCatalogEntry,
+    bytes_downloaded: u64,
+    delete_part_on_cancel: &AtomicBool,
+    guard: &G,
+    on_progress: &mut F,
+) -> DownloadOutcome
+where
+    F: FnMut(VoiceModelState),
+    G: DownloadRunGuard,
+{
+    if !guard.is_owner() {
+        return stale_outcome(entry);
+    }
+    let state = finalize_cancelled_state(
+        part_path,
+        entry,
+        bytes_downloaded,
+        delete_part_on_cancel,
+        guard,
+    );
+    on_progress(state.clone());
+    DownloadOutcome {
+        final_state: state,
+        cancelled: true,
+    }
+}
+
+fn download_and_install_entry_guarded<F, G>(
+    models_dir: &Path,
+    entry: &ModelCatalogEntry,
+    cancel: &AtomicBool,
+    delete_part_on_cancel: &AtomicBool,
+    available_space_override: Option<u64>,
+    guard: &G,
+    mut on_progress: F,
+) -> DownloadOutcome
+where
+    F: FnMut(VoiceModelState),
+    G: DownloadRunGuard,
+{
+    let part_path = model_part_path(models_dir, entry.id);
+
+    if !guard.is_owner() {
+        return stale_outcome(entry);
+    }
+    if cancel.load(Ordering::Acquire) {
+        let existing = fs::metadata(&part_path)
+            .map(|m| m.len().min(entry.download_bytes))
+            .unwrap_or(0);
+        return cancelled_outcome(
+            &part_path,
+            entry,
+            existing,
+            delete_part_on_cancel,
+            guard,
+            &mut on_progress,
+        );
+    }
+
     if let Err(err) = fs::create_dir_all(models_dir) {
+        if !guard.is_owner() {
+            return stale_outcome(entry);
+        }
+        if cancel.load(Ordering::Acquire) {
+            return cancelled_outcome(
+                &part_path,
+                entry,
+                0,
+                delete_part_on_cancel,
+                guard,
+                &mut on_progress,
+            );
+        }
         let state = failed_state(
             entry,
             0,
@@ -280,10 +568,9 @@ where
         };
     }
 
-    let part_path = model_part_path(models_dir, entry.id);
     let mut existing_bytes = fs::metadata(&part_path).map(|m| m.len()).unwrap_or(0);
     if existing_bytes > entry.download_bytes && entry.download_bytes > 0 {
-        let _ = fs::remove_file(&part_path);
+        guard.delete_part_if_owner(&part_path);
         existing_bytes = 0;
     }
 
@@ -295,6 +582,19 @@ where
     let free_space = available_space_override.or_else(|| available_disk_space(models_dir));
     if let Some(available) = free_space {
         if available < required_bytes {
+            if !guard.is_owner() {
+                return stale_outcome(entry);
+            }
+            if cancel.load(Ordering::Acquire) {
+                return cancelled_outcome(
+                    &part_path,
+                    entry,
+                    existing_bytes,
+                    delete_part_on_cancel,
+                    guard,
+                    &mut on_progress,
+                );
+            }
             let state = failed_state(
                 entry,
                 existing_bytes,
@@ -315,21 +615,44 @@ where
 
     // 1. Download (or resume) into `<id>.part` unless already full length.
     if entry.download_bytes == 0 || existing_bytes < entry.download_bytes {
-        match download_part_with_resume(&part_path, entry, existing_bytes, cancel, &mut on_progress)
-        {
+        match download_part_with_resume(
+            &part_path,
+            entry,
+            existing_bytes,
+            cancel,
+            guard,
+            &mut on_progress,
+        ) {
             Ok(downloaded) => {
                 existing_bytes = downloaded;
             }
+            Err(DownloadErr::Stale) => {
+                return stale_outcome(entry);
+            }
             Err(DownloadErr::Cancelled(bytes)) => {
-                let state =
-                    finalize_cancelled_state(&part_path, entry, bytes, delete_part_on_cancel);
-                on_progress(state.clone());
-                return DownloadOutcome {
-                    final_state: state,
-                    cancelled: true,
-                };
+                return cancelled_outcome(
+                    &part_path,
+                    entry,
+                    bytes,
+                    delete_part_on_cancel,
+                    guard,
+                    &mut on_progress,
+                );
             }
             Err(DownloadErr::Network { bytes, detail }) => {
+                if !guard.is_owner() {
+                    return stale_outcome(entry);
+                }
+                if cancel.load(Ordering::Acquire) {
+                    return cancelled_outcome(
+                        &part_path,
+                        entry,
+                        bytes,
+                        delete_part_on_cancel,
+                        guard,
+                        &mut on_progress,
+                    );
+                }
                 let state = failed_state(
                     entry,
                     bytes,
@@ -344,6 +667,19 @@ where
                 };
             }
             Err(DownloadErr::Io { bytes, detail }) => {
+                if !guard.is_owner() {
+                    return stale_outcome(entry);
+                }
+                if cancel.load(Ordering::Acquire) {
+                    return cancelled_outcome(
+                        &part_path,
+                        entry,
+                        bytes,
+                        delete_part_on_cancel,
+                        guard,
+                        &mut on_progress,
+                    );
+                }
                 let state = failed_state(entry, bytes, VoiceModelErrorCode::Unknown, None, detail);
                 on_progress(state.clone());
                 return DownloadOutcome {
@@ -354,14 +690,18 @@ where
         }
     }
 
-    if cancel.load(Ordering::Relaxed) {
-        let state =
-            finalize_cancelled_state(&part_path, entry, existing_bytes, delete_part_on_cancel);
-        on_progress(state.clone());
-        return DownloadOutcome {
-            final_state: state,
-            cancelled: true,
-        };
+    if !guard.is_owner() {
+        return stale_outcome(entry);
+    }
+    if cancel.load(Ordering::Acquire) {
+        return cancelled_outcome(
+            &part_path,
+            entry,
+            existing_bytes,
+            delete_part_on_cancel,
+            guard,
+            &mut on_progress,
+        );
     }
 
     // 2. Verify SHA-256 digest; delete `.part` on mismatch.
@@ -378,8 +718,21 @@ where
 
     match compute_file_sha256(&part_path, cancel) {
         Ok(Some(actual_hex)) => {
+            if !guard.is_owner() {
+                return stale_outcome(entry);
+            }
+            if cancel.load(Ordering::Acquire) {
+                return cancelled_outcome(
+                    &part_path,
+                    entry,
+                    existing_bytes,
+                    delete_part_on_cancel,
+                    guard,
+                    &mut on_progress,
+                );
+            }
             if !actual_hex.eq_ignore_ascii_case(&entry.sha256) {
-                let _ = fs::remove_file(&part_path);
+                guard.delete_part_if_owner(&part_path);
                 let state = failed_state(
                     entry,
                     0,
@@ -396,15 +749,29 @@ where
             }
         }
         Ok(None) => {
-            let state =
-                finalize_cancelled_state(&part_path, entry, existing_bytes, delete_part_on_cancel);
-            on_progress(state.clone());
-            return DownloadOutcome {
-                final_state: state,
-                cancelled: true,
-            };
+            return cancelled_outcome(
+                &part_path,
+                entry,
+                existing_bytes,
+                delete_part_on_cancel,
+                guard,
+                &mut on_progress,
+            );
         }
         Err(err) => {
+            if !guard.is_owner() {
+                return stale_outcome(entry);
+            }
+            if cancel.load(Ordering::Acquire) {
+                return cancelled_outcome(
+                    &part_path,
+                    entry,
+                    existing_bytes,
+                    delete_part_on_cancel,
+                    guard,
+                    &mut on_progress,
+                );
+            }
             let state = failed_state(
                 entry,
                 existing_bytes,
@@ -418,6 +785,20 @@ where
                 cancelled: false,
             };
         }
+    }
+
+    if !guard.is_owner() {
+        return stale_outcome(entry);
+    }
+    if cancel.load(Ordering::Acquire) {
+        return cancelled_outcome(
+            &part_path,
+            entry,
+            existing_bytes,
+            delete_part_on_cancel,
+            guard,
+            &mut on_progress,
+        );
     }
 
     // 3. Unpack into a temporary staging directory, keeping only the 4 required files.
@@ -441,26 +822,22 @@ where
     let unpack_result = unpack_model_archive(&part_path, &staging_dir, cancel);
     match unpack_result {
         Ok(true) => {
-            let final_dir = model_dir(models_dir, entry.id);
-            if final_dir.exists() {
-                let _ = fs::remove_dir_all(&final_dir);
-            }
-            if let Err(err) = fs::rename(&staging_dir, &final_dir) {
+            if !guard.is_owner() {
                 let _ = fs::remove_dir_all(&staging_dir);
-                let state = failed_state(
+                return stale_outcome(entry);
+            }
+            if cancel.load(Ordering::Acquire) {
+                let _ = fs::remove_dir_all(&staging_dir);
+                return cancelled_outcome(
+                    &part_path,
                     entry,
                     existing_bytes,
-                    VoiceModelErrorCode::UnpackFailed,
-                    None,
-                    format!("Could not move unpacked model into place: {err}"),
+                    delete_part_on_cancel,
+                    guard,
+                    &mut on_progress,
                 );
-                on_progress(state.clone());
-                return DownloadOutcome {
-                    final_state: state,
-                    cancelled: false,
-                };
             }
-            let _ = fs::remove_file(&part_path);
+            let final_dir = model_dir(models_dir, entry.id);
             let ready = VoiceModelState {
                 id: entry.id,
                 phase: VoiceModelPhase::Ready,
@@ -471,24 +848,85 @@ where
                 required_bytes: None,
                 error_message: None,
             };
-            on_progress(ready.clone());
-            DownloadOutcome {
-                final_state: ready,
-                cancelled: false,
+            match guard.promote_if_owner(&staging_dir, &final_dir, &part_path, &ready, cancel) {
+                PromoteDecision::Promoted => {
+                    on_progress(ready.clone());
+                    DownloadOutcome {
+                        final_state: ready,
+                        cancelled: false,
+                    }
+                }
+                PromoteDecision::Stale => {
+                    let _ = fs::remove_dir_all(&staging_dir);
+                    stale_outcome(entry)
+                }
+                PromoteDecision::Cancelled => {
+                    let _ = fs::remove_dir_all(&staging_dir);
+                    cancelled_outcome(
+                        &part_path,
+                        entry,
+                        existing_bytes,
+                        delete_part_on_cancel,
+                        guard,
+                        &mut on_progress,
+                    )
+                }
+                PromoteDecision::Failed(detail) => {
+                    let _ = fs::remove_dir_all(&staging_dir);
+                    if !guard.is_owner() {
+                        return stale_outcome(entry);
+                    }
+                    if cancel.load(Ordering::Acquire) {
+                        return cancelled_outcome(
+                            &part_path,
+                            entry,
+                            existing_bytes,
+                            delete_part_on_cancel,
+                            guard,
+                            &mut on_progress,
+                        );
+                    }
+                    let state = failed_state(
+                        entry,
+                        existing_bytes,
+                        VoiceModelErrorCode::UnpackFailed,
+                        None,
+                        detail,
+                    );
+                    on_progress(state.clone());
+                    DownloadOutcome {
+                        final_state: state,
+                        cancelled: false,
+                    }
+                }
             }
         }
         Ok(false) => {
             let _ = fs::remove_dir_all(&staging_dir);
-            let state =
-                finalize_cancelled_state(&part_path, entry, existing_bytes, delete_part_on_cancel);
-            on_progress(state.clone());
-            DownloadOutcome {
-                final_state: state,
-                cancelled: true,
-            }
+            cancelled_outcome(
+                &part_path,
+                entry,
+                existing_bytes,
+                delete_part_on_cancel,
+                guard,
+                &mut on_progress,
+            )
         }
         Err(detail) => {
             let _ = fs::remove_dir_all(&staging_dir);
+            if !guard.is_owner() {
+                return stale_outcome(entry);
+            }
+            if cancel.load(Ordering::Acquire) {
+                return cancelled_outcome(
+                    &part_path,
+                    entry,
+                    existing_bytes,
+                    delete_part_on_cancel,
+                    guard,
+                    &mut on_progress,
+                );
+            }
             let state = failed_state(
                 entry,
                 existing_bytes,
@@ -506,20 +944,23 @@ where
 }
 
 enum DownloadErr {
+    Stale,
     Cancelled(u64),
     Network { bytes: u64, detail: String },
     Io { bytes: u64, detail: String },
 }
 
-fn download_part_with_resume<F>(
+fn download_part_with_resume<F, G>(
     part_path: &Path,
     entry: &ModelCatalogEntry,
     mut existing_bytes: u64,
     cancel: &AtomicBool,
+    guard: &G,
     on_progress: &mut F,
 ) -> Result<u64, DownloadErr>
 where
     F: FnMut(VoiceModelState),
+    G: DownloadRunGuard,
 {
     let agent = ureq::AgentBuilder::new()
         .timeout_connect(Duration::from_secs(15))
@@ -528,7 +969,10 @@ where
 
     let mut retried_range = false;
     let (response, append_mode) = loop {
-        if cancel.load(Ordering::Relaxed) {
+        if !guard.is_owner() {
+            return Err(DownloadErr::Stale);
+        }
+        if cancel.load(Ordering::Acquire) {
             return Err(DownloadErr::Cancelled(existing_bytes));
         }
 
@@ -537,7 +981,19 @@ where
             req = req.set("Range", &format!("bytes={existing_bytes}-"));
         }
 
-        match req.call() {
+        let call_result = req.call();
+
+        // Check supersession and cancellation before inspecting the response or
+        // error so a user cancel arriving while `req.call()` blocked always wins
+        // over a late transport/HTTP failure.
+        if !guard.is_owner() {
+            return Err(DownloadErr::Stale);
+        }
+        if cancel.load(Ordering::Acquire) {
+            return Err(DownloadErr::Cancelled(existing_bytes));
+        }
+
+        match call_result {
             Ok(resp) => {
                 let status = resp.status();
                 if existing_bytes > 0 && status == 206 {
@@ -555,7 +1011,7 @@ where
             }
             Err(ureq::Error::Status(416, _)) if existing_bytes > 0 && !retried_range => {
                 retried_range = true;
-                let _ = fs::remove_file(part_path);
+                guard.delete_part_if_owner(part_path);
                 existing_bytes = 0;
                 continue;
             }
@@ -574,25 +1030,20 @@ where
         }
     };
 
-    let mut file = if append_mode {
-        OpenOptions::new()
-            .create(true)
-            .append(true)
-            .open(part_path)
-            .map_err(|err| DownloadErr::Io {
-                bytes: existing_bytes,
-                detail: format!("Could not open partial model file: {err}"),
-            })?
-    } else {
-        OpenOptions::new()
-            .create(true)
-            .write(true)
-            .truncate(true)
-            .open(part_path)
-            .map_err(|err| DownloadErr::Io {
-                bytes: 0,
-                detail: format!("Could not create partial model file: {err}"),
-            })?
+    let mut file = match guard.open_part_if_owner(part_path, append_mode, cancel) {
+        Ok(file) => file,
+        Err(OpenPartError::Stale) => return Err(DownloadErr::Stale),
+        Err(OpenPartError::Cancelled) => return Err(DownloadErr::Cancelled(existing_bytes)),
+        Err(OpenPartError::Io(err)) => {
+            return Err(DownloadErr::Io {
+                bytes: if append_mode { existing_bytes } else { 0 },
+                detail: if append_mode {
+                    format!("Could not open partial model file: {err}")
+                } else {
+                    format!("Could not create partial model file: {err}")
+                },
+            });
+        }
     };
 
     let mut downloaded = existing_bytes;
@@ -616,7 +1067,11 @@ where
     let mut buf = [0u8; 64 * 1024];
 
     loop {
-        if cancel.load(Ordering::Relaxed) {
+        if !guard.is_owner() {
+            let _ = file.flush();
+            return Err(DownloadErr::Stale);
+        }
+        if cancel.load(Ordering::Acquire) {
             let _ = file.flush();
             return Err(DownloadErr::Cancelled(downloaded));
         }
@@ -627,6 +1082,12 @@ where
             Err(err) if err.kind() == io::ErrorKind::Interrupted => continue,
             Err(err) => {
                 let _ = file.flush();
+                if !guard.is_owner() {
+                    return Err(DownloadErr::Stale);
+                }
+                if cancel.load(Ordering::Acquire) {
+                    return Err(DownloadErr::Cancelled(downloaded));
+                }
                 return Err(DownloadErr::Network {
                     bytes: downloaded,
                     detail: format!("Connection lost during download: {err}"),
@@ -634,17 +1095,41 @@ where
             }
         };
 
-        file.write_all(&buf[..read_n])
-            .map_err(|err| DownloadErr::Io {
+        if !guard.is_owner() {
+            let _ = file.flush();
+            return Err(DownloadErr::Stale);
+        }
+        if cancel.load(Ordering::Acquire) {
+            let _ = file.flush();
+            return Err(DownloadErr::Cancelled(downloaded));
+        }
+
+        if let Err(err) = file.write_all(&buf[..read_n]) {
+            if !guard.is_owner() {
+                return Err(DownloadErr::Stale);
+            }
+            if cancel.load(Ordering::Acquire) {
+                return Err(DownloadErr::Cancelled(downloaded));
+            }
+            return Err(DownloadErr::Io {
                 bytes: downloaded,
                 detail: format!("Could not write model archive: {err}"),
-            })?;
+            });
+        }
 
         downloaded = downloaded.saturating_add(read_n as u64);
         bytes_this_run = bytes_this_run.saturating_add(read_n as u64);
 
         let now = Instant::now();
         if now.duration_since(last_emit) >= PROGRESS_EMIT_INTERVAL {
+            if !guard.is_owner() {
+                let _ = file.flush();
+                return Err(DownloadErr::Stale);
+            }
+            if cancel.load(Ordering::Acquire) {
+                let _ = file.flush();
+                return Err(DownloadErr::Cancelled(downloaded));
+            }
             let elapsed = now.duration_since(started_at).as_secs_f64();
             let bps = if elapsed > 0.05 {
                 Some((bytes_this_run as f64 / elapsed) as u64)
@@ -665,10 +1150,19 @@ where
         }
     }
 
-    file.flush().map_err(|err| DownloadErr::Io {
-        bytes: downloaded,
-        detail: format!("Could not flush model archive: {err}"),
-    })?;
+    let flush_result = file.flush();
+    if !guard.is_owner() {
+        return Err(DownloadErr::Stale);
+    }
+    if cancel.load(Ordering::Acquire) {
+        return Err(DownloadErr::Cancelled(downloaded));
+    }
+    if let Err(err) = flush_result {
+        return Err(DownloadErr::Io {
+            bytes: downloaded,
+            detail: format!("Could not flush model archive: {err}"),
+        });
+    }
 
     if entry.download_bytes > 0 && downloaded < entry.download_bytes {
         return Err(DownloadErr::Network {
@@ -688,14 +1182,29 @@ fn compute_file_sha256(path: &Path, cancel: &AtomicBool) -> io::Result<Option<St
     let mut hasher = Sha256::new();
     let mut buf = [0u8; 64 * 1024];
     loop {
-        if cancel.load(Ordering::Relaxed) {
+        if cancel.load(Ordering::Acquire) {
             return Ok(None);
         }
-        let n = reader.read(&mut buf)?;
+        let n = match reader.read(&mut buf) {
+            Ok(n) => n,
+            Err(err) if err.kind() == io::ErrorKind::Interrupted => continue,
+            Err(err) => {
+                if cancel.load(Ordering::Acquire) {
+                    return Ok(None);
+                }
+                return Err(err);
+            }
+        };
+        if cancel.load(Ordering::Acquire) {
+            return Ok(None);
+        }
         if n == 0 {
             break;
         }
         hasher.update(&buf[..n]);
+    }
+    if cancel.load(Ordering::Acquire) {
+        return Ok(None);
     }
     Ok(Some(hex::encode(hasher.finalize())))
 }
@@ -708,6 +1217,10 @@ fn unpack_model_archive(
     staging_dir: &Path,
     cancel: &AtomicBool,
 ) -> Result<bool, String> {
+    if cancel.load(Ordering::Acquire) {
+        return Ok(false);
+    }
+
     fs::create_dir_all(staging_dir)
         .map_err(|err| format!("Could not create staging directory: {err}"))?;
 
@@ -723,11 +1236,18 @@ fn unpack_model_archive(
     let mut extracted = HashSet::new();
 
     for entry_res in entries {
-        if cancel.load(Ordering::Relaxed) {
+        if cancel.load(Ordering::Acquire) {
             return Ok(false);
         }
-        let mut entry =
-            entry_res.map_err(|err| format!("Corrupt entry in model archive: {err}"))?;
+        let mut entry = match entry_res {
+            Ok(entry) => entry,
+            Err(err) => {
+                if cancel.load(Ordering::Acquire) {
+                    return Ok(false);
+                }
+                return Err(format!("Corrupt entry in model archive: {err}"));
+            }
+        };
         if !entry.header().entry_type().is_file() {
             continue;
         }
@@ -757,12 +1277,26 @@ fn unpack_model_archive(
         let dest = staging_dir.join(file_name);
         let mut out_file =
             File::create(&dest).map_err(|err| format!("Could not extract {file_name}: {err}"))?;
-        io::copy(&mut entry, &mut out_file)
-            .map_err(|err| format!("Could not copy {file_name}: {err}"))?;
-        out_file
-            .flush()
-            .map_err(|err| format!("Could not flush {file_name}: {err}"))?;
+        if let Err(err) = io::copy(&mut entry, &mut out_file) {
+            if cancel.load(Ordering::Acquire) {
+                return Ok(false);
+            }
+            return Err(format!("Could not copy {file_name}: {err}"));
+        }
+        if let Err(err) = out_file.flush() {
+            if cancel.load(Ordering::Acquire) {
+                return Ok(false);
+            }
+            return Err(format!("Could not flush {file_name}: {err}"));
+        }
+        if cancel.load(Ordering::Acquire) {
+            return Ok(false);
+        }
         extracted.insert(file_name.to_string());
+    }
+
+    if cancel.load(Ordering::Acquire) {
+        return Ok(false);
     }
 
     for required in REQUIRED_MODEL_FILES {
@@ -773,19 +1307,33 @@ fn unpack_model_archive(
         }
     }
 
-    ensure_bpe_vocab(staging_dir).map_err(|err| format!("Could not generate bpe.vocab: {err}"))?;
+    if cancel.load(Ordering::Acquire) {
+        return Ok(false);
+    }
+
+    if let Err(err) = ensure_bpe_vocab(staging_dir) {
+        if cancel.load(Ordering::Acquire) {
+            return Ok(false);
+        }
+        return Err(format!("Could not generate bpe.vocab: {err}"));
+    }
+
+    if cancel.load(Ordering::Acquire) {
+        return Ok(false);
+    }
 
     Ok(true)
 }
 
-fn finalize_cancelled_state(
+fn finalize_cancelled_state<G: DownloadRunGuard>(
     part_path: &Path,
     entry: &ModelCatalogEntry,
     bytes_downloaded: u64,
     delete_part_on_cancel: &AtomicBool,
+    guard: &G,
 ) -> VoiceModelState {
     let remaining_bytes = if delete_part_on_cancel.load(Ordering::Acquire) {
-        let _ = fs::remove_file(part_path);
+        guard.delete_part_if_owner(part_path);
         0
     } else {
         bytes_downloaded
@@ -1006,36 +1554,85 @@ impl ModelManager {
         let spawn_result = spawn_worker(
             thread_name,
             Box::new(move || {
-                let outcome = download_and_install_entry_with_cancel_policy(
+                let guard = ManagedRunGuard {
+                    manager: Arc::clone(&manager),
+                    id,
+                    run_id,
+                };
+                let outcome = download_and_install_entry_guarded(
                     &manager.models_dir,
                     &worker_entry,
                     &cancel,
                     &delete_part_on_cancel,
                     None,
+                    &guard,
                     |state| {
-                        if let Ok(mut map) = manager.active.lock() {
-                            if let Some(active) = map.get_mut(&id) {
-                                if active.run_id == run_id {
-                                    active.state = state.clone();
+                        let should_emit = if let Ok(mut map) = manager.active.lock() {
+                            let is_same_run = map
+                                .get(&id)
+                                .map(|active| active.run_id == run_id)
+                                .unwrap_or(false);
+                            if is_same_run {
+                                // Never let late progress or failure overwrite/emit
+                                // after cancellation has been signaled for this run.
+                                if cancel.load(Ordering::Acquire)
+                                    && state.phase != VoiceModelPhase::NotInstalled
+                                {
+                                    false
+                                } else {
+                                    if matches!(
+                                        state.phase,
+                                        VoiceModelPhase::Ready | VoiceModelPhase::NotInstalled
+                                    ) {
+                                        map.remove(&id);
+                                    } else if let Some(active) = map.get_mut(&id) {
+                                        active.state = state.clone();
+                                    }
+                                    true
                                 }
+                            } else {
+                                false
                             }
+                        } else {
+                            false
+                        };
+                        if should_emit {
+                            worker_emit(state);
                         }
-                        worker_emit(state);
                     },
                 );
+
+                let mut emit_late_cancelled: Option<VoiceModelState> = None;
                 if let Ok(mut map) = manager.active.lock() {
                     let is_same_run = map
                         .get(&id)
                         .map(|active| active.run_id == run_id)
                         .unwrap_or(false);
-                    if is_same_run
-                        && matches!(
-                            outcome.final_state.phase,
-                            VoiceModelPhase::Ready | VoiceModelPhase::NotInstalled
-                        )
-                    {
-                        map.remove(&id);
+                    if is_same_run {
+                        if outcome.final_state.phase == VoiceModelPhase::Ready {
+                            map.remove(&id);
+                        } else if cancel.load(Ordering::Acquire) {
+                            let delete_part = delete_part_on_cancel.load(Ordering::Acquire);
+                            if delete_part {
+                                let part = model_part_path(&manager.models_dir, id);
+                                if part.exists() {
+                                    let _ = fs::remove_file(&part);
+                                }
+                            }
+                            map.remove(&id);
+                            if !outcome.cancelled
+                                || (delete_part && outcome.final_state.bytes_downloaded > 0)
+                            {
+                                emit_late_cancelled =
+                                    Some(disk_model_state(&manager.models_dir, &worker_entry));
+                            }
+                        } else if outcome.final_state.phase == VoiceModelPhase::NotInstalled {
+                            map.remove(&id);
+                        }
                     }
+                }
+                if let Some(state) = emit_late_cancelled {
+                    worker_emit(state);
                 }
             }),
         );
@@ -1045,7 +1642,7 @@ impl ModelManager {
             Err(err) => {
                 let err_msg = format!("Could not start model download worker: {err}");
                 let mut post_emit: Option<VoiceModelState> = None;
-                let mut cancelled_delete_part: Option<bool> = None;
+                let mut cancelled_emit: Option<VoiceModelState> = None;
 
                 if let Ok(mut map) = self.active.lock() {
                     if let Some(active) = map.get_mut(&id) {
@@ -1053,8 +1650,14 @@ impl ModelManager {
                             if active.cancel.load(Ordering::Acquire) {
                                 let delete_part =
                                     active.delete_part_on_cancel.load(Ordering::Acquire);
+                                if delete_part {
+                                    let part = model_part_path(&self.models_dir, id);
+                                    if part.exists() {
+                                        let _ = fs::remove_file(&part);
+                                    }
+                                }
                                 map.remove(&id);
-                                cancelled_delete_part = Some(delete_part);
+                                cancelled_emit = Some(disk_model_state(&self.models_dir, &entry));
                             } else {
                                 let existing_part_bytes =
                                     fs::metadata(model_part_path(&self.models_dir, id))
@@ -1074,14 +1677,8 @@ impl ModelManager {
                     }
                 }
 
-                if let Some(delete_part) = cancelled_delete_part {
-                    if delete_part {
-                        let part = model_part_path(&self.models_dir, id);
-                        if part.exists() {
-                            let _ = fs::remove_file(&part);
-                        }
-                    }
-                    emit(disk_model_state(&self.models_dir, &entry));
+                if let Some(state) = cancelled_emit {
+                    emit(state);
                     return Ok(());
                 }
 
@@ -1099,8 +1696,8 @@ impl ModelManager {
     where
         F: Fn(VoiceModelState),
     {
-        let mut had_inflight_worker = false;
-        if let Ok(mut map) = self.active.lock() {
+        let immediate_state = if let Ok(mut map) = self.active.lock() {
+            let mut had_inflight_worker = false;
             if let Some(active) = map.get(&id) {
                 if matches!(
                     active.state.phase,
@@ -1115,13 +1712,19 @@ impl ModelManager {
                     map.remove(&id);
                 }
             }
-        }
-        if !had_inflight_worker {
-            let part = model_part_path(&self.models_dir, id);
-            if part.exists() {
-                let _ = fs::remove_file(&part);
+            if had_inflight_worker {
+                None
+            } else {
+                let part = model_part_path(&self.models_dir, id);
+                if part.exists() {
+                    let _ = fs::remove_file(&part);
+                }
+                Some(disk_model_state(&self.models_dir, &self.catalog_for(id)))
             }
-            let state = disk_model_state(&self.models_dir, &self.catalog_for(id));
+        } else {
+            None
+        };
+        if let Some(state) = immediate_state {
             emit(state);
         }
     }
@@ -1131,7 +1734,14 @@ impl ModelManager {
     pub fn pause_all_for_shutdown(&self) {
         if let Ok(map) = self.active.lock() {
             for active in map.values() {
-                active.cancel.store(true, Ordering::Release);
+                if matches!(
+                    active.state.phase,
+                    VoiceModelPhase::Downloading
+                        | VoiceModelPhase::Checking
+                        | VoiceModelPhase::Unpacking
+                ) {
+                    active.cancel.store(true, Ordering::Release);
+                }
             }
         }
     }
@@ -1140,22 +1750,26 @@ impl ModelManager {
     where
         F: Fn(VoiceModelState),
     {
-        if let Ok(mut map) = self.active.lock() {
+        let state = {
+            let mut map = self
+                .active
+                .lock()
+                .map_err(|_| "Voice model manager state poisoned".to_string())?;
             if let Some(active) = map.remove(&id) {
                 active.delete_part_on_cancel.store(true, Ordering::Release);
                 active.cancel.store(true, Ordering::Release);
             }
-        }
-        let dir = model_dir(&self.models_dir, id);
-        if dir.exists() {
-            fs::remove_dir_all(&dir)
-                .map_err(|err| format!("Could not remove model folder: {err}"))?;
-        }
-        let part = model_part_path(&self.models_dir, id);
-        if part.exists() {
-            let _ = fs::remove_file(&part);
-        }
-        let state = disk_model_state(&self.models_dir, &self.catalog_for(id));
+            let dir = model_dir(&self.models_dir, id);
+            if dir.exists() {
+                fs::remove_dir_all(&dir)
+                    .map_err(|err| format!("Could not remove model folder: {err}"))?;
+            }
+            let part = model_part_path(&self.models_dir, id);
+            if part.exists() {
+                let _ = fs::remove_file(&part);
+            }
+            disk_model_state(&self.models_dir, &self.catalog_for(id))
+        };
         emit(state);
         Ok(())
     }
