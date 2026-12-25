@@ -220,9 +220,20 @@ fn release_capture_for_session_inner(
     }
 }
 
+#[cfg(windows)]
+fn is_hwnd_visible(raw_hwnd: isize) -> bool {
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::WindowsAndMessaging::IsWindowVisible;
+    // SAFETY: `IsWindowVisible` only reads the Win32 window's WS_VISIBLE flag
+    // without sending window messages or requiring the UI thread.
+    unsafe { IsWindowVisible(HWND(raw_hwnd as *mut std::ffi::c_void)).as_bool() }
+}
+
 fn release_capture_for_token_off_thread(
     active: &Arc<Mutex<Option<CaptureSlot>>>,
+    engine: &Arc<LocalEngineSupervisor>,
     token: CaptureToken,
+    notify_superseded: bool,
 ) {
     let released = active.lock().ok().and_then(|mut guard| {
         if guard.as_ref().map(CaptureSlot::token) == Some(token) {
@@ -232,9 +243,38 @@ fn release_capture_for_token_off_thread(
         }
     });
     if let Some(slot) = released {
+        let engine = Arc::clone(engine);
         match slot {
-            CaptureSlot::Starting { allow_chunks, .. } => {
+            CaptureSlot::Starting {
+                session_id,
+                allow_chunks,
+                kind,
+                ..
+            } => {
                 allow_chunks.store(false, Ordering::Release);
+                if notify_superseded {
+                    let _ = std::thread::Builder::new()
+                        .name("clio-voice-cleanup".to_string())
+                        .spawn(move || match kind {
+                            ActiveCaptureKind::Local { app } => {
+                                engine.discard_dictation(session_id.clone());
+                                let _ = app.emit(
+                                    EVENT_VOICE_LOCAL_PROBLEM,
+                                    VoiceLocalProblemEvent {
+                                        session_id,
+                                        problem: VoiceProblem::new(
+                                            VoiceProblemCode::CaptureSuperseded,
+                                        ),
+                                    },
+                                );
+                            }
+                            ActiveCaptureKind::Raw { on_chunk } => {
+                                let _ = on_chunk.send(VoiceCaptureChunk::Problem {
+                                    problem: VoiceProblem::new(VoiceProblemCode::CaptureSuperseded),
+                                });
+                            }
+                        });
+                }
             }
             CaptureSlot::Running(mut act) => {
                 act.allow_chunks.store(false, Ordering::Release);
@@ -247,6 +287,29 @@ fn release_capture_for_token_off_thread(
                         if let Some(mut media) = act.media_guard.take() {
                             media.restore();
                         }
+                        if notify_superseded {
+                            match &act.kind {
+                                ActiveCaptureKind::Local { app } => {
+                                    engine.discard_dictation(act.session_id.clone());
+                                    let _ = app.emit(
+                                        EVENT_VOICE_LOCAL_PROBLEM,
+                                        VoiceLocalProblemEvent {
+                                            session_id: act.session_id.clone(),
+                                            problem: VoiceProblem::new(
+                                                VoiceProblemCode::CaptureSuperseded,
+                                            ),
+                                        },
+                                    );
+                                }
+                                ActiveCaptureKind::Raw { on_chunk } => {
+                                    let _ = on_chunk.send(VoiceCaptureChunk::Problem {
+                                        problem: VoiceProblem::new(
+                                            VoiceProblemCode::CaptureSuperseded,
+                                        ),
+                                    });
+                                }
+                            }
+                        }
                         drop(act);
                     });
             }
@@ -257,6 +320,7 @@ fn release_capture_for_token_off_thread(
 struct TauriEngineSink {
     app: AppHandle,
     active: Arc<Mutex<Option<CaptureSlot>>>,
+    engine: Arc<LocalEngineSupervisor>,
     token: CaptureToken,
 }
 
@@ -272,7 +336,7 @@ impl EngineSink for TauriEngineSink {
     }
 
     fn on_problem(&self, session_id: &str, problem: VoiceProblem) {
-        release_capture_for_token_off_thread(&self.active, self.token);
+        release_capture_for_token_off_thread(&self.active, &self.engine, self.token, false);
         let _ = self.app.emit(
             EVENT_VOICE_LOCAL_PROBLEM,
             VoiceLocalProblemEvent {
@@ -447,9 +511,12 @@ impl VoiceService {
                         CaptureSlot::Starting { allow_chunks, .. } => {
                             allow_chunks.store(false, Ordering::Release);
                         }
-                        CaptureSlot::Running(act) => {
+                        CaptureSlot::Running(mut act) => {
                             act.allow_chunks.store(false, Ordering::Release);
                             act.capture.stop_discard();
+                            if let Some(mut media) = act.media_guard.take() {
+                                media.restore();
+                            }
                         }
                     }
                 }
@@ -470,7 +537,9 @@ impl VoiceService {
     }
 
     /// Stop or cancel any starting/running capture owned by `window_label` when
-    /// that window closes or hides.
+    /// that window closes or hides, notifying the hidden WebView with
+    /// `capture_superseded` so its listening indicator clears cleanly before
+    /// the window is reopened.
     pub fn release_capture_for_window(&self, window_label: &str) {
         let released = self.active_capture.lock().ok().and_then(|mut guard| {
             if guard
@@ -484,7 +553,7 @@ impl VoiceService {
             }
         });
         if let Some(slot) = released {
-            teardown_slot(slot, &self.engine, false, false);
+            teardown_slot(slot, &self.engine, false, true);
         }
     }
 
@@ -497,6 +566,34 @@ impl VoiceService {
             manager.pause_all_for_shutdown();
         }
         self.engine.shutdown();
+    }
+}
+
+struct ReservationGuard<'a> {
+    state: &'a VoiceService,
+    token: CaptureToken,
+    armed: bool,
+}
+
+impl<'a> ReservationGuard<'a> {
+    fn new(state: &'a VoiceService, token: CaptureToken) -> Self {
+        Self {
+            state,
+            token,
+            armed: true,
+        }
+    }
+
+    fn disarm(&mut self) {
+        self.armed = false;
+    }
+}
+
+impl Drop for ReservationGuard<'_> {
+    fn drop(&mut self) {
+        if self.armed {
+            self.state.abort_reservation(self.token);
+        }
     }
 }
 
@@ -614,60 +711,38 @@ pub async fn voice_local_start(
     threads: u32,
     keep_loaded_minutes: u32,
 ) -> Result<VoiceStartResult, String> {
-    let storage = Arc::clone(&state.storage);
-    let model_dir_result = tauri::async_runtime::spawn_blocking(move || {
-        let manager = wait_for_model_manager(&storage)?;
-        Ok::<_, String>(manager.installed_model_dir(model_id))
-    })
-    .await
-    .map_err(|err| format!("Failed to inspect installed voice model: {err}"))??;
+    #[cfg(windows)]
+    let owner_hwnd: Option<isize> = window.hwnd().ok().map(|h| h.0 as isize);
+    #[cfg(windows)]
+    let started_visible = owner_hwnd.map(is_hwnd_visible).unwrap_or(false);
 
-    let model_dir = match model_dir_result {
-        Ok(Some(dir)) => dir,
-        Ok(None) => {
-            return Ok(VoiceStartResult::err(VoiceProblem::with_message(
-                VoiceProblemCode::HelperStopped,
-                "Selected voice model is not installed.",
-            )));
-        }
-        Err(reason) => {
-            return Ok(VoiceStartResult::err(VoiceProblem::with_message(
-                VoiceProblemCode::HelperStopped,
-                reason,
-            )));
-        }
-    };
-
-    // Reserve capture ownership BEFORE awaiting permission, media pause, helper
-    // startup, or device open so concurrent starts/stops/discards/window closes
-    // cannot leave an unintended microphone active.
+    // Reserve capture ownership BEFORE the very first `.await` (including
+    // `wait_for_model_manager` and `installed_model_dir`) so concurrent
+    // Finish/Discard/window-close can cancel this startup immediately and a
+    // delayed older start can never displace a newer owner.
     let (token, allow_chunks) = state.reserve_capture(
         session_id.clone(),
         window.label().to_string(),
         ActiveCaptureKind::Local { app: app.clone() },
     );
+    let mut reservation = ReservationGuard::new(&state, token);
 
+    let storage = Arc::clone(&state.storage);
     let engine = Arc::clone(&state.engine);
     let active_arc = Arc::clone(&state.active_capture);
 
-    let request = LocalDictationRequest {
-        session_id: session_id.clone(),
-        model_id,
-        model_dir,
-        language,
-        hotwords,
-        boost_score: strength_to_boost_score(strength),
-        threads: threads.clamp(1, 32),
-        keep_loaded_minutes,
-    };
-
     let app_for_sink = app.clone();
     let active_for_sink = Arc::clone(&active_arc);
+    let engine_for_sink = Arc::clone(&engine);
 
     let session_for_chunk = session_id.clone();
     let app_for_level = app.clone();
     let engine_for_chunk = Arc::clone(&engine);
     let allow_for_chunk = Arc::clone(&allow_chunks);
+    #[cfg(windows)]
+    let active_for_vis = Arc::clone(&active_arc);
+    #[cfg(windows)]
+    let engine_for_vis = Arc::clone(&engine);
 
     let session_for_err = session_id.clone();
     let app_for_err = app.clone();
@@ -679,17 +754,65 @@ pub async fn voice_local_start(
     let session_for_startup = session_id.clone();
     let device_owned = device_id.clone();
 
-    let capture_res = tauri::async_runtime::spawn_blocking(move || {
-        if !is_token_active(&active_for_startup, token) {
-            return Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded));
+    let capture_res = tauri::async_runtime::spawn_blocking(move || -> Result<Result<_, VoiceProblem>, String> {
+        let still_owned = || -> bool {
+            if !is_token_active(&active_for_startup, token) {
+                return false;
+            }
+            #[cfg(windows)]
+            if started_visible && owner_hwnd.map(|h| !is_hwnd_visible(h)).unwrap_or(false) {
+                return false;
+            }
+            true
+        };
+
+        if !still_owned() {
+            return Ok(Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded)));
         }
+
+        let manager = match wait_for_model_manager(&storage) {
+            Ok(manager) => manager,
+            Err(err) => {
+                if !still_owned() {
+                    return Ok(Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded)));
+                }
+                return Err(err);
+            }
+        };
+
+        if !still_owned() {
+            return Ok(Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded)));
+        }
+
+        let model_dir_result = manager.installed_model_dir(model_id);
+        if !still_owned() {
+            return Ok(Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded)));
+        }
+
+        let model_dir = match model_dir_result {
+            Ok(Some(dir)) => dir,
+            Ok(None) => {
+                return Ok(Err(VoiceProblem::with_message(
+                    VoiceProblemCode::HelperStopped,
+                    "Selected voice model is not installed.",
+                )));
+            }
+            Err(reason) => {
+                return Ok(Err(VoiceProblem::with_message(
+                    VoiceProblemCode::HelperStopped,
+                    reason,
+                )));
+            }
+        };
 
         if matches!(ensure_microphone_permission(), VoiceMicPermission::Denied) {
-            return Err(VoiceProblem::new(VoiceProblemCode::MicPermissionDenied));
+            return Ok(Err(VoiceProblem::new(
+                VoiceProblemCode::MicPermissionDenied,
+            )));
         }
 
-        if !is_token_active(&active_for_startup, token) {
-            return Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded));
+        if !still_owned() {
+            return Ok(Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded)));
         }
 
         let media_guard = if pause_media {
@@ -698,34 +821,56 @@ pub async fn voice_local_start(
             None
         };
 
-        if !is_token_active(&active_for_startup, token) {
+        if !still_owned() {
             if let Some(mut media) = media_guard {
                 media.restore();
             }
-            return Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded));
+            return Ok(Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded)));
         }
+
+        let request = LocalDictationRequest {
+            session_id: session_for_startup.clone(),
+            model_id,
+            model_dir,
+            language,
+            hotwords,
+            boost_score: strength_to_boost_score(strength),
+            threads: threads.clamp(1, 32),
+            keep_loaded_minutes,
+        };
 
         // Start local dictation BEFORE opening the microphone stream so sample 0
         // and all early frames are buffered in the helper supervisor and never dropped.
         let sink = Box::new(TauriEngineSink {
             app: app_for_sink,
             active: active_for_sink,
+            engine: engine_for_sink,
             token,
         });
         engine_for_startup.start_dictation(request, sink);
 
-        if !is_token_active(&active_for_startup, token) {
+        if !still_owned() {
             engine_for_startup.discard_dictation(session_for_startup);
             if let Some(mut media) = media_guard {
                 media.restore();
             }
-            return Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded));
+            return Ok(Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded)));
         }
 
         match start_capture(
             device_owned.as_deref(),
             move |samples, level| {
                 if !allow_for_chunk.load(Ordering::Acquire) {
+                    return;
+                }
+                #[cfg(windows)]
+                if started_visible && owner_hwnd.map(|h| !is_hwnd_visible(h)).unwrap_or(false) {
+                    release_capture_for_token_off_thread(
+                        &active_for_vis,
+                        &engine_for_vis,
+                        token,
+                        true,
+                    );
                     return;
                 }
                 let _ = app_for_level.emit(
@@ -738,7 +883,7 @@ pub async fn voice_local_start(
                 engine_for_chunk.push_audio(session_for_chunk.clone(), samples);
             },
             move |problem| {
-                release_capture_for_token_off_thread(&active_for_err, token);
+                release_capture_for_token_off_thread(&active_for_err, &engine_for_err, token, false);
                 engine_for_err.discard_dictation(session_for_err.clone());
                 let _ = app_for_err.emit(
                     EVENT_VOICE_LOCAL_PROBLEM,
@@ -749,25 +894,32 @@ pub async fn voice_local_start(
                 );
             },
         ) {
-            Ok(started) => Ok((started, media_guard)),
+            Ok(started) => {
+                if !still_owned() {
+                    started.handle.stop_discard();
+                    engine_for_startup.discard_dictation(session_for_startup);
+                    if let Some(mut media) = media_guard {
+                        media.restore();
+                    }
+                    return Ok(Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded)));
+                }
+                Ok(Ok((started, media_guard)))
+            }
             Err(problem) => {
                 engine_for_startup.discard_dictation(session_for_startup);
                 if let Some(mut media) = media_guard {
                     media.restore();
                 }
-                Err(problem)
+                Ok(Err(problem))
             }
         }
     })
     .await
-    .map_err(|err| format!("Failed to start microphone capture: {err}"))?;
+    .map_err(|err| format!("Failed to start microphone capture: {err}"))??;
 
     let (started, media_guard) = match capture_res {
         Ok(pair) => pair,
-        Err(problem) => {
-            state.abort_reservation(token);
-            return Ok(VoiceStartResult::err(problem));
-        }
+        Err(problem) => return Ok(VoiceStartResult::err(problem)),
     };
 
     if !state.commit_capture(token, started.handle, media_guard) {
@@ -776,6 +928,7 @@ pub async fn voice_local_start(
             VoiceProblemCode::CaptureSuperseded,
         )));
     }
+    reservation.disarm();
 
     Ok(VoiceStartResult::ok(started.using_default_fallback))
 }
@@ -828,6 +981,11 @@ pub async fn voice_capture_start(
     mode: VoiceCaptureMode,
     on_chunk: Channel<VoiceCaptureChunk>,
 ) -> Result<VoiceStartResult, String> {
+    #[cfg(windows)]
+    let owner_hwnd: Option<isize> = window.hwnd().ok().map(|h| h.0 as isize);
+    #[cfg(windows)]
+    let started_visible = owner_hwnd.map(is_hwnd_visible).unwrap_or(false);
+
     // Reserve capture ownership BEFORE awaiting permission, media pause, or
     // device open so concurrent starts/stops/window closes stay consistent.
     let (token, allow_chunks) = state.reserve_capture(
@@ -837,15 +995,32 @@ pub async fn voice_capture_start(
             on_chunk: on_chunk.clone(),
         },
     );
+    let mut reservation = ReservationGuard::new(&state, token);
 
     let channel_for_data = on_chunk.clone();
     let channel_for_err = on_chunk;
     let active_for_startup = Arc::clone(&state.active_capture);
     let allow_for_data = Arc::clone(&allow_chunks);
     let active_for_err = Arc::clone(&state.active_capture);
+    let engine_for_err = Arc::clone(&state.engine);
+    #[cfg(windows)]
+    let active_for_vis = Arc::clone(&state.active_capture);
+    #[cfg(windows)]
+    let engine_for_vis = Arc::clone(&state.engine);
 
     let capture_res = tauri::async_runtime::spawn_blocking(move || {
-        if !is_token_active(&active_for_startup, token) {
+        let still_owned = || -> bool {
+            if !is_token_active(&active_for_startup, token) {
+                return false;
+            }
+            #[cfg(windows)]
+            if started_visible && owner_hwnd.map(|h| !is_hwnd_visible(h)).unwrap_or(false) {
+                return false;
+            }
+            true
+        };
+
+        if !still_owned() {
             return Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded));
         }
 
@@ -853,7 +1028,7 @@ pub async fn voice_capture_start(
             return Err(VoiceProblem::new(VoiceProblemCode::MicPermissionDenied));
         }
 
-        if !is_token_active(&active_for_startup, token) {
+        if !still_owned() {
             return Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded));
         }
 
@@ -863,7 +1038,7 @@ pub async fn voice_capture_start(
             None
         };
 
-        if !is_token_active(&active_for_startup, token) {
+        if !still_owned() {
             if let Some(mut media) = media_guard {
                 media.restore();
             }
@@ -874,6 +1049,16 @@ pub async fn voice_capture_start(
             device_id.as_deref(),
             move |samples, level| {
                 if !allow_for_data.load(Ordering::Acquire) {
+                    return;
+                }
+                #[cfg(windows)]
+                if started_visible && owner_hwnd.map(|h| !is_hwnd_visible(h)).unwrap_or(false) {
+                    release_capture_for_token_off_thread(
+                        &active_for_vis,
+                        &engine_for_vis,
+                        token,
+                        true,
+                    );
                     return;
                 }
                 match mode {
@@ -894,11 +1079,25 @@ pub async fn voice_capture_start(
                 }
             },
             move |problem| {
-                release_capture_for_token_off_thread(&active_for_err, token);
+                release_capture_for_token_off_thread(
+                    &active_for_err,
+                    &engine_for_err,
+                    token,
+                    false,
+                );
                 let _ = channel_for_err.send(VoiceCaptureChunk::Problem { problem });
             },
         ) {
-            Ok(started) => Ok((started, media_guard)),
+            Ok(started) => {
+                if !still_owned() {
+                    started.handle.stop_discard();
+                    if let Some(mut media) = media_guard {
+                        media.restore();
+                    }
+                    return Err(VoiceProblem::new(VoiceProblemCode::CaptureSuperseded));
+                }
+                Ok((started, media_guard))
+            }
             Err(problem) => {
                 if let Some(mut media) = media_guard {
                     media.restore();
@@ -912,17 +1111,16 @@ pub async fn voice_capture_start(
 
     let (started, media_guard) = match capture_res {
         Ok(pair) => pair,
-        Err(problem) => {
-            state.abort_reservation(token);
-            return Ok(VoiceStartResult::err(problem));
-        }
+        Err(problem) => return Ok(VoiceStartResult::err(problem)),
     };
 
     if !state.commit_capture(token, started.handle, media_guard) {
+        state.engine.discard_dictation(session_id);
         return Ok(VoiceStartResult::err(VoiceProblem::new(
             VoiceProblemCode::CaptureSuperseded,
         )));
     }
+    reservation.disarm();
 
     Ok(VoiceStartResult::ok(started.using_default_fallback))
 }

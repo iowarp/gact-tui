@@ -562,6 +562,9 @@ pub fn run() {
                         if CLOSE_PROMPT_ACKED_SEQ.load(Ordering::SeqCst) < seq {
                             if let Some(voice) = app_handle.try_state::<voice::VoiceService>() {
                                 voice.release_capture_for_window(&window_label);
+                                if window_label != "main" {
+                                    voice.release_capture_for_window("main");
+                                }
                             }
                             if let Some(window) = app_handle.get_webview_window("main") {
                                 let _ = window.hide();
@@ -569,6 +572,20 @@ pub fn run() {
                             let _ = app_handle.emit(CLOSE_FALLBACK_HIDDEN_EVENT, ());
                         }
                     });
+                }
+                // Hiding a focused window (e.g. Windows/Linux "Keep running"
+                // hide-to-tray via `getCurrentWindow().hide()`) delivers
+                // `Focused(false)` after clearing visibility, whereas Alt-Tab
+                // leaves `is_visible() == Ok(true)`. Release capture owned by
+                // this window immediately and notify the WebView so its
+                // listening indicator is already cleared when reopened.
+                tauri::WindowEvent::Focused(false) => {
+                    if matches!(window.is_visible(), Ok(false)) {
+                        if let Some(voice) = window.app_handle().try_state::<voice::VoiceService>()
+                        {
+                            voice.release_capture_for_window(window.label());
+                        }
+                    }
                 }
                 // Native window destruction is one of the quit entry points
                 // request_quit guards against double teardown.
@@ -871,6 +888,9 @@ pub(crate) fn request_quit_with<R: tauri::Runtime>(app: &tauri::AppHandle<R>, re
         supervisor_boot_log::boot_log_line("relays on quit: left running, as chosen");
     }
     if !keep_window {
+        if let Some(voice) = app.try_state::<voice::VoiceService>() {
+            voice.release_capture_for_window("main");
+        }
         if let Some(window) = app.get_webview_window("main") {
             let _ = window.hide();
         }

@@ -15,7 +15,9 @@ use serde::{Deserialize, Serialize};
 use std::io::{self, BufReader, BufWriter, ErrorKind, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
+use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
@@ -37,10 +39,31 @@ const TAG_DONE: u8 = 0x84;
 /// and are never written to disk or logs.
 pub(crate) const REPLAY_FRAME_SAMPLES: usize = 16_000;
 
+/// Maximum number of frames queued ahead in the per-child stdin writer thread
+/// so long replays stay memory-bounded while keeping the helper pipe fed.
+const MAX_INFLIGHT_AUDIO_FRAMES: usize = 8;
+
+/// Writer thread notifies the actor to pump more buffered audio when remaining
+/// queued frames drop to this low-water mark (or zero).
+const WRITE_DRAIN_LOW_WATER: usize = 2;
+
+/// Maximum time a single stdin frame write (`<= 32 KiB`) may block before we
+/// treat the helper as wedged (stopped reading stdin). Healthy 1 s chunks
+/// decode well under a second, so long healthy speech never hits this timeout.
+pub(crate) const HELPER_WRITE_STALL_TIMEOUT: Duration = Duration::from_secs(15);
+
+/// Short poll delay while an enqueued frame has not yet been picked up by the
+/// writer thread so the actor never enters an unbounded wait with pending I/O.
+const WRITE_PICKUP_POLL_INTERVAL: Duration = Duration::from_millis(50);
+
+/// If a discard or new start sees an active write already stuck past this
+/// threshold, drop and respawn the helper rather than queueing behind it.
+const DISCARD_WEDGED_WRITE_THRESHOLD: Duration = Duration::from_secs(2);
+
 /// Maximum time to wait with zero helper replies while loading a model.
 const HELPER_LOAD_STALL_TIMEOUT: Duration = Duration::from_secs(120);
 
-/// Maximum time to wait with zero helper replies after `End` has been sent.
+/// Maximum time to wait with zero helper replies after `End` has been flushed.
 const HELPER_FINISH_STALL_TIMEOUT: Duration = Duration::from_secs(30);
 
 #[derive(Serialize)]
@@ -79,6 +102,7 @@ enum HelperReply {
     Failed(String),
     Text { id: u64, text: String },
     Done { id: u64, text: String },
+    WriteFailed(String),
     Exited,
 }
 
@@ -293,18 +317,105 @@ enum EngineCmd {
     Shutdown,
 }
 
+struct WriterFrame {
+    tag: u8,
+    payload: Vec<u8>,
+}
+
+struct WriterState {
+    pending_writes: AtomicUsize,
+    cancel: AtomicBool,
+    active_write_started: Mutex<Option<Instant>>,
+    last_write_completed: Mutex<Instant>,
+}
+
+impl WriterState {
+    fn new(now: Instant) -> Self {
+        Self {
+            pending_writes: AtomicUsize::new(0),
+            cancel: AtomicBool::new(false),
+            active_write_started: Mutex::new(None),
+            last_write_completed: Mutex::new(now),
+        }
+    }
+
+    fn pending(&self) -> usize {
+        self.pending_writes.load(Ordering::Acquire)
+    }
+
+    fn active_write_started(&self) -> Option<Instant> {
+        self.active_write_started.lock().ok().and_then(|g| *g)
+    }
+
+    fn last_write_completed(&self) -> Instant {
+        self.last_write_completed
+            .lock()
+            .ok()
+            .map(|g| *g)
+            .unwrap_or_else(Instant::now)
+    }
+}
+
 struct RunningChild {
     child: Child,
-    stdin: BufWriter<ChildStdin>,
+    stdin_tx: Option<Sender<WriterFrame>>,
+    writer_state: Arc<WriterState>,
     loaded_model_id: VoiceModelId,
     loaded_dir: PathBuf,
     loaded_threads: u32,
     ready: bool,
     last_activity: Instant,
+    writer_join: Option<JoinHandle<()>>,
     reader_join: Option<JoinHandle<()>>,
 }
 
 impl RunningChild {
+    fn enqueue_frame(&mut self, tag: u8, payload: Vec<u8>) -> io::Result<()> {
+        if payload.len() > MAX_FRAME_LEN {
+            return Err(io::Error::new(
+                ErrorKind::InvalidInput,
+                "voice frame exceeds maximum payload size",
+            ));
+        }
+        let Some(tx) = self.stdin_tx.as_ref() else {
+            return Err(io::Error::new(
+                ErrorKind::BrokenPipe,
+                "voice engine stdin writer closed",
+            ));
+        };
+        self.writer_state
+            .pending_writes
+            .fetch_add(1, Ordering::AcqRel);
+        if tx.send(WriterFrame { tag, payload }).is_err() {
+            self.writer_state
+                .pending_writes
+                .fetch_sub(1, Ordering::AcqRel);
+            return Err(io::Error::new(
+                ErrorKind::BrokenPipe,
+                "voice engine stdin writer exited",
+            ));
+        }
+        Ok(())
+    }
+
+    fn pending_writes(&self) -> usize {
+        self.writer_state.pending()
+    }
+
+    fn active_write_started(&self) -> Option<Instant> {
+        self.writer_state.active_write_started()
+    }
+
+    fn last_write_completed(&self) -> Instant {
+        self.writer_state.last_write_completed()
+    }
+
+    fn is_write_stalled(&self, now: Instant, threshold: Duration) -> bool {
+        self.active_write_started()
+            .map(|started| now.saturating_duration_since(started) >= threshold)
+            .unwrap_or(false)
+    }
+
     fn send_load(&mut self, folder: &Path, threads: u32) -> io::Result<()> {
         let folder_str = folder.to_string_lossy();
         let bytes = serde_json::to_vec(&LoadFrame {
@@ -312,7 +423,7 @@ impl RunningChild {
             threads,
         })
         .map_err(|e| io::Error::new(ErrorKind::InvalidData, e))?;
-        write_frame(&mut self.stdin, TAG_LOAD, &bytes)
+        self.enqueue_frame(TAG_LOAD, bytes)
     }
 
     fn send_begin(
@@ -329,7 +440,7 @@ impl RunningChild {
             boost_score,
         })
         .map_err(|e| io::Error::new(ErrorKind::InvalidData, e))?;
-        write_frame(&mut self.stdin, TAG_BEGIN, &bytes)
+        self.enqueue_frame(TAG_BEGIN, bytes)
     }
 
     fn send_audio(&mut self, samples: &[i16]) -> io::Result<()> {
@@ -337,25 +448,32 @@ impl RunningChild {
         for &s in samples {
             bytes.extend_from_slice(&s.to_le_bytes());
         }
-        write_frame(&mut self.stdin, TAG_AUDIO, &bytes)
+        self.enqueue_frame(TAG_AUDIO, bytes)
     }
 
     fn send_end(&mut self, id: u64) -> io::Result<()> {
         let bytes = serde_json::to_vec(&IdFrame { id })
             .map_err(|e| io::Error::new(ErrorKind::InvalidData, e))?;
-        write_frame(&mut self.stdin, TAG_END, &bytes)
+        self.enqueue_frame(TAG_END, bytes)
     }
 
     fn send_drop(&mut self, id: u64) -> io::Result<()> {
         let bytes = serde_json::to_vec(&IdFrame { id })
             .map_err(|e| io::Error::new(ErrorKind::InvalidData, e))?;
-        write_frame(&mut self.stdin, TAG_DROP, &bytes)
+        self.enqueue_frame(TAG_DROP, bytes)
     }
 
     fn stop(mut self) {
-        drop(self.stdin);
+        self.writer_state.cancel.store(true, Ordering::Release);
+        drop(self.stdin_tx.take());
+        // Kill and reap BEFORE joining writer/reader threads so a child that
+        // stopped reading stdin closes its pipe read-end immediately and wakes
+        // any blocked `write_all` with BrokenPipe.
         let _ = self.child.kill();
         let _ = self.child.wait();
+        if let Some(join) = self.writer_join.take() {
+            let _ = join.join();
+        }
         if let Some(join) = self.reader_join.take() {
             let _ = join.join();
         }
@@ -450,6 +568,99 @@ impl Drop for LocalEngineSupervisor {
 enum ActorEvent {
     Cmd(EngineCmd),
     Reply(u64, HelperReply),
+    WriteDrained(u64),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum StallKind {
+    WriteStall,
+    LoadStall,
+    FinishStall,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum WaitAction {
+    Block,
+    IdleUnload(Instant),
+    Poll(Instant),
+    Stall { deadline: Instant, kind: StallKind },
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn compute_wait_action(
+    now: Instant,
+    has_active: bool,
+    end_sent: bool,
+    has_child: bool,
+    child_ready: bool,
+    child_last_activity: Option<Instant>,
+    pending_writes: usize,
+    active_write_started: Option<Instant>,
+    last_write_completed: Option<Instant>,
+    idle_deadline: Option<Instant>,
+) -> WaitAction {
+    let mut earliest: Option<(Instant, WaitAction)> = None;
+    let mut consider = |deadline: Instant, action: WaitAction| {
+        if earliest.map(|(best, _)| deadline < best).unwrap_or(true) {
+            earliest = Some((deadline, action));
+        }
+    };
+
+    if has_child && pending_writes > 0 {
+        if let Some(started) = active_write_started {
+            let deadline = started + HELPER_WRITE_STALL_TIMEOUT;
+            consider(
+                deadline,
+                WaitAction::Stall {
+                    deadline,
+                    kind: StallKind::WriteStall,
+                },
+            );
+        } else {
+            let deadline = now + WRITE_PICKUP_POLL_INTERVAL;
+            consider(deadline, WaitAction::Poll(deadline));
+        }
+    }
+
+    if has_active && has_child && !child_ready {
+        if let Some(last_activity) = child_last_activity {
+            let deadline = last_activity + HELPER_LOAD_STALL_TIMEOUT;
+            consider(
+                deadline,
+                WaitAction::Stall {
+                    deadline,
+                    kind: StallKind::LoadStall,
+                },
+            );
+        }
+    }
+
+    if has_active && end_sent && has_child && pending_writes == 0 {
+        let base = match (child_last_activity, last_write_completed) {
+            (Some(a), Some(b)) => a.max(b),
+            (Some(a), None) => a,
+            (None, Some(b)) => b,
+            (None, None) => now,
+        };
+        let deadline = base + HELPER_FINISH_STALL_TIMEOUT;
+        consider(
+            deadline,
+            WaitAction::Stall {
+                deadline,
+                kind: StallKind::FinishStall,
+            },
+        );
+    }
+
+    if !has_active && has_child {
+        if let Some(deadline) = idle_deadline {
+            consider(deadline, WaitAction::IdleUnload(deadline));
+        }
+    }
+
+    earliest
+        .map(|(_, action)| action)
+        .unwrap_or(WaitAction::Block)
 }
 
 fn spawn_helper_child(
@@ -476,7 +687,7 @@ fn spawn_helper_child(
         .spawn()
         .map_err(|err| format!("Could not start local voice engine: {err}"))?;
 
-    let stdin = child
+    let stdin: ChildStdin = child
         .stdin
         .take()
         .ok_or_else(|| "Voice engine stdin unavailable".to_string())?;
@@ -485,7 +696,67 @@ fn spawn_helper_child(
         .take()
         .ok_or_else(|| "Voice engine stdout unavailable".to_string())?;
 
-    let reader_join = std::thread::Builder::new()
+    let now = Instant::now();
+    let writer_state = Arc::new(WriterState::new(now));
+    let (stdin_tx, stdin_rx) = mpsc::channel::<WriterFrame>();
+
+    let writer_state_for_thread = Arc::clone(&writer_state);
+    let writer_event_tx = event_tx.clone();
+    let writer_join = match std::thread::Builder::new()
+        .name("clio-voice-stdin".to_string())
+        .spawn(move || {
+            let mut writer = BufWriter::new(stdin);
+            while let Ok(frame) = stdin_rx.recv() {
+                if writer_state_for_thread.cancel.load(Ordering::Acquire) {
+                    writer_state_for_thread
+                        .pending_writes
+                        .fetch_sub(1, Ordering::AcqRel);
+                    break;
+                }
+                if let Ok(mut guard) = writer_state_for_thread.active_write_started.lock() {
+                    *guard = Some(Instant::now());
+                }
+                let write_res = write_frame(&mut writer, frame.tag, &frame.payload);
+                let completed_at = Instant::now();
+                if let Ok(mut guard) = writer_state_for_thread.active_write_started.lock() {
+                    *guard = None;
+                }
+                let remaining = writer_state_for_thread
+                    .pending_writes
+                    .fetch_sub(1, Ordering::AcqRel)
+                    .saturating_sub(1);
+                match write_res {
+                    Ok(()) => {
+                        if let Ok(mut guard) = writer_state_for_thread.last_write_completed.lock() {
+                            *guard = completed_at;
+                        }
+                        if remaining == 0 || remaining == WRITE_DRAIN_LOW_WATER {
+                            let _ = writer_event_tx.send(ActorEvent::WriteDrained(generation));
+                        }
+                    }
+                    Err(err) => {
+                        if !writer_state_for_thread.cancel.load(Ordering::Acquire) {
+                            let _ = writer_event_tx.send(ActorEvent::Reply(
+                                generation,
+                                HelperReply::WriteFailed(format!(
+                                    "Local voice engine stdin write failed: {err}"
+                                )),
+                            ));
+                        }
+                        break;
+                    }
+                }
+            }
+        }) {
+        Ok(join) => Some(join),
+        Err(err) => {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(format!("Could not start voice stdin thread: {err}"));
+        }
+    };
+
+    let reader_join = match std::thread::Builder::new()
         .name("clio-voice-stdout".to_string())
         .spawn(move || {
             let mut reader = BufReader::new(stdout);
@@ -502,17 +773,30 @@ fn spawn_helper_child(
                     }
                 }
             }
-        })
-        .ok();
+        }) {
+        Ok(join) => Some(join),
+        Err(err) => {
+            writer_state.cancel.store(true, Ordering::Release);
+            drop(stdin_tx);
+            let _ = child.kill();
+            let _ = child.wait();
+            if let Some(join) = writer_join {
+                let _ = join.join();
+            }
+            return Err(format!("Could not start voice stdout thread: {err}"));
+        }
+    };
 
     let mut running = RunningChild {
         child,
-        stdin: BufWriter::new(stdin),
+        stdin_tx: Some(stdin_tx),
+        writer_state,
         loaded_model_id: model_id,
         loaded_dir: model_dir.to_path_buf(),
         loaded_threads: threads,
         ready: false,
-        last_activity: Instant::now(),
+        last_activity: now,
+        writer_join,
         reader_join,
     };
 
@@ -551,28 +835,30 @@ fn run_supervisor(cmd_rx: Receiver<EngineCmd>) {
     let mut last_keep_loaded_minutes: u32 = 10;
 
     loop {
-        enum WaitKind {
-            None,
-            IdleUnload(Instant),
-            LoadStall(Instant),
-            FinishStall(Instant),
-        }
+        let now = Instant::now();
+        let wait_action = compute_wait_action(
+            now,
+            active.is_some(),
+            active.as_ref().map(|a| a.end_sent).unwrap_or(false),
+            child.is_some(),
+            child.as_ref().map(|c| c.ready).unwrap_or(false),
+            child.as_ref().map(|c| c.last_activity),
+            child.as_ref().map(|c| c.pending_writes()).unwrap_or(0),
+            child.as_ref().and_then(|c| c.active_write_started()),
+            child.as_ref().map(|c| c.last_write_completed()),
+            idle_deadline,
+        );
 
-        let wait_kind = match (&active, &child, idle_deadline) {
-            (Some(_), Some(c), _) if !c.ready => {
-                WaitKind::LoadStall(c.last_activity + HELPER_LOAD_STALL_TIMEOUT)
+        let recv_result = match wait_action {
+            WaitAction::Block => event_rx.recv().map_err(|_| ()),
+            WaitAction::Poll(deadline) => {
+                match event_rx.recv_timeout(deadline.saturating_duration_since(now)) {
+                    Ok(ev) => Ok(ev),
+                    Err(mpsc::RecvTimeoutError::Timeout) => continue,
+                    Err(mpsc::RecvTimeoutError::Disconnected) => break,
+                }
             }
-            (Some(act), Some(c), _) if act.end_sent => {
-                WaitKind::FinishStall(c.last_activity + HELPER_FINISH_STALL_TIMEOUT)
-            }
-            (None, Some(_), Some(deadline)) => WaitKind::IdleUnload(deadline),
-            _ => WaitKind::None,
-        };
-
-        let recv_result = match wait_kind {
-            WaitKind::None => event_rx.recv().map_err(|_| ()),
-            WaitKind::IdleUnload(deadline) => {
-                let now = Instant::now();
+            WaitAction::IdleUnload(deadline) => {
                 if now >= deadline {
                     if let Some(c) = child.take() {
                         c.stop();
@@ -594,13 +880,14 @@ fn run_supervisor(cmd_rx: Receiver<EngineCmd>) {
                     Err(mpsc::RecvTimeoutError::Disconnected) => break,
                 }
             }
-            WaitKind::LoadStall(deadline) | WaitKind::FinishStall(deadline) => {
-                let reason = if matches!(wait_kind, WaitKind::LoadStall(_)) {
-                    "Local voice engine timed out while loading the model."
-                } else {
-                    "Local voice engine stopped responding while finishing transcription."
+            WaitAction::Stall { deadline, kind } => {
+                let reason = match kind {
+                    StallKind::WriteStall => "Local voice engine stopped reading audio input.",
+                    StallKind::LoadStall => "Local voice engine timed out while loading the model.",
+                    StallKind::FinishStall => {
+                        "Local voice engine stopped responding while finishing transcription."
+                    }
                 };
-                let now = Instant::now();
                 let ev_opt = if now >= deadline {
                     None
                 } else {
@@ -614,6 +901,9 @@ fn run_supervisor(cmd_rx: Receiver<EngineCmd>) {
                     Some(ev) => Ok(ev),
                     None => {
                         let taken = active.take();
+                        if taken.is_none() {
+                            idle_deadline = None;
+                        }
                         handle_helper_crash(
                             &mut child,
                             &mut active,
@@ -645,10 +935,14 @@ fn run_supervisor(cmd_rx: Receiver<EngineCmd>) {
                 break;
             }
             ActorEvent::Cmd(EngineCmd::Start { request, sink }) => {
+                let now = Instant::now();
                 // Cancel any prior active dictation on the helper.
                 if let Some(mut prev) = active.take() {
                     let drop_failed = match child.as_mut() {
-                        Some(c) if prev.stream_begun => c.send_drop(prev.stream_id).is_err(),
+                        Some(c) if prev.stream_begun => {
+                            c.is_write_stalled(now, DISCARD_WEDGED_WRITE_THRESHOLD)
+                                || c.send_drop(prev.stream_id).is_err()
+                        }
                         _ => false,
                     };
                     if drop_failed {
@@ -681,12 +975,13 @@ fn run_supervisor(cmd_rx: Receiver<EngineCmd>) {
                     finishing_reply: None,
                 };
 
-                // Reuse existing child if same model & threads; otherwise spawn/reload.
+                // Reuse existing child if same model & threads and not wedged; otherwise respawn.
                 let needs_new_child = match &child {
                     Some(c) => {
                         c.loaded_model_id != request.model_id
                             || c.loaded_dir != request.model_dir
                             || c.loaded_threads != request.threads
+                            || c.is_write_stalled(now, DISCARD_WEDGED_WRITE_THRESHOLD)
                     }
                     None => true,
                 };
@@ -777,7 +1072,7 @@ fn run_supervisor(cmd_rx: Receiver<EngineCmd>) {
                 act.finishing_reply = Some(reply);
                 if let Some(ref mut c) = child {
                     if c.ready && act.stream_begun {
-                        if let Err(err) = flush_remaining_and_end(c, act) {
+                        if let Err(err) = flush_and_maybe_end(c, act) {
                             let taken = active.take();
                             handle_helper_crash(
                                 &mut child,
@@ -801,10 +1096,15 @@ fn run_supervisor(cmd_rx: Receiver<EngineCmd>) {
                     .map(|a| a.request.session_id == session_id)
                     .unwrap_or(false);
                 if should_drop {
+                    let now = Instant::now();
                     if let Some(mut act) = active.take() {
                         let drop_failed = match child.as_mut() {
-                            Some(c) if act.stream_begun => c.send_drop(act.stream_id).is_err(),
-                            _ => false,
+                            Some(c) if act.stream_begun => {
+                                c.is_write_stalled(now, DISCARD_WEDGED_WRITE_THRESHOLD)
+                                    || c.send_drop(act.stream_id).is_err()
+                            }
+                            Some(c) => c.is_write_stalled(now, DISCARD_WEDGED_WRITE_THRESHOLD),
+                            None => false,
                         };
                         if drop_failed {
                             if let Some(old) = child.take() {
@@ -816,6 +1116,26 @@ fn run_supervisor(cmd_rx: Receiver<EngineCmd>) {
                         }
                     }
                     schedule_idle_unload(&mut child, &mut idle_deadline, last_keep_loaded_minutes);
+                }
+            }
+            ActorEvent::WriteDrained(reply_gen) => {
+                if reply_gen != generation {
+                    continue;
+                }
+                if let (Some(ref mut c), Some(ref mut act)) = (&mut child, &mut active) {
+                    if c.ready && act.stream_begun {
+                        if let Err(err) = flush_and_maybe_end(c, act) {
+                            let taken = active.take();
+                            handle_helper_crash(
+                                &mut child,
+                                &mut active,
+                                taken,
+                                &mut generation,
+                                &event_tx,
+                                Some(err.to_string()),
+                            );
+                        }
+                    }
                 }
             }
             ActorEvent::Reply(reply_gen, reply) => {
@@ -830,13 +1150,8 @@ fn run_supervisor(cmd_rx: Receiver<EngineCmd>) {
                         if let Some(ref mut c) = child {
                             c.ready = true;
                             if let Some(ref mut act) = active {
-                                let res = begin_and_flush(c, act).and_then(|()| {
-                                    if act.finishing_reply.is_some() {
-                                        flush_remaining_and_end(c, act)
-                                    } else {
-                                        Ok(())
-                                    }
-                                });
+                                let res = begin_and_flush(c, act)
+                                    .and_then(|()| flush_and_maybe_end(c, act));
                                 if let Err(err) = res {
                                     let taken = active.take();
                                     handle_helper_crash(
@@ -885,8 +1200,11 @@ fn run_supervisor(cmd_rx: Receiver<EngineCmd>) {
                             );
                         }
                     }
-                    HelperReply::Failed(reason) => {
+                    HelperReply::Failed(reason) | HelperReply::WriteFailed(reason) => {
                         let taken = active.take();
+                        if taken.is_none() {
+                            idle_deadline = None;
+                        }
                         handle_helper_crash(
                             &mut child,
                             &mut active,
@@ -919,11 +1237,12 @@ fn run_supervisor(cmd_rx: Receiver<EngineCmd>) {
 }
 
 fn flush_pending_audio(child: &mut RunningChild, act: &mut ActiveDictation) -> io::Result<()> {
-    while act.flushed_samples < act.replay_pcm.len() {
+    while act.flushed_samples < act.replay_pcm.len()
+        && child.pending_writes() < MAX_INFLIGHT_AUDIO_FRAMES
+    {
         let end = (act.flushed_samples + REPLAY_FRAME_SAMPLES).min(act.replay_pcm.len());
         child.send_audio(&act.replay_pcm[act.flushed_samples..end])?;
         act.flushed_samples = end;
-        child.last_activity = Instant::now();
     }
     Ok(())
 }
@@ -938,15 +1257,16 @@ fn begin_and_flush(child: &mut RunningChild, act: &mut ActiveDictation) -> io::R
     act.stream_begun = true;
     act.end_sent = false;
     act.flushed_samples = 0;
-    child.last_activity = Instant::now();
     flush_pending_audio(child, act)
 }
 
-fn flush_remaining_and_end(child: &mut RunningChild, act: &mut ActiveDictation) -> io::Result<()> {
+fn flush_and_maybe_end(child: &mut RunningChild, act: &mut ActiveDictation) -> io::Result<()> {
     flush_pending_audio(child, act)?;
-    child.send_end(act.stream_id)?;
-    act.end_sent = true;
-    child.last_activity = Instant::now();
+    if act.finishing_reply.is_some() && !act.end_sent && act.flushed_samples >= act.replay_pcm.len()
+    {
+        child.send_end(act.stream_id)?;
+        act.end_sent = true;
+    }
     Ok(())
 }
 
@@ -961,6 +1281,7 @@ fn handle_helper_crash(
     if let Some(old) = child.take() {
         old.stop();
     }
+    *generation = generation.wrapping_add(1);
     let Some(mut act) = dictation else {
         return;
     };
@@ -975,7 +1296,6 @@ fn handle_helper_crash(
         if act.replay_floor_text.is_empty() && !act.last_text.is_empty() {
             act.replay_floor_text = act.last_text.clone();
         }
-        *generation = generation.wrapping_add(1);
 
         let respawn = locate_voice_helper().and_then(|bin| {
             spawn_helper_child(

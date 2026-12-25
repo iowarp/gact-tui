@@ -10,7 +10,9 @@
 
 use crate::voice::capture::{PcmResampler, CHUNK_SAMPLES};
 use crate::voice::elevenlabs::{exchange_single_use_token, save_api_key_at, TokenExchangeError};
-use crate::voice::engine::{replay_text_caught_up, strength_to_boost_score};
+use crate::voice::engine::{
+    compute_wait_action, replay_text_caught_up, strength_to_boost_score, StallKind, WaitAction,
+};
 use crate::voice::models::{
     download_and_install_entry, model_dir, model_part_path, ModelCatalogEntry, ModelManager,
     REQUIRED_MODEL_FILES,
@@ -31,7 +33,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::thread;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 fn temp_test_dir(tag: &str) -> PathBuf {
     let nanos = SystemTime::now()
@@ -701,5 +703,125 @@ fn boost_strength_and_replay_regression_guard_match_plan() {
     assert!(replay_text_caught_up(
         "hello world from clio desktop",
         "hello world from clio"
+    ));
+}
+
+#[test]
+fn engine_wait_action_handles_write_stall_without_false_timeouts_on_healthy_speech() {
+    let now = Instant::now();
+
+    // Long healthy speech: helper is ready, active utterance running, no pending writes ->
+    // wait indefinitely (no false timeout no matter how long the utterance runs).
+    assert_eq!(
+        compute_wait_action(
+            now,
+            true,
+            false,
+            true,
+            true,
+            Some(now),
+            0,
+            None,
+            Some(now),
+            None
+        ),
+        WaitAction::Block
+    );
+
+    // Frame queued in writer channel but writer has not marked active_write_started yet ->
+    // short poll so we never sleep forever missing a stalled write.
+    assert!(matches!(
+        compute_wait_action(
+            now,
+            true,
+            false,
+            true,
+            true,
+            Some(now),
+            1,
+            None,
+            Some(now),
+            None
+        ),
+        WaitAction::Poll(_)
+    ));
+
+    // Writer blocked inside write_all -> bounded WriteStall watchdog fires even while active.
+    assert!(matches!(
+        compute_wait_action(
+            now,
+            true,
+            false,
+            true,
+            true,
+            Some(now),
+            2,
+            Some(now),
+            Some(now),
+            None
+        ),
+        WaitAction::Stall {
+            kind: StallKind::WriteStall,
+            ..
+        }
+    ));
+
+    // After Finish has sent TAG_END, while TAG_END is still writing, WriteStall leads;
+    // once all writes drain (pending_writes == 0), FinishStall guards helper Done reply.
+    assert!(matches!(
+        compute_wait_action(
+            now,
+            true,
+            true,
+            true,
+            true,
+            Some(now),
+            1,
+            Some(now),
+            Some(now),
+            None
+        ),
+        WaitAction::Stall {
+            kind: StallKind::WriteStall,
+            ..
+        }
+    ));
+    assert!(matches!(
+        compute_wait_action(
+            now,
+            true,
+            true,
+            true,
+            true,
+            Some(now),
+            0,
+            None,
+            Some(now),
+            None
+        ),
+        WaitAction::Stall {
+            kind: StallKind::FinishStall,
+            ..
+        }
+    ));
+
+    // Model still loading without pending writes -> LoadStall guards Ready reply.
+    assert!(matches!(
+        compute_wait_action(
+            now,
+            true,
+            false,
+            true,
+            false,
+            Some(now),
+            0,
+            None,
+            Some(now),
+            None
+        ),
+        WaitAction::Stall {
+            kind: StallKind::LoadStall,
+            ..
+        }
     ));
 }
