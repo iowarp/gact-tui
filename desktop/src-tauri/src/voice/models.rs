@@ -396,15 +396,16 @@ impl<'a> RunContext<'a> {
         match &self.owner {
             None => f(None),
             Some(owner) => {
-                let mut map = owner.manager.active.lock().map_err(|_| RunAbort::Stale)?;
-                let owns = map
+                let mut mgr_state = owner.manager.state.lock().map_err(|_| RunAbort::Stale)?;
+                let owns = mgr_state
+                    .active
                     .get(&owner.id)
                     .map(|active| active.run_id == owner.run_id)
                     .unwrap_or(false);
                 if !owns {
                     return Err(RunAbort::Stale);
                 }
-                f(Some(&mut map))
+                f(Some(&mut mgr_state.active))
             }
         }
     }
@@ -1117,11 +1118,27 @@ struct ActiveDownload {
     state: VoiceModelState,
 }
 
+struct ManagerState {
+    active: HashMap<VoiceModelId, ActiveDownload>,
+    shutting_down: bool,
+}
+
+/// Download already validated and registered in `ModelManager` under its state
+/// lock, ready to have its worker thread spawned outside the lock.
+pub(crate) struct PreparedDownload {
+    id: VoiceModelId,
+    run_id: u64,
+    entry: ModelCatalogEntry,
+    cancel: Arc<AtomicBool>,
+    delete_part_on_cancel: Arc<AtomicBool>,
+    initial: VoiceModelState,
+}
+
 /// Coordinates active model downloads and disk status across all desktop windows.
 pub struct ModelManager {
     models_dir: PathBuf,
     catalog: HashMap<VoiceModelId, ModelCatalogEntry>,
-    active: Mutex<HashMap<VoiceModelId, ActiveDownload>>,
+    state: Mutex<ManagerState>,
     next_run_id: AtomicU64,
 }
 
@@ -1142,7 +1159,10 @@ impl ModelManager {
         Self {
             models_dir: models_dir_from_storage_root(storage_root),
             catalog,
-            active: Mutex::new(HashMap::new()),
+            state: Mutex::new(ManagerState {
+                active: HashMap::new(),
+                shutting_down: false,
+            }),
             next_run_id: AtomicU64::new(1),
         }
     }
@@ -1159,11 +1179,11 @@ impl ModelManager {
     }
 
     pub fn status_all(&self) -> Vec<VoiceModelState> {
-        let guard = self.active.lock().ok();
+        let guard = self.state.lock().ok();
         VoiceModelId::ALL
             .into_iter()
             .map(|id| {
-                if let Some(active) = guard.as_ref().and_then(|map| map.get(&id)) {
+                if let Some(active) = guard.as_ref().and_then(|s| s.active.get(&id)) {
                     active.state.clone()
                 } else {
                     disk_model_state(&self.models_dir, &self.catalog_for(id))
@@ -1189,16 +1209,25 @@ impl ModelManager {
         }
     }
 
-    /// Automatically resume any interrupted `.part` downloads found on disk at
-    /// startup (from a network drop, app exit, or crash). User-initiated
-    /// cancellations either remove `.part` or leave `<id>.cancelled`, which is
-    /// cleaned up here without resuming.
-    pub fn resume_interrupted_downloads<F>(self: &Arc<Self>, emit: F)
-    where
-        F: Fn(VoiceModelState) + Send + Sync + 'static,
-    {
-        let emit = Arc::new(emit);
+    /// Atomically discover interrupted `.part` downloads, clean up stale
+    /// prior-session cancel markers / zero-length partials, and register every
+    /// resumable download in `state.active` under `self.state.lock()`.
+    ///
+    /// Performs only local metadata/unlink checks (no network I/O or thread
+    /// spawns) so callers can publish the manager to IPC and shutdown only
+    /// after startup discovery and registration are complete.
+    pub(crate) fn prepare_interrupted_downloads(&self) -> Vec<PreparedDownload> {
+        let Ok(mut mgr_state) = self.state.lock() else {
+            return Vec::new();
+        };
+        if mgr_state.shutting_down {
+            return Vec::new();
+        }
+        let mut prepared = Vec::new();
         for id in VoiceModelId::ALL {
+            if mgr_state.active.contains_key(&id) {
+                continue;
+            }
             let part_path = model_part_path(&self.models_dir, id);
             let marker_path = model_cancel_marker_path(&self.models_dir, id);
             if is_model_installed(&self.models_dir, id) {
@@ -1225,9 +1254,70 @@ impl ModelManager {
                 let _ = remove_file_if_exists(&part_path);
                 continue;
             }
-            let emit_clone = Arc::clone(&emit);
-            let _ = self.start_download(id, move |state| emit_clone(state));
+            let entry = self.catalog_for(id);
+            let cancel = Arc::new(AtomicBool::new(false));
+            let delete_part_on_cancel = Arc::new(AtomicBool::new(false));
+            let run_id = self.next_run_id.fetch_add(1, Ordering::Relaxed);
+            let initial = phase_state(
+                id,
+                VoiceModelPhase::Downloading,
+                meta.len().min(entry.download_bytes),
+                entry.download_bytes,
+                None,
+            );
+            mgr_state.active.insert(
+                id,
+                ActiveDownload {
+                    run_id,
+                    cancel: Arc::clone(&cancel),
+                    delete_part_on_cancel: Arc::clone(&delete_part_on_cancel),
+                    state: initial.clone(),
+                },
+            );
+            prepared.push(PreparedDownload {
+                id,
+                run_id,
+                entry,
+                cancel,
+                delete_part_on_cancel,
+                initial,
+            });
         }
+        prepared
+    }
+
+    /// Launch worker threads for downloads previously registered via
+    /// [`Self::prepare_interrupted_downloads`]. If a registered download was
+    /// cancelled, removed, or paused for shutdown before launch, finalizes it
+    /// cleanly without spawning a worker.
+    pub(crate) fn launch_prepared_downloads<F>(
+        self: &Arc<Self>,
+        prepared: Vec<PreparedDownload>,
+        emit: F,
+    ) where
+        F: Fn(VoiceModelState) + Send + Sync + 'static,
+    {
+        let emit = Arc::new(emit);
+        for item in prepared {
+            let _ = self.launch_prepared_download(item, Arc::clone(&emit), |thread_name, work| {
+                std::thread::Builder::new()
+                    .name(thread_name)
+                    .spawn(work)
+                    .map(|_| ())
+            });
+        }
+    }
+
+    /// Automatically resume any interrupted `.part` downloads found on disk at
+    /// startup (from a network drop, app exit, or crash). User-initiated
+    /// cancellations either remove `.part` or leave `<id>.cancelled`, which is
+    /// cleaned up here without resuming.
+    pub fn resume_interrupted_downloads<F>(self: &Arc<Self>, emit: F)
+    where
+        F: Fn(VoiceModelState) + Send + Sync + 'static,
+    {
+        let prepared = self.prepare_interrupted_downloads();
+        self.launch_prepared_downloads(prepared, emit);
     }
 
     /// Start an asynchronous download for `id`. Idempotent if already running.
@@ -1261,12 +1351,15 @@ impl ModelManager {
         let run_id = self.next_run_id.fetch_add(1, Ordering::Relaxed);
         let emit = Arc::new(emit);
 
-        let initial = {
-            let mut map = self
-                .active
+        let prepared = {
+            let mut mgr_state = self
+                .state
                 .lock()
                 .map_err(|_| "Voice model manager state poisoned".to_string())?;
-            if let Some(existing) = map.get(&id) {
+            if mgr_state.shutting_down {
+                return Err("Voice service is shutting down.".to_string());
+            }
+            if let Some(existing) = mgr_state.active.get(&id) {
                 if is_inflight_phase(existing.state.phase) {
                     return Ok(());
                 }
@@ -1289,7 +1382,7 @@ impl ModelManager {
                 entry.download_bytes,
                 None,
             );
-            map.insert(
+            mgr_state.active.insert(
                 id,
                 ActiveDownload {
                     run_id,
@@ -1298,9 +1391,64 @@ impl ModelManager {
                     state: initial.clone(),
                 },
             );
-            initial
+            PreparedDownload {
+                id,
+                run_id,
+                entry,
+                cancel,
+                delete_part_on_cancel,
+                initial,
+            }
         };
+
+        self.launch_prepared_download(prepared, emit, spawn_worker)
+    }
+
+    fn launch_prepared_download<F, S>(
+        self: &Arc<Self>,
+        prepared: PreparedDownload,
+        emit: Arc<F>,
+        spawn_worker: S,
+    ) -> Result<(), String>
+    where
+        F: Fn(VoiceModelState) + Send + Sync + 'static,
+        S: FnOnce(String, Box<dyn FnOnce() + Send + 'static>) -> io::Result<()>,
+    {
+        let PreparedDownload {
+            id,
+            run_id,
+            entry,
+            cancel,
+            delete_part_on_cancel,
+            initial,
+        } = prepared;
+        let initial_bytes = initial.bytes_downloaded;
+
+        if cancel.load(Ordering::Acquire) {
+            return self.finalize_cancelled_before_spawn(
+                id,
+                run_id,
+                &entry,
+                &cancel,
+                &delete_part_on_cancel,
+                initial_bytes,
+                &*emit,
+            );
+        }
+
         emit(initial);
+
+        if cancel.load(Ordering::Acquire) {
+            return self.finalize_cancelled_before_spawn(
+                id,
+                run_id,
+                &entry,
+                &cancel,
+                &delete_part_on_cancel,
+                initial_bytes,
+                &*emit,
+            );
+        }
 
         let manager = Arc::clone(self);
         let worker_entry = entry.clone();
@@ -1322,8 +1470,8 @@ impl ModelManager {
                     }),
                 );
                 let result = run_download_pipeline(&ctx, None, &mut |state| {
-                    let should_emit = if let Ok(mut map) = manager.active.lock() {
-                        if let Some(active) = map.get_mut(&id) {
+                    let should_emit = if let Ok(mut mgr_state) = manager.state.lock() {
+                        if let Some(active) = mgr_state.active.get_mut(&id) {
                             if active.run_id == run_id && !worker_cancel.load(Ordering::Acquire) {
                                 active.state = state.clone();
                                 true
@@ -1388,6 +1536,40 @@ impl ModelManager {
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
+    fn finalize_cancelled_before_spawn<F>(
+        &self,
+        id: VoiceModelId,
+        run_id: u64,
+        entry: &ModelCatalogEntry,
+        cancel: &AtomicBool,
+        delete_part_on_cancel: &AtomicBool,
+        bytes: u64,
+        emit: &F,
+    ) -> Result<(), String>
+    where
+        F: Fn(VoiceModelState),
+    {
+        if let Some(state) = self.finalize_run(
+            id,
+            run_id,
+            entry,
+            cancel,
+            delete_part_on_cancel,
+            Err(RunAbort::Cancelled(bytes)),
+        ) {
+            let was_failed = state.phase == VoiceModelPhase::Failed;
+            let error_detail = state.error_message.clone();
+            emit(state);
+            if was_failed {
+                return Err(error_detail.unwrap_or_else(|| {
+                    "Could not finalize cancelled model download.".to_string()
+                }));
+            }
+        }
+        Ok(())
+    }
+
     fn finalize_run(
         &self,
         id: VoiceModelId,
@@ -1397,7 +1579,8 @@ impl ModelManager {
         delete_part_on_cancel: &AtomicBool,
         result: Result<VoiceModelState, RunAbort>,
     ) -> Option<VoiceModelState> {
-        let mut map = self.active.lock().ok()?;
+        let mut mgr_state = self.state.lock().ok()?;
+        let map = &mut mgr_state.active;
 
         if let Ok(ready) = result {
             // `RunContext::promote_if_owner` already verified ownership and
@@ -1467,10 +1650,11 @@ impl ModelManager {
     {
         let entry = self.catalog_for(id);
         let (state_to_emit, result) = {
-            let mut map = self
-                .active
+            let mut mgr_state = self
+                .state
                 .lock()
                 .map_err(|_| "Voice model manager state poisoned".to_string())?;
+            let map = &mut mgr_state.active;
             let marker_path = model_cancel_marker_path(&self.models_dir, id);
 
             if let Some(active) = map.get(&id) {
@@ -1514,12 +1698,14 @@ impl ModelManager {
         result
     }
 
-    /// App-shutdown pause: signal active downloads to stop while preserving
-    /// `<id>.part` on disk (and writing no cancel marker) so the next startup
-    /// automatically resumes them.
+    /// App-shutdown pause: mark manager as shutting down so no later download
+    /// or startup resume can register new workers, and signal all active
+    /// downloads to stop while preserving `<id>.part` on disk (and writing no
+    /// cancel marker) so the next startup automatically resumes them.
     pub fn pause_all_for_shutdown(&self) {
-        if let Ok(map) = self.active.lock() {
-            for active in map.values() {
+        if let Ok(mut mgr_state) = self.state.lock() {
+            mgr_state.shutting_down = true;
+            for active in mgr_state.active.values() {
                 if is_inflight_phase(active.state.phase) {
                     active.cancel.store(true, Ordering::Release);
                 }
@@ -1533,11 +1719,11 @@ impl ModelManager {
     {
         let entry = self.catalog_for(id);
         let state = {
-            let mut map = self
-                .active
+            let mut mgr_state = self
+                .state
                 .lock()
                 .map_err(|_| "Voice model manager state poisoned".to_string())?;
-            if let Some(active) = map.remove(&id) {
+            if let Some(active) = mgr_state.active.remove(&id) {
                 active.delete_part_on_cancel.store(true, Ordering::Release);
                 active.cancel.store(true, Ordering::Release);
             }
