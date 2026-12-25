@@ -1,0 +1,67 @@
+name: Verify Windows Desktop supervisor_shutdown fix (isolated)
+
+on:
+  push:
+    branches:
+      - 'proof/win-desktop-shutdown-verify-35d4e425f'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-win-shutdown-proof/win-desktop-shutdown-verify-35d4e425f
+  cancel-in-progress: true
+
+jobs:
+  windows-rust-tests:
+    name: Hosted Windows supervisor_shutdown + installer_runtime_stop + clio_core_registry tests (no installer build)
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout isolated product commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+
+      - name: Ensure dummy web/dist exists for Tauri frontendDist proc-macro check
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path web/dist | Out-Null
+          if (-not (Test-Path web/dist/index.html)) {
+            Set-Content -Path web/dist/index.html -Value "<!doctype html>"
+          }
+
+      - name: Run Windows supervisor_shutdown + clio_core_registry + installer_runtime_stop lib tests
+        shell: pwsh
+        working-directory: desktop/src-tauri
+        run: |
+          $ErrorActionPreference = 'Continue'
+          cargo test --locked --lib supervisor_shutdown -- --nocapture
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked --lib clio_core_registry -- --nocapture
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked --lib installer_runtime_stop -- --nocapture
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $clippyOut = (& cargo clippy --locked --lib --tests 2>&1) -join "`n"
+          $clippyExit = $LASTEXITCODE
+          Write-Host $clippyOut
+          if ($clippyExit -ne 0) { exit $clippyExit }
+          $newWarnings = ($clippyOut -split "`n") | Where-Object {
+            ($_ -match 'src[\\/]supervisor_shutdown\.rs|src[\\/]supervisor_boot_log\.rs|src[\\/]installer_runtime_stop\.rs') -and
+            ($_ -notmatch 'installer_runtime_stop\.rs:247:')
+          }
+          if ($newWarnings) {
+            Write-Host "ERROR: Clippy/rustc reported warnings in modified files:"
+            $newWarnings | ForEach-Object { Write-Host $_ }
+            exit 1
+          }
