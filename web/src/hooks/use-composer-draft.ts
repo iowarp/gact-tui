@@ -14,6 +14,8 @@ export interface ComposerDraftSubmission {
   clearIfUnchanged: () => boolean;
   /** Whether the originating draft scope is currently the active live scope. */
   isOriginActive: () => boolean;
+  /** Releases this submission's tracking entry once settlement finishes or fails. */
+  release: () => void;
 }
 
 /**
@@ -107,20 +109,48 @@ interface LateDraftEntry {
  */
 const lateDraftUpdates = new Map<string, LateDraftEntry>();
 const lateDraftListeners = new Map<string, Set<() => void>>();
+interface PendingSubmission {
+  invalidated: boolean;
+}
+
+/**
+ * Tracks only currently outstanding submissions per draft key. Editing or
+ * clearing invalidates every active token for that key and removes the map
+ * entry immediately, while each token retains its invalidated flag until its
+ * callback settles and releases.
+ */
+function createSubmissionTracker() {
+  const pendingByKey = new Map<string, Set<PendingSubmission>>();
+  return {
+    register(key: string): PendingSubmission {
+      const token: PendingSubmission = { invalidated: false };
+      let pending = pendingByKey.get(key);
+      if (!pending) {
+        pending = new Set();
+        pendingByKey.set(key, pending);
+      }
+      pending.add(token);
+      return token;
+    },
+    release(key: string, token: PendingSubmission): void {
+      const pending = pendingByKey.get(key);
+      if (!pending) return;
+      pending.delete(token);
+      if (pending.size === 0) pendingByKey.delete(key);
+    },
+    invalidate(key: string): void {
+      const pending = pendingByKey.get(key);
+      if (!pending) return;
+      for (const token of pending) token.invalidated = true;
+      pendingByKey.delete(key);
+    },
+  };
+}
+
 /** Active mounted persisted draft hooks, keyed by storageKey, so reopening a session exposes live edits. */
 const liveScopeRegistry = new Map<string, ComposerDraftTargetBridge>();
-/** Monotonic edit counter per persisted storageKey so delayed send settlement never wipes newer edits. */
-const persistedDraftRevisions = new Map<string, number>();
-
-function readPersistedRevision(storageKey: string): number {
-  return persistedDraftRevisions.get(storageKey) ?? 0;
-}
-
-function bumpPersistedRevision(storageKey: string): number {
-  const next = readPersistedRevision(storageKey) + 1;
-  persistedDraftRevisions.set(storageKey, next);
-  return next;
-}
+/** Outstanding submissions per persisted storageKey; empty whenever no persisted submission is in flight. */
+const persistedPendingSubmissions = createSubmissionTracker();
 
 export function composerDraftStorageKey(endpoint: string, sessionId: string): string {
   return `clio:composer-draft:${JSON.stringify([endpoint, sessionId])}`;
@@ -157,7 +187,7 @@ export function writeComposerDraftForStorageKey(
     live.write(text, references);
     return;
   }
-  bumpPersistedRevision(storageKey);
+  persistedPendingSubmissions.invalidate(storageKey);
   storeText(storageKey, text);
   lateDraftUpdates.set(storageKey, { text, references: [...references] });
   const listeners = lateDraftListeners.get(storageKey);
@@ -288,25 +318,18 @@ function createLiveScopeState(
   let mounted = true;
   let activeScope = initialScope;
   let activeReferences = initialReferences;
-  const transientRevisions = new Map<string, number>();
+  const submissions = createSubmissionTracker();
   return {
-    bumpRevision(targetScope: string) {
-      const next = (transientRevisions.get(targetScope) ?? 0) + 1;
-      transientRevisions.set(targetScope, next);
-      return next;
-    },
     isActive(targetScope: string) {
       return mounted && activeScope === targetScope;
     },
     references() {
       return activeReferences;
     },
-    revision(targetScope: string) {
-      return transientRevisions.get(targetScope) ?? 0;
-    },
     setMounted(next: boolean) {
       mounted = next;
     },
+    submissions,
     sync(nextScope: string, nextReferences: readonly InlineReferenceSelection[]) {
       activeScope = nextScope;
       activeReferences = nextReferences;
@@ -380,13 +403,13 @@ export function useComposerDraft(
   }, [effectiveReferences, liveState, scope]);
 
   const draftBridge = useMemo<ComposerDraftTargetBridge>(() => {
-    const readRevision = () =>
-      storageKey ? readPersistedRevision(storageKey) : liveState.revision(scope);
-    const bumpRevision = () =>
-      storageKey ? bumpPersistedRevision(storageKey) : liveState.bumpRevision(scope);
+    const invalidateDraft = () => {
+      if (storageKey) persistedPendingSubmissions.invalidate(storageKey);
+      else liveState.submissions.invalidate(scope);
+    };
     const clearLive = () => {
       if (!liveState.isActive(scope)) return;
-      bumpRevision();
+      invalidateDraft();
       if (storageKey) {
         clearLateDraftUpdate(storageKey);
         saver.save(storageKey, '');
@@ -415,7 +438,7 @@ export function useComposerDraft(
       },
       write: (nextText: string, nextReferences: readonly InlineReferenceSelection[]) => {
         if (liveState.isActive(scope)) {
-          bumpRevision();
+          invalidateDraft();
           if (storageKey) {
             clearLateDraftUpdate(storageKey);
             saver.save(storageKey, nextText);
@@ -435,18 +458,32 @@ export function useComposerDraft(
       },
       clear: clearLive,
       captureSubmission: (trimmedText: string): ComposerDraftSubmission => {
-        const capturedRevision = readRevision();
+        const tracker = storageKey ? persistedPendingSubmissions : liveState.submissions;
+        const trackingKey = storageKey ?? scope;
+        const token = tracker.register(trackingKey);
         const capturedTrimmed = trimmedText.trim();
+        const release = () => {
+          token.invalidated = true;
+          tracker.release(trackingKey, token);
+        };
         return {
           isOriginActive: () =>
             storageKey ? liveScopeRegistry.has(storageKey) : liveState.isActive(scope),
+          release,
           clearIfUnchanged: () => {
+            if (token.invalidated) {
+              tracker.release(trackingKey, token);
+              return false;
+            }
             if (storageKey) {
-              if (readPersistedRevision(storageKey) !== capturedRevision) return false;
               const live = liveScopeRegistry.get(storageKey);
               if (live) {
                 const currentText = live.read()?.text ?? '';
-                if (currentText.trim() !== capturedTrimmed) return false;
+                if (currentText.trim() !== capturedTrimmed) {
+                  release();
+                  return false;
+                }
+                release();
                 live.clear?.();
                 return true;
               }
@@ -454,15 +491,25 @@ export function useComposerDraft(
                 saver.pendingText(storageKey) ??
                 lateDraftUpdates.get(storageKey)?.text ??
                 storedText(storageKey);
-              if (inactiveText.trim() !== capturedTrimmed) return false;
-              bumpPersistedRevision(storageKey);
+              if (inactiveText.trim() !== capturedTrimmed) {
+                release();
+                return false;
+              }
+              persistedPendingSubmissions.invalidate(storageKey);
+              release();
               clearLateDraftUpdate(storageKey);
               saver.saveInactive(storageKey, '');
               return true;
             }
-            if (!liveState.isActive(scope)) return false;
-            if (liveState.revision(scope) !== capturedRevision) return false;
-            if (text.read(scope, null).trim() !== capturedTrimmed) return false;
+            if (!liveState.isActive(scope)) {
+              release();
+              return false;
+            }
+            if (text.read(scope, null).trim() !== capturedTrimmed) {
+              release();
+              return false;
+            }
+            release();
             clearLive();
             return true;
           },
@@ -523,8 +570,8 @@ export function useComposerDraft(
   const onValueChange = useCallback(
     (value: string) => {
       if (!liveState.isActive(scope)) return;
-      if (storageKey) bumpPersistedRevision(storageKey);
-      else liveState.bumpRevision(scope);
+      if (storageKey) persistedPendingSubmissions.invalidate(storageKey);
+      else liveState.submissions.invalidate(scope);
       if (storageKey && lateDraftUpdates.has(storageKey)) {
         const pending = lateDraftUpdates.get(storageKey);
         clearLateDraftUpdate(storageKey);
@@ -544,8 +591,8 @@ export function useComposerDraft(
   const onReferencesChange = useCallback(
     (references: readonly InlineReferenceSelection[]) => {
       if (!liveState.isActive(scope)) return;
-      if (storageKey) bumpPersistedRevision(storageKey);
-      else liveState.bumpRevision(scope);
+      if (storageKey) persistedPendingSubmissions.invalidate(storageKey);
+      else liveState.submissions.invalidate(scope);
       if (storageKey) clearLateDraftUpdate(storageKey);
       patch({ references });
     },
@@ -554,8 +601,8 @@ export function useComposerDraft(
   const onAnnotationsChange = useCallback(
     (annotations: readonly CommentAttachment[]) => {
       if (!liveState.isActive(scope)) return;
-      if (storageKey) bumpPersistedRevision(storageKey);
-      else liveState.bumpRevision(scope);
+      if (storageKey) persistedPendingSubmissions.invalidate(storageKey);
+      else liveState.submissions.invalidate(scope);
       patch({ annotations });
     },
     [liveState, patch, scope, storageKey],

@@ -651,6 +651,7 @@ export function ClioComposer({
                 });
                 throw error;
               } finally {
+                commandSubmission?.release();
                 restoreInputFocusWhenReady();
               }
               return;
@@ -661,81 +662,85 @@ export function ClioComposer({
             setUploadFailure(undefined);
             uploadingFilenameRef.current = undefined;
             try {
-              await onSubmit({
-                behavior: messageBehavior,
-                delivery:
-                  state !== 'running'
-                    ? 'start'
-                    : // A send held from before the run began queues behind it.
-                      nextDeliveryRef.current && nextDeliveryRef.current !== 'start'
-                      ? nextDeliveryRef.current
-                      : 'queued',
-                files,
-                references: [
-                  ...picked,
-                  // An `@name` typed in full that exactly names a summon target is one too.
-                  ...typedSummons(text, summonTargets, picked),
-                  ...commentSessionParts(annotations),
-                ],
-                // Each typed reference stays where it was typed, as `@path` /
-                // `@label`; attached sources live in the tray, not the sentence.
-                text: withReferenceMentions(text, sourceAttachments.inlineReferences).trim(),
-                provider:
-                  selectedOption?.providerId ??
-                  (explicitModelSelection ? missingModel?.providerId : undefined),
-                model:
-                  selectedOption?.id ??
-                  (explicitModelSelection ? missingModel?.modelId : undefined),
-                onUploadProgress: (progress) => {
-                  uploadingFilenameRef.current = progress.filename;
-                  setUploadProgress(progress);
-                },
-                ...(variant === 'welcome' &&
-                spotter.value &&
-                messageBehavior.confirmation_policy === 'spotter-ai'
-                  ? { spotterModel: spotter.value }
-                  : {}),
-              });
-            } catch (error) {
-              setRefused(storeRefusal(error));
-              const reason = composerFailureReason(error, t`The service rejected it.`);
-              const failedFile = uploadingFilenameRef.current;
-              const retryDelivery = nextDeliveryRef.current;
-              setUploadProgress(undefined);
-              setUploadFailure({ filename: failedFile, message: reason });
-              toast.error(
-                failedFile
-                  ? t`${failedFile} could not be uploaded`
-                  : unreadableReply(error)
-                    ? t`Message may have been sent`
-                    : state === 'running'
-                      ? t`Message was not accepted`
-                      : t`Message was not sent`,
-                {
-                  description: t`${reason} Your message is still here.`,
-                  action: { label: t`Retry`, onClick: () => retrySend(retryDelivery) },
-                },
-              );
-              throw error;
-            } finally {
-              setUploadProgress(undefined);
-              restoreInputFocusWhenReady();
-            }
-            nextDeliveryRef.current = undefined;
-            setRefused(undefined);
-            await sourceAttachments.keep();
-            if (draftSubmission) {
-              draftSubmission.clearIfUnchanged();
-              if (draftSubmission.isOriginActive()) {
+              try {
+                await onSubmit({
+                  behavior: messageBehavior,
+                  delivery:
+                    state !== 'running'
+                      ? 'start'
+                      : // A send held from before the run began queues behind it.
+                        nextDeliveryRef.current && nextDeliveryRef.current !== 'start'
+                        ? nextDeliveryRef.current
+                        : 'queued',
+                  files,
+                  references: [
+                    ...picked,
+                    // An `@name` typed in full that exactly names a summon target is one too.
+                    ...typedSummons(text, summonTargets, picked),
+                    ...commentSessionParts(annotations),
+                  ],
+                  // Each typed reference stays where it was typed, as `@path` /
+                  // `@label`; attached sources live in the tray, not the sentence.
+                  text: withReferenceMentions(text, sourceAttachments.inlineReferences).trim(),
+                  provider:
+                    selectedOption?.providerId ??
+                    (explicitModelSelection ? missingModel?.providerId : undefined),
+                  model:
+                    selectedOption?.id ??
+                    (explicitModelSelection ? missingModel?.modelId : undefined),
+                  onUploadProgress: (progress) => {
+                    uploadingFilenameRef.current = progress.filename;
+                    setUploadProgress(progress);
+                  },
+                  ...(variant === 'welcome' &&
+                  spotter.value &&
+                  messageBehavior.confirmation_policy === 'spotter-ai'
+                    ? { spotterModel: spotter.value }
+                    : {}),
+                });
+              } catch (error) {
+                setRefused(storeRefusal(error));
+                const reason = composerFailureReason(error, t`The service rejected it.`);
+                const failedFile = uploadingFilenameRef.current;
+                const retryDelivery = nextDeliveryRef.current;
+                setUploadProgress(undefined);
+                setUploadFailure({ filename: failedFile, message: reason });
+                toast.error(
+                  failedFile
+                    ? t`${failedFile} could not be uploaded`
+                    : unreadableReply(error)
+                      ? t`Message may have been sent`
+                      : state === 'running'
+                        ? t`Message was not accepted`
+                        : t`Message was not sent`,
+                  {
+                    description: t`${reason} Your message is still here.`,
+                    action: { label: t`Retry`, onClick: () => retrySend(retryDelivery) },
+                  },
+                );
+                throw error;
+              } finally {
+                setUploadProgress(undefined);
+                restoreInputFocusWhenReady();
+              }
+              nextDeliveryRef.current = undefined;
+              setRefused(undefined);
+              await sourceAttachments.keep();
+              if (draftSubmission) {
+                draftSubmission.clearIfUnchanged();
+                if (draftSubmission.isOriginActive()) {
+                  window.dispatchEvent(new Event('clio:message-sent'));
+                }
+              } else {
+                if (latestInputRef.current.trim() === trimmed) {
+                  setInput('');
+                  setSelectedReferences([]);
+                  onAnnotationsChange?.([]);
+                }
                 window.dispatchEvent(new Event('clio:message-sent'));
               }
-            } else {
-              if (latestInputRef.current.trim() === trimmed) {
-                setInput('');
-                setSelectedReferences([]);
-                onAnnotationsChange?.([]);
-              }
-              window.dispatchEvent(new Event('clio:message-sent'));
+            } finally {
+              draftSubmission?.release();
             }
           }
         }}

@@ -163,6 +163,7 @@ function ScopedChildComposer({
             toast.message(t`Follow-up queued`);
           }
         } finally {
+          childDraftSubmission?.release();
           if (!controller.signal.aborted) setSending(false);
         }
       }}
