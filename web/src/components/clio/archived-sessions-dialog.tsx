@@ -3,6 +3,7 @@ import { ArchiveIcon, ArchiveRestoreIcon } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { DeleteIcon } from '@/lib/icon-vocabulary';
 import { isOfflineError, type ListState } from '@/lib/list-state';
 import { workspaceLabels } from '@/lib/workspace-labels';
@@ -78,31 +79,44 @@ export function ClioArchivedSessionsDialog({
     [sessions],
   );
 
+  const { captureOrigin, canApplyLiveUi, isMounted } = useConnectionActionOrigin();
+
   const restore = async (session: Session) => {
+    const origin = captureOrigin();
     const index = archived.indexOf(session);
     setPendingId(session.id);
     try {
       await onRestore(session.id);
-      toast.success(t`${ph({ title: session.title })} restored`);
-      focusRowAfter(listRef.current, index);
+      if (canApplyLiveUi(origin)) {
+        toast.success(t`${ph({ title: session.title })} restored`);
+        focusRowAfter(listRef.current, index);
+      }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t`Unable to restore the conversation`);
+      if (canApplyLiveUi(origin)) {
+        toast.error(error instanceof Error ? error.message : t`Unable to restore the conversation`);
+      }
     } finally {
-      setPendingId(undefined);
+      if (isMounted()) setPendingId(undefined);
     }
   };
 
   const remove = async () => {
     if (!deleteTarget) return;
-    setPendingId(deleteTarget.id);
+    const origin = captureOrigin();
+    const target = deleteTarget;
+    setPendingId(target.id);
     try {
-      await onDelete(deleteTarget.id);
-      toast.success(t`${ph({ title: deleteTarget.title })} deleted`);
-      setDeleteTarget(undefined);
+      await onDelete(target.id);
+      if (canApplyLiveUi(origin)) {
+        toast.success(t`${ph({ title: target.title })} deleted`);
+        setDeleteTarget(undefined);
+      }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t`Unable to delete the conversation`);
+      if (canApplyLiveUi(origin)) {
+        toast.error(error instanceof Error ? error.message : t`Unable to delete the conversation`);
+      }
     } finally {
-      setPendingId(undefined);
+      if (isMounted()) setPendingId(undefined);
     }
   };
 

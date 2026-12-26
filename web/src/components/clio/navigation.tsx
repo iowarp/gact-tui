@@ -14,6 +14,7 @@ import { useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Sidebar, SidebarContent, SidebarRail, useSidebar } from '@/components/ui/sidebar';
 import { useClioMenuConnections } from '@/hooks/use-clio-menu-connections';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { LeftBarDialogContext } from '@/hooks/use-left-bar-dialog';
 import { useRailKeyboard } from '@/hooks/use-rail-keyboard';
 import { useArchivedSessions } from '@/hooks/use-rail-sessions';
@@ -175,16 +176,32 @@ const ClioNavigationView = memo(function ClioNavigationView({
       },
     });
   };
+  const { captureOrigin, canApplyLiveUi } = useConnectionActionOrigin();
   const downloadSession = async (
     sessionId: string,
     title: string,
     mode: import('@clio/core/v3').SessionExportMode,
     options?: import('@clio/core/v3').SessionExportOptions,
-  ) => downloadSessionExport(actions, settings.endpoint, sessionId, title, mode, options);
+  ) => {
+    const origin = captureOrigin();
+    return downloadSessionExport(
+      actions,
+      origin.endpoint,
+      sessionId,
+      title,
+      mode,
+      options,
+      () => canApplyLiveUi(origin),
+    );
+  };
   const runNavigationAction = (action: () => Promise<void>, success: string) => {
+    const origin = captureOrigin();
     void action()
-      .then(() => toast.success(success))
+      .then(() => {
+        if (canApplyLiveUi(origin)) toast.success(success);
+      })
       .catch((reason: unknown) => {
+        if (!canApplyLiveUi(origin)) return;
         console.error('Navigation action failed', reason);
         toast.error(reason instanceof Error ? reason.message : String(reason), {
           duration: Infinity,
@@ -300,15 +317,20 @@ const ClioNavigationView = memo(function ClioNavigationView({
           event.currentTarget.value = '';
           importWorkspaceRef.current = undefined;
           if (!file) return;
+          const origin = captureOrigin();
           void file
             .text()
             .then((text) => JSON.parse(text) as unknown)
             .then((value) => {
               if (!isConversationExport(value)) throw new NotAnExportError();
-              return actions.importSession(importBlobInto(value, workspaceId));
+              if (!canApplyLiveUi(origin)) return false;
+              return actions.importSession(importBlobInto(value, workspaceId)).then(() => true);
             })
-            .then(() => toast.success(t`Session imported`))
-            .catch((error: unknown) =>
+            .then((imported) => {
+              if (imported && canApplyLiveUi(origin)) toast.success(t`Session imported`);
+            })
+            .catch((error: unknown) => {
+              if (!canApplyLiveUi(origin)) return;
               // A file that isn't an export is the person's choice, not a parser fault.
               toast.error(t`Couldn't import ${ph({ name: file.name })}`, {
                 description:
@@ -317,8 +339,8 @@ const ClioNavigationView = memo(function ClioNavigationView({
                     : error instanceof Error && error.message
                       ? error.message
                       : t`The session could not be imported.`,
-              }),
-            );
+              });
+            });
         }}
         ref={importInputRef}
         type="file"

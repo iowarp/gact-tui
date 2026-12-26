@@ -30,6 +30,7 @@ export async function downloadSessionExport(
   title: string,
   mode: SessionExportMode,
   options?: SessionExportOptions,
+  canDeliver: () => boolean = () => true,
 ): Promise<void> {
   const format = mode === 'transcript' ? 'HTML' : 'ZIP';
   const preparing = toast.loading(t`Preparing ${ph({ format })} export for ${title}…`);
@@ -45,5 +46,9 @@ export async function downloadSessionExport(
   } finally {
     toast.dismiss(preparing);
   }
-  downloadPreparedExport(endpoint, prepared, reportUnavailablePreparedExport(prepared.filename));
+  if (!canDeliver()) return;
+  downloadPreparedExport(endpoint, prepared, (serviceMessage) => {
+    if (!canDeliver()) return;
+    reportUnavailablePreparedExport(prepared.filename)(serviceMessage);
+  });
 }

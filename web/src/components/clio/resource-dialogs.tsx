@@ -2,6 +2,7 @@ import type { Workspace } from '@clio/core/v3';
 import { useState, type ReactNode } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { capitalize, vocab } from '@/lib/brand-vocabulary';
 import { DeleteIcon, EditIcon } from '@/lib/icon-vocabulary';
 import { deleteFailure } from '@/lib/resource-delete';
@@ -123,8 +124,10 @@ function CreateWorkspaceDialog({
   const [rootPath, setRootPath] = useState('');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string>();
+  const { captureOrigin, canApplyLiveUi, isMounted } = useConnectionActionOrigin();
 
   const submit = async () => {
+    const origin = captureOrigin();
     setPending(true);
     setError(undefined);
     try {
@@ -134,11 +137,13 @@ function CreateWorkspaceDialog({
           workspaceName.trim() || trimmedPath.split(/[\\/]+/).at(-1) || capitalize(vocab.workspace),
         rootPath: trimmedPath,
       });
-      onClose();
+      if (canApplyLiveUi(origin)) onClose();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      if (canApplyLiveUi(origin)) {
+        setError(reason instanceof Error ? reason.message : String(reason));
+      }
     } finally {
-      setPending(false);
+      if (isMounted()) setPending(false);
     }
   };
 
@@ -270,17 +275,21 @@ export function RenameResourceDialog({
   const [value, setValue] = useState(target.label);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string>();
+  const { captureOrigin, canApplyLiveUi, isMounted } = useConnectionActionOrigin();
   const save = async () => {
+    const origin = captureOrigin();
     setPending(true);
     setError(undefined);
     try {
       if (target.kind === 'workspace') await actions.renameWorkspace(target.id, value.trim());
       else await actions.renameSession(target.id, value.trim());
-      onClose();
+      if (canApplyLiveUi(origin)) onClose();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      if (canApplyLiveUi(origin)) {
+        setError(reason instanceof Error ? reason.message : String(reason));
+      }
     } finally {
-      setPending(false);
+      if (isMounted()) setPending(false);
     }
   };
   const name = value.trim();
@@ -338,17 +347,19 @@ export function DeleteResourceDialog({
 }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string>();
+  const { captureOrigin, canApplyLiveUi, isMounted } = useConnectionActionOrigin();
   const remove = async () => {
+    const origin = captureOrigin();
     setPending(true);
     setError(undefined);
     try {
       if (target.kind === 'workspace') await actions.deleteWorkspace(target.id);
       else await actions.deleteSession(target.id);
-      onClose();
+      if (canApplyLiveUi(origin)) onClose();
     } catch (reason) {
-      setError(deleteFailure(reason));
+      if (canApplyLiveUi(origin)) setError(deleteFailure(reason));
     } finally {
-      setPending(false);
+      if (isMounted()) setPending(false);
     }
   };
   const session = target.kind === 'session';

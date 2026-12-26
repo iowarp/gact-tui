@@ -9,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { copyText } from '@/lib/clipboard';
 import { cn } from '@/lib/utils';
 import { DialogFrame } from './primitives/dialog-frame';
@@ -44,15 +45,18 @@ export function ClioShareSessionDialog({
   const [pending, setPending] = useState(false);
   const [copied, setCopied] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const { captureOrigin, canApplyLiveUi, isMounted } = useConnectionActionOrigin();
 
   const createShare = async () => {
+    const origin = captureOrigin();
     setPending(true);
     try {
-      setShareUrl(await onShare(Number(ttlSeconds)));
+      const url = await onShare(Number(ttlSeconds));
+      if (canApplyLiveUi(origin)) setShareUrl(url);
     } catch {
       // The route reports the authoritative service error.
     } finally {
-      setPending(false);
+      if (isMounted()) setPending(false);
     }
   };
 

@@ -1,19 +1,18 @@
 import type { CheckpointRewind } from '@clio/core/v3';
-import { connectionScope } from '@/lib/connection-scope';
 import { externalAgentQueryKeys } from '@/lib/external-agents';
 import { queryKeys } from '@/lib/query-keys';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
+import {
+  useConnectionActionOrigin,
+  type ConnectionActionOrigin,
+} from './use-connection-action-origin';
 import { useRepository } from './use-repository';
 import { plural, t, ph } from '@lingui/core/macro';
 
-interface HistoryActionOrigin {
-  scope: string;
-  endpoint: string;
+interface HistoryActionOrigin extends ConnectionActionOrigin {
   sessionId: string;
   workspaceId: string;
 }
@@ -23,44 +22,25 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
   const repository = useRepository();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const { settings, getCurrentSettings } = useConnectionSettings();
-  const scope = connectionScope(settings);
-  const mountedRef = useRef(true);
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
-  }, []);
+  const {
+    scope,
+    endpoint,
+    captureOrigin: captureConnectionOrigin,
+    isMounted,
+    isOriginConnection,
+    canApplyLiveUi,
+    canInvalidateEndpointCache,
+  } = useConnectionActionOrigin();
   const removeSessionMessages = useLiveStore((state) => state.removeSessionMessages);
 
   const captureOrigin = (): HistoryActionOrigin => ({
-    scope,
-    endpoint: settings.endpoint,
+    ...captureConnectionOrigin(),
     sessionId,
     workspaceId,
   });
 
-  const liveConnection = () => {
-    const live = getCurrentSettings();
-    return { scope: connectionScope(live), endpoint: live.endpoint };
-  };
-
-  const isOriginConnection = (origin?: HistoryActionOrigin) =>
-    liveConnection().scope === (origin?.scope ?? scope);
-
-  const canApplyLiveUi = (origin?: HistoryActionOrigin) =>
-    mountedRef.current && isOriginConnection(origin);
-
-  const canInvalidateEndpointCache = (origin?: HistoryActionOrigin) => {
-    const targetScope = origin?.scope ?? scope;
-    const targetEndpoint = origin?.endpoint ?? settings.endpoint;
-    const live = liveConnection();
-    return live.scope === targetScope || live.endpoint !== targetEndpoint;
-  };
-
   const refreshFocusedSession = async (
-    targetEndpoint = settings.endpoint,
+    targetEndpoint = endpoint,
     targetSessionId = sessionId,
     targetWorkspaceId = workspaceId,
   ) => {
@@ -85,7 +65,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
     if (!isOriginConnection(origin)) return;
     const targetSessionId = origin?.sessionId ?? sessionId;
     removeSessionMessages(targetSessionId, deletedMessageIds);
-    if (mountedRef.current) toast.success(successMessage);
+    if (isMounted()) toast.success(successMessage);
   };
 
   const reportActionError = (
@@ -102,7 +82,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
     options?: { includeSessionFamily?: boolean; includeExternalAgent?: boolean },
   ) => {
     const targetScope = origin?.scope ?? scope;
-    const targetEndpoint = origin?.endpoint ?? settings.endpoint;
+    const targetEndpoint = origin?.endpoint ?? endpoint;
     const targetSessionId = origin?.sessionId ?? sessionId;
     const targetWorkspaceId = origin?.workspaceId ?? workspaceId;
     const invalidations: Promise<unknown>[] = [];
@@ -130,13 +110,13 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
   };
 
   const fork = useMutation({
-    mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'fork'),
+    mutationKey: queryKeys.sessionAction(endpoint, sessionId, 'fork'),
     onMutate: captureOrigin,
     mutationFn: (atMessageId?: string) =>
       repository.forkSession(sessionId, atMessageId ? { at_message_id: atMessageId } : {}),
     onSuccess: async (forked, _variables, origin) => {
       if (canInvalidateEndpointCache(origin)) {
-        const targetEndpoint = origin?.endpoint ?? settings.endpoint;
+        const targetEndpoint = origin?.endpoint ?? endpoint;
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: queryKeys.key('workspaces', targetEndpoint) }),
           queryClient.invalidateQueries({
@@ -158,7 +138,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
   });
 
   const compact = useMutation({
-    mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'compact'),
+    mutationKey: queryKeys.sessionAction(endpoint, sessionId, 'compact'),
     onMutate: captureOrigin,
     mutationFn: () => repository.compactSession(sessionId),
     onSuccess: async (result, _variables, origin) => {
@@ -175,7 +155,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
   });
 
   const undo = useMutation({
-    mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'undo'),
+    mutationKey: queryKeys.sessionAction(endpoint, sessionId, 'undo'),
     onMutate: captureOrigin,
     mutationFn: () => repository.undoSession(sessionId),
     onSuccess: async (result, _variables, origin) => {
@@ -194,7 +174,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
   });
 
   const rewind = useMutation({
-    mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'rewind'),
+    mutationKey: queryKeys.sessionAction(endpoint, sessionId, 'rewind'),
     onMutate: captureOrigin,
     mutationFn: (messageId: string) => repository.rewindSession(sessionId, messageId),
     onSuccess: async (result, _variables, origin) => {
@@ -213,7 +193,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
   });
 
   const restore = useMutation({
-    mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'rewind'),
+    mutationKey: queryKeys.sessionAction(endpoint, sessionId, 'rewind'),
     onMutate: captureOrigin,
     mutationFn: (target: CheckpointRewind) => repository.restoreCheckpoint(sessionId, target),
     onSuccess: (result, _variables, origin) => {
@@ -230,13 +210,15 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
   });
 
   const share = useMutation({
-    mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'share'),
+    mutationKey: queryKeys.sessionAction(endpoint, sessionId, 'share'),
+    onMutate: captureOrigin,
     mutationFn: async (ttlSeconds: number) => {
+      const origin = captureOrigin();
       const result = await repository.shareSession(sessionId, ttlSeconds);
-      return { ...result, url: new URL(result.url, settings.endpoint).toString() };
+      return { ...result, url: new URL(result.url, origin.endpoint).toString() };
     },
-    onError: (error) =>
-      toast.error(t`Unable to create a share link`, { description: error.message }),
+    onError: (error, _variables, origin) =>
+      reportActionError(origin, t`Unable to create a share link`, error),
   });
 
   const isPending = [compact, fork, restore, rewind, share, undo].some((action) => action.isPending);

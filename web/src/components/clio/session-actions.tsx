@@ -1,3 +1,4 @@
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { MoreIcon } from '@/lib/icon-vocabulary';
 import { ExternalLinkIcon } from 'lucide-react';
@@ -102,6 +103,7 @@ export function ClioSessionActions({
   useShortcut('conversation-menu', () => setOpenMenu(more ? 'more' : 'trigger'), {
     enabled: !disabled && !pending,
   });
+  const { captureOrigin, canApplyLiveUi, isMounted } = useConnectionActionOrigin();
   const run = async (action: () => Promise<void>) => {
     setPending(true);
     try {
@@ -112,25 +114,29 @@ export function ClioSessionActions({
       // boundary from producing an unhandled rejection.
       return false;
     } finally {
-      setPending(false);
+      if (isMounted()) setPending(false);
     }
   };
   const confirm = async () => {
+    const origin = captureOrigin();
     const succeeded = await run(confirmation === 'compact' ? onCompact : onUndo);
-    if (succeeded) {
+    if (succeeded && canApplyLiveUi(origin)) {
       setConfirmation(undefined);
     }
   };
   const runManagementAction = (action: () => Promise<void>, success: string) => {
+    const origin = captureOrigin();
     void run(async () => {
       try {
         await action();
-        toast.success(success);
+        if (canApplyLiveUi(origin)) toast.success(success);
       } catch (reason) {
-        toast.error(reason instanceof Error ? reason.message : String(reason), {
-          duration: Infinity,
-          closeButton: true,
-        });
+        if (canApplyLiveUi(origin)) {
+          toast.error(reason instanceof Error ? reason.message : String(reason), {
+            duration: Infinity,
+            closeButton: true,
+          });
+        }
         throw reason;
       }
     });
@@ -156,20 +162,22 @@ export function ClioSessionActions({
       <SessionShareMenuItem onSelect={() => setSharing(true)} />
       {management ? (
         <SessionExportMenu
-          onExport={(mode, options) =>
+          onExport={(mode, options) => {
+            const origin = captureOrigin();
             runManagementAction(
               () =>
                 downloadSessionExport(
                   management.actions,
-                  management.endpoint,
+                  origin.endpoint,
                   management.session.id,
                   title,
                   mode,
                   options,
+                  () => canApplyLiveUi(origin),
                 ),
               t`Session archive prepared for download`,
-            )
-          }
+            );
+          }}
           onPreviewOmissions={
             management.actions.previewSessionDocumentOmissions
               ? (mode, signal) =>
