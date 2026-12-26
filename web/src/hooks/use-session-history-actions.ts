@@ -2,6 +2,7 @@ import type { CheckpointRewind } from '@clio/core/v3';
 import { externalAgentQueryKeys } from '@/lib/external-agents';
 import { queryKeys } from '@/lib/query-keys';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useLayoutEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useLiveStore } from '@/store/live-store';
@@ -15,6 +16,7 @@ import { plural, t, ph } from '@lingui/core/macro';
 interface HistoryActionOrigin extends ConnectionActionOrigin {
   sessionId: string;
   workspaceId: string;
+  visit: number;
 }
 
 /** Authoritative branching and destructive transcript-history mutations for the focused session. */
@@ -26,18 +28,63 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
     scope,
     endpoint,
     captureOrigin: captureConnectionOrigin,
-    isMounted,
     isOriginConnection,
     canApplyLiveUi,
     canInvalidateEndpointCache,
   } = useConnectionActionOrigin();
   const removeSessionMessages = useLiveStore((state) => state.removeSessionMessages);
-
-  const captureOrigin = (): HistoryActionOrigin => ({
-    ...captureConnectionOrigin(),
+  const activeTargetRef = useRef({
+    scope,
     sessionId,
     workspaceId,
+    visit: 0,
   });
+
+  useLayoutEffect(() => {
+    const current = activeTargetRef.current;
+    if (
+      current.scope === scope &&
+      current.sessionId === sessionId &&
+      current.workspaceId === workspaceId
+    ) {
+      return;
+    }
+    activeTargetRef.current = {
+      scope,
+      sessionId,
+      workspaceId,
+      visit: current.visit + 1,
+    };
+  }, [scope, sessionId, workspaceId]);
+
+  const captureOrigin = (): HistoryActionOrigin => {
+    const connectionOrigin = captureConnectionOrigin();
+    const current = activeTargetRef.current;
+    const visit =
+      current.scope === connectionOrigin.scope &&
+      current.sessionId === sessionId &&
+      current.workspaceId === workspaceId
+        ? current.visit
+        : current.visit + 1;
+    return {
+      ...connectionOrigin,
+      sessionId,
+      workspaceId,
+      visit,
+    };
+  };
+
+  const canApplySessionUi = (origin: HistoryActionOrigin | undefined) => {
+    if (!canApplyLiveUi(origin)) return false;
+    if (!origin) return true;
+    const current = activeTargetRef.current;
+    return (
+      current.scope === origin.scope &&
+      current.sessionId === origin.sessionId &&
+      current.workspaceId === origin.workspaceId &&
+      current.visit === origin.visit
+    );
+  };
 
   const refreshFocusedSession = async (
     targetEndpoint = endpoint,
@@ -65,7 +112,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
     if (!isOriginConnection(origin)) return;
     const targetSessionId = origin?.sessionId ?? sessionId;
     removeSessionMessages(targetSessionId, deletedMessageIds);
-    if (isMounted()) toast.success(successMessage);
+    if (canApplySessionUi(origin)) toast.success(successMessage);
   };
 
   const reportActionError = (
@@ -73,7 +120,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
     title: string,
     error: Error,
   ) => {
-    if (!canApplyLiveUi(origin)) return;
+    if (!canApplySessionUi(origin)) return;
     toast.error(title, { description: error.message });
   };
 
@@ -127,7 +174,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
           }),
         ]);
       }
-      if (!canApplyLiveUi(origin)) return;
+      if (!canApplySessionUi(origin)) return;
       toast.success(t`Branched into ${ph({ title: forked.title })}`);
       await navigate(
         `/workspaces/${encodeURIComponent(forked.workspace_id)}/sessions/${encodeURIComponent(forked.id)}`,
@@ -143,7 +190,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
     mutationFn: () => repository.compactSession(sessionId),
     onSuccess: async (result, _variables, origin) => {
       await invalidateOriginSession(origin);
-      if (!canApplyLiveUi(origin)) return;
+      if (!canApplySessionUi(origin)) return;
       if (result.compacted) toast.success(t`Conversation compacted`);
       else
         toast.info(t`Conversation was not compacted`, {
