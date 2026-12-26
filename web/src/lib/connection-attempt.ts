@@ -216,6 +216,7 @@ export function shouldRetryStartingRead(failures: number, error: unknown): boole
  * ordinary single retry.
  */
 export function retryRead(failures: number, error: Error): boolean {
+  if (serviceStartFailed(error)) return false;
   return serviceStillStarting(error)
     ? shouldRetryStartingRead(failures, error)
     : failures < QUERY_RETRY_COUNT;

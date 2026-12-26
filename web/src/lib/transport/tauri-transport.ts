@@ -382,6 +382,11 @@ function decodeErrorBody(body: string): {
               ? detail
               : undefined;
     if (!envelope || typeof envelope !== 'object') return {};
+    const details = envelope.details ?? envelope.detail;
+    const detailRetryAfterS =
+      details && typeof details === 'object'
+        ? (details as { retry_after_s?: unknown }).retry_after_s
+        : undefined;
     return {
       code:
         typeof envelope.error === 'string'
@@ -390,8 +395,8 @@ function decodeErrorBody(body: string): {
             ? envelope.code
             : undefined,
       message: typeof envelope.message === 'string' ? envelope.message : undefined,
-      details: envelope.details ?? envelope.detail,
-      retryAfterS: envelope.retry_after_s,
+      details,
+      retryAfterS: envelope.retry_after_s ?? detailRetryAfterS,
     };
   } catch {
     return {};
