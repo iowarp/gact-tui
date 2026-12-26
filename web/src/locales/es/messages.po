@@ -8544,6 +8544,10 @@ msgstr "Ya está permitida."
 msgid "Already following {branch}"
 msgstr "Ya se sigue {branch}"
 
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Already up to date"
+msgstr "Ya está al día"
+
 #: src/components/clio/settings-voice.tsx
 msgid "Already used by {conflictLabel}."
 msgstr "Ya lo usa {conflictLabel}."
@@ -11459,6 +11463,10 @@ msgstr "Datos candidatos"
 msgid "Cannot be turned off: {required}"
 msgstr "No se puede desactivar: {required}"
 
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Cannot fast-forward because branches have diverged"
+msgstr "No se puede hacer avance rápido porque las ramas han divergido"
+
 #: src/components/clio/settings-runtime.tsx
 msgid "Cap how far a running workflow may grow. Unlimited leaves it to the workflow and the subagent limits."
 msgstr "Limita cuánto puede crecer un flujo de trabajo en ejecución. Sin límite lo deja en manos del flujo de trabajo y de los límites de subagentes."
@@ -11806,6 +11814,10 @@ msgstr "Cambios"
 msgid "Changes landed"
 msgstr "Cambios integrados"
 
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Changes merged into base branch"
+msgstr "Cambios fusionados en la rama base"
+
 #: src/components/clio/plan-decision-controls.tsx
 msgid "Changes requested"
 msgstr "Cambios solicitados"
@@ -11813,6 +11825,10 @@ msgstr "Cambios solicitados"
 #: src/routes/code-page.tsx
 msgid "Changes run in an isolated Git worktree."
 msgstr "Los cambios se ejecutan en un worktree de Git aislado."
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Changes squashed onto base branch"
+msgstr "Cambios aplastados sobre la rama base"
 
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "Changes while it ran"
@@ -15912,6 +15928,10 @@ msgstr "No se pudieron conservar los borradores de comentarios"
 #: src/components/clio/external-agent-diff-panel.tsx
 msgid "Could not land branch"
 msgstr "No se pudo integrar la rama"
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Could not land branch due to merge conflicts"
+msgstr "No se pudo integrar la rama debido a conflictos de fusión"
 
 #: src/components/clio/host-folder-view.tsx
 msgid "Could not list this folder. {message}"
@@ -20479,8 +20499,16 @@ msgid "Fast model"
 msgstr "Modelo rápido"
 
 #: src/components/clio/external-agent-diff-panel.tsx
-msgid "Fast-forward {branch}"
-msgstr "Avance rápido de {branch}"
+msgid "Fast-forward {branch} only"
+msgstr "Solo avance rápido de {branch}"
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Fast-forward or merge into {branch}"
+msgstr "Avance rápido o fusionar en {branch}"
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Fast-forwarded base branch"
+msgstr "Rama base actualizada con avance rápido"
 
 #: src/widget-gallery-demos.ts
 msgid "Fasten the four mounting bolts"
@@ -28008,10 +28036,6 @@ msgstr "Menú"
 #: src/components/clio/memory-inbox.tsx
 msgid "Merge"
 msgstr "Combinar"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Merge into {branch}"
-msgstr "Fusionar en {branch}"
 
 #: src/components/clio/marketplace-submit-dialog.tsx
 msgid "Merged"

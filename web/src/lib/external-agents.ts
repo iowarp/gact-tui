@@ -108,14 +108,25 @@ export interface ExternalAgentDiff {
   dirty: boolean;
 }
 
+export type ExternalAgentLandStrategy = 'squash' | 'auto' | 'ff_only';
+
+export type ExternalAgentLandOutcome =
+  | 'squashed'
+  | 'fast_forward'
+  | 'merged'
+  | 'up_to_date'
+  | 'conflicts'
+  | 'not_fast_forward';
+
 export interface ExternalAgentLandResult {
   landed: boolean;
-  strategy: string;
-  source_branch: string;
-  target_branch: string;
-  commit_sha: string;
-  conflicts: string[];
-  message: string;
+  outcome?: ExternalAgentLandOutcome | (string & {});
+  strategy?: ExternalAgentLandStrategy | (string & {});
+  source_branch?: string;
+  target_branch?: string;
+  commit_sha?: string | null;
+  conflicts?: string[];
+  message?: string;
 }
 
 export interface CreateExternalAgentSessionInput {
@@ -1162,7 +1173,7 @@ export function useLandExternalAgentBranch(sessionId: string | undefined) {
   return useMutation({
     onMutate: () => ({ scope, sessionId }),
     mutationFn: async (input: {
-      strategy: 'squash' | 'merge' | 'ff-only';
+      strategy: ExternalAgentLandStrategy;
       message?: string;
       targetBranch?: string;
     }) => {

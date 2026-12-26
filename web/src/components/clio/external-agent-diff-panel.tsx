@@ -6,25 +6,100 @@ import {
   useLandExternalAgentBranch,
   useSessionExternalAgentDiff,
   type ExternalAgentLandResult,
+  type ExternalAgentLandStrategy,
 } from '@/lib/external-agents';
 import { RefreshIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
 import { ph, t } from '@lingui/core/macro';
 
-type LandingStrategy = 'squash' | 'merge' | 'ff-only';
-
 interface DiffPanelTargetState {
   targetKey: string;
-  strategy: LandingStrategy;
+  strategy: ExternalAgentLandStrategy;
   commitMessage: string;
   lastLand: ExternalAgentLandResult | null;
 }
 
 const DEFAULT_TARGET_STATE = {
-  strategy: 'squash' as LandingStrategy,
+  strategy: 'squash' as ExternalAgentLandStrategy,
   commitMessage: '',
   lastLand: null as ExternalAgentLandResult | null,
 };
+
+type LandOutcomeTone = 'landed' | 'unchanged' | 'refused';
+
+interface DescribedLandResult {
+  tone: LandOutcomeTone;
+  summary: string;
+  landedCommitSha: string | null;
+  conflicts: string[];
+}
+
+function describeLandResult(result: ExternalAgentLandResult): DescribedLandResult {
+  const outcome = typeof result.outcome === 'string' ? result.outcome.trim().toLowerCase() : '';
+  const rawMessage = typeof result.message === 'string' ? result.message.trim() : '';
+  const conflicts = Array.isArray(result.conflicts)
+    ? result.conflicts.filter((entry): entry is string => typeof entry === 'string' && entry.length > 0)
+    : [];
+  const rawSha = typeof result.commit_sha === 'string' ? result.commit_sha.trim() : '';
+
+  if (outcome === 'up_to_date') {
+    return {
+      tone: 'unchanged',
+      summary: rawMessage || t`Already up to date`,
+      landedCommitSha: null,
+      conflicts,
+    };
+  }
+
+  if (outcome === 'conflicts' || (conflicts.length > 0 && !result.landed)) {
+    return {
+      tone: 'refused',
+      summary: rawMessage || t`Could not land branch due to merge conflicts`,
+      landedCommitSha: null,
+      conflicts,
+    };
+  }
+
+  if (outcome === 'not_fast_forward') {
+    return {
+      tone: 'refused',
+      summary: rawMessage || t`Cannot fast-forward because branches have diverged`,
+      landedCommitSha: null,
+      conflicts,
+    };
+  }
+
+  const landed =
+    result.landed &&
+    (outcome === '' ||
+      outcome === 'squashed' ||
+      outcome === 'fast_forward' ||
+      outcome === 'merged');
+
+  if (landed) {
+    let fallbackSummary = t`Changes landed`;
+    if (outcome === 'squashed') {
+      fallbackSummary = t`Changes squashed onto base branch`;
+    } else if (outcome === 'fast_forward') {
+      fallbackSummary = t`Fast-forwarded base branch`;
+    } else if (outcome === 'merged') {
+      fallbackSummary = t`Changes merged into base branch`;
+    }
+    return {
+      tone: 'landed',
+      summary: rawMessage || fallbackSummary,
+      landedCommitSha: rawSha || null,
+      conflicts,
+    };
+  }
+
+  return {
+    tone: 'refused',
+    summary: rawMessage || t`Could not land branch`,
+    landedCommitSha: null,
+    conflicts,
+  };
+}
 
 export interface ExternalAgentDiffPanelProps {
   sessionId: string;
@@ -71,6 +146,7 @@ export function ExternalAgentDiffPanel({ sessionId, className }: ExternalAgentDi
   };
 
   const diff = diffQuery.data;
+  const describedLastLand = lastLand ? describeLandResult(lastLand) : null;
 
   const handleLand = () => {
     if (!targetKey || isLanding) return;
@@ -79,7 +155,7 @@ export function ExternalAgentDiffPanel({ sessionId, className }: ExternalAgentDi
     const submittedStrategy = strategy;
     const submittedRawMessage = commitMessage;
     const submittedMessage =
-      submittedStrategy === 'ff-only' ? undefined : submittedRawMessage.trim() || undefined;
+      submittedStrategy === 'ff_only' ? undefined : submittedRawMessage.trim() || undefined;
     const submittedTargetBranch = diff?.base_branch || undefined;
 
     updateTargetState({ lastLand: null });
@@ -96,6 +172,7 @@ export function ExternalAgentDiffPanel({ sessionId, className }: ExternalAgentDi
       })
       .then((result) => {
         if (!canApplyLiveUi(origin) || currentTargetKeyRef.current !== originTargetKey) return;
+        const described = describeLandResult(result);
         setPanelState((prev) => {
           const base =
             prev.targetKey === originTargetKey
@@ -105,20 +182,26 @@ export function ExternalAgentDiffPanel({ sessionId, className }: ExternalAgentDi
             ...base,
             lastLand: result,
             commitMessage:
-              result.landed && base.commitMessage === submittedRawMessage
+              described.tone === 'landed' && base.commitMessage === submittedRawMessage
                 ? ''
                 : base.commitMessage,
           };
         });
-        if (result.landed) {
-          toast.success(result.message || t`Changes landed`);
+        if (described.tone === 'landed') {
+          toast.success(described.summary);
+        } else if (described.tone === 'unchanged') {
+          toast.info(described.summary);
         } else {
-          toast.error(result.message || t`Could not land branch`);
+          toast.error(described.summary);
         }
       })
       .catch((error: unknown) => {
         if (!canApplyLiveUi(origin) || currentTargetKeyRef.current !== originTargetKey) return;
-        toast.error(error instanceof Error ? error.message : t`Could not land branch`);
+        const message =
+          error instanceof Error && error.message.trim()
+            ? error.message.trim()
+            : t`Could not land branch`;
+        toast.error(message);
       })
       .finally(() => {
         if (!isMounted()) return;
@@ -221,7 +304,7 @@ export function ExternalAgentDiffPanel({ sessionId, className }: ExternalAgentDi
                   className="h-8 rounded-md border border-border bg-background px-2 text-xs text-foreground"
                   onChange={(event) =>
                     updateTargetState({
-                      strategy: event.currentTarget.value as LandingStrategy,
+                      strategy: event.currentTarget.value as ExternalAgentLandStrategy,
                     })
                   }
                   value={strategy}
@@ -229,11 +312,11 @@ export function ExternalAgentDiffPanel({ sessionId, className }: ExternalAgentDi
                   <option value="squash">
                     {t`Squash onto ${ph({ branch: diff.base_branch })}`}
                   </option>
-                  <option value="merge">
-                    {t`Merge into ${ph({ branch: diff.base_branch })}`}
+                  <option value="auto">
+                    {t`Fast-forward or merge into ${ph({ branch: diff.base_branch })}`}
                   </option>
-                  <option value="ff-only">
-                    {t`Fast-forward ${ph({ branch: diff.base_branch })}`}
+                  <option value="ff_only">
+                    {t`Fast-forward ${ph({ branch: diff.base_branch })} only`}
                   </option>
                 </select>
                 <button
@@ -246,7 +329,7 @@ export function ExternalAgentDiffPanel({ sessionId, className }: ExternalAgentDi
                   {isLanding ? t`Landing…` : t`Land changes`}
                 </button>
               </div>
-              {strategy !== 'ff-only' ? (
+              {strategy !== 'ff_only' ? (
                 <input
                   aria-label={t`Commit message`}
                   className="h-8 w-full rounded-md border border-border bg-background px-2.5 text-xs text-foreground placeholder:text-muted-foreground"
@@ -258,25 +341,28 @@ export function ExternalAgentDiffPanel({ sessionId, className }: ExternalAgentDi
                   value={commitMessage}
                 />
               ) : null}
-              {lastLand ? (
+              {describedLastLand ? (
                 <div
                   className={cn(
                     'rounded-md border p-2 text-xs',
-                    lastLand.landed
+                    describedLastLand.tone === 'landed'
                       ? 'border-success/40 bg-success/10 text-foreground'
-                      : 'border-destructive/40 bg-destructive/10 text-foreground',
+                      : describedLastLand.tone === 'unchanged'
+                        ? 'border-border bg-muted/40 text-foreground'
+                        : 'border-destructive/40 bg-destructive/10 text-foreground',
                   )}
+                  data-outcome-tone={describedLastLand.tone}
                   role="status"
                 >
-                  <p className="font-medium">{lastLand.message}</p>
-                  {lastLand.commit_sha ? (
+                  <p className="font-medium">{describedLastLand.summary}</p>
+                  {describedLastLand.landedCommitSha ? (
                     <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
-                      {lastLand.commit_sha.slice(0, 12)}
+                      {describedLastLand.landedCommitSha.slice(0, 12)}
                     </p>
                   ) : null}
-                  {lastLand.conflicts.length > 0 ? (
+                  {describedLastLand.conflicts.length > 0 ? (
                     <ul className="mt-1 list-disc pl-4 font-mono text-[11px]">
-                      {lastLand.conflicts.map((path) => (
+                      {describedLastLand.conflicts.map((path) => (
                         <li key={path}>{path}</li>
                       ))}
                     </ul>

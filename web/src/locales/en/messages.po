@@ -8543,6 +8543,10 @@ msgstr "Already allowed."
 msgid "Already following {branch}"
 msgstr "Already following {branch}"
 
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Already up to date"
+msgstr "Already up to date"
+
 #: src/components/clio/settings-voice.tsx
 msgid "Already used by {conflictLabel}."
 msgstr "Already used by {conflictLabel}."
@@ -11458,6 +11462,10 @@ msgstr "Candidate facts"
 msgid "Cannot be turned off: {required}"
 msgstr "Cannot be turned off: {required}"
 
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Cannot fast-forward because branches have diverged"
+msgstr "Cannot fast-forward because branches have diverged"
+
 #: src/components/clio/settings-runtime.tsx
 msgid "Cap how far a running workflow may grow. Unlimited leaves it to the workflow and the subagent limits."
 msgstr "Cap how far a running workflow may grow. Unlimited leaves it to the workflow and the subagent limits."
@@ -11805,6 +11813,10 @@ msgstr "Changes"
 msgid "Changes landed"
 msgstr "Changes landed"
 
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Changes merged into base branch"
+msgstr "Changes merged into base branch"
+
 #: src/components/clio/plan-decision-controls.tsx
 msgid "Changes requested"
 msgstr "Changes requested"
@@ -11812,6 +11824,10 @@ msgstr "Changes requested"
 #: src/routes/code-page.tsx
 msgid "Changes run in an isolated Git worktree."
 msgstr "Changes run in an isolated Git worktree."
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Changes squashed onto base branch"
+msgstr "Changes squashed onto base branch"
 
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "Changes while it ran"
@@ -15911,6 +15927,10 @@ msgstr "Could not keep the draft comments"
 #: src/components/clio/external-agent-diff-panel.tsx
 msgid "Could not land branch"
 msgstr "Could not land branch"
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Could not land branch due to merge conflicts"
+msgstr "Could not land branch due to merge conflicts"
 
 #: src/components/clio/host-folder-view.tsx
 msgid "Could not list this folder. {message}"
@@ -20478,8 +20498,16 @@ msgid "Fast model"
 msgstr "Fast model"
 
 #: src/components/clio/external-agent-diff-panel.tsx
-msgid "Fast-forward {branch}"
-msgstr "Fast-forward {branch}"
+msgid "Fast-forward {branch} only"
+msgstr "Fast-forward {branch} only"
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Fast-forward or merge into {branch}"
+msgstr "Fast-forward or merge into {branch}"
+
+#: src/components/clio/external-agent-diff-panel.tsx
+msgid "Fast-forwarded base branch"
+msgstr "Fast-forwarded base branch"
 
 #: src/widget-gallery-demos.ts
 msgid "Fasten the four mounting bolts"
@@ -28007,10 +28035,6 @@ msgstr "Menu"
 #: src/components/clio/memory-inbox.tsx
 msgid "Merge"
 msgstr "Merge"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Merge into {branch}"
-msgstr "Merge into {branch}"
 
 #: src/components/clio/marketplace-submit-dialog.tsx
 msgid "Merged"
