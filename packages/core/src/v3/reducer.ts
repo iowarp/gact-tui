@@ -2,6 +2,7 @@ import type { EntityState, Message, MessageBlock, Session, TransportGap } from '
 import type { UsageSnapshot } from './usage-domain.js';
 import type { EventEnvelope } from './schemas.js';
 import { mergeToolInvocation, taskUpdateSchema } from './tool-execution.js';
+import { compareIsoTimestamps } from './timestamps.js';
 import {
   a2uiActionLifecycleSchema,
   a2uiSurfaceSchema,
@@ -115,6 +116,18 @@ function upsertSessionSnapshot(
   revisions: EntityState['revisions'],
   session: Session,
 ): EntityState {
+  // A delayed session.upserted/session.updated frame from before a REST-driven
+  // mutation (such as interrupted-rewind recovery) must not roll back a newer
+  // session snapshot already held in the store. Keep stream cursor and revision
+  // bookkeeping advancing while ignoring the older payload.
+  const existing = base.sessions[session.id];
+  const updatedAtOrder =
+    existing && typeof session.updated_at === 'string' && typeof existing.updated_at === 'string'
+      ? compareIsoTimestamps(session.updated_at, existing.updated_at)
+      : null;
+  if (updatedAtOrder !== null && updatedAtOrder < 0) {
+    return { ...base, revisions };
+  }
   // The session snapshot carries the server's own cumulative rollup --
   // absent entirely until the session has exchanged a message, matching
   // this reducer's other "not populated yet" fields. Sync it in as the

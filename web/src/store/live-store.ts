@@ -1,5 +1,6 @@
 import { pruneSessionTranscriptWindow, withoutSessionData } from '@/lib/session-entity-retention';
 import {
+  compareIsoTimestamps,
   createEntityState,
   mergeVariantRuns,
   isToolExecutionSnapshot,
@@ -11,7 +12,6 @@ import {
 } from '@clio/core/v3';
 import { create } from 'zustand';
 import { reduceFramesContained } from '@/lib/streaming/frame-reduction';
-import { compareIsoTimestamps } from '@/lib/external-agents';
 import { withoutEntitySessionModelReferences } from '@/lib/session-model-state';
 
 /**
@@ -151,6 +151,7 @@ function mergeEntityMap(
         String(previous.state),
       );
     const newerSessionSnapshot = sessionUpdatedAtOrder !== null && sessionUpdatedAtOrder > 0;
+    const olderSessionSnapshot = sessionUpdatedAtOrder !== null && sessionUpdatedAtOrder < 0;
     const executionSnapshot = mapKey === 'tools' && isToolExecutionSnapshot(previous, entity);
     // A branch copies its parent's rows with the same ids. Stream ownership
     // covers the session the stream wrote, so the snapshot of another session
@@ -164,12 +165,13 @@ function mergeEntityMap(
       'session_id' in previous &&
       entity.session_id !== previous.session_id;
     merged[id] =
-      streamOwned.has(id) &&
-      id in current &&
-      !terminalSessionSnapshot &&
-      !newerSessionSnapshot &&
-      !executionSnapshot &&
-      !otherSessionSnapshot
+      (olderSessionSnapshot && id in current) ||
+      (streamOwned.has(id) &&
+        id in current &&
+        !terminalSessionSnapshot &&
+        !newerSessionSnapshot &&
+        !executionSnapshot &&
+        !otherSessionSnapshot)
         ? previous
         : entity;
   }
