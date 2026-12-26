@@ -795,7 +795,7 @@ function compareSettingsTimestamps(
 
 function isOlderSettingsSnapshot(
   candidate: ExternalAgentSettingsState,
-  current: ExternalAgentSettingsState | undefined,
+  current: ExternalAgentSettingsState | null | undefined,
 ): boolean {
   const candidateTs = parseSettingsTimestamp(candidate.updated_at);
   const currentTs = parseSettingsTimestamp(current?.updated_at);
@@ -804,7 +804,7 @@ function isOlderSettingsSnapshot(
 
 function isNewerSettingsSnapshot(
   candidate: ExternalAgentSettingsState,
-  current: ExternalAgentSettingsState | undefined,
+  current: ExternalAgentSettingsState | null | undefined,
 ): boolean {
   const candidateTs = parseSettingsTimestamp(candidate.updated_at);
   const currentTs = parseSettingsTimestamp(current?.updated_at);
@@ -849,7 +849,7 @@ export function handleExternalAgentSettingsUpdatedEvent(
     if (!unwrapped.targeted) return;
 
     if (sessionId && unwrapped.snapshot) {
-      const current = queryClient.getQueryData<ExternalAgentSettingsState>(settingsKey);
+      const current = queryClient.getQueryData<ExternalAgentSettingsState | null>(settingsKey);
       if (isOlderSettingsSnapshot(unwrapped.snapshot, current)) {
         return;
       }
@@ -883,19 +883,41 @@ export function useSessionExternalAgentSettings(sessionId: string | undefined, e
     queryKey: externalAgentQueryKeys.settings(scope, sessionId ?? ''),
     enabled: enabled && Boolean(settings.endpoint && sessionId),
     staleTime: 5_000,
-    queryFn: async ({ signal }) => {
+    queryFn: async ({ signal }): Promise<ExternalAgentSettingsState | null> => {
+      let readStartSeq: number | undefined;
       if (sessionId) {
         const ordering = getSettingsTargetOrdering(queryClient, scope, sessionId);
-        ordering.lastReadStartSeq = ++ordering.seq;
+        readStartSeq = ++ordering.seq;
+        ordering.lastReadStartSeq = readStartSeq;
       }
-      const fetched = await externalAgentRequest<ExternalAgentSettingsState>(
-        settings.endpoint,
-        settings.token,
-        `/v1/sessions/${encodeURIComponent(sessionId ?? '')}/external-agent/settings`,
-        { signal },
-      );
+      let fetched: ExternalAgentSettingsState;
+      try {
+        fetched = await externalAgentRequest<ExternalAgentSettingsState>(
+          settings.endpoint,
+          settings.token,
+          `/v1/sessions/${encodeURIComponent(sessionId ?? '')}/external-agent/settings`,
+          { signal },
+        );
+      } catch (error) {
+        if (isExternalAgentNonExternalSessionError(error)) {
+          if (sessionId) {
+            const ordering = getSettingsTargetOrdering(queryClient, scope, sessionId);
+            if (readStartSeq !== undefined && ordering.lastEventSeq > readStartSeq) {
+              return (
+                queryClient.getQueryData<ExternalAgentSettingsState | null>(
+                  externalAgentQueryKeys.settings(scope, sessionId),
+                ) ?? null
+              );
+            }
+            ordering.lastEventSeq = ++ordering.seq;
+            ordering.lastEventSnapshotTimestamp = null;
+          }
+          return null;
+        }
+        throw error;
+      }
       if (sessionId) {
-        const current = queryClient.getQueryData<ExternalAgentSettingsState>(
+        const current = queryClient.getQueryData<ExternalAgentSettingsState | null>(
           externalAgentQueryKeys.settings(scope, sessionId),
         );
         if (current && isOlderSettingsSnapshot(fetched, current)) {
@@ -965,7 +987,7 @@ export function useSetExternalAgentSetting(sessionId: string | undefined) {
         const queryKey = externalAgentQueryKeys.settings(targetScope, targetSessionId);
         const ordering = getSettingsTargetOrdering(queryClient, targetScope, targetSessionId);
         const isSuperseded = (): boolean => {
-          const queryState = queryClient.getQueryState<ExternalAgentSettingsState>(queryKey);
+          const queryState = queryClient.getQueryState<ExternalAgentSettingsState | null>(queryKey);
           const nextTimestamp = parseSettingsTimestamp(next.updated_at);
           const supersededByEvent =
             context?.mutationSeq !== undefined &&
@@ -985,7 +1007,7 @@ export function useSetExternalAgentSetting(sessionId: string | undefined) {
         };
 
         if (!isSuperseded()) {
-          const initialState = queryClient.getQueryState<ExternalAgentSettingsState>(queryKey);
+          const initialState = queryClient.getQueryState<ExternalAgentSettingsState | null>(queryKey);
           const hadInFlightRead = initialState?.fetchStatus === 'fetching';
           const hadReadStartedDuringMutation =
             context?.mutationSeq !== undefined &&
@@ -996,7 +1018,7 @@ export function useSetExternalAgentSetting(sessionId: string | undefined) {
             if (isSuperseded()) return;
           }
 
-          const currentData = queryClient.getQueryData<ExternalAgentSettingsState>(queryKey);
+          const currentData = queryClient.getQueryData<ExternalAgentSettingsState | null>(queryKey);
           queryClient.setQueryData(queryKey, next);
 
           if (
@@ -1014,11 +1036,24 @@ export function useSetExternalAgentSetting(sessionId: string | undefined) {
       }
     },
     onError: (error, _variables, context) => {
-      if (!isExternalAgentSessionChangedError(error)) return;
+      const isSessionChanged = isExternalAgentSessionChangedError(error);
+      const isNonExternal = isExternalAgentNonExternalSessionError(error);
+      if (!isSessionChanged && !isNonExternal) return;
       const targetScope = context?.scope ?? scope;
       const targetSessionId = context?.sessionId ?? sessionId;
       if (!targetSessionId) return;
       const ordering = getSettingsTargetOrdering(queryClient, targetScope, targetSessionId);
+      if (isNonExternal) {
+        if (context?.mutationSeq !== undefined && ordering.lastEventSeq > context.mutationSeq) {
+          return;
+        }
+        ordering.lastEventSeq = ++ordering.seq;
+        ordering.lastEventSnapshotTimestamp = null;
+        const queryKey = externalAgentQueryKeys.settings(targetScope, targetSessionId);
+        void queryClient.cancelQueries({ queryKey, exact: true });
+        queryClient.setQueryData(queryKey, null);
+        return;
+      }
       ordering.lastEventSeq = ++ordering.seq;
       ordering.lastEventSnapshotTimestamp = null;
       refreshAuthoritativeSessionSettings(queryClient, targetScope, targetSessionId);

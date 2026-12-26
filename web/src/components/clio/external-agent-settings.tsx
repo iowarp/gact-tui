@@ -24,7 +24,7 @@ import { StateView } from './primitives/state-view';
 
 const A2A_SETTINGS_EXTENSION_URI = 'urn:iowarp:clio:agent-settings:v1';
 
-function isReadOnlyA2aSettingsState(state: ExternalAgentSettingsState | undefined): boolean {
+function isReadOnlyA2aSettingsState(state: ExternalAgentSettingsState | null | undefined): boolean {
   if (!state || state.protocol.trim().toLowerCase() !== 'a2a') return false;
   if (state.active || state.editable) return false;
   if (state.settings_extension?.trim() || state.extension_uri?.trim()) return false;
@@ -206,9 +206,13 @@ export function ExternalAgentSettings({
   const sessionSettingsQuery = useSessionExternalAgentSettings(sessionId, Boolean(sessionId));
   const agentSettingsQuery = useAgentExternalSettings(agentId, Boolean(!sessionId && agentId));
 
-  const state = sessionId ? sessionSettingsQuery.data : agentSettingsQuery.data;
+  const rawState = sessionId ? sessionSettingsQuery.data : agentSettingsQuery.data;
   const effectiveSessionId = sessionId;
   const activeQuery = sessionId ? sessionSettingsQuery : agentSettingsQuery;
+  const state =
+    activeQuery.isError && isExternalAgentNonExternalSessionError(activeQuery.error)
+      ? null
+      : rawState;
   const setSetting = useSetExternalAgentSetting(effectiveSessionId);
   const { scope, captureOrigin, canApplyLiveUi, isMounted } = useConnectionActionOrigin();
   const [pendingTargets, setPendingTargets] = useState<Record<string, number>>({});
