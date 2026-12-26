@@ -9,6 +9,13 @@ import {
 import type { CommentAttachment } from '@clio/core/v3';
 import type { InlineReferenceSelection } from '@/lib/composer-reference-domain';
 
+export interface ComposerDraftSubmission {
+  /** Clears the originating draft (text, references, annotations, and storage) only if untouched since capture. */
+  clearIfUnchanged: () => boolean;
+  /** Whether the originating draft scope is currently the active live scope. */
+  isOriginActive: () => boolean;
+}
+
 /**
  * Scoped read/write handle for one `useComposerDraft` scope, attached to
  * `picks.draft` so late dictation completions route back to the exact held
@@ -18,6 +25,10 @@ import type { InlineReferenceSelection } from '@/lib/composer-reference-domain';
 export interface ComposerDraftTargetBridge {
   read: () => { text: string; references: readonly InlineReferenceSelection[] } | null;
   write: (text: string, references: readonly InlineReferenceSelection[]) => void;
+  /** Clears this live scope's text, references, annotations, and persisted storage. */
+  clear?: () => void;
+  /** Snapshots the current logical draft revision so async settlement clears only if untouched. */
+  captureSubmission?: (trimmedText: string) => ComposerDraftSubmission;
 }
 
 /**
@@ -98,6 +109,18 @@ const lateDraftUpdates = new Map<string, LateDraftEntry>();
 const lateDraftListeners = new Map<string, Set<() => void>>();
 /** Active mounted persisted draft hooks, keyed by storageKey, so reopening a session exposes live edits. */
 const liveScopeRegistry = new Map<string, ComposerDraftTargetBridge>();
+/** Monotonic edit counter per persisted storageKey so delayed send settlement never wipes newer edits. */
+const persistedDraftRevisions = new Map<string, number>();
+
+function readPersistedRevision(storageKey: string): number {
+  return persistedDraftRevisions.get(storageKey) ?? 0;
+}
+
+function bumpPersistedRevision(storageKey: string): number {
+  const next = readPersistedRevision(storageKey) + 1;
+  persistedDraftRevisions.set(storageKey, next);
+  return next;
+}
 
 export function composerDraftStorageKey(endpoint: string, sessionId: string): string {
   return `clio:composer-draft:${JSON.stringify([endpoint, sessionId])}`;
@@ -134,6 +157,7 @@ export function writeComposerDraftForStorageKey(
     live.write(text, references);
     return;
   }
+  bumpPersistedRevision(storageKey);
   storeText(storageKey, text);
   lateDraftUpdates.set(storageKey, { text, references: [...references] });
   const listeners = lateDraftListeners.get(storageKey);
@@ -234,6 +258,10 @@ function createDraftSaver() {
       window.clearTimeout(timer);
       timer = window.setTimeout(flush, DRAFT_SAVE_DELAY_MS);
     },
+    /** Reads any unflushed pending text for a specific storageKey. */
+    pendingText(storageKey: string) {
+      return pending?.storageKey === storageKey ? pending.value : undefined;
+    },
     /** Persists or clears a non-active session's storage entry without touching the active pending save. */
     saveInactive(storageKey: string, value: string) {
       if (pending?.storageKey === storageKey) {
@@ -260,12 +288,21 @@ function createLiveScopeState(
   let mounted = true;
   let activeScope = initialScope;
   let activeReferences = initialReferences;
+  const transientRevisions = new Map<string, number>();
   return {
+    bumpRevision(targetScope: string) {
+      const next = (transientRevisions.get(targetScope) ?? 0) + 1;
+      transientRevisions.set(targetScope, next);
+      return next;
+    },
     isActive(targetScope: string) {
       return mounted && activeScope === targetScope;
     },
     references() {
       return activeReferences;
+    },
+    revision(targetScope: string) {
+      return transientRevisions.get(targetScope) ?? 0;
     },
     setMounted(next: boolean) {
       mounted = next;
@@ -342,8 +379,26 @@ export function useComposerDraft(
     liveState.sync(scope, effectiveReferences);
   }, [effectiveReferences, liveState, scope]);
 
-  const draftBridge = useMemo<ComposerDraftTargetBridge>(
-    () => ({
+  const draftBridge = useMemo<ComposerDraftTargetBridge>(() => {
+    const readRevision = () =>
+      storageKey ? readPersistedRevision(storageKey) : liveState.revision(scope);
+    const bumpRevision = () =>
+      storageKey ? bumpPersistedRevision(storageKey) : liveState.bumpRevision(scope);
+    const clearLive = () => {
+      if (!liveState.isActive(scope)) return;
+      bumpRevision();
+      if (storageKey) {
+        clearLateDraftUpdate(storageKey);
+        saver.save(storageKey, '');
+      }
+      text.write(scope, storageKey, '');
+      setDraft((held) => ({
+        ...(held.scope === scope ? held : emptyDraft(scope)),
+        annotations: EMPTY_ANNOTATIONS,
+        references: EMPTY_REFERENCES,
+      }));
+    };
+    return {
       read: () => {
         if (liveState.isActive(scope)) {
           return {
@@ -360,6 +415,7 @@ export function useComposerDraft(
       },
       write: (nextText: string, nextReferences: readonly InlineReferenceSelection[]) => {
         if (liveState.isActive(scope)) {
+          bumpRevision();
           if (storageKey) {
             clearLateDraftUpdate(storageKey);
             saver.save(storageKey, nextText);
@@ -377,19 +433,54 @@ export function useComposerDraft(
           writeComposerDraftForStorageKey(storageKey, nextText, nextReferences);
         }
       },
-    }),
-    [liveState, saver, scope, storageKey, text],
-  );
+      clear: clearLive,
+      captureSubmission: (trimmedText: string): ComposerDraftSubmission => {
+        const capturedRevision = readRevision();
+        const capturedTrimmed = trimmedText.trim();
+        return {
+          isOriginActive: () =>
+            storageKey ? liveScopeRegistry.has(storageKey) : liveState.isActive(scope),
+          clearIfUnchanged: () => {
+            if (storageKey) {
+              if (readPersistedRevision(storageKey) !== capturedRevision) return false;
+              const live = liveScopeRegistry.get(storageKey);
+              if (live) {
+                const currentText = live.read()?.text ?? '';
+                if (currentText.trim() !== capturedTrimmed) return false;
+                live.clear?.();
+                return true;
+              }
+              const inactiveText =
+                saver.pendingText(storageKey) ??
+                lateDraftUpdates.get(storageKey)?.text ??
+                storedText(storageKey);
+              if (inactiveText.trim() !== capturedTrimmed) return false;
+              bumpPersistedRevision(storageKey);
+              clearLateDraftUpdate(storageKey);
+              saver.saveInactive(storageKey, '');
+              return true;
+            }
+            if (!liveState.isActive(scope)) return false;
+            if (liveState.revision(scope) !== capturedRevision) return false;
+            if (text.read(scope, null).trim() !== capturedTrimmed) return false;
+            clearLive();
+            return true;
+          },
+        };
+      },
+    };
+  }, [liveState, saver, scope, storageKey, text]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!storageKey) return undefined;
     liveScopeRegistry.set(storageKey, draftBridge);
     return () => {
       if (liveScopeRegistry.get(storageKey) === draftBridge) {
         liveScopeRegistry.delete(storageKey);
       }
+      saver.flush();
     };
-  }, [draftBridge, storageKey]);
+  }, [draftBridge, saver, storageKey]);
 
   const picks = useMemo(() => createDraftPicks(draftBridge), [draftBridge]);
 
@@ -431,13 +522,9 @@ export function useComposerDraft(
   );
   const onValueChange = useCallback(
     (value: string) => {
-      if (!liveState.isActive(scope)) {
-        if (storageKey) {
-          clearLateDraftUpdate(storageKey);
-          saver.saveInactive(storageKey, value);
-        }
-        return;
-      }
+      if (!liveState.isActive(scope)) return;
+      if (storageKey) bumpPersistedRevision(storageKey);
+      else liveState.bumpRevision(scope);
       if (storageKey && lateDraftUpdates.has(storageKey)) {
         const pending = lateDraftUpdates.get(storageKey);
         clearLateDraftUpdate(storageKey);
@@ -456,10 +543,9 @@ export function useComposerDraft(
   );
   const onReferencesChange = useCallback(
     (references: readonly InlineReferenceSelection[]) => {
-      if (!liveState.isActive(scope)) {
-        if (storageKey) clearLateDraftUpdate(storageKey);
-        return;
-      }
+      if (!liveState.isActive(scope)) return;
+      if (storageKey) bumpPersistedRevision(storageKey);
+      else liveState.bumpRevision(scope);
       if (storageKey) clearLateDraftUpdate(storageKey);
       patch({ references });
     },
@@ -468,9 +554,11 @@ export function useComposerDraft(
   const onAnnotationsChange = useCallback(
     (annotations: readonly CommentAttachment[]) => {
       if (!liveState.isActive(scope)) return;
+      if (storageKey) bumpPersistedRevision(storageKey);
+      else liveState.bumpRevision(scope);
       patch({ annotations });
     },
-    [liveState, patch, scope],
+    [liveState, patch, scope, storageKey],
   );
 
   return useMemo(

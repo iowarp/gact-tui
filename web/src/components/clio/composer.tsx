@@ -634,10 +634,15 @@ export function ClioComposer({
                 toast.error(t`Commands are unavailable for this session`);
                 return;
               }
+              const commandSubmission = picks?.draft?.captureSubmission?.(trimmed);
               restoreFocusAfterSubmitRef.current = true;
               try {
                 await onCommand({ commandId: command.id, input: parts.join(' ') });
-                if (latestInputRef.current.trim() === trimmed) setInput('');
+                if (commandSubmission) {
+                  commandSubmission.clearIfUnchanged();
+                } else if (latestInputRef.current.trim() === trimmed) {
+                  setInput('');
+                }
               } catch (error) {
                 // PromptInput swallows a rejected submit so the draft survives;
                 // without this the refusal would never reach the person.
@@ -651,6 +656,7 @@ export function ClioComposer({
               return;
             }
             const picked = selectedReferences.map(({ reference }) => toMessagePart(reference));
+            const draftSubmission = picks?.draft?.captureSubmission?.(trimmed);
             restoreFocusAfterSubmitRef.current = true;
             setUploadFailure(undefined);
             uploadingFilenameRef.current = undefined;
@@ -718,10 +724,19 @@ export function ClioComposer({
             nextDeliveryRef.current = undefined;
             setRefused(undefined);
             await sourceAttachments.keep();
-            if (latestInputRef.current.trim() === trimmed) setInput('');
-            setSelectedReferences([]);
-            onAnnotationsChange?.([]);
-            window.dispatchEvent(new Event('clio:message-sent'));
+            if (draftSubmission) {
+              draftSubmission.clearIfUnchanged();
+              if (draftSubmission.isOriginActive()) {
+                window.dispatchEvent(new Event('clio:message-sent'));
+              }
+            } else {
+              if (latestInputRef.current.trim() === trimmed) {
+                setInput('');
+                setSelectedReferences([]);
+                onAnnotationsChange?.([]);
+              }
+              window.dispatchEvent(new Event('clio:message-sent'));
+            }
           }
         }}
       >

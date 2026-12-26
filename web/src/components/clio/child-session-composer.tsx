@@ -136,6 +136,7 @@ function ScopedChildComposer({
         if (!controller || controller.signal.aborted) return;
         const text = submission.text.trim();
         if (!text) return;
+        const childDraftSubmission = draft.picks.draft?.captureSubmission?.(text);
         setSending(true);
         try {
           const session = await repository.session(sessionId, workspaceId, controller.signal);
@@ -155,7 +156,7 @@ function ScopedChildComposer({
           );
           if (controller.signal.aborted) return;
           send.accepted();
-          draft.onValueChange('');
+          childDraftSubmission?.clearIfUnchanged();
           if (result.state === 'pending_steer') {
             toast.message(t`Follow-up will join the running conversation`);
           } else if (result.state === 'queued') {
