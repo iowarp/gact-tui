@@ -33,7 +33,7 @@ export function InteractiveReadinessBootstrap() {
   const includeWorkspaces = enabled && (pathname === '/' || pathname.startsWith('/workspaces/'));
 
   useQuery({
-    queryKey: queryKeys.key('capabilities', settings.endpoint),
+    queryKey: queryKeys.capabilities(settings.endpoint, scope),
     queryFn: ({ signal }) => repository.capabilities(signal),
     enabled,
     notifyOnChangeProps: [],
@@ -45,7 +45,7 @@ export function InteractiveReadinessBootstrap() {
     notifyOnChangeProps: [],
   });
   useQuery({
-    queryKey: queryKeys.languageModelConfiguration(settings.endpoint),
+    queryKey: queryKeys.languageModelConfiguration(settings.endpoint, scope),
     queryFn: ({ signal }) => repository.languageModelConfiguration(signal),
     enabled,
     notifyOnChangeProps: [],

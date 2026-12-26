@@ -7,6 +7,7 @@ import { queryKeys, type ClioQueryNamespace } from '@/lib/query-keys';
  * marketplace or plugin change makes stale for this connection identity.
  */
 const ENDPOINT_SCOPED_PLUGIN_READS = [
+  'capabilities',
   'plugin-marketplaces',
   'plugin-marketplace-updates',
   'plugins',
@@ -22,7 +23,6 @@ const ENDPOINT_SCOPED_PLUGIN_READS = [
  * a marketplace or plugin change makes stale.
  */
 const ENDPOINT_ONLY_PLUGIN_READS = [
-  'capabilities',
   'agent-draft',
   'session-agent',
   'tools',
@@ -64,7 +64,7 @@ export function pluginDependentKeys(
   return [
     ...(includeEndpointReads
       ? ENDPOINT_ONLY_PLUGIN_READS.map((namespace) => queryKeys.key(namespace, settings.endpoint))
-      : [queryKeys.key('capabilities', settings.endpoint, scope)]),
+      : []),
     ...ENDPOINT_SCOPED_PLUGIN_READS.map((namespace) =>
       queryKeys.key(namespace, settings.endpoint, scope),
     ),

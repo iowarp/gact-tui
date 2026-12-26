@@ -170,9 +170,9 @@ export const queryKeys = {
     namespace: ClioQueryNamespace,
     ...parts: Parts
   ) => [namespace, ...parts] as const,
-  capabilities: (endpoint: string) => ['capabilities', endpoint] as const,
-  languageModelConfiguration: (endpoint: string) =>
-    ['language-model-configuration', endpoint] as const,
+  capabilities: (endpoint: string, scope: string) => ['capabilities', endpoint, scope] as const,
+  languageModelConfiguration: (endpoint: string, scope: string) =>
+    ['language-model-configuration', endpoint, scope] as const,
   pendingApprovals: (endpoint: string, scope?: string) =>
     scope
       ? (['pending-approvals', endpoint, scope] as const)

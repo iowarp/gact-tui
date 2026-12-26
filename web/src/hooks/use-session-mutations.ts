@@ -350,7 +350,10 @@ export function useSessionMutations({
       } else {
         const freshConfig = await queryClient
           .fetchQuery({
-            queryKey: queryKeys.languageModelConfiguration(settings.endpoint),
+            queryKey: queryKeys.languageModelConfiguration(
+              settings.endpoint,
+              connectionScope(settings),
+            ),
             queryFn: ({ signal }) => repository.languageModelConfiguration(signal),
             staleTime: 0,
           })

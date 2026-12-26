@@ -32,8 +32,8 @@ function modelAndDefaultsQueryKeys(endpoint: string, scope: string) {
     queryKeys.sessionDefaults(endpoint, scope),
     queryKeys.providerCatalog(endpoint),
     queryKeys.providerModels(endpoint),
-    queryKeys.languageModelConfiguration(endpoint),
-    queryKeys.capabilities(endpoint),
+    queryKeys.languageModelConfiguration(endpoint, scope),
+    queryKeys.capabilities(endpoint, scope),
     queryKeys.key('saved-servers', endpoint),
   ] as const;
 }
@@ -57,12 +57,16 @@ function invalidateModelAndDefaultsQueries(
   }
 }
 
-function invalidateProviderCatalogQueries(queryClient: QueryClient, endpoint: string) {
+function invalidateProviderCatalogQueries(
+  queryClient: QueryClient,
+  endpoint: string,
+  scope: string,
+) {
   for (const queryKey of [
     queryKeys.providerCatalog(endpoint),
     queryKeys.providerModels(endpoint),
-    queryKeys.languageModelConfiguration(endpoint),
-    queryKeys.capabilities(endpoint),
+    queryKeys.languageModelConfiguration(endpoint, scope),
+    queryKeys.capabilities(endpoint, scope),
     queryKeys.key('saved-servers', endpoint),
   ]) {
     void queryClient.invalidateQueries({ queryKey });
@@ -238,7 +242,7 @@ export function AuthLiveStreamSubscriber() {
                 });
               }
             } else if (frame.eventName === 'provider_catalog.invalidated') {
-              invalidateProviderCatalogQueries(queryClient, settings.endpoint);
+              invalidateProviderCatalogQueries(queryClient, settings.endpoint, scope);
             } else if (frame.eventName === 'provider_catalog.refreshed') {
               const catalogPayload = extractFramePayload(frame.data);
               if (
@@ -257,7 +261,7 @@ export function AuthLiveStreamSubscriber() {
                 });
               }
               void queryClient.invalidateQueries({
-                queryKey: queryKeys.languageModelConfiguration(settings.endpoint),
+                queryKey: queryKeys.languageModelConfiguration(settings.endpoint, scope),
               });
               void queryClient.invalidateQueries({
                 queryKey: queryKeys.providerModels(settings.endpoint),
@@ -271,10 +275,10 @@ export function AuthLiveStreamSubscriber() {
               });
             } else if (frame.eventName === 'lm.provider.failed') {
               void queryClient.invalidateQueries({
-                queryKey: queryKeys.capabilities(settings.endpoint),
+                queryKey: queryKeys.capabilities(settings.endpoint, scope),
               });
               void queryClient.invalidateQueries({
-                queryKey: queryKeys.languageModelConfiguration(settings.endpoint),
+                queryKey: queryKeys.languageModelConfiguration(settings.endpoint, scope),
               });
               void queryClient.invalidateQueries({
                 queryKey: queryKeys.providerModels(settings.endpoint),

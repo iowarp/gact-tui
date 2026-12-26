@@ -5,6 +5,7 @@ import {
   hasUnifiedInteractionCapability,
   respondToLegacyInteraction,
 } from '@/lib/pending-interaction-contract';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 
@@ -19,7 +20,7 @@ export function useAttentionResponse() {
   const { credentialsReady = true, settings } = useConnectionSettings();
   const capabilities = useQuery({
     enabled: credentialsReady,
-    queryKey: queryKeys.key('capabilities', settings.endpoint),
+    queryKey: queryKeys.capabilities(settings.endpoint, connectionScope(settings)),
     queryFn: ({ signal }) => repository.capabilities(signal),
   });
   const unified = hasUnifiedInteractionCapability(capabilities.data?.capabilities);

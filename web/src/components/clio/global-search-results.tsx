@@ -8,6 +8,7 @@ import { agentSearchTarget, type GlobalSearchCommand } from '@/lib/global-search
 import { capRows, inCommandMenuScope, type CommandMenuScope } from '@/lib/command-menu-scopes';
 import { useAppearancePreferences, useTheme } from '@/providers/appearance-provider';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
 import { compactModelName } from '@/lib/model-options';
@@ -401,7 +402,7 @@ function useSettingValues(readModel: boolean): (value: SettingsSearchValue) => s
   const { conversationWidth, interfaceSize, motion } = useAppearancePreferences();
   const configuration = useQuery({
     enabled: readModel,
-    queryKey: queryKeys.key('language-model-configuration', settings.endpoint),
+    queryKey: queryKeys.languageModelConfiguration(settings.endpoint, connectionScope(settings)),
     queryFn: ({ signal }) => repository.languageModelConfiguration(signal),
   });
   return (value) => {

@@ -6,6 +6,7 @@ import {
   serviceStillStarting,
   shouldRetryStartingRead,
 } from '@/lib/connection-attempt';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { QUERY_RESULT_FIELDS } from '@/lib/query-notify';
 import { useQuery } from '@tanstack/react-query';
@@ -55,8 +56,9 @@ export function useWorkspaceCapabilities({
   useProviderCatalogWarmup();
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const capabilities = useQuery({
-    queryKey: queryKeys.key('capabilities', settings.endpoint),
+    queryKey: queryKeys.capabilities(settings.endpoint, scope),
     queryFn: ({ signal }) => repository.capabilities(signal),
     select: withoutCatalogObservation,
     refetchInterval:
@@ -64,7 +66,7 @@ export function useWorkspaceCapabilities({
     ...(pollMs === false ? {} : PROBE_RETRY),
   });
   const modelConfiguration = useQuery({
-    queryKey: queryKeys.key('language-model-configuration', settings.endpoint),
+    queryKey: queryKeys.languageModelConfiguration(settings.endpoint, scope),
     queryFn: ({ signal }) => repository.languageModelConfiguration(signal),
     notifyOnChangeProps: QUERY_RESULT_FIELDS,
   });

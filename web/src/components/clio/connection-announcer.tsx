@@ -5,6 +5,7 @@ import { useConnectionIndicatorState } from '@/hooks/use-connection-indicator-st
 import { useRefetchFailedReadsOnReconnect } from '@/hooks/use-refetch-failed-reads';
 import { vocab } from '@/lib/brand-vocabulary';
 import { serviceUnreachable } from '@/lib/connection-attempt';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import {
   CONNECTION_ANNOUNCE_SETTLE_MS,
@@ -58,8 +59,9 @@ export function ConnectionAnnouncer() {
 
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   useEffect(() => {
-    const probeKey = queryKeys.capabilities(settings.endpoint);
+    const probeKey = queryKeys.capabilities(settings.endpoint, scope);
     let lastRecheck = 0;
     return queryClient.getQueryCache().subscribe((event) => {
       if (event.type !== 'updated' || event.action.type !== 'error') return;
@@ -73,7 +75,7 @@ export function ConnectionAnnouncer() {
       lastRecheck = now;
       void queryClient.invalidateQueries({ queryKey: probeKey, exact: true });
     });
-  }, [queryClient, settings.endpoint]);
+  }, [queryClient, scope, settings.endpoint]);
 
   return (
     <div aria-atomic="true" aria-live="polite" className="sr-only" role="status">

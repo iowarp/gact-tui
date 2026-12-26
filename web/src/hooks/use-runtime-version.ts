@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { displayReleaseVersion } from '@/lib/release-version';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -14,7 +15,7 @@ export function useRuntimeVersion(): { version?: string; pending: boolean } {
   const { credentialsReady = true, settings } = useConnectionSettings();
   const capabilities = useQuery({
     enabled: credentialsReady,
-    queryKey: queryKeys.key('capabilities', settings.endpoint),
+    queryKey: queryKeys.capabilities(settings.endpoint, connectionScope(settings)),
     queryFn: ({ signal }) => repository.capabilities(signal),
   });
   return {

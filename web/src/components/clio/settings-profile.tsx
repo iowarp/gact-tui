@@ -8,6 +8,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { announce } from '@/lib/announce';
 import { vocab } from '@/lib/brand-vocabulary';
 import { providerDisplayName } from '@/lib/provider-presentation';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -32,7 +33,7 @@ export function ProfileSettings() {
   const { profile, save } = useLocalProfile();
   const [draft, setDraft] = useState<Partial<LocalProfile>>({});
   const configuration = useQuery({
-    queryKey: queryKeys.key('language-model-configuration', settings.endpoint),
+    queryKey: queryKeys.languageModelConfiguration(settings.endpoint, connectionScope(settings)),
     queryFn: ({ signal }) => repository.languageModelConfiguration(signal),
     enabled: Boolean(settings.endpoint),
   });

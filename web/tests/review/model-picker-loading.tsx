@@ -8,6 +8,7 @@ import { ArchiveConnectionProvider } from '../../src/providers/connection-provid
 import { AppearanceProvider } from '../../src/providers/appearance-provider';
 import { RepositoryOverride } from '../../src/providers/repository-override-context';
 import { createRepository } from '../../src/lib/connection';
+import { connectionScope } from '../../src/lib/connection-scope';
 import { queryKeys } from '../../src/lib/query-keys';
 import type { ClioModelOption } from '../../src/lib/model-options';
 import { ClioModelPicker } from '../../src/components/clio/model-picker';
@@ -16,7 +17,12 @@ import { Button } from '../../src/components/ui/button';
 const client = new QueryClient({
   defaultOptions: { queries: { retry: false, staleTime: Infinity } },
 });
-client.setQueryData(queryKeys.key('language-model-configuration', 'https://archive.invalid'), {
+client.setQueryData(
+  queryKeys.languageModelConfiguration(
+    'https://archive.invalid',
+    connectionScope({ endpoint: 'https://archive.invalid' }),
+  ),
+  {
   configured: true,
   provider_id: 'amsc_mag',
   provider: 'openai',

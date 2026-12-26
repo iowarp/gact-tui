@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { toast } from 'sonner';
 import { create } from 'zustand';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import type { ProviderActionStage } from './provider-actions';
@@ -135,6 +136,7 @@ export function useSettleProviderInstall() {
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const update = useProviderInstallStore((state) => state.update);
   return useCallback(
     async (job: ProviderInstallJob) => {
@@ -146,7 +148,7 @@ export function useSettleProviderInstall() {
         toast.error(failure);
         return;
       }
-      const configurationKey = queryKeys.key('language-model-configuration', settings.endpoint);
+      const configurationKey = queryKeys.languageModelConfiguration(settings.endpoint, scope);
       const modelsKey = queryKeys.key('provider-models', settings.endpoint, providerId);
       const apiBase = queryClient
         .getQueryData<LanguageModelConfiguration>(configurationKey)
@@ -174,7 +176,7 @@ export function useSettleProviderInstall() {
         });
       }
     },
-    [queryClient, repository, settings.endpoint, update],
+    [queryClient, repository, scope, settings.endpoint, update],
   );
 }
 

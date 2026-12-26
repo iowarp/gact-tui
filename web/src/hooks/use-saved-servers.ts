@@ -1,5 +1,6 @@
 import type { SavedServer } from '@clio/core/v3';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useRepository } from './use-repository';
@@ -35,7 +36,10 @@ export function useSavedServers({ enabled = true }: { enabled?: boolean } = {}) 
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: key }),
       queryClient.invalidateQueries({
-        queryKey: queryKeys.key('language-model-configuration', settings.endpoint),
+        queryKey: queryKeys.languageModelConfiguration(
+          settings.endpoint,
+          connectionScope(settings),
+        ),
       }),
       queryClient.invalidateQueries({ queryKey: queryKeys.providerCatalog(settings.endpoint) }),
     ]);

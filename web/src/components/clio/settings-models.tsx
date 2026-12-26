@@ -18,6 +18,7 @@ import {
   type ClioModelOption,
 } from '@/lib/model-options';
 import { providerDisplayName } from '@/lib/provider-presentation';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { providerGroupStatus, type ProviderGroup } from './model-picker-model';
@@ -63,7 +64,7 @@ export function ModelsSettings() {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
   const configuration = useQuery({
-    queryKey: queryKeys.key('language-model-configuration', settings.endpoint),
+    queryKey: queryKeys.languageModelConfiguration(settings.endpoint, connectionScope(settings)),
     queryFn: ({ signal }) => repository.languageModelConfiguration(signal),
   });
   return (

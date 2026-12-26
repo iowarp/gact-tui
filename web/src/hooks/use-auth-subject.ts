@@ -79,7 +79,7 @@ export function invalidateAuthDependents(
   ) {
     void queryClient.invalidateQueries({ queryKey: queryKeys.providerCatalog(endpoint) });
     void queryClient.invalidateQueries({
-      queryKey: queryKeys.key('language-model-configuration', endpoint),
+      queryKey: queryKeys.languageModelConfiguration(endpoint, scope),
     });
     if (subject?.provider_id) {
       void queryClient.invalidateQueries({

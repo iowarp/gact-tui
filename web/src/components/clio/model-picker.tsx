@@ -15,6 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useRepository } from '@/hooks/use-repository';
 import type { ClioModelOption } from '@/lib/model-options';
 import { providerDisplayName } from '@/lib/provider-presentation';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/utils';
@@ -141,7 +142,7 @@ export function ClioModelPicker({
   const { settings } = useConnectionSettings();
   // Keep the shared query warm without building model trees while closed.
   const configuration = useQuery({
-    queryKey: queryKeys.key('language-model-configuration', settings.endpoint),
+    queryKey: queryKeys.languageModelConfiguration(settings.endpoint, connectionScope(settings)),
     queryFn: ({ signal }) => repository.languageModelConfiguration(signal),
   });
   const presetsData = configuration.data?.presets;

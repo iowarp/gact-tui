@@ -38,6 +38,7 @@ import { DeployClioDialog } from '@/components/clio/deploy-clio-dialog';
 import { agentAvailabilityLabel, agentIdentity } from '@/components/clio/connection-names';
 import { KnownServiceActions } from '@/components/clio/known-service-actions';
 import { SavedHostsCheck } from '@/components/clio/saved-hosts-check';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { Button } from '@/components/ui/button';
 import { useKnownConnections, type KnownConnection } from '@/hooks/use-known-connections';
@@ -213,7 +214,10 @@ export function ConnectionPage() {
         workspaces[0];
       if (generation !== attemptGeneration.current) throw new ConnectStopped();
       await connect(next);
-      queryClient.setQueryData(queryKeys.key('capabilities', next.endpoint), capabilities);
+      queryClient.setQueryData(
+        queryKeys.capabilities(next.endpoint, connectionScope(next)),
+        capabilities,
+      );
       queryClient.setQueryData(queryKeys.key('workspaces', next.endpoint), workspaces);
       // Opening a service must never persist an unused conversation. Defer the
       // route transition while search is open, including an in-flight startup.

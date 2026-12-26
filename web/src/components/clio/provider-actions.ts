@@ -20,6 +20,7 @@ import {
   patchProviderAuthFlowState,
   useProviderAuthFlowState,
 } from '@/lib/provider-auth-flow-store';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useDesktopHost } from '@/providers/desktop-host-context';
@@ -176,7 +177,8 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
 
   const invalidate = (...keys: ReadonlyArray<readonly unknown[]>) =>
     Promise.all(keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
-  const configurationKey = queryKeys.key('language-model-configuration', settings.endpoint);
+  const scope = connectionScope(settings);
+  const configurationKey = queryKeys.languageModelConfiguration(settings.endpoint, scope);
   const modelsKey = queryKeys.key('provider-models', settings.endpoint, presetId);
   // Never a second live probe: every action here either just ran the
   // provider's handshake with `refresh=true` (which also marks its catalog
@@ -276,7 +278,7 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
       await invalidate(
         modelsKey,
         configurationKey,
-        queryKeys.key('capabilities', settings.endpoint),
+        queryKeys.capabilities(settings.endpoint, scope),
         queryKeys.providerCatalog(settings.endpoint),
         queryKeys.key('provider-components', settings.endpoint, presetId),
       );

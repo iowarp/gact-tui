@@ -157,7 +157,7 @@ export function CredentialLocationRow({
         queryKey: queryKeys.providerCatalog(settings.endpoint),
       });
       void queryClient.invalidateQueries({
-        queryKey: queryKeys.languageModelConfiguration(settings.endpoint),
+        queryKey: queryKeys.languageModelConfiguration(settings.endpoint, scope),
       });
       void queryClient.invalidateQueries({
         queryKey: ['connected-storage', scope],

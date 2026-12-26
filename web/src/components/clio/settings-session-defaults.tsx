@@ -15,7 +15,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
+import {
+  useConnectionActionOrigin,
+  type ConnectionActionOrigin,
+} from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { useInstalledAgents } from '@/hooks/use-session-agent';
 import { useSpotterAvailability } from '@/hooks/use-spotter-availability';
@@ -74,50 +77,84 @@ function Footnote({ saving, target }: { saving: boolean; target: string }) {
   );
 }
 
+interface ScopeSaveState {
+  attemptId: number;
+  source?: SessionDefaults;
+  value: SessionDefaults;
+  status: 'pending' | 'error';
+}
+
+interface SaveDefaultsVariables {
+  attemptId: number;
+  origin: ConnectionActionOrigin;
+  repository: ReturnType<typeof useRepository>;
+  value: SessionDefaults;
+}
+
 /** Starting choices for new sessions, using the composer's shared model picker. */
 export function SessionDefaultsSettings() {
   const repository = useRepository();
   const queryClient = useQueryClient();
   const approvalOptions = approvalOptionViews(SESSION_APPROVAL_OPTIONS, useSpotterAvailability(''));
   const { settings } = useConnectionSettings();
-  const { scope, captureOrigin, canApplyLiveUi } = useConnectionActionOrigin();
+  const { scope, captureOrigin, isMounted } = useConnectionActionOrigin();
   const defaults = useQuery({
     queryKey: queryKeys.sessionDefaults(settings.endpoint, scope),
     queryFn: ({ signal }) => repository.sessionDefaults(signal),
   });
   const { configuration: modelConfiguration, catalog, options } = useProviderGroups();
   const agents = useInstalledAgents();
-  const [draft, setDraft] = useState<{
-    scope?: string;
-    source?: SessionDefaults;
-    value?: SessionDefaults;
-  }>({});
-  const latestByScope = useRef<Map<string, SessionDefaults>>(new Map());
+  const nextAttemptId = useRef(0);
+  const saveByScopeRef = useRef<Map<string, ScopeSaveState>>(new Map());
+  const [saveByScope, setSaveByScope] = useState<ReadonlyMap<string, ScopeSaveState>>(
+    () => new Map(),
+  );
+
+  const commitSaveState = (update: (map: Map<string, ScopeSaveState>) => boolean) => {
+    const changed = update(saveByScopeRef.current);
+    if (changed && isMounted()) {
+      setSaveByScope(new Map(saveByScopeRef.current));
+    }
+  };
+
+  const scopeSave = saveByScope.get(scope);
   const form =
-    draft.scope === scope && draft.source === defaults.data ? draft.value : defaults.data;
+    scopeSave && scopeSave.source === defaults.data ? scopeSave.value : defaults.data;
 
   const save = useMutation({
     // An unset effort is sent as null: use the selected model's own default.
-    mutationFn: (value: SessionDefaults) =>
-      repository.updateSessionDefaults(sessionDefaultsPatch(value)),
-    onMutate: () => ({ origin: captureOrigin() }),
-    onSuccess: (value, sent, context) => {
-      const targetEndpoint = context?.origin.endpoint ?? settings.endpoint;
-      const targetScope = context?.origin.scope ?? scope;
+    mutationFn: ({ repository: targetRepository, value }: SaveDefaultsVariables) =>
+      targetRepository.updateSessionDefaults(sessionDefaultsPatch(value)),
+    onSuccess: (value, { attemptId, origin }) => {
       // A slower earlier write must not overwrite a newer choice for that connection.
-      if (sent !== latestByScope.current.get(targetScope)) return;
-      queryClient.setQueryData(queryKeys.sessionDefaults(targetEndpoint, targetScope), value);
-      if (canApplyLiveUi(context?.origin)) {
-        setDraft({ scope: targetScope, source: value, value });
-      }
+      const current = saveByScopeRef.current.get(origin.scope);
+      if (!current || current.attemptId !== attemptId) return;
+      queryClient.setQueryData(queryKeys.sessionDefaults(origin.endpoint, origin.scope), value);
+      commitSaveState((map) => map.delete(origin.scope));
+    },
+    onError: (_error, { attemptId, origin }) => {
+      commitSaveState((map) => {
+        const current = map.get(origin.scope);
+        if (!current || current.attemptId !== attemptId) return false;
+        map.set(origin.scope, { ...current, status: 'error' });
+        return true;
+      });
     },
   });
 
+  const startSave = (value: SessionDefaults, source: SessionDefaults | undefined) => {
+    const attemptId = ++nextAttemptId.current;
+    const origin = captureOrigin();
+    commitSaveState((map) => {
+      map.set(origin.scope, { attemptId, source, value, status: 'pending' });
+      return true;
+    });
+    save.mutate({ attemptId, origin, repository, value });
+  };
+
   /** Choices apply at once: show the new value and write it to the service. */
   const setForm = (value: SessionDefaults) => {
-    latestByScope.current.set(scope, value);
-    setDraft({ scope, source: defaults.data, value });
-    save.mutate(value);
+    startSave(value, defaults.data);
   };
 
   const providerId = form?.provider_id || modelConfiguration.data?.provider_id;
@@ -343,14 +380,16 @@ export function SessionDefaultsSettings() {
           </Button>
         </SettingsRow>
       </div>
-      {save.isError && latestByScope.current.has(scope) ? (
+      {scopeSave?.status === 'error' ? (
         <div className={cn('w-full py-1', SETTINGS_COLUMN)}>
           <StateView
             action={{
               label: t`Retry`,
               onClick: () => {
-                const pending = latestByScope.current.get(scope);
-                if (pending) save.mutate(pending);
+                const failed = saveByScopeRef.current.get(scope);
+                if (failed?.status === 'error') {
+                  startSave(failed.value, defaults.data);
+                }
               },
             }}
             kind="error"
@@ -359,7 +398,7 @@ export function SessionDefaultsSettings() {
           />
         </div>
       ) : (
-        <Footnote saving={save.isPending && latestByScope.current.has(scope)} target={target} />
+        <Footnote saving={scopeSave?.status === 'pending'} target={target} />
       )}
     </div>
   );
