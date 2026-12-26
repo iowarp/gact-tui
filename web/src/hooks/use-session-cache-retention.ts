@@ -3,17 +3,31 @@ import { useEffect, useMemo } from 'react';
 import { connectionScope } from '@/lib/connection-scope';
 import { SESSION_CACHE_POLICY, SessionCacheRetainer } from '@/lib/session-cache-retention';
 import { dropReloadTranscript, touchReloadTranscript } from '@/lib/session-reload-cache';
+import { SessionSnapshotSyncTracker } from '@/lib/session-snapshot-sync';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
 
-const owners = new WeakMap<QueryClient, Map<string, SessionCacheRetainer>>();
+export interface RetainedSessionScope {
+  retainer: SessionCacheRetainer;
+  snapshotSync: SessionSnapshotSyncTracker;
+}
+
+const owners = new WeakMap<QueryClient, Map<string, RetainedSessionScope>>();
+
+/** Inspect the retained retention/sync scope for a `(QueryClient, connectionScope)` pair. */
+export function retainedSessionScope(
+  client: QueryClient,
+  scope: string,
+): RetainedSessionScope | undefined {
+  return owners.get(client)?.get(scope);
+}
 
 /** Pin the active session, with timed/LRU/byte-bounded retention when it is left. */
-export function useSessionCacheRetention(sessionId: string): void {
+export function useSessionCacheRetention(sessionId: string): RetainedSessionScope {
   const client = useQueryClient();
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);
-  const owner = useMemo(() => {
+  const ownedScope = useMemo(() => {
     let scopes = owners.get(client);
     if (!scopes) {
       scopes = new Map();
@@ -21,28 +35,32 @@ export function useSessionCacheRetention(sessionId: string): void {
     }
     let retained = scopes.get(scope);
     if (!retained) {
-      retained = new SessionCacheRetainer(
+      const snapshotSync = new SessionSnapshotSyncTracker();
+      const retainer = new SessionCacheRetainer(
         client,
         [settings.endpoint, scope],
         SESSION_CACHE_POLICY,
         (id) => {
+          snapshotSync.drop(id);
           useLiveStore.getState().dropSessionData(id);
           dropReloadTranscript(settings.endpoint, id);
         },
       );
+      retained = { retainer, snapshotSync };
       scopes.set(scope, retained);
     }
     return retained;
   }, [client, scope, settings.endpoint]);
   useEffect(() => {
     if (!sessionId) return;
-    owner.visit(sessionId);
+    ownedScope.retainer.visit(sessionId);
     const touch = () => touchReloadTranscript(settings.endpoint, sessionId);
     window.addEventListener('pagehide', touch);
     return () => {
       touch();
-      owner.leave(sessionId);
+      ownedScope.retainer.leave(sessionId);
       window.removeEventListener('pagehide', touch);
     };
-  }, [owner, sessionId, settings.endpoint]);
+  }, [ownedScope.retainer, sessionId, settings.endpoint]);
+  return ownedScope;
 }

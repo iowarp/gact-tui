@@ -100,6 +100,11 @@ export class SessionCacheRetainer {
     this.schedule();
   }
 
+  /** Whether `id` is currently active or retained in the recent LRU window. */
+  isRetained(id: string): boolean {
+    return id !== '' && (this.active === id || this.recent.has(id));
+  }
+
   /** Release timers and subscriptions when their QueryClient is retired. */
   dispose(): void {
     if (this.timer) clearTimeout(this.timer);

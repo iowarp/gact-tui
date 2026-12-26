@@ -10,7 +10,7 @@ import { QUERY_RESULT_FIELDS } from '@/lib/query-notify';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { messageSnapshotCursors, TransportError } from '@clio/core/v3';
 import { retryRead } from '@/lib/connection-attempt';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as workspaceRouteState from '@/components/clio/workspace-route-state';
 import { sessionAgentLabel } from '@/lib/plugin-presentation';
 import { useInstalledAgents } from '@/hooks/use-session-agent';
@@ -83,22 +83,19 @@ export function useWorkspaceData({
   sessionId,
   workspaceId,
 }: UseWorkspaceDataInput) {
-  useSessionCacheRetention(sessionId);
+  const { retainer, snapshotSync } = useSessionCacheRetention(sessionId);
   const queryClient = useQueryClient();
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const entities = useLiveEntities();
   const mergeSnapshots = useLiveStore((state) => state.mergeSnapshots);
   const { capabilities, modelConfiguration } = useWorkspaceCapabilities();
-  const readSeqRef = useRef(0);
-  const sessionFamilyStartSeqRef = useRef(new Map<string, number>());
-  const transcriptResolvedRef = useRef(
-    new Map<string, { seq: number; cursor: string | undefined; startedWhileLive: boolean }>(),
-  );
-  const lastActivitySyncedSeqRef = useRef(new Map<string, number>());
-  const lastFamilySyncAttemptRef = useRef(new Map<string, string>());
-  const lastTranscriptCursorRef = useRef(new Map<string, string | undefined>());
-  const sessionScopeKey = sessionId ? `${settings.endpoint}\0${sessionId}` : '';
+  const activeTargetKey = sessionId ? `${scope}\0${sessionId}` : '';
+  const activeTargetRef = useRef(activeTargetKey);
+  useLayoutEffect(() => {
+    activeTargetRef.current = activeTargetKey;
+  }, [activeTargetKey]);
   const reloadWorkspaces = useMemo(
     () => readReloadWorkspaces(settings.endpoint),
     [settings.endpoint],
@@ -128,9 +125,23 @@ export function useWorkspaceData({
   // between): no view loads every session (R3). Bounded by this conversation.
   const sessions = useQuery({
     queryKey: queryKeys.sessionFamily(settings.endpoint, sessionId),
-    queryFn: ({ signal }) => {
-      sessionFamilyStartSeqRef.current.set(sessionScopeKey, ++readSeqRef.current);
-      return repository.sessionFamily(sessionId, signal);
+    queryFn: async ({ signal }) => {
+      const familyKey = queryKeys.sessionFamily(settings.endpoint, sessionId);
+      const startedQuery = queryClient.getQueryCache().find({
+        queryKey: familyKey,
+        exact: true,
+      });
+      const startSeq = snapshotSync.nextSeq();
+      const result = await repository.sessionFamily(sessionId, signal);
+      if (
+        !signal.aborted &&
+        startedQuery !== undefined &&
+        queryClient.getQueryCache().find({ queryKey: familyKey, exact: true }) === startedQuery &&
+        (retainer.isRetained(sessionId) || activeTargetRef.current === activeTargetKey)
+      ) {
+        snapshotSync.recordFamilyStart(sessionId, startSeq);
+      }
+      return result;
     },
     enabled: Boolean(sessionId),
     placeholderData: reloadSessions,
@@ -216,14 +227,22 @@ export function useWorkspaceData({
     // The newest page only: older messages load on scroll (useEarlierMessages).
     queryFn: async ({ signal }) => {
       const startedWhileLive = useLiveStore.getState().liveStreamSessionId === sessionId;
+      const startedQuery = queryClient.getQueryCache().find({
+        queryKey: transcriptKey,
+        exact: true,
+      });
       const snapshot = await repository.transcript(sessionId, signal, {
         limit: TRANSCRIPT_PAGE_SIZE,
       });
-      transcriptResolvedRef.current.set(sessionScopeKey, {
-        seq: ++readSeqRef.current,
-        cursor: snapshot.cursor,
-        startedWhileLive,
-      });
+      if (
+        !signal.aborted &&
+        startedQuery !== undefined &&
+        queryClient.getQueryCache().find({ queryKey: transcriptKey, exact: true }) ===
+          startedQuery &&
+        (retainer.isRetained(sessionId) || activeTargetRef.current === activeTargetKey)
+      ) {
+        snapshotSync.recordTranscriptResolved(sessionId, snapshot.cursor, startedWhileLive);
+      }
       return snapshot;
     },
     enabled: Boolean(sessionId),
@@ -251,25 +270,36 @@ export function useWorkspaceData({
   // while its stream was disconnected.
   useEffect(() => {
     if (!sessionId || !transcript.data || transcript.isPlaceholderData) return;
-    const resolved = transcriptResolvedRef.current.get(sessionScopeKey);
-    if (!resolved) return;
-    if (lastActivitySyncedSeqRef.current.get(sessionScopeKey) !== resolved.seq) {
-      lastActivitySyncedSeqRef.current.set(sessionScopeKey, resolved.seq);
-      const prevCursor = lastTranscriptCursorRef.current.get(sessionScopeKey);
-      lastTranscriptCursorRef.current.set(sessionScopeKey, resolved.cursor);
-      if (!resolved.startedWhileLive && prevCursor !== undefined && resolved.cursor !== prevCursor) {
-        void resetSessionActivityQueries(queryClient, settings.endpoint, sessionId, {
-          includeFamilyProvenance: true,
-        });
-      }
+    const state = snapshotSync.get(sessionId);
+    if (!state || state.resolvedTranscriptSeq === 0) {
+      snapshotSync.recordExternalTranscriptCursor(sessionId, transcript.data.cursor);
+      return;
     }
-    if (resolved.startedWhileLive) return;
-    const hasTimelineCursor = Boolean(resolved.cursor && resolved.cursor !== '0');
-    const familyStartSeq = sessionFamilyStartSeqRef.current.get(sessionScopeKey) ?? 0;
-    if (!hasTimelineCursor || familyStartSeq >= resolved.seq) return;
-    const attemptKey = `${resolved.seq}:${sessions.fetchStatus}`;
-    if (lastFamilySyncAttemptRef.current.get(sessionScopeKey) === attemptKey) return;
-    lastFamilySyncAttemptRef.current.set(sessionScopeKey, attemptKey);
+    const activity = snapshotSync.markActivitySynced(
+      sessionId,
+      state.resolvedTranscriptSeq,
+      state.resolvedTranscriptCursor,
+    );
+    if (activity.alreadySynced) {
+      if (transcript.data.cursor !== state.lastTranscriptCursor) {
+        snapshotSync.recordExternalTranscriptCursor(sessionId, transcript.data.cursor);
+      }
+    } else if (
+      !state.resolvedTranscriptWhileLive &&
+      activity.previousCursor !== undefined &&
+      state.resolvedTranscriptCursor !== activity.previousCursor
+    ) {
+      void resetSessionActivityQueries(queryClient, settings.endpoint, sessionId, {
+        includeFamilyProvenance: true,
+      });
+    }
+    if (state.resolvedTranscriptWhileLive) return;
+    const hasTimelineCursor = Boolean(
+      state.resolvedTranscriptCursor && state.resolvedTranscriptCursor !== '0',
+    );
+    if (!hasTimelineCursor || state.familyStartSeq >= state.resolvedTranscriptSeq) return;
+    const attemptKey = `${state.resolvedTranscriptSeq}:${sessions.fetchStatus}`;
+    if (!snapshotSync.markFamilySyncAttempt(sessionId, attemptKey)) return;
     void queryClient.refetchQueries(
       { queryKey: queryKeys.sessionFamily(settings.endpoint, sessionId), exact: true },
       { cancelRefetch: true },
@@ -277,9 +307,9 @@ export function useWorkspaceData({
   }, [
     queryClient,
     sessionId,
-    sessionScopeKey,
     sessions.fetchStatus,
     settings.endpoint,
+    snapshotSync,
     transcript.data,
     transcript.isPlaceholderData,
   ]);
