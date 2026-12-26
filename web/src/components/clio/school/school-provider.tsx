@@ -343,7 +343,8 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
  * independent of the `autoStart` switch.
  */
 function useFirstRunStart(offerBasics: () => void, decided: () => void, busy: boolean) {
-  const { credentialsReady } = useConnectionSettings();
+  const { credentialsReady, managedConnection, managedConnectionReady, settings } =
+    useConnectionSettings();
   const repository = useRepository();
   const location = useLocation();
   const onWorkspace = location.pathname.startsWith('/workspaces/');
@@ -352,7 +353,10 @@ function useFirstRunStart(offerBasics: () => void, decided: () => void, busy: bo
   useEffect(() => {
     if (checked.current || busy || !credentialsReady || !onWorkspace) return;
     checked.current = true;
-    if (firstRunStep(readSchoolRecord()) !== 'check-service' || startedWithMessage()) {
+    if (
+      firstRunStep(readSchoolRecord()) !== 'check-service' ||
+      startedWithMessage({ settings, managedConnection, managedConnectionReady })
+    ) {
       decided();
       return;
     }
@@ -364,5 +368,15 @@ function useFirstRunStart(offerBasics: () => void, decided: () => void, busy: bo
       })
       .catch(() => undefined)
       .finally(decided);
-  }, [busy, credentialsReady, decided, offerBasics, onWorkspace, repository]);
+  }, [
+    busy,
+    credentialsReady,
+    decided,
+    managedConnection,
+    managedConnectionReady,
+    offerBasics,
+    onWorkspace,
+    repository,
+    settings,
+  ]);
 }

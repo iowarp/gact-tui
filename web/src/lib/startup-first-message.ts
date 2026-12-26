@@ -1,16 +1,25 @@
 import { useSyncExternalStore } from 'react';
+import type { ConnectionSettings } from '@/lib/connection';
+import { connectionScope } from '@/lib/connection-scope';
 
 /**
  * The message typed while the desktop's local service is still starting.
  *
- * The startup page's composer writes it here; once the service answers, the
- * connection opens a new conversation, whose composer takes the text and, when
- * the person asked to send it, sends it as soon as it can.
+ * The startup page's composer writes it here; once the desktop's own local
+ * service answers, the connection opens a new conversation, whose composer
+ * takes the text and, when the person asked to send it, sends it as soon as
+ * it can. Any other connection never sees, auto-submits, or consumes it.
  */
 export interface StartupMessage {
   text: string;
   /** The person pressed Send: it goes out once the service is ready. */
   queued: boolean;
+}
+
+export interface StartupMessageOwnership {
+  settings: ConnectionSettings | undefined;
+  managedConnection: ConnectionSettings | undefined;
+  managedConnectionReady: boolean;
 }
 
 const EMPTY: StartupMessage = { text: '', queued: false };
@@ -28,12 +37,31 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-export function readStartupMessage(): StartupMessage {
+/**
+ * True only when `settings` is the resolved desktop-managed local service for
+ * this launch: ready, non-infrastructure, and matching normalized endpoint and
+ * bearer-token scope.
+ */
+export function ownsStartupMessage({
+  settings,
+  managedConnection,
+  managedConnectionReady,
+}: StartupMessageOwnership): boolean {
+  if (!managedConnectionReady || !managedConnection || !settings) return false;
+  if (settings.infrastructure !== undefined) return false;
+  return connectionScope(settings) === connectionScope(managedConnection);
+}
+
+function readRawStartupMessage(): StartupMessage {
   return current;
 }
 
-export function hasStartupMessage(): boolean {
-  return current.text.trim().length > 0;
+export function readStartupMessage(ownership: StartupMessageOwnership): StartupMessage {
+  return ownsStartupMessage(ownership) ? current : EMPTY;
+}
+
+export function hasStartupMessage(ownership: StartupMessageOwnership): boolean {
+  return ownsStartupMessage(ownership) && current.text.trim().length > 0;
 }
 
 export function setStartupMessageText(text: string) {
@@ -44,8 +72,9 @@ export function queueStartupMessage(queued: boolean) {
   publish({ ...current, queued: queued && current.text.trim().length > 0 });
 }
 
-/** Hand the message to the conversation that takes it, once. */
-export function takeStartupMessage(): StartupMessage {
+/** Hand the message to the managed local conversation that owns it, once. */
+export function takeStartupMessage(ownership: StartupMessageOwnership): StartupMessage {
+  if (!ownsStartupMessage(ownership)) return EMPTY;
   const taken = current;
   if (taken.text.trim().length > 0) carried = true;
   if (taken !== EMPTY) publish(EMPTY);
@@ -53,13 +82,14 @@ export function takeStartupMessage(): StartupMessage {
 }
 
 /**
- * The person typed a first message while the service started: they are already
- * working, so first-run guides that would cover the conversation stay away.
+ * The person typed a first message while the local service started: they are
+ * already working, so first-run guides that would cover the conversation stay
+ * away on that local service.
  */
-export function startedWithMessage(): boolean {
-  return carried || hasStartupMessage();
+export function startedWithMessage(ownership: StartupMessageOwnership): boolean {
+  return ownsStartupMessage(ownership) && (carried || current.text.trim().length > 0);
 }
 
 export function useStartupMessage(): StartupMessage {
-  return useSyncExternalStore(subscribe, readStartupMessage, readStartupMessage);
+  return useSyncExternalStore(subscribe, readRawStartupMessage, readRawStartupMessage);
 }
