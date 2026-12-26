@@ -50,6 +50,29 @@ function summaryText(summary: MarketplaceSummary): string {
   return parts.join(', ');
 }
 
+/** Report an installed marketplace's outcome, diagnostics, and trust state. */
+export function reportMarketplaceInstallSummary(summary: MarketplaceSummary): void {
+  const problems = diagnosticProblems(summary);
+  if (problems.errors.length) {
+    toast.error(t`Installed ${ph({ marketplace: summary.marketplace })} with errors`, {
+      description: lines(problems.errors),
+    });
+    return;
+  }
+  const description = !summary.trusted
+    ? t`${ph({ summary: summaryText(summary) })}. Trust it to load its plugins.`
+    : summary.pending_trust.length
+      ? t`${ph({ summary: summaryText(summary) })}. Changed executable parts wait for the trust step.`
+      : summaryText(summary);
+  if (problems.warnings.length) {
+    toast.warning(t`Installed ${ph({ marketplace: summary.marketplace })} with warnings`, {
+      description: lines([description, ...problems.warnings]),
+    });
+    return;
+  }
+  toast.success(t`Installed ${ph({ marketplace: summary.marketplace })}`, { description });
+}
+
 /** What the page can ask of a marketplace; each change asks first where it widens trust or removes. */
 export interface MarketplaceManager {
   busy: boolean;
@@ -112,23 +135,7 @@ export function useMarketplaceManager(options?: { onInstalled?: () => void }): M
       }
       await invalidate(originSettings, origin);
       if (!canApplyLiveUi(origin)) return;
-      const problems = diagnosticProblems(summary);
-      if (problems.errors.length) {
-        toast.error(t`Installed ${ph({ marketplace: summary.marketplace })} with errors`, {
-          description: lines(problems.errors),
-        });
-        return;
-      }
-      const description = summary.trusted
-        ? summaryText(summary)
-        : t`${ph({ summary: summaryText(summary) })}. Trust it to load its plugins.`;
-      if (problems.warnings.length) {
-        toast.warning(t`Installed ${ph({ marketplace: summary.marketplace })} with warnings`, {
-          description: lines([description, ...problems.warnings]),
-        });
-        return;
-      }
-      toast.success(t`Installed ${ph({ marketplace: summary.marketplace })}`, { description });
+      reportMarketplaceInstallSummary(summary);
     },
   });
   const trust = useMutation({

@@ -1,4 +1,4 @@
-import type { LocalExtensionInput } from '@clio/core/v3';
+import type { LocalExtensionInput, MarketplaceSummary, SavedMcpService } from '@clio/core/v3';
 import { useId, useRef, useState } from 'react';
 import { PackageIcon, BoxesIcon, CableIcon } from 'lucide-react';
 import { AddIcon } from '@/lib/icon-vocabulary';
@@ -12,7 +12,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { usePluginCatalog, useExtensionsSupported } from '@/hooks/use-session-agent';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { SplitButton } from './primitives/split-button';
-import type { SavedMcpService } from '@clio/core/v3';
+import { reportMarketplaceInstallSummary } from './marketplace-manager';
 import { McpConnectionDialog } from './mcp-connection-dialog';
 import { SettingsRow } from './settings-row';
 import { t } from '@lingui/core/macro';
@@ -210,8 +210,9 @@ function ExtensionSourceDialog({
         throw new Error(t`Include a letter or number in the extension name`);
       if (choice.kind === 'plugin' && !refs.length && !selected.length)
         throw new Error(t`Choose at least one skill, plugin or MCP connection`);
+      let importedSummary: MarketplaceSummary | undefined;
       if (choice.kind === 'import')
-        await repository.installPluginMarketplace({
+        importedSummary = await repository.installPluginMarketplace({
           source: source.trim(),
           name: key || undefined,
         });
@@ -245,12 +246,13 @@ function ExtensionSourceDialog({
       await onSaved();
       if (!canApplyLiveUi(origin)) return;
       onClose();
-      toast.success(
-        choice.kind === 'import' ? t`Source installed` : t`Saved to Private local marketplace`,
-        {
-          description: t`Inspect the contents, then trust the source to make it available to agents.`,
-        },
-      );
+      if (importedSummary) {
+        reportMarketplaceInstallSummary(importedSummary);
+        return;
+      }
+      toast.success(t`Saved to Private local marketplace`, {
+        description: t`Inspect the contents, then trust the source to make it available to agents.`,
+      });
     } catch (reason) {
       if (canApplyLiveUi(origin)) {
         setError(reason instanceof Error ? reason.message : t`Could not add extension`);
