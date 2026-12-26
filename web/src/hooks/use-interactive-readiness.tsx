@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'react-router-dom';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 
@@ -27,6 +28,7 @@ export function InteractiveReadinessBootstrap() {
   const { credentialsReady, settings } = useConnectionSettings();
   const { pathname } = useLocation();
   const endpoint = settings.endpoint.trim();
+  const scope = connectionScope(settings);
   const enabled = credentialsReady && Boolean(endpoint);
   const includeWorkspaces = enabled && (pathname === '/' || pathname.startsWith('/workspaces/'));
 
@@ -37,7 +39,7 @@ export function InteractiveReadinessBootstrap() {
     notifyOnChangeProps: [],
   });
   useQuery({
-    queryKey: queryKeys.key('session-defaults', settings.endpoint),
+    queryKey: queryKeys.sessionDefaults(settings.endpoint, scope),
     queryFn: ({ signal }) => repository.sessionDefaults(signal),
     enabled,
     notifyOnChangeProps: [],

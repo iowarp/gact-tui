@@ -27,9 +27,9 @@ function extractFramePayload(data: unknown): unknown {
     : data;
 }
 
-function modelAndDefaultsQueryKeys(endpoint: string) {
+function modelAndDefaultsQueryKeys(endpoint: string, scope: string) {
   return [
-    queryKeys.key('session-defaults', endpoint),
+    queryKeys.sessionDefaults(endpoint, scope),
     queryKeys.providerCatalog(endpoint),
     queryKeys.providerModels(endpoint),
     queryKeys.languageModelConfiguration(endpoint),
@@ -41,9 +41,10 @@ function modelAndDefaultsQueryKeys(endpoint: string) {
 function invalidateModelAndDefaultsQueries(
   queryClient: QueryClient,
   endpoint: string,
+  scope: string,
   onlyBefore?: number,
 ) {
-  for (const queryKey of modelAndDefaultsQueryKeys(endpoint)) {
+  for (const queryKey of modelAndDefaultsQueryKeys(endpoint, scope)) {
     void queryClient.invalidateQueries({
       queryKey,
       ...(onlyBefore === undefined
@@ -195,11 +196,12 @@ export function AuthLiveStreamSubscriber() {
               invalidateModelAndDefaultsQueries(
                 queryClient,
                 settings.endpoint,
+                scope,
                 resuming ? undefined : Date.now(),
               );
             } else if (frame.eventName === 'stream.gap') {
               void queryClient.invalidateQueries({ queryKey: ['memory'] });
-              invalidateModelAndDefaultsQueries(queryClient, settings.endpoint);
+              invalidateModelAndDefaultsQueries(queryClient, settings.endpoint, scope);
               void invalidatePluginDependents(queryClient, { endpoint: settings.endpoint, token });
               void invalidateMcpServerStatus(queryClient, settings.endpoint);
             } else if (frame.eventName === 'plugins.updated') {
@@ -228,7 +230,7 @@ export function AuthLiveStreamSubscriber() {
             } else if (frame.eventName === 'session_defaults.updated') {
               const payload = extractFramePayload(frame.data);
               void queryClient.invalidateQueries({
-                queryKey: queryKeys.key('session-defaults', settings.endpoint),
+                queryKey: queryKeys.sessionDefaults(settings.endpoint, scope),
               });
               if (shouldRefreshProviderModelsForDefaults(payload)) {
                 void queryClient.invalidateQueries({
@@ -263,7 +265,7 @@ export function AuthLiveStreamSubscriber() {
             } else if (frame.eventName === 'lm.provider.changed') {
               clearCachedSessionModelReferences(queryClient, settings.endpoint);
               useLiveStore.getState().clearSessionModelReferences();
-              invalidateModelAndDefaultsQueries(queryClient, settings.endpoint);
+              invalidateModelAndDefaultsQueries(queryClient, settings.endpoint, scope);
               void queryClient.invalidateQueries({
                 queryKey: queryKeys.key('sessions', settings.endpoint),
               });

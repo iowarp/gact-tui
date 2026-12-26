@@ -15,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { useInstalledAgents } from '@/hooks/use-session-agent';
 import { useSpotterAvailability } from '@/hooks/use-spotter-availability';
@@ -79,35 +80,43 @@ export function SessionDefaultsSettings() {
   const queryClient = useQueryClient();
   const approvalOptions = approvalOptionViews(SESSION_APPROVAL_OPTIONS, useSpotterAvailability(''));
   const { settings } = useConnectionSettings();
+  const { scope, captureOrigin, canApplyLiveUi } = useConnectionActionOrigin();
   const defaults = useQuery({
-    queryKey: queryKeys.key('session-defaults', settings.endpoint),
+    queryKey: queryKeys.sessionDefaults(settings.endpoint, scope),
     queryFn: ({ signal }) => repository.sessionDefaults(signal),
   });
   const { configuration: modelConfiguration, catalog, options } = useProviderGroups();
   const agents = useInstalledAgents();
   const [draft, setDraft] = useState<{
+    scope?: string;
     source?: SessionDefaults;
     value?: SessionDefaults;
   }>({});
-  const latest = useRef<SessionDefaults | undefined>(undefined);
-  const form = draft.source === defaults.data ? draft.value : defaults.data;
+  const latestByScope = useRef<Map<string, SessionDefaults>>(new Map());
+  const form =
+    draft.scope === scope && draft.source === defaults.data ? draft.value : defaults.data;
 
   const save = useMutation({
     // An unset effort is sent as null: use the selected model's own default.
     mutationFn: (value: SessionDefaults) =>
       repository.updateSessionDefaults(sessionDefaultsPatch(value)),
-    onSuccess: (value, sent) => {
-      // A slower earlier write must not overwrite a newer choice.
-      if (sent !== latest.current) return;
-      setDraft({ source: value, value });
-      queryClient.setQueryData(queryKeys.key('session-defaults', settings.endpoint), value);
+    onMutate: () => ({ origin: captureOrigin() }),
+    onSuccess: (value, sent, context) => {
+      const targetEndpoint = context?.origin.endpoint ?? settings.endpoint;
+      const targetScope = context?.origin.scope ?? scope;
+      // A slower earlier write must not overwrite a newer choice for that connection.
+      if (sent !== latestByScope.current.get(targetScope)) return;
+      queryClient.setQueryData(queryKeys.sessionDefaults(targetEndpoint, targetScope), value);
+      if (canApplyLiveUi(context?.origin)) {
+        setDraft({ scope: targetScope, source: value, value });
+      }
     },
   });
 
   /** Choices apply at once: show the new value and write it to the service. */
   const setForm = (value: SessionDefaults) => {
-    latest.current = value;
-    setDraft({ source: defaults.data, value });
+    latestByScope.current.set(scope, value);
+    setDraft({ scope, source: defaults.data, value });
     save.mutate(value);
   };
 
@@ -334,13 +343,14 @@ export function SessionDefaultsSettings() {
           </Button>
         </SettingsRow>
       </div>
-      {save.isError ? (
+      {save.isError && latestByScope.current.has(scope) ? (
         <div className={cn('w-full py-1', SETTINGS_COLUMN)}>
           <StateView
             action={{
               label: t`Retry`,
               onClick: () => {
-                if (latest.current) save.mutate(latest.current);
+                const pending = latestByScope.current.get(scope);
+                if (pending) save.mutate(pending);
               },
             }}
             kind="error"
@@ -349,7 +359,7 @@ export function SessionDefaultsSettings() {
           />
         </div>
       ) : (
-        <Footnote saving={save.isPending} target={target} />
+        <Footnote saving={save.isPending && latestByScope.current.has(scope)} target={target} />
       )}
     </div>
   );

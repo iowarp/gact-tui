@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ModelSettingsUpdate } from '@/components/clio/settings-models-form';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { queryKeys } from '@/lib/query-keys';
 import { clearCachedSessionModelReferences } from '@/lib/session-model-state';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -22,6 +23,7 @@ export function useApplyModelConfiguration(onApplied?: () => void) {
   const inPractice = usePracticeLayer();
   const clearSessionModelReferences = useLiveStore((state) => state.clearSessionModelReferences);
   const { settings } = useConnectionSettings();
+  const { scope, captureOrigin } = useConnectionActionOrigin();
   return useMutation({
     mutationFn: async ({
       update,
@@ -41,22 +43,25 @@ export function useApplyModelConfiguration(onApplied?: () => void) {
       }
       return repository.updateLanguageModelConfiguration(update);
     },
-    onSuccess: (next) => {
+    onMutate: () => ({ origin: captureOrigin() }),
+    onSuccess: (next, _variables, context) => {
+      const targetEndpoint = context?.origin.endpoint ?? settings.endpoint;
+      const targetScope = context?.origin.scope ?? scope;
       onApplied?.();
       queryClient.setQueryData(
-        queryKeys.key('language-model-configuration', settings.endpoint),
+        queryKeys.key('language-model-configuration', targetEndpoint),
         next,
       );
-      clearCachedSessionModelReferences(queryClient, settings.endpoint);
+      clearCachedSessionModelReferences(queryClient, targetEndpoint);
       if (!inPractice) clearSessionModelReferences();
       // Saving ends when the write is acknowledged; dependent views refresh in the background.
       void Promise.allSettled([
-        queryClient.invalidateQueries({ queryKey: queryKeys.capabilities(settings.endpoint) }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.providerModels(settings.endpoint) }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.providerCatalog(settings.endpoint) }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.key('sessions', settings.endpoint) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.capabilities(targetEndpoint) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.providerModels(targetEndpoint) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.providerCatalog(targetEndpoint) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.key('sessions', targetEndpoint) }),
         queryClient.invalidateQueries({
-          queryKey: queryKeys.key('session-defaults', settings.endpoint),
+          queryKey: queryKeys.sessionDefaults(targetEndpoint, targetScope),
         }),
       ]);
     },

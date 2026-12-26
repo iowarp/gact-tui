@@ -162,7 +162,7 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
   );
   const diffActions = useSessionDiffActions();
   const defaults = useQuery({
-    queryKey: queryKeys.key('session-defaults', settings.endpoint),
+    queryKey: queryKeys.sessionDefaults(settings.endpoint, scope),
     queryFn: ({ signal }) => repository.sessionDefaults(signal),
   });
   const draftModelCatalogStatus =

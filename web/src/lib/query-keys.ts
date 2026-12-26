@@ -197,6 +197,9 @@ export const queryKeys = {
   /** Scopes a conversation's mutation state, so it resets when the page opens another one. */
   sessionAction: (endpoint: string, sessionId: string, action: string) =>
     ['session-action', endpoint, sessionId, action] as const,
+  /** Scopes session defaults by connection identity without embedding raw credentials. */
+  sessionDefaults: (endpoint: string, scope: string) =>
+    ['session-defaults', endpoint, scope] as const,
   provenanceProviders: (endpoint: string) => ['provenance-providers', endpoint] as const,
   executionProvenance: (endpoint: string, sessionId: string, provider: string, limit: number) =>
     ['execution-provenance', endpoint, sessionId, provider, limit] as const,

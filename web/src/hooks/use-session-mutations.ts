@@ -339,7 +339,7 @@ export function useSessionMutations({
       // unconfigured setups still refuse cleanly.
       const freshDefaults = await queryClient
         .fetchQuery({
-          queryKey: queryKeys.key('session-defaults', settings.endpoint),
+          queryKey: queryKeys.sessionDefaults(settings.endpoint, connectionScope(settings)),
           queryFn: ({ signal }) => repository.sessionDefaults(signal),
           staleTime: 0,
         })
