@@ -71,9 +71,15 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import {
   MAX_ACTIVE_TASK_PAGES,
   buildRows,
+  expectedTurnsForHandle,
   fetchAllActiveTasks,
   fetchRecentActivityTasksPage,
+  isRunTurnActiveForCancel,
+  positiveTaskTurn,
   runFailureReason,
+  runTurnIdentity,
+  runTurnKey,
+  scopedRunTurnKey,
   type RunRow,
 } from '@/routes/runs-rows';
 
@@ -90,7 +96,7 @@ type SelectedDetail =
   | null;
 
 type ConfirmStop =
-  | { kind: 'run'; row: RunRow }
+  | { kind: 'run'; row: RunRow; turnKey: string; expectedTurn?: number }
   | { kind: 'session'; session: ActiveSessionActivity }
   | { kind: 'view'; view: LiveViewActivity }
   | null;
@@ -107,8 +113,17 @@ function pendingStopKey(scope: string, kind: 'run' | 'session' | 'view', id: str
   return `${scope}:${kind}:${id}`;
 }
 
+function pendingRunStopKey(scope: string, handle: string, turnKey: string): string {
+  return `run:${scopedRunTurnKey(scope, handle, turnKey)}`;
+}
+
 function isRunActive(row: RunRow): boolean {
   return RUNNING_SET.has(row.state);
+}
+
+function isActivityRunStoppable(row: RunRow): boolean {
+  const ownerSession = row.ownerSessionId ?? row.targetSessionId;
+  return isRunActive(row) && isRunTurnActiveForCancel(row) && Boolean(row.handleId && ownerSession);
 }
 
 function isRunWaiting(row: RunRow): boolean {
@@ -116,6 +131,11 @@ function isRunWaiting(row: RunRow): boolean {
 }
 
 function pickFresherTask(a: TaskSnapshot, b: TaskSnapshot): TaskSnapshot {
+  const turnA = positiveTaskTurn(a.turn);
+  const turnB = positiveTaskTurn(b.turn);
+  if (turnA !== undefined && turnB !== undefined && turnA !== turnB) {
+    return turnB > turnA ? b : a;
+  }
   const ta = Date.parse(a.updated_at);
   const tb = Date.parse(b.updated_at);
   if (Number.isFinite(ta) && Number.isFinite(tb) && ta !== tb) {
@@ -532,7 +552,6 @@ export function ActivityPage() {
 
   const selected = selectedState?.scope === scope ? selectedState.value : null;
   const confirmStopEntry = confirmStopState?.origin.scope === scope ? confirmStopState : null;
-  const confirmStop = confirmStopEntry?.target ?? null;
 
   const setSelected = (value: SelectedDetail) => {
     setSelectedState(value ? { scope, value } : null);
@@ -557,13 +576,18 @@ export function ActivityPage() {
   const isStopPending = (kind: 'run' | 'session' | 'view', id: string): boolean =>
     id.length > 0 && (pendingStops[pendingStopKey(scope, kind, id)] ?? 0) > 0;
 
-  const isRunStopping = (row: RunRow): boolean => {
+  const isRunTurnStopping = (row: RunRow, turnKey: string): boolean => {
     if (row.taskKind === 'Session') {
       const ownerSession = row.ownerSessionId ?? row.targetSessionId ?? '';
       return isStopPending('session', ownerSession);
     }
-    return isStopPending('run', row.handleId);
+    return (
+      row.handleId.length > 0 &&
+      (pendingStops[pendingRunStopKey(scope, row.handleId, turnKey)] ?? 0) > 0
+    );
   };
+
+  const isRunStopping = (row: RunRow): boolean => isRunTurnStopping(row, runTurnKey(row));
 
   const fallbackNewestEndpointRef = useRef<string | null>(null);
 
@@ -812,23 +836,32 @@ export function ActivityPage() {
       repository: originRepository,
       sessionId,
       handle,
+      turnKey,
+      expectedTurn,
     }: {
       origin: ConnectionActionOrigin;
       repository: ActivityRepository;
       sessionId: string;
       handle: string;
+      turnKey: string;
+      expectedTurn?: number;
       label: string;
-    }) =>
-      trackPendingStop(pendingStopKey(origin.scope, 'run', handle), () =>
-        originRepository.cancelTasks(sessionId, [handle]),
-      ),
+    }) => {
+      const expectedTurns = expectedTurnsForHandle(handle, expectedTurn);
+      return trackPendingStop(pendingRunStopKey(origin.scope, handle, turnKey), () =>
+        expectedTurns
+          ? originRepository.cancelTasks(sessionId, [handle], { expectedTurns })
+          : originRepository.cancelTasks(sessionId, [handle]),
+      );
+    },
     onSuccess: (_data, variables) => {
       if (canApplyLiveUi(variables.origin)) {
         setConfirmStopState((current) =>
           current &&
           current.origin.scope === variables.origin.scope &&
           current.target.kind === 'run' &&
-          current.target.row.handleId === variables.handle
+          current.target.row.handleId === variables.handle &&
+          current.target.turnKey === variables.turnKey
             ? null
             : current,
         );
@@ -837,6 +870,7 @@ export function ActivityPage() {
     },
     onError: (error, variables) => {
       reportStopError(variables.origin, variables.label, error);
+      invalidateOriginActivityQueries(variables.origin, ['tasks', 'activity-snapshot']);
     },
   });
 
@@ -941,6 +975,42 @@ export function ActivityPage() {
     const workspaces = workspacesQuery.data ?? [];
     return buildRows(mergedTasks, allSessions, workspaces);
   }, [mergedTasks, allSessions, workspacesQuery.data]);
+
+  const allRowsByHandle = useMemo(() => {
+    const map = new Map<string, RunRow>();
+    for (const row of allRows) {
+      if (row.handleId) map.set(row.handleId, row);
+    }
+    return map;
+  }, [allRows]);
+
+  const liveConfirmRun =
+    confirmStopEntry?.target.kind === 'run'
+      ? allRowsByHandle.get(confirmStopEntry.target.row.handleId)
+      : undefined;
+  const confirmRunPending =
+    confirmStopEntry?.target.kind === 'run' &&
+    confirmStopEntry.origin.scope === scope &&
+    isRunTurnStopping(confirmStopEntry.target.row, confirmStopEntry.target.turnKey);
+  const confirmRunSameTurn =
+    confirmStopEntry?.target.kind === 'run' &&
+    liveConfirmRun !== undefined &&
+    runTurnKey(liveConfirmRun) === confirmStopEntry.target.turnKey;
+  const confirmStopValid =
+    confirmStopEntry !== null &&
+    confirmStopEntry.origin.scope === scope &&
+    (confirmStopEntry.target.kind !== 'run' ||
+      (confirmRunPending && (liveConfirmRun === undefined || confirmRunSameTurn)) ||
+      (confirmRunSameTurn &&
+        liveConfirmRun !== undefined &&
+        isActivityRunStoppable(liveConfirmRun)));
+  const confirmStop = confirmStopValid && confirmStopEntry ? confirmStopEntry.target : null;
+
+  useEffect(() => {
+    if (confirmStopState && !confirmStopValid) {
+      setConfirmStopState(null);
+    }
+  }, [confirmStopState, confirmStopValid]);
 
   const sessionTitlesById = useMemo(() => {
     const map = new Map<string, string>();
@@ -1178,12 +1248,17 @@ export function ActivityPage() {
   };
 
   const handleStopRunClick = (row: RunRow) => {
-    const ownerSession = row.ownerSessionId ?? row.targetSessionId;
-    if (!row.handleId || !ownerSession) return;
+    if (!isActivityRunStoppable(row)) return;
+    const identity = runTurnIdentity(row);
     setConfirmStopState({
       origin: captureOrigin(),
       repository,
-      target: { kind: 'run', row },
+      target: {
+        kind: 'run',
+        row,
+        turnKey: identity.key,
+        expectedTurn: identity.turn,
+      },
     });
   };
 
@@ -1631,31 +1706,43 @@ export function ActivityPage() {
                 <AlertDialogCancel className="cursor-pointer">{t`Keep running`}</AlertDialogCancel>
                 <AlertDialogAction
                   className="cursor-pointer bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                  disabled={isRunStopping(confirmStop.row)}
+                  disabled={isRunTurnStopping(confirmStop.row, confirmStop.turnKey)}
                   onClick={() => {
-                    if (!isOriginConnection(confirmStopEntry.origin)) return;
+                    if (
+                      !isOriginConnection(confirmStopEntry.origin) ||
+                      !liveConfirmRun ||
+                      !isActivityRunStoppable(liveConfirmRun) ||
+                      runTurnKey(liveConfirmRun) !== confirmStop.turnKey
+                    ) {
+                      setConfirmStopState(null);
+                      return;
+                    }
                     const ownerSession =
-                      confirmStop.row.ownerSessionId ?? confirmStop.row.targetSessionId;
-                    if (confirmStop.row.taskKind === 'Session' && ownerSession) {
+                      liveConfirmRun.ownerSessionId ?? liveConfirmRun.targetSessionId;
+                    if (liveConfirmRun.taskKind === 'Session' && ownerSession) {
                       cancelSessionMutation.mutate({
                         origin: confirmStopEntry.origin,
                         repository: confirmStopEntry.repository,
                         sessionId: ownerSession,
-                        label: confirmStop.row.label,
+                        label: liveConfirmRun.label,
                         children: 'keep',
                       });
-                    } else if (ownerSession && confirmStop.row.handleId) {
+                    } else if (ownerSession && liveConfirmRun.handleId) {
                       cancelTaskMutation.mutate({
                         origin: confirmStopEntry.origin,
                         repository: confirmStopEntry.repository,
                         sessionId: ownerSession,
-                        handle: confirmStop.row.handleId,
-                        label: confirmStop.row.label,
+                        handle: liveConfirmRun.handleId,
+                        turnKey: confirmStop.turnKey,
+                        expectedTurn:
+                          positiveTaskTurn(liveConfirmRun.turn ?? liveConfirmRun.task?.turn) ??
+                          confirmStop.expectedTurn,
+                        label: liveConfirmRun.label,
                       });
                     }
                   }}
                 >
-                  {isRunStopping(confirmStop.row) ? t`Stopping…` : t`Stop`}
+                  {isRunTurnStopping(confirmStop.row, confirmStop.turnKey) ? t`Stopping…` : t`Stop`}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </>

@@ -35,6 +35,7 @@ export const taskSnapshotSchema = z.object({
   description_reference: coreReferenceSchema.nullable().optional().default(null),
   tool: z.string(),
   invocation_id: z.string(),
+  turn: z.number().int().positive().nullable().optional(),
   status: z.string(),
   raw_status: z.string(),
   activity: z.string(),
@@ -109,6 +110,30 @@ export interface TaskInput {
 
 export type TaskSnapshot = z.infer<typeof taskSnapshotSchema>;
 export type TaskPage = z.infer<typeof taskPageSchema>;
+
+export interface CancelTasksOptions {
+  /**
+   * Server-supplied positive integer turns expected for selected handles.
+   * Omit handles whose snapshot carried no turn; never synthesize a turn.
+   */
+  expectedTurns?: Readonly<Record<string, number>>;
+  signal?: AbortSignal;
+}
+
+export interface TaskCancellationItemError {
+  handle: string;
+  error: string;
+}
+
+export class TaskCancellationError extends Error {
+  public readonly errors: readonly TaskCancellationItemError[];
+
+  public constructor(errors: readonly TaskCancellationItemError[]) {
+    super(errors.map((error) => `${error.handle}: ${error.error}`).join('; '));
+    this.name = 'TaskCancellationError';
+    this.errors = errors;
+  }
+}
 
 const cancellationReply = z.object({
   results: z.array(
@@ -392,17 +417,43 @@ export class TaskRepository extends MemoryRepository {
   public async cancelTasks(
     sessionId: string,
     tasks: string[],
+    optionsOrSignal?: AbortSignal | CancelTasksOptions,
     signal?: AbortSignal,
   ): Promise<void> {
+    const isAbortSignal =
+      optionsOrSignal !== undefined &&
+      typeof optionsOrSignal === 'object' &&
+      'aborted' in optionsOrSignal &&
+      typeof (optionsOrSignal as AbortSignal).aborted === 'boolean';
+    const options = isAbortSignal ? undefined : (optionsOrSignal as CancelTasksOptions | undefined);
+    const effectiveSignal = isAbortSignal
+      ? (optionsOrSignal as AbortSignal)
+      : (signal ?? options?.signal);
+    const taskSet = new Set(tasks);
+    const expectedTurns: Record<string, number> = {};
+    if (options?.expectedTurns !== undefined) {
+      for (const [handle, turn] of Object.entries(options.expectedTurns)) {
+        if (turn === undefined) continue;
+        if (typeof turn !== 'number' || !Number.isInteger(turn) || turn <= 0) {
+          throw new RangeError(`Expected turn for ${handle} must be a positive integer`);
+        }
+        if (taskSet.has(handle)) {
+          expectedTurns[handle] = turn;
+        }
+      }
+    }
+    const body: { tasks: string[]; expected_turns?: Record<string, number> } =
+      Object.keys(expectedTurns).length > 0 ? { tasks, expected_turns: expectedTurns } : { tasks };
     const result = await this.transport.request({
       method: 'POST',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/async-tasks/cancel`,
-      body: { tasks },
+      body,
       decode: (value) => cancellationReply.parse(value),
-      signal,
+      signal: effectiveSignal,
     });
-    if (result.errors.length)
-      throw new Error(result.errors.map((error) => `${error.handle}: ${error.error}`).join('; '));
+    if (result.errors.length) {
+      throw new TaskCancellationError(result.errors);
+    }
   }
 
   /**

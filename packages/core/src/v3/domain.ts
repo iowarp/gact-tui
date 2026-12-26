@@ -485,6 +485,7 @@ export interface ContextFrame {
 
 export interface AsyncProcess {
   handle?: string;
+  turn?: number | null;
   task_kind?:
     | 'Subagent'
     | 'Session'

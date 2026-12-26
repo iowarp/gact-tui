@@ -26,6 +26,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import type { SessionEvidenceActions } from './session-evidence-types';
 import { showCompletedWork, type TaskPageControls } from './task-history';
+import { asyncProcessCancelKey } from '@/hooks/use-task-cancellation';
+import { formatTaskCancellationError } from '@/lib/friendly-error';
 import { t, ph } from '@lingui/core/macro';
 export type { TaskPageControls } from './task-history';
 
@@ -123,6 +125,20 @@ export function AsyncTaskList({
       history.toggle();
   }, [focusedTask, history, processes]);
   const activeHandles = new Set(processes.map((task) => task.handle ?? task.handle_id ?? task.id));
+  const liveSelected = selected
+    ? processes.find(
+        (task) =>
+          (task.handle ?? task.handle_id ?? task.id) ===
+            (selected.handle ?? selected.handle_id ?? selected.id) &&
+          asyncProcessCancelKey(task) === asyncProcessCancelKey(selected) &&
+          !settled.has(task.effective_status ?? task.live_state) &&
+          Boolean(task.supported_actions?.includes('cancel')) &&
+          !task.cancel_requested,
+      )
+    : undefined;
+  useEffect(() => {
+    if (selected && !liveSelected) setSelected(undefined);
+  }, [selected, liveSelected]);
   const visibleProcesses = history?.visible
     ? [
         ...processes,
@@ -156,20 +172,24 @@ export function AsyncTaskList({
     }
   };
   const confirm = async () => {
-    if (!selected || !onCancelTask) return;
-    const handle = selected.handle ?? selected.handle_id ?? selected.id;
-    if (submitting.current.has(handle)) return;
-    submitting.current.add(handle);
-    setRequested((previous) => new Set([...previous, handle]));
+    if (!selected || !liveSelected || !onCancelTask) {
+      setSelected(undefined);
+      return;
+    }
+    const target = liveSelected;
+    const cancelKey = asyncProcessCancelKey(target);
+    if (submitting.current.has(cancelKey)) return;
+    submitting.current.add(cancelKey);
+    setRequested((previous) => new Set([...previous, cancelKey]));
     setSelected(undefined);
     setError('');
     try {
-      await onCancelTask(selected);
+      await onCancelTask(target);
     } catch (reason) {
-      setRequested((previous) => new Set([...previous].filter((value) => value !== handle)));
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setRequested((previous) => new Set([...previous].filter((value) => value !== cancelKey)));
+      setError(formatTaskCancellationError(reason));
     } finally {
-      submitting.current.delete(handle);
+      submitting.current.delete(cancelKey);
     }
   };
   const entries = taskActivity(visibleProcesses, subagents);
@@ -189,13 +209,14 @@ export function AsyncTaskList({
         />
       );
     const handle = entry.key;
+    const cancelKey = asyncProcessCancelKey(task);
     const status = task.effective_status ?? task.live_state;
     const active = !settled.has(status);
     const cancellable = task.supported_actions?.includes('cancel');
     const cancelling =
       status !== 'task_state_uncertain' &&
       (active || cancellable) &&
-      (task.cancel_requested || requested.has(handle));
+      (task.cancel_requested || requested.has(cancelKey));
     const kind = task.task_kind ?? (task.kind === 'agent' ? 'Subagent' : 'MCP');
     const restartKind: RestartKind = taskFlow(task)
       ? 'flow'

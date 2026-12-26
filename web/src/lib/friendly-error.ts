@@ -1,3 +1,4 @@
+import { TaskCancellationError } from '@clio/core/v3';
 import { t } from '@lingui/core/macro';
 
 /**
@@ -24,11 +25,40 @@ export function isSchemaValidationError(error: unknown): boolean {
   }
 }
 
+function formatTaskCancellationItem(handle: string, code: string): string {
+  if (code === 'stale_task_turn') {
+    return t`This task has already moved on to a newer turn.`;
+  }
+  if (code === 'task_cancellation_pending') {
+    return t`Cancellation is already in progress for this task.`;
+  }
+  return `${handle}: ${code}`;
+}
+
+/**
+ * Readable localized explanation for structured task cancellation errors,
+ * preserving unknown backend error messages verbatim.
+ */
+export function formatTaskCancellationError(error: unknown): string {
+  if (error instanceof TaskCancellationError && error.errors.length > 0) {
+    const messages: string[] = [];
+    for (const item of error.errors) {
+      const formatted = formatTaskCancellationItem(item.handle, item.error);
+      if (!messages.includes(formatted)) messages.push(formatted);
+    }
+    return messages.join('; ');
+  }
+  return friendlyErrorMessage(error);
+}
+
 /**
  * Plain-language error description suitable for a toast or inline banner.
  * Never returns raw schema validation JSON or serialized object dumps.
  */
 export function friendlyErrorMessage(error: unknown, fallback?: string): string {
+  if (error instanceof TaskCancellationError && error.errors.length > 0) {
+    return formatTaskCancellationError(error);
+  }
   if (isSchemaValidationError(error)) {
     return t`The service returned data this version could not read.`;
   }

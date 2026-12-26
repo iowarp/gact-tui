@@ -11355,6 +11355,10 @@ msgstr ""
 msgid "Cancel upload and remove attachment"
 msgstr ""
 
+#: src/lib/friendly-error.ts
+msgid "Cancellation is already in progress for this task."
+msgstr ""
+
 #: src/components/clio/async-task-list.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Cancellation is requested from its owner and may take time to finish."
@@ -51156,6 +51160,10 @@ msgstr ""
 
 #: src/lib/a2ui/server-surface.ts
 msgid "This tab was out of date and has been read again. Try once more."
+msgstr ""
+
+#: src/lib/friendly-error.ts
+msgid "This task has already moved on to a newer turn."
 msgstr ""
 
 #: src/components/clio/date-time-field.tsx

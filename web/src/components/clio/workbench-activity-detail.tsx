@@ -1,6 +1,6 @@
 import type { AsyncProcess, PendingInteraction, SubagentRun, ToolInvocation } from '@clio/core/v3';
 import { BookOpenIcon, CheckIcon, CircleStopIcon, CircleXIcon, CopyIcon } from 'lucide-react';
-import { memo, useState, type ReactNode } from 'react';
+import { memo, useEffect, useState, type ReactNode } from 'react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,6 +14,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { ExternalLink } from '@/components/ui/external-link';
 import { useNow } from '@/hooks/use-now';
+import { asyncProcessCancelKey } from '@/hooks/use-task-cancellation';
+import { formatTaskCancellationError } from '@/lib/friendly-error';
 import { vocab } from '@/lib/brand-vocabulary';
 import { formatDuration } from '@/lib/format';
 import { AsyncTaskList } from './async-task-list';
@@ -195,7 +197,7 @@ const ActivityDetailView = memo(function ActivityDetailView({
   const now = useNow(item.running);
   const time = elapsed(item, now);
   const [copied, setCopied] = useState(false);
-  const [stopping, setStopping] = useState(false);
+  const [stoppingTarget, setStoppingTarget] = useState<AsyncProcess | null>(null);
   const process = item.process;
   const stoppable = Boolean(
     process &&
@@ -204,6 +206,15 @@ const ActivityDetailView = memo(function ActivityDetailView({
       process.supported_actions?.includes('cancel') &&
       !process.cancel_requested,
   );
+  const stoppingValid = Boolean(
+    stoppingTarget &&
+      stoppable &&
+      process &&
+      asyncProcessCancelKey(process) === asyncProcessCancelKey(stoppingTarget),
+  );
+  useEffect(() => {
+    if (stoppingTarget && !stoppingValid) setStoppingTarget(null);
+  }, [stoppingTarget, stoppingValid]);
   const fact = item.running
     ? `running${time ? ` ${time}` : ''}`
     : time && !item.status.includes(time)
@@ -213,11 +224,11 @@ const ActivityDetailView = memo(function ActivityDetailView({
     <DetailFrame
       actions={
         <>
-          {stoppable ? (
+          {stoppable && process ? (
             <IconButton
               icon={<CircleStopIcon />}
               label={t`Stop`}
-              onClick={() => setStopping(true)}
+              onClick={() => setStoppingTarget(process)}
               size="sm"
             />
           ) : null}
@@ -258,9 +269,17 @@ const ActivityDetailView = memo(function ActivityDetailView({
       </div>
       {process ? (
         <StopDialog
-          onConfirm={() => source.onCancelTask?.(process)}
-          onOpenChange={setStopping}
-          open={stopping}
+          onConfirm={() => {
+            if (!stoppingValid) {
+              setStoppingTarget(null);
+              return undefined;
+            }
+            return source.onCancelTask?.(process);
+          }}
+          onOpenChange={(open) => {
+            if (!open) setStoppingTarget(null);
+          }}
+          open={stoppingValid}
           process={process}
         />
       ) : null}
@@ -302,7 +321,7 @@ function StopDialog({
             onClick={() => {
               setError('');
               void onConfirm()?.catch((reason: unknown) =>
-                setError(reason instanceof Error ? reason.message : String(reason)),
+                setError(formatTaskCancellationError(reason)),
               );
             }}
           >

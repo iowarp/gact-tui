@@ -11363,6 +11363,10 @@ msgstr "Ακύρωση αυτής της εργασίας;"
 msgid "Cancel upload and remove attachment"
 msgstr "Ακύρωση μεταφόρτωσης και αφαίρεση συνημμένου"
 
+#: src/lib/friendly-error.ts
+msgid "Cancellation is already in progress for this task."
+msgstr "Η ακύρωση βρίσκεται ήδη σε εξέλιξη για αυτή την εργασία."
+
 #: src/components/clio/async-task-list.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Cancellation is requested from its owner and may take time to finish."
@@ -51175,6 +51179,10 @@ msgstr "Στα δεδομένα αυτής της επιφάνειας λείπ�
 #: src/lib/a2ui/server-surface.ts
 msgid "This tab was out of date and has been read again. Try once more."
 msgstr "Η καρτέλα δεν ήταν ενημερωμένη και διαβάστηκε ξανά. Δοκιμάστε άλλη μία φορά."
+
+#: src/lib/friendly-error.ts
+msgid "This task has already moved on to a newer turn."
+msgstr "Αυτή η εργασία έχει ήδη προχωρήσει σε νεότερο γύρο."
 
 #: src/components/clio/date-time-field.tsx
 msgid "This time does not exist in the local time zone. Choose another time."

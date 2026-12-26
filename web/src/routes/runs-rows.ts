@@ -69,8 +69,84 @@ export interface RunRow {
   jobIndex?: number;
   /** Run duration in milliseconds reported by the job snapshot. */
   jobDurationMs?: number;
+  /** Positive integer turn counter emitted by the server for same-handle follow-ups. */
+  turn?: number;
   /** The task snapshot the row was built from, for its job, backend and call facts. */
   task?: TaskSnapshot;
+}
+
+export const NON_CANCELLABLE_TURN_STATES = new Set<RunRow['state']>([
+  'completed',
+  'failed',
+  'cancelled',
+  'interrupted',
+  'stopped',
+  'yielded',
+  'stopping',
+  'cancellation_requested',
+]);
+
+export function positiveTaskTurn(value: number | null | undefined): number | undefined {
+  return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : undefined;
+}
+
+export function expectedTurnsForHandle(
+  handle: string,
+  turn: number | null | undefined,
+): Record<string, number> | undefined {
+  if (!handle || turn === undefined || turn === null) return undefined;
+  const actual = positiveTaskTurn(turn);
+  if (actual === undefined) {
+    throw new RangeError(`Expected turn for ${handle} must be a positive integer`);
+  }
+  return { [handle]: actual };
+}
+
+export interface RunTurnIdentity {
+  key: string;
+  /** True when derived from an authoritative server-emitted positive integer `turn`. */
+  authoritative: boolean;
+  turn?: number;
+}
+
+export function runTurnIdentity(row: RunRow): RunTurnIdentity {
+  const turn = positiveTaskTurn(row.turn ?? row.task?.turn);
+  if (turn !== undefined) {
+    return { key: `turn:${turn}`, authoritative: true, turn };
+  }
+  return {
+    key: `meta:${JSON.stringify([
+      row.ownerSessionId ?? '',
+      row.task?.owner.assignment_id ?? '',
+      row.task?.invocation_id ?? '',
+      row.createdAt ?? '',
+      row.task?.backend?.execution_key ?? '',
+      row.task?.backend?.task_id ?? '',
+      row.task?.wake_trigger ?? '',
+      row.task?.description ?? '',
+    ])}`,
+    authoritative: false,
+  };
+}
+
+export function runTurnKey(row: RunRow): string {
+  return runTurnIdentity(row).key;
+}
+
+export function scopedRunTurnKey(scope: string, handleId: string, turnKey: string): string {
+  return JSON.stringify([scope, handleId, turnKey]);
+}
+
+export function isRunTurnActiveForCancel(row: RunRow): boolean {
+  return (
+    !row.cancelRequested &&
+    !row.terminalAt &&
+    !NON_CANCELLABLE_TURN_STATES.has(row.state)
+  );
+}
+
+export function isActiveCancellableTurn(row: RunRow): boolean {
+  return Boolean(row.cancellable) && isRunTurnActiveForCancel(row);
 }
 
 /** Build Needs-you rows for Compute sites that currently require the person's sign-in. */
@@ -606,6 +682,7 @@ export function buildRows(
       jobId: job?.job_id != null ? String(job.job_id) : undefined,
       jobIndex: job?.job_index ?? undefined,
       jobDurationMs,
+      turn: positiveTaskTurn(run.turn),
       task: run,
     };
   });
@@ -881,6 +958,8 @@ export function buildFlowRows(
           terminalAt: task?.terminal_at || tool.completed_at || undefined,
           cancellable: task?.supported_actions.includes('cancel'),
           ownerSessionId: task?.owner.session_id,
+          turn: positiveTaskTurn(task?.turn),
+          task,
         },
       ];
     }),

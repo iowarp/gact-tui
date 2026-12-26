@@ -11363,6 +11363,10 @@ msgstr "¿Cancelar esta tarea?"
 msgid "Cancel upload and remove attachment"
 msgstr "Cancelar la subida y quitar el adjunto"
 
+#: src/lib/friendly-error.ts
+msgid "Cancellation is already in progress for this task."
+msgstr "La cancelación ya está en curso para esta tarea."
+
 #: src/components/clio/async-task-list.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Cancellation is requested from its owner and may take time to finish."
@@ -51175,6 +51179,10 @@ msgstr "A los datos de esta superficie les falta lo que necesitan las actualizac
 #: src/lib/a2ui/server-surface.ts
 msgid "This tab was out of date and has been read again. Try once more."
 msgstr "Esta pestaña estaba desactualizada y se ha vuelto a leer. Inténtalo otra vez."
+
+#: src/lib/friendly-error.ts
+msgid "This task has already moved on to a newer turn."
+msgstr "Esta tarea ya ha pasado a un turno más reciente."
 
 #: src/components/clio/date-time-field.tsx
 msgid "This time does not exist in the local time zone. Choose another time."

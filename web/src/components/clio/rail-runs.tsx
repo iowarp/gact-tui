@@ -15,6 +15,8 @@ import { IconButton } from '@/components/clio/primitives/icon-button';
 import type { SessionEvidenceActions } from './session-evidence-types';
 import { RunListRow } from './run-list-row';
 import { railRuns, type RailRun } from './rail-run-rows';
+import { asyncProcessCancelKey } from '@/hooks/use-task-cancellation';
+import { formatTaskCancellationError } from '@/lib/friendly-error';
 import { mergeSessionSubagents } from '@/lib/session-agent-tasks';
 import { t, ph } from '@lingui/core/macro';
 
@@ -52,21 +54,23 @@ export function RailRuns({
 
   const stop = async (run: RailRun) => {
     const task = run.entry.process;
-    if (!task || submitting.current.has(run.row.taskId)) return;
-    submitting.current.add(run.row.taskId);
-    setPending((previous) => new Set(previous).add(run.row.taskId));
+    if (!task) return;
+    const cancelKey = asyncProcessCancelKey(task);
+    if (submitting.current.has(cancelKey)) return;
+    submitting.current.add(cancelKey);
+    setPending((previous) => new Set(previous).add(cancelKey));
     setError('');
     try {
       await onCancelTask?.(task);
     } catch (reason) {
       const label = run.row.label;
-      const message = reason instanceof Error ? reason.message : String(reason);
+      const message = formatTaskCancellationError(reason);
       setError(t`Could not stop ${label}: ${message}`);
     } finally {
-      submitting.current.delete(run.row.taskId);
+      submitting.current.delete(cancelKey);
       setPending((previous) => {
         const next = new Set(previous);
-        next.delete(run.row.taskId);
+        next.delete(cancelKey);
         return next;
       });
     }
@@ -117,7 +121,11 @@ export function RailRuns({
                 label={t`Stop ${ph({ label: run.row.label })}`}
                 icon={<CircleStopIcon aria-hidden="true" />}
                 className="hover:text-destructive"
-                disabled={pending.has(run.row.taskId)}
+                disabled={
+                  run.entry.process
+                    ? pending.has(asyncProcessCancelKey(run.entry.process))
+                    : false
+                }
                 onClick={() => setStopping(run)}
               />
             ) : undefined

@@ -11362,6 +11362,10 @@ msgstr "Cancel this task?"
 msgid "Cancel upload and remove attachment"
 msgstr "Cancel upload and remove attachment"
 
+#: src/lib/friendly-error.ts
+msgid "Cancellation is already in progress for this task."
+msgstr "Cancellation is already in progress for this task."
+
 #: src/components/clio/async-task-list.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Cancellation is requested from its owner and may take time to finish."
@@ -51174,6 +51178,10 @@ msgstr "This surface's data is missing what incremental updates need (a per-mess
 #: src/lib/a2ui/server-surface.ts
 msgid "This tab was out of date and has been read again. Try once more."
 msgstr "This tab was out of date and has been read again. Try once more."
+
+#: src/lib/friendly-error.ts
+msgid "This task has already moved on to a newer turn."
+msgstr "This task has already moved on to a newer turn."
 
 #: src/components/clio/date-time-field.tsx
 msgid "This time does not exist in the local time zone. Choose another time."
