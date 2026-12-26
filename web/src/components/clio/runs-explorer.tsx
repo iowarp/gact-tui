@@ -11,7 +11,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { ActivityIcon, ExternalLinkIcon, SearchIcon, WorkflowIcon } from 'lucide-react';
-import { memo, useCallback, useMemo, useRef, useState, type RefObject } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { FilterChips } from '@/components/clio/primitives/filter-chips';
@@ -94,17 +94,70 @@ type RunsRepository = ReturnType<typeof useRepository>;
 type ConfirmedRunAction = {
   kind: 'cancel';
   row: RunRow;
+  turnKey: string;
   origin: ConnectionActionOrigin;
   repository: RunsRepository;
 };
 interface CancelRunVariables {
   row: RunRow;
+  turnKey: string;
   origin: ConnectionActionOrigin;
   repository: RunsRepository;
 }
+interface RequestedCancellationEntry {
+  turnKey: string;
+  updatedAt: string;
+  refetched: boolean;
+}
+
+const NON_CANCELLABLE_TURN_STATES = new Set<RunRow['state']>([
+  'completed',
+  'failed',
+  'cancelled',
+  'interrupted',
+  'stopped',
+  'yielded',
+  'stopping',
+  'cancellation_requested',
+]);
 
 function scopedRunHandle(scope: string, handleId: string): string {
   return `${scope}:${handleId}`;
+}
+
+function runTurnKey(row: RunRow): string {
+  return JSON.stringify([
+    row.ownerSessionId ?? '',
+    row.task?.owner.assignment_id ?? '',
+    row.task?.invocation_id ?? '',
+    row.createdAt,
+    row.task?.backend?.execution_key ?? '',
+    row.task?.backend?.task_id ?? '',
+    row.task?.wake_trigger ?? '',
+    row.task?.description ?? '',
+  ]);
+}
+
+function isActiveCancellableTurn(row: RunRow): boolean {
+  return (
+    Boolean(row.cancellable) &&
+    !row.cancelRequested &&
+    !row.terminalAt &&
+    !NON_CANCELLABLE_TURN_STATES.has(row.state)
+  );
+}
+
+function isRequestedCancellationStillActive(
+  row: RunRow,
+  entry: RequestedCancellationEntry,
+  pending: boolean,
+): boolean {
+  if (pending) return true;
+  return (
+    isActiveCancellableTurn(row) &&
+    entry.turnKey === runTurnKey(row) &&
+    !(entry.refetched && row.updatedAt !== entry.updatedAt)
+  );
 }
 
 /** Rows drawn at once; more appear on request so a long history stays light. */
@@ -202,7 +255,9 @@ export function RunsExplorer({
   } = useConnectionActionOrigin();
   const [category, setCategory] = useState<'executions' | 'flows'>('executions');
   const [activeScope, setActiveScope] = useState(scope);
-  const [requestedCancellation, setRequestedCancellation] = useState<Set<string>>(new Set());
+  const [requestedCancellation, setRequestedCancellation] = useState<
+    Record<string, RequestedCancellationEntry>
+  >({});
   const [pendingCancellations, setPendingCancellations] = useState<Record<string, number>>({});
   const [flowScanLimit, setFlowScanLimit] = useState(FLOW_SCAN_BATCH);
   const [search, setSearch] = useState('');
@@ -218,12 +273,14 @@ export function RunsExplorer({
     if (confirmedActionState !== undefined) setConfirmedActionState(undefined);
   }
 
-  const confirmedAction =
-    confirmedActionState?.origin.scope === scope ? confirmedActionState : undefined;
   const isRowCancelPending = (handleId: string): boolean =>
     (pendingCancellations[scopedRunHandle(scope, handleId)] ?? 0) > 0;
-  const isRowCancelRequested = (row: RunRow): boolean =>
-    Boolean(row.cancelRequested) || requestedCancellation.has(scopedRunHandle(scope, row.handleId));
+  const isRowCancelRequested = (row: RunRow): boolean => {
+    if (row.cancelRequested) return true;
+    const entry = requestedCancellation[scopedRunHandle(scope, row.handleId)];
+    if (!entry) return false;
+    return isRequestedCancellationStillActive(row, entry, isRowCancelPending(row.handleId));
+  };
   const pageRef = useRef<HTMLDivElement>(null);
   // `/` searches the list from anywhere on the page, including before anything has focus.
   const searchRegion = useMemo<RefObject<Element | null>>(
@@ -348,11 +405,18 @@ export function RunsExplorer({
     [queryClient, scope, settings.endpoint],
   );
   const cancel = useMutation({
-    mutationFn: async ({ row, origin, repository: originRepository }: CancelRunVariables) => {
+    mutationFn: async ({ row, turnKey, origin, repository: originRepository }: CancelRunVariables) => {
       if (!row.ownerSessionId) throw new Error(t`The task owner is unavailable`);
       if (!isOriginConnection(origin)) return { skipped: true as const };
       const handleKey = scopedRunHandle(origin.scope, row.handleId);
-      setRequestedCancellation((previous) => new Set([...previous, handleKey]));
+      setRequestedCancellation((current) => ({
+        ...current,
+        [handleKey]: {
+          turnKey,
+          updatedAt: row.updatedAt,
+          refetched: false,
+        },
+      }));
       setPendingCancellations((current) => ({
         ...current,
         [handleKey]: (current[handleKey] ?? 0) + 1,
@@ -373,22 +437,48 @@ export function RunsExplorer({
     },
     onSuccess: async (result, variables) => {
       if (result?.skipped) return;
+      const handleKey = scopedRunHandle(variables.origin.scope, variables.row.handleId);
       if (canApplyLiveUi(variables.origin)) {
         setConfirmedActionState((current) =>
           current &&
           current.origin.scope === variables.origin.scope &&
-          current.row.handleId === variables.row.handleId
+          current.row.handleId === variables.row.handleId &&
+          current.turnKey === variables.turnKey
             ? undefined
             : current,
         );
       }
       if (canInvalidateEndpointCache(variables.origin)) {
-        await queryClient.invalidateQueries({
-          queryKey: queryKeys.key('tasks', variables.origin.endpoint),
-        });
+        await Promise.all([
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.key('tasks', variables.origin.endpoint),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.key('run-snapshot', variables.origin.endpoint),
+          }),
+        ]);
       } else {
-        await queryClient.invalidateQueries({
-          queryKey: queryKeys.key('tasks', variables.origin.endpoint, variables.origin.scope),
+        await Promise.all([
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.key('tasks', variables.origin.endpoint, variables.origin.scope),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.key(
+              'run-snapshot',
+              variables.origin.endpoint,
+              variables.origin.scope,
+            ),
+          }),
+        ]);
+      }
+      if (isMounted()) {
+        setRequestedCancellation((current) => {
+          const entry = current[handleKey];
+          if (!entry || entry.turnKey !== variables.turnKey) return current;
+          return {
+            ...current,
+            [handleKey]: { ...entry, refetched: true },
+          };
         });
       }
       if (canApplyLiveUi(variables.origin)) {
@@ -398,9 +488,12 @@ export function RunsExplorer({
     onError: (error, variables) => {
       const handleKey = scopedRunHandle(variables.origin.scope, variables.row.handleId);
       if (isMounted()) {
-        setRequestedCancellation(
-          (previous) => new Set([...previous].filter((id) => id !== handleKey)),
-        );
+        setRequestedCancellation((current) => {
+          const entry = current[handleKey];
+          if (!entry || entry.turnKey !== variables.turnKey) return current;
+          const { [handleKey]: _removed, ...rest } = current;
+          return rest;
+        });
       }
       if (canApplyLiveUi(variables.origin)) {
         toast.error(error.message);
@@ -586,6 +679,66 @@ export function RunsExplorer({
     [ownRun.data, sessions.data, workspaces.data],
   );
   const selectedRow = listedRow ?? (ownRow?.handleId === selectedHandle ? ownRow : undefined);
+  const liveRowsByHandle = useMemo(() => {
+    const map = new Map<string, RunRow>();
+    for (const row of flowRows) map.set(row.handleId, row);
+    for (const row of executionRows) map.set(row.handleId, row);
+    if (ownRow && !map.has(ownRow.handleId)) map.set(ownRow.handleId, ownRow);
+    return map;
+  }, [executionRows, flowRows, ownRow]);
+  const liveConfirmedRow = confirmedActionState
+    ? liveRowsByHandle.get(confirmedActionState.row.handleId)
+    : undefined;
+  const confirmedHandlePending = confirmedActionState
+    ? confirmedActionState.origin.scope === scope &&
+      isRowCancelPending(confirmedActionState.row.handleId)
+    : false;
+  const confirmedAction =
+    confirmedActionState &&
+    confirmedActionState.origin.scope === scope &&
+    (confirmedHandlePending ||
+      (liveConfirmedRow !== undefined &&
+        isActiveCancellableTurn(liveConfirmedRow) &&
+        runTurnKey(liveConfirmedRow) === confirmedActionState.turnKey))
+      ? confirmedActionState
+      : undefined;
+
+  useEffect(() => {
+    if (confirmedActionState && !confirmedAction) {
+      setConfirmedActionState(undefined);
+    }
+  }, [confirmedAction, confirmedActionState]);
+
+  useEffect(() => {
+    const scopePrefix = `${scope}:`;
+    const allIdle = !runs.isFetching && !activeRuns.isFetching && !ownRun.isFetching;
+    setRequestedCancellation((current) => {
+      let changed = false;
+      let next: Record<string, RequestedCancellationEntry> | undefined;
+      for (const [key, entry] of Object.entries(current)) {
+        if (!key.startsWith(scopePrefix)) continue;
+        const handleId = key.slice(scopePrefix.length);
+        if ((pendingCancellations[key] ?? 0) > 0) continue;
+        const liveRow = liveRowsByHandle.get(handleId);
+        const shouldPrune = liveRow
+          ? !isRequestedCancellationStillActive(liveRow, entry, false)
+          : entry.refetched && allIdle;
+        if (!shouldPrune) continue;
+        if (!next) next = { ...current };
+        delete next[key];
+        changed = true;
+      }
+      return changed && next ? next : current;
+    });
+  }, [
+    activeRuns.isFetching,
+    liveRowsByHandle,
+    ownRun.isFetching,
+    pendingCancellations,
+    requestedCancellation,
+    runs.isFetching,
+    scope,
+  ]);
   // A run asked for without its owner can only be found in the list, and it may have
   // finished: show all states. One with its owner is read directly.
   const [askedFor, setAskedFor] = useState(selected);
@@ -605,15 +758,18 @@ export function RunsExplorer({
   );
   const closeRun = useCallback(() => onSelectedChange(undefined), [onSelectedChange]);
   const canStopRow = (row: RunRow) =>
-    row.cancellable && !isRowCancelRequested(row) && !isRowCancelPending(row.handleId);
+    isActiveCancellableTurn(row) && !isRowCancelRequested(row) && !isRowCancelPending(row.handleId);
   const confirmCancel = useCallback(
-    (row: RunRow) =>
+    (row: RunRow) => {
+      if (!isActiveCancellableTurn(row)) return;
       setConfirmedActionState({
         kind: 'cancel',
         row,
+        turnKey: runTurnKey(row),
         origin: captureOrigin(),
         repository,
-      }),
+      });
+    },
     [captureOrigin, repository],
   );
   const runActions = (row: RunRow, part?: 'menu') => {
@@ -949,12 +1105,19 @@ export function RunsExplorer({
               disabled={confirmPending}
               onClick={(event) => {
                 event.preventDefault();
-                if (!confirmedAction || !isOriginConnection(confirmedAction.origin)) {
+                if (
+                  !confirmedAction ||
+                  !isOriginConnection(confirmedAction.origin) ||
+                  !liveConfirmedRow ||
+                  !isActiveCancellableTurn(liveConfirmedRow) ||
+                  runTurnKey(liveConfirmedRow) !== confirmedAction.turnKey
+                ) {
                   setConfirmedActionState(undefined);
                   return;
                 }
                 cancel.mutate({
-                  row: confirmedAction.row,
+                  row: liveConfirmedRow,
+                  turnKey: confirmedAction.turnKey,
                   origin: confirmedAction.origin,
                   repository: confirmedAction.repository,
                 });
