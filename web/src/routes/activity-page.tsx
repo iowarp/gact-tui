@@ -7,7 +7,6 @@ import type {
 } from '@clio/core/v3';
 import { ph, t } from '@lingui/core/macro';
 import {
-  keepPreviousData,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -54,9 +53,12 @@ import {
 } from '@/components/clio/run-presentation';
 import { RunTab } from '@/components/clio/run-tab';
 import { RunsNavigation } from '@/components/clio/runs-navigation';
+import {
+  useConnectionActionOrigin,
+  type ConnectionActionOrigin,
+} from '@/hooks/use-connection-action-origin';
 import { useNow } from '@/hooks/use-now';
 import { useRepository } from '@/hooks/use-repository';
-import { connectionScope } from '@/lib/connection-scope';
 import { formatDuration } from '@/lib/format';
 import { jobFromTask } from '@/lib/job-snapshot';
 import { formatDateTime } from '@/lib/locale-format';
@@ -90,6 +92,18 @@ type ConfirmStop =
   | { kind: 'session'; session: ActiveSessionActivity }
   | { kind: 'view'; view: LiveViewActivity }
   | null;
+
+type ActivityRepository = ReturnType<typeof useRepository>;
+
+interface ScopedConfirmStop {
+  origin: ConnectionActionOrigin;
+  repository: ActivityRepository;
+  target: NonNullable<ConfirmStop>;
+}
+
+function pendingStopKey(scope: string, kind: 'run' | 'session' | 'view', id: string): string {
+  return `${scope}:${kind}:${id}`;
+}
 
 function isRunActive(row: RunRow): boolean {
   return RUNNING_SET.has(row.state);
@@ -480,14 +494,25 @@ export function ActivityPage() {
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
-  const scope = connectionScope(settings);
+  const {
+    scope,
+    captureOrigin,
+    isMounted,
+    isOriginConnection,
+    canApplyLiveUi,
+  } = useConnectionActionOrigin();
   const now = useNow(true);
   const workspaceId =
     workspaceIdFromRoute(returnRouteFromState(location.state, settings.endpoint)) ?? '';
 
-  const [selected, setSelected] = useState<SelectedDetail>(null);
+  const [activeScope, setActiveScope] = useState(scope);
+  const [selectedState, setSelectedState] = useState<{
+    scope: string;
+    value: SelectedDetail;
+  } | null>(null);
   const [recentExpanded, setRecentExpanded] = useState(false);
-  const [confirmStop, setConfirmStop] = useState<ConfirmStop>(null);
+  const [confirmStopState, setConfirmStopState] = useState<ScopedConfirmStop | null>(null);
+  const [pendingStops, setPendingStops] = useState<Record<string, number>>({});
   const continuationScopeKey = `${settings.endpoint}:${scope}`;
   const [continuationBatches, setContinuationBatches] = useState<{
     scopeKey: string;
@@ -496,6 +521,47 @@ export function ActivityPage() {
     scopeKey: continuationScopeKey,
     batches: 0,
   });
+
+  if (activeScope !== scope) {
+    setActiveScope(scope);
+    if (selectedState !== null) setSelectedState(null);
+    if (confirmStopState !== null) setConfirmStopState(null);
+  }
+
+  const selected = selectedState?.scope === scope ? selectedState.value : null;
+  const confirmStopEntry = confirmStopState?.origin.scope === scope ? confirmStopState : null;
+  const confirmStop = confirmStopEntry?.target ?? null;
+
+  const setSelected = (value: SelectedDetail) => {
+    setSelectedState(value ? { scope, value } : null);
+  };
+
+  const trackPendingStop = async <T,>(key: string, work: () => Promise<T>): Promise<T> => {
+    setPendingStops((current) => ({ ...current, [key]: (current[key] ?? 0) + 1 }));
+    try {
+      return await work();
+    } finally {
+      if (isMounted()) {
+        setPendingStops((current) => {
+          const nextCount = (current[key] ?? 0) - 1;
+          if (nextCount > 0) return { ...current, [key]: nextCount };
+          const { [key]: _removed, ...rest } = current;
+          return rest;
+        });
+      }
+    }
+  };
+
+  const isStopPending = (kind: 'run' | 'session' | 'view', id: string): boolean =>
+    id.length > 0 && (pendingStops[pendingStopKey(scope, kind, id)] ?? 0) > 0;
+
+  const isRunStopping = (row: RunRow): boolean => {
+    if (row.taskKind === 'Session') {
+      const ownerSession = row.ownerSessionId ?? row.targetSessionId ?? '';
+      return isStopPending('session', ownerSession);
+    }
+    return isStopPending('run', row.handleId);
+  };
 
   const fallbackNewestEndpointRef = useRef<string | null>(null);
 
@@ -667,7 +733,19 @@ export function ActivityPage() {
     ),
     queryFn: ({ signal }) => repository.sessionsById(missingSessionIds, signal),
     enabled: !sessionsQuery.isPending && missingSessionIds.length > 0,
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData, previousQuery) => {
+      const prevKey = previousQuery?.queryKey;
+      if (
+        Array.isArray(prevKey) &&
+        prevKey[0] === 'session-pages' &&
+        prevKey[1] === settings.endpoint &&
+        prevKey[2] === scope &&
+        prevKey[3] === 'activity-missing-sessions'
+      ) {
+        return previousData;
+      }
+      return undefined;
+    },
     staleTime: 15_000,
   });
 
@@ -705,36 +783,116 @@ export function ActivityPage() {
     staleTime: 15_000,
   });
 
+  const invalidateOriginActivityQueries = (
+    origin: ConnectionActionOrigin,
+    namespaces: readonly ('tasks' | 'activity-snapshot')[],
+  ) => {
+    for (const namespace of namespaces) {
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.key(namespace, origin.endpoint, origin.scope),
+      });
+    }
+  };
+
   const cancelTaskMutation = useMutation({
-    mutationFn: ({ sessionId, handle }: { sessionId: string; handle: string }) =>
-      repository.cancelTasks(sessionId, [handle]),
-    onSuccess: () => {
-      setConfirmStop(null);
-      void queryClient.invalidateQueries({ queryKey: ['tasks'] });
-      void queryClient.invalidateQueries({ queryKey: ['activity-snapshot'] });
+    mutationFn: ({
+      origin,
+      repository: originRepository,
+      sessionId,
+      handle,
+    }: {
+      origin: ConnectionActionOrigin;
+      repository: ActivityRepository;
+      sessionId: string;
+      handle: string;
+    }) =>
+      trackPendingStop(pendingStopKey(origin.scope, 'run', handle), () =>
+        originRepository.cancelTasks(sessionId, [handle]),
+      ),
+    onSuccess: (_data, variables) => {
+      if (canApplyLiveUi(variables.origin)) {
+        setConfirmStopState((current) =>
+          current &&
+          current.origin.scope === variables.origin.scope &&
+          current.target.kind === 'run' &&
+          current.target.row.handleId === variables.handle
+            ? null
+            : current,
+        );
+      }
+      invalidateOriginActivityQueries(variables.origin, ['tasks', 'activity-snapshot']);
     },
   });
 
   const cancelSessionMutation = useMutation({
-    mutationFn: ({ sessionId, children }: { sessionId: string; children: 'keep' | 'stop' }) =>
-      repository.cancelSession(sessionId, undefined, children),
-    onSuccess: () => {
-      setConfirmStop(null);
-      void queryClient.invalidateQueries({ queryKey: ['activity-snapshot'] });
-      void queryClient.invalidateQueries({ queryKey: ['tasks'] });
+    mutationFn: ({
+      origin,
+      repository: originRepository,
+      sessionId,
+      children,
+    }: {
+      origin: ConnectionActionOrigin;
+      repository: ActivityRepository;
+      sessionId: string;
+      children: 'keep' | 'stop';
+    }) =>
+      trackPendingStop(pendingStopKey(origin.scope, 'session', sessionId), () =>
+        originRepository.cancelSession(sessionId, undefined, children),
+      ),
+    onSuccess: (_data, variables) => {
+      if (canApplyLiveUi(variables.origin)) {
+        setConfirmStopState((current) => {
+          if (!current || current.origin.scope !== variables.origin.scope) return current;
+          if (
+            current.target.kind === 'session' &&
+            current.target.session.session_id === variables.sessionId
+          ) {
+            return null;
+          }
+          if (
+            current.target.kind === 'run' &&
+            current.target.row.taskKind === 'Session' &&
+            (current.target.row.ownerSessionId ?? current.target.row.targetSessionId) ===
+              variables.sessionId
+          ) {
+            return null;
+          }
+          return current;
+        });
+      }
+      invalidateOriginActivityQueries(variables.origin, ['activity-snapshot', 'tasks']);
     },
   });
 
   const closeViewMutation = useMutation({
-    mutationFn: (view: LiveViewActivity) =>
-      repository.closeMcpApp({
-        sessionId: view.session_id,
-        appInstanceId: view.app_instance_id,
-        dataRef: view.data_ref,
-      }),
-    onSuccess: () => {
-      setConfirmStop(null);
-      void queryClient.invalidateQueries({ queryKey: ['activity-snapshot'] });
+    mutationFn: ({
+      origin,
+      repository: originRepository,
+      view,
+    }: {
+      origin: ConnectionActionOrigin;
+      repository: ActivityRepository;
+      view: LiveViewActivity;
+    }) =>
+      trackPendingStop(pendingStopKey(origin.scope, 'view', view.app_instance_id), () =>
+        originRepository.closeMcpApp({
+          sessionId: view.session_id,
+          appInstanceId: view.app_instance_id,
+          dataRef: view.data_ref,
+        }),
+      ),
+    onSuccess: (_data, variables) => {
+      if (canApplyLiveUi(variables.origin)) {
+        setConfirmStopState((current) =>
+          current &&
+          current.origin.scope === variables.origin.scope &&
+          current.target.kind === 'view' &&
+          current.target.view.app_instance_id === variables.view.app_instance_id
+            ? null
+            : current,
+        );
+      }
+      invalidateOriginActivityQueries(variables.origin, ['activity-snapshot']);
     },
   });
 
@@ -854,12 +1012,19 @@ export function ActivityPage() {
     latestTerminalSessionAtById,
   ]);
 
+  const prevReconcileScopeRef = useRef<string>(scope);
   const prevActiveSessionIdsRef = useRef<Set<string>>(new Set());
   const lastReconciledActivityAtRef = useRef<number>(0);
 
   // Immediately reconcile /v1/activity when a Session/Subagent task settles while
   // the cached activity snapshot still reports that session active.
   useEffect(() => {
+    if (prevReconcileScopeRef.current !== scope) {
+      prevReconcileScopeRef.current = scope;
+      prevActiveSessionIdsRef.current = activeSessionIdsWithTask;
+      lastReconciledActivityAtRef.current = 0;
+      return;
+    }
     const prev = prevActiveSessionIdsRef.current;
     prevActiveSessionIdsRef.current = activeSessionIdsWithTask;
 
@@ -955,11 +1120,21 @@ export function ActivityPage() {
       scopeKey: continuationScopeKey,
       batches: 0,
     });
-    void queryClient.invalidateQueries({ queryKey: ['activity-snapshot'] });
-    void queryClient.invalidateQueries({ queryKey: ['tasks'] });
-    void queryClient.invalidateQueries({ queryKey: ['session-pages'] });
-    void queryClient.invalidateQueries({ queryKey: ['compute-jobs'] });
-    void queryClient.invalidateQueries({ queryKey: ['scheduled-turns'] });
+    void queryClient.invalidateQueries({
+      queryKey: queryKeys.key('activity-snapshot', settings.endpoint, scope),
+    });
+    void queryClient.invalidateQueries({
+      queryKey: queryKeys.key('tasks', settings.endpoint, scope),
+    });
+    void queryClient.invalidateQueries({
+      queryKey: queryKeys.key('session-pages', settings.endpoint, scope),
+    });
+    void queryClient.invalidateQueries({
+      queryKey: queryKeys.key('compute-jobs', settings.endpoint, scope),
+    });
+    void queryClient.invalidateQueries({
+      queryKey: queryKeys.key('scheduled-turns', settings.endpoint, scope),
+    });
   };
 
   const openScheduleAutomations = (schedule: ScheduledTurn) => {
@@ -978,22 +1153,41 @@ export function ActivityPage() {
   const handleStopRunClick = (row: RunRow) => {
     const ownerSession = row.ownerSessionId ?? row.targetSessionId;
     if (!row.handleId || !ownerSession) return;
-    setConfirmStop({ kind: 'run', row });
+    setConfirmStopState({
+      origin: captureOrigin(),
+      repository,
+      target: { kind: 'run', row },
+    });
   };
 
   const handleStopSessionClick = (session: ActiveSessionActivity) => {
+    const origin = captureOrigin();
     if (session.has_children) {
-      setConfirmStop({ kind: 'session', session });
+      setConfirmStopState({
+        origin,
+        repository,
+        target: { kind: 'session', session },
+      });
     } else {
-      cancelSessionMutation.mutate({ sessionId: session.session_id, children: 'keep' });
+      cancelSessionMutation.mutate({
+        origin,
+        repository,
+        sessionId: session.session_id,
+        children: 'keep',
+      });
     }
   };
 
   const handleStopViewClick = (view: LiveViewActivity) => {
+    const origin = captureOrigin();
     if (view.has_service) {
-      setConfirmStop({ kind: 'view', view });
+      setConfirmStopState({
+        origin,
+        repository,
+        target: { kind: 'view', view },
+      });
     } else {
-      closeViewMutation.mutate(view);
+      closeViewMutation.mutate({ origin, repository, view });
     }
   };
 
@@ -1133,10 +1327,7 @@ export function ActivityPage() {
                             row={row}
                             selected={selected?.kind === 'run' && selected.handle === row.handleId}
                             sessionTitle={sid ? sessionTitlesById.get(sid) : undefined}
-                            stopping={
-                              cancelTaskMutation.isPending &&
-                              cancelTaskMutation.variables?.handle === row.handleId
-                            }
+                            stopping={isRunStopping(row)}
                           />
                         );
                       })}
@@ -1173,10 +1364,7 @@ export function ActivityPage() {
                           }}
                           onRequestStop={() => handleStopSessionClick(session)}
                           session={session}
-                          stopping={
-                            cancelSessionMutation.isPending &&
-                            cancelSessionMutation.variables?.sessionId === session.session_id
-                          }
+                          stopping={isStopPending('session', session.session_id)}
                         />
                       ))}
 
@@ -1198,10 +1386,7 @@ export function ActivityPage() {
                             row={row}
                             selected={selected?.kind === 'run' && selected.handle === row.handleId}
                             sessionTitle={sid ? sessionTitlesById.get(sid) : undefined}
-                            stopping={
-                              cancelTaskMutation.isPending &&
-                              cancelTaskMutation.variables?.handle === row.handleId
-                            }
+                            stopping={isRunStopping(row)}
                           />
                         );
                       })}
@@ -1230,10 +1415,7 @@ export function ActivityPage() {
                             if (href) void navigate(href);
                           }}
                           onRequestStop={() => handleStopViewClick(view)}
-                          stopping={
-                            closeViewMutation.isPending &&
-                            closeViewMutation.variables?.app_instance_id === view.app_instance_id
-                          }
+                          stopping={isStopPending('view', view.app_instance_id)}
                           view={view}
                         />
                       ))}
@@ -1396,10 +1578,7 @@ export function ActivityPage() {
                 }
                 row={selectedRun}
                 stateLabel={runStateLabel(selectedRun, Boolean(selectedRun.cancelRequested))}
-                stopping={
-                  cancelTaskMutation.isPending &&
-                  cancelTaskMutation.variables?.handle === selectedRun.handleId
-                }
+                stopping={isRunStopping(selectedRun)}
               />
             ) : selectedJob ? (
               <ComputeJobDetail job={selectedJob} onClose={() => setSelected(null)} />
@@ -1410,12 +1589,12 @@ export function ActivityPage() {
 
       <AlertDialog
         onOpenChange={(open) => {
-          if (!open) setConfirmStop(null);
+          if (!open) setConfirmStopState(null);
         }}
         open={confirmStop !== null}
       >
         <AlertDialogContent>
-          {confirmStop?.kind === 'run' ? (
+          {confirmStopEntry && confirmStop?.kind === 'run' ? (
             <>
               <AlertDialogHeader>
                 <AlertDialogTitle>{t`Stop running work?`}</AlertDialogTitle>
@@ -1427,30 +1606,33 @@ export function ActivityPage() {
                 <AlertDialogCancel className="cursor-pointer">{t`Keep running`}</AlertDialogCancel>
                 <AlertDialogAction
                   className="cursor-pointer bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                  disabled={cancelTaskMutation.isPending || cancelSessionMutation.isPending}
+                  disabled={isRunStopping(confirmStop.row)}
                   onClick={() => {
+                    if (!isOriginConnection(confirmStopEntry.origin)) return;
                     const ownerSession =
                       confirmStop.row.ownerSessionId ?? confirmStop.row.targetSessionId;
                     if (confirmStop.row.taskKind === 'Session' && ownerSession) {
                       cancelSessionMutation.mutate({
+                        origin: confirmStopEntry.origin,
+                        repository: confirmStopEntry.repository,
                         sessionId: ownerSession,
                         children: 'keep',
                       });
                     } else if (ownerSession && confirmStop.row.handleId) {
                       cancelTaskMutation.mutate({
+                        origin: confirmStopEntry.origin,
+                        repository: confirmStopEntry.repository,
                         sessionId: ownerSession,
                         handle: confirmStop.row.handleId,
                       });
                     }
                   }}
                 >
-                  {cancelTaskMutation.isPending || cancelSessionMutation.isPending
-                    ? t`Stopping…`
-                    : t`Stop`}
+                  {isRunStopping(confirmStop.row) ? t`Stopping…` : t`Stop`}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </>
-          ) : confirmStop?.kind === 'session' ? (
+          ) : confirmStopEntry && confirmStop?.kind === 'session' ? (
             <>
               <AlertDialogHeader>
                 <AlertDialogTitle>{t`Stop conversation reply?`}</AlertDialogTitle>
@@ -1462,13 +1644,16 @@ export function ActivityPage() {
                 <AlertDialogCancel className="cursor-pointer">{t`Keep running`}</AlertDialogCancel>
                 <Button
                   className="cursor-pointer"
-                  disabled={cancelSessionMutation.isPending}
-                  onClick={() =>
+                  disabled={isStopPending('session', confirmStop.session.session_id)}
+                  onClick={() => {
+                    if (!isOriginConnection(confirmStopEntry.origin)) return;
                     cancelSessionMutation.mutate({
+                      origin: confirmStopEntry.origin,
+                      repository: confirmStopEntry.repository,
                       sessionId: confirmStop.session.session_id,
                       children: 'keep',
-                    })
-                  }
+                    });
+                  }}
                   type="button"
                   variant="outline"
                 >
@@ -1476,19 +1661,22 @@ export function ActivityPage() {
                 </Button>
                 <AlertDialogAction
                   className="cursor-pointer bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                  disabled={cancelSessionMutation.isPending}
-                  onClick={() =>
+                  disabled={isStopPending('session', confirmStop.session.session_id)}
+                  onClick={() => {
+                    if (!isOriginConnection(confirmStopEntry.origin)) return;
                     cancelSessionMutation.mutate({
+                      origin: confirmStopEntry.origin,
+                      repository: confirmStopEntry.repository,
                       sessionId: confirmStop.session.session_id,
                       children: 'stop',
-                    })
-                  }
+                    });
+                  }}
                 >
                   {t`Stop reply and running work`}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </>
-          ) : confirmStop?.kind === 'view' ? (
+          ) : confirmStopEntry && confirmStop?.kind === 'view' ? (
             <>
               <AlertDialogHeader>
                 <AlertDialogTitle>{t`Close live view?`}</AlertDialogTitle>
@@ -1500,10 +1688,19 @@ export function ActivityPage() {
                 <AlertDialogCancel className="cursor-pointer">{t`Keep open`}</AlertDialogCancel>
                 <AlertDialogAction
                   className="cursor-pointer bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                  disabled={closeViewMutation.isPending}
-                  onClick={() => closeViewMutation.mutate(confirmStop.view)}
+                  disabled={isStopPending('view', confirmStop.view.app_instance_id)}
+                  onClick={() => {
+                    if (!isOriginConnection(confirmStopEntry.origin)) return;
+                    closeViewMutation.mutate({
+                      origin: confirmStopEntry.origin,
+                      repository: confirmStopEntry.repository,
+                      view: confirmStop.view,
+                    });
+                  }}
                 >
-                  {closeViewMutation.isPending ? t`Closing…` : t`Close view`}
+                  {isStopPending('view', confirmStop.view.app_instance_id)
+                    ? t`Closing…`
+                    : t`Close view`}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </>
