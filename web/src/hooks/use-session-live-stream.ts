@@ -206,15 +206,62 @@ export function useSessionLiveStream({
     let reconcileBeforeConnect = openedStreamKeyRef.current === streamKey;
     openedStreamKeyRef.current = streamKey;
     let gapReconcileController: AbortController | null = null;
+    let gapRetryController: AbortController | null = null;
     let gapGeneration = 0;
+    let gapRecoveryPending = false;
+    let gapRetryAttempts = 0;
+    let gapOverflowResyncs = 0;
+    let gapRetryDelay = STREAM_RECONNECT_BASE_MS;
     let postGapFrames: TransportFrame[] = [];
-    const abortGapReconcile = () => {
+    let postGapOverflowed = false;
+    let postGapOverflowMaxCursor: number | null = null;
+    let postGapOverflowHasUnbounded = false;
+    let activeConnectedAt = 0;
+    let activeStreamLive = false;
+    const resetPostGapBuffer = () => {
+      postGapFrames = [];
+      postGapOverflowed = false;
+      postGapOverflowMaxCursor = null;
+      postGapOverflowHasUnbounded = false;
+    };
+    const recordPostGapFrame = (frame: TransportFrame) => {
+      if (
+        frame.eventName === 'stream.gap' ||
+        frame.eventName === 'stream.live' ||
+        frame.eventName === 'stream.heartbeat'
+      ) {
+        return;
+      }
+      if (postGapFrames.length < MAX_POST_GAP_BUFFER) {
+        postGapFrames.push(frame);
+        return;
+      }
+      postGapOverflowed = true;
+      const pos = parseTimelineCursor(frame.cursor);
+      if (pos !== null) {
+        postGapOverflowMaxCursor =
+          postGapOverflowMaxCursor === null ? pos : Math.max(postGapOverflowMaxCursor, pos);
+      } else {
+        postGapOverflowHasUnbounded = true;
+      }
+    };
+    const abortGapReconcile = (clearPending = true) => {
       gapGeneration += 1;
       if (gapReconcileController) {
         gapReconcileController.abort();
         gapReconcileController = null;
       }
-      postGapFrames = [];
+      if (gapRetryController) {
+        gapRetryController.abort();
+        gapRetryController = null;
+      }
+      resetPostGapBuffer();
+      if (clearPending) {
+        gapRecoveryPending = false;
+        gapRetryAttempts = 0;
+        gapOverflowResyncs = 0;
+        gapRetryDelay = STREAM_RECONNECT_BASE_MS;
+      }
     };
     let failingSince: number | undefined;
     // Whether /v1/health could not be reached. A health check that is merely slow
@@ -388,7 +435,10 @@ export function useSessionLiveStream({
         }
         batcher.flush();
         const buffered = postGapFrames;
-        postGapFrames = [];
+        const overflowed = postGapOverflowed;
+        const overflowMaxCursor = postGapOverflowMaxCursor;
+        const overflowUnbounded = postGapOverflowHasUnbounded;
+        resetPostGapBuffer();
         gapReconcileController = null;
         const snapshotFloor = parseSnapshotCursor(transcript.cursor);
         const reconciledCursor =
@@ -446,6 +496,28 @@ export function useSessionLiveStream({
           resumeCursor = postReplayCursor;
         } else if (transcript.cursor !== undefined) {
           resumeCursor = reconciledCursor;
+        }
+        const missedOverflowTail =
+          overflowed &&
+          (overflowUnbounded ||
+            snapshotFloor === null ||
+            overflowMaxCursor === null ||
+            overflowMaxCursor > snapshotFloor);
+        if (missedOverflowTail) {
+          gapRetryAttempts = 0;
+          if (gapOverflowResyncs === 0) {
+            gapOverflowResyncs = 1;
+            gapRetryDelay = STREAM_RECONNECT_BASE_MS;
+            launchGapReconcile(activeConnectedAt || connectedAt, activeStreamLive || streamLive);
+            return;
+          }
+          if (gapOverflowResyncs < MAX_GAP_OVERFLOW_RESYNCS) {
+            gapOverflowResyncs += 1;
+            scheduleGapRetry(gen, activeConnectedAt || connectedAt, activeStreamLive || streamLive);
+            return;
+          }
+          setStreamError(t`Gap recovery failed: authoritative snapshot unavailable`);
+          return;
         }
         const streamPredicate = (query: Query) => refreshedByStream(query, queryClient);
         invalidations.dropKey(
@@ -519,22 +591,53 @@ export function useSessionLiveStream({
             predicate: (query) => query.state.status === 'error',
           }),
         ]);
+        gapRecoveryPending = false;
+        gapRetryAttempts = 0;
+        gapOverflowResyncs = 0;
+        gapRetryDelay = STREAM_RECONNECT_BASE_MS;
         setStreamState('live');
       } catch (error) {
         if (gapController.signal.aborted || controller.signal.aborted || gen !== gapGeneration) {
           return;
         }
         gapReconcileController = null;
-        postGapFrames = [];
+        resetPostGapBuffer();
+        gapRecoveryPending = true;
         setStreamError(
           error instanceof Error
             ? t`Gap recovery failed: ${ph({ reason: error.message })}`
             : t`Gap recovery failed: authoritative snapshot unavailable`,
         );
+        if (gapRetryAttempts < MAX_GAP_RECOVERY_ATTEMPTS) {
+          gapRetryAttempts += 1;
+          scheduleGapRetry(gen, activeConnectedAt || connectedAt, activeStreamLive || streamLive);
+        }
       }
     };
-    const startGapReconcile = (connectedAt: number, streamLive: boolean) => {
-      abortGapReconcile();
+    const scheduleGapRetry = (gen: number, connectedAt: number, streamLive: boolean) => {
+      if (gapRetryController) {
+        gapRetryController.abort();
+        gapRetryController = null;
+      }
+      const retryController = new AbortController();
+      const stopRetry = () => retryController.abort();
+      controller.signal.addEventListener('abort', stopRetry, { once: true });
+      gapRetryController = retryController;
+      const delay = gapRetryDelay;
+      gapRetryDelay = nextReconnectDelay(gapRetryDelay);
+      void abortableDelay(retryController, delay).then(() => {
+        controller.signal.removeEventListener('abort', stopRetry);
+        if (gapRetryController === retryController) {
+          gapRetryController = null;
+        }
+        if (retryController.signal.aborted || controller.signal.aborted || gen !== gapGeneration) {
+          return;
+        }
+        launchGapReconcile(activeConnectedAt || connectedAt, activeStreamLive || streamLive);
+      });
+    };
+    const launchGapReconcile = (connectedAt: number, streamLive: boolean) => {
+      abortGapReconcile(false);
       const gen = gapGeneration;
       const gapController = new AbortController();
       const stopGap = () => gapController.abort();
@@ -543,6 +646,13 @@ export function useSessionLiveStream({
       void reconcileGap(gapController, gen, connectedAt, streamLive).finally(() => {
         controller.signal.removeEventListener('abort', stopGap);
       });
+    };
+    const startGapReconcile = (connectedAt: number, streamLive: boolean) => {
+      gapRetryAttempts = 0;
+      gapOverflowResyncs = 0;
+      gapRetryDelay = STREAM_RECONNECT_BASE_MS;
+      gapRecoveryPending = true;
+      launchGapReconcile(connectedAt, streamLive);
     };
     const consume = async () => {
       setStreamState('connecting');
@@ -558,6 +668,8 @@ export function useSessionLiveStream({
           const cursor = latestCursor(useLiveStore.getState().entities.cursor, resumeCursor);
           const connectedAt = Date.now();
           let streamLive = false;
+          activeConnectedAt = connectedAt;
+          activeStreamLive = false;
           for await (const frame of repository.stream(
             { connection_id: 'active', workspace_id: workspaceId, session_id: sessionId },
             cursor,
@@ -584,18 +696,21 @@ export function useSessionLiveStream({
             }
             if (frame.eventName === 'stream.live') {
               streamLive = true;
+              activeStreamLive = true;
               if (reconciledBeforeOpen) {
                 reconciledBeforeOpen = false;
                 // Close any tiny race between pre-connect snapshot and stream attach.
                 void invalidatePendingInteractionsUnconditionally();
               }
             }
-            if (gapReconcileController !== null) {
-              // Keep 'gapped' and buffer following frames until the in-flight gap
-              // reconcile resolves; newer frames replay onto the snapshot while
-              // queued pre-gap frames are filtered against its cursor floor.
-              if (postGapFrames.length < MAX_POST_GAP_BUFFER) {
-                postGapFrames.push(frame);
+            if (gapRecoveryPending) {
+              // Keep 'gapped' until an authoritative snapshot settles cleanly.
+              // While a snapshot is in flight, buffer bounded following frames
+              // (or flag overflow for a bounded follow-up resync). While waiting
+              // on retry backoff after a failed read, never flip back to 'live'
+              // or trigger per-frame reads.
+              if (gapReconcileController !== null) {
+                recordPostGapFrame(frame);
               }
               const notice = streamNoticeForFrame(frame);
               if (notice)
@@ -1185,6 +1300,8 @@ class QueryInvalidationBatcher {
 }
 
 const MAX_POST_GAP_BUFFER = 2_048;
+const MAX_GAP_RECOVERY_ATTEMPTS = 5;
+const MAX_GAP_OVERFLOW_RESYNCS = 4;
 
 function nextReconciledSessionCursors(
   current: Record<string, number> | undefined,
