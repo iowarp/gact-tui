@@ -196,6 +196,15 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
           queryClient.invalidateQueries({
             queryKey: queryKeys.key('sessions', targetEndpoint, forked.workspace_id),
           }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.key('sessions', targetEndpoint, 'family'),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.key('session-pages', targetEndpoint),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.key('session-directory', targetEndpoint),
+          }),
         ]);
       }
       if (!canApplySessionUi(origin)) return;

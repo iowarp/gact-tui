@@ -1,7 +1,7 @@
 import { queryKeys } from '@/lib/query-keys';
 import { loadSessionReviewRenderer } from '@/lib/session-export/renderer-assets';
 import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { ResourceActions } from '@/components/clio/resource-dialogs';
 import { useAvailableSessionNavigation } from '@/hooks/use-available-session-navigation';
@@ -44,6 +44,8 @@ import {
 import { plural, t } from '@lingui/core/macro';
 
 interface NavigationActionOrigin extends ConnectionActionOrigin {
+  sessionId: string;
+  visit: number;
   workspaceId: string;
 }
 
@@ -98,11 +100,36 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
   const repository = useRepository();
   const queryClient = useQueryClient();
   const {
+    scope,
     captureOrigin,
     isOriginConnection,
     canApplyLiveUi,
     canInvalidateEndpointCache,
   } = useConnectionActionOrigin();
+  const activeTargetRef = useRef({
+    scope,
+    sessionId,
+    workspaceId,
+    visit: 0,
+  });
+
+  useLayoutEffect(() => {
+    const current = activeTargetRef.current;
+    if (
+      current.scope === scope &&
+      current.sessionId === sessionId &&
+      current.workspaceId === workspaceId
+    ) {
+      return;
+    }
+    activeTargetRef.current = {
+      scope,
+      sessionId,
+      workspaceId,
+      visit: current.visit + 1,
+    };
+  }, [scope, sessionId, workspaceId]);
+
   // The open route and router are read when an action runs, so the actions keep
   // one identity across conversations and the memoized rail rows don't re-render
   // on every switch (`navigate` itself changes with each location).
@@ -113,12 +140,36 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
     workspaceId,
   }));
 
-  const captureActionOrigin = useCallback(
-    (): NavigationActionOrigin => ({
-      ...captureOrigin(),
-      workspaceId: route().workspaceId,
-    }),
-    [captureOrigin, route],
+  const captureActionOrigin = useCallback((): NavigationActionOrigin => {
+    const connectionOrigin = captureOrigin();
+    const { sessionId: currentSessionId, workspaceId: currentWorkspaceId } = route();
+    const current = activeTargetRef.current;
+    const visit =
+      current.scope === connectionOrigin.scope &&
+      current.sessionId === currentSessionId &&
+      current.workspaceId === currentWorkspaceId
+        ? current.visit
+        : current.visit + 1;
+    return {
+      ...connectionOrigin,
+      sessionId: currentSessionId,
+      visit,
+      workspaceId: currentWorkspaceId,
+    };
+  }, [captureOrigin, route]);
+
+  const canApplyNavigationRoute = useCallback(
+    (origin: NavigationActionOrigin) => {
+      if (!canApplyLiveUi(origin)) return false;
+      const current = activeTargetRef.current;
+      return (
+        current.scope === origin.scope &&
+        current.sessionId === origin.sessionId &&
+        current.workspaceId === origin.workspaceId &&
+        current.visit === origin.visit
+      );
+    },
+    [canApplyLiveUi],
   );
 
   const invalidateNavigationForWorkspaces = useCallback(
@@ -356,7 +407,7 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
         const origin = captureActionOrigin();
         const forked = await repository.forkSession(targetSessionId, {});
         await refreshNavigation(forked.workspace_id, origin);
-        if (!canApplyLiveUi(origin)) return;
+        if (!canApplyNavigationRoute(origin)) return;
         await route().navigate(
           `/workspaces/${encodeURIComponent(forked.workspace_id)}/sessions/${encodeURIComponent(forked.id)}`,
         );
@@ -618,6 +669,8 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
     }),
     [
       canApplyLiveUi,
+      canApplyNavigationRoute,
+      canInvalidateEndpointCache,
       captureActionOrigin,
       isOriginConnection,
       queryClient,

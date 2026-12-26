@@ -141,14 +141,21 @@ export function useSessionMutations({
   });
 
   const invalidateComposerState = () => invalidateSessionReads(true);
-  const invalidateSessionReads = (transcript: boolean) => {
+  const invalidateSessionReads = (
+    transcript: boolean,
+    target: { endpoint: string; sessionId: string; workspaceId: string } = {
+      endpoint: settings.endpoint,
+      sessionId,
+      workspaceId,
+    },
+  ) => {
     invalidateQueriesInBackground(queryClient, [
-      queryKeys.queuedMessages(settings.endpoint, sessionId),
-      queryKeys.pendingSteers(settings.endpoint, sessionId),
-      queryKeys.workspaceResources(settings.endpoint, workspaceId),
+      queryKeys.queuedMessages(target.endpoint, target.sessionId),
+      queryKeys.pendingSteers(target.endpoint, target.sessionId),
+      queryKeys.workspaceResources(target.endpoint, target.workspaceId),
       // A queued message joins the queue, not the conversation.
-      ...(transcript ? [queryKeys.transcript(settings.endpoint, sessionId)] : []),
-      queryKeys.allSessionReads(settings.endpoint),
+      ...(transcript ? [queryKeys.transcript(target.endpoint, target.sessionId)] : []),
+      queryKeys.allSessionReads(target.endpoint),
     ]);
   };
 
@@ -412,6 +419,12 @@ export function useSessionMutations({
 
   const send = useMutation({
     mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'send'),
+    onMutate: () => ({
+      endpoint: settings.endpoint,
+      interactionRootSessionId,
+      sessionId,
+      workspaceId,
+    }),
     mutationFn: async (value: SessionSendInput) => {
       const prepared = await prepareSend(value);
       const { identity, parts, route } = prepared;
@@ -469,12 +482,20 @@ export function useSessionMutations({
       return result;
     },
     onSuccess: () => sendIdentities.current.accepted(),
-    onSettled: (_result, _error, value) => {
-      invalidateSessionReads(value.delivery !== 'queued' || !sessionId);
+    onSettled: (_result, _error, value, origin) => {
+      const targetEndpoint = origin?.endpoint ?? settings.endpoint;
+      const targetSessionId = origin?.sessionId || sessionId;
+      const targetWorkspaceId = origin?.workspaceId ?? workspaceId;
+      const targetInteractionRoot = origin?.interactionRootSessionId ?? interactionRootSessionId;
+      invalidateSessionReads(value.delivery !== 'queued' || !targetSessionId, {
+        endpoint: targetEndpoint,
+        sessionId: targetSessionId,
+        workspaceId: targetWorkspaceId,
+      });
       if (value.answersQuestionId) {
         invalidateQueriesInBackground(queryClient, [
-          queryKeys.pendingInteractions(settings.endpoint, interactionRootSessionId),
-          queryKeys.key('pending-questions', settings.endpoint),
+          queryKeys.pendingInteractions(targetEndpoint, targetInteractionRoot),
+          queryKeys.key('pending-questions', targetEndpoint),
         ]);
       }
     },

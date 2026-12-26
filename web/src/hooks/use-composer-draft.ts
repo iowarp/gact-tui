@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useState,
   useSyncExternalStore,
@@ -233,6 +234,15 @@ function createDraftSaver() {
       window.clearTimeout(timer);
       timer = window.setTimeout(flush, DRAFT_SAVE_DELAY_MS);
     },
+    /** Persists or clears a non-active session's storage entry without touching the active pending save. */
+    saveInactive(storageKey: string, value: string) {
+      if (pending?.storageKey === storageKey) {
+        window.clearTimeout(timer);
+        timer = undefined;
+        pending = null;
+      }
+      storeText(storageKey, value);
+    },
   };
 }
 
@@ -321,14 +331,14 @@ export function useComposerDraft(
 
   const [liveState] = useState(() => createLiveScopeState(scope, effectiveReferences));
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     liveState.setMounted(true);
     return () => {
       liveState.setMounted(false);
     };
   }, [liveState]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     liveState.sync(scope, effectiveReferences);
   }, [effectiveReferences, liveState, scope]);
 
@@ -410,15 +420,24 @@ export function useComposerDraft(
   }, [saver, storageKey]);
 
   const patch = useCallback(
-    (change: Partial<Omit<HeldDraft, 'scope'>>) =>
+    (change: Partial<Omit<HeldDraft, 'scope'>>) => {
+      if (!liveState.isActive(scope)) return;
       setDraft((held) => ({
         ...(held.scope === scope ? held : emptyDraft(scope)),
         ...change,
-      })),
-    [scope],
+      }));
+    },
+    [liveState, scope],
   );
   const onValueChange = useCallback(
     (value: string) => {
+      if (!liveState.isActive(scope)) {
+        if (storageKey) {
+          clearLateDraftUpdate(storageKey);
+          saver.saveInactive(storageKey, value);
+        }
+        return;
+      }
       if (storageKey && lateDraftUpdates.has(storageKey)) {
         const pending = lateDraftUpdates.get(storageKey);
         clearLateDraftUpdate(storageKey);
@@ -429,7 +448,7 @@ export function useComposerDraft(
       text.write(scope, storageKey, value);
       if (storageKey) saver.save(storageKey, value);
     },
-    [patch, saver, scope, storageKey, text],
+    [liveState, patch, saver, scope, storageKey, text],
   );
   const readValue = useCallback(
     () => (storageKey ? lateDraftUpdates.get(storageKey)?.text : undefined) ?? text.read(scope, storageKey),
@@ -437,14 +456,21 @@ export function useComposerDraft(
   );
   const onReferencesChange = useCallback(
     (references: readonly InlineReferenceSelection[]) => {
+      if (!liveState.isActive(scope)) {
+        if (storageKey) clearLateDraftUpdate(storageKey);
+        return;
+      }
       if (storageKey) clearLateDraftUpdate(storageKey);
       patch({ references });
     },
-    [patch, storageKey],
+    [liveState, patch, scope, storageKey],
   );
   const onAnnotationsChange = useCallback(
-    (annotations: readonly CommentAttachment[]) => patch({ annotations }),
-    [patch],
+    (annotations: readonly CommentAttachment[]) => {
+      if (!liveState.isActive(scope)) return;
+      patch({ annotations });
+    },
+    [liveState, patch, scope],
   );
 
   return useMemo(
