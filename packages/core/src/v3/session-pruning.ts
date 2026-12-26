@@ -16,7 +16,7 @@ const ACTIVE_ENTITY_STATES = new Set([
   'waiting_permission',
 ]);
 
-const POSITIVE_INT_CURSOR_RE = /^\d+$/u;
+const DECIMAL_INT_CURSOR_RE = /^\d+$/u;
 
 export function sessionMessageCursorKey(sessionId: string, messageId: string): string {
   return `${sessionId}\0${messageId}`;
@@ -26,7 +26,7 @@ export function parseTimelineCursor(
   cursor?: string,
   entityRevision?: number,
 ): number | null {
-  if (typeof cursor === 'string' && POSITIVE_INT_CURSOR_RE.test(cursor)) {
+  if (typeof cursor === 'string' && DECIMAL_INT_CURSOR_RE.test(cursor)) {
     const parsed = Number(cursor);
     if (Number.isSafeInteger(parsed) && parsed > 0) return parsed;
   }
@@ -40,11 +40,23 @@ export function parseTimelineCursor(
   return null;
 }
 
+/**
+ * Parse a REST transcript snapshot cursor. Unlike transient SSE frames (where
+ * missing or zero cursors carry no timeline position), a stored session with
+ * an empty replay history explicitly emits `'0'` as its snapshot baseline
+ * before any positive event ID (`1`, `2`, ...).
+ */
+export function parseSnapshotCursor(cursor?: string): number | null {
+  if (typeof cursor !== 'string' || !DECIMAL_INT_CURSOR_RE.test(cursor)) return null;
+  const parsed = Number(cursor);
+  return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : null;
+}
+
 export function messageSnapshotCursors(
   messages: readonly { id: string; session_id: string }[],
   cursor?: string,
 ): Record<string, number> {
-  const parsed = parseTimelineCursor(cursor);
+  const parsed = parseSnapshotCursor(cursor);
   if (parsed === null || messages.length === 0) return {};
   const result: Record<string, number> = {};
   for (const message of messages) {
