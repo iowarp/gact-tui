@@ -1,3 +1,4 @@
+import { decodeEventEnvelope, type TransportFrame } from '@clio/core/v3';
 import {
   useInfiniteQuery,
   useMutation,
@@ -472,6 +473,12 @@ export function useExternalAgentSessions(
 interface SettingsTargetOrdering {
   seq: number;
   lastEventSeq: number;
+  /**
+   * Server `updated_at` timestamp (ms) from the latest confirmed
+   * `external_agent.settings_updated` snapshot, or `null` when the latest
+   * authoritative invalidation had no confirmed timestamped snapshot.
+   */
+  lastEventSnapshotMs: number | null;
   lastMutationSeq: number;
   lastReadStartSeq: number;
 }
@@ -491,10 +498,205 @@ function getSettingsTargetOrdering(
   const key = `${scope}\0${sessionId}`;
   let state = byTarget.get(key);
   if (!state) {
-    state = { seq: 0, lastEventSeq: 0, lastMutationSeq: 0, lastReadStartSeq: 0 };
+    state = {
+      seq: 0,
+      lastEventSeq: 0,
+      lastEventSnapshotMs: null,
+      lastMutationSeq: 0,
+      lastReadStartSeq: 0,
+    };
     byTarget.set(key, state);
   }
   return state;
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function optionalNonEmptyString(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
+}
+
+function parseExternalAgentSettingOption(raw: unknown): ExternalAgentSettingOption | null {
+  if (!isPlainRecord(raw)) return null;
+  if (typeof raw.value !== 'string' || typeof raw.name !== 'string') return null;
+  if (raw.description !== undefined && raw.description !== null && typeof raw.description !== 'string') {
+    return null;
+  }
+  return {
+    value: raw.value,
+    name: raw.name,
+    ...(typeof raw.description === 'string' ? { description: raw.description } : {}),
+  };
+}
+
+function parseExternalAgentSettingGroup(raw: unknown): ExternalAgentSettingGroup | null {
+  if (!isPlainRecord(raw)) return null;
+  if (typeof raw.group !== 'string' || typeof raw.name !== 'string' || !Array.isArray(raw.options)) {
+    return null;
+  }
+  const options: ExternalAgentSettingOption[] = [];
+  for (const item of raw.options) {
+    const parsed = parseExternalAgentSettingOption(item);
+    if (!parsed) return null;
+    options.push(parsed);
+  }
+  return { group: raw.group, name: raw.name, options };
+}
+
+function parseExternalAgentSetting(raw: unknown): ExternalAgentSetting | null {
+  if (!isPlainRecord(raw)) return null;
+  const id = optionalNonEmptyString(raw.id);
+  const name = optionalNonEmptyString(raw.name);
+  if (!id || !name) return null;
+  if (raw.type !== 'select' && raw.type !== 'boolean') return null;
+  if (raw.type === 'boolean' && typeof raw.current_value !== 'boolean') return null;
+  if (raw.type === 'select' && typeof raw.current_value !== 'string') return null;
+  if (raw.description !== undefined && raw.description !== null && typeof raw.description !== 'string') {
+    return null;
+  }
+  if (raw.category !== undefined && raw.category !== null && typeof raw.category !== 'string') {
+    return null;
+  }
+
+  let options: ExternalAgentSettingOption[] | undefined;
+  if (raw.options !== undefined && raw.options !== null) {
+    if (!Array.isArray(raw.options)) return null;
+    options = [];
+    for (const item of raw.options) {
+      const parsed = parseExternalAgentSettingOption(item);
+      if (!parsed) return null;
+      options.push(parsed);
+    }
+  }
+
+  let groups: ExternalAgentSettingGroup[] | undefined;
+  if (raw.groups !== undefined && raw.groups !== null) {
+    if (!Array.isArray(raw.groups)) return null;
+    groups = [];
+    for (const item of raw.groups) {
+      const parsed = parseExternalAgentSettingGroup(item);
+      if (!parsed) return null;
+      groups.push(parsed);
+    }
+  }
+
+  return {
+    id,
+    name,
+    type: raw.type,
+    current_value: raw.current_value as string | boolean,
+    ...(typeof raw.description === 'string' ? { description: raw.description } : {}),
+    ...(typeof raw.category === 'string' ? { category: raw.category } : {}),
+    ...(options ? { options } : {}),
+    ...(groups ? { groups } : {}),
+  };
+}
+
+function parseExternalAgentSettingsSnapshot(raw: unknown): ExternalAgentSettingsState | null {
+  if (!isPlainRecord(raw)) return null;
+  const agentId = optionalNonEmptyString(raw.agent_id);
+  const protocol = optionalNonEmptyString(raw.protocol);
+  if (!agentId || !protocol) return null;
+  if (!Array.isArray(raw.settings)) return null;
+
+  const hasBooleanActive = typeof raw.active === 'boolean';
+  const hasBooleanEditable = typeof raw.editable === 'boolean';
+  if (!hasBooleanActive && !hasBooleanEditable) return null;
+  if (raw.active !== undefined && !hasBooleanActive) return null;
+  if (raw.editable !== undefined && !hasBooleanEditable) return null;
+  const active = hasBooleanActive ? (raw.active as boolean) : (raw.editable as boolean);
+  const editable = hasBooleanEditable ? (raw.editable as boolean) : active;
+
+  if (raw.session_id !== undefined && raw.session_id !== null && typeof raw.session_id !== 'string') {
+    return null;
+  }
+  if (raw.updated_at !== undefined && raw.updated_at !== null && typeof raw.updated_at !== 'string') {
+    return null;
+  }
+  if (raw.agent_card !== undefined && raw.agent_card !== null && !isPlainRecord(raw.agent_card)) {
+    return null;
+  }
+  if (
+    raw.extension_uri !== undefined &&
+    raw.extension_uri !== null &&
+    typeof raw.extension_uri !== 'string'
+  ) {
+    return null;
+  }
+  if (
+    raw.settings_extension !== undefined &&
+    raw.settings_extension !== null &&
+    typeof raw.settings_extension !== 'string'
+  ) {
+    return null;
+  }
+
+  const settings: ExternalAgentSetting[] = [];
+  for (const item of raw.settings) {
+    const parsed = parseExternalAgentSetting(item);
+    if (!parsed) return null;
+    settings.push(parsed);
+  }
+
+  return {
+    agent_id: agentId,
+    protocol,
+    active,
+    editable,
+    settings,
+    ...(raw.session_id !== undefined ? { session_id: raw.session_id as string | null } : {}),
+    ...(raw.agent_card !== undefined
+      ? { agent_card: raw.agent_card as ExternalAgentSettingsState['agent_card'] }
+      : {}),
+    ...(raw.extension_uri !== undefined
+      ? { extension_uri: raw.extension_uri as string | null }
+      : {}),
+    ...(raw.settings_extension !== undefined
+      ? { settings_extension: raw.settings_extension as string | null }
+      : {}),
+    ...(typeof raw.updated_at === 'string' && raw.updated_at.trim()
+      ? { updated_at: raw.updated_at }
+      : {}),
+  };
+}
+
+function unwrapSettingsUpdatedFrame(
+  frame: TransportFrame,
+  expectedSessionId: string,
+): { targeted: false } | { targeted: true; snapshot: ExternalAgentSettingsState | null; isReplay: boolean } {
+  let rawPayload: unknown;
+  let envelopeSessionId: string | undefined;
+  const rawRecord = isPlainRecord(frame.data) ? frame.data : undefined;
+  const isReplay = rawRecord?.replay === true;
+
+  try {
+    const envelope = decodeEventEnvelope(frame.data);
+    rawPayload = envelope.payload;
+    envelopeSessionId = optionalNonEmptyString(envelope.scope.session_id);
+  } catch {
+    rawPayload = rawRecord && 'payload' in rawRecord ? rawRecord.payload : frame.data;
+    const rawScope = isPlainRecord(rawRecord?.scope) ? rawRecord.scope : undefined;
+    envelopeSessionId =
+      optionalNonEmptyString(rawScope?.session_id) ?? optionalNonEmptyString(rawRecord?.session_id);
+  }
+
+  if (envelopeSessionId && expectedSessionId && envelopeSessionId !== expectedSessionId) {
+    return { targeted: false };
+  }
+
+  const payloadRecord = isPlainRecord(rawPayload) ? rawPayload : undefined;
+  const payloadSessionId = optionalNonEmptyString(payloadRecord?.session_id);
+  if (payloadSessionId && expectedSessionId && payloadSessionId !== expectedSessionId) {
+    return { targeted: false };
+  }
+
+  return {
+    targeted: true,
+    snapshot: parseExternalAgentSettingsSnapshot(rawPayload),
+    isReplay,
+  };
 }
 
 function parseIsoTimestampMs(value: string | undefined): number | null {
@@ -542,17 +744,45 @@ function refreshAuthoritativeSessionSettings(
 }
 
 /**
- * Record an authoritative `external_agent.settings_updated` stream event so
- * older in-flight setting mutations cannot overwrite the refreshed snapshot.
+ * Apply and reconcile an `external_agent.settings_updated` stream event so
+ * confirmed snapshots take effect immediately (even if a follow-up GET fails)
+ * while stale frames and older in-flight mutations cannot roll back newer state.
  */
 export function handleExternalAgentSettingsUpdatedEvent(
   queryClient: QueryClient,
   scope: string,
   sessionId: string,
+  frame?: TransportFrame,
 ): void {
+  const settingsKey = externalAgentQueryKeys.settings(scope, sessionId);
+
+  if (frame) {
+    const unwrapped = unwrapSettingsUpdatedFrame(frame, sessionId);
+    if (!unwrapped.targeted) return;
+
+    if (sessionId && unwrapped.snapshot) {
+      const current = queryClient.getQueryData<ExternalAgentSettingsState>(settingsKey);
+      if (isOlderSettingsSnapshot(unwrapped.snapshot, current)) {
+        return;
+      }
+
+      const snapshotMs = parseIsoTimestampMs(unwrapped.snapshot.updated_at);
+      if (!(unwrapped.isReplay && current && snapshotMs === null)) {
+        const ordering = getSettingsTargetOrdering(queryClient, scope, sessionId);
+        ordering.lastEventSeq = ++ordering.seq;
+        ordering.lastEventSnapshotMs = snapshotMs;
+        void queryClient.cancelQueries({ queryKey: settingsKey, exact: true });
+        queryClient.setQueryData(settingsKey, unwrapped.snapshot);
+        refreshAuthoritativeSessionSettings(queryClient, scope, sessionId);
+        return;
+      }
+    }
+  }
+
   if (sessionId) {
     const ordering = getSettingsTargetOrdering(queryClient, scope, sessionId);
     ordering.lastEventSeq = ++ordering.seq;
+    ordering.lastEventSnapshotMs = null;
   }
   refreshAuthoritativeSessionSettings(queryClient, scope, sessionId);
 }
@@ -565,17 +795,26 @@ export function useSessionExternalAgentSettings(sessionId: string | undefined, e
     queryKey: externalAgentQueryKeys.settings(scope, sessionId ?? ''),
     enabled: enabled && Boolean(settings.endpoint && sessionId),
     staleTime: 5_000,
-    queryFn: ({ signal }) => {
+    queryFn: async ({ signal }) => {
       if (sessionId) {
         const ordering = getSettingsTargetOrdering(queryClient, scope, sessionId);
         ordering.lastReadStartSeq = ++ordering.seq;
       }
-      return externalAgentRequest<ExternalAgentSettingsState>(
+      const fetched = await externalAgentRequest<ExternalAgentSettingsState>(
         settings.endpoint,
         settings.token,
         `/v1/sessions/${encodeURIComponent(sessionId ?? '')}/external-agent/settings`,
         { signal },
       );
+      if (sessionId) {
+        const current = queryClient.getQueryData<ExternalAgentSettingsState>(
+          externalAgentQueryKeys.settings(scope, sessionId),
+        );
+        if (current && isOlderSettingsSnapshot(fetched, current)) {
+          return current;
+        }
+      }
+      return fetched;
     },
   });
 }
@@ -639,8 +878,15 @@ export function useSetExternalAgentSetting(sessionId: string | undefined) {
         const ordering = getSettingsTargetOrdering(queryClient, targetScope, targetSessionId);
         const isSuperseded = (): boolean => {
           const queryState = queryClient.getQueryState<ExternalAgentSettingsState>(queryKey);
+          const nextMs = parseIsoTimestampMs(next.updated_at);
           const supersededByEvent =
-            context?.mutationSeq !== undefined && ordering.lastEventSeq > context.mutationSeq;
+            context?.mutationSeq !== undefined &&
+            ordering.lastEventSeq > context.mutationSeq &&
+            !(
+              nextMs !== null &&
+              ordering.lastEventSnapshotMs !== null &&
+              nextMs > ordering.lastEventSnapshotMs
+            );
           const supersededByMutation =
             context?.mutationSeq !== undefined && ordering.lastMutationSeq > context.mutationSeq;
           return (
@@ -686,6 +932,7 @@ export function useSetExternalAgentSetting(sessionId: string | undefined) {
       if (!targetSessionId) return;
       const ordering = getSettingsTargetOrdering(queryClient, targetScope, targetSessionId);
       ordering.lastEventSeq = ++ordering.seq;
+      ordering.lastEventSnapshotMs = null;
       refreshAuthoritativeSessionSettings(queryClient, targetScope, targetSessionId);
     },
   });

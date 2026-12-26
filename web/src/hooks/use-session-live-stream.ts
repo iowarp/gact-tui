@@ -273,6 +273,10 @@ export function useSessionLiveStream({
         queryClient.invalidateQueries({
           queryKey: queryKeys.queuedMessages(settings.endpoint, sessionId),
         }),
+        queryClient.invalidateQueries({
+          queryKey: externalAgentQueryKeys.settings(scope, sessionId),
+          exact: true,
+        }),
         // Retry any mesh artifact read that failed while the service was unreachable.
         queryClient.invalidateQueries({
           queryKey: ['artifact-mesh', settings.endpoint],
@@ -324,7 +328,7 @@ export function useSessionLiveStream({
               notifyA2uiViewersReconnected();
             }
             if (frame.eventName === 'external_agent.settings_updated') {
-              handleExternalAgentSettingsUpdatedEvent(queryClient, scope, sessionId);
+              handleExternalAgentSettingsUpdatedEvent(queryClient, scope, sessionId, frame);
             }
             if (
               frame.eventName === 'external_agent.tool_call' ||
@@ -458,6 +462,10 @@ export function useSessionLiveStream({
             queryKey: queryKeys.queuedMessages(settings.endpoint, sessionId),
           }),
           queryClient.invalidateQueries({
+            queryKey: externalAgentQueryKeys.settings(scope, sessionId),
+            exact: true,
+          }),
+          queryClient.invalidateQueries({
             queryKey: queryKeys.key('task-flow', settings.endpoint, sessionId),
             predicate: (query) => refreshedByStream(query, queryClient),
           }),
@@ -490,6 +498,7 @@ export function useSessionLiveStream({
     queryClient,
     reconcileSnapshots,
     repository,
+    scope,
     sessionId,
     setStreamError,
     setStreamState,
