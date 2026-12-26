@@ -114,6 +114,7 @@ function DraftComposer({ draft, ...props }: DraftComposerProps) {
  * text would otherwise be lost, and with no default model the next send is refused.
  */
 interface MovedDraft {
+  scope: string;
   provider?: string;
   model?: string;
   agentRef?: string;
@@ -122,16 +123,25 @@ interface MovedDraft {
 
 function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const navigate = useNavigate();
   const location = useLocation();
   const routeState = location.state as {
     sourceConnection?: { scope: string; providerId: string; choice?: ObsidianChoice };
-    movedDraft?: MovedDraft;
+    movedDraft?: Partial<MovedDraft>;
   } | null;
   const intent = routeState?.sourceConnection;
-  const moved = routeState?.movedDraft;
-  const carriedModel = moved?.provider && moved.model ? moved : undefined;
-  const connectSource = intent?.scope === connectionScope(settings) ? intent : undefined;
+  const rawMoved = routeState?.movedDraft;
+  const moved =
+    rawMoved &&
+    typeof rawMoved === 'object' &&
+    typeof rawMoved.scope === 'string' &&
+    rawMoved.scope === scope
+      ? rawMoved
+      : undefined;
+  const carriedModel =
+    moved?.provider && moved.model ? { provider: moved.provider, model: moved.model } : undefined;
+  const connectSource = intent?.scope === scope ? intent : undefined;
   const connection = useConnectionIndicatorState();
   const repository = useRepository();
   // The first message typed while the desktop's local service was starting.
@@ -175,7 +185,7 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
   const provider = resolvedDefault?.provider;
   const model = resolvedDefault?.model;
   const [agentChoice, setAgentChoice] = useState<string | undefined>(moved?.agentRef);
-  const pickedModel = useRef<{ provider: string; model: string }>(undefined);
+  const pickedModel = useRef<{ provider: string; model: string } | undefined>(carriedModel);
   useEffect(() => {
     if (startup.text) takeStartupMessage();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- consume the arrival message once
@@ -439,6 +449,7 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
                   onSelect={(id) => {
                     const pick = pickedModel.current ?? {};
                     const movedDraft: MovedDraft = {
+                      scope,
                       ...pick,
                       agentRef: agentChoice,
                       text: draft.readValue(),
