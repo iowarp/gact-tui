@@ -77,5 +77,9 @@ export function withoutSessionData(entities: EntityState, sessionId: string): En
     entities.deleted_message_cursors,
     sessionId,
   );
+  if (entities.reconciled_session_cursors && sessionId in entities.reconciled_session_cursors) {
+    const { [sessionId]: _removedFloor, ...keptFloors } = entities.reconciled_session_cursors;
+    next.reconciled_session_cursors = keptFloors;
+  }
   return next;
 }

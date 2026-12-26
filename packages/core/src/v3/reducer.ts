@@ -78,6 +78,7 @@ export function createEntityState(): EntityState {
     revisions: {},
     message_snapshot_cursors: {},
     deleted_message_cursors: {},
+    reconciled_session_cursors: {},
     processed_cursors: [],
     gaps: [],
   };
@@ -401,6 +402,31 @@ function advanceTimelineCursor(current: string | undefined, incoming: string): s
   return incoming;
 }
 
+function frameSessionId(envelope: EventEnvelope): string | undefined {
+  if (typeof envelope.scope.session_id === 'string' && envelope.scope.session_id.length > 0) {
+    return envelope.scope.session_id;
+  }
+  const payload = envelope.payload;
+  if (payload && typeof payload === 'object') {
+    if (
+      'session_id' in payload &&
+      typeof payload.session_id === 'string' &&
+      payload.session_id.length > 0
+    ) {
+      return payload.session_id;
+    }
+    if (
+      envelope.type.startsWith('session.') &&
+      'id' in payload &&
+      typeof payload.id === 'string' &&
+      payload.id.length > 0
+    ) {
+      return payload.id;
+    }
+  }
+  return undefined;
+}
+
 export function reduceTransportFrame(state: EntityState, frame: TransportFrame): EntityState {
   const timelineCursor = frame.cursor !== '' && frame.cursor !== '0';
   if (timelineCursor && state.processed_cursors.includes(frame.cursor)) return state;
@@ -414,6 +440,29 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
     cursor: timelineCursor ? advanceTimelineCursor(state.cursor, frame.cursor) : state.cursor,
     processed_cursors: cursors,
   };
+  if (envelope.type === 'stream.gap') {
+    // Control frame: never gated by entity revision (wire entity_revision is 0)
+    // and never banks a revision, so repeated gaps or gaps after earlier session
+    // updates always transition to 'gapped' and increment the gap counter.
+    return { ...base, stream: 'gapped', streamGaps: (base.streamGaps ?? 0) + 1 };
+  }
+  if (envelope.type === 'stream.live') {
+    // Preserve 'gapped' until the authoritative reconcile settles.
+    return { ...base, stream: base.stream === 'gapped' ? 'gapped' : 'live' };
+  }
+  const sessionIdForFloor = frameSessionId(envelope);
+  const reconciledFloor =
+    sessionIdForFloor !== undefined
+      ? base.reconciled_session_cursors?.[sessionIdForFloor]
+      : undefined;
+  const frameTimelinePos = parseTimelineCursor(frame.cursor);
+  if (
+    reconciledFloor !== undefined &&
+    frameTimelinePos !== null &&
+    frameTimelinePos <= reconciledFloor
+  ) {
+    return base;
+  }
   if (!shouldApplyRevision(base, envelope.entity_id, envelope.entity_revision)) {
     return base;
   }
@@ -1046,12 +1095,6 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
         revisions,
         compactions: reduceCompactionFailed(base, envelope.payload, envelope.occurred_at),
       };
-    case 'stream.gap':
-      // Counted, not just flagged: a gap that arrives while an earlier one is
-      // still being reconciled must start another reconcile.
-      return { ...base, revisions, stream: 'gapped', streamGaps: (base.streamGaps ?? 0) + 1 };
-    case 'stream.live':
-      return { ...base, revisions, stream: 'live' };
     default:
       // The store projects nothing for this type, so the frame applied nothing
       // and must not bank a revision — same invariant `recordMissingEntity`

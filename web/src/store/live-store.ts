@@ -428,6 +428,8 @@ export const useLiveStore = create<LiveStore>((set) => ({
         ...snapshot,
         message_snapshot_cursors: snapshot.message_snapshot_cursors ?? {},
         deleted_message_cursors: {},
+        reconciled_session_cursors:
+          snapshot.reconciled_session_cursors ?? state.entities.reconciled_session_cursors ?? {},
         // Drop transient connecting/retrying infrastructure spinners on reconnect so
         // an already-finished server whose ready event was missed during the gap never
         // stays stuck spinning; keep ready/failed state intact.
@@ -439,7 +441,7 @@ export const useLiveStore = create<LiveStore>((set) => ({
         a2ui_action_lifecycles: markNonTerminalA2uiLifecyclesUnknown(
           state.entities.a2ui_action_lifecycles,
         ),
-        cursor: undefined,
+        cursor: snapshot.cursor,
         processed_cursors: [],
       },
       error: undefined,

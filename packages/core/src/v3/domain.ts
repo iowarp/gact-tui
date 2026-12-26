@@ -821,6 +821,8 @@ export interface EntityState {
   message_snapshot_cursors?: Record<string, number>;
   /** Highest stream deletion cursor confirming `${sessionId}\0${messageId}` was deleted. */
   deleted_message_cursors?: Record<string, number>;
+  /** Highest authoritative reconcile cursor per session; older queued frames are ignored. */
+  reconciled_session_cursors?: Record<string, number>;
   processed_cursors: string[];
   /** Frames the reducer could not apply, each carrying its typed reason. */
   gaps: TransportGap[];

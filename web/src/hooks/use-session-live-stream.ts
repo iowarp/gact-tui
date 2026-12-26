@@ -2,6 +2,8 @@ import { createElement, useEffect, useRef, useState } from 'react';
 import {
   flowRunActive,
   messageSnapshotCursors,
+  parseSnapshotCursor,
+  parseTimelineCursor,
   type AgentTaskRecord,
   type FlowRun,
   type TransportFrame,
@@ -75,8 +77,6 @@ export function useSessionLiveStream({
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);
-  const streamState = useLiveStore((state) => state.entities.stream);
-  const gapCount = useLiveStore((state) => state.entities.streamGaps ?? 0);
   const streamError = useLiveStore((state) => state.error);
   const applyFrames = useLiveStore((state) => state.applyFrames);
   const reconcileSnapshots = useLiveStore((state) => state.reconcileSnapshots);
@@ -205,6 +205,17 @@ export function useSessionLiveStream({
     const streamKey = `${settings.endpoint}:${workspaceId}:${sessionId}`;
     let reconcileBeforeConnect = openedStreamKeyRef.current === streamKey;
     openedStreamKeyRef.current = streamKey;
+    let gapReconcileController: AbortController | null = null;
+    let gapGeneration = 0;
+    let postGapFrames: TransportFrame[] = [];
+    const abortGapReconcile = () => {
+      gapGeneration += 1;
+      if (gapReconcileController) {
+        gapReconcileController.abort();
+        gapReconcileController = null;
+      }
+      postGapFrames = [];
+    };
     let failingSince: number | undefined;
     // Whether /v1/health could not be reached. A health check that is merely slow
     // (a warming agent can take many seconds) is not an outage.
@@ -229,6 +240,7 @@ export function useSessionLiveStream({
     // /v1/health probe after any other drop, reads offline until it answers.
     let isOffline = false;
     const reportDrop = async (error?: unknown) => {
+      abortGapReconcile();
       reconcileBeforeConnect = true;
       failingSince ??= performance.now();
       if (isOffline) return;
@@ -268,6 +280,14 @@ export function useSessionLiveStream({
         repository.surfaces(sessionId, controller.signal),
       ]);
       if (controller.signal.aborted) return;
+      const snapshotFloor = parseSnapshotCursor(transcript.cursor);
+      const reconciledCursor =
+        transcript.cursor && transcript.cursor !== '0' ? transcript.cursor : undefined;
+      const nextFloors = nextReconciledSessionCursors(
+        useLiveStore.getState().entities.reconciled_session_cursors,
+        sessionId,
+        snapshotFloor,
+      );
       queryClient.setQueryData(queryKeys.workspaces(settings.endpoint), workspaces);
       queryClient.setQueryData(queryKeys.sessionFamily(settings.endpoint, sessionId), sessions);
       queryClient.setQueryData(queryKeys.transcriptPage(settings.endpoint, sessionId), transcript);
@@ -281,13 +301,18 @@ export function useSessionLiveStream({
         artifacts: recordById(transcript.artifacts),
         surfaces: { ...recordById(transcript.surfaces), ...recordById(surfaces) },
         message_snapshot_cursors: messageSnapshotCursors(transcript.messages, transcript.cursor),
+        reconciled_session_cursors: nextFloors,
+        cursor: reconciledCursor,
         revisions: {},
       });
-      resumeCursor = transcript.cursor ?? resumeCursor;
+      if (transcript.cursor !== undefined) {
+        resumeCursor = reconciledCursor;
+      }
       // Open plugin tabs may have missed updates while the stream was down.
       rereadPluginTabs(sessionId);
       // So may A2UI viewers a capture request event named, or live WebGL viewports.
       notifyA2uiViewersReconnected();
+      const streamPredicate = (query: Query) => refreshedByStream(query, queryClient);
       void queryClient.invalidateQueries({
         queryKey: queryKeys.key('mcp-server-resource', settings.endpoint, sessionId),
       });
@@ -303,13 +328,17 @@ export function useSessionLiveStream({
         }),
         queryClient.invalidateQueries({
           queryKey: queryKeys.sessionObservability(settings.endpoint, sessionId),
-          predicate: (query) => query.queryKey[3] !== 'processes',
+          predicate: (query) => query.queryKey[3] !== 'processes' && streamPredicate(query),
         }),
         resetSessionActivityQueries(queryClient, settings.endpoint, sessionId, {
           includeFamilyProvenance: true,
+          predicate: streamPredicate,
         }),
         queryClient.invalidateQueries({
           queryKey: queryKeys.sessionContext(settings.endpoint, sessionId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: externalAgentQueryKeys.diff(scope, sessionId),
         }),
         queryClient.invalidateQueries({
           queryKey: queryKeys.key('task-flow', settings.endpoint, sessionId),
@@ -341,6 +370,180 @@ export function useSessionLiveStream({
         invalidatePendingInteractionsUnconditionally(),
       ]);
     };
+    const reconcileGap = async (
+      gapController: AbortController,
+      gen: number,
+      connectedAt: number,
+      streamLive: boolean,
+    ) => {
+      try {
+        const [workspaces, sessions, transcript, surfaces] = await Promise.all([
+          repository.workspaces(gapController.signal),
+          repository.sessionFamily(sessionId, gapController.signal),
+          repository.transcript(sessionId, gapController.signal, { limit: TRANSCRIPT_PAGE_SIZE }),
+          repository.surfaces(sessionId, gapController.signal),
+        ]);
+        if (gapController.signal.aborted || controller.signal.aborted || gen !== gapGeneration) {
+          return;
+        }
+        batcher.flush();
+        const buffered = postGapFrames;
+        postGapFrames = [];
+        gapReconcileController = null;
+        const snapshotFloor = parseSnapshotCursor(transcript.cursor);
+        const reconciledCursor =
+          transcript.cursor && transcript.cursor !== '0' ? transcript.cursor : undefined;
+        const nextFloors = nextReconciledSessionCursors(
+          useLiveStore.getState().entities.reconciled_session_cursors,
+          sessionId,
+          snapshotFloor,
+        );
+        queryClient.setQueryData(queryKeys.workspaces(settings.endpoint), workspaces);
+        queryClient.setQueryData(queryKeys.sessionFamily(settings.endpoint, sessionId), sessions);
+        queryClient.setQueryData(
+          queryKeys.transcriptPage(settings.endpoint, sessionId),
+          transcript,
+        );
+        reconcileSnapshots({
+          workspaces: recordById(workspaces),
+          sessions: recordById(sessions),
+          messages: recordById(transcript.messages),
+          tools: recordById(transcript.tools),
+          tasks: recordById(transcript.tasks),
+          subagents: recordById(transcript.subagents),
+          artifacts: recordById(transcript.artifacts),
+          surfaces: { ...recordById(transcript.surfaces), ...recordById(surfaces) },
+          message_snapshot_cursors: messageSnapshotCursors(transcript.messages, transcript.cursor),
+          reconciled_session_cursors: nextFloors,
+          cursor: reconciledCursor,
+          revisions: {},
+        });
+        const framesToReplay = buffered.filter((candidate) =>
+          isReplayablePostGapFrame(candidate, snapshotFloor, transcript.cursor),
+        );
+        if (framesToReplay.length > 0) {
+          applyFrames(framesToReplay);
+          for (const replayed of framesToReplay) {
+            science.push(replayed);
+            liveSources.push(replayed);
+            dispatchSessionUiFrames(replayed, sessionId, { live: streamLive, connectedAt });
+            rereadServerResourcesForFrame(queryClient, settings.endpoint, replayed, sessionId);
+            if (replayed.eventName === 'external_agent.settings_updated') {
+              handleExternalAgentSettingsUpdatedEvent(queryClient, scope, sessionId, replayed);
+            }
+            if (pluginsUpdatedByFrame(replayed)) {
+              void queryClient.invalidateQueries({
+                queryKey: ['plugin-tabs'],
+                predicate: (query) => query.queryKey[2] === sessionId,
+              });
+              invalidatePluginPages(queryClient);
+              invalidateA2uiSessionCatalogs(queryClient, sessionId);
+            }
+          }
+        }
+        const postReplayCursor = useLiveStore.getState().entities.cursor;
+        if (postReplayCursor !== undefined) {
+          resumeCursor = postReplayCursor;
+        } else if (transcript.cursor !== undefined) {
+          resumeCursor = reconciledCursor;
+        }
+        const streamPredicate = (query: Query) => refreshedByStream(query, queryClient);
+        invalidations.dropKey(
+          queryKeys.sessionObservabilityDetail(settings.endpoint, sessionId, 'processes'),
+        );
+        invalidations.dropKey(queryKeys.sessionObservability(settings.endpoint, sessionId));
+        invalidations.dropKey(queryKeys.key('execution-provenance', settings.endpoint));
+        rereadPluginTabs(sessionId);
+        notifyA2uiViewersReconnected();
+        resetConditionalInteractions(queryClient, settings.endpoint);
+        const replayedHistoryMutation = framesToReplay.some(
+          (candidate) =>
+            candidate.eventName === 'session.undo' || candidate.eventName === 'session.rewind',
+        );
+        void Promise.allSettled([
+          resetSessionActivityQueries(queryClient, settings.endpoint, sessionId, {
+            includeFamilyProvenance: true,
+            predicate: streamPredicate,
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.sessionObservability(settings.endpoint, sessionId),
+            predicate: (query) => query.queryKey[3] !== 'processes' && streamPredicate(query),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.sessionContext(settings.endpoint, sessionId),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: externalAgentQueryKeys.diff(scope, sessionId),
+          }),
+          ...(replayedHistoryMutation
+            ? [
+                queryClient.invalidateQueries({
+                  queryKey: queryKeys.transcript(settings.endpoint, sessionId),
+                }),
+              ]
+            : []),
+          queryClient.invalidateQueries({ queryKey: queryKeys.sessionsWaiting(settings.endpoint) }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.pendingInteractions(settings.endpoint),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.pendingApprovals(settings.endpoint),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.key('pending-questions', settings.endpoint),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.sessionArtifacts(settings.endpoint, sessionId),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.queuedMessages(settings.endpoint, sessionId),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: externalAgentQueryKeys.settings(scope, sessionId),
+            exact: true,
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.key('task-flow', settings.endpoint, sessionId),
+            predicate: (query) => refreshedByStream(query, queryClient),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.key('flow-questions', settings.endpoint, sessionId),
+            predicate: (query) => refreshedByStream(query, queryClient),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.key('flow-task-record', settings.endpoint, sessionId),
+            predicate: (query) => refreshedByStream(query, queryClient),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: ['artifact-mesh', settings.endpoint],
+            predicate: (query) => query.state.status === 'error',
+          }),
+        ]);
+        setStreamState('live');
+      } catch (error) {
+        if (gapController.signal.aborted || controller.signal.aborted || gen !== gapGeneration) {
+          return;
+        }
+        gapReconcileController = null;
+        postGapFrames = [];
+        setStreamError(
+          error instanceof Error
+            ? t`Gap recovery failed: ${ph({ reason: error.message })}`
+            : t`Gap recovery failed: authoritative snapshot unavailable`,
+        );
+      }
+    };
+    const startGapReconcile = (connectedAt: number, streamLive: boolean) => {
+      abortGapReconcile();
+      const gen = gapGeneration;
+      const gapController = new AbortController();
+      const stopGap = () => gapController.abort();
+      controller.signal.addEventListener('abort', stopGap, { once: true });
+      gapReconcileController = gapController;
+      void reconcileGap(gapController, gen, connectedAt, streamLive).finally(() => {
+        controller.signal.removeEventListener('abort', stopGap);
+      });
+    };
     const consume = async () => {
       setStreamState('connecting');
       while (!controller.signal.aborted) {
@@ -360,6 +563,25 @@ export function useSessionLiveStream({
             cursor,
             controller.signal,
           )) {
+            reconnectDelay = STREAM_RECONNECT_BASE_MS;
+            failingSince = undefined;
+            isOffline = false;
+            if (frame.eventName === 'stream.gap') {
+              if (pendingHistoryResetTimer !== undefined) {
+                window.clearTimeout(pendingHistoryResetTimer);
+                pendingHistoryResetTimer = undefined;
+              }
+              batcher.flush();
+              batcher.push(frame);
+              batcher.flush();
+              rereadPluginTabs(sessionId);
+              notifyA2uiViewersReconnected();
+              startGapReconcile(connectedAt, streamLive);
+              const notice = streamNoticeForFrame(frame);
+              if (notice)
+                toast.error(notice.title, { id: notice.id, description: notice.description });
+              continue;
+            }
             if (frame.eventName === 'stream.live') {
               streamLive = true;
               if (reconciledBeforeOpen) {
@@ -368,19 +590,36 @@ export function useSessionLiveStream({
                 void invalidatePendingInteractionsUnconditionally();
               }
             }
-            reconnectDelay = STREAM_RECONNECT_BASE_MS;
-            failingSince = undefined;
-            isOffline = false;
+            if (gapReconcileController !== null) {
+              // Keep 'gapped' and buffer following frames until the in-flight gap
+              // reconcile resolves; newer frames replay onto the snapshot while
+              // queued pre-gap frames are filtered against its cursor floor.
+              if (postGapFrames.length < MAX_POST_GAP_BUFFER) {
+                postGapFrames.push(frame);
+              }
+              const notice = streamNoticeForFrame(frame);
+              if (notice)
+                toast.error(notice.title, { id: notice.id, description: notice.description });
+              continue;
+            }
             setStreamState('live');
+            const frameSid = frameScopeSessionId(frame);
+            const reconciledFloor =
+              frameSid !== undefined
+                ? useLiveStore.getState().entities.reconciled_session_cursors?.[frameSid]
+                : undefined;
+            const framePos = parseTimelineCursor(frame.cursor);
+            const supersededByReconcile =
+              frame.eventName !== 'stream.live' &&
+              reconciledFloor !== undefined &&
+              framePos !== null &&
+              framePos <= reconciledFloor;
             batcher.push(frame);
+            if (supersededByReconcile) continue;
             science.push(frame);
             liveSources.push(frame);
             dispatchSessionUiFrames(frame, sessionId, { live: streamLive, connectedAt });
             rereadServerResourcesForFrame(queryClient, settings.endpoint, frame, sessionId);
-            if (frame.eventName === 'stream.gap') {
-              rereadPluginTabs(sessionId);
-              notifyA2uiViewersReconnected();
-            }
             if (frame.eventName === 'external_agent.settings_updated') {
               handleExternalAgentSettingsUpdatedEvent(queryClient, scope, sessionId, frame);
             }
@@ -458,6 +697,7 @@ export function useSessionLiveStream({
     };
     void consume();
     return () => {
+      abortGapReconcile();
       if (pendingHistoryResetTimer !== undefined) {
         window.clearTimeout(pendingHistoryResetTimer);
         pendingHistoryResetTimer = undefined;
@@ -479,105 +719,9 @@ export function useSessionLiveStream({
     repository,
     scope,
     sessionId,
-    setStreamState,
-    settings.endpoint,
-    workspaceId,
-  ]);
-
-  useEffect(() => {
-    if (streamState !== 'gapped' || !workspaceId || !sessionId) return;
-    const controller = new AbortController();
-    const reconcile = async () => {
-      try {
-        const [workspaces, sessions, transcript, surfaces] = await Promise.all([
-          repository.workspaces(controller.signal),
-          repository.sessionFamily(sessionId, controller.signal),
-          repository.transcript(sessionId, controller.signal, { limit: TRANSCRIPT_PAGE_SIZE }),
-          repository.surfaces(sessionId, controller.signal),
-        ]);
-        if (controller.signal.aborted) return;
-        queryClient.setQueryData(queryKeys.workspaces(settings.endpoint), workspaces);
-        queryClient.setQueryData(queryKeys.sessionFamily(settings.endpoint, sessionId), sessions);
-        queryClient.setQueryData(
-          queryKeys.transcriptPage(settings.endpoint, sessionId),
-          transcript,
-        );
-        reconcileSnapshots({
-          workspaces: recordById(workspaces),
-          sessions: recordById(sessions),
-          messages: recordById(transcript.messages),
-          tools: recordById(transcript.tools),
-          tasks: recordById(transcript.tasks),
-          subagents: recordById(transcript.subagents),
-          artifacts: recordById(transcript.artifacts),
-          surfaces: { ...recordById(transcript.surfaces), ...recordById(surfaces) },
-          message_snapshot_cursors: messageSnapshotCursors(transcript.messages, transcript.cursor),
-          revisions: {},
-        });
-        rereadPluginTabs(sessionId);
-        notifyA2uiViewersReconnected();
-        resetConditionalInteractions(queryClient, settings.endpoint);
-        void Promise.allSettled([
-          queryClient.invalidateQueries({ queryKey: queryKeys.sessionsWaiting(settings.endpoint) }),
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.pendingInteractions(settings.endpoint),
-          }),
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.pendingApprovals(settings.endpoint),
-          }),
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.key('pending-questions', settings.endpoint),
-          }),
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.sessionArtifacts(settings.endpoint, sessionId),
-          }),
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.queuedMessages(settings.endpoint, sessionId),
-          }),
-          queryClient.invalidateQueries({
-            queryKey: externalAgentQueryKeys.settings(scope, sessionId),
-            exact: true,
-          }),
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.key('task-flow', settings.endpoint, sessionId),
-            predicate: (query) => refreshedByStream(query, queryClient),
-          }),
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.key('flow-questions', settings.endpoint, sessionId),
-            predicate: (query) => refreshedByStream(query, queryClient),
-          }),
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.key('flow-task-record', settings.endpoint, sessionId),
-            predicate: (query) => refreshedByStream(query, queryClient),
-          }),
-          queryClient.invalidateQueries({
-            queryKey: ['artifact-mesh', settings.endpoint],
-            predicate: (query) => query.state.status === 'error',
-          }),
-        ]);
-        setStreamState('live');
-      } catch (error) {
-        if (controller.signal.aborted) return;
-        setStreamError(
-          error instanceof Error
-            ? t`Gap recovery failed: ${ph({ reason: error.message })}`
-            : t`Gap recovery failed: authoritative snapshot unavailable`,
-        );
-      }
-    };
-    void reconcile();
-    return () => controller.abort();
-  }, [
-    queryClient,
-    reconcileSnapshots,
-    repository,
-    scope,
-    sessionId,
     setStreamError,
     setStreamState,
     settings.endpoint,
-    streamState,
-    gapCount, // a later gap restarts the reconcile with a fresh snapshot
     workspaceId,
   ]);
 
@@ -1038,6 +1182,63 @@ class QueryInvalidationBatcher {
       ),
     );
   }
+}
+
+const MAX_POST_GAP_BUFFER = 2_048;
+
+function nextReconciledSessionCursors(
+  current: Record<string, number> | undefined,
+  sessionId: string,
+  snapshotFloor: number | null,
+): Record<string, number> {
+  const next: Record<string, number> = { ...current };
+  if (snapshotFloor !== null) {
+    next[sessionId] = snapshotFloor;
+  } else {
+    delete next[sessionId];
+  }
+  return next;
+}
+
+function frameScopeSessionId(frame: TransportFrame): string | undefined {
+  const data = frame.data as
+    | { scope?: { session_id?: unknown }; payload?: { session_id?: unknown; id?: unknown } }
+    | null
+    | undefined;
+  if (typeof data?.scope?.session_id === 'string' && data.scope.session_id.length > 0) {
+    return data.scope.session_id;
+  }
+  if (typeof data?.payload?.session_id === 'string' && data.payload.session_id.length > 0) {
+    return data.payload.session_id;
+  }
+  if (
+    frame.eventName.startsWith('session.') &&
+    typeof data?.payload?.id === 'string' &&
+    data.payload.id.length > 0
+  ) {
+    return data.payload.id;
+  }
+  return undefined;
+}
+
+function isReplayablePostGapFrame(
+  frame: TransportFrame,
+  snapshotFloor: number | null,
+  snapshotCursor: string | undefined,
+): boolean {
+  if (frame.eventName === 'stream.gap' || frame.eventName === 'stream.live') return false;
+  const framePos = parseTimelineCursor(frame.cursor);
+  if (framePos !== null) {
+    return snapshotFloor === null || framePos > snapshotFloor;
+  }
+  if (frame.cursor !== '' && frame.cursor !== '0') {
+    return frame.cursor !== snapshotCursor;
+  }
+  // Cursor-less transient frames: only idempotent snapshots/lifecycles are safe to
+  // replay after reconcile; never replay cursor-less append deltas.
+  return (
+    frame.eventName === 'a2ui.surface.upserted' || frame.eventName.startsWith('a2ui.action.')
+  );
 }
 
 function latestCursor(
