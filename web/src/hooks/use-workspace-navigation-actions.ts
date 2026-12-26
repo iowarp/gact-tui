@@ -92,6 +92,9 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
         queryClient.invalidateQueries({
           queryKey: queryKeys.key('session-pages', targetEndpoint),
         }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.key('session-directory', targetEndpoint),
+        }),
       ]);
     },
     [canInvalidateEndpointCache, captureOrigin, queryClient, route],
@@ -225,6 +228,7 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
           queryClient,
           origin.endpoint,
           useLiveStore.getState().entities.sessions,
+          { includeInvalidated: true },
         );
         const previous = knownBefore.get(targetSessionId)?.workspace_id;
         let moved: Session;

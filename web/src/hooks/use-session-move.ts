@@ -1,6 +1,6 @@
 import type { Session } from '@clio/core/v3';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useMemo, useSyncExternalStore } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 import { useRepository } from '@/hooks/use-repository';
 import { queryKeys } from '@/lib/query-keys';
 import { connectionScope } from '@/lib/connection-scope';
@@ -8,6 +8,7 @@ import {
   collectKnownSessions,
   getSessionMoveRepair,
   hasSplitManagedChild,
+  isSessionMoveCacheNamespace,
   subscribeSessionMoveRepairs,
 } from '@/lib/session-move';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -65,10 +66,38 @@ export function useSessionHasSplitManagedChild(
 ): boolean {
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
-  const liveSessions = useLiveStore((state) => state.entities.sessions);
-  return useMemo(() => {
-    if (!enabled) return false;
-    const known = collectKnownSessions(queryClient, settings.endpoint, liveSessions);
-    return hasSplitManagedChild(session, known.values());
-  }, [enabled, liveSessions, queryClient, session, settings.endpoint]);
+  const subscribe = useCallback(
+    (onStoreChange: () => void) => {
+      if (!enabled) return () => {};
+      const unsubscribeQuery = queryClient.getQueryCache().subscribe((event) => {
+        const key = event.query.queryKey;
+        if (
+          Array.isArray(key) &&
+          key[1] === settings.endpoint &&
+          isSessionMoveCacheNamespace(key[0])
+        ) {
+          onStoreChange();
+        }
+      });
+      const unsubscribeLive = useLiveStore.subscribe(onStoreChange);
+      return () => {
+        unsubscribeQuery();
+        unsubscribeLive();
+      };
+    },
+    [enabled, queryClient, settings.endpoint],
+  );
+  return useSyncExternalStore(
+    subscribe,
+    () => {
+      if (!enabled) return false;
+      const known = collectKnownSessions(
+        queryClient,
+        settings.endpoint,
+        useLiveStore.getState().entities.sessions,
+      );
+      return hasSplitManagedChild(session, known.values());
+    },
+    () => false,
+  );
 }

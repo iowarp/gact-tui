@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro';
 import type { QueryClient } from '@tanstack/react-query';
-import { TransportError, type Session } from '@clio/core/v3';
+import { compareIsoTimestamps, TransportError, type Session } from '@clio/core/v3';
 import { isManagedChildSession } from '@/lib/session-state';
 
 export interface SessionMoveRepair {
@@ -9,7 +9,6 @@ export interface SessionMoveRepair {
 }
 
 const MAX_REPAIR_ENTRIES = 100;
-const SESSION_CACHE_NAMESPACES = ['sessions', 'session-pages', 'session-directory'] as const;
 
 const sessionMoveRepairs = new Map<string, SessionMoveRepair>();
 const repairListeners = new Set<() => void>();
@@ -114,48 +113,137 @@ export function clearSessionMoveRepair(
   return existing;
 }
 
-type SessionRelation = Pick<Session, 'id' | 'parent_session_id' | 'session_kind' | 'workspace_id'>;
+export const SESSION_MOVE_CACHE_NAMESPACES = [
+  'sessions',
+  'session-pages',
+  'session-directory',
+] as const;
+
+export function isSessionMoveCacheNamespace(value: unknown): boolean {
+  return (
+    value === 'sessions' || value === 'session-pages' || value === 'session-directory'
+  );
+}
+
+type SessionRelation = Pick<
+  Session,
+  'id' | 'parent_session_id' | 'session_kind' | 'workspace_id'
+> & {
+  updated_at?: string;
+};
+
+interface RankedSessionRelation {
+  session: SessionRelation;
+  invalidated: boolean;
+  dataUpdatedAt: number;
+  priority: number;
+}
+
+function querySourcePriority(queryKey: readonly unknown[]): number {
+  const namespace = queryKey[0];
+  if (namespace === 'sessions') return queryKey[2] === 'family' ? 3 : 2;
+  if (namespace === 'session-pages') return 1;
+  return 0;
+}
+
+function isFresherSession(
+  incoming: RankedSessionRelation,
+  existing: RankedSessionRelation,
+): boolean {
+  if (incoming.invalidated !== existing.invalidated) return !incoming.invalidated;
+  const timestampOrder = compareIsoTimestamps(
+    incoming.session.updated_at,
+    existing.session.updated_at,
+  );
+  if (timestampOrder !== null && timestampOrder !== 0) return timestampOrder > 0;
+  if (incoming.dataUpdatedAt !== existing.dataUpdatedAt) {
+    return incoming.dataUpdatedAt > existing.dataUpdatedAt;
+  }
+  return incoming.priority > existing.priority;
+}
 
 function collectSessionsFromValue(
   value: unknown,
-  into: Map<string, SessionRelation>,
+  into: Map<string, RankedSessionRelation>,
+  meta: Omit<RankedSessionRelation, 'session'>,
   depth: number,
 ): void {
   if (depth > 6 || value === null || typeof value !== 'object') return;
   if (Array.isArray(value)) {
-    for (const item of value) collectSessionsFromValue(item, into, depth + 1);
+    for (const item of value) collectSessionsFromValue(item, into, meta, depth + 1);
     return;
   }
   const record = value as Record<string, unknown>;
   if (typeof record.id === 'string' && typeof record.workspace_id === 'string') {
-    into.set(record.id, {
-      id: record.id,
-      workspace_id: record.workspace_id,
-      parent_session_id:
-        typeof record.parent_session_id === 'string' ? record.parent_session_id : undefined,
-      session_kind: record.session_kind as Session['session_kind'],
-    });
+    const incoming: RankedSessionRelation = {
+      session: {
+        id: record.id,
+        workspace_id: record.workspace_id,
+        parent_session_id:
+          typeof record.parent_session_id === 'string' ? record.parent_session_id : undefined,
+        session_kind: record.session_kind as Session['session_kind'],
+        updated_at: typeof record.updated_at === 'string' ? record.updated_at : undefined,
+      },
+      ...meta,
+    };
+    const existing = into.get(record.id);
+    if (!existing || isFresherSession(incoming, existing)) {
+      into.set(record.id, incoming);
+    }
     return;
   }
   for (const key of ['sessions', 'pages', 'items']) {
-    if (key in record) collectSessionsFromValue(record[key], into, depth + 1);
+    if (key in record) collectSessionsFromValue(record[key], into, meta, depth + 1);
   }
 }
 
-/** Collect known sessions for the active endpoint from query cache plus live store overrides. */
+/**
+ * Collect known sessions for the active endpoint from query cache plus live
+ * store overrides, keeping the freshest view of each session by invalidation
+ * state, server `updated_at`, query `dataUpdatedAt`, and namespace authority.
+ */
 export function collectKnownSessions(
   queryClient: QueryClient,
   endpoint: string,
   liveSessions: Record<string, Session>,
+  options?: { includeInvalidated?: boolean },
 ): Map<string, SessionRelation> {
-  const known = new Map<string, SessionRelation>();
-  for (const namespace of SESSION_CACHE_NAMESPACES) {
-    for (const [, data] of queryClient.getQueriesData({ queryKey: [namespace, endpoint] })) {
-      collectSessionsFromValue(data, known, 0);
+  const includeInvalidated = options?.includeInvalidated === true;
+  const ranked = new Map<string, RankedSessionRelation>();
+  const cache = queryClient.getQueryCache();
+  for (const namespace of SESSION_MOVE_CACHE_NAMESPACES) {
+    for (const query of cache.findAll({ queryKey: [namespace, endpoint] })) {
+      if (query.state.data === undefined) continue;
+      const invalidated = query.state.isInvalidated;
+      if (invalidated && !includeInvalidated) continue;
+      collectSessionsFromValue(
+        query.state.data,
+        ranked,
+        {
+          invalidated,
+          dataUpdatedAt: query.state.dataUpdatedAt,
+          priority: querySourcePriority(query.queryKey),
+        },
+        0,
+      );
     }
   }
   for (const session of Object.values(liveSessions)) {
-    known.set(session.id, session);
+    const existing = ranked.get(session.id);
+    if (existing && !existing.invalidated) {
+      const timestampOrder = compareIsoTimestamps(session.updated_at, existing.session.updated_at);
+      if (timestampOrder !== null && timestampOrder < 0) continue;
+    }
+    ranked.set(session.id, {
+      session,
+      invalidated: false,
+      dataUpdatedAt: Number.MAX_SAFE_INTEGER,
+      priority: 4,
+    });
+  }
+  const known = new Map<string, SessionRelation>();
+  for (const [id, entry] of ranked) {
+    known.set(id, entry.session);
   }
   return known;
 }
