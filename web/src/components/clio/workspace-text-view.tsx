@@ -298,8 +298,7 @@ function WorkspaceTextWindowView({
           label: showEnd ? t`Show beginning` : t`Show the last ${chunk}`,
           onClick: () => setShowEnd(!showEnd),
         }}
-        // Narrow, the status line keeps its room; scrolling to the end still loads more.
-        className="shrink-0 border-t px-3 @max-[420px]/text-window:[&_[data-slot=state-secondary-action]]:hidden"
+        className="shrink-0 border-t px-3"
         kind={!showEnd && textWindow.loadingMore ? 'loading' : 'too-large'}
         secondaryAction={
           !showEnd && textWindow.loadMore

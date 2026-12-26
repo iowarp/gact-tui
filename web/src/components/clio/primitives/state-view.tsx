@@ -267,7 +267,12 @@ export const StateView = memo(function StateView({
       </span>
       {children}
       {action || secondaryAction ? (
-        <span className={cn('flex shrink-0 items-center gap-2', row && 'ml-auto')}>
+        <span
+          className={cn(
+            'flex shrink-0 items-center gap-2',
+            row && 'ml-auto max-w-full flex-wrap justify-end',
+          )}
+        >
           {secondaryAction ? (
             <Button
               variant="outline"

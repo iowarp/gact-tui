@@ -59,7 +59,22 @@ export interface TextHead {
   capped: boolean;
 }
 
-/** Decode head windows as one stream, ending on a line boundary until the file is complete. */
+/**
+ * Largest incomplete edge line trimmed when aligning a ranged window to a newline.
+ * Larger partial lines (such as a single-line JSON report field) are kept whole so
+ * the window still shows the reader's content instead of cutting back to a brace.
+ */
+const MAX_LINE_BOUNDARY_TRIM_CHARS = 8 * 1024;
+
+/** Advance past orphaned UTF-8 continuation bytes (10xxxxxx) at the start of a mid-file slice. */
+function trimLeadingUtf8Continuation(bytes: Uint8Array): Uint8Array {
+  let offset = 0;
+  const limit = Math.min(3, bytes.length);
+  while (offset < limit && (bytes[offset] & 0xc0) === 0x80) offset += 1;
+  return offset > 0 ? bytes.subarray(offset) : bytes;
+}
+
+/** Decode head windows as one stream, ending on a line boundary unless the trailing line is long. */
 export function decodeTextHead(
   pages: readonly TextWindowPage[],
   max = TEXT_WINDOW_MAX_BYTES,
@@ -75,21 +90,27 @@ export function decodeTextHead(
   const complete = lastPage?.last ?? false;
   if (complete) return { text: text + decoder.decode(), loadedBytes, complete, capped: false };
   const lineEnd = text.lastIndexOf('\n');
+  const trimmed = lineEnd >= 0 ? text.length - (lineEnd + 1) : 0;
+  const trimLimit = Math.min(
+    MAX_LINE_BOUNDARY_TRIM_CHARS,
+    Math.floor(Math.min(text.length, lastPage?.bytes.length ?? text.length) / 2),
+  );
   return {
-    text: lineEnd >= 0 ? text.slice(0, lineEnd + 1) : text,
+    text: lineEnd >= 0 && trimmed <= trimLimit ? text.slice(0, lineEnd + 1) : text,
     loadedBytes,
     complete,
     capped: (lastPage?.rangeIgnored ?? false) || loadedBytes >= max,
   };
 }
 
-/** The last window of a file, from its first whole line. */
+/** The last window of a file, from its first whole line unless that would discard a long line. */
 export function decodeTextTail(bytes: Uint8Array, chunk = TEXT_WINDOW_CHUNK_BYTES): string {
   const window = bytes.length > chunk ? bytes.subarray(bytes.length - chunk) : bytes;
-  const text = new TextDecoder().decode(window);
-  if (bytes.length < chunk) return text;
+  if (bytes.length < chunk) return new TextDecoder().decode(window);
+  const text = new TextDecoder().decode(trimLeadingUtf8Continuation(window));
   const lineStart = text.indexOf('\n');
-  return lineStart >= 0 ? text.slice(lineStart + 1) : text;
+  const trimLimit = Math.min(MAX_LINE_BOUNDARY_TRIM_CHARS, Math.floor(text.length / 2));
+  return lineStart >= 0 && lineStart + 1 <= trimLimit ? text.slice(lineStart + 1) : text;
 }
 
 /**

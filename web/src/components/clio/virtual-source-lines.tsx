@@ -51,11 +51,18 @@ export function VirtualSourceLines({
   const items = virtualizer.getVirtualItems();
   const sourceWindow = useContext(SourceWindowContext);
   const lastIndex = items.at(-1)?.index ?? 0;
-  const nearEnd = lines.length > 0 && lastIndex >= lines.length - END_REACHED_ROWS;
   const onEndReached = sourceWindow?.onEndReached;
+  const scrollOffset = virtualizer.scrollOffset;
+  // Require real downward scrolling near the bottom so a chunk with few long lines
+  // (for example, a 2-line JSON report) never auto-drains the window budget on open.
   useEffect(() => {
-    if (nearEnd) onEndReached?.();
-  }, [nearEnd, onEndReached]);
+    if (!onEndReached || items.length === 0) return;
+    if (lastIndex < lines.length - END_REACHED_ROWS) return;
+    const scrollEl = scrollRef.current;
+    if (!scrollEl || scrollEl.scrollTop <= 0) return;
+    const remainingPx = scrollEl.scrollHeight - (scrollEl.scrollTop + scrollEl.clientHeight);
+    if (remainingPx <= END_REACHED_ROWS * lineHeight) onEndReached();
+  }, [items.length, lastIndex, lineHeight, lines.length, onEndReached, scrollOffset]);
   const gutter = `${String(lines.length).length + 1}ch`;
   return (
     <div
