@@ -1,4 +1,5 @@
-import { hashKey, type QueryClient, type QueryKey } from '@tanstack/react-query';
+import { hashKey, type Query, type QueryClient, type QueryKey } from '@tanstack/react-query';
+import { queryKeys } from '@/lib/query-keys';
 import type {
   AsyncProcess,
   ConditionalReadResult,
@@ -38,6 +39,29 @@ export function resetConditionalInteractions(
     etagCache.delete(query.queryHash);
     unconditionalOnce.add(query.queryHash);
   }
+}
+
+/**
+ * Reset delta/paginated Activity queries (`processes` active & history plus
+ * `execution-provenance`) so the next read fetches an authoritative first page
+ * without `updated_since`, `cursor`, or `If-None-Match` after Undo/rewind or
+ * recovery.
+ */
+export function resetSessionActivityQueries(
+  queryClient: QueryClient,
+  endpoint: string,
+  sessionId: string,
+  options?: { includeFamilyProvenance?: boolean; predicate?: (query: Query) => boolean },
+): Promise<unknown> {
+  const processesKey = queryKeys.sessionObservabilityDetail(endpoint, sessionId, 'processes');
+  const provenanceKey = options?.includeFamilyProvenance
+    ? queryKeys.key('execution-provenance', endpoint)
+    : queryKeys.key('execution-provenance', endpoint, sessionId);
+  const predicate = options?.predicate;
+  return Promise.all([
+    queryClient.resetQueries({ queryKey: processesKey, predicate }),
+    queryClient.resetQueries({ queryKey: provenanceKey, predicate }),
+  ]);
 }
 
 /** Read the ETag associated with a cached React Query entry for the same request key. */

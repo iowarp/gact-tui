@@ -33,7 +33,10 @@ import { useLiveStore } from '@/store/live-store';
 import { listenForDesktopResume } from '@/tauri/desktop-lifecycle';
 import { notifyA2uiViewersReconnected } from '@/components/clio/a2ui-viewer-reporter';
 import { settledTaskStatus } from '@/components/clio/flow-run-presentation';
-import { resetConditionalInteractions } from '@/lib/conditional-poll';
+import {
+  resetConditionalInteractions,
+  resetSessionActivityQueries,
+} from '@/lib/conditional-poll';
 import { connectionScope } from '@/lib/connection-scope';
 import {
   externalAgentQueryKeys,
@@ -157,6 +160,46 @@ export function useSessionLiveStream({
     // Science log entries merge into the study read once per display frame.
     const science = new ScienceEntryMerger(queryClient, settings.endpoint, sessionId);
     const liveSources = new LiveSourceRefresher(queryClient, settings.endpoint, sessionId);
+    let pendingHistoryResetTimer: number | undefined;
+    const runAuthoritativeHistoryRefresh = () => {
+      if (pendingHistoryResetTimer !== undefined) {
+        window.clearTimeout(pendingHistoryResetTimer);
+        pendingHistoryResetTimer = undefined;
+      }
+      if (controller.signal.aborted) return;
+      const streamPredicate = (query: Query) => refreshedByStream(query, queryClient);
+      invalidations.dropKey(
+        queryKeys.sessionObservabilityDetail(settings.endpoint, sessionId, 'processes'),
+      );
+      invalidations.dropKey(queryKeys.sessionObservability(settings.endpoint, sessionId));
+      invalidations.dropKey(queryKeys.key('execution-provenance', settings.endpoint));
+      void resetSessionActivityQueries(queryClient, settings.endpoint, sessionId, {
+        includeFamilyProvenance: true,
+        predicate: streamPredicate,
+      });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.sessionObservability(settings.endpoint, sessionId),
+        predicate: (query) => query.queryKey[3] !== 'processes' && streamPredicate(query),
+      });
+      invalidations.push(
+        ...queryInvalidationKeysForEvent({
+          endpoint: settings.endpoint,
+          eventName: 'session.undo',
+          sessionId,
+          workspaceId,
+        }),
+      );
+      invalidations.flushThrottled();
+    };
+    const scheduleAuthoritativeHistoryRefresh = () => {
+      if (pendingHistoryResetTimer !== undefined) {
+        window.clearTimeout(pendingHistoryResetTimer);
+      }
+      pendingHistoryResetTimer = window.setTimeout(
+        runAuthoritativeHistoryRefresh,
+        STANDALONE_MESSAGE_DELETE_COALESCE_MS,
+      );
+    };
     let reconnectDelay = STREAM_RECONNECT_BASE_MS;
     let resumeCursor = initialCursorRef.current;
     const streamKey = `${settings.endpoint}:${workspaceId}:${sessionId}`;
@@ -260,6 +303,10 @@ export function useSessionLiveStream({
         }),
         queryClient.invalidateQueries({
           queryKey: queryKeys.sessionObservability(settings.endpoint, sessionId),
+          predicate: (query) => query.queryKey[3] !== 'processes',
+        }),
+        resetSessionActivityQueries(queryClient, settings.endpoint, sessionId, {
+          includeFamilyProvenance: true,
         }),
         queryClient.invalidateQueries({
           queryKey: queryKeys.sessionContext(settings.endpoint, sessionId),
@@ -363,25 +410,29 @@ export function useSessionLiveStream({
             ) {
               batcher.flush();
             }
-            const taskUpdate = taskUpdateForFrame(frame);
-            invalidations.push(
-              ...queryInvalidationKeysForEvent({
-                endpoint: settings.endpoint,
-                eventName: frame.eventName,
-                sessionId,
-                workspaceId,
-                taskOwnerSessionId: taskUpdate?.owner_session_id,
-                taskInvocationId: taskUpdate?.invocation_id,
-                cursor: frame.cursor,
-              }),
-            );
-            if (
-              frame.eventName === 'message.completed' ||
-              frame.eventName === 'turn.completed' ||
-              frame.eventName === 'session.undo' ||
-              frame.eventName === 'session.rewind'
-            ) {
-              invalidations.flushThrottled();
+            if (frame.eventName === 'message.deleted') {
+              scheduleAuthoritativeHistoryRefresh();
+            } else if (frame.eventName === 'session.undo' || frame.eventName === 'session.rewind') {
+              runAuthoritativeHistoryRefresh();
+            } else {
+              const taskUpdate = taskUpdateForFrame(frame);
+              invalidations.push(
+                ...queryInvalidationKeysForEvent({
+                  endpoint: settings.endpoint,
+                  eventName: frame.eventName,
+                  sessionId,
+                  workspaceId,
+                  taskOwnerSessionId: taskUpdate?.owner_session_id,
+                  taskInvocationId: taskUpdate?.invocation_id,
+                  cursor: frame.cursor,
+                }),
+              );
+              if (
+                frame.eventName === 'message.completed' ||
+                frame.eventName === 'turn.completed'
+              ) {
+                invalidations.flushThrottled();
+              }
             }
             const notice = streamNoticeForFrame(frame);
             if (notice)
@@ -407,6 +458,10 @@ export function useSessionLiveStream({
     };
     void consume();
     return () => {
+      if (pendingHistoryResetTimer !== undefined) {
+        window.clearTimeout(pendingHistoryResetTimer);
+        pendingHistoryResetTimer = undefined;
+      }
       releaseStream();
       controller.abort();
       batcher.stop({ flush: true });
@@ -717,16 +772,11 @@ export function queryInvalidationKeysForEvent({
   if (isSessionArtifactEvent(eventName)) {
     keys.push(queryKeys.sessionArtifacts(endpoint, sessionId));
   }
-  if (
-    eventName === 'message.deleted' ||
-    eventName === 'session.undo' ||
-    eventName === 'session.rewind'
-  ) {
+  if (eventName === 'session.undo' || eventName === 'session.rewind') {
     keys.push(
       queryKeys.transcript(endpoint, sessionId),
       queryKeys.allSessionReads(endpoint),
       queryKeys.sessionArtifacts(endpoint, sessionId),
-      queryKeys.sessionObservability(endpoint, sessionId),
       queryKeys.sessionContext(endpoint, sessionId),
       queryKeys.pendingSteers(endpoint, sessionId),
       queryKeys.sessionsWaiting(endpoint),
@@ -790,9 +840,6 @@ export function queryInvalidationKeysForEvent({
   if (
     eventName === 'semantic.event' ||
     eventName === 'message.completed' ||
-    eventName === 'message.deleted' ||
-    eventName === 'session.undo' ||
-    eventName === 'session.rewind' ||
     isProcessEvent(eventName) ||
     isSessionArtifactEvent(eventName)
   ) {
@@ -802,6 +849,8 @@ export function queryInvalidationKeysForEvent({
   }
   return keys;
 }
+
+const STANDALONE_MESSAGE_DELETE_COALESCE_MS = 100;
 
 /**
  * Reads refreshed at most once per window while a turn streams, in milliseconds:
@@ -914,6 +963,17 @@ class QueryInvalidationBatcher {
       this.lastRefresh.set(id, Date.now());
     }
     this.throttled.clear();
+  }
+
+  dropKey(queryKey: QueryKey): void {
+    const id = JSON.stringify(queryKey);
+    this.pending.delete(id);
+    this.leading.delete(id);
+    const entry = this.throttled.get(id);
+    if (entry) {
+      window.clearTimeout(entry.timer);
+      this.throttled.delete(id);
+    }
   }
 
   flush(): void {

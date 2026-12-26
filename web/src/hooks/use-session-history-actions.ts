@@ -1,4 +1,5 @@
 import type { CheckpointRewind } from '@clio/core/v3';
+import { resetSessionActivityQueries } from '@/lib/conditional-poll';
 import { externalAgentQueryKeys } from '@/lib/external-agents';
 import { queryKeys } from '@/lib/query-keys';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -103,18 +104,14 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
       }),
       queryClient.invalidateQueries({
         queryKey: queryKeys.sessionObservability(targetEndpoint, targetSessionId),
+        predicate: (query) => query.queryKey[3] !== 'processes',
       }),
-      queryClient.resetQueries({
-        queryKey: queryKeys.sessionObservabilityDetail(targetEndpoint, targetSessionId, 'processes'),
-      }),
+      resetSessionActivityQueries(queryClient, targetEndpoint, targetSessionId),
       queryClient.invalidateQueries({
         queryKey: queryKeys.sessionArtifacts(targetEndpoint, targetSessionId),
       }),
       queryClient.invalidateQueries({
         queryKey: queryKeys.sessionContext(targetEndpoint, targetSessionId),
-      }),
-      queryClient.resetQueries({
-        queryKey: queryKeys.key('execution-provenance', targetEndpoint, targetSessionId),
       }),
     ]);
   };
