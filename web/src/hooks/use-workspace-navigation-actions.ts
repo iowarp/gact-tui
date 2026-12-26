@@ -19,6 +19,13 @@ import {
   openWorkspaceTerminal,
 } from '@/tauri/workspace-terminal';
 import { TransportError, type Session } from '@clio/core/v3';
+import { resetSessionActivityQueries } from '@/lib/conditional-poll';
+import {
+  isPartialSessionDeleteFailure,
+  partialSessionDeleteAffectedIds,
+} from '@/lib/resource-delete';
+import { dropReloadTranscript } from '@/lib/session-reload-cache';
+import { retainedSessionScope } from '@/hooks/use-session-cache-retention';
 import { useLiveStore } from '@/store/live-store';
 import {
   clearSessionMoveRepair,
@@ -130,6 +137,69 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
       });
     },
     [isOriginConnection, repository],
+  );
+
+  const reconcileAfterPartialDelete = useCallback(
+    async (
+      affectedSessionIds: Iterable<string>,
+      workspacesToRefresh: Iterable<string>,
+      origin: NavigationActionOrigin,
+    ) => {
+      const ids = [...new Set(affectedSessionIds)].filter(Boolean);
+      if (isOriginConnection(origin) && ids.length > 0) {
+        const live = useLiveStore.getState();
+        for (const id of ids) {
+          live.dropSessionData(id);
+        }
+        useLiveStore.setState((state) => {
+          const nextSessions = { ...state.entities.sessions };
+          const nextRevisions = { ...state.entities.revisions };
+          let changed = false;
+          for (const id of ids) {
+            if (id in nextRevisions) {
+              delete nextRevisions[id];
+              changed = true;
+            }
+            if (id in nextSessions) {
+              delete nextSessions[id];
+              changed = true;
+            }
+          }
+          return changed
+            ? { entities: { ...state.entities, sessions: nextSessions, revisions: nextRevisions } }
+            : state;
+        });
+      }
+      if (!canInvalidateEndpointCache(origin)) return;
+      const endpoint = origin.endpoint;
+      const retained = retainedSessionScope(queryClient, origin.scope);
+      const resets: Promise<unknown>[] = [];
+      for (const id of ids) {
+        retained?.snapshotSync.drop(id);
+        dropReloadTranscript(endpoint, id);
+        resets.push(
+          resetSessionActivityQueries(queryClient, endpoint, id, {
+            includeFamilyProvenance: true,
+          }),
+          queryClient.resetQueries({ queryKey: queryKeys.key('transcript', endpoint, id) }),
+          queryClient.resetQueries({ queryKey: queryKeys.key('session-artifacts', endpoint, id) }),
+          queryClient.resetQueries({ queryKey: queryKeys.key('session-context', endpoint, id) }),
+          queryClient.resetQueries({
+            queryKey: queryKeys.key('session-observability', endpoint, id),
+          }),
+          queryClient.resetQueries({
+            queryKey: queryKeys.key('sessions', endpoint, 'family', id),
+          }),
+        );
+      }
+      const workspaces = [...new Set(workspacesToRefresh)].filter(Boolean);
+      if (workspaces.length === 0) workspaces.push(origin.workspaceId);
+      for (const wsId of workspaces) {
+        resets.push(refreshNavigation(wsId, origin));
+      }
+      await Promise.all(resets);
+    },
+    [canInvalidateEndpointCache, isOriginConnection, queryClient, refreshNavigation],
   );
 
   const refreshTranscript = useCallback(
@@ -373,7 +443,36 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
       },
       deleteWorkspace: async (targetWorkspaceId) => {
         const origin = captureActionOrigin();
-        await repository.deleteWorkspace(targetWorkspaceId);
+        const knownBefore = collectKnownSessions(
+          queryClient,
+          origin.endpoint,
+          isOriginConnection(origin) ? useLiveStore.getState().entities.sessions : {},
+          { includeInvalidated: true },
+        );
+        try {
+          await repository.deleteWorkspace(targetWorkspaceId);
+        } catch (error) {
+          if (isPartialSessionDeleteFailure(error)) {
+            const affectedIds = new Set<string>(partialSessionDeleteAffectedIds(error));
+            const workspacesToRefresh = new Set<string>([targetWorkspaceId]);
+            for (const candidate of knownBefore.values()) {
+              if (candidate.workspace_id === targetWorkspaceId) {
+                affectedIds.add(candidate.id);
+                for (const child of ownedManagedChildren(candidate.id, knownBefore.values())) {
+                  affectedIds.add(child.id);
+                }
+              }
+            }
+            for (const id of affectedIds) {
+              const wsId = knownBefore.get(id)?.workspace_id;
+              if (wsId) workspacesToRefresh.add(wsId);
+            }
+            await reconcileAfterPartialDelete(affectedIds, workspacesToRefresh, origin).catch(
+              () => undefined,
+            );
+          }
+          throw error;
+        }
         if (canApplyLiveUi(origin) && targetWorkspaceId === route().workspaceId) {
           await route().navigateToAvailableSession();
           return;
@@ -382,11 +481,37 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
       },
       deleteSession: async (targetSessionId) => {
         const origin = captureActionOrigin();
+        const knownBefore = collectKnownSessions(
+          queryClient,
+          origin.endpoint,
+          isOriginConnection(origin) ? useLiveStore.getState().entities.sessions : {},
+          { includeInvalidated: true },
+        );
+        const ownedChildren = ownedManagedChildren(targetSessionId, knownBefore.values());
         // Best-effort: an embedded terminal opened under this session must
         // not outlive it, even if its workbench tab was never explicitly
         // closed. Never blocks the actual delete on pty teardown.
         await closeEmbeddedTerminalsForSession(targetSessionId).catch(() => undefined);
-        await repository.deleteSession(targetSessionId);
+        try {
+          await repository.deleteSession(targetSessionId);
+        } catch (error) {
+          if (isPartialSessionDeleteFailure(error)) {
+            const affectedIds = new Set<string>([
+              targetSessionId,
+              ...ownedChildren.map((child) => child.id),
+              ...partialSessionDeleteAffectedIds(error),
+            ]);
+            const workspacesToRefresh = new Set<string>([origin.workspaceId]);
+            for (const id of affectedIds) {
+              const wsId = knownBefore.get(id)?.workspace_id;
+              if (wsId) workspacesToRefresh.add(wsId);
+            }
+            await reconcileAfterPartialDelete(affectedIds, workspacesToRefresh, origin).catch(
+              () => undefined,
+            );
+          }
+          throw error;
+        }
         if (canApplyLiveUi(origin) && targetSessionId === route().sessionId) {
           await route().navigateToAvailableSession();
           return;
@@ -416,6 +541,8 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
       canApplyLiveUi,
       captureActionOrigin,
       isOriginConnection,
+      queryClient,
+      reconcileAfterPartialDelete,
       refreshNavigation,
       refreshTranscript,
       refreshWorkspaceFolders,

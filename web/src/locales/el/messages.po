@@ -17489,9 +17489,15 @@ msgid "Deleting retained data…"
 msgstr "Διαγραφή διατηρημένων δεδομένων…"
 
 #: src/components/clio/agent-library-row.tsx
+#: src/components/clio/archived-sessions-dialog.tsx
 #: src/components/clio/resource-dialogs.tsx
 msgid "Deleting…"
 msgstr "Διαγραφή…"
+
+#: src/components/clio/archived-sessions-dialog.tsx
+#: src/components/clio/resource-dialogs.tsx
+msgid "Deletion did not finish. Some messages or related data may already have been removed."
+msgstr "Η διαγραφή δεν ολοκληρώθηκε. Ορισμένα μηνύματα ή σχετικά δεδομένα ενδέχεται να έχουν ήδη αφαιρεθεί."
 
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Delivered to model"
@@ -40041,6 +40047,11 @@ msgstr "Ανάκτηση"
 msgid "Retry"
 msgstr "Επανάληψη"
 
+#: src/components/clio/archived-sessions-dialog.tsx
+#: src/components/clio/resource-dialogs.tsx
+msgid "Retry delete"
+msgstr "Επανάληψη διαγραφής"
+
 #: src/components/clio/settings-model-server-row.tsx
 msgid "Retry {label}"
 msgstr "Επανάληψη {label}"
@@ -52404,9 +52415,6 @@ msgstr "Δεν είναι δυνατή η σύμπτυξη αυτής της σ�
 msgid "Unable to create a share link"
 msgstr "Δεν είναι δυνατή η δημιουργία συνδέσμου κοινής χρήσης"
 
-#: src/components/clio/archived-sessions-dialog.tsx
-msgid "Unable to delete the conversation"
-msgstr "Δεν είναι δυνατή η διαγραφή της συνομιλίας"
 
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Unable to load complete content"

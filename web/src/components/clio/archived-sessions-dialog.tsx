@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { DeleteIcon } from '@/lib/icon-vocabulary';
 import { isOfflineError, type ListState } from '@/lib/list-state';
+import { deleteFailure, isPartialSessionDeleteFailure } from '@/lib/resource-delete';
 import { workspaceLabels } from '@/lib/workspace-labels';
 import { DialogFrame } from './primitives/dialog-frame';
 import { IconButton } from './primitives/icon-button';
@@ -69,6 +70,8 @@ export function ClioArchivedSessionsDialog({
 }: ClioArchivedSessionsDialogProps) {
   const [pendingId, setPendingId] = useState<string>();
   const [deleteTarget, setDeleteTarget] = useState<Session>();
+  const [deleteError, setDeleteError] = useState<string>();
+  const [partialErase, setPartialErase] = useState(false);
   const listRef = useRef<HTMLUListElement>(null);
   const labels = useMemo(() => workspaceLabels(workspaces), [workspaces]);
   const archived = useMemo(
@@ -100,20 +103,28 @@ export function ClioArchivedSessionsDialog({
     }
   };
 
+  const selectDeleteTarget = (session: Session | undefined) => {
+    setDeleteTarget(session);
+    setDeleteError(undefined);
+    setPartialErase(false);
+  };
+
   const remove = async () => {
     if (!deleteTarget) return;
     const origin = captureOrigin();
     const target = deleteTarget;
     setPendingId(target.id);
+    setDeleteError(undefined);
     try {
       await onDelete(target.id);
       if (canApplyLiveUi(origin)) {
         toast.success(t`${ph({ title: target.title })} deleted`);
-        setDeleteTarget(undefined);
+        selectDeleteTarget(undefined);
       }
     } catch (error) {
       if (canApplyLiveUi(origin)) {
-        toast.error(error instanceof Error ? error.message : t`Unable to delete the conversation`);
+        if (isPartialSessionDeleteFailure(error)) setPartialErase(true);
+        setDeleteError(deleteFailure(error));
       }
     } finally {
       if (isMounted()) setPendingId(undefined);
@@ -169,7 +180,7 @@ export function ClioArchivedSessionsDialog({
                     label={t`Delete ${ph({ title: session.title })}`}
                     icon={<DeleteIcon aria-hidden="true" />}
                     disabled={pendingId === session.id}
-                    onClick={() => setDeleteTarget(session)}
+                    onClick={() => selectDeleteTarget(session)}
                   />
                 </li>
               );
@@ -190,9 +201,10 @@ export function ClioArchivedSessionsDialog({
         )}
       </DialogFrame>
       <DialogFrame
+        alert
         open={Boolean(deleteTarget)}
         onOpenChange={(next) => {
-          if (!next && !pendingId) setDeleteTarget(undefined);
+          if (!next && !pendingId) selectDeleteTarget(undefined);
         }}
         icon={<DeleteIcon />}
         title={
@@ -200,15 +212,29 @@ export function ClioArchivedSessionsDialog({
             ? t`Delete ${ph({ title: deleteTarget.title })}?`
             : t`Delete conversation?`
         }
-        description={t`Removes it and its record from the service. This can’t be undone.`}
-        cancelLabel={t`Keep conversation`}
+        description={
+          partialErase
+            ? t`Deletion did not finish. Some messages or related data may already have been removed.`
+            : t`Removes it and its record from the service. This can’t be undone.`
+        }
+        cancelLabel={partialErase ? t`Close` : t`Keep conversation`}
         confirm={{
-          label: t`Delete permanently`,
+          label: pendingId
+            ? t`Deleting…`
+            : partialErase
+              ? t`Retry delete`
+              : t`Delete permanently`,
           tone: 'destructive',
           disabled: Boolean(pendingId),
           onConfirm: () => void remove(),
         }}
-      />
+      >
+        {deleteError ? (
+          <p className="text-menu text-destructive" role="alert">
+            {deleteError}
+          </p>
+        ) : null}
+      </DialogFrame>
     </>
   );
 }

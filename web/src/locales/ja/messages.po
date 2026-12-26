@@ -17489,9 +17489,15 @@ msgid "Deleting retained data…"
 msgstr "保持データを削除中…"
 
 #: src/components/clio/agent-library-row.tsx
+#: src/components/clio/archived-sessions-dialog.tsx
 #: src/components/clio/resource-dialogs.tsx
 msgid "Deleting…"
 msgstr "削除中…"
+
+#: src/components/clio/archived-sessions-dialog.tsx
+#: src/components/clio/resource-dialogs.tsx
+msgid "Deletion did not finish. Some messages or related data may already have been removed."
+msgstr "削除が完了しませんでした。一部のメッセージや関連データはすでに削除されている可能性があります。"
 
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Delivered to model"
@@ -40041,6 +40047,11 @@ msgstr "検索取得"
 msgid "Retry"
 msgstr "再試行"
 
+#: src/components/clio/archived-sessions-dialog.tsx
+#: src/components/clio/resource-dialogs.tsx
+msgid "Retry delete"
+msgstr "削除を再試行"
+
 #: src/components/clio/settings-model-server-row.tsx
 msgid "Retry {label}"
 msgstr "{label}を再試行"
@@ -52404,9 +52415,6 @@ msgstr "この会話を圧縮できません"
 msgid "Unable to create a share link"
 msgstr "共有リンクを作成できません"
 
-#: src/components/clio/archived-sessions-dialog.tsx
-msgid "Unable to delete the conversation"
-msgstr "会話を削除できません"
 
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Unable to load complete content"

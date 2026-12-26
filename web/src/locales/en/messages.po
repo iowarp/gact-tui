@@ -17488,9 +17488,15 @@ msgid "Deleting retained data…"
 msgstr "Deleting retained data…"
 
 #: src/components/clio/agent-library-row.tsx
+#: src/components/clio/archived-sessions-dialog.tsx
 #: src/components/clio/resource-dialogs.tsx
 msgid "Deleting…"
 msgstr "Deleting…"
+
+#: src/components/clio/archived-sessions-dialog.tsx
+#: src/components/clio/resource-dialogs.tsx
+msgid "Deletion did not finish. Some messages or related data may already have been removed."
+msgstr "Deletion did not finish. Some messages or related data may already have been removed."
 
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Delivered to model"
@@ -40040,6 +40046,11 @@ msgstr "Retrieval"
 msgid "Retry"
 msgstr "Retry"
 
+#: src/components/clio/archived-sessions-dialog.tsx
+#: src/components/clio/resource-dialogs.tsx
+msgid "Retry delete"
+msgstr "Retry delete"
+
 #: src/components/clio/settings-model-server-row.tsx
 msgid "Retry {label}"
 msgstr "Retry {label}"
@@ -52403,9 +52414,6 @@ msgstr "Unable to compact this conversation"
 msgid "Unable to create a share link"
 msgstr "Unable to create a share link"
 
-#: src/components/clio/archived-sessions-dialog.tsx
-msgid "Unable to delete the conversation"
-msgstr "Unable to delete the conversation"
 
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Unable to load complete content"

@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { capitalize, vocab } from '@/lib/brand-vocabulary';
 import { DeleteIcon, EditIcon } from '@/lib/icon-vocabulary';
-import { deleteFailure } from '@/lib/resource-delete';
+import { deleteFailure, isPartialSessionDeleteFailure } from '@/lib/resource-delete';
 import { ClioPathPicker } from './path-picker';
 import { DialogFrame } from './primitives/dialog-frame';
 import { t } from '@lingui/core/macro';
@@ -347,6 +347,7 @@ export function DeleteResourceDialog({
 }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string>();
+  const [partialErase, setPartialErase] = useState(false);
   const { captureOrigin, canApplyLiveUi, isMounted } = useConnectionActionOrigin();
   const remove = async () => {
     const origin = captureOrigin();
@@ -357,7 +358,10 @@ export function DeleteResourceDialog({
       else await actions.deleteSession(target.id);
       if (canApplyLiveUi(origin)) onClose();
     } catch (reason) {
-      if (canApplyLiveUi(origin)) setError(deleteFailure(reason));
+      if (canApplyLiveUi(origin)) {
+        if (isPartialSessionDeleteFailure(reason)) setPartialErase(true);
+        setError(deleteFailure(reason));
+      }
     } finally {
       if (isMounted()) setPending(false);
     }
@@ -366,23 +370,29 @@ export function DeleteResourceDialog({
   return (
     <DialogFrame
       alert
-      cancelLabel={session ? t`Keep conversation` : t`Keep ${workspace}`}
+      cancelLabel={partialErase ? t`Close` : session ? t`Keep conversation` : t`Keep ${workspace}`}
       confirm={{
         label: session
           ? pending
             ? t`Deleting…`
-            : t`Delete permanently`
+            : partialErase
+              ? t`Retry delete`
+              : t`Delete permanently`
           : pending
             ? t`Removing…`
-            : t`Remove ${workspace}`,
+            : partialErase
+              ? t`Retry`
+              : t`Remove ${workspace}`,
         tone: 'destructive',
         disabled: pending,
         onConfirm: () => void remove(),
       }}
       description={
-        session
-          ? t`Removes it and its record from the service. This can’t be undone.`
-          : t`Unregisters the ${workspace} and removes its conversations from the service. Files on disk are not deleted.`
+        partialErase
+          ? t`Deletion did not finish. Some messages or related data may already have been removed.`
+          : session
+            ? t`Removes it and its record from the service. This can’t be undone.`
+            : t`Unregisters the ${workspace} and removes its conversations from the service. Files on disk are not deleted.`
       }
       icon={<DeleteIcon />}
       onOpenChange={(open) => !open && onClose()}
