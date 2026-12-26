@@ -2,7 +2,7 @@ import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin'
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { MoreIcon } from '@/lib/icon-vocabulary';
 import { ExternalLinkIcon } from 'lucide-react';
-import { useState, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import type { Session } from '@clio/core/v3';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -103,8 +103,19 @@ export function ClioSessionActions({
   useShortcut('conversation-menu', () => setOpenMenu(more ? 'more' : 'trigger'), {
     enabled: !disabled && !pending,
   });
-  const { captureOrigin, canApplyLiveUi, isMounted } = useConnectionActionOrigin();
-  const run = async (action: () => Promise<void>) => {
+  const { scope, captureOrigin, canApplyLiveUi } = useConnectionActionOrigin();
+  const connectionScopeRef = useRef(scope);
+  useEffect(() => {
+    if (connectionScopeRef.current === scope) return;
+    connectionScopeRef.current = scope;
+    setConfirmation(undefined);
+    setSharing(false);
+    setPending(false);
+    setRenameTarget(null);
+    setDeleteTarget(null);
+    setOpenMenu(undefined);
+  }, [scope]);
+  const run = async (action: () => Promise<void>, origin = captureOrigin()) => {
     setPending(true);
     try {
       await action();
@@ -114,12 +125,12 @@ export function ClioSessionActions({
       // boundary from producing an unhandled rejection.
       return false;
     } finally {
-      if (isMounted()) setPending(false);
+      if (canApplyLiveUi(origin)) setPending(false);
     }
   };
   const confirm = async () => {
     const origin = captureOrigin();
-    const succeeded = await run(confirmation === 'compact' ? onCompact : onUndo);
+    const succeeded = await run(confirmation === 'compact' ? onCompact : onUndo, origin);
     if (succeeded && canApplyLiveUi(origin)) {
       setConfirmation(undefined);
     }
@@ -139,7 +150,7 @@ export function ClioSessionActions({
         }
         throw reason;
       }
-    });
+    }, origin);
   };
   const items = (
     <>

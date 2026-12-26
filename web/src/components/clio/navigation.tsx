@@ -176,7 +176,17 @@ const ClioNavigationView = memo(function ClioNavigationView({
       },
     });
   };
-  const { captureOrigin, canApplyLiveUi } = useConnectionActionOrigin();
+  const { scope, captureOrigin, canApplyLiveUi } = useConnectionActionOrigin();
+  const connectionScopeRef = useRef(scope);
+  useEffect(() => {
+    if (connectionScopeRef.current === scope) return;
+    connectionScopeRef.current = scope;
+    setRowDialog(null);
+    setRenameTarget(null);
+    setDeleteTarget(null);
+    setCreateWorkspaceOpen(false);
+    setArchivedOpen(false);
+  }, [scope]);
   const downloadSession = async (
     sessionId: string,
     title: string,
