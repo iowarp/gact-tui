@@ -28,15 +28,25 @@ const lines = (sentences: readonly string[]) => (
   <span className="whitespace-pre-line">{sentences.join('\n')}</span>
 );
 
+function formatDiagnostic(diagnostic: MarketplaceSummary['diagnostics'][number]): string {
+  const message = diagnostic.message.trim() ? diagnostic.message : diagnostic.code;
+  const plugin = diagnostic.plugin?.trim();
+  if (!plugin) return message;
+  const trimmed = message.trimStart();
+  if (
+    trimmed.startsWith(`${plugin}:`) &&
+    (trimmed.length === plugin.length + 1 || /\s/.test(trimmed[plugin.length + 1] ?? ''))
+  ) {
+    return message;
+  }
+  return `${plugin}: ${message}`;
+}
+
 /** The service's own error and warning sentences for an install or update. */
 function diagnosticProblems(summary: MarketplaceSummary): { errors: string[]; warnings: string[] } {
-  const sentence = (diagnostic: MarketplaceSummary['diagnostics'][number]) => {
-    const message = diagnostic.message || diagnostic.code;
-    return diagnostic.plugin ? `${diagnostic.plugin}: ${message}` : message;
-  };
   return {
-    errors: summary.diagnostics.filter((d) => d.severity === 'error').map(sentence),
-    warnings: summary.diagnostics.filter((d) => d.severity === 'warning').map(sentence),
+    errors: summary.diagnostics.filter((d) => d.severity === 'error').map(formatDiagnostic),
+    warnings: summary.diagnostics.filter((d) => d.severity === 'warning').map(formatDiagnostic),
   };
 }
 
