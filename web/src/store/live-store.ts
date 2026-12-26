@@ -195,6 +195,22 @@ function mergeEntityMap(
   return merged;
 }
 
+function reconcileSessionMap(
+  current: EntityState['sessions'],
+  incoming: EntityState['sessions'],
+): EntityState['sessions'] {
+  const reconciled: EntityState['sessions'] = {};
+  for (const [id, session] of Object.entries(incoming)) {
+    const existing = current[id];
+    const order =
+      existing && typeof session.updated_at === 'string' && typeof existing.updated_at === 'string'
+        ? compareIsoTimestamps(session.updated_at, existing.updated_at)
+        : null;
+    reconciled[id] = order !== null && order < 0 ? existing : session;
+  }
+  return reconciled;
+}
+
 /** `a2ui.action.*` statuses that will never change again — see below. */
 const TERMINAL_A2UI_LIFECYCLE_STATUSES = new Set(['consumed', 'failed', 'duplicate']);
 
@@ -473,6 +489,9 @@ export const useLiveStore = create<LiveStore>((set) => ({
       entities: {
         ...state.entities,
         ...snapshot,
+        ...(snapshot.sessions !== undefined
+          ? { sessions: reconcileSessionMap(state.entities.sessions, snapshot.sessions) }
+          : {}),
         message_snapshot_cursors: snapshot.message_snapshot_cursors ?? {},
         deleted_message_cursors: {},
         reconciled_session_cursors:

@@ -318,10 +318,18 @@ export function useSessionLiveStream({
       ]);
     };
     const reconcileAfterDisconnect = async () => {
-      const [workspaces, sessions, transcript, surfaces] = await Promise.all([
+      // Read transcript first so its cursor is a lower bound for companion
+      // snapshots applied under `reconciled_session_cursors[sessionId]`.
+      // Starting `sessionFamily` and `surfaces` after `transcript` resolves
+      // guarantees a state change at or before `transcript.cursor` (whose
+      // event will not be replayed past `Last-Event-ID`) is already reflected.
+      const transcript = await repository.transcript(sessionId, controller.signal, {
+        limit: TRANSCRIPT_PAGE_SIZE,
+      });
+      if (controller.signal.aborted) return;
+      const [workspaces, sessions, surfaces] = await Promise.all([
         repository.workspaces(controller.signal),
         repository.sessionFamily(sessionId, controller.signal),
-        repository.transcript(sessionId, controller.signal, { limit: TRANSCRIPT_PAGE_SIZE }),
         // The surfaces route folds every part, so a surface whose creation is older than
         // the transcript page, or that a background script feeds, is not lost on reconnect.
         repository.surfaces(sessionId, controller.signal),
@@ -424,10 +432,18 @@ export function useSessionLiveStream({
       streamLive: boolean,
     ) => {
       try {
-        const [workspaces, sessions, transcript, surfaces] = await Promise.all([
+        // Read transcript first so `snapshotFloor` (`transcript.cursor`) never
+        // sits ahead of the `sessionFamily` or `surfaces` snapshots applied
+        // alongside it; events at `<= snapshotFloor` are filtered as stale.
+        const transcript = await repository.transcript(sessionId, gapController.signal, {
+          limit: TRANSCRIPT_PAGE_SIZE,
+        });
+        if (gapController.signal.aborted || controller.signal.aborted || gen !== gapGeneration) {
+          return;
+        }
+        const [workspaces, sessions, surfaces] = await Promise.all([
           repository.workspaces(gapController.signal),
           repository.sessionFamily(sessionId, gapController.signal),
-          repository.transcript(sessionId, gapController.signal, { limit: TRANSCRIPT_PAGE_SIZE }),
           repository.surfaces(sessionId, gapController.signal),
         ]);
         if (gapController.signal.aborted || controller.signal.aborted || gen !== gapGeneration) {
