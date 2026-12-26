@@ -22,6 +22,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { usePluginCatalog, useExtensionsSupported } from '@/hooks/use-session-agent';
 import { connectionScope } from '@/lib/connection-scope';
@@ -111,6 +112,8 @@ export function PluginDetailPane({
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
+  const { captureOrigin, canApplyLiveUi, canInvalidateEndpointCache } =
+    useConnectionActionOrigin();
   const catalog = usePluginCatalog();
   const supported = useExtensionsSupported();
   const inspection = useQuery({
@@ -169,18 +172,26 @@ export function PluginDetailPane({
       onTrust(plugin);
       return;
     }
+    const origin = captureOrigin();
+    const originSettings = settings;
     setTrusting(true);
     setTrustError('');
     try {
       await repository.trustPluginMarketplace(plugin.marketplace);
-      await invalidatePluginDependents(queryClient, settings);
+      await invalidatePluginDependents(queryClient, originSettings, [], {
+        includeEndpointReads: canInvalidateEndpointCache(origin),
+      });
     } catch (reason) {
-      setTrustError(reason instanceof Error ? reason.message : t`Could not trust source`);
+      if (canApplyLiveUi(origin)) {
+        setTrustError(reason instanceof Error ? reason.message : t`Could not trust source`);
+      }
     } finally {
-      setTrusting(false);
+      if (canApplyLiveUi(origin)) setTrusting(false);
     }
   }
   async function saveVariation() {
+    const origin = captureOrigin();
+    const originSettings = settings;
     setSaving(true);
     setSaveError('');
     try {
@@ -188,7 +199,10 @@ export function PluginDetailPane({
         name: variation,
         files: Object.fromEntries(files.map((row) => [row.path, changes[row.path] ?? row.text])),
       });
-      await invalidatePluginDependents(queryClient, settings);
+      await invalidatePluginDependents(queryClient, originSettings, [], {
+        includeEndpointReads: canInvalidateEndpointCache(origin),
+      });
+      if (!canApplyLiveUi(origin)) return;
       setEditing(false);
       setChanges({});
       const ref = `private-local/${variation.trim()}`;
@@ -197,9 +211,11 @@ export function PluginDetailPane({
       setPath('');
       toast.success(t`Saved to Private local marketplace`);
     } catch (reason) {
-      setSaveError(reason instanceof Error ? reason.message : t`Could not save variation`);
+      if (canApplyLiveUi(origin)) {
+        setSaveError(reason instanceof Error ? reason.message : t`Could not save variation`);
+      }
     } finally {
-      setSaving(false);
+      if (canApplyLiveUi(origin)) setSaving(false);
     }
   }
   const hasTools = Boolean(

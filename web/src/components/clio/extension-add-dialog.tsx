@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { DialogFrame } from './primitives/dialog-frame';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { usePluginCatalog, useExtensionsSupported } from '@/hooks/use-session-agent';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
@@ -182,6 +183,7 @@ function ExtensionSourceDialog({
   onSaved: () => Promise<unknown>;
 }) {
   const repository = useRepository();
+  const { captureOrigin, canApplyLiveUi } = useConnectionActionOrigin();
   const supported = useExtensionsSupported();
   const ids = useId();
 
@@ -197,6 +199,7 @@ function ExtensionSourceDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   async function save() {
+    const origin = captureOrigin();
     setBusy(true);
     setError('');
     try {
@@ -240,6 +243,7 @@ function ExtensionSourceDialog({
         await repository.createLocalExtension(body);
       }
       await onSaved();
+      if (!canApplyLiveUi(origin)) return;
       onClose();
       toast.success(
         choice.kind === 'import' ? t`Source installed` : t`Saved to Private local marketplace`,
@@ -248,9 +252,11 @@ function ExtensionSourceDialog({
         },
       );
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : t`Could not add extension`);
+      if (canApplyLiveUi(origin)) {
+        setError(reason instanceof Error ? reason.message : t`Could not add extension`);
+      }
     } finally {
-      setBusy(false);
+      if (canApplyLiveUi(origin)) setBusy(false);
     }
   }
   const importing = choice.kind === 'import';

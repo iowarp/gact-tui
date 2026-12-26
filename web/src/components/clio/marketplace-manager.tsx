@@ -3,6 +3,10 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { BoxIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
+import {
+  useConnectionActionOrigin,
+  type ConnectionActionOrigin,
+} from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { invalidatePluginDependents } from '@/lib/plugin-dependent-reads';
@@ -72,24 +76,42 @@ export function useMarketplaceManager(options?: { onInstalled?: () => void }): M
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
+  const { captureOrigin, canApplyLiveUi, canInvalidateEndpointCache } =
+    useConnectionActionOrigin();
   const [installing, setInstalling] = useState(false);
   const [reloading, setReloading] = useState(false);
   const [confirm, setConfirm] = useState<Confirm>();
   const [report, setReport] = useState<PluginCheckReport>();
-  const invalidate = () => invalidatePluginDependents(queryClient, settings);
+  const captureActionOrigin = () => ({ origin: captureOrigin(), settings });
+  const invalidate = (
+    originSettings: { endpoint: string; token?: string } = settings,
+    origin?: ConnectionActionOrigin,
+  ) =>
+    invalidatePluginDependents(queryClient, originSettings, [], {
+      includeEndpointReads: canInvalidateEndpointCache(origin),
+    });
   /** Whether this connection lists the marketplace as pinned to its installed commit. */
-  const knownPinned = (name: string) =>
+  const knownPinned = (
+    name: string,
+    originSettings: { endpoint: string; token?: string } = settings,
+  ) =>
     queryClient
       .getQueryData<
         PluginMarketplace[]
-      >(queryKeys.key('plugin-marketplaces', settings.endpoint, connectionScope(settings)))
+      >(queryKeys.key('plugin-marketplaces', originSettings.endpoint, connectionScope(originSettings)))
       ?.some((marketplace) => marketplace.name === name && marketplace.pinned) ?? false;
   const install = useMutation({
     mutationFn: (input: PluginMarketplaceInput) => repository.installPluginMarketplace(input),
-    onSuccess: async (summary) => {
-      setInstalling(false);
-      options?.onInstalled?.();
-      await invalidate();
+    onMutate: captureActionOrigin,
+    onSuccess: async (summary, _input, context) => {
+      const origin = context?.origin;
+      const originSettings = context?.settings ?? settings;
+      if (canApplyLiveUi(origin)) {
+        setInstalling(false);
+        options?.onInstalled?.();
+      }
+      await invalidate(originSettings, origin);
+      if (!canApplyLiveUi(origin)) return;
       const problems = diagnosticProblems(summary);
       if (problems.errors.length) {
         toast.error(t`Installed ${ph({ marketplace: summary.marketplace })} with errors`, {
@@ -111,13 +133,22 @@ export function useMarketplaceManager(options?: { onInstalled?: () => void }): M
   });
   const trust = useMutation({
     mutationFn: (name: string) => repository.trustPluginMarketplace(name),
-    onSuccess: async () => {
-      await invalidate();
+    onMutate: captureActionOrigin,
+    onSuccess: async (_value, _name, context) => {
+      await invalidate(context?.settings ?? settings, context?.origin);
     },
-    onError: (error: Error) => toast.error(t`Trust step failed`, { description: error.message }),
-    onSettled: () => setConfirm(undefined),
+    onError: (error: Error, _name, context) => {
+      if (!canApplyLiveUi(context?.origin)) return;
+      toast.error(t`Trust step failed`, { description: error.message });
+    },
+    onSettled: (_data, _error, _name, context) => {
+      if (canApplyLiveUi(context?.origin)) setConfirm(undefined);
+    },
   });
-  const reportUpdateSummary = (summary: MarketplaceSummary) => {
+  const reportUpdateSummary = (
+    summary: MarketplaceSummary,
+    originSettings: { endpoint: string; token?: string } = settings,
+  ) => {
     const name = summary.marketplace;
     const problems = diagnosticProblems(summary);
     if (problems.errors.length) {
@@ -140,7 +171,7 @@ export function useMarketplaceManager(options?: { onInstalled?: () => void }): M
     const commit = shortCommit(summary.commit);
     const warnings = problems.warnings;
     const withWarnings = (description: string) => lines([description, ...warnings]);
-    if (summary.pinned || summary.held_reason === 'pinned' || knownPinned(name)) {
+    if (summary.pinned || summary.held_reason === 'pinned' || knownPinned(name, originSettings)) {
       toast.info(t`${ph({ name })} stays pinned`, {
         description: withWarnings(
           commit
@@ -177,17 +208,25 @@ export function useMarketplaceManager(options?: { onInstalled?: () => void }): M
   };
   const update = useMutation({
     mutationFn: (name: string) => repository.updatePluginMarketplace(name),
-    onSuccess: async (summary) => {
-      await invalidate();
-      reportUpdateSummary(summary);
+    onMutate: captureActionOrigin,
+    onSuccess: async (summary, _name, context) => {
+      const originSettings = context?.settings ?? settings;
+      await invalidate(originSettings, context?.origin);
+      if (!canApplyLiveUi(context?.origin)) return;
+      reportUpdateSummary(summary, originSettings);
     },
-    onError: (error: Error) => toast.error(t`Update failed`, { description: error.message }),
+    onError: (error: Error, _name, context) => {
+      if (!canApplyLiveUi(context?.origin)) return;
+      toast.error(t`Update failed`, { description: error.message });
+    },
   });
   const configure = useMutation({
     mutationFn: (args: { name: string; input: { ref?: string; pinned?: boolean } }) =>
       repository.configurePluginMarketplace(args.name, args.input),
-    onSuccess: async (marketplace) => {
-      await invalidate();
+    onMutate: captureActionOrigin,
+    onSuccess: async (marketplace, _args, context) => {
+      await invalidate(context?.settings ?? settings, context?.origin);
+      if (!canApplyLiveUi(context?.origin)) return;
       toast.success(t`Updated settings for ${ph({ name: marketplace.name })}`, {
         description: marketplace.pinned
           ? t`Pinned to current commit.`
@@ -196,41 +235,63 @@ export function useMarketplaceManager(options?: { onInstalled?: () => void }): M
             : t`Following default branch.`,
       });
     },
-    onError: (error: Error) =>
-      toast.error(t`Could not update marketplace settings`, { description: error.message }),
+    onError: (error: Error, _args, context) => {
+      if (!canApplyLiveUi(context?.origin)) return;
+      toast.error(t`Could not update marketplace settings`, { description: error.message });
+    },
   });
   const reloadMany = async (names: string[]) => {
     if (!names.length || reloading) return;
+    const { origin, settings: originSettings } = captureActionOrigin();
     setReloading(true);
+    let attempted = false;
     try {
       for (const name of names) {
+        if (!canApplyLiveUi(origin)) break;
+        attempted = true;
         try {
           const summary = await repository.updatePluginMarketplace(name);
-          reportUpdateSummary(summary);
+          if (canApplyLiveUi(origin)) reportUpdateSummary(summary, originSettings);
         } catch (error) {
-          toast.error(t`Update failed`, {
-            description: error instanceof Error ? error.message : String(error),
-          });
+          if (canApplyLiveUi(origin)) {
+            toast.error(t`Update failed`, {
+              description: error instanceof Error ? error.message : String(error),
+            });
+          }
         }
       }
-      await invalidate();
+      if (attempted) await invalidate(originSettings, origin);
     } finally {
-      setReloading(false);
+      if (canApplyLiveUi(origin)) setReloading(false);
     }
   };
   const uninstall = useMutation({
     mutationFn: (name: string) => repository.uninstallPluginMarketplace(name),
-    onSuccess: async (_value, name) => {
-      await invalidate();
+    onMutate: captureActionOrigin,
+    onSuccess: async (_value, name, context) => {
+      await invalidate(context?.settings ?? settings, context?.origin);
+      if (!canApplyLiveUi(context?.origin)) return;
       toast.success(t`Uninstalled ${name}`);
     },
-    onError: (error: Error) => toast.error(t`Uninstall failed`, { description: error.message }),
-    onSettled: () => setConfirm(undefined),
+    onError: (error: Error, _name, context) => {
+      if (!canApplyLiveUi(context?.origin)) return;
+      toast.error(t`Uninstall failed`, { description: error.message });
+    },
+    onSettled: (_data, _error, _name, context) => {
+      if (canApplyLiveUi(context?.origin)) setConfirm(undefined);
+    },
   });
   const check = useMutation({
     mutationFn: (name: string) => repository.checkPlugins({ installed: name }),
-    onSuccess: setReport,
-    onError: (error: Error) => toast.error(t`Plugin check failed`, { description: error.message }),
+    onMutate: captureActionOrigin,
+    onSuccess: (result, _name, context) => {
+      if (!canApplyLiveUi(context?.origin)) return;
+      setReport(result);
+    },
+    onError: (error: Error, _name, context) => {
+      if (!canApplyLiveUi(context?.origin)) return;
+      toast.error(t`Plugin check failed`, { description: error.message });
+    },
   });
   const busy =
     trust.isPending || update.isPending || uninstall.isPending || configure.isPending || reloading;
