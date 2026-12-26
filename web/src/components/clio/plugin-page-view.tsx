@@ -404,6 +404,28 @@ export function PluginPageView({
         ))}
       </div>
     );
+  const storedStatus = state?.stored ? (
+    state.status === 'loading' ? (
+      <span
+        className="flex items-center gap-1.5 text-xs text-muted-foreground"
+        data-slot="plugin-page-updating"
+        role="status"
+      >
+        <RingSpinner />
+        {t`Updating`}
+      </span>
+    ) : state.status === 'cancelled' ? (
+      <Button
+        className="rounded-[7px] border-input text-foreground"
+        onClick={retry}
+        size="xs"
+        variant="outline"
+      >
+        <RetryIcon aria-hidden="true" className="size-3.5" />
+        {t`Retry`}
+      </Button>
+    ) : undefined
+  ) : undefined;
   return (
     <div
       className="flex h-full min-h-0 flex-col bg-background"
@@ -420,34 +442,9 @@ export function PluginPageView({
           }
         >
           {embedded ? (
-            state?.stored ? (
-              <div className="flex justify-end">
-                <span
-                  className="flex items-center gap-1.5 text-xs text-muted-foreground"
-                  data-slot="plugin-page-updating"
-                  role="status"
-                >
-                  <RingSpinner />
-                  {t`Updating`}
-                </span>
-              </div>
-            ) : null
+            storedStatus ? <div className="flex justify-end">{storedStatus}</div> : null
           ) : (
-            <SettingsSectionHeading
-              actions={
-                state?.stored ? (
-                  <span
-                    className="flex items-center gap-1.5 text-xs text-muted-foreground"
-                    data-slot="plugin-page-updating"
-                    role="status"
-                  >
-                    <RingSpinner />
-                    {t`Updating`}
-                  </span>
-                ) : undefined
-              }
-              title={label}
-            />
+            <SettingsSectionHeading actions={storedStatus} title={label} />
           )}
           {body}
         </div>

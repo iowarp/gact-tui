@@ -353,15 +353,30 @@ function decodeErrorBody(body: string): {
       detail?: unknown;
       retry_after_s?: unknown;
     };
-    const value = JSON.parse(body) as {
-      detail?: string | { error?: Envelope } | null;
-      error?: Envelope;
-    };
+    const value = JSON.parse(body) as
+      | {
+          detail?: string | Envelope | { error?: string | Envelope } | null;
+          error?: string | Envelope;
+          code?: unknown;
+          message?: unknown;
+          details?: unknown;
+          retry_after_s?: unknown;
+        }
+      | null;
+    if (!value || typeof value !== 'object') return {};
     // A plain HTTP error states its reason as a bare `detail` string.
     if (typeof value.detail === 'string' && !value.error) return { message: value.detail };
-    const envelope =
-      value.error ??
-      (value.detail && typeof value.detail === 'object' ? value.detail.error : undefined);
+    const detail = value.detail && typeof value.detail === 'object' ? value.detail : undefined;
+    const envelope: Envelope | undefined =
+      value.error && typeof value.error === 'object'
+        ? value.error
+        : typeof value.error === 'string'
+          ? value
+          : detail?.error && typeof detail.error === 'object'
+            ? detail.error
+            : typeof detail?.error === 'string'
+              ? detail
+              : undefined;
     if (!envelope || typeof envelope !== 'object') return {};
     return {
       code:

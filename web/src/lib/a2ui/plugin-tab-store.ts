@@ -56,11 +56,32 @@ interface PluginTabStore {
 
 const usePluginTabStore = create<PluginTabStore>(() => ({ tabs: {} }));
 
+type PriorSettledState = {
+  status: 'ready' | 'unavailable';
+  reason?: string;
+  detail?: string;
+};
+
 /** Who to tell when a tab closes, and the read in flight, per open tab. */
 const opened = new Map<
   string,
-  { repository: PluginTabRepository; controller?: AbortController; openStarted: boolean }
+  {
+    repository: PluginTabRepository;
+    controller?: AbortController;
+    openStarted: boolean;
+    prior?: PriorSettledState;
+  }
 >();
+
+function isServerCancelledOpen(error: unknown): boolean {
+  if (!(error instanceof TransportError) || error.status !== 409) return false;
+  if (error.code === 'mcp_app_call_cancelled') return true;
+  return (
+    (error.code === undefined || error.code === 'request_error') &&
+    (error.message === 'mcp_app_call_cancelled' ||
+      error.message.startsWith('mcp_app_call_cancelled:'))
+  );
+}
 
 /**
  * Surface events that arrived while a read was in flight, per tab. The read
@@ -198,16 +219,26 @@ export async function openPluginTab(
 ): Promise<void> {
   const entry = key(sessionId, tabId);
   const cKey = closeKey(sessionId, tabId);
-  opened.get(entry)?.controller?.abort();
+  const existingHandle = opened.get(entry);
+  existingHandle?.controller?.abort();
   const pending = closing.get(cKey);
   if (pending?.timer !== undefined) {
     clearTimeout(pending.timer);
     closing.delete(cKey);
   }
-  const controller = new AbortController();
-  const handle = { repository, controller, openStarted: false };
-  opened.set(entry, handle);
   const previous = usePluginTabStore.getState().tabs[entry];
+  const prior: PriorSettledState | undefined =
+    previous?.status === 'ready' || previous?.status === 'unavailable'
+      ? { status: previous.status, reason: previous.reason, detail: previous.detail }
+      : existingHandle?.prior;
+  const controller = new AbortController();
+  const handle = {
+    repository,
+    controller,
+    openStarted: existingHandle?.openStarted ?? false,
+    prior,
+  };
+  opened.set(entry, handle);
   // A re-read during a long wait keeps its count; an answered open starts over.
   const waited = previous?.status === 'loading' || previous?.status === 'cancelled';
   const attempt = (waited ? (previous.attempt ?? 0) : 0) + (options.retry ? 1 : 0);
@@ -226,7 +257,10 @@ export async function openPluginTab(
       },
     },
   }));
-  const held = { events: [] as SurfaceEvent[], overflowed: false };
+  const previousHeld = previous?.status === 'loading' ? heldDuringRead.get(entry) : undefined;
+  const held = previousHeld
+    ? { events: [...previousHeld.events], overflowed: previousHeld.overflowed }
+    : { events: [] as SurfaceEvent[], overflowed: false };
   heldDuringRead.set(entry, held);
   let replayed = false;
   const waiting = setTimeout(() => {
@@ -251,15 +285,19 @@ export async function openPluginTab(
       server: result.tab.server,
       namespace: '',
     };
+    const nextStatus = result.tab.available ? 'ready' : 'unavailable';
+    const nextReason = result.tab.reason || undefined;
+    const nextDetail = result.tab.detail || undefined;
+    handle.prior = { status: nextStatus, reason: nextReason, detail: nextDetail };
     usePluginTabStore.setState((store) => ({
       tabs: {
         ...store.tabs,
         [entry]: {
-          status: result.tab.available ? 'ready' : 'unavailable',
+          status: nextStatus,
           surfaces: result.surfaces.map((surface) => owned(surface, owner)),
           revision: result.revision,
-          reason: result.tab.reason || undefined,
-          detail: result.tab.detail || undefined,
+          reason: nextReason,
+          detail: nextDetail,
           stale: false,
           owner,
           contextSessionId: result.context_session_id,
@@ -275,6 +313,34 @@ export async function openPluginTab(
           update(entry, (state) => applySurfaceEvent(state, event));
   } catch (error) {
     if (controller.signal.aborted || opened.get(entry)?.controller !== controller) return;
+    if (isServerCancelledOpen(error)) {
+      if (heldDuringRead.get(entry) === held) heldDuringRead.delete(entry);
+      if (prior) {
+        update(entry, (state) => ({
+          ...state,
+          status: prior.status,
+          reason: prior.reason,
+          detail: prior.detail,
+          stillWaiting: false,
+          stale: false,
+        }));
+        if (held.overflowed) update(entry, (state) => ({ ...state, stale: true }));
+        else
+          for (const event of held.events)
+            update(entry, (state) => applySurfaceEvent(state, event));
+      } else {
+        update(entry, (state) => ({
+          ...state,
+          status: 'cancelled',
+          stillWaiting: false,
+          stale: false,
+          reason: undefined,
+          detail: undefined,
+        }));
+      }
+      return;
+    }
+    handle.prior = undefined;
     const code = error instanceof TransportError ? error.code : undefined;
     usePluginTabStore.setState((store) => ({
       tabs: {
