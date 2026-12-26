@@ -8,7 +8,11 @@ import { LatexFileWorkspace } from './latex-workspace';
 import { StateView } from './primitives/state-view';
 import { ResourceLoading, ViewerReadError } from './resource-states';
 import { useRepository } from '@/hooks/use-repository';
-import { useWorkspaceTextWindow } from '@/hooks/use-workspace-text-window';
+import {
+  firstCsvRecord,
+  sliceLastCsvRecords,
+  useWorkspaceTextWindow,
+} from '@/hooks/use-workspace-text-window';
 import { textFileFormat } from '@/lib/file-presentation';
 import { formatBytes } from '@/lib/format';
 import { queryKeys } from '@/lib/query-keys';
@@ -212,10 +216,9 @@ function WorkspaceTextWindowView({
   const tail = useMemo(() => {
     if (textWindow.tail === undefined || !table) return textWindow.tail;
     if (!head && !textWindow.headError) return undefined;
-    const lines = textWindow.tail.replace(/\r?\n$/u, '').split('\n');
-    const rows = lines.slice(-PREVIEW_ROW_LIMIT).join('\n');
-    const header = head?.text ? head.text.split('\n', 1)[0] : undefined;
-    return header === undefined ? rows : `${header.replace(/\r$/u, '')}\n${rows}`;
+    const rows = sliceLastCsvRecords(textWindow.tail, PREVIEW_ROW_LIMIT);
+    const header = head?.text ? firstCsvRecord(head.text) : undefined;
+    return header === undefined ? rows : `${header}\n${rows}`;
   }, [head, table, textWindow.headError, textWindow.tail]);
   // The end opens without waiting on the head; a file whose head is all of it shows whole.
   if (head?.complete || (!showEnd && !head))

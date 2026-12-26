@@ -80,6 +80,74 @@ function trimLeadingUtf8Continuation(bytes: Uint8Array): Uint8Array {
   return offset > 0 ? bytes.subarray(offset) : bytes;
 }
 
+/** Trim a CSV head window back to the last complete RFC 4180 record boundary (outside quotes). */
+function trimIncompleteCsvHead(text: string): string {
+  let inQuotes = false;
+  let lastRecordEnd = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i);
+    if (code === 34) {
+      inQuotes = !inQuotes;
+    } else if (!inQuotes && code === 10) {
+      lastRecordEnd = i + 1;
+    }
+  }
+  return lastRecordEnd > 0 ? text.slice(0, lastRecordEnd) : '';
+}
+
+/**
+ * Advance a mid-file CSV tail window to the first complete RFC 4180 record boundary.
+ * Scanning backwards from EOF (where quotes are balanced) avoids treating an embedded
+ * newline inside a cut quoted multiline field as a record boundary.
+ */
+function trimIncompleteCsvTail(text: string): string {
+  let inQuotes = false;
+  let earliestRecordStart = -1;
+  for (let i = text.length - 1; i >= 0; i -= 1) {
+    const code = text.charCodeAt(i);
+    if (code === 34) {
+      inQuotes = !inQuotes;
+    } else if (!inQuotes && code === 10) {
+      earliestRecordStart = i + 1;
+    }
+  }
+  return earliestRecordStart >= 0 ? text.slice(earliestRecordStart) : '';
+}
+
+/** First complete CSV record (outside quotes), without its trailing line ending. */
+export function firstCsvRecord(text: string): string | undefined {
+  if (!text) return undefined;
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i);
+    if (code === 34) {
+      inQuotes = !inQuotes;
+    } else if (!inQuotes && code === 10) {
+      const end = i > 0 && text.charCodeAt(i - 1) === 13 ? i - 1 : i;
+      return text.slice(0, end);
+    }
+  }
+  return text.replace(/\r$/u, '');
+}
+
+/** Last `limit` complete logical CSV records (splitting only on newlines outside quotes). */
+export function sliceLastCsvRecords(text: string, limit: number): string {
+  const body = text.replace(/(?:\r?\n)+$/u, '');
+  if (!body || limit <= 0) return '';
+  let inQuotes = false;
+  let records = 0;
+  for (let i = body.length - 1; i >= 0; i -= 1) {
+    const code = body.charCodeAt(i);
+    if (code === 34) {
+      inQuotes = !inQuotes;
+    } else if (!inQuotes && code === 10) {
+      records += 1;
+      if (records === limit) return body.slice(i + 1);
+    }
+  }
+  return body;
+}
+
 /** Decode head windows as one stream, ending on a line boundary unless a non-table trailing line is long. */
 export function decodeTextHead(
   pages: readonly TextWindowPage[],
@@ -96,15 +164,15 @@ export function decodeTextHead(
   const lastPage = pages.at(-1);
   const complete = lastPage?.last ?? false;
   if (complete) return { text: text + decoder.decode(), loadedBytes, complete, capped: false };
-  const lineEnd = text.lastIndexOf('\n');
   if (wholeLines) {
     return {
-      text: lineEnd >= 0 ? text.slice(0, lineEnd + 1) : '',
+      text: trimIncompleteCsvHead(text),
       loadedBytes,
       complete,
       capped: (lastPage?.rangeIgnored ?? false) || loadedBytes >= max,
     };
   }
+  const lineEnd = text.lastIndexOf('\n');
   const trimmed = lineEnd >= 0 ? text.length - (lineEnd + 1) : 0;
   const trimLimit = Math.min(
     MAX_LINE_BOUNDARY_TRIM_CHARS,
@@ -127,8 +195,8 @@ export function decodeTextTail(
   const window = bytes.length > chunk ? bytes.subarray(bytes.length - chunk) : bytes;
   if (bytes.length < chunk) return new TextDecoder().decode(window);
   const text = new TextDecoder().decode(trimLeadingUtf8Continuation(window));
+  if (wholeLines) return trimIncompleteCsvTail(text);
   const lineStart = text.indexOf('\n');
-  if (wholeLines) return lineStart >= 0 ? text.slice(lineStart + 1) : '';
   const trimLimit = Math.min(MAX_LINE_BOUNDARY_TRIM_CHARS, Math.floor(text.length / 2));
   return lineStart >= 0 && lineStart + 1 <= trimLimit ? text.slice(lineStart + 1) : text;
 }
