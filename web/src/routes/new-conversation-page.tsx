@@ -71,7 +71,9 @@ import { Trans } from '@lingui/react/macro';
 export function NewConversationPage() {
   const { workspaceId = '' } = useParams();
   const { settings } = useConnectionSettings();
-  return <WorkspaceDraft key={`${settings.endpoint}:${workspaceId}`} workspaceId={workspaceId} />;
+  return (
+    <WorkspaceDraft key={`${connectionScope(settings)}:${workspaceId}`} workspaceId={workspaceId} />
+  );
 }
 
 /**

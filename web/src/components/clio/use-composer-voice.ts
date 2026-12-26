@@ -22,6 +22,7 @@ import {
 import { useRepository } from '@/hooks/use-repository';
 import { usePluginCatalog } from '@/hooks/use-session-agent';
 import type { InlineReferenceSelection } from '@/lib/composer-reference-domain';
+import { connectionScope } from '@/lib/connection-scope';
 import { formatLocale } from '@/lib/locale-format';
 import { queryKeys } from '@/lib/query-keys';
 import { QUERY_STALE_TIME_MS } from '@/lib/runtime-limits';
@@ -81,7 +82,8 @@ export interface UseComposerVoiceOptions {
 export function useComposerVoiceOwner(workspaceId: string, sessionId?: string) {
   const composerId = useId();
   const { settings: connection } = useConnectionSettings();
-  const ownerKey = `${composerId}::${connection.endpoint}::${workspaceId}::${sessionId ?? 'new'}`;
+  const scope = connectionScope(connection);
+  const ownerKey = `${composerId}::${scope}::${workspaceId}::${sessionId ?? 'new'}`;
   const snapshot = useSyncExternalStore(
     voiceDictationController.subscribe,
     voiceDictationController.getSnapshot,
@@ -130,12 +132,13 @@ export function useComposerVoice({
     removeTerm,
   } = useVoiceSettings();
 
-  // Bind ownership to the actual draft scope (composer + endpoint + workspace + session)
-  // so switching conversations or workspaces finishes only the departing owner and routes
-  // any late-arriving text/references back to the original conversation draft.
+  // Bind ownership to the actual draft scope (composer + connection + workspace + session)
+  // so switching connections, conversations or workspaces finishes only the departing owner
+  // and routes any late-arriving text/references back to the original conversation draft.
+  const scope = connectionScope(connection);
   const ownerKey =
     providedOwnerKey ??
-    `${composerId}::${connection.endpoint}::${workspaceId}::${sessionId ?? 'new'}`;
+    `${composerId}::${scope}::${workspaceId}::${sessionId ?? 'new'}`;
 
   const snapshot = useSyncExternalStore(
     voiceDictationController.subscribe,
@@ -486,7 +489,7 @@ export function useComposerVoice({
       const capturedDraftBridge = picks?.draft ?? null;
       const capturedStorageKey =
         sessionId && connection.endpoint
-          ? composerDraftStorageKey(connection.endpoint, sessionId)
+          ? composerDraftStorageKey(scope, sessionId)
           : null;
 
       const started = await voiceDictationController.start({
@@ -569,6 +572,7 @@ export function useComposerVoice({
       ownerKey,
       picks,
       rootRef,
+      scope,
       sessionId,
       settings.language,
       settings.model,

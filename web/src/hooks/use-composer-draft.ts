@@ -152,8 +152,8 @@ const liveScopeRegistry = new Map<string, ComposerDraftTargetBridge>();
 /** Outstanding submissions per persisted storageKey; empty whenever no persisted submission is in flight. */
 const persistedPendingSubmissions = createSubmissionTracker();
 
-export function composerDraftStorageKey(endpoint: string, sessionId: string): string {
-  return `clio:composer-draft:${JSON.stringify([endpoint, sessionId])}`;
+export function composerDraftStorageKey(connectionScope: string, sessionId: string): string {
+  return `clio:composer-draft:${JSON.stringify([connectionScope, sessionId])}`;
 }
 
 export function readComposerDraftForStorageKey(
@@ -202,7 +202,7 @@ interface HeldDraft {
   scope: string;
 }
 
-type DraftPersistence = { persist: true; endpoint: string } | { persist: false };
+type DraftPersistence = { persist: true; connectionScope: string } | { persist: false };
 
 function emptyDraft(scope: string): HeldDraft {
   return { annotations: EMPTY_ANNOTATIONS, references: EMPTY_REFERENCES, scope };
@@ -352,15 +352,20 @@ function createLiveScopeState(
  * remounts the composer.
  *
  * Temporary entry composers never persist. Real sessions may opt into restoring
- * unsent text within the tab, scoped to both the agent endpoint and session ID.
+ * unsent text within the tab, scoped to both the connection and session ID.
  */
 export function useComposerDraft(
   sessionId: string,
   persistence: DraftPersistence = { persist: false },
   initialValue = '',
 ): ComposerDraft {
-  const scope = JSON.stringify([persistence.persist ? persistence.endpoint : null, sessionId]);
-  const storageKey = persistence.persist ? `clio:composer-draft:${scope}` : null;
+  const scope = JSON.stringify([
+    persistence.persist ? persistence.connectionScope : null,
+    sessionId,
+  ]);
+  const storageKey = persistence.persist
+    ? composerDraftStorageKey(persistence.connectionScope, sessionId)
+    : null;
   const [draft, setDraft] = useState<HeldDraft>(() => emptyDraft(scope));
   const [text] = useState(() => createTextStore(initialValue));
   const [saver] = useState(createDraftSaver);

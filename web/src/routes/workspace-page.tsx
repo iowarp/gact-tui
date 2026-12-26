@@ -82,10 +82,11 @@ export function WorkspacePage() {
   const showcaseSurfaceRef = useRef<HTMLElement>(null);
   const [searchParams] = useSearchParams();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const connection = useConnectionIndicatorState();
   const repository = useRepository();
   const a2uiCatalog = useA2uiCatalogRegistry(sessionId);
-  const composerDraft = useComposerDraft(sessionId, { persist: true, endpoint: settings.endpoint });
+  const composerDraft = useComposerDraft(sessionId, { persist: true, connectionScope: scope });
   useKnowledgeAttachment(workspaceId, composerDraft);
   const [composerFocusKey, setComposerFocusKey] = useState(0);
   const focusComposerForAnswer = useCallback(() => setComposerFocusKey((key) => key + 1), []);
@@ -334,7 +335,7 @@ export function WorkspacePage() {
   const queryError = capabilities.error ?? workspaces.error ?? sessions.error ?? transcript.error;
   // The shell and left bar stay mounted across conversations; the conversation's own
   // regions start fresh for each one.
-  const sessionKey = `${connectionScope(settings)}:${sessionId}`;
+  const sessionKey = `${scope}:${sessionId}`;
   // Loading and unavailable keep the hydrated tree's providers and shell key, so
   // the bars stay and finishing hydration updates the shell in place instead of
   // remounting the sidebar (which would close any menu opened meanwhile).

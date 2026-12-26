@@ -2,6 +2,8 @@ import type { RefObject } from 'react';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import type { InlineReferenceSelection } from '@/lib/composer-reference-domain';
 import { saveDraft, takeSavedDraft, useSavedDrafts } from '@/lib/composer-saved-drafts';
+import { connectionScope } from '@/lib/connection-scope';
+import { useConnectionSettings } from '@/providers/connection-provider';
 
 /** The drafts put aside for this conversation (or new one), and their shortcuts. */
 export function useComposerSavedDrafts({
@@ -29,7 +31,8 @@ export function useComposerSavedDrafts({
   rootRef: RefObject<HTMLDivElement | null>;
   inputRef: RefObject<HTMLDivElement | null>;
 }) {
-  const savedDraftKey = sessionId ?? `new:${workspaceId}`;
+  const { settings } = useConnectionSettings();
+  const savedDraftKey = `${connectionScope(settings)}:${sessionId ?? `new:${workspaceId}`}`;
   const savedDrafts = useSavedDrafts(savedDraftKey);
   const draftEmpty = !input.trim() && selectedReferences.length === 0;
   const putDraftAside = () => {
