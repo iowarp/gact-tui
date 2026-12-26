@@ -14,20 +14,27 @@ export function SavedTerminalOutput({ block }: { block: ToolPresentationBlock })
   const navigation = useContext(PresentationNavigation);
   const uri = block.uri ?? '';
   const onOpenFile = navigation?.onOpenFile;
-  const canOpen = Boolean(uri && onOpenFile);
-  const action = block.action_label ? (
-    <Button
-      className="shrink-0 text-terminal-foreground/80 hover:bg-terminal-border hover:text-terminal-foreground disabled:opacity-60"
-      disabled={!canOpen}
-      onClick={canOpen ? () => onOpenFile?.(uri) : undefined}
-      size="sm"
-      data-hint={canOpen ? uri : undefined}
-      variant="ghost"
-    >
-      <FileTextIcon data-icon="inline-start" />
-      {block.action_label}
-    </Button>
-  ) : null;
+  const normalizedStatus = block.status?.trim().toLowerCase();
+  const isFailed =
+    block.severity === 'error' ||
+    normalizedStatus === 'failed' ||
+    normalizedStatus === 'error';
+  const hasSavedFile = Boolean(uri.trim()) && !isFailed;
+  const canOpen = Boolean(hasSavedFile && onOpenFile);
+  const action =
+    block.action_label && hasSavedFile ? (
+      <Button
+        className="shrink-0 text-terminal-foreground/80 hover:bg-terminal-border hover:text-terminal-foreground disabled:opacity-60"
+        disabled={!canOpen}
+        onClick={canOpen ? () => onOpenFile?.(uri) : undefined}
+        size="sm"
+        data-hint={canOpen ? uri : undefined}
+        variant="ghost"
+      >
+        <FileTextIcon aria-hidden="true" data-icon="inline-start" />
+        {block.action_label}
+      </Button>
+    ) : null;
   return (
     <section
       aria-label={block.label}

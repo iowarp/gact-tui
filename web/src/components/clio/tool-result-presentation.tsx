@@ -257,7 +257,19 @@ function ToolResultBody({
       (block) =>
         block.type === 'link' &&
         ['resource', 'file', 'artifact'].includes(block.target ?? '') &&
-        !(block.target === 'artifact' && /^image\//u.test(block.media_type ?? '')),
+        !(block.target === 'artifact' && /^image\//u.test(block.media_type ?? '')) &&
+        !block.action_label?.trim() &&
+        block.severity !== 'error' &&
+        block.severity !== 'warning' &&
+        !['failed', 'error'].includes(block.status?.trim().toLowerCase() ?? '') &&
+        !block.detail?.trim() &&
+        !block.content_ref &&
+        !(
+          block.label?.trim() &&
+          block.text?.trim() &&
+          block.text.trim() !== block.label.trim() &&
+          block.text.trim() !== (block.uri ?? '').trim()
+        ),
     )
       ? contentBlocks
       : [];
@@ -364,6 +376,14 @@ function ToolResultBody({
         if (inMatchRun(index)) return null;
         if (block.type === 'link') {
           if (belongsToTerminal(blocks, index)) return null;
+          if (block.content_ref && !running) {
+            return (
+              <div key={block.id} className="flex min-w-0 flex-col gap-1">
+                <PagedBlock block={block} lines={budget} />
+                <PresentationLink block={block} hideExcerpt />
+              </div>
+            );
+          }
           return <PresentationLink key={block.id} block={block} />;
         }
         if (block.type === 'workspace_file') {
