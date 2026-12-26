@@ -495,6 +495,12 @@ interface SettingsTargetOrdering {
   lastEventSnapshotTimestamp: ParsedSettingsTimestamp | null;
   lastMutationSeq: number;
   lastReadStartSeq: number;
+  /**
+   * Set when an authoritative GET or POST returns `422 session_not_external`
+   * and cleared once a live event, successful GET, or successful POST confirms
+   * an active binding again.
+   */
+  nonExternalConfirmed: boolean;
 }
 
 const settingsOrderingByClient = new WeakMap<QueryClient, Map<string, SettingsTargetOrdering>>();
@@ -518,6 +524,7 @@ function getSettingsTargetOrdering(
       lastEventSnapshotTimestamp: null,
       lastMutationSeq: 0,
       lastReadStartSeq: 0,
+      nonExternalConfirmed: false,
     };
     byTarget.set(key, state);
   }
@@ -849,16 +856,21 @@ export function handleExternalAgentSettingsUpdatedEvent(
     if (!unwrapped.targeted) return;
 
     if (sessionId && unwrapped.snapshot) {
+      const ordering = getSettingsTargetOrdering(queryClient, scope, sessionId);
       const current = queryClient.getQueryData<ExternalAgentSettingsState | null>(settingsKey);
+      if (unwrapped.isReplay && (current === null || ordering.nonExternalConfirmed)) {
+        refreshAuthoritativeSessionSettings(queryClient, scope, sessionId);
+        return;
+      }
       if (isOlderSettingsSnapshot(unwrapped.snapshot, current)) {
         return;
       }
 
       const snapshotTimestamp = parseSettingsTimestamp(unwrapped.snapshot.updated_at);
       if (!(unwrapped.isReplay && current && snapshotTimestamp === null)) {
-        const ordering = getSettingsTargetOrdering(queryClient, scope, sessionId);
         ordering.lastEventSeq = ++ordering.seq;
         ordering.lastEventSnapshotTimestamp = snapshotTimestamp;
+        ordering.nonExternalConfirmed = false;
         void queryClient.cancelQueries({ queryKey: settingsKey, exact: true });
         queryClient.setQueryData(settingsKey, unwrapped.snapshot);
         refreshAuthoritativeSessionSettings(queryClient, scope, sessionId);
@@ -911,12 +923,26 @@ export function useSessionExternalAgentSettings(sessionId: string | undefined, e
             }
             ordering.lastEventSeq = ++ordering.seq;
             ordering.lastEventSnapshotTimestamp = null;
+            ordering.nonExternalConfirmed = true;
           }
           return null;
         }
         throw error;
       }
       if (sessionId) {
+        const ordering = getSettingsTargetOrdering(queryClient, scope, sessionId);
+        if (
+          ordering.nonExternalConfirmed &&
+          readStartSeq !== undefined &&
+          ordering.lastEventSeq > readStartSeq
+        ) {
+          return (
+            queryClient.getQueryData<ExternalAgentSettingsState | null>(
+              externalAgentQueryKeys.settings(scope, sessionId),
+            ) ?? null
+          );
+        }
+        ordering.nonExternalConfirmed = false;
         const current = queryClient.getQueryData<ExternalAgentSettingsState | null>(
           externalAgentQueryKeys.settings(scope, sessionId),
         );
@@ -1019,6 +1045,7 @@ export function useSetExternalAgentSetting(sessionId: string | undefined) {
           }
 
           const currentData = queryClient.getQueryData<ExternalAgentSettingsState | null>(queryKey);
+          ordering.nonExternalConfirmed = false;
           queryClient.setQueryData(queryKey, next);
 
           if (
@@ -1049,6 +1076,7 @@ export function useSetExternalAgentSetting(sessionId: string | undefined) {
         }
         ordering.lastEventSeq = ++ordering.seq;
         ordering.lastEventSnapshotTimestamp = null;
+        ordering.nonExternalConfirmed = true;
         const queryKey = externalAgentQueryKeys.settings(targetScope, targetSessionId);
         void queryClient.cancelQueries({ queryKey, exact: true });
         queryClient.setQueryData(queryKey, null);
