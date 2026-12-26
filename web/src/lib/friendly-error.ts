@@ -1,5 +1,6 @@
 import { TaskCancellationError } from '@clio/core/v3';
 import { t } from '@lingui/core/macro';
+import { isExternalAgentSessionChangedError } from './external-agents';
 
 /**
  * Detect a Zod / wire-schema validation error whose raw `message` is a JSON
@@ -52,12 +53,26 @@ export function formatTaskCancellationError(error: unknown): string {
 }
 
 /**
+ * Readable localized explanation for external-agent setting failures, preserving
+ * other backend error messages verbatim.
+ */
+export function formatExternalAgentSettingError(error: unknown): string {
+  if (isExternalAgentSessionChangedError(error)) {
+    return t`The connected agent reconnected while saving this setting. Refreshing current settings.`;
+  }
+  return friendlyErrorMessage(error, t`Could not update agent setting`);
+}
+
+/**
  * Plain-language error description suitable for a toast or inline banner.
  * Never returns raw schema validation JSON or serialized object dumps.
  */
 export function friendlyErrorMessage(error: unknown, fallback?: string): string {
   if (error instanceof TaskCancellationError && error.errors.length > 0) {
     return formatTaskCancellationError(error);
+  }
+  if (isExternalAgentSessionChangedError(error)) {
+    return formatExternalAgentSettingError(error);
   }
   if (isSchemaValidationError(error)) {
     return t`The service returned data this version could not read.`;

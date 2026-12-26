@@ -1,5 +1,7 @@
 import { AlertCircleIcon, CheckCircle2Icon } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import {
   useAgentExternalSettings,
   useExternalAgents,
@@ -8,6 +10,7 @@ import {
   type ExternalAgentEntry,
   type ExternalAgentSetting,
 } from '@/lib/external-agents';
+import { formatExternalAgentSettingError } from '@/lib/friendly-error';
 import { hintProps } from '@/lib/hover-hint';
 import { AdjustIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
@@ -183,6 +186,13 @@ export function ExternalAgentSettings({
   const effectiveSessionId = sessionId;
   const activeQuery = sessionId ? sessionSettingsQuery : agentSettingsQuery;
   const setSetting = useSetExternalAgentSetting(effectiveSessionId);
+  const { scope, captureOrigin, canApplyLiveUi, isMounted } = useConnectionActionOrigin();
+  const [pendingTargets, setPendingTargets] = useState<Record<string, number>>({});
+  const currentSessionIdRef = useRef(effectiveSessionId);
+  currentSessionIdRef.current = effectiveSessionId;
+
+  const currentTargetKey = effectiveSessionId ? `${scope}\0${effectiveSessionId}` : '';
+  const isTargetPending = currentTargetKey ? (pendingTargets[currentTargetKey] ?? 0) > 0 : false;
 
   const agent: ExternalAgentEntry | undefined = (agentsQuery.data ?? []).find(
     (entry) => entry.id === (agentId ?? state?.agent_id),
@@ -218,13 +228,35 @@ export function ExternalAgentSettings({
   }
 
   const handleChange = (setting: ExternalAgentSetting, value: string | boolean) => {
-    void setSetting.mutateAsync({ settingId: setting.id, value }).catch((error: unknown) => {
-      toast.error(
-        error instanceof Error && error.message
-          ? error.message
-          : t`Could not update agent setting`,
-      );
-    });
+    if (!effectiveSessionId || !canEdit) return;
+    const origin = captureOrigin();
+    const targetSessionId = effectiveSessionId;
+    const targetKey = `${origin.scope}\0${targetSessionId}`;
+
+    setPendingTargets((current) => ({
+      ...current,
+      [targetKey]: (current[targetKey] ?? 0) + 1,
+    }));
+
+    void setSetting
+      .mutateAsync({ settingId: setting.id, value })
+      .catch((error: unknown) => {
+        if (!canApplyLiveUi(origin) || currentSessionIdRef.current !== targetSessionId) {
+          return;
+        }
+        toast.error(formatExternalAgentSettingError(error));
+      })
+      .finally(() => {
+        if (!isMounted()) return;
+        setPendingTargets((current) => {
+          const remaining = (current[targetKey] ?? 0) - 1;
+          if (remaining <= 0) {
+            const { [targetKey]: _removed, ...rest } = current;
+            return rest;
+          }
+          return { ...current, [targetKey]: remaining };
+        });
+      });
   };
 
   if (variant === 'strip') {
@@ -241,7 +273,7 @@ export function ExternalAgentSettings({
         {stripSettings.map((setting) => (
           <SettingControl
             compact
-            disabled={!canEdit || setSetting.isPending}
+            disabled={!canEdit || isTargetPending}
             key={setting.id}
             onChange={(value) => handleChange(setting, value)}
             setting={setting}
@@ -350,7 +382,7 @@ export function ExternalAgentSettings({
             {settings.map((setting) => (
               <SettingControl
                 compact={false}
-                disabled={!canEdit || setSetting.isPending}
+                disabled={!canEdit || isTargetPending}
                 key={setting.id}
                 onChange={(value) => handleChange(setting, value)}
                 setting={setting}

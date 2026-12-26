@@ -16223,7 +16223,7 @@ msgstr "Δεν ήταν δυνατό το ξεκλείδωμα του θησαυ
 msgid "Could not update {name}"
 msgstr "Δεν ήταν δυνατή η ενημέρωση: {name}"
 
-#: src/components/clio/external-agent-settings.tsx
+#: src/lib/friendly-error.ts
 msgid "Could not update agent setting"
 msgstr "Δεν ήταν δυνατή η ενημέρωση της ρύθμισης πράκτορα"
 
@@ -48067,6 +48067,10 @@ msgstr "ο συνδεδεμένος πράκτορας"
 #: src/components/clio/memory-document-helpers.ts
 msgid "The connected agent does not offer this memory."
 msgstr "Ο συνδεδεμένος πράκτορας δεν προσφέρει αυτή τη μνήμη."
+
+#: src/lib/friendly-error.ts
+msgid "The connected agent reconnected while saving this setting. Refreshing current settings."
+msgstr "Ο συνδεδεμένος πράκτορας επανασυνδέθηκε κατά την αποθήκευση αυτής της ρύθμισης. Γίνεται ανανέωση των τρεχουσών ρυθμίσεων."
 
 #: src/hooks/use-system-version-status.ts
 msgid "The connected runtime could not be reached."

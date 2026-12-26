@@ -29,7 +29,10 @@ import { notifyA2uiViewersReconnected } from '@/components/clio/a2ui-viewer-repo
 import { settledTaskStatus } from '@/components/clio/flow-run-presentation';
 import { resetConditionalInteractions } from '@/lib/conditional-poll';
 import { connectionScope } from '@/lib/connection-scope';
-import { externalAgentQueryKeys } from '@/lib/external-agents';
+import {
+  externalAgentQueryKeys,
+  handleExternalAgentSettingsUpdatedEvent,
+} from '@/lib/external-agents';
 import { pluginsUpdatedByFrame, rereadPluginTabs } from '@/lib/a2ui/plugin-tab-store';
 import { invalidatePluginPages } from '@/lib/a2ui/plugin-pages';
 import { rereadServerResourcesForFrame } from '@/lib/server-resource';
@@ -321,12 +324,7 @@ export function useSessionLiveStream({
               notifyA2uiViewersReconnected();
             }
             if (frame.eventName === 'external_agent.settings_updated') {
-              void queryClient.invalidateQueries({
-                queryKey: externalAgentQueryKeys.settings(scope, sessionId),
-              });
-              void queryClient.invalidateQueries({
-                queryKey: externalAgentQueryKeys.agentSettingsPrefix(scope),
-              });
+              handleExternalAgentSettingsUpdatedEvent(queryClient, scope, sessionId);
             }
             if (
               frame.eventName === 'external_agent.tool_call' ||

@@ -16215,7 +16215,7 @@ msgstr ""
 msgid "Could not update {name}"
 msgstr ""
 
-#: src/components/clio/external-agent-settings.tsx
+#: src/lib/friendly-error.ts
 msgid "Could not update agent setting"
 msgstr ""
 
@@ -48048,6 +48048,10 @@ msgstr ""
 
 #: src/components/clio/memory-document-helpers.ts
 msgid "The connected agent does not offer this memory."
+msgstr ""
+
+#: src/lib/friendly-error.ts
+msgid "The connected agent reconnected while saving this setting. Refreshing current settings."
 msgstr ""
 
 #: src/hooks/use-system-version-status.ts

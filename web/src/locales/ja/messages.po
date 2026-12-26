@@ -16223,7 +16223,7 @@ msgstr "認証情報ボールトのロックを解除できませんでした。
 msgid "Could not update {name}"
 msgstr "{name} をアップデートできませんでした"
 
-#: src/components/clio/external-agent-settings.tsx
+#: src/lib/friendly-error.ts
 msgid "Could not update agent setting"
 msgstr "エージェント設定を更新できませんでした"
 
@@ -48067,6 +48067,10 @@ msgstr "接続中のエージェント"
 #: src/components/clio/memory-document-helpers.ts
 msgid "The connected agent does not offer this memory."
 msgstr "接続されたエージェントはこのメモリーを提供していません。"
+
+#: src/lib/friendly-error.ts
+msgid "The connected agent reconnected while saving this setting. Refreshing current settings."
+msgstr "この設定の保存中に接続中のエージェントが再接続しました。現在の設定を更新しています。"
 
 #: src/hooks/use-system-version-status.ts
 msgid "The connected runtime could not be reached."

@@ -1,4 +1,10 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query';
 import { scheduleBackgroundRead } from '@/lib/background-read-scheduler';
 import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -64,6 +70,7 @@ export interface ExternalAgentSettingsState {
   settings: ExternalAgentSetting[];
   settings_extension?: string | null;
   extension_uri?: string | null;
+  updated_at?: string;
   agent_card?: {
     name?: string;
     description?: string;
@@ -194,6 +201,46 @@ export function sessionExternalAgentMeta(
   };
 }
 
+export class ExternalAgentRequestError extends Error {
+  readonly status: number;
+  readonly code?: string;
+  readonly recoverable?: boolean;
+
+  constructor(
+    message: string,
+    options: { status: number; code?: string; recoverable?: boolean },
+  ) {
+    super(message);
+    this.name = 'ExternalAgentRequestError';
+    this.status = options.status;
+    this.code = options.code;
+    this.recoverable = options.recoverable;
+  }
+}
+
+export function isExternalAgentSessionChangedError(error: unknown): boolean {
+  return (
+    error instanceof ExternalAgentRequestError &&
+    error.code === 'external_agent_session_changed'
+  );
+}
+
+function readStructuredErrorObject(value: unknown): {
+  code?: string;
+  message?: string;
+  recoverable?: boolean;
+} | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const record = value as Record<string, unknown>;
+  const code =
+    typeof record.error === 'string' && record.error.trim() ? record.error.trim() : undefined;
+  const message =
+    typeof record.message === 'string' && record.message.trim() ? record.message.trim() : undefined;
+  const recoverable = typeof record.recoverable === 'boolean' ? record.recoverable : undefined;
+  if (!code && !message && recoverable === undefined) return null;
+  return { code, message, recoverable };
+}
+
 async function externalAgentRequest<T>(
   endpoint: string,
   token: string | undefined,
@@ -215,39 +262,49 @@ async function externalAgentRequest<T>(
   });
   if (!response.ok) {
     let detail = `${response.status} ${response.statusText}`;
+    let code: string | undefined;
+    let recoverable: boolean | undefined;
     try {
       const payload = (await response.json()) as {
         error?: unknown;
         detail?: unknown;
         message?: unknown;
       };
-      if (
-        payload.error &&
-        typeof payload.error === 'object' &&
-        'message' in payload.error &&
-        typeof (payload.error as { message?: unknown }).message === 'string' &&
-        (payload.error as { message: string }).message.trim()
-      ) {
-        detail = (payload.error as { message: string }).message;
-      } else if (typeof payload.error === 'string' && payload.error.trim()) {
-        detail = payload.error;
-      } else if (typeof payload.detail === 'string' && payload.detail.trim()) {
-        detail = payload.detail;
-      } else if (
+      const nestedDetailError =
         payload.detail &&
         typeof payload.detail === 'object' &&
-        'message' in payload.detail &&
-        typeof (payload.detail as { message?: unknown }).message === 'string' &&
-        (payload.detail as { message: string }).message.trim()
-      ) {
-        detail = (payload.detail as { message: string }).message;
+        !Array.isArray(payload.detail) &&
+        'error' in payload.detail
+          ? readStructuredErrorObject((payload.detail as { error?: unknown }).error)
+          : null;
+      const structuredError =
+        readStructuredErrorObject(payload.error) ??
+        nestedDetailError ??
+        readStructuredErrorObject(payload.detail);
+      if (structuredError) {
+        code = structuredError.code;
+        recoverable = structuredError.recoverable;
+        if (structuredError.message) {
+          detail = structuredError.message;
+        } else if (structuredError.code) {
+          detail = structuredError.code;
+        }
+      } else if (typeof payload.error === 'string' && payload.error.trim()) {
+        detail = payload.error.trim();
+        code = payload.error.trim();
+      } else if (typeof payload.detail === 'string' && payload.detail.trim()) {
+        detail = payload.detail.trim();
       } else if (typeof payload.message === 'string' && payload.message.trim()) {
-        detail = payload.message;
+        detail = payload.message.trim();
       }
     } catch {
       // keep status text
     }
-    throw new Error(detail);
+    throw new ExternalAgentRequestError(detail, {
+      status: response.status,
+      code,
+      recoverable,
+    });
   }
   return (await response.json()) as T;
 }
@@ -412,6 +469,63 @@ export function useExternalAgentSessions(
   });
 }
 
+const settingsVersionByTarget = new Map<string, number>();
+let settingsVersionSeq = 0;
+
+function settingsTargetKey(scope: string, sessionId: string): string {
+  return `${scope}\0${sessionId}`;
+}
+
+function nextSettingsVersion(scope: string, sessionId: string): number {
+  const key = settingsTargetKey(scope, sessionId);
+  const next = ++settingsVersionSeq;
+  settingsVersionByTarget.set(key, next);
+  if (settingsVersionByTarget.size > 256) {
+    const oldest = settingsVersionByTarget.keys().next().value;
+    if (oldest !== undefined) settingsVersionByTarget.delete(oldest);
+  }
+  return next;
+}
+
+function currentSettingsVersion(scope: string, sessionId: string): number {
+  return settingsVersionByTarget.get(settingsTargetKey(scope, sessionId)) ?? 0;
+}
+
+function parseIsoTimestampMs(value: string | undefined): number | null {
+  if (!value) return null;
+  const parsed = Date.parse(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function isOlderSettingsSnapshot(
+  candidate: ExternalAgentSettingsState,
+  current: ExternalAgentSettingsState | undefined,
+): boolean {
+  const candidateMs = parseIsoTimestampMs(candidate.updated_at);
+  const currentMs = parseIsoTimestampMs(current?.updated_at);
+  return candidateMs !== null && currentMs !== null && candidateMs < currentMs;
+}
+
+/**
+ * Record an authoritative `external_agent.settings_updated` stream event so
+ * older in-flight setting mutations cannot overwrite the refreshed snapshot.
+ */
+export function handleExternalAgentSettingsUpdatedEvent(
+  queryClient: QueryClient,
+  scope: string,
+  sessionId: string,
+): void {
+  if (sessionId) {
+    nextSettingsVersion(scope, sessionId);
+  }
+  void queryClient.invalidateQueries({
+    queryKey: externalAgentQueryKeys.settings(scope, sessionId),
+  });
+  void queryClient.invalidateQueries({
+    queryKey: externalAgentQueryKeys.agentSettingsPrefix(scope),
+  });
+}
+
 export function useSessionExternalAgentSettings(sessionId: string | undefined, enabled = true) {
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);
@@ -419,13 +533,17 @@ export function useSessionExternalAgentSettings(sessionId: string | undefined, e
     queryKey: externalAgentQueryKeys.settings(scope, sessionId ?? ''),
     enabled: enabled && Boolean(settings.endpoint && sessionId),
     staleTime: 5_000,
-    queryFn: ({ signal }) =>
-      externalAgentRequest<ExternalAgentSettingsState>(
+    queryFn: ({ signal }) => {
+      if (sessionId) {
+        nextSettingsVersion(scope, sessionId);
+      }
+      return externalAgentRequest<ExternalAgentSettingsState>(
         settings.endpoint,
         settings.token,
         `/v1/sessions/${encodeURIComponent(sessionId ?? '')}/external-agent/settings`,
         { signal },
-      ),
+      );
+    },
   });
 }
 
@@ -451,7 +569,12 @@ export function useSetExternalAgentSetting(sessionId: string | undefined) {
   const scope = connectionScope(settings);
   const queryClient = useQueryClient();
   return useMutation({
-    onMutate: () => ({ scope, sessionId }),
+    onMutate: () => ({
+      scope,
+      sessionId,
+      version: sessionId ? nextSettingsVersion(scope, sessionId) : undefined,
+      startedAt: Date.now(),
+    }),
     mutationFn: async (input: { settingId: string; value: string | boolean }) => {
       if (!sessionId) throw new Error('No session selected');
       return externalAgentRequest<ExternalAgentSettingsState>(
@@ -471,13 +594,39 @@ export function useSetExternalAgentSetting(sessionId: string | undefined) {
       const targetScope = context?.scope ?? scope;
       const targetSessionId = context?.sessionId ?? sessionId;
       if (targetSessionId) {
-        queryClient.setQueryData(externalAgentQueryKeys.settings(targetScope, targetSessionId), next);
+        const queryKey = externalAgentQueryKeys.settings(targetScope, targetSessionId);
+        const queryState = queryClient.getQueryState<ExternalAgentSettingsState>(queryKey);
+        const supersededByVersion =
+          context?.version !== undefined &&
+          currentSettingsVersion(targetScope, targetSessionId) !== context.version;
+        const supersededByFetch =
+          queryState?.fetchStatus === 'fetching' ||
+          (context?.startedAt !== undefined &&
+            queryState !== undefined &&
+            queryState.dataUpdatedAt > context.startedAt);
+        const supersededByTimestamp = isOlderSettingsSnapshot(next, queryState?.data);
+        if (!supersededByVersion && !supersededByFetch && !supersededByTimestamp) {
+          queryClient.setQueryData(queryKey, next);
+        }
       }
       if (next.agent_id) {
         void queryClient.invalidateQueries({
           queryKey: externalAgentQueryKeys.agentSettings(targetScope, next.agent_id),
         });
       }
+    },
+    onError: (error, _variables, context) => {
+      if (!isExternalAgentSessionChangedError(error)) return;
+      const targetScope = context?.scope ?? scope;
+      const targetSessionId = context?.sessionId ?? sessionId;
+      if (!targetSessionId) return;
+      nextSettingsVersion(targetScope, targetSessionId);
+      void queryClient.invalidateQueries({
+        queryKey: externalAgentQueryKeys.settings(targetScope, targetSessionId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: externalAgentQueryKeys.agentSettingsPrefix(targetScope),
+      });
     },
   });
 }

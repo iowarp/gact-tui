@@ -16223,7 +16223,7 @@ msgstr "No se pudo desbloquear la bóveda de credenciales."
 msgid "Could not update {name}"
 msgstr "No se pudo actualizar {name}"
 
-#: src/components/clio/external-agent-settings.tsx
+#: src/lib/friendly-error.ts
 msgid "Could not update agent setting"
 msgstr "No se pudo actualizar el ajuste del agente"
 
@@ -48067,6 +48067,10 @@ msgstr "el agente conectado"
 #: src/components/clio/memory-document-helpers.ts
 msgid "The connected agent does not offer this memory."
 msgstr "El agente conectado no ofrece esta memoria."
+
+#: src/lib/friendly-error.ts
+msgid "The connected agent reconnected while saving this setting. Refreshing current settings."
+msgstr "El agente conectado se reconectó mientras se guardaba este ajuste. Actualizando los ajustes actuales."
 
 #: src/hooks/use-system-version-status.ts
 msgid "The connected runtime could not be reached."

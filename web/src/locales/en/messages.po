@@ -16222,7 +16222,7 @@ msgstr "Could not unlock the credential vault."
 msgid "Could not update {name}"
 msgstr "Could not update {name}"
 
-#: src/components/clio/external-agent-settings.tsx
+#: src/lib/friendly-error.ts
 msgid "Could not update agent setting"
 msgstr "Could not update agent setting"
 
@@ -48066,6 +48066,10 @@ msgstr "the connected agent"
 #: src/components/clio/memory-document-helpers.ts
 msgid "The connected agent does not offer this memory."
 msgstr "The connected agent does not offer this memory."
+
+#: src/lib/friendly-error.ts
+msgid "The connected agent reconnected while saving this setting. Refreshing current settings."
+msgstr "The connected agent reconnected while saving this setting. Refreshing current settings."
 
 #: src/hooks/use-system-version-status.ts
 msgid "The connected runtime could not be reached."
