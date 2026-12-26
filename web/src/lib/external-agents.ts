@@ -470,15 +470,22 @@ export function useExternalAgentSessions(
   });
 }
 
+interface ParsedSettingsTimestamp {
+  /** UTC epoch milliseconds rounded down to whole seconds. */
+  epochSecMs: number;
+  /** Fractional second digits after `.` with trailing zeros stripped (arbitrary precision). */
+  frac: string;
+}
+
 interface SettingsTargetOrdering {
   seq: number;
   lastEventSeq: number;
   /**
-   * Server `updated_at` timestamp (ms) from the latest confirmed
+   * Server `updated_at` timestamp from the latest confirmed
    * `external_agent.settings_updated` snapshot, or `null` when the latest
    * authoritative invalidation had no confirmed timestamped snapshot.
    */
-  lastEventSnapshotMs: number | null;
+  lastEventSnapshotTimestamp: ParsedSettingsTimestamp | null;
   lastMutationSeq: number;
   lastReadStartSeq: number;
 }
@@ -501,7 +508,7 @@ function getSettingsTargetOrdering(
     state = {
       seq: 0,
       lastEventSeq: 0,
-      lastEventSnapshotMs: null,
+      lastEventSnapshotTimestamp: null,
       lastMutationSeq: 0,
       lastReadStartSeq: 0,
     };
@@ -735,28 +742,66 @@ function unwrapSettingsUpdatedFrame(
   };
 }
 
-function parseIsoTimestampMs(value: string | undefined): number | null {
+const ISO_DATETIME_WITH_SECONDS_RE =
+  /^(\d{4}-\d{2}-\d{2})[Tt ](\d{2}:\d{2}:\d{2})(?:\.(\d+))?(?:([Zz])|([+-]\d{2}):?(\d{2}))?$/u;
+
+function parseSettingsTimestamp(value: string | undefined): ParsedSettingsTimestamp | null {
   if (!value) return null;
-  const parsed = Date.parse(value);
-  return Number.isFinite(parsed) ? parsed : null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+
+  const isoMatch = ISO_DATETIME_WITH_SECONDS_RE.exec(trimmed);
+  if (isoMatch) {
+    const normalizedTz = isoMatch[4]
+      ? 'Z'
+      : isoMatch[5] !== undefined && isoMatch[6] !== undefined
+        ? `${isoMatch[5]}:${isoMatch[6]}`
+        : '';
+    const baseMs = Date.parse(`${isoMatch[1]}T${isoMatch[2]}${normalizedTz}`);
+    if (!Number.isFinite(baseMs)) return null;
+    return {
+      epochSecMs: baseMs,
+      frac: (isoMatch[3] ?? '').replace(/0+$/u, ''),
+    };
+  }
+
+  const parsedMs = Date.parse(trimmed);
+  if (!Number.isFinite(parsedMs)) return null;
+  const epochSecMs = Math.floor(parsedMs / 1000) * 1000;
+  const subSecMs = parsedMs - epochSecMs;
+  return {
+    epochSecMs,
+    frac: subSecMs === 0 ? '' : String(subSecMs).padStart(3, '0').replace(/0+$/u, ''),
+  };
+}
+
+function compareSettingsTimestamps(
+  a: ParsedSettingsTimestamp,
+  b: ParsedSettingsTimestamp,
+): -1 | 0 | 1 {
+  if (a.epochSecMs !== b.epochSecMs) {
+    return a.epochSecMs < b.epochSecMs ? -1 : 1;
+  }
+  if (a.frac === b.frac) return 0;
+  return a.frac < b.frac ? -1 : 1;
 }
 
 function isOlderSettingsSnapshot(
   candidate: ExternalAgentSettingsState,
   current: ExternalAgentSettingsState | undefined,
 ): boolean {
-  const candidateMs = parseIsoTimestampMs(candidate.updated_at);
-  const currentMs = parseIsoTimestampMs(current?.updated_at);
-  return candidateMs !== null && currentMs !== null && candidateMs < currentMs;
+  const candidateTs = parseSettingsTimestamp(candidate.updated_at);
+  const currentTs = parseSettingsTimestamp(current?.updated_at);
+  return candidateTs !== null && currentTs !== null && compareSettingsTimestamps(candidateTs, currentTs) < 0;
 }
 
 function isNewerSettingsSnapshot(
   candidate: ExternalAgentSettingsState,
   current: ExternalAgentSettingsState | undefined,
 ): boolean {
-  const candidateMs = parseIsoTimestampMs(candidate.updated_at);
-  const currentMs = parseIsoTimestampMs(current?.updated_at);
-  return candidateMs !== null && currentMs !== null && candidateMs > currentMs;
+  const candidateTs = parseSettingsTimestamp(candidate.updated_at);
+  const currentTs = parseSettingsTimestamp(current?.updated_at);
+  return candidateTs !== null && currentTs !== null && compareSettingsTimestamps(candidateTs, currentTs) > 0;
 }
 
 function refreshAuthoritativeSessionSettings(
@@ -802,11 +847,11 @@ export function handleExternalAgentSettingsUpdatedEvent(
         return;
       }
 
-      const snapshotMs = parseIsoTimestampMs(unwrapped.snapshot.updated_at);
-      if (!(unwrapped.isReplay && current && snapshotMs === null)) {
+      const snapshotTimestamp = parseSettingsTimestamp(unwrapped.snapshot.updated_at);
+      if (!(unwrapped.isReplay && current && snapshotTimestamp === null)) {
         const ordering = getSettingsTargetOrdering(queryClient, scope, sessionId);
         ordering.lastEventSeq = ++ordering.seq;
-        ordering.lastEventSnapshotMs = snapshotMs;
+        ordering.lastEventSnapshotTimestamp = snapshotTimestamp;
         void queryClient.cancelQueries({ queryKey: settingsKey, exact: true });
         queryClient.setQueryData(settingsKey, unwrapped.snapshot);
         refreshAuthoritativeSessionSettings(queryClient, scope, sessionId);
@@ -818,7 +863,7 @@ export function handleExternalAgentSettingsUpdatedEvent(
   if (sessionId) {
     const ordering = getSettingsTargetOrdering(queryClient, scope, sessionId);
     ordering.lastEventSeq = ++ordering.seq;
-    ordering.lastEventSnapshotMs = null;
+    ordering.lastEventSnapshotTimestamp = null;
   }
   refreshAuthoritativeSessionSettings(queryClient, scope, sessionId);
 }
@@ -914,14 +959,14 @@ export function useSetExternalAgentSetting(sessionId: string | undefined) {
         const ordering = getSettingsTargetOrdering(queryClient, targetScope, targetSessionId);
         const isSuperseded = (): boolean => {
           const queryState = queryClient.getQueryState<ExternalAgentSettingsState>(queryKey);
-          const nextMs = parseIsoTimestampMs(next.updated_at);
+          const nextTimestamp = parseSettingsTimestamp(next.updated_at);
           const supersededByEvent =
             context?.mutationSeq !== undefined &&
             ordering.lastEventSeq > context.mutationSeq &&
             !(
-              nextMs !== null &&
-              ordering.lastEventSnapshotMs !== null &&
-              nextMs > ordering.lastEventSnapshotMs
+              nextTimestamp !== null &&
+              ordering.lastEventSnapshotTimestamp !== null &&
+              compareSettingsTimestamps(nextTimestamp, ordering.lastEventSnapshotTimestamp) > 0
             );
           const supersededByMutation =
             context?.mutationSeq !== undefined && ordering.lastMutationSeq > context.mutationSeq;
@@ -968,7 +1013,7 @@ export function useSetExternalAgentSetting(sessionId: string | undefined) {
       if (!targetSessionId) return;
       const ordering = getSettingsTargetOrdering(queryClient, targetScope, targetSessionId);
       ordering.lastEventSeq = ++ordering.seq;
-      ordering.lastEventSnapshotMs = null;
+      ordering.lastEventSnapshotTimestamp = null;
       refreshAuthoritativeSessionSettings(queryClient, targetScope, targetSessionId);
     },
   });
