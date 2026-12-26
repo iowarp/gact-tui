@@ -34,20 +34,26 @@ export async function readHeadWindow(
   chunk = TEXT_WINDOW_CHUNK_BYTES,
   max = TEXT_WINDOW_MAX_BYTES,
 ): Promise<TextWindowPage> {
+  const remaining = Math.max(0, max - start);
+  const limit = Math.min(chunk, remaining);
+  if (limit === 0) {
+    return { start, bytes: new Uint8Array(0), last: false, rangeIgnored: false };
+  }
   // One byte more than the window tells a file that ends exactly here from a longer one.
-  const bytes = await read({ start, end: start + chunk });
-  if (bytes.length > chunk + 1) {
-    // A whole-file answer: copy the head out so the full body can be collected.
-    const whole = start === 0 && bytes.length <= max;
+  const bytes = await read({ start, end: start + limit });
+  if (bytes.length > limit + 1) {
+    // A whole-file answer: copy only the remaining budget out so the full body can be collected.
+    const whole = bytes.length <= max;
+    const end = Math.min(bytes.length, max);
     return {
-      start: 0,
-      bytes: whole ? bytes : bytes.slice(0, max),
+      start,
+      bytes: start === 0 && whole ? bytes : bytes.slice(start, end),
       last: whole,
       rangeIgnored: true,
     };
   }
-  const last = bytes.length <= chunk;
-  return { start, bytes: last ? bytes : bytes.subarray(0, chunk), last, rangeIgnored: false };
+  const last = bytes.length <= limit;
+  return { start, bytes: last ? bytes : bytes.subarray(0, limit), last, rangeIgnored: false };
 }
 
 export interface TextHead {
@@ -74,10 +80,11 @@ function trimLeadingUtf8Continuation(bytes: Uint8Array): Uint8Array {
   return offset > 0 ? bytes.subarray(offset) : bytes;
 }
 
-/** Decode head windows as one stream, ending on a line boundary unless the trailing line is long. */
+/** Decode head windows as one stream, ending on a line boundary unless a non-table trailing line is long. */
 export function decodeTextHead(
   pages: readonly TextWindowPage[],
   max = TEXT_WINDOW_MAX_BYTES,
+  { wholeLines = false }: { wholeLines?: boolean } = {},
 ): TextHead {
   const decoder = new TextDecoder();
   let text = '';
@@ -90,6 +97,14 @@ export function decodeTextHead(
   const complete = lastPage?.last ?? false;
   if (complete) return { text: text + decoder.decode(), loadedBytes, complete, capped: false };
   const lineEnd = text.lastIndexOf('\n');
+  if (wholeLines) {
+    return {
+      text: lineEnd >= 0 ? text.slice(0, lineEnd + 1) : '',
+      loadedBytes,
+      complete,
+      capped: (lastPage?.rangeIgnored ?? false) || loadedBytes >= max,
+    };
+  }
   const trimmed = lineEnd >= 0 ? text.length - (lineEnd + 1) : 0;
   const trimLimit = Math.min(
     MAX_LINE_BOUNDARY_TRIM_CHARS,
@@ -103,12 +118,17 @@ export function decodeTextHead(
   };
 }
 
-/** The last window of a file, from its first whole line unless that would discard a long line. */
-export function decodeTextTail(bytes: Uint8Array, chunk = TEXT_WINDOW_CHUNK_BYTES): string {
+/** The last window of a file, from its first whole line unless that would discard a long non-table line. */
+export function decodeTextTail(
+  bytes: Uint8Array,
+  chunk = TEXT_WINDOW_CHUNK_BYTES,
+  { wholeLines = false }: { wholeLines?: boolean } = {},
+): string {
   const window = bytes.length > chunk ? bytes.subarray(bytes.length - chunk) : bytes;
   if (bytes.length < chunk) return new TextDecoder().decode(window);
   const text = new TextDecoder().decode(trimLeadingUtf8Continuation(window));
   const lineStart = text.indexOf('\n');
+  if (wholeLines) return lineStart >= 0 ? text.slice(lineStart + 1) : '';
   const trimLimit = Math.min(MAX_LINE_BOUNDARY_TRIM_CHARS, Math.floor(text.length / 2));
   return lineStart >= 0 && lineStart + 1 <= trimLimit ? text.slice(lineStart + 1) : text;
 }
@@ -124,11 +144,14 @@ export function useWorkspaceTextWindow(
     enabled = true,
     tail = false,
     head: wantHead = true,
+    wholeLines = false,
   }: {
     enabled?: boolean;
     tail?: boolean;
     /** Read the head too; the end alone needs it only for a table's header. */
     head?: boolean;
+    /** Always drop incomplete edge lines (required for row-oriented tables like CSV). */
+    wholeLines?: boolean;
   } = {},
 ) {
   const repository = useRepository();
@@ -175,8 +198,14 @@ export function useWorkspaceTextWindow(
   const { fetchNextPage, hasNextPage, isFetchingNextPage } = head;
   const fetchMore = useCallback(() => void fetchNextPage(), [fetchNextPage]);
   const pages = head.data?.pages;
-  const decoded = useMemo(() => (pages ? decodeTextHead(pages) : undefined), [pages]);
-  const tailText = useMemo(() => (end.data ? decodeTextTail(end.data) : undefined), [end.data]);
+  const decoded = useMemo(
+    () => (pages ? decodeTextHead(pages, TEXT_WINDOW_MAX_BYTES, { wholeLines }) : undefined),
+    [pages, wholeLines],
+  );
+  const tailText = useMemo(
+    () => (end.data ? decodeTextTail(end.data, TEXT_WINDOW_CHUNK_BYTES, { wholeLines }) : undefined),
+    [end.data, wholeLines],
+  );
   return {
     head: decoded,
     headError: head.error,

@@ -202,6 +202,7 @@ function WorkspaceTextWindowView({
   const textWindow = useWorkspaceTextWindow(workspaceId, path, {
     tail: showEnd,
     head: !showEnd || table,
+    wholeLines: table,
   });
   const sourceWindow = useMemo(
     () => ({ onEndReached: textWindow.loadMore }),
@@ -213,7 +214,7 @@ function WorkspaceTextWindowView({
     if (!head && !textWindow.headError) return undefined;
     const lines = textWindow.tail.replace(/\r?\n$/u, '').split('\n');
     const rows = lines.slice(-PREVIEW_ROW_LIMIT).join('\n');
-    const header = head?.text.split('\n', 1)[0];
+    const header = head?.text ? head.text.split('\n', 1)[0] : undefined;
     return header === undefined ? rows : `${header.replace(/\r$/u, '')}\n${rows}`;
   }, [head, table, textWindow.headError, textWindow.tail]);
   // The end opens without waiting on the head; a file whose head is all of it shows whole.
