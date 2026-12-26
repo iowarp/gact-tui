@@ -10,6 +10,7 @@ import {
   useSetExternalAgentSetting,
   type ExternalAgentEntry,
   type ExternalAgentSetting,
+  type ExternalAgentSettingsState,
 } from '@/lib/external-agents';
 import {
   formatExternalAgentSettingError,
@@ -20,6 +21,24 @@ import { AdjustIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
 import { t } from '@lingui/core/macro';
 import { StateView } from './primitives/state-view';
+
+const A2A_SETTINGS_EXTENSION_URI = 'urn:iowarp:clio:agent-settings:v1';
+
+function isReadOnlyA2aSettingsState(state: ExternalAgentSettingsState | undefined): boolean {
+  if (!state || state.protocol.trim().toLowerCase() !== 'a2a') return false;
+  if (state.active || state.editable) return false;
+  if (state.settings_extension?.trim() || state.extension_uri?.trim()) return false;
+  const extensions = state.agent_card?.capabilities?.extensions;
+  if (
+    Array.isArray(extensions) &&
+    extensions.some(
+      (ext) => ext && typeof ext.uri === 'string' && ext.uri.trim() === A2A_SETTINGS_EXTENSION_URI,
+    )
+  ) {
+    return false;
+  }
+  return true;
+}
 
 export interface ExternalAgentSettingsProps {
   /** Session ID bound to an external agent, if a live session is active. */
@@ -430,7 +449,7 @@ export function ExternalAgentSettings({
               </div>
             ) : !readErrorView ? (
               <p className="text-xs text-muted-foreground">
-                {state?.protocol === 'a2a'
+                {isReadOnlyA2aSettingsState(state)
                   ? t`This A2A agent did not advertise configurable settings (Agent Card is read-only).`
                   : effectiveSessionId
                     ? t`No configurable settings reported for this session yet.`
