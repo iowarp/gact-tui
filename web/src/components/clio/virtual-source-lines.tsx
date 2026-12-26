@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useRef } from 'react';
+import { useContext, useEffect, useMemo, useRef, type ClipboardEvent } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { ThemedToken } from 'shiki';
 import type { CodeLanguage } from '@/lib/code-language';
@@ -79,6 +79,84 @@ function buildDisplayRows(lines: readonly string[], maxChars: number): DisplayRo
   return rows;
 }
 
+/**
+ * Serializes one DOM Range inside VirtualSourceLines so adjacent virtual
+ * continuation rows of a split physical line concatenate without artificial
+ * newlines, while real physical line breaks and enclosed empty lines stay
+ * intact. Returns null if the range extends outside the source container.
+ */
+function serializeRangeFromSource(
+  container: HTMLElement,
+  rows: readonly DisplayRow[],
+  range: Range,
+): { text: string; crossesSplitSegment: boolean } | null {
+  if (
+    range.collapsed ||
+    !container.contains(range.startContainer) ||
+    !container.contains(range.endContainer)
+  ) {
+    return null;
+  }
+  const rowEls = container.querySelectorAll<HTMLElement>('[data-index]');
+  const selected: { lineIndex: number; text: string }[] = [];
+  let lastTouchedLineIndex: number | undefined;
+  let crossesSplitSegment = false;
+  const subRange = container.ownerDocument.createRange();
+
+  for (const rowEl of rowEls) {
+    const rawIndex = rowEl.getAttribute('data-index');
+    if (rawIndex === null) continue;
+    const row = rows[Number(rawIndex)];
+    if (!row) continue;
+
+    if (range.comparePoint(rowEl, 0) > 0) break;
+    if (range.comparePoint(rowEl, rowEl.childNodes.length) < 0) continue;
+
+    // Detect crossing a virtual continuation boundary even when the range starts
+    // or ends at offset 0 of an adjacent segment (e.g. triple-click or edge drag).
+    if (lastTouchedLineIndex === row.lineIndex) crossesSplitSegment = true;
+    lastTouchedLineIndex = row.lineIndex;
+
+    const contentEl = rowEl.querySelector<HTMLElement>('[data-source-content]');
+    if (!contentEl) continue;
+
+    const startRel = range.comparePoint(contentEl, 0);
+    if (startRel > 0) break;
+    const endRel = range.comparePoint(contentEl, contentEl.childNodes.length);
+    if (endRel < 0) continue;
+
+    let text: string;
+    if (row.text.length === 0) {
+      if (
+        range.comparePoint(rowEl, 0) === 0 &&
+        range.comparePoint(rowEl, rowEl.childNodes.length) === 0
+      ) {
+        text = '';
+      } else {
+        continue;
+      }
+    } else if (startRel === 0 && endRel === 0) {
+      text = row.text;
+    } else {
+      subRange.selectNodeContents(contentEl);
+      if (startRel < 0) subRange.setStart(range.startContainer, range.startOffset);
+      if (endRel > 0) subRange.setEnd(range.endContainer, range.endOffset);
+      text = subRange.toString();
+      if (text.length === 0) continue;
+    }
+
+    selected.push({ lineIndex: row.lineIndex, text });
+  }
+
+  if (selected.length === 0) return null;
+  let out = selected[0]!.text;
+  for (let i = 1; i < selected.length; i += 1) {
+    out += selected[i]!.lineIndex === selected[i - 1]!.lineIndex ? '' : '\n';
+    out += selected[i]!.text;
+  }
+  return { text: out, crossesSplitSegment };
+}
+
 /** Numbered source lines; only the rows in view are in the document. */
 export function VirtualSourceLines({
   content,
@@ -131,6 +209,25 @@ export function VirtualSourceLines({
     if (remainingPx <= END_REACHED_ROWS * lineHeight) onEndReached();
   }, [items.length, lastIndex, lineHeight, onEndReached, rows.length, scrollOffset]);
   const gutter = `${String(lines.length).length + 1}ch`;
+  const handleCopy = (event: ClipboardEvent<HTMLDivElement>) => {
+    const container = scrollRef.current;
+    const selection = window.getSelection();
+    if (!container || !selection || selection.isCollapsed || selection.rangeCount === 0) return;
+    if (!event.clipboardData) return;
+
+    const parts: string[] = [];
+    let crossesSplitSegment = false;
+    for (let i = 0; i < selection.rangeCount; i += 1) {
+      const serialized = serializeRangeFromSource(container, rows, selection.getRangeAt(i));
+      // Leave selections that extend outside VirtualSourceLines to the browser.
+      if (!serialized) return;
+      if (serialized.crossesSplitSegment) crossesSplitSegment = true;
+      parts.push(serialized.text);
+    }
+    if (!crossesSplitSegment) return;
+    event.clipboardData.setData('text/plain', parts.join('\n'));
+    event.preventDefault();
+  };
   return (
     <div
       {...props}
@@ -140,6 +237,7 @@ export function VirtualSourceLines({
         className,
       )}
       data-slot="virtual-source"
+      onCopy={handleCopy}
     >
       <div
         className={cn('relative p-4', wrap ? 'w-full' : 'w-max min-w-full')}
@@ -217,6 +315,7 @@ function SourceLineContent({
     <span
       {...props}
       className={cn(className, hang && 'relative')}
+      data-source-content=""
       // The indent leaves the inline flow when wrapping, so a row never breaks
       // before the line's first word and continuation rows keep the indent.
       style={hang ? { paddingLeft: `${columns}ch` } : undefined}
