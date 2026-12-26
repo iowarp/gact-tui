@@ -2,6 +2,7 @@ import type { CheckpointRewind } from '@clio/core/v3';
 import { resetSessionActivityQueries } from '@/lib/conditional-poll';
 import { externalAgentQueryKeys } from '@/lib/external-agents';
 import { queryKeys } from '@/lib/query-keys';
+import { retireReloadTranscript } from '@/lib/session-reload-cache';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLayoutEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -121,8 +122,16 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
     deletedMessageIds: readonly string[],
     successMessage: string,
   ) => {
-    if (!isOriginConnection(origin)) return;
+    const targetEndpoint = origin?.endpoint ?? endpoint;
     const targetSessionId = origin?.sessionId ?? sessionId;
+    if (deletedMessageIds.length > 0 && canInvalidateEndpointCache(origin)) {
+      retireReloadTranscript(
+        targetEndpoint,
+        targetSessionId,
+        queryClient.getQueryData(queryKeys.transcriptPage(targetEndpoint, targetSessionId)),
+      );
+    }
+    if (!isOriginConnection(origin)) return;
     removeSessionMessages(targetSessionId, deletedMessageIds);
     if (canApplySessionUi(origin)) toast.success(successMessage);
   };

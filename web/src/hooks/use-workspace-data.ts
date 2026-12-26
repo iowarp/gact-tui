@@ -30,6 +30,7 @@ import { sessionArtifactEntities, sessionArtifactVersionEntities } from '@/lib/s
 import {
   hasReloadSessions,
   hasReloadTranscript,
+  isTranscriptSnapshotRetired,
   readReloadAllSessions,
   readReloadInteractions,
   readReloadSessions,
@@ -590,39 +591,41 @@ export function useWorkspaceData({
       writeReloadAllSessions(settings.endpoint, waitingSessions.data);
     }
   }, [settings.endpoint, waitingSessions.data, waitingSessions.isPlaceholderData]);
+  const activeTranscriptData =
+    transcript.data && !isTranscriptSnapshotRetired(transcript.data) ? transcript.data : undefined;
   useEffect(() => {
-    if (!transcript.data) return;
+    if (!activeTranscriptData) return;
     // While the reader has scrolled far back into history (newer pages evicted),
     // a background tail refetch must not clobber their reading window.
     if (sessionId && useLiveStore.getState().detachedTranscriptSessions[sessionId]) return;
     mergeSnapshots({
-      messages: recordById(transcript.data.messages),
-      tools: recordById(transcript.data.tools),
-      tasks: recordById(transcript.data.tasks),
-      subagents: recordById(transcript.data.subagents),
-      surfaces: recordById(transcript.data.surfaces),
+      messages: recordById(activeTranscriptData.messages),
+      tools: recordById(activeTranscriptData.tools),
+      tasks: recordById(activeTranscriptData.tasks),
+      subagents: recordById(activeTranscriptData.subagents),
+      surfaces: recordById(activeTranscriptData.surfaces),
       message_snapshot_cursors: messageSnapshotCursors(
-        transcript.data.messages,
-        transcript.data.cursor,
+        activeTranscriptData.messages,
+        activeTranscriptData.cursor,
       ),
     });
-  }, [mergeSnapshots, sessionId, transcript.data]);
+  }, [activeTranscriptData, mergeSnapshots, sessionId]);
   useEffect(() => {
-    if (transcript.data && !transcript.isPlaceholderData) {
-      writeReloadTranscript(settings.endpoint, sessionId, transcript.data);
+    if (activeTranscriptData && !transcript.isPlaceholderData) {
+      writeReloadTranscript(settings.endpoint, sessionId, activeTranscriptData);
     }
-  }, [sessionId, settings.endpoint, transcript.data, transcript.isPlaceholderData]);
+  }, [activeTranscriptData, sessionId, settings.endpoint, transcript.isPlaceholderData]);
   useEffect(() => {
-    if (!sessionArtifacts.data && !transcript.data) return;
+    if (!sessionArtifacts.data && !activeTranscriptData) return;
     // Live turns may announce older versions before a transcript refetch. Retain
     // every registered version, not just the head, so those links stay usable.
     const registryArtifacts = sessionArtifacts.data
       ? sessionArtifactVersionEntities(sessionArtifacts.data, sessionId)
       : [];
     mergeSnapshots({
-      artifacts: recordById([...(transcript.data?.artifacts ?? []), ...registryArtifacts]),
+      artifacts: recordById([...(activeTranscriptData?.artifacts ?? []), ...registryArtifacts]),
     });
-  }, [mergeSnapshots, sessionArtifacts.data, sessionId, transcript.data]);
+  }, [activeTranscriptData, mergeSnapshots, sessionArtifacts.data, sessionId]);
 
   const sessionCandidate = streamSession;
   const session = sessionCandidate?.workspace_id === workspaceId ? sessionCandidate : undefined;

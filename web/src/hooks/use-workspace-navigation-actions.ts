@@ -25,7 +25,11 @@ import {
   partialSessionDeleteAffectedIds,
 } from '@/lib/resource-delete';
 import { withoutSessionsData } from '@/lib/session-entity-retention';
-import { dropReloadSessions, dropReloadTranscript } from '@/lib/session-reload-cache';
+import {
+  dropReloadSessions,
+  dropReloadTranscript,
+  retireReloadTranscript,
+} from '@/lib/session-reload-cache';
 import { retainedSessionScope } from '@/hooks/use-session-cache-retention';
 import { useLiveStore } from '@/store/live-store';
 import {
@@ -461,6 +465,13 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
       undoSession: async (targetSessionId) => {
         const origin = captureActionOrigin();
         const result = await repository.undoSession(targetSessionId);
+        if (result.deleted_message_ids.length > 0 && canInvalidateEndpointCache(origin)) {
+          retireReloadTranscript(
+            origin.endpoint,
+            targetSessionId,
+            queryClient.getQueryData(queryKeys.transcriptPage(origin.endpoint, targetSessionId)),
+          );
+        }
         if (isOriginConnection(origin)) {
           useLiveStore.getState().removeSessionMessages(targetSessionId, result.deleted_message_ids);
         }

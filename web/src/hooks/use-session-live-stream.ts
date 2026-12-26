@@ -14,6 +14,7 @@ import { ToastDetailsDescription } from '@/components/ui/sonner';
 import { recordById } from '@/lib/entities';
 import { CONNECTOR_DEPENDENT_READS } from '@/hooks/use-connectors';
 import { queryKeys } from '@/lib/query-keys';
+import { retireReloadTranscript } from '@/lib/session-reload-cache';
 import {
   CONNECTION_PROBE_TIMEOUT_MS,
   LIVE_PROVENANCE_REFRESH_MS,
@@ -161,12 +162,24 @@ export function useSessionLiveStream({
     const science = new ScienceEntryMerger(queryClient, settings.endpoint, sessionId);
     const liveSources = new LiveSourceRefresher(queryClient, settings.endpoint, sessionId);
     let pendingHistoryResetTimer: number | undefined;
+    const isHistoryRemovalEvent = (eventName: string) =>
+      eventName === 'message.deleted' ||
+      eventName === 'session.undo' ||
+      eventName === 'session.rewind';
+    const retireSessionTranscript = (targetSessionId: string) => {
+      retireReloadTranscript(
+        settings.endpoint,
+        targetSessionId,
+        queryClient.getQueryData(queryKeys.transcriptPage(settings.endpoint, targetSessionId)),
+      );
+    };
     const runAuthoritativeHistoryRefresh = () => {
       if (pendingHistoryResetTimer !== undefined) {
         window.clearTimeout(pendingHistoryResetTimer);
         pendingHistoryResetTimer = undefined;
       }
       if (controller.signal.aborted) return;
+      retireSessionTranscript(sessionId);
       const streamPredicate = (query: Query) => refreshedByStream(query, queryClient);
       invalidations.dropKey(
         queryKeys.sessionObservabilityDetail(settings.endpoint, sessionId, 'processes'),
@@ -556,10 +569,16 @@ export function useSessionLiveStream({
         rereadPluginTabs(sessionId);
         notifyA2uiViewersReconnected();
         resetConditionalInteractions(queryClient, settings.endpoint);
-        const replayedHistoryMutation = framesToReplay.some(
-          (candidate) =>
-            candidate.eventName === 'session.undo' || candidate.eventName === 'session.rewind',
-        );
+        const replayedHistorySessionIds = new Set<string>();
+        for (const candidate of framesToReplay) {
+          if (isHistoryRemovalEvent(candidate.eventName)) {
+            replayedHistorySessionIds.add(frameScopeSessionId(candidate) ?? sessionId);
+          }
+        }
+        const replayedHistoryMutation = replayedHistorySessionIds.size > 0;
+        for (const affectedSessionId of replayedHistorySessionIds) {
+          retireSessionTranscript(affectedSessionId);
+        }
         void Promise.allSettled([
           resetSessionActivityQueries(queryClient, settings.endpoint, sessionId, {
             includeFamilyProvenance: true,
@@ -796,8 +815,10 @@ export function useSessionLiveStream({
               batcher.flush();
             }
             if (frame.eventName === 'message.deleted') {
+              retireSessionTranscript(frameScopeSessionId(frame) ?? sessionId);
               scheduleAuthoritativeHistoryRefresh();
             } else if (frame.eventName === 'session.undo' || frame.eventName === 'session.rewind') {
+              retireSessionTranscript(frameScopeSessionId(frame) ?? sessionId);
               runAuthoritativeHistoryRefresh();
             } else {
               const taskUpdate = taskUpdateForFrame(frame);

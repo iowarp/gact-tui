@@ -411,6 +411,47 @@ export function transcriptReconcileToken(
   return `${state.transcriptReconcileVersion}:${sessionVersion}`;
 }
 
+function historyRemovalSessionIds(
+  frames: readonly TransportFrame[],
+  gaps: readonly TransportGap[],
+): string[] {
+  const refusedKeys =
+    gaps.length > 0 ? new Set(gaps.map((gap) => `${gap.event_name}\0${gap.cursor}`)) : null;
+  const sessionIds = new Set<string>();
+  for (const frame of frames) {
+    if (
+      frame.eventName !== 'message.deleted' &&
+      frame.eventName !== 'session.undo' &&
+      frame.eventName !== 'session.rewind'
+    ) {
+      continue;
+    }
+    if (refusedKeys?.has(`${frame.eventName}\0${frame.cursor}`)) continue;
+    const data = frame.data as
+      | {
+          entity_id?: unknown;
+          scope?: { session_id?: unknown };
+          payload?: { session_id?: unknown; id?: unknown };
+        }
+      | null
+      | undefined;
+    const sid =
+      (typeof data?.payload?.session_id === 'string' && data.payload.session_id) ||
+      (typeof data?.scope?.session_id === 'string' && data.scope.session_id) ||
+      (frame.eventName.startsWith('session.') &&
+      typeof data?.payload?.id === 'string' &&
+      data.payload.id.length > 0
+        ? data.payload.id
+        : frame.eventName.startsWith('session.') &&
+            typeof data?.entity_id === 'string' &&
+            data.entity_id.length > 0
+          ? data.entity_id
+          : '');
+    if (sid) sessionIds.add(sid);
+  }
+  return [...sessionIds];
+}
+
 export const useLiveStore = create<LiveStore>((set) => ({
   entities: unconnectedEntities(),
   frameGaps: [],
@@ -474,10 +515,21 @@ export const useLiveStore = create<LiveStore>((set) => ({
         }
       }
       refused = gaps;
+      const invalidatedHistorySessions = historyRemovalSessionIds(frames, gaps);
+      const nextVersions =
+        invalidatedHistorySessions.length > 0
+          ? { ...state.sessionTranscriptReconcileVersions }
+          : undefined;
+      if (nextVersions) {
+        for (const sid of invalidatedHistorySessions) {
+          nextVersions[sid] = (nextVersions[sid] ?? 0) + 1;
+        }
+      }
       return {
         entities,
         frameGaps: [...state.frameGaps, ...gaps].slice(-MAX_RETAINED_FRAME_GAPS),
         error: undefined,
+        ...(nextVersions ? { sessionTranscriptReconcileVersions: nextVersions } : {}),
       };
     });
     return refused;
@@ -571,8 +623,15 @@ export const useLiveStore = create<LiveStore>((set) => ({
     }),
   removeSessionMessages: (sessionId, messageIds) =>
     set((state) => {
+      if (messageIds.length === 0) return state;
       const next = removeSessionMessagesFromState(state.entities, sessionId, messageIds);
-      return next === state.entities ? state : { entities: next };
+      const nextVersions = {
+        ...state.sessionTranscriptReconcileVersions,
+        [sessionId]: (state.sessionTranscriptReconcileVersions[sessionId] ?? 0) + 1,
+      };
+      return next === state.entities
+        ? { sessionTranscriptReconcileVersions: nextVersions }
+        : { entities: next, sessionTranscriptReconcileVersions: nextVersions };
     }),
   dropSessionData: (sessionId) =>
     set((state) => {

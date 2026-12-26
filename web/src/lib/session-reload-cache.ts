@@ -179,6 +179,7 @@ export function writeReloadTranscript(
 
 /** Keep the reload tail for the idle interval after leaving a session. */
 export function touchReloadTranscript(endpoint: string, sessionId: string): void {
+  if (!endpoint || !sessionId || !hasReloadTranscript(endpoint, sessionId)) return;
   try {
     window.sessionStorage.setItem(
       `${cacheKey(endpoint, 'transcript', sessionId)}:used-at`,
@@ -191,7 +192,7 @@ export function touchReloadTranscript(endpoint: string, sessionId: string): void
 
 /** Returns whether a warm reload transcript tail is still present for this session. */
 export function hasReloadTranscript(endpoint: string, sessionId: string): boolean {
-  if (typeof window === 'undefined' || !sessionId) return false;
+  if (typeof window === 'undefined' || !endpoint || !sessionId) return false;
   try {
     return window.sessionStorage.getItem(cacheKey(endpoint, 'transcript', sessionId)) !== null;
   } catch {
@@ -199,14 +200,40 @@ export function hasReloadTranscript(endpoint: string, sessionId: string): boolea
   }
 }
 
+const retiredTranscriptSnapshots = new WeakSet<object>();
+
+/** Returns whether a cached transcript page predates an acknowledged history removal. */
+export function isTranscriptSnapshotRetired(snapshot: unknown): boolean {
+  return Boolean(
+    snapshot && typeof snapshot === 'object' && retiredTranscriptSnapshots.has(snapshot),
+  );
+}
+
 /** Retire the disposable reload tail alongside normalized and query data. */
 export function dropReloadTranscript(endpoint: string, sessionId: string): void {
+  if (typeof window === 'undefined' || !endpoint || !sessionId) return;
   try {
     const key = cacheKey(endpoint, 'transcript', sessionId);
     window.sessionStorage.removeItem(key);
     window.sessionStorage.removeItem(`${key}:used-at`);
   } catch {
     /* Browser storage may be unavailable. */
+  }
+}
+
+/**
+ * Retire both the tab's reload snapshot and any in-memory cached transcript page
+ * that predates an acknowledged history removal, so an interrupted follow-up
+ * read cannot re-admit discarded messages on remount or session switch.
+ */
+export function retireReloadTranscript(
+  endpoint: string,
+  sessionId: string,
+  cachedSnapshot?: unknown,
+): void {
+  dropReloadTranscript(endpoint, sessionId);
+  if (cachedSnapshot && typeof cachedSnapshot === 'object') {
+    retiredTranscriptSnapshots.add(cachedSnapshot);
   }
 }
 
