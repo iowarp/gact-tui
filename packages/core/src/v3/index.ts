@@ -87,6 +87,7 @@ export * from './plugin-tab-contract.js';
 export * from './session-settings-domain.js';
 export * from './tool-settings-schemas.js';
 export * from './reducer.js';
+export * from './session-pruning.js';
 export * from './timestamps.js';
 export * from './variant-domain.js';
 export * from './variant-reducer.js';

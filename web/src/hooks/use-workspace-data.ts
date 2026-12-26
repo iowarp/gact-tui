@@ -5,7 +5,7 @@ import { readConditionalInteractions } from '@/lib/conditional-poll';
 import { queryKeys } from '@/lib/query-keys';
 import { QUERY_RESULT_FIELDS } from '@/lib/query-notify';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
-import { TransportError } from '@clio/core/v3';
+import { messageSnapshotCursors, TransportError } from '@clio/core/v3';
 import { retryRead } from '@/lib/connection-attempt';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import * as workspaceRouteState from '@/components/clio/workspace-route-state';
@@ -486,6 +486,10 @@ export function useWorkspaceData({
       tasks: recordById(transcript.data.tasks),
       subagents: recordById(transcript.data.subagents),
       surfaces: recordById(transcript.data.surfaces),
+      message_snapshot_cursors: messageSnapshotCursors(
+        transcript.data.messages,
+        transcript.data.cursor,
+      ),
     });
   }, [mergeSnapshots, sessionId, transcript.data]);
   useEffect(() => {

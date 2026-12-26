@@ -1,4 +1,4 @@
-import type { Message } from '@clio/core/v3';
+import { messageSnapshotCursors, type Message } from '@clio/core/v3';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { recordById } from '@/lib/entities';
 import {
@@ -170,6 +170,7 @@ export function useTranscriptWindow(
           tasks: recordById(page.tasks),
           subagents: recordById(page.subagents),
           surfaces: recordById(page.surfaces),
+          message_snapshot_cursors: messageSnapshotCursors(page.messages, page.cursor),
         });
 
         const newPage: LoadedPage = {
@@ -252,6 +253,7 @@ export function useTranscriptWindow(
           tasks: recordById(page.tasks),
           subagents: recordById(page.subagents),
           surfaces: recordById(page.surfaces),
+          message_snapshot_cursors: messageSnapshotCursors(page.messages, page.cursor),
         });
 
         const basePages = stateRef.current.loadedPages;
@@ -314,6 +316,7 @@ export function useTranscriptWindow(
         tasks: recordById(page.tasks),
         subagents: recordById(page.subagents),
         surfaces: recordById(page.surfaces),
+        message_snapshot_cursors: messageSnapshotCursors(page.messages, page.cursor),
       });
       pruneSessionTranscript(sessionId, new Set(tailIds));
       setTranscriptWindowDetached(sessionId, false);

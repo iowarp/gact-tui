@@ -2822,6 +2822,7 @@ message.block.upserted implemented
 message.canvas implemented
 message.cancelled implemented
 message.completed implemented
+message.deleted implemented
 message.upserted implemented
 mcp_app_closed implemented
 mcp_app_tool_call implemented
@@ -2843,7 +2844,9 @@ resource.processing_failed implemented
 resource.processing_started implemented
 resource.ready implemented
 resource.upload_progress implemented
+session.rewind implemented
 session.settings.updated implemented
+session.undo implemented
 session.updated implemented
 session.upserted implemented
 session.work.updated implemented

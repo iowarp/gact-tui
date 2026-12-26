@@ -4,6 +4,8 @@ import {
   createEntityState,
   mergeVariantRuns,
   isToolExecutionSnapshot,
+  removeSessionMessagesFromState,
+  sessionMessageCursorKey,
   type VariantRuns,
   type EntityState,
   type StreamState,
@@ -65,9 +67,10 @@ interface LiveStore {
    */
   pruneSessionTranscript: (sessionId: string, keepMessageIds: ReadonlySet<string>) => void;
   /**
-   * Remove messages the service deleted (undo, rewind). The stream owns rows it
-   * wrote, so a transcript refetch alone would keep them; the service's GACT 0.3
-   * stream carries no message deletion.
+   * Remove messages the service deleted (undo, rewind) together with any
+   * session-scoped tool/task/subagent/surface records owned only by them.
+   * Used for immediate initiating-view removal alongside the stream's
+   * `message.deleted` / `session.undo` / `session.rewind` events.
    */
   removeSessionMessages: (sessionId: string, messageIds: readonly string[]) => void;
   dropSessionData: (sessionId: string) => void;
@@ -184,6 +187,8 @@ function mergeEntityMap(
 /** `a2ui.action.*` statuses that will never change again — see below. */
 const TERMINAL_A2UI_LIFECYCLE_STATUSES = new Set(['consumed', 'failed', 'duplicate']);
 
+const MESSAGE_OWNED_SNAPSHOT_MAPS = ['tools', 'tasks', 'subagents', 'surfaces'] as const;
+
 function mergedState(
   state: LiveStore,
   snapshot: Partial<EntityState>,
@@ -191,7 +196,120 @@ function mergedState(
 ): Partial<LiveStore> {
   const streamOwned = streamOwnedIds(state.entities.revisions);
   const entities: EntityState = { ...state.entities };
-  for (const [key, value] of Object.entries(snapshot)) {
+
+  // Filter stale pre-deletion REST messages (and entities owned solely by them)
+  // while advancing alive cursor watermarks for accepted snapshot messages.
+  let effectiveSnapshot = snapshot;
+  const incomingCursors = snapshot.message_snapshot_cursors;
+  if (snapshot.messages || incomingCursors) {
+    const existingDeleted = state.entities.deleted_message_cursors ?? {};
+    let nextSnapshotCursors = state.entities.message_snapshot_cursors
+      ? { ...state.entities.message_snapshot_cursors }
+      : undefined;
+    let nextDeletedCursors: Record<string, number> | undefined;
+    let snapshotCursorsChanged = false;
+    let deletedCursorsChanged = false;
+
+    if (snapshot.messages) {
+      const skippedMessageIds = new Set<string>();
+      const ownedBySkipped = new Set<string>();
+      const referencedByAccepted = new Set<string>();
+      const filteredMessages: EntityState['messages'] = {};
+
+      for (const [id, message] of Object.entries(snapshot.messages)) {
+        const key = sessionMessageCursorKey(message.session_id, id);
+        const snapCursor = incomingCursors?.[key];
+        const delCursor = existingDeleted[key];
+        if (delCursor !== undefined && snapCursor !== undefined && snapCursor < delCursor) {
+          skippedMessageIds.add(id);
+          for (const block of message.blocks) {
+            for (const [field, fieldValue] of Object.entries(block)) {
+              if (field.endsWith('_id') && typeof fieldValue === 'string') {
+                ownedBySkipped.add(fieldValue);
+              }
+            }
+          }
+          continue;
+        }
+        filteredMessages[id] = message;
+        for (const block of message.blocks) {
+          for (const [field, fieldValue] of Object.entries(block)) {
+            if (field.endsWith('_id') && typeof fieldValue === 'string') {
+              referencedByAccepted.add(fieldValue);
+            }
+          }
+        }
+        if (snapCursor !== undefined) {
+          nextSnapshotCursors ??= {};
+          const prevSnap = nextSnapshotCursors[key];
+          if (prevSnap === undefined || snapCursor > prevSnap) {
+            nextSnapshotCursors[key] = snapCursor;
+            snapshotCursorsChanged = true;
+          }
+          if (delCursor !== undefined) {
+            nextDeletedCursors ??= { ...existingDeleted };
+            delete nextDeletedCursors[key];
+            deletedCursorsChanged = true;
+          }
+        }
+      }
+
+      if (skippedMessageIds.size > 0) {
+        if (snapshot.surfaces) {
+          for (const surface of Object.values(snapshot.surfaces)) {
+            if (surface.message_id && skippedMessageIds.has(surface.message_id)) {
+              ownedBySkipped.add(surface.id);
+            }
+          }
+        }
+        const filteredSnapshot: Partial<EntityState> = {
+          ...snapshot,
+          messages: filteredMessages,
+        };
+        for (const mapKey of MESSAGE_OWNED_SNAPSHOT_MAPS) {
+          const rows = snapshot[mapKey];
+          if (!rows) continue;
+          const kept: Record<string, unknown> = {};
+          let mapFiltered = false;
+          for (const [rowId, rowValue] of Object.entries(rows)) {
+            if (ownedBySkipped.has(rowId) && !referencedByAccepted.has(rowId)) {
+              mapFiltered = true;
+              continue;
+            }
+            kept[rowId] = rowValue;
+          }
+          if (mapFiltered) Reflect.set(filteredSnapshot, mapKey, kept);
+        }
+        effectiveSnapshot = filteredSnapshot;
+      }
+    } else if (incomingCursors) {
+      for (const [key, snapCursor] of Object.entries(incomingCursors)) {
+        const delCursor = existingDeleted[key];
+        if (delCursor !== undefined && snapCursor < delCursor) continue;
+        nextSnapshotCursors ??= {};
+        const prevSnap = nextSnapshotCursors[key];
+        if (prevSnap === undefined || snapCursor > prevSnap) {
+          nextSnapshotCursors[key] = snapCursor;
+          snapshotCursorsChanged = true;
+        }
+        if (delCursor !== undefined) {
+          nextDeletedCursors ??= { ...existingDeleted };
+          delete nextDeletedCursors[key];
+          deletedCursorsChanged = true;
+        }
+      }
+    }
+
+    if (snapshotCursorsChanged && nextSnapshotCursors) {
+      entities.message_snapshot_cursors = nextSnapshotCursors;
+    }
+    if (deletedCursorsChanged && nextDeletedCursors) {
+      entities.deleted_message_cursors = nextDeletedCursors;
+    }
+  }
+
+  for (const [key, value] of Object.entries(effectiveSnapshot)) {
+    if (key === 'message_snapshot_cursors' || key === 'deleted_message_cursors') continue;
     if (isEntityMapKey(key) && value) {
       Reflect.set(
         entities,
@@ -308,6 +426,8 @@ export const useLiveStore = create<LiveStore>((set) => ({
       entities: {
         ...state.entities,
         ...snapshot,
+        message_snapshot_cursors: snapshot.message_snapshot_cursors ?? {},
+        deleted_message_cursors: {},
         // Drop transient connecting/retrying infrastructure spinners on reconnect so
         // an already-finished server whose ready event was missed during the gap never
         // stays stuck spinning; keep ready/failed state intact.
@@ -354,14 +474,7 @@ export const useLiveStore = create<LiveStore>((set) => ({
     }),
   removeSessionMessages: (sessionId, messageIds) =>
     set((state) => {
-      if (messageIds.length === 0) return state;
-      const deleted = new Set(messageIds);
-      const keep = new Set(
-        Object.values(state.entities.messages)
-          .filter((message) => message.session_id === sessionId && !deleted.has(message.id))
-          .map((message) => message.id),
-      );
-      const next = pruneSessionTranscriptWindow(state.entities, sessionId, keep);
+      const next = removeSessionMessagesFromState(state.entities, sessionId, messageIds);
       return next === state.entities ? state : { entities: next };
     }),
   dropSessionData: (sessionId) =>

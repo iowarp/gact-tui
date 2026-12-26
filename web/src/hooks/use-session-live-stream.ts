@@ -1,5 +1,11 @@
 import { createElement, useEffect, useRef, useState } from 'react';
-import { flowRunActive, type AgentTaskRecord, type FlowRun, type TransportFrame } from '@clio/core/v3';
+import {
+  flowRunActive,
+  messageSnapshotCursors,
+  type AgentTaskRecord,
+  type FlowRun,
+  type TransportFrame,
+} from '@clio/core/v3';
 import { useQueryClient, type Query, type QueryClient, type QueryKey } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ToastDetailsDescription } from '@/components/ui/sonner';
@@ -231,6 +237,7 @@ export function useSessionLiveStream({
         subagents: recordById(transcript.subagents),
         artifacts: recordById(transcript.artifacts),
         surfaces: { ...recordById(transcript.surfaces), ...recordById(surfaces) },
+        message_snapshot_cursors: messageSnapshotCursors(transcript.messages, transcript.cursor),
         revisions: {},
       });
       resumeCursor = transcript.cursor ?? resumeCursor;
@@ -334,7 +341,8 @@ export function useSessionLiveStream({
               frame.eventName === 'external_agent.tool_call' ||
               frame.eventName === 'external_agent.permission_declined' ||
               frame.eventName === 'turn.completed' ||
-              frame.eventName === 'message.completed'
+              frame.eventName === 'message.completed' ||
+              frame.eventName === 'session.rewind'
             ) {
               void queryClient.invalidateQueries({
                 queryKey: externalAgentQueryKeys.diff(scope, sessionId),
@@ -348,7 +356,11 @@ export function useSessionLiveStream({
               invalidatePluginPages(queryClient);
               invalidateA2uiSessionCatalogs(queryClient, sessionId);
             }
-            if (frame.eventName === 'message.completed') {
+            if (
+              frame.eventName === 'message.completed' ||
+              frame.eventName === 'session.undo' ||
+              frame.eventName === 'session.rewind'
+            ) {
               batcher.flush();
             }
             const taskUpdate = taskUpdateForFrame(frame);
@@ -363,7 +375,12 @@ export function useSessionLiveStream({
                 cursor: frame.cursor,
               }),
             );
-            if (frame.eventName === 'message.completed' || frame.eventName === 'turn.completed') {
+            if (
+              frame.eventName === 'message.completed' ||
+              frame.eventName === 'turn.completed' ||
+              frame.eventName === 'session.undo' ||
+              frame.eventName === 'session.rewind'
+            ) {
               invalidations.flushThrottled();
             }
             const notice = streamNoticeForFrame(frame);
@@ -439,6 +456,7 @@ export function useSessionLiveStream({
           subagents: recordById(transcript.subagents),
           artifacts: recordById(transcript.artifacts),
           surfaces: { ...recordById(transcript.surfaces), ...recordById(surfaces) },
+          message_snapshot_cursors: messageSnapshotCursors(transcript.messages, transcript.cursor),
           revisions: {},
         });
         rereadPluginTabs(sessionId);
@@ -699,6 +717,25 @@ export function queryInvalidationKeysForEvent({
   if (isSessionArtifactEvent(eventName)) {
     keys.push(queryKeys.sessionArtifacts(endpoint, sessionId));
   }
+  if (
+    eventName === 'message.deleted' ||
+    eventName === 'session.undo' ||
+    eventName === 'session.rewind'
+  ) {
+    keys.push(
+      queryKeys.transcript(endpoint, sessionId),
+      queryKeys.allSessionReads(endpoint),
+      queryKeys.sessionArtifacts(endpoint, sessionId),
+      queryKeys.sessionObservability(endpoint, sessionId),
+      queryKeys.sessionContext(endpoint, sessionId),
+      queryKeys.pendingSteers(endpoint, sessionId),
+      queryKeys.sessionsWaiting(endpoint),
+      queryKeys.pendingInteractions(endpoint),
+      queryKeys.pendingApprovals(endpoint),
+      queryKeys.key('pending-questions', endpoint),
+      queryKeys.key('flow-questions', endpoint, sessionId),
+    );
+  }
   if (eventName === 'message.completed') {
     keys.push(
       queryKeys.transcript(endpoint, sessionId),
@@ -753,6 +790,9 @@ export function queryInvalidationKeysForEvent({
   if (
     eventName === 'semantic.event' ||
     eventName === 'message.completed' ||
+    eventName === 'message.deleted' ||
+    eventName === 'session.undo' ||
+    eventName === 'session.rewind' ||
     isProcessEvent(eventName) ||
     isSessionArtifactEvent(eventName)
   ) {

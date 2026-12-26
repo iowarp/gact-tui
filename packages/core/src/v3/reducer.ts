@@ -2,6 +2,11 @@ import type { EntityState, Message, MessageBlock, Session, TransportGap } from '
 import type { UsageSnapshot } from './usage-domain.js';
 import type { EventEnvelope } from './schemas.js';
 import { mergeToolInvocation, taskUpdateSchema } from './tool-execution.js';
+import {
+  parseTimelineCursor,
+  removeSessionMessagesFromState,
+  sessionMessageCursorKey,
+} from './session-pruning.js';
 import { compareIsoTimestamps } from './timestamps.js';
 import {
   a2uiActionLifecycleSchema,
@@ -71,6 +76,8 @@ export function createEntityState(): EntityState {
     active_turns: {},
     responded_turns: {},
     revisions: {},
+    message_snapshot_cursors: {},
+    deleted_message_cursors: {},
     processed_cursors: [],
     gaps: [],
   };
@@ -205,6 +212,66 @@ function recordRevision(
 ): Record<string, number> {
   if (!entityId || revision === undefined) return state.revisions;
   return { ...state.revisions, [entityId]: revision };
+}
+
+function isMessageAliveAtOrAfter(
+  state: EntityState,
+  sessionId: string,
+  messageId: string,
+  framePos: number | null,
+): boolean {
+  if (framePos === null) return false;
+  const aliveCursor =
+    state.message_snapshot_cursors?.[sessionMessageCursorKey(sessionId, messageId)];
+  return aliveCursor !== undefined && framePos <= aliveCursor;
+}
+
+function isStaleDeletedMessageFrame(
+  state: EntityState,
+  sessionId: string | undefined,
+  messageId: string,
+  framePos: number | null,
+): boolean {
+  if (!sessionId || framePos === null) return false;
+  const deletedCursor =
+    state.deleted_message_cursors?.[sessionMessageCursorKey(sessionId, messageId)];
+  return deletedCursor !== undefined && framePos <= deletedCursor;
+}
+
+function withoutDeletedMessageCursor(
+  state: EntityState,
+  sessionId: string,
+  messageId: string,
+): Record<string, number> | undefined {
+  const existing = state.deleted_message_cursors;
+  const key = sessionMessageCursorKey(sessionId, messageId);
+  if (!existing || !(key in existing)) return existing;
+  const next = { ...existing };
+  delete next[key];
+  return next;
+}
+
+function applyDeletedMessageIds(
+  base: EntityState,
+  sessionId: string,
+  messageIds: readonly string[],
+  framePos: number | null,
+): EntityState {
+  const eligible = messageIds.filter(
+    (id) => id.length > 0 && !isMessageAliveAtOrAfter(base, sessionId, id, framePos),
+  );
+  if (eligible.length === 0) return base;
+  const pruned = removeSessionMessagesFromState(base, sessionId, eligible);
+  if (framePos === null) return pruned;
+  const deletedCursors = { ...pruned.deleted_message_cursors };
+  for (const id of eligible) {
+    const key = sessionMessageCursorKey(sessionId, id);
+    const previous = deletedCursors[key];
+    if (previous === undefined || framePos > previous) {
+      deletedCursors[key] = framePos;
+    }
+  }
+  return { ...pruned, deleted_message_cursors: deletedCursors };
 }
 
 function appendDelta(message: Message, blockId: string, delta: string): Message {
@@ -351,11 +418,59 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
     }
     case 'message.upserted': {
       const message = messageSchema.parse(envelope.payload);
+      const framePos = parseTimelineCursor(frame.cursor, envelope.entity_revision);
+      if (isStaleDeletedMessageFrame(base, message.session_id, message.id, framePos)) {
+        return base;
+      }
       return {
         ...base,
         revisions,
+        deleted_message_cursors: withoutDeletedMessageCursor(base, message.session_id, message.id),
         messages: { ...base.messages, [message.id]: message },
         compactions: settleCompactions(base.compactions, message),
+      };
+    }
+    case 'message.deleted': {
+      const payload = (envelope.payload ?? {}) as {
+        id?: unknown;
+        message_id?: unknown;
+        session_id?: unknown;
+      };
+      const messageId =
+        (typeof payload.message_id === 'string' && payload.message_id) ||
+        (typeof payload.id === 'string' && payload.id) ||
+        (typeof envelope.entity_id === 'string' ? envelope.entity_id : '');
+      const sessionId =
+        (typeof payload.session_id === 'string' && payload.session_id) ||
+        (envelope.scope.session_id ?? '');
+      if (!messageId || !sessionId) return base;
+      const framePos = parseTimelineCursor(frame.cursor, envelope.entity_revision);
+      return applyDeletedMessageIds(base, sessionId, [messageId], framePos);
+    }
+    case 'session.undo':
+    case 'session.rewind': {
+      const payload = (envelope.payload ?? {}) as {
+        id?: unknown;
+        session_id?: unknown;
+        deleted_message_ids?: unknown;
+      };
+      const sessionId =
+        (typeof payload.session_id === 'string' && payload.session_id) ||
+        (typeof payload.id === 'string' && payload.id) ||
+        envelope.scope.session_id ||
+        envelope.entity_id ||
+        '';
+      if (!sessionId) return { ...base, revisions };
+      const deletedIds = Array.isArray(payload.deleted_message_ids)
+        ? payload.deleted_message_ids.filter(
+            (id): id is string => typeof id === 'string' && id.length > 0,
+          )
+        : [];
+      const framePos = parseTimelineCursor(frame.cursor, envelope.entity_revision);
+      const next = applyDeletedMessageIds(base, sessionId, deletedIds, framePos);
+      return {
+        ...next,
+        revisions: recordRevision(next, envelope.entity_id, envelope.entity_revision),
       };
     }
     case 'session.upserted': {
@@ -375,6 +490,17 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
         subagent?: unknown;
       };
       if (typeof payload.message_id !== 'string') throw new Error('Invalid message block owner');
+      if (
+        !(payload.message_id in base.messages) &&
+        isStaleDeletedMessageFrame(
+          base,
+          envelope.scope.session_id,
+          payload.message_id,
+          parseTimelineCursor(frame.cursor, envelope.entity_revision),
+        )
+      ) {
+        return base;
+      }
       const message = ensureLiveMessage(base, envelope, payload.message_id);
       if (!message) {
         return recordMissingEntity(
@@ -419,6 +545,17 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
       ) {
         throw new Error('Invalid message.block.delta payload');
       }
+      if (
+        !(payload.message_id in base.messages) &&
+        isStaleDeletedMessageFrame(
+          base,
+          envelope.scope.session_id,
+          payload.message_id,
+          parseTimelineCursor(frame.cursor, envelope.entity_revision),
+        )
+      ) {
+        return base;
+      }
       const message = ensureLiveMessage(base, envelope, payload.message_id);
       if (!message) {
         return recordMissingEntity(
@@ -452,6 +589,17 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
         typeof payload.text !== 'string'
       ) {
         throw new Error('Invalid message.block.completed payload');
+      }
+      if (
+        !(payload.message_id in base.messages) &&
+        isStaleDeletedMessageFrame(
+          base,
+          envelope.scope.session_id,
+          payload.message_id,
+          parseTimelineCursor(frame.cursor, envelope.entity_revision),
+        )
+      ) {
+        return base;
       }
       const message = ensureLiveMessage(base, envelope, payload.message_id);
       if (!message) {
@@ -494,6 +642,17 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
       ) {
         throw new Error('Invalid message.canvas payload');
       }
+      if (
+        !(payload.message_id in base.messages) &&
+        isStaleDeletedMessageFrame(
+          base,
+          envelope.scope.session_id,
+          payload.message_id,
+          parseTimelineCursor(frame.cursor, envelope.entity_revision),
+        )
+      ) {
+        return base;
+      }
       const message = ensureLiveMessage(base, envelope, payload.message_id);
       if (!message) {
         return recordMissingEntity(
@@ -519,6 +678,17 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
     }
     case 'message.completed': {
       const payload = messageCompletionSchema.parse(envelope.payload);
+      if (
+        !(payload.message_id in base.messages) &&
+        isStaleDeletedMessageFrame(
+          base,
+          envelope.scope.session_id,
+          payload.message_id,
+          parseTimelineCursor(frame.cursor, envelope.entity_revision),
+        )
+      ) {
+        return base;
+      }
       const message = ensureLiveMessage(base, envelope, payload.message_id);
       if (!message) {
         return recordMissingEntity(
