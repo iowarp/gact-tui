@@ -392,6 +392,15 @@ function addUsage(
   };
 }
 
+function advanceTimelineCursor(current: string | undefined, incoming: string): string {
+  const currentPos = parseTimelineCursor(current);
+  const incomingPos = parseTimelineCursor(incoming);
+  if (currentPos !== null && incomingPos !== null) {
+    return incomingPos >= currentPos ? incoming : (current as string);
+  }
+  return incoming;
+}
+
 export function reduceTransportFrame(state: EntityState, frame: TransportFrame): EntityState {
   const timelineCursor = frame.cursor !== '' && frame.cursor !== '0';
   if (timelineCursor && state.processed_cursors.includes(frame.cursor)) return state;
@@ -402,7 +411,7 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
     : state.processed_cursors;
   const base: EntityState = {
     ...state,
-    cursor: timelineCursor ? frame.cursor : state.cursor,
+    cursor: timelineCursor ? advanceTimelineCursor(state.cursor, frame.cursor) : state.cursor,
     processed_cursors: cursors,
   };
   if (!shouldApplyRevision(base, envelope.entity_id, envelope.entity_revision)) {
