@@ -43,6 +43,14 @@ interface SseBridgeMessage {
   data?: string;
   id?: string;
   message?: string;
+  status?: number;
+  status_text?: string;
+  headers?: Record<string, string>;
+  body?: string;
+  code?: string;
+  details?: unknown;
+  retry_after_ms?: number;
+  retry_after_s?: number;
 }
 
 interface SseBridgePayload {
@@ -217,11 +225,7 @@ export class TauriClioTransport implements ClioTransport {
           failure = error instanceof Error ? error : new Error('Native SSE frame is invalid');
         }
       } else if (message.kind === 'error') {
-        failure = new TransportError(
-          message.message ?? 'Native live connection failed',
-          undefined,
-          'native_stream_failed',
-        );
+        failure = decodeSseBridgeError(message);
       } else if (message.kind === 'closed') {
         closed = true;
       }
@@ -392,4 +396,31 @@ function decodeErrorBody(body: string): {
   } catch {
     return {};
   }
+}
+
+function decodeSseBridgeError(message: SseBridgeMessage): TransportError {
+  const decoded = message.body ? decodeErrorBody(message.body) : {};
+  const status =
+    typeof message.status === 'number' && Number.isFinite(message.status)
+      ? message.status
+      : undefined;
+  const explicitRetryMs =
+    typeof message.retry_after_ms === 'number' &&
+    Number.isFinite(message.retry_after_ms) &&
+    message.retry_after_ms >= 0
+      ? message.retry_after_ms
+      : retryAfterMs(
+          headerValue(message.headers, 'Retry-After'),
+          decoded.retryAfterS ?? message.retry_after_s,
+        );
+  const code =
+    decoded.code ?? message.code ?? (status === undefined ? 'native_stream_failed' : undefined);
+  const details = decoded.details ?? message.details;
+  const text =
+    decoded.message ||
+    message.message ||
+    (status !== undefined
+      ? `Native live connection failed with ${status}${message.status_text ? ` ${message.status_text}` : ''}`
+      : 'Native live connection failed');
+  return new TransportError(text, status, code, details, explicitRetryMs);
 }

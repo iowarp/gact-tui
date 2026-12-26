@@ -403,4 +403,64 @@ describe('TauriClioTransport', () => {
     expect(headers['Last-Event-ID']).toBe('43');
     expect(bridge.calls.some((call) => call.command === 'gact_sse_close')).toBe(true);
   });
+
+  it('preserves structured startup refusal and Retry-After from native SSE errors', async () => {
+    class StructuredSseErrorBridge extends FakeBridge {
+      private sseHandler?: (event: { payload: unknown }) => void;
+
+      public override async listen<T>(
+        _event: string,
+        handler: (event: { payload: T }) => void,
+      ): Promise<() => void> {
+        this.sseHandler = handler as (event: { payload: unknown }) => void;
+        return () => {
+          this.sseHandler = undefined;
+        };
+      }
+
+      public override async invoke<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+        this.calls.push({ command, args });
+        if (command === 'gact_sse_open') {
+          queueMicrotask(() => {
+            this.sseHandler?.({
+              payload: {
+                client_id: 'test-client',
+                message: {
+                  kind: 'error',
+                  status: 503,
+                  headers: { 'retry-after': '1' },
+                  body: JSON.stringify({
+                    error: {
+                      error: 'task_runtime_starting',
+                      message: 'Durable task services are starting.',
+                      details: { readiness: 'starting' },
+                      retry_after_s: 1,
+                    },
+                  }),
+                },
+              },
+            });
+          });
+          return 9 as T;
+        }
+        return undefined as T;
+      }
+    }
+
+    const transport = new TauriClioTransport({
+      endpoint: 'http://127.0.0.1',
+      bridge: new StructuredSseErrorBridge(),
+      clientId: () => 'test-client',
+    });
+    const iterator = transport
+      .stream({ connection_id: 'auth-global' })
+      [Symbol.asyncIterator]();
+
+    await expect(iterator.next()).rejects.toMatchObject({
+      status: 503,
+      code: 'task_runtime_starting',
+      details: { readiness: 'starting' },
+      retryAfterMs: 1000,
+    });
+  });
 });

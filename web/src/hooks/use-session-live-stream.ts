@@ -23,9 +23,13 @@ import {
   STREAM_RECONNECT_BASE_MS,
   TRANSCRIPT_PAGE_SIZE,
 } from '@/lib/runtime-limits';
-import { serviceUnreachable } from '@/lib/connection-attempt';
+import { serviceStillStarting, serviceUnreachable } from '@/lib/connection-attempt';
 import { FrameBatcher } from '@/lib/streaming/frame-batcher';
-import { abortableDelay, nextReconnectDelay } from '@/lib/streaming/reconnect';
+import {
+  abortableDelay,
+  nextReconnectDelay,
+  streamReconnectStep,
+} from '@/lib/streaming/reconnect';
 import { frameGapNotice, streamNoticeForFrame } from '@/lib/streaming/stream-notices';
 import { LiveSourceRefresher } from '@/lib/streaming/live-source-updates';
 import { ScienceEntryMerger } from '@/lib/streaming/science-log-updates';
@@ -217,6 +221,7 @@ export function useSessionLiveStream({
     let resumeCursor = initialCursorRef.current;
     const streamKey = `${settings.endpoint}:${workspaceId}:${sessionId}`;
     let reconcileBeforeConnect = openedStreamKeyRef.current === streamKey;
+    let everConnected = reconcileBeforeConnect;
     openedStreamKeyRef.current = streamKey;
     let gapReconcileController: AbortController | null = null;
     let gapRetryController: AbortController | null = null;
@@ -301,10 +306,15 @@ export function useSessionLiveStream({
     let isOffline = false;
     const reportDrop = async (error?: unknown) => {
       abortGapReconcile();
-      reconcileBeforeConnect = true;
+      const stillStarting = serviceStillStarting(error instanceof Error ? error : undefined);
+      // Do not trigger a 4-endpoint disconnect reconciliation on initial startup
+      // refusals before the stream has ever connected.
+      if (everConnected || !stillStarting) {
+        reconcileBeforeConnect = true;
+      }
       failingSince ??= performance.now();
       if (isOffline) return;
-      if (performance.now() - failingSince < STREAM_OFFLINE_AFTER_MS) {
+      if (stillStarting || performance.now() - failingSince < STREAM_OFFLINE_AFTER_MS) {
         setStreamState('reconnecting');
         return;
       }
@@ -704,6 +714,7 @@ export function useSessionLiveStream({
     const consume = async () => {
       setStreamState('connecting');
       while (!controller.signal.aborted) {
+        let lastError: unknown;
         try {
           let reconciledBeforeOpen = false;
           if (reconcileBeforeConnect) {
@@ -725,6 +736,7 @@ export function useSessionLiveStream({
             cursor,
             controller.signal,
           )) {
+            everConnected = true;
             reconnectDelay = STREAM_RECONNECT_BASE_MS;
             failingSince = undefined;
             isOffline = false;
@@ -856,10 +868,13 @@ export function useSessionLiveStream({
             setStreamState('reconnecting');
             break;
           }
+          lastError = error;
           await reportDrop(error);
         }
-        await abortableDelay(controller, reconnectDelay);
-        reconnectDelay = nextReconnectDelay(reconnectDelay);
+        if (controller.signal.aborted) break;
+        const step = streamReconnectStep(reconnectDelay, lastError);
+        await abortableDelay(controller, step.waitMs);
+        reconnectDelay = step.nextBackoffMs;
       }
     };
     void consume();

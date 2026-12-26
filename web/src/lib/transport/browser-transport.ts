@@ -209,7 +209,20 @@ export class BrowserClioTransport implements ClioTransport {
         'network_unavailable',
       );
     }
-    if (!response.ok || !response.body) {
+    if (!response.ok) {
+      signal?.removeEventListener('abort', onCallerAbort);
+      unloadTarget?.removeEventListener('beforeunload', onPageUnload);
+      unloadTarget?.removeEventListener('pagehide', onPageUnload);
+      const error = await decodeErrorResponse(response);
+      throw new TransportError(
+        error.message || `Live connection failed with ${response.status} ${response.statusText}`,
+        response.status,
+        error.code,
+        error.details,
+        retryAfterMs(response.headers.get('Retry-After'), error.retryAfterS),
+      );
+    }
+    if (!response.body) {
       signal?.removeEventListener('abort', onCallerAbort);
       unloadTarget?.removeEventListener('beforeunload', onPageUnload);
       unloadTarget?.removeEventListener('pagehide', onPageUnload);

@@ -566,11 +566,19 @@ export const QUERY_RETRY_COUNT = 1;
 
 /**
  * Retries for a read the service refused because it is still starting (503
- * `task_runtime_starting`). Unit: attempts after the first. At the 2 s backoff ceiling
- * this waits about three minutes, longer than a slow agent start, before showing the
- * failure and its Retry.
+ * `task_runtime_starting`) when the response omitted an explicit `Retry-After`.
+ * Unit: attempts after the first. At the 2 s backoff ceiling this waits about three
+ * minutes, longer than a slow agent start, before showing the failure and its Retry.
  */
 export const STARTING_READ_RETRIES = 90;
+
+/**
+ * Total startup wait window for reads refused with 503 `task_runtime_starting` and an
+ * explicit `Retry-After` / `retry_after_s`. Unit: milliseconds. Sizing the retry budget
+ * against this window preserves the ~3 minute coverage whether the server asks for 1 s,
+ * 2 s, or a longer cadence.
+ */
+export const STARTING_READ_WAIT_MS = 180_000;
 
 /**
  * Retries for one service availability probe. Unit: attempts after the first.

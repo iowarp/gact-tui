@@ -37,10 +37,9 @@ import { PluginPageView } from '@/components/clio/plugin-page-view';
 import { useRepository } from '@/hooks/use-repository';
 import { invalidatePluginPages } from '@/lib/a2ui/plugin-pages';
 import { openPluginPage, usePluginPageState } from '@/lib/a2ui/plugin-tab-store';
-import { readRetryDelayMs, serviceStillStarting } from '@/lib/connection-attempt';
+import { readRetryDelayMs, shouldRetryStartingRead } from '@/lib/connection-attempt';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
-import { STARTING_READ_RETRIES } from '@/lib/runtime-limits';
 import { cn } from '@/lib/utils';
 import { useConnectionSettings } from '@/providers/connection-provider';
 
@@ -333,7 +332,7 @@ export function ComputePageView({
   const sitesQuery = useQuery({
     queryKey: queryKeys.key('compute-sites', settings.endpoint, scope),
     queryFn: ({ signal }) => repository.computeSites(signal),
-    retry: (failures, error) => serviceStillStarting(error) && failures < STARTING_READ_RETRIES,
+    retry: shouldRetryStartingRead,
     retryDelay: readRetryDelayMs,
     refetchInterval: (query) => (query.state.status === 'error' ? 2_000 : false),
     staleTime: 10_000,
@@ -346,7 +345,7 @@ export function ComputePageView({
         { site: selectedSite === 'all' ? undefined : selectedSite, live: false },
         signal,
       ),
-    retry: (failures, error) => serviceStillStarting(error) && failures < STARTING_READ_RETRIES,
+    retry: shouldRetryStartingRead,
     retryDelay: readRetryDelayMs,
     refetchInterval: 5_000,
   });

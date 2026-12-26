@@ -18,6 +18,7 @@ import {
   CONNECTION_WAIT_FOR_START_MS,
   QUERY_RETRY_COUNT,
   STARTING_READ_RETRIES,
+  STARTING_READ_WAIT_MS,
 } from '@/lib/runtime-limits';
 import { ph, t } from '@lingui/core/macro';
 
@@ -61,7 +62,10 @@ export function availabilityAfterAttempt(
   if (!attempt.isError || attemptedEndpoint(attempt) !== connection.endpoint) {
     return connection.availability;
   }
-  if (reachable(connection.availability) || connection.availability.starting) {
+  if (
+    reachable(connection.availability) ||
+    (connection.availability.starting && !serviceStartFailed(attempt.error))
+  ) {
     return connection.availability;
   }
   return unavailableFromError(attempt.error);
@@ -139,41 +143,85 @@ function reportedReadiness(details: unknown): unknown {
 }
 
 /**
+ * The service answered that its startup failed (`task_runtime_unavailable`,
+ * `details.readiness: "failed"`): it will not become ready until restarted.
+ */
+export function serviceStartFailed(error: Error | null | undefined): boolean {
+  if (!(error instanceof TransportError)) return false;
+  return reportedReadiness(error.details) === 'failed' || error.code === 'task_runtime_unavailable';
+}
+
+/**
  * The service answered but is still bringing up its task runtime: a `/v1/*` 503
  * (`task_runtime_starting`, `details.readiness: "starting"`). A 503 whose readiness is
  * `failed` (`task_runtime_unavailable`) is a failure, not a start.
  */
 export function serviceStillStarting(error: Error | null | undefined): boolean {
   if (!(error instanceof TransportError)) return false;
+  if (serviceStartFailed(error)) return false;
   const readiness = reportedReadiness(error.details);
-  if (readiness === 'failed' || error.code === 'task_runtime_unavailable') return false;
   return error.status === 503 || error.code === 'task_runtime_starting' || readiness === 'starting';
 }
 
 /**
- * Delay before automatic connect retry number `retry` (0-based): 250 ms doubling to 2 s,
- * never sooner than the service's own `Retry-After`.
+ * Explicit retry delay asked for by a still-starting service (503 `task_runtime_starting`
+ * with a positive `Retry-After` header or `retry_after_s`). Returns `undefined` for
+ * genuine failures, generic errors, and starting responses that named no retry delay.
  */
-export function connectRetryDelayMs(retry: number, retryAfterMs = 0): number {
-  const backoff = Math.min(
-    CONNECTION_RETRY_MAX_MS,
-    CONNECTION_RETRY_MIN_MS * 2 ** Math.max(0, retry),
-  );
-  return Math.max(backoff, retryAfterMs);
+export function startupRetryAfterMs(error: unknown): number | undefined {
+  if (!(error instanceof TransportError) || !serviceStillStarting(error)) return undefined;
+  if (
+    typeof error.retryAfterMs !== 'number' ||
+    !Number.isFinite(error.retryAfterMs) ||
+    error.retryAfterMs <= 0
+  ) {
+    return undefined;
+  }
+  return Math.max(CONNECTION_RETRY_MIN_MS, error.retryAfterMs);
 }
 
 /**
- * Default retry for reads: a service still starting is waited out with the connect
- * backoff, so lists fill in by themselves after a restart; any other failure gets the
+ * Delay before automatic connect retry number `retry` (0-based): honors an explicit
+ * positive `Retry-After` without exponential drift (floored at `CONNECTION_RETRY_MIN_MS`),
+ * otherwise backs off from 250 ms doubling to 2 s.
+ */
+export function connectRetryDelayMs(retry: number, retryAfterMs?: number): number {
+  if (typeof retryAfterMs === 'number' && Number.isFinite(retryAfterMs) && retryAfterMs > 0) {
+    return Math.max(CONNECTION_RETRY_MIN_MS, retryAfterMs);
+  }
+  return Math.min(
+    CONNECTION_RETRY_MAX_MS,
+    CONNECTION_RETRY_MIN_MS * 2 ** Math.max(0, retry),
+  );
+}
+
+/**
+ * Whether a read refused because the service is still starting (503 `task_runtime_starting`)
+ * remains within its startup wait window (`STARTING_READ_WAIT_MS`). Keeps the ~3 minute
+ * coverage intact when the server requests a 1 s `Retry-After` instead of the 2 s ceiling.
+ */
+export function shouldRetryStartingRead(failures: number, error: unknown): boolean {
+  if (!(error instanceof Error) || !serviceStillStarting(error)) return false;
+  const hintMs = startupRetryAfterMs(error);
+  const limit =
+    hintMs !== undefined
+      ? Math.max(QUERY_RETRY_COUNT, Math.ceil(STARTING_READ_WAIT_MS / hintMs))
+      : STARTING_READ_RETRIES;
+  return failures < limit;
+}
+
+/**
+ * Default retry for reads: a service still starting is waited out across the startup
+ * window, so lists fill in by themselves after a restart; any other failure gets the
  * ordinary single retry.
  */
 export function retryRead(failures: number, error: Error): boolean {
   return serviceStillStarting(error)
-    ? failures < STARTING_READ_RETRIES
+    ? shouldRetryStartingRead(failures, error)
     : failures < QUERY_RETRY_COUNT;
 }
 
-/** Delay before retrying a read; the starting backoff honors the service's `Retry-After`. */
+/** Delay before retrying a read; explicit startup `Retry-After` is honored without drift. */
 export function readRetryDelayMs(failures: number, error: Error): number {
   if (serviceStillStarting(error)) {
     return connectRetryDelayMs(failures, (error as TransportError).retryAfterMs);
@@ -228,6 +276,23 @@ export function useConnectionWaiting(
     current?.retries ?? 0,
     error instanceof TransportError ? error.retryAfterMs : undefined,
   );
+  const probeSettled =
+    availability !== undefined &&
+    !availability.starting &&
+    (reachable(availability) || Boolean(availability.startFailed));
+  const [attemptBaseline, setAttemptBaseline] = useState<{
+    submittedAt: number;
+    availability: ConnectionAvailability | undefined;
+  }>({ submittedAt, availability });
+  if (attemptBaseline.submittedAt !== submittedAt) {
+    setAttemptBaseline({ submittedAt, availability });
+  }
+  const baselineAvailability =
+    attemptBaseline.submittedAt === submittedAt ? attemptBaseline.availability : availability;
+  // Wake immediately only when a *fresh* settled probe (ready or startup-failed)
+  // arrives after this failed attempt, without resetting the timer on continuing
+  // `starting` polls or hot-spinning against a stale pre-attempt probe.
+  const freshProbeSettled = probeSettled && baselineAvailability !== availability;
   const retried = useRef<number | null>(null);
 
   useEffect(() => {
@@ -241,16 +306,16 @@ export function useConnectionWaiting(
           : previous,
       );
       mutate(variables);
-    }, delayMs);
+    }, freshProbeSettled ? 0 : delayMs);
     return () => globalThis.clearTimeout(timer);
-  }, [canRetry, delayMs, endpoint, isPending, mutate, submittedAt, variables]);
+  }, [canRetry, delayMs, endpoint, freshProbeSettled, isPending, mutate, submittedAt, variables]);
 
   if (!endpoint) return { waiting: false, retrying: false };
   return {
-    // Only a service that says it is starting is waited on visibly. One that has not
-    // answered is a failure with Retry, even though it still opens by itself if it
-    // comes up within the waiting window.
-    waiting: Boolean(availability?.starting) || (starting && !expired),
+    // Only a transient failure whose service says it is starting is waited on visibly.
+    // A definitive failure (such as `task_runtime_unavailable`) must surface immediately
+    // even while the background availability probe still holds a stale `starting` answer.
+    waiting: transient && !expired && (starting || Boolean(availability?.starting)),
     retrying: Boolean(variables) && canRetry,
     availability,
   };
