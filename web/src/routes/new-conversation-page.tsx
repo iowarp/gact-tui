@@ -135,10 +135,19 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
   const connection = useConnectionIndicatorState();
   const repository = useRepository();
   // The first message typed while the desktop's local service was starting.
-  // Seed the draft synchronously so render #1 sees its content before arrival-send hooks run.
+  // A valid moved draft owns this mount exclusively: keep it editable without
+  // inheriting startup arrival or consuming a queued startup message intended
+  // for a fresh managed landing.
+  const hasMovedDraft = moved !== undefined;
   const startupOwnership = { settings, managedConnection, managedConnectionReady };
-  const [startup] = useState(() => readStartupMessage(startupOwnership));
-  const initialDraftText = moved?.text || (startup.text.trim() ? startup.text : '');
+  const [startup] = useState(() =>
+    hasMovedDraft ? undefined : readStartupMessage(startupOwnership),
+  );
+  const initialDraftText = hasMovedDraft
+    ? (moved.text ?? '')
+    : startup?.text.trim()
+      ? startup.text
+      : '';
   const draft = useComposerDraft(workspaceId, { persist: false }, initialDraftText);
   const [filesViewActive, setFilesViewActive] = useState(false);
   const data = useWorkspaceData({
@@ -178,7 +187,7 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
   const [agentChoice, setAgentChoice] = useState<string | undefined>(moved?.agentRef);
   const pickedModel = useRef<{ provider: string; model: string }>(undefined);
   useEffect(() => {
-    if (startup.text) takeStartupMessage(startupOwnership);
+    if (startup?.text) takeStartupMessage(startupOwnership);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- consume the arrival message once
   }, []);
   // Plugin changes made to the agent before the first message (the Agent window).
@@ -479,7 +488,7 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
           <DraftComposer
             draft={draft}
             autoFocus
-            sendOnArrival={startup.queued && Boolean(startup.text.trim())}
+            sendOnArrival={Boolean(startup?.queued && startup.text.trim())}
             attachments={canUploadWorkspaceResources(data.capabilities.data?.capabilities)}
             contextReferences={canUseContextReferences(data.capabilities.data?.capabilities)}
             capabilitiesPending={data.capabilities.isPending}
