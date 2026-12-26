@@ -109,7 +109,10 @@ export function ClioMessageHistoryActions({
         size="sm"
         type="button"
       />
-      <AlertDialog onOpenChange={setConfirmingRewind} open={confirmingRewind}>
+      <AlertDialog
+        onOpenChange={setConfirmingRewind}
+        open={confirmingRewind && Boolean(rewind)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>

@@ -11,6 +11,7 @@ import {
 } from '@clio/core/v3';
 import { create } from 'zustand';
 import { reduceFramesContained } from '@/lib/streaming/frame-reduction';
+import { compareIsoTimestamps } from '@/lib/external-agents';
 import { withoutEntitySessionModelReferences } from '@/lib/session-model-state';
 
 /**
@@ -119,11 +120,26 @@ function mergeEntityMap(
   const merged: Record<string, unknown> = {};
   for (const [id, entity] of Object.entries(snapshot)) {
     const previous = current[id];
-    // A dropped terminal stream frame must not pin a session at "running"
-    // forever. The session REST read is authoritative once it reports a newer
-    // terminal state, even when an earlier stream revision owns the row.
-    const terminalSessionSnapshot =
+    const sessionUpdatedAtOrder =
       mapKey === 'sessions' &&
+      typeof entity === 'object' &&
+      entity !== null &&
+      typeof previous === 'object' &&
+      previous !== null &&
+      'updated_at' in entity &&
+      'updated_at' in previous &&
+      typeof entity.updated_at === 'string' &&
+      typeof previous.updated_at === 'string'
+        ? compareIsoTimestamps(entity.updated_at, previous.updated_at)
+        : null;
+    // A dropped terminal stream frame must not pin a session at "running"
+    // forever, and REST-only session metadata updates (such as persisting or
+    // clearing external-agent pending_rewind without an SSE frame) bump
+    // updated_at monotonically. Accept strictly newer REST session snapshots
+    // while keeping older/equal snapshots subordinate to stream ownership.
+    const terminalSessionSnapshot =
+      sessionUpdatedAtOrder !== null &&
+      sessionUpdatedAtOrder >= 0 &&
       typeof entity === 'object' &&
       entity !== null &&
       typeof previous === 'object' &&
@@ -133,10 +149,8 @@ function mergeEntityMap(
       ['completed', 'failed', 'cancelled', 'interrupted'].includes(String(entity.state)) &&
       ['queued', 'running', 'waiting_permission', 'waiting_user'].includes(
         String(previous.state),
-      ) &&
-      'updated_at' in entity &&
-      'updated_at' in previous &&
-      String(entity.updated_at) >= String(previous.updated_at);
+      );
+    const newerSessionSnapshot = sessionUpdatedAtOrder !== null && sessionUpdatedAtOrder > 0;
     const executionSnapshot = mapKey === 'tools' && isToolExecutionSnapshot(previous, entity);
     // A branch copies its parent's rows with the same ids. Stream ownership
     // covers the session the stream wrote, so the snapshot of another session
@@ -153,6 +167,7 @@ function mergeEntityMap(
       streamOwned.has(id) &&
       id in current &&
       !terminalSessionSnapshot &&
+      !newerSessionSnapshot &&
       !executionSnapshot &&
       !otherSessionSnapshot
         ? previous

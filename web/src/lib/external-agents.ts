@@ -200,8 +200,9 @@ export function sessionExternalAgentMeta(
       pending &&
       typeof pending === 'object' &&
       'message_id' in pending &&
-      typeof pending.message_id === 'string'
-        ? pending.message_id
+      typeof pending.message_id === 'string' &&
+      pending.message_id.trim()
+        ? pending.message_id.trim()
         : undefined,
     checkpoint:
       point && typeof point === 'object' && !Array.isArray(point)
@@ -811,6 +812,20 @@ function compareSettingsTimestamps(
   }
   if (a.frac === b.frac) return 0;
   return a.frac < b.frac ? -1 : 1;
+}
+
+/**
+ * Compares two ISO-8601 timestamps with sub-millisecond precision and timezone
+ * normalization, returning `null` when either timestamp cannot be parsed.
+ */
+export function compareIsoTimestamps(
+  a: string | undefined,
+  b: string | undefined,
+): -1 | 0 | 1 | null {
+  const parsedA = parseSettingsTimestamp(a);
+  const parsedB = parseSettingsTimestamp(b);
+  if (parsedA === null || parsedB === null) return null;
+  return compareSettingsTimestamps(parsedA, parsedB);
 }
 
 function isOlderSettingsSnapshot(

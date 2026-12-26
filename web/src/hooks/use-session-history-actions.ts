@@ -101,6 +101,21 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
       queryClient.invalidateQueries({
         queryKey: queryKeys.key('sessions', targetEndpoint, 'all'),
       }),
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.sessionObservability(targetEndpoint, targetSessionId),
+      }),
+      queryClient.resetQueries({
+        queryKey: queryKeys.sessionObservabilityDetail(targetEndpoint, targetSessionId, 'processes'),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.sessionArtifacts(targetEndpoint, targetSessionId),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.sessionContext(targetEndpoint, targetSessionId),
+      }),
+      queryClient.resetQueries({
+        queryKey: queryKeys.key('execution-provenance', targetEndpoint, targetSessionId),
+      }),
     ]);
   };
 
@@ -156,8 +171,11 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
     await Promise.all(invalidations);
   };
 
+  const scopedActionKey = (action: string) =>
+    [...queryKeys.sessionAction(endpoint, sessionId, action), scope] as const;
+
   const fork = useMutation({
-    mutationKey: queryKeys.sessionAction(endpoint, sessionId, 'fork'),
+    mutationKey: scopedActionKey('fork'),
     onMutate: captureOrigin,
     mutationFn: (atMessageId?: string) =>
       repository.forkSession(sessionId, atMessageId ? { at_message_id: atMessageId } : {}),
@@ -185,7 +203,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
   });
 
   const compact = useMutation({
-    mutationKey: queryKeys.sessionAction(endpoint, sessionId, 'compact'),
+    mutationKey: scopedActionKey('compact'),
     onMutate: captureOrigin,
     mutationFn: () => repository.compactSession(sessionId),
     onSuccess: async (result, _variables, origin) => {
@@ -202,7 +220,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
   });
 
   const undo = useMutation({
-    mutationKey: queryKeys.sessionAction(endpoint, sessionId, 'undo'),
+    mutationKey: scopedActionKey('undo'),
     onMutate: captureOrigin,
     mutationFn: () => repository.undoSession(sessionId),
     onSuccess: async (result, _variables, origin) => {
@@ -221,7 +239,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
   });
 
   const rewind = useMutation({
-    mutationKey: queryKeys.sessionAction(endpoint, sessionId, 'rewind'),
+    mutationKey: scopedActionKey('rewind'),
     onMutate: captureOrigin,
     mutationFn: (messageId: string) => repository.rewindSession(sessionId, messageId),
     onSuccess: async (result, _variables, origin) => {
@@ -240,7 +258,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
   });
 
   const restore = useMutation({
-    mutationKey: queryKeys.sessionAction(endpoint, sessionId, 'rewind'),
+    mutationKey: scopedActionKey('restore'),
     onMutate: captureOrigin,
     mutationFn: (target: CheckpointRewind) => repository.restoreCheckpoint(sessionId, target),
     onSuccess: (result, _variables, origin) => {
@@ -257,7 +275,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
   });
 
   const share = useMutation({
-    mutationKey: queryKeys.sessionAction(endpoint, sessionId, 'share'),
+    mutationKey: scopedActionKey('share'),
     onMutate: captureOrigin,
     mutationFn: async (ttlSeconds: number) => {
       const origin = captureOrigin();

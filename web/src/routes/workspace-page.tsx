@@ -32,6 +32,7 @@ import { WorkspaceLiveStatusStrip } from '@/components/clio/workspace-live-proje
 import { useA2uiOpenArtifactRuntime } from '@/lib/a2ui/kernel-runtime';
 import { useLinkBrowserHost } from '@/lib/open-link';
 import { connectionIsLocal } from '@/lib/connection';
+import { connectionScope } from '@/lib/connection-scope';
 import { useOpenViewRuntime, useWorkbenchRevealRuntime } from '@/hooks/use-open-view-runtime';
 import { useDashboardReviewOpening } from '@/hooks/use-dashboard-review-opening';
 import { useA2uiCatalogRegistry } from '@/lib/a2ui/processor-store';
@@ -333,7 +334,7 @@ export function WorkspacePage() {
   const queryError = capabilities.error ?? workspaces.error ?? sessions.error ?? transcript.error;
   // The shell and left bar stay mounted across conversations; the conversation's own
   // regions start fresh for each one.
-  const sessionKey = `${settings.endpoint}:${sessionId}`;
+  const sessionKey = `${connectionScope(settings)}:${sessionId}`;
   // Loading and unavailable keep the hydrated tree's providers and shell key, so
   // the bars stay and finishing hydration updates the shell in place instead of
   // remounting the sidebar (which would close any menu opened meanwhile).
