@@ -250,13 +250,15 @@ export function readRetryDelayMs(failures: number, error: Error): number {
 
 /**
  * One run of automatic retries. Retries resend the failed attempt's own `variables`, so
- * a new `variables` object is a new attempt by the person (or auto-connect) and starts a
- * new chain with a fresh waiting window and backoff.
+ * a new `variables` object — or a manual retry submission not initiated by this hook —
+ * starts a new chain with a fresh waiting window and backoff.
  */
 interface RetryChain {
   variables: ConnectionSettings;
   startedAt: number;
   retries: number;
+  lastSubmittedAt: number;
+  awaitingAutoRetry: boolean;
 }
 
 /**
@@ -277,19 +279,59 @@ export function useConnectionWaiting(
   known: readonly KnownConnection[],
 ): { waiting: boolean; retrying: boolean; availability?: ConnectionAvailability } {
   const { error, isError, isPending, mutate, submittedAt, variables } = attempt;
-  const endpoint = isError ? attemptedEndpoint(attempt) : undefined;
-  const availability = known.find((connection) => connection.endpoint === endpoint)?.availability;
+  const attemptEndpoint = attemptedEndpoint(attempt);
+  const attemptAvailability = known.find(
+    (connection) => connection.endpoint === attemptEndpoint,
+  )?.availability;
+  const endpoint = isError ? attemptEndpoint : undefined;
+  const availability = isError ? attemptAvailability : undefined;
   const starting = isError && serviceStillStarting(error);
   const notAnswered =
     isError && error instanceof TransportError && error.code === 'network_unavailable';
   const transient = starting || notAnswered;
 
   const [chain, setChain] = useState<RetryChain | null>(null);
-  if (isError && variables && chain?.variables !== variables) {
-    setChain({ variables, startedAt: submittedAt, retries: 0 });
+  const sameChainSubmission =
+    chain !== null &&
+    variables !== undefined &&
+    chain.variables === variables &&
+    (chain.lastSubmittedAt === submittedAt || chain.awaitingAutoRetry);
+
+  let current: RetryChain | undefined;
+  if (isError && transient && variables) {
+    if (sameChainSubmission) {
+      current =
+        chain.lastSubmittedAt !== submittedAt || chain.awaitingAutoRetry
+          ? { ...chain, lastSubmittedAt: submittedAt, awaitingAutoRetry: false }
+          : chain;
+      if (current !== chain) setChain(current);
+    } else {
+      current = {
+        variables,
+        startedAt: submittedAt,
+        retries: 0,
+        lastSubmittedAt: submittedAt,
+        awaitingAutoRetry: false,
+      };
+      setChain(current);
+    }
+  } else if (isPending && sameChainSubmission) {
+    current =
+      chain.lastSubmittedAt !== submittedAt
+        ? { ...chain, lastSubmittedAt: submittedAt, awaitingAutoRetry: false }
+        : chain;
+    if (current !== chain) setChain(current);
+  } else if (chain !== null) {
+    setChain(null);
   }
-  const current = chain && variables && chain.variables === variables ? chain : undefined;
-  const expired = useWaitExpired(isError ? (current?.startedAt ?? submittedAt) : null);
+
+  const activeWindowStart =
+    isError && transient
+      ? (current?.startedAt ?? submittedAt)
+      : isPending && current
+        ? current.startedAt
+        : null;
+  const expired = useWaitExpired(activeWindowStart);
   const canRetry = transient && (starting || reachable(availability)) && !expired;
   const delayMs = connectRetryDelayMs(
     current?.retries ?? 0,
@@ -302,32 +344,46 @@ export function useConnectionWaiting(
   const [attemptBaseline, setAttemptBaseline] = useState<{
     submittedAt: number;
     availability: ConnectionAvailability | undefined;
-  }>({ submittedAt, availability });
+  }>({ submittedAt, availability: attemptAvailability });
   if (attemptBaseline.submittedAt !== submittedAt) {
-    setAttemptBaseline({ submittedAt, availability });
+    setAttemptBaseline({ submittedAt, availability: attemptAvailability });
   }
   const baselineAvailability =
-    attemptBaseline.submittedAt === submittedAt ? attemptBaseline.availability : availability;
+    attemptBaseline.submittedAt === submittedAt
+      ? attemptBaseline.availability
+      : attemptAvailability;
   // Wake immediately only when a *fresh* settled probe (ready or startup-failed)
-  // arrives after this failed attempt, without resetting the timer on continuing
+  // arrives after this attempt started, without resetting the timer on continuing
   // `starting` polls or hot-spinning against a stale pre-attempt probe.
   const freshProbeSettled = probeSettled && baselineAvailability !== availability;
   const retried = useRef<number | null>(null);
 
   useEffect(() => {
-    if (!endpoint || !variables || isPending || !canRetry) return;
+    if (!endpoint || !variables || isPending || !canRetry || activeWindowStart === null) return;
     if (retried.current === submittedAt) return; // once per failed attempt
+    if (activeWindowStart + CONNECTION_WAIT_FOR_START_MS <= Date.now()) return;
     const timer = globalThis.setTimeout(() => {
+      if (activeWindowStart + CONNECTION_WAIT_FOR_START_MS <= Date.now()) return;
       retried.current = submittedAt;
       setChain((previous) =>
         previous?.variables === variables
-          ? { ...previous, retries: previous.retries + 1 }
+          ? { ...previous, retries: previous.retries + 1, awaitingAutoRetry: true }
           : previous,
       );
       mutate(variables);
     }, freshProbeSettled ? 0 : delayMs);
     return () => globalThis.clearTimeout(timer);
-  }, [canRetry, delayMs, endpoint, freshProbeSettled, isPending, mutate, submittedAt, variables]);
+  }, [
+    activeWindowStart,
+    canRetry,
+    delayMs,
+    endpoint,
+    freshProbeSettled,
+    isPending,
+    mutate,
+    submittedAt,
+    variables,
+  ]);
 
   if (!endpoint) return { waiting: false, retrying: false };
   return {
@@ -388,16 +444,18 @@ function notAnsweredYet(error: unknown): boolean {
   );
 }
 
-/** True once a failed attempt is older than the waiting window (a timer, not a clock read). */
-function useWaitExpired(failedAt: number | null): boolean {
+/**
+ * True once an active waiting window (`startedAt`) has reached `CONNECTION_WAIT_FOR_START_MS`.
+ * Schedules only the remaining time from `startedAt` so pending-retry transitions or re-entry
+ * never extend the cutoff, and cancels cleanly when the window ends (`startedAt === null`).
+ */
+function useWaitExpired(startedAt: number | null): boolean {
   const [expiredFor, setExpiredFor] = useState<number | null>(null);
   useEffect(() => {
-    if (failedAt === null) return;
-    const timer = globalThis.setTimeout(
-      () => setExpiredFor(failedAt),
-      CONNECTION_WAIT_FOR_START_MS,
-    );
+    if (startedAt === null || expiredFor === startedAt) return;
+    const remainingMs = Math.max(0, startedAt + CONNECTION_WAIT_FOR_START_MS - Date.now());
+    const timer = globalThis.setTimeout(() => setExpiredFor(startedAt), remainingMs);
     return () => globalThis.clearTimeout(timer);
-  }, [failedAt]);
-  return failedAt !== null && expiredFor === failedAt;
+  }, [expiredFor, startedAt]);
+  return startedAt !== null && expiredFor === startedAt;
 }
