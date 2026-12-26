@@ -41,6 +41,7 @@ import { ConnectionAnnouncer } from '@/components/clio/connection-announcer';
 import { McpOAuthReturn } from '@/routes/mcp-oauth-return';
 import { reportProblemRoute, useReportProblemRequests } from '@/hooks/use-open-report-problem';
 import { SchoolProvider } from '@/components/clio/school/school-provider';
+import { connectionIdentityKey, isManagedLocalConnection } from '@/lib/connection-scope';
 import { LOCAL_SERVICE_SNAPSHOT, useFollowLaunchSnapshot } from '@/lib/launch-snapshot';
 import { useSchool } from '@/lib/school/context';
 import {
@@ -170,7 +171,14 @@ export default function App() {
   const navigate = useNavigate();
   const location = useLiveLocation();
   const desktopHost = inTauri();
-  const { credentialsReady, isManagedConnection, settings } = useConnectionSettings();
+  const {
+    credentialsReady,
+    getCurrentSettings,
+    isManagedConnection,
+    managedConnection,
+    managedConnectionReady,
+    settings,
+  } = useConnectionSettings();
   const settingsReturnState = {
     endpoint: settings.endpoint,
     from: location.pathname.startsWith('/workspaces/')
@@ -200,11 +208,33 @@ export default function App() {
   if (routesLocation !== behindSettings) setBehindSettings(routesLocation);
   useNativeMenuBridge();
   // The desktop opens its next launch from what the left bar lists now.
-  useFollowLaunchSnapshot(
-    settings.endpoint,
-    desktopHost && credentialsReady,
-    isManagedConnection ? LOCAL_SERVICE_SNAPSHOT : undefined,
+  const snapshotIdentity = connectionIdentityKey(settings);
+  const snapshotAlias = isManagedConnection ? LOCAL_SERVICE_SNAPSHOT : undefined;
+  const isSnapshotIdentityCurrent = useMemo(
+    () => () => {
+      const live = getCurrentSettings();
+      if (connectionIdentityKey(live) !== snapshotIdentity) return false;
+      if (
+        snapshotAlias === LOCAL_SERVICE_SNAPSHOT &&
+        !isManagedLocalConnection(live, managedConnection, managedConnectionReady)
+      ) {
+        return false;
+      }
+      return true;
+    },
+    [
+      getCurrentSettings,
+      managedConnection,
+      managedConnectionReady,
+      snapshotAlias,
+      snapshotIdentity,
+    ],
   );
+  useFollowLaunchSnapshot(settings.endpoint, desktopHost && credentialsReady, {
+    storageName: snapshotIdentity,
+    alias: snapshotAlias,
+    isCurrent: isSnapshotIdentityCurrent,
+  });
   // Secondary routes load on idle or link hover, not on their first visit.
   useEffect(() => installRoutePrefetch(), []);
   const openSettings = () =>

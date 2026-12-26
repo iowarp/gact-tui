@@ -343,7 +343,7 @@ function MachineList({
             <MachineRow
               active={position === index}
               id={`${listId}-${position}`}
-              key={machine.identity.endpoint}
+              key={`${machine.source ?? 'current'}:${machine.connection.infrastructure?.targetId ?? ''}:${machine.identity.endpoint}`}
               machine={machine}
               onDetails={() => onDetails(machine.identity.endpoint)}
               onHover={() => setActive(position)}

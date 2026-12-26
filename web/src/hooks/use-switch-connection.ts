@@ -31,7 +31,7 @@ export function useSwitchConnection() {
     ) => {
       const resolvedConnection = await resolveConnection(connection);
       const repository = createRepository(resolvedConnection);
-      const rememberedRoute = lastWorkspaceRoute(connection.endpoint);
+      const rememberedRoute = lastWorkspaceRoute(resolvedConnection.endpoint);
       const [workspaces, sessions] = await Promise.all([
         repository.workspaces(),
         connectionCandidateSessions(repository, rememberedRoute),
@@ -40,11 +40,6 @@ export function useSwitchConnection() {
         connectionSessionTargetForRoute(rememberedRoute, workspaces, sessions) ??
         latestConnectionSessionTarget(workspaces, sessions);
 
-      queryClient.setQueryData(queryKeys.key('workspaces', connection.endpoint), workspaces);
-      if (target) {
-        rememberWorkspaceRoute(connection.endpoint, target.workspace.id, target.session.id);
-      }
-
       const liveStore = useLiveStore.getState();
       liveStore.reset();
       liveStore.replaceSnapshots({
@@ -52,6 +47,18 @@ export function useSwitchConnection() {
         workspaces: recordById(workspaces),
       });
       await connect(resolvedConnection);
+
+      queryClient.setQueryData(
+        queryKeys.key('workspaces', resolvedConnection.endpoint),
+        workspaces,
+      );
+      if (target) {
+        rememberWorkspaceRoute(
+          resolvedConnection.endpoint,
+          target.workspace.id,
+          target.session.id,
+        );
+      }
 
       if (navigateToWorkspace) {
         await navigate(target ? connectionSessionRoute(target) : '/?intent=setup');

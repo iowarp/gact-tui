@@ -163,7 +163,7 @@ export function useKnownConnections(): readonly KnownConnection[] {
     const knownEndpoints = new Set(recentConnections.map((connection) => connection.endpoint));
 
     const managed: KnownConnection[] = [];
-    if (desktop && managedConnection && !knownEndpoints.has(managedConnection.endpoint)) {
+    if (desktop && managedConnection) {
       managed.push({
         endpoint: managedConnection.endpoint,
         token: managedConnection.token,
@@ -176,15 +176,21 @@ export function useKnownConnections(): readonly KnownConnection[] {
           managedProbeFailed,
         ),
       });
-      knownEndpoints.add(managedConnection.endpoint);
     }
 
     const infrastructure: KnownConnection[] = [];
+    const knownInfraTargetIds = new Set(
+      recentConnections
+        .map((connection) => connection.infrastructure?.targetId)
+        .filter((id): id is string => Boolean(id)),
+    );
     connectedTargets.forEach((target, index) => {
       const catalog = catalogQueries[index]?.data;
       const service = catalog?.services.find((candidate) => candidate.id === 'clio_agent');
       if (!service || service.state !== 'running' || !service.connection_url) return;
+      if (knownInfraTargetIds.has(target.id)) return;
       if (knownEndpoints.has(service.connection_url)) return;
+      knownInfraTargetIds.add(target.id);
       knownEndpoints.add(service.connection_url);
       infrastructure.push({
         endpoint: service.connection_url,

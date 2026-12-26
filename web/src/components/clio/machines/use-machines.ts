@@ -54,7 +54,7 @@ function stableMachineRank(entry: MachineEntry): number {
  * "This computer") are disambiguated by port/address.
  */
 export function useMachines() {
-  const { settings: active } = useConnectionSettings();
+  const { settings: active, isManagedConnection } = useConnectionSettings();
   const { settings, connections, connectionAvailabilities } = useClioMenuConnections(
     active.endpoint,
   );
@@ -62,7 +62,16 @@ export function useMachines() {
   const streamError = useLiveStore((state) => (state.streamOwners > 0 ? state.error : undefined));
   const attention = useMachineAttention(connections, settings.endpoint);
   const { machines, current } = useMemo(() => {
-    const saved = connections.find((connection) => connection.endpoint === settings.endpoint);
+    const matchesCurrent = (connection: (typeof connections)[number]) => {
+      if (connection.source === 'managed') return isManagedConnection;
+      if (isManagedConnection) return false;
+      if (connection.endpoint !== settings.endpoint) return false;
+      return (
+        connection.infrastructure?.targetId === settings.infrastructure?.targetId &&
+        connection.infrastructure?.serviceId === settings.infrastructure?.serviceId
+      );
+    };
+    const saved = connections.find(matchesCurrent);
     const currentConnection: ConnectionSettings = {
       ...saved,
       ...settings,
@@ -83,7 +92,7 @@ export function useMachines() {
       source: saved?.source,
     };
     const others = connections
-      .filter((connection) => connection.endpoint !== settings.endpoint)
+      .filter((connection) => connection !== saved)
       .map((connection): MachineEntry => {
         const status = machineStatus(connection.availability);
         const count = attention[connection.endpoint] ?? 0;
@@ -126,7 +135,7 @@ export function useMachines() {
     });
     const activeEntry = sorted.find((entry) => entry.current) ?? sorted[0]!;
     return { machines: sorted, current: activeEntry };
-  }, [attention, connectionAvailabilities, connections, settings, stream]);
+  }, [attention, connectionAvailabilities, connections, isManagedConnection, settings, stream]);
   const attentionTotal = machines.reduce((total, machine) => total + machine.attention, 0);
   return {
     machines,

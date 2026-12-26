@@ -109,11 +109,16 @@ export function captureLaunchSnapshot(
     client
       .getQueryData<SessionPage>(pinnedKey(endpoint))
       ?.sessions.filter((session) => session.pinned && !session.archived) ?? [];
+  const rememberedWorkspaceId = workspaceIdFromRoute(lastWorkspaceRoute(endpoint));
+  const workspaceId =
+    rememberedWorkspaceId && workspaces.some((item) => item.id === rememberedWorkspaceId)
+      ? rememberedWorkspaceId
+      : workspaces[0]?.id;
   return {
     workspaces,
     rails,
     pinned,
-    workspaceId: workspaceIdFromRoute(lastWorkspaceRoute(endpoint)),
+    workspaceId,
   };
 }
 
@@ -149,44 +154,96 @@ export function seedLaunchSnapshot(
   });
 }
 
+export interface FollowLaunchSnapshotOptions {
+  /** Scoped snapshot storage key (e.g. connection identity digest, never raw credentials). */
+  storageName: string;
+  /** Optional secondary snapshot name (e.g. `LOCAL_SERVICE_SNAPSHOT` for the managed local service). */
+  alias?: string;
+  /** Live check confirming the followed connection identity is still active before reading or writing. */
+  isCurrent?: () => boolean;
+}
+
 /**
- * Keeps the snapshot of `endpoint` current while it is connected: a short while
- * after the left bar's lists change, they are written again. Returns the stop.
+ * Keeps the snapshot of `endpoint` current while its exact connection identity
+ * is active: a short while after the left bar's lists change, they are written
+ * again. Teardown flushes only a snapshot captured while that identity was
+ * still active, never re-reading a shared endpoint cache after switching away.
  */
 export function followLaunchSnapshot(
   client: QueryClient,
   endpoint: string,
-  alias?: string,
+  options: FollowLaunchSnapshotOptions | string = endpoint,
 ): () => void {
+  const { storageName, alias, isCurrent } =
+    typeof options === 'string'
+      ? { storageName: endpoint, alias: options, isCurrent: undefined }
+      : options;
+  const active = () => (isCurrent ? isCurrent() : true);
   let timer: number | undefined;
+  let pendingSnapshot: LaunchSnapshot | undefined;
+  const write = (snapshot: LaunchSnapshot) => {
+    const previous = readLaunchSnapshot(storageName);
+    let merged = snapshot;
+    if (previous) {
+      let preservedRails: LaunchSnapshot['rails'] | undefined;
+      for (const workspace of snapshot.workspaces) {
+        if (workspace.id in snapshot.rails) continue;
+        const priorRail = previous.rails[workspace.id];
+        if (!priorRail) continue;
+        preservedRails ??= { ...snapshot.rails };
+        preservedRails[workspace.id] = priorRail;
+      }
+      if (preservedRails) {
+        merged = { ...snapshot, rails: preservedRails };
+      }
+    }
+    writeLaunchSnapshot(storageName, merged);
+    if (alias) writeLaunchSnapshot(alias, merged);
+  };
   const flush = () => {
     timer = undefined;
-    const snapshot = captureLaunchSnapshot(client, endpoint);
+    if (!active()) {
+      pendingSnapshot = undefined;
+      return;
+    }
+    const snapshot = captureLaunchSnapshot(client, endpoint) ?? pendingSnapshot;
+    pendingSnapshot = undefined;
     if (!snapshot) return;
-    writeLaunchSnapshot(endpoint, snapshot);
-    if (alias) writeLaunchSnapshot(alias, snapshot);
+    write(snapshot);
   };
   const unsubscribe = client.getQueryCache().subscribe((event) => {
     if (event.type !== 'updated' || event.action.type !== 'success') return;
     const [namespace, address] = event.query.queryKey as readonly unknown[];
     if (address !== endpoint) return;
     if (namespace !== 'workspaces' && namespace !== 'session-pages') return;
+    if (!active()) return;
+    const captured = captureLaunchSnapshot(client, endpoint);
+    if (captured) pendingSnapshot = captured;
     if (timer === undefined) timer = window.setTimeout(flush, 2_000);
   });
   return () => {
     unsubscribe();
     if (timer !== undefined) {
       window.clearTimeout(timer);
-      flush();
+      timer = undefined;
+      if (pendingSnapshot) {
+        write(pendingSnapshot);
+        pendingSnapshot = undefined;
+      }
     }
   };
 }
 
 /** Follows the left bar's lists of the connected service into its launch snapshot. */
-export function useFollowLaunchSnapshot(endpoint: string, enabled: boolean, alias?: string): void {
+export function useFollowLaunchSnapshot(
+  endpoint: string,
+  enabled: boolean,
+  options: FollowLaunchSnapshotOptions,
+): void {
   const client = useQueryClient();
+  const { storageName, alias, isCurrent } = options;
   useEffect(() => {
     if (!enabled) return;
-    return followLaunchSnapshot(client, endpoint, alias);
-  }, [alias, client, enabled, endpoint]);
+    return followLaunchSnapshot(client, endpoint, { storageName, alias, isCurrent });
+  }, [alias, client, enabled, endpoint, isCurrent, storageName]);
 }

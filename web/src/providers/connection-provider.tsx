@@ -1,4 +1,5 @@
 import { brand } from '@brand';
+import { useQueryClient } from '@tanstack/react-query';
 import { RemoteAgentConflict } from '@/components/clio/remote-agent-conflict';
 import { NewClioInstance } from '@/components/clio/managed-service-target-utils';
 import {
@@ -21,6 +22,8 @@ import {
   type SavedConnection,
   type SavedSshRoute,
 } from '@/lib/connection';
+import { isManagedLocalConnection, isSameConnectionIdentity } from '@/lib/connection-scope';
+import { queryKeys } from '@/lib/query-keys';
 import {
   claimClioAgent,
   sshTargetDefinition,
@@ -318,6 +321,7 @@ function isLegacyManagedConnection(connection: SavedConnection): boolean {
 }
 
 export function ConnectionProvider({ children }: PropsWithChildren) {
+  const queryClient = useQueryClient();
   const [recents, setRecents] = useState<SavedConnection[]>(readRecents);
   const [settings, setSettings] = useState<ConnectionSettings>(() => ({
     endpoint: recents[0]?.endpoint ?? defaultEndpoint(),
@@ -353,6 +357,20 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
   }>();
   const conflictChoice = useRef<((choice: ConflictAnswer) => void) | undefined>(undefined);
 
+  const clearSameEndpointSidebarQueries = useCallback(
+    async (previous: ConnectionSettings, next: ConnectionSettings) => {
+      if (previous.endpoint !== next.endpoint || isSameConnectionIdentity(previous, next)) return;
+      const endpoint = next.endpoint;
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: queryKeys.key('workspaces', endpoint) }),
+        queryClient.cancelQueries({ queryKey: queryKeys.key('session-pages', endpoint) }),
+      ]);
+      queryClient.removeQueries({ queryKey: queryKeys.key('workspaces', endpoint) });
+      queryClient.removeQueries({ queryKey: queryKeys.key('session-pages', endpoint) });
+    },
+    [queryClient],
+  );
+
   useEffect(() => {
     if (!inTauri()) return;
     let cancelled = false;
@@ -364,9 +382,13 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
         if (cancelled) return;
         const endpoint = normalizeEndpoint(handle.url);
         const token = handle.bearer_token || undefined;
+        const resolved: ConnectionSettings = { endpoint, token };
+        const previous = currentSettingsRef.current;
+        currentSettingsRef.current = resolved;
+        void clearSameEndpointSidebarQueries(previous, resolved);
         setManagedEndpoint(endpoint);
-        setManagedConnection({ endpoint, token });
-        setSettings({ endpoint, token });
+        setManagedConnection(resolved);
+        setSettings(resolved);
         setManagedConnectionReady(true);
         setCredentialError(undefined);
         void recoverInfrastructureSshTransports(
@@ -395,7 +417,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
     return () => {
       cancelled = true;
     };
-  }, [managedAttempt]);
+  }, [clearSameEndpointSidebarQueries, managedAttempt]);
 
   const retryManagedService = useCallback(async () => {
     await retryManagedBackend();
@@ -405,8 +427,14 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
     setManagedAttempt((attempt) => attempt + 1);
   }, []);
 
+  const isManagedConnection = isManagedLocalConnection(
+    settings,
+    managedConnection,
+    managedConnectionReady,
+  );
+
   useEffect(() => {
-    if (!inTauri() || !managedConnectionReady || settings.endpoint !== managedEndpoint) return;
+    if (!inTauri() || !isManagedConnection) return;
     let stop: (() => void) | undefined;
     void Promise.resolve().then(async () => {
       stop = await listen('clio:desktop-resumed', () => {
@@ -420,7 +448,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
       });
     });
     return () => stop?.();
-  }, [managedBackendStatus, managedConnectionReady, managedEndpoint, settings]);
+  }, [isManagedConnection, managedBackendStatus, settings]);
 
   const resolveConnection = useCallback(
     async (next: ConnectionSettings): Promise<ConnectionSettings> => {
@@ -613,14 +641,24 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
         location: next.location?.trim() || undefined,
       };
       if (normalized.token) return normalized;
-      if (settings.endpoint === endpoint && settings.token) {
+      const sameRoute =
+        settings.infrastructure?.targetId === normalized.infrastructure?.targetId &&
+        settings.infrastructure?.serviceId === normalized.infrastructure?.serviceId;
+      if (sameRoute && !isManagedConnection && settings.endpoint === endpoint && settings.token) {
         return { ...normalized, token: settings.token };
       }
-      if (managedConnectionReady && settings.endpoint === endpoint) return normalized;
+      if (
+        normalized.infrastructure === undefined &&
+        managedConnectionReady &&
+        managedConnection?.endpoint === endpoint &&
+        !managedConnection.token
+      ) {
+        return normalized;
+      }
       const token = await readConnectionCredential(endpoint);
       return { ...normalized, token };
     },
-    [managedConnectionReady, settings.endpoint, settings.token],
+    [isManagedConnection, managedConnection, managedConnectionReady, settings],
   );
 
   const connect = useCallback(
@@ -632,12 +670,20 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
         label: next.label?.trim() || undefined,
         location: next.location?.trim() || undefined,
       };
-      const managed = endpoint === managedEndpoint;
+      const managed = isManagedLocalConnection(
+        normalized,
+        managedConnection,
+        managedConnectionReady,
+      );
+      const previous = currentSettingsRef.current;
+      // Update the live identity ref synchronously before any await so in-flight
+      // snapshot timers/teardowns immediately see that the active identity changed.
+      currentSettingsRef.current = normalized;
+      await clearSameEndpointSidebarQueries(previous, normalized);
       if (normalized.token && !managed) {
         await storeConnectionCredential(endpoint, normalized.token);
       }
       setCredentialError(undefined);
-      currentSettingsRef.current = normalized;
       setSettings(normalized);
       // The supervisor owns the managed address and its token for this launch only;
       // recording it would evict remembered remote endpoints from the saved list.
@@ -663,7 +709,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
         return updated;
       });
     },
-    [managedEndpoint],
+    [clearSameEndpointSidebarQueries, managedConnection, managedConnectionReady],
   );
 
   const rename = useCallback(
@@ -671,10 +717,27 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
       const endpoint = normalizeEndpoint(connection.endpoint);
       const name = label.trim();
       if (!name) return;
-      setSettings((current) =>
-        current.endpoint === endpoint ? { ...current, label: name } : current,
-      );
-      if (endpoint === managedEndpoint) {
+      const renamingManaged =
+        connection.infrastructure === undefined &&
+        endpoint === managedEndpoint &&
+        (settings.endpoint !== endpoint || isManagedConnection);
+      setSettings((current) => {
+        if (current.endpoint !== endpoint) return current;
+        const currentIsManaged = isManagedLocalConnection(
+          current,
+          managedConnection,
+          managedConnectionReady,
+        );
+        if (renamingManaged !== currentIsManaged) return current;
+        if (
+          current.infrastructure?.targetId !== connection.infrastructure?.targetId ||
+          current.infrastructure?.serviceId !== connection.infrastructure?.serviceId
+        ) {
+          return current;
+        }
+        return { ...current, label: name };
+      });
+      if (renamingManaged) {
         localStorage.setItem(MANAGED_LABEL_KEY, name);
         setManagedLabel(name);
         return;
@@ -691,7 +754,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
           !saved &&
           !active.length &&
           endpoint !== settings.endpoint &&
-          settings.endpoint !== managedEndpoint
+          !isManagedConnection
         ) {
           active.push({
             endpoint: settings.endpoint,
@@ -716,7 +779,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
         return updated;
       });
     },
-    [managedEndpoint, settings],
+    [isManagedConnection, managedConnection, managedConnectionReady, managedEndpoint, settings],
   );
 
   const forget = useCallback(async (endpoint: string): Promise<void> => {
@@ -736,7 +799,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
       recents,
       credentialsReady,
       managedConnectionReady,
-      isManagedConnection: managedConnectionReady && managedEndpoint === settings.endpoint,
+      isManagedConnection,
       managedBackendStatus,
       managedInstallProgress,
       managedConnection,
@@ -754,11 +817,11 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
       credentialsReady,
       forget,
       getCurrentSettings,
+      isManagedConnection,
       managedConnection,
       managedConnectionReady,
       managedLabel,
       managedBackendStatus,
-      managedEndpoint,
       managedInstallProgress,
       recents,
       rename,
