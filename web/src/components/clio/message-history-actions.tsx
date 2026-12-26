@@ -27,40 +27,24 @@ export interface ClioMessageHistoryActionsProps {
   checkpoint?: CodeCheckpoint & { restore: (mode: RestoreMode) => Promise<unknown> };
 }
 
-export function ClioMessageHistoryActions({
-  forking,
-  rewinding,
-  onFork,
-  onRewind,
+function RewindActionControl({
   checkpoint,
-}: ClioMessageHistoryActionsProps) {
+  onRewind,
+  disabled,
+  rewindPending,
+  onRunRewind,
+}: {
+  checkpoint?: ClioMessageHistoryActionsProps['checkpoint'];
+  onRewind?: ClioMessageHistoryActionsProps['onRewind'];
+  disabled: boolean;
+  rewindPending: boolean;
+  onRunRewind: (action: () => void | Promise<unknown>) => Promise<void>;
+}) {
   const [confirmingRewind, setConfirmingRewind] = useState(false);
-  const [localPending, setLocalPending] = useState<'fork' | 'rewind'>();
   const [mode, setMode] = useState<RestoreMode>('paired');
   const [error, setError] = useState<string>();
 
-  const run = async (kind: 'fork' | 'rewind', action?: () => void | Promise<unknown>) => {
-    if (!action) return false;
-    setLocalPending(kind);
-    try {
-      await action();
-      return true;
-    } catch (failure) {
-      if (checkpoint && kind === 'rewind') {
-        setError(failure instanceof Error ? failure.message : String(failure));
-      }
-      return false;
-    } finally {
-      setLocalPending(undefined);
-    }
-  };
-
-  const forkPending = forking || localPending === 'fork';
-  const rewindPending = rewinding || localPending === 'rewind';
-
   const rewind = checkpoint ? () => checkpoint.restore(mode) : onRewind;
-  if (!onFork && !rewind) return null;
-
   const confirmLabel = checkpoint ? t`Restore checkpoint` : t`Remove later messages`;
   const option = (value: RestoreMode, label: string) => (
     <label className="flex items-start gap-2">
@@ -81,24 +65,8 @@ export function ClioMessageHistoryActions({
 
   return (
     <>
-      {onFork ? (
-        <IconButton
-          disabled={forkPending || rewindPending}
-          icon={
-            forkPending ? (
-              <LoaderCircleIcon aria-hidden="true" className="motion-safe:animate-spin" />
-            ) : (
-              <GitForkIcon aria-hidden="true" />
-            )
-          }
-          label={forkPending ? t`Forking into a new conversation` : t`Fork into a new conversation`}
-          onClick={() => void run('fork', onFork)}
-          size="sm"
-          type="button"
-        />
-      ) : null}
       <IconButton
-        disabled={!rewind || forkPending || rewindPending}
+        disabled={!rewind || disabled}
         icon={<RewindIcon aria-hidden="true" />}
         label={t`Rewind to here`}
         onClick={() => {
@@ -110,8 +78,14 @@ export function ClioMessageHistoryActions({
         type="button"
       />
       <AlertDialog
-        onOpenChange={setConfirmingRewind}
-        open={confirmingRewind && Boolean(rewind)}
+        onOpenChange={(open) => {
+          setConfirmingRewind(open);
+          if (!open) {
+            setMode('paired');
+            setError(undefined);
+          }
+        }}
+        open={confirmingRewind}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -139,9 +113,16 @@ export function ClioMessageHistoryActions({
               disabled={!rewind || rewindPending || checkpoint?.[mode] === false}
               onClick={(event) => {
                 event.preventDefault();
-                void run('rewind', rewind).then((succeeded) => {
-                  if (succeeded) setConfirmingRewind(false);
-                });
+                if (!rewind) return;
+                void onRunRewind(rewind)
+                  .then(() => {
+                    setConfirmingRewind(false);
+                  })
+                  .catch((failure: unknown) => {
+                    if (checkpoint) {
+                      setError(failure instanceof Error ? failure.message : String(failure));
+                    }
+                  });
               }}
               variant="destructive"
             >
@@ -150,6 +131,70 @@ export function ClioMessageHistoryActions({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+    </>
+  );
+}
+
+export function ClioMessageHistoryActions({
+  forking,
+  rewinding,
+  onFork,
+  onRewind,
+  checkpoint,
+}: ClioMessageHistoryActionsProps) {
+  const [localPending, setLocalPending] = useState<'fork' | 'rewind'>();
+  const hasRewind = Boolean(checkpoint || onRewind);
+
+  const run = async (kind: 'fork' | 'rewind', action?: () => void | Promise<unknown>) => {
+    if (!action) return;
+    setLocalPending(kind);
+    try {
+      await action();
+    } finally {
+      setLocalPending(undefined);
+    }
+  };
+
+  const forkPending = forking || localPending === 'fork';
+  const rewindPending = rewinding || localPending === 'rewind';
+
+  if (!onFork && !hasRewind) return null;
+
+  return (
+    <>
+      {onFork ? (
+        <IconButton
+          disabled={forkPending || rewindPending}
+          icon={
+            forkPending ? (
+              <LoaderCircleIcon aria-hidden="true" className="motion-safe:animate-spin" />
+            ) : (
+              <GitForkIcon aria-hidden="true" />
+            )
+          }
+          label={forkPending ? t`Forking into a new conversation` : t`Fork into a new conversation`}
+          onClick={() => void run('fork', onFork).catch(() => undefined)}
+          size="sm"
+          type="button"
+        />
+      ) : null}
+      {hasRewind ? (
+        <RewindActionControl
+          checkpoint={checkpoint}
+          disabled={forkPending || rewindPending}
+          onRewind={onRewind}
+          onRunRewind={(action) => run('rewind', action)}
+          rewindPending={rewindPending}
+        />
+      ) : (
+        <IconButton
+          disabled
+          icon={<RewindIcon aria-hidden="true" />}
+          label={t`Rewind to here`}
+          size="sm"
+          type="button"
+        />
+      )}
     </>
   );
 }
