@@ -15996,6 +15996,10 @@ msgstr "Could not load the terminal."
 msgid "Could not migrate saved credentials."
 msgstr "Could not migrate saved credentials."
 
+#: src/lib/session-move.ts
+msgid "Could not move saved tool outputs to the target workspace. Nothing was moved."
+msgstr "Could not move saved tool outputs to the target workspace. Nothing was moved."
+
 #: src/lib/composer-reference-navigation.ts
 msgid "Could not open {kind} reference"
 msgstr "Could not open {kind} reference"
@@ -39986,6 +39990,7 @@ msgstr "Retrieval"
 #: src/components/clio/runs-load-state.tsx
 #: src/components/clio/science-report.tsx
 #: src/components/clio/script-run-body.tsx
+#: src/components/clio/session-move-menu.tsx
 #: src/components/clio/session-settings-view.tsx
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-about.tsx
@@ -45263,10 +45268,6 @@ msgstr "Source files"
 msgid "Source folder"
 msgstr "Source folder"
 
-#: src/components/clio/extension-add-dialog.tsx
-msgid "Source installed"
-msgstr "Source installed"
-
 #: src/components/clio/latex-source-pane.tsx
 msgid "Source is unavailable for this file."
 msgstr "Source is unavailable for this file."
@@ -48816,6 +48817,10 @@ msgstr "The most tokens of one model reply."
 #: src/components/clio/settings-models-form.ts
 msgid "The most tokens one reply may use."
 msgstr "The most tokens one reply may use."
+
+#: src/lib/session-move.ts
+msgid "The move did not finish and both copies were kept. Open Move to and retry the same workspace to repair it."
+msgstr "The move did not finish and both copies were kept. Open Move to and retry the same workspace to repair it."
 
 #: src/lib/school/tutorials/relay.ts
 msgid "The name and URL are prefilled for practice so nothing leaves this browser."

@@ -18,8 +18,17 @@ import {
   openWorkspaceFolder,
   openWorkspaceTerminal,
 } from '@/tauri/workspace-terminal';
+import { TransportError, type Session } from '@clio/core/v3';
 import { useLiveStore } from '@/store/live-store';
-import { movedFromWorkspace, sessionMoveFailure } from '@/lib/session-move';
+import {
+  clearSessionMoveRepair,
+  collectKnownSessions,
+  isRecoverableSessionMoveFailure,
+  movedFromWorkspace,
+  ownedManagedChildren,
+  recordSessionMoveRepair,
+  sessionMoveFailure,
+} from '@/lib/session-move';
 import { plural, t } from '@lingui/core/macro';
 
 interface NavigationActionOrigin extends ConnectionActionOrigin {
@@ -212,32 +221,79 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
       },
       moveSession: async (targetSessionId, targetWorkspaceId) => {
         const origin = captureActionOrigin();
-        const previous = useLiveStore.getState().entities.sessions[targetSessionId]?.workspace_id;
-        const moved = await repository
-          .moveSession(targetSessionId, targetWorkspaceId)
-          .catch((error: unknown) => {
-            throw sessionMoveFailure(error);
-          });
+        const knownBefore = collectKnownSessions(
+          queryClient,
+          origin.endpoint,
+          useLiveStore.getState().entities.sessions,
+        );
+        const previous = knownBefore.get(targetSessionId)?.workspace_id;
+        let moved: Session;
+        try {
+          moved = await repository.moveSession(targetSessionId, targetWorkspaceId);
+        } catch (error: unknown) {
+          if (isOriginConnection(origin)) {
+            if (isRecoverableSessionMoveFailure(error)) {
+              recordSessionMoveRepair(origin.scope, targetSessionId, {
+                targetWorkspaceId,
+                fromWorkspaceId: previous ?? origin.workspaceId,
+              });
+              const workspacesToRefresh = new Set(
+                [previous, origin.workspaceId, targetWorkspaceId].filter(
+                  (id): id is string => Boolean(id),
+                ),
+              );
+              await Promise.allSettled(
+                [...workspacesToRefresh].map((workspaceId) =>
+                  refreshNavigation(workspaceId, origin),
+                ),
+              );
+            } else if (error instanceof TransportError && error.code === 'not_found') {
+              clearSessionMoveRepair(origin.scope, targetSessionId);
+            }
+          }
+          throw sessionMoveFailure(error);
+        }
+        const previousRepair = isOriginConnection(origin)
+          ? clearSessionMoveRepair(origin.scope, targetSessionId)
+          : undefined;
+        const ownedChildren = ownedManagedChildren(targetSessionId, knownBefore.values());
+        const affectedWorkspaces = new Set<string>();
+        const from = movedFromWorkspace(moved) ?? previous ?? origin.workspaceId;
+        if (from) affectedWorkspaces.add(from);
+        if (previousRepair?.fromWorkspaceId) affectedWorkspaces.add(previousRepair.fromWorkspaceId);
+        affectedWorkspaces.add(moved.workspace_id);
+        for (const child of ownedChildren) {
+          if (child.workspace_id) affectedWorkspaces.add(child.workspace_id);
+        }
         if (isOriginConnection(origin)) {
+          const ownedIds = new Set(ownedChildren.map((child) => child.id));
           useLiveStore.setState((state) => {
-            const current = state.entities.sessions[targetSessionId];
-            if (!current) return state;
+            let changed = false;
+            const sessions = { ...state.entities.sessions };
+            const current = sessions[targetSessionId];
+            if (current && current.workspace_id !== moved.workspace_id) {
+              sessions[targetSessionId] = { ...current, workspace_id: moved.workspace_id };
+              changed = true;
+            }
+            for (const childId of ownedIds) {
+              const child = sessions[childId];
+              if (child && child.workspace_id !== moved.workspace_id) {
+                sessions[childId] = { ...child, workspace_id: moved.workspace_id };
+                changed = true;
+              }
+            }
+            if (!changed) return state;
             return {
               entities: {
                 ...state.entities,
-                sessions: {
-                  ...state.entities.sessions,
-                  [targetSessionId]: { ...current, workspace_id: moved.workspace_id },
-                },
+                sessions,
               },
             };
           });
         }
-        const from = movedFromWorkspace(moved) ?? previous ?? origin.workspaceId;
-        await Promise.all([
-          refreshNavigation(from, origin),
-          refreshNavigation(moved.workspace_id, origin),
-        ]);
+        await Promise.all(
+          [...affectedWorkspaces].map((workspaceId) => refreshNavigation(workspaceId, origin)),
+        );
         if (!canApplyLiveUi(origin)) return;
         const open = route();
         if (targetSessionId === open.sessionId && moved.workspace_id !== open.workspaceId) {

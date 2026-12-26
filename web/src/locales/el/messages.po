@@ -15997,6 +15997,10 @@ msgstr "Δεν ήταν δυνατή η φόρτωση του τερματικο
 msgid "Could not migrate saved credentials."
 msgstr "Δεν ήταν δυνατή η μεταφορά των αποθηκευμένων διαπιστευτηρίων."
 
+#: src/lib/session-move.ts
+msgid "Could not move saved tool outputs to the target workspace. Nothing was moved."
+msgstr "Δεν ήταν δυνατή η μετακίνηση των αποθηκευμένων αποτελεσμάτων εργαλείων στον χώρο εργασίας προορισμού. Δεν μετακινήθηκε τίποτα."
+
 #: src/lib/composer-reference-navigation.ts
 msgid "Could not open {kind} reference"
 msgstr "Δεν ήταν δυνατό το άνοιγμα της αναφοράς {kind}"
@@ -39987,6 +39991,7 @@ msgstr "Ανάκτηση"
 #: src/components/clio/runs-load-state.tsx
 #: src/components/clio/science-report.tsx
 #: src/components/clio/script-run-body.tsx
+#: src/components/clio/session-move-menu.tsx
 #: src/components/clio/session-settings-view.tsx
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-about.tsx
@@ -45264,10 +45269,6 @@ msgstr "Αρχεία πηγής"
 msgid "Source folder"
 msgstr "Φάκελος πηγής"
 
-#: src/components/clio/extension-add-dialog.tsx
-msgid "Source installed"
-msgstr "Η πηγή εγκαταστάθηκε"
-
 #: src/components/clio/latex-source-pane.tsx
 msgid "Source is unavailable for this file."
 msgstr "Ο πηγαίος κώδικας δεν είναι διαθέσιμος για αυτό το αρχείο."
@@ -48817,6 +48818,10 @@ msgstr "Τα περισσότερα tokens μίας απάντησης του μ
 #: src/components/clio/settings-models-form.ts
 msgid "The most tokens one reply may use."
 msgstr "Τα περισσότερα tokens που μπορεί να χρησιμοποιήσει μία απάντηση."
+
+#: src/lib/session-move.ts
+msgid "The move did not finish and both copies were kept. Open Move to and retry the same workspace to repair it."
+msgstr "Η μετακίνηση δεν ολοκληρώθηκε και διατηρήθηκαν και τα δύο αντίγραφα. Ανοίξτε το Μετακίνηση σε και επαναλάβετε τον ίδιο χώρο εργασίας για επιδιόρθωση."
 
 #: src/lib/school/tutorials/relay.ts
 msgid "The name and URL are prefilled for practice so nothing leaves this browser."

@@ -15997,6 +15997,10 @@ msgstr "ターミナルを読み込めませんでした。"
 msgid "Could not migrate saved credentials."
 msgstr "保存済みの認証情報を移行できませんでした。"
 
+#: src/lib/session-move.ts
+msgid "Could not move saved tool outputs to the target workspace. Nothing was moved."
+msgstr "保存済みのツール出力を移動先のワークスペースに移動できませんでした。何も移動されていません。"
+
 #: src/lib/composer-reference-navigation.ts
 msgid "Could not open {kind} reference"
 msgstr "{kind}の参照を開けませんでした"
@@ -39987,6 +39991,7 @@ msgstr "検索取得"
 #: src/components/clio/runs-load-state.tsx
 #: src/components/clio/science-report.tsx
 #: src/components/clio/script-run-body.tsx
+#: src/components/clio/session-move-menu.tsx
 #: src/components/clio/session-settings-view.tsx
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-about.tsx
@@ -45264,10 +45269,6 @@ msgstr "ソースのファイル"
 msgid "Source folder"
 msgstr "ソースフォルダー"
 
-#: src/components/clio/extension-add-dialog.tsx
-msgid "Source installed"
-msgstr "ソースをインストールしました"
-
 #: src/components/clio/latex-source-pane.tsx
 msgid "Source is unavailable for this file."
 msgstr "このファイルのソースは表示できません。"
@@ -48817,6 +48818,10 @@ msgstr "モデルの1回の応答の最大トークン数。"
 #: src/components/clio/settings-models-form.ts
 msgid "The most tokens one reply may use."
 msgstr "1回の応答で使えるトークンの最大数です。"
+
+#: src/lib/session-move.ts
+msgid "The move did not finish and both copies were kept. Open Move to and retry the same workspace to repair it."
+msgstr "移動が完了せず、両方のコピーが保持されました。「移動先」を開いて同じワークスペースを再試行し、修復してください。"
 
 #: src/lib/school/tutorials/relay.ts
 msgid "The name and URL are prefilled for practice so nothing leaves this browser."

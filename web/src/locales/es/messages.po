@@ -15997,6 +15997,10 @@ msgstr "No se pudo cargar el terminal."
 msgid "Could not migrate saved credentials."
 msgstr "No se pudieron migrar las credenciales guardadas."
 
+#: src/lib/session-move.ts
+msgid "Could not move saved tool outputs to the target workspace. Nothing was moved."
+msgstr "No se pudieron mover las salidas guardadas de la herramienta al espacio de trabajo de destino. No se movió nada."
+
 #: src/lib/composer-reference-navigation.ts
 msgid "Could not open {kind} reference"
 msgstr "No se pudo abrir la referencia de {kind}"
@@ -39987,6 +39991,7 @@ msgstr "Recuperación"
 #: src/components/clio/runs-load-state.tsx
 #: src/components/clio/science-report.tsx
 #: src/components/clio/script-run-body.tsx
+#: src/components/clio/session-move-menu.tsx
 #: src/components/clio/session-settings-view.tsx
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-about.tsx
@@ -45264,10 +45269,6 @@ msgstr "Archivos de la fuente"
 msgid "Source folder"
 msgstr "Carpeta de origen"
 
-#: src/components/clio/extension-add-dialog.tsx
-msgid "Source installed"
-msgstr "Fuente instalada"
-
 #: src/components/clio/latex-source-pane.tsx
 msgid "Source is unavailable for this file."
 msgstr "El código fuente no está disponible para este archivo."
@@ -48817,6 +48818,10 @@ msgstr "El máximo de tokens de una respuesta del modelo."
 #: src/components/clio/settings-models-form.ts
 msgid "The most tokens one reply may use."
 msgstr "El máximo de tokens que puede usar una respuesta."
+
+#: src/lib/session-move.ts
+msgid "The move did not finish and both copies were kept. Open Move to and retry the same workspace to repair it."
+msgstr "La operación de mover no terminó y se conservaron ambas copias. Abre Mover a y vuelve a intentar el mismo espacio de trabajo para repararlo."
 
 #: src/lib/school/tutorials/relay.ts
 msgid "The name and URL are prefilled for practice so nothing leaves this browser."
