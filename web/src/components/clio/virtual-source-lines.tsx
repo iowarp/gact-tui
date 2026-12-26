@@ -13,6 +13,71 @@ import { useChunkedHighlight } from './source-highlight';
 const SOURCE_LINE_HEIGHT_PX = 19;
 /** Rows from the end at which a windowed file asks for its next window. */
 const END_REACHED_ROWS = 200;
+/**
+ * Maximum UTF-16 code units placed in a single virtualized row.
+ * Normal lines stay 1:1 with physical lines; extraordinarily long single-line
+ * payloads (such as 512 KB-4 MB saved JSON reports) split into continuation
+ * rows so wrapped mode stays virtualized without ResizeObserver storms and
+ * unwrapped mode stays well below Chromium's horizontal paint-blanking limit.
+ */
+const MAX_WRAPPED_ROW_CHARS = 4_096;
+const MAX_UNWRAPPED_ROW_CHARS = 8_192;
+/** Cap hanging indent carried onto continuation rows of a split long line. Unit: ch. */
+const MAX_CONTINUATION_INDENT_CH = 16;
+
+interface DisplayRow {
+  lineIndex: number;
+  /** 1-based physical line number on the line's first row; undefined on continuations. */
+  lineNumber: number | undefined;
+  text: string;
+  /** True when this row holds the entire physical line (eligible for Shiki tokens). */
+  wholeLine: boolean;
+  /** Hanging indent (ch) carried onto wrapped continuation rows of a split long line. */
+  continuationIndent: number;
+}
+
+function nextSegmentEnd(text: string, start: number, maxChars: number): number {
+  const end = Math.min(text.length, start + maxChars);
+  if (end >= text.length) return end;
+  // Never split a UTF-16 surrogate pair across virtual continuation rows.
+  const code = text.charCodeAt(end - 1);
+  if (code >= 0xd800 && code <= 0xdbff) return end - 1;
+  return end;
+}
+
+function buildDisplayRows(lines: readonly string[], maxChars: number): DisplayRow[] {
+  const rows: DisplayRow[] = [];
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
+    const line = lines[lineIndex] ?? '';
+    if (line.length <= maxChars) {
+      rows.push({
+        lineIndex,
+        lineNumber: lineIndex + 1,
+        text: line,
+        wholeLine: true,
+        continuationIndent: 0,
+      });
+      continue;
+    }
+    const continuationIndent = Math.min(
+      indentColumns(leadingWhitespace(line)),
+      MAX_CONTINUATION_INDENT_CH,
+    );
+    let start = 0;
+    while (start < line.length) {
+      const end = nextSegmentEnd(line, start, maxChars);
+      rows.push({
+        lineIndex,
+        lineNumber: start === 0 ? lineIndex + 1 : undefined,
+        text: line.slice(start, end),
+        wholeLine: false,
+        continuationIndent: start === 0 ? 0 : continuationIndent,
+      });
+      start = end;
+    }
+  }
+  return rows;
+}
 
 /** Numbered source lines; only the rows in view are in the document. */
 export function VirtualSourceLines({
@@ -38,10 +103,12 @@ export function VirtualSourceLines({
   const scale = useInterfaceScale();
   const lineHeight = SOURCE_LINE_HEIGHT_PX * scale;
   const lines = useMemo(() => content.replace(/\r?\n$/u, '').split(/\r?\n/u), [content]);
+  const maxRowChars = wrap ? MAX_WRAPPED_ROW_CHARS : MAX_UNWRAPPED_ROW_CHARS;
+  const rows = useMemo(() => buildDisplayRows(lines, maxRowChars), [lines, maxRowChars]);
   const tokensAt = useChunkedHighlight(lines, language);
   // oxlint-disable-next-line react/incompatible-library -- TanStack owns these functions.
   const virtualizer = useVirtualizer({
-    count: lines.length,
+    count: rows.length,
     getScrollElement: () => scrollRef.current,
     estimateSize: () => lineHeight,
     overscan: 20,
@@ -57,12 +124,12 @@ export function VirtualSourceLines({
   // (for example, a 2-line JSON report) never auto-drains the window budget on open.
   useEffect(() => {
     if (!onEndReached || items.length === 0) return;
-    if (lastIndex < lines.length - END_REACHED_ROWS) return;
+    if (lastIndex < rows.length - END_REACHED_ROWS) return;
     const scrollEl = scrollRef.current;
     if (!scrollEl || scrollEl.scrollTop <= 0) return;
     const remainingPx = scrollEl.scrollHeight - (scrollEl.scrollTop + scrollEl.clientHeight);
     if (remainingPx <= END_REACHED_ROWS * lineHeight) onEndReached();
-  }, [items.length, lastIndex, lineHeight, lines.length, onEndReached, scrollOffset]);
+  }, [items.length, lastIndex, lineHeight, onEndReached, rows.length, scrollOffset]);
   const gutter = `${String(lines.length).length + 1}ch`;
   return (
     <div
@@ -80,33 +147,39 @@ export function VirtualSourceLines({
       >
         {/* i18n-ignore: CSS transform, not copy */}
         <div style={{ transform: `translateY(${items[0]?.start ?? 0}px)` }}>
-          {items.map((item) => (
-            <div
-              key={item.key}
-              data-index={item.index}
-              ref={wrap ? virtualizer.measureElement : undefined}
-              className={cn(
-                'flex',
-                wrap ? 'whitespace-pre-wrap [overflow-wrap:anywhere]' : 'whitespace-pre',
-              )}
-              style={wrap ? undefined : { height: lineHeight }}
-            >
-              <span
-                aria-hidden="true"
-                className="mr-4 shrink-0 select-none text-right text-muted-foreground/50"
-                style={{ width: gutter }}
+          {items.map((item) => {
+            const row = rows[item.index];
+            if (!row) return null;
+            return (
+              <div
+                key={item.key}
+                data-index={item.index}
+                ref={wrap ? virtualizer.measureElement : undefined}
+                className={cn(
+                  'flex',
+                  wrap ? 'whitespace-pre-wrap [overflow-wrap:anywhere]' : 'whitespace-pre',
+                )}
+                style={wrap ? undefined : { height: lineHeight }}
               >
-                {item.index + 1}
-              </span>
-              <SourceLineContent
-                tokens={tokensAt(item.index)}
-                text={lines[item.index]}
-                wrap={wrap}
-                className={cn('min-w-0', headerRow && item.index === 0 && 'text-faint')}
-                data-source-header={headerRow && item.index === 0 ? '' : undefined}
-              />
-            </div>
-          ))}
+                <span
+                  aria-hidden="true"
+                  className="mr-4 shrink-0 select-none text-right text-muted-foreground/50"
+                  style={{ width: gutter }}
+                >
+                  {row.lineNumber ?? ''}
+                </span>
+                <SourceLineContent
+                  tokens={row.wholeLine ? tokensAt(row.lineIndex) : undefined}
+                  text={row.text}
+                  wrap={wrap}
+                  continuationIndent={row.continuationIndent}
+                  isContinuation={row.lineNumber === undefined}
+                  className={cn('min-w-0', headerRow && row.lineIndex === 0 && 'text-faint')}
+                  data-source-header={headerRow && row.lineIndex === 0 ? '' : undefined}
+                />
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>
@@ -118,19 +191,27 @@ function SourceLineContent({
   tokens,
   text,
   wrap,
+  continuationIndent,
+  isContinuation,
   className,
   ...props
 }: {
   tokens: ThemedToken[] | undefined;
   text: string;
   wrap: boolean;
+  continuationIndent: number;
+  isContinuation: boolean;
   className: string;
   'data-source-header'?: string;
 }) {
-  const lead = tokens ? undefined : leadingWhitespace(text);
+  const lead = isContinuation || tokens ? undefined : leadingWhitespace(text);
   const split = tokens ? splitIndent(tokens) : undefined;
-  const indent = split?.lead ?? lead ?? '';
-  const columns = split ? split.columns : indentColumns(indent);
+  const indent = isContinuation ? '' : (split?.lead ?? lead ?? '');
+  const columns = isContinuation
+    ? continuationIndent
+    : split
+      ? split.columns
+      : indentColumns(indent);
   const hang = wrap && columns > 0;
   return (
     <span
