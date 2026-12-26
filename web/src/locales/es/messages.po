@@ -15921,6 +15921,10 @@ msgstr "No se pudo listar esta carpeta. {message}"
 msgid "Could not load"
 msgstr "No se pudo cargar"
 
+#: src/lib/friendly-error.ts
+msgid "Could not load agent settings."
+msgstr "No se pudieron cargar los ajustes del agente."
+
 #: src/routes/activity-page.tsx
 msgid "Could not load finished and failed tasks. Try again."
 msgstr "No se pudieron cargar las tareas finalizadas y fallidas. Inténtalo de nuevo."
@@ -16061,6 +16065,10 @@ msgstr "No se pudo leer esta carpeta"
 #: src/components/clio/settings-memory.tsx
 msgid "Could not read this setting. {error}"
 msgstr "No se pudo leer este ajuste. {error}"
+
+#: src/lib/friendly-error.ts
+msgid "Could not refresh agent settings."
+msgstr "No se pudieron actualizar los ajustes del agente."
 
 #: src/components/clio/settings-runtime.tsx
 msgid "Could not refresh configuration."
@@ -39911,6 +39919,7 @@ msgstr "Recuperación"
 #: src/components/clio/delegate-calls.tsx
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-registry-section.tsx
+#: src/components/clio/external-agent-settings.tsx
 #: src/components/clio/flow-run-view.tsx
 #: src/components/clio/host-storage-settings.tsx
 #: src/components/clio/infrastructure-inventory.tsx
@@ -40089,6 +40098,7 @@ msgstr "Reintentando respuesta"
 
 #: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/default-agents-banner.tsx
+#: src/components/clio/external-agent-settings.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
 msgid "Retrying…"
 msgstr "Reintentando…"
@@ -48071,6 +48081,10 @@ msgstr "El agente conectado no ofrece esta memoria."
 #: src/lib/friendly-error.ts
 msgid "The connected agent reconnected while saving this setting. Refreshing current settings."
 msgstr "El agente conectado se reconectó mientras se guardaba este ajuste. Actualizando los ajustes actuales."
+
+#: src/lib/friendly-error.ts
+msgid "The connected agent reconnected. Retry to load current settings."
+msgstr "El agente conectado se reconectó. Reintenta para cargar los ajustes actuales."
 
 #: src/hooks/use-system-version-status.ts
 msgid "The connected runtime could not be reached."

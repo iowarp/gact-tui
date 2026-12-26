@@ -15920,6 +15920,10 @@ msgstr "Could not list this folder. {message}"
 msgid "Could not load"
 msgstr "Could not load"
 
+#: src/lib/friendly-error.ts
+msgid "Could not load agent settings."
+msgstr "Could not load agent settings."
+
 #: src/routes/activity-page.tsx
 msgid "Could not load finished and failed tasks. Try again."
 msgstr "Could not load finished and failed tasks. Try again."
@@ -16060,6 +16064,10 @@ msgstr "Could not read this folder"
 #: src/components/clio/settings-memory.tsx
 msgid "Could not read this setting. {error}"
 msgstr "Could not read this setting. {error}"
+
+#: src/lib/friendly-error.ts
+msgid "Could not refresh agent settings."
+msgstr "Could not refresh agent settings."
 
 #: src/components/clio/settings-runtime.tsx
 msgid "Could not refresh configuration."
@@ -39910,6 +39918,7 @@ msgstr "Retrieval"
 #: src/components/clio/delegate-calls.tsx
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-registry-section.tsx
+#: src/components/clio/external-agent-settings.tsx
 #: src/components/clio/flow-run-view.tsx
 #: src/components/clio/host-storage-settings.tsx
 #: src/components/clio/infrastructure-inventory.tsx
@@ -40088,6 +40097,7 @@ msgstr "Retrying response"
 
 #: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/default-agents-banner.tsx
+#: src/components/clio/external-agent-settings.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
 msgid "Retrying…"
 msgstr "Retrying…"
@@ -48070,6 +48080,10 @@ msgstr "The connected agent does not offer this memory."
 #: src/lib/friendly-error.ts
 msgid "The connected agent reconnected while saving this setting. Refreshing current settings."
 msgstr "The connected agent reconnected while saving this setting. Refreshing current settings."
+
+#: src/lib/friendly-error.ts
+msgid "The connected agent reconnected. Retry to load current settings."
+msgstr "The connected agent reconnected. Retry to load current settings."
 
 #: src/hooks/use-system-version-status.ts
 msgid "The connected runtime could not be reached."

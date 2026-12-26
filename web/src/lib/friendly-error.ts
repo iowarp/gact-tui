@@ -52,6 +52,9 @@ export function formatTaskCancellationError(error: unknown): string {
   return friendlyErrorMessage(error);
 }
 
+const RAW_ERROR_CODE_RE = /^[a-z0-9]+(?:_[a-z0-9]+)+$/u;
+const RAW_HTTP_STATUS_RE = /^(?:http\s+\d{3}|request failed(?:\s+with\s+status\s+\d{3})?)$/iu;
+
 /**
  * Readable localized explanation for external-agent setting failures, preserving
  * other backend error messages verbatim.
@@ -61,6 +64,48 @@ export function formatExternalAgentSettingError(error: unknown): string {
     return t`The connected agent reconnected while saving this setting. Refreshing current settings.`;
   }
   return friendlyErrorMessage(error, t`Could not update agent setting`);
+}
+
+/**
+ * Readable localized title and optional plain-language detail for failed
+ * external-agent settings reads (cold loads and refreshes).
+ */
+export function formatExternalAgentSettingsReadError(
+  error: unknown,
+  hasSavedSettings = false,
+): { title: string; detail?: string } {
+  const title = hasSavedSettings
+    ? t`Could not refresh agent settings.`
+    : t`Could not load agent settings.`;
+
+  if (isExternalAgentSessionChangedError(error)) {
+    return {
+      title,
+      detail: t`The connected agent reconnected. Retry to load current settings.`,
+    };
+  }
+
+  if (isSchemaValidationError(error)) {
+    return {
+      title,
+      detail: t`The service returned data this version could not read.`,
+    };
+  }
+
+  if (error instanceof Error) {
+    const trimmed = error.message.trim();
+    if (
+      trimmed &&
+      !trimmed.startsWith('{') &&
+      !trimmed.startsWith('[') &&
+      !RAW_ERROR_CODE_RE.test(trimmed) &&
+      !RAW_HTTP_STATUS_RE.test(trimmed)
+    ) {
+      return { title, detail: trimmed };
+    }
+  }
+
+  return { title };
 }
 
 /**

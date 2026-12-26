@@ -226,6 +226,13 @@ export function isExternalAgentSessionChangedError(error: unknown): boolean {
   );
 }
 
+export function isExternalAgentNonExternalSessionError(error: unknown): boolean {
+  return (
+    error instanceof ExternalAgentRequestError &&
+    error.code === 'session_not_external'
+  );
+}
+
 function readStructuredErrorObject(value: unknown): {
   code?: string;
   message?: string;

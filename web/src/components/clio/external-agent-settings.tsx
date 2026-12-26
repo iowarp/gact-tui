@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import {
+  isExternalAgentNonExternalSessionError,
   useAgentExternalSettings,
   useExternalAgents,
   useSessionExternalAgentSettings,
@@ -10,11 +11,15 @@ import {
   type ExternalAgentEntry,
   type ExternalAgentSetting,
 } from '@/lib/external-agents';
-import { formatExternalAgentSettingError } from '@/lib/friendly-error';
+import {
+  formatExternalAgentSettingError,
+  formatExternalAgentSettingsReadError,
+} from '@/lib/friendly-error';
 import { hintProps } from '@/lib/hover-hint';
 import { AdjustIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
 import { t } from '@lingui/core/macro';
+import { StateView } from './primitives/state-view';
 
 export interface ExternalAgentSettingsProps {
   /** Session ID bound to an external agent, if a live session is active. */
@@ -259,15 +264,47 @@ export function ExternalAgentSettings({
       });
   };
 
+  const readError =
+    activeQuery.isError &&
+    activeQuery.error &&
+    !isExternalAgentNonExternalSessionError(activeQuery.error)
+      ? activeQuery.error
+      : null;
+  const readErrorCopy = readError
+    ? formatExternalAgentSettingsReadError(readError, Boolean(state))
+    : null;
+  const handleRetry = () => {
+    void activeQuery.refetch();
+  };
+  const readErrorView = readErrorCopy ? (
+    <StateView
+      action={{
+        disabled: activeQuery.isFetching,
+        label: activeQuery.isFetching ? t`Retrying…` : t`Retry`,
+        onClick: handleRetry,
+      }}
+      className={
+        variant === 'strip'
+          ? 'w-fit max-w-full rounded-md border border-destructive/30 bg-destructive/5 px-2 py-0.5 text-xs'
+          : 'rounded-md border border-destructive/30 bg-destructive/5'
+      }
+      detail={readErrorCopy.detail}
+      kind="error"
+      size="row"
+      title={readErrorCopy.title}
+      wrapDetail
+    />
+  ) : null;
+
   if (variant === 'strip') {
     if (!effectiveSessionId) return null;
     // Skip duplicate model option in the compact strip when CLIO's own model picker is beside it
     const stripSettings = settings.filter((item) => item.category !== 'model');
-    if (stripSettings.length === 0) return null;
+    if (stripSettings.length === 0 && !readErrorView) return null;
     return (
       <div
         aria-label={t`Connected agent settings`}
-        className={cn('inline-flex flex-wrap items-center gap-1.5', className)}
+        className={cn('inline-flex max-w-full flex-wrap items-center gap-1.5', className)}
         data-slot="external-agent-settings-strip"
       >
         {stripSettings.map((setting) => (
@@ -279,6 +316,7 @@ export function ExternalAgentSettings({
             setting={setting}
           />
         ))}
+        {readErrorView}
       </div>
     );
   }
@@ -372,31 +410,34 @@ export function ExternalAgentSettings({
         </div>
       ) : null}
 
-      {effectiveSessionId || state ? (
-        activeQuery.isPending ? (
+      {effectiveSessionId || state || readErrorView || activeQuery.isLoading ? (
+        activeQuery.isLoading ? (
           <p className="text-xs text-muted-foreground">{t`Loading agent settings…`}</p>
-        ) : activeQuery.error && !state ? (
-          <p className="text-xs text-destructive">{activeQuery.error.message}</p>
-        ) : settings.length > 0 ? (
-          <div className="space-y-2">
-            {settings.map((setting) => (
-              <SettingControl
-                compact={false}
-                disabled={!canEdit || isTargetPending}
-                key={setting.id}
-                onChange={(value) => handleChange(setting, value)}
-                setting={setting}
-              />
-            ))}
-          </div>
         ) : (
-          <p className="text-xs text-muted-foreground">
-            {state?.protocol === 'a2a'
-              ? t`This A2A agent did not advertise configurable settings (Agent Card is read-only).`
-              : effectiveSessionId
-                ? t`No configurable settings reported for this session yet.`
-                : t`Start a session with this agent to view and change its live settings.`}
-          </p>
+          <>
+            {readErrorView}
+            {settings.length > 0 ? (
+              <div className="space-y-2">
+                {settings.map((setting) => (
+                  <SettingControl
+                    compact={false}
+                    disabled={!canEdit || isTargetPending}
+                    key={setting.id}
+                    onChange={(value) => handleChange(setting, value)}
+                    setting={setting}
+                  />
+                ))}
+              </div>
+            ) : !readErrorView ? (
+              <p className="text-xs text-muted-foreground">
+                {state?.protocol === 'a2a'
+                  ? t`This A2A agent did not advertise configurable settings (Agent Card is read-only).`
+                  : effectiveSessionId
+                    ? t`No configurable settings reported for this session yet.`
+                    : t`Start a session with this agent to view and change its live settings.`}
+              </p>
+            ) : null}
+          </>
         )
       ) : (
         <p className="text-xs text-muted-foreground">

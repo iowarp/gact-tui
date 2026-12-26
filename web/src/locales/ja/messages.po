@@ -15921,6 +15921,10 @@ msgstr "このフォルダーの一覧を取得できませんでした。{messa
 msgid "Could not load"
 msgstr "読み込めませんでした"
 
+#: src/lib/friendly-error.ts
+msgid "Could not load agent settings."
+msgstr "エージェント設定を読み込めませんでした。"
+
 #: src/routes/activity-page.tsx
 msgid "Could not load finished and failed tasks. Try again."
 msgstr "完了および失敗したタスクを読み込めませんでした。もう一度お試しください。"
@@ -16061,6 +16065,10 @@ msgstr "このフォルダーを読み取れませんでした"
 #: src/components/clio/settings-memory.tsx
 msgid "Could not read this setting. {error}"
 msgstr "この設定を読み取れませんでした。{error}"
+
+#: src/lib/friendly-error.ts
+msgid "Could not refresh agent settings."
+msgstr "エージェント設定を更新できませんでした。"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "Could not refresh configuration."
@@ -39911,6 +39919,7 @@ msgstr "検索取得"
 #: src/components/clio/delegate-calls.tsx
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-registry-section.tsx
+#: src/components/clio/external-agent-settings.tsx
 #: src/components/clio/flow-run-view.tsx
 #: src/components/clio/host-storage-settings.tsx
 #: src/components/clio/infrastructure-inventory.tsx
@@ -40089,6 +40098,7 @@ msgstr "応答を再試行中"
 
 #: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/default-agents-banner.tsx
+#: src/components/clio/external-agent-settings.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
 msgid "Retrying…"
 msgstr "再試行中…"
@@ -48071,6 +48081,10 @@ msgstr "接続されたエージェントはこのメモリーを提供してい
 #: src/lib/friendly-error.ts
 msgid "The connected agent reconnected while saving this setting. Refreshing current settings."
 msgstr "この設定の保存中に接続中のエージェントが再接続しました。現在の設定を更新しています。"
+
+#: src/lib/friendly-error.ts
+msgid "The connected agent reconnected. Retry to load current settings."
+msgstr "接続中のエージェントが再接続しました。再試行して現在の設定を読み込んでください。"
 
 #: src/hooks/use-system-version-status.ts
 msgid "The connected runtime could not be reached."

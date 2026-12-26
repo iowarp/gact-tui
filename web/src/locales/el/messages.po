@@ -15921,6 +15921,10 @@ msgstr "Δεν ήταν δυνατή η εμφάνιση των περιεχομ
 msgid "Could not load"
 msgstr "Δεν ήταν δυνατή η φόρτωση"
 
+#: src/lib/friendly-error.ts
+msgid "Could not load agent settings."
+msgstr "Δεν ήταν δυνατή η φόρτωση των ρυθμίσεων πράκτορα."
+
 #: src/routes/activity-page.tsx
 msgid "Could not load finished and failed tasks. Try again."
 msgstr "Δεν ήταν δυνατή η φόρτωση των ολοκληρωμένων και αποτυχημένων εργασιών. Δοκιμάστε ξανά."
@@ -16061,6 +16065,10 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση αυτού του φα�
 #: src/components/clio/settings-memory.tsx
 msgid "Could not read this setting. {error}"
 msgstr "Δεν ήταν δυνατή η ανάγνωση αυτής της ρύθμισης. {error}"
+
+#: src/lib/friendly-error.ts
+msgid "Could not refresh agent settings."
+msgstr "Δεν ήταν δυνατή η ανανέωση των ρυθμίσεων πράκτορα."
 
 #: src/components/clio/settings-runtime.tsx
 msgid "Could not refresh configuration."
@@ -39911,6 +39919,7 @@ msgstr "Ανάκτηση"
 #: src/components/clio/delegate-calls.tsx
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-registry-section.tsx
+#: src/components/clio/external-agent-settings.tsx
 #: src/components/clio/flow-run-view.tsx
 #: src/components/clio/host-storage-settings.tsx
 #: src/components/clio/infrastructure-inventory.tsx
@@ -40089,6 +40098,7 @@ msgstr "Επανάληψη απόκρισης σε εξέλιξη"
 
 #: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/default-agents-banner.tsx
+#: src/components/clio/external-agent-settings.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
 msgid "Retrying…"
 msgstr "Νέα προσπάθεια…"
@@ -48071,6 +48081,10 @@ msgstr "Ο συνδεδεμένος πράκτορας δεν προσφέρει
 #: src/lib/friendly-error.ts
 msgid "The connected agent reconnected while saving this setting. Refreshing current settings."
 msgstr "Ο συνδεδεμένος πράκτορας επανασυνδέθηκε κατά την αποθήκευση αυτής της ρύθμισης. Γίνεται ανανέωση των τρεχουσών ρυθμίσεων."
+
+#: src/lib/friendly-error.ts
+msgid "The connected agent reconnected. Retry to load current settings."
+msgstr "Ο συνδεδεμένος πράκτορας επανασυνδέθηκε. Δοκιμάστε ξανά για να φορτώσετε τις τρέχουσες ρυθμίσεις."
 
 #: src/hooks/use-system-version-status.ts
 msgid "The connected runtime could not be reached."
