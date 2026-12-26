@@ -16175,6 +16175,7 @@ msgid "Could not start signing in"
 msgstr "サインインを開始できませんでした"
 
 #: src/components/clio/rail-runs.tsx
+#: src/routes/activity-page.tsx
 msgid "Could not stop {label}: {message}"
 msgstr "{label}を停止できませんでした：{message}"
 
