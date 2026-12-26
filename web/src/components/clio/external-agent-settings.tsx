@@ -375,7 +375,7 @@ export function ExternalAgentSettings({
       {effectiveSessionId || state ? (
         activeQuery.isPending ? (
           <p className="text-xs text-muted-foreground">{t`Loading agent settings…`}</p>
-        ) : activeQuery.error ? (
+        ) : activeQuery.error && !state ? (
           <p className="text-xs text-destructive">{activeQuery.error.message}</p>
         ) : settings.length > 0 ? (
           <div className="space-y-2">

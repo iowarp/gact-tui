@@ -469,26 +469,32 @@ export function useExternalAgentSessions(
   });
 }
 
-const settingsVersionByTarget = new Map<string, number>();
-let settingsVersionSeq = 0;
-
-function settingsTargetKey(scope: string, sessionId: string): string {
-  return `${scope}\0${sessionId}`;
+interface SettingsTargetOrdering {
+  seq: number;
+  lastEventSeq: number;
+  lastMutationSeq: number;
+  lastReadStartSeq: number;
 }
 
-function nextSettingsVersion(scope: string, sessionId: string): number {
-  const key = settingsTargetKey(scope, sessionId);
-  const next = ++settingsVersionSeq;
-  settingsVersionByTarget.set(key, next);
-  if (settingsVersionByTarget.size > 256) {
-    const oldest = settingsVersionByTarget.keys().next().value;
-    if (oldest !== undefined) settingsVersionByTarget.delete(oldest);
+const settingsOrderingByClient = new WeakMap<QueryClient, Map<string, SettingsTargetOrdering>>();
+
+function getSettingsTargetOrdering(
+  queryClient: QueryClient,
+  scope: string,
+  sessionId: string,
+): SettingsTargetOrdering {
+  let byTarget = settingsOrderingByClient.get(queryClient);
+  if (!byTarget) {
+    byTarget = new Map<string, SettingsTargetOrdering>();
+    settingsOrderingByClient.set(queryClient, byTarget);
   }
-  return next;
-}
-
-function currentSettingsVersion(scope: string, sessionId: string): number {
-  return settingsVersionByTarget.get(settingsTargetKey(scope, sessionId)) ?? 0;
+  const key = `${scope}\0${sessionId}`;
+  let state = byTarget.get(key);
+  if (!state) {
+    state = { seq: 0, lastEventSeq: 0, lastMutationSeq: 0, lastReadStartSeq: 0 };
+    byTarget.set(key, state);
+  }
+  return state;
 }
 
 function parseIsoTimestampMs(value: string | undefined): number | null {
@@ -506,6 +512,35 @@ function isOlderSettingsSnapshot(
   return candidateMs !== null && currentMs !== null && candidateMs < currentMs;
 }
 
+function isNewerSettingsSnapshot(
+  candidate: ExternalAgentSettingsState,
+  current: ExternalAgentSettingsState | undefined,
+): boolean {
+  const candidateMs = parseIsoTimestampMs(candidate.updated_at);
+  const currentMs = parseIsoTimestampMs(current?.updated_at);
+  return candidateMs !== null && currentMs !== null && candidateMs > currentMs;
+}
+
+function refreshAuthoritativeSessionSettings(
+  queryClient: QueryClient,
+  scope: string,
+  sessionId: string,
+): void {
+  const settingsKey = externalAgentQueryKeys.settings(scope, sessionId);
+  void queryClient.invalidateQueries({
+    queryKey: settingsKey,
+    exact: true,
+    refetchType: 'none',
+  });
+  void queryClient.refetchQueries(
+    { queryKey: settingsKey, exact: true, type: 'active' },
+    { cancelRefetch: true },
+  );
+  void queryClient.invalidateQueries({
+    queryKey: externalAgentQueryKeys.agentSettingsPrefix(scope),
+  });
+}
+
 /**
  * Record an authoritative `external_agent.settings_updated` stream event so
  * older in-flight setting mutations cannot overwrite the refreshed snapshot.
@@ -516,26 +551,24 @@ export function handleExternalAgentSettingsUpdatedEvent(
   sessionId: string,
 ): void {
   if (sessionId) {
-    nextSettingsVersion(scope, sessionId);
+    const ordering = getSettingsTargetOrdering(queryClient, scope, sessionId);
+    ordering.lastEventSeq = ++ordering.seq;
   }
-  void queryClient.invalidateQueries({
-    queryKey: externalAgentQueryKeys.settings(scope, sessionId),
-  });
-  void queryClient.invalidateQueries({
-    queryKey: externalAgentQueryKeys.agentSettingsPrefix(scope),
-  });
+  refreshAuthoritativeSessionSettings(queryClient, scope, sessionId);
 }
 
 export function useSessionExternalAgentSettings(sessionId: string | undefined, enabled = true) {
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);
+  const queryClient = useQueryClient();
   return useQuery({
     queryKey: externalAgentQueryKeys.settings(scope, sessionId ?? ''),
     enabled: enabled && Boolean(settings.endpoint && sessionId),
     staleTime: 5_000,
     queryFn: ({ signal }) => {
       if (sessionId) {
-        nextSettingsVersion(scope, sessionId);
+        const ordering = getSettingsTargetOrdering(queryClient, scope, sessionId);
+        ordering.lastReadStartSeq = ++ordering.seq;
       }
       return externalAgentRequest<ExternalAgentSettingsState>(
         settings.endpoint,
@@ -569,12 +602,20 @@ export function useSetExternalAgentSetting(sessionId: string | undefined) {
   const scope = connectionScope(settings);
   const queryClient = useQueryClient();
   return useMutation({
-    onMutate: () => ({
-      scope,
-      sessionId,
-      version: sessionId ? nextSettingsVersion(scope, sessionId) : undefined,
-      startedAt: Date.now(),
-    }),
+    onMutate: () => {
+      const ordering = sessionId
+        ? getSettingsTargetOrdering(queryClient, scope, sessionId)
+        : null;
+      const mutationSeq = ordering ? ++ordering.seq : undefined;
+      if (ordering && mutationSeq !== undefined) {
+        ordering.lastMutationSeq = mutationSeq;
+      }
+      return {
+        scope,
+        sessionId,
+        mutationSeq,
+      };
+    },
     mutationFn: async (input: { settingId: string; value: string | boolean }) => {
       if (!sessionId) throw new Error('No session selected');
       return externalAgentRequest<ExternalAgentSettingsState>(
@@ -590,23 +631,46 @@ export function useSetExternalAgentSetting(sessionId: string | undefined) {
         },
       );
     },
-    onSuccess: (next, _variables, context) => {
+    onSuccess: async (next, _variables, context) => {
       const targetScope = context?.scope ?? scope;
       const targetSessionId = context?.sessionId ?? sessionId;
       if (targetSessionId) {
         const queryKey = externalAgentQueryKeys.settings(targetScope, targetSessionId);
-        const queryState = queryClient.getQueryState<ExternalAgentSettingsState>(queryKey);
-        const supersededByVersion =
-          context?.version !== undefined &&
-          currentSettingsVersion(targetScope, targetSessionId) !== context.version;
-        const supersededByFetch =
-          queryState?.fetchStatus === 'fetching' ||
-          (context?.startedAt !== undefined &&
-            queryState !== undefined &&
-            queryState.dataUpdatedAt > context.startedAt);
-        const supersededByTimestamp = isOlderSettingsSnapshot(next, queryState?.data);
-        if (!supersededByVersion && !supersededByFetch && !supersededByTimestamp) {
+        const ordering = getSettingsTargetOrdering(queryClient, targetScope, targetSessionId);
+        const isSuperseded = (): boolean => {
+          const queryState = queryClient.getQueryState<ExternalAgentSettingsState>(queryKey);
+          const supersededByEvent =
+            context?.mutationSeq !== undefined && ordering.lastEventSeq > context.mutationSeq;
+          const supersededByMutation =
+            context?.mutationSeq !== undefined && ordering.lastMutationSeq > context.mutationSeq;
+          return (
+            supersededByEvent ||
+            supersededByMutation ||
+            isOlderSettingsSnapshot(next, queryState?.data)
+          );
+        };
+
+        if (!isSuperseded()) {
+          const initialState = queryClient.getQueryState<ExternalAgentSettingsState>(queryKey);
+          const hadInFlightRead = initialState?.fetchStatus === 'fetching';
+          const hadReadStartedDuringMutation =
+            context?.mutationSeq !== undefined &&
+            ordering.lastReadStartSeq > context.mutationSeq;
+
+          if (hadInFlightRead) {
+            await queryClient.cancelQueries({ queryKey, exact: true });
+            if (isSuperseded()) return;
+          }
+
+          const currentData = queryClient.getQueryData<ExternalAgentSettingsState>(queryKey);
           queryClient.setQueryData(queryKey, next);
+
+          if (
+            hadReadStartedDuringMutation &&
+            (hadInFlightRead || !isNewerSettingsSnapshot(next, currentData))
+          ) {
+            void queryClient.invalidateQueries({ queryKey, exact: true });
+          }
         }
       }
       if (next.agent_id) {
@@ -620,13 +684,9 @@ export function useSetExternalAgentSetting(sessionId: string | undefined) {
       const targetScope = context?.scope ?? scope;
       const targetSessionId = context?.sessionId ?? sessionId;
       if (!targetSessionId) return;
-      nextSettingsVersion(targetScope, targetSessionId);
-      void queryClient.invalidateQueries({
-        queryKey: externalAgentQueryKeys.settings(targetScope, targetSessionId),
-      });
-      void queryClient.invalidateQueries({
-        queryKey: externalAgentQueryKeys.agentSettingsPrefix(targetScope),
-      });
+      const ordering = getSettingsTargetOrdering(queryClient, targetScope, targetSessionId);
+      ordering.lastEventSeq = ++ordering.seq;
+      refreshAuthoritativeSessionSettings(queryClient, targetScope, targetSessionId);
     },
   });
 }
