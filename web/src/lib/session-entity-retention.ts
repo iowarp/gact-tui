@@ -16,16 +16,16 @@ const SESSION_MAPS = [
   'a2ui_action_lifecycles',
 ] as const;
 
-function withoutSessionCursorEntries(
+function withoutSessionsCursorEntries(
   cursors: Record<string, number> | undefined,
-  sessionId: string,
+  sessionIds: ReadonlySet<string>,
 ): Record<string, number> | undefined {
-  if (!cursors) return cursors;
-  const prefix = `${sessionId}\0`;
+  if (!cursors || sessionIds.size === 0) return cursors;
   let changed = false;
   const kept: Record<string, number> = {};
   for (const [key, value] of Object.entries(cursors)) {
-    if (key.startsWith(prefix)) {
+    const sep = key.indexOf('\0');
+    if (sep > 0 && sessionIds.has(key.slice(0, sep))) {
       changed = true;
       continue;
     }
@@ -34,11 +34,32 @@ function withoutSessionCursorEntries(
   return changed ? kept : cursors;
 }
 
-/** Drop expired session bodies while preserving navigation metadata and live cross-references. */
-export function withoutSessionData(entities: EntityState, sessionId: string): EntityState {
+function withoutKeys<T>(
+  record: Record<string, T> | undefined,
+  keysToDrop: ReadonlySet<string>,
+): Record<string, T> | undefined {
+  if (!record || keysToDrop.size === 0) return record;
+  let changed = false;
+  const kept: Record<string, T> = {};
+  for (const [key, value] of Object.entries(record)) {
+    if (keysToDrop.has(key)) {
+      changed = true;
+      continue;
+    }
+    kept[key] = value;
+  }
+  return changed ? kept : record;
+}
+
+/** Drop session bodies for one or more sessions in a single pass while preserving cross-references. */
+export function withoutSessionsData(
+  entities: EntityState,
+  sessionIds: ReadonlySet<string>,
+): EntityState {
+  if (sessionIds.size === 0) return entities;
   const referenced = new Set<string>();
   for (const message of Object.values(entities.messages)) {
-    if (message.session_id === sessionId) continue;
+    if (sessionIds.has(message.session_id)) continue;
     for (const block of message.blocks)
       for (const [key, value] of Object.entries(block)) {
         if (key.endsWith('_id') && typeof value === 'string') referenced.add(value);
@@ -55,7 +76,8 @@ export function withoutSessionData(entities: EntityState, sessionId: string): En
           value &&
           typeof value === 'object' &&
           'session_id' in value &&
-          value.session_id === sessionId &&
+          typeof value.session_id === 'string' &&
+          sessionIds.has(value.session_id) &&
           !referenced.has(id)
         ) {
           removed.add(id);
@@ -69,27 +91,31 @@ export function withoutSessionData(entities: EntityState, sessionId: string): En
   next.revisions = Object.fromEntries(
     Object.entries(entities.revisions).filter(([id]) => !removed.has(id)),
   );
-  next.message_snapshot_cursors = withoutSessionCursorEntries(
+  next.message_snapshot_cursors = withoutSessionsCursorEntries(
     entities.message_snapshot_cursors,
-    sessionId,
+    sessionIds,
   );
-  next.deleted_message_cursors = withoutSessionCursorEntries(
+  next.deleted_message_cursors = withoutSessionsCursorEntries(
     entities.deleted_message_cursors,
-    sessionId,
+    sessionIds,
   );
-  if (entities.reconciled_session_cursors && sessionId in entities.reconciled_session_cursors) {
-    const { [sessionId]: _removedFloor, ...keptFloors } = entities.reconciled_session_cursors;
-    next.reconciled_session_cursors = keptFloors;
-  }
-  if (entities.session_cursors && sessionId in entities.session_cursors) {
-    const { [sessionId]: _removedCursor, ...keptCursors } = entities.session_cursors;
-    next.session_cursors = keptCursors;
-  }
-  const cursorPrefix = `${sessionId}\0`;
-  if (entities.processed_cursors.some((entry) => entry.startsWith(cursorPrefix))) {
-    next.processed_cursors = entities.processed_cursors.filter(
-      (entry) => !entry.startsWith(cursorPrefix),
-    );
+  next.reconciled_session_cursors = withoutKeys(entities.reconciled_session_cursors, sessionIds);
+  next.session_cursors = withoutKeys(entities.session_cursors, sessionIds);
+  if (
+    entities.processed_cursors.some((entry) => {
+      const sep = entry.indexOf('\0');
+      return sep > 0 && sessionIds.has(entry.slice(0, sep));
+    })
+  ) {
+    next.processed_cursors = entities.processed_cursors.filter((entry) => {
+      const sep = entry.indexOf('\0');
+      return !(sep > 0 && sessionIds.has(entry.slice(0, sep)));
+    });
   }
   return next;
+}
+
+/** Drop expired session bodies while preserving navigation metadata and live cross-references. */
+export function withoutSessionData(entities: EntityState, sessionId: string): EntityState {
+  return withoutSessionsData(entities, new Set([sessionId]));
 }

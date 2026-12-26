@@ -64,6 +64,50 @@ export function resetSessionActivityQueries(
   ]);
 }
 
+function provenanceTouchesSessions(
+  data: unknown,
+  affectedSessionIds: ReadonlySet<string>,
+): boolean {
+  if (!data || typeof data !== 'object') return false;
+  const provenance = data as Partial<ExecutionProvenanceResult>;
+  if (typeof provenance.session_id === 'string' && affectedSessionIds.has(provenance.session_id)) {
+    return true;
+  }
+  if (
+    typeof provenance.root_session_id === 'string' &&
+    affectedSessionIds.has(provenance.root_session_id)
+  ) {
+    return true;
+  }
+  return Boolean(
+    provenance.session_lineage?.some((entry) => affectedSessionIds.has(entry.session_id)),
+  );
+}
+
+/**
+ * Reset execution-provenance queries for a batch of affected sessions and their
+ * related family sessions in one pass, without touching unrelated sessions on
+ * the same endpoint.
+ */
+export function resetFamilyExecutionProvenanceQueries(
+  queryClient: QueryClient,
+  endpoint: string,
+  affectedSessionIds: ReadonlySet<string>,
+  relatedFamilyIds: ReadonlySet<string> = affectedSessionIds,
+): Promise<unknown> {
+  if (affectedSessionIds.size === 0 && relatedFamilyIds.size === 0) return Promise.resolve();
+  return queryClient.resetQueries({
+    queryKey: queryKeys.key('execution-provenance', endpoint),
+    predicate: (query) => {
+      const targetSessionId = query.queryKey[2];
+      if (typeof targetSessionId === 'string' && relatedFamilyIds.has(targetSessionId)) {
+        return true;
+      }
+      return provenanceTouchesSessions(query.state.data, affectedSessionIds);
+    },
+  });
+}
+
 /** Read the ETag associated with a cached React Query entry for the same request key. */
 export function etagFor(
   queryKey: QueryKey,

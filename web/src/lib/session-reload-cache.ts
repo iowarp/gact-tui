@@ -87,6 +87,26 @@ export function writeReloadSessions(
   writeCache(cacheKey(endpoint, 'sessions', workspaceId), sessions);
 }
 
+/** Returns whether a warm reload session list is still present for this key. */
+export function hasReloadSessions(endpoint: string, workspaceId: string): boolean {
+  if (typeof window === 'undefined' || !workspaceId) return false;
+  try {
+    return window.sessionStorage.getItem(cacheKey(endpoint, 'sessions', workspaceId)) !== null;
+  } catch {
+    return false;
+  }
+}
+
+/** Retire a disposable reload session list alongside normalized and query data. */
+export function dropReloadSessions(endpoint: string, workspaceId: string): void {
+  if (typeof window === 'undefined' || !workspaceId) return;
+  try {
+    window.sessionStorage.removeItem(cacheKey(endpoint, 'sessions', workspaceId));
+  } catch {
+    /* Browser storage may be unavailable. */
+  }
+}
+
 /** Returns the last cross-workspace session index for immediate navigation. */
 export function readReloadAllSessions(endpoint: string): Session[] | undefined {
   return readCache(cacheKey(endpoint, 'all-sessions'), sessionSchema.array()) as
@@ -166,6 +186,16 @@ export function touchReloadTranscript(endpoint: string, sessionId: string): void
     );
   } catch {
     /* Browser storage is optional; authoritative reads remain available. */
+  }
+}
+
+/** Returns whether a warm reload transcript tail is still present for this session. */
+export function hasReloadTranscript(endpoint: string, sessionId: string): boolean {
+  if (typeof window === 'undefined' || !sessionId) return false;
+  try {
+    return window.sessionStorage.getItem(cacheKey(endpoint, 'transcript', sessionId)) !== null;
+  } catch {
+    return false;
   }
 }
 

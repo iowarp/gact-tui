@@ -28,6 +28,8 @@ import {
 } from '@/lib/runtime-limits';
 import { sessionArtifactEntities, sessionArtifactVersionEntities } from '@/lib/session-artifacts';
 import {
+  hasReloadSessions,
+  hasReloadTranscript,
   readReloadAllSessions,
   readReloadInteractions,
   readReloadSessions,
@@ -96,21 +98,30 @@ export function useWorkspaceData({
   useLayoutEffect(() => {
     activeTargetRef.current = activeTargetKey;
   }, [activeTargetKey]);
+  const sessionReconcileVersion = useLiveStore((state) =>
+    sessionId ? (state.sessionTranscriptReconcileVersions[sessionId] ?? 0) : 0,
+  );
   const reloadWorkspaces = useMemo(
     () => readReloadWorkspaces(settings.endpoint),
     [settings.endpoint],
   );
   const reloadSessions = useMemo(
-    () => (sessionId ? readReloadSessions(settings.endpoint, `family:${sessionId}`) : undefined),
-    [settings.endpoint, sessionId],
+    () =>
+      sessionId && sessionReconcileVersion >= 0
+        ? readReloadSessions(settings.endpoint, `family:${sessionId}`)
+        : undefined,
+    [sessionId, sessionReconcileVersion, settings.endpoint],
   );
   const reloadAllSessions = useMemo(
     () => readReloadAllSessions(settings.endpoint),
     [settings.endpoint],
   );
   const reloadTranscript = useMemo(
-    () => readReloadTranscript(settings.endpoint, sessionId),
-    [sessionId, settings.endpoint],
+    () =>
+      sessionReconcileVersion >= 0
+        ? readReloadTranscript(settings.endpoint, sessionId)
+        : undefined,
+    [sessionId, sessionReconcileVersion, settings.endpoint],
   );
 
   // Polls below yield to the live stream: its events invalidate these reads, so
@@ -144,7 +155,10 @@ export function useWorkspaceData({
       return result;
     },
     enabled: Boolean(sessionId),
-    placeholderData: reloadSessions,
+    placeholderData: () =>
+      reloadSessions && sessionId && hasReloadSessions(settings.endpoint, `family:${sessionId}`)
+        ? reloadSessions
+        : undefined,
     refetchInterval: (query) => {
       const current = query.state.data?.find((item) => item.id === sessionId);
       return current && isSessionActive(current.state)
@@ -246,7 +260,10 @@ export function useWorkspaceData({
       return snapshot;
     },
     enabled: Boolean(sessionId),
-    placeholderData: reloadTranscript,
+    placeholderData: () =>
+      reloadTranscript && hasReloadTranscript(settings.endpoint, sessionId)
+        ? reloadTranscript
+        : undefined,
     // The fetch flag is read by the components that show it (useQueryFetching), so
     // a background refetch does not re-render the whole page.
     notifyOnChangeProps: [...QUERY_RESULT_FIELDS, 'isPlaceholderData'],

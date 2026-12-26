@@ -19,12 +19,13 @@ import {
   openWorkspaceTerminal,
 } from '@/tauri/workspace-terminal';
 import { TransportError, type Session } from '@clio/core/v3';
-import { resetSessionActivityQueries } from '@/lib/conditional-poll';
+import { resetFamilyExecutionProvenanceQueries } from '@/lib/conditional-poll';
 import {
   isPartialSessionDeleteFailure,
   partialSessionDeleteAffectedIds,
 } from '@/lib/resource-delete';
-import { dropReloadTranscript } from '@/lib/session-reload-cache';
+import { withoutSessionsData } from '@/lib/session-entity-retention';
+import { dropReloadSessions, dropReloadTranscript } from '@/lib/session-reload-cache';
 import { retainedSessionScope } from '@/hooks/use-session-cache-retention';
 import { useLiveStore } from '@/store/live-store';
 import {
@@ -40,6 +41,46 @@ import { plural, t } from '@lingui/core/macro';
 
 interface NavigationActionOrigin extends ConnectionActionOrigin {
   workspaceId: string;
+}
+
+function collectRelatedFamilyIds(
+  affectedIds: ReadonlySet<string>,
+  knownSessions: ReadonlyMap<string, Pick<Session, 'id' | 'parent_session_id'>>,
+): Set<string> {
+  const related = new Set<string>(affectedIds);
+  if (affectedIds.size === 0 || knownSessions.size === 0) return related;
+  const rootCache = new Map<string, string>();
+  const rootOf = (id: string): string => {
+    const cached = rootCache.get(id);
+    if (cached !== undefined) return cached;
+    const path: string[] = [];
+    const seen = new Set<string>();
+    let current = id;
+    while (!seen.has(current)) {
+      const existingRoot = rootCache.get(current);
+      if (existingRoot !== undefined) {
+        current = existingRoot;
+        break;
+      }
+      seen.add(current);
+      path.push(current);
+      const parent = knownSessions.get(current)?.parent_session_id;
+      if (!parent || !knownSessions.has(parent)) break;
+      current = parent;
+    }
+    for (const node of path) rootCache.set(node, current);
+    return current;
+  };
+  const affectedRoots = new Set<string>();
+  for (const id of affectedIds) {
+    affectedRoots.add(rootOf(id));
+  }
+  for (const session of knownSessions.values()) {
+    if (affectedRoots.has(rootOf(session.id))) {
+      related.add(session.id);
+    }
+  }
+  return related;
 }
 
 /**
@@ -76,21 +117,21 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
     [captureOrigin, route],
   );
 
-  const refreshNavigation = useCallback(
-    async (
-      targetWorkspaceId = route().workspaceId,
-      origin: ConnectionActionOrigin = captureOrigin(),
-    ) => {
+  const invalidateNavigationForWorkspaces = useCallback(
+    async (workspaceIds: Iterable<string>, origin: ConnectionActionOrigin = captureOrigin()) => {
       if (!canInvalidateEndpointCache(origin)) return;
       const targetEndpoint = origin.endpoint;
+      const uniqueWorkspaces = [...new Set(workspaceIds)].filter(Boolean);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.key('workspaces', targetEndpoint) }),
         queryClient.invalidateQueries({
           queryKey: queryKeys.key('sessions', targetEndpoint, 'all'),
         }),
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.key('sessions', targetEndpoint, targetWorkspaceId),
-        }),
+        ...uniqueWorkspaces.map((wsId) =>
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.key('sessions', targetEndpoint, wsId),
+          }),
+        ),
         // The open session's family, which the sidebar shows: the live stream
         // does not report renames or pins.
         queryClient.invalidateQueries({
@@ -104,7 +145,15 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
         }),
       ]);
     },
-    [canInvalidateEndpointCache, captureOrigin, queryClient, route],
+    [canInvalidateEndpointCache, captureOrigin, queryClient],
+  );
+
+  const refreshNavigation = useCallback(
+    async (
+      targetWorkspaceId = route().workspaceId,
+      origin: ConnectionActionOrigin = captureOrigin(),
+    ) => invalidateNavigationForWorkspaces(targetWorkspaceId ? [targetWorkspaceId] : [], origin),
+    [captureOrigin, invalidateNavigationForWorkspaces, route],
   );
 
   const updateSessionIdentity = useCallback(
@@ -144,43 +193,51 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
       affectedSessionIds: Iterable<string>,
       workspacesToRefresh: Iterable<string>,
       origin: NavigationActionOrigin,
+      knownSessions: ReadonlyMap<string, Pick<Session, 'id' | 'parent_session_id'>> = new Map(),
     ) => {
       const ids = [...new Set(affectedSessionIds)].filter(Boolean);
-      if (isOriginConnection(origin) && ids.length > 0) {
-        const live = useLiveStore.getState();
+      const affectedSet = new Set(ids);
+      const relatedFamilyIds = collectRelatedFamilyIds(affectedSet, knownSessions);
+      const endpoint = origin.endpoint;
+      const canInvalidate = canInvalidateEndpointCache(origin);
+      if (canInvalidate) {
         for (const id of ids) {
-          live.dropSessionData(id);
+          dropReloadTranscript(endpoint, id);
         }
+        for (const familyId of relatedFamilyIds) {
+          dropReloadSessions(endpoint, `family:${familyId}`);
+        }
+      }
+      if (isOriginConnection(origin) && affectedSet.size > 0) {
         useLiveStore.setState((state) => {
-          const nextSessions = { ...state.entities.sessions };
-          const nextRevisions = { ...state.entities.revisions };
-          let changed = false;
+          const nextEntities = withoutSessionsData(state.entities, affectedSet);
+          const nextSessions = { ...nextEntities.sessions };
+          const nextRevisions = { ...nextEntities.revisions };
+          const nextDetached = { ...state.detachedTranscriptSessions };
+          const nextVersions = { ...state.sessionTranscriptReconcileVersions };
           for (const id of ids) {
-            if (id in nextRevisions) {
-              delete nextRevisions[id];
-              changed = true;
-            }
-            if (id in nextSessions) {
-              delete nextSessions[id];
-              changed = true;
-            }
+            delete nextRevisions[id];
+            delete nextSessions[id];
+            delete nextDetached[id];
+            nextVersions[id] = (nextVersions[id] ?? 0) + 1;
           }
-          return changed
-            ? { entities: { ...state.entities, sessions: nextSessions, revisions: nextRevisions } }
-            : state;
+          return {
+            entities: {
+              ...nextEntities,
+              sessions: nextSessions,
+              revisions: nextRevisions,
+            },
+            detachedTranscriptSessions: nextDetached,
+            sessionTranscriptReconcileVersions: nextVersions,
+          };
         });
       }
-      if (!canInvalidateEndpointCache(origin)) return;
-      const endpoint = origin.endpoint;
+      if (!canInvalidate) return;
       const retained = retainedSessionScope(queryClient, origin.scope);
       const resets: Promise<unknown>[] = [];
       for (const id of ids) {
         retained?.snapshotSync.drop(id);
-        dropReloadTranscript(endpoint, id);
         resets.push(
-          resetSessionActivityQueries(queryClient, endpoint, id, {
-            includeFamilyProvenance: true,
-          }),
           queryClient.resetQueries({ queryKey: queryKeys.key('transcript', endpoint, id) }),
           queryClient.resetQueries({ queryKey: queryKeys.key('session-artifacts', endpoint, id) }),
           queryClient.resetQueries({ queryKey: queryKeys.key('session-context', endpoint, id) }),
@@ -192,14 +249,22 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
           }),
         );
       }
-      const workspaces = [...new Set(workspacesToRefresh)].filter(Boolean);
-      if (workspaces.length === 0) workspaces.push(origin.workspaceId);
-      for (const wsId of workspaces) {
-        resets.push(refreshNavigation(wsId, origin));
+      if (affectedSet.size > 0) {
+        resets.push(
+          resetFamilyExecutionProvenanceQueries(queryClient, endpoint, affectedSet, relatedFamilyIds),
+        );
       }
+      const workspaces = [...new Set(workspacesToRefresh)].filter(Boolean);
+      if (workspaces.length === 0 && origin.workspaceId) workspaces.push(origin.workspaceId);
+      resets.push(invalidateNavigationForWorkspaces(workspaces, origin));
       await Promise.all(resets);
     },
-    [canInvalidateEndpointCache, isOriginConnection, queryClient, refreshNavigation],
+    [
+      canInvalidateEndpointCache,
+      invalidateNavigationForWorkspaces,
+      isOriginConnection,
+      queryClient,
+    ],
   );
 
   const refreshTranscript = useCallback(
@@ -458,18 +523,18 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
             for (const candidate of knownBefore.values()) {
               if (candidate.workspace_id === targetWorkspaceId) {
                 affectedIds.add(candidate.id);
-                for (const child of ownedManagedChildren(candidate.id, knownBefore.values())) {
-                  affectedIds.add(child.id);
-                }
               }
             }
             for (const id of affectedIds) {
               const wsId = knownBefore.get(id)?.workspace_id;
               if (wsId) workspacesToRefresh.add(wsId);
             }
-            await reconcileAfterPartialDelete(affectedIds, workspacesToRefresh, origin).catch(
-              () => undefined,
-            );
+            await reconcileAfterPartialDelete(
+              affectedIds,
+              workspacesToRefresh,
+              origin,
+              knownBefore,
+            ).catch(() => undefined);
           }
           throw error;
         }
@@ -506,9 +571,12 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
               const wsId = knownBefore.get(id)?.workspace_id;
               if (wsId) workspacesToRefresh.add(wsId);
             }
-            await reconcileAfterPartialDelete(affectedIds, workspacesToRefresh, origin).catch(
-              () => undefined,
-            );
+            await reconcileAfterPartialDelete(
+              affectedIds,
+              workspacesToRefresh,
+              origin,
+              knownBefore,
+            ).catch(() => undefined);
           }
           throw error;
         }
