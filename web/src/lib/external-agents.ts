@@ -545,40 +545,76 @@ function parseExternalAgentSettingGroup(raw: unknown): ExternalAgentSettingGroup
   return { group: raw.group, name: raw.name, options };
 }
 
+function parseExternalAgentSettingOptionList(raw: unknown): ExternalAgentSettingOption[] | null {
+  if (!Array.isArray(raw)) return null;
+  const options: ExternalAgentSettingOption[] = [];
+  for (const item of raw) {
+    const parsed = parseExternalAgentSettingOption(item);
+    if (!parsed) return null;
+    options.push(parsed);
+  }
+  return options;
+}
+
+function parseExternalAgentSettingGroupList(raw: unknown): ExternalAgentSettingGroup[] | null {
+  if (!Array.isArray(raw)) return null;
+  const groups: ExternalAgentSettingGroup[] = [];
+  for (const item of raw) {
+    const parsed = parseExternalAgentSettingGroup(item);
+    if (!parsed) return null;
+    groups.push(parsed);
+  }
+  return groups;
+}
+
 function parseExternalAgentSetting(raw: unknown): ExternalAgentSetting | null {
   if (!isPlainRecord(raw)) return null;
   const id = optionalNonEmptyString(raw.id);
   const name = optionalNonEmptyString(raw.name);
   if (!id || !name) return null;
   if (raw.type !== 'select' && raw.type !== 'boolean') return null;
-  if (raw.type === 'boolean' && typeof raw.current_value !== 'boolean') return null;
-  if (raw.type === 'select' && typeof raw.current_value !== 'string') return null;
+
+  const currentValue = 'current_value' in raw ? raw.current_value : raw.currentValue;
+  if (raw.type === 'boolean' && typeof currentValue !== 'boolean') return null;
+  if (raw.type === 'select' && typeof currentValue !== 'string') return null;
   if (raw.description !== undefined && raw.description !== null && typeof raw.description !== 'string') {
     return null;
   }
   if (raw.category !== undefined && raw.category !== null && typeof raw.category !== 'string') {
     return null;
   }
-
-  let options: ExternalAgentSettingOption[] | undefined;
-  if (raw.options !== undefined && raw.options !== null) {
-    if (!Array.isArray(raw.options)) return null;
-    options = [];
-    for (const item of raw.options) {
-      const parsed = parseExternalAgentSettingOption(item);
-      if (!parsed) return null;
-      options.push(parsed);
-    }
+  if (raw.grouped !== undefined && typeof raw.grouped !== 'boolean') {
+    return null;
   }
 
   let groups: ExternalAgentSettingGroup[] | undefined;
   if (raw.groups !== undefined && raw.groups !== null) {
-    if (!Array.isArray(raw.groups)) return null;
-    groups = [];
-    for (const item of raw.groups) {
-      const parsed = parseExternalAgentSettingGroup(item);
-      if (!parsed) return null;
-      groups.push(parsed);
+    const parsedGroups = parseExternalAgentSettingGroupList(raw.groups);
+    if (!parsedGroups) return null;
+    groups = parsedGroups;
+  }
+
+  let options: ExternalAgentSettingOption[] | undefined;
+  if (raw.options !== undefined && raw.options !== null) {
+    const isGrouped = raw.grouped === true || (groups !== undefined && groups.length > 0);
+    if (isGrouped) {
+      // Agent `ExternalAgentSetting.to_dict()` mirrors the group array into both `options` and `groups`.
+      const optionsAsGroups = parseExternalAgentSettingGroupList(raw.options);
+      if (optionsAsGroups) {
+        if (!groups) {
+          groups = optionsAsGroups;
+        }
+      } else if (raw.grouped !== true && groups !== undefined) {
+        const parsedOptions = parseExternalAgentSettingOptionList(raw.options);
+        if (!parsedOptions) return null;
+        options = parsedOptions;
+      } else {
+        return null;
+      }
+    } else {
+      const parsedOptions = parseExternalAgentSettingOptionList(raw.options);
+      if (!parsedOptions) return null;
+      options = parsedOptions;
     }
   }
 
@@ -586,7 +622,7 @@ function parseExternalAgentSetting(raw: unknown): ExternalAgentSetting | null {
     id,
     name,
     type: raw.type,
-    current_value: raw.current_value as string | boolean,
+    current_value: currentValue as string | boolean,
     ...(typeof raw.description === 'string' ? { description: raw.description } : {}),
     ...(typeof raw.category === 'string' ? { category: raw.category } : {}),
     ...(options ? { options } : {}),
