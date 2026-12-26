@@ -1,6 +1,7 @@
 import { GitBranchIcon, GitMergeIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import {
   useLandExternalAgentBranch,
   useSessionExternalAgentDiff,
@@ -9,6 +10,21 @@ import {
 import { RefreshIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
 import { ph, t } from '@lingui/core/macro';
+
+type LandingStrategy = 'squash' | 'merge' | 'ff-only';
+
+interface DiffPanelTargetState {
+  targetKey: string;
+  strategy: LandingStrategy;
+  commitMessage: string;
+  lastLand: ExternalAgentLandResult | null;
+}
+
+const DEFAULT_TARGET_STATE = {
+  strategy: 'squash' as LandingStrategy,
+  commitMessage: '',
+  lastLand: null as ExternalAgentLandResult | null,
+};
 
 export interface ExternalAgentDiffPanelProps {
   sessionId: string;
@@ -20,33 +36,100 @@ export interface ExternalAgentDiffPanelProps {
  * Backed by the generic `/v1/sessions/{sid}/external-agent/{diff,land}` routes.
  */
 export function ExternalAgentDiffPanel({ sessionId, className }: ExternalAgentDiffPanelProps) {
+  const { scope, captureOrigin, canApplyLiveUi, isMounted } = useConnectionActionOrigin();
+  const targetKey = sessionId ? `${scope}\0${sessionId}` : '';
+  const currentTargetKeyRef = useRef(targetKey);
+  useLayoutEffect(() => {
+    currentTargetKeyRef.current = targetKey;
+  }, [targetKey]);
+
   const diffQuery = useSessionExternalAgentDiff(sessionId, Boolean(sessionId));
   const landMutation = useLandExternalAgentBranch(sessionId);
-  const [strategy, setStrategy] = useState<'squash' | 'merge' | 'ff-only'>('squash');
-  const [commitMessage, setCommitMessage] = useState('');
-  const [lastLand, setLastLand] = useState<ExternalAgentLandResult | null>(null);
+  const [prevTargetKey, setPrevTargetKey] = useState(targetKey);
+  const [panelState, setPanelState] = useState<DiffPanelTargetState>(() => ({
+    targetKey,
+    ...DEFAULT_TARGET_STATE,
+  }));
+  const [pendingTargets, setPendingTargets] = useState<Record<string, number>>({});
+
+  if (prevTargetKey !== targetKey) {
+    setPrevTargetKey(targetKey);
+    setPanelState({ targetKey, ...DEFAULT_TARGET_STATE });
+  }
+
+  const activeState =
+    panelState.targetKey === targetKey ? panelState : { targetKey, ...DEFAULT_TARGET_STATE };
+  const { strategy, commitMessage, lastLand } = activeState;
+  const isLanding = Boolean(targetKey) && (pendingTargets[targetKey] ?? 0) > 0;
+
+  const updateTargetState = (patch: Partial<typeof DEFAULT_TARGET_STATE>) => {
+    setPanelState((prev) => ({
+      ...(prev.targetKey === targetKey ? prev : { targetKey, ...DEFAULT_TARGET_STATE }),
+      ...patch,
+      targetKey,
+    }));
+  };
 
   const diff = diffQuery.data;
 
   const handleLand = () => {
-    setLastLand(null);
+    if (!targetKey || isLanding) return;
+    const origin = captureOrigin();
+    const originTargetKey = targetKey;
+    const submittedStrategy = strategy;
+    const submittedRawMessage = commitMessage;
+    const submittedMessage =
+      submittedStrategy === 'ff-only' ? undefined : submittedRawMessage.trim() || undefined;
+    const submittedTargetBranch = diff?.base_branch || undefined;
+
+    updateTargetState({ lastLand: null });
+    setPendingTargets((prev) => ({
+      ...prev,
+      [originTargetKey]: (prev[originTargetKey] ?? 0) + 1,
+    }));
+
     void landMutation
       .mutateAsync({
-        strategy,
-        message: commitMessage.trim() || undefined,
-        targetBranch: diff?.base_branch || undefined,
+        strategy: submittedStrategy,
+        message: submittedMessage,
+        targetBranch: submittedTargetBranch,
       })
       .then((result) => {
-        setLastLand(result);
+        if (!canApplyLiveUi(origin) || currentTargetKeyRef.current !== originTargetKey) return;
+        setPanelState((prev) => {
+          const base =
+            prev.targetKey === originTargetKey
+              ? prev
+              : { targetKey: originTargetKey, ...DEFAULT_TARGET_STATE };
+          return {
+            ...base,
+            lastLand: result,
+            commitMessage:
+              result.landed && base.commitMessage === submittedRawMessage
+                ? ''
+                : base.commitMessage,
+          };
+        });
         if (result.landed) {
           toast.success(result.message || t`Changes landed`);
-          setCommitMessage('');
         } else {
           toast.error(result.message || t`Could not land branch`);
         }
       })
       .catch((error: unknown) => {
+        if (!canApplyLiveUi(origin) || currentTargetKeyRef.current !== originTargetKey) return;
         toast.error(error instanceof Error ? error.message : t`Could not land branch`);
+      })
+      .finally(() => {
+        if (!isMounted()) return;
+        setPendingTargets((prev) => {
+          const nextCount = (prev[originTargetKey] ?? 0) - 1;
+          if (nextCount > 0) {
+            return { ...prev, [originTargetKey]: nextCount };
+          }
+          const { [originTargetKey]: _removed, ...rest } = prev;
+          return rest;
+        });
       });
   };
 
@@ -137,7 +220,9 @@ export function ExternalAgentDiffPanel({ sessionId, className }: ExternalAgentDi
                   aria-label={t`Landing strategy`}
                   className="h-8 rounded-md border border-border bg-background px-2 text-xs text-foreground"
                   onChange={(event) =>
-                    setStrategy(event.currentTarget.value as 'squash' | 'merge' | 'ff-only')
+                    updateTargetState({
+                      strategy: event.currentTarget.value as LandingStrategy,
+                    })
                   }
                   value={strategy}
                 >
@@ -153,19 +238,21 @@ export function ExternalAgentDiffPanel({ sessionId, className }: ExternalAgentDi
                 </select>
                 <button
                   className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
-                  disabled={landMutation.isPending}
+                  disabled={isLanding}
                   onClick={handleLand}
                   type="button"
                 >
                   <GitMergeIcon aria-hidden="true" className="size-3.5" />
-                  {landMutation.isPending ? t`Landing…` : t`Land changes`}
+                  {isLanding ? t`Landing…` : t`Land changes`}
                 </button>
               </div>
               {strategy !== 'ff-only' ? (
                 <input
                   aria-label={t`Commit message`}
                   className="h-8 w-full rounded-md border border-border bg-background px-2.5 text-xs text-foreground placeholder:text-muted-foreground"
-                  onChange={(event) => setCommitMessage(event.currentTarget.value)}
+                  onChange={(event) =>
+                    updateTargetState({ commitMessage: event.currentTarget.value })
+                  }
                   placeholder={t`Optional commit message…`}
                   type="text"
                   value={commitMessage}

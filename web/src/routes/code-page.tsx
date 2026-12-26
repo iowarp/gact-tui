@@ -14,6 +14,7 @@ import { ExternalAgentSettings } from '@/components/clio/external-agent-settings
 import { RunsNavigation } from '@/components/clio/runs-navigation';
 import { StateView } from '@/components/clio/primitives/state-view';
 import { Button } from '@/components/ui/button';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { useWorkspaceData } from '@/hooks/use-workspace-data';
 import { vocab } from '@/lib/brand-vocabulary';
@@ -32,6 +33,26 @@ import { returnRouteFromState, workspaceIdFromRoute } from '@/lib/workspace-rout
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ph, t } from '@lingui/core/macro';
 
+interface CodePageScopedFields {
+  workspaceId: string;
+  selectedSessionId: string;
+  title: string;
+  repoPath: string;
+  baseBranch: string;
+}
+
+interface CodePageScopedState extends CodePageScopedFields {
+  scope: string;
+}
+
+const EMPTY_CODE_PAGE_FIELDS: CodePageScopedFields = {
+  workspaceId: '',
+  selectedSessionId: '',
+  title: '',
+  repoPath: '',
+  baseBranch: '',
+};
+
 /**
  * Direct view of the coding plugin's clio-coder connection.
  * Reuses CLIO's existing shell, sidebar, logo, session routes, model picker,
@@ -41,6 +62,7 @@ export function CodePage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { settings: connectionSettings } = useConnectionSettings();
+  const { scope, captureOrigin, canApplyLiveUi, isMounted } = useConnectionActionOrigin();
   const repository = useRepository();
   const rememberedRoute = returnRouteFromState(location.state, connectionSettings.endpoint);
   const explicitRouteWorkspaceId =
@@ -74,8 +96,36 @@ export function CodePage() {
   const agentsQuery = useExternalAgents();
   const selectedAgent = findCodeExternalAgent(agentsQuery.data);
 
-  const [workspaceId, setWorkspaceId] = useState<string>('');
-  const targetWorkspaceId = workspaceId || activeWorkspaceId;
+  const [prevScope, setPrevScope] = useState(scope);
+  const [formState, setFormState] = useState<CodePageScopedState>(() => ({
+    scope,
+    ...EMPTY_CODE_PAGE_FIELDS,
+  }));
+  const [pendingCreatesByScope, setPendingCreatesByScope] = useState<Record<string, number>>({});
+
+  if (prevScope !== scope) {
+    setPrevScope(scope);
+    setFormState({ scope, ...EMPTY_CODE_PAGE_FIELDS });
+  }
+
+  const scopedState =
+    formState.scope === scope ? formState : { scope, ...EMPTY_CODE_PAGE_FIELDS };
+  const isCreating = (pendingCreatesByScope[scope] ?? 0) > 0;
+
+  const updateScopedState = (patch: Partial<CodePageScopedFields>) => {
+    setFormState((prev) => ({
+      ...(prev.scope === scope ? prev : { scope, ...EMPTY_CODE_PAGE_FIELDS }),
+      ...patch,
+      scope,
+    }));
+  };
+
+  const selectedWorkspaceId =
+    scopedState.workspaceId &&
+    (workspaces.length === 0 || workspaces.some((ws) => ws.id === scopedState.workspaceId))
+      ? scopedState.workspaceId
+      : '';
+  const targetWorkspaceId = selectedWorkspaceId || activeWorkspaceId;
   const workspaceNamesById = useMemo(
     () => new Map(workspaces.map((ws) => [ws.id, workspaceName(ws)])),
     [workspaces],
@@ -92,15 +142,11 @@ export function CodePage() {
     [externalAgentSessionsQuery.data],
   );
 
-  const [selectedSessionId, setSelectedSessionId] = useState<string>('');
+  const { selectedSessionId, title, repoPath, baseBranch } = scopedState;
   const activeSession = useMemo(() => {
     if (!selectedSessionId) return undefined;
     return agentSessions.find((s) => s.id === selectedSessionId);
   }, [agentSessions, selectedSessionId]);
-
-  const [title, setTitle] = useState('');
-  const [repoPath, setRepoPath] = useState('');
-  const [baseBranch, setBaseBranch] = useState('');
 
   const createSession = useCreateExternalAgentSession();
 
@@ -109,7 +155,7 @@ export function CodePage() {
   };
 
   const handleStartSession = () => {
-    if (!selectedAgent) return;
+    if (!selectedAgent || isCreating) return;
     if (!selectedAgent.availability.available) {
       toast.error(selectedAgent.availability.message);
       return;
@@ -127,27 +173,58 @@ export function CodePage() {
       workspaceData.capabilities.data?.active_model?.model_id?.trim() ||
       undefined;
     const hasDefaultPair = Boolean(defaultProviderId && defaultModelId);
+    const origin = captureOrigin();
+    const originScope = origin.scope;
+    const submittedTitle = title;
+
+    setPendingCreatesByScope((prev) => ({
+      ...prev,
+      [originScope]: (prev[originScope] ?? 0) + 1,
+    }));
+
     void createSession
       .mutateAsync({
         agentId: selectedAgent.id,
         workspaceId: targetWorkspaceId || undefined,
-        title: title.trim() || undefined,
+        title: submittedTitle.trim() || undefined,
         repoPath: repoPath.trim() || undefined,
         baseBranch: baseBranch.trim() || undefined,
         providerId: hasDefaultPair ? defaultProviderId : undefined,
         modelId: hasDefaultPair ? defaultModelId : undefined,
       })
       .then((created) => {
-        setSelectedSessionId(created.session.id);
-        setTitle('');
+        if (!canApplyLiveUi(origin)) return;
+        setFormState((prev) => {
+          const base =
+            prev.scope === originScope
+              ? prev
+              : { scope: originScope, ...EMPTY_CODE_PAGE_FIELDS };
+          return {
+            ...base,
+            selectedSessionId: created.session.id,
+            title: base.title === submittedTitle ? '' : base.title,
+          };
+        });
         openConversation(created.session.workspace_id, created.session.id);
       })
       .catch((error: unknown) => {
+        if (!canApplyLiveUi(origin)) return;
         toast.error(
           error instanceof Error && error.message
             ? error.message
             : t`Could not start external agent session`,
         );
+      })
+      .finally(() => {
+        if (!isMounted()) return;
+        setPendingCreatesByScope((prev) => {
+          const nextCount = (prev[originScope] ?? 0) - 1;
+          if (nextCount > 0) {
+            return { ...prev, [originScope]: nextCount };
+          }
+          const { [originScope]: _removed, ...rest } = prev;
+          return rest;
+        });
       });
   };
 
@@ -267,7 +344,7 @@ export function CodePage() {
                     <span className="text-muted-foreground">{t`Session title`}</span>
                     <input
                       className="h-8 w-full rounded-md border border-border bg-background px-2.5 text-sm text-foreground"
-                      onChange={(event) => setTitle(event.currentTarget.value)}
+                      onChange={(event) => updateScopedState({ title: event.currentTarget.value })}
                       placeholder={t`e.g. Fix parser edge cases`}
                       type="text"
                       value={title}
@@ -279,8 +356,10 @@ export function CodePage() {
                       <select
                         className="h-8 w-full rounded-md border border-border bg-background px-2 text-sm text-foreground"
                         onChange={(event) => {
-                          setWorkspaceId(event.currentTarget.value);
-                          setSelectedSessionId('');
+                          updateScopedState({
+                            workspaceId: event.currentTarget.value,
+                            selectedSessionId: '',
+                          });
                         }}
                         value={targetWorkspaceId}
                       >
@@ -301,7 +380,9 @@ export function CodePage() {
                     </span>
                     <input
                       className="h-8 w-full rounded-md border border-border bg-background px-2.5 font-mono text-xs text-foreground"
-                      onChange={(event) => setRepoPath(event.currentTarget.value)}
+                      onChange={(event) =>
+                        updateScopedState({ repoPath: event.currentTarget.value })
+                      }
                       placeholder={t`Leave blank to use workspace root`}
                       type="text"
                       value={repoPath}
@@ -317,7 +398,9 @@ export function CodePage() {
                     <input
                       aria-label={t`Base branch`}
                       className="h-7 w-44 rounded-md border border-border bg-background px-2 font-mono text-xs text-foreground"
-                      onChange={(event) => setBaseBranch(event.currentTarget.value)}
+                      onChange={(event) =>
+                        updateScopedState({ baseBranch: event.currentTarget.value })
+                      }
                       placeholder={t`Base branch (current)`}
                       type="text"
                       value={baseBranch}
@@ -327,13 +410,13 @@ export function CodePage() {
 
                 <div className="flex justify-end pt-1">
                   <Button
-                    disabled={createSession.isPending || (workspaces.length > 0 && !targetWorkspaceId)}
+                    disabled={isCreating || (workspaces.length > 0 && !targetWorkspaceId)}
                     onClick={handleStartSession}
                     size="sm"
                     type="button"
                   >
                     <AddIcon aria-hidden="true" className="mr-1.5 size-3.5" />
-                    {createSession.isPending ? t`Starting…` : t`New Code session`}
+                    {isCreating ? t`Starting…` : t`New Code session`}
                   </Button>
                 </div>
               </section>
@@ -348,7 +431,7 @@ export function CodePage() {
                 {activeSession ? (
                   <button
                     className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-                    onClick={() => setSelectedSessionId('')}
+                    onClick={() => updateScopedState({ selectedSessionId: '' })}
                     type="button"
                   >
                     {t`Clear selection`}
@@ -380,7 +463,7 @@ export function CodePage() {
                           <button
                             className="min-w-0 flex-1 text-left"
                             onClick={() =>
-                              setSelectedSessionId(selected ? '' : session.id)
+                              updateScopedState({ selectedSessionId: selected ? '' : session.id })
                             }
                             type="button"
                           >

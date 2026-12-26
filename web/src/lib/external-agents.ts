@@ -6,8 +6,10 @@ import {
   useQueryClient,
   type QueryClient,
 } from '@tanstack/react-query';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { scheduleBackgroundRead } from '@/lib/background-read-scheduler';
 import { connectionScope } from '@/lib/connection-scope';
+import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 
 export interface ExternalAgentAvailability {
@@ -1091,10 +1093,10 @@ export function useSetExternalAgentSetting(sessionId: string | undefined) {
 
 export function useCreateExternalAgentSession() {
   const { settings } = useConnectionSettings();
-  const scope = connectionScope(settings);
+  const { captureOrigin, canInvalidateEndpointCache } = useConnectionActionOrigin();
   const queryClient = useQueryClient();
   return useMutation({
-    onMutate: () => ({ scope }),
+    onMutate: () => ({ origin: captureOrigin() }),
     mutationFn: (input: CreateExternalAgentSessionInput) =>
       externalAgentRequest<CreateExternalAgentSessionResponse>(
         settings.endpoint,
@@ -1112,13 +1114,26 @@ export function useCreateExternalAgentSession() {
           }),
         },
       ),
-    onSuccess: (_result, _variables, context) => {
-      const targetScope = context?.scope ?? scope;
-      void queryClient.invalidateQueries({ queryKey: ['sessions'] });
-      void queryClient.invalidateQueries({ queryKey: ['workspaces'] });
+    onSuccess: (created, _variables, context) => {
+      const origin = context?.origin;
+      const targetScope = origin?.scope ?? connectionScope(settings);
       void queryClient.invalidateQueries({
         queryKey: externalAgentQueryKeys.sessionsPrefix(targetScope),
       });
+      if (canInvalidateEndpointCache(origin)) {
+        const targetEndpoint = origin?.endpoint ?? settings.endpoint;
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.key('workspaces', targetEndpoint),
+        });
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.key('sessions', targetEndpoint, 'all'),
+        });
+        if (created.session.workspace_id) {
+          void queryClient.invalidateQueries({
+            queryKey: queryKeys.key('sessions', targetEndpoint, created.session.workspace_id),
+          });
+        }
+      }
     },
   });
 }
