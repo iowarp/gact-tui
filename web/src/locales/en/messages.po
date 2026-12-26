@@ -16174,6 +16174,7 @@ msgid "Could not start signing in"
 msgstr "Could not start signing in"
 
 #: src/components/clio/rail-runs.tsx
+#: src/routes/activity-page.tsx
 msgid "Could not stop {label}: {message}"
 msgstr "Could not stop {label}: {message}"
 

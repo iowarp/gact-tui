@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -60,6 +61,7 @@ import {
 import { useNow } from '@/hooks/use-now';
 import { useRepository } from '@/hooks/use-repository';
 import { formatDuration } from '@/lib/format';
+import { friendlyErrorMessage } from '@/lib/friendly-error';
 import { jobFromTask } from '@/lib/job-snapshot';
 import { formatDateTime } from '@/lib/locale-format';
 import { queryKeys } from '@/lib/query-keys';
@@ -794,6 +796,16 @@ export function ActivityPage() {
     }
   };
 
+  const reportStopError = (
+    origin: ConnectionActionOrigin,
+    label: string,
+    error: unknown,
+  ) => {
+    if (!canApplyLiveUi(origin)) return;
+    const message = friendlyErrorMessage(error);
+    toast.error(t`Could not stop ${label}: ${message}`);
+  };
+
   const cancelTaskMutation = useMutation({
     mutationFn: ({
       origin,
@@ -805,6 +817,7 @@ export function ActivityPage() {
       repository: ActivityRepository;
       sessionId: string;
       handle: string;
+      label: string;
     }) =>
       trackPendingStop(pendingStopKey(origin.scope, 'run', handle), () =>
         originRepository.cancelTasks(sessionId, [handle]),
@@ -822,6 +835,9 @@ export function ActivityPage() {
       }
       invalidateOriginActivityQueries(variables.origin, ['tasks', 'activity-snapshot']);
     },
+    onError: (error, variables) => {
+      reportStopError(variables.origin, variables.label, error);
+    },
   });
 
   const cancelSessionMutation = useMutation({
@@ -834,6 +850,7 @@ export function ActivityPage() {
       origin: ConnectionActionOrigin;
       repository: ActivityRepository;
       sessionId: string;
+      label: string;
       children: 'keep' | 'stop';
     }) =>
       trackPendingStop(pendingStopKey(origin.scope, 'session', sessionId), () =>
@@ -861,6 +878,9 @@ export function ActivityPage() {
         });
       }
       invalidateOriginActivityQueries(variables.origin, ['activity-snapshot', 'tasks']);
+    },
+    onError: (error, variables) => {
+      reportStopError(variables.origin, variables.label, error);
     },
   });
 
@@ -893,6 +913,13 @@ export function ActivityPage() {
         );
       }
       invalidateOriginActivityQueries(variables.origin, ['activity-snapshot']);
+    },
+    onError: (error, variables) => {
+      reportStopError(
+        variables.origin,
+        variables.view.label || variables.view.tool_name,
+        error,
+      );
     },
   });
 
@@ -1173,6 +1200,7 @@ export function ActivityPage() {
         origin,
         repository,
         sessionId: session.session_id,
+        label: session.session_title || t`Untitled conversation`,
         children: 'keep',
       });
     }
@@ -1302,10 +1330,7 @@ export function ActivityPage() {
                           }}
                           onRequestStop={() => handleStopSessionClick(session)}
                           session={session}
-                          stopping={
-                            cancelSessionMutation.isPending &&
-                            cancelSessionMutation.variables?.sessionId === session.session_id
-                          }
+                          stopping={isStopPending('session', session.session_id)}
                         />
                       ))}
 
@@ -1616,6 +1641,7 @@ export function ActivityPage() {
                         origin: confirmStopEntry.origin,
                         repository: confirmStopEntry.repository,
                         sessionId: ownerSession,
+                        label: confirmStop.row.label,
                         children: 'keep',
                       });
                     } else if (ownerSession && confirmStop.row.handleId) {
@@ -1624,6 +1650,7 @@ export function ActivityPage() {
                         repository: confirmStopEntry.repository,
                         sessionId: ownerSession,
                         handle: confirmStop.row.handleId,
+                        label: confirmStop.row.label,
                       });
                     }
                   }}
@@ -1651,6 +1678,7 @@ export function ActivityPage() {
                       origin: confirmStopEntry.origin,
                       repository: confirmStopEntry.repository,
                       sessionId: confirmStop.session.session_id,
+                      label: confirmStop.session.session_title || t`Untitled conversation`,
                       children: 'keep',
                     });
                   }}
@@ -1668,6 +1696,7 @@ export function ActivityPage() {
                       origin: confirmStopEntry.origin,
                       repository: confirmStopEntry.repository,
                       sessionId: confirmStop.session.session_id,
+                      label: confirmStop.session.session_title || t`Untitled conversation`,
                       children: 'stop',
                     });
                   }}

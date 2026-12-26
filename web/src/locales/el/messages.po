@@ -16175,6 +16175,7 @@ msgid "Could not start signing in"
 msgstr "Δεν ήταν δυνατή η έναρξη της σύνδεσης"
 
 #: src/components/clio/rail-runs.tsx
+#: src/routes/activity-page.tsx
 msgid "Could not stop {label}: {message}"
 msgstr "Δεν ήταν δυνατή η διακοπή της εκτέλεσης «{label}»: {message}"
 
