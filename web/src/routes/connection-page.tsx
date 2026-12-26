@@ -15,7 +15,11 @@ import { ConnectionAvailabilityIndicator } from '@/components/clio/connection-av
 import { DesktopStartingShell } from '@/components/clio/desktop-starting-shell';
 import { restartLocalService } from '@/lib/local-startup-context';
 import { managedBootStage, type DesktopBootStage } from '@/lib/desktop-boot-stage';
-import { hasStartupMessage, useStartupMessage } from '@/lib/startup-first-message';
+import {
+  hasStartupMessage,
+  ownsStartupMessage,
+  useStartupMessage,
+} from '@/lib/startup-first-message';
 import { ConnectFrame } from '@/components/clio/connect-frame';
 import { ConnectAddressFields, ConnectErrorLine } from '@/components/clio/connect-address';
 import { IconButton } from '@/components/clio/primitives/icon-button';
@@ -217,9 +221,11 @@ export function ConnectionPage() {
       queryClient.setQueryData(queryKeys.key('workspaces', next.endpoint), workspaces);
       // Opening a service must never persist an unused conversation. Defer the
       // route transition while search is open, including an in-flight startup.
-      // A message typed while the local service started opens a new conversation.
+      // A message typed while the local service started opens a new conversation
+      // only for that managed local service.
       const route =
-        target && !hasStartupMessage()
+        target &&
+        !hasStartupMessage({ settings: next, managedConnection, managedConnectionReady })
           ? connectionSessionRoute(target)
           : workspace
             ? newConversationRoute(workspace.id)
@@ -354,11 +360,15 @@ export function ConnectionPage() {
       // flash the form in between.
       (autoConnectDispatched && waiting.retrying) ||
       (Boolean(resolvedRoute) && !searchOpen));
-  const attemptEndpoint = mutation.variables?.endpoint ?? autoConnectTarget.endpoint;
+  const attemptTarget = mutation.variables ?? autoConnectTarget;
   // Only the desktop's own agent starts on this computer; anything else is reached, not started.
   const attemptIsLocal =
     !credentialsReady ||
-    (managedConnection !== undefined && sameEndpoint(attemptEndpoint, managedConnection.endpoint));
+    ownsStartupMessage({
+      settings: attemptTarget,
+      managedConnection,
+      managedConnectionReady,
+    });
   if (bootHold && attemptIsLocal) {
     return (
       <DesktopStartingShell
