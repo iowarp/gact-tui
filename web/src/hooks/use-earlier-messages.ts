@@ -8,7 +8,7 @@ import {
   TRANSCRIPT_WINDOW_MAX_PAGES,
 } from '@/lib/runtime-limits';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { useLiveStore } from '@/store/live-store';
+import { transcriptReconcileToken, useLiveStore } from '@/store/live-store';
 import { useRepository } from './use-repository';
 
 /** What the conversation view needs to load older messages on scroll. */
@@ -106,9 +106,9 @@ export function useTranscriptWindow(
   const { settings } = useConnectionSettings();
   const repository = useRepository();
   const scope = connectionScope(settings);
-  const transcriptReconcileVersion = useLiveStore((state) => state.transcriptReconcileVersion);
+  const reconcileToken = useLiveStore((state) => transcriptReconcileToken(state, sessionId));
   const sessionWindowKey = sessionId ? `${scope}\0${sessionId}` : '';
-  const windowKey = sessionId ? `${sessionWindowKey}\0${transcriptReconcileVersion}` : '';
+  const windowKey = sessionId ? `${sessionWindowKey}\0${reconcileToken}` : '';
   const addSnapshots = useLiveStore((state) => state.addSnapshots);
   const pruneSessionTranscript = useLiveStore((state) => state.pruneSessionTranscript);
   const setTranscriptWindowDetached = useLiveStore((state) => state.setTranscriptWindowDetached);
@@ -133,20 +133,20 @@ export function useTranscriptWindow(
     const controller = new AbortController();
     const requestId = ++nextRequestIdRef.current;
     const epoch = epochRef.current;
-    const reconcileVersion = useLiveStore.getState().transcriptReconcileVersion;
+    const reconcileTokenAtStart = transcriptReconcileToken(useLiveStore.getState(), sessionId);
     activeRequestRef.current = { requestId, controller };
     const isCurrent = () =>
       epochRef.current === epoch &&
       !controller.signal.aborted &&
       activeRequestRef.current?.requestId === requestId &&
-      useLiveStore.getState().transcriptReconcileVersion === reconcileVersion;
+      transcriptReconcileToken(useLiveStore.getState(), sessionId) === reconcileTokenAtStart;
     const finish = () => {
       if (activeRequestRef.current?.requestId === requestId) {
         activeRequestRef.current = null;
       }
     };
     return { controller, epoch, isCurrent, finish };
-  }, [cancelActiveRequest]);
+  }, [cancelActiveRequest, sessionId]);
 
   useEffect(() => {
     stateRef.current = state;

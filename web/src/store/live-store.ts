@@ -62,13 +62,15 @@ interface LiveStore {
   detachedTranscriptSessions: Record<string, true>;
   /**
    * Monotonic counter incremented whenever an authoritative transcript snapshot
-   * replaces or clears `entities.messages` (gap/disconnect reconciliation, tail
-   * snapshot replacement, session drop, or store reset). Paging hooks bind their
-   * active requests and loaded-page bookkeeping to this version so stale responses
-   * and stale page metadata from before the replacement are invalidated even when
-   * the session ID and stream cursor stay the same.
+   * replaces or clears `entities.messages` store-wide (gap/disconnect reconciliation,
+   * tail snapshot replacement, or store reset). Paired with per-session
+   * `sessionTranscriptReconcileVersions` via `transcriptReconcileToken` so
+   * background `dropSessionData(otherSession)` never resets the active session's
+   * paging window, while active-session drops and authoritative replacements still
+   * invalidate pending requests and page metadata even at the same cursor.
    */
   transcriptReconcileVersion: number;
+  sessionTranscriptReconcileVersions: Record<string, number>;
   setTranscriptWindowDetached: (sessionId: string, detached: boolean) => void;
   /**
    * Evict messages of `sessionId` outside `keepMessageIds` along with their
@@ -376,12 +378,28 @@ function unconnectedEntities(): EntityState {
   return { ...createEntityState(), stream: 'connecting' };
 }
 
+/**
+ * Effective transcript invalidation token for `sessionId`.
+ * Whole-store replacements advance the global counter (clearing per-session counters
+ * without collision because the prefix strictly increases); `dropSessionData(sid)`
+ * advances only `sid`'s counter so background retention expiry of another session
+ * leaves the active session's paging window untouched.
+ */
+export function transcriptReconcileToken(
+  state: Pick<LiveStore, 'transcriptReconcileVersion' | 'sessionTranscriptReconcileVersions'>,
+  sessionId: string | undefined,
+): string {
+  const sessionVersion = sessionId ? (state.sessionTranscriptReconcileVersions[sessionId] ?? 0) : 0;
+  return `${state.transcriptReconcileVersion}:${sessionVersion}`;
+}
+
 export const useLiveStore = create<LiveStore>((set) => ({
   entities: unconnectedEntities(),
   frameGaps: [],
   streamOwners: 0,
   detachedTranscriptSessions: {},
   transcriptReconcileVersion: 0,
+  sessionTranscriptReconcileVersions: {},
   // The first claim starts the stream at "Connecting" in the same write, so no reader
   // ever sees an open stream with a state that no attempt of its own produced.
   claimStream: () =>
@@ -435,6 +453,7 @@ export const useLiveStore = create<LiveStore>((set) => ({
         ? {
             detachedTranscriptSessions: {},
             transcriptReconcileVersion: state.transcriptReconcileVersion + 1,
+            sessionTranscriptReconcileVersions: {},
           }
         : {}),
     })),
@@ -442,7 +461,10 @@ export const useLiveStore = create<LiveStore>((set) => ({
     set((state) => ({
       ...mergedState(state, snapshot, false),
       ...(snapshot.messages !== undefined
-        ? { transcriptReconcileVersion: state.transcriptReconcileVersion + 1 }
+        ? {
+            transcriptReconcileVersion: state.transcriptReconcileVersion + 1,
+            sessionTranscriptReconcileVersions: {},
+          }
         : {}),
     })),
   addSnapshots: (snapshot) => set((state) => mergedState(state, snapshot, true)),
@@ -474,6 +496,7 @@ export const useLiveStore = create<LiveStore>((set) => ({
         ? {
             detachedTranscriptSessions: {},
             transcriptReconcileVersion: state.transcriptReconcileVersion + 1,
+            sessionTranscriptReconcileVersions: {},
           }
         : {}),
     })),
@@ -517,7 +540,10 @@ export const useLiveStore = create<LiveStore>((set) => ({
       return {
         entities: withoutSessionData(state.entities, sessionId),
         detachedTranscriptSessions: nextDetached,
-        transcriptReconcileVersion: state.transcriptReconcileVersion + 1,
+        sessionTranscriptReconcileVersions: {
+          ...state.sessionTranscriptReconcileVersions,
+          [sessionId]: (state.sessionTranscriptReconcileVersions[sessionId] ?? 0) + 1,
+        },
       };
     }),
   reset: () =>
@@ -527,5 +553,6 @@ export const useLiveStore = create<LiveStore>((set) => ({
       error: undefined,
       detachedTranscriptSessions: {},
       transcriptReconcileVersion: state.transcriptReconcileVersion + 1,
+      sessionTranscriptReconcileVersions: {},
     })),
 }));
