@@ -4,6 +4,7 @@ import {
   messageSnapshotCursors,
   parseSnapshotCursor,
   parseTimelineCursor,
+  TransportError,
   type AgentTaskRecord,
   type FlowRun,
   type TransportFrame,
@@ -23,7 +24,11 @@ import {
   STREAM_RECONNECT_BASE_MS,
   TRANSCRIPT_PAGE_SIZE,
 } from '@/lib/runtime-limits';
-import { serviceStillStarting, serviceUnreachable } from '@/lib/connection-attempt';
+import {
+  serviceStartFailed,
+  serviceStillStarting,
+  serviceUnreachable,
+} from '@/lib/connection-attempt';
 import { FrameBatcher } from '@/lib/streaming/frame-batcher';
 import {
   abortableDelay,
@@ -282,44 +287,60 @@ export function useSessionLiveStream({
       }
     };
     let failingSince: number | undefined;
-    // Whether /v1/health could not be reached. A health check that is merely slow
-    // (a warming agent can take many seconds) is not an outage.
+    // Whether /v1/health could not be reached or reported an outage or failed runtime.
+    // A health check that is merely slow (a warming agent can take many seconds) or
+    // confirms startup is still in progress is not an outage.
     const serviceDown = async () => {
       const probe = new AbortController();
       const stop = () => probe.abort();
       controller.signal.addEventListener('abort', stop, { once: true });
       const timer = window.setTimeout(stop, CONNECTION_PROBE_TIMEOUT_MS);
       try {
-        await repository.serviceHealth(probe.signal);
-        return false;
+        const health = await repository.serviceHealth(probe.signal);
+        return health.readiness === 'failed';
       } catch (error) {
         if (probe.signal.aborted) return false;
-        return serviceUnreachable(error instanceof Error ? error : undefined);
+        const err = error instanceof Error ? error : undefined;
+        if (serviceStillStarting(err)) return false;
+        if (
+          err instanceof TransportError &&
+          typeof err.status === 'number' &&
+          err.status >= 400 &&
+          err.status < 500
+        ) {
+          return false;
+        }
+        // Network failures, typed startup failures, 5xx responses, and non-CLIO
+        // proxy 503 bodies (accepted by `acceptStatuses: [503]` then rejected by
+        // JSON/schema decoding) all indicate /v1/health is failing.
+        return true;
       } finally {
         window.clearTimeout(timer);
         controller.signal.removeEventListener('abort', stop);
       }
     };
     // A drop reads "Resuming updates" at first. Once it has lasted past the
-    // reconnect window, a retry that could not reach the service, or a failed
-    // /v1/health probe after any other drop, reads offline until it answers.
+    // reconnect window, a retry that could not reach the service, a typed startup
+    // failure, or a failed /v1/health probe after any other drop reads offline
+    // until it answers.
     let isOffline = false;
     const reportDrop = async (error?: unknown) => {
       abortGapReconcile();
-      const stillStarting = serviceStillStarting(error instanceof Error ? error : undefined);
-      // Do not trigger a 4-endpoint disconnect reconciliation on initial startup
-      // refusals before the stream has ever connected.
-      if (everConnected || !stillStarting) {
+      const err = error instanceof Error ? error : undefined;
+      const initialStartup = !everConnected && serviceStillStarting(err);
+      // Do not trigger a 4-endpoint disconnect reconciliation on initial confirmed
+      // startup refusals before the stream has ever connected.
+      if (!initialStartup) {
         reconcileBeforeConnect = true;
       }
       failingSince ??= performance.now();
       if (isOffline) return;
-      if (stillStarting || performance.now() - failingSince < STREAM_OFFLINE_AFTER_MS) {
+      const startFailed = serviceStartFailed(err);
+      if (!startFailed && performance.now() - failingSince < STREAM_OFFLINE_AFTER_MS) {
         setStreamState('reconnecting');
         return;
       }
-      const down =
-        serviceUnreachable(error instanceof Error ? error : undefined) || (await serviceDown());
+      const down = startFailed || serviceUnreachable(err) || (await serviceDown());
       if (!controller.signal.aborted) {
         if (down) isOffline = true;
         setStreamState(down ? 'offline' : 'reconnecting');

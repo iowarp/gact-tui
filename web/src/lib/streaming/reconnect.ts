@@ -1,4 +1,4 @@
-import { startupRetryAfterMs } from '@/lib/connection-attempt';
+import { explicitRetryAfterMs, startupRetryAfterMs } from '@/lib/connection-attempt';
 import { STREAM_RECONNECT_BASE_MS, STREAM_RECONNECT_MAX_MS } from '@/lib/runtime-limits';
 
 export interface ReconnectStep {
@@ -30,10 +30,11 @@ export function nextReconnectDelay(current: number): number {
 /**
  * Picks the wait before the next stream reconnect attempt.
  *
- * Explicit startup retry guidance (`503 task_runtime_starting` with positive `Retry-After`
- * / `retry_after_s`) is honored directly without exponential drift or polling sooner than
- * instructed. Ordinary disconnects, clean closes, genuine failures, and refusals without
- * retry guidance keep the normal exponential backoff ladder.
+ * Confirmed startup retry guidance (`task_runtime_starting` / `readiness: "starting"`
+ * with positive `Retry-After` / `retry_after_s`) is honored directly without exponential
+ * drift or polling sooner than instructed. Ordinary disconnects, proxy 5xx refusals,
+ * clean closes, and genuine failures keep the normal exponential backoff ladder, floored
+ * by any explicit non-failure server `Retry-After` so they never poll sooner than asked.
  */
 export function streamReconnectStep(currentBackoffMs: number, error?: unknown): ReconnectStep {
   const startupHintMs = startupRetryAfterMs(error);
@@ -43,8 +44,12 @@ export function streamReconnectStep(currentBackoffMs: number, error?: unknown): 
       nextBackoffMs: STREAM_RECONNECT_BASE_MS,
     };
   }
+  const serverRetryAfterMs = explicitRetryAfterMs(error);
   return {
-    waitMs: currentBackoffMs,
+    waitMs:
+      serverRetryAfterMs !== undefined
+        ? Math.max(currentBackoffMs, serverRetryAfterMs)
+        : currentBackoffMs,
     nextBackoffMs: nextReconnectDelay(currentBackoffMs),
   };
 }

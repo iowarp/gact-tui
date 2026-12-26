@@ -1,6 +1,8 @@
 import type { CapabilityNegotiation } from '@clio/core/v3';
 import {
+  explicitRetryAfterMs,
   readRetryDelayMs,
+  serviceStartFailed,
   serviceStillStarting,
   shouldRetryStartingRead,
 } from '@/lib/connection-attempt';
@@ -31,11 +33,15 @@ function withoutCatalogObservation({
  */
 const PROBE_RETRY = {
   retry: (failures: number, error: Error) =>
-    serviceStillStarting(error) ? shouldRetryStartingRead(failures, error) : failures < 1,
+    serviceStartFailed(error)
+      ? false
+      : serviceStillStarting(error)
+        ? shouldRetryStartingRead(failures, error)
+        : failures < 1,
   retryDelay: (failures: number, error: Error) =>
     serviceStillStarting(error)
       ? readRetryDelayMs(failures, error)
-      : CONNECTION_LOST_PROBE_RETRY_MS,
+      : Math.max(CONNECTION_LOST_PROBE_RETRY_MS, explicitRetryAfterMs(error) ?? 0),
 };
 
 /**

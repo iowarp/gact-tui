@@ -17,7 +17,7 @@ import { invalidatePluginPages } from '@/lib/a2ui/plugin-pages';
 import { A2uiAwaitingApprovalProvider } from '@/lib/a2ui/awaiting-approval';
 import { A2uiPageAsksProvider } from '@/lib/a2ui/page-asks';
 import { connectionIsLocal } from '@/lib/connection';
-import { startupRetryAfterMs } from '@/lib/connection-attempt';
+import { explicitRetryAfterMs, startupRetryAfterMs } from '@/lib/connection-attempt';
 import { abortableDelay } from '@/lib/streaming/reconnect';
 import { useLinkBrowserHost } from '@/lib/open-link';
 import {
@@ -125,7 +125,11 @@ function usePluginPageStream(contextSessionId: string | undefined) {
           // A dropped stream reconnects below.
         }
         if (controller.signal.aborted) break;
-        await abortableDelay(controller, startupRetryAfterMs(lastError) ?? RECONNECT_MS);
+        await abortableDelay(
+          controller,
+          startupRetryAfterMs(lastError) ??
+            Math.max(RECONNECT_MS, explicitRetryAfterMs(lastError) ?? 0),
+        );
       }
     };
     void listen();

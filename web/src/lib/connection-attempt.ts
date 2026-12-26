@@ -152,24 +152,24 @@ export function serviceStartFailed(error: Error | null | undefined): boolean {
 }
 
 /**
- * The service answered but is still bringing up its task runtime: a `/v1/*` 503
- * (`task_runtime_starting`, `details.readiness: "starting"`). A 503 whose readiness is
- * `failed` (`task_runtime_unavailable`) is a failure, not a start.
+ * The service answered with confirmed runtime startup evidence: a `/v1/*` error with
+ * `code: "task_runtime_starting"` or `details.readiness: "starting"`. A bare HTTP 503
+ * (for example from a reverse proxy or outage) without runtime evidence is not startup,
+ * and a failure (`task_runtime_unavailable`, `details.readiness: "failed"`) is never a start.
  */
 export function serviceStillStarting(error: Error | null | undefined): boolean {
   if (!(error instanceof TransportError)) return false;
   if (serviceStartFailed(error)) return false;
-  const readiness = reportedReadiness(error.details);
-  return error.status === 503 || error.code === 'task_runtime_starting' || readiness === 'starting';
+  return error.code === 'task_runtime_starting' || reportedReadiness(error.details) === 'starting';
 }
 
 /**
- * Explicit retry delay asked for by a still-starting service (503 `task_runtime_starting`
- * with a positive `Retry-After` header or `retry_after_s`). Returns `undefined` for
- * genuine failures, generic errors, and starting responses that named no retry delay.
+ * Positive `Retry-After` delay (ms) reported on a `TransportError`, excluding definitive
+ * startup failures (`serviceStartFailed`). Used as a floor so ordinary refusals still
+ * honor server retry guidance without inheriting startup-only retry budgets or skipping backoff.
  */
-export function startupRetryAfterMs(error: unknown): number | undefined {
-  if (!(error instanceof TransportError) || !serviceStillStarting(error)) return undefined;
+export function explicitRetryAfterMs(error: unknown): number | undefined {
+  if (!(error instanceof TransportError) || serviceStartFailed(error)) return undefined;
   if (
     typeof error.retryAfterMs !== 'number' ||
     !Number.isFinite(error.retryAfterMs) ||
@@ -177,7 +177,19 @@ export function startupRetryAfterMs(error: unknown): number | undefined {
   ) {
     return undefined;
   }
-  return Math.max(CONNECTION_RETRY_MIN_MS, error.retryAfterMs);
+  return error.retryAfterMs;
+}
+
+/**
+ * Explicit retry delay asked for by a confirmed still-starting service (`task_runtime_starting`
+ * or `details.readiness: "starting"` with a positive `Retry-After` header or `retry_after_s`).
+ * Returns `undefined` for genuine failures, generic/proxy errors, and starting responses that
+ * named no retry delay.
+ */
+export function startupRetryAfterMs(error: unknown): number | undefined {
+  if (!serviceStillStarting(error instanceof Error ? error : undefined)) return undefined;
+  const retryAfterMs = explicitRetryAfterMs(error);
+  return retryAfterMs !== undefined ? Math.max(CONNECTION_RETRY_MIN_MS, retryAfterMs) : undefined;
 }
 
 /**
@@ -222,12 +234,18 @@ export function retryRead(failures: number, error: Error): boolean {
     : failures < QUERY_RETRY_COUNT;
 }
 
-/** Delay before retrying a read; explicit startup `Retry-After` is honored without drift. */
+/**
+ * Delay before retrying a read: confirmed startup honors explicit `Retry-After` without
+ * drift; ordinary reads use normal backoff floored by any explicit server `Retry-After`
+ * so they never poll sooner than instructed.
+ */
 export function readRetryDelayMs(failures: number, error: Error): number {
   if (serviceStillStarting(error)) {
     return connectRetryDelayMs(failures, (error as TransportError).retryAfterMs);
   }
-  return Math.min(1_000 * 2 ** failures, 30_000);
+  const backoff = Math.min(1_000 * 2 ** failures, 30_000);
+  const retryAfterMs = explicitRetryAfterMs(error);
+  return retryAfterMs !== undefined ? Math.max(backoff, retryAfterMs) : backoff;
 }
 
 /**
