@@ -17,6 +17,8 @@ import { invalidatePluginPages } from '@/lib/a2ui/plugin-pages';
 import { A2uiAwaitingApprovalProvider } from '@/lib/a2ui/awaiting-approval';
 import { A2uiPageAsksProvider } from '@/lib/a2ui/page-asks';
 import { connectionIsLocal } from '@/lib/connection';
+import { explicitRetryAfterMs, startupRetryAfterMs } from '@/lib/connection-attempt';
+import { abortableDelay } from '@/lib/streaming/reconnect';
 import { useLinkBrowserHost } from '@/lib/open-link';
 import {
   cancelPluginPageOpen,
@@ -90,6 +92,7 @@ function usePluginPageStream(contextSessionId: string | undefined) {
       let cursor: string | undefined;
       let first = true;
       while (!controller.signal.aborted) {
+        let lastError: unknown;
         try {
           if (!first) {
             rereadPluginPages(scope);
@@ -116,11 +119,17 @@ function usePluginPageStream(contextSessionId: string | undefined) {
             if (frame.eventName && isPendingInteractionEvent(frame.eventName))
               void queryClient.invalidateQueries({ queryKey: interactionsKey });
           }
-        } catch {
+        } catch (error) {
+          if (controller.signal.aborted) break;
+          lastError = error;
           // A dropped stream reconnects below.
         }
         if (controller.signal.aborted) break;
-        await new Promise((resolve) => window.setTimeout(resolve, RECONNECT_MS));
+        await abortableDelay(
+          controller,
+          startupRetryAfterMs(lastError) ??
+            Math.max(RECONNECT_MS, explicitRetryAfterMs(lastError) ?? 0),
+        );
       }
     };
     void listen();

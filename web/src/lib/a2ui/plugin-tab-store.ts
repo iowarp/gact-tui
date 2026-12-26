@@ -10,8 +10,7 @@ import {
   type PluginTabOpened,
 } from '@clio/core/v3';
 import { create } from 'zustand';
-import { readRetryDelayMs, serviceStillStarting } from '@/lib/connection-attempt';
-import { STARTING_READ_RETRIES } from '@/lib/runtime-limits';
+import { readRetryDelayMs, shouldRetryStartingRead } from '@/lib/connection-attempt';
 
 /**
  * A plugin tab's surfaces (HS3). They are not in the transcript: they live here
@@ -194,14 +193,10 @@ async function openWhileStarting<T>(open: () => Promise<T>, signal: AbortSignal)
     try {
       return await open();
     } catch (error) {
-      if (
-        signal.aborted ||
-        failures >= STARTING_READ_RETRIES ||
-        !(error instanceof Error) ||
-        !serviceStillStarting(error)
-      )
-        throw error;
-      await new Promise((resolve) => setTimeout(resolve, readRetryDelayMs(failures, error)));
+      if (signal.aborted || !shouldRetryStartingRead(failures, error)) throw error;
+      await new Promise((resolve) =>
+        setTimeout(resolve, readRetryDelayMs(failures, error as Error)),
+      );
       if (signal.aborted) throw error;
     }
   }

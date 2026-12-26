@@ -17,7 +17,7 @@ import {
   dispatchMemoryChangeFrame,
   resetMemoryChangeSeenIds,
 } from '@/lib/streaming/memory-events';
-import { abortableDelay, nextReconnectDelay } from '@/lib/streaming/reconnect';
+import { abortableDelay, streamReconnectStep } from '@/lib/streaming/reconnect';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
 
@@ -172,6 +172,7 @@ export function AuthLiveStreamSubscriber() {
         const resumeCursor = state.cursor;
         const resuming = state.hasConnected;
         const resumeSince = state.disconnectedAt;
+        let lastError: unknown;
         try {
           const connectedAt = Date.now();
           if (state.tabConnectedAt === undefined) {
@@ -317,12 +318,15 @@ export function AuthLiveStreamSubscriber() {
         } catch (error) {
           if (controller.signal.aborted) break;
           if (error instanceof Error && error.name === 'AbortError') break;
+          lastError = error;
           if (state.disconnectedAt === undefined) {
             state.disconnectedAt = Date.now();
           }
         }
-        await abortableDelay(controller, reconnectDelay);
-        reconnectDelay = nextReconnectDelay(reconnectDelay);
+        if (controller.signal.aborted) break;
+        const step = streamReconnectStep(reconnectDelay, lastError);
+        await abortableDelay(controller, step.waitMs);
+        reconnectDelay = step.nextBackoffMs;
       }
     };
 

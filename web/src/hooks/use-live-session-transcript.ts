@@ -17,7 +17,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { STREAM_RECONNECT_BASE_MS, TRANSCRIPT_PAGE_SIZE } from '@/lib/runtime-limits';
 import { FrameBatcher } from '@/lib/streaming/frame-batcher';
 import { reduceFramesContained } from '@/lib/streaming/frame-reduction';
-import { abortableDelay, nextReconnectDelay } from '@/lib/streaming/reconnect';
+import { abortableDelay, streamReconnectStep } from '@/lib/streaming/reconnect';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { MAX_RETAINED_FRAME_GAPS } from '@/store/live-store';
 import type { EarlierMessages } from './use-earlier-messages';
@@ -91,6 +91,7 @@ export function useLiveSessionTranscript(
     void (async () => {
       let reconnectDelay = STREAM_RECONNECT_BASE_MS;
       while (!controller.signal.aborted) {
+        let lastError: unknown;
         try {
           for await (const frame of repository.stream(
             { connection_id: 'active', workspace_id: workspaceId, session_id: sessionId },
@@ -107,11 +108,13 @@ export function useLiveSessionTranscript(
         } catch (error) {
           if (controller.signal.aborted) break;
           if (error instanceof Error && error.name === 'AbortError') break;
+          lastError = error;
         }
         if (controller.signal.aborted) break;
         updateEntities((base) => ({ ...base, stream: 'reconnecting' }));
-        await abortableDelay(controller, reconnectDelay);
-        reconnectDelay = nextReconnectDelay(reconnectDelay);
+        const step = streamReconnectStep(reconnectDelay, lastError);
+        await abortableDelay(controller, step.waitMs);
+        reconnectDelay = step.nextBackoffMs;
         if (controller.signal.aborted) break;
         try {
           const [fresh, surfaces] = await Promise.all([

@@ -2,9 +2,8 @@ import type { PluginPage } from '@clio/core/v3';
 import { useQuery, type QueryClient } from '@tanstack/react-query';
 import { t } from '@lingui/core/macro';
 import { useRepository } from '@/hooks/use-repository';
-import { readRetryDelayMs, serviceStillStarting } from '@/lib/connection-attempt';
+import { readRetryDelayMs, shouldRetryStartingRead } from '@/lib/connection-attempt';
 import { connectionScope } from '@/lib/connection-scope';
-import { STARTING_READ_RETRIES } from '@/lib/runtime-limits';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 import { readStoredPluginPages, storePluginPages } from './plugin-page-snapshot';
@@ -73,7 +72,7 @@ export function usePluginPagesQuery() {
       const stored = readStoredPluginPages(scope);
       return stored ? rememberContexts(stored) : undefined;
     },
-    retry: (failures, error) => serviceStillStarting(error) && failures < STARTING_READ_RETRIES,
+    retry: shouldRetryStartingRead,
     retryDelay: readRetryDelayMs,
     // Refresh automatically while startup marketplace sync has not yet registered
     // any pages, or while any plugin page is unavailable, so it appears without a
