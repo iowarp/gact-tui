@@ -106,7 +106,9 @@ export function useTranscriptWindow(
   const { settings } = useConnectionSettings();
   const repository = useRepository();
   const scope = connectionScope(settings);
-  const windowKey = sessionId ? `${scope}\0${sessionId}` : '';
+  const transcriptReconcileVersion = useLiveStore((state) => state.transcriptReconcileVersion);
+  const sessionWindowKey = sessionId ? `${scope}\0${sessionId}` : '';
+  const windowKey = sessionId ? `${sessionWindowKey}\0${transcriptReconcileVersion}` : '';
   const addSnapshots = useLiveStore((state) => state.addSnapshots);
   const pruneSessionTranscript = useLiveStore((state) => state.pruneSessionTranscript);
   const setTranscriptWindowDetached = useLiveStore((state) => state.setTranscriptWindowDetached);
@@ -131,11 +133,13 @@ export function useTranscriptWindow(
     const controller = new AbortController();
     const requestId = ++nextRequestIdRef.current;
     const epoch = epochRef.current;
+    const reconcileVersion = useLiveStore.getState().transcriptReconcileVersion;
     activeRequestRef.current = { requestId, controller };
     const isCurrent = () =>
       epochRef.current === epoch &&
       !controller.signal.aborted &&
-      activeRequestRef.current?.requestId === requestId;
+      activeRequestRef.current?.requestId === requestId &&
+      useLiveStore.getState().transcriptReconcileVersion === reconcileVersion;
     const finish = () => {
       if (activeRequestRef.current?.requestId === requestId) {
         activeRequestRef.current = null;
@@ -148,7 +152,8 @@ export function useTranscriptWindow(
     stateRef.current = state;
   }, [state]);
 
-  // Invalidate and abort any in-flight paging request on session/connection switch or unmount.
+  // Invalidate and abort any in-flight paging request, and reset page/eviction metadata,
+  // on session/connection switch, authoritative transcript replacement, or unmount.
   useEffect(() => {
     const nextEpoch = ++epochRef.current;
     cancelActiveRequest();
@@ -173,7 +178,7 @@ export function useTranscriptWindow(
     if (!sessionId) return;
     setTranscriptWindowDetached(sessionId, hasLater);
     return () => setTranscriptWindowDetached(sessionId, false);
-  }, [hasLater, sessionId, setTranscriptWindowDetached, windowKey]);
+  }, [hasLater, sessionId, sessionWindowKey, setTranscriptWindowDetached]);
 
   // Bound live-tail growth during long 72-hour streaming runs while sitting at the bottom.
   useEffect(() => {

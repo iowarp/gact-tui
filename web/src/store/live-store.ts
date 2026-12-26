@@ -60,6 +60,15 @@ interface LiveStore {
    * not appended to the old window so the reader never sees a disconnected gap.
    */
   detachedTranscriptSessions: Record<string, true>;
+  /**
+   * Monotonic counter incremented whenever an authoritative transcript snapshot
+   * replaces or clears `entities.messages` (gap/disconnect reconciliation, tail
+   * snapshot replacement, session drop, or store reset). Paging hooks bind their
+   * active requests and loaded-page bookkeeping to this version so stale responses
+   * and stale page metadata from before the replacement are invalidated even when
+   * the session ID and stream cursor stay the same.
+   */
+  transcriptReconcileVersion: number;
   setTranscriptWindowDetached: (sessionId: string, detached: boolean) => void;
   /**
    * Evict messages of `sessionId` outside `keepMessageIds` along with their
@@ -372,6 +381,7 @@ export const useLiveStore = create<LiveStore>((set) => ({
   frameGaps: [],
   streamOwners: 0,
   detachedTranscriptSessions: {},
+  transcriptReconcileVersion: 0,
   // The first claim starts the stream at "Connecting" in the same write, so no reader
   // ever sees an open stream with a state that no attempt of its own produced.
   claimStream: () =>
@@ -418,8 +428,23 @@ export const useLiveStore = create<LiveStore>((set) => ({
     return refused;
   },
   replaceSnapshots: (snapshot) =>
-    set((state) => ({ entities: { ...state.entities, ...snapshot }, error: undefined })),
-  mergeSnapshots: (snapshot) => set((state) => mergedState(state, snapshot, false)),
+    set((state) => ({
+      entities: { ...state.entities, ...snapshot },
+      error: undefined,
+      ...(snapshot.messages !== undefined
+        ? {
+            detachedTranscriptSessions: {},
+            transcriptReconcileVersion: state.transcriptReconcileVersion + 1,
+          }
+        : {}),
+    })),
+  mergeSnapshots: (snapshot) =>
+    set((state) => ({
+      ...mergedState(state, snapshot, false),
+      ...(snapshot.messages !== undefined
+        ? { transcriptReconcileVersion: state.transcriptReconcileVersion + 1 }
+        : {}),
+    })),
   addSnapshots: (snapshot) => set((state) => mergedState(state, snapshot, true)),
   reconcileSnapshots: (snapshot) =>
     set((state) => ({
@@ -445,6 +470,12 @@ export const useLiveStore = create<LiveStore>((set) => ({
         processed_cursors: [],
       },
       error: undefined,
+      ...(snapshot.messages !== undefined
+        ? {
+            detachedTranscriptSessions: {},
+            transcriptReconcileVersion: state.transcriptReconcileVersion + 1,
+          }
+        : {}),
     })),
   clearSessionModelReferences: () =>
     set((state) => ({
@@ -486,13 +517,15 @@ export const useLiveStore = create<LiveStore>((set) => ({
       return {
         entities: withoutSessionData(state.entities, sessionId),
         detachedTranscriptSessions: nextDetached,
+        transcriptReconcileVersion: state.transcriptReconcileVersion + 1,
       };
     }),
   reset: () =>
-    set({
+    set((state) => ({
       entities: unconnectedEntities(),
       frameGaps: [],
       error: undefined,
       detachedTranscriptSessions: {},
-    }),
+      transcriptReconcileVersion: state.transcriptReconcileVersion + 1,
+    })),
 }));
