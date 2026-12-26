@@ -1,7 +1,10 @@
 import { useSessionCacheRetention } from './use-session-cache-retention';
 import { useSessionResourceLoading } from './use-session-resource-loading';
 import { loadSessionResource } from '@/lib/session-resource-loading';
-import { readConditionalInteractions } from '@/lib/conditional-poll';
+import {
+  readConditionalInteractions,
+  resetSessionActivityQueries,
+} from '@/lib/conditional-poll';
 import { queryKeys } from '@/lib/query-keys';
 import { QUERY_RESULT_FIELDS } from '@/lib/query-notify';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -81,11 +84,21 @@ export function useWorkspaceData({
   workspaceId,
 }: UseWorkspaceDataInput) {
   useSessionCacheRetention(sessionId);
+  const queryClient = useQueryClient();
   const repository = useRepository();
   const { settings } = useConnectionSettings();
   const entities = useLiveEntities();
   const mergeSnapshots = useLiveStore((state) => state.mergeSnapshots);
   const { capabilities, modelConfiguration } = useWorkspaceCapabilities();
+  const readSeqRef = useRef(0);
+  const sessionFamilyStartSeqRef = useRef(new Map<string, number>());
+  const transcriptResolvedRef = useRef(
+    new Map<string, { seq: number; cursor: string | undefined; startedWhileLive: boolean }>(),
+  );
+  const lastActivitySyncedSeqRef = useRef(new Map<string, number>());
+  const lastFamilySyncAttemptRef = useRef(new Map<string, string>());
+  const lastTranscriptCursorRef = useRef(new Map<string, string | undefined>());
+  const sessionScopeKey = sessionId ? `${settings.endpoint}\0${sessionId}` : '';
   const reloadWorkspaces = useMemo(
     () => readReloadWorkspaces(settings.endpoint),
     [settings.endpoint],
@@ -115,7 +128,10 @@ export function useWorkspaceData({
   // between): no view loads every session (R3). Bounded by this conversation.
   const sessions = useQuery({
     queryKey: queryKeys.sessionFamily(settings.endpoint, sessionId),
-    queryFn: ({ signal }) => repository.sessionFamily(sessionId, signal),
+    queryFn: ({ signal }) => {
+      sessionFamilyStartSeqRef.current.set(sessionScopeKey, ++readSeqRef.current);
+      return repository.sessionFamily(sessionId, signal);
+    },
     enabled: Boolean(sessionId),
     placeholderData: reloadSessions,
     refetchInterval: (query) => {
@@ -198,8 +214,18 @@ export function useWorkspaceData({
   const transcript = useQuery({
     queryKey: transcriptKey,
     // The newest page only: older messages load on scroll (useEarlierMessages).
-    queryFn: ({ signal }) =>
-      repository.transcript(sessionId, signal, { limit: TRANSCRIPT_PAGE_SIZE }),
+    queryFn: async ({ signal }) => {
+      const startedWhileLive = useLiveStore.getState().liveStreamSessionId === sessionId;
+      const snapshot = await repository.transcript(sessionId, signal, {
+        limit: TRANSCRIPT_PAGE_SIZE,
+      });
+      transcriptResolvedRef.current.set(sessionScopeKey, {
+        seq: ++readSeqRef.current,
+        cursor: snapshot.cursor,
+        startedWhileLive,
+      });
+      return snapshot;
+    },
     enabled: Boolean(sessionId),
     placeholderData: reloadTranscript,
     // The fetch flag is read by the components that show it (useQueryFetching), so
@@ -214,6 +240,49 @@ export function useWorkspaceData({
       return current && isSessionActive(current.state) ? ACTIVE_TRANSCRIPT_POLL_MS : false;
     },
   });
+  // First open, reload, and switch start `sessionFamily` and `transcript` in
+  // parallel so startup is never serialized. Because the first stream resumes at
+  // `transcript.data.cursor` (skipping earlier events), a `sessionFamily` read
+  // begun before `transcript` resolved can retain pre-recovery metadata while
+  // the transcript already shows recovered rows. Reconcile `sessionFamily` once
+  // in the background after a non-live transcript read with a positive cursor
+  // (including when a slow/non-cooperative pre-transcript request settles late),
+  // and reset warm Activity watermarks when a returning session's cursor moved
+  // while its stream was disconnected.
+  useEffect(() => {
+    if (!sessionId || !transcript.data || transcript.isPlaceholderData) return;
+    const resolved = transcriptResolvedRef.current.get(sessionScopeKey);
+    if (!resolved) return;
+    if (lastActivitySyncedSeqRef.current.get(sessionScopeKey) !== resolved.seq) {
+      lastActivitySyncedSeqRef.current.set(sessionScopeKey, resolved.seq);
+      const prevCursor = lastTranscriptCursorRef.current.get(sessionScopeKey);
+      lastTranscriptCursorRef.current.set(sessionScopeKey, resolved.cursor);
+      if (!resolved.startedWhileLive && prevCursor !== undefined && resolved.cursor !== prevCursor) {
+        void resetSessionActivityQueries(queryClient, settings.endpoint, sessionId, {
+          includeFamilyProvenance: true,
+        });
+      }
+    }
+    if (resolved.startedWhileLive) return;
+    const hasTimelineCursor = Boolean(resolved.cursor && resolved.cursor !== '0');
+    const familyStartSeq = sessionFamilyStartSeqRef.current.get(sessionScopeKey) ?? 0;
+    if (!hasTimelineCursor || familyStartSeq >= resolved.seq) return;
+    const attemptKey = `${resolved.seq}:${sessions.fetchStatus}`;
+    if (lastFamilySyncAttemptRef.current.get(sessionScopeKey) === attemptKey) return;
+    lastFamilySyncAttemptRef.current.set(sessionScopeKey, attemptKey);
+    void queryClient.refetchQueries(
+      { queryKey: queryKeys.sessionFamily(settings.endpoint, sessionId), exact: true },
+      { cancelRefetch: true },
+    );
+  }, [
+    queryClient,
+    sessionId,
+    sessionScopeKey,
+    sessions.fetchStatus,
+    settings.endpoint,
+    transcript.data,
+    transcript.isPlaceholderData,
+  ]);
   const surrounding = useSessionResourceLoading(
     `${settings.endpoint}:${sessionId}`,
     // A new-conversation draft has no transcript to wait for.
@@ -283,7 +352,6 @@ export function useWorkspaceData({
     workspaceId,
   });
   useVariantRunHydration({ enabled: Boolean(surrounding.enabled), sessionId });
-  const queryClient = useQueryClient();
   const attendedInteractionsKey = queryKeys.pendingInteractions(settings.endpoint, attendedSessionId);
   const normalizedInteractions = useQuery({
     queryKey: attendedInteractionsKey,

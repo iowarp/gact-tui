@@ -343,6 +343,11 @@ export function useSessionLiveStream({
         sessionId,
         snapshotFloor,
       );
+      const nextCursors = nextSessionCursors(
+        useLiveStore.getState().entities.session_cursors,
+        sessionId,
+        reconciledCursor,
+      );
       queryClient.setQueryData(queryKeys.workspaces(settings.endpoint), workspaces);
       queryClient.setQueryData(queryKeys.sessionFamily(settings.endpoint, sessionId), sessions);
       queryClient.setQueryData(queryKeys.transcriptPage(settings.endpoint, sessionId), transcript);
@@ -357,6 +362,7 @@ export function useSessionLiveStream({
         surfaces: { ...recordById(transcript.surfaces), ...recordById(surfaces) },
         message_snapshot_cursors: messageSnapshotCursors(transcript.messages, transcript.cursor),
         reconciled_session_cursors: nextFloors,
+        session_cursors: nextCursors,
         cursor: reconciledCursor,
         revisions: {},
       });
@@ -464,6 +470,11 @@ export function useSessionLiveStream({
           sessionId,
           snapshotFloor,
         );
+        const nextCursors = nextSessionCursors(
+          useLiveStore.getState().entities.session_cursors,
+          sessionId,
+          reconciledCursor,
+        );
         queryClient.setQueryData(queryKeys.workspaces(settings.endpoint), workspaces);
         queryClient.setQueryData(queryKeys.sessionFamily(settings.endpoint, sessionId), sessions);
         queryClient.setQueryData(
@@ -481,6 +492,7 @@ export function useSessionLiveStream({
           surfaces: { ...recordById(transcript.surfaces), ...recordById(surfaces) },
           message_snapshot_cursors: messageSnapshotCursors(transcript.messages, transcript.cursor),
           reconciled_session_cursors: nextFloors,
+          session_cursors: nextCursors,
           cursor: reconciledCursor,
           revisions: {},
         });
@@ -507,7 +519,7 @@ export function useSessionLiveStream({
             }
           }
         }
-        const postReplayCursor = useLiveStore.getState().entities.cursor;
+        const postReplayCursor = useLiveStore.getState().entities.session_cursors?.[sessionId];
         if (postReplayCursor !== undefined) {
           resumeCursor = postReplayCursor;
         } else if (transcript.cursor !== undefined) {
@@ -611,7 +623,7 @@ export function useSessionLiveStream({
         gapRetryAttempts = 0;
         gapOverflowResyncs = 0;
         gapRetryDelay = STREAM_RECONNECT_BASE_MS;
-        setStreamState('live');
+        setStreamState('live', sessionId);
       } catch (error) {
         if (gapController.signal.aborted || controller.signal.aborted || gen !== gapGeneration) {
           return;
@@ -681,7 +693,10 @@ export function useSessionLiveStream({
             reconcileBeforeConnect = false;
             reconciledBeforeOpen = true;
           }
-          const cursor = latestCursor(useLiveStore.getState().entities.cursor, resumeCursor);
+          const cursor = latestCursor(
+            useLiveStore.getState().entities.session_cursors?.[sessionId],
+            resumeCursor,
+          );
           const connectedAt = Date.now();
           let streamLive = false;
           activeConnectedAt = connectedAt;
@@ -733,7 +748,7 @@ export function useSessionLiveStream({
                 toast.error(notice.title, { id: notice.id, description: notice.description });
               continue;
             }
-            setStreamState('live');
+            setStreamState('live', sessionId);
             const frameSid = frameScopeSessionId(frame);
             const reconciledFloor =
               frameSid !== undefined
@@ -1327,6 +1342,20 @@ function nextReconciledSessionCursors(
   const next: Record<string, number> = { ...current };
   if (snapshotFloor !== null) {
     next[sessionId] = snapshotFloor;
+  } else {
+    delete next[sessionId];
+  }
+  return next;
+}
+
+function nextSessionCursors(
+  current: Record<string, string> | undefined,
+  sessionId: string,
+  cursor: string | undefined,
+): Record<string, string> {
+  const next: Record<string, string> = { ...current };
+  if (cursor !== undefined && cursor !== '' && cursor !== '0') {
+    next[sessionId] = cursor;
   } else {
     delete next[sessionId];
   }

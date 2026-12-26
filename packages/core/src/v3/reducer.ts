@@ -79,6 +79,7 @@ export function createEntityState(): EntityState {
     message_snapshot_cursors: {},
     deleted_message_cursors: {},
     reconciled_session_cursors: {},
+    session_cursors: {},
     processed_cursors: [],
     gaps: [],
   };
@@ -428,16 +429,29 @@ function frameSessionId(envelope: EventEnvelope): string | undefined {
 }
 
 export function reduceTransportFrame(state: EntityState, frame: TransportFrame): EntityState {
-  const timelineCursor = frame.cursor !== '' && frame.cursor !== '0';
-  if (timelineCursor && state.processed_cursors.includes(frame.cursor)) return state;
   const envelope = decodeEventEnvelope(frame.data);
+  const timelineCursor = frame.cursor !== '' && frame.cursor !== '0';
+  const sessionIdForCursor = frameSessionId(envelope);
+  const cursorKey =
+    sessionIdForCursor !== undefined ? `${sessionIdForCursor}\0${frame.cursor}` : frame.cursor;
+  if (timelineCursor && state.processed_cursors.includes(cursorKey)) return state;
 
   const cursors = timelineCursor
-    ? [...state.processed_cursors, frame.cursor].slice(-MAX_CURSOR_HISTORY)
+    ? [...state.processed_cursors, cursorKey].slice(-MAX_CURSOR_HISTORY)
     : state.processed_cursors;
+  const sessionCursors =
+    timelineCursor && sessionIdForCursor !== undefined
+      ? {
+          ...state.session_cursors,
+          [sessionIdForCursor]:
+            advanceTimelineCursor(state.session_cursors?.[sessionIdForCursor], frame.cursor) ??
+            frame.cursor,
+        }
+      : state.session_cursors;
   const base: EntityState = {
     ...state,
     cursor: timelineCursor ? advanceTimelineCursor(state.cursor, frame.cursor) : state.cursor,
+    ...(sessionCursors !== undefined ? { session_cursors: sessionCursors } : {}),
     processed_cursors: cursors,
   };
   if (envelope.type === 'stream.gap') {

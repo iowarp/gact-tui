@@ -823,6 +823,8 @@ export interface EntityState {
   deleted_message_cursors?: Record<string, number>;
   /** Highest authoritative reconcile cursor per session; older queued frames are ignored. */
   reconciled_session_cursors?: Record<string, number>;
+  /** Highest consumed or reconciled stream cursor per session so switching sessions never leaks Last-Event-ID. */
+  session_cursors?: Record<string, string>;
   processed_cursors: string[];
   /** Frames the reducer could not apply, each carrying its typed reason. */
   gaps: TransportGap[];

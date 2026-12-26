@@ -34,9 +34,11 @@ interface LiveStore {
    * page) it is stale; the connection indicator reads a service probe instead.
    */
   streamOwners: number;
+  /** Session whose stream is currently in the `'live'` state (undefined when connecting/gapped/offline). */
+  liveStreamSessionId: string | undefined;
   claimStream: () => void;
   releaseStream: () => void;
-  setStreamState: (stream: StreamState) => void;
+  setStreamState: (stream: StreamState, sessionId?: string) => void;
   setStreamError: (error: string) => void;
   /** Applies a batch and returns the frames it could not apply, so callers can report them. */
   applyFrames: (frames: readonly TransportFrame[]) => TransportGap[];
@@ -413,6 +415,7 @@ export const useLiveStore = create<LiveStore>((set) => ({
   entities: unconnectedEntities(),
   frameGaps: [],
   streamOwners: 0,
+  liveStreamSessionId: undefined,
   detachedTranscriptSessions: {},
   transcriptReconcileVersion: 0,
   sessionTranscriptReconcileVersions: {},
@@ -421,13 +424,31 @@ export const useLiveStore = create<LiveStore>((set) => ({
   claimStream: () =>
     set((state) =>
       state.streamOwners === 0
-        ? { streamOwners: 1, entities: { ...state.entities, stream: 'connecting' } }
+        ? {
+            streamOwners: 1,
+            liveStreamSessionId: undefined,
+            entities: { ...state.entities, stream: 'connecting' },
+          }
         : { streamOwners: state.streamOwners + 1 },
     ),
-  releaseStream: () => set((state) => ({ streamOwners: Math.max(0, state.streamOwners - 1) })),
-  setStreamState: (stream) => set((state) => ({ entities: { ...state.entities, stream } })),
+  releaseStream: () =>
+    set((state) => {
+      const nextOwners = Math.max(0, state.streamOwners - 1);
+      return nextOwners === 0
+        ? { streamOwners: 0, liveStreamSessionId: undefined }
+        : { streamOwners: nextOwners };
+    }),
+  setStreamState: (stream, sessionId) =>
+    set((state) => ({
+      entities: { ...state.entities, stream },
+      liveStreamSessionId: stream === 'live' ? (sessionId ?? state.liveStreamSessionId) : undefined,
+    })),
   setStreamError: (error) =>
-    set((state) => ({ entities: { ...state.entities, stream: 'gapped' }, error })),
+    set((state) => ({
+      entities: { ...state.entities, stream: 'gapped' },
+      liveStreamSessionId: undefined,
+      error,
+    })),
   applyFrames: (frames) => {
     let refused: TransportGap[] = [];
     set((state) => {
@@ -496,6 +517,7 @@ export const useLiveStore = create<LiveStore>((set) => ({
         deleted_message_cursors: {},
         reconciled_session_cursors:
           snapshot.reconciled_session_cursors ?? state.entities.reconciled_session_cursors ?? {},
+        session_cursors: snapshot.session_cursors ?? state.entities.session_cursors ?? {},
         // Drop transient connecting/retrying infrastructure spinners on reconnect so
         // an already-finished server whose ready event was missed during the gap never
         // stays stuck spinning; keep ready/failed state intact.
@@ -568,6 +590,7 @@ export const useLiveStore = create<LiveStore>((set) => ({
   reset: () =>
     set((state) => ({
       entities: unconnectedEntities(),
+      liveStreamSessionId: undefined,
       frameGaps: [],
       error: undefined,
       detachedTranscriptSessions: {},

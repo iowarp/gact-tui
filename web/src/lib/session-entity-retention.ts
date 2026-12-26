@@ -81,5 +81,15 @@ export function withoutSessionData(entities: EntityState, sessionId: string): En
     const { [sessionId]: _removedFloor, ...keptFloors } = entities.reconciled_session_cursors;
     next.reconciled_session_cursors = keptFloors;
   }
+  if (entities.session_cursors && sessionId in entities.session_cursors) {
+    const { [sessionId]: _removedCursor, ...keptCursors } = entities.session_cursors;
+    next.session_cursors = keptCursors;
+  }
+  const cursorPrefix = `${sessionId}\0`;
+  if (entities.processed_cursors.some((entry) => entry.startsWith(cursorPrefix))) {
+    next.processed_cursors = entities.processed_cursors.filter(
+      (entry) => !entry.startsWith(cursorPrefix),
+    );
+  }
   return next;
 }
