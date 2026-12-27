@@ -532,8 +532,58 @@ function resolveRunIdLink(
   };
 }
 
+function hasExplicitPayload(value: unknown): boolean {
+  if (value === undefined || value === null) return false;
+  if (typeof value === 'string') return value.trim().length > 0;
+  return true;
+}
+
+function normalizePayloadForComparison(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  const trimmed = value.trim();
+  if (
+    (trimmed.startsWith('{') && trimmed.endsWith('}')) ||
+    (trimmed.startsWith('[') && trimmed.endsWith(']'))
+  ) {
+    try {
+      return JSON.parse(trimmed) as unknown;
+    } catch {
+      return trimmed;
+    }
+  }
+  return trimmed;
+}
+
+const MAX_PAYLOAD_COMPARE_DEPTH = 12;
+
+function payloadsEqual(a: unknown, b: unknown, depth = 0): boolean {
+  if (depth > MAX_PAYLOAD_COMPARE_DEPTH) return false;
+  const left = normalizePayloadForComparison(a);
+  const right = normalizePayloadForComparison(b);
+  if (Object.is(left, right)) return true;
+  if (left === null || right === null || typeof left !== 'object' || typeof right !== 'object') {
+    return false;
+  }
+  if (Array.isArray(left) || Array.isArray(right)) {
+    if (!Array.isArray(left) || !Array.isArray(right) || left.length !== right.length) {
+      return false;
+    }
+    return left.every((item, index) => payloadsEqual(item, right[index], depth + 1));
+  }
+  const leftRec = left as Record<string, unknown>;
+  const rightRec = right as Record<string, unknown>;
+  const leftKeys = Object.keys(leftRec).filter((key) => leftRec[key] !== undefined);
+  const rightKeys = Object.keys(rightRec).filter((key) => rightRec[key] !== undefined);
+  if (leftKeys.length !== rightKeys.length) return false;
+  return leftKeys.every(
+    (key) =>
+      Object.prototype.hasOwnProperty.call(rightRec, key) &&
+      payloadsEqual(leftRec[key], rightRec[key], depth + 1),
+  );
+}
+
 function hasExplicitTurnInput(entry: FlowCallTurn): boolean {
-  return entry.input !== undefined && entry.input !== null && entry.input !== '';
+  return hasExplicitPayload(entry.input);
 }
 
 function explicitTurnOutputText(entry: FlowCallTurn): string | undefined {
@@ -542,7 +592,27 @@ function explicitTurnOutputText(entry: FlowCallTurn): string | undefined {
 }
 
 function hasExplicitTurnOutput(entry: FlowCallTurn): boolean {
-  return entry.output !== undefined || Boolean(explicitTurnOutputText(entry));
+  return hasExplicitPayload(entry.output) || Boolean(explicitTurnOutputText(entry));
+}
+
+function resolveTurnDisplayedOutput(
+  entry: FlowCallTurn,
+  lifecycle: TurnLifecycle,
+  outputLink: TurnRunLink,
+): { raw?: unknown; text?: string } {
+  const directOutputText = explicitTurnOutputText(entry);
+  const hasDirectOutputRaw = hasExplicitPayload(entry.output);
+  const hasDirectOutput = hasDirectOutputRaw || Boolean(directOutputText);
+  const matchedOutputText =
+    !hasDirectOutput &&
+    lifecycle === 'completed' &&
+    outputLink.kind === 'matched' &&
+    outputLink.run.finalAnswer.status === 'matched'
+      ? outputLink.run.finalAnswer.text
+      : undefined;
+  const text = hasDirectOutput ? directOutputText : matchedOutputText;
+  const raw = hasDirectOutputRaw ? entry.output : text;
+  return { raw, text };
 }
 
 function turnInputEmptyMessage(
@@ -697,6 +767,109 @@ function turnDurationMs(startedAt?: string, completedAt?: string): number | unde
   return end - start;
 }
 
+interface StepTurnRow {
+  entry: FlowCallTurn;
+  status: FlowState;
+  lifecycle: TurnLifecycle;
+  inputLink: TurnRunLink;
+  outputLink: TurnRunLink;
+  provenFirst?: { raw?: unknown; text?: string };
+  needsInput: boolean;
+  needsOutput: boolean;
+  resolvedOutput: { raw?: unknown; text?: string };
+}
+
+function buildStepTurnRows(
+  turns: readonly FlowCallTurn[],
+  transcriptEvidence: TranscriptRunEvidence,
+  fallbackFirstInput: { raw?: unknown; text?: string },
+): StepTurnRow[] {
+  const ordered = [...turns].sort((a, b) => a.turn - b.turn);
+  const turn1Count = ordered.filter((entry) => entry.turn === 1).length;
+  const hasProvenFirstInput =
+    turn1Count === 1 &&
+    (hasExplicitPayload(fallbackFirstInput.raw) || Boolean(fallbackFirstInput.text?.trim()));
+
+  const runIdCounts = new Map<string, number>();
+  for (const entry of ordered) {
+    const entryIds = new Set<string>();
+    const inputId = normalizeRunId(entry.run_id);
+    const outputId = normalizeRunId(entry.output_run_id);
+    if (inputId) entryIds.add(inputId);
+    if (outputId) entryIds.add(outputId);
+    for (const id of entryIds) {
+      runIdCounts.set(id, (runIdCounts.get(id) ?? 0) + 1);
+    }
+  }
+  const sharedRunIds = new Set<string>();
+  for (const [runId, count] of runIdCounts) {
+    if (count > 1) sharedRunIds.add(runId);
+  }
+
+  return ordered.map((entry) => {
+    const status = flowCallStatus(entry.status, entry.outcome);
+    const lifecycle = classifyTurnLifecycle(entry.status, entry.outcome);
+    const inputLink = resolveRunIdLink(entry.run_id, sharedRunIds, transcriptEvidence);
+    const outputLink = resolveRunIdLink(entry.output_run_id, sharedRunIds, transcriptEvidence);
+    const provenFirst =
+      entry.turn === 1 && hasProvenFirstInput ? fallbackFirstInput : undefined;
+    const needsInput = !hasExplicitTurnInput(entry) && provenFirst === undefined;
+    const needsOutput = lifecycle === 'completed' && !hasExplicitTurnOutput(entry);
+    const resolvedOutput = resolveTurnDisplayedOutput(entry, lifecycle, outputLink);
+    return {
+      entry,
+      status,
+      lifecycle,
+      inputLink,
+      outputLink,
+      provenFirst,
+      needsInput,
+      needsOutput,
+      resolvedOutput,
+    };
+  });
+}
+
+function latestTurnDisplaysOutput(
+  turnRows: readonly StepTurnRow[],
+  directOutputRaw: unknown,
+): boolean {
+  if (!hasExplicitPayload(directOutputRaw)) return false;
+  const latest = turnRows.at(-1);
+  if (!latest) return false;
+  const displayed = hasExplicitPayload(latest.resolvedOutput.raw)
+    ? latest.resolvedOutput.raw
+    : latest.resolvedOutput.text;
+  if (!hasExplicitPayload(displayed)) return false;
+  return payloadsEqual(directOutputRaw, displayed);
+}
+
+function turnRowsDisplayInput(
+  turnRows: readonly StepTurnRow[],
+  directInput: unknown,
+): boolean {
+  if (!hasExplicitPayload(directInput)) return false;
+  for (const row of turnRows) {
+    if (hasExplicitTurnInput(row.entry)) {
+      if (payloadsEqual(directInput, row.entry.input)) return true;
+      continue;
+    }
+    if (row.provenFirst !== undefined) {
+      const proven = hasExplicitPayload(row.provenFirst.raw)
+        ? row.provenFirst.raw
+        : row.provenFirst.text;
+      if (hasExplicitPayload(proven) && payloadsEqual(directInput, proven)) return true;
+      continue;
+    }
+    if (row.inputLink.kind === 'matched' && row.inputLink.run.prompt.status === 'matched') {
+      const parsed = parseDelegatedInput(row.inputLink.run.prompt.text);
+      const matched = hasExplicitPayload(parsed.raw) ? parsed.raw : parsed.text;
+      if (hasExplicitPayload(matched) && payloadsEqual(directInput, matched)) return true;
+    }
+  }
+  return false;
+}
+
 /** Lazily mounted body for a single expanded turn: only parses & renders while open. */
 function StepTurnBody({
   name,
@@ -705,6 +878,7 @@ function StepTurnBody({
   outputLink,
   lifecycle,
   provenFirstInput,
+  resolvedOutput,
   isFetchingInput,
 }: {
   name: string;
@@ -713,42 +887,26 @@ function StepTurnBody({
   outputLink: TurnRunLink;
   lifecycle: TurnLifecycle;
   provenFirstInput?: { raw?: unknown; text?: string };
+  resolvedOutput: { raw?: unknown; text?: string };
   isFetchingInput: boolean;
 }) {
-  const { inputParsed, outputText, outputRaw } = useMemo(() => {
+  const inputParsed = useMemo(() => {
     const hasDirectInput = hasExplicitTurnInput(entry);
     const hasProvenFirst =
       provenFirstInput !== undefined &&
-      (provenFirstInput.raw !== undefined || Boolean(provenFirstInput.text?.trim()));
+      (hasExplicitPayload(provenFirstInput.raw) || Boolean(provenFirstInput.text?.trim()));
     const matchedPrompt =
       inputLink.kind === 'matched' && inputLink.run.prompt.status === 'matched'
         ? inputLink.run.prompt.text
         : undefined;
-    const resolvedInput = hasDirectInput
+    return hasDirectInput
       ? { raw: entry.input, text: undefined }
       : hasProvenFirst
         ? provenFirstInput
         : matchedPrompt
           ? parseDelegatedInput(matchedPrompt)
           : { raw: undefined, text: undefined };
-
-    const directOutputText = explicitTurnOutputText(entry);
-    const matchedOutputText =
-      lifecycle === 'completed' &&
-      outputLink.kind === 'matched' &&
-      outputLink.run.finalAnswer.status === 'matched'
-        ? outputLink.run.finalAnswer.text
-        : undefined;
-    const resolvedOutputText = directOutputText || matchedOutputText;
-    const resolvedOutputRaw =
-      entry.output !== undefined ? entry.output : resolvedOutputText;
-
-    return {
-      inputParsed: resolvedInput,
-      outputText: resolvedOutputText,
-      outputRaw: resolvedOutputRaw,
-    };
-  }, [entry, inputLink, lifecycle, outputLink, provenFirstInput]);
+  }, [entry, inputLink, provenFirstInput]);
 
   const turnNumber = entry.turn;
 
@@ -774,8 +932,8 @@ function StepTurnBody({
         )}
         label={t`Output`}
         previewLines={4}
-        raw={outputRaw}
-        text={outputText}
+        raw={resolvedOutput.raw}
+        text={resolvedOutput.text}
       />
     </div>
   );
@@ -786,28 +944,25 @@ const SCROLLABLE_TURNS_THRESHOLD = 8;
 function StepTurnsSection({
   stepKey,
   name,
-  turns,
+  turnRows,
   transcriptEvidence,
   earlier,
   onReloadTranscript,
   isReloadingTranscript,
-  fallbackFirstInput,
   isFetchingInput,
   onOpenTranscript,
 }: {
   stepKey: string;
   name: string;
-  turns: readonly FlowCallTurn[];
+  turnRows: readonly StepTurnRow[];
   transcriptEvidence: TranscriptRunEvidence;
   earlier?: EarlierMessages;
   onReloadTranscript?: () => void;
   isReloadingTranscript?: boolean;
-  fallbackFirstInput: { raw?: unknown; text?: string };
   isFetchingInput: boolean;
   onOpenTranscript?: () => void;
 }) {
-  const ordered = useMemo(() => [...turns].sort((a, b) => a.turn - b.turn), [turns]);
-  const latestTurn = ordered.at(-1)?.turn;
+  const latestTurn = turnRows.at(-1)?.entry.turn;
   const [openState, setOpenState] = useState<{ stepKey: string; turns: Set<number> }>(() => ({
     stepKey,
     turns: latestTurn !== undefined ? new Set([latestTurn]) : new Set(),
@@ -820,61 +975,9 @@ function StepTurnsSection({
   }, [latestTurn, openState, stepKey]);
 
   const listRef = useRef<HTMLDivElement>(null);
-  const scrollable = ordered.length > SCROLLABLE_TURNS_THRESHOLD;
+  const scrollable = turnRows.length > SCROLLABLE_TURNS_THRESHOLD;
   const userInteractedRef = useRef(false);
   const hasTranscript = transcriptEvidence.kind === 'ready' && transcriptEvidence.byRunId.size > 0;
-
-  const turn1Count = useMemo(
-    () => ordered.filter((entry) => entry.turn === 1).length,
-    [ordered],
-  );
-  const hasProvenFirstInput =
-    turn1Count === 1 &&
-    (fallbackFirstInput.raw !== undefined || Boolean(fallbackFirstInput.text?.trim()));
-
-  const sharedRunIds = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const entry of ordered) {
-      const entryIds = new Set<string>();
-      const inputId = normalizeRunId(entry.run_id);
-      const outputId = normalizeRunId(entry.output_run_id);
-      if (inputId) entryIds.add(inputId);
-      if (outputId) entryIds.add(outputId);
-      for (const id of entryIds) {
-        counts.set(id, (counts.get(id) ?? 0) + 1);
-      }
-    }
-    const duplicates = new Set<string>();
-    for (const [runId, count] of counts) {
-      if (count > 1) duplicates.add(runId);
-    }
-    return duplicates;
-  }, [ordered]);
-
-  const turnRows = useMemo(
-    () =>
-      ordered.map((entry) => {
-        const status = flowCallStatus(entry.status, entry.outcome);
-        const lifecycle = classifyTurnLifecycle(entry.status, entry.outcome);
-        const inputLink = resolveRunIdLink(entry.run_id, sharedRunIds, transcriptEvidence);
-        const outputLink = resolveRunIdLink(entry.output_run_id, sharedRunIds, transcriptEvidence);
-        const provenFirst =
-          entry.turn === 1 && hasProvenFirstInput ? fallbackFirstInput : undefined;
-        const needsInput = !hasExplicitTurnInput(entry) && provenFirst === undefined;
-        const needsOutput = lifecycle === 'completed' && !hasExplicitTurnOutput(entry);
-        return {
-          entry,
-          status,
-          lifecycle,
-          inputLink,
-          outputLink,
-          provenFirst,
-          needsInput,
-          needsOutput,
-        };
-      }),
-    [fallbackFirstInput, hasProvenFirstInput, ordered, sharedRunIds, transcriptEvidence],
-  );
 
   const recovery = useMemo(() => {
     let needsEarlierTail = false;
@@ -980,7 +1083,7 @@ function StepTurnsSection({
     <div className="grid min-w-0 gap-1.5" data-slot="flow-step-turns">
       <div className="flex min-w-0 items-center justify-between gap-2">
         <span className="text-xs font-medium text-muted-foreground">
-          {plural(ordered.length, { one: '# turn', other: '# turns' })}
+          {plural(turnRows.length, { one: '# turn', other: '# turns' })}
         </span>
         <div className="flex shrink-0 items-center gap-2">
           {recovery.canLoadEarlier && earlier ? (
@@ -1049,7 +1152,10 @@ function StepTurnsSection({
         ref={listRef}
       >
         {turnRows.map(
-          ({ entry, status, lifecycle, inputLink, outputLink, provenFirst }, index) => {
+          (
+            { entry, status, lifecycle, inputLink, outputLink, provenFirst, resolvedOutput },
+            index,
+          ) => {
             const turnNumber = entry.turn;
             const isOpen = openTurns.has(turnNumber);
             const duration = rowDuration(turnDurationMs(entry.started_at, entry.completed_at));
@@ -1106,6 +1212,7 @@ function StepTurnsSection({
                     name={name}
                     outputLink={outputLink}
                     provenFirstInput={provenFirst}
+                    resolvedOutput={resolvedOutput}
                   />
                 ) : null}
               </div>
@@ -1474,7 +1581,7 @@ function WorkflowStepBand({
   );
   const childSessionId = step.childSessionId || discoveredChild || undefined;
 
-  const hasWrittenInput = step.input !== undefined && step.input !== null && step.input !== '';
+  const hasWrittenInput = hasExplicitPayload(step.input);
   const fetchedInput = useFlowTaskInput(
     sessionId,
     firstTurnInputHandle,
@@ -1500,12 +1607,7 @@ function WorkflowStepBand({
 
   const directOutputText =
     typeof step.output === 'string' ? step.output.trim() || undefined : undefined;
-  const directOutputRaw =
-    step.output !== undefined &&
-    step.output !== null &&
-    (typeof step.output !== 'string' || Boolean(directOutputText))
-      ? step.output
-      : undefined;
+  const directOutputRaw = hasExplicitPayload(step.output) ? step.output : undefined;
   const hasDirectOutput = directOutputRaw !== undefined;
   const isChildStep =
     Boolean(childSessionId) ||
@@ -1516,6 +1618,23 @@ function WorkflowStepBand({
     if (fetchedInput.data) return parseDelegatedInput(fetchedInput.data);
     return { raw: undefined, text: undefined };
   }, [hasWrittenInput, step.input, fetchedInput.data]);
+
+  const turnRows = useMemo(
+    () =>
+      showTurnHistory ? buildStepTurnRows(step.turns!, transcriptEvidence, parsedInput) : [],
+    [parsedInput, showTurnHistory, step.turns, transcriptEvidence],
+  );
+  const showStepInputWithTurns = useMemo(
+    () => showTurnHistory && hasWrittenInput && !turnRowsDisplayInput(turnRows, step.input),
+    [hasWrittenInput, showTurnHistory, step.input, turnRows],
+  );
+  const showStepOutputWithTurns = useMemo(
+    () =>
+      showTurnHistory &&
+      hasDirectOutput &&
+      !latestTurnDisplaysOutput(turnRows, directOutputRaw),
+    [directOutputRaw, hasDirectOutput, showTurnHistory, turnRows],
+  );
 
   const badge = step.forkOf
     ? t`Fork`
@@ -1530,7 +1649,7 @@ function WorkflowStepBand({
           : undefined;
 
   const subtext = flowStepSubtext(step);
-  const showInput = step.kind !== 'action';
+  const showInput = step.kind !== 'action' || hasWrittenInput;
   const showOutput = Boolean(
     step.handle || childSessionId || hasDirectOutput || (isWorking && step.kind !== 'tool'),
   );
@@ -1594,10 +1713,18 @@ function WorkflowStepBand({
         </div>
       ) : null}
 
+      {showStepInputWithTurns ? (
+        <FlowPayloadSection
+          dialogTitle={t`${ph({ name })}: Step input`}
+          label={t`Step input`}
+          previewLines={3}
+          raw={step.input}
+        />
+      ) : null}
+
       {showTurnHistory ? (
         <StepTurnsSection
           earlier={liveTranscript.earlier}
-          fallbackFirstInput={parsedInput}
           isFetchingInput={needsFirstTurnInput && fetchedInput.isFetching}
           isReloadingTranscript={liveTranscript.transcript.isFetching}
           name={name}
@@ -1607,7 +1734,17 @@ function WorkflowStepBand({
           onReloadTranscript={liveTranscript.reload}
           stepKey={step.handle || turnHandle || step.id}
           transcriptEvidence={transcriptEvidence}
-          turns={step.turns!}
+          turnRows={turnRows}
+        />
+      ) : null}
+
+      {showStepOutputWithTurns ? (
+        <FlowPayloadSection
+          dialogTitle={t`${ph({ name })}: Step output`}
+          label={t`Step output`}
+          previewLines={4}
+          raw={directOutputRaw}
+          text={directOutputText}
         />
       ) : null}
 
@@ -1745,7 +1882,7 @@ function MemberStepBand({
   );
   const childSessionId = member.childSessionId || discoveredChild || undefined;
 
-  const hasWrittenInput = member.input !== undefined && member.input !== null && member.input !== '';
+  const hasWrittenInput = hasExplicitPayload(member.input);
   const fetchedInput = useFlowTaskInput(
     sessionId,
     firstTurnInputHandle,
@@ -1768,12 +1905,8 @@ function MemberStepBand({
 
   const directOutputText =
     typeof member.output === 'string' ? member.output.trim() || undefined : undefined;
-  const directOutputRaw =
-    member.output !== undefined &&
-    member.output !== null &&
-    (typeof member.output !== 'string' || Boolean(directOutputText))
-      ? member.output
-      : undefined;
+  const directOutputRaw = hasExplicitPayload(member.output) ? member.output : undefined;
+  const hasDirectOutput = directOutputRaw !== undefined;
   const isChildMember = Boolean(childSessionId || member.handle);
 
   const parsedInput = useMemo(() => {
@@ -1781,6 +1914,23 @@ function MemberStepBand({
     if (fetchedInput.data) return parseDelegatedInput(fetchedInput.data);
     return { raw: undefined, text: undefined };
   }, [hasWrittenInput, member.input, fetchedInput.data]);
+
+  const turnRows = useMemo(
+    () =>
+      showTurnHistory ? buildStepTurnRows(member.turns!, transcriptEvidence, parsedInput) : [],
+    [member.turns, parsedInput, showTurnHistory, transcriptEvidence],
+  );
+  const showMemberInputWithTurns = useMemo(
+    () => showTurnHistory && hasWrittenInput && !turnRowsDisplayInput(turnRows, member.input),
+    [hasWrittenInput, member.input, showTurnHistory, turnRows],
+  );
+  const showMemberOutputWithTurns = useMemo(
+    () =>
+      showTurnHistory &&
+      hasDirectOutput &&
+      !latestTurnDisplaysOutput(turnRows, directOutputRaw),
+    [directOutputRaw, hasDirectOutput, showTurnHistory, turnRows],
+  );
 
   return (
     <StepBandFrame
@@ -1792,10 +1942,18 @@ function MemberStepBand({
       status={member.status}
       time={rowDuration(elapsed)}
     >
+      {showMemberInputWithTurns ? (
+        <FlowPayloadSection
+          dialogTitle={t`${ph({ name })}: Recorded input`}
+          label={t`Recorded input`}
+          previewLines={3}
+          raw={member.input}
+        />
+      ) : null}
+
       {showTurnHistory ? (
         <StepTurnsSection
           earlier={liveTranscript.earlier}
-          fallbackFirstInput={parsedInput}
           isFetchingInput={needsFirstTurnInput && fetchedInput.isFetching}
           isReloadingTranscript={liveTranscript.transcript.isFetching}
           name={name}
@@ -1805,7 +1963,17 @@ function MemberStepBand({
           onReloadTranscript={liveTranscript.reload}
           stepKey={member.handle || turnHandle || member.key}
           transcriptEvidence={transcriptEvidence}
-          turns={member.turns!}
+          turnRows={turnRows}
+        />
+      ) : null}
+
+      {showMemberOutputWithTurns ? (
+        <FlowPayloadSection
+          dialogTitle={t`${ph({ name })}: Recorded output`}
+          label={t`Recorded output`}
+          previewLines={4}
+          raw={directOutputRaw}
+          text={directOutputText}
         />
       ) : null}
 

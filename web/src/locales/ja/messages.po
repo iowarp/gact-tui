@@ -929,9 +929,9 @@ msgstr "{0, plural, other {# 個の三角形}}"
 msgid "{0, plural, one {# turn, no cost recorded} other {# turns, no cost recorded}}"
 msgstr "{0, plural, one {#ターン、コストの記録なし} other {#ターン、コストの記録なし}}"
 
-#. placeholder {0}: ordered.length
 #. placeholder {0}: spend.turns
 #. placeholder {0}: total.turns
+#. placeholder {0}: turnRows.length
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/settings-usage.tsx
 msgid "{0, plural, one {# turn} other {# turns}}"
@@ -4321,6 +4321,14 @@ msgstr "{name}: 入力"
 msgid "{name}: Output"
 msgstr "{name}: 出力"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "{name}: Recorded input"
+msgstr "{name}: 記録された入力"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "{name}: Recorded output"
+msgstr "{name}: 記録された出力"
+
 #: src/tauri/native-copy.ts
 msgid "{name}: running"
 msgstr "{name}：実行中"
@@ -4328,6 +4336,14 @@ msgstr "{name}：実行中"
 #: src/components/clio/flow-detail-band.tsx
 msgid "{name}: State values replaced"
 msgstr "{name}: 置き換えられた状態の値"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "{name}: Step input"
+msgstr "{name}: ステップ入力"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "{name}: Step output"
+msgstr "{name}: ステップ出力"
 
 #: src/components/clio/machines/machine-compute.tsx
 msgid "{name}. Check again"
@@ -37674,6 +37690,14 @@ msgstr "記録された内容の参照"
 msgid "Recorded details for this result."
 msgstr "この結果について記録された詳細。"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Recorded input"
+msgstr "記録された入力"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Recorded output"
+msgstr "記録された出力"
+
 #: src/components/clio/tool-operation-result.tsx
 msgid "Recorded result is incomplete."
 msgstr "記録された結果が不完全です。"
@@ -46185,9 +46209,17 @@ msgstr "ステップ {stepNumber} / {totalSteps}"
 msgid "Step ID"
 msgstr "ステップID"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Step input"
+msgstr "ステップ入力"
+
 #: src/components/clio/agent-subagent-facts.tsx
 msgid "Step limit"
 msgstr "ステップ上限"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Step output"
+msgstr "ステップ出力"
 
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Step weights"

@@ -929,9 +929,9 @@ msgstr "{0, plural, one {# τρίγωνο} other {# τρίγωνα}}"
 msgid "{0, plural, one {# turn, no cost recorded} other {# turns, no cost recorded}}"
 msgstr "{0, plural, one {# γύρος, δεν καταγράφηκε κόστος} other {# γύροι, δεν καταγράφηκε κόστος}}"
 
-#. placeholder {0}: ordered.length
 #. placeholder {0}: spend.turns
 #. placeholder {0}: total.turns
+#. placeholder {0}: turnRows.length
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/settings-usage.tsx
 msgid "{0, plural, one {# turn} other {# turns}}"
@@ -4321,6 +4321,14 @@ msgstr "{name}: Είσοδος"
 msgid "{name}: Output"
 msgstr "{name}: Έξοδος"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "{name}: Recorded input"
+msgstr "{name}: Καταγεγραμμένη είσοδος"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "{name}: Recorded output"
+msgstr "{name}: Καταγεγραμμένη έξοδος"
+
 #: src/tauri/native-copy.ts
 msgid "{name}: running"
 msgstr "{name}: σε εκτέλεση"
@@ -4328,6 +4336,14 @@ msgstr "{name}: σε εκτέλεση"
 #: src/components/clio/flow-detail-band.tsx
 msgid "{name}: State values replaced"
 msgstr "{name}: Τιμές κατάστασης που αντικαταστάθηκαν"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "{name}: Step input"
+msgstr "{name}: Είσοδος βήματος"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "{name}: Step output"
+msgstr "{name}: Έξοδος βήματος"
 
 #: src/components/clio/machines/machine-compute.tsx
 msgid "{name}. Check again"
@@ -37674,6 +37690,14 @@ msgstr "Αναφορά καταγεγραμμένου περιεχομένου"
 msgid "Recorded details for this result."
 msgstr "Καταγεγραμμένες λεπτομέρειες για αυτό το αποτέλεσμα."
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Recorded input"
+msgstr "Καταγεγραμμένη είσοδος"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Recorded output"
+msgstr "Καταγεγραμμένη έξοδος"
+
 #: src/components/clio/tool-operation-result.tsx
 msgid "Recorded result is incomplete."
 msgstr "Το καταγεγραμμένο αποτέλεσμα είναι ελλιπές."
@@ -46185,9 +46209,17 @@ msgstr "Βήμα {stepNumber} από {totalSteps}"
 msgid "Step ID"
 msgstr "Αναγνωριστικό βήματος"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Step input"
+msgstr "Είσοδος βήματος"
+
 #: src/components/clio/agent-subagent-facts.tsx
 msgid "Step limit"
 msgstr "Όριο βημάτων"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Step output"
+msgstr "Έξοδος βήματος"
 
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Step weights"

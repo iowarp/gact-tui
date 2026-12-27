@@ -929,9 +929,9 @@ msgstr "{0, plural, one {# triángulo} other {# triángulos}}"
 msgid "{0, plural, one {# turn, no cost recorded} other {# turns, no cost recorded}}"
 msgstr "{0, plural, one {# turno, sin coste registrado} other {# turnos, sin coste registrado}}"
 
-#. placeholder {0}: ordered.length
 #. placeholder {0}: spend.turns
 #. placeholder {0}: total.turns
+#. placeholder {0}: turnRows.length
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/settings-usage.tsx
 msgid "{0, plural, one {# turn} other {# turns}}"
@@ -4321,6 +4321,14 @@ msgstr "{name}: Entrada"
 msgid "{name}: Output"
 msgstr "{name}: Salida"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "{name}: Recorded input"
+msgstr "{name}: Entrada registrada"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "{name}: Recorded output"
+msgstr "{name}: Salida registrada"
+
 #: src/tauri/native-copy.ts
 msgid "{name}: running"
 msgstr "{name}: en ejecución"
@@ -4328,6 +4336,14 @@ msgstr "{name}: en ejecución"
 #: src/components/clio/flow-detail-band.tsx
 msgid "{name}: State values replaced"
 msgstr "{name}: Valores de estado reemplazados"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "{name}: Step input"
+msgstr "{name}: Entrada del paso"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "{name}: Step output"
+msgstr "{name}: Salida del paso"
 
 #: src/components/clio/machines/machine-compute.tsx
 msgid "{name}. Check again"
@@ -37674,6 +37690,14 @@ msgstr "Referencia de contenido registrado"
 msgid "Recorded details for this result."
 msgstr "Detalles registrados de este resultado."
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Recorded input"
+msgstr "Entrada registrada"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Recorded output"
+msgstr "Salida registrada"
+
 #: src/components/clio/tool-operation-result.tsx
 msgid "Recorded result is incomplete."
 msgstr "El resultado registrado está incompleto."
@@ -46185,9 +46209,17 @@ msgstr "Paso {stepNumber} de {totalSteps}"
 msgid "Step ID"
 msgstr "ID de paso"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Step input"
+msgstr "Entrada del paso"
+
 #: src/components/clio/agent-subagent-facts.tsx
 msgid "Step limit"
 msgstr "Límite de pasos"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Step output"
+msgstr "Salida del paso"
 
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Step weights"

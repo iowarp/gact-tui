@@ -574,6 +574,19 @@ function normalizeOptionalId(value: string | null | undefined): string | undefin
   return trimmed || undefined;
 }
 
+function hasExplicitPayload(value: unknown): boolean {
+  if (value === undefined || value === null) return false;
+  if (typeof value === 'string') return value.trim().length > 0;
+  return true;
+}
+
+function firstExplicitPayload(...values: unknown[]): unknown {
+  for (const value of values) {
+    if (hasExplicitPayload(value)) return value;
+  }
+  return undefined;
+}
+
 function groupCallsByInvocation(
   calls: readonly FlowCall[],
 ): ReadonlyMap<string, readonly FlowCall[]> {
@@ -674,9 +687,15 @@ function mergeFlowCallTurns(
       ...entry,
       ...(mergedRunId ? { run_id: mergedRunId } : {}),
       ...(mergedOutputRunId ? { output_run_id: mergedOutputRunId } : {}),
-      ...(entry.input === undefined && match.input !== undefined ? { input: match.input } : {}),
-      ...(entry.output === undefined && match.output !== undefined ? { output: match.output } : {}),
-      ...(entry.answer === undefined && match.answer !== undefined ? { answer: match.answer } : {}),
+      ...(!hasExplicitPayload(entry.input) && hasExplicitPayload(match.input)
+        ? { input: match.input }
+        : {}),
+      ...(!hasExplicitPayload(entry.output) && hasExplicitPayload(match.output)
+        ? { output: match.output }
+        : {}),
+      ...(!hasExplicitPayload(entry.answer) && hasExplicitPayload(match.answer)
+        ? { answer: match.answer }
+        : {}),
     };
   });
 }
@@ -717,8 +736,8 @@ export function workflowSteps(run: FlowRun, agentRef: string): FlowStep[] {
           : undefined);
       const baseStatus = flowCallStatus(row.status, row.outcome ?? call?.outcome, stall);
       const attempts = row.status === 'not_run' ? 0 : 1;
-      const stepInput = row.input ?? call?.input;
-      const stepOutput = row.output ?? row.answer ?? call?.output ?? call?.answer;
+      const stepInput = firstExplicitPayload(row.input, call?.input);
+      const stepOutput = firstExplicitPayload(row.output, row.answer, call?.output, call?.answer);
       const childSessionId = row.child_session_id ?? call?.child_session_id ?? undefined;
       const stepTurns = mergeFlowCallTurns(row.turns, call?.turns);
       const editorName =
@@ -793,7 +812,8 @@ export function workflowSteps(run: FlowRun, agentRef: string): FlowStep[] {
       (step.replaces
         ? { original: step.replaces, editor: step.added_by ?? '' }
         : undefined);
-    const stepOutput = step.output ?? step.answer ?? call?.output ?? call?.answer;
+    const stepInput = firstExplicitPayload(step.input, call?.input);
+    const stepOutput = firstExplicitPayload(step.output, step.answer, call?.output, call?.answer);
     const childSessionId = step.child_session_id ?? call?.child_session_id ?? undefined;
     const stepTurns = mergeFlowCallTurns(step.turns, call?.turns);
     const attempts = stepTurns && stepTurns.length > 1 ? 1 : stepAttempts(run, step);
@@ -809,7 +829,7 @@ export function workflowSteps(run: FlowRun, agentRef: string): FlowStep[] {
       id: step.id,
       target: step.target,
       targetLabel: flowTargetLabel(step.target, agentRef),
-      input: step.input ?? call?.input,
+      input: stepInput,
       ...(stepOutput !== undefined ? { output: stepOutput } : {}),
       after: step.after,
       status:
@@ -1108,7 +1128,8 @@ export function flowMembers(
       undefined;
     const explicitOutcome = call.outcome?.trim() || undefined;
     const drawnLabel = explicitTitle || label;
-    const memberOutput = call.output ?? call.answer;
+    const memberInput = firstExplicitPayload(call.input);
+    const memberOutput = firstExplicitPayload(call.output, call.answer);
     return {
       key: call.invocation || `${index}`,
       label,
@@ -1120,7 +1141,7 @@ export function flowMembers(
       status: flowCallStatus(call.status, explicitOutcome),
       ...(call.handle ? { handle: call.handle } : {}),
       ...(call.child_session_id ? { childSessionId: call.child_session_id } : {}),
-      ...(call.input !== undefined ? { input: call.input } : {}),
+      ...(memberInput !== undefined ? { input: memberInput } : {}),
       ...(memberOutput !== undefined ? { output: memberOutput } : {}),
       ...(call.turns?.length ? { turns: call.turns } : {}),
       ...(call.together ? { together: call.together } : {}),
