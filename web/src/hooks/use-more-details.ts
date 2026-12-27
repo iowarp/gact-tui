@@ -1,9 +1,12 @@
 import { TransportError, type ClioRepository, type Session } from '@clio/core/v3';
 import { SearchIcon } from 'lucide-react';
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { connectionIdentityKey } from '@/lib/connection-scope';
 import { deleteFailure } from '@/lib/resource-delete';
 import type { AgentAnswerTextSelection, SelectionAction } from '@/lib/selection-actions';
+import { useConnectionSettings } from '@/providers/connection-provider';
+import { RepositoryOverride } from '@/providers/repository-override-context';
 import { useRepository } from './use-repository';
 import { useSelectionAction } from './use-selection-action';
 import { t } from '@lingui/core/macro';
@@ -66,34 +69,33 @@ interface ActiveScope {
   repository: ClioRepository;
 }
 
-// Serialize side-session create POSTs per (repository, parentSessionId) so an
-// earlier in-flight create cannot arrive after a newer selection and retire it.
-const createQueuesByRepository = new WeakMap<ClioRepository, Map<string, Promise<void>>>();
+// Serialize side-session create POSTs per stable (connection identity, parentSessionId)
+// so an earlier in-flight create — including across remounts that allocate a fresh
+// ClioRepository instance — cannot arrive after a newer selection and retire it.
+const parentCreateQueues = new Map<string, Promise<void>>();
+const overrideQueueIds = new WeakMap<ClioRepository, number>();
+let nextOverrideQueueId = 0;
 
-function enqueueParentCreate(
-  repository: ClioRepository,
-  parentSessionId: string,
-  run: () => Promise<void>,
-): Promise<void> {
-  let queues = createQueuesByRepository.get(repository);
-  if (!queues) {
-    queues = new Map();
-    createQueuesByRepository.set(repository, queues);
+function overrideQueueId(repository: ClioRepository): number {
+  let id = overrideQueueIds.get(repository);
+  if (id === undefined) {
+    id = ++nextOverrideQueueId;
+    overrideQueueIds.set(repository, id);
   }
-  const previous = queues.get(parentSessionId) ?? Promise.resolve();
+  return id;
+}
+
+function enqueueParentCreate(queueKey: string, run: () => Promise<void>): Promise<void> {
+  const previous = parentCreateQueues.get(queueKey) ?? Promise.resolve();
   const next = previous.then(run, run);
   const tail = next.then(
     () => undefined,
     () => undefined,
   );
-  queues.set(parentSessionId, tail);
+  parentCreateQueues.set(queueKey, tail);
   void tail.finally(() => {
-    const currentQueues = createQueuesByRepository.get(repository);
-    if (currentQueues?.get(parentSessionId) === tail) {
-      currentQueues.delete(parentSessionId);
-      if (currentQueues.size === 0) {
-        createQueuesByRepository.delete(repository);
-      }
+    if (parentCreateQueues.get(queueKey) === tail) {
+      parentCreateQueues.delete(queueKey);
     }
   });
   return next;
@@ -138,7 +140,12 @@ export function useMoreDetails(
   sessionId: string,
   route: AsideModelRoute | undefined,
 ): MoreDetailsState {
+  const override = useContext(RepositoryOverride);
+  const { settings } = useConnectionSettings();
   const repository = useRepository();
+  const createQueueKey = override
+    ? JSON.stringify(['override', overrideQueueId(override), sessionId])
+    : JSON.stringify(['connection', connectionIdentityKey(settings), sessionId]);
   // Keyed by session and connection: switching either reads as "no aside" without an effect.
   const [held, setHeld] = useState<HeldAside>({
     sessionId,
@@ -260,7 +267,7 @@ export function useMoreDetails(
 
       let created: Session | undefined;
       try {
-        await enqueueParentCreate(originatingRepository, originatingSessionId, async () => {
+        await enqueueParentCreate(createQueueKey, async () => {
           if (operationIdRef.current !== token) return;
           // Do not abort a dispatched create POST: the service does not roll back on
           // HTTP loss, so we must observe the returned ID to dispose obsolete creates.
@@ -343,7 +350,7 @@ export function useMoreDetails(
         });
       }
     },
-    [deleteSideSession, repository, sessionId, submit],
+    [createQueueKey, deleteSideSession, repository, sessionId, submit],
   );
 
   const close = useCallback(() => {
