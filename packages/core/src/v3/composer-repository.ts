@@ -81,6 +81,7 @@ export class ComposerRepository extends ArtifactPreviewRepository {
   ): Promise<MessageAcceptance> {
     const metadata = await resolveA2uiClientMetadata(sessionId, input.metadata, {
       includeDataModel: true,
+      scope: this.clientMetadataScope,
     });
     return this.transport.request({
       method: 'POST',

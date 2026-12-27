@@ -34,6 +34,7 @@ import {
   type ComputeOperationGroup,
 } from '@/lib/compute-job-helpers';
 import { PluginPageView } from '@/components/clio/plugin-page-view';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { invalidatePluginPages } from '@/lib/a2ui/plugin-pages';
 import { openPluginPage, usePluginPageState } from '@/lib/a2ui/plugin-tab-store';
@@ -211,6 +212,7 @@ export function ComputePageView({
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);
+  const { captureOrigin, canApplyLiveUi } = useConnectionActionOrigin();
 
   // The Overview, Runs, Bell and Machines menu open Sites or sign-in directly: /compute?tab=sites&connect=<id>.
   const [params, setParams] = useSearchParams();
@@ -256,46 +258,65 @@ export function ComputePageView({
       )
       .join('\u0001');
   }, [computeSurface, pageState?.status, pageState?.stored]);
-  const previousEndpointsSignatureRef = useRef<string | null>(null);
+  const previousEndpointsSignatureRef = useRef<{ scope: string; signature: string } | null>(null);
   useEffect(() => {
     if (liveEndpointsSignature === null) return;
     const previous = previousEndpointsSignatureRef.current;
-    previousEndpointsSignatureRef.current = liveEndpointsSignature;
-    if (previous !== null && previous !== liveEndpointsSignature) {
-      void queryClient.invalidateQueries({ queryKey: ['compute-sites'] });
+    previousEndpointsSignatureRef.current = { scope, signature: liveEndpointsSignature };
+    if (
+      previous !== null &&
+      previous.scope === scope &&
+      previous.signature !== liveEndpointsSignature
+    ) {
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.key('compute-sites', settings.endpoint, scope),
+      });
     }
-  }, [liveEndpointsSignature, queryClient]);
+  }, [liveEndpointsSignature, queryClient, scope, settings.endpoint]);
 
   const handleSitePageAction = useCallback(
     (action: { name: string }) => {
       if (SITE_MUTATION_ACTIONS.has(action.name)) {
-        setExplicitTab('sites');
-        void queryClient.invalidateQueries({ queryKey: ['compute-sites'] });
+        const origin = captureOrigin();
+        if (canApplyLiveUi(origin)) setExplicitTab('sites');
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.key('compute-sites', origin.endpoint, origin.scope),
+        });
       }
     },
-    [queryClient, setExplicitTab],
+    [canApplyLiveUi, captureOrigin, queryClient, setExplicitTab],
   );
   const connectSite = useCallback(
     async (site: Pick<ComputeSiteSummary, 'id' | 'name'>, endpoint: ComputeEndpoint) => {
       if (!page || !computeSurface || !endpoint.connect) return;
+      const origin = captureOrigin();
+      if (!canApplyLiveUi(origin)) return;
       setConnectingSites((current) => new Set(current).add(site.id));
       try {
         await sendComputeAction(repository, computeSurface, endpoint.connect, { row: endpoint.id });
-        await openPluginPage(repository, page.id, { scope });
-        void queryClient.invalidateQueries({ queryKey: ['compute-sites'] });
+        if (canApplyLiveUi(origin)) {
+          await openPluginPage(repository, page.id, { scope: origin.scope });
+        }
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.key('compute-sites', origin.endpoint, origin.scope),
+        });
       } catch (error) {
-        toast.error(t`Couldn't connect ${ph({ site: site.name })}`, {
-          description: error instanceof Error ? error.message : String(error),
-        });
+        if (canApplyLiveUi(origin)) {
+          toast.error(t`Couldn't connect ${ph({ site: site.name })}`, {
+            description: error instanceof Error ? error.message : String(error),
+          });
+        }
       } finally {
-        setConnectingSites((current) => {
-          const next = new Set(current);
-          next.delete(site.id);
-          return next;
-        });
+        if (canApplyLiveUi(origin)) {
+          setConnectingSites((current) => {
+            const next = new Set(current);
+            next.delete(site.id);
+            return next;
+          });
+        }
       }
     },
-    [computeSurface, page, queryClient, repository, scope],
+    [canApplyLiveUi, captureOrigin, computeSurface, page, queryClient, repository],
   );
 
   const [appliedParams, setAppliedParams] = useState(params);
@@ -413,9 +434,13 @@ export function ComputePageView({
   }, [jobs]);
 
   const refresh = () => {
-    invalidatePluginPages(queryClient);
-    void queryClient.invalidateQueries({ queryKey: ['compute-sites'] });
-    void queryClient.invalidateQueries({ queryKey: ['compute-jobs'] });
+    invalidatePluginPages(queryClient, scope);
+    void queryClient.invalidateQueries({
+      queryKey: queryKeys.key('compute-sites', settings.endpoint, scope),
+    });
+    void queryClient.invalidateQueries({
+      queryKey: queryKeys.key('compute-jobs', settings.endpoint, scope),
+    });
     if (page?.available && tab === 'sites') void openPluginPage(repository, page.id, { scope });
   };
 

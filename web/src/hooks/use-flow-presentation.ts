@@ -5,6 +5,7 @@ import { FLOW_RUN_POLL_MS, useFlowTaskTimes } from '@/hooks/use-flow-run';
 import { useNow } from '@/hooks/use-now';
 import { useRepository } from '@/hooks/use-repository';
 import { useSessionAgent } from '@/hooks/use-session-agent';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
@@ -96,13 +97,14 @@ export function useFlowToolArgs(handle: string): Record<string, unknown> | undef
 function useNestedFlowRuns(sessionId: string, steps: readonly FlowStep[], enabled = true) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const queryClient = useQueryClient();
   const nested = steps.filter(
     (step): step is FlowStep & { handle: string } => step.kind === 'flow' && Boolean(step.handle),
   );
   const results = useQueries({
     queries: nested.map((step) => {
-      const queryKey = queryKeys.key('task-flow', settings.endpoint, sessionId, step.handle);
+      const queryKey = queryKeys.key('task-flow', scope, sessionId, step.handle);
       const cached = queryClient.getQueryData<FlowRun | null>(queryKey);
       const keepAlive = Boolean(cached && flowRunActive(cached));
       return {

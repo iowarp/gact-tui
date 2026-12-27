@@ -10,6 +10,7 @@ import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-quer
 import { AlertTriangleIcon } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { localizedPluginPageTitle } from '@/lib/a2ui/plugin-pages';
 import { isPendingInteractionEvent } from '@/hooks/use-session-live-stream';
@@ -36,6 +37,8 @@ import {
   type StoredPluginPage,
 } from '@/lib/a2ui/plugin-page-snapshot';
 import {
+  a2uiCapabilitiesQueryKey,
+  a2uiCatalogsQueryKey,
   invalidateA2uiSessionCatalogs,
   useA2uiCatalogRegistry,
   useA2uiSessionRegistry,
@@ -113,8 +116,8 @@ function usePluginPageStream(contextSessionId: string | undefined) {
               notifyA2uiViewersReconnected();
             }
             if (pluginsUpdatedByFrame(frame)) {
-              invalidatePluginPages(queryClient);
-              invalidateA2uiSessionCatalogs(queryClient, contextSessionId);
+              invalidatePluginPages(queryClient, scope);
+              invalidateA2uiSessionCatalogs(queryClient, scope, contextSessionId);
             }
             if (frame.eventName && isPendingInteractionEvent(frame.eventName))
               void queryClient.invalidateQueries({ queryKey: interactionsKey });
@@ -141,16 +144,20 @@ function usePluginPageStream(contextSessionId: string | undefined) {
  * The context's stored catalog reads, entered as already stale so the live
  * reads still run. A read that already answered is kept.
  */
-function seedStoredCatalogs(queryClient: QueryClient, stored: StoredPluginPage): void {
+function seedStoredCatalogs(
+  queryClient: QueryClient,
+  scope: string,
+  stored: StoredPluginPage,
+): void {
   const context = stored.contextSessionId;
   if (!context) return;
-  const seeds: [string, unknown][] = [
-    ['a2ui-catalogs', stored.catalogs],
-    ['a2ui-capabilities', stored.capabilities],
+  const seeds: [readonly string[], unknown][] = [
+    [a2uiCatalogsQueryKey(scope, context), stored.catalogs],
+    [a2uiCapabilitiesQueryKey(scope, context), stored.capabilities],
   ];
-  for (const [name, data] of seeds) {
-    if (data === undefined || queryClient.getQueryData([name, context]) !== undefined) continue;
-    queryClient.setQueryData([name, context], data, { updatedAt: 0 });
+  for (const [key, data] of seeds) {
+    if (data === undefined || queryClient.getQueryData(key) !== undefined) continue;
+    queryClient.setQueryData(key, data, { updatedAt: 0 });
   }
 }
 
@@ -198,7 +205,7 @@ export function PluginPageView({
       const stored = readStoredPluginPage(scope, pageId);
       if (stored) {
         seedPluginPage(pageId, stored, scope);
-        seedStoredCatalogs(queryClient, stored);
+        seedStoredCatalogs(queryClient, scope, stored);
       }
     }
     reopen();
@@ -219,9 +226,11 @@ export function PluginPageView({
         surfaces: state.surfaces,
         owner: state.owner,
         contextSessionId: context,
-        catalogs: context ? queryClient.getQueryData(['a2ui-catalogs', context]) : undefined,
+        catalogs: context
+          ? queryClient.getQueryData(a2uiCatalogsQueryKey(scope, context))
+          : undefined,
         capabilities: context
-          ? queryClient.getQueryData(['a2ui-capabilities', context])
+          ? queryClient.getQueryData(a2uiCapabilitiesQueryKey(scope, context))
           : undefined,
       });
     }, STORE_DELAY_MS);
@@ -242,14 +251,14 @@ export function PluginPageView({
   // The first open created the context: read the list again so the page's requests route here.
   const contextIsNew = Boolean(state?.contextSessionId) && !page.context_session_id;
   useEffect(() => {
-    if (contextIsNew) invalidatePluginPages(queryClient);
-  }, [contextIsNew, queryClient]);
+    if (contextIsNew) invalidatePluginPages(queryClient, scope);
+  }, [contextIsNew, queryClient, scope]);
   // The page is its context's only view, so it owns that context's catalogs.
   useA2uiSessionRegistry(contextSessionId ? [contextSessionId] : []);
   // A cached read can predate a plugin update made while the page was away.
   useEffect(() => {
-    if (contextSessionId) invalidateA2uiSessionCatalogs(queryClient, contextSessionId);
-  }, [contextSessionId, queryClient]);
+    if (contextSessionId) invalidateA2uiSessionCatalogs(queryClient, scope, contextSessionId);
+  }, [contextSessionId, queryClient, scope]);
   const catalogRegistry = useA2uiCatalogRegistry(contextSessionId ?? '');
   const refusals = useServerSurfaceRefusals(contextSessionId);
   const interactionsKey = ['plugin-page-interactions', connectionScope(settings), contextSessionId];
@@ -273,19 +282,27 @@ export function PluginPageView({
     // oxlint-disable-next-line react-hooks/exhaustive-deps
     [contextSessionId, queryClient, repository, settings],
   );
+  const { captureOrigin, canApplyLiveUi } = useConnectionActionOrigin();
   const onRemoteAction = useCallback(
     async (message: { version: string; action: A2uiClientAction }) => {
+      const origin = captureOrigin();
       try {
         const reply = await repository.pluginPageAction(pageId, message);
         if (reply.outcome !== 'tool_error') onActionCompleted?.(message.action, reply);
         return reply;
       } catch (error) {
         // The service forgot the page (it restarted): read it again.
-        if (error instanceof TransportError && error.code === 'plugin_page_not_open') reopen();
+        if (
+          error instanceof TransportError &&
+          error.code === 'plugin_page_not_open' &&
+          canApplyLiveUi(origin)
+        ) {
+          reopen();
+        }
         throw error;
       }
     },
-    [onActionCompleted, pageId, reopen, repository],
+    [canApplyLiveUi, captureOrigin, onActionCompleted, pageId, reopen, repository],
   );
 
   const label = localizedPluginPageTitle(page);

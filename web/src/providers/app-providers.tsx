@@ -8,10 +8,11 @@ import { ShortcutSheetLauncher } from '@/components/clio/primitives/shortcut-she
 import { ProviderInstallMonitor } from '@/components/clio/provider-install-jobs';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { readRetryDelayMs, retryRead } from '@/lib/connection-attempt';
+import { connectionScope } from '@/lib/connection-scope';
 import { QUERY_STALE_TIME_MS } from '@/lib/runtime-limits';
 import { useRepository } from '@/hooks/use-repository';
 import { InteractiveReadinessBootstrap } from '@/hooks/use-interactive-readiness';
-import { ConnectionProvider } from './connection-provider';
+import { ConnectionProvider, useConnectionSettings } from './connection-provider';
 import { AuthLiveStreamSubscriber } from './auth-live-stream-provider';
 import { AppearanceProvider } from './appearance-provider';
 import { ConversationDisplayProvider } from './conversation-display-provider';
@@ -21,14 +22,15 @@ import { HostThemePublisher } from '@/theme/host-theme-publisher';
 
 function A2uiClientMetadataRegistrar() {
   const repository = useRepository();
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const queryClient = useQueryClient();
   useEffect(() => {
-    setA2uiClientMetadataResolver(async (sessionId) => {
+    return setA2uiClientMetadataResolver(async (sessionId) => {
       const { firstMessageMetadata } = await import('@/lib/a2ui/first-message-metadata');
-      return firstMessageMetadata(repository, queryClient, sessionId);
-    });
-    return () => setA2uiClientMetadataResolver(undefined);
-  }, [repository, queryClient]);
+      return firstMessageMetadata(repository, queryClient, sessionId, scope);
+    }, scope);
+  }, [repository, queryClient, scope]);
   return null;
 }
 

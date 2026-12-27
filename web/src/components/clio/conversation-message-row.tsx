@@ -141,7 +141,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
     scope: connectionOriginScope,
     endpoint,
     captureOrigin,
-    canInvalidateEndpointCache,
+    canApplyLiveUi,
   } = useConnectionActionOrigin();
   const runAutomationAgain = useMutation({
     onMutate: captureOrigin,
@@ -149,7 +149,10 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
     onSuccess: async (_result, _variables, origin) => {
       const targetScope = origin?.scope ?? connectionOriginScope;
       const targetEndpoint = origin?.endpoint ?? endpoint;
-      const invalidations: Promise<unknown>[] = [
+      if (canApplyLiveUi(origin)) {
+        toast.success(t`Automation started`);
+      }
+      await Promise.all([
         queryClient.invalidateQueries({
           queryKey: queryKeys.sessionObservability(targetScope, message.session_id),
         }),
@@ -159,19 +162,13 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
         queryClient.invalidateQueries({
           queryKey: queryKeys.key('run-snapshot', targetEndpoint, targetScope),
         }),
-      ];
-      if (canInvalidateEndpointCache(origin)) {
-        toast.success(t`Automation started`);
-        invalidations.push(
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.key('run-snapshot', targetEndpoint),
-          }),
-        );
-      }
-      await Promise.all(invalidations);
+      ]);
     },
-    onError: (error: Error) =>
-      toast.error(t`Couldn’t start automation`, { description: error.message }),
+    onError: (error: Error, _variables, origin) => {
+      if (canApplyLiveUi(origin)) {
+        toast.error(t`Couldn’t start automation`, { description: error.message });
+      }
+    },
   });
   const {
     errorCode: emptyResponseErrorCode,

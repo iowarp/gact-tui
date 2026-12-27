@@ -411,7 +411,7 @@ function ExtensionLibraryContents({
     catalogPlugins ?? [],
   );
   const retryPluginPages = () => {
-    invalidatePluginPages(queryClient);
+    invalidatePluginPages(queryClient, scope);
     void pluginPages.refetch();
   };
 

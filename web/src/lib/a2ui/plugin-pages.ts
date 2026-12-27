@@ -30,18 +30,27 @@ export function localizedPluginPageTitle(
  * The pages installed plugins add to the left bar (one each at most). They are
  * global: no conversation owns them. A service without them lists none.
  */
-/** Each page's context session, so a request it raises opens the page, not a conversation. */
-const pageRouteByContext = new Map<string, string>();
+/** Each connection's page context sessions, so a request opens that connection's page. */
+const pageRouteByContext = new Map<string, Map<string, string>>();
 
-/** The page a context session belongs to, once the pages have been read. */
-export function pluginPageRouteForContext(sessionId: string): string | undefined {
-  return pageRouteByContext.get(sessionId);
+/** The page a context session belongs to on `scope`, once that scope's pages have been read. */
+export function pluginPageRouteForContext(sessionId: string, scope: string): string | undefined {
+  return pageRouteByContext.get(scope)?.get(sessionId);
 }
 
-function rememberContexts(pages: readonly PluginPage[]): readonly PluginPage[] {
-  for (const page of pages)
-    if (page.context_session_id)
-      pageRouteByContext.set(page.context_session_id, pluginPageRoute(page));
+function rememberContexts(
+  scope: string,
+  pages: readonly PluginPage[],
+  { replace = true }: { replace?: boolean } = {},
+): readonly PluginPage[] {
+  if (!replace && pageRouteByContext.has(scope)) return pages;
+  const routes = new Map<string, string>();
+  for (const page of pages) {
+    if (page.context_session_id) {
+      routes.set(page.context_session_id, pluginPageRoute(page));
+    }
+  }
+  pageRouteByContext.set(scope, routes);
   return pages;
 }
 
@@ -62,7 +71,7 @@ export function usePluginPagesQuery() {
     queryFn: async ({ signal }) => {
       const raw = await repository.pluginPages(signal);
       if (inPractice) return raw;
-      const pages = rememberContexts(raw);
+      const pages = rememberContexts(scope, raw);
       storePluginPages(scope, pages);
       return pages;
     },
@@ -70,7 +79,7 @@ export function usePluginPagesQuery() {
     placeholderData: () => {
       if (inPractice) return undefined;
       const stored = readStoredPluginPages(scope);
-      return stored ? rememberContexts(stored) : undefined;
+      return stored ? rememberContexts(scope, stored, { replace: false }) : undefined;
     },
     retry: shouldRetryStartingRead,
     retryDelay: readRetryDelayMs,
@@ -99,6 +108,6 @@ export function usePluginPages(): readonly PluginPage[] {
 }
 
 /** A plugin was installed, trusted or updated: its page, title or icon may have changed. */
-export function invalidatePluginPages(queryClient: QueryClient): void {
-  void queryClient.invalidateQueries({ queryKey: ['plugin-pages'] });
+export function invalidatePluginPages(queryClient: QueryClient, scope: string): void {
+  void queryClient.invalidateQueries({ queryKey: pluginPagesQueryKey(scope) });
 }

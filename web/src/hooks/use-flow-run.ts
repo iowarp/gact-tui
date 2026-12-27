@@ -1,6 +1,8 @@
 import { flowRunActive, type FlowRun, type SubagentRun } from '@clio/core/v3';
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { agentTaskToSubagent } from '@/lib/session-agent-tasks';
 import { queryKeys } from '@/lib/query-keys';
 import { TRANSCRIPT_PAGE_SIZE } from '@/lib/runtime-limits';
@@ -28,8 +30,9 @@ export function useFlowRun(
 ) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const queryClient = useQueryClient();
-  const queryKey = queryKeys.key('task-flow', settings.endpoint, sessionId, handle);
+  const queryKey = queryKeys.key('task-flow', scope, sessionId, handle);
   const cached = options?.keepWhileRunning
     ? queryClient.getQueryData<FlowRun | null>(queryKey)
     : undefined;
@@ -47,8 +50,9 @@ export function useFlowRun(
 export function useMessageAssignment(sessionId: string, messageId: string, enabled: boolean) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   return useQuery({
-    queryKey: queryKeys.key('message-assignment', settings.endpoint, sessionId, messageId),
+    queryKey: queryKeys.key('message-assignment', scope, sessionId, messageId),
     enabled: Boolean(sessionId && messageId) && enabled,
     queryFn: ({ signal }) => repository.messageAssignment(sessionId, messageId, signal),
     // Confirmed just after the message is accepted: ask again until it is.
@@ -64,8 +68,9 @@ export function useMessageAssignment(sessionId: string, messageId: string, enabl
 export function useFlowTaskRecord(sessionId: string, handle: string, enabled: boolean) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   return useQuery({
-    queryKey: queryKeys.key('flow-task-record', settings.endpoint, sessionId, handle),
+    queryKey: queryKeys.key('flow-task-record', scope, sessionId, handle),
     enabled: Boolean(sessionId && handle) && enabled,
     queryFn: ({ signal }) => repository.agentTask(handle, signal),
     refetchInterval: (query) =>
@@ -78,10 +83,15 @@ export function useOpenTaskHandle(
   onOpenSubagent: (subagent: SubagentRun, target: SubagentOpenTarget) => void,
 ) {
   const repository = useRepository();
+  const { captureOrigin, canApplyLiveUi } = useConnectionActionOrigin();
   return useMutation({
+    onMutate: captureOrigin,
     mutationFn: async ({ handle }: { handle: string; target: SubagentOpenTarget }) =>
       agentTaskToSubagent(await repository.agentTask(handle)),
-    onSuccess: (subagent, { target }) => onOpenSubagent(subagent, target),
+    onSuccess: (subagent, { target }, origin) => {
+      if (!canApplyLiveUi(origin)) return;
+      onOpenSubagent(subagent, target);
+    },
   });
 }
 
@@ -101,12 +111,13 @@ export function useFlowTaskTimes(
 ): ReadonlyMap<string, FlowTaskTime> {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const rows = tasks.filter((task): task is { handle: string; settled: boolean } =>
     Boolean(task.handle),
   );
   const results = useQueries({
     queries: rows.map((task) => ({
-      queryKey: queryKeys.key('flow-task-time', settings.endpoint, task.handle, task.settled),
+      queryKey: queryKeys.key('flow-task-time', scope, task.handle, task.settled),
       queryFn: ({ signal }: { signal: AbortSignal }) => repository.agentTask(task.handle, signal),
       staleTime: Infinity,
     })),
@@ -133,8 +144,9 @@ export function useFlowTaskTimes(
 export function useFlowTaskAnswer(handle: string | undefined, enabled: boolean, settled: boolean) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   return useQuery({
-    queryKey: queryKeys.key('flow-task-answer', settings.endpoint, handle ?? '', settled),
+    queryKey: queryKeys.key('flow-task-answer', scope, handle ?? '', settled),
     enabled: Boolean(handle) && enabled,
     staleTime: settled ? Infinity : 5_000,
     queryFn: async ({ signal }) => {
@@ -164,8 +176,9 @@ export function useFlowTaskInput(
 ) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   return useQuery({
-    queryKey: queryKeys.key('flow-task-input', settings.endpoint, sessionId ?? '', handle ?? ''),
+    queryKey: queryKeys.key('flow-task-input', scope, sessionId ?? '', handle ?? ''),
     enabled: Boolean(sessionId && handle) && enabled,
     staleTime: Infinity,
     queryFn: async ({ signal }) => {
@@ -189,10 +202,11 @@ export function useFlowQuestions(
 ): FlowQuestion[] {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const asks = Boolean(run && runAsksQuestions(run));
   const active = Boolean(run && flowRunActive(run));
   const questions = useQuery({
-    queryKey: queryKeys.key('flow-questions', settings.endpoint, sessionId),
+    queryKey: queryKeys.key('flow-questions', scope, sessionId),
     enabled: Boolean(sessionId) && asks && enabled,
     queryFn: ({ signal }) => repository.flowQuestions(sessionId, signal),
     refetchInterval: active ? FLOW_RUN_POLL_MS : false,
@@ -208,8 +222,9 @@ export function useFlowQuestions(
 export function useTaskChildSession(handle: string | undefined, enabled = true): string {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const task = useQuery({
-    queryKey: queryKeys.key('task-child-session', settings.endpoint, handle ?? ''),
+    queryKey: queryKeys.key('task-child-session', scope, handle ?? ''),
     enabled: Boolean(handle) && enabled,
     staleTime: Infinity,
     queryFn: async ({ signal }) => (await repository.agentTask(handle!, signal)).child_session_id,
@@ -228,8 +243,9 @@ export function useRunChildSession(
 ): { child: string; pending: boolean; failed: boolean } {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const task = useQuery({
-    queryKey: queryKeys.key('run-child-session', settings.endpoint, handle ?? ''),
+    queryKey: queryKeys.key('run-child-session', scope, handle ?? ''),
     enabled: Boolean(handle) && enabled,
     queryFn: async ({ signal }) => (await repository.agentTask(handle!, signal)).child_session_id,
     refetchInterval: (query) => (live && !query.state.data ? FLOW_RUN_POLL_MS : false),

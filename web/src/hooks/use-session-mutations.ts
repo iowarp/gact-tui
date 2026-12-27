@@ -539,7 +539,12 @@ export function useSessionMutations({
         return result;
       }
       if (value.delivery === 'start') await reconcileTurnMode(value.behavior, target, origin);
-      const initialMetadata = await firstMessageMetadata(repository, queryClient, targetId);
+      const initialMetadata = await firstMessageMetadata(
+        repository,
+        queryClient,
+        targetId,
+        origin.scope,
+      );
       const result = await repository.submitMessage(targetId, {
         behavior: value.behavior,
         client_message_id: identity.clientMessageId,

@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { replyDuration } from '@/components/clio/message-reply-facts';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { formatDuration } from '@/lib/format';
 import { queryKeys } from '@/lib/query-keys';
 import { TRANSCRIPT_PAGE_SIZE } from '@/lib/runtime-limits';
@@ -51,13 +52,14 @@ function sliceTurnMessages(
 export function useTurnTranscript(row: RunRow, live: boolean): RunTranscript | undefined {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const sessionId = row.ownerSessionId ?? row.targetSessionId ?? '';
   const anchor = row.taskKind === 'Session' ? row.task?.invocation_id : undefined;
   const liveMessages = useLiveStore((state) => state.entities.messages);
   const liveTools = useLiveStore((state) => state.entities.tools);
   const hasLiveAnchor = Boolean(anchor && sessionId && liveMessages[anchor]?.session_id === sessionId);
   const transcript = useQuery({
-    queryKey: queryKeys.key('run-turn', settings.endpoint, sessionId),
+    queryKey: queryKeys.key('run-turn', settings.endpoint, scope, sessionId),
     enabled: Boolean(sessionId && anchor && !hasLiveAnchor),
     queryFn: ({ signal }) =>
       repository.transcript(sessionId, signal, { limit: TRANSCRIPT_PAGE_SIZE }),

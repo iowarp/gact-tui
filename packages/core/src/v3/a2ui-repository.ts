@@ -195,7 +195,10 @@ export class A2uiRepository extends PresentationRepository {
       body: {
         message,
         correlation,
-        metadata: mergeA2uiClientMetadata(sessionId, undefined, { includeDataModel: true }),
+        metadata: mergeA2uiClientMetadata(sessionId, undefined, {
+          includeDataModel: true,
+          scope: this.clientMetadataScope,
+        }),
       },
       decode: (value) => a2uiActionReplySchema.parse(value),
       signal,
@@ -251,7 +254,10 @@ export class A2uiRepository extends PresentationRepository {
       timeoutMs: PLUGIN_SURFACE_TIMEOUT_MS,
       body: {
         message,
-        metadata: mergeA2uiClientMetadata(sessionId, undefined, { includeDataModel: true }),
+        metadata: mergeA2uiClientMetadata(sessionId, undefined, {
+          includeDataModel: true,
+          scope: this.clientMetadataScope,
+        }),
       },
       decode: (value) => a2uiActionReplySchema.parse(value),
       signal,

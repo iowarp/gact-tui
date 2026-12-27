@@ -17,8 +17,13 @@ import type { ReactComponentImplementation } from '@a2ui/react/v0_9';
 import { useQueries, type QueryClient } from '@tanstack/react-query';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { loadSessionResource, type SessionResourceLoading } from '@/lib/session-resource-loading';
 import { A2UI_CATALOG_STALE_TIME_MS } from '@/lib/runtime-limits';
+import {
+  useConnectionSettings,
+  useOptionalConnectionScope,
+} from '@/providers/connection-provider';
 import { classifyA2uiRegistryFailure, shouldRetryA2uiRegistryFailure } from './registry-failure';
 import { shareA2uiCatalogRows } from './shared-catalog-rows';
 import {
@@ -34,13 +39,25 @@ import {
 } from './registry-store';
 import { t } from '@lingui/core/macro';
 
+export function a2uiCatalogsQueryKey(scope: string, sessionId: string) {
+  return ['a2ui-catalogs', scope, sessionId] as const;
+}
+
+export function a2uiCapabilitiesQueryKey(scope: string, sessionId: string) {
+  return ['a2ui-capabilities', scope, sessionId] as const;
+}
+
 /**
  * Reads a session's catalogs again: a plugin update can change what its
  * catalog declares while the cached read still holds the old components.
  */
-export function invalidateA2uiSessionCatalogs(queryClient: QueryClient, sessionId: string): void {
-  void queryClient.invalidateQueries({ queryKey: ['a2ui-catalogs', sessionId] });
-  void queryClient.invalidateQueries({ queryKey: ['a2ui-capabilities', sessionId] });
+export function invalidateA2uiSessionCatalogs(
+  queryClient: QueryClient,
+  scope: string,
+  sessionId: string,
+): void {
+  void queryClient.invalidateQueries({ queryKey: a2uiCatalogsQueryKey(scope, sessionId) });
+  void queryClient.invalidateQueries({ queryKey: a2uiCapabilitiesQueryKey(scope, sessionId) });
 }
 
 /** The catalogs a processor was built from: their ids and the components each declares. */
@@ -79,6 +96,8 @@ export function useA2uiSessionRegistry(
   loading: SessionResourceLoading & { immediateIds?: readonly string[] } = {},
 ): void {
   const repository = useRepository();
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const uniqueIds = [...new Set(sessionIds.filter((id): id is string => Boolean(id)))];
   const uniqueIdsKey = uniqueIds.join('\u0000');
   const immediate = new Set(loading.immediateIds ?? uniqueIds);
@@ -92,7 +111,7 @@ export function useA2uiSessionRegistry(
   // differently on a second try).
   const rowsQueries = useQueries({
     queries: uniqueIds.map((id) => ({
-      queryKey: ['a2ui-catalogs', id],
+      queryKey: a2uiCatalogsQueryKey(scope, id),
       enabled: immediate.has(id) || loading.enabled !== false,
       queryFn: ({ signal }) =>
         (immediate.has(id)
@@ -105,7 +124,7 @@ export function useA2uiSessionRegistry(
   });
   const capsQueries = useQueries({
     queries: uniqueIds.map((id) => ({
-      queryKey: ['a2ui-capabilities', id],
+      queryKey: a2uiCapabilitiesQueryKey(scope, id),
       enabled: immediate.has(id) || loading.enabled !== false,
       queryFn: ({ signal }) =>
         immediate.has(id)
@@ -146,7 +165,7 @@ export function useA2uiSessionRegistry(
         const failure = classifyA2uiRegistryFailure(
           rowsQuery.isError ? rowsQuery.error : capsQuery.error,
         );
-        markA2uiSessionRouteUnavailable(id, failure.code, failure.detail);
+        markA2uiSessionRouteUnavailable(id, failure.code, failure.detail, scope);
         return;
       }
       loadA2uiSessionCatalogs(
@@ -154,41 +173,47 @@ export function useA2uiSessionRegistry(
         rowsQuery.data?.rows,
         rowsQuery.data?.rejected,
         rowsQuery.isPending && !rowsQuery.data,
+        scope,
       );
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [uniqueIdsKey, rowsFingerprint, capsFingerprint]);
+  }, [scope, uniqueIdsKey, rowsFingerprint, capsFingerprint]);
 
-  // Dispose only the ids that LEFT the set. Disposing a still-referenced id
-  // (e.g. the open session when a child session joins) would delete the
-  // entry mounted surfaces are subscribed to and drop their registered
-  // processors -- they would never see the reloaded registry.
-  const ownedIdsRef = useRef<string[]>([]);
+  // Dispose only the entries that LEFT the set or belonged to a previous
+  // connection scope. Disposing a still-referenced id (e.g. the open session
+  // when a child session joins) would delete the entry mounted surfaces are
+  // subscribed to and drop their registered processors -- they would never
+  // see the reloaded registry.
+  const ownedEntriesRef = useRef<{ scope: string; ids: string[] }>({ scope, ids: [] });
   useLayoutEffect(() => {
+    const prev = ownedEntriesRef.current;
     const current = new Set(uniqueIds);
-    for (const id of ownedIdsRef.current) {
-      if (!current.has(id)) disposeA2uiSessionRegistry(id);
+    for (const id of prev.ids) {
+      if (prev.scope !== scope || !current.has(id)) {
+        disposeA2uiSessionRegistry(id, prev.scope);
+      }
     }
-    ownedIdsRef.current = uniqueIds;
+    ownedEntriesRef.current = { scope, ids: uniqueIds };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [uniqueIdsKey]);
+  }, [scope, uniqueIdsKey]);
   useLayoutEffect(
     () => () => {
-      setA2uiClientMetadataProvider(undefined);
-      for (const id of ownedIdsRef.current) disposeA2uiSessionRegistry(id);
+      for (const id of ownedEntriesRef.current.ids) {
+        disposeA2uiSessionRegistry(id, ownedEntriesRef.current.scope);
+      }
     },
     [],
   );
 
   useLayoutEffect(() => {
     if (uniqueIds.length === 0) return;
-    setA2uiClientMetadataProvider((requestedSessionId) => {
+    return setA2uiClientMetadataProvider((requestedSessionId) => {
       const index = uniqueIds.indexOf(requestedSessionId);
       if (index === -1) return {};
       const rowsQuery = rowsQueries[index];
       const capsQuery = capsQueries[index];
       const routeUnavailable = Boolean(rowsQuery?.isError || capsQuery?.isError);
-      const dataModelSurfaces = collectA2uiClientDataModelSurfaces(requestedSessionId);
+      const dataModelSurfaces = collectA2uiClientDataModelSurfaces(requestedSessionId, scope);
       const a2uiClientDataModel = buildA2uiClientDataModel(dataModelSurfaces);
       // While the initial catalog or capability reads are still in flight,
       // omit `a2uiClientCapabilities` so `resolveA2uiClientMetadata` awaits
@@ -199,7 +224,7 @@ export function useA2uiSessionRegistry(
       const preferenceOrder = capsQuery?.data?.agent['v0.9'].supportedCatalogIds ?? [];
       // A plain callback invoked outside React (not a hook), so it reads the
       // shared store through its non-hook accessor.
-      const resolvedIds = registrySnapshotSync(requestedSessionId).registry.supportedCatalogIds();
+      const resolvedIds = registrySnapshotSync(requestedSessionId, scope).registry.supportedCatalogIds();
       // S1 item 3 (no-silent-fallback): a broken/unavailable registry route
       // advertises NO catalogs -- never the client's own well-known fallback
       // ids. Before this fix, a parse failure here still advertised
@@ -217,9 +242,9 @@ export function useA2uiSessionRegistry(
         a2uiClientCapabilities: buildA2uiClientCapabilities(orderedIds),
         a2uiClientDataModel,
       };
-    });
+    }, scope);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [uniqueIdsKey, rowsFingerprint, capsFingerprint]);
+  }, [scope, uniqueIdsKey, rowsFingerprint, capsFingerprint]);
 }
 
 /**
@@ -228,7 +253,8 @@ export function useA2uiSessionRegistry(
  * unaffected by any other surface mounting or unmounting.
  */
 export function useA2uiCatalogRegistry(sessionId: string): A2uiRegistrySnapshot {
-  return useA2uiRegistrySnapshot(sessionId);
+  const scope = useOptionalConnectionScope();
+  return useA2uiRegistrySnapshot(sessionId, scope);
 }
 
 export interface A2uiProcessorFailure {
@@ -556,6 +582,7 @@ export function useA2uiSurfaceModel(
   onValidationFailed: (error: { code: string; path?: string; message: string }) => void,
   registerClientMetadata = true,
 ): A2uiProcessorResult {
+  const scope = useOptionalConnectionScope();
   const entryRef = useRef<ProcessorEntry | undefined>(undefined);
   const degradedProtocolReportedRef = useRef(false);
   const [result, setResult] = useState<A2uiProcessorResult>(EMPTY_RESULT);
@@ -568,11 +595,13 @@ export function useA2uiSurfaceModel(
       entryRef.current?.errorUnsubscribe();
       entryRef.current = undefined;
       degradedProtocolReportedRef.current = false;
-      if (registerClientMetadata) unregisterA2uiSurfaceProcessor(surface.session_id, surface.id);
+      if (registerClientMetadata) {
+        unregisterA2uiSurfaceProcessor(surface.session_id, surface.id, scope);
+      }
     };
-    // Torn down only when the surface identity itself changes.
+    // Torn down only when the surface or connection identity itself changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [surface.id, surface.session_id, registerClientMetadata]);
+  }, [surface.id, surface.session_id, registerClientMetadata, scope]);
 
   useLayoutEffect(() => {
     // The registry has not resolved this session's catalogs yet — an empty
@@ -594,8 +623,14 @@ export function useA2uiSurfaceModel(
     if (!entryRef.current || entryRef.current.catalogsKey !== catalogIds) {
       entryRef.current?.errorUnsubscribe();
       entryRef.current = createProcessorEntry(catalogs, catalogIds, handleAction, version);
-      if (registerClientMetadata)
-        registerA2uiSurfaceProcessor(surface.session_id, surface.id, entryRef.current.processor);
+      if (registerClientMetadata) {
+        registerA2uiSurfaceProcessor(
+          surface.session_id,
+          surface.id,
+          entryRef.current.processor,
+          scope,
+        );
+      }
     }
     let entry = entryRef.current;
     // Nothing new to apply: keep showing what is already built. Only an empty result
@@ -637,8 +672,9 @@ export function useA2uiSurfaceModel(
         entry.errorUnsubscribe();
         entry = createProcessorEntry(catalogs, catalogIds, handleAction, version);
         entryRef.current = entry;
-        if (registerClientMetadata)
-          registerA2uiSurfaceProcessor(surface.session_id, surface.id, entry.processor);
+        if (registerClientMetadata) {
+          registerA2uiSurfaceProcessor(surface.session_id, surface.id, entry.processor, scope);
+        }
       } else if (entry.partId !== undefined && surface.revision <= entry.appliedRevision) {
         // Same lifecycle, but at or behind what is already applied (a
         // post-gap REST reconcile racing the live stream) -- never
@@ -675,8 +711,9 @@ export function useA2uiSurfaceModel(
       entry.errorUnsubscribe();
       entry = createProcessorEntry(catalogs, catalogIds, handleAction, version);
       entryRef.current = entry;
-      if (registerClientMetadata)
-        registerA2uiSurfaceProcessor(surface.session_id, surface.id, entry.processor);
+      if (registerClientMetadata) {
+        registerA2uiSurfaceProcessor(surface.session_id, surface.id, entry.processor, scope);
+      }
       entry.partId = surface.part_id;
       pending = incoming;
     }
@@ -727,6 +764,7 @@ export function useA2uiSurfaceModel(
     handleAction,
     onValidationFailed,
     registerClientMetadata,
+    scope,
   ]);
 
   return result;

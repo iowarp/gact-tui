@@ -2,6 +2,7 @@ import type { PendingInteraction } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { useRunChildSession } from '@/hooks/use-flow-run';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import type { RunRow } from '@/routes/runs-rows';
@@ -20,11 +21,12 @@ function record(value: unknown): Record<string, unknown> | undefined {
 export function useRunQuestions(row: RunRow, live: boolean): PendingInteraction[] {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const sessionId = row.ownerSessionId ?? row.targetSessionId ?? '';
   const delegated = row.taskKind === 'Subagent';
   const { child } = useRunChildSession(row.handleId, delegated, live);
   const questions = useQuery({
-    queryKey: queryKeys.key('flow-questions', settings.endpoint, sessionId),
+    queryKey: queryKeys.key('flow-questions', scope, sessionId),
     enabled: Boolean(sessionId),
     queryFn: ({ signal }) => repository.flowQuestions(sessionId, signal),
     refetchInterval: live ? RUN_POLL_MS : false,
@@ -33,7 +35,7 @@ export function useRunQuestions(row: RunRow, live: boolean): PendingInteraction[
   // A conversation turn's ask_user runs as its own Question task, parented to the turn.
   const asksOwnQuestions = row.taskKind === 'Session' || delegated;
   const askedHere = useQuery({
-    queryKey: queryKeys.key('run-question-tasks', settings.endpoint, sessionId),
+    queryKey: queryKeys.key('run-question-tasks', scope, sessionId),
     enabled: Boolean(sessionId) && asksOwnQuestions,
     queryFn: ({ signal }) =>
       repository.sessionTasks(sessionId, { kind: 'Question', limit: 100 }, signal),
