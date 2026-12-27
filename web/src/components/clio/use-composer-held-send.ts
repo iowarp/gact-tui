@@ -139,6 +139,8 @@ export function useComposerArrivalSend({
   rootRef,
   nextDeliveryRef,
   slot,
+  onBeforeDispatch,
+  onCancel,
 }: {
   sendOnArrival: boolean;
   ready: boolean;
@@ -148,8 +150,16 @@ export function useComposerArrivalSend({
   rootRef: RefObject<HTMLDivElement | null>;
   nextDeliveryRef: RefObject<HeldDelivery | undefined>;
   slot?: ComposerDraftSlot<ArrivalSendRecord | null>;
+  onBeforeDispatch?: () => boolean;
+  onCancel?: () => void;
 }) {
   const dispatchedRef = useRef(false);
+  const onBeforeDispatchRef = useRef(onBeforeDispatch);
+  const onCancelRef = useRef(onCancel);
+  useEffect(() => {
+    onBeforeDispatchRef.current = onBeforeDispatch;
+    onCancelRef.current = onCancel;
+  }, [onBeforeDispatch, onCancel]);
   const [pending, setPending] = useState(() => {
     const kept = slot?.read();
     if (kept) return kept.status === 'pending' && hasContent;
@@ -171,7 +181,11 @@ export function useComposerArrivalSend({
   }, [activePending, slot]);
 
   const cancel = useCallback(() => {
-    slot?.write({ status: 'cancelled' });
+    const alreadyDispatched = dispatchedRef.current || slot?.read()?.status === 'dispatched';
+    if (!alreadyDispatched) {
+      slot?.write({ status: 'cancelled' });
+      onCancelRef.current?.();
+    }
     setPending(false);
   }, [slot]);
 
@@ -183,6 +197,10 @@ export function useComposerArrivalSend({
     if (!form || !submit || submit.disabled) return;
     const kept = slot?.read();
     if (kept && kept.status !== 'pending') {
+      queueMicrotask(() => setPending(false));
+      return;
+    }
+    if (onBeforeDispatchRef.current && !onBeforeDispatchRef.current()) {
       queueMicrotask(() => setPending(false));
       return;
     }

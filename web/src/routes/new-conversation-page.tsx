@@ -5,7 +5,12 @@ import { useEffect, useMemo, useRef, useState, type ComponentProps } from 'react
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { connectionScope } from '@/lib/connection-scope';
 import { serviceUnreachable } from '@/lib/connection-attempt';
-import { readStartupMessage, takeStartupMessage } from '@/lib/startup-first-message';
+import {
+  claimQueuedStartupMessage,
+  readStartupMessage,
+  syncQueuedStartupMessageText,
+  takeStartupMessage,
+} from '@/lib/startup-first-message';
 import { ConnectedSourcePicker } from '@/components/clio/connected-source-picker';
 import { SourceWorkOwnerContext } from '@/components/clio/source-work-owner';
 import type { ObsidianChoice } from '@/components/clio/obsidian-source-form';
@@ -122,7 +127,16 @@ interface MovedDraft {
 }
 
 function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
-  const { settings, managedConnection, managedConnectionReady } = useConnectionSettings();
+  const { settings, getCurrentSettings, managedConnection, managedConnectionReady } =
+    useConnectionSettings();
+  const managedRef = useRef({ managedConnection, managedConnectionReady });
+  useEffect(() => {
+    managedRef.current = { managedConnection, managedConnectionReady };
+  }, [managedConnection, managedConnectionReady]);
+  const liveStartupOwnership = () => ({
+    settings: getCurrentSettings(),
+    ...managedRef.current,
+  });
   const scope = connectionScope(settings);
   const navigate = useNavigate();
   const location = useLocation();
@@ -196,9 +210,22 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
   const model = resolvedDefault?.model;
   const [agentChoice, setAgentChoice] = useState<string | undefined>(moved?.agentRef);
   const pickedModel = useRef<{ provider: string; model: string } | undefined>(carriedModel);
+  const queuedStartupActiveRef = useRef(
+    !hasMovedDraft && Boolean(startup?.queued && startup.text.trim()),
+  );
   useEffect(() => {
-    if (startup?.text) takeStartupMessage(startupOwnership);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- consume the arrival message once
+    if (startup?.text && !startup.queued) {
+      takeStartupMessage(startupOwnership);
+      return;
+    }
+    if (!queuedStartupActiveRef.current) return;
+    return draft.subscribeValue(() => {
+      if (!queuedStartupActiveRef.current) return;
+      const text = draft.readValue();
+      syncQueuedStartupMessageText(liveStartupOwnership(), text);
+      if (!text.trim()) queuedStartupActiveRef.current = false;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- consume non-queued arrival once and sync queued edits until claimed or cancelled
   }, []);
   // Plugin changes made to the agent before the first message (the Agent window).
   const [draftDelta, setDraftDelta] = useState<AgentDelta>(emptyAgentDelta);
@@ -457,6 +484,10 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
                   workspaceId={workspaceId}
                   disabled={send.isPending}
                   onSelect={(id) => {
+                    if (queuedStartupActiveRef.current) {
+                      queuedStartupActiveRef.current = false;
+                      takeStartupMessage(liveStartupOwnership());
+                    }
                     const pick = pickedModel.current ?? {};
                     const movedDraft: MovedDraft = {
                       scope,
@@ -500,6 +531,15 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
             draft={draft}
             autoFocus
             sendOnArrival={Boolean(startup?.queued && startup.text.trim())}
+            onArrivalBeforeDispatch={() => {
+              queuedStartupActiveRef.current = false;
+              return claimQueuedStartupMessage(liveStartupOwnership());
+            }}
+            onArrivalCancel={() => {
+              if (!queuedStartupActiveRef.current) return;
+              queuedStartupActiveRef.current = false;
+              takeStartupMessage(liveStartupOwnership());
+            }}
             attachments={canUploadWorkspaceResources(data.capabilities.data?.capabilities)}
             contextReferences={canUseContextReferences(data.capabilities.data?.capabilities)}
             capabilitiesPending={data.capabilities.isPending}
@@ -510,6 +550,10 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
             commands={commands.commands}
             commandsState={commands.commandsState}
             onCommand={async (value) => {
+              if (queuedStartupActiveRef.current) {
+                queuedStartupActiveRef.current = false;
+                takeStartupMessage(liveStartupOwnership());
+              }
               await runDraftCommand.mutateAsync(value);
             }}
             provider={provider}
@@ -537,6 +581,10 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
             onOpenReference={(reference) => void openReference(reference)}
             onOpenResource={openWorkspaceResource}
             onSubmit={async (value) => {
+              if (queuedStartupActiveRef.current) {
+                queuedStartupActiveRef.current = false;
+                takeStartupMessage(liveStartupOwnership());
+              }
               await send.mutateAsync(value);
             }}
             resources={data.workspaceResources.data ?? []}

@@ -72,6 +72,37 @@ export function queueStartupMessage(queued: boolean) {
   publish({ ...current, queued: queued && current.text.trim().length > 0 });
 }
 
+/**
+ * Keep a queued startup message's text in sync while the managed new-conversation
+ * composer is still waiting for defaults/readiness, so edits survive switching
+ * away and returning; clearing the text cancels the queued startup message.
+ */
+export function syncQueuedStartupMessageText(
+  ownership: StartupMessageOwnership,
+  text: string,
+): void {
+  if (!ownsStartupMessage(ownership) || !current.queued) return;
+  if (text.trim().length === 0) {
+    carried = true;
+    publish(EMPTY);
+    return;
+  }
+  if (current.text !== text) publish({ text, queued: true });
+}
+
+/**
+ * Atomically claim the queued startup message right before dispatch so it sends
+ * at most once and only while the managed local connection is still active.
+ */
+export function claimQueuedStartupMessage(ownership: StartupMessageOwnership): boolean {
+  if (!ownsStartupMessage(ownership) || !current.queued || current.text.trim().length === 0) {
+    return false;
+  }
+  carried = true;
+  publish(EMPTY);
+  return true;
+}
+
 /** Hand the message to the managed local conversation that owns it, once. */
 export function takeStartupMessage(ownership: StartupMessageOwnership): StartupMessage {
   if (!ownsStartupMessage(ownership)) return EMPTY;
