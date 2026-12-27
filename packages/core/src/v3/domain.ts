@@ -821,6 +821,8 @@ export interface EntityState {
   message_snapshot_cursors?: Record<string, number>;
   /** Highest stream deletion cursor confirming `${sessionId}\0${messageId}` was deleted. */
   deleted_message_cursors?: Record<string, number>;
+  /** Highest stream clear cursor confirming pre-clear messages of `sessionId` were cleared. */
+  cleared_session_cursors?: Record<string, number>;
   /** Highest authoritative reconcile cursor per session; older queued frames are ignored. */
   reconciled_session_cursors?: Record<string, number>;
   /** Highest consumed or reconciled stream cursor per session so switching sessions never leaks Last-Event-ID. */

@@ -185,6 +185,7 @@ export function useSessionLiveStream({
     let pendingHistoryTargetSessionId: string | undefined;
     const isHistoryRemovalEvent = (eventName: string) =>
       eventName === 'message.deleted' ||
+      eventName === 'session.cleared' ||
       eventName === 'session.undo' ||
       eventName === 'session.rewind';
     const retireSessionTranscript = (targetSessionId: string) => {
@@ -231,6 +232,9 @@ export function useSessionLiveStream({
           workspaceId,
         }),
       );
+      if (affectedSessionId !== sessionId) {
+        invalidations.push(queryKeys.transcript(scope, affectedSessionId));
+      }
       invalidations.flushThrottled();
     };
     const scheduleAuthoritativeHistoryRefresh = (affectedSessionId = sessionId) => {
@@ -385,6 +389,10 @@ export function useSessionLiveStream({
       );
       queryClient.setQueryData(queryKeys.workspaces(settings.endpoint), workspaces);
       queryClient.setQueryData(queryKeys.sessionFamily(settings.endpoint, sessionId), sessions);
+      void queryClient.cancelQueries({
+        queryKey: queryKeys.transcriptPage(scope, sessionId),
+        exact: true,
+      });
       queryClient.setQueryData(queryKeys.transcriptPage(scope, sessionId), transcript);
       reconcileSnapshots({
         workspaces: recordById(workspaces),
@@ -521,6 +529,10 @@ export function useSessionLiveStream({
         );
         queryClient.setQueryData(queryKeys.workspaces(settings.endpoint), workspaces);
         queryClient.setQueryData(queryKeys.sessionFamily(settings.endpoint, sessionId), sessions);
+        void queryClient.cancelQueries({
+          queryKey: queryKeys.transcriptPage(scope, sessionId),
+          exact: true,
+        });
         queryClient.setQueryData(queryKeys.transcriptPage(scope, sessionId), transcript);
         reconcileSnapshots({
           workspaces: recordById(workspaces),
@@ -568,7 +580,11 @@ export function useSessionLiveStream({
               invalidatePluginPages(queryClient, scope);
               invalidateA2uiSessionCatalogs(queryClient, scope, sessionId);
             }
-            if (replayed.eventName === 'session.undo' || replayed.eventName === 'session.rewind') {
+            if (
+              replayed.eventName === 'session.cleared' ||
+              replayed.eventName === 'session.undo' ||
+              replayed.eventName === 'session.rewind'
+            ) {
               const targetSessionId = frameScopeSessionId(replayed) ?? sessionId;
               if (!replayedFlowRefreshSessionIds.has(targetSessionId)) {
                 replayedFlowRefreshSessionIds.add(targetSessionId);
@@ -867,6 +883,7 @@ export function useSessionLiveStream({
             }
             if (
               frame.eventName === 'message.completed' ||
+              frame.eventName === 'session.cleared' ||
               frame.eventName === 'session.undo' ||
               frame.eventName === 'session.rewind'
             ) {
@@ -876,7 +893,11 @@ export function useSessionLiveStream({
               const targetSessionId = frameScopeSessionId(frame) ?? sessionId;
               retireSessionTranscript(targetSessionId);
               scheduleAuthoritativeHistoryRefresh(targetSessionId);
-            } else if (frame.eventName === 'session.undo' || frame.eventName === 'session.rewind') {
+            } else if (
+              frame.eventName === 'session.cleared' ||
+              frame.eventName === 'session.undo' ||
+              frame.eventName === 'session.rewind'
+            ) {
               const targetSessionId = frameScopeSessionId(frame) ?? sessionId;
               retireSessionTranscript(targetSessionId);
               runAuthoritativeHistoryRefresh(targetSessionId);
@@ -1148,7 +1169,11 @@ export function queryInvalidationKeysForEvent({
   if (isSessionArtifactEvent(eventName)) {
     keys.push(queryKeys.sessionArtifacts(scope, sessionId));
   }
-  if (eventName === 'session.undo' || eventName === 'session.rewind') {
+  if (
+    eventName === 'session.cleared' ||
+    eventName === 'session.undo' ||
+    eventName === 'session.rewind'
+  ) {
     keys.push(
       queryKeys.transcript(scope, sessionId),
       queryKeys.allSessionReads(endpoint),
@@ -1446,7 +1471,11 @@ function nextSessionCursors(
 
 function frameScopeSessionId(frame: TransportFrame): string | undefined {
   const data = frame.data as
-    | { scope?: { session_id?: unknown }; payload?: { session_id?: unknown; id?: unknown } }
+    | {
+        entity_id?: unknown;
+        scope?: { session_id?: unknown };
+        payload?: { session_id?: unknown; id?: unknown };
+      }
     | null
     | undefined;
   if (typeof data?.scope?.session_id === 'string' && data.scope.session_id.length > 0) {
@@ -1461,6 +1490,13 @@ function frameScopeSessionId(frame: TransportFrame): string | undefined {
     data.payload.id.length > 0
   ) {
     return data.payload.id;
+  }
+  if (
+    frame.eventName.startsWith('session.') &&
+    typeof data?.entity_id === 'string' &&
+    data.entity_id.length > 0
+  ) {
+    return data.entity_id;
   }
   return undefined;
 }

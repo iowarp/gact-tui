@@ -4,6 +4,7 @@ import {
   createEntityState,
   mergeVariantRuns,
   isToolExecutionSnapshot,
+  parseTimelineCursor,
   removeSessionMessagesFromState,
   sessionMessageCursorKey,
   type VariantRuns,
@@ -232,6 +233,8 @@ function mergedState(
   const incomingCursors = snapshot.message_snapshot_cursors;
   if (snapshot.messages || incomingCursors) {
     const existingDeleted = state.entities.deleted_message_cursors ?? {};
+    const existingCleared = state.entities.cleared_session_cursors ?? {};
+    const existingReconciled = state.entities.reconciled_session_cursors ?? {};
     let nextSnapshotCursors = state.entities.message_snapshot_cursors
       ? { ...state.entities.message_snapshot_cursors }
       : undefined;
@@ -249,7 +252,15 @@ function mergedState(
         const key = sessionMessageCursorKey(message.session_id, id);
         const snapCursor = incomingCursors?.[key];
         const delCursor = existingDeleted[key];
-        if (delCursor !== undefined && snapCursor !== undefined && snapCursor < delCursor) {
+        const clearCursor = existingCleared[message.session_id];
+        const reconciledCursor = existingReconciled[message.session_id];
+        if (
+          (delCursor !== undefined && snapCursor !== undefined && snapCursor < delCursor) ||
+          (clearCursor !== undefined && (snapCursor === undefined || snapCursor < clearCursor)) ||
+          (reconciledCursor !== undefined &&
+            snapCursor !== undefined &&
+            snapCursor < reconciledCursor)
+        ) {
           skippedMessageIds.add(id);
           for (const block of message.blocks) {
             for (const [field, fieldValue] of Object.entries(block)) {
@@ -313,8 +324,18 @@ function mergedState(
       }
     } else if (incomingCursors) {
       for (const [key, snapCursor] of Object.entries(incomingCursors)) {
+        const sep = key.indexOf('\0');
+        const sessionId = sep > 0 ? key.slice(0, sep) : '';
         const delCursor = existingDeleted[key];
-        if (delCursor !== undefined && snapCursor < delCursor) continue;
+        const clearCursor = sessionId ? existingCleared[sessionId] : undefined;
+        const reconciledCursor = sessionId ? existingReconciled[sessionId] : undefined;
+        if (
+          (delCursor !== undefined && snapCursor < delCursor) ||
+          (clearCursor !== undefined && snapCursor < clearCursor) ||
+          (reconciledCursor !== undefined && snapCursor < reconciledCursor)
+        ) {
+          continue;
+        }
         nextSnapshotCursors ??= {};
         const prevSnap = nextSnapshotCursors[key];
         if (prevSnap === undefined || snapCursor > prevSnap) {
@@ -338,7 +359,13 @@ function mergedState(
   }
 
   for (const [key, value] of Object.entries(effectiveSnapshot)) {
-    if (key === 'message_snapshot_cursors' || key === 'deleted_message_cursors') continue;
+    if (
+      key === 'message_snapshot_cursors' ||
+      key === 'deleted_message_cursors' ||
+      key === 'cleared_session_cursors'
+    ) {
+      continue;
+    }
     if (isEntityMapKey(key) && value) {
       Reflect.set(
         entities,
@@ -411,18 +438,22 @@ export function transcriptReconcileToken(
   return `${state.transcriptReconcileVersion}:${sessionVersion}`;
 }
 
-function historyRemovalSessionIds(
+function analyzeHistoryRemovals(
+  base: EntityState,
   frames: readonly TransportFrame[],
   gaps: readonly TransportGap[],
-): string[] {
+): { invalidatedSessionIds: string[]; clearedSessionIds: Set<string> } {
   const refusedKeys =
     gaps.length > 0 ? new Set(gaps.map((gap) => `${gap.event_name}\0${gap.cursor}`)) : null;
+  const processedCursors = new Set(base.processed_cursors);
   const sessionIds = new Set<string>();
+  const clearedSessionIds = new Set<string>();
   for (const frame of frames) {
     if (
       frame.eventName !== 'message.deleted' &&
       frame.eventName !== 'session.undo' &&
-      frame.eventName !== 'session.rewind'
+      frame.eventName !== 'session.rewind' &&
+      frame.eventName !== 'session.cleared'
     ) {
       continue;
     }
@@ -430,6 +461,7 @@ function historyRemovalSessionIds(
     const data = frame.data as
       | {
           entity_id?: unknown;
+          entity_revision?: unknown;
           scope?: { session_id?: unknown };
           payload?: { session_id?: unknown; id?: unknown };
         }
@@ -447,9 +479,44 @@ function historyRemovalSessionIds(
             data.entity_id.length > 0
           ? data.entity_id
           : '');
-    if (sid) sessionIds.add(sid);
+    if (!sid) continue;
+    if (
+      frame.cursor !== '' &&
+      frame.cursor !== '0' &&
+      (processedCursors.has(frame.cursor) || processedCursors.has(`${sid}\0${frame.cursor}`))
+    ) {
+      continue;
+    }
+    const reconciledFloor = base.reconciled_session_cursors?.[sid];
+    const frameTimelinePos = parseTimelineCursor(frame.cursor);
+    if (
+      reconciledFloor !== undefined &&
+      frameTimelinePos !== null &&
+      frameTimelinePos <= reconciledFloor
+    ) {
+      continue;
+    }
+    const entityId = typeof data?.entity_id === 'string' ? data.entity_id : undefined;
+    const entityRevision =
+      typeof data?.entity_revision === 'number' ? data.entity_revision : undefined;
+    if (
+      entityId &&
+      entityRevision !== undefined &&
+      entityRevision <= (base.revisions[entityId] ?? -1)
+    ) {
+      continue;
+    }
+    if (frame.eventName === 'session.cleared') {
+      const framePos = parseTimelineCursor(frame.cursor, entityRevision);
+      const previousCleared = base.cleared_session_cursors?.[sid];
+      if (framePos !== null && previousCleared !== undefined && framePos <= previousCleared) {
+        continue;
+      }
+      clearedSessionIds.add(sid);
+    }
+    sessionIds.add(sid);
   }
-  return [...sessionIds];
+  return { invalidatedSessionIds: [...sessionIds], clearedSessionIds };
 }
 
 export const useLiveStore = create<LiveStore>((set) => ({
@@ -508,20 +575,32 @@ export const useLiveStore = create<LiveStore>((set) => ({
             )
           : null;
       const { entities: reduced, gaps } = reduceFramesContained(state.entities, frames);
+      const { invalidatedSessionIds, clearedSessionIds } = analyzeHistoryRemovals(
+        state.entities,
+        frames,
+        gaps,
+      );
       let entities = reduced;
       if (keptByDetached) {
         for (const [sid, keepIds] of keptByDetached) {
+          if (clearedSessionIds.has(sid)) continue;
           entities = pruneSessionTranscriptWindow(entities, sid, keepIds);
         }
       }
       refused = gaps;
-      const invalidatedHistorySessions = historyRemovalSessionIds(frames, gaps);
+      let nextDetached: Record<string, true> | undefined;
+      for (const sid of clearedSessionIds) {
+        if (sid in state.detachedTranscriptSessions) {
+          nextDetached ??= { ...state.detachedTranscriptSessions };
+          delete nextDetached[sid];
+        }
+      }
       const nextVersions =
-        invalidatedHistorySessions.length > 0
+        invalidatedSessionIds.length > 0
           ? { ...state.sessionTranscriptReconcileVersions }
           : undefined;
       if (nextVersions) {
-        for (const sid of invalidatedHistorySessions) {
+        for (const sid of invalidatedSessionIds) {
           nextVersions[sid] = (nextVersions[sid] ?? 0) + 1;
         }
       }
@@ -529,6 +608,7 @@ export const useLiveStore = create<LiveStore>((set) => ({
         entities,
         frameGaps: [...state.frameGaps, ...gaps].slice(-MAX_RETAINED_FRAME_GAPS),
         error: undefined,
+        ...(nextDetached ? { detachedTranscriptSessions: nextDetached } : {}),
         ...(nextVersions ? { sessionTranscriptReconcileVersions: nextVersions } : {}),
       };
     });
@@ -567,6 +647,7 @@ export const useLiveStore = create<LiveStore>((set) => ({
           : {}),
         message_snapshot_cursors: snapshot.message_snapshot_cursors ?? {},
         deleted_message_cursors: {},
+        cleared_session_cursors: snapshot.cleared_session_cursors ?? {},
         reconciled_session_cursors:
           snapshot.reconciled_session_cursors ?? state.entities.reconciled_session_cursors ?? {},
         session_cursors: snapshot.session_cursors ?? state.entities.session_cursors ?? {},

@@ -99,6 +99,7 @@ export function withoutSessionsData(
     entities.deleted_message_cursors,
     sessionIds,
   );
+  next.cleared_session_cursors = withoutKeys(entities.cleared_session_cursors, sessionIds);
   next.reconciled_session_cursors = withoutKeys(entities.reconciled_session_cursors, sessionIds);
   next.session_cursors = withoutKeys(entities.session_cursors, sessionIds);
   if (

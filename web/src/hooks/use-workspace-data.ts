@@ -8,7 +8,7 @@ import {
 import { queryKeys } from '@/lib/query-keys';
 import { QUERY_RESULT_FIELDS } from '@/lib/query-notify';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
-import { messageSnapshotCursors, TransportError } from '@clio/core/v3';
+import { messageSnapshotCursors, parseSnapshotCursor, TransportError } from '@clio/core/v3';
 import { retryRead } from '@/lib/connection-attempt';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as workspaceRouteState from '@/components/clio/workspace-route-state';
@@ -588,8 +588,23 @@ export function useWorkspaceData({
       writeReloadAllSessions(scope, waitingSessions.data);
     }
   }, [scope, waitingSessions.data, waitingSessions.isPlaceholderData]);
+  const clearedCursor = useLiveStore((state) =>
+    sessionId ? state.entities.cleared_session_cursors?.[sessionId] : undefined,
+  );
+  const reconciledCursor = useLiveStore((state) =>
+    sessionId ? state.entities.reconciled_session_cursors?.[sessionId] : undefined,
+  );
+  const transcriptCursor = parseSnapshotCursor(transcript.data?.cursor);
+  const transcriptStale =
+    (clearedCursor !== undefined &&
+      (transcriptCursor === null || transcriptCursor < clearedCursor)) ||
+    (reconciledCursor !== undefined &&
+      transcriptCursor !== null &&
+      transcriptCursor < reconciledCursor);
   const activeTranscriptData =
-    transcript.data && !isTranscriptSnapshotRetired(transcript.data) ? transcript.data : undefined;
+    transcript.data && !isTranscriptSnapshotRetired(transcript.data) && !transcriptStale
+      ? transcript.data
+      : undefined;
   useEffect(() => {
     if (!activeTranscriptData) return;
     // While the reader has scrolled far back into history (newer pages evicted),

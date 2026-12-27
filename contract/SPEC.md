@@ -2844,6 +2844,7 @@ resource.processing_failed implemented
 resource.processing_started implemented
 resource.ready implemented
 resource.upload_progress implemented
+session.cleared implemented
 session.rewind implemented
 session.settings.updated implemented
 session.undo implemented

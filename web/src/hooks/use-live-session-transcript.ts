@@ -543,7 +543,9 @@ export function useLiveSessionTranscript(
         let replayedAuthoritativeHistory = false;
         for (const replayed of framesToReplay) {
           if (
-            (replayed.eventName === 'session.rewind' || replayed.eventName === 'session.undo') &&
+            (replayed.eventName === 'session.cleared' ||
+              replayed.eventName === 'session.rewind' ||
+              replayed.eventName === 'session.undo') &&
             isLiveHistoryEventForSession(replayed, sessionId, snapshotFloor)
           ) {
             replayedAuthoritativeHistory = true;
@@ -795,7 +797,9 @@ export function useLiveSessionTranscript(
               // buffer post-gap frames while a read is in flight so newer events
               // survive while older queued frames and heartbeats cannot clear the gap.
               if (
-                (frame.eventName === 'session.rewind' || frame.eventName === 'session.undo') &&
+                (frame.eventName === 'session.cleared' ||
+                  frame.eventName === 'session.rewind' ||
+                  frame.eventName === 'session.undo') &&
                 isLiveHistoryEventForSession(frame, sessionId, reconciledFloor)
               ) {
                 suppressParentForGapGen = null;
@@ -829,13 +833,16 @@ export function useLiveSessionTranscript(
             batcherSlot.current?.push(frame);
             if (
               frame.eventName === 'message.deleted' ||
+              frame.eventName === 'session.cleared' ||
               frame.eventName === 'session.undo' ||
               frame.eventName === 'session.rewind'
             ) {
               batcherSlot.current?.flush();
             }
             if (
-              (frame.eventName === 'session.rewind' || frame.eventName === 'session.undo') &&
+              (frame.eventName === 'session.cleared' ||
+                frame.eventName === 'session.rewind' ||
+                frame.eventName === 'session.undo') &&
               isLiveHistoryEventForSession(frame, sessionId, reconciledFloor)
             ) {
               restorePending = true;
@@ -1303,6 +1310,7 @@ function stateFromSnapshot(
     reconciled_session_cursors:
       sessionId && snapshotFloor !== null ? { [sessionId]: snapshotFloor } : {},
     deleted_message_cursors: {},
+    cleared_session_cursors: {},
   };
 }
 
@@ -1319,7 +1327,7 @@ function reduceTranscriptBatch(
     : reduced;
 
   const removal = analyzeHistoryRemovalFrames(base.entities, frames, gaps, sessionId);
-  if (removal.deletedIds.size === 0 && !removal.unverifiedRollback) {
+  if (removal.deletedIds.size === 0 && !removal.unverifiedRollback && !removal.cleared) {
     return { ...base, entities: nextEntities };
   }
 
@@ -1339,6 +1347,23 @@ function reduceTranscriptBatch(
         stalled: true,
         cursorInvalidated: true,
         error: rollbackError,
+      },
+    };
+  }
+
+  if (removal.cleared) {
+    return {
+      ...base,
+      historyMutationVersion: nextHistoryMutationVersion,
+      entities: nextEntities,
+      pagination: {
+        nextCursor: null,
+        seenCursors: [],
+        loading: false,
+        startReached: true,
+        stalled: false,
+        cursorInvalidated: false,
+        error: undefined,
       },
     };
   }
@@ -1462,7 +1487,12 @@ function analyzeHistoryRemovalFrames(
   frames: readonly TransportFrame[],
   gaps: readonly TransportGap[],
   sessionId: string,
-): { deletedIds: Set<string>; upsertedInBatch: Set<string>; unverifiedRollback: boolean } {
+): {
+  deletedIds: Set<string>;
+  upsertedInBatch: Set<string>;
+  unverifiedRollback: boolean;
+  cleared: boolean;
+} {
   const refusedKeys =
     gaps.length > 0 ? new Set(gaps.map((gap) => `${gap.event_name}\0${gap.cursor}`)) : null;
   const processedCursors = new Set(base.processed_cursors);
@@ -1470,10 +1500,16 @@ function analyzeHistoryRemovalFrames(
   const deletedIds = new Set<string>();
   const upsertedInBatch = new Set<string>();
   let unverifiedRollback = false;
+  let cleared = false;
 
   for (const frame of frames) {
     if (refusedKeys?.has(`${frame.eventName}\0${frame.cursor}`)) continue;
-    if (frame.cursor && processedCursors.has(frame.cursor)) continue;
+    if (
+      frame.cursor &&
+      (processedCursors.has(frame.cursor) || processedCursors.has(`${sessionId}\0${frame.cursor}`))
+    ) {
+      continue;
+    }
 
     if (frame.eventName === 'message.upserted') {
       const data = frame.data as
@@ -1492,6 +1528,7 @@ function analyzeHistoryRemovalFrames(
 
     if (
       frame.eventName !== 'message.deleted' &&
+      frame.eventName !== 'session.cleared' &&
       frame.eventName !== 'session.undo' &&
       frame.eventName !== 'session.rewind'
     ) {
@@ -1562,6 +1599,15 @@ function analyzeHistoryRemovalFrames(
       continue;
     }
 
+    if (frame.eventName === 'session.cleared') {
+      const previousCleared = base.cleared_session_cursors?.[sessionId];
+      if (framePos !== null && previousCleared !== undefined && framePos <= previousCleared) {
+        continue;
+      }
+      cleared = true;
+      continue;
+    }
+
     const rawIds = Array.isArray(data?.payload?.deleted_message_ids)
       ? data.payload.deleted_message_ids.filter(
           (id): id is string => typeof id === 'string' && id.length > 0,
@@ -1576,7 +1622,7 @@ function analyzeHistoryRemovalFrames(
     }
   }
 
-  return { deletedIds, upsertedInBatch, unverifiedRollback };
+  return { deletedIds, upsertedInBatch, unverifiedRollback, cleared };
 }
 
 function isContiguousTailRemoval(
@@ -1626,11 +1672,18 @@ function mergeOlderPageIntoEntities(
 ): { entities: EntityState; newlyAddedCount: number; staleRollbackPage: boolean } {
   const existingDeleted = base.deleted_message_cursors ?? {};
   const maxDeletedCursor = maxDeletedCursorForSession(existingDeleted, sessionId);
+  const clearedCursor = base.cleared_session_cursors?.[sessionId];
+  const rollbackFloor =
+    maxDeletedCursor !== null && clearedCursor !== undefined
+      ? Math.max(maxDeletedCursor, clearedCursor)
+      : maxDeletedCursor !== null
+        ? maxDeletedCursor
+        : (clearedCursor ?? null);
   const pageCursor = parseSnapshotCursor(page.cursor);
   // A page whose snapshot cursor predates (or cannot be proved at/after) a
-  // recorded rollback in this session belongs to a pre-rollback timeline: never
-  // merge its rows or unlock completeness.
-  if (maxDeletedCursor !== null && (pageCursor === null || pageCursor < maxDeletedCursor)) {
+  // recorded rollback or clear in this session belongs to an older timeline:
+  // never merge its rows or unlock completeness.
+  if (rollbackFloor !== null && (pageCursor === null || pageCursor < rollbackFloor)) {
     return { entities: base, newlyAddedCount: 0, staleRollbackPage: true };
   }
 
