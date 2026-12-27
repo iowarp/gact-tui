@@ -48226,7 +48226,12 @@ msgstr "この結果を生んだ呼び出しではファイルが書き込まれ
 msgid "The certificate could not be trusted."
 msgstr "証明書を信頼できませんでした。"
 
+#: src/providers/connection-provider.tsx
+msgid "The change could not be saved, and the sign-in stored for this address could not be cleared."
+msgstr "変更を保存できず、このアドレスに保存されたサインインも消去できませんでした。"
+
 #: src/components/clio/settings-web-search.tsx
+#: src/providers/connection-provider.tsx
 msgid "The change could not be saved."
 msgstr "変更を保存できませんでした。"
 

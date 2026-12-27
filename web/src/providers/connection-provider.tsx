@@ -844,7 +844,14 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
           // Avoid leaving a newly written sign-in attached to an unrelated saved
           // identity (or orphaned) when local persistence fails.
           if (storedCredential && (!displaced || !sameSavedConnection(displaced, normalized))) {
-            await deleteConnectionCredential(endpoint).catch(() => undefined);
+            try {
+              await deleteConnectionCredential(endpoint);
+            } catch {
+              throw new Error(
+                t`The change could not be saved, and the sign-in stored for this address could not be cleared.`,
+                { cause: error },
+              );
+            }
           }
           throw error;
         }

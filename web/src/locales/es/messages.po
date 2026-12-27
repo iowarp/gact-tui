@@ -48226,7 +48226,12 @@ msgstr "Las llamadas que produjeron este resultado no escribieron ningún archiv
 msgid "The certificate could not be trusted."
 msgstr "No se pudo confiar en el certificado."
 
+#: src/providers/connection-provider.tsx
+msgid "The change could not be saved, and the sign-in stored for this address could not be cleared."
+msgstr "No se pudo guardar el cambio y no se pudo borrar el inicio de sesión guardado para esta dirección."
+
 #: src/components/clio/settings-web-search.tsx
+#: src/providers/connection-provider.tsx
 msgid "The change could not be saved."
 msgstr "No se pudo guardar el cambio."
 

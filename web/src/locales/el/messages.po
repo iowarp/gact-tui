@@ -48226,7 +48226,12 @@ msgstr "Οι κλήσεις πίσω από αυτό το αποτέλεσμα �
 msgid "The certificate could not be trusted."
 msgstr "Δεν ήταν δυνατή η εμπιστοσύνη του πιστοποιητικού."
 
+#: src/providers/connection-provider.tsx
+msgid "The change could not be saved, and the sign-in stored for this address could not be cleared."
+msgstr "Δεν ήταν δυνατή η αποθήκευση της αλλαγής και δεν ήταν δυνατή η εκκαθάριση της αποθηκευμένης σύνδεσης για αυτήν τη διεύθυνση."
+
 #: src/components/clio/settings-web-search.tsx
+#: src/providers/connection-provider.tsx
 msgid "The change could not be saved."
 msgstr "Δεν ήταν δυνατή η αποθήκευση της αλλαγής."
 

@@ -48208,7 +48208,12 @@ msgstr ""
 msgid "The certificate could not be trusted."
 msgstr ""
 
+#: src/providers/connection-provider.tsx
+msgid "The change could not be saved, and the sign-in stored for this address could not be cleared."
+msgstr ""
+
 #: src/components/clio/settings-web-search.tsx
+#: src/providers/connection-provider.tsx
 msgid "The change could not be saved."
 msgstr ""
 
