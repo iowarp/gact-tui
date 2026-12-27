@@ -1,6 +1,6 @@
 import type { Message, Session } from '@clio/core/v3';
 import { EyeIcon, MessageSquareQuoteIcon, QuoteIcon, SendIcon } from 'lucide-react';
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -26,7 +26,7 @@ export interface ClioMoreDetailsPanelProps {
   side?: Session;
   selection?: AgentAnswerTextSelection;
   opening: boolean;
-  onAsk: (text: string) => Promise<void>;
+  onAsk: (text: string, expectedSideId?: string) => Promise<boolean | void>;
   onClose: () => void;
   /** Attach an aside answer to the main composer as a quote. */
   onAddToChat: (text: string) => void;
@@ -55,7 +55,22 @@ export function ClioMoreDetailsPanel({
   onAddToChat,
 }: ClioMoreDetailsPanelProps) {
   const [draft, setDraft] = useState('');
-  const [asking, setAsking] = useState(false);
+  const [askingSideId, setAskingSideId] = useState<string | null>(null);
+  const [askError, setAskError] = useState<{ sideId: string; message: string } | null>(null);
+  const activeSideIdRef = useRef<string | undefined>(side?.id);
+  const mountedRef = useRef(true);
+  const inFlightAskRef = useRef<{ token: number; sideId: string } | null>(null);
+  const askTokenRef = useRef(0);
+  useLayoutEffect(() => {
+    activeSideIdRef.current = side?.id;
+  }, [side?.id]);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      activeSideIdRef.current = undefined;
+    };
+  }, []);
   const { entities, messages, transcript, earlier, history, isReloading, reload } =
     useLiveSessionTranscript(workspaceId, side?.id, 'aside');
   // The aside carries the parent's history as context; its own exchange is
@@ -72,6 +87,10 @@ export function ClioMoreDetailsPanel({
   const answering = Boolean(
     side && isSessionActive(entities.sessions[side.id]?.state ?? 'completed'),
   );
+  const asking = Boolean(side && askingSideId === side.id);
+  const visibleAskError =
+    side && askError && askError.sideId === side.id ? askError.message : undefined;
+  const canAsk = Boolean(side && !asking && !answering && draft.trim());
   const recovery = resolveTranscriptRecoveryState({
     active: Boolean(side),
     history,
@@ -90,14 +109,36 @@ export function ClioMoreDetailsPanel({
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    const text = draft.trim();
-    if (!text || !side) return;
-    setAsking(true);
+    const targetSideId = side?.id;
+    const sentDraft = draft;
+    const text = sentDraft.trim();
+    if (!targetSideId || !text || answering) return;
+    if (inFlightAskRef.current?.sideId === targetSideId) return;
+
+    const token = ++askTokenRef.current;
+    inFlightAskRef.current = { token, sideId: targetSideId };
+    setAskingSideId(targetSideId);
+    setAskError((current) => (current?.sideId === targetSideId ? null : current));
     try {
-      await onAsk(text);
-      setDraft('');
+      const sent = await onAsk(text, targetSideId);
+      if (sent === false || activeSideIdRef.current !== targetSideId) return;
+      setDraft((current) => (current === sentDraft ? '' : current));
+    } catch (error) {
+      if (activeSideIdRef.current !== targetSideId) return;
+      const message =
+        error instanceof Error && error.message.trim()
+          ? error.message
+          : t`The service rejected it.`;
+      setAskError({ sideId: targetSideId, message });
     } finally {
-      setAsking(false);
+      if (inFlightAskRef.current?.token === token) {
+        inFlightAskRef.current = null;
+      }
+      if (mountedRef.current) {
+        setAskingSideId((current) =>
+          askTokenRef.current === token && current === targetSideId ? null : current,
+        );
+      }
     }
   };
 
@@ -158,6 +199,11 @@ export function ClioMoreDetailsPanel({
           )}
         </div>
         <form className="grid gap-2 border-t p-3" onSubmit={(event) => void submit(event)}>
+          {visibleAskError ? (
+            <p className="break-words text-xs text-destructive" role="alert">
+              {visibleAskError}
+            </p>
+          ) : null}
           <Textarea
             aria-label={t`Ask a follow-up question`}
             className="min-h-16 resize-none text-sm"
@@ -166,7 +212,7 @@ export function ClioMoreDetailsPanel({
             onKeyDown={(event) => {
               if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                 event.preventDefault();
-                event.currentTarget.form?.requestSubmit();
+                if (canAsk) event.currentTarget.form?.requestSubmit();
               }
             }}
             placeholder={t`Ask a follow-up about this passage…`}
@@ -185,11 +231,7 @@ export function ClioMoreDetailsPanel({
               <MessageSquareQuoteIcon aria-hidden="true" />
               {t`Add answer to chat`}
             </Button>
-            <Button
-              disabled={!side || asking || answering || !draft.trim()}
-              size="sm"
-              type="submit"
-            >
+            <Button disabled={!canAsk} size="sm" type="submit">
               <SendIcon aria-hidden="true" />
               {t`Ask`}
             </Button>
