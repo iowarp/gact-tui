@@ -447,7 +447,7 @@ export function useSessionLiveStream({
           predicate: streamPredicate,
         }),
         queryClient.invalidateQueries({
-          queryKey: queryKeys.sessionContext(settings.endpoint, sessionId),
+          queryKey: queryKeys.sessionContext(scope, sessionId),
         }),
         queryClient.invalidateQueries({
           queryKey: externalAgentQueryKeys.diff(scope, sessionId),
@@ -626,7 +626,7 @@ export function useSessionLiveStream({
             predicate: (query) => query.queryKey[3] !== 'processes' && streamPredicate(query),
           }),
           queryClient.invalidateQueries({
-            queryKey: queryKeys.sessionContext(settings.endpoint, sessionId),
+            queryKey: queryKeys.sessionContext(scope, sessionId),
           }),
           queryClient.invalidateQueries({
             queryKey: externalAgentQueryKeys.diff(scope, sessionId),
@@ -1135,7 +1135,7 @@ export function queryInvalidationKeysForEvent({
       queryKeys.transcript(scope, sessionId),
       queryKeys.allSessionReads(endpoint),
       queryKeys.sessionArtifacts(scope, sessionId),
-      queryKeys.sessionContext(endpoint, sessionId),
+      queryKeys.sessionContext(scope, sessionId),
       queryKeys.pendingSteers(endpoint, scope, sessionId),
       queryKeys.sessionsWaiting(endpoint),
       queryKeys.pendingInteractions(scope),
@@ -1153,7 +1153,7 @@ export function queryInvalidationKeysForEvent({
       // a newly returned resource link never waits for a page reload.
       queryKeys.sessionArtifacts(scope, sessionId),
       queryKeys.sessionObservability(scope, sessionId),
-      queryKeys.sessionContext(endpoint, sessionId),
+      queryKeys.sessionContext(scope, sessionId),
       queryKeys.key('task-flow', endpoint, sessionId),
       queryKeys.key('flow-questions', endpoint, sessionId),
       queryKeys.key('flow-task-record', endpoint, sessionId),

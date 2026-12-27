@@ -212,10 +212,10 @@ export const queryKeys = {
     ['execution-provenance', scope, sessionId, provider, limit] as const,
   sessionArtifacts: (scope: string, sessionId: string) =>
     ['session-artifacts', scope, sessionId] as const,
-  sessionContext: (endpoint: string, sessionId: string) =>
-    ['session-context', endpoint, sessionId] as const,
-  sessionContextState: (endpoint: string, sessionId: string, scope: string) =>
-    [...queryKeys.sessionContext(endpoint, sessionId), 'state', scope] as const,
+  sessionContext: (scope: string, sessionId: string) =>
+    ['session-context', scope, sessionId] as const,
+  sessionContextState: (scope: string, sessionId: string, agentScope: string) =>
+    [...queryKeys.sessionContext(scope, sessionId), 'state', agentScope] as const,
   sessionObservability: (scope: string, sessionId: string) =>
     ['session-observability', scope, sessionId] as const,
   sessionObservabilityDetail: (

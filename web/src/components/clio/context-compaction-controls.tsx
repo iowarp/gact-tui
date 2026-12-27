@@ -35,7 +35,8 @@ export function ContextCompactionControls({
 }) {
   const enabled = context.autocompact_enabled ?? true;
   const threshold = Math.round((context.autocompact_pct ?? 0.85) * 100);
-  const [draft, setDraft] = useState<number>();
+  const [draftState, setDraftState] = useState<{ context: ContextSnapshot; value: number }>();
+  const draft = draftState?.context === context ? draftState.value : undefined;
   return (
     <ContextDisclosure label={t`Compaction settings`}>
       <div className="grid gap-3 text-xs">
@@ -59,11 +60,13 @@ export function ContextCompactionControls({
             step={5}
             value={[draft ?? threshold]}
             disabled={!enabled || !onUpdatePreferences || preferencesPending}
-            onValueChange={(value) => setDraft(value[0])}
+            onValueChange={(value) => {
+              if (value[0] !== undefined) setDraftState({ context, value: value[0] });
+            }}
             onValueCommit={(value) => {
               if (value[0] !== undefined && value[0] !== threshold)
                 void onUpdatePreferences?.({ autocompact_pct: value[0] / 100 });
-              setDraft(undefined);
+              setDraftState(undefined);
             }}
           />
           <span className="tabular-nums">{draft ?? threshold}%</span>

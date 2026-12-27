@@ -293,6 +293,7 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
         resets.push(
           queryClient.resetQueries({ queryKey: queryKeys.transcript(targetScope, id) }),
           queryClient.resetQueries({ queryKey: queryKeys.sessionArtifacts(targetScope, id) }),
+          queryClient.resetQueries({ queryKey: queryKeys.sessionContext(targetScope, id) }),
           queryClient.resetQueries({ queryKey: queryKeys.sessionObservability(targetScope, id) }),
         );
       }
@@ -312,7 +313,6 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
       }
       for (const id of ids) {
         resets.push(
-          queryClient.resetQueries({ queryKey: queryKeys.key('session-context', endpoint, id) }),
           queryClient.resetQueries({
             queryKey: queryKeys.key('sessions', endpoint, 'family', id),
           }),
