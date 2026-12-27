@@ -44,6 +44,7 @@ export interface ArchiveTranscripts {
 const MESSAGES_PATH = /^\/v1\/sessions\/([^/?]+)\/messages(?:\?.*)?$/u;
 const SESSION_TOOLS_PATH = /^\/v1\/sessions\/([^/?]+)\/tools\?(.+)$/u;
 const SCIENCE_LOG_PATH = /^\/v1\/sessions\/([^/?]+)\/science-log$/u;
+const SCIENCE_LOG_KEY = /^GET \/v1\/sessions\/([^/?]+)\/science-log$/u;
 const COMPUTE_PULL_PATH = /^\/v1\/compute\/jobs\/([^/?]+)\/results\/pull$/u;
 const TASKS_OBSERVE_PATH = /^\/v1\/sessions\/([^/?]+)\/tasks\/observe$/u;
 const GLOBAL_TASKS_QUERY_PATH = /^\/v1\/tasks\/query(?:\?(.*))?$/u;
@@ -82,6 +83,25 @@ function record(value: unknown): Record<string, unknown> | undefined {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : undefined;
+}
+
+function decodeSessionId(encoded: string): string | undefined {
+  try {
+    return decodeURIComponent(encoded);
+  } catch {
+    return undefined;
+  }
+}
+
+function scienceLogProvesSession(scienceLog: unknown, sessionId: string): boolean {
+  const payload = record(scienceLog);
+  if (!payload) return false;
+  if (payload['session_id'] === sessionId) return true;
+  if (payload['in_study'] !== true) return false;
+  if (payload['root_session_id'] === sessionId) return true;
+  const branches = payload['branches'];
+  if (!Array.isArray(branches)) return false;
+  return branches.some((branch) => record(branch)?.['session_id'] === sessionId);
 }
 
 /** Read captured responses and query captured tables; never contacts a live service. */
@@ -170,17 +190,33 @@ export class ArchiveTransport implements ClioTransport {
     if (transcript !== undefined) return request.decode(transcript);
     let key = sessionReviewRequestKey(request.method, request.path);
     let response: ArchiveRecordedResponse | undefined = this.snapshot.responses[key];
+    const hadAlias = Boolean(response?.same_as);
+    const visitedKeys = new Set<string>([key]);
+    let aliasBroken = false;
     // A read stored once for several paths (a study read by each of its branches).
     for (let hops = 0; response?.same_as && hops < 4; hops += 1) {
-      key = response.same_as;
+      const nextKey = response.same_as;
+      if (visitedKeys.has(nextKey)) {
+        aliasBroken = true;
+        response = undefined;
+        break;
+      }
+      visitedKeys.add(nextKey);
+      key = nextKey;
       response = this.snapshot.responses[key];
+    }
+    if (response?.same_as) {
+      aliasBroken = true;
+      response = undefined;
     }
     if (response && !response.same_as) return this.resolveResponse(request, response);
 
-    if (SCIENCE_LOG_PATH.test(request.path) && this.pieceStore?.index.science_log_piece) {
-      const scienceLog = await this.pieceStore.loadScienceLog();
-      if (scienceLog !== undefined) return request.decode(scienceLog);
-    }
+    const scienceLog = await this.rootScienceLogFallback(request.path, {
+      hadAlias,
+      aliasBroken,
+      resolvedKey: key,
+    });
+    if (scienceLog !== undefined) return request.decode(scienceLog);
 
     const synthetic = await this.syntheticGet(request);
     if (synthetic !== undefined) return request.decode(synthetic);
@@ -190,6 +226,43 @@ export class ArchiveTransport implements ClioTransport {
       404,
       'archive_content_unavailable',
     );
+  }
+
+  /**
+   * `index.science_log_piece` stores only the archive root session's science log.
+   * Use it only when the request targets that root session directly or follows an
+   * intact `same_as` link to the root session's science-log key, and the loaded
+   * payload itself proves identity for the requested session.
+   */
+  private async rootScienceLogFallback(
+    path: string,
+    alias: { hadAlias: boolean; aliasBroken: boolean; resolvedKey: string },
+  ): Promise<unknown> {
+    if (alias.aliasBroken || !this.pieceStore?.index.science_log_piece) return undefined;
+    const pathMatch = path.match(SCIENCE_LOG_PATH);
+    if (!pathMatch) return undefined;
+    const requestedSessionId = decodeSessionId(pathMatch[1]!);
+    const rootSessionId = this.pieceStore.sessions[0]?.session.id;
+    if (!requestedSessionId || !rootSessionId) return undefined;
+
+    if (alias.hadAlias) {
+      const targetMatch = alias.resolvedKey.match(SCIENCE_LOG_KEY);
+      const targetSessionId = targetMatch ? decodeSessionId(targetMatch[1]!) : undefined;
+      if (targetSessionId !== rootSessionId) return undefined;
+    } else if (requestedSessionId !== rootSessionId) {
+      return undefined;
+    }
+
+    const scienceLog = await this.pieceStore.loadScienceLog();
+    if (scienceLog === undefined) return undefined;
+    if (!scienceLogProvesSession(scienceLog, rootSessionId)) return undefined;
+    if (
+      requestedSessionId !== rootSessionId &&
+      !scienceLogProvesSession(scienceLog, requestedSessionId)
+    ) {
+      return undefined;
+    }
+    return scienceLog;
   }
 
   private async resolveResponse<T>(
