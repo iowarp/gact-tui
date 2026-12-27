@@ -1,3 +1,4 @@
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { invalidateQueriesInBackground } from '@/lib/query-invalidation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -13,6 +14,7 @@ export function useSessionCommands(sessionId: string, workspaceId: string) {
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const commands = useQuery({
     queryKey: queryKeys.key('commands', settings.endpoint, workspaceId, sessionId),
     queryFn: ({ signal }) => repository.commands(signal, { sessionId, workspaceId }),
@@ -24,7 +26,7 @@ export function useSessionCommands(sessionId: string, workspaceId: string) {
       repository.dispatchCommand(sessionId, commandId, input),
     onSuccess: () => {
       invalidateQueriesInBackground(queryClient, [
-        queryKeys.key('transcript', settings.endpoint, sessionId),
+        queryKeys.transcript(scope, sessionId),
         sessionObservabilityQueryKey(settings.endpoint, sessionId),
       ]);
     },

@@ -370,7 +370,7 @@ export function RunsExplorer({
   const flowTranscripts = useQueries({
     queries: orderedFlowSessions.map((session, index) => ({
       enabled: category === 'flows' && index < flowScanLimit,
-      queryKey: queryKeys.transcript(settings.endpoint, session.id, 'flow-tools'),
+      queryKey: queryKeys.transcript(scope, session.id, 'flow-tools'),
       queryFn: async ({ signal }: { signal: AbortSignal }) =>
         retainFlowTools(await repository.transcript(session.id, signal)),
       staleTime: RUNS_POLL_MS,

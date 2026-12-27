@@ -169,7 +169,7 @@ export function useSessionLiveStream({
     const invalidations = new QueryInvalidationBatcher(queryClient);
     // Science log entries merge into the study read once per display frame.
     const science = new ScienceEntryMerger(queryClient, settings.endpoint, sessionId);
-    const liveSources = new LiveSourceRefresher(queryClient, settings.endpoint, sessionId);
+    const liveSources = new LiveSourceRefresher(queryClient, settings.endpoint, scope, sessionId);
     let pendingHistoryResetTimer: number | undefined;
     const isHistoryRemovalEvent = (eventName: string) =>
       eventName === 'message.deleted' ||
@@ -177,9 +177,9 @@ export function useSessionLiveStream({
       eventName === 'session.rewind';
     const retireSessionTranscript = (targetSessionId: string) => {
       retireReloadTranscript(
-        settings.endpoint,
+        scope,
         targetSessionId,
-        queryClient.getQueryData(queryKeys.transcriptPage(settings.endpoint, targetSessionId)),
+        queryClient.getQueryData(queryKeys.transcriptPage(scope, targetSessionId)),
       );
     };
     const runAuthoritativeHistoryRefresh = () => {
@@ -396,7 +396,7 @@ export function useSessionLiveStream({
       );
       queryClient.setQueryData(queryKeys.workspaces(settings.endpoint), workspaces);
       queryClient.setQueryData(queryKeys.sessionFamily(settings.endpoint, sessionId), sessions);
-      queryClient.setQueryData(queryKeys.transcriptPage(settings.endpoint, sessionId), transcript);
+      queryClient.setQueryData(queryKeys.transcriptPage(scope, sessionId), transcript);
       reconcileSnapshots({
         workspaces: recordById(workspaces),
         sessions: recordById(sessions),
@@ -437,7 +437,7 @@ export function useSessionLiveStream({
           queryKey: queryKeys.providerCatalog(settings.endpoint, scope),
         }),
         queryClient.invalidateQueries({
-          queryKey: queryKeys.sessionArtifacts(settings.endpoint, sessionId),
+          queryKey: queryKeys.sessionArtifacts(scope, sessionId),
         }),
         queryClient.invalidateQueries({
           queryKey: queryKeys.sessionObservability(settings.endpoint, sessionId),
@@ -533,10 +533,7 @@ export function useSessionLiveStream({
         );
         queryClient.setQueryData(queryKeys.workspaces(settings.endpoint), workspaces);
         queryClient.setQueryData(queryKeys.sessionFamily(settings.endpoint, sessionId), sessions);
-        queryClient.setQueryData(
-          queryKeys.transcriptPage(settings.endpoint, sessionId),
-          transcript,
-        );
+        queryClient.setQueryData(queryKeys.transcriptPage(scope, sessionId), transcript);
         reconcileSnapshots({
           workspaces: recordById(workspaces),
           sessions: recordById(sessions),
@@ -641,7 +638,7 @@ export function useSessionLiveStream({
           ...(replayedHistoryMutation
             ? [
                 queryClient.invalidateQueries({
-                  queryKey: queryKeys.transcript(settings.endpoint, sessionId),
+                  queryKey: queryKeys.transcript(scope, sessionId),
                 }),
               ]
             : []),
@@ -656,7 +653,7 @@ export function useSessionLiveStream({
             queryKey: queryKeys.key('pending-questions', settings.endpoint),
           }),
           queryClient.invalidateQueries({
-            queryKey: queryKeys.sessionArtifacts(settings.endpoint, sessionId),
+            queryKey: queryKeys.sessionArtifacts(scope, sessionId),
           }),
           queryClient.invalidateQueries({
             queryKey: queryKeys.queuedMessages(settings.endpoint, scope, sessionId),
@@ -1072,7 +1069,7 @@ export function queryInvalidationKeysForEvent({
   if (eventName === 'a2ui.surface.upserted' && cursor === '') return [];
   const keys: QueryKey[] = [];
   if (eventName === 'task.updated' && taskOwnerSessionId === sessionId && taskInvocationId) {
-    keys.push(queryKeys.transcript(endpoint, sessionId));
+    keys.push(queryKeys.transcript(scope, sessionId));
   }
   if (isPendingInteractionEvent(eventName)) {
     // Approvals and questions are both read unscoped now (a descendant
@@ -1136,13 +1133,13 @@ export function queryInvalidationKeysForEvent({
     );
   }
   if (isSessionArtifactEvent(eventName)) {
-    keys.push(queryKeys.sessionArtifacts(endpoint, sessionId));
+    keys.push(queryKeys.sessionArtifacts(scope, sessionId));
   }
   if (eventName === 'session.undo' || eventName === 'session.rewind') {
     keys.push(
-      queryKeys.transcript(endpoint, sessionId),
+      queryKeys.transcript(scope, sessionId),
       queryKeys.allSessionReads(endpoint),
-      queryKeys.sessionArtifacts(endpoint, sessionId),
+      queryKeys.sessionArtifacts(scope, sessionId),
       queryKeys.sessionContext(endpoint, sessionId),
       queryKeys.pendingSteers(endpoint, scope, sessionId),
       queryKeys.sessionsWaiting(endpoint),
@@ -1154,12 +1151,12 @@ export function queryInvalidationKeysForEvent({
   }
   if (eventName === 'message.completed') {
     keys.push(
-      queryKeys.transcript(endpoint, sessionId),
+      queryKeys.transcript(scope, sessionId),
       queryKeys.allSessionReads(endpoint),
       // Artifact lifecycle records are emitted as semantic events on current
       // runtimes. Reconcile the registry at the authoritative turn boundary so
       // a newly returned resource link never waits for a page reload.
-      queryKeys.sessionArtifacts(endpoint, sessionId),
+      queryKeys.sessionArtifacts(scope, sessionId),
       queryKeys.sessionObservability(endpoint, sessionId),
       queryKeys.sessionContext(endpoint, sessionId),
       queryKeys.key('task-flow', endpoint, sessionId),

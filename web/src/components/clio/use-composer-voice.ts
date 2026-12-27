@@ -246,11 +246,12 @@ export function useComposerVoice({
 
   const allMessages = useLiveStore((state) => state.entities.messages);
 
+  const connectionScopeKey = connectionScope(connection);
   const conversationPlainTexts = useMemo(() => {
     if (!settings.sessionNames || !sessionId) return [];
     const byId = new Map<string, Message>();
     const cached = queryClient.getQueryData<TranscriptSnapshot>(
-      queryKeys.transcriptPage(connection.endpoint, sessionId),
+      queryKeys.transcriptPage(connectionScopeKey, sessionId),
     );
     if (cached?.messages) {
       for (const message of cached.messages) {
@@ -264,7 +265,7 @@ export function useComposerVoice({
     }
     const ordered = [...byId.values()].sort((a, b) => a.created_at.localeCompare(b.created_at));
     return extractMessagePlainTexts(ordered.slice(-30));
-  }, [allMessages, connection.endpoint, queryClient, sessionId, settings.sessionNames]);
+  }, [allMessages, connectionScopeKey, queryClient, sessionId, settings.sessionNames]);
 
   const workspaceTerms = useMemo(() => {
     if (!settings.sessionNames) return [];

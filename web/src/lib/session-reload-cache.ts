@@ -30,8 +30,8 @@ const transcriptCacheSchema = z.object({
   surfaces: z.array(a2uiSurfaceSchema),
 });
 
-function cacheKey(endpoint: string, kind: string, id = ''): string {
-  return `clio.reload.${CACHE_VERSION}:${encodeURIComponent(endpoint)}:${kind}:${encodeURIComponent(id)}`;
+function cacheKey(scope: string, kind: string, id = ''): string {
+  return `clio.reload.${CACHE_VERSION}:${encodeURIComponent(scope)}:${kind}:${encodeURIComponent(id)}`;
 }
 
 function readCache<T>(key: string, schema: z.ZodType<T>): T | undefined {
@@ -60,109 +60,109 @@ function writeCache(key: string, value: unknown): boolean {
 }
 
 /** Returns the last validated workspace list for immediate reload chrome. */
-export function readReloadWorkspaces(endpoint: string): Workspace[] | undefined {
-  return readCache(cacheKey(endpoint, 'workspaces'), workspaceSchema.array()) as
+export function readReloadWorkspaces(scope: string): Workspace[] | undefined {
+  return readCache(cacheKey(scope, 'workspaces'), workspaceSchema.array()) as
     | Workspace[]
     | undefined;
 }
 
 /** Keeps a tab-scoped workspace list available across a browser reload. */
-export function writeReloadWorkspaces(endpoint: string, workspaces: readonly Workspace[]): void {
-  writeCache(cacheKey(endpoint, 'workspaces'), workspaces);
+export function writeReloadWorkspaces(scope: string, workspaces: readonly Workspace[]): void {
+  writeCache(cacheKey(scope, 'workspaces'), workspaces);
 }
 
 /** Returns the last validated session list for one workspace. */
-export function readReloadSessions(endpoint: string, workspaceId: string): Session[] | undefined {
-  return readCache(cacheKey(endpoint, 'sessions', workspaceId), sessionSchema.array()) as
+export function readReloadSessions(scope: string, workspaceId: string): Session[] | undefined {
+  return readCache(cacheKey(scope, 'sessions', workspaceId), sessionSchema.array()) as
     | Session[]
     | undefined;
 }
 
 /** Keeps one workspace's navigation and active session metadata warm on reload. */
 export function writeReloadSessions(
-  endpoint: string,
+  scope: string,
   workspaceId: string,
   sessions: readonly Session[],
 ): void {
-  writeCache(cacheKey(endpoint, 'sessions', workspaceId), sessions);
+  writeCache(cacheKey(scope, 'sessions', workspaceId), sessions);
 }
 
 /** Returns whether a warm reload session list is still present for this key. */
-export function hasReloadSessions(endpoint: string, workspaceId: string): boolean {
+export function hasReloadSessions(scope: string, workspaceId: string): boolean {
   if (typeof window === 'undefined' || !workspaceId) return false;
   try {
-    return window.sessionStorage.getItem(cacheKey(endpoint, 'sessions', workspaceId)) !== null;
+    return window.sessionStorage.getItem(cacheKey(scope, 'sessions', workspaceId)) !== null;
   } catch {
     return false;
   }
 }
 
 /** Retire a disposable reload session list alongside normalized and query data. */
-export function dropReloadSessions(endpoint: string, workspaceId: string): void {
+export function dropReloadSessions(scope: string, workspaceId: string): void {
   if (typeof window === 'undefined' || !workspaceId) return;
   try {
-    window.sessionStorage.removeItem(cacheKey(endpoint, 'sessions', workspaceId));
+    window.sessionStorage.removeItem(cacheKey(scope, 'sessions', workspaceId));
   } catch {
     /* Browser storage may be unavailable. */
   }
 }
 
 /** Returns the last cross-workspace session index for immediate navigation. */
-export function readReloadAllSessions(endpoint: string): Session[] | undefined {
-  return readCache(cacheKey(endpoint, 'all-sessions'), sessionSchema.array()) as
+export function readReloadAllSessions(scope: string): Session[] | undefined {
+  return readCache(cacheKey(scope, 'all-sessions'), sessionSchema.array()) as
     | Session[]
     | undefined;
 }
 
 /** Keeps the cross-workspace session index warm for one browser tab. */
-export function writeReloadAllSessions(endpoint: string, sessions: readonly Session[]): void {
-  writeCache(cacheKey(endpoint, 'all-sessions'), sessions);
+export function writeReloadAllSessions(scope: string, sessions: readonly Session[]): void {
+  writeCache(cacheKey(scope, 'all-sessions'), sessions);
 }
 
 /** Returns the last validated pending interactions for an attended session on reload (#7). */
 export function readReloadInteractions(
-  endpoint: string,
+  scope: string,
   sessionId: string,
 ): PendingInteraction[] | undefined {
   if (!sessionId) return undefined;
   return readCache(
-    cacheKey(endpoint, 'interactions', sessionId),
+    cacheKey(scope, 'interactions', sessionId),
     pendingInteractionOrDegradedSchema.array(),
   ) as PendingInteraction[] | undefined;
 }
 
 /** Keeps an attended session's pending approvals and questions warm across a browser reload (#7). */
 export function writeReloadInteractions(
-  endpoint: string,
+  scope: string,
   sessionId: string,
   interactions: readonly PendingInteraction[],
 ): void {
   if (!sessionId) return;
-  writeCache(cacheKey(endpoint, 'interactions', sessionId), interactions);
+  writeCache(cacheKey(scope, 'interactions', sessionId), interactions);
 }
 
 /** Returns a bounded, validated transcript tail while the authoritative snapshot loads. */
 export function readReloadTranscript(
-  endpoint: string,
+  scope: string,
   sessionId: string,
 ): TranscriptSnapshot | undefined {
-  const key = cacheKey(endpoint, 'transcript', sessionId);
+  const key = cacheKey(scope, 'transcript', sessionId);
   try {
     const writtenAt = Number(window.sessionStorage.getItem(`${key}:used-at`) || 0);
     if (!writtenAt || Date.now() - writtenAt >= SESSION_CACHE_POLICY.idleMs) {
-      dropReloadTranscript(endpoint, sessionId);
+      dropReloadTranscript(scope, sessionId);
       return undefined;
     }
   } catch {
     return undefined;
   }
-  const cached = readCache(cacheKey(endpoint, 'transcript', sessionId), transcriptCacheSchema);
+  const cached = readCache(cacheKey(scope, 'transcript', sessionId), transcriptCacheSchema);
   return cached as TranscriptSnapshot | undefined;
 }
 
 /** Stores complete recent messages and their referenced entities without retaining full history. */
 export function writeReloadTranscript(
-  endpoint: string,
+  scope: string,
   sessionId: string,
   transcript: TranscriptSnapshot,
 ): void {
@@ -172,17 +172,17 @@ export function writeReloadTranscript(
     messages = messages.slice(1);
     candidate = transcriptTail(transcript, messages);
   }
-  if (writeCache(cacheKey(endpoint, 'transcript', sessionId), candidate)) {
-    touchReloadTranscript(endpoint, sessionId);
+  if (writeCache(cacheKey(scope, 'transcript', sessionId), candidate)) {
+    touchReloadTranscript(scope, sessionId);
   }
 }
 
 /** Keep the reload tail for the idle interval after leaving a session. */
-export function touchReloadTranscript(endpoint: string, sessionId: string): void {
-  if (!endpoint || !sessionId || !hasReloadTranscript(endpoint, sessionId)) return;
+export function touchReloadTranscript(scope: string, sessionId: string): void {
+  if (!scope || !sessionId || !hasReloadTranscript(scope, sessionId)) return;
   try {
     window.sessionStorage.setItem(
-      `${cacheKey(endpoint, 'transcript', sessionId)}:used-at`,
+      `${cacheKey(scope, 'transcript', sessionId)}:used-at`,
       String(Date.now()),
     );
   } catch {
@@ -191,10 +191,10 @@ export function touchReloadTranscript(endpoint: string, sessionId: string): void
 }
 
 /** Returns whether a warm reload transcript tail is still present for this session. */
-export function hasReloadTranscript(endpoint: string, sessionId: string): boolean {
-  if (typeof window === 'undefined' || !endpoint || !sessionId) return false;
+export function hasReloadTranscript(scope: string, sessionId: string): boolean {
+  if (typeof window === 'undefined' || !scope || !sessionId) return false;
   try {
-    return window.sessionStorage.getItem(cacheKey(endpoint, 'transcript', sessionId)) !== null;
+    return window.sessionStorage.getItem(cacheKey(scope, 'transcript', sessionId)) !== null;
   } catch {
     return false;
   }
@@ -210,10 +210,10 @@ export function isTranscriptSnapshotRetired(snapshot: unknown): boolean {
 }
 
 /** Retire the disposable reload tail alongside normalized and query data. */
-export function dropReloadTranscript(endpoint: string, sessionId: string): void {
-  if (typeof window === 'undefined' || !endpoint || !sessionId) return;
+export function dropReloadTranscript(scope: string, sessionId: string): void {
+  if (typeof window === 'undefined' || !scope || !sessionId) return;
   try {
-    const key = cacheKey(endpoint, 'transcript', sessionId);
+    const key = cacheKey(scope, 'transcript', sessionId);
     window.sessionStorage.removeItem(key);
     window.sessionStorage.removeItem(`${key}:used-at`);
   } catch {
@@ -227,11 +227,11 @@ export function dropReloadTranscript(endpoint: string, sessionId: string): void 
  * read cannot re-admit discarded messages on remount or session switch.
  */
 export function retireReloadTranscript(
-  endpoint: string,
+  scope: string,
   sessionId: string,
   cachedSnapshot?: unknown,
 ): void {
-  dropReloadTranscript(endpoint, sessionId);
+  dropReloadTranscript(scope, sessionId);
   if (cachedSnapshot && typeof cachedSnapshot === 'object') {
     retiredTranscriptSnapshots.add(cachedSnapshot);
   }

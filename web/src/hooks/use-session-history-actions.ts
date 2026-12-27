@@ -96,7 +96,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
   ) => {
     await Promise.all([
       queryClient.invalidateQueries({
-        queryKey: queryKeys.key('transcript', targetEndpoint, targetSessionId),
+        queryKey: queryKeys.transcript(targetScope, targetSessionId),
       }),
       queryClient.invalidateQueries({
         queryKey: queryKeys.key('sessions', targetEndpoint, targetWorkspaceId),
@@ -112,7 +112,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
         scope: targetScope,
       }),
       queryClient.invalidateQueries({
-        queryKey: queryKeys.sessionArtifacts(targetEndpoint, targetSessionId),
+        queryKey: queryKeys.sessionArtifacts(targetScope, targetSessionId),
       }),
       queryClient.invalidateQueries({
         queryKey: queryKeys.sessionContext(targetEndpoint, targetSessionId),
@@ -125,13 +125,13 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
     deletedMessageIds: readonly string[],
     successMessage: string,
   ) => {
-    const targetEndpoint = origin?.endpoint ?? endpoint;
+    const targetScope = origin?.scope ?? scope;
     const targetSessionId = origin?.sessionId ?? sessionId;
-    if (deletedMessageIds.length > 0 && canInvalidateEndpointCache(origin)) {
+    if (deletedMessageIds.length > 0) {
       retireReloadTranscript(
-        targetEndpoint,
+        targetScope,
         targetSessionId,
-        queryClient.getQueryData(queryKeys.transcriptPage(targetEndpoint, targetSessionId)),
+        queryClient.getQueryData(queryKeys.transcriptPage(targetScope, targetSessionId)),
       );
     }
     if (!isOriginConnection(origin)) return;
@@ -170,6 +170,12 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
       }
     } else {
       invalidations.push(
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.transcript(targetScope, targetSessionId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.sessionArtifacts(targetScope, targetSessionId),
+        }),
         queryClient.resetQueries({
           queryKey: queryKeys.key('execution-provenance', targetScope, targetSessionId),
         }),

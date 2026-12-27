@@ -102,27 +102,18 @@ export function useWorkspaceData({
   const sessionReconcileVersion = useLiveStore((state) =>
     sessionId ? (state.sessionTranscriptReconcileVersions[sessionId] ?? 0) : 0,
   );
-  const reloadWorkspaces = useMemo(
-    () => readReloadWorkspaces(settings.endpoint),
-    [settings.endpoint],
-  );
+  const reloadWorkspaces = useMemo(() => readReloadWorkspaces(scope), [scope]);
   const reloadSessions = useMemo(
     () =>
       sessionId && sessionReconcileVersion >= 0
-        ? readReloadSessions(settings.endpoint, `family:${sessionId}`)
+        ? readReloadSessions(scope, `family:${sessionId}`)
         : undefined,
-    [sessionId, sessionReconcileVersion, settings.endpoint],
+    [scope, sessionId, sessionReconcileVersion],
   );
-  const reloadAllSessions = useMemo(
-    () => readReloadAllSessions(settings.endpoint),
-    [settings.endpoint],
-  );
+  const reloadAllSessions = useMemo(() => readReloadAllSessions(scope), [scope]);
   const reloadTranscript = useMemo(
-    () =>
-      sessionReconcileVersion >= 0
-        ? readReloadTranscript(settings.endpoint, sessionId)
-        : undefined,
-    [sessionId, sessionReconcileVersion, settings.endpoint],
+    () => (sessionReconcileVersion >= 0 ? readReloadTranscript(scope, sessionId) : undefined),
+    [scope, sessionId, sessionReconcileVersion],
   );
 
   // Polls below yield to the live stream: its events invalidate these reads, so
@@ -157,7 +148,7 @@ export function useWorkspaceData({
     },
     enabled: Boolean(sessionId),
     placeholderData: () =>
-      reloadSessions && sessionId && hasReloadSessions(settings.endpoint, `family:${sessionId}`)
+      reloadSessions && sessionId && hasReloadSessions(scope, `family:${sessionId}`)
         ? reloadSessions
         : undefined,
     refetchInterval: (query) => {
@@ -230,12 +221,12 @@ export function useWorkspaceData({
   );
   const attendedSessionId = attendedSessionRoot.id;
   const reloadInteractions = useMemo(
-    () => readReloadInteractions(settings.endpoint, attendedSessionId),
-    [attendedSessionId, settings.endpoint],
+    () => readReloadInteractions(scope, attendedSessionId),
+    [attendedSessionId, scope],
   );
   const transcriptKey = useMemo(
-    () => queryKeys.transcriptPage(settings.endpoint, sessionId),
-    [settings.endpoint, sessionId],
+    () => queryKeys.transcriptPage(scope, sessionId),
+    [scope, sessionId],
   );
   const transcript = useQuery({
     queryKey: transcriptKey,
@@ -262,9 +253,7 @@ export function useWorkspaceData({
     },
     enabled: Boolean(sessionId),
     placeholderData: () =>
-      reloadTranscript && hasReloadTranscript(settings.endpoint, sessionId)
-        ? reloadTranscript
-        : undefined,
+      reloadTranscript && hasReloadTranscript(scope, sessionId) ? reloadTranscript : undefined,
     // The fetch flag is read by the components that show it (useQueryFetching), so
     // a background refetch does not re-render the whole page.
     notifyOnChangeProps: [...QUERY_RESULT_FIELDS, 'isPlaceholderData'],
@@ -373,7 +362,7 @@ export function useWorkspaceData({
     transcript.data?.next_cursor,
   ]);
   const sessionArtifacts = useQuery({
-    queryKey: queryKeys.key('session-artifacts', settings.endpoint, sessionId),
+    queryKey: queryKeys.sessionArtifacts(scope, sessionId),
     queryFn: ({ signal }) =>
       loadSessionResource(surrounding, signal, () =>
         repository.sessionArtifacts(sessionId, signal),
@@ -520,13 +509,9 @@ export function useWorkspaceData({
   useEffect(() => {
     if (!attendedSessionId) return;
     if (hasNormalizedInteractions && !normalizedInteractions.isPlaceholderData) {
-      writeReloadInteractions(
-        settings.endpoint,
-        attendedSessionId,
-        normalizedInteractions.data.interactions,
-      );
+      writeReloadInteractions(scope, attendedSessionId, normalizedInteractions.data.interactions);
     } else if (!supportsUnifiedInteractions && legacyReady) {
-      writeReloadInteractions(settings.endpoint, attendedSessionId, legacyAttendedInteractions);
+      writeReloadInteractions(scope, attendedSessionId, legacyAttendedInteractions);
     }
   }, [
     attendedSessionId,
@@ -535,7 +520,7 @@ export function useWorkspaceData({
     legacyReady,
     normalizedInteractions.data,
     normalizedInteractions.isPlaceholderData,
-    settings.endpoint,
+    scope,
     supportsUnifiedInteractions,
   ]);
   const a2uiOwnerIds = useMemo(
@@ -550,7 +535,7 @@ export function useWorkspaceData({
   );
   const interactionSurfaceSnapshots = useQueries({
     queries: a2uiOwnerIds.map((ownerSessionId) => ({
-      queryKey: queryKeys.transcript(settings.endpoint, ownerSessionId, 'pending-a2ui'),
+      queryKey: queryKeys.transcript(scope, ownerSessionId, 'pending-a2ui'),
       // The newest page only: the whole transcript of every owner was read here
       // (and re-read on each transcript invalidation) just to find a question's card.
       queryFn: ({ signal }) =>
@@ -577,22 +562,22 @@ export function useWorkspaceData({
   }, [mergeSnapshots, workspaces.data]);
   useEffect(() => {
     if (workspaces.data && !workspaces.isPlaceholderData) {
-      writeReloadWorkspaces(settings.endpoint, workspaces.data);
+      writeReloadWorkspaces(scope, workspaces.data);
     }
-  }, [settings.endpoint, workspaces.data, workspaces.isPlaceholderData]);
+  }, [scope, workspaces.data, workspaces.isPlaceholderData]);
   useEffect(() => {
     if (sessions.data) mergeSnapshots({ sessions: recordById(sessions.data) });
   }, [mergeSnapshots, sessions.data]);
   useEffect(() => {
     if (sessionId && sessions.data && !sessions.isPlaceholderData) {
-      writeReloadSessions(settings.endpoint, `family:${sessionId}`, sessions.data);
+      writeReloadSessions(scope, `family:${sessionId}`, sessions.data);
     }
-  }, [sessionId, sessions.data, sessions.isPlaceholderData, settings.endpoint]);
+  }, [scope, sessionId, sessions.data, sessions.isPlaceholderData]);
   useEffect(() => {
     if (waitingSessions.data && !waitingSessions.isPlaceholderData) {
-      writeReloadAllSessions(settings.endpoint, waitingSessions.data);
+      writeReloadAllSessions(scope, waitingSessions.data);
     }
-  }, [settings.endpoint, waitingSessions.data, waitingSessions.isPlaceholderData]);
+  }, [scope, waitingSessions.data, waitingSessions.isPlaceholderData]);
   const activeTranscriptData =
     transcript.data && !isTranscriptSnapshotRetired(transcript.data) ? transcript.data : undefined;
   useEffect(() => {
@@ -614,9 +599,9 @@ export function useWorkspaceData({
   }, [activeTranscriptData, mergeSnapshots, sessionId]);
   useEffect(() => {
     if (activeTranscriptData && !transcript.isPlaceholderData) {
-      writeReloadTranscript(settings.endpoint, sessionId, activeTranscriptData);
+      writeReloadTranscript(scope, sessionId, activeTranscriptData);
     }
-  }, [activeTranscriptData, sessionId, settings.endpoint, transcript.isPlaceholderData]);
+  }, [activeTranscriptData, scope, sessionId, transcript.isPlaceholderData]);
   useEffect(() => {
     if (!sessionArtifacts.data && !activeTranscriptData) return;
     // Live turns may announce older versions before a transcript refetch. Retain

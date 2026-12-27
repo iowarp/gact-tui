@@ -128,11 +128,9 @@ export function useComposerQueue({
         target.queueKey,
         queryKeys.pendingSteers(target.endpoint, target.scope, target.sessionId),
         queryKeys.workspaceResources(target.endpoint, target.scope, target.workspaceId),
+        queryKeys.transcript(target.scope, target.sessionId),
         ...(canInvalidateEndpointCache(target)
-          ? [
-              queryKeys.transcript(target.endpoint, target.sessionId),
-              queryKeys.allSessionReads(target.endpoint),
-            ]
+          ? [queryKeys.allSessionReads(target.endpoint)]
           : []),
       ]);
     },

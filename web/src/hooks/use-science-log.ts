@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { t } from '@lingui/core/macro';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 
@@ -62,6 +63,7 @@ export function useWriteStudyReport(
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const key = scienceLogQueryKey(settings.endpoint, sessionId);
   const [attempt, setAttempt] = useState<{
     session: string;
@@ -114,14 +116,14 @@ export function useWriteStudyReport(
     if (opened.current === revision) return;
     opened.current = revision;
     const endpoint = settings.endpoint;
-    void queryClient.invalidateQueries({ queryKey: queryKeys.sessionArtifacts(endpoint, sessionId) });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.sessionArtifacts(scope, sessionId) });
     if (workspaceId) {
       void queryClient.invalidateQueries({ queryKey: queryKeys.workspaceFile(endpoint, workspaceId, report.path) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.workspaceFiles(endpoint, workspaceId) });
     }
     void queryClient.invalidateQueries({ queryKey: queryKeys.key('comment-threads', endpoint) });
     onOpen?.(report.path);
-  }, [finished, onOpen, queryClient, report, sessionId, settings.endpoint, workspaceId]);
+  }, [finished, onOpen, queryClient, report, scope, sessionId, settings.endpoint, workspaceId]);
   return {
     log,
     active,

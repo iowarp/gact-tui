@@ -106,6 +106,7 @@ export class LiveSourceRefresher {
   public constructor(
     queryClient: Pick<QueryClient, 'invalidateQueries'>,
     endpoint: string,
+    scope: string,
     sessionId: string,
     clock?: FrameClock,
   ) {
@@ -129,7 +130,7 @@ export class LiveSourceRefresher {
         });
         // The session's artifact list gains the version too, without waiting for the turn.
         void queryClient.invalidateQueries({
-          queryKey: queryKeys.sessionArtifacts(endpoint, sessionId),
+          queryKey: queryKeys.sessionArtifacts(scope, sessionId),
         });
       }
       for (const { study, view } of records.values())

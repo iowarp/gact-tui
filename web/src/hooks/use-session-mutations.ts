@@ -175,13 +175,9 @@ export function useSessionMutations({
       queryKeys.queuedMessages(target.endpoint, target.scope, target.sessionId),
       queryKeys.pendingSteers(target.endpoint, target.scope, target.sessionId),
       queryKeys.workspaceResources(target.endpoint, target.scope, target.workspaceId),
-      ...(canInvalidateEndpointCache(target)
-        ? [
-            // A queued message joins the queue, not the conversation.
-            ...(transcript ? [queryKeys.transcript(target.endpoint, target.sessionId)] : []),
-            queryKeys.allSessionReads(target.endpoint),
-          ]
-        : []),
+      // A queued message joins the queue, not the conversation.
+      ...(transcript ? [queryKeys.transcript(target.scope, target.sessionId)] : []),
+      ...(canInvalidateEndpointCache(target) ? [queryKeys.allSessionReads(target.endpoint)] : []),
     ]);
   };
 
@@ -687,7 +683,7 @@ export function useSessionMutations({
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: queryKeys.key('transcript', settings.endpoint, sessionId),
+          queryKey: queryKeys.transcript(scope, sessionId),
         }),
         queryClient.invalidateQueries({
           queryKey: queryKeys.key('sessions', settings.endpoint, workspaceId),
@@ -861,11 +857,7 @@ export function useSessionMutations({
           queryKey: queryKeys.allSessionReads(settings.endpoint),
         }),
         queryClient.invalidateQueries({
-          queryKey: queryKeys.transcript(
-            settings.endpoint,
-            interaction.owner_session_id,
-            'pending-a2ui',
-          ),
+          queryKey: queryKeys.transcript(scope, interaction.owner_session_id, 'pending-a2ui'),
         }),
       ]);
     },

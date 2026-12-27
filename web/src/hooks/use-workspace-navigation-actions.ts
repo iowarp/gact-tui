@@ -254,14 +254,13 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
       const affectedSet = new Set(ids);
       const relatedFamilyIds = collectRelatedFamilyIds(affectedSet, knownSessions);
       const endpoint = origin.endpoint;
+      const targetScope = origin.scope;
       const canInvalidate = canInvalidateEndpointCache(origin);
-      if (canInvalidate) {
-        for (const id of ids) {
-          dropReloadTranscript(endpoint, id);
-        }
-        for (const familyId of relatedFamilyIds) {
-          dropReloadSessions(endpoint, `family:${familyId}`);
-        }
+      for (const id of ids) {
+        dropReloadTranscript(targetScope, id);
+      }
+      for (const familyId of relatedFamilyIds) {
+        dropReloadSessions(targetScope, `family:${familyId}`);
       }
       if (isOriginConnection(origin) && affectedSet.size > 0) {
         useLiveStore.setState((state) => {
@@ -287,24 +286,31 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
           };
         });
       }
-      if (!canInvalidate) {
-        if (affectedSet.size > 0) {
-          await resetFamilyExecutionProvenanceQueries(
-            queryClient,
-            origin.scope,
-            affectedSet,
-            relatedFamilyIds,
-          );
-        }
-        return;
-      }
-      const retained = retainedSessionScope(queryClient, origin.scope);
+      const retained = retainedSessionScope(queryClient, targetScope);
       const resets: Promise<unknown>[] = [];
       for (const id of ids) {
         retained?.snapshotSync.drop(id);
         resets.push(
-          queryClient.resetQueries({ queryKey: queryKeys.key('transcript', endpoint, id) }),
-          queryClient.resetQueries({ queryKey: queryKeys.key('session-artifacts', endpoint, id) }),
+          queryClient.resetQueries({ queryKey: queryKeys.transcript(targetScope, id) }),
+          queryClient.resetQueries({ queryKey: queryKeys.sessionArtifacts(targetScope, id) }),
+        );
+      }
+      if (affectedSet.size > 0) {
+        resets.push(
+          resetFamilyExecutionProvenanceQueries(
+            queryClient,
+            targetScope,
+            affectedSet,
+            relatedFamilyIds,
+          ),
+        );
+      }
+      if (!canInvalidate) {
+        await Promise.all(resets);
+        return;
+      }
+      for (const id of ids) {
+        resets.push(
           queryClient.resetQueries({ queryKey: queryKeys.key('session-context', endpoint, id) }),
           queryClient.resetQueries({
             queryKey: queryKeys.key('session-observability', endpoint, id),
@@ -312,16 +318,6 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
           queryClient.resetQueries({
             queryKey: queryKeys.key('sessions', endpoint, 'family', id),
           }),
-        );
-      }
-      if (affectedSet.size > 0) {
-        resets.push(
-          resetFamilyExecutionProvenanceQueries(
-            queryClient,
-            origin.scope,
-            affectedSet,
-            relatedFamilyIds,
-          ),
         );
       }
       const workspaces = [...new Set(workspacesToRefresh)].filter(Boolean);
@@ -339,15 +335,14 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
 
   const refreshTranscript = useCallback(
     async (targetSessionId: string, origin: NavigationActionOrigin = captureActionOrigin()) => {
-      if (!canInvalidateEndpointCache(origin)) return;
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: queryKeys.key('transcript', origin.endpoint, targetSessionId),
+          queryKey: queryKeys.transcript(origin.scope, targetSessionId),
         }),
         refreshNavigation(origin.workspaceId, origin),
       ]);
     },
-    [canInvalidateEndpointCache, captureActionOrigin, queryClient, refreshNavigation],
+    [captureActionOrigin, queryClient, refreshNavigation],
   );
 
   const refreshWorkspaceFolders = useCallback(
@@ -531,11 +526,11 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
       undoSession: async (targetSessionId) => {
         const origin = captureActionOrigin();
         const result = await repository.undoSession(targetSessionId);
-        if (result.deleted_message_ids.length > 0 && canInvalidateEndpointCache(origin)) {
+        if (result.deleted_message_ids.length > 0) {
           retireReloadTranscript(
-            origin.endpoint,
+            origin.scope,
             targetSessionId,
-            queryClient.getQueryData(queryKeys.transcriptPage(origin.endpoint, targetSessionId)),
+            queryClient.getQueryData(queryKeys.transcriptPage(origin.scope, targetSessionId)),
           );
         }
         if (isOriginConnection(origin)) {

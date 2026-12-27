@@ -66,7 +66,7 @@ export class SessionCacheRetainer {
 
   constructor(
     private client: QueryClient,
-    private scopes: readonly string[],
+    private scopes: readonly string[] | (() => readonly string[]),
     private policy: SessionCachePolicy,
     private dropProjection: (id: string) => void,
     private now: () => number = Date.now,
@@ -111,10 +111,14 @@ export class SessionCacheRetainer {
     this.unsubscribe();
   }
 
+  private activeScopes(): readonly string[] {
+    return typeof this.scopes === 'function' ? this.scopes() : this.scopes;
+  }
+
   private sessionOf(query: Query): string | undefined {
     const [namespace, scope, id] = query.queryKey;
     return SESSION_READS.has(String(namespace)) &&
-      this.scopes.includes(String(scope)) &&
+      this.activeScopes().includes(String(scope)) &&
       typeof id === 'string'
       ? id
       : undefined;

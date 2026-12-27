@@ -25,7 +25,7 @@ export function retainedSessionScope(
 /** Pin the active session, with timed/LRU/byte-bounded retention when it is left. */
 export function useSessionCacheRetention(sessionId: string): RetainedSessionScope {
   const client = useQueryClient();
-  const { settings } = useConnectionSettings();
+  const { settings, getCurrentSettings } = useConnectionSettings();
   const scope = connectionScope(settings);
   const ownedScope = useMemo(() => {
     let scopes = owners.get(client);
@@ -36,31 +36,34 @@ export function useSessionCacheRetention(sessionId: string): RetainedSessionScop
     let retained = scopes.get(scope);
     if (!retained) {
       const snapshotSync = new SessionSnapshotSyncTracker();
+      const isCurrentScope = () => connectionScope(getCurrentSettings()) === scope;
       const retainer = new SessionCacheRetainer(
         client,
-        [settings.endpoint, scope],
+        () => (isCurrentScope() ? [settings.endpoint, scope] : [scope]),
         SESSION_CACHE_POLICY,
         (id) => {
           snapshotSync.drop(id);
-          useLiveStore.getState().dropSessionData(id);
-          dropReloadTranscript(settings.endpoint, id);
+          if (isCurrentScope()) {
+            useLiveStore.getState().dropSessionData(id);
+          }
+          dropReloadTranscript(scope, id);
         },
       );
       retained = { retainer, snapshotSync };
       scopes.set(scope, retained);
     }
     return retained;
-  }, [client, scope, settings.endpoint]);
+  }, [client, getCurrentSettings, scope, settings.endpoint]);
   useEffect(() => {
     if (!sessionId) return;
     ownedScope.retainer.visit(sessionId);
-    const touch = () => touchReloadTranscript(settings.endpoint, sessionId);
+    const touch = () => touchReloadTranscript(scope, sessionId);
     window.addEventListener('pagehide', touch);
     return () => {
       touch();
       ownedScope.retainer.leave(sessionId);
       window.removeEventListener('pagehide', touch);
     };
-  }, [ownedScope.retainer, sessionId, settings.endpoint]);
+  }, [ownedScope.retainer, scope, sessionId]);
   return ownedScope;
 }

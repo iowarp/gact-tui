@@ -208,8 +208,8 @@ export const queryKeys = {
     ['provenance-providers', endpoint, scope] as const,
   executionProvenance: (scope: string, sessionId: string, provider: string, limit: number) =>
     ['execution-provenance', scope, sessionId, provider, limit] as const,
-  sessionArtifacts: (endpoint: string, sessionId: string) =>
-    ['session-artifacts', endpoint, sessionId] as const,
+  sessionArtifacts: (scope: string, sessionId: string) =>
+    ['session-artifacts', scope, sessionId] as const,
   sessionContext: (endpoint: string, sessionId: string) =>
     ['session-context', endpoint, sessionId] as const,
   sessionContextState: (endpoint: string, sessionId: string, scope: string) =>
@@ -236,12 +236,12 @@ export const queryKeys = {
   /** Sessions waiting on a person, with their ancestors (`?waiting_on_person=true`). */
   sessionsWaiting: (endpoint: string) => ['sessions', endpoint, 'waiting'] as const,
   /** The conversation view's newest page; older pages merge into the live store. */
-  transcriptPage: (endpoint: string, sessionId: string) =>
-    ['transcript', endpoint, sessionId, 'latest-page'] as const,
-  transcript: (endpoint: string, sessionId: string, view?: string) =>
+  transcriptPage: (scope: string, sessionId: string) =>
+    ['transcript', scope, sessionId, 'latest-page'] as const,
+  transcript: (scope: string, sessionId: string, view?: string) =>
     view
-      ? (['transcript', endpoint, sessionId, view] as const)
-      : (['transcript', endpoint, sessionId] as const),
+      ? (['transcript', scope, sessionId, view] as const)
+      : (['transcript', scope, sessionId] as const),
   workspaceFile: (endpoint: string, workspaceId: string, path: string) =>
     ['workspace-file', endpoint, workspaceId, path] as const,
   /** Ranged windows of a large text file; nested under the file so its invalidation covers them. */

@@ -1,4 +1,5 @@
 import { brand } from '@brand';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import type { Artifact, ArtifactRecord } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
@@ -50,8 +51,9 @@ export function WorkspaceFileLineage({
 }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const listing = useQuery({
-    queryKey: queryKeys.key('session-artifacts', settings.endpoint, sessionId),
+    queryKey: queryKeys.sessionArtifacts(scope, sessionId ?? ''),
     queryFn: ({ signal }) => repository.sessionArtifacts(sessionId!, signal),
     enabled: Boolean(sessionId),
   });
