@@ -1,5 +1,6 @@
 import { flowRunActive, type FlowRun, type SubagentRun } from '@clio/core/v3';
 import {
+  type InvalidateQueryFilters,
   isCancelledError,
   type QueryClient,
   useMutation,
@@ -83,9 +84,44 @@ export function knownParentSessionId(
 }
 
 /**
+ * Invalidate matching `task-flow` queries and ensure any in-flight first read
+ * (`data === undefined`) is aborted and replaced rather than reused.
+ *
+ * In `@tanstack/query-core` 5.x, `query.fetch(..., { cancelRefetch: true })`
+ * only cancels an in-flight fetch when `state.data !== undefined`; when
+ * `state.data === undefined`, it returns the existing promise and clears
+ * `isInvalidated` when that stale pre-restore response resolves.
+ * Cancelling active uncached queries with `{ silent: true }` immediately before
+ * `invalidateQueries` synchronously marks the old retryer rejected so the
+ * subsequent refetch starts a fresh request and lets earlier callers piggyback
+ * without surfacing `CancelledError`. Inactive/disabled/static uncached queries
+ * will not be immediately refetched by `invalidateQueries`, so they are
+ * cancelled with `{ revert: true }` to abort the stale read and return to idle.
+ */
+function invalidateAndReplaceFlowQueries(
+  queryClient: QueryClient,
+  filter: InvalidateQueryFilters,
+  options: { throwOnError: boolean },
+): Promise<void> {
+  for (const query of queryClient.getQueryCache().findAll(filter)) {
+    if (query.state.fetchStatus !== 'idle' && query.state.data === undefined) {
+      if (query.isActive() && !query.isDisabled() && !query.isStatic()) {
+        void query.cancel({ silent: true });
+      } else {
+        void query.cancel({ revert: true });
+      }
+    }
+  }
+  return queryClient.invalidateQueries(filter, {
+    cancelRefetch: true,
+    throwOnError: options.throwOnError,
+  });
+}
+
+/**
  * Refresh settled or active `task-flow` queries for an exact parent handle, or
  * for the affected session and its known parent after a history restore/rewind.
- * Uses `cancelRefetch: true` so held/stale pre-restore reads are aborted.
+ * Replaces held/stale pre-restore reads, including uncached first reads.
  */
 export function invalidateFlowRunsForHistoryRestore(
   queryClient: QueryClient,
@@ -99,9 +135,10 @@ export function invalidateFlowRunsForHistoryRestore(
   },
 ): Promise<unknown> {
   if (!scope) return Promise.resolve();
-  const refetch = { cancelRefetch: true, throwOnError: Boolean(options.throwOnError) };
+  const refetch = { throwOnError: Boolean(options.throwOnError) };
   if (options.parentSessionId && options.flowHandle) {
-    return queryClient.invalidateQueries(
+    return invalidateAndReplaceFlowQueries(
+      queryClient,
       {
         queryKey: queryKeys.key('task-flow', scope, options.parentSessionId, options.flowHandle),
         exact: true,
@@ -112,7 +149,8 @@ export function invalidateFlowRunsForHistoryRestore(
   const tasks: Promise<unknown>[] = [];
   if (options.sessionId && options.includeSelf !== false) {
     tasks.push(
-      queryClient.invalidateQueries(
+      invalidateAndReplaceFlowQueries(
+        queryClient,
         { queryKey: queryKeys.key('task-flow', scope, options.sessionId) },
         refetch,
       ),
@@ -121,7 +159,8 @@ export function invalidateFlowRunsForHistoryRestore(
   if (options.parentSessionId && options.parentSessionId !== options.sessionId) {
     const childId = options.sessionId;
     tasks.push(
-      queryClient.invalidateQueries(
+      invalidateAndReplaceFlowQueries(
+        queryClient,
         {
           queryKey: queryKeys.key('task-flow', scope, options.parentSessionId),
           predicate: (query) => {
