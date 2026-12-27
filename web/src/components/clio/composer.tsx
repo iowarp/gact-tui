@@ -139,6 +139,8 @@ export function ClioComposer({
   focusRequestKey,
   autoFocus = false,
   sendOnArrival = false,
+  onArrivalBeforeDispatch,
+  onArrivalCancel,
   onHeldChange,
   initiallyHeld = false,
   variant = 'docked',
@@ -356,6 +358,8 @@ export function ClioComposer({
     rootRef,
     nextDeliveryRef,
     slot: picks?.slot<ArrivalSendRecord | null>('arrival-send'),
+    onBeforeDispatch: onArrivalBeforeDispatch,
+    onCancel: onArrivalCancel,
   });
   const pendingSend = heldSend.held || arrivalSend.pending;
   const voiceDisabled = Boolean(disabled || pendingSend);
