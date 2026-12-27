@@ -114,7 +114,6 @@ export function useSessionMutations({
   const {
     scope,
     captureOrigin: captureConnectionOrigin,
-    isOriginConnection,
     canInvalidateEndpointCache,
   } = useConnectionActionOrigin();
   const replaceSnapshots = useLiveStore((state) => state.replaceSnapshots);
@@ -333,6 +332,8 @@ export function useSessionMutations({
   });
 
   const sendIdentities = useRef(new SendIdentities());
+  const sendOwnerKey = (ownerScope: string, ownerWorkspaceId: string, ownerSessionId: string) =>
+    `${ownerScope}\0${ownerWorkspaceId}\0${ownerSessionId}`;
   const reconcileTurnMode = async (behavior: MessageBehavior, target = session) => {
     if (!target) return;
     const mode = sessionModeForExecution(behavior.execution_mode);
@@ -350,7 +351,7 @@ export function useSessionMutations({
   };
   // What every delivery needs first: the route, a retry-stable identity and the
   // message parts, with any attachments uploaded.
-  const prepareSend = async (value: SessionSendInput) => {
+  const prepareSend = async (value: SessionSendInput, owner: string) => {
     let provider = value.provider ?? activeProvider;
     let model = value.model ?? activeModel;
     if (!provider || !model) {
@@ -391,7 +392,7 @@ export function useSessionMutations({
       }
     }
     if (!provider || !model) throw new Error('Choose an available provider and model.');
-    const identity = sendIdentities.current.forSend(sendFingerprint(value));
+    const identity = sendIdentities.current.forSend(sendFingerprint(value), owner);
 
     const uploaded = value.files?.length
       ? await prepareFiles(value.files, value.onUploadProgress)
@@ -445,7 +446,8 @@ export function useSessionMutations({
     mutationKey: [...queryKeys.sessionAction(settings.endpoint, sessionId, 'send'), scope] as const,
     onMutate: captureMutationOrigin,
     mutationFn: async (value: SessionSendInput) => {
-      const prepared = await prepareSend(value);
+      const owner = sendOwnerKey(scope, workspaceId, sessionId);
+      const prepared = await prepareSend(value, owner);
       const { identity, parts, route } = prepared;
       const controller = uploadController.current;
       let target = session;
@@ -464,16 +466,19 @@ export function useSessionMutations({
       const targetId = sessionId || target?.id;
       if (!targetId) throw new Error('Open a conversation before sending.');
       if (value.answersQuestionId && value.answersQuestionTask) {
-        return repository.answerQuestion(targetId, value.answersQuestionId, {
+        const result = await repository.answerQuestion(targetId, value.answersQuestionId, {
           answer: value.text,
           parts,
         });
+        sendIdentities.current.accepted(identity, owner);
+        return result;
       }
       if (value.delivery === 'queued') {
         const result = await repository.createQueuedMessage(
           targetId,
           queuedMessageInput(value, prepared),
         );
+        sendIdentities.current.accepted(identity, owner);
         if (!sessionId && target) openStartedSession(target, controller);
         return result;
       }
@@ -497,11 +502,9 @@ export function useSessionMutations({
             }
           : {}),
       });
+      sendIdentities.current.accepted(identity, owner);
       if (!sessionId && target) openStartedSession(target, controller);
       return result;
-    },
-    onSuccess: (_result, _variables, origin) => {
-      if (isOriginConnection(origin)) sendIdentities.current.accepted();
     },
     onSettled: (_result, _error, value, origin) => {
       const target = origin ?? captureMutationOrigin();
@@ -526,15 +529,17 @@ export function useSessionMutations({
   // The composer follows it by key (`queryKeys.queueSend`).
   const queueMessage = useStableCallback((value: SessionSendInput) => {
     const origin = captureMutationOrigin();
+    const owner = sendOwnerKey(origin.scope, origin.workspaceId, origin.sessionId);
     return new MutationObserver(queryClient, {
       mutationKey: queryKeys.queueSend(origin.endpoint, origin.scope, origin.sessionId),
-      mutationFn: async (input: SessionSendInput) =>
-        repository.createQueuedMessage(
+      mutationFn: async (input: SessionSendInput) => {
+        const prepared = await prepareSend(input, owner);
+        const result = await repository.createQueuedMessage(
           origin.sessionId,
-          queuedMessageInput(input, await prepareSend(input)),
-        ),
-      onSuccess: () => {
-        if (isOriginConnection(origin)) sendIdentities.current.accepted();
+          queuedMessageInput(input, prepared),
+        );
+        sendIdentities.current.accepted(prepared.identity, owner);
+        return result;
       },
       onSettled: () =>
         invalidateQueriesInBackground(queryClient, [

@@ -51,30 +51,20 @@ export function resetSessionActivityQueries(
   queryClient: QueryClient,
   endpoint: string,
   sessionId: string,
-  options?: {
-    scope?: string;
+  options: {
+    scope: string;
     includeFamilyProvenance?: boolean;
     predicate?: (query: Query) => boolean;
   },
 ): Promise<unknown> {
   const processesKey = queryKeys.sessionObservabilityDetail(endpoint, sessionId, 'processes');
-  const provenanceKey = options?.scope
-    ? options.includeFamilyProvenance
-      ? queryKeys.key('execution-provenance', options.scope)
-      : queryKeys.key('execution-provenance', options.scope, sessionId)
-    : options?.includeFamilyProvenance
-      ? queryKeys.key('execution-provenance')
-      : undefined;
-  const predicate = options?.predicate;
+  const provenanceKey = options.includeFamilyProvenance
+    ? queryKeys.key('execution-provenance', options.scope)
+    : queryKeys.key('execution-provenance', options.scope, sessionId);
+  const predicate = options.predicate;
   return Promise.all([
     queryClient.resetQueries({ queryKey: processesKey, predicate }),
-    provenanceKey
-      ? queryClient.resetQueries({ queryKey: provenanceKey, predicate })
-      : queryClient.resetQueries({
-          queryKey: queryKeys.key('execution-provenance'),
-          predicate: (query) =>
-            query.queryKey[2] === sessionId && (!predicate || predicate(query)),
-        }),
+    queryClient.resetQueries({ queryKey: provenanceKey, predicate }),
   ]);
 }
 

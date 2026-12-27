@@ -27,21 +27,29 @@ function newSendId(): string {
  * gets a new identity, and so does the next send after one is accepted.
  */
 export class SendIdentities {
-  private pending?: { fingerprint: string; identity: SendIdentity };
+  private pending = new Map<string, { fingerprint: string; identity: SendIdentity }>();
 
   public constructor(private readonly newId: () => string = newSendId) {}
 
-  /** The identity for a send, reused while `fingerprint` keeps matching. */
-  public forSend(fingerprint: string): SendIdentity {
-    if (this.pending?.fingerprint === fingerprint) return this.pending.identity;
+  /** The identity for a send, reused while `fingerprint` keeps matching for `owner`. */
+  public forSend(fingerprint: string, owner = ''): SendIdentity {
+    const current = this.pending.get(owner);
+    if (current?.fingerprint === fingerprint) return current.identity;
     const identity = { clientMessageId: this.newId(), idempotencyKey: this.newId() };
-    this.pending = { fingerprint, identity };
+    this.pending.set(owner, { fingerprint, identity });
     return identity;
   }
 
-  /** Release the held identity once the service has accepted the send. */
-  public accepted(): void {
-    this.pending = undefined;
+  /**
+   * Release the held identity once the service has accepted the send.
+   * When `identity` is supplied, only that exact accepted attempt is retired so
+   * a newer attempt started for the same owner is left untouched.
+   */
+  public accepted(identity?: SendIdentity, owner = ''): void {
+    const current = this.pending.get(owner);
+    if (!current) return;
+    if (identity && current.identity.idempotencyKey !== identity.idempotencyKey) return;
+    this.pending.delete(owner);
   }
 }
 

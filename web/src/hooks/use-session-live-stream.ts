@@ -466,9 +466,12 @@ export function useSessionLiveStream({
           queryKey: queryKeys.key('flow-task-record', settings.endpoint, sessionId),
           predicate: (query) => refreshedByStream(query, queryClient),
         }),
-        // A queued message drained while the stream was down leaves no event to replay.
+        // A queued message or pending steer drained while the stream was down leaves no event to replay.
         queryClient.invalidateQueries({
           queryKey: queryKeys.queuedMessages(settings.endpoint, scope, sessionId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.pendingSteers(settings.endpoint, scope, sessionId),
         }),
         queryClient.invalidateQueries({
           queryKey: externalAgentQueryKeys.settings(scope, sessionId),
@@ -657,6 +660,9 @@ export function useSessionLiveStream({
           }),
           queryClient.invalidateQueries({
             queryKey: queryKeys.queuedMessages(settings.endpoint, scope, sessionId),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.pendingSteers(settings.endpoint, scope, sessionId),
           }),
           queryClient.invalidateQueries({
             queryKey: externalAgentQueryKeys.settings(scope, sessionId),
