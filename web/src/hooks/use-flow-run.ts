@@ -7,7 +7,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
@@ -147,11 +147,12 @@ export function useParentFlowRefresh(
   parentSessionId: string | undefined,
   flowHandle: string | undefined,
   childSessionId: string | undefined,
+  targetId?: string,
 ) {
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);
-  const targetKey = `${scope}\0${parentSessionId ?? ''}\0${flowHandle ?? ''}\0${childSessionId ?? ''}`;
+  const targetKey = `${scope}\0${parentSessionId ?? ''}\0${flowHandle ?? ''}\0${targetId ?? ''}\0${childSessionId ?? ''}`;
   const generationRef = useRef(0);
   const [state, setState] = useState<{
     targetKey: string;
@@ -160,7 +161,11 @@ export function useParentFlowRefresh(
     error?: string;
   }>({ targetKey, isRefreshing: false, failed: false });
 
-  useEffect(() => {
+  if (state.targetKey !== targetKey) {
+    setState({ targetKey, isRefreshing: false, failed: false });
+  }
+
+  useLayoutEffect(() => {
     generationRef.current += 1;
     return () => {
       generationRef.current += 1;
@@ -180,16 +185,20 @@ export function useParentFlowRefresh(
     })
       .then(() => {
         if (generationRef.current !== generation) return;
-        setState({ targetKey, isRefreshing: false, failed: false });
+        setState((current) =>
+          current.targetKey === targetKey
+            ? { targetKey, isRefreshing: false, failed: false }
+            : current,
+        );
       })
       .catch((error: unknown) => {
         if (generationRef.current !== generation || isCancelledError(error)) return;
-        setState({
-          targetKey,
-          isRefreshing: false,
-          failed: true,
-          error: error instanceof Error ? error.message : String(error),
-        });
+        const message = error instanceof Error ? error.message : String(error);
+        setState((current) =>
+          current.targetKey === targetKey
+            ? { targetKey, isRefreshing: false, failed: true, error: message }
+            : current,
+        );
       });
   }, [childSessionId, flowHandle, parentSessionId, queryClient, scope, targetKey]);
 

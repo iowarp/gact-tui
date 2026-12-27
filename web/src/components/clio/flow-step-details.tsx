@@ -1674,7 +1674,8 @@ function WorkflowStepBand({
       Boolean(firstTurnInputHandle),
   );
 
-  const parentFlow = useParentFlowRefresh(sessionId, flowHandle, childSessionId);
+  const stepKey = step.handle || turnHandle || step.id;
+  const parentFlow = useParentFlowRefresh(sessionId, flowHandle, childSessionId, stepKey);
   const liveTranscript = useLiveSessionTranscript(workspaceId, childSessionId, 'flow-step', {
     onAuthoritativeRestore: parentFlow.refresh,
   });
@@ -1990,7 +1991,8 @@ function MemberStepBand({
     !hasWrittenInput && needsFirstTurnInput && Boolean(firstTurnInputHandle),
   );
 
-  const parentFlow = useParentFlowRefresh(sessionId, flowHandle, childSessionId);
+  const stepKey = member.handle || turnHandle || member.key;
+  const parentFlow = useParentFlowRefresh(sessionId, flowHandle, childSessionId, stepKey);
   const liveTranscript = useLiveSessionTranscript(workspaceId, childSessionId, 'flow-step', {
     onAuthoritativeRestore: parentFlow.refresh,
   });
