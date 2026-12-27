@@ -84,8 +84,8 @@ const ARTIFACT_PAGE_SIZE = 200;
  */
 const MAX_ARTIFACT_PAGES = 100;
 export class ClioRepository extends PolicyTelemetryRepository {
-  public constructor(transport: ClioTransport) {
-    super(transport);
+  public constructor(transport: ClioTransport, clientMetadataScope = '') {
+    super(transport, clientMetadataScope);
   }
 
   public capabilities(signal?: AbortSignal): Promise<CapabilityNegotiation> {
@@ -698,7 +698,9 @@ export class ClioRepository extends PolicyTelemetryRepository {
     } = {},
     signal?: AbortSignal,
   ): Promise<TurnAttempt> {
-    const metadata = await resolveA2uiClientMetadata(sessionId, undefined);
+    const metadata = await resolveA2uiClientMetadata(sessionId, undefined, {
+      scope: this.clientMetadataScope,
+    });
     return this.transport.request({
       method: 'POST',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/messages/${encodeURIComponent(messageId)}/retry`,

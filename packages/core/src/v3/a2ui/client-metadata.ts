@@ -51,36 +51,82 @@ export type A2uiClientMetadataResolver = (
   sessionId: string,
 ) => Promise<A2uiClientMetadataSnapshot>;
 
-let provider: A2uiClientMetadataProvider | undefined;
-let resolver: A2uiClientMetadataResolver | undefined;
+const DEFAULT_CLIENT_METADATA_SCOPE = '';
+
+const providers = new Map<string, A2uiClientMetadataProvider>();
+const resolvers = new Map<string, A2uiClientMetadataResolver>();
 
 /**
- * Registers the (one) function the repository layer calls to source the
- * current client metadata for a session. Set once, by the catalog-registry
- * hook that owns the live resolution (`web/src/lib/a2ui/processor-store.ts`);
- * cleared by passing `undefined`.
+ * Registers the function the repository layer calls to source the current
+ * client metadata for a session within a connection scope. Set by the
+ * catalog-registry hook that owns live resolution
+ * (`web/src/lib/a2ui/processor-store.ts`). Returns a disposer that clears
+ * only this exact registration; passing `undefined` clears `scope` (or every
+ * scope when omitted).
  */
-export function setA2uiClientMetadataProvider(next: A2uiClientMetadataProvider | undefined): void {
-  provider = next;
+export function setA2uiClientMetadataProvider(
+  next: A2uiClientMetadataProvider | undefined,
+  scope?: string,
+): () => void {
+  if (next === undefined) {
+    if (scope === undefined) {
+      providers.clear();
+    } else {
+      providers.delete(scope);
+    }
+    return () => {};
+  }
+  const key = scope ?? DEFAULT_CLIENT_METADATA_SCOPE;
+  providers.set(key, next);
+  return () => {
+    if (providers.get(key) === next) {
+      providers.delete(key);
+    }
+  };
 }
 
 /**
  * Registers an async fallback resolver used when a message is submitted before
  * the session's live catalog-registry queries have settled (or before a
- * session's route has mounted `useA2uiSessionRegistry`).
+ * session's route has mounted `useA2uiSessionRegistry`). Scoped by connection
+ * so a repository pinned to another account never borrows the active
+ * connection's resolver.
  */
-export function setA2uiClientMetadataResolver(next: A2uiClientMetadataResolver | undefined): void {
-  resolver = next;
+export function setA2uiClientMetadataResolver(
+  next: A2uiClientMetadataResolver | undefined,
+  scope?: string,
+): () => void {
+  if (next === undefined) {
+    if (scope === undefined) {
+      resolvers.clear();
+    } else {
+      resolvers.delete(scope);
+    }
+    return () => {};
+  }
+  const key = scope ?? DEFAULT_CLIENT_METADATA_SCOPE;
+  resolvers.set(key, next);
+  return () => {
+    if (resolvers.get(key) === next) {
+      resolvers.delete(key);
+    }
+  };
 }
 
-/** The current snapshot for a session, or `{}` when nothing has registered yet. */
-export function currentA2uiClientMetadata(sessionId: string): A2uiClientMetadataSnapshot {
-  return provider ? provider(sessionId) : {};
+/** The current snapshot for a session within `scope`, or `{}` when nothing has registered for it. */
+export function currentA2uiClientMetadata(
+  sessionId: string,
+  scope = DEFAULT_CLIENT_METADATA_SCOPE,
+): A2uiClientMetadataSnapshot {
+  const scopedProvider = providers.get(scope);
+  return scopedProvider ? scopedProvider(sessionId) : {};
 }
 
 export interface MergeA2uiClientMetadataOptions {
   /** Include `a2uiClientDataModel` when the provider has one for this session. */
   includeDataModel?: boolean;
+  /** Connection scope owning the requesting repository; never reads another scope. */
+  scope?: string;
 }
 
 /**
@@ -94,7 +140,7 @@ export function mergeA2uiClientMetadata(
   base: Record<string, unknown> | undefined,
   options: MergeA2uiClientMetadataOptions = {},
 ): Record<string, unknown> | undefined {
-  const snapshot = currentA2uiClientMetadata(sessionId);
+  const snapshot = currentA2uiClientMetadata(sessionId, options.scope);
   const additions: Record<string, unknown> = {};
   if (snapshot.a2uiClientCapabilities) {
     additions.a2uiClientCapabilities = snapshot.a2uiClientCapabilities;
@@ -109,9 +155,9 @@ export function mergeA2uiClientMetadata(
 /**
  * Async counterpart to `mergeA2uiClientMetadata`: when neither the caller nor
  * the synchronous session-registry provider has resolved
- * `a2uiClientCapabilities` yet, awaits the registered async resolver so the
- * first turn in any web session advertises capabilities before reaching the
- * agent.
+ * `a2uiClientCapabilities` yet, awaits the registered async resolver for the
+ * requesting scope so the first turn in any web session advertises
+ * capabilities before reaching the agent.
  */
 export async function resolveA2uiClientMetadata(
   sessionId: string,
@@ -120,8 +166,9 @@ export async function resolveA2uiClientMetadata(
 ): Promise<Record<string, unknown> | undefined> {
   const merged = mergeA2uiClientMetadata(sessionId, base, options);
   if (merged && 'a2uiClientCapabilities' in merged) return merged;
-  if (!resolver) return merged;
-  const resolved = await resolver(sessionId);
+  const scopedResolver = resolvers.get(options.scope ?? DEFAULT_CLIENT_METADATA_SCOPE);
+  if (!scopedResolver) return merged;
+  const resolved = await scopedResolver(sessionId);
   const additions: Record<string, unknown> = {};
   if (resolved.a2uiClientCapabilities) {
     additions.a2uiClientCapabilities = resolved.a2uiClientCapabilities;

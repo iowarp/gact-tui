@@ -51,7 +51,10 @@ const shareResultSchema = z.object({
 
 /** Session branching, portability, and destructive history workflows. */
 export class SessionHistoryRepository {
-  public constructor(protected readonly transport: ClioTransport) {}
+  public constructor(
+    protected readonly transport: ClioTransport,
+    protected readonly clientMetadataScope = '',
+  ) {}
 
   /** Read the authoritative session, including its parent and current behavior. */
   public session(sessionId: string, workspaceId: string, signal?: AbortSignal): Promise<Session> {

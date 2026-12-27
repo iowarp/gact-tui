@@ -1,6 +1,7 @@
 import { ClioRepository, type ClioTransport } from '@clio/core/v3';
 import { BrowserClioTransport } from './transport/browser-transport';
 import { brand } from '@brand';
+import { connectionScope } from './connection-scope';
 import { sharedRead } from './shared-read';
 import { inTauri } from './transport/tauri-runtime';
 import { TauriClioTransport } from './transport/tauri-transport';
@@ -163,8 +164,8 @@ export function normalizeEndpoint(value: string): string {
 class SharedStatusRepository extends ClioRepository {
   readonly #flightKey: string;
 
-  public constructor(transport: ClioTransport, flightKey: string) {
-    super(transport);
+  public constructor(transport: ClioTransport, flightKey: string, clientMetadataScope: string) {
+    super(transport, clientMetadataScope);
     this.#flightKey = flightKey;
   }
 
@@ -194,5 +195,6 @@ export function createRepository(settings: ConnectionSettings): ClioRepository {
   return new SharedStatusRepository(
     transport,
     `${inTauri() ? 'tauri' : 'browser'}\n${settings.endpoint}\n${settings.token ?? ''}`,
+    connectionScope(settings),
   );
 }

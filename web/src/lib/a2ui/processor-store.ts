@@ -198,7 +198,6 @@ export function useA2uiSessionRegistry(
   }, [scope, uniqueIdsKey]);
   useLayoutEffect(
     () => () => {
-      setA2uiClientMetadataProvider(undefined);
       for (const id of ownedEntriesRef.current.ids) {
         disposeA2uiSessionRegistry(id, ownedEntriesRef.current.scope);
       }
@@ -208,7 +207,7 @@ export function useA2uiSessionRegistry(
 
   useLayoutEffect(() => {
     if (uniqueIds.length === 0) return;
-    setA2uiClientMetadataProvider((requestedSessionId) => {
+    return setA2uiClientMetadataProvider((requestedSessionId) => {
       const index = uniqueIds.indexOf(requestedSessionId);
       if (index === -1) return {};
       const rowsQuery = rowsQueries[index];
@@ -243,7 +242,7 @@ export function useA2uiSessionRegistry(
         a2uiClientCapabilities: buildA2uiClientCapabilities(orderedIds),
         a2uiClientDataModel,
       };
-    });
+    }, scope);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scope, uniqueIdsKey, rowsFingerprint, capsFingerprint]);
 }
