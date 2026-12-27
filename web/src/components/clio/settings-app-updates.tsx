@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRepository } from '@/hooks/use-repository';
 import { useUpdateStatus } from '@/hooks/use-update-status';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
@@ -294,7 +295,7 @@ export function WebUpdateSettings() {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
   const capabilities = useQuery({
-    queryKey: queryKeys.key('capabilities', settings.endpoint),
+    queryKey: queryKeys.capabilities(settings.endpoint, connectionScope(settings)),
     queryFn: ({ signal }) => repository.capabilities(signal),
   });
   const runtimeVersion = capabilities.data?.service?.version;

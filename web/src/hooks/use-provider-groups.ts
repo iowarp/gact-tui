@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { providerGroupsFromOptions } from '@/components/clio/model-picker-model';
+import { connectionScope } from '@/lib/connection-scope';
 import { buildModelOptions } from '@/lib/model-options';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -20,8 +21,9 @@ import { useRepository } from './use-repository';
 export function useProviderGroups() {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const configuration = useQuery({
-    queryKey: queryKeys.key('language-model-configuration', settings.endpoint),
+    queryKey: queryKeys.languageModelConfiguration(settings.endpoint, scope),
     queryFn: ({ signal }) => repository.languageModelConfiguration(signal),
   });
   const catalog = useProviderCatalog();

@@ -182,11 +182,11 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
   });
   const modelCatalogStatus = useModelCatalogStatus(data.modelCatalogStatus);
   const modelConfigurationFetching = useQueryFetching(
-    queryKeys.languageModelConfiguration(settings.endpoint),
+    queryKeys.languageModelConfiguration(settings.endpoint, scope),
   );
   const diffActions = useSessionDiffActions();
   const defaults = useQuery({
-    queryKey: queryKeys.key('session-defaults', settings.endpoint),
+    queryKey: queryKeys.sessionDefaults(settings.endpoint, scope),
     queryFn: ({ signal }) => repository.sessionDefaults(signal),
   });
   const draftModelCatalogStatus =

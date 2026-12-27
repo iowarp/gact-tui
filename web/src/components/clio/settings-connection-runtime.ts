@@ -4,6 +4,7 @@ import { useCallback } from 'react';
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
 import { useRepository } from '@/hooks/use-repository';
 import { latestPublishedRelease, ReleaseFeedRateLimited } from '@/lib/github-releases';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { compareReleaseVersions, displayReleaseVersion } from '@/lib/release-version';
 import { QUERY_RETRY_COUNT } from '@/lib/runtime-limits';
@@ -117,7 +118,7 @@ export function useConnectionRuntime(): ConnectionRuntime {
   const { credentialsReady = true, settings } = useConnectionSettings();
   const capabilities = useQuery({
     enabled: credentialsReady,
-    queryKey: queryKeys.key('capabilities', settings.endpoint),
+    queryKey: queryKeys.capabilities(settings.endpoint, connectionScope(settings)),
     queryFn: ({ signal }) => repository.capabilities(signal),
   });
   const latest = useQuery({

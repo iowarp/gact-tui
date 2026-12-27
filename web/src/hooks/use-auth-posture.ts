@@ -14,9 +14,11 @@ function useInvalidateSecretQueries() {
     void queryClient.invalidateQueries({ queryKey: queryKeys.key('auth-posture', scope) });
     void queryClient.invalidateQueries({ queryKey: ['connected-storage', scope] });
     void queryClient.invalidateQueries({ queryKey: queryKeys.key('providers', settings.endpoint) });
-    void queryClient.invalidateQueries({ queryKey: queryKeys.providerCatalog(settings.endpoint) });
     void queryClient.invalidateQueries({
-      queryKey: queryKeys.languageModelConfiguration(settings.endpoint),
+      queryKey: queryKeys.providerCatalog(settings.endpoint, scope),
+    });
+    void queryClient.invalidateQueries({
+      queryKey: queryKeys.languageModelConfiguration(settings.endpoint, scope),
     });
     void queryClient.invalidateQueries({
       queryKey: queryKeys.key('mcp-configurations', settings.endpoint),

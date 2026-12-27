@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
 import { compareWithBranch } from '@/lib/github-releases';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { RUNTIME_START_POLL_MS, SOURCE_COMPARISON_STALE_MS } from '@/lib/runtime-limits';
 import { SOURCE_INTEGRATION_BRANCH, sourceBuildLabel, sourceBuildOf } from '@/lib/source-build';
@@ -91,7 +92,7 @@ export function useSystemVersionStatus() {
     enabled: desktopShell || credentialsReady,
     queryKey: desktopShell
       ? ['owned-runtime-version']
-      : queryKeys.key('capabilities', settings.endpoint),
+      : queryKeys.capabilities(settings.endpoint, connectionScope(settings)),
     // In the desktop, null is the owned runtime still starting.
     queryFn: async ({ signal }): Promise<CapabilityNegotiation | null> =>
       desktopShell

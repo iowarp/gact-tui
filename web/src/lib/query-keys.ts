@@ -170,9 +170,9 @@ export const queryKeys = {
     namespace: ClioQueryNamespace,
     ...parts: Parts
   ) => [namespace, ...parts] as const,
-  capabilities: (endpoint: string) => ['capabilities', endpoint] as const,
-  languageModelConfiguration: (endpoint: string) =>
-    ['language-model-configuration', endpoint] as const,
+  capabilities: (endpoint: string, scope: string) => ['capabilities', endpoint, scope] as const,
+  languageModelConfiguration: (endpoint: string, scope: string) =>
+    ['language-model-configuration', endpoint, scope] as const,
   pendingApprovals: (endpoint: string, scope?: string) =>
     scope
       ? (['pending-approvals', endpoint, scope] as const)
@@ -183,11 +183,14 @@ export const queryKeys = {
       : (['pending-interactions', endpoint] as const),
   pendingQuestions: (endpoint: string, sessionId: string) =>
     ['pending-questions', endpoint, sessionId] as const,
-  providerModels: (endpoint: string, providerId?: string) =>
+  providerModels: (endpoint: string, scope: string, providerId?: string) =>
     providerId
-      ? (['provider-models', endpoint, providerId] as const)
-      : (['provider-models', endpoint] as const),
-  providerCatalog: (endpoint: string) => ['provider-catalog', endpoint] as const,
+      ? (['provider-models', endpoint, scope, providerId] as const)
+      : (['provider-models', endpoint, scope] as const),
+  workingContext: (endpoint: string, scope: string, providerId: string, modelId: string) =>
+    ['working-context', endpoint, scope, providerId, modelId] as const,
+  providerCatalog: (endpoint: string, scope: string) =>
+    ['provider-catalog', endpoint, scope] as const,
   pendingSteers: (endpoint: string, sessionId: string) =>
     ['pending-steers', endpoint, sessionId] as const,
   queuedMessages: (endpoint: string, sessionId: string) =>
@@ -197,6 +200,9 @@ export const queryKeys = {
   /** Scopes a conversation's mutation state, so it resets when the page opens another one. */
   sessionAction: (endpoint: string, sessionId: string, action: string) =>
     ['session-action', endpoint, sessionId, action] as const,
+  /** Scopes session defaults by connection identity without embedding raw credentials. */
+  sessionDefaults: (endpoint: string, scope: string) =>
+    ['session-defaults', endpoint, scope] as const,
   provenanceProviders: (endpoint: string) => ['provenance-providers', endpoint] as const,
   executionProvenance: (endpoint: string, sessionId: string, provider: string, limit: number) =>
     ['execution-provenance', endpoint, sessionId, provider, limit] as const,

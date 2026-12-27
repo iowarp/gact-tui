@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { ExternalLink } from '@/components/ui/external-link';
 import { useRepository } from '@/hooks/use-repository';
 import { PROTOCOL } from '@/lib/brand-vocabulary';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { cn } from '@/lib/utils';
@@ -26,7 +27,7 @@ export function AboutSettings() {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
   const capabilities = useQuery({
-    queryKey: queryKeys.key('capabilities', settings.endpoint),
+    queryKey: queryKeys.capabilities(settings.endpoint, connectionScope(settings)),
     queryFn: ({ signal }) => repository.capabilities(signal),
   });
   const data = capabilities.data;

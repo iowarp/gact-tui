@@ -3,6 +3,7 @@ import { t } from '@lingui/core/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CodeXmlIcon, FlaskConicalIcon } from 'lucide-react';
 import { toast } from 'sonner';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -34,6 +35,7 @@ export function PocketModeToggle({
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
+  const { scope, captureOrigin, canApplyLiveUi } = useConnectionActionOrigin();
   const replaceSnapshots = useLiveStore((state) => state.replaceSnapshots);
   const liveSession = useLiveStore((state) =>
     activeSessionId ? state.entities.sessions[activeSessionId] : undefined,
@@ -44,7 +46,7 @@ export function PocketModeToggle({
     enabled: Boolean(activeSessionId && activeWorkspaceId),
   });
   const defaults = useQuery({
-    queryKey: queryKeys.key('session-defaults', settings.endpoint),
+    queryKey: queryKeys.sessionDefaults(settings.endpoint, scope),
     queryFn: ({ signal }) => repository.sessionDefaults(signal),
     enabled: !activeSessionId,
   });
@@ -85,10 +87,14 @@ export function PocketModeToggle({
   const updateDefaultMode = useMutation({
     mutationFn: (mode: PocketMode) =>
       repository.updateSessionDefaults({ conversation_mode: mode }),
-    onSuccess: (updated) => {
-      queryClient.setQueryData(queryKeys.key('session-defaults', settings.endpoint), updated);
+    onMutate: () => ({ origin: captureOrigin() }),
+    onSuccess: (updated, _mode, context) => {
+      const targetEndpoint = context?.origin.endpoint ?? settings.endpoint;
+      const targetScope = context?.origin.scope ?? scope;
+      queryClient.setQueryData(queryKeys.sessionDefaults(targetEndpoint, targetScope), updated);
     },
-    onError: (error) => {
+    onError: (error, _mode, context) => {
+      if (!canApplyLiveUi(context?.origin)) return;
       toast.error(t`Could not change the default conversation mode.`, {
         description: error instanceof Error && error.message ? error.message : undefined,
       });

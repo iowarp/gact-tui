@@ -1,13 +1,30 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
+import {
+  beginQueryWrite,
+  finishQueryWriteError,
+  finishQueryWriteSuccess,
+  useQueryWriteState,
+  type QueryWriteTicket,
+} from '@/lib/query-write-ownership';
 import { PROVIDER_CATALOG_STALE_TIME_MS } from '@/lib/runtime-limits';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useRepository } from './use-repository';
 
+interface CatalogRefreshAttempt {
+  providerId?: string;
+  queryKey: ReturnType<typeof queryKeys.providerCatalog>;
+  ticket: QueryWriteTicket;
+  repository: ReturnType<typeof useRepository>;
+}
+
 function useProviderCatalogQuery(enabled: boolean, notifyOnChangeProps?: []) {
   const repository = useRepository();
   const { credentialsReady = true, settings } = useConnectionSettings();
-  const queryKey = queryKeys.providerCatalog(settings.endpoint);
+  const scope = connectionScope(settings);
+  const queryKey = queryKeys.providerCatalog(settings.endpoint, scope);
   const query = useQuery({
     queryKey,
     queryFn: ({ signal }) => repository.providerCatalog(false, signal),
@@ -15,7 +32,7 @@ function useProviderCatalogQuery(enabled: boolean, notifyOnChangeProps?: []) {
     staleTime: PROVIDER_CATALOG_STALE_TIME_MS,
     notifyOnChangeProps,
   });
-  return { query, queryKey };
+  return { query, queryKey, scope };
 }
 
 /**
@@ -30,29 +47,69 @@ export function useProviderCatalogWarmup() {
 export function useProviderCatalog(enabled = true) {
   const repository = useRepository();
   const queryClient = useQueryClient();
-  const { query, queryKey } = useProviderCatalogQuery(enabled);
+  const { settings } = useConnectionSettings();
+  const { query, queryKey, scope } = useProviderCatalogQuery(enabled);
+  const writeState = useQueryWriteState(queryClient, queryKey);
+
   const refresh = useMutation({
-    mutationFn: async (providerId?: string) => {
-      if (!providerId) return repository.providerCatalog(true);
-      await repository.refreshProviderModels([providerId]);
-      // Re-probe only this provider; the others keep their cached evidence.
-      return repository.providerCatalog(true, undefined, providerId);
+    mutationFn: async (attempt: CatalogRefreshAttempt) => {
+      try {
+        let catalog;
+        if (!attempt.providerId) {
+          catalog = await attempt.repository.providerCatalog(true);
+        } else {
+          await attempt.repository.refreshProviderModels([attempt.providerId]);
+          // Re-probe only this provider; the others keep their cached evidence.
+          catalog = await attempt.repository.providerCatalog(true, undefined, attempt.providerId);
+        }
+        finishQueryWriteSuccess(queryClient, attempt.ticket, () => {
+          queryClient.setQueryData(attempt.queryKey, catalog);
+        });
+        return catalog;
+      } catch (err) {
+        finishQueryWriteError(
+          queryClient,
+          attempt.ticket,
+          err instanceof Error ? err.message : String(err),
+          { retainError: false },
+        );
+        throw err;
+      }
     },
-    onSuccess: (catalog) => queryClient.setQueryData(queryKey, catalog),
   });
+
+  const refreshMutate = refresh.mutate;
+  const refreshCatalog = useCallback(
+    (providerId?: string) => {
+      const targetKey = queryKeys.providerCatalog(settings.endpoint, scope);
+      const ticket = beginQueryWrite(queryClient, targetKey);
+      refreshMutate({
+        providerId,
+        queryKey: targetKey,
+        ticket,
+        repository,
+      });
+    },
+    [queryClient, refreshMutate, repository, scope, settings.endpoint],
+  );
+
+  const currentScopeRefreshPending = writeState?.status === 'pending';
 
   // Spreading the query would read, and so track, every field and re-render each
   // caller on any staleness or fetch flip. Inherit from it instead so a caller
   // tracks only the fields it reads.
   return Object.create(query, {
-    isRefreshing: { enumerable: true, get: () => query.isFetching || refresh.isPending },
-    refreshPending: { enumerable: true, get: () => refresh.isPending },
+    isRefreshing: {
+      enumerable: true,
+      get: () => query.isFetching || currentScopeRefreshPending,
+    },
+    refreshPending: { enumerable: true, get: () => currentScopeRefreshPending },
 
-    refreshCatalog: { enumerable: true, value: refresh.mutate },
+    refreshCatalog: { enumerable: true, value: refreshCatalog },
   }) as typeof query & {
     isRefreshing: boolean;
     refreshPending: boolean;
 
-    refreshCatalog: typeof refresh.mutate;
+    refreshCatalog: (providerId?: string) => void;
   };
 }

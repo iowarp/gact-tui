@@ -70,7 +70,7 @@ export function CodePage() {
   const routeWorkspaceId = explicitRouteWorkspaceId || DEFAULT_WORKSPACE_ID;
 
   const sessionDefaultsQuery = useQuery({
-    queryKey: queryKeys.key('session-defaults', connectionSettings.endpoint),
+    queryKey: queryKeys.sessionDefaults(connectionSettings.endpoint, scope),
     enabled: Boolean(connectionSettings.endpoint),
     queryFn: ({ signal }) => repository.sessionDefaults(signal),
     staleTime: 15_000,

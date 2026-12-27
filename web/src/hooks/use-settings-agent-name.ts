@@ -60,7 +60,7 @@ export function useSettingsBrandName(): string {
   const supported = useAgentPluginsSupported();
   const enabled = supported !== false;
   const defaults = useQuery({
-    queryKey: queryKeys.key('session-defaults', settings.endpoint),
+    queryKey: queryKeys.sessionDefaults(settings.endpoint, connectionScope(settings)),
     queryFn: ({ signal }) => repository.sessionDefaults(signal),
     enabled,
     retry: retryUnlessMissing,
