@@ -2,7 +2,6 @@ import { DeleteIcon, EditIcon, MoreIcon } from '@/lib/icon-vocabulary';
 import { useState, type FormEvent } from 'react';
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -39,16 +38,18 @@ export function KnownServiceActions({
   onRename,
   service,
 }: {
-  /** The desktop's own service can be renamed but never forgotten. */
+  /** Only saved rows on this device can be forgotten; managed and discovered rows cannot. */
   canForget: boolean;
   known: readonly KnownServiceName[];
   name: string;
-  onForget: () => void;
+  onForget: () => Promise<void>;
   onRename: (name: string) => void;
   service: KnownServiceName;
 }) {
   const [renaming, setRenaming] = useState(false);
   const [forgetting, setForgetting] = useState(false);
+  const [forgettingPending, setForgettingPending] = useState(false);
+  const [forgetError, setForgetError] = useState<string>();
   const [draft, setDraft] = useState(name);
   const [error, setError] = useState<string>();
 
@@ -62,6 +63,24 @@ export function KnownServiceActions({
     if (invalid) return;
     onRename(draft.trim());
     setRenaming(false);
+  };
+
+  const confirmForget = async () => {
+    if (forgettingPending) return;
+    setForgettingPending(true);
+    setForgetError(undefined);
+    try {
+      await onForget();
+      setForgetting(false);
+    } catch (failure) {
+      setForgetError(
+        failure instanceof Error && failure.message.trim()
+          ? failure.message
+          : t`Could not remove ${name}`,
+      );
+    } finally {
+      setForgettingPending(false);
+    }
   };
 
   return (
@@ -89,7 +108,13 @@ export function KnownServiceActions({
             <EditIcon aria-hidden="true" /> {t`Rename`}
           </DropdownMenuItem>
           {canForget ? (
-            <DropdownMenuItem onSelect={() => setForgetting(true)} variant="destructive">
+            <DropdownMenuItem
+              onSelect={() => {
+                setForgetError(undefined);
+                setForgetting(true);
+              }}
+              variant="destructive"
+            >
               <DeleteIcon aria-hidden="true" /> {t`Forget on this device`}
             </DropdownMenuItem>
           ) : null}
@@ -130,7 +155,14 @@ export function KnownServiceActions({
         </DialogContent>
       </Dialog>
 
-      <AlertDialog onOpenChange={setForgetting} open={forgetting}>
+      <AlertDialog
+        onOpenChange={(open) => {
+          if (!open && forgettingPending) return;
+          setForgetting(open);
+          if (!open) setForgetError(undefined);
+        }}
+        open={forgetting}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t`Forget ${name}?`}</AlertDialogTitle>
@@ -138,11 +170,21 @@ export function KnownServiceActions({
               {t`It is removed from this device’s list. The service itself keeps running.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
+          {forgetError ? (
+            <p className="text-sm text-destructive" role="alert">
+              {forgetError}
+            </p>
+          ) : null}
           <AlertDialogFooter>
-            <AlertDialogCancel>{t`Cancel`}</AlertDialogCancel>
-            <AlertDialogAction onClick={onForget} variant="destructive">
-              {t`Forget`}
-            </AlertDialogAction>
+            <AlertDialogCancel disabled={forgettingPending}>{t`Cancel`}</AlertDialogCancel>
+            <Button
+              disabled={forgettingPending}
+              onClick={() => void confirmForget()}
+              type="button"
+              variant="destructive"
+            >
+              {forgettingPending ? t`Removing…` : t`Forget`}
+            </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

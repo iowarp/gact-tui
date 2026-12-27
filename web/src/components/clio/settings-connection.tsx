@@ -106,6 +106,16 @@ export function ConnectionsSettings() {
   const [adding, setAdding] = useState(false);
   const [renaming, setRenaming] = useState<KnownConnection>();
   const [removing, setRemoving] = useState<KnownConnection>();
+  const removeAgent = useMutation({
+    mutationFn: async (connection: KnownConnection) => {
+      await forget(connection.endpoint);
+      return connection;
+    },
+    onSuccess: (connection) => {
+      setRemoving((current) => (current?.endpoint === connection.endpoint ? undefined : current));
+      announce(t`Removed ${ph({ name: connectionName(connection) })}`, AFTER_DIALOG);
+    },
+  });
   const connectionSwitch = useMutation({
     mutationFn: (connection: ConnectionSettings) =>
       switchConnection(connection, { navigateToWorkspace: false }),
@@ -277,11 +287,14 @@ export function ConnectionsSettings() {
                       onClick={() => setRenaming(connection)}
                       size="sm"
                     />
-                    {connection.source === 'recent' ? (
+                    {!readOnly && connection.source === 'recent' ? (
                       <IconButton
                         icon={<DeleteIcon />}
                         label={t`Remove ${name}`}
-                        onClick={() => setRemoving(connection)}
+                        onClick={() => {
+                          removeAgent.reset();
+                          setRemoving(connection);
+                        }}
                         size="sm"
                       />
                     ) : null}
@@ -440,14 +453,26 @@ export function ConnectionsSettings() {
         connection={
           removing ? { endpoint: removing.endpoint, name: connectionName(removing) } : undefined
         }
+        error={
+          removeAgent.error
+            ? removeAgent.error instanceof Error && removeAgent.error.message.trim()
+              ? removeAgent.error.message
+              : t`Could not remove ${ph({
+                  name: removing ? connectionName(removing) : vocab.agent,
+                })}`
+            : undefined
+        }
         onOpenChange={(open) => {
-          if (!open) setRemoving(undefined);
+          if (!open && !removeAgent.isPending) {
+            setRemoving(undefined);
+            removeAgent.reset();
+          }
         }}
         onRemove={() => {
-          if (!removing) return;
-          void forget(removing.endpoint);
-          announce(t`Removed ${ph({ name: connectionName(removing) })}`, AFTER_DIALOG);
+          if (!removing || removeAgent.isPending) return;
+          removeAgent.mutate(removing);
         }}
+        pending={removeAgent.isPending}
       />
     </div>
   );

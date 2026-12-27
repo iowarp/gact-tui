@@ -595,6 +595,14 @@ function MachineDetails({
   const versions = useSystemVersionStatus();
   const { where, agent, address, local } = machine.identity;
   const [copied, setCopied] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
   const runtimeVersion = machine.current ? versions.versions[1]?.version : facts.data?.version;
   const versionText = runtimeVersion
     ? machine.current && versions.state === 'current'
@@ -643,6 +651,7 @@ function MachineDetails({
       exact: true,
     });
   };
+  const removableOnDevice = machine.source !== 'infrastructure';
   const removeReason = local
     ? t`This computer can't be removed`
     : machine.current
@@ -651,14 +660,18 @@ function MachineDetails({
         ? t`This computer's own agent can't be removed`
         : undefined;
   const remove = async () => {
+    if (removing || removeReason || machine.source !== 'recent') return;
+    setRemoving(true);
     try {
       await forget(machine.connection.endpoint);
       toast(t`Removed ${ph({ where })}`);
-      onRemoved();
+      if (mountedRef.current) onRemoved();
     } catch (error) {
       toast.error(t`Couldn't remove ${ph({ where })}`, {
         description: error instanceof Error ? error.message : String(error),
       });
+    } finally {
+      if (mountedRef.current) setRemoving(false);
     }
   };
   return (
@@ -713,13 +726,15 @@ function MachineDetails({
           <MachineMenuRow icon={<RefreshIcon />} label={t`Reconnect`} onSelect={reconnect} />
           <MachineMenuRow icon={<HelpIcon />} label={t`Report a problem`} onSelect={onReport} />
           <MachineMenuRow icon={<EditIcon />} label={t`Rename agent`} onSelect={onRename} />
-          <MachineMenuRow
-            destructive
-            icon={<DeleteIcon />}
-            label={t`Remove machine`}
-            onSelect={() => void remove()}
-            unavailable={removeReason}
-          />
+          {removableOnDevice ? (
+            <MachineMenuRow
+              destructive
+              icon={<DeleteIcon />}
+              label={removing ? t`Removing…` : t`Remove machine`}
+              onSelect={() => void remove()}
+              unavailable={removeReason ?? (removing ? t`Removing…` : undefined)}
+            />
+          ) : null}
         </div>
       </div>
     </>

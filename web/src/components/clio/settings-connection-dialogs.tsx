@@ -158,28 +158,42 @@ export function RenameAgentDialog({
 /** Forget a saved agent on this computer; the agent itself is untouched. */
 export function RemoveAgentDialog({
   connection,
+  error,
+  pending = false,
   onOpenChange,
   onRemove,
 }: {
   connection?: { endpoint: string; name: string };
+  error?: string;
+  pending?: boolean;
   onOpenChange: (open: boolean) => void;
   onRemove: () => void;
 }) {
   return (
     <DialogFrame
+      alert
       open={Boolean(connection)}
-      onOpenChange={onOpenChange}
+      onOpenChange={(open) => {
+        if (!open && pending) return;
+        onOpenChange(open);
+      }}
       icon={<DeleteIcon className="size-4" />}
       title={connection?.name ? t`Remove ${ph({ name: connection.name })}?` : t`Remove agent?`}
       description={t`Forgets its address and saved access on this computer. The agent keeps running.`}
       confirm={{
         label: t`Remove`,
+        pending,
+        pendingLabel: t`Removing…`,
+        disabled: pending,
         tone: 'destructive',
-        onConfirm: () => {
-          onRemove();
-          onOpenChange(false);
-        },
+        onConfirm: onRemove,
       }}
-    />
+    >
+      {error ? (
+        <p className="text-xs text-destructive" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </DialogFrame>
   );
 }
