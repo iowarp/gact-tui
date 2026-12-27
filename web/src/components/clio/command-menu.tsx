@@ -19,7 +19,7 @@ import { Command, CommandEmpty, CommandInput, CommandList } from '@/components/u
 import { SEARCH_DEBOUNCE_MS } from '@/lib/runtime-limits';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useCommandMenuVisibility } from '@/store/command-menu-visibility';
-import { connectionScope } from '@/lib/connection-scope';
+import { connectionIdentityKey, connectionScope } from '@/lib/connection-scope';
 import {
   ALL_SCOPE_GROUP_LIMIT,
   COMMAND_MENU_SCOPES,
@@ -72,19 +72,63 @@ export function ClioCommandMenu({
 }: {
   onOpenResource?: (request: ClioWorkbenchOpenRequest) => void;
 }) {
+  const { settings } = useConnectionSettings();
+  const connectionKey = connectionIdentityKey(settings);
   const [open, setOpen] = useState(false);
-  const [aiMode, setAiMode] = useState(false);
-  const [query, setQuery] = useState('');
-  const [scope, setScope] = useState<CommandMenuScope>('all');
+  const [menuState, setMenuState] = useState<{
+    connectionKey: string;
+    aiMode: boolean;
+    query: string;
+    scope: CommandMenuScope;
+  }>(() => ({ connectionKey, aiMode: false, query: '', scope: 'all' }));
+  const sameConnection = menuState.connectionKey === connectionKey;
+  if (!sameConnection) {
+    setMenuState({ connectionKey, aiMode: false, query: '', scope: 'all' });
+  }
+  const aiMode = sameConnection ? menuState.aiMode : false;
+  const query = sameConnection ? menuState.query : '';
+  const scope: CommandMenuScope = sameConnection ? menuState.scope : 'all';
+
+  const setAiMode = useCallback(
+    (value: boolean) =>
+      setMenuState((prev) =>
+        prev.connectionKey === connectionKey
+          ? { ...prev, aiMode: value }
+          : { connectionKey, aiMode: value, query: '', scope: 'all' },
+      ),
+    [connectionKey],
+  );
+  const setQuery = useCallback(
+    (value: string) =>
+      setMenuState((prev) =>
+        prev.connectionKey === connectionKey
+          ? { ...prev, query: value }
+          : { connectionKey, aiMode: false, query: value, scope: 'all' },
+      ),
+    [connectionKey],
+  );
+  const setScope = useCallback(
+    (value: CommandMenuScope) =>
+      setMenuState((prev) =>
+        prev.connectionKey === connectionKey
+          ? { ...prev, scope: value }
+          : { connectionKey, aiMode: false, query: '', scope: value },
+      ),
+    [connectionKey],
+  );
+
   const setVisible = useCommandMenuVisibility((state) => state.setOpen);
   const changeOpen = useCallback(
     (value: boolean) => {
       setVisible(value);
       setOpen(value);
       if (!value) {
-        setQuery('');
-        setScope('all');
-        setAiMode(false);
+        setMenuState((prev) => ({
+          connectionKey: prev.connectionKey,
+          aiMode: false,
+          query: '',
+          scope: 'all',
+        }));
       }
     },
     [setVisible],
@@ -188,13 +232,22 @@ function CommandMenuBody({
   setQuery: (value: string) => void;
   setScope: (value: CommandMenuScope) => void;
 }) {
-  const [serverQuery, setServerQuery] = useState('');
+  const { settings, credentialsReady = true, credentialError } = useConnectionSettings();
+  const connectionKey = connectionIdentityKey(settings);
+  const [debouncedQuery, setDebouncedQuery] = useState<{
+    connectionKey: string;
+    value: string;
+  }>(() => ({ connectionKey, value: '' }));
+  const sameDebouncedConnection = debouncedQuery.connectionKey === connectionKey;
+  if (!sameDebouncedConnection) {
+    setDebouncedQuery({ connectionKey, value: '' });
+  }
+  const serverQuery = sameDebouncedConnection ? debouncedQuery.value : '';
   const { text: searchText, prefixScope } = parseCommandMenuQuery(query);
   const activeScope = prefixScope ?? scope;
   const compactTabs = useMediaQuery('(max-width: 899px)');
   const navigate = useNavigate();
   const location = useLocation();
-  const { settings, credentialsReady = true, credentialError } = useConnectionSettings();
   const connectionRouteScope = connectionScope(settings);
   const workspaceRoute = returnRouteFromState(
     location.state,
@@ -226,9 +279,13 @@ function CommandMenuBody({
   const { workspaces } = results;
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setServerQuery(searchText.trim()), SEARCH_DEBOUNCE_MS);
+    const trimmed = searchText.trim();
+    const timer = window.setTimeout(
+      () => setDebouncedQuery({ connectionKey, value: trimmed }),
+      SEARCH_DEBOUNCE_MS,
+    );
     return () => window.clearTimeout(timer);
-  }, [searchText]);
+  }, [connectionKey, searchText]);
 
   const searchWorkspaceId = workspaceId || workspaces.data?.[0]?.id;
 
@@ -387,7 +444,7 @@ function CommandMenuBody({
   return aiMode && searchWorkspaceId ? (
     <Suspense fallback={<StateView kind="loading" title={t`Opening the search assistant`} />}>
       <ClioSearchAssistant
-        key={connectionScope(settings)}
+        key={connectionKey}
         workspaceId={searchWorkspaceId}
         parentSessionId={sessionId || undefined}
         query={searchText}
