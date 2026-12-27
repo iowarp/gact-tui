@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { CopyIcon, LaptopIcon, ServerIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
@@ -28,7 +28,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import type { ConnectionAvailability } from '@/hooks/use-connection-availability';
-import { useKnownConnections, type KnownConnection } from '@/hooks/use-known-connections';
+import {
+  knownConnectionKey,
+  matchesKnownConnection,
+  useKnownConnections,
+  type KnownConnection,
+} from '@/hooks/use-known-connections';
 import { useSwitchConnection } from '@/hooks/use-switch-connection';
 import { vocab } from '@/lib/brand-vocabulary';
 import { AFTER_DIALOG, announce } from '@/lib/announce';
@@ -98,8 +103,13 @@ function connectionName(connection: { label?: string }): string {
 /** Where this app talks to the agent, its versions, and the other agents to switch to. */
 export function ConnectionsSettings() {
   const navigate = useNavigate();
-  const { settings, forget, rename, readOnly } = useConnectionSettings();
+  const { settings, managedConnection, managedConnectionReady, forget, rename, readOnly } =
+    useConnectionSettings();
   const knownConnections = useKnownConnections();
+  const managedContext = useMemo(
+    () => ({ managedConnection, managedConnectionReady }),
+    [managedConnection, managedConnectionReady],
+  );
   const switchConnection = useSwitchConnection();
   const runtime = useConnectionRuntime();
   const [address, setAddress] = useState<string>();
@@ -112,7 +122,10 @@ export function ConnectionsSettings() {
       return connection;
     },
     onSuccess: (connection) => {
-      setRemoving((current) => (current?.endpoint === connection.endpoint ? undefined : current));
+      const removedKey = knownConnectionKey(connection);
+      setRemoving((current) =>
+        current && knownConnectionKey(current) === removedKey ? undefined : current,
+      );
       announce(t`Removed ${ph({ name: connectionName(connection) })}`, AFTER_DIALOG);
     },
   });
@@ -128,11 +141,11 @@ export function ConnectionsSettings() {
   const draft = address ?? settings.endpoint;
   const addressDirty = address !== undefined && address.trim() !== settings.endpoint;
   const addressError = addressDirty ? endpointError(draft) : undefined;
-  const others = knownConnections.filter((connection) => connection.endpoint !== settings.endpoint);
+  const others = knownConnections.filter(
+    (connection) => !matchesKnownConnection(connection, settings, managedContext),
+  );
   const transport = connectionTransport(Boolean(settings.infrastructure?.route));
-  const pendingEndpoint = connectionSwitch.isPending
-    ? connectionSwitch.variables?.endpoint
-    : undefined;
+  const pendingTarget = connectionSwitch.isPending ? connectionSwitch.variables : undefined;
 
   const saveAddress = () => {
     if (addressError) return;
@@ -272,11 +285,15 @@ export function ConnectionsSettings() {
         </SettingsGroupLabel>
         <ItemList label={t`Agents to switch to`}>
           {others.map((connection) => {
+            const rowKey = knownConnectionKey(connection);
             const name = connectionName(connection);
             const host = hostOf(connection.endpoint);
             const availability = AVAILABILITY[connection.availability.state];
-            const local = connection.source === 'managed' || isLoopbackAddress(connection.endpoint);
-            const pending = pendingEndpoint === connection.endpoint;
+            const local =
+              connection.source === 'managed' ||
+              connection.infrastructure?.targetId === 'local' ||
+              (connection.infrastructure === undefined && isLoopbackAddress(connection.endpoint));
+            const pending = matchesKnownConnection(connection, pendingTarget, managedContext);
             return (
               <ItemRow
                 actions={
@@ -342,7 +359,7 @@ export function ConnectionsSettings() {
                     <ServerIcon className="size-[0.9375rem]" />
                   )
                 }
-                key={connection.endpoint}
+                key={rowKey}
                 meta={
                   <span className="font-mono" data-hint={connection.endpoint}>
                     {host}

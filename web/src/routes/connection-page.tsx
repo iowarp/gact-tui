@@ -54,11 +54,15 @@ import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { connectionAvailabilityKey } from '@/hooks/use-connection-availability';
 import { Button } from '@/components/ui/button';
-import { useKnownConnections, type KnownConnection } from '@/hooks/use-known-connections';
+import {
+  knownConnectionKey,
+  matchesKnownConnection,
+  useKnownConnections,
+  type KnownConnection,
+} from '@/hooks/use-known-connections';
 import {
   configuredDevEndpoint,
   createRepository,
-  defaultEndpoint,
   InfrastructureTargetGoneError,
   normalizeEndpoint,
   servedEndpoint,
@@ -92,14 +96,6 @@ function connectionSourceIcon(connection: KnownConnection) {
   }
   if (connection.infrastructure) return TerminalSquareIcon;
   return ServerIcon;
-}
-
-function sameEndpoint(left: string, right: string): boolean {
-  try {
-    return normalizeEndpoint(left) === normalizeEndpoint(right);
-  } catch {
-    return left === right;
-  }
 }
 
 /** A stopped attempt must not open the agent it was connecting to. */
@@ -144,13 +140,18 @@ export function ConnectionPage() {
   // yet to list at all — CLIO is for non-technical people, and ip:port is
   // the non-default way in.
   const knownConnections = useKnownConnections();
+  const managedContext = useMemo(
+    () => ({ managedConnection, managedConnectionReady }),
+    [managedConnection, managedConnectionReady],
+  );
   const initialKnownConnection =
-    knownConnections.find((connection) => connection.endpoint === settings.endpoint) ??
-    knownConnections[0];
+    knownConnections.find((connection) =>
+      matchesKnownConnection(connection, settings, managedContext),
+    ) ?? knownConnections[0];
   const requestedMode = searchParams.get('mode');
   const [manualModeRequested, setManualModeRequested] = useState(requestedMode === 'address');
-  const [selectedEndpoint, setSelectedEndpoint] = useState(
-    initialKnownConnection?.endpoint ?? settings.endpoint,
+  const [selectedKey, setSelectedKey] = useState<string | undefined>(() =>
+    initialKnownConnection ? knownConnectionKey(initialKnownConnection) : undefined,
   );
   // Empty, under the example placeholder: the page's own origin or a default
   // port is not an address the person chose (spec connect-infrastructure 04).
@@ -166,17 +167,21 @@ export function ConnectionPage() {
     if (requestedMode === 'address') setManualModeRequested(true);
     if (requestedMode === 'deploy' && inTauri()) setDeployOpen(true);
   }
-  const selectedConnection = knownConnections.find(
-    (connection) => connection.endpoint === selectedEndpoint,
-  );
+  const selectedConnection =
+    (selectedKey !== undefined
+      ? knownConnections.find((connection) => knownConnectionKey(connection) === selectedKey)
+      : undefined) ?? (selectedKey === undefined ? initialKnownConnection : undefined);
+  const activeSelectedKey = selectedConnection
+    ? knownConnectionKey(selectedConnection)
+    : selectedKey;
   const knownConnectionsRef = useRef(knownConnections);
-  const selectedEndpointRef = useRef(selectedEndpoint);
+  const selectedKeyRef = useRef(activeSelectedKey);
   const manualModeRef = useRef(manualModeRequested);
   useLayoutEffect(() => {
     knownConnectionsRef.current = knownConnections;
-    selectedEndpointRef.current = selectedEndpoint;
+    selectedKeyRef.current = activeSelectedKey;
     manualModeRef.current = manualModeRequested;
-  }, [knownConnections, manualModeRequested, selectedEndpoint]);
+  }, [activeSelectedKey, knownConnections, manualModeRequested]);
   const autoConnectStarted = useRef(false);
   // Mirrors `autoConnectStarted.current` as real state -- read during
   // render below (a ref must never be, see the boot-gate comment there),
@@ -262,25 +267,27 @@ export function ConnectionPage() {
   const removeAndRedeploy = useMutation({
     mutationFn: async (input: {
       endpoint: string;
+      rowKey: string;
       submittedAt: number;
       initiatedInManualMode: boolean;
+      initiatedSelectedKey: string | undefined;
     }) => {
       await forget(input.endpoint);
       return input;
     },
-    onSuccess: ({ endpoint, submittedAt, initiatedInManualMode }) => {
+    onSuccess: ({ rowKey, submittedAt, initiatedInManualMode, initiatedSelectedKey }) => {
       if (mutationSubmittedAtRef.current !== submittedAt) return;
       const stillIntended = initiatedInManualMode
         ? manualModeRef.current
-        : !manualModeRef.current && sameEndpoint(selectedEndpointRef.current, endpoint);
+        : !manualModeRef.current && selectedKeyRef.current === initiatedSelectedKey;
       mutation.reset();
       if (!stillIntended) return;
       setManualModeRequested(false);
-      if (sameEndpoint(selectedEndpointRef.current, endpoint)) {
+      if (selectedKeyRef.current === rowKey) {
         const next = knownConnectionsRef.current.find(
-          (candidate) => !sameEndpoint(candidate.endpoint, endpoint),
+          (candidate) => knownConnectionKey(candidate) !== rowKey,
         );
-        setSelectedEndpoint(next?.endpoint ?? defaultEndpoint());
+        setSelectedKey(next ? knownConnectionKey(next) : undefined);
       }
       setDeployOpen(true);
     },
@@ -323,7 +330,7 @@ export function ConnectionPage() {
     },
   });
 
-  const waiting = useConnectionWaiting(mutation, knownConnections);
+  const waiting = useConnectionWaiting(mutation, knownConnections, managedContext);
   const resolvedRoute = mutation.data?.route;
   useEffect(() => {
     if (resolvedRoute && !searchOpen) navigate(resolvedRoute, { replace: true });
@@ -472,24 +479,26 @@ export function ConnectionPage() {
 
   // Connecting to an agent elsewhere shows its progress in that agent's row (spec
   // connect-infrastructure "Connecting"): one line, one action.
-  const connectingEndpoint =
+  const connectingTarget =
     mutation.isPending || waiting.retrying || (Boolean(resolvedRoute) && !searchOpen)
-      ? mutation.variables?.endpoint
+      ? mutation.variables
       : bootHold
-        ? autoConnectTarget.endpoint
+        ? autoConnectTarget
         : undefined;
   const connectingKnown =
-    connectingEndpoint === undefined
+    connectingTarget === undefined
       ? undefined
       : knownConnections.find((connection) =>
-          sameEndpoint(connection.endpoint, connectingEndpoint),
+          matchesKnownConnection(connection, connectingTarget, managedContext),
         );
   // An agent-served page with nothing remembered is connecting to its own origin.
   const connectingRow: KnownConnection | undefined =
-    connectingEndpoint !== undefined && connectingKnown === undefined && !manualModeRequested
+    connectingTarget !== undefined && connectingKnown === undefined && !manualModeRequested
       ? {
-          endpoint: connectingEndpoint,
-          label: mutation.variables?.label,
+          endpoint: connectingTarget.endpoint,
+          label: connectingTarget.label,
+          location: connectingTarget.location,
+          infrastructure: connectingTarget.infrastructure,
           source: 'recent',
           availability: { state: 'checking', label: t`Connecting`, detail: t`Connecting…` },
         }
@@ -497,7 +506,9 @@ export function ConnectionPage() {
   const rows = connectingRow ? [connectingRow, ...knownConnections] : knownConnections;
   const showManualForm = manualModeRequested || rows.length === 0;
   const isConnectingRow = (connection: KnownConnection) =>
-    connectingEndpoint !== undefined && sameEndpoint(connection.endpoint, connectingEndpoint);
+    connectingTarget !== undefined &&
+    (connection === connectingRow ||
+      matchesKnownConnection(connection, connectingTarget, managedContext));
   const stopConnecting = () => {
     attemptGeneration.current += 1;
     markAutoConnectHandled();
@@ -506,7 +517,7 @@ export function ConnectionPage() {
   };
 
   const knownMode = !showManualForm;
-  const connectingInRow = knownMode && connectingEndpoint !== undefined;
+  const connectingInRow = knownMode && connectingTarget !== undefined;
   const emptyService = mutation.isSuccess && !mutation.data.target;
   const canCancelManual = showManualForm && knownConnections.length > 0;
   const backToKnown = () => {
@@ -526,12 +537,12 @@ export function ConnectionPage() {
   const selectedFailed =
     knownMode &&
     selectedConnection !== undefined &&
-    availabilityFailed(availabilityAfterAttempt(selectedConnection, mutation));
+    availabilityFailed(availabilityAfterAttempt(selectedConnection, mutation, managedContext));
   // The row already carries "no answer from …", so the form does not repeat it.
   const errorShownInRow =
     selectedFailed &&
     selectedConnection !== undefined &&
-    noAnswer(attemptErrorFor(selectedConnection, mutation));
+    noAnswer(attemptErrorFor(selectedConnection, mutation, managedContext));
   // One persistent polite region carries connection progress; regions inserted
   // together with their text are not reliably announced.
   const connectingConnection = connectingInRow ? rows.find(isConnectingRow) : undefined;
@@ -553,20 +564,22 @@ export function ConnectionPage() {
   const retryKnown = (connection: KnownConnection) => {
     markAutoConnectHandled();
     removeAndRedeploy.reset();
-    setSelectedEndpoint(connection.endpoint);
+    setSelectedKey(knownConnectionKey(connection));
     void queryClient.invalidateQueries({
       queryKey: connectionAvailabilityKey(connection),
       exact: true,
     });
     mutation.mutate(knownCandidate(connection));
   };
-  const goneEndpoint =
-    mutation.error instanceof InfrastructureTargetGoneError
-      ? mutation.variables?.endpoint
-      : undefined;
-  const goneIsSaved = Boolean(
-    goneEndpoint && recents.some((item) => sameEndpoint(item.endpoint, goneEndpoint)),
-  );
+  const goneTarget =
+    mutation.error instanceof InfrastructureTargetGoneError ? mutation.variables : undefined;
+  const goneEndpoint = goneTarget?.endpoint;
+  const goneRow = goneTarget
+    ? knownConnections.find(
+        (item) =>
+          item.source === 'recent' && matchesKnownConnection(item, goneTarget, managedContext),
+      )
+    : undefined;
 
   const closeLabel = t`Back to the agent list`;
   const frame = (
@@ -657,7 +670,8 @@ export function ConnectionPage() {
           {knownMode ? (
             <div className="-mx-2 flex min-w-0 flex-col" role="group" aria-label={t`Switch to`}>
               {rows.map((connection) => {
-                const selected = connection.endpoint === selectedEndpoint;
+                const rowKey = knownConnectionKey(connection);
+                const selected = rowKey === activeSelectedKey;
                 const Icon = connectionSourceIcon(connection);
                 // The CLIO menu's identity: the name leads; the address is secondary.
                 const identity = agentIdentity(
@@ -667,7 +681,7 @@ export function ConnectionPage() {
                 );
                 const name = identity.name;
                 const connecting = isConnectingRow(connection);
-                const availability = availabilityAfterAttempt(connection, mutation);
+                const availability = availabilityAfterAttempt(connection, mutation, managedContext);
                 const failed = !connecting && availabilityFailed(availability);
                 const connectingDetail = connection.availability.starting
                   ? connection.availability.detail
@@ -693,7 +707,7 @@ export function ConnectionPage() {
                               ...availability,
                               label: agentAvailabilityLabel(
                                 availability,
-                                connection.endpoint === settings.endpoint,
+                                matchesKnownConnection(connection, settings, managedContext),
                               ),
                             }}
                             // Above the title's row-wide click target, like the row's other controls.
@@ -727,7 +741,7 @@ export function ConnectionPage() {
                             className="size-3 shrink-0 text-destructive"
                           />
                           <span className="min-w-0 truncate">
-                            {knownServiceFailure(connection, availability, mutation)}
+                            {knownServiceFailure(connection, availability, mutation, managedContext)}
                           </span>
                         </span>
                       ) : (
@@ -735,7 +749,7 @@ export function ConnectionPage() {
                       )
                     }
                     icon={<Icon />}
-                    key={connection.endpoint}
+                    key={rowKey}
                     layout="stacked"
                     primaryAction={
                       connecting ? (
@@ -755,22 +769,28 @@ export function ConnectionPage() {
                             known={knownConnections}
                             name={name}
                             onForget={async () => {
-                              const targetEndpoint = connection.endpoint;
-                              await forget(targetEndpoint);
+                              await forget(connection.endpoint);
                               if (
                                 mutation.isError &&
                                 mutation.variables &&
-                                sameEndpoint(mutation.variables.endpoint, targetEndpoint)
+                                matchesKnownConnection(
+                                  connection,
+                                  mutation.variables,
+                                  managedContext,
+                                )
                               ) {
                                 removeAndRedeploy.reset();
                                 mutation.reset();
                               }
-                              if (sameEndpoint(selectedEndpointRef.current, targetEndpoint)) {
+                              if (selectedKeyRef.current === rowKey) {
                                 const next = knownConnectionsRef.current.find(
-                                  (candidate) => !sameEndpoint(candidate.endpoint, targetEndpoint),
+                                  (candidate) => knownConnectionKey(candidate) !== rowKey,
                                 );
-                                if (next) setSelectedEndpoint(next.endpoint);
-                                else setManualModeRequested(true);
+                                if (next) setSelectedKey(knownConnectionKey(next));
+                                else {
+                                  setSelectedKey(undefined);
+                                  setManualModeRequested(true);
+                                }
                               }
                             }}
                             onRename={(label) => rename(connection, label)}
@@ -787,7 +807,7 @@ export function ConnectionPage() {
                         className="text-left outline-none after:absolute after:inset-0 after:rounded-[6px] focus-visible:after:ring-1 focus-visible:after:ring-ring focus-visible:after:ring-inset"
                         onClick={() => {
                           removeAndRedeploy.reset();
-                          setSelectedEndpoint(connection.endpoint);
+                          setSelectedKey(rowKey);
                         }}
                         type="button"
                       >
@@ -843,14 +863,16 @@ export function ConnectionPage() {
                     : undefined
                 }
                 recovery={
-                  goneEndpoint && goneIsSaved ? (
+                  goneRow ? (
                     <Button
                       disabled={removeAndRedeploy.isPending}
                       onClick={() =>
                         removeAndRedeploy.mutate({
-                          endpoint: goneEndpoint,
+                          endpoint: goneRow.endpoint,
+                          rowKey: knownConnectionKey(goneRow),
                           submittedAt: mutation.submittedAt,
                           initiatedInManualMode: manualModeRequested,
+                          initiatedSelectedKey: selectedKeyRef.current,
                         })
                       }
                       size="compact"

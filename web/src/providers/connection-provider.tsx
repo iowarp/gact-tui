@@ -155,7 +155,7 @@ interface ConnectionContextValue {
    * Give a known service a new name: the managed local service keeps its own
    * name; any other service is remembered (saved if it was only discovered).
    */
-  rename: (connection: SavedConnection, label: string) => void;
+  rename: (connection: SavedConnection & { source?: string }, label: string) => void;
 }
 
 const ConnectionContext = createContext<ConnectionContextValue | undefined>(undefined);
@@ -727,14 +727,16 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
   );
 
   const rename = useCallback(
-    (connection: SavedConnection, label: string) => {
+    (connection: SavedConnection & { source?: string }, label: string) => {
       const endpoint = normalizeEndpoint(connection.endpoint);
       const name = label.trim();
       if (!name) return;
       const renamingManaged =
-        connection.infrastructure === undefined &&
-        endpoint === managedEndpoint &&
-        (settings.endpoint !== endpoint || isManagedConnection);
+        connection.source !== undefined
+          ? connection.source === 'managed'
+          : connection.infrastructure === undefined &&
+            endpoint === managedEndpoint &&
+            (settings.endpoint !== endpoint || isManagedConnection);
       setSettings((current) => {
         if (current.endpoint !== endpoint) return current;
         const currentIsManaged = isManagedLocalConnection(

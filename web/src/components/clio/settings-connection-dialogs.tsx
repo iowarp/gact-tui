@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { normalizeEndpoint, type SavedConnection } from '@/lib/connection';
 import { DeleteIcon, EditIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
-import { deployNameError, type KnownServiceName } from './deploy-name';
+import { deployNameError, isSameKnownService, type KnownServiceName } from './deploy-name';
 import { CONNECTION_FIELD, endpointError } from './settings-connection-runtime';
 import { ph, t } from '@lingui/core/macro';
 
@@ -107,7 +107,7 @@ export function RenameAgentDialog({
   onOpenChange,
   onRename,
 }: {
-  connection?: { endpoint: string; label?: string };
+  connection?: KnownServiceName;
   known: readonly KnownServiceName[];
   onOpenChange: (open: boolean) => void;
   onRename: (name: string) => void;
@@ -115,7 +115,7 @@ export function RenameAgentDialog({
   const [draft, setDraft] = useState<string>();
   const value = draft ?? connection?.label ?? '';
   const error = connection
-    ? deployNameError(value, known, (other) => other.endpoint === connection.endpoint)
+    ? deployNameError(value, known, (other) => isSameKnownService(other, connection))
     : undefined;
   const close = (next: boolean) => {
     if (!next) setDraft(undefined);

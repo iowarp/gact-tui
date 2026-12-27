@@ -1,7 +1,13 @@
 import type { InfrastructureTarget } from '@clio/core/v3';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { createRepository, type SavedConnection } from '@/lib/connection';
+import {
+  createRepository,
+  normalizeEndpoint,
+  type ConnectionSettings,
+  type SavedConnection,
+} from '@/lib/connection';
+import { connectionIdentityKey, isManagedLocalConnection } from '@/lib/connection-scope';
 import { vocab } from '@/lib/brand-vocabulary';
 import { infrastructureTargetName } from '@/lib/infrastructure-target-name';
 import { inTauri } from '@/lib/transport/tauri-runtime';
@@ -28,6 +34,66 @@ export interface KnownConnection extends SavedConnection {
    * this synthesized row instead of being looked up.
    */
   token?: string;
+}
+
+export interface ManagedConnectionContext {
+  managedConnection?: ConnectionSettings;
+  managedConnectionReady: boolean;
+}
+
+function normalizedEndpointOrRaw(endpoint: string): string {
+  try {
+    return normalizeEndpoint(endpoint);
+  } catch {
+    return endpoint;
+  }
+}
+
+/**
+ * Stable row identity for a KnownConnection, distinguishing managed local,
+ * direct/manual, and distinct infrastructure targets even when they share an
+ * endpoint, while remaining stable across relabels and discovery-to-recent saves.
+ */
+export function knownConnectionKey(
+  connection: Pick<KnownConnection, 'endpoint' | 'infrastructure' | 'source'>,
+): string {
+  const identity = connectionIdentityKey({
+    endpoint: normalizedEndpointOrRaw(connection.endpoint),
+    infrastructure: connection.infrastructure,
+  });
+  return connection.source === 'managed' ? `managed:${identity}` : identity;
+}
+
+/**
+ * Whether a KnownConnection row represents the given ConnectionSettings target
+ * (active settings, connect attempt variables, or auto-connect candidate).
+ */
+export function matchesKnownConnection(
+  connection: Pick<KnownConnection, 'endpoint' | 'infrastructure' | 'source' | 'token'>,
+  target: ConnectionSettings | undefined,
+  managed?: ManagedConnectionContext,
+): boolean {
+  if (!target) return false;
+  const targetEndpoint = normalizedEndpointOrRaw(target.endpoint);
+  if (normalizedEndpointOrRaw(connection.endpoint) !== targetEndpoint) return false;
+  if (
+    connection.infrastructure?.targetId !== target.infrastructure?.targetId ||
+    connection.infrastructure?.serviceId !== target.infrastructure?.serviceId
+  ) {
+    return false;
+  }
+  if (managed) {
+    const targetIsManaged = isManagedLocalConnection(
+      { ...target, endpoint: targetEndpoint },
+      managed.managedConnection,
+      managed.managedConnectionReady,
+    );
+    if (connection.source === 'managed') return targetIsManaged;
+    if (targetIsManaged) return false;
+  } else if (connection.source === 'managed' && connection.token !== undefined) {
+    return target.token === connection.token;
+  }
+  return true;
 }
 
 const MANAGED_STARTING: ConnectionAvailability = {
@@ -160,7 +226,6 @@ export function useKnownConnections(): readonly KnownConnection[] {
       source: 'recent',
       availability: connectionAvailability(recentAvailabilities, recent),
     }));
-    const knownEndpoints = new Set(recentConnections.map((connection) => connection.endpoint));
 
     const managed: KnownConnection[] = [];
     if (desktop && managedConnection) {
@@ -184,14 +249,23 @@ export function useKnownConnections(): readonly KnownConnection[] {
         .map((connection) => connection.infrastructure?.targetId)
         .filter((id): id is string => Boolean(id)),
     );
+    const managedNormalizedEndpoint =
+      desktop && managedConnection
+        ? normalizedEndpointOrRaw(managedConnection.endpoint)
+        : undefined;
     connectedTargets.forEach((target, index) => {
       const catalog = catalogQueries[index]?.data;
       const service = catalog?.services.find((candidate) => candidate.id === 'clio_agent');
       if (!service || service.state !== 'running' || !service.connection_url) return;
       if (knownInfraTargetIds.has(target.id)) return;
-      if (knownEndpoints.has(service.connection_url)) return;
+      if (
+        target.id === 'local' &&
+        managedNormalizedEndpoint !== undefined &&
+        normalizedEndpointOrRaw(service.connection_url) === managedNormalizedEndpoint
+      ) {
+        return;
+      }
       knownInfraTargetIds.add(target.id);
-      knownEndpoints.add(service.connection_url);
       infrastructure.push({
         endpoint: service.connection_url,
         label: vocab.agent,

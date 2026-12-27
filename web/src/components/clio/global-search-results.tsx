@@ -4,6 +4,7 @@ import { MoreIcon } from '@/lib/icon-vocabulary';
 import type { ReactNode } from 'react';
 import { CommandGroup, CommandItem } from '@/components/ui/command';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { knownConnectionKey, matchesKnownConnection } from '@/hooks/use-known-connections';
 import { agentSearchTarget, type GlobalSearchCommand } from '@/lib/global-search-commands';
 import { capRows, inCommandMenuScope, type CommandMenuScope } from '@/lib/command-menu-scopes';
 import { useAppearancePreferences, useTheme } from '@/providers/appearance-provider';
@@ -190,7 +191,8 @@ export function GlobalSearchGroups({
   /** Groups the caller renders between Settings and More. */
   after?: ReactNode;
 }) {
-  const { settings } = useConnectionSettings();
+  const { settings, managedConnection, managedConnectionReady } = useConnectionSettings();
+  const managedContext = { managedConnection, managedConnectionReady };
   const { setTheme, theme } = useTheme();
   const localePreference = currentLocalePreference();
   const { commands, switching } = matches;
@@ -317,27 +319,27 @@ export function GlobalSearchGroups({
             />
           }
         >
-          {connections.rows.map((item) => (
-            <CommandItem
-              disabled={switching.isPending}
-              key={item.endpoint}
-              onSelect={() =>
-                item.endpoint === settings.endpoint ? onFinish() : switching.mutate(item)
-              }
-              value={`connection:${item.endpoint}`}
-            >
-              <CableIcon aria-hidden="true" />
-              <span className="min-w-0 flex-[0_1_auto] truncate" data-hint={item.endpoint}>
-                <SearchHighlight query={query} text={item.label || connectionName(item.endpoint)} />
-              </span>
-              {item.location ? <ResultDetail>{item.location}</ResultDetail> : null}
-              <ResultTrail>
-                {item.endpoint === settings.endpoint
-                  ? t`Current`
-                  : agentAvailabilityLabel(item.availability, false)}
-              </ResultTrail>
-            </CommandItem>
-          ))}
+          {connections.rows.map((item) => {
+            const rowKey = knownConnectionKey(item);
+            const isCurrent = matchesKnownConnection(item, settings, managedContext);
+            return (
+              <CommandItem
+                disabled={switching.isPending}
+                key={rowKey}
+                onSelect={() => (isCurrent ? onFinish() : switching.mutate(item))}
+                value={`connection:${rowKey}`}
+              >
+                <CableIcon aria-hidden="true" />
+                <span className="min-w-0 flex-[0_1_auto] truncate" data-hint={item.endpoint}>
+                  <SearchHighlight query={query} text={item.label || connectionName(item.endpoint)} />
+                </span>
+                {item.location ? <ResultDetail>{item.location}</ResultDetail> : null}
+                <ResultTrail>
+                  {isCurrent ? t`Current` : agentAvailabilityLabel(item.availability, false)}
+                </ResultTrail>
+              </CommandItem>
+            );
+          })}
           <MoreResultsItem
             hidden={connections.hidden}
             noun="connections"

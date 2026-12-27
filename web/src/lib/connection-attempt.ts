@@ -1,7 +1,11 @@
 import { TransportError } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import type { KnownConnection } from '@/hooks/use-known-connections';
+import {
+  matchesKnownConnection,
+  type KnownConnection,
+  type ManagedConnectionContext,
+} from '@/hooks/use-known-connections';
 import {
   probeConnection,
   ServiceTimeoutError,
@@ -58,8 +62,9 @@ export function availabilityFailed(availability: ConnectionAvailability | undefi
 export function availabilityAfterAttempt(
   connection: KnownConnection,
   attempt: ConnectAttempt,
+  managed?: ManagedConnectionContext,
 ): ConnectionAvailability {
-  if (!attempt.isError || attemptedEndpoint(attempt) !== connection.endpoint) {
+  if (!attempt.isError || !matchesKnownConnection(connection, attempt.variables, managed)) {
     return connection.availability;
   }
   if (
@@ -75,8 +80,9 @@ export function availabilityAfterAttempt(
 export function attemptErrorFor(
   connection: KnownConnection,
   attempt: ConnectAttempt,
+  managed?: ManagedConnectionContext,
 ): Error | undefined {
-  return attempt.isError && attemptedEndpoint(attempt) === connection.endpoint
+  return attempt.isError && matchesKnownConnection(connection, attempt.variables, managed)
     ? (attempt.error ?? undefined)
     : undefined;
 }
@@ -110,8 +116,9 @@ export function knownServiceFailure(
   connection: KnownConnection,
   availability: ConnectionAvailability,
   attempt: ConnectAttempt,
+  managed?: ManagedConnectionContext,
 ): string {
-  const error = attemptErrorFor(connection, attempt);
+  const error = attemptErrorFor(connection, attempt, managed);
   if (error && !noAnswer(error)) return t`Can't connect`;
   const reason: UnavailableReason = availability.reason ?? 'failed';
   switch (reason) {
@@ -277,11 +284,12 @@ interface RetryChain {
 export function useConnectionWaiting(
   attempt: ConnectAttempt,
   known: readonly KnownConnection[],
+  managed?: ManagedConnectionContext,
 ): { waiting: boolean; retrying: boolean; availability?: ConnectionAvailability } {
   const { error, isError, isPending, mutate, submittedAt, variables } = attempt;
   const attemptEndpoint = attemptedEndpoint(attempt);
-  const attemptAvailability = known.find(
-    (connection) => connection.endpoint === attemptEndpoint,
+  const attemptAvailability = known.find((connection) =>
+    matchesKnownConnection(connection, variables, managed),
   )?.availability;
   const endpoint = isError ? attemptEndpoint : undefined;
   const availability = isError ? attemptAvailability : undefined;

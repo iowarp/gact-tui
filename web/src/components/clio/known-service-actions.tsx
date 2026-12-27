@@ -26,7 +26,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { deployNameError, type KnownServiceName } from './deploy-name';
+import { deployNameError, isSameKnownService, type KnownServiceName } from './deploy-name';
 import { ph, t } from '@lingui/core/macro';
 
 /** One known service's row actions: rename it, or forget it on this device. */
@@ -58,7 +58,7 @@ export function KnownServiceActions({
     // The dialog is portalled, but React still bubbles its submit to the
     // connect page's own form around this row; it must not connect.
     event.stopPropagation();
-    const invalid = deployNameError(draft, known, (other) => other.endpoint === service.endpoint);
+    const invalid = deployNameError(draft, known, (other) => isSameKnownService(other, service));
     setError(invalid);
     if (invalid) return;
     onRename(draft.trim());
