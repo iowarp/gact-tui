@@ -493,6 +493,10 @@ function frameSessionId(envelope: EventEnvelope): string | undefined {
   return undefined;
 }
 
+function isSessionHistoryMutationEvent(type: EventEnvelope['type']): boolean {
+  return type === 'session.cleared' || type === 'session.undo' || type === 'session.rewind';
+}
+
 export function reduceTransportFrame(state: EntityState, frame: TransportFrame): EntityState {
   const envelope = decodeEventEnvelope(frame.data);
   const timelineCursor = frame.cursor !== '' && frame.cursor !== '0';
@@ -535,18 +539,28 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
       ? base.reconciled_session_cursors?.[sessionIdForFloor]
       : undefined;
   const frameTimelinePos = parseTimelineCursor(frame.cursor);
+  const sessionHistoryMutation = isSessionHistoryMutationEvent(envelope.type);
+  const floorPos = sessionHistoryMutation
+    ? parseTimelineCursor(frame.cursor, envelope.entity_revision)
+    : frameTimelinePos;
+  if (reconciledFloor !== undefined && floorPos !== null && floorPos <= reconciledFloor) {
+    return base;
+  }
+  // Session history mutations (`session.cleared`/`session.undo`/`session.rewind`)
+  // operate on transcript history, not session metadata. A `session.upserted`
+  // preamble sent before replay banks `revisions[sid] = latest_event_id`, which
+  // is not a transcript reconcile and must neither reject replayed mutations nor
+  // be rolled back by them.
   if (
-    reconciledFloor !== undefined &&
-    frameTimelinePos !== null &&
-    frameTimelinePos <= reconciledFloor
+    !sessionHistoryMutation &&
+    !shouldApplyRevision(base, envelope.entity_id, envelope.entity_revision)
   ) {
     return base;
   }
-  if (!shouldApplyRevision(base, envelope.entity_id, envelope.entity_revision)) {
-    return base;
-  }
 
-  const revisions = recordRevision(base, envelope.entity_id, envelope.entity_revision);
+  const revisions = sessionHistoryMutation
+    ? base.revisions
+    : recordRevision(base, envelope.entity_id, envelope.entity_revision);
 
   switch (envelope.type) {
     case 'workspace.upserted': {
@@ -603,18 +617,17 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
         envelope.scope.session_id ||
         envelope.entity_id ||
         '';
-      if (!sessionId) return { ...base, revisions };
+      if (!sessionId) return base;
+      const framePos = parseTimelineCursor(frame.cursor, envelope.entity_revision);
+      if (isStaleClearedSessionFrame(base, sessionId, framePos)) {
+        return base;
+      }
       const deletedIds = Array.isArray(payload.deleted_message_ids)
         ? payload.deleted_message_ids.filter(
             (id): id is string => typeof id === 'string' && id.length > 0,
           )
         : [];
-      const framePos = parseTimelineCursor(frame.cursor, envelope.entity_revision);
-      const next = applyDeletedMessageIds(base, sessionId, deletedIds, framePos);
-      return {
-        ...next,
-        revisions: recordRevision(next, envelope.entity_id, envelope.entity_revision),
-      };
+      return applyDeletedMessageIds(base, sessionId, deletedIds, framePos);
     }
     case 'session.cleared': {
       const payload = (envelope.payload ?? {}) as {
@@ -627,13 +640,9 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
         envelope.scope.session_id ||
         envelope.entity_id ||
         '';
-      if (!sessionId) return { ...base, revisions };
+      if (!sessionId) return base;
       const framePos = parseTimelineCursor(frame.cursor, envelope.entity_revision);
-      const next = applySessionCleared(base, sessionId, framePos);
-      return {
-        ...next,
-        revisions: recordRevision(next, envelope.entity_id, envelope.entity_revision),
-      };
+      return applySessionCleared(base, sessionId, framePos);
     }
     case 'session.upserted': {
       return upsertSessionSnapshot(base, revisions, sessionSchema.parse(envelope.payload));

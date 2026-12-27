@@ -449,12 +449,11 @@ function analyzeHistoryRemovals(
   const sessionIds = new Set<string>();
   const clearedSessionIds = new Set<string>();
   for (const frame of frames) {
-    if (
-      frame.eventName !== 'message.deleted' &&
-      frame.eventName !== 'session.undo' &&
-      frame.eventName !== 'session.rewind' &&
-      frame.eventName !== 'session.cleared'
-    ) {
+    const isSessionHistoryMutation =
+      frame.eventName === 'session.cleared' ||
+      frame.eventName === 'session.undo' ||
+      frame.eventName === 'session.rewind';
+    if (!isSessionHistoryMutation && frame.eventName !== 'message.deleted') {
       continue;
     }
     if (refusedKeys?.has(`${frame.eventName}\0${frame.cursor}`)) continue;
@@ -487,31 +486,33 @@ function analyzeHistoryRemovals(
     ) {
       continue;
     }
-    const reconciledFloor = base.reconciled_session_cursors?.[sid];
-    const frameTimelinePos = parseTimelineCursor(frame.cursor);
-    if (
-      reconciledFloor !== undefined &&
-      frameTimelinePos !== null &&
-      frameTimelinePos <= reconciledFloor
-    ) {
-      continue;
-    }
     const entityId = typeof data?.entity_id === 'string' ? data.entity_id : undefined;
     const entityRevision =
       typeof data?.entity_revision === 'number' ? data.entity_revision : undefined;
+    const framePos = parseTimelineCursor(frame.cursor, entityRevision);
+    const reconciledFloor = base.reconciled_session_cursors?.[sid];
+    const floorPos = isSessionHistoryMutation ? framePos : parseTimelineCursor(frame.cursor);
+    if (reconciledFloor !== undefined && floorPos !== null && floorPos <= reconciledFloor) {
+      continue;
+    }
     if (
+      !isSessionHistoryMutation &&
       entityId &&
       entityRevision !== undefined &&
       entityRevision <= (base.revisions[entityId] ?? -1)
     ) {
       continue;
     }
+    const previousCleared = base.cleared_session_cursors?.[sid];
+    if (
+      isSessionHistoryMutation &&
+      framePos !== null &&
+      previousCleared !== undefined &&
+      framePos <= previousCleared
+    ) {
+      continue;
+    }
     if (frame.eventName === 'session.cleared') {
-      const framePos = parseTimelineCursor(frame.cursor, entityRevision);
-      const previousCleared = base.cleared_session_cursors?.[sid];
-      if (framePos !== null && previousCleared !== undefined && framePos <= previousCleared) {
-        continue;
-      }
       clearedSessionIds.add(sid);
     }
     sessionIds.add(sid);

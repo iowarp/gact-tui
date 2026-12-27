@@ -1526,21 +1526,11 @@ function analyzeHistoryRemovalFrames(
       continue;
     }
 
-    if (
-      frame.eventName !== 'message.deleted' &&
-      frame.eventName !== 'session.cleared' &&
-      frame.eventName !== 'session.undo' &&
-      frame.eventName !== 'session.rewind'
-    ) {
-      continue;
-    }
-
-    const frameTimelinePos = parseTimelineCursor(frame.cursor);
-    if (
-      reconciledFloor !== undefined &&
-      frameTimelinePos !== null &&
-      frameTimelinePos <= reconciledFloor
-    ) {
+    const isSessionHistoryMutation =
+      frame.eventName === 'session.cleared' ||
+      frame.eventName === 'session.undo' ||
+      frame.eventName === 'session.rewind';
+    if (!isSessionHistoryMutation && frame.eventName !== 'message.deleted') {
       continue;
     }
 
@@ -1562,7 +1552,17 @@ function analyzeHistoryRemovalFrames(
     const entityId = typeof data?.entity_id === 'string' ? data.entity_id : undefined;
     const entityRevision =
       typeof data?.entity_revision === 'number' ? data.entity_revision : undefined;
-    if (entityId && entityRevision !== undefined && entityRevision <= (base.revisions[entityId] ?? -1)) {
+    const framePos = parseTimelineCursor(frame.cursor, entityRevision);
+    const floorPos = isSessionHistoryMutation ? framePos : parseTimelineCursor(frame.cursor);
+    if (reconciledFloor !== undefined && floorPos !== null && floorPos <= reconciledFloor) {
+      continue;
+    }
+    if (
+      !isSessionHistoryMutation &&
+      entityId &&
+      entityRevision !== undefined &&
+      entityRevision <= (base.revisions[entityId] ?? -1)
+    ) {
       continue;
     }
 
@@ -1577,7 +1577,16 @@ function analyzeHistoryRemovalFrames(
       (frame.eventName.startsWith('session.') && entityId ? entityId : '');
     if (targetSessionId !== sessionId) continue;
 
-    const framePos = parseTimelineCursor(frame.cursor, entityRevision);
+    const previousCleared = base.cleared_session_cursors?.[sessionId];
+    if (
+      isSessionHistoryMutation &&
+      framePos !== null &&
+      previousCleared !== undefined &&
+      framePos <= previousCleared
+    ) {
+      continue;
+    }
+
     const isAliveAtOrAfter = (messageId: string): boolean => {
       if (framePos === null) return false;
       const aliveCursor =
@@ -1600,10 +1609,6 @@ function analyzeHistoryRemovalFrames(
     }
 
     if (frame.eventName === 'session.cleared') {
-      const previousCleared = base.cleared_session_cursors?.[sessionId];
-      if (framePos !== null && previousCleared !== undefined && framePos <= previousCleared) {
-        continue;
-      }
       cleared = true;
       continue;
     }
