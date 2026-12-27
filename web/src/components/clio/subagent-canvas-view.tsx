@@ -1,15 +1,22 @@
 import type { Artifact, RunState, SubagentRun } from '@clio/core/v3';
+import { useQueryClient } from '@tanstack/react-query';
 import { ArrowUpLeftIcon, WorkflowIcon } from 'lucide-react';
 import { useContext, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useActiveModelOptions } from '@/hooks/use-active-model-options';
-import { useFlowRun, useFlowTaskRecord, useParentFlowRefresh } from '@/hooks/use-flow-run';
+import {
+  knownParentSessionId,
+  useFlowRun,
+  useFlowTaskRecord,
+  useParentFlowRefresh,
+} from '@/hooks/use-flow-run';
 import { useLiveSessionTranscript } from '@/hooks/use-live-session-transcript';
 import { useNow } from '@/hooks/use-now';
 import { useWorkspaceCapabilities } from '@/hooks/use-workspace-capabilities';
 import { formatDuration } from '@/lib/format';
 import { agentTaskToSubagent } from '@/lib/session-agent-tasks';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
 import { ClioConversation } from './conversation';
 import { FlowRunCard } from './flow-run-card';
@@ -22,7 +29,7 @@ import { PresentationNavigation } from './presentation-navigation';
 import { FrameBar, FrameCrumbs } from './primitives/frame-bar';
 import { IconButton } from './primitives/icon-button';
 import { StateView } from './primitives/state-view';
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 
 /** The child transcript's connection, as the lower-case word beside the crumbs. */
 function streamWord(stream: Parameters<typeof clioStatusLabel>[0]): string {
@@ -147,6 +154,8 @@ export function ClioSubagentCanvasView({
   onOpenConversation,
 }: ClioSubagentCanvasViewProps) {
   const navigation = useContext(PresentationNavigation);
+  const queryClient = useQueryClient();
+  const { settings } = useConnectionSettings();
   const liveSubagent = useLiveStore((state) =>
     subagent.id ? state.entities.subagents[subagent.id] : undefined,
   );
@@ -154,35 +163,70 @@ export function ClioSubagentCanvasView({
     () => (liveSubagent ? { ...subagent, ...liveSubagent } : subagent),
     [liveSubagent, subagent],
   );
-  const childSessionId = storeSubagent.child_session_id;
-  const parentSessionId = activeSessionId || storeSubagent.session_id;
-  const { refresh: refreshParentFlow } = useParentFlowRefresh(
-    parentSessionId,
-    undefined,
-    childSessionId,
-    storeSubagent.id,
-  );
-  const { entities, messages, transcript, earlier, history } = useLiveSessionTranscript(
-    workspaceId,
-    childSessionId,
-    'canvas',
-    { onAuthoritativeRestore: refreshParentFlow },
-  );
-  // The child's live turn, as the main conversation knows its own: the running
-  // activity stays open step by step and folds once the answer begins.
-  const activeTurnId = childSessionId ? entities.active_turns[childSessionId] : undefined;
-  const childSession = childSessionId ? entities.sessions[childSessionId] : undefined;
-  const childRunning = childSession?.state === 'running' || Boolean(activeTurnId);
+  const taskSessionId =
+    storeSubagent.session_id ||
+    (activeSessionId && activeSessionId !== storeSubagent.child_session_id
+      ? activeSessionId
+      : undefined);
   const taskQuery = useFlowTaskRecord(
-    activeSessionId || storeSubagent.session_id,
+    taskSessionId,
     storeSubagent.id,
-    Boolean(storeSubagent.id) && !SETTLED_RUN_STATES.has(storeSubagent.state),
+    Boolean(taskSessionId && storeSubagent.id) && !SETTLED_RUN_STATES.has(storeSubagent.state),
   );
   const taskSubagent = useMemo(
     () => (taskQuery.data ? agentTaskToSubagent(taskQuery.data) : undefined),
     [taskQuery.data],
   );
   const taskSettled = Boolean(taskSubagent && SETTLED_RUN_STATES.has(taskSubagent.state));
+  const childSessionId = taskSubagent?.child_session_id || storeSubagent.child_session_id;
+  const displayedFlowSessionId = taskSubagent?.session_id || storeSubagent.session_id || undefined;
+  const displayedFlowHandle = taskSubagent?.id || storeSubagent.id || undefined;
+  const storeParentSessionId = useLiveStore((state) =>
+    childSessionId ? state.entities.sessions[childSessionId]?.parent_session_id : undefined,
+  );
+  const knownParent =
+    storeParentSessionId ||
+    (childSessionId
+      ? knownParentSessionId(queryClient, settings.endpoint, childSessionId, false)
+      : undefined);
+  const parentSessionId =
+    knownParent ||
+    displayedFlowSessionId ||
+    (activeSessionId && activeSessionId !== childSessionId ? activeSessionId : undefined);
+  const parentFlow = useParentFlowRefresh(
+    parentSessionId,
+    undefined,
+    childSessionId,
+    displayedFlowHandle,
+    {
+      exactFlow:
+        displayedFlowSessionId && displayedFlowHandle
+          ? { sessionId: displayedFlowSessionId, handle: displayedFlowHandle }
+          : undefined,
+      includeSelf: true,
+    },
+  );
+  const {
+    entities,
+    messages,
+    transcript,
+    earlier,
+    history,
+    isReloading: isTranscriptReloading,
+    reload,
+  } = useLiveSessionTranscript(workspaceId, childSessionId, 'canvas', {
+    onAuthoritativeRestore: parentFlow.refresh,
+  });
+  const handleReload = () => {
+    reload({ refreshParent: false });
+    parentFlow.refresh();
+  };
+  const isReloading = isTranscriptReloading || parentFlow.isRefreshing;
+  // The child's live turn, as the main conversation knows its own: the running
+  // activity stays open step by step and folds once the answer begins.
+  const activeTurnId = childSessionId ? entities.active_turns[childSessionId] : undefined;
+  const childSession = childSessionId ? entities.sessions[childSessionId] : undefined;
+  const childRunning = childSession?.state === 'running' || Boolean(activeTurnId);
   const wasChildRunningRef = useRef(childRunning);
   const refetchTask = taskQuery.refetch;
   useEffect(() => {
@@ -306,22 +350,41 @@ export function ClioSubagentCanvasView({
       {(() => {
         const gapError =
           history.status === 'partial' && history.reason === 'gap' ? history.error : undefined;
-        const bannerError = transcript.error?.message ?? gapError;
-        if (!bannerError || (!gapError && messages.length === 0)) return null;
+        const transcriptError = transcript.error?.message ?? gapError;
+        const flowFailureMessage = parentFlow.failed
+          ? parentFlow.error
+          : flowRun.isError
+            ? flowRun.error instanceof Error
+              ? flowRun.error.message
+              : String(flowRun.error)
+            : undefined;
+        const flowFailed = parentFlow.failed || flowRun.isError;
+        const flowError = flowFailed
+          ? flowFailureMessage
+            ? t`Could not refresh flow details: ${ph({ error: flowFailureMessage })}`
+            : t`Could not refresh flow details. Reload to try again.`
+          : undefined;
+        const showTranscriptError = Boolean(
+          transcriptError && (messages.length > 0 || gapError),
+        );
+        if (!showTranscriptError && !flowError) return null;
         return (
           <Alert className="m-3 mb-0" variant="destructive">
-            <AlertTitle>{t`Child transcript unavailable`}</AlertTitle>
+            {showTranscriptError ? (
+              <AlertTitle>{t`Child transcript unavailable`}</AlertTitle>
+            ) : null}
             <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-              <span>{bannerError}</span>
+              <span className="grid min-w-0 gap-1">
+                {showTranscriptError ? <span>{transcriptError}</span> : null}
+                {flowError ? <span>{flowError}</span> : null}
+              </span>
               <Button
                 size="xs"
                 variant="outline"
-                disabled={transcript.isFetching}
-                onClick={() => {
-                  void transcript.refetch();
-                }}
+                disabled={isReloading}
+                onClick={showTranscriptError ? handleReload : parentFlow.refresh}
               >
-                {transcript.isFetching ? t`Reloading…` : t`Reload`}
+                {isReloading ? t`Reloading…` : t`Reload`}
               </Button>
             </AlertDescription>
           </Alert>
@@ -353,6 +416,7 @@ export function ClioSubagentCanvasView({
           onOpenFile={onOpenFile}
           onOpenFileReference={navigation?.onOpenFileReference}
           onOpenSubagent={onOpenSubagent}
+          onReload={handleReload}
           preparation={preparation}
           subagents={entities.subagents}
           surfaces={entities.surfaces}

@@ -61,6 +61,7 @@ interface TranscriptState {
   activeSnapshot?: TranscriptSnapshot;
   activeRevision: string;
   historyMutationVersion: number;
+  recovering: boolean;
   gapError?: string;
   entities: EntityState;
   pagination: PaginationState;
@@ -90,6 +91,27 @@ export interface LiveSessionTranscriptOptions {
   onAuthoritativeRestore?: () => void;
 }
 
+async function fetchTranscriptWithSurfaces(
+  repository: ReturnType<typeof useRepository>,
+  sessionId: string,
+  signal?: AbortSignal,
+): Promise<TranscriptSnapshot> {
+  // Read transcript first so its cursor is a guaranteed lower bound for
+  // surfaces applied alongside it.
+  const fresh = await repository.transcript(sessionId, signal, {
+    limit: TRANSCRIPT_PAGE_SIZE,
+  });
+  if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+  const surfaces = await repository.surfaces(sessionId, signal);
+  return {
+    ...fresh,
+    surfaces: Object.values({
+      ...recordById(fresh.surfaces),
+      ...recordById(surfaces),
+    }),
+  };
+}
+
 export function useLiveSessionTranscript(
   workspaceId: string,
   sessionId: string | undefined,
@@ -107,10 +129,9 @@ export function useLiveSessionTranscript(
       repository.transcript(sessionId!, signal, { limit: TRANSCRIPT_PAGE_SIZE }),
     enabled: Boolean(sessionId),
   });
-  const refetchTranscriptRef = useRef(transcript.refetch);
+  const manualRecoverRef = useRef<((options?: { refreshParent?: boolean }) => void) | null>(null);
   useLayoutEffect(() => {
     onAuthoritativeRestoreRef.current = options?.onAuthoritativeRestore;
-    refetchTranscriptRef.current = transcript.refetch;
   });
   const queryRevision = transcript.data ? transcript.dataUpdatedAt : 0;
   const querySnapshotRevision = transcript.data ? `q:${queryRevision}` : '';
@@ -131,11 +152,21 @@ export function useLiveSessionTranscript(
   const state = matchesQueryState(rawState, stateKey, transcript.data, queryRevision)
     ? rawState
     : initialStateForQuery;
-  const { activeSnapshot, activeRevision, historyMutationVersion, gapError, entities, pagination } =
-    state;
+  const {
+    activeSnapshot,
+    activeRevision,
+    historyMutationVersion,
+    recovering,
+    gapError,
+    entities,
+    pagination,
+  } = state;
 
   useEffect(() => {
-    if (!sessionId || !transcript.data) return;
+    if (!sessionId || !transcript.data) {
+      manualRecoverRef.current = null;
+      return;
+    }
     const controller = new AbortController();
     const snapshot = transcript.data;
     const snapshotRevision = `q:${queryRevision}`;
@@ -146,10 +177,17 @@ export function useLiveSessionTranscript(
     let reconciledFloor = parseSnapshotCursor(snapshot.cursor);
     let currentAttemptRevision = snapshotRevision;
     const batcherSlot: { current: FrameBatcher<TransportFrame> | null } = { current: null };
-    let restoreQueued = false;
     let restorePending = false;
     let needsAuthoritativeSnapshot = false;
     let gapPendingOnReconnect = false;
+    let notifyParentOnGapComplete = false;
+    let notifyParentOnReconnect = false;
+    let suppressNextReconnectParentNotify = false;
+    let streamOpen = false;
+    let streamConnected = false;
+    let reconnectDelay = STREAM_RECONNECT_BASE_MS;
+    let reconnectDelayController: AbortController | null = null;
+    let triggerDisconnectRestart: (() => void) | null = null;
     let gapReconcileController: AbortController | null = null;
     let gapRetryController: AbortController | null = null;
     let gapGeneration = 0;
@@ -166,20 +204,6 @@ export function useLiveSessionTranscript(
       error instanceof Error
         ? t`Gap recovery failed: ${ph({ reason: error.message })}`
         : t`Gap recovery failed: authoritative snapshot unavailable`;
-
-    const scheduleAuthoritativeRestore = (refetchTranscript: boolean) => {
-      restorePending = true;
-      if (restoreQueued || controller.signal.aborted) return;
-      restoreQueued = true;
-      queueMicrotask(() => {
-        restoreQueued = false;
-        if (controller.signal.aborted) return;
-        onAuthoritativeRestoreRef.current?.();
-        if (refetchTranscript) {
-          void refetchTranscriptRef.current({ cancelRefetch: true });
-        }
-      });
-    };
 
     const updateForCurrentAttempt = (
       expectedRevision: string,
@@ -214,24 +238,8 @@ export function useLiveSessionTranscript(
       return batcher;
     };
 
-    const fetchAuthoritativeSnapshot = async (
-      signal: AbortSignal,
-    ): Promise<TranscriptSnapshot> => {
-      // Read transcript first so its cursor is a guaranteed lower bound for
-      // surfaces applied alongside it.
-      const fresh = await repository.transcript(sessionId, signal, {
-        limit: TRANSCRIPT_PAGE_SIZE,
-      });
-      if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
-      const surfaces = await repository.surfaces(sessionId, signal);
-      return {
-        ...fresh,
-        surfaces: Object.values({
-          ...recordById(fresh.surfaces),
-          ...recordById(surfaces),
-        }),
-      };
-    };
+    const fetchAuthoritativeSnapshot = (signal: AbortSignal): Promise<TranscriptSnapshot> =>
+      fetchTranscriptWithSurfaces(repository, sessionId, signal);
 
     const applyAuthoritativeSnapshot = (
       reconciledSnapshot: TranscriptSnapshot,
@@ -353,22 +361,24 @@ export function useLiveSessionTranscript(
           }
           if (gapOverflowResyncs < MAX_GAP_OVERFLOW_RESYNCS) {
             gapOverflowResyncs += 1;
+            updateForCurrentAttempt(currentAttemptRevision, (base) =>
+              base.recovering ? { ...base, recovering: false } : base,
+            );
             scheduleGapRetry(gen);
             return;
           }
           updateForCurrentAttempt(currentAttemptRevision, (base) => ({
             ...base,
+            recovering: false,
             gapError: t`Gap recovery failed: authoritative snapshot unavailable`,
             entities: { ...base.entities, stream: 'gapped' },
           }));
           return;
         }
-        applyAuthoritativeSnapshot(reconciledSnapshot, framesToReplay, 'live');
-        gapRecoveryPending = false;
+        const nextStream: EntityState['stream'] = streamConnected ? 'live' : 'connecting';
+        applyAuthoritativeSnapshot(reconciledSnapshot, framesToReplay, nextStream);
         gapRetryAttempts = 0;
-        gapOverflowResyncs = 0;
         gapRetryDelay = STREAM_RECONNECT_BASE_MS;
-        needsAuthoritativeSnapshot = false;
         let replayedAuthoritativeHistory = false;
         for (const replayed of framesToReplay) {
           if (
@@ -379,11 +389,23 @@ export function useLiveSessionTranscript(
           }
           dispatchA2uiVisualRequestFrame(replayed);
         }
-        if (replayedAuthoritativeHistory) {
-          scheduleAuthoritativeRestore(true);
+        const shouldNotifyParent = notifyParentOnGapComplete || restorePending;
+        if (replayedAuthoritativeHistory && gapOverflowResyncs < MAX_GAP_OVERFLOW_RESYNCS) {
+          gapOverflowResyncs += 1;
+          gapRecoveryPending = true;
+          needsAuthoritativeSnapshot = true;
+          notifyParentOnGapComplete = true;
+          restorePending = true;
+          launchGapReconcile();
         } else {
-          restorePending = false;
-          onAuthoritativeRestoreRef.current?.();
+          gapRecoveryPending = false;
+          gapOverflowResyncs = 0;
+          needsAuthoritativeSnapshot = false;
+          notifyParentOnGapComplete = false;
+          if (shouldNotifyParent || replayedAuthoritativeHistory) {
+            restorePending = false;
+            onAuthoritativeRestoreRef.current?.();
+          }
         }
         notifyA2uiViewersReconnected();
       } catch (error) {
@@ -397,6 +419,7 @@ export function useLiveSessionTranscript(
         const message = gapFailureMessage(error);
         updateForCurrentAttempt(currentAttemptRevision, (base) => ({
           ...base,
+          recovering: false,
           gapError: message,
           entities: { ...base.entities, stream: 'gapped' },
         }));
@@ -414,37 +437,106 @@ export function useLiveSessionTranscript(
       const stopGap = () => gapController.abort();
       controller.signal.addEventListener('abort', stopGap, { once: true });
       gapReconcileController = gapController;
+      updateForCurrentAttempt(currentAttemptRevision, (base) =>
+        base.recovering ? base : { ...base, recovering: true },
+      );
       void reconcileGap(gapController, gen).finally(() => {
         controller.signal.removeEventListener('abort', stopGap);
       });
     };
 
-    const startGapReconcile = () => {
+    const startGapReconcile = (notifyParent: boolean) => {
       gapRetryAttempts = 0;
       gapOverflowResyncs = 0;
       gapRetryDelay = STREAM_RECONNECT_BASE_MS;
       gapRecoveryPending = true;
       needsAuthoritativeSnapshot = true;
-      updateForCurrentAttempt(currentAttemptRevision, (base) =>
-        base.gapError === undefined ? base : { ...base, gapError: undefined },
-      );
+      if (notifyParent) {
+        notifyParentOnGapComplete = true;
+      }
       launchGapReconcile();
     };
 
+    const waitReconnectDelay = async (waitMs: number, nextBackoffMs: number) => {
+      const delayController = new AbortController();
+      const stopDelay = () => delayController.abort();
+      controller.signal.addEventListener('abort', stopDelay, { once: true });
+      reconnectDelayController = delayController;
+      await abortableDelay(delayController, waitMs);
+      controller.signal.removeEventListener('abort', stopDelay);
+      if (reconnectDelayController === delayController) {
+        reconnectDelayController = null;
+      }
+      if (!delayController.signal.aborted) {
+        reconnectDelay = nextBackoffMs;
+      }
+    };
+
+    manualRecoverRef.current = (recoverOptions) => {
+      if (controller.signal.aborted) return;
+      const refreshParent = recoverOptions?.refreshParent ?? true;
+      if (refreshParent) {
+        notifyParentOnGapComplete = true;
+        notifyParentOnReconnect = true;
+        suppressNextReconnectParentNotify = false;
+      } else {
+        notifyParentOnGapComplete = false;
+        notifyParentOnReconnect = false;
+        gapPendingOnReconnect = false;
+        restorePending = false;
+        suppressNextReconnectParentNotify = true;
+      }
+      if (streamOpen) {
+        startGapReconcile(refreshParent);
+        return;
+      }
+      needsAuthoritativeSnapshot = true;
+      reconnectDelay = STREAM_RECONNECT_BASE_MS;
+      updateForCurrentAttempt(currentAttemptRevision, (base) =>
+        base.recovering ? base : { ...base, recovering: true },
+      );
+      if (triggerDisconnectRestart) {
+        triggerDisconnectRestart();
+        return;
+      }
+      if (reconnectDelayController) {
+        reconnectDelayController.abort();
+      }
+    };
+
     void (async () => {
-      let reconnectDelay = STREAM_RECONNECT_BASE_MS;
       while (!controller.signal.aborted) {
         if (needsAuthoritativeSnapshot) {
+          let manualRestart = false;
+          const fetchController = new AbortController();
+          const stopFetch = () => fetchController.abort();
+          controller.signal.addEventListener('abort', stopFetch, { once: true });
+          triggerDisconnectRestart = () => {
+            manualRestart = true;
+            fetchController.abort();
+          };
+          updateForCurrentAttempt(currentAttemptRevision, (base) =>
+            base.recovering ? base : { ...base, recovering: true },
+          );
           try {
-            const reconciledSnapshot = await fetchAuthoritativeSnapshot(controller.signal);
+            const reconciledSnapshot = await fetchAuthoritativeSnapshot(fetchController.signal);
+            controller.signal.removeEventListener('abort', stopFetch);
+            triggerDisconnectRestart = null;
             if (controller.signal.aborted) break;
+            if (manualRestart) continue;
             const snapshotChanged =
               liveMutatedSinceSnapshot || snapshotDiffers(latestSnapshot, reconciledSnapshot);
             applyAuthoritativeSnapshot(reconciledSnapshot, [], 'reconnecting');
             needsAuthoritativeSnapshot = false;
             const shouldNotifyParent =
-              snapshotChanged || restorePending || gapPendingOnReconnect;
+              !suppressNextReconnectParentNotify &&
+              (snapshotChanged ||
+                restorePending ||
+                gapPendingOnReconnect ||
+                notifyParentOnReconnect);
             gapPendingOnReconnect = false;
+            notifyParentOnReconnect = false;
+            suppressNextReconnectParentNotify = false;
             reconnectDelay = STREAM_RECONNECT_BASE_MS;
             notifyA2uiViewersReconnected();
             if (shouldNotifyParent) {
@@ -452,10 +544,16 @@ export function useLiveSessionTranscript(
               onAuthoritativeRestoreRef.current?.();
             }
           } catch (error) {
-            if (controller.signal.aborted || isAbortError(error)) break;
+            controller.signal.removeEventListener('abort', stopFetch);
+            triggerDisconnectRestart = null;
+            if (controller.signal.aborted) break;
+            if (manualRestart) continue;
+            if (isAbortError(error)) break;
+            suppressNextReconnectParentNotify = false;
             const message = gapFailureMessage(error);
             updateForCurrentAttempt(currentAttemptRevision, (base) => ({
               ...base,
+              recovering: false,
               gapError: message,
               entities: {
                 ...base.entities,
@@ -463,31 +561,40 @@ export function useLiveSessionTranscript(
               },
             }));
             const step = streamReconnectStep(reconnectDelay, error);
-            await abortableDelay(controller, step.waitMs);
-            reconnectDelay = step.nextBackoffMs;
+            await waitReconnectDelay(step.waitMs, step.nextBackoffMs);
             continue;
           }
         }
         startAttemptBatcher(currentAttemptRevision);
         let lastError: unknown;
+        streamOpen = true;
+        streamConnected = false;
         try {
           for await (const frame of repository.stream(
             { connection_id: 'active', workspace_id: workspaceId, session_id: sessionId },
             cursor,
             controller.signal,
           )) {
+            streamConnected = true;
             reconnectDelay = STREAM_RECONNECT_BASE_MS;
             if (frame.eventName === 'stream.gap') {
               batcherSlot.current?.flush();
               batcherSlot.current?.push(frame);
               batcherSlot.current?.flush();
-              startGapReconcile();
+              startGapReconcile(true);
               continue;
             }
             if (gapRecoveryPending) {
               // Keep 'gapped' until an authoritative snapshot settles cleanly;
               // buffer post-gap frames while a read is in flight so newer events
               // survive while older queued frames and heartbeats cannot clear the gap.
+              if (
+                (frame.eventName === 'session.rewind' || frame.eventName === 'session.undo') &&
+                isLiveHistoryEventForSession(frame, sessionId, reconciledFloor)
+              ) {
+                notifyParentOnGapComplete = true;
+                restorePending = true;
+              }
               if (gapReconcileController !== null) {
                 postGapBuffer.push(frame);
               }
@@ -524,7 +631,8 @@ export function useLiveSessionTranscript(
               (frame.eventName === 'session.rewind' || frame.eventName === 'session.undo') &&
               isLiveHistoryEventForSession(frame, sessionId, reconciledFloor)
             ) {
-              scheduleAuthoritativeRestore(true);
+              restorePending = true;
+              startGapReconcile(true);
             }
             // An A2UI surface in this panel claims the capture requests named for it.
             dispatchA2uiVisualRequestFrame(frame);
@@ -537,6 +645,9 @@ export function useLiveSessionTranscript(
             break;
           }
           lastError = error;
+        } finally {
+          streamOpen = false;
+          streamConnected = false;
         }
         if (controller.signal.aborted) {
           abortGapReconcile();
@@ -545,6 +656,10 @@ export function useLiveSessionTranscript(
           break;
         }
         const hadPendingGap = gapRecoveryPending;
+        if (notifyParentOnGapComplete) {
+          notifyParentOnReconnect = true;
+          notifyParentOnGapComplete = false;
+        }
         abortGapReconcile();
         if (hadPendingGap) gapPendingOnReconnect = true;
         // Flush any valid frames still queued behind a suspended rAF (e.g. hidden tab)
@@ -556,18 +671,24 @@ export function useLiveSessionTranscript(
         needsAuthoritativeSnapshot = true;
         updateForCurrentAttempt(currentAttemptRevision, (base) => ({
           ...base,
+          recovering: false,
           entities: {
             ...base.entities,
             stream: hadPendingGap || base.entities.stream === 'gapped' ? 'gapped' : 'reconnecting',
           },
         }));
         const step = streamReconnectStep(reconnectDelay, lastError);
-        await abortableDelay(controller, step.waitMs);
-        reconnectDelay = step.nextBackoffMs;
+        await waitReconnectDelay(step.waitMs, step.nextBackoffMs);
       }
     })();
 
     return () => {
+      manualRecoverRef.current = null;
+      triggerDisconnectRestart = null;
+      if (reconnectDelayController) {
+        reconnectDelayController.abort();
+        reconnectDelayController = null;
+      }
       abortGapReconcile();
       controller.abort();
       batcherSlot.current?.stop({ flush: false });
@@ -618,10 +739,18 @@ export function useLiveSessionTranscript(
     [sessionId, entities.messages],
   );
 
-  const reload = useCallback(() => {
-    if (!sessionId) return;
-    void transcript.refetch({ cancelRefetch: true });
-  }, [sessionId, transcript]);
+  const reload = useCallback(
+    (recoverOptions?: { refreshParent?: boolean }) => {
+      if (!sessionId) return;
+      if (manualRecoverRef.current) {
+        manualRecoverRef.current(recoverOptions);
+        return;
+      }
+      void transcript.refetch({ cancelRefetch: true });
+    },
+    [sessionId, transcript],
+  );
+  const isReloading = transcript.isFetching || recovering;
 
   const hasEarlier = Boolean(
     sessionId &&
@@ -833,7 +962,7 @@ export function useLiveSessionTranscript(
       activeSnapshot?.next_cursor || pagination.cursorInvalidated
         ? {
             hasEarlier,
-            loading: pagination.loading || (pagination.cursorInvalidated && transcript.isFetching),
+            loading: pagination.loading || (pagination.cursorInvalidated && isReloading),
             error: pagination.error,
             load: loadEarlier,
           }
@@ -841,11 +970,11 @@ export function useLiveSessionTranscript(
     [
       activeSnapshot?.next_cursor,
       hasEarlier,
+      isReloading,
       loadEarlier,
       pagination.cursorInvalidated,
       pagination.error,
       pagination.loading,
-      transcript.isFetching,
     ],
   );
 
@@ -890,7 +1019,7 @@ export function useLiveSessionTranscript(
     transcript.isPending,
   ]);
 
-  return { entities, messages, transcript, earlier, history, reload };
+  return { entities, messages, transcript, earlier, history, isReloading, reload };
 }
 
 function matchesQueryState(
@@ -933,6 +1062,7 @@ function createTranscriptState(
     activeSnapshot,
     activeRevision,
     historyMutationVersion: 0,
+    recovering: false,
     entities: activeSnapshot
       ? stateFromSnapshot(activeSnapshot, sessionId, stream)
       : createEntityState(),

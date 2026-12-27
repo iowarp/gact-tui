@@ -1680,10 +1680,10 @@ function WorkflowStepBand({
     onAuthoritativeRestore: parentFlow.refresh,
   });
   const handleReload = () => {
-    liveTranscript.reload();
+    liveTranscript.reload({ refreshParent: false });
     parentFlow.refresh();
   };
-  const isReloading = liveTranscript.transcript.isFetching || parentFlow.isRefreshing;
+  const isReloading = liveTranscript.isReloading || parentFlow.isRefreshing;
   const activity = useMemo(
     () => extractRecentActivity(liveTranscript.messages, liveTranscript.entities.tools),
     [liveTranscript.messages, liveTranscript.entities.tools],
@@ -1997,10 +1997,10 @@ function MemberStepBand({
     onAuthoritativeRestore: parentFlow.refresh,
   });
   const handleReload = () => {
-    liveTranscript.reload();
+    liveTranscript.reload({ refreshParent: false });
     parentFlow.refresh();
   };
-  const isReloading = liveTranscript.transcript.isFetching || parentFlow.isRefreshing;
+  const isReloading = liveTranscript.isReloading || parentFlow.isRefreshing;
   const activity = useMemo(
     () => extractRecentActivity(liveTranscript.messages, liveTranscript.entities.tools),
     [liveTranscript.messages, liveTranscript.entities.tools],

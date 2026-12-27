@@ -130,6 +130,7 @@ export function invalidateFlowRunsForHistoryRestore(
     sessionId?: string;
     parentSessionId?: string;
     flowHandle?: string;
+    exactFlow?: { sessionId?: string; handle?: string };
     includeSelf?: boolean;
     throwOnError?: boolean;
   },
@@ -147,26 +148,65 @@ export function invalidateFlowRunsForHistoryRestore(
     );
   }
   const tasks: Promise<unknown>[] = [];
-  if (options.sessionId && options.includeSelf !== false) {
-    tasks.push(
-      invalidateAndReplaceFlowQueries(
-        queryClient,
-        { queryKey: queryKeys.key('task-flow', scope, options.sessionId) },
-        refetch,
-      ),
+  const exactFlow =
+    options.exactFlow?.sessionId && options.exactFlow.handle
+      ? { sessionId: options.exactFlow.sessionId, handle: options.exactFlow.handle }
+      : undefined;
+  const exactFlowKey = exactFlow
+    ? queryKeys.key('task-flow', scope, exactFlow.sessionId, exactFlow.handle)
+    : undefined;
+  const isExactFlowKey = (queryKey: readonly unknown[]) =>
+    Boolean(
+      exactFlowKey &&
+        queryKey.length === exactFlowKey.length &&
+        exactFlowKey.every((part, index) => queryKey[index] === part),
     );
-  }
-  if (options.parentSessionId && options.parentSessionId !== options.sessionId) {
-    const childId = options.sessionId;
+  if (exactFlow && exactFlowKey) {
     tasks.push(
       invalidateAndReplaceFlowQueries(
         queryClient,
         {
-          queryKey: queryKeys.key('task-flow', scope, options.parentSessionId),
+          queryKey: exactFlowKey,
+          exact: true,
+        },
+        refetch,
+      ),
+    );
+  }
+  if (options.sessionId && options.includeSelf !== false) {
+    tasks.push(
+      invalidateAndReplaceFlowQueries(
+        queryClient,
+        {
+          queryKey: queryKeys.key('task-flow', scope, options.sessionId),
+          ...(exactFlow && exactFlow.sessionId === options.sessionId
+            ? { predicate: (query) => !isExactFlowKey(query.queryKey) }
+            : {}),
+        },
+        refetch,
+      ),
+    );
+  }
+  const parentSessionIds = new Set<string>();
+  if (options.parentSessionId && options.parentSessionId !== options.sessionId) {
+    parentSessionIds.add(options.parentSessionId);
+  }
+  if (exactFlow && exactFlow.sessionId !== options.sessionId) {
+    parentSessionIds.add(exactFlow.sessionId);
+  }
+  const childId = options.sessionId;
+  for (const parentId of parentSessionIds) {
+    tasks.push(
+      invalidateAndReplaceFlowQueries(
+        queryClient,
+        {
+          queryKey: queryKeys.key('task-flow', scope, parentId),
           predicate: (query) => {
-            if (!childId) return true;
+            if (isExactFlowKey(query.queryKey)) return false;
+            if (!childId) return false;
             const run = query.state.data as FlowRun | null | undefined;
-            return run == null || flowRunReferencesChild(queryClient, scope, run, childId);
+            if (run === undefined) return query.state.fetchStatus !== 'idle';
+            return run !== null && flowRunReferencesChild(queryClient, scope, run, childId);
           },
         },
         refetch,
@@ -178,7 +218,8 @@ export function invalidateFlowRunsForHistoryRestore(
 
 /**
  * Scoped refresh for the single parent Flow Run backing a mounted step/member
- * band. Coalesces rapid triggers via React Query `cancelRefetch: true` and
+ * band, or a child canvas's displayed FlowRunCard plus genuinely affected parent
+ * flow reads. Coalesces rapid triggers via React Query `cancelRefetch: true` and
  * ignores stale/cancelled completions across step, session, or connection
  * switches and unmount.
  */
@@ -187,11 +228,18 @@ export function useParentFlowRefresh(
   flowHandle: string | undefined,
   childSessionId: string | undefined,
   targetId?: string,
+  options?: {
+    exactFlow?: { sessionId?: string; handle?: string };
+    includeSelf?: boolean;
+  },
 ) {
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);
-  const targetKey = `${scope}\0${parentSessionId ?? ''}\0${flowHandle ?? ''}\0${targetId ?? ''}\0${childSessionId ?? ''}`;
+  const exactFlowSessionId = options?.exactFlow?.sessionId;
+  const exactFlowHandle = options?.exactFlow?.handle;
+  const includeSelf = options?.includeSelf ?? false;
+  const targetKey = `${scope}\0${parentSessionId ?? ''}\0${flowHandle ?? ''}\0${exactFlowSessionId ?? ''}\0${exactFlowHandle ?? ''}\0${includeSelf ? '1' : '0'}\0${targetId ?? ''}\0${childSessionId ?? ''}`;
   const generationRef = useRef(0);
   const [state, setState] = useState<{
     targetKey: string;
@@ -212,14 +260,21 @@ export function useParentFlowRefresh(
   }, [targetKey]);
 
   const refresh = useCallback(() => {
-    if (!scope || !parentSessionId) return;
+    const hasExactFlow = Boolean(exactFlowSessionId && exactFlowHandle);
+    if (!scope || (!parentSessionId && !hasExactFlow && !(includeSelf && childSessionId))) {
+      return;
+    }
     const generation = ++generationRef.current;
     setState({ targetKey, isRefreshing: true, failed: false });
     void invalidateFlowRunsForHistoryRestore(queryClient, scope, {
       sessionId: childSessionId,
       parentSessionId,
       flowHandle,
-      includeSelf: false,
+      exactFlow:
+        exactFlowSessionId && exactFlowHandle
+          ? { sessionId: exactFlowSessionId, handle: exactFlowHandle }
+          : undefined,
+      includeSelf,
       throwOnError: true,
     })
       .then(() => {
@@ -231,7 +286,15 @@ export function useParentFlowRefresh(
         );
       })
       .catch((error: unknown) => {
-        if (generationRef.current !== generation || isCancelledError(error)) return;
+        if (generationRef.current !== generation) return;
+        if (isCancelledError(error)) {
+          setState((current) =>
+            current.targetKey === targetKey
+              ? { targetKey, isRefreshing: false, failed: false }
+              : current,
+          );
+          return;
+        }
         const message = error instanceof Error ? error.message : String(error);
         setState((current) =>
           current.targetKey === targetKey
@@ -239,7 +302,17 @@ export function useParentFlowRefresh(
             : current,
         );
       });
-  }, [childSessionId, flowHandle, parentSessionId, queryClient, scope, targetKey]);
+  }, [
+    childSessionId,
+    exactFlowHandle,
+    exactFlowSessionId,
+    flowHandle,
+    includeSelf,
+    parentSessionId,
+    queryClient,
+    scope,
+    targetKey,
+  ]);
 
   const current = state.targetKey === targetKey ? state : undefined;
   return {
