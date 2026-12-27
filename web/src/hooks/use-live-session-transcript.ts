@@ -42,6 +42,46 @@ export type LiveTranscriptHistory =
   | { status: 'complete' }
   | { status: 'partial'; reason: 'tail' | 'stalled' | 'gap'; error?: string };
 
+export interface TranscriptRecoveryState {
+  hasGap: boolean;
+  gapWarning: boolean;
+  gapError?: string;
+  transcriptError?: string;
+  showAlert: boolean;
+  conversationError?: string;
+}
+
+/**
+ * Shared display state for secondary transcript recovery alerts so each panel
+ * surfaces gaps or populated load errors without duplicating empty-state Retry.
+ */
+export function resolveTranscriptRecoveryState({
+  active,
+  history,
+  isReloading,
+  transcriptError,
+  hasMessages,
+}: {
+  active: boolean;
+  history: LiveTranscriptHistory;
+  isReloading: boolean;
+  transcriptError?: string;
+  hasMessages: boolean;
+}): TranscriptRecoveryState {
+  const hasGap = history.status === 'partial' && history.reason === 'gap';
+  const gapError = hasGap ? history.error : undefined;
+  const gapWarning = Boolean(gapError) || (hasGap && !isReloading);
+  const showAlert = Boolean(active && (gapWarning || (transcriptError && hasMessages)));
+  return {
+    hasGap,
+    gapWarning,
+    gapError,
+    transcriptError,
+    showAlert,
+    conversationError: showAlert ? undefined : transcriptError,
+  };
+}
+
 const MAX_RETAINED_GAPS = MAX_RETAINED_FRAME_GAPS;
 
 interface AcceptedQuerySeed {

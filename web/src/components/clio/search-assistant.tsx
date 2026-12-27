@@ -5,11 +5,13 @@ import { ArrowLeftIcon, ChevronDownIcon, SendIcon, SparklesIcon } from 'lucide-r
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useRepository } from '@/hooks/use-repository';
-import { useLiveSessionTranscript } from '@/hooks/use-live-session-transcript';
+import {
+  resolveTranscriptRecoveryState,
+  useLiveSessionTranscript,
+} from '@/hooks/use-live-session-transcript';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { connectionScope } from '@/lib/connection-scope';
 import { isSessionActive } from '@/lib/session-state';
@@ -18,6 +20,7 @@ import { useProviderGroups } from '@/hooks/use-provider-groups';
 import { ClioModelPicker } from './model-picker';
 import type { ClioWorkbenchOpenRequest } from './workbench';
 import { ClioConversation } from './conversation';
+import { TranscriptRecoveryAlert } from './transcript-inline-states';
 import { NamedTooltip } from './primitives/icon-button';
 import { useKeysAria } from '@/lib/shortcuts/hooks';
 import { t } from '@lingui/core/macro';
@@ -60,13 +63,13 @@ export function ClioSearchAssistant({
   const [error, setError] = useState<string>();
   const { entities, messages, transcript, earlier, history, isReloading, reload } =
     useLiveSessionTranscript(session?.workspace_id ?? workspaceId, session?.id, 'search');
-  const hasGap = history.status === 'partial' && history.reason === 'gap';
-  const gapError = hasGap ? history.error : undefined;
-  const gapWarning = Boolean(gapError) || (hasGap && !isReloading);
-  const transcriptError = transcript.error?.message;
-  const showRecoveryAlert = Boolean(
-    session && (gapWarning || (transcriptError && messages.length > 0)),
-  );
+  const recovery = resolveTranscriptRecoveryState({
+    active: Boolean(session),
+    history,
+    isReloading,
+    transcriptError: transcript.error?.message,
+    hasMessages: messages.length > 0,
+  });
   const handleReload = () => reload();
   const fleet = useQuery({
     queryKey: ['fleet-settings', settings.endpoint, connectionScope(settings)],
@@ -235,32 +238,12 @@ export function ClioSearchAssistant({
           {error}
         </p>
       ) : null}
-      {showRecoveryAlert ? (
-        <Alert className="mx-3 mb-3 w-auto shrink-0" variant="destructive">
-          <AlertTitle>
-            {gapWarning
-              ? t`Some updates may be missing`
-              : t`The latest messages could not be loaded`}
-          </AlertTitle>
-          <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-            <span className="min-w-0 break-words">
-              {gapError ??
-                transcriptError ??
-                t`Reload the conversation if anything looks out of date.`}
-            </span>
-            <Button
-              className="shrink-0"
-              disabled={isReloading}
-              onClick={handleReload}
-              size="xs"
-              type="button"
-              variant="outline"
-            >
-              {isReloading ? t`Reloading…` : t`Reload`}
-            </Button>
-          </AlertDescription>
-        </Alert>
-      ) : null}
+      <TranscriptRecoveryAlert
+        className="mx-3 mb-3"
+        isReloading={isReloading}
+        onReload={handleReload}
+        recovery={recovery}
+      />
       {session ? (
         <div
           className="h-[48dvh] min-h-48 border-t"
@@ -280,7 +263,7 @@ export function ClioSearchAssistant({
             artifacts={entities.artifacts}
             surfaces={entities.surfaces}
             loading={transcript.isPending}
-            error={showRecoveryAlert ? undefined : transcriptError}
+            error={recovery.conversationError}
             onReload={handleReload}
             onOpenFileReference={(path, location) => {
               onOpenResource?.({
