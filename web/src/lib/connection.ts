@@ -192,9 +192,10 @@ export function createRepository(settings: ConnectionSettings): ClioRepository {
   const transport = inTauri()
     ? new TauriClioTransport(settings)
     : new BrowserClioTransport(settings);
+  const scope = connectionScope(settings);
   return new SharedStatusRepository(
     transport,
-    `${inTauri() ? 'tauri' : 'browser'}\n${settings.endpoint}\n${settings.token ?? ''}`,
-    connectionScope(settings),
+    `${inTauri() ? 'tauri' : 'browser'}\n${scope}`,
+    scope,
   );
 }

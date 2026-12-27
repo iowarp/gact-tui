@@ -11,13 +11,21 @@ export interface ConnectionIdentityInput {
 // some), so the digest is remembered for the few connections a window uses.
 const scopes = new Map<string, string>();
 
-/** Separate endpoint users in UI caches without storing their credential in a query key. */
-export function connectionScope(settings: { endpoint: string; token?: string }): string {
+/**
+ * Separate endpoint users and infrastructure routes in UI caches without
+ * storing their credential in a query key. Non-infrastructure connections
+ * keep their `[endpoint, tokenHash]` key unchanged; relabeling preserves it.
+ */
+export function connectionScope(settings: ConnectionIdentityInput): string {
   const token = settings.token ?? '';
-  const key = `${settings.endpoint}\n${token}`;
+  const infra = settings.infrastructure;
+  const key = infra
+    ? JSON.stringify([settings.endpoint, token, infra.targetId, infra.serviceId])
+    : JSON.stringify([settings.endpoint, token]);
   let scope = scopes.get(key);
   if (scope === undefined) {
-    scope = JSON.stringify([settings.endpoint, bytesToHex(sha256(utf8ToBytes(token)))]);
+    const baseScope = JSON.stringify([settings.endpoint, bytesToHex(sha256(utf8ToBytes(token)))]);
+    scope = infra ? JSON.stringify([baseScope, infra.targetId, infra.serviceId]) : baseScope;
     if (scopes.size >= 8) scopes.clear();
     scopes.set(key, scope);
   }
@@ -29,9 +37,7 @@ export function connectionScope(settings: { endpoint: string; token?: string }):
  * scope and infrastructure route on the same endpoint, without raw credentials.
  */
 export function connectionIdentityKey(settings: ConnectionIdentityInput): string {
-  const scope = connectionScope(settings);
-  const infra = settings.infrastructure;
-  return infra ? JSON.stringify([scope, infra.targetId, infra.serviceId]) : scope;
+  return connectionScope(settings);
 }
 
 export function isSameConnectionIdentity(

@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import type { Location } from 'react-router-dom';
 import type { ApplicationDestination } from './application-destinations';
-import { connectionIdentityKey, connectionScope } from './connection-scope';
+import {
+  connectionIdentityKey,
+  connectionScope,
+  type ConnectionIdentityInput,
+} from './connection-scope';
 import { matchesGlobalSearch } from './global-search-commands';
 
 export const SETTINGS_ROUTE_PREFIX = '/settings/';
@@ -52,7 +56,7 @@ export function settingsBackgroundRoute(
 /** Shared scoped background-route decision used by RouteErrorBoundary, App, and SettingsWindow. */
 export function settingsBackgroundRouteForConnection(
   location: Pick<Location, 'pathname' | 'state'>,
-  settings: { endpoint: string; token?: string },
+  settings: ConnectionIdentityInput,
 ): string | undefined {
   return settingsBackgroundRoute(location, settings.endpoint, connectionScope(settings));
 }
@@ -89,7 +93,7 @@ export function routeResetKey(location: Pick<Location, 'pathname' | 'search'>): 
  */
 export function resolveEffectiveBackgroundRoute(
   location: Location,
-  settings: { endpoint: string; token?: string },
+  settings: ConnectionIdentityInput,
   previous: RememberedBackgroundRoute | null,
 ): { route: EffectiveBackgroundRoute; nextPrevious: RememberedBackgroundRoute } {
   const scope = connectionIdentityKey(settings);
@@ -143,7 +147,7 @@ export function resolveEffectiveBackgroundRoute(
  */
 export function useEffectiveBackgroundRoute(
   location: Location,
-  settings: { endpoint: string; token?: string },
+  settings: ConnectionIdentityInput,
   provided?: EffectiveBackgroundRoute,
 ): EffectiveBackgroundRoute {
   const [previous, setPrevious] = useState<RememberedBackgroundRoute | null>(null);
@@ -248,7 +252,7 @@ export function settingsWorkspaceFromState(
  */
 export function preservedSettingsRouteState(
   location: Pick<Location, 'pathname' | 'state'>,
-  settings: { endpoint: string; token?: string },
+  settings: ConnectionIdentityInput,
 ): SettingsRouteState | undefined {
   const state: unknown = location.state;
   if (!state || typeof state !== 'object') return undefined;

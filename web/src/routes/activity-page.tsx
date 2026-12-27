@@ -589,7 +589,7 @@ export function ActivityPage() {
 
   const isRunStopping = (row: RunRow): boolean => isRunTurnStopping(row, runTurnKey(row));
 
-  const fallbackNewestEndpointRef = useRef<string | null>(null);
+  const fallbackNewestScopeRef = useRef<string | null>(null);
 
   const activityQuery = useQuery({
     queryKey: queryKeys.key('activity-snapshot', settings.endpoint, scope),
@@ -601,9 +601,10 @@ export function ActivityPage() {
     queryKey: queryKeys.key('tasks', settings.endpoint, scope, 'activity-all'),
     initialPageParam: undefined as { cursor?: string; order?: 'finished' | 'newest' } | undefined,
     queryFn: ({ signal, pageParam }) => {
+      const queryScope = scope;
       const preferredOrder =
         pageParam?.order ??
-        (fallbackNewestEndpointRef.current === settings.endpoint ? 'newest' : 'finished');
+        (fallbackNewestScopeRef.current === queryScope ? 'newest' : 'finished');
       return fetchRecentActivityTasksPage(
         repository,
         {
@@ -611,7 +612,7 @@ export function ActivityPage() {
           order: preferredOrder,
           targetCount: ACTIVITY_RECENT_PAGE_TARGET,
           onFallbackToNewest: () => {
-            fallbackNewestEndpointRef.current = settings.endpoint;
+            fallbackNewestScopeRef.current = queryScope;
           },
         },
         signal,
@@ -1212,7 +1213,7 @@ export function ActivityPage() {
   const hasDetail = Boolean(selectedRun || selectedJob);
 
   const refreshAll = () => {
-    fallbackNewestEndpointRef.current = null;
+    fallbackNewestScopeRef.current = null;
     setContinuationBatches({
       scopeKey: continuationScopeKey,
       batches: 0,
