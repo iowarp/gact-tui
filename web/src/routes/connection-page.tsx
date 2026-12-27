@@ -205,7 +205,8 @@ export function ConnectionPage() {
       });
       const repository = createRepository(next);
       const capabilities = await assertServiceOpenable(repository, next.endpoint);
-      const rememberedRoute = lastWorkspaceRoute(next.endpoint);
+      const scope = connectionScope(next);
+      const rememberedRoute = lastWorkspaceRoute(next.endpoint, scope);
       const [workspaces, sessions] = await Promise.all([
         repository.workspaces(),
         connectionCandidateSessions(repository, rememberedRoute),
@@ -219,7 +220,7 @@ export function ConnectionPage() {
       if (generation !== attemptGeneration.current) throw new ConnectStopped();
       await connect(next);
       queryClient.setQueryData(
-        queryKeys.capabilities(next.endpoint, connectionScope(next)),
+        queryKeys.capabilities(next.endpoint, scope),
         capabilities,
       );
       queryClient.setQueryData(queryKeys.key('workspaces', next.endpoint), workspaces);
@@ -262,7 +263,12 @@ export function ConnectionPage() {
     },
     onSuccess: ({ session, workspaceId }) => {
       if (mutation.data) {
-        rememberWorkspaceRoute(mutation.data.next.endpoint, workspaceId, session.id);
+        rememberWorkspaceRoute(
+          mutation.data.next.endpoint,
+          workspaceId,
+          session.id,
+          connectionScope(mutation.data.next),
+        );
       }
       navigate(
         `/workspaces/${encodeURIComponent(workspaceId)}/sessions/${encodeURIComponent(session.id)}`,

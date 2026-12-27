@@ -419,7 +419,7 @@ export function useSessionLiveStream({
       notifyA2uiViewersReconnected();
       const streamPredicate = (query: Query) => refreshedByStream(query, queryClient);
       void queryClient.invalidateQueries({
-        queryKey: queryKeys.key('mcp-server-resource', settings.endpoint, sessionId),
+        queryKey: queryKeys.key('mcp-server-resource', settings.endpoint, scope, sessionId),
       });
       void Promise.allSettled([
         queryClient.invalidateQueries({
@@ -622,6 +622,9 @@ export function useSessionLiveStream({
           retireSessionTranscript(affectedSessionId);
         }
         void Promise.allSettled([
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.key('mcp-server-resource', settings.endpoint, scope, sessionId),
+          }),
           resetSessionActivityQueries(queryClient, settings.endpoint, sessionId, {
             scope,
             includeFamilyProvenance: true,

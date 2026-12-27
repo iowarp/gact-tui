@@ -493,12 +493,23 @@ export function useAllJobs(): JobSnapshot[] {
     refs: readFollowed(scope),
   }));
   const currentFollowed = followedState.scope === scope ? followedState.refs : readFollowed(scope);
+  const openCandidates: TaskRef[] = [];
+  const openSeen = new Set<string>();
+  for (const { task } of open) {
+    const ref = { sessionId: task.owner.session_id, handle: task.handle };
+    const key = refKey(ref);
+    if (openSeen.has(key)) continue;
+    openSeen.add(key);
+    openCandidates.push(ref);
+    if (openCandidates.length >= FOLLOWED_LIMIT) break;
+  }
   const known = new Set(currentFollowed.map(refKey));
-  const unseen = open
-    .map(({ task }) => ({ sessionId: task.owner.session_id, handle: task.handle }))
-    .filter((ref) => !known.has(refKey(ref)));
+  const unseen = openCandidates.filter((ref) => !known.has(refKey(ref)));
   const followed = unseen.length
-    ? [...currentFollowed, ...unseen].slice(-FOLLOWED_LIMIT)
+    ? [
+        ...currentFollowed.filter((ref) => !openSeen.has(refKey(ref))),
+        ...openCandidates,
+      ].slice(-FOLLOWED_LIMIT)
     : currentFollowed;
   if (followedState.scope !== scope || unseen.length > 0) {
     setFollowedState({ scope, refs: followed });
