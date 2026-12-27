@@ -29934,6 +29934,14 @@ msgstr "Δεν δόθηκε κώδικας διαγράμματος"
 msgid "No diagram was drawn for this flow."
 msgstr "Δεν σχεδιάστηκε διάγραμμα για αυτήν τη ροή."
 
+#: src/components/clio/flow-step-details.tsx
+msgid "No direct output or linked output run was recorded for {name}, so output is not inferred from the child transcript. Inspect Recent activity or open the transcript."
+msgstr "Δεν καταγράφηκε άμεσο αποτέλεσμα ούτε συνδεδεμένη εκτέλεση αποτελέσματος για το {name}, επομένως δεν συνάγεται αποτέλεσμα από τη θυγατρική μεταγραφή. Επιθεωρήστε την Πρόσφατη δραστηριότητα ή ανοίξτε τη μεταγραφή."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "No direct output or linked output run was recorded for {name}, so output is not inferred from the child transcript. Open the transcript to inspect it directly."
+msgstr "Δεν καταγράφηκε άμεσο αποτέλεσμα ούτε συνδεδεμένη εκτέλεση αποτελέσματος για το {name}, επομένως δεν συνάγεται αποτέλεσμα από τη θυγατρική μεταγραφή. Ανοίξτε τη μεταγραφή για να το επιθεωρήσετε άμεσα."
+
 #: src/components/clio/workspace-resource-view.tsx
 msgid "No document structure"
 msgstr "Δεν υπάρχει δομή εγγράφου"
@@ -49285,14 +49293,6 @@ msgstr "Δεν ήταν δυνατή η προεπισκόπηση της αφα
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "The reply couldn’t be retried"
 msgstr "Δεν ήταν δυνατή η επανάληψη της απάντησης"
-
-#: src/components/clio/flow-step-details.tsx
-msgid "The reply did not finish cleanly ({detail}), so it is not shown as final output. Inspect Recent activity or open the transcript."
-msgstr "Η απάντηση δεν ολοκληρώθηκε κανονικά ({detail}), οπότε δεν εμφανίζεται ως τελική έξοδος. Ελέγξτε την πρόσφατη δραστηριότητα ή ανοίξτε τη μεταγραφή."
-
-#: src/components/clio/flow-step-details.tsx
-msgid "The reply was interrupted or truncated, so it is not shown as final output. Inspect Recent activity or open the transcript."
-msgstr "Η απάντηση διακόπηκε ή περικόπηκε, οπότε δεν εμφανίζεται ως τελική έξοδος. Ελέγξτε την πρόσφατη δραστηριότητα ή ανοίξτε τη μεταγραφή."
 
 #: src/components/clio/machines/machine-report-view.tsx
 msgid "The report could not be copied."

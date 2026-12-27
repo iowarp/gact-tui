@@ -3,7 +3,7 @@ import { ArrowUpRightIcon, ChevronRightIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { useFlowTaskAnswer, useFlowTaskInput, useTaskChildSession } from '@/hooks/use-flow-run';
+import { useFlowTaskInput, useTaskChildSession } from '@/hooks/use-flow-run';
 import type { EarlierMessages } from '@/hooks/use-earlier-messages';
 import { useLiveSessionTranscript } from '@/hooks/use-live-session-transcript';
 import { rowDuration, type FlowInfo } from '@/hooks/use-flow-presentation';
@@ -173,32 +173,17 @@ function extractCompletedFinalAnswer(
 
 /**
  * Extract chronological assistant transcript items for the Recent activity peek
- * (reasoning passages, tool calls, diagnostic errors, and intermediate
- * assistant commentary), omitting the final completed assistant answer block
- * that is shown in `Output`.
+ * (reasoning passages, tool calls, diagnostic errors, and assistant text).
+ * Never promotes unlinked child transcript text into step/member `Output`.
  */
 function extractRecentActivity(
   messages: readonly Message[],
   toolsById: Record<string, ToolInvocation>,
-  canDeriveOutput: boolean,
-): {
-  items: RecentActivityItem[];
-  finalAnswer: string;
-  lastAssistantFailed: boolean;
-  lastAssistantError?: string;
-} {
+): RecentActivityItem[] {
   const allTools = Object.values(toolsById);
   const assistantMessages = messages.filter(
     (message) => message.role === 'assistant' && !isProjectionOnlyA2UIMessage(message),
   );
-  const lastAssistant = assistantMessages.at(-1);
-
-  const completed = canDeriveOutput ? extractCompletedFinalAnswer(lastAssistant) : undefined;
-  const finalAnswer = completed?.status === 'matched' ? completed.text : '';
-  const finalAnswerBlockIds = completed?.status === 'matched' ? completed.blockIds : undefined;
-  const lastAssistantFailed = Boolean(lastAssistant && messageHasErrorOrTruncation(lastAssistant));
-  const lastAssistantError =
-    lastAssistantFailed && lastAssistant ? messageErrorDetail(lastAssistant) : undefined;
 
   const items: RecentActivityItem[] = [];
   for (const message of assistantMessages) {
@@ -222,13 +207,6 @@ function extractRecentActivity(
           items.push({ kind: 'error', id: `${message.id}:${block.id}`, text: detail });
         }
       } else if (block.type === 'text' && block.text.trim()) {
-        if (
-          canDeriveOutput &&
-          message.id === lastAssistant?.id &&
-          finalAnswerBlockIds?.has(block.id)
-        ) {
-          continue;
-        }
         items.push({ kind: 'text', id: `${message.id}:${block.id}`, text: block.text.trim() });
       }
     }
@@ -240,7 +218,7 @@ function extractRecentActivity(
     }
   }
 
-  return { items, finalAnswer, lastAssistantFailed, lastAssistantError };
+  return items;
 }
 
 function normalizeRunId(value: string | null | undefined): string | undefined {
@@ -1427,10 +1405,8 @@ function singleStepOutputEmptyMessage(
   name: string,
   status: FlowState,
   isWorking: boolean,
-  canDeriveOutput: boolean,
-  isLoadingOutput: boolean,
-  lastAssistantFailed: boolean,
-  lastAssistantError?: string,
+  isChildBacked: boolean,
+  hasActivity: boolean,
 ): string {
   if (status.value === 'waiting_user') {
     return t`Waiting for input before ${ph({ name })} can finish.`;
@@ -1441,13 +1417,13 @@ function singleStepOutputEmptyMessage(
   if (status.tone === 'unknown') {
     return t`State is not confirmed, so no output is inferred.`;
   }
-  if (lastAssistantFailed) {
-    return lastAssistantError
-      ? t`The reply did not finish cleanly (${ph({ detail: lastAssistantError })}), so it is not shown as final output. Inspect Recent activity or open the transcript.`
-      : t`The reply was interrupted or truncated, so it is not shown as final output. Inspect Recent activity or open the transcript.`;
-  }
-  if (canDeriveOutput && isLoadingOutput) {
-    return t`Loading the output…`;
+  if (
+    isChildBacked &&
+    (status.tone === 'done' || status.tone === 'partial' || status.tone === 'blocked')
+  ) {
+    return hasActivity
+      ? t`No direct output or linked output run was recorded for ${ph({ name })}, so output is not inferred from the child transcript. Inspect Recent activity or open the transcript.`
+      : t`No direct output or linked output run was recorded for ${ph({ name })}, so output is not inferred from the child transcript. Open the transcript to inspect it directly.`;
   }
   return t`No output was recorded.`;
 }
@@ -1473,10 +1449,6 @@ function WorkflowStepBand({
 }) {
   const name = step.label ?? step.id;
   const isWorking = ['running', 'waiting', 'proposed'].includes(step.status.tone);
-  const canDeriveTranscriptOutput =
-    step.status.tone === 'done' ||
-    step.status.tone === 'partial' ||
-    step.status.tone === 'blocked';
   const workspaceId = useLiveStore((state) =>
     sessionId ? (state.entities.sessions[sessionId]?.workspace_id ?? '') : '',
   );
@@ -1514,13 +1486,8 @@ function WorkflowStepBand({
 
   const liveTranscript = useLiveSessionTranscript(workspaceId, childSessionId, 'flow-step');
   const activity = useMemo(
-    () =>
-      extractRecentActivity(
-        liveTranscript.messages,
-        liveTranscript.entities.tools,
-        canDeriveTranscriptOutput,
-      ),
-    [liveTranscript.messages, liveTranscript.entities.tools, canDeriveTranscriptOutput],
+    () => extractRecentActivity(liveTranscript.messages, liveTranscript.entities.tools),
+    [liveTranscript.messages, liveTranscript.entities.tools],
   );
   const visibleRuns = useMemo(
     () => indexVisibleRunEvidence(liveTranscript.messages),
@@ -1531,26 +1498,24 @@ function WorkflowStepBand({
     [childSessionId, liveTranscript, visibleRuns],
   );
 
-  const directOutputText = typeof step.output === 'string' ? step.output.trim() : undefined;
-  const hasDirectOutput = Boolean(directOutputText) || step.output !== undefined;
-  const fallbackAnswer = useFlowTaskAnswer(
-    step.handle,
-    !showTurnHistory && Boolean(step.handle) && !hasDirectOutput && !childSessionId,
-    canDeriveTranscriptOutput,
-  );
+  const directOutputText =
+    typeof step.output === 'string' ? step.output.trim() || undefined : undefined;
+  const directOutputRaw =
+    step.output !== undefined &&
+    step.output !== null &&
+    (typeof step.output !== 'string' || Boolean(directOutputText))
+      ? step.output
+      : undefined;
+  const hasDirectOutput = directOutputRaw !== undefined;
+  const isChildStep =
+    Boolean(childSessionId) ||
+    (Boolean(step.handle) && step.kind !== 'tool' && step.kind !== 'action');
 
   const parsedInput = useMemo(() => {
     if (hasWrittenInput) return { raw: step.input, text: undefined };
     if (fetchedInput.data) return parseDelegatedInput(fetchedInput.data);
     return { raw: undefined, text: undefined };
   }, [hasWrittenInput, step.input, fetchedInput.data]);
-
-  const outputText =
-    directOutputText ||
-    activity.finalAnswer ||
-    (canDeriveTranscriptOutput ? fallbackAnswer.data?.trim() : undefined) ||
-    undefined;
-  const outputRaw = step.output !== undefined ? step.output : outputText;
 
   const badge = step.forkOf
     ? t`Fork`
@@ -1566,7 +1531,9 @@ function WorkflowStepBand({
 
   const subtext = flowStepSubtext(step);
   const showInput = step.kind !== 'action';
-  const showOutput = Boolean(step.handle || hasDirectOutput || (isWorking && step.kind !== 'tool'));
+  const showOutput = Boolean(
+    step.handle || childSessionId || hasDirectOutput || (isWorking && step.kind !== 'tool'),
+  );
   const showActionDetail = step.kind === 'action' && !showOutput;
   const noteLines = step.note
     ? step.note
@@ -1661,12 +1628,12 @@ function WorkflowStepBand({
         />
       ) : null}
 
-      {!showTurnHistory && step.handle ? (
+      {!showTurnHistory && (step.handle || childSessionId) ? (
         <StepRecentActivity
           childSessionId={childSessionId}
           isPending={Boolean(childSessionId) && liveTranscript.transcript.isFetching}
-          items={activity.items}
-          onOpenTranscript={() => onOpenHandle(step.handle!)}
+          items={activity}
+          onOpenTranscript={step.handle ? () => onOpenHandle(step.handle!) : undefined}
         />
       ) : null}
 
@@ -1677,16 +1644,13 @@ function WorkflowStepBand({
             name,
             step.status,
             isWorking,
-            canDeriveTranscriptOutput,
-            fallbackAnswer.isFetching ||
-              (Boolean(childSessionId) && liveTranscript.transcript.isFetching),
-            activity.lastAssistantFailed,
-            activity.lastAssistantError,
+            isChildStep,
+            activity.length > 0,
           )}
           label={t`Output`}
           previewLines={4}
-          raw={outputRaw}
-          text={outputText}
+          raw={directOutputRaw}
+          text={directOutputText}
         />
       ) : null}
 
@@ -1756,10 +1720,6 @@ function MemberStepBand({
 }) {
   const name = member.perspective?.trim() || member.label;
   const isWorking = ['running', 'waiting', 'proposed'].includes(member.status.tone);
-  const canDeriveTranscriptOutput =
-    member.status.tone === 'done' ||
-    member.status.tone === 'partial' ||
-    member.status.tone === 'blocked';
   const workspaceId = useLiveStore((state) =>
     sessionId ? (state.entities.sessions[sessionId]?.workspace_id ?? '') : '',
   );
@@ -1794,13 +1754,8 @@ function MemberStepBand({
 
   const liveTranscript = useLiveSessionTranscript(workspaceId, childSessionId, 'flow-step');
   const activity = useMemo(
-    () =>
-      extractRecentActivity(
-        liveTranscript.messages,
-        liveTranscript.entities.tools,
-        canDeriveTranscriptOutput,
-      ),
-    [liveTranscript.messages, liveTranscript.entities.tools, canDeriveTranscriptOutput],
+    () => extractRecentActivity(liveTranscript.messages, liveTranscript.entities.tools),
+    [liveTranscript.messages, liveTranscript.entities.tools],
   );
   const visibleRuns = useMemo(
     () => indexVisibleRunEvidence(liveTranscript.messages),
@@ -1811,26 +1766,21 @@ function MemberStepBand({
     [childSessionId, liveTranscript, visibleRuns],
   );
 
-  const directOutputText = typeof member.output === 'string' ? member.output.trim() : undefined;
-  const hasDirectOutput = Boolean(directOutputText) || member.output !== undefined;
-  const fallbackAnswer = useFlowTaskAnswer(
-    member.handle,
-    !showTurnHistory && Boolean(member.handle) && !hasDirectOutput && !childSessionId,
-    canDeriveTranscriptOutput,
-  );
+  const directOutputText =
+    typeof member.output === 'string' ? member.output.trim() || undefined : undefined;
+  const directOutputRaw =
+    member.output !== undefined &&
+    member.output !== null &&
+    (typeof member.output !== 'string' || Boolean(directOutputText))
+      ? member.output
+      : undefined;
+  const isChildMember = Boolean(childSessionId || member.handle);
 
   const parsedInput = useMemo(() => {
     if (hasWrittenInput) return { raw: member.input, text: undefined };
     if (fetchedInput.data) return parseDelegatedInput(fetchedInput.data);
     return { raw: undefined, text: undefined };
   }, [hasWrittenInput, member.input, fetchedInput.data]);
-
-  const outputText =
-    directOutputText ||
-    activity.finalAnswer ||
-    (canDeriveTranscriptOutput ? fallbackAnswer.data?.trim() : undefined) ||
-    undefined;
-  const outputRaw = member.output !== undefined ? member.output : outputText;
 
   return (
     <StepBandFrame
@@ -1876,12 +1826,12 @@ function MemberStepBand({
         />
       ) : null}
 
-      {!showTurnHistory && member.handle ? (
+      {!showTurnHistory && (member.handle || childSessionId) ? (
         <StepRecentActivity
           childSessionId={childSessionId}
           isPending={Boolean(childSessionId) && liveTranscript.transcript.isFetching}
-          items={activity.items}
-          onOpenTranscript={() => onOpenHandle(member.handle!)}
+          items={activity}
+          onOpenTranscript={member.handle ? () => onOpenHandle(member.handle!) : undefined}
         />
       ) : null}
 
@@ -1892,16 +1842,13 @@ function MemberStepBand({
             name,
             member.status,
             isWorking,
-            canDeriveTranscriptOutput,
-            fallbackAnswer.isFetching ||
-              (Boolean(childSessionId) && liveTranscript.transcript.isFetching),
-            activity.lastAssistantFailed,
-            activity.lastAssistantError,
+            isChildMember,
+            activity.length > 0,
           )}
           label={t`Output`}
           previewLines={4}
-          raw={outputRaw}
-          text={outputText}
+          raw={directOutputRaw}
+          text={directOutputText}
         />
       ) : null}
 

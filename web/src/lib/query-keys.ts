@@ -93,7 +93,6 @@ export type ClioQueryNamespace =
   | 'stream-rows'
   | 'study-source'
   | 'flow-task-time'
-  | 'flow-task-answer'
   | 'flow-task-input'
   | 'flow-task-record'
   | 'message-assignment'

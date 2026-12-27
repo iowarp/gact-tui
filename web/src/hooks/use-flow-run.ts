@@ -5,7 +5,6 @@ import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { agentTaskToSubagent } from '@/lib/session-agent-tasks';
 import { queryKeys } from '@/lib/query-keys';
-import { TRANSCRIPT_PAGE_SIZE } from '@/lib/runtime-limits';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import type { SubagentOpenTarget } from '@/components/clio/subagent-card';
 import {
@@ -134,34 +133,6 @@ export function useFlowTaskTimes(
     });
   });
   return times;
-}
-
-/**
- * The final answer of the conversation behind a flow's task (a council
- * member's view, an arena entry): its last assistant message's last text.
- * Read only when `enabled`, since it loads that conversation.
- */
-export function useFlowTaskAnswer(handle: string | undefined, enabled: boolean, settled: boolean) {
-  const repository = useRepository();
-  const { settings } = useConnectionSettings();
-  const scope = connectionScope(settings);
-  return useQuery({
-    queryKey: queryKeys.key('flow-task-answer', scope, handle ?? '', settled),
-    enabled: Boolean(handle) && enabled,
-    staleTime: settled ? Infinity : 5_000,
-    queryFn: async ({ signal }) => {
-      const task = await repository.agentTask(handle!, signal);
-      if (!task.child_session_id) return '';
-      // The answer is the newest assistant text: the tail page holds it.
-      const transcript = await repository.transcript(task.child_session_id, signal, {
-        limit: TRANSCRIPT_PAGE_SIZE,
-      });
-      const last = transcript.messages.filter((message) => message.role === 'assistant').at(-1);
-      const texts =
-        last?.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])) ?? [];
-      return (texts.at(-1) ?? '').trim();
-    },
-  });
 }
 
 /**

@@ -29934,6 +29934,14 @@ msgstr "図のコードが指定されていません"
 msgid "No diagram was drawn for this flow."
 msgstr "このフローの図は描画されませんでした。"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "No direct output or linked output run was recorded for {name}, so output is not inferred from the child transcript. Inspect Recent activity or open the transcript."
+msgstr "{name} には直接出力も紐づく出力実行も記録されていないため、子トランスクリプトから出力を推測しません。「最近のアクティビティ」を確認するか、トランスクリプトを開いてください。"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "No direct output or linked output run was recorded for {name}, so output is not inferred from the child transcript. Open the transcript to inspect it directly."
+msgstr "{name} には直接出力も紐づく出力実行も記録されていないため、子トランスクリプトから出力を推測しません。トランスクリプトを開いて直接確認してください。"
+
 #: src/components/clio/workspace-resource-view.tsx
 msgid "No document structure"
 msgstr "ドキュメント構造はありません"
@@ -49285,14 +49293,6 @@ msgstr "削除のプレビューを表示できませんでした: {previewError
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "The reply couldn’t be retried"
 msgstr "返信を再試行できませんでした"
-
-#: src/components/clio/flow-step-details.tsx
-msgid "The reply did not finish cleanly ({detail}), so it is not shown as final output. Inspect Recent activity or open the transcript."
-msgstr "応答が正常に完了しなかったため（{detail}）、最終出力としては表示しません。最近のアクティビティを確認するか、トランスクリプトを開いてください。"
-
-#: src/components/clio/flow-step-details.tsx
-msgid "The reply was interrupted or truncated, so it is not shown as final output. Inspect Recent activity or open the transcript."
-msgstr "応答が中断または途中で打ち切られたため、最終出力としては表示しません。最近のアクティビティを確認するか、トランスクリプトを開いてください。"
 
 #: src/components/clio/machines/machine-report-view.tsx
 msgid "The report could not be copied."

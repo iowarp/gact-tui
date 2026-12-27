@@ -29917,6 +29917,14 @@ msgstr ""
 msgid "No diagram was drawn for this flow."
 msgstr ""
 
+#: src/components/clio/flow-step-details.tsx
+msgid "No direct output or linked output run was recorded for {name}, so output is not inferred from the child transcript. Inspect Recent activity or open the transcript."
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "No direct output or linked output run was recorded for {name}, so output is not inferred from the child transcript. Open the transcript to inspect it directly."
+msgstr ""
+
 #: src/components/clio/workspace-resource-view.tsx
 msgid "No document structure"
 msgstr ""
@@ -49266,14 +49274,6 @@ msgstr ""
 
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "The reply couldn’t be retried"
-msgstr ""
-
-#: src/components/clio/flow-step-details.tsx
-msgid "The reply did not finish cleanly ({detail}), so it is not shown as final output. Inspect Recent activity or open the transcript."
-msgstr ""
-
-#: src/components/clio/flow-step-details.tsx
-msgid "The reply was interrupted or truncated, so it is not shown as final output. Inspect Recent activity or open the transcript."
 msgstr ""
 
 #: src/components/clio/machines/machine-report-view.tsx
