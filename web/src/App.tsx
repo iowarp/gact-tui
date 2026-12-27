@@ -33,7 +33,8 @@ import { connectionScope } from '@/lib/connection-scope';
 import { returnRouteFromState } from '@/lib/workspace-route-memory';
 import {
   isSettingsRoute,
-  settingsBackgroundRouteForConnection,
+  useEffectiveBackgroundRoute,
+  type EffectiveBackgroundRoute,
 } from '@/lib/settings-window-route';
 import { MemoryEventNotification } from '@/components/clio/memory-event-notification';
 import { SandboxSetupNotification } from '@/components/clio/sandbox-setup-notification';
@@ -171,7 +172,7 @@ const BackgroundRoutes = memo(
   (previous, next) => previous.location === next.location,
 );
 
-export default function App() {
+export default function App({ effectiveRoute }: { effectiveRoute?: EffectiveBackgroundRoute }) {
   const navigate = useNavigate();
   const location = useLiveLocation();
   const desktopHost = inTauri();
@@ -191,27 +192,11 @@ export default function App() {
       ? location.pathname
       : returnRouteFromState(location.state, settings.endpoint, settingsScope),
   };
-  const settingsBackground = settingsBackgroundRouteForConnection(location, settings);
-  // While Settings is open the page behind it keeps its last location object,
-  // so moving between settings sections never re-renders the workspace.
-  const [behindSettings, setBehindSettings] = useState<Location>(location);
-  // The in-app ways to connect open over the page they came from; the full-page
-  // connect screen is for a first visit with nothing behind it or an explicit page=1
-  // link (such as the offline banner's Connect action).
-  const searchParams = new URLSearchParams(location.search);
-  const connectOverPage =
-    location.pathname === '/' &&
-    searchParams.get('intent') === 'connect' &&
-    searchParams.get('page') !== '1' &&
-    behindSettings.pathname !== '/';
-  const routesLocation = settingsBackground
-    ? behindSettings.pathname === settingsBackground
-      ? behindSettings
-      : { ...location, pathname: settingsBackground, search: '', hash: '' }
-    : connectOverPage
-      ? behindSettings
-      : location;
-  if (routesLocation !== behindSettings) setBehindSettings(routesLocation);
+  const { location: routesLocation, connectOverPage } = useEffectiveBackgroundRoute(
+    location,
+    settings,
+    effectiveRoute,
+  );
   useNativeMenuBridge();
   // The desktop opens its next launch from what the left bar lists now.
   const snapshotIdentity = connectionIdentityKey(settings);
@@ -322,7 +307,7 @@ export default function App() {
       ) : null}
       {connectOverPage ? (
         <ConnectOverPage
-          background={`${behindSettings.pathname}${behindSettings.search}${behindSettings.hash}`}
+          background={`${routesLocation.pathname}${routesLocation.search}${routesLocation.hash}`}
           mode={new URLSearchParams(location.search).get('mode')}
         />
       ) : null}

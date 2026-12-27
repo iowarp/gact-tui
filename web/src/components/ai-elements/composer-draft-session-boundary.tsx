@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type PropsWithChildren } from 'react';
-import { useMatch } from 'react-router-dom';
+import { matchPath, useLocation } from 'react-router-dom';
 import { connectionIdentityKey } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { usePromptInputController, useProviderAttachments } from './prompt-input';
@@ -9,16 +9,20 @@ import { usePromptInputController, useProviderAttachments } from './prompt-input
  * one workspace/session pair (or connection identity) to a DIFFERENT one, so a draft never leaks
  * into the wrong session or account.
  *
- * The route pattern mirrors the workspace session route declared in App.tsx
- * (`/workspaces/:workspaceId/sessions/:sessionId`); matching it with react-router's own
- * `useMatch` — instead of a hand-rolled regex — keeps param extraction on the same rules the
- * router itself uses for that route.
+ * Matches against the effective background pathname (when supplied by RouteErrorBoundary) using
+ * react-router's `matchPath`, so overlays opened over a draft (Settings, in-app connect) do not
+ * clear it while real departures still discard it immediately.
  */
-export function ComposerDraftSessionBoundary({ children }: PropsWithChildren) {
+export function ComposerDraftSessionBoundary({
+  children,
+  pathname,
+}: PropsWithChildren<{ pathname?: string }>) {
   const { settings } = useConnectionSettings();
   const scope = connectionIdentityKey(settings);
-  const match = useMatch('/workspaces/:workspaceId/sessions/:sessionId');
-  const draftMatch = useMatch('/workspaces/:workspaceId/new');
+  const routerLocation = useLocation();
+  const activePathname = pathname ?? routerLocation.pathname;
+  const match = matchPath('/workspaces/:workspaceId/sessions/:sessionId', activePathname);
+  const draftMatch = matchPath('/workspaces/:workspaceId/new', activePathname);
   const sessionKey = match
     ? `${scope}:session:${match.params.workspaceId}:${match.params.sessionId}`
     : draftMatch

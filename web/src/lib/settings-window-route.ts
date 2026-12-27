@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import type { Location } from 'react-router-dom';
 import type { ApplicationDestination } from './application-destinations';
-import { connectionScope } from './connection-scope';
+import { connectionIdentityKey, connectionScope } from './connection-scope';
 import { matchesGlobalSearch } from './global-search-commands';
 
 export const SETTINGS_ROUTE_PREFIX = '/settings/';
@@ -54,6 +55,104 @@ export function settingsBackgroundRouteForConnection(
   settings: { endpoint: string; token?: string },
 ): string | undefined {
   return settingsBackgroundRoute(location, settings.endpoint, connectionScope(settings));
+}
+
+export interface EffectiveBackgroundRoute {
+  /** Route shown underneath Settings or the in-app connect overlay, or the current location. */
+  location: Location;
+  /** Route identity key for boundary resets without remounting on in-page query or section changes. */
+  resetKey: string;
+  /** True when `/?intent=connect` (without `page=1`) opens the machines overlay over `location`. */
+  connectOverPage: boolean;
+}
+
+interface RememberedBackgroundRoute {
+  location: Location;
+  scope: string;
+}
+
+/**
+ * Route key used by RouteErrorBoundary. A page's own query (a selected run, an
+ * inventory filter) changes in place without remounting the app; only `/`
+ * startup intent/mode starts afresh, and a detached Settings window stays one
+ * route across section changes.
+ */
+export function routeResetKey(location: Pick<Location, 'pathname' | 'search'>): string {
+  if (isSettingsRoute(location.pathname)) return '/settings';
+  if (location.pathname === '/') return `/${location.search}`;
+  return location.pathname;
+}
+
+/**
+ * Pure effective background-route resolver shared by RouteErrorBoundary, App,
+ * and ComposerDraftSessionBoundary.
+ */
+export function resolveEffectiveBackgroundRoute(
+  location: Location,
+  settings: { endpoint: string; token?: string },
+  previous: RememberedBackgroundRoute | null,
+): { route: EffectiveBackgroundRoute; nextPrevious: RememberedBackgroundRoute } {
+  const scope = connectionIdentityKey(settings);
+  const settingsBackground = settingsBackgroundRouteForConnection(location, settings);
+  const searchParams = new URLSearchParams(location.search);
+  const isOverlayConnect =
+    location.pathname === '/' &&
+    searchParams.get('intent') === 'connect' &&
+    searchParams.get('page') !== '1';
+  const previousForScope = previous && previous.scope === scope ? previous : null;
+
+  if (settingsBackground) {
+    const effectiveLocation =
+      previousForScope?.location.pathname === settingsBackground
+        ? previousForScope.location
+        : { ...location, pathname: settingsBackground, search: '', hash: '' };
+    return {
+      route: {
+        location: effectiveLocation,
+        resetKey: routeResetKey(effectiveLocation),
+        connectOverPage: false,
+      },
+      nextPrevious: { location: effectiveLocation, scope },
+    };
+  }
+
+  if (isOverlayConnect && previousForScope && previousForScope.location.pathname !== '/') {
+    return {
+      route: {
+        location: previousForScope.location,
+        resetKey: routeResetKey(previousForScope.location),
+        connectOverPage: true,
+      },
+      nextPrevious: previousForScope,
+    };
+  }
+
+  return {
+    route: {
+      location,
+      resetKey: routeResetKey(location),
+      connectOverPage: false,
+    },
+    nextPrevious: { location, scope },
+  };
+}
+
+/**
+ * Shared effective background-route state. Pass `provided` from
+ * RouteErrorBoundary into App so both always act on the same background route.
+ */
+export function useEffectiveBackgroundRoute(
+  location: Location,
+  settings: { endpoint: string; token?: string },
+  provided?: EffectiveBackgroundRoute,
+): EffectiveBackgroundRoute {
+  const [previous, setPrevious] = useState<RememberedBackgroundRoute | null>(null);
+  if (provided) return provided;
+  const { route, nextPrevious } = resolveEffectiveBackgroundRoute(location, settings, previous);
+  if (previous?.location !== nextPrevious.location || previous?.scope !== nextPrevious.scope) {
+    setPrevious(nextPrevious);
+  }
+  return route;
 }
 
 /** React Router's position of the current entry in this tab's history, when it records one. */

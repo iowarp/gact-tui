@@ -1,12 +1,8 @@
-import { useState } from 'react';
 import { matchPath } from 'react-router-dom';
 import App from '@/App';
 import { useLiveLocation } from '@/lib/live-location';
 import { connectionIdentityKey } from '@/lib/connection-scope';
-import {
-  isSettingsRoute,
-  settingsBackgroundRouteForConnection,
-} from '@/lib/settings-window-route';
+import { useEffectiveBackgroundRoute } from '@/lib/settings-window-route';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ComposerDraftSessionBoundary } from '@/components/ai-elements/composer-draft-session-boundary';
 import { PromptInputProvider } from '@/components/ai-elements/prompt-input';
@@ -19,38 +15,12 @@ export function RouteErrorBoundary() {
   const location = useLiveLocation();
   const { settings } = useConnectionSettings();
   const scope = connectionIdentityKey(settings);
-  // Settings opens as a window over the workspace: the workspace keeps its
-  // route boundary and its own search owner underneath.
-  const background = settingsBackgroundRouteForConnection(location, settings);
-  // The in-app connect dialog opens over the page it came from, so that page
-  // keeps its boundary too. A page's own query (a selected run, an inventory
-  // filter) changes in place: keying on it would remount the whole app and drop
-  // that page's state. Only the connect screen's intent/mode starts it afresh. A
-  // detached Settings window (no workspace behind it) is one page: moving between
-  // its sections must not remount the app either.
-  const page = {
-    pathname: location.pathname,
-    key: isSettingsRoute(location.pathname)
-      ? '/settings'
-      : location.pathname === '/'
-        ? `/${location.search}`
-        : location.pathname,
-  };
-  const [lastPage, setLastPage] = useState<(typeof page & { scope: string }) | null>(null);
-  const searchParams = new URLSearchParams(location.search);
-  const connecting =
-    location.pathname === '/' &&
-    searchParams.get('intent') === 'connect' &&
-    searchParams.get('page') !== '1';
-  if (!connecting && !background && (lastPage?.key !== page.key || lastPage?.scope !== scope)) {
-    setLastPage({ ...page, scope });
-  }
-  const behind =
-    connecting && lastPage && lastPage.scope === scope && lastPage.pathname !== '/'
-      ? lastPage
-      : null;
-  const resetKey = background ?? behind?.key ?? page.key;
-  const pathname = background ?? behind?.pathname ?? location.pathname;
+  // Settings and the in-app connect dialog open over an effective background
+  // route shared with App and ComposerDraftSessionBoundary so overlays never
+  // remount the background page, drop composer drafts, or split search owners.
+  const effectiveRoute = useEffectiveBackgroundRoute(location, settings);
+  const { resetKey } = effectiveRoute;
+  const { pathname } = effectiveRoute.location;
   const conversation = matchPath('/workspaces/:workspaceId/sessions/:sessionId', pathname);
   const isStartup = pathname === '/';
   // Moving between conversations keeps the app, shell and left bar mounted; the
@@ -70,7 +40,7 @@ export function RouteErrorBoundary() {
     <AppErrorBoundary>
       <PromptInputProvider resetKey={scope}>
         <SelectionActionsProvider>
-          <ComposerDraftSessionBoundary>
+          <ComposerDraftSessionBoundary pathname={pathname}>
             {/* Global search must survive the route reset, including a shortcut
                 pressed while a lazy destination is still loading. WorkspacePage
                 retains its own search owner with canvas resource callbacks. */}
@@ -80,7 +50,7 @@ export function RouteErrorBoundary() {
                 resets non-startup pages on account switches and clears failed views
                 without disturbing the startup connect or global search state above it. */}
             <AppErrorBoundary key={appMountKey} resetKey={`${scope}:${resetKey}`}>
-              <App />
+              <App effectiveRoute={effectiveRoute} />
             </AppErrorBoundary>
           </ComposerDraftSessionBoundary>
         </SelectionActionsProvider>
