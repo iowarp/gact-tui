@@ -48,7 +48,7 @@ export function DeployClioDialog({
   /** Services already in the connect list; the new name must differ from theirs. */
   knownServices?: readonly KnownServiceName[];
   /** Open the connection; the dialog closes only once it resolves. */
-  onReady: (settings: ConnectionSettings) => Promise<void>;
+  onReady: (settings: ConnectionSettings, signal?: AbortSignal) => Promise<void>;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   /** Current CLIO School step id when rendered inside the Deploy practice stage. */
@@ -71,9 +71,9 @@ export function DeployClioDialog({
   const [localStatus, setLocalStatus] = useState<ManagedBackendStatus>();
   const open = controlledOpen ?? internalOpen;
   const setOpen = onOpenChange ?? setInternalOpen;
-  const ready = async (settings: ConnectionSettings) => {
-    await onReady(settings);
-    setOpen(false);
+  const ready = async (settings: ConnectionSettings, signal?: AbortSignal) => {
+    await onReady(settings, signal);
+    if (!signal?.aborted) setOpen(false);
   };
   const remote = useRemoteDeployment(ready);
   const managedLabel = knownServices.find((service) => service.source === 'managed')?.label;

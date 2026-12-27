@@ -8672,6 +8672,10 @@ msgstr ""
 msgid "An attachment has no Markdown"
 msgstr ""
 
+#: src/lib/connection.ts
+msgid "An earlier connection attempt did not finish, and its saved sign-in could not be cleared. Your current selection was not affected."
+msgstr ""
+
 #: src/components/clio/flow-run-presentation.ts
 msgid "an editor"
 msgstr ""
@@ -15828,6 +15832,10 @@ msgstr ""
 msgid "Could not check this connection. Retry Connect data."
 msgstr ""
 
+#: src/lib/connection.ts
+msgid "Could not clear saved sign-in for {target}"
+msgstr ""
+
 #: src/components/clio/report-tabs.tsx
 #: src/components/clio/tool-operation-result.tsx
 msgid "Could not collect"
@@ -16267,6 +16275,7 @@ msgstr ""
 msgid "Could not submit sanitized case bundle."
 msgstr ""
 
+#: src/components/clio/settings-connection.tsx
 #: src/hooks/use-clio-menu-connections.ts
 msgid "Could not switch agent service"
 msgstr ""
@@ -48312,6 +48321,7 @@ msgstr ""
 msgid "The connected service could not start the search assistant."
 msgstr ""
 
+#: src/components/clio/settings-connection.tsx
 #: src/lib/a2ui/reference-failure.ts
 msgid "The connected service did not accept this viewer’s access token."
 msgstr ""

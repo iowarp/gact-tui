@@ -20,6 +20,7 @@ import {
   defaultEndpoint,
   InfrastructureTargetGoneError,
   normalizeEndpoint,
+  warnIncompleteSignInCleanup,
   type ConnectionSettings,
   type SavedConnection,
   type SavedSshRoute,
@@ -198,6 +199,8 @@ interface ConnectionContextValue {
    * before displacing state, caches, route memory, or feedback.
    */
   beginSwitch: () => number;
+  /** Cancel `generation` if it is still the active claimed switch slot. */
+  cancelSwitch: (generation: number) => void;
   /** Whether `generation` is still the latest claimed switch slot. */
   isCurrentSwitch: (generation: number) => boolean;
   resolveConnection: (settings: ConnectionSettings) => Promise<ConnectionSettings>;
@@ -261,6 +264,11 @@ export function PracticeConnectionProvider({
     switchGenerationRef.current += 1;
     return switchGenerationRef.current;
   }, []);
+  const cancelSwitch = useCallback((generation: number) => {
+    if (switchGenerationRef.current === generation) {
+      switchGenerationRef.current += 1;
+    }
+  }, []);
   const isCurrentSwitch = useCallback(
     (generation: number) => switchGenerationRef.current === generation,
     [],
@@ -278,6 +286,7 @@ export function PracticeConnectionProvider({
       managedConnection: { endpoint, label },
       managedLabel: label,
       beginSwitch,
+      cancelSwitch,
       isCurrentSwitch,
       resolveConnection: async (candidate) => candidate,
       connect: async (next, options) => {
@@ -334,7 +343,17 @@ export function PracticeConnectionProvider({
         return { ok: true };
       },
     }),
-    [beginSwitch, endpoint, getCurrentSettings, isCurrentSwitch, label, onConnect, recents, settings],
+    [
+      beginSwitch,
+      cancelSwitch,
+      endpoint,
+      getCurrentSettings,
+      isCurrentSwitch,
+      label,
+      onConnect,
+      recents,
+      settings,
+    ],
   );
 
   return <ConnectionContext.Provider value={value}>{children}</ConnectionContext.Provider>;
@@ -361,6 +380,7 @@ export function ArchiveConnectionProvider({ children }: { children: ReactNode })
         managedConnectionReady: true,
         isManagedConnection: false,
         beginSwitch: () => 0,
+        cancelSwitch: () => undefined,
         isCurrentSwitch: () => false,
         resolveConnection: unavailable,
         connect: unavailable,
@@ -512,6 +532,11 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
   const beginSwitch = useCallback(() => {
     switchGenerationRef.current += 1;
     return switchGenerationRef.current;
+  }, []);
+  const cancelSwitch = useCallback((generation: number) => {
+    if (switchGenerationRef.current === generation) {
+      switchGenerationRef.current += 1;
+    }
   }, []);
   const isCurrentSwitch = useCallback(
     (generation: number) => switchGenerationRef.current === generation,
@@ -899,7 +924,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
             try {
               await deleteConnectionCredential(endpoint);
             } catch {
-              // Superseded switch: avoid surfacing a stale cleanup error over the newer switch.
+              warnIncompleteSignInCleanup(normalized);
             }
           }
           return false;
@@ -924,12 +949,17 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
             try {
               await deleteConnectionCredential(endpoint);
             } catch {
+              if (!isCurrent()) {
+                warnIncompleteSignInCleanup(normalized);
+                return false;
+              }
               throw new ConnectionPersistenceError(
                 t`The change could not be saved, and the sign-in stored for this address could not be cleared.`,
-                { cause: error },
+                { cause: error, cleanupIncomplete: true },
               );
             }
           }
+          if (!isCurrent()) return false;
           throw error;
         }
         recentsRef.current = nextRecents;
@@ -1141,6 +1171,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
       credentialError,
       retryManagedService,
       beginSwitch,
+      cancelSwitch,
       isCurrentSwitch,
       resolveConnection,
       connect,
@@ -1149,6 +1180,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
     }),
     [
       beginSwitch,
+      cancelSwitch,
       connect,
       credentialError,
       credentialsReady,

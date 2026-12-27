@@ -63,7 +63,7 @@ export type RemoteDeployment = {
  * cancels the agent's operation.
  */
 export function useRemoteDeployment(
-  onReady: (settings: ConnectionSettings) => Promise<void>,
+  onReady: (settings: ConnectionSettings, signal: AbortSignal) => Promise<void>,
 ): RemoteDeployment {
   const desktopHost = useDesktopHost();
   const activeRepository = useRef<ClioRepository | undefined>(undefined);
@@ -226,20 +226,23 @@ export function useRemoteDeployment(
         if (service.state !== 'running')
           throw new Error(`${vocab.agent} on ${host.label} is not running (${service.state}).`);
         await checkHealth(desktopHost, service.connection_url, controller.signal);
-        await onReady({
-          endpoint: service.connection_url,
-          label: name,
-          location: host.label,
-          infrastructure: {
-            targetId: registered.id,
-            serviceId: 'clio_agent',
-            route: {
-              ...savedSshRoute(deployedHost),
-              remotePort: port,
-              keepRunning: options.keepRunning,
+        await onReady(
+          {
+            endpoint: service.connection_url,
+            label: name,
+            location: host.label,
+            infrastructure: {
+              targetId: registered.id,
+              serviceId: 'clio_agent',
+              route: {
+                ...savedSshRoute(deployedHost),
+                remotePort: port,
+                keepRunning: options.keepRunning,
+              },
             },
           },
-        });
+          controller.signal,
+        );
         dispatch({ type: 'opened', at: Date.now() });
         setPhase('idle');
       } catch (error) {

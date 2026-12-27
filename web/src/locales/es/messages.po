@@ -8680,6 +8680,10 @@ msgstr "Un revisor de IA aprueba cada llamada o te pregunta"
 msgid "An attachment has no Markdown"
 msgstr "Un adjunto no tiene Markdown"
 
+#: src/lib/connection.ts
+msgid "An earlier connection attempt did not finish, and its saved sign-in could not be cleared. Your current selection was not affected."
+msgstr "Un intento de conexión anterior no terminó y no se pudo borrar su inicio de sesión guardado. Tu selección actual no se vio afectada."
+
 #: src/components/clio/flow-run-presentation.ts
 msgid "an editor"
 msgstr "un editor"
@@ -15836,6 +15840,10 @@ msgstr "No se pudo comprobar el proveedor."
 msgid "Could not check this connection. Retry Connect data."
 msgstr "No se pudo comprobar esta conexión. Vuelve a intentar Conectar datos."
 
+#: src/lib/connection.ts
+msgid "Could not clear saved sign-in for {target}"
+msgstr "No se pudo borrar el inicio de sesión guardado para {target}"
+
 #: src/components/clio/report-tabs.tsx
 #: src/components/clio/tool-operation-result.tsx
 msgid "Could not collect"
@@ -16275,6 +16283,7 @@ msgstr "No se pudo enviar el complemento."
 msgid "Could not submit sanitized case bundle."
 msgstr "No se pudo enviar el paquete de caso sanitizado."
 
+#: src/components/clio/settings-connection.tsx
 #: src/hooks/use-clio-menu-connections.ts
 msgid "Could not switch agent service"
 msgstr "No se pudo cambiar el servicio de agente"
@@ -48330,6 +48339,7 @@ msgstr "No se pudo conectar con el servicio conectado para cargar este archivo."
 msgid "The connected service could not start the search assistant."
 msgstr "El servicio conectado no pudo iniciar el asistente de búsqueda."
 
+#: src/components/clio/settings-connection.tsx
 #: src/lib/a2ui/reference-failure.ts
 msgid "The connected service did not accept this viewer’s access token."
 msgstr "El servicio conectado no aceptó el token de acceso de este visor."

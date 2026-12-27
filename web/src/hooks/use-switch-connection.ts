@@ -2,7 +2,12 @@ import { queryKeys } from '@/lib/query-keys';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { createRepository, type ConnectionSettings } from '@/lib/connection';
+import {
+  createRepository,
+  isIncompleteSignInCleanupError,
+  warnIncompleteSignInCleanup,
+  type ConnectionSettings,
+} from '@/lib/connection';
 import { connectionScope } from '@/lib/connection-scope';
 import {
   connectionCandidateSessions,
@@ -12,16 +17,25 @@ import {
   type ConnectionSessionTarget,
 } from '@/lib/connection-target';
 import { recordById } from '@/lib/entities';
+import { assertServiceOpenable } from '@/lib/service-open-gate';
 import { lastWorkspaceRoute, rememberWorkspaceRoute } from '@/lib/workspace-route-memory';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
 
 interface SwitchConnectionOptions {
   navigateToWorkspace?: boolean;
+  /** Verify endpoint compatibility via `assertServiceOpenable` before reading workspaces. */
+  assertOpenable?: boolean;
+  /** Optional switch generation already claimed at the start of user intent. */
+  switchGeneration?: number;
 }
 
 export type SwitchConnectionResult =
-  | { status: 'applied'; target: ConnectionSessionTarget | undefined }
+  | {
+      status: 'applied';
+      connection: ConnectionSettings;
+      target: ConnectionSessionTarget | undefined;
+    }
   | { status: 'superseded' };
 
 /**
@@ -37,17 +51,27 @@ export function useSwitchConnection() {
   return useCallback(
     async (
       connection: ConnectionSettings,
-      { navigateToWorkspace = true }: SwitchConnectionOptions = {},
+      {
+        navigateToWorkspace = true,
+        assertOpenable = false,
+        switchGeneration,
+      }: SwitchConnectionOptions = {},
     ): Promise<SwitchConnectionResult> => {
-      const generation = beginSwitch();
+      const generation = switchGeneration ?? beginSwitch();
       const isCurrent = () => isCurrentSwitch(generation);
+      if (!isCurrent()) return { status: 'superseded' };
+      let resolvedConnection: ConnectionSettings | undefined;
 
       try {
-        const resolvedConnection = await resolveConnection(connection);
+        resolvedConnection = await resolveConnection(connection);
         if (!isCurrent()) return { status: 'superseded' };
 
         const targetScope = connectionScope(resolvedConnection);
         const repository = createRepository(resolvedConnection);
+        if (assertOpenable) {
+          await assertServiceOpenable(repository, resolvedConnection.endpoint);
+          if (!isCurrent()) return { status: 'superseded' };
+        }
         const rememberedRoute = lastWorkspaceRoute(resolvedConnection.endpoint, targetScope);
         const [workspaces, sessions] = await Promise.all([
           repository.workspaces(),
@@ -86,9 +110,14 @@ export function useSwitchConnection() {
           await navigate(target ? connectionSessionRoute(target) : '/?intent=setup');
           if (!isCurrent()) return { status: 'superseded' };
         }
-        return { status: 'applied', target };
+        return { status: 'applied', connection: resolvedConnection, target };
       } catch (error) {
-        if (!isCurrent()) return { status: 'superseded' };
+        if (!isCurrent()) {
+          if (isIncompleteSignInCleanupError(error)) {
+            warnIncompleteSignInCleanup(resolvedConnection ?? connection);
+          }
+          return { status: 'superseded' };
+        }
         throw error;
       }
     },

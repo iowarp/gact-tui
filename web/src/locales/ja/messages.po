@@ -8680,6 +8680,10 @@ msgstr "AIレビュアーが各呼び出しを承認するか、あなたに確�
 msgid "An attachment has no Markdown"
 msgstr "添付ファイルにはMarkdownがありません"
 
+#: src/lib/connection.ts
+msgid "An earlier connection attempt did not finish, and its saved sign-in could not be cleared. Your current selection was not affected."
+msgstr "以前の接続試行は完了せず、保存されたサインインを消去できませんでした。現在の選択には影響ありません。"
+
 #: src/components/clio/flow-run-presentation.ts
 msgid "an editor"
 msgstr "エディター"
@@ -15836,6 +15840,10 @@ msgstr "プロバイダーを確認できませんでした。"
 msgid "Could not check this connection. Retry Connect data."
 msgstr "この接続を確認できませんでした。「データを接続」を再試行してください。"
 
+#: src/lib/connection.ts
+msgid "Could not clear saved sign-in for {target}"
+msgstr "{target} の保存されたサインインを消去できませんでした"
+
 #: src/components/clio/report-tabs.tsx
 #: src/components/clio/tool-operation-result.tsx
 msgid "Could not collect"
@@ -16275,6 +16283,7 @@ msgstr "プラグインを提出できませんでした。"
 msgid "Could not submit sanitized case bundle."
 msgstr "匿名化ケースバンドルを送信できませんでした。"
 
+#: src/components/clio/settings-connection.tsx
 #: src/hooks/use-clio-menu-connections.ts
 msgid "Could not switch agent service"
 msgstr "エージェントサービスを切り替えられませんでした"
@@ -48330,6 +48339,7 @@ msgstr "このファイルを読み込むために接続先のサービスに到
 msgid "The connected service could not start the search assistant."
 msgstr "接続済みサービスが検索アシスタントを起動できませんでした。"
 
+#: src/components/clio/settings-connection.tsx
 #: src/lib/a2ui/reference-failure.ts
 msgid "The connected service did not accept this viewer’s access token."
 msgstr "接続先のサービスがこのビューアーのアクセストークンを受け付けませんでした。"

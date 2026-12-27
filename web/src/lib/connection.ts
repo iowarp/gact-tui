@@ -1,11 +1,13 @@
 import { ClioRepository, type ClioTransport } from '@clio/core/v3';
+import { toast } from 'sonner';
 import { BrowserClioTransport } from './transport/browser-transport';
 import { brand } from '@brand';
+import { vocab } from './brand-vocabulary';
 import { connectionScope } from './connection-scope';
 import { sharedRead } from './shared-read';
 import { inTauri } from './transport/tauri-runtime';
 import { TauriClioTransport } from './transport/tauri-transport';
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 
 export interface ConnectionSettings {
   endpoint: string;
@@ -77,10 +79,45 @@ export class ConnectionUserFacingError extends Error {
 
 /** Localized persistence or rollback-cleanup failure when saving connection state. */
 export class ConnectionPersistenceError extends ConnectionUserFacingError {
-  constructor(message: string, options?: ErrorOptions) {
+  readonly cleanupIncomplete: boolean;
+
+  constructor(message: string, options?: ErrorOptions & { cleanupIncomplete?: boolean }) {
     super(message, options);
     this.name = 'ConnectionPersistenceError';
+    this.cleanupIncomplete = Boolean(options?.cleanupIncomplete);
   }
+}
+
+export function isIncompleteSignInCleanupError(error: unknown): boolean {
+  return error instanceof ConnectionPersistenceError && error.cleanupIncomplete;
+}
+
+function safeConnectionTargetName(
+  connection: Pick<ConnectionSettings, 'endpoint' | 'label'>,
+): string {
+  const label = connection.label?.trim();
+  if (label) return label;
+  try {
+    const parsed = new URL(connection.endpoint);
+    if (parsed.host) return parsed.host;
+  } catch {
+    // Fall through to query/fragment-stripped endpoint.
+  }
+  return connection.endpoint.split(/[?#]/)[0]?.trim() || vocab.agent;
+}
+
+/**
+ * Surface a safe localized warning when a superseded or cancelled connection
+ * attempt could not clear a newly stored sign-in, without exposing raw details,
+ * reading secrets, or implying the newer selection failed.
+ */
+export function warnIncompleteSignInCleanup(
+  connection: Pick<ConnectionSettings, 'endpoint' | 'label'>,
+): void {
+  const target = safeConnectionTargetName(connection);
+  toast.warning(t`Could not clear saved sign-in for ${ph({ target })}`, {
+    description: t`An earlier connection attempt did not finish, and its saved sign-in could not be cleared. Your current selection was not affected.`,
+  });
 }
 
 /**

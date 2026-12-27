@@ -64,8 +64,10 @@ import {
   configuredDevEndpoint,
   createRepository,
   InfrastructureTargetGoneError,
+  isIncompleteSignInCleanupError,
   normalizeEndpoint,
   servedEndpoint,
+  warnIncompleteSignInCleanup,
   type ConnectionSettings,
 } from '@/lib/connection';
 import {
@@ -98,9 +100,6 @@ function connectionSourceIcon(connection: KnownConnection) {
   return ServerIcon;
 }
 
-/** A stopped attempt must not open the agent it was connecting to. */
-class ConnectStopped extends Error {}
-
 function knownCandidate(connection: KnownConnection): ConnectionSettings {
   return {
     endpoint: connection.endpoint,
@@ -127,6 +126,9 @@ export function ConnectionPage() {
     managedInstallProgress,
     credentialError,
     retryManagedService,
+    beginSwitch,
+    cancelSwitch,
+    isCurrentSwitch,
     resolveConnection,
     connect,
     forget,
@@ -215,50 +217,81 @@ export function ConnectionPage() {
         : settings,
     [managedConnectionReady, recents.length, servedAgent, settings],
   );
-  // Bumped by "Stop connecting"; an attempt from an older generation never opens.
-  const attemptGeneration = useRef(0);
+  // Latest switch generation owned by this page; Stop or a newer surface switch
+  // invalidates it immediately, even during pending persistence.
+  const activeSwitchGeneration = useRef<number | undefined>(undefined);
+  const cancelCurrentAttempt = useCallback(() => {
+    if (activeSwitchGeneration.current !== undefined) {
+      cancelSwitch(activeSwitchGeneration.current);
+      activeSwitchGeneration.current = undefined;
+    }
+  }, [cancelSwitch]);
 
   const mutation = useMutation({
     mutationFn: async (candidate: ConnectionSettings) => {
-      const generation = attemptGeneration.current;
-      const next = await resolveConnection({
-        ...candidate,
-        endpoint: normalizeEndpoint(candidate.endpoint),
-      });
-      const repository = createRepository(next);
-      const capabilities = await assertServiceOpenable(repository, next.endpoint);
-      const scope = connectionScope(next);
-      const rememberedRoute = lastWorkspaceRoute(next.endpoint, scope);
-      const [workspaces, sessions] = await Promise.all([
-        repository.workspaces(),
-        connectionCandidateSessions(repository, rememberedRoute),
-      ]);
-      const target = connectionSessionTargetForRoute(rememberedRoute, workspaces, sessions);
-      const recent = latestConnectionSessionTarget(workspaces, sessions);
-      const workspace =
-        connectionWorkspaceForRoute(rememberedRoute, workspaces) ??
-        recent?.workspace ??
-        workspaces[0];
-      if (generation !== attemptGeneration.current) throw new ConnectStopped();
-      const connected = await connect(next);
-      if (!connected || generation !== attemptGeneration.current) throw new ConnectStopped();
-      queryClient.setQueryData(
-        queryKeys.capabilities(next.endpoint, scope),
-        capabilities,
-      );
-      queryClient.setQueryData(queryKeys.key('workspaces', next.endpoint), workspaces);
-      // Opening a service must never persist an unused conversation. Defer the
-      // route transition while search is open, including an in-flight startup.
-      // A message typed while the local service started opens a new conversation
-      // only for that managed local service.
-      const route =
-        target &&
-        !hasStartupMessage({ settings: next, managedConnection, managedConnectionReady })
-          ? connectionSessionRoute(target)
-          : workspace
-            ? newConversationRoute(workspace.id)
-            : undefined;
-      return { next, capabilities, sessions, target: target ?? workspace, workspaces, route };
+      const generation = beginSwitch();
+      activeSwitchGeneration.current = generation;
+      const isCurrent = () => isCurrentSwitch(generation);
+      let resolved: ConnectionSettings | undefined;
+      try {
+        const next = await resolveConnection({
+          ...candidate,
+          endpoint: normalizeEndpoint(candidate.endpoint),
+        });
+        resolved = next;
+        if (!isCurrent()) return undefined;
+        const repository = createRepository(next);
+        const capabilities = await assertServiceOpenable(repository, next.endpoint);
+        if (!isCurrent()) return undefined;
+        const scope = connectionScope(next);
+        const rememberedRoute = lastWorkspaceRoute(next.endpoint, scope);
+        const [workspaces, sessions] = await Promise.all([
+          repository.workspaces(),
+          connectionCandidateSessions(repository, rememberedRoute),
+        ]);
+        if (!isCurrent()) return undefined;
+        const target = connectionSessionTargetForRoute(rememberedRoute, workspaces, sessions);
+        const recent = latestConnectionSessionTarget(workspaces, sessions);
+        const workspace =
+          connectionWorkspaceForRoute(rememberedRoute, workspaces) ??
+          recent?.workspace ??
+          workspaces[0];
+        const connected = await connect(next, { switchGeneration: generation });
+        if (!connected || !isCurrent()) return undefined;
+        queryClient.setQueryData(
+          queryKeys.capabilities(next.endpoint, scope),
+          capabilities,
+        );
+        queryClient.setQueryData(queryKeys.key('workspaces', next.endpoint), workspaces);
+        // Opening a service must never persist an unused conversation. Defer the
+        // route transition while search is open, including an in-flight startup.
+        // A message typed while the local service started opens a new conversation
+        // only for that managed local service.
+        const route =
+          target &&
+          !hasStartupMessage({ settings: next, managedConnection, managedConnectionReady })
+            ? connectionSessionRoute(target)
+            : workspace
+              ? newConversationRoute(workspace.id)
+              : undefined;
+        return {
+          generation,
+          next,
+          capabilities,
+          sessions,
+          target: target ?? workspace,
+          workspaces,
+          route,
+        };
+      } catch (error) {
+        if (!isCurrent()) {
+          if (isIncompleteSignInCleanupError(error)) {
+            warnIncompleteSignInCleanup(resolved ?? candidate);
+          }
+          return undefined;
+        }
+        throw error;
+      }
     },
   });
   const mutationSubmittedAtRef = useRef(mutation.submittedAt);
@@ -317,25 +350,63 @@ export function ConnectionPage() {
       return { session, workspaceId };
     },
     onSuccess: ({ session, workspaceId }) => {
-      if (mutation.data) {
+      if (mutation.data && isCurrentSwitch(mutation.data.generation)) {
         rememberWorkspaceRoute(
           mutation.data.next.endpoint,
           workspaceId,
           session.id,
           connectionScope(mutation.data.next),
         );
+        navigate(
+          `/workspaces/${encodeURIComponent(workspaceId)}/sessions/${encodeURIComponent(session.id)}`,
+        );
       }
-      navigate(
-        `/workspaces/${encodeURIComponent(workspaceId)}/sessions/${encodeURIComponent(session.id)}`,
-      );
     },
   });
 
-  const waiting = useConnectionWaiting(mutation, knownConnections, managedContext);
+  const retryWaitingAttempt = useCallback(
+    (candidate: ConnectionSettings) => {
+      if (
+        activeSwitchGeneration.current !== undefined &&
+        !isCurrentSwitch(activeSwitchGeneration.current)
+      ) {
+        return;
+      }
+      mutation.mutate(candidate);
+    },
+    [isCurrentSwitch, mutation],
+  );
+  const waitingAttempt = useMemo(
+    () => ({
+      isError: mutation.isError,
+      isPending: mutation.isPending,
+      error: mutation.error,
+      variables: mutation.variables,
+      submittedAt: mutation.submittedAt,
+      mutate: retryWaitingAttempt,
+    }),
+    [
+      mutation.error,
+      mutation.isError,
+      mutation.isPending,
+      mutation.submittedAt,
+      mutation.variables,
+      retryWaitingAttempt,
+    ],
+  );
+  const waiting = useConnectionWaiting(waitingAttempt, knownConnections, managedContext);
   const resolvedRoute = mutation.data?.route;
+  const resolvedGeneration = mutation.data?.generation;
   useEffect(() => {
-    if (resolvedRoute && !searchOpen) navigate(resolvedRoute, { replace: true });
-  }, [navigate, resolvedRoute, searchOpen]);
+    if (
+      resolvedRoute &&
+      !searchOpen &&
+      resolvedGeneration !== undefined &&
+      isCurrentSwitch(resolvedGeneration)
+    ) {
+      navigate(resolvedRoute, { replace: true });
+    }
+  }, [isCurrentSwitch, navigate, resolvedGeneration, resolvedRoute, searchOpen]);
 
   const markAutoConnectHandled = useCallback(() => {
     autoConnectStarted.current = true;
@@ -511,7 +582,7 @@ export function ConnectionPage() {
     (connection === connectingRow ||
       matchesKnownConnection(connection, connectingTarget, managedContext));
   const stopConnecting = () => {
-    attemptGeneration.current += 1;
+    cancelCurrentAttempt();
     markAutoConnectHandled();
     removeAndRedeploy.reset();
     mutation.reset();
@@ -519,9 +590,14 @@ export function ConnectionPage() {
 
   const knownMode = !showManualForm;
   const connectingInRow = knownMode && connectingTarget !== undefined;
-  const emptyService = mutation.isSuccess && !mutation.data.target;
+  const emptyService =
+    mutation.isSuccess &&
+    mutation.data !== undefined &&
+    !mutation.data.target &&
+    isCurrentSwitch(mutation.data.generation);
   const canCancelManual = showManualForm && knownConnections.length > 0;
   const backToKnown = () => {
+    if (mutation.isPending) cancelCurrentAttempt();
     setManualModeRequested(false);
     removeAndRedeploy.reset();
     mutation.reset();
@@ -643,14 +719,21 @@ export function ConnectionPage() {
         <DeployClioDialog
           knownServices={knownConnections}
           onOpenChange={setDeployOpen}
-          onReady={(candidate) => {
+          onReady={async (candidate, signal) => {
+            if (signal?.aborted) return;
             markAutoConnectHandled();
-            return mutation.mutateAsync(candidate).then(() => undefined);
+            const onAbort = () => cancelCurrentAttempt();
+            signal?.addEventListener('abort', onAbort, { once: true });
+            try {
+              await mutation.mutateAsync(candidate);
+            } finally {
+              signal?.removeEventListener('abort', onAbort);
+            }
           }}
           open={deployOpen}
         />
       ) : null}
-      {emptyService ? (
+      {emptyService && mutation.data ? (
         <ConnectionEmptyService
           error={setup.error?.message}
           onCreate={(input) => setup.mutateAsync(input).then(() => undefined)}
@@ -823,7 +906,7 @@ export function ConnectionPage() {
               <button
                 className="flex min-h-[30px] items-center gap-2.5 rounded-[6px] px-2 text-left text-menu text-accent-foreground outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset"
                 onClick={() => {
-                  attemptGeneration.current += 1;
+                  cancelCurrentAttempt();
                   markAutoConnectHandled();
                   setManualModeRequested(true);
                   setEndpointDraft('');

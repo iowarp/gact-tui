@@ -8680,6 +8680,10 @@ msgstr "Ένας ελεγκτής AI εγκρίνει κάθε κλήση ή σ�
 msgid "An attachment has no Markdown"
 msgstr "Ένα συνημμένο δεν έχει Markdown"
 
+#: src/lib/connection.ts
+msgid "An earlier connection attempt did not finish, and its saved sign-in could not be cleared. Your current selection was not affected."
+msgstr "Μια προηγούμενη προσπάθεια σύνδεσης δεν ολοκληρώθηκε και δεν ήταν δυνατή η εκκαθάριση της αποθηκευμένης σύνδεσής της. Η τρέχουσα επιλογή σας δεν επηρεάστηκε."
+
 #: src/components/clio/flow-run-presentation.ts
 msgid "an editor"
 msgstr "ένας συντάκτης"
@@ -15836,6 +15840,10 @@ msgstr "Δεν ήταν δυνατός ο έλεγχος του παρόχου."
 msgid "Could not check this connection. Retry Connect data."
 msgstr "Δεν ήταν δυνατός ο έλεγχος αυτής της σύνδεσης. Δοκιμάστε ξανά τη Σύνδεση δεδομένων."
 
+#: src/lib/connection.ts
+msgid "Could not clear saved sign-in for {target}"
+msgstr "Δεν ήταν δυνατή η εκκαθάριση της αποθηκευμένης σύνδεσης ({target})"
+
 #: src/components/clio/report-tabs.tsx
 #: src/components/clio/tool-operation-result.tsx
 msgid "Could not collect"
@@ -16275,6 +16283,7 @@ msgstr "Δεν ήταν δυνατή η υποβολή του προσθέτου
 msgid "Could not submit sanitized case bundle."
 msgstr "Αδυναμία υποβολής εξυγιασμένου πακέτου συμβάντος."
 
+#: src/components/clio/settings-connection.tsx
 #: src/hooks/use-clio-menu-connections.ts
 msgid "Could not switch agent service"
 msgstr "Δεν ήταν δυνατή η εναλλαγή υπηρεσίας πράκτορα"
@@ -48330,6 +48339,7 @@ msgstr "Δεν ήταν δυνατή η σύνδεση με τη συνδεδε�
 msgid "The connected service could not start the search assistant."
 msgstr "Η συνδεδεμένη υπηρεσία δεν μπόρεσε να εκκινήσει τον βοηθό αναζήτησης."
 
+#: src/components/clio/settings-connection.tsx
 #: src/lib/a2ui/reference-failure.ts
 msgid "The connected service did not accept this viewer’s access token."
 msgstr "Η συνδεδεμένη υπηρεσία δεν αποδέχτηκε το διακριτικό πρόσβασης αυτού του προγράμματος προβολής."
