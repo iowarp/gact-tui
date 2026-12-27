@@ -40,13 +40,14 @@ export function useSwitchConnection() {
         connectionSessionTargetForRoute(rememberedRoute, workspaces, sessions) ??
         latestConnectionSessionTarget(workspaces, sessions);
 
+      await connect(resolvedConnection);
+
       const liveStore = useLiveStore.getState();
       liveStore.reset();
       liveStore.replaceSnapshots({
         sessions: recordById(sessions),
         workspaces: recordById(workspaces),
       });
-      await connect(resolvedConnection);
 
       queryClient.setQueryData(
         queryKeys.key('workspaces', resolvedConnection.endpoint),

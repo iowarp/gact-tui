@@ -22,7 +22,10 @@ import {
   type SavedConnection,
   type SavedSshRoute,
 } from '@/lib/connection';
-import { isManagedLocalConnection, isSameConnectionIdentity } from '@/lib/connection-scope';
+import {
+  connectionIdentityKey,
+  isManagedLocalConnection,
+} from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import {
   claimClioAgent,
@@ -330,6 +333,9 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
     infrastructure: recents[0]?.infrastructure,
   }));
   const currentSettingsRef = useRef(settings);
+  const endpointIdentityRef = useRef<Map<string, string>>(
+    new Map([[normalizeEndpoint(settings.endpoint), connectionIdentityKey(settings)]]),
+  );
   useLayoutEffect(() => {
     currentSettingsRef.current = settings;
   }, [settings]);
@@ -357,16 +363,20 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
   }>();
   const conflictChoice = useRef<((choice: ConflictAnswer) => void) | undefined>(undefined);
 
-  const clearSameEndpointSidebarQueries = useCallback(
-    async (previous: ConnectionSettings, next: ConnectionSettings) => {
-      if (previous.endpoint !== next.endpoint || isSameConnectionIdentity(previous, next)) return;
-      const endpoint = next.endpoint;
+  const clearForeignEndpointSidebarQueries = useCallback(
+    async (next: ConnectionSettings) => {
+      const endpoint = normalizeEndpoint(next.endpoint);
+      const nextIdentity = connectionIdentityKey({ ...next, endpoint });
+      const lastIdentity = endpointIdentityRef.current.get(endpoint);
+      if (lastIdentity === undefined || lastIdentity === nextIdentity) return;
       await Promise.all([
         queryClient.cancelQueries({ queryKey: queryKeys.key('workspaces', endpoint) }),
         queryClient.cancelQueries({ queryKey: queryKeys.key('session-pages', endpoint) }),
+        queryClient.cancelQueries({ queryKey: queryKeys.key('sessions', endpoint) }),
       ]);
       queryClient.removeQueries({ queryKey: queryKeys.key('workspaces', endpoint) });
       queryClient.removeQueries({ queryKey: queryKeys.key('session-pages', endpoint) });
+      queryClient.removeQueries({ queryKey: queryKeys.key('sessions', endpoint) });
     },
     [queryClient],
   );
@@ -378,14 +388,15 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
       onStatus: setManagedBackendStatus,
       onInstallProgress: setManagedInstallProgress,
     })
-      .then((handle) => {
+      .then(async (handle) => {
         if (cancelled) return;
         const endpoint = normalizeEndpoint(handle.url);
         const token = handle.bearer_token || undefined;
         const resolved: ConnectionSettings = { endpoint, token };
-        const previous = currentSettingsRef.current;
         currentSettingsRef.current = resolved;
-        void clearSameEndpointSidebarQueries(previous, resolved);
+        await clearForeignEndpointSidebarQueries(resolved);
+        if (cancelled) return;
+        endpointIdentityRef.current.set(endpoint, connectionIdentityKey(resolved));
         setManagedEndpoint(endpoint);
         setManagedConnection(resolved);
         setSettings(resolved);
@@ -417,7 +428,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
     return () => {
       cancelled = true;
     };
-  }, [clearSameEndpointSidebarQueries, managedAttempt]);
+  }, [clearForeignEndpointSidebarQueries, managedAttempt]);
 
   const retryManagedService = useCallback(async () => {
     await retryManagedBackend();
@@ -675,14 +686,16 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
         managedConnection,
         managedConnectionReady,
       );
-      const previous = currentSettingsRef.current;
-      // Update the live identity ref synchronously before any await so in-flight
-      // snapshot timers/teardowns immediately see that the active identity changed.
-      currentSettingsRef.current = normalized;
-      await clearSameEndpointSidebarQueries(previous, normalized);
+      // Persist credentials before mutating active identity, caches, or state so a
+      // rejected credential store leaves the currently active connection intact.
       if (normalized.token && !managed) {
         await storeConnectionCredential(endpoint, normalized.token);
       }
+      // Update the live identity ref synchronously before clearing foreign endpoint
+      // caches so in-flight snapshot timers/teardowns stop for the previous identity.
+      currentSettingsRef.current = normalized;
+      await clearForeignEndpointSidebarQueries(normalized);
+      endpointIdentityRef.current.set(endpoint, connectionIdentityKey(normalized));
       setCredentialError(undefined);
       setSettings(normalized);
       // The supervisor owns the managed address and its token for this launch only;
@@ -709,7 +722,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
         return updated;
       });
     },
-    [clearSameEndpointSidebarQueries, managedConnection, managedConnectionReady],
+    [clearForeignEndpointSidebarQueries, managedConnection, managedConnectionReady],
   );
 
   const rename = useCallback(
