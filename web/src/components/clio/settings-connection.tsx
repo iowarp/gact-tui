@@ -118,15 +118,17 @@ export function ConnectionsSettings() {
   const [removing, setRemoving] = useState<KnownConnection>();
   const removeAgent = useMutation({
     mutationFn: async (connection: KnownConnection) => {
-      await forget(connection.endpoint);
-      return connection;
+      const removed = await forget(connection);
+      return { connection, removed };
     },
-    onSuccess: (connection) => {
+    onSuccess: ({ connection, removed }) => {
       const removedKey = knownConnectionKey(connection);
       setRemoving((current) =>
         current && knownConnectionKey(current) === removedKey ? undefined : current,
       );
-      announce(t`Removed ${ph({ name: connectionName(connection) })}`, AFTER_DIALOG);
+      if (removed) {
+        announce(t`Removed ${ph({ name: connectionName(connection) })}`, AFTER_DIALOG);
+      }
     },
   });
   const connectionSwitch = useMutation({

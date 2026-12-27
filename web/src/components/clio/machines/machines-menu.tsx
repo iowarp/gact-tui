@@ -663,8 +663,8 @@ function MachineDetails({
     if (removing || removeReason || machine.source !== 'recent') return;
     setRemoving(true);
     try {
-      await forget(machine.connection.endpoint);
-      toast(t`Removed ${ph({ where })}`);
+      const removed = await forget({ ...machine.connection, source: machine.source });
+      if (removed) toast(t`Removed ${ph({ where })}`);
       if (mountedRef.current) onRemoved();
     } catch (error) {
       toast.error(t`Couldn't remove ${ph({ where })}`, {

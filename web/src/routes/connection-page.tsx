@@ -266,22 +266,22 @@ export function ConnectionPage() {
   }, [mutation.submittedAt]);
   const removeAndRedeploy = useMutation({
     mutationFn: async (input: {
-      endpoint: string;
+      connection: KnownConnection;
       rowKey: string;
       submittedAt: number;
       initiatedInManualMode: boolean;
       initiatedSelectedKey: string | undefined;
     }) => {
-      await forget(input.endpoint);
-      return input;
+      const removed = await forget(input.connection);
+      return { ...input, removed };
     },
-    onSuccess: ({ rowKey, submittedAt, initiatedInManualMode, initiatedSelectedKey }) => {
+    onSuccess: ({ removed, rowKey, submittedAt, initiatedInManualMode, initiatedSelectedKey }) => {
       if (mutationSubmittedAtRef.current !== submittedAt) return;
       const stillIntended = initiatedInManualMode
         ? manualModeRef.current
         : !manualModeRef.current && selectedKeyRef.current === initiatedSelectedKey;
       mutation.reset();
-      if (!stillIntended) return;
+      if (!stillIntended || !removed) return;
       setManualModeRequested(false);
       if (selectedKeyRef.current === rowKey) {
         const next = knownConnectionsRef.current.find(
@@ -769,7 +769,8 @@ export function ConnectionPage() {
                             known={knownConnections}
                             name={name}
                             onForget={async () => {
-                              await forget(connection.endpoint);
+                              const removed = await forget(connection);
+                              if (!removed) return;
                               if (
                                 mutation.isError &&
                                 mutation.variables &&
@@ -868,7 +869,7 @@ export function ConnectionPage() {
                       disabled={removeAndRedeploy.isPending}
                       onClick={() =>
                         removeAndRedeploy.mutate({
-                          endpoint: goneRow.endpoint,
+                          connection: goneRow,
                           rowKey: knownConnectionKey(goneRow),
                           submittedAt: mutation.submittedAt,
                           initiatedInManualMode: manualModeRequested,
