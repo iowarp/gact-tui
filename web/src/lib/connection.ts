@@ -65,6 +65,25 @@ export class InfrastructureTargetGoneError extends Error {
 }
 
 /**
+ * Error with localized, user-safe text suitable for surfacing directly in
+ * connection settings without exposing raw transport, OS, or secret details.
+ */
+export class ConnectionUserFacingError extends Error {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = 'ConnectionUserFacingError';
+  }
+}
+
+/** Localized persistence or rollback-cleanup failure when saving connection state. */
+export class ConnectionPersistenceError extends ConnectionUserFacingError {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = 'ConnectionPersistenceError';
+  }
+}
+
+/**
  * Where an agent serves its API and web UI when nothing else says so: the brand's
  * default port (`backend.portConfig.default`). The port itself is the agent's
  * configuration, so prefer `defaultEndpoint()`, which honours what Desktop resolved.

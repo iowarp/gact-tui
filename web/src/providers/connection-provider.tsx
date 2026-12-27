@@ -15,6 +15,8 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  ConnectionPersistenceError,
+  ConnectionUserFacingError,
   defaultEndpoint,
   InfrastructureTargetGoneError,
   normalizeEndpoint,
@@ -141,7 +143,7 @@ function persistStorageItemOrThrow(key: string, value: string): void {
   try {
     localStorage.setItem(key, value);
   } catch (error) {
-    throw new Error(t`The change could not be saved.`, { cause: error });
+    throw new ConnectionPersistenceError(t`The change could not be saved.`, { cause: error });
   }
 }
 
@@ -635,7 +637,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
           });
           for (let attempt = 0; current.state !== 'connected' && attempt < 3_600; attempt += 1) {
             if (cancelledSsh.current.delete(current.session_id)) {
-              throw new Error(
+              throw new ConnectionUserFacingError(
                 t`SSH authentication for ${ph({ host: confirmed.label })} was cancelled.`,
               );
             }
@@ -665,7 +667,9 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
         }
         await controller.setInfrastructureTransportState(confirmed.id, current.state);
         if (current.state !== 'connected')
-          throw new Error(t`SSH authentication timed out for ${ph({ host: confirmed.label })}.`);
+          throw new ConnectionUserFacingError(
+            t`SSH authentication timed out for ${ph({ host: confirmed.label })}.`,
+          );
         await attachInfrastructureSshTransport(controllerEndpoint, controllerToken, confirmed);
         if (rebuilt) {
           // No confirmed service record exists yet for this (re)built target,
@@ -703,7 +707,11 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
             } catch (error) {
               if (error instanceof NewClioInstance && route && error.conflict.owner) {
                 port += 1;
-                if (port > 65535) throw new Error(t`Choose a lower port to start another agent.`);
+                if (port > 65535) {
+                  throw new ConnectionUserFacingError(
+                    t`Choose a lower port to start another agent.`,
+                  );
+                }
                 const nextRoute = {
                   ...route,
                   installRoot: `${error.conflict.owner}-instance-${port}`,
@@ -728,7 +736,9 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
                 continue;
               }
               if (error instanceof DOMException && error.name === 'AbortError') {
-                throw new Error(t`Connecting to ${ph({ host: confirmed.label })} was cancelled.`);
+                throw new ConnectionUserFacingError(
+                  t`Connecting to ${ph({ host: confirmed.label })} was cancelled.`,
+                );
               }
               throw error;
             }
@@ -739,7 +749,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
           (candidate) => candidate.id === next.infrastructure?.serviceId,
         );
         if (service?.state !== 'running' || !service.connection_url) {
-          throw new Error(
+          throw new ConnectionUserFacingError(
             t`The managed ${agent} service is not running on ${ph({ host: confirmed.label })}.`,
           );
         }
@@ -847,7 +857,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
             try {
               await deleteConnectionCredential(endpoint);
             } catch {
-              throw new Error(
+              throw new ConnectionPersistenceError(
                 t`The change could not be saved, and the sign-in stored for this address could not be cleared.`,
                 { cause: error },
               );

@@ -1,3 +1,4 @@
+import { TransportError } from '@clio/core/v3';
 import { useMutation } from '@tanstack/react-query';
 import { CopyIcon, LaptopIcon, ServerIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -27,7 +28,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import type { ConnectionAvailability } from '@/hooks/use-connection-availability';
+import {
+  ServiceTimeoutError,
+  type ConnectionAvailability,
+} from '@/hooks/use-connection-availability';
 import {
   knownConnectionKey,
   matchesKnownConnection,
@@ -38,9 +42,16 @@ import { useSwitchConnection } from '@/hooks/use-switch-connection';
 import { vocab } from '@/lib/brand-vocabulary';
 import { AFTER_DIALOG, announce } from '@/lib/announce';
 import { copyText } from '@/lib/clipboard';
-import { normalizeEndpoint, type ConnectionSettings } from '@/lib/connection';
+import {
+  ConnectionUserFacingError,
+  InfrastructureTargetGoneError,
+  normalizeEndpoint,
+  type ConnectionSettings,
+} from '@/lib/connection';
+import { serviceUnreachable } from '@/lib/connection-attempt';
 import { DeleteIcon, EditIcon, ManageIcon, MoreIcon } from '@/lib/icon-vocabulary';
 import { isLoopbackAddress } from '@/lib/local-servers';
+import { ServiceVersionError } from '@/lib/service-version-error';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { cn } from '@/lib/utils';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -100,6 +111,41 @@ function connectionName(connection: { label?: string }): string {
   return connection.label?.trim() || vocab.agent;
 }
 
+type SettingsSwitchOrigin = 'known' | 'address';
+
+interface SettingsSwitchRequest {
+  connection: ConnectionSettings;
+  origin: SettingsSwitchOrigin;
+}
+
+/**
+ * Safe localized reason for a failed Settings connection switch. Preserves
+ * unreachable wording for actual network/timeout failures and surfaces only
+ * explicit user-facing errors without leaking raw internal messages or secrets.
+ */
+function switchConnectionErrorMessage(error: unknown, origin: SettingsSwitchOrigin): string {
+  if (
+    error instanceof ConnectionUserFacingError ||
+    error instanceof InfrastructureTargetGoneError ||
+    error instanceof ServiceVersionError
+  ) {
+    return error.message;
+  }
+  if (
+    serviceUnreachable(error instanceof Error ? error : undefined) ||
+    error instanceof ServiceTimeoutError ||
+    (error instanceof Error && error.name === 'AbortError')
+  ) {
+    return origin === 'address'
+      ? t`Could not switch. Nothing answered at this address.`
+      : t`Could not switch. That agent did not answer.`;
+  }
+  if (error instanceof TransportError && (error.status === 401 || error.status === 403)) {
+    return t`The connected service did not accept this viewer’s access token.`;
+  }
+  return t`Could not switch agent service`;
+}
+
 /** Where this app talks to the agent, its versions, and the other agents to switch to. */
 export function ConnectionsSettings() {
   const navigate = useNavigate();
@@ -132,9 +178,9 @@ export function ConnectionsSettings() {
     },
   });
   const connectionSwitch = useMutation({
-    mutationFn: (connection: ConnectionSettings) =>
+    mutationFn: ({ connection }: SettingsSwitchRequest) =>
       switchConnection(connection, { navigateToWorkspace: false }),
-    onSuccess: (_, connection) =>
+    onSuccess: (_, { connection }) =>
       announce(
         t`Switched to ${ph({ name: connection.label?.trim() || hostOf(connection.endpoint) })}`,
       ),
@@ -147,12 +193,14 @@ export function ConnectionsSettings() {
     (connection) => !matchesKnownConnection(connection, settings, managedContext),
   );
   const transport = connectionTransport(Boolean(settings.infrastructure?.route));
-  const pendingTarget = connectionSwitch.isPending ? connectionSwitch.variables : undefined;
+  const pendingTarget = connectionSwitch.isPending
+    ? connectionSwitch.variables?.connection
+    : undefined;
 
   const saveAddress = () => {
     if (addressError) return;
     connectionSwitch.mutate(
-      { endpoint: normalizeEndpoint(draft.trim()) },
+      { connection: { endpoint: normalizeEndpoint(draft.trim()) }, origin: 'address' },
       { onSuccess: () => setAddress(undefined) },
     );
   };
@@ -178,7 +226,12 @@ export function ConnectionsSettings() {
           disabled={readOnly || connectionSwitch.isPending}
           id="connection-address"
           inputMode="url"
-          onChange={(event) => setAddress(event.target.value)}
+          onChange={(event) => {
+            if (connectionSwitch.error && connectionSwitch.variables?.origin === 'address') {
+              connectionSwitch.reset();
+            }
+            setAddress(event.target.value);
+          }}
           spellCheck={false}
           data-hint={draft}
           value={draft}
@@ -377,11 +430,14 @@ export function ConnectionsSettings() {
                     }
                     onClick={() =>
                       connectionSwitch.mutate({
-                        endpoint: connection.endpoint,
-                        label: connection.label,
-                        location: connection.location,
-                        infrastructure: connection.infrastructure,
-                        token: connection.token,
+                        connection: {
+                          endpoint: connection.endpoint,
+                          label: connection.label,
+                          location: connection.location,
+                          infrastructure: connection.infrastructure,
+                          token: connection.token,
+                        },
+                        origin: 'known',
                       })
                     }
                     size="sm"
@@ -413,13 +469,13 @@ export function ConnectionsSettings() {
             </p>
           ) : null}
         </ItemList>
-        {connectionSwitch.error && !addressDirty && connectionSwitch.variables ? (
-          <p
-            className="mt-2 flex min-w-0 items-center gap-2 text-xs whitespace-nowrap"
+        {connectionSwitch.error && connectionSwitch.variables?.origin === 'known' ? (
+          <div
+            className="mt-2 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 text-xs"
             role="alert"
           >
-            <span className="min-w-0 truncate text-destructive">
-              {t`Could not switch. That agent did not answer.`}
+            <span className="min-w-0 leading-snug whitespace-normal break-words text-destructive">
+              {switchConnectionErrorMessage(connectionSwitch.error, 'known')}
             </span>
             <Button
               className="h-auto shrink-0 p-0 text-xs"
@@ -430,7 +486,7 @@ export function ConnectionsSettings() {
             >
               {t`Retry`}
             </Button>
-          </p>
+          </div>
         ) : null}
       </div>
 
@@ -438,14 +494,21 @@ export function ConnectionsSettings() {
         count={addressDirty ? 1 : 0}
         invalid={Boolean(addressError)}
         error={
-          addressDirty && connectionSwitch.error
-            ? t`Could not switch. Nothing answered at this address.`
+          addressDirty &&
+          connectionSwitch.error &&
+          connectionSwitch.variables?.origin === 'address'
+            ? switchConnectionErrorMessage(connectionSwitch.error, 'address')
             : undefined
         }
         label={t`New address, saving switches to it`}
-        onDiscard={() => setAddress(undefined)}
+        onDiscard={() => {
+          setAddress(undefined);
+          if (connectionSwitch.variables?.origin === 'address') {
+            connectionSwitch.reset();
+          }
+        }}
         onSave={saveAddress}
-        saving={connectionSwitch.isPending && addressDirty}
+        saving={connectionSwitch.isPending && connectionSwitch.variables?.origin === 'address'}
       />
       <AddAgentDialog
         known={knownConnections}
