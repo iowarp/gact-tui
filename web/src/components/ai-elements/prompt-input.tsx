@@ -161,13 +161,16 @@ export const PromptInputProvider = ({
     attachmentsRef.current = attachmentFiles;
   }, [attachmentFiles]);
 
-  // Cleanup blob URLs when scope resets or on unmount to prevent memory leaks
+  // Cleanup blob URLs and file input selection when scope resets or on unmount
   useEffect(
     () => () => {
       for (const f of attachmentsRef.current) {
         if (f.url) {
           URL.revokeObjectURL(f.url);
         }
+      }
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
       }
     },
     [resetKey],

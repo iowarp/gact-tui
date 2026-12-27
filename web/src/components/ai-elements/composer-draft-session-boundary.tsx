@@ -1,12 +1,12 @@
 import { useLayoutEffect, useRef, type PropsWithChildren } from 'react';
 import { useMatch } from 'react-router-dom';
-import { connectionScope } from '@/lib/connection-scope';
+import { connectionIdentityKey } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { usePromptInputController, useProviderAttachments } from './prompt-input';
 
 /**
  * Clears an in-progress composer draft (attachments + typed text) when the route moves from
- * one workspace/session pair (or connection scope) to a DIFFERENT one, so a draft never leaks
+ * one workspace/session pair (or connection identity) to a DIFFERENT one, so a draft never leaks
  * into the wrong session or account.
  *
  * The route pattern mirrors the workspace session route declared in App.tsx
@@ -16,7 +16,7 @@ import { usePromptInputController, useProviderAttachments } from './prompt-input
  */
 export function ComposerDraftSessionBoundary({ children }: PropsWithChildren) {
   const { settings } = useConnectionSettings();
-  const scope = connectionScope(settings);
+  const scope = connectionIdentityKey(settings);
   const match = useMatch('/workspaces/:workspaceId/sessions/:sessionId');
   const draftMatch = useMatch('/workspaces/:workspaceId/new');
   const sessionKey = match

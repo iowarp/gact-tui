@@ -33,17 +33,31 @@ export function RouteErrorBoundary() {
         ? `/${location.search}`
         : location.pathname,
   };
-  const [lastPage, setLastPage] = useState<typeof page | null>(null);
+  const [lastPage, setLastPage] = useState<(typeof page & { scope: string }) | null>(null);
+  const searchParams = new URLSearchParams(location.search);
   const connecting =
-    location.pathname === '/' && new URLSearchParams(location.search).get('intent') === 'connect';
-  if (!connecting && !background && lastPage?.key !== page.key) setLastPage(page);
-  const behind = connecting && lastPage && lastPage.pathname !== '/' ? lastPage : null;
+    location.pathname === '/' &&
+    searchParams.get('intent') === 'connect' &&
+    searchParams.get('page') !== '1';
+  if (!connecting && !background && (lastPage?.key !== page.key || lastPage?.scope !== scope)) {
+    setLastPage({ ...page, scope });
+  }
+  const behind =
+    connecting && lastPage && lastPage.scope === scope && lastPage.pathname !== '/'
+      ? lastPage
+      : null;
   const resetKey = background ?? behind?.key ?? page.key;
   const pathname = background ?? behind?.pathname ?? location.pathname;
   const conversation = matchPath('/workspaces/:workspaceId/sessions/:sessionId', pathname);
+  const isStartup = pathname === '/';
   // Moving between conversations keeps the app, shell and left bar mounted; the
   // boundary still clears a failed conversation view through its reset key.
+  // Non-startup content (including content behind overlays) resets on connection
+  // identity change so local page state never carries across accounts, while
+  // full-page startup keeps only the single ConnectionPage mount needed for one
+  // connect and search deferral.
   const mountKey = conversation ? '/workspaces/conversation' : resetKey;
+  const appMountKey = isStartup ? mountKey : `${scope}:${mountKey}`;
   return (
     // Outer boundary is UNKEYED: it must stay mounted across navigation, or the
     // PromptInputProvider it wraps would remount on every route change and the composer
@@ -58,10 +72,11 @@ export function RouteErrorBoundary() {
                 pressed while a lazy destination is still loading. WorkspacePage
                 retains its own search owner with canvas resource callbacks. */}
             {!conversation ? <ClioCommandMenu /> : null}
-            {/* Inner boundary is keyed by route (every conversation shares one key): it
-                resets a failed route view without disturbing the composer or global
-                search state held above it. */}
-            <AppErrorBoundary key={mountKey} resetKey={resetKey}>
+            {/* Inner boundary is keyed by route (and connection identity outside
+                full-page startup, with every conversation sharing one route key): it
+                resets non-startup pages on account switches and clears failed views
+                without disturbing the startup connect or global search state above it. */}
+            <AppErrorBoundary key={appMountKey} resetKey={`${scope}:${resetKey}`}>
               <App />
             </AppErrorBoundary>
           </ComposerDraftSessionBoundary>
