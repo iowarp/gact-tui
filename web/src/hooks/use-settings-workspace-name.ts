@@ -1,6 +1,7 @@
 import { workspaceName } from '@/lib/workspace-labels';
 import { useQuery } from '@tanstack/react-query';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { workspaceScopeLine } from '@/lib/settings-workspace-name';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -24,11 +25,12 @@ export interface SettingsWorkspaceName {
 export function useSettingsWorkspaceName(workspaceId: string | undefined): SettingsWorkspaceName {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const live = useLiveStore((state) =>
     workspaceId ? state.entities.workspaces[workspaceId] : undefined,
   );
   const workspaces = useQuery({
-    queryKey: queryKeys.key('workspaces', settings.endpoint),
+    queryKey: queryKeys.workspaces(settings.endpoint, scope),
     queryFn: ({ signal }) => repository.workspaces(signal),
   });
   const listed = workspaceId

@@ -555,7 +555,11 @@ export function useSessionLiveStream({
           for (const replayed of framesToReplay) {
             science.push(replayed);
             liveSources.push(replayed);
-            dispatchSessionUiFrames(replayed, sessionId, { live: streamLive, connectedAt });
+            dispatchSessionUiFrames(replayed, sessionId, {
+              live: streamLive,
+              connectedAt,
+              scope,
+            });
             rereadServerResourcesForFrame(
               queryClient,
               settings.endpoint,
@@ -833,7 +837,7 @@ export function useSessionLiveStream({
             if (supersededByReconcile) continue;
             science.push(frame);
             liveSources.push(frame);
-            dispatchSessionUiFrames(frame, sessionId, { live: streamLive, connectedAt });
+            dispatchSessionUiFrames(frame, sessionId, { live: streamLive, connectedAt, scope });
             rereadServerResourcesForFrame(queryClient, settings.endpoint, scope, frame, sessionId);
             if (frame.eventName === 'external_agent.settings_updated') {
               handleExternalAgentSettingsUpdatedEvent(queryClient, scope, sessionId, frame);

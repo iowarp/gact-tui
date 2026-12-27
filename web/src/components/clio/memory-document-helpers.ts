@@ -12,8 +12,10 @@ import {
 } from 'lucide-react';
 import { createElement, type ReactNode } from 'react';
 import { toast } from 'sonner';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { AdjustIcon } from '@/lib/icon-vocabulary';
+import { memoryQueryKeys } from '@/lib/memory-cache';
 import { downloadBlob } from './surface-export';
 import type { TagTone } from './primitives/tag';
 import { ph, plural, t } from '@lingui/core/macro';
@@ -107,11 +109,17 @@ export function saveMemoryArchive(bytes: Uint8Array, scope: string) {
 /** Download one document as a memory export. */
 export function useMemoryDocumentExport() {
   const repository = useRepository();
+  const { captureOrigin, isOriginConnection } = useConnectionActionOrigin();
   return useMutation({
     mutationFn: (name: string) =>
       repository.exportMemory({ name }).then((bytes) => ({ bytes, name })),
-    onSuccess: ({ bytes, name }) => saveMemoryArchive(bytes, name),
-    onError: (error) => toast.error(memoryErrorText(error)),
+    onMutate: () => captureOrigin(),
+    onSuccess: ({ bytes, name }, _variables, origin) => {
+      if (isOriginConnection(origin)) saveMemoryArchive(bytes, name);
+    },
+    onError: (error, _variables, origin) => {
+      if (isOriginConnection(origin)) toast.error(memoryErrorText(error));
+    },
   });
 }
 
@@ -254,6 +262,7 @@ export function memoryPlacementSummary(document: MemoryDocument): MemoryPlacemen
 /** Pin a memory to Core or unpin it back to the Index. */
 export function useMemoryDocumentPin() {
   const repository = useRepository();
+  const { scope, captureOrigin, isOriginConnection } = useConnectionActionOrigin();
   const client = useQueryClient();
   return useMutation({
     mutationFn: ({ document, pinned }: { document: MemoryDocument; pinned: boolean }) =>
@@ -261,14 +270,19 @@ export function useMemoryDocumentPin() {
         pinned,
         expected_sha: document.sha,
       }),
-    onSuccess: (updated, { document, pinned }) => {
-      client.setQueryData(['memory', 'document', document.name], updated);
-      void client.invalidateQueries({ queryKey: ['memory'] });
+    onMutate: () => captureOrigin(),
+    onSuccess: (updated, { document, pinned }, origin) => {
+      const targetScope = origin?.scope ?? scope;
+      client.setQueryData(memoryQueryKeys.document(targetScope, document.name), updated);
+      void client.invalidateQueries({ queryKey: memoryQueryKeys.root(targetScope) });
+      if (!isOriginConnection(origin)) return;
       const title = memoryDocumentTitle(document);
       toast.success(
         pinned ? t`Pinned to Core: ${ph({ title })}` : t`Moved to Index: ${ph({ title })}`,
       );
     },
-    onError: (error) => toast.error(memoryErrorText(error)),
+    onError: (error, _variables, origin) => {
+      if (isOriginConnection(origin)) toast.error(memoryErrorText(error));
+    },
   });
 }

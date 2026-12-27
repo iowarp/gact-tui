@@ -1,6 +1,7 @@
 import type { Session } from '@clio/core/v3';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useRepository } from './use-repository';
@@ -20,12 +21,16 @@ export interface SessionDirectory {
 export function useSessionDirectory(): SessionDirectory {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const [ids, setIds] = useState<readonly string[]>([]);
   const known = useQuery({
-    queryKey: queryKeys.key('session-directory', settings.endpoint, ...ids),
+    queryKey: queryKeys.key('session-directory', settings.endpoint, scope, ...ids),
     queryFn: ({ signal }) => repository.sessionsById(ids, signal),
     enabled: ids.length > 0,
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery?.queryKey[1] === settings.endpoint && previousQuery?.queryKey[2] === scope
+        ? previousData
+        : undefined,
   });
   const byId = useMemo(
     () => new Map((known.data ?? []).map((session) => [session.id, session])),

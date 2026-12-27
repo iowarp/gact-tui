@@ -8,6 +8,7 @@ import {
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { changesMcpServerStatus, invalidateMcpServerStatus } from '@/lib/mcp-server-status-reads';
+import { memoryQueryKeys } from '@/lib/memory-cache';
 import { invalidatePluginDependents } from '@/lib/plugin-dependent-reads';
 import { queryKeys } from '@/lib/query-keys';
 import { STREAM_RECONNECT_BASE_MS } from '@/lib/runtime-limits';
@@ -142,7 +143,7 @@ export function AuthLiveStreamSubscriber() {
         state.wasHidden = false;
         // Reconcile Memory queries on return in case the server could not replay
         // changes that occurred while this tab was hidden.
-        void queryClient.invalidateQueries({ queryKey: ['memory'] });
+        void queryClient.invalidateQueries({ queryKey: memoryQueryKeys.root(state.scope) });
       }
       setVisible(nextVisible);
     };
@@ -204,7 +205,7 @@ export function AuthLiveStreamSubscriber() {
                 resuming ? undefined : Date.now(),
               );
             } else if (frame.eventName === 'stream.gap') {
-              void queryClient.invalidateQueries({ queryKey: ['memory'] });
+              void queryClient.invalidateQueries({ queryKey: memoryQueryKeys.root(scope) });
               invalidateModelAndDefaultsQueries(queryClient, settings.endpoint, scope);
               void invalidatePluginDependents(queryClient, { endpoint: settings.endpoint, token });
               void invalidateMcpServerStatus(queryClient, settings.endpoint);
@@ -219,6 +220,7 @@ export function AuthLiveStreamSubscriber() {
             dispatchMemoryChangeFrame(frame, {
               live: streamLive,
               connectedAt,
+              scope,
               resuming,
               hadCursor: Boolean(resumeCursor),
               resumeSince,
@@ -319,7 +321,7 @@ export function AuthLiveStreamSubscriber() {
             }
             // Refresh Memory views after an unexpected disconnect or cancelled unload
             // in case events occurred while the stream was closed.
-            void queryClient.invalidateQueries({ queryKey: ['memory'] });
+            void queryClient.invalidateQueries({ queryKey: memoryQueryKeys.root(scope) });
           }
         } catch (error) {
           if (controller.signal.aborted) break;

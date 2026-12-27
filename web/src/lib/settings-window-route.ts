@@ -205,15 +205,83 @@ export function withoutSearchArrival(state: unknown): unknown {
   return rest;
 }
 
-/** The workspace a row's "Workspace settings…" opened Settings for, when it isn't the one behind. */
-export function settingsWorkspaceFromState(state: unknown): string | undefined {
-  return state &&
-    typeof state === 'object' &&
-    'workspaceId' in state &&
-    typeof state.workspaceId === 'string' &&
-    state.workspaceId
-    ? state.workspaceId
-    : undefined;
+export interface SettingsRouteState {
+  endpoint: string;
+  scope: string;
+  from: string;
+  detached?: true;
+  workspaceId?: string;
+}
+
+/** The workspace a row's "Workspace settings…" opened Settings for, scoped to the active connection. */
+export function settingsWorkspaceFromState(
+  state: unknown,
+  endpoint: string,
+  scope: string,
+): string | undefined {
+  if (!state || typeof state !== 'object') return undefined;
+  const {
+    workspaceId,
+    endpoint: sourceEndpoint,
+    scope: sourceScope,
+  } = state as {
+    workspaceId?: unknown;
+    endpoint?: unknown;
+    scope?: unknown;
+  };
+  if (
+    sourceEndpoint === endpoint &&
+    sourceScope === scope &&
+    typeof workspaceId === 'string' &&
+    workspaceId
+  ) {
+    return workspaceId;
+  }
+  return undefined;
+}
+
+/**
+ * Validated Settings route state for in-window navigations (tabs, documents,
+ * query filters, internal links). Preserves a current-connection overlay return
+ * route and same-account workspace override, keeps detached links detached, and
+ * drops search-arrival flags or stale-account state.
+ */
+export function preservedSettingsRouteState(
+  location: Pick<Location, 'pathname' | 'state'>,
+  settings: { endpoint: string; token?: string },
+): SettingsRouteState | undefined {
+  const state: unknown = location.state;
+  if (!state || typeof state !== 'object') return undefined;
+  const scope = connectionScope(settings);
+  const {
+    endpoint: sourceEndpoint,
+    scope: sourceScope,
+    from,
+  } = state as {
+    endpoint?: unknown;
+    scope?: unknown;
+    from?: unknown;
+  };
+  if (sourceEndpoint !== settings.endpoint || sourceScope !== scope) return undefined;
+  const workspaceId = settingsWorkspaceFromState(state, settings.endpoint, scope);
+  const background = settingsBackgroundRoute(location, settings.endpoint, scope);
+  if (background) {
+    return {
+      endpoint: settings.endpoint,
+      scope,
+      from: background,
+      ...(workspaceId ? { workspaceId } : {}),
+    };
+  }
+  const hasValidFrom = typeof from === 'string' && from.startsWith('/');
+  if (!hasValidFrom && !workspaceId) return undefined;
+  return {
+    endpoint: settings.endpoint,
+    scope,
+    from: hasValidFrom ? from : '/',
+    detached: true,
+    ...(workspaceId ? { workspaceId } : {}),
+  };
 }
 
 export function arrivedFromSearch(state: unknown): boolean {

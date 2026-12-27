@@ -11,13 +11,12 @@ import { CopyIcon } from 'lucide-react';
 import { Fragment, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useEffectivePolicy } from '@/hooks/use-policy-telemetry';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
-import { connectionScope } from '@/lib/connection-scope';
 import { RetryIcon } from '@/lib/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
-import { useConnectionSettings } from '@/providers/connection-provider';
 import { organizationDisplayName } from './policy-display-labels';
 import { PolicyLockBadge } from './policy-lock-badge';
 import { IconButton } from './primitives/icon-button';
@@ -143,9 +142,9 @@ export function RuntimeSettingsPanel({
   subsections?: Record<string, string>;
 } = {}) {
   const repository = useRepository();
-  const { settings } = useConnectionSettings();
+  const { scope, captureOrigin, canApplyLiveUi, isOriginConnection } = useConnectionActionOrigin();
   const client = useQueryClient();
-  const key = queryKeys.key('runtime-settings', connectionScope(settings));
+  const key = queryKeys.key('runtime-settings', scope);
   const current = useQuery({
     queryKey: key,
     queryFn: ({ signal }) => repository.runtimeSettings(signal),
@@ -155,18 +154,22 @@ export function RuntimeSettingsPanel({
   const source = draft?.source ?? current.data;
   const save = useMutation({
     mutationFn: (input: UpdateRuntimeSettings) => repository.updateRuntimeSettings(input),
-    onSuccess: (value) => {
-      client.setQueryData(key, value);
-      setDraft(undefined);
-      toast.success(t`${title} settings saved`);
+    onMutate: () => captureOrigin(),
+    onSuccess: (value, _input, origin) => {
+      client.setQueryData(queryKeys.key('runtime-settings', origin?.scope ?? scope), value);
+      if (canApplyLiveUi(origin)) setDraft(undefined);
+      if (isOriginConnection(origin)) toast.success(t`${title} settings saved`);
     },
   });
   // Switches and choices apply at once; typed values wait for the save bar.
   const apply = useMutation({
     mutationFn: (input: UpdateRuntimeSettings) => repository.updateRuntimeSettings(input),
-    onSuccess: (value) => {
-      client.setQueryData(key, value);
-      setDraft((previous) => (previous ? { ...previous, source: value } : previous));
+    onMutate: () => captureOrigin(),
+    onSuccess: (value, _input, origin) => {
+      client.setQueryData(queryKeys.key('runtime-settings', origin?.scope ?? scope), value);
+      if (canApplyLiveUi(origin)) {
+        setDraft((previous) => (previous ? { ...previous, source: value } : previous));
+      }
     },
   });
   const update = (setting: RuntimeSetting, value: string | boolean | null) => {

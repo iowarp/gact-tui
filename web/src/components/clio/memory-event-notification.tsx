@@ -2,12 +2,15 @@ import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import { connectionScope } from '@/lib/connection-scope';
+import { memoryQueryKeys } from '@/lib/memory-cache';
 import {
   isSilentMemoryOrigin,
   memoryEventRoute,
   subscribeMemoryChange,
   type MemoryChangeEvent,
 } from '@/lib/streaming/memory-events';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { ph, t } from '@lingui/core/macro';
 
 function memoryTitle(event: MemoryChangeEvent): string {
@@ -40,10 +43,14 @@ function notificationHeading(event: MemoryChangeEvent): string {
 export function MemoryEventNotification() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { getCurrentSettings } = useConnectionSettings();
 
   useEffect(() => {
     return subscribeMemoryChange((event) => {
-      void queryClient.invalidateQueries({ queryKey: ['memory'] });
+      const currentScope = connectionScope(getCurrentSettings());
+      const targetScope = event.scope ?? currentScope;
+      void queryClient.invalidateQueries({ queryKey: memoryQueryKeys.root(targetScope) });
+      if (event.scope && event.scope !== currentScope) return;
       if (isSilentMemoryOrigin(event.origin)) return;
       const route = memoryEventRoute(event);
       toast.message(notificationHeading(event), {
@@ -56,7 +63,7 @@ export function MemoryEventNotification() {
         duration: 8000,
       });
     });
-  }, [navigate, queryClient]);
+  }, [getCurrentSettings, navigate, queryClient]);
 
   return null;
 }
