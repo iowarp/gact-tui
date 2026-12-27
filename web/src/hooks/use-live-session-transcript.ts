@@ -123,6 +123,7 @@ export function useLiveSessionTranscript(
       project: (base: TranscriptState) => TranscriptState,
     ) => {
       setTranscriptState((current) => {
+        if (controller.signal.aborted) return current;
         const base = matchesQueryState(current, stateKey, snapshot, queryRevision)
           ? current
           : createTranscriptState(
@@ -182,11 +183,24 @@ export function useLiveSessionTranscript(
             dispatchA2uiVisualRequestFrame(frame);
           }
         } catch (error) {
-          if (controller.signal.aborted) break;
-          if (error instanceof Error && error.name === 'AbortError') break;
+          if (controller.signal.aborted || (error instanceof Error && error.name === 'AbortError')) {
+            attemptBatcher.stop({ flush: false });
+            if (activeBatcher === attemptBatcher) activeBatcher = null;
+            break;
+          }
           lastError = error;
         }
-        if (controller.signal.aborted) break;
+        if (controller.signal.aborted) {
+          attemptBatcher.stop({ flush: false });
+          if (activeBatcher === attemptBatcher) activeBatcher = null;
+          break;
+        }
+        // Flush any valid frames still queued behind a suspended rAF (e.g. hidden tab)
+        // now that cursor already advanced past them. Stopping the batcher here keeps
+        // those frames if reconnect refetch fails, while preventing any late rAF callback
+        // from firing after an authoritative reconnect snapshot replaces this attempt.
+        attemptBatcher.stop({ flush: true });
+        if (activeBatcher === attemptBatcher) activeBatcher = null;
         updateForCurrentAttempt(attemptRevision, (base) => ({
           ...base,
           entities: { ...base.entities, stream: 'reconnecting' },
@@ -201,10 +215,6 @@ export function useLiveSessionTranscript(
             repository.surfaces(sessionId, controller.signal),
           ]);
           if (controller.signal.aborted) break;
-          // Discard any pre-reconnect frames still queued in rAF before installing the
-          // fresh authoritative snapshot so they cannot resurrect rolled-back entities.
-          attemptBatcher.stop({ flush: false });
-          if (activeBatcher === attemptBatcher) activeBatcher = null;
           cursor = fresh.cursor ?? cursor;
           const reconciledSnapshot: TranscriptSnapshot = {
             ...fresh,
@@ -217,6 +227,7 @@ export function useLiveSessionTranscript(
           const nextRevision = `r:${reconnectRevisionRef.current}`;
           currentAttemptRevision = nextRevision;
           setTranscriptState((current) => {
+            if (controller.signal.aborted) return current;
             const base = matchesQueryState(current, stateKey, snapshot, queryRevision)
               ? current
               : createTranscriptState(
@@ -243,6 +254,7 @@ export function useLiveSessionTranscript(
             };
           });
         } catch {
+          if (controller.signal.aborted) break;
           // If the service is still down, the next stream attempt will back off and retry.
         }
         notifyA2uiViewersReconnected();
