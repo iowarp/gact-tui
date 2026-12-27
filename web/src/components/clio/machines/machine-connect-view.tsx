@@ -171,8 +171,8 @@ export function MachineConnectView({
   const { resolveConnection } = useConnectionSettings();
   const switchConnection = useSwitchConnection();
   const remote = useRemoteDeployment(async (settings) => {
-    await switchConnection(settings);
-    onConnected(settings);
+    const result = await switchConnection(settings);
+    if (result.status === 'applied') onConnected(settings);
   });
   const direct = useMutation({
     mutationFn: async () => {
@@ -184,10 +184,12 @@ export function MachineConnectView({
       };
       const next = await resolveConnection(candidate);
       await assertServiceOpenable(createRepository(next), next.endpoint);
-      await switchConnection(next);
-      return next;
+      const result = await switchConnection(next);
+      return result.status === 'applied' ? next : undefined;
     },
-    onSuccess: onConnected,
+    onSuccess: (connected) => {
+      if (connected) onConnected(connected);
+    },
   });
   const running = remote.phase === 'running' || remote.phase === 'cancelling' || direct.isPending;
   useEffect(() => onBusyChange(running), [onBusyChange, running]);

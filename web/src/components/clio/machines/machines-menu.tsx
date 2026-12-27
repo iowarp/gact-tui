@@ -637,7 +637,9 @@ function MachineDetails({
     if (machine.current) {
       onClose();
       void switchConnection(machine.connection, { navigateToWorkspace: false }).then(
-        () => toast(t`Reconnected to ${ph({ where })}`),
+        (result) => {
+          if (result.status === 'applied') toast(t`Reconnected to ${ph({ where })}`);
+        },
         (error: unknown) =>
           toast.error(t`Couldn't connect to ${ph({ where })}`, {
             description: error instanceof Error ? error.message : String(error),

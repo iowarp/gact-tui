@@ -240,7 +240,8 @@ export function ConnectionPage() {
         recent?.workspace ??
         workspaces[0];
       if (generation !== attemptGeneration.current) throw new ConnectStopped();
-      await connect(next);
+      const connected = await connect(next);
+      if (!connected || generation !== attemptGeneration.current) throw new ConnectStopped();
       queryClient.setQueryData(
         queryKeys.capabilities(next.endpoint, scope),
         capabilities,

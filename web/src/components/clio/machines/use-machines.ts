@@ -146,20 +146,26 @@ export function useMachines() {
 
 /** Moves the app to another machine, saying so in a toast either way. */
 export function useSwitchToMachine() {
+  const { beginSwitch } = useConnectionSettings();
   const switchConnection = useSwitchConnection();
   return useCallback(
     (machine: MachineEntry) => {
-      if (machine.current) return;
+      if (machine.current) {
+        beginSwitch();
+        return;
+      }
       const where = machine.identity.where;
       void switchConnection(machine.connection).then(
-        () => toast(t`Now on ${ph({ where })}`),
+        (result) => {
+          if (result.status === 'applied') toast(t`Now on ${ph({ where })}`);
+        },
         (error: unknown) =>
           toast.error(t`Couldn't connect to ${ph({ where })}`, {
             description: error instanceof Error ? error.message : String(error),
           }),
       );
     },
-    [switchConnection],
+    [beginSwitch, switchConnection],
   );
 }
 

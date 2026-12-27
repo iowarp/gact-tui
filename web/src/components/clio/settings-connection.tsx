@@ -180,10 +180,12 @@ export function ConnectionsSettings() {
   const connectionSwitch = useMutation({
     mutationFn: ({ connection }: SettingsSwitchRequest) =>
       switchConnection(connection, { navigateToWorkspace: false }),
-    onSuccess: (_, { connection }) =>
+    onSuccess: (result, { connection }) => {
+      if (result.status !== 'applied') return;
       announce(
         t`Switched to ${ph({ name: connection.label?.trim() || hostOf(connection.endpoint) })}`,
-      ),
+      );
+    },
   });
 
   const draft = address ?? settings.endpoint;
@@ -201,7 +203,11 @@ export function ConnectionsSettings() {
     if (addressError) return;
     connectionSwitch.mutate(
       { connection: { endpoint: normalizeEndpoint(draft.trim()) }, origin: 'address' },
-      { onSuccess: () => setAddress(undefined) },
+      {
+        onSuccess: (result) => {
+          if (result.status === 'applied') setAddress(undefined);
+        },
+      },
     );
   };
   const manageAgents = () => void navigate('/?intent=connect');

@@ -192,8 +192,23 @@ interface ConnectionContextValue {
   credentialError?: string;
   /** Start the desktop's local service again after it could not start. */
   retryManagedService?: () => Promise<void>;
+  /**
+   * Claim the latest connection-switch slot across all hook instances under this
+   * provider. Earlier in-flight switches see a mismatched generation and stop
+   * before displacing state, caches, route memory, or feedback.
+   */
+  beginSwitch: () => number;
+  /** Whether `generation` is still the latest claimed switch slot. */
+  isCurrentSwitch: (generation: number) => boolean;
   resolveConnection: (settings: ConnectionSettings) => Promise<ConnectionSettings>;
-  connect: (settings: ConnectionSettings) => Promise<void>;
+  /**
+   * Persist and activate `settings`. Returns `false` without mutating active
+   * connection state when `options.switchGeneration` was already superseded.
+   */
+  connect: (
+    settings: ConnectionSettings,
+    options?: { switchGeneration?: number },
+  ) => Promise<boolean>;
   /**
    * Remove a saved connection on this device by its full saved identity so a
    * stale Forget cannot delete a different connection now occupying the same
@@ -241,6 +256,15 @@ export function PracticeConnectionProvider({
     currentSettingsRef.current = settings;
   }, [settings]);
   const getCurrentSettings = useCallback(() => currentSettingsRef.current, []);
+  const switchGenerationRef = useRef(0);
+  const beginSwitch = useCallback(() => {
+    switchGenerationRef.current += 1;
+    return switchGenerationRef.current;
+  }, []);
+  const isCurrentSwitch = useCallback(
+    (generation: number) => switchGenerationRef.current === generation,
+    [],
+  );
 
   const value = useMemo<ConnectionContextValue>(
     () => ({
@@ -253,8 +277,12 @@ export function PracticeConnectionProvider({
       isManagedConnection: true,
       managedConnection: { endpoint, label },
       managedLabel: label,
+      beginSwitch,
+      isCurrentSwitch,
       resolveConnection: async (candidate) => candidate,
-      connect: async (next) => {
+      connect: async (next, options) => {
+        const generation = options?.switchGeneration ?? beginSwitch();
+        if (!isCurrentSwitch(generation)) return false;
         const nextEndpoint = normalizedEndpointOrRaw(next.endpoint);
         currentSettingsRef.current = next;
         setSettings(next);
@@ -272,6 +300,7 @@ export function PracticeConnectionProvider({
         recentsRef.current = nextRecents;
         setRecents(nextRecents);
         onConnect?.(next);
+        return true;
       },
       forget: async (target) => {
         if (target.source !== undefined && target.source !== 'recent') return false;
@@ -305,7 +334,7 @@ export function PracticeConnectionProvider({
         return { ok: true };
       },
     }),
-    [endpoint, getCurrentSettings, label, onConnect, recents, settings],
+    [beginSwitch, endpoint, getCurrentSettings, isCurrentSwitch, label, onConnect, recents, settings],
   );
 
   return <ConnectionContext.Provider value={value}>{children}</ConnectionContext.Provider>;
@@ -331,6 +360,8 @@ export function ArchiveConnectionProvider({ children }: { children: ReactNode })
         credentialsReady: true,
         managedConnectionReady: true,
         isManagedConnection: false,
+        beginSwitch: () => 0,
+        isCurrentSwitch: () => false,
         resolveConnection: unavailable,
         connect: unavailable,
         forget: unavailable,
@@ -477,8 +508,18 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
   }>();
   const conflictChoice = useRef<((choice: ConflictAnswer) => void) | undefined>(undefined);
 
+  const switchGenerationRef = useRef(0);
+  const beginSwitch = useCallback(() => {
+    switchGenerationRef.current += 1;
+    return switchGenerationRef.current;
+  }, []);
+  const isCurrentSwitch = useCallback(
+    (generation: number) => switchGenerationRef.current === generation,
+    [],
+  );
+
   const clearForeignEndpointSidebarQueries = useCallback(
-    async (next: ConnectionSettings) => {
+    async (next: ConnectionSettings, isCurrent?: () => boolean) => {
       const endpoint = normalizeEndpoint(next.endpoint);
       const nextIdentity = connectionIdentityKey({ ...next, endpoint });
       const lastIdentity = endpointIdentityRef.current.get(endpoint);
@@ -488,6 +529,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
         queryClient.cancelQueries({ queryKey: queryKeys.key('session-pages', endpoint) }),
         queryClient.cancelQueries({ queryKey: queryKeys.key('sessions', endpoint) }),
       ]);
+      if (isCurrent && !isCurrent()) return;
       queryClient.removeQueries({ queryKey: queryKeys.key('workspaces', endpoint) });
       queryClient.removeQueries({ queryKey: queryKeys.key('session-pages', endpoint) });
       queryClient.removeQueries({ queryKey: queryKeys.key('sessions', endpoint) });
@@ -796,7 +838,13 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
   );
 
   const connect = useCallback(
-    async (next: ConnectionSettings): Promise<void> => {
+    async (
+      next: ConnectionSettings,
+      options?: { switchGeneration?: number },
+    ): Promise<boolean> => {
+      const generation = options?.switchGeneration ?? beginSwitch();
+      const isCurrent = () => isCurrentSwitch(generation);
+      if (!isCurrent()) return false;
       const endpoint = normalizeEndpoint(next.endpoint);
       const normalized = {
         ...next,
@@ -813,20 +861,29 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
       // recording it would evict remembered remote endpoints from the saved list.
       // Its name is kept on its own.
       if (managed) {
+        if (!isCurrent()) return false;
         if (normalized.label) {
           persistStorageItemOrThrow(MANAGED_LABEL_KEY, normalized.label);
           setManagedLabel(normalized.label);
         }
         // Update the live identity ref synchronously before clearing foreign endpoint
         // caches so in-flight snapshot timers/teardowns stop for the previous identity.
+        const previousSettings = currentSettingsRef.current;
         currentSettingsRef.current = normalized;
-        await clearForeignEndpointSidebarQueries(normalized);
+        await clearForeignEndpointSidebarQueries(normalized, isCurrent);
+        if (!isCurrent()) {
+          if (currentSettingsRef.current === normalized) {
+            currentSettingsRef.current = previousSettings;
+          }
+          return false;
+        }
         endpointIdentityRef.current.set(endpoint, connectionIdentityKey(normalized));
         setCredentialError(undefined);
         setSettings(normalized);
-        return;
+        return true;
       }
-      await runEndpointWrite(endpoint, async () => {
+      return runEndpointWrite(endpoint, async () => {
+        if (!isCurrent()) return false;
         const storedCredential = Boolean(normalized.token);
         // Persist credentials before mutating active identity, caches, or state so a
         // rejected credential store leaves the currently active connection intact.
@@ -837,6 +894,16 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
         const displaced = previousRecents.find(
           (item) => normalizedEndpointOrRaw(item.endpoint) === endpoint,
         );
+        if (!isCurrent()) {
+          if (storedCredential && (!displaced || !sameSavedConnection(displaced, normalized))) {
+            try {
+              await deleteConnectionCredential(endpoint);
+            } catch {
+              // Superseded switch: avoid surfacing a stale cleanup error over the newer switch.
+            }
+          }
+          return false;
+        }
         const nextRecents = [
           {
             endpoint,
@@ -869,15 +936,25 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
         setRecents(nextRecents);
         // Update the live identity ref synchronously before clearing foreign endpoint
         // caches so in-flight snapshot timers/teardowns stop for the previous identity.
+        const previousSettings = currentSettingsRef.current;
         currentSettingsRef.current = normalized;
-        await clearForeignEndpointSidebarQueries(normalized);
+        await clearForeignEndpointSidebarQueries(normalized, isCurrent);
+        if (!isCurrent()) {
+          if (currentSettingsRef.current === normalized) {
+            currentSettingsRef.current = previousSettings;
+          }
+          return false;
+        }
         endpointIdentityRef.current.set(endpoint, connectionIdentityKey(normalized));
         setCredentialError(undefined);
         setSettings(normalized);
+        return true;
       });
     },
     [
+      beginSwitch,
       clearForeignEndpointSidebarQueries,
+      isCurrentSwitch,
       managedConnection,
       managedConnectionReady,
       runEndpointWrite,
@@ -1063,17 +1140,21 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
       managedLabel,
       credentialError,
       retryManagedService,
+      beginSwitch,
+      isCurrentSwitch,
       resolveConnection,
       connect,
       forget,
       rename,
     }),
     [
+      beginSwitch,
       connect,
       credentialError,
       credentialsReady,
       forget,
       getCurrentSettings,
+      isCurrentSwitch,
       isManagedConnection,
       managedConnection,
       managedConnectionReady,

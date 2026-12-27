@@ -9,6 +9,7 @@ import {
   connectionSessionRoute,
   connectionSessionTargetForRoute,
   latestConnectionSessionTarget,
+  type ConnectionSessionTarget,
 } from '@/lib/connection-target';
 import { recordById } from '@/lib/entities';
 import { lastWorkspaceRoute, rememberWorkspaceRoute } from '@/lib/workspace-route-memory';
@@ -19,56 +20,78 @@ interface SwitchConnectionOptions {
   navigateToWorkspace?: boolean;
 }
 
-/** Switch services only after resolving state that belongs to the destination connection. */
+export type SwitchConnectionResult =
+  | { status: 'applied'; target: ConnectionSessionTarget | undefined }
+  | { status: 'superseded' };
+
+/**
+ * Switch services only after resolving state that belongs to the destination
+ * connection, coordinating across hook instances so a superseded attempt cannot
+ * displace a newer switch, publish stale snapshots/routes, or emit stale feedback.
+ */
 export function useSwitchConnection() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { connect, resolveConnection } = useConnectionSettings();
+  const { beginSwitch, connect, isCurrentSwitch, resolveConnection } = useConnectionSettings();
 
   return useCallback(
     async (
       connection: ConnectionSettings,
       { navigateToWorkspace = true }: SwitchConnectionOptions = {},
-    ) => {
-      const resolvedConnection = await resolveConnection(connection);
-      const targetScope = connectionScope(resolvedConnection);
-      const repository = createRepository(resolvedConnection);
-      const rememberedRoute = lastWorkspaceRoute(resolvedConnection.endpoint, targetScope);
-      const [workspaces, sessions] = await Promise.all([
-        repository.workspaces(),
-        connectionCandidateSessions(repository, rememberedRoute),
-      ]);
-      const target =
-        connectionSessionTargetForRoute(rememberedRoute, workspaces, sessions) ??
-        latestConnectionSessionTarget(workspaces, sessions);
+    ): Promise<SwitchConnectionResult> => {
+      const generation = beginSwitch();
+      const isCurrent = () => isCurrentSwitch(generation);
 
-      await connect(resolvedConnection);
+      try {
+        const resolvedConnection = await resolveConnection(connection);
+        if (!isCurrent()) return { status: 'superseded' };
 
-      const liveStore = useLiveStore.getState();
-      liveStore.reset();
-      liveStore.replaceSnapshots({
-        sessions: recordById(sessions),
-        workspaces: recordById(workspaces),
-      });
+        const targetScope = connectionScope(resolvedConnection);
+        const repository = createRepository(resolvedConnection);
+        const rememberedRoute = lastWorkspaceRoute(resolvedConnection.endpoint, targetScope);
+        const [workspaces, sessions] = await Promise.all([
+          repository.workspaces(),
+          connectionCandidateSessions(repository, rememberedRoute),
+        ]);
+        if (!isCurrent()) return { status: 'superseded' };
 
-      queryClient.setQueryData(
-        queryKeys.key('workspaces', resolvedConnection.endpoint),
-        workspaces,
-      );
-      if (target) {
-        rememberWorkspaceRoute(
-          resolvedConnection.endpoint,
-          target.workspace.id,
-          target.session.id,
-          targetScope,
+        const target =
+          connectionSessionTargetForRoute(rememberedRoute, workspaces, sessions) ??
+          latestConnectionSessionTarget(workspaces, sessions);
+
+        const connected = await connect(resolvedConnection, { switchGeneration: generation });
+        if (!connected || !isCurrent()) return { status: 'superseded' };
+
+        const liveStore = useLiveStore.getState();
+        liveStore.reset();
+        liveStore.replaceSnapshots({
+          sessions: recordById(sessions),
+          workspaces: recordById(workspaces),
+        });
+
+        queryClient.setQueryData(
+          queryKeys.key('workspaces', resolvedConnection.endpoint),
+          workspaces,
         );
-      }
+        if (target) {
+          rememberWorkspaceRoute(
+            resolvedConnection.endpoint,
+            target.workspace.id,
+            target.session.id,
+            targetScope,
+          );
+        }
 
-      if (navigateToWorkspace) {
-        await navigate(target ? connectionSessionRoute(target) : '/?intent=setup');
+        if (navigateToWorkspace) {
+          await navigate(target ? connectionSessionRoute(target) : '/?intent=setup');
+          if (!isCurrent()) return { status: 'superseded' };
+        }
+        return { status: 'applied', target };
+      } catch (error) {
+        if (!isCurrent()) return { status: 'superseded' };
+        throw error;
       }
-      return target;
     },
-    [connect, navigate, queryClient, resolveConnection],
+    [beginSwitch, connect, isCurrentSwitch, navigate, queryClient, resolveConnection],
   );
 }
