@@ -1,7 +1,7 @@
 import type { Location } from 'react-router-dom';
 import type { ApplicationDestination } from './application-destinations';
+import { connectionScope } from './connection-scope';
 import { matchesGlobalSearch } from './global-search-commands';
-import { returnRouteFromState } from './workspace-route-memory';
 
 export const SETTINGS_ROUTE_PREFIX = '/settings/';
 
@@ -16,20 +16,44 @@ export function settingsWindowOpen(): boolean {
 
 /**
  * The workspace that stays mounted behind the Settings window. Only a route the
- * app itself recorded when opening Settings qualifies: a remembered route from
- * an earlier visit can be stale and redirect, which would close the window.
+ * app itself recorded for the active connection scope when opening Settings
+ * qualifies: a remembered route from an earlier visit or another scope can be
+ * stale and redirect, which would close the window or query the wrong account.
  */
 export function settingsBackgroundRoute(
   location: Pick<Location, 'pathname' | 'state'>,
   endpoint: string,
-  scope?: string,
+  scope: string,
 ): string | undefined {
   if (!isSettingsRoute(location.pathname)) return undefined;
   const state: unknown = location.state;
-  if (!state || typeof state !== 'object' || !('from' in state) || 'detached' in state)
-    return undefined;
-  const route = returnRouteFromState(state, endpoint, scope);
-  return route === state.from && route.startsWith('/workspaces/') ? route : undefined;
+  if (!state || typeof state !== 'object' || 'detached' in state) return undefined;
+  const {
+    from,
+    endpoint: sourceEndpoint,
+    scope: sourceScope,
+  } = state as {
+    from?: unknown;
+    endpoint?: unknown;
+    scope?: unknown;
+  };
+  if (
+    sourceEndpoint === endpoint &&
+    sourceScope === scope &&
+    typeof from === 'string' &&
+    from.startsWith('/workspaces/')
+  ) {
+    return from;
+  }
+  return undefined;
+}
+
+/** Shared scoped background-route decision used by RouteErrorBoundary, App, and SettingsWindow. */
+export function settingsBackgroundRouteForConnection(
+  location: Pick<Location, 'pathname' | 'state'>,
+  settings: { endpoint: string; token?: string },
+): string | undefined {
+  return settingsBackgroundRoute(location, settings.endpoint, connectionScope(settings));
 }
 
 /** React Router's position of the current entry in this tab's history, when it records one. */
