@@ -182,7 +182,9 @@ export function useLiveSessionTranscript(
     let gapPendingOnReconnect = false;
     let notifyParentOnGapComplete = false;
     let notifyParentOnReconnect = false;
-    let suppressNextReconnectParentNotify = false;
+    let suppressParentForGapGen: number | null = null;
+    let reconnectManualAttemptId = 0;
+    let suppressedReconnectAttemptId: number | null = null;
     let streamOpen = false;
     let streamConnected = false;
     let reconnectDelay = STREAM_RECONNECT_BASE_MS;
@@ -299,6 +301,7 @@ export function useLiveSessionTranscript(
 
     const abortGapReconcile = (clearPending = true) => {
       gapGeneration += 1;
+      suppressParentForGapGen = null;
       if (gapReconcileController) {
         gapReconcileController.abort();
         gapReconcileController = null;
@@ -352,6 +355,10 @@ export function useLiveSessionTranscript(
           isReplayablePostGapFrame(candidate, snapshotFloor, reconciledSnapshot.cursor),
         );
         if (missedPostGapOverflow(buffered, snapshotFloor)) {
+          if (suppressParentForGapGen === gen) {
+            suppressParentForGapGen = null;
+          }
+          notifyParentOnGapComplete = true;
           gapRetryAttempts = 0;
           if (gapOverflowResyncs === 0) {
             gapOverflowResyncs = 1;
@@ -375,6 +382,10 @@ export function useLiveSessionTranscript(
           }));
           return;
         }
+        const suppressParentForThisAttempt = suppressParentForGapGen === gen;
+        if (suppressParentForThisAttempt) {
+          suppressParentForGapGen = null;
+        }
         const nextStream: EntityState['stream'] = streamConnected ? 'live' : 'connecting';
         applyAuthoritativeSnapshot(reconciledSnapshot, framesToReplay, nextStream);
         gapRetryAttempts = 0;
@@ -389,7 +400,9 @@ export function useLiveSessionTranscript(
           }
           dispatchA2uiVisualRequestFrame(replayed);
         }
-        const shouldNotifyParent = notifyParentOnGapComplete || restorePending;
+        const shouldNotifyParent =
+          !suppressParentForThisAttempt &&
+          (notifyParentOnGapComplete || restorePending || replayedAuthoritativeHistory);
         if (replayedAuthoritativeHistory && gapOverflowResyncs < MAX_GAP_OVERFLOW_RESYNCS) {
           gapOverflowResyncs += 1;
           gapRecoveryPending = true;
@@ -402,8 +415,8 @@ export function useLiveSessionTranscript(
           gapOverflowResyncs = 0;
           needsAuthoritativeSnapshot = false;
           notifyParentOnGapComplete = false;
-          if (shouldNotifyParent || replayedAuthoritativeHistory) {
-            restorePending = false;
+          restorePending = false;
+          if (shouldNotifyParent) {
             onAuthoritativeRestoreRef.current?.();
           }
         }
@@ -412,10 +425,14 @@ export function useLiveSessionTranscript(
         if (gapController.signal.aborted || controller.signal.aborted || gen !== gapGeneration) {
           return;
         }
+        if (suppressParentForGapGen === gen) {
+          suppressParentForGapGen = null;
+        }
         gapReconcileController = null;
         postGapBuffer.reset();
         gapRecoveryPending = true;
         needsAuthoritativeSnapshot = true;
+        notifyParentOnGapComplete = true;
         const message = gapFailureMessage(error);
         updateForCurrentAttempt(currentAttemptRevision, (base) => ({
           ...base,
@@ -430,9 +447,10 @@ export function useLiveSessionTranscript(
       }
     };
 
-    const launchGapReconcile = () => {
+    const launchGapReconcile = (suppressParentForAttempt = false) => {
       abortGapReconcile(false);
       const gen = gapGeneration;
+      suppressParentForGapGen = suppressParentForAttempt ? gen : null;
       const gapController = new AbortController();
       const stopGap = () => gapController.abort();
       controller.signal.addEventListener('abort', stopGap, { once: true });
@@ -445,7 +463,7 @@ export function useLiveSessionTranscript(
       });
     };
 
-    const startGapReconcile = (notifyParent: boolean) => {
+    const startGapReconcile = (notifyParent: boolean, suppressParentForAttempt = false) => {
       gapRetryAttempts = 0;
       gapOverflowResyncs = 0;
       gapRetryDelay = STREAM_RECONNECT_BASE_MS;
@@ -454,7 +472,7 @@ export function useLiveSessionTranscript(
       if (notifyParent) {
         notifyParentOnGapComplete = true;
       }
-      launchGapReconcile();
+      launchGapReconcile(suppressParentForAttempt);
     };
 
     const waitReconnectDelay = async (waitMs: number, nextBackoffMs: number) => {
@@ -475,23 +493,20 @@ export function useLiveSessionTranscript(
     manualRecoverRef.current = (recoverOptions) => {
       if (controller.signal.aborted) return;
       const refreshParent = recoverOptions?.refreshParent ?? true;
-      if (refreshParent) {
-        notifyParentOnGapComplete = true;
-        notifyParentOnReconnect = true;
-        suppressNextReconnectParentNotify = false;
-      } else {
-        notifyParentOnGapComplete = false;
-        notifyParentOnReconnect = false;
-        gapPendingOnReconnect = false;
-        restorePending = false;
-        suppressNextReconnectParentNotify = true;
-      }
       if (streamOpen) {
-        startGapReconcile(refreshParent);
+        suppressedReconnectAttemptId = null;
+        startGapReconcile(refreshParent, !refreshParent);
         return;
       }
       needsAuthoritativeSnapshot = true;
       reconnectDelay = STREAM_RECONNECT_BASE_MS;
+      reconnectManualAttemptId += 1;
+      if (refreshParent) {
+        notifyParentOnReconnect = true;
+        suppressedReconnectAttemptId = null;
+      } else {
+        suppressedReconnectAttemptId = reconnectManualAttemptId;
+      }
       updateForCurrentAttempt(currentAttemptRevision, (base) =>
         base.recovering ? base : { ...base, recovering: true },
       );
@@ -507,6 +522,10 @@ export function useLiveSessionTranscript(
     void (async () => {
       while (!controller.signal.aborted) {
         if (needsAuthoritativeSnapshot) {
+          const suppressParentForThisAttempt =
+            suppressedReconnectAttemptId !== null &&
+            suppressedReconnectAttemptId === reconnectManualAttemptId;
+          suppressedReconnectAttemptId = null;
           let manualRestart = false;
           const fetchController = new AbortController();
           const stopFetch = () => fetchController.abort();
@@ -529,18 +548,17 @@ export function useLiveSessionTranscript(
             applyAuthoritativeSnapshot(reconciledSnapshot, [], 'reconnecting');
             needsAuthoritativeSnapshot = false;
             const shouldNotifyParent =
-              !suppressNextReconnectParentNotify &&
+              !suppressParentForThisAttempt &&
               (snapshotChanged ||
                 restorePending ||
                 gapPendingOnReconnect ||
                 notifyParentOnReconnect);
             gapPendingOnReconnect = false;
             notifyParentOnReconnect = false;
-            suppressNextReconnectParentNotify = false;
+            restorePending = false;
             reconnectDelay = STREAM_RECONNECT_BASE_MS;
             notifyA2uiViewersReconnected();
             if (shouldNotifyParent) {
-              restorePending = false;
               onAuthoritativeRestoreRef.current?.();
             }
           } catch (error) {
@@ -549,7 +567,6 @@ export function useLiveSessionTranscript(
             if (controller.signal.aborted) break;
             if (manualRestart) continue;
             if (isAbortError(error)) break;
-            suppressNextReconnectParentNotify = false;
             const message = gapFailureMessage(error);
             updateForCurrentAttempt(currentAttemptRevision, (base) => ({
               ...base,
@@ -592,6 +609,7 @@ export function useLiveSessionTranscript(
                 (frame.eventName === 'session.rewind' || frame.eventName === 'session.undo') &&
                 isLiveHistoryEventForSession(frame, sessionId, reconciledFloor)
               ) {
+                suppressParentForGapGen = null;
                 notifyParentOnGapComplete = true;
                 restorePending = true;
               }
