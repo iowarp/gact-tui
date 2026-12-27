@@ -10,6 +10,7 @@ import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-quer
 import { AlertTriangleIcon } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { localizedPluginPageTitle } from '@/lib/a2ui/plugin-pages';
 import { isPendingInteractionEvent } from '@/hooks/use-session-live-stream';
@@ -113,7 +114,7 @@ function usePluginPageStream(contextSessionId: string | undefined) {
               notifyA2uiViewersReconnected();
             }
             if (pluginsUpdatedByFrame(frame)) {
-              invalidatePluginPages(queryClient);
+              invalidatePluginPages(queryClient, scope);
               invalidateA2uiSessionCatalogs(queryClient, contextSessionId);
             }
             if (frame.eventName && isPendingInteractionEvent(frame.eventName))
@@ -242,8 +243,8 @@ export function PluginPageView({
   // The first open created the context: read the list again so the page's requests route here.
   const contextIsNew = Boolean(state?.contextSessionId) && !page.context_session_id;
   useEffect(() => {
-    if (contextIsNew) invalidatePluginPages(queryClient);
-  }, [contextIsNew, queryClient]);
+    if (contextIsNew) invalidatePluginPages(queryClient, scope);
+  }, [contextIsNew, queryClient, scope]);
   // The page is its context's only view, so it owns that context's catalogs.
   useA2uiSessionRegistry(contextSessionId ? [contextSessionId] : []);
   // A cached read can predate a plugin update made while the page was away.
@@ -273,19 +274,27 @@ export function PluginPageView({
     // oxlint-disable-next-line react-hooks/exhaustive-deps
     [contextSessionId, queryClient, repository, settings],
   );
+  const { captureOrigin, canApplyLiveUi } = useConnectionActionOrigin();
   const onRemoteAction = useCallback(
     async (message: { version: string; action: A2uiClientAction }) => {
+      const origin = captureOrigin();
       try {
         const reply = await repository.pluginPageAction(pageId, message);
         if (reply.outcome !== 'tool_error') onActionCompleted?.(message.action, reply);
         return reply;
       } catch (error) {
         // The service forgot the page (it restarted): read it again.
-        if (error instanceof TransportError && error.code === 'plugin_page_not_open') reopen();
+        if (
+          error instanceof TransportError &&
+          error.code === 'plugin_page_not_open' &&
+          canApplyLiveUi(origin)
+        ) {
+          reopen();
+        }
         throw error;
       }
     },
-    [onActionCompleted, pageId, reopen, repository],
+    [canApplyLiveUi, captureOrigin, onActionCompleted, pageId, reopen, repository],
   );
 
   const label = localizedPluginPageTitle(page);

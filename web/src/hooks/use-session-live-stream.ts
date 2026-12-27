@@ -568,10 +568,9 @@ export function useSessionLiveStream({
             }
             if (pluginsUpdatedByFrame(replayed)) {
               void queryClient.invalidateQueries({
-                queryKey: ['plugin-tabs'],
-                predicate: (query) => query.queryKey[2] === sessionId,
+                queryKey: ['plugin-tabs', scope, sessionId],
               });
-              invalidatePluginPages(queryClient);
+              invalidatePluginPages(queryClient, scope);
               invalidateA2uiSessionCatalogs(queryClient, sessionId);
             }
           }
@@ -852,10 +851,9 @@ export function useSessionLiveStream({
             }
             if (pluginsUpdatedByFrame(frame)) {
               void queryClient.invalidateQueries({
-                queryKey: ['plugin-tabs'],
-                predicate: (query) => query.queryKey[2] === sessionId,
+                queryKey: ['plugin-tabs', scope, sessionId],
               });
-              invalidatePluginPages(queryClient);
+              invalidatePluginPages(queryClient, scope);
               invalidateA2uiSessionCatalogs(queryClient, sessionId);
             }
             if (

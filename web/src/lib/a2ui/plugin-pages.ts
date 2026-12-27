@@ -99,6 +99,6 @@ export function usePluginPages(): readonly PluginPage[] {
 }
 
 /** A plugin was installed, trusted or updated: its page, title or icon may have changed. */
-export function invalidatePluginPages(queryClient: QueryClient): void {
-  void queryClient.invalidateQueries({ queryKey: ['plugin-pages'] });
+export function invalidatePluginPages(queryClient: QueryClient, scope: string): void {
+  void queryClient.invalidateQueries({ queryKey: pluginPagesQueryKey(scope) });
 }
