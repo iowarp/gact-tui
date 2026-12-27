@@ -11,7 +11,9 @@ import { useLiveStore } from '@/store/live-store';
 import { t, plural, ph } from '@lingui/core/macro';
 import {
   currentMachineStatus,
+  isCurrentMachineConnection,
   machineIdentity,
+  machineIdentityKey,
   machineStatus,
   type MachineIdentity,
   type MachineStatus,
@@ -60,18 +62,11 @@ export function useMachines() {
   );
   const stream = useConnectionIndicatorState();
   const streamError = useLiveStore((state) => (state.streamOwners > 0 ? state.error : undefined));
-  const attention = useMachineAttention(connections, settings.endpoint);
+  const attention = useMachineAttention(connections, settings, isManagedConnection);
   const { machines, current } = useMemo(() => {
-    const matchesCurrent = (connection: (typeof connections)[number]) => {
-      if (connection.source === 'managed') return isManagedConnection;
-      if (isManagedConnection) return false;
-      if (connection.endpoint !== settings.endpoint) return false;
-      return (
-        connection.infrastructure?.targetId === settings.infrastructure?.targetId &&
-        connection.infrastructure?.serviceId === settings.infrastructure?.serviceId
-      );
-    };
-    const saved = connections.find(matchesCurrent);
+    const saved = connections.find((connection) =>
+      isCurrentMachineConnection(connection, settings, isManagedConnection),
+    );
     const currentConnection: ConnectionSettings = {
       ...saved,
       ...settings,
@@ -95,7 +90,7 @@ export function useMachines() {
       .filter((connection) => connection !== saved)
       .map((connection): MachineEntry => {
         const status = machineStatus(connection.availability);
-        const count = attention[connection.endpoint] ?? 0;
+        const count = attention[machineIdentityKey({ connection, source: connection.source })] ?? 0;
         return {
           connection,
           identity: machineIdentity(connection),
@@ -131,7 +126,10 @@ export function useMachines() {
       if (rankDiff !== 0) return rankDiff;
       const whereDiff = a.identity.where.localeCompare(b.identity.where);
       if (whereDiff !== 0) return whereDiff;
-      return a.identity.endpoint.localeCompare(b.identity.endpoint);
+      return (
+        a.identity.endpoint.localeCompare(b.identity.endpoint) ||
+        machineIdentityKey(a).localeCompare(machineIdentityKey(b))
+      );
     });
     const activeEntry = sorted.find((entry) => entry.current) ?? sorted[0]!;
     return { machines: sorted, current: activeEntry };

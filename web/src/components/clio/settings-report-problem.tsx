@@ -1,6 +1,6 @@
 import { brand } from '@brand';
 import type { ProblemReport } from '@clio/core/v3';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { CheckIcon, CopyIcon, DownloadIcon, SendIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/select';
 import { useRepository } from '@/hooks/use-repository';
 import { copyText } from '@/lib/clipboard';
+import { connectionScope } from '@/lib/connection-scope';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { cn } from '@/lib/utils';
@@ -38,8 +39,15 @@ const SELECT_TRIGGER =
 /** The page as Settings routes it: `?conversation=` names the conversation to report on. */
 export function ReportProblemSettingsRoute() {
   const [params] = useSearchParams();
+  const { settings } = useConnectionSettings();
   const conversation = params.get('conversation') ?? undefined;
-  return <ReportProblemSettings initialConversationId={conversation} key={conversation} />;
+  const scope = connectionScope(settings);
+  return (
+    <ReportProblemSettings
+      initialConversationId={conversation}
+      key={`${scope}:${conversation ?? ''}`}
+    />
+  );
 }
 
 /**
@@ -55,6 +63,7 @@ export function ReportProblemSettings({
 }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const [conversationId, setConversationId] = useState(initialConversationId ?? '');
   const [includeMessages, setIncludeMessages] = useState(false);
   const [lines, setLines] = useState(FIRST_LINES);
@@ -63,18 +72,30 @@ export function ReportProblemSettings({
   const includeId = useId();
   const client = inTauri() ? 'desktop' : 'web';
   const report = useQuery({
-    queryKey: ['problem-report', settings.endpoint, conversationId, includeMessages, lines],
+    queryKey: ['problem-report', scope, conversationId, includeMessages, lines] as const,
     queryFn: ({ signal }) =>
       repository.problemReport(
         { lines, sessionId: conversationId || undefined, includeMessages, client },
         signal,
       ),
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData, previousQuery) => {
+      const prevKey = previousQuery?.queryKey;
+      if (
+        prevKey &&
+        prevKey[0] === 'problem-report' &&
+        prevKey[1] === scope &&
+        prevKey[2] === conversationId &&
+        prevKey[3] === includeMessages
+      ) {
+        return previousData;
+      }
+      return undefined;
+    },
     retry: false,
     staleTime: 0,
   });
   const recent = useQuery({
-    queryKey: ['problem-report', 'conversations', settings.endpoint, initialConversationId],
+    queryKey: ['problem-report', 'conversations', scope, initialConversationId] as const,
     queryFn: async ({ signal }) => {
       const page = await repository.sessionPage(
         { limit: RECENT_CONVERSATIONS, kinds: ['conversation'] },
@@ -90,7 +111,7 @@ export function ReportProblemSettings({
     },
     retry: false,
   });
-  const data = report.data;
+  const data = report.isError ? undefined : report.data;
   const copy = async () => {
     if (!data) return;
     try {
@@ -107,6 +128,7 @@ export function ReportProblemSettings({
   const pickConversation = (value: string) => {
     setConversationId(value === NO_CONVERSATION ? '' : value);
     setIncludeMessages(false);
+    setLines(FIRST_LINES);
   };
   return (
     <div>

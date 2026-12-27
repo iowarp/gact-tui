@@ -37,7 +37,7 @@ import { NamedTooltip } from '../primitives/icon-button';
 import { MenuKeyHints } from '../primitives/menu-key-hints';
 import { MachineAddComputeView, MachineComputeSection } from './machine-compute';
 import { MachineConnectView } from './machine-connect-view';
-import { machineIdentity } from './machine-identity';
+import { machineIdentity, machineIdentityKey } from './machine-identity';
 import { MachineStatusWord } from './machine-status';
 import {
   MachineFact,
@@ -52,11 +52,11 @@ import { plural, ph, t } from '@lingui/core/macro';
 
 type View =
   | { kind: 'list' }
-  | { kind: 'details'; endpoint: string }
-  | { kind: 'report'; endpoint: string; from: 'list' | 'details' }
+  | { kind: 'details'; machineId: string }
+  | { kind: 'report'; machineId: string; from: 'list' | 'details' }
   | { kind: 'connect' }
-  | { kind: 'compute'; endpoint: string }
-  | { kind: 'rename'; endpoint: string };
+  | { kind: 'compute'; machineId: string }
+  | { kind: 'rename'; machineId: string };
 
 /** Overlays opened from inside the popover (the SSH computer dialog, a select, a toast). */
 const KEEPS_OPEN =
@@ -149,17 +149,17 @@ function MachinesViews({
   );
   const { machines, current } = useMachines();
   const switchToMachine = useSwitchToMachine();
-  const find = (endpoint: string) =>
-    machines.find((machine) => machine.identity.endpoint === endpoint);
+  const find = (machineId: string) =>
+    machines.find((machine) => machineIdentityKey(machine) === machineId);
   const back = useCallback((): boolean => {
     let handled = false;
     setView((now) => {
       if (now.kind === 'list') return now;
       handled = true;
       if (now.kind === 'report' && now.from === 'details')
-        return { kind: 'details', endpoint: now.endpoint };
+        return { kind: 'details', machineId: now.machineId };
       if (now.kind === 'compute' || now.kind === 'rename')
-        return { kind: 'details', endpoint: now.endpoint };
+        return { kind: 'details', machineId: now.machineId };
       return { kind: 'list' };
     });
     return handled;
@@ -183,14 +183,14 @@ function MachinesViews({
     <MachineList
       machines={machines}
       onConnect={() => setView({ kind: 'connect' })}
-      onDetails={(endpoint) => setView({ kind: 'details', endpoint })}
+      onDetails={(machineId) => setView({ kind: 'details', machineId })}
       onReport={() =>
-        setView({ kind: 'report', endpoint: current.identity.endpoint, from: 'list' })
+        setView({ kind: 'report', machineId: machineIdentityKey(current), from: 'list' })
       }
       onSwitch={switchTo}
     />
   );
-  const selected = 'endpoint' in view ? find(view.endpoint) : undefined;
+  const selected = 'machineId' in view ? find(view.machineId) : undefined;
   if (view.kind !== 'list' && view.kind !== 'connect' && !selected) {
     // The machine was removed while its view was open.
     return list;
@@ -214,13 +214,14 @@ function MachinesViews({
     case 'details':
       return (
         <MachineDetails
+          key={view.machineId}
           machine={selected!}
-          onAddCompute={() => setView({ kind: 'compute', endpoint: view.endpoint })}
+          onAddCompute={() => setView({ kind: 'compute', machineId: view.machineId })}
           onBack={() => setView({ kind: 'list' })}
           onClose={onClose}
           onRemoved={() => setView({ kind: 'list' })}
-          onRename={() => setView({ kind: 'rename', endpoint: view.endpoint })}
-          onReport={() => setView({ kind: 'report', endpoint: view.endpoint, from: 'details' })}
+          onRename={() => setView({ kind: 'rename', machineId: view.machineId })}
+          onReport={() => setView({ kind: 'report', machineId: view.machineId, from: 'details' })}
           onSwitch={() => switchTo(selected!)}
         />
       );
@@ -229,13 +230,21 @@ function MachinesViews({
         <MachineReportView
           connection={selected!.connection}
           current={selected!.current}
+          key={view.machineId}
           onBack={back}
         />
       );
     case 'compute':
-      return <MachineAddComputeView machine={selected!} onBack={back} onClose={onClose} />;
+      return (
+        <MachineAddComputeView
+          key={view.machineId}
+          machine={selected!}
+          onBack={back}
+          onClose={onClose}
+        />
+      );
     case 'rename':
-      return <MachineRename machine={selected!} onBack={back} />;
+      return <MachineRename key={view.machineId} machine={selected!} onBack={back} />;
     default:
       return list;
   }
@@ -259,7 +268,7 @@ function MachineList({
 }: {
   machines: readonly MachineEntry[];
   onConnect: () => void;
-  onDetails: (endpoint: string) => void;
+  onDetails: (machineId: string) => void;
   onReport: () => void;
   onSwitch: (machine: MachineEntry) => void;
 }) {
@@ -284,7 +293,7 @@ function MachineList({
       onSwitch(activeMachine);
     } else if (event.key === 'ArrowRight' && activeMachine && allowRightArrow) {
       event.preventDefault();
-      onDetails(activeMachine.identity.endpoint);
+      onDetails(machineIdentityKey(activeMachine));
     } else if (event.key === 'Escape' && query) {
       event.preventDefault();
       event.stopPropagation();
@@ -339,17 +348,20 @@ function MachineList({
           role="listbox"
           tabIndex={showSearch ? undefined : 0}
         >
-          {shown.map((machine, position) => (
-            <MachineRow
-              active={position === index}
-              id={`${listId}-${position}`}
-              key={`${machine.source ?? 'current'}:${machine.connection.infrastructure?.targetId ?? ''}:${machine.identity.endpoint}`}
-              machine={machine}
-              onDetails={() => onDetails(machine.identity.endpoint)}
-              onHover={() => setActive(position)}
-              onSwitch={() => onSwitch(machine)}
-            />
-          ))}
+          {shown.map((machine, position) => {
+            const machineId = machineIdentityKey(machine);
+            return (
+              <MachineRow
+                active={position === index}
+                id={`${listId}-${position}`}
+                key={machineId}
+                machine={machine}
+                onDetails={() => onDetails(machineId)}
+                onHover={() => setActive(position)}
+                onSwitch={() => onSwitch(machine)}
+              />
+            );
+          })}
           {!shown.length ? (
             <p className="px-2 py-2.5 text-menu text-muted-foreground">{t`No machine matches`}</p>
           ) : null}
@@ -530,13 +542,17 @@ function MachineListFooter({ onReport }: { onReport: () => void }) {
   );
 }
 
+function machineFactsKey(machine: MachineEntry) {
+  return queryKeys.key('machine-facts', machine.connection.endpoint, machineIdentityKey(machine));
+}
+
 /** A machine's agent version and workspace count, read from that machine. */
 function useMachineFacts(machine: MachineEntry) {
   const { resolveConnection } = useConnectionSettings();
   const connection = machine.connection;
   return useQuery({
     enabled: machine.status.tone === 'success',
-    queryKey: queryKeys.key('machine-facts', connection.endpoint),
+    queryKey: machineFactsKey(machine),
     queryFn: async ({ signal }) => {
       const repository = createRepository(await resolveConnection(connection));
       const [capabilities, workspaces] = await Promise.all([
@@ -623,7 +639,8 @@ function MachineDetails({
     }
     void queryClient.invalidateQueries({ queryKey: queryKeys.key('connection-availability') });
     void queryClient.invalidateQueries({
-      queryKey: queryKeys.key('machine-facts', machine.connection.endpoint),
+      queryKey: machineFactsKey(machine),
+      exact: true,
     });
   };
   const removeReason = local

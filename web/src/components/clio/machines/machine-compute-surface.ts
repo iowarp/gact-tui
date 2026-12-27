@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { createRepository } from '@/lib/connection';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { machineIdentityKey } from './machine-identity';
 import type { MachineEntry } from './use-machines';
 import { t } from '@lingui/core/macro';
 
@@ -282,7 +283,7 @@ export function useMachineRepository(machine: MachineEntry) {
 }
 
 export function machineComputeKey(machine: MachineEntry) {
-  return queryKeys.key('machine-compute', machine.connection.endpoint);
+  return queryKeys.key('machine-compute', machine.connection.endpoint, machineIdentityKey(machine));
 }
 
 /** What the machine's agent can reach, from Relay on that machine. */

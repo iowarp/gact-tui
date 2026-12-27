@@ -1,5 +1,5 @@
 import { brand } from '@brand';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { CheckIcon, CopyIcon, ExternalLinkIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 import { toast } from 'sonner';
@@ -17,6 +17,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useRepository } from '@/hooks/use-repository';
 import { copyText } from '@/lib/clipboard';
 import { createRepository, type ConnectionSettings } from '@/lib/connection';
+import { connectionScope } from '@/lib/connection-scope';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { cn } from '@/lib/utils';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -56,6 +57,7 @@ export function MachineReportView({
 }) {
   const currentRepository = useRepository();
   const { resolveConnection } = useConnectionSettings();
+  const scope = connectionScope(connection);
   const identity = machineIdentity(connection);
   const [title, setTitle] = useState('');
   const [happened, setHappened] = useState('');
@@ -66,18 +68,33 @@ export function MachineReportView({
   const happenedId = useId();
   const conversationFieldId = useId();
   const includeId = useId();
-  const repository = useQuery({
+  const resolvedTarget = useQuery({
     enabled: !current,
-    queryKey: ['problem-report', 'repository', connection.endpoint],
-    queryFn: async () => createRepository(await resolveConnection(connection)),
+    queryKey: ['problem-report', 'repository', scope] as const,
+    queryFn: async () => {
+      const resolved = await resolveConnection(connection);
+      return {
+        repository: createRepository(resolved),
+        scope: connectionScope(resolved),
+      };
+    },
     retry: false,
-    staleTime: Infinity,
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
   });
-  const target = current ? currentRepository : repository.data;
+  const target = current ? currentRepository : resolvedTarget.data?.repository;
+  const targetScope = current ? scope : resolvedTarget.data?.scope;
   const client = inTauri() ? 'desktop' : 'web';
   const report = useQuery({
-    enabled: Boolean(target),
-    queryKey: ['problem-report', connection.endpoint, conversationId, includeMessages, 'machine'],
+    enabled: Boolean(target && targetScope),
+    queryKey: [
+      'problem-report',
+      targetScope ?? scope,
+      conversationId,
+      includeMessages,
+      'machine',
+    ] as const,
     queryFn: ({ signal }) =>
       target!.problemReport(
         {
@@ -88,24 +105,29 @@ export function MachineReportView({
         },
         signal,
       ),
-    placeholderData: keepPreviousData,
     retry: false,
     staleTime: 0,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
   });
   const recent = useQuery({
-    enabled: Boolean(target),
-    queryKey: ['problem-report', 'conversations', connection.endpoint, 'machine'],
+    enabled: Boolean(target && targetScope),
+    queryKey: ['problem-report', 'conversations', targetScope ?? scope, 'machine'] as const,
     queryFn: async ({ signal }) =>
       (await target!.sessionPage({ limit: RECENT_CONVERSATIONS, kinds: ['conversation'] }, signal))
         .sessions,
     retry: false,
   });
+  const reportFailed = (!current && resolvedTarget.isError) || report.isError;
+  const reportLoading = !reportFailed && (!target || !targetScope || report.isPending);
+  const reportText = !reportFailed && !reportLoading ? (report.data?.text ?? '') : '';
   const issueUrl = newIssueUrl();
   const composed = () => {
-    const parts = [happened.trim(), report.data?.text ?? ''].filter(Boolean);
+    const parts = [happened.trim(), reportText].filter(Boolean);
     return parts.join('\n\n');
   };
   const copy = async () => {
+    if (reportLoading) return;
     try {
       await copyText([title.trim(), composed()].filter(Boolean).join('\n\n'));
       setCopied(true);
@@ -115,7 +137,7 @@ export function MachineReportView({
     }
   };
   const openIssue = () => {
-    if (!issueUrl || !title.trim()) return;
+    if (!issueUrl || !title.trim() || reportLoading) return;
     const body = composed().slice(0, ISSUE_BODY_LIMIT);
     const query = new URLSearchParams({ title: title.trim(), body });
     openLink(`${issueUrl}?${query}`);
@@ -125,7 +147,9 @@ export function MachineReportView({
     ? t`This build has no issue tracker`
     : !title.trim()
       ? t`Add a title first`
-      : undefined;
+      : reportLoading
+        ? t`Preparing the report…`
+        : undefined;
   const openButton = (
     <Button
       aria-disabled={issueUnavailable ? true : undefined}
@@ -221,14 +245,16 @@ export function MachineReportView({
           </div>
         </div>
         <p className="rounded-md border border-border bg-muted/40 px-2.5 py-2 text-caption text-muted-foreground">
-          {report.isError
+          {reportFailed
             ? t`The agent's report could not be read; the issue holds only what you write.`
-            : t`Attached: the agent's version, health checks and recent log, with passwords, keys and tokens removed.`}
+            : reportLoading
+              ? t`Preparing the report…`
+              : t`Attached: the agent's version, health checks and recent log, with passwords, keys and tokens removed.`}
         </p>
         <div className="flex gap-2">
           <Button
             className="h-8 flex-1"
-            disabled={!report.data && !title.trim() && !happened.trim()}
+            disabled={reportLoading || (!reportText && !title.trim() && !happened.trim())}
             onClick={() => void copy()}
             size="sm"
             type="button"

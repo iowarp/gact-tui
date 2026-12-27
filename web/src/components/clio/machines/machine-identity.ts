@@ -1,9 +1,42 @@
 import type { StreamState } from '@clio/core/v3';
 import type { ConnectionAvailability } from '@/hooks/use-connection-availability';
+import type { KnownConnectionSource } from '@/hooks/use-known-connections';
 import type { ConnectionSettings } from '@/lib/connection';
+import { connectionIdentityKey } from '@/lib/connection-scope';
 import { vocab } from '@/lib/brand-vocabulary';
 import { connectionAgentName, connectionLocation } from '../connection-names';
 import { t } from '@lingui/core/macro';
+
+/**
+ * Stable identity for one machine row across switches and relabels.
+ * Uses connectionIdentityKey (endpoint, credential hash, infrastructure target/service)
+ * plus managed-local provenance so distinct SSH targets or local services reusing
+ * an endpoint never collide, while renaming the same target keeps the same key.
+ */
+export function machineIdentityKey(entry: {
+  connection: Pick<ConnectionSettings, 'endpoint' | 'token' | 'infrastructure'>;
+  source?: KnownConnectionSource;
+}): string {
+  const scope = connectionIdentityKey(entry.connection);
+  return entry.source === 'managed' ? `managed:${scope}` : scope;
+}
+
+/** Whether a known connection row represents the active connection. */
+export function isCurrentMachineConnection(
+  connection: Pick<ConnectionSettings, 'endpoint' | 'infrastructure'> & {
+    source?: KnownConnectionSource;
+  },
+  current: Pick<ConnectionSettings, 'endpoint' | 'infrastructure'>,
+  isManagedConnection: boolean,
+): boolean {
+  if (connection.source === 'managed') return isManagedConnection;
+  if (isManagedConnection) return false;
+  if (connection.endpoint !== current.endpoint) return false;
+  return (
+    connection.infrastructure?.targetId === current.infrastructure?.targetId &&
+    connection.infrastructure?.serviceId === current.infrastructure?.serviceId
+  );
+}
 
 /** A machine: a computer CLIO runs on, named by where it lives and the agent on it. */
 export interface MachineIdentity {
