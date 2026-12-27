@@ -5,6 +5,7 @@ import {
   officeMediaType,
 } from './comments/file-comments';
 import { imageRegionAnchor, pdfRegionAnchor } from './comments/region-anchors';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { keepEqualBytes } from '@/lib/keep-equal-bytes';
 import { useQuery } from '@tanstack/react-query';
@@ -54,17 +55,7 @@ function PreparingPdfExport() {
   return null;
 }
 
-export function WorkspaceFileView({
-  workspaceId,
-  path,
-  size,
-  mediaType,
-  initialPage,
-  locator,
-  embedded = false,
-  identity,
-  sessionId,
-}: {
+interface WorkspaceFileViewProps {
   workspaceId: string;
   path: string;
   size?: number;
@@ -81,7 +72,30 @@ export function WorkspaceFileView({
   identity?: ReactNode;
   /** The open conversation, whose recorded artifacts give the file its Lineage. */
   sessionId?: string;
-}) {
+}
+
+export function WorkspaceFileView(props: WorkspaceFileViewProps) {
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
+  return (
+    <WorkspaceFileViewContent
+      key={`${scope}\u0000${props.workspaceId}\u0000${props.path}`}
+      {...props}
+    />
+  );
+}
+
+function WorkspaceFileViewContent({
+  workspaceId,
+  path,
+  size,
+  mediaType,
+  initialPage,
+  locator,
+  embedded = false,
+  identity,
+  sessionId,
+}: WorkspaceFileViewProps) {
   // A listing's generic octet-stream says nothing: the name decides (a .tex is text), as it
   // does for NetCDF, whose version 4 files are HDF5.
   const detected =
@@ -369,8 +383,9 @@ function WorkspaceNetcdfView({
 }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const magic = useQuery({
-    queryKey: ['workspace-file-magic', settings.endpoint, workspaceId, path, size],
+    queryKey: queryKeys.key('workspace-file-magic', scope, workspaceId, path, size),
     queryFn: ({ signal }) =>
       repository.readWorkspaceFileRange(workspaceId, path, { start: 0, end: 3 }, signal),
     retry: false,
@@ -405,8 +420,9 @@ function WorkspacePdfView({
 }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const content = useQuery({
-    queryKey: queryKeys.workspaceFileBytes(settings.endpoint, workspaceId, path),
+    queryKey: queryKeys.workspaceFileBytes(scope, workspaceId, path),
     queryFn: ({ signal }) => repository.readWorkspaceFileBytes(workspaceId, path, signal),
     gcTime: VIEWER_BYTES_GC_TIME_MS,
     structuralSharing: keepEqualBytes,
@@ -444,8 +460,9 @@ function WorkspaceImageView({
 }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const content = useQuery({
-    queryKey: queryKeys.workspaceFileBytes(settings.endpoint, workspaceId, path),
+    queryKey: queryKeys.workspaceFileBytes(scope, workspaceId, path),
     queryFn: ({ signal }) => repository.readWorkspaceFileBytes(workspaceId, path, signal),
     gcTime: VIEWER_BYTES_GC_TIME_MS,
     structuralSharing: keepEqualBytes,

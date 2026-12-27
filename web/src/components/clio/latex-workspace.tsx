@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { useContainerQuery } from '@/hooks/use-container-query';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { VIEWER_BYTES_GC_TIME_MS } from '@/lib/runtime-limits';
 import { useSharedNow } from '@/lib/shared-clock';
@@ -405,7 +406,11 @@ export function LatexFileWorkspace({
     return candidate !== path ? candidate : null;
   }, [path]);
   const siblingPdf = useQuery({
-    queryKey: queryKeys.workspaceFileBytes(settings.endpoint, workspaceId, siblingPdfPath ?? ''),
+    queryKey: queryKeys.workspaceFileBytes(
+      connectionScope(settings),
+      workspaceId,
+      siblingPdfPath ?? '',
+    ),
     queryFn: ({ signal }) => repository.readWorkspaceFileBytes(workspaceId, siblingPdfPath!, signal),
     enabled: Boolean(siblingPdfPath) && !(sessionId && artifactId),
     retry: false,

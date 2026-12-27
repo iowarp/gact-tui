@@ -168,7 +168,16 @@ export function useWriteStudyReport(
       });
       if (workspaceId) {
         void queryClient.invalidateQueries({
-          queryKey: queryKeys.workspaceFile(endpoint, workspaceId, report.path),
+          queryKey: queryKeys.workspaceFile(scope, workspaceId, report.path),
+        });
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.workspaceFileBytes(scope, workspaceId, report.path),
+        });
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.key('workspace-file-preview', scope, workspaceId, report.path),
+        });
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.key('workspace-file-text-probe', scope, workspaceId, report.path),
         });
         void queryClient.invalidateQueries({
           queryKey: queryKeys.workspaceFiles(endpoint, workspaceId),

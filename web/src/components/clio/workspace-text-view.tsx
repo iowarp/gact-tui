@@ -14,6 +14,7 @@ import {
   useWorkspaceTextWindow,
 } from '@/hooks/use-workspace-text-window';
 import { textFileFormat } from '@/lib/file-presentation';
+import { connectionScope } from '@/lib/connection-scope';
 import { formatBytes } from '@/lib/format';
 import { queryKeys } from '@/lib/query-keys';
 import {
@@ -88,6 +89,7 @@ export function WorkspaceTextView({
 }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   // Unsized and large files are read in ranged windows, never whole. A notebook is one
   // JSON document a window can't parse, so it's read whole up to the inline cap.
   const wholeReadMax =
@@ -96,7 +98,7 @@ export function WorkspaceTextView({
       : TEXT_FULL_READ_MAX_BYTES;
   const windowed = size === undefined || size > wholeReadMax;
   const content = useQuery({
-    queryKey: queryKeys.workspaceFile(settings.endpoint, workspaceId, path),
+    queryKey: queryKeys.workspaceFile(scope, workspaceId, path),
     queryFn: ({ signal }) => repository.readWorkspaceFile(workspaceId, path, signal),
     enabled: !windowed,
     gcTime: VIEWER_BYTES_GC_TIME_MS,
@@ -104,6 +106,7 @@ export function WorkspaceTextView({
   if (windowed)
     return (
       <WorkspaceTextWindowView
+        key={`${scope}\u0000${workspaceId}\u0000${path}\u0000${startAtEnd ? 'end' : 'head'}`}
         html={html}
         mediaType={mediaType}
         path={path}

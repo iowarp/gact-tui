@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { keepEqualBytes } from '@/lib/keep-equal-bytes';
 import { queryKeys } from '@/lib/query-keys';
 import { VIEWER_BYTES_GC_TIME_MS } from '@/lib/runtime-limits';
@@ -36,8 +37,9 @@ export function WorkspaceCadView({
 }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const content = useQuery({
-    queryKey: queryKeys.workspaceFileBytes(settings.endpoint, workspaceId, path),
+    queryKey: queryKeys.workspaceFileBytes(scope, workspaceId, path),
     queryFn: ({ signal }) => repository.readWorkspaceFileBytes(workspaceId, path, signal),
     gcTime: VIEWER_BYTES_GC_TIME_MS,
     structuralSharing: keepEqualBytes,

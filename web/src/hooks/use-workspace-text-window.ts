@@ -3,6 +3,7 @@ import { useCallback, useMemo } from 'react';
 import { TransportError, type WorkspaceFileRange } from '@clio/core/v3';
 import { useRepository } from '@/hooks/use-repository';
 import { retryRead } from '@/lib/connection-attempt';
+import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { queryKeys } from '@/lib/query-keys';
 import {
@@ -224,8 +225,9 @@ export function useWorkspaceTextWindow(
 ) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const head = useInfiniteQuery({
-    queryKey: queryKeys.workspaceFileWindow(settings.endpoint, workspaceId, path, 'head'),
+    queryKey: queryKeys.workspaceFileWindow(scope, workspaceId, path, 'head'),
     queryFn: ({ pageParam, signal }) =>
       readHeadWindow(
         (range) => repository.readWorkspaceFileRange(workspaceId, path, range, signal),
@@ -245,7 +247,7 @@ export function useWorkspaceTextWindow(
     staleTime: Number.POSITIVE_INFINITY,
   });
   const end = useQuery({
-    queryKey: queryKeys.workspaceFileWindow(settings.endpoint, workspaceId, path, 'tail'),
+    queryKey: queryKeys.workspaceFileWindow(scope, workspaceId, path, 'tail'),
     queryFn: async ({ signal }) => {
       const bytes = await repository.readWorkspaceFileRange(
         workspaceId,

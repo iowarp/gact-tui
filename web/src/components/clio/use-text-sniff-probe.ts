@@ -1,6 +1,7 @@
 import { TransportError, type Artifact, type ClioRepository } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { isUtf8TextBlock, TEXT_SNIFF_BYTES } from '@/lib/media-types';
 import { queryKeys } from '@/lib/query-keys';
 import { VIEWER_BYTES_GC_TIME_MS } from '@/lib/runtime-limits';
@@ -52,8 +53,9 @@ export function useWorkspaceTextProbe({
 }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   return useQuery({
-    queryKey: queryKeys.key('workspace-file-text-probe', settings.endpoint, workspaceId, path, size),
+    queryKey: queryKeys.key('workspace-file-text-probe', scope, workspaceId, path, size),
     queryFn: ({ signal }) => sniffWorkspaceRange(repository, workspaceId, path, size, signal),
     enabled,
     retry: false,

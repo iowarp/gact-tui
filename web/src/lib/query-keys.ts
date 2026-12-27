@@ -146,6 +146,7 @@ export type ClioQueryNamespace =
   | 'workspace-file'
   | 'workspace-file-bytes'
   | 'workspace-file-integrity'
+  | 'workspace-file-magic'
   | 'workspace-file-preview'
   | 'workspace-file-preview-pdf'
   | 'workspace-file-text-probe'
@@ -243,17 +244,17 @@ export const queryKeys = {
     view
       ? (['transcript', scope, sessionId, view] as const)
       : (['transcript', scope, sessionId] as const),
-  workspaceFile: (endpoint: string, workspaceId: string, path: string) =>
-    ['workspace-file', endpoint, workspaceId, path] as const,
+  workspaceFile: (scope: string, workspaceId: string, path: string) =>
+    ['workspace-file', scope, workspaceId, path] as const,
   /** Ranged windows of a large text file; nested under the file so its invalidation covers them. */
   workspaceFileWindow: (
-    endpoint: string,
+    scope: string,
     workspaceId: string,
     path: string,
     window: 'head' | 'tail',
-  ) => ['workspace-file', endpoint, workspaceId, path, 'window', window] as const,
-  workspaceFileBytes: (endpoint: string, workspaceId: string, path: string) =>
-    ['workspace-file-bytes', endpoint, workspaceId, path] as const,
+  ) => ['workspace-file', scope, workspaceId, path, 'window', window] as const,
+  workspaceFileBytes: (scope: string, workspaceId: string, path: string) =>
+    ['workspace-file-bytes', scope, workspaceId, path] as const,
   workspaceFiles: (endpoint: string, workspaceId: string) =>
     ['workspace-files', endpoint, workspaceId] as const,
   workspaceResources: (endpoint: string, scope: string, workspaceId: string) =>
