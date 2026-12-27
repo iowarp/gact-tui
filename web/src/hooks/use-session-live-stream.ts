@@ -6,6 +6,7 @@ import {
   parseTimelineCursor,
   TransportError,
   type AgentTaskRecord,
+  type EntityState,
   type FlowRun,
   type TransportFrame,
 } from '@clio/core/v3';
@@ -100,6 +101,7 @@ export function useSessionLiveStream({
   const scope = connectionScope(settings);
   const streamError = useLiveStore((state) => state.error);
   const applyFrames = useLiveStore((state) => state.applyFrames);
+  const mergeSnapshots = useLiveStore((state) => state.mergeSnapshots);
   const reconcileSnapshots = useLiveStore((state) => state.reconcileSnapshots);
   const setStreamError = useLiveStore((state) => state.setStreamError);
   const setStreamState = useLiveStore((state) => state.setStreamState);
@@ -257,6 +259,7 @@ export function useSessionLiveStream({
     let gapRetryController: AbortController | null = null;
     let gapGeneration = 0;
     let gapRecoveryPending = false;
+    let gapEpochResetPending = false;
     let gapRetryAttempts = 0;
     let gapOverflowResyncs = 0;
     let gapRetryDelay = STREAM_RECONNECT_BASE_MS;
@@ -276,6 +279,7 @@ export function useSessionLiveStream({
       postGapBuffer.reset();
       if (clearPending) {
         gapRecoveryPending = false;
+        gapEpochResetPending = false;
         gapRetryAttempts = 0;
         gapOverflowResyncs = 0;
         gapRetryDelay = STREAM_RECONNECT_BASE_MS;
@@ -377,40 +381,67 @@ export function useSessionLiveStream({
       const snapshotFloor = parseSnapshotCursor(transcript.cursor);
       const reconciledCursor =
         transcript.cursor && transcript.cursor !== '0' ? transcript.cursor : undefined;
-      const nextFloors = nextReconciledSessionCursors(
-        useLiveStore.getState().entities.reconciled_session_cursors,
+      const priorEntities = useLiveStore.getState().entities;
+      const regressedSnapshot = isRegressedTranscriptSnapshot(
+        priorEntities,
         sessionId,
         snapshotFloor,
-      );
-      const nextCursors = nextSessionCursors(
-        useLiveStore.getState().entities.session_cursors,
-        sessionId,
-        reconciledCursor,
+        resumeCursor,
       );
       queryClient.setQueryData(queryKeys.workspaces(settings.endpoint), workspaces);
       queryClient.setQueryData(queryKeys.sessionFamily(settings.endpoint, sessionId), sessions);
-      void queryClient.cancelQueries({
-        queryKey: queryKeys.transcriptPage(scope, sessionId),
-        exact: true,
-      });
-      queryClient.setQueryData(queryKeys.transcriptPage(scope, sessionId), transcript);
-      reconcileSnapshots({
-        workspaces: recordById(workspaces),
-        sessions: recordById(sessions),
-        messages: recordById(transcript.messages),
-        tools: recordById(transcript.tools),
-        tasks: recordById(transcript.tasks),
-        subagents: recordById(transcript.subagents),
-        artifacts: recordById(transcript.artifacts),
-        surfaces: { ...recordById(transcript.surfaces), ...recordById(surfaces) },
-        message_snapshot_cursors: messageSnapshotCursors(transcript.messages, transcript.cursor),
-        reconciled_session_cursors: nextFloors,
-        session_cursors: nextCursors,
-        cursor: reconciledCursor,
-        revisions: {},
-      });
-      if (transcript.cursor !== undefined) {
-        resumeCursor = reconciledCursor;
+      if (regressedSnapshot) {
+        // Preconnect REST runs before SSE opens, so a lower snapshot cursor
+        // cannot distinguish an agent restart (`cursor_epoch_reset`) from an
+        // ordinary stale read. Keep transcript state and the high-water resume
+        // cursor intact so the immediately-following SSE handshake sends the
+        // prior `Last-Event-ID` and receives `stream.gap` (`cursor_epoch_reset`)
+        // if the server restarted.
+        mergeSnapshots({
+          workspaces: recordById(workspaces),
+          sessions: recordById(sessions),
+        });
+        resumeCursor = resolveStreamResumeCursor(priorEntities, sessionId, resumeCursor);
+      } else {
+        const nextFloors = nextReconciledSessionCursors(
+          priorEntities.reconciled_session_cursors,
+          sessionId,
+          snapshotFloor,
+        );
+        const nextCursors = nextSessionCursors(
+          priorEntities.session_cursors,
+          sessionId,
+          reconciledCursor,
+        );
+        void queryClient.cancelQueries({
+          queryKey: queryKeys.transcriptPage(scope, sessionId),
+          exact: true,
+        });
+        queryClient.setQueryData(queryKeys.transcriptPage(scope, sessionId), transcript);
+        reconcileSnapshots(
+          {
+            workspaces: recordById(workspaces),
+            sessions: recordById(sessions),
+            messages: recordById(transcript.messages),
+            tools: recordById(transcript.tools),
+            tasks: recordById(transcript.tasks),
+            subagents: recordById(transcript.subagents),
+            artifacts: recordById(transcript.artifacts),
+            surfaces: { ...recordById(transcript.surfaces), ...recordById(surfaces) },
+            message_snapshot_cursors: messageSnapshotCursors(
+              transcript.messages,
+              transcript.cursor,
+            ),
+            reconciled_session_cursors: nextFloors,
+            session_cursors: nextCursors,
+            cursor: reconciledCursor,
+            revisions: {},
+          },
+          { sessionId, resetTimelineEpoch: false },
+        );
+        if (transcript.cursor !== undefined) {
+          resumeCursor = reconciledCursor;
+        }
       }
       // Open plugin tabs may have missed updates while the stream was down.
       rereadPluginTabs(sessionId);
@@ -517,40 +548,68 @@ export function useSessionLiveStream({
         const snapshotFloor = parseSnapshotCursor(transcript.cursor);
         const reconciledCursor =
           transcript.cursor && transcript.cursor !== '0' ? transcript.cursor : undefined;
-        const nextFloors = nextReconciledSessionCursors(
-          useLiveStore.getState().entities.reconciled_session_cursors,
-          sessionId,
-          snapshotFloor,
-        );
-        const nextCursors = nextSessionCursors(
-          useLiveStore.getState().entities.session_cursors,
-          sessionId,
-          reconciledCursor,
-        );
+        const resetTimelineEpoch = gapEpochResetPending;
+        const priorEntities = useLiveStore.getState().entities;
+        const regressedWithoutEpochReset =
+          !resetTimelineEpoch &&
+          isRegressedTranscriptSnapshot(priorEntities, sessionId, snapshotFloor, resumeCursor);
         queryClient.setQueryData(queryKeys.workspaces(settings.endpoint), workspaces);
         queryClient.setQueryData(queryKeys.sessionFamily(settings.endpoint, sessionId), sessions);
-        void queryClient.cancelQueries({
-          queryKey: queryKeys.transcriptPage(scope, sessionId),
-          exact: true,
-        });
-        queryClient.setQueryData(queryKeys.transcriptPage(scope, sessionId), transcript);
-        reconcileSnapshots({
-          workspaces: recordById(workspaces),
-          sessions: recordById(sessions),
-          messages: recordById(transcript.messages),
-          tools: recordById(transcript.tools),
-          tasks: recordById(transcript.tasks),
-          subagents: recordById(transcript.subagents),
-          artifacts: recordById(transcript.artifacts),
-          surfaces: { ...recordById(transcript.surfaces), ...recordById(surfaces) },
-          message_snapshot_cursors: messageSnapshotCursors(transcript.messages, transcript.cursor),
-          reconciled_session_cursors: nextFloors,
-          session_cursors: nextCursors,
-          cursor: reconciledCursor,
-          revisions: {},
-        });
+        if (regressedWithoutEpochReset) {
+          mergeSnapshots({
+            workspaces: recordById(workspaces),
+            sessions: recordById(sessions),
+          });
+        } else {
+          const nextFloors = nextReconciledSessionCursors(
+            priorEntities.reconciled_session_cursors,
+            sessionId,
+            snapshotFloor,
+          );
+          const nextCursors = nextSessionCursors(
+            priorEntities.session_cursors,
+            sessionId,
+            reconciledCursor,
+          );
+          void queryClient.cancelQueries({
+            queryKey: queryKeys.transcriptPage(scope, sessionId),
+            exact: true,
+          });
+          queryClient.setQueryData(queryKeys.transcriptPage(scope, sessionId), transcript);
+          reconcileSnapshots(
+            {
+              workspaces: recordById(workspaces),
+              sessions: recordById(sessions),
+              messages: recordById(transcript.messages),
+              tools: recordById(transcript.tools),
+              tasks: recordById(transcript.tasks),
+              subagents: recordById(transcript.subagents),
+              artifacts: recordById(transcript.artifacts),
+              surfaces: { ...recordById(transcript.surfaces), ...recordById(surfaces) },
+              message_snapshot_cursors: messageSnapshotCursors(
+                transcript.messages,
+                transcript.cursor,
+              ),
+              reconciled_session_cursors: nextFloors,
+              session_cursors: nextCursors,
+              cursor: reconciledCursor,
+              revisions: {},
+            },
+            { sessionId, resetTimelineEpoch },
+          );
+          if (resetTimelineEpoch) {
+            gapEpochResetPending = false;
+          }
+        }
+        const replayFloor = regressedWithoutEpochReset
+          ? sessionHighWatermark(priorEntities, sessionId, resumeCursor)
+          : snapshotFloor;
+        const replayFloorCursor =
+          regressedWithoutEpochReset && replayFloor !== null
+            ? String(replayFloor)
+            : transcript.cursor;
         const framesToReplay = buffered.frames.filter((candidate) =>
-          isReplayablePostGapFrame(candidate, snapshotFloor, transcript.cursor),
+          isReplayablePostGapFrame(candidate, replayFloor, replayFloorCursor),
         );
         const replayedFlowRefreshSessionIds = new Set<string>();
         if (framesToReplay.length > 0) {
@@ -596,10 +655,16 @@ export function useSessionLiveStream({
         const postReplayCursor = useLiveStore.getState().entities.session_cursors?.[sessionId];
         if (postReplayCursor !== undefined) {
           resumeCursor = postReplayCursor;
-        } else if (transcript.cursor !== undefined) {
+        } else if (!regressedWithoutEpochReset && transcript.cursor !== undefined) {
           resumeCursor = reconciledCursor;
+        } else if (regressedWithoutEpochReset) {
+          resumeCursor = resolveStreamResumeCursor(
+            useLiveStore.getState().entities,
+            sessionId,
+            resumeCursor,
+          );
         }
-        if (missedPostGapOverflow(buffered, snapshotFloor)) {
+        if (missedPostGapOverflow(buffered, replayFloor)) {
           gapRetryAttempts = 0;
           if (gapOverflowResyncs === 0) {
             gapOverflowResyncs = 1;
@@ -767,11 +832,18 @@ export function useSessionLiveStream({
         controller.signal.removeEventListener('abort', stopGap);
       });
     };
-    const startGapReconcile = (connectedAt: number, streamLive: boolean) => {
+    const startGapReconcile = (
+      connectedAt: number,
+      streamLive: boolean,
+      epochReset = false,
+    ) => {
       gapRetryAttempts = 0;
       gapOverflowResyncs = 0;
       gapRetryDelay = STREAM_RECONNECT_BASE_MS;
       gapRecoveryPending = true;
+      if (epochReset) {
+        gapEpochResetPending = true;
+      }
       launchGapReconcile(connectedAt, streamLive);
     };
     const consume = async () => {
@@ -786,8 +858,9 @@ export function useSessionLiveStream({
             reconcileBeforeConnect = false;
             reconciledBeforeOpen = true;
           }
-          const cursor = latestCursor(
-            useLiveStore.getState().entities.session_cursors?.[sessionId],
+          const cursor = resolveStreamResumeCursor(
+            useLiveStore.getState().entities,
+            sessionId,
             resumeCursor,
           );
           const connectedAt = Date.now();
@@ -813,7 +886,7 @@ export function useSessionLiveStream({
               batcher.flush();
               rereadPluginTabs(sessionId);
               notifyA2uiViewersReconnected();
-              startGapReconcile(connectedAt, streamLive);
+              startGapReconcile(connectedAt, streamLive, isCursorEpochResetGap(frame));
               const notice = streamNoticeForFrame(frame);
               if (notice)
                 toast.error(notice.title, { id: notice.id, description: notice.description });
@@ -965,6 +1038,7 @@ export function useSessionLiveStream({
     applyFrames,
     documentVisible,
     enabled,
+    mergeSnapshots,
     queryClient,
     reconcileSnapshots,
     reconnectEpoch,
@@ -1499,6 +1573,106 @@ function frameScopeSessionId(frame: TransportFrame): string | undefined {
     return data.entity_id;
   }
   return undefined;
+}
+
+function isCursorEpochResetGap(frame: TransportFrame): boolean {
+  if (frame.eventName !== 'stream.gap') return false;
+  const data = frame.data as
+    | { payload?: { reason?: unknown }; reason?: unknown }
+    | null
+    | undefined;
+  return data?.payload?.reason === 'cursor_epoch_reset' || data?.reason === 'cursor_epoch_reset';
+}
+
+function maxDeletedCursorForSession(
+  deleted: Readonly<Record<string, number>> | undefined,
+  sessionId: string,
+): number | null {
+  if (!deleted) return null;
+  const prefix = `${sessionId}\0`;
+  let max: number | null = null;
+  for (const [key, value] of Object.entries(deleted)) {
+    if (!key.startsWith(prefix)) continue;
+    if (max === null || value > max) max = value;
+  }
+  return max;
+}
+
+function sessionProtectionWatermark(
+  entities: Pick<
+    EntityState,
+    'cleared_session_cursors' | 'deleted_message_cursors' | 'reconciled_session_cursors'
+  >,
+  sessionId: string,
+): number | null {
+  let max: number | null = null;
+  const cleared = entities.cleared_session_cursors?.[sessionId];
+  if (cleared !== undefined && (max === null || cleared > max)) max = cleared;
+  const reconciled = entities.reconciled_session_cursors?.[sessionId];
+  if (reconciled !== undefined && (max === null || reconciled > max)) max = reconciled;
+  const deletedMax = maxDeletedCursorForSession(entities.deleted_message_cursors, sessionId);
+  if (deletedMax !== null && (max === null || deletedMax > max)) max = deletedMax;
+  return max;
+}
+
+function sessionHighWatermark(
+  entities: Pick<
+    EntityState,
+    | 'session_cursors'
+    | 'cleared_session_cursors'
+    | 'deleted_message_cursors'
+    | 'reconciled_session_cursors'
+  >,
+  sessionId: string,
+  resumeCursor: string | undefined,
+): number | null {
+  let max = sessionProtectionWatermark(entities, sessionId);
+  const streamPos = parseTimelineCursor(entities.session_cursors?.[sessionId]);
+  if (streamPos !== null && (max === null || streamPos > max)) max = streamPos;
+  const resumePos = parseTimelineCursor(resumeCursor);
+  if (resumePos !== null && (max === null || resumePos > max)) max = resumePos;
+  return max;
+}
+
+function isRegressedTranscriptSnapshot(
+  entities: Pick<
+    EntityState,
+    | 'session_cursors'
+    | 'cleared_session_cursors'
+    | 'deleted_message_cursors'
+    | 'reconciled_session_cursors'
+  >,
+  sessionId: string,
+  snapshotFloor: number | null,
+  resumeCursor: string | undefined,
+): boolean {
+  const cleared = entities.cleared_session_cursors?.[sessionId];
+  if (snapshotFloor === null) {
+    return cleared !== undefined;
+  }
+  const watermark = sessionHighWatermark(entities, sessionId, resumeCursor);
+  return watermark !== null && snapshotFloor < watermark;
+}
+
+function resolveStreamResumeCursor(
+  entities: Pick<
+    EntityState,
+    | 'session_cursors'
+    | 'cleared_session_cursors'
+    | 'deleted_message_cursors'
+    | 'reconciled_session_cursors'
+  >,
+  sessionId: string,
+  resumeCursor: string | undefined,
+): string | undefined {
+  const base = latestCursor(entities.session_cursors?.[sessionId], resumeCursor);
+  const protection = sessionProtectionWatermark(entities, sessionId);
+  if (protection === null || protection <= 0) return base;
+  const basePos = parseTimelineCursor(base);
+  if (basePos === null || basePos < protection) {
+    return String(protection);
+  }
+  return base;
 }
 
 function latestCursor(
