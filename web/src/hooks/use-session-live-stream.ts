@@ -571,7 +571,7 @@ export function useSessionLiveStream({
                 queryKey: ['plugin-tabs', scope, sessionId],
               });
               invalidatePluginPages(queryClient, scope);
-              invalidateA2uiSessionCatalogs(queryClient, sessionId);
+              invalidateA2uiSessionCatalogs(queryClient, scope, sessionId);
             }
           }
         }
@@ -854,7 +854,7 @@ export function useSessionLiveStream({
                 queryKey: ['plugin-tabs', scope, sessionId],
               });
               invalidatePluginPages(queryClient, scope);
-              invalidateA2uiSessionCatalogs(queryClient, sessionId);
+              invalidateA2uiSessionCatalogs(queryClient, scope, sessionId);
             }
             if (
               frame.eventName === 'message.completed' ||

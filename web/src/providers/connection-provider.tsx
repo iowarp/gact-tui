@@ -24,6 +24,7 @@ import {
 } from '@/lib/connection';
 import {
   connectionIdentityKey,
+  connectionScope,
   isManagedLocalConnection,
 } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
@@ -942,6 +943,13 @@ export function useConnectionSettings(): ConnectionContextValue {
 // oxlint-disable-next-line react/only-export-components
 export function useHasConnection(): boolean {
   return useContext(ConnectionContext) !== undefined;
+}
+
+/** Active connection scope when inside `ConnectionProvider`, or empty string in bare harnesses. */
+// oxlint-disable-next-line react/only-export-components
+export function useOptionalConnectionScope(): string {
+  const value = useContext(ConnectionContext);
+  return value ? connectionScope(value.settings) : '';
 }
 
 /** Whether this view belongs to an offline archive without network access. */

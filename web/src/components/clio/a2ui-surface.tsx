@@ -15,10 +15,12 @@ import { useRepository } from '@/hooks/use-repository';
 import { A2uiSurface } from '@/lib/a2ui/kernel-catalog';
 import {
   a2uiCatalogsKey,
+  a2uiCatalogsQueryKey,
   useA2uiCatalogRegistry,
   useA2uiSurfaceModel,
   type A2uiProcessorResult,
 } from '@/lib/a2ui/processor-store';
+import { useOptionalConnectionScope } from '@/providers/connection-provider';
 import { showReplyToast } from '@/lib/a2ui/action-toast';
 import { A2uiReferenceSessionProvider } from '@/lib/a2ui/reference-session';
 import { AutoDatasetSelectionProvider } from '@/lib/a2ui/auto-dataset-selection';
@@ -144,6 +146,7 @@ function ClioA2UISurfaceContent({
   // The control the person last pressed, so a result can name it and a
   // pending one can be held disabled until the server answers.
   const pressedControl = useRef<HTMLButtonElement | null>(null);
+  const connectionScope = useOptionalConnectionScope();
   const signInWorkspace = useSourceSignInWorkspace();
   const sessionRegistry = useA2uiCatalogRegistry(surface.session_id);
   const { registry, catalogs, isLoading: catalogsLoading } = catalogRegistry ?? sessionRegistry;
@@ -467,8 +470,10 @@ function ClioA2UISurfaceContent({
   // codebase's "no ref/query access during render" rule.
   useEffect(() => {
     if (!unresolvedCatalogId) return;
-    void queryClient.invalidateQueries({ queryKey: ['a2ui-catalogs', surface.session_id] });
-  }, [unresolvedCatalogId, queryClient, surface.session_id]);
+    void queryClient.invalidateQueries({
+      queryKey: a2uiCatalogsQueryKey(connectionScope, surface.session_id),
+    });
+  }, [unresolvedCatalogId, queryClient, connectionScope, surface.session_id]);
 
   if (failure) {
     // An unresolvable/unknown catalog gets its own worded card — the

@@ -23,6 +23,7 @@ import {
   setNotificationAskPending,
 } from '@/lib/notification-ask';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { connectionScope } from '@/lib/connection-scope';
 import {
   type AttentionSoundMode,
   useNotificationPreferences,
@@ -59,6 +60,7 @@ export function ClioAttentionNotifier({ activeSessionId, attentions, sessions }:
   const navigate = useNavigate();
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const { attentionSound, desktopNotifications, finishedWork } = useNotificationPreferences();
   const reportedSoundFailureFor = useRef<AttentionSoundMode | null>(null);
   const activeUpdatedAt = sessions.find((session) => session.id === activeSessionId)?.updated_at;
@@ -147,7 +149,7 @@ export function ClioAttentionNotifier({ activeSessionId, attentions, sessions }:
       void showSystemNotice({
         id: `clio-finished:${session.id}`,
         title: `${session.title} ${verb}`,
-        path: sessionPath(session),
+        path: sessionPath(session, scope),
         sound: attentionSound !== 'off',
       }).then((shown) => {
         if (!shown.sound) chime(appFocused);
@@ -170,7 +172,7 @@ export function ClioAttentionNotifier({ activeSessionId, attentions, sessions }:
         ? current
         : stillWatched,
     );
-  }, [attentionSound, chime, finishedWork, observed, sessions]);
+  }, [attentionSound, chime, finishedWork, observed, scope, sessions]);
 
   useEffect(() => {
     const currentIds = new Set<string>();
@@ -223,7 +225,7 @@ export function ClioAttentionNotifier({ activeSessionId, attentions, sessions }:
             id: `clio-attention:${session.id}`,
             title: attentionTitle(attentions[session.id]),
             body: session.title,
-            path: sessionPath(session),
+            path: sessionPath(session, scope),
             sound: wantsSound,
           }),
         );
@@ -235,7 +237,7 @@ export function ClioAttentionNotifier({ activeSessionId, attentions, sessions }:
     void Promise.all(banners).then((results) => {
       if (!results.some((result) => result.sound)) chime(appFocused);
     });
-  }, [activeSessionId, attentionSound, attentions, chime, desktopNotifications, sessions]);
+  }, [activeSessionId, attentionSound, attentions, chime, desktopNotifications, scope, sessions]);
 
   return null;
 }
