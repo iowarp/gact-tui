@@ -1,11 +1,11 @@
 import type { PendingInteraction } from '@clio/core/v3';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import {
   hasUnifiedInteractionCapability,
   respondToLegacyInteraction,
 } from '@/lib/pending-interaction-contract';
-import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 
@@ -18,13 +18,15 @@ export function useAttentionResponse() {
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { credentialsReady = true, settings } = useConnectionSettings();
+  const { scope, captureOrigin, canInvalidateEndpointCache } = useConnectionActionOrigin();
   const capabilities = useQuery({
     enabled: credentialsReady,
-    queryKey: queryKeys.capabilities(settings.endpoint, connectionScope(settings)),
+    queryKey: queryKeys.capabilities(settings.endpoint, scope),
     queryFn: ({ signal }) => repository.capabilities(signal),
   });
   const unified = hasUnifiedInteractionCapability(capabilities.data?.capabilities);
   return useMutation({
+    onMutate: captureOrigin,
     mutationFn: ({
       interaction,
       action,
@@ -50,20 +52,26 @@ export function useAttentionResponse() {
                 repository.a2uiAction(sessionId, message, correlation),
             },
           ),
-    onSettled: (_result, _error, { interaction }) =>
-      Promise.all([
+    onSettled: (_result, _error, { interaction }, origin) => {
+      const target = origin ?? captureOrigin();
+      return Promise.all([
         queryClient.invalidateQueries({
           queryKey: queryKeys.pendingInteractions(
-            settings.endpoint,
+            target.scope,
             interaction.attended_session_id,
           ),
         }),
         queryClient.invalidateQueries({
-          queryKey: queryKeys.key('pending-approvals', settings.endpoint),
+          queryKey: queryKeys.pendingApprovals(target.scope),
         }),
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.key('sessions', settings.endpoint),
-        }),
-      ]),
+        ...(canInvalidateEndpointCache(target)
+          ? [
+              queryClient.invalidateQueries({
+                queryKey: queryKeys.key('sessions', target.endpoint),
+              }),
+            ]
+          : []),
+      ]);
+    },
   });
 }

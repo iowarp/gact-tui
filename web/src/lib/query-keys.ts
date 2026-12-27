@@ -173,16 +173,18 @@ export const queryKeys = {
   capabilities: (endpoint: string, scope: string) => ['capabilities', endpoint, scope] as const,
   languageModelConfiguration: (endpoint: string, scope: string) =>
     ['language-model-configuration', endpoint, scope] as const,
-  pendingApprovals: (endpoint: string, scope?: string) =>
-    scope
-      ? (['pending-approvals', endpoint, scope] as const)
-      : (['pending-approvals', endpoint] as const),
-  pendingInteractions: (endpoint: string, rootSessionId?: string) =>
+  pendingApprovals: (scope: string, target?: string) =>
+    target
+      ? (['pending-approvals', scope, target] as const)
+      : (['pending-approvals', scope] as const),
+  pendingInteractions: (scope: string, rootSessionId?: string) =>
     rootSessionId
-      ? (['pending-interactions', endpoint, rootSessionId] as const)
-      : (['pending-interactions', endpoint] as const),
-  pendingQuestions: (endpoint: string, sessionId: string) =>
-    ['pending-questions', endpoint, sessionId] as const,
+      ? (['pending-interactions', scope, rootSessionId] as const)
+      : (['pending-interactions', scope] as const),
+  pendingQuestions: (scope: string, target?: string) =>
+    target
+      ? (['pending-questions', scope, target] as const)
+      : (['pending-questions', scope] as const),
   providerModels: (endpoint: string, scope: string, providerId?: string) =>
     providerId
       ? (['provider-models', endpoint, scope, providerId] as const)

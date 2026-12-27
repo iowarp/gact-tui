@@ -391,7 +391,7 @@ export function useWorkspaceData({
     workspaceId,
   });
   useVariantRunHydration({ enabled: Boolean(surrounding.enabled), sessionId });
-  const attendedInteractionsKey = queryKeys.pendingInteractions(settings.endpoint, attendedSessionId);
+  const attendedInteractionsKey = queryKeys.pendingInteractions(scope, attendedSessionId);
   const normalizedInteractions = useQuery({
     queryKey: attendedInteractionsKey,
     notifyOnChangeProps: ['data', 'error', 'isPlaceholderData'],
@@ -399,7 +399,10 @@ export function useWorkspaceData({
       readConditionalInteractions(repository, queryClient, attendedInteractionsKey, attendedSessionId, signal),
     enabled:
       Boolean(attendedSessionId) && allSessions.data !== undefined && supportsUnifiedInteractions,
-    placeholderData: (previous) => previous,
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[1] === scope && previousQuery?.queryKey[2] === attendedSessionId
+        ? previous
+        : undefined,
     // A conversation the service no longer has stays missing: no retry burst and
     // no 1.5 s poll of the 404. Opening it again or a live event refetches it.
     retry: (failures, error) => !sessionMissing(error) && retryRead(failures, error),
@@ -420,7 +423,7 @@ export function useWorkspaceData({
   }, [attendedSessionId, hierarchySessions, supportsUnifiedInteractions]);
   const attentionInteractionQueries = useQueries({
     queries: attentionRootSessionIds.map((rootSessionId) => {
-      const rootKey = queryKeys.pendingInteractions(settings.endpoint, rootSessionId);
+      const rootKey = queryKeys.pendingInteractions(scope, rootSessionId);
       return {
         queryKey: rootKey,
         queryFn: ({ signal }: { signal: AbortSignal }) =>
@@ -439,11 +442,11 @@ export function useWorkspaceData({
   // this list: re-read the other roots' requests then, instead of on a fast timer.
   const waitingSignature = useMemo(
     () =>
-      (waitingSessions.data ?? [])
+      `${scope}|${(waitingSessions.data ?? [])
         .map((item) => `${item.id}:${item.state}:${item.updated_at}`)
         .toSorted()
-        .join('|'),
-    [waitingSessions.data],
+        .join('|')}`,
+    [scope, waitingSessions.data],
   );
   const readWaitingSignature = useRef(waitingSignature);
   useEffect(() => {
@@ -451,11 +454,11 @@ export function useWorkspaceData({
     readWaitingSignature.current = waitingSignature;
     for (const rootSessionId of attentionRootSessionIds) {
       void queryClient.invalidateQueries(
-        { queryKey: queryKeys.pendingInteractions(settings.endpoint, rootSessionId), exact: true },
+        { queryKey: queryKeys.pendingInteractions(scope, rootSessionId), exact: true },
         { cancelRefetch: false },
       );
     }
-  }, [attentionRootSessionIds, queryClient, settings.endpoint, waitingSignature]);
+  }, [attentionRootSessionIds, queryClient, scope, waitingSignature]);
   const attentionInteractionsError = attentionInteractionQueries.error;
   const legacyInteractions = useMemo(
     () => legacyPendingInteractions(hierarchySessions, approvals.data ?? [], questions.data ?? []),
@@ -510,16 +513,23 @@ export function useWorkspaceData({
     if (!attendedSessionId) return;
     if (hasNormalizedInteractions && !normalizedInteractions.isPlaceholderData) {
       writeReloadInteractions(scope, attendedSessionId, normalizedInteractions.data.interactions);
-    } else if (!supportsUnifiedInteractions && legacyReady) {
+    } else if (
+      !supportsUnifiedInteractions &&
+      legacyReady &&
+      !approvals.isPlaceholderData &&
+      !questions.isPlaceholderData
+    ) {
       writeReloadInteractions(scope, attendedSessionId, legacyAttendedInteractions);
     }
   }, [
+    approvals.isPlaceholderData,
     attendedSessionId,
     hasNormalizedInteractions,
     legacyAttendedInteractions,
     legacyReady,
     normalizedInteractions.data,
     normalizedInteractions.isPlaceholderData,
+    questions.isPlaceholderData,
     scope,
     supportsUnifiedInteractions,
   ]);

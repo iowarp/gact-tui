@@ -349,17 +349,17 @@ export function useSessionLiveStream({
       }
     };
     const invalidatePendingInteractionsUnconditionally = () => {
-      resetConditionalInteractions(queryClient, settings.endpoint);
+      resetConditionalInteractions(queryClient, scope);
       return Promise.allSettled([
         queryClient.invalidateQueries({ queryKey: queryKeys.sessionsWaiting(settings.endpoint) }),
         queryClient.invalidateQueries({
-          queryKey: queryKeys.pendingInteractions(settings.endpoint),
+          queryKey: queryKeys.pendingInteractions(scope),
         }),
         queryClient.invalidateQueries({
-          queryKey: queryKeys.pendingApprovals(settings.endpoint),
+          queryKey: queryKeys.pendingApprovals(scope),
         }),
         queryClient.invalidateQueries({
-          queryKey: queryKeys.key('pending-questions', settings.endpoint),
+          queryKey: queryKeys.pendingQuestions(scope),
         }),
       ]);
     };
@@ -608,7 +608,7 @@ export function useSessionLiveStream({
         invalidations.dropKey(queryKeys.key('execution-provenance', scope));
         rereadPluginTabs(sessionId);
         notifyA2uiViewersReconnected();
-        resetConditionalInteractions(queryClient, settings.endpoint);
+        resetConditionalInteractions(queryClient, scope);
         const replayedHistorySessionIds = new Set<string>();
         for (const candidate of framesToReplay) {
           if (isHistoryRemovalEvent(candidate.eventName)) {
@@ -644,13 +644,13 @@ export function useSessionLiveStream({
             : []),
           queryClient.invalidateQueries({ queryKey: queryKeys.sessionsWaiting(settings.endpoint) }),
           queryClient.invalidateQueries({
-            queryKey: queryKeys.pendingInteractions(settings.endpoint),
+            queryKey: queryKeys.pendingInteractions(scope),
           }),
           queryClient.invalidateQueries({
-            queryKey: queryKeys.pendingApprovals(settings.endpoint),
+            queryKey: queryKeys.pendingApprovals(scope),
           }),
           queryClient.invalidateQueries({
-            queryKey: queryKeys.key('pending-questions', settings.endpoint),
+            queryKey: queryKeys.pendingQuestions(scope),
           }),
           queryClient.invalidateQueries({
             queryKey: queryKeys.sessionArtifacts(scope, sessionId),
@@ -1072,16 +1072,15 @@ export function queryInvalidationKeysForEvent({
     keys.push(queryKeys.transcript(scope, sessionId));
   }
   if (isPendingInteractionEvent(eventName)) {
-    // Approvals and questions are both read unscoped now (a descendant
-    // session can raise either), so the invalidation must be the
-    // endpoint-level prefix each query is actually keyed under, not a
-    // per-session key that would never match the shared cache entry.
+    // Approvals and questions are both read across all active sessions per
+    // connection scope (a descendant session can raise either), so invalidate
+    // the connection-scoped prefix each query is keyed under.
     keys.push(
       // The sessions waiting on a person change with every pending interaction.
       queryKeys.sessionsWaiting(endpoint),
-      queryKeys.pendingInteractions(endpoint),
-      queryKeys.pendingApprovals(endpoint),
-      queryKeys.key('pending-questions', endpoint),
+      queryKeys.pendingInteractions(scope),
+      queryKeys.pendingApprovals(scope),
+      queryKeys.pendingQuestions(scope),
       queryKeys.key('flow-questions', endpoint, sessionId),
     );
   }
@@ -1143,9 +1142,9 @@ export function queryInvalidationKeysForEvent({
       queryKeys.sessionContext(endpoint, sessionId),
       queryKeys.pendingSteers(endpoint, scope, sessionId),
       queryKeys.sessionsWaiting(endpoint),
-      queryKeys.pendingInteractions(endpoint),
-      queryKeys.pendingApprovals(endpoint),
-      queryKeys.key('pending-questions', endpoint),
+      queryKeys.pendingInteractions(scope),
+      queryKeys.pendingApprovals(scope),
+      queryKeys.pendingQuestions(scope),
       queryKeys.key('flow-questions', endpoint, sessionId),
     );
   }

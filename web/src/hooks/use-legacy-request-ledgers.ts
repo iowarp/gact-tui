@@ -1,6 +1,7 @@
 import type { Session } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { mergeKnownSessions } from './use-known-sessions';
@@ -28,20 +29,23 @@ export function useLegacyRequestLedgers({
 }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const approvals = useQuery({
-    queryKey: queryKeys.key('pending-approvals', settings.endpoint, 'all-active'),
+    queryKey: queryKeys.pendingApprovals(scope, 'all-active'),
     queryFn: ({ signal }) => repository.pendingApprovals(undefined, signal),
     enabled,
-    placeholderData: (previous) => previous,
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[1] === scope ? previous : undefined,
     refetchInterval: pollMs,
   });
   // Polled like approvals: the live stream only opens for the active session,
   // and a background session's question must reach this feed too.
   const questions = useQuery({
-    queryKey: queryKeys.key('pending-questions', settings.endpoint, 'all-active'),
+    queryKey: queryKeys.pendingQuestions(scope, 'all-active'),
     queryFn: ({ signal }) => repository.pendingQuestions(undefined, signal),
     enabled,
-    placeholderData: (previous) => previous,
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[1] === scope ? previous : undefined,
     refetchInterval: pollMs,
   });
   const ownerIds = useMemo(() => {
@@ -55,10 +59,11 @@ export function useLegacyRequestLedgers({
     ].toSorted();
   }, [approvals.data, family, questions.data, waiting]);
   const owners = useQuery({
-    queryKey: queryKeys.key('session-directory', settings.endpoint, ...ownerIds),
+    queryKey: queryKeys.key('session-directory', settings.endpoint, scope, ...ownerIds),
     queryFn: ({ signal }) => repository.sessionsById(ownerIds, signal),
     enabled: ownerIds.length > 0,
-    placeholderData: (previous) => previous,
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[2] === scope ? previous : undefined,
   });
   const requestOwners = useMemo(
     () => owners.data?.filter((item) => ownerIds.includes(item.id)),

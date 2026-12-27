@@ -29,10 +29,10 @@ const unconditionalOnce = new Set<string>();
 /** Clear cached ETags and force the next conditional interaction read to be unconditional. */
 export function resetConditionalInteractions(
   queryClient: QueryClient,
-  endpoint: string,
+  scope: string,
 ): void {
   const queries = queryClient.getQueryCache?.().findAll({
-    queryKey: ['pending-interactions', endpoint],
+    queryKey: queryKeys.pendingInteractions(scope),
   });
   if (!queries) return;
   for (const query of queries) {
