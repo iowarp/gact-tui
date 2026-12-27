@@ -534,7 +534,7 @@ export function useLiveSessionTranscript(
       });
     };
 
-    const abortGapReconcile = (clearPending = true) => {
+    const abortGapReconcile = (clearPending = true, resetBuffer = clearPending) => {
       gapGeneration += 1;
       suppressParentForGapGen = null;
       if (gapReconcileController) {
@@ -545,7 +545,9 @@ export function useLiveSessionTranscript(
         gapRetryController.abort();
         gapRetryController = null;
       }
-      postGapBuffer.reset();
+      if (resetBuffer) {
+        postGapBuffer.reset();
+      }
       if (clearPending) {
         gapRecoveryPending = false;
         gapEpochResetPending = false;
@@ -574,7 +576,7 @@ export function useLiveSessionTranscript(
         if (retryController.signal.aborted || controller.signal.aborted || gen !== gapGeneration) {
           return;
         }
-        launchGapReconcile();
+        launchGapReconcile(false, false);
       });
     };
 
@@ -584,7 +586,6 @@ export function useLiveSessionTranscript(
         if (gapController.signal.aborted || controller.signal.aborted || gen !== gapGeneration) {
           return;
         }
-        const buffered = postGapBuffer.take();
         gapReconcileController = null;
         const snapshotFloor = parseSnapshotCursor(reconciledSnapshot.cursor);
         const resetTimelineEpoch = gapEpochResetPending;
@@ -594,7 +595,8 @@ export function useLiveSessionTranscript(
         if (regressedWithoutEpochReset) {
           // A non-reset gap still requires an authoritative snapshot at or above
           // the current watermark (or an explicit `cursor_epoch_reset`). Never
-          // drop the gap back to `'live'` after rejecting a regressed read.
+          // drop the gap back to `'live'` or clear `postGapBuffer` after
+          // rejecting a regressed read.
           if (suppressParentForGapGen === gen) {
             suppressParentForGapGen = null;
           }
@@ -615,10 +617,9 @@ export function useLiveSessionTranscript(
           }
           return;
         }
-        const framesToReplay = buffered.frames.filter((candidate) =>
-          isReplayablePostGapFrame(candidate, snapshotFloor, reconciledSnapshot.cursor),
-        );
-        if (missedPostGapOverflow(buffered, snapshotFloor)) {
+        const pendingBuffer = postGapBuffer.peek();
+        if (missedPostGapOverflow(pendingBuffer, snapshotFloor)) {
+          postGapBuffer.beginOverflowResync();
           if (suppressParentForGapGen === gen) {
             suppressParentForGapGen = null;
           }
@@ -627,7 +628,7 @@ export function useLiveSessionTranscript(
           if (gapOverflowResyncs === 0) {
             gapOverflowResyncs = 1;
             gapRetryDelay = STREAM_RECONNECT_BASE_MS;
-            launchGapReconcile();
+            launchGapReconcile(false, false);
             return;
           }
           if (gapOverflowResyncs < MAX_GAP_OVERFLOW_RESYNCS) {
@@ -649,6 +650,10 @@ export function useLiveSessionTranscript(
           }));
           return;
         }
+        const buffered = postGapBuffer.take();
+        const framesToReplay = buffered.frames.filter((candidate) =>
+          isReplayablePostGapFrame(candidate, snapshotFloor, reconciledSnapshot.cursor),
+        );
         const suppressParentForThisAttempt = suppressParentForGapGen === gen;
         if (suppressParentForThisAttempt) {
           suppressParentForGapGen = null;
@@ -687,7 +692,7 @@ export function useLiveSessionTranscript(
           restorePending = true;
           if (canFollowUpResync) {
             gapOverflowResyncs += 1;
-            launchGapReconcile();
+            launchGapReconcile(false, false);
           }
           return;
         }
@@ -726,7 +731,6 @@ export function useLiveSessionTranscript(
           suppressParentForGapGen = null;
         }
         gapReconcileController = null;
-        postGapBuffer.reset();
         gapRecoveryPending = true;
         needsAuthoritativeSnapshot = true;
         notifyParentOnGapComplete = true;
@@ -745,8 +749,8 @@ export function useLiveSessionTranscript(
       }
     };
 
-    const launchGapReconcile = (suppressParentForAttempt = false) => {
-      abortGapReconcile(false);
+    const launchGapReconcile = (suppressParentForAttempt = false, resetBuffer = false) => {
+      abortGapReconcile(false, resetBuffer);
       const gen = gapGeneration;
       suppressParentForGapGen = suppressParentForAttempt ? gen : null;
       const gapController = new AbortController();
@@ -767,6 +771,7 @@ export function useLiveSessionTranscript(
       notifyParent: boolean,
       suppressParentForAttempt = false,
       epochReset = false,
+      resetBuffer = true,
     ) => {
       gapRetryAttempts = 0;
       gapOverflowResyncs = 0;
@@ -780,7 +785,7 @@ export function useLiveSessionTranscript(
       if (notifyParent) {
         notifyParentOnGapComplete = true;
       }
-      launchGapReconcile(suppressParentForAttempt);
+      launchGapReconcile(suppressParentForAttempt, resetBuffer);
     };
 
     const waitReconnectDelay = async (waitMs: number, nextBackoffMs: number) => {
@@ -803,7 +808,7 @@ export function useLiveSessionTranscript(
       const refreshParent = recoverOptions?.refreshParent ?? true;
       if (streamOpen) {
         suppressedReconnectAttemptId = null;
-        startGapReconcile(refreshParent, !refreshParent);
+        startGapReconcile(refreshParent, !refreshParent, false, !gapRecoveryPending);
         return;
       }
       needsAuthoritativeSnapshot = true;
@@ -955,8 +960,9 @@ export function useLiveSessionTranscript(
             }
             if (gapRecoveryPending) {
               // Keep 'gapped' until an authoritative snapshot settles cleanly;
-              // buffer post-gap frames while a read is in flight so newer events
-              // survive while older queued frames and heartbeats cannot clear the gap.
+              // always buffer bounded post-gap frames while recovery is pending
+              // (including during retry backoff) so newer events survive while
+              // older queued frames and heartbeats cannot clear the gap.
               if (
                 (frame.eventName === 'session.cleared' ||
                   frame.eventName === 'session.rewind' ||
@@ -967,9 +973,7 @@ export function useLiveSessionTranscript(
                 notifyParentOnGapComplete = true;
                 restorePending = true;
               }
-              if (gapReconcileController !== null) {
-                postGapBuffer.push(frame);
-              }
+              postGapBuffer.push(frame);
               continue;
             }
             if (gapPendingOnReconnect || restorePending) {

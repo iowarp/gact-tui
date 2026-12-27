@@ -17,18 +17,21 @@ export interface PostGapSnapshot {
   readonly overflowed: boolean;
   readonly overflowMaxCursor: number | null;
   readonly overflowHasUnbounded: boolean;
+  readonly requiredCursor: number | null;
 }
 
 /**
  * Bounded buffer for frames arriving after `stream.gap` while an authoritative
- * snapshot is in flight. Skips stream control frames and tracks overflow cursors
- * so recovery can tell whether a follow-up resync is needed.
+ * snapshot is in flight or awaiting retry. Skips stream control frames and
+ * tracks overflow cursors so recovery can tell whether a follow-up resync is
+ * still needed without losing frames across regressed reads or backoff.
  */
 export class PostGapFrameBuffer {
   private frames: TransportFrame[] = [];
   private overflowed = false;
   private overflowMaxCursor: number | null = null;
   private overflowHasUnbounded = false;
+  private requiredCursor: number | null = null;
 
   push(frame: TransportFrame): void {
     if (
@@ -52,15 +55,48 @@ export class PostGapFrameBuffer {
     }
   }
 
-  take(): PostGapSnapshot {
-    const snapshot: PostGapSnapshot = {
+  peek(): PostGapSnapshot {
+    return {
       frames: this.frames,
       overflowed: this.overflowed,
       overflowMaxCursor: this.overflowMaxCursor,
       overflowHasUnbounded: this.overflowHasUnbounded,
+      requiredCursor: this.requiredCursor,
     };
+  }
+
+  take(): PostGapSnapshot {
+    const snapshot = this.peek();
     this.reset();
     return snapshot;
+  }
+
+  /**
+   * Latch any numeric overflow boundary before launching a follow-up resync so
+   * a lagging follow-up snapshot below that cursor cannot clear the gap early.
+   * When the buffer itself overflowed, clear its already-superseded frames so
+   * newer frames arriving during the resync can buffer cleanly.
+   */
+  beginOverflowResync(): void {
+    if (this.overflowMaxCursor !== null) {
+      this.requiredCursor =
+        this.requiredCursor === null
+          ? this.overflowMaxCursor
+          : Math.max(this.requiredCursor, this.overflowMaxCursor);
+    }
+    if (this.overflowed) {
+      for (const frame of this.frames) {
+        const numeric = parseTimelineCursor(frame.cursor);
+        if (numeric !== null) {
+          this.requiredCursor =
+            this.requiredCursor === null ? numeric : Math.max(this.requiredCursor, numeric);
+        }
+      }
+      this.frames = [];
+      this.overflowed = false;
+      this.overflowMaxCursor = null;
+      this.overflowHasUnbounded = false;
+    }
   }
 
   reset(): void {
@@ -68,13 +104,23 @@ export class PostGapFrameBuffer {
     this.overflowed = false;
     this.overflowMaxCursor = null;
     this.overflowHasUnbounded = false;
+    this.requiredCursor = null;
   }
 }
 
 export function missedPostGapOverflow(
-  snapshot: Pick<PostGapSnapshot, 'overflowed' | 'overflowMaxCursor' | 'overflowHasUnbounded'>,
+  snapshot: Pick<
+    PostGapSnapshot,
+    'overflowed' | 'overflowMaxCursor' | 'overflowHasUnbounded' | 'requiredCursor'
+  >,
   snapshotFloor: number | null,
 ): boolean {
+  if (
+    snapshot.requiredCursor !== null &&
+    (snapshotFloor === null || snapshot.requiredCursor > snapshotFloor)
+  ) {
+    return true;
+  }
   return (
     snapshot.overflowed &&
     (snapshot.overflowHasUnbounded ||
