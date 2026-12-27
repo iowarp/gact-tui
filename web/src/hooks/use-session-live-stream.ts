@@ -556,7 +556,13 @@ export function useSessionLiveStream({
             science.push(replayed);
             liveSources.push(replayed);
             dispatchSessionUiFrames(replayed, sessionId, { live: streamLive, connectedAt });
-            rereadServerResourcesForFrame(queryClient, settings.endpoint, replayed, sessionId);
+            rereadServerResourcesForFrame(
+              queryClient,
+              settings.endpoint,
+              scope,
+              replayed,
+              sessionId,
+            );
             if (replayed.eventName === 'external_agent.settings_updated') {
               handleExternalAgentSettingsUpdatedEvent(queryClient, scope, sessionId, replayed);
             }
@@ -826,7 +832,7 @@ export function useSessionLiveStream({
             science.push(frame);
             liveSources.push(frame);
             dispatchSessionUiFrames(frame, sessionId, { live: streamLive, connectedAt });
-            rereadServerResourcesForFrame(queryClient, settings.endpoint, frame, sessionId);
+            rereadServerResourcesForFrame(queryClient, settings.endpoint, scope, frame, sessionId);
             if (frame.eventName === 'external_agent.settings_updated') {
               handleExternalAgentSettingsUpdatedEvent(queryClient, scope, sessionId, frame);
             }

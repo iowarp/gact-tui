@@ -169,9 +169,10 @@ const ClioNavigationView = memo(function ClioNavigationView({
     void navigate('/settings/folders', {
       state: {
         endpoint: settings.endpoint,
+        scope,
         from: location.pathname.startsWith('/workspaces/')
           ? location.pathname
-          : returnRouteFromState(location.state, settings.endpoint),
+          : returnRouteFromState(location.state, settings.endpoint, scope),
         workspaceId,
       },
     });
@@ -310,6 +311,7 @@ const ClioNavigationView = memo(function ClioNavigationView({
               endpoint={endpoint}
               from={location.pathname}
               onOpenArchived={() => withSheetClosed(setArchivedOpen)(true)}
+              scope={scope}
             />
           </nav>
           <SidebarRail />

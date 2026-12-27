@@ -36,7 +36,7 @@ export function useAvailableSessionNavigation() {
       return undefined;
     }
 
-    rememberWorkspaceRoute(origin.endpoint, target.workspace.id, target.session.id);
+    rememberWorkspaceRoute(origin.endpoint, target.workspace.id, target.session.id, origin.scope);
     await navigate(connectionSessionRoute(target), { replace: true });
     return target;
   }, [canApplyLiveUi, canInvalidateEndpointCache, captureOrigin, navigate, queryClient, repository]);

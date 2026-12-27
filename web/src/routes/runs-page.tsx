@@ -59,11 +59,12 @@ export function RunsPage() {
   const [searchParams] = useSearchParams();
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const run = searchParams.get('run') ?? undefined;
   const linkedSession = searchParams.get('session') ?? undefined;
-  const remembered = returnRouteFromState(location.state, settings.endpoint);
+  const remembered = returnRouteFromState(location.state, settings.endpoint, scope);
   const owner = useQuery({
-    queryKey: queryKeys.key('run-owner', settings.endpoint, run, linkedSession),
+    queryKey: queryKeys.key('run-owner', settings.endpoint, scope, run, linkedSession),
     queryFn: ({ signal }) => runOwnerSession(repository, run ?? '', linkedSession, signal),
     enabled: Boolean(run),
     retry: false,
@@ -71,7 +72,7 @@ export function RunsPage() {
   const ownerSettled = !run || owner.isSuccess || owner.isError;
   const ownerSession = owner.data ?? undefined;
   const fallback = useQuery({
-    queryKey: queryKeys.key('runs-landing', settings.endpoint, remembered),
+    queryKey: queryKeys.key('runs-landing', settings.endpoint, scope, remembered),
     queryFn: async () => {
       const [workspaces, sessions] = await Promise.all([
         repository.workspaces(),
@@ -95,7 +96,6 @@ export function RunsPage() {
   const target = ownerSession
     ? conversationRoute(ownerSession)
     : (fallback.data ?? (fallback.isError ? remembered : undefined));
-  const scope = connectionScope(settings);
   useEffect(() => {
     if (!target) return;
     void navigate(target, {

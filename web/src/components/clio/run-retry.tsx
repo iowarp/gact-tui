@@ -47,10 +47,15 @@ export function RunRetry({
         queryClient.invalidateQueries({
           queryKey: queryKeys.sessionObservability(targetScope, sessionId),
         }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.key('tasks', targetEndpoint, targetScope),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.key('run-snapshot', targetEndpoint, targetScope),
+        }),
       ];
       if (canInvalidateEndpointCache(origin)) {
         invalidations.push(
-          queryClient.invalidateQueries({ queryKey: queryKeys.key('tasks', targetEndpoint) }),
           queryClient.invalidateQueries({
             queryKey: queryKeys.key('run-snapshot', targetEndpoint),
           }),

@@ -29,6 +29,7 @@ import { useSettingsBrandName } from '@/hooks/use-settings-agent-name';
 import { ClioSelectionActionToolbar } from '@/components/clio/selection-actions';
 import { UpdateRestartOverlay } from '@/components/clio/update-restart-overlay';
 import { UpdateRestartRecovery } from '@/components/clio/update-restart-recovery';
+import { connectionScope } from '@/lib/connection-scope';
 import { returnRouteFromState } from '@/lib/workspace-route-memory';
 import { isSettingsRoute, settingsBackgroundRoute } from '@/lib/settings-window-route';
 import { MemoryEventNotification } from '@/components/clio/memory-event-notification';
@@ -179,13 +180,15 @@ export default function App() {
     managedConnectionReady,
     settings,
   } = useConnectionSettings();
+  const settingsScope = connectionScope(settings);
   const settingsReturnState = {
     endpoint: settings.endpoint,
+    scope: settingsScope,
     from: location.pathname.startsWith('/workspaces/')
       ? location.pathname
-      : returnRouteFromState(location.state, settings.endpoint),
+      : returnRouteFromState(location.state, settings.endpoint, settingsScope),
   };
-  const settingsBackground = settingsBackgroundRoute(location, settings.endpoint);
+  const settingsBackground = settingsBackgroundRoute(location, settings.endpoint, settingsScope);
   // While Settings is open the page behind it keeps its last location object,
   // so moving between settings sections never re-renders the workspace.
   const [behindSettings, setBehindSettings] = useState<Location>(location);

@@ -8,23 +8,20 @@ import { queryKeys } from '@/lib/query-keys';
 export function useSubagentControl(sessionId: string) {
   const repository = useRepository();
   const queryClient = useQueryClient();
-  const { captureOrigin, canInvalidateEndpointCache } = useConnectionActionOrigin();
+  const { captureOrigin } = useConnectionActionOrigin();
   return useCallback(
     async (task: AsyncProcess, action: 'pause' | 'resume' | 'restart') => {
       const origin = captureOrigin();
       await repository.controlSubagent(sessionId, task.handle ?? task.handle_id ?? task.id, action);
-      const invalidations: Promise<unknown>[] = [
+      await Promise.all([
         queryClient.invalidateQueries({
           queryKey: queryKeys.sessionObservability(origin.scope, sessionId),
         }),
-      ];
-      if (canInvalidateEndpointCache(origin)) {
-        invalidations.push(
-          queryClient.invalidateQueries({ queryKey: queryKeys.key('tasks', origin.endpoint) }),
-        );
-      }
-      await Promise.all(invalidations);
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.key('tasks', origin.endpoint, origin.scope),
+        }),
+      ]);
     },
-    [repository, sessionId, queryClient, captureOrigin, canInvalidateEndpointCache],
+    [repository, sessionId, queryClient, captureOrigin],
   );
 }

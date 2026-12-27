@@ -195,7 +195,12 @@ function CommandMenuBody({
   const navigate = useNavigate();
   const location = useLocation();
   const { settings, credentialsReady = true, credentialError } = useConnectionSettings();
-  const workspaceRoute = returnRouteFromState(location.state, settings.endpoint);
+  const connectionRouteScope = connectionScope(settings);
+  const workspaceRoute = returnRouteFromState(
+    location.state,
+    settings.endpoint,
+    connectionRouteScope,
+  );
   const routeParams = useParams();
   // Make parser results scalar dependencies so React Compiler preserves the result caches.
   const currentWorkspaceId = workspaceIdFromRoute(location.pathname);
@@ -236,6 +241,7 @@ function CommandMenuBody({
       navigate(path, {
         state: {
           endpoint: settings.endpoint,
+          scope: connectionRouteScope,
           from: location.pathname.startsWith('/workspaces/') ? location.pathname : workspaceRoute,
           // Settings marks the setting the search opened.
           ...(isSettingsRoute(path) ? { fromSearch: true } : {}),

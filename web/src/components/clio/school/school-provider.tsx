@@ -17,6 +17,7 @@ import { findCatalogEntry } from '@/lib/school/catalog';
 import { IN_PLACE_OFFER_CLASS, LIVE_TUTORIAL_HOST } from '@/lib/school/live-host';
 import { useLiveLocation } from '@/lib/live-location';
 import { isSettingsRoute } from '@/lib/settings-window-route';
+import { connectionScope } from '@/lib/connection-scope';
 import { returnRouteFromState } from '@/lib/workspace-route-memory';
 import { SchoolContext, type StartTutorialOptions } from '@/lib/school/context';
 import {
@@ -199,7 +200,9 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
   }, [deciding, offer]);
 
   const onWorkspace = location.pathname.startsWith('/workspaces/');
-  const { endpoint } = useConnectionSettings().settings;
+  const { settings } = useConnectionSettings();
+  const { endpoint } = settings;
+  const scope = connectionScope(settings);
 
   useEffect(() => {
     if (!pending) return;
@@ -217,7 +220,10 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
         ? location.state
         : {
             endpoint,
-            from: onWorkspace ? location.pathname : returnRouteFromState(location.state, endpoint),
+            scope,
+            from: onWorkspace
+              ? location.pathname
+              : returnRouteFromState(location.state, endpoint, scope),
           };
       void navigate(entry.route, { state });
       return;
@@ -249,7 +255,7 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
         });
     }, WAIT_MS);
     return () => window.clearInterval(timer);
-  }, [endpoint, location.pathname, location.state, navigate, onWorkspace, pending, setPending]);
+  }, [endpoint, location.pathname, location.state, navigate, onWorkspace, pending, scope, setPending]);
 
   const finish = useCallback(
     (status: TutorialStatus) => {

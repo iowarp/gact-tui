@@ -635,8 +635,8 @@ export function useWorkspaceData({
     entities.workspaces[workspaceId] ?? workspaces.data?.find((item) => item.id === workspaceId);
   useEffect(() => {
     if (workspace?.id !== workspaceId) return;
-    rememberValidatedWorkspaceRoute(settings.endpoint, workspaceId, session);
-  }, [session, settings.endpoint, workspace?.id, workspaceId]);
+    rememberValidatedWorkspaceRoute(settings.endpoint, workspaceId, session, scope);
+  }, [scope, session, settings.endpoint, workspace?.id, workspaceId]);
 
   const parentSession = session?.parent_session_id
     ? allSessions.data?.find((item) => item.id === session.parent_session_id)

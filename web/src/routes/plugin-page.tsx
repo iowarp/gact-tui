@@ -74,7 +74,9 @@ export function PluginPageRoute() {
     pages.isPlaceholderData ||
     ((pages.data?.length ?? 0) === 0 && pagesUpdateCount < 30);
   const workspaceId =
-    workspaceIdFromRoute(returnRouteFromState(location.state, settings.endpoint)) ?? '';
+    workspaceIdFromRoute(
+      returnRouteFromState(location.state, settings.endpoint, connectionScope(settings)),
+    ) ?? '';
   const label = isCompute ? t`Compute` : page ? localizedPluginPageTitle(page) : '';
   return (
     <ClioAppShell

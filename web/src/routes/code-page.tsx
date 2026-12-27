@@ -64,7 +64,11 @@ export function CodePage() {
   const { settings: connectionSettings } = useConnectionSettings();
   const { scope, captureOrigin, canApplyLiveUi, isMounted } = useConnectionActionOrigin();
   const repository = useRepository();
-  const rememberedRoute = returnRouteFromState(location.state, connectionSettings.endpoint);
+  const rememberedRoute = returnRouteFromState(
+    location.state,
+    connectionSettings.endpoint,
+    scope,
+  );
   const explicitRouteWorkspaceId =
     workspaceIdFromRoute(location.pathname) ?? workspaceIdFromRoute(rememberedRoute) ?? '';
   const routeWorkspaceId = explicitRouteWorkspaceId || DEFAULT_WORKSPACE_ID;

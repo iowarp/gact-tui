@@ -22,12 +22,13 @@ export function settingsWindowOpen(): boolean {
 export function settingsBackgroundRoute(
   location: Pick<Location, 'pathname' | 'state'>,
   endpoint: string,
+  scope?: string,
 ): string | undefined {
   if (!isSettingsRoute(location.pathname)) return undefined;
   const state: unknown = location.state;
   if (!state || typeof state !== 'object' || !('from' in state) || 'detached' in state)
     return undefined;
-  const route = returnRouteFromState(state, endpoint);
+  const route = returnRouteFromState(state, endpoint, scope);
   return route === state.from && route.startsWith('/workspaces/') ? route : undefined;
 }
 

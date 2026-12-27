@@ -525,7 +525,7 @@ export function ActivityPage() {
   } = useConnectionActionOrigin();
   const now = useNow(true);
   const workspaceId =
-    workspaceIdFromRoute(returnRouteFromState(location.state, settings.endpoint)) ?? '';
+    workspaceIdFromRoute(returnRouteFromState(location.state, settings.endpoint, scope)) ?? '';
 
   const [activeScope, setActiveScope] = useState(scope);
   const [selectedState, setSelectedState] = useState<{

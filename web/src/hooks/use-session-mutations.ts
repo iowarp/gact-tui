@@ -485,7 +485,12 @@ export function useSessionMutations({
     // A submitted turn may finish after navigation. Preserve its real session,
     // but never pull the person back from Settings or another conversation.
     if (!controller || controller.signal.aborted) return;
-    rememberWorkspaceRoute(settings.endpoint, workspaceId, created.id);
+    rememberWorkspaceRoute(
+      settings.endpoint,
+      workspaceId,
+      created.id,
+      connectionScope(settings),
+    );
     void navigate(
       `/workspaces/${encodeURIComponent(workspaceId)}/sessions/${encodeURIComponent(created.id)}`,
       { replace: true, ...(state ? { state } : {}) },

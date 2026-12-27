@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createRepository, type ConnectionSettings } from '@/lib/connection';
+import { connectionScope } from '@/lib/connection-scope';
 import {
   connectionCandidateSessions,
   connectionSessionRoute,
@@ -30,8 +31,9 @@ export function useSwitchConnection() {
       { navigateToWorkspace = true }: SwitchConnectionOptions = {},
     ) => {
       const resolvedConnection = await resolveConnection(connection);
+      const targetScope = connectionScope(resolvedConnection);
       const repository = createRepository(resolvedConnection);
-      const rememberedRoute = lastWorkspaceRoute(resolvedConnection.endpoint);
+      const rememberedRoute = lastWorkspaceRoute(resolvedConnection.endpoint, targetScope);
       const [workspaces, sessions] = await Promise.all([
         repository.workspaces(),
         connectionCandidateSessions(repository, rememberedRoute),
@@ -58,6 +60,7 @@ export function useSwitchConnection() {
           resolvedConnection.endpoint,
           target.workspace.id,
           target.session.id,
+          targetScope,
         );
       }
 

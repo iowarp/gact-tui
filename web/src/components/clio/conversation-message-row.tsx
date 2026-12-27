@@ -153,11 +153,16 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
         queryClient.invalidateQueries({
           queryKey: queryKeys.sessionObservability(targetScope, message.session_id),
         }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.key('tasks', targetEndpoint, targetScope),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.key('run-snapshot', targetEndpoint, targetScope),
+        }),
       ];
       if (canInvalidateEndpointCache(origin)) {
         toast.success(t`Automation started`);
         invalidations.push(
-          queryClient.invalidateQueries({ queryKey: queryKeys.key('tasks', targetEndpoint) }),
           queryClient.invalidateQueries({
             queryKey: queryKeys.key('run-snapshot', targetEndpoint),
           }),

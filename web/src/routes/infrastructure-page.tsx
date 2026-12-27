@@ -32,6 +32,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { vocab } from '@/lib/brand-vocabulary';
 import { cn } from '@/lib/utils';
+import { connectionScope } from '@/lib/connection-scope';
 import {
   returnRouteFromState,
   sessionIdFromRoute,
@@ -74,7 +75,11 @@ export function InfrastructurePage() {
     : 'overview';
   const repository = useRepository();
   const { settings } = useConnectionSettings();
-  const workspaceRoute = returnRouteFromState(location.state, settings.endpoint);
+  const workspaceRoute = returnRouteFromState(
+    location.state,
+    settings.endpoint,
+    connectionScope(settings),
+  );
   const workspaceId = workspaceIdFromRoute(workspaceRoute);
   const sessionId = sessionIdFromRoute(workspaceRoute);
   const [toolScope, setToolScope] = useState<'session' | 'agent'>('session');

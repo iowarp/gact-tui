@@ -8,11 +8,12 @@ export const SERVER_RESOURCE_UPDATED = 'mcp.resource.updated';
 /** The read of one resource on a server a conversation mounts. */
 export function serverResourceQueryKey(
   endpoint: string,
+  scope: string,
   sessionId: string,
   namespace: string,
   uri: string,
 ) {
-  return queryKeys.key('mcp-server-resource', endpoint, sessionId, namespace, uri);
+  return queryKeys.key('mcp-server-resource', endpoint, scope, sessionId, namespace, uri);
 }
 
 /**
@@ -22,12 +23,13 @@ export function serverResourceQueryKey(
 export function rereadServerResourcesForFrame(
   queryClient: QueryClient,
   endpoint: string,
+  scope: string,
   frame: { eventName?: string; data: unknown },
   sessionId: string,
 ): void {
   if (frame.eventName === 'stream.gap') {
     void queryClient.invalidateQueries({
-      queryKey: queryKeys.key('mcp-server-resource', endpoint, sessionId),
+      queryKey: queryKeys.key('mcp-server-resource', endpoint, scope, sessionId),
     });
     return;
   }
@@ -41,6 +43,6 @@ export function rereadServerResourcesForFrame(
   const { namespace, uri } = (payload ?? {}) as { namespace?: unknown; uri?: unknown };
   if (typeof namespace !== 'string' || typeof uri !== 'string') return;
   void queryClient.invalidateQueries({
-    queryKey: serverResourceQueryKey(endpoint, sessionId, namespace, uri),
+    queryKey: serverResourceQueryKey(endpoint, scope, sessionId, namespace, uri),
   });
 }

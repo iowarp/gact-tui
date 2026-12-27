@@ -4,6 +4,7 @@ import { useContext } from 'react';
 import { useToolJobs } from '@/hooks/use-job-snapshots';
 import { useRepository } from '@/hooks/use-repository';
 import { useLiveStore } from '@/store/live-store';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
 import { jobKey, type JobSnapshot } from '@/lib/job-snapshot';
@@ -114,10 +115,11 @@ function useToolCall(toolId: string | undefined): ToolInvocation | undefined {
 function useToolTask(tool: ToolInvocation | undefined, enabled: boolean) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const sessionId = tool?.session_id ?? '';
   const handle = tool?.execution_task?.handle ?? '';
   return useQuery({
-    queryKey: queryKeys.key('tasks', settings.endpoint, 'job', sessionId, handle),
+    queryKey: queryKeys.key('tasks', settings.endpoint, scope, 'job', sessionId, handle),
     queryFn: ({ signal }) => repository.sessionTask(sessionId, handle, signal),
     enabled: enabled && Boolean(sessionId && handle),
     staleTime: Infinity,

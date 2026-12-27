@@ -382,23 +382,21 @@ export function RunsExplorer({
     [queryClient, scope, settings.endpoint],
   );
   const invalidateOriginRunQueries = (origin: ConnectionActionOrigin) =>
-    canInvalidateEndpointCache(origin)
-      ? Promise.all([
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.key('tasks', origin.endpoint),
-          }),
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.key('run-snapshot', origin.endpoint),
-          }),
-        ])
-      : Promise.all([
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.key('tasks', origin.endpoint, origin.scope),
-          }),
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.key('run-snapshot', origin.endpoint, origin.scope),
-          }),
-        ]);
+    Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.key('tasks', origin.endpoint, origin.scope),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.key('run-snapshot', origin.endpoint, origin.scope),
+      }),
+      ...(canInvalidateEndpointCache(origin)
+        ? [
+            queryClient.invalidateQueries({
+              queryKey: queryKeys.key('run-snapshot', origin.endpoint),
+            }),
+          ]
+        : []),
+    ]);
   const cancel = useMutation({
     mutationFn: async ({
       row,

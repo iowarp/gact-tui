@@ -100,8 +100,9 @@ export function SettingsWindow() {
   );
   const [sectionsLoaded, setSectionsLoaded] = useState(SettingsSection !== LazySettingsSection);
   const markSectionsLoaded = useCallback(() => setSectionsLoaded(true), []);
-  const workspaceRoute = returnRouteFromState(location.state, settings.endpoint);
-  const background = settingsBackgroundRoute(location, settings.endpoint);
+  const settingsScope = connectionScope(settings);
+  const workspaceRoute = returnRouteFromState(location.state, settings.endpoint, settingsScope);
+  const background = settingsBackgroundRoute(location, settings.endpoint, settingsScope);
   const [searchParams] = useSearchParams();
   // `?q=` is the filtered window (Ctrl ? from the global search): its field stays
   // while the query is edited, even empty, until Esc clears it.
@@ -115,7 +116,12 @@ export function SettingsWindow() {
   // a remembered route can be stale and must not mount under Settings.
   const linkState = background
     ? withoutSearchArrival(location.state)
-    : { endpoint: settings.endpoint, from: workspaceRoute, detached: true };
+    : {
+        endpoint: settings.endpoint,
+        scope: settingsScope,
+        from: workspaceRoute,
+        detached: true,
+      };
   const fromSearch = arrivedFromSearch(location.state);
   // A workspace's own "Workspace settings…" names it; otherwise the page behind decides.
   const routeWorkspaceId = workspaceIdFromRoute(workspaceRoute);

@@ -10,6 +10,7 @@ import {
 } from '@/lib/markdown-content-reference';
 import { hintProps } from '@/lib/hover-hint';
 import { cn } from '@/lib/utils';
+import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings, useHasConnection } from '@/providers/connection-provider';
 import { PresentationNavigation } from './presentation-navigation';
 import { buildStudyView } from './science-study-view';
@@ -87,7 +88,13 @@ function ConnectedMemorySourceLink({
   ...props
 }: ComponentProps<typeof Link> & { from: string }) {
   const { settings } = useConnectionSettings();
-  return <Link {...props} state={{ from, endpoint: settings.endpoint }} to={to} />;
+  return (
+    <Link
+      {...props}
+      state={{ from, endpoint: settings.endpoint, scope: connectionScope(settings) }}
+      to={to}
+    />
+  );
 }
 
 function MemorySourceLink({ to, ...props }: ComponentProps<typeof Link>) {
