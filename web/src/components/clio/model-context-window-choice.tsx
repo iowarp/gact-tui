@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CheckIcon, ChevronDownIcon } from 'lucide-react';
 import { createElement, useState, type SyntheticEvent } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import {
   formatContextSize,
@@ -77,6 +78,7 @@ export function ModelContextWindowChoice({
   const current = choice.contextControls?.current ?? contextWindow;
   const isStandard = current <= CLAUDE_CODE_STANDARD_CONTEXT;
 
+  const { canApplyLiveUi, captureOrigin, scope } = useConnectionActionOrigin();
   const mutation = useMutation({
     mutationFn: (target: 'max' | 'standard') =>
       repository.saveWorkingContext(
@@ -85,18 +87,21 @@ export function ModelContextWindowChoice({
           ? { model: choice.id, choice: 'max' }
           : { model: choice.id, choice: 'number', tokens: CLAUDE_CODE_STANDARD_CONTEXT },
       ),
-    onSuccess: (saved) => {
-      const catalogKey = queryKeys.providerCatalog(settings.endpoint);
+    onMutate: () => ({ origin: captureOrigin() }),
+    onSuccess: (saved, _target, context) => {
+      const targetEndpoint = context?.origin.endpoint ?? settings.endpoint;
+      const targetScope = context?.origin.scope ?? scope;
+      const catalogKey = queryKeys.providerCatalog(targetEndpoint, targetScope);
       client.setQueryData<ProviderCatalog>(catalogKey, (previous) =>
         patchCatalogContextControls(previous, choice.providerId, choice.id, saved),
       );
       client.setQueryData(
-        queryKeys.key('working-context', settings.endpoint, choice.providerId, choice.id),
+        queryKeys.workingContext(targetEndpoint, targetScope, choice.providerId, choice.id),
         saved,
       );
       void client.invalidateQueries({ queryKey: catalogKey });
       void client.invalidateQueries({ queryKey: ['context'] });
-      setOpen(false);
+      if (canApplyLiveUi(context?.origin)) setOpen(false);
     },
   });
 

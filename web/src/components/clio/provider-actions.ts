@@ -173,20 +173,21 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
   // mutationKey resets it), so the running action keeps the callbacks -- and
   // the owner-bound setters -- of the provider it started for, and its error
   // is never read as the new provider's.
-  const actionKey = (name: string) => ['provider-action', name, owner] as const;
+  const scope = connectionScope(settings);
+  const actionKey = (name: string) => ['provider-action', name, scope, owner] as const;
 
   const invalidate = (...keys: ReadonlyArray<readonly unknown[]>) =>
     Promise.all(keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
-  const scope = connectionScope(settings);
   const configurationKey = queryKeys.languageModelConfiguration(settings.endpoint, scope);
-  const modelsKey = queryKeys.key('provider-models', settings.endpoint, presetId);
+  const modelsKey = queryKeys.providerModels(settings.endpoint, scope, presetId);
+  const catalogKey = queryKeys.providerCatalog(settings.endpoint, scope);
   // Never a second live probe: every action here either just ran the
   // provider's handshake with `refresh=true` (which also marks its catalog
   // entry stale) or changed its credential (which the service retires). A
   // plain read re-discovers exactly that entry from the fresh handshake.
   const reloadCatalogEntry = async () => {
     const catalog = await repository.providerCatalog(false, undefined, presetId);
-    queryClient.setQueryData(queryKeys.providerCatalog(settings.endpoint), catalog);
+    queryClient.setQueryData(catalogKey, catalog);
   };
   const checkProvider = async () => {
     setStage('checking');
@@ -279,7 +280,7 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
         modelsKey,
         configurationKey,
         queryKeys.capabilities(settings.endpoint, scope),
-        queryKeys.providerCatalog(settings.endpoint),
+        catalogKey,
         queryKeys.key('provider-components', settings.endpoint, presetId),
       );
     },

@@ -63,8 +63,9 @@ import { t } from '@lingui/core/macro';
 export function ModelsSettings() {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const configuration = useQuery({
-    queryKey: queryKeys.languageModelConfiguration(settings.endpoint, connectionScope(settings)),
+    queryKey: queryKeys.languageModelConfiguration(settings.endpoint, scope),
     queryFn: ({ signal }) => repository.languageModelConfiguration(signal),
   });
   return (
@@ -74,7 +75,7 @@ export function ModelsSettings() {
         title={t`Models`}
       />
       {configuration.data ? (
-        <ModelsSettingsContent configuration={configuration.data} key={settings.endpoint} />
+        <ModelsSettingsContent configuration={configuration.data} key={scope} />
       ) : configuration.error ? (
         <div className="w-full" data-hint={configuration.error.message}>
           <StateView

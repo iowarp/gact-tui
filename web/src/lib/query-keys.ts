@@ -183,11 +183,14 @@ export const queryKeys = {
       : (['pending-interactions', endpoint] as const),
   pendingQuestions: (endpoint: string, sessionId: string) =>
     ['pending-questions', endpoint, sessionId] as const,
-  providerModels: (endpoint: string, providerId?: string) =>
+  providerModels: (endpoint: string, scope: string, providerId?: string) =>
     providerId
-      ? (['provider-models', endpoint, providerId] as const)
-      : (['provider-models', endpoint] as const),
-  providerCatalog: (endpoint: string) => ['provider-catalog', endpoint] as const,
+      ? (['provider-models', endpoint, scope, providerId] as const)
+      : (['provider-models', endpoint, scope] as const),
+  workingContext: (endpoint: string, scope: string, providerId: string, modelId: string) =>
+    ['working-context', endpoint, scope, providerId, modelId] as const,
+  providerCatalog: (endpoint: string, scope: string) =>
+    ['provider-catalog', endpoint, scope] as const,
   pendingSteers: (endpoint: string, sessionId: string) =>
     ['pending-steers', endpoint, sessionId] as const,
   queuedMessages: (endpoint: string, sessionId: string) =>

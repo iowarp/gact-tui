@@ -41,7 +41,9 @@ export function useSavedServers({ enabled = true }: { enabled?: boolean } = {}) 
           connectionScope(settings),
         ),
       }),
-      queryClient.invalidateQueries({ queryKey: queryKeys.providerCatalog(settings.endpoint) }),
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.providerCatalog(settings.endpoint, connectionScope(settings)),
+      }),
     ]);
   };
 

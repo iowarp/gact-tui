@@ -30,8 +30,8 @@ function extractFramePayload(data: unknown): unknown {
 function modelAndDefaultsQueryKeys(endpoint: string, scope: string) {
   return [
     queryKeys.sessionDefaults(endpoint, scope),
-    queryKeys.providerCatalog(endpoint),
-    queryKeys.providerModels(endpoint),
+    queryKeys.providerCatalog(endpoint, scope),
+    queryKeys.providerModels(endpoint, scope),
     queryKeys.languageModelConfiguration(endpoint, scope),
     queryKeys.capabilities(endpoint, scope),
     queryKeys.key('saved-servers', endpoint),
@@ -63,8 +63,8 @@ function invalidateProviderCatalogQueries(
   scope: string,
 ) {
   for (const queryKey of [
-    queryKeys.providerCatalog(endpoint),
-    queryKeys.providerModels(endpoint),
+    queryKeys.providerCatalog(endpoint, scope),
+    queryKeys.providerModels(endpoint, scope),
     queryKeys.languageModelConfiguration(endpoint, scope),
     queryKeys.capabilities(endpoint, scope),
     queryKeys.key('saved-servers', endpoint),
@@ -238,7 +238,7 @@ export function AuthLiveStreamSubscriber() {
               });
               if (shouldRefreshProviderModelsForDefaults(payload)) {
                 void queryClient.invalidateQueries({
-                  queryKey: queryKeys.providerModels(settings.endpoint),
+                  queryKey: queryKeys.providerModels(settings.endpoint, scope),
                 });
               }
             } else if (frame.eventName === 'provider_catalog.invalidated') {
@@ -252,19 +252,19 @@ export function AuthLiveStreamSubscriber() {
                 Array.isArray((catalogPayload as { providers?: unknown }).providers)
               ) {
                 queryClient.setQueryData(
-                  queryKeys.providerCatalog(settings.endpoint),
+                  queryKeys.providerCatalog(settings.endpoint, scope),
                   catalogPayload,
                 );
               } else {
                 void queryClient.invalidateQueries({
-                  queryKey: queryKeys.providerCatalog(settings.endpoint),
+                  queryKey: queryKeys.providerCatalog(settings.endpoint, scope),
                 });
               }
               void queryClient.invalidateQueries({
                 queryKey: queryKeys.languageModelConfiguration(settings.endpoint, scope),
               });
               void queryClient.invalidateQueries({
-                queryKey: queryKeys.providerModels(settings.endpoint),
+                queryKey: queryKeys.providerModels(settings.endpoint, scope),
               });
             } else if (frame.eventName === 'lm.provider.changed') {
               clearCachedSessionModelReferences(queryClient, settings.endpoint);
@@ -281,10 +281,10 @@ export function AuthLiveStreamSubscriber() {
                 queryKey: queryKeys.languageModelConfiguration(settings.endpoint, scope),
               });
               void queryClient.invalidateQueries({
-                queryKey: queryKeys.providerModels(settings.endpoint),
+                queryKey: queryKeys.providerModels(settings.endpoint, scope),
               });
               void queryClient.invalidateQueries({
-                queryKey: queryKeys.providerCatalog(settings.endpoint),
+                queryKey: queryKeys.providerCatalog(settings.endpoint, scope),
               });
             } else if (
               frame.eventName === 'auth.delegation.updated' ||
@@ -306,7 +306,7 @@ export function AuthLiveStreamSubscriber() {
                 queryKey: queryKeys.key('providers', settings.endpoint),
               });
               void queryClient.invalidateQueries({
-                queryKey: queryKeys.providerCatalog(settings.endpoint),
+                queryKey: queryKeys.providerCatalog(settings.endpoint, scope),
               });
               void queryClient.invalidateQueries({
                 queryKey: ['connected-storage', scope],

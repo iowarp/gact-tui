@@ -70,11 +70,15 @@ export function useApplyModelConfiguration(onApplied?: () => void) {
         queryClient.invalidateQueries({
           queryKey: queryKeys.sessionDefaults(targetEndpoint, targetScope),
         }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.providerModels(targetEndpoint, targetScope),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.providerCatalog(targetEndpoint, targetScope),
+        }),
       ];
       if (canTouchSharedEndpoint) {
         invalidations.push(
-          queryClient.invalidateQueries({ queryKey: queryKeys.providerModels(targetEndpoint) }),
-          queryClient.invalidateQueries({ queryKey: queryKeys.providerCatalog(targetEndpoint) }),
           queryClient.invalidateQueries({ queryKey: queryKeys.key('sessions', targetEndpoint) }),
         );
       }

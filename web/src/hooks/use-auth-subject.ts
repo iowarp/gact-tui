@@ -77,18 +77,18 @@ export function invalidateAuthDependents(
     subject.kind === 'model' ||
     subject.dependent_targets.length > 0
   ) {
-    void queryClient.invalidateQueries({ queryKey: queryKeys.providerCatalog(endpoint) });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.providerCatalog(endpoint, scope) });
     void queryClient.invalidateQueries({
       queryKey: queryKeys.languageModelConfiguration(endpoint, scope),
     });
     if (subject?.provider_id) {
       void queryClient.invalidateQueries({
-        queryKey: queryKeys.key('provider-models', endpoint, subject.provider_id),
+        queryKey: queryKeys.providerModels(endpoint, scope, subject.provider_id),
       });
     }
     for (const target of subject?.dependent_targets ?? []) {
       void queryClient.invalidateQueries({
-        queryKey: queryKeys.key('provider-models', endpoint, target),
+        queryKey: queryKeys.providerModels(endpoint, scope, target),
       });
     }
   }

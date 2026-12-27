@@ -149,7 +149,8 @@ export function useSettleProviderInstall() {
         return;
       }
       const configurationKey = queryKeys.languageModelConfiguration(settings.endpoint, scope);
-      const modelsKey = queryKeys.key('provider-models', settings.endpoint, providerId);
+      const modelsKey = queryKeys.providerModels(settings.endpoint, scope, providerId);
+      const catalogKey = queryKeys.providerCatalog(settings.endpoint, scope);
       const apiBase = queryClient
         .getQueryData<LanguageModelConfiguration>(configurationKey)
         ?.presets.find((preset) => preset.id === providerId)?.api_base;
@@ -161,7 +162,7 @@ export function useSettleProviderInstall() {
           queryClient.setQueryData(modelsKey, await repository.providerModels(providerId));
         }
         const catalog = await repository.providerCatalog(false, undefined, providerId);
-        queryClient.setQueryData(queryKeys.providerCatalog(settings.endpoint), catalog);
+        queryClient.setQueryData(catalogKey, catalog);
         await Promise.all(
           [
             configurationKey,

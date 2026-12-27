@@ -428,8 +428,12 @@ export function useSessionLiveStream({
         queryClient.invalidateQueries({
           queryKey: queryKeys.languageModelConfiguration(settings.endpoint, scope),
         }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.providerModels(settings.endpoint) }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.providerCatalog(settings.endpoint) }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.providerModels(settings.endpoint, scope),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.providerCatalog(settings.endpoint, scope),
+        }),
         queryClient.invalidateQueries({
           queryKey: queryKeys.sessionArtifacts(settings.endpoint, sessionId),
         }),

@@ -33,7 +33,7 @@ export function useHeldProviderRecheck(providerId: string | undefined): void {
           queryKey: queryKeys.languageModelConfiguration(settings.endpoint, scope),
         });
         void queryClient.invalidateQueries({
-          queryKey: queryKeys.providerCatalog(settings.endpoint),
+          queryKey: queryKeys.providerCatalog(settings.endpoint, scope),
         });
       });
   }, [providerId, queryClient, repository, scope, settings.endpoint]);

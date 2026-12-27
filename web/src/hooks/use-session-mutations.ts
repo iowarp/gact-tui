@@ -365,7 +365,7 @@ export function useSessionMutations({
       }
       if (provider && model) {
         void queryClient.invalidateQueries({
-          queryKey: queryKeys.providerCatalog(settings.endpoint),
+          queryKey: queryKeys.providerCatalog(settings.endpoint, connectionScope(settings)),
         });
       }
     }
