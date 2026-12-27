@@ -82,6 +82,7 @@ const useOptionalProviderAttachments = () => useContext(ProviderAttachmentsConte
 
 export type PromptInputProviderProps = PropsWithChildren<{
   initialInput?: string;
+  resetKey?: string;
 }>;
 
 /**
@@ -90,6 +91,7 @@ export type PromptInputProviderProps = PropsWithChildren<{
  */
 export const PromptInputProvider = ({
   initialInput: initialTextInput = '',
+  resetKey,
   children,
 }: PromptInputProviderProps) => {
   // ----- textInput state
@@ -100,6 +102,14 @@ export const PromptInputProvider = ({
   const [attachmentFiles, setAttachmentFiles] = useState<(UploadableFilePart & { id: string })[]>(
     [],
   );
+  // Reset lifted draft state synchronously when the connection scope changes,
+  // without remounting App or in-flight routes beneath the provider.
+  const [activeResetKey, setActiveResetKey] = useState(resetKey);
+  if (activeResetKey !== resetKey) {
+    setActiveResetKey(resetKey);
+    setTextInput(initialTextInput);
+    setAttachmentFiles([]);
+  }
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   // oxlint-disable-next-line eslint(no-empty-function)
   const openRef = useRef<() => void>(() => {});
@@ -151,7 +161,7 @@ export const PromptInputProvider = ({
     attachmentsRef.current = attachmentFiles;
   }, [attachmentFiles]);
 
-  // Cleanup blob URLs on unmount to prevent memory leaks
+  // Cleanup blob URLs when scope resets or on unmount to prevent memory leaks
   useEffect(
     () => () => {
       for (const f of attachmentsRef.current) {
@@ -160,7 +170,7 @@ export const PromptInputProvider = ({
         }
       }
     },
-    [],
+    [resetKey],
   );
 
   const openFileDialog = useCallback(() => {

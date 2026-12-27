@@ -9,7 +9,7 @@ import {
   TriangleAlertIcon,
 } from 'lucide-react';
 import { AddIcon, CloseIcon, RetryIcon } from '@/lib/icon-vocabulary';
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ConnectionAvailabilityIndicator } from '@/components/clio/connection-availability';
 import { DesktopStartingShell } from '@/components/clio/desktop-starting-shell';
@@ -276,6 +276,11 @@ export function ConnectionPage() {
     if (resolvedRoute && !searchOpen) navigate(resolvedRoute, { replace: true });
   }, [navigate, resolvedRoute, searchOpen]);
 
+  const markAutoConnectHandled = useCallback(() => {
+    autoConnectStarted.current = true;
+    setAutoConnectDispatched(true);
+  }, []);
+
   useEffect(() => {
     if (
       autoConnectStarted.current ||
@@ -285,8 +290,7 @@ export function ConnectionPage() {
       connectionIntent === 'connect'
     )
       return;
-    autoConnectStarted.current = true;
-    setAutoConnectDispatched(true);
+    markAutoConnectHandled();
     mutation.mutate(autoConnectTarget);
   }, [
     autoConnectTarget,
@@ -294,6 +298,7 @@ export function ConnectionPage() {
     searchOpen,
     credentialsReady,
     managedConnectionReady,
+    markAutoConnectHandled,
     mutation,
     recents.length,
     servedProbe.answered,
@@ -301,6 +306,8 @@ export function ConnectionPage() {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    if (mutation.isPending || connectingInRow || resolvedRoute) return;
+    markAutoConnectHandled();
     const candidate: ConnectionSettings =
       !showManualForm && selectedConnection
         ? knownCandidate(selectedConnection)
@@ -439,8 +446,7 @@ export function ConnectionPage() {
     connectingEndpoint !== undefined && sameEndpoint(connection.endpoint, connectingEndpoint);
   const stopConnecting = () => {
     attemptGeneration.current += 1;
-    autoConnectStarted.current = true;
-    setAutoConnectDispatched(true);
+    markAutoConnectHandled();
     mutation.reset();
   };
 
@@ -489,6 +495,7 @@ export function ConnectionPage() {
         ? t`Waiting for the service to start`
         : '';
   const retryKnown = (connection: KnownConnection) => {
+    markAutoConnectHandled();
     setSelectedEndpoint(connection.endpoint);
     void queryClient.invalidateQueries({
       queryKey: queryKeys.key('connection-availability', connection.endpoint),
@@ -557,7 +564,10 @@ export function ConnectionPage() {
         <DeployClioDialog
           knownServices={knownConnections}
           onOpenChange={setDeployOpen}
-          onReady={(candidate) => mutation.mutateAsync(candidate).then(() => undefined)}
+          onReady={(candidate) => {
+            markAutoConnectHandled();
+            return mutation.mutateAsync(candidate).then(() => undefined);
+          }}
           open={deployOpen}
         />
       ) : null}
@@ -715,6 +725,7 @@ export function ConnectionPage() {
                 className="flex min-h-[30px] items-center gap-2.5 rounded-[6px] px-2 text-left text-menu text-accent-foreground outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset"
                 onClick={() => {
                   attemptGeneration.current += 1;
+                  markAutoConnectHandled();
                   setManualModeRequested(true);
                   setEndpointDraft('');
                   setServiceNameDraft('');

@@ -51,7 +51,7 @@ export function RouteErrorBoundary() {
     // every navigation — not just the workspace/session changes ComposerDraftSessionBoundary
     // exists to react to. It still catches a throw from the provider or that boundary.
     <AppErrorBoundary>
-      <PromptInputProvider key={scope}>
+      <PromptInputProvider resetKey={scope}>
         <SelectionActionsProvider>
           <ComposerDraftSessionBoundary>
             {/* Global search must survive the route reset, including a shortcut
