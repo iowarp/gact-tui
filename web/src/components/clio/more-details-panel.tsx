@@ -1,6 +1,7 @@
 import type { Message, Session } from '@clio/core/v3';
 import { EyeIcon, MessageSquareQuoteIcon, QuoteIcon, SendIcon } from 'lucide-react';
 import { useMemo, useState, type FormEvent } from 'react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -52,11 +53,8 @@ export function ClioMoreDetailsPanel({
 }: ClioMoreDetailsPanelProps) {
   const [draft, setDraft] = useState('');
   const [asking, setAsking] = useState(false);
-  const { entities, messages, transcript, earlier } = useLiveSessionTranscript(
-    workspaceId,
-    side?.id,
-    'aside',
-  );
+  const { entities, messages, transcript, earlier, history, isReloading, reload } =
+    useLiveSessionTranscript(workspaceId, side?.id, 'aside');
   // The aside carries the parent's history as context; its own exchange is
   // what was created after it opened.
   const exchange = useMemo(
@@ -71,6 +69,17 @@ export function ClioMoreDetailsPanel({
   const answering = Boolean(
     side && isSessionActive(entities.sessions[side.id]?.state ?? 'completed'),
   );
+  const hasGap = history.status === 'partial' && history.reason === 'gap';
+  const gapError = hasGap ? history.error : undefined;
+  const gapWarning = Boolean(gapError) || (hasGap && !isReloading);
+  const transcriptError = transcript.error?.message;
+  const showRecoveryAlert = Boolean(
+    side && (gapWarning || (transcriptError && exchange.length > 0)),
+  );
+  const recoveryIncomplete = Boolean(
+    side && (isReloading || transcript.error || entities.stream === 'reconnecting' || hasGap),
+  );
+  const handleReload = () => reload();
   const latestAnswer = [...exchange].reverse().find((message) => message.role === 'assistant');
   const latestAnswerText = latestAnswer ? answerText(latestAnswer) : '';
   const open = Boolean(selection);
@@ -116,15 +125,42 @@ export function ClioMoreDetailsPanel({
             </div>
           </div>
         ) : null}
+        {showRecoveryAlert ? (
+          <Alert className="mx-4 mt-3 w-auto shrink-0" variant="destructive">
+            <AlertTitle>
+              {gapWarning
+                ? t`Some updates may be missing`
+                : t`The latest messages could not be loaded`}
+            </AlertTitle>
+            <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+              <span className="min-w-0 break-words">
+                {gapError ??
+                  transcriptError ??
+                  t`Reload the conversation if anything looks out of date.`}
+              </span>
+              <Button
+                className="shrink-0"
+                disabled={isReloading}
+                onClick={handleReload}
+                size="xs"
+                type="button"
+                variant="outline"
+              >
+                {isReloading ? t`Reloading…` : t`Reload`}
+              </Button>
+            </AlertDescription>
+          </Alert>
+        ) : null}
         <div className="min-h-0 flex-1" data-slot="more-details-conversation">
           {side ? (
             <ClioConversation
               actionLifecycles={entities.a2ui_action_lifecycles}
               artifacts={entities.artifacts}
               earlier={exchangeEarlier}
-              error={transcript.error?.message}
+              error={showRecoveryAlert ? undefined : transcriptError}
               loading={transcript.isPending}
               messages={exchange}
+              onReload={handleReload}
               subagents={entities.subagents}
               surfaces={entities.surfaces}
               tasks={entities.tasks}
@@ -154,8 +190,10 @@ export function ClioMoreDetailsPanel({
           />
           <div className="flex items-center justify-between gap-2">
             <Button
-              disabled={!latestAnswerText || answering}
-              onClick={() => onAddToChat(latestAnswerText)}
+              disabled={!latestAnswerText || answering || recoveryIncomplete}
+              onClick={() => {
+                if (!recoveryIncomplete && latestAnswerText) onAddToChat(latestAnswerText);
+              }}
               size="sm"
               type="button"
               variant="outline"

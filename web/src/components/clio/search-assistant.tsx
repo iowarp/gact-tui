@@ -5,6 +5,7 @@ import { ArrowLeftIcon, ChevronDownIcon, SendIcon, SparklesIcon } from 'lucide-r
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useRepository } from '@/hooks/use-repository';
@@ -57,11 +58,16 @@ export function ClioSearchAssistant({
   const question = useRef<HTMLInputElement>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string>();
-  const { entities, messages, transcript, earlier } = useLiveSessionTranscript(
-    session?.workspace_id ?? workspaceId,
-    session?.id,
-    'search',
+  const { entities, messages, transcript, earlier, history, isReloading, reload } =
+    useLiveSessionTranscript(session?.workspace_id ?? workspaceId, session?.id, 'search');
+  const hasGap = history.status === 'partial' && history.reason === 'gap';
+  const gapError = hasGap ? history.error : undefined;
+  const gapWarning = Boolean(gapError) || (hasGap && !isReloading);
+  const transcriptError = transcript.error?.message;
+  const showRecoveryAlert = Boolean(
+    session && (gapWarning || (transcriptError && messages.length > 0)),
   );
+  const handleReload = () => reload();
   const fleet = useQuery({
     queryKey: ['fleet-settings', settings.endpoint, connectionScope(settings)],
     queryFn: ({ signal }) => repository.fleetSettings(signal),
@@ -229,6 +235,32 @@ export function ClioSearchAssistant({
           {error}
         </p>
       ) : null}
+      {showRecoveryAlert ? (
+        <Alert className="mx-3 mb-3 w-auto shrink-0" variant="destructive">
+          <AlertTitle>
+            {gapWarning
+              ? t`Some updates may be missing`
+              : t`The latest messages could not be loaded`}
+          </AlertTitle>
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+            <span className="min-w-0 break-words">
+              {gapError ??
+                transcriptError ??
+                t`Reload the conversation if anything looks out of date.`}
+            </span>
+            <Button
+              className="shrink-0"
+              disabled={isReloading}
+              onClick={handleReload}
+              size="xs"
+              type="button"
+              variant="outline"
+            >
+              {isReloading ? t`Reloading…` : t`Reload`}
+            </Button>
+          </AlertDescription>
+        </Alert>
+      ) : null}
       {session ? (
         <div
           className="h-[48dvh] min-h-48 border-t"
@@ -248,7 +280,8 @@ export function ClioSearchAssistant({
             artifacts={entities.artifacts}
             surfaces={entities.surfaces}
             loading={transcript.isPending}
-            error={transcript.error?.message}
+            error={showRecoveryAlert ? undefined : transcriptError}
+            onReload={handleReload}
             onOpenFileReference={(path, location) => {
               onOpenResource?.({
                 kind: 'workspace-file',
