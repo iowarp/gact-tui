@@ -123,12 +123,22 @@ function pressedWithin(candidate: Element | null): HTMLElement | null {
   return null;
 }
 
+function focusMovedElsewhere(closingContainer: EventTarget | null): boolean {
+  const active = document.activeElement;
+  if (!active || active === document.body || active === document.documentElement) return false;
+  if (closingContainer instanceof Node && closingContainer.contains(active)) return false;
+  return true;
+}
+
 /**
  * Radix modal content returns focus only to its `Dialog.Trigger`. The palette,
  * shortcuts, settings and other dialogs opened by a shortcut or a controlled
  * `open` have none, so closing them dropped focus on the page. This returns
  * focus to whatever had it when the dialog opened, while that is still on the
  * page; a consumer's own `onCloseAutoFocus` that prevents default still wins.
+ * If another overlay or control already claimed focus while the modal closed
+ * (for example Settings -> Manage agents opening the machines popover), leave
+ * focus there and prevent Radix's fallback from pulling it back.
  */
 export function useModalFocusReturn<T extends HTMLElement>({
   ref,
@@ -187,7 +197,12 @@ export function useModalFocusReturn<T extends HTMLElement>({
         onCloseAutoFocus?.(event);
         const target = opener.current;
         opener.current = null;
-        if (event.defaultPrevented || !target?.isConnected) return;
+        if (event.defaultPrevented) return;
+        if (focusMovedElsewhere(event.currentTarget)) {
+          event.preventDefault();
+          return;
+        }
+        if (!target?.isConnected) return;
         event.preventDefault();
         target.focus({ preventScroll: true });
       },
