@@ -924,14 +924,13 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
       }
       return runEndpointWrite(endpoint, async () => {
         if (!isCurrent()) return false;
-        const displaced = recentsRef.current.find(
-          (item) => normalizedEndpointOrRaw(item.endpoint) === endpoint,
-        );
-        // Snapshot any existing saved sign-in in memory only before overwriting so
-        // cancelled, superseded, or failed replacements restore the prior sign-in
-        // instead of deleting or overwriting it.
+        // Snapshot any existing stored sign-in in memory before overwriting so
+        // cancelled, superseded, or failed replacements restore what was stored
+        // (including addresses previously evicted from the capped recents list)
+        // rather than deleting or overwriting it. Genuinely missing entries
+        // resolve to undefined; credential read errors fail before any write.
         let previousCredential: string | undefined;
-        if (normalized.token && displaced) {
+        if (normalized.token) {
           try {
             previousCredential = await readConnectionCredential(endpoint);
           } catch (error) {
@@ -943,7 +942,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
           if (!isCurrent()) return false;
         }
         let credentialMutated = false;
-        if (normalized.token && (!displaced || previousCredential !== normalized.token)) {
+        if (normalized.token && previousCredential !== normalized.token) {
           try {
             await storeConnectionCredential(endpoint, normalized.token);
             credentialMutated = true;
