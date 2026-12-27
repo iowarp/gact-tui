@@ -1,6 +1,9 @@
 import type { A2UISurface, PendingInteraction } from '@clio/core/v3';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
+import { queryKeys } from '@/lib/query-keys';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { ClioA2UISurface } from './a2ui-surface';
 import { useQuestionAnswer } from './question-answer-context';
 import { Button } from '@/components/ui/button';
@@ -42,6 +45,7 @@ function RenderedQuestionSurface({
 }) {
   const viewport = useContext(ResponseViewportContext);
   const repository = useRepository();
+  const { settings } = useConnectionSettings();
   const queries = useQueryClient();
   return (
     <div className="mb-3 min-w-0 overflow-auto" data-slot="question-a2ui">
@@ -49,17 +53,17 @@ function RenderedQuestionSurface({
         surface={surface}
         viewport={viewport}
         onRemoteAction={async (message) => {
+          const originScope = connectionScope(settings);
           await repository.a2uiAction(surface.session_id, message, {
             run_id: surface.run_id,
             message_id: surface.message_id,
             part_id: surface.part_id,
             question_id: questionId,
           });
-          await queries.invalidateQueries({
-            predicate: (query) =>
-              query.queryKey.includes('pending-interactions') ||
-              query.queryKey.includes('pending-questions'),
-          });
+          await Promise.all([
+            queries.invalidateQueries({ queryKey: queryKeys.pendingInteractions(originScope) }),
+            queries.invalidateQueries({ queryKey: queryKeys.pendingQuestions(originScope) }),
+          ]);
         }}
       />
     </div>

@@ -9,13 +9,25 @@ import {
   TriangleAlertIcon,
 } from 'lucide-react';
 import { AddIcon, CloseIcon, RetryIcon } from '@/lib/icon-vocabulary';
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ConnectionAvailabilityIndicator } from '@/components/clio/connection-availability';
 import { DesktopStartingShell } from '@/components/clio/desktop-starting-shell';
 import { restartLocalService } from '@/lib/local-startup-context';
 import { managedBootStage, type DesktopBootStage } from '@/lib/desktop-boot-stage';
-import { hasStartupMessage, useStartupMessage } from '@/lib/startup-first-message';
+import {
+  hasStartupMessage,
+  ownsStartupMessage,
+  useStartupMessage,
+} from '@/lib/startup-first-message';
 import { ConnectFrame } from '@/components/clio/connect-frame';
 import { ConnectAddressFields, ConnectErrorLine } from '@/components/clio/connect-address';
 import { IconButton } from '@/components/clio/primitives/icon-button';
@@ -38,16 +50,25 @@ import { DeployClioDialog } from '@/components/clio/deploy-clio-dialog';
 import { agentAvailabilityLabel, agentIdentity } from '@/components/clio/connection-names';
 import { KnownServiceActions } from '@/components/clio/known-service-actions';
 import { SavedHostsCheck } from '@/components/clio/saved-hosts-check';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
+import { connectionAvailabilityKey } from '@/hooks/use-connection-availability';
 import { Button } from '@/components/ui/button';
-import { useKnownConnections, type KnownConnection } from '@/hooks/use-known-connections';
+import {
+  knownConnectionKey,
+  matchesKnownConnection,
+  useKnownConnections,
+  type KnownConnection,
+} from '@/hooks/use-known-connections';
 import {
   configuredDevEndpoint,
   createRepository,
-  defaultEndpoint,
   InfrastructureTargetGoneError,
+  isIncompleteSignInCleanupError,
   normalizeEndpoint,
+  safeConnectionRemovalError,
   servedEndpoint,
+  warnIncompleteSignInCleanup,
   type ConnectionSettings,
 } from '@/lib/connection';
 import {
@@ -80,17 +101,6 @@ function connectionSourceIcon(connection: KnownConnection) {
   return ServerIcon;
 }
 
-function sameEndpoint(left: string, right: string): boolean {
-  try {
-    return normalizeEndpoint(left) === normalizeEndpoint(right);
-  } catch {
-    return left === right;
-  }
-}
-
-/** A stopped attempt must not open the agent it was connecting to. */
-class ConnectStopped extends Error {}
-
 function knownCandidate(connection: KnownConnection): ConnectionSettings {
   return {
     endpoint: connection.endpoint,
@@ -117,6 +127,9 @@ export function ConnectionPage() {
     managedInstallProgress,
     credentialError,
     retryManagedService,
+    beginSwitch,
+    cancelSwitch,
+    isCurrentSwitch,
     resolveConnection,
     connect,
     forget,
@@ -130,13 +143,18 @@ export function ConnectionPage() {
   // yet to list at all — CLIO is for non-technical people, and ip:port is
   // the non-default way in.
   const knownConnections = useKnownConnections();
+  const managedContext = useMemo(
+    () => ({ managedConnection, managedConnectionReady }),
+    [managedConnection, managedConnectionReady],
+  );
   const initialKnownConnection =
-    knownConnections.find((connection) => connection.endpoint === settings.endpoint) ??
-    knownConnections[0];
+    knownConnections.find((connection) =>
+      matchesKnownConnection(connection, settings, managedContext),
+    ) ?? knownConnections[0];
   const requestedMode = searchParams.get('mode');
   const [manualModeRequested, setManualModeRequested] = useState(requestedMode === 'address');
-  const [selectedEndpoint, setSelectedEndpoint] = useState(
-    initialKnownConnection?.endpoint ?? settings.endpoint,
+  const [selectedKey, setSelectedKey] = useState<string | undefined>(() =>
+    initialKnownConnection ? knownConnectionKey(initialKnownConnection) : undefined,
   );
   // Empty, under the example placeholder: the page's own origin or a default
   // port is not an address the person chose (spec connect-infrastructure 04).
@@ -152,9 +170,21 @@ export function ConnectionPage() {
     if (requestedMode === 'address') setManualModeRequested(true);
     if (requestedMode === 'deploy' && inTauri()) setDeployOpen(true);
   }
-  const selectedConnection = knownConnections.find(
-    (connection) => connection.endpoint === selectedEndpoint,
-  );
+  const selectedConnection =
+    (selectedKey !== undefined
+      ? knownConnections.find((connection) => knownConnectionKey(connection) === selectedKey)
+      : undefined) ?? (selectedKey === undefined ? initialKnownConnection : undefined);
+  const activeSelectedKey = selectedConnection
+    ? knownConnectionKey(selectedConnection)
+    : selectedKey;
+  const knownConnectionsRef = useRef(knownConnections);
+  const selectedKeyRef = useRef(activeSelectedKey);
+  const manualModeRef = useRef(manualModeRequested);
+  useLayoutEffect(() => {
+    knownConnectionsRef.current = knownConnections;
+    selectedKeyRef.current = activeSelectedKey;
+    manualModeRef.current = manualModeRequested;
+  }, [activeSelectedKey, knownConnections, manualModeRequested]);
   const autoConnectStarted = useRef(false);
   // Mirrors `autoConnectStarted.current` as real state -- read during
   // render below (a ref must never be, see the boot-gate comment there),
@@ -188,43 +218,113 @@ export function ConnectionPage() {
         : settings,
     [managedConnectionReady, recents.length, servedAgent, settings],
   );
-  // Bumped by "Stop connecting"; an attempt from an older generation never opens.
-  const attemptGeneration = useRef(0);
+  // Latest switch generation owned by this page; Stop or a newer surface switch
+  // invalidates it immediately, even during pending persistence.
+  const activeSwitchGeneration = useRef<number | undefined>(undefined);
+  const cancelCurrentAttempt = useCallback(() => {
+    if (activeSwitchGeneration.current !== undefined) {
+      cancelSwitch(activeSwitchGeneration.current);
+      activeSwitchGeneration.current = undefined;
+    }
+  }, [cancelSwitch]);
 
   const mutation = useMutation({
     mutationFn: async (candidate: ConnectionSettings) => {
-      const generation = attemptGeneration.current;
-      const next = await resolveConnection({
-        ...candidate,
-        endpoint: normalizeEndpoint(candidate.endpoint),
-      });
-      const repository = createRepository(next);
-      const capabilities = await assertServiceOpenable(repository, next.endpoint);
-      const rememberedRoute = lastWorkspaceRoute(next.endpoint);
-      const [workspaces, sessions] = await Promise.all([
-        repository.workspaces(),
-        connectionCandidateSessions(repository, rememberedRoute),
-      ]);
-      const target = connectionSessionTargetForRoute(rememberedRoute, workspaces, sessions);
-      const recent = latestConnectionSessionTarget(workspaces, sessions);
-      const workspace =
-        connectionWorkspaceForRoute(rememberedRoute, workspaces) ??
-        recent?.workspace ??
-        workspaces[0];
-      if (generation !== attemptGeneration.current) throw new ConnectStopped();
-      await connect(next);
-      queryClient.setQueryData(queryKeys.key('capabilities', next.endpoint), capabilities);
-      queryClient.setQueryData(queryKeys.key('workspaces', next.endpoint), workspaces);
-      // Opening a service must never persist an unused conversation. Defer the
-      // route transition while search is open, including an in-flight startup.
-      // A message typed while the local service started opens a new conversation.
-      const route =
-        target && !hasStartupMessage()
-          ? connectionSessionRoute(target)
-          : workspace
-            ? newConversationRoute(workspace.id)
-            : undefined;
-      return { next, capabilities, sessions, target: target ?? workspace, workspaces, route };
+      const generation = beginSwitch();
+      activeSwitchGeneration.current = generation;
+      const isCurrent = () => isCurrentSwitch(generation);
+      let resolved: ConnectionSettings | undefined;
+      try {
+        const next = await resolveConnection({
+          ...candidate,
+          endpoint: normalizeEndpoint(candidate.endpoint),
+        });
+        resolved = next;
+        if (!isCurrent()) return undefined;
+        const repository = createRepository(next);
+        const capabilities = await assertServiceOpenable(repository, next.endpoint);
+        if (!isCurrent()) return undefined;
+        const scope = connectionScope(next);
+        const rememberedRoute = lastWorkspaceRoute(next.endpoint, scope);
+        const [workspaces, sessions] = await Promise.all([
+          repository.workspaces(),
+          connectionCandidateSessions(repository, rememberedRoute),
+        ]);
+        if (!isCurrent()) return undefined;
+        const target = connectionSessionTargetForRoute(rememberedRoute, workspaces, sessions);
+        const recent = latestConnectionSessionTarget(workspaces, sessions);
+        const workspace =
+          connectionWorkspaceForRoute(rememberedRoute, workspaces) ??
+          recent?.workspace ??
+          workspaces[0];
+        const connected = await connect(next, { switchGeneration: generation });
+        if (!connected || !isCurrent()) return undefined;
+        queryClient.setQueryData(
+          queryKeys.capabilities(next.endpoint, scope),
+          capabilities,
+        );
+        queryClient.setQueryData(queryKeys.key('workspaces', next.endpoint), workspaces);
+        // Opening a service must never persist an unused conversation. Defer the
+        // route transition while search is open, including an in-flight startup.
+        // A message typed while the local service started opens a new conversation
+        // only for that managed local service.
+        const route =
+          target &&
+          !hasStartupMessage({ settings: next, managedConnection, managedConnectionReady })
+            ? connectionSessionRoute(target)
+            : workspace
+              ? newConversationRoute(workspace.id)
+              : undefined;
+        return {
+          generation,
+          next,
+          capabilities,
+          sessions,
+          target: target ?? workspace,
+          workspaces,
+          route,
+        };
+      } catch (error) {
+        if (!isCurrent()) {
+          if (isIncompleteSignInCleanupError(error)) {
+            warnIncompleteSignInCleanup(resolved ?? candidate, error);
+          }
+          return undefined;
+        }
+        throw error;
+      }
+    },
+  });
+  const mutationSubmittedAtRef = useRef(mutation.submittedAt);
+  useLayoutEffect(() => {
+    mutationSubmittedAtRef.current = mutation.submittedAt;
+  }, [mutation.submittedAt]);
+  const removeAndRedeploy = useMutation({
+    mutationFn: async (input: {
+      connection: KnownConnection;
+      rowKey: string;
+      submittedAt: number;
+      initiatedInManualMode: boolean;
+      initiatedSelectedKey: string | undefined;
+    }) => {
+      const removed = await forget(input.connection);
+      return { ...input, removed };
+    },
+    onSuccess: ({ removed, rowKey, submittedAt, initiatedInManualMode, initiatedSelectedKey }) => {
+      if (mutationSubmittedAtRef.current !== submittedAt) return;
+      const stillIntended = initiatedInManualMode
+        ? manualModeRef.current
+        : !manualModeRef.current && selectedKeyRef.current === initiatedSelectedKey;
+      mutation.reset();
+      if (!stillIntended || !removed) return;
+      setManualModeRequested(false);
+      if (selectedKeyRef.current === rowKey) {
+        const next = knownConnectionsRef.current.find(
+          (candidate) => knownConnectionKey(candidate) !== rowKey,
+        );
+        setSelectedKey(next ? knownConnectionKey(next) : undefined);
+      }
+      setDeployOpen(true);
     },
   });
   const setup = useMutation({
@@ -251,20 +351,68 @@ export function ConnectionPage() {
       return { session, workspaceId };
     },
     onSuccess: ({ session, workspaceId }) => {
-      if (mutation.data) {
-        rememberWorkspaceRoute(mutation.data.next.endpoint, workspaceId, session.id);
+      if (mutation.data && isCurrentSwitch(mutation.data.generation)) {
+        rememberWorkspaceRoute(
+          mutation.data.next.endpoint,
+          workspaceId,
+          session.id,
+          connectionScope(mutation.data.next),
+        );
+        navigate(
+          `/workspaces/${encodeURIComponent(workspaceId)}/sessions/${encodeURIComponent(session.id)}`,
+        );
       }
-      navigate(
-        `/workspaces/${encodeURIComponent(workspaceId)}/sessions/${encodeURIComponent(session.id)}`,
-      );
     },
   });
 
-  const waiting = useConnectionWaiting(mutation, knownConnections);
+  const retryWaitingAttempt = useCallback(
+    (candidate: ConnectionSettings) => {
+      if (
+        activeSwitchGeneration.current !== undefined &&
+        !isCurrentSwitch(activeSwitchGeneration.current)
+      ) {
+        return;
+      }
+      mutation.mutate(candidate);
+    },
+    [isCurrentSwitch, mutation],
+  );
+  const waitingAttempt = useMemo(
+    () => ({
+      isError: mutation.isError,
+      isPending: mutation.isPending,
+      error: mutation.error,
+      variables: mutation.variables,
+      submittedAt: mutation.submittedAt,
+      mutate: retryWaitingAttempt,
+    }),
+    [
+      mutation.error,
+      mutation.isError,
+      mutation.isPending,
+      mutation.submittedAt,
+      mutation.variables,
+      retryWaitingAttempt,
+    ],
+  );
+  const waiting = useConnectionWaiting(waitingAttempt, knownConnections, managedContext);
   const resolvedRoute = mutation.data?.route;
+  const resolvedGeneration = mutation.data?.generation;
   useEffect(() => {
-    if (resolvedRoute && !searchOpen) navigate(resolvedRoute, { replace: true });
-  }, [navigate, resolvedRoute, searchOpen]);
+    if (
+      resolvedRoute &&
+      !searchOpen &&
+      resolvedGeneration !== undefined &&
+      isCurrentSwitch(resolvedGeneration)
+    ) {
+      navigate(resolvedRoute, { replace: true });
+    }
+  }, [isCurrentSwitch, navigate, resolvedGeneration, resolvedRoute, searchOpen]);
+
+  const markAutoConnectHandled = useCallback(() => {
+    autoConnectStarted.current = true;
+    setAutoConnectDispatched(true);
+  }, []);
 
   useEffect(() => {
     if (
@@ -275,8 +423,7 @@ export function ConnectionPage() {
       connectionIntent === 'connect'
     )
       return;
-    autoConnectStarted.current = true;
-    setAutoConnectDispatched(true);
+    markAutoConnectHandled();
     mutation.mutate(autoConnectTarget);
   }, [
     autoConnectTarget,
@@ -284,6 +431,7 @@ export function ConnectionPage() {
     searchOpen,
     credentialsReady,
     managedConnectionReady,
+    markAutoConnectHandled,
     mutation,
     recents.length,
     servedProbe.answered,
@@ -291,6 +439,9 @@ export function ConnectionPage() {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    if (mutation.isPending || connectingInRow || resolvedRoute) return;
+    markAutoConnectHandled();
+    removeAndRedeploy.reset();
     const candidate: ConnectionSettings =
       !showManualForm && selectedConnection
         ? knownCandidate(selectedConnection)
@@ -354,11 +505,15 @@ export function ConnectionPage() {
       // flash the form in between.
       (autoConnectDispatched && waiting.retrying) ||
       (Boolean(resolvedRoute) && !searchOpen));
-  const attemptEndpoint = mutation.variables?.endpoint ?? autoConnectTarget.endpoint;
+  const attemptTarget = mutation.variables ?? autoConnectTarget;
   // Only the desktop's own agent starts on this computer; anything else is reached, not started.
   const attemptIsLocal =
     !credentialsReady ||
-    (managedConnection !== undefined && sameEndpoint(attemptEndpoint, managedConnection.endpoint));
+    ownsStartupMessage({
+      settings: attemptTarget,
+      managedConnection,
+      managedConnectionReady,
+    });
   if (bootHold && attemptIsLocal) {
     return (
       <DesktopStartingShell
@@ -397,24 +552,26 @@ export function ConnectionPage() {
 
   // Connecting to an agent elsewhere shows its progress in that agent's row (spec
   // connect-infrastructure "Connecting"): one line, one action.
-  const connectingEndpoint =
+  const connectingTarget =
     mutation.isPending || waiting.retrying || (Boolean(resolvedRoute) && !searchOpen)
-      ? mutation.variables?.endpoint
+      ? mutation.variables
       : bootHold
-        ? autoConnectTarget.endpoint
+        ? autoConnectTarget
         : undefined;
   const connectingKnown =
-    connectingEndpoint === undefined
+    connectingTarget === undefined
       ? undefined
       : knownConnections.find((connection) =>
-          sameEndpoint(connection.endpoint, connectingEndpoint),
+          matchesKnownConnection(connection, connectingTarget, managedContext),
         );
   // An agent-served page with nothing remembered is connecting to its own origin.
   const connectingRow: KnownConnection | undefined =
-    connectingEndpoint !== undefined && connectingKnown === undefined && !manualModeRequested
+    connectingTarget !== undefined && connectingKnown === undefined && !manualModeRequested
       ? {
-          endpoint: connectingEndpoint,
-          label: mutation.variables?.label,
+          endpoint: connectingTarget.endpoint,
+          label: connectingTarget.label,
+          location: connectingTarget.location,
+          infrastructure: connectingTarget.infrastructure,
           source: 'recent',
           availability: { state: 'checking', label: t`Connecting`, detail: t`Connecting…` },
         }
@@ -422,20 +579,28 @@ export function ConnectionPage() {
   const rows = connectingRow ? [connectingRow, ...knownConnections] : knownConnections;
   const showManualForm = manualModeRequested || rows.length === 0;
   const isConnectingRow = (connection: KnownConnection) =>
-    connectingEndpoint !== undefined && sameEndpoint(connection.endpoint, connectingEndpoint);
+    connectingTarget !== undefined &&
+    (connection === connectingRow ||
+      matchesKnownConnection(connection, connectingTarget, managedContext));
   const stopConnecting = () => {
-    attemptGeneration.current += 1;
-    autoConnectStarted.current = true;
-    setAutoConnectDispatched(true);
+    cancelCurrentAttempt();
+    markAutoConnectHandled();
+    removeAndRedeploy.reset();
     mutation.reset();
   };
 
   const knownMode = !showManualForm;
-  const connectingInRow = knownMode && connectingEndpoint !== undefined;
-  const emptyService = mutation.isSuccess && !mutation.data.target;
+  const connectingInRow = knownMode && connectingTarget !== undefined;
+  const emptyService =
+    mutation.isSuccess &&
+    mutation.data !== undefined &&
+    !mutation.data.target &&
+    isCurrentSwitch(mutation.data.generation);
   const canCancelManual = showManualForm && knownConnections.length > 0;
   const backToKnown = () => {
+    if (mutation.isPending) cancelCurrentAttempt();
     setManualModeRequested(false);
+    removeAndRedeploy.reset();
     mutation.reset();
   };
   const cancelManual = backToKnown;
@@ -450,12 +615,12 @@ export function ConnectionPage() {
   const selectedFailed =
     knownMode &&
     selectedConnection !== undefined &&
-    availabilityFailed(availabilityAfterAttempt(selectedConnection, mutation));
+    availabilityFailed(availabilityAfterAttempt(selectedConnection, mutation, managedContext));
   // The row already carries "no answer from …", so the form does not repeat it.
   const errorShownInRow =
     selectedFailed &&
     selectedConnection !== undefined &&
-    noAnswer(attemptErrorFor(selectedConnection, mutation));
+    noAnswer(attemptErrorFor(selectedConnection, mutation, managedContext));
   // One persistent polite region carries connection progress; regions inserted
   // together with their text are not reliably announced.
   const connectingConnection = connectingInRow ? rows.find(isConnectingRow) : undefined;
@@ -475,12 +640,24 @@ export function ConnectionPage() {
         ? t`Waiting for the service to start`
         : '';
   const retryKnown = (connection: KnownConnection) => {
-    setSelectedEndpoint(connection.endpoint);
+    markAutoConnectHandled();
+    removeAndRedeploy.reset();
+    setSelectedKey(knownConnectionKey(connection));
     void queryClient.invalidateQueries({
-      queryKey: queryKeys.key('connection-availability', connection.endpoint),
+      queryKey: connectionAvailabilityKey(connection),
+      exact: true,
     });
     mutation.mutate(knownCandidate(connection));
   };
+  const goneTarget =
+    mutation.error instanceof InfrastructureTargetGoneError ? mutation.variables : undefined;
+  const goneEndpoint = goneTarget?.endpoint;
+  const goneRow = goneTarget
+    ? knownConnections.find(
+        (item) =>
+          item.source === 'recent' && matchesKnownConnection(item, goneTarget, managedContext),
+      )
+    : undefined;
 
   const closeLabel = t`Back to the agent list`;
   const frame = (
@@ -543,11 +720,21 @@ export function ConnectionPage() {
         <DeployClioDialog
           knownServices={knownConnections}
           onOpenChange={setDeployOpen}
-          onReady={(candidate) => mutation.mutateAsync(candidate).then(() => undefined)}
+          onReady={async (candidate, signal) => {
+            if (signal?.aborted) return;
+            markAutoConnectHandled();
+            const onAbort = () => cancelCurrentAttempt();
+            signal?.addEventListener('abort', onAbort, { once: true });
+            try {
+              await mutation.mutateAsync(candidate);
+            } finally {
+              signal?.removeEventListener('abort', onAbort);
+            }
+          }}
           open={deployOpen}
         />
       ) : null}
-      {emptyService ? (
+      {emptyService && mutation.data ? (
         <ConnectionEmptyService
           error={setup.error?.message}
           onCreate={(input) => setup.mutateAsync(input).then(() => undefined)}
@@ -568,7 +755,8 @@ export function ConnectionPage() {
           {knownMode ? (
             <div className="-mx-2 flex min-w-0 flex-col" role="group" aria-label={t`Switch to`}>
               {rows.map((connection) => {
-                const selected = connection.endpoint === selectedEndpoint;
+                const rowKey = knownConnectionKey(connection);
+                const selected = rowKey === activeSelectedKey;
                 const Icon = connectionSourceIcon(connection);
                 // The CLIO menu's identity: the name leads; the address is secondary.
                 const identity = agentIdentity(
@@ -578,7 +766,7 @@ export function ConnectionPage() {
                 );
                 const name = identity.name;
                 const connecting = isConnectingRow(connection);
-                const availability = availabilityAfterAttempt(connection, mutation);
+                const availability = availabilityAfterAttempt(connection, mutation, managedContext);
                 const failed = !connecting && availabilityFailed(availability);
                 const connectingDetail = connection.availability.starting
                   ? connection.availability.detail
@@ -604,7 +792,7 @@ export function ConnectionPage() {
                               ...availability,
                               label: agentAvailabilityLabel(
                                 availability,
-                                connection.endpoint === settings.endpoint,
+                                matchesKnownConnection(connection, settings, managedContext),
                               ),
                             }}
                             // Above the title's row-wide click target, like the row's other controls.
@@ -638,7 +826,7 @@ export function ConnectionPage() {
                             className="size-3 shrink-0 text-destructive"
                           />
                           <span className="min-w-0 truncate">
-                            {knownServiceFailure(connection, availability, mutation)}
+                            {knownServiceFailure(connection, availability, mutation, managedContext)}
                           </span>
                         </span>
                       ) : (
@@ -646,7 +834,7 @@ export function ConnectionPage() {
                       )
                     }
                     icon={<Icon />}
-                    key={connection.endpoint}
+                    key={rowKey}
                     layout="stacked"
                     primaryAction={
                       connecting ? (
@@ -662,17 +850,33 @@ export function ConnectionPage() {
                       ) : (
                         <span className="relative z-10">
                           <KnownServiceActions
-                            canForget={connection.source !== 'managed'}
+                            canForget={connection.source === 'recent'}
                             known={knownConnections}
                             name={name}
-                            onForget={() => {
-                              const next = knownConnections.find(
-                                (candidate) => candidate.endpoint !== connection.endpoint,
-                              );
-                              void forget(connection.endpoint);
-                              if (selectedEndpoint === connection.endpoint) {
-                                if (next) setSelectedEndpoint(next.endpoint);
-                                else setManualModeRequested(true);
+                            onForget={async () => {
+                              const removed = await forget(connection);
+                              if (!removed) return;
+                              if (
+                                mutation.isError &&
+                                mutation.variables &&
+                                matchesKnownConnection(
+                                  connection,
+                                  mutation.variables,
+                                  managedContext,
+                                )
+                              ) {
+                                removeAndRedeploy.reset();
+                                mutation.reset();
+                              }
+                              if (selectedKeyRef.current === rowKey) {
+                                const next = knownConnectionsRef.current.find(
+                                  (candidate) => knownConnectionKey(candidate) !== rowKey,
+                                );
+                                if (next) setSelectedKey(knownConnectionKey(next));
+                                else {
+                                  setSelectedKey(undefined);
+                                  setManualModeRequested(true);
+                                }
                               }
                             }}
                             onRename={(label) => rename(connection, label)}
@@ -687,7 +891,10 @@ export function ConnectionPage() {
                       <button
                         aria-pressed={selected}
                         className="text-left outline-none after:absolute after:inset-0 after:rounded-[6px] focus-visible:after:ring-1 focus-visible:after:ring-ring focus-visible:after:ring-inset"
-                        onClick={() => setSelectedEndpoint(connection.endpoint)}
+                        onClick={() => {
+                          removeAndRedeploy.reset();
+                          setSelectedKey(rowKey);
+                        }}
                         type="button"
                       >
                         {name}
@@ -700,11 +907,13 @@ export function ConnectionPage() {
               <button
                 className="flex min-h-[30px] items-center gap-2.5 rounded-[6px] px-2 text-left text-menu text-accent-foreground outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset"
                 onClick={() => {
-                  attemptGeneration.current += 1;
+                  cancelCurrentAttempt();
+                  markAutoConnectHandled();
                   setManualModeRequested(true);
                   setEndpointDraft('');
                   setServiceNameDraft('');
                   setToken('');
+                  removeAndRedeploy.reset();
                   mutation.reset();
                 }}
                 type="button"
@@ -728,34 +937,70 @@ export function ConnectionPage() {
             <ConnectionWaitingNotice availability={waiting.availability} />
           ) : null}
           {mutation.error && !waiting.waiting && !errorShownInRow && !connectingInRow ? (
-            <ConnectErrorLine
-              error={mutation.error}
-              onRetry={mutation.variables ? () => mutation.mutate(mutation.variables) : undefined}
-              recovery={
-                mutation.error instanceof InfrastructureTargetGoneError && mutation.variables ? (
-                  <Button
-                    onClick={() => {
-                      const goneEndpoint = mutation.variables.endpoint;
-                      void forget(goneEndpoint);
-                      mutation.reset();
-                      setManualModeRequested(false);
-                      setSelectedEndpoint((current) =>
-                        current === goneEndpoint ? defaultEndpoint() : current,
-                      );
-                      setDeployOpen(true);
-                    }}
-                    size="compact"
-                    type="button"
-                    variant="outline"
-                  >
-                    {t`Remove and redeploy`}
-                  </Button>
-                ) : undefined
-              }
-              // A failed row already reads "Can't connect"; the line adds only the reason.
-              title={selectedFailed ? undefined : t`Can't connect`}
-              tokenSent={Boolean(mutation.variables?.token)}
-            />
+            <>
+              <ConnectErrorLine
+                error={mutation.error}
+                onRetry={
+                  mutation.variables
+                    ? () => {
+                        removeAndRedeploy.reset();
+                        mutation.mutate(mutation.variables);
+                      }
+                    : undefined
+                }
+                recovery={
+                  goneRow ? (
+                    <Button
+                      disabled={removeAndRedeploy.isPending}
+                      onClick={() =>
+                        removeAndRedeploy.mutate({
+                          connection: goneRow,
+                          rowKey: knownConnectionKey(goneRow),
+                          submittedAt: mutation.submittedAt,
+                          initiatedInManualMode: manualModeRequested,
+                          initiatedSelectedKey: selectedKeyRef.current,
+                        })
+                      }
+                      size="compact"
+                      type="button"
+                      variant="outline"
+                    >
+                      {removeAndRedeploy.isPending ? t`Removing…` : t`Remove and redeploy`}
+                    </Button>
+                  ) : goneEndpoint && inTauri() ? (
+                    <Button
+                      onClick={() => {
+                        removeAndRedeploy.reset();
+                        mutation.reset();
+                        setManualModeRequested(false);
+                        setDeployOpen(true);
+                      }}
+                      size="compact"
+                      type="button"
+                      variant="outline"
+                    >
+                      {t`Deploy ${agent}`}
+                    </Button>
+                  ) : undefined
+                }
+                // A failed row already reads "Can't connect"; the line adds only the reason.
+                title={selectedFailed ? undefined : t`Can't connect`}
+                tokenSent={Boolean(mutation.variables?.token)}
+              />
+              {removeAndRedeploy.error ? (
+                <p className="text-xs text-destructive" role="alert">
+                  {safeConnectionRemovalError(
+                    removeAndRedeploy.error,
+                    t`Could not remove ${ph({
+                      target:
+                        mutation.variables?.label?.trim() ||
+                        mutation.variables?.endpoint ||
+                        agent,
+                    })}`,
+                  )}
+                </p>
+              ) : null}
+            </>
           ) : null}
           {!mutation.error && credentialError ? (
             <ConnectErrorLine

@@ -16,7 +16,10 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { NewConversationIcon } from '@/lib/icon-vocabulary';
+import { connectionScope } from '@/lib/connection-scope';
 import { inTauri } from '@/lib/transport/tauri-runtime';
+import { newConversationRoute, returnRouteFromState } from '@/lib/workspace-route-memory';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { hasTrafficLights } from '@/tauri/window-chrome';
 import { BrandIcon } from './brand-icon';
 import { WindowBandLead } from './app-window-band';
@@ -52,7 +55,17 @@ export function NavigationHeader({
   const { state: sidebarState, isMobile, setOpenMobile } = useSidebar();
   const location = useLocation();
   const navigate = useNavigate();
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const activityActive = location.pathname === '/activity';
+  const activityReturnFrom = (() => {
+    if (location.pathname.startsWith('/workspaces/')) {
+      return `${location.pathname}${location.search}`;
+    }
+    const inherited = returnRouteFromState(location.state, settings.endpoint, scope);
+    if (inherited.startsWith('/workspaces/')) return inherited;
+    return activeWorkspaceId ? newConversationRoute(activeWorkspaceId) : inherited;
+  })();
   const commandKeyHeld = useCommandKeyHeld();
   const desktopWindow = inTauri();
   const trailing = (
@@ -193,7 +206,11 @@ export function NavigationHeader({
             onClick={() => {
               if (isMobile) setOpenMobile(false);
               void navigate('/activity', {
-                state: { returnTo: `${location.pathname}${location.search}` },
+                state: {
+                  endpoint: settings.endpoint,
+                  scope,
+                  from: activityReturnFrom,
+                },
               });
             }}
             tooltip={t`Activity`}

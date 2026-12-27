@@ -2,6 +2,11 @@ import { PROTOCOL_VERSION, TransportError, type ServiceStartFailure } from '@cli
 import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { createRepository, type ConnectionSettings, type SavedConnection } from '@/lib/connection';
+import {
+  connectionIdentityKey,
+  isSameConnectionIdentity,
+  type ConnectionIdentityInput,
+} from '@/lib/connection-scope';
 import { ServiceVersionError } from '@/lib/service-version-error';
 import { HISTORY_MODE_DETAIL, HISTORY_MODE_LABEL, isHistoryMode } from '@/lib/context-mode';
 import { unavailableDefaultMarketplace } from '@/lib/default-marketplace-health';
@@ -93,17 +98,47 @@ const CHECKING_CONNECTION: ConnectionAvailability = {
   detail: t`Checking this service now.`,
 };
 
-/** Return the latest probe result for a saved endpoint. */
-export function connectionAvailability(
-  availability: ConnectionAvailabilityMap,
-  endpoint: string,
-): ConnectionAvailability {
-  return availability[endpoint] ?? CHECKING_CONNECTION;
+export type ConnectionAvailabilityTarget =
+  | string
+  | Pick<ConnectionIdentityInput, 'endpoint' | 'infrastructure'>
+  | undefined;
+
+/**
+ * Key for indexing availability maps and probe cache entries.
+ * Non-infrastructure connections (and bare addresses) keep their legacy address
+ * key so managed startup and local views share one probe; infrastructure
+ * connections include `(targetId, serviceId)` so distinct SSH targets reusing
+ * an address never inherit each other's availability or prior starting state.
+ */
+export function connectionAvailabilityId(target: ConnectionAvailabilityTarget): string {
+  if (!target) return '';
+  if (typeof target === 'string') return target;
+  if (!target.infrastructure) return target.endpoint;
+  return connectionIdentityKey({
+    endpoint: target.endpoint,
+    infrastructure: target.infrastructure,
+  });
 }
 
-/** One probe per address, shared by every view that shows its availability. */
-export function connectionAvailabilityKey(endpoint: string | undefined) {
-  return queryKeys.key('connection-availability', endpoint ?? '');
+/** Return the latest probe result for a connection or bare address. */
+export function connectionAvailability(
+  availability: ConnectionAvailabilityMap,
+  target: ConnectionAvailabilityTarget,
+): ConnectionAvailability {
+  return availability[connectionAvailabilityId(target)] ?? CHECKING_CONNECTION;
+}
+
+/** One probe per connection identity, shared by every view that shows its availability. */
+export function connectionAvailabilityKey(target: ConnectionAvailabilityTarget) {
+  if (!target || typeof target === 'string' || !target.infrastructure) {
+    const endpoint = typeof target === 'string' ? target : (target?.endpoint ?? '');
+    return queryKeys.key('connection-availability', endpoint);
+  }
+  return queryKeys.key(
+    'connection-availability',
+    target.endpoint,
+    connectionAvailabilityId(target),
+  );
 }
 
 /** Probe remembered services without changing the active connection. */
@@ -115,28 +150,34 @@ export function useConnectionAvailabilities(
   // `combine` is structurally shared, so the answers keep their identity until a
   // probe actually changes one and the menus reading them do not re-render per poll.
   const answers = useQueries({
-    queries: connections.map((connection) => ({
-      queryKey: connectionAvailabilityKey(connection.endpoint),
-      queryFn: async ({ signal }: { signal: AbortSignal }) => {
-        const resolved = await resolveConnection(connection);
-        const previous = queryClient.getQueryData<ConnectionAvailability>(
-          connectionAvailabilityKey(connection.endpoint),
-        );
-        return probeConnection(resolved, signal, previous);
-      },
-      refetchInterval: connectionProbeInterval,
-      retry: CONNECTION_PROBE_RETRIES,
-      retryDelay: (attempt: number) =>
-        Math.min(CONNECTION_PROBE_RETRY_BASE_MS * 2 ** attempt, CONNECTION_PROBE_RETRY_MAX_MS),
-      staleTime: CONNECTION_PROBE_STALE_TIME_MS,
-    })),
+    queries: connections.map((connection) => {
+      const key = connectionAvailabilityKey(connection);
+      return {
+        queryKey: key,
+        queryFn: async ({ signal }: { signal: AbortSignal }) => {
+          const resolved = await resolveConnection(connection);
+          const previous = isSameConnectionIdentity(
+            { endpoint: connection.endpoint, infrastructure: connection.infrastructure },
+            { endpoint: resolved.endpoint, infrastructure: resolved.infrastructure },
+          )
+            ? queryClient.getQueryData<ConnectionAvailability>(key)
+            : undefined;
+          return probeConnection(resolved, signal, previous);
+        },
+        refetchInterval: connectionProbeInterval,
+        retry: CONNECTION_PROBE_RETRIES,
+        retryDelay: (attempt: number) =>
+          Math.min(CONNECTION_PROBE_RETRY_BASE_MS * 2 ** attempt, CONNECTION_PROBE_RETRY_MAX_MS),
+        staleTime: CONNECTION_PROBE_STALE_TIME_MS,
+      };
+    }),
     combine: (results) => results.map((query) => query.data ?? availabilityFromError(query.error)),
   });
 
   const fresh = useMemo(
     () =>
       connections.map((connection, index) => ({
-        endpoint: connection.endpoint,
+        id: connectionAvailabilityId(connection),
         availability: answers[index] ?? CHECKING_CONNECTION,
       })),
     [connections, answers],
@@ -144,22 +185,28 @@ export function useConnectionAvailabilities(
   // A re-probe of a service that never answered clears the query's error, so
   // keep showing the last settled answer instead of flashing back to Checking.
   const [settled, setSettled] = useState<ConnectionAvailabilityMap>({});
+  const activeIds = new Set(fresh.map(({ id }) => id));
+  const hasStaleSettled = Object.keys(settled).some((id) => !activeIds.has(id));
   const changed = fresh.filter(
-    ({ endpoint, availability }) =>
-      !isChecking(availability) && !sameAvailability(settled[endpoint], availability),
+    ({ id, availability }) =>
+      !isChecking(availability) && !sameAvailability(settled[id], availability),
   );
-  if (changed.length > 0) {
-    setSettled({
-      ...settled,
-      ...Object.fromEntries(changed.map(({ endpoint, availability }) => [endpoint, availability])),
-    });
+  if (hasStaleSettled || changed.length > 0) {
+    const next: Record<string, ConnectionAvailability> = {};
+    for (const id of activeIds) {
+      if (settled[id]) next[id] = settled[id];
+    }
+    for (const { id, availability } of changed) {
+      next[id] = availability;
+    }
+    setSettled(next);
   }
   return useMemo(
     () =>
       Object.fromEntries(
-        fresh.map(({ endpoint, availability }) => [
-          endpoint,
-          isChecking(availability) ? (settled[endpoint] ?? availability) : availability,
+        fresh.map(({ id, availability }) => [
+          id,
+          isChecking(availability) ? (settled[id] ?? availability) : availability,
         ]),
       ),
     [fresh, settled],
@@ -288,7 +335,9 @@ function sameAvailability(
     left.label === right.label &&
     left.detail === right.detail &&
     left.diagnostics === right.diagnostics &&
-    left.reason === right.reason
+    left.reason === right.reason &&
+    left.starting === right.starting &&
+    left.startFailed === right.startFailed
   );
 }
 

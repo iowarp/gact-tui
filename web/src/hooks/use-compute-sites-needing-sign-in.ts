@@ -95,7 +95,7 @@ export function useComputeSitesNeedingSignIn(): readonly ComputeEndpoint[] {
   const pages = usePluginPages();
   const page = useMemo(() => findComputePage(pages), [pages]);
   const pageId = page?.id ?? '';
-  const pageState = usePluginPageState(pageId);
+  const pageState = usePluginPageState(pageId, scope);
 
   const pageSurfaces = pageState?.surfaces;
   const rawSitesNeedingSignIn = useMemo(() => {
@@ -131,15 +131,15 @@ export function useComputeSitesNeedingSignIn(): readonly ComputeEndpoint[] {
   const needsInitialRead = Boolean(page?.available) && (!pageState || pageState.stale);
   useEffect(() => {
     if (!needsInitialRead || !page) return;
-    void openPluginPage(repository, page.id);
-  }, [needsInitialRead, page, repository]);
+    void openPluginPage(repository, page.id, { scope });
+  }, [needsInitialRead, page, repository, scope]);
 
   const hasSignInNeeded = sitesNeedingSignIn.length > 0;
   useEffect(() => {
     if (!page?.available) return;
     const refresh = () => {
       if (document.visibilityState === 'hidden') return;
-      void openPluginPage(repository, page.id);
+      void openPluginPage(repository, page.id, { scope });
     };
     const timer = window.setInterval(
       refresh,
@@ -150,7 +150,7 @@ export function useComputeSitesNeedingSignIn(): readonly ComputeEndpoint[] {
       window.clearInterval(timer);
       window.removeEventListener('focus', refresh);
     };
-  }, [hasSignInNeeded, page, repository]);
+  }, [hasSignInNeeded, page, repository, scope]);
 
   return sitesNeedingSignIn;
 }

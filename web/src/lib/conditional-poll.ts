@@ -1,4 +1,5 @@
-import { hashKey, type QueryClient, type QueryKey } from '@tanstack/react-query';
+import { hashKey, type Query, type QueryClient, type QueryKey } from '@tanstack/react-query';
+import { queryKeys } from '@/lib/query-keys';
 import type {
   AsyncProcess,
   ConditionalReadResult,
@@ -28,16 +29,87 @@ const unconditionalOnce = new Set<string>();
 /** Clear cached ETags and force the next conditional interaction read to be unconditional. */
 export function resetConditionalInteractions(
   queryClient: QueryClient,
-  endpoint: string,
+  scope: string,
 ): void {
   const queries = queryClient.getQueryCache?.().findAll({
-    queryKey: ['pending-interactions', endpoint],
+    queryKey: queryKeys.pendingInteractions(scope),
   });
   if (!queries) return;
   for (const query of queries) {
     etagCache.delete(query.queryHash);
     unconditionalOnce.add(query.queryHash);
   }
+}
+
+/**
+ * Reset delta/paginated Activity queries (`processes` active & history plus
+ * `execution-provenance`) so the next read fetches an authoritative first page
+ * without `updated_since`, `cursor`, or `If-None-Match` after Undo/rewind or
+ * recovery.
+ */
+export function resetSessionActivityQueries(
+  queryClient: QueryClient,
+  _endpoint: string,
+  sessionId: string,
+  options: {
+    scope: string;
+    includeFamilyProvenance?: boolean;
+    predicate?: (query: Query) => boolean;
+  },
+): Promise<unknown> {
+  const processesKey = queryKeys.sessionObservabilityDetail(options.scope, sessionId, 'processes');
+  const provenanceKey = options.includeFamilyProvenance
+    ? queryKeys.key('execution-provenance', options.scope)
+    : queryKeys.key('execution-provenance', options.scope, sessionId);
+  const predicate = options.predicate;
+  return Promise.all([
+    queryClient.resetQueries({ queryKey: processesKey, predicate }),
+    queryClient.resetQueries({ queryKey: provenanceKey, predicate }),
+  ]);
+}
+
+function provenanceTouchesSessions(
+  data: unknown,
+  affectedSessionIds: ReadonlySet<string>,
+): boolean {
+  if (!data || typeof data !== 'object') return false;
+  const provenance = data as Partial<ExecutionProvenanceResult>;
+  if (typeof provenance.session_id === 'string' && affectedSessionIds.has(provenance.session_id)) {
+    return true;
+  }
+  if (
+    typeof provenance.root_session_id === 'string' &&
+    affectedSessionIds.has(provenance.root_session_id)
+  ) {
+    return true;
+  }
+  return Boolean(
+    provenance.session_lineage?.some((entry) => affectedSessionIds.has(entry.session_id)),
+  );
+}
+
+/**
+ * Reset execution-provenance queries for a batch of affected sessions and their
+ * related family sessions in one pass, without touching unrelated sessions on
+ * the same endpoint or connection scope.
+ */
+export function resetFamilyExecutionProvenanceQueries(
+  queryClient: QueryClient,
+  scope: string,
+  affectedSessionIds: ReadonlySet<string>,
+  relatedFamilyIds: ReadonlySet<string> = affectedSessionIds,
+): Promise<unknown> {
+  if (affectedSessionIds.size === 0 && relatedFamilyIds.size === 0) return Promise.resolve();
+  return queryClient.resetQueries({
+    queryKey: queryKeys.key('execution-provenance', scope),
+    predicate: (query) => {
+      const targetSessionId = query.queryKey[2];
+      if (typeof targetSessionId === 'string' && relatedFamilyIds.has(targetSessionId)) {
+        return true;
+      }
+      return provenanceTouchesSessions(query.state.data, affectedSessionIds);
+    },
+  });
 }
 
 /** Read the ETag associated with a cached React Query entry for the same request key. */

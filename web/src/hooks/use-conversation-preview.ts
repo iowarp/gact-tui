@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { TRANSCRIPT_PAGE_SIZE } from '@/lib/runtime-limits';
 import { sessionArtifactEntities } from '@/lib/session-artifacts';
@@ -12,15 +13,16 @@ import { useRepository } from './use-repository';
 export function useConversationPreview(sessionId: string) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const transcript = useQuery({
-    queryKey: queryKeys.transcript(settings.endpoint, sessionId, 'preview'),
+    queryKey: queryKeys.transcript(scope, sessionId, 'preview'),
     queryFn: ({ signal }) =>
       repository.transcript(sessionId, signal, { limit: TRANSCRIPT_PAGE_SIZE }),
     enabled: Boolean(sessionId),
     staleTime: 5000,
   });
   const artifacts = useQuery({
-    queryKey: queryKeys.key('session-artifacts', settings.endpoint, sessionId),
+    queryKey: queryKeys.sessionArtifacts(scope, sessionId),
     queryFn: ({ signal }) => repository.sessionArtifacts(sessionId, signal),
     enabled: Boolean(sessionId),
     staleTime: 5000,

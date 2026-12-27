@@ -2,7 +2,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { invalidateQueriesInBackground } from '@/lib/query-invalidation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRepository } from '@/hooks/use-repository';
-import { useConnectionSettings } from '@/providers/connection-provider';
+import { useConnectionActionOrigin } from './use-connection-action-origin';
 import { sessionObservabilityQueryKey } from './use-session-observability';
 
 /**
@@ -12,20 +12,22 @@ import { sessionObservabilityQueryKey } from './use-session-observability';
 export function useSessionCommands(sessionId: string, workspaceId: string) {
   const repository = useRepository();
   const queryClient = useQueryClient();
-  const { settings } = useConnectionSettings();
+  const { endpoint, scope, captureOrigin } = useConnectionActionOrigin();
   const commands = useQuery({
-    queryKey: queryKeys.key('commands', settings.endpoint, workspaceId, sessionId),
+    queryKey: queryKeys.key('commands', endpoint, workspaceId, sessionId),
     queryFn: ({ signal }) => repository.commands(signal, { sessionId, workspaceId }),
     enabled: Boolean(workspaceId),
   });
   const execute = useMutation({
-    mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'command'),
+    mutationKey: queryKeys.sessionAction(endpoint, sessionId, 'command'),
+    onMutate: captureOrigin,
     mutationFn: ({ commandId, input }: { commandId: string; input: string }) =>
       repository.dispatchCommand(sessionId, commandId, input),
-    onSuccess: () => {
+    onSuccess: (_result, _variables, origin) => {
+      const targetScope = origin?.scope ?? scope;
       invalidateQueriesInBackground(queryClient, [
-        queryKeys.key('transcript', settings.endpoint, sessionId),
-        sessionObservabilityQueryKey(settings.endpoint, sessionId),
+        queryKeys.transcript(targetScope, sessionId),
+        sessionObservabilityQueryKey(targetScope, sessionId),
       ]);
     },
   });

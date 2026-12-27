@@ -1,6 +1,7 @@
+import { TransportError } from '@clio/core/v3';
 import { useMutation } from '@tanstack/react-query';
 import { CopyIcon, LaptopIcon, ServerIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
@@ -27,15 +28,31 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import type { ConnectionAvailability } from '@/hooks/use-connection-availability';
-import { useKnownConnections, type KnownConnection } from '@/hooks/use-known-connections';
+import {
+  ServiceTimeoutError,
+  type ConnectionAvailability,
+} from '@/hooks/use-connection-availability';
+import {
+  knownConnectionKey,
+  matchesKnownConnection,
+  useKnownConnections,
+  type KnownConnection,
+} from '@/hooks/use-known-connections';
 import { useSwitchConnection } from '@/hooks/use-switch-connection';
 import { vocab } from '@/lib/brand-vocabulary';
 import { AFTER_DIALOG, announce } from '@/lib/announce';
 import { copyText } from '@/lib/clipboard';
-import { normalizeEndpoint, type ConnectionSettings } from '@/lib/connection';
+import {
+  ConnectionUserFacingError,
+  InfrastructureTargetGoneError,
+  normalizeEndpoint,
+  safeConnectionRemovalError,
+  type ConnectionSettings,
+} from '@/lib/connection';
+import { serviceUnreachable } from '@/lib/connection-attempt';
 import { DeleteIcon, EditIcon, ManageIcon, MoreIcon } from '@/lib/icon-vocabulary';
 import { isLoopbackAddress } from '@/lib/local-servers';
+import { ServiceVersionError } from '@/lib/service-version-error';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { cn } from '@/lib/utils';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -95,40 +112,103 @@ function connectionName(connection: { label?: string }): string {
   return connection.label?.trim() || vocab.agent;
 }
 
+type SettingsSwitchOrigin = 'known' | 'address';
+
+interface SettingsSwitchRequest {
+  connection: ConnectionSettings;
+  origin: SettingsSwitchOrigin;
+}
+
+/**
+ * Safe localized reason for a failed Settings connection switch. Preserves
+ * unreachable wording for actual network/timeout failures and surfaces only
+ * explicit user-facing errors without leaking raw internal messages or secrets.
+ */
+function switchConnectionErrorMessage(error: unknown, origin: SettingsSwitchOrigin): string {
+  if (
+    error instanceof ConnectionUserFacingError ||
+    error instanceof InfrastructureTargetGoneError ||
+    error instanceof ServiceVersionError
+  ) {
+    return error.message;
+  }
+  if (
+    serviceUnreachable(error instanceof Error ? error : undefined) ||
+    error instanceof ServiceTimeoutError ||
+    (error instanceof Error && error.name === 'AbortError')
+  ) {
+    return origin === 'address'
+      ? t`Could not switch. Nothing answered at this address.`
+      : t`Could not switch. That agent did not answer.`;
+  }
+  if (error instanceof TransportError && (error.status === 401 || error.status === 403)) {
+    return t`The connected service did not accept this viewer’s access token.`;
+  }
+  return t`Could not switch agent service`;
+}
+
 /** Where this app talks to the agent, its versions, and the other agents to switch to. */
 export function ConnectionsSettings() {
   const navigate = useNavigate();
-  const { settings, forget, rename, readOnly } = useConnectionSettings();
+  const { settings, managedConnection, managedConnectionReady, forget, rename, readOnly } =
+    useConnectionSettings();
   const knownConnections = useKnownConnections();
+  const managedContext = useMemo(
+    () => ({ managedConnection, managedConnectionReady }),
+    [managedConnection, managedConnectionReady],
+  );
   const switchConnection = useSwitchConnection();
   const runtime = useConnectionRuntime();
   const [address, setAddress] = useState<string>();
   const [adding, setAdding] = useState(false);
   const [renaming, setRenaming] = useState<KnownConnection>();
   const [removing, setRemoving] = useState<KnownConnection>();
+  const removeAgent = useMutation({
+    mutationFn: async (connection: KnownConnection) => {
+      const removed = await forget(connection);
+      return { connection, removed };
+    },
+    onSuccess: ({ connection, removed }) => {
+      const removedKey = knownConnectionKey(connection);
+      setRemoving((current) =>
+        current && knownConnectionKey(current) === removedKey ? undefined : current,
+      );
+      if (removed) {
+        announce(t`Removed ${ph({ name: connectionName(connection) })}`, AFTER_DIALOG);
+      }
+    },
+  });
   const connectionSwitch = useMutation({
-    mutationFn: (connection: ConnectionSettings) =>
+    mutationFn: ({ connection }: SettingsSwitchRequest) =>
       switchConnection(connection, { navigateToWorkspace: false }),
-    onSuccess: (_, connection) =>
+    onSuccess: (result, { connection }) => {
+      if (result.status !== 'applied') return;
       announce(
         t`Switched to ${ph({ name: connection.label?.trim() || hostOf(connection.endpoint) })}`,
-      ),
+      );
+    },
   });
 
   const draft = address ?? settings.endpoint;
   const addressDirty = address !== undefined && address.trim() !== settings.endpoint;
   const addressError = addressDirty ? endpointError(draft) : undefined;
-  const others = knownConnections.filter((connection) => connection.endpoint !== settings.endpoint);
+  const others = knownConnections.filter(
+    (connection) => !matchesKnownConnection(connection, settings, managedContext),
+  );
   const transport = connectionTransport(Boolean(settings.infrastructure?.route));
-  const pendingEndpoint = connectionSwitch.isPending
-    ? connectionSwitch.variables?.endpoint
+  const pendingTarget = connectionSwitch.isPending
+    ? connectionSwitch.variables?.connection
     : undefined;
 
   const saveAddress = () => {
     if (addressError) return;
     connectionSwitch.mutate(
-      { endpoint: normalizeEndpoint(draft.trim()) },
-      { onSuccess: () => setAddress(undefined) },
+      { connection: { endpoint: normalizeEndpoint(draft.trim()) }, origin: 'address' },
+      {
+        onSuccess: (result) => {
+          if (result.status === 'applied') setAddress(undefined);
+        },
+      },
     );
   };
   const manageAgents = () => void navigate('/?intent=connect');
@@ -153,7 +233,12 @@ export function ConnectionsSettings() {
           disabled={readOnly || connectionSwitch.isPending}
           id="connection-address"
           inputMode="url"
-          onChange={(event) => setAddress(event.target.value)}
+          onChange={(event) => {
+            if (connectionSwitch.error && connectionSwitch.variables?.origin === 'address') {
+              connectionSwitch.reset();
+            }
+            setAddress(event.target.value);
+          }}
           spellCheck={false}
           data-hint={draft}
           value={draft}
@@ -262,11 +347,15 @@ export function ConnectionsSettings() {
         </SettingsGroupLabel>
         <ItemList label={t`Agents to switch to`}>
           {others.map((connection) => {
+            const rowKey = knownConnectionKey(connection);
             const name = connectionName(connection);
             const host = hostOf(connection.endpoint);
             const availability = AVAILABILITY[connection.availability.state];
-            const local = connection.source === 'managed' || isLoopbackAddress(connection.endpoint);
-            const pending = pendingEndpoint === connection.endpoint;
+            const local =
+              connection.source === 'managed' ||
+              connection.infrastructure?.targetId === 'local' ||
+              (connection.infrastructure === undefined && isLoopbackAddress(connection.endpoint));
+            const pending = matchesKnownConnection(connection, pendingTarget, managedContext);
             return (
               <ItemRow
                 actions={
@@ -277,11 +366,14 @@ export function ConnectionsSettings() {
                       onClick={() => setRenaming(connection)}
                       size="sm"
                     />
-                    {connection.source === 'recent' ? (
+                    {!readOnly && connection.source === 'recent' ? (
                       <IconButton
                         icon={<DeleteIcon />}
                         label={t`Remove ${name}`}
-                        onClick={() => setRemoving(connection)}
+                        onClick={() => {
+                          removeAgent.reset();
+                          setRemoving(connection);
+                        }}
                         size="sm"
                       />
                     ) : null}
@@ -329,7 +421,7 @@ export function ConnectionsSettings() {
                     <ServerIcon className="size-[0.9375rem]" />
                   )
                 }
-                key={connection.endpoint}
+                key={rowKey}
                 meta={
                   <span className="font-mono" data-hint={connection.endpoint}>
                     {host}
@@ -345,11 +437,14 @@ export function ConnectionsSettings() {
                     }
                     onClick={() =>
                       connectionSwitch.mutate({
-                        endpoint: connection.endpoint,
-                        label: connection.label,
-                        location: connection.location,
-                        infrastructure: connection.infrastructure,
-                        token: connection.token,
+                        connection: {
+                          endpoint: connection.endpoint,
+                          label: connection.label,
+                          location: connection.location,
+                          infrastructure: connection.infrastructure,
+                          token: connection.token,
+                        },
+                        origin: 'known',
                       })
                     }
                     size="sm"
@@ -381,13 +476,13 @@ export function ConnectionsSettings() {
             </p>
           ) : null}
         </ItemList>
-        {connectionSwitch.error && !addressDirty && connectionSwitch.variables ? (
-          <p
-            className="mt-2 flex min-w-0 items-center gap-2 text-xs whitespace-nowrap"
+        {connectionSwitch.error && connectionSwitch.variables?.origin === 'known' ? (
+          <div
+            className="mt-2 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 text-xs"
             role="alert"
           >
-            <span className="min-w-0 truncate text-destructive">
-              {t`Could not switch. That agent did not answer.`}
+            <span className="min-w-0 leading-snug whitespace-normal break-words text-destructive">
+              {switchConnectionErrorMessage(connectionSwitch.error, 'known')}
             </span>
             <Button
               className="h-auto shrink-0 p-0 text-xs"
@@ -398,7 +493,7 @@ export function ConnectionsSettings() {
             >
               {t`Retry`}
             </Button>
-          </p>
+          </div>
         ) : null}
       </div>
 
@@ -406,20 +501,28 @@ export function ConnectionsSettings() {
         count={addressDirty ? 1 : 0}
         invalid={Boolean(addressError)}
         error={
-          addressDirty && connectionSwitch.error
-            ? t`Could not switch. Nothing answered at this address.`
+          addressDirty &&
+          connectionSwitch.error &&
+          connectionSwitch.variables?.origin === 'address'
+            ? switchConnectionErrorMessage(connectionSwitch.error, 'address')
             : undefined
         }
         label={t`New address, saving switches to it`}
-        onDiscard={() => setAddress(undefined)}
+        onDiscard={() => {
+          setAddress(undefined);
+          if (connectionSwitch.variables?.origin === 'address') {
+            connectionSwitch.reset();
+          }
+        }}
         onSave={saveAddress}
-        saving={connectionSwitch.isPending && addressDirty}
+        saving={connectionSwitch.isPending && connectionSwitch.variables?.origin === 'address'}
       />
       <AddAgentDialog
         known={knownConnections}
         onAdd={(connection, name) => {
-          rename(connection, name);
-          announce(t`Added ${ph({ name: name.trim() })}`, AFTER_DIALOG);
+          const result = rename(connection, name);
+          if (result.ok) announce(t`Added ${ph({ name: name.trim() })}`, AFTER_DIALOG);
+          return result;
         }}
         onOpenChange={setAdding}
         open={adding}
@@ -432,22 +535,36 @@ export function ConnectionsSettings() {
         }}
         onRename={(name) => {
           if (!renaming) return;
-          rename(renaming, name);
-          announce(t`Renamed to ${ph({ name: name.trim() })}`, AFTER_DIALOG);
+          const result = rename(renaming, name);
+          if (result.ok) announce(t`Renamed to ${ph({ name: name.trim() })}`, AFTER_DIALOG);
+          return result;
         }}
       />
       <RemoveAgentDialog
         connection={
           removing ? { endpoint: removing.endpoint, name: connectionName(removing) } : undefined
         }
+        error={
+          removeAgent.error
+            ? safeConnectionRemovalError(
+                removeAgent.error,
+                t`Could not remove ${ph({
+                  target: removing ? connectionName(removing) : vocab.agent,
+                })}`,
+              )
+            : undefined
+        }
         onOpenChange={(open) => {
-          if (!open) setRemoving(undefined);
+          if (!open && !removeAgent.isPending) {
+            setRemoving(undefined);
+            removeAgent.reset();
+          }
         }}
         onRemove={() => {
-          if (!removing) return;
-          void forget(removing.endpoint);
-          announce(t`Removed ${ph({ name: connectionName(removing) })}`, AFTER_DIALOG);
+          if (!removing || removeAgent.isPending) return;
+          removeAgent.mutate(removing);
         }}
+        pending={removeAgent.isPending}
       />
     </div>
   );

@@ -23,29 +23,41 @@
 //! path (`runtime_pack.rs`) and the new `--stop-managed-runtime` installer
 //! step that the NSIS hooks invoke in place of the old encoded PowerShell.
 
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::Path;
 use std::time::{Duration, Instant};
 
 use crate::clio_core_daemon::is_any_daemon_image;
+use crate::supervisor_shutdown::ProcessEntry;
 
 #[cfg(windows)]
 use std::ffi::OsString;
 #[cfg(windows)]
 use std::os::windows::ffi::OsStringExt;
 #[cfg(windows)]
+use std::os::windows::process::CommandExt;
+#[cfg(windows)]
 use std::process::{Command, Stdio};
 
 #[cfg(windows)]
 use windows_sys::Win32::{
-    Foundation::{CloseHandle, HANDLE, WAIT_OBJECT_0},
+    Foundation::{CloseHandle, GetLastError, HANDLE},
     System::Threading::{
-        OpenProcess, QueryFullProcessImageNameW, TerminateProcess, WaitForSingleObject,
-        PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_TERMINATE,
+        OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32,
+        PROCESS_QUERY_LIMITED_INFORMATION,
     },
 };
 
 #[cfg(windows)]
-use crate::supervisor_shutdown::{windows_process_snapshot, ProcessEntry, SYNCHRONIZE};
+use crate::supervisor_boot_log::boot_log_line;
+#[cfg(windows)]
+use crate::supervisor_shutdown::{
+    windows_process_snapshot, windows_terminate_handle, windows_wait_handle,
+    WindowsHandleWaitOutcome, WindowsTerminateOutcome, WINDOWS_TERMINATE_WAIT_ACCESS,
+};
+
+#[cfg(windows)]
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 /// Executable names (case-insensitive) that belong to a CLIO-managed install,
 /// besides the clio-core daemon ([`is_any_daemon_image`]). Mirrors the process
@@ -90,6 +102,9 @@ pub(crate) struct StoppedProcess {
     /// Whether it was confirmed to have exited (waited on its own handle),
     /// as opposed to `TerminateProcess` merely being requested.
     pub exited: bool,
+    pub state: &'static str,
+    pub wait_ms: u128,
+    pub error: Option<u32>,
 }
 
 /// Case-insensitive membership in [`MANAGED_PROCESS_NAMES`], or the daemon under any
@@ -166,6 +181,57 @@ pub(crate) fn is_stop_target(
         })
 }
 
+/// Compute the set of PIDs belonging to independent live CLIO clients so a
+/// desktop-quit sweep under a shared installed runtime never terminates
+/// another client (CLI, script, or second Desktop) or its children.
+///
+/// Includes every PID in `live_client_pids`, every descendant beneath them in
+/// `snapshot`, and any direct managed ancestor chain (such as a Python venv
+/// shim, `clio-agent.exe` launcher, or second `clio-desktop.exe`) above them.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub(crate) fn protected_client_pids(
+    snapshot: &[ProcessEntry],
+    live_client_pids: &[u32],
+) -> HashSet<u32> {
+    if live_client_pids.is_empty() {
+        return HashSet::new();
+    }
+    let mut by_parent: HashMap<u32, Vec<u32>> = HashMap::new();
+    let mut by_pid: HashMap<u32, &ProcessEntry> = HashMap::new();
+    for entry in snapshot {
+        by_parent.entry(entry.parent_pid).or_default().push(entry.pid);
+        by_pid.insert(entry.pid, entry);
+    }
+
+    let mut protected: HashSet<u32> = HashSet::new();
+    let mut queue: VecDeque<u32> = VecDeque::new();
+    for &pid in live_client_pids {
+        if protected.insert(pid) {
+            queue.push_back(pid);
+        }
+    }
+    while let Some(pid) = queue.pop_front() {
+        for &child in by_parent.get(&pid).into_iter().flatten() {
+            if protected.insert(child) {
+                queue.push_back(child);
+            }
+        }
+    }
+    for &pid in live_client_pids {
+        let mut current = by_pid.get(&pid).map(|entry| entry.parent_pid);
+        while let Some(parent_pid) = current {
+            let Some(parent_entry) = by_pid.get(&parent_pid) else {
+                break;
+            };
+            if !is_managed_process_name(&parent_entry.name) || !protected.insert(parent_pid) {
+                break;
+            }
+            current = Some(parent_entry.parent_pid);
+        }
+    }
+    protected
+}
+
 /// Find every CLIO-managed process under `root`, ask a managed daemon
 /// to stop cleanly, then terminate and wait out whatever is left.
 ///
@@ -182,7 +248,7 @@ pub(crate) fn stop_processes_under_root(
     root: &Path,
     keep_agent_services: bool,
 ) -> Vec<StoppedProcess> {
-    stop_processes_under_root_with_options(root, keep_agent_services, true)
+    stop_processes_under_root_with_options(root, keep_agent_services, true, &[])
 }
 
 #[cfg(windows)]
@@ -190,6 +256,7 @@ fn stop_processes_under_root_with_options(
     root: &Path,
     keep_agent_services: bool,
     include_daemons: bool,
+    live_client_pids: &[u32],
 ) -> Vec<StoppedProcess> {
     let root_str = root.to_string_lossy().into_owned();
     let spared = if keep_agent_services {
@@ -199,18 +266,35 @@ fn stop_processes_under_root_with_options(
     };
     let own_pid = std::process::id();
     let snapshot = windows_process_snapshot();
+    let protected = protected_client_pids(&snapshot, live_client_pids);
     let matches: Vec<ProcessEntry> = snapshot
         .into_iter()
         .filter(|process| {
-            (include_daemons || !is_any_daemon_image(&process.name))
-                && is_stop_target(
-                    process.pid,
-                    &process.name,
-                    windows_full_image_path(process.pid).as_deref(),
-                    &root_str,
-                    &spared,
-                    own_pid,
-                )
+            if protected.contains(&process.pid)
+                || (!include_daemons && is_any_daemon_image(&process.name))
+            {
+                return false;
+            }
+            if !is_stop_target(
+                process.pid,
+                &process.name,
+                windows_full_image_path(process.pid).as_deref(),
+                &root_str,
+                &spared,
+                own_pid,
+            ) {
+                return false;
+            }
+            if !include_daemons
+                && crate::clio_core_registry::is_live_daemon_log_pump(process.pid, &process.name)
+            {
+                boot_log_line(&format!(
+                    "[desktop-quit] sparing live daemon log pump {} (pid {}) during runtime sweep",
+                    process.name, process.pid
+                ));
+                return false;
+            }
+            true
         })
         .collect();
 
@@ -232,11 +316,14 @@ fn stop_processes_under_root_with_options(
         .map(|process| {
             let remaining = deadline.saturating_duration_since(Instant::now());
             let wait_budget = remaining.min(TERMINATE_WAIT_TIMEOUT);
-            let exited = windows_terminate_and_wait(process.pid, wait_budget);
+            let outcome = windows_terminate_and_wait_detailed(process.pid, wait_budget);
             StoppedProcess {
                 pid: process.pid,
                 name: process.name,
-                exited,
+                exited: outcome.exited,
+                state: outcome.state,
+                wait_ms: outcome.wait_ms,
+                error: outcome.error,
             }
         })
         .collect()
@@ -252,20 +339,26 @@ fn stop_processes_under_root_with_options(
 /// Returns how many matched processes did not confirm their exit.
 #[cfg(windows)]
 pub(crate) fn stop_and_log(root: &Path, label: &str, keep_agent_services: bool) -> usize {
-    stop_and_log_with_options(root, label, keep_agent_services, true)
+    stop_and_log_with_options(root, label, keep_agent_services, true, &[])
 }
 
-/// Same as [`stop_and_log`], but skips clio-core daemon images so a desktop
-/// quit never kills a daemon belonging to another home sharing the same
-/// installed runtime binary (`release_idle_clio_core_daemon` already reaps
-/// this home's daemon).
+/// Same as [`stop_and_log`], but skips clio-core daemon images and any
+/// independent registered live clients (plus their process subtrees and
+/// managed ancestors) so a desktop quit never kills another client or daemon
+/// sharing the same installed runtime binary.
 #[cfg(windows)]
-pub(crate) fn stop_and_log_excluding_daemons(
+pub(crate) fn stop_and_log_excluding_daemons_and_clients(
     root: &Path,
     label: &str,
     keep_agent_services: bool,
+    live_client_pids: &[u32],
 ) -> usize {
-    stop_and_log_with_options(root, label, keep_agent_services, false)
+    if !live_client_pids.is_empty() {
+        boot_log_line(&format!(
+            "[{label}] sparing independent registered client pid(s) {live_client_pids:?} during runtime sweep"
+        ));
+    }
+    stop_and_log_with_options(root, label, keep_agent_services, false, live_client_pids)
 }
 
 #[cfg(windows)]
@@ -274,20 +367,35 @@ fn stop_and_log_with_options(
     label: &str,
     keep_agent_services: bool,
     include_daemons: bool,
+    live_client_pids: &[u32],
 ) -> usize {
     let mut survivors = 0;
-    for stopped in
-        stop_processes_under_root_with_options(root, keep_agent_services, include_daemons)
-    {
+    for stopped in stop_processes_under_root_with_options(
+        root,
+        keep_agent_services,
+        include_daemons,
+        live_client_pids,
+    ) {
         if stopped.exited {
-            eprintln!("[{label}] stopped {} (pid {})", stopped.name, stopped.pid);
+            let line = format!(
+                "[{label}] stopped {} (pid {}, state={}, wait_ms={})",
+                stopped.name, stopped.pid, stopped.state, stopped.wait_ms
+            );
+            eprintln!("{line}");
+            boot_log_line(&line);
         } else {
             survivors += 1;
-            eprintln!(
-                "[{label}] {} (pid {}) did not confirm exit within its wait budget; the \
-                 directory-swap retry will handle any lock it still holds",
-                stopped.name, stopped.pid
+            let err_suffix = stopped
+                .error
+                .map(|err| format!(", win32_err={err}"))
+                .unwrap_or_default();
+            let line = format!(
+                "[{label}] {} (pid {}, state={}, wait_ms={}{err_suffix}) did not confirm exit \
+                 within its wait budget; the directory-swap retry will handle any lock it still holds",
+                stopped.name, stopped.pid, stopped.state, stopped.wait_ms
             );
+            eprintln!("{line}");
+            boot_log_line(&line);
         }
     }
     survivors
@@ -342,6 +450,30 @@ pub(crate) fn windows_try_clean_stop(exe_path: &Path) {
 
 #[cfg(windows)]
 pub(crate) fn windows_try_clean_stop_with_config(exe_path: &Path, config_path: Option<&Path>) {
+    windows_try_clean_stop_inner(exe_path, config_path, None);
+}
+
+/// Spawn `<exe_path> stop` targeting a specific daemon PID and stop waiting on
+/// the stop helper the moment the target daemon itself has confirmed exit —
+/// Windows `clio-run.exe stop` helpers can linger past daemon exit, so waiting
+/// out the helper wastes up to `CLEAN_STOP_TIMEOUT` after the daemon is already
+/// dead.
+#[cfg(windows)]
+pub(crate) fn windows_try_clean_stop_for_daemon(
+    exe_path: &Path,
+    config_path: Option<&Path>,
+    daemon_pid: u32,
+    daemon_created_at: Option<f64>,
+) {
+    windows_try_clean_stop_inner(exe_path, config_path, Some((daemon_pid, daemon_created_at)));
+}
+
+#[cfg(windows)]
+fn windows_try_clean_stop_inner(
+    exe_path: &Path,
+    config_path: Option<&Path>,
+    target_daemon: Option<(u32, Option<f64>)>,
+) {
     let Some(bin_dir) = exe_path.parent() else {
         return;
     };
@@ -351,7 +483,8 @@ pub(crate) fn windows_try_clean_stop_with_config(exe_path: &Path, config_path: O
         .current_dir(bin_dir)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
-        .stderr(Stdio::null());
+        .stderr(Stdio::null())
+        .creation_flags(CREATE_NO_WINDOW);
     if let Some(config) = config_path {
         command.env("CLIO_SERVER_CONF", config);
     }
@@ -362,15 +495,129 @@ pub(crate) fn windows_try_clean_stop_with_config(exe_path: &Path, config_path: O
     loop {
         match child.try_wait() {
             Ok(Some(_)) => return,
-            Ok(None) if Instant::now() >= deadline => {
-                let _ = child.kill();
-                let _ = child.wait();
-                return;
+            Ok(None) => {
+                let daemon_already_gone = target_daemon.is_some_and(|(pid, created_at)| {
+                    !crate::clio_core_registry::pid_is_alive(pid, created_at)
+                });
+                if daemon_already_gone || Instant::now() >= deadline {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    return;
+                }
+                std::thread::sleep(Duration::from_millis(25));
             }
-            Ok(None) => std::thread::sleep(Duration::from_millis(50)),
             Err(_) => return,
         }
     }
+}
+
+#[cfg(windows)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct TerminateWaitResult {
+    exited: bool,
+    state: &'static str,
+    wait_ms: u128,
+    error: Option<u32>,
+}
+
+#[cfg(windows)]
+fn open_process_error_means_already_gone(win32_err: u32) -> bool {
+    const ERROR_INVALID_PARAMETER: u32 = 87;
+    win32_err == ERROR_INVALID_PARAMETER
+}
+
+#[cfg(windows)]
+fn bounded_wait_millis(timeout: Duration) -> u32 {
+    // Clamp below `u32::MAX` (`INFINITE`) so a large duration can never turn
+    // into an unbounded `WaitForSingleObject` wait.
+    timeout
+        .as_millis()
+        .min(u128::from(u32::MAX - 1)) as u32
+}
+
+#[cfg(windows)]
+fn windows_terminate_and_wait_detailed(pid: u32, timeout: Duration) -> TerminateWaitResult {
+    let handle: HANDLE = unsafe { OpenProcess(WINDOWS_TERMINATE_WAIT_ACCESS, 0, pid) };
+    if handle.is_null() {
+        let err = unsafe { GetLastError() };
+        if open_process_error_means_already_gone(err) {
+            return TerminateWaitResult {
+                exited: true,
+                state: "already_exited",
+                wait_ms: 0,
+                error: None,
+            };
+        }
+        boot_log_line(&format!(
+            "[runtime-stop] OpenProcess failed (pid={pid}, win32_err={err}); \
+             treating process as unconfirmed"
+        ));
+        return TerminateWaitResult {
+            exited: false,
+            state: "open_failed",
+            wait_ms: 0,
+            error: Some(err),
+        };
+    }
+
+    let term_outcome = windows_terminate_handle(handle);
+    let result = match term_outcome {
+        WindowsTerminateOutcome::AlreadyExited => TerminateWaitResult {
+            exited: true,
+            state: "already_exited",
+            wait_ms: 0,
+            error: None,
+        },
+        WindowsTerminateOutcome::Failed(err) => {
+            boot_log_line(&format!(
+                "[runtime-stop] TerminateProcess failed (pid={pid}, win32_err={err})"
+            ));
+            TerminateWaitResult {
+                exited: false,
+                state: "terminate_failed",
+                wait_ms: 0,
+                error: Some(err),
+            }
+        }
+        WindowsTerminateOutcome::Terminated | WindowsTerminateOutcome::AlreadyTerminating => {
+            let state = if matches!(term_outcome, WindowsTerminateOutcome::AlreadyTerminating) {
+                "already_terminating"
+            } else {
+                "terminated"
+            };
+            let wait_started = Instant::now();
+            let millis = bounded_wait_millis(timeout);
+            match windows_wait_handle(handle, millis) {
+                WindowsHandleWaitOutcome::Exited => TerminateWaitResult {
+                    exited: true,
+                    state,
+                    wait_ms: wait_started.elapsed().as_millis(),
+                    error: None,
+                },
+                WindowsHandleWaitOutcome::StillRunning => TerminateWaitResult {
+                    exited: false,
+                    state,
+                    wait_ms: wait_started.elapsed().as_millis(),
+                    error: None,
+                },
+                WindowsHandleWaitOutcome::WaitFailed(err) => {
+                    boot_log_line(&format!(
+                        "[runtime-stop] WaitForSingleObject failed (pid={pid}, win32_err={err})"
+                    ));
+                    TerminateWaitResult {
+                        exited: false,
+                        state: "wait_failed",
+                        wait_ms: wait_started.elapsed().as_millis(),
+                        error: Some(err),
+                    }
+                }
+            }
+        }
+    };
+    unsafe {
+        CloseHandle(handle);
+    }
+    result
 }
 
 /// `TerminateProcess`, then actually wait on the handle (`WaitForSingleObject`)
@@ -379,22 +626,96 @@ pub(crate) fn windows_try_clean_stop_with_config(exe_path: &Path, config_path: O
 /// release its open handles into the directory this sweep exists to free up.
 /// Returns whether the process was confirmed to exit within `timeout`.
 ///
+/// Fails closed on `OpenProcess` errors other than `ERROR_INVALID_PARAMETER`
+/// (87, nonexistent PID), `TerminateProcess` failures, and `WAIT_FAILED`.
+///
 /// `pub(crate)`: shared with `clio_core_daemon` (#D1)'s hard-kill fallback
 /// when the clean `stop` above doesn't confirm in time.
 #[cfg(windows)]
 pub(crate) fn windows_terminate_and_wait(pid: u32, timeout: Duration) -> bool {
-    let handle: HANDLE = unsafe { OpenProcess(PROCESS_TERMINATE | SYNCHRONIZE, 0, pid) };
-    if handle.is_null() {
-        // Cannot open it at all -- most likely already gone.
-        return true;
+    windows_terminate_and_wait_detailed(pid, timeout).exited
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn protected_client_pids_spares_independent_client_subtree_and_managed_ancestors() {
+        let snapshot = vec![
+            ProcessEntry {
+                name: "explorer.exe".into(),
+                parent_pid: 1,
+                pid: 10,
+            },
+            ProcessEntry {
+                name: "clio-agent.exe".into(),
+                parent_pid: 10,
+                pid: 100,
+            },
+            ProcessEntry {
+                name: "python.exe".into(),
+                parent_pid: 100,
+                pid: 200,
+            },
+            ProcessEntry {
+                name: "python.exe".into(),
+                parent_pid: 200,
+                pid: 300,
+            },
+            ProcessEntry {
+                name: "soffice.bin".into(),
+                parent_pid: 10,
+                pid: 999,
+            },
+        ];
+
+        let protected = protected_client_pids(&snapshot, &[200]);
+
+        assert!(protected.contains(&200));
+        assert!(protected.contains(&300));
+        assert!(protected.contains(&100));
+        assert!(!protected.contains(&10));
+        assert!(!protected.contains(&999));
     }
-    unsafe {
-        TerminateProcess(handle, 1);
+
+    #[cfg(windows)]
+    #[test]
+    fn open_process_errors_fail_closed_except_invalid_parameter() {
+        const ERROR_ACCESS_DENIED: u32 = 5;
+        const ERROR_INVALID_PARAMETER: u32 = 87;
+
+        assert!(open_process_error_means_already_gone(
+            ERROR_INVALID_PARAMETER
+        ));
+        assert!(!open_process_error_means_already_gone(ERROR_ACCESS_DENIED));
+        assert!(!open_process_error_means_already_gone(0));
+        assert_eq!(bounded_wait_millis(Duration::MAX), u32::MAX - 1);
     }
-    let millis = u32::try_from(timeout.as_millis()).unwrap_or(u32::MAX);
-    let result = unsafe { WaitForSingleObject(handle, millis) };
-    unsafe {
-        CloseHandle(handle);
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_terminate_and_wait_confirms_real_exit_and_nonexistent_pid() {
+        let mut child = Command::new("ping.exe")
+            .args(["127.0.0.1", "-n", "30"])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .creation_flags(CREATE_NO_WINDOW)
+            .spawn()
+            .expect("spawn ping sleeper");
+        let pid = child.id();
+
+        let outcome = windows_terminate_and_wait_detailed(pid, Duration::from_secs(5));
+        assert!(outcome.exited, "expected confirmed exit, got {outcome:?}");
+        assert_eq!(outcome.state, "terminated");
+        assert_eq!(outcome.error, None);
+        let _ = child.wait();
+
+        let after_exit = windows_terminate_and_wait_detailed(pid, Duration::from_secs(1));
+        assert!(
+            after_exit.exited && after_exit.state == "already_exited",
+            "expected already_exited after handle reaped, got {after_exit:?}"
+        );
     }
-    result == WAIT_OBJECT_0
 }

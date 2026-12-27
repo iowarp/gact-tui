@@ -45,7 +45,9 @@ export function useGlobalSearchMatches(
   const switchConnection = useSwitchConnection();
   const switching = useMutation({
     mutationFn: (connection: KnownConnection) => switchConnection(connection),
-    onSuccess: onFinish,
+    onSuccess: (result) => {
+      if (result.status === 'applied') onFinish();
+    },
   });
   const searching = Boolean(query.trim());
   const agents = useQuery({

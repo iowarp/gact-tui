@@ -3,7 +3,7 @@ import { ItemRow } from './primitives/item-row';
 
 /**
  * One thing a package brings, as a line that opens its own details. Package
- * contents and the Agent tab's Subagents and Skills views share it, and the
+ * contents and the Agent window's Subagents and Skills views share it, and the
  * host returns focus to it by `data-package-item` and `data-package-category`.
  */
 export function PackageItemRow({

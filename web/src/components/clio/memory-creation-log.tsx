@@ -2,12 +2,17 @@ import type { MemoryCreationRun, MemoryStageUsage } from '@clio/core/v3';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { MessageSquareIcon, UploadIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { EditIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+import { memoryQueryKeys } from '@/lib/memory-cache';
+import {
+  preservedSettingsRouteState,
+  type SettingsRouteState,
+} from '@/lib/settings-window-route';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { memoryTime } from './memory-document-helpers';
 import { MemoryErrorLine } from './memory-error-line';
@@ -111,7 +116,15 @@ const ROLE_WORK: Record<string, string> = {
 };
 
 /** Why the background pass did not run at all, and where to fix it. */
-function BackgroundBlocked({ reason, roles }: { reason?: string; roles?: string[] }) {
+function BackgroundBlocked({
+  reason,
+  roles,
+  routeState,
+}: {
+  reason?: string;
+  roles?: string[];
+  routeState?: SettingsRouteState;
+}) {
   if (reason !== 'lm_provider_unconfigured') return null;
   const work = (roles ?? []).map((role) => ROLE_WORK[role] ?? role.replaceAll('_', ' '));
   const named = work.length
@@ -124,11 +137,11 @@ function BackgroundBlocked({ reason, roles }: { reason?: string; roles?: string[
         <Trans>
           Background memory is off because no model is set for {named}. Choose a model for that role
           in{' '}
-          <Link className={link} to="/settings/fleet">
+          <Link className={link} state={routeState} to="/settings/fleet">
             Fleet settings
           </Link>
           , or select a{' '}
-          <Link className={link} to="/settings/providers">
+          <Link className={link} state={routeState} to="/settings/providers">
             model provider
           </Link>{' '}
           to use its default model.
@@ -137,11 +150,11 @@ function BackgroundBlocked({ reason, roles }: { reason?: string; roles?: string[
         <Trans>
           Background memory is off because no model is set for {named}. Choose a model for those
           roles in{' '}
-          <Link className={link} to="/settings/fleet">
+          <Link className={link} state={routeState} to="/settings/fleet">
             Fleet settings
           </Link>
           , or select a{' '}
-          <Link className={link} to="/settings/providers">
+          <Link className={link} state={routeState} to="/settings/providers">
             model provider
           </Link>{' '}
           to use its default model.
@@ -150,11 +163,11 @@ function BackgroundBlocked({ reason, roles }: { reason?: string; roles?: string[
         <Trans>
           Background memory is off because no model is set for {named}. Choose a model for the
           memory roles in{' '}
-          <Link className={link} to="/settings/fleet">
+          <Link className={link} state={routeState} to="/settings/fleet">
             Fleet settings
           </Link>
           , or select a{' '}
-          <Link className={link} to="/settings/providers">
+          <Link className={link} state={routeState} to="/settings/providers">
             model provider
           </Link>{' '}
           to use its default model.
@@ -266,6 +279,7 @@ function Run({
   run,
   expanded,
   onToggle,
+  routeState,
   sessionHref,
   sessionTitle,
   targetLabel,
@@ -273,6 +287,7 @@ function Run({
   run: MemoryCreationRun;
   expanded: boolean;
   onToggle: () => void;
+  routeState?: SettingsRouteState;
   sessionHref: (id: string) => string | undefined;
   sessionTitle: (id: string) => string;
   targetLabel: (name: string) => string;
@@ -355,7 +370,7 @@ function Run({
         slot={
           isConflict ? (
             <Button asChild size="xs" variant="outline">
-              <Link to={memoryHref(conflictTarget)}>
+              <Link state={routeState} to={memoryHref(conflictTarget)}>
                 {conflictTarget ? t`Open memory` : t`Open Memories`}
               </Link>
             </Button>
@@ -404,12 +419,16 @@ function Run({
               ) : null}
               {expandedTargets.map((target) => (
                 <Button asChild className="h-auto p-0 text-menu" key={target} variant="link">
-                  <Link to={memoryHref(target)}>{targetLabel(target)}</Link>
+                  <Link state={routeState} to={memoryHref(target)}>
+                    {targetLabel(target)}
+                  </Link>
                 </Button>
               ))}
               {counts.pending ? (
                 <Button asChild className="h-auto p-0 text-menu" variant="link">
-                  <Link to="/settings/memory?view=review">{t`Review proposed changes`}</Link>
+                  <Link state={routeState} to="/settings/memory?view=review">
+                    {t`Review proposed changes`}
+                  </Link>
                 </Button>
               ) : null}
             </div>
@@ -443,9 +462,12 @@ export function MemoryCreationLog({
 }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const location = useLocation();
+  const scope = connectionScope(settings);
+  const routeState = preservedSettingsRouteState(location, settings);
   const [open, setOpen] = useState<string>();
   const log = useInfiniteQuery({
-    queryKey: ['memory', 'creation-runs', connectionScope(settings)],
+    queryKey: memoryQueryKeys.creationRuns(scope),
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam, signal }) => repository.memoryCreationRuns(pageParam, signal),
     getNextPageParam: (page) => page.next_cursor || undefined,
@@ -483,7 +505,11 @@ export function MemoryCreationLog({
                 ? t`Last checked ${ph({ time: memoryTime(background.last_tick) })}`
                 : t`No background check recorded yet.`}
           </p>
-          <BackgroundBlocked reason={background.skipped_reason} roles={background.roles} />
+          <BackgroundBlocked
+            reason={background.skipped_reason}
+            roles={background.roles}
+            routeState={routeState}
+          />
           {waiting.length ? <p>{waiting.join(', ')}</p> : null}
         </div>
       ) : null}
@@ -506,6 +532,7 @@ export function MemoryCreationLog({
               expanded={open === run.id}
               key={run.id}
               onToggle={() => setOpen((current) => (current === run.id ? undefined : run.id))}
+              routeState={routeState}
               run={run}
               sessionHref={sessionHref}
               sessionTitle={sessionTitle}

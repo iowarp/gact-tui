@@ -1,4 +1,6 @@
-import type { EntityState } from '@clio/core/v3';
+import { pruneSessionTranscriptWindow, type EntityState } from '@clio/core/v3';
+
+export { pruneSessionTranscriptWindow };
 
 const SESSION_MAPS = [
   'messages',
@@ -14,11 +16,50 @@ const SESSION_MAPS = [
   'a2ui_action_lifecycles',
 ] as const;
 
-/** Drop expired session bodies while preserving navigation metadata and live cross-references. */
-export function withoutSessionData(entities: EntityState, sessionId: string): EntityState {
+function withoutSessionsCursorEntries(
+  cursors: Record<string, number> | undefined,
+  sessionIds: ReadonlySet<string>,
+): Record<string, number> | undefined {
+  if (!cursors || sessionIds.size === 0) return cursors;
+  let changed = false;
+  const kept: Record<string, number> = {};
+  for (const [key, value] of Object.entries(cursors)) {
+    const sep = key.indexOf('\0');
+    if (sep > 0 && sessionIds.has(key.slice(0, sep))) {
+      changed = true;
+      continue;
+    }
+    kept[key] = value;
+  }
+  return changed ? kept : cursors;
+}
+
+function withoutKeys<T>(
+  record: Record<string, T> | undefined,
+  keysToDrop: ReadonlySet<string>,
+): Record<string, T> | undefined {
+  if (!record || keysToDrop.size === 0) return record;
+  let changed = false;
+  const kept: Record<string, T> = {};
+  for (const [key, value] of Object.entries(record)) {
+    if (keysToDrop.has(key)) {
+      changed = true;
+      continue;
+    }
+    kept[key] = value;
+  }
+  return changed ? kept : record;
+}
+
+/** Drop session bodies for one or more sessions in a single pass while preserving cross-references. */
+export function withoutSessionsData(
+  entities: EntityState,
+  sessionIds: ReadonlySet<string>,
+): EntityState {
+  if (sessionIds.size === 0) return entities;
   const referenced = new Set<string>();
   for (const message of Object.values(entities.messages)) {
-    if (message.session_id === sessionId) continue;
+    if (sessionIds.has(message.session_id)) continue;
     for (const block of message.blocks)
       for (const [key, value] of Object.entries(block)) {
         if (key.endsWith('_id') && typeof value === 'string') referenced.add(value);
@@ -35,7 +76,8 @@ export function withoutSessionData(entities: EntityState, sessionId: string): En
           value &&
           typeof value === 'object' &&
           'session_id' in value &&
-          value.session_id === sessionId &&
+          typeof value.session_id === 'string' &&
+          sessionIds.has(value.session_id) &&
           !referenced.has(id)
         ) {
           removed.add(id);
@@ -49,95 +91,32 @@ export function withoutSessionData(entities: EntityState, sessionId: string): En
   next.revisions = Object.fromEntries(
     Object.entries(entities.revisions).filter(([id]) => !removed.has(id)),
   );
+  next.message_snapshot_cursors = withoutSessionsCursorEntries(
+    entities.message_snapshot_cursors,
+    sessionIds,
+  );
+  next.deleted_message_cursors = withoutSessionsCursorEntries(
+    entities.deleted_message_cursors,
+    sessionIds,
+  );
+  next.cleared_session_cursors = withoutKeys(entities.cleared_session_cursors, sessionIds);
+  next.reconciled_session_cursors = withoutKeys(entities.reconciled_session_cursors, sessionIds);
+  next.session_cursors = withoutKeys(entities.session_cursors, sessionIds);
+  if (
+    entities.processed_cursors.some((entry) => {
+      const sep = entry.indexOf('\0');
+      return sep > 0 && sessionIds.has(entry.slice(0, sep));
+    })
+  ) {
+    next.processed_cursors = entities.processed_cursors.filter((entry) => {
+      const sep = entry.indexOf('\0');
+      return !(sep > 0 && sessionIds.has(entry.slice(0, sep)));
+    });
+  }
   return next;
 }
 
-const WINDOW_PRUNED_MAPS = [
-  'tools',
-  'tasks',
-  'subagents',
-  'surfaces',
-  'a2ui_action_lifecycles',
-] as const;
-
-const ACTIVE_ENTITY_STATES = new Set([
-  'running',
-  'queued',
-  'pending',
-  'waiting_user',
-  'waiting_permission',
-]);
-
-/**
- * Evict messages of `sessionId` outside `keepMessageIds` together with any
- * session-scoped tool/task/subagent/surface records that are neither active nor
- * referenced by any remaining message. A surface that no evicted message owns
- * stays. Returns `entities` unchanged when nothing is outside the window.
- */
-export function pruneSessionTranscriptWindow(
-  entities: EntityState,
-  sessionId: string,
-  keepMessageIds: ReadonlySet<string>,
-): EntityState {
-  const removed = new Set<string>();
-  const keptMessages: EntityState['messages'] = {};
-  for (const [id, message] of Object.entries(entities.messages)) {
-    if (message.session_id === sessionId && !keepMessageIds.has(id)) {
-      removed.add(id);
-      continue;
-    }
-    keptMessages[id] = message;
-  }
-  if (removed.size === 0) return entities;
-
-  const referenced = new Set<string>();
-  for (const message of Object.values(keptMessages)) {
-    referenced.add(message.id);
-    for (const block of message.blocks) {
-      for (const [key, value] of Object.entries(block)) {
-        if (key.endsWith('_id') && typeof value === 'string') referenced.add(value);
-      }
-    }
-  }
-  // A surface no evicted message owns is not part of any transcript page, so no
-  // page refetch could bring it back: it stays with the conversation.
-  for (const surface of Object.values(entities.surfaces)) {
-    if (!surface.message_id || !removed.has(surface.message_id)) referenced.add(surface.id);
-  }
-
-  const next: EntityState = { ...entities, messages: keptMessages };
-  for (const map of WINDOW_PRUNED_MAPS) {
-    const rows = Reflect.get(entities, map) as Record<string, unknown> | undefined;
-    if (!rows) continue;
-    let mapChanged = false;
-    const kept: Record<string, unknown> = {};
-    for (const [id, value] of Object.entries(rows)) {
-      if (
-        value &&
-        typeof value === 'object' &&
-        'session_id' in value &&
-        value.session_id === sessionId &&
-        !referenced.has(id)
-      ) {
-        const entityState =
-          'state' in value && typeof value.state === 'string'
-            ? value.state
-            : 'status' in value && typeof value.status === 'string'
-              ? value.status
-              : undefined;
-        if (!entityState || !ACTIVE_ENTITY_STATES.has(entityState)) {
-          removed.add(id);
-          mapChanged = true;
-          continue;
-        }
-      }
-      kept[id] = value;
-    }
-    if (mapChanged) Reflect.set(next, map, kept);
-  }
-
-  next.revisions = Object.fromEntries(
-    Object.entries(entities.revisions).filter(([id]) => !removed.has(id)),
-  );
-  return next;
+/** Drop expired session bodies while preserving navigation metadata and live cross-references. */
+export function withoutSessionData(entities: EntityState, sessionId: string): EntityState {
+  return withoutSessionsData(entities, new Set([sessionId]));
 }

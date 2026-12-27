@@ -168,7 +168,6 @@ def make_app(cwd: str, cli_path: str | None = None) -> FastAPI:
                 "commands": True,
                 "metrics": True,
                 "mcp": True,
-                "voice": False,
                 "lsp": False,
                 "hooks": False,
                 "permissions": True,

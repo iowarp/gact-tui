@@ -18,6 +18,7 @@ import { openMachinesMenu } from '@/lib/clio-menu-request';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { AppWindowBand } from '@/components/clio/app-window-band';
 import { DesktopWindowLifecycle } from '@/components/clio/desktop-window-lifecycle';
+import { onStartupWindowRevealed } from '@/lib/startup-window-reveal';
 import { WindowControls } from '@/components/clio/window-controls';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { checkForDesktopUpdate, scheduleBackgroundUpdateCheck } from '@/tauri/desktop-updater';
@@ -28,8 +29,13 @@ import { useSettingsBrandName } from '@/hooks/use-settings-agent-name';
 import { ClioSelectionActionToolbar } from '@/components/clio/selection-actions';
 import { UpdateRestartOverlay } from '@/components/clio/update-restart-overlay';
 import { UpdateRestartRecovery } from '@/components/clio/update-restart-recovery';
+import { connectionScope } from '@/lib/connection-scope';
 import { returnRouteFromState } from '@/lib/workspace-route-memory';
-import { isSettingsRoute, settingsBackgroundRoute } from '@/lib/settings-window-route';
+import {
+  isSettingsRoute,
+  useEffectiveBackgroundRoute,
+  type EffectiveBackgroundRoute,
+} from '@/lib/settings-window-route';
 import { MemoryEventNotification } from '@/components/clio/memory-event-notification';
 import { SandboxSetupNotification } from '@/components/clio/sandbox-setup-notification';
 import { AppTopBanners } from '@/components/clio/app-top-banners';
@@ -40,6 +46,7 @@ import { ConnectionAnnouncer } from '@/components/clio/connection-announcer';
 import { McpOAuthReturn } from '@/routes/mcp-oauth-return';
 import { reportProblemRoute, useReportProblemRequests } from '@/hooks/use-open-report-problem';
 import { SchoolProvider } from '@/components/clio/school/school-provider';
+import { connectionIdentityKey, isManagedLocalConnection } from '@/lib/connection-scope';
 import { LOCAL_SERVICE_SNAPSHOT, useFollowLaunchSnapshot } from '@/lib/launch-snapshot';
 import { useSchool } from '@/lib/school/context';
 import {
@@ -83,6 +90,7 @@ const NewConversationPage = lazyRoute('newConversation', (module) => module.NewC
 // The window frame travels with its sections: one chunk, prefetched on idle and link hover.
 const SettingsWindow = lazyRoute('settings', (module) => module.SettingsWindow);
 const ActivityPage = lazyRoute('activity', (module) => module.ActivityPage);
+const CodePage = lazyRoute('code', (module) => module.CodePage);
 const RunsPage = lazyRoute('runs', (module) => module.RunsPage);
 const InfrastructurePage = lazyRoute('infrastructure', (module) => module.InfrastructurePage);
 const PluginPageRoute = lazyRoute('pluginPage', (module) => module.PluginPageRoute);
@@ -164,45 +172,60 @@ const BackgroundRoutes = memo(
   (previous, next) => previous.location === next.location,
 );
 
-export default function App() {
+export default function App({ effectiveRoute }: { effectiveRoute?: EffectiveBackgroundRoute }) {
   const navigate = useNavigate();
   const location = useLiveLocation();
   const desktopHost = inTauri();
-  const { credentialsReady, isManagedConnection, settings } = useConnectionSettings();
+  const {
+    credentialsReady,
+    getCurrentSettings,
+    isManagedConnection,
+    managedConnection,
+    managedConnectionReady,
+    settings,
+  } = useConnectionSettings();
+  const settingsScope = connectionScope(settings);
   const settingsReturnState = {
     endpoint: settings.endpoint,
+    scope: settingsScope,
     from: location.pathname.startsWith('/workspaces/')
       ? location.pathname
-      : returnRouteFromState(location.state, settings.endpoint),
+      : returnRouteFromState(location.state, settings.endpoint, settingsScope),
   };
-  const settingsBackground = settingsBackgroundRoute(location, settings.endpoint);
-  // While Settings is open the page behind it keeps its last location object,
-  // so moving between settings sections never re-renders the workspace.
-  const [behindSettings, setBehindSettings] = useState<Location>(location);
-  // The in-app ways to connect open over the page they came from; the full-page
-  // connect screen is for a first visit with nothing behind it or an explicit page=1
-  // link (such as the offline banner's Connect action).
-  const searchParams = new URLSearchParams(location.search);
-  const connectOverPage =
-    location.pathname === '/' &&
-    searchParams.get('intent') === 'connect' &&
-    searchParams.get('page') !== '1' &&
-    behindSettings.pathname !== '/';
-  const routesLocation = settingsBackground
-    ? behindSettings.pathname === settingsBackground
-      ? behindSettings
-      : { ...location, pathname: settingsBackground, search: '', hash: '' }
-    : connectOverPage
-      ? behindSettings
-      : location;
-  if (routesLocation !== behindSettings) setBehindSettings(routesLocation);
+  const { location: routesLocation, connectOverPage } = useEffectiveBackgroundRoute(
+    location,
+    settings,
+    effectiveRoute,
+  );
   useNativeMenuBridge();
   // The desktop opens its next launch from what the left bar lists now.
-  useFollowLaunchSnapshot(
-    settings.endpoint,
-    desktopHost && credentialsReady,
-    isManagedConnection ? LOCAL_SERVICE_SNAPSHOT : undefined,
+  const snapshotIdentity = connectionIdentityKey(settings);
+  const snapshotAlias = isManagedConnection ? LOCAL_SERVICE_SNAPSHOT : undefined;
+  const isSnapshotIdentityCurrent = useMemo(
+    () => () => {
+      const live = getCurrentSettings();
+      if (connectionIdentityKey(live) !== snapshotIdentity) return false;
+      if (
+        snapshotAlias === LOCAL_SERVICE_SNAPSHOT &&
+        !isManagedLocalConnection(live, managedConnection, managedConnectionReady)
+      ) {
+        return false;
+      }
+      return true;
+    },
+    [
+      getCurrentSettings,
+      managedConnection,
+      managedConnectionReady,
+      snapshotAlias,
+      snapshotIdentity,
+    ],
   );
+  useFollowLaunchSnapshot(settings.endpoint, desktopHost && credentialsReady, {
+    storageName: snapshotIdentity,
+    alias: snapshotAlias,
+    isCurrent: isSnapshotIdentityCurrent,
+  });
   // Secondary routes load on idle or link hover, not on their first visit.
   useEffect(() => installRoutePrefetch(), []);
   const openSettings = () =>
@@ -230,6 +253,11 @@ export default function App() {
     if (brand.homeUrl) openLink(brand.homeUrl);
     else navigate('/settings/about', { state: settingsReturnState });
   });
+  const [startupWindowRevealed, setStartupWindowRevealed] = useState(() => !desktopHost);
+  useEffect(() => {
+    if (!desktopHost) return;
+    return onStartupWindowRevealed(() => setStartupWindowRevealed(true));
+  }, [desktopHost]);
 
   if (location.pathname === '/oauth/mcp') return <McpOAuthReturn />;
 
@@ -256,6 +284,7 @@ export default function App() {
               />
               <Route element={<NewConversationPage />} path="/workspaces/:workspaceId/new" />
               <Route element={<ActivityPage />} path="/activity" />
+              <Route element={<CodePage />} path="/code" />
               <Route element={<RunsPage />} path="/runs" />
               <Route element={<InfrastructurePage />} path="/infrastructure/:section?" />
               <Route element={<PluginPageRoute />} path="/compute" />
@@ -278,7 +307,7 @@ export default function App() {
       ) : null}
       {connectOverPage ? (
         <ConnectOverPage
-          background={`${behindSettings.pathname}${behindSettings.search}${behindSettings.hash}`}
+          background={`${routesLocation.pathname}${routesLocation.search}${routesLocation.hash}`}
           mode={new URLSearchParams(location.search).get('mode')}
         />
       ) : null}
@@ -298,9 +327,11 @@ export default function App() {
       <AppWindowBand />
       <div className="desktop-content min-h-0 flex-1 overflow-hidden">{appContent}</div>
       <WindowControls />
-      <Suspense fallback={null}>
-        <WhatsNewDialog />
-      </Suspense>
+      {startupWindowRevealed ? (
+        <Suspense fallback={null}>
+          <WhatsNewDialog />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

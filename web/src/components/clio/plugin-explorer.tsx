@@ -22,6 +22,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { usePluginCatalog, useExtensionsSupported } from '@/hooks/use-session-agent';
 import { connectionScope } from '@/lib/connection-scope';
@@ -34,9 +35,12 @@ import {
 import { EditIcon, MoreIcon, RefreshIcon } from '@/lib/icon-vocabulary';
 import { serviceStatus, specTarget } from '@/lib/mcp-service-presentation';
 import { catalogMember } from '@/lib/plugin-catalog-tree';
+import { invalidatePluginDependents } from '@/lib/plugin-dependent-reads';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ExtensionRow, MetaLine, SlotButton, TrustBanner } from './extension-parts';
+import { useExternalAgentSessions } from '@/lib/external-agents';
+import { ExternalAgentSettings } from './external-agent-settings';
 import { FileViewerShell } from './file-viewer-shell';
 import { PrivatePluginReleaseSection } from './marketplace-submit-dialog';
 import { PluginSourceEditor } from './plugin-source-editor';
@@ -108,16 +112,19 @@ export function PluginDetailPane({
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
+  const { captureOrigin, canApplyLiveUi, canInvalidateEndpointCache } =
+    useConnectionActionOrigin();
   const catalog = usePluginCatalog();
   const supported = useExtensionsSupported();
   const inspection = useQuery({
-    queryKey: [
+    queryKey: queryKeys.key(
       'plugin-inspection',
+      settings.endpoint,
       connectionScope(settings),
       selected.reference,
       selected.pending,
       selected.skill,
-    ],
+    ),
     queryFn: ({ signal }) =>
       selected.skill
         ? repository.inspectPlugin(selected.reference, selected.pending, signal, selected.skill)
@@ -165,23 +172,26 @@ export function PluginDetailPane({
       onTrust(plugin);
       return;
     }
+    const origin = captureOrigin();
+    const originSettings = settings;
     setTrusting(true);
     setTrustError('');
     try {
       await repository.trustPluginMarketplace(plugin.marketplace);
-      await Promise.all(
-        (['plugins', 'plugin-marketplaces', 'agents', 'agent-resolution'] as const).map((key) =>
-          queryClient.invalidateQueries({ queryKey: queryKeys.key(key, settings.endpoint) }),
-        ),
-      );
-      await inspection.refetch();
+      await invalidatePluginDependents(queryClient, originSettings, [], {
+        includeEndpointReads: canInvalidateEndpointCache(origin),
+      });
     } catch (reason) {
-      setTrustError(reason instanceof Error ? reason.message : t`Could not trust source`);
+      if (canApplyLiveUi(origin)) {
+        setTrustError(reason instanceof Error ? reason.message : t`Could not trust source`);
+      }
     } finally {
-      setTrusting(false);
+      if (canApplyLiveUi(origin)) setTrusting(false);
     }
   }
   async function saveVariation() {
+    const origin = captureOrigin();
+    const originSettings = settings;
     setSaving(true);
     setSaveError('');
     try {
@@ -189,11 +199,10 @@ export function PluginDetailPane({
         name: variation,
         files: Object.fromEntries(files.map((row) => [row.path, changes[row.path] ?? row.text])),
       });
-      await Promise.all(
-        (['plugins', 'plugin-marketplaces', 'agents'] as const).map((key) =>
-          queryClient.invalidateQueries({ queryKey: queryKeys.key(key, settings.endpoint) }),
-        ),
-      );
+      await invalidatePluginDependents(queryClient, originSettings, [], {
+        includeEndpointReads: canInvalidateEndpointCache(origin),
+      });
+      if (!canApplyLiveUi(origin)) return;
       setEditing(false);
       setChanges({});
       const ref = `private-local/${variation.trim()}`;
@@ -202,9 +211,11 @@ export function PluginDetailPane({
       setPath('');
       toast.success(t`Saved to Private local marketplace`);
     } catch (reason) {
-      setSaveError(reason instanceof Error ? reason.message : t`Could not save variation`);
+      if (canApplyLiveUi(origin)) {
+        setSaveError(reason instanceof Error ? reason.message : t`Could not save variation`);
+      }
     } finally {
-      setSaving(false);
+      if (canApplyLiveUi(origin)) setSaving(false);
     }
   }
   const hasTools = Boolean(
@@ -367,6 +378,15 @@ export function PluginDetailPane({
             />
             {current === 'capabilities' ? (
               <>
+                {plugin.external_agent && !selected.skill ? (
+                  <PluginExternalAgentSettingsPanel
+                    agentId={
+                      typeof plugin.external_agent.id === 'string'
+                        ? plugin.external_agent.id
+                        : plugin.id
+                    }
+                  />
+                ) : null}
                 <Capabilities
                   catalog={catalog.data?.plugins ?? []}
                   files={files}
@@ -396,7 +416,8 @@ export function PluginDetailPane({
               <div className="mt-3 grid gap-2.5">
                 {inspection.data?.incomplete ? (
                   <p className="text-xs text-muted-foreground">
-                    {inspection.data.reason || t`Some source files could not be fully included.`}{sentenceGap()}
+                    {inspection.data.reason || t`Some source files could not be fully included.`}
+                    {sentenceGap()}
                     {t`A complete source is required to save a variation.`}
                   </p>
                 ) : null}
@@ -689,6 +710,57 @@ export function PluginExplorer(props: Omit<PluginDetailPaneProps, 'className'>) 
         <PluginDetailPane {...props} />
       </DialogContent>
     </Dialog>
+  );
+}
+
+function PluginExternalAgentSettingsPanel({ agentId }: { agentId: string }) {
+  const sessionsQuery = useExternalAgentSessions(agentId);
+  const boundSessions = sessionsQuery.data ?? [];
+  const [selectedSessionId, setSelectedSessionId] = useState<string>('');
+  const effectiveSessionId =
+    selectedSessionId && boundSessions.some((row) => row.id === selectedSessionId)
+      ? selectedSessionId
+      : '';
+
+  return (
+    <div className="mt-3 grid gap-2 rounded-md border border-border p-3">
+      {boundSessions.length > 0 || sessionsQuery.hasNextPage ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+          <label className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2">
+            <span>{t`Settings scope`}</span>
+            <select
+              aria-label={t`External agent session`}
+              className="h-7 max-w-full rounded border border-border bg-background px-2 text-xs text-foreground"
+              onChange={(event) => setSelectedSessionId(event.target.value)}
+              value={effectiveSessionId}
+            >
+              <option value="">{t`Agent card (read-only)`}</option>
+              {boundSessions.map((row) => (
+                <option key={row.id} value={row.id}>
+                  {row.branch ? `${row.title} (${row.branch})` : row.title}
+                </option>
+              ))}
+            </select>
+          </label>
+          {sessionsQuery.hasNextPage ? (
+            <Button
+              disabled={sessionsQuery.isFetchingNextPage}
+              onClick={() => void sessionsQuery.fetchNextPage()}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              {sessionsQuery.isFetchingNextPage ? t`Loading…` : t`Load more`}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+      <ExternalAgentSettings
+        agentId={agentId}
+        sessionId={effectiveSessionId || undefined}
+        variant="panel"
+      />
+    </div>
   );
 }
 

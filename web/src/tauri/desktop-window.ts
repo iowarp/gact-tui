@@ -1,3 +1,5 @@
+import { invoke } from '@tauri-apps/api/core';
+
 export type DesktopWindowAction =
   | 'hide'
   | 'minimize'
@@ -26,7 +28,6 @@ export async function runDesktopWindowAction(action: DesktopWindowAction): Promi
  * up until the relays are closed, so the prompt can show that it is closing them.
  */
 export async function quitDesktop(closeRelays?: boolean): Promise<void> {
-  const { invoke } = await import('@tauri-apps/api/core');
   if (closeRelays === undefined) await invoke('quit_clio');
   else await invoke('quit_clio', { closeRelays });
 }
@@ -38,7 +39,6 @@ export type DesktopQuitPrompt = {
 };
 
 export async function readQuitPrompt(): Promise<DesktopQuitPrompt> {
-  const { invoke } = await import('@tauri-apps/api/core');
   return invoke<DesktopQuitPrompt>('quit_preferences');
 }
 
@@ -52,7 +52,6 @@ export async function readQuitPrompt(): Promise<DesktopQuitPrompt> {
  * dialog.
  */
 export async function ackClosePromptShown(seq: number): Promise<void> {
-  const { invoke } = await import('@tauri-apps/api/core');
   await invoke('close_prompt_shown', { seq });
 }
 
@@ -62,7 +61,6 @@ export async function ackClosePromptShown(seq: number): Promise<void> {
  * `showWindow` the host brings the main window forward for the confirmation.
  */
 export async function ackQuitPromptShown(seq: number, showWindow: boolean): Promise<void> {
-  const { invoke } = await import('@tauri-apps/api/core');
   await invoke('quit_prompt_shown', { seq, showWindow });
 }
 
@@ -72,6 +70,5 @@ export async function ackQuitPromptShown(seq: number, showWindow: boolean): Prom
  * WebView (#739). The host reveals it on its own after a short fallback.
  */
 export async function revealStartupWindow(): Promise<void> {
-  const { invoke } = await import('@tauri-apps/api/core');
   await invoke('reveal_startup_window');
 }

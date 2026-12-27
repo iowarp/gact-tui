@@ -18,6 +18,7 @@ import {
 } from './tool-presentation';
 import { PresentationLink } from './presentation-link';
 import { toolDecline } from './tool-declined';
+import { toolResultRecord } from './tool-result-shared';
 import type { ToolOperation } from './tool-operation';
 import { clioStatusLabel } from './status';
 import { humanFailureText } from './composer-failure';
@@ -417,6 +418,9 @@ function outcomeWord(status: string, tool: ToolInvocation): string {
       ? t({ message: 'interrupted; output captured', context: 'tool outcome' })
       : t({ message: 'interrupted; no result', context: 'tool outcome' });
   }
+  // A function of the script that runs the agent, called after that script ended.
+  if (status === 'failed' && toolResultRecord(tool.output)?.error === 'script_tools_offline')
+    return t({ message: 'script not running', context: 'tool outcome' });
   if (status === 'failed') return t({ message: 'failed', context: 'tool outcome' });
   if (status === 'degraded') return t({ message: 'degraded', context: 'tool outcome' });
   if (status === 'denied') return t({ message: 'denied', context: 'tool outcome' });

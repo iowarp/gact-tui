@@ -488,6 +488,8 @@ export function Review({
           className={cn(
             'min-h-0 overflow-y-auto bg-background',
             workbenchOpen && maximized ? 'hidden' : 'min-w-0 flex-1',
+            // On a phone an open pocket takes the whole width, like the live app's sheet.
+            workbenchOpen && 'max-sm:hidden',
           )}
           data-slot="archive-conversation-pane"
         >

@@ -1,6 +1,9 @@
 import { useMemo } from 'react';
 import { toast } from 'sonner';
-import { useConnectionAvailabilities } from '@/hooks/use-connection-availability';
+import {
+  connectionAvailabilityId,
+  useConnectionAvailabilities,
+} from '@/hooks/use-connection-availability';
 import { useKnownConnections } from '@/hooks/use-known-connections';
 import { useSwitchConnection } from '@/hooks/use-switch-connection';
 import type { ConnectionSettings } from '@/lib/connection';
@@ -11,12 +14,18 @@ import { t } from '@lingui/core/macro';
 export function useClioMenuConnections(endpoint: string) {
   const { settings } = useConnectionSettings();
   const connections = useKnownConnections();
-  const activeConnection = useMemo(() => [{ ...settings, endpoint }], [endpoint, settings]);
+  const activeConnection = useMemo(
+    () => [settings.endpoint === endpoint ? settings : { endpoint }],
+    [endpoint, settings],
+  );
   const activeAvailability = useConnectionAvailabilities(activeConnection);
   const connectionAvailabilities = useMemo(
     () => ({
       ...Object.fromEntries(
-        connections.map((connection) => [connection.endpoint, connection.availability]),
+        connections.map((connection) => [
+          connectionAvailabilityId(connection),
+          connection.availability,
+        ]),
       ),
       ...activeAvailability,
     }),

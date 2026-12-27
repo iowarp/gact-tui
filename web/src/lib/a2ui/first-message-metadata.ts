@@ -8,6 +8,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { KERNEL_COMPONENTS, KERNEL_FUNCTIONS } from './kernel-catalog';
 import { wrapKernelComponentWithPresets } from './kernel-presets';
 import { A2UI_CATALOG_STALE_TIME_MS } from '@/lib/runtime-limits';
+import { a2uiCapabilitiesQueryKey, a2uiCatalogsQueryKey } from './processor-store';
 import { shouldRetryA2uiRegistryFailure } from './registry-failure';
 import { shareA2uiCatalogRows } from './shared-catalog-rows';
 
@@ -16,16 +17,17 @@ export async function firstMessageMetadata(
   repository: Pick<ClioRepository, 'a2uiCatalogs' | 'a2uiCapabilities'>,
   queryClient: QueryClient,
   sessionId: string,
+  scope: string,
 ) {
   const [catalogs, capabilities] = await Promise.allSettled([
     queryClient.fetchQuery({
-      queryKey: ['a2ui-catalogs', sessionId],
+      queryKey: a2uiCatalogsQueryKey(scope, sessionId),
       queryFn: ({ signal }) => repository.a2uiCatalogs(sessionId, signal).then(shareA2uiCatalogRows),
       staleTime: A2UI_CATALOG_STALE_TIME_MS,
       retry: shouldRetryA2uiRegistryFailure,
     }),
     queryClient.fetchQuery({
-      queryKey: ['a2ui-capabilities', sessionId],
+      queryKey: a2uiCapabilitiesQueryKey(scope, sessionId),
       queryFn: ({ signal }) => repository.a2uiCapabilities(sessionId, signal),
       staleTime: A2UI_CATALOG_STALE_TIME_MS,
       retry: shouldRetryA2uiRegistryFailure,

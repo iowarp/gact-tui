@@ -68,7 +68,7 @@ function ScopedChildComposer({
   scope: string;
 }) {
   const repository = useRepository();
-  const draft = useComposerDraft(sessionId, { persist: true, endpoint: connection });
+  const draft = useComposerDraft(sessionId, { persist: true, connectionScope: connection });
   const value = useComposerDraftValue(draft);
   const [send] = useState(() => new FollowupSend(scope));
   const [sending, setSending] = useState(false);
@@ -136,6 +136,7 @@ function ScopedChildComposer({
         if (!controller || controller.signal.aborted) return;
         const text = submission.text.trim();
         if (!text) return;
+        const childDraftSubmission = draft.picks.draft?.captureSubmission?.(text);
         setSending(true);
         try {
           const session = await repository.session(sessionId, workspaceId, controller.signal);
@@ -155,13 +156,14 @@ function ScopedChildComposer({
           );
           if (controller.signal.aborted) return;
           send.accepted();
-          draft.onValueChange('');
+          childDraftSubmission?.clearIfUnchanged();
           if (result.state === 'pending_steer') {
             toast.message(t`Follow-up will join the running conversation`);
           } else if (result.state === 'queued') {
             toast.message(t`Follow-up queued`);
           }
         } finally {
+          childDraftSubmission?.release();
           if (!controller.signal.aborted) setSending(false);
         }
       }}

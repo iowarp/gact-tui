@@ -1,4 +1,4 @@
-import type { ScienceEntry } from '@clio/core/v3';
+import { TransportError, type ScienceEntry } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import {
@@ -6,6 +6,7 @@ import {
   forkAuthorLabel,
 } from '@/components/clio/conversation-fork-origin';
 import { ContentMarkdown } from '@/components/clio/content-markdown';
+import { StateView } from '@/components/clio/primitives/state-view';
 import { messageForCall } from '@/components/clio/science-log-model';
 import { ScienceLogView } from '@/components/clio/science-log-tab';
 import { StudyViews } from '@/components/clio/study-views';
@@ -211,12 +212,41 @@ export function ArchiveScienceLog({
   const log = useScienceLog(sessionId);
   if (log.isPending) {
     return (
-      <p className="rounded-lg border p-4 text-sm text-muted-foreground">
-        {t`Loading science log…`}
-      </p>
+      <div className="h-full min-h-0 overflow-hidden bg-background" data-slot="archive-science-log">
+        <StateView kind="loading" size="panel" title={t`Loading science log…`} />
+      </div>
     );
   }
-  if (!log.data?.in_study) return null;
+  if (!log.data) {
+    const unavailable =
+      log.error instanceof TransportError && log.error.code === 'archive_content_unavailable';
+    return (
+      <div className="h-full min-h-0 overflow-hidden bg-background" data-slot="archive-science-log">
+        {unavailable ? (
+          <StateView
+            detail={t`Not in this archive`}
+            kind="unavailable"
+            size="panel"
+            title={t`Science log unavailable in this view`}
+          />
+        ) : (
+          <StateView
+            detail={log.error?.message}
+            kind="error"
+            size="panel"
+            title={t`The science log could not be read`}
+          />
+        )}
+      </div>
+    );
+  }
+  if (!log.data.in_study) {
+    return (
+      <div className="h-full min-h-0 overflow-hidden bg-background" data-slot="archive-science-log">
+        <StateView kind="empty" size="panel" title={t`This session is not part of a study`} />
+      </div>
+    );
+  }
   const study = log.data;
   const viewInTranscript = (entry: ScienceEntry) => {
     const session = entry.session || entry.branch;

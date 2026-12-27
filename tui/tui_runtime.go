@@ -24,8 +24,6 @@ func runTUI() {
 		"startup workspace id, exact name, or root path (env: GACT_WORKSPACE, config: workspace)")
 	theme := flag.String("theme", config.DefaultTheme,
 		"colour theme (env: GACT_THEME, config: theme) — use --list-themes to see options")
-	voiceCmd := flag.String("voice-cmd", "",
-		"shell cmd that writes audio/wav to stdout (env: GACT_VOICE_CMD, config: voice_command)")
 	listThemes := flag.Bool("list-themes", false,
 		"print available theme names (for --theme) and exit")
 	noIntro := flag.Bool("no-intro", false,
@@ -55,8 +53,6 @@ func runTUI() {
 			log.Printf("custom theme loaded: %s (from %s)", name, themePath)
 		}
 	}
-	finalVoice := config.Resolve(cfg.VoiceCommand, os.Getenv("GACT_VOICE_CMD"), *voiceCmd, "")
-
 	app := ui.NewWithTheme(finalBackend, ui.ThemeForMode(ui.ParseThemeMode(finalTheme)))
 	app.SetInitialWorkspace(finalWorkspace)
 	finalLocale := config.Resolve(cfg.Locale, os.Getenv("GACT_LOCALE"), "", "en")
@@ -65,14 +61,13 @@ func runTUI() {
 		app.SetBrandName(finalBrand)
 	}
 	app.BackendLabel = os.Getenv("GACT_BACKEND_LABEL")
-	app.VoiceCommand = finalVoice
 	seedDetachedRegistry(app, finalBackend)
 	applyStartupPreferences(app, cfg, *noIntro, *introFile)
 	if attach := os.Getenv("GACT_ATTACH_SESSION_ID"); attach != "" {
 		app.AttachSessionID = attach
 	}
 	wireDiscoveredPlugins(app)
-	wireConfigCallbacks(app, finalBackend, backend, theme, voiceCmd)
+	wireConfigCallbacks(app, finalBackend, backend, theme)
 	p := tea.NewProgram(app)
 	if _, err := p.Run(); err != nil {
 		fmt.Fprintln(os.Stderr, "gact:", err)

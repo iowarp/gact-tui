@@ -38,6 +38,16 @@ import { rememberWorkspaceRoute } from '@/lib/workspace-route-memory';
 import { firstMessageMetadata } from '@/lib/a2ui/first-message-metadata';
 import { connectionScope } from '@/lib/connection-scope';
 import type { DraftBrowserPageState } from '@/lib/html-in-browser';
+import {
+  useConnectionActionOrigin,
+  type ConnectionActionOrigin,
+} from './use-connection-action-origin';
+
+interface SessionMutationOrigin extends ConnectionActionOrigin {
+  interactionRootSessionId?: string;
+  sessionId: string;
+  workspaceId: string;
+}
 
 interface UseSessionMutationsInput {
   openSubagent?: (subagent: SubagentRun, target: 'canvas') => void;
@@ -101,6 +111,12 @@ export function useSessionMutations({
   const queryClient = useQueryClient();
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const {
+    scope,
+    captureOrigin: captureConnectionOrigin,
+    isOriginConnection,
+    canInvalidateEndpointCache,
+  } = useConnectionActionOrigin();
   const replaceSnapshots = useLiveStore((state) => state.replaceSnapshots);
 
   // Uploads outlive a single request: they chunk bytes and then wait for the
@@ -113,15 +129,20 @@ export function useSessionMutations({
   const draftAgent = useRef('');
   const draftUploads = useRef(new Map<string, string>());
   useEffect(() => {
+    draftSession.current = null;
+    draftClaimed.current = false;
+    draftAgent.current = '';
+  }, [scope]);
+  useEffect(() => {
     const controller = new AbortController();
     uploadController.current = controller;
     const cache = preparedUploads.current;
-    const cachePrefix = `${sessionId}\u0000`;
+    const sessionSegment = `\u0000${sessionId}\u0000`;
     return () => {
       controller.abort();
       if (uploadController.current === controller) uploadController.current = null;
       for (const key of cache.keys()) {
-        if (key.startsWith(cachePrefix)) cache.delete(key);
+        if (key.includes(sessionSegment)) cache.delete(key);
       }
     };
   }, [sessionId]);
@@ -131,7 +152,7 @@ export function useSessionMutations({
   const pendingSteers = useQuery({
     enabled: Boolean(sessionId),
     queryFn: ({ signal }) => repository.pendingSteers(sessionId, signal),
-    queryKey: queryKeys.pendingSteers(settings.endpoint, sessionId),
+    queryKey: queryKeys.pendingSteers(settings.endpoint, scope, sessionId),
     // Read only as data; the transcript that reads it is absent on the welcome screen.
     notifyOnChangeProps: ['data'],
     refetchInterval:
@@ -140,15 +161,23 @@ export function useSessionMutations({
         : false,
   });
 
-  const invalidateComposerState = () => invalidateSessionReads(true);
-  const invalidateSessionReads = (transcript: boolean) => {
+  const captureMutationOrigin = (): SessionMutationOrigin => ({
+    ...captureConnectionOrigin(),
+    interactionRootSessionId,
+    sessionId,
+    workspaceId,
+  });
+  const invalidateSessionReads = (
+    transcript: boolean,
+    target: SessionMutationOrigin = captureMutationOrigin(),
+  ) => {
     invalidateQueriesInBackground(queryClient, [
-      queryKeys.queuedMessages(settings.endpoint, sessionId),
-      queryKeys.pendingSteers(settings.endpoint, sessionId),
-      queryKeys.workspaceResources(settings.endpoint, workspaceId),
+      queryKeys.queuedMessages(target.endpoint, target.scope, target.sessionId),
+      queryKeys.pendingSteers(target.endpoint, target.scope, target.sessionId),
+      queryKeys.workspaceResources(target.endpoint, target.scope, target.workspaceId),
       // A queued message joins the queue, not the conversation.
-      ...(transcript ? [queryKeys.transcript(settings.endpoint, sessionId)] : []),
-      queryKeys.allSessionReads(settings.endpoint),
+      ...(transcript ? [queryKeys.transcript(target.scope, target.sessionId)] : []),
+      ...(canInvalidateEndpointCache(target) ? [queryKeys.allSessionReads(target.endpoint)] : []),
     ]);
   };
 
@@ -157,9 +186,20 @@ export function useSessionMutations({
       files: readonly UploadableFilePart[],
       onProgress?: (progress: ResourceUploadProgress) => void,
       signal?: AbortSignal,
+      origin: SessionMutationOrigin = {
+        ...captureConnectionOrigin(),
+        interactionRootSessionId,
+        sessionId,
+        workspaceId,
+      },
     ): Promise<WorkspaceResourceUploadResult> => {
+      const originKey = queryKeys.workspaceResources(
+        origin.endpoint,
+        origin.scope,
+        origin.workspaceId,
+      );
       const uploadsForFiles = files.map((file) => {
-        const cacheKey = `${sessionId}\u0000${file.url}`;
+        const cacheKey = `${origin.scope}\u0000${origin.workspaceId}\u0000${origin.sessionId}\u0000${file.url}`;
         let pending = preparedUploads.current.get(cacheKey);
         if (!pending) {
           const controller = uploadController.current;
@@ -179,20 +219,15 @@ export function useSessionMutations({
             onProgress,
             repository,
             signal: uploadSignal,
-            workspaceId,
+            workspaceId: origin.workspaceId,
           })
             .then((result) => {
-              queryClient.setQueryData<WorkspaceResource[]>(
-                queryKeys.workspaceResources(settings.endpoint, workspaceId),
-                (current = []) => {
-                  const byId = new Map(current.map((resource) => [resource.id, resource]));
-                  for (const resource of result.resources) byId.set(resource.id, resource);
-                  return [...byId.values()];
-                },
-              );
-              void queryClient.invalidateQueries({
-                queryKey: queryKeys.workspaceResources(settings.endpoint, workspaceId),
+              queryClient.setQueryData<WorkspaceResource[]>(originKey, (current = []) => {
+                const byId = new Map(current.map((resource) => [resource.id, resource]));
+                for (const resource of result.resources) byId.set(resource.id, resource);
+                return [...byId.values()];
               });
+              void queryClient.invalidateQueries({ queryKey: originKey });
               return result;
             })
             .catch((error: unknown) => {
@@ -209,26 +244,61 @@ export function useSessionMutations({
         resources: results.flatMap((result) => result.resources),
       };
     },
-    [queryClient, repository, sessionId, settings.endpoint, workspaceId],
+    [
+      captureConnectionOrigin,
+      interactionRootSessionId,
+      queryClient,
+      repository,
+      sessionId,
+      workspaceId,
+    ],
   );
 
   const discardFiles = useCallback(
     async (files: readonly UploadableFilePart[]) => {
+      const origin = {
+        ...captureConnectionOrigin(),
+        interactionRootSessionId,
+        sessionId,
+        workspaceId,
+      };
+      let discarded = false;
       for (const file of files) {
-        const key = `${sessionId}\u0000${file.url}`;
+        const key = `${origin.scope}\u0000${origin.workspaceId}\u0000${origin.sessionId}\u0000${file.url}`;
         const uploadId = draftUploads.current.get(key);
         if (!uploadId) continue;
-        await repository.discardResourceUpload(workspaceId, uploadId);
+        await repository.discardResourceUpload(origin.workspaceId, uploadId);
         preparedUploads.current.delete(key);
         draftUploads.current.delete(key);
+        discarded = true;
       }
-      await queryClient.invalidateQueries({
-        predicate: (query) =>
-          query.queryKey.includes('workspace-resources') ||
-          query.queryKey.includes('workspace-files'),
-      });
+      if (!discarded) return;
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.workspaceResources(
+            origin.endpoint,
+            origin.scope,
+            origin.workspaceId,
+          ),
+        }),
+        ...(canInvalidateEndpointCache(origin)
+          ? [
+              queryClient.invalidateQueries({
+                queryKey: queryKeys.workspaceFiles(origin.endpoint, origin.workspaceId),
+              }),
+            ]
+          : []),
+      ]);
     },
-    [queryClient, repository, sessionId, workspaceId],
+    [
+      canInvalidateEndpointCache,
+      captureConnectionOrigin,
+      interactionRootSessionId,
+      queryClient,
+      repository,
+      sessionId,
+      workspaceId,
+    ],
   );
 
   // A draft becomes one session, whether its first action is a message or a command.
@@ -305,7 +375,13 @@ export function useSessionMutations({
   });
 
   const sendIdentities = useRef(new SendIdentities());
-  const reconcileTurnMode = async (behavior: MessageBehavior, target = session) => {
+  const sendOwnerKey = (ownerScope: string, ownerWorkspaceId: string, ownerSessionId: string) =>
+    `${ownerScope}\0${ownerWorkspaceId}\0${ownerSessionId}`;
+  const reconcileTurnMode = async (
+    behavior: MessageBehavior,
+    target = session,
+    origin = captureConnectionOrigin(),
+  ) => {
     if (!target) return;
     const mode = sessionModeForExecution(behavior.execution_mode);
     const patch = SESSION_MODE_PATCHES[mode];
@@ -316,20 +392,60 @@ export function useSessionMutations({
       return;
     }
     const updated = await repository.updateSession(target.id, patch);
-    replaceSnapshots({
-      sessions: { ...useLiveStore.getState().entities.sessions, [updated.id]: updated },
-    });
+    if (isOriginConnection(origin)) {
+      replaceSnapshots({
+        sessions: { ...useLiveStore.getState().entities.sessions, [updated.id]: updated },
+      });
+    }
   };
   // What every delivery needs first: the route, a retry-stable identity and the
   // message parts, with any attachments uploaded.
-  const prepareSend = async (value: SessionSendInput) => {
-    const provider = value.provider ?? activeProvider;
-    const model = value.model ?? activeModel;
+  const prepareSend = async (
+    value: SessionSendInput,
+    owner: string,
+    origin: SessionMutationOrigin,
+  ) => {
+    let provider = value.provider ?? activeProvider;
+    let model = value.model ?? activeModel;
+    if (!provider || !model) {
+      // A send clicked right after an out-of-band defaults/LM change can beat
+      // the SSE invalidation refetch. Re-read authoritative defaults once before
+      // refusing so valid server defaults work immediately while genuinely
+      // unconfigured setups still refuse cleanly.
+      const freshDefaults = await queryClient
+        .fetchQuery({
+          queryKey: queryKeys.sessionDefaults(origin.endpoint, origin.scope),
+          queryFn: ({ signal }) => repository.sessionDefaults(signal),
+          staleTime: 0,
+        })
+        .catch(() => undefined);
+      if (freshDefaults?.provider_id && freshDefaults.model_id) {
+        provider = freshDefaults.provider_id;
+        model = freshDefaults.model_id;
+      } else {
+        const freshConfig = await queryClient
+          .fetchQuery({
+            queryKey: queryKeys.languageModelConfiguration(origin.endpoint, origin.scope),
+            queryFn: ({ signal }) => repository.languageModelConfiguration(signal),
+            staleTime: 0,
+          })
+          .catch(() => undefined);
+        if (freshConfig?.provider_id && freshConfig.model) {
+          provider = freshConfig.provider_id;
+          model = freshConfig.model;
+        }
+      }
+      if (provider && model) {
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.providerCatalog(origin.endpoint, origin.scope),
+        });
+      }
+    }
     if (!provider || !model) throw new Error('Choose an available provider and model.');
-    const identity = sendIdentities.current.forSend(sendFingerprint(value));
+    const identity = sendIdentities.current.forSend(sendFingerprint(value), owner);
 
     const uploaded = value.files?.length
-      ? await prepareFiles(value.files, value.onUploadProgress)
+      ? await prepareFiles(value.files, value.onUploadProgress, undefined, origin)
       : { parts: [] as ComposerMessagePart[], resources: [] };
     const text = value.text.trim();
     const parts: ComposerMessagePart[] = [
@@ -369,7 +485,12 @@ export function useSessionMutations({
     // A submitted turn may finish after navigation. Preserve its real session,
     // but never pull the person back from Settings or another conversation.
     if (!controller || controller.signal.aborted) return;
-    rememberWorkspaceRoute(settings.endpoint, workspaceId, created.id);
+    rememberWorkspaceRoute(
+      settings.endpoint,
+      workspaceId,
+      created.id,
+      connectionScope(settings),
+    );
     void navigate(
       `/workspaces/${encodeURIComponent(workspaceId)}/sessions/${encodeURIComponent(created.id)}`,
       { replace: true, ...(state ? { state } : {}) },
@@ -377,9 +498,12 @@ export function useSessionMutations({
   }
 
   const send = useMutation({
-    mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'send'),
+    mutationKey: [...queryKeys.sessionAction(settings.endpoint, sessionId, 'send'), scope] as const,
+    onMutate: captureMutationOrigin,
     mutationFn: async (value: SessionSendInput) => {
-      const prepared = await prepareSend(value);
+      const origin = captureMutationOrigin();
+      const owner = sendOwnerKey(origin.scope, origin.workspaceId, origin.sessionId);
+      const prepared = await prepareSend(value, owner, origin);
       const { identity, parts, route } = prepared;
       const controller = uploadController.current;
       let target = session;
@@ -398,21 +522,29 @@ export function useSessionMutations({
       const targetId = sessionId || target?.id;
       if (!targetId) throw new Error('Open a conversation before sending.');
       if (value.answersQuestionId && value.answersQuestionTask) {
-        return repository.answerQuestion(targetId, value.answersQuestionId, {
+        const result = await repository.answerQuestion(targetId, value.answersQuestionId, {
           answer: value.text,
           parts,
         });
+        sendIdentities.current.accepted(identity, owner);
+        return result;
       }
       if (value.delivery === 'queued') {
         const result = await repository.createQueuedMessage(
           targetId,
           queuedMessageInput(value, prepared),
         );
+        sendIdentities.current.accepted(identity, owner);
         if (!sessionId && target) openStartedSession(target, controller);
         return result;
       }
-      if (value.delivery === 'start') await reconcileTurnMode(value.behavior, target);
-      const initialMetadata = await firstMessageMetadata(repository, queryClient, targetId);
+      if (value.delivery === 'start') await reconcileTurnMode(value.behavior, target, origin);
+      const initialMetadata = await firstMessageMetadata(
+        repository,
+        queryClient,
+        targetId,
+        origin.scope,
+      );
       const result = await repository.submitMessage(targetId, {
         behavior: value.behavior,
         client_message_id: identity.clientMessageId,
@@ -431,16 +563,23 @@ export function useSessionMutations({
             }
           : {}),
       });
+      sendIdentities.current.accepted(identity, owner);
       if (!sessionId && target) openStartedSession(target, controller);
       return result;
     },
-    onSuccess: () => sendIdentities.current.accepted(),
-    onSettled: (_result, _error, value) => {
-      invalidateSessionReads(value.delivery !== 'queued' || !sessionId);
+    onSettled: (_result, _error, value, origin) => {
+      const target = origin ?? captureMutationOrigin();
+      const targetSessionId = target.sessionId || sessionId;
+      const targetOrigin: SessionMutationOrigin = {
+        ...target,
+        sessionId: targetSessionId,
+      };
+      const targetInteractionRoot = target.interactionRootSessionId ?? interactionRootSessionId;
+      invalidateSessionReads(value.delivery !== 'queued' || !targetSessionId, targetOrigin);
       if (value.answersQuestionId) {
         invalidateQueriesInBackground(queryClient, [
-          queryKeys.pendingInteractions(settings.endpoint, interactionRootSessionId),
-          queryKeys.key('pending-questions', settings.endpoint),
+          queryKeys.pendingInteractions(targetOrigin.scope, targetInteractionRoot),
+          queryKeys.pendingQuestions(targetOrigin.scope),
         ]);
       }
     },
@@ -449,24 +588,29 @@ export function useSessionMutations({
   // Adding to an open conversation's queue runs outside the page's send state:
   // nothing observes it here, so the page and its transcript don't re-render.
   // The composer follows it by key (`queryKeys.queueSend`).
-  const queueMessage = useStableCallback((value: SessionSendInput) =>
-    new MutationObserver(queryClient, {
-      mutationKey: queryKeys.queueSend(settings.endpoint, sessionId),
-      mutationFn: async (input: SessionSendInput) =>
-        repository.createQueuedMessage(
-          sessionId,
-          queuedMessageInput(input, await prepareSend(input)),
-        ),
-      onSuccess: () => sendIdentities.current.accepted(),
+  const queueMessage = useStableCallback((value: SessionSendInput) => {
+    const origin = captureMutationOrigin();
+    const owner = sendOwnerKey(origin.scope, origin.workspaceId, origin.sessionId);
+    return new MutationObserver(queryClient, {
+      mutationKey: queryKeys.queueSend(origin.endpoint, origin.scope, origin.sessionId),
+      mutationFn: async (input: SessionSendInput) => {
+        const prepared = await prepareSend(input, owner, origin);
+        const result = await repository.createQueuedMessage(
+          origin.sessionId,
+          queuedMessageInput(input, prepared),
+        );
+        sendIdentities.current.accepted(prepared.identity, owner);
+        return result;
+      },
       onSettled: () =>
         invalidateQueriesInBackground(queryClient, [
-          queryKeys.queuedMessages(settings.endpoint, sessionId),
+          queryKeys.queuedMessages(origin.endpoint, origin.scope, origin.sessionId),
           ...(value.files?.length
-            ? [queryKeys.workspaceResources(settings.endpoint, workspaceId)]
+            ? [queryKeys.workspaceResources(origin.endpoint, origin.scope, origin.workspaceId)]
             : []),
         ]),
-    }).mutate(value),
-  );
+    }).mutate(value);
+  });
   /** The composer's send: a queued follow-up joins the queue without touching the page. */
   const sendMessage = useStableCallback(
     (value: SessionSendInput): Promise<unknown> =>
@@ -518,16 +662,24 @@ export function useSessionMutations({
   });
 
   const cancelPendingSteer = useMutation({
-    mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'cancelPendingSteer'),
+    mutationKey: [
+      ...queryKeys.sessionAction(settings.endpoint, sessionId, 'cancelPendingSteer'),
+      scope,
+    ] as const,
+    onMutate: captureMutationOrigin,
     mutationFn: (messageId: string) => repository.cancelPendingSteer(sessionId, messageId),
-    onSuccess: invalidateComposerState,
+    onSuccess: (_result, _variables, origin) => invalidateSessionReads(true, origin),
   });
 
   const cancel = useMutation({
-    mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'cancel'),
+    mutationKey: [
+      ...queryKeys.sessionAction(settings.endpoint, sessionId, 'cancel'),
+      scope,
+    ] as const,
+    onMutate: captureMutationOrigin,
     mutationFn: (children?: StopChildren) =>
       repository.cancelSession(sessionId, undefined, children),
-    onSuccess: invalidateComposerState,
+    onSuccess: (_result, _variables, origin) => invalidateSessionReads(true, origin),
   });
 
   const retry = useMutation({
@@ -541,7 +693,7 @@ export function useSessionMutations({
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: queryKeys.key('transcript', settings.endpoint, sessionId),
+          queryKey: queryKeys.transcript(scope, sessionId),
         }),
         queryClient.invalidateQueries({
           queryKey: queryKeys.key('sessions', settings.endpoint, workspaceId),
@@ -551,20 +703,30 @@ export function useSessionMutations({
   });
 
   const updateSessionBehavior = useMutation({
-    mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'updateSessionBehavior'),
+    mutationKey: [
+      ...queryKeys.sessionAction(settings.endpoint, sessionId, 'updateSessionBehavior'),
+      scope,
+    ] as const,
+    onMutate: captureMutationOrigin,
     mutationFn: (patch: SessionBehaviorPatch) => repository.updateSession(sessionId, patch),
-    onSuccess: async (updated) => {
-      replaceSnapshots({
-        sessions: { ...useLiveStore.getState().entities.sessions, [updated.id]: updated },
-      });
-      await queryClient.invalidateQueries({
-        queryKey: queryKeys.key('sessions', settings.endpoint, workspaceId),
-      });
+    onSuccess: async (updated, _variables, origin) => {
+      const target = origin ?? captureMutationOrigin();
+      if (isOriginConnection(target)) {
+        replaceSnapshots({
+          sessions: { ...useLiveStore.getState().entities.sessions, [updated.id]: updated },
+        });
+      }
+      if (canInvalidateEndpointCache(target)) {
+        await queryClient.invalidateQueries({
+          queryKey: queryKeys.key('sessions', target.endpoint, target.workspaceId),
+        });
+      }
     },
   });
 
   const respondPermission = useMutation({
     mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'respondPermission'),
+    onMutate: captureMutationOrigin,
     mutationFn: ({
       id,
       action,
@@ -572,20 +734,26 @@ export function useSessionMutations({
       id: string;
       action: 'allow' | 'deny' | 'allow_session' | 'allow_workspace' | 'allow_script';
     }) => repository.respondPermission(id, action),
-    onSuccess: async () => {
+    onSuccess: async (_result, _variables, origin) => {
+      const target = origin ?? captureMutationOrigin();
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: queryKeys.key('pending-approvals', settings.endpoint),
+          queryKey: queryKeys.pendingApprovals(target.scope),
         }),
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.key('sessions', settings.endpoint, workspaceId),
-        }),
+        ...(canInvalidateEndpointCache(target)
+          ? [
+              queryClient.invalidateQueries({
+                queryKey: queryKeys.key('sessions', target.endpoint, target.workspaceId),
+              }),
+            ]
+          : []),
       ]);
     },
   });
 
   const answerQuestion = useMutation({
     mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'answerQuestion'),
+    onMutate: captureMutationOrigin,
     mutationFn: ({
       id,
       answer,
@@ -593,32 +761,42 @@ export function useSessionMutations({
       id: string;
       answer: { answer?: string; selected_options?: string[] };
     }) => repository.answerQuestion(sessionId, id, answer),
-    onSuccess: async () => {
+    onSuccess: async (_result, _variables, origin) => {
+      const target = origin ?? captureMutationOrigin();
       await Promise.all([
-        // Pending questions are read unscoped now (mirroring pending-approvals),
-        // so the invalidation must be the endpoint-level prefix that query is
-        // actually keyed under, not a per-session key that would never match it.
+        // Pending questions are read across all active sessions per connection
+        // scope (mirroring pending-approvals), so invalidate the scope prefix.
         queryClient.invalidateQueries({
-          queryKey: queryKeys.key('pending-questions', settings.endpoint),
+          queryKey: queryKeys.pendingQuestions(target.scope),
         }),
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.key('sessions', settings.endpoint, workspaceId),
-        }),
+        ...(canInvalidateEndpointCache(target)
+          ? [
+              queryClient.invalidateQueries({
+                queryKey: queryKeys.key('sessions', target.endpoint, target.workspaceId),
+              }),
+            ]
+          : []),
       ]);
     },
   });
 
   const cancelQuestion = useMutation({
     mutationKey: queryKeys.sessionAction(settings.endpoint, sessionId, 'cancelQuestion'),
+    onMutate: captureMutationOrigin,
     mutationFn: (id: string) => repository.cancelQuestion(sessionId, id),
-    onSuccess: async () => {
+    onSuccess: async (_result, _variables, origin) => {
+      const target = origin ?? captureMutationOrigin();
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: queryKeys.key('pending-questions', settings.endpoint),
+          queryKey: queryKeys.pendingQuestions(target.scope),
         }),
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.key('sessions', settings.endpoint, workspaceId),
-        }),
+        ...(canInvalidateEndpointCache(target)
+          ? [
+              queryClient.invalidateQueries({
+                queryKey: queryKeys.key('sessions', target.endpoint, target.workspaceId),
+              }),
+            ]
+          : []),
       ]);
     },
   });
@@ -647,9 +825,10 @@ export function useSessionMutations({
       });
     },
     onMutate: async ({ interaction, response }) => {
+      const origin = captureMutationOrigin();
       // Immediately mark the interaction answered/denied in the local cache so the tool row
       // leaves its amber "waiting for you" state as soon as the user approves or denies.
-      const key = queryKeys.pendingInteractions(settings.endpoint, interactionRootSessionId);
+      const key = queryKeys.pendingInteractions(origin.scope, origin.interactionRootSessionId);
       await queryClient.cancelQueries({ queryKey: key });
       const nextStatus: PendingInteraction['status'] =
         response.action === 'deny' ? 'denied' : 'answered';
@@ -674,43 +853,44 @@ export function useSessionMutations({
         }
         return current;
       });
+      return origin;
     },
-    onSuccess: async (_result, { interaction, response }) => {
+    onSuccess: async (_result, { interaction, response }, origin) => {
+      const target = origin ?? captureMutationOrigin();
       const folderWorkspace = interaction.payload?.access?.workspace_id;
       if (!folderWorkspace || response.action !== 'allow_workspace') return;
+      if (!canInvalidateEndpointCache(target)) return;
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.workspaces(settings.endpoint) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.workspaces(target.endpoint) }),
         queryClient.invalidateQueries({
-          queryKey: queryKeys.workspaceFiles(settings.endpoint, folderWorkspace),
+          queryKey: queryKeys.workspaceFiles(target.endpoint, folderWorkspace),
         }),
         queryClient.invalidateQueries({
-          queryKey: ['workspace-directory', settings.endpoint, folderWorkspace],
+          queryKey: ['workspace-directory', target.endpoint, folderWorkspace],
         }),
       ]);
     },
-    onSettled: async (_result, _error, { interaction }) => {
+    onSettled: async (_result, _error, { interaction }, origin) => {
+      const target = origin ?? captureMutationOrigin();
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: queryKeys.pendingInteractions(settings.endpoint, interactionRootSessionId),
+          queryKey: queryKeys.pendingInteractions(target.scope, target.interactionRootSessionId),
         }),
         queryClient.invalidateQueries({
-          queryKey: queryKeys.pendingApprovals(settings.endpoint),
-        }),
-        // Pending questions are read unscoped (`?status=pending`, no session_id) at
-        // the 'all-active' key, same as pending-approvals — the per-session key
-        // this used to invalidate never matches that query, so it never refetches.
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.key('pending-questions', settings.endpoint),
+          queryKey: queryKeys.pendingApprovals(target.scope),
         }),
         queryClient.invalidateQueries({
-          queryKey: queryKeys.allSessionReads(settings.endpoint),
+          queryKey: queryKeys.pendingQuestions(target.scope),
         }),
+        ...(canInvalidateEndpointCache(target)
+          ? [
+              queryClient.invalidateQueries({
+                queryKey: queryKeys.allSessionReads(target.endpoint),
+              }),
+            ]
+          : []),
         queryClient.invalidateQueries({
-          queryKey: queryKeys.transcript(
-            settings.endpoint,
-            interaction.owner_session_id,
-            'pending-a2ui',
-          ),
+          queryKey: queryKeys.transcript(target.scope, interaction.owner_session_id, 'pending-a2ui'),
         }),
       ]);
     },

@@ -2,7 +2,6 @@ import { DeleteIcon, EditIcon, MoreIcon } from '@/lib/icon-vocabulary';
 import { useState, type FormEvent } from 'react';
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -27,8 +26,10 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { deployNameError, type KnownServiceName } from './deploy-name';
-import { t } from '@lingui/core/macro';
+import { safeConnectionRemovalError } from '@/lib/connection';
+import type { RenameConnectionResult } from '@/providers/connection-provider';
+import { deployNameError, isSameKnownService, type KnownServiceName } from './deploy-name';
+import { ph, t } from '@lingui/core/macro';
 
 /** One known service's row actions: rename it, or forget it on this device. */
 export function KnownServiceActions({
@@ -39,16 +40,18 @@ export function KnownServiceActions({
   onRename,
   service,
 }: {
-  /** The desktop's own service can be renamed but never forgotten. */
+  /** Only saved rows on this device can be forgotten; managed and discovered rows cannot. */
   canForget: boolean;
   known: readonly KnownServiceName[];
   name: string;
-  onForget: () => void;
-  onRename: (name: string) => void;
+  onForget: () => Promise<void>;
+  onRename: (name: string) => RenameConnectionResult | void;
   service: KnownServiceName;
 }) {
   const [renaming, setRenaming] = useState(false);
   const [forgetting, setForgetting] = useState(false);
+  const [forgettingPending, setForgettingPending] = useState(false);
+  const [forgetError, setForgetError] = useState<string>();
   const [draft, setDraft] = useState(name);
   const [error, setError] = useState<string>();
 
@@ -57,11 +60,31 @@ export function KnownServiceActions({
     // The dialog is portalled, but React still bubbles its submit to the
     // connect page's own form around this row; it must not connect.
     event.stopPropagation();
-    const invalid = deployNameError(draft, known, (other) => other.endpoint === service.endpoint);
+    const invalid = deployNameError(draft, known, (other) => isSameKnownService(other, service));
     setError(invalid);
     if (invalid) return;
-    onRename(draft.trim());
+    const result = onRename(draft.trim());
+    if (result && !result.ok) {
+      setError(result.error);
+      return;
+    }
     setRenaming(false);
+  };
+
+  const confirmForget = async () => {
+    if (forgettingPending) return;
+    setForgettingPending(true);
+    setForgetError(undefined);
+    try {
+      await onForget();
+      setForgetting(false);
+    } catch (failure) {
+      setForgetError(
+        safeConnectionRemovalError(failure, t`Could not remove ${ph({ target: name })}`),
+      );
+    } finally {
+      setForgettingPending(false);
+    }
   };
 
   return (
@@ -89,7 +112,13 @@ export function KnownServiceActions({
             <EditIcon aria-hidden="true" /> {t`Rename`}
           </DropdownMenuItem>
           {canForget ? (
-            <DropdownMenuItem onSelect={() => setForgetting(true)} variant="destructive">
+            <DropdownMenuItem
+              onSelect={() => {
+                setForgetError(undefined);
+                setForgetting(true);
+              }}
+              variant="destructive"
+            >
               <DeleteIcon aria-hidden="true" /> {t`Forget on this device`}
             </DropdownMenuItem>
           ) : null}
@@ -130,7 +159,14 @@ export function KnownServiceActions({
         </DialogContent>
       </Dialog>
 
-      <AlertDialog onOpenChange={setForgetting} open={forgetting}>
+      <AlertDialog
+        onOpenChange={(open) => {
+          if (!open && forgettingPending) return;
+          setForgetting(open);
+          if (!open) setForgetError(undefined);
+        }}
+        open={forgetting}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t`Forget ${name}?`}</AlertDialogTitle>
@@ -138,11 +174,21 @@ export function KnownServiceActions({
               {t`It is removed from this device’s list. The service itself keeps running.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
+          {forgetError ? (
+            <p className="text-sm text-destructive" role="alert">
+              {forgetError}
+            </p>
+          ) : null}
           <AlertDialogFooter>
-            <AlertDialogCancel>{t`Cancel`}</AlertDialogCancel>
-            <AlertDialogAction onClick={onForget} variant="destructive">
-              {t`Forget`}
-            </AlertDialogAction>
+            <AlertDialogCancel disabled={forgettingPending}>{t`Cancel`}</AlertDialogCancel>
+            <Button
+              disabled={forgettingPending}
+              onClick={() => void confirmForget()}
+              type="button"
+              variant="destructive"
+            >
+              {forgettingPending ? t`Removing…` : t`Forget`}
+            </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

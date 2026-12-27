@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ModelSettingsUpdate } from '@/components/clio/settings-models-form';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { queryKeys } from '@/lib/query-keys';
 import { clearCachedSessionModelReferences } from '@/lib/session-model-state';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -22,6 +23,8 @@ export function useApplyModelConfiguration(onApplied?: () => void) {
   const inPractice = usePracticeLayer();
   const clearSessionModelReferences = useLiveStore((state) => state.clearSessionModelReferences);
   const { settings } = useConnectionSettings();
+  const { scope, captureOrigin, isOriginConnection, canApplyLiveUi, canInvalidateEndpointCache } =
+    useConnectionActionOrigin();
   return useMutation({
     mutationFn: async ({
       update,
@@ -41,24 +44,45 @@ export function useApplyModelConfiguration(onApplied?: () => void) {
       }
       return repository.updateLanguageModelConfiguration(update);
     },
-    onSuccess: (next) => {
-      onApplied?.();
+    onMutate: () => ({ origin: captureOrigin() }),
+    onSuccess: (next, _variables, context) => {
+      const targetEndpoint = context?.origin.endpoint ?? settings.endpoint;
+      const targetScope = context?.origin.scope ?? scope;
+      if (canApplyLiveUi(context?.origin)) {
+        onApplied?.();
+      }
       queryClient.setQueryData(
-        queryKeys.key('language-model-configuration', settings.endpoint),
+        queryKeys.languageModelConfiguration(targetEndpoint, targetScope),
         next,
       );
-      clearCachedSessionModelReferences(queryClient, settings.endpoint);
-      if (!inPractice) clearSessionModelReferences();
+      const canTouchSharedEndpoint = canInvalidateEndpointCache(context?.origin);
+      if (canTouchSharedEndpoint) {
+        clearCachedSessionModelReferences(queryClient, targetEndpoint);
+      }
+      if (!inPractice && isOriginConnection(context?.origin)) {
+        clearSessionModelReferences();
+      }
       // Saving ends when the write is acknowledged; dependent views refresh in the background.
-      void Promise.allSettled([
-        queryClient.invalidateQueries({ queryKey: queryKeys.capabilities(settings.endpoint) }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.providerModels(settings.endpoint) }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.providerCatalog(settings.endpoint) }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.key('sessions', settings.endpoint) }),
+      const invalidations: Promise<unknown>[] = [
         queryClient.invalidateQueries({
-          queryKey: queryKeys.key('session-defaults', settings.endpoint),
+          queryKey: queryKeys.capabilities(targetEndpoint, targetScope),
         }),
-      ]);
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.sessionDefaults(targetEndpoint, targetScope),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.providerModels(targetEndpoint, targetScope),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.providerCatalog(targetEndpoint, targetScope),
+        }),
+      ];
+      if (canTouchSharedEndpoint) {
+        invalidations.push(
+          queryClient.invalidateQueries({ queryKey: queryKeys.key('sessions', targetEndpoint) }),
+        );
+      }
+      void Promise.allSettled(invalidations);
     },
   });
 }

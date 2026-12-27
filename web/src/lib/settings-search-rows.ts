@@ -77,6 +77,42 @@ export function settingsSearchRows(): readonly SettingsSearchRow[] {
       section: 'notifications',
       keywords: 'done stopped run notify alert',
     },
+    {
+      label: t`Transcribe`,
+      section: 'voice',
+      keywords: 'voice dictate speech engine local elevenlabs',
+    },
+    {
+      label: t`ElevenLabs API key`,
+      section: 'voice',
+      keywords: 'voice elevenlabs key scribe',
+    },
+    {
+      label: t`Input`,
+      section: 'voice',
+      keywords: 'voice microphone audio input device test',
+    },
+    {
+      label: t`Shortcut`,
+      section: 'voice',
+      keywords: 'voice dictate hotkey keybinding shortcut',
+    },
+    {
+      label: t`Push to talk`,
+      section: 'voice',
+      keywords: 'voice dictate hold release push to talk',
+    },
+    {
+      label: t`Strength`,
+      section: 'voice',
+      keywords: 'voice vocabulary hotwords keyterms strength',
+    },
+    {
+      label: t`Your terms`,
+      section: 'voice',
+      keywords: 'voice vocabulary custom terms sounds like',
+      list: true,
+    },
     { label: t`Beta updates`, section: 'general', keywords: 'channel prerelease update' },
     { label: t`Use account memory`, section: 'memory', keywords: 'remember facts account' },
     { label: t`Address`, section: 'connections', keywords: 'endpoint url server' },

@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 
@@ -18,20 +19,22 @@ export function useHeldProviderRecheck(providerId: string | undefined): void {
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const asked = useRef(new Set<string>());
   useEffect(() => {
-    if (!providerId || asked.current.has(providerId)) return;
-    asked.current.add(providerId);
+    const key = providerId ? `${scope}\u0000${providerId}` : undefined;
+    if (!providerId || !key || asked.current.has(key)) return;
+    asked.current.add(key);
     void repository
       .providerHandshake(providerId, { refresh: true })
       .catch(() => undefined) // the provider keeps its "needs sign-in" state and says why
       .finally(() => {
         void queryClient.invalidateQueries({
-          queryKey: queryKeys.key('language-model-configuration', settings.endpoint),
+          queryKey: queryKeys.languageModelConfiguration(settings.endpoint, scope),
         });
         void queryClient.invalidateQueries({
-          queryKey: queryKeys.providerCatalog(settings.endpoint),
+          queryKey: queryKeys.providerCatalog(settings.endpoint, scope),
         });
       });
-  }, [providerId, queryClient, repository, settings.endpoint]);
+  }, [providerId, queryClient, repository, scope, settings.endpoint]);
 }

@@ -101,6 +101,7 @@ mod tray;
 mod update_channel;
 mod update_lease;
 mod viewer_origin;
+mod voice;
 mod workspace_terminal;
 
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -198,6 +199,7 @@ pub use install_prepare::prepare_runtime_command;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    startup_window::record_launch_start();
     // Before any thread starts: children inherit the adopted PATH.
     #[cfg(target_os = "macos")]
     login_path::adopt_login_shell_path();
@@ -244,6 +246,7 @@ pub fn run() {
         .manage(sse_registry::SseRegistry::new())
         .manage(storage_oauth::StorageOAuth::default())
         .manage(terminal_pty::TerminalRegistry::new())
+        .manage(voice::VoiceService::new())
         .invoke_handler(tauri::generate_handler![
             storage_oauth::storage_oauth_listen,
             storage_oauth::storage_oauth_receive,
@@ -310,9 +313,25 @@ pub fn run() {
             notifications::show_notification,
             notifications::take_notification_open,
             notifications::set_attention_badge,
-            notifications::open_notification_settings
+            notifications::open_notification_settings,
+            voice::voice_models_status,
+            voice::voice_model_download,
+            voice::voice_model_cancel,
+            voice::voice_model_remove,
+            voice::voice_list_devices,
+            voice::voice_open_mic_settings,
+            voice::voice_local_start,
+            voice::voice_local_finish,
+            voice::voice_local_discard,
+            voice::voice_capture_start,
+            voice::voice_capture_stop,
+            voice::voice_elevenlabs_status,
+            voice::voice_elevenlabs_save_key,
+            voice::voice_elevenlabs_remove_key,
+            voice::voice_elevenlabs_token
         ])
         .setup(move |app| {
+            startup_window::record_setup_entered();
             notifications::install(app.handle());
             let version = app.package_info().version.to_string();
             package_version::remember_app_version(&version);
@@ -330,6 +349,7 @@ pub fn run() {
                             .initialization_script(startup_window::desktop_marker_script(&version))
                     }
                 })?;
+            startup_window::record_webview_created();
             for window in windows {
                 if window.label() == startup_window::STARTUP_WINDOW {
                     startup_window::reveal_after_fallback(window);
@@ -338,7 +358,7 @@ pub fn run() {
 
             // Defer managed storage prep + backend supervisor start until the
             // startup window commits its first frame (`after_reveal`, bounded by
-            // `REVEAL_FALLBACK = 2.5s`) so WebView2 has uncontested CPU, disk,
+            // `REVEAL_FALLBACK`) so WebView2 has uncontested CPU, disk,
             // and `Mutex<Supervisor>` for first paint (<2 s warm and clean).
             let boot_handle = app.handle().clone();
             startup_window::after_reveal(move || {
@@ -348,6 +368,9 @@ pub fn run() {
                         Err(error) => {
                             let msg = format!("resolve desktop app-data directory: {error}");
                             supervisor_boot_log::boot_log_line(&msg);
+                            boot_handle
+                                .state::<voice::VoiceService>()
+                                .fail_storage(msg.clone());
                             let sup = boot_handle.state::<Mutex<Supervisor>>();
                             supervisor_state::lock_recover(&sup).set_error(msg);
                             return;
@@ -362,6 +385,9 @@ pub fn run() {
                         Err(error) => {
                             let msg = format!("resolve desktop resource directory: {error}");
                             supervisor_boot_log::boot_log_line(&msg);
+                            boot_handle
+                                .state::<voice::VoiceService>()
+                                .fail_storage(msg.clone());
                             let sup = boot_handle.state::<Mutex<Supervisor>>();
                             supervisor_state::lock_recover(&sup).set_error(msg);
                             return;
@@ -374,6 +400,9 @@ pub fn run() {
                             Err(error) => {
                                 let msg = format!("prepare managed storage root: {error}");
                                 supervisor_boot_log::boot_log_line(&msg);
+                                boot_handle
+                                    .state::<voice::VoiceService>()
+                                    .fail_storage(msg.clone());
                                 let sup = boot_handle.state::<Mutex<Supervisor>>();
                                 supervisor_state::lock_recover(&sup).set_error(msg);
                                 return;
@@ -382,6 +411,14 @@ pub fn run() {
                     } else {
                         app_data.clone()
                     };
+
+                    // Reuse the resolved managed storage root for voice models
+                    // without blocking first paint or silently falling back elsewhere,
+                    // and auto-resume any interrupted `.part` downloads.
+                    boot_handle.state::<voice::VoiceService>().init_storage(
+                        boot_handle.clone(),
+                        sidecar_setup::plain_path(managed_storage.clone()),
+                    );
 
                     if let Err(error) = sidecar_setup::install_model_cache_env(&managed_storage) {
                         supervisor_boot_log::boot_log_line(&format!(
@@ -487,6 +524,9 @@ pub fn run() {
                 #[cfg(target_os = "macos")]
                 tauri::WindowEvent::CloseRequested { api, .. } => {
                     api.prevent_close();
+                    if let Some(voice) = window.app_handle().try_state::<voice::VoiceService>() {
+                        voice.release_capture_for_window(window.label());
+                    }
                     // Hiding a fullscreen window leaves an empty black Space;
                     // leave fullscreen first and hide once its animation ends.
                     if window.is_fullscreen().unwrap_or(false) {
@@ -510,6 +550,7 @@ pub fn run() {
                     api.prevent_close();
                     let seq = CLOSE_PROMPT_SEQ.fetch_add(1, Ordering::SeqCst) + 1;
                     let app_handle = window.app_handle().clone();
+                    let window_label = window.label().to_string();
                     let _ = app_handle.emit(CLOSE_REQUESTED_EVENT, CloseRequestedPayload { seq });
                     thread::spawn(move || {
                         thread::sleep(CLOSE_PROMPT_ACK_TIMEOUT);
@@ -519,6 +560,12 @@ pub fn run() {
                         // cycle is in flight), so compare, don't just
                         // check "any ack ever happened".
                         if CLOSE_PROMPT_ACKED_SEQ.load(Ordering::SeqCst) < seq {
+                            if let Some(voice) = app_handle.try_state::<voice::VoiceService>() {
+                                voice.release_capture_for_window(&window_label);
+                                if window_label != "main" {
+                                    voice.release_capture_for_window("main");
+                                }
+                            }
                             if let Some(window) = app_handle.get_webview_window("main") {
                                 let _ = window.hide();
                             }
@@ -526,9 +573,28 @@ pub fn run() {
                         }
                     });
                 }
+                // Hiding a focused window (e.g. Windows/Linux "Keep running"
+                // hide-to-tray via `getCurrentWindow().hide()`) delivers
+                // `Focused(false)` after clearing visibility, whereas Alt-Tab
+                // leaves `is_visible() == Ok(true)`. Release capture owned by
+                // this window immediately and notify the WebView so its
+                // listening indicator is already cleared when reopened.
+                tauri::WindowEvent::Focused(false) => {
+                    if matches!(window.is_visible(), Ok(false)) {
+                        if let Some(voice) = window.app_handle().try_state::<voice::VoiceService>()
+                        {
+                            voice.release_capture_for_window(window.label());
+                        }
+                    }
+                }
                 // Native window destruction is one of the quit entry points
                 // request_quit guards against double teardown.
-                tauri::WindowEvent::Destroyed => request_quit(window.app_handle()),
+                tauri::WindowEvent::Destroyed => {
+                    if let Some(voice) = window.app_handle().try_state::<voice::VoiceService>() {
+                        voice.release_capture_for_window(window.label());
+                    }
+                    request_quit(window.app_handle());
+                }
                 _ => {}
             }
         })
@@ -822,6 +888,9 @@ pub(crate) fn request_quit_with<R: tauri::Runtime>(app: &tauri::AppHandle<R>, re
         supervisor_boot_log::boot_log_line("relays on quit: left running, as chosen");
     }
     if !keep_window {
+        if let Some(voice) = app.try_state::<voice::VoiceService>() {
+            voice.release_capture_for_window("main");
+        }
         if let Some(window) = app.get_webview_window("main") {
             let _ = window.hide();
         }
@@ -881,31 +950,54 @@ pub(crate) fn shutdown_owned_services<R: tauri::Runtime>(
     app: &tauri::AppHandle<R>,
     close_relays: bool,
 ) {
+    let quit_started = std::time::Instant::now();
     // A managed-package installer is independent of the backend: interrupt it
     // now and let it clean up while the rest stops. Joined before returning, so
     // a relaunched or moved copy (which waits for this process to exit) never
     // overlaps it.
     let package_installs = thread::spawn(execution_install::stop_package_installs);
+    let backend_handle = app
+        .try_state::<Mutex<Supervisor>>()
+        .map(|state| supervisor_state::lock_recover(&state).snapshot());
+    let remote_owner = app
+        .try_state::<remote_lifecycle::DesktopDeploymentOwner>()
+        .map(|owner| owner.0.clone());
+
     if close_relays {
-        if let Some(state) = app.try_state::<Mutex<Supervisor>>() {
-            let handle = supervisor_state::lock_recover(&state).snapshot();
-            relay_lifecycle::close_relays(&handle);
+        let remote_thread = match (backend_handle.clone(), remote_owner.clone()) {
+            (Some(handle), Some(owner_id)) => Some(thread::spawn(move || {
+                if let Err(error) = remote_lifecycle::stop_remote_agents(
+                    &handle.url,
+                    &handle.bearer_token,
+                    &owner_id,
+                ) {
+                    eprintln!("{error}");
+                }
+            })),
+            _ => None,
+        };
+        if let Some(handle) = backend_handle.as_ref() {
+            relay_lifecycle::close_relays(handle);
         }
         if let Some(window) = app.get_webview_window("main") {
             let _ = window.hide();
         }
-    }
-    if let (Some(state), Some(owner)) = (
-        app.try_state::<Mutex<Supervisor>>(),
-        app.try_state::<remote_lifecycle::DesktopDeploymentOwner>(),
-    ) {
-        let handle = supervisor_state::lock_recover(&state).snapshot();
+        if let Some(thread_handle) = remote_thread {
+            let _ = thread_handle.join();
+        }
+    } else if let (Some(handle), Some(owner_id)) = (backend_handle.as_ref(), remote_owner.as_deref())
+    {
         if let Err(error) =
-            remote_lifecycle::stop_remote_agents(&handle.url, &handle.bearer_token, &owner.0)
+            remote_lifecycle::stop_remote_agents(&handle.url, &handle.bearer_token, owner_id)
         {
             eprintln!("{error}");
         }
     }
+    let pre_shutdown_ms = quit_started.elapsed().as_millis();
+
+    // Reject new frontend HTTP/SSE traffic BEFORE sending /v1/desktop/shutdown
+    // so hidden-WebView pollers and SSE reconnects cannot race uvicorn's drain.
+    gact_http::mark_shutting_down();
     if let Some(sse) = app.try_state::<sse_registry::SseRegistry>() {
         sse.stop_all();
     }
@@ -916,41 +1008,86 @@ pub(crate) fn shutdown_owned_services<R: tauri::Runtime>(
             (sup.user_dir(), sup.managed_runtime_dir())
         })
         .unwrap_or((None, None));
+
+    // SSH bridges and PTY terminals no longer need the local backend once
+    // remote agent shutdown has finished; tear them down alongside the
+    // supervisor instead of adding sequentially to quit latency.
+    let aux_app = app.clone();
+    let aux_teardown = thread::spawn(move || {
+        if let Some(transports) = aux_app.try_state::<ssh_transport::SshTransportRegistry>() {
+            transports.shutdown_all();
+        }
+        if let Some(terminals) = aux_app.try_state::<terminal_pty::TerminalRegistry>() {
+            terminals.shutdown_all();
+        }
+        if let Some(voice) = aux_app.try_state::<voice::VoiceService>() {
+            voice.shutdown();
+        }
+    });
+
+    let supervisor_started = std::time::Instant::now();
     if let Some(state) = app.try_state::<Mutex<Supervisor>>() {
         // lock_recover, not plain lock(): a poisoned mutex here would silently
         // skip child reaping and leak the sidecar process tree on exit.
         supervisor_state::lock_recover(&state).shutdown();
     }
-    if let Some(transports) = app.try_state::<ssh_transport::SshTransportRegistry>() {
-        transports.shutdown_all();
-    }
-    if let Some(terminals) = app.try_state::<terminal_pty::TerminalRegistry>() {
-        terminals.shutdown_all();
-    }
+    let supervisor_ms = supervisor_started.elapsed().as_millis();
+    let _ = aux_teardown.join();
+
     // Bundled Windows installs can also leave detached or re-parented children
     // running from `<install>/gact-runtime` or `<data>/bundled-runtime` (e.g.
     // background package prep or MCP servers whose intermediate launcher
-    // exited). Sweep that runtime root (excluding clio-core daemons, which
-    // `release_idle_clio_core_daemon` owns per home) BEFORE releasing the
-    // daemon so no detached client from this install can keep our daemon alive
-    // or leave locked files behind for an immediate update or uninstall.
+    // exited). Sweep that runtime root (excluding clio-core daemons AND any
+    // independent registered clients sharing this installed runtime) BEFORE
+    // releasing the daemon so no unowned orphan keeps our daemon alive or
+    // locks files for an immediate update or uninstall.
     #[cfg(windows)]
-    if let Some(runtime_dir) = managed_runtime_dir.as_deref() {
-        let sweep_root = runtime_dir.parent().unwrap_or(runtime_dir);
-        installer_runtime_stop::stop_and_log_excluding_daemons(
-            sweep_root,
-            "desktop-quit",
-            !close_relays,
-        );
-    }
+    let sweep_ms = {
+        let sweep_started = std::time::Instant::now();
+        if let Some(runtime_dir) = managed_runtime_dir.as_deref() {
+            let sweep_root = runtime_dir.parent().unwrap_or(runtime_dir);
+            let mut live_clients: Vec<u32> = Vec::new();
+            for state_dir in
+                clio_core_registry::daemon_state_dirs_for_user(managed_user_dir.as_deref())
+            {
+                live_clients.extend(clio_core_registry::prune_and_list_live_clients(&state_dir));
+            }
+            live_clients.sort_unstable();
+            live_clients.dedup();
+            installer_runtime_stop::stop_and_log_excluding_daemons_and_clients(
+                sweep_root,
+                "desktop-quit",
+                !close_relays,
+                &live_clients,
+            );
+        }
+        sweep_started.elapsed().as_millis()
+    };
+    #[cfg(not(windows))]
+    let sweep_ms: u128 = {
+        let _ = &managed_runtime_dir;
+        0
+    };
+
     // Runs AFTER the supervisor shutdown and runtime-root sweep above, so every
     // server/client process from this desktop is already gone. The shared
     // clio-core daemon deliberately survives that process-tree reap
     // (`supervisor_shutdown::owned_descendants_by_age` spares the clio-core daemon for
     // independent CLIO clients); this is the second line of defense that
     // stops it when THIS desktop's own client was the last one attached.
+    let daemon_started = std::time::Instant::now();
     release_idle_clio_core_daemon(managed_user_dir.as_deref());
+    let daemon_release_ms = daemon_started.elapsed().as_millis();
     let _ = package_installs.join();
+    supervisor_boot_log::boot_log_line(&format!(
+        "desktop quit teardown complete: total_ms={} pre_shutdown_ms={} supervisor_ms={} \
+         sweep_ms={} daemon_release_ms={}",
+        quit_started.elapsed().as_millis(),
+        pre_shutdown_ms,
+        supervisor_ms,
+        sweep_ms,
+        daemon_release_ms
+    ));
 }
 
 /// Stop the machine's shared clio-core daemon if this process's own exit

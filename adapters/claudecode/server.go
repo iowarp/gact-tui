@@ -151,7 +151,6 @@ func (s *Server) handleCapabilities(w http.ResponseWriter, r *http.Request) {
 			"commands":           true,
 			"metrics":            true,
 			"mcp":                true,
-			"voice":              false,
 			"lsp":                false,
 			"hooks":              false,
 			"permissions":        true,

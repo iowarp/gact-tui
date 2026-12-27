@@ -20,6 +20,7 @@ import {
   patchProviderAuthFlowState,
   useProviderAuthFlowState,
 } from '@/lib/provider-auth-flow-store';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useDesktopHost } from '@/providers/desktop-host-context';
@@ -172,19 +173,21 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
   // mutationKey resets it), so the running action keeps the callbacks -- and
   // the owner-bound setters -- of the provider it started for, and its error
   // is never read as the new provider's.
-  const actionKey = (name: string) => ['provider-action', name, owner] as const;
+  const scope = connectionScope(settings);
+  const actionKey = (name: string) => ['provider-action', name, scope, owner] as const;
 
   const invalidate = (...keys: ReadonlyArray<readonly unknown[]>) =>
     Promise.all(keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
-  const configurationKey = queryKeys.key('language-model-configuration', settings.endpoint);
-  const modelsKey = queryKeys.key('provider-models', settings.endpoint, presetId);
+  const configurationKey = queryKeys.languageModelConfiguration(settings.endpoint, scope);
+  const modelsKey = queryKeys.providerModels(settings.endpoint, scope, presetId);
+  const catalogKey = queryKeys.providerCatalog(settings.endpoint, scope);
   // Never a second live probe: every action here either just ran the
   // provider's handshake with `refresh=true` (which also marks its catalog
   // entry stale) or changed its credential (which the service retires). A
   // plain read re-discovers exactly that entry from the fresh handshake.
   const reloadCatalogEntry = async () => {
     const catalog = await repository.providerCatalog(false, undefined, presetId);
-    queryClient.setQueryData(queryKeys.providerCatalog(settings.endpoint), catalog);
+    queryClient.setQueryData(catalogKey, catalog);
   };
   const checkProvider = async () => {
     setStage('checking');
@@ -276,8 +279,8 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
       await invalidate(
         modelsKey,
         configurationKey,
-        queryKeys.key('capabilities', settings.endpoint),
-        queryKeys.providerCatalog(settings.endpoint),
+        queryKeys.capabilities(settings.endpoint, scope),
+        catalogKey,
         queryKeys.key('provider-components', settings.endpoint, presetId),
       );
     },

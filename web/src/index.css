@@ -1482,13 +1482,33 @@ html[data-clio-motion='reduced'] *::after {
   [data-streamdown='table-header'] {
   background: transparent;
 }
-/* Spec table.p: the table fills the column, prose cells wrap and only code columns stay
-   on one line (full-picture.html:36-40). */
+/* Shared table wrapping contract across chat messages, documents, and markdown panels. */
+[data-streamdown='table'] {
+  hyphens: none;
+  overflow-wrap: break-word;
+}
+[data-streamdown='table-header-cell'] {
+  white-space: normal;
+}
+[data-streamdown='table-cell'] {
+  vertical-align: top;
+}
+[data-streamdown='table-cell']:is([data-code-only], [data-compact-value]) {
+  min-width: 0;
+  white-space: nowrap;
+}
+[data-streamdown='table-cell'][data-prose-cell] {
+  min-width: 14rem;
+}
+/* Spec table.p: the table fills the column, prose cells wrap and code/compact
+   value columns stay on one line (full-picture.html:36-40). */
 :is([data-slot='message-text'], [data-slot='transcript-text-entry'], [data-slot='run-message'])
   [data-streamdown='table'] {
   width: 100%;
   min-width: 0;
   max-width: none;
+  hyphens: none;
+  overflow-wrap: break-word;
 }
 :is([data-slot='message-text'], [data-slot='transcript-text-entry'], [data-slot='run-message'])
   [data-streamdown='table-header-cell'] {
@@ -1508,13 +1528,13 @@ html[data-clio-motion='reduced'] *::after {
   line-height: 1.45;
   overflow-wrap: break-word;
 }
-/* The trailing prose column carries the sentence; keep a readable measure and let the table scroll instead. */
+/* Prose cells carry sentences; keep a readable measure and let the table scroll instead. */
 :is([data-slot='message-text'], [data-slot='transcript-text-entry'], [data-slot='run-message'])
-  [data-streamdown='table-cell']:last-child {
+  [data-streamdown='table-cell']:is(:last-child, [data-prose-cell]) {
   min-width: 14em;
 }
 :is([data-slot='message-text'], [data-slot='transcript-text-entry'], [data-slot='run-message'])
-  [data-streamdown='table-cell'][data-code-only] {
+  [data-streamdown='table-cell']:is([data-code-only], [data-compact-value]) {
   min-width: 0;
   white-space: nowrap;
 }

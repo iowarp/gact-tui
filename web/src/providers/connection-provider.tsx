@@ -1,4 +1,5 @@
 import { brand } from '@brand';
+import { useQueryClient } from '@tanstack/react-query';
 import { RemoteAgentConflict } from '@/components/clio/remote-agent-conflict';
 import { NewClioInstance } from '@/components/clio/managed-service-target-utils';
 import {
@@ -6,6 +7,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -13,13 +15,22 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  ConnectionPersistenceError,
+  ConnectionUserFacingError,
   defaultEndpoint,
   InfrastructureTargetGoneError,
   normalizeEndpoint,
+  warnIncompleteSignInCleanup,
   type ConnectionSettings,
   type SavedConnection,
   type SavedSshRoute,
 } from '@/lib/connection';
+import {
+  connectionIdentityKey,
+  connectionScope,
+  isManagedLocalConnection,
+} from '@/lib/connection-scope';
+import { queryKeys } from '@/lib/query-keys';
 import {
   claimClioAgent,
   sshTargetDefinition,
@@ -114,9 +125,53 @@ function parseInfrastructure(value: unknown): ConnectionSettings['infrastructure
   return { targetId: item.targetId, serviceId: 'clio_agent', ...(route ? { route } : {}) };
 }
 
+export type RenameConnectionResult = { ok: true } | { ok: false; error: string };
+
+export type ForgetConnectionTarget = Pick<SavedConnection, 'endpoint' | 'infrastructure'> & {
+  source?: string;
+};
+
+function saveStorageItem(key: string, value: string): RenameConnectionResult {
+  try {
+    localStorage.setItem(key, value);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: t`The change could not be saved.` };
+  }
+}
+
+function persistStorageItemOrThrow(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value);
+  } catch (error) {
+    throw new ConnectionPersistenceError(t`The change could not be saved.`, { cause: error });
+  }
+}
+
+function normalizedEndpointOrRaw(endpoint: string): string {
+  try {
+    return normalizeEndpoint(endpoint);
+  } catch {
+    return endpoint;
+  }
+}
+
+function sameSavedConnection(
+  left: Pick<SavedConnection, 'endpoint' | 'infrastructure'>,
+  right: Pick<SavedConnection, 'endpoint' | 'infrastructure'>,
+): boolean {
+  return (
+    normalizedEndpointOrRaw(left.endpoint) === normalizedEndpointOrRaw(right.endpoint) &&
+    left.infrastructure?.targetId === right.infrastructure?.targetId &&
+    left.infrastructure?.serviceId === right.infrastructure?.serviceId
+  );
+}
+
 interface ConnectionContextValue {
   readOnly?: boolean;
   settings: ConnectionSettings;
+  /** Latest active connection settings, readable across unmounts of child views. */
+  getCurrentSettings: () => ConnectionSettings;
   recents: SavedConnection[];
   credentialsReady: boolean;
   managedConnectionReady: boolean;
@@ -138,14 +193,43 @@ interface ConnectionContextValue {
   credentialError?: string;
   /** Start the desktop's local service again after it could not start. */
   retryManagedService?: () => Promise<void>;
+  /**
+   * Claim the latest connection-switch slot across all hook instances under this
+   * provider. Earlier in-flight switches see a mismatched generation and stop
+   * before displacing state, caches, route memory, or feedback.
+   */
+  beginSwitch: () => number;
+  /** Cancel `generation` if it is still the active claimed switch slot. */
+  cancelSwitch: (generation: number) => void;
+  /** Whether `generation` is still the latest claimed switch slot. */
+  isCurrentSwitch: (generation: number) => boolean;
   resolveConnection: (settings: ConnectionSettings) => Promise<ConnectionSettings>;
-  connect: (settings: ConnectionSettings) => Promise<void>;
-  forget: (endpoint: string) => Promise<void>;
+  /**
+   * Persist and activate `settings`. Returns `false` without mutating active
+   * connection state when `options.switchGeneration` was already superseded.
+   */
+  connect: (
+    settings: ConnectionSettings,
+    options?: { switchGeneration?: number },
+  ) => Promise<boolean>;
+  /**
+   * Remove a saved connection on this device by its full saved identity so a
+   * stale Forget cannot delete a different connection now occupying the same
+   * address. Returns `true` when that saved row was removed, `false` when it
+   * was already absent or superseded.
+   */
+  forget: (connection: ForgetConnectionTarget) => Promise<boolean>;
   /**
    * Give a known service a new name: the managed local service keeps its own
    * name; any other service is remembered (saved if it was only discovered).
+   * Returns `{ ok: false, error }` when another saved agent already uses that
+   * address or local persistence fails, so the caller can surface the refusal
+   * without mutating state or another row.
    */
-  rename: (connection: SavedConnection, label: string) => void;
+  rename: (
+    connection: SavedConnection & { source?: string },
+    label: string,
+  ) => RenameConnectionResult;
 }
 
 const ConnectionContext = createContext<ConnectionContextValue | undefined>(undefined);
@@ -166,10 +250,34 @@ export function PracticeConnectionProvider({
 }) {
   const [settings, setSettings] = useState<ConnectionSettings>({ endpoint, label });
   const [recents, setRecents] = useState<SavedConnection[]>([...initialRecents]);
+  const recentsRef = useRef(recents);
+  useLayoutEffect(() => {
+    recentsRef.current = recents;
+  }, [recents]);
+  const currentSettingsRef = useRef(settings);
+  useLayoutEffect(() => {
+    currentSettingsRef.current = settings;
+  }, [settings]);
+  const getCurrentSettings = useCallback(() => currentSettingsRef.current, []);
+  const switchGenerationRef = useRef(0);
+  const beginSwitch = useCallback(() => {
+    switchGenerationRef.current += 1;
+    return switchGenerationRef.current;
+  }, []);
+  const cancelSwitch = useCallback((generation: number) => {
+    if (switchGenerationRef.current === generation) {
+      switchGenerationRef.current += 1;
+    }
+  }, []);
+  const isCurrentSwitch = useCallback(
+    (generation: number) => switchGenerationRef.current === generation,
+    [],
+  );
 
   const value = useMemo<ConnectionContextValue>(
     () => ({
       settings,
+      getCurrentSettings,
       readOnly: false,
       recents,
       credentialsReady: true,
@@ -177,35 +285,75 @@ export function PracticeConnectionProvider({
       isManagedConnection: true,
       managedConnection: { endpoint, label },
       managedLabel: label,
+      beginSwitch,
+      cancelSwitch,
+      isCurrentSwitch,
       resolveConnection: async (candidate) => candidate,
-      connect: async (next) => {
+      connect: async (next, options) => {
+        const generation = options?.switchGeneration ?? beginSwitch();
+        if (!isCurrentSwitch(generation)) return false;
+        const nextEndpoint = normalizedEndpointOrRaw(next.endpoint);
+        currentSettingsRef.current = next;
         setSettings(next);
-        setRecents((current) => {
-          const filtered = current.filter((item) => item.endpoint !== next.endpoint);
-          return [
-            {
-              endpoint: next.endpoint,
-              label: next.label,
-              location: next.location,
-              infrastructure: next.infrastructure,
-            },
-            ...filtered,
-          ];
-        });
+        const nextRecents = [
+          {
+            endpoint: next.endpoint,
+            label: next.label,
+            location: next.location,
+            infrastructure: next.infrastructure,
+          },
+          ...recentsRef.current.filter(
+            (item) => normalizedEndpointOrRaw(item.endpoint) !== nextEndpoint,
+          ),
+        ];
+        recentsRef.current = nextRecents;
+        setRecents(nextRecents);
         onConnect?.(next);
+        return true;
       },
-      forget: async (targetEndpoint) => {
-        setRecents((current) => current.filter((item) => item.endpoint !== targetEndpoint));
+      forget: async (target) => {
+        if (target.source !== undefined && target.source !== 'recent') return false;
+        const existing = recentsRef.current.find((item) => sameSavedConnection(item, target));
+        if (!existing) return false;
+        const nextRecents = recentsRef.current.filter((item) => item !== existing);
+        recentsRef.current = nextRecents;
+        setRecents(nextRecents);
+        return true;
       },
       rename: (connection, nextLabel) => {
-        setRecents((current) =>
-          current.map((item) =>
-            item.endpoint === connection.endpoint ? { ...item, label: nextLabel } : item,
-          ),
+        const trimmed = nextLabel.trim();
+        if (!trimmed) return { ok: true };
+        const conflict = recentsRef.current.find(
+          (item) =>
+            normalizedEndpointOrRaw(item.endpoint) ===
+              normalizedEndpointOrRaw(connection.endpoint) &&
+            !sameSavedConnection(item, connection),
         );
+        if (conflict) {
+          return {
+            ok: false,
+            error: t`Another saved agent already uses this address. Remove it or connect to this one first.`,
+          };
+        }
+        const nextRecents = recentsRef.current.map((item) =>
+          sameSavedConnection(item, connection) ? { ...item, label: trimmed } : item,
+        );
+        recentsRef.current = nextRecents;
+        setRecents(nextRecents);
+        return { ok: true };
       },
     }),
-    [endpoint, label, onConnect, recents, settings],
+    [
+      beginSwitch,
+      cancelSwitch,
+      endpoint,
+      getCurrentSettings,
+      isCurrentSwitch,
+      label,
+      onConnect,
+      recents,
+      settings,
+    ],
   );
 
   return <ConnectionContext.Provider value={value}>{children}</ConnectionContext.Provider>;
@@ -213,18 +361,27 @@ export function PracticeConnectionProvider({
 
 /** An archive has no live connection or credential storage. */
 export function ArchiveConnectionProvider({ children }: { children: ReactNode }) {
+  const archiveSettings = useMemo<ConnectionSettings>(
+    () => ({ endpoint: 'https://archive.invalid', label: t`Offline archive` }),
+    [],
+  );
+  const getCurrentSettings = useCallback(() => archiveSettings, [archiveSettings]);
   const unavailable = async (): Promise<never> => {
     throw new Error('This archive has no live connection.');
   };
   return (
     <ConnectionContext.Provider
       value={{
-        settings: { endpoint: 'https://archive.invalid', label: t`Offline archive` },
+        settings: archiveSettings,
+        getCurrentSettings,
         readOnly: true,
         recents: [],
         credentialsReady: true,
         managedConnectionReady: true,
         isManagedConnection: false,
+        beginSwitch: () => 0,
+        cancelSwitch: () => undefined,
+        isCurrentSwitch: () => false,
         resolveConnection: unavailable,
         connect: unavailable,
         forget: unavailable,
@@ -302,13 +459,52 @@ function isLegacyManagedConnection(connection: SavedConnection): boolean {
 }
 
 export function ConnectionProvider({ children }: PropsWithChildren) {
+  const queryClient = useQueryClient();
   const [recents, setRecents] = useState<SavedConnection[]>(readRecents);
+  const recentsRef = useRef(recents);
+  useLayoutEffect(() => {
+    recentsRef.current = recents;
+  }, [recents]);
   const [settings, setSettings] = useState<ConnectionSettings>(() => ({
     endpoint: recents[0]?.endpoint ?? defaultEndpoint(),
     label: recents[0]?.label,
     location: recents[0]?.location,
     infrastructure: recents[0]?.infrastructure,
   }));
+  const currentSettingsRef = useRef(settings);
+  const endpointIdentityRef = useRef<Map<string, string>>(
+    new Map([[normalizeEndpoint(settings.endpoint), connectionIdentityKey(settings)]]),
+  );
+  // Serializes OS credential and saved-entry mutations per normalized endpoint so
+  // overlapping connect/forget writes cannot overwrite or delete each other's sign-in.
+  const endpointWriteQueuesRef = useRef<Map<string, Promise<void>>>(new Map());
+  useLayoutEffect(() => {
+    currentSettingsRef.current = settings;
+  }, [settings]);
+  const getCurrentSettings = useCallback(() => currentSettingsRef.current, []);
+
+  const runEndpointWrite = useCallback(
+    async <T,>(endpoint: string, task: () => Promise<T>): Promise<T> => {
+      const prior = endpointWriteQueuesRef.current.get(endpoint) ?? Promise.resolve();
+      let release!: () => void;
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      // Queue tail always resolves so a failed write cannot wedge later actions.
+      const tail = prior.then(() => gate);
+      endpointWriteQueuesRef.current.set(endpoint, tail);
+      await prior;
+      try {
+        return await task();
+      } finally {
+        release();
+        if (endpointWriteQueuesRef.current.get(endpoint) === tail) {
+          endpointWriteQueuesRef.current.delete(endpoint);
+        }
+      }
+    },
+    [],
+  );
   const [credentialsReady, setCredentialsReady] = useState(() => !inTauri());
   const [managedConnectionReady, setManagedConnectionReady] = useState(false);
   const [managedBackendStatus, setManagedBackendStatus] = useState<ManagedBackendStatus>();
@@ -332,6 +528,40 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
   }>();
   const conflictChoice = useRef<((choice: ConflictAnswer) => void) | undefined>(undefined);
 
+  const switchGenerationRef = useRef(0);
+  const beginSwitch = useCallback(() => {
+    switchGenerationRef.current += 1;
+    return switchGenerationRef.current;
+  }, []);
+  const cancelSwitch = useCallback((generation: number) => {
+    if (switchGenerationRef.current === generation) {
+      switchGenerationRef.current += 1;
+    }
+  }, []);
+  const isCurrentSwitch = useCallback(
+    (generation: number) => switchGenerationRef.current === generation,
+    [],
+  );
+
+  const clearForeignEndpointSidebarQueries = useCallback(
+    async (next: ConnectionSettings, isCurrent?: () => boolean) => {
+      const endpoint = normalizeEndpoint(next.endpoint);
+      const nextIdentity = connectionIdentityKey({ ...next, endpoint });
+      const lastIdentity = endpointIdentityRef.current.get(endpoint);
+      if (lastIdentity === undefined || lastIdentity === nextIdentity) return;
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: queryKeys.key('workspaces', endpoint) }),
+        queryClient.cancelQueries({ queryKey: queryKeys.key('session-pages', endpoint) }),
+        queryClient.cancelQueries({ queryKey: queryKeys.key('sessions', endpoint) }),
+      ]);
+      if (isCurrent && !isCurrent()) return;
+      queryClient.removeQueries({ queryKey: queryKeys.key('workspaces', endpoint) });
+      queryClient.removeQueries({ queryKey: queryKeys.key('session-pages', endpoint) });
+      queryClient.removeQueries({ queryKey: queryKeys.key('sessions', endpoint) });
+    },
+    [queryClient],
+  );
+
   useEffect(() => {
     if (!inTauri()) return;
     let cancelled = false;
@@ -339,13 +569,18 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
       onStatus: setManagedBackendStatus,
       onInstallProgress: setManagedInstallProgress,
     })
-      .then((handle) => {
+      .then(async (handle) => {
         if (cancelled) return;
         const endpoint = normalizeEndpoint(handle.url);
         const token = handle.bearer_token || undefined;
+        const resolved: ConnectionSettings = { endpoint, token };
+        currentSettingsRef.current = resolved;
+        await clearForeignEndpointSidebarQueries(resolved);
+        if (cancelled) return;
+        endpointIdentityRef.current.set(endpoint, connectionIdentityKey(resolved));
         setManagedEndpoint(endpoint);
-        setManagedConnection({ endpoint, token });
-        setSettings({ endpoint, token });
+        setManagedConnection(resolved);
+        setSettings(resolved);
         setManagedConnectionReady(true);
         setCredentialError(undefined);
         void recoverInfrastructureSshTransports(
@@ -374,7 +609,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
     return () => {
       cancelled = true;
     };
-  }, [managedAttempt]);
+  }, [clearForeignEndpointSidebarQueries, managedAttempt]);
 
   const retryManagedService = useCallback(async () => {
     await retryManagedBackend();
@@ -384,8 +619,14 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
     setManagedAttempt((attempt) => attempt + 1);
   }, []);
 
+  const isManagedConnection = isManagedLocalConnection(
+    settings,
+    managedConnection,
+    managedConnectionReady,
+  );
+
   useEffect(() => {
-    if (!inTauri() || !managedConnectionReady || settings.endpoint !== managedEndpoint) return;
+    if (!inTauri() || !isManagedConnection) return;
     let stop: (() => void) | undefined;
     void Promise.resolve().then(async () => {
       stop = await listen('clio:desktop-resumed', () => {
@@ -399,7 +640,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
       });
     });
     return () => stop?.();
-  }, [managedBackendStatus, managedConnectionReady, managedEndpoint, settings]);
+  }, [isManagedConnection, managedBackendStatus, settings]);
 
   const resolveConnection = useCallback(
     async (next: ConnectionSettings): Promise<ConnectionSettings> => {
@@ -463,7 +704,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
           });
           for (let attempt = 0; current.state !== 'connected' && attempt < 3_600; attempt += 1) {
             if (cancelledSsh.current.delete(current.session_id)) {
-              throw new Error(
+              throw new ConnectionUserFacingError(
                 t`SSH authentication for ${ph({ host: confirmed.label })} was cancelled.`,
               );
             }
@@ -493,7 +734,9 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
         }
         await controller.setInfrastructureTransportState(confirmed.id, current.state);
         if (current.state !== 'connected')
-          throw new Error(t`SSH authentication timed out for ${ph({ host: confirmed.label })}.`);
+          throw new ConnectionUserFacingError(
+            t`SSH authentication timed out for ${ph({ host: confirmed.label })}.`,
+          );
         await attachInfrastructureSshTransport(controllerEndpoint, controllerToken, confirmed);
         if (rebuilt) {
           // No confirmed service record exists yet for this (re)built target,
@@ -531,7 +774,11 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
             } catch (error) {
               if (error instanceof NewClioInstance && route && error.conflict.owner) {
                 port += 1;
-                if (port > 65535) throw new Error(t`Choose a lower port to start another agent.`);
+                if (port > 65535) {
+                  throw new ConnectionUserFacingError(
+                    t`Choose a lower port to start another agent.`,
+                  );
+                }
                 const nextRoute = {
                   ...route,
                   installRoot: `${error.conflict.owner}-instance-${port}`,
@@ -556,7 +803,9 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
                 continue;
               }
               if (error instanceof DOMException && error.name === 'AbortError') {
-                throw new Error(t`Connecting to ${ph({ host: confirmed.label })} was cancelled.`);
+                throw new ConnectionUserFacingError(
+                  t`Connecting to ${ph({ host: confirmed.label })} was cancelled.`,
+                );
               }
               throw error;
             }
@@ -567,7 +816,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
           (candidate) => candidate.id === next.infrastructure?.serviceId,
         );
         if (service?.state !== 'running' || !service.connection_url) {
-          throw new Error(
+          throw new ConnectionUserFacingError(
             t`The managed ${agent} service is not running on ${ph({ host: confirmed.label })}.`,
           );
         }
@@ -592,18 +841,35 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
         location: next.location?.trim() || undefined,
       };
       if (normalized.token) return normalized;
-      if (settings.endpoint === endpoint && settings.token) {
+      const sameRoute =
+        settings.infrastructure?.targetId === normalized.infrastructure?.targetId &&
+        settings.infrastructure?.serviceId === normalized.infrastructure?.serviceId;
+      if (sameRoute && !isManagedConnection && settings.endpoint === endpoint && settings.token) {
         return { ...normalized, token: settings.token };
       }
-      if (managedConnectionReady && settings.endpoint === endpoint) return normalized;
+      if (
+        normalized.infrastructure === undefined &&
+        managedConnectionReady &&
+        managedConnection?.endpoint === endpoint &&
+        !managedConnection.token
+      ) {
+        return normalized;
+      }
+      await endpointWriteQueuesRef.current.get(endpoint);
       const token = await readConnectionCredential(endpoint);
       return { ...normalized, token };
     },
-    [managedConnectionReady, settings.endpoint, settings.token],
+    [isManagedConnection, managedConnection, managedConnectionReady, settings],
   );
 
   const connect = useCallback(
-    async (next: ConnectionSettings): Promise<void> => {
+    async (
+      next: ConnectionSettings,
+      options?: { switchGeneration?: number },
+    ): Promise<boolean> => {
+      const generation = options?.switchGeneration ?? beginSwitch();
+      const isCurrent = () => isCurrentSwitch(generation);
+      if (!isCurrent()) return false;
       const endpoint = normalizeEndpoint(next.endpoint);
       const normalized = {
         ...next,
@@ -611,130 +877,442 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
         label: next.label?.trim() || undefined,
         location: next.location?.trim() || undefined,
       };
-      const managed = endpoint === managedEndpoint;
-      if (normalized.token && !managed) {
-        await storeConnectionCredential(endpoint, normalized.token);
-      }
-      setCredentialError(undefined);
-      setSettings(normalized);
+      const managed = isManagedLocalConnection(
+        normalized,
+        managedConnection,
+        managedConnectionReady,
+      );
       // The supervisor owns the managed address and its token for this launch only;
       // recording it would evict remembered remote endpoints from the saved list.
       // Its name is kept on its own.
       if (managed) {
+        if (!isCurrent()) return false;
+        // Update the live identity ref synchronously before clearing foreign endpoint
+        // caches so in-flight snapshot timers/teardowns stop for the previous identity.
+        const previousSettings = currentSettingsRef.current;
+        currentSettingsRef.current = normalized;
+        try {
+          await clearForeignEndpointSidebarQueries(normalized, isCurrent);
+        } catch (error) {
+          if (currentSettingsRef.current === normalized) {
+            currentSettingsRef.current = previousSettings;
+          }
+          if (!isCurrent()) return false;
+          throw error;
+        }
+        if (!isCurrent()) {
+          if (currentSettingsRef.current === normalized) {
+            currentSettingsRef.current = previousSettings;
+          }
+          return false;
+        }
         if (normalized.label) {
-          localStorage.setItem(MANAGED_LABEL_KEY, normalized.label);
+          try {
+            persistStorageItemOrThrow(MANAGED_LABEL_KEY, normalized.label);
+          } catch (error) {
+            if (currentSettingsRef.current === normalized) {
+              currentSettingsRef.current = previousSettings;
+            }
+            throw error;
+          }
           setManagedLabel(normalized.label);
         }
-        return;
+        endpointIdentityRef.current.set(endpoint, connectionIdentityKey(normalized));
+        setCredentialError(undefined);
+        setSettings(normalized);
+        return true;
       }
-      setRecents((current) => {
-        const updated = [
+      return runEndpointWrite(endpoint, async () => {
+        if (!isCurrent()) return false;
+        // Snapshot any existing stored sign-in in memory before overwriting so
+        // cancelled, superseded, or failed replacements restore what was stored
+        // (including addresses previously evicted from the capped recents list)
+        // rather than deleting or overwriting it. Genuinely missing entries
+        // resolve to undefined; credential read errors fail before any write.
+        let previousCredential: string | undefined;
+        if (normalized.token) {
+          try {
+            previousCredential = await readConnectionCredential(endpoint);
+          } catch (error) {
+            if (!isCurrent()) return false;
+            throw new ConnectionPersistenceError(t`The sign-in could not be saved.`, {
+              cause: error,
+            });
+          }
+          if (!isCurrent()) return false;
+        }
+        let credentialMutated = false;
+        if (normalized.token && previousCredential !== normalized.token) {
+          try {
+            await storeConnectionCredential(endpoint, normalized.token);
+            credentialMutated = true;
+          } catch (error) {
+            if (!isCurrent()) return false;
+            throw new ConnectionPersistenceError(t`The sign-in could not be saved.`, {
+              cause: error,
+            });
+          }
+        }
+        const rollbackAction: 'clear' | 'restore' =
+          previousCredential !== undefined ? 'restore' : 'clear';
+        const restorePreviousCredential = async (): Promise<void> => {
+          if (!credentialMutated) return;
+          if (previousCredential !== undefined) {
+            await storeConnectionCredential(endpoint, previousCredential);
+          } else {
+            await deleteConnectionCredential(endpoint);
+          }
+        };
+        const rollbackOnCancelOrError = async (
+          cause?: unknown,
+        ): Promise<false | never> => {
+          if (credentialMutated) {
+            try {
+              await restorePreviousCredential();
+            } catch {
+              if (!isCurrent()) {
+                warnIncompleteSignInCleanup(normalized, rollbackAction);
+                return false;
+              }
+              throw new ConnectionPersistenceError(
+                rollbackAction === 'restore'
+                  ? t`The change could not be saved, and the previous sign-in for this address could not be restored.`
+                  : t`The change could not be saved, and the sign-in stored for this address could not be cleared.`,
+                {
+                  cause,
+                  cleanupIncomplete: true,
+                  cleanupAction: rollbackAction,
+                },
+              );
+            }
+          }
+          if (!isCurrent() || cause === undefined) return false;
+          throw cause;
+        };
+        if (!isCurrent()) {
+          return rollbackOnCancelOrError();
+        }
+        // Clear foreign endpoint caches before persisting recents so superseding or
+        // cancelling during cache clearing never mutates saved rows or concurrent
+        // unrelated edits.
+        const previousSettings = currentSettingsRef.current;
+        currentSettingsRef.current = normalized;
+        try {
+          await clearForeignEndpointSidebarQueries(normalized, isCurrent);
+        } catch (error) {
+          if (currentSettingsRef.current === normalized) {
+            currentSettingsRef.current = previousSettings;
+          }
+          return rollbackOnCancelOrError(error);
+        }
+        if (!isCurrent()) {
+          if (currentSettingsRef.current === normalized) {
+            currentSettingsRef.current = previousSettings;
+          }
+          return rollbackOnCancelOrError();
+        }
+        // Read the latest recents right before persisting so concurrent unrelated
+        // edits (such as renaming another address) are preserved.
+        const latestRecents = recentsRef.current;
+        const nextRecents = [
           {
             endpoint,
             label: normalized.label,
             location: normalized.location,
             infrastructure: normalized.infrastructure,
           },
-          ...current.filter((item) => item.endpoint !== endpoint),
+          ...latestRecents.filter(
+            (item) => normalizedEndpointOrRaw(item.endpoint) !== endpoint,
+          ),
         ].slice(0, RECENT_CONNECTIONS_LIMIT);
-        localStorage.setItem(RECENT_CONNECTIONS_KEY, JSON.stringify(updated));
-        return updated;
+        try {
+          persistStorageItemOrThrow(RECENT_CONNECTIONS_KEY, JSON.stringify(nextRecents));
+        } catch (error) {
+          if (currentSettingsRef.current === normalized) {
+            currentSettingsRef.current = previousSettings;
+          }
+          return rollbackOnCancelOrError(error);
+        }
+        recentsRef.current = nextRecents;
+        setRecents(nextRecents);
+        endpointIdentityRef.current.set(endpoint, connectionIdentityKey(normalized));
+        setCredentialError(undefined);
+        setSettings(normalized);
+        return true;
       });
     },
-    [managedEndpoint],
+    [
+      beginSwitch,
+      clearForeignEndpointSidebarQueries,
+      isCurrentSwitch,
+      managedConnection,
+      managedConnectionReady,
+      runEndpointWrite,
+    ],
   );
 
   const rename = useCallback(
-    (connection: SavedConnection, label: string) => {
-      const endpoint = normalizeEndpoint(connection.endpoint);
+    (
+      connection: SavedConnection & { source?: string },
+      label: string,
+    ): RenameConnectionResult => {
       const name = label.trim();
-      if (!name) return;
-      setSettings((current) =>
-        current.endpoint === endpoint ? { ...current, label: name } : current,
-      );
-      if (endpoint === managedEndpoint) {
-        localStorage.setItem(MANAGED_LABEL_KEY, name);
-        setManagedLabel(name);
-        return;
+      if (!name) return { ok: true };
+      let endpoint: string;
+      try {
+        endpoint = normalizeEndpoint(connection.endpoint);
+      } catch (error) {
+        return {
+          ok: false,
+          error:
+            error instanceof Error && error.message.trim()
+              ? error.message
+              : t`The change could not be saved.`,
+        };
       }
-      setRecents((current) => {
-        const saved = current.some((item) => item.endpoint === endpoint);
+      const activeSettings = currentSettingsRef.current;
+      const activeEndpoint = normalizedEndpointOrRaw(activeSettings.endpoint);
+      const activeIsManaged = isManagedLocalConnection(
+        activeSettings,
+        managedConnection,
+        managedConnectionReady,
+      );
+      const renamingManaged =
+        connection.source !== undefined
+          ? connection.source === 'managed'
+          : connection.infrastructure === undefined &&
+            endpoint === managedEndpoint &&
+            (activeEndpoint !== endpoint || activeIsManaged);
+      if (renamingManaged) {
+        const persisted = saveStorageItem(MANAGED_LABEL_KEY, name);
+        if (!persisted.ok) return persisted;
+        setManagedLabel(name);
+        if (activeEndpoint === endpoint && activeIsManaged) {
+          currentSettingsRef.current = { ...activeSettings, label: name };
+        }
+        setSettings((current) => {
+          if (normalizedEndpointOrRaw(current.endpoint) !== endpoint) return current;
+          const currentIsManaged = isManagedLocalConnection(
+            current,
+            managedConnection,
+            managedConnectionReady,
+          );
+          if (!currentIsManaged) return current;
+          return { ...current, label: name };
+        });
+        return { ok: true };
+      }
+      // Do not rename or persist a row at an address with an in-flight connect or
+      // delete; otherwise a rename during delete could leave a row without its sign-in.
+      if (endpointWriteQueuesRef.current.has(endpoint)) {
+        return { ok: false, error: t`The change could not be saved.` };
+      }
+      const currentRecents = recentsRef.current;
+      const existingAtEndpoint = currentRecents.find(
+        (item) => normalizedEndpointOrRaw(item.endpoint) === endpoint,
+      );
+      if (existingAtEndpoint && !sameSavedConnection(existingAtEndpoint, connection)) {
+        return {
+          ok: false,
+          error: t`Another saved agent already uses this address. Remove it or connect to this one first.`,
+        };
+      }
+      let nextRecents: SavedConnection[];
+      if (existingAtEndpoint) {
+        nextRecents = currentRecents.map((item) =>
+          sameSavedConnection(item, connection) ? { ...item, label: name } : item,
+        );
+      } else {
         // A reload opens the first remembered connection, so a newly added one goes
         // after the active connection instead of taking its place.
-        const active =
-          endpoint !== settings.endpoint && current[0]?.endpoint === settings.endpoint
-            ? [current[0]]
-            : [];
+        const existingActive =
+          !activeIsManaged && endpoint !== activeEndpoint
+            ? currentRecents.find((item) => sameSavedConnection(item, activeSettings))
+            : undefined;
+        const active: SavedConnection[] = existingActive ? [existingActive] : [];
+        const activeEndpointOccupiedByOther = currentRecents.some(
+          (item) =>
+            normalizedEndpointOrRaw(item.endpoint) === activeEndpoint &&
+            !sameSavedConnection(item, activeSettings),
+        );
         if (
-          !saved &&
           !active.length &&
-          endpoint !== settings.endpoint &&
-          settings.endpoint !== managedEndpoint
+          endpoint !== activeEndpoint &&
+          !activeIsManaged &&
+          !activeEndpointOccupiedByOther &&
+          !endpointWriteQueuesRef.current.has(activeEndpoint)
         ) {
           active.push({
-            endpoint: settings.endpoint,
-            label: settings.label,
-            location: settings.location,
-            infrastructure: settings.infrastructure,
+            endpoint: activeEndpoint,
+            label: activeSettings.label,
+            location: activeSettings.location,
+            infrastructure: activeSettings.infrastructure,
           });
         }
-        const updated = saved
-          ? current.map((item) => (item.endpoint === endpoint ? { ...item, label: name } : item))
-          : [
-              ...active,
-              {
-                endpoint,
-                label: name,
-                location: connection.location,
-                infrastructure: connection.infrastructure,
-              },
-              ...current.filter((item) => item.endpoint !== settings.endpoint),
-            ].slice(0, RECENT_CONNECTIONS_LIMIT);
-        localStorage.setItem(RECENT_CONNECTIONS_KEY, JSON.stringify(updated));
-        return updated;
+        const activeEntry = active[0];
+        nextRecents = [
+          ...active,
+          {
+            endpoint,
+            label: name,
+            location: connection.location,
+            infrastructure: connection.infrastructure,
+          },
+          ...currentRecents.filter(
+            (item) => !activeEntry || !sameSavedConnection(item, activeEntry),
+          ),
+        ].slice(0, RECENT_CONNECTIONS_LIMIT);
+      }
+      const persisted = saveStorageItem(RECENT_CONNECTIONS_KEY, JSON.stringify(nextRecents));
+      if (!persisted.ok) return persisted;
+      recentsRef.current = nextRecents;
+      setRecents(nextRecents);
+      if (
+        activeEndpoint === endpoint &&
+        !activeIsManaged &&
+        sameSavedConnection(activeSettings, connection)
+      ) {
+        currentSettingsRef.current = { ...activeSettings, label: name };
+      }
+      setSettings((current) => {
+        if (normalizedEndpointOrRaw(current.endpoint) !== endpoint) return current;
+        const currentIsManaged = isManagedLocalConnection(
+          current,
+          managedConnection,
+          managedConnectionReady,
+        );
+        if (currentIsManaged) return current;
+        if (!sameSavedConnection(current, connection)) {
+          return current;
+        }
+        return { ...current, label: name };
       });
+      return { ok: true };
     },
-    [managedEndpoint, settings],
+    [managedConnection, managedConnectionReady, managedEndpoint],
   );
 
-  const forget = useCallback(async (endpoint: string): Promise<void> => {
-    const normalizedEndpoint = normalizeEndpoint(endpoint);
-    await deleteConnectionCredential(normalizedEndpoint);
-    setRecents((current) => {
-      const updated = current.filter((item) => item.endpoint !== normalizedEndpoint);
-      localStorage.setItem(RECENT_CONNECTIONS_KEY, JSON.stringify(updated));
-      return updated;
-    });
-  }, []);
+  const forget = useCallback(
+    async (target: ForgetConnectionTarget): Promise<boolean> => {
+      if (target.source !== undefined && target.source !== 'recent') return false;
+      let normalizedEndpoint: string;
+      try {
+        normalizedEndpoint = normalizeEndpoint(target.endpoint);
+      } catch (error) {
+        throw new ConnectionPersistenceError(t`The saved connection could not be removed.`, {
+          cause: error,
+        });
+      }
+      const normalizedTarget = { ...target, endpoint: normalizedEndpoint };
+      const targetEntry = recentsRef.current.find((item) =>
+        sameSavedConnection(item, normalizedTarget),
+      );
+      if (!targetEntry) return false;
+      return runEndpointWrite(normalizedEndpoint, async () => {
+        if (!recentsRef.current.includes(targetEntry)) return false;
+        // Snapshot any saved sign-in in memory only so we can restore it if local
+        // persistence fails or the row changes after keychain deletion.
+        let previousCredential: string | undefined;
+        try {
+          previousCredential = await readConnectionCredential(normalizedEndpoint);
+        } catch (error) {
+          throw new ConnectionPersistenceError(t`The saved connection could not be removed.`, {
+            cause: error,
+          });
+        }
+        if (!recentsRef.current.includes(targetEntry)) return false;
+        try {
+          await deleteConnectionCredential(normalizedEndpoint);
+        } catch (error) {
+          throw new ConnectionPersistenceError(t`The saved sign-in could not be removed.`, {
+            cause: error,
+          });
+        }
+        const currentRecents = recentsRef.current;
+        if (!currentRecents.includes(targetEntry)) {
+          const rowStillAtEndpoint = currentRecents.some(
+            (item) => normalizedEndpointOrRaw(item.endpoint) === normalizedEndpoint,
+          );
+          if (rowStillAtEndpoint && previousCredential !== undefined) {
+            try {
+              await storeConnectionCredential(normalizedEndpoint, previousCredential);
+            } catch (restoreError) {
+              throw new ConnectionPersistenceError(
+                t`The saved connection changed before it could be removed, and its previous sign-in could not be restored.`,
+                {
+                  cause: restoreError,
+                  cleanupIncomplete: true,
+                  cleanupAction: 'restore',
+                },
+              );
+            }
+          }
+          return false;
+        }
+        const nextRecents = currentRecents.filter((item) => item !== targetEntry);
+        try {
+          persistStorageItemOrThrow(RECENT_CONNECTIONS_KEY, JSON.stringify(nextRecents));
+        } catch (error) {
+          if (previousCredential !== undefined) {
+            try {
+              await storeConnectionCredential(normalizedEndpoint, previousCredential);
+            } catch {
+              throw new ConnectionPersistenceError(
+                t`The saved connection could not be removed, and its previous sign-in could not be restored.`,
+                {
+                  cause: error,
+                  cleanupIncomplete: true,
+                  cleanupAction: 'restore',
+                },
+              );
+            }
+          }
+          throw error;
+        }
+        recentsRef.current = nextRecents;
+        setRecents(nextRecents);
+        return true;
+      });
+    },
+    [runEndpointWrite],
+  );
 
   const value = useMemo<ConnectionContextValue>(
     () => ({
       settings,
+      getCurrentSettings,
       recents,
       credentialsReady,
       managedConnectionReady,
-      isManagedConnection: managedConnectionReady && managedEndpoint === settings.endpoint,
+      isManagedConnection,
       managedBackendStatus,
       managedInstallProgress,
       managedConnection,
       managedLabel,
       credentialError,
       retryManagedService,
+      beginSwitch,
+      cancelSwitch,
+      isCurrentSwitch,
       resolveConnection,
       connect,
       forget,
       rename,
     }),
     [
+      beginSwitch,
+      cancelSwitch,
       connect,
       credentialError,
       credentialsReady,
       forget,
+      getCurrentSettings,
+      isCurrentSwitch,
+      isManagedConnection,
       managedConnection,
       managedConnectionReady,
       managedLabel,
       managedBackendStatus,
-      managedEndpoint,
       managedInstallProgress,
       recents,
       rename,
@@ -842,6 +1420,13 @@ export function useConnectionSettings(): ConnectionContextValue {
 // oxlint-disable-next-line react/only-export-components
 export function useHasConnection(): boolean {
   return useContext(ConnectionContext) !== undefined;
+}
+
+/** Active connection scope when inside `ConnectionProvider`, or empty string in bare harnesses. */
+// oxlint-disable-next-line react/only-export-components
+export function useOptionalConnectionScope(): string {
+  const value = useContext(ConnectionContext);
+  return value ? connectionScope(value.settings) : '';
 }
 
 /** Whether this view belongs to an offline archive without network access. */

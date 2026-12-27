@@ -9,7 +9,10 @@ import { SANDBOX_SETUP_POLL_MS } from '@/lib/runtime-limits';
 import { vocab } from '@/lib/brand-vocabulary';
 import { formatDuration } from '@/lib/format';
 import { ToastDetailsDescription } from '@/components/ui/sonner';
-import { sandboxSetupAttentionDescription } from './sandbox-acknowledgement';
+import {
+  sandboxSetupAttentionDescription,
+  useSyncExternalAgentsWithSandbox,
+} from './sandbox-acknowledgement';
 import { t, ph } from '@lingui/core/macro';
 
 const { agent } = vocab;
@@ -31,6 +34,7 @@ export function SandboxSetupNotification() {
     refetchInterval: (query) =>
       requested > 0 || query.state.data?.setup_in_progress ? SANDBOX_SETUP_POLL_MS : false,
   });
+  useSyncExternalAgentsWithSandbox(credentialsReady ? sandbox.data : undefined);
   useEffect(() => {
     const row = sandbox.data;
     const progress = row?.setup_progress;

@@ -1,4 +1,4 @@
-import type { LocalExtensionInput } from '@clio/core/v3';
+import type { LocalExtensionInput, MarketplaceSummary, SavedMcpService } from '@clio/core/v3';
 import { useId, useRef, useState } from 'react';
 import { PackageIcon, BoxesIcon, CableIcon } from 'lucide-react';
 import { AddIcon } from '@/lib/icon-vocabulary';
@@ -7,11 +7,12 @@ import { toast } from 'sonner';
 import { DialogFrame } from './primitives/dialog-frame';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { usePluginCatalog, useExtensionsSupported } from '@/hooks/use-session-agent';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { SplitButton } from './primitives/split-button';
-import type { SavedMcpService } from '@clio/core/v3';
+import { reportMarketplaceInstallSummary } from './marketplace-manager';
 import { McpConnectionDialog } from './mcp-connection-dialog';
 import { SettingsRow } from './settings-row';
 import { t } from '@lingui/core/macro';
@@ -182,6 +183,7 @@ function ExtensionSourceDialog({
   onSaved: () => Promise<unknown>;
 }) {
   const repository = useRepository();
+  const { captureOrigin, canApplyLiveUi } = useConnectionActionOrigin();
   const supported = useExtensionsSupported();
   const ids = useId();
 
@@ -197,6 +199,7 @@ function ExtensionSourceDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   async function save() {
+    const origin = captureOrigin();
     setBusy(true);
     setError('');
     try {
@@ -207,8 +210,9 @@ function ExtensionSourceDialog({
         throw new Error(t`Include a letter or number in the extension name`);
       if (choice.kind === 'plugin' && !refs.length && !selected.length)
         throw new Error(t`Choose at least one skill, plugin or MCP connection`);
+      let importedSummary: MarketplaceSummary | undefined;
       if (choice.kind === 'import')
-        await repository.installPluginMarketplace({
+        importedSummary = await repository.installPluginMarketplace({
           source: source.trim(),
           name: key || undefined,
         });
@@ -240,17 +244,21 @@ function ExtensionSourceDialog({
         await repository.createLocalExtension(body);
       }
       await onSaved();
+      if (!canApplyLiveUi(origin)) return;
       onClose();
-      toast.success(
-        choice.kind === 'import' ? t`Source installed` : t`Saved to Private local marketplace`,
-        {
-          description: t`Inspect the contents, then trust the source to make it available to agents.`,
-        },
-      );
+      if (importedSummary) {
+        reportMarketplaceInstallSummary(importedSummary);
+        return;
+      }
+      toast.success(t`Saved to Private local marketplace`, {
+        description: t`Inspect the contents, then trust the source to make it available to agents.`,
+      });
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : t`Could not add extension`);
+      if (canApplyLiveUi(origin)) {
+        setError(reason instanceof Error ? reason.message : t`Could not add extension`);
+      }
     } finally {
-      setBusy(false);
+      if (canApplyLiveUi(origin)) setBusy(false);
     }
   }
   const importing = choice.kind === 'import';

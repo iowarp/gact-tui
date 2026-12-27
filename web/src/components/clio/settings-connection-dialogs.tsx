@@ -8,9 +8,18 @@ import { Input } from '@/components/ui/input';
 import { normalizeEndpoint, type SavedConnection } from '@/lib/connection';
 import { DeleteIcon, EditIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
-import { deployNameError, type KnownServiceName } from './deploy-name';
+import type { RenameConnectionResult } from '@/providers/connection-provider';
+import { deployNameError, isSameKnownService, type KnownServiceName } from './deploy-name';
 import { CONNECTION_FIELD, endpointError } from './settings-connection-runtime';
 import { ph, t } from '@lingui/core/macro';
+
+function normalizedEndpointOrRaw(endpoint: string): string {
+  try {
+    return normalizeEndpoint(endpoint);
+  } catch {
+    return endpoint;
+  }
+}
 
 /** Save another agent to switch to later; it is not connected to yet. */
 export function AddAgentDialog({
@@ -22,16 +31,17 @@ export function AddAgentDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   known: readonly KnownServiceName[];
-  onAdd: (connection: SavedConnection, name: string) => void;
+  onAdd: (connection: SavedConnection, name: string) => RenameConnectionResult | void;
 }) {
   const [name, setName] = useState('');
   const [address, setAddress] = useState('');
   const [touched, setTouched] = useState(false);
+  const [submitError, setSubmitError] = useState<string>();
   const normalized = endpointError(address) ? undefined : normalizeEndpoint(address.trim());
   const nameError = deployNameError(name, known, () => false);
   const addressError =
     endpointError(address) ??
-    (known.some((service) => service.endpoint === normalized)
+    (normalized && known.some((service) => normalizedEndpointOrRaw(service.endpoint) === normalized)
       ? t`This agent is already saved.`
       : undefined);
   const close = (next: boolean) => {
@@ -39,13 +49,18 @@ export function AddAgentDialog({
       setName('');
       setAddress('');
       setTouched(false);
+      setSubmitError(undefined);
     }
     onOpenChange(next);
   };
   const add = () => {
     setTouched(true);
     if (nameError || addressError || !normalized) return;
-    onAdd({ endpoint: normalized }, name.trim());
+    const result = onAdd({ endpoint: normalized }, name.trim());
+    if (result && !result.ok) {
+      setSubmitError(result.error);
+      return;
+    }
     close(false);
   };
   return (
@@ -71,7 +86,10 @@ export function AddAgentDialog({
           className={CONNECTION_FIELD}
           data-initial-focus=""
           id="add-agent-name"
-          onChange={(event) => setName(event.target.value)}
+          onChange={(event) => {
+            setName(event.target.value);
+            setSubmitError(undefined);
+          }}
           // i18n-ignore: an example value in the field's own syntax, not words
           placeholder="ares-genesis"
           value={name}
@@ -81,7 +99,7 @@ export function AddAgentDialog({
         title={t`Address`}
         htmlFor="add-agent-address"
         info={t`The agent’s full address, including http or https.`}
-        error={touched ? addressError : undefined}
+        error={submitError ?? (touched ? addressError : undefined)}
       >
         <Input
           autoCapitalize="off"
@@ -89,7 +107,10 @@ export function AddAgentDialog({
           className={cn(CONNECTION_FIELD, 'font-mono')}
           id="add-agent-address"
           inputMode="url"
-          onChange={(event) => setAddress(event.target.value)}
+          onChange={(event) => {
+            setAddress(event.target.value);
+            setSubmitError(undefined);
+          }}
           // i18n-ignore: an example value in the field's own syntax, not words
           placeholder="https://agent.example.org"
           spellCheck={false}
@@ -107,18 +128,22 @@ export function RenameAgentDialog({
   onOpenChange,
   onRename,
 }: {
-  connection?: { endpoint: string; label?: string };
+  connection?: KnownServiceName;
   known: readonly KnownServiceName[];
   onOpenChange: (open: boolean) => void;
-  onRename: (name: string) => void;
+  onRename: (name: string) => RenameConnectionResult | void;
 }) {
   const [draft, setDraft] = useState<string>();
+  const [submitError, setSubmitError] = useState<string>();
   const value = draft ?? connection?.label ?? '';
-  const error = connection
-    ? deployNameError(value, known, (other) => other.endpoint === connection.endpoint)
+  const validationError = connection
+    ? deployNameError(value, known, (other) => isSameKnownService(other, connection))
     : undefined;
   const close = (next: boolean) => {
-    if (!next) setDraft(undefined);
+    if (!next) {
+      setDraft(undefined);
+      setSubmitError(undefined);
+    }
     onOpenChange(next);
   };
   return (
@@ -130,10 +155,14 @@ export function RenameAgentDialog({
       description={connection?.endpoint}
       confirm={{
         label: t`Rename`,
-        disabled: Boolean(error),
+        disabled: Boolean(validationError),
         onConfirm: () => {
-          if (error) return;
-          onRename(value.trim());
+          if (validationError) return;
+          const result = onRename(value.trim());
+          if (result && !result.ok) {
+            setSubmitError(result.error);
+            return;
+          }
           close(false);
         },
       }}
@@ -141,13 +170,16 @@ export function RenameAgentDialog({
       <SettingsRow
         title={t`Name`}
         htmlFor="rename-agent-name"
-        error={draft === undefined ? undefined : error}
+        error={submitError ?? (draft === undefined ? undefined : validationError)}
       >
         <Input
           className={CONNECTION_FIELD}
           data-initial-focus=""
           id="rename-agent-name"
-          onChange={(event) => setDraft(event.target.value)}
+          onChange={(event) => {
+            setDraft(event.target.value);
+            setSubmitError(undefined);
+          }}
           value={value}
         />
       </SettingsRow>
@@ -158,28 +190,42 @@ export function RenameAgentDialog({
 /** Forget a saved agent on this computer; the agent itself is untouched. */
 export function RemoveAgentDialog({
   connection,
+  error,
+  pending = false,
   onOpenChange,
   onRemove,
 }: {
   connection?: { endpoint: string; name: string };
+  error?: string;
+  pending?: boolean;
   onOpenChange: (open: boolean) => void;
   onRemove: () => void;
 }) {
   return (
     <DialogFrame
+      alert
       open={Boolean(connection)}
-      onOpenChange={onOpenChange}
+      onOpenChange={(open) => {
+        if (!open && pending) return;
+        onOpenChange(open);
+      }}
       icon={<DeleteIcon className="size-4" />}
       title={connection?.name ? t`Remove ${ph({ name: connection.name })}?` : t`Remove agent?`}
       description={t`Forgets its address and saved access on this computer. The agent keeps running.`}
       confirm={{
         label: t`Remove`,
+        pending,
+        pendingLabel: t`Removing…`,
+        disabled: pending,
         tone: 'destructive',
-        onConfirm: () => {
-          onRemove();
-          onOpenChange(false);
-        },
+        onConfirm: onRemove,
       }}
-    />
+    >
+      {error ? (
+        <p className="text-xs text-destructive" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </DialogFrame>
   );
 }

@@ -16,7 +16,7 @@ import { t } from '@lingui/core/macro';
 const USE_ORDER: readonly AgentUseKind[] = ['tools', 'subagents', 'skills', 'instructions'];
 
 /**
- * The Agent tab's one header line: whose agent this is, how a change reads,
+ * The Agent window's one header line: whose agent this is, how a change reads,
  * and, once this conversation differs from its setup, the way back to it.
  */
 export function AgentTabHeader({

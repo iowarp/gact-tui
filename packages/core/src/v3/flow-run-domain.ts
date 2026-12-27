@@ -22,11 +22,18 @@ export const workflowStepStatusValues = [
   'cancelled',
 ] as const;
 
+const optionalTrimmedId = z
+  .union([z.string(), z.null()])
+  .transform((value) => (typeof value === 'string' && value.trim() ? value.trim() : undefined))
+  .optional();
+
 export const flowCallTurnSchema = z
   .object({
     turn: z.number().int().positive(),
     invocation: z.string().default(''),
     handle: z.string().default(''),
+    run_id: optionalTrimmedId,
+    output_run_id: optionalTrimmedId,
     status: z.string().default(''),
     started_at: z.string().optional(),
     completed_at: z.string().optional(),

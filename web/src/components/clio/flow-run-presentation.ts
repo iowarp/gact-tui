@@ -286,6 +286,13 @@ export function flowCallStatus(status: string, outcome?: string, stall?: string)
         word: t({ message: 'started', context: 'flow step state' }),
         tone: 'running',
       };
+    case 'awaiting_input':
+      return {
+        value: 'waiting_user',
+        label: t`Awaiting input`,
+        word: t({ message: 'awaiting input', context: 'flow step state' }),
+        tone: 'waiting',
+      };
     case 'pending':
     case 'queued':
       return {
@@ -561,17 +568,148 @@ function resolveExecutionAfter(
   return resolved;
 }
 
+function normalizeOptionalId(value: string | null | undefined): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  return trimmed || undefined;
+}
+
+function hasExplicitPayload(value: unknown): boolean {
+  if (value === undefined || value === null) return false;
+  if (typeof value === 'string') return value.trim().length > 0;
+  return true;
+}
+
+function firstExplicitPayload(...values: unknown[]): unknown {
+  for (const value of values) {
+    if (hasExplicitPayload(value)) return value;
+  }
+  return undefined;
+}
+
+function groupCallsByInvocation(
+  calls: readonly FlowCall[],
+): ReadonlyMap<string, readonly FlowCall[]> {
+  const grouped = new Map<string, FlowCall[]>();
+  for (const call of calls) {
+    const invocation = normalizeOptionalId(call.invocation);
+    if (!invocation) continue;
+    const bucket = grouped.get(invocation);
+    if (bucket) bucket.push(call);
+    else grouped.set(invocation, [call]);
+  }
+  return grouped;
+}
+
+/**
+ * Find the single `run.calls` record matching a workflow step/execution row.
+ * Never borrows across mismatched non-empty handles (keeping Agent `_step`
+ * handle-mismatch suppression fail-closed), while preserving matching-handle
+ * lookups and unambiguous missing-handle lookups.
+ */
+function resolveMatchingFlowCall(
+  callsByInvocation: ReadonlyMap<string, readonly FlowCall[]>,
+  invocation: string | null | undefined,
+  stepHandle: string | null | undefined,
+): FlowCall | undefined {
+  const normalizedInvocation = normalizeOptionalId(invocation);
+  if (!normalizedInvocation) return undefined;
+  const candidates = callsByInvocation.get(normalizedInvocation);
+  if (!candidates?.length) return undefined;
+
+  const normalizedStepHandle = normalizeOptionalId(stepHandle);
+  if (!normalizedStepHandle) {
+    return candidates.length === 1 ? candidates[0] : undefined;
+  }
+
+  const exact = candidates.filter(
+    (call) => normalizeOptionalId(call.handle) === normalizedStepHandle,
+  );
+  if (exact.length === 1) return exact[0];
+  if (exact.length > 1) return undefined;
+
+  if (candidates.length !== 1) return undefined;
+  const sole = candidates[0]!;
+  if (normalizeOptionalId(sole.handle)) return undefined;
+  const turnHandles = (sole.turns ?? [])
+    .map((entry) => normalizeOptionalId(entry.handle))
+    .filter((handle): handle is string => Boolean(handle));
+  if (turnHandles.length > 0 && !turnHandles.includes(normalizedStepHandle)) {
+    return undefined;
+  }
+  return sole;
+}
+
+/**
+ * Preserve per-turn identity (`run_id`, `output_run_id`) and direct payloads
+ * when a workflow execution/view row and its underlying `calls[]` record both
+ * carry `turns`. Only merges when a single unambiguous entry matches by
+ * `(turn, invocation)` or by unique `turn` when invocation is absent, without
+ * contradicting handle or run-ID identity.
+ */
+function mergeFlowCallTurns(
+  primary: readonly FlowCallTurn[] | undefined,
+  fallback: readonly FlowCallTurn[] | undefined,
+): FlowCallTurn[] | undefined {
+  if (!primary?.length) return fallback?.length ? [...fallback] : undefined;
+  if (!fallback?.length) return [...primary];
+
+  return primary.map((entry) => {
+    const entryHandle = normalizeOptionalId(entry.handle);
+    const entryRunId = normalizeOptionalId(entry.run_id);
+    const entryOutputRunId = normalizeOptionalId(entry.output_run_id);
+    const hasInvocation = entry.invocation.trim().length > 0;
+    const exactMatches = hasInvocation
+      ? fallback.filter(
+          (candidate) =>
+            candidate.turn === entry.turn && candidate.invocation === entry.invocation,
+        )
+      : [];
+    const fallbackMatches =
+      exactMatches.length > 0
+        ? exactMatches
+        : fallback.filter(
+            (candidate) =>
+              candidate.turn === entry.turn &&
+              (!hasInvocation || candidate.invocation.trim().length === 0),
+          );
+    if (fallbackMatches.length !== 1) return entry;
+    const match = fallbackMatches[0]!;
+    const matchHandle = normalizeOptionalId(match.handle);
+    const matchRunId = normalizeOptionalId(match.run_id);
+    const matchOutputRunId = normalizeOptionalId(match.output_run_id);
+    if (entryHandle && matchHandle && entryHandle !== matchHandle) return entry;
+    if (entryRunId && matchRunId && entryRunId !== matchRunId) return entry;
+    if (entryOutputRunId && matchOutputRunId && entryOutputRunId !== matchOutputRunId) return entry;
+    const mergedRunId = entryRunId ?? matchRunId;
+    const mergedOutputRunId = entryOutputRunId ?? matchOutputRunId;
+    return {
+      ...entry,
+      ...(mergedRunId ? { run_id: mergedRunId } : {}),
+      ...(mergedOutputRunId ? { output_run_id: mergedOutputRunId } : {}),
+      ...(!hasExplicitPayload(entry.input) && hasExplicitPayload(match.input)
+        ? { input: match.input }
+        : {}),
+      ...(!hasExplicitPayload(entry.output) && hasExplicitPayload(match.output)
+        ? { output: match.output }
+        : {}),
+      ...(!hasExplicitPayload(entry.answer) && hasExplicitPayload(match.answer)
+        ? { answer: match.answer }
+        : {}),
+    };
+  });
+}
+
 /** The workflow's steps, in workflow order, then the proposals still waiting for approval. */
 export function workflowSteps(run: FlowRun, agentRef: string): FlowStep[] {
   const replacements = workflowReplacements(run.events);
   const singleEditor =
     run.view?.editors.length === 1 ? flowTargetLabel(run.view.editors[0]!, agentRef) : '';
+  const callsByInvocation = groupCallsByInvocation(run.calls);
 
   if (run.execution?.length) {
     const rows = run.execution;
     const resolvedAfter = resolveExecutionAfter(rows);
-    const callsByInvocation = new Map(run.calls.map((call) => [call.invocation, call]));
-    const limits = new Map(run.calls.map((call) => [call.invocation, call.gather_limit]));
     const seen = new Map<string, number>();
     const totals = new Map<string, number>();
     for (const row of rows) totals.set(row.label, (totals.get(row.label) ?? 0) + 1);
@@ -587,7 +725,7 @@ export function workflowSteps(run: FlowRun, agentRef: string): FlowStep[] {
     }
     return rows.map((row, index): FlowStep => {
       const label = rowLabels[index]!;
-      const call = row.invocation ? callsByInvocation.get(row.invocation) : undefined;
+      const call = resolveMatchingFlowCall(callsByInvocation, row.invocation, row.handle);
       const stall = replacements.failedStall.get(row.id);
       const replacementId = row.replaced_by || replacements.replacedBy.get(row.id);
       const replacesFromEvent = replacements.replaces.get(row.id);
@@ -598,10 +736,10 @@ export function workflowSteps(run: FlowRun, agentRef: string): FlowStep[] {
           : undefined);
       const baseStatus = flowCallStatus(row.status, row.outcome ?? call?.outcome, stall);
       const attempts = row.status === 'not_run' ? 0 : 1;
-      const stepInput = row.input ?? call?.input;
-      const stepOutput = row.output ?? row.answer ?? call?.output ?? call?.answer;
+      const stepInput = firstExplicitPayload(row.input, call?.input);
+      const stepOutput = firstExplicitPayload(row.output, row.answer, call?.output, call?.answer);
       const childSessionId = row.child_session_id ?? call?.child_session_id ?? undefined;
-      const stepTurns = row.turns?.length ? row.turns : call?.turns?.length ? call.turns : undefined;
+      const stepTurns = mergeFlowCallTurns(row.turns, call?.turns);
       const editorName =
         (row.added_by && row.added_by !== replaces?.original ? row.added_by : '') ||
         (replaces && replaces.editor && replaces.editor !== replaces.original
@@ -631,7 +769,7 @@ export function workflowSteps(run: FlowRun, agentRef: string): FlowStep[] {
         ...(editorName ? { addedBy: editorName } : {}),
         ...(row.detail ? { note: row.detail } : {}),
         ...(row.question ? { asked: row.question } : {}),
-        ...(limits.get(row.invocation) ? { gatherLimit: limits.get(row.invocation) } : {}),
+        ...(call?.gather_limit ? { gatherLimit: call.gather_limit } : {}),
         attempts,
         ...(stepTurns ? { turns: stepTurns } : {}),
         ...(replacementId
@@ -652,8 +790,6 @@ export function workflowSteps(run: FlowRun, agentRef: string): FlowStep[] {
   }
   const view = run.view;
   if (!view) return [];
-  const kinds = new Map(run.calls.map((call) => [call.invocation, call.kind]));
-  const callsByInvocation = new Map(run.calls.map((call) => [call.invocation, call]));
   const skipped = new Set(
     run.events.flatMap((event) =>
       event.event === 'step_skipped' && event.step ? [event.step] : [],
@@ -667,7 +803,7 @@ export function workflowSteps(run: FlowRun, agentRef: string): FlowStep[] {
     ),
   );
   const steps = view.steps.map((step): FlowStep => {
-    const call = step.invocation ? callsByInvocation.get(step.invocation) : undefined;
+    const call = resolveMatchingFlowCall(callsByInvocation, step.invocation, step.handle);
     const stall = replacements.failedStall.get(step.id);
     const replacementId = step.replaced_by || replacements.replacedBy.get(step.id);
     const replacesFromEvent = replacements.replaces.get(step.id);
@@ -676,9 +812,10 @@ export function workflowSteps(run: FlowRun, agentRef: string): FlowStep[] {
       (step.replaces
         ? { original: step.replaces, editor: step.added_by ?? '' }
         : undefined);
-    const stepOutput = step.output ?? step.answer ?? call?.output ?? call?.answer;
+    const stepInput = firstExplicitPayload(step.input, call?.input);
+    const stepOutput = firstExplicitPayload(step.output, step.answer, call?.output, call?.answer);
     const childSessionId = step.child_session_id ?? call?.child_session_id ?? undefined;
-    const stepTurns = step.turns?.length ? step.turns : call?.turns?.length ? call.turns : undefined;
+    const stepTurns = mergeFlowCallTurns(step.turns, call?.turns);
     const attempts = stepTurns && stepTurns.length > 1 ? 1 : stepAttempts(run, step);
     const rawAddedBy = step.added_by || addedBy.get(step.id) || '';
     const resolvedEditor =
@@ -692,7 +829,7 @@ export function workflowSteps(run: FlowRun, agentRef: string): FlowStep[] {
       id: step.id,
       target: step.target,
       targetLabel: flowTargetLabel(step.target, agentRef),
-      input: step.input ?? call?.input,
+      input: stepInput,
       ...(stepOutput !== undefined ? { output: stepOutput } : {}),
       after: step.after,
       status:
@@ -703,11 +840,9 @@ export function workflowSteps(run: FlowRun, agentRef: string): FlowStep[] {
       ...(childSessionId ? { childSessionId } : {}),
       kind: view.editors.includes(step.target)
         ? 'editor'
-        : (step.invocation && kinds.get(step.invocation) === 'flow') ||
-            step.invocation?.includes(':flow:')
+        : call?.kind === 'flow' || step.invocation?.includes(':flow:')
           ? 'flow'
-          : (step.invocation && kinds.get(step.invocation) === 'tool') ||
-              step.invocation?.includes(':tool:')
+          : call?.kind === 'tool' || step.invocation?.includes(':tool:')
             ? 'tool'
             : 'agent',
       ...(addedBy.has(step.id) ? { addedBy: resolvedEditor || t`an editor` } : {}),
@@ -993,7 +1128,8 @@ export function flowMembers(
       undefined;
     const explicitOutcome = call.outcome?.trim() || undefined;
     const drawnLabel = explicitTitle || label;
-    const memberOutput = call.output ?? call.answer;
+    const memberInput = firstExplicitPayload(call.input);
+    const memberOutput = firstExplicitPayload(call.output, call.answer);
     return {
       key: call.invocation || `${index}`,
       label,
@@ -1005,7 +1141,7 @@ export function flowMembers(
       status: flowCallStatus(call.status, explicitOutcome),
       ...(call.handle ? { handle: call.handle } : {}),
       ...(call.child_session_id ? { childSessionId: call.child_session_id } : {}),
-      ...(call.input !== undefined ? { input: call.input } : {}),
+      ...(memberInput !== undefined ? { input: memberInput } : {}),
       ...(memberOutput !== undefined ? { output: memberOutput } : {}),
       ...(call.turns?.length ? { turns: call.turns } : {}),
       ...(call.together ? { together: call.together } : {}),

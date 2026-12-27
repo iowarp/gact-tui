@@ -5,7 +5,12 @@ import { useEffect, useMemo, useRef, useState, type ComponentProps } from 'react
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { connectionScope } from '@/lib/connection-scope';
 import { serviceUnreachable } from '@/lib/connection-attempt';
-import { readStartupMessage, takeStartupMessage } from '@/lib/startup-first-message';
+import {
+  claimQueuedStartupMessage,
+  readStartupMessage,
+  syncQueuedStartupMessageText,
+  takeStartupMessage,
+} from '@/lib/startup-first-message';
 import { ConnectedSourcePicker } from '@/components/clio/connected-source-picker';
 import { SourceWorkOwnerContext } from '@/components/clio/source-work-owner';
 import type { ObsidianChoice } from '@/components/clio/obsidian-source-form';
@@ -71,7 +76,9 @@ import { Trans } from '@lingui/react/macro';
 export function NewConversationPage() {
   const { workspaceId = '' } = useParams();
   const { settings } = useConnectionSettings();
-  return <WorkspaceDraft key={`${settings.endpoint}:${workspaceId}`} workspaceId={workspaceId} />;
+  return (
+    <WorkspaceDraft key={`${connectionScope(settings)}:${workspaceId}`} workspaceId={workspaceId} />
+  );
 }
 
 /**
@@ -112,6 +119,7 @@ function DraftComposer({ draft, ...props }: DraftComposerProps) {
  * text would otherwise be lost, and with no default model the next send is refused.
  */
 interface MovedDraft {
+  scope: string;
   provider?: string;
   model?: string;
   agentRef?: string;
@@ -119,20 +127,52 @@ interface MovedDraft {
 }
 
 function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
-  const { settings } = useConnectionSettings();
+  const { settings, getCurrentSettings, managedConnection, managedConnectionReady } =
+    useConnectionSettings();
+  const managedRef = useRef({ managedConnection, managedConnectionReady });
+  useEffect(() => {
+    managedRef.current = { managedConnection, managedConnectionReady };
+  }, [managedConnection, managedConnectionReady]);
+  const liveStartupOwnership = () => ({
+    settings: getCurrentSettings(),
+    ...managedRef.current,
+  });
+  const scope = connectionScope(settings);
   const navigate = useNavigate();
   const location = useLocation();
   const routeState = location.state as {
     sourceConnection?: { scope: string; providerId: string; choice?: ObsidianChoice };
-    movedDraft?: MovedDraft;
+    movedDraft?: Partial<MovedDraft>;
   } | null;
   const intent = routeState?.sourceConnection;
-  const moved = routeState?.movedDraft;
-  const carriedModel = moved?.provider && moved.model ? moved : undefined;
-  const connectSource = intent?.scope === connectionScope(settings) ? intent : undefined;
+  const rawMoved = routeState?.movedDraft;
+  const moved =
+    rawMoved &&
+    typeof rawMoved === 'object' &&
+    typeof rawMoved.scope === 'string' &&
+    rawMoved.scope === scope
+      ? rawMoved
+      : undefined;
+  const carriedModel =
+    moved?.provider && moved.model ? { provider: moved.provider, model: moved.model } : undefined;
+  const connectSource = intent?.scope === scope ? intent : undefined;
   const connection = useConnectionIndicatorState();
   const repository = useRepository();
-  const draft = useComposerDraft(workspaceId, { persist: false });
+  // The first message typed while the desktop's local service was starting.
+  // A valid moved draft owns this mount exclusively: keep it editable without
+  // inheriting startup arrival or consuming a queued startup message intended
+  // for a fresh managed landing.
+  const hasMovedDraft = moved !== undefined;
+  const startupOwnership = { settings, managedConnection, managedConnectionReady };
+  const [startup] = useState(() =>
+    hasMovedDraft ? undefined : readStartupMessage(startupOwnership),
+  );
+  const initialDraftText = hasMovedDraft
+    ? (moved.text ?? '')
+    : startup?.text.trim()
+      ? startup.text
+      : '';
+  const draft = useComposerDraft(workspaceId, { persist: false }, initialDraftText);
   const [filesViewActive, setFilesViewActive] = useState(false);
   const data = useWorkspaceData({
     contextTargetId: '',
@@ -141,33 +181,53 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
     filesViewActive,
   });
   const modelCatalogStatus = useModelCatalogStatus(data.modelCatalogStatus);
+  const modelConfigurationFetching = useQueryFetching(
+    queryKeys.languageModelConfiguration(settings.endpoint, scope),
+  );
   const diffActions = useSessionDiffActions();
   const defaults = useQuery({
-    queryKey: queryKeys.key('session-defaults', settings.endpoint),
+    queryKey: queryKeys.sessionDefaults(settings.endpoint, scope),
     queryFn: ({ signal }) => repository.sessionDefaults(signal),
   });
-  const provider =
-    carriedModel?.provider ||
-    defaults.data?.provider_id ||
-    data.activeProvider ||
-    data.capabilities.data?.active_model?.provider_id;
-  const model =
-    carriedModel?.model ||
-    defaults.data?.model_id ||
-    data.activeModel ||
-    data.capabilities.data?.active_model?.model_id;
+  const draftModelCatalogStatus =
+    modelCatalogStatus === 'loading' || defaults.isFetching || modelConfigurationFetching
+      ? 'loading'
+      : modelCatalogStatus;
+  const resolvedDefault = carriedModel
+    ? { provider: carriedModel.provider, model: carriedModel.model }
+    : defaults.data?.provider_id && defaults.data?.model_id
+      ? { provider: defaults.data.provider_id, model: defaults.data.model_id }
+      : data.activeProvider && data.activeModel
+        ? { provider: data.activeProvider, model: data.activeModel }
+        : data.capabilities.data?.active_model?.provider_id &&
+            data.capabilities.data?.active_model?.model_id
+          ? {
+              provider: data.capabilities.data.active_model.provider_id,
+              model: data.capabilities.data.active_model.model_id,
+            }
+          : undefined;
+  const provider = resolvedDefault?.provider;
+  const model = resolvedDefault?.model;
   const [agentChoice, setAgentChoice] = useState<string | undefined>(moved?.agentRef);
-  const pickedModel = useRef<{ provider: string; model: string }>(undefined);
-  // The first message typed while the desktop's local service was starting.
-  const [startup] = useState(readStartupMessage);
+  const pickedModel = useRef<{ provider: string; model: string } | undefined>(carriedModel);
+  const queuedStartupActiveRef = useRef(
+    !hasMovedDraft && Boolean(startup?.queued && startup.text.trim()),
+  );
   useEffect(() => {
-    // Once, on arrival: the moved draft's text, unless this workspace's draft has its own.
-    if (moved?.text && !draft.readValue()) draft.onValueChange(moved.text);
-    else if (startup.text.trim() && !draft.readValue()) draft.onValueChange(startup.text);
-    if (startup.text) takeStartupMessage();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the arrival state
+    if (startup?.text && !startup.queued) {
+      takeStartupMessage(startupOwnership);
+      return;
+    }
+    if (!queuedStartupActiveRef.current) return;
+    return draft.subscribeValue(() => {
+      if (!queuedStartupActiveRef.current) return;
+      const text = draft.readValue();
+      syncQueuedStartupMessageText(liveStartupOwnership(), text);
+      if (!text.trim()) queuedStartupActiveRef.current = false;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- consume non-queued arrival once and sync queued edits until claimed or cancelled
   }, []);
-  // Plugin changes made to the agent before the first message (the Agent tab).
+  // Plugin changes made to the agent before the first message (the Agent window).
   const [draftDelta, setDraftDelta] = useState<AgentDelta>(emptyAgentDelta);
   const draftChanges = draftDelta.add.length + draftDelta.remove.length;
   const { send, runDraftCommand, prepareFiles, discardFiles, openDraftBrowserPage, claimDraft } =
@@ -424,9 +484,13 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
                   workspaceId={workspaceId}
                   disabled={send.isPending}
                   onSelect={(id) => {
-                    const pick =
-                      pickedModel.current ?? (provider && model ? { provider, model } : {});
+                    if (queuedStartupActiveRef.current) {
+                      queuedStartupActiveRef.current = false;
+                      takeStartupMessage(liveStartupOwnership());
+                    }
+                    const pick = pickedModel.current ?? {};
                     const movedDraft: MovedDraft = {
+                      scope,
                       ...pick,
                       agentRef: agentChoice,
                       text: draft.readValue(),
@@ -466,7 +530,16 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
           <DraftComposer
             draft={draft}
             autoFocus
-            sendOnArrival={startup.queued && Boolean(startup.text.trim())}
+            sendOnArrival={Boolean(startup?.queued && startup.text.trim())}
+            onArrivalBeforeDispatch={() => {
+              queuedStartupActiveRef.current = false;
+              return claimQueuedStartupMessage(liveStartupOwnership());
+            }}
+            onArrivalCancel={() => {
+              if (!queuedStartupActiveRef.current) return;
+              queuedStartupActiveRef.current = false;
+              takeStartupMessage(liveStartupOwnership());
+            }}
             attachments={canUploadWorkspaceResources(data.capabilities.data?.capabilities)}
             contextReferences={canUseContextReferences(data.capabilities.data?.capabilities)}
             capabilitiesPending={data.capabilities.isPending}
@@ -477,6 +550,10 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
             commands={commands.commands}
             commandsState={commands.commandsState}
             onCommand={async (value) => {
+              if (queuedStartupActiveRef.current) {
+                queuedStartupActiveRef.current = false;
+                takeStartupMessage(liveStartupOwnership());
+              }
               await runDraftCommand.mutateAsync(value);
             }}
             provider={provider}
@@ -485,7 +562,7 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
               pickedModel.current = { provider: option.providerId, model: option.id };
             }}
             modelOptions={data.modelOptions}
-            modelCatalogStatus={modelCatalogStatus}
+            modelCatalogStatus={draftModelCatalogStatus}
             configuredEffort={data.configuredEffort}
             effort={defaults.data?.effort}
             executionMode={
@@ -504,6 +581,10 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
             onOpenReference={(reference) => void openReference(reference)}
             onOpenResource={openWorkspaceResource}
             onSubmit={async (value) => {
+              if (queuedStartupActiveRef.current) {
+                queuedStartupActiveRef.current = false;
+                takeStartupMessage(liveStartupOwnership());
+              }
               await send.mutateAsync(value);
             }}
             resources={data.workspaceResources.data ?? []}

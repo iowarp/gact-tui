@@ -90,11 +90,11 @@ export function latestArtifactSource(
 /** Whether a cached reference resolution follows the artifact a change names. */
 function resolvesChangedArtifact(
   query: Query,
-  endpoint: string,
+  scope: string,
   changed: ReadonlySet<string>,
 ): boolean {
-  const [namespace, queryEndpoint, , uri] = query.queryKey;
-  if (namespace !== 'a2ui-reference' || queryEndpoint !== endpoint) return false;
+  const [namespace, queryScope, , uri] = query.queryKey;
+  if (namespace !== 'a2ui-reference' || queryScope !== scope) return false;
   const source = latestArtifactSource(uri);
   return Boolean(source && changed.has(`${source.workspaceId}/${source.name}`));
 }
@@ -105,7 +105,7 @@ export class LiveSourceRefresher {
 
   public constructor(
     queryClient: Pick<QueryClient, 'invalidateQueries'>,
-    endpoint: string,
+    scope: string,
     sessionId: string,
     clock?: FrameClock,
   ) {
@@ -121,20 +121,20 @@ export class LiveSourceRefresher {
       // A stream changed: its rows are re-read once per frame, however many writes came.
       for (const streamId of streams)
         void queryClient.invalidateQueries({
-          queryKey: queryKeys.key('stream-rows', endpoint, streamId),
+          queryKey: queryKeys.key('stream-rows', scope, streamId),
         });
       if (artifacts.size) {
         void queryClient.invalidateQueries({
-          predicate: (query) => resolvesChangedArtifact(query, endpoint, artifacts),
+          predicate: (query) => resolvesChangedArtifact(query, scope, artifacts),
         });
         // The session's artifact list gains the version too, without waiting for the turn.
         void queryClient.invalidateQueries({
-          queryKey: queryKeys.sessionArtifacts(endpoint, sessionId),
+          queryKey: queryKeys.sessionArtifacts(scope, sessionId),
         });
       }
       for (const { study, view } of records.values())
         void queryClient.invalidateQueries({
-          queryKey: queryKeys.key('study-source', endpoint, study, `records/${view}`),
+          queryKey: queryKeys.key('study-source', scope, study, `records/${view}`),
         });
     }, clock);
   }

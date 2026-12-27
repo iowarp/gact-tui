@@ -10,6 +10,7 @@ import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-quer
 import { AlertTriangleIcon } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { localizedPluginPageTitle } from '@/lib/a2ui/plugin-pages';
 import { isPendingInteractionEvent } from '@/hooks/use-session-live-stream';
@@ -17,6 +18,8 @@ import { invalidatePluginPages } from '@/lib/a2ui/plugin-pages';
 import { A2uiAwaitingApprovalProvider } from '@/lib/a2ui/awaiting-approval';
 import { A2uiPageAsksProvider } from '@/lib/a2ui/page-asks';
 import { connectionIsLocal } from '@/lib/connection';
+import { explicitRetryAfterMs, startupRetryAfterMs } from '@/lib/connection-attempt';
+import { abortableDelay } from '@/lib/streaming/reconnect';
 import { useLinkBrowserHost } from '@/lib/open-link';
 import {
   cancelPluginPageOpen,
@@ -34,6 +37,8 @@ import {
   type StoredPluginPage,
 } from '@/lib/a2ui/plugin-page-snapshot';
 import {
+  a2uiCapabilitiesQueryKey,
+  a2uiCatalogsQueryKey,
   invalidateA2uiSessionCatalogs,
   useA2uiCatalogRegistry,
   useA2uiSessionRegistry,
@@ -77,21 +82,23 @@ function usePluginPageStream(contextSessionId: string | undefined) {
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   useEffect(() => {
     if (!contextSessionId) return;
     const controller = new AbortController();
     const interactionsKey = [
       'plugin-page-interactions',
-      connectionScope(settings),
+      scope,
       contextSessionId,
     ];
     const listen = async () => {
       let cursor: string | undefined;
       let first = true;
       while (!controller.signal.aborted) {
+        let lastError: unknown;
         try {
           if (!first) {
-            rereadPluginPages();
+            rereadPluginPages(scope);
             notifyA2uiViewersReconnected();
           }
           first = false;
@@ -101,46 +108,56 @@ function usePluginPageStream(contextSessionId: string | undefined) {
             controller.signal,
           )) {
             if (frame.cursor) cursor = frame.cursor;
-            dispatchPluginTabFrame(frame, contextSessionId);
+            dispatchPluginTabFrame(frame, contextSessionId, scope);
             dispatchServerSurfaceRefusalFrame(frame, contextSessionId);
             dispatchA2uiVisualRequestFrame(frame);
             if (frame.eventName === 'stream.gap') {
-              rereadPluginPages();
+              rereadPluginPages(scope);
               notifyA2uiViewersReconnected();
             }
             if (pluginsUpdatedByFrame(frame)) {
-              invalidatePluginPages(queryClient);
-              invalidateA2uiSessionCatalogs(queryClient, contextSessionId);
+              invalidatePluginPages(queryClient, scope);
+              invalidateA2uiSessionCatalogs(queryClient, scope, contextSessionId);
             }
             if (frame.eventName && isPendingInteractionEvent(frame.eventName))
               void queryClient.invalidateQueries({ queryKey: interactionsKey });
           }
-        } catch {
+        } catch (error) {
+          if (controller.signal.aborted) break;
+          lastError = error;
           // A dropped stream reconnects below.
         }
         if (controller.signal.aborted) break;
-        await new Promise((resolve) => window.setTimeout(resolve, RECONNECT_MS));
+        await abortableDelay(
+          controller,
+          startupRetryAfterMs(lastError) ??
+            Math.max(RECONNECT_MS, explicitRetryAfterMs(lastError) ?? 0),
+        );
       }
     };
     void listen();
     return () => controller.abort();
-  }, [contextSessionId, queryClient, repository, settings]);
+  }, [contextSessionId, queryClient, repository, scope]);
 }
 
 /**
  * The context's stored catalog reads, entered as already stale so the live
  * reads still run. A read that already answered is kept.
  */
-function seedStoredCatalogs(queryClient: QueryClient, stored: StoredPluginPage): void {
+function seedStoredCatalogs(
+  queryClient: QueryClient,
+  scope: string,
+  stored: StoredPluginPage,
+): void {
   const context = stored.contextSessionId;
   if (!context) return;
-  const seeds: [string, unknown][] = [
-    ['a2ui-catalogs', stored.catalogs],
-    ['a2ui-capabilities', stored.capabilities],
+  const seeds: [readonly string[], unknown][] = [
+    [a2uiCatalogsQueryKey(scope, context), stored.catalogs],
+    [a2uiCapabilitiesQueryKey(scope, context), stored.capabilities],
   ];
-  for (const [name, data] of seeds) {
-    if (data === undefined || queryClient.getQueryData([name, context]) !== undefined) continue;
-    queryClient.setQueryData([name, context], data, { updatedAt: 0 });
+  for (const [key, data] of seeds) {
+    if (data === undefined || queryClient.getQueryData(key) !== undefined) continue;
+    queryClient.setQueryData(key, data, { updatedAt: 0 });
   }
 }
 
@@ -169,14 +186,17 @@ export function PluginPageView({
   const { settings } = useConnectionSettings();
   const inPractice = usePracticeLayer();
   const pageId = page.id;
-  const state = usePluginPageState(pageId);
-  const reopen = useCallback(() => void openPluginPage(repository, pageId), [repository, pageId]);
-  const retry = useCallback(
-    () => void openPluginPage(repository, pageId, { retry: true }),
-    [repository, pageId],
-  );
-  const cancel = useCallback(() => cancelPluginPageOpen(pageId), [pageId]);
   const scope = connectionScope(settings);
+  const state = usePluginPageState(pageId, scope);
+  const reopen = useCallback(
+    () => void openPluginPage(repository, pageId, { scope }),
+    [repository, pageId, scope],
+  );
+  const retry = useCallback(
+    () => void openPluginPage(repository, pageId, { retry: true, scope }),
+    [repository, pageId, scope],
+  );
+  const cancel = useCallback(() => cancelPluginPageOpen(pageId, scope), [pageId, scope]);
   const needsRead = !state || state.stale;
   // Before the first paint: the last stored view shows while the live read runs.
   useLayoutEffect(() => {
@@ -184,8 +204,8 @@ export function PluginPageView({
     if (!inPractice) {
       const stored = readStoredPluginPage(scope, pageId);
       if (stored) {
-        seedPluginPage(pageId, stored);
-        seedStoredCatalogs(queryClient, stored);
+        seedPluginPage(pageId, stored, scope);
+        seedStoredCatalogs(queryClient, scope, stored);
       }
     }
     reopen();
@@ -206,9 +226,11 @@ export function PluginPageView({
         surfaces: state.surfaces,
         owner: state.owner,
         contextSessionId: context,
-        catalogs: context ? queryClient.getQueryData(['a2ui-catalogs', context]) : undefined,
+        catalogs: context
+          ? queryClient.getQueryData(a2uiCatalogsQueryKey(scope, context))
+          : undefined,
         capabilities: context
-          ? queryClient.getQueryData(['a2ui-capabilities', context])
+          ? queryClient.getQueryData(a2uiCapabilitiesQueryKey(scope, context))
           : undefined,
       });
     }, STORE_DELAY_MS);
@@ -217,8 +239,8 @@ export function PluginPageView({
   // The page's surfaces and watch end when it leaves the screen, unless the parent keeps it open.
   useEffect(() => {
     if (keepOpen) return;
-    return () => releasePluginPage(pageId);
-  }, [keepOpen, pageId]);
+    return () => releasePluginPage(pageId, scope);
+  }, [keepOpen, pageId, scope]);
   const contextSessionId = state?.contextSessionId ?? page.context_session_id ?? undefined;
   usePluginPageStream(contextSessionId);
   // Links open in the Browser sheet beside the page; it has no tabs for a new-tab click.
@@ -229,14 +251,14 @@ export function PluginPageView({
   // The first open created the context: read the list again so the page's requests route here.
   const contextIsNew = Boolean(state?.contextSessionId) && !page.context_session_id;
   useEffect(() => {
-    if (contextIsNew) invalidatePluginPages(queryClient);
-  }, [contextIsNew, queryClient]);
+    if (contextIsNew) invalidatePluginPages(queryClient, scope);
+  }, [contextIsNew, queryClient, scope]);
   // The page is its context's only view, so it owns that context's catalogs.
   useA2uiSessionRegistry(contextSessionId ? [contextSessionId] : []);
   // A cached read can predate a plugin update made while the page was away.
   useEffect(() => {
-    if (contextSessionId) invalidateA2uiSessionCatalogs(queryClient, contextSessionId);
-  }, [contextSessionId, queryClient]);
+    if (contextSessionId) invalidateA2uiSessionCatalogs(queryClient, scope, contextSessionId);
+  }, [contextSessionId, queryClient, scope]);
   const catalogRegistry = useA2uiCatalogRegistry(contextSessionId ?? '');
   const refusals = useServerSurfaceRefusals(contextSessionId);
   const interactionsKey = ['plugin-page-interactions', connectionScope(settings), contextSessionId];
@@ -260,19 +282,27 @@ export function PluginPageView({
     // oxlint-disable-next-line react-hooks/exhaustive-deps
     [contextSessionId, queryClient, repository, settings],
   );
+  const { captureOrigin, canApplyLiveUi } = useConnectionActionOrigin();
   const onRemoteAction = useCallback(
     async (message: { version: string; action: A2uiClientAction }) => {
+      const origin = captureOrigin();
       try {
         const reply = await repository.pluginPageAction(pageId, message);
         if (reply.outcome !== 'tool_error') onActionCompleted?.(message.action, reply);
         return reply;
       } catch (error) {
         // The service forgot the page (it restarted): read it again.
-        if (error instanceof TransportError && error.code === 'plugin_page_not_open') reopen();
+        if (
+          error instanceof TransportError &&
+          error.code === 'plugin_page_not_open' &&
+          canApplyLiveUi(origin)
+        ) {
+          reopen();
+        }
         throw error;
       }
     },
-    [onActionCompleted, pageId, reopen, repository],
+    [canApplyLiveUi, captureOrigin, onActionCompleted, pageId, reopen, repository],
   );
 
   const label = localizedPluginPageTitle(page);
@@ -400,6 +430,28 @@ export function PluginPageView({
         ))}
       </div>
     );
+  const storedStatus = state?.stored ? (
+    state.status === 'loading' ? (
+      <span
+        className="flex items-center gap-1.5 text-xs text-muted-foreground"
+        data-slot="plugin-page-updating"
+        role="status"
+      >
+        <RingSpinner />
+        {t`Updating`}
+      </span>
+    ) : state.status === 'cancelled' ? (
+      <Button
+        className="rounded-[7px] border-input text-foreground"
+        onClick={retry}
+        size="xs"
+        variant="outline"
+      >
+        <RetryIcon aria-hidden="true" className="size-3.5" />
+        {t`Retry`}
+      </Button>
+    ) : undefined
+  ) : undefined;
   return (
     <div
       className="flex h-full min-h-0 flex-col bg-background"
@@ -416,34 +468,9 @@ export function PluginPageView({
           }
         >
           {embedded ? (
-            state?.stored ? (
-              <div className="flex justify-end">
-                <span
-                  className="flex items-center gap-1.5 text-xs text-muted-foreground"
-                  data-slot="plugin-page-updating"
-                  role="status"
-                >
-                  <RingSpinner />
-                  {t`Updating`}
-                </span>
-              </div>
-            ) : null
+            storedStatus ? <div className="flex justify-end">{storedStatus}</div> : null
           ) : (
-            <SettingsSectionHeading
-              actions={
-                state?.stored ? (
-                  <span
-                    className="flex items-center gap-1.5 text-xs text-muted-foreground"
-                    data-slot="plugin-page-updating"
-                    role="status"
-                  >
-                    <RingSpinner />
-                    {t`Updating`}
-                  </span>
-                ) : undefined
-              }
-              title={label}
-            />
+            <SettingsSectionHeading actions={storedStatus} title={label} />
           )}
           {body}
         </div>

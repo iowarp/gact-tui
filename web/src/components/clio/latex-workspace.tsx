@@ -1,18 +1,20 @@
-import { useContext, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { HammerIcon } from 'lucide-react';
 import { useParams } from 'react-router-dom';
-import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import type { LatexOutlineNode, LatexReport } from '@clio/core/v3';
+import type { CommentTarget, LatexOutlineNode, LatexReport } from '@clio/core/v3';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { useContainerQuery } from '@/hooks/use-container-query';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { VIEWER_BYTES_GC_TIME_MS } from '@/lib/runtime-limits';
 import { useSharedNow } from '@/lib/shared-clock';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { CommentCapture } from './comments/comment-capture';
+import { commentTargetKey } from './comments/comment-session';
 import { pdfRegionAnchor } from './comments/region-anchors';
 import type { PdfHighlight } from './document-pdf-viewer';
 import { FileModeControls } from './file-mode-controls';
@@ -71,23 +73,44 @@ const BOTH_MIN_WIDTH = 480;
  * beside the tabs. The server builds, maps and checks; the last successful build
  * stays visible while a new one runs.
  */
-export function LatexWorkspace({
-  artifactId,
-  sessionId,
-  framed,
-  source,
-}: {
+type LatexWorkspaceProps = {
   artifactId: string;
   sessionId: string;
   /** A frame bar above takes the controls (a document's own); else detected from the file viewer. */
   framed?: boolean;
   /** The .tex itself, shown as Source when the paper cannot be built. */
   source?: { name: string; text: string };
-}) {
-  const repository = useRepository();
+};
+
+export function LatexWorkspace(props: LatexWorkspaceProps) {
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
+  return (
+    <LatexWorkspaceContent
+      key={`${scope}\u0000${props.artifactId}\u0000${props.sessionId}`}
+      scope={scope}
+      {...props}
+    />
+  );
+}
+
+function LatexWorkspaceContent({
+  scope,
+  artifactId,
+  sessionId,
+  framed,
+  source,
+}: LatexWorkspaceProps & { scope: string }) {
+  const repository = useRepository();
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
   const report = useQuery({
-    queryKey: queryKeys.key('latex-report', settings.endpoint, artifactId),
+    queryKey: queryKeys.key('latex-report', scope, artifactId, sessionId),
     queryFn: ({ signal }) => repository.latexReport(artifactId, sessionId, signal),
     enabled: Boolean(sessionId),
     placeholderData: keepPreviousData,
@@ -96,7 +119,7 @@ export function LatexWorkspace({
   });
   const pdfId = report.data?.build.pdf?.artifact_id;
   const pdf = useQuery({
-    queryKey: queryKeys.key('document-content', settings.endpoint, pdfId),
+    queryKey: queryKeys.key('document-content', scope, pdfId),
     queryFn: ({ signal }) => repository.documentContent(pdfId!, signal),
     enabled: Boolean(pdfId),
     placeholderData: keepPreviousData,
@@ -168,6 +191,7 @@ export function LatexWorkspace({
     setChosen({ file, line });
     if (!sessionId || !data) return;
     const found = await repository.latexLocate(artifactId, sessionId, { file, line });
+    if (!mountedRef.current) return;
     const place = found.places[0];
     if (place) showPlace(place.page, place.rect);
   };
@@ -180,6 +204,7 @@ export function LatexWorkspace({
       x: fx * width,
       y: fy * height,
     });
+    if (!mountedRef.current) return;
     if (found.status === 'complete' && found.file)
       goToSource({ file: found.file, line: found.line });
   };
@@ -374,38 +399,67 @@ export function LatexWorkspace({
  * the .tex file, offer Render / Source / Side by side immediately alongside Build; otherwise
  * show its source with a visible Build action in the frame bar.
  */
-export function LatexFileWorkspace({
-  workspaceId,
-  path,
-  fallback,
-}: {
+type LatexFileWorkspaceProps = {
   workspaceId: string;
   path: string;
   fallback: ReactNode;
-}) {
+};
+
+export function LatexFileWorkspace(props: LatexFileWorkspaceProps) {
   const { sessionId = '' } = useParams();
-  const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
+  return (
+    <LatexFileWorkspaceContent
+      key={`${scope}\u0000${props.workspaceId}\u0000${props.path}\u0000${sessionId}`}
+      scope={scope}
+      sessionId={sessionId}
+      {...props}
+    />
+  );
+}
+
+function LatexFileWorkspaceContent({
+  scope,
+  sessionId,
+  workspaceId,
+  path,
+  fallback,
+}: LatexFileWorkspaceProps & { scope: string; sessionId: string }) {
+  const repository = useRepository();
+  const queryClient = useQueryClient();
   // The same query the file's comment layer reads, so both agree on the artifact.
   const target = useQuery({
-    queryKey: queryKeys.key('comment-threads', settings.endpoint, 'target', workspaceId, path),
+    queryKey: commentTargetKey(scope, workspaceId, path),
     queryFn: ({ signal }) => repository.commentTarget(workspaceId, path, signal),
     enabled: Boolean(sessionId),
     retry: false,
   });
   const register = useMutation({
     mutationFn: () => repository.createCommentTarget(workspaceId, { path, session_id: sessionId }),
+    onSuccess: (created) => {
+      queryClient.setQueryData<CommentTarget | null>(
+        commentTargetKey(scope, workspaceId, path),
+        (current) => (current && current.version > created.version ? current : created),
+      );
+    },
     onError: (error) =>
       toast.error(t`The paper could not be built`, { description: error.message }),
   });
   const pending = register.isPending || target.isPending;
-  const artifactId = register.data?.artifact_id ?? target.data?.artifact_id;
+  const knownTarget =
+    register.data && target.data
+      ? target.data.version > register.data.version
+        ? target.data
+        : register.data
+      : (register.data ?? target.data);
+  const artifactId = knownTarget?.artifact_id;
   const siblingPdfPath = useMemo(() => {
     const candidate = path.replace(/\.(?:tex|ltx)$/iu, '.pdf');
     return candidate !== path ? candidate : null;
   }, [path]);
   const siblingPdf = useQuery({
-    queryKey: queryKeys.workspaceFileBytes(settings.endpoint, workspaceId, siblingPdfPath ?? ''),
+    queryKey: queryKeys.workspaceFileBytes(scope, workspaceId, siblingPdfPath ?? ''),
     queryFn: ({ signal }) => repository.readWorkspaceFileBytes(workspaceId, siblingPdfPath!, signal),
     enabled: Boolean(siblingPdfPath) && !(sessionId && artifactId),
     retry: false,

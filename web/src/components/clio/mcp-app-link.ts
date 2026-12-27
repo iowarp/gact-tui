@@ -7,6 +7,7 @@ import { useQueries } from '@tanstack/react-query';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { create } from 'zustand';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { jobFromResource, jobResourceUri } from '@/lib/job-snapshot';
 import { serverResourceQueryKey } from '@/lib/server-resource';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -254,6 +255,7 @@ export function McpAppLinkFollower({
 }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const holder = useId();
   const refs = useMemo(
     () =>
@@ -266,7 +268,7 @@ export function McpAppLinkFollower({
   );
   const links = useQueries({
     queries: refs.map((ref) => ({
-      queryKey: serverResourceQueryKey(settings.endpoint, sessionId, ref.namespace, ref.uri),
+      queryKey: serverResourceQueryKey(settings.endpoint, scope, sessionId, ref.namespace, ref.uri),
       queryFn: async ({ signal }: { signal: AbortSignal }) =>
         jobFromResource(
           await repository.readSessionServerResource(sessionId, ref.namespace, ref.uri, signal),

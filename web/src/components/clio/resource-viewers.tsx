@@ -5,8 +5,9 @@ import { queryKeys } from '@/lib/query-keys';
 import type { Artifact, CommentTarget, WorkspaceFileEntry } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { CodeIcon, EyeIcon } from 'lucide-react';
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { connectionScope } from '@/lib/connection-scope';
 import { artifactDetailVersionEntity } from '@/lib/session-artifacts';
 
 import { FileTextView } from './file-text-view';
@@ -74,14 +75,21 @@ type ArtifactViewProps = {
 
 /** An artifact in the side panel: a stream reads from clio-core, anything else is a file. */
 export function ArtifactView({ sessionId, ...props }: ArtifactViewProps) {
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   return isStreamArtifact(props.artifact) ? (
     <StreamArtifactView artifact={props.artifact} sessionId={sessionId} />
   ) : (
-    <ArtifactFileView {...props} />
+    <ArtifactFileView
+      key={`${scope}\u0000${props.workspaceId}\u0000${props.artifact.id}`}
+      scope={scope}
+      {...props}
+    />
   );
 }
 
 function ArtifactFileView({
+  scope,
   artifact,
   workspaceId,
   files,
@@ -89,9 +97,15 @@ function ArtifactFileView({
   onOpenWorkspaceFile,
   onOpenActivity,
   showIdentity,
-}: Omit<ArtifactViewProps, 'sessionId'>) {
+}: Omit<ArtifactViewProps, 'sessionId'> & { scope: string }) {
   const repository = useRepository();
-  const { settings } = useConnectionSettings();
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
   const [asText, setAsText] = useState(false);
   // This view shows one fixed version; marking again on a newer one opens that version.
   const openVersion = useMemo(
@@ -100,14 +114,16 @@ function ArtifactFileView({
         ? (target: CommentTarget) =>
             void repository
               .artifactDetail(target.artifact_id)
-              .then((detail) =>
+              .then((detail) => {
+                if (!mountedRef.current) return;
                 onOpenArtifact(
                   artifactDetailVersionEntity(detail, target.artifact_id, artifact.session_id),
-                ),
-              )
-              .catch((cause: unknown) =>
-                toast.error(cause instanceof Error ? cause.message : String(cause)),
-              )
+                );
+              })
+              .catch((cause: unknown) => {
+                if (!mountedRef.current) return;
+                toast.error(cause instanceof Error ? cause.message : String(cause));
+              })
         : undefined,
     [artifact.session_id, onOpenArtifact, repository],
   );
@@ -152,7 +168,7 @@ function ArtifactFileView({
       ? artifact
       : { ...artifact, media_type: resolvedMediaType };
   const text = useQuery({
-    queryKey: queryKeys.key('artifact-text', settings.endpoint, artifact.id, fallbackPath),
+    queryKey: queryKeys.key('artifact-text', scope, artifact.id, fallbackPath),
     queryFn: async ({ signal }) => {
       try {
         return {
@@ -192,7 +208,7 @@ function ArtifactFileView({
         }
       : undefined);
   const image = useQuery({
-    queryKey: queryKeys.key('artifact-image', settings.endpoint, artifact.id, fallbackPath),
+    queryKey: queryKeys.key('artifact-image', scope, artifact.id, fallbackPath),
     queryFn: async ({ signal }) => {
       try {
         return { bytes: await repository.readArtifactBytesFor(artifact, signal), recovered: false };
@@ -378,7 +394,7 @@ function ArtifactFileView({
                   artifact={effectiveArtifact}
                   fallbackPreview={preview}
                   fallbackSource={textData?.content}
-                  key={artifact.id}
+                  key={`${scope}\u0000${artifact.id}`}
                   onOpenVersion={openVersion}
                 />
               ) : (

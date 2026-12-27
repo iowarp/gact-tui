@@ -1,6 +1,6 @@
 import type { Artifact, SessionDiff, SubagentRun, ToolInvocation } from '@clio/core/v3';
 import { ExternalLinkIcon, ListFilterIcon, SearchIcon } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   memo,
   useCallback,
@@ -50,6 +50,8 @@ import { activityTab } from './workbench-activity-tab';
 import { tabForOpenRequest } from './workbench-open-request';
 import type { WorkbenchTab } from './workbench-shared';
 import { workTab } from './workbench-tab-storage';
+import { connectionScope } from '@/lib/connection-scope';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { t, ph } from '@lingui/core/macro';
 
 export interface WorkbenchActivityListProps {
@@ -212,6 +214,15 @@ function ActivityColumn({
     setSearching(false);
     setQuery('');
   };
+  const location = useLocation();
+  const { settings } = useConnectionSettings();
+  const activityReturnState = {
+    endpoint: settings.endpoint,
+    scope: connectionScope(settings),
+    from: location.pathname.startsWith('/workspaces/')
+      ? `${location.pathname}${location.search}`
+      : `/workspaces/${encodeURIComponent(workspaceId)}/sessions/${encodeURIComponent(sessionId)}`,
+  };
   const history = source?.workPages?.history;
   const header = renderHeader(
     <>
@@ -221,7 +232,7 @@ function ActivityColumn({
         size="xs"
         variant="ghost"
       >
-        <Link to="/activity">
+        <Link state={activityReturnState} to="/activity">
           <span>{t`All activity`}</span>
           <ExternalLinkIcon aria-hidden="true" className="size-3" />
         </Link>

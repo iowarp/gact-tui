@@ -26,6 +26,7 @@ import {
 import { taskProgressLabel } from '@/components/clio/task-progress-label';
 import { RunRecord } from '@/components/clio/run-record';
 import { RunRetry } from '@/components/clio/run-retry';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { useRepository } from '@/hooks/use-repository';
 import { useRunDuration } from '@/hooks/use-run-duration';
@@ -34,7 +35,13 @@ import { useCountedTaskProgress } from '@/hooks/use-count-up';
 import { formatLocale } from '@/lib/locale-format';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { isScheduledTask, type RunRow } from '@/routes/runs-rows';
+import {
+  isScheduledTask,
+  readableFailureReason,
+  runFailureReason,
+  sameFailureReason,
+  type RunRow,
+} from '@/routes/runs-rows';
 import { plural, t, ph } from '@lingui/core/macro';
 
 const FlowRunView = lazy(() =>
@@ -111,6 +118,11 @@ export function RunSummary({
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
+  const {
+    scope: connectionOriginScope,
+    captureOrigin,
+    canApplyLiveUi,
+  } = useConnectionActionOrigin();
   const shownProgress = useCountedTaskProgress(row.progress, row.taskId);
   const pendingQuestion = useRunQuestions(row, row.state === 'waiting_user').find(
     (question) => question.status === 'pending',
@@ -119,7 +131,13 @@ export function RunSummary({
     row.state === 'failed' ? (row.targetSessionId ?? row.ownerSessionId ?? '') : '';
   const failedTurnQuery = useQuery({
     enabled: Boolean(failedSessionId),
-    queryKey: queryKeys.key('run-turn', settings.endpoint, failedSessionId, 'failed-transcript'),
+    queryKey: queryKeys.key(
+      'run-turn',
+      settings.endpoint,
+      connectionOriginScope,
+      failedSessionId,
+      'failed-transcript',
+    ),
     queryFn: async ({ signal }) => {
       const result = await repository.transcript(failedSessionId, signal, { limit: 20 });
       return result.messages;
@@ -138,21 +156,31 @@ export function RunSummary({
         ? failedMeta.schedule_id
         : '';
   const runAutomationAgain = useMutation({
+    onMutate: captureOrigin,
     mutationFn: () => repository.runScheduleNow(taskScheduleId),
-    onSuccess: async () => {
-      toast.success(t`Automation started`);
+    onSuccess: async (_result, _variables, origin) => {
+      const targetScope = origin?.scope ?? connectionOriginScope;
+      const targetEndpoint = origin?.endpoint ?? settings.endpoint;
+      if (canApplyLiveUi(origin)) {
+        toast.success(t`Automation started`);
+      }
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.key('tasks', settings.endpoint) }),
         queryClient.invalidateQueries({
-          queryKey: queryKeys.key('run-snapshot', settings.endpoint),
+          queryKey: queryKeys.sessionObservability(targetScope, failedSessionId),
         }),
         queryClient.invalidateQueries({
-          queryKey: queryKeys.sessionObservability(settings.endpoint, failedSessionId),
+          queryKey: queryKeys.key('tasks', targetEndpoint, targetScope),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.key('run-snapshot', targetEndpoint, targetScope),
         }),
       ]);
     },
-    onError: (error: Error) =>
-      toast.error(t`Couldn’t start automation`, { description: error.message }),
+    onError: (error: Error, _variables, origin) => {
+      if (canApplyLiveUi(origin)) {
+        toast.error(t`Couldn’t start automation`, { description: error.message });
+      }
+    },
   });
   const canRunAutomationAgain = Boolean(scheduled && failedSessionId && taskScheduleId);
   const signInProvider = turnSignInProvider(latestFailedError);
@@ -180,11 +208,12 @@ export function RunSummary({
   const reported: ReturnType<typeof readableProgress> | undefined = raw
     ? live
       ? readableProgress(raw)
-      : { text: raw }
+      : { text: readableFailureReason(raw) ?? raw }
     : undefined;
   const message = reported?.text;
+  const failureReason = runFailureReason(row);
   const reason =
-    row.statusReason && row.state !== 'task_state_uncertain' ? row.statusReason : undefined;
+    failureReason && row.state !== 'task_state_uncertain' ? failureReason : undefined;
   if (row.state === 'queued') {
     const host = row.source === 'flow' ? '' : row.host;
     return (
@@ -242,14 +271,14 @@ export function RunSummary({
     ? waitingQuestion
     : row.state === 'failed'
       ? (latestFailedMessage ||
-        row.statusDetail?.trim() ||
+        failureReason ||
         message ||
-        reason ||
         t`The run stopped with an error`)
       : settled
         ? stateLabel
         : (message ?? (RUNNING_STATES.includes(row.state) ? t`Working` : stateLabel));
-  const secondaryReason = reason && reason !== headline ? reason : undefined;
+  const secondaryReason =
+    reason && !sameFailureReason(reason, headline) ? reason : undefined;
   const meta =
     progress && progress !== headline && progress !== row.progress?.message
       ? progress

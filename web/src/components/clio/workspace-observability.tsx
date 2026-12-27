@@ -171,7 +171,7 @@ export function WorkspaceObservabilityView({
       contextFrames={contextObservability.contextFrames.data ?? []}
       contextFramesError={contextObservability.contextFrames.error?.message}
       contextFramesPending={contextObservability.contextFrames.isPending}
-      contextPreferencesPending={sessionContext.preferences.isPending}
+      contextPreferencesPending={sessionContext.preferencesPending}
       contextTargets={data.contextTargetOptions}
       compactContextPending={sessionContext.compactPending}
       diffs={sessionObservability.diffs.data ?? []}

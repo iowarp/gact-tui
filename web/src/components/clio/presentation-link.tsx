@@ -1,5 +1,5 @@
 import { subagentOpenTarget } from './subagent-navigation';
-import { useContext } from 'react';
+import { useContext, useId } from 'react';
 import { Link, useInRouterContext } from 'react-router-dom';
 import type { ToolPresentationBlock } from '@clio/core/v3';
 import { PresentationNavigation } from './presentation-navigation';
@@ -12,7 +12,7 @@ import { a2uiSurfaceDomId } from './a2ui-presentation';
 import { ConnectedDataSetupLink } from './connected-data-setup-link';
 import { ArtifactImagePreview } from './artifact-image-preview';
 import { showTaskInWork } from './work-task-focus';
-import { ExternalLinkIcon, PanelRightIcon } from 'lucide-react';
+import { CircleAlertIcon, ExternalLinkIcon, FileTextIcon, PanelRightIcon } from 'lucide-react';
 import { t } from '@lingui/core/macro';
 
 /** Resolve declared result links through the conversation's existing workbench. */
@@ -20,22 +20,32 @@ export function PresentationLink({
   block,
   compact = false,
   iconOnly = false,
+  hideExcerpt = false,
   className: extraClassName,
 }: {
   block: ToolPresentationBlock;
   compact?: boolean;
   iconOnly?: boolean;
+  /** Suppress inline excerpt rendering when the caller already renders paged content_ref. */
+  hideExcerpt?: boolean;
   /** Restyles the label, e.g. as an activity row's mono argument. */
   className?: string;
 }) {
   const navigation = useContext(PresentationNavigation);
   const hasRouter = useInRouterContext();
+  const statusId = useId();
   const uri = block.uri ?? '';
   if (block.target === 'connected_data')
     return iconOnly ? null : <ConnectedDataSetupLink block={block} />;
+  const actionLabel = block.action_label?.trim() || undefined;
+  const normalizedStatus = block.status?.trim().toLowerCase();
+  const isFailed =
+    block.severity === 'error' ||
+    normalizedStatus === 'failed' ||
+    normalizedStatus === 'error';
   const rawLabel = block.label || block.text || uri;
   const humanizedPlan =
-    block.target === 'file' || block.target === 'artifact'
+    !actionLabel && (block.target === 'file' || block.target === 'artifact')
       ? humanizePlanFilename(rawLabel, uri)
       : undefined;
   const label = humanizedPlan ?? rawLabel;
@@ -62,6 +72,8 @@ export function PresentationLink({
   ) : (
     <span className={compact ? 'truncate' : undefined}>{shown}</span>
   );
+  const compactActionText =
+    !iconOnly && compact && actionLabel ? <span className="truncate">{actionLabel}</span> : text;
   const className = iconOnly
     ? 'size-5 shrink-0 justify-center text-muted-foreground hover:text-foreground'
     : cn(
@@ -70,6 +82,62 @@ export function PresentationLink({
         compact ? 'min-w-0 max-w-[min(42ch,100%)] shrink truncate' : 'break-words',
         extraClassName,
       );
+  const detailText =
+    !compact &&
+    !iconOnly &&
+    block.detail?.trim() &&
+    block.detail.trim() !== label.trim() &&
+    block.detail.trim() !== uri.trim()
+      ? block.detail.trim()
+      : undefined;
+  const excerptText =
+    !compact &&
+    !iconOnly &&
+    !hideExcerpt &&
+    block.label?.trim() &&
+    block.text?.trim() &&
+    block.text.trim() !== block.label.trim() &&
+    block.text.trim() !== uri.trim()
+      ? block.text
+      : undefined;
+  const wrapWithExcerpt = (control: React.ReactElement) =>
+    excerptText || detailText ? (
+      <div className="flex min-w-0 flex-col gap-1" data-slot="presentation-link-block">
+        {detailText ? (
+          <p className="min-w-0 break-words px-0.5 text-xs text-muted-foreground">{detailText}</p>
+        ) : null}
+        {excerptText ? (
+          <div
+            className="min-w-0 overflow-hidden rounded-md border border-border bg-background px-2.5 py-2 font-mono text-xs leading-5"
+            data-slot="tool-text-output-frame"
+          >
+            <pre className="max-h-48 overflow-auto whitespace-pre-wrap [overflow-wrap:anywhere]">
+              {excerptText}
+            </pre>
+          </div>
+        ) : null}
+        {control}
+      </div>
+    ) : (
+      control
+    );
+  const showActionStatus = Boolean(
+    actionLabel && label.trim() && label.trim() !== actionLabel.trim(),
+  );
+  const renderActionRow = (control: React.ReactElement) => (
+    <div
+      className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-md border border-border bg-muted/40 px-2.5 py-1.5"
+      data-slot="presentation-link-action"
+    >
+      {showActionStatus ? (
+        <span id={statusId} className="min-w-0 break-words text-sm text-muted-foreground">
+          {label}
+        </span>
+      ) : null}
+      {control}
+    </div>
+  );
+  const iconOnlyLabel = actionLabel ?? t`Open ${label}`;
   const withTooltip = (element: React.ReactElement) =>
     compact ? (
       <TooltipProvider>
@@ -77,7 +145,7 @@ export function PresentationLink({
           <TooltipTrigger asChild>{element}</TooltipTrigger>
           <TooltipContent className="max-w-sm text-sm">
             <span className="min-w-0 [overflow-wrap:anywhere]">
-              {iconOnly ? t`Open ${label}` : block.target === 'surface' ? label : uri || label}
+              {iconOnly ? iconOnlyLabel : block.target === 'surface' ? label : uri || label}
             </span>
           </TooltipContent>
         </Tooltip>
@@ -85,50 +153,56 @@ export function PresentationLink({
     ) : (
       element
     );
+  const isAbsoluteFilePath = /^(?:[a-z]:[\\/]|\/)/iu.test(uri);
+  const isOpenableFileUri =
+    isAbsoluteFilePath ||
+    (block.target === 'file' && Boolean(uri.trim()) && !/^[a-z][a-z0-9+.-]*:/iu.test(uri));
   const artifact = navigation?.artifacts[uri];
   const resource = navigation?.resources?.[uri];
   const child = Object.values(navigation?.subagents ?? {}).find(
     (run) => run.child_session_id === uri,
   );
   let open: ((event: { shiftKey: boolean }) => void) | undefined;
-  if (block.target === 'artifact' && artifact && navigation?.onOpenArtifact)
-    open = () => navigation.onOpenArtifact?.(artifact);
-  else if (block.target === 'resource' && resource && navigation?.onOpenResource)
-    open = () => navigation.onOpenResource?.(resource);
-  else if (block.target === 'session' && child && navigation?.onOpenSubagent)
-    open = (event) => navigation.onOpenSubagent?.(child, subagentOpenTarget(event));
-  else if (
-    block.target === 'session' &&
-    uri &&
-    navigation?.onOpenSession &&
-    navigation.sessionAvailable?.(uri)
-  )
-    open = () => navigation.onOpenSession?.(uri);
-  else if (block.target === 'work' && navigation?.onOpenWork) open = navigation.onOpenWork;
-  else if (block.target === 'task' && uri && navigation?.onOpenTasks) {
-    // The background tasks open at the row of the task the link names.
-    const openTasks = navigation.onOpenTasks;
-    open = () => showTaskInWork(uri, openTasks);
-  } else if (block.target === 'surface' && navigation?.surfaces?.[uri])
-    open = () => {
-      const surface = document.getElementById(a2uiSurfaceDomId(uri));
-      surface?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      surface?.focus({ preventScroll: true });
-    };
-  else if (
-    (block.target === 'file' || block.target === 'resource' || block.target === 'artifact') &&
-    /^(?:[a-z]:[\\/]|\/)/iu.test(uri) &&
-    block.line !== undefined &&
-    navigation?.onOpenFileReference
-  )
-    // A link that names a line (a read range, a search hit) opens the file there.
-    open = () => navigation.onOpenFileReference?.(uri, { line: block.line });
-  else if (
-    (block.target === 'file' || block.target === 'resource' || block.target === 'artifact') &&
-    /^(?:[a-z]:[\\/]|\/)/iu.test(uri) &&
-    navigation?.onOpenFile
-  )
-    open = () => navigation.onOpenFile?.(uri);
+  if (!isFailed) {
+    if (block.target === 'artifact' && artifact && navigation?.onOpenArtifact)
+      open = () => navigation.onOpenArtifact?.(artifact);
+    else if (block.target === 'resource' && resource && navigation?.onOpenResource)
+      open = () => navigation.onOpenResource?.(resource);
+    else if (block.target === 'session' && child && navigation?.onOpenSubagent)
+      open = (event) => navigation.onOpenSubagent?.(child, subagentOpenTarget(event));
+    else if (
+      block.target === 'session' &&
+      uri &&
+      navigation?.onOpenSession &&
+      navigation.sessionAvailable?.(uri)
+    )
+      open = () => navigation.onOpenSession?.(uri);
+    else if (block.target === 'work' && navigation?.onOpenWork) open = navigation.onOpenWork;
+    else if (block.target === 'task' && uri && navigation?.onOpenTasks) {
+      // The background tasks open at the row of the task the link names.
+      const openTasks = navigation.onOpenTasks;
+      open = () => showTaskInWork(uri, openTasks);
+    } else if (block.target === 'surface' && navigation?.surfaces?.[uri])
+      open = () => {
+        const surface = document.getElementById(a2uiSurfaceDomId(uri));
+        surface?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        surface?.focus({ preventScroll: true });
+      };
+    else if (
+      (block.target === 'file' || block.target === 'resource' || block.target === 'artifact') &&
+      isOpenableFileUri &&
+      block.line !== undefined &&
+      navigation?.onOpenFileReference
+    )
+      // A link that names a line (a read range, a search hit) opens the file there.
+      open = () => navigation.onOpenFileReference?.(uri, { line: block.line });
+    else if (
+      (block.target === 'file' || block.target === 'resource' || block.target === 'artifact') &&
+      isOpenableFileUri &&
+      navigation?.onOpenFile
+    )
+      open = () => navigation.onOpenFile?.(uri);
+  }
   if (
     block.target === 'artifact' &&
     artifact &&
@@ -146,60 +220,155 @@ export function PresentationLink({
         <span className={className}>{label}</span>
       </span>
     );
-  if (open)
-    return withTooltip(
-      <Button
-        variant="link"
-        className={cn(
-          'h-auto justify-start p-0 text-left',
-          className,
-          !compact && 'whitespace-normal',
-        )}
-        onClick={open}
-        aria-label={iconOnly ? t`Open ${label}` : label}
-        data-hint={iconOnly ? t`Open ${label}` : block.target === 'surface' ? label : uri}
-      >
-        {text}
-      </Button>,
+  if (open) {
+    if (actionLabel && !compact && !iconOnly) {
+      const ActionIcon =
+        block.target === 'file' || block.target === 'resource' || block.target === 'artifact'
+          ? FileTextIcon
+          : PanelRightIcon;
+      return wrapWithExcerpt(
+        renderActionRow(
+          <Button
+            variant="ghost"
+            size="sm"
+            className={cn(
+              'h-auto min-h-7 max-w-full shrink-0 whitespace-normal px-2 py-1 text-left text-accent-foreground hover:bg-accent hover:text-accent-foreground',
+              extraClassName,
+            )}
+            onClick={open}
+            aria-describedby={showActionStatus ? statusId : undefined}
+            data-hint={block.target === 'surface' ? label : uri}
+          >
+            <ActionIcon aria-hidden="true" data-icon="inline-start" />
+            {actionLabel}
+          </Button>,
+        ),
+      );
+    }
+    return wrapWithExcerpt(
+      withTooltip(
+        <Button
+          variant="link"
+          className={cn(
+            'h-auto justify-start p-0 text-left',
+            className,
+            !compact && 'whitespace-normal',
+          )}
+          onClick={open}
+          aria-label={iconOnly ? iconOnlyLabel : (actionLabel ?? label)}
+          data-hint={iconOnly ? iconOnlyLabel : block.target === 'surface' ? label : uri}
+        >
+          {compactActionText}
+        </Button>,
+      ),
     );
-  if (block.target === 'url' && /^https?:\/\//iu.test(uri))
-    return withTooltip(
-      <ExternalLink
-        className={cn('underline', className)}
-        href={uri}
-        aria-label={iconOnly ? t`Open ${label}` : undefined}
-      >
-        {text}
-      </ExternalLink>,
+  }
+  if (!isFailed && block.target === 'url' && /^https?:\/\//iu.test(uri)) {
+    if (actionLabel && !compact && !iconOnly)
+      return wrapWithExcerpt(
+        renderActionRow(
+          <ExternalLink
+            className={cn(
+              'inline-flex max-w-full shrink-0 items-center gap-1.5 text-sm font-medium underline [overflow-wrap:anywhere]',
+              extraClassName,
+            )}
+            href={uri}
+            aria-describedby={showActionStatus ? statusId : undefined}
+          >
+            {actionLabel}
+          </ExternalLink>,
+        ),
+      );
+    return wrapWithExcerpt(
+      withTooltip(
+        <ExternalLink
+          className={cn('underline', className)}
+          href={uri}
+          aria-label={iconOnly ? iconOnlyLabel : undefined}
+        >
+          {compactActionText}
+        </ExternalLink>,
+      ),
     );
+  }
   // Offline reviews have no live session router. Retain the recorded label
   // without constructing a live navigation control or crashing the transcript.
-  if (block.target === 'session' && uri && hasRouter)
-    return withTooltip(
-      <Link
-        className={cn('underline', className)}
-        relative="path"
-        aria-label={iconOnly ? t`Open ${label}` : undefined}
-        to={`../${encodeURIComponent(uri)}`}
-      >
-        {text}
-      </Link>,
+  if (!isFailed && block.target === 'session' && uri && hasRouter) {
+    if (actionLabel && !compact && !iconOnly)
+      return wrapWithExcerpt(
+        renderActionRow(
+          <Link
+            className={cn(
+              'inline-flex max-w-full shrink-0 items-center gap-1.5 text-sm font-medium underline [overflow-wrap:anywhere]',
+              extraClassName,
+            )}
+            relative="path"
+            aria-describedby={showActionStatus ? statusId : undefined}
+            to={`../${encodeURIComponent(uri)}`}
+          >
+            {actionLabel}
+          </Link>,
+        ),
+      );
+    return wrapWithExcerpt(
+      withTooltip(
+        <Link
+          className={cn('underline', className)}
+          relative="path"
+          aria-label={iconOnly ? iconOnlyLabel : undefined}
+          to={`../${encodeURIComponent(uri)}`}
+        >
+          {compactActionText}
+        </Link>,
+      ),
     );
-  if (block.target === 'memory' && uri && hasRouter)
-    return withTooltip(
-      <Link
-        className={cn('underline', className)}
-        aria-label={iconOnly ? t`Open ${label} in memory` : undefined}
-        to={`/settings/memory?${memoryLinkParams(uri)}`}
-      >
-        {text}
-      </Link>,
+  }
+  if (!isFailed && block.target === 'memory' && uri && hasRouter) {
+    if (actionLabel && !compact && !iconOnly)
+      return wrapWithExcerpt(
+        renderActionRow(
+          <Link
+            className={cn(
+              'inline-flex max-w-full shrink-0 items-center gap-1.5 text-sm font-medium underline [overflow-wrap:anywhere]',
+              extraClassName,
+            )}
+            aria-describedby={showActionStatus ? statusId : undefined}
+            to={`/settings/memory?${memoryLinkParams(uri)}`}
+          >
+            {actionLabel}
+          </Link>,
+        ),
+      );
+    return wrapWithExcerpt(
+      withTooltip(
+        <Link
+          className={cn('underline', className)}
+          aria-label={iconOnly ? (actionLabel ?? t`Open ${label} in memory`) : undefined}
+          to={`/settings/memory?${memoryLinkParams(uri)}`}
+        >
+          {compactActionText}
+        </Link>,
+      ),
     );
+  }
   if (iconOnly) return null;
-  return withTooltip(
-    <span className={className} tabIndex={compact ? 0 : undefined}>
-      {text}
-    </span>,
+  if (!compact && block.severity === 'error')
+    return wrapWithExcerpt(
+      <div
+        className="flex min-w-0 items-center gap-1.5 rounded-md border border-destructive/40 bg-destructive/5 px-2.5 py-1.5 text-sm text-destructive"
+        data-slot="presentation-link-status"
+        role="alert"
+      >
+        <CircleAlertIcon aria-hidden="true" className="size-3.5 shrink-0" />
+        <span className="min-w-0 break-words">{label}</span>
+      </div>,
+    );
+  return wrapWithExcerpt(
+    withTooltip(
+      <span className={className} tabIndex={compact ? 0 : undefined}>
+        {text}
+      </span>,
+    ),
   );
 }
 

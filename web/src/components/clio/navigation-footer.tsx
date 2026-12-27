@@ -21,18 +21,20 @@ const FOOTER_LINK =
 /** The left bar's bottom row: your profile, then Archived, Infrastructure and Settings. */
 export function NavigationFooter({
   endpoint,
+  scope,
   from,
   availability,
   onOpenArchived,
 }: {
   endpoint: string;
+  scope: string;
   from: string;
   /** The connected service's last health probe, already polled for the line under CLIO. */
   availability: ConnectionAvailability | undefined;
   onOpenArchived: () => void;
 }) {
   const profileName = useLocalProfile().profile.name.trim();
-  const returnState = { endpoint, from };
+  const returnState = { endpoint, scope, from };
   return (
     <SidebarFooter className="flex-row items-center gap-1 border-t border-sidebar-border p-2 group-data-[collapsible=icon]:flex-col">
       <NamedTooltip label={t`Your profile`} side="top">

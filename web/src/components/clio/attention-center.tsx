@@ -37,6 +37,8 @@ import { markAllNotificationsRead, useNotificationReads } from '@/lib/notificati
 import type { SessionAttention } from '@/lib/session-attention';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { connectionScope } from '@/lib/connection-scope';
+import { memoryQueryKeys } from '@/lib/memory-cache';
 import { useLiveStore } from '@/store/live-store';
 import { cn } from '@/lib/utils';
 import { useNotificationPreferences } from '@/providers/notification-preferences-provider';
@@ -408,6 +410,7 @@ export function ClioAttentionCenter({
   const navigate = useNavigate();
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const [open, setOpen] = useState(false);
   const [showEarlier, setShowEarlier] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
@@ -473,7 +476,7 @@ export function ClioAttentionCenter({
     onSuccess: async (retried, session) => {
       if (!retried) {
         setOpen(false);
-        navigate(sessionPath(session));
+        navigate(sessionPath(session, scope));
         return;
       }
       await queryClient.invalidateQueries({
@@ -487,7 +490,7 @@ export function ClioAttentionCenter({
   });
   // Read only while the bell is open: the badge counts Needs you, not these.
   const proposals = useQuery({
-    queryKey: ['memory', 'proposals', 'pending'],
+    queryKey: memoryQueryKeys.proposals(scope, 'pending'),
     queryFn: ({ signal }) => repository.memoryProposals('pending', signal),
     enabled: open,
     staleTime: 60_000,
@@ -669,7 +672,7 @@ export function ClioAttentionCenter({
               {rows.map((row) => {
                 const KindIcon = row.kind.icon;
                 const { session } = row;
-                const to = sessionPath(session);
+                const to = sessionPath(session, scope);
                 const deciding =
                   respond.isPending && respond.variables?.interaction.id === row.permission?.id;
                 const decide = (choice: 'allow' | 'deny') => {
@@ -783,7 +786,7 @@ export function ClioAttentionCenter({
                         aria-label={`${awaySentence(row.verb, row.session.title)}, ${row.detail}`}
                         className="block outline-none"
                         onClick={() => setOpen(false)}
-                        to={sessionPath(row.session)}
+                        to={sessionPath(row.session, scope)}
                       >
                         <ListRow
                           description={row.detail}

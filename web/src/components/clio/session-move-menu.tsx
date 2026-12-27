@@ -2,7 +2,12 @@ import type { Session } from '@clio/core/v3';
 import { CheckIcon, FolderIcon, MessageSquareIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
-import { useSessionMoveSupported, useSessionMoveTargets } from '@/hooks/use-session-move';
+import {
+  useSessionHasSplitManagedChild,
+  useSessionMoveRepairTarget,
+  useSessionMoveSupported,
+  useSessionMoveTargets,
+} from '@/hooks/use-session-move';
 import { canMoveSession } from '@/lib/session-move';
 import {
   DEFAULT_WORKSPACE_ID,
@@ -37,6 +42,8 @@ export function SessionMoveMenu({
   if (live && !supported) setSupported(true);
   const movable = Boolean(moveSession) && supported && canMoveSession(session);
   const workspaces = useSessionMoveTargets(movable);
+  const repairTargetId = useSessionMoveRepairTarget(session.id);
+  const splitChild = useSessionHasSplitManagedChild(session, movable);
   const [listed, setListed] = useState(workspaces.data);
   if (workspaces.data && !listed) setListed(workspaces.data);
   const conversations = t`Conversations`;
@@ -64,13 +71,14 @@ export function SessionMoveMenu({
     >
       {targets.map((target) => {
         const current = target.id === session.workspace_id;
+        const retry = repairTargetId === target.id || (current && splitChild);
         return (
           <DropdownMenuItem
-            aria-current={current ? 'true' : undefined}
+            aria-current={current && !retry ? 'true' : undefined}
             className="whitespace-nowrap"
             key={target.id}
             onSelect={() => {
-              if (current) return;
+              if (current && !retry) return;
               onAction(
                 () => moveSession(session.id, target.id),
                 t`Moved to ${ph({ label: target.label })}`,
@@ -83,7 +91,11 @@ export function SessionMoveMenu({
               <WorkspaceMark id={target.id} />
             )}
             <span className="min-w-0 truncate">{target.label}</span>
-            {current ? (
+            {retry ? (
+              <span className="ml-auto shrink-0 text-xs font-medium text-muted-foreground">
+                {t`Retry`}
+              </span>
+            ) : current ? (
               <CheckIcon
                 aria-label={t`Current workspace`}
                 className="ml-auto text-muted-foreground"

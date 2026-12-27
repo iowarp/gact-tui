@@ -39,6 +39,7 @@ import type { StageProps } from '@/lib/school/types';
 import { SelectionActionsContext } from '@/lib/selection-actions-context';
 import { createSelectionActionRegistry } from '@/lib/selection-actions';
 import { useTheme } from '@/providers/appearance-provider';
+import { useOptionalConnectionScope } from '@/providers/connection-provider';
 import { PracticeLayer } from '../practice-layer';
 import { SchoolOfferCard } from '../school-offer-card';
 import { t, ph } from '@lingui/core/macro';
@@ -282,13 +283,20 @@ export function ConversationStage({ step, stageRef, onEvent }: StageProps) {
     return () => setModelImageInput(restore);
   }, []);
 
+  const connectionScope = useOptionalConnectionScope();
   useEffect(() => {
     const controller = new AbortController();
     repository
       .a2uiCatalogs(SCHOOL_PRACTICE_SESSION_ID, controller.signal)
       .then((result) => {
         const shared = shareA2uiCatalogRows(result);
-        loadA2uiSessionCatalogs(SCHOOL_PRACTICE_SESSION_ID, shared.rows, shared.rejected, false);
+        loadA2uiSessionCatalogs(
+          SCHOOL_PRACTICE_SESSION_ID,
+          shared.rows,
+          shared.rejected,
+          false,
+          connectionScope,
+        );
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
@@ -296,13 +304,14 @@ export function ConversationStage({ step, stageRef, onEvent }: StageProps) {
           SCHOOL_PRACTICE_SESSION_ID,
           'a2ui_catalog_decode_failed',
           error instanceof Error ? error.message : t`The sample catalog did not load.`,
+          connectionScope,
         );
       });
     return () => {
       controller.abort();
-      disposeA2uiSessionRegistry(SCHOOL_PRACTICE_SESSION_ID);
+      disposeA2uiSessionRegistry(SCHOOL_PRACTICE_SESSION_ID, connectionScope);
     };
-  }, [repository]);
+  }, [connectionScope, repository]);
 
   useEffect(
     () =>

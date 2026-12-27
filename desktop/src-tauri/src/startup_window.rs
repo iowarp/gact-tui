@@ -1,7 +1,10 @@
 //! The main window opens hidden on a dark background and is revealed once the page has
 //! committed its first frame, so launch never flashes an unpainted white WebView (#739).
 
-use std::{sync::Mutex, time::Duration};
+use std::{
+    sync::{Mutex, OnceLock},
+    time::{Duration, Instant},
+};
 use tauri::{window::Color, Manager, Runtime, WebviewWindow, WebviewWindowBuilder};
 
 /// The window that is held back until the page reports its first frame.
@@ -10,8 +13,40 @@ pub(crate) const STARTUP_WINDOW: &str = "main";
 /// The default Dark theme's page background (`#1e1c19` in themes.css).
 const STARTUP_BACKGROUND: Color = Color(0x1e, 0x1c, 0x19, 255);
 
+/// Skip Edge browser-only consumer features when launching the embedded WebView2
+/// host on Windows so startup does not spin up onboarding, translation, cloud
+/// optimization hints, or Cast discovery before the first frame commits.
+#[cfg(target_os = "windows")]
+const WINDOWS_BROWSER_ARGS: &str =
+    "--no-first-run --disable-features=msEdgeOnRamp,Translate,OptimizationHints,MediaRouter";
+
 /// Reveal the window anyway when the page never reports its first frame.
 const REVEAL_FALLBACK: Duration = Duration::from_millis(2_500);
+
+static LAUNCH_START: OnceLock<Instant> = OnceLock::new();
+static SETUP_ENTERED: OnceLock<Instant> = OnceLock::new();
+static WEBVIEW_CREATED: OnceLock<Instant> = OnceLock::new();
+
+pub(crate) fn record_launch_start() {
+    let _ = LAUNCH_START.set(Instant::now());
+}
+
+pub(crate) fn record_setup_entered() {
+    let _ = SETUP_ENTERED.set(Instant::now());
+}
+
+pub(crate) fn record_webview_created() {
+    let _ = WEBVIEW_CREATED.set(Instant::now());
+}
+
+fn elapsed_since_launch(at: Option<&Instant>) -> String {
+    match (LAUNCH_START.get(), at) {
+        (Some(start), Some(instant)) => {
+            format!("{:.3}s", instant.saturating_duration_since(*start).as_secs_f64())
+        }
+        _ => "n/a".to_owned(),
+    }
+}
 
 type AfterReveal = Box<dyn FnOnce() + Send>;
 
@@ -86,23 +121,33 @@ pub(crate) fn prepare<'a, R: Runtime, M: Manager<R>>(
     builder: WebviewWindowBuilder<'a, R, M>,
     version: &str,
 ) -> WebviewWindowBuilder<'a, R, M> {
-    builder
+    let builder = builder
         .visible(false)
         .background_color(STARTUP_BACKGROUND)
-        .initialization_script(desktop_marker_script(version))
+        .initialization_script(desktop_marker_script(version));
+    #[cfg(target_os = "windows")]
+    let builder = builder.additional_browser_args(WINDOWS_BROWSER_ARGS);
+    builder
 }
 
 pub(crate) fn reveal_after_fallback<R: Runtime>(window: WebviewWindow<R>) {
     std::thread::spawn(move || {
         std::thread::sleep(REVEAL_FALLBACK);
-        reveal(&window);
+        reveal(&window, "fallback");
     });
 }
 
-fn reveal<R: Runtime>(window: &WebviewWindow<R>) {
+fn reveal<R: Runtime>(window: &WebviewWindow<R>, source: &str) {
     let Some(pending) = reveal_state().reveal() else {
         return;
     };
+    let now = Instant::now();
+    eprintln!(
+        "Startup window checkpoint: setup={} webview_created={} revealed={} source={source}",
+        elapsed_since_launch(SETUP_ENTERED.get()),
+        elapsed_since_launch(WEBVIEW_CREATED.get()),
+        elapsed_since_launch(Some(&now)),
+    );
     let _ = window.show();
     let _ = window.set_focus();
     for task in pending {
@@ -114,6 +159,6 @@ fn reveal<R: Runtime>(window: &WebviewWindow<R>) {
 #[tauri::command]
 pub(crate) fn reveal_startup_window<R: Runtime>(window: WebviewWindow<R>) {
     if window.label() == STARTUP_WINDOW {
-        reveal(&window);
+        reveal(&window, "page");
     }
 }

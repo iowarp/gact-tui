@@ -163,7 +163,6 @@ type CapabilityFlags struct {
 	Permissions          bool `json:"permissions"`
 	Providers            bool `json:"providers"`
 	Commands             bool `json:"commands"`
-	Voice                bool `json:"voice"`
 	ScheduledSessions    bool `json:"scheduled_sessions"`
 	Hooks                bool `json:"hooks"`         // §6.17 — MMM3
 	SessionTasks         bool `json:"session_tasks"` // §6.18 — MMM5

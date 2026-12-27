@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { t } from '@lingui/core/macro';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
+import { memoryQueryKeys } from '@/lib/memory-cache';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { MEMORY_CATEGORY_LABELS } from '@/components/clio/memory-presentation';
@@ -230,21 +232,22 @@ export function useTurnMemorySources(
   const refs = useMemo(() => extractTurnMemoryRefs(message, tools), [message, tools]);
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const hasMemories = refs.length > 0;
   const needsOtherWorkspaceNames = refs.some((ref) => {
-    const { scope } = parseRecordParts(ref.name);
-    return scope.startsWith('project/') && scope.slice('project/'.length) !== workspaceId;
+    const { scope: refScope } = parseRecordParts(ref.name);
+    return refScope.startsWith('project/') && refScope.slice('project/'.length) !== workspaceId;
   });
 
   const documentsQuery = useQuery({
-    queryKey: ['memory', 'documents', 'all'],
+    queryKey: memoryQueryKeys.documents(scope),
     queryFn: ({ signal }) => repository.memoryDocuments('all', signal),
     enabled: hasMemories,
     staleTime: 30_000,
   });
 
   const workspacesQuery = useQuery({
-    queryKey: queryKeys.key('workspaces', settings.endpoint),
+    queryKey: queryKeys.workspaces(settings.endpoint, scope),
     queryFn: ({ signal }) => repository.workspaces(signal),
     enabled: hasMemories && needsOtherWorkspaceNames,
     staleTime: 60_000,

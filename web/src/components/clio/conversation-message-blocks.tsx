@@ -13,6 +13,7 @@ import { AlertTriangleIcon, ExternalLinkIcon, RouteIcon } from 'lucide-react';
 import {
   memo,
   useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -42,6 +43,7 @@ import {
 import { A2uiViewerLease, A2uiViewerLeaseContext } from './a2ui-viewer-lease';
 import { A2uiViewerReporter } from './a2ui-viewer-reporter';
 import { captureVisualRequest, displayed, runCaptureBudget } from './a2ui-visual-viewer';
+import { TranscriptScrollContext } from './transcript-scroll-context';
 import { ExternalLink } from '@/components/ui/external-link';
 import { McpAppReopenableCard } from './mcp-app-reopen';
 import { ClioArtifactAttachments, ClioArtifactCard } from './artifact-card';
@@ -78,6 +80,45 @@ import { t, ph } from '@lingui/core/macro';
 
 type ResourceBlock = Extract<MessageBlock, { type: 'resource' }>;
 
+const VIEWPORT_PROXIMITY_MARGIN_PX = 800;
+const DEFAULT_DEFERRED_SURFACE_HEIGHT_PX = 240;
+const MAX_REMEMBERED_SURFACE_HEIGHTS = 500;
+const rememberedSurfaceHeights = new Map<string, number>();
+
+function surfaceHeightKey(sessionId: string, surfaceId: string): string {
+  return `${sessionId}:${surfaceId}`;
+}
+
+function getRememberedSurfaceHeight(sessionId: string, surfaceId: string): number | undefined {
+  return rememberedSurfaceHeights.get(surfaceHeightKey(sessionId, surfaceId));
+}
+
+function rememberSurfaceHeight(sessionId: string, surfaceId: string, height: number): void {
+  const key = surfaceHeightKey(sessionId, surfaceId);
+  if (rememberedSurfaceHeights.has(key)) {
+    rememberedSurfaceHeights.delete(key);
+  } else if (rememberedSurfaceHeights.size >= MAX_REMEMBERED_SURFACE_HEIGHTS) {
+    const oldest = rememberedSurfaceHeights.keys().next().value;
+    if (oldest !== undefined) rememberedSurfaceHeights.delete(oldest);
+  }
+  rememberedSurfaceHeights.set(key, height);
+}
+
+function isHostNearViewport(host: HTMLElement, scrollContainer: HTMLElement | null): boolean {
+  const rect = host.getBoundingClientRect();
+  if (scrollContainer) {
+    const bounds = scrollContainer.getBoundingClientRect();
+    return (
+      rect.top < bounds.bottom + VIEWPORT_PROXIMITY_MARGIN_PX &&
+      rect.bottom > bounds.top - VIEWPORT_PROXIMITY_MARGIN_PX
+    );
+  }
+  return (
+    rect.top < window.innerHeight + VIEWPORT_PROXIMITY_MARGIN_PX &&
+    rect.bottom > -VIEWPORT_PROXIMITY_MARGIN_PX
+  );
+}
+
 export function DeferredA2UISurface({
   actionLifecycle,
   surface,
@@ -86,70 +127,94 @@ export function DeferredA2UISurface({
   surface: A2UISurface;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const transcriptScroll = useContext(TranscriptScrollContext);
   const target = useQuestionAnswer()?.surfaceTarget;
   const targeted = target?.sessionId === surface.session_id && target.surfaceId === surface.id;
-  // Mount once so the reserved geometry is measured before a completed surface
-  // can be suspended. This prevents the transcript from jumping when an older
-  // map or chart re-enters the viewport.
-  const [nearViewport, setNearViewport] = useState(true);
-  const [reservedHeight, setReservedHeight] = useState(1);
-  const [hasInteracted, setHasInteracted] = useState(false);
   const live = ['creating', 'updating', 'pending_action'].includes(surface.state);
+  const [hasInteracted, setHasInteracted] = useState(false);
+  const eager = live || hasInteracted || targeted;
+  // In a conversation transcript, start unmounted so far overscan rows and
+  // fast-scrolled rows do not construct heavy surfaces or open viewer leases
+  // before proximity is checked at rest.
+  const [nearViewport, setNearViewport] = useState(
+    () => eager || !transcriptScroll || typeof IntersectionObserver === 'undefined',
+  );
+  const [reservedHeight, setReservedHeight] = useState(
+    () =>
+      getRememberedSurfaceHeight(surface.session_id, surface.id) ??
+      DEFAULT_DEFERRED_SURFACE_HEIGHT_PX,
+  );
+  const { session_id: sessionId, id: surfaceId } = surface;
+
+  // Check proximity before paint when mounting at rest so visible surfaces
+  // render on the very first frame without a placeholder flash, while far
+  // overscan rows stay unmounted.
+  useLayoutEffect(() => {
+    const host = hostRef.current;
+    if (eager || !transcriptScroll || !host || typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+    if (transcriptScroll.isScrolling()) return;
+    // oxlint-disable-next-line react/set-state-in-effect -- commit initial viewport proximity before paint at rest
+    setNearViewport(isHostNearViewport(host, transcriptScroll.scrollContainerRef.current));
+  }, [eager, surfaceId, transcriptScroll]);
 
   useEffect(() => {
     const host = hostRef.current;
-    if (!host || live || typeof IntersectionObserver === 'undefined') {
-      setNearViewport(true);
+    if (eager || !host || typeof IntersectionObserver === 'undefined') {
       return;
     }
 
     const updateProximity = (intersecting = false) => {
-      const rect = host.getBoundingClientRect();
-      // A virtualized transcript can move the reserved host through a CSS
-      // transform without the viewport observer reporting the new position.
-      // Check its actual screen bounds on scroll too; otherwise a visible
-      // completed surface can remain an empty 68px placeholder.
-      setNearViewport(intersecting || (rect.top < window.innerHeight + 800 && rect.bottom > -800));
+      if (transcriptScroll?.isScrolling()) return;
+      setNearViewport(
+        intersecting ||
+          isHostNearViewport(host, transcriptScroll?.scrollContainerRef.current ?? null),
+      );
     };
+    const root = transcriptScroll?.scrollContainerRef.current ?? null;
     const observer = new IntersectionObserver(
       ([entry]) => updateProximity(entry?.isIntersecting ?? false),
-      { rootMargin: '800px 0px' },
+      { root, rootMargin: `${VIEWPORT_PROXIMITY_MARGIN_PX}px 0px` },
     );
     observer.observe(host);
-    updateProximity();
-    window.addEventListener('scroll', onScroll, true);
-    function onScroll() {
-      updateProximity();
-    }
+    const unsubscribeScroll = transcriptScroll?.subscribe(() => {
+      if (!transcriptScroll.isScrolling()) updateProximity();
+    });
     return () => {
       observer.disconnect();
-      window.removeEventListener('scroll', onScroll, true);
+      unsubscribeScroll?.();
     };
-  }, [live, surface.id]);
+  }, [eager, surfaceId, transcriptScroll]);
+
+  const mounted = eager || nearViewport;
 
   useLayoutEffect(() => {
     const host = hostRef.current;
-    if (!host || !nearViewport || typeof ResizeObserver === 'undefined') return;
+    if (!host || !mounted || typeof ResizeObserver === 'undefined') return;
     const rememberHeight = () => {
       const height = Math.ceil(host.getBoundingClientRect().height);
-      if (height > 1) setReservedHeight(height);
+      if (height > 1) {
+        rememberSurfaceHeight(sessionId, surfaceId, height);
+        setReservedHeight(height);
+      }
     };
     rememberHeight();
     const observer = new ResizeObserver(rememberHeight);
     observer.observe(host);
     return () => observer.disconnect();
-  }, [nearViewport]);
+  }, [mounted, sessionId, surfaceId]);
 
   // Suspending a surface destroys its processor and unsent client data.
   // Keep a surface mounted after the person starts interacting with it, even
   // if scrolling or a transcript resize temporarily moves it out of view.
-  const suspended = !(live || nearViewport || hasInteracted || targeted);
+  const suspended = !mounted;
   // A suspended surface stays capturable: its viewer keeps one lease across mounting
   // and suspension, and a capture mounts it out of sight in its reserved height.
   const [lease] = useState(() => new A2uiViewerLease());
   const [captureMounts, setCaptureMounts] = useState(0);
   const mountForCapture = useCallback(
-    (mounted: boolean) => setCaptureMounts((count) => Math.max(0, count + (mounted ? 1 : -1))),
+    (isMounted: boolean) => setCaptureMounts((count) => Math.max(0, count + (isMounted ? 1 : -1))),
     [],
   );
   useSuspendedA2uiViewer(hostRef, surface, lease, suspended, mountForCapture);

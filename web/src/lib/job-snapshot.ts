@@ -56,12 +56,29 @@ const optionalCount = z.number().int().nonnegative().nullish().catch(null);
 const optionalPositiveInt = z.number().int().positive().nullish().catch(null);
 const optionalNonNegativeNumber = z.number().nonnegative().nullish().catch(null);
 
+const jobChargeStepSchema = z.object({
+  package: optionalText,
+  host_slice: optionalText,
+  nodes: optionalPositiveInt,
+  ranks: optionalPositiveInt,
+  ranks_per_node: optionalPositiveInt,
+});
+
 const jobChargeSchema = z.object({
   nodes: optionalCount,
   exclusive: z.boolean().nullish().catch(null),
+  ranks: optionalPositiveInt,
+  ranks_per_node: optionalPositiveInt,
+  /**
+   * Relay `Charge.threads_per_rank` (`JobResources.cpu_cores_per_process` via
+   * `Charge.with_layout()`): requested physical CPU cores per process, not
+   * measured application threads.
+   */
+  threads_per_rank: optionalPositiveInt,
   cores_claimed: optionalPositiveInt,
   cores_per_node: optionalPositiveInt,
   threads_per_node: optionalPositiveInt,
+  steps: z.array(jobChargeStepSchema).nullish().catch(null),
   walltime_s: optionalNonNegativeNumber,
   amount: optionalNonNegativeNumber,
   unit: optionalText,

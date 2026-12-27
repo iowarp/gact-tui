@@ -3,8 +3,10 @@ import { ArchiveIcon, ArchiveRestoreIcon } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { DeleteIcon } from '@/lib/icon-vocabulary';
 import { isOfflineError, type ListState } from '@/lib/list-state';
+import { deleteFailure, isPartialSessionDeleteFailure } from '@/lib/resource-delete';
 import { workspaceLabels } from '@/lib/workspace-labels';
 import { DialogFrame } from './primitives/dialog-frame';
 import { IconButton } from './primitives/icon-button';
@@ -68,6 +70,8 @@ export function ClioArchivedSessionsDialog({
 }: ClioArchivedSessionsDialogProps) {
   const [pendingId, setPendingId] = useState<string>();
   const [deleteTarget, setDeleteTarget] = useState<Session>();
+  const [deleteError, setDeleteError] = useState<string>();
+  const [partialErase, setPartialErase] = useState(false);
   const listRef = useRef<HTMLUListElement>(null);
   const labels = useMemo(() => workspaceLabels(workspaces), [workspaces]);
   const archived = useMemo(
@@ -78,31 +82,52 @@ export function ClioArchivedSessionsDialog({
     [sessions],
   );
 
+  const { captureOrigin, canApplyLiveUi, isMounted } = useConnectionActionOrigin();
+
   const restore = async (session: Session) => {
+    const origin = captureOrigin();
     const index = archived.indexOf(session);
     setPendingId(session.id);
     try {
       await onRestore(session.id);
-      toast.success(t`${ph({ title: session.title })} restored`);
-      focusRowAfter(listRef.current, index);
+      if (canApplyLiveUi(origin)) {
+        toast.success(t`${ph({ title: session.title })} restored`);
+        focusRowAfter(listRef.current, index);
+      }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t`Unable to restore the conversation`);
+      if (canApplyLiveUi(origin)) {
+        toast.error(error instanceof Error ? error.message : t`Unable to restore the conversation`);
+      }
     } finally {
-      setPendingId(undefined);
+      if (isMounted()) setPendingId(undefined);
     }
+  };
+
+  const selectDeleteTarget = (session: Session | undefined) => {
+    setDeleteTarget(session);
+    setDeleteError(undefined);
+    setPartialErase(false);
   };
 
   const remove = async () => {
     if (!deleteTarget) return;
-    setPendingId(deleteTarget.id);
+    const origin = captureOrigin();
+    const target = deleteTarget;
+    setPendingId(target.id);
+    setDeleteError(undefined);
     try {
-      await onDelete(deleteTarget.id);
-      toast.success(t`${ph({ title: deleteTarget.title })} deleted`);
-      setDeleteTarget(undefined);
+      await onDelete(target.id);
+      if (canApplyLiveUi(origin)) {
+        toast.success(t`${ph({ title: target.title })} deleted`);
+        selectDeleteTarget(undefined);
+      }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t`Unable to delete the conversation`);
+      if (canApplyLiveUi(origin)) {
+        if (isPartialSessionDeleteFailure(error)) setPartialErase(true);
+        setDeleteError(deleteFailure(error));
+      }
     } finally {
-      setPendingId(undefined);
+      if (isMounted()) setPendingId(undefined);
     }
   };
 
@@ -155,7 +180,7 @@ export function ClioArchivedSessionsDialog({
                     label={t`Delete ${ph({ title: session.title })}`}
                     icon={<DeleteIcon aria-hidden="true" />}
                     disabled={pendingId === session.id}
-                    onClick={() => setDeleteTarget(session)}
+                    onClick={() => selectDeleteTarget(session)}
                   />
                 </li>
               );
@@ -176,9 +201,10 @@ export function ClioArchivedSessionsDialog({
         )}
       </DialogFrame>
       <DialogFrame
+        alert
         open={Boolean(deleteTarget)}
         onOpenChange={(next) => {
-          if (!next && !pendingId) setDeleteTarget(undefined);
+          if (!next && !pendingId) selectDeleteTarget(undefined);
         }}
         icon={<DeleteIcon />}
         title={
@@ -186,15 +212,29 @@ export function ClioArchivedSessionsDialog({
             ? t`Delete ${ph({ title: deleteTarget.title })}?`
             : t`Delete conversation?`
         }
-        description={t`Removes it and its record from the service. This can’t be undone.`}
-        cancelLabel={t`Keep conversation`}
+        description={
+          partialErase
+            ? t`Deletion did not finish. Some messages or related data may already have been removed.`
+            : t`Removes it and its record from the service. This can’t be undone.`
+        }
+        cancelLabel={partialErase ? t`Close` : t`Keep conversation`}
         confirm={{
-          label: t`Delete permanently`,
+          label: pendingId
+            ? t`Deleting…`
+            : partialErase
+              ? t`Retry delete`
+              : t`Delete permanently`,
           tone: 'destructive',
           disabled: Boolean(pendingId),
           onConfirm: () => void remove(),
         }}
-      />
+      >
+        {deleteError ? (
+          <p className="text-menu text-destructive" role="alert">
+            {deleteError}
+          </p>
+        ) : null}
+      </DialogFrame>
     </>
   );
 }

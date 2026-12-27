@@ -1,6 +1,11 @@
+import { useEffect } from 'react';
+import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type { SandboxStatus, ServiceIntegrationHealth } from '@clio/core/v3';
 import { vocab } from '@/lib/brand-vocabulary';
+import { connectionScope } from '@/lib/connection-scope';
+import { externalAgentQueryKeys } from '@/lib/external-agents';
 import { healthNextAction, healthSummary, healthWarning } from '@/lib/health-messages';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { humanizeProtocolValue } from './presentation-labels';
 import { t } from '@lingui/core/macro';
 
@@ -161,4 +166,47 @@ export function sandboxVerdict(
       sandboxNextActionLabel(row.reason) ??
       healthNextAction(row),
   };
+}
+
+/**
+ * Stable signature of whether OS protection is resolved and active (and why it
+ * is inactive). Ignores progress ticks such as `elapsed_seconds` so polling
+ * only invalidates downstream consumers on an actual protection transition.
+ */
+export function sandboxProtectionStateKey(row: SandboxVerdictRow | undefined): string | undefined {
+  if (!row) return undefined;
+  const verdict = sandboxVerdict(row);
+  const verdictKey = typeof verdict === 'object' ? `inactive:${verdict.key}` : verdict;
+  return `${row.resolved === false ? 'unresolved' : 'resolved'}\u0000${String(row.active)}\u0000${row.status}\u0000${verdictKey}`;
+}
+
+const observedSandboxProtectionByClient = new WeakMap<QueryClient, Map<string, string>>();
+
+/**
+ * Invalidate the current connection's external-agent list when OS protection
+ * transitions (for example startup verification completing or setup activating
+ * the fence). Deduplicated per QueryClient and connection scope so multiple
+ * mounted sandbox observers never cause duplicate reads and unrelated
+ * connections or independent plugin launchers stay untouched.
+ */
+export function useSyncExternalAgentsWithSandbox(row: SandboxVerdictRow | undefined) {
+  const queryClient = useQueryClient();
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
+  const stateKey = sandboxProtectionStateKey(row);
+  useEffect(() => {
+    if (!stateKey) return;
+    let byScope = observedSandboxProtectionByClient.get(queryClient);
+    if (!byScope) {
+      byScope = new Map<string, string>();
+      observedSandboxProtectionByClient.set(queryClient, byScope);
+    }
+    const previous = byScope.get(scope);
+    byScope.set(scope, stateKey);
+    if (previous !== undefined && previous !== stateKey) {
+      void queryClient.invalidateQueries({
+        queryKey: externalAgentQueryKeys.list(scope),
+      });
+    }
+  }, [queryClient, scope, stateKey]);
 }

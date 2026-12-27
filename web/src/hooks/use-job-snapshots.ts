@@ -23,6 +23,7 @@ import {
   latestJobs,
   type JobSnapshot,
 } from '@/lib/job-snapshot';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { serverResourceQueryKey } from '@/lib/server-resource';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -51,13 +52,17 @@ function refKey(ref: TaskRef): string {
   return `${ref.sessionId}\u0000${ref.handle}`;
 }
 
-/** The open tasks the job list has seen, kept so a job that ended stays listed. */
-const FOLLOWED_STORAGE_KEY = 'clio.jobs.followed.v1';
+/** The open tasks the job list has seen per connection scope, kept so a job that ended stays listed. */
+const FOLLOWED_STORAGE_PREFIX = 'clio.jobs.followed.v2:';
 const FOLLOWED_LIMIT = 20;
 
-function readFollowed(): TaskRef[] {
+function followedStorageKey(scope: string): string {
+  return `${FOLLOWED_STORAGE_PREFIX}${encodeURIComponent(scope)}`;
+}
+
+function readFollowed(scope: string): TaskRef[] {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(FOLLOWED_STORAGE_KEY) ?? '[]');
+    const value: unknown = JSON.parse(localStorage.getItem(followedStorageKey(scope)) ?? '[]');
     if (!Array.isArray(value)) return [];
     return value
       .filter(
@@ -70,9 +75,11 @@ function readFollowed(): TaskRef[] {
   }
 }
 
-function writeFollowed(refs: TaskRef[]): void {
+function writeFollowed(scope: string, refs: TaskRef[]): void {
   try {
-    localStorage.setItem(FOLLOWED_STORAGE_KEY, JSON.stringify(refs.slice(-FOLLOWED_LIMIT)));
+    const key = followedStorageKey(scope);
+    if (refs.length === 0 && localStorage.getItem(key) === null) return;
+    localStorage.setItem(key, JSON.stringify(refs.slice(-FOLLOWED_LIMIT)));
   } catch {
     // Storage may be full or disabled; the list still follows jobs for this page.
   }
@@ -102,8 +109,9 @@ const RECENT_TASKS = 50;
 function useRecentTaskJobs(live: boolean, enabled = true): TaskJob[] {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const query = useQuery({
-    queryKey: queryKeys.key('tasks', settings.endpoint, 'jobs', 'recent'),
+    queryKey: queryKeys.key('tasks', settings.endpoint, scope, 'jobs', 'recent'),
     queryFn: ({ signal }) =>
       repository.queryTasks({ kind: 'MCP', order: 'newest', limit: RECENT_TASKS }, signal),
     enabled,
@@ -120,8 +128,9 @@ function useRecentTaskJobs(live: boolean, enabled = true): TaskJob[] {
 function useSessionTaskJobs(sessionId: string | undefined, live: boolean, enabled: boolean) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const query = useQuery({
-    queryKey: queryKeys.key('tasks', settings.endpoint, 'jobs', 'session', sessionId ?? ''),
+    queryKey: queryKeys.key('tasks', settings.endpoint, scope, 'jobs', 'session', sessionId ?? ''),
     queryFn: ({ signal }) =>
       repository.sessionTasks(sessionId!, { kind: 'MCP', limit: RECENT_TASKS }, signal),
     enabled: enabled && Boolean(sessionId),
@@ -136,9 +145,10 @@ function useSessionTaskJobs(sessionId: string | undefined, live: boolean, enable
 function useTaskRefJobs(refs: TaskRef[]): TaskJob[] {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   return useQueries({
     queries: refs.map((ref) => ({
-      queryKey: queryKeys.key('tasks', settings.endpoint, 'job', ref.sessionId, ref.handle),
+      queryKey: queryKeys.key('tasks', settings.endpoint, scope, 'job', ref.sessionId, ref.handle),
       queryFn: ({ signal }: { signal: AbortSignal }) =>
         repository.sessionTask(ref.sessionId, ref.handle, signal),
       refetchInterval: (query: { state: { data: TaskSnapshot | null | undefined } }) =>
@@ -262,10 +272,17 @@ function useWatchedResources(refs: JobResourceRef[]): void {
 function useJobResources(found: TaskJob[], seen?: SeenJob[]): JobSnapshot[] {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const refs = useMemo(() => jobResourceRefs(found, seen), [found, seen]);
   const jobs = useQueries({
     queries: refs.map((ref) => ({
-      queryKey: serverResourceQueryKey(settings.endpoint, ref.sessionId, ref.namespace, ref.uri),
+      queryKey: serverResourceQueryKey(
+        settings.endpoint,
+        scope,
+        ref.sessionId,
+        ref.namespace,
+        ref.uri,
+      ),
       queryFn: async ({ signal }: { signal: AbortSignal }) =>
         jobFromResource(
           await repository.readSessionServerResource(ref.sessionId, ref.namespace, ref.uri, signal),
@@ -458,6 +475,8 @@ export function useToolJobs(tool: ToolInvocation): JobSnapshot[] {
  * open task stays followed by handle after it settles, so its card ends.
  */
 export function useAllJobs(): JobSnapshot[] {
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const tools = useLiveStore((state) => state.entities.tools);
   const seen = useMemo(
     () =>
@@ -469,13 +488,36 @@ export function useAllJobs(): JobSnapshot[] {
   );
   const fromCalls = useMemo(() => latestJobs(seen.map(({ job }) => job)), [seen]);
   const open = useRecentTaskJobs(true);
-  const [followed, setFollowed] = useState<TaskRef[]>(readFollowed);
-  const known = new Set(followed.map(refKey));
-  const unseen = open
-    .map(({ task }) => ({ sessionId: task.owner.session_id, handle: task.handle }))
-    .filter((ref) => !known.has(refKey(ref)));
-  if (unseen.length) setFollowed([...followed, ...unseen].slice(-FOLLOWED_LIMIT));
-  useEffect(() => writeFollowed(followed), [followed]);
+  const [followedState, setFollowedState] = useState<{ scope: string; refs: TaskRef[] }>(() => ({
+    scope,
+    refs: readFollowed(scope),
+  }));
+  const currentFollowed = followedState.scope === scope ? followedState.refs : readFollowed(scope);
+  const openCandidates: TaskRef[] = [];
+  const openSeen = new Set<string>();
+  for (const { task } of open) {
+    const ref = { sessionId: task.owner.session_id, handle: task.handle };
+    const key = refKey(ref);
+    if (openSeen.has(key)) continue;
+    openSeen.add(key);
+    openCandidates.push(ref);
+    if (openCandidates.length >= FOLLOWED_LIMIT) break;
+  }
+  const known = new Set(currentFollowed.map(refKey));
+  const unseen = openCandidates.filter((ref) => !known.has(refKey(ref)));
+  const followed = unseen.length
+    ? [
+        ...currentFollowed.filter((ref) => !openSeen.has(refKey(ref))),
+        ...openCandidates,
+      ].slice(-FOLLOWED_LIMIT)
+    : currentFollowed;
+  if (followedState.scope !== scope || unseen.length > 0) {
+    setFollowedState({ scope, refs: followed });
+  }
+  useEffect(() => {
+    if (followedState.scope !== scope) return;
+    writeFollowed(scope, followedState.refs);
+  }, [followedState, scope]);
   const refs = useMemo(() => {
     const all = new Map(followed.map((ref) => [refKey(ref), ref]));
     for (const call of Object.values(tools)) {

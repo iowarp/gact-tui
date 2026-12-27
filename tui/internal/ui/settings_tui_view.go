@@ -145,11 +145,6 @@ func (c *settingsComponent) appendTUITabRows(
 	// Read-only runtime state for confirmation.
 	rows = append(rows, t.HintLabel.Render(a.localizer.t(msgSettingsTUIRuntimeState, nil)))
 	rows = append(rows, "  "+t.HintKey.Render(a.localizer.t(msgSettingsTUIBackendURL, nil)+"  ")+a.chrome.headerBackendLabel())
-	if a.VoiceCommand == "" {
-		rows = append(rows, "  "+t.HintKey.Render(a.localizer.t(msgSettingsTUIVoiceCmd, nil)+"    ")+t.HintLabel.Render(a.localizer.t(msgSettingsTUIVoiceUnset, nil)))
-	} else {
-		rows = append(rows, "  "+t.HintKey.Render(a.localizer.t(msgSettingsTUIVoiceCmd, nil)+"    ")+a.VoiceCommand)
-	}
 	rows = append(rows, "  "+t.HintKey.Render(a.localizer.t(msgSettingsTUITheme, nil)+"        ")+c.localizedThemeName(ThemeModeFor(a.Theme)))
 	rows = append(rows, "  "+t.HintKey.Render(a.localizer.t(msgSettingsTUIAltScreen, nil)+"    ")+localizedBoolPretty(a.localizer, !a.DisableAltScreen))
 	rows = append(rows, "")

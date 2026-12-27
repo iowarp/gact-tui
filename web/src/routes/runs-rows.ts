@@ -8,7 +8,7 @@ import type {
   TranscriptSnapshot,
   Workspace,
 } from '@clio/core/v3';
-import { operationalRunStateSchema } from '@clio/core/v3';
+import { TransportError, operationalRunStateSchema } from '@clio/core/v3';
 import type { ComputeEndpoint } from '@/components/clio/machines/machine-compute-surface';
 import { flowToolDescriptor } from '@/components/clio/flow-tool-presentation';
 import { TOOL_OPERATIONS } from '@/components/clio/tool-operation-contract';
@@ -69,8 +69,84 @@ export interface RunRow {
   jobIndex?: number;
   /** Run duration in milliseconds reported by the job snapshot. */
   jobDurationMs?: number;
+  /** Positive integer turn counter emitted by the server for same-handle follow-ups. */
+  turn?: number;
   /** The task snapshot the row was built from, for its job, backend and call facts. */
   task?: TaskSnapshot;
+}
+
+export const NON_CANCELLABLE_TURN_STATES = new Set<RunRow['state']>([
+  'completed',
+  'failed',
+  'cancelled',
+  'interrupted',
+  'stopped',
+  'yielded',
+  'stopping',
+  'cancellation_requested',
+]);
+
+export function positiveTaskTurn(value: number | null | undefined): number | undefined {
+  return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : undefined;
+}
+
+export function expectedTurnsForHandle(
+  handle: string,
+  turn: number | null | undefined,
+): Record<string, number> | undefined {
+  if (!handle || turn === undefined || turn === null) return undefined;
+  const actual = positiveTaskTurn(turn);
+  if (actual === undefined) {
+    throw new RangeError(`Expected turn for ${handle} must be a positive integer`);
+  }
+  return { [handle]: actual };
+}
+
+export interface RunTurnIdentity {
+  key: string;
+  /** True when derived from an authoritative server-emitted positive integer `turn`. */
+  authoritative: boolean;
+  turn?: number;
+}
+
+export function runTurnIdentity(row: RunRow): RunTurnIdentity {
+  const turn = positiveTaskTurn(row.turn ?? row.task?.turn);
+  if (turn !== undefined) {
+    return { key: `turn:${turn}`, authoritative: true, turn };
+  }
+  return {
+    key: `meta:${JSON.stringify([
+      row.ownerSessionId ?? '',
+      row.task?.owner.assignment_id ?? '',
+      row.task?.invocation_id ?? '',
+      row.createdAt ?? '',
+      row.task?.backend?.execution_key ?? '',
+      row.task?.backend?.task_id ?? '',
+      row.task?.wake_trigger ?? '',
+      row.task?.description ?? '',
+    ])}`,
+    authoritative: false,
+  };
+}
+
+export function runTurnKey(row: RunRow): string {
+  return runTurnIdentity(row).key;
+}
+
+export function scopedRunTurnKey(scope: string, handleId: string, turnKey: string): string {
+  return JSON.stringify([scope, handleId, turnKey]);
+}
+
+export function isRunTurnActiveForCancel(row: RunRow): boolean {
+  return (
+    !row.cancelRequested &&
+    !row.terminalAt &&
+    !NON_CANCELLABLE_TURN_STATES.has(row.state)
+  );
+}
+
+export function isActiveCancellableTurn(row: RunRow): boolean {
+  return Boolean(row.cancellable) && isRunTurnActiveForCancel(row);
 }
 
 /** Build Needs-you rows for Compute sites that currently require the person's sign-in. */
@@ -109,34 +185,118 @@ export function runSourceLabel(source: RunSource): string {
   }
 }
 
-/** One readable line from a server-authored failure reason (JSON or text). */
-export function conciseReason(reason: string | undefined): string | undefined {
-  if (!reason) return undefined;
+const JSON_STRING_BODY = '[^"\\\\]*(?:\\\\.[^"\\\\]*)*';
+const TRUNCATED_JSON_OBJECT_RE = new RegExp(
+  `^\\{\\s*(?:"${JSON_STRING_BODY}"\\s*:|"${JSON_STRING_BODY}$)`,
+  'u',
+);
+const TRUNCATED_JSON_ARRAY_RE = new RegExp(
+  `^\\[(?:\\s*\\[)*\\s*(?:\\{\\s*(?:"${JSON_STRING_BODY}"\\s*:|"${JSON_STRING_BODY}$|\\})|"${JSON_STRING_BODY}"\\s*(?:,|$)|"${JSON_STRING_BODY}$|(?:true|false|null|-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\s*,)`,
+  'u',
+);
+
+function looksLikeTruncatedJson(trimmed: string): boolean {
+  if (trimmed.startsWith('{')) return TRUNCATED_JSON_OBJECT_RE.test(trimmed);
+  if (trimmed.startsWith('[')) return TRUNCATED_JSON_ARRAY_RE.test(trimmed);
+  return false;
+}
+
+function embeddedFailureMessage(raw: string): string | undefined {
+  const embeddedReason = raw.match(
+    /"(?:last_error|protocol_error|message|error)"\s*:\s*"([^"\\]*(?:\\.[^"\\]*)*)"/,
+  );
+  if (!embeddedReason?.[1]) return undefined;
   try {
-    const parsed = JSON.parse(reason) as Record<string, unknown>;
-    const lastError = parsed.last_error;
-    if (typeof lastError === 'string' && lastError.trim()) return lastError;
-    const result = parsed.mcp_result;
-    if (result && typeof result === 'object') {
-      const protocolError = (result as Record<string, unknown>).protocol_error;
-      if (typeof protocolError === 'string' && protocolError.trim()) return protocolError;
+    const decoded = (JSON.parse(`"${embeddedReason[1]}"`) as string).trim();
+    return decoded || undefined;
+  } catch {
+    const fallback = embeddedReason[1].trim();
+    return fallback || undefined;
+  }
+}
+
+/** Human-readable text from a server-authored failure or uncertain reason (JSON or plain text). */
+export function readableFailureReason(reason: string | undefined): string | undefined {
+  const trimmed = reason?.trim();
+  if (!trimmed) return undefined;
+  try {
+    const parsed: unknown = JSON.parse(trimmed);
+    if (parsed && typeof parsed === 'object') {
+      if (!Array.isArray(parsed)) {
+        const record = parsed as Record<string, unknown>;
+        const result = record.mcp_result;
+        const nestedProtocolError =
+          result && typeof result === 'object'
+            ? (result as Record<string, unknown>).protocol_error
+            : undefined;
+        const nestedErrorMessage =
+          record.error && typeof record.error === 'object'
+            ? (record.error as Record<string, unknown>).message
+            : undefined;
+        for (const candidate of [
+          record.last_error,
+          nestedProtocolError,
+          record.protocol_error,
+          record.message,
+          record.error,
+          nestedErrorMessage,
+        ]) {
+          if (typeof candidate === 'string' && candidate.trim()) return candidate.trim();
+        }
+      }
+      return (
+        embeddedFailureMessage(trimmed) ??
+        t`The server reported structured failure details for this run.`
+      );
     }
   } catch {
-    // Plain server-authored reasons are already suitable for display.
+    // Plain or truncated server-authored reasons fall through below.
   }
-  const embeddedReason = reason.match(
-    /"(?:last_error|protocol_error|message)"\s*:\s*"([^"\\]*(?:\\.[^"\\]*)*)"/,
-  );
-  if (embeddedReason?.[1]) {
-    try {
-      return JSON.parse(`"${embeddedReason[1]}"`) as string;
-    } catch {
-      return embeddedReason[1];
-    }
-  }
-  if (reason.trimStart().startsWith('{'))
+  const embedded = embeddedFailureMessage(trimmed);
+  if (embedded) return embedded;
+  if (looksLikeTruncatedJson(trimmed))
     return t`The server reported structured failure details for this run.`;
-  return truncate(reason, RUN_REASON_TRUNCATE_CHARS);
+  return trimmed;
+}
+
+/** One readable line from a server-authored failure reason (JSON or text). */
+export function conciseReason(reason: string | undefined): string | undefined {
+  const readable = readableFailureReason(reason);
+  if (!readable) return undefined;
+  return truncate(readable, RUN_REASON_TRUNCATE_CHARS);
+}
+
+/** Shared human-readable failure reason for a run row (never raw structured JSON). */
+export function runFailureReason(
+  row: Pick<RunRow, 'statusReason' | 'statusDetail'>,
+): string | undefined {
+  return readableFailureReason(row.statusDetail) ?? (row.statusReason?.trim() || undefined);
+}
+
+/** Raw server status payload when it carries structured/extra content beyond the readable reason. */
+export function rawFailurePayload(
+  row: Pick<RunRow, 'statusReason' | 'statusDetail'>,
+): string | undefined {
+  const raw = row.statusDetail?.trim();
+  if (!raw) return undefined;
+  const readable = runFailureReason(row);
+  return readable && raw === readable ? undefined : raw;
+}
+
+function normalizeFailureReason(text: string): string {
+  return text
+    .trim()
+    .replace(/\s+/gu, ' ')
+    .replace(/[.!?:;…。\s]+$/gu, '')
+    .toLowerCase();
+}
+
+/** True when two failure reasons convey the same cause aside from whitespace, case, or trailing punctuation. */
+export function sameFailureReason(a: string | undefined, b: string | undefined): boolean {
+  if (!a || !b) return false;
+  const left = normalizeFailureReason(a);
+  const right = normalizeFailureReason(b);
+  return Boolean(left) && left === right;
 }
 
 function isRemoteOrRelayJob(run: TaskSnapshot): boolean {
@@ -156,6 +316,60 @@ const TASK_RAW_PAGE_LIMIT = 200;
 const TARGET_VISIBLE_RUNS = 50;
 /** Safety cap on raw backend pages scanned per step so a huge history stays bounded. */
 const MAX_RAW_PAGES_PER_STEP = 10;
+/** Safety cap on active-task pages followed by Activity so waiting work stays bounded. */
+export const MAX_ACTIVE_TASK_PAGES = 25;
+
+export interface FetchActiveTasksOptions {
+  cursor?: string;
+  maxPages?: number;
+}
+
+/**
+ * Walk a bounded batch of `active_only=true` task pages so older waiting work
+ * (such as a Subagent waiting for input behind >200 newer active tasks) still
+ * surfaces. When active tasks fit in a single page (<=200), this performs one
+ * request. If more pages remain after the page cap, `cursor` is returned so the
+ * caller can show an explicit incomplete state and continue on demand.
+ */
+export async function fetchAllActiveTasks(
+  repository: Pick<ClioRepository, 'queryTasks'>,
+  signal?: AbortSignal,
+  options: FetchActiveTasksOptions = {},
+): Promise<TaskPage> {
+  const seen = new Set<string>();
+  const tasks: TaskSnapshot[] = [];
+  const maxPages = options.maxPages ?? MAX_ACTIVE_TASK_PAGES;
+  let cursor: string | undefined = options.cursor;
+  let total: number | null = null;
+  let revision = 0;
+  for (let i = 0; i < maxPages; i += 1) {
+    const page = await repository.queryTasks(
+      { cursor, activeOnly: true, order: 'newest', limit: TASK_RAW_PAGE_LIMIT },
+      signal,
+    );
+    if (i === 0) {
+      total = page.total;
+      revision = page.revision;
+    }
+    for (const task of page.tasks) {
+      if (seen.has(task.handle)) continue;
+      seen.add(task.handle);
+      tasks.push(task);
+    }
+    const next = page.cursor ?? undefined;
+    if (!next || next === cursor || page.tasks.length === 0) {
+      cursor = undefined;
+      break;
+    }
+    cursor = next;
+  }
+  return {
+    tasks,
+    total,
+    cursor: cursor ?? null,
+    revision,
+  };
+}
 
 function isActiveQuestionTask(run: TaskSnapshot): boolean {
   return (
@@ -180,24 +394,59 @@ export function isTopLevelRun(run: TaskSnapshot): boolean {
   );
 }
 
+const ACTIVE_OR_WAITING_TASK_STATES = new Set<RunState>([
+  'running',
+  'recovering',
+  'stopping',
+  'cancellation_requested',
+  'pause_requested',
+  'waiting_user',
+  'waiting_permission',
+]);
+
+/** Whether a task snapshot belongs to Activity's settled Recent history rather than active work. */
+export function isRecentActivityTask(task: TaskSnapshot): boolean {
+  if (!isTopLevelRun(task) || jobFromTask(task)) return false;
+  return !ACTIVE_OR_WAITING_TASK_STATES.has(taskState(task));
+}
+
+export type TaskPageOrder = 'oldest' | 'newest' | 'finished';
+
+export interface FetchVisibleTasksPageOptions {
+  cursor?: string;
+  activeOnly?: boolean;
+  order?: TaskPageOrder;
+  /**
+   * Predicate selecting which tasks count toward the page's visible-row target
+   * (defaults to `isTopLevelRun`). Callers interested in settled history (such as
+   * Activity's Recent list) can count non-active top-level runs so an active
+   * backlog does not starve the first page.
+   */
+  countTask?: (task: TaskSnapshot) => boolean;
+  targetCount?: number;
+}
+
 /**
  * Fetch enough raw `/v1/tasks/query` pages to accumulate a batch of visible top-level
  * runs, so routine child tool calls never push finished runs off the Runs list.
  */
 export async function fetchVisibleTasksPage(
   repository: Pick<ClioRepository, 'queryTasks'>,
-  options: { cursor?: string; activeOnly?: boolean },
+  options: FetchVisibleTasksPageOptions,
   signal?: AbortSignal,
 ): Promise<TaskPage> {
   const seen = new Set<string>();
   const tasks: TaskSnapshot[] = [];
+  const countTask = options.countTask ?? isTopLevelRun;
+  const targetCount = options.targetCount ?? TARGET_VISIBLE_RUNS;
+  const order = options.order ?? 'newest';
   let visibleCount = 0;
   let cursor = options.cursor;
   let total: number | null = null;
   let revision = 0;
   for (let i = 0; i < MAX_RAW_PAGES_PER_STEP; i += 1) {
     const page = await repository.queryTasks(
-      { cursor, activeOnly: options.activeOnly, order: 'newest', limit: TASK_RAW_PAGE_LIMIT },
+      { cursor, activeOnly: options.activeOnly, order, limit: TASK_RAW_PAGE_LIMIT },
       signal,
     );
     if (i === 0) {
@@ -208,10 +457,15 @@ export async function fetchVisibleTasksPage(
       if (seen.has(task.handle)) continue;
       seen.add(task.handle);
       tasks.push(task);
-      if (isTopLevelRun(task)) visibleCount += 1;
+      if (countTask(task)) visibleCount += 1;
     }
-    cursor = page.cursor ?? undefined;
-    if (!cursor || visibleCount >= TARGET_VISIBLE_RUNS) break;
+    const next = page.cursor ?? undefined;
+    if (!next || next === cursor || page.tasks.length === 0) {
+      cursor = undefined;
+      break;
+    }
+    cursor = next;
+    if (visibleCount >= targetCount) break;
   }
   return {
     tasks,
@@ -219,6 +473,95 @@ export async function fetchVisibleTasksPage(
     cursor: cursor ?? null,
     revision,
   };
+}
+
+/**
+ * Narrowly recognize an older server rejecting `order=finished` on `/v1/tasks/query`
+ * (FastAPI 422 Literal validation or 400 order error) without swallowing real
+ * failures (5xx, auth, network, or cursor errors).
+ */
+export function isUnsupportedFinishedOrderError(error: unknown): boolean {
+  if (!(error instanceof TransportError)) return false;
+  let detailsText = '';
+  if (typeof error.details === 'string') {
+    detailsText = error.details;
+  } else if (error.details !== undefined) {
+    try {
+      detailsText = JSON.stringify(error.details);
+    } catch {
+      detailsText = '';
+    }
+  }
+  const text = `${error.message} ${detailsText}`;
+  if (error.status === 422) {
+    // FastAPI's Literal validation error returns an array `detail` that the
+    // transport decodes to the generic status line, or a validation payload
+    // referencing `order` / `finished`.
+    if (!error.code && /^Request failed with 422\b/i.test(error.message)) return true;
+    return /\border\b|\bfinished\b|literal_error|validation/i.test(text);
+  }
+  if (error.status === 400) {
+    return /\border\b|\bfinished\b/i.test(text);
+  }
+  return false;
+}
+
+export type RecentTasksPage = TaskPage & { order: 'finished' | 'newest' };
+
+export interface FetchRecentActivityTasksOptions {
+  cursor?: string;
+  order?: 'finished' | 'newest';
+  targetCount?: number;
+  onFallbackToNewest?: () => void;
+}
+
+/**
+ * Fetch one page of Activity's Recent finished/failed tasks using `order=finished`
+ * when supported, falling back to `order=newest` only on page 1 when an older
+ * server explicitly rejects `order=finished`. Returns the effective `order`
+ * alongside `cursor` so continuation pages always pair cursor and order cleanly.
+ */
+export async function fetchRecentActivityTasksPage(
+  repository: Pick<ClioRepository, 'queryTasks'>,
+  options: FetchRecentActivityTasksOptions,
+  signal?: AbortSignal,
+): Promise<RecentTasksPage> {
+  const requestedOrder = options.order ?? 'finished';
+  try {
+    const page = await fetchVisibleTasksPage(
+      repository,
+      {
+        cursor: options.cursor,
+        activeOnly: false,
+        order: requestedOrder,
+        countTask: isRecentActivityTask,
+        targetCount: options.targetCount,
+      },
+      signal,
+    );
+    return { ...page, order: requestedOrder };
+  } catch (error) {
+    if (
+      requestedOrder === 'finished' &&
+      !options.cursor &&
+      isUnsupportedFinishedOrderError(error)
+    ) {
+      options.onFallbackToNewest?.();
+      const fallbackPage = await fetchVisibleTasksPage(
+        repository,
+        {
+          cursor: undefined,
+          activeOnly: false,
+          order: 'newest',
+          countTask: isRecentActivityTask,
+          targetCount: options.targetCount,
+        },
+        signal,
+      );
+      return { ...fallbackPage, order: 'newest' };
+    }
+    throw error;
+  }
 }
 
 export function buildRows(
@@ -339,6 +682,7 @@ export function buildRows(
       jobId: job?.job_id != null ? String(job.job_id) : undefined,
       jobIndex: job?.job_index ?? undefined,
       jobDurationMs,
+      turn: positiveTaskTurn(run.turn),
       task: run,
     };
   });
@@ -614,6 +958,8 @@ export function buildFlowRows(
           terminalAt: task?.terminal_at || tool.completed_at || undefined,
           cancellable: task?.supported_actions.includes('cancel'),
           ownerSessionId: task?.owner.session_id,
+          turn: positiveTaskTurn(task?.turn),
+          task,
         },
       ];
     }),

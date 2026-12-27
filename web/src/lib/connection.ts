@@ -1,10 +1,13 @@
 import { ClioRepository, type ClioTransport } from '@clio/core/v3';
+import { toast } from 'sonner';
 import { BrowserClioTransport } from './transport/browser-transport';
 import { brand } from '@brand';
+import { vocab } from './brand-vocabulary';
+import { connectionScope } from './connection-scope';
 import { sharedRead } from './shared-read';
 import { inTauri } from './transport/tauri-runtime';
 import { TauriClioTransport } from './transport/tauri-transport';
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 
 export interface ConnectionSettings {
   endpoint: string;
@@ -61,6 +64,91 @@ export class InfrastructureTargetGoneError extends Error {
     super(t`${label} is not known on this computer. Remove it and deploy it again to reconnect.`);
     this.name = 'InfrastructureTargetGoneError';
   }
+}
+
+/**
+ * Error with localized, user-safe text suitable for surfacing directly in
+ * connection settings without exposing raw transport, OS, or secret details.
+ */
+export class ConnectionUserFacingError extends Error {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = 'ConnectionUserFacingError';
+  }
+}
+
+/** Localized persistence or rollback-cleanup failure when saving connection state. */
+export class ConnectionPersistenceError extends ConnectionUserFacingError {
+  readonly cleanupIncomplete: boolean;
+  readonly cleanupAction?: 'clear' | 'restore';
+
+  constructor(
+    message: string,
+    options?: ErrorOptions & { cleanupIncomplete?: boolean; cleanupAction?: 'clear' | 'restore' },
+  ) {
+    super(message, options);
+    this.name = 'ConnectionPersistenceError';
+    this.cleanupIncomplete = Boolean(options?.cleanupIncomplete);
+    this.cleanupAction = options?.cleanupAction;
+  }
+}
+
+export function isIncompleteSignInCleanupError(error: unknown): boolean {
+  return error instanceof ConnectionPersistenceError && error.cleanupIncomplete;
+}
+
+/**
+ * User-safe localized error text for a connection removal failure.
+ * Preserves messages explicitly constructed as `ConnectionUserFacingError`
+ * (including `ConnectionPersistenceError` and incomplete-rollback details),
+ * while replacing raw transport, OS, or storage exceptions with `fallback`.
+ */
+export function safeConnectionRemovalError(error: unknown, fallback: string): string {
+  if (error instanceof ConnectionUserFacingError && error.message.trim()) {
+    return error.message;
+  }
+  return fallback;
+}
+
+function safeConnectionTargetName(
+  connection: Pick<ConnectionSettings, 'endpoint' | 'label'>,
+): string {
+  const label = connection.label?.trim();
+  if (label) return label;
+  try {
+    const parsed = new URL(connection.endpoint);
+    if (parsed.host) return parsed.host;
+  } catch {
+    // Fall through to query/fragment-stripped endpoint.
+  }
+  return connection.endpoint.split(/[?#]/)[0]?.trim() || vocab.agent;
+}
+
+/**
+ * Surface a safe localized warning when a superseded or cancelled connection
+ * attempt could not clear or restore a saved sign-in, without exposing raw
+ * details, reading secrets, or implying the newer selection failed.
+ */
+export function warnIncompleteSignInCleanup(
+  connection: Pick<ConnectionSettings, 'endpoint' | 'label'>,
+  modeOrError?: 'clear' | 'restore' | unknown,
+): void {
+  const mode =
+    modeOrError === 'restore' || modeOrError === 'clear'
+      ? modeOrError
+      : modeOrError instanceof ConnectionPersistenceError && modeOrError.cleanupAction === 'restore'
+        ? 'restore'
+        : 'clear';
+  const target = safeConnectionTargetName(connection);
+  if (mode === 'restore') {
+    toast.warning(t`Could not restore saved sign-in for ${ph({ target })}`, {
+      description: t`An earlier connection attempt did not finish, and the previous saved sign-in could not be restored. You may need to sign in again.`,
+    });
+    return;
+  }
+  toast.warning(t`Could not clear saved sign-in for ${ph({ target })}`, {
+    description: t`An earlier connection attempt did not finish, and its saved sign-in could not be cleared. Your current selection was not affected.`,
+  });
 }
 
 /**
@@ -163,8 +251,8 @@ export function normalizeEndpoint(value: string): string {
 class SharedStatusRepository extends ClioRepository {
   readonly #flightKey: string;
 
-  public constructor(transport: ClioTransport, flightKey: string) {
-    super(transport);
+  public constructor(transport: ClioTransport, flightKey: string, clientMetadataScope: string) {
+    super(transport, clientMetadataScope);
     this.#flightKey = flightKey;
   }
 
@@ -191,8 +279,10 @@ export function createRepository(settings: ConnectionSettings): ClioRepository {
   const transport = inTauri()
     ? new TauriClioTransport(settings)
     : new BrowserClioTransport(settings);
+  const scope = connectionScope(settings);
   return new SharedStatusRepository(
     transport,
-    `${inTauri() ? 'tauri' : 'browser'}\n${settings.endpoint}\n${settings.token ?? ''}`,
+    `${inTauri() ? 'tauri' : 'browser'}\n${scope}`,
+    scope,
   );
 }

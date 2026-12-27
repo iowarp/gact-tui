@@ -26,14 +26,16 @@ import { ph, t } from '@lingui/core/macro';
 
 function ReloadPage({ pageId, label }: { pageId: string; label: string }) {
   const repository = useRepository();
-  const state = usePluginPageState(pageId);
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
+  const state = usePluginPageState(pageId, scope);
   const stillWaiting = state?.status === 'loading' && state.stillWaiting;
   return (
     <HeaderIconButton
       disabled={state?.status === 'loading' && !stillWaiting}
       icon={<RefreshIcon />}
       label={t`Reload ${ph({ label })}`}
-      onClick={() => void openPluginPage(repository, pageId, { retry: stillWaiting })}
+      onClick={() => void openPluginPage(repository, pageId, { retry: stillWaiting, scope })}
     />
   );
 }
@@ -72,7 +74,9 @@ export function PluginPageRoute() {
     pages.isPlaceholderData ||
     ((pages.data?.length ?? 0) === 0 && pagesUpdateCount < 30);
   const workspaceId =
-    workspaceIdFromRoute(returnRouteFromState(location.state, settings.endpoint)) ?? '';
+    workspaceIdFromRoute(
+      returnRouteFromState(location.state, settings.endpoint, connectionScope(settings)),
+    ) ?? '';
   const label = isCompute ? t`Compute` : page ? localizedPluginPageTitle(page) : '';
   return (
     <ClioAppShell

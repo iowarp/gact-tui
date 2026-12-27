@@ -58,7 +58,8 @@ export function useRailSessionCount(workspaceId: string, enabled: boolean): numb
   const count = useQuery({
     queryKey: queryKeys.key('session-pages', settings.endpoint, workspaceId, 'count'),
     // One row is cheaper to finish than to cancel and refetch on a remount.
-    queryFn: () => repository.sessionPage({ workspaceId, kinds: PRIMARY_SESSION_KINDS, limit: 1 }),
+    queryFn: ({ signal }) =>
+      repository.sessionPage({ workspaceId, kinds: PRIMARY_SESSION_KINDS, limit: 1 }, signal),
     select: (page) => page.total ?? undefined,
     enabled: enabled && Boolean(workspaceId),
     refetchOnWindowFocus: false,

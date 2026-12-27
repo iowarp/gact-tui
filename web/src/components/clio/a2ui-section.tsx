@@ -3,6 +3,7 @@ import type { ArtifactSectionSample } from '@clio/core/v3';
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { t, ph } from '@lingui/core/macro';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import {
@@ -134,15 +135,20 @@ function draw(
 
 /** `clio.section.v1`: a field along a path against a vertical coordinate. */
 export function ClioSection(props: SectionProps) {
-  const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
+  return <ClioSectionContent key={`${scope}\u0000${props.sectionUri}`} {...props} scope={scope} />;
+}
+
+function ClioSectionContent({ scope, ...props }: SectionProps & { scope: string }) {
+  const repository = useRepository();
   const artifactId = /^artifact:\/\/(artifact_[A-Za-z0-9_-]+)$/u.exec(props.sectionUri)?.[1];
   const [variable, setVariable] = useState(props.variable);
   const [hover, setHover] = useState<{ distance: number; level: number; value: number | null }>();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sample = useQuery({
     enabled: Boolean(artifactId),
-    queryKey: queryKeys.key('artifact-section', settings.endpoint, artifactId, variable),
+    queryKey: queryKeys.key('artifact-section', scope, artifactId, variable),
     queryFn: ({ signal }) =>
       repository.artifactSectionQuery(artifactId!, { variable, width: 800, height: 400 }, signal),
   });

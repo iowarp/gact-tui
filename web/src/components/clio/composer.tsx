@@ -13,7 +13,12 @@ import { composerDelivery } from '@/hooks/use-composer-delivery';
 import { useStableCallback } from '@/hooks/use-stable-callback';
 import { ComposerToolbarControls } from './composer-toolbar-controls';
 import { ComposerToolbarStatus } from './composer-toolbar-status';
-import { useComposerHeldSend } from './use-composer-held-send';
+import {
+  useComposerArrivalSend,
+  useComposerHeldSend,
+  type ArrivalSendRecord,
+  type HeldSendRecord,
+} from './use-composer-held-send';
 import { ModelFitNotice } from './model-fit-notice';
 import { useComposerModelSelection } from './use-composer-model-selection';
 import { useSpotterAvailability } from '@/hooks/use-spotter-availability';
@@ -66,6 +71,9 @@ import type { ClioComposerProps } from './composer-types';
 import { useComposerDraftInsertion } from './use-composer-draft-insertion';
 import { useComposerFocus } from './use-composer-focus';
 import { useComposerSavedDrafts } from './use-composer-saved-drafts';
+import { useComposerVoice, useComposerVoiceOwner } from './use-composer-voice';
+import { AddToVocabularyPopover } from './add-to-vocabulary';
+import { VoiceButton, VoiceInlineNotice, VoiceListeningControls } from './voice-button';
 import { plural, t, ph } from '@lingui/core/macro';
 import { formatLocale } from '@/lib/locale-format';
 
@@ -93,6 +101,7 @@ export function ClioComposer({
   capabilitiesPending = false,
   workspaceId = '',
   sessionId,
+  externalAgentControl,
   commands = [],
   commandsState = 'ready',
   summonTargets: summonTargetsProp,
@@ -130,6 +139,8 @@ export function ClioComposer({
   focusRequestKey,
   autoFocus = false,
   sendOnArrival = false,
+  onArrivalBeforeDispatch,
+  onArrivalCancel,
   onHeldChange,
   initiallyHeld = false,
   variant = 'docked',
@@ -141,10 +152,11 @@ export function ClioComposer({
 }: ClioComposerProps) {
   const spotterAvailability = useSpotterAvailability(workspaceId);
   const {
+    explicit: explicitModelSelection,
     missing: missingModel,
     selectedOption: resolvedSelectedOption,
     selectModel,
-  } = useComposerModelSelection(modelOptions, provider, model, connecting, picks);
+  } = useComposerModelSelection(modelOptions, provider, model, connecting, picks, !sessionId);
   // While the catalog is still loading for a conversation that already ran on a
   // model, keep displaying that model rather than flashing "Choose a model".
   const selectedOption =
@@ -188,6 +200,7 @@ export function ClioComposer({
   const [uploadProgress, setUploadProgress] = useState<ResourceUploadProgress>();
   const [fileUploadOpen, setFileUploadOpen] = useState(false);
   const [removingAttachment, setRemovingAttachment] = useState(false);
+  const [hasAttachedFiles, setHasAttachedFiles] = useState(false);
   const [internalReferences, setInternalReferences] = useState<readonly InlineReferenceSelection[]>(
     [],
   );
@@ -235,46 +248,6 @@ export function ClioComposer({
   const offline = stream === 'offline' || stream === 'reconnecting' || stream === 'gapped';
   const streamOpening = stream === 'connecting';
   const awaitingService = connecting || offline || streamOpening;
-  const heldSend = useComposerHeldSend(awaitingService, rootRef, nextDeliveryRef, initiallyHeld);
-  const onHeldChangeRef = useRef(onHeldChange);
-  useEffect(() => {
-    onHeldChangeRef.current = onHeldChange;
-  }, [onHeldChange]);
-  useEffect(() => {
-    onHeldChangeRef.current?.(heldSend.held);
-  }, [heldSend.held]);
-  // A first message sent while the local service was starting goes out once, as soon
-  // as the composer can send it.
-  // It is checked after every render until the send square is enabled, because
-  // the model catalog and the session defaults can finish after the service is ready.
-  const arrivalSendRef = useRef(sendOnArrival);
-  const [arrivalPending, setArrivalPending] = useState(sendOnArrival);
-  // Sent without a model, the service refuses it: the message waits for the pick instead.
-  const arrivalNeedsModel = !selectedOption;
-  useEffect(() => {
-    if (!arrivalSendRef.current || awaitingService || arrivalNeedsModel) return;
-    const frame = window.requestAnimationFrame(() => {
-      const form = rootRef.current?.querySelector('form');
-      const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
-      if (!arrivalSendRef.current || !form || !submit || submit.disabled) return;
-      arrivalSendRef.current = false;
-      setArrivalPending(false);
-      nextDeliveryRef.current = composerDelivery(state, false);
-      form.requestSubmit();
-    });
-    return () => window.cancelAnimationFrame(frame);
-  });
-  const retrySend = (delivery: MessageDelivery | 'queued' | undefined) => {
-    const form = rootRef.current?.querySelector('form');
-    const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
-    if (!form || !submit) return;
-    if (submit.disabled || awaitingService) {
-      if (awaitingService) heldSend.hold(delivery ?? composerDelivery(state, false));
-      return;
-    }
-    nextDeliveryRef.current = delivery;
-    form.requestSubmit();
-  };
   const attachmentRefused = (error: { code: string; message: string; files?: string[] }) => {
     if (error.code === 'max_file_size') {
       const [first, ...rest] = error.files ?? [];
@@ -337,7 +310,7 @@ export function ClioComposer({
   });
   // Ctrl+S (⌘S) puts the draft aside in the dash; Up in an empty editor brings
   // the newest back. Restoring over a draft puts that one aside first.
-  const { savedDraftKey, savedDrafts, draftEmpty, restoreSavedDraft } = useComposerSavedDrafts({
+  const { savedDraftKey, savedDrafts, restoreSavedDraft } = useComposerSavedDrafts({
     sessionId,
     workspaceId,
     input,
@@ -350,6 +323,71 @@ export function ClioComposer({
     rootRef,
     inputRef,
   });
+  const { ownerKey: voiceOwnerKey, isListeningHere: voiceListening } = useComposerVoiceOwner(
+    workspaceId,
+    sessionId,
+  );
+  const catalogBlocking = catalogPreparing && state !== 'running';
+  const submitBlocked = Boolean(disabled || connectedSources.pending || removingAttachment);
+  const submitOrVoiceBlocked = submitBlocked || voiceListening;
+  const hasDraftContent = Boolean(input.trim() || selectedReferences.length || annotations.length);
+  const hasSendableContent = hasDraftContent || hasAttachedFiles;
+  const modelLoading = !awaitingService && modelCatalogStatus === 'loading' && !selectedOption;
+  const modelSettling =
+    !input.trim().startsWith('/') && modelCatalogStatus === 'loading' && !selectedOption;
+  const holdableWait = awaitingService || catalogBlocking || modelSettling;
+  const canHoldSend = hasSendableContent && !submitOrVoiceBlocked && holdableWait;
+  const readyToSubmit = !holdableWait && !submitOrVoiceBlocked && hasSendableContent;
+  const heldSend = useComposerHeldSend({
+    ready: readyToSubmit,
+    hasContent: hasSendableContent,
+    scopeKey: savedDraftKey,
+    rootRef,
+    nextDeliveryRef,
+    initiallyHeld,
+    onHeldChange,
+    slot: picks?.slot<HeldSendRecord | null>('held-send'),
+  });
+  const arrivalNeedsModel = !input.trim().startsWith('/') && !selectedOption;
+  const arrivalSend = useComposerArrivalSend({
+    sendOnArrival,
+    ready: readyToSubmit,
+    hasContent: hasSendableContent,
+    needsModel: arrivalNeedsModel,
+    state,
+    rootRef,
+    nextDeliveryRef,
+    slot: picks?.slot<ArrivalSendRecord | null>('arrival-send'),
+    onBeforeDispatch: onArrivalBeforeDispatch,
+    onCancel: onArrivalCancel,
+  });
+  const pendingSend = heldSend.held || arrivalSend.pending;
+  const voiceDisabled = Boolean(disabled || pendingSend);
+  const waitingForModel =
+    arrivalSend.pending && arrivalNeedsModel && modelCatalogStatus !== 'loading';
+  const { cancel: cancelHeldSend } = heldSend;
+  const { cancel: cancelArrivalSend } = arrivalSend;
+  const cancelPendingSend = useCallback(() => {
+    cancelHeldSend();
+    cancelArrivalSend();
+    focusEditorSoon();
+  }, [cancelArrivalSend, cancelHeldSend, focusEditorSoon]);
+  const retrySend = (delivery: MessageDelivery | 'queued' | undefined) => {
+    if (voiceListening) return;
+    const form = rootRef.current?.querySelector('form');
+    const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (!form || !submit) return;
+    if (submit.disabled || holdableWait) {
+      if (canHoldSend && !arrivalSend.pending) {
+        heldSend.hold(delivery ?? composerDelivery(state, false));
+      }
+      return;
+    }
+    heldSend.cancel();
+    arrivalSend.cancel();
+    nextDeliveryRef.current = delivery;
+    form.requestSubmit();
+  };
   useShortcut('composer-focus', () => focusComposerEditor(inputRef.current), {
     enabled: !disabled,
   });
@@ -375,6 +413,31 @@ export function ClioComposer({
     disabled,
   });
 
+  const summonTargetNames = useMemo(
+    () => summonRows.map((target) => target.label),
+    [summonRows],
+  );
+  const resourceNames = useMemo(
+    () => resources.map((resource) => resource.name ?? '').filter(Boolean),
+    [resources],
+  );
+  const voice = useComposerVoice({
+    disabled: voiceDisabled,
+    ownerKey: voiceOwnerKey,
+    sessionId,
+    workspaceId,
+    picks,
+    input,
+    latestInputRef,
+    setInput,
+    inlineReferences: sourceAttachments.inlineReferences,
+    setInlineReferences: sourceAttachments.setInlineReferences,
+    summonTargetNames,
+    resourceNames,
+    rootRef,
+    inputRef,
+  });
+
   // Stable handlers for the memoized toolbar, so a keystroke doesn't re-render its menus.
   const openSources = useStableCallback(() => connectedSources.open?.());
   const openReferencePicker = useStableCallback(() => composerReferences.openPicker());
@@ -386,6 +449,10 @@ export function ClioComposer({
   const changeModel = useStableCallback((option: ClioModelOption) => {
     selectModel(option);
     keepOfferedEffort(option.reasoning);
+    onModelChange?.(option);
+  });
+  const confirmModel = useStableCallback((option: ClioModelOption) => {
+    selectModel(option);
     onModelChange?.(option);
   });
   // PromptInput's attachment context depends on this; a fresh one per keystroke
@@ -417,8 +484,37 @@ export function ClioComposer({
             )
           : 'w-full',
       )}
+      onKeyDown={(event) => {
+        if (voice.isListeningHere && event.key === 'Escape') {
+          event.preventDefault();
+          voice.discardDictation();
+        }
+      }}
       ref={rootRef}
     >
+      <span aria-live="polite" className="sr-only" role="status">
+        {voice.liveAnnouncement}
+      </span>
+      {voice.vocabSelection ? (
+        <AddToVocabularyPopover
+          key={voice.ownerKey}
+          anchorRect={voice.vocabSelection.rect}
+          onCancel={voice.handleCancelVocabularyPopover}
+          onDismissOutside={voice.handleUnpinVocabularySelection}
+          onDismissTrigger={voice.handleDismissVocabularyTrigger}
+          onExpand={voice.handleExpandVocabularyPopover}
+          onSubmit={voice.handleAddVocabularyTerm}
+          onTabBackward={voice.handleCancelVocabularyPopover}
+          onTabForward={() => {
+            voice.handleUnpinVocabularySelection();
+            const nextControl = rootRef.current?.querySelector<HTMLElement>(
+              '[data-slot="composer-voice-notice"] button:not([disabled]), [data-slot="composer-voice-problem"] button:not([disabled]), [data-slot="composer-toolbar"] button:not([disabled])',
+            );
+            nextControl?.focus();
+          }}
+          selectedText={voice.vocabSelection.trimmed}
+        />
+      ) : null}
       <ComposerRunAnnouncer queued={queuedMessages.length} sending={sending} state={state} />
       {showCommands ? (
         <ClioComposerCommandMenu
@@ -435,6 +531,7 @@ export function ClioComposer({
               const form = rootRef.current?.querySelector('form');
               const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
               if (!form || submit?.disabled) return;
+              heldSend.cancel();
               nextDeliveryRef.current = composerDelivery(state, false);
               form.requestSubmit();
             });
@@ -501,12 +598,23 @@ export function ClioComposer({
         multiple
         onError={onAttachmentError}
         onSubmit={async ({ files, text }) => {
+          if (voiceListening) {
+            throw new Error('Finish dictation before sending.');
+          }
+          if (holdableWait) {
+            if (canHoldSend && !arrivalSend.pending)
+              heldSend.hold(nextDeliveryRef.current ?? composerDelivery(state, false));
+            throw new Error('Composer is waiting to finish connecting before sending.');
+          }
+          heldSend.cancel();
+          arrivalSend.cancel();
           if (connectedSources.pending)
             throw new Error('Wait for the folder attachment or remove it before sending.');
           if (removingAttachment) throw new Error('Wait for the attachment to be removed.');
           const trimmed = text.trim();
           if (trimmed || files.length > 0 || selectedReferences.length > 0 || annotations.length) {
             if (trimmed.startsWith('/')) {
+              nextDeliveryRef.current = undefined;
               const [enteredId = '', ...parts] = trimmed.split(/\s+/);
               const { command, qualified } = commandForName(commands, enteredId);
               if (qualified) {
@@ -530,10 +638,15 @@ export function ClioComposer({
                 toast.error(t`Commands are unavailable for this session`);
                 return;
               }
+              const commandSubmission = picks?.draft?.captureSubmission?.(trimmed);
               restoreFocusAfterSubmitRef.current = true;
               try {
                 await onCommand({ commandId: command.id, input: parts.join(' ') });
-                if (latestInputRef.current.trim() === trimmed) setInput('');
+                if (commandSubmission) {
+                  commandSubmission.clearIfUnchanged();
+                } else if (latestInputRef.current.trim() === trimmed) {
+                  setInput('');
+                }
               } catch (error) {
                 // PromptInput swallows a rejected submit so the draft survives;
                 // without this the refusal would never reach the person.
@@ -542,78 +655,97 @@ export function ClioComposer({
                 });
                 throw error;
               } finally {
+                commandSubmission?.release();
                 restoreInputFocusWhenReady();
               }
               return;
             }
             const picked = selectedReferences.map(({ reference }) => toMessagePart(reference));
+            const draftSubmission = picks?.draft?.captureSubmission?.(trimmed);
             restoreFocusAfterSubmitRef.current = true;
             setUploadFailure(undefined);
             uploadingFilenameRef.current = undefined;
             try {
-              await onSubmit({
-                behavior: messageBehavior,
-                delivery:
-                  state !== 'running'
-                    ? 'start'
-                    : // A send held from before the run began queues behind it.
-                      nextDeliveryRef.current && nextDeliveryRef.current !== 'start'
-                      ? nextDeliveryRef.current
-                      : 'queued',
-                files,
-                references: [
-                  ...picked,
-                  // An `@name` typed in full that exactly names a summon target is one too.
-                  ...typedSummons(text, summonTargets, picked),
-                  ...commentSessionParts(annotations),
-                ],
-                // Each typed reference stays where it was typed, as `@path` /
-                // `@label`; attached sources live in the tray, not the sentence.
-                text: withReferenceMentions(text, sourceAttachments.inlineReferences).trim(),
-                provider: selectedOption?.providerId,
-                model: selectedOption?.id,
-                onUploadProgress: (progress) => {
-                  uploadingFilenameRef.current = progress.filename;
-                  setUploadProgress(progress);
-                },
-                ...(variant === 'welcome' &&
-                spotter.value &&
-                messageBehavior.confirmation_policy === 'spotter-ai'
-                  ? { spotterModel: spotter.value }
-                  : {}),
-              });
-            } catch (error) {
-              setRefused(storeRefusal(error));
-              const reason = composerFailureReason(error, t`The service rejected it.`);
-              const failedFile = uploadingFilenameRef.current;
-              const retryDelivery = nextDeliveryRef.current;
-              setUploadProgress(undefined);
-              setUploadFailure({ filename: failedFile, message: reason });
-              toast.error(
-                failedFile
-                  ? t`${failedFile} could not be uploaded`
-                  : unreadableReply(error)
-                    ? t`Message may have been sent`
-                    : state === 'running'
-                      ? t`Message was not accepted`
-                      : t`Message was not sent`,
-                {
-                  description: t`${reason} Your message is still here.`,
-                  action: { label: t`Retry`, onClick: () => retrySend(retryDelivery) },
-                },
-              );
-              throw error;
+              try {
+                await onSubmit({
+                  behavior: messageBehavior,
+                  delivery:
+                    state !== 'running'
+                      ? 'start'
+                      : // A send held from before the run began queues behind it.
+                        nextDeliveryRef.current && nextDeliveryRef.current !== 'start'
+                        ? nextDeliveryRef.current
+                        : 'queued',
+                  files,
+                  references: [
+                    ...picked,
+                    // An `@name` typed in full that exactly names a summon target is one too.
+                    ...typedSummons(text, summonTargets, picked),
+                    ...commentSessionParts(annotations),
+                  ],
+                  // Each typed reference stays where it was typed, as `@path` /
+                  // `@label`; attached sources live in the tray, not the sentence.
+                  text: withReferenceMentions(text, sourceAttachments.inlineReferences).trim(),
+                  provider:
+                    selectedOption?.providerId ??
+                    (explicitModelSelection ? missingModel?.providerId : undefined),
+                  model:
+                    selectedOption?.id ??
+                    (explicitModelSelection ? missingModel?.modelId : undefined),
+                  onUploadProgress: (progress) => {
+                    uploadingFilenameRef.current = progress.filename;
+                    setUploadProgress(progress);
+                  },
+                  ...(variant === 'welcome' &&
+                  spotter.value &&
+                  messageBehavior.confirmation_policy === 'spotter-ai'
+                    ? { spotterModel: spotter.value }
+                    : {}),
+                });
+              } catch (error) {
+                setRefused(storeRefusal(error));
+                const reason = composerFailureReason(error, t`The service rejected it.`);
+                const failedFile = uploadingFilenameRef.current;
+                const retryDelivery = nextDeliveryRef.current;
+                setUploadProgress(undefined);
+                setUploadFailure({ filename: failedFile, message: reason });
+                toast.error(
+                  failedFile
+                    ? t`${failedFile} could not be uploaded`
+                    : unreadableReply(error)
+                      ? t`Message may have been sent`
+                      : state === 'running'
+                        ? t`Message was not accepted`
+                        : t`Message was not sent`,
+                  {
+                    description: t`${reason} Your message is still here.`,
+                    action: { label: t`Retry`, onClick: () => retrySend(retryDelivery) },
+                  },
+                );
+                throw error;
+              } finally {
+                setUploadProgress(undefined);
+                restoreInputFocusWhenReady();
+              }
+              nextDeliveryRef.current = undefined;
+              setRefused(undefined);
+              await sourceAttachments.keep();
+              if (draftSubmission) {
+                draftSubmission.clearIfUnchanged();
+                if (draftSubmission.isOriginActive()) {
+                  window.dispatchEvent(new Event('clio:message-sent'));
+                }
+              } else {
+                if (latestInputRef.current.trim() === trimmed) {
+                  setInput('');
+                  setSelectedReferences([]);
+                  onAnnotationsChange?.([]);
+                }
+                window.dispatchEvent(new Event('clio:message-sent'));
+              }
             } finally {
-              setUploadProgress(undefined);
-              restoreInputFocusWhenReady();
+              draftSubmission?.release();
             }
-            nextDeliveryRef.current = undefined;
-            setRefused(undefined);
-            await sourceAttachments.keep();
-            if (latestInputRef.current.trim() === trimmed) setInput('');
-            setSelectedReferences([]);
-            onAnnotationsChange?.([]);
-            window.dispatchEvent(new Event('clio:message-sent'));
           }
         }}
       >
@@ -624,6 +756,7 @@ export function ClioComposer({
           onFolderFiles={connectedSources.drop}
         />
         <ClioComposerAttachments
+          onHasFilesChange={setHasAttachedFiles}
           onPrepareFiles={onPrepareFiles}
           onDiscardFiles={onDiscardFiles}
           onRemovingChange={setRemovingAttachment}
@@ -659,31 +792,102 @@ export function ClioComposer({
           className="min-h-6 p-0 text-ui leading-6"
           disabled={disabled}
           expanded={popoverOpen}
-          onCaretChange={composerReferences.onCaretChange}
+          onCaretChange={(offset) => {
+            composerReferences.onCaretChange(offset);
+            voice.onCaretChange(offset);
+          }}
           onChange={setInput}
           onOpenReference={onOpenReference}
           onReferencesChange={sourceAttachments.setInlineReferences}
-          placeholder={placeholder}
+          onSelectionChange={voice.onSelectionChange}
+          placeholder={voice.isListeningHere ? t`Listening` : placeholder}
           popoverId={showCommands ? commandPopoverId : composerReferences.popoverId}
+          readOnly={voice.isListeningHere}
           ref={inputRef}
           references={sourceAttachments.inlineReferences}
+          unsettledRange={voice.unsettledRange}
           value={input}
           onKeyDown={(event) => {
+            if (voice.isListeningHere) {
+              if (event.key === 'Escape') {
+                event.preventDefault();
+                voice.discardDictation();
+                return;
+              }
+              if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                voice.finishDictation();
+                return;
+              }
+              return;
+            }
             if (composerReferences.handleKeyDown(event)) return;
+            if (
+              event.key === 'Tab' &&
+              !event.shiftKey &&
+              !event.ctrlKey &&
+              !event.altKey &&
+              !event.metaKey &&
+              !popoverOpen &&
+              voice.vocabSelection
+            ) {
+              event.preventDefault();
+              voice.handleExpandVocabularyPopover();
+              const trigger = document.querySelector<HTMLElement>(
+                '[data-slot="add-to-vocabulary-trigger"]',
+              );
+              if (trigger) {
+                trigger.focus();
+              } else {
+                window.requestAnimationFrame(() => {
+                  document
+                    .querySelector<HTMLElement>('[data-slot="add-to-vocabulary-trigger"]')
+                    ?.focus();
+                });
+              }
+              return;
+            }
+            if (
+              event.key === 'Escape' &&
+              !popoverOpen &&
+              pendingSend &&
+              state !== 'running' &&
+              state !== 'queued'
+            ) {
+              event.preventDefault();
+              cancelPendingSend();
+              return;
+            }
             if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
             event.preventDefault();
             const form = event.currentTarget.closest('form');
             const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
             // No submit square (Stop shows while work runs with nothing typed): nothing to send.
-            if (!submit || submit.disabled || awaitingService) {
-              const delivery = composerDelivery(state, event.ctrlKey || event.metaKey);
-              if (submit && awaitingService && !draftEmpty) heldSend.hold(delivery);
+            if (!submit) return;
+            const delivery = composerDelivery(state, event.ctrlKey || event.metaKey);
+            if (submit.disabled || holdableWait) {
+              if (canHoldSend && !arrivalSend.pending) heldSend.hold(delivery);
               return;
             }
-            nextDeliveryRef.current = composerDelivery(state, event.ctrlKey || event.metaKey);
+            heldSend.cancel();
+            arrivalSend.cancel();
+            nextDeliveryRef.current = delivery;
             form?.requestSubmit();
           }}
         />
+        {!voice.isListeningHere && (voice.localProblem || voice.addedTermNotice) ? (
+          <div className="pt-1.5">
+            <VoiceInlineNotice
+              addedTerm={voice.addedTermNotice}
+              onDismiss={voice.dismissLocalProblem}
+              onOpenVoiceSettings={voice.openVoiceSettings}
+              onRetry={() => void voice.startDictation()}
+              onUndoTerm={voice.handleUndoAddedTerm}
+              problem={voice.localProblem}
+              retryDisabled={voiceDisabled}
+            />
+          </div>
+        ) : null}
         <TooltipProvider>
           <PromptInputFooter
             className="@container/composer mt-3 -ml-1.5 min-h-[30px] w-[calc(100%+0.375rem)] min-w-0 cursor-default flex-nowrap justify-start gap-[2px] p-0 font-normal group-has-[>input]/input-group:pb-0"
@@ -705,16 +909,19 @@ export function ClioComposer({
               onBehaviorChange={chooseBehavior}
               activityControl={activityControl}
               workSummary={workSummary}
+              externalAgentControl={externalAgentControl}
               spotterAvailability={spotterAvailability}
               spotterModel={spotter.value}
               onSpotterModelChange={setSpotterModel}
               modelCatalogStatus={modelCatalogStatus}
+              modelLoading={modelLoading}
               modelOptions={modelOptions}
               onRetryModelCatalog={onRetryModelCatalog ? retryModelCatalog : undefined}
               selectedModel={selectedOption}
               modelProblemLabel={modelProblem?.label}
               modelProblemDetail={modelProblem?.detail}
               onModelChange={changeModel}
+              onModelReselect={!sessionId ? confirmModel : undefined}
               reasoningPending={
                 (connecting || modelCatalogStatus === 'loading') &&
                 !selectedOption?.reasoning?.levels?.length
@@ -724,36 +931,58 @@ export function ClioComposer({
                 selectedOption?.reasoning,
               )}
               unrecognizedEffort={unrecognizedEffort}
-            />
-            <ComposerToolbarStatus
-              connecting={connecting || (streamOpening && heldSend.held)}
-              held={heldSend.held}
-              offline={offline}
-              sending={sendingSlow && !uploadProgress}
-              preparing={catalogPreparing && state !== 'running'}
-              waitingForModel={
-                arrivalPending && arrivalNeedsModel && modelCatalogStatus !== 'loading'
+              voiceListeningControl={
+                voice.isListeningHere ? (
+                  <VoiceListeningControls
+                    elapsedMs={voice.elapsedMs}
+                    finishing={voice.isFinishingHere}
+                    levels={voice.levels}
+                    onDiscard={voice.discardDictation}
+                  />
+                ) : undefined
               }
+            />
+            {!voice.isListeningHere || pendingSend ? (
+              <ComposerToolbarStatus
+                connecting={connecting || (streamOpening && pendingSend)}
+                held={pendingSend}
+                loadingModels={modelSettling && pendingSend}
+                offline={offline}
+                onCancelPending={pendingSend ? cancelPendingSend : undefined}
+                sending={sendingSlow && !uploadProgress}
+                preparing={catalogBlocking}
+                waitingForModel={waitingForModel}
+              />
+            ) : null}
+            <VoiceButton
+              ready={voice.isReady}
+              active={voice.isListeningHere}
+              activeDownload={voice.activeDownload}
+              disabled={disabled || (pendingSend && !voice.isListeningHere)}
+              finishing={voice.isFinishingHere}
+              menuOpen={voice.menuOpen}
+              menuReason={voice.menuReason}
+              onClick={voice.handleMicClick}
+              onMenuOpenChange={voice.setMenuOpen}
+              onOpenVoiceSettings={voice.openVoiceSettings}
+              onStartDictation={(override) => void voice.startDictation(override)}
             />
             <ComposerSubmitControls
               state={state}
-              hasContent={Boolean(input.trim() || selectedReferences.length || annotations.length)}
+              hasContent={hasDraftContent}
               referenced={selectedReferences.length > 0 || annotations.length > 0}
-              disabled={
-                controlsDisabled ||
-                (catalogPreparing && state !== 'running') ||
-                connectedSources.pending ||
-                removingAttachment
-              }
+              disabled={submitOrVoiceBlocked}
               onSubmit={(event) => {
                 const delivery = composerDelivery(state, event.ctrlKey || event.metaKey);
-                // Send while the service is starting or reconnecting keeps the message
-                // and sends it once the service can take it, as Enter does.
-                if (awaitingService) {
+                // Send while the service is starting, reconnecting, or settling keeps the
+                // message and sends it once ready, as Enter does.
+                if (holdableWait) {
                   event.preventDefault();
-                  heldSend.hold(delivery);
+                  if (canHoldSend && !arrivalSend.pending) heldSend.hold(delivery);
                   return;
                 }
+                heldSend.cancel();
+                arrivalSend.cancel();
                 nextDeliveryRef.current = delivery;
               }}
               onStop={onStop}

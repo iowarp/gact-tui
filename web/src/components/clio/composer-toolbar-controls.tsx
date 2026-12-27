@@ -25,19 +25,23 @@ export interface ComposerToolbarControlsProps {
   onBehaviorChange: (behavior: MessageBehavior) => void;
   activityControl?: ReactNode;
   workSummary?: ReactNode;
+  externalAgentControl?: ReactNode;
   spotterAvailability?: SpotterAvailability;
   spotterModel: string;
   onSpotterModelChange: (ref: string) => void;
   modelCatalogStatus: 'error' | 'loading' | 'ready';
+  modelLoading: boolean;
   modelOptions: readonly ClioModelOption[];
   onRetryModelCatalog?: (providerId?: string) => void;
   selectedModel?: ClioModelOption;
   modelProblemLabel?: string;
   modelProblemDetail?: string;
   onModelChange: (option: ClioModelOption) => void;
+  onModelReselect?: (option: ClioModelOption) => void;
   reasoningPending: boolean;
   defaultEffortLabel: string;
   unrecognizedEffort?: string;
+  voiceListeningControl?: ReactNode;
 }
 
 /**
@@ -62,19 +66,23 @@ export const ComposerToolbarControls = memo(function ComposerToolbarControls({
   onBehaviorChange,
   activityControl,
   workSummary,
+  externalAgentControl,
   spotterAvailability,
   spotterModel,
   onSpotterModelChange,
   modelCatalogStatus,
+  modelLoading,
   modelOptions,
   onRetryModelCatalog,
   selectedModel,
   modelProblemLabel,
   modelProblemDetail,
   onModelChange,
+  onModelReselect,
   reasoningPending,
   defaultEffortLabel,
   unrecognizedEffort,
+  voiceListeningControl,
 }: ComposerToolbarControlsProps) {
   const behavior = useMemo<MessageBehavior>(
     () => ({
@@ -107,11 +115,15 @@ export const ComposerToolbarControls = memo(function ComposerToolbarControls({
       ) : null}
       <ClioComposerBehaviorControls
         behavior={behavior}
+        listeningControl={voiceListeningControl}
         beforeModel={
-          <ClioComposerEvidenceControls
-            activityControl={activityControl}
-            workSummary={workSummary}
-          />
+          <>
+            <ClioComposerEvidenceControls
+              activityControl={activityControl}
+              workSummary={workSummary}
+            />
+            {externalAgentControl}
+          </>
         }
         spotterAvailability={spotterAvailability}
         spotterModelControl={
@@ -131,7 +143,9 @@ export const ComposerToolbarControls = memo(function ComposerToolbarControls({
         modelControl={
           <ComposerModelControl
             catalogStatus={modelCatalogStatus}
+            loading={modelLoading}
             onChange={onModelChange}
+            onReselect={onModelReselect}
             onRetryCatalog={onRetryModelCatalog}
             options={modelOptions}
             problem={problem}

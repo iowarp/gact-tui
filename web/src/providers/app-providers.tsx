@@ -7,26 +7,30 @@ import { PendingDelegationGate } from '@/components/clio/auth-delegations-panel'
 import { ShortcutSheetLauncher } from '@/components/clio/primitives/shortcut-sheet';
 import { ProviderInstallMonitor } from '@/components/clio/provider-install-jobs';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { firstMessageMetadata } from '@/lib/a2ui/first-message-metadata';
 import { readRetryDelayMs, retryRead } from '@/lib/connection-attempt';
+import { connectionScope } from '@/lib/connection-scope';
 import { QUERY_STALE_TIME_MS } from '@/lib/runtime-limits';
 import { useRepository } from '@/hooks/use-repository';
-import { ConnectionProvider } from './connection-provider';
+import { InteractiveReadinessBootstrap } from '@/hooks/use-interactive-readiness';
+import { ConnectionProvider, useConnectionSettings } from './connection-provider';
 import { AuthLiveStreamSubscriber } from './auth-live-stream-provider';
 import { AppearanceProvider } from './appearance-provider';
 import { ConversationDisplayProvider } from './conversation-display-provider';
 import { NotificationPreferencesProvider } from './notification-preferences-provider';
+import { VoiceSettingsProvider } from './voice-settings-provider';
 import { HostThemePublisher } from '@/theme/host-theme-publisher';
 
 function A2uiClientMetadataRegistrar() {
   const repository = useRepository();
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const queryClient = useQueryClient();
   useEffect(() => {
-    setA2uiClientMetadataResolver((sessionId) =>
-      firstMessageMetadata(repository, queryClient, sessionId),
-    );
-    return () => setA2uiClientMetadataResolver(undefined);
-  }, [repository, queryClient]);
+    return setA2uiClientMetadataResolver(async (sessionId) => {
+      const { firstMessageMetadata } = await import('@/lib/a2ui/first-message-metadata');
+      return firstMessageMetadata(repository, queryClient, sessionId, scope);
+    }, scope);
+  }, [repository, queryClient, scope]);
   return null;
 }
 
@@ -49,21 +53,24 @@ export function AppProviders({ children }: PropsWithChildren) {
   return (
     <QueryClientProvider client={queryClient}>
       <ConnectionProvider>
+        <InteractiveReadinessBootstrap />
         <A2uiClientMetadataRegistrar />
         <AuthLiveStreamSubscriber />
         <AppearanceProvider>
           <HostThemePublisher />
           <NotificationPreferencesProvider>
-            <ConversationDisplayProvider>
-              <ClioMotionProvider>
-                <TooltipProvider>
-                  {children}
-                  <ShortcutSheetLauncher />
-                  <ProviderInstallMonitor />
-                  <PendingDelegationGate />
-                </TooltipProvider>
-              </ClioMotionProvider>
-            </ConversationDisplayProvider>
+            <VoiceSettingsProvider>
+              <ConversationDisplayProvider>
+                <ClioMotionProvider>
+                  <TooltipProvider>
+                    {children}
+                    <ShortcutSheetLauncher />
+                    <ProviderInstallMonitor />
+                    <PendingDelegationGate />
+                  </TooltipProvider>
+                </ClioMotionProvider>
+              </ConversationDisplayProvider>
+            </VoiceSettingsProvider>
           </NotificationPreferencesProvider>
         </AppearanceProvider>
       </ConnectionProvider>

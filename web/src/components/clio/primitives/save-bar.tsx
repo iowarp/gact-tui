@@ -76,34 +76,36 @@ export const SaveBar = memo(function SaveBar({
   return (
     <div
       aria-label={t`Unsaved changes`}
-      className={cn(
-        'mt-3.5 flex h-[2.875rem] min-w-0 items-center gap-2.5 border-t border-border text-menu whitespace-nowrap',
-        className,
-      )}
+      className={cn('mt-3.5 border-t border-border text-menu', className)}
       data-slot="save-bar"
       ref={barRef}
       role="region"
     >
-      <span className="min-w-0 truncate" role="status">
-        {saving
-          ? t`Saving…`
-          : active
-            ? (label ?? plural(count, { one: '# change', other: '# changes' }))
-            : null}
-      </span>
-      {error ? (
-        <span className="min-w-0 truncate text-xs text-destructive" role="alert">
-          {error}
+      <div className="flex min-h-[2.875rem] min-w-0 items-center gap-2.5 whitespace-nowrap">
+        <span className="min-w-0 truncate" role="status">
+          {saving
+            ? t`Saving…`
+            : active
+              ? (label ?? plural(count, { one: '# change', other: '# changes' }))
+              : null}
         </span>
+        <span className="flex-1" />
+        <ShortcutKeys className="mr-1" id="save-changes" variant="caps" />
+        <Button disabled={saving || !count} onClick={onDiscard} size="sm" variant="ghost">
+          {t`Discard`}
+        </Button>
+        <Button disabled={saving || invalid || !count} onClick={onSave} size="sm">
+          {t`Save`}
+        </Button>
+      </div>
+      {error ? (
+        <p
+          className="pb-2 text-xs leading-snug whitespace-normal break-words text-destructive"
+          role="alert"
+        >
+          {error}
+        </p>
       ) : null}
-      <span className="flex-1" />
-      <ShortcutKeys className="mr-1" id="save-changes" variant="caps" />
-      <Button disabled={saving || !count} onClick={onDiscard} size="sm" variant="ghost">
-        {t`Discard`}
-      </Button>
-      <Button disabled={saving || invalid || !count} onClick={onSave} size="sm">
-        {t`Save`}
-      </Button>
     </div>
   );
 });

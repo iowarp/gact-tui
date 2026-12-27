@@ -1,3 +1,4 @@
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { VIEWER_BYTES_GC_TIME_MS } from '@/lib/runtime-limits';
 import { renderedFileText, textFileFormat } from '@/lib/file-presentation';
@@ -13,6 +14,7 @@ import { MessagesSquareIcon } from 'lucide-react';
 import {
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -29,7 +31,7 @@ import { CommentCapture, CommentToggle } from './comments/comment-capture';
 import type { CommentSurface } from './comments/comment-model';
 import {
   CommentSessionProvider,
-  commentThreadsKey,
+  commentThreadsPrefixKey,
   useCommentSession,
 } from './comments/comment-session';
 import { DocumentRefreshAction } from './document-refresh-action';
@@ -76,19 +78,7 @@ import { t, ph } from '@lingui/core/macro';
 
 const directProfiles = new Set(['markdown', 'pdf', 'latex', 'html-static']);
 
-/**
- * A document under the frame bar: its modes in Format, Comments in the
- * frame's place and its apps, working copy and PDF in the frame's Open ▾; the
- * body is only the document. On its own (a document outside a file viewer) it
- * keeps one row with the same controls, Copy and an Open ▾.
- */
-export function ClioDocumentWorkspace({
-  artifact,
-  fallbackPreview,
-  fallbackSource,
-  unavailablePreview,
-  onOpenVersion,
-}: {
+type ClioDocumentWorkspaceProps = {
   artifact: Artifact;
   fallbackPreview: ReactNode;
   fallbackSource?: string;
@@ -99,9 +89,35 @@ export function ClioDocumentWorkspace({
    * Without it the document follows the file, and the marks move to its newest version.
    */
   onOpenVersion?: (target: CommentTarget) => void;
-}) {
-  const repository = useRepository();
+};
+
+/**
+ * A document under the frame bar: its modes in Format, Comments in the
+ * frame's place and its apps, working copy and PDF in the frame's Open ▾; the
+ * body is only the document. On its own (a document outside a file viewer) it
+ * keeps one row with the same controls, Copy and an Open ▾.
+ */
+export function ClioDocumentWorkspace(props: ClioDocumentWorkspaceProps) {
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
+  return (
+    <ClioDocumentWorkspaceContent
+      key={`${scope}\u0000${props.artifact.id}\u0000${props.artifact.session_id}`}
+      scope={scope}
+      {...props}
+    />
+  );
+}
+
+function ClioDocumentWorkspaceContent({
+  scope,
+  artifact,
+  fallbackPreview,
+  fallbackSource,
+  unavailablePreview,
+  onOpenVersion,
+}: ClioDocumentWorkspaceProps & { scope: string }) {
+  const repository = useRepository();
   const queryClient = useQueryClient();
   const framed = useContext(FileViewerInformationHost) !== undefined;
   const inFrameComments = useInFrameComments();
@@ -110,11 +126,21 @@ export function ClioDocumentWorkspace({
   const ownRow = !framed && !outerHost;
   const toolbarHost = ownRow ? localHost : outerHost;
   const previewRef = useRef<HTMLDivElement>(null);
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
   const [status, setStatus] = useState('');
-  const [documentView, setDocumentView] = useRememberedView(`document:${artifact.id}`, 'preview');
+  const [documentView, setDocumentView] = useRememberedView(
+    `document:${scope}:${artifact.id}`,
+    'preview',
+  );
   const [workingCopy, setWorkingCopy] = useState<DocumentWorkingCopy>();
   const manifest = useQuery({
-    queryKey: queryKeys.key('document-manifest', settings.endpoint, artifact.id),
+    queryKey: queryKeys.key('document-manifest', scope, artifact.id),
     queryFn: ({ signal }) => repository.documentManifest(artifact.id, signal),
   });
   const needsPdfPreview = Boolean(
@@ -125,7 +151,7 @@ export function ClioDocumentWorkspace({
   // One immutable rendition is shared by preview, PDF export and native PDF opening.
   // Do not abort conversion when a tab unmounts: reopening joins the same request.
   const pdfOptions = {
-    queryKey: queryKeys.key('document-pdf', settings.endpoint, artifact.id),
+    queryKey: queryKeys.key('document-pdf', scope, artifact.id),
     queryFn: () => prepareDocumentPdf(repository, manifest.data, artifact.session_id),
     staleTime: Infinity,
     retry: false as const,
@@ -158,13 +184,14 @@ export function ClioDocumentWorkspace({
     [artifact, effectiveManifest, manifest.data],
   );
   const content = useQuery({
-    queryKey: queryKeys.key('document-content', settings.endpoint, effectiveManifest?.artifact_id),
+    queryKey: queryKeys.key('document-content', scope, effectiveManifest?.artifact_id),
     queryFn: ({ signal }) => repository.documentContent(effectiveManifest!.artifact_id, signal),
     enabled: Boolean(effectiveManifest && directProfiles.has(effectiveManifest.profile)),
     gcTime: VIEWER_BYTES_GC_TIME_MS,
   });
 
   const announce = (message: string) => {
+    if (!mountedRef.current) return;
     setStatus(message);
     toast.success(message);
   };
@@ -175,12 +202,15 @@ export function ClioDocumentWorkspace({
       const bytes = await repository.documentContent(pdf.artifact_id);
       downloadBytes(bytes, 'application/pdf', documentPdfFileName(artifact.name));
     },
-    onSuccess: () => setStatus(t`PDF downloaded.`),
+    onSuccess: () => {
+      if (mountedRef.current) setStatus(t`PDF downloaded.`);
+    },
   });
   const createWorkingCopy = useMutation({
     mutationFn: (target: DocumentOpenTarget) =>
       openDocumentTarget(repository, manifest.data, artifact.session_id, preparePdf, target),
     onSuccess: (result) => {
+      if (!mountedRef.current) return;
       setWorkingCopy(result.desktopCopy ? undefined : result.copy);
       const app = result.appName;
       const opened = result.isPdf
@@ -194,15 +224,20 @@ export function ClioDocumentWorkspace({
             : opened,
       );
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => {
+      if (mountedRef.current) toast.error(error.message);
+    },
   });
   const closeWorkingCopy = useMutation({
     mutationFn: () => repository.closeDocumentWorkingCopy(workingCopy!.id),
     onSuccess: (copy) => {
+      if (!mountedRef.current) return;
       setWorkingCopy(copy);
       announce(t`Working copy closed. Its saved revisions remain.`);
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => {
+      if (mountedRef.current) toast.error(error.message);
+    },
   });
   const revealSource = useMutation({
     mutationFn: async () =>
@@ -211,7 +246,9 @@ export function ClioDocumentWorkspace({
         await repository.documentContent(artifact.id),
       ),
     onSuccess: () => announce(t`Desktop copy shown in its folder.`),
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => {
+      if (mountedRef.current) toast.error(error.message);
+    },
   });
   const resolveConflict = useMutation({
     mutationFn: (resolution: 'keep-current' | 'use-working-copy') =>
@@ -220,10 +257,13 @@ export function ClioDocumentWorkspace({
         expected_head_artifact_id: workingCopy!.conflict_head_artifact_id!,
       }),
     onSuccess: (copy) => {
+      if (!mountedRef.current) return;
       setWorkingCopy(copy);
       announce(t`Working-copy conflict resolved against the confirmed artifact head.`);
     },
-    onError: (error: Error) => toast.error(error.message),
+    onError: (error: Error) => {
+      if (mountedRef.current) toast.error(error.message);
+    },
   });
 
   const { mutate: openCopy } = createWorkingCopy;
@@ -298,7 +338,7 @@ export function ClioDocumentWorkspace({
   const conflictHeadId =
     decision?.status === 'conflict' ? decision.conflict_head_artifact_id : undefined;
   const conflictHead = useQuery({
-    queryKey: queryKeys.key('document-manifest', settings.endpoint, conflictHeadId),
+    queryKey: queryKeys.key('document-manifest', scope, conflictHeadId),
     queryFn: ({ signal }) => repository.documentManifest(conflictHeadId!, signal),
     enabled: conflictHeadId !== undefined,
   });
@@ -357,7 +397,7 @@ export function ClioDocumentWorkspace({
       }
       onReviews={() =>
         queryClient.invalidateQueries({
-          queryKey: commentThreadsKey(settings.endpoint, artifact.id),
+          queryKey: commentThreadsPrefixKey(scope, artifact.id),
         })
       }
     />

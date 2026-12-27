@@ -193,7 +193,16 @@ function isAllowedMarkdownLink(url: string): boolean {
 export function remarkContentReferences() {
   return (tree: MarkdownNode) => {
     const routeReference = (node: MarkdownNode) => {
-      if (node.type === 'link' && node.url && isMarkdownContentReference(node.url)) {
+      if (node.type !== 'link' || !node.url) return;
+      // Route conversation paths through the same ID and message checks as session: links.
+      const route = /^\/workspaces\/([^/?#]+)\/sessions\/([^/?#]+(?:#message-[^/?#]+)?)$/u.exec(
+        node.url,
+      );
+      if (route) {
+        const uri = `session://${route[1]}/${route[2]}`;
+        if (parseMarkdownContentReference(uri)) node.url = uri;
+      }
+      if (isMarkdownContentReference(node.url)) {
         try {
           node.url = `${CONTENT_REFERENCE_PATH}${encodeURIComponent(node.url)}`;
         } catch {

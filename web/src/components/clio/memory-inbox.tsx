@@ -7,7 +7,11 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
+import { memoryQueryKeys } from '@/lib/memory-cache';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { MemoryDiff } from './memory-document-dialog';
 import { ReviewMarker } from './memory-source';
 import { MemoryErrorLine } from './memory-error-line';
@@ -129,22 +133,24 @@ function ProposalRow({
   targetLabel: (proposal: MemoryProposal) => string;
 }) {
   const repository = useRepository();
+  const { scope, captureOrigin, isOriginConnection } = useConnectionActionOrigin();
   const client = useQueryClient();
   const proposed = proposal.facts.join('\n');
   const [facts, setFacts] = useState(proposed);
-  const refresh = () => void client.invalidateQueries({ queryKey: ['memory'] });
   const accept = useMutation({
     mutationFn: (edited?: string[]) => repository.acceptMemoryProposal(proposal.id, edited),
-    onSuccess: () => {
-      refresh();
-      toast.success(t`Change applied`);
+    onMutate: () => captureOrigin(),
+    onSuccess: (_result, _edited, origin) => {
+      void client.invalidateQueries({ queryKey: memoryQueryKeys.root(origin?.scope ?? scope) });
+      if (isOriginConnection(origin)) toast.success(t`Change applied`);
     },
   });
   const reject = useMutation({
     mutationFn: () => repository.rejectMemoryProposal(proposal.id),
-    onSuccess: () => {
-      refresh();
-      toast.success(t`Change rejected`);
+    onMutate: () => captureOrigin(),
+    onSuccess: (_result, _variables, origin) => {
+      void client.invalidateQueries({ queryKey: memoryQueryKeys.root(origin?.scope ?? scope) });
+      if (isOriginConnection(origin)) toast.success(t`Change rejected`);
     },
   });
   const kind = KINDS[proposal.change];
@@ -276,8 +282,10 @@ export function MemoryInbox({
   onSessionIds?: (sessionIds: readonly string[]) => void;
 }) {
   const repository = useRepository();
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const proposals = useQuery({
-    queryKey: ['memory', 'proposals', 'pending'],
+    queryKey: memoryQueryKeys.proposals(scope, 'pending'),
     queryFn: ({ signal }) => repository.memoryProposals('pending', signal),
   });
   const [open, setOpen] = useState<{ id: string; edit: boolean }>();

@@ -90,6 +90,7 @@ const asyncProcessSchema = z
     parent_turn_id: z.string().optional(),
     task_path: z.array(z.string()).default([]),
     handle_id: z.string().optional(),
+    turn: z.number().int().positive().nullable().optional(),
     host: z.string().optional(),
     placement: z.string().optional(),
     depth: z.number().int().nonnegative().optional(),

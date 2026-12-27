@@ -485,6 +485,7 @@ export interface ContextFrame {
 
 export interface AsyncProcess {
   handle?: string;
+  turn?: number | null;
   task_kind?:
     | 'Subagent'
     | 'Session'
@@ -816,6 +817,16 @@ export interface EntityState {
   active_turns: Record<string, string>;
   responded_turns: Record<string, string>;
   revisions: Record<string, number>;
+  /** Highest REST transcript cursor confirming `${sessionId}\0${messageId}` is alive. */
+  message_snapshot_cursors?: Record<string, number>;
+  /** Highest stream deletion cursor confirming `${sessionId}\0${messageId}` was deleted. */
+  deleted_message_cursors?: Record<string, number>;
+  /** Highest stream clear cursor confirming pre-clear messages of `sessionId` were cleared. */
+  cleared_session_cursors?: Record<string, number>;
+  /** Highest authoritative reconcile cursor per session; older queued frames are ignored. */
+  reconciled_session_cursors?: Record<string, number>;
+  /** Highest consumed or reconciled stream cursor per session so switching sessions never leaks Last-Event-ID. */
+  session_cursors?: Record<string, string>;
   processed_cursors: string[];
   /** Frames the reducer could not apply, each carrying its typed reason. */
   gaps: TransportGap[];

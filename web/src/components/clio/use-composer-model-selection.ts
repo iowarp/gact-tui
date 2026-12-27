@@ -14,6 +14,8 @@ interface ModelSelection {
   authoritativeModel?: string;
   /** Picked while connecting: survives the defaults landing, then re-anchors. */
   pinned?: boolean;
+  /** Chosen explicitly from the picker by the person on this draft. */
+  explicit?: boolean;
 }
 
 /**
@@ -21,7 +23,8 @@ interface ModelSelection {
  * until the picker overrides them. Each local override is paired with the prop
  * value it was taken against ("authoritative"): while the prop still matches,
  * the override wins; once it moves (a new default, a queued-message
- * reconciliation), the fresh prop wins. This keeps attachments and other
+ * reconciliation), the fresh prop wins unless `preserveExplicit` keeps a
+ * person's explicit draft choice intact. This keeps attachments and other
  * composer state that a keyed remount used to discard. Provider and model are
  * compared as a pair, so a half-moved default never mixes one side of the pick
  * with the other side of the default. A pick made while `connecting` is pinned:
@@ -34,6 +37,8 @@ export function useComposerModelSelection(
   connecting = false,
   /** The draft that keeps the pick when the composer remounts. */
   picks?: ComposerDraftPicks,
+  /** Keep an explicit picker choice on a draft when global defaults change elsewhere. */
+  preserveExplicit = false,
 ) {
   const [selection, setSelection] = useDraftHeldState<ModelSelection>(
     picks?.slot('composer-model'),
@@ -52,8 +57,10 @@ export function useComposerModelSelection(
       authoritativeModel: model,
     });
   }
+  const explicit = Boolean(preserveExplicit && selection.explicit);
   const overrideWins =
     selection.pinned ||
+    explicit ||
     (selection.authoritativeProvider === provider && selection.authoritativeModel === model);
   const selectedProvider = overrideWins ? selection.provider : provider;
   const selectedModel = overrideWins ? selection.model : model;
@@ -75,6 +82,7 @@ export function useComposerModelSelection(
       authoritativeProvider: provider,
       authoritativeModel: model,
       pinned: connecting,
+      explicit: true,
     });
 
   // The pick (or session default) the catalog can't run now, with the catalog's reason when it gives one.
@@ -93,5 +101,5 @@ export function useComposerModelSelection(
           reason: unavailable?.availabilityDetail,
         }
       : undefined;
-  return { missing, selectedOption, selectModel };
+  return { explicit, missing, selectedOption, selectModel };
 }

@@ -11,6 +11,7 @@ import { CpuIcon, LinkIcon, PlugIcon } from 'lucide-react';
 import { RefreshButton } from './refresh-button';
 import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import { connectionScope } from '@/lib/connection-scope';
 import {
   returnRouteFromState,
   sessionIdFromRoute,
@@ -136,7 +137,11 @@ export function ManagedServices({
   const lastOperations = useRef<Record<string, string>>({});
   const [searchParams, setSearchParams] = useSearchParams();
   // The conversation Infrastructure was opened from also lists its agent's plugin servers.
-  const returnRoute = returnRouteFromState(useLocation().state, settings.endpoint);
+  const returnRoute = returnRouteFromState(
+    useLocation().state,
+    settings.endpoint,
+    connectionScope(settings),
+  );
   const requestedTarget = searchParams.get('target');
   const requestedModel = searchParams.get('model');
   const appliedModelLink = useRef('');

@@ -8,7 +8,10 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useRepository } from '@/hooks/use-repository';
-import { useLiveSessionTranscript } from '@/hooks/use-live-session-transcript';
+import {
+  resolveTranscriptRecoveryState,
+  useLiveSessionTranscript,
+} from '@/hooks/use-live-session-transcript';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { connectionScope } from '@/lib/connection-scope';
 import { isSessionActive } from '@/lib/session-state';
@@ -17,6 +20,7 @@ import { useProviderGroups } from '@/hooks/use-provider-groups';
 import { ClioModelPicker } from './model-picker';
 import type { ClioWorkbenchOpenRequest } from './workbench';
 import { ClioConversation } from './conversation';
+import { TranscriptRecoveryAlert } from './transcript-inline-states';
 import { NamedTooltip } from './primitives/icon-button';
 import { useKeysAria } from '@/lib/shortcuts/hooks';
 import { t } from '@lingui/core/macro';
@@ -57,11 +61,16 @@ export function ClioSearchAssistant({
   const question = useRef<HTMLInputElement>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string>();
-  const { entities, messages, transcript, earlier } = useLiveSessionTranscript(
-    session?.workspace_id ?? workspaceId,
-    session?.id,
-    'search',
-  );
+  const { entities, messages, transcript, earlier, history, isReloading, reload } =
+    useLiveSessionTranscript(session?.workspace_id ?? workspaceId, session?.id, 'search');
+  const recovery = resolveTranscriptRecoveryState({
+    active: Boolean(session),
+    history,
+    isReloading,
+    transcriptError: transcript.error?.message,
+    hasMessages: messages.length > 0,
+  });
+  const handleReload = () => reload();
   const fleet = useQuery({
     queryKey: ['fleet-settings', settings.endpoint, connectionScope(settings)],
     queryFn: ({ signal }) => repository.fleetSettings(signal),
@@ -229,6 +238,12 @@ export function ClioSearchAssistant({
           {error}
         </p>
       ) : null}
+      <TranscriptRecoveryAlert
+        className="mx-3 mb-3"
+        isReloading={isReloading}
+        onReload={handleReload}
+        recovery={recovery}
+      />
       {session ? (
         <div
           className="h-[48dvh] min-h-48 border-t"
@@ -248,7 +263,8 @@ export function ClioSearchAssistant({
             artifacts={entities.artifacts}
             surfaces={entities.surfaces}
             loading={transcript.isPending}
-            error={transcript.error?.message}
+            error={recovery.conversationError}
+            onReload={handleReload}
             onOpenFileReference={(path, location) => {
               onOpenResource?.({
                 kind: 'workspace-file',

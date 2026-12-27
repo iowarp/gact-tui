@@ -61,6 +61,8 @@ interface ClioComposerBehaviorControlsProps {
   modelControl: ReactNode;
   /** Optional compact session evidence, placed just before the model. */
   beforeModel?: ReactNode;
+  /** Replaces the right-side model/effort controls while voice dictation is active. */
+  listeningControl?: ReactNode;
   onChange: (behavior: MessageBehavior) => void;
   /**
    * Move focus back to the composer's editor. Used after a choice, and when a
@@ -107,6 +109,7 @@ export function ClioComposerBehaviorControls({
   disabled,
   modelControl,
   beforeModel,
+  listeningControl,
   onChange,
   onReturnFocus,
   reasoningLevels,
@@ -391,11 +394,21 @@ export function ClioComposerBehaviorControls({
         : null}
       {/* Session semantics end here; the model and its reasoning follow. A narrow row has
           no slack to right-align into: the model stays put after the mode while a wait
-          status appears or the route name loads. */}
-      <span aria-hidden="true" className="min-w-0 flex-1 @max-[440px]/composer:hidden" />
-      {beforeModel}
-      {modelControl}
-      {reasoningControl}
+          status appears or the route name loads. While dictating, the model gives way to
+          the level meter, clock and Discard button beside the mic. */}
+      {listeningControl ? (
+        <>
+          <span aria-hidden="true" className="min-w-0 flex-1" />
+          {listeningControl}
+        </>
+      ) : (
+        <>
+          <span aria-hidden="true" className="min-w-0 flex-1 @max-[440px]/composer:hidden" />
+          {beforeModel}
+          {modelControl}
+          {reasoningControl}
+        </>
+      )}
       <AlertDialog onOpenChange={setConfirmBypass} open={confirmBypass}>
         <AlertDialogContent
           onCloseAutoFocus={(event) => {

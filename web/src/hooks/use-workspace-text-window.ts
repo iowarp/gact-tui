@@ -3,6 +3,7 @@ import { useCallback, useMemo } from 'react';
 import { TransportError, type WorkspaceFileRange } from '@clio/core/v3';
 import { useRepository } from '@/hooks/use-repository';
 import { retryRead } from '@/lib/connection-attempt';
+import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { queryKeys } from '@/lib/query-keys';
 import {
@@ -34,20 +35,26 @@ export async function readHeadWindow(
   chunk = TEXT_WINDOW_CHUNK_BYTES,
   max = TEXT_WINDOW_MAX_BYTES,
 ): Promise<TextWindowPage> {
+  const remaining = Math.max(0, max - start);
+  const limit = Math.min(chunk, remaining);
+  if (limit === 0) {
+    return { start, bytes: new Uint8Array(0), last: false, rangeIgnored: false };
+  }
   // One byte more than the window tells a file that ends exactly here from a longer one.
-  const bytes = await read({ start, end: start + chunk });
-  if (bytes.length > chunk + 1) {
-    // A whole-file answer: copy the head out so the full body can be collected.
-    const whole = start === 0 && bytes.length <= max;
+  const bytes = await read({ start, end: start + limit });
+  if (bytes.length > limit + 1) {
+    // A whole-file answer: copy only the remaining budget out so the full body can be collected.
+    const whole = bytes.length <= max;
+    const end = Math.min(bytes.length, max);
     return {
-      start: 0,
-      bytes: whole ? bytes : bytes.slice(0, max),
+      start,
+      bytes: start === 0 && whole ? bytes : bytes.slice(start, end),
       last: whole,
       rangeIgnored: true,
     };
   }
-  const last = bytes.length <= chunk;
-  return { start, bytes: last ? bytes : bytes.subarray(0, chunk), last, rangeIgnored: false };
+  const last = bytes.length <= limit;
+  return { start, bytes: last ? bytes : bytes.subarray(0, limit), last, rangeIgnored: false };
 }
 
 export interface TextHead {
@@ -59,10 +66,94 @@ export interface TextHead {
   capped: boolean;
 }
 
-/** Decode head windows as one stream, ending on a line boundary until the file is complete. */
+/**
+ * Largest incomplete edge line trimmed when aligning a ranged window to a newline.
+ * Larger partial lines (such as a single-line JSON report field) are kept whole so
+ * the window still shows the reader's content instead of cutting back to a brace.
+ */
+const MAX_LINE_BOUNDARY_TRIM_CHARS = 8 * 1024;
+
+/** Advance past orphaned UTF-8 continuation bytes (10xxxxxx) at the start of a mid-file slice. */
+function trimLeadingUtf8Continuation(bytes: Uint8Array): Uint8Array {
+  let offset = 0;
+  const limit = Math.min(3, bytes.length);
+  while (offset < limit && (bytes[offset] & 0xc0) === 0x80) offset += 1;
+  return offset > 0 ? bytes.subarray(offset) : bytes;
+}
+
+/** Trim a CSV head window back to the last complete RFC 4180 record boundary (outside quotes). */
+function trimIncompleteCsvHead(text: string): string {
+  let inQuotes = false;
+  let lastRecordEnd = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i);
+    if (code === 34) {
+      inQuotes = !inQuotes;
+    } else if (!inQuotes && code === 10) {
+      lastRecordEnd = i + 1;
+    }
+  }
+  return lastRecordEnd > 0 ? text.slice(0, lastRecordEnd) : '';
+}
+
+/**
+ * Advance a mid-file CSV tail window to the first complete RFC 4180 record boundary.
+ * Scanning backwards from EOF (where quotes are balanced) avoids treating an embedded
+ * newline inside a cut quoted multiline field as a record boundary.
+ */
+function trimIncompleteCsvTail(text: string): string {
+  let inQuotes = false;
+  let earliestRecordStart = -1;
+  for (let i = text.length - 1; i >= 0; i -= 1) {
+    const code = text.charCodeAt(i);
+    if (code === 34) {
+      inQuotes = !inQuotes;
+    } else if (!inQuotes && code === 10) {
+      earliestRecordStart = i + 1;
+    }
+  }
+  return earliestRecordStart >= 0 ? text.slice(earliestRecordStart) : '';
+}
+
+/** First complete CSV record (outside quotes), without its trailing line ending. */
+export function firstCsvRecord(text: string): string | undefined {
+  if (!text) return undefined;
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i);
+    if (code === 34) {
+      inQuotes = !inQuotes;
+    } else if (!inQuotes && code === 10) {
+      const end = i > 0 && text.charCodeAt(i - 1) === 13 ? i - 1 : i;
+      return text.slice(0, end);
+    }
+  }
+  return text.replace(/\r$/u, '');
+}
+
+/** Last `limit` complete logical CSV records (splitting only on newlines outside quotes). */
+export function sliceLastCsvRecords(text: string, limit: number): string {
+  const body = text.replace(/(?:\r?\n)+$/u, '');
+  if (!body || limit <= 0) return '';
+  let inQuotes = false;
+  let records = 0;
+  for (let i = body.length - 1; i >= 0; i -= 1) {
+    const code = body.charCodeAt(i);
+    if (code === 34) {
+      inQuotes = !inQuotes;
+    } else if (!inQuotes && code === 10) {
+      records += 1;
+      if (records === limit) return body.slice(i + 1);
+    }
+  }
+  return body;
+}
+
+/** Decode head windows as one stream, ending on a line boundary unless a non-table trailing line is long. */
 export function decodeTextHead(
   pages: readonly TextWindowPage[],
   max = TEXT_WINDOW_MAX_BYTES,
+  { wholeLines = false }: { wholeLines?: boolean } = {},
 ): TextHead {
   const decoder = new TextDecoder();
   let text = '';
@@ -74,22 +165,41 @@ export function decodeTextHead(
   const lastPage = pages.at(-1);
   const complete = lastPage?.last ?? false;
   if (complete) return { text: text + decoder.decode(), loadedBytes, complete, capped: false };
+  if (wholeLines) {
+    return {
+      text: trimIncompleteCsvHead(text),
+      loadedBytes,
+      complete,
+      capped: (lastPage?.rangeIgnored ?? false) || loadedBytes >= max,
+    };
+  }
   const lineEnd = text.lastIndexOf('\n');
+  const trimmed = lineEnd >= 0 ? text.length - (lineEnd + 1) : 0;
+  const trimLimit = Math.min(
+    MAX_LINE_BOUNDARY_TRIM_CHARS,
+    Math.floor(Math.min(text.length, lastPage?.bytes.length ?? text.length) / 2),
+  );
   return {
-    text: lineEnd >= 0 ? text.slice(0, lineEnd + 1) : text,
+    text: lineEnd >= 0 && trimmed <= trimLimit ? text.slice(0, lineEnd + 1) : text,
     loadedBytes,
     complete,
     capped: (lastPage?.rangeIgnored ?? false) || loadedBytes >= max,
   };
 }
 
-/** The last window of a file, from its first whole line. */
-export function decodeTextTail(bytes: Uint8Array, chunk = TEXT_WINDOW_CHUNK_BYTES): string {
+/** The last window of a file, from its first whole line unless that would discard a long non-table line. */
+export function decodeTextTail(
+  bytes: Uint8Array,
+  chunk = TEXT_WINDOW_CHUNK_BYTES,
+  { wholeLines = false }: { wholeLines?: boolean } = {},
+): string {
   const window = bytes.length > chunk ? bytes.subarray(bytes.length - chunk) : bytes;
-  const text = new TextDecoder().decode(window);
-  if (bytes.length < chunk) return text;
+  if (bytes.length < chunk) return new TextDecoder().decode(window);
+  const text = new TextDecoder().decode(trimLeadingUtf8Continuation(window));
+  if (wholeLines) return trimIncompleteCsvTail(text);
   const lineStart = text.indexOf('\n');
-  return lineStart >= 0 ? text.slice(lineStart + 1) : text;
+  const trimLimit = Math.min(MAX_LINE_BOUNDARY_TRIM_CHARS, Math.floor(text.length / 2));
+  return lineStart >= 0 && lineStart + 1 <= trimLimit ? text.slice(lineStart + 1) : text;
 }
 
 /**
@@ -103,17 +213,21 @@ export function useWorkspaceTextWindow(
     enabled = true,
     tail = false,
     head: wantHead = true,
+    wholeLines = false,
   }: {
     enabled?: boolean;
     tail?: boolean;
     /** Read the head too; the end alone needs it only for a table's header. */
     head?: boolean;
+    /** Always drop incomplete edge lines (required for row-oriented tables like CSV). */
+    wholeLines?: boolean;
   } = {},
 ) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const head = useInfiniteQuery({
-    queryKey: queryKeys.workspaceFileWindow(settings.endpoint, workspaceId, path, 'head'),
+    queryKey: queryKeys.workspaceFileWindow(scope, workspaceId, path, 'head'),
     queryFn: ({ pageParam, signal }) =>
       readHeadWindow(
         (range) => repository.readWorkspaceFileRange(workspaceId, path, range, signal),
@@ -133,7 +247,7 @@ export function useWorkspaceTextWindow(
     staleTime: Number.POSITIVE_INFINITY,
   });
   const end = useQuery({
-    queryKey: queryKeys.workspaceFileWindow(settings.endpoint, workspaceId, path, 'tail'),
+    queryKey: queryKeys.workspaceFileWindow(scope, workspaceId, path, 'tail'),
     queryFn: async ({ signal }) => {
       const bytes = await repository.readWorkspaceFileRange(
         workspaceId,
@@ -154,8 +268,14 @@ export function useWorkspaceTextWindow(
   const { fetchNextPage, hasNextPage, isFetchingNextPage } = head;
   const fetchMore = useCallback(() => void fetchNextPage(), [fetchNextPage]);
   const pages = head.data?.pages;
-  const decoded = useMemo(() => (pages ? decodeTextHead(pages) : undefined), [pages]);
-  const tailText = useMemo(() => (end.data ? decodeTextTail(end.data) : undefined), [end.data]);
+  const decoded = useMemo(
+    () => (pages ? decodeTextHead(pages, TEXT_WINDOW_MAX_BYTES, { wholeLines }) : undefined),
+    [pages, wholeLines],
+  );
+  const tailText = useMemo(
+    () => (end.data ? decodeTextTail(end.data, TEXT_WINDOW_CHUNK_BYTES, { wholeLines }) : undefined),
+    [end.data, wholeLines],
+  );
   return {
     head: decoded,
     headError: head.error,

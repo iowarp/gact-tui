@@ -84,8 +84,8 @@ const ARTIFACT_PAGE_SIZE = 200;
  */
 const MAX_ARTIFACT_PAGES = 100;
 export class ClioRepository extends PolicyTelemetryRepository {
-  public constructor(transport: ClioTransport) {
-    super(transport);
+  public constructor(transport: ClioTransport, clientMetadataScope = '') {
+    super(transport, clientMetadataScope);
   }
 
   public capabilities(signal?: AbortSignal): Promise<CapabilityNegotiation> {
@@ -194,8 +194,20 @@ export class ClioRepository extends PolicyTelemetryRepository {
 
   /** The named sessions (unknown ids are left out). */
   public async sessionsById(ids: readonly string[], signal?: AbortSignal): Promise<Session[]> {
-    if (!ids.length) return [];
-    return this.sessionList(`ids=${ids.map(encodeURIComponent).join(',')}`, signal);
+    const unique = [...new Set(ids.filter(Boolean))];
+    if (!unique.length) return [];
+    const CHUNK_SIZE = 50;
+    if (unique.length <= CHUNK_SIZE) {
+      return this.sessionList(`ids=${unique.map(encodeURIComponent).join(',')}`, signal);
+    }
+    const sessions: Session[] = [];
+    for (let i = 0; i < unique.length; i += CHUNK_SIZE) {
+      const chunk = unique.slice(i, i + CHUNK_SIZE);
+      sessions.push(
+        ...(await this.sessionList(`ids=${chunk.map(encodeURIComponent).join(',')}`, signal)),
+      );
+    }
+    return sessions;
   }
 
   private async sessionList(query: string, signal?: AbortSignal): Promise<Session[]> {
@@ -686,7 +698,9 @@ export class ClioRepository extends PolicyTelemetryRepository {
     } = {},
     signal?: AbortSignal,
   ): Promise<TurnAttempt> {
-    const metadata = await resolveA2uiClientMetadata(sessionId, undefined);
+    const metadata = await resolveA2uiClientMetadata(sessionId, undefined, {
+      scope: this.clientMetadataScope,
+    });
     return this.transport.request({
       method: 'POST',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/messages/${encodeURIComponent(messageId)}/retry`,

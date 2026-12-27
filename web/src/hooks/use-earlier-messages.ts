@@ -1,12 +1,14 @@
-import type { Message } from '@clio/core/v3';
+import { messageSnapshotCursors, type Message } from '@clio/core/v3';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { connectionScope } from '@/lib/connection-scope';
 import { recordById } from '@/lib/entities';
 import {
   MAX_TRANSCRIPT_WINDOW_MESSAGES,
   TRANSCRIPT_PAGE_SIZE,
   TRANSCRIPT_WINDOW_MAX_PAGES,
 } from '@/lib/runtime-limits';
-import { useLiveStore } from '@/store/live-store';
+import { useConnectionSettings } from '@/providers/connection-provider';
+import { transcriptReconcileToken, useLiveStore } from '@/store/live-store';
 import { useRepository } from './use-repository';
 
 /** What the conversation view needs to load older messages on scroll. */
@@ -39,7 +41,8 @@ interface EvictedNewerPage {
 }
 
 interface WindowState {
-  sessionId: string;
+  windowKey: string;
+  epoch: number;
   /** The oldest message id when the conversation's start was reached. */
   startId?: string;
   /** Set true once an older page was evicted from the top (so earlier messages exist even if firstPageHasMore was false). */
@@ -54,9 +57,10 @@ interface WindowState {
   errorNewer?: string;
 }
 
-function emptyWindowState(sessionId: string): WindowState {
+function emptyWindowState(windowKey: string, epoch: number): WindowState {
   return {
-    sessionId,
+    windowKey,
+    epoch,
     evictedOlder: false,
     loadingOlder: false,
     loadedPages: [],
@@ -99,19 +103,68 @@ export function useTranscriptWindow(
   oldestMessageId: string | undefined,
   loadedMessageCount: number,
 ): { earlier: EarlierMessages; later: LaterMessages } {
+  const { settings } = useConnectionSettings();
   const repository = useRepository();
+  const scope = connectionScope(settings);
+  const reconcileToken = useLiveStore((state) => transcriptReconcileToken(state, sessionId));
+  const sessionWindowKey = sessionId ? `${scope}\0${sessionId}` : '';
+  const windowKey = sessionId ? `${sessionWindowKey}\0${reconcileToken}` : '';
   const addSnapshots = useLiveStore((state) => state.addSnapshots);
   const pruneSessionTranscript = useLiveStore((state) => state.pruneSessionTranscript);
   const setTranscriptWindowDetached = useLiveStore((state) => state.setTranscriptWindowDetached);
-  const [raw, setState] = useState<WindowState>(() => emptyWindowState(sessionId ?? ''));
+  const [raw, setState] = useState<WindowState>(() => emptyWindowState(windowKey, 0));
   const state = useMemo<WindowState>(
-    () => (raw.sessionId === (sessionId ?? '') ? raw : emptyWindowState(sessionId ?? '')),
-    [raw, sessionId],
+    () => (raw.windowKey === windowKey ? raw : emptyWindowState(windowKey, 0)),
+    [raw, windowKey],
   );
   const stateRef = useRef(state);
+  const epochRef = useRef(0);
+  const activeRequestRef = useRef<{ requestId: number; controller: AbortController } | null>(null);
+  const nextRequestIdRef = useRef(0);
+
+  const cancelActiveRequest = useCallback(() => {
+    const active = activeRequestRef.current;
+    activeRequestRef.current = null;
+    active?.controller.abort();
+  }, []);
+
+  const beginRequest = useCallback(() => {
+    cancelActiveRequest();
+    const controller = new AbortController();
+    const requestId = ++nextRequestIdRef.current;
+    const epoch = epochRef.current;
+    const reconcileTokenAtStart = transcriptReconcileToken(useLiveStore.getState(), sessionId);
+    activeRequestRef.current = { requestId, controller };
+    const isCurrent = () =>
+      epochRef.current === epoch &&
+      !controller.signal.aborted &&
+      activeRequestRef.current?.requestId === requestId &&
+      transcriptReconcileToken(useLiveStore.getState(), sessionId) === reconcileTokenAtStart;
+    const finish = () => {
+      if (activeRequestRef.current?.requestId === requestId) {
+        activeRequestRef.current = null;
+      }
+    };
+    return { controller, epoch, isCurrent, finish };
+  }, [cancelActiveRequest, sessionId]);
+
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
+
+  // Invalidate and abort any in-flight paging request, and reset page/eviction metadata,
+  // on session/connection switch, authoritative transcript replacement, or unmount.
+  useEffect(() => {
+    const nextEpoch = ++epochRef.current;
+    cancelActiveRequest();
+    const reset = emptyWindowState(windowKey, nextEpoch);
+    stateRef.current = reset;
+    setState(reset);
+    return () => {
+      epochRef.current += 1;
+      cancelActiveRequest();
+    };
+  }, [cancelActiveRequest, repository, windowKey]);
 
   const hasLater = Boolean(sessionId) && state.evictedNewer.length > 0;
   const hasEarlier =
@@ -125,7 +178,7 @@ export function useTranscriptWindow(
     if (!sessionId) return;
     setTranscriptWindowDetached(sessionId, hasLater);
     return () => setTranscriptWindowDetached(sessionId, false);
-  }, [hasLater, sessionId, setTranscriptWindowDetached]);
+  }, [hasLater, sessionId, sessionWindowKey, setTranscriptWindowDetached]);
 
   // Bound live-tail growth during long 72-hour streaming runs while sitting at the bottom.
   useEffect(() => {
@@ -133,19 +186,25 @@ export function useTranscriptWindow(
     if (loadedMessageCount <= MAX_TRANSCRIPT_WINDOW_MESSAGES + TRANSCRIPT_PAGE_SIZE) return;
     const sorted = sortedSessionMessages(sessionId);
     if (sorted.length <= MAX_TRANSCRIPT_WINDOW_MESSAGES) return;
+    const targetKey = windowKey;
+    const targetEpoch = epochRef.current;
     const keep = sorted.slice(-MAX_TRANSCRIPT_WINDOW_MESSAGES);
     pruneSessionTranscript(sessionId, new Set(keep.map((message) => message.id)));
     queueMicrotask(() => {
+      if (epochRef.current !== targetEpoch) return;
       setState((current) =>
-        current.sessionId === sessionId
+        current.windowKey === targetKey && current.epoch === targetEpoch
           ? { ...current, evictedOlder: true, startId: undefined, loadedPages: [] }
           : current,
       );
     });
-  }, [hasLater, loadedMessageCount, pruneSessionTranscript, sessionId]);
+  }, [hasLater, loadedMessageCount, pruneSessionTranscript, sessionId, windowKey]);
 
   const loadEarlier = useCallback(() => {
-    const current = stateRef.current;
+    const current =
+      stateRef.current.windowKey === windowKey
+        ? stateRef.current
+        : emptyWindowState(windowKey, epochRef.current);
     if (!sessionId || !oldestMessageId || !hasEarlier || current.loadingOlder || current.loadingNewer)
       return;
     // Snapshot the initial tail page if this is the first scroll-up from the tail.
@@ -154,14 +213,23 @@ export function useTranscriptWindow(
         ? current.loadedPages
         : [{ before: undefined, messageIds: sortedSessionMessages(sessionId).map((m) => m.id) }];
 
-    setState((prev) =>
-      prev.sessionId === sessionId
-        ? { ...prev, loadingOlder: true, errorOlder: undefined }
-        : { ...emptyWindowState(sessionId), loadingOlder: true },
-    );
+    const { controller, epoch, isCurrent, finish } = beginRequest();
+    const loadingState: WindowState = {
+      ...current,
+      epoch,
+      loadingOlder: true,
+      errorOlder: undefined,
+    };
+    stateRef.current = loadingState;
+    setState(loadingState);
     repository
-      .transcript(sessionId, undefined, { limit: TRANSCRIPT_PAGE_SIZE, before: oldestMessageId })
+      .transcript(sessionId, controller.signal, {
+        limit: TRANSCRIPT_PAGE_SIZE,
+        before: oldestMessageId,
+      })
       .then((page) => {
+        if (!isCurrent()) return;
+        finish();
         const held = useLiveStore.getState().entities.messages;
         const adds = page.messages.some((message) => !(message.id in held));
         addSnapshots({
@@ -170,6 +238,7 @@ export function useTranscriptWindow(
           tasks: recordById(page.tasks),
           subagents: recordById(page.subagents),
           surfaces: recordById(page.surfaces),
+          message_snapshot_cursors: messageSnapshotCursors(page.messages, page.cursor),
         });
 
         const newPage: LoadedPage = {
@@ -188,16 +257,16 @@ export function useTranscriptWindow(
         }
 
         setState((prev) => {
-          const base = prev.sessionId === sessionId ? prev : emptyWindowState(sessionId);
+          if (prev.windowKey !== windowKey || prev.epoch !== epoch) return prev;
           return {
-            ...base,
+            ...prev,
             loadingOlder: false,
             errorOlder: undefined,
             loadedPages: nextPages,
             evictedNewer:
               newlyEvicted.length > 0
-                ? [...base.evictedNewer, ...newlyEvicted]
-                : base.evictedNewer,
+                ? [...prev.evictedNewer, ...newlyEvicted]
+                : prev.evictedNewer,
             startId: !page.next_cursor
               ? (page.messages[0]?.id ?? oldestMessageId)
               : adds
@@ -207,10 +276,12 @@ export function useTranscriptWindow(
         });
       })
       .catch((error: unknown) => {
+        if (!isCurrent()) return;
+        finish();
         setState((prev) => {
-          const base = prev.sessionId === sessionId ? prev : emptyWindowState(sessionId);
+          if (prev.windowKey !== windowKey || prev.epoch !== epoch) return prev;
           return {
-            ...base,
+            ...prev,
             loadingOlder: false,
             errorOlder: error instanceof Error ? error.message : String(error),
           };
@@ -218,43 +289,56 @@ export function useTranscriptWindow(
       });
   }, [
     addSnapshots,
+    beginRequest,
     hasEarlier,
     oldestMessageId,
     pruneSessionTranscript,
     repository,
     sessionId,
     setTranscriptWindowDetached,
+    windowKey,
   ]);
 
   const loadLater = useCallback(() => {
-    const current = stateRef.current;
+    const current =
+      stateRef.current.windowKey === windowKey
+        ? stateRef.current
+        : emptyWindowState(windowKey, epochRef.current);
     if (!sessionId || current.evictedNewer.length === 0 || current.loadingNewer || current.loadingOlder)
       return;
     const target = current.evictedNewer[current.evictedNewer.length - 1];
     if (!target) return;
-    setState((prev) =>
-      prev.sessionId === sessionId
-        ? { ...prev, loadingNewer: true, errorNewer: undefined }
-        : { ...emptyWindowState(sessionId), loadingNewer: true },
-    );
+    const basePages = current.loadedPages;
+    const evictedNewerBefore = current.evictedNewer;
+    const { controller, epoch, isCurrent, finish } = beginRequest();
+    const loadingState: WindowState = {
+      ...current,
+      epoch,
+      loadingNewer: true,
+      errorNewer: undefined,
+    };
+    stateRef.current = loadingState;
+    setState(loadingState);
     repository
       .transcript(
         sessionId,
-        undefined,
+        controller.signal,
         target.before
           ? { limit: TRANSCRIPT_PAGE_SIZE, before: target.before }
           : { limit: TRANSCRIPT_PAGE_SIZE },
       )
       .then((page) => {
+        if (!isCurrent()) return;
+        finish();
         addSnapshots({
           messages: recordById(page.messages),
           tools: recordById(page.tools),
           tasks: recordById(page.tasks),
           subagents: recordById(page.subagents),
           surfaces: recordById(page.surfaces),
+          message_snapshot_cursors: messageSnapshotCursors(page.messages, page.cursor),
         });
 
-        const basePages = stateRef.current.loadedPages;
         const newPage: LoadedPage = {
           before: target.before,
           messageIds: page.messages.map((message) => message.id),
@@ -268,45 +352,67 @@ export function useTranscriptWindow(
         if (evictedAnyOlder) {
           pruneSessionTranscript(sessionId, collectKeepIds(nextPages));
         }
-        const remainingEvicted = stateRef.current.evictedNewer.slice(0, -1);
+        const remainingEvicted = evictedNewerBefore.slice(0, -1);
         if (remainingEvicted.length === 0) setTranscriptWindowDetached(sessionId, false);
 
         setState((prev) => {
-          const base = prev.sessionId === sessionId ? prev : emptyWindowState(sessionId);
+          if (prev.windowKey !== windowKey || prev.epoch !== epoch) return prev;
           return {
-            ...base,
+            ...prev,
             loadingNewer: false,
             errorNewer: undefined,
             loadedPages: nextPages,
-            evictedNewer: base.evictedNewer.slice(0, -1),
-            evictedOlder: base.evictedOlder || evictedAnyOlder,
-            startId: evictedAnyOlder ? undefined : base.startId,
+            evictedNewer: prev.evictedNewer.slice(0, -1),
+            evictedOlder: prev.evictedOlder || evictedAnyOlder,
+            startId: evictedAnyOlder ? undefined : prev.startId,
           };
         });
       })
       .catch((error: unknown) => {
+        if (!isCurrent()) return;
+        finish();
         setState((prev) => {
-          const base = prev.sessionId === sessionId ? prev : emptyWindowState(sessionId);
+          if (prev.windowKey !== windowKey || prev.epoch !== epoch) return prev;
           return {
-            ...base,
+            ...prev,
             loadingNewer: false,
             errorNewer: error instanceof Error ? error.message : String(error),
           };
         });
       });
-  }, [addSnapshots, pruneSessionTranscript, repository, sessionId, setTranscriptWindowDetached]);
+  }, [
+    addSnapshots,
+    beginRequest,
+    pruneSessionTranscript,
+    repository,
+    sessionId,
+    setTranscriptWindowDetached,
+    windowKey,
+  ]);
 
   const jumpToLatest = useCallback(async () => {
     if (!sessionId) return;
-    setState((prev) =>
-      prev.sessionId === sessionId
-        ? { ...prev, loadingNewer: true, errorNewer: undefined }
-        : { ...emptyWindowState(sessionId), loadingNewer: true },
-    );
+    const current =
+      stateRef.current.windowKey === windowKey
+        ? stateRef.current
+        : emptyWindowState(windowKey, epochRef.current);
+    const { controller, epoch, isCurrent, finish } = beginRequest();
+    const loadingState: WindowState = {
+      ...current,
+      epoch,
+      loadingOlder: false,
+      errorOlder: undefined,
+      loadingNewer: true,
+      errorNewer: undefined,
+    };
+    stateRef.current = loadingState;
+    setState(loadingState);
     try {
-      const page = await repository.transcript(sessionId, undefined, {
+      const page = await repository.transcript(sessionId, controller.signal, {
         limit: TRANSCRIPT_PAGE_SIZE,
       });
+      if (!isCurrent()) return;
+      finish();
       const tailIds = page.messages.map((message) => message.id);
       addSnapshots({
         messages: recordById(page.messages),
@@ -314,25 +420,36 @@ export function useTranscriptWindow(
         tasks: recordById(page.tasks),
         subagents: recordById(page.subagents),
         surfaces: recordById(page.surfaces),
+        message_snapshot_cursors: messageSnapshotCursors(page.messages, page.cursor),
       });
       pruneSessionTranscript(sessionId, new Set(tailIds));
       setTranscriptWindowDetached(sessionId, false);
       setState({
-        ...emptyWindowState(sessionId),
+        ...emptyWindowState(windowKey, epoch),
         loadedPages: [{ before: undefined, messageIds: tailIds }],
         evictedOlder: Boolean(page.next_cursor),
       });
     } catch (error: unknown) {
+      if (!isCurrent()) return;
+      finish();
       setState((prev) => {
-        const base = prev.sessionId === sessionId ? prev : emptyWindowState(sessionId);
+        if (prev.windowKey !== windowKey || prev.epoch !== epoch) return prev;
         return {
-          ...base,
+          ...prev,
           loadingNewer: false,
           errorNewer: error instanceof Error ? error.message : String(error),
         };
       });
     }
-  }, [addSnapshots, pruneSessionTranscript, repository, sessionId, setTranscriptWindowDetached]);
+  }, [
+    addSnapshots,
+    beginRequest,
+    pruneSessionTranscript,
+    repository,
+    sessionId,
+    setTranscriptWindowDetached,
+    windowKey,
+  ]);
 
   const earlier = useMemo<EarlierMessages>(
     () => ({ hasEarlier, loading: state.loadingOlder, error: state.errorOlder, load: loadEarlier }),

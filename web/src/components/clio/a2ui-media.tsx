@@ -12,6 +12,8 @@ import {
   type SyntheticEvent,
 } from 'react';
 import { useObjectUrl } from '@/hooks/use-object-url';
+import { connectionScope } from '@/lib/connection-scope';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ExternalLink } from '@/components/ui/external-link';
 import { StateView } from './primitives/state-view';
@@ -268,6 +270,7 @@ function imageDownloadFilename(name: string, mediaType: string | undefined): str
 
 function ReferenceImage({
   componentId,
+  dimensionKey,
   sourceRef,
   label,
   objectFit,
@@ -277,6 +280,7 @@ function ReferenceImage({
   variant,
 }: {
   componentId: string;
+  dimensionKey: string;
   sourceRef: string;
   label: string | undefined;
   objectFit: CSSProperties['objectFit'];
@@ -329,7 +333,7 @@ function ReferenceImage({
   const onLoad = (event: SyntheticEvent<HTMLImageElement>) => {
     if (!rememberDimensions) return;
     const target = event.currentTarget;
-    rememberImageDimensions(sourceRef, target.naturalWidth, target.naturalHeight);
+    rememberImageDimensions(dimensionKey, target.naturalWidth, target.naturalHeight);
   };
 
   const image = (
@@ -375,6 +379,8 @@ function ReferenceImage({
 }
 
 function ReferenceMedia({ componentId, kind, label, objectFit, url, variant }: A2uiMediaProps) {
+  const { settings } = useConnectionSettings();
+  const dimensionKey = `${connectionScope(settings)}\u0000${url}`;
   const frameRef = useRef<HTMLDivElement>(null);
   const nearViewport = useNearViewport(frameRef);
   const [captured, setCaptured] = useState(0);
@@ -407,7 +413,7 @@ function ReferenceMedia({ componentId, kind, label, objectFit, url, variant }: A
   } else if (failure) {
     body = <A2uiMediaNotice failure={failure} kind={kind} />;
   } else if (!active || state.pending || !state.objectUrl) {
-    const reservedStyle = knownMediaPlaceholderStyle(kind, variant, url);
+    const reservedStyle = knownMediaPlaceholderStyle(kind, variant, dimensionKey);
     const readinessAttrs = active
       ? { 'aria-busy': true as const, 'data-visual-state': 'loading' }
       : {};
@@ -443,6 +449,7 @@ function ReferenceMedia({ componentId, kind, label, objectFit, url, variant }: A
       body = (
         <ReferenceImage
           componentId={componentId}
+          dimensionKey={dimensionKey}
           sourceRef={url}
           label={label}
           objectFit={objectFit}

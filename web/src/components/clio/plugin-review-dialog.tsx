@@ -21,7 +21,9 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
+import { connectionScope } from '@/lib/connection-scope';
 import { pluginReachLabel, type FlowTrustRequest } from '@/lib/plugin-review';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { PluginFlowShape } from './plugin-flow-shape';
 import { TechnicalDetails } from './technical-details';
 import { t, ph } from '@lingui/core/macro';
@@ -65,8 +67,9 @@ export function PluginReviewDialog({
 
 function PluginReviewBody({ request }: { request: FlowTrustRequest }) {
   const repository = useRepository();
+  const { settings } = useConnectionSettings();
   const review = useQuery({
-    queryKey: ['plugin-review', request.reviewUrl],
+    queryKey: ['plugin-review', connectionScope(settings), request.reviewUrl],
     queryFn: ({ signal }) => repository.pluginReview(request.reviewUrl, signal),
     enabled: Boolean(request.reviewUrl),
   });

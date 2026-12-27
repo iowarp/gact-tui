@@ -11,7 +11,13 @@ import {
 import { InfoIcon } from '@/lib/icon-vocabulary';
 import { Fragment, lazy, Suspense, useState, type ReactNode } from 'react';
 import { formatBytes, formatDuration } from '@/lib/format';
-import { formatJobChargeCost, jobCoresFact, jobNodesFact } from '@/lib/job-charge';
+import {
+  formatJobChargeCost,
+  jobCoresFact,
+  jobNodesFact,
+  jobRequestedWorkloadFact,
+  jobReservedCapacityFact,
+} from '@/lib/job-charge';
 import {
   componentShape,
   type JobAdvisory,
@@ -1164,7 +1170,9 @@ export function JobCard({
   const job = limitEnd !== null && now >= limitEnd ? pastLimit(reported, limitEnd) : reported;
   const time = timeFact(job, now);
   const nodesFact = jobNodesFact(job);
+  const reservedCapacityFact = jobReservedCapacityFact(job);
   const coresFact = jobCoresFact(job);
+  const requestedWorkloadFact = jobRequestedWorkloadFact(job);
   const chargeFact =
     job.phase !== 'planned' && job.charge
       ? formatJobChargeCost(
@@ -1287,7 +1295,13 @@ export function JobCard({
           <Fact label={t`Account`} value={job.account || <SiteDefault />} />
         ) : null}
         {nodesFact ? <Fact label={t`Nodes`} value={nodesFact} /> : null}
+        {reservedCapacityFact ? (
+          <Fact label={t`Reserved capacity`} value={reservedCapacityFact} />
+        ) : null}
         {coresFact ? <Fact label={t`Cores`} value={coresFact} /> : null}
+        {requestedWorkloadFact ? (
+          <Fact label={t`Requested workload`} value={requestedWorkloadFact} />
+        ) : null}
         {time ? (
           <Fact label={t({ message: 'Time', context: 'job wall time' })} value={time} />
         ) : null}

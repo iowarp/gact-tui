@@ -35,11 +35,25 @@ export function ComposerRunAnnouncer({
 }) {
   // Adjusted during render rather than in an effect, so the announcement lands
   // in the same commit as the change it describes.
-  const [seen, setSeen] = useState({ message: '', queued, state });
-  const settled = sending && state === 'queued' ? seen.state : state;
+  // When mounted mid-send (e.g. welcome -> docked on a fresh session's first
+  // prompt), `sending && state === 'queued'` is the page's optimistic send
+  // state, not a real run. Keep `seen.state` unset so settling back to idle
+  // `completed` before SSE reports `running` (or after a failed send) does not
+  // falsely announce "Finished".
+  const inFlightSend = sending && state === 'queued';
+  const [seen, setSeen] = useState<{
+    message: string;
+    queued: number;
+    state: RunState | undefined;
+  }>(() => ({ message: '', queued, state: inFlightSend ? undefined : state }));
+  const settled = inFlightSend ? seen.state : state;
   if (settled !== seen.state || queued !== seen.queued) {
     const parts: string[] = [];
-    if (settled !== seen.state) parts.push(RUN_ANNOUNCEMENTS[settled] ?? clioStatusLabel(settled));
+    if (settled !== undefined && settled !== seen.state) {
+      if (!(seen.state === undefined && settled === 'completed')) {
+        parts.push(RUN_ANNOUNCEMENTS[settled] ?? clioStatusLabel(settled));
+      }
+    }
     if (queued > seen.queued)
       parts.push(
         plural(queued, {

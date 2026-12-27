@@ -7,6 +7,7 @@ import type {
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
 import { etagFor, mergeExecutionProvenance, rememberEtag } from '@/lib/conditional-poll';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { EXECUTION_PROVENANCE_LIMIT, EXECUTION_PROVENANCE_PAGE } from '@/lib/runtime-limits';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -18,9 +19,21 @@ export function useExecutionProvenance(sessionId: string, loading: SessionResour
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
-  const [requestedProvider, setRequestedProvider] = useState<string>();
+  const scope = connectionScope(settings);
+  const [requestedProviderState, setRequestedProviderState] = useState<{
+    scope: string;
+    provider: string;
+  }>();
+  const requestedProvider =
+    requestedProviderState?.scope === scope ? requestedProviderState.provider : undefined;
+  const setRequestedProvider = useCallback(
+    (next: string | undefined) => {
+      setRequestedProviderState(next === undefined ? undefined : { scope, provider: next });
+    },
+    [scope],
+  );
   const providers = useQuery({
-    queryKey: queryKeys.provenanceProviders(settings.endpoint),
+    queryKey: queryKeys.provenanceProviders(settings.endpoint, scope),
     queryFn: ({ signal }) =>
       loadSessionResource(loading, signal, () => repository.provenanceProviders(signal)),
     enabled: loading.enabled !== false,
@@ -38,15 +51,10 @@ export function useExecutionProvenance(sessionId: string, loading: SessionResour
       loading.enabled !== false,
   );
   // The newest page first; "Load earlier" widens the read one page at a time.
-  const pageOwner = `${sessionId}\u0000${provider}`;
+  const pageOwner = `${scope}\u0000${sessionId}\u0000${provider}`;
   const [page, setPage] = useState({ owner: pageOwner, limit: EXECUTION_PROVENANCE_PAGE });
   const limit = page.owner === pageOwner ? page.limit : EXECUTION_PROVENANCE_PAGE;
-  const executionQueryKey = queryKeys.executionProvenance(
-    settings.endpoint,
-    sessionId,
-    provider,
-    limit,
-  );
+  const executionQueryKey = queryKeys.executionProvenance(scope, sessionId, provider, limit);
   const execution = useQuery({
     // A large optional graph must not evict the small log/work cache on departure.
     meta: { sessionCache: 'supplementary' },
@@ -72,7 +80,9 @@ export function useExecutionProvenance(sessionId: string, loading: SessionResour
     enabled: canQuery,
     // A wider page keeps the records already shown until it arrives.
     placeholderData: (previous, previousQuery) =>
-      previousQuery?.queryKey[2] === sessionId && previousQuery.queryKey[3] === provider
+      previousQuery?.queryKey[1] === scope &&
+      previousQuery.queryKey[2] === sessionId &&
+      previousQuery.queryKey[3] === provider
         ? previous
         : undefined,
   });

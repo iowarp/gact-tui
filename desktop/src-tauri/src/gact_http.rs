@@ -8,9 +8,23 @@ use base64::{engine::general_purpose::STANDARD as BASE64_STANDARD, Engine as _};
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::io::Read;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use crate::gact_http_response::{headers_from_response, response_from_parts, GactHttpResponse};
+
+/// Set once desktop quit begins tearing down the owned backend so hidden
+/// WebView pollers (e.g. `/v1/health`) cannot open new sockets against a
+/// draining server.
+static SHUTTING_DOWN: AtomicBool = AtomicBool::new(false);
+
+pub(crate) fn mark_shutting_down() {
+    SHUTTING_DOWN.store(true, Ordering::Release);
+}
+
+pub(crate) fn is_shutting_down() -> bool {
+    SHUTTING_DOWN.load(Ordering::Acquire)
+}
 
 /// Whole-request budget when the caller names none.
 ///
@@ -74,6 +88,9 @@ pub(crate) struct GactHttpRequest {
 /// for the whole request, both of which freeze the window from the main thread.
 #[tauri::command(async)]
 pub(crate) fn gact_http(req: GactHttpRequest) -> Result<GactHttpResponse, String> {
+    if is_shutting_down() {
+        return Err(format!("{ERROR_TRANSPORT}: desktop is shutting down"));
+    }
     let method = req.method.to_uppercase();
     let mut builder = match method.as_str() {
         // No HEAD: nothing in the client issues one (see the note on

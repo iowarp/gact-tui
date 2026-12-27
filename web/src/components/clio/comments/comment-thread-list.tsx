@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { MessageResponse } from '@/components/ai-elements/message';
 import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -57,8 +58,9 @@ function Crop({
 }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const crop = useQuery({
-    queryKey: queryKeys.key('comment-crop', settings.endpoint, threadId, side),
+    queryKey: queryKeys.key('comment-crop', scope, threadId, side),
     queryFn: ({ signal }) => repository.commentCrop(threadId, side, signal),
     retry: false,
   });
@@ -108,21 +110,35 @@ function groupBySend(rows: readonly ArtifactReview[]): ThreadGroup[] {
  * re-anchoring state, and for a region on an older version, before and after. Given the
  * version on screen it lists that version's threads, with the others one step away.
  */
-export function CommentThreadList({
-  artifactId,
-  sessionId,
-  version,
-}: {
+type CommentThreadListProps = {
   artifactId: string;
   sessionId: string;
   /** The version on screen; threads on other versions wait behind a button. */
   version?: number;
-}) {
-  const repository = useRepository();
+};
+
+export function CommentThreadList(props: CommentThreadListProps) {
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
+  return (
+    <CommentThreadListContent
+      key={`${scope}\u0000${props.artifactId}\u0000${props.sessionId}\u0000${props.version ?? ''}`}
+      scope={scope}
+      {...props}
+    />
+  );
+}
+
+function CommentThreadListContent({
+  scope,
+  artifactId,
+  sessionId,
+  version,
+}: CommentThreadListProps & { scope: string }) {
+  const repository = useRepository();
   const [showOthers, setShowOthers] = useState(false);
   const threads = useQuery({
-    queryKey: commentThreadsKey(settings.endpoint, artifactId),
+    queryKey: commentThreadsKey(scope, artifactId, sessionId),
     queryFn: ({ signal }) => repository.commentThreads(artifactId, sessionId, signal),
     refetchInterval: (query) =>
       query.state.data?.threads.some((row) => row.status === 'dispatched' && !row.reply_text)

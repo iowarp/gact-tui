@@ -69,7 +69,7 @@ widths. A column whose prop is `undefined` collapses, so pass `null` to keep an 
 aligned. Below 42rem of list width the status column narrows to at most 9.875rem, the spec's 158 px. Hover
 actions keep their own column after the status, as in the spec, so they never cover the
 name or meta. Below 36rem that column would squeeze the name under about 150 px, so the
-actions float over the end of the name instead, left of the status. Below 24rem (a phone) a
+actions float over the status cell instead (a row without a status keeps the column). Below 24rem (a phone) a
 two-line row stacks like a setting row: the status, or the `confirm` cell, drops under
 the name. Hover actions never show on a touch screen, so a row whose last action is a ⋯
 menu holding every action passes `foldActions`: on a phone the other actions fold into

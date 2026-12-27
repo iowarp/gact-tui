@@ -29,6 +29,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useObjectUrl } from '@/hooks/use-object-url';
 import { formatBytes } from '@/lib/format';
@@ -176,6 +177,7 @@ function ClioArtifactChip({
   const repository = useRepository();
   const navigation = useContext(PresentationNavigation);
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const [downloading, setDownloading] = useState(false);
   const displayName = artifactDisplayName(artifact);
   const image = isImageArtifact(artifact);
@@ -185,7 +187,7 @@ function ClioArtifactChip({
   const imageBytes = useQuery({
     queryKey: queryKeys.key(
       'artifact-card-image',
-      settings.endpoint,
+      scope,
       artifact.id,
       artifact.fetch_path,
     ),
@@ -327,6 +329,7 @@ function ArtifactCardContent({
   const displayName = artifactDisplayName(artifact);
   const paper = isScientificDocument(artifact) ? paperLabels(artifact) : undefined;
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const image = isImageArtifact(artifact);
   const text = isTextArtifact(artifact);
   const tabular = isTabularArtifact(artifact);
@@ -335,7 +338,7 @@ function ArtifactCardContent({
   const imageBytes = useQuery({
     queryKey: queryKeys.key(
       'artifact-card-image',
-      settings.endpoint,
+      scope,
       artifact.id,
       artifact.fetch_path,
     ),
@@ -368,7 +371,7 @@ function ArtifactCardContent({
   const textPreview = useQuery({
     queryKey: queryKeys.key(
       'artifact-card-text',
-      settings.endpoint,
+      scope,
       artifact.id,
       artifact.fetch_path,
     ),

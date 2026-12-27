@@ -10,7 +10,11 @@ import { QUERY_RESULT_FIELDS } from '@/lib/query-notify';
 import { SANDBOX_INACTIVE_POLL_MS, SANDBOX_RESOLVING_POLL_MS } from '@/lib/runtime-limits';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { NoticeStrip } from './notice-strip';
-import { sandboxVerdict, type SandboxInactive } from './sandbox-acknowledgement';
+import {
+  sandboxVerdict,
+  useSyncExternalAgentsWithSandbox,
+  type SandboxInactive,
+} from './sandbox-acknowledgement';
 import { ph, t } from '@lingui/core/macro';
 
 const { agent } = vocab;
@@ -50,12 +54,11 @@ export function SandboxInactiveBanner() {
     enabled: credentialsReady && sandbox.isError && !sandbox.data,
     notifyOnChangeProps: QUERY_RESULT_FIELDS,
   });
-  const verdict = sandboxVerdict(
+  const sandboxRow =
     sandbox.data ??
-      (sandbox.isError
-        ? health.data?.integrations.find((row) => row.name === 'sandbox')
-        : undefined),
-  );
+    (sandbox.isError ? health.data?.integrations.find((row) => row.name === 'sandbox') : undefined);
+  useSyncExternalAgentsWithSandbox(credentialsReady ? sandboxRow : undefined);
+  const verdict = sandboxVerdict(sandboxRow);
   const current = typeof verdict === 'object' ? `${endpoint}\u0000${verdict.key}` : null;
   const [acknowledged, setAcknowledged] = useState<string | null>(null);
   // A rebooting (resolving) or protected service forgets the acknowledgement.

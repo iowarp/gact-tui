@@ -8,8 +8,6 @@ type appConfigState struct {
 	BackendLabel string
 	Theme        Theme
 
-	VoiceCommand string
-
 	// DefaultAgentRef is the agent new sessions run (`<marketplace>/<id>`); empty = backend default.
 	DefaultAgentRef string
 

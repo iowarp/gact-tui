@@ -67,6 +67,8 @@ export interface ClioComposerProps extends ComposerQueueControls {
   capabilitiesPending?: boolean;
   workspaceId?: string;
   sessionId?: string;
+  /** Optional inline settings strip for a connected external agent (ACP/A2A). */
+  externalAgentControl?: ReactNode;
   commands?: CommandDefinition[];
   /** Whether `commands` is the agent's list yet (default `ready`). */
   commandsState?: CommandListState;
@@ -133,6 +135,10 @@ export interface ClioComposerProps extends ComposerQueueControls {
    * typed and sent while the local service was still starting.
    */
   sendOnArrival?: boolean;
+  /** Claims a queued arrival send right before dispatch; returning false aborts dispatch. */
+  onArrivalBeforeDispatch?: () => boolean;
+  /** Called when a pending arrival send is cancelled before dispatch. */
+  onArrivalCancel?: () => void;
   /**
    * A send is being held until the service can take it (Enter or Send while the
    * service is starting or reconnecting), or no longer is.

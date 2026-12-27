@@ -10,7 +10,9 @@ import { ph, t } from '@lingui/core/macro';
 /** The composer's model chip and the picker it opens (`Ctrl '`). */
 export function ComposerModelControl({
   catalogStatus,
+  loading = false,
   onChange,
+  onReselect,
   onRetryCatalog,
   options,
   problem,
@@ -18,7 +20,9 @@ export function ComposerModelControl({
   selected,
 }: {
   catalogStatus: 'error' | 'loading' | 'ready';
+  loading?: boolean;
   onChange: (option: ClioModelOption) => void;
+  onReselect?: (option: ClioModelOption) => void;
   onRetryCatalog?: (providerId?: string) => void;
   options: readonly ClioModelOption[];
   /** Shown on the chip when no model can be: why, as a word and a sentence. */
@@ -34,6 +38,7 @@ export function ComposerModelControl({
         catalogStatus={catalogStatus}
         model={selected?.id}
         onChange={onChange}
+        onReselect={onReselect}
         onRetryCatalog={onRetryCatalog}
         options={options}
         provider={selected?.providerId}
@@ -47,6 +52,7 @@ export function ComposerModelControl({
             className="max-w-56 @min-[48rem]/composer:max-w-72"
             data-tour="model-picker"
             hideSignInBadge={needsSignIn}
+            loading={loading}
             option={selected}
             problem={problem}
             shortcut="model-picker"

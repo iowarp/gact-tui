@@ -116,7 +116,7 @@ export function ProviderConnectRow({
   const repository = useRepository();
   const { settings } = useConnectionSettings();
   const configuration = useQuery({
-    queryKey: queryKeys.key('language-model-configuration', settings.endpoint),
+    queryKey: queryKeys.languageModelConfiguration(settings.endpoint, connectionScope(settings)),
     queryFn: ({ signal }) => repository.languageModelConfiguration(signal),
     enabled: Boolean(settings.endpoint) && !presetProp,
   });

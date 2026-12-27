@@ -183,7 +183,6 @@ func runEnv(args []string) int {
 		{"BACKEND_URL", resolved(cfg.BackendURL, "GACT_BACKEND", defaultBackend)},
 		{"THEME", resolved(cfg.Theme, "GACT_THEME", defaultTheme)},
 		{"LOCALE", resolved(cfg.Locale, "GACT_LOCALE", "en")},
-		{"VOICE_CMD", resolved(cfg.VoiceCommand, "GACT_VOICE_CMD", "")},
 		{"INTRO_FILE", resolved(cfg.IntroFile, "GACT_INTRO_FILE", "")},
 		{"CONFIG_PATH", cfgPath},
 		{"PLUGINS_DIR", pluginsDir},

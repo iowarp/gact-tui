@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Command, CommandList } from '@/components/ui/command';
 import { narrowerThan, useElementWidth } from '@/hooks/use-element-width';
 import { COMMAND_MENU_SCOPES, type CommandMenuScope } from '@/lib/command-menu-scopes';
+import { connectionScope } from '@/lib/connection-scope';
 import { isSettingsRoute } from '@/lib/settings-window-route';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import {
@@ -69,6 +70,7 @@ export function SearchResultsTab({
     void navigate(path, {
       state: {
         endpoint: settings.endpoint,
+        scope: connectionScope(settings),
         from: location.pathname,
         ...(isSettingsRoute(path) ? { fromSearch: true } : {}),
       },

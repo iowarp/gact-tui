@@ -63,7 +63,6 @@ func writeDiagCore(w io.Writer, verbose bool) {
 	print("backend_url", cfg.BackendURL)
 	print("theme      ", cfg.Theme)
 	print("locale     ", cfg.Locale)
-	print("voice_cmd  ", cfg.VoiceCommand)
 	if cfg.CollapseThreshold != nil {
 		fmt.Fprintf(w, "  collapse_threshold: %d\n", *cfg.CollapseThreshold)
 	}
@@ -89,7 +88,7 @@ func writeDiagCore(w io.Writer, verbose bool) {
 		}
 	}
 	for _, name := range []string{
-		"GACT_BACKEND", "GACT_THEME", "GACT_LOCALE", "GACT_VOICE_CMD",
+		"GACT_BACKEND", "GACT_THEME", "GACT_LOCALE",
 		"GACT_CONFIG", "GACT_THEME_FILE", "GACT_DETACHED_PATH",
 		"GACT_INSTALL_PATH", "GACT_TUI_LATENCY_REPORT",
 	} {

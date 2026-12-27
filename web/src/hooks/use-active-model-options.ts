@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 import { cachedModelFacts } from '@/components/clio/model-picker-fact-cache';
 import { buildModelOptions } from '@/lib/model-options';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import type { ModelCatalogStatus } from './use-model-catalog-status';
@@ -60,6 +61,7 @@ export function useActiveModelOptions({
 }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const messageModel = useMemo(() => lastConversationModel(messages), [messages]);
   // provider_id only -- never modelConfiguration.data?.provider, which is the
   // wire KIND ("openai") that nine presets share (bedrock, llama_cpp, ...),
@@ -88,8 +90,8 @@ export function useActiveModelOptions({
   );
   const activeCatalogProvider = activePreset?.id ?? activeProvider ?? '';
   const modelCatalogKey = useMemo(
-    () => queryKeys.key('provider-models', settings.endpoint, activeCatalogProvider),
-    [settings.endpoint, activeCatalogProvider],
+    () => queryKeys.providerModels(settings.endpoint, scope, activeCatalogProvider),
+    [settings.endpoint, scope, activeCatalogProvider],
   );
   const modelCatalog = useQuery({
     queryKey: modelCatalogKey,
@@ -124,14 +126,17 @@ export function useActiveModelOptions({
   }, [modelOptions, activeProvider]);
   // Background fetches are added by useModelCatalogStatus in the picker's owner.
   const settledCatalogStatus =
-    providerCatalog.refreshPending || (providerCatalog.isPending && !providerCatalog.data)
+    providerCatalog.refreshPending ||
+    (providerCatalog.isPending && !providerCatalog.data) ||
+    (modelConfiguration.isPending && !modelConfiguration.data) ||
+    (capabilities.isPending && !capabilities.data)
       ? 'loading'
       : providerCatalog.isError && !providerCatalog.data
         ? 'error'
         : 'ready';
   const providerCatalogKey = useMemo(
-    () => queryKeys.providerCatalog(settings.endpoint),
-    [settings.endpoint],
+    () => queryKeys.providerCatalog(settings.endpoint, scope),
+    [settings.endpoint, scope],
   );
   const modelCatalogStatus = useMemo<ModelCatalogStatus>(
     () => ({ settled: settledCatalogStatus, queryKeys: [providerCatalogKey, modelCatalogKey] }),

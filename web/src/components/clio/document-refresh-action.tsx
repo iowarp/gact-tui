@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { RefreshAction } from './refresh-button';
@@ -15,13 +16,14 @@ export function DocumentRefreshAction({
 }) {
   const client = useQueryClient();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const refresh = useCallback(async () => {
     await Promise.all([
-      client.invalidateQueries({ queryKey: queryKeys.key('document-manifest', settings.endpoint) }),
-      client.invalidateQueries({ queryKey: queryKeys.key('document-content', settings.endpoint) }),
+      client.invalidateQueries({ queryKey: queryKeys.key('document-manifest', scope) }),
+      client.invalidateQueries({ queryKey: queryKeys.key('document-content', scope) }),
       onReviews(),
     ]);
-  }, [client, settings.endpoint, onReviews]);
+  }, [client, scope, onReviews]);
   return (
     <RefreshAction
       secondary

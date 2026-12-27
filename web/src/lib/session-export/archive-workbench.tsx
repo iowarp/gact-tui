@@ -58,6 +58,8 @@ import { ArchiveDashboard } from './archive-dashboards';
 import { useArchiveDashboards } from './archive-dashboards-query';
 import { ArchiveEvidence } from './archive-evidence';
 import { ArchiveFileList } from './archive-file-list';
+import { archiveOmissions, findOmission } from './archive-omission-model';
+import { ArchiveOmissionNotice } from './archive-omissions';
 import { archiveFileHref, type ArchiveFileInventory } from './archive-file-reference';
 import { ArchiveScienceLog } from './archive-orchestration';
 import type { ArchiveRelationship, ArchiveTarget } from './archive-orchestration-model';
@@ -182,6 +184,7 @@ function ArchiveInlineFileView({
   });
   const href = archiveFileHref(path, manifest);
   const content = capturedText ?? spilledRead.data ?? fileRead.data;
+  const omission = href ? undefined : findOmission(archiveOmissions(manifest.omissions), { path });
   if (content !== undefined) {
     return (
       <div className="flex h-full min-h-0 flex-col bg-background">
@@ -202,7 +205,10 @@ function ArchiveInlineFileView({
       </div>
     );
   }
-  if ((hasSpilled && spilledRead.isPending) || (!hasSpilled && Boolean(workspaceId) && fileRead.isPending)) {
+  if (
+    (hasSpilled && spilledRead.isPending) ||
+    (!hasSpilled && Boolean(workspaceId) && fileRead.isPending)
+  ) {
     return <StateView kind="loading" size="panel" title={t`Loading file`} />;
   }
   return (
@@ -213,6 +219,8 @@ function ArchiveInlineFileView({
           <a className="text-primary underline" href={href}>
             {t`Open included file`}
           </a>
+        ) : omission ? (
+          <ArchiveOmissionNotice omission={omission} />
         ) : (
           t`This file's contents were not embedded in this export. Choose Effects or Full to include recorded inputs and artifacts.`
         )}
@@ -237,6 +245,9 @@ function ArchiveInlineArtifactView({
   const href = archiveFileHref(`artifact://${artifact.id}`, manifest);
   const fetchPath = artifact.fetch_path || `/v1/artifacts/${artifact.id}/bytes`;
   const hasBytes = Boolean(snapshot.responses[`GET ${fetchPath}`]);
+  const omission = href
+    ? undefined
+    : findOmission(archiveOmissions(manifest.omissions), { artifactId: artifact.id });
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
       <FrameBar
@@ -251,6 +262,11 @@ function ArchiveInlineArtifactView({
         }
       />
       <div className="min-h-0 flex-1 overflow-auto">
+        {omission && hasBytes ? (
+          <div className="p-3 pb-0">
+            <ArchiveOmissionNotice omission={omission} />
+          </div>
+        ) : null}
         {hasBytes ? (
           <ArtifactView
             artifact={artifact}
@@ -259,15 +275,15 @@ function ArchiveInlineArtifactView({
           />
         ) : (
           <div className="space-y-3 p-6 text-sm text-muted-foreground">
-            <p>
-              {t`This artifact has no embedded byte preview in the standalone HTML.`}
-            </p>
+            <p>{t`This artifact has no embedded byte preview in the standalone HTML.`}</p>
             {href ? (
               <p>
                 <a className="text-primary underline" href={href}>
                   {t`Open included source file: ${ph({ name: artifactDisplayName(artifact) })}`}
                 </a>
               </p>
+            ) : omission ? (
+              <ArchiveOmissionNotice omission={omission} />
             ) : (
               <p>
                 {t`Choose Download ZIP (Effects or Full) to bundle recorded artifacts as separate files alongside the HTML.`}
@@ -426,10 +442,7 @@ export function ArchiveWorkbench({
     () => (activeView?.tools ?? []) as unknown as ToolInvocation[],
     [activeView],
   );
-  const sessionTasks = useMemo(
-    () => (activeView?.tasks ?? []) as unknown as Task[],
-    [activeView],
-  );
+  const sessionTasks = useMemo(() => (activeView?.tasks ?? []) as unknown as Task[], [activeView]);
   const sessionSubagents = useMemo(
     () => (activeView?.subagents ?? []) as unknown as SubagentRun[],
     [activeView],
@@ -512,11 +525,6 @@ export function ArchiveWorkbench({
     }
     if (tab.kind === 'science-log') {
       onActiveTabIdChange('science-log');
-      onOpenChange(true);
-      return;
-    }
-    if (tab.kind === 'agent') {
-      onActiveTabIdChange('agent');
       onOpenChange(true);
       return;
     }
@@ -698,7 +706,9 @@ export function ArchiveWorkbench({
     subagents: sessionSubagents,
     finishedWorkHidden: false,
     sessionView: (
-      <Suspense fallback={<StateView kind="loading" size="panel" title={t`Loading session view`} />}>
+      <Suspense
+        fallback={<StateView kind="loading" size="panel" title={t`Loading session view`} />}
+      >
         <SessionWorkView sessionId={activeSessionId} />
       </Suspense>
     ),
@@ -849,7 +859,9 @@ export function ArchiveWorkbench({
               <div
                 className={cn(
                   'min-h-0 overflow-auto px-4 py-3',
-                  workspaceFiles.length > 0 ? 'max-h-[45%] shrink-0 border-t border-border' : 'flex-1',
+                  workspaceFiles.length > 0
+                    ? 'max-h-[45%] shrink-0 border-t border-border'
+                    : 'flex-1',
                 )}
                 id="included-files"
               >
@@ -876,7 +888,12 @@ export function ArchiveWorkbench({
       case 'agent':
         tabBody = (
           <div className="h-full min-h-0 overflow-auto bg-background">
-            <AgentCompositionView sessionId={activeSessionId} workspaceId={workspaceId} />
+            <AgentCompositionView
+              sessionId={activeSessionId}
+              selectedSessionId={activeSessionId}
+              onSelectSession={() => undefined}
+              workspaceId={workspaceId}
+            />
           </div>
         );
         break;
@@ -959,7 +976,7 @@ export function ArchiveWorkbench({
           open
             ? maximized
               ? 'min-w-0 flex-1 border-l border-border'
-              : 'w-1/2 min-w-0 border-l border-border'
+              : 'w-1/2 min-w-0 border-l border-border max-sm:w-auto max-sm:flex-1 max-sm:border-l-0'
             : 'w-auto',
         )}
         data-slot="archive-workbench"

@@ -27,17 +27,21 @@ interface SessionEntry {
 
 /**
  * Session-lifetime state (owner decision, adversarial S6 review — BLOCKING):
- * one entry per session id, created on first use and disposed only when the
- * session's OWNER (`useA2uiSessionRegistry`, called once from
- * `use-workspace-data.ts`, the session's own data hook) unmounts. A surface
- * mounting or unmounting (`ClioA2UISurface`/`DeferredA2UISurface`) never
- * touches this map — it only reads the current snapshot
+ * one entry per (connection scope, session id), created on first use and
+ * disposed only when the session's OWNER (`useA2uiSessionRegistry`, called
+ * once from `use-workspace-data.ts`, the session's own data hook) unmounts. A
+ * surface mounting or unmounting (`ClioA2UISurface`/`DeferredA2UISurface`)
+ * never touches this map — it only reads the current snapshot
  * (`useA2uiRegistrySnapshot`) and registers/unregisters its own processor.
  */
 const sessions = new Map<string, SessionEntry>();
 
-function entryFor(sessionId: string): SessionEntry {
-  let entry = sessions.get(sessionId);
+function sessionRegistryKey(scope: string, sessionId: string): string {
+  return `${scope}\u0000${sessionId}`;
+}
+
+function entryForKey(key: string): SessionEntry {
+  let entry = sessions.get(key);
   if (!entry) {
     const registry = new A2uiCatalogRegistry<ReactComponentImplementation>(
       KERNEL,
@@ -49,7 +53,7 @@ function entryFor(sessionId: string): SessionEntry {
       listeners: new Set(),
       processors: new Map(),
     };
-    sessions.set(sessionId, entry);
+    sessions.set(key, entry);
   }
   return entry;
 }
@@ -72,8 +76,9 @@ export function loadA2uiSessionCatalogs(
   rows: A2uiCatalogRow[] | undefined,
   rejectedRows: A2uiCatalogRowRejection[] | undefined,
   isLoading: boolean,
+  scope = '',
 ): void {
-  const entry = entryFor(sessionId);
+  const entry = entryForKey(sessionRegistryKey(scope, sessionId));
   entry.registry.load(rows ?? [], rejectedRows ?? []);
   entry.snapshot = { registry: entry.registry, catalogs: entry.registry.catalogs(), isLoading };
   notify(entry);
@@ -91,8 +96,9 @@ export function markA2uiSessionRouteUnavailable(
   sessionId: string,
   code: A2uiCatalogUnresolvedReasonCode,
   detail: string,
+  scope = '',
 ): void {
-  const entry = entryFor(sessionId);
+  const entry = entryForKey(sessionRegistryKey(scope, sessionId));
   entry.registry.markRouteUnavailable(code, detail);
   entry.snapshot = {
     registry: entry.registry,
@@ -103,24 +109,25 @@ export function markA2uiSessionRouteUnavailable(
 }
 
 /** OWNER only: called when the session closes (`useA2uiSessionRegistry` unmounts). */
-export function disposeA2uiSessionRegistry(sessionId: string): void {
-  sessions.delete(sessionId);
+export function disposeA2uiSessionRegistry(sessionId: string, scope = ''): void {
+  sessions.delete(sessionRegistryKey(scope, sessionId));
 }
 
 /** Non-hook accessor for code that runs outside React (the metadata provider callback). */
-export function registrySnapshotSync(sessionId: string): A2uiRegistrySnapshot {
-  return entryFor(sessionId).snapshot;
+export function registrySnapshotSync(sessionId: string, scope = ''): A2uiRegistrySnapshot {
+  return entryForKey(sessionRegistryKey(scope, sessionId)).snapshot;
 }
 
 /** CONSUMER: read-only snapshot subscription — no fetch, no provider registration. */
-export function useA2uiRegistrySnapshot(sessionId: string): A2uiRegistrySnapshot {
+export function useA2uiRegistrySnapshot(sessionId: string, scope = ''): A2uiRegistrySnapshot {
+  const key = sessionRegistryKey(scope, sessionId);
   return useSyncExternalStore(
     (onStoreChange) => {
-      const entry = entryFor(sessionId);
+      const entry = entryForKey(key);
       entry.listeners.add(onStoreChange);
       return () => entry.listeners.delete(onStoreChange);
     },
-    () => entryFor(sessionId).snapshot,
+    () => entryForKey(key).snapshot,
   );
 }
 
@@ -129,12 +136,17 @@ export function registerA2uiSurfaceProcessor(
   sessionId: string,
   surfaceId: string,
   processor: MessageProcessor<ReactComponentImplementation>,
+  scope = '',
 ): void {
-  entryFor(sessionId).processors.set(surfaceId, processor);
+  entryForKey(sessionRegistryKey(scope, sessionId)).processors.set(surfaceId, processor);
 }
 
-export function unregisterA2uiSurfaceProcessor(sessionId: string, surfaceId: string): void {
-  sessions.get(sessionId)?.processors.delete(surfaceId);
+export function unregisterA2uiSurfaceProcessor(
+  sessionId: string,
+  surfaceId: string,
+  scope = '',
+): void {
+  sessions.get(sessionRegistryKey(scope, sessionId))?.processors.delete(surfaceId);
 }
 
 /**
@@ -143,8 +155,11 @@ export function unregisterA2uiSurfaceProcessor(sessionId: string, surfaceId: str
  * Queried fresh on every call — never cached — so it always reflects
  * whichever surfaces are live right now.
  */
-export function collectA2uiClientDataModelSurfaces(sessionId: string): Record<string, unknown> {
-  const entry = sessions.get(sessionId);
+export function collectA2uiClientDataModelSurfaces(
+  sessionId: string,
+  scope = '',
+): Record<string, unknown> {
+  const entry = sessions.get(sessionRegistryKey(scope, sessionId));
   if (!entry) return {};
   const surfaces: Record<string, unknown> = {};
   for (const processor of entry.processors.values()) {

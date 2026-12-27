@@ -8,8 +8,8 @@ import { cn } from '@/lib/utils';
 import { formatClockTime, formatDateTime } from '@/lib/locale-format';
 import { queryKeys } from '@/lib/query-keys';
 import { collectMessageBrowserTabs } from '@/lib/reply-browser-tabs';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
-import { useConnectionSettings } from '@/providers/connection-provider';
 import { Message, MessageContent } from '@/components/ai-elements/message';
 import { answerRevisions } from './answer-revisions';
 import { MessageBlockSequence, ReplyErrorLine } from './conversation-message-blocks';
@@ -20,7 +20,7 @@ import {
   trailingGroundedSources,
 } from '@/lib/grounded-message-sources';
 import { useTurnMemorySources } from '@/lib/turn-memory-sources';
-import { replyEnding } from './reply-ending';
+import { replyAwaitingFirstBlock, replyEnding } from './reply-ending';
 import { replyFailureActionLabels, replyFailureNeedsProviderInstall } from './reply-failure';
 import { ReplyRecoveryActions } from './reply-failure-recovery';
 import { ConversationTurn } from './conversation-turn';
@@ -137,23 +137,38 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
   );
   const repository = useRepository();
   const queryClient = useQueryClient();
-  const { settings } = useConnectionSettings();
+  const {
+    scope: connectionOriginScope,
+    endpoint,
+    captureOrigin,
+    canApplyLiveUi,
+  } = useConnectionActionOrigin();
   const runAutomationAgain = useMutation({
+    onMutate: captureOrigin,
     mutationFn: () => repository.runScheduleNow(scheduleIdFromMessage),
-    onSuccess: async () => {
-      toast.success(t`Automation started`);
+    onSuccess: async (_result, _variables, origin) => {
+      const targetScope = origin?.scope ?? connectionOriginScope;
+      const targetEndpoint = origin?.endpoint ?? endpoint;
+      if (canApplyLiveUi(origin)) {
+        toast.success(t`Automation started`);
+      }
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.key('tasks', settings.endpoint) }),
         queryClient.invalidateQueries({
-          queryKey: queryKeys.key('run-snapshot', settings.endpoint),
+          queryKey: queryKeys.sessionObservability(targetScope, message.session_id),
         }),
         queryClient.invalidateQueries({
-          queryKey: queryKeys.sessionObservability(settings.endpoint, message.session_id),
+          queryKey: queryKeys.key('tasks', targetEndpoint, targetScope),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.key('run-snapshot', targetEndpoint, targetScope),
         }),
       ]);
     },
-    onError: (error: Error) =>
-      toast.error(t`Couldn’t start automation`, { description: error.message }),
+    onError: (error: Error, _variables, origin) => {
+      if (canApplyLiveUi(origin)) {
+        toast.error(t`Couldn’t start automation`, { description: error.message });
+      }
+    },
   });
   const {
     errorCode: emptyResponseErrorCode,
@@ -164,6 +179,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
     failureReason,
     retryable: canRetry,
   } = replyEnding(message, resumedBy, { active, scheduled: isScheduledReply });
+  const awaitingFirstBlock = replyAwaitingFirstBlock(message, active);
   const signInProvider = showSignInCard ? turnSignInProvider(message.error_info) : undefined;
   const modelExhausted = turnModelExhausted(message.error_info);
   const pendingSteer = message.role === 'user' && entities.pendingMessageIds?.has(message.id);
@@ -192,7 +208,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
   // An inline reply line (didn’t load, didn’t finish, cancelled) already names the outcome.
   const replyLineShown =
     message.role === 'assistant' &&
-    ((message.blocks.length === 0 && !message.canvas) ||
+    ((message.blocks.length === 0 && !message.canvas && !awaitingFirstBlock) ||
       (Boolean(emptyResponseErrorMessage) && !emptyResponseWasClientCancelled) ||
       message.blocks.some((block) => block.type === 'error'));
 
@@ -451,6 +467,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                 {message.blocks.length === 0 &&
                 message.role === 'assistant' &&
                 !message.canvas &&
+                !awaitingFirstBlock &&
                 !injectionMessages?.length ? (
                   <>
                     <ReplyErrorLine
@@ -945,6 +962,7 @@ export function conversationMessageRowPropsEqual(
     left.onActionCardAction !== right.onActionCardAction ||
     left.onForkFromMessage !== right.onForkFromMessage ||
     left.onRewindToMessage !== right.onRewindToMessage ||
+    left.onRestoreCheckpoint !== right.onRestoreCheckpoint ||
     left.onRetryMessage !== right.onRetryMessage ||
     left.onCancelPendingSteer !== right.onCancelPendingSteer ||
     left.onInteractionResponse !== right.onInteractionResponse ||

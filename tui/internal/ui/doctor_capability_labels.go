@@ -75,8 +75,6 @@ func capabilityDisplayName(name string) string {
 		return "Tool telemetry"
 	case "lsp":
 		return "Language server support"
-	case "voice":
-		return "Voice workflows"
 	case "scheduled_sessions":
 		return "Scheduled sessions"
 	case "hooks":

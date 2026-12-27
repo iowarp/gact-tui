@@ -15,6 +15,7 @@ import { PracticeRouter } from '@/components/clio/school/practice-router';
 import { WorkspaceStatusStrip } from '@/components/clio/workspace-route-surfaces';
 import { ConnectionStateOverride } from '@/hooks/use-connection-indicator-state';
 import { vocab, welcomePlaceholder } from '@/lib/brand-vocabulary';
+import { connectionIdentityKey } from '@/lib/connection-scope';
 import {
   LOCAL_SERVICE_SNAPSHOT,
   readLaunchSnapshot,
@@ -83,7 +84,7 @@ const startingActions: ResourceActions = {
 export function DesktopStartingShell({ startup }: { startup: LocalStartup }) {
   const { settings } = useConnectionSettings();
   const [snapshot] = useState(() =>
-    readLaunchSnapshot(inTauri() ? LOCAL_SERVICE_SNAPSHOT : settings.endpoint),
+    readLaunchSnapshot(inTauri() ? LOCAL_SERVICE_SNAPSHOT : connectionIdentityKey(settings)),
   );
   const [client] = useState(() => {
     const queries = new QueryClient({

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import type { Artifact, StreamEntry } from '@clio/core/v3';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { describeStream, streamRowsQueryPrefix, useStreamLease } from './table-query-rows';
 import { ph, plural, t } from '@lingui/core/macro';
@@ -50,17 +51,21 @@ export function StreamArtifactView({
 }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const streamId = String(artifact.producer?.['stream_id'] ?? '');
   useStreamLease(streamId || undefined, sessionId);
   const content = useQuery({
     enabled: Boolean(streamId),
-    queryKey: streamRowsQueryPrefix(settings.endpoint, streamId),
+    queryKey: streamRowsQueryPrefix(scope, streamId),
     queryFn: ({ signal }) =>
       repository.streamContent(
         `/v1/streams/${encodeURIComponent(streamId)}/content?limit=${STREAM_PANEL_ENTRIES}`,
         signal,
       ),
-    placeholderData: (previous) => previous,
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery?.queryKey[1] === scope && previousQuery?.queryKey[2] === streamId
+        ? previousData
+        : undefined,
     staleTime: 0,
   });
   // The route answers oldest first; the panel leads with the newest entry.

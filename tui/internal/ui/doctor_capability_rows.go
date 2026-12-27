@@ -63,7 +63,6 @@ func doctorCapabilityRows(caps gact.Capabilities) []capRow {
 		{"tool_telemetry", caps.Capabilities.ToolTelemetry, capV02, capUIFull, "tool cache/duration evidence"},
 		// Vendor-specific (often unsupported).
 		{"lsp", caps.Capabilities.LSP, capVendor, capUINotSurfaced, "not surfaced in current TUI"},
-		{"voice", caps.Capabilities.Voice, capVendor, capUIGated, "voice command hook exists; no " + brandName() + " voice workflow"},
 		{"scheduled_sessions", caps.Capabilities.ScheduledSessions, capVendor, capUINotSurfaced, "not surfaced in current TUI"},
 		{"hooks", caps.Capabilities.Hooks, capVendor, capUIGated, "CLI support exists; TUI management not primary"},
 		{"session_sharing", caps.Capabilities.SessionSharing, capVendor, capUINotSurfaced, "not surfaced in current TUI"},

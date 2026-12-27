@@ -29,7 +29,7 @@ import { scienceLogTab } from './science-log-tab-state';
 import type { useWorkbenchTabListSlot } from './use-workbench-tab-list-slot';
 import { loadResourceViewers, pluginTab, type WorkbenchTab } from './workbench-shared';
 import type { WorkbenchListView, WorkbenchStripItem } from './workbench-strip';
-import { agentTab, listTab, newBrowserPageTab } from './workbench-tab-storage';
+import { listTab, newBrowserPageTab } from './workbench-tab-storage';
 import {
   OPEN_TERMINAL_EVENT,
   useWorkspaceCanvasControl,
@@ -42,13 +42,15 @@ const RUNNING_STATES = new Set<SubagentRun['state']>(['queued', 'running', 'reco
 /**
  * The strip's launchers and their chords: which item is pressed, what a click
  * or its Ctrl+Shift+number does, and Terminal's chord. A list item opens or
- * focuses its tab (on the shown tab, back to the tab before); Terminal and
- * Browser open one more terminal or new page on every press.
+ * focuses its tab (on the shown tab, back to the tab before); Agent opens its
+ * window over the page; Terminal and Browser open one more terminal or new page on every press.
  */
 export function useWorkbenchStrip({
   activeTabId,
+  agentOpen,
   closeTabOrCanvas,
   inStudy,
+  onOpenAgent,
   onOpenTerminal,
   openInstance,
   openTab,
@@ -60,8 +62,11 @@ export function useWorkbenchStrip({
   tabList,
 }: {
   activeTabId: string;
+  /** The Agent window is open. */
+  agentOpen: boolean;
   closeTabOrCanvas: (tabId: string) => void;
   inStudy?: boolean;
+  onOpenAgent: () => void;
   onOpenTerminal?: () => void;
   openInstance: (tab: WorkbenchTab) => void;
   openTab: (tab: WorkbenchTab) => void;
@@ -160,7 +165,7 @@ export function useWorkbenchStrip({
     label: t`Agent`,
     icon: <BotIcon />,
     position: 5,
-    pressed: activeTabId === agentTab.id,
+    pressed: agentOpen,
   });
   if (inStudy === true)
     stripItems.push({
@@ -222,7 +227,7 @@ export function useWorkbenchStrip({
       return;
     }
     if (id === 'agent') {
-      toggleTab(agentTab);
+      onOpenAgent();
       return;
     }
     if (id === 'science-log') {
@@ -245,7 +250,7 @@ export function useWorkbenchStrip({
   useShortcut('strip-position', (_event, position) => {
     const item = stripItems.find((candidate) => candidate.position === position);
     if (!item) return;
-    if (canvasVisible) {
+    if (canvasVisible || item.id === 'agent') {
       selectStripItem(item.id);
       return;
     }

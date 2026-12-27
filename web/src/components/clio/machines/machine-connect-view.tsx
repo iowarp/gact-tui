@@ -1,15 +1,14 @@
 import { brand } from '@brand';
 import { useMutation } from '@tanstack/react-query';
 import { ChevronRightIcon, GlobeIcon, TerminalSquareIcon } from 'lucide-react';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSwitchConnection } from '@/hooks/use-switch-connection';
 import { vocab } from '@/lib/brand-vocabulary';
-import { createRepository, normalizeEndpoint, type ConnectionSettings } from '@/lib/connection';
+import { normalizeEndpoint, type ConnectionSettings } from '@/lib/connection';
 import type { ClioMenuRequest } from '@/lib/clio-menu-request';
 import { displayReleaseVersion } from '@/lib/release-version';
-import { assertServiceOpenable } from '@/lib/service-open-gate';
 import type { SshHost } from '@/lib/ssh-hosts';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { cn } from '@/lib/utils';
@@ -168,26 +167,42 @@ export function MachineConnectView({
   const [name, setName] = useState('');
   const [problem, setProblem] = useState<string>();
   const ids = { port: useId(), address: useId(), token: useId(), name: useId() };
-  const { resolveConnection } = useConnectionSettings();
+  const { beginSwitch, cancelSwitch } = useConnectionSettings();
   const switchConnection = useSwitchConnection();
-  const remote = useRemoteDeployment(async (settings) => {
-    await switchConnection(settings);
-    onConnected(settings);
+  const directGenerationRef = useRef<number | undefined>(undefined);
+  const remoteGenerationRef = useRef<number | undefined>(undefined);
+  const remote = useRemoteDeployment(async (settings, signal) => {
+    if (signal.aborted) return;
+    const generation = remoteGenerationRef.current ?? beginSwitch();
+    remoteGenerationRef.current = generation;
+    const onAbort = () => cancelSwitch(generation);
+    signal.addEventListener('abort', onAbort, { once: true });
+    try {
+      const result = await switchConnection(settings, { switchGeneration: generation });
+      if (result.status === 'applied' && !signal.aborted) onConnected(settings);
+    } finally {
+      signal.removeEventListener('abort', onAbort);
+    }
   });
   const direct = useMutation({
     mutationFn: async () => {
+      const generation = beginSwitch();
+      directGenerationRef.current = generation;
       const parsed = parseAddress(address);
       const candidate: ConnectionSettings = {
         endpoint: parsed.endpoint,
         token: token.trim() || parsed.token,
         label: name.trim() || undefined,
       };
-      const next = await resolveConnection(candidate);
-      await assertServiceOpenable(createRepository(next), next.endpoint);
-      await switchConnection(next);
-      return next;
+      const result = await switchConnection(candidate, {
+        assertOpenable: true,
+        switchGeneration: generation,
+      });
+      return result.status === 'applied' ? result.connection : undefined;
     },
-    onSuccess: onConnected,
+    onSuccess: (connected) => {
+      if (connected) onConnected(connected);
+    },
   });
   const running = remote.phase === 'running' || remote.phase === 'cancelling' || direct.isPending;
   useEffect(() => onBusyChange(running), [onBusyChange, running]);
@@ -236,10 +251,18 @@ export function MachineConnectView({
       setProblem(invalidName);
       return;
     }
+    remoteGenerationRef.current = beginSwitch();
     void remote.deploy(host!, effectiveName, {
       port: portValid ? portNumber : brand.agentPort,
       keepRunning: false,
     });
+  };
+  const cancelRemote = () => {
+    if (remoteGenerationRef.current !== undefined) {
+      cancelSwitch(remoteGenerationRef.current);
+      remoteGenerationRef.current = undefined;
+    }
+    void cancel();
   };
 
   const agent = vocab.agent;
@@ -286,7 +309,11 @@ export function MachineConnectView({
     <>
       <MachineViewHeader
         onBack={() => {
-          if (remote.phase === 'running') void remote.cancel();
+          if (direct.isPending && directGenerationRef.current !== undefined) {
+            cancelSwitch(directGenerationRef.current);
+            directGenerationRef.current = undefined;
+          }
+          if (remote.phase === 'running') cancelRemote();
           onBack();
         }}
         title={t`Connect a machine`}
@@ -498,7 +525,7 @@ export function MachineConnectView({
           {phase === 'running' ? (
             <Button
               className="h-8 w-full"
-              onClick={() => void cancel()}
+              onClick={cancelRemote}
               type="button"
               variant="ghost"
             >

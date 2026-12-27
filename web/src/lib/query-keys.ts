@@ -93,7 +93,6 @@ export type ClioQueryNamespace =
   | 'stream-rows'
   | 'study-source'
   | 'flow-task-time'
-  | 'flow-task-answer'
   | 'flow-task-input'
   | 'flow-task-record'
   | 'message-assignment'
@@ -128,6 +127,7 @@ export type ClioQueryNamespace =
   | 'session-defaults'
   | 'session-diffs'
   | 'session-observability'
+  | 'session-settings'
   | 'session-toolset'
   | 'session-directory'
   | 'session-pages'
@@ -136,6 +136,7 @@ export type ClioQueryNamespace =
   | 'pending-steers'
   | 'plugin-marketplaces'
   | 'plugin-marketplace-updates'
+  | 'plugin-inspection'
   | 'plugins'
   | 'queued-messages'
   | 'tools'
@@ -145,6 +146,7 @@ export type ClioQueryNamespace =
   | 'workspace-file'
   | 'workspace-file-bytes'
   | 'workspace-file-integrity'
+  | 'workspace-file-magic'
   | 'workspace-file-preview'
   | 'workspace-file-preview-pdf'
   | 'workspace-file-text-probe'
@@ -168,46 +170,56 @@ export const queryKeys = {
     namespace: ClioQueryNamespace,
     ...parts: Parts
   ) => [namespace, ...parts] as const,
-  capabilities: (endpoint: string) => ['capabilities', endpoint] as const,
-  languageModelConfiguration: (endpoint: string) =>
-    ['language-model-configuration', endpoint] as const,
-  pendingApprovals: (endpoint: string, scope?: string) =>
-    scope
-      ? (['pending-approvals', endpoint, scope] as const)
-      : (['pending-approvals', endpoint] as const),
-  pendingInteractions: (endpoint: string, rootSessionId?: string) =>
+  capabilities: (endpoint: string, scope: string) => ['capabilities', endpoint, scope] as const,
+  languageModelConfiguration: (endpoint: string, scope: string) =>
+    ['language-model-configuration', endpoint, scope] as const,
+  pendingApprovals: (scope: string, target?: string) =>
+    target
+      ? (['pending-approvals', scope, target] as const)
+      : (['pending-approvals', scope] as const),
+  pendingInteractions: (scope: string, rootSessionId?: string) =>
     rootSessionId
-      ? (['pending-interactions', endpoint, rootSessionId] as const)
-      : (['pending-interactions', endpoint] as const),
-  pendingQuestions: (endpoint: string, sessionId: string) =>
-    ['pending-questions', endpoint, sessionId] as const,
-  providerModels: (endpoint: string, providerId?: string) =>
+      ? (['pending-interactions', scope, rootSessionId] as const)
+      : (['pending-interactions', scope] as const),
+  pendingQuestions: (scope: string, target?: string) =>
+    target
+      ? (['pending-questions', scope, target] as const)
+      : (['pending-questions', scope] as const),
+  providerModels: (endpoint: string, scope: string, providerId?: string) =>
     providerId
-      ? (['provider-models', endpoint, providerId] as const)
-      : (['provider-models', endpoint] as const),
-  providerCatalog: (endpoint: string) => ['provider-catalog', endpoint] as const,
-  pendingSteers: (endpoint: string, sessionId: string) =>
-    ['pending-steers', endpoint, sessionId] as const,
-  queuedMessages: (endpoint: string, sessionId: string) =>
-    ['queued-messages', endpoint, sessionId] as const,
+      ? (['provider-models', endpoint, scope, providerId] as const)
+      : (['provider-models', endpoint, scope] as const),
+  workingContext: (endpoint: string, scope: string, providerId: string, modelId: string) =>
+    ['working-context', endpoint, scope, providerId, modelId] as const,
+  providerCatalog: (endpoint: string, scope: string) =>
+    ['provider-catalog', endpoint, scope] as const,
+  pendingSteers: (endpoint: string, scope: string, sessionId: string) =>
+    ['pending-steers', endpoint, scope, sessionId] as const,
+  queuedMessages: (endpoint: string, scope: string, sessionId: string) =>
+    ['queued-messages', endpoint, scope, sessionId] as const,
   /** Mutation key of a message being added to a session's queue. */
-  queueSend: (endpoint: string, sessionId: string) => ['queue-send', endpoint, sessionId] as const,
+  queueSend: (endpoint: string, scope: string, sessionId: string) =>
+    ['queue-send', endpoint, scope, sessionId] as const,
   /** Scopes a conversation's mutation state, so it resets when the page opens another one. */
   sessionAction: (endpoint: string, sessionId: string, action: string) =>
     ['session-action', endpoint, sessionId, action] as const,
-  provenanceProviders: (endpoint: string) => ['provenance-providers', endpoint] as const,
-  executionProvenance: (endpoint: string, sessionId: string, provider: string, limit: number) =>
-    ['execution-provenance', endpoint, sessionId, provider, limit] as const,
-  sessionArtifacts: (endpoint: string, sessionId: string) =>
-    ['session-artifacts', endpoint, sessionId] as const,
-  sessionContext: (endpoint: string, sessionId: string) =>
-    ['session-context', endpoint, sessionId] as const,
-  sessionContextState: (endpoint: string, sessionId: string, scope: string) =>
-    [...queryKeys.sessionContext(endpoint, sessionId), 'state', scope] as const,
-  sessionObservability: (endpoint: string, sessionId: string) =>
-    ['session-observability', endpoint, sessionId] as const,
+  /** Scopes session defaults by connection identity without embedding raw credentials. */
+  sessionDefaults: (endpoint: string, scope: string) =>
+    ['session-defaults', endpoint, scope] as const,
+  provenanceProviders: (endpoint: string, scope: string) =>
+    ['provenance-providers', endpoint, scope] as const,
+  executionProvenance: (scope: string, sessionId: string, provider: string, limit: number) =>
+    ['execution-provenance', scope, sessionId, provider, limit] as const,
+  sessionArtifacts: (scope: string, sessionId: string) =>
+    ['session-artifacts', scope, sessionId] as const,
+  sessionContext: (scope: string, sessionId: string) =>
+    ['session-context', scope, sessionId] as const,
+  sessionContextState: (scope: string, sessionId: string, agentScope: string) =>
+    [...queryKeys.sessionContext(scope, sessionId), 'state', agentScope] as const,
+  sessionObservability: (scope: string, sessionId: string) =>
+    ['session-observability', scope, sessionId] as const,
   sessionObservabilityDetail: (
-    endpoint: string,
+    scope: string,
     sessionId: string,
     detail:
       | 'agent-iterations'
@@ -216,7 +228,7 @@ export const queryKeys = {
       | 'context-frames'
       | 'diffs'
       | 'processes',
-  ) => [...queryKeys.sessionObservability(endpoint, sessionId), detail] as const,
+  ) => [...queryKeys.sessionObservability(scope, sessionId), detail] as const,
   sessions: (endpoint: string, scope: string) => ['sessions', endpoint, scope] as const,
   /** Every bounded session read of one service (family, waiting): a refresh after a change. */
   allSessionReads: (endpoint: string) => ['sessions', endpoint] as const,
@@ -226,27 +238,27 @@ export const queryKeys = {
   /** Sessions waiting on a person, with their ancestors (`?waiting_on_person=true`). */
   sessionsWaiting: (endpoint: string) => ['sessions', endpoint, 'waiting'] as const,
   /** The conversation view's newest page; older pages merge into the live store. */
-  transcriptPage: (endpoint: string, sessionId: string) =>
-    ['transcript', endpoint, sessionId, 'latest-page'] as const,
-  transcript: (endpoint: string, sessionId: string, view?: string) =>
+  transcriptPage: (scope: string, sessionId: string) =>
+    ['transcript', scope, sessionId, 'latest-page'] as const,
+  transcript: (scope: string, sessionId: string, view?: string) =>
     view
-      ? (['transcript', endpoint, sessionId, view] as const)
-      : (['transcript', endpoint, sessionId] as const),
-  workspaceFile: (endpoint: string, workspaceId: string, path: string) =>
-    ['workspace-file', endpoint, workspaceId, path] as const,
+      ? (['transcript', scope, sessionId, view] as const)
+      : (['transcript', scope, sessionId] as const),
+  workspaceFile: (scope: string, workspaceId: string, path: string) =>
+    ['workspace-file', scope, workspaceId, path] as const,
   /** Ranged windows of a large text file; nested under the file so its invalidation covers them. */
   workspaceFileWindow: (
-    endpoint: string,
+    scope: string,
     workspaceId: string,
     path: string,
     window: 'head' | 'tail',
-  ) => ['workspace-file', endpoint, workspaceId, path, 'window', window] as const,
-  workspaceFileBytes: (endpoint: string, workspaceId: string, path: string) =>
-    ['workspace-file-bytes', endpoint, workspaceId, path] as const,
+  ) => ['workspace-file', scope, workspaceId, path, 'window', window] as const,
+  workspaceFileBytes: (scope: string, workspaceId: string, path: string) =>
+    ['workspace-file-bytes', scope, workspaceId, path] as const,
   workspaceFiles: (endpoint: string, workspaceId: string) =>
     ['workspace-files', endpoint, workspaceId] as const,
-  workspaceResources: (endpoint: string, workspaceId: string) =>
-    ['workspace-resources', endpoint, workspaceId] as const,
+  workspaceResources: (endpoint: string, scope: string, workspaceId: string) =>
+    ['workspace-resources', endpoint, scope, workspaceId] as const,
   workspaceReferences: (endpoint: string, workspaceId: string, query: string, kinds: string = '') =>
     ['workspace-references', endpoint, workspaceId, query, kinds] as const,
   workspaceResourceDeliveries: (endpoint: string, workspaceId: string) =>

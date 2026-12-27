@@ -2,10 +2,10 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/clio/primitives/icon-button';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { RetryIcon } from '@/lib/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
-import { useConnectionSettings } from '@/providers/connection-provider';
 import { isScheduledTask, type RunRow } from '@/routes/runs-rows';
 import { replyFailureActionLabels } from './reply-failure';
 import { t } from '@lingui/core/macro';
@@ -30,22 +30,36 @@ export function RunRetry({
 }) {
   const repository = useRepository();
   const queryClient = useQueryClient();
-  const { settings } = useConnectionSettings();
+  const {
+    scope: connectionOriginScope,
+    endpoint,
+    captureOrigin,
+    canApplyLiveUi,
+  } = useConnectionActionOrigin();
   const sessionId = row.ownerSessionId ?? row.targetSessionId ?? '';
   const retry = useMutation({
+    onMutate: captureOrigin,
     mutationFn: () => repository.controlSubagent(sessionId, row.handleId, 'restart'),
-    onSuccess: async () => {
+    onSuccess: async (_result, _variables, origin) => {
+      const targetScope = origin?.scope ?? connectionOriginScope;
+      const targetEndpoint = origin?.endpoint ?? endpoint;
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.key('tasks', settings.endpoint) }),
         queryClient.invalidateQueries({
-          queryKey: queryKeys.key('run-snapshot', settings.endpoint),
+          queryKey: queryKeys.sessionObservability(targetScope, sessionId),
         }),
         queryClient.invalidateQueries({
-          queryKey: queryKeys.sessionObservability(settings.endpoint, sessionId),
+          queryKey: queryKeys.key('tasks', targetEndpoint, targetScope),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.key('run-snapshot', targetEndpoint, targetScope),
         }),
       ]);
     },
-    onError: (error) => toast.error(t`Could not retry ${row.label}: ${error.message}`),
+    onError: (error, _variables, origin) => {
+      if (canApplyLiveUi(origin)) {
+        toast.error(t`Could not retry ${row.label}: ${error.message}`);
+      }
+    },
   });
   const actionLabels = replyFailureActionLabels(isScheduledTask(row.task));
   if (row.state !== 'failed' || !sessionId || !row.task?.supported_actions.includes('restart'))

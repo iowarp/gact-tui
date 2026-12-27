@@ -27,6 +27,7 @@ import {
   useScienceEntryFocus,
   useStudyViewFocus,
 } from '@/lib/a2ui/open-view';
+import { connectionScope } from '@/lib/connection-scope';
 import { TRANSCRIPT_PAGE_SIZE } from '@/lib/runtime-limits';
 import { cn } from '@/lib/utils';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -99,17 +100,41 @@ export function ScienceLogTab({
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
+  const currentTargetRef = useRef({ scope, sessionId });
+  useEffect(() => {
+    currentTargetRef.current = { scope, sessionId };
+  }, [scope, sessionId]);
   const writer = useWriteStudyReport(sessionId, workspaceId, openFile);
   const { log } = writer;
   const answer = useMutation({
-    mutationFn: ({ question, value }: { question: ScienceWaitingQuestion; value: string }) =>
-      repository.answerQuestion(question.session_id, question.handle, {
+    mutationFn: ({
+      question,
+      value,
+      repository: targetRepository,
+    }: {
+      question: ScienceWaitingQuestion;
+      value: string;
+      repository: typeof repository;
+      scope: string;
+      sessionId: string;
+    }) =>
+      targetRepository.answerQuestion(question.session_id, question.handle, {
         answer: value,
         selected_options: [value],
       }),
-    onError: (error: Error) => toast.error(error.message),
-    onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: scienceLogQueryKey(settings.endpoint, sessionId) }),
+    onError: (error: Error, variables) => {
+      if (
+        variables.scope === currentTargetRef.current.scope &&
+        variables.sessionId === currentTargetRef.current.sessionId
+      ) {
+        toast.error(error.message);
+      }
+    },
+    onSettled: (_data, _error, variables) =>
+      queryClient.invalidateQueries({
+        queryKey: scienceLogQueryKey(variables.scope, variables.sessionId),
+      }),
   });
   if (log.isPending) return <StateView kind="loading" title={t`Loading the study`} />;
   if (!log.data)
@@ -124,9 +149,15 @@ export function ScienceLogTab({
     return <StateView kind="empty" title={t`This session is not part of a study`} />;
   return (
     <ScienceLogView
-      answering={answer.isPending}
-      key={sessionId}
-      onAnswerQuestion={(question, value) => answer.mutate({ question, value })}
+      answering={
+        answer.isPending &&
+        answer.variables?.scope === scope &&
+        answer.variables?.sessionId === sessionId
+      }
+      key={`${scope}:${sessionId}`}
+      onAnswerQuestion={(question, value) =>
+        answer.mutate({ question, value, repository, scope, sessionId })
+      }
       onOpenFolder={onOpenFolder}
       onOpenReport={openFile}
       onOpenStudy={(row) =>

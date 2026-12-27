@@ -1,7 +1,8 @@
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { MoreIcon } from '@/lib/icon-vocabulary';
 import { ExternalLinkIcon } from 'lucide-react';
-import { useState, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import type { Session } from '@clio/core/v3';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -102,7 +103,19 @@ export function ClioSessionActions({
   useShortcut('conversation-menu', () => setOpenMenu(more ? 'more' : 'trigger'), {
     enabled: !disabled && !pending,
   });
-  const run = async (action: () => Promise<void>) => {
+  const { scope, captureOrigin, canApplyLiveUi } = useConnectionActionOrigin();
+  const connectionScopeRef = useRef(scope);
+  useEffect(() => {
+    if (connectionScopeRef.current === scope) return;
+    connectionScopeRef.current = scope;
+    setConfirmation(undefined);
+    setSharing(false);
+    setPending(false);
+    setRenameTarget(null);
+    setDeleteTarget(null);
+    setOpenMenu(undefined);
+  }, [scope]);
+  const run = async (action: () => Promise<void>, origin = captureOrigin()) => {
     setPending(true);
     try {
       await action();
@@ -112,28 +125,32 @@ export function ClioSessionActions({
       // boundary from producing an unhandled rejection.
       return false;
     } finally {
-      setPending(false);
+      if (canApplyLiveUi(origin)) setPending(false);
     }
   };
   const confirm = async () => {
-    const succeeded = await run(confirmation === 'compact' ? onCompact : onUndo);
-    if (succeeded) {
+    const origin = captureOrigin();
+    const succeeded = await run(confirmation === 'compact' ? onCompact : onUndo, origin);
+    if (succeeded && canApplyLiveUi(origin)) {
       setConfirmation(undefined);
     }
   };
   const runManagementAction = (action: () => Promise<void>, success: string) => {
+    const origin = captureOrigin();
     void run(async () => {
       try {
         await action();
-        toast.success(success);
+        if (canApplyLiveUi(origin)) toast.success(success);
       } catch (reason) {
-        toast.error(reason instanceof Error ? reason.message : String(reason), {
-          duration: Infinity,
-          closeButton: true,
-        });
+        if (canApplyLiveUi(origin)) {
+          toast.error(reason instanceof Error ? reason.message : String(reason), {
+            duration: Infinity,
+            closeButton: true,
+          });
+        }
         throw reason;
       }
-    });
+    }, origin);
   };
   const items = (
     <>
@@ -156,20 +173,22 @@ export function ClioSessionActions({
       <SessionShareMenuItem onSelect={() => setSharing(true)} />
       {management ? (
         <SessionExportMenu
-          onExport={(mode, options) =>
+          onExport={(mode, options) => {
+            const origin = captureOrigin();
             runManagementAction(
               () =>
                 downloadSessionExport(
                   management.actions,
-                  management.endpoint,
+                  origin.endpoint,
                   management.session.id,
                   title,
                   mode,
                   options,
+                  () => canApplyLiveUi(origin),
                 ),
               t`Session archive prepared for download`,
-            )
-          }
+            );
+          }}
           onPreviewOmissions={
             management.actions.previewSessionDocumentOmissions
               ? (mode, signal) =>

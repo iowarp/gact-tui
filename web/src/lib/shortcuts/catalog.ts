@@ -107,6 +107,7 @@ export const SHORTCUT_CATALOG: readonly ShortcutDefinition[] = [
   def('mention', t`Mention a file or agent`, 'composer', ['@']),
   def('stop', t`Stop`, 'composer', ['Esc'], { mac: ['Esc', 'Cmd+.'] }),
   def('mode', t`Change mode`, 'composer', ['Ctrl+Shift+M']),
+  def('dictate', t`Dictate`, 'composer', ['Ctrl+Shift+D']),
   def('queue-delete', t`Delete the queued message`, 'composer', ['Delete']),
   def('save-draft', t`Save the draft for later`, 'composer', ['Ctrl+S']),
   def('restore-draft', t`Bring back the saved draft`, 'composer', ['Up'], {

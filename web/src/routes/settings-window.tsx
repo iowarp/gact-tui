@@ -25,16 +25,17 @@ import { useUnavailableSettingsSections } from '@/hooks/use-unavailable-settings
 import { settingsDestinations } from '@/lib/application-destinations';
 import { connectionScope } from '@/lib/connection-scope';
 import { SettingsWindowIcon } from '@/lib/icon-vocabulary';
+import { memoryQueryKeys } from '@/lib/memory-cache';
 import { loadedRouteChunk, loadRouteChunk } from '@/lib/route-chunks';
 import { type SettingsScope, SettingsScopeContext } from '@/lib/settings-scope-context';
 import { SettingsWindowCloseContext } from '@/lib/settings-window-close';
 import {
   arrivedFromSearch,
   historyIndex,
-  settingsBackgroundRoute,
+  preservedSettingsRouteState,
+  settingsBackgroundRouteForConnection,
   settingsCloseStep,
   settingsWorkspaceFromState,
-  withoutSearchArrival,
 } from '@/lib/settings-window-route';
 import { settingFromHash } from '@/lib/settings-search-rows';
 import { settingsSearchResults } from '@/lib/settings-search-results';
@@ -85,8 +86,9 @@ export function SettingsWindow() {
   });
   const destinations = settingsDestinations(inTauri(), isHub, brandName);
   const repository = useRepository();
+  const settingsScope = connectionScope(settings);
   const memory = useQuery({
-    queryKey: ['memory', 'summary'],
+    queryKey: memoryQueryKeys.summary(settingsScope),
     queryFn: ({ signal }) => repository.memorySummary(signal),
     refetchInterval: 60_000,
     retry: false,
@@ -100,8 +102,9 @@ export function SettingsWindow() {
   );
   const [sectionsLoaded, setSectionsLoaded] = useState(SettingsSection !== LazySettingsSection);
   const markSectionsLoaded = useCallback(() => setSectionsLoaded(true), []);
-  const workspaceRoute = returnRouteFromState(location.state, settings.endpoint);
-  const background = settingsBackgroundRoute(location, settings.endpoint);
+  const workspaceRoute = returnRouteFromState(location.state, settings.endpoint, settingsScope);
+  const background = settingsBackgroundRouteForConnection(location, settings);
+  const routeState = preservedSettingsRouteState(location, settings);
   const [searchParams] = useSearchParams();
   // `?q=` is the filtered window (Ctrl ? from the global search): its field stays
   // while the query is edited, even empty, until Esc clears it.
@@ -111,15 +114,26 @@ export function SettingsWindow() {
   const showResults = searching && Boolean(filter.trim());
   // Clearing the field hands focus to the search button, so a second Esc closes.
   const [cleared, setCleared] = useState(false);
+  // A workspace's own "Workspace settings…" names it; otherwise the page behind decides.
+  const routeWorkspaceId = workspaceIdFromRoute(workspaceRoute);
+  const workspaceOverride = settingsWorkspaceFromState(
+    location.state,
+    settings.endpoint,
+    settingsScope,
+  );
   // Without the workspace behind the window, section links keep it detached:
   // a remembered route can be stale and must not mount under Settings.
   const linkState = background
-    ? withoutSearchArrival(location.state)
-    : { endpoint: settings.endpoint, from: workspaceRoute, detached: true };
+    ? routeState
+    : {
+        endpoint: settings.endpoint,
+        scope: settingsScope,
+        from: workspaceRoute,
+        detached: true,
+        ...(workspaceOverride ? { workspaceId: workspaceOverride } : {}),
+      };
   const fromSearch = arrivedFromSearch(location.state);
-  // A workspace's own "Workspace settings…" names it; otherwise the page behind decides.
-  const routeWorkspaceId = workspaceIdFromRoute(workspaceRoute);
-  const workspaceId = settingsWorkspaceFromState(location.state) ?? routeWorkspaceId;
+  const workspaceId = workspaceOverride ?? routeWorkspaceId;
   const sessionId =
     workspaceId === routeWorkspaceId ? sessionIdFromRoute(workspaceRoute) : undefined;
   const workspaceName = useSettingsWorkspaceName(workspaceId);
@@ -245,20 +259,20 @@ export function SettingsWindow() {
       <Navigate
         replace
         to={`/settings/${aliasedSection}${location.search}${location.hash}`}
-        state={location.state}
+        state={fromSearch && routeState ? { ...routeState, fromSearch: true } : routeState}
       />
     );
   }
   const setQuery = (query: string) =>
     void navigate(
       { pathname: location.pathname, search: `?q=${encodeURIComponent(query)}` },
-      { replace: true, state: withoutSearchArrival(location.state) },
+      { replace: true, state: routeState },
     );
   const clearQuery = () => {
     setCleared(true);
     void navigate(
       { pathname: location.pathname, hash: location.hash },
-      { replace: true, state: withoutSearchArrival(location.state) },
+      { replace: true, state: routeState },
     );
   };
   const navigation = {

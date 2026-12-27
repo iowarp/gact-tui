@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import type { ArtifactRasterQueryResult } from '@clio/core/v3';
 import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { queryKeys } from '@/lib/query-keys';
 import { buildZoneReference, type DataZoneReference } from './data-zone-reference';
@@ -69,21 +70,7 @@ function hoverText(value: number | null, category: number | null, unit: string):
   return drawn ? t`${reading}, category ${category}` : reading;
 }
 
-/** Interactive registered-grid viewer with a bounded server sample per visible extent. */
-export function ClioRasterViewport({
-  rasterUri,
-  componentId,
-  title,
-  variable,
-  band = 1,
-  overlay,
-  selection: sharedSelection,
-  selectionField,
-  colormap = 'viridis',
-  unit = '',
-  weight,
-  height,
-}: {
+interface ClioRasterViewportProps {
   rasterUri: string;
   componentId?: string;
   title?: string;
@@ -98,10 +85,38 @@ export function ClioRasterViewport({
   unit?: string;
   weight?: number;
   height?: number;
-}) {
+}
+
+/** Interactive registered-grid viewer with a bounded server sample per visible extent. */
+export function ClioRasterViewport(props: ClioRasterViewportProps) {
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
+  return (
+    <ClioRasterViewportContent
+      key={`${scope}\u0000${props.rasterUri}`}
+      {...props}
+      scope={scope}
+    />
+  );
+}
+
+function ClioRasterViewportContent({
+  scope,
+  rasterUri,
+  componentId,
+  title,
+  variable,
+  band = 1,
+  overlay,
+  selection: sharedSelection,
+  selectionField,
+  colormap = 'viridis',
+  unit = '',
+  weight,
+  height,
+}: ClioRasterViewportProps & { scope: string }) {
   const keys = gestureModifiers(useKeyPlatform());
   const repository = useRepository();
-  const { settings } = useConnectionSettings();
   const artifactId = /^artifact:\/\/(artifact_[A-Za-z0-9_-]+)$/u.exec(rasterUri)?.[1];
   const heading = title || variable || t`Raster`;
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -128,7 +143,7 @@ export function ClioRasterViewport({
     enabled: Boolean(artifactId),
     queryKey: queryKeys.key(
       'artifact-raster',
-      settings.endpoint,
+      scope,
       artifactId,
       variable,
       band,

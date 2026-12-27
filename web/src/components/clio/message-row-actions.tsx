@@ -3,6 +3,7 @@ import { BookmarkIcon, CopyIcon, LoaderCircleIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CloseIcon, RetryIcon } from '@/lib/icon-vocabulary';
 import { copyText } from '@/lib/clipboard';
+import { isClioCoder, sessionExternalAgentMeta } from '@/lib/external-agents';
 import { canDeferHoverControls, WIDE_HOVER_DEFERRAL } from '@/lib/hover-deferral';
 import { cn } from '@/lib/utils';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -28,6 +29,7 @@ type MessageRowActionEntities = Pick<
   | 'onMarkMessage'
   | 'onRetryMessage'
   | 'onRewindToMessage'
+  | 'onRestoreCheckpoint'
   | 'pendingMessageIds'
   | 'retryingMessageId'
   | 'rewindingMessageId'
@@ -139,6 +141,9 @@ export function MessageRowActions({
   className?: string;
 }) {
   const assistant = message.role === 'assistant';
+  const restore = entities.onRestoreCheckpoint;
+  const peer = assistant && restore ? sessionExternalAgentMeta(message.metadata) : null;
+  const checkpoint = isClioCoder(peer) ? peer?.checkpoint : undefined;
   const retrying = entities.retryingMessageId === message.id;
   const marked = entities.markedMessageIds?.has(message.id) ?? false;
   return (
@@ -184,6 +189,11 @@ export function MessageRowActions({
         ) : null}
         {assistant ? (
           <ClioMessageHistoryActions
+            checkpoint={
+              checkpoint && restore
+                ? { ...checkpoint, restore: (mode) => restore({ messageId: message.id, mode }) }
+                : undefined
+            }
             forking={entities.forkingMessageId === message.id}
             onFork={
               entities.onForkFromMessage
@@ -195,7 +205,9 @@ export function MessageRowActions({
                 ? () => entities.onRewindToMessage?.(message.id)
                 : undefined
             }
-            rewinding={entities.rewindingMessageId === message.id}
+            rewinding={
+              restore ? Boolean(entities.rewindingMessageId) : entities.rewindingMessageId === message.id
+            }
           />
         ) : null}
         <IconButton

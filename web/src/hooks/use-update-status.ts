@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react';
 import type { LatestRelease } from '@clio/core/v3';
 import { useRepository } from '@/hooks/use-repository';
 import { latestPublishedRelease, ReleaseFeedRateLimited } from '@/lib/github-releases';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { compareReleaseVersions, displayReleaseVersion } from '@/lib/release-version';
 import { QUERY_RETRY_COUNT } from '@/lib/runtime-limits';
@@ -114,7 +115,9 @@ export function useUpdateStatus(runtimeVersion: string | undefined): UpdateStatu
 
   const check = () => {
     void latest.refetch();
-    void queryClient.refetchQueries({ queryKey: queryKeys.key('capabilities', settings.endpoint) });
+    void queryClient.refetchQueries({
+      queryKey: queryKeys.capabilities(settings.endpoint, connectionScope(settings)),
+    });
   };
   // The first check holds the row's place so the menu doesn't grow when it answers.
   if (!latest.data && latest.isFetching && runtimeVersion) return { state: 'checking', check };

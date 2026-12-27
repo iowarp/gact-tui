@@ -1,6 +1,14 @@
-import type { Message, Session } from '@clio/core/v3';
+import type { ClioRepository, Message, Session } from '@clio/core/v3';
 import { EyeIcon, MessageSquareQuoteIcon, QuoteIcon, SendIcon } from 'lucide-react';
-import { useMemo, useState, type FormEvent } from 'react';
+import {
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -10,11 +18,18 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
-import { useLiveSessionTranscript } from '@/hooks/use-live-session-transcript';
+import {
+  resolveTranscriptRecoveryState,
+  useLiveSessionTranscript,
+} from '@/hooks/use-live-session-transcript';
+import { connectionIdentityKey } from '@/lib/connection-scope';
 import type { AgentAnswerTextSelection } from '@/lib/selection-actions';
 import { isSessionActive } from '@/lib/session-state';
+import { useConnectionSettings } from '@/providers/connection-provider';
+import { RepositoryOverride } from '@/providers/repository-override-context';
 import { ClioConversation } from './conversation';
 import { ClioStatus } from './status';
+import { TranscriptRecoveryAlert } from './transcript-inline-states';
 import { t } from '@lingui/core/macro';
 
 export interface ClioMoreDetailsPanelProps {
@@ -22,10 +37,22 @@ export interface ClioMoreDetailsPanelProps {
   side?: Session;
   selection?: AgentAnswerTextSelection;
   opening: boolean;
-  onAsk: (text: string) => Promise<void>;
+  onAsk: (text: string, expectedSideId?: string) => Promise<boolean | void>;
   onClose: () => void;
   /** Attach an aside answer to the main composer as a quote. */
   onAddToChat: (text: string) => void;
+}
+
+const overrideConnectionIds = new WeakMap<ClioRepository, number>();
+let nextOverrideConnectionId = 0;
+
+function overrideConnectionId(repository: ClioRepository): number {
+  let id = overrideConnectionIds.get(repository);
+  if (id === undefined) {
+    id = ++nextOverrideConnectionId;
+    overrideConnectionIds.set(repository, id);
+  }
+  return id;
 }
 
 /** An answer's final prose: its last text block (earlier ones narrate the work). */
@@ -50,13 +77,45 @@ export function ClioMoreDetailsPanel({
   onClose,
   onAddToChat,
 }: ClioMoreDetailsPanelProps) {
-  const [draft, setDraft] = useState('');
-  const [asking, setAsking] = useState(false);
-  const { entities, messages, transcript, earlier } = useLiveSessionTranscript(
-    workspaceId,
-    side?.id,
-    'aside',
-  );
+  const override = useContext(RepositoryOverride);
+  const { settings } = useConnectionSettings();
+  const connectionKey = override
+    ? `override:${overrideConnectionId(override)}`
+    : `connection:${connectionIdentityKey(settings)}`;
+  const activeAsideKey = side
+    ? JSON.stringify([connectionKey, workspaceId, side.id, side.created_at])
+    : undefined;
+
+  const [trackedAsideKey, setTrackedAsideKey] = useState<string | undefined>(activeAsideKey);
+  const [draftState, setDraftState] = useState<{ key: string; text: string } | null>(null);
+  const [askingKey, setAskingKey] = useState<string | null>(null);
+  const [askError, setAskError] = useState<{ key: string; message: string } | null>(null);
+  if (trackedAsideKey !== activeAsideKey) {
+    setTrackedAsideKey(activeAsideKey);
+    setDraftState(null);
+    setAskingKey(null);
+    setAskError(null);
+  }
+  const activeAsideKeyRef = useRef<string | undefined>(activeAsideKey);
+  const mountedRef = useRef(true);
+  const inFlightAskRef = useRef<{ token: number; asideKey: string } | null>(null);
+  const askTokenRef = useRef(0);
+  useLayoutEffect(() => {
+    activeAsideKeyRef.current = activeAsideKey;
+    askTokenRef.current += 1;
+    inFlightAskRef.current = null;
+  }, [activeAsideKey]);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      activeAsideKeyRef.current = undefined;
+      askTokenRef.current += 1;
+      inFlightAskRef.current = null;
+    };
+  }, []);
+  const { entities, messages, transcript, earlier, history, isReloading, reload } =
+    useLiveSessionTranscript(workspaceId, side?.id, 'aside');
   // The aside carries the parent's history as context; its own exchange is
   // what was created after it opened.
   const exchange = useMemo(
@@ -71,20 +130,68 @@ export function ClioMoreDetailsPanel({
   const answering = Boolean(
     side && isSessionActive(entities.sessions[side.id]?.state ?? 'completed'),
   );
+  const draft = activeAsideKey && draftState?.key === activeAsideKey ? draftState.text : '';
+  const asking = Boolean(activeAsideKey && askingKey === activeAsideKey);
+  const visibleAskError =
+    activeAsideKey && askError?.key === activeAsideKey ? askError.message : undefined;
+  const canAsk = Boolean(side && !asking && !answering && draft.trim());
+  const recovery = resolveTranscriptRecoveryState({
+    active: Boolean(side),
+    history,
+    isReloading,
+    transcriptError: transcript.error?.message,
+    hasMessages: exchange.length > 0,
+  });
+  const recoveryIncomplete = Boolean(
+    side &&
+      (isReloading || transcript.error || entities.stream === 'reconnecting' || recovery.hasGap),
+  );
+  const handleReload = () => reload();
   const latestAnswer = [...exchange].reverse().find((message) => message.role === 'assistant');
   const latestAnswerText = latestAnswer ? answerText(latestAnswer) : '';
   const open = Boolean(selection);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    const text = draft.trim();
-    if (!text || !side) return;
-    setAsking(true);
+    const targetSideId = side?.id;
+    const targetAsideKey = activeAsideKey;
+    const sentDraft = draft;
+    const text = sentDraft.trim();
+    if (!targetSideId || !targetAsideKey || !text || answering) return;
+    if (inFlightAskRef.current?.asideKey === targetAsideKey) return;
+
+    const token = ++askTokenRef.current;
+    inFlightAskRef.current = { token, asideKey: targetAsideKey };
+    setAskingKey(targetAsideKey);
+    setAskError((current) => (current?.key === targetAsideKey ? null : current));
     try {
-      await onAsk(text);
-      setDraft('');
+      const sent = await onAsk(text, targetSideId);
+      if (
+        sent === false ||
+        askTokenRef.current !== token ||
+        activeAsideKeyRef.current !== targetAsideKey
+      ) {
+        return;
+      }
+      setDraftState((current) =>
+        current && current.key === targetAsideKey && current.text === sentDraft ? null : current,
+      );
+    } catch (error) {
+      if (askTokenRef.current !== token || activeAsideKeyRef.current !== targetAsideKey) return;
+      const message =
+        error instanceof Error && error.message.trim()
+          ? error.message
+          : t`The service rejected it.`;
+      setAskError({ key: targetAsideKey, message });
     } finally {
-      setAsking(false);
+      if (inFlightAskRef.current?.token === token) {
+        inFlightAskRef.current = null;
+      }
+      if (mountedRef.current) {
+        setAskingKey((current) =>
+          askTokenRef.current === token && current === targetAsideKey ? null : current,
+        );
+      }
     }
   };
 
@@ -116,15 +223,22 @@ export function ClioMoreDetailsPanel({
             </div>
           </div>
         ) : null}
+        <TranscriptRecoveryAlert
+          className="mx-4 mt-3"
+          isReloading={isReloading}
+          onReload={handleReload}
+          recovery={recovery}
+        />
         <div className="min-h-0 flex-1" data-slot="more-details-conversation">
           {side ? (
             <ClioConversation
               actionLifecycles={entities.a2ui_action_lifecycles}
               artifacts={entities.artifacts}
               earlier={exchangeEarlier}
-              error={transcript.error?.message}
+              error={recovery.conversationError}
               loading={transcript.isPending}
               messages={exchange}
+              onReload={handleReload}
               subagents={entities.subagents}
               surfaces={entities.surfaces}
               tasks={entities.tasks}
@@ -138,15 +252,23 @@ export function ClioMoreDetailsPanel({
           )}
         </div>
         <form className="grid gap-2 border-t p-3" onSubmit={(event) => void submit(event)}>
+          {visibleAskError ? (
+            <p className="break-words text-xs text-destructive" role="alert">
+              {visibleAskError}
+            </p>
+          ) : null}
           <Textarea
             aria-label={t`Ask a follow-up question`}
             className="min-h-16 resize-none text-sm"
             disabled={!side}
-            onChange={(event) => setDraft(event.target.value)}
+            onChange={(event) => {
+              if (!activeAsideKey) return;
+              setDraftState({ key: activeAsideKey, text: event.target.value });
+            }}
             onKeyDown={(event) => {
               if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                 event.preventDefault();
-                event.currentTarget.form?.requestSubmit();
+                if (canAsk) event.currentTarget.form?.requestSubmit();
               }
             }}
             placeholder={t`Ask a follow-up about this passage…`}
@@ -154,8 +276,10 @@ export function ClioMoreDetailsPanel({
           />
           <div className="flex items-center justify-between gap-2">
             <Button
-              disabled={!latestAnswerText || answering}
-              onClick={() => onAddToChat(latestAnswerText)}
+              disabled={!latestAnswerText || answering || recoveryIncomplete}
+              onClick={() => {
+                if (!recoveryIncomplete && latestAnswerText) onAddToChat(latestAnswerText);
+              }}
               size="sm"
               type="button"
               variant="outline"
@@ -163,11 +287,7 @@ export function ClioMoreDetailsPanel({
               <MessageSquareQuoteIcon aria-hidden="true" />
               {t`Add answer to chat`}
             </Button>
-            <Button
-              disabled={!side || asking || answering || !draft.trim()}
-              size="sm"
-              type="submit"
-            >
+            <Button disabled={!canAsk} size="sm" type="submit">
               <SendIcon aria-hidden="true" />
               {t`Ask`}
             </Button>

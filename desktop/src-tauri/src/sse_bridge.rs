@@ -23,6 +23,7 @@
 
 use serde::Serialize;
 use std::collections::HashMap;
+use std::sync::atomic::Ordering;
 use std::thread;
 use tauri::{Emitter, Manager};
 
@@ -55,16 +56,28 @@ pub fn gact_sse_open(
     headers: HashMap<String, String>,
     client_id: Option<String>,
 ) -> Result<u64, String> {
-    let (id, stop) = app.state::<SseRegistry>().register();
+    let Some((id, stop)) = app.state::<SseRegistry>().register() else {
+        eprintln!(
+            "[gact_sse] open rejected (desktop shutting down) url={}",
+            redact_url(&url)
+        );
+        return Err("gact_sse_shutting_down: desktop is shutting down".to_string());
+    };
     let event_client_id = client_id.unwrap_or_else(|| id.to_string());
     eprintln!("[gact_sse] open requested id={id} url={}", redact_url(&url));
     let debug = sse_debug_enabled();
     let app2 = app.clone();
+    let stop_for_emit = stop.clone();
     thread::Builder::new()
         .name(format!("gact-sse-{id}"))
         .spawn(move || {
             eprintln!("[gact_sse] thread started id={id}");
             run_stream(&url, &headers, &stop, |m| {
+                if stop_for_emit.load(Ordering::Acquire)
+                    || app2.state::<SseRegistry>().is_shutting_down()
+                {
+                    return;
+                }
                 if debug {
                     eprintln!("[gact_sse] emit id={id} kind={}", m.kind);
                 }

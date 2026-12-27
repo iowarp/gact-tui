@@ -42,7 +42,13 @@ import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
 import { DEFAULT_WORKSPACE_ID } from '@/lib/workspace-labels';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { runSourceLabel, type RunRow } from '@/routes/runs-rows';
+import { connectionScope } from '@/lib/connection-scope';
+import {
+  rawFailurePayload,
+  runFailureReason,
+  runSourceLabel,
+  type RunRow,
+} from '@/routes/runs-rows';
 import { t } from '@lingui/core/macro';
 
 /** How often a live run's log, questions and conversation are read again. */
@@ -302,6 +308,7 @@ function RunMessages({
 function RunLog({ row, live }: { row: RunRow; live: boolean }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const sessionId = row.ownerSessionId ?? row.targetSessionId ?? '';
   const job = row.task ? jobFromTask(row.task) : null;
   const remoteLogOpId = job?.operation_id ?? '';
@@ -312,6 +319,7 @@ function RunLog({ row, live }: { row: RunRow; live: boolean }) {
     queryKey: queryKeys.key(
       'run-log',
       settings.endpoint,
+      scope,
       'job-log',
       remoteLogOpId,
       remoteLogPath,
@@ -338,7 +346,7 @@ function RunLog({ row, live }: { row: RunRow; live: boolean }) {
     retry: false,
   });
   const log = useInfiniteQuery({
-    queryKey: queryKeys.key('run-log', settings.endpoint, sessionId, row.handleId),
+    queryKey: queryKeys.key('run-log', settings.endpoint, scope, sessionId, row.handleId),
     enabled: Boolean(sessionId) && !hasRemoteLog,
     initialPageParam: '',
     queryFn: ({ pageParam, signal }) =>
@@ -617,10 +625,11 @@ function RunQuestions({ row, live }: { row: RunRow; live: boolean }) {
 function RunConversation({ row, live }: { row: RunRow; live: boolean }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const lookup = useRunChildSession(row.handleId, row.taskKind === 'Subagent', live);
   const child = lookup.child;
   const conversation = useQuery({
-    queryKey: queryKeys.key('run-conversation', settings.endpoint, child),
+    queryKey: queryKeys.key('run-conversation', settings.endpoint, scope, child),
     enabled: Boolean(child),
     queryFn: ({ signal }) => repository.transcript(child, signal, { limit: CONVERSATION_LIMIT }),
     refetchInterval: live ? RUN_POLL_MS : false,
@@ -810,6 +819,8 @@ function RunDetails({ row, live }: { row: RunRow; live: boolean }) {
     ...(allowed.length ? [{ label: t`Allowed automatically`, value: formatList(allowed) }] : []),
     ...(blocked.length ? [{ label: t`Blocked automatically`, value: formatList(blocked) }] : []),
   ];
+  const reportedIssue = row.statusDetail ? runFailureReason(row) : undefined;
+  const rawPayload = rawFailurePayload(row);
   const backend = row.task?.backend;
   const ids: KeyValueItem[] = [
     { label: t`Backend status`, value: row.reportedStatus, mono: true },
@@ -822,6 +833,9 @@ function RunDetails({ row, live }: { row: RunRow; live: boolean }) {
     ...(row.task?.invocation_id
       ? [{ label: t`Call`, value: row.task.invocation_id, mono: true }]
       : []),
+    ...(rawPayload
+      ? [{ label: t`Error details`, value: rawPayload, mono: true, wrap: true }]
+      : []),
   ];
   return (
     <RunSection title={t`Details`}>
@@ -832,15 +846,15 @@ function RunDetails({ row, live }: { row: RunRow; live: boolean }) {
           </GroundedMessageResponse>
         </div>
       ) : null}
-      {row.statusDetail ? (
+      {reportedIssue ? (
         <p className="mb-1 min-w-0 whitespace-pre-wrap text-destructive-text [overflow-wrap:anywhere]">
-          {t`Reported issue: ${row.statusDetail}`}
+          {t`Reported issue: ${String(reportedIssue)}`}
         </p>
       ) : null}
       <div className="@container min-w-0">
         <KeyValueGrid items={facts} variant="facts" />
       </div>
-      <TechnicalDetails className="mt-1 text-meta" title={t`Technical details`}>
+      <TechnicalDetails className="mt-1 text-meta" key={row.handleId} title={t`Technical details`}>
         <div className="@container mt-1 min-w-0">
           <KeyValueGrid items={ids} variant="facts" />
         </div>

@@ -11,9 +11,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { queryKeys } from '@/lib/query-keys';
-import { useConnectionSettings } from '@/providers/connection-provider';
 import { t, ph } from '@lingui/core/macro';
 
 /** Resource states a person is allowed to remove from the workspace. */
@@ -38,12 +38,14 @@ export function WorkspaceResourceRemoveDialog({
 }) {
   const repository = useRepository();
   const queryClient = useQueryClient();
-  const { settings } = useConnectionSettings();
+  const { captureOrigin } = useConnectionActionOrigin();
   const remove = useMutation({
+    onMutate: captureOrigin,
     mutationFn: () => repository.deleteResource(workspaceId, resource.id),
-    onSuccess: async () => {
+    onSuccess: async (_data, _vars, origin) => {
+      const target = origin ?? captureOrigin();
       await queryClient.invalidateQueries({
-        queryKey: queryKeys.workspaceResources(settings.endpoint, workspaceId),
+        queryKey: queryKeys.workspaceResources(target.endpoint, target.scope, workspaceId),
       });
       toast.success(t`Removed ${ph({ name: resource.name })}`);
     },

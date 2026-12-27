@@ -1,13 +1,16 @@
 import { useSessionCacheRetention } from './use-session-cache-retention';
 import { useSessionResourceLoading } from './use-session-resource-loading';
 import { loadSessionResource } from '@/lib/session-resource-loading';
-import { readConditionalInteractions } from '@/lib/conditional-poll';
+import {
+  readConditionalInteractions,
+  resetSessionActivityQueries,
+} from '@/lib/conditional-poll';
 import { queryKeys } from '@/lib/query-keys';
 import { QUERY_RESULT_FIELDS } from '@/lib/query-notify';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
-import { TransportError } from '@clio/core/v3';
+import { messageSnapshotCursors, parseSnapshotCursor, TransportError } from '@clio/core/v3';
 import { retryRead } from '@/lib/connection-attempt';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as workspaceRouteState from '@/components/clio/workspace-route-state';
 import { sessionAgentLabel } from '@/lib/plugin-presentation';
 import { useInstalledAgents } from '@/hooks/use-session-agent';
@@ -25,6 +28,9 @@ import {
 } from '@/lib/runtime-limits';
 import { sessionArtifactEntities, sessionArtifactVersionEntities } from '@/lib/session-artifacts';
 import {
+  hasReloadSessions,
+  hasReloadTranscript,
+  isTranscriptSnapshotRetired,
   readReloadAllSessions,
   readReloadInteractions,
   readReloadSessions,
@@ -80,27 +86,34 @@ export function useWorkspaceData({
   sessionId,
   workspaceId,
 }: UseWorkspaceDataInput) {
-  useSessionCacheRetention(sessionId);
+  const { retainer, snapshotSync } = useSessionCacheRetention(sessionId);
+  const queryClient = useQueryClient();
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const entities = useLiveEntities();
   const mergeSnapshots = useLiveStore((state) => state.mergeSnapshots);
   const { capabilities, modelConfiguration } = useWorkspaceCapabilities();
-  const reloadWorkspaces = useMemo(
-    () => readReloadWorkspaces(settings.endpoint),
-    [settings.endpoint],
+  const activeTargetKey = sessionId ? `${scope}\0${sessionId}` : '';
+  const activeTargetRef = useRef(activeTargetKey);
+  useLayoutEffect(() => {
+    activeTargetRef.current = activeTargetKey;
+  }, [activeTargetKey]);
+  const sessionReconcileVersion = useLiveStore((state) =>
+    sessionId ? (state.sessionTranscriptReconcileVersions[sessionId] ?? 0) : 0,
   );
+  const reloadWorkspaces = useMemo(() => readReloadWorkspaces(scope), [scope]);
   const reloadSessions = useMemo(
-    () => (sessionId ? readReloadSessions(settings.endpoint, `family:${sessionId}`) : undefined),
-    [settings.endpoint, sessionId],
+    () =>
+      sessionId && sessionReconcileVersion >= 0
+        ? readReloadSessions(scope, `family:${sessionId}`)
+        : undefined,
+    [scope, sessionId, sessionReconcileVersion],
   );
-  const reloadAllSessions = useMemo(
-    () => readReloadAllSessions(settings.endpoint),
-    [settings.endpoint],
-  );
+  const reloadAllSessions = useMemo(() => readReloadAllSessions(scope), [scope]);
   const reloadTranscript = useMemo(
-    () => readReloadTranscript(settings.endpoint, sessionId),
-    [sessionId, settings.endpoint],
+    () => (sessionReconcileVersion >= 0 ? readReloadTranscript(scope, sessionId) : undefined),
+    [scope, sessionId, sessionReconcileVersion],
   );
 
   // Polls below yield to the live stream: its events invalidate these reads, so
@@ -115,9 +128,29 @@ export function useWorkspaceData({
   // between): no view loads every session (R3). Bounded by this conversation.
   const sessions = useQuery({
     queryKey: queryKeys.sessionFamily(settings.endpoint, sessionId),
-    queryFn: ({ signal }) => repository.sessionFamily(sessionId, signal),
+    queryFn: async ({ signal }) => {
+      const familyKey = queryKeys.sessionFamily(settings.endpoint, sessionId);
+      const startedQuery = queryClient.getQueryCache().find({
+        queryKey: familyKey,
+        exact: true,
+      });
+      const startSeq = snapshotSync.nextSeq();
+      const result = await repository.sessionFamily(sessionId, signal);
+      if (
+        !signal.aborted &&
+        startedQuery !== undefined &&
+        queryClient.getQueryCache().find({ queryKey: familyKey, exact: true }) === startedQuery &&
+        (retainer.isRetained(sessionId) || activeTargetRef.current === activeTargetKey)
+      ) {
+        snapshotSync.recordFamilyStart(sessionId, startSeq);
+      }
+      return result;
+    },
     enabled: Boolean(sessionId),
-    placeholderData: reloadSessions,
+    placeholderData: () =>
+      reloadSessions && sessionId && hasReloadSessions(scope, `family:${sessionId}`)
+        ? reloadSessions
+        : undefined,
     refetchInterval: (query) => {
       const current = query.state.data?.find((item) => item.id === sessionId);
       return current && isSessionActive(current.state)
@@ -188,20 +221,39 @@ export function useWorkspaceData({
   );
   const attendedSessionId = attendedSessionRoot.id;
   const reloadInteractions = useMemo(
-    () => readReloadInteractions(settings.endpoint, attendedSessionId),
-    [attendedSessionId, settings.endpoint],
+    () => readReloadInteractions(scope, attendedSessionId),
+    [attendedSessionId, scope],
   );
   const transcriptKey = useMemo(
-    () => queryKeys.transcriptPage(settings.endpoint, sessionId),
-    [settings.endpoint, sessionId],
+    () => queryKeys.transcriptPage(scope, sessionId),
+    [scope, sessionId],
   );
   const transcript = useQuery({
     queryKey: transcriptKey,
     // The newest page only: older messages load on scroll (useEarlierMessages).
-    queryFn: ({ signal }) =>
-      repository.transcript(sessionId, signal, { limit: TRANSCRIPT_PAGE_SIZE }),
+    queryFn: async ({ signal }) => {
+      const startedWhileLive = useLiveStore.getState().liveStreamSessionId === sessionId;
+      const startedQuery = queryClient.getQueryCache().find({
+        queryKey: transcriptKey,
+        exact: true,
+      });
+      const snapshot = await repository.transcript(sessionId, signal, {
+        limit: TRANSCRIPT_PAGE_SIZE,
+      });
+      if (
+        !signal.aborted &&
+        startedQuery !== undefined &&
+        queryClient.getQueryCache().find({ queryKey: transcriptKey, exact: true }) ===
+          startedQuery &&
+        (retainer.isRetained(sessionId) || activeTargetRef.current === activeTargetKey)
+      ) {
+        snapshotSync.recordTranscriptResolved(sessionId, snapshot.cursor, startedWhileLive);
+      }
+      return snapshot;
+    },
     enabled: Boolean(sessionId),
-    placeholderData: reloadTranscript,
+    placeholderData: () =>
+      reloadTranscript && hasReloadTranscript(scope, sessionId) ? reloadTranscript : undefined,
     // The fetch flag is read by the components that show it (useQueryFetching), so
     // a background refetch does not re-render the whole page.
     notifyOnChangeProps: [...QUERY_RESULT_FIELDS, 'isPlaceholderData'],
@@ -214,8 +266,64 @@ export function useWorkspaceData({
       return current && isSessionActive(current.state) ? ACTIVE_TRANSCRIPT_POLL_MS : false;
     },
   });
+  // First open, reload, and switch start `sessionFamily` and `transcript` in
+  // parallel so startup is never serialized. Because the first stream resumes at
+  // `transcript.data.cursor` (skipping earlier events), a `sessionFamily` read
+  // begun before `transcript` resolved can retain pre-recovery metadata while
+  // the transcript already shows recovered rows. Reconcile `sessionFamily` once
+  // in the background after a non-live transcript read with a positive cursor
+  // (including when a slow/non-cooperative pre-transcript request settles late),
+  // and reset warm Activity watermarks when a returning session's cursor moved
+  // while its stream was disconnected.
+  useEffect(() => {
+    if (!sessionId || !transcript.data || transcript.isPlaceholderData) return;
+    const state = snapshotSync.get(sessionId);
+    if (!state || state.resolvedTranscriptSeq === 0) {
+      snapshotSync.recordExternalTranscriptCursor(sessionId, transcript.data.cursor);
+      return;
+    }
+    const activity = snapshotSync.markActivitySynced(
+      sessionId,
+      state.resolvedTranscriptSeq,
+      state.resolvedTranscriptCursor,
+    );
+    if (activity.alreadySynced) {
+      if (transcript.data.cursor !== state.lastTranscriptCursor) {
+        snapshotSync.recordExternalTranscriptCursor(sessionId, transcript.data.cursor);
+      }
+    } else if (
+      !state.resolvedTranscriptWhileLive &&
+      activity.previousCursor !== undefined &&
+      state.resolvedTranscriptCursor !== activity.previousCursor
+    ) {
+      void resetSessionActivityQueries(queryClient, settings.endpoint, sessionId, {
+        scope,
+        includeFamilyProvenance: true,
+      });
+    }
+    if (state.resolvedTranscriptWhileLive) return;
+    const hasTimelineCursor = Boolean(
+      state.resolvedTranscriptCursor && state.resolvedTranscriptCursor !== '0',
+    );
+    if (!hasTimelineCursor || state.familyStartSeq >= state.resolvedTranscriptSeq) return;
+    const attemptKey = `${state.resolvedTranscriptSeq}:${sessions.fetchStatus}`;
+    if (!snapshotSync.markFamilySyncAttempt(sessionId, attemptKey)) return;
+    void queryClient.refetchQueries(
+      { queryKey: queryKeys.sessionFamily(settings.endpoint, sessionId), exact: true },
+      { cancelRefetch: true },
+    );
+  }, [
+    queryClient,
+    scope,
+    sessionId,
+    sessions.fetchStatus,
+    settings.endpoint,
+    snapshotSync,
+    transcript.data,
+    transcript.isPlaceholderData,
+  ]);
   const surrounding = useSessionResourceLoading(
-    `${settings.endpoint}:${sessionId}`,
+    `${scope}:${sessionId}`,
     // A new-conversation draft has no transcript to wait for.
     !sessionId || (Boolean(transcript.data) && !transcript.isPlaceholderData),
   );
@@ -254,7 +362,7 @@ export function useWorkspaceData({
     transcript.data?.next_cursor,
   ]);
   const sessionArtifacts = useQuery({
-    queryKey: queryKeys.key('session-artifacts', settings.endpoint, sessionId),
+    queryKey: queryKeys.sessionArtifacts(scope, sessionId),
     queryFn: ({ signal }) =>
       loadSessionResource(surrounding, signal, () =>
         repository.sessionArtifacts(sessionId, signal),
@@ -283,8 +391,7 @@ export function useWorkspaceData({
     workspaceId,
   });
   useVariantRunHydration({ enabled: Boolean(surrounding.enabled), sessionId });
-  const queryClient = useQueryClient();
-  const attendedInteractionsKey = queryKeys.pendingInteractions(settings.endpoint, attendedSessionId);
+  const attendedInteractionsKey = queryKeys.pendingInteractions(scope, attendedSessionId);
   const normalizedInteractions = useQuery({
     queryKey: attendedInteractionsKey,
     notifyOnChangeProps: ['data', 'error', 'isPlaceholderData'],
@@ -292,7 +399,10 @@ export function useWorkspaceData({
       readConditionalInteractions(repository, queryClient, attendedInteractionsKey, attendedSessionId, signal),
     enabled:
       Boolean(attendedSessionId) && allSessions.data !== undefined && supportsUnifiedInteractions,
-    placeholderData: (previous) => previous,
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[1] === scope && previousQuery?.queryKey[2] === attendedSessionId
+        ? previous
+        : undefined,
     // A conversation the service no longer has stays missing: no retry burst and
     // no 1.5 s poll of the 404. Opening it again or a live event refetches it.
     retry: (failures, error) => !sessionMissing(error) && retryRead(failures, error),
@@ -313,7 +423,7 @@ export function useWorkspaceData({
   }, [attendedSessionId, hierarchySessions, supportsUnifiedInteractions]);
   const attentionInteractionQueries = useQueries({
     queries: attentionRootSessionIds.map((rootSessionId) => {
-      const rootKey = queryKeys.pendingInteractions(settings.endpoint, rootSessionId);
+      const rootKey = queryKeys.pendingInteractions(scope, rootSessionId);
       return {
         queryKey: rootKey,
         queryFn: ({ signal }: { signal: AbortSignal }) =>
@@ -332,11 +442,11 @@ export function useWorkspaceData({
   // this list: re-read the other roots' requests then, instead of on a fast timer.
   const waitingSignature = useMemo(
     () =>
-      (waitingSessions.data ?? [])
+      `${scope}|${(waitingSessions.data ?? [])
         .map((item) => `${item.id}:${item.state}:${item.updated_at}`)
         .toSorted()
-        .join('|'),
-    [waitingSessions.data],
+        .join('|')}`,
+    [scope, waitingSessions.data],
   );
   const readWaitingSignature = useRef(waitingSignature);
   useEffect(() => {
@@ -344,11 +454,11 @@ export function useWorkspaceData({
     readWaitingSignature.current = waitingSignature;
     for (const rootSessionId of attentionRootSessionIds) {
       void queryClient.invalidateQueries(
-        { queryKey: queryKeys.pendingInteractions(settings.endpoint, rootSessionId), exact: true },
+        { queryKey: queryKeys.pendingInteractions(scope, rootSessionId), exact: true },
         { cancelRefetch: false },
       );
     }
-  }, [attentionRootSessionIds, queryClient, settings.endpoint, waitingSignature]);
+  }, [attentionRootSessionIds, queryClient, scope, waitingSignature]);
   const attentionInteractionsError = attentionInteractionQueries.error;
   const legacyInteractions = useMemo(
     () => legacyPendingInteractions(hierarchySessions, approvals.data ?? [], questions.data ?? []),
@@ -402,22 +512,25 @@ export function useWorkspaceData({
   useEffect(() => {
     if (!attendedSessionId) return;
     if (hasNormalizedInteractions && !normalizedInteractions.isPlaceholderData) {
-      writeReloadInteractions(
-        settings.endpoint,
-        attendedSessionId,
-        normalizedInteractions.data.interactions,
-      );
-    } else if (!supportsUnifiedInteractions && legacyReady) {
-      writeReloadInteractions(settings.endpoint, attendedSessionId, legacyAttendedInteractions);
+      writeReloadInteractions(scope, attendedSessionId, normalizedInteractions.data.interactions);
+    } else if (
+      !supportsUnifiedInteractions &&
+      legacyReady &&
+      !approvals.isPlaceholderData &&
+      !questions.isPlaceholderData
+    ) {
+      writeReloadInteractions(scope, attendedSessionId, legacyAttendedInteractions);
     }
   }, [
+    approvals.isPlaceholderData,
     attendedSessionId,
     hasNormalizedInteractions,
     legacyAttendedInteractions,
     legacyReady,
     normalizedInteractions.data,
     normalizedInteractions.isPlaceholderData,
-    settings.endpoint,
+    questions.isPlaceholderData,
+    scope,
     supportsUnifiedInteractions,
   ]);
   const a2uiOwnerIds = useMemo(
@@ -432,7 +545,7 @@ export function useWorkspaceData({
   );
   const interactionSurfaceSnapshots = useQueries({
     queries: a2uiOwnerIds.map((ownerSessionId) => ({
-      queryKey: queryKeys.transcript(settings.endpoint, ownerSessionId, 'pending-a2ui'),
+      queryKey: queryKeys.transcript(scope, ownerSessionId, 'pending-a2ui'),
       // The newest page only: the whole transcript of every owner was read here
       // (and re-read on each transcript invalidation) just to find a question's card.
       queryFn: ({ signal }) =>
@@ -459,51 +572,72 @@ export function useWorkspaceData({
   }, [mergeSnapshots, workspaces.data]);
   useEffect(() => {
     if (workspaces.data && !workspaces.isPlaceholderData) {
-      writeReloadWorkspaces(settings.endpoint, workspaces.data);
+      writeReloadWorkspaces(scope, workspaces.data);
     }
-  }, [settings.endpoint, workspaces.data, workspaces.isPlaceholderData]);
+  }, [scope, workspaces.data, workspaces.isPlaceholderData]);
   useEffect(() => {
     if (sessions.data) mergeSnapshots({ sessions: recordById(sessions.data) });
   }, [mergeSnapshots, sessions.data]);
   useEffect(() => {
     if (sessionId && sessions.data && !sessions.isPlaceholderData) {
-      writeReloadSessions(settings.endpoint, `family:${sessionId}`, sessions.data);
+      writeReloadSessions(scope, `family:${sessionId}`, sessions.data);
     }
-  }, [sessionId, sessions.data, sessions.isPlaceholderData, settings.endpoint]);
+  }, [scope, sessionId, sessions.data, sessions.isPlaceholderData]);
   useEffect(() => {
     if (waitingSessions.data && !waitingSessions.isPlaceholderData) {
-      writeReloadAllSessions(settings.endpoint, waitingSessions.data);
+      writeReloadAllSessions(scope, waitingSessions.data);
     }
-  }, [settings.endpoint, waitingSessions.data, waitingSessions.isPlaceholderData]);
+  }, [scope, waitingSessions.data, waitingSessions.isPlaceholderData]);
+  const clearedCursor = useLiveStore((state) =>
+    sessionId ? state.entities.cleared_session_cursors?.[sessionId] : undefined,
+  );
+  const reconciledCursor = useLiveStore((state) =>
+    sessionId ? state.entities.reconciled_session_cursors?.[sessionId] : undefined,
+  );
+  const transcriptCursor = parseSnapshotCursor(transcript.data?.cursor);
+  const transcriptStale =
+    (clearedCursor !== undefined &&
+      (transcriptCursor === null || transcriptCursor < clearedCursor)) ||
+    (reconciledCursor !== undefined &&
+      transcriptCursor !== null &&
+      transcriptCursor < reconciledCursor);
+  const activeTranscriptData =
+    transcript.data && !isTranscriptSnapshotRetired(transcript.data) && !transcriptStale
+      ? transcript.data
+      : undefined;
   useEffect(() => {
-    if (!transcript.data) return;
+    if (!activeTranscriptData) return;
     // While the reader has scrolled far back into history (newer pages evicted),
     // a background tail refetch must not clobber their reading window.
     if (sessionId && useLiveStore.getState().detachedTranscriptSessions[sessionId]) return;
     mergeSnapshots({
-      messages: recordById(transcript.data.messages),
-      tools: recordById(transcript.data.tools),
-      tasks: recordById(transcript.data.tasks),
-      subagents: recordById(transcript.data.subagents),
-      surfaces: recordById(transcript.data.surfaces),
+      messages: recordById(activeTranscriptData.messages),
+      tools: recordById(activeTranscriptData.tools),
+      tasks: recordById(activeTranscriptData.tasks),
+      subagents: recordById(activeTranscriptData.subagents),
+      surfaces: recordById(activeTranscriptData.surfaces),
+      message_snapshot_cursors: messageSnapshotCursors(
+        activeTranscriptData.messages,
+        activeTranscriptData.cursor,
+      ),
     });
-  }, [mergeSnapshots, sessionId, transcript.data]);
+  }, [activeTranscriptData, mergeSnapshots, sessionId]);
   useEffect(() => {
-    if (transcript.data && !transcript.isPlaceholderData) {
-      writeReloadTranscript(settings.endpoint, sessionId, transcript.data);
+    if (activeTranscriptData && !transcript.isPlaceholderData) {
+      writeReloadTranscript(scope, sessionId, activeTranscriptData);
     }
-  }, [sessionId, settings.endpoint, transcript.data, transcript.isPlaceholderData]);
+  }, [activeTranscriptData, scope, sessionId, transcript.isPlaceholderData]);
   useEffect(() => {
-    if (!sessionArtifacts.data && !transcript.data) return;
+    if (!sessionArtifacts.data && !activeTranscriptData) return;
     // Live turns may announce older versions before a transcript refetch. Retain
     // every registered version, not just the head, so those links stay usable.
     const registryArtifacts = sessionArtifacts.data
       ? sessionArtifactVersionEntities(sessionArtifacts.data, sessionId)
       : [];
     mergeSnapshots({
-      artifacts: recordById([...(transcript.data?.artifacts ?? []), ...registryArtifacts]),
+      artifacts: recordById([...(activeTranscriptData?.artifacts ?? []), ...registryArtifacts]),
     });
-  }, [mergeSnapshots, sessionArtifacts.data, sessionId, transcript.data]);
+  }, [activeTranscriptData, mergeSnapshots, sessionArtifacts.data, sessionId]);
 
   const sessionCandidate = streamSession;
   const session = sessionCandidate?.workspace_id === workspaceId ? sessionCandidate : undefined;
@@ -516,8 +650,8 @@ export function useWorkspaceData({
     entities.workspaces[workspaceId] ?? workspaces.data?.find((item) => item.id === workspaceId);
   useEffect(() => {
     if (workspace?.id !== workspaceId) return;
-    rememberValidatedWorkspaceRoute(settings.endpoint, workspaceId, session);
-  }, [session, settings.endpoint, workspace?.id, workspaceId]);
+    rememberValidatedWorkspaceRoute(settings.endpoint, workspaceId, session, scope);
+  }, [scope, session, settings.endpoint, workspace?.id, workspaceId]);
 
   const parentSession = session?.parent_session_id
     ? allSessions.data?.find((item) => item.id === session.parent_session_id)
@@ -588,7 +722,7 @@ export function useWorkspaceData({
     notifyOnChangeProps: QUERY_RESULT_FIELDS,
   });
   const workspaceResources = useQuery({
-    queryKey: queryKeys.workspaceResources(settings.endpoint, workspaceId),
+    queryKey: queryKeys.workspaceResources(settings.endpoint, scope, workspaceId),
     queryFn: ({ signal }) =>
       loadSessionResource(surrounding, signal, () => repository.resources(workspaceId, signal)),
     enabled: Boolean(workspaceId) && surrounding.enabled,

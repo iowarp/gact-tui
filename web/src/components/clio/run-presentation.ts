@@ -171,6 +171,12 @@ export const RUNNING_STATES: readonly RunRow['state'][] = [
   'pause_requested',
 ];
 
+/** States in which an open run is waiting on a person (question or approval), not executing. */
+export const WAITING_USER_STATES: readonly RunRow['state'][] = [
+  'waiting_user',
+  'waiting_permission',
+];
+
 /** Time since a run started, as its state word says it. */
 export function elapsedSince(from: string | undefined, to: number): string | undefined {
   const at = from ? Date.parse(from) : Number.NaN;

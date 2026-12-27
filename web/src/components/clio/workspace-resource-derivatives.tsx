@@ -19,6 +19,7 @@ import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { formatResourceSize } from '@/lib/format';
 import { isTextMediaType } from '@/lib/media-types';
@@ -55,6 +56,7 @@ export function WorkspaceResourceDerivativesView({
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
+  const { captureOrigin, canInvalidateEndpointCache } = useConnectionActionOrigin();
   const endpoint = settings.endpoint;
   const [selectedId, setSelectedId] = useState<string>();
   const selected = derivatives.find((derivative) => derivative.id === selectedId);
@@ -80,14 +82,24 @@ export function WorkspaceResourceDerivativesView({
     onError: (mutationError) => toast.error(mutationError.message),
   });
   const cancelProcessing = useMutation({
+    onMutate: captureOrigin,
     mutationFn: () => repository.cancelResourceProcessing(workspaceId, resourceId),
-    onSuccess: async () => {
+    onSuccess: async (_data, _vars, origin) => {
+      const target = origin ?? captureOrigin();
       await Promise.all([
+        ...(canInvalidateEndpointCache(target)
+          ? [
+              queryClient.invalidateQueries({
+                queryKey: queryKeys.workspaceResourceDerivatives(
+                  target.endpoint,
+                  workspaceId,
+                  resourceId,
+                ),
+              }),
+            ]
+          : []),
         queryClient.invalidateQueries({
-          queryKey: queryKeys.workspaceResourceDerivatives(endpoint, workspaceId, resourceId),
-        }),
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.workspaceResources(endpoint, workspaceId),
+          queryKey: queryKeys.workspaceResources(target.endpoint, target.scope, workspaceId),
         }),
       ]);
       toast.success(t`Document conversion cancelled`);

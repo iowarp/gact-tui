@@ -22,6 +22,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useLeftBarDialog } from '@/hooks/use-left-bar-dialog';
 import { hasUnseenActivity, sessionInteractionAt } from '@/lib/recent-sessions';
@@ -229,21 +230,10 @@ function SessionRow({
   const hasHistoryActions = Boolean(compactSession && undoSession);
   const openShare = (share: NonNullable<ResourceActions['shareSession']>) =>
     presentDialog(
-      <ClioShareSessionDialog
-        onOpenChange={(open) => {
-          if (!open) closeDialog();
-        }}
-        onShare={async (ttlSeconds) => {
-          try {
-            return await share(session.id, ttlSeconds);
-          } catch (error) {
-            toast.error(t`Unable to create a share link`, {
-              description: error instanceof Error ? error.message : String(error),
-            });
-            throw error;
-          }
-        }}
-        open
+      <RowShareDialog
+        onClose={closeDialog}
+        sessionId={session.id}
+        share={share}
         title={session.title || t`Untitled session`}
       />,
     );
@@ -536,6 +526,42 @@ function SessionRow({
 }
 
 /** Compact or remove-last confirmation; it owns its pending state so it outlives the row. */
+function RowShareDialog({
+  onClose,
+  sessionId,
+  share,
+  title,
+}: {
+  onClose: () => void;
+  sessionId: string;
+  share: NonNullable<ResourceActions['shareSession']>;
+  title: string;
+}) {
+  const { captureOrigin, canApplyLiveUi } = useConnectionActionOrigin();
+  return (
+    <ClioShareSessionDialog
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      onShare={async (ttlSeconds) => {
+        const origin = captureOrigin();
+        try {
+          return await share(sessionId, ttlSeconds);
+        } catch (error) {
+          if (canApplyLiveUi(origin)) {
+            toast.error(t`Unable to create a share link`, {
+              description: error instanceof Error ? error.message : String(error),
+            });
+          }
+          throw error;
+        }
+      }}
+      open
+      title={title}
+    />
+  );
+}
+
 function HistoryConfirm({
   action,
   confirmation,
@@ -548,21 +574,25 @@ function HistoryConfirm({
   onClose: () => void;
 }) {
   const [pending, setPending] = useState(false);
+  const { captureOrigin, canApplyLiveUi, isMounted } = useConnectionActionOrigin();
   const confirm = async () => {
     if (!action) return;
+    const origin = captureOrigin();
     setPending(true);
     try {
       await action(sessionId);
-      onClose();
+      if (canApplyLiveUi(origin)) onClose();
     } catch (error) {
-      toast.error(
-        confirmation === 'compact'
-          ? t`Unable to compact this conversation`
-          : t`Unable to remove the last message`,
-        { description: error instanceof Error ? error.message : String(error) },
-      );
+      if (canApplyLiveUi(origin)) {
+        toast.error(
+          confirmation === 'compact'
+            ? t`Unable to compact this conversation`
+            : t`Unable to remove the last message`,
+          { description: error instanceof Error ? error.message : String(error) },
+        );
+      }
     } finally {
-      setPending(false);
+      if (isMounted()) setPending(false);
     }
   };
   return (

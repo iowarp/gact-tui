@@ -1,5 +1,7 @@
 import type { Artifact, SubagentRun, WorkspaceResource } from '@clio/core/v3';
 import type { ReactNode } from 'react';
+import { connectionScope } from '@/lib/connection-scope';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { FrameBackContext, type FrameBack } from './primitives/frame-back';
 import { PresentationNavigation } from './presentation-navigation';
 import { RememberedViewScope, rememberedViewScope } from './remembered-view';
@@ -38,6 +40,8 @@ export function WorkbenchTabFrame({
   tab: WorkbenchTab;
   workspaceId: string;
 }) {
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   // A foreign workspace's tab opens its links in that workspace.
   const tabWorkspaceId = 'workspaceId' in tab ? tab.workspaceId : workspaceId;
   return (
@@ -60,7 +64,7 @@ export function WorkbenchTabFrame({
           onOpenSubagent,
         }}
       >
-        <RememberedViewScope.Provider value={rememberedViewScope(workspaceId, tab.id)}>
+        <RememberedViewScope.Provider value={rememberedViewScope(scope, workspaceId, tab.id)}>
           <FrameBackContext.Provider value={back}>{children}</FrameBackContext.Provider>
         </RememberedViewScope.Provider>
       </PresentationNavigation.Provider>

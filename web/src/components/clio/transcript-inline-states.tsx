@@ -1,7 +1,9 @@
 import { ArrowDownIcon, ArrowUpIcon } from 'lucide-react';
 import { memo, type PointerEvent, useCallback, useRef } from 'react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import type { TranscriptRecoveryState } from '@/hooks/use-live-session-transcript';
 import { cn } from '@/lib/utils';
 import type { EarlierMessagesControl, LaterMessagesControl } from './conversation-types';
 import { DialogReturnChip } from './dialog-return-chip';
@@ -123,6 +125,50 @@ export function TranscriptLoadError({ error, onRetry }: { error: string; onRetry
         {error}
       </TechnicalDetails>
     </div>
+  );
+}
+
+/**
+ * Banner for secondary transcripts when live recovery has a gap or a refresh
+ * failed while earlier messages remain visible, offering one scoped Reload.
+ */
+export function TranscriptRecoveryAlert({
+  recovery,
+  isReloading,
+  onReload,
+  className,
+}: {
+  recovery: TranscriptRecoveryState;
+  isReloading: boolean;
+  onReload: () => void;
+  className?: string;
+}) {
+  if (!recovery.showAlert) return null;
+  return (
+    <Alert className={cn('w-auto shrink-0', className)} variant="destructive">
+      <AlertTitle>
+        {recovery.gapWarning
+          ? t`Some updates may be missing`
+          : t`The latest messages could not be loaded`}
+      </AlertTitle>
+      <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+        <span className="min-w-0 break-words">
+          {recovery.gapError ??
+            recovery.transcriptError ??
+            t`Reload the conversation if anything looks out of date.`}
+        </span>
+        <Button
+          className="shrink-0"
+          disabled={isReloading}
+          onClick={onReload}
+          size="xs"
+          type="button"
+          variant="outline"
+        >
+          {isReloading ? t`Reloading…` : t`Reload`}
+        </Button>
+      </AlertDescription>
+    </Alert>
   );
 }
 

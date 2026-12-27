@@ -15,6 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useRepository } from '@/hooks/use-repository';
 import type { ClioModelOption } from '@/lib/model-options';
 import { providerDisplayName } from '@/lib/provider-presentation';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/utils';
@@ -30,6 +31,7 @@ interface ClioModelPickerProps {
   catalogStatus?: 'error' | 'loading' | 'ready';
   model?: string;
   onChange: (choice: ClioModelOption) => void;
+  onReselect?: (choice: ClioModelOption) => void;
   onRetryCatalog?: (providerId?: string) => void;
   options: readonly ClioModelOption[];
   provider?: string;
@@ -105,6 +107,7 @@ export function ClioModelPicker({
   catalogStatus = 'ready',
   model,
   onChange,
+  onReselect,
   onRetryCatalog,
   options,
   provider,
@@ -139,7 +142,7 @@ export function ClioModelPicker({
   const { settings } = useConnectionSettings();
   // Keep the shared query warm without building model trees while closed.
   const configuration = useQuery({
-    queryKey: queryKeys.key('language-model-configuration', settings.endpoint),
+    queryKey: queryKeys.languageModelConfiguration(settings.endpoint, connectionScope(settings)),
     queryFn: ({ signal }) => repository.languageModelConfiguration(signal),
   });
   const presetsData = configuration.data?.presets;
@@ -216,6 +219,13 @@ export function ClioModelPicker({
       onChange(choice);
     },
     [onChange],
+  );
+  const reselect = useCallback(
+    (choice: ClioModelOption) => {
+      toReturnFocus.current = true;
+      onReselect?.(choice);
+    },
+    [onReselect],
   );
   useShortcut(
     shortcut ?? 'model-picker',
@@ -334,6 +344,7 @@ export function ClioModelPicker({
             <Catalog
               model={model}
               onChange={pick}
+              onReselect={onReselect ? reselect : undefined}
               onClose={close}
               onOpenSettings={openSettings}
               onProviderChange={setActiveProvider}

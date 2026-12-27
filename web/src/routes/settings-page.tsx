@@ -28,6 +28,7 @@ import { MemorySettings } from '@/components/clio/settings-memory';
 import { ConnectionsSettings } from '@/components/clio/settings-connection';
 import { AppearanceSettings } from '@/components/clio/settings-appearance';
 import { NotificationSettings } from '@/components/clio/settings-notifications';
+import { VoiceSettings } from '@/components/clio/settings-voice';
 import { ProfileSettings } from '@/components/clio/settings-profile';
 import { FoldersSettings } from '@/components/clio/settings-folders';
 
@@ -84,6 +85,7 @@ export function SettingsSection({
   if (section === 'profile') return <ProfileSettings />;
   if (section === 'system') return <SystemSettings />;
   if (section === 'notifications') return <NotificationSettings />;
+  if (section === 'voice') return <VoiceSettings />;
   if (section === 'school') return <SchoolSettings />;
   if (section === 'general') return <GeneralSettings />;
   if (section === 'telemetry-policy') return <Navigate replace to="/infrastructure/telemetry" />;

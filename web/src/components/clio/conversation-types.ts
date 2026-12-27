@@ -8,6 +8,7 @@ import type {
   A2UISurface,
   AsyncProcess,
   AttentionAvailable,
+  CheckpointRewind,
   ClioRepository,
   Message as DomainMessage,
   PendingCompaction,
@@ -107,6 +108,7 @@ export interface ClioConversationProps {
   markingMessageId?: string;
   onMarkMessage?: (messageId: string, marked: boolean) => Promise<void>;
   onRewindToMessage?: (messageId: string) => void | Promise<unknown>;
+  onRestoreCheckpoint?: (target: CheckpointRewind) => Promise<unknown>;
   rewindingMessageId?: string;
   onRetryMessage?: (messageId: string) => void | Promise<unknown>;
   retryingMessageId?: string;

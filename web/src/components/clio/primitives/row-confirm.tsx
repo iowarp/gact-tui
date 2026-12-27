@@ -57,8 +57,9 @@ export function RowConfirm({
       ref={cell}
       role="group"
     >
+      {/* The whole question wraps: a narrow row must not cut off the name it asks about. */}
       <span
-        className="min-w-0 truncate text-menu text-destructive"
+        className="min-w-0 text-menu whitespace-normal text-destructive [overflow-wrap:anywhere]"
         role="alert"
       >
         {question}

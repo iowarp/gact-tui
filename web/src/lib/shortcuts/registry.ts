@@ -7,6 +7,8 @@ import {
   chordLabels,
   chordMatches,
   chordPosition,
+  chordReleasedByEvent,
+  chordsOverlap,
   chordText,
   heldChordText,
   isEditableTarget,
@@ -31,23 +33,154 @@ export function detectHost(): 'desktop' | 'browser' {
 
 // ---- Definitions -----------------------------------------------------------
 
-const definitions = new Map<string, ShortcutDefinition>(
+const CUSTOM_SHORTCUTS_STORAGE_KEY = 'clio.shortcuts.custom.v1';
+
+interface CustomShortcutEntry {
+  keys: readonly string[];
+  mac?: readonly string[];
+}
+
+const baseDefinitions = new Map<string, ShortcutDefinition>(
   SHORTCUT_CATALOG.map((definition) => [definition.id, definition]),
 );
+const definitions = new Map<string, ShortcutDefinition>(baseDefinitions);
+let customShortcuts: Record<string, CustomShortcutEntry> = readCustomShortcuts();
+applyCustomShortcutsToDefinitions();
+
 let definitionsVersion = 0;
 const definitionListeners = new Set<() => void>();
+let captureSuspendedCount = 0;
+
+function readCustomShortcuts(): Record<string, CustomShortcutEntry> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(CUSTOM_SHORTCUTS_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object') return {};
+    const result: Record<string, CustomShortcutEntry> = {};
+    for (const [id, entry] of Object.entries(parsed as Record<string, unknown>)) {
+      if (!entry || typeof entry !== 'object') continue;
+      const obj = entry as Record<string, unknown>;
+      if (!Array.isArray(obj.keys) || !obj.keys.every((k) => typeof k === 'string')) continue;
+      const mac =
+        Array.isArray(obj.mac) && obj.mac.every((k) => typeof k === 'string') ? obj.mac : undefined;
+      result[id] = mac ? { keys: obj.keys, mac } : { keys: obj.keys };
+    }
+    return result;
+  } catch {
+    return {};
+  }
+}
+
+function writeCustomShortcuts(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (Object.keys(customShortcuts).length === 0) {
+      window.localStorage.removeItem(CUSTOM_SHORTCUTS_STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(CUSTOM_SHORTCUTS_STORAGE_KEY, JSON.stringify(customShortcuts));
+    }
+  } catch {
+    // Keep in-memory overrides when storage is unavailable.
+  }
+}
+
+function applyCustomShortcutsToDefinitions(): void {
+  for (const [id, base] of baseDefinitions) {
+    const override = customShortcuts[id];
+    definitions.set(
+      id,
+      override
+        ? {
+            ...base,
+            keys: override.keys,
+            ...(override.mac !== undefined ? { mac: override.mac } : { mac: undefined }),
+          }
+        : base,
+    );
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event) => {
+    if (event.key !== CUSTOM_SHORTCUTS_STORAGE_KEY) return;
+    customShortcuts = readCustomShortcuts();
+    applyCustomShortcutsToDefinitions();
+    notifyDefinitions();
+  });
+}
+
+/** Temporarily pauses shortcut dispatch while the person is recording a new shortcut. */
+export function setShortcutCaptureActive(active: boolean): void {
+  captureSuspendedCount = Math.max(0, captureSuspendedCount + (active ? 1 : -1));
+}
+
+/** Finds another shortcut on this host whose chord overlaps `chord`, if any. */
+export function findShortcutConflict(
+  chord: string,
+  excludeId: string,
+  platform = detectKeyPlatform(),
+  host = detectHost(),
+): ShortcutDefinition | undefined {
+  const candidate = parseChord(chord, platform, platform === 'mac');
+  for (const definition of listShortcuts(host)) {
+    if (definition.id === excludeId) continue;
+    for (const existing of shortcutChords(definition, platform)) {
+      if (chordsOverlap(candidate, existing)) return definition;
+    }
+  }
+  return undefined;
+}
+
+/** Saves the person's own key for a shortcut, refusing combinations already used by another action. */
+export function setCustomShortcut(
+  id: string,
+  chord: string,
+  platform = detectKeyPlatform(),
+): { ok: true } | { ok: false; conflict: ShortcutDefinition } {
+  const conflict = findShortcutConflict(chord, id, platform);
+  if (conflict) return { ok: false, conflict };
+  const entry: CustomShortcutEntry =
+    platform === 'mac' ? { keys: [chord.replace(/\bCmd\b/gu, 'Ctrl')], mac: [chord] } : { keys: [chord] };
+  customShortcuts = { ...customShortcuts, [id]: entry };
+  applyCustomShortcutsToDefinitions();
+  writeCustomShortcuts();
+  notifyDefinitions();
+  return { ok: true };
+}
+
+/** Restores a shortcut to its built-in key. */
+export function resetCustomShortcut(id: string): void {
+  if (!(id in customShortcuts)) return;
+  const next = { ...customShortcuts };
+  delete next[id];
+  customShortcuts = next;
+  applyCustomShortcutsToDefinitions();
+  writeCustomShortcuts();
+  notifyDefinitions();
+}
+
+export function hasCustomShortcut(id: string): boolean {
+  return id in customShortcuts;
+}
 
 /** Adds or replaces definitions; the sheet and every key label follow. */
 export function defineShortcuts(added: readonly ShortcutDefinition[]): () => void {
-  const previous = added.map((definition) => definitions.get(definition.id));
-  for (const definition of added) definitions.set(definition.id, definition);
+  const previous = added.map((definition) => baseDefinitions.get(definition.id));
+  for (const definition of added) baseDefinitions.set(definition.id, definition);
+  applyCustomShortcutsToDefinitions();
   notifyDefinitions();
   return () => {
     added.forEach((definition, index) => {
       const before = previous[index];
-      if (before) definitions.set(definition.id, before);
-      else definitions.delete(definition.id);
+      if (before) baseDefinitions.set(definition.id, before);
+      else {
+        baseDefinitions.delete(definition.id);
+        definitions.delete(definition.id);
+      }
     });
+    applyCustomShortcutsToDefinitions();
     notifyDefinitions();
   };
 }
@@ -174,6 +307,8 @@ export interface ShortcutHandlerOptions {
   overrideHandled?: boolean;
   /** Fire only while this holds; otherwise the key keeps its usual meaning (Ctrl+C with a selection). */
   when?: (event: KeyboardEvent) => boolean;
+  /** Called when the pressed chord is released (keyup) or the window loses focus (blur). */
+  onRelease?: (reason: 'keyup' | 'blur') => void;
 }
 
 export type ShortcutHandler = (event: KeyboardEvent, position: number | undefined) => void;
@@ -184,7 +319,13 @@ interface Registration {
   options: () => ShortcutHandlerOptions;
 }
 
+interface ActivePress {
+  registration: Registration;
+  chord: ParsedChord;
+}
+
 const registrations: Registration[] = [];
+let activePress: ActivePress | null = null;
 let listening = false;
 
 function inRegion(region: Element | null, event: KeyboardEvent): boolean {
@@ -194,8 +335,15 @@ function inRegion(region: Element | null, event: KeyboardEvent): boolean {
   return Boolean((target && region.contains(target)) || (active && region.contains(active)));
 }
 
+function releaseActivePress(reason: 'keyup' | 'blur') {
+  if (!activePress) return;
+  const current = activePress;
+  activePress = null;
+  current.registration.options().onRelease?.(reason);
+}
+
 function dispatch(event: KeyboardEvent) {
-  if (event.repeat || event.isComposing) return;
+  if (captureSuspendedCount > 0 || event.repeat || event.isComposing) return;
   const platform = detectKeyPlatform();
   const host = detectHost();
   const editable = isEditableTarget(event.target);
@@ -214,9 +362,29 @@ function dispatch(event: KeyboardEvent) {
       if ((definition.group === 'tab' || region) && !inRegion(region, event)) continue;
       if (options.when && !options.when(event)) continue;
       event.preventDefault();
+      if (options.onRelease) {
+        activePress = { registration, chord };
+      }
       registration.handler()(event, chordPosition(chord, event));
       return;
     }
+  }
+}
+
+function dispatchKeyUp(event: KeyboardEvent) {
+  if (!activePress) return;
+  if (chordReleasedByEvent(activePress.chord, event)) {
+    releaseActivePress('keyup');
+  }
+}
+
+function dispatchBlur() {
+  releaseActivePress('blur');
+}
+
+function dispatchVisibilityChange() {
+  if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+    releaseActivePress('blur');
   }
 }
 
@@ -233,13 +401,22 @@ export function registerShortcutHandler(
   registrations.push(registration);
   if (!listening && typeof window !== 'undefined') {
     window.addEventListener('keydown', dispatch);
+    window.addEventListener('keyup', dispatchKeyUp);
+    window.addEventListener('blur', dispatchBlur);
+    document.addEventListener('visibilitychange', dispatchVisibilityChange);
     listening = true;
   }
   return () => {
+    if (activePress?.registration === registration) {
+      activePress = null;
+    }
     const index = registrations.indexOf(registration);
     if (index >= 0) registrations.splice(index, 1);
     if (!registrations.length && listening) {
       window.removeEventListener('keydown', dispatch);
+      window.removeEventListener('keyup', dispatchKeyUp);
+      window.removeEventListener('blur', dispatchBlur);
+      document.removeEventListener('visibilitychange', dispatchVisibilityChange);
       listening = false;
     }
   };

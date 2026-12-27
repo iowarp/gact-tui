@@ -5,6 +5,7 @@ import { useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { useFlowRun } from '@/hooks/use-flow-run';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { openRunsTab } from '@/lib/runs-tab';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -38,10 +39,11 @@ export function WorkbenchRunTab({
 }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const conversation = useLiveStore((state) => state.entities.sessions[tab.sessionId]);
   const workspace = useLiveStore((state) => state.entities.workspaces[tab.workspaceId]);
   const task = useQuery({
-    queryKey: queryKeys.key('run-snapshot', settings.endpoint, tab.sessionId, tab.handle),
+    queryKey: queryKeys.key('run-snapshot', settings.endpoint, scope, tab.sessionId, tab.handle),
     queryFn: ({ signal }) => repository.sessionTask(tab.sessionId, tab.handle, signal),
     refetchInterval: (query) =>
       query.state.data === null || query.state.data?.terminal_at ? false : RUN_TAB_POLL_MS,

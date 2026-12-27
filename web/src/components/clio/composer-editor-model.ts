@@ -74,6 +74,118 @@ export function editorCaretOffset(root: HTMLElement | null): number | undefined 
   return collectPlainText(measured.cloneContents().childNodes).length;
 }
 
+export interface EditorSelectionOffsets {
+  start: number;
+  end: number;
+  /** True when the selected range spans any inline reference token. */
+  containsReference: boolean;
+  /** Viewport bounding box of the selection, for anchoring inline actions above it. */
+  rect: DOMRect | null;
+}
+
+/**
+ * Plain-text start and end offsets of the current selection inside the editor,
+ * measured by the same walker as `collectPlainText` and `editorCaretOffset`.
+ */
+export function editorSelectionOffsets(root: HTMLElement | null): EditorSelectionOffsets | undefined {
+  if (!root) return undefined;
+  const selection = window.getSelection();
+  if (!selection || selection.rangeCount === 0) return undefined;
+  const range = selection.getRangeAt(0);
+  if (!root.contains(range.startContainer) || !root.contains(range.endContainer)) return undefined;
+
+  const toStart = document.createRange();
+  toStart.selectNodeContents(root);
+  toStart.setEnd(range.startContainer, range.startOffset);
+  const start = collectPlainText(toStart.cloneContents().childNodes).length;
+
+  const toEnd = document.createRange();
+  toEnd.selectNodeContents(root);
+  toEnd.setEnd(range.endContainer, range.endOffset);
+  const end = collectPlainText(toEnd.cloneContents().childNodes).length;
+
+  let containsReference = false;
+  if (!range.collapsed) {
+    const selected = range.cloneContents();
+    collectPlainText(selected.childNodes, () => {
+      containsReference = true;
+    });
+  }
+
+  let rect: DOMRect | null = null;
+  if (!range.collapsed) {
+    const candidate = range.getBoundingClientRect();
+    if (candidate.width > 0 || candidate.height > 0) {
+      rect = candidate;
+    } else {
+      const first = range.getClientRects()[0];
+      rect = first ?? null;
+    }
+  }
+
+  return {
+    start: Math.min(start, end),
+    end: Math.max(start, end),
+    containsReference,
+    rect,
+  };
+}
+
+function boundaryForPlainTextOffset(
+  root: HTMLDivElement,
+  offset: number,
+  preferAfterTokens: boolean,
+): { container: Node; offset: number } {
+  const total = collectPlainText(root.childNodes).length;
+  const target = Math.max(0, Math.min(offset, total));
+  let consumed = 0;
+  let boundary: { container: Node; offset: number } = { container: root, offset: 0 };
+
+  for (let index = 0; index < root.childNodes.length; index += 1) {
+    const node = root.childNodes[index]!;
+    if (node instanceof HTMLElement && node.dataset.referenceToken) {
+      if (consumed === target && preferAfterTokens) {
+        boundary = { container: root, offset: index + 1 };
+      }
+      continue;
+    }
+
+    const text = collectPlainText([node]);
+    const next = consumed + text.length;
+    if (target < next || (target === consumed && text.length > 0)) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        boundary = { container: node, offset: target - consumed };
+      } else {
+        boundary = { container: root, offset: index };
+      }
+      break;
+    }
+    consumed = next;
+    boundary = { container: root, offset: index + 1 };
+  }
+
+  return boundary;
+}
+
+/**
+ * Focus the editor and select `[start, end)` in plain-text coordinates.
+ */
+export function selectEditorRange(root: HTMLDivElement | null, start: number, end: number): void {
+  if (!root || root.getAttribute('aria-disabled') === 'true') return;
+  root.focus({ preventScroll: true });
+  const selection = window.getSelection();
+  if (!selection) return;
+  const a = Math.min(start, end);
+  const b = Math.max(start, end);
+  const startBoundary = boundaryForPlainTextOffset(root, a, true);
+  const endBoundary = boundaryForPlainTextOffset(root, b, false);
+  const range = document.createRange();
+  range.setStart(startBoundary.container, startBoundary.offset);
+  range.setEnd(endBoundary.container, endBoundary.offset);
+  selection.removeAllRanges();
+  selection.addRange(range);
+}
+
 /**
  * Focus the editor at one of its plain-text offsets.
  *
@@ -93,37 +205,7 @@ export function focusEditorAtOffset(root: HTMLDivElement | null, offset?: number
     range.selectNodeContents(root);
     range.collapse(false);
   } else {
-    const target = Math.max(0, Math.min(offset, collectPlainText(root.childNodes).length));
-    let consumed = 0;
-    let boundary: { container: Node; offset: number } = {
-      container: root,
-      offset: 0,
-    };
-
-    for (let index = 0; index < root.childNodes.length; index += 1) {
-      const node = root.childNodes[index]!;
-      if (node instanceof HTMLElement && node.dataset.referenceToken) {
-        if (consumed === target) boundary = { container: root, offset: index + 1 };
-        continue;
-      }
-
-      const text = collectPlainText([node]);
-      const next = consumed + text.length;
-      if (target < next || (target === consumed && text.length > 0)) {
-        if (node.nodeType === Node.TEXT_NODE) {
-          boundary = { container: node, offset: target - consumed };
-        } else {
-          // `writeModel` emits direct text nodes, but a browser may briefly wrap
-          // manually entered lines. A range over that wrapper is the safe
-          // fallback until the next controlled render normalises it.
-          boundary = { container: root, offset: index };
-        }
-        break;
-      }
-      consumed = next;
-      boundary = { container: root, offset: index + 1 };
-    }
-
+    const boundary = boundaryForPlainTextOffset(root, offset, true);
     range.setStart(boundary.container, boundary.offset);
     range.collapse(true);
   }

@@ -5,6 +5,10 @@ export interface ArchiveFileInventory {
   workspace_folders?: { source_path: string; archive_path: string }[];
 }
 
+export function normalizeArchivePath(path: string): string {
+  return normalize(path);
+}
+
 function normalize(path: string): string {
   const cleaned = path
     .replaceAll('\\', '/')

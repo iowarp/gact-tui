@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { useAgentPluginsSupported, useInstalledAgents } from '@/hooks/use-session-agent';
 import { connectionScope } from '@/lib/connection-scope';
@@ -25,6 +26,7 @@ export function AgentSettings() {
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
+  const { scope, captureOrigin, canApplyLiveUi } = useConnectionActionOrigin();
   const location = useLocation();
   const supported = useAgentPluginsSupported();
   const agents = useInstalledAgents();
@@ -33,7 +35,7 @@ export function AgentSettings() {
   const [naming, setNaming] = useState(0);
   const [sourceAgent, setSourceAgent] = useState<AgentEntry>();
   const defaults = useQuery({
-    queryKey: queryKeys.key('session-defaults', settings.endpoint),
+    queryKey: queryKeys.sessionDefaults(settings.endpoint, scope),
     queryFn: ({ signal }) => repository.sessionDefaults(signal),
     enabled: supported !== false,
   });
@@ -67,12 +69,20 @@ export function AgentSettings() {
   });
   const setDefault = useMutation({
     mutationFn: (agent: AgentEntry) => repository.updateSessionDefaults({ agent_ref: agent.ref }),
-    onSuccess: (updated, agent) => {
-      queryClient.setQueryData(queryKeys.key('session-defaults', settings.endpoint), updated);
-      toast.success(t`${agent.name || agent.id} is now the default agent.`);
+    onMutate: () => ({ origin: captureOrigin() }),
+    onSuccess: (updated, agent, context) => {
+      const targetEndpoint = context?.origin.endpoint ?? settings.endpoint;
+      const targetScope = context?.origin.scope ?? scope;
+      queryClient.setQueryData(queryKeys.sessionDefaults(targetEndpoint, targetScope), updated);
+      if (canApplyLiveUi(context?.origin)) {
+        toast.success(t`${agent.name || agent.id} is now the default agent.`);
+      }
     },
-    onError: (error: Error) =>
-      toast.error(t`Couldn’t set default agent.`, { description: error.message }),
+    onError: (error: Error, _agent, context) => {
+      if (canApplyLiveUi(context?.origin)) {
+        toast.error(t`Couldn’t set default agent.`, { description: error.message });
+      }
+    },
   });
   const heading = (
     <SettingsSectionHeading

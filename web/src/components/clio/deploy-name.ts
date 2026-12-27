@@ -1,3 +1,4 @@
+import { normalizeEndpoint, type InfrastructureConnection } from '@/lib/connection';
 import { t } from '@lingui/core/macro';
 /** A service already in the connect list, for the name's uniqueness check. */
 export type KnownServiceName = {
@@ -5,7 +6,31 @@ export type KnownServiceName = {
   label?: string;
   location?: string;
   source?: string;
+  infrastructure?: InfrastructureConnection;
 };
+
+function normalizedEndpoint(endpoint: string): string {
+  try {
+    return normalizeEndpoint(endpoint);
+  } catch {
+    return endpoint;
+  }
+}
+
+/** Whether two service entries identify the same row even when endpoints are reused. */
+export function isSameKnownService(left: KnownServiceName, right: KnownServiceName): boolean {
+  if (normalizedEndpoint(left.endpoint) !== normalizedEndpoint(right.endpoint)) return false;
+  if (
+    left.infrastructure?.targetId !== right.infrastructure?.targetId ||
+    left.infrastructure?.serviceId !== right.infrastructure?.serviceId
+  ) {
+    return false;
+  }
+  if (left.source === 'managed' || right.source === 'managed') {
+    return left.source === right.source;
+  }
+  return true;
+}
 
 /** The default name for the desktop's own service. */
 export const LOCAL_NAME = t`This computer`;

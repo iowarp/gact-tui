@@ -1,6 +1,7 @@
 import { TransportError } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { keepEqualBytes } from '@/lib/keep-equal-bytes';
 import { queryKeys } from '@/lib/query-keys';
 import { VIEWER_BYTES_GC_TIME_MS } from '@/lib/runtime-limits';
@@ -32,8 +33,9 @@ export function useWorkspaceFileIntegrity({
 }): { status: IntegrityStatus; bytes?: Uint8Array } {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const content = useQuery({
-    queryKey: queryKeys.workspaceFileBytes(settings.endpoint, workspaceId, path),
+    queryKey: queryKeys.workspaceFileBytes(scope, workspaceId, path),
     queryFn: ({ signal }) => repository.readWorkspaceFileBytes(workspaceId, path, signal),
     enabled: Boolean(workspaceId && path),
     gcTime: VIEWER_BYTES_GC_TIME_MS,
@@ -45,7 +47,7 @@ export function useWorkspaceFileIntegrity({
   const digest = useQuery({
     queryKey: queryKeys.key(
       'workspace-file-integrity',
-      settings.endpoint,
+      scope,
       workspaceId,
       path,
       content.dataUpdatedAt,

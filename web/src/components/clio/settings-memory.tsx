@@ -9,12 +9,15 @@ import {
   UploadIcon,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Switch } from '@/components/ui/switch';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { useSessionDirectory } from '@/hooks/use-session-directory';
+import { memoryQueryKeys } from '@/lib/memory-cache';
 import { queryKeys } from '@/lib/query-keys';
+import { preservedSettingsRouteState } from '@/lib/settings-window-route';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { defineShortcuts } from '@/lib/shortcuts/registry';
 import { narrowerThan, useElementWidth } from '@/hooks/use-element-width';
@@ -57,8 +60,9 @@ function AccountMemoryRow({
   workspaceName: string;
 }) {
   const repository = useRepository();
+  const { scope, captureOrigin, isOriginConnection } = useConnectionActionOrigin();
   const client = useQueryClient();
-  const key = ['memory', 'workspace-settings', workspaceId];
+  const key = memoryQueryKeys.workspaceSettings(scope, workspaceId);
   // Without a workspace yet (the list is still loading) the row waits in "Loading".
   const setting = useQuery({
     queryKey: key,
@@ -66,12 +70,22 @@ function AccountMemoryRow({
     enabled: Boolean(workspaceId),
   });
   const update = useMutation({
-    mutationFn: (next: boolean) => repository.setWorkspaceMemory(workspaceId!, next),
-    onSuccess: (result) => client.setQueryData(key, result),
-    onError: (error) => toast.error(memoryErrorText(error)),
+    mutationFn: ({ next, workspaceId: targetWorkspaceId }: { next: boolean; workspaceId: string }) =>
+      repository.setWorkspaceMemory(targetWorkspaceId, next),
+    onMutate: () => captureOrigin(),
+    onSuccess: (result, { workspaceId: targetWorkspaceId }, origin) => {
+      client.setQueryData(
+        memoryQueryKeys.workspaceSettings(origin?.scope ?? scope, targetWorkspaceId),
+        result,
+      );
+    },
+    onError: (error, _variables, origin) => {
+      if (isOriginConnection(origin)) toast.error(memoryErrorText(error));
+    },
   });
-  const checked = update.isPending
-    ? Boolean(update.variables)
+  const pendingForWorkspace = update.isPending && update.variables?.workspaceId === workspaceId;
+  const checked = pendingForWorkspace
+    ? Boolean(update.variables?.next)
     : (setting.data?.use_account_memory ?? false);
   return (
     <SettingsRow
@@ -92,9 +106,11 @@ function AccountMemoryRow({
       ) : (
         <Switch
           checked={checked}
-          disabled={Boolean(setting.error) || update.isPending}
+          disabled={Boolean(setting.error) || pendingForWorkspace}
           id="memory-use-account"
-          onCheckedChange={(next) => update.mutate(next)}
+          onCheckedChange={(next) => {
+            if (workspaceId) update.mutate({ next, workspaceId });
+          }}
         />
       )}
     </SettingsRow>
@@ -105,7 +121,10 @@ function AccountMemoryRow({
 export function MemorySettings({ workspaceId }: { workspaceId?: string } = {}) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const { scope, captureOrigin, isOriginConnection } = useConnectionActionOrigin();
+  const location = useLocation();
   const [params, setParams] = useSearchParams();
+  const routeState = preservedSettingsRouteState(location, settings);
   const rootRef = useRef<HTMLDivElement>(null);
   const [toolbar, toolbarWidth] = useElementWidth<HTMLDivElement>();
   const [actions, actionsWidth] = useElementWidth<HTMLSpanElement>();
@@ -131,41 +150,47 @@ export function MemorySettings({ workspaceId }: { workspaceId?: string } = {}) {
         : 'settings';
   const setTab = useCallback(
     (value: Tab) =>
-      setParams((current) => {
-        const next = new URLSearchParams(current);
-        if (value === 'settings' && !current.get('doc')) next.delete('view');
-        else next.set('view', value);
-        return next;
-      }),
-    [setParams],
+      setParams(
+        (current) => {
+          const next = new URLSearchParams(current);
+          if (value === 'settings' && !current.get('doc')) next.delete('view');
+          else next.set('view', value);
+          return next;
+        },
+        { state: routeState },
+      ),
+    [routeState, setParams],
   );
   const open = (name: string, view?: Tab, pane: MemoryPaneTab = 'facts') => {
     setPaneTab(pane);
-    setParams((current) => {
-      const next = new URLSearchParams(current);
-      const wasImplicitMemories = !current.get('view') && Boolean(current.get('doc'));
-      if (name) next.set('doc', name);
-      else next.delete('doc');
-      next.delete('fact');
-      if (view === 'settings' && !name) next.delete('view');
-      else if (view) next.set('view', view);
-      else if (!name && wasImplicitMemories) next.set('view', 'memories');
-      return next;
-    });
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        const wasImplicitMemories = !current.get('view') && Boolean(current.get('doc'));
+        if (name) next.set('doc', name);
+        else next.delete('doc');
+        next.delete('fact');
+        if (view === 'settings' && !name) next.delete('view');
+        else if (view) next.set('view', view);
+        else if (!name && wasImplicitMemories) next.set('view', 'memories');
+        return next;
+      },
+      { state: routeState },
+    );
   };
   const summary = useQuery({
-    queryKey: ['memory', 'summary'],
+    queryKey: memoryQueryKeys.summary(scope),
     queryFn: ({ signal }) => repository.memorySummary(signal),
     refetchInterval: 15_000,
   });
   const documents = useQuery({
-    queryKey: ['memory', 'documents-overview', 'all'],
+    queryKey: memoryQueryKeys.documentsOverview(scope),
     queryFn: ({ signal }) => repository.memoryDocumentsOverview('all', signal),
   });
   const documentList = documents.data?.documents;
   const promptBudget = documents.data?.prompt_budget ?? null;
   const workspaces = useQuery({
-    queryKey: queryKeys.key('workspaces', settings.endpoint),
+    queryKey: queryKeys.workspaces(settings.endpoint, scope),
     queryFn: ({ signal }) => repository.workspaces(signal),
   });
   const openWorkspace = useSettingsWorkspaceName(workspaceId);
@@ -173,8 +198,13 @@ export function MemorySettings({ workspaceId }: { workspaceId?: string } = {}) {
   const sessions = useSessionDirectory();
   const exportAll = useMutation({
     mutationFn: () => repository.exportMemory({ scope: 'all' }),
-    onSuccess: (bytes) => saveMemoryArchive(bytes, 'all'),
-    onError: (error) => toast.error(memoryErrorText(error)),
+    onMutate: () => captureOrigin(),
+    onSuccess: (bytes, _variables, origin) => {
+      if (isOriginConnection(origin)) saveMemoryArchive(bytes, 'all');
+    },
+    onError: (error, _variables, origin) => {
+      if (isOriginConnection(origin)) toast.error(memoryErrorText(error));
+    },
   });
   useEffect(
     () =>

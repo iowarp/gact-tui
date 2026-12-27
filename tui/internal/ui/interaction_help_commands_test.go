@@ -343,7 +343,7 @@ func TestHelpGlobalRowsUseSharedModalListRendering(t *testing.T) {
 	if !strings.Contains(out, "Ctrl+N  create a new session") || !strings.Contains(out, "Ctrl+S  open model") {
 		t.Fatalf("global help rows should render key and description through shared list rows:\n%s", out)
 	}
-	for _, hiddenUntilScroll := range []string{"Ctrl+Y  send the configured voice placeholder", "?  toggle this help overlay"} {
+	for _, hiddenUntilScroll := range []string{"Ctrl+Z  detach and keep the session running", "?  toggle this help overlay"} {
 		if strings.Contains(out, hiddenUntilScroll) {
 			t.Fatalf("compact global help initial view should keep later shortcuts below the fold until scroll; found %q:\n%s", hiddenUntilScroll, out)
 		}

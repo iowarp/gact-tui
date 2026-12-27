@@ -14,7 +14,7 @@ import { plural, t } from '@lingui/core/macro';
  */
 export interface StreamNotice {
   /** Stable machine-readable reason, and the notice's identity prefix. */
-  code: 'queued_message.promotion_failed';
+  code: 'queued_message.promotion_failed' | 'external_agent.permission_declined';
   /** Identity for the notice, so a redelivered frame does not raise a second. */
   id: string;
   title: string;
@@ -35,6 +35,36 @@ function recoverable(frame: TransportFrame): boolean {
 
 /** The notice one live frame owes the person, if it owes one at all. */
 export function streamNoticeForFrame(frame: TransportFrame): StreamNotice | undefined {
+  if (frame.eventName === 'external_agent.permission_declined') {
+    const envelope = frame.data as {
+      payload?: {
+        tool_call_id?: unknown;
+        title?: unknown;
+        tool_name?: unknown;
+        reason?: unknown;
+        message?: unknown;
+      };
+    };
+    const payload = envelope.payload ?? {};
+    // Tool-linked declines are projected onto the tool row via `tool.upserted` (`state: 'denied'`).
+    if (typeof payload.tool_call_id === 'string' && payload.tool_call_id.trim()) {
+      return undefined;
+    }
+    const label =
+      (typeof payload.title === 'string' && payload.title.trim()) ||
+      (typeof payload.tool_name === 'string' && payload.tool_name.trim()) ||
+      'tool request';
+    const message =
+      (typeof payload.message === 'string' && payload.message.trim()) ||
+      (typeof payload.reason === 'string' && payload.reason.trim()) ||
+      t`The external agent permission request was declined.`;
+    return {
+      code: 'external_agent.permission_declined',
+      id: `external_agent.permission_declined:${entityId(frame)}`,
+      title: t`Permission declined (${label})`,
+      description: message,
+    };
+  }
   if (frame.eventName !== 'queued_message.promotion_failed') return undefined;
   return {
     code: 'queued_message.promotion_failed',

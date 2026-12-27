@@ -16,6 +16,7 @@ import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { RetryIcon } from '@/lib/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
 import { IMMUTABLE_QUERY } from '@/lib/runtime-limits';
@@ -105,7 +106,14 @@ const MESH_MIME_TYPE: Record<MeshFormat, string> = {
 };
 
 /** An orbitable view of one registered mesh, colored, thresholded, and stepped by its fields. */
-export function ClioMeshViewport({
+export function ClioMeshViewport(props: ClioMeshViewportProps) {
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
+  return <ClioMeshViewportContent key={scope} {...props} scope={scope} />;
+}
+
+function ClioMeshViewportContent({
+  scope,
   accessibility,
   componentId,
   camera,
@@ -128,9 +136,8 @@ export function ClioMeshViewport({
   highlight,
   assemble = false,
   assembleReplayKey = 0,
-}: ClioMeshViewportProps) {
+}: ClioMeshViewportProps & { scope: string }) {
   const repository = useRepository();
-  const { settings } = useConnectionSettings();
   const artifactId = artifactIdFromMeshUri(meshUri);
   const materialArtifactId = materialUri ? artifactIdFromMeshUri(materialUri) : undefined;
   // The raw bytes are parsed and dropped; only the parsed mesh is kept, in the
@@ -139,13 +146,13 @@ export function ClioMeshViewport({
     enabled: Boolean(artifactId),
     queryKey: queryKeys.key(
       'artifact-mesh',
-      settings.endpoint,
+      scope,
       artifactId,
       format,
       materialArtifactId,
     ),
     queryFn: async ({ signal }) => {
-      const key = `${settings.endpoint}|${artifactId}|${format ?? 'auto'}|${materialArtifactId ?? ''}`;
+      const key = `${scope}\u0000${artifactId}\u0000${format ?? 'auto'}\u0000${materialArtifactId ?? ''}`;
       const cached = parsedMeshCache.get(key);
       if (cached) return cached;
       if (materialUri && !materialArtifactId)
@@ -210,7 +217,7 @@ export function ClioMeshViewport({
   const [draftBox, setDraftBox] = useState<{ x0: number; y0: number; x1: number; y1: number }>();
   const dragStart = useRef<{ x: number; y: number } | undefined>(undefined);
   const instanceId = useId();
-  const group = syncGroup || `solo:${instanceId}`;
+  const group = syncGroup ? `${scope}\u0000${syncGroup}` : `solo:${instanceId}`;
 
   const colorField = parsed?.fields.find((candidate) => candidate.name === field);
   const namedCutField = parsed?.fields.find((candidate) => candidate.name === thresholdField);

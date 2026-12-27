@@ -7,10 +7,13 @@ import { BoxIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import {
   LOCAL_MARKETPLACE,
+  formatName,
+  isGitMarketplace,
+  marketplacePendingTrust,
+  marketplacePendingTrustLabel,
   marketplaceRow,
   marketplaceShipped,
   marketplaceTitle,
-  formatName,
 } from '@/lib/extension-library-entries';
 import { DeleteIcon, RefreshIcon } from '@/lib/icon-vocabulary';
 import { TrustBanner } from './extension-parts';
@@ -58,15 +61,19 @@ export function MarketplaceDetailPane({
   className?: string;
 }) {
   const local = marketplace.name === LOCAL_MARKETPLACE;
-  const entry = marketplaceRow(marketplace, plugins);
+  const entry = marketplaceRow(marketplace, plugins, updateStatus);
   const pendingUpdates = entry.kind === 'marketplace' ? entry.pendingUpdates : 0;
+  const pendingTrust =
+    entry.kind === 'marketplace'
+      ? entry.pendingTrust
+      : marketplacePendingTrust(marketplace, plugins);
   const own = plugins.filter((plugin) => plugin.marketplace === marketplace.name);
   const errors = marketplace.diagnostics.filter((row) => row.severity === 'error').length;
   const name = marketplace.name;
   const [branchEdit, setBranchEdit] = useState<string | null>(null);
   const branchDraft = branchEdit ?? (marketplace.ref || 'main');
   const trimmedBranch = branchDraft.trim();
-  const isGitMarketplace = !local && !placeholder && Boolean(marketplace.source);
+  const gitSource = !placeholder && isGitMarketplace(marketplace, updateStatus);
   const branchChanged = trimmedBranch !== (marketplace.ref || '') || marketplace.pinned;
   const followDisabled = manager.busy || !trimmedBranch || !branchChanged;
   const followDisabledReason = manager.busy
@@ -83,19 +90,16 @@ export function MarketplaceDetailPane({
       marketplace.commit === marketplace.floor_commit);
   const trustStatus: { label: string; tone: 'success' | 'warning' } = !marketplace.trusted
     ? { label: t`Not trusted`, tone: 'warning' }
-    : pendingUpdates > 0
+    : pendingTrust.any
       ? {
-          label: plural(pendingUpdates, {
-            one: '# update waits for trust',
-            other: '# updates wait for trust',
-          }),
+          label: marketplacePendingTrustLabel(pendingTrust),
           tone: 'warning',
         }
       : local
         ? { label: t`On this host`, tone: 'success' }
         : onShippedCommit
           ? { label: t`Shipped with the service`, tone: 'success' }
-          : !marketplace.pinned && marketplace.ref
+          : gitSource && !marketplace.pinned && marketplace.ref
             ? {
                 label: t`Trusted, from ${ph({ branch: marketplace.ref })}`,
                 tone: 'success',
@@ -140,7 +144,7 @@ export function MarketplaceDetailPane({
       }
     >
       <div className="mt-1">
-        {!marketplace.trusted || pendingUpdates ? (
+        {!marketplace.trusted || pendingTrust.any ? (
           <TrustBanner
             action={marketplaceSlot(marketplace, pendingUpdates, manager)}
             detail={t`Its plugins can run commands, start servers and run hooks on this service.`}
@@ -179,7 +183,7 @@ export function MarketplaceDetailPane({
                   { label: t`Source`, value: marketplace.source || t`Unknown`, mono: true },
                   { label: t`Format`, value: formatName(marketplace.format) },
                 ]),
-            ...(isGitMarketplace
+            ...(gitSource
               ? [
                   {
                     label: t`Branch`,
@@ -215,7 +219,7 @@ export function MarketplaceDetailPane({
             ...(marketplace.parent ? [{ label: t`Added by`, value: marketplace.parent }] : []),
           ]}
         />
-        {isGitMarketplace ? (
+        {gitSource ? (
           <form
             className="mt-3 flex items-center gap-2"
             onSubmit={(event) => {

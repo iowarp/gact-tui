@@ -6,6 +6,7 @@ import { FileTextIcon } from 'lucide-react';
 import { t } from '@lingui/core/macro';
 import { useOfficePreparation, usePreparationRefetchInterval } from '@/hooks/use-office-preparation';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { preparationExportNote } from '@/lib/managed-packages-preparation';
 import { queryKeys } from '@/lib/query-keys';
 import { VIEWER_BYTES_GC_TIME_MS } from '@/lib/runtime-limits';
@@ -46,9 +47,10 @@ export function WorkspaceOfficePreview({
 }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const refetchInterval = usePreparationRefetchInterval();
   const preview = useQuery({
-    queryKey: queryKeys.key('workspace-file-preview', settings.endpoint, workspaceId, path, size),
+    queryKey: queryKeys.key('workspace-file-preview', scope, workspaceId, path, size),
     queryFn: ({ signal }) => repository.createWorkspaceFilePreview(workspaceId, path, signal),
     retry: false,
     refetchOnReconnect: false,
@@ -58,7 +60,7 @@ export function WorkspaceOfficePreview({
   const contentUrl = preview.data?.content_url;
   const pdf = useQuery({
     // The URL names the source bytes, so its PDF never changes.
-    queryKey: queryKeys.key('workspace-file-preview-pdf', settings.endpoint, workspaceId, path, contentUrl),
+    queryKey: queryKeys.key('workspace-file-preview-pdf', scope, workspaceId, path, contentUrl),
     queryFn: ({ signal }) =>
       repository.workspaceFilePreviewContent({ content_url: contentUrl! }, signal),
     enabled: Boolean(contentUrl),

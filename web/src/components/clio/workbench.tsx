@@ -9,7 +9,9 @@ import type {
 import { Maximize2Icon, Minimize2Icon, PanelRightIcon } from 'lucide-react';
 import {
   forwardRef,
+  lazy,
   startTransition,
+  Suspense,
   useCallback,
   useEffect,
   useImperativeHandle,
@@ -66,7 +68,6 @@ import { useWorkbenchTabVisibility } from './use-workbench-tab-visibility';
 import { scienceLogTab } from './science-log-tab-state';
 import { workbenchTabPath } from './workbench-tab-icons';
 import {
-  agentTab,
   listTab,
   newBrowserPageTab,
   WORKBENCH_LIST_TITLES,
@@ -93,6 +94,10 @@ import { useMcpAppTabSync } from './mcp-app-tab-sync';
 import { usePublishWorkbenchAppTabs } from './phone-app-dock';
 import { t } from '@lingui/core/macro';
 
+const AgentWindow = lazy(() =>
+  import('./agent-window').then((module) => ({ default: module.AgentWindow })),
+);
+
 export interface ClioWorkbenchProps {
   workspaceId: string;
   sessionId: string;
@@ -115,7 +120,7 @@ export interface ClioWorkbenchProps {
   diffActionError?: string;
   diffActionPending?: boolean;
   sessionView: ReactNode;
-  /** The Agent tab before the conversation exists (a new conversation's draft agent). */
+  /** The Agent window before the conversation exists (a new conversation's draft agent). */
   agentView?: ReactNode;
   onOpenTerminal?: () => void;
   /** A new conversation's Browser address: starts the conversation with the page open in it. */
@@ -252,6 +257,10 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
     const canvasControl = useWorkspaceCanvasControl();
     // Below the phone breakpoint the canvas is always the full-width sheet.
     const phoneSheet = useIsMobile();
+    const [agentOpen, setAgentOpen] = useState(false);
+    // Its code loads on the first open; it then stays, so closing can animate.
+    const [agentMounted, setAgentMounted] = useState(false);
+    if (agentOpen && !agentMounted) setAgentMounted(true);
     const [activityView, setActivityView] = useState<WorkbenchActivityView>('timeline');
     const [runsSelected, setRunsSelected] = useState<RunsSelection>();
     const [automationSelectedId, setAutomationSelectedId] = useState<string>();
@@ -344,7 +353,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
             showList('activity');
             return;
           case 'agent':
-            openTab(agentTab);
+            setAgentOpen(true);
             return;
           case 'science-log':
             openTab(scienceLogTab);
@@ -480,8 +489,10 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
     const { stripItems, selectStripItem, takePendingStripPosition, pendingStripPosition } =
       useWorkbenchStrip({
         activeTabId,
+        agentOpen,
         closeTabOrCanvas,
         inStudy,
+        onOpenAgent: () => setAgentOpen(true),
         onOpenTerminal,
         openInstance,
         openTab,
@@ -788,7 +799,6 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
                         resourcesPending={resourcesPending}
                         sessionId={sessionId}
                         sessionView={sessionView}
-                        agentView={agentView}
                         tab={tab}
                         workspaceId={workspaceId}
                       />
@@ -832,6 +842,17 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
           </DismissableLayer>
         ) : null}
         {canvas}
+        {agentMounted ? (
+          <Suspense fallback={null}>
+            <AgentWindow
+              draft={agentView}
+              onOpenChange={setAgentOpen}
+              open={agentOpen}
+              sessionId={sessionId}
+              workspaceId={workspaceId}
+            />
+          </Suspense>
+        ) : null}
       </>
     );
   },

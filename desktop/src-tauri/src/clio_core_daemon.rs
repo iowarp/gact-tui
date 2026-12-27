@@ -156,7 +156,57 @@ fn decide_and_act(state_dir: &Path) -> DaemonOutcome {
     }
     let outcome = stop_daemon(state_dir, &daemon);
     clio_core_registry::remove_daemon_pidfile(state_dir);
+    #[cfg(windows)]
+    wait_for_daemon_log_pumps_eof(state_dir, Duration::from_millis(500));
     outcome
+}
+
+/// After stopping a daemon ourselves (e.g. stall fallback), wait briefly for
+/// its detached `runtime_log_pump.py` to observe pipe EOF and finish flushing
+/// `clio-runtime.log` naturally — never force-killing it.
+#[cfg(windows)]
+fn wait_for_daemon_log_pumps_eof(state_dir: &Path, timeout: Duration) {
+    use windows_sys::Win32::Foundation::CloseHandle;
+    use windows_sys::Win32::System::Threading::{OpenProcess, WaitForSingleObject};
+
+    let target_pidfile = state_dir.join(clio_core_registry::DAEMON_PIDFILE_NAME);
+    let target_lower = target_pidfile
+        .to_string_lossy()
+        .replace('/', "\\")
+        .to_ascii_lowercase();
+    let deadline = std::time::Instant::now() + timeout;
+    for entry in crate::supervisor_shutdown::windows_process_snapshot() {
+        if !clio_core_registry::is_python_image(&entry.name) {
+            continue;
+        }
+        let Some(pidfile) = clio_core_registry::windows_process_command_line(entry.pid)
+            .and_then(|cmd| clio_core_registry::daemon_log_pump_pidfile_from_cmdline(&cmd))
+        else {
+            continue;
+        };
+        let candidate_lower = pidfile
+            .to_string_lossy()
+            .replace('/', "\\")
+            .to_ascii_lowercase();
+        if candidate_lower != target_lower {
+            continue;
+        }
+        let remaining_ms = deadline
+            .saturating_duration_since(std::time::Instant::now())
+            .as_millis()
+            .min(u128::from(u32::MAX - 1)) as u32;
+        if remaining_ms == 0 {
+            break;
+        }
+        const SYNCHRONIZE: u32 = 0x0010_0000;
+        let handle = unsafe { OpenProcess(SYNCHRONIZE, 0, entry.pid) };
+        if !handle.is_null() {
+            unsafe {
+                WaitForSingleObject(handle, remaining_ms);
+                CloseHandle(handle);
+            }
+        }
+    }
 }
 
 fn stop_daemon(state_dir: &Path, daemon: &DaemonPid) -> DaemonOutcome {
@@ -197,7 +247,7 @@ fn stop_daemon(state_dir: &Path, daemon: &DaemonPid) -> DaemonOutcome {
 #[cfg(windows)]
 fn windows_stop_daemon(state_dir: &Path, daemon: &DaemonPid) -> DaemonOutcome {
     use crate::installer_runtime_stop::{
-        windows_full_image_path, windows_terminate_and_wait, windows_try_clean_stop_with_config,
+        windows_full_image_path, windows_terminate_and_wait, windows_try_clean_stop_for_daemon,
     };
 
     let pid = daemon.pid;
@@ -213,7 +263,12 @@ fn windows_stop_daemon(state_dir: &Path, daemon: &DaemonPid) -> DaemonOutcome {
     // is the shared host daemon), ask that exact daemon to stop cleanly first.
     if config_path.is_some() || !is_per_home_dir {
         if let Some(exe_path) = windows_full_image_path(pid) {
-            windows_try_clean_stop_with_config(Path::new(&exe_path), config_path.as_deref());
+            windows_try_clean_stop_for_daemon(
+                Path::new(&exe_path),
+                config_path.as_deref(),
+                pid,
+                daemon.created_at,
+            );
             let deadline = std::time::Instant::now() + WINDOWS_CLEAN_STOP_CONFIRM_TIMEOUT;
             while std::time::Instant::now() < deadline {
                 if !clio_core_registry::pid_is_alive(pid, daemon.created_at) {

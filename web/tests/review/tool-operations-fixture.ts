@@ -245,6 +245,137 @@ const LARGE_VALUE = `{${Array.from(
   (_, i) =>
     `'station_${i + 1}': {'mean': ${(i * 0.37).toFixed(2)}, 'flagged': ${i % 7 === 0 ? 'True' : 'False'}, 'note': None}`,
 ).join(', ')}}`;
+// Functions of the person's own script (clio-agent's Python SDK): the calls carry the
+// function's title, and what it returned as the server words it: fields, a table or text.
+const returned = (
+  text: string,
+  type: 'text' | 'markdown' = 'text',
+  summary = '',
+): Partial<ToolInvocation> => ({
+  presentation: { summary, blocks: [{ id: 'returned', type, text }] },
+});
+const ownTool = (
+  id: string,
+  name: string,
+  title: string,
+  input: unknown,
+  output: unknown,
+  overrides: Partial<ToolInvocation> = {},
+): ToolInvocation => ({
+  ...tool(id, name, input, output),
+  title,
+  presentation: { summary: '', blocks: [] },
+  ...overrides,
+});
+const ownFailure = (error: Record<string, unknown> & { message: string }) => ({
+  state: 'failed' as const,
+  error: JSON.stringify(error),
+  output: error,
+  presentation: {
+    summary: '',
+    status: 'failed',
+    blocks: [
+      {
+        id: 'execution-error',
+        type: 'text' as const,
+        label: 'Request failed',
+        severity: 'error' as const,
+        text: error.message,
+      },
+    ],
+  },
+});
+const ownTools: ToolInvocation[] = [
+  ownTool(
+    'own-one',
+    'find_customer',
+    'Find customer',
+    { name: 'Ada Park' },
+    {
+      id: 'c-17',
+      plan: 'team',
+      export_limit_mb: 50,
+    },
+    returned('- **id:** c-17\n- **plan:** team\n- **export\\_limit\\_mb:** 50', 'markdown'),
+  ),
+  ownTool(
+    'own-many',
+    'tickets',
+    'Search tickets',
+    { query: 'export stops', state: 'open', limit: 60 },
+    Array.from({ length: 60 }, (_, i) => ({
+      id: `T-${i}`,
+      title: `Export stops at ${i} percent for a customer with a long description of the trouble`,
+      state: 'open',
+    })),
+    returned(
+      [
+        '| id | title | state |',
+        '| --- | --- | --- |',
+        ...Array.from(
+          { length: 60 },
+          (_, i) =>
+            `| T-${i} | Export stops at ${i} percent for a customer with a long story | open |`,
+        ),
+      ].join('\n'),
+      'markdown',
+      '60 results',
+    ),
+  ),
+  ownTool(
+    'own-none',
+    'tickets',
+    'Search tickets',
+    { query: 'no such thing', limit: 50 },
+    [],
+    returned('The function returned an empty list.', 'text', 'No results'),
+  ),
+  ownTool(
+    'own-note',
+    'add_note',
+    'Add note',
+    {
+      customer_id: 'c-17',
+      note: `Her team plan exports at most 50 MB.\n\n${'Split the export by year, or move to a larger plan. '.repeat(20)}`,
+    },
+    'The note is on c-17.',
+    returned('The note is on c-17.'),
+  ),
+  ownTool('own-running', 'sync_everything', 'sync_everything', { region: 'eu-west' }, null, {
+    state: 'running',
+  }),
+  ownTool(
+    'own-raised',
+    'find_customer',
+    'Find customer',
+    { name: 'Ada' },
+    null,
+    ownFailure({
+      error: 'script_tool_failed',
+      tool: 'find_customer',
+      reason: 'raised',
+      message: "LookupError: no customer is named 'Ada'; try one of ['Ada Park', 'Bo Lind']",
+    }),
+  ),
+  ownTool(
+    'own-offline',
+    'find_customer',
+    'Find customer',
+    { name: 'Ada Park' },
+    null,
+    ownFailure({
+      error: 'script_tools_offline',
+      tool: 'find_customer',
+      started: false,
+      message:
+        'find_customer runs in the script that started this conversation, and that script is not running any more. The call was not made. Go on without this tool.',
+    }),
+  ),
+  ownTool('own-stopped', 'sync_everything', 'sync_everything', { region: 'eu-west' }, null, {
+    state: 'cancelled',
+    error: 'turn cancelled by client',
+  }),
+];
 const scriptTools: ToolInvocation[] = [
   // An agent that predates the "shown to the model" report (clio-agent #2272).
   scriptRun(
@@ -1001,6 +1132,7 @@ export const fixture: {
     },
     ...looks,
     ...scriptTools,
+    ...ownTools,
     ...browserAppTools,
     webSearch,
     webSearchFailed,

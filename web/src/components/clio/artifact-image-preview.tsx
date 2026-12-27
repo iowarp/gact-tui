@@ -2,6 +2,7 @@ import type { Artifact } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { useContext, useEffect, useRef } from 'react';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { PresentationNavigation } from './presentation-navigation';
 import { t } from '@lingui/core/macro';
@@ -23,10 +24,11 @@ export function ArtifactImagePreview({
 }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const image = useRef<HTMLImageElement>(null);
   const href = useContext(PresentationNavigation)?.artifactHref?.(artifact);
   const bytes = useQuery({
-    queryKey: ['artifact-image-preview', settings.endpoint, artifact.id],
+    queryKey: ['artifact-image-preview', scope, artifact.id],
     queryFn: ({ signal }) => repository.readArtifactBytesFor(artifact, signal),
     staleTime: Infinity,
     enabled: !href,

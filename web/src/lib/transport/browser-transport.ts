@@ -7,18 +7,41 @@ import {
   type TransportFrame,
   type TransportRequest,
 } from '@clio/core/v3';
+import {
+  classifyTransportRequest,
+  scheduleBackgroundRead,
+  trackPrimaryBootRead,
+} from '../background-read-scheduler';
 import { sameOriginUrl } from './endpoint-origin';
 import { retryAfterMs } from './retry-after';
 import { LOCALE_HEADER, requestLocale } from './request-locale';
 
 const GACT_ACCEPT = PROTOCOL_VERSION;
 const A2UI_ACCEPT = A2UI_VERSION;
+const UNLOAD_RELEASE_GRACE_MS = 2_000;
+
+function waitForUnloadGrace(ms: number, signal?: AbortSignal): Promise<void> {
+  if (signal?.aborted) return Promise.resolve();
+  return new Promise((resolve) => {
+    const finish = () => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    };
+    const onAbort = () => {
+      globalThis.clearTimeout(timer);
+      finish();
+    };
+    const timer = globalThis.setTimeout(finish, ms);
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+}
 
 export interface BrowserTransportOptions {
   endpoint: string;
   token?: string;
   fetcher?: typeof fetch;
   now?: () => string;
+  unloadTarget?: Pick<EventTarget, 'addEventListener' | 'removeEventListener'>;
 }
 
 function endpointUrl(endpoint: string, path: string): string {
@@ -64,12 +87,15 @@ export class BrowserClioTransport implements ClioTransport {
   private readonly token?: string;
   private readonly fetcher: typeof fetch;
   private readonly now: () => string;
+  private readonly unloadTarget?: Pick<EventTarget, 'addEventListener' | 'removeEventListener'>;
 
   public constructor(options: BrowserTransportOptions) {
     this.endpoint = options.endpoint;
     this.token = options.token;
     this.fetcher = options.fetcher ?? globalThis.fetch.bind(globalThis);
     this.now = options.now ?? (() => new Date().toISOString());
+    this.unloadTarget =
+      options.unloadTarget ?? (typeof window !== 'undefined' ? window : undefined);
   }
 
   public async request<T>(request: TransportRequest<T>): Promise<T> {
@@ -79,46 +105,55 @@ export class BrowserClioTransport implements ClioTransport {
     }
     const rawBody = request.rawBody ? Uint8Array.from(request.rawBody).buffer : undefined;
     const url = endpointUrl(this.endpoint, request.path);
-    let response: Response;
-    try {
-      response = await this.fetcher(url, {
-        method: request.method,
-        signal: request.signal,
-        keepalive: request.keepalive,
-        headers,
-        body: rawBody ?? (request.body === undefined ? undefined : JSON.stringify(request.body)),
+    const execute = async (): Promise<T> => {
+      let response: Response;
+      try {
+        response = await this.fetcher(url, {
+          method: request.method,
+          signal: request.signal,
+          keepalive: request.keepalive,
+          headers,
+          body: rawBody ?? (request.body === undefined ? undefined : JSON.stringify(request.body)),
+        });
+      } catch (error) {
+        if (error instanceof Error && error.name === 'AbortError') throw error;
+        throw new TransportError(
+          `Unable to reach the service at ${this.endpoint}`,
+          undefined,
+          'network_unavailable',
+        );
+      }
+      if (!response.ok && !request.acceptStatuses?.includes(response.status)) {
+        const error = await decodeErrorResponse(response);
+        throw new TransportError(
+          error.message || `Request failed with ${response.status} ${response.statusText}`,
+          response.status,
+          error.code,
+          error.details,
+          retryAfterMs(response.headers.get('Retry-After'), error.retryAfterS),
+        );
+      }
+      request.onResponse?.({
+        status: response.status,
+        etag: response.headers.get('ETag') ?? undefined,
       });
-    } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') throw error;
-      throw new TransportError(
-        `Unable to reach the service at ${this.endpoint}`,
-        undefined,
-        'network_unavailable',
-      );
+      const value =
+        response.status === 204 || response.status === 304
+          ? undefined
+          : request.responseType === 'text'
+            ? await response.text()
+            : request.responseType === 'bytes'
+              ? new Uint8Array(await response.arrayBuffer())
+              : ((await response.json()) as unknown);
+      return request.decode(value);
+    };
+
+    const lane = classifyTransportRequest(request.method, url, this.endpoint);
+    if (lane === 'primary') return trackPrimaryBootRead(this.endpoint, execute);
+    if (lane === 'high' || lane === 'normal') {
+      return scheduleBackgroundRead(this.endpoint, request.signal, execute, lane);
     }
-    if (!response.ok && !request.acceptStatuses?.includes(response.status)) {
-      const error = await decodeErrorResponse(response);
-      throw new TransportError(
-        error.message || `Request failed with ${response.status} ${response.statusText}`,
-        response.status,
-        error.code,
-        error.details,
-        retryAfterMs(response.headers.get('Retry-After'), error.retryAfterS),
-      );
-    }
-    request.onResponse?.({
-      status: response.status,
-      etag: response.headers.get('ETag') ?? undefined,
-    });
-    const value =
-      response.status === 204 || response.status === 304
-        ? undefined
-        : request.responseType === 'text'
-          ? await response.text()
-          : request.responseType === 'bytes'
-            ? new Uint8Array(await response.arrayBuffer())
-            : ((await response.json()) as unknown);
-    return request.decode(value);
+    return execute();
   }
 
   public async *stream(
@@ -135,10 +170,38 @@ export class BrowserClioTransport implements ClioTransport {
     if (cursor) headers.set('Last-Event-ID', cursor);
 
     const url = endpointUrl(this.endpoint, path);
+    const streamController = new AbortController();
+    let releasedForUnload = false;
+    let cancelActiveReader: (() => void) | undefined;
+    const onCallerAbort = () => {
+      streamController.abort();
+      cancelActiveReader?.();
+    };
+    const onPageUnload = () => {
+      releasedForUnload = true;
+      streamController.abort();
+      cancelActiveReader?.();
+    };
+    if (signal?.aborted) {
+      streamController.abort();
+    } else {
+      signal?.addEventListener('abort', onCallerAbort, { once: true });
+    }
+    const unloadTarget = this.unloadTarget;
+    unloadTarget?.addEventListener('beforeunload', onPageUnload);
+    unloadTarget?.addEventListener('pagehide', onPageUnload);
+
     let response: Response;
     try {
-      response = await this.fetcher(url, { headers, signal });
+      response = await this.fetcher(url, { headers, signal: streamController.signal });
     } catch (error) {
+      signal?.removeEventListener('abort', onCallerAbort);
+      unloadTarget?.removeEventListener('beforeunload', onPageUnload);
+      unloadTarget?.removeEventListener('pagehide', onPageUnload);
+      if (releasedForUnload && !signal?.aborted) {
+        await waitForUnloadGrace(UNLOAD_RELEASE_GRACE_MS, signal);
+        return;
+      }
       if (error instanceof Error && error.name === 'AbortError') throw error;
       throw new TransportError(
         `Unable to reach the service at ${this.endpoint}`,
@@ -146,7 +209,23 @@ export class BrowserClioTransport implements ClioTransport {
         'network_unavailable',
       );
     }
-    if (!response.ok || !response.body) {
+    if (!response.ok) {
+      signal?.removeEventListener('abort', onCallerAbort);
+      unloadTarget?.removeEventListener('beforeunload', onPageUnload);
+      unloadTarget?.removeEventListener('pagehide', onPageUnload);
+      const error = await decodeErrorResponse(response);
+      throw new TransportError(
+        error.message || `Live connection failed with ${response.status} ${response.statusText}`,
+        response.status,
+        error.code,
+        error.details,
+        retryAfterMs(response.headers.get('Retry-After'), error.retryAfterS),
+      );
+    }
+    if (!response.body) {
+      signal?.removeEventListener('abort', onCallerAbort);
+      unloadTarget?.removeEventListener('beforeunload', onPageUnload);
+      unloadTarget?.removeEventListener('pagehide', onPageUnload);
       throw new TransportError(
         `Live connection failed with ${response.status} ${response.statusText}`,
         response.status,
@@ -165,36 +244,52 @@ export class BrowserClioTransport implements ClioTransport {
         // caller's AbortSignal remains the authoritative shutdown reason.
       });
     };
-    signal?.addEventListener('abort', cancelReader, { once: true });
+    cancelActiveReader = cancelReader;
     try {
       if (signal?.aborted) {
         cancelReader();
         // i18n-ignore: AbortError reason, developer output
         throw new DOMException('The operation was aborted', 'AbortError');
       }
-      for (;;) {
-        const chunk = await reader.read();
-        if (chunk.done) break;
-        buffer += decoder.decode(chunk.value, { stream: true });
-        let boundary = eventBoundary(buffer);
-        while (boundary) {
-          const event = parseEventBlock(buffer.slice(0, boundary.end));
-          buffer = buffer.slice(boundary.next);
-          if (event) {
-            yield {
-              cursor: event.cursor,
-              eventName: event.eventName,
-              data: event.data,
-              receivedAt: this.now(),
-            };
+      if (releasedForUnload) {
+        cancelReader();
+      } else {
+        for (;;) {
+          let chunk: ReadableStreamReadResult<Uint8Array>;
+          try {
+            chunk = await reader.read();
+          } catch (error) {
+            if (releasedForUnload && !signal?.aborted) break;
+            throw error;
           }
-          boundary = eventBoundary(buffer);
+          if (chunk.done) break;
+          buffer += decoder.decode(chunk.value, { stream: true });
+          let boundary = eventBoundary(buffer);
+          while (boundary) {
+            const event = parseEventBlock(buffer.slice(0, boundary.end));
+            buffer = buffer.slice(boundary.next);
+            if (event) {
+              yield {
+                cursor: event.cursor,
+                eventName: event.eventName,
+                data: event.data,
+                receivedAt: this.now(),
+              };
+            }
+            boundary = eventBoundary(buffer);
+          }
         }
       }
     } finally {
-      signal?.removeEventListener('abort', cancelReader);
+      cancelActiveReader = undefined;
+      signal?.removeEventListener('abort', onCallerAbort);
+      unloadTarget?.removeEventListener('beforeunload', onPageUnload);
+      unloadTarget?.removeEventListener('pagehide', onPageUnload);
       cancelReader();
       reader.releaseLock();
+    }
+    if (releasedForUnload && !signal?.aborted) {
+      await waitForUnloadGrace(UNLOAD_RELEASE_GRACE_MS, signal);
     }
   }
 
@@ -223,15 +318,36 @@ async function decodeErrorResponse(
       detail?: unknown;
       retry_after_s?: unknown;
     };
-    const value = (await response.clone().json()) as {
-      detail?: string | { error?: Envelope };
-      error?: Envelope;
-    };
+    const value = (await response.clone().json()) as
+      | {
+          detail?: string | Envelope | { error?: string | Envelope } | null;
+          error?: string | Envelope;
+          code?: unknown;
+          message?: unknown;
+          details?: unknown;
+          retry_after_s?: unknown;
+        }
+      | null;
+    if (!value || typeof value !== 'object') return {};
     // A plain HTTP error states its reason as a bare `detail` string.
     if (typeof value.detail === 'string' && !value.error) return { message: value.detail };
-    const envelope =
-      value.error ?? (typeof value.detail === 'object' ? value.detail?.error : undefined);
+    const detail = value.detail && typeof value.detail === 'object' ? value.detail : undefined;
+    const envelope: Envelope | undefined =
+      value.error && typeof value.error === 'object'
+        ? value.error
+        : typeof value.error === 'string'
+          ? value
+          : detail?.error && typeof detail.error === 'object'
+            ? detail.error
+            : typeof detail?.error === 'string'
+              ? detail
+              : undefined;
     if (!envelope || typeof envelope !== 'object') return {};
+    const details = envelope.details ?? envelope.detail;
+    const detailRetryAfterS =
+      details && typeof details === 'object'
+        ? (details as { retry_after_s?: unknown }).retry_after_s
+        : undefined;
     return {
       code:
         typeof envelope.error === 'string'
@@ -240,8 +356,8 @@ async function decodeErrorResponse(
             ? envelope.code
             : undefined,
       message: typeof envelope.message === 'string' ? envelope.message : undefined,
-      details: envelope.details ?? envelope.detail,
-      retryAfterS: envelope.retry_after_s,
+      details,
+      retryAfterS: envelope.retry_after_s ?? detailRetryAfterS,
     };
   } catch {
     return {};

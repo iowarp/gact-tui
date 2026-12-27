@@ -3,6 +3,13 @@ import type { UsageSnapshot } from './usage-domain.js';
 import type { EventEnvelope } from './schemas.js';
 import { mergeToolInvocation, taskUpdateSchema } from './tool-execution.js';
 import {
+  parseTimelineCursor,
+  pruneSessionTranscriptWindow,
+  removeSessionMessagesFromState,
+  sessionMessageCursorKey,
+} from './session-pruning.js';
+import { compareIsoTimestamps } from './timestamps.js';
+import {
   a2uiActionLifecycleSchema,
   a2uiSurfaceSchema,
   approvalRequestSchema,
@@ -70,6 +77,11 @@ export function createEntityState(): EntityState {
     active_turns: {},
     responded_turns: {},
     revisions: {},
+    message_snapshot_cursors: {},
+    deleted_message_cursors: {},
+    cleared_session_cursors: {},
+    reconciled_session_cursors: {},
+    session_cursors: {},
     processed_cursors: [],
     gaps: [],
   };
@@ -115,6 +127,18 @@ function upsertSessionSnapshot(
   revisions: EntityState['revisions'],
   session: Session,
 ): EntityState {
+  // A delayed session.upserted/session.updated frame from before a REST-driven
+  // mutation (such as interrupted-rewind recovery) must not roll back a newer
+  // session snapshot already held in the store. Keep stream cursor and revision
+  // bookkeeping advancing while ignoring the older payload.
+  const existing = base.sessions[session.id];
+  const updatedAtOrder =
+    existing && typeof session.updated_at === 'string' && typeof existing.updated_at === 'string'
+      ? compareIsoTimestamps(session.updated_at, existing.updated_at)
+      : null;
+  if (updatedAtOrder !== null && updatedAtOrder < 0) {
+    return { ...base, revisions };
+  }
   // The session snapshot carries the server's own cumulative rollup --
   // absent entirely until the session has exchanged a message, matching
   // this reducer's other "not populated yet" fields. Sync it in as the
@@ -192,6 +216,123 @@ function recordRevision(
 ): Record<string, number> {
   if (!entityId || revision === undefined) return state.revisions;
   return { ...state.revisions, [entityId]: revision };
+}
+
+function isMessageAliveAtOrAfter(
+  state: EntityState,
+  sessionId: string,
+  messageId: string,
+  framePos: number | null,
+): boolean {
+  if (framePos === null) return false;
+  const aliveCursor =
+    state.message_snapshot_cursors?.[sessionMessageCursorKey(sessionId, messageId)];
+  return aliveCursor !== undefined && framePos <= aliveCursor;
+}
+
+function isStaleClearedSessionFrame(
+  state: EntityState,
+  sessionId: string | undefined,
+  framePos: number | null,
+): boolean {
+  if (!sessionId || framePos === null) return false;
+  const clearedCursor = state.cleared_session_cursors?.[sessionId];
+  return clearedCursor !== undefined && framePos <= clearedCursor;
+}
+
+function isStaleDeletedMessageFrame(
+  state: EntityState,
+  sessionId: string | undefined,
+  messageId: string,
+  framePos: number | null,
+): boolean {
+  if (!sessionId || framePos === null) return false;
+  if (isStaleClearedSessionFrame(state, sessionId, framePos)) return true;
+  const deletedCursor =
+    state.deleted_message_cursors?.[sessionMessageCursorKey(sessionId, messageId)];
+  return deletedCursor !== undefined && framePos <= deletedCursor;
+}
+
+function recordLiveMessageAliveCursor(
+  state: EntityState,
+  sessionId: string,
+  messageId: string,
+  timelinePos: number | null,
+): Record<string, number> | undefined {
+  if (timelinePos === null) return state.message_snapshot_cursors;
+  const key = sessionMessageCursorKey(sessionId, messageId);
+  const existing = state.message_snapshot_cursors;
+  const previous = existing?.[key];
+  if (previous !== undefined && previous >= timelinePos) return existing;
+  return { ...existing, [key]: timelinePos };
+}
+
+function withoutDeletedMessageCursor(
+  state: EntityState,
+  sessionId: string,
+  messageId: string,
+): Record<string, number> | undefined {
+  const existing = state.deleted_message_cursors;
+  const key = sessionMessageCursorKey(sessionId, messageId);
+  if (!existing || !(key in existing)) return existing;
+  const next = { ...existing };
+  delete next[key];
+  return next;
+}
+
+function applyDeletedMessageIds(
+  base: EntityState,
+  sessionId: string,
+  messageIds: readonly string[],
+  framePos: number | null,
+): EntityState {
+  const eligible = messageIds.filter(
+    (id) => id.length > 0 && !isMessageAliveAtOrAfter(base, sessionId, id, framePos),
+  );
+  if (eligible.length === 0) return base;
+  const pruned = removeSessionMessagesFromState(base, sessionId, eligible);
+  if (framePos === null) return pruned;
+  const deletedCursors = { ...pruned.deleted_message_cursors };
+  for (const id of eligible) {
+    const key = sessionMessageCursorKey(sessionId, id);
+    const previous = deletedCursors[key];
+    if (previous === undefined || framePos > previous) {
+      deletedCursors[key] = framePos;
+    }
+  }
+  return { ...pruned, deleted_message_cursors: deletedCursors };
+}
+
+function applySessionCleared(
+  base: EntityState,
+  sessionId: string,
+  framePos: number | null,
+): EntityState {
+  const previousCleared = base.cleared_session_cursors?.[sessionId];
+  if (framePos !== null && previousCleared !== undefined && framePos <= previousCleared) {
+    return base;
+  }
+  const keepIds = new Set<string>();
+  for (const message of Object.values(base.messages)) {
+    if (
+      message.session_id === sessionId &&
+      isMessageAliveAtOrAfter(base, sessionId, message.id, framePos)
+    ) {
+      keepIds.add(message.id);
+    }
+  }
+  // Clear removes pre-clear messages and settled owned entities (including
+  // message-owned surfaces), while keeping independent live work (active
+  // tasks/subagents/tools and their revisions) observable.
+  const pruned = pruneSessionTranscriptWindow(base, sessionId, keepIds);
+  if (framePos === null) return pruned;
+  return {
+    ...pruned,
+    cleared_session_cursors: {
+      ...pruned.cleared_session_cursors,
+      [sessionId]: framePos,
+    },
+  };
 }
 
 function appendDelta(message: Message, blockId: string, delta: string): Message {
@@ -312,24 +453,115 @@ function addUsage(
   };
 }
 
+function advanceTimelineCursor(current: string | undefined, incoming: string): string {
+  const currentPos = parseTimelineCursor(current);
+  const incomingPos = parseTimelineCursor(incoming);
+  if (currentPos !== null && incomingPos !== null) {
+    return incomingPos >= currentPos ? incoming : (current as string);
+  }
+  return incoming;
+}
+
+function frameSessionId(envelope: EventEnvelope): string | undefined {
+  if (typeof envelope.scope.session_id === 'string' && envelope.scope.session_id.length > 0) {
+    return envelope.scope.session_id;
+  }
+  const payload = envelope.payload;
+  if (payload && typeof payload === 'object') {
+    if (
+      'session_id' in payload &&
+      typeof payload.session_id === 'string' &&
+      payload.session_id.length > 0
+    ) {
+      return payload.session_id;
+    }
+    if (
+      envelope.type.startsWith('session.') &&
+      'id' in payload &&
+      typeof payload.id === 'string' &&
+      payload.id.length > 0
+    ) {
+      return payload.id;
+    }
+  }
+  if (
+    envelope.type.startsWith('session.') &&
+    typeof envelope.entity_id === 'string' &&
+    envelope.entity_id.length > 0
+  ) {
+    return envelope.entity_id;
+  }
+  return undefined;
+}
+
+function isSessionHistoryMutationEvent(type: EventEnvelope['type']): boolean {
+  return type === 'session.cleared' || type === 'session.undo' || type === 'session.rewind';
+}
+
 export function reduceTransportFrame(state: EntityState, frame: TransportFrame): EntityState {
-  const timelineCursor = frame.cursor !== '' && frame.cursor !== '0';
-  if (timelineCursor && state.processed_cursors.includes(frame.cursor)) return state;
   const envelope = decodeEventEnvelope(frame.data);
+  const timelineCursor = frame.cursor !== '' && frame.cursor !== '0';
+  const sessionIdForCursor = frameSessionId(envelope);
+  const cursorKey =
+    sessionIdForCursor !== undefined ? `${sessionIdForCursor}\0${frame.cursor}` : frame.cursor;
+  if (timelineCursor && state.processed_cursors.includes(cursorKey)) return state;
 
   const cursors = timelineCursor
-    ? [...state.processed_cursors, frame.cursor].slice(-MAX_CURSOR_HISTORY)
+    ? [...state.processed_cursors, cursorKey].slice(-MAX_CURSOR_HISTORY)
     : state.processed_cursors;
+  const sessionCursors =
+    timelineCursor && sessionIdForCursor !== undefined
+      ? {
+          ...state.session_cursors,
+          [sessionIdForCursor]:
+            advanceTimelineCursor(state.session_cursors?.[sessionIdForCursor], frame.cursor) ??
+            frame.cursor,
+        }
+      : state.session_cursors;
   const base: EntityState = {
     ...state,
-    cursor: timelineCursor ? frame.cursor : state.cursor,
+    cursor: timelineCursor ? advanceTimelineCursor(state.cursor, frame.cursor) : state.cursor,
+    ...(sessionCursors !== undefined ? { session_cursors: sessionCursors } : {}),
     processed_cursors: cursors,
   };
-  if (!shouldApplyRevision(base, envelope.entity_id, envelope.entity_revision)) {
+  if (envelope.type === 'stream.gap') {
+    // Control frame: never gated by entity revision (wire entity_revision is 0)
+    // and never banks a revision, so repeated gaps or gaps after earlier session
+    // updates always transition to 'gapped' and increment the gap counter.
+    return { ...base, stream: 'gapped', streamGaps: (base.streamGaps ?? 0) + 1 };
+  }
+  if (envelope.type === 'stream.live') {
+    // Preserve 'gapped' until the authoritative reconcile settles.
+    return { ...base, stream: base.stream === 'gapped' ? 'gapped' : 'live' };
+  }
+  const sessionIdForFloor = frameSessionId(envelope);
+  const reconciledFloor =
+    sessionIdForFloor !== undefined
+      ? base.reconciled_session_cursors?.[sessionIdForFloor]
+      : undefined;
+  const frameTimelinePos = parseTimelineCursor(frame.cursor);
+  const sessionHistoryMutation = isSessionHistoryMutationEvent(envelope.type);
+  const floorPos = sessionHistoryMutation
+    ? parseTimelineCursor(frame.cursor, envelope.entity_revision)
+    : frameTimelinePos;
+  if (reconciledFloor !== undefined && floorPos !== null && floorPos <= reconciledFloor) {
+    return base;
+  }
+  // Session history mutations (`session.cleared`/`session.undo`/`session.rewind`)
+  // operate on transcript history, not session metadata. A `session.upserted`
+  // preamble sent before replay banks `revisions[sid] = latest_event_id`, which
+  // is not a transcript reconcile and must neither reject replayed mutations nor
+  // be rolled back by them.
+  if (
+    !sessionHistoryMutation &&
+    !shouldApplyRevision(base, envelope.entity_id, envelope.entity_revision)
+  ) {
     return base;
   }
 
-  const revisions = recordRevision(base, envelope.entity_id, envelope.entity_revision);
+  const revisions = sessionHistoryMutation
+    ? base.revisions
+    : recordRevision(base, envelope.entity_id, envelope.entity_revision);
 
   switch (envelope.type) {
     case 'workspace.upserted': {
@@ -338,12 +570,80 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
     }
     case 'message.upserted': {
       const message = messageSchema.parse(envelope.payload);
+      const framePos = parseTimelineCursor(frame.cursor, envelope.entity_revision);
+      if (isStaleDeletedMessageFrame(base, message.session_id, message.id, framePos)) {
+        return base;
+      }
       return {
         ...base,
         revisions,
+        message_snapshot_cursors: recordLiveMessageAliveCursor(
+          base,
+          message.session_id,
+          message.id,
+          frameTimelinePos,
+        ),
+        deleted_message_cursors: withoutDeletedMessageCursor(base, message.session_id, message.id),
         messages: { ...base.messages, [message.id]: message },
         compactions: settleCompactions(base.compactions, message),
       };
+    }
+    case 'message.deleted': {
+      const payload = (envelope.payload ?? {}) as {
+        id?: unknown;
+        message_id?: unknown;
+        session_id?: unknown;
+      };
+      const messageId =
+        (typeof payload.message_id === 'string' && payload.message_id) ||
+        (typeof payload.id === 'string' && payload.id) ||
+        (typeof envelope.entity_id === 'string' ? envelope.entity_id : '');
+      const sessionId =
+        (typeof payload.session_id === 'string' && payload.session_id) ||
+        (envelope.scope.session_id ?? '');
+      if (!messageId || !sessionId) return base;
+      const framePos = parseTimelineCursor(frame.cursor, envelope.entity_revision);
+      return applyDeletedMessageIds(base, sessionId, [messageId], framePos);
+    }
+    case 'session.undo':
+    case 'session.rewind': {
+      const payload = (envelope.payload ?? {}) as {
+        id?: unknown;
+        session_id?: unknown;
+        deleted_message_ids?: unknown;
+      };
+      const sessionId =
+        (typeof payload.session_id === 'string' && payload.session_id) ||
+        (typeof payload.id === 'string' && payload.id) ||
+        envelope.scope.session_id ||
+        envelope.entity_id ||
+        '';
+      if (!sessionId) return base;
+      const framePos = parseTimelineCursor(frame.cursor, envelope.entity_revision);
+      if (isStaleClearedSessionFrame(base, sessionId, framePos)) {
+        return base;
+      }
+      const deletedIds = Array.isArray(payload.deleted_message_ids)
+        ? payload.deleted_message_ids.filter(
+            (id): id is string => typeof id === 'string' && id.length > 0,
+          )
+        : [];
+      return applyDeletedMessageIds(base, sessionId, deletedIds, framePos);
+    }
+    case 'session.cleared': {
+      const payload = (envelope.payload ?? {}) as {
+        id?: unknown;
+        session_id?: unknown;
+      };
+      const sessionId =
+        (typeof payload.session_id === 'string' && payload.session_id) ||
+        (typeof payload.id === 'string' && payload.id) ||
+        envelope.scope.session_id ||
+        envelope.entity_id ||
+        '';
+      if (!sessionId) return base;
+      const framePos = parseTimelineCursor(frame.cursor, envelope.entity_revision);
+      return applySessionCleared(base, sessionId, framePos);
     }
     case 'session.upserted': {
       return upsertSessionSnapshot(base, revisions, sessionSchema.parse(envelope.payload));
@@ -362,6 +662,14 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
         subagent?: unknown;
       };
       if (typeof payload.message_id !== 'string') throw new Error('Invalid message block owner');
+      const framePos = parseTimelineCursor(frame.cursor, envelope.entity_revision);
+      if (
+        isStaleClearedSessionFrame(base, envelope.scope.session_id, framePos) ||
+        (!(payload.message_id in base.messages) &&
+          isStaleDeletedMessageFrame(base, envelope.scope.session_id, payload.message_id, framePos))
+      ) {
+        return base;
+      }
       const message = ensureLiveMessage(base, envelope, payload.message_id);
       if (!message) {
         return recordMissingEntity(
@@ -406,6 +714,14 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
       ) {
         throw new Error('Invalid message.block.delta payload');
       }
+      const framePos = parseTimelineCursor(frame.cursor, envelope.entity_revision);
+      if (
+        isStaleClearedSessionFrame(base, envelope.scope.session_id, framePos) ||
+        (!(payload.message_id in base.messages) &&
+          isStaleDeletedMessageFrame(base, envelope.scope.session_id, payload.message_id, framePos))
+      ) {
+        return base;
+      }
       const message = ensureLiveMessage(base, envelope, payload.message_id);
       if (!message) {
         return recordMissingEntity(
@@ -439,6 +755,14 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
         typeof payload.text !== 'string'
       ) {
         throw new Error('Invalid message.block.completed payload');
+      }
+      const framePos = parseTimelineCursor(frame.cursor, envelope.entity_revision);
+      if (
+        isStaleClearedSessionFrame(base, envelope.scope.session_id, framePos) ||
+        (!(payload.message_id in base.messages) &&
+          isStaleDeletedMessageFrame(base, envelope.scope.session_id, payload.message_id, framePos))
+      ) {
+        return base;
       }
       const message = ensureLiveMessage(base, envelope, payload.message_id);
       if (!message) {
@@ -481,6 +805,14 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
       ) {
         throw new Error('Invalid message.canvas payload');
       }
+      const framePos = parseTimelineCursor(frame.cursor, envelope.entity_revision);
+      if (
+        isStaleClearedSessionFrame(base, envelope.scope.session_id, framePos) ||
+        (!(payload.message_id in base.messages) &&
+          isStaleDeletedMessageFrame(base, envelope.scope.session_id, payload.message_id, framePos))
+      ) {
+        return base;
+      }
       const message = ensureLiveMessage(base, envelope, payload.message_id);
       if (!message) {
         return recordMissingEntity(
@@ -506,6 +838,14 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
     }
     case 'message.completed': {
       const payload = messageCompletionSchema.parse(envelope.payload);
+      const framePos = parseTimelineCursor(frame.cursor, envelope.entity_revision);
+      if (
+        isStaleClearedSessionFrame(base, envelope.scope.session_id, framePos) ||
+        (!(payload.message_id in base.messages) &&
+          isStaleDeletedMessageFrame(base, envelope.scope.session_id, payload.message_id, framePos))
+      ) {
+        return base;
+      }
       const message = ensureLiveMessage(base, envelope, payload.message_id);
       if (!message) {
         return recordMissingEntity(
@@ -568,6 +908,15 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
     }
     case 'tool.upserted': {
       const candidate = toolInvocationSchema.parse(envelope.payload);
+      if (
+        isStaleClearedSessionFrame(
+          base,
+          candidate.session_id,
+          parseTimelineCursor(frame.cursor, envelope.entity_revision),
+        )
+      ) {
+        return base;
+      }
       const previous = base.tools[candidate.id];
       const tool = mergeToolInvocation(previous, candidate);
       return { ...base, revisions, tools: { ...base.tools, [tool.id]: tool } };
@@ -691,10 +1040,28 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
     }
     case 'task.upserted': {
       const task = taskSchema.parse(envelope.payload);
+      if (
+        isStaleClearedSessionFrame(
+          base,
+          task.session_id,
+          parseTimelineCursor(frame.cursor, envelope.entity_revision),
+        )
+      ) {
+        return base;
+      }
       return { ...base, revisions, tasks: { ...base.tasks, [task.id]: task } };
     }
     case 'subagent.upserted': {
       const subagent = subagentSchema.parse(envelope.payload);
+      if (
+        isStaleClearedSessionFrame(
+          base,
+          subagent.session_id,
+          parseTimelineCursor(frame.cursor, envelope.entity_revision),
+        )
+      ) {
+        return base;
+      }
       return { ...base, revisions, subagents: { ...base.subagents, [subagent.id]: subagent } };
     }
     case 'artifact.upserted': {
@@ -787,6 +1154,15 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
     }
     case 'a2ui.surface.upserted': {
       const surface = a2uiSurfaceSchema.parse(envelope.payload);
+      if (
+        isStaleClearedSessionFrame(
+          base,
+          surface.session_id,
+          parseTimelineCursor(frame.cursor, envelope.entity_revision),
+        )
+      ) {
+        return base;
+      }
       return { ...base, revisions, surfaces: { ...base.surfaces, [surface.id]: surface } };
     }
     case 'a2ui.surface.deleted': {
@@ -854,12 +1230,6 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
         revisions,
         compactions: reduceCompactionFailed(base, envelope.payload, envelope.occurred_at),
       };
-    case 'stream.gap':
-      // Counted, not just flagged: a gap that arrives while an earlier one is
-      // still being reconciled must start another reconcile.
-      return { ...base, revisions, stream: 'gapped', streamGaps: (base.streamGaps ?? 0) + 1 };
-    case 'stream.live':
-      return { ...base, revisions, stream: 'live' };
     default:
       // The store projects nothing for this type, so the frame applied nothing
       // and must not bank a revision — same invariant `recordMissingEntity`

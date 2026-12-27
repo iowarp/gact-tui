@@ -1,8 +1,9 @@
 import { useQueries } from '@tanstack/react-query';
 import type { KnownConnection } from '@/hooks/use-known-connections';
-import { createRepository } from '@/lib/connection';
+import { createRepository, type ConnectionSettings } from '@/lib/connection';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { isCurrentMachineConnection, machineIdentityKey } from './machine-identity';
 
 /**
  * How many conversations on each other connected machine are waiting on the
@@ -10,30 +11,35 @@ import { useConnectionSettings } from '@/providers/connection-provider';
  */
 export function useMachineAttention(
   connections: readonly KnownConnection[],
-  currentEndpoint: string,
+  current: Pick<ConnectionSettings, 'endpoint' | 'infrastructure'>,
+  isManagedConnection: boolean,
 ): Record<string, number> {
   const { resolveConnection } = useConnectionSettings();
   const others = connections.filter(
     (connection) =>
-      connection.endpoint !== currentEndpoint && connection.availability?.state === 'healthy',
+      !isCurrentMachineConnection(connection, current, isManagedConnection) &&
+      connection.availability?.state === 'healthy',
   );
   const results = useQueries({
-    queries: others.map((connection) => ({
-      queryKey: queryKeys.key('machine-attention', connection.endpoint),
-      queryFn: async ({ signal }: { signal: AbortSignal }) => {
-        const resolved = await resolveConnection(connection);
-        const sessions = await createRepository(resolved).sessionsWaitingOnPerson(signal);
-        return sessions.filter((session) => !session.parent_session_id).length;
-      },
-      staleTime: 30_000,
-      refetchInterval: 60_000,
-      retry: false,
-    })),
+    queries: others.map((connection) => {
+      const id = machineIdentityKey({ connection, source: connection.source });
+      return {
+        queryKey: queryKeys.key('machine-attention', connection.endpoint, id),
+        queryFn: async ({ signal }: { signal: AbortSignal }) => {
+          const resolved = await resolveConnection(connection);
+          const sessions = await createRepository(resolved).sessionsWaitingOnPerson(signal);
+          return sessions.filter((session) => !session.parent_session_id).length;
+        },
+        staleTime: 30_000,
+        refetchInterval: 60_000,
+        retry: false,
+      };
+    }),
   });
   const counts: Record<string, number> = {};
   others.forEach((connection, index) => {
     const count = results[index]?.data;
-    if (count) counts[connection.endpoint] = count;
+    if (count) counts[machineIdentityKey({ connection, source: connection.source })] = count;
   });
   return counts;
 }

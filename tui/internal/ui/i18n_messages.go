@@ -214,8 +214,6 @@ const (
 	msgSettingsTUIDisplayPrefs        messageID = "settings.tui.display_prefs"
 	msgSettingsTUIRuntimeState        messageID = "settings.tui.runtime_state"
 	msgSettingsTUIBackendURL          messageID = "settings.tui.backend_url"
-	msgSettingsTUIVoiceCmd            messageID = "settings.tui.voice_cmd"
-	msgSettingsTUIVoiceUnset          messageID = "settings.tui.voice_unset"
 	msgSettingsTUITheme               messageID = "settings.tui.theme"
 	msgSettingsTUIAltScreen           messageID = "settings.tui.alt_screen"
 	msgSettingsTUIAdjustHint          messageID = "settings.tui.adjust_hint"

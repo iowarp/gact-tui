@@ -29,8 +29,10 @@ import { ClockedTime, JobCard } from '@/components/clio/job-card';
 import { RunProgressBar, RunStatusMark } from '@/components/clio/run-list-row';
 import { IconButton } from '@/components/clio/primitives/icon-button';
 import { KeyValueGrid, type KeyValueItem } from '@/components/clio/primitives/key-value-grid';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { connectionScope } from '@/lib/connection-scope';
 import {
   computeJobRunState,
   computeJobStateLabel,
@@ -61,20 +63,30 @@ export function StopComputeJobButton({
 }) {
   const repository = useRepository();
   const queryClient = useQueryClient();
+  const { scope, endpoint, captureOrigin, canApplyLiveUi } = useConnectionActionOrigin();
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const cancelMutation = useMutation({
+    onMutate: captureOrigin,
     mutationFn: () =>
       repository.cancelComputeJob(job.operation_id, {
         site: job.site_id || undefined,
         job_id: job.job_id || undefined,
         handle: job.handle || undefined,
       }),
-    onSuccess: () => {
-      setConfirmOpen(false);
-      void queryClient.invalidateQueries({ queryKey: ['compute-jobs'] });
-      void queryClient.invalidateQueries({ queryKey: ['tasks'] });
-      onStopped?.();
+    onSuccess: (_result, _variables, origin) => {
+      const targetEndpoint = origin?.endpoint ?? endpoint;
+      const targetScope = origin?.scope ?? scope;
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.key('compute-jobs', targetEndpoint, targetScope),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.key('tasks', targetEndpoint, targetScope),
+      });
+      if (canApplyLiveUi(origin)) {
+        setConfirmOpen(false);
+        onStopped?.();
+      }
     },
   });
 
@@ -260,6 +272,8 @@ export function ComputeJobDetail({
 }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
+  const { captureOrigin, canApplyLiveUi } = useConnectionActionOrigin();
   const [pulledResult, setPulledResult] = useState<{
     label: string;
     content: string;
@@ -270,6 +284,7 @@ export function ComputeJobDetail({
     queryKey: queryKeys.key(
       'run-log',
       settings.endpoint,
+      scope,
       'compute-job-log',
       job.operation_id,
       job.job_id ?? '',
@@ -296,6 +311,7 @@ export function ComputeJobDetail({
   });
 
   const pullMutation = useMutation({
+    onMutate: captureOrigin,
     mutationFn: (item: ComputeJobResultItem) =>
       repository.pullComputeJobResults(job.operation_id, {
         site: job.site_id || undefined,
@@ -303,14 +319,16 @@ export function ComputeJobDetail({
         job_id: job.job_id || undefined,
         handle: job.handle || undefined,
       }),
-    onSuccess: (response, item) => {
+    onSuccess: (response, item, origin) => {
+      if (!canApplyLiveUi(origin)) return;
       setPullError(null);
       const text =
         response.content ??
         (response.structured ? JSON.stringify(response.structured, null, 2) : t`No content returned.`);
       setPulledResult({ label: item.label, content: text });
     },
-    onError: (err) => {
+    onError: (err, _item, origin) => {
+      if (!canApplyLiveUi(origin)) return;
       setPullError(err instanceof Error ? err.message : t`Could not pull result.`);
     },
   });

@@ -8,8 +8,13 @@ import { LatexFileWorkspace } from './latex-workspace';
 import { StateView } from './primitives/state-view';
 import { ResourceLoading, ViewerReadError } from './resource-states';
 import { useRepository } from '@/hooks/use-repository';
-import { useWorkspaceTextWindow } from '@/hooks/use-workspace-text-window';
+import {
+  firstCsvRecord,
+  sliceLastCsvRecords,
+  useWorkspaceTextWindow,
+} from '@/hooks/use-workspace-text-window';
 import { textFileFormat } from '@/lib/file-presentation';
+import { connectionScope } from '@/lib/connection-scope';
 import { formatBytes } from '@/lib/format';
 import { queryKeys } from '@/lib/query-keys';
 import {
@@ -84,6 +89,7 @@ export function WorkspaceTextView({
 }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   // Unsized and large files are read in ranged windows, never whole. A notebook is one
   // JSON document a window can't parse, so it's read whole up to the inline cap.
   const wholeReadMax =
@@ -92,7 +98,7 @@ export function WorkspaceTextView({
       : TEXT_FULL_READ_MAX_BYTES;
   const windowed = size === undefined || size > wholeReadMax;
   const content = useQuery({
-    queryKey: queryKeys.workspaceFile(settings.endpoint, workspaceId, path),
+    queryKey: queryKeys.workspaceFile(scope, workspaceId, path),
     queryFn: ({ signal }) => repository.readWorkspaceFile(workspaceId, path, signal),
     enabled: !windowed,
     gcTime: VIEWER_BYTES_GC_TIME_MS,
@@ -100,6 +106,7 @@ export function WorkspaceTextView({
   if (windowed)
     return (
       <WorkspaceTextWindowView
+        key={`${scope}\u0000${workspaceId}\u0000${path}\u0000${startAtEnd ? 'end' : 'head'}`}
         html={html}
         mediaType={mediaType}
         path={path}
@@ -202,6 +209,7 @@ function WorkspaceTextWindowView({
   const textWindow = useWorkspaceTextWindow(workspaceId, path, {
     tail: showEnd,
     head: !showEnd || table,
+    wholeLines: table,
   });
   const sourceWindow = useMemo(
     () => ({ onEndReached: textWindow.loadMore }),
@@ -211,10 +219,9 @@ function WorkspaceTextWindowView({
   const tail = useMemo(() => {
     if (textWindow.tail === undefined || !table) return textWindow.tail;
     if (!head && !textWindow.headError) return undefined;
-    const lines = textWindow.tail.replace(/\r?\n$/u, '').split('\n');
-    const rows = lines.slice(-PREVIEW_ROW_LIMIT).join('\n');
-    const header = head?.text.split('\n', 1)[0];
-    return header === undefined ? rows : `${header.replace(/\r$/u, '')}\n${rows}`;
+    const rows = sliceLastCsvRecords(textWindow.tail, PREVIEW_ROW_LIMIT);
+    const header = head?.text ? firstCsvRecord(head.text) : undefined;
+    return header === undefined ? rows : `${header}\n${rows}`;
   }, [head, table, textWindow.headError, textWindow.tail]);
   // The end opens without waiting on the head; a file whose head is all of it shows whole.
   if (head?.complete || (!showEnd && !head))
@@ -298,8 +305,7 @@ function WorkspaceTextWindowView({
           label: showEnd ? t`Show beginning` : t`Show the last ${chunk}`,
           onClick: () => setShowEnd(!showEnd),
         }}
-        // Narrow, the status line keeps its room; scrolling to the end still loads more.
-        className="shrink-0 border-t px-3 @max-[420px]/text-window:[&_[data-slot=state-secondary-action]]:hidden"
+        className="shrink-0 border-t px-3"
         kind={!showEnd && textWindow.loadingMore ? 'loading' : 'too-large'}
         secondaryAction={
           !showEnd && textWindow.loadMore

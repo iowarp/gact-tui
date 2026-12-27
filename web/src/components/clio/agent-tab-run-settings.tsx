@@ -23,6 +23,7 @@ import {
 import { useProviderGroups } from '@/hooks/use-provider-groups';
 import { useRepository } from '@/hooks/use-repository';
 import { useSpotterAvailability } from '@/hooks/use-spotter-availability';
+import { connectionScope } from '@/lib/connection-scope';
 import { findHeldModelOption, findSelectedModelOption } from '@/lib/model-options';
 import { providerLogoId } from '@/lib/provider-presentation';
 import { queryKeys } from '@/lib/query-keys';
@@ -103,7 +104,7 @@ function RunSettingRows({
   );
   const replaceSnapshots = useLiveStore((state) => state.replaceSnapshots);
   const defaults = useQuery({
-    queryKey: queryKeys.key('session-defaults', settings.endpoint),
+    queryKey: queryKeys.sessionDefaults(settings.endpoint, connectionScope(settings)),
     queryFn: ({ signal }) => repository.sessionDefaults(signal),
   });
   const { options, catalog, configuration } = useProviderGroups();

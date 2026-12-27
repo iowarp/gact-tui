@@ -1,11 +1,18 @@
 import type { CapabilityNegotiation } from '@clio/core/v3';
-import { readRetryDelayMs, serviceStillStarting } from '@/lib/connection-attempt';
+import {
+  explicitRetryAfterMs,
+  readRetryDelayMs,
+  serviceStartFailed,
+  serviceStillStarting,
+  shouldRetryStartingRead,
+} from '@/lib/connection-attempt';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { QUERY_RESULT_FIELDS } from '@/lib/query-notify';
 import { useQuery } from '@tanstack/react-query';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { CONNECTION_LOST_PROBE_RETRY_MS, STARTING_READ_RETRIES } from '@/lib/runtime-limits';
+import { CONNECTION_LOST_PROBE_RETRY_MS } from '@/lib/runtime-limits';
 import { useProviderCatalogWarmup } from './use-provider-catalog';
 
 /**
@@ -27,11 +34,15 @@ function withoutCatalogObservation({
  */
 const PROBE_RETRY = {
   retry: (failures: number, error: Error) =>
-    failures < (serviceStillStarting(error) ? STARTING_READ_RETRIES : 1),
+    serviceStartFailed(error)
+      ? false
+      : serviceStillStarting(error)
+        ? shouldRetryStartingRead(failures, error)
+        : failures < 1,
   retryDelay: (failures: number, error: Error) =>
     serviceStillStarting(error)
       ? readRetryDelayMs(failures, error)
-      : CONNECTION_LOST_PROBE_RETRY_MS,
+      : Math.max(CONNECTION_LOST_PROBE_RETRY_MS, explicitRetryAfterMs(error) ?? 0),
 };
 
 /**
@@ -45,8 +56,9 @@ export function useWorkspaceCapabilities({
   useProviderCatalogWarmup();
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const capabilities = useQuery({
-    queryKey: queryKeys.key('capabilities', settings.endpoint),
+    queryKey: queryKeys.capabilities(settings.endpoint, scope),
     queryFn: ({ signal }) => repository.capabilities(signal),
     select: withoutCatalogObservation,
     refetchInterval:
@@ -54,7 +66,7 @@ export function useWorkspaceCapabilities({
     ...(pollMs === false ? {} : PROBE_RETRY),
   });
   const modelConfiguration = useQuery({
-    queryKey: queryKeys.key('language-model-configuration', settings.endpoint),
+    queryKey: queryKeys.languageModelConfiguration(settings.endpoint, scope),
     queryFn: ({ signal }) => repository.languageModelConfiguration(signal),
     notifyOnChangeProps: QUERY_RESULT_FIELDS,
   });

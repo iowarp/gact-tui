@@ -1,7 +1,12 @@
+import { useState } from 'react';
 import type { Location } from 'react-router-dom';
 import type { ApplicationDestination } from './application-destinations';
+import {
+  connectionIdentityKey,
+  connectionScope,
+  type ConnectionIdentityInput,
+} from './connection-scope';
 import { matchesGlobalSearch } from './global-search-commands';
-import { returnRouteFromState } from './workspace-route-memory';
 
 export const SETTINGS_ROUTE_PREFIX = '/settings/';
 
@@ -16,19 +21,142 @@ export function settingsWindowOpen(): boolean {
 
 /**
  * The workspace that stays mounted behind the Settings window. Only a route the
- * app itself recorded when opening Settings qualifies: a remembered route from
- * an earlier visit can be stale and redirect, which would close the window.
+ * app itself recorded for the active connection scope when opening Settings
+ * qualifies: a remembered route from an earlier visit or another scope can be
+ * stale and redirect, which would close the window or query the wrong account.
  */
 export function settingsBackgroundRoute(
   location: Pick<Location, 'pathname' | 'state'>,
   endpoint: string,
+  scope: string,
 ): string | undefined {
   if (!isSettingsRoute(location.pathname)) return undefined;
   const state: unknown = location.state;
-  if (!state || typeof state !== 'object' || !('from' in state) || 'detached' in state)
-    return undefined;
-  const route = returnRouteFromState(state, endpoint);
-  return route === state.from && route.startsWith('/workspaces/') ? route : undefined;
+  if (!state || typeof state !== 'object' || 'detached' in state) return undefined;
+  const {
+    from,
+    endpoint: sourceEndpoint,
+    scope: sourceScope,
+  } = state as {
+    from?: unknown;
+    endpoint?: unknown;
+    scope?: unknown;
+  };
+  if (
+    sourceEndpoint === endpoint &&
+    sourceScope === scope &&
+    typeof from === 'string' &&
+    from.startsWith('/workspaces/')
+  ) {
+    return from;
+  }
+  return undefined;
+}
+
+/** Shared scoped background-route decision used by RouteErrorBoundary, App, and SettingsWindow. */
+export function settingsBackgroundRouteForConnection(
+  location: Pick<Location, 'pathname' | 'state'>,
+  settings: ConnectionIdentityInput,
+): string | undefined {
+  return settingsBackgroundRoute(location, settings.endpoint, connectionScope(settings));
+}
+
+export interface EffectiveBackgroundRoute {
+  /** Route shown underneath Settings or the in-app connect overlay, or the current location. */
+  location: Location;
+  /** Route identity key for boundary resets without remounting on in-page query or section changes. */
+  resetKey: string;
+  /** True when `/?intent=connect` (without `page=1`) opens the machines overlay over `location`. */
+  connectOverPage: boolean;
+}
+
+interface RememberedBackgroundRoute {
+  location: Location;
+  scope: string;
+}
+
+/**
+ * Route key used by RouteErrorBoundary. A page's own query (a selected run, an
+ * inventory filter) changes in place without remounting the app; only `/`
+ * startup intent/mode starts afresh, and a detached Settings window stays one
+ * route across section changes.
+ */
+export function routeResetKey(location: Pick<Location, 'pathname' | 'search'>): string {
+  if (isSettingsRoute(location.pathname)) return '/settings';
+  if (location.pathname === '/') return `/${location.search}`;
+  return location.pathname;
+}
+
+/**
+ * Pure effective background-route resolver shared by RouteErrorBoundary, App,
+ * and ComposerDraftSessionBoundary.
+ */
+export function resolveEffectiveBackgroundRoute(
+  location: Location,
+  settings: ConnectionIdentityInput,
+  previous: RememberedBackgroundRoute | null,
+): { route: EffectiveBackgroundRoute; nextPrevious: RememberedBackgroundRoute } {
+  const scope = connectionIdentityKey(settings);
+  const settingsBackground = settingsBackgroundRouteForConnection(location, settings);
+  const searchParams = new URLSearchParams(location.search);
+  const isOverlayConnect =
+    location.pathname === '/' &&
+    searchParams.get('intent') === 'connect' &&
+    searchParams.get('page') !== '1';
+  const previousForScope = previous && previous.scope === scope ? previous : null;
+
+  if (settingsBackground) {
+    const effectiveLocation =
+      previousForScope?.location.pathname === settingsBackground
+        ? previousForScope.location
+        : { ...location, pathname: settingsBackground, search: '', hash: '' };
+    return {
+      route: {
+        location: effectiveLocation,
+        resetKey: routeResetKey(effectiveLocation),
+        connectOverPage: false,
+      },
+      nextPrevious: { location: effectiveLocation, scope },
+    };
+  }
+
+  if (isOverlayConnect && previousForScope && previousForScope.location.pathname !== '/') {
+    return {
+      route: {
+        location: previousForScope.location,
+        resetKey: routeResetKey(previousForScope.location),
+        connectOverPage: true,
+      },
+      nextPrevious: previousForScope,
+    };
+  }
+
+  return {
+    route: {
+      location,
+      resetKey: routeResetKey(location),
+      connectOverPage: false,
+    },
+    nextPrevious: { location, scope },
+  };
+}
+
+/**
+ * Shared effective background-route state. Pass `provided` from
+ * RouteErrorBoundary into App so both always act on the same background route.
+ */
+export function useEffectiveBackgroundRoute(
+  location: Location,
+  settings: ConnectionIdentityInput,
+  provided?: EffectiveBackgroundRoute,
+): EffectiveBackgroundRoute {
+  const [previous, setPrevious] = useState<RememberedBackgroundRoute | null>(null);
+  if (provided) return provided;
+  const { route, nextPrevious } = resolveEffectiveBackgroundRoute(location, settings, previous);
+  if (previous?.location !== nextPrevious.location || previous?.scope !== nextPrevious.scope) {
+    setPrevious(nextPrevious);
+  }
+  return route;
 }
 
 /** React Router's position of the current entry in this tab's history, when it records one. */
@@ -81,15 +209,83 @@ export function withoutSearchArrival(state: unknown): unknown {
   return rest;
 }
 
-/** The workspace a row's "Workspace settings…" opened Settings for, when it isn't the one behind. */
-export function settingsWorkspaceFromState(state: unknown): string | undefined {
-  return state &&
-    typeof state === 'object' &&
-    'workspaceId' in state &&
-    typeof state.workspaceId === 'string' &&
-    state.workspaceId
-    ? state.workspaceId
-    : undefined;
+export interface SettingsRouteState {
+  endpoint: string;
+  scope: string;
+  from: string;
+  detached?: true;
+  workspaceId?: string;
+}
+
+/** The workspace a row's "Workspace settings…" opened Settings for, scoped to the active connection. */
+export function settingsWorkspaceFromState(
+  state: unknown,
+  endpoint: string,
+  scope: string,
+): string | undefined {
+  if (!state || typeof state !== 'object') return undefined;
+  const {
+    workspaceId,
+    endpoint: sourceEndpoint,
+    scope: sourceScope,
+  } = state as {
+    workspaceId?: unknown;
+    endpoint?: unknown;
+    scope?: unknown;
+  };
+  if (
+    sourceEndpoint === endpoint &&
+    sourceScope === scope &&
+    typeof workspaceId === 'string' &&
+    workspaceId
+  ) {
+    return workspaceId;
+  }
+  return undefined;
+}
+
+/**
+ * Validated Settings route state for in-window navigations (tabs, documents,
+ * query filters, internal links). Preserves a current-connection overlay return
+ * route and same-account workspace override, keeps detached links detached, and
+ * drops search-arrival flags or stale-account state.
+ */
+export function preservedSettingsRouteState(
+  location: Pick<Location, 'pathname' | 'state'>,
+  settings: ConnectionIdentityInput,
+): SettingsRouteState | undefined {
+  const state: unknown = location.state;
+  if (!state || typeof state !== 'object') return undefined;
+  const scope = connectionScope(settings);
+  const {
+    endpoint: sourceEndpoint,
+    scope: sourceScope,
+    from,
+  } = state as {
+    endpoint?: unknown;
+    scope?: unknown;
+    from?: unknown;
+  };
+  if (sourceEndpoint !== settings.endpoint || sourceScope !== scope) return undefined;
+  const workspaceId = settingsWorkspaceFromState(state, settings.endpoint, scope);
+  const background = settingsBackgroundRoute(location, settings.endpoint, scope);
+  if (background) {
+    return {
+      endpoint: settings.endpoint,
+      scope,
+      from: background,
+      ...(workspaceId ? { workspaceId } : {}),
+    };
+  }
+  const hasValidFrom = typeof from === 'string' && from.startsWith('/');
+  if (!hasValidFrom && !workspaceId) return undefined;
+  return {
+    endpoint: settings.endpoint,
+    scope,
+    from: hasValidFrom ? from : '/',
+    detached: true,
+    ...(workspaceId ? { workspaceId } : {}),
+  };
 }
 
 export function arrivedFromSearch(state: unknown): boolean {

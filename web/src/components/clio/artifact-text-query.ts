@@ -1,6 +1,7 @@
 import { TransportError } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { IMMUTABLE_QUERY } from '@/lib/runtime-limits';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -43,10 +44,11 @@ function artifactTextErrorMessage(error: Error): string {
 export function useArtifactText(dataUri: string | undefined): ArtifactTextResult {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const artifactId = artifactIdFromDataUri(dataUri);
   const query = useQuery({
     enabled: Boolean(artifactId),
-    queryKey: queryKeys.key('artifact-text', settings.endpoint, artifactId, 'a2ui'),
+    queryKey: queryKeys.key('artifact-text', scope, artifactId, 'a2ui'),
     queryFn: ({ signal }) => repository.readArtifactText(artifactId!, undefined, signal),
     retry: retryArtifactText,
     ...IMMUTABLE_QUERY,

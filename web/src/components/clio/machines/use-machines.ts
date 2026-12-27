@@ -11,7 +11,9 @@ import { useLiveStore } from '@/store/live-store';
 import { t, plural, ph } from '@lingui/core/macro';
 import {
   currentMachineStatus,
+  isCurrentMachineConnection,
   machineIdentity,
+  machineIdentityKey,
   machineStatus,
   type MachineIdentity,
   type MachineStatus,
@@ -54,15 +56,17 @@ function stableMachineRank(entry: MachineEntry): number {
  * "This computer") are disambiguated by port/address.
  */
 export function useMachines() {
-  const { settings: active } = useConnectionSettings();
+  const { settings: active, isManagedConnection } = useConnectionSettings();
   const { settings, connections, connectionAvailabilities } = useClioMenuConnections(
     active.endpoint,
   );
   const stream = useConnectionIndicatorState();
   const streamError = useLiveStore((state) => (state.streamOwners > 0 ? state.error : undefined));
-  const attention = useMachineAttention(connections, settings.endpoint);
+  const attention = useMachineAttention(connections, settings, isManagedConnection);
   const { machines, current } = useMemo(() => {
-    const saved = connections.find((connection) => connection.endpoint === settings.endpoint);
+    const saved = connections.find((connection) =>
+      isCurrentMachineConnection(connection, settings, isManagedConnection),
+    );
     const currentConnection: ConnectionSettings = {
       ...saved,
       ...settings,
@@ -71,7 +75,7 @@ export function useMachines() {
     };
     const currentStatus = currentMachineStatus(
       stream,
-      connectionAvailability(connectionAvailabilities, settings.endpoint),
+      connectionAvailability(connectionAvailabilities, settings),
     );
     const currentEntry: MachineEntry = {
       connection: currentConnection,
@@ -80,13 +84,13 @@ export function useMachines() {
       rowStatus: currentStatus,
       current: true,
       attention: 0,
-      source: saved?.source,
+      source: saved?.source ?? (isManagedConnection ? 'managed' : undefined),
     };
     const others = connections
-      .filter((connection) => connection.endpoint !== settings.endpoint)
+      .filter((connection) => connection !== saved)
       .map((connection): MachineEntry => {
         const status = machineStatus(connection.availability);
-        const count = attention[connection.endpoint] ?? 0;
+        const count = attention[machineIdentityKey({ connection, source: connection.source })] ?? 0;
         return {
           connection,
           identity: machineIdentity(connection),
@@ -122,11 +126,14 @@ export function useMachines() {
       if (rankDiff !== 0) return rankDiff;
       const whereDiff = a.identity.where.localeCompare(b.identity.where);
       if (whereDiff !== 0) return whereDiff;
-      return a.identity.endpoint.localeCompare(b.identity.endpoint);
+      return (
+        a.identity.endpoint.localeCompare(b.identity.endpoint) ||
+        machineIdentityKey(a).localeCompare(machineIdentityKey(b))
+      );
     });
     const activeEntry = sorted.find((entry) => entry.current) ?? sorted[0]!;
     return { machines: sorted, current: activeEntry };
-  }, [attention, connectionAvailabilities, connections, settings, stream]);
+  }, [attention, connectionAvailabilities, connections, isManagedConnection, settings, stream]);
   const attentionTotal = machines.reduce((total, machine) => total + machine.attention, 0);
   return {
     machines,
@@ -139,20 +146,26 @@ export function useMachines() {
 
 /** Moves the app to another machine, saying so in a toast either way. */
 export function useSwitchToMachine() {
+  const { beginSwitch } = useConnectionSettings();
   const switchConnection = useSwitchConnection();
   return useCallback(
     (machine: MachineEntry) => {
-      if (machine.current) return;
+      if (machine.current) {
+        beginSwitch();
+        return;
+      }
       const where = machine.identity.where;
       void switchConnection(machine.connection).then(
-        () => toast(t`Now on ${ph({ where })}`),
+        (result) => {
+          if (result.status === 'applied') toast(t`Now on ${ph({ where })}`);
+        },
         (error: unknown) =>
           toast.error(t`Couldn't connect to ${ph({ where })}`, {
             description: error instanceof Error ? error.message : String(error),
           }),
       );
     },
-    [switchConnection],
+    [beginSwitch, switchConnection],
   );
 }
 

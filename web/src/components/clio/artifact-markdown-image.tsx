@@ -4,6 +4,7 @@ import { useContext, type ComponentProps } from 'react';
 import type { ExtraProps } from 'streamdown';
 import { useObjectUrl } from '@/hooks/use-object-url';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { queryKeys } from '@/lib/query-keys';
 import { IMMUTABLE_QUERY, INLINE_PREVIEW_MAX_BYTES } from '@/lib/runtime-limits';
@@ -43,12 +44,13 @@ function RegisteredImage({ artifact, alt }: { artifact: Artifact; alt: string })
   const navigation = useContext(PresentationNavigation);
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const withinBudget = artifact.size !== undefined && artifact.size <= INLINE_PREVIEW_MAX_BYTES;
   const href = navigation?.artifactHref?.(artifact);
   const bytes = useQuery({
     queryKey: queryKeys.key(
       'artifact-card-image',
-      settings.endpoint,
+      scope,
       artifact.id,
       artifact.fetch_path,
     ),
