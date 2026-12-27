@@ -521,6 +521,7 @@ function ConversationBody({
       !followingRef.current &&
       earlier?.hasEarlier &&
       !earlier.loading &&
+      !earlier.error &&
       nextTop < EARLIER_LOAD_THRESHOLD_PX
     )
       earlier.load();
@@ -528,6 +529,7 @@ function ConversationBody({
     if (
       later?.hasLater &&
       !later.loading &&
+      !later.error &&
       element.scrollHeight - nextTop - element.clientHeight < EARLIER_LOAD_THRESHOLD_PX
     )
       later.load();

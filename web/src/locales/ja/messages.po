@@ -18904,9 +18904,17 @@ msgstr "以前"
 msgid "Earlier drafts could not be loaded"
 msgstr "以前の下書きを読み込めませんでした"
 
+#: src/hooks/use-live-session-transcript.ts
+msgid "Earlier message pagination repeated a cursor before reaching the start."
+msgstr "先頭に達する前に、以前のメッセージのページネーションでカーソルが重複しました。"
+
 #: src/components/clio/run-record.tsx
 msgid "Earlier messages are in the conversation."
 msgstr "以前のメッセージは会話にあります。"
+
+#: src/hooks/use-live-session-transcript.ts
+msgid "Earlier messages did not advance toward the start of the transcript."
+msgstr "以前のメッセージがトランスクリプトの先頭に向かって進みませんでした。"
 
 #: src/components/clio/transcript-inline-states.tsx
 msgid "Earlier messages didn’t load"
@@ -18956,6 +18964,10 @@ msgstr "以前のスレッド"
 #: src/components/clio/flow-step-details.tsx
 msgid "Earlier transcript messages are not loaded, so Turn {number} cannot be matched by turn number. Load earlier messages or open the transcript."
 msgstr "以前のトランスクリプトメッセージが読み込まれていないため、ターン{number}をターン番号で照合できません。以前のメッセージを読み込むか、トランスクリプトを開いてください。"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Earlier transcript messages could not be loaded completely, so Turn {number} cannot be matched by turn number. Reload or open the transcript."
+msgstr "以前のトランスクリプトメッセージを完全に読み込めなかったため、ターン{number}をターン番号で照合できません。トランスクリプトを再読み込みするか開いてください。"
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Early test group"
@@ -25863,6 +25875,14 @@ msgstr "ライブログ"
 #: src/components/clio/bounded-result.tsx
 msgid "Live terminal output"
 msgstr "ライブターミナル出力"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Live transcript updates had a gap, so prompts and outputs cannot be matched by turn number. Reload or open the transcript."
+msgstr "ライブのトランスクリプト更新に欠落が発生したため、入力と出力をターン番号で照合できません。トランスクリプトを再読み込みするか開いてください。"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Live transcript updates had a gap, so Turn {number} cannot be matched by turn number. Reload or open the transcript."
+msgstr "ライブのトランスクリプト更新に欠落が発生したため、ターン{number}をターン番号で照合できません。トランスクリプトを再読み込みするか開いてください。"
 
 #: src/routes/activity-page.tsx
 msgid "Live view"
@@ -38082,6 +38102,10 @@ msgstr "ソースを再読み込み"
 msgid "Reload the conversation if anything looks out of date."
 msgstr "表示が古いように見える場合は、会話を再読み込みしてください。"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Reload transcript"
+msgstr "トランスクリプトを再読み込み"
+
 #: src/components/clio/mcp-app-frame-menu.tsx
 #: src/components/clio/viewer-file-gate.tsx
 msgid "Reload view"
@@ -38091,6 +38115,10 @@ msgstr "ビューを再読み込み"
 #: src/lib/shortcuts/catalog.ts
 msgid "Reload workspace"
 msgstr "ワークスペースを再読み込み"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Reloading transcript…"
+msgstr "トランスクリプトを再読み込み中…"
 
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/marketplace-manager.tsx
@@ -39979,6 +40007,7 @@ msgstr "検索取得"
 #: src/components/clio/extension-registry-section.tsx
 #: src/components/clio/external-agent-settings.tsx
 #: src/components/clio/flow-run-view.tsx
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/host-storage-settings.tsx
 #: src/components/clio/infrastructure-inventory.tsx
 #: src/components/clio/infrastructure-overview.tsx
@@ -48071,6 +48100,14 @@ msgstr "変更は元に戻されませんでした"
 #: src/widget-gallery-scenarios.ts
 msgid "The checked results will be available to the team."
 msgstr "確認済みの結果はチームで利用できるようになります。"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "The child transcript does not have unambiguous turn boundaries for Turn {number}. Open the transcript to inspect it directly."
+msgstr "子トランスクリプトにはターン{number}の明確なターン境界がありません。トランスクリプトを開いて直接確認してください。"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "The child transcript does not have unambiguous turn boundaries, so prompts and outputs cannot be matched by turn number. Open the transcript to inspect it directly."
+msgstr "子トランスクリプトに明確なターン境界がないため、入力と出力をターン番号で照合できません。トランスクリプトを開いて直接確認してください。"
 
 #: src/components/clio/source-fields.tsx
 msgid "the chosen SSH host"

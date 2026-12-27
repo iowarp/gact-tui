@@ -18896,8 +18896,16 @@ msgstr ""
 msgid "Earlier drafts could not be loaded"
 msgstr ""
 
+#: src/hooks/use-live-session-transcript.ts
+msgid "Earlier message pagination repeated a cursor before reaching the start."
+msgstr ""
+
 #: src/components/clio/run-record.tsx
 msgid "Earlier messages are in the conversation."
+msgstr ""
+
+#: src/hooks/use-live-session-transcript.ts
+msgid "Earlier messages did not advance toward the start of the transcript."
 msgstr ""
 
 #: src/components/clio/transcript-inline-states.tsx
@@ -18947,6 +18955,10 @@ msgstr ""
 
 #: src/components/clio/flow-step-details.tsx
 msgid "Earlier transcript messages are not loaded, so Turn {number} cannot be matched by turn number. Load earlier messages or open the transcript."
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Earlier transcript messages could not be loaded completely, so Turn {number} cannot be matched by turn number. Reload or open the transcript."
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
@@ -25845,6 +25857,14 @@ msgstr ""
 
 #: src/components/clio/bounded-result.tsx
 msgid "Live terminal output"
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Live transcript updates had a gap, so prompts and outputs cannot be matched by turn number. Reload or open the transcript."
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Live transcript updates had a gap, so Turn {number} cannot be matched by turn number. Reload or open the transcript."
 msgstr ""
 
 #: src/routes/activity-page.tsx
@@ -38065,6 +38085,10 @@ msgstr ""
 msgid "Reload the conversation if anything looks out of date."
 msgstr ""
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Reload transcript"
+msgstr ""
+
 #: src/components/clio/mcp-app-frame-menu.tsx
 #: src/components/clio/viewer-file-gate.tsx
 msgid "Reload view"
@@ -38073,6 +38097,10 @@ msgstr ""
 #: src/components/clio/app-error-boundary.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Reload workspace"
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Reloading transcript…"
 msgstr ""
 
 #: src/components/clio/extension-library-list.tsx
@@ -39962,6 +39990,7 @@ msgstr ""
 #: src/components/clio/extension-registry-section.tsx
 #: src/components/clio/external-agent-settings.tsx
 #: src/components/clio/flow-run-view.tsx
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/host-storage-settings.tsx
 #: src/components/clio/infrastructure-inventory.tsx
 #: src/components/clio/infrastructure-overview.tsx
@@ -48052,6 +48081,14 @@ msgstr ""
 
 #: src/widget-gallery-scenarios.ts
 msgid "The checked results will be available to the team."
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "The child transcript does not have unambiguous turn boundaries for Turn {number}. Open the transcript to inspect it directly."
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "The child transcript does not have unambiguous turn boundaries, so prompts and outputs cannot be matched by turn number. Open the transcript to inspect it directly."
 msgstr ""
 
 #: src/components/clio/source-fields.tsx

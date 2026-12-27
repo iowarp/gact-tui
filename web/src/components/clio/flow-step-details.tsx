@@ -12,6 +12,7 @@ import { CloseIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
 import { useLiveStore } from '@/store/live-store';
 import { ContentMarkdown } from './content-markdown';
+import { isHarnessContinuationMessage } from './conversation-message-projection';
 import { FlowName } from './flow-name';
 import { FlowPayloadSection } from './flow-payload-section';
 import type { FlowPick } from './flow-railroad';
@@ -27,7 +28,7 @@ import {
   type FlowStep,
 } from './flow-run-presentation';
 import { StepFolder } from './node-folder';
-import { isParentDelegation } from './parent-delegation';
+import { delegationPrompt, isParentDelegation } from './parent-delegation';
 import { isQuestionWaitTool } from './question-tool-presentation';
 import { ClioStatus } from './status';
 import { ClioToolInvocation } from './tool-invocation';
@@ -101,76 +102,134 @@ function extractRecentActivity(
  * collapsed.
  */
 interface ConversationTurnRef {
-  userMessages: Message[];
-  assistantMessages: Message[];
+  promptText: string;
+  assistantBlocks: Message['blocks'];
 }
 
-function extractConversationTurnRefs(messages: readonly Message[]): ConversationTurnRef[] {
+type ExtractedTranscriptTurns =
+  | { kind: 'turns'; turns: readonly ConversationTurnRef[] }
+  | { kind: 'ambiguous' };
+
+function extractUserMessageText(message: Message): string {
+  return message.blocks
+    .filter((block) => block.type === 'text')
+    .map((block) => block.text)
+    .join('\n')
+    .trim();
+}
+
+function isNonTurnUserMessage(message: Message): boolean {
+  if (message.role !== 'user') return true;
+  if (isHarnessContinuationMessage(message)) return true;
+  const meta = message.metadata;
+  if (
+    meta?.steer_delivery ||
+    meta?.plan_exit_resume === true ||
+    meta?.ask_user_resume === true ||
+    meta?.question_response_mode === 'async' ||
+    meta?.mcp_app_response ||
+    meta?.a2ui_action
+  ) {
+    return true;
+  }
+  return extractUserMessageText(message).startsWith('A2UI event: ');
+}
+
+function hasVisibleAssistantBlock(blocks: readonly Message['blocks'][number][]): boolean {
+  return blocks.some(
+    (block) =>
+      (block.type === 'text' && Boolean(block.text.trim())) ||
+      block.type === 'tool' ||
+      block.type === 'reasoning',
+  );
+}
+
+/**
+ * Partition a complete child transcript into chronological assignment turns.
+ *
+ * When authoritative parent delegations (`isParentDelegation`, i.e.
+ * `source === 'delegation'`) exist, ONLY those blocks define turn boundaries so
+ * intervening human/composer feedback (`role: 'user'`) and ordinary injections
+ * are never counted as assignment turns. When no delegation blocks exist,
+ * retain legitimate ordinary user-only histories where boundaries are
+ * unambiguous.
+ */
+function extractConversationTurnRefs(messages: readonly Message[]): ExtractedTranscriptTurns {
+  const hasDelegation = messages.some((message) => message.blocks.some(isParentDelegation));
+
+  if (hasDelegation) {
+    const turns: ConversationTurnRef[] = [];
+    let current: ConversationTurnRef | null = null;
+    for (const message of messages) {
+      if (message.role === 'user') {
+        // Non-synthetic user input before the first delegation leaves 1-based
+        // assignment numbering ambiguous (turn 1 vs pre-delegation feedback).
+        if (!current && !isNonTurnUserMessage(message)) {
+          return { kind: 'ambiguous' };
+        }
+        // Intervening human/composer feedback after a delegation is not a new assignment turn.
+        continue;
+      }
+      if (message.role !== 'system' && message.role !== 'assistant') continue;
+      if (!message.blocks.some(isParentDelegation)) {
+        if (message.role === 'assistant') {
+          if (!current) {
+            if (hasVisibleAssistantBlock(message.blocks)) return { kind: 'ambiguous' };
+            continue;
+          }
+          current.assistantBlocks.push(...message.blocks);
+        }
+        continue;
+      }
+      for (const block of message.blocks) {
+        if (isParentDelegation(block)) {
+          current = { promptText: block.text.trim(), assistantBlocks: [] };
+          turns.push(current);
+        } else if (message.role === 'assistant') {
+          if (!current) {
+            if (hasVisibleAssistantBlock([block])) return { kind: 'ambiguous' };
+            continue;
+          }
+          current.assistantBlocks.push(block);
+        }
+      }
+    }
+    return { kind: 'turns', turns };
+  }
+
   const turns: ConversationTurnRef[] = [];
   let current: ConversationTurnRef | null = null;
   for (const message of messages) {
     if (message.role === 'user') {
-      current = { userMessages: [message], assistantMessages: [] };
+      if (isNonTurnUserMessage(message)) continue;
+      current = { promptText: extractUserMessageText(message), assistantBlocks: [] };
       turns.push(current);
     } else if (message.role === 'assistant') {
-      const hasDelegation = message.blocks.some(
-        (block) =>
-          isParentDelegation(block) ||
-          (block.type === 'injection' && /^Input:\r?\n```json\b/u.test(block.text.trimStart())),
-      );
-      if (hasDelegation) {
-        current = { userMessages: [], assistantMessages: [message] };
-        turns.push(current);
-      } else {
-        if (!current) {
-          current = { userMessages: [], assistantMessages: [] };
-          turns.push(current);
-        }
-        current.assistantMessages.push(message);
+      if (!current) {
+        if (hasVisibleAssistantBlock(message.blocks)) return { kind: 'ambiguous' };
+        continue;
       }
+      current.assistantBlocks.push(...message.blocks);
     }
   }
-  return turns;
+  return { kind: 'turns', turns };
 }
 
-/** Resolve full user prompt + final assistant answer for ONE opened turn only. */
+/** Resolve full prompt + final assistant answer for ONE opened turn only. */
 function resolveConversationTurnText(ref: ConversationTurnRef | undefined): {
   userText: string;
   finalAnswer: string;
 } {
   if (!ref) return { userText: '', finalAnswer: '' };
-  let userText = ref.userMessages
-    .flatMap((message) =>
-      message.blocks.filter((block) => block.type === 'text').map((block) => block.text),
-    )
-    .join('\n')
-    .trim();
-  if (!userText) {
-    userText = ref.assistantMessages
-      .flatMap((message) =>
-        message.blocks
-          .filter(
-            (block) =>
-              isParentDelegation(block) ||
-              (block.type === 'injection' && /^Input:\r?\n```json\b/u.test(block.text.trimStart())),
-          )
-          .map((block) => (block.type === 'injection' ? block.text.trim() : '')),
-      )
-      .filter(Boolean)
-      .join('\n\n');
-  }
   let finalAnswer = '';
-  for (let m = ref.assistantMessages.length - 1; m >= 0 && !finalAnswer; m -= 1) {
-    const blocks = ref.assistantMessages[m]!.blocks;
-    for (let i = blocks.length - 1; i >= 0; i -= 1) {
-      const block = blocks[i];
-      if (block?.type === 'text' && block.text.trim()) {
-        finalAnswer = block.text.trim();
-        break;
-      }
+  for (let i = ref.assistantBlocks.length - 1; i >= 0; i -= 1) {
+    const block = ref.assistantBlocks[i];
+    if (block?.type === 'text' && block.text.trim()) {
+      finalAnswer = block.text.trim();
+      break;
     }
   }
-  return { userText, finalAnswer };
+  return { userText: ref.promptText, finalAnswer };
 }
 
 const PREVIEW_SAMPLE_CHARS = 240;
@@ -232,28 +291,25 @@ function shouldShowTurnHistory(turns: readonly FlowCallTurn[] | undefined): bool
 
 type TranscriptTurnEvidence =
   | { kind: 'full'; turns: readonly ConversationTurnRef[] }
-  | { kind: 'partial' }
+  | { kind: 'partial'; reason: 'tail' | 'stalled' | 'gap'; error?: string }
+  | { kind: 'ambiguous' }
   | { kind: 'loading' }
   | { kind: 'unavailable' };
 
 function buildTranscriptTurnEvidence(
   childSessionId: string | undefined,
   liveTranscript: ReturnType<typeof useLiveSessionTranscript>,
-  conversationTurnRefs: readonly ConversationTurnRef[],
+  extractedTurns: ExtractedTranscriptTurns,
 ): TranscriptTurnEvidence {
   if (!childSessionId) return { kind: 'unavailable' };
-  if (!liveTranscript.transcript.data) {
-    return liveTranscript.transcript.isFetching || liveTranscript.transcript.isPending
-      ? { kind: 'loading' }
-      : { kind: 'unavailable' };
+  const { history } = liveTranscript;
+  if (history.status === 'loading') return { kind: 'loading' };
+  if (history.status === 'unavailable') return { kind: 'unavailable' };
+  if (history.status === 'partial') {
+    return { kind: 'partial', reason: history.reason, error: history.error };
   }
-  const hasPartial = Boolean(
-    liveTranscript.earlier?.hasEarlier ||
-      (Boolean(liveTranscript.transcript.data.next_cursor) &&
-        liveTranscript.messages.length === 0),
-  );
-  if (hasPartial) return { kind: 'partial' };
-  return { kind: 'full', turns: conversationTurnRefs };
+  if (extractedTurns.kind === 'ambiguous') return { kind: 'ambiguous' };
+  return { kind: 'full', turns: extractedTurns.turns };
 }
 
 function resolveTranscriptTurnRef(
@@ -288,7 +344,16 @@ function turnInputEmptyMessage(
     return t`Loading the input…`;
   }
   if (transcriptEvidence.kind === 'partial') {
+    if (transcriptEvidence.reason === 'gap') {
+      return t`Live transcript updates had a gap, so Turn ${ph({ number: turnNumber })} cannot be matched by turn number. Reload or open the transcript.`;
+    }
+    if (transcriptEvidence.reason === 'stalled') {
+      return t`Earlier transcript messages could not be loaded completely, so Turn ${ph({ number: turnNumber })} cannot be matched by turn number. Reload or open the transcript.`;
+    }
     return t`Earlier transcript messages are not loaded, so Turn ${ph({ number: turnNumber })} cannot be matched by turn number. Load earlier messages or open the transcript.`;
+  }
+  if (transcriptEvidence.kind === 'ambiguous') {
+    return t`The child transcript does not have unambiguous turn boundaries for Turn ${ph({ number: turnNumber })}. Open the transcript to inspect it directly.`;
   }
   if (transcriptEvidence.kind === 'unavailable') {
     return t`This turn entry has no recorded input and no child transcript is available.`;
@@ -313,7 +378,16 @@ function turnOutputEmptyMessage(
     return t`Loading the output…`;
   }
   if (transcriptEvidence.kind === 'partial') {
+    if (transcriptEvidence.reason === 'gap') {
+      return t`Live transcript updates had a gap, so Turn ${ph({ number: turnNumber })} cannot be matched by turn number. Reload or open the transcript.`;
+    }
+    if (transcriptEvidence.reason === 'stalled') {
+      return t`Earlier transcript messages could not be loaded completely, so Turn ${ph({ number: turnNumber })} cannot be matched by turn number. Reload or open the transcript.`;
+    }
     return t`Earlier transcript messages are not loaded, so Turn ${ph({ number: turnNumber })} cannot be matched by turn number. Load earlier messages or open the transcript.`;
+  }
+  if (transcriptEvidence.kind === 'ambiguous') {
+    return t`The child transcript does not have unambiguous turn boundaries for Turn ${ph({ number: turnNumber })}. Open the transcript to inspect it directly.`;
   }
   if (transcriptEvidence.kind === 'unavailable') {
     return t`This turn entry has no recorded output and no child transcript is available.`;
@@ -323,6 +397,8 @@ function turnOutputEmptyMessage(
   }
   return t`No output was recorded for Turn ${ph({ number: turnNumber })}.`;
 }
+
+const PREVIEW_DELEGATION_PARSE_LIMIT = 4096;
 
 /** Compute a cheap single-line preview for one collapsed turn row without parsing full text. */
 function turnRowPreview(
@@ -335,13 +411,10 @@ function turnRowPreview(
   if (directOutput) return formatInlinePreview(directOutput);
 
   if (turnRef) {
-    for (let m = turnRef.assistantMessages.length - 1; m >= 0; m -= 1) {
-      const blocks = turnRef.assistantMessages[m]!.blocks;
-      for (let i = blocks.length - 1; i >= 0; i -= 1) {
-        const block = blocks[i];
-        if (block?.type === 'text' && block.text.trim()) {
-          return formatInlinePreview(block.text.slice(0, PREVIEW_SAMPLE_CHARS));
-        }
+    for (let i = turnRef.assistantBlocks.length - 1; i >= 0; i -= 1) {
+      const block = turnRef.assistantBlocks[i];
+      if (block?.type === 'text' && block.text.trim()) {
+        return formatInlinePreview(block.text.slice(0, PREVIEW_SAMPLE_CHARS));
       }
     }
   }
@@ -353,26 +426,12 @@ function turnRowPreview(
   const directInput = samplePayloadValue(entry.input);
   if (directInput) return formatInlinePreview(directInput);
 
-  if (turnRef) {
-    for (const message of turnRef.userMessages) {
-      for (const block of message.blocks) {
-        if (block.type === 'text' && block.text.trim()) {
-          return formatInlinePreview(block.text.slice(0, PREVIEW_SAMPLE_CHARS));
-        }
-      }
-    }
-    for (const message of turnRef.assistantMessages) {
-      for (const block of message.blocks) {
-        if (
-          isParentDelegation(block) ||
-          (block.type === 'injection' && /^Input:\r?\n```json\b/u.test(block.text.trimStart()))
-        ) {
-          if (block.type === 'injection' && block.text.trim()) {
-            return formatInlinePreview(block.text.slice(0, PREVIEW_SAMPLE_CHARS));
-          }
-        }
-      }
-    }
+  if (turnRef?.promptText) {
+    const sample =
+      turnRef.promptText.length <= PREVIEW_DELEGATION_PARSE_LIMIT
+        ? delegationPrompt(turnRef.promptText)
+        : turnRef.promptText.slice(0, PREVIEW_SAMPLE_CHARS);
+    if (sample.trim()) return formatInlinePreview(sample.slice(0, PREVIEW_SAMPLE_CHARS));
   }
 
   if (fallbackFirstInput?.text) {
@@ -499,6 +558,8 @@ function StepTurnsSection({
   turns,
   transcriptEvidence,
   earlier,
+  onReloadTranscript,
+  isReloadingTranscript,
   fallbackFirstInput,
   directStepOutputText,
   directStepOutputRaw,
@@ -511,6 +572,8 @@ function StepTurnsSection({
   turns: readonly FlowCallTurn[];
   transcriptEvidence: TranscriptTurnEvidence;
   earlier?: EarlierMessages;
+  onReloadTranscript?: () => void;
+  isReloadingTranscript?: boolean;
   fallbackFirstInput: { raw?: unknown; text?: string };
   directStepOutputText?: string;
   directStepOutputRaw?: unknown;
@@ -590,7 +653,10 @@ function StepTurnsSection({
           {plural(ordered.length, { one: '# turn', other: '# turns' })}
         </span>
         <div className="flex shrink-0 items-center gap-2">
-          {transcriptEvidence.kind === 'partial' && needsTranscriptEvidence && earlier?.hasEarlier ? (
+          {transcriptEvidence.kind === 'partial' &&
+          transcriptEvidence.reason !== 'gap' &&
+          needsTranscriptEvidence &&
+          earlier?.hasEarlier ? (
             <Button
               className="h-auto cursor-pointer gap-0.5 p-0 text-xs font-medium text-primary hover:underline"
               disabled={earlier.loading}
@@ -599,7 +665,26 @@ function StepTurnsSection({
               type="button"
               variant="link"
             >
-              {earlier.loading ? t`Loading earlier messages…` : t`Load earlier messages`}
+              {earlier.loading
+                ? t`Loading earlier messages…`
+                : earlier.error
+                  ? t`Retry`
+                  : t`Load earlier messages`}
+            </Button>
+          ) : null}
+          {transcriptEvidence.kind === 'partial' &&
+          (transcriptEvidence.reason === 'gap' || transcriptEvidence.reason === 'stalled') &&
+          needsTranscriptEvidence &&
+          onReloadTranscript ? (
+            <Button
+              className="h-auto cursor-pointer gap-0.5 p-0 text-xs font-medium text-primary hover:underline"
+              disabled={isReloadingTranscript}
+              onClick={onReloadTranscript}
+              size="xs"
+              type="button"
+              variant="link"
+            >
+              {isReloadingTranscript ? t`Reloading transcript…` : t`Reload transcript`}
             </Button>
           ) : null}
           {onOpenTranscript ? (
@@ -617,14 +702,19 @@ function StepTurnsSection({
         </div>
       </div>
 
-      {transcriptEvidence.kind === 'partial' && needsTranscriptEvidence ? (
+      {(transcriptEvidence.kind === 'partial' || transcriptEvidence.kind === 'ambiguous') &&
+      needsTranscriptEvidence ? (
         <p
           className="text-xs leading-relaxed text-muted-foreground"
           data-slot="flow-step-turns-partial-note"
         >
-          {earlier?.error
-            ? t`Could not load earlier transcript messages: ${ph({ error: earlier.error })}`
-            : t`Only the latest page of the child transcript is loaded. Load earlier messages or open the transcript to match prompts and outputs by turn number.`}
+          {transcriptEvidence.kind === 'ambiguous'
+            ? t`The child transcript does not have unambiguous turn boundaries, so prompts and outputs cannot be matched by turn number. Open the transcript to inspect it directly.`
+            : transcriptEvidence.reason === 'gap'
+              ? t`Live transcript updates had a gap, so prompts and outputs cannot be matched by turn number. Reload or open the transcript.`
+              : transcriptEvidence.error
+                ? t`Could not load earlier transcript messages: ${ph({ error: transcriptEvidence.error })}`
+                : t`Only the latest page of the child transcript is loaded. Load earlier messages or open the transcript to match prompts and outputs by turn number.`}
         </p>
       ) : null}
 
@@ -1156,10 +1246,12 @@ function WorkflowStepBand({
           earlier={liveTranscript.earlier}
           fallbackFirstInput={parsedInput}
           isFetchingInput={needsFirstTurnInput && fetchedInput.isFetching}
+          isReloadingTranscript={liveTranscript.transcript.isFetching}
           name={name}
           onOpenTranscript={
             !step.handle && turnHandle ? () => onOpenHandle(turnHandle) : undefined
           }
+          onReloadTranscript={liveTranscript.reload}
           stepKey={step.handle || turnHandle || step.id}
           stepSettled={settled}
           transcriptEvidence={transcriptEvidence}
@@ -1352,10 +1444,12 @@ function MemberStepBand({
           earlier={liveTranscript.earlier}
           fallbackFirstInput={parsedInput}
           isFetchingInput={needsFirstTurnInput && fetchedInput.isFetching}
+          isReloadingTranscript={liveTranscript.transcript.isFetching}
           name={name}
           onOpenTranscript={
             !member.handle && turnHandle ? () => onOpenHandle(turnHandle) : undefined
           }
+          onReloadTranscript={liveTranscript.reload}
           stepKey={member.handle || turnHandle || member.key}
           stepSettled={settled}
           transcriptEvidence={transcriptEvidence}

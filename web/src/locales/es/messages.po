@@ -18904,9 +18904,17 @@ msgstr "Anterior"
 msgid "Earlier drafts could not be loaded"
 msgstr "No se pudieron cargar los borradores anteriores"
 
+#: src/hooks/use-live-session-transcript.ts
+msgid "Earlier message pagination repeated a cursor before reaching the start."
+msgstr "La paginación de mensajes anteriores repitió un cursor antes de llegar al inicio."
+
 #: src/components/clio/run-record.tsx
 msgid "Earlier messages are in the conversation."
 msgstr "Los mensajes anteriores están en la conversación."
+
+#: src/hooks/use-live-session-transcript.ts
+msgid "Earlier messages did not advance toward the start of the transcript."
+msgstr "Los mensajes anteriores no avanzaron hacia el inicio de la transcripción."
 
 #: src/components/clio/transcript-inline-states.tsx
 msgid "Earlier messages didn’t load"
@@ -18956,6 +18964,10 @@ msgstr "Hilos anteriores"
 #: src/components/clio/flow-step-details.tsx
 msgid "Earlier transcript messages are not loaded, so Turn {number} cannot be matched by turn number. Load earlier messages or open the transcript."
 msgstr "Los mensajes anteriores de la transcripción no están cargados, por lo que el Turno {number} no puede emparejarse por número de turno. Cargue mensajes anteriores o abra la transcripción."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Earlier transcript messages could not be loaded completely, so Turn {number} cannot be matched by turn number. Reload or open the transcript."
+msgstr "No se pudieron cargar completamente los mensajes anteriores de la transcripción, por lo que el Turno {number} no puede emparejarse por número de turno. Recargue o abra la transcripción."
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Early test group"
@@ -25863,6 +25875,14 @@ msgstr "Registro en vivo"
 #: src/components/clio/bounded-result.tsx
 msgid "Live terminal output"
 msgstr "Salida del terminal en directo"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Live transcript updates had a gap, so prompts and outputs cannot be matched by turn number. Reload or open the transcript."
+msgstr "Las actualizaciones en vivo de la transcripción tuvieron una interrupción, por lo que las entradas y salidas no pueden emparejarse por número de turno. Recargue o abra la transcripción."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Live transcript updates had a gap, so Turn {number} cannot be matched by turn number. Reload or open the transcript."
+msgstr "Las actualizaciones en vivo de la transcripción tuvieron una interrupción, por lo que el Turno {number} no puede emparejarse por número de turno. Recargue o abra la transcripción."
 
 #: src/routes/activity-page.tsx
 msgid "Live view"
@@ -38082,6 +38102,10 @@ msgstr "Recargar fuentes"
 msgid "Reload the conversation if anything looks out of date."
 msgstr "Vuelve a cargar la conversación si algo parece desactualizado."
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Reload transcript"
+msgstr "Recargar transcripción"
+
 #: src/components/clio/mcp-app-frame-menu.tsx
 #: src/components/clio/viewer-file-gate.tsx
 msgid "Reload view"
@@ -38091,6 +38115,10 @@ msgstr "Recargar vista"
 #: src/lib/shortcuts/catalog.ts
 msgid "Reload workspace"
 msgstr "Recargar espacio de trabajo"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Reloading transcript…"
+msgstr "Recargando transcripción…"
 
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/marketplace-manager.tsx
@@ -39979,6 +40007,7 @@ msgstr "Recuperación"
 #: src/components/clio/extension-registry-section.tsx
 #: src/components/clio/external-agent-settings.tsx
 #: src/components/clio/flow-run-view.tsx
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/host-storage-settings.tsx
 #: src/components/clio/infrastructure-inventory.tsx
 #: src/components/clio/infrastructure-overview.tsx
@@ -48071,6 +48100,14 @@ msgstr "El cambio no se deshizo"
 #: src/widget-gallery-scenarios.ts
 msgid "The checked results will be available to the team."
 msgstr "Los resultados revisados estarán disponibles para el equipo."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "The child transcript does not have unambiguous turn boundaries for Turn {number}. Open the transcript to inspect it directly."
+msgstr "La transcripción hija no tiene límites de turno inequívocos para el Turno {number}. Abra la transcripción para inspeccionarla directamente."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "The child transcript does not have unambiguous turn boundaries, so prompts and outputs cannot be matched by turn number. Open the transcript to inspect it directly."
+msgstr "La transcripción hija no tiene límites de turno inequívocos, por lo que las entradas y salidas no pueden emparejarse por número de turno. Abra la transcripción para inspeccionarla directamente."
 
 #: src/components/clio/source-fields.tsx
 msgid "the chosen SSH host"

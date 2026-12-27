@@ -18904,9 +18904,17 @@ msgstr "Παλαιότερα"
 msgid "Earlier drafts could not be loaded"
 msgstr "Δεν ήταν δυνατή η φόρτωση προηγούμενων πρόχειρων"
 
+#: src/hooks/use-live-session-transcript.ts
+msgid "Earlier message pagination repeated a cursor before reaching the start."
+msgstr "Η σελιδοποίηση προηγούμενων μηνυμάτων επανέλαβε έναν δείκτη πριν φτάσει στην αρχή."
+
 #: src/components/clio/run-record.tsx
 msgid "Earlier messages are in the conversation."
 msgstr "Τα προηγούμενα μηνύματα είναι στη συνομιλία."
+
+#: src/hooks/use-live-session-transcript.ts
+msgid "Earlier messages did not advance toward the start of the transcript."
+msgstr "Τα προηγούμενα μηνύματα δεν προχώρησαν προς την αρχή της μεταγραφής."
 
 #: src/components/clio/transcript-inline-states.tsx
 msgid "Earlier messages didn’t load"
@@ -18956,6 +18964,10 @@ msgstr "Παλαιότερα νήματα"
 #: src/components/clio/flow-step-details.tsx
 msgid "Earlier transcript messages are not loaded, so Turn {number} cannot be matched by turn number. Load earlier messages or open the transcript."
 msgstr "Τα προηγούμενα μηνύματα της μεταγραφής δεν έχουν φορτωθεί, οπότε ο Γύρος {number} δεν μπορεί να αντιστοιχιστεί με αριθμό γύρου. Φορτώστε προηγούμενα μηνύματα ή ανοίξτε τη μεταγραφή."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Earlier transcript messages could not be loaded completely, so Turn {number} cannot be matched by turn number. Reload or open the transcript."
+msgstr "Δεν ήταν δυνατή η πλήρης φόρτωση των προηγούμενων μηνυμάτων της μεταγραφής, οπότε ο Γύρος {number} δεν μπορεί να αντιστοιχιστεί με αριθμό γύρου. Επαναφορτώστε ή ανοίξτε τη μεταγραφή."
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Early test group"
@@ -25863,6 +25875,14 @@ msgstr "Ζωντανό αρχείο καταγραφής"
 #: src/components/clio/bounded-result.tsx
 msgid "Live terminal output"
 msgstr "Ζωντανή έξοδος τερματικού"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Live transcript updates had a gap, so prompts and outputs cannot be matched by turn number. Reload or open the transcript."
+msgstr "Οι ζωντανές ενημερώσεις της μεταγραφής είχαν κενό, οπότε οι είσοδοι και οι έξοδοι δεν μπορούν να αντιστοιχιστούν με αριθμό γύρου. Επαναφορτώστε ή ανοίξτε τη μεταγραφή."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Live transcript updates had a gap, so Turn {number} cannot be matched by turn number. Reload or open the transcript."
+msgstr "Οι ζωντανές ενημερώσεις της μεταγραφής είχαν κενό, οπότε ο Γύρος {number} δεν μπορεί να αντιστοιχιστεί με αριθμό γύρου. Επαναφορτώστε ή ανοίξτε τη μεταγραφή."
 
 #: src/routes/activity-page.tsx
 msgid "Live view"
@@ -38082,6 +38102,10 @@ msgstr "Επαναφόρτωση πηγών"
 msgid "Reload the conversation if anything looks out of date."
 msgstr "Επαναφορτώστε τη συνομιλία αν κάτι δεν φαίνεται ενημερωμένο."
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Reload transcript"
+msgstr "Επαναφόρτωση μεταγραφής"
+
 #: src/components/clio/mcp-app-frame-menu.tsx
 #: src/components/clio/viewer-file-gate.tsx
 msgid "Reload view"
@@ -38091,6 +38115,10 @@ msgstr "Επαναφόρτωση προβολής"
 #: src/lib/shortcuts/catalog.ts
 msgid "Reload workspace"
 msgstr "Επαναφόρτωση χώρου εργασίας"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Reloading transcript…"
+msgstr "Επαναφόρτωση μεταγραφής…"
 
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/marketplace-manager.tsx
@@ -39979,6 +40007,7 @@ msgstr "Ανάκτηση"
 #: src/components/clio/extension-registry-section.tsx
 #: src/components/clio/external-agent-settings.tsx
 #: src/components/clio/flow-run-view.tsx
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/host-storage-settings.tsx
 #: src/components/clio/infrastructure-inventory.tsx
 #: src/components/clio/infrastructure-overview.tsx
@@ -48071,6 +48100,14 @@ msgstr "Η αλλαγή δεν αναιρέθηκε"
 #: src/widget-gallery-scenarios.ts
 msgid "The checked results will be available to the team."
 msgstr "Τα ελεγμένα αποτελέσματα θα είναι διαθέσιμα στην ομάδα."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "The child transcript does not have unambiguous turn boundaries for Turn {number}. Open the transcript to inspect it directly."
+msgstr "Η θυγατρική μεταγραφή δεν διαθέτει σαφή όρια γύρων για τον Γύρο {number}. Ανοίξτε τη μεταγραφή για άμεσο έλεγχο."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "The child transcript does not have unambiguous turn boundaries, so prompts and outputs cannot be matched by turn number. Open the transcript to inspect it directly."
+msgstr "Η θυγατρική μεταγραφή δεν διαθέτει σαφή όρια γύρων, οπότε οι είσοδοι και οι έξοδοι δεν μπορούν να αντιστοιχιστούν με αριθμό γύρου. Ανοίξτε τη μεταγραφή για άμεσο έλεγχο."
 
 #: src/components/clio/source-fields.tsx
 msgid "the chosen SSH host"
