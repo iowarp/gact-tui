@@ -18966,12 +18966,20 @@ msgid "Earlier threads"
 msgstr "以前のスレッド"
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Earlier transcript messages are not loaded, so Turn {number} cannot be matched by turn number. Load earlier messages or open the transcript."
-msgstr "以前のトランスクリプトメッセージが読み込まれていないため、ターン{number}をターン番号で照合できません。以前のメッセージを読み込むか、トランスクリプトを開いてください。"
+msgid "Earlier transcript messages could not be loaded completely, so Turn {number} is not in the loaded history. Reload or open the transcript."
+msgstr "以前のトランスクリプトメッセージを完全に読み込めなかったため、ターン{number}は読み込み済みの履歴に含まれていません。トランスクリプトを再読み込みするか開いてください。"
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Earlier transcript messages could not be loaded completely, so Turn {number} cannot be matched by turn number. Reload or open the transcript."
-msgstr "以前のトランスクリプトメッセージを完全に読み込めなかったため、ターン{number}をターン番号で照合できません。トランスクリプトを再読み込みするか開いてください。"
+msgid "Earlier transcript messages could not be loaded completely, so Turn {number}'s input may be in unloaded history. Reload or open the transcript."
+msgstr "以前のトランスクリプトメッセージを完全に読み込めなかったため、ターン{number}の入力は未読み込みの履歴にある可能性があります。トランスクリプトを再読み込みするか開いてください。"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Earlier transcript messages could not be loaded completely, so Turn {number}'s output could not be verified. Reload or open the transcript."
+msgstr "以前のトランスクリプトメッセージを完全に読み込めなかったため、ターン{number}の出力を確認できませんでした。トランスクリプトを再読み込みするか開いてください。"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Earlier transcript messages could not be loaded completely. Reload or open the transcript to inspect earlier turns."
+msgstr "以前のトランスクリプトメッセージを完全に読み込めませんでした。以前のターンを確認するには、トランスクリプトを再読み込みするか開いてください。"
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Early test group"
@@ -25881,12 +25889,12 @@ msgid "Live terminal output"
 msgstr "ライブターミナル出力"
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Live transcript updates had a gap, so prompts and outputs cannot be matched by turn number. Reload or open the transcript."
-msgstr "ライブのトランスクリプト更新に欠落が発生したため、入力と出力をターン番号で照合できません。トランスクリプトを再読み込みするか開いてください。"
+msgid "Live transcript updates had a gap, so Turn {number} cannot be verified from the transcript. Reload or open the transcript."
+msgstr "ライブのトランスクリプト更新に欠落が発生したため、ターン{number}をトランスクリプトから確認できません。トランスクリプトを再読み込みするか開いてください。"
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Live transcript updates had a gap, so Turn {number} cannot be matched by turn number. Reload or open the transcript."
-msgstr "ライブのトランスクリプト更新に欠落が発生したため、ターン{number}をターン番号で照合できません。トランスクリプトを再読み込みするか開いてください。"
+msgid "Live transcript updates had a gap, so turns cannot be verified from the transcript. Reload or open the transcript."
+msgstr "ライブのトランスクリプト更新に欠落が発生したため、ターンをトランスクリプトから確認できません。トランスクリプトを再読み込みするか開いてください。"
 
 #: src/routes/activity-page.tsx
 msgid "Live view"
@@ -28863,6 +28871,18 @@ msgstr "多言語"
 msgid "Multimodal"
 msgstr "マルチモーダル"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Multiple prompts share Turn {number}'s run link, so its input cannot be matched unambiguously. Open the transcript to inspect it directly."
+msgstr "複数のプロンプトがターン{number}の実行リンクを共有しているため、入力を一意に照合できません。トランスクリプトを開いて直接確認してください。"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Multiple prompts share Turn {number}'s run link, so its output cannot be matched unambiguously. Open the transcript to inspect it directly."
+msgstr "複数のプロンプトがターン{number}の実行リンクを共有しているため、出力を一意に照合できません。トランスクリプトを開いて直接確認してください。"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Multiple turns share this run link, so Turn {number} cannot be matched unambiguously from the transcript. Open the transcript to inspect it directly."
+msgstr "複数のターンがこの実行リンクを共有しているため、ターン{number}をトランスクリプトから一意に照合できません。トランスクリプトを開いて直接確認してください。"
+
 #: src/components/clio/settings-voice.tsx
 msgid "Mute other sound while I speak"
 msgstr "話している間は他の音声をミュート"
@@ -29778,6 +29798,14 @@ msgstr "{hostLabel}にはこれらのファイルに対応するランタイム�
 msgid "No completed content is available."
 msgstr "完了した内容はありません。"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "No completed output for Turn {number}'s run link is in the currently loaded transcript page. Load earlier messages or open the transcript."
+msgstr "ターン{number}の実行リンクに対する完了済みの出力は、現在読み込まれているトランスクリプトページにありません。以前のメッセージを読み込むか、トランスクリプトを開いてください。"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "No completed output was recorded in the transcript for Turn {number}'s run link."
+msgstr "ターン{number}の実行リンクに対する完了済みの出力はトランスクリプトに記録されていません。"
+
 #: src/components/clio/async-task-list.tsx
 msgid "No completed work."
 msgstr "完了した作業はありません。"
@@ -30066,12 +30094,12 @@ msgid "No infrastructure operations yet."
 msgstr "インフラストラクチャの操作はまだありません。"
 
 #: src/components/clio/flow-step-details.tsx
-msgid "No input was recorded for Turn {number}."
-msgstr "ターン{number}の入力は記録されていません。"
-
-#: src/components/clio/flow-step-details.tsx
 msgid "No input was recorded here."
 msgstr "入力は記録されていません。"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "No input was recorded on this turn, and it does not have a confirmed run link yet. Open the transcript to inspect it directly."
+msgstr "このターンには入力が記録されておらず、確定した実行リンクもまだありません。トランスクリプトを開いて直接確認してください。"
 
 #: src/components/clio/settings-tool-detail.tsx
 #: src/components/clio/settings-tools.tsx
@@ -30447,10 +30475,6 @@ msgid "No output recorded"
 msgstr "出力は記録されていません"
 
 #: src/components/clio/flow-step-details.tsx
-msgid "No output was recorded for Turn {number}."
-msgstr "ターン{number}の出力は記録されていません。"
-
-#: src/components/clio/flow-step-details.tsx
 msgid "No output was recorded."
 msgstr "出力は記録されていません。"
 
@@ -30582,6 +30606,10 @@ msgstr "この表にはプロファイルがありません。"
 #: src/components/clio/settings-prompts.tsx
 msgid "No prompt families in this view."
 msgstr "この表示にはプロンプトファミリーがありません。"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "No prompt was recorded in the transcript for Turn {number}'s run link."
+msgstr "ターン{number}の実行リンクに対するプロンプトはトランスクリプトに記録されていません。"
 
 #: src/components/clio/tool-operation.ts
 msgid "No provider results"
@@ -30957,6 +30985,14 @@ msgstr "「{query}」に一致するツールはありません。"
 #: src/components/clio/catalog-toolset.tsx
 msgid "No tools were reported."
 msgstr "報告されたツールはありません。"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "No transcript messages match Turn {number}'s run link, and no direct input was recorded on this turn."
+msgstr "ターン{number}の実行リンクに一致するトランスクリプトメッセージがなく、このターンに直接の入力も記録されていません。"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "No transcript messages match Turn {number}'s run link, and no direct output was recorded on this turn."
+msgstr "ターン{number}の実行リンクに一致するトランスクリプトメッセージがなく、このターンに直接の出力も記録されていません。"
 
 #: src/components/clio/source-review-panel.tsx
 msgid "No unpublished edits"
@@ -32431,6 +32467,10 @@ msgstr "オンライン"
 msgid "Only if the agent asks for one. It's kept in memory only."
 msgstr "エージェントが求めた場合のみ。メモリ内にのみ保持されます。"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Only intermediate activity was found for Turn {number}'s run link, with no completed final output. Open the transcript to inspect it directly."
+msgstr "ターン{number}の実行リンクでは途中の処理のみが見つかり、完了した最終出力はありません。トランスクリプトを開いて直接確認してください。"
+
 #: src/components/clio/ndp-browser-tab.tsx
 #: src/components/clio/ndp-source-picker.tsx
 msgid "Only my groups"
@@ -32453,8 +32493,8 @@ msgid "Only the final answer is kept."
 msgstr "最終的な回答のみが保持されます。"
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Only the latest page of the child transcript is loaded. Load earlier messages or open the transcript to match prompts and outputs by turn number."
-msgstr "子トランスクリプトの最新ページのみが読み込まれています。ターン番号ごとに入力と出力を照合するには、以前のメッセージを読み込むか、トランスクリプトを開いてください。"
+msgid "Only the latest page of the child transcript is loaded. Load earlier messages or open the transcript to inspect earlier turns."
+msgstr "子トランスクリプトの最新ページのみが読み込まれています。以前のターンを確認するには、以前のメッセージを読み込むか、トランスクリプトを開いてください。"
 
 #: src/components/clio/provenance-connections.tsx
 msgid "Only the path is saved here. File contents and verification diagnostics stay outside the model and transcript."
@@ -45206,6 +45246,18 @@ msgstr "一部のツールは、会話で読み込まれるまで書き込みツ
 msgid "Some tools differ from their default. Choose a value to set them all."
 msgstr "一部のツールが既定値と異なります。値を選択するとすべてに設定されます。"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Some turns have multiple prompts under the same run link and cannot be matched unambiguously. Open the transcript to inspect them directly."
+msgstr "一部のターンでは同じ実行リンクに複数のプロンプトが紐づいており、一意に照合できません。トランスクリプトを開いて直接確認してください。"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Some turns have no run link, so their transcript prompts and outputs are not inferred automatically. Open the transcript to inspect them directly."
+msgstr "一部のターンには実行リンクがないため、トランスクリプトのプロンプトや出力を自動推測しません。トランスクリプトを開いて直接確認してください。"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Some turns share the same run link and cannot be matched unambiguously from the transcript. Open the transcript to inspect them directly."
+msgstr "一部のターンが同じ実行リンクを共有しているため、トランスクリプトから一意に照合できません。トランスクリプトを開いて直接確認してください。"
+
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "Some updates may be missing"
 msgstr "一部の更新が欠けている可能性があります"
@@ -48104,14 +48156,6 @@ msgstr "変更は元に戻されませんでした"
 #: src/widget-gallery-scenarios.ts
 msgid "The checked results will be available to the team."
 msgstr "確認済みの結果はチームで利用できるようになります。"
-
-#: src/components/clio/flow-step-details.tsx
-msgid "The child transcript does not have unambiguous turn boundaries for Turn {number}. Open the transcript to inspect it directly."
-msgstr "子トランスクリプトにはターン{number}の明確なターン境界がありません。トランスクリプトを開いて直接確認してください。"
-
-#: src/components/clio/flow-step-details.tsx
-msgid "The child transcript does not have unambiguous turn boundaries, so prompts and outputs cannot be matched by turn number. Open the transcript to inspect it directly."
-msgstr "子トランスクリプトに明確なターン境界がないため、入力と出力をターン番号で照合できません。トランスクリプトを開いて直接確認してください。"
 
 #: src/components/clio/source-fields.tsx
 msgid "the chosen SSH host"
@@ -51329,6 +51373,14 @@ msgstr "このターンエントリには記録された入力がなく、利用
 msgid "This turn entry has no recorded output and no child transcript is available."
 msgstr "このターンエントリには記録された出力がなく、利用可能な子トランスクリプトもありません。"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "This turn has no run link, so its input cannot be matched from the transcript. Open the transcript to inspect it directly."
+msgstr "このターンには実行リンクがないため、トランスクリプトから入力を照合できません。トランスクリプトを開いて直接確認してください。"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "This turn has no run link, so its output cannot be matched from the transcript. Open the transcript to inspect it directly."
+msgstr "このターンには実行リンクがないため、トランスクリプトから出力を照合できません。トランスクリプトを開いて直接確認してください。"
+
 #: src/lib/school/tutorials/basics.ts
 msgid "This two-minute walkthrough uses a practice conversation, so nothing you do in it is sent or saved. Press Esc to leave at any time."
 msgstr "この2分間のガイドは練習用の会話を使うため、入力や操作は送信・保存されません。Escキーでいつでも終了できます。"
@@ -52330,12 +52382,12 @@ msgid "Turn {number}"
 msgstr "ターン{number}"
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Turn {number} is not in the loaded child transcript, and no direct input was recorded on this turn."
-msgstr "ターン{number}は読み込まれた子トランスクリプトに存在せず、このターンに直接の入力も記録されていません。"
+msgid "Turn {number} is not in the currently loaded transcript page. Load earlier messages or open the transcript."
+msgstr "ターン{number}は現在読み込まれているトランスクリプトページにありません。以前のメッセージを読み込むか、トランスクリプトを開いてください。"
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Turn {number} is not in the loaded child transcript, and no direct output was recorded on this turn."
-msgstr "ターン{number}は読み込まれた子トランスクリプトに存在せず、このターンに直接の出力も記録されていません。"
+msgid "Turn {number}'s input is not in the currently loaded transcript page. Load earlier messages or open the transcript."
+msgstr "ターン{number}の入力は現在読み込まれているトランスクリプトページにありません。以前のメッセージを読み込むか、トランスクリプトを開いてください。"
 
 #: src/components/clio/settings-usage.tsx
 msgid "Turn an account on to let {agent} run delegated work on it without asking."

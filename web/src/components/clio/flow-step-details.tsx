@@ -12,7 +12,10 @@ import { CloseIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
 import { useLiveStore } from '@/store/live-store';
 import { ContentMarkdown } from './content-markdown';
-import { isHarnessContinuationMessage } from './conversation-message-projection';
+import {
+  isHarnessContinuationMessage,
+  isProjectionOnlyA2UIMessage,
+} from './conversation-message-projection';
 import { FlowName } from './flow-name';
 import { FlowPayloadSection } from './flow-payload-section';
 import type { FlowPick } from './flow-railroad';
@@ -42,10 +45,93 @@ type RecentActivityItem =
   | { kind: 'tool'; id: string; tool: ToolInvocation }
   | { kind: 'text'; id: string; text: string };
 
+const TERMINAL_ANSWER_STOP_REASONS = new Set([
+  'end_turn',
+  'stop',
+  'completed',
+  'length',
+  'max_tokens',
+]);
+
+function isIntermediateAssistantBlock(block: Message['blocks'][number]): boolean {
+  return (
+    block.type === 'tool' ||
+    block.type === 'subagent' ||
+    block.type === 'task' ||
+    block.type === 'reasoning' ||
+    block.type === 'error' ||
+    (block.type === 'text' && block.channel === 'next_thought')
+  );
+}
+
+function isAnswerTextBlock(
+  block: Message['blocks'][number],
+): block is Extract<Message['blocks'][number], { type: 'text' }> {
+  return block.type === 'text' && (!block.channel || block.channel === 'answer');
+}
+
+function messageHasStreamingBlock(message: Message): boolean {
+  return message.blocks.some((block) => 'streaming' in block && block.streaming === true);
+}
+
+function messageCompletedWithFinalAnswer(message: Message): boolean {
+  if (message.canvas || messageHasStreamingBlock(message)) return false;
+  const stopReason = message.stop_reason?.trim().toLowerCase() ?? '';
+  if (stopReason) return TERMINAL_ANSWER_STOP_REASONS.has(stopReason);
+  return Boolean(message.completed_at);
+}
+
+function extractCompletedFinalAnswer(
+  message: Message | undefined,
+):
+  | { status: 'matched'; text: string; blockIds: ReadonlySet<string> }
+  | { status: 'intermediate' }
+  | { status: 'missing' } {
+  if (!message) return { status: 'missing' };
+
+  const hasAnyContent = message.blocks.some(
+    (block) =>
+      (block.type === 'text' && Boolean(block.text.trim())) ||
+      block.type === 'tool' ||
+      block.type === 'reasoning' ||
+      block.type === 'subagent' ||
+      block.type === 'task' ||
+      block.type === 'error',
+  );
+
+  if (!messageCompletedWithFinalAnswer(message)) {
+    return hasAnyContent ? { status: 'intermediate' } : { status: 'missing' };
+  }
+
+  let lastActivityIndex = -1;
+  for (let i = message.blocks.length - 1; i >= 0; i -= 1) {
+    if (isIntermediateAssistantBlock(message.blocks[i]!)) {
+      lastActivityIndex = i;
+      break;
+    }
+  }
+
+  const trailing = message.blocks.slice(lastActivityIndex + 1);
+  const answerTexts: string[] = [];
+  const blockIds = new Set<string>();
+  for (const block of trailing) {
+    if (!isAnswerTextBlock(block)) continue;
+    const trimmed = block.text.trim();
+    if (!trimmed) continue;
+    answerTexts.push(trimmed);
+    blockIds.add(block.id);
+  }
+
+  if (answerTexts.length > 0) {
+    return { status: 'matched', text: answerTexts.join('\n\n'), blockIds };
+  }
+  return hasAnyContent ? { status: 'intermediate' } : { status: 'missing' };
+}
+
 /**
  * Extract chronological assistant transcript items for the Recent activity peek
  * (reasoning passages, tool calls, and intermediate assistant commentary),
- * omitting the final assistant answer block that is already shown in `Output`.
+ * omitting the final completed assistant answer block that is shown in `Output`.
  */
 function extractRecentActivity(
   messages: readonly Message[],
@@ -53,21 +139,14 @@ function extractRecentActivity(
   settled: boolean,
 ): { items: RecentActivityItem[]; finalAnswer: string } {
   const allTools = Object.values(toolsById);
-  const assistantMessages = messages.filter((message) => message.role === 'assistant');
+  const assistantMessages = messages.filter(
+    (message) => message.role === 'assistant' && !isProjectionOnlyA2UIMessage(message),
+  );
   const lastAssistant = assistantMessages.at(-1);
 
-  let finalAnswer = '';
-  let finalAnswerBlockId: string | undefined;
-  if (lastAssistant) {
-    for (let i = lastAssistant.blocks.length - 1; i >= 0; i -= 1) {
-      const block = lastAssistant.blocks[i];
-      if (block?.type === 'text' && block.text.trim()) {
-        finalAnswer = block.text.trim();
-        finalAnswerBlockId = block.id;
-        break;
-      }
-    }
-  }
+  const completed = settled ? extractCompletedFinalAnswer(lastAssistant) : undefined;
+  const finalAnswer = completed?.status === 'matched' ? completed.text : '';
+  const finalAnswerBlockIds = completed?.status === 'matched' ? completed.blockIds : undefined;
 
   const items: RecentActivityItem[] = [];
   for (const message of assistantMessages) {
@@ -84,7 +163,7 @@ function extractRecentActivity(
         if (!tool || isQuestionWaitTool(tool, allTools)) continue;
         items.push({ kind: 'tool', id: `${message.id}:${block.id}`, tool });
       } else if (block.type === 'text' && block.text.trim()) {
-        if (settled && message.id === lastAssistant?.id && block.id === finalAnswerBlockId) {
+        if (settled && message.id === lastAssistant?.id && finalAnswerBlockIds?.has(block.id)) {
           continue;
         }
         items.push({ kind: 'text', id: `${message.id}:${block.id}`, text: block.text.trim() });
@@ -95,20 +174,11 @@ function extractRecentActivity(
   return { items, finalAnswer };
 }
 
-/**
- * Lightweight message-reference slice for one chronological turn in a child
- * conversation transcript. Avoids concatenating or parsing every turn's full
- * text up front so 20+ turn follow-up calls stay fast and low-memory when
- * collapsed.
- */
-interface ConversationTurnRef {
-  promptText: string;
-  assistantBlocks: Message['blocks'];
+function normalizeRunId(value: string | null | undefined): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
 }
-
-type ExtractedTranscriptTurns =
-  | { kind: 'turns'; turns: readonly ConversationTurnRef[] }
-  | { kind: 'ambiguous' };
 
 function extractUserMessageText(message: Message): string {
   return message.blocks
@@ -135,101 +205,103 @@ function isNonTurnUserMessage(message: Message): boolean {
   return extractUserMessageText(message).startsWith('A2UI event: ');
 }
 
-function hasVisibleAssistantBlock(blocks: readonly Message['blocks'][number][]): boolean {
-  return blocks.some(
-    (block) =>
-      (block.type === 'text' && Boolean(block.text.trim())) ||
-      block.type === 'tool' ||
-      block.type === 'reasoning',
-  );
+interface RunMessageEvidence {
+  prompt:
+    | { status: 'matched'; text: string }
+    | { status: 'ambiguous' }
+    | { status: 'missing' };
+  finalAnswer:
+    | { status: 'matched'; text: string }
+    | { status: 'ambiguous' }
+    | { status: 'intermediate' }
+    | { status: 'missing' };
 }
 
 /**
- * Partition a complete child transcript into chronological assignment turns.
- *
- * When authoritative parent delegations (`isParentDelegation`, i.e.
- * `source === 'delegation'`) exist, ONLY those blocks define turn boundaries so
- * intervening human/composer feedback (`role: 'user'`) and ordinary injections
- * are never counted as assignment turns. When no delegation blocks exist,
- * retain legitimate ordinary user-only histories where boundaries are
- * unambiguous.
+ * Index visible transcript messages strictly by exact `message.run_id`.
+ * Never guesses by position, count, timestamp, or prompt similarity.
  */
-function extractConversationTurnRefs(messages: readonly Message[]): ExtractedTranscriptTurns {
-  const hasDelegation = messages.some((message) => message.blocks.some(isParentDelegation));
+function indexVisibleRunEvidence(
+  messages: readonly Message[],
+): ReadonlyMap<string, RunMessageEvidence> {
+  const grouped = new Map<string, Message[]>();
+  for (const message of messages) {
+    const runId = normalizeRunId(message.run_id);
+    if (!runId) continue;
+    const bucket = grouped.get(runId);
+    if (bucket) bucket.push(message);
+    else grouped.set(runId, [message]);
+  }
 
-  if (hasDelegation) {
-    const turns: ConversationTurnRef[] = [];
-    let current: ConversationTurnRef | null = null;
-    for (const message of messages) {
-      if (message.role === 'user') {
-        // Non-synthetic user input before the first delegation leaves 1-based
-        // assignment numbering ambiguous (turn 1 vs pre-delegation feedback).
-        if (!current && !isNonTurnUserMessage(message)) {
-          return { kind: 'ambiguous' };
-        }
-        // Intervening human/composer feedback after a delegation is not a new assignment turn.
-        continue;
-      }
-      if (message.role !== 'system' && message.role !== 'assistant') continue;
-      if (!message.blocks.some(isParentDelegation)) {
-        if (message.role === 'assistant') {
-          if (!current) {
-            if (hasVisibleAssistantBlock(message.blocks)) return { kind: 'ambiguous' };
-            continue;
-          }
-          current.assistantBlocks.push(...message.blocks);
-        }
-        continue;
-      }
+  const byRunId = new Map<string, RunMessageEvidence>();
+  for (const [runId, runMessages] of grouped) {
+    const delegationTexts: string[] = [];
+    const userPromptTexts: string[] = [];
+    const assistantMessages: Message[] = [];
+
+    for (const message of runMessages) {
+      let hasDelegationBlock = false;
       for (const block of message.blocks) {
         if (isParentDelegation(block)) {
-          current = { promptText: block.text.trim(), assistantBlocks: [] };
-          turns.push(current);
-        } else if (message.role === 'assistant') {
-          if (!current) {
-            if (hasVisibleAssistantBlock([block])) return { kind: 'ambiguous' };
-            continue;
-          }
-          current.assistantBlocks.push(block);
+          hasDelegationBlock = true;
+          delegationTexts.push(block.text.trim());
         }
       }
-    }
-    return { kind: 'turns', turns };
-  }
-
-  const turns: ConversationTurnRef[] = [];
-  let current: ConversationTurnRef | null = null;
-  for (const message of messages) {
-    if (message.role === 'user') {
-      if (isNonTurnUserMessage(message)) continue;
-      current = { promptText: extractUserMessageText(message), assistantBlocks: [] };
-      turns.push(current);
-    } else if (message.role === 'assistant') {
-      if (!current) {
-        if (hasVisibleAssistantBlock(message.blocks)) return { kind: 'ambiguous' };
-        continue;
+      if (message.role === 'user' && !hasDelegationBlock && !isNonTurnUserMessage(message)) {
+        const text = extractUserMessageText(message);
+        if (text) userPromptTexts.push(text);
+      } else if (message.role === 'assistant' && !isProjectionOnlyA2UIMessage(message)) {
+        assistantMessages.push(message);
       }
-      current.assistantBlocks.push(...message.blocks);
     }
-  }
-  return { kind: 'turns', turns };
-}
 
-/** Resolve full prompt + final assistant answer for ONE opened turn only. */
-function resolveConversationTurnText(ref: ConversationTurnRef | undefined): {
-  userText: string;
-  finalAnswer: string;
-} {
-  if (!ref) return { userText: '', finalAnswer: '' };
-  let finalAnswer = '';
-  for (let i = ref.assistantBlocks.length - 1; i >= 0; i -= 1) {
-    const block = ref.assistantBlocks[i];
-    if (block?.type === 'text' && block.text.trim()) {
-      finalAnswer = block.text.trim();
-      break;
+    let prompt: RunMessageEvidence['prompt'];
+    if (delegationTexts.length > 1) {
+      prompt = { status: 'ambiguous' };
+    } else if (delegationTexts.length === 1) {
+      prompt = delegationTexts[0]
+        ? { status: 'matched', text: delegationTexts[0] }
+        : { status: 'missing' };
+    } else if (userPromptTexts.length > 1) {
+      prompt = { status: 'ambiguous' };
+    } else if (userPromptTexts.length === 1) {
+      prompt = { status: 'matched', text: userPromptTexts[0]! };
+    } else {
+      prompt = { status: 'missing' };
     }
+
+    const lastAssistant = assistantMessages.at(-1);
+    let finalAnswer: RunMessageEvidence['finalAnswer'];
+    if (prompt.status === 'ambiguous') {
+      finalAnswer = { status: 'ambiguous' };
+    } else {
+      const extracted = extractCompletedFinalAnswer(lastAssistant);
+      if (extracted.status === 'matched') {
+        finalAnswer = { status: 'matched', text: extracted.text };
+      } else if (extracted.status === 'intermediate') {
+        finalAnswer = { status: 'intermediate' };
+      } else {
+        const hadEarlierAssistantActivity = assistantMessages.some((message) =>
+          message.blocks.some(
+            (block) =>
+              (block.type === 'text' && Boolean(block.text.trim())) ||
+              block.type === 'tool' ||
+              block.type === 'reasoning' ||
+              block.type === 'subagent' ||
+              block.type === 'task' ||
+              block.type === 'error',
+          ),
+        );
+        finalAnswer = hadEarlierAssistantActivity
+          ? { status: 'intermediate' }
+          : { status: 'missing' };
+      }
+    }
+
+    byRunId.set(runId, { prompt, finalAnswer });
   }
-  return { userText: ref.promptText, finalAnswer };
+
+  return byRunId;
 }
 
 const PREVIEW_SAMPLE_CHARS = 240;
@@ -289,36 +361,91 @@ function shouldShowTurnHistory(turns: readonly FlowCallTurn[] | undefined): bool
   return turns.length > 1 || turns.some((entry) => entry.turn > 1);
 }
 
-type TranscriptTurnEvidence =
-  | { kind: 'full'; turns: readonly ConversationTurnRef[] }
-  | { kind: 'partial'; reason: 'tail' | 'stalled' | 'gap'; error?: string }
-  | { kind: 'ambiguous' }
+type TranscriptRunEvidence =
+  | {
+      kind: 'ready';
+      history: 'complete' | 'partial';
+      partialReason?: 'tail' | 'stalled';
+      partialError?: string;
+      byRunId: ReadonlyMap<string, RunMessageEvidence>;
+    }
+  | { kind: 'gap'; error?: string }
   | { kind: 'loading' }
   | { kind: 'unavailable' };
 
-function buildTranscriptTurnEvidence(
+function buildTranscriptRunEvidence(
   childSessionId: string | undefined,
   liveTranscript: ReturnType<typeof useLiveSessionTranscript>,
-  extractedTurns: ExtractedTranscriptTurns,
-): TranscriptTurnEvidence {
+  visibleRuns: ReadonlyMap<string, RunMessageEvidence>,
+): TranscriptRunEvidence {
   if (!childSessionId) return { kind: 'unavailable' };
   const { history } = liveTranscript;
   if (history.status === 'loading') return { kind: 'loading' };
   if (history.status === 'unavailable') return { kind: 'unavailable' };
   if (history.status === 'partial') {
-    return { kind: 'partial', reason: history.reason, error: history.error };
+    if (history.reason === 'gap') {
+      return { kind: 'gap', error: history.error };
+    }
+    return {
+      kind: 'ready',
+      history: 'partial',
+      partialReason: history.reason,
+      partialError: history.error,
+      byRunId: visibleRuns,
+    };
   }
-  if (extractedTurns.kind === 'ambiguous') return { kind: 'ambiguous' };
-  return { kind: 'full', turns: extractedTurns.turns };
+  return { kind: 'ready', history: 'complete', byRunId: visibleRuns };
 }
 
-function resolveTranscriptTurnRef(
-  evidence: TranscriptTurnEvidence,
-  turnNumber: number,
-): ConversationTurnRef | undefined {
-  if (evidence.kind !== 'full') return undefined;
-  if (!Number.isInteger(turnNumber) || turnNumber < 1) return undefined;
-  return evidence.turns[turnNumber - 1];
+type TurnRunLink =
+  | { kind: 'missing_run_id' }
+  | { kind: 'shared_run_id'; runId: string }
+  | { kind: 'loading'; runId: string }
+  | { kind: 'unavailable'; runId: string }
+  | { kind: 'gap'; runId: string; error?: string }
+  | { kind: 'not_loaded'; runId: string; partialReason: 'tail' | 'stalled'; error?: string }
+  | { kind: 'not_found'; runId: string }
+  | {
+      kind: 'matched';
+      runId: string;
+      run: RunMessageEvidence;
+      partialReason?: 'tail' | 'stalled';
+      partialError?: string;
+    };
+
+function resolveTurnRunLink(
+  entry: FlowCallTurn,
+  sharedRunIds: ReadonlySet<string>,
+  evidence: TranscriptRunEvidence,
+): TurnRunLink {
+  const runId = normalizeRunId(entry.run_id);
+  if (!runId) return { kind: 'missing_run_id' };
+  if (sharedRunIds.has(runId)) return { kind: 'shared_run_id', runId };
+  if (evidence.kind === 'loading') return { kind: 'loading', runId };
+  if (evidence.kind === 'unavailable') return { kind: 'unavailable', runId };
+  if (evidence.kind === 'gap') return { kind: 'gap', runId, error: evidence.error };
+
+  const run = evidence.byRunId.get(runId);
+  if (!run) {
+    if (evidence.history === 'partial') {
+      return {
+        kind: 'not_loaded',
+        runId,
+        partialReason: evidence.partialReason ?? 'tail',
+        error: evidence.partialError,
+      };
+    }
+    return { kind: 'not_found', runId };
+  }
+
+  return {
+    kind: 'matched',
+    runId,
+    run,
+    ...(evidence.history === 'partial'
+      ? { partialReason: evidence.partialReason ?? 'tail', partialError: evidence.partialError }
+      : {}),
+  };
 }
 
 function hasExplicitTurnInput(entry: FlowCallTurn): boolean {
@@ -336,66 +463,86 @@ function hasExplicitTurnOutput(entry: FlowCallTurn): boolean {
 
 function turnInputEmptyMessage(
   turnNumber: number,
-  transcriptEvidence: TranscriptTurnEvidence,
-  turnRef: ConversationTurnRef | undefined,
+  turnSettled: boolean,
+  link: TurnRunLink,
   isFetchingFirstInput: boolean,
 ): string {
-  if (transcriptEvidence.kind === 'loading' || (turnNumber === 1 && isFetchingFirstInput)) {
+  if (link.kind === 'loading' || (turnNumber === 1 && isFetchingFirstInput)) {
     return t`Loading the input…`;
   }
-  if (transcriptEvidence.kind === 'partial') {
-    if (transcriptEvidence.reason === 'gap') {
-      return t`Live transcript updates had a gap, so Turn ${ph({ number: turnNumber })} cannot be matched by turn number. Reload or open the transcript.`;
-    }
-    if (transcriptEvidence.reason === 'stalled') {
-      return t`Earlier transcript messages could not be loaded completely, so Turn ${ph({ number: turnNumber })} cannot be matched by turn number. Reload or open the transcript.`;
-    }
-    return t`Earlier transcript messages are not loaded, so Turn ${ph({ number: turnNumber })} cannot be matched by turn number. Load earlier messages or open the transcript.`;
+  switch (link.kind) {
+    case 'missing_run_id':
+      return turnSettled
+        ? t`This turn has no run link, so its input cannot be matched from the transcript. Open the transcript to inspect it directly.`
+        : t`No input was recorded on this turn, and it does not have a confirmed run link yet. Open the transcript to inspect it directly.`;
+    case 'shared_run_id':
+      return t`Multiple turns share this run link, so Turn ${ph({ number: turnNumber })} cannot be matched unambiguously from the transcript. Open the transcript to inspect it directly.`;
+    case 'gap':
+      return t`Live transcript updates had a gap, so Turn ${ph({ number: turnNumber })} cannot be verified from the transcript. Reload or open the transcript.`;
+    case 'unavailable':
+      return t`This turn entry has no recorded input and no child transcript is available.`;
+    case 'not_loaded':
+      return link.partialReason === 'stalled'
+        ? t`Earlier transcript messages could not be loaded completely, so Turn ${ph({ number: turnNumber })} is not in the loaded history. Reload or open the transcript.`
+        : t`Turn ${ph({ number: turnNumber })} is not in the currently loaded transcript page. Load earlier messages or open the transcript.`;
+    case 'not_found':
+      return t`No transcript messages match Turn ${ph({ number: turnNumber })}'s run link, and no direct input was recorded on this turn.`;
+    case 'matched':
+      if (link.run.prompt.status === 'ambiguous') {
+        return t`Multiple prompts share Turn ${ph({ number: turnNumber })}'s run link, so its input cannot be matched unambiguously. Open the transcript to inspect it directly.`;
+      }
+      if (link.partialReason === 'stalled') {
+        return t`Earlier transcript messages could not be loaded completely, so Turn ${ph({ number: turnNumber })}'s input may be in unloaded history. Reload or open the transcript.`;
+      }
+      if (link.partialReason === 'tail') {
+        return t`Turn ${ph({ number: turnNumber })}'s input is not in the currently loaded transcript page. Load earlier messages or open the transcript.`;
+      }
+      return t`No prompt was recorded in the transcript for Turn ${ph({ number: turnNumber })}'s run link.`;
   }
-  if (transcriptEvidence.kind === 'ambiguous') {
-    return t`The child transcript does not have unambiguous turn boundaries for Turn ${ph({ number: turnNumber })}. Open the transcript to inspect it directly.`;
-  }
-  if (transcriptEvidence.kind === 'unavailable') {
-    return t`This turn entry has no recorded input and no child transcript is available.`;
-  }
-  if (!turnRef) {
-    return t`Turn ${ph({ number: turnNumber })} is not in the loaded child transcript, and no direct input was recorded on this turn.`;
-  }
-  return t`No input was recorded for Turn ${ph({ number: turnNumber })}.`;
 }
 
 function turnOutputEmptyMessage(
   name: string,
   turnNumber: number,
   turnSettled: boolean,
-  transcriptEvidence: TranscriptTurnEvidence,
-  turnRef: ConversationTurnRef | undefined,
+  link: TurnRunLink,
 ): string {
   if (!turnSettled) {
     return t`Hasn't returned yet. ${ph({ name })} is still working.`;
   }
-  if (transcriptEvidence.kind === 'loading') {
+  if (link.kind === 'loading') {
     return t`Loading the output…`;
   }
-  if (transcriptEvidence.kind === 'partial') {
-    if (transcriptEvidence.reason === 'gap') {
-      return t`Live transcript updates had a gap, so Turn ${ph({ number: turnNumber })} cannot be matched by turn number. Reload or open the transcript.`;
-    }
-    if (transcriptEvidence.reason === 'stalled') {
-      return t`Earlier transcript messages could not be loaded completely, so Turn ${ph({ number: turnNumber })} cannot be matched by turn number. Reload or open the transcript.`;
-    }
-    return t`Earlier transcript messages are not loaded, so Turn ${ph({ number: turnNumber })} cannot be matched by turn number. Load earlier messages or open the transcript.`;
+  switch (link.kind) {
+    case 'missing_run_id':
+      return t`This turn has no run link, so its output cannot be matched from the transcript. Open the transcript to inspect it directly.`;
+    case 'shared_run_id':
+      return t`Multiple turns share this run link, so Turn ${ph({ number: turnNumber })} cannot be matched unambiguously from the transcript. Open the transcript to inspect it directly.`;
+    case 'gap':
+      return t`Live transcript updates had a gap, so Turn ${ph({ number: turnNumber })} cannot be verified from the transcript. Reload or open the transcript.`;
+    case 'unavailable':
+      return t`This turn entry has no recorded output and no child transcript is available.`;
+    case 'not_loaded':
+      return link.partialReason === 'stalled'
+        ? t`Earlier transcript messages could not be loaded completely, so Turn ${ph({ number: turnNumber })} is not in the loaded history. Reload or open the transcript.`
+        : t`Turn ${ph({ number: turnNumber })} is not in the currently loaded transcript page. Load earlier messages or open the transcript.`;
+    case 'not_found':
+      return t`No transcript messages match Turn ${ph({ number: turnNumber })}'s run link, and no direct output was recorded on this turn.`;
+    case 'matched':
+      if (link.run.finalAnswer.status === 'ambiguous') {
+        return t`Multiple prompts share Turn ${ph({ number: turnNumber })}'s run link, so its output cannot be matched unambiguously. Open the transcript to inspect it directly.`;
+      }
+      if (link.run.finalAnswer.status === 'intermediate') {
+        return t`Only intermediate activity was found for Turn ${ph({ number: turnNumber })}'s run link, with no completed final output. Open the transcript to inspect it directly.`;
+      }
+      if (link.partialReason === 'stalled') {
+        return t`Earlier transcript messages could not be loaded completely, so Turn ${ph({ number: turnNumber })}'s output could not be verified. Reload or open the transcript.`;
+      }
+      if (link.partialReason === 'tail') {
+        return t`No completed output for Turn ${ph({ number: turnNumber })}'s run link is in the currently loaded transcript page. Load earlier messages or open the transcript.`;
+      }
+      return t`No completed output was recorded in the transcript for Turn ${ph({ number: turnNumber })}'s run link.`;
   }
-  if (transcriptEvidence.kind === 'ambiguous') {
-    return t`The child transcript does not have unambiguous turn boundaries for Turn ${ph({ number: turnNumber })}. Open the transcript to inspect it directly.`;
-  }
-  if (transcriptEvidence.kind === 'unavailable') {
-    return t`This turn entry has no recorded output and no child transcript is available.`;
-  }
-  if (!turnRef) {
-    return t`Turn ${ph({ number: turnNumber })} is not in the loaded child transcript, and no direct output was recorded on this turn.`;
-  }
-  return t`No output was recorded for Turn ${ph({ number: turnNumber })}.`;
 }
 
 const PREVIEW_DELEGATION_PARSE_LIMIT = 4096;
@@ -403,43 +550,35 @@ const PREVIEW_DELEGATION_PARSE_LIMIT = 4096;
 /** Compute a cheap single-line preview for one collapsed turn row without parsing full text. */
 function turnRowPreview(
   entry: FlowCallTurn,
-  turnRef: ConversationTurnRef | undefined,
-  fallbackLastOutputText?: string,
-  fallbackFirstInput?: { raw?: unknown; text?: string },
+  link: TurnRunLink,
+  turnSettled: boolean,
+  provenFirstInput?: { raw?: unknown; text?: string },
 ): string {
   const directOutput = samplePayloadValue(entry.answer) || samplePayloadValue(entry.output);
   if (directOutput) return formatInlinePreview(directOutput);
 
-  if (turnRef) {
-    for (let i = turnRef.assistantBlocks.length - 1; i >= 0; i -= 1) {
-      const block = turnRef.assistantBlocks[i];
-      if (block?.type === 'text' && block.text.trim()) {
-        return formatInlinePreview(block.text.slice(0, PREVIEW_SAMPLE_CHARS));
-      }
-    }
-  }
-
-  if (fallbackLastOutputText) {
-    return formatInlinePreview(fallbackLastOutputText.slice(0, PREVIEW_SAMPLE_CHARS));
+  if (turnSettled && link.kind === 'matched' && link.run.finalAnswer.status === 'matched') {
+    return formatInlinePreview(link.run.finalAnswer.text.slice(0, PREVIEW_SAMPLE_CHARS));
   }
 
   const directInput = samplePayloadValue(entry.input);
   if (directInput) return formatInlinePreview(directInput);
 
-  if (turnRef?.promptText) {
-    const sample =
-      turnRef.promptText.length <= PREVIEW_DELEGATION_PARSE_LIMIT
-        ? delegationPrompt(turnRef.promptText)
-        : turnRef.promptText.slice(0, PREVIEW_SAMPLE_CHARS);
-    if (sample.trim()) return formatInlinePreview(sample.slice(0, PREVIEW_SAMPLE_CHARS));
+  if (provenFirstInput?.text) {
+    return formatInlinePreview(provenFirstInput.text.slice(0, PREVIEW_SAMPLE_CHARS));
+  }
+  if (provenFirstInput?.raw !== undefined) {
+    const sampled = samplePayloadValue(provenFirstInput.raw);
+    if (sampled) return formatInlinePreview(sampled);
   }
 
-  if (fallbackFirstInput?.text) {
-    return formatInlinePreview(fallbackFirstInput.text.slice(0, PREVIEW_SAMPLE_CHARS));
-  }
-  if (fallbackFirstInput?.raw !== undefined) {
-    const sampled = samplePayloadValue(fallbackFirstInput.raw);
-    if (sampled) return formatInlinePreview(sampled);
+  if (link.kind === 'matched' && link.run.prompt.status === 'matched') {
+    const promptText = link.run.prompt.text;
+    const sample =
+      promptText.length <= PREVIEW_DELEGATION_PARSE_LIMIT
+        ? delegationPrompt(promptText)
+        : promptText.slice(0, PREVIEW_SAMPLE_CHARS);
+    if (sample.trim()) return formatInlinePreview(sample.slice(0, PREVIEW_SAMPLE_CHARS));
   }
   return '';
 }
@@ -456,63 +595,50 @@ function turnDurationMs(startedAt?: string, completedAt?: string): number | unde
 function StepTurnBody({
   name,
   entry,
-  allowStepOutputFallback,
-  turnRef,
-  transcriptEvidence,
+  link,
   turnSettled,
-  fallbackFirstInput,
-  directStepOutputText,
-  directStepOutputRaw,
+  provenFirstInput,
   isFetchingInput,
 }: {
   name: string;
   entry: FlowCallTurn;
-  allowStepOutputFallback: boolean;
-  turnRef: ConversationTurnRef | undefined;
-  transcriptEvidence: TranscriptTurnEvidence;
+  link: TurnRunLink;
   turnSettled: boolean;
-  fallbackFirstInput: { raw?: unknown; text?: string };
-  directStepOutputText?: string;
-  directStepOutputRaw?: unknown;
+  provenFirstInput?: { raw?: unknown; text?: string };
   isFetchingInput: boolean;
 }) {
   const { inputParsed, outputText, outputRaw } = useMemo(() => {
-    const transcriptTurn = resolveConversationTurnText(turnRef);
     const hasDirectInput = hasExplicitTurnInput(entry);
-    const hasFallbackFirst =
-      entry.turn === 1 &&
-      (fallbackFirstInput.raw !== undefined || Boolean(fallbackFirstInput.text?.trim()));
+    const hasProvenFirst =
+      provenFirstInput !== undefined &&
+      (provenFirstInput.raw !== undefined || Boolean(provenFirstInput.text?.trim()));
+    const matchedPrompt =
+      link.kind === 'matched' && link.run.prompt.status === 'matched'
+        ? link.run.prompt.text
+        : undefined;
     const resolvedInput = hasDirectInput
       ? { raw: entry.input, text: undefined }
-      : hasFallbackFirst
-        ? fallbackFirstInput
-        : transcriptTurn.userText
-          ? parseDelegatedInput(transcriptTurn.userText)
+      : hasProvenFirst
+        ? provenFirstInput
+        : matchedPrompt
+          ? parseDelegatedInput(matchedPrompt)
           : { raw: undefined, text: undefined };
 
     const directOutputText = explicitTurnOutputText(entry);
-    const resolvedOutputText =
-      directOutputText ||
-      transcriptTurn.finalAnswer ||
-      (allowStepOutputFallback ? directStepOutputText : undefined);
+    const matchedOutputText =
+      turnSettled && link.kind === 'matched' && link.run.finalAnswer.status === 'matched'
+        ? link.run.finalAnswer.text
+        : undefined;
+    const resolvedOutputText = directOutputText || matchedOutputText;
     const resolvedOutputRaw =
-      entry.output !== undefined
-        ? entry.output
-        : resolvedOutputText ?? (allowStepOutputFallback ? directStepOutputRaw : undefined);
+      entry.output !== undefined ? entry.output : resolvedOutputText;
 
     return {
       inputParsed: resolvedInput,
       outputText: resolvedOutputText,
       outputRaw: resolvedOutputRaw,
     };
-  }, [
-    allowStepOutputFallback,
-    directStepOutputRaw,
-    directStepOutputText,
-    entry,
-    fallbackFirstInput,
-    turnRef,
-  ]);
+  }, [entry, link, provenFirstInput, turnSettled]);
 
   const turnNumber = entry.turn;
 
@@ -520,12 +646,7 @@ function StepTurnBody({
     <div className="grid min-w-0 gap-3 pb-3 pl-5 pt-1" data-slot="flow-step-turn-body">
       <FlowPayloadSection
         dialogTitle={t`${ph({ name })}, Turn ${ph({ number: turnNumber })}: Input`}
-        emptyMessage={turnInputEmptyMessage(
-          turnNumber,
-          transcriptEvidence,
-          turnRef,
-          isFetchingInput,
-        )}
+        emptyMessage={turnInputEmptyMessage(turnNumber, turnSettled, link, isFetchingInput)}
         label={t`Input`}
         previewLines={3}
         raw={inputParsed.raw}
@@ -534,13 +655,7 @@ function StepTurnBody({
 
       <FlowPayloadSection
         dialogTitle={t`${ph({ name })}, Turn ${ph({ number: turnNumber })}: Output`}
-        emptyMessage={turnOutputEmptyMessage(
-          name,
-          turnNumber,
-          turnSettled,
-          transcriptEvidence,
-          turnRef,
-        )}
+        emptyMessage={turnOutputEmptyMessage(name, turnNumber, turnSettled, link)}
         label={t`Output`}
         previewLines={4}
         raw={outputRaw}
@@ -561,23 +676,17 @@ function StepTurnsSection({
   onReloadTranscript,
   isReloadingTranscript,
   fallbackFirstInput,
-  directStepOutputText,
-  directStepOutputRaw,
-  stepSettled,
   isFetchingInput,
   onOpenTranscript,
 }: {
   stepKey: string;
   name: string;
   turns: readonly FlowCallTurn[];
-  transcriptEvidence: TranscriptTurnEvidence;
+  transcriptEvidence: TranscriptRunEvidence;
   earlier?: EarlierMessages;
   onReloadTranscript?: () => void;
   isReloadingTranscript?: boolean;
   fallbackFirstInput: { raw?: unknown; text?: string };
-  directStepOutputText?: string;
-  directStepOutputRaw?: unknown;
-  stepSettled: boolean;
   isFetchingInput: boolean;
   onOpenTranscript?: () => void;
 }) {
@@ -597,27 +706,112 @@ function StepTurnsSection({
   const listRef = useRef<HTMLDivElement>(null);
   const scrollable = ordered.length > SCROLLABLE_TURNS_THRESHOLD;
   const userInteractedRef = useRef(false);
-  const hasTranscript = transcriptEvidence.kind === 'full' && transcriptEvidence.turns.length > 0;
-  const needsTranscriptEvidence = useMemo(
+  const hasTranscript = transcriptEvidence.kind === 'ready' && transcriptEvidence.byRunId.size > 0;
+
+  const turn1Count = useMemo(
+    () => ordered.filter((entry) => entry.turn === 1).length,
+    [ordered],
+  );
+  const hasProvenFirstInput =
+    turn1Count === 1 &&
+    (fallbackFirstInput.raw !== undefined || Boolean(fallbackFirstInput.text?.trim()));
+
+  const sharedRunIds = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const entry of ordered) {
+      const runId = normalizeRunId(entry.run_id);
+      if (runId) counts.set(runId, (counts.get(runId) ?? 0) + 1);
+    }
+    const duplicates = new Set<string>();
+    for (const [runId, count] of counts) {
+      if (count > 1) duplicates.add(runId);
+    }
+    return duplicates;
+  }, [ordered]);
+
+  const turnRows = useMemo(
     () =>
-      ordered.some((entry, index) => {
-        const isLast = index === ordered.length - 1;
+      ordered.map((entry) => {
         const status = flowCallStatus(entry.status, entry.outcome);
         const turnSettled = !['running', 'waiting', 'proposed'].includes(status.tone);
-        const hasInput =
-          hasExplicitTurnInput(entry) ||
-          (entry.turn === 1 &&
-            (fallbackFirstInput.raw !== undefined || Boolean(fallbackFirstInput.text?.trim())));
-        const hasOutput =
-          !turnSettled ||
-          hasExplicitTurnOutput(entry) ||
-          (isLast &&
-            stepSettled &&
-            (directStepOutputRaw !== undefined || Boolean(directStepOutputText)));
-        return !hasInput || !hasOutput;
+        const link = resolveTurnRunLink(entry, sharedRunIds, transcriptEvidence);
+        const provenFirst =
+          entry.turn === 1 && hasProvenFirstInput ? fallbackFirstInput : undefined;
+        const needsInput = !hasExplicitTurnInput(entry) && provenFirst === undefined;
+        const needsOutput = turnSettled && !hasExplicitTurnOutput(entry);
+        return { entry, status, turnSettled, link, provenFirst, needsInput, needsOutput };
       }),
-    [directStepOutputRaw, directStepOutputText, fallbackFirstInput, ordered, stepSettled],
+    [fallbackFirstInput, hasProvenFirstInput, ordered, sharedRunIds, transcriptEvidence],
   );
+
+  const recovery = useMemo(() => {
+    let needsEarlierTail = false;
+    let needsReloadStalled = false;
+    let needsReloadGap = false;
+    let hasSharedRunId = false;
+    let hasMissingRunId = false;
+    let hasAmbiguousPrompt = false;
+    let partialError: string | undefined;
+
+    for (const row of turnRows) {
+      if (!row.needsInput && !row.needsOutput) continue;
+      const { link } = row;
+      if (link.kind === 'gap') {
+        needsReloadGap = true;
+        if (!partialError && link.error) partialError = link.error;
+      } else if (link.kind === 'not_loaded') {
+        if (link.partialReason === 'stalled') needsReloadStalled = true;
+        else needsEarlierTail = true;
+        if (!partialError && link.error) partialError = link.error;
+      } else if (link.kind === 'matched') {
+        const missingNeededInput = row.needsInput && link.run.prompt.status === 'missing';
+        const missingNeededOutput = row.needsOutput && link.run.finalAnswer.status === 'missing';
+        if (
+          (row.needsInput && link.run.prompt.status === 'ambiguous') ||
+          (row.needsOutput && link.run.finalAnswer.status === 'ambiguous')
+        ) {
+          hasAmbiguousPrompt = true;
+        }
+        if ((missingNeededInput || missingNeededOutput) && link.partialReason) {
+          if (link.partialReason === 'stalled') needsReloadStalled = true;
+          else needsEarlierTail = true;
+          if (!partialError && link.partialError) partialError = link.partialError;
+        }
+      } else if (link.kind === 'shared_run_id') {
+        hasSharedRunId = true;
+      } else if (link.kind === 'missing_run_id') {
+        hasMissingRunId = true;
+      }
+    }
+
+    let note: string | undefined;
+    if (needsReloadGap) {
+      note = partialError
+        ? partialError
+        : t`Live transcript updates had a gap, so turns cannot be verified from the transcript. Reload or open the transcript.`;
+    } else if (needsReloadStalled) {
+      note = partialError
+        ? t`Could not load earlier transcript messages: ${ph({ error: partialError })}`
+        : t`Earlier transcript messages could not be loaded completely. Reload or open the transcript to inspect earlier turns.`;
+    } else if (needsEarlierTail) {
+      note = partialError
+        ? t`Could not load earlier transcript messages: ${ph({ error: partialError })}`
+        : t`Only the latest page of the child transcript is loaded. Load earlier messages or open the transcript to inspect earlier turns.`;
+    } else if (hasSharedRunId) {
+      note = t`Some turns share the same run link and cannot be matched unambiguously from the transcript. Open the transcript to inspect them directly.`;
+    } else if (hasAmbiguousPrompt) {
+      note = t`Some turns have multiple prompts under the same run link and cannot be matched unambiguously. Open the transcript to inspect them directly.`;
+    } else if (hasMissingRunId) {
+      note = t`Some turns have no run link, so their transcript prompts and outputs are not inferred automatically. Open the transcript to inspect them directly.`;
+    }
+
+    return {
+      canLoadEarlier: needsEarlierTail && Boolean(earlier?.hasEarlier),
+      canReloadTranscript:
+        (needsReloadGap || needsReloadStalled) && Boolean(onReloadTranscript),
+      note,
+    };
+  }, [earlier?.hasEarlier, onReloadTranscript, turnRows]);
 
   // For long multi-turn calls, start scrolled to the latest (open) turn without flooding the page.
   // Re-align once the child transcript finishes loading so Turn N's Output is visible too.
@@ -653,10 +847,7 @@ function StepTurnsSection({
           {plural(ordered.length, { one: '# turn', other: '# turns' })}
         </span>
         <div className="flex shrink-0 items-center gap-2">
-          {transcriptEvidence.kind === 'partial' &&
-          transcriptEvidence.reason !== 'gap' &&
-          needsTranscriptEvidence &&
-          earlier?.hasEarlier ? (
+          {recovery.canLoadEarlier && earlier ? (
             <Button
               className="h-auto cursor-pointer gap-0.5 p-0 text-xs font-medium text-primary hover:underline"
               disabled={earlier.loading}
@@ -672,10 +863,7 @@ function StepTurnsSection({
                   : t`Load earlier messages`}
             </Button>
           ) : null}
-          {transcriptEvidence.kind === 'partial' &&
-          (transcriptEvidence.reason === 'gap' || transcriptEvidence.reason === 'stalled') &&
-          needsTranscriptEvidence &&
-          onReloadTranscript ? (
+          {recovery.canReloadTranscript && onReloadTranscript ? (
             <Button
               className="h-auto cursor-pointer gap-0.5 p-0 text-xs font-medium text-primary hover:underline"
               disabled={isReloadingTranscript}
@@ -702,19 +890,12 @@ function StepTurnsSection({
         </div>
       </div>
 
-      {(transcriptEvidence.kind === 'partial' || transcriptEvidence.kind === 'ambiguous') &&
-      needsTranscriptEvidence ? (
+      {recovery.note ? (
         <p
           className="text-xs leading-relaxed text-muted-foreground"
           data-slot="flow-step-turns-partial-note"
         >
-          {transcriptEvidence.kind === 'ambiguous'
-            ? t`The child transcript does not have unambiguous turn boundaries, so prompts and outputs cannot be matched by turn number. Open the transcript to inspect it directly.`
-            : transcriptEvidence.reason === 'gap'
-              ? t`Live transcript updates had a gap, so prompts and outputs cannot be matched by turn number. Reload or open the transcript.`
-              : transcriptEvidence.error
-                ? t`Could not load earlier transcript messages: ${ph({ error: transcriptEvidence.error })}`
-                : t`Only the latest page of the child transcript is loaded. Load earlier messages or open the transcript to match prompts and outputs by turn number.`}
+          {recovery.note}
         </p>
       ) : null}
 
@@ -731,30 +912,18 @@ function StepTurnsSection({
         }}
         ref={listRef}
       >
-        {ordered.map((entry, index) => {
+        {turnRows.map(({ entry, status, turnSettled, link, provenFirst }, index) => {
           const turnNumber = entry.turn;
           const isOpen = openTurns.has(turnNumber);
-          const isLast = index === ordered.length - 1;
-          const status = flowCallStatus(entry.status, entry.outcome);
-          const turnSettled = !['running', 'waiting', 'proposed'].includes(status.tone);
-          const allowStepOutputFallback = isLast && turnSettled && stepSettled;
           const duration = rowDuration(turnDurationMs(entry.started_at, entry.completed_at));
-          const turnRef = resolveTranscriptTurnRef(transcriptEvidence, turnNumber);
-          const preview = isOpen
-            ? ''
-            : turnRowPreview(
-                entry,
-                turnRef,
-                allowStepOutputFallback ? directStepOutputText : undefined,
-                turnNumber === 1 ? fallbackFirstInput : undefined,
-              );
+          const preview = isOpen ? '' : turnRowPreview(entry, link, turnSettled, provenFirst);
 
           return (
             <div
               className="min-w-0"
               data-open={isOpen ? 'true' : 'false'}
               data-slot="flow-step-turn"
-              key={`${entry.invocation || entry.handle || 'turn'}:${turnNumber}`}
+              key={`${entry.invocation || entry.handle || entry.run_id || 'turn'}:${turnNumber}:${index}`}
             >
               <button
                 aria-expanded={isOpen}
@@ -791,15 +960,11 @@ function StepTurnsSection({
 
               {isOpen ? (
                 <StepTurnBody
-                  allowStepOutputFallback={allowStepOutputFallback}
-                  directStepOutputRaw={directStepOutputRaw}
-                  directStepOutputText={directStepOutputText}
                   entry={entry}
-                  fallbackFirstInput={fallbackFirstInput}
                   isFetchingInput={isFetchingInput}
+                  link={link}
                   name={name}
-                  transcriptEvidence={transcriptEvidence}
-                  turnRef={turnRef}
+                  provenFirstInput={provenFirst}
                   turnSettled={turnSettled}
                 />
               ) : null}
@@ -1110,7 +1275,16 @@ function WorkflowStepBand({
     sessionId ? (state.entities.sessions[sessionId]?.workspace_id ?? '') : '',
   );
   const showTurnHistory = shouldShowTurnHistory(step.turns);
-  const needsFirstTurnInput = !showTurnHistory || Boolean(step.turns?.some((entry) => entry.turn === 1));
+  const turn1Entry = useMemo(() => {
+    const matches = (step.turns ?? []).filter((entry) => entry.turn === 1);
+    return matches.length === 1 ? matches[0] : undefined;
+  }, [step.turns]);
+  const needsFirstTurnInput = !showTurnHistory || Boolean(turn1Entry);
+  const firstTurnInputHandle = showTurnHistory
+    ? turn1Entry
+      ? turn1Entry.handle || step.handle
+      : undefined
+    : step.handle;
   const turnHandle = useMemo(
     () => [...(step.turns ?? [])].reverse().find((entry) => entry.handle)?.handle,
     [step.turns],
@@ -1125,8 +1299,11 @@ function WorkflowStepBand({
   const hasWrittenInput = step.input !== undefined && step.input !== null && step.input !== '';
   const fetchedInput = useFlowTaskInput(
     sessionId,
-    step.handle,
-    !hasWrittenInput && needsFirstTurnInput && step.kind !== 'action' && Boolean(step.handle),
+    firstTurnInputHandle,
+    !hasWrittenInput &&
+      needsFirstTurnInput &&
+      step.kind !== 'action' &&
+      Boolean(firstTurnInputHandle),
   );
 
   const liveTranscript = useLiveSessionTranscript(workspaceId, childSessionId, 'flow-step');
@@ -1134,13 +1311,13 @@ function WorkflowStepBand({
     () => extractRecentActivity(liveTranscript.messages, liveTranscript.entities.tools, settled),
     [liveTranscript.messages, liveTranscript.entities.tools, settled],
   );
-  const conversationTurnRefs = useMemo(
-    () => extractConversationTurnRefs(liveTranscript.messages),
+  const visibleRuns = useMemo(
+    () => indexVisibleRunEvidence(liveTranscript.messages),
     [liveTranscript.messages],
   );
   const transcriptEvidence = useMemo(
-    () => buildTranscriptTurnEvidence(childSessionId, liveTranscript, conversationTurnRefs),
-    [childSessionId, conversationTurnRefs, liveTranscript],
+    () => buildTranscriptRunEvidence(childSessionId, liveTranscript, visibleRuns),
+    [childSessionId, liveTranscript, visibleRuns],
   );
 
   const directOutputText = typeof step.output === 'string' ? step.output.trim() : undefined;
@@ -1241,8 +1418,6 @@ function WorkflowStepBand({
 
       {showTurnHistory ? (
         <StepTurnsSection
-          directStepOutputRaw={hasDirectOutput ? step.output : undefined}
-          directStepOutputText={directOutputText}
           earlier={liveTranscript.earlier}
           fallbackFirstInput={parsedInput}
           isFetchingInput={needsFirstTurnInput && fetchedInput.isFetching}
@@ -1253,7 +1428,6 @@ function WorkflowStepBand({
           }
           onReloadTranscript={liveTranscript.reload}
           stepKey={step.handle || turnHandle || step.id}
-          stepSettled={settled}
           transcriptEvidence={transcriptEvidence}
           turns={step.turns!}
         />
@@ -1373,7 +1547,16 @@ function MemberStepBand({
     sessionId ? (state.entities.sessions[sessionId]?.workspace_id ?? '') : '',
   );
   const showTurnHistory = shouldShowTurnHistory(member.turns);
-  const needsFirstTurnInput = !showTurnHistory || Boolean(member.turns?.some((entry) => entry.turn === 1));
+  const turn1Entry = useMemo(() => {
+    const matches = (member.turns ?? []).filter((entry) => entry.turn === 1);
+    return matches.length === 1 ? matches[0] : undefined;
+  }, [member.turns]);
+  const needsFirstTurnInput = !showTurnHistory || Boolean(turn1Entry);
+  const firstTurnInputHandle = showTurnHistory
+    ? turn1Entry
+      ? turn1Entry.handle || member.handle
+      : undefined
+    : member.handle;
   const turnHandle = useMemo(
     () => [...(member.turns ?? [])].reverse().find((entry) => entry.handle)?.handle,
     [member.turns],
@@ -1388,8 +1571,8 @@ function MemberStepBand({
   const hasWrittenInput = member.input !== undefined && member.input !== null && member.input !== '';
   const fetchedInput = useFlowTaskInput(
     sessionId,
-    member.handle,
-    !hasWrittenInput && needsFirstTurnInput && Boolean(member.handle),
+    firstTurnInputHandle,
+    !hasWrittenInput && needsFirstTurnInput && Boolean(firstTurnInputHandle),
   );
 
   const liveTranscript = useLiveSessionTranscript(workspaceId, childSessionId, 'flow-step');
@@ -1397,13 +1580,13 @@ function MemberStepBand({
     () => extractRecentActivity(liveTranscript.messages, liveTranscript.entities.tools, settled),
     [liveTranscript.messages, liveTranscript.entities.tools, settled],
   );
-  const conversationTurnRefs = useMemo(
-    () => extractConversationTurnRefs(liveTranscript.messages),
+  const visibleRuns = useMemo(
+    () => indexVisibleRunEvidence(liveTranscript.messages),
     [liveTranscript.messages],
   );
   const transcriptEvidence = useMemo(
-    () => buildTranscriptTurnEvidence(childSessionId, liveTranscript, conversationTurnRefs),
-    [childSessionId, conversationTurnRefs, liveTranscript],
+    () => buildTranscriptRunEvidence(childSessionId, liveTranscript, visibleRuns),
+    [childSessionId, liveTranscript, visibleRuns],
   );
 
   const directOutputText = typeof member.output === 'string' ? member.output.trim() : undefined;
@@ -1439,8 +1622,6 @@ function MemberStepBand({
     >
       {showTurnHistory ? (
         <StepTurnsSection
-          directStepOutputRaw={hasDirectOutput ? member.output : undefined}
-          directStepOutputText={directOutputText}
           earlier={liveTranscript.earlier}
           fallbackFirstInput={parsedInput}
           isFetchingInput={needsFirstTurnInput && fetchedInput.isFetching}
@@ -1451,7 +1632,6 @@ function MemberStepBand({
           }
           onReloadTranscript={liveTranscript.reload}
           stepKey={member.handle || turnHandle || member.key}
-          stepSettled={settled}
           transcriptEvidence={transcriptEvidence}
           turns={member.turns!}
         />

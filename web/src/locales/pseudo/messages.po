@@ -18958,11 +18958,19 @@ msgid "Earlier threads"
 msgstr ""
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Earlier transcript messages are not loaded, so Turn {number} cannot be matched by turn number. Load earlier messages or open the transcript."
+msgid "Earlier transcript messages could not be loaded completely, so Turn {number} is not in the loaded history. Reload or open the transcript."
 msgstr ""
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Earlier transcript messages could not be loaded completely, so Turn {number} cannot be matched by turn number. Reload or open the transcript."
+msgid "Earlier transcript messages could not be loaded completely, so Turn {number}'s input may be in unloaded history. Reload or open the transcript."
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Earlier transcript messages could not be loaded completely, so Turn {number}'s output could not be verified. Reload or open the transcript."
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Earlier transcript messages could not be loaded completely. Reload or open the transcript to inspect earlier turns."
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
@@ -25864,11 +25872,11 @@ msgid "Live terminal output"
 msgstr ""
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Live transcript updates had a gap, so prompts and outputs cannot be matched by turn number. Reload or open the transcript."
+msgid "Live transcript updates had a gap, so Turn {number} cannot be verified from the transcript. Reload or open the transcript."
 msgstr ""
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Live transcript updates had a gap, so Turn {number} cannot be matched by turn number. Reload or open the transcript."
+msgid "Live transcript updates had a gap, so turns cannot be verified from the transcript. Reload or open the transcript."
 msgstr ""
 
 #: src/routes/activity-page.tsx
@@ -28846,6 +28854,18 @@ msgstr ""
 msgid "Multimodal"
 msgstr ""
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Multiple prompts share Turn {number}'s run link, so its input cannot be matched unambiguously. Open the transcript to inspect it directly."
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Multiple prompts share Turn {number}'s run link, so its output cannot be matched unambiguously. Open the transcript to inspect it directly."
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Multiple turns share this run link, so Turn {number} cannot be matched unambiguously from the transcript. Open the transcript to inspect it directly."
+msgstr ""
+
 #: src/components/clio/settings-voice.tsx
 msgid "Mute other sound while I speak"
 msgstr ""
@@ -29761,6 +29781,14 @@ msgstr ""
 msgid "No completed content is available."
 msgstr ""
 
+#: src/components/clio/flow-step-details.tsx
+msgid "No completed output for Turn {number}'s run link is in the currently loaded transcript page. Load earlier messages or open the transcript."
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "No completed output was recorded in the transcript for Turn {number}'s run link."
+msgstr ""
+
 #: src/components/clio/async-task-list.tsx
 msgid "No completed work."
 msgstr ""
@@ -30049,11 +30077,11 @@ msgid "No infrastructure operations yet."
 msgstr ""
 
 #: src/components/clio/flow-step-details.tsx
-msgid "No input was recorded for Turn {number}."
+msgid "No input was recorded here."
 msgstr ""
 
 #: src/components/clio/flow-step-details.tsx
-msgid "No input was recorded here."
+msgid "No input was recorded on this turn, and it does not have a confirmed run link yet. Open the transcript to inspect it directly."
 msgstr ""
 
 #: src/components/clio/settings-tool-detail.tsx
@@ -30430,10 +30458,6 @@ msgid "No output recorded"
 msgstr ""
 
 #: src/components/clio/flow-step-details.tsx
-msgid "No output was recorded for Turn {number}."
-msgstr ""
-
-#: src/components/clio/flow-step-details.tsx
 msgid "No output was recorded."
 msgstr ""
 
@@ -30564,6 +30588,10 @@ msgstr ""
 
 #: src/components/clio/settings-prompts.tsx
 msgid "No prompt families in this view."
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "No prompt was recorded in the transcript for Turn {number}'s run link."
 msgstr ""
 
 #: src/components/clio/tool-operation.ts
@@ -30939,6 +30967,14 @@ msgstr ""
 
 #: src/components/clio/catalog-toolset.tsx
 msgid "No tools were reported."
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "No transcript messages match Turn {number}'s run link, and no direct input was recorded on this turn."
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "No transcript messages match Turn {number}'s run link, and no direct output was recorded on this turn."
 msgstr ""
 
 #: src/components/clio/source-review-panel.tsx
@@ -32414,6 +32450,10 @@ msgstr ""
 msgid "Only if the agent asks for one. It's kept in memory only."
 msgstr ""
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Only intermediate activity was found for Turn {number}'s run link, with no completed final output. Open the transcript to inspect it directly."
+msgstr ""
+
 #: src/components/clio/ndp-browser-tab.tsx
 #: src/components/clio/ndp-source-picker.tsx
 msgid "Only my groups"
@@ -32436,7 +32476,7 @@ msgid "Only the final answer is kept."
 msgstr ""
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Only the latest page of the child transcript is loaded. Load earlier messages or open the transcript to match prompts and outputs by turn number."
+msgid "Only the latest page of the child transcript is loaded. Load earlier messages or open the transcript to inspect earlier turns."
 msgstr ""
 
 #: src/components/clio/provenance-connections.tsx
@@ -45189,6 +45229,18 @@ msgstr ""
 msgid "Some tools differ from their default. Choose a value to set them all."
 msgstr ""
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Some turns have multiple prompts under the same run link and cannot be matched unambiguously. Open the transcript to inspect them directly."
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Some turns have no run link, so their transcript prompts and outputs are not inferred automatically. Open the transcript to inspect them directly."
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Some turns share the same run link and cannot be matched unambiguously from the transcript. Open the transcript to inspect them directly."
+msgstr ""
+
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "Some updates may be missing"
 msgstr ""
@@ -48085,14 +48137,6 @@ msgstr ""
 
 #: src/widget-gallery-scenarios.ts
 msgid "The checked results will be available to the team."
-msgstr ""
-
-#: src/components/clio/flow-step-details.tsx
-msgid "The child transcript does not have unambiguous turn boundaries for Turn {number}. Open the transcript to inspect it directly."
-msgstr ""
-
-#: src/components/clio/flow-step-details.tsx
-msgid "The child transcript does not have unambiguous turn boundaries, so prompts and outputs cannot be matched by turn number. Open the transcript to inspect it directly."
 msgstr ""
 
 #: src/components/clio/source-fields.tsx
@@ -51311,6 +51355,14 @@ msgstr ""
 msgid "This turn entry has no recorded output and no child transcript is available."
 msgstr ""
 
+#: src/components/clio/flow-step-details.tsx
+msgid "This turn has no run link, so its input cannot be matched from the transcript. Open the transcript to inspect it directly."
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "This turn has no run link, so its output cannot be matched from the transcript. Open the transcript to inspect it directly."
+msgstr ""
+
 #: src/lib/school/tutorials/basics.ts
 msgid "This two-minute walkthrough uses a practice conversation, so nothing you do in it is sent or saved. Press Esc to leave at any time."
 msgstr ""
@@ -52312,11 +52364,11 @@ msgid "Turn {number}"
 msgstr ""
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Turn {number} is not in the loaded child transcript, and no direct input was recorded on this turn."
+msgid "Turn {number} is not in the currently loaded transcript page. Load earlier messages or open the transcript."
 msgstr ""
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Turn {number} is not in the loaded child transcript, and no direct output was recorded on this turn."
+msgid "Turn {number}'s input is not in the currently loaded transcript page. Load earlier messages or open the transcript."
 msgstr ""
 
 #: src/components/clio/settings-usage.tsx

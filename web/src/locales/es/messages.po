@@ -18966,12 +18966,20 @@ msgid "Earlier threads"
 msgstr "Hilos anteriores"
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Earlier transcript messages are not loaded, so Turn {number} cannot be matched by turn number. Load earlier messages or open the transcript."
-msgstr "Los mensajes anteriores de la transcripción no están cargados, por lo que el Turno {number} no puede emparejarse por número de turno. Cargue mensajes anteriores o abra la transcripción."
+msgid "Earlier transcript messages could not be loaded completely, so Turn {number} is not in the loaded history. Reload or open the transcript."
+msgstr "No se pudieron cargar por completo los mensajes anteriores de la transcripción, por lo que el Turno {number} no aparece en el historial cargado. Recargue o abra la transcripción."
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Earlier transcript messages could not be loaded completely, so Turn {number} cannot be matched by turn number. Reload or open the transcript."
-msgstr "No se pudieron cargar completamente los mensajes anteriores de la transcripción, por lo que el Turno {number} no puede emparejarse por número de turno. Recargue o abra la transcripción."
+msgid "Earlier transcript messages could not be loaded completely, so Turn {number}'s input may be in unloaded history. Reload or open the transcript."
+msgstr "No se pudieron cargar por completo los mensajes anteriores de la transcripción, por lo que la entrada del Turno {number} puede estar en el historial no cargado. Recargue o abra la transcripción."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Earlier transcript messages could not be loaded completely, so Turn {number}'s output could not be verified. Reload or open the transcript."
+msgstr "No se pudieron cargar por completo los mensajes anteriores de la transcripción, por lo que no se pudo verificar la salida del Turno {number}. Recargue o abra la transcripción."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Earlier transcript messages could not be loaded completely. Reload or open the transcript to inspect earlier turns."
+msgstr "No se pudieron cargar por completo los mensajes anteriores de la transcripción. Recargue o abra la transcripción para inspeccionar turnos anteriores."
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Early test group"
@@ -25881,12 +25889,12 @@ msgid "Live terminal output"
 msgstr "Salida del terminal en directo"
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Live transcript updates had a gap, so prompts and outputs cannot be matched by turn number. Reload or open the transcript."
-msgstr "Las actualizaciones en vivo de la transcripción tuvieron una interrupción, por lo que las entradas y salidas no pueden emparejarse por número de turno. Recargue o abra la transcripción."
+msgid "Live transcript updates had a gap, so Turn {number} cannot be verified from the transcript. Reload or open the transcript."
+msgstr "Las actualizaciones en vivo de la transcripción tuvieron una interrupción, por lo que el Turno {number} no puede verificarse desde la transcripción. Recargue o abra la transcripción."
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Live transcript updates had a gap, so Turn {number} cannot be matched by turn number. Reload or open the transcript."
-msgstr "Las actualizaciones en vivo de la transcripción tuvieron una interrupción, por lo que el Turno {number} no puede emparejarse por número de turno. Recargue o abra la transcripción."
+msgid "Live transcript updates had a gap, so turns cannot be verified from the transcript. Reload or open the transcript."
+msgstr "Las actualizaciones en vivo de la transcripción tuvieron una interrupción, por lo que los turnos no pueden verificarse desde la transcripción. Recargue o abra la transcripción."
 
 #: src/routes/activity-page.tsx
 msgid "Live view"
@@ -28863,6 +28871,18 @@ msgstr "Multilingüe"
 msgid "Multimodal"
 msgstr "Multimodal"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Multiple prompts share Turn {number}'s run link, so its input cannot be matched unambiguously. Open the transcript to inspect it directly."
+msgstr "Varias solicitudes comparten el vínculo de ejecución del Turno {number}, por lo que su entrada no puede emparejarse de forma inequívoca. Abra la transcripción para inspeccionarla directamente."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Multiple prompts share Turn {number}'s run link, so its output cannot be matched unambiguously. Open the transcript to inspect it directly."
+msgstr "Varias solicitudes comparten el vínculo de ejecución del Turno {number}, por lo que su salida no puede emparejarse de forma inequívoca. Abra la transcripción para inspeccionarla directamente."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Multiple turns share this run link, so Turn {number} cannot be matched unambiguously from the transcript. Open the transcript to inspect it directly."
+msgstr "Varios turnos comparten este vínculo de ejecución, por lo que el Turno {number} no puede emparejarse de forma inequívoca desde la transcripción. Abra la transcripción para inspeccionarlo directamente."
+
 #: src/components/clio/settings-voice.tsx
 msgid "Mute other sound while I speak"
 msgstr "Silenciar otros sonidos mientras hablo"
@@ -29778,6 +29798,14 @@ msgstr "No hay ningún entorno de ejecución compatible con estos archivos en {h
 msgid "No completed content is available."
 msgstr "No hay contenido completado disponible."
 
+#: src/components/clio/flow-step-details.tsx
+msgid "No completed output for Turn {number}'s run link is in the currently loaded transcript page. Load earlier messages or open the transcript."
+msgstr "No hay ninguna salida completada para el vínculo de ejecución del Turno {number} en la página cargada de la transcripción. Cargue mensajes anteriores o abra la transcripción."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "No completed output was recorded in the transcript for Turn {number}'s run link."
+msgstr "No se registró ninguna salida completada en la transcripción para el vínculo de ejecución del Turno {number}."
+
 #: src/components/clio/async-task-list.tsx
 msgid "No completed work."
 msgstr "No hay trabajo completado."
@@ -30066,12 +30094,12 @@ msgid "No infrastructure operations yet."
 msgstr "Aún no hay operaciones de infraestructura."
 
 #: src/components/clio/flow-step-details.tsx
-msgid "No input was recorded for Turn {number}."
-msgstr "No se registró entrada para el Turno {number}."
-
-#: src/components/clio/flow-step-details.tsx
 msgid "No input was recorded here."
 msgstr "No se registró entrada aquí."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "No input was recorded on this turn, and it does not have a confirmed run link yet. Open the transcript to inspect it directly."
+msgstr "No se registró entrada en este turno y todavía no tiene un vínculo de ejecución confirmado. Abra la transcripción para inspeccionarlo directamente."
 
 #: src/components/clio/settings-tool-detail.tsx
 #: src/components/clio/settings-tools.tsx
@@ -30447,10 +30475,6 @@ msgid "No output recorded"
 msgstr "No hay salida registrada"
 
 #: src/components/clio/flow-step-details.tsx
-msgid "No output was recorded for Turn {number}."
-msgstr "No se registró salida para el Turno {number}."
-
-#: src/components/clio/flow-step-details.tsx
 msgid "No output was recorded."
 msgstr "No se registró salida."
 
@@ -30582,6 +30606,10 @@ msgstr "No hay perfiles en esta tabla."
 #: src/components/clio/settings-prompts.tsx
 msgid "No prompt families in this view."
 msgstr "No hay familias de instrucciones en esta vista."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "No prompt was recorded in the transcript for Turn {number}'s run link."
+msgstr "No se registró ninguna solicitud en la transcripción para el vínculo de ejecución del Turno {number}."
 
 #: src/components/clio/tool-operation.ts
 msgid "No provider results"
@@ -30957,6 +30985,14 @@ msgstr "Ninguna herramienta coincide con “{query}”."
 #: src/components/clio/catalog-toolset.tsx
 msgid "No tools were reported."
 msgstr "No se informó de ninguna herramienta."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "No transcript messages match Turn {number}'s run link, and no direct input was recorded on this turn."
+msgstr "Ningún mensaje de la transcripción coincide con el vínculo de ejecución del Turno {number} y no se registró una entrada directa en este turno."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "No transcript messages match Turn {number}'s run link, and no direct output was recorded on this turn."
+msgstr "Ningún mensaje de la transcripción coincide con el vínculo de ejecución del Turno {number} y no se registró una salida directa en este turno."
 
 #: src/components/clio/source-review-panel.tsx
 msgid "No unpublished edits"
@@ -32431,6 +32467,10 @@ msgstr "En línea"
 msgid "Only if the agent asks for one. It's kept in memory only."
 msgstr "Solo si el agente lo pide. Se guarda solo en memoria."
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Only intermediate activity was found for Turn {number}'s run link, with no completed final output. Open the transcript to inspect it directly."
+msgstr "Solo se encontró actividad intermedia para el vínculo de ejecución del Turno {number}, sin salida final completada. Abra la transcripción para inspeccionarla directamente."
+
 #: src/components/clio/ndp-browser-tab.tsx
 #: src/components/clio/ndp-source-picker.tsx
 msgid "Only my groups"
@@ -32453,8 +32493,8 @@ msgid "Only the final answer is kept."
 msgstr "Solo se conserva la respuesta final."
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Only the latest page of the child transcript is loaded. Load earlier messages or open the transcript to match prompts and outputs by turn number."
-msgstr "Solo está cargada la página más reciente de la transcripción secundaria. Cargue mensajes anteriores o abra la transcripción para emparejar entradas y salidas por número de turno."
+msgid "Only the latest page of the child transcript is loaded. Load earlier messages or open the transcript to inspect earlier turns."
+msgstr "Solo está cargada la página más reciente de la transcripción secundaria. Cargue mensajes anteriores o abra la transcripción para inspeccionar turnos anteriores."
 
 #: src/components/clio/provenance-connections.tsx
 msgid "Only the path is saved here. File contents and verification diagnostics stay outside the model and transcript."
@@ -45206,6 +45246,18 @@ msgstr "Algunas herramientas figuran como de escritura hasta que una conversaci�
 msgid "Some tools differ from their default. Choose a value to set them all."
 msgstr "Algunas herramientas difieren de su valor predeterminado. Elige un valor para configurarlas todas."
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Some turns have multiple prompts under the same run link and cannot be matched unambiguously. Open the transcript to inspect them directly."
+msgstr "Algunos turnos tienen varias solicitudes bajo el mismo vínculo de ejecución y no pueden emparejarse de forma inequívoca. Abra la transcripción para inspeccionarlos directamente."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Some turns have no run link, so their transcript prompts and outputs are not inferred automatically. Open the transcript to inspect them directly."
+msgstr "Algunos turnos no tienen vínculo de ejecución, por lo que sus solicitudes y salidas de la transcripción no se infieren automáticamente. Abra la transcripción para inspeccionarlos directamente."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Some turns share the same run link and cannot be matched unambiguously from the transcript. Open the transcript to inspect them directly."
+msgstr "Algunos turnos comparten el mismo vínculo de ejecución y no pueden emparejarse de forma inequívoca desde la transcripción. Abra la transcripción para inspeccionarlos directamente."
+
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "Some updates may be missing"
 msgstr "Puede que falten algunas actualizaciones"
@@ -48104,14 +48156,6 @@ msgstr "El cambio no se deshizo"
 #: src/widget-gallery-scenarios.ts
 msgid "The checked results will be available to the team."
 msgstr "Los resultados revisados estarán disponibles para el equipo."
-
-#: src/components/clio/flow-step-details.tsx
-msgid "The child transcript does not have unambiguous turn boundaries for Turn {number}. Open the transcript to inspect it directly."
-msgstr "La transcripción hija no tiene límites de turno inequívocos para el Turno {number}. Abra la transcripción para inspeccionarla directamente."
-
-#: src/components/clio/flow-step-details.tsx
-msgid "The child transcript does not have unambiguous turn boundaries, so prompts and outputs cannot be matched by turn number. Open the transcript to inspect it directly."
-msgstr "La transcripción hija no tiene límites de turno inequívocos, por lo que las entradas y salidas no pueden emparejarse por número de turno. Abra la transcripción para inspeccionarla directamente."
 
 #: src/components/clio/source-fields.tsx
 msgid "the chosen SSH host"
@@ -51329,6 +51373,14 @@ msgstr "Esta entrada de turno no tiene datos de entrada registrados y no hay nin
 msgid "This turn entry has no recorded output and no child transcript is available."
 msgstr "Esta entrada de turno no tiene salida registrada y no hay ninguna transcripción secundaria disponible."
 
+#: src/components/clio/flow-step-details.tsx
+msgid "This turn has no run link, so its input cannot be matched from the transcript. Open the transcript to inspect it directly."
+msgstr "Este turno no tiene vínculo de ejecución, por lo que su entrada no puede emparejarse desde la transcripción. Abra la transcripción para inspeccionarla directamente."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "This turn has no run link, so its output cannot be matched from the transcript. Open the transcript to inspect it directly."
+msgstr "Este turno no tiene vínculo de ejecución, por lo que su salida no puede emparejarse desde la transcripción. Abra la transcripción para inspeccionarla directamente."
+
 #: src/lib/school/tutorials/basics.ts
 msgid "This two-minute walkthrough uses a practice conversation, so nothing you do in it is sent or saved. Press Esc to leave at any time."
 msgstr "Este recorrido de dos minutos usa una conversación de práctica, así que nada de lo que hagas se envía ni se guarda. Pulsa Esc para salir en cualquier momento."
@@ -52330,12 +52382,12 @@ msgid "Turn {number}"
 msgstr "Turno {number}"
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Turn {number} is not in the loaded child transcript, and no direct input was recorded on this turn."
-msgstr "El Turno {number} no está en la transcripción secundaria cargada y no se registró una entrada directa en este turno."
+msgid "Turn {number} is not in the currently loaded transcript page. Load earlier messages or open the transcript."
+msgstr "El Turno {number} no está en la página cargada actualmente de la transcripción. Cargue mensajes anteriores o abra la transcripción."
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Turn {number} is not in the loaded child transcript, and no direct output was recorded on this turn."
-msgstr "El Turno {number} no está en la transcripción secundaria cargada y no se registró una salida directa en este turno."
+msgid "Turn {number}'s input is not in the currently loaded transcript page. Load earlier messages or open the transcript."
+msgstr "La entrada del Turno {number} no está en la página cargada actualmente de la transcripción. Cargue mensajes anteriores o abra la transcripción."
 
 #: src/components/clio/settings-usage.tsx
 msgid "Turn an account on to let {agent} run delegated work on it without asking."

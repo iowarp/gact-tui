@@ -561,6 +561,57 @@ function resolveExecutionAfter(
   return resolved;
 }
 
+function normalizeTurnRunId(value: string | undefined): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  return trimmed || undefined;
+}
+
+/**
+ * Preserve per-turn identity (`run_id`) and direct payloads when a workflow
+ * execution/view row and its underlying `calls[]` record both carry `turns`.
+ * Only merges when a single unambiguous entry matches by `(turn, invocation)`
+ * or by unique `turn` when invocation is absent.
+ */
+function mergeFlowCallTurns(
+  primary: readonly FlowCallTurn[] | undefined,
+  fallback: readonly FlowCallTurn[] | undefined,
+): FlowCallTurn[] | undefined {
+  if (!primary?.length) return fallback?.length ? [...fallback] : undefined;
+  if (!fallback?.length) return [...primary];
+
+  return primary.map((entry) => {
+    const entryRunId = normalizeTurnRunId(entry.run_id);
+    const hasInvocation = entry.invocation.trim().length > 0;
+    const exactMatches = hasInvocation
+      ? fallback.filter(
+          (candidate) =>
+            candidate.turn === entry.turn && candidate.invocation === entry.invocation,
+        )
+      : [];
+    const fallbackMatches =
+      exactMatches.length > 0
+        ? exactMatches
+        : fallback.filter(
+            (candidate) =>
+              candidate.turn === entry.turn &&
+              (!hasInvocation || candidate.invocation.trim().length === 0),
+          );
+    if (fallbackMatches.length !== 1) return entry;
+    const match = fallbackMatches[0]!;
+    const matchRunId = normalizeTurnRunId(match.run_id);
+    if (entryRunId && matchRunId && entryRunId !== matchRunId) return entry;
+    const mergedRunId = entryRunId ?? matchRunId;
+    return {
+      ...entry,
+      ...(mergedRunId ? { run_id: mergedRunId } : {}),
+      ...(entry.input === undefined && match.input !== undefined ? { input: match.input } : {}),
+      ...(entry.output === undefined && match.output !== undefined ? { output: match.output } : {}),
+      ...(entry.answer === undefined && match.answer !== undefined ? { answer: match.answer } : {}),
+    };
+  });
+}
+
 /** The workflow's steps, in workflow order, then the proposals still waiting for approval. */
 export function workflowSteps(run: FlowRun, agentRef: string): FlowStep[] {
   const replacements = workflowReplacements(run.events);
@@ -601,7 +652,7 @@ export function workflowSteps(run: FlowRun, agentRef: string): FlowStep[] {
       const stepInput = row.input ?? call?.input;
       const stepOutput = row.output ?? row.answer ?? call?.output ?? call?.answer;
       const childSessionId = row.child_session_id ?? call?.child_session_id ?? undefined;
-      const stepTurns = row.turns?.length ? row.turns : call?.turns?.length ? call.turns : undefined;
+      const stepTurns = mergeFlowCallTurns(row.turns, call?.turns);
       const editorName =
         (row.added_by && row.added_by !== replaces?.original ? row.added_by : '') ||
         (replaces && replaces.editor && replaces.editor !== replaces.original
@@ -678,7 +729,7 @@ export function workflowSteps(run: FlowRun, agentRef: string): FlowStep[] {
         : undefined);
     const stepOutput = step.output ?? step.answer ?? call?.output ?? call?.answer;
     const childSessionId = step.child_session_id ?? call?.child_session_id ?? undefined;
-    const stepTurns = step.turns?.length ? step.turns : call?.turns?.length ? call.turns : undefined;
+    const stepTurns = mergeFlowCallTurns(step.turns, call?.turns);
     const attempts = stepTurns && stepTurns.length > 1 ? 1 : stepAttempts(run, step);
     const rawAddedBy = step.added_by || addedBy.get(step.id) || '';
     const resolvedEditor =

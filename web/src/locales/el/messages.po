@@ -18966,12 +18966,20 @@ msgid "Earlier threads"
 msgstr "Παλαιότερα νήματα"
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Earlier transcript messages are not loaded, so Turn {number} cannot be matched by turn number. Load earlier messages or open the transcript."
-msgstr "Τα προηγούμενα μηνύματα της μεταγραφής δεν έχουν φορτωθεί, οπότε ο Γύρος {number} δεν μπορεί να αντιστοιχιστεί με αριθμό γύρου. Φορτώστε προηγούμενα μηνύματα ή ανοίξτε τη μεταγραφή."
+msgid "Earlier transcript messages could not be loaded completely, so Turn {number} is not in the loaded history. Reload or open the transcript."
+msgstr "Δεν ήταν δυνατή η πλήρης φόρτωση των προηγούμενων μηνυμάτων της μεταγραφής, οπότε ο Γύρος {number} δεν περιλαμβάνεται στο φορτωμένο ιστορικό. Επαναφορτώστε ή ανοίξτε τη μεταγραφή."
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Earlier transcript messages could not be loaded completely, so Turn {number} cannot be matched by turn number. Reload or open the transcript."
-msgstr "Δεν ήταν δυνατή η πλήρης φόρτωση των προηγούμενων μηνυμάτων της μεταγραφής, οπότε ο Γύρος {number} δεν μπορεί να αντιστοιχιστεί με αριθμό γύρου. Επαναφορτώστε ή ανοίξτε τη μεταγραφή."
+msgid "Earlier transcript messages could not be loaded completely, so Turn {number}'s input may be in unloaded history. Reload or open the transcript."
+msgstr "Δεν ήταν δυνατή η πλήρης φόρτωση των προηγούμενων μηνυμάτων της μεταγραφής, οπότε η είσοδος του Γύρου {number} ενδέχεται να βρίσκεται σε μη φορτωμένο ιστορικό. Επαναφορτώστε ή ανοίξτε τη μεταγραφή."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Earlier transcript messages could not be loaded completely, so Turn {number}'s output could not be verified. Reload or open the transcript."
+msgstr "Δεν ήταν δυνατή η πλήρης φόρτωση των προηγούμενων μηνυμάτων της μεταγραφής, οπότε δεν ήταν δυνατή η επαλήθευση της εξόδου του Γύρου {number}. Επαναφορτώστε ή ανοίξτε τη μεταγραφή."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Earlier transcript messages could not be loaded completely. Reload or open the transcript to inspect earlier turns."
+msgstr "Δεν ήταν δυνατή η πλήρης φόρτωση των προηγούμενων μηνυμάτων της μεταγραφής. Επαναφορτώστε ή ανοίξτε τη μεταγραφή για να ελέγξετε προηγούμενους γύρους."
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Early test group"
@@ -25881,12 +25889,12 @@ msgid "Live terminal output"
 msgstr "Ζωντανή έξοδος τερματικού"
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Live transcript updates had a gap, so prompts and outputs cannot be matched by turn number. Reload or open the transcript."
-msgstr "Οι ζωντανές ενημερώσεις της μεταγραφής είχαν κενό, οπότε οι είσοδοι και οι έξοδοι δεν μπορούν να αντιστοιχιστούν με αριθμό γύρου. Επαναφορτώστε ή ανοίξτε τη μεταγραφή."
+msgid "Live transcript updates had a gap, so Turn {number} cannot be verified from the transcript. Reload or open the transcript."
+msgstr "Οι ζωντανές ενημερώσεις της μεταγραφής είχαν κενό, οπότε ο Γύρος {number} δεν μπορεί να επαληθευτεί από τη μεταγραφή. Επαναφορτώστε ή ανοίξτε τη μεταγραφή."
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Live transcript updates had a gap, so Turn {number} cannot be matched by turn number. Reload or open the transcript."
-msgstr "Οι ζωντανές ενημερώσεις της μεταγραφής είχαν κενό, οπότε ο Γύρος {number} δεν μπορεί να αντιστοιχιστεί με αριθμό γύρου. Επαναφορτώστε ή ανοίξτε τη μεταγραφή."
+msgid "Live transcript updates had a gap, so turns cannot be verified from the transcript. Reload or open the transcript."
+msgstr "Οι ζωντανές ενημερώσεις της μεταγραφής είχαν κενό, οπότε οι γύροι δεν μπορούν να επαληθευτούν από τη μεταγραφή. Επαναφορτώστε ή ανοίξτε τη μεταγραφή."
 
 #: src/routes/activity-page.tsx
 msgid "Live view"
@@ -28863,6 +28871,18 @@ msgstr "Πολύγλωσσο"
 msgid "Multimodal"
 msgstr "Πολυτροπικό"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Multiple prompts share Turn {number}'s run link, so its input cannot be matched unambiguously. Open the transcript to inspect it directly."
+msgstr "Πολλές προτροπές μοιράζονται τον σύνδεσμο εκτέλεσης του Γύρου {number}, οπότε η είσοδός του δεν μπορεί να αντιστοιχιστεί με σαφήνεια. Ανοίξτε τη μεταγραφή για άμεσο έλεγχο."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Multiple prompts share Turn {number}'s run link, so its output cannot be matched unambiguously. Open the transcript to inspect it directly."
+msgstr "Πολλές προτροπές μοιράζονται τον σύνδεσμο εκτέλεσης του Γύρου {number}, οπότε η έξοδός του δεν μπορεί να αντιστοιχιστεί με σαφήνεια. Ανοίξτε τη μεταγραφή για άμεσο έλεγχο."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Multiple turns share this run link, so Turn {number} cannot be matched unambiguously from the transcript. Open the transcript to inspect it directly."
+msgstr "Πολλοί γύροι μοιράζονται αυτόν τον σύνδεσμο εκτέλεσης, οπότε ο Γύρος {number} δεν μπορεί να αντιστοιχιστεί με σαφήνεια από τη μεταγραφή. Ανοίξτε τη μεταγραφή για άμεσο έλεγχο."
+
 #: src/components/clio/settings-voice.tsx
 msgid "Mute other sound while I speak"
 msgstr "Σίγαση άλλων ήχων όσο μιλάω"
@@ -29778,6 +29798,14 @@ msgstr "Δεν υπάρχει συμβατό περιβάλλον εκτέλεσ
 msgid "No completed content is available."
 msgstr "Δεν υπάρχει διαθέσιμο ολοκληρωμένο περιεχόμενο."
 
+#: src/components/clio/flow-step-details.tsx
+msgid "No completed output for Turn {number}'s run link is in the currently loaded transcript page. Load earlier messages or open the transcript."
+msgstr "Δεν υπάρχει ολοκληρωμένη έξοδος για τον σύνδεσμο εκτέλεσης του Γύρου {number} στην τρέχουσα φορτωμένη σελίδα της μεταγραφής. Φορτώστε προηγούμενα μηνύματα ή ανοίξτε τη μεταγραφή."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "No completed output was recorded in the transcript for Turn {number}'s run link."
+msgstr "Δεν καταγράφηκε ολοκληρωμένη έξοδος στη μεταγραφή για τον σύνδεσμο εκτέλεσης του Γύρου {number}."
+
 #: src/components/clio/async-task-list.tsx
 msgid "No completed work."
 msgstr "Δεν υπάρχει ολοκληρωμένη εργασία."
@@ -30066,12 +30094,12 @@ msgid "No infrastructure operations yet."
 msgstr "Δεν υπάρχουν ακόμη λειτουργίες υποδομής."
 
 #: src/components/clio/flow-step-details.tsx
-msgid "No input was recorded for Turn {number}."
-msgstr "Δεν καταγράφηκε είσοδος για τον Γύρο {number}."
-
-#: src/components/clio/flow-step-details.tsx
 msgid "No input was recorded here."
 msgstr "Δεν καταγράφηκε είσοδος εδώ."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "No input was recorded on this turn, and it does not have a confirmed run link yet. Open the transcript to inspect it directly."
+msgstr "Δεν καταγράφηκε είσοδος σε αυτόν τον γύρο και δεν διαθέτει ακόμη επιβεβαιωμένο σύνδεσμο εκτέλεσης. Ανοίξτε τη μεταγραφή για άμεσο έλεγχο."
 
 #: src/components/clio/settings-tool-detail.tsx
 #: src/components/clio/settings-tools.tsx
@@ -30447,10 +30475,6 @@ msgid "No output recorded"
 msgstr "Δεν καταγράφηκε έξοδος"
 
 #: src/components/clio/flow-step-details.tsx
-msgid "No output was recorded for Turn {number}."
-msgstr "Δεν καταγράφηκε έξοδος για τον Γύρο {number}."
-
-#: src/components/clio/flow-step-details.tsx
 msgid "No output was recorded."
 msgstr "Δεν καταγράφηκε έξοδος."
 
@@ -30582,6 +30606,10 @@ msgstr "Δεν υπάρχουν προφίλ σε αυτόν τον πίνακα
 #: src/components/clio/settings-prompts.tsx
 msgid "No prompt families in this view."
 msgstr "Δεν υπάρχουν οικογένειες προτροπών σε αυτή την προβολή."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "No prompt was recorded in the transcript for Turn {number}'s run link."
+msgstr "Δεν καταγράφηκε προτροπή στη μεταγραφή για τον σύνδεσμο εκτέλεσης του Γύρου {number}."
 
 #: src/components/clio/tool-operation.ts
 msgid "No provider results"
@@ -30957,6 +30985,14 @@ msgstr "Κανένα εργαλείο δεν ταιριάζει με «{query}»
 #: src/components/clio/catalog-toolset.tsx
 msgid "No tools were reported."
 msgstr "Δεν αναφέρθηκαν εργαλεία."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "No transcript messages match Turn {number}'s run link, and no direct input was recorded on this turn."
+msgstr "Κανένα μήνυμα μεταγραφής δεν ταιριάζει με τον σύνδεσμο εκτέλεσης του Γύρου {number} και δεν καταγράφηκε άμεση είσοδος σε αυτόν τον γύρο."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "No transcript messages match Turn {number}'s run link, and no direct output was recorded on this turn."
+msgstr "Κανένα μήνυμα μεταγραφής δεν ταιριάζει με τον σύνδεσμο εκτέλεσης του Γύρου {number} και δεν καταγράφηκε άμεση έξοδος σε αυτόν τον γύρο."
 
 #: src/components/clio/source-review-panel.tsx
 msgid "No unpublished edits"
@@ -32431,6 +32467,10 @@ msgstr "Σε σύνδεση"
 msgid "Only if the agent asks for one. It's kept in memory only."
 msgstr "Μόνο αν το ζητήσει ο πράκτορας. Κρατείται μόνο στη μνήμη."
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Only intermediate activity was found for Turn {number}'s run link, with no completed final output. Open the transcript to inspect it directly."
+msgstr "Βρέθηκε μόνο ενδιάμεση δραστηριότητα για τον σύνδεσμο εκτέλεσης του Γύρου {number}, χωρίς ολοκληρωμένη τελική έξοδο. Ανοίξτε τη μεταγραφή για άμεσο έλεγχο."
+
 #: src/components/clio/ndp-browser-tab.tsx
 #: src/components/clio/ndp-source-picker.tsx
 msgid "Only my groups"
@@ -32453,8 +32493,8 @@ msgid "Only the final answer is kept."
 msgstr "Διατηρείται μόνο η τελική απάντηση."
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Only the latest page of the child transcript is loaded. Load earlier messages or open the transcript to match prompts and outputs by turn number."
-msgstr "Έχει φορτωθεί μόνο η πιο πρόσφατη σελίδα της δευτερεύουσας μεταγραφής. Φορτώστε προηγούμενα μηνύματα ή ανοίξτε τη μεταγραφή για αντιστοίχιση εισόδων και εξόδων ανά αριθμό γύρου."
+msgid "Only the latest page of the child transcript is loaded. Load earlier messages or open the transcript to inspect earlier turns."
+msgstr "Έχει φορτωθεί μόνο η πιο πρόσφατη σελίδα της δευτερεύουσας μεταγραφής. Φορτώστε προηγούμενα μηνύματα ή ανοίξτε τη μεταγραφή για να ελέγξετε προηγούμενους γύρους."
 
 #: src/components/clio/provenance-connections.tsx
 msgid "Only the path is saved here. File contents and verification diagnostics stay outside the model and transcript."
@@ -45206,6 +45246,18 @@ msgstr "Ορισμένα εργαλεία εμφανίζονται ως εργα
 msgid "Some tools differ from their default. Choose a value to set them all."
 msgstr "Ορισμένα εργαλεία διαφέρουν από την προεπιλογή τους. Επιλέξτε μια τιμή για να τα ορίσετε όλα."
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Some turns have multiple prompts under the same run link and cannot be matched unambiguously. Open the transcript to inspect them directly."
+msgstr "Ορισμένοι γύροι έχουν πολλές προτροπές στον ίδιο σύνδεσμο εκτέλεσης και δεν μπορούν να αντιστοιχιστούν με σαφήνεια. Ανοίξτε τη μεταγραφή για άμεσο έλεγχο."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Some turns have no run link, so their transcript prompts and outputs are not inferred automatically. Open the transcript to inspect them directly."
+msgstr "Ορισμένοι γύροι δεν έχουν σύνδεσμο εκτέλεσης, οπότε οι προτροπές και οι έξοδοι της μεταγραφής τους δεν συνάγονται αυτόματα. Ανοίξτε τη μεταγραφή για άμεσο έλεγχο."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Some turns share the same run link and cannot be matched unambiguously from the transcript. Open the transcript to inspect them directly."
+msgstr "Ορισμένοι γύροι μοιράζονται τον ίδιο σύνδεσμο εκτέλεσης και δεν μπορούν να αντιστοιχιστούν με σαφήνεια από τη μεταγραφή. Ανοίξτε τη μεταγραφή για άμεσο έλεγχο."
+
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "Some updates may be missing"
 msgstr "Ενδέχεται να λείπουν ορισμένες ενημερώσεις"
@@ -48104,14 +48156,6 @@ msgstr "Η αλλαγή δεν αναιρέθηκε"
 #: src/widget-gallery-scenarios.ts
 msgid "The checked results will be available to the team."
 msgstr "Τα ελεγμένα αποτελέσματα θα είναι διαθέσιμα στην ομάδα."
-
-#: src/components/clio/flow-step-details.tsx
-msgid "The child transcript does not have unambiguous turn boundaries for Turn {number}. Open the transcript to inspect it directly."
-msgstr "Η θυγατρική μεταγραφή δεν διαθέτει σαφή όρια γύρων για τον Γύρο {number}. Ανοίξτε τη μεταγραφή για άμεσο έλεγχο."
-
-#: src/components/clio/flow-step-details.tsx
-msgid "The child transcript does not have unambiguous turn boundaries, so prompts and outputs cannot be matched by turn number. Open the transcript to inspect it directly."
-msgstr "Η θυγατρική μεταγραφή δεν διαθέτει σαφή όρια γύρων, οπότε οι είσοδοι και οι έξοδοι δεν μπορούν να αντιστοιχιστούν με αριθμό γύρου. Ανοίξτε τη μεταγραφή για άμεσο έλεγχο."
 
 #: src/components/clio/source-fields.tsx
 msgid "the chosen SSH host"
@@ -51329,6 +51373,14 @@ msgstr "Αυτή η καταχώριση γύρου δεν έχει καταγε
 msgid "This turn entry has no recorded output and no child transcript is available."
 msgstr "Αυτή η καταχώριση γύρου δεν έχει καταγεγραμμένη έξοδο και δεν υπάρχει διαθέσιμη δευτερεύουσα μεταγραφή."
 
+#: src/components/clio/flow-step-details.tsx
+msgid "This turn has no run link, so its input cannot be matched from the transcript. Open the transcript to inspect it directly."
+msgstr "Αυτός ο γύρος δεν έχει σύνδεσμο εκτέλεσης, οπότε η είσοδός του δεν μπορεί να αντιστοιχιστεί από τη μεταγραφή. Ανοίξτε τη μεταγραφή για άμεσο έλεγχο."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "This turn has no run link, so its output cannot be matched from the transcript. Open the transcript to inspect it directly."
+msgstr "Αυτός ο γύρος δεν έχει σύνδεσμο εκτέλεσης, οπότε η έξοδός του δεν μπορεί να αντιστοιχιστεί από τη μεταγραφή. Ανοίξτε τη μεταγραφή για άμεσο έλεγχο."
+
 #: src/lib/school/tutorials/basics.ts
 msgid "This two-minute walkthrough uses a practice conversation, so nothing you do in it is sent or saved. Press Esc to leave at any time."
 msgstr "Αυτός ο οδηγός δύο λεπτών χρησιμοποιεί μια δοκιμαστική συνομιλία, ώστε τίποτα να μην αποστέλλεται ή αποθηκεύεται. Πατήστε Esc για έξοδο ανά πάσα στιγμή."
@@ -52330,12 +52382,12 @@ msgid "Turn {number}"
 msgstr "Γύρος {number}"
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Turn {number} is not in the loaded child transcript, and no direct input was recorded on this turn."
-msgstr "Ο Γύρος {number} δεν βρίσκεται στη φορτωμένη δευτερεύουσα μεταγραφή και δεν καταγράφηκε άμεση είσοδος σε αυτόν τον γύρο."
+msgid "Turn {number} is not in the currently loaded transcript page. Load earlier messages or open the transcript."
+msgstr "Ο Γύρος {number} δεν βρίσκεται στην τρέχουσα φορτωμένη σελίδα της μεταγραφής. Φορτώστε προηγούμενα μηνύματα ή ανοίξτε τη μεταγραφή."
 
 #: src/components/clio/flow-step-details.tsx
-msgid "Turn {number} is not in the loaded child transcript, and no direct output was recorded on this turn."
-msgstr "Ο Γύρος {number} δεν βρίσκεται στη φορτωμένη δευτερεύουσα μεταγραφή και δεν καταγράφηκε άμεση έξοδος σε αυτόν τον γύρο."
+msgid "Turn {number}'s input is not in the currently loaded transcript page. Load earlier messages or open the transcript."
+msgstr "Η είσοδος του Γύρου {number} δεν βρίσκεται στην τρέχουσα φορτωμένη σελίδα της μεταγραφής. Φορτώστε προηγούμενα μηνύματα ή ανοίξτε τη μεταγραφή."
 
 #: src/components/clio/settings-usage.tsx
 msgid "Turn an account on to let {agent} run delegated work on it without asking."

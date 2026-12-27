@@ -27,6 +27,10 @@ export const flowCallTurnSchema = z
     turn: z.number().int().positive(),
     invocation: z.string().default(''),
     handle: z.string().default(''),
+    run_id: z
+      .union([z.string(), z.null()])
+      .transform((value) => (typeof value === 'string' && value.trim() ? value.trim() : undefined))
+      .optional(),
     status: z.string().default(''),
     started_at: z.string().optional(),
     completed_at: z.string().optional(),
