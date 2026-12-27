@@ -10,7 +10,7 @@ import {
   type TransportFrame,
   type TransportGap,
 } from '@clio/core/v3';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ph, t } from '@lingui/core/macro';
 import {
@@ -43,6 +43,79 @@ export type LiveTranscriptHistory =
   | { status: 'partial'; reason: 'tail' | 'stalled' | 'gap'; error?: string };
 
 const MAX_RETAINED_GAPS = MAX_RETAINED_FRAME_GAPS;
+const MAX_TRACKED_QUERY_FETCH_STARTS = 256;
+
+let nextTranscriptTimelineSeq = 0;
+let nextTranscriptInstanceId = 0;
+const lastQueryFetchStartByKey = new Map<string, number>();
+const recoveryGuardByInstance = new Map<number, RecoveryGuardState>();
+
+function recordQueryFetchStart(key: string, seq: number) {
+  lastQueryFetchStartByKey.delete(key);
+  lastQueryFetchStartByKey.set(key, seq);
+  if (lastQueryFetchStartByKey.size > MAX_TRACKED_QUERY_FETCH_STARTS) {
+    const oldestKey = lastQueryFetchStartByKey.keys().next().value;
+    if (oldestKey !== undefined) {
+      lastQueryFetchStartByKey.delete(oldestKey);
+    }
+  }
+}
+
+interface AcceptedQuerySeed {
+  key: string;
+  snapshot?: TranscriptSnapshot;
+  revision: number;
+}
+
+interface RecoveryGuardState {
+  stateKey: string;
+  active: boolean;
+  watermarkSeq: number;
+}
+
+function resolveAcceptedQuerySeed(
+  current: AcceptedQuerySeed,
+  stateKey: string,
+  rawSnapshot: TranscriptSnapshot | undefined,
+  rawRevision: number,
+  liveState: TranscriptState | undefined,
+  guard: RecoveryGuardState | undefined,
+): AcceptedQuerySeed {
+  if (current.key !== stateKey) {
+    return { key: stateKey, snapshot: rawSnapshot, revision: rawRevision };
+  }
+  if (!rawSnapshot) {
+    return current.snapshot === undefined && current.revision === 0
+      ? current
+      : { key: stateKey, snapshot: undefined, revision: 0 };
+  }
+  if (!current.snapshot) {
+    return { key: stateKey, snapshot: rawSnapshot, revision: rawRevision };
+  }
+  if (current.snapshot === rawSnapshot && current.revision === rawRevision) {
+    return current;
+  }
+  const sameGuard = guard?.stateKey === stateKey ? guard : undefined;
+  const recoveryInProgress = Boolean(
+    sameGuard?.active ||
+      liveState?.recovering ||
+      liveState?.gapError ||
+      liveState?.entities.stream === 'gapped' ||
+      (liveState?.entities.gaps.length ?? 0) > 0 ||
+      (liveState?.entities.streamGaps ?? 0) > 0,
+  );
+  if (recoveryInProgress) {
+    return current;
+  }
+  const watermarkSeq = sameGuard?.watermarkSeq ?? 0;
+  if (watermarkSeq > 0) {
+    const fetchStartSeq = lastQueryFetchStartByKey.get(stateKey);
+    if (fetchStartSeq === undefined || fetchStartSeq < watermarkSeq) {
+      return current;
+    }
+  }
+  return { key: stateKey, snapshot: rawSnapshot, revision: rawRevision };
+}
 
 interface PaginationState {
   nextCursor: string | null;
@@ -119,37 +192,93 @@ export function useLiveSessionTranscript(
   options?: LiveSessionTranscriptOptions,
 ) {
   const repository = useRepository();
+  const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);
   const stateKey = `${scope}\u0000${sessionId ?? ''}\u0000${view}`;
+  const queryKey = useMemo(
+    () => queryKeys.key('transcript', scope, sessionId, view),
+    [scope, sessionId, view],
+  );
   const onAuthoritativeRestoreRef = useRef(options?.onAuthoritativeRestore);
   const transcript = useQuery({
-    queryKey: queryKeys.key('transcript', scope, sessionId, view),
-    queryFn: ({ signal }) =>
-      repository.transcript(sessionId!, signal, { limit: TRANSCRIPT_PAGE_SIZE }),
+    queryKey,
+    queryFn: async ({ signal }) => {
+      const startedSeq = ++nextTranscriptTimelineSeq;
+      const fresh = await repository.transcript(sessionId!, signal, {
+        limit: TRANSCRIPT_PAGE_SIZE,
+      });
+      if (!signal.aborted) {
+        recordQueryFetchStart(stateKey, startedSeq);
+      }
+      return fresh;
+    },
     enabled: Boolean(sessionId),
   });
   const manualRecoverRef = useRef<((options?: { refreshParent?: boolean }) => void) | null>(null);
+  const [instanceId] = useState(() => ++nextTranscriptInstanceId);
+  useEffect(
+    () => () => {
+      recoveryGuardByInstance.delete(instanceId);
+    },
+    [instanceId],
+  );
   useLayoutEffect(() => {
     onAuthoritativeRestoreRef.current = options?.onAuthoritativeRestore;
   });
-  const queryRevision = transcript.data ? transcript.dataUpdatedAt : 0;
-  const querySnapshotRevision = transcript.data ? `q:${queryRevision}` : '';
+  const rawQuerySnapshot = transcript.data;
+  const rawQueryRevision = rawQuerySnapshot ? transcript.dataUpdatedAt : 0;
+  const [acceptedSeed, setAcceptedSeed] = useState<AcceptedQuerySeed>(() => ({
+    key: stateKey,
+    snapshot: rawQuerySnapshot,
+    revision: rawQueryRevision,
+  }));
+  const reconnectRevisionRef = useRef(0);
+  const [rawState, setTranscriptState] = useState<TranscriptState>(() =>
+    createTranscriptState(
+      stateKey,
+      sessionId,
+      rawQuerySnapshot,
+      rawQueryRevision,
+      rawQuerySnapshot,
+      rawQuerySnapshot ? `q:${rawQueryRevision}` : '',
+    ),
+  );
+  const currentLiveState = matchesQueryState(
+    rawState,
+    acceptedSeed.key,
+    acceptedSeed.snapshot,
+    acceptedSeed.revision,
+  )
+    ? rawState
+    : undefined;
+  const effectiveSeed = resolveAcceptedQuerySeed(
+    acceptedSeed,
+    stateKey,
+    rawQuerySnapshot,
+    rawQueryRevision,
+    currentLiveState,
+    recoveryGuardByInstance.get(instanceId),
+  );
+  if (effectiveSeed !== acceptedSeed) {
+    setAcceptedSeed(effectiveSeed);
+  }
+  const querySnapshot = effectiveSeed.snapshot;
+  const queryRevision = effectiveSeed.revision;
+  const querySnapshotRevision = querySnapshot ? `q:${queryRevision}` : '';
   const initialStateForQuery = useMemo<TranscriptState>(
     () =>
       createTranscriptState(
         stateKey,
         sessionId,
-        transcript.data,
+        querySnapshot,
         queryRevision,
-        transcript.data,
+        querySnapshot,
         querySnapshotRevision,
       ),
-    [queryRevision, querySnapshotRevision, sessionId, stateKey, transcript.data],
+    [queryRevision, querySnapshot, querySnapshotRevision, sessionId, stateKey],
   );
-  const reconnectRevisionRef = useRef(0);
-  const [rawState, setTranscriptState] = useState<TranscriptState>(initialStateForQuery);
-  const state = matchesQueryState(rawState, stateKey, transcript.data, queryRevision)
+  const state = matchesQueryState(rawState, stateKey, querySnapshot, queryRevision)
     ? rawState
     : initialStateForQuery;
   const {
@@ -163,12 +292,24 @@ export function useLiveSessionTranscript(
   } = state;
 
   useEffect(() => {
-    if (!sessionId || !transcript.data) {
+    const syncRecoveryGuard = (active: boolean, bumpWatermark: boolean) => {
+      const current = recoveryGuardByInstance.get(instanceId);
+      const prevWatermark = current?.stateKey === stateKey ? current.watermarkSeq : 0;
+      recoveryGuardByInstance.set(instanceId, {
+        stateKey,
+        active,
+        watermarkSeq: bumpWatermark ? ++nextTranscriptTimelineSeq : prevWatermark,
+      });
+    };
+
+    if (!sessionId || !querySnapshot) {
       manualRecoverRef.current = null;
+      syncRecoveryGuard(false, false);
       return;
     }
+    syncRecoveryGuard(false, false);
     const controller = new AbortController();
-    const snapshot = transcript.data;
+    const snapshot = querySnapshot;
     const snapshotRevision = `q:${queryRevision}`;
     let cursor: string | undefined =
       snapshot.cursor && snapshot.cursor !== '0' ? snapshot.cursor : undefined;
@@ -409,6 +550,7 @@ export function useLiveSessionTranscript(
           needsAuthoritativeSnapshot = true;
           notifyParentOnGapComplete = true;
           restorePending = true;
+          syncRecoveryGuard(true, true);
           launchGapReconcile();
         } else {
           gapRecoveryPending = false;
@@ -416,6 +558,8 @@ export function useLiveSessionTranscript(
           needsAuthoritativeSnapshot = false;
           notifyParentOnGapComplete = false;
           restorePending = false;
+          syncRecoveryGuard(false, true);
+          queryClient.setQueryData(queryKey, reconciledSnapshot);
           if (shouldNotifyParent) {
             onAuthoritativeRestoreRef.current?.();
           }
@@ -433,6 +577,7 @@ export function useLiveSessionTranscript(
         gapRecoveryPending = true;
         needsAuthoritativeSnapshot = true;
         notifyParentOnGapComplete = true;
+        syncRecoveryGuard(true, true);
         const message = gapFailureMessage(error);
         updateForCurrentAttempt(currentAttemptRevision, (base) => ({
           ...base,
@@ -469,6 +614,7 @@ export function useLiveSessionTranscript(
       gapRetryDelay = STREAM_RECONNECT_BASE_MS;
       gapRecoveryPending = true;
       needsAuthoritativeSnapshot = true;
+      syncRecoveryGuard(true, true);
       if (notifyParent) {
         notifyParentOnGapComplete = true;
       }
@@ -499,6 +645,7 @@ export function useLiveSessionTranscript(
         return;
       }
       needsAuthoritativeSnapshot = true;
+      syncRecoveryGuard(true, true);
       reconnectDelay = STREAM_RECONNECT_BASE_MS;
       reconnectManualAttemptId += 1;
       if (refreshParent) {
@@ -557,6 +704,8 @@ export function useLiveSessionTranscript(
             notifyParentOnReconnect = false;
             restorePending = false;
             reconnectDelay = STREAM_RECONNECT_BASE_MS;
+            syncRecoveryGuard(false, true);
+            queryClient.setQueryData(queryKey, reconciledSnapshot);
             notifyA2uiViewersReconnected();
             if (shouldNotifyParent) {
               onAuthoritativeRestoreRef.current?.();
@@ -567,6 +716,7 @@ export function useLiveSessionTranscript(
             if (controller.signal.aborted) break;
             if (manualRestart) continue;
             if (isAbortError(error)) break;
+            syncRecoveryGuard(true, true);
             const message = gapFailureMessage(error);
             updateForCurrentAttempt(currentAttemptRevision, (base) => ({
               ...base,
@@ -687,6 +837,7 @@ export function useLiveSessionTranscript(
         batcherSlot.current?.stop({ flush: true });
         batcherSlot.current = null;
         needsAuthoritativeSnapshot = true;
+        syncRecoveryGuard(true, true);
         updateForCurrentAttempt(currentAttemptRevision, (base) => ({
           ...base,
           recovering: false,
@@ -708,17 +859,28 @@ export function useLiveSessionTranscript(
         reconnectDelayController = null;
       }
       abortGapReconcile();
+      syncRecoveryGuard(false, false);
       controller.abort();
       batcherSlot.current?.stop({ flush: false });
       batcherSlot.current = null;
     };
-  }, [queryRevision, repository, sessionId, stateKey, transcript.data, workspaceId]);
+  }, [
+    instanceId,
+    queryClient,
+    queryKey,
+    queryRevision,
+    querySnapshot,
+    repository,
+    sessionId,
+    stateKey,
+    workspaceId,
+  ]);
 
   const olderRequestRef = useRef<{ id: number; controller: AbortController } | null>(null);
   const nextOlderRequestIdRef = useRef(0);
   const activeContextRef = useRef({
     key: stateKey,
-    querySnapshot: transcript.data,
+    querySnapshot,
     queryRevision,
     revision: activeRevision,
     snapshot: activeSnapshot,
@@ -728,7 +890,7 @@ export function useLiveSessionTranscript(
   useEffect(() => {
     activeContextRef.current = {
       key: stateKey,
-      querySnapshot: transcript.data,
+      querySnapshot,
       queryRevision,
       revision: activeRevision,
       snapshot: activeSnapshot,
@@ -745,8 +907,8 @@ export function useLiveSessionTranscript(
     activeSnapshot,
     historyMutationVersion,
     queryRevision,
+    querySnapshot,
     stateKey,
-    transcript.data,
   ]);
 
   const messages = useMemo(
@@ -794,7 +956,7 @@ export function useLiveSessionTranscript(
       return;
     }
     const requestKey = stateKey;
-    const requestQuerySnapshot = transcript.data;
+    const requestQuerySnapshot = querySnapshot;
     const requestQueryRevision = queryRevision;
     const requestRevision = activeRevision;
     const requestSnapshot = activeSnapshot;
@@ -968,11 +1130,11 @@ export function useLiveSessionTranscript(
     pagination.loading,
     pagination.nextCursor,
     queryRevision,
+    querySnapshot,
     reload,
     repository,
     sessionId,
     stateKey,
-    transcript.data,
   ]);
 
   const earlier = useMemo<EarlierMessages | undefined>(
