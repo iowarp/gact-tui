@@ -27,7 +27,7 @@ import {
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { deployNameError, type KnownServiceName } from './deploy-name';
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 
 /** One known service's row actions: rename it, or forget it on this device. */
 export function KnownServiceActions({
@@ -76,7 +76,7 @@ export function KnownServiceActions({
       setForgetError(
         failure instanceof Error && failure.message.trim()
           ? failure.message
-          : t`Could not remove ${name}`,
+          : t`Could not remove ${ph({ target: name })}`,
       );
     } finally {
       setForgettingPending(false);

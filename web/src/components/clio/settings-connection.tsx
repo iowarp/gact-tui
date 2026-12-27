@@ -458,7 +458,7 @@ export function ConnectionsSettings() {
             ? removeAgent.error instanceof Error && removeAgent.error.message.trim()
               ? removeAgent.error.message
               : t`Could not remove ${ph({
-                  name: removing ? connectionName(removing) : vocab.agent,
+                  target: removing ? connectionName(removing) : vocab.agent,
                 })}`
             : undefined
         }

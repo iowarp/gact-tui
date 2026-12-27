@@ -260,14 +260,19 @@ export function ConnectionPage() {
     mutationSubmittedAtRef.current = mutation.submittedAt;
   }, [mutation.submittedAt]);
   const removeAndRedeploy = useMutation({
-    mutationFn: async (input: { endpoint: string; submittedAt: number }) => {
+    mutationFn: async (input: {
+      endpoint: string;
+      submittedAt: number;
+      initiatedInManualMode: boolean;
+    }) => {
       await forget(input.endpoint);
       return input;
     },
-    onSuccess: ({ endpoint, submittedAt }) => {
+    onSuccess: ({ endpoint, submittedAt, initiatedInManualMode }) => {
       if (mutationSubmittedAtRef.current !== submittedAt) return;
-      const stillIntended =
-        manualModeRef.current || sameEndpoint(selectedEndpointRef.current, endpoint);
+      const stillIntended = initiatedInManualMode
+        ? manualModeRef.current
+        : !manualModeRef.current && sameEndpoint(selectedEndpointRef.current, endpoint);
       mutation.reset();
       if (!stillIntended) return;
       setManualModeRequested(false);
@@ -845,6 +850,7 @@ export function ConnectionPage() {
                         removeAndRedeploy.mutate({
                           endpoint: goneEndpoint,
                           submittedAt: mutation.submittedAt,
+                          initiatedInManualMode: manualModeRequested,
                         })
                       }
                       size="compact"
@@ -879,7 +885,7 @@ export function ConnectionPage() {
                   removeAndRedeploy.error.message.trim()
                     ? removeAndRedeploy.error.message
                     : t`Could not remove ${ph({
-                        name:
+                        target:
                           mutation.variables?.label?.trim() ||
                           mutation.variables?.endpoint ||
                           agent,
