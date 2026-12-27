@@ -80,16 +80,34 @@ export class ConnectionUserFacingError extends Error {
 /** Localized persistence or rollback-cleanup failure when saving connection state. */
 export class ConnectionPersistenceError extends ConnectionUserFacingError {
   readonly cleanupIncomplete: boolean;
+  readonly cleanupAction?: 'clear' | 'restore';
 
-  constructor(message: string, options?: ErrorOptions & { cleanupIncomplete?: boolean }) {
+  constructor(
+    message: string,
+    options?: ErrorOptions & { cleanupIncomplete?: boolean; cleanupAction?: 'clear' | 'restore' },
+  ) {
     super(message, options);
     this.name = 'ConnectionPersistenceError';
     this.cleanupIncomplete = Boolean(options?.cleanupIncomplete);
+    this.cleanupAction = options?.cleanupAction;
   }
 }
 
 export function isIncompleteSignInCleanupError(error: unknown): boolean {
   return error instanceof ConnectionPersistenceError && error.cleanupIncomplete;
+}
+
+/**
+ * User-safe localized error text for a connection removal failure.
+ * Preserves messages explicitly constructed as `ConnectionUserFacingError`
+ * (including `ConnectionPersistenceError` and incomplete-rollback details),
+ * while replacing raw transport, OS, or storage exceptions with `fallback`.
+ */
+export function safeConnectionRemovalError(error: unknown, fallback: string): string {
+  if (error instanceof ConnectionUserFacingError && error.message.trim()) {
+    return error.message;
+  }
+  return fallback;
 }
 
 function safeConnectionTargetName(
@@ -108,13 +126,26 @@ function safeConnectionTargetName(
 
 /**
  * Surface a safe localized warning when a superseded or cancelled connection
- * attempt could not clear a newly stored sign-in, without exposing raw details,
- * reading secrets, or implying the newer selection failed.
+ * attempt could not clear or restore a saved sign-in, without exposing raw
+ * details, reading secrets, or implying the newer selection failed.
  */
 export function warnIncompleteSignInCleanup(
   connection: Pick<ConnectionSettings, 'endpoint' | 'label'>,
+  modeOrError?: 'clear' | 'restore' | unknown,
 ): void {
+  const mode =
+    modeOrError === 'restore' || modeOrError === 'clear'
+      ? modeOrError
+      : modeOrError instanceof ConnectionPersistenceError && modeOrError.cleanupAction === 'restore'
+        ? 'restore'
+        : 'clear';
   const target = safeConnectionTargetName(connection);
+  if (mode === 'restore') {
+    toast.warning(t`Could not restore saved sign-in for ${ph({ target })}`, {
+      description: t`An earlier connection attempt did not finish, and the previous saved sign-in could not be restored. You may need to sign in again.`,
+    });
+    return;
+  }
   toast.warning(t`Could not clear saved sign-in for ${ph({ target })}`, {
     description: t`An earlier connection attempt did not finish, and its saved sign-in could not be cleared. Your current selection was not affected.`,
   });

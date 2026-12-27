@@ -8683,6 +8683,10 @@ msgstr "An attachment has no Markdown"
 msgid "An earlier connection attempt did not finish, and its saved sign-in could not be cleared. Your current selection was not affected."
 msgstr "An earlier connection attempt did not finish, and its saved sign-in could not be cleared. Your current selection was not affected."
 
+#: src/lib/connection.ts
+msgid "An earlier connection attempt did not finish, and the previous saved sign-in could not be restored. You may need to sign in again."
+msgstr "An earlier connection attempt did not finish, and the previous saved sign-in could not be restored. You may need to sign in again."
+
 #: src/components/clio/flow-run-presentation.ts
 msgid "an editor"
 msgstr "an editor"
@@ -16222,6 +16226,10 @@ msgstr "Could not restart {agentNameType, select, common {the agent} other {{age
 #: src/lib/infrastructure-operation-text.ts
 msgid "Could not restore {target}"
 msgstr "Could not restore {target}"
+
+#: src/lib/connection.ts
+msgid "Could not restore saved sign-in for {target}"
+msgstr "Could not restore saved sign-in for {target}"
 
 #. placeholder {0}: row.label
 #. placeholder {1}: error.message
@@ -48235,6 +48243,10 @@ msgid "The certificate could not be trusted."
 msgstr "The certificate could not be trusted."
 
 #: src/providers/connection-provider.tsx
+msgid "The change could not be saved, and the previous sign-in for this address could not be restored."
+msgstr "The change could not be saved, and the previous sign-in for this address could not be restored."
+
+#: src/providers/connection-provider.tsx
 msgid "The change could not be saved, and the sign-in stored for this address could not be cleared."
 msgstr "The change could not be saved, and the sign-in stored for this address could not be cleared."
 
@@ -49532,6 +49544,19 @@ msgstr "The sandbox blocked {program} from writing there."
 msgid "The sandbox blocked a command from writing there."
 msgstr "The sandbox blocked a command from writing there."
 
+#: src/providers/connection-provider.tsx
+msgid "The saved connection changed before it could be removed, and its previous sign-in could not be restored."
+msgstr "The saved connection changed before it could be removed, and its previous sign-in could not be restored."
+
+#: src/providers/connection-provider.tsx
+msgid "The saved connection could not be removed, and its previous sign-in could not be restored."
+msgstr "The saved connection could not be removed, and its previous sign-in could not be restored."
+
+#: src/components/clio/machines/machines-menu.tsx
+#: src/providers/connection-provider.tsx
+msgid "The saved connection could not be removed."
+msgstr "The saved connection could not be removed."
+
 #: src/components/clio/dashboard-view.tsx
 msgid "The saved dashboard definition is invalid."
 msgstr "The saved dashboard definition is invalid."
@@ -49547,6 +49572,10 @@ msgstr "The saved plan could not be loaded."
 #: src/components/clio/plan-exit-interaction.tsx
 msgid "The saved plan could not be loaded. Request changes, or leave Plan mode without executing."
 msgstr "The saved plan could not be loaded. Request changes, or leave Plan mode without executing."
+
+#: src/providers/connection-provider.tsx
+msgid "The saved sign-in could not be removed."
+msgstr "The saved sign-in could not be removed."
 
 #: src/components/clio/science-log-tab.tsx
 msgid "The science log could not be read"
@@ -49940,6 +49969,10 @@ msgstr "The side conversation was not closed"
 #: src/lib/school/catalog.ts
 msgid "The side panel"
 msgstr "The side panel"
+
+#: src/providers/connection-provider.tsx
+msgid "The sign-in could not be saved."
+msgstr "The sign-in could not be saved."
 
 #: src/tauri/oauth.ts
 msgid "The sign-in service did not return a sign-in state."

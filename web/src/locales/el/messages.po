@@ -8684,6 +8684,10 @@ msgstr "Ένα συνημμένο δεν έχει Markdown"
 msgid "An earlier connection attempt did not finish, and its saved sign-in could not be cleared. Your current selection was not affected."
 msgstr "Μια προηγούμενη προσπάθεια σύνδεσης δεν ολοκληρώθηκε και δεν ήταν δυνατή η εκκαθάριση της αποθηκευμένης σύνδεσής της. Η τρέχουσα επιλογή σας δεν επηρεάστηκε."
 
+#: src/lib/connection.ts
+msgid "An earlier connection attempt did not finish, and the previous saved sign-in could not be restored. You may need to sign in again."
+msgstr "Μια προηγούμενη προσπάθεια σύνδεσης δεν ολοκληρώθηκε και δεν ήταν δυνατή η επαναφορά της προηγούμενης αποθηκευμένης σύνδεσης. Ίσως χρειαστεί να συνδεθείτε ξανά."
+
 #: src/components/clio/flow-run-presentation.ts
 msgid "an editor"
 msgstr "ένας συντάκτης"
@@ -16223,6 +16227,10 @@ msgstr "{agentNameType, select, common {Δεν ήταν δυνατή η επαν
 #: src/lib/infrastructure-operation-text.ts
 msgid "Could not restore {target}"
 msgstr "Δεν ήταν δυνατή η επαναφορά του {target}"
+
+#: src/lib/connection.ts
+msgid "Could not restore saved sign-in for {target}"
+msgstr "Δεν ήταν δυνατή η επαναφορά της αποθηκευμένης σύνδεσης ({target})"
 
 #. placeholder {0}: row.label
 #. placeholder {1}: error.message
@@ -48236,6 +48244,10 @@ msgid "The certificate could not be trusted."
 msgstr "Δεν ήταν δυνατή η εμπιστοσύνη του πιστοποιητικού."
 
 #: src/providers/connection-provider.tsx
+msgid "The change could not be saved, and the previous sign-in for this address could not be restored."
+msgstr "Δεν ήταν δυνατή η αποθήκευση της αλλαγής και δεν ήταν δυνατή η επαναφορά της προηγούμενης σύνδεσης για αυτήν τη διεύθυνση."
+
+#: src/providers/connection-provider.tsx
 msgid "The change could not be saved, and the sign-in stored for this address could not be cleared."
 msgstr "Δεν ήταν δυνατή η αποθήκευση της αλλαγής και δεν ήταν δυνατή η εκκαθάριση της αποθηκευμένης σύνδεσης για αυτήν τη διεύθυνση."
 
@@ -49533,6 +49545,19 @@ msgstr "Το απομονωμένο περιβάλλον εμπόδισε το �
 msgid "The sandbox blocked a command from writing there."
 msgstr "Το απομονωμένο περιβάλλον εμπόδισε μια εντολή να γράψει εκεί."
 
+#: src/providers/connection-provider.tsx
+msgid "The saved connection changed before it could be removed, and its previous sign-in could not be restored."
+msgstr "Η αποθηκευμένη σύνδεση άλλαξε πριν αφαιρεθεί και δεν ήταν δυνατή η επαναφορά των προηγούμενων στοιχείων σύνδεσής της."
+
+#: src/providers/connection-provider.tsx
+msgid "The saved connection could not be removed, and its previous sign-in could not be restored."
+msgstr "Δεν ήταν δυνατή η αφαίρεση της αποθηκευμένης σύνδεσης και δεν ήταν δυνατή η επαναφορά των προηγούμενων στοιχείων σύνδεσής της."
+
+#: src/components/clio/machines/machines-menu.tsx
+#: src/providers/connection-provider.tsx
+msgid "The saved connection could not be removed."
+msgstr "Δεν ήταν δυνατή η αφαίρεση της αποθηκευμένης σύνδεσης."
+
 #: src/components/clio/dashboard-view.tsx
 msgid "The saved dashboard definition is invalid."
 msgstr "Ο αποθηκευμένος ορισμός του πίνακα ελέγχου δεν είναι έγκυρος."
@@ -49548,6 +49573,10 @@ msgstr "Δεν ήταν δυνατή η φόρτωση του αποθηκευμ
 #: src/components/clio/plan-exit-interaction.tsx
 msgid "The saved plan could not be loaded. Request changes, or leave Plan mode without executing."
 msgstr "Δεν ήταν δυνατή η φόρτωση του αποθηκευμένου σχεδίου. Ζητήστε αλλαγές ή βγείτε από τη λειτουργία Σχεδίου χωρίς εκτέλεση."
+
+#: src/providers/connection-provider.tsx
+msgid "The saved sign-in could not be removed."
+msgstr "Δεν ήταν δυνατή η αφαίρεση των αποθηκευμένων στοιχείων σύνδεσης."
 
 #: src/components/clio/science-log-tab.tsx
 msgid "The science log could not be read"
@@ -49941,6 +49970,10 @@ msgstr "Η πλευρική συνομιλία δεν έκλεισε"
 #: src/lib/school/catalog.ts
 msgid "The side panel"
 msgstr "Το πλαϊνό πλαίσιο"
+
+#: src/providers/connection-provider.tsx
+msgid "The sign-in could not be saved."
+msgstr "Δεν ήταν δυνατή η αποθήκευση των στοιχείων σύνδεσης."
 
 #: src/tauri/oauth.ts
 msgid "The sign-in service did not return a sign-in state."

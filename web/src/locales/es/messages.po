@@ -8684,6 +8684,10 @@ msgstr "Un adjunto no tiene Markdown"
 msgid "An earlier connection attempt did not finish, and its saved sign-in could not be cleared. Your current selection was not affected."
 msgstr "Un intento de conexión anterior no terminó y no se pudo borrar su inicio de sesión guardado. Tu selección actual no se vio afectada."
 
+#: src/lib/connection.ts
+msgid "An earlier connection attempt did not finish, and the previous saved sign-in could not be restored. You may need to sign in again."
+msgstr "Un intento de conexión anterior no terminó y no se pudo restaurar el inicio de sesión guardado anterior. Es posible que tengas que iniciar sesión de nuevo."
+
 #: src/components/clio/flow-run-presentation.ts
 msgid "an editor"
 msgstr "un editor"
@@ -16223,6 +16227,10 @@ msgstr "No se pudo reiniciar {agentNameType, select, common {el agente} other {{
 #: src/lib/infrastructure-operation-text.ts
 msgid "Could not restore {target}"
 msgstr "No se pudo restaurar {target}"
+
+#: src/lib/connection.ts
+msgid "Could not restore saved sign-in for {target}"
+msgstr "No se pudo restaurar el inicio de sesión guardado para {target}"
 
 #. placeholder {0}: row.label
 #. placeholder {1}: error.message
@@ -48236,6 +48244,10 @@ msgid "The certificate could not be trusted."
 msgstr "No se pudo confiar en el certificado."
 
 #: src/providers/connection-provider.tsx
+msgid "The change could not be saved, and the previous sign-in for this address could not be restored."
+msgstr "No se pudo guardar el cambio y no se pudo restaurar el inicio de sesión anterior para esta dirección."
+
+#: src/providers/connection-provider.tsx
 msgid "The change could not be saved, and the sign-in stored for this address could not be cleared."
 msgstr "No se pudo guardar el cambio y no se pudo borrar el inicio de sesión guardado para esta dirección."
 
@@ -49533,6 +49545,19 @@ msgstr "El entorno aislado impidió que {program} escribiera ahí."
 msgid "The sandbox blocked a command from writing there."
 msgstr "El entorno aislado impidió que un comando escribiera ahí."
 
+#: src/providers/connection-provider.tsx
+msgid "The saved connection changed before it could be removed, and its previous sign-in could not be restored."
+msgstr "La conexión guardada cambió antes de poder quitarla y no se pudo restaurar su inicio de sesión anterior."
+
+#: src/providers/connection-provider.tsx
+msgid "The saved connection could not be removed, and its previous sign-in could not be restored."
+msgstr "No se pudo quitar la conexión guardada y no se pudo restaurar su inicio de sesión anterior."
+
+#: src/components/clio/machines/machines-menu.tsx
+#: src/providers/connection-provider.tsx
+msgid "The saved connection could not be removed."
+msgstr "No se pudo quitar la conexión guardada."
+
 #: src/components/clio/dashboard-view.tsx
 msgid "The saved dashboard definition is invalid."
 msgstr "La definición guardada del panel no es válida."
@@ -49548,6 +49573,10 @@ msgstr "No se pudo cargar el plan guardado."
 #: src/components/clio/plan-exit-interaction.tsx
 msgid "The saved plan could not be loaded. Request changes, or leave Plan mode without executing."
 msgstr "No se pudo cargar el plan guardado. Solicita cambios o sal del modo Plan sin ejecutar."
+
+#: src/providers/connection-provider.tsx
+msgid "The saved sign-in could not be removed."
+msgstr "No se pudo quitar el inicio de sesión guardado."
 
 #: src/components/clio/science-log-tab.tsx
 msgid "The science log could not be read"
@@ -49941,6 +49970,10 @@ msgstr "La conversación lateral no se cerró"
 #: src/lib/school/catalog.ts
 msgid "The side panel"
 msgstr "El panel lateral"
+
+#: src/providers/connection-provider.tsx
+msgid "The sign-in could not be saved."
+msgstr "No se pudo guardar el inicio de sesión."
 
 #: src/tauri/oauth.ts
 msgid "The sign-in service did not return a sign-in state."

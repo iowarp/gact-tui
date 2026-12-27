@@ -887,20 +887,35 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
       // Its name is kept on its own.
       if (managed) {
         if (!isCurrent()) return false;
-        if (normalized.label) {
-          persistStorageItemOrThrow(MANAGED_LABEL_KEY, normalized.label);
-          setManagedLabel(normalized.label);
-        }
         // Update the live identity ref synchronously before clearing foreign endpoint
         // caches so in-flight snapshot timers/teardowns stop for the previous identity.
         const previousSettings = currentSettingsRef.current;
         currentSettingsRef.current = normalized;
-        await clearForeignEndpointSidebarQueries(normalized, isCurrent);
+        try {
+          await clearForeignEndpointSidebarQueries(normalized, isCurrent);
+        } catch (error) {
+          if (currentSettingsRef.current === normalized) {
+            currentSettingsRef.current = previousSettings;
+          }
+          if (!isCurrent()) return false;
+          throw error;
+        }
         if (!isCurrent()) {
           if (currentSettingsRef.current === normalized) {
             currentSettingsRef.current = previousSettings;
           }
           return false;
+        }
+        if (normalized.label) {
+          try {
+            persistStorageItemOrThrow(MANAGED_LABEL_KEY, normalized.label);
+          } catch (error) {
+            if (currentSettingsRef.current === normalized) {
+              currentSettingsRef.current = previousSettings;
+            }
+            throw error;
+          }
+          setManagedLabel(normalized.label);
         }
         endpointIdentityRef.current.set(endpoint, connectionIdentityKey(normalized));
         setCredentialError(undefined);
@@ -909,26 +924,97 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
       }
       return runEndpointWrite(endpoint, async () => {
         if (!isCurrent()) return false;
-        const storedCredential = Boolean(normalized.token);
-        // Persist credentials before mutating active identity, caches, or state so a
-        // rejected credential store leaves the currently active connection intact.
-        if (normalized.token) {
-          await storeConnectionCredential(endpoint, normalized.token);
-        }
-        const previousRecents = recentsRef.current;
-        const displaced = previousRecents.find(
+        const displaced = recentsRef.current.find(
           (item) => normalizedEndpointOrRaw(item.endpoint) === endpoint,
         );
-        if (!isCurrent()) {
-          if (storedCredential && (!displaced || !sameSavedConnection(displaced, normalized))) {
+        // Snapshot any existing saved sign-in in memory only before overwriting so
+        // cancelled, superseded, or failed replacements restore the prior sign-in
+        // instead of deleting or overwriting it.
+        let previousCredential: string | undefined;
+        if (normalized.token && displaced) {
+          try {
+            previousCredential = await readConnectionCredential(endpoint);
+          } catch (error) {
+            if (!isCurrent()) return false;
+            throw new ConnectionPersistenceError(t`The sign-in could not be saved.`, {
+              cause: error,
+            });
+          }
+          if (!isCurrent()) return false;
+        }
+        let credentialMutated = false;
+        if (normalized.token && (!displaced || previousCredential !== normalized.token)) {
+          try {
+            await storeConnectionCredential(endpoint, normalized.token);
+            credentialMutated = true;
+          } catch (error) {
+            if (!isCurrent()) return false;
+            throw new ConnectionPersistenceError(t`The sign-in could not be saved.`, {
+              cause: error,
+            });
+          }
+        }
+        const rollbackAction: 'clear' | 'restore' =
+          previousCredential !== undefined ? 'restore' : 'clear';
+        const restorePreviousCredential = async (): Promise<void> => {
+          if (!credentialMutated) return;
+          if (previousCredential !== undefined) {
+            await storeConnectionCredential(endpoint, previousCredential);
+          } else {
+            await deleteConnectionCredential(endpoint);
+          }
+        };
+        const rollbackOnCancelOrError = async (
+          cause?: unknown,
+        ): Promise<false | never> => {
+          if (credentialMutated) {
             try {
-              await deleteConnectionCredential(endpoint);
+              await restorePreviousCredential();
             } catch {
-              warnIncompleteSignInCleanup(normalized);
+              if (!isCurrent()) {
+                warnIncompleteSignInCleanup(normalized, rollbackAction);
+                return false;
+              }
+              throw new ConnectionPersistenceError(
+                rollbackAction === 'restore'
+                  ? t`The change could not be saved, and the previous sign-in for this address could not be restored.`
+                  : t`The change could not be saved, and the sign-in stored for this address could not be cleared.`,
+                {
+                  cause,
+                  cleanupIncomplete: true,
+                  cleanupAction: rollbackAction,
+                },
+              );
             }
           }
-          return false;
+          if (!isCurrent() || cause === undefined) return false;
+          throw cause;
+        };
+        if (!isCurrent()) {
+          return rollbackOnCancelOrError();
         }
+        // Clear foreign endpoint caches before persisting recents so superseding or
+        // cancelling during cache clearing never mutates saved rows or concurrent
+        // unrelated edits.
+        const previousSettings = currentSettingsRef.current;
+        currentSettingsRef.current = normalized;
+        try {
+          await clearForeignEndpointSidebarQueries(normalized, isCurrent);
+        } catch (error) {
+          if (currentSettingsRef.current === normalized) {
+            currentSettingsRef.current = previousSettings;
+          }
+          return rollbackOnCancelOrError(error);
+        }
+        if (!isCurrent()) {
+          if (currentSettingsRef.current === normalized) {
+            currentSettingsRef.current = previousSettings;
+          }
+          return rollbackOnCancelOrError();
+        }
+        // Read the latest recents right before persisting so concurrent unrelated
+        // edits (such as renaming another address) are preserved.
+        const latestRecents = recentsRef.current;
         const nextRecents = [
           {
             endpoint,
@@ -936,45 +1022,20 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
             location: normalized.location,
             infrastructure: normalized.infrastructure,
           },
-          ...previousRecents.filter(
+          ...latestRecents.filter(
             (item) => normalizedEndpointOrRaw(item.endpoint) !== endpoint,
           ),
         ].slice(0, RECENT_CONNECTIONS_LIMIT);
         try {
           persistStorageItemOrThrow(RECENT_CONNECTIONS_KEY, JSON.stringify(nextRecents));
         } catch (error) {
-          // Avoid leaving a newly written sign-in attached to an unrelated saved
-          // identity (or orphaned) when local persistence fails.
-          if (storedCredential && (!displaced || !sameSavedConnection(displaced, normalized))) {
-            try {
-              await deleteConnectionCredential(endpoint);
-            } catch {
-              if (!isCurrent()) {
-                warnIncompleteSignInCleanup(normalized);
-                return false;
-              }
-              throw new ConnectionPersistenceError(
-                t`The change could not be saved, and the sign-in stored for this address could not be cleared.`,
-                { cause: error, cleanupIncomplete: true },
-              );
-            }
-          }
-          if (!isCurrent()) return false;
-          throw error;
-        }
-        recentsRef.current = nextRecents;
-        setRecents(nextRecents);
-        // Update the live identity ref synchronously before clearing foreign endpoint
-        // caches so in-flight snapshot timers/teardowns stop for the previous identity.
-        const previousSettings = currentSettingsRef.current;
-        currentSettingsRef.current = normalized;
-        await clearForeignEndpointSidebarQueries(normalized, isCurrent);
-        if (!isCurrent()) {
           if (currentSettingsRef.current === normalized) {
             currentSettingsRef.current = previousSettings;
           }
-          return false;
+          return rollbackOnCancelOrError(error);
         }
+        recentsRef.current = nextRecents;
+        setRecents(nextRecents);
         endpointIdentityRef.current.set(endpoint, connectionIdentityKey(normalized));
         setCredentialError(undefined);
         setSettings(normalized);
@@ -1135,7 +1196,14 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
   const forget = useCallback(
     async (target: ForgetConnectionTarget): Promise<boolean> => {
       if (target.source !== undefined && target.source !== 'recent') return false;
-      const normalizedEndpoint = normalizeEndpoint(target.endpoint);
+      let normalizedEndpoint: string;
+      try {
+        normalizedEndpoint = normalizeEndpoint(target.endpoint);
+      } catch (error) {
+        throw new ConnectionPersistenceError(t`The saved connection could not be removed.`, {
+          cause: error,
+        });
+      }
       const normalizedTarget = { ...target, endpoint: normalizedEndpoint };
       const targetEntry = recentsRef.current.find((item) =>
         sameSavedConnection(item, normalizedTarget),
@@ -1143,11 +1211,65 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
       if (!targetEntry) return false;
       return runEndpointWrite(normalizedEndpoint, async () => {
         if (!recentsRef.current.includes(targetEntry)) return false;
-        await deleteConnectionCredential(normalizedEndpoint);
+        // Snapshot any saved sign-in in memory only so we can restore it if local
+        // persistence fails or the row changes after keychain deletion.
+        let previousCredential: string | undefined;
+        try {
+          previousCredential = await readConnectionCredential(normalizedEndpoint);
+        } catch (error) {
+          throw new ConnectionPersistenceError(t`The saved connection could not be removed.`, {
+            cause: error,
+          });
+        }
+        if (!recentsRef.current.includes(targetEntry)) return false;
+        try {
+          await deleteConnectionCredential(normalizedEndpoint);
+        } catch (error) {
+          throw new ConnectionPersistenceError(t`The saved sign-in could not be removed.`, {
+            cause: error,
+          });
+        }
         const currentRecents = recentsRef.current;
-        if (!currentRecents.includes(targetEntry)) return false;
+        if (!currentRecents.includes(targetEntry)) {
+          const rowStillAtEndpoint = currentRecents.some(
+            (item) => normalizedEndpointOrRaw(item.endpoint) === normalizedEndpoint,
+          );
+          if (rowStillAtEndpoint && previousCredential !== undefined) {
+            try {
+              await storeConnectionCredential(normalizedEndpoint, previousCredential);
+            } catch (restoreError) {
+              throw new ConnectionPersistenceError(
+                t`The saved connection changed before it could be removed, and its previous sign-in could not be restored.`,
+                {
+                  cause: restoreError,
+                  cleanupIncomplete: true,
+                  cleanupAction: 'restore',
+                },
+              );
+            }
+          }
+          return false;
+        }
         const nextRecents = currentRecents.filter((item) => item !== targetEntry);
-        persistStorageItemOrThrow(RECENT_CONNECTIONS_KEY, JSON.stringify(nextRecents));
+        try {
+          persistStorageItemOrThrow(RECENT_CONNECTIONS_KEY, JSON.stringify(nextRecents));
+        } catch (error) {
+          if (previousCredential !== undefined) {
+            try {
+              await storeConnectionCredential(normalizedEndpoint, previousCredential);
+            } catch {
+              throw new ConnectionPersistenceError(
+                t`The saved connection could not be removed, and its previous sign-in could not be restored.`,
+                {
+                  cause: error,
+                  cleanupIncomplete: true,
+                  cleanupAction: 'restore',
+                },
+              );
+            }
+          }
+          throw error;
+        }
         recentsRef.current = nextRecents;
         setRecents(nextRecents);
         return true;

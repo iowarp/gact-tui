@@ -46,6 +46,7 @@ import {
   ConnectionUserFacingError,
   InfrastructureTargetGoneError,
   normalizeEndpoint,
+  safeConnectionRemovalError,
   type ConnectionSettings,
 } from '@/lib/connection';
 import { serviceUnreachable } from '@/lib/connection-attempt';
@@ -545,11 +546,12 @@ export function ConnectionsSettings() {
         }
         error={
           removeAgent.error
-            ? removeAgent.error instanceof Error && removeAgent.error.message.trim()
-              ? removeAgent.error.message
-              : t`Could not remove ${ph({
+            ? safeConnectionRemovalError(
+                removeAgent.error,
+                t`Could not remove ${ph({
                   target: removing ? connectionName(removing) : vocab.agent,
-                })}`
+                })}`,
+              )
             : undefined
         }
         onOpenChange={(open) => {

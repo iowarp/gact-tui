@@ -28,7 +28,7 @@ import type { ClioMenuRequest } from '@/lib/clio-menu-request';
 import { useSwitchConnection } from '@/hooks/use-switch-connection';
 import { useSystemVersionStatus } from '@/hooks/use-system-version-status';
 import { copyText } from '@/lib/clipboard';
-import { createRepository } from '@/lib/connection';
+import { createRepository, safeConnectionRemovalError } from '@/lib/connection';
 import { queryKeys } from '@/lib/query-keys';
 import { displayReleaseVersion } from '@/lib/release-version';
 import { cn } from '@/lib/utils';
@@ -670,7 +670,10 @@ function MachineDetails({
       if (mountedRef.current) onRemoved();
     } catch (error) {
       toast.error(t`Couldn't remove ${ph({ where })}`, {
-        description: error instanceof Error ? error.message : String(error),
+        description: safeConnectionRemovalError(
+          error,
+          t`The saved connection could not be removed.`,
+        ),
       });
     } finally {
       if (mountedRef.current) setRemoving(false);

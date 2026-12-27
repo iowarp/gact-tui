@@ -66,6 +66,7 @@ import {
   InfrastructureTargetGoneError,
   isIncompleteSignInCleanupError,
   normalizeEndpoint,
+  safeConnectionRemovalError,
   servedEndpoint,
   warnIncompleteSignInCleanup,
   type ConnectionSettings,
@@ -286,7 +287,7 @@ export function ConnectionPage() {
       } catch (error) {
         if (!isCurrent()) {
           if (isIncompleteSignInCleanupError(error)) {
-            warnIncompleteSignInCleanup(resolved ?? candidate);
+            warnIncompleteSignInCleanup(resolved ?? candidate, error);
           }
           return undefined;
         }
@@ -988,15 +989,15 @@ export function ConnectionPage() {
               />
               {removeAndRedeploy.error ? (
                 <p className="text-xs text-destructive" role="alert">
-                  {removeAndRedeploy.error instanceof Error &&
-                  removeAndRedeploy.error.message.trim()
-                    ? removeAndRedeploy.error.message
-                    : t`Could not remove ${ph({
-                        target:
-                          mutation.variables?.label?.trim() ||
-                          mutation.variables?.endpoint ||
-                          agent,
-                      })}`}
+                  {safeConnectionRemovalError(
+                    removeAndRedeploy.error,
+                    t`Could not remove ${ph({
+                      target:
+                        mutation.variables?.label?.trim() ||
+                        mutation.variables?.endpoint ||
+                        agent,
+                    })}`,
+                  )}
                 </p>
               ) : null}
             </>

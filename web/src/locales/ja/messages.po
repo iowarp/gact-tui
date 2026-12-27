@@ -8684,6 +8684,10 @@ msgstr "添付ファイルにはMarkdownがありません"
 msgid "An earlier connection attempt did not finish, and its saved sign-in could not be cleared. Your current selection was not affected."
 msgstr "以前の接続試行は完了せず、保存されたサインインを消去できませんでした。現在の選択には影響ありません。"
 
+#: src/lib/connection.ts
+msgid "An earlier connection attempt did not finish, and the previous saved sign-in could not be restored. You may need to sign in again."
+msgstr "以前の接続試行は完了せず、以前の保存されたサインインを復元できませんでした。再度サインインが必要になる場合があります。"
+
 #: src/components/clio/flow-run-presentation.ts
 msgid "an editor"
 msgstr "エディター"
@@ -16223,6 +16227,10 @@ msgstr "{agent}を再起動できませんでした"
 #: src/lib/infrastructure-operation-text.ts
 msgid "Could not restore {target}"
 msgstr "{target} を復元できませんでした"
+
+#: src/lib/connection.ts
+msgid "Could not restore saved sign-in for {target}"
+msgstr "{target} の保存されたサインインを復元できませんでした"
 
 #. placeholder {0}: row.label
 #. placeholder {1}: error.message
@@ -48236,6 +48244,10 @@ msgid "The certificate could not be trusted."
 msgstr "証明書を信頼できませんでした。"
 
 #: src/providers/connection-provider.tsx
+msgid "The change could not be saved, and the previous sign-in for this address could not be restored."
+msgstr "変更を保存できず、このアドレスの以前のサインインも復元できませんでした。"
+
+#: src/providers/connection-provider.tsx
 msgid "The change could not be saved, and the sign-in stored for this address could not be cleared."
 msgstr "変更を保存できず、このアドレスに保存されたサインインも消去できませんでした。"
 
@@ -49533,6 +49545,19 @@ msgstr "サンドボックスにより、{program}はそこに書き込めませ
 msgid "The sandbox blocked a command from writing there."
 msgstr "サンドボックスにより、コマンドはそこに書き込めませんでした。"
 
+#: src/providers/connection-provider.tsx
+msgid "The saved connection changed before it could be removed, and its previous sign-in could not be restored."
+msgstr "保存された接続は削除される前に変更され、以前のサインインを復元できませんでした。"
+
+#: src/providers/connection-provider.tsx
+msgid "The saved connection could not be removed, and its previous sign-in could not be restored."
+msgstr "保存された接続を削除できず、以前のサインインも復元できませんでした。"
+
+#: src/components/clio/machines/machines-menu.tsx
+#: src/providers/connection-provider.tsx
+msgid "The saved connection could not be removed."
+msgstr "保存された接続を削除できませんでした。"
+
 #: src/components/clio/dashboard-view.tsx
 msgid "The saved dashboard definition is invalid."
 msgstr "保存されたダッシュボードの定義が無効です。"
@@ -49548,6 +49573,10 @@ msgstr "保存したプランを読み込めませんでした。"
 #: src/components/clio/plan-exit-interaction.tsx
 msgid "The saved plan could not be loaded. Request changes, or leave Plan mode without executing."
 msgstr "保存したプランを読み込めませんでした。変更をリクエストするか、実行せずにプランモードを終了してください。"
+
+#: src/providers/connection-provider.tsx
+msgid "The saved sign-in could not be removed."
+msgstr "保存されたサインインを削除できませんでした。"
 
 #: src/components/clio/science-log-tab.tsx
 msgid "The science log could not be read"
@@ -49941,6 +49970,10 @@ msgstr "サイド会話は閉じられませんでした"
 #: src/lib/school/catalog.ts
 msgid "The side panel"
 msgstr "サイドパネル"
+
+#: src/providers/connection-provider.tsx
+msgid "The sign-in could not be saved."
+msgstr "サインインを保存できませんでした。"
 
 #: src/tauri/oauth.ts
 msgid "The sign-in service did not return a sign-in state."

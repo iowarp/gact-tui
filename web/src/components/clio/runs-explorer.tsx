@@ -13,7 +13,7 @@ import {
 } from '@tanstack/react-query';
 import { ActivityIcon, ExternalLinkIcon, SearchIcon, WorkflowIcon } from 'lucide-react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { FilterChips } from '@/components/clio/primitives/filter-chips';
 import { FrameDivider } from '@/components/clio/primitives/frame-bar';
@@ -75,6 +75,7 @@ import {
   type RunRow,
 } from '@/routes/runs-rows';
 import { matchesRunState } from '@/lib/session-agent-tasks';
+import { returnRouteFromState } from '@/lib/workspace-route-memory';
 import { cn } from '@/lib/utils';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { useSharedNow } from '@/lib/shared-clock';
@@ -486,7 +487,15 @@ export function RunsExplorer({
       }
     },
   });
+  const location = useLocation();
   const navigate = useNavigate();
+  const activityReturnState = {
+    endpoint: settings.endpoint,
+    scope,
+    from: location.pathname.startsWith('/workspaces/')
+      ? `${location.pathname}${location.search}`
+      : returnRouteFromState(location.state, settings.endpoint, scope),
+  };
   const sitesNeedingSignIn = useComputeSitesNeedingSignIn();
   const executionRows = useMemo(
     () => [
@@ -844,7 +853,7 @@ export function RunsExplorer({
         size="xs"
         variant="ghost"
       >
-        <Link to="/activity">
+        <Link state={activityReturnState} to="/activity">
           <span>{t`All activity`}</span>
           <ExternalLinkIcon aria-hidden="true" className="size-3" />
         </Link>

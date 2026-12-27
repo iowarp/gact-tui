@@ -114,7 +114,7 @@ export function useSwitchConnection() {
       } catch (error) {
         if (!isCurrent()) {
           if (isIncompleteSignInCleanupError(error)) {
-            warnIncompleteSignInCleanup(resolvedConnection ?? connection);
+            warnIncompleteSignInCleanup(resolvedConnection ?? connection, error);
           }
           return { status: 'superseded' };
         }

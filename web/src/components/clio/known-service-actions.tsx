@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { safeConnectionRemovalError } from '@/lib/connection';
 import type { RenameConnectionResult } from '@/providers/connection-provider';
 import { deployNameError, isSameKnownService, type KnownServiceName } from './deploy-name';
 import { ph, t } from '@lingui/core/macro';
@@ -79,9 +80,7 @@ export function KnownServiceActions({
       setForgetting(false);
     } catch (failure) {
       setForgetError(
-        failure instanceof Error && failure.message.trim()
-          ? failure.message
-          : t`Could not remove ${ph({ target: name })}`,
+        safeConnectionRemovalError(failure, t`Could not remove ${ph({ target: name })}`),
       );
     } finally {
       setForgettingPending(false);

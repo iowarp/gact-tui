@@ -8676,6 +8676,10 @@ msgstr ""
 msgid "An earlier connection attempt did not finish, and its saved sign-in could not be cleared. Your current selection was not affected."
 msgstr ""
 
+#: src/lib/connection.ts
+msgid "An earlier connection attempt did not finish, and the previous saved sign-in could not be restored. You may need to sign in again."
+msgstr ""
+
 #: src/components/clio/flow-run-presentation.ts
 msgid "an editor"
 msgstr ""
@@ -16214,6 +16218,10 @@ msgstr ""
 
 #: src/lib/infrastructure-operation-text.ts
 msgid "Could not restore {target}"
+msgstr ""
+
+#: src/lib/connection.ts
+msgid "Could not restore saved sign-in for {target}"
 msgstr ""
 
 #. placeholder {0}: row.label
@@ -48218,6 +48226,10 @@ msgid "The certificate could not be trusted."
 msgstr ""
 
 #: src/providers/connection-provider.tsx
+msgid "The change could not be saved, and the previous sign-in for this address could not be restored."
+msgstr ""
+
+#: src/providers/connection-provider.tsx
 msgid "The change could not be saved, and the sign-in stored for this address could not be cleared."
 msgstr ""
 
@@ -49515,6 +49527,19 @@ msgstr ""
 msgid "The sandbox blocked a command from writing there."
 msgstr ""
 
+#: src/providers/connection-provider.tsx
+msgid "The saved connection changed before it could be removed, and its previous sign-in could not be restored."
+msgstr ""
+
+#: src/providers/connection-provider.tsx
+msgid "The saved connection could not be removed, and its previous sign-in could not be restored."
+msgstr ""
+
+#: src/components/clio/machines/machines-menu.tsx
+#: src/providers/connection-provider.tsx
+msgid "The saved connection could not be removed."
+msgstr ""
+
 #: src/components/clio/dashboard-view.tsx
 msgid "The saved dashboard definition is invalid."
 msgstr ""
@@ -49529,6 +49554,10 @@ msgstr ""
 
 #: src/components/clio/plan-exit-interaction.tsx
 msgid "The saved plan could not be loaded. Request changes, or leave Plan mode without executing."
+msgstr ""
+
+#: src/providers/connection-provider.tsx
+msgid "The saved sign-in could not be removed."
 msgstr ""
 
 #: src/components/clio/science-log-tab.tsx
@@ -49922,6 +49951,10 @@ msgstr ""
 
 #: src/lib/school/catalog.ts
 msgid "The side panel"
+msgstr ""
+
+#: src/providers/connection-provider.tsx
+msgid "The sign-in could not be saved."
 msgstr ""
 
 #: src/tauri/oauth.ts
