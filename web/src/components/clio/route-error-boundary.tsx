@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { matchPath } from 'react-router-dom';
 import App from '@/App';
 import { useLiveLocation } from '@/lib/live-location';
-import { connectionScope } from '@/lib/connection-scope';
+import { connectionIdentityKey } from '@/lib/connection-scope';
 import { isSettingsRoute, settingsBackgroundRoute } from '@/lib/settings-window-route';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ComposerDraftSessionBoundary } from '@/components/ai-elements/composer-draft-session-boundary';
@@ -15,7 +15,7 @@ import { SelectionActionsProvider } from './selection-actions';
 export function RouteErrorBoundary() {
   const location = useLiveLocation();
   const { settings } = useConnectionSettings();
-  const scope = connectionScope(settings);
+  const scope = connectionIdentityKey(settings);
   // Settings opens as a window over the workspace: the workspace keeps its
   // route boundary and its own search owner underneath.
   const background = settingsBackgroundRoute(location, settings.endpoint);
