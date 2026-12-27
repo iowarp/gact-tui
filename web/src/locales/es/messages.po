@@ -13161,6 +13161,7 @@ msgstr "cerrar"
 
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/agent-window.tsx
+#: src/components/clio/archived-sessions-dialog.tsx
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/composer-references.tsx
@@ -13175,6 +13176,7 @@ msgstr "cerrar"
 #: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/primitives/shortcut-sheet.tsx
+#: src/components/clio/resource-dialogs.tsx
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/voice-menu.tsx
 #: src/components/clio/window-controls.tsx
@@ -15944,6 +15946,10 @@ msgstr "No se pudo cargar"
 #: src/lib/friendly-error.ts
 msgid "Could not load agent settings."
 msgstr "No se pudieron cargar los ajustes del agente."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Could not load earlier transcript messages: {error}"
+msgstr "No se pudieron cargar los mensajes anteriores de la transcripción: {error}"
 
 #: src/routes/activity-page.tsx
 msgid "Could not load finished and failed tasks. Try again."
@@ -18946,6 +18952,10 @@ msgstr "Paso anterior"
 #: src/components/clio/document-workspace.tsx
 msgid "Earlier threads"
 msgstr "Hilos anteriores"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Earlier transcript messages are not loaded, so Turn {number} cannot be matched by turn number. Load earlier messages or open the transcript."
+msgstr "Los mensajes anteriores de la transcripción no están cargados, por lo que el Turno {number} no puede emparejarse por número de turno. Cargue mensajes anteriores o abra la transcripción."
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Early test group"
@@ -25882,6 +25892,7 @@ msgstr "Cargar el contenido completo"
 msgid "Load earlier"
 msgstr "Cargar anteriores"
 
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/transcript-inline-states.tsx
 msgid "Load earlier messages"
 msgstr "Cargar mensajes anteriores"
@@ -26269,6 +26280,7 @@ msgstr "Cargando estructura del documento"
 msgid "Loading earlier"
 msgstr "Cargando anteriores"
 
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/transcript-inline-states.tsx
 msgid "Loading earlier messages…"
 msgstr "Cargando mensajes anteriores…"
@@ -30030,6 +30042,10 @@ msgid "No infrastructure operations yet."
 msgstr "Aún no hay operaciones de infraestructura."
 
 #: src/components/clio/flow-step-details.tsx
+msgid "No input was recorded for Turn {number}."
+msgstr "No se registró entrada para el Turno {number}."
+
+#: src/components/clio/flow-step-details.tsx
 msgid "No input was recorded here."
 msgstr "No se registró entrada aquí."
 
@@ -30405,6 +30421,10 @@ msgstr "No hay archivos de salida"
 #: src/components/clio/run-record.tsx
 msgid "No output recorded"
 msgstr "No hay salida registrada"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "No output was recorded for Turn {number}."
+msgstr "No se registró salida para el Turno {number}."
 
 #: src/components/clio/flow-step-details.tsx
 msgid "No output was recorded."
@@ -32407,6 +32427,10 @@ msgstr "Solo scripts de Python. Su esquema queda fuera del prompt."
 #: src/components/clio/settings-models-rows.tsx
 msgid "Only the final answer is kept."
 msgstr "Solo se conserva la respuesta final."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Only the latest page of the child transcript is loaded. Load earlier messages or open the transcript to match prompts and outputs by turn number."
+msgstr "Solo está cargada la página más reciente de la transcripción secundaria. Cargue mensajes anteriores o abra la transcripción para emparejar entradas y salidas por número de turno."
 
 #: src/components/clio/provenance-connections.tsx
 msgid "Only the path is saved here. File contents and verification diagnostics stay outside the model and transcript."
@@ -39992,6 +40016,7 @@ msgstr "Recuperación"
 #: src/components/clio/referenced-artifact.tsx
 #: src/components/clio/relay-settings.tsx
 #: src/components/clio/reply-failure.ts
+#: src/components/clio/resource-dialogs.tsx
 #: src/components/clio/resource-states.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runs-load-state.tsx
@@ -40047,11 +40072,6 @@ msgstr "Recuperación"
 msgid "Retry"
 msgstr "Reintentar"
 
-#: src/components/clio/archived-sessions-dialog.tsx
-#: src/components/clio/resource-dialogs.tsx
-msgid "Retry delete"
-msgstr "Reintentar eliminación"
-
 #: src/components/clio/settings-model-server-row.tsx
 msgid "Retry {label}"
 msgstr "Reintentar {label}"
@@ -40074,6 +40094,11 @@ msgstr "Reintentar adjunto"
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "Retry connection"
 msgstr "Reintentar conexión"
+
+#: src/components/clio/archived-sessions-dialog.tsx
+#: src/components/clio/resource-dialogs.tsx
+msgid "Retry delete"
+msgstr "Reintentar eliminación"
 
 #: src/components/clio/model-inventory-row.tsx
 msgid "Retry download"
@@ -51255,6 +51280,14 @@ msgstr "Esta herramienta no acepta entradas declaradas."
 msgid "This turn"
 msgstr "Este turno"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "This turn entry has no recorded input and no child transcript is available."
+msgstr "Esta entrada de turno no tiene datos de entrada registrados y no hay ninguna transcripción secundaria disponible."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "This turn entry has no recorded output and no child transcript is available."
+msgstr "Esta entrada de turno no tiene salida registrada y no hay ninguna transcripción secundaria disponible."
+
 #: src/lib/school/tutorials/basics.ts
 msgid "This two-minute walkthrough uses a practice conversation, so nothing you do in it is sent or saved. Press Esc to leave at any time."
 msgstr "Este recorrido de dos minutos usa una conversación de práctica, así que nada de lo que hagas se envía ni se guarda. Pulsa Esc para salir en cualquier momento."
@@ -52251,6 +52284,14 @@ msgstr "Turno"
 msgid "Turn {number}"
 msgstr "Turno {number}"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Turn {number} is not in the loaded child transcript, and no direct input was recorded on this turn."
+msgstr "El Turno {number} no está en la transcripción secundaria cargada y no se registró una entrada directa en este turno."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Turn {number} is not in the loaded child transcript, and no direct output was recorded on this turn."
+msgstr "El Turno {number} no está en la transcripción secundaria cargada y no se registró una salida directa en este turno."
+
 #: src/components/clio/settings-usage.tsx
 msgid "Turn an account on to let {agent} run delegated work on it without asking."
 msgstr "Activa una cuenta para que {agentNameType, select, common {el agente} other {{agent}}} ejecute trabajo delegado en ella sin preguntar."
@@ -52414,7 +52455,6 @@ msgstr "No se puede compactar esta conversación"
 #: src/hooks/use-session-history-actions.ts
 msgid "Unable to create a share link"
 msgstr "No se pudo crear un enlace para compartir"
-
 
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Unable to load complete content"

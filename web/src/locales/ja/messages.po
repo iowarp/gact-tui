@@ -13161,6 +13161,7 @@ msgstr "閉じる"
 
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/agent-window.tsx
+#: src/components/clio/archived-sessions-dialog.tsx
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/composer-references.tsx
@@ -13175,6 +13176,7 @@ msgstr "閉じる"
 #: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/primitives/shortcut-sheet.tsx
+#: src/components/clio/resource-dialogs.tsx
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/voice-menu.tsx
 #: src/components/clio/window-controls.tsx
@@ -15944,6 +15946,10 @@ msgstr "読み込めませんでした"
 #: src/lib/friendly-error.ts
 msgid "Could not load agent settings."
 msgstr "エージェント設定を読み込めませんでした。"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Could not load earlier transcript messages: {error}"
+msgstr "以前のトランスクリプトメッセージを読み込めませんでした: {error}"
 
 #: src/routes/activity-page.tsx
 msgid "Could not load finished and failed tasks. Try again."
@@ -18946,6 +18952,10 @@ msgstr "前のステップ"
 #: src/components/clio/document-workspace.tsx
 msgid "Earlier threads"
 msgstr "以前のスレッド"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Earlier transcript messages are not loaded, so Turn {number} cannot be matched by turn number. Load earlier messages or open the transcript."
+msgstr "以前のトランスクリプトメッセージが読み込まれていないため、ターン{number}をターン番号で照合できません。以前のメッセージを読み込むか、トランスクリプトを開いてください。"
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Early test group"
@@ -25882,6 +25892,7 @@ msgstr "すべての内容を読み込む"
 msgid "Load earlier"
 msgstr "以前の項目を読み込む"
 
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/transcript-inline-states.tsx
 msgid "Load earlier messages"
 msgstr "以前のメッセージを読み込む"
@@ -26269,6 +26280,7 @@ msgstr "ドキュメント構造を読み込み中"
 msgid "Loading earlier"
 msgstr "以前の項目を読み込み中"
 
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/transcript-inline-states.tsx
 msgid "Loading earlier messages…"
 msgstr "以前のメッセージを読み込み中…"
@@ -30030,6 +30042,10 @@ msgid "No infrastructure operations yet."
 msgstr "インフラストラクチャの操作はまだありません。"
 
 #: src/components/clio/flow-step-details.tsx
+msgid "No input was recorded for Turn {number}."
+msgstr "ターン{number}の入力は記録されていません。"
+
+#: src/components/clio/flow-step-details.tsx
 msgid "No input was recorded here."
 msgstr "入力は記録されていません。"
 
@@ -30405,6 +30421,10 @@ msgstr "出力ファイルはありません"
 #: src/components/clio/run-record.tsx
 msgid "No output recorded"
 msgstr "出力は記録されていません"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "No output was recorded for Turn {number}."
+msgstr "ターン{number}の出力は記録されていません。"
 
 #: src/components/clio/flow-step-details.tsx
 msgid "No output was recorded."
@@ -32407,6 +32427,10 @@ msgstr "Python スクリプトのみ。スキーマはプロンプトに含め�
 #: src/components/clio/settings-models-rows.tsx
 msgid "Only the final answer is kept."
 msgstr "最終的な回答のみが保持されます。"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Only the latest page of the child transcript is loaded. Load earlier messages or open the transcript to match prompts and outputs by turn number."
+msgstr "子トランスクリプトの最新ページのみが読み込まれています。ターン番号ごとに入力と出力を照合するには、以前のメッセージを読み込むか、トランスクリプトを開いてください。"
 
 #: src/components/clio/provenance-connections.tsx
 msgid "Only the path is saved here. File contents and verification diagnostics stay outside the model and transcript."
@@ -39992,6 +40016,7 @@ msgstr "検索取得"
 #: src/components/clio/referenced-artifact.tsx
 #: src/components/clio/relay-settings.tsx
 #: src/components/clio/reply-failure.ts
+#: src/components/clio/resource-dialogs.tsx
 #: src/components/clio/resource-states.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runs-load-state.tsx
@@ -40047,11 +40072,6 @@ msgstr "検索取得"
 msgid "Retry"
 msgstr "再試行"
 
-#: src/components/clio/archived-sessions-dialog.tsx
-#: src/components/clio/resource-dialogs.tsx
-msgid "Retry delete"
-msgstr "削除を再試行"
-
 #: src/components/clio/settings-model-server-row.tsx
 msgid "Retry {label}"
 msgstr "{label}を再試行"
@@ -40074,6 +40094,11 @@ msgstr "添付ファイルを再試行"
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "Retry connection"
 msgstr "接続を再試行"
+
+#: src/components/clio/archived-sessions-dialog.tsx
+#: src/components/clio/resource-dialogs.tsx
+msgid "Retry delete"
+msgstr "削除を再試行"
 
 #: src/components/clio/model-inventory-row.tsx
 msgid "Retry download"
@@ -51255,6 +51280,14 @@ msgstr "このツールには宣言された入力がありません。"
 msgid "This turn"
 msgstr "このターン"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "This turn entry has no recorded input and no child transcript is available."
+msgstr "このターンエントリには記録された入力がなく、利用可能な子トランスクリプトもありません。"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "This turn entry has no recorded output and no child transcript is available."
+msgstr "このターンエントリには記録された出力がなく、利用可能な子トランスクリプトもありません。"
+
 #: src/lib/school/tutorials/basics.ts
 msgid "This two-minute walkthrough uses a practice conversation, so nothing you do in it is sent or saved. Press Esc to leave at any time."
 msgstr "この2分間のガイドは練習用の会話を使うため、入力や操作は送信・保存されません。Escキーでいつでも終了できます。"
@@ -52251,6 +52284,14 @@ msgstr "ターン"
 msgid "Turn {number}"
 msgstr "ターン{number}"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Turn {number} is not in the loaded child transcript, and no direct input was recorded on this turn."
+msgstr "ターン{number}は読み込まれた子トランスクリプトに存在せず、このターンに直接の入力も記録されていません。"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Turn {number} is not in the loaded child transcript, and no direct output was recorded on this turn."
+msgstr "ターン{number}は読み込まれた子トランスクリプトに存在せず、このターンに直接の出力も記録されていません。"
+
 #: src/components/clio/settings-usage.tsx
 msgid "Turn an account on to let {agent} run delegated work on it without asking."
 msgstr "アカウントをオンにすると、{agent}は確認なしでそのアカウントで委任された作業を実行できます。"
@@ -52414,7 +52455,6 @@ msgstr "この会話を圧縮できません"
 #: src/hooks/use-session-history-actions.ts
 msgid "Unable to create a share link"
 msgstr "共有リンクを作成できません"
-
 
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Unable to load complete content"

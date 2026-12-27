@@ -13153,6 +13153,7 @@ msgstr ""
 
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/agent-window.tsx
+#: src/components/clio/archived-sessions-dialog.tsx
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/composer-references.tsx
@@ -13167,6 +13168,7 @@ msgstr ""
 #: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/primitives/shortcut-sheet.tsx
+#: src/components/clio/resource-dialogs.tsx
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/voice-menu.tsx
 #: src/components/clio/window-controls.tsx
@@ -15935,6 +15937,10 @@ msgstr ""
 
 #: src/lib/friendly-error.ts
 msgid "Could not load agent settings."
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Could not load earlier transcript messages: {error}"
 msgstr ""
 
 #: src/routes/activity-page.tsx
@@ -18937,6 +18943,10 @@ msgstr ""
 #: src/components/clio/comments/file-comments.tsx
 #: src/components/clio/document-workspace.tsx
 msgid "Earlier threads"
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Earlier transcript messages are not loaded, so Turn {number} cannot be matched by turn number. Load earlier messages or open the transcript."
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
@@ -25865,6 +25875,7 @@ msgstr ""
 msgid "Load earlier"
 msgstr ""
 
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/transcript-inline-states.tsx
 msgid "Load earlier messages"
 msgstr ""
@@ -26252,6 +26263,7 @@ msgstr ""
 msgid "Loading earlier"
 msgstr ""
 
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/transcript-inline-states.tsx
 msgid "Loading earlier messages…"
 msgstr ""
@@ -30013,6 +30025,10 @@ msgid "No infrastructure operations yet."
 msgstr ""
 
 #: src/components/clio/flow-step-details.tsx
+msgid "No input was recorded for Turn {number}."
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
 msgid "No input was recorded here."
 msgstr ""
 
@@ -30387,6 +30403,10 @@ msgstr ""
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/run-record.tsx
 msgid "No output recorded"
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "No output was recorded for Turn {number}."
 msgstr ""
 
 #: src/components/clio/flow-step-details.tsx
@@ -32389,6 +32409,10 @@ msgstr ""
 
 #: src/components/clio/settings-models-rows.tsx
 msgid "Only the final answer is kept."
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Only the latest page of the child transcript is loaded. Load earlier messages or open the transcript to match prompts and outputs by turn number."
 msgstr ""
 
 #: src/components/clio/provenance-connections.tsx
@@ -39975,6 +39999,7 @@ msgstr ""
 #: src/components/clio/referenced-artifact.tsx
 #: src/components/clio/relay-settings.tsx
 #: src/components/clio/reply-failure.ts
+#: src/components/clio/resource-dialogs.tsx
 #: src/components/clio/resource-states.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runs-load-state.tsx
@@ -40030,11 +40055,6 @@ msgstr ""
 msgid "Retry"
 msgstr ""
 
-#: src/components/clio/archived-sessions-dialog.tsx
-#: src/components/clio/resource-dialogs.tsx
-msgid "Retry delete"
-msgstr ""
-
 #: src/components/clio/settings-model-server-row.tsx
 msgid "Retry {label}"
 msgstr ""
@@ -40056,6 +40076,11 @@ msgstr ""
 
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "Retry connection"
+msgstr ""
+
+#: src/components/clio/archived-sessions-dialog.tsx
+#: src/components/clio/resource-dialogs.tsx
+msgid "Retry delete"
 msgstr ""
 
 #: src/components/clio/model-inventory-row.tsx
@@ -51237,6 +51262,14 @@ msgstr ""
 msgid "This turn"
 msgstr ""
 
+#: src/components/clio/flow-step-details.tsx
+msgid "This turn entry has no recorded input and no child transcript is available."
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "This turn entry has no recorded output and no child transcript is available."
+msgstr ""
+
 #: src/lib/school/tutorials/basics.ts
 msgid "This two-minute walkthrough uses a practice conversation, so nothing you do in it is sent or saved. Press Esc to leave at any time."
 msgstr ""
@@ -52233,6 +52266,14 @@ msgstr ""
 msgid "Turn {number}"
 msgstr ""
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Turn {number} is not in the loaded child transcript, and no direct input was recorded on this turn."
+msgstr ""
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Turn {number} is not in the loaded child transcript, and no direct output was recorded on this turn."
+msgstr ""
+
 #: src/components/clio/settings-usage.tsx
 msgid "Turn an account on to let {agent} run delegated work on it without asking."
 msgstr ""
@@ -52396,7 +52437,6 @@ msgstr ""
 #: src/hooks/use-session-history-actions.ts
 msgid "Unable to create a share link"
 msgstr ""
-
 
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Unable to load complete content"

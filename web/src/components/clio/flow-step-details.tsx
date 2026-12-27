@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useFlowTaskAnswer, useFlowTaskInput, useTaskChildSession } from '@/hooks/use-flow-run';
+import type { EarlierMessages } from '@/hooks/use-earlier-messages';
 import { useLiveSessionTranscript } from '@/hooks/use-live-session-transcript';
 import { rowDuration, type FlowInfo } from '@/hooks/use-flow-presentation';
 import { callModel } from '@/lib/flow-run-usage';
@@ -219,6 +220,110 @@ function samplePayloadValue(value: unknown): string {
   return '';
 }
 
+/**
+ * Whether a step or group member should render the per-turn history view.
+ * Includes carried child follow-ups journaled as a single turn > 1 (e.g. `[2]`)
+ * so they never fall back to the single-step layout and original turn-1 input.
+ */
+function shouldShowTurnHistory(turns: readonly FlowCallTurn[] | undefined): boolean {
+  if (!turns || turns.length === 0) return false;
+  return turns.length > 1 || turns.some((entry) => entry.turn > 1);
+}
+
+type TranscriptTurnEvidence =
+  | { kind: 'full'; turns: readonly ConversationTurnRef[] }
+  | { kind: 'partial' }
+  | { kind: 'loading' }
+  | { kind: 'unavailable' };
+
+function buildTranscriptTurnEvidence(
+  childSessionId: string | undefined,
+  liveTranscript: ReturnType<typeof useLiveSessionTranscript>,
+  conversationTurnRefs: readonly ConversationTurnRef[],
+): TranscriptTurnEvidence {
+  if (!childSessionId) return { kind: 'unavailable' };
+  if (!liveTranscript.transcript.data) {
+    return liveTranscript.transcript.isFetching || liveTranscript.transcript.isPending
+      ? { kind: 'loading' }
+      : { kind: 'unavailable' };
+  }
+  const hasPartial = Boolean(
+    liveTranscript.earlier?.hasEarlier ||
+      (Boolean(liveTranscript.transcript.data.next_cursor) &&
+        liveTranscript.messages.length === 0),
+  );
+  if (hasPartial) return { kind: 'partial' };
+  return { kind: 'full', turns: conversationTurnRefs };
+}
+
+function resolveTranscriptTurnRef(
+  evidence: TranscriptTurnEvidence,
+  turnNumber: number,
+): ConversationTurnRef | undefined {
+  if (evidence.kind !== 'full') return undefined;
+  if (!Number.isInteger(turnNumber) || turnNumber < 1) return undefined;
+  return evidence.turns[turnNumber - 1];
+}
+
+function hasExplicitTurnInput(entry: FlowCallTurn): boolean {
+  return entry.input !== undefined && entry.input !== null && entry.input !== '';
+}
+
+function explicitTurnOutputText(entry: FlowCallTurn): string | undefined {
+  if (typeof entry.output === 'string' && entry.output.trim()) return entry.output.trim();
+  return entry.answer?.trim() || undefined;
+}
+
+function hasExplicitTurnOutput(entry: FlowCallTurn): boolean {
+  return entry.output !== undefined || Boolean(explicitTurnOutputText(entry));
+}
+
+function turnInputEmptyMessage(
+  turnNumber: number,
+  transcriptEvidence: TranscriptTurnEvidence,
+  turnRef: ConversationTurnRef | undefined,
+  isFetchingFirstInput: boolean,
+): string {
+  if (transcriptEvidence.kind === 'loading' || (turnNumber === 1 && isFetchingFirstInput)) {
+    return t`Loading the input…`;
+  }
+  if (transcriptEvidence.kind === 'partial') {
+    return t`Earlier transcript messages are not loaded, so Turn ${ph({ number: turnNumber })} cannot be matched by turn number. Load earlier messages or open the transcript.`;
+  }
+  if (transcriptEvidence.kind === 'unavailable') {
+    return t`This turn entry has no recorded input and no child transcript is available.`;
+  }
+  if (!turnRef) {
+    return t`Turn ${ph({ number: turnNumber })} is not in the loaded child transcript, and no direct input was recorded on this turn.`;
+  }
+  return t`No input was recorded for Turn ${ph({ number: turnNumber })}.`;
+}
+
+function turnOutputEmptyMessage(
+  name: string,
+  turnNumber: number,
+  turnSettled: boolean,
+  transcriptEvidence: TranscriptTurnEvidence,
+  turnRef: ConversationTurnRef | undefined,
+): string {
+  if (!turnSettled) {
+    return t`Hasn't returned yet. ${ph({ name })} is still working.`;
+  }
+  if (transcriptEvidence.kind === 'loading') {
+    return t`Loading the output…`;
+  }
+  if (transcriptEvidence.kind === 'partial') {
+    return t`Earlier transcript messages are not loaded, so Turn ${ph({ number: turnNumber })} cannot be matched by turn number. Load earlier messages or open the transcript.`;
+  }
+  if (transcriptEvidence.kind === 'unavailable') {
+    return t`This turn entry has no recorded output and no child transcript is available.`;
+  }
+  if (!turnRef) {
+    return t`Turn ${ph({ number: turnNumber })} is not in the loaded child transcript, and no direct output was recorded on this turn.`;
+  }
+  return t`No output was recorded for Turn ${ph({ number: turnNumber })}.`;
+}
+
 /** Compute a cheap single-line preview for one collapsed turn row without parsing full text. */
 function turnRowPreview(
   entry: FlowCallTurn,
@@ -256,6 +361,18 @@ function turnRowPreview(
         }
       }
     }
+    for (const message of turnRef.assistantMessages) {
+      for (const block of message.blocks) {
+        if (
+          isParentDelegation(block) ||
+          (block.type === 'injection' && /^Input:\r?\n```json\b/u.test(block.text.trimStart()))
+        ) {
+          if (block.type === 'injection' && block.text.trim()) {
+            return formatInlinePreview(block.text.slice(0, PREVIEW_SAMPLE_CHARS));
+          }
+        }
+      }
+    }
   }
 
   if (fallbackFirstInput?.text) {
@@ -280,34 +397,31 @@ function turnDurationMs(startedAt?: string, completedAt?: string): number | unde
 function StepTurnBody({
   name,
   entry,
-  index,
-  isLast,
+  allowStepOutputFallback,
   turnRef,
+  transcriptEvidence,
   turnSettled,
   fallbackFirstInput,
-  fallbackLastOutputText,
-  fallbackLastOutputRaw,
+  directStepOutputText,
+  directStepOutputRaw,
   isFetchingInput,
-  isFetchingTranscript,
 }: {
   name: string;
   entry: FlowCallTurn;
-  index: number;
-  isLast: boolean;
+  allowStepOutputFallback: boolean;
   turnRef: ConversationTurnRef | undefined;
+  transcriptEvidence: TranscriptTurnEvidence;
   turnSettled: boolean;
   fallbackFirstInput: { raw?: unknown; text?: string };
-  fallbackLastOutputText?: string;
-  fallbackLastOutputRaw?: unknown;
+  directStepOutputText?: string;
+  directStepOutputRaw?: unknown;
   isFetchingInput: boolean;
-  isFetchingTranscript: boolean;
 }) {
   const { inputParsed, outputText, outputRaw } = useMemo(() => {
     const transcriptTurn = resolveConversationTurnText(turnRef);
-    const hasDirectInput =
-      entry.input !== undefined && entry.input !== null && entry.input !== '';
+    const hasDirectInput = hasExplicitTurnInput(entry);
     const hasFallbackFirst =
-      index === 0 &&
+      entry.turn === 1 &&
       (fallbackFirstInput.raw !== undefined || Boolean(fallbackFirstInput.text?.trim()));
     const resolvedInput = hasDirectInput
       ? { raw: entry.input, text: undefined }
@@ -317,18 +431,15 @@ function StepTurnBody({
           ? parseDelegatedInput(transcriptTurn.userText)
           : { raw: undefined, text: undefined };
 
-    const directOutputText =
-      typeof entry.output === 'string' && entry.output.trim()
-        ? entry.output.trim()
-        : entry.answer?.trim() || undefined;
+    const directOutputText = explicitTurnOutputText(entry);
     const resolvedOutputText =
       directOutputText ||
       transcriptTurn.finalAnswer ||
-      (isLast ? fallbackLastOutputText : undefined);
+      (allowStepOutputFallback ? directStepOutputText : undefined);
     const resolvedOutputRaw =
       entry.output !== undefined
         ? entry.output
-        : resolvedOutputText ?? (isLast ? fallbackLastOutputRaw : undefined);
+        : resolvedOutputText ?? (allowStepOutputFallback ? directStepOutputRaw : undefined);
 
     return {
       inputParsed: resolvedInput,
@@ -336,14 +447,11 @@ function StepTurnBody({
       outputRaw: resolvedOutputRaw,
     };
   }, [
-    entry.answer,
-    entry.input,
-    entry.output,
+    allowStepOutputFallback,
+    directStepOutputRaw,
+    directStepOutputText,
+    entry,
     fallbackFirstInput,
-    fallbackLastOutputRaw,
-    fallbackLastOutputText,
-    index,
-    isLast,
     turnRef,
   ]);
 
@@ -353,11 +461,12 @@ function StepTurnBody({
     <div className="grid min-w-0 gap-3 pb-3 pl-5 pt-1" data-slot="flow-step-turn-body">
       <FlowPayloadSection
         dialogTitle={t`${ph({ name })}, Turn ${ph({ number: turnNumber })}: Input`}
-        emptyMessage={
-          isFetchingTranscript || (index === 0 && isFetchingInput)
-            ? t`Loading the input…`
-            : t`No input was recorded here.`
-        }
+        emptyMessage={turnInputEmptyMessage(
+          turnNumber,
+          transcriptEvidence,
+          turnRef,
+          isFetchingInput,
+        )}
         label={t`Input`}
         previewLines={3}
         raw={inputParsed.raw}
@@ -366,13 +475,13 @@ function StepTurnBody({
 
       <FlowPayloadSection
         dialogTitle={t`${ph({ name })}, Turn ${ph({ number: turnNumber })}: Output`}
-        emptyMessage={
-          !turnSettled
-            ? t`Hasn't returned yet. ${ph({ name })} is still working.`
-            : isFetchingTranscript
-              ? t`Loading the output…`
-              : t`No output was recorded.`
-        }
+        emptyMessage={turnOutputEmptyMessage(
+          name,
+          turnNumber,
+          turnSettled,
+          transcriptEvidence,
+          turnRef,
+        )}
         label={t`Output`}
         previewLines={4}
         raw={outputRaw}
@@ -388,23 +497,25 @@ function StepTurnsSection({
   stepKey,
   name,
   turns,
-  conversationTurnRefs,
+  transcriptEvidence,
+  earlier,
   fallbackFirstInput,
-  fallbackLastOutputText,
-  fallbackLastOutputRaw,
+  directStepOutputText,
+  directStepOutputRaw,
+  stepSettled,
   isFetchingInput,
-  isFetchingTranscript,
   onOpenTranscript,
 }: {
   stepKey: string;
   name: string;
   turns: readonly FlowCallTurn[];
-  conversationTurnRefs: readonly ConversationTurnRef[];
+  transcriptEvidence: TranscriptTurnEvidence;
+  earlier?: EarlierMessages;
   fallbackFirstInput: { raw?: unknown; text?: string };
-  fallbackLastOutputText?: string;
-  fallbackLastOutputRaw?: unknown;
+  directStepOutputText?: string;
+  directStepOutputRaw?: unknown;
+  stepSettled: boolean;
   isFetchingInput: boolean;
-  isFetchingTranscript: boolean;
   onOpenTranscript?: () => void;
 }) {
   const ordered = useMemo(() => [...turns].sort((a, b) => a.turn - b.turn), [turns]);
@@ -423,7 +534,27 @@ function StepTurnsSection({
   const listRef = useRef<HTMLDivElement>(null);
   const scrollable = ordered.length > SCROLLABLE_TURNS_THRESHOLD;
   const userInteractedRef = useRef(false);
-  const hasTranscript = conversationTurnRefs.length > 0;
+  const hasTranscript = transcriptEvidence.kind === 'full' && transcriptEvidence.turns.length > 0;
+  const needsTranscriptEvidence = useMemo(
+    () =>
+      ordered.some((entry, index) => {
+        const isLast = index === ordered.length - 1;
+        const status = flowCallStatus(entry.status, entry.outcome);
+        const turnSettled = !['running', 'waiting', 'proposed'].includes(status.tone);
+        const hasInput =
+          hasExplicitTurnInput(entry) ||
+          (entry.turn === 1 &&
+            (fallbackFirstInput.raw !== undefined || Boolean(fallbackFirstInput.text?.trim())));
+        const hasOutput =
+          !turnSettled ||
+          hasExplicitTurnOutput(entry) ||
+          (isLast &&
+            stepSettled &&
+            (directStepOutputRaw !== undefined || Boolean(directStepOutputText)));
+        return !hasInput || !hasOutput;
+      }),
+    [directStepOutputRaw, directStepOutputText, fallbackFirstInput, ordered, stepSettled],
+  );
 
   // For long multi-turn calls, start scrolled to the latest (open) turn without flooding the page.
   // Re-align once the child transcript finishes loading so Turn N's Output is visible too.
@@ -458,19 +589,44 @@ function StepTurnsSection({
         <span className="text-xs font-medium text-muted-foreground">
           {plural(ordered.length, { one: '# turn', other: '# turns' })}
         </span>
-        {onOpenTranscript ? (
-          <Button
-            className="h-auto cursor-pointer gap-0.5 p-0 text-xs font-medium text-primary hover:underline"
-            onClick={onOpenTranscript}
-            size="xs"
-            type="button"
-            variant="link"
-          >
-            {t`Open transcript`}
-            <ArrowUpRightIcon aria-hidden="true" className="size-3" />
-          </Button>
-        ) : null}
+        <div className="flex shrink-0 items-center gap-2">
+          {transcriptEvidence.kind === 'partial' && needsTranscriptEvidence && earlier?.hasEarlier ? (
+            <Button
+              className="h-auto cursor-pointer gap-0.5 p-0 text-xs font-medium text-primary hover:underline"
+              disabled={earlier.loading}
+              onClick={earlier.load}
+              size="xs"
+              type="button"
+              variant="link"
+            >
+              {earlier.loading ? t`Loading earlier messages…` : t`Load earlier messages`}
+            </Button>
+          ) : null}
+          {onOpenTranscript ? (
+            <Button
+              className="h-auto cursor-pointer gap-0.5 p-0 text-xs font-medium text-primary hover:underline"
+              onClick={onOpenTranscript}
+              size="xs"
+              type="button"
+              variant="link"
+            >
+              {t`Open transcript`}
+              <ArrowUpRightIcon aria-hidden="true" className="size-3" />
+            </Button>
+          ) : null}
+        </div>
       </div>
+
+      {transcriptEvidence.kind === 'partial' && needsTranscriptEvidence ? (
+        <p
+          className="text-xs leading-relaxed text-muted-foreground"
+          data-slot="flow-step-turns-partial-note"
+        >
+          {earlier?.error
+            ? t`Could not load earlier transcript messages: ${ph({ error: earlier.error })}`
+            : t`Only the latest page of the child transcript is loaded. Load earlier messages or open the transcript to match prompts and outputs by turn number.`}
+        </p>
+      ) : null}
 
       <div
         className={cn(
@@ -491,15 +647,16 @@ function StepTurnsSection({
           const isLast = index === ordered.length - 1;
           const status = flowCallStatus(entry.status, entry.outcome);
           const turnSettled = !['running', 'waiting', 'proposed'].includes(status.tone);
+          const allowStepOutputFallback = isLast && turnSettled && stepSettled;
           const duration = rowDuration(turnDurationMs(entry.started_at, entry.completed_at));
-          const turnRef = conversationTurnRefs[index];
+          const turnRef = resolveTranscriptTurnRef(transcriptEvidence, turnNumber);
           const preview = isOpen
             ? ''
             : turnRowPreview(
                 entry,
                 turnRef,
-                isLast ? fallbackLastOutputText : undefined,
-                index === 0 ? fallbackFirstInput : undefined,
+                allowStepOutputFallback ? directStepOutputText : undefined,
+                turnNumber === 1 ? fallbackFirstInput : undefined,
               );
 
           return (
@@ -544,15 +701,14 @@ function StepTurnsSection({
 
               {isOpen ? (
                 <StepTurnBody
+                  allowStepOutputFallback={allowStepOutputFallback}
+                  directStepOutputRaw={directStepOutputRaw}
+                  directStepOutputText={directStepOutputText}
                   entry={entry}
                   fallbackFirstInput={fallbackFirstInput}
-                  fallbackLastOutputRaw={fallbackLastOutputRaw}
-                  fallbackLastOutputText={fallbackLastOutputText}
-                  index={index}
                   isFetchingInput={isFetchingInput}
-                  isFetchingTranscript={isFetchingTranscript}
-                  isLast={isLast}
                   name={name}
+                  transcriptEvidence={transcriptEvidence}
                   turnRef={turnRef}
                   turnSettled={turnSettled}
                 />
@@ -863,9 +1019,16 @@ function WorkflowStepBand({
   const workspaceId = useLiveStore((state) =>
     sessionId ? (state.entities.sessions[sessionId]?.workspace_id ?? '') : '',
   );
+  const showTurnHistory = shouldShowTurnHistory(step.turns);
+  const needsFirstTurnInput = !showTurnHistory || Boolean(step.turns?.some((entry) => entry.turn === 1));
+  const turnHandle = useMemo(
+    () => [...(step.turns ?? [])].reverse().find((entry) => entry.handle)?.handle,
+    [step.turns],
+  );
+  const transcriptHandle = step.handle || turnHandle;
   const discoveredChild = useTaskChildSession(
-    step.handle,
-    Boolean(step.handle) && !step.childSessionId,
+    transcriptHandle,
+    Boolean(transcriptHandle) && !step.childSessionId,
   );
   const childSessionId = step.childSessionId || discoveredChild || undefined;
 
@@ -873,7 +1036,7 @@ function WorkflowStepBand({
   const fetchedInput = useFlowTaskInput(
     sessionId,
     step.handle,
-    !hasWrittenInput && step.kind !== 'action' && Boolean(step.handle),
+    !hasWrittenInput && needsFirstTurnInput && step.kind !== 'action' && Boolean(step.handle),
   );
 
   const liveTranscript = useLiveSessionTranscript(workspaceId, childSessionId, 'flow-step');
@@ -885,12 +1048,16 @@ function WorkflowStepBand({
     () => extractConversationTurnRefs(liveTranscript.messages),
     [liveTranscript.messages],
   );
+  const transcriptEvidence = useMemo(
+    () => buildTranscriptTurnEvidence(childSessionId, liveTranscript, conversationTurnRefs),
+    [childSessionId, conversationTurnRefs, liveTranscript],
+  );
 
   const directOutputText = typeof step.output === 'string' ? step.output.trim() : undefined;
   const hasDirectOutput = Boolean(directOutputText) || step.output !== undefined;
   const fallbackAnswer = useFlowTaskAnswer(
     step.handle,
-    Boolean(step.handle) && !hasDirectOutput && !childSessionId,
+    !showTurnHistory && Boolean(step.handle) && !hasDirectOutput && !childSessionId,
     settled,
   );
 
@@ -920,7 +1087,6 @@ function WorkflowStepBand({
           : undefined;
 
   const subtext = flowStepSubtext(step);
-  const multiTurn = Boolean(step.turns && step.turns.length > 1);
   const showInput = step.kind !== 'action';
   const showOutput = Boolean(step.handle || hasDirectOutput || (!settled && step.kind !== 'tool'));
   const showActionDetail = step.kind === 'action' && !showOutput;
@@ -983,26 +1149,25 @@ function WorkflowStepBand({
         </div>
       ) : null}
 
-      {multiTurn ? (
+      {showTurnHistory ? (
         <StepTurnsSection
-          conversationTurnRefs={conversationTurnRefs}
+          directStepOutputRaw={hasDirectOutput ? step.output : undefined}
+          directStepOutputText={directOutputText}
+          earlier={liveTranscript.earlier}
           fallbackFirstInput={parsedInput}
-          fallbackLastOutputRaw={outputRaw}
-          fallbackLastOutputText={outputText}
-          isFetchingInput={fetchedInput.isFetching}
-          isFetchingTranscript={Boolean(childSessionId) && liveTranscript.transcript.isFetching}
+          isFetchingInput={needsFirstTurnInput && fetchedInput.isFetching}
           name={name}
           onOpenTranscript={
-            !step.handle && step.turns?.at(-1)?.handle
-              ? () => onOpenHandle(step.turns!.at(-1)!.handle!)
-              : undefined
+            !step.handle && turnHandle ? () => onOpenHandle(turnHandle) : undefined
           }
-          stepKey={step.handle || step.id}
+          stepKey={step.handle || turnHandle || step.id}
+          stepSettled={settled}
+          transcriptEvidence={transcriptEvidence}
           turns={step.turns!}
         />
       ) : null}
 
-      {!multiTurn && showInput ? (
+      {!showTurnHistory && showInput ? (
         <FlowPayloadSection
           dialogTitle={t`${ph({ name })}: Input`}
           emptyMessage={
@@ -1019,7 +1184,7 @@ function WorkflowStepBand({
         />
       ) : null}
 
-      {!multiTurn && step.handle ? (
+      {!showTurnHistory && step.handle ? (
         <StepRecentActivity
           childSessionId={childSessionId}
           isPending={Boolean(childSessionId) && liveTranscript.transcript.isFetching}
@@ -1028,7 +1193,7 @@ function WorkflowStepBand({
         />
       ) : null}
 
-      {!multiTurn && showOutput ? (
+      {!showTurnHistory && showOutput ? (
         <FlowPayloadSection
           dialogTitle={t`${ph({ name })}: Output`}
           emptyMessage={
@@ -1115,9 +1280,16 @@ function MemberStepBand({
   const workspaceId = useLiveStore((state) =>
     sessionId ? (state.entities.sessions[sessionId]?.workspace_id ?? '') : '',
   );
+  const showTurnHistory = shouldShowTurnHistory(member.turns);
+  const needsFirstTurnInput = !showTurnHistory || Boolean(member.turns?.some((entry) => entry.turn === 1));
+  const turnHandle = useMemo(
+    () => [...(member.turns ?? [])].reverse().find((entry) => entry.handle)?.handle,
+    [member.turns],
+  );
+  const transcriptHandle = member.handle || turnHandle;
   const discoveredChild = useTaskChildSession(
-    member.handle,
-    Boolean(member.handle) && !member.childSessionId,
+    transcriptHandle,
+    Boolean(transcriptHandle) && !member.childSessionId,
   );
   const childSessionId = member.childSessionId || discoveredChild || undefined;
 
@@ -1125,7 +1297,7 @@ function MemberStepBand({
   const fetchedInput = useFlowTaskInput(
     sessionId,
     member.handle,
-    !hasWrittenInput && Boolean(member.handle),
+    !hasWrittenInput && needsFirstTurnInput && Boolean(member.handle),
   );
 
   const liveTranscript = useLiveSessionTranscript(workspaceId, childSessionId, 'flow-step');
@@ -1137,12 +1309,16 @@ function MemberStepBand({
     () => extractConversationTurnRefs(liveTranscript.messages),
     [liveTranscript.messages],
   );
+  const transcriptEvidence = useMemo(
+    () => buildTranscriptTurnEvidence(childSessionId, liveTranscript, conversationTurnRefs),
+    [childSessionId, conversationTurnRefs, liveTranscript],
+  );
 
   const directOutputText = typeof member.output === 'string' ? member.output.trim() : undefined;
   const hasDirectOutput = Boolean(directOutputText) || member.output !== undefined;
   const fallbackAnswer = useFlowTaskAnswer(
     member.handle,
-    Boolean(member.handle) && !hasDirectOutput && !childSessionId,
+    !showTurnHistory && Boolean(member.handle) && !hasDirectOutput && !childSessionId,
     settled,
   );
 
@@ -1158,7 +1334,6 @@ function MemberStepBand({
     fallbackAnswer.data?.trim() ||
     undefined;
   const outputRaw = member.output !== undefined ? member.output : outputText;
-  const multiTurn = Boolean(member.turns && member.turns.length > 1);
 
   return (
     <StepBandFrame
@@ -1170,26 +1345,25 @@ function MemberStepBand({
       status={member.status}
       time={rowDuration(elapsed)}
     >
-      {multiTurn ? (
+      {showTurnHistory ? (
         <StepTurnsSection
-          conversationTurnRefs={conversationTurnRefs}
+          directStepOutputRaw={hasDirectOutput ? member.output : undefined}
+          directStepOutputText={directOutputText}
+          earlier={liveTranscript.earlier}
           fallbackFirstInput={parsedInput}
-          fallbackLastOutputRaw={outputRaw}
-          fallbackLastOutputText={outputText}
-          isFetchingInput={fetchedInput.isFetching}
-          isFetchingTranscript={Boolean(childSessionId) && liveTranscript.transcript.isFetching}
+          isFetchingInput={needsFirstTurnInput && fetchedInput.isFetching}
           name={name}
           onOpenTranscript={
-            !member.handle && member.turns?.at(-1)?.handle
-              ? () => onOpenHandle(member.turns!.at(-1)!.handle!)
-              : undefined
+            !member.handle && turnHandle ? () => onOpenHandle(turnHandle) : undefined
           }
-          stepKey={member.handle || member.key}
+          stepKey={member.handle || turnHandle || member.key}
+          stepSettled={settled}
+          transcriptEvidence={transcriptEvidence}
           turns={member.turns!}
         />
       ) : null}
 
-      {!multiTurn ? (
+      {!showTurnHistory ? (
         <FlowPayloadSection
           dialogTitle={t`${ph({ name })}: Input`}
           emptyMessage={
@@ -1206,7 +1380,7 @@ function MemberStepBand({
         />
       ) : null}
 
-      {!multiTurn && member.handle ? (
+      {!showTurnHistory && member.handle ? (
         <StepRecentActivity
           childSessionId={childSessionId}
           isPending={Boolean(childSessionId) && liveTranscript.transcript.isFetching}
@@ -1215,7 +1389,7 @@ function MemberStepBand({
         />
       ) : null}
 
-      {!multiTurn ? (
+      {!showTurnHistory ? (
         <FlowPayloadSection
           dialogTitle={t`${ph({ name })}: Output`}
           emptyMessage={

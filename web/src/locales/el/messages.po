@@ -13161,6 +13161,7 @@ msgstr "κλείσιμο"
 
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/agent-window.tsx
+#: src/components/clio/archived-sessions-dialog.tsx
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/composer-references.tsx
@@ -13175,6 +13176,7 @@ msgstr "κλείσιμο"
 #: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/primitives/shortcut-sheet.tsx
+#: src/components/clio/resource-dialogs.tsx
 #: src/components/clio/science-checks-grid.tsx
 #: src/components/clio/voice-menu.tsx
 #: src/components/clio/window-controls.tsx
@@ -15944,6 +15946,10 @@ msgstr "Δεν ήταν δυνατή η φόρτωση"
 #: src/lib/friendly-error.ts
 msgid "Could not load agent settings."
 msgstr "Δεν ήταν δυνατή η φόρτωση των ρυθμίσεων πράκτορα."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Could not load earlier transcript messages: {error}"
+msgstr "Δεν ήταν δυνατή η φόρτωση προηγούμενων μηνυμάτων της μεταγραφής: {error}"
 
 #: src/routes/activity-page.tsx
 msgid "Could not load finished and failed tasks. Try again."
@@ -18946,6 +18952,10 @@ msgstr "Προηγούμενο βήμα"
 #: src/components/clio/document-workspace.tsx
 msgid "Earlier threads"
 msgstr "Παλαιότερα νήματα"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Earlier transcript messages are not loaded, so Turn {number} cannot be matched by turn number. Load earlier messages or open the transcript."
+msgstr "Τα προηγούμενα μηνύματα της μεταγραφής δεν έχουν φορτωθεί, οπότε ο Γύρος {number} δεν μπορεί να αντιστοιχιστεί με αριθμό γύρου. Φορτώστε προηγούμενα μηνύματα ή ανοίξτε τη μεταγραφή."
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Early test group"
@@ -25882,6 +25892,7 @@ msgstr "Φόρτωση πλήρους περιεχομένου"
 msgid "Load earlier"
 msgstr "Φόρτωση προηγούμενων"
 
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/transcript-inline-states.tsx
 msgid "Load earlier messages"
 msgstr "Φόρτωση προηγούμενων μηνυμάτων"
@@ -26269,6 +26280,7 @@ msgstr "Φόρτωση δομής εγγράφου"
 msgid "Loading earlier"
 msgstr "Φόρτωση προηγούμενων"
 
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/transcript-inline-states.tsx
 msgid "Loading earlier messages…"
 msgstr "Φόρτωση προηγούμενων μηνυμάτων…"
@@ -30030,6 +30042,10 @@ msgid "No infrastructure operations yet."
 msgstr "Δεν υπάρχουν ακόμη λειτουργίες υποδομής."
 
 #: src/components/clio/flow-step-details.tsx
+msgid "No input was recorded for Turn {number}."
+msgstr "Δεν καταγράφηκε είσοδος για τον Γύρο {number}."
+
+#: src/components/clio/flow-step-details.tsx
 msgid "No input was recorded here."
 msgstr "Δεν καταγράφηκε είσοδος εδώ."
 
@@ -30405,6 +30421,10 @@ msgstr "Δεν υπάρχουν αρχεία εξόδου"
 #: src/components/clio/run-record.tsx
 msgid "No output recorded"
 msgstr "Δεν καταγράφηκε έξοδος"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "No output was recorded for Turn {number}."
+msgstr "Δεν καταγράφηκε έξοδος για τον Γύρο {number}."
 
 #: src/components/clio/flow-step-details.tsx
 msgid "No output was recorded."
@@ -32407,6 +32427,10 @@ msgstr "Μόνο scripts Python. Το σχήμα του μένει εκτός τ
 #: src/components/clio/settings-models-rows.tsx
 msgid "Only the final answer is kept."
 msgstr "Διατηρείται μόνο η τελική απάντηση."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Only the latest page of the child transcript is loaded. Load earlier messages or open the transcript to match prompts and outputs by turn number."
+msgstr "Έχει φορτωθεί μόνο η πιο πρόσφατη σελίδα της δευτερεύουσας μεταγραφής. Φορτώστε προηγούμενα μηνύματα ή ανοίξτε τη μεταγραφή για αντιστοίχιση εισόδων και εξόδων ανά αριθμό γύρου."
 
 #: src/components/clio/provenance-connections.tsx
 msgid "Only the path is saved here. File contents and verification diagnostics stay outside the model and transcript."
@@ -39992,6 +40016,7 @@ msgstr "Ανάκτηση"
 #: src/components/clio/referenced-artifact.tsx
 #: src/components/clio/relay-settings.tsx
 #: src/components/clio/reply-failure.ts
+#: src/components/clio/resource-dialogs.tsx
 #: src/components/clio/resource-states.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runs-load-state.tsx
@@ -40047,11 +40072,6 @@ msgstr "Ανάκτηση"
 msgid "Retry"
 msgstr "Επανάληψη"
 
-#: src/components/clio/archived-sessions-dialog.tsx
-#: src/components/clio/resource-dialogs.tsx
-msgid "Retry delete"
-msgstr "Επανάληψη διαγραφής"
-
 #: src/components/clio/settings-model-server-row.tsx
 msgid "Retry {label}"
 msgstr "Επανάληψη {label}"
@@ -40074,6 +40094,11 @@ msgstr "Επανάληψη συνημμένου"
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "Retry connection"
 msgstr "Επανάληψη σύνδεσης"
+
+#: src/components/clio/archived-sessions-dialog.tsx
+#: src/components/clio/resource-dialogs.tsx
+msgid "Retry delete"
+msgstr "Επανάληψη διαγραφής"
 
 #: src/components/clio/model-inventory-row.tsx
 msgid "Retry download"
@@ -51255,6 +51280,14 @@ msgstr "Αυτό το εργαλείο δεν δέχεται δηλωμένες 
 msgid "This turn"
 msgstr "Αυτός ο γύρος"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "This turn entry has no recorded input and no child transcript is available."
+msgstr "Αυτή η καταχώριση γύρου δεν έχει καταγεγραμμένη είσοδο και δεν υπάρχει διαθέσιμη δευτερεύουσα μεταγραφή."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "This turn entry has no recorded output and no child transcript is available."
+msgstr "Αυτή η καταχώριση γύρου δεν έχει καταγεγραμμένη έξοδο και δεν υπάρχει διαθέσιμη δευτερεύουσα μεταγραφή."
+
 #: src/lib/school/tutorials/basics.ts
 msgid "This two-minute walkthrough uses a practice conversation, so nothing you do in it is sent or saved. Press Esc to leave at any time."
 msgstr "Αυτός ο οδηγός δύο λεπτών χρησιμοποιεί μια δοκιμαστική συνομιλία, ώστε τίποτα να μην αποστέλλεται ή αποθηκεύεται. Πατήστε Esc για έξοδο ανά πάσα στιγμή."
@@ -52251,6 +52284,14 @@ msgstr "Γύρος"
 msgid "Turn {number}"
 msgstr "Γύρος {number}"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Turn {number} is not in the loaded child transcript, and no direct input was recorded on this turn."
+msgstr "Ο Γύρος {number} δεν βρίσκεται στη φορτωμένη δευτερεύουσα μεταγραφή και δεν καταγράφηκε άμεση είσοδος σε αυτόν τον γύρο."
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Turn {number} is not in the loaded child transcript, and no direct output was recorded on this turn."
+msgstr "Ο Γύρος {number} δεν βρίσκεται στη φορτωμένη δευτερεύουσα μεταγραφή και δεν καταγράφηκε άμεση έξοδος σε αυτόν τον γύρο."
+
 #: src/components/clio/settings-usage.tsx
 msgid "Turn an account on to let {agent} run delegated work on it without asking."
 msgstr "{agentNameType, select, common {Ενεργοποιήστε έναν λογαριασμό για να επιτρέψετε στον πράκτορα να εκτελεί ανατεθειμένη εργασία σε αυτόν χωρίς να ρωτά.} other {Ενεργοποιήστε έναν λογαριασμό για να επιτρέψετε στον πράκτορα {agent} να εκτελεί ανατεθειμένη εργασία σε αυτόν χωρίς να ρωτά.}}"
@@ -52414,7 +52455,6 @@ msgstr "Δεν είναι δυνατή η σύμπτυξη αυτής της σ�
 #: src/hooks/use-session-history-actions.ts
 msgid "Unable to create a share link"
 msgstr "Δεν είναι δυνατή η δημιουργία συνδέσμου κοινής χρήσης"
-
 
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Unable to load complete content"

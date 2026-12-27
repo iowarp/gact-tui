@@ -148,7 +148,7 @@ export function useLiveSessionTranscript(
     };
   }, [scope, sessionId, repository, snapshotEntities, transcript.data, workspaceId]);
 
-  const olderKey = `\u0000\u0000`;
+  const olderKey = `${scope}\u0000${sessionId ?? ''}\u0000${view}`;
   const [rawOlder, setOlder] = useState<OlderPages>(() => emptyOlderPages(olderKey));
   const older = rawOlder.key === olderKey ? rawOlder : emptyOlderPages(olderKey);
   // Older pages sit under the live state: a live update of a message wins.
