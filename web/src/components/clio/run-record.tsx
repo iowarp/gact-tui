@@ -42,6 +42,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
 import { DEFAULT_WORKSPACE_ID } from '@/lib/workspace-labels';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { connectionScope } from '@/lib/connection-scope';
 import {
   rawFailurePayload,
   runFailureReason,
@@ -307,6 +308,7 @@ function RunMessages({
 function RunLog({ row, live }: { row: RunRow; live: boolean }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const sessionId = row.ownerSessionId ?? row.targetSessionId ?? '';
   const job = row.task ? jobFromTask(row.task) : null;
   const remoteLogOpId = job?.operation_id ?? '';
@@ -317,6 +319,7 @@ function RunLog({ row, live }: { row: RunRow; live: boolean }) {
     queryKey: queryKeys.key(
       'run-log',
       settings.endpoint,
+      scope,
       'job-log',
       remoteLogOpId,
       remoteLogPath,
@@ -343,7 +346,7 @@ function RunLog({ row, live }: { row: RunRow; live: boolean }) {
     retry: false,
   });
   const log = useInfiniteQuery({
-    queryKey: queryKeys.key('run-log', settings.endpoint, sessionId, row.handleId),
+    queryKey: queryKeys.key('run-log', settings.endpoint, scope, sessionId, row.handleId),
     enabled: Boolean(sessionId) && !hasRemoteLog,
     initialPageParam: '',
     queryFn: ({ pageParam, signal }) =>
@@ -622,10 +625,11 @@ function RunQuestions({ row, live }: { row: RunRow; live: boolean }) {
 function RunConversation({ row, live }: { row: RunRow; live: boolean }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const lookup = useRunChildSession(row.handleId, row.taskKind === 'Subagent', live);
   const child = lookup.child;
   const conversation = useQuery({
-    queryKey: queryKeys.key('run-conversation', settings.endpoint, child),
+    queryKey: queryKeys.key('run-conversation', settings.endpoint, scope, child),
     enabled: Boolean(child),
     queryFn: ({ signal }) => repository.transcript(child, signal, { limit: CONVERSATION_LIMIT }),
     refetchInterval: live ? RUN_POLL_MS : false,

@@ -34,7 +34,7 @@ export function RunRetry({
     scope: connectionOriginScope,
     endpoint,
     captureOrigin,
-    canInvalidateEndpointCache,
+    canApplyLiveUi,
   } = useConnectionActionOrigin();
   const sessionId = row.ownerSessionId ?? row.targetSessionId ?? '';
   const retry = useMutation({
@@ -43,7 +43,7 @@ export function RunRetry({
     onSuccess: async (_result, _variables, origin) => {
       const targetScope = origin?.scope ?? connectionOriginScope;
       const targetEndpoint = origin?.endpoint ?? endpoint;
-      const invalidations: Promise<unknown>[] = [
+      await Promise.all([
         queryClient.invalidateQueries({
           queryKey: queryKeys.sessionObservability(targetScope, sessionId),
         }),
@@ -53,17 +53,13 @@ export function RunRetry({
         queryClient.invalidateQueries({
           queryKey: queryKeys.key('run-snapshot', targetEndpoint, targetScope),
         }),
-      ];
-      if (canInvalidateEndpointCache(origin)) {
-        invalidations.push(
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.key('run-snapshot', targetEndpoint),
-          }),
-        );
-      }
-      await Promise.all(invalidations);
+      ]);
     },
-    onError: (error) => toast.error(t`Could not retry ${row.label}: ${error.message}`),
+    onError: (error, _variables, origin) => {
+      if (canApplyLiveUi(origin)) {
+        toast.error(t`Could not retry ${row.label}: ${error.message}`);
+      }
+    },
   });
   const actionLabels = replyFailureActionLabels(isScheduledTask(row.task));
   if (row.state !== 'failed' || !sessionId || !row.task?.supported_actions.includes('restart'))

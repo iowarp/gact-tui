@@ -118,6 +118,11 @@ export function RunSummary({
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
+  const {
+    scope: connectionOriginScope,
+    captureOrigin,
+    canApplyLiveUi,
+  } = useConnectionActionOrigin();
   const shownProgress = useCountedTaskProgress(row.progress, row.taskId);
   const pendingQuestion = useRunQuestions(row, row.state === 'waiting_user').find(
     (question) => question.status === 'pending',
@@ -126,7 +131,13 @@ export function RunSummary({
     row.state === 'failed' ? (row.targetSessionId ?? row.ownerSessionId ?? '') : '';
   const failedTurnQuery = useQuery({
     enabled: Boolean(failedSessionId),
-    queryKey: queryKeys.key('run-turn', settings.endpoint, failedSessionId, 'failed-transcript'),
+    queryKey: queryKeys.key(
+      'run-turn',
+      settings.endpoint,
+      connectionOriginScope,
+      failedSessionId,
+      'failed-transcript',
+    ),
     queryFn: async ({ signal }) => {
       const result = await repository.transcript(failedSessionId, signal, { limit: 20 });
       return result.messages;
@@ -144,35 +155,32 @@ export function RunSummary({
       : typeof failedMeta?.schedule_id === 'string'
         ? failedMeta.schedule_id
         : '';
-  const {
-    scope: connectionOriginScope,
-    captureOrigin,
-    canInvalidateEndpointCache,
-  } = useConnectionActionOrigin();
   const runAutomationAgain = useMutation({
     onMutate: captureOrigin,
     mutationFn: () => repository.runScheduleNow(taskScheduleId),
     onSuccess: async (_result, _variables, origin) => {
       const targetScope = origin?.scope ?? connectionOriginScope;
       const targetEndpoint = origin?.endpoint ?? settings.endpoint;
-      const invalidations: Promise<unknown>[] = [
+      if (canApplyLiveUi(origin)) {
+        toast.success(t`Automation started`);
+      }
+      await Promise.all([
         queryClient.invalidateQueries({
           queryKey: queryKeys.sessionObservability(targetScope, failedSessionId),
         }),
-      ];
-      if (canInvalidateEndpointCache(origin)) {
-        toast.success(t`Automation started`);
-        invalidations.push(
-          queryClient.invalidateQueries({ queryKey: queryKeys.key('tasks', targetEndpoint) }),
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.key('run-snapshot', targetEndpoint),
-          }),
-        );
-      }
-      await Promise.all(invalidations);
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.key('tasks', targetEndpoint, targetScope),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.key('run-snapshot', targetEndpoint, targetScope),
+        }),
+      ]);
     },
-    onError: (error: Error) =>
-      toast.error(t`Couldn’t start automation`, { description: error.message }),
+    onError: (error: Error, _variables, origin) => {
+      if (canApplyLiveUi(origin)) {
+        toast.error(t`Couldn’t start automation`, { description: error.message });
+      }
+    },
   });
   const canRunAutomationAgain = Boolean(scheduled && failedSessionId && taskScheduleId);
   const signInProvider = turnSignInProvider(latestFailedError);

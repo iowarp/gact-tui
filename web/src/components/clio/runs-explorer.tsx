@@ -225,7 +225,6 @@ export function RunsExplorer({
     isMounted,
     isOriginConnection,
     canApplyLiveUi,
-    canInvalidateEndpointCache,
   } = useConnectionActionOrigin();
   const [category, setCategory] = useState<'executions' | 'flows'>('executions');
   const [activeScope, setActiveScope] = useState(scope);
@@ -389,13 +388,6 @@ export function RunsExplorer({
       queryClient.invalidateQueries({
         queryKey: queryKeys.key('run-snapshot', origin.endpoint, origin.scope),
       }),
-      ...(canInvalidateEndpointCache(origin)
-        ? [
-            queryClient.invalidateQueries({
-              queryKey: queryKeys.key('run-snapshot', origin.endpoint),
-            }),
-          ]
-        : []),
     ]);
   const cancel = useMutation({
     mutationFn: async ({
