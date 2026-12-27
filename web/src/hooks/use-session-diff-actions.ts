@@ -25,19 +25,24 @@ export function useSessionDiffActions(sessionScope = '') {
     target: { sessionId: string; workspaceId: string },
     origin?: ConnectionActionOrigin,
   ) => {
-    if (!canInvalidateEndpointCache(origin)) return;
+    const targetScope = origin?.scope ?? connectionOriginScope;
     const targetEndpoint = origin?.endpoint ?? endpoint;
-    await Promise.all([
+    const invalidations: Promise<unknown>[] = [
       queryClient.invalidateQueries({
         queryKey: queryKeys.key(
-          ...sessionObservabilityQueryKey(targetEndpoint, target.sessionId),
+          ...sessionObservabilityQueryKey(targetScope, target.sessionId),
           'diffs',
         ),
       }),
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.key('workspace-files', targetEndpoint, target.workspaceId),
-      }),
-    ]);
+    ];
+    if (canInvalidateEndpointCache(origin)) {
+      invalidations.push(
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.key('workspace-files', targetEndpoint, target.workspaceId),
+        }),
+      );
+    }
+    await Promise.all(invalidations);
   };
 
   const undoKey = [

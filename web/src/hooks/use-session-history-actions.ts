@@ -105,7 +105,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
         queryKey: queryKeys.key('sessions', targetEndpoint, 'all'),
       }),
       queryClient.invalidateQueries({
-        queryKey: queryKeys.sessionObservability(targetEndpoint, targetSessionId),
+        queryKey: queryKeys.sessionObservability(targetScope, targetSessionId),
         predicate: (query) => query.queryKey[3] !== 'processes',
       }),
       resetSessionActivityQueries(queryClient, targetEndpoint, targetSessionId, {
@@ -176,8 +176,12 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
         queryClient.invalidateQueries({
           queryKey: queryKeys.sessionArtifacts(targetScope, targetSessionId),
         }),
-        queryClient.resetQueries({
-          queryKey: queryKeys.key('execution-provenance', targetScope, targetSessionId),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.sessionObservability(targetScope, targetSessionId),
+          predicate: (query) => query.queryKey[3] !== 'processes',
+        }),
+        resetSessionActivityQueries(queryClient, targetEndpoint, targetSessionId, {
+          scope: targetScope,
         }),
       );
     }

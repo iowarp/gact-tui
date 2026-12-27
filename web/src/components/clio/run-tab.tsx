@@ -26,6 +26,7 @@ import {
 import { taskProgressLabel } from '@/components/clio/task-progress-label';
 import { RunRecord } from '@/components/clio/run-record';
 import { RunRetry } from '@/components/clio/run-retry';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { useRepository } from '@/hooks/use-repository';
 import { useRunDuration } from '@/hooks/use-run-duration';
@@ -143,19 +144,32 @@ export function RunSummary({
       : typeof failedMeta?.schedule_id === 'string'
         ? failedMeta.schedule_id
         : '';
+  const {
+    scope: connectionOriginScope,
+    captureOrigin,
+    canInvalidateEndpointCache,
+  } = useConnectionActionOrigin();
   const runAutomationAgain = useMutation({
+    onMutate: captureOrigin,
     mutationFn: () => repository.runScheduleNow(taskScheduleId),
-    onSuccess: async () => {
-      toast.success(t`Automation started`);
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.key('tasks', settings.endpoint) }),
+    onSuccess: async (_result, _variables, origin) => {
+      const targetScope = origin?.scope ?? connectionOriginScope;
+      const targetEndpoint = origin?.endpoint ?? settings.endpoint;
+      const invalidations: Promise<unknown>[] = [
         queryClient.invalidateQueries({
-          queryKey: queryKeys.key('run-snapshot', settings.endpoint),
+          queryKey: queryKeys.sessionObservability(targetScope, failedSessionId),
         }),
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.sessionObservability(settings.endpoint, failedSessionId),
-        }),
-      ]);
+      ];
+      if (canInvalidateEndpointCache(origin)) {
+        toast.success(t`Automation started`);
+        invalidations.push(
+          queryClient.invalidateQueries({ queryKey: queryKeys.key('tasks', targetEndpoint) }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.key('run-snapshot', targetEndpoint),
+          }),
+        );
+      }
+      await Promise.all(invalidations);
     },
     onError: (error: Error) =>
       toast.error(t`Couldn’t start automation`, { description: error.message }),

@@ -49,7 +49,7 @@ export function resetConditionalInteractions(
  */
 export function resetSessionActivityQueries(
   queryClient: QueryClient,
-  endpoint: string,
+  _endpoint: string,
   sessionId: string,
   options: {
     scope: string;
@@ -57,7 +57,7 @@ export function resetSessionActivityQueries(
     predicate?: (query: Query) => boolean;
   },
 ): Promise<unknown> {
-  const processesKey = queryKeys.sessionObservabilityDetail(endpoint, sessionId, 'processes');
+  const processesKey = queryKeys.sessionObservabilityDetail(options.scope, sessionId, 'processes');
   const provenanceKey = options.includeFamilyProvenance
     ? queryKeys.key('execution-provenance', options.scope)
     : queryKeys.key('execution-provenance', options.scope, sessionId);

@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { queryKeys } from '@/lib/query-keys';
 import { useLiveStore } from '@/store/live-store';
+import { useConnectionActionOrigin } from './use-connection-action-origin';
 import { useRepository } from './use-repository';
 import { sessionObservabilityQueryKey } from './use-session-observability';
 import { t } from '@lingui/core/macro';
@@ -20,6 +21,11 @@ export function useSessionContext(
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
+  const {
+    scope: connectionOriginScope,
+    captureOrigin,
+    canInvalidateEndpointCache,
+  } = useConnectionActionOrigin();
   const canLoad = Boolean(enabled && sessionId && scope && loading.enabled !== false);
   const settledRuns = useLiveStore((live) =>
     Object.values(live.entities.runs)
@@ -44,20 +50,28 @@ export function useSessionContext(
   // context", then its summary or typed error), so the request itself only
   // reports what the stream cannot: a refusal or a failed request.
   const compact = useMutation({
+    onMutate: captureOrigin,
     mutationFn: () => repository.compactSession(sessionId, scope),
-    onSuccess: async (result) => {
-      if (!result.compacted)
+    onSuccess: async (result, _variables, origin) => {
+      if (!result.compacted && canInvalidateEndpointCache(origin))
         toast.info(t`Context was not compacted`, {
           description: result.reason ?? t`The service did not report a reason.`,
         });
-      await Promise.all([
+      const targetScope = origin?.scope ?? connectionOriginScope;
+      const targetEndpoint = origin?.endpoint ?? settings.endpoint;
+      const invalidations: Promise<unknown>[] = [
         queryClient.invalidateQueries({
-          queryKey: queryKeys.sessionContextState(settings.endpoint, sessionId, scope),
+          queryKey: sessionObservabilityQueryKey(targetScope, sessionId),
         }),
-        queryClient.invalidateQueries({
-          queryKey: sessionObservabilityQueryKey(settings.endpoint, sessionId),
-        }),
-      ]);
+      ];
+      if (canInvalidateEndpointCache(origin)) {
+        invalidations.push(
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.sessionContextState(targetEndpoint, sessionId, scope),
+          }),
+        );
+      }
+      await Promise.all(invalidations);
     },
     onError: (error) =>
       toast.error(t`Context could not be compacted`, { description: error.message }),

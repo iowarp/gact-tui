@@ -216,10 +216,10 @@ export const queryKeys = {
     ['session-context', endpoint, sessionId] as const,
   sessionContextState: (endpoint: string, sessionId: string, scope: string) =>
     [...queryKeys.sessionContext(endpoint, sessionId), 'state', scope] as const,
-  sessionObservability: (endpoint: string, sessionId: string) =>
-    ['session-observability', endpoint, sessionId] as const,
+  sessionObservability: (scope: string, sessionId: string) =>
+    ['session-observability', scope, sessionId] as const,
   sessionObservabilityDetail: (
-    endpoint: string,
+    scope: string,
     sessionId: string,
     detail:
       | 'agent-iterations'
@@ -228,7 +228,7 @@ export const queryKeys = {
       | 'context-frames'
       | 'diffs'
       | 'processes',
-  ) => [...queryKeys.sessionObservability(endpoint, sessionId), detail] as const,
+  ) => [...queryKeys.sessionObservability(scope, sessionId), detail] as const,
   sessions: (endpoint: string, scope: string) => ['sessions', endpoint, scope] as const,
   /** Every bounded session read of one service (family, waiting): a refresh after a change. */
   allSessionReads: (endpoint: string) => ['sessions', endpoint] as const,

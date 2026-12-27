@@ -190,10 +190,8 @@ export function useSessionLiveStream({
       if (controller.signal.aborted) return;
       retireSessionTranscript(sessionId);
       const streamPredicate = (query: Query) => refreshedByStream(query, queryClient);
-      invalidations.dropKey(
-        queryKeys.sessionObservabilityDetail(settings.endpoint, sessionId, 'processes'),
-      );
-      invalidations.dropKey(queryKeys.sessionObservability(settings.endpoint, sessionId));
+      invalidations.dropKey(queryKeys.sessionObservabilityDetail(scope, sessionId, 'processes'));
+      invalidations.dropKey(queryKeys.sessionObservability(scope, sessionId));
       invalidations.dropKey(queryKeys.key('execution-provenance', scope));
       void resetSessionActivityQueries(queryClient, settings.endpoint, sessionId, {
         scope,
@@ -201,7 +199,7 @@ export function useSessionLiveStream({
         predicate: streamPredicate,
       });
       void queryClient.invalidateQueries({
-        queryKey: queryKeys.sessionObservability(settings.endpoint, sessionId),
+        queryKey: queryKeys.sessionObservability(scope, sessionId),
         predicate: (query) => query.queryKey[3] !== 'processes' && streamPredicate(query),
       });
       invalidations.push(
@@ -440,7 +438,7 @@ export function useSessionLiveStream({
           queryKey: queryKeys.sessionArtifacts(scope, sessionId),
         }),
         queryClient.invalidateQueries({
-          queryKey: queryKeys.sessionObservability(settings.endpoint, sessionId),
+          queryKey: queryKeys.sessionObservability(scope, sessionId),
           predicate: (query) => query.queryKey[3] !== 'processes' && streamPredicate(query),
         }),
         resetSessionActivityQueries(queryClient, settings.endpoint, sessionId, {
@@ -601,10 +599,8 @@ export function useSessionLiveStream({
           return;
         }
         const streamPredicate = (query: Query) => refreshedByStream(query, queryClient);
-        invalidations.dropKey(
-          queryKeys.sessionObservabilityDetail(settings.endpoint, sessionId, 'processes'),
-        );
-        invalidations.dropKey(queryKeys.sessionObservability(settings.endpoint, sessionId));
+        invalidations.dropKey(queryKeys.sessionObservabilityDetail(scope, sessionId, 'processes'));
+        invalidations.dropKey(queryKeys.sessionObservability(scope, sessionId));
         invalidations.dropKey(queryKeys.key('execution-provenance', scope));
         rereadPluginTabs(sessionId);
         notifyA2uiViewersReconnected();
@@ -626,7 +622,7 @@ export function useSessionLiveStream({
             predicate: streamPredicate,
           }),
           queryClient.invalidateQueries({
-            queryKey: queryKeys.sessionObservability(settings.endpoint, sessionId),
+            queryKey: queryKeys.sessionObservability(scope, sessionId),
             predicate: (query) => query.queryKey[3] !== 'processes' && streamPredicate(query),
           }),
           queryClient.invalidateQueries({
@@ -1086,14 +1082,14 @@ export function queryInvalidationKeysForEvent({
   }
   if (isProcessEvent(eventName)) {
     keys.push(
-      queryKeys.sessionObservabilityDetail(endpoint, sessionId, 'processes'),
+      queryKeys.sessionObservabilityDetail(scope, sessionId, 'processes'),
       queryKeys.allSessionReads(endpoint),
       queryKeys.key('task-flow', endpoint, sessionId),
       queryKeys.key('flow-task-record', endpoint, sessionId),
     );
   }
   if (eventName === 'semantic.event') {
-    keys.push(queryKeys.sessionObservabilityDetail(endpoint, sessionId, 'agent-iterations'));
+    keys.push(queryKeys.sessionObservabilityDetail(scope, sessionId, 'agent-iterations'));
     keys.push(['session-work', endpoint, sessionId]);
   }
   if (eventName === 'session.settings.updated') {
@@ -1156,7 +1152,7 @@ export function queryInvalidationKeysForEvent({
       // runtimes. Reconcile the registry at the authoritative turn boundary so
       // a newly returned resource link never waits for a page reload.
       queryKeys.sessionArtifacts(scope, sessionId),
-      queryKeys.sessionObservability(endpoint, sessionId),
+      queryKeys.sessionObservability(scope, sessionId),
       queryKeys.sessionContext(endpoint, sessionId),
       queryKeys.key('task-flow', endpoint, sessionId),
       queryKeys.key('flow-questions', endpoint, sessionId),

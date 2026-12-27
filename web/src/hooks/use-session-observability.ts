@@ -3,13 +3,14 @@ import type { AsyncProcess, CursorPage } from '@clio/core/v3';
 import { type InfiniteData, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { etagFor, mergeAsyncProcessesPage, rememberEtag } from '@/lib/conditional-poll';
+import { connectionScope } from '@/lib/connection-scope';
 import { useRepository } from './use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { queryKeys } from '@/lib/query-keys';
 import { QUERY_RESULT_FIELDS } from '@/lib/query-notify';
 
-export function sessionObservabilityQueryKey(endpoint: string, sessionId: string) {
-  return queryKeys.sessionObservability(endpoint, sessionId);
+export function sessionObservabilityQueryKey(scope: string, sessionId: string) {
+  return queryKeys.sessionObservability(scope, sessionId);
 }
 
 /** Session-scoped work, evidence, and retained-context snapshots. */
@@ -20,33 +21,35 @@ export function useSessionObservability(
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const enabled = Boolean(sessionId) && loading.enabled !== false;
+  const historyTarget = sessionId ? `${scope}\0${sessionId}` : null;
   const [historySession, setHistorySession] = useState<string | null>(null);
-  const showHistory = historySession === sessionId;
+  const showHistory = historyTarget !== null && historySession === historyTarget;
 
   const diffs = useQuery({
-    queryKey: queryKeys.sessionObservabilityDetail(settings.endpoint, sessionId, 'diffs'),
+    queryKey: queryKeys.sessionObservabilityDetail(scope, sessionId, 'diffs'),
     notifyOnChangeProps: QUERY_RESULT_FIELDS,
     queryFn: ({ signal }) =>
       loadSessionResource(loading, signal, () => repository.sessionDiffs(sessionId, signal)),
     enabled,
   });
   const contextFiles = useQuery({
-    queryKey: queryKeys.sessionObservabilityDetail(settings.endpoint, sessionId, 'context-files'),
+    queryKey: queryKeys.sessionObservabilityDetail(scope, sessionId, 'context-files'),
     notifyOnChangeProps: QUERY_RESULT_FIELDS,
     queryFn: ({ signal }) =>
       loadSessionResource(loading, signal, () => repository.contextFiles(sessionId, signal)),
     enabled,
   });
   const contextFrames = useQuery({
-    queryKey: queryKeys.sessionObservabilityDetail(settings.endpoint, sessionId, 'context-frames'),
+    queryKey: queryKeys.sessionObservabilityDetail(scope, sessionId, 'context-frames'),
     notifyOnChangeProps: QUERY_RESULT_FIELDS,
     queryFn: ({ signal }) =>
       loadSessionResource(loading, signal, () => repository.contextFrames(sessionId, signal)),
     enabled,
   });
   const processesQueryKey = [
-    ...queryKeys.sessionObservabilityDetail(settings.endpoint, sessionId, 'processes'),
+    ...queryKeys.sessionObservabilityDetail(scope, sessionId, 'processes'),
     'direct',
   ] as const;
   const processes = useInfiniteQuery({
@@ -87,7 +90,7 @@ export function useSessionObservability(
     enabled,
   });
   const historyQueryKey = [
-    ...queryKeys.sessionObservabilityDetail(settings.endpoint, sessionId, 'processes'),
+    ...queryKeys.sessionObservabilityDetail(scope, sessionId, 'processes'),
     'direct',
     'history',
   ] as const;
@@ -157,7 +160,8 @@ export function useSessionObservability(
     history: {
       loaded: history.isFetched,
       visible: showHistory,
-      toggle: () => setHistorySession((value) => (value === sessionId ? null : sessionId)),
+      toggle: () =>
+        setHistorySession((value) => (value === historyTarget ? null : historyTarget)),
       items: history.data?.pages.flatMap((page) => page.items) ?? [],
       hasMore: Boolean(history.hasNextPage),
       pending: history.isFetching,

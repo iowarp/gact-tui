@@ -8,8 +8,8 @@ import { cn } from '@/lib/utils';
 import { formatClockTime, formatDateTime } from '@/lib/locale-format';
 import { queryKeys } from '@/lib/query-keys';
 import { collectMessageBrowserTabs } from '@/lib/reply-browser-tabs';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
-import { useConnectionSettings } from '@/providers/connection-provider';
 import { Message, MessageContent } from '@/components/ai-elements/message';
 import { answerRevisions } from './answer-revisions';
 import { MessageBlockSequence, ReplyErrorLine } from './conversation-message-blocks';
@@ -137,20 +137,33 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
   );
   const repository = useRepository();
   const queryClient = useQueryClient();
-  const { settings } = useConnectionSettings();
+  const {
+    scope: connectionOriginScope,
+    endpoint,
+    captureOrigin,
+    canInvalidateEndpointCache,
+  } = useConnectionActionOrigin();
   const runAutomationAgain = useMutation({
+    onMutate: captureOrigin,
     mutationFn: () => repository.runScheduleNow(scheduleIdFromMessage),
-    onSuccess: async () => {
-      toast.success(t`Automation started`);
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.key('tasks', settings.endpoint) }),
+    onSuccess: async (_result, _variables, origin) => {
+      const targetScope = origin?.scope ?? connectionOriginScope;
+      const targetEndpoint = origin?.endpoint ?? endpoint;
+      const invalidations: Promise<unknown>[] = [
         queryClient.invalidateQueries({
-          queryKey: queryKeys.key('run-snapshot', settings.endpoint),
+          queryKey: queryKeys.sessionObservability(targetScope, message.session_id),
         }),
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.sessionObservability(settings.endpoint, message.session_id),
-        }),
-      ]);
+      ];
+      if (canInvalidateEndpointCache(origin)) {
+        toast.success(t`Automation started`);
+        invalidations.push(
+          queryClient.invalidateQueries({ queryKey: queryKeys.key('tasks', targetEndpoint) }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.key('run-snapshot', targetEndpoint),
+          }),
+        );
+      }
+      await Promise.all(invalidations);
     },
     onError: (error: Error) =>
       toast.error(t`Couldn’t start automation`, { description: error.message }),

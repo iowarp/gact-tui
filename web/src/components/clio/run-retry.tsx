@@ -2,10 +2,10 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/clio/primitives/icon-button';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { RetryIcon } from '@/lib/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
-import { useConnectionSettings } from '@/providers/connection-provider';
 import { isScheduledTask, type RunRow } from '@/routes/runs-rows';
 import { replyFailureActionLabels } from './reply-failure';
 import { t } from '@lingui/core/macro';
@@ -30,20 +30,33 @@ export function RunRetry({
 }) {
   const repository = useRepository();
   const queryClient = useQueryClient();
-  const { settings } = useConnectionSettings();
+  const {
+    scope: connectionOriginScope,
+    endpoint,
+    captureOrigin,
+    canInvalidateEndpointCache,
+  } = useConnectionActionOrigin();
   const sessionId = row.ownerSessionId ?? row.targetSessionId ?? '';
   const retry = useMutation({
+    onMutate: captureOrigin,
     mutationFn: () => repository.controlSubagent(sessionId, row.handleId, 'restart'),
-    onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.key('tasks', settings.endpoint) }),
+    onSuccess: async (_result, _variables, origin) => {
+      const targetScope = origin?.scope ?? connectionOriginScope;
+      const targetEndpoint = origin?.endpoint ?? endpoint;
+      const invalidations: Promise<unknown>[] = [
         queryClient.invalidateQueries({
-          queryKey: queryKeys.key('run-snapshot', settings.endpoint),
+          queryKey: queryKeys.sessionObservability(targetScope, sessionId),
         }),
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.sessionObservability(settings.endpoint, sessionId),
-        }),
-      ]);
+      ];
+      if (canInvalidateEndpointCache(origin)) {
+        invalidations.push(
+          queryClient.invalidateQueries({ queryKey: queryKeys.key('tasks', targetEndpoint) }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.key('run-snapshot', targetEndpoint),
+          }),
+        );
+      }
+      await Promise.all(invalidations);
     },
     onError: (error) => toast.error(t`Could not retry ${row.label}: ${error.message}`),
   });
