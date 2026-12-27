@@ -191,21 +191,23 @@ export const queryKeys = {
     ['working-context', endpoint, scope, providerId, modelId] as const,
   providerCatalog: (endpoint: string, scope: string) =>
     ['provider-catalog', endpoint, scope] as const,
-  pendingSteers: (endpoint: string, sessionId: string) =>
-    ['pending-steers', endpoint, sessionId] as const,
-  queuedMessages: (endpoint: string, sessionId: string) =>
-    ['queued-messages', endpoint, sessionId] as const,
+  pendingSteers: (endpoint: string, scope: string, sessionId: string) =>
+    ['pending-steers', endpoint, scope, sessionId] as const,
+  queuedMessages: (endpoint: string, scope: string, sessionId: string) =>
+    ['queued-messages', endpoint, scope, sessionId] as const,
   /** Mutation key of a message being added to a session's queue. */
-  queueSend: (endpoint: string, sessionId: string) => ['queue-send', endpoint, sessionId] as const,
+  queueSend: (endpoint: string, scope: string, sessionId: string) =>
+    ['queue-send', endpoint, scope, sessionId] as const,
   /** Scopes a conversation's mutation state, so it resets when the page opens another one. */
   sessionAction: (endpoint: string, sessionId: string, action: string) =>
     ['session-action', endpoint, sessionId, action] as const,
   /** Scopes session defaults by connection identity without embedding raw credentials. */
   sessionDefaults: (endpoint: string, scope: string) =>
     ['session-defaults', endpoint, scope] as const,
-  provenanceProviders: (endpoint: string) => ['provenance-providers', endpoint] as const,
-  executionProvenance: (endpoint: string, sessionId: string, provider: string, limit: number) =>
-    ['execution-provenance', endpoint, sessionId, provider, limit] as const,
+  provenanceProviders: (endpoint: string, scope: string) =>
+    ['provenance-providers', endpoint, scope] as const,
+  executionProvenance: (scope: string, sessionId: string, provider: string, limit: number) =>
+    ['execution-provenance', scope, sessionId, provider, limit] as const,
   sessionArtifacts: (endpoint: string, sessionId: string) =>
     ['session-artifacts', endpoint, sessionId] as const,
   sessionContext: (endpoint: string, sessionId: string) =>

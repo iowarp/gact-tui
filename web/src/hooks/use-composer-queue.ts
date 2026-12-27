@@ -8,8 +8,29 @@ import { QueuedMessageReorderConflictError } from '@clio/core/v3';
 import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/query-keys';
 import { invalidateQueriesInBackground } from '@/lib/query-invalidation';
-import { useConnectionSettings } from '@/providers/connection-provider';
+import {
+  beginQueryWrite,
+  finishQueryWriteError,
+  finishQueryWriteSuccess,
+  type QueryWriteTicket,
+} from '@/lib/query-write-ownership';
+import {
+  useConnectionActionOrigin,
+  type ConnectionActionOrigin,
+} from './use-connection-action-origin';
 import { useRepository } from './use-repository';
+
+interface QueueActionOrigin extends ConnectionActionOrigin {
+  sessionId: string;
+  workspaceId: string;
+  queueKey: ReturnType<typeof queryKeys.queuedMessages>;
+}
+
+interface ReorderMutationContext {
+  origin: QueueActionOrigin;
+  ticket: QueryWriteTicket;
+  latest?: boolean;
+}
 
 /**
  * The session's queued messages and the edits made to them from the composer.
@@ -31,8 +52,23 @@ export function useComposerQueue({
 }) {
   const queryClient = useQueryClient();
   const repository = useRepository();
-  const { settings } = useConnectionSettings();
-  const queueKey = queryKeys.queuedMessages(settings.endpoint, sessionId);
+  const { scope, endpoint, captureOrigin, canInvalidateEndpointCache } =
+    useConnectionActionOrigin();
+  const queueKey = queryKeys.queuedMessages(endpoint, scope, sessionId);
+  const queueActionPrefix = [
+    ...queryKeys.sessionAction(endpoint, sessionId, 'queue'),
+    scope,
+  ] as const;
+
+  const captureQueueOrigin = (): QueueActionOrigin => {
+    const connectionOrigin = captureOrigin();
+    return {
+      ...connectionOrigin,
+      sessionId,
+      workspaceId,
+      queueKey: queryKeys.queuedMessages(connectionOrigin.endpoint, connectionOrigin.scope, sessionId),
+    };
+  };
 
   const queuedMessages = useQuery({
     enabled: Boolean(sessionId),
@@ -41,31 +77,40 @@ export function useComposerQueue({
     notifyOnChangeProps: ['data'],
   });
   const adding =
-    useIsMutating({ mutationKey: queryKeys.queueSend(settings.endpoint, sessionId) }) > 0;
+    useIsMutating({ mutationKey: queryKeys.queueSend(endpoint, scope, sessionId) }) > 0;
+  const busy = useIsMutating({ mutationKey: queueActionPrefix }) > 0;
 
-  const invalidateQueue = () =>
+  const invalidateQueue = (origin: QueueActionOrigin = captureQueueOrigin()) =>
     invalidateQueriesInBackground(queryClient, [
-      queueKey,
-      queryKeys.allSessionReads(settings.endpoint),
+      origin.queueKey,
+      ...(canInvalidateEndpointCache(origin)
+        ? [queryKeys.allSessionReads(origin.endpoint)]
+        : []),
     ]);
 
   const updateQueuedMessage = useMutation({
+    mutationKey: [...queueActionPrefix, 'update'] as const,
+    onMutate: captureQueueOrigin,
     mutationFn: ({ message, text }: { message: QueuedMessage; text: string }) =>
       repository.updateQueuedMessage(sessionId, message.id, {
         parts: replaceQueuedText(message.parts, text),
         revision: message.revision,
       }),
-    onSuccess: invalidateQueue,
+    onSuccess: (_data, _variables, origin) => invalidateQueue(origin),
   });
 
   const deleteQueuedMessage = useMutation({
+    mutationKey: [...queueActionPrefix, 'delete'] as const,
+    onMutate: captureQueueOrigin,
     mutationFn: (message: QueuedMessage) =>
       repository.deleteQueuedMessage(sessionId, message.id, message.revision),
     // A reply that could not be read may follow a delete that happened: re-read either way.
-    onSettled: invalidateQueue,
+    onSettled: (_data, _error, _variables, origin) => invalidateQueue(origin),
   });
 
   const promoteQueuedMessage = useMutation({
+    mutationKey: [...queueActionPrefix, 'promote'] as const,
+    onMutate: captureQueueOrigin,
     mutationFn: async ({
       delivery,
       message,
@@ -77,39 +122,74 @@ export function useComposerQueue({
       return repository.promoteQueuedMessage(sessionId, message.id, message.revision, delivery);
     },
     // Re-read on failure too: a reply that could not be read may follow a delivered message.
-    onSettled: () =>
+    onSettled: (_data, _error, _variables, origin) => {
+      const target = origin ?? captureQueueOrigin();
       invalidateQueriesInBackground(queryClient, [
-        queueKey,
-        queryKeys.pendingSteers(settings.endpoint, sessionId),
-        queryKeys.workspaceResources(settings.endpoint, workspaceId),
-        queryKeys.transcript(settings.endpoint, sessionId),
-        queryKeys.allSessionReads(settings.endpoint),
-      ]),
+        target.queueKey,
+        queryKeys.pendingSteers(target.endpoint, target.scope, target.sessionId),
+        ...(canInvalidateEndpointCache(target)
+          ? [
+              queryKeys.workspaceResources(target.endpoint, target.workspaceId),
+              queryKeys.transcript(target.endpoint, target.sessionId),
+              queryKeys.allSessionReads(target.endpoint),
+            ]
+          : []),
+      ]);
+    },
   });
 
-  const reorderQueuedMessages = useMutation({
+  const reorderQueuedMessages = useMutation<
+    QueuedMessage[],
+    unknown,
+    QueuedMessage[],
+    ReorderMutationContext
+  >({
+    mutationKey: [...queueActionPrefix, 'reorder'] as const,
+    onMutate: () => {
+      const origin = captureQueueOrigin();
+      const ticket = beginQueryWrite(queryClient, origin.queueKey);
+      return { origin, ticket };
+    },
     mutationFn: (messages: QueuedMessage[]) =>
       repository.reorderQueuedMessages(sessionId, messages),
-    onSuccess: (messages) => {
-      queryClient.setQueryData(queueKey, messages);
+    onSuccess: (messages, _variables, context) => {
+      if (!context) {
+        queryClient.setQueryData(queueKey, messages);
+        return;
+      }
+      context.latest = finishQueryWriteSuccess(queryClient, context.ticket, () => {
+        queryClient.setQueryData(context.origin.queueKey, messages);
+      });
     },
-    onError: (error) => {
+    onError: (error, _variables, context) => {
       // A refused reorder still tells us what the service holds. Show that
       // rather than leaving the surface on an order the service rejected.
-      if (!(error instanceof QueuedMessageReorderConflictError)) return;
-      queryClient.setQueryData(queueKey, error.queuedMessages);
+      const isConflict = error instanceof QueuedMessageReorderConflictError;
+      if (!context) {
+        if (isConflict) queryClient.setQueryData(queueKey, error.queuedMessages);
+        return;
+      }
+      const isLatest = finishQueryWriteError(
+        queryClient,
+        context.ticket,
+        error instanceof Error ? error.message : '',
+        { retainError: false },
+      );
+      context.latest = isLatest;
+      if (isLatest && isConflict) {
+        queryClient.setQueryData(context.origin.queueKey, error.queuedMessages);
+      }
     },
-    onSettled: invalidateQueue,
+    onSettled: (_data, _error, _variables, context) => {
+      if (context?.latest === false) return;
+      invalidateQueue(context?.origin);
+    },
   });
 
   return {
     /** A message is on its way into the queue (see `useSessionMutations().sendMessage`). */
     adding,
-    busy:
-      deleteQueuedMessage.isPending ||
-      promoteQueuedMessage.isPending ||
-      reorderQueuedMessages.isPending ||
-      updateQueuedMessage.isPending,
+    busy,
     deleteQueuedMessage,
     messages: queuedMessages.data,
     promoteQueuedMessage,

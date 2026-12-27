@@ -194,8 +194,9 @@ export function useSessionLiveStream({
         queryKeys.sessionObservabilityDetail(settings.endpoint, sessionId, 'processes'),
       );
       invalidations.dropKey(queryKeys.sessionObservability(settings.endpoint, sessionId));
-      invalidations.dropKey(queryKeys.key('execution-provenance', settings.endpoint));
+      invalidations.dropKey(queryKeys.key('execution-provenance', scope));
       void resetSessionActivityQueries(queryClient, settings.endpoint, sessionId, {
+        scope,
         includeFamilyProvenance: true,
         predicate: streamPredicate,
       });
@@ -206,6 +207,7 @@ export function useSessionLiveStream({
       invalidations.push(
         ...queryInvalidationKeysForEvent({
           endpoint: settings.endpoint,
+          scope,
           eventName: 'session.undo',
           sessionId,
           workspaceId,
@@ -224,7 +226,7 @@ export function useSessionLiveStream({
     };
     let reconnectDelay = STREAM_RECONNECT_BASE_MS;
     let resumeCursor = initialCursorRef.current;
-    const streamKey = `${settings.endpoint}:${workspaceId}:${sessionId}`;
+    const streamKey = `${scope}:${workspaceId}:${sessionId}`;
     let reconcileBeforeConnect = openedStreamKeyRef.current === streamKey;
     let everConnected = reconcileBeforeConnect;
     openedStreamKeyRef.current = streamKey;
@@ -442,6 +444,7 @@ export function useSessionLiveStream({
           predicate: (query) => query.queryKey[3] !== 'processes' && streamPredicate(query),
         }),
         resetSessionActivityQueries(queryClient, settings.endpoint, sessionId, {
+          scope,
           includeFamilyProvenance: true,
           predicate: streamPredicate,
         }),
@@ -465,7 +468,7 @@ export function useSessionLiveStream({
         }),
         // A queued message drained while the stream was down leaves no event to replay.
         queryClient.invalidateQueries({
-          queryKey: queryKeys.queuedMessages(settings.endpoint, sessionId),
+          queryKey: queryKeys.queuedMessages(settings.endpoint, scope, sessionId),
         }),
         queryClient.invalidateQueries({
           queryKey: externalAgentQueryKeys.settings(scope, sessionId),
@@ -602,7 +605,7 @@ export function useSessionLiveStream({
           queryKeys.sessionObservabilityDetail(settings.endpoint, sessionId, 'processes'),
         );
         invalidations.dropKey(queryKeys.sessionObservability(settings.endpoint, sessionId));
-        invalidations.dropKey(queryKeys.key('execution-provenance', settings.endpoint));
+        invalidations.dropKey(queryKeys.key('execution-provenance', scope));
         rereadPluginTabs(sessionId);
         notifyA2uiViewersReconnected();
         resetConditionalInteractions(queryClient, settings.endpoint);
@@ -618,6 +621,7 @@ export function useSessionLiveStream({
         }
         void Promise.allSettled([
           resetSessionActivityQueries(queryClient, settings.endpoint, sessionId, {
+            scope,
             includeFamilyProvenance: true,
             predicate: streamPredicate,
           }),
@@ -652,7 +656,7 @@ export function useSessionLiveStream({
             queryKey: queryKeys.sessionArtifacts(settings.endpoint, sessionId),
           }),
           queryClient.invalidateQueries({
-            queryKey: queryKeys.queuedMessages(settings.endpoint, sessionId),
+            queryKey: queryKeys.queuedMessages(settings.endpoint, scope, sessionId),
           }),
           queryClient.invalidateQueries({
             queryKey: externalAgentQueryKeys.settings(scope, sessionId),
@@ -864,6 +868,7 @@ export function useSessionLiveStream({
               invalidations.push(
                 ...queryInvalidationKeysForEvent({
                   endpoint: settings.endpoint,
+                  scope,
                   eventName: frame.eventName,
                   sessionId,
                   workspaceId,
@@ -1039,6 +1044,7 @@ interface QueryInvalidationEvent {
   taskOwnerSessionId?: string;
   taskInvocationId?: string;
   endpoint: string;
+  scope: string;
   eventName: string;
   sessionId: string;
   workspaceId: string;
@@ -1047,6 +1053,7 @@ interface QueryInvalidationEvent {
 /** Maps wire events to the authoritative REST snapshots that must be refreshed. */
 export function queryInvalidationKeysForEvent({
   endpoint,
+  scope,
   eventName,
   sessionId,
   workspaceId,
@@ -1111,10 +1118,10 @@ export function queryInvalidationKeysForEvent({
   // `session_defaults.updated`) are owned by `AuthLiveStreamSubscriber` on
   // `/v1/events` so mounted sessions do not double-refetch them.
   if (isPendingSteerEvent(eventName)) {
-    keys.push(queryKeys.pendingSteers(endpoint, sessionId));
+    keys.push(queryKeys.pendingSteers(endpoint, scope, sessionId));
   }
   if (isQueuedMessageEvent(eventName)) {
-    keys.push(queryKeys.queuedMessages(endpoint, sessionId));
+    keys.push(queryKeys.queuedMessages(endpoint, scope, sessionId));
   }
   if (isResourceEvent(eventName)) {
     keys.push(
@@ -1131,7 +1138,7 @@ export function queryInvalidationKeysForEvent({
       queryKeys.allSessionReads(endpoint),
       queryKeys.sessionArtifacts(endpoint, sessionId),
       queryKeys.sessionContext(endpoint, sessionId),
-      queryKeys.pendingSteers(endpoint, sessionId),
+      queryKeys.pendingSteers(endpoint, scope, sessionId),
       queryKeys.sessionsWaiting(endpoint),
       queryKeys.pendingInteractions(endpoint),
       queryKeys.pendingApprovals(endpoint),
@@ -1198,7 +1205,7 @@ export function queryInvalidationKeysForEvent({
   ) {
     // A child's recorded activity also changes its ancestor's family projection.
     // Prefix invalidation refreshes mounted family queries without polling or fanout.
-    keys.push(queryKeys.key('execution-provenance', endpoint));
+    keys.push(queryKeys.key('execution-provenance', scope));
   }
   return keys;
 }

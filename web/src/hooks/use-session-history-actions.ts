@@ -92,6 +92,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
     targetEndpoint = endpoint,
     targetSessionId = sessionId,
     targetWorkspaceId = workspaceId,
+    targetScope = scope,
   ) => {
     await Promise.all([
       queryClient.invalidateQueries({
@@ -107,7 +108,9 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
         queryKey: queryKeys.sessionObservability(targetEndpoint, targetSessionId),
         predicate: (query) => query.queryKey[3] !== 'processes',
       }),
-      resetSessionActivityQueries(queryClient, targetEndpoint, targetSessionId),
+      resetSessionActivityQueries(queryClient, targetEndpoint, targetSessionId, {
+        scope: targetScope,
+      }),
       queryClient.invalidateQueries({
         queryKey: queryKeys.sessionArtifacts(targetEndpoint, targetSessionId),
       }),
@@ -155,7 +158,9 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
     const targetWorkspaceId = origin?.workspaceId ?? workspaceId;
     const invalidations: Promise<unknown>[] = [];
     if (canInvalidateEndpointCache(origin)) {
-      invalidations.push(refreshFocusedSession(targetEndpoint, targetSessionId, targetWorkspaceId));
+      invalidations.push(
+        refreshFocusedSession(targetEndpoint, targetSessionId, targetWorkspaceId, targetScope),
+      );
       if (options?.includeSessionFamily) {
         invalidations.push(
           queryClient.invalidateQueries({
@@ -163,6 +168,12 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
           }),
         );
       }
+    } else {
+      invalidations.push(
+        queryClient.resetQueries({
+          queryKey: queryKeys.key('execution-provenance', targetScope, targetSessionId),
+        }),
+      );
     }
     if (options?.includeExternalAgent) {
       invalidations.push(

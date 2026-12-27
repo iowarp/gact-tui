@@ -308,6 +308,7 @@ export function useWorkspaceData({
       state.resolvedTranscriptCursor !== activity.previousCursor
     ) {
       void resetSessionActivityQueries(queryClient, settings.endpoint, sessionId, {
+        scope,
         includeFamilyProvenance: true,
       });
     }
@@ -324,6 +325,7 @@ export function useWorkspaceData({
     );
   }, [
     queryClient,
+    scope,
     sessionId,
     sessions.fetchStatus,
     settings.endpoint,
@@ -332,7 +334,7 @@ export function useWorkspaceData({
     transcript.isPlaceholderData,
   ]);
   const surrounding = useSessionResourceLoading(
-    `${settings.endpoint}:${sessionId}`,
+    `${scope}:${sessionId}`,
     // A new-conversation draft has no transcript to wait for.
     !sessionId || (Boolean(transcript.data) && !transcript.isPlaceholderData),
   );

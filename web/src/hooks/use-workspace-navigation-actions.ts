@@ -287,7 +287,17 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
           };
         });
       }
-      if (!canInvalidate) return;
+      if (!canInvalidate) {
+        if (affectedSet.size > 0) {
+          await resetFamilyExecutionProvenanceQueries(
+            queryClient,
+            origin.scope,
+            affectedSet,
+            relatedFamilyIds,
+          );
+        }
+        return;
+      }
       const retained = retainedSessionScope(queryClient, origin.scope);
       const resets: Promise<unknown>[] = [];
       for (const id of ids) {
@@ -306,7 +316,12 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
       }
       if (affectedSet.size > 0) {
         resets.push(
-          resetFamilyExecutionProvenanceQueries(queryClient, endpoint, affectedSet, relatedFamilyIds),
+          resetFamilyExecutionProvenanceQueries(
+            queryClient,
+            origin.scope,
+            affectedSet,
+            relatedFamilyIds,
+          ),
         );
       }
       const workspaces = [...new Set(workspacesToRefresh)].filter(Boolean);

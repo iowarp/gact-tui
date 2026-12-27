@@ -51,16 +51,30 @@ export function resetSessionActivityQueries(
   queryClient: QueryClient,
   endpoint: string,
   sessionId: string,
-  options?: { includeFamilyProvenance?: boolean; predicate?: (query: Query) => boolean },
+  options?: {
+    scope?: string;
+    includeFamilyProvenance?: boolean;
+    predicate?: (query: Query) => boolean;
+  },
 ): Promise<unknown> {
   const processesKey = queryKeys.sessionObservabilityDetail(endpoint, sessionId, 'processes');
-  const provenanceKey = options?.includeFamilyProvenance
-    ? queryKeys.key('execution-provenance', endpoint)
-    : queryKeys.key('execution-provenance', endpoint, sessionId);
+  const provenanceKey = options?.scope
+    ? options.includeFamilyProvenance
+      ? queryKeys.key('execution-provenance', options.scope)
+      : queryKeys.key('execution-provenance', options.scope, sessionId)
+    : options?.includeFamilyProvenance
+      ? queryKeys.key('execution-provenance')
+      : undefined;
   const predicate = options?.predicate;
   return Promise.all([
     queryClient.resetQueries({ queryKey: processesKey, predicate }),
-    queryClient.resetQueries({ queryKey: provenanceKey, predicate }),
+    provenanceKey
+      ? queryClient.resetQueries({ queryKey: provenanceKey, predicate })
+      : queryClient.resetQueries({
+          queryKey: queryKeys.key('execution-provenance'),
+          predicate: (query) =>
+            query.queryKey[2] === sessionId && (!predicate || predicate(query)),
+        }),
   ]);
 }
 
@@ -87,17 +101,17 @@ function provenanceTouchesSessions(
 /**
  * Reset execution-provenance queries for a batch of affected sessions and their
  * related family sessions in one pass, without touching unrelated sessions on
- * the same endpoint.
+ * the same endpoint or connection scope.
  */
 export function resetFamilyExecutionProvenanceQueries(
   queryClient: QueryClient,
-  endpoint: string,
+  scope: string,
   affectedSessionIds: ReadonlySet<string>,
   relatedFamilyIds: ReadonlySet<string> = affectedSessionIds,
 ): Promise<unknown> {
   if (affectedSessionIds.size === 0 && relatedFamilyIds.size === 0) return Promise.resolve();
   return queryClient.resetQueries({
-    queryKey: queryKeys.key('execution-provenance', endpoint),
+    queryKey: queryKeys.key('execution-provenance', scope),
     predicate: (query) => {
       const targetSessionId = query.queryKey[2];
       if (typeof targetSessionId === 'string' && relatedFamilyIds.has(targetSessionId)) {
