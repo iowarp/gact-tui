@@ -106,6 +106,7 @@ export function useWriteStudyReport(
   const mutationForCurrent = Boolean(
     current && current.id !== undefined && mutation.variables?.attemptId === current.id,
   );
+  const mutationPending = mutationForCurrent && mutation.isPending;
   const mutationError = mutationForCurrent && mutation.isError ? mutation.error : undefined;
   const mutationSettled = mutationForCurrent && (mutation.isError || mutation.isSuccess);
   const before = current?.before;
@@ -115,7 +116,7 @@ export function useWriteStudyReport(
         report.version !== before.version ||
         report.updated_at !== before.updated_at),
   );
-  const settledReport = Boolean(current && report && !report.writing);
+  const settledReport = Boolean(current && report && !report.writing && !mutationPending);
   const hasError = Boolean(report?.error || mutationError);
   const savedRevision = Boolean(settledReport && advanced);
   const finished = Boolean(savedRevision && !hasError);
@@ -133,7 +134,7 @@ export function useWriteStudyReport(
       setAttempt({ ...current, state: 'observed' });
     } else if (finished) {
       setAttempt({ ...current, state: 'completed' });
-    } else if (!report?.writing && (current.state === 'observed' || mutationSettled)) {
+    } else if (!report?.writing && !mutationPending && (current.state === 'observed' || mutationSettled)) {
       setAttempt({
         ...current,
         state: 'failed',
@@ -143,6 +144,12 @@ export function useWriteStudyReport(
           t`The writer stopped without saving a new report.`,
       });
     }
+  } else if (current?.state === 'completed' && hasError) {
+    setAttempt({
+      ...current,
+      state: 'failed',
+      error: report?.error || mutationError?.message || current.error,
+    });
   }
 
   // Refresh file/artifact caches whenever a newer revision is saved on disk (even if
@@ -179,7 +186,7 @@ export function useWriteStudyReport(
     startedAt: report?.writing && report.started_at ? Date.parse(report.started_at) : current?.started,
     error: active
       ? log.error?.message || mutationError?.message
-      : current?.error || report?.error,
+      : current?.error || report?.error || mutationError?.message,
     start() {
       if (active) return;
       const attemptId = nextAttemptId.current + 1;
