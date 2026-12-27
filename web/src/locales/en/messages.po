@@ -18912,6 +18912,10 @@ msgid "Earlier messages are in the conversation."
 msgstr "Earlier messages are in the conversation."
 
 #: src/hooks/use-live-session-transcript.ts
+msgid "Earlier messages came from before a transcript rollback. Reload the transcript to load current history."
+msgstr "Earlier messages came from before a transcript rollback. Reload the transcript to load current history."
+
+#: src/hooks/use-live-session-transcript.ts
 msgid "Earlier messages did not advance toward the start of the transcript."
 msgstr "Earlier messages did not advance toward the start of the transcript."
 
@@ -52105,6 +52109,10 @@ msgstr "Transcript content in this call"
 #: src/components/clio/settings-schema-copy.ts
 msgid "Transcript files are required while this service uses in-memory conversation history."
 msgstr "Transcript files are required while this service uses in-memory conversation history."
+
+#: src/hooks/use-live-session-transcript.ts
+msgid "Transcript history changed after a rollback. Reload the transcript to verify earlier messages."
+msgstr "Transcript history changed after a rollback. Reload the transcript to verify earlier messages."
 
 #: src/components/clio/session-export-menu.tsx
 msgid "Transcript is always included"

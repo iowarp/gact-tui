@@ -18913,6 +18913,10 @@ msgid "Earlier messages are in the conversation."
 msgstr "Τα προηγούμενα μηνύματα είναι στη συνομιλία."
 
 #: src/hooks/use-live-session-transcript.ts
+msgid "Earlier messages came from before a transcript rollback. Reload the transcript to load current history."
+msgstr "Τα προηγούμενα μηνύματα προέρχονται πριν από επαναφορά της απομαγνητοφώνησης. Επαναφορτώστε την απομαγνητοφώνηση για να φορτώσετε το τρέχον ιστορικό."
+
+#: src/hooks/use-live-session-transcript.ts
 msgid "Earlier messages did not advance toward the start of the transcript."
 msgstr "Τα προηγούμενα μηνύματα δεν προχώρησαν προς την αρχή της μεταγραφής."
 
@@ -52106,6 +52110,10 @@ msgstr "Περιεχόμενο πρακτικών σε αυτή την κλήσ�
 #: src/components/clio/settings-schema-copy.ts
 msgid "Transcript files are required while this service uses in-memory conversation history."
 msgstr "Τα αρχεία πρακτικών απαιτούνται όσο αυτή η υπηρεσία κρατά το ιστορικό συνομιλιών στη μνήμη."
+
+#: src/hooks/use-live-session-transcript.ts
+msgid "Transcript history changed after a rollback. Reload the transcript to verify earlier messages."
+msgstr "Το ιστορικό της απομαγνητοφώνησης άλλαξε μετά από επαναφορά. Επαναφορτώστε την απομαγνητοφώνηση για να επαληθεύσετε τα προηγούμενα μηνύματα."
 
 #: src/components/clio/session-export-menu.tsx
 msgid "Transcript is always included"

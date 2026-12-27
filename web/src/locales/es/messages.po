@@ -18913,6 +18913,10 @@ msgid "Earlier messages are in the conversation."
 msgstr "Los mensajes anteriores están en la conversación."
 
 #: src/hooks/use-live-session-transcript.ts
+msgid "Earlier messages came from before a transcript rollback. Reload the transcript to load current history."
+msgstr "Los mensajes anteriores son previos a una reversión de la transcripción. Recarga la transcripción para cargar el historial actual."
+
+#: src/hooks/use-live-session-transcript.ts
 msgid "Earlier messages did not advance toward the start of the transcript."
 msgstr "Los mensajes anteriores no avanzaron hacia el inicio de la transcripción."
 
@@ -52106,6 +52110,10 @@ msgstr "Contenido de la transcripción en esta llamada"
 #: src/components/clio/settings-schema-copy.ts
 msgid "Transcript files are required while this service uses in-memory conversation history."
 msgstr "Los archivos de transcripción son obligatorios mientras este servicio guarde el historial de conversaciones en memoria."
+
+#: src/hooks/use-live-session-transcript.ts
+msgid "Transcript history changed after a rollback. Reload the transcript to verify earlier messages."
+msgstr "El historial de la transcripción cambió tras una reversión. Recarga la transcripción para comprobar los mensajes anteriores."
 
 #: src/components/clio/session-export-menu.tsx
 msgid "Transcript is always included"
