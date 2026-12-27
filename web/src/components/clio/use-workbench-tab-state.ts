@@ -1,6 +1,8 @@
 import type { SubagentRun } from '@clio/core/v3';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
+import { connectionScope } from '@/lib/connection-scope';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { useDesktopHost } from '@/providers/desktop-host-context';
 import { returnMcpAppToConversation } from './mcp-app-live-set';
 import { releasePluginTab } from '@/lib/a2ui/plugin-tab-store';
@@ -47,6 +49,8 @@ export function useWorkbenchTabState(
   inStudy: boolean | undefined,
 ) {
   const inPractice = usePracticeLayer();
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const desktopHost = useDesktopHost();
   const [loadedWorkspaceId, setLoadedWorkspaceId] = useState(workspaceId);
   // Lazy useState initializer (not useRef().current, which reads a ref
@@ -73,20 +77,21 @@ export function useWorkbenchTabState(
   }, [activeTabId, inPractice, loadedWorkspaceId, pinnedIds, tabs, workspaceId]);
   useReleaseClosedTabData(tabs);
   // A closed tab's viewers open on their first view next time.
-  const openIds = useRef<{ workspaceId: string; ids: readonly string[] }>({
+  const openIds = useRef<{ scope: string; workspaceId: string; ids: readonly string[] }>({
+    scope,
     workspaceId,
     ids: [],
   });
   useEffect(() => {
     const open = new Set(tabs.map((tab) => tab.id));
-    if (openIds.current.workspaceId !== workspaceId) {
-      openIds.current = { workspaceId, ids: [...open] };
+    if (openIds.current.scope !== scope || openIds.current.workspaceId !== workspaceId) {
+      openIds.current = { scope, workspaceId, ids: [...open] };
       return;
     }
     const closed = openIds.current.ids.filter((id) => !open.has(id));
-    openIds.current = { workspaceId, ids: [...open] };
-    forgetRememberedViews(closed.map((id) => rememberedViewScope(workspaceId, id)));
-  }, [tabs, workspaceId]);
+    openIds.current = { scope, workspaceId, ids: [...open] };
+    forgetRememberedViews(closed.map((id) => rememberedViewScope(scope, workspaceId, id)));
+  }, [scope, tabs, workspaceId]);
 
   const shown = useScienceLogTab(inStudy, sessionId, tabs, setTabs, activeTabId);
   const pinned = useMemo(() => new Set(pinnedIds), [pinnedIds]);

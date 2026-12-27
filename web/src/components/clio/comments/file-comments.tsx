@@ -1,15 +1,15 @@
 import type { Artifact, CommentMode, CommentTarget, DocumentAnchor } from '@clio/core/v3';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MessageSquarePlusIcon, MessagesSquareIcon } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
-import { queryKeys } from '@/lib/query-keys';
+import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { CommentCapture, CommentToggle } from './comment-capture';
 import type { Rect } from './comment-region-layer';
-import { CommentSessionProvider } from './comment-session';
+import { CommentSessionProvider, commentTargetKey } from './comment-session';
 import { CommentThreadList } from './comment-thread-list';
 import { CommentThreadsPopover } from './comment-threads-popover';
 import { FrameCommentsIcon, FrameCommentsPortal, FrameCommentsUnavailable } from './frame-comments';
@@ -140,8 +140,11 @@ export function ArtifactComments({
   onOpenVersion?: (target: CommentTarget) => void;
   children: ReactNode;
 }) {
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   return (
     <Commentable
+      key={`${scope}\u0000${artifact.session_id}\u0000${artifact.id}`}
       modes={modes}
       onOpenVersion={onOpenVersion}
       regionAnchor={regionAnchor}
@@ -155,41 +158,71 @@ export function ArtifactComments({
   );
 }
 
-/**
- * Comments on any file in the workspace (ledger FB22): a file the agent never registered is
- * registered as an artifact version when the person first starts commenting on it, so its
- * comments become threads like any artifact's. Outside a conversation there is nothing to
- * send comments to, and the viewer shows no comment control.
- */
-export function WorkspaceFileComments({
-  workspaceId,
-  path,
-  modes,
-  regionAnchor,
-  svg,
-  children,
-}: {
+type WorkspaceFileCommentsProps = {
   workspaceId: string;
   path: string;
   modes: readonly CommentMode[];
   regionAnchor?: RegionAnchor;
   svg?: Uint8Array;
   children: ReactNode;
-}) {
+};
+
+/**
+ * Comments on any file in the workspace (ledger FB22): a file the agent never registered is
+ * registered as an artifact version when the person first starts commenting on it, so its
+ * comments become threads like any artifact's. Outside a conversation there is nothing to
+ * send comments to, and the viewer shows no comment control.
+ */
+export function WorkspaceFileComments(props: WorkspaceFileCommentsProps) {
   const { sessionId = '' } = useParams();
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
+  return (
+    <WorkspaceFileCommentsContent
+      key={`${scope}\u0000${props.workspaceId}\u0000${props.path}\u0000${sessionId}`}
+      scope={scope}
+      sessionId={sessionId}
+      {...props}
+    />
+  );
+}
+
+function WorkspaceFileCommentsContent({
+  scope,
+  sessionId,
+  workspaceId,
+  path,
+  modes,
+  regionAnchor,
+  svg,
+  children,
+}: WorkspaceFileCommentsProps & { scope: string; sessionId: string }) {
   const inFrame = useInFrameComments();
   const repository = useRepository();
-  const { settings } = useConnectionSettings();
+  const queryClient = useQueryClient();
   const [started, setStarted] = useState(false);
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
   const target = useQuery({
-    queryKey: queryKeys.key('comment-threads', settings.endpoint, 'target', workspaceId, path),
+    queryKey: commentTargetKey(scope, workspaceId, path),
     queryFn: ({ signal }) => repository.commentTarget(workspaceId, path, signal),
     enabled: Boolean(sessionId),
     retry: false,
   });
   const register = useMutation({
     mutationFn: () => repository.createCommentTarget(workspaceId, { path, session_id: sessionId }),
-    onSuccess: () => setStarted(true),
+    onSuccess: (created) => {
+      queryClient.setQueryData<CommentTarget | null>(
+        commentTargetKey(scope, workspaceId, path),
+        (current) => newest(created, current) ?? created,
+      );
+      if (mountedRef.current) setStarted(true);
+    },
   });
   if (!sessionId)
     return inFrame ? (
@@ -265,23 +298,7 @@ export function officeMediaType(path: string): string | undefined {
   return OFFICE_TYPES[path.split('.').at(-1)?.toLowerCase() ?? ''];
 }
 
-/**
- * An Office or OpenDocument file in the workspace (ledger FB22). Its PDF rendition and its
- * comments belong to an artifact version, so in a conversation the file is registered as
- * one when it opens and shows straight away as its rendered preview, with its comments
- * and threads. Registering is idempotent: a file already registered keeps its version.
- * Outside a conversation an unregistered file shows as `noSessionFallback` (its sessionless
- * preview); when registering fails, it reads as `fallback`, and Preview and comment tries again.
- */
-export function WorkspaceDocumentView({
-  workspaceId,
-  path,
-  mediaType,
-  fallback,
-  noSessionFallback,
-  loading,
-  documentView,
-}: {
+type WorkspaceDocumentViewProps = {
   workspaceId: string;
   path: string;
   mediaType: string;
@@ -291,18 +308,57 @@ export function WorkspaceDocumentView({
   /** Shown while the file's artifact version is found or registered. */
   loading: ReactNode;
   documentView: (artifact: Artifact) => ReactNode;
-}) {
+};
+
+/**
+ * An Office or OpenDocument file in the workspace (ledger FB22). Its PDF rendition and its
+ * comments belong to an artifact version, so in a conversation the file is registered as
+ * one when it opens and shows straight away as its rendered preview, with its comments
+ * and threads. Registering is idempotent: a file already registered keeps its version.
+ * Outside a conversation an unregistered file shows as `noSessionFallback` (its sessionless
+ * preview); when registering fails, it reads as `fallback`, and Preview and comment tries again.
+ */
+export function WorkspaceDocumentView(props: WorkspaceDocumentViewProps) {
   const { sessionId = '' } = useParams();
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
+  return (
+    <WorkspaceDocumentViewContent
+      key={`${scope}\u0000${props.workspaceId}\u0000${props.path}\u0000${sessionId}`}
+      scope={scope}
+      sessionId={sessionId}
+      {...props}
+    />
+  );
+}
+
+function WorkspaceDocumentViewContent({
+  scope,
+  sessionId,
+  workspaceId,
+  path,
+  mediaType,
+  fallback,
+  noSessionFallback,
+  loading,
+  documentView,
+}: WorkspaceDocumentViewProps & { scope: string; sessionId: string }) {
   const inFrame = useInFrameComments();
   const repository = useRepository();
-  const { settings } = useConnectionSettings();
+  const queryClient = useQueryClient();
   const target = useQuery({
-    queryKey: queryKeys.key('comment-threads', settings.endpoint, 'target', workspaceId, path),
+    queryKey: commentTargetKey(scope, workspaceId, path),
     queryFn: ({ signal }) => repository.commentTarget(workspaceId, path, signal),
     retry: false,
   });
   const register = useMutation({
     mutationFn: () => repository.createCommentTarget(workspaceId, { path, session_id: sessionId }),
+    onSuccess: (created) => {
+      queryClient.setQueryData<CommentTarget | null>(
+        commentTargetKey(scope, workspaceId, path),
+        (current) => newest(created, current) ?? created,
+      );
+    },
   });
   const known = newest(register.data, target.data);
   const { mutate: registerTarget } = register;

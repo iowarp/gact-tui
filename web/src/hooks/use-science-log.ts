@@ -183,7 +183,7 @@ export function useWriteStudyReport(
           queryKey: queryKeys.workspaceFiles(endpoint, workspaceId),
         });
       }
-      void queryClient.invalidateQueries({ queryKey: queryKeys.key('comment-threads', endpoint) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.key('comment-threads', scope) });
     }
     if (!finished || opened.current === revision) return;
     opened.current = revision;

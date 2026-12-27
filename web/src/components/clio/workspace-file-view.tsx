@@ -80,12 +80,14 @@ export function WorkspaceFileView(props: WorkspaceFileViewProps) {
   return (
     <WorkspaceFileViewContent
       key={`${scope}\u0000${props.workspaceId}\u0000${props.path}`}
+      scope={scope}
       {...props}
     />
   );
 }
 
 function WorkspaceFileViewContent({
+  scope,
   workspaceId,
   path,
   size,
@@ -95,7 +97,7 @@ function WorkspaceFileViewContent({
   embedded = false,
   identity,
   sessionId,
-}: WorkspaceFileViewProps) {
+}: WorkspaceFileViewProps & { scope: string }) {
   // A listing's generic octet-stream says nothing: the name decides (a .tex is text), as it
   // does for NetCDF, whose version 4 files are HDF5.
   const detected =
@@ -229,7 +231,7 @@ function WorkspaceFileViewContent({
               workspaceId={workspaceId}
             />
           }
-          key={artifact.id}
+          key={`${scope}\u0000${artifact.id}`}
         />
       )}
       fallback={

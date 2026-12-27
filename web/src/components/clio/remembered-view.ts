@@ -18,10 +18,14 @@ export const RememberedViewScope = createContext<string | undefined>(undefined);
 export function useRememberedView(slot: string, initial: string) {
   const scope = useContext(RememberedViewScope);
   const key = scope === undefined ? undefined : `${scope}${SEPARATOR}${slot}`;
-  const [value, setValue] = useState(() => (key && chosen.get(key)) ?? initial);
+  const [state, setState] = useState<{ key: string | undefined; value: string }>(() => ({
+    key,
+    value: (key && chosen.get(key)) ?? initial,
+  }));
+  const value = state.key === key ? state.value : ((key && chosen.get(key)) ?? initial);
   const choose = useCallback(
     (next: string) => {
-      setValue(next);
+      setState({ key, value: next });
       if (key) chosen.set(key, next);
     },
     [key],
@@ -29,9 +33,13 @@ export function useRememberedView(slot: string, initial: string) {
   return [value, choose] as const;
 }
 
-/** A tab's scope: the same tab id can be open in another workspace. */
-export function rememberedViewScope(workspaceId: string, tabId: string): string {
-  return `${workspaceId}${SEPARATOR}${tabId}`;
+/** A tab's scope: the same tab id can be open on another connection or workspace. */
+export function rememberedViewScope(
+  connection: string,
+  workspaceId: string,
+  tabId: string,
+): string {
+  return `${connection}${SEPARATOR}${workspaceId}${SEPARATOR}${tabId}`;
 }
 
 /** A closed tab opens fresh next time: its chosen views are dropped. */

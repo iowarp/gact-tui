@@ -93,8 +93,9 @@ export function useArtifactTextProbe({
 }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   return useQuery({
-    queryKey: queryKeys.key('artifact-text-probe', settings.endpoint, artifact.id, fallbackPath),
+    queryKey: queryKeys.key('artifact-text-probe', scope, artifact.id, fallbackPath),
     queryFn: async ({ signal }): Promise<ArtifactTextProbeResult> => {
       if (!canLoadInline && fallbackPath) {
         const isText = await sniffWorkspaceRange(

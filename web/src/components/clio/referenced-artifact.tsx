@@ -4,6 +4,7 @@ import { ChevronDownIcon, ChevronRightIcon, FileX2Icon } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { queryKeys } from '@/lib/query-keys';
 import { RetryIcon } from '@/lib/icon-vocabulary';
@@ -90,8 +91,9 @@ export function ReferencedArtifact({
 }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const detail = useQuery({
-    queryKey: queryKeys.key('artifact-detail', settings.endpoint, artifactId),
+    queryKey: queryKeys.key('artifact-detail', scope, artifactId),
     queryFn: ({ signal }) => repository.artifactDetail(artifactId, signal),
     retry: (failures, error) => failures < 2 && isArtifactRetryable(error),
   });
@@ -132,11 +134,12 @@ export function ReferencedArtifactGroup({
 }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const [expanded, setExpanded] = useState(false);
 
   const queries = useQueries({
     queries: artifactIds.map((artifactId) => ({
-      queryKey: queryKeys.key('artifact-detail', settings.endpoint, artifactId),
+      queryKey: queryKeys.key('artifact-detail', scope, artifactId),
       queryFn: ({ signal }: { signal: AbortSignal }) => repository.artifactDetail(artifactId, signal),
       retry: (failures: number, error: unknown) => failures < 2 && isArtifactRetryable(error),
     })),

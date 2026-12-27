@@ -133,14 +133,15 @@ export function ArtifactLineageView({
 }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const lineage = useQuery({
-    queryKey: queryKeys.key('artifact-lineage', settings.endpoint, artifact.id, 'both', 5),
+    queryKey: queryKeys.key('artifact-lineage', scope, artifact.id, 'both', 5),
     queryFn: ({ signal }) =>
       repository.artifactLineage(artifact.id, { direction: 'both', depth: 5 }, signal),
   });
   // Versions are optional: without them the current node simply has no stack.
   const detail = useQuery({
-    queryKey: queryKeys.key('artifact-detail', settings.endpoint, artifact.id),
+    queryKey: queryKeys.key('artifact-detail', scope, artifact.id),
     queryFn: ({ signal }) => repository.artifactDetail(artifact.id, signal),
   });
   return (

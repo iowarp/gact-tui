@@ -16,6 +16,7 @@ const TAB_CONTENT_NAMESPACES = new Set<string>([
   'artifact-table-preview',
   'artifact-table-query',
   'artifact-text',
+  'artifact-text-probe',
   'comment-crop',
   'comment-threads',
   'document-applications',

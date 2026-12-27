@@ -20,6 +20,7 @@ import {
 import { createPortal } from 'react-dom';
 import { toast } from 'sonner';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import {
@@ -97,28 +98,31 @@ export function useCommentSession(): CommentSessionValue | undefined {
   return useContext(CommentSessionContext);
 }
 
-/** The query key of an artifact's threads, shared by the thread list and the layer. */
+/** Prefix key matching every session view of an artifact's threads for one connection scope. */
 // oxlint-disable-next-line react/only-export-components
-export function commentThreadsKey(endpoint: string, artifactId: string) {
-  return queryKeys.key('comment-threads', endpoint, artifactId);
+export function commentThreadsPrefixKey(scope: string, artifactId: string) {
+  return queryKeys.key('comment-threads', scope, artifactId);
 }
 
-/**
- * One select session on one surface: the marks, their labels and comments, the mode the
- * next mark uses, and the panel that lists and sends them. An artifact's unsent marks are
- * kept as a draft on its version when the panel closes; anything else discards them
- * (addendum A, section 1). Images an attachment needs (an A2UI surface's overview and
- * crops) come from `prepareImages` at send time.
- */
-export function CommentSessionProvider({
-  surface,
-  children,
-  prepareImages,
-  onSent,
-  initiallyActive = false,
-  threadList,
-  onOpenVersion,
-}: {
+/** The query key of an artifact's threads for one connection scope and session. */
+// oxlint-disable-next-line react/only-export-components
+export function commentThreadsKey(scope: string, artifactId: string, sessionId = '') {
+  return queryKeys.key('comment-threads', scope, artifactId, sessionId);
+}
+
+/** Prefix key matching every workspace file comment-target lookup for one connection scope. */
+// oxlint-disable-next-line react/only-export-components
+export function commentTargetsPrefixKey(scope: string) {
+  return queryKeys.key('comment-threads', scope, 'target');
+}
+
+/** The query key of one workspace file's comment target for one connection scope. */
+// oxlint-disable-next-line react/only-export-components
+export function commentTargetKey(scope: string, workspaceId: string, path: string) {
+  return queryKeys.key('comment-threads', scope, 'target', workspaceId, path);
+}
+
+type CommentSessionProviderProps = {
   surface: CommentSurface;
   children: ReactNode;
   /** Open the panel at once (a file registered by the person's first click on Comment). */
@@ -133,10 +137,43 @@ export function CommentSessionProvider({
    * marks move to the newest version in place.
    */
   onOpenVersion?: (target: CommentTarget) => void;
-}) {
+};
+
+/**
+ * One select session on one surface: the marks, their labels and comments, the mode the
+ * next mark uses, and the panel that lists and sends them. An artifact's unsent marks are
+ * kept as a draft on its version when the panel closes; anything else discards them
+ * (addendum A, section 1). Images an attachment needs (an A2UI surface's overview and
+ * crops) come from `prepareImages` at send time.
+ */
+export function CommentSessionProvider(props: CommentSessionProviderProps) {
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
+  const destinationKey =
+    props.surface.destination.kind === 'artifact'
+      ? `artifact\u0000${props.surface.destination.sessionId}`
+      : `surface\u0000${props.surface.destination.surface}`;
+  return (
+    <CommentSessionProviderContent
+      key={`${scope}\u0000${destinationKey}`}
+      scope={scope}
+      {...props}
+    />
+  );
+}
+
+function CommentSessionProviderContent({
+  scope,
+  surface,
+  children,
+  prepareImages,
+  onSent,
+  initiallyActive = false,
+  threadList,
+  onOpenVersion,
+}: CommentSessionProviderProps & { scope: string }) {
   const repository = useRepository();
   const queryClient = useQueryClient();
-  const { settings } = useConnectionSettings();
   // After "Mark again", the marks go to the newest version until the surface shows it.
   const [retarget, setRetarget] = useState<CommentTarget>();
   const shown = surface.destination;
@@ -161,19 +198,28 @@ export function CommentSessionProvider({
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string>();
   const [stale, setStale] = useState<StaleVersion>();
-  const loadedDrafts = useRef(false);
+  const loadedDraftsFor = useRef<string | undefined>(undefined);
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
   const artifactId = destination.kind === 'artifact' ? destination.artifactId : '';
   const sessionId = destination.kind === 'artifact' ? destination.sessionId : '';
   const threads = useQuery({
-    queryKey: commentThreadsKey(settings.endpoint, artifactId),
+    queryKey: commentThreadsKey(scope, artifactId, sessionId),
     queryFn: ({ signal }) => repository.commentThreads(artifactId, sessionId, signal),
     enabled: Boolean(artifactId),
   });
 
   /** This session's drafts on the version, restored when the person opens the panel. */
   const restoreDrafts = useCallback(() => {
-    if (loadedDrafts.current || !threads.data || destination.kind !== 'artifact') return;
-    loadedDrafts.current = true;
+    if (!threads.data || destination.kind !== 'artifact') return;
+    const draftKey = `${scope}\u0000${destination.artifactId}\u0000${destination.sessionId}`;
+    if (loadedDraftsFor.current === draftKey) return;
+    loadedDraftsFor.current = draftKey;
     const drafts = threads.data.threads.filter(
       (row) =>
         row.status === 'draft' &&
@@ -192,7 +238,7 @@ export function CommentSessionProvider({
             preview: anchorPreview(row.anchor),
           })),
     );
-  }, [threads.data, destination]);
+  }, [threads.data, destination, scope]);
 
   const floor = labelNumber(threads.data?.next_label) || 1;
   const addMark = useCallback(
@@ -232,6 +278,7 @@ export function CommentSessionProvider({
   const saveDrafts = useCallback(
     async (rows: readonly DraftMark[], target?: CommentTarget) => {
       if (destination.kind !== 'artifact') return;
+      const originScope = scope;
       const artifact = target?.artifact_id ?? destination.artifactId;
       await repository.saveCommentDrafts(artifact, {
         session_id: destination.sessionId,
@@ -245,10 +292,10 @@ export function CommentSessionProvider({
         })),
       });
       await queryClient.invalidateQueries({
-        queryKey: commentThreadsKey(settings.endpoint, artifact),
+        queryKey: commentThreadsPrefixKey(originScope, artifact),
       });
     },
-    [destination, queryClient, repository, settings.endpoint],
+    [destination, queryClient, repository, scope],
   );
 
   const stop = useCallback(() => {
@@ -270,6 +317,7 @@ export function CommentSessionProvider({
   const send = useCallback(
     async ({ history = false }: { history?: boolean } = {}) => {
       if (!marks.length || sending) return;
+      const originScope = scope;
       setSending(true);
       setError(undefined);
       setStale(undefined);
@@ -291,8 +339,9 @@ export function CommentSessionProvider({
           const failed = sent.threads.find((row) => row.status === 'failed');
           if (failed) throw new Error(failed.error || t`The comments could not be sent.`);
           await queryClient.invalidateQueries({
-            queryKey: commentThreadsKey(settings.endpoint, artifactId),
+            queryKey: commentThreadsPrefixKey(originScope, artifactId),
           });
+          if (!mountedRef.current) return;
           toast.success(
             plural(marks.length, {
               one: '# comment sent to the agent.',
@@ -310,6 +359,7 @@ export function CommentSessionProvider({
             })),
             images: prepareImages ? await prepareImages(marks) : undefined,
           });
+          if (!mountedRef.current) return;
         }
         setMarks([]);
         setOpen(false);
@@ -317,12 +367,13 @@ export function CommentSessionProvider({
         setEditing(undefined);
         onSent?.();
       } catch (cause) {
+        if (!mountedRef.current) return;
         const newer =
           destination.kind === 'artifact' ? staleVersion(cause, destination.version) : undefined;
         if (newer) setStale(newer);
         else setError(cause instanceof Error ? cause.message : String(cause));
       } finally {
-        setSending(false);
+        if (mountedRef.current) setSending(false);
       }
     },
     [
@@ -333,14 +384,15 @@ export function CommentSessionProvider({
       prepareImages,
       queryClient,
       repository,
+      scope,
       sending,
-      settings.endpoint,
       surface.title,
     ],
   );
 
   const markAgain = useCallback(async () => {
     if (destination.kind !== 'artifact' || sending) return;
+    const originScope = scope;
     setSending(true);
     setError(undefined);
     try {
@@ -350,12 +402,14 @@ export function CommentSessionProvider({
       );
       // The workspace file's own target is out of date too; its viewer reads it again.
       await queryClient.invalidateQueries({
-        queryKey: queryKeys.key('comment-threads', settings.endpoint, 'target'),
+        queryKey: commentTargetsPrefixKey(originScope),
       });
+      if (!mountedRef.current) return;
       setStale(undefined);
       if (onOpenVersion) {
         // This surface shows the marked version; the marks wait as the newest one's draft.
         await saveDrafts(marks, head);
+        if (!mountedRef.current) return;
         setMarks([]);
         setOpen(false);
         setActive(false);
@@ -366,9 +420,10 @@ export function CommentSessionProvider({
       setRetarget(head);
       setActive(true);
     } catch (cause) {
+      if (!mountedRef.current) return;
       setError(cause instanceof Error ? cause.message : String(cause));
     } finally {
-      setSending(false);
+      if (mountedRef.current) setSending(false);
     }
   }, [
     destination,
@@ -377,8 +432,8 @@ export function CommentSessionProvider({
     queryClient,
     repository,
     saveDrafts,
+    scope,
     sending,
-    settings.endpoint,
   ]);
 
   const threadCount = threads.data?.threads.filter((row) => row.status !== 'draft').length ?? 0;
