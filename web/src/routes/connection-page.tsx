@@ -506,6 +506,7 @@ export function ConnectionPage() {
     setSelectedEndpoint(connection.endpoint);
     void queryClient.invalidateQueries({
       queryKey: connectionAvailabilityKey(connection),
+      exact: true,
     });
     mutation.mutate(knownCandidate(connection));
   };

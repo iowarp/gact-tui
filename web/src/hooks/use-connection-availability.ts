@@ -192,7 +192,7 @@ export function useConnectionAvailabilities(
       !isChecking(availability) && !sameAvailability(settled[id], availability),
   );
   if (hasStaleSettled || changed.length > 0) {
-    const next: ConnectionAvailabilityMap = {};
+    const next: Record<string, ConnectionAvailability> = {};
     for (const id of activeIds) {
       if (settled[id]) next[id] = settled[id];
     }
