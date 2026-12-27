@@ -7,6 +7,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
+import { memoryQueryKeys } from '@/lib/memory-cache';
 import { memoryChanges } from '@/lib/memory-changes';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { BoundedResult } from './bounded-result';
@@ -116,7 +117,7 @@ function RetainedProposal({ id }: { id: string }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
   const proposals = useQuery({
-    queryKey: ['memory', 'proposals', 'all', connectionScope(settings)],
+    queryKey: memoryQueryKeys.proposals(connectionScope(settings), 'all'),
     queryFn: ({ signal }) => repository.memoryProposals('all', signal),
     staleTime: 30_000,
   });

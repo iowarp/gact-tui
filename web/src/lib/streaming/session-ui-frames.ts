@@ -17,7 +17,7 @@ import { dispatchWorkbenchRevealFrame } from '@/lib/streaming/workbench-reveal';
 export function dispatchSessionUiFrames(
   frame: TransportFrame,
   sessionId: string,
-  options: { live?: boolean; connectedAt?: number } = {},
+  options: { live?: boolean; connectedAt?: number; scope?: string } = {},
 ): void {
   dispatchMcpAppToolCallFrame(frame);
   dispatchMcpAppLookFrame(frame);

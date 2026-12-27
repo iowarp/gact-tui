@@ -18,6 +18,7 @@ export interface MemoryChangeEvent {
   proposalId?: string;
   documentRemoved?: boolean;
   origin?: string;
+  scope?: string;
 }
 
 type Listener = (event: MemoryChangeEvent) => void;
@@ -110,6 +111,8 @@ const REPLAY_CLOCK_SKEW_MS = 2_000;
 export interface MemoryFrameDispatchOptions {
   live?: boolean;
   connectedAt?: number;
+  /** Connection scope that emitted this frame, so cache invalidation and toasts stay bound to it. */
+  scope?: string;
   /** True when reconnecting an already-active tab (e.g. after hidden-tab return or cancelled navigation). */
   resuming?: boolean;
   /** True when the reconnect sent a saved Last-Event-ID cursor. */
@@ -193,9 +196,12 @@ export function dispatchMemoryChangeFrame(
   frame: TransportFrame,
   options: MemoryFrameDispatchOptions,
 ): void {
-  const event = parseMemoryChangeFrame(frame);
-  if (!event) return;
-  if (!recordSeen(event.id)) return;
+  const parsed = parseMemoryChangeFrame(frame);
+  if (!parsed) return;
+  const event: MemoryChangeEvent =
+    options.scope !== undefined ? { ...parsed, scope: options.scope } : parsed;
+  const seenKey = options.scope ? `${options.scope}:${event.id}` : event.id;
+  if (!recordSeen(seenKey)) return;
   if (!isFrameLive(frame, options)) return;
   for (const listener of listeners) {
     listener(event);

@@ -1,4 +1,4 @@
-import { refreshAfterMemoryRemoval } from '@/lib/memory-cache';
+import { memoryQueryKeys, refreshAfterMemoryRemoval } from '@/lib/memory-cache';
 import { memoryChanges } from '@/lib/memory-changes';
 import type { MemoryDocument, MemoryFact, MemoryVersion } from '@clio/core/v3';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { formatNumber } from '@/lib/locale-format';
 import { cn } from '@/lib/utils';
@@ -63,17 +64,25 @@ export function MemoryDeleteDialog({
   onDeleted?: (name: string) => void;
 }) {
   const repository = useRepository();
+  const { scope, captureOrigin, canApplyLiveUi, isOriginConnection } = useConnectionActionOrigin();
   const client = useQueryClient();
   const remove = useMutation({
     mutationFn: (target: MemoryDocument) =>
       repository.forgetMemoryDocument(target.name, target.sha),
-    onSuccess: (_result, target) => {
-      void refreshAfterMemoryRemoval(client, target.name);
-      toast.success(t`Deleted ${ph({ title: memoryDocumentTitle(target) })}`);
-      onOpenChange(false);
-      onDeleted?.(target.name);
+    onMutate: () => captureOrigin(),
+    onSuccess: (_result, target, origin) => {
+      void refreshAfterMemoryRemoval(client, origin?.scope ?? scope, target.name);
+      if (isOriginConnection(origin)) {
+        toast.success(t`Deleted ${ph({ title: memoryDocumentTitle(target) })}`);
+      }
+      if (canApplyLiveUi(origin)) {
+        onOpenChange(false);
+        onDeleted?.(target.name);
+      }
     },
-    onError: (error) => toast.error(memoryErrorText(error)),
+    onError: (error, _target, origin) => {
+      if (isOriginConnection(origin)) toast.error(memoryErrorText(error));
+    },
   });
   const live = document ? liveFactCount(document) : 0;
   return (
@@ -121,32 +130,35 @@ function FactRow({
     if (highlighted) row.current?.scrollIntoView?.({ block: 'center' });
   }, [highlighted]);
   const repository = useRepository();
+  const { scope, captureOrigin, canApplyLiveUi, isOriginConnection } = useConnectionActionOrigin();
   const client = useQueryClient();
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(fact.text);
-  const refresh = () => void client.invalidateQueries({ queryKey: ['memory'] });
   const edit = useMutation({
     mutationFn: () =>
       repository.editMemoryFact(document.name, fact.id, {
         fact: text,
         expected_sha: document.sha,
       }),
-    onSuccess: () => {
-      setEditing(false);
-      refresh();
-      toast.success(t`Fact corrected`);
+    onMutate: () => captureOrigin(),
+    onSuccess: (_result, _variables, origin) => {
+      void client.invalidateQueries({ queryKey: memoryQueryKeys.root(origin?.scope ?? scope) });
+      if (canApplyLiveUi(origin)) setEditing(false);
+      if (isOriginConnection(origin)) toast.success(t`Fact corrected`);
     },
   });
   const forget = useMutation({
     mutationFn: () => repository.forgetMemoryFact(document.name, fact.id, document.sha),
-    onSuccess: (result) => {
+    onMutate: () => captureOrigin(),
+    onSuccess: (result, _variables, origin) => {
+      const targetScope = origin?.scope ?? scope;
       if ('removed' in result) {
-        toast.success(t`Memory forgotten`);
-        onRemoved();
-        void refreshAfterMemoryRemoval(client, document.name);
+        if (isOriginConnection(origin)) toast.success(t`Memory forgotten`);
+        if (canApplyLiveUi(origin)) onRemoved();
+        void refreshAfterMemoryRemoval(client, targetScope, document.name);
       } else {
-        refresh();
-        toast.success(t`Fact forgotten`);
+        void client.invalidateQueries({ queryKey: memoryQueryKeys.root(targetScope) });
+        if (isOriginConnection(origin)) toast.success(t`Fact forgotten`);
       }
     },
   });
@@ -341,17 +353,19 @@ function authorLabel(version: MemoryVersion) {
 /** A document's versions, each diffed against the current text, with restore. */
 function MemoryHistory({ name, current }: { name: string; current: string }) {
   const repository = useRepository();
+  const { scope, captureOrigin, isOriginConnection } = useConnectionActionOrigin();
   const client = useQueryClient();
   const versions = useQuery({
-    queryKey: ['memory', 'versions', name],
+    queryKey: memoryQueryKeys.versions(scope, name),
     queryFn: ({ signal }) => repository.memoryVersions(name, signal),
   });
   const [selected, setSelected] = useState<number>();
   const restore = useMutation({
     mutationFn: (version: number) => repository.restoreMemoryVersion(name, version),
-    onSuccess: () => {
-      void client.invalidateQueries({ queryKey: ['memory'] });
-      toast.success(t`Version restored`);
+    onMutate: () => captureOrigin(),
+    onSuccess: (_result, _version, origin) => {
+      void client.invalidateQueries({ queryKey: memoryQueryKeys.root(origin?.scope ?? scope) });
+      if (isOriginConnection(origin)) toast.success(t`Version restored`);
     },
   });
   if (versions.isPending) return <Skeleton className="h-16 w-full" />;
@@ -444,8 +458,9 @@ export function MemoryDocumentPane({
   scopeLabel: string;
 }) {
   const repository = useRepository();
+  const { scope } = useConnectionActionOrigin();
   const document = useQuery({
-    queryKey: ['memory', 'document', name],
+    queryKey: memoryQueryKeys.document(scope, name),
     queryFn: ({ signal }) => repository.memoryDocument(name, signal),
     retry: false,
   });

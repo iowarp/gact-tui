@@ -4,8 +4,10 @@ import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { useRepository } from '@/hooks/use-repository';
+import { memoryQueryKeys } from '@/lib/memory-cache';
 import { memoryErrorText } from './memory-document-helpers';
 import { MemoryPicker, MemoryScopePicker, type MemoryScopeOptions } from './memory-scope-picker';
 import { DialogFrame } from './primitives/dialog-frame';
@@ -29,6 +31,12 @@ export function MemoryImportDialog({
   onStarted?: () => void;
 }) {
   const repository = useRepository();
+  const {
+    scope: connectionId,
+    captureOrigin,
+    canApplyLiveUi,
+    isOriginConnection,
+  } = useConnectionActionOrigin();
   const client = useQueryClient();
   const fileInput = useRef<HTMLInputElement>(null);
   const [source, setSource] = useState<ImportSource>('archive');
@@ -38,7 +46,7 @@ export function MemoryImportDialog({
   const [text, setText] = useState('');
   const [scope, setScope] = useState('user');
   const prompt = useQuery({
-    queryKey: ['memory', 'assistant-prompt'],
+    queryKey: memoryQueryKeys.assistantPrompt(connectionId),
     queryFn: ({ signal }) => repository.assistantImportPrompt(signal),
     enabled: open && source === 'assistant',
     staleTime: Infinity,
@@ -54,28 +62,40 @@ export function MemoryImportDialog({
   const archive = useMutation({
     mutationFn: async (chosen: File) =>
       repository.importMemoryArchive(new Uint8Array(await chosen.arrayBuffer())),
-    onSuccess: (report) => {
-      void client.invalidateQueries({ queryKey: ['memory'] });
-      toast.success(
-        t`Imported: ${ph({ added: report.added })} added, ${ph({ updated: report.updated })} updated, ${ph({ skipped: report.skipped })} unchanged`,
-      );
-      close(false);
+    onMutate: () => captureOrigin(),
+    onSuccess: (report, _chosen, origin) => {
+      void client.invalidateQueries({
+        queryKey: memoryQueryKeys.root(origin?.scope ?? connectionId),
+      });
+      if (isOriginConnection(origin)) {
+        toast.success(
+          t`Imported: ${ph({ added: report.added })} added, ${ph({ updated: report.updated })} updated, ${ph({ skipped: report.skipped })} unchanged`,
+        );
+      }
+      if (canApplyLiveUi(origin)) close(false);
     },
   });
   const assistant = useMutation({
     mutationFn: () => repository.importFromAssistant(text, scope),
-    onSuccess: (report) => {
-      void client.invalidateQueries({ queryKey: ['memory'] });
-      toast.success(
-        report.candidates
-          ? plural(report.candidates, {
-              one: '# candidate fact found. Memory creation is running.',
-              other: '# candidate facts found. Memory creation is running.',
-            })
-          : t`No facts found in the pasted text.`,
-      );
-      close(false);
-      onStarted?.();
+    onMutate: () => captureOrigin(),
+    onSuccess: (report, _variables, origin) => {
+      void client.invalidateQueries({
+        queryKey: memoryQueryKeys.root(origin?.scope ?? connectionId),
+      });
+      if (isOriginConnection(origin)) {
+        toast.success(
+          report.candidates
+            ? plural(report.candidates, {
+                one: '# candidate fact found. Memory creation is running.',
+                other: '# candidate facts found. Memory creation is running.',
+              })
+            : t`No facts found in the pasted text.`,
+        );
+      }
+      if (canApplyLiveUi(origin)) {
+        close(false);
+        onStarted?.();
+      }
     },
   });
   const busy = archive.isPending || assistant.isPending;

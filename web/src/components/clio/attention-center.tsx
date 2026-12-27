@@ -38,6 +38,7 @@ import type { SessionAttention } from '@/lib/session-attention';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { connectionScope } from '@/lib/connection-scope';
+import { memoryQueryKeys } from '@/lib/memory-cache';
 import { useLiveStore } from '@/store/live-store';
 import { cn } from '@/lib/utils';
 import { useNotificationPreferences } from '@/providers/notification-preferences-provider';
@@ -489,7 +490,7 @@ export function ClioAttentionCenter({
   });
   // Read only while the bell is open: the badge counts Needs you, not these.
   const proposals = useQuery({
-    queryKey: ['memory', 'proposals', 'pending'],
+    queryKey: memoryQueryKeys.proposals(scope, 'pending'),
     queryFn: ({ signal }) => repository.memoryProposals('pending', signal),
     enabled: open,
     staleTime: 60_000,

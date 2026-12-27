@@ -4,7 +4,9 @@ import { createElement, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
+import { memoryQueryKeys } from '@/lib/memory-cache';
 import { memoryCategoryIcon, memoryErrorText } from './memory-document-helpers';
 import { MEMORY_CATEGORY_LABELS } from './memory-presentation';
 import { MemoryPicker, MemoryScopePicker } from './memory-scope-picker';
@@ -34,6 +36,7 @@ function MemoryWrite({
   onRetryWorkspaces?: () => void;
 }) {
   const repository = useRepository();
+  const { scope: connectionId, captureOrigin, canApplyLiveUi } = useConnectionActionOrigin();
   const client = useQueryClient();
   const [title, setTitle] = useState('');
   const [facts, setFacts] = useState('');
@@ -60,8 +63,12 @@ function MemoryWrite({
         description: singleton ? MEMORY_CATEGORY_LABELS[category] : title.trim(),
         facts: lines,
       }),
-    onSuccess: (document) => {
-      void client.invalidateQueries({ queryKey: ['memory'] });
+    onMutate: () => captureOrigin(),
+    onSuccess: (document, _variables, origin) => {
+      void client.invalidateQueries({
+        queryKey: memoryQueryKeys.root(origin?.scope ?? connectionId),
+      });
+      if (!canApplyLiveUi(origin)) return;
       setTitle('');
       setFacts('');
       onCreated(document.name);
