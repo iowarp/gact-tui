@@ -350,6 +350,7 @@ export function useLiveSessionTranscript(
       nextStream: EntityState['stream'],
       settlement?: {
         recoveryPending: boolean;
+        gapError?: string;
         settledQuerySnapshot?: TranscriptSnapshot;
         settledQueryRevision?: number;
       },
@@ -396,6 +397,7 @@ export function useLiveSessionTranscript(
             nextStream,
           ),
           recoveryPending: settlement?.recoveryPending ?? false,
+          gapError: settlement?.gapError,
           settledQuerySnapshot: settlement?.settledQuerySnapshot,
           settledQueryRevision: settlement?.settledQueryRevision,
           // A clean server snapshot replaces the pre-reconnect/pre-gap view and clears
@@ -507,16 +509,35 @@ export function useLiveSessionTranscript(
             replayedAuthoritativeHistory = true;
           }
         }
-        const willFollowUpResync =
-          replayedAuthoritativeHistory && gapOverflowResyncs < MAX_GAP_OVERFLOW_RESYNCS;
-        const settledCache = willFollowUpResync
-          ? undefined
-          : settleRecoveredCache(reconciledSnapshot);
+        if (replayedAuthoritativeHistory) {
+          const canFollowUpResync = gapOverflowResyncs < MAX_GAP_OVERFLOW_RESYNCS;
+          applyAuthoritativeSnapshot(reconciledSnapshot, framesToReplay, 'gapped', {
+            recoveryPending: true,
+            gapError: canFollowUpResync
+              ? undefined
+              : t`Gap recovery failed: authoritative snapshot unavailable`,
+          });
+          gapRetryAttempts = 0;
+          gapRetryDelay = STREAM_RECONNECT_BASE_MS;
+          for (const replayed of framesToReplay) {
+            dispatchA2uiVisualRequestFrame(replayed);
+          }
+          gapRecoveryPending = true;
+          needsAuthoritativeSnapshot = true;
+          notifyParentOnGapComplete = true;
+          restorePending = true;
+          if (canFollowUpResync) {
+            gapOverflowResyncs += 1;
+            launchGapReconcile();
+          }
+          return;
+        }
+        const { cachedSnapshot, settledAt } = settleRecoveredCache(reconciledSnapshot);
         const nextStream: EntityState['stream'] = streamConnected ? 'live' : 'connecting';
         applyAuthoritativeSnapshot(reconciledSnapshot, framesToReplay, nextStream, {
-          recoveryPending: willFollowUpResync,
-          settledQuerySnapshot: settledCache?.cachedSnapshot,
-          settledQueryRevision: settledCache?.settledAt,
+          recoveryPending: false,
+          settledQuerySnapshot: cachedSnapshot,
+          settledQueryRevision: settledAt,
         });
         gapRetryAttempts = 0;
         gapRetryDelay = STREAM_RECONNECT_BASE_MS;
@@ -524,24 +545,14 @@ export function useLiveSessionTranscript(
           dispatchA2uiVisualRequestFrame(replayed);
         }
         const shouldNotifyParent =
-          !suppressParentForThisAttempt &&
-          (notifyParentOnGapComplete || restorePending || replayedAuthoritativeHistory);
-        if (willFollowUpResync) {
-          gapOverflowResyncs += 1;
-          gapRecoveryPending = true;
-          needsAuthoritativeSnapshot = true;
-          notifyParentOnGapComplete = true;
-          restorePending = true;
-          launchGapReconcile();
-        } else {
-          gapRecoveryPending = false;
-          gapOverflowResyncs = 0;
-          needsAuthoritativeSnapshot = false;
-          notifyParentOnGapComplete = false;
-          restorePending = false;
-          if (shouldNotifyParent) {
-            onAuthoritativeRestoreRef.current?.();
-          }
+          !suppressParentForThisAttempt && (notifyParentOnGapComplete || restorePending);
+        gapRecoveryPending = false;
+        gapOverflowResyncs = 0;
+        needsAuthoritativeSnapshot = false;
+        notifyParentOnGapComplete = false;
+        restorePending = false;
+        if (shouldNotifyParent) {
+          onAuthoritativeRestoreRef.current?.();
         }
         notifyA2uiViewersReconnected();
       } catch (error) {
