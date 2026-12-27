@@ -44,6 +44,7 @@ import { KnownServiceActions } from '@/components/clio/known-service-actions';
 import { SavedHostsCheck } from '@/components/clio/saved-hosts-check';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
+import { connectionAvailabilityKey } from '@/hooks/use-connection-availability';
 import { Button } from '@/components/ui/button';
 import { useKnownConnections, type KnownConnection } from '@/hooks/use-known-connections';
 import {
@@ -504,7 +505,7 @@ export function ConnectionPage() {
     markAutoConnectHandled();
     setSelectedEndpoint(connection.endpoint);
     void queryClient.invalidateQueries({
-      queryKey: queryKeys.key('connection-availability', connection.endpoint),
+      queryKey: connectionAvailabilityKey(connection),
     });
     mutation.mutate(knownCandidate(connection));
   };

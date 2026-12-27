@@ -158,7 +158,7 @@ export function useKnownConnections(): readonly KnownConnection[] {
     const recentConnections: KnownConnection[] = recents.map((recent) => ({
       ...recent,
       source: 'recent',
-      availability: connectionAvailability(recentAvailabilities, recent.endpoint),
+      availability: connectionAvailability(recentAvailabilities, recent),
     }));
     const knownEndpoints = new Set(recentConnections.map((connection) => connection.endpoint));
 

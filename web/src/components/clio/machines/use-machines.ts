@@ -80,7 +80,7 @@ export function useMachines() {
     };
     const currentStatus = currentMachineStatus(
       stream,
-      connectionAvailability(connectionAvailabilities, settings.endpoint),
+      connectionAvailability(connectionAvailabilities, settings),
     );
     const currentEntry: MachineEntry = {
       connection: currentConnection,

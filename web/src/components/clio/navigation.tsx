@@ -14,6 +14,7 @@ import { useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Sidebar, SidebarContent, SidebarRail, useSidebar } from '@/components/ui/sidebar';
 import { useClioMenuConnections } from '@/hooks/use-clio-menu-connections';
+import { connectionAvailabilityId } from '@/hooks/use-connection-availability';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { LeftBarDialogContext } from '@/hooks/use-left-bar-dialog';
 import { useRailKeyboard } from '@/hooks/use-rail-keyboard';
@@ -307,7 +308,11 @@ const ClioNavigationView = memo(function ClioNavigationView({
             </SidebarContent>
             <LocalSetupStatus />
             <NavigationFooter
-              availability={connectionAvailabilities[endpoint]}
+              availability={
+                connectionAvailabilities[
+                  connectionAvailabilityId(settings.endpoint === endpoint ? settings : endpoint)
+                ]
+              }
               endpoint={endpoint}
               from={location.pathname}
               onOpenArchived={() => withSheetClosed(setArchivedOpen)(true)}
