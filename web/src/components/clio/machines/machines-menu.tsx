@@ -745,9 +745,14 @@ function MachineDetails({
 function MachineRename({ machine, onBack }: { machine: MachineEntry; onBack: () => void }) {
   const { rename } = useConnectionSettings();
   const [label, setLabel] = useState(machine.connection.label ?? '');
+  const [error, setError] = useState<string>();
   const inputId = useId();
   const save = () => {
-    rename(machine.connection, label.trim());
+    const result = rename({ ...machine.connection, source: machine.source }, label.trim());
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
     onBack();
   };
   return (
@@ -764,16 +769,26 @@ function MachineRename({ machine, onBack }: { machine: MachineEntry; onBack: () 
           {t`Agent name`}
         </label>
         <Input
+          aria-invalid={Boolean(error)}
           autoFocus
           className="h-8 text-menu"
           id={inputId}
-          onChange={(event) => setLabel(event.target.value)}
+          onChange={(event) => {
+            setLabel(event.target.value);
+            setError(undefined);
+          }}
           placeholder={machine.identity.agent}
           value={label}
         />
-        <p className="text-caption text-muted-foreground">
-          {t`Leave it empty to use the name from the machine.`}
-        </p>
+        {error ? (
+          <p className="text-caption text-destructive" role="alert">
+            {error}
+          </p>
+        ) : (
+          <p className="text-caption text-muted-foreground">
+            {t`Leave it empty to use the name from the machine.`}
+          </p>
+        )}
         <Button className="h-8 w-full" type="submit">
           {t`Save`}
         </Button>

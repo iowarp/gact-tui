@@ -8792,6 +8792,10 @@ msgstr "Εκτελείται άλλη ενέργεια αγοράς"
 msgid "Another plugin needs this plugin. Removing it also removes what needs it."
 msgstr "Ένα άλλο πρόσθετο χρειάζεται αυτό το πρόσθετο. Η αφαίρεσή του αφαιρεί επίσης ό,τι το χρειάζεται."
 
+#: src/providers/connection-provider.tsx
+msgid "Another saved agent already uses this address. Remove it or connect to this one first."
+msgstr "Ένας άλλος αποθηκευμένος πράκτορας χρησιμοποιεί ήδη αυτήν τη διεύθυνση. Αφαιρέστε τον ή συνδεθείτε πρώτα σε αυτόν."
+
 #: src/lib/mcp-preparation.ts
 msgid "Another server’s installation held up this one for too long."
 msgstr "Η εγκατάσταση άλλου διακομιστή καθυστέρησε αυτόν για πολύ μεγάλο διάστημα."
@@ -16130,10 +16134,12 @@ msgid "Could not refresh configuration."
 msgstr "Δεν ήταν δυνατή η ανανέωση της διαμόρφωσης."
 
 #: src/components/clio/flow-step-details.tsx
+#: src/components/clio/subagent-canvas-view.tsx
 msgid "Could not refresh flow details: {error}"
 msgstr "Δεν ήταν δυνατή η ανανέωση των λεπτομερειών ροής: {error}"
 
 #: src/components/clio/flow-step-details.tsx
+#: src/components/clio/subagent-canvas-view.tsx
 msgid "Could not refresh flow details. Reload to try again."
 msgstr "Δεν ήταν δυνατή η ανανέωση των λεπτομερειών ροής. Επαναφορτώστε για να προσπαθήσετε ξανά."
 
@@ -16157,7 +16163,10 @@ msgstr "Δεν ήταν δυνατή η αποδέσμευση του διπλό
 msgid "Could not remove {name}"
 msgstr "Δεν ήταν δυνατή η αφαίρεση του φακέλου «{name}»"
 
+#: src/components/clio/known-service-actions.tsx
+#: src/components/clio/settings-connection.tsx
 #: src/lib/infrastructure-operation-text.ts
+#: src/routes/connection-page.tsx
 msgid "Could not remove {target}"
 msgstr "Δεν ήταν δυνατή η αφαίρεση του {target}"
 
@@ -22079,10 +22088,12 @@ msgstr "Οι μελλοντικές εκτελέσεις αφαιρούνται.
 msgid "Future runs will stop. Completed work remains in this session history."
 msgstr "Οι μελλοντικές εκτελέσεις θα σταματήσουν. Η ολοκληρωμένη εργασία παραμένει στο ιστορικό αυτής της συνεδρίας."
 
+#: src/hooks/use-live-session-transcript.ts
 #: src/hooks/use-session-live-stream.ts
 msgid "Gap recovery failed: {reason}"
 msgstr "Η ανάκτηση του κενού απέτυχε: {reason}"
 
+#: src/hooks/use-live-session-transcript.ts
 #: src/hooks/use-session-live-stream.ts
 msgid "Gap recovery failed: authoritative snapshot unavailable"
 msgstr "Η ανάκτηση του κενού απέτυχε: το έγκυρο στιγμιότυπο δεν είναι διαθέσιμο"
@@ -35428,6 +35439,7 @@ msgstr "Προετοιμασία του PDF…"
 msgid "Preparing the plugin's environment"
 msgstr "Προετοιμασία του περιβάλλοντος του πρόσθετου"
 
+#: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-report-problem.tsx
 msgid "Preparing the report…"
 msgstr "Προετοιμασία της αναφοράς…"
@@ -38159,6 +38171,8 @@ msgstr "Κυκλοφόρησε τους τελευταίους 6 μήνες"
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/marketplace-manager.tsx
 #: src/components/clio/settings-plugins.tsx
+#: src/components/clio/subagent-canvas-view.tsx
+#: src/components/clio/transcript-inline-states.tsx
 #: src/tauri/native-copy.ts
 msgid "Reload"
 msgstr "Επαναφόρτωση"
@@ -38196,6 +38210,7 @@ msgstr "Επαναφόρτωση σελίδας"
 msgid "Reload sources"
 msgstr "Επαναφόρτωση πηγών"
 
+#: src/components/clio/transcript-inline-states.tsx
 #: src/lib/streaming/stream-notices.ts
 msgid "Reload the conversation if anything looks out of date."
 msgstr "Επαναφορτώστε τη συνομιλία αν κάτι δεν φαίνεται ενημερωμένο."
@@ -38214,6 +38229,8 @@ msgstr "Επαναφόρτωση χώρου εργασίας"
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/marketplace-manager.tsx
 #: src/components/clio/settings-plugins.tsx
+#: src/components/clio/subagent-canvas-view.tsx
+#: src/components/clio/transcript-inline-states.tsx
 msgid "Reloading…"
 msgstr "Επαναφόρτωση…"
 
@@ -38813,13 +38830,17 @@ msgstr "Η αφαίρεση του περιβάλλοντος εκτέλεσης
 #: src/components/clio/connected-source-actions.tsx
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/extension-library-list.tsx
+#: src/components/clio/known-service-actions.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/resource-dialogs.tsx
 #: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/service-management-panel.tsx
+#: src/components/clio/settings-connection-dialogs.tsx
 #: src/components/clio/settings-folders.tsx
 #: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-saved-mcp.tsx
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
+#: src/routes/connection-page.tsx
 msgid "Removing…"
 msgstr "Αφαίρεση…"
 
@@ -45305,6 +45326,7 @@ msgstr "Ορισμένοι γύροι έχουν πολλές προτροπές
 msgid "Some turns share the same run link and cannot be matched unambiguously from the transcript. Open the transcript to inspect them directly."
 msgstr "Ορισμένοι γύροι μοιράζονται τον ίδιο σύνδεσμο εκτέλεσης και δεν μπορούν να αντιστοιχιστούν με σαφήνεια από τη μεταγραφή. Ανοίξτε τη μεταγραφή για άμεσο έλεγχο."
 
+#: src/components/clio/transcript-inline-states.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "Some updates may be missing"
 msgstr "Ενδέχεται να λείπουν ορισμένες ενημερώσεις"
@@ -48814,6 +48836,7 @@ msgstr "Διατηρούνται οι τελευταίες 10 εκτελέσει
 msgid "The last installation did not finish. Install it to use it."
 msgstr "Η τελευταία εγκατάσταση δεν ολοκληρώθηκε. Εγκαταστήστε το για να το χρησιμοποιήσετε."
 
+#: src/components/clio/transcript-inline-states.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "The latest messages could not be loaded"
 msgstr "Δεν ήταν δυνατή η φόρτωση των πιο πρόσφατων μηνυμάτων"
@@ -49738,6 +49761,7 @@ msgstr "Η υπηρεσία αρνήθηκε."
 
 #: src/components/clio/composer.tsx
 #: src/components/clio/default-agents-banner.tsx
+#: src/components/clio/more-details-panel.tsx
 #: src/components/clio/search-assistant.tsx
 #: src/hooks/use-attention-mode.ts
 #: src/hooks/use-more-details.ts

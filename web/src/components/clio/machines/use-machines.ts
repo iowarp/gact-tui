@@ -84,7 +84,7 @@ export function useMachines() {
       rowStatus: currentStatus,
       current: true,
       attention: 0,
-      source: saved?.source,
+      source: saved?.source ?? (isManagedConnection ? 'managed' : undefined),
     };
     const others = connections
       .filter((connection) => connection !== saved)

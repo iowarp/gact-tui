@@ -8792,6 +8792,10 @@ msgstr "Hay otra acción del catálogo en curso"
 msgid "Another plugin needs this plugin. Removing it also removes what needs it."
 msgstr "Otro complemento necesita este complemento. Quitarlo también quita lo que lo necesita."
 
+#: src/providers/connection-provider.tsx
+msgid "Another saved agent already uses this address. Remove it or connect to this one first."
+msgstr "Otro agente guardado ya usa esta dirección. Elimínalo o conéctate a este primero."
+
 #: src/lib/mcp-preparation.ts
 msgid "Another server’s installation held up this one for too long."
 msgstr "La instalación de otro servidor retrasó esta durante demasiado tiempo."
@@ -16130,10 +16134,12 @@ msgid "Could not refresh configuration."
 msgstr "No se pudo actualizar la configuración."
 
 #: src/components/clio/flow-step-details.tsx
+#: src/components/clio/subagent-canvas-view.tsx
 msgid "Could not refresh flow details: {error}"
 msgstr "No se pudieron actualizar los detalles del flujo: {error}"
 
 #: src/components/clio/flow-step-details.tsx
+#: src/components/clio/subagent-canvas-view.tsx
 msgid "Could not refresh flow details. Reload to try again."
 msgstr "No se pudieron actualizar los detalles del flujo. Recarga para intentarlo de nuevo."
 
@@ -16157,7 +16163,10 @@ msgstr "No se pudo liberar el adjunto duplicado"
 msgid "Could not remove {name}"
 msgstr "No se pudo quitar {name}"
 
+#: src/components/clio/known-service-actions.tsx
+#: src/components/clio/settings-connection.tsx
 #: src/lib/infrastructure-operation-text.ts
+#: src/routes/connection-page.tsx
 msgid "Could not remove {target}"
 msgstr "No se pudo quitar {target}"
 
@@ -22079,10 +22088,12 @@ msgstr "Se eliminan las ejecuciones futuras. El trabajo completado permanece en 
 msgid "Future runs will stop. Completed work remains in this session history."
 msgstr "Las ejecuciones futuras se detendrán. El trabajo completado permanece en el historial de esta sesión."
 
+#: src/hooks/use-live-session-transcript.ts
 #: src/hooks/use-session-live-stream.ts
 msgid "Gap recovery failed: {reason}"
 msgstr "Falló la recuperación del hueco: {reason}"
 
+#: src/hooks/use-live-session-transcript.ts
 #: src/hooks/use-session-live-stream.ts
 msgid "Gap recovery failed: authoritative snapshot unavailable"
 msgstr "Falló la recuperación del hueco: instantánea autorizada no disponible"
@@ -35428,6 +35439,7 @@ msgstr "Preparando el PDF…"
 msgid "Preparing the plugin's environment"
 msgstr "Preparando el entorno del complemento"
 
+#: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-report-problem.tsx
 msgid "Preparing the report…"
 msgstr "Preparando el informe…"
@@ -38159,6 +38171,8 @@ msgstr "Publicado en los últimos 6 meses"
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/marketplace-manager.tsx
 #: src/components/clio/settings-plugins.tsx
+#: src/components/clio/subagent-canvas-view.tsx
+#: src/components/clio/transcript-inline-states.tsx
 #: src/tauri/native-copy.ts
 msgid "Reload"
 msgstr "Recargar"
@@ -38196,6 +38210,7 @@ msgstr "Recargar página"
 msgid "Reload sources"
 msgstr "Recargar fuentes"
 
+#: src/components/clio/transcript-inline-states.tsx
 #: src/lib/streaming/stream-notices.ts
 msgid "Reload the conversation if anything looks out of date."
 msgstr "Vuelve a cargar la conversación si algo parece desactualizado."
@@ -38214,6 +38229,8 @@ msgstr "Recargar espacio de trabajo"
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/marketplace-manager.tsx
 #: src/components/clio/settings-plugins.tsx
+#: src/components/clio/subagent-canvas-view.tsx
+#: src/components/clio/transcript-inline-states.tsx
 msgid "Reloading…"
 msgstr "Recargando…"
 
@@ -38813,13 +38830,17 @@ msgstr "Al quitar el entorno de ejecución se conservan estas carpetas. Eliminar
 #: src/components/clio/connected-source-actions.tsx
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/extension-library-list.tsx
+#: src/components/clio/known-service-actions.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/resource-dialogs.tsx
 #: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/service-management-panel.tsx
+#: src/components/clio/settings-connection-dialogs.tsx
 #: src/components/clio/settings-folders.tsx
 #: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-saved-mcp.tsx
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
+#: src/routes/connection-page.tsx
 msgid "Removing…"
 msgstr "Quitando…"
 
@@ -45305,6 +45326,7 @@ msgstr "Algunos turnos tienen varias solicitudes bajo el mismo vínculo de ejecu
 msgid "Some turns share the same run link and cannot be matched unambiguously from the transcript. Open the transcript to inspect them directly."
 msgstr "Algunos turnos comparten el mismo vínculo de ejecución y no pueden emparejarse de forma inequívoca desde la transcripción. Abra la transcripción para inspeccionarlos directamente."
 
+#: src/components/clio/transcript-inline-states.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "Some updates may be missing"
 msgstr "Puede que falten algunas actualizaciones"
@@ -48814,6 +48836,7 @@ msgstr "Se guardan las últimas 10 ejecuciones."
 msgid "The last installation did not finish. Install it to use it."
 msgstr "La última instalación no terminó. Instálalo para usarlo."
 
+#: src/components/clio/transcript-inline-states.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "The latest messages could not be loaded"
 msgstr "No se pudieron cargar los mensajes más recientes"
@@ -49738,6 +49761,7 @@ msgstr "El servicio se negó."
 
 #: src/components/clio/composer.tsx
 #: src/components/clio/default-agents-banner.tsx
+#: src/components/clio/more-details-panel.tsx
 #: src/components/clio/search-assistant.tsx
 #: src/hooks/use-attention-mode.ts
 #: src/hooks/use-more-details.ts

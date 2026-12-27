@@ -122,6 +122,27 @@ function parseInfrastructure(value: unknown): ConnectionSettings['infrastructure
   return { targetId: item.targetId, serviceId: 'clio_agent', ...(route ? { route } : {}) };
 }
 
+export type RenameConnectionResult = { ok: true } | { ok: false; error: string };
+
+function normalizedEndpointOrRaw(endpoint: string): string {
+  try {
+    return normalizeEndpoint(endpoint);
+  } catch {
+    return endpoint;
+  }
+}
+
+function sameSavedConnection(
+  left: Pick<SavedConnection, 'endpoint' | 'infrastructure'>,
+  right: Pick<SavedConnection, 'endpoint' | 'infrastructure'>,
+): boolean {
+  return (
+    normalizedEndpointOrRaw(left.endpoint) === normalizedEndpointOrRaw(right.endpoint) &&
+    left.infrastructure?.targetId === right.infrastructure?.targetId &&
+    left.infrastructure?.serviceId === right.infrastructure?.serviceId
+  );
+}
+
 interface ConnectionContextValue {
   readOnly?: boolean;
   settings: ConnectionSettings;
@@ -154,8 +175,13 @@ interface ConnectionContextValue {
   /**
    * Give a known service a new name: the managed local service keeps its own
    * name; any other service is remembered (saved if it was only discovered).
+   * Returns `{ ok: false, error }` when another saved agent already uses that
+   * address so the caller can surface the refusal without mutating the other row.
    */
-  rename: (connection: SavedConnection & { source?: string }, label: string) => void;
+  rename: (
+    connection: SavedConnection & { source?: string },
+    label: string,
+  ) => RenameConnectionResult;
 }
 
 const ConnectionContext = createContext<ConnectionContextValue | undefined>(undefined);
@@ -215,11 +241,26 @@ export function PracticeConnectionProvider({
         setRecents((current) => current.filter((item) => item.endpoint !== targetEndpoint));
       },
       rename: (connection, nextLabel) => {
+        const trimmed = nextLabel.trim();
+        if (!trimmed) return { ok: true };
+        const conflict = recents.find(
+          (item) =>
+            normalizedEndpointOrRaw(item.endpoint) ===
+              normalizedEndpointOrRaw(connection.endpoint) &&
+            !sameSavedConnection(item, connection),
+        );
+        if (conflict) {
+          return {
+            ok: false,
+            error: t`Another saved agent already uses this address. Remove it or connect to this one first.`,
+          };
+        }
         setRecents((current) =>
           current.map((item) =>
-            item.endpoint === connection.endpoint ? { ...item, label: nextLabel } : item,
+            sameSavedConnection(item, connection) ? { ...item, label: trimmed } : item,
           ),
         );
+        return { ok: true };
       },
     }),
     [endpoint, getCurrentSettings, label, onConnect, recents, settings],
@@ -327,6 +368,10 @@ function isLegacyManagedConnection(connection: SavedConnection): boolean {
 export function ConnectionProvider({ children }: PropsWithChildren) {
   const queryClient = useQueryClient();
   const [recents, setRecents] = useState<SavedConnection[]>(readRecents);
+  const recentsRef = useRef(recents);
+  useLayoutEffect(() => {
+    recentsRef.current = recents;
+  }, [recents]);
   const [settings, setSettings] = useState<ConnectionSettings>(() => ({
     endpoint: recents[0]?.endpoint ?? defaultEndpoint(),
     label: recents[0]?.label,
@@ -709,42 +754,126 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
         }
         return;
       }
-      setRecents((current) => {
-        const updated = [
-          {
-            endpoint,
-            label: normalized.label,
-            location: normalized.location,
-            infrastructure: normalized.infrastructure,
-          },
-          ...current.filter((item) => item.endpoint !== endpoint),
-        ].slice(0, RECENT_CONNECTIONS_LIMIT);
-        localStorage.setItem(RECENT_CONNECTIONS_KEY, JSON.stringify(updated));
-        return updated;
-      });
+      const nextRecents = [
+        {
+          endpoint,
+          label: normalized.label,
+          location: normalized.location,
+          infrastructure: normalized.infrastructure,
+        },
+        ...recentsRef.current.filter((item) => normalizedEndpointOrRaw(item.endpoint) !== endpoint),
+      ].slice(0, RECENT_CONNECTIONS_LIMIT);
+      recentsRef.current = nextRecents;
+      localStorage.setItem(RECENT_CONNECTIONS_KEY, JSON.stringify(nextRecents));
+      setRecents(nextRecents);
     },
     [clearForeignEndpointSidebarQueries, managedConnection, managedConnectionReady],
   );
 
   const rename = useCallback(
-    (connection: SavedConnection & { source?: string }, label: string) => {
+    (
+      connection: SavedConnection & { source?: string },
+      label: string,
+    ): RenameConnectionResult => {
       const endpoint = normalizeEndpoint(connection.endpoint);
       const name = label.trim();
-      if (!name) return;
+      if (!name) return { ok: true };
+      const activeSettings = currentSettingsRef.current;
+      const activeEndpoint = normalizedEndpointOrRaw(activeSettings.endpoint);
+      const activeIsManaged = isManagedLocalConnection(
+        activeSettings,
+        managedConnection,
+        managedConnectionReady,
+      );
       const renamingManaged =
         connection.source !== undefined
           ? connection.source === 'managed'
           : connection.infrastructure === undefined &&
             endpoint === managedEndpoint &&
-            (settings.endpoint !== endpoint || isManagedConnection);
+            (activeEndpoint !== endpoint || activeIsManaged);
+      if (renamingManaged) {
+        setSettings((current) => {
+          if (normalizedEndpointOrRaw(current.endpoint) !== endpoint) return current;
+          const currentIsManaged = isManagedLocalConnection(
+            current,
+            managedConnection,
+            managedConnectionReady,
+          );
+          if (!currentIsManaged) return current;
+          return { ...current, label: name };
+        });
+        localStorage.setItem(MANAGED_LABEL_KEY, name);
+        setManagedLabel(name);
+        return { ok: true };
+      }
+      const existingAtEndpoint = recentsRef.current.find(
+        (item) => normalizedEndpointOrRaw(item.endpoint) === endpoint,
+      );
+      if (existingAtEndpoint && !sameSavedConnection(existingAtEndpoint, connection)) {
+        return {
+          ok: false,
+          error: t`Another saved agent already uses this address. Remove it or connect to this one first.`,
+        };
+      }
+      const currentRecents = recentsRef.current;
+      let nextRecents: SavedConnection[];
+      if (existingAtEndpoint) {
+        nextRecents = currentRecents.map((item) =>
+          sameSavedConnection(item, connection) ? { ...item, label: name } : item,
+        );
+      } else {
+        // A reload opens the first remembered connection, so a newly added one goes
+        // after the active connection instead of taking its place.
+        const active: SavedConnection[] =
+          !activeIsManaged &&
+          endpoint !== activeEndpoint &&
+          currentRecents[0] &&
+          sameSavedConnection(currentRecents[0], activeSettings)
+            ? [currentRecents[0]]
+            : [];
+        const activeEndpointOccupiedByOther = currentRecents.some(
+          (item) =>
+            normalizedEndpointOrRaw(item.endpoint) === activeEndpoint &&
+            !sameSavedConnection(item, activeSettings),
+        );
+        if (
+          !active.length &&
+          endpoint !== activeEndpoint &&
+          !activeIsManaged &&
+          !activeEndpointOccupiedByOther
+        ) {
+          active.push({
+            endpoint: activeEndpoint,
+            label: activeSettings.label,
+            location: activeSettings.location,
+            infrastructure: activeSettings.infrastructure,
+          });
+        }
+        const activeEntry = active[0];
+        nextRecents = [
+          ...active,
+          {
+            endpoint,
+            label: name,
+            location: connection.location,
+            infrastructure: connection.infrastructure,
+          },
+          ...currentRecents.filter(
+            (item) => !activeEntry || !sameSavedConnection(item, activeEntry),
+          ),
+        ].slice(0, RECENT_CONNECTIONS_LIMIT);
+      }
+      recentsRef.current = nextRecents;
+      localStorage.setItem(RECENT_CONNECTIONS_KEY, JSON.stringify(nextRecents));
+      setRecents(nextRecents);
       setSettings((current) => {
-        if (current.endpoint !== endpoint) return current;
+        if (normalizedEndpointOrRaw(current.endpoint) !== endpoint) return current;
         const currentIsManaged = isManagedLocalConnection(
           current,
           managedConnection,
           managedConnectionReady,
         );
-        if (renamingManaged !== currentIsManaged) return current;
+        if (currentIsManaged) return current;
         if (
           current.infrastructure?.targetId !== connection.infrastructure?.targetId ||
           current.infrastructure?.serviceId !== connection.infrastructure?.serviceId
@@ -753,59 +882,20 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
         }
         return { ...current, label: name };
       });
-      if (renamingManaged) {
-        localStorage.setItem(MANAGED_LABEL_KEY, name);
-        setManagedLabel(name);
-        return;
-      }
-      setRecents((current) => {
-        const saved = current.some((item) => item.endpoint === endpoint);
-        // A reload opens the first remembered connection, so a newly added one goes
-        // after the active connection instead of taking its place.
-        const active =
-          endpoint !== settings.endpoint && current[0]?.endpoint === settings.endpoint
-            ? [current[0]]
-            : [];
-        if (
-          !saved &&
-          !active.length &&
-          endpoint !== settings.endpoint &&
-          !isManagedConnection
-        ) {
-          active.push({
-            endpoint: settings.endpoint,
-            label: settings.label,
-            location: settings.location,
-            infrastructure: settings.infrastructure,
-          });
-        }
-        const updated = saved
-          ? current.map((item) => (item.endpoint === endpoint ? { ...item, label: name } : item))
-          : [
-              ...active,
-              {
-                endpoint,
-                label: name,
-                location: connection.location,
-                infrastructure: connection.infrastructure,
-              },
-              ...current.filter((item) => item.endpoint !== settings.endpoint),
-            ].slice(0, RECENT_CONNECTIONS_LIMIT);
-        localStorage.setItem(RECENT_CONNECTIONS_KEY, JSON.stringify(updated));
-        return updated;
-      });
+      return { ok: true };
     },
-    [isManagedConnection, managedConnection, managedConnectionReady, managedEndpoint, settings],
+    [managedConnection, managedConnectionReady, managedEndpoint],
   );
 
   const forget = useCallback(async (endpoint: string): Promise<void> => {
     const normalizedEndpoint = normalizeEndpoint(endpoint);
     await deleteConnectionCredential(normalizedEndpoint);
-    setRecents((current) => {
-      const updated = current.filter((item) => item.endpoint !== normalizedEndpoint);
-      localStorage.setItem(RECENT_CONNECTIONS_KEY, JSON.stringify(updated));
-      return updated;
-    });
+    const nextRecents = recentsRef.current.filter(
+      (item) => normalizedEndpointOrRaw(item.endpoint) !== normalizedEndpoint,
+    );
+    recentsRef.current = nextRecents;
+    localStorage.setItem(RECENT_CONNECTIONS_KEY, JSON.stringify(nextRecents));
+    setRecents(nextRecents);
   }, []);
 
   const value = useMemo<ConnectionContextValue>(

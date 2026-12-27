@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import type { RenameConnectionResult } from '@/providers/connection-provider';
 import { deployNameError, isSameKnownService, type KnownServiceName } from './deploy-name';
 import { ph, t } from '@lingui/core/macro';
 
@@ -43,7 +44,7 @@ export function KnownServiceActions({
   known: readonly KnownServiceName[];
   name: string;
   onForget: () => Promise<void>;
-  onRename: (name: string) => void;
+  onRename: (name: string) => RenameConnectionResult | void;
   service: KnownServiceName;
 }) {
   const [renaming, setRenaming] = useState(false);
@@ -61,7 +62,11 @@ export function KnownServiceActions({
     const invalid = deployNameError(draft, known, (other) => isSameKnownService(other, service));
     setError(invalid);
     if (invalid) return;
-    onRename(draft.trim());
+    const result = onRename(draft.trim());
+    if (result && !result.ok) {
+      setError(result.error);
+      return;
+    }
     setRenaming(false);
   };
 

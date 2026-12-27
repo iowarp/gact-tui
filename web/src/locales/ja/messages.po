@@ -8792,6 +8792,10 @@ msgstr "別のマーケットプレイス操作が実行中です"
 msgid "Another plugin needs this plugin. Removing it also removes what needs it."
 msgstr "別のプラグインがこのプラグインを必要としています。削除すると、これを必要とするものも削除されます。"
 
+#: src/providers/connection-provider.tsx
+msgid "Another saved agent already uses this address. Remove it or connect to this one first."
+msgstr "別の保存済みエージェントがこのアドレスをすでに使用しています。そのエージェントを削除するか、先にこのエージェントに接続してください。"
+
 #: src/lib/mcp-preparation.ts
 msgid "Another server’s installation held up this one for too long."
 msgstr "別のサーバーのインストールにより、このサーバーが長時間待たされました。"
@@ -16130,10 +16134,12 @@ msgid "Could not refresh configuration."
 msgstr "構成を更新できませんでした。"
 
 #: src/components/clio/flow-step-details.tsx
+#: src/components/clio/subagent-canvas-view.tsx
 msgid "Could not refresh flow details: {error}"
 msgstr "フロー詳細を更新できませんでした: {error}"
 
 #: src/components/clio/flow-step-details.tsx
+#: src/components/clio/subagent-canvas-view.tsx
 msgid "Could not refresh flow details. Reload to try again."
 msgstr "フロー詳細を更新できませんでした。再読み込みしてもう一度お試しください。"
 
@@ -16157,7 +16163,10 @@ msgstr "重複した添付ファイルを解放できませんでした"
 msgid "Could not remove {name}"
 msgstr "{name}を削除できませんでした"
 
+#: src/components/clio/known-service-actions.tsx
+#: src/components/clio/settings-connection.tsx
 #: src/lib/infrastructure-operation-text.ts
+#: src/routes/connection-page.tsx
 msgid "Could not remove {target}"
 msgstr "{target} を削除できませんでした"
 
@@ -22079,10 +22088,12 @@ msgstr "今後の実行は削除されます。完了した作業は会話履歴
 msgid "Future runs will stop. Completed work remains in this session history."
 msgstr "今後の実行は停止します。完了した作業はこのセッションの履歴に残ります。"
 
+#: src/hooks/use-live-session-transcript.ts
 #: src/hooks/use-session-live-stream.ts
 msgid "Gap recovery failed: {reason}"
 msgstr "欠落部分の復旧に失敗しました: {reason}"
 
+#: src/hooks/use-live-session-transcript.ts
 #: src/hooks/use-session-live-stream.ts
 msgid "Gap recovery failed: authoritative snapshot unavailable"
 msgstr "欠落部分の復旧に失敗しました: 正式なスナップショットを利用できません"
@@ -35428,6 +35439,7 @@ msgstr "PDFを準備中…"
 msgid "Preparing the plugin's environment"
 msgstr "プラグインの環境を準備しています"
 
+#: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-report-problem.tsx
 msgid "Preparing the report…"
 msgstr "レポートを準備しています…"
@@ -38159,6 +38171,8 @@ msgstr "過去6か月以内のリリース"
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/marketplace-manager.tsx
 #: src/components/clio/settings-plugins.tsx
+#: src/components/clio/subagent-canvas-view.tsx
+#: src/components/clio/transcript-inline-states.tsx
 #: src/tauri/native-copy.ts
 msgid "Reload"
 msgstr "再読み込み"
@@ -38196,6 +38210,7 @@ msgstr "ページを再読み込み"
 msgid "Reload sources"
 msgstr "ソースを再読み込み"
 
+#: src/components/clio/transcript-inline-states.tsx
 #: src/lib/streaming/stream-notices.ts
 msgid "Reload the conversation if anything looks out of date."
 msgstr "表示が古いように見える場合は、会話を再読み込みしてください。"
@@ -38214,6 +38229,8 @@ msgstr "ワークスペースを再読み込み"
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/marketplace-manager.tsx
 #: src/components/clio/settings-plugins.tsx
+#: src/components/clio/subagent-canvas-view.tsx
+#: src/components/clio/transcript-inline-states.tsx
 msgid "Reloading…"
 msgstr "再読み込み中…"
 
@@ -38813,13 +38830,17 @@ msgstr "ランタイムを削除しても、これらのフォルダーは保持
 #: src/components/clio/connected-source-actions.tsx
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/extension-library-list.tsx
+#: src/components/clio/known-service-actions.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/resource-dialogs.tsx
 #: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/service-management-panel.tsx
+#: src/components/clio/settings-connection-dialogs.tsx
 #: src/components/clio/settings-folders.tsx
 #: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-saved-mcp.tsx
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
+#: src/routes/connection-page.tsx
 msgid "Removing…"
 msgstr "削除中…"
 
@@ -45305,6 +45326,7 @@ msgstr "一部のターンでは同じ実行リンクに複数のプロンプト
 msgid "Some turns share the same run link and cannot be matched unambiguously from the transcript. Open the transcript to inspect them directly."
 msgstr "一部のターンが同じ実行リンクを共有しているため、トランスクリプトから一意に照合できません。トランスクリプトを開いて直接確認してください。"
 
+#: src/components/clio/transcript-inline-states.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "Some updates may be missing"
 msgstr "一部の更新が欠けている可能性があります"
@@ -48814,6 +48836,7 @@ msgstr "直近 10 回の実行が保持されます。"
 msgid "The last installation did not finish. Install it to use it."
 msgstr "前回のインストールが完了していません。使用するにはインストールしてください。"
 
+#: src/components/clio/transcript-inline-states.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "The latest messages could not be loaded"
 msgstr "最新のメッセージを読み込めませんでした"
@@ -49738,6 +49761,7 @@ msgstr "サービスが拒否しました。"
 
 #: src/components/clio/composer.tsx
 #: src/components/clio/default-agents-banner.tsx
+#: src/components/clio/more-details-panel.tsx
 #: src/components/clio/search-assistant.tsx
 #: src/hooks/use-attention-mode.ts
 #: src/hooks/use-more-details.ts

@@ -8784,6 +8784,10 @@ msgstr ""
 msgid "Another plugin needs this plugin. Removing it also removes what needs it."
 msgstr ""
 
+#: src/providers/connection-provider.tsx
+msgid "Another saved agent already uses this address. Remove it or connect to this one first."
+msgstr ""
+
 #: src/lib/mcp-preparation.ts
 msgid "Another server’s installation held up this one for too long."
 msgstr ""
@@ -16122,10 +16126,12 @@ msgid "Could not refresh configuration."
 msgstr ""
 
 #: src/components/clio/flow-step-details.tsx
+#: src/components/clio/subagent-canvas-view.tsx
 msgid "Could not refresh flow details: {error}"
 msgstr ""
 
 #: src/components/clio/flow-step-details.tsx
+#: src/components/clio/subagent-canvas-view.tsx
 msgid "Could not refresh flow details. Reload to try again."
 msgstr ""
 
@@ -16149,7 +16155,10 @@ msgstr ""
 msgid "Could not remove {name}"
 msgstr ""
 
+#: src/components/clio/known-service-actions.tsx
+#: src/components/clio/settings-connection.tsx
 #: src/lib/infrastructure-operation-text.ts
+#: src/routes/connection-page.tsx
 msgid "Could not remove {target}"
 msgstr ""
 
@@ -22071,10 +22080,12 @@ msgstr ""
 msgid "Future runs will stop. Completed work remains in this session history."
 msgstr ""
 
+#: src/hooks/use-live-session-transcript.ts
 #: src/hooks/use-session-live-stream.ts
 msgid "Gap recovery failed: {reason}"
 msgstr ""
 
+#: src/hooks/use-live-session-transcript.ts
 #: src/hooks/use-session-live-stream.ts
 msgid "Gap recovery failed: authoritative snapshot unavailable"
 msgstr ""
@@ -35411,6 +35422,7 @@ msgstr ""
 msgid "Preparing the plugin's environment"
 msgstr ""
 
+#: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-report-problem.tsx
 msgid "Preparing the report…"
 msgstr ""
@@ -38142,6 +38154,8 @@ msgstr ""
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/marketplace-manager.tsx
 #: src/components/clio/settings-plugins.tsx
+#: src/components/clio/subagent-canvas-view.tsx
+#: src/components/clio/transcript-inline-states.tsx
 #: src/tauri/native-copy.ts
 msgid "Reload"
 msgstr ""
@@ -38179,6 +38193,7 @@ msgstr ""
 msgid "Reload sources"
 msgstr ""
 
+#: src/components/clio/transcript-inline-states.tsx
 #: src/lib/streaming/stream-notices.ts
 msgid "Reload the conversation if anything looks out of date."
 msgstr ""
@@ -38197,6 +38212,8 @@ msgstr ""
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/marketplace-manager.tsx
 #: src/components/clio/settings-plugins.tsx
+#: src/components/clio/subagent-canvas-view.tsx
+#: src/components/clio/transcript-inline-states.tsx
 msgid "Reloading…"
 msgstr ""
 
@@ -38796,13 +38813,17 @@ msgstr ""
 #: src/components/clio/connected-source-actions.tsx
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/extension-library-list.tsx
+#: src/components/clio/known-service-actions.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/resource-dialogs.tsx
 #: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/service-management-panel.tsx
+#: src/components/clio/settings-connection-dialogs.tsx
 #: src/components/clio/settings-folders.tsx
 #: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-saved-mcp.tsx
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
+#: src/routes/connection-page.tsx
 msgid "Removing…"
 msgstr ""
 
@@ -45288,6 +45309,7 @@ msgstr ""
 msgid "Some turns share the same run link and cannot be matched unambiguously from the transcript. Open the transcript to inspect them directly."
 msgstr ""
 
+#: src/components/clio/transcript-inline-states.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "Some updates may be missing"
 msgstr ""
@@ -48796,6 +48818,7 @@ msgstr ""
 msgid "The last installation did not finish. Install it to use it."
 msgstr ""
 
+#: src/components/clio/transcript-inline-states.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "The latest messages could not be loaded"
 msgstr ""
@@ -49720,6 +49743,7 @@ msgstr ""
 
 #: src/components/clio/composer.tsx
 #: src/components/clio/default-agents-banner.tsx
+#: src/components/clio/more-details-panel.tsx
 #: src/components/clio/search-assistant.tsx
 #: src/hooks/use-attention-mode.ts
 #: src/hooks/use-more-details.ts

@@ -448,8 +448,9 @@ export function ConnectionsSettings() {
       <AddAgentDialog
         known={knownConnections}
         onAdd={(connection, name) => {
-          rename(connection, name);
-          announce(t`Added ${ph({ name: name.trim() })}`, AFTER_DIALOG);
+          const result = rename(connection, name);
+          if (result.ok) announce(t`Added ${ph({ name: name.trim() })}`, AFTER_DIALOG);
+          return result;
         }}
         onOpenChange={setAdding}
         open={adding}
@@ -462,8 +463,9 @@ export function ConnectionsSettings() {
         }}
         onRename={(name) => {
           if (!renaming) return;
-          rename(renaming, name);
-          announce(t`Renamed to ${ph({ name: name.trim() })}`, AFTER_DIALOG);
+          const result = rename(renaming, name);
+          if (result.ok) announce(t`Renamed to ${ph({ name: name.trim() })}`, AFTER_DIALOG);
+          return result;
         }}
       />
       <RemoveAgentDialog
