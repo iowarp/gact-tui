@@ -1,21 +1,22 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback } from 'react';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
+import {
+  beginQueryWrite,
+  finishQueryWriteError,
+  finishQueryWriteSuccess,
+  useQueryWriteState,
+  type QueryWriteTicket,
+} from '@/lib/query-write-ownership';
 import { PROVIDER_CATALOG_STALE_TIME_MS } from '@/lib/runtime-limits';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useRepository } from './use-repository';
 
-interface ScopeRefreshState {
-  latestAttemptId: number;
-  pendingCount: number;
-}
-
 interface CatalogRefreshAttempt {
   providerId?: string;
-  endpoint: string;
-  scope: string;
-  attemptId: number;
+  queryKey: ReturnType<typeof queryKeys.providerCatalog>;
+  ticket: QueryWriteTicket;
   repository: ReturnType<typeof useRepository>;
 }
 
@@ -47,30 +48,8 @@ export function useProviderCatalog(enabled = true) {
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
-  const { query, scope } = useProviderCatalogQuery(enabled);
-  const mountedRef = useRef(true);
-  const nextAttemptIdRef = useRef(0);
-  const pendingByScopeRef = useRef(new Map<string, ScopeRefreshState>());
-  const [pendingScopes, setPendingScopes] = useState<ReadonlySet<string>>(() => new Set());
-
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
-  }, []);
-
-  const syncPendingScope = useCallback((targetScope: string, pending: boolean) => {
-    if (!mountedRef.current) return;
-    setPendingScopes((previous) => {
-      const has = previous.has(targetScope);
-      if (has === pending) return previous;
-      const next = new Set(previous);
-      if (pending) next.add(targetScope);
-      else next.delete(targetScope);
-      return next;
-    });
-  }, []);
+  const { query, queryKey, scope } = useProviderCatalogQuery(enabled);
+  const writeState = useQueryWriteState(queryClient, queryKey);
 
   const refresh = useMutation({
     mutationFn: async (attempt: CatalogRefreshAttempt) => {
@@ -83,23 +62,18 @@ export function useProviderCatalog(enabled = true) {
           // Re-probe only this provider; the others keep their cached evidence.
           catalog = await attempt.repository.providerCatalog(true, undefined, attempt.providerId);
         }
-        const entry = pendingByScopeRef.current.get(attempt.scope);
-        if (entry && entry.latestAttemptId === attempt.attemptId) {
-          queryClient.setQueryData(
-            queryKeys.providerCatalog(attempt.endpoint, attempt.scope),
-            catalog,
-          );
-        }
+        finishQueryWriteSuccess(queryClient, attempt.ticket, () => {
+          queryClient.setQueryData(attempt.queryKey, catalog);
+        });
         return catalog;
-      } finally {
-        const entry = pendingByScopeRef.current.get(attempt.scope);
-        if (entry) {
-          entry.pendingCount -= 1;
-          if (entry.pendingCount <= 0) {
-            pendingByScopeRef.current.delete(attempt.scope);
-            syncPendingScope(attempt.scope, false);
-          }
-        }
+      } catch (err) {
+        finishQueryWriteError(
+          queryClient,
+          attempt.ticket,
+          err instanceof Error ? err.message : String(err),
+          { retainError: false },
+        );
+        throw err;
       }
     },
   });
@@ -107,30 +81,19 @@ export function useProviderCatalog(enabled = true) {
   const refreshMutate = refresh.mutate;
   const refreshCatalog = useCallback(
     (providerId?: string) => {
-      const attemptId = (nextAttemptIdRef.current += 1);
-      const existing = pendingByScopeRef.current.get(scope);
-      if (existing) {
-        existing.latestAttemptId = attemptId;
-        existing.pendingCount += 1;
-      } else {
-        pendingByScopeRef.current.set(scope, {
-          latestAttemptId: attemptId,
-          pendingCount: 1,
-        });
-        syncPendingScope(scope, true);
-      }
+      const targetKey = queryKeys.providerCatalog(settings.endpoint, scope);
+      const ticket = beginQueryWrite(queryClient, targetKey);
       refreshMutate({
         providerId,
-        endpoint: settings.endpoint,
-        scope,
-        attemptId,
+        queryKey: targetKey,
+        ticket,
         repository,
       });
     },
-    [refreshMutate, repository, scope, settings.endpoint, syncPendingScope],
+    [queryClient, refreshMutate, repository, scope, settings.endpoint],
   );
 
-  const currentScopeRefreshPending = pendingScopes.has(scope);
+  const currentScopeRefreshPending = writeState?.status === 'pending';
 
   // Spreading the query would read, and so track, every field and re-render each
   // caller on any staleness or fetch flip. Inherit from it instead so a caller

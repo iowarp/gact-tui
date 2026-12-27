@@ -14,6 +14,12 @@ import {
   type ClioModelOption,
 } from '@/lib/model-options';
 import { queryKeys } from '@/lib/query-keys';
+import {
+  beginQueryWrite,
+  finishQueryWriteError,
+  finishQueryWriteSuccess,
+  type QueryWriteTicket,
+} from '@/lib/query-write-ownership';
 import { cn } from '@/lib/utils';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { tagIcon } from './model-capability-tag-icons';
@@ -87,21 +93,48 @@ export function ModelContextWindowChoice({
           ? { model: choice.id, choice: 'max' }
           : { model: choice.id, choice: 'number', tokens: CLAUDE_CODE_STANDARD_CONTEXT },
       ),
-    onMutate: () => ({ origin: captureOrigin() }),
+    onMutate: () => {
+      const origin = captureOrigin();
+      const targetKey = queryKeys.workingContext(
+        origin.endpoint,
+        origin.scope,
+        choice.providerId,
+        choice.id,
+      );
+      const ticket: QueryWriteTicket = beginQueryWrite(client, targetKey);
+      return { origin, targetKey, ticket };
+    },
     onSuccess: (saved, _target, context) => {
       const targetEndpoint = context?.origin.endpoint ?? settings.endpoint;
       const targetScope = context?.origin.scope ?? scope;
       const catalogKey = queryKeys.providerCatalog(targetEndpoint, targetScope);
-      client.setQueryData<ProviderCatalog>(catalogKey, (previous) =>
-        patchCatalogContextControls(previous, choice.providerId, choice.id, saved),
-      );
-      client.setQueryData(
-        queryKeys.workingContext(targetEndpoint, targetScope, choice.providerId, choice.id),
-        saved,
-      );
-      void client.invalidateQueries({ queryKey: catalogKey });
-      void client.invalidateQueries({ queryKey: ['context'] });
+      const targetKey =
+        context?.targetKey ??
+        queryKeys.workingContext(targetEndpoint, targetScope, choice.providerId, choice.id);
+      const commit = () => {
+        client.setQueryData<ProviderCatalog>(catalogKey, (previous) =>
+          patchCatalogContextControls(previous, choice.providerId, choice.id, saved),
+        );
+        client.setQueryData(targetKey, saved);
+        void client.invalidateQueries({ queryKey: catalogKey });
+        void client.invalidateQueries({ queryKey: ['context'] });
+      };
+      if (context?.ticket) {
+        finishQueryWriteSuccess(client, context.ticket, commit);
+      } else {
+        commit();
+      }
       if (canApplyLiveUi(context?.origin)) setOpen(false);
+    },
+    onError: (error, _target, context) => {
+      if (context?.ticket) {
+        finishQueryWriteError(
+          client,
+          context.ticket,
+          error instanceof Error ? error.message : String(error),
+          { retainError: false },
+        );
+      }
     },
   });
 

@@ -1,11 +1,17 @@
 import { ROW_STATE_WRAP, SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { cn } from '@/lib/utils';
 import { queryKeys } from '@/lib/query-keys';
+import {
+  beginQueryWrite,
+  finishQueryWriteError,
+  finishQueryWriteSuccess,
+  useQueryWriteState,
+  type QueryWriteTicket,
+} from '@/lib/query-write-ownership';
 import type { SessionDefaults } from '@clio/core/v3';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ServerIcon } from 'lucide-react';
 import { RetryIcon } from '@/lib/icon-vocabulary';
-import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,10 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  useConnectionActionOrigin,
-  type ConnectionActionOrigin,
-} from '@/hooks/use-connection-action-origin';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { useInstalledAgents } from '@/hooks/use-session-agent';
 import { useSpotterAvailability } from '@/hooks/use-spotter-availability';
@@ -77,16 +80,14 @@ function Footnote({ saving, target }: { saving: boolean; target: string }) {
   );
 }
 
-interface ScopeSaveState {
-  attemptId: number;
+interface DefaultsSaveMeta {
   source?: SessionDefaults;
   value: SessionDefaults;
-  status: 'pending' | 'error';
 }
 
 interface SaveDefaultsVariables {
-  attemptId: number;
-  origin: ConnectionActionOrigin;
+  ticket: QueryWriteTicket;
+  targetKey: ReturnType<typeof queryKeys.sessionDefaults>;
   repository: ReturnType<typeof useRepository>;
   value: SessionDefaults;
 }
@@ -97,59 +98,43 @@ export function SessionDefaultsSettings() {
   const queryClient = useQueryClient();
   const approvalOptions = approvalOptionViews(SESSION_APPROVAL_OPTIONS, useSpotterAvailability(''));
   const { settings } = useConnectionSettings();
-  const { scope, captureOrigin, isMounted } = useConnectionActionOrigin();
+  const { scope, captureOrigin } = useConnectionActionOrigin();
+  const defaultsQueryKey = queryKeys.sessionDefaults(settings.endpoint, scope);
   const defaults = useQuery({
-    queryKey: queryKeys.sessionDefaults(settings.endpoint, scope),
+    queryKey: defaultsQueryKey,
     queryFn: ({ signal }) => repository.sessionDefaults(signal),
   });
   const { configuration: modelConfiguration, catalog, options } = useProviderGroups();
   const agents = useInstalledAgents();
-  const nextAttemptId = useRef(0);
-  const saveByScopeRef = useRef<Map<string, ScopeSaveState>>(new Map());
-  const [saveByScope, setSaveByScope] = useState<ReadonlyMap<string, ScopeSaveState>>(
-    () => new Map(),
-  );
-
-  const commitSaveState = (update: (map: Map<string, ScopeSaveState>) => boolean) => {
-    const changed = update(saveByScopeRef.current);
-    if (changed && isMounted()) {
-      setSaveByScope(new Map(saveByScopeRef.current));
-    }
-  };
-
-  const scopeSave = saveByScope.get(scope);
+  const writeState = useQueryWriteState<DefaultsSaveMeta>(queryClient, defaultsQueryKey);
+  const scopeSave = writeState && writeState.status !== 'settled' ? writeState : undefined;
   const form =
-    scopeSave && scopeSave.source === defaults.data ? scopeSave.value : defaults.data;
+    scopeSave?.meta && scopeSave.meta.source === defaults.data ? scopeSave.meta.value : defaults.data;
 
   const save = useMutation({
     // An unset effort is sent as null: use the selected model's own default.
     mutationFn: ({ repository: targetRepository, value }: SaveDefaultsVariables) =>
       targetRepository.updateSessionDefaults(sessionDefaultsPatch(value)),
-    onSuccess: (value, { attemptId, origin }) => {
+    onSuccess: (value, { ticket, targetKey }) => {
       // A slower earlier write must not overwrite a newer choice for that connection.
-      const current = saveByScopeRef.current.get(origin.scope);
-      if (!current || current.attemptId !== attemptId) return;
-      queryClient.setQueryData(queryKeys.sessionDefaults(origin.endpoint, origin.scope), value);
-      commitSaveState((map) => map.delete(origin.scope));
-    },
-    onError: (_error, { attemptId, origin }) => {
-      commitSaveState((map) => {
-        const current = map.get(origin.scope);
-        if (!current || current.attemptId !== attemptId) return false;
-        map.set(origin.scope, { ...current, status: 'error' });
-        return true;
+      finishQueryWriteSuccess(queryClient, ticket, () => {
+        queryClient.setQueryData(targetKey, value);
       });
+    },
+    onError: (error, { ticket }) => {
+      finishQueryWriteError(
+        queryClient,
+        ticket,
+        error instanceof Error ? error.message : String(error),
+      );
     },
   });
 
   const startSave = (value: SessionDefaults, source: SessionDefaults | undefined) => {
-    const attemptId = ++nextAttemptId.current;
     const origin = captureOrigin();
-    commitSaveState((map) => {
-      map.set(origin.scope, { attemptId, source, value, status: 'pending' });
-      return true;
-    });
-    save.mutate({ attemptId, origin, repository, value });
+    const targetKey = queryKeys.sessionDefaults(origin.endpoint, origin.scope);
+    const ticket = beginQueryWrite<DefaultsSaveMeta>(queryClient, targetKey, { source, value });
+    save.mutate({ ticket, targetKey, repository, value });
   };
 
   /** Choices apply at once: show the new value and write it to the service. */
@@ -386,9 +371,8 @@ export function SessionDefaultsSettings() {
             action={{
               label: t`Retry`,
               onClick: () => {
-                const failed = saveByScopeRef.current.get(scope);
-                if (failed?.status === 'error') {
-                  startSave(failed.value, defaults.data);
+                if (scopeSave.meta) {
+                  startSave(scopeSave.meta.value, defaults.data);
                 }
               },
             }}
