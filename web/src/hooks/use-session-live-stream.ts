@@ -1131,7 +1131,7 @@ export function queryInvalidationKeysForEvent({
   }
   if (isResourceEvent(eventName)) {
     keys.push(
-      queryKeys.workspaceResources(endpoint, workspaceId),
+      queryKeys.workspaceResources(endpoint, scope, workspaceId),
       ...resourceInvalidationKeys(eventName, endpoint, workspaceId),
     );
   }

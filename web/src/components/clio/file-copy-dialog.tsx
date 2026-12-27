@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { queryKeys } from '@/lib/query-keys';
 import { uploadWorkspaceResources } from '@/lib/upload-workspace-resources';
@@ -36,6 +37,7 @@ export function FileCopyDialog({
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
+  const { captureOrigin, canInvalidateEndpointCache } = useConnectionActionOrigin();
   const [destination, setDestination] = useState('');
   const operationId = useRef<string | undefined>(undefined);
   const identity = fileViewerIdentity(source);
@@ -49,6 +51,7 @@ export function FileCopyDialog({
     [source.workspaceId, workspaces.data],
   );
   const copy = useMutation({
+    onMutate: captureOrigin,
     mutationFn: async () => {
       if (source.kind === 'resource') {
         return repository.copyResource(source.workspaceId, source.resource.id, destination);
@@ -75,14 +78,23 @@ export function FileCopyDialog({
       if (!copied) throw new Error(t`The agent did not register the copied file.`);
       return copied;
     },
-    onSuccess: async (copied) => {
+    onSuccess: async (copied, _vars, origin) => {
+      const target = origin ?? captureOrigin();
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: queryKeys.workspaceResources(settings.endpoint, copied.workspace_id),
+          queryKey: queryKeys.workspaceResources(
+            target.endpoint,
+            target.scope,
+            copied.workspace_id,
+          ),
         }),
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.workspaceFiles(settings.endpoint, copied.workspace_id),
-        }),
+        ...(canInvalidateEndpointCache(target)
+          ? [
+              queryClient.invalidateQueries({
+                queryKey: queryKeys.workspaceFiles(target.endpoint, copied.workspace_id),
+              }),
+            ]
+          : []),
       ]);
       toast.success(t`Copied ${ph({ name: identity.name })}`);
       onOpenChange(false);

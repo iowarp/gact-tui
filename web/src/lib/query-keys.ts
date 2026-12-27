@@ -255,8 +255,8 @@ export const queryKeys = {
     ['workspace-file-bytes', endpoint, workspaceId, path] as const,
   workspaceFiles: (endpoint: string, workspaceId: string) =>
     ['workspace-files', endpoint, workspaceId] as const,
-  workspaceResources: (endpoint: string, workspaceId: string) =>
-    ['workspace-resources', endpoint, workspaceId] as const,
+  workspaceResources: (endpoint: string, scope: string, workspaceId: string) =>
+    ['workspace-resources', endpoint, scope, workspaceId] as const,
   workspaceReferences: (endpoint: string, workspaceId: string, query: string, kinds: string = '') =>
     ['workspace-references', endpoint, workspaceId, query, kinds] as const,
   workspaceResourceDeliveries: (endpoint: string, workspaceId: string) =>

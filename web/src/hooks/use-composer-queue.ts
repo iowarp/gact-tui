@@ -127,9 +127,9 @@ export function useComposerQueue({
       invalidateQueriesInBackground(queryClient, [
         target.queueKey,
         queryKeys.pendingSteers(target.endpoint, target.scope, target.sessionId),
+        queryKeys.workspaceResources(target.endpoint, target.scope, target.workspaceId),
         ...(canInvalidateEndpointCache(target)
           ? [
-              queryKeys.workspaceResources(target.endpoint, target.workspaceId),
               queryKeys.transcript(target.endpoint, target.sessionId),
               queryKeys.allSessionReads(target.endpoint),
             ]

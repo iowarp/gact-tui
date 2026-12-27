@@ -1,23 +1,36 @@
 import type { WorkspaceReference } from '@clio/core/v3';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
+import { queryKeys } from '@/lib/query-keys';
 import { t } from '@lingui/core/macro';
 
 /** Roll back unsent workspace additions using the server's ownership receipt. */
 export function useSourceDraftLifecycle(workspaceId: string) {
   const repository = useRepository();
   const client = useQueryClient();
+  const { captureOrigin, canInvalidateEndpointCache } = useConnectionActionOrigin();
   const finish = async (sourceId: string, draftId?: string, keep = false) => {
     if (!draftId) return;
+    const origin = captureOrigin();
     await repository.finishSourceDraft(workspaceId, sourceId, draftId, keep);
-    await client.invalidateQueries({
-      refetchType: 'all',
-      predicate: (query) =>
-        query.queryKey.includes('connected-storage') ||
-        query.queryKey.includes('workspace-files') ||
-        query.queryKey.includes('workspace-resources'),
-    });
+    await Promise.all([
+      client.invalidateQueries({
+        refetchType: 'all',
+        queryKey: queryKeys.workspaceResources(origin.endpoint, origin.scope, workspaceId),
+      }),
+      ...(canInvalidateEndpointCache(origin)
+        ? [
+            client.invalidateQueries({
+              refetchType: 'all',
+              predicate: (query) =>
+                query.queryKey.includes('connected-storage') ||
+                query.queryKey.includes('workspace-files'),
+            }),
+          ]
+        : []),
+    ]);
   };
   return {
     discard: async (reference: WorkspaceReference) => {

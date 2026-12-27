@@ -712,7 +712,7 @@ export function useWorkspaceData({
     notifyOnChangeProps: QUERY_RESULT_FIELDS,
   });
   const workspaceResources = useQuery({
-    queryKey: queryKeys.workspaceResources(settings.endpoint, workspaceId),
+    queryKey: queryKeys.workspaceResources(settings.endpoint, scope, workspaceId),
     queryFn: ({ signal }) =>
       loadSessionResource(surrounding, signal, () => repository.resources(workspaceId, signal)),
     enabled: Boolean(workspaceId) && surrounding.enabled,
