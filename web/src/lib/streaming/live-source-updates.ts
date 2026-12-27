@@ -135,7 +135,7 @@ export class LiveSourceRefresher {
       }
       for (const { study, view } of records.values())
         void queryClient.invalidateQueries({
-          queryKey: queryKeys.key('study-source', endpoint, study, `records/${view}`),
+          queryKey: queryKeys.key('study-source', scope, study, `records/${view}`),
         });
     }, clock);
   }

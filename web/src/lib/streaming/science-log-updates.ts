@@ -58,11 +58,11 @@ export class ScienceEntryMerger {
       QueryClient,
       'getQueryData' | 'setQueryData' | 'invalidateQueries'
     >,
-    endpoint: string,
+    scope: string,
     sessionId: string,
     clock?: FrameClock,
   ) {
-    const key = scienceLogQueryKey(endpoint, sessionId);
+    const key = scienceLogQueryKey(scope, sessionId);
     this.key = key;
     this.batcher = new FrameBatcher<ScienceEntry>((entries) => {
       const merged = mergeScienceEntries(queryClient.getQueryData<ScienceLog>(key), entries);
@@ -70,7 +70,7 @@ export class ScienceEntryMerger {
       void queryClient.invalidateQueries({ queryKey: key });
       for (const study of new Set(entries.map((entry) => entry.study).filter(Boolean)))
         void queryClient.invalidateQueries({
-          queryKey: queryKeys.key('study-source', endpoint, study),
+          queryKey: queryKeys.key('study-source', scope, study),
         });
     }, clock);
   }

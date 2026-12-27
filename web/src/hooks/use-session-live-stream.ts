@@ -179,7 +179,7 @@ export function useSessionLiveStream({
     });
     const invalidations = new QueryInvalidationBatcher(queryClient);
     // Science log entries merge into the study read once per display frame.
-    const science = new ScienceEntryMerger(queryClient, settings.endpoint, sessionId);
+    const science = new ScienceEntryMerger(queryClient, scope, sessionId);
     const liveSources = new LiveSourceRefresher(queryClient, settings.endpoint, scope, sessionId);
     let pendingHistoryResetTimer: number | undefined;
     let pendingHistoryTargetSessionId: string | undefined;

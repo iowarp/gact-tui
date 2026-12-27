@@ -8,6 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { z } from 'zod';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { useA2uiReferenceSession } from '@/lib/a2ui/reference-session';
 import { useA2uiReference } from '@/lib/a2ui/use-a2ui-reference';
@@ -159,9 +160,9 @@ export function studySourceFromDataUri(uri: string | undefined): StudySource | u
   return match ? { study: match[1]!, source: match[2]! } : undefined;
 }
 
-/** The cache key prefix of every source read of one study, for invalidation. */
-export function studySourceQueryPrefix(endpoint: string, study: string) {
-  return queryKeys.key('study-source', endpoint, study);
+/** The cache key prefix of every source read of one study, scoped to the active connection identity. */
+export function studySourceQueryPrefix(scope: string, study: string) {
+  return queryKeys.key('study-source', scope, study);
 }
 
 /**
@@ -344,6 +345,7 @@ export function useTableQueryRows({
 }): TableQueryRows {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const live = !data && latestArtifactSource(dataUri) ? dataUri : undefined;
   const liveReference = useA2uiReference(live ?? '', { readBytes: false, enabled: Boolean(live) });
   const artifactId = artifactIdFromDataUri(dataUri) ?? liveReference.resolution?.artifact_id;
@@ -363,16 +365,18 @@ export function useTableQueryRows({
   const studyQuery = useQuery({
     enabled: !data && Boolean(study),
     queryKey: [
-      ...studySourceQueryPrefix(settings.endpoint, study?.study ?? ''),
+      ...studySourceQueryPrefix(scope, study?.study ?? ''),
       study?.source,
       JSON.stringify(request),
     ],
     queryFn: ({ signal }) =>
       repository.studyTableQuery(study!.study, study!.source, request, signal),
     retry: retryTableQuery,
-    // A refetch keeps the rows on screen; a different source shows its own loading.
+    // A refetch keeps the rows on screen; a different connection or source shows its own loading.
     placeholderData: (previousData, previousQuery) =>
-      previousQuery?.queryKey[2] === study?.study && previousQuery?.queryKey[3] === study?.source
+      previousQuery?.queryKey[1] === scope &&
+      previousQuery?.queryKey[2] === study?.study &&
+      previousQuery?.queryKey[3] === study?.source
         ? previousData
         : undefined,
     ...STUDY_SOURCE_QUERY,
