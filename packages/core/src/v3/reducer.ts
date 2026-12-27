@@ -321,9 +321,10 @@ function applySessionCleared(
       keepIds.add(message.id);
     }
   }
-  const pruned = pruneSessionTranscriptWindow(base, sessionId, keepIds, {
-    removeOwnedEntities: true,
-  });
+  // Clear removes pre-clear messages and settled owned entities (including
+  // message-owned surfaces), while keeping independent live work (active
+  // tasks/subagents/tools and their revisions) observable.
+  const pruned = pruneSessionTranscriptWindow(base, sessionId, keepIds);
   if (framePos === null) return pruned;
   return {
     ...pruned,

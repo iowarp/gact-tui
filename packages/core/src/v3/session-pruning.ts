@@ -14,7 +14,27 @@ const ACTIVE_ENTITY_STATES = new Set([
   'pending',
   'waiting_user',
   'waiting_permission',
+  'stopping',
+  'cancellation_requested',
+  'pause_requested',
+  'paused',
+  'recovering',
+  'recovery_required',
+  'task_state_uncertain',
+  'working',
+  'input_required',
 ]);
+
+export function isActiveWorkEntity(value: unknown): boolean {
+  if (!value || typeof value !== 'object') return false;
+  const entityState =
+    'state' in value && typeof value.state === 'string'
+      ? value.state
+      : 'status' in value && typeof value.status === 'string'
+        ? value.status
+        : undefined;
+  return entityState !== undefined && ACTIVE_ENTITY_STATES.has(entityState);
+}
 
 const DECIMAL_INT_CURSOR_RE = /^\d+$/u;
 
@@ -139,13 +159,7 @@ export function pruneSessionTranscriptWindow(
           mapChanged = true;
           continue;
         }
-        const entityState =
-          'state' in value && typeof value.state === 'string'
-            ? value.state
-            : 'status' in value && typeof value.status === 'string'
-              ? value.status
-              : undefined;
-        if (!entityState || !ACTIVE_ENTITY_STATES.has(entityState)) {
+        if (!isActiveWorkEntity(value)) {
           removed.add(id);
           mapChanged = true;
           continue;

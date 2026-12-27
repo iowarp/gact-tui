@@ -2,6 +2,7 @@ import { pruneSessionTranscriptWindow, withoutSessionData } from '@/lib/session-
 import {
   compareIsoTimestamps,
   createEntityState,
+  isActiveWorkEntity,
   mergeVariantRuns,
   isToolExecutionSnapshot,
   parseTimelineCursor,
@@ -127,12 +128,27 @@ function streamOwnedIds(revisions: Record<string, number>): Set<string> {
   return new Set(Object.keys(revisions));
 }
 
+const LIVE_WORK_ENTITY_MAP_KEYS = new Set(['tasks', 'subagents', 'tools']);
+
+function shouldRetainClearedLiveWork(
+  mapKey: string,
+  entity: unknown,
+  clearedSessionCursors: Readonly<Record<string, number>> | undefined,
+): boolean {
+  if (!clearedSessionCursors || !LIVE_WORK_ENTITY_MAP_KEYS.has(mapKey)) return false;
+  if (!entity || typeof entity !== 'object' || !('session_id' in entity)) return false;
+  const sessionId = (entity as { session_id?: unknown }).session_id;
+  if (typeof sessionId !== 'string' || !(sessionId in clearedSessionCursors)) return false;
+  return isActiveWorkEntity(entity);
+}
+
 function mergeEntityMap(
   current: Record<string, unknown>,
   snapshot: Record<string, unknown>,
   streamOwned: ReadonlySet<string>,
   mapKey: string,
   retainUnlisted = false,
+  clearedSessionCursors?: Readonly<Record<string, number>>,
 ): Record<string, unknown> {
   const merged: Record<string, unknown> = {};
   for (const [id, entity] of Object.entries(snapshot)) {
@@ -193,7 +209,52 @@ function mergeEntityMap(
         : entity;
   }
   for (const [id, entity] of Object.entries(current)) {
-    if (!(id in merged) && (retainUnlisted || streamOwned.has(id))) merged[id] = entity;
+    if (
+      !(id in merged) &&
+      (retainUnlisted ||
+        streamOwned.has(id) ||
+        shouldRetainClearedLiveWork(mapKey, entity, clearedSessionCursors))
+    ) {
+      merged[id] = entity;
+    }
+  }
+  return merged;
+}
+
+function mergeClearedSessionCursors(
+  existing: Readonly<Record<string, number>> | undefined,
+  incoming: Readonly<Record<string, number>> | undefined,
+): Record<string, number> {
+  const merged: Record<string, number> = { ...existing };
+  if (incoming) {
+    for (const [sessionId, cursor] of Object.entries(incoming)) {
+      const previous = merged[sessionId];
+      if (previous === undefined || cursor > previous) merged[sessionId] = cursor;
+    }
+  }
+  return merged;
+}
+
+function reconcileDeletedMessageCursors(
+  existing: Readonly<Record<string, number>> | undefined,
+  incoming: Readonly<Record<string, number>> | undefined,
+  reconciledSessionCursors: Readonly<Record<string, number>> | undefined,
+): Record<string, number> {
+  const merged: Record<string, number> = {};
+  if (existing) {
+    for (const [key, deletedCursor] of Object.entries(existing)) {
+      const sep = key.indexOf('\0');
+      const sessionId = sep > 0 ? key.slice(0, sep) : '';
+      const reconciledFloor = sessionId ? reconciledSessionCursors?.[sessionId] : undefined;
+      if (reconciledFloor !== undefined && deletedCursor <= reconciledFloor) continue;
+      merged[key] = deletedCursor;
+    }
+  }
+  if (incoming) {
+    for (const [key, deletedCursor] of Object.entries(incoming)) {
+      const previous = merged[key];
+      if (previous === undefined || deletedCursor > previous) merged[key] = deletedCursor;
+    }
   }
   return merged;
 }
@@ -376,6 +437,7 @@ function mergedState(
           streamOwned,
           key,
           retainUnlisted,
+          state.entities.cleared_session_cursors,
         ),
       );
     } else {
@@ -639,42 +701,52 @@ export const useLiveStore = create<LiveStore>((set) => ({
     })),
   addSnapshots: (snapshot) => set((state) => mergedState(state, snapshot, true)),
   reconcileSnapshots: (snapshot) =>
-    set((state) => ({
-      entities: {
-        ...state.entities,
-        ...snapshot,
-        ...(snapshot.sessions !== undefined
-          ? { sessions: reconcileSessionMap(state.entities.sessions, snapshot.sessions) }
-          : {}),
-        message_snapshot_cursors: snapshot.message_snapshot_cursors ?? {},
-        deleted_message_cursors: {},
-        cleared_session_cursors: snapshot.cleared_session_cursors ?? {},
-        reconciled_session_cursors:
-          snapshot.reconciled_session_cursors ?? state.entities.reconciled_session_cursors ?? {},
-        session_cursors: snapshot.session_cursors ?? state.entities.session_cursors ?? {},
-        // Drop transient connecting/retrying infrastructure spinners on reconnect so
-        // an already-finished server whose ready event was missed during the gap never
-        // stays stuck spinning; keep ready/failed state intact.
-        infrastructure: Object.fromEntries(
-          Object.entries(snapshot.infrastructure ?? state.entities.infrastructure).filter(
-            ([, dependency]) => dependency.state === 'ready' || dependency.state === 'failed',
+    set((state) => {
+      const nextReconciledCursors =
+        snapshot.reconciled_session_cursors ?? state.entities.reconciled_session_cursors ?? {};
+      return {
+        entities: {
+          ...state.entities,
+          ...snapshot,
+          ...(snapshot.sessions !== undefined
+            ? { sessions: reconcileSessionMap(state.entities.sessions, snapshot.sessions) }
+            : {}),
+          message_snapshot_cursors: snapshot.message_snapshot_cursors ?? {},
+          deleted_message_cursors: reconcileDeletedMessageCursors(
+            state.entities.deleted_message_cursors,
+            snapshot.deleted_message_cursors,
+            nextReconciledCursors,
           ),
-        ),
-        a2ui_action_lifecycles: markNonTerminalA2uiLifecyclesUnknown(
-          state.entities.a2ui_action_lifecycles,
-        ),
-        cursor: snapshot.cursor,
-        processed_cursors: [],
-      },
-      error: undefined,
-      ...(snapshot.messages !== undefined
-        ? {
-            detachedTranscriptSessions: {},
-            transcriptReconcileVersion: state.transcriptReconcileVersion + 1,
-            sessionTranscriptReconcileVersions: {},
-          }
-        : {}),
-    })),
+          cleared_session_cursors: mergeClearedSessionCursors(
+            state.entities.cleared_session_cursors,
+            snapshot.cleared_session_cursors,
+          ),
+          reconciled_session_cursors: nextReconciledCursors,
+          session_cursors: snapshot.session_cursors ?? state.entities.session_cursors ?? {},
+          // Drop transient connecting/retrying infrastructure spinners on reconnect so
+          // an already-finished server whose ready event was missed during the gap never
+          // stays stuck spinning; keep ready/failed state intact.
+          infrastructure: Object.fromEntries(
+            Object.entries(snapshot.infrastructure ?? state.entities.infrastructure).filter(
+              ([, dependency]) => dependency.state === 'ready' || dependency.state === 'failed',
+            ),
+          ),
+          a2ui_action_lifecycles: markNonTerminalA2uiLifecyclesUnknown(
+            state.entities.a2ui_action_lifecycles,
+          ),
+          cursor: snapshot.cursor,
+          processed_cursors: [],
+        },
+        error: undefined,
+        ...(snapshot.messages !== undefined
+          ? {
+              detachedTranscriptSessions: {},
+              transcriptReconcileVersion: state.transcriptReconcileVersion + 1,
+              sessionTranscriptReconcileVersions: {},
+            }
+          : {}),
+      };
+    }),
   clearSessionModelReferences: () =>
     set((state) => ({
       entities: {
