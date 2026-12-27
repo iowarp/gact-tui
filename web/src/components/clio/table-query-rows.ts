@@ -173,8 +173,8 @@ export function studySourceQueryPrefix(scope: string, study: string) {
 export const STUDY_SOURCE_QUERY = { staleTime: 0 } as const;
 
 /** The cache key prefix of one stream's reads, which its `stream.updated` events refresh. */
-export function streamRowsQueryPrefix(endpoint: string, streamId: string) {
-  return queryKeys.key('stream-rows', endpoint, streamId);
+export function streamRowsQueryPrefix(scope: string, streamId: string) {
+  return queryKeys.key('stream-rows', scope, streamId);
 }
 
 /** How often a view on screen renews its lease on a stream (the lease lasts 30 s). */
@@ -383,12 +383,16 @@ export function useTableQueryRows({
   });
   const streamQuery = useQuery({
     enabled: !data && Boolean(liveStream),
-    queryKey: streamRowsQueryPrefix(settings.endpoint, liveStream?.stream_id ?? ''),
+    queryKey: streamRowsQueryPrefix(scope, liveStream?.stream_id ?? ''),
     queryFn: ({ signal }) => repository.streamContent(liveStream!.content_path, signal),
     retry: retryTableQuery,
-    // Each update keeps the previous entries on screen until the next ones arrive.
+    // Each update keeps the previous entries on screen until the next ones arrive;
+    // a different connection or stream shows its own loading state.
     placeholderData: (previousData, previousQuery) =>
-      previousQuery?.queryKey[2] === liveStream?.stream_id ? previousData : undefined,
+      previousQuery?.queryKey[1] === scope &&
+      previousQuery?.queryKey[2] === liveStream?.stream_id
+        ? previousData
+        : undefined,
     staleTime: 0,
   });
   const streamed = useMemo(() => streamRows(streamQuery.data), [streamQuery.data]);
@@ -396,7 +400,7 @@ export function useTableQueryRows({
     enabled: !data && Boolean(artifactId) && !liveStream,
     queryKey: queryKeys.key(
       'artifact-table-query',
-      settings.endpoint,
+      scope,
       artifactId,
       JSON.stringify(request),
       live ?? '',
@@ -404,16 +408,19 @@ export function useTableQueryRows({
     queryFn: ({ signal }) => repository.artifactTableQuery(artifactId!, request, signal),
     retry: retryTableQuery,
     // Keeps the previous page/sort/filter's rows on screen while the next
-    // request for the SAME artifact is in flight — paging, sorting, and
-    // filtering read as a live table adjusting, not a flash back to a
-    // loading skeleton every click. Scoped to the artifact id (queryKey[2],
-    // set just above): unscoped `keepPreviousData` would keep showing a
-    // just-replaced artifact's own rows as "settled" placeholder data the
-    // instant a producer points `dataUri` at a different one, rather than
-    // the loading state a genuinely different dataset should show.
+    // request for the SAME artifact on the SAME connection is in flight —
+    // paging, sorting, and filtering read as a live table adjusting, not a
+    // flash back to a loading skeleton every click. Scoped to both connection
+    // identity (queryKey[1]) and artifact id (queryKey[2]): unscoped
+    // `keepPreviousData` would keep showing a just-replaced artifact's or
+    // connection's rows as "settled" placeholder data the instant `dataUri`
+    // or the active connection changes, rather than the loading state a
+    // genuinely different dataset should show.
     // A live source's next version keeps its previous version's rows on screen too.
     placeholderData: (previousData, previousQuery) =>
-      previousQuery?.queryKey[2] === artifactId || (live && previousQuery?.queryKey[4] === live)
+      previousQuery?.queryKey[1] === scope &&
+      (previousQuery?.queryKey[2] === artifactId ||
+        (Boolean(live) && previousQuery?.queryKey[4] === live))
         ? previousData
         : undefined,
     ...IMMUTABLE_QUERY,

@@ -2,8 +2,10 @@ import { createComponentImplementation } from '@a2ui/react/v0_9';
 import { CommonSchemas, componentId } from '@a2ui/web_core/v0_9';
 import { createElement, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { SurfaceQuestionTabs } from '@/lib/a2ui/question-navigation';
+import { connectionScope } from '@/lib/connection-scope';
 import { kernelIconGlyph } from '@/lib/a2ui/kernel-icon-map';
 import { fireRawAction, type RawActionContext } from '@/lib/a2ui/raw-action';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { z } from 'zod';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -59,12 +61,17 @@ export const ClioTabs = createComponentImplementation(
       .strict(),
   },
   ({ props, context, buildChild }) => {
-    const pickKey = `${context.dataContext.surface.id}\u0000${context.componentModel.id}`;
-    const [local, setLocalState] = useState<string | undefined>(() => pickedTabs.get(pickKey));
+    const { settings } = useConnectionSettings();
+    const pickKey = `${connectionScope(settings)}\u0000${context.dataContext.surface.id}\u0000${context.componentModel.id}`;
+    const [localState, setLocalState] = useState<{ key: string; value: string | undefined }>(() => ({
+      key: pickKey,
+      value: pickedTabs.get(pickKey),
+    }));
+    const local = localState.key === pickKey ? localState.value : pickedTabs.get(pickKey);
     const setLocal = useCallback(
       (value: string) => {
         rememberPickedTab(pickKey, value);
-        setLocalState(value);
+        setLocalState({ key: pickKey, value });
       },
       [pickKey],
     );

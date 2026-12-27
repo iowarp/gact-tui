@@ -180,7 +180,7 @@ export function useSessionLiveStream({
     const invalidations = new QueryInvalidationBatcher(queryClient);
     // Science log entries merge into the study read once per display frame.
     const science = new ScienceEntryMerger(queryClient, scope, sessionId);
-    const liveSources = new LiveSourceRefresher(queryClient, settings.endpoint, scope, sessionId);
+    const liveSources = new LiveSourceRefresher(queryClient, scope, sessionId);
     let pendingHistoryResetTimer: number | undefined;
     let pendingHistoryTargetSessionId: string | undefined;
     const isHistoryRemovalEvent = (eventName: string) =>
@@ -471,7 +471,7 @@ export function useSessionLiveStream({
         }),
         // Retry any mesh artifact read that failed while the service was unreachable.
         queryClient.invalidateQueries({
-          queryKey: ['artifact-mesh', settings.endpoint],
+          queryKey: queryKeys.key('artifact-mesh', scope),
           predicate: (query) => query.state.status === 'error',
         }),
         // Pending asks/approvals opened or resolved while the stream was down must
@@ -691,7 +691,7 @@ export function useSessionLiveStream({
             predicate: (query) => refreshedByStream(query, queryClient),
           }),
           queryClient.invalidateQueries({
-            queryKey: ['artifact-mesh', settings.endpoint],
+            queryKey: queryKeys.key('artifact-mesh', scope),
             predicate: (query) => query.state.status === 'error',
           }),
         ]);

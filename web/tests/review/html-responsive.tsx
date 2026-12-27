@@ -10,6 +10,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';
 import { A2uiReferenceSessionProvider } from '../../src/lib/a2ui/reference-session';
 import { A2uiMedia } from '../../src/components/clio/a2ui-media';
+import { connectionScope } from '../../src/lib/connection-scope';
 import { queryKeys } from '../../src/lib/query-keys';
 import { RepositoryOverride } from '../../src/providers/repository-override-context';
 import { createRepository } from '../../src/lib/connection';
@@ -48,8 +49,9 @@ const svg = new TextEncoder().encode(
 const client = new QueryClient({
   defaultOptions: { queries: { retry: false, staleTime: Infinity } },
 });
+const archiveScope = connectionScope({ endpoint: 'https://archive.invalid' });
 client.setQueryData(
-  queryKeys.key('a2ui-reference', 'https://archive.invalid', 'html-svg-review', 'artifact_svg'),
+  queryKeys.key('a2ui-reference', archiveScope, 'html-svg-review', 'artifact_svg'),
   {
     uri: 'artifact_svg',
     kind: 'artifact',
@@ -62,7 +64,7 @@ client.setQueryData(
   },
 );
 client.setQueryData(
-  queryKeys.key('a2ui-reference-bytes', 'https://archive.invalid', 'artifact', '/svg-review-bytes'),
+  queryKeys.key('a2ui-reference-bytes', archiveScope, 'artifact', '/svg-review-bytes'),
   svg,
 );
 

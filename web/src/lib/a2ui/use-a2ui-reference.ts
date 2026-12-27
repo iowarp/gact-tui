@@ -2,6 +2,7 @@ import { TransportError, type A2uiReferenceResolution } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { useRepository } from '@/hooks/use-repository';
 import { useObjectUrl } from '@/hooks/use-object-url';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { IMMUTABLE_QUERY } from '@/lib/runtime-limits';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -92,9 +93,10 @@ export function useA2uiReference(
 ): A2uiReferenceState {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const sessionId = useA2uiReferenceSession();
   const resolution = useQuery({
-    queryKey: queryKeys.key('a2ui-reference', settings.endpoint, sessionId, uri),
+    queryKey: queryKeys.key('a2ui-reference', scope, sessionId, uri),
     queryFn: ({ signal }) =>
       withReferenceTimeout(signal, (boundedSignal) =>
         repository.resolveA2uiReference(sessionId!, uri, boundedSignal),
@@ -107,7 +109,7 @@ export function useA2uiReference(
   const bytes = useQuery({
     queryKey: queryKeys.key(
       'a2ui-reference-bytes',
-      settings.endpoint,
+      scope,
       resolved?.kind,
       resolved?.fetch_path,
     ),
