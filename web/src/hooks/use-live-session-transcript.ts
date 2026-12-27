@@ -25,11 +25,16 @@ import { STREAM_RECONNECT_BASE_MS, TRANSCRIPT_PAGE_SIZE } from '@/lib/runtime-li
 import { FrameBatcher } from '@/lib/streaming/frame-batcher';
 import { reduceFramesContained } from '@/lib/streaming/frame-reduction';
 import {
+  isCursorEpochResetGap,
+  isRegressedTranscriptSnapshot,
   isReplayablePostGapFrame,
   MAX_GAP_OVERFLOW_RESYNCS,
   MAX_GAP_RECOVERY_ATTEMPTS,
+  maxDeletedCursorForSession,
   missedPostGapOverflow,
   PostGapFrameBuffer,
+  resolveStreamResumeCursor,
+  type SessionCursorState,
 } from '@/lib/streaming/gap-recovery';
 import { abortableDelay, nextReconnectDelay, streamReconnectStep } from '@/lib/streaming/reconnect';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -328,26 +333,23 @@ export function useLiveSessionTranscript(
     let gapRecoveryPending = false;
     let gapEpochResetPending = false;
     let clearedProtectionCursor: number | null = null;
+    let deletedProtectionCursor: number | null = null;
     let gapRetryAttempts = 0;
     let gapOverflowResyncs = 0;
     let gapRetryDelay = STREAM_RECONNECT_BASE_MS;
     const postGapBuffer = new PostGapFrameBuffer();
 
-    const currentHighWatermark = (): number | null => {
-      let max = reconciledFloor;
-      const cursorPos = parseTimelineCursor(cursor);
-      if (cursorPos !== null && (max === null || cursorPos > max)) max = cursorPos;
-      if (clearedProtectionCursor !== null && (max === null || clearedProtectionCursor > max)) {
-        max = clearedProtectionCursor;
-      }
-      return max;
-    };
-
-    const isRegressedSnapshot = (snapshotFloor: number | null): boolean => {
-      if (snapshotFloor === null) return clearedProtectionCursor !== null;
-      const watermark = currentHighWatermark();
-      return watermark !== null && snapshotFloor < watermark;
-    };
+    const currentCursorState = (): SessionCursorState => ({
+      session_cursors: cursor ? { [sessionId]: cursor } : {},
+      cleared_session_cursors:
+        clearedProtectionCursor !== null ? { [sessionId]: clearedProtectionCursor } : {},
+      deleted_message_cursors:
+        deletedProtectionCursor !== null
+          ? { [sessionMessageCursorKey(sessionId, '*')]: deletedProtectionCursor }
+          : {},
+      reconciled_session_cursors:
+        reconciledFloor !== null ? { [sessionId]: reconciledFloor } : {},
+    });
 
     const isAbortError = (error: unknown) =>
       error instanceof Error && error.name === 'AbortError';
@@ -432,6 +434,13 @@ export function useLiveSessionTranscript(
       reconciledFloor = snapshotFloor;
       if (settlement?.resetTimelineEpoch) {
         clearedProtectionCursor = null;
+        deletedProtectionCursor = null;
+      } else if (
+        deletedProtectionCursor !== null &&
+        snapshotFloor !== null &&
+        snapshotFloor >= deletedProtectionCursor
+      ) {
+        deletedProtectionCursor = null;
       }
       for (const replayed of framesToReplay) {
         if (replayed.eventName === 'session.cleared') {
@@ -441,6 +450,18 @@ export function useLiveSessionTranscript(
             (clearedProtectionCursor === null || clearedPos > clearedProtectionCursor)
           ) {
             clearedProtectionCursor = clearedPos;
+          }
+        } else if (
+          replayed.eventName === 'message.deleted' ||
+          replayed.eventName === 'session.undo' ||
+          replayed.eventName === 'session.rewind'
+        ) {
+          const deletedPos = parseTimelineCursor(replayed.cursor);
+          if (
+            deletedPos !== null &&
+            (deletedProtectionCursor === null || deletedPos > deletedProtectionCursor)
+          ) {
+            deletedProtectionCursor = deletedPos;
           }
         }
       }
@@ -568,16 +589,36 @@ export function useLiveSessionTranscript(
         const snapshotFloor = parseSnapshotCursor(reconciledSnapshot.cursor);
         const resetTimelineEpoch = gapEpochResetPending;
         const regressedWithoutEpochReset =
-          !resetTimelineEpoch && isRegressedSnapshot(snapshotFloor);
-        const replayFloor = regressedWithoutEpochReset ? currentHighWatermark() : snapshotFloor;
-        const replayFloorCursor =
-          regressedWithoutEpochReset && replayFloor !== null
-            ? String(replayFloor)
-            : reconciledSnapshot.cursor;
+          !resetTimelineEpoch &&
+          isRegressedTranscriptSnapshot(currentCursorState(), sessionId, snapshotFloor, cursor);
+        if (regressedWithoutEpochReset) {
+          // A non-reset gap still requires an authoritative snapshot at or above
+          // the current watermark (or an explicit `cursor_epoch_reset`). Never
+          // drop the gap back to `'live'` after rejecting a regressed read.
+          if (suppressParentForGapGen === gen) {
+            suppressParentForGapGen = null;
+          }
+          cursor = resolveStreamResumeCursor(currentCursorState(), sessionId, cursor);
+          gapRecoveryPending = true;
+          needsAuthoritativeSnapshot = true;
+          notifyParentOnGapComplete = true;
+          updateForCurrentAttempt(currentAttemptRevision, (base) => ({
+            ...base,
+            recovering: false,
+            recoveryPending: true,
+            gapError: t`Gap recovery failed: authoritative snapshot unavailable`,
+            entities: { ...base.entities, stream: 'gapped' },
+          }));
+          if (gapRetryAttempts < MAX_GAP_RECOVERY_ATTEMPTS) {
+            gapRetryAttempts += 1;
+            scheduleGapRetry(gen);
+          }
+          return;
+        }
         const framesToReplay = buffered.frames.filter((candidate) =>
-          isReplayablePostGapFrame(candidate, replayFloor, replayFloorCursor),
+          isReplayablePostGapFrame(candidate, snapshotFloor, reconciledSnapshot.cursor),
         );
-        if (missedPostGapOverflow(buffered, replayFloor)) {
+        if (missedPostGapOverflow(buffered, snapshotFloor)) {
           if (suppressParentForGapGen === gen) {
             suppressParentForGapGen = null;
           }
@@ -618,12 +659,12 @@ export function useLiveSessionTranscript(
             (replayed.eventName === 'session.cleared' ||
               replayed.eventName === 'session.rewind' ||
               replayed.eventName === 'session.undo') &&
-            isLiveHistoryEventForSession(replayed, sessionId, replayFloor)
+            isLiveHistoryEventForSession(replayed, sessionId, snapshotFloor)
           ) {
             replayedAuthoritativeHistory = true;
           }
         }
-        if (replayedAuthoritativeHistory && !regressedWithoutEpochReset) {
+        if (replayedAuthoritativeHistory) {
           const canFollowUpResync = gapOverflowResyncs < MAX_GAP_OVERFLOW_RESYNCS;
           applyAuthoritativeSnapshot(reconciledSnapshot, framesToReplay, 'gapped', {
             recoveryPending: true,
@@ -648,38 +689,6 @@ export function useLiveSessionTranscript(
             gapOverflowResyncs += 1;
             launchGapReconcile();
           }
-          return;
-        }
-        if (regressedWithoutEpochReset) {
-          const watermark = currentHighWatermark();
-          if (watermark !== null && watermark > 0) {
-            cursor = String(watermark);
-          }
-          const nextStream: EntityState['stream'] = streamConnected ? 'live' : 'connecting';
-          updateForCurrentAttempt(currentAttemptRevision, (base) => {
-            const withFrames =
-              framesToReplay.length > 0
-                ? reduceTranscriptBatch(base, framesToReplay, sessionId)
-                : base;
-            return {
-              ...withFrames,
-              recovering: false,
-              recoveryPending: false,
-              gapError: undefined,
-              entities: { ...withFrames.entities, stream: nextStream },
-            };
-          });
-          for (const replayed of framesToReplay) {
-            if (replayed.cursor && replayed.cursor !== '0') cursor = replayed.cursor;
-            dispatchA2uiVisualRequestFrame(replayed);
-          }
-          gapRetryAttempts = 0;
-          gapOverflowResyncs = 0;
-          gapRecoveryPending = false;
-          needsAuthoritativeSnapshot = false;
-          notifyParentOnGapComplete = false;
-          restorePending = false;
-          notifyA2uiViewersReconnected();
           return;
         }
         const { cachedSnapshot, settledAt } = settleRecoveredCache(reconciledSnapshot);
@@ -848,26 +857,34 @@ export function useLiveSessionTranscript(
             if (controller.signal.aborted) break;
             if (manualRestart) continue;
             const snapshotFloor = parseSnapshotCursor(reconciledSnapshot.cursor);
-            if (isRegressedSnapshot(snapshotFloor)) {
+            if (
+              isRegressedTranscriptSnapshot(currentCursorState(), sessionId, snapshotFloor, cursor)
+            ) {
               // Preconnect REST runs before SSE opens; preserve the high-water
               // cursor so the SSE handshake can report `cursor_epoch_reset` if
               // the server restarted, without applying an unverified lower read.
-              const watermark = currentHighWatermark();
-              if (watermark !== null && watermark > 0) {
-                cursor = String(watermark);
-              }
+              cursor = resolveStreamResumeCursor(currentCursorState(), sessionId, cursor);
+              const recoveryStillRequired = gapPendingOnReconnect || restorePending;
               needsAuthoritativeSnapshot = false;
-              gapPendingOnReconnect = false;
-              notifyParentOnReconnect = false;
-              restorePending = false;
               reconnectDelay = STREAM_RECONNECT_BASE_MS;
-              updateForCurrentAttempt(currentAttemptRevision, (base) => ({
-                ...base,
-                recovering: false,
-                recoveryPending: false,
-                gapError: undefined,
-                entities: { ...base.entities, stream: 'reconnecting' },
-              }));
+              if (recoveryStillRequired) {
+                updateForCurrentAttempt(currentAttemptRevision, (base) => ({
+                  ...base,
+                  recovering: false,
+                  recoveryPending: true,
+                  gapError: t`Gap recovery failed: authoritative snapshot unavailable`,
+                  entities: { ...base.entities, stream: 'gapped' },
+                }));
+              } else {
+                notifyParentOnReconnect = false;
+                updateForCurrentAttempt(currentAttemptRevision, (base) => ({
+                  ...base,
+                  recovering: false,
+                  recoveryPending: false,
+                  gapError: undefined,
+                  entities: { ...base.entities, stream: 'reconnecting' },
+                }));
+              }
             } else {
               const snapshotChanged =
                 liveMutatedSinceSnapshot || snapshotDiffers(latestSnapshot, reconciledSnapshot);
@@ -929,6 +946,7 @@ export function useLiveSessionTranscript(
             streamConnected = true;
             reconnectDelay = STREAM_RECONNECT_BASE_MS;
             if (frame.eventName === 'stream.gap') {
+              gapPendingOnReconnect = false;
               batcherSlot.current?.flush();
               batcherSlot.current?.push(frame);
               batcherSlot.current?.flush();
@@ -952,6 +970,16 @@ export function useLiveSessionTranscript(
               if (gapReconcileController !== null) {
                 postGapBuffer.push(frame);
               }
+              continue;
+            }
+            if (gapPendingOnReconnect || restorePending) {
+              // Preconnect REST returned a regressed snapshot while an earlier
+              // gap or history restore was unresolved and the reconnected stream
+              // did not emit `stream.gap` (`cursor_epoch_reset`). Keep gapped
+              // recovery active instead of flipping the view to `'live'`.
+              gapPendingOnReconnect = false;
+              startGapReconcile(true, false, false);
+              postGapBuffer.push(frame);
               continue;
             }
             const framePos = parseTimelineCursor(frame.cursor);
@@ -983,6 +1011,18 @@ export function useLiveSessionTranscript(
               batcherSlot.current?.flush();
             }
             if (
+              frame.eventName === 'message.deleted' &&
+              isLiveHistoryEventForSession(frame, sessionId, reconciledFloor)
+            ) {
+              const deletedPos = parseTimelineCursor(frame.cursor);
+              if (
+                deletedPos !== null &&
+                (deletedProtectionCursor === null || deletedPos > deletedProtectionCursor)
+              ) {
+                deletedProtectionCursor = deletedPos;
+              }
+            }
+            if (
               (frame.eventName === 'session.cleared' ||
                 frame.eventName === 'session.rewind' ||
                 frame.eventName === 'session.undo') &&
@@ -995,6 +1035,14 @@ export function useLiveSessionTranscript(
                   (clearedProtectionCursor === null || clearedPos > clearedProtectionCursor)
                 ) {
                   clearedProtectionCursor = clearedPos;
+                }
+              } else {
+                const deletedPos = parseTimelineCursor(frame.cursor);
+                if (
+                  deletedPos !== null &&
+                  (deletedProtectionCursor === null || deletedPos > deletedProtectionCursor)
+                ) {
+                  deletedProtectionCursor = deletedPos;
                 }
               }
               restorePending = true;
@@ -1021,7 +1069,7 @@ export function useLiveSessionTranscript(
           batcherSlot.current = null;
           break;
         }
-        const hadPendingGap = gapRecoveryPending;
+        const hadPendingGap = gapRecoveryPending || gapPendingOnReconnect;
         if (notifyParentOnGapComplete) {
           notifyParentOnReconnect = true;
           notifyParentOnGapComplete = false;
@@ -1808,15 +1856,6 @@ function isContiguousTailRemoval(
   return true;
 }
 
-function isCursorEpochResetGap(frame: TransportFrame): boolean {
-  if (frame.eventName !== 'stream.gap') return false;
-  const data = frame.data as
-    | { payload?: { reason?: unknown }; reason?: unknown }
-    | null
-    | undefined;
-  return data?.payload?.reason === 'cursor_epoch_reset' || data?.reason === 'cursor_epoch_reset';
-}
-
 function retainActiveEntitiesForSession<T>(
   current: Readonly<Record<string, T>>,
   incoming: Readonly<Record<string, T>>,
@@ -1835,20 +1874,6 @@ function retainActiveEntitiesForSession<T>(
     merged[id] = entity;
   }
   return merged ?? { ...incoming };
-}
-
-function maxDeletedCursorForSession(
-  deletedCursors: Record<string, number> | undefined,
-  sessionId: string,
-): number | null {
-  if (!deletedCursors) return null;
-  const prefix = `${sessionId}\0`;
-  let maxCursor: number | null = null;
-  for (const [key, cursor] of Object.entries(deletedCursors)) {
-    if (!key.startsWith(prefix)) continue;
-    if (maxCursor === null || cursor > maxCursor) maxCursor = cursor;
-  }
-  return maxCursor;
 }
 
 function mergeOlderPageIntoEntities(

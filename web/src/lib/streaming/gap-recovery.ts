@@ -1,4 +1,12 @@
-import { parseTimelineCursor, type TransportFrame } from '@clio/core/v3';
+import { parseTimelineCursor, type EntityState, type TransportFrame } from '@clio/core/v3';
+
+export type SessionCursorState = Pick<
+  EntityState,
+  | 'session_cursors'
+  | 'cleared_session_cursors'
+  | 'deleted_message_cursors'
+  | 'reconciled_session_cursors'
+>;
 
 export const MAX_POST_GAP_BUFFER = 2_048;
 export const MAX_GAP_RECOVERY_ATTEMPTS = 5;
@@ -100,4 +108,91 @@ export function isReplayablePostGapFrame(
   return (
     frame.eventName === 'a2ui.surface.upserted' || frame.eventName.startsWith('a2ui.action.')
   );
+}
+
+export function isCursorEpochResetGap(frame: TransportFrame): boolean {
+  if (frame.eventName !== 'stream.gap') return false;
+  const data = frame.data as
+    | { payload?: { reason?: unknown }; reason?: unknown }
+    | null
+    | undefined;
+  return data?.payload?.reason === 'cursor_epoch_reset' || data?.reason === 'cursor_epoch_reset';
+}
+
+export function maxDeletedCursorForSession(
+  deleted: Readonly<Record<string, number>> | undefined,
+  sessionId: string,
+): number | null {
+  if (!deleted) return null;
+  const prefix = `${sessionId}\0`;
+  let max: number | null = null;
+  for (const [key, value] of Object.entries(deleted)) {
+    if (!key.startsWith(prefix)) continue;
+    if (max === null || value > max) max = value;
+  }
+  return max;
+}
+
+export function sessionProtectionWatermark(
+  entities: Pick<
+    EntityState,
+    'cleared_session_cursors' | 'deleted_message_cursors' | 'reconciled_session_cursors'
+  >,
+  sessionId: string,
+): number | null {
+  let max: number | null = null;
+  const cleared = entities.cleared_session_cursors?.[sessionId];
+  if (cleared !== undefined && (max === null || cleared > max)) max = cleared;
+  const reconciled = entities.reconciled_session_cursors?.[sessionId];
+  if (reconciled !== undefined && (max === null || reconciled > max)) max = reconciled;
+  const deletedMax = maxDeletedCursorForSession(entities.deleted_message_cursors, sessionId);
+  if (deletedMax !== null && (max === null || deletedMax > max)) max = deletedMax;
+  return max;
+}
+
+export function sessionHighWatermark(
+  entities: SessionCursorState,
+  sessionId: string,
+  resumeCursor?: string,
+): number | null {
+  let max = sessionProtectionWatermark(entities, sessionId);
+  const streamPos = parseTimelineCursor(entities.session_cursors?.[sessionId]);
+  if (streamPos !== null && (max === null || streamPos > max)) max = streamPos;
+  const resumePos = parseTimelineCursor(resumeCursor);
+  if (resumePos !== null && (max === null || resumePos > max)) max = resumePos;
+  return max;
+}
+
+export function isRegressedTranscriptSnapshot(
+  entities: SessionCursorState,
+  sessionId: string,
+  snapshotFloor: number | null,
+  resumeCursor?: string,
+): boolean {
+  if (snapshotFloor === null) {
+    return (
+      entities.cleared_session_cursors?.[sessionId] !== undefined ||
+      maxDeletedCursorForSession(entities.deleted_message_cursors, sessionId) !== null
+    );
+  }
+  const watermark = sessionHighWatermark(entities, sessionId, resumeCursor);
+  return watermark !== null && snapshotFloor < watermark;
+}
+
+export function resolveStreamResumeCursor(
+  entities: SessionCursorState,
+  sessionId: string,
+  resumeCursor: string | undefined,
+): string | undefined {
+  // Once streaming owns entities, REST hydration deliberately cannot overwrite
+  // them. A newer snapshot cursor therefore does not prove its updates were
+  // applied; keep resuming from the last consumed frame or protection floor.
+  const base = entities.session_cursors?.[sessionId] || resumeCursor;
+  const protection = sessionProtectionWatermark(entities, sessionId);
+  if (protection === null || protection <= 0) return base;
+  const basePos = parseTimelineCursor(base);
+  if (basePos === null || basePos < protection) {
+    return String(protection);
+  }
+  return base;
 }

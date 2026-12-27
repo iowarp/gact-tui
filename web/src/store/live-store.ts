@@ -16,6 +16,7 @@ import {
 } from '@clio/core/v3';
 import { create } from 'zustand';
 import { reduceFramesContained } from '@/lib/streaming/frame-reduction';
+import { isRegressedTranscriptSnapshot } from '@/lib/streaming/gap-recovery';
 import { withoutEntitySessionModelReferences } from '@/lib/session-model-state';
 
 /**
@@ -921,23 +922,13 @@ export const useLiveStore = create<LiveStore>((set) => ({
       const resetEpochSessionId =
         options?.resetTimelineEpoch && targetSessionId ? targetSessionId : undefined;
       const incomingFloor = targetSessionId
-        ? snapshot.reconciled_session_cursors?.[targetSessionId]
-        : undefined;
-      const priorClearedFloor = targetSessionId
-        ? state.entities.cleared_session_cursors?.[targetSessionId]
-        : undefined;
-      const priorReconciledFloor = targetSessionId
-        ? state.entities.reconciled_session_cursors?.[targetSessionId]
-        : undefined;
+        ? (snapshot.reconciled_session_cursors?.[targetSessionId] ?? null)
+        : null;
       const regressedWithoutEpochReset =
         !resetEpochSessionId &&
         targetSessionId !== undefined &&
         snapshot.messages !== undefined &&
-        ((priorClearedFloor !== undefined &&
-          (incomingFloor === undefined || incomingFloor < priorClearedFloor)) ||
-          (priorReconciledFloor !== undefined &&
-            incomingFloor !== undefined &&
-            incomingFloor < priorReconciledFloor));
+        isRegressedTranscriptSnapshot(state.entities, targetSessionId, incomingFloor);
       if (regressedWithoutEpochReset) {
         const nextSessions =
           snapshot.sessions !== undefined
