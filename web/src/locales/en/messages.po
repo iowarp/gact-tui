@@ -16128,6 +16128,14 @@ msgstr "Could not refresh agent settings."
 msgid "Could not refresh configuration."
 msgstr "Could not refresh configuration."
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Could not refresh flow details: {error}"
+msgstr "Could not refresh flow details: {error}"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Could not refresh flow details. Reload to try again."
+msgstr "Could not refresh flow details. Reload to try again."
+
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Could not refresh Hub status."
 msgstr "Could not refresh Hub status."
@@ -38147,6 +38155,7 @@ msgstr "Released in the last 6 months"
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/extension-library-list.tsx
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/marketplace-manager.tsx
 #: src/components/clio/settings-plugins.tsx
 #: src/tauri/native-copy.ts
@@ -38190,10 +38199,6 @@ msgstr "Reload sources"
 msgid "Reload the conversation if anything looks out of date."
 msgstr "Reload the conversation if anything looks out of date."
 
-#: src/components/clio/flow-step-details.tsx
-msgid "Reload transcript"
-msgstr "Reload transcript"
-
 #: src/components/clio/mcp-app-frame-menu.tsx
 #: src/components/clio/viewer-file-gate.tsx
 msgid "Reload view"
@@ -38204,11 +38209,8 @@ msgstr "Reload view"
 msgid "Reload workspace"
 msgstr "Reload workspace"
 
-#: src/components/clio/flow-step-details.tsx
-msgid "Reloading transcript…"
-msgstr "Reloading transcript…"
-
 #: src/components/clio/extension-library-list.tsx
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/marketplace-manager.tsx
 #: src/components/clio/settings-plugins.tsx
 msgid "Reloading…"

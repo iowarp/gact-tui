@@ -460,6 +460,7 @@ export function FlowRunDetails({
         <FlowTrack
           className={cn(wide && 'p-4 sm:p-6 [&_svg]:mx-auto')}
           flow={run.flow}
+          flowHandle={handle}
           fontSize={wide ? 14 : 12}
           historyUnavailable={historyUnavailable}
           onClearSelection={handleClearSelection}
@@ -485,6 +486,7 @@ export function FlowRunDetails({
 
       <FlowDetailBand
         className="rounded-lg border border-border/70"
+        flowHandle={handle}
         flowTitle={title}
         onClearSelection={handleClearSelection}
         onOpenHandle={handleOpenStepTranscript}

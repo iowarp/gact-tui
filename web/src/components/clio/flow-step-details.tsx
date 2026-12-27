@@ -3,7 +3,11 @@ import { ArrowUpRightIcon, ChevronRightIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { useFlowTaskInput, useTaskChildSession } from '@/hooks/use-flow-run';
+import {
+  useFlowTaskInput,
+  useParentFlowRefresh,
+  useTaskChildSession,
+} from '@/hooks/use-flow-run';
 import type { EarlierMessages } from '@/hooks/use-earlier-messages';
 import { useLiveSessionTranscript } from '@/hooks/use-live-session-transcript';
 import { rowDuration, type FlowInfo } from '@/hooks/use-flow-presentation';
@@ -538,7 +542,7 @@ function hasExplicitPayload(value: unknown): boolean {
   return true;
 }
 
-function normalizePayloadForComparison(value: unknown): unknown {
+function normalizeTopLevelPayload(value: unknown): unknown {
   if (typeof value !== 'string') return value;
   const trimmed = value.trim();
   if (
@@ -556,10 +560,8 @@ function normalizePayloadForComparison(value: unknown): unknown {
 
 const MAX_PAYLOAD_COMPARE_DEPTH = 12;
 
-function payloadsEqual(a: unknown, b: unknown, depth = 0): boolean {
+function deepValuesEqual(left: unknown, right: unknown, depth: number): boolean {
   if (depth > MAX_PAYLOAD_COMPARE_DEPTH) return false;
-  const left = normalizePayloadForComparison(a);
-  const right = normalizePayloadForComparison(b);
   if (Object.is(left, right)) return true;
   if (left === null || right === null || typeof left !== 'object' || typeof right !== 'object') {
     return false;
@@ -568,7 +570,7 @@ function payloadsEqual(a: unknown, b: unknown, depth = 0): boolean {
     if (!Array.isArray(left) || !Array.isArray(right) || left.length !== right.length) {
       return false;
     }
-    return left.every((item, index) => payloadsEqual(item, right[index], depth + 1));
+    return left.every((item, index) => deepValuesEqual(item, right[index], depth + 1));
   }
   const leftRec = left as Record<string, unknown>;
   const rightRec = right as Record<string, unknown>;
@@ -578,8 +580,12 @@ function payloadsEqual(a: unknown, b: unknown, depth = 0): boolean {
   return leftKeys.every(
     (key) =>
       Object.prototype.hasOwnProperty.call(rightRec, key) &&
-      payloadsEqual(leftRec[key], rightRec[key], depth + 1),
+      deepValuesEqual(leftRec[key], rightRec[key], depth + 1),
   );
+}
+
+function payloadsEqual(a: unknown, b: unknown): boolean {
+  return deepValuesEqual(normalizeTopLevelPayload(a), normalizeTopLevelPayload(b), 0);
 }
 
 function hasExplicitTurnInput(entry: FlowCallTurn): boolean {
@@ -947,8 +953,10 @@ function StepTurnsSection({
   turnRows,
   transcriptEvidence,
   earlier,
-  onReloadTranscript,
-  isReloadingTranscript,
+  onReload,
+  isReloading,
+  flowRefreshFailed,
+  flowRefreshError,
   isFetchingInput,
   onOpenTranscript,
 }: {
@@ -957,8 +965,10 @@ function StepTurnsSection({
   turnRows: readonly StepTurnRow[];
   transcriptEvidence: TranscriptRunEvidence;
   earlier?: EarlierMessages;
-  onReloadTranscript?: () => void;
-  isReloadingTranscript?: boolean;
+  onReload?: () => void;
+  isReloading?: boolean;
+  flowRefreshFailed?: boolean;
+  flowRefreshError?: string;
   isFetchingInput: boolean;
   onOpenTranscript?: () => void;
 }) {
@@ -1018,13 +1028,42 @@ function StepTurnsSection({
       }
     };
 
+    let needsTranscript = false;
     for (const row of turnRows) {
-      if (row.needsInput) inspectLink(row.inputLink, 'input');
-      if (row.needsOutput) inspectLink(row.outputLink, 'output');
+      if (row.needsInput) {
+        needsTranscript = true;
+        inspectLink(row.inputLink, 'input');
+      }
+      if (row.needsOutput) {
+        needsTranscript = true;
+        inspectLink(row.outputLink, 'output');
+      }
+    }
+
+    // Inspect transcript health directly so turns currently missing a run_id
+    // (for example before a parent flow refresh after child rewind recovery)
+    // do not preempt Reload.
+    if (needsTranscript) {
+      if (transcriptEvidence.kind === 'gap') {
+        needsReloadGap = true;
+        if (!partialError && transcriptEvidence.error) partialError = transcriptEvidence.error;
+      } else if (
+        transcriptEvidence.kind === 'ready' &&
+        transcriptEvidence.partialReason === 'stalled'
+      ) {
+        needsReloadStalled = true;
+        if (!partialError && transcriptEvidence.partialError) {
+          partialError = transcriptEvidence.partialError;
+        }
+      }
     }
 
     let note: string | undefined;
-    if (needsReloadGap) {
+    if (flowRefreshFailed) {
+      note = flowRefreshError
+        ? t`Could not refresh flow details: ${ph({ error: flowRefreshError })}`
+        : t`Could not refresh flow details. Reload to try again.`;
+    } else if (needsReloadGap) {
       note = partialError
         ? partialError
         : t`Live transcript updates had a gap, so turns cannot be verified from the transcript. Reload or open the transcript.`;
@@ -1046,11 +1085,19 @@ function StepTurnsSection({
 
     return {
       canLoadEarlier: needsEarlierTail && Boolean(earlier?.hasEarlier),
-      canReloadTranscript:
-        (needsReloadGap || needsReloadStalled) && Boolean(onReloadTranscript),
+      canReload:
+        (needsReloadGap || needsReloadStalled || Boolean(flowRefreshFailed) || hasMissingRunId) &&
+        Boolean(onReload),
       note,
     };
-  }, [earlier?.hasEarlier, onReloadTranscript, turnRows]);
+  }, [
+    earlier?.hasEarlier,
+    flowRefreshError,
+    flowRefreshFailed,
+    onReload,
+    transcriptEvidence,
+    turnRows,
+  ]);
 
   // For long multi-turn calls, start scrolled to the latest (open) turn without flooding the page.
   // Re-align once the child transcript finishes loading so Turn N's Output is visible too.
@@ -1102,16 +1149,16 @@ function StepTurnsSection({
                   : t`Load earlier messages`}
             </Button>
           ) : null}
-          {recovery.canReloadTranscript && onReloadTranscript ? (
+          {recovery.canReload && onReload ? (
             <Button
               className="h-auto cursor-pointer gap-0.5 p-0 text-xs font-medium text-primary hover:underline"
-              disabled={isReloadingTranscript}
-              onClick={onReloadTranscript}
+              disabled={isReloading}
+              onClick={onReload}
               size="xs"
               type="button"
               variant="link"
             >
-              {isReloadingTranscript ? t`Reloading transcript…` : t`Reload transcript`}
+              {isReloading ? t`Reloading…` : t`Reload`}
             </Button>
           ) : null}
           {onOpenTranscript ? (
@@ -1234,6 +1281,7 @@ function StepTurnsSection({
 export function FlowStepInlineBand({
   pick,
   elapsed,
+  flowHandle,
   flows,
   usage,
   questions = [],
@@ -1243,6 +1291,7 @@ export function FlowStepInlineBand({
 }: {
   pick: FlowPick;
   sessionId?: string;
+  flowHandle?: string;
   questions?: readonly FlowQuestion[];
   elapsed: ReadonlyMap<string, number>;
   usage?: FlowRunUsage;
@@ -1272,6 +1321,7 @@ export function FlowStepInlineBand({
     return (
       <MemberStepBand
         elapsed={elapsed.get(pick.member.key)}
+        flowHandle={flowHandle}
         flows={flows}
         member={pick.member}
         model={callModel(usage, pick.member.handle)}
@@ -1285,6 +1335,7 @@ export function FlowStepInlineBand({
   return (
     <WorkflowStepBand
       elapsed={elapsed.get(pick.step.id)}
+      flowHandle={flowHandle}
       flows={flows}
       model={callModel(usage, pick.step.handle)}
       onClose={onClose}
@@ -1508,6 +1559,36 @@ function StepRecentActivity({
   );
 }
 
+function ParentFlowRefreshNotice({
+  error,
+  isReloading,
+  onReload,
+}: {
+  error?: string;
+  isReloading: boolean;
+  onReload: () => void;
+}) {
+  return (
+    <div className="flex min-w-0 items-center justify-between gap-2 text-xs text-muted-foreground">
+      <span className="min-w-0 break-words">
+        {error
+          ? t`Could not refresh flow details: ${ph({ error })}`
+          : t`Could not refresh flow details. Reload to try again.`}
+      </span>
+      <Button
+        className="h-auto shrink-0 cursor-pointer gap-0.5 p-0 text-xs font-medium text-primary hover:underline"
+        disabled={isReloading}
+        onClick={onReload}
+        size="xs"
+        type="button"
+        variant="link"
+      >
+        {isReloading ? t`Reloading…` : t`Reload`}
+      </Button>
+    </div>
+  );
+}
+
 function singleStepOutputEmptyMessage(
   name: string,
   status: FlowState,
@@ -1538,6 +1619,7 @@ function singleStepOutputEmptyMessage(
 function WorkflowStepBand({
   step,
   elapsed,
+  flowHandle,
   model,
   flows,
   questions,
@@ -1547,6 +1629,7 @@ function WorkflowStepBand({
 }: {
   step: FlowStep;
   elapsed?: number;
+  flowHandle?: string;
   model?: string;
   flows?: ReadonlyMap<string, FlowInfo>;
   questions: readonly FlowQuestion[];
@@ -1591,7 +1674,15 @@ function WorkflowStepBand({
       Boolean(firstTurnInputHandle),
   );
 
-  const liveTranscript = useLiveSessionTranscript(workspaceId, childSessionId, 'flow-step');
+  const parentFlow = useParentFlowRefresh(sessionId, flowHandle, childSessionId);
+  const liveTranscript = useLiveSessionTranscript(workspaceId, childSessionId, 'flow-step', {
+    onAuthoritativeRestore: parentFlow.refresh,
+  });
+  const handleReload = () => {
+    liveTranscript.reload();
+    parentFlow.refresh();
+  };
+  const isReloading = liveTranscript.transcript.isFetching || parentFlow.isRefreshing;
   const activity = useMemo(
     () => extractRecentActivity(liveTranscript.messages, liveTranscript.entities.tools),
     [liveTranscript.messages, liveTranscript.entities.tools],
@@ -1725,16 +1816,24 @@ function WorkflowStepBand({
       {showTurnHistory ? (
         <StepTurnsSection
           earlier={liveTranscript.earlier}
+          flowRefreshError={parentFlow.error}
+          flowRefreshFailed={parentFlow.failed}
           isFetchingInput={needsFirstTurnInput && fetchedInput.isFetching}
-          isReloadingTranscript={liveTranscript.transcript.isFetching}
+          isReloading={isReloading}
           name={name}
           onOpenTranscript={
             !step.handle && turnHandle ? () => onOpenHandle(turnHandle) : undefined
           }
-          onReloadTranscript={liveTranscript.reload}
+          onReload={handleReload}
           stepKey={step.handle || turnHandle || step.id}
           transcriptEvidence={transcriptEvidence}
           turnRows={turnRows}
+        />
+      ) : parentFlow.failed ? (
+        <ParentFlowRefreshNotice
+          error={parentFlow.error}
+          isReloading={isReloading}
+          onReload={handleReload}
         />
       ) : null}
 
@@ -1841,6 +1940,7 @@ function WorkflowStepBand({
 function MemberStepBand({
   member,
   elapsed,
+  flowHandle,
   flows,
   model,
   sessionId,
@@ -1848,6 +1948,7 @@ function MemberStepBand({
   onClose,
 }: {
   member: FlowMember;
+  flowHandle?: string;
   model?: string;
   sessionId?: string;
   elapsed?: number;
@@ -1889,7 +1990,15 @@ function MemberStepBand({
     !hasWrittenInput && needsFirstTurnInput && Boolean(firstTurnInputHandle),
   );
 
-  const liveTranscript = useLiveSessionTranscript(workspaceId, childSessionId, 'flow-step');
+  const parentFlow = useParentFlowRefresh(sessionId, flowHandle, childSessionId);
+  const liveTranscript = useLiveSessionTranscript(workspaceId, childSessionId, 'flow-step', {
+    onAuthoritativeRestore: parentFlow.refresh,
+  });
+  const handleReload = () => {
+    liveTranscript.reload();
+    parentFlow.refresh();
+  };
+  const isReloading = liveTranscript.transcript.isFetching || parentFlow.isRefreshing;
   const activity = useMemo(
     () => extractRecentActivity(liveTranscript.messages, liveTranscript.entities.tools),
     [liveTranscript.messages, liveTranscript.entities.tools],
@@ -1954,16 +2063,24 @@ function MemberStepBand({
       {showTurnHistory ? (
         <StepTurnsSection
           earlier={liveTranscript.earlier}
+          flowRefreshError={parentFlow.error}
+          flowRefreshFailed={parentFlow.failed}
           isFetchingInput={needsFirstTurnInput && fetchedInput.isFetching}
-          isReloadingTranscript={liveTranscript.transcript.isFetching}
+          isReloading={isReloading}
           name={name}
           onOpenTranscript={
             !member.handle && turnHandle ? () => onOpenHandle(turnHandle) : undefined
           }
-          onReloadTranscript={liveTranscript.reload}
+          onReload={handleReload}
           stepKey={member.handle || turnHandle || member.key}
           transcriptEvidence={transcriptEvidence}
           turnRows={turnRows}
+        />
+      ) : parentFlow.failed ? (
+        <ParentFlowRefreshNotice
+          error={parentFlow.error}
+          isReloading={isReloading}
+          onReload={handleReload}
         />
       ) : null}
 

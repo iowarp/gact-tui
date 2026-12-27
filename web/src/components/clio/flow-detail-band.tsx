@@ -152,6 +152,7 @@ function ReplacedStateDialog({
  */
 export function FlowDetailBand({
   run,
+  flowHandle,
   flowTitle,
   presentation,
   selectedPick,
@@ -162,6 +163,7 @@ export function FlowDetailBand({
   className,
 }: {
   run: FlowRun;
+  flowHandle?: string;
   flowTitle: string;
   presentation: FlowPresentation;
   selectedPick?: FlowPick;
@@ -175,6 +177,7 @@ export function FlowDetailBand({
   const onOpenFile = navigation?.onOpenFile;
   const normalized = useMemo(() => flowNormalizedResult(run), [run]);
   const [replacedDialogOpen, setReplacedDialogOpen] = useState(false);
+  const effectiveFlowHandle = flowHandle || run.root_handle || undefined;
 
   const hasResult = Boolean(normalized.answer?.trim()) || normalized.raw !== undefined;
   const isRunning = run.status === 'running';
@@ -189,6 +192,7 @@ export function FlowDetailBand({
       {selectedPick ? (
         <FlowStepInlineBand
           elapsed={presentation.elapsed}
+          flowHandle={effectiveFlowHandle}
           flows={presentation.flows}
           onClose={onClearSelection}
           onOpenHandle={onOpenHandle}

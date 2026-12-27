@@ -12,6 +12,10 @@ import {
   useConnectionActionOrigin,
   type ConnectionActionOrigin,
 } from './use-connection-action-origin';
+import {
+  invalidateFlowRunsForHistoryRestore,
+  knownParentSessionId,
+} from './use-flow-run';
 import { useRepository } from './use-repository';
 import { plural, t, ph } from '@lingui/core/macro';
 
@@ -127,15 +131,15 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
   ) => {
     const targetScope = origin?.scope ?? scope;
     const targetSessionId = origin?.sessionId ?? sessionId;
-    if (deletedMessageIds.length > 0) {
-      retireReloadTranscript(
-        targetScope,
-        targetSessionId,
-        queryClient.getQueryData(queryKeys.transcriptPage(targetScope, targetSessionId)),
-      );
-    }
+    retireReloadTranscript(
+      targetScope,
+      targetSessionId,
+      queryClient.getQueryData(queryKeys.transcriptPage(targetScope, targetSessionId)),
+    );
     if (!isOriginConnection(origin)) return;
-    removeSessionMessages(targetSessionId, deletedMessageIds);
+    if (deletedMessageIds.length > 0) {
+      removeSessionMessages(targetSessionId, deletedMessageIds);
+    }
     if (canApplySessionUi(origin)) toast.success(successMessage);
   };
 
@@ -150,7 +154,11 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
 
   const invalidateOriginSession = async (
     origin: HistoryActionOrigin | undefined,
-    options?: { includeSessionFamily?: boolean; includeExternalAgent?: boolean },
+    options?: {
+      includeSessionFamily?: boolean;
+      includeExternalAgent?: boolean;
+      includeFlowRuns?: boolean;
+    },
   ) => {
     const targetScope = origin?.scope ?? scope;
     const targetEndpoint = origin?.endpoint ?? endpoint;
@@ -195,6 +203,19 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
         }),
         queryClient.invalidateQueries({
           queryKey: externalAgentQueryKeys.diff(targetScope, targetSessionId),
+        }),
+      );
+    }
+    if (options?.includeFlowRuns) {
+      invalidations.push(
+        invalidateFlowRunsForHistoryRestore(queryClient, targetScope, {
+          sessionId: targetSessionId,
+          parentSessionId: knownParentSessionId(
+            queryClient,
+            targetEndpoint,
+            targetSessionId,
+            isOriginConnection(origin),
+          ),
         }),
       );
     }
@@ -271,7 +292,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
           other: '# messages removed',
         }),
       );
-      await invalidateOriginSession(origin);
+      await invalidateOriginSession(origin, { includeFlowRuns: true });
     },
     onError: (error, _variables, origin) =>
       reportActionError(origin, t`Unable to remove the last message`, error),
@@ -290,7 +311,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
           other: '# later messages removed',
         }),
       );
-      await invalidateOriginSession(origin);
+      await invalidateOriginSession(origin, { includeFlowRuns: true });
     },
     onError: (error, _variables, origin) =>
       reportActionError(origin, t`Unable to rewind this conversation`, error),
@@ -309,6 +330,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
       await invalidateOriginSession(origin, {
         includeSessionFamily: true,
         includeExternalAgent: true,
+        includeFlowRuns: true,
       });
     },
   });

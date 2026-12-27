@@ -1,11 +1,20 @@
 import { flowRunActive, type FlowRun, type SubagentRun } from '@clio/core/v3';
-import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  isCancelledError,
+  type QueryClient,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useConnectionActionOrigin } from '@/hooks/use-connection-action-origin';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { agentTaskToSubagent } from '@/lib/session-agent-tasks';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { useLiveStore } from '@/store/live-store';
 import type { SubagentOpenTarget } from '@/components/clio/subagent-card';
 import {
   runAsksQuestions,
@@ -16,6 +25,182 @@ import { settledTaskStatus } from '@/components/clio/flow-run-presentation';
 
 /** Cadence for re-reading a running flow. Unit: milliseconds. */
 export const FLOW_RUN_POLL_MS = 2_000;
+
+function handleResolvesToChild(
+  queryClient: QueryClient,
+  scope: string,
+  handle: string | null | undefined,
+  childSessionId: string,
+): boolean {
+  if (!handle) return false;
+  return (
+    queryClient.getQueryData<string>(queryKeys.key('task-child-session', scope, handle)) ===
+      childSessionId ||
+    queryClient.getQueryData<string>(queryKeys.key('run-child-session', scope, handle)) ===
+      childSessionId
+  );
+}
+
+function flowRunReferencesChild(
+  queryClient: QueryClient,
+  scope: string,
+  run: FlowRun,
+  childSessionId: string,
+): boolean {
+  const matchesEntry = (entry: {
+    child_session_id?: string | null;
+    handle?: string | null;
+    turns?: readonly { handle: string }[];
+  }) =>
+    entry.child_session_id === childSessionId ||
+    handleResolvesToChild(queryClient, scope, entry.handle, childSessionId) ||
+    Boolean(entry.turns?.some((turn) => handleResolvesToChild(queryClient, scope, turn.handle, childSessionId)));
+  return (
+    run.calls.some(matchesEntry) ||
+    (run.view?.steps.some(matchesEntry) ?? false) ||
+    (run.execution?.some(matchesEntry) ?? false)
+  );
+}
+
+/**
+ * Resolve a session's parent ID from the live store (when still on the same
+ * connection) or cached session-family records under `endpoint`.
+ */
+export function knownParentSessionId(
+  queryClient: QueryClient,
+  endpoint: string,
+  sessionId: string,
+  readLiveStore: boolean,
+): string | undefined {
+  if (readLiveStore) {
+    const parent = useLiveStore.getState().entities.sessions[sessionId]?.parent_session_id;
+    if (parent) return parent;
+  }
+  const family = queryClient.getQueryData<
+    readonly { id: string; parent_session_id?: string | null }[]
+  >(queryKeys.sessionFamily(endpoint, sessionId));
+  return family?.find((item) => item.id === sessionId)?.parent_session_id || undefined;
+}
+
+/**
+ * Refresh settled or active `task-flow` queries for an exact parent handle, or
+ * for the affected session and its known parent after a history restore/rewind.
+ * Uses `cancelRefetch: true` so held/stale pre-restore reads are aborted.
+ */
+export function invalidateFlowRunsForHistoryRestore(
+  queryClient: QueryClient,
+  scope: string,
+  options: {
+    sessionId?: string;
+    parentSessionId?: string;
+    flowHandle?: string;
+    includeSelf?: boolean;
+    throwOnError?: boolean;
+  },
+): Promise<unknown> {
+  if (!scope) return Promise.resolve();
+  const refetch = { cancelRefetch: true, throwOnError: Boolean(options.throwOnError) };
+  if (options.parentSessionId && options.flowHandle) {
+    return queryClient.invalidateQueries(
+      {
+        queryKey: queryKeys.key('task-flow', scope, options.parentSessionId, options.flowHandle),
+        exact: true,
+      },
+      refetch,
+    );
+  }
+  const tasks: Promise<unknown>[] = [];
+  if (options.sessionId && options.includeSelf !== false) {
+    tasks.push(
+      queryClient.invalidateQueries(
+        { queryKey: queryKeys.key('task-flow', scope, options.sessionId) },
+        refetch,
+      ),
+    );
+  }
+  if (options.parentSessionId && options.parentSessionId !== options.sessionId) {
+    const childId = options.sessionId;
+    tasks.push(
+      queryClient.invalidateQueries(
+        {
+          queryKey: queryKeys.key('task-flow', scope, options.parentSessionId),
+          predicate: (query) => {
+            if (!childId) return true;
+            const run = query.state.data as FlowRun | null | undefined;
+            return run == null || flowRunReferencesChild(queryClient, scope, run, childId);
+          },
+        },
+        refetch,
+      ),
+    );
+  }
+  return Promise.all(tasks);
+}
+
+/**
+ * Scoped refresh for the single parent Flow Run backing a mounted step/member
+ * band. Coalesces rapid triggers via React Query `cancelRefetch: true` and
+ * ignores stale/cancelled completions across step, session, or connection
+ * switches and unmount.
+ */
+export function useParentFlowRefresh(
+  parentSessionId: string | undefined,
+  flowHandle: string | undefined,
+  childSessionId: string | undefined,
+) {
+  const queryClient = useQueryClient();
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
+  const targetKey = `${scope}\0${parentSessionId ?? ''}\0${flowHandle ?? ''}\0${childSessionId ?? ''}`;
+  const generationRef = useRef(0);
+  const [state, setState] = useState<{
+    targetKey: string;
+    isRefreshing: boolean;
+    failed: boolean;
+    error?: string;
+  }>({ targetKey, isRefreshing: false, failed: false });
+
+  useEffect(() => {
+    generationRef.current += 1;
+    return () => {
+      generationRef.current += 1;
+    };
+  }, [targetKey]);
+
+  const refresh = useCallback(() => {
+    if (!scope || !parentSessionId) return;
+    const generation = ++generationRef.current;
+    setState({ targetKey, isRefreshing: true, failed: false });
+    void invalidateFlowRunsForHistoryRestore(queryClient, scope, {
+      sessionId: childSessionId,
+      parentSessionId,
+      flowHandle,
+      includeSelf: false,
+      throwOnError: true,
+    })
+      .then(() => {
+        if (generationRef.current !== generation) return;
+        setState({ targetKey, isRefreshing: false, failed: false });
+      })
+      .catch((error: unknown) => {
+        if (generationRef.current !== generation || isCancelledError(error)) return;
+        setState({
+          targetKey,
+          isRefreshing: false,
+          failed: true,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      });
+  }, [childSessionId, flowHandle, parentSessionId, queryClient, scope, targetKey]);
+
+  const current = state.targetKey === targetKey ? state : undefined;
+  return {
+    refresh,
+    isRefreshing: current?.isRefreshing ?? false,
+    failed: current?.failed ?? false,
+    error: current?.error,
+  };
+}
 
 /**
  * The flow run checkpointed under one task, re-read while it runs so the workflow,

@@ -243,6 +243,7 @@ function FlowRunCardBody({
                 <FlowTrack
                   active={near || fullScreen}
                   flow={data.flow}
+                  flowHandle={flow.handle}
                   fontSize={12}
                   historyUnavailable={historyUnavailable}
                   onClearSelection={handleClearSelection}
@@ -294,6 +295,7 @@ function FlowRunCardBody({
             </div>
 
             <FlowDetailBand
+              flowHandle={flow.handle}
               flowTitle={title}
               onClearSelection={handleClearSelection}
               onOpenHandle={handleOpenStepTranscript}

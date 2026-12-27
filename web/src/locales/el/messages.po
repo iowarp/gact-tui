@@ -16129,6 +16129,14 @@ msgstr "Δεν ήταν δυνατή η ανανέωση των ρυθμίσεω
 msgid "Could not refresh configuration."
 msgstr "Δεν ήταν δυνατή η ανανέωση της διαμόρφωσης."
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Could not refresh flow details: {error}"
+msgstr "Δεν ήταν δυνατή η ανανέωση των λεπτομερειών ροής: {error}"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Could not refresh flow details. Reload to try again."
+msgstr "Δεν ήταν δυνατή η ανανέωση των λεπτομερειών ροής. Επαναφορτώστε για να προσπαθήσετε ξανά."
+
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Could not refresh Hub status."
 msgstr "Δεν ήταν δυνατή η ανανέωση της κατάστασης του Hub."
@@ -38148,6 +38156,7 @@ msgstr "Κυκλοφόρησε τους τελευταίους 6 μήνες"
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/extension-library-list.tsx
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/marketplace-manager.tsx
 #: src/components/clio/settings-plugins.tsx
 #: src/tauri/native-copy.ts
@@ -38191,10 +38200,6 @@ msgstr "Επαναφόρτωση πηγών"
 msgid "Reload the conversation if anything looks out of date."
 msgstr "Επαναφορτώστε τη συνομιλία αν κάτι δεν φαίνεται ενημερωμένο."
 
-#: src/components/clio/flow-step-details.tsx
-msgid "Reload transcript"
-msgstr "Επαναφόρτωση μεταγραφής"
-
 #: src/components/clio/mcp-app-frame-menu.tsx
 #: src/components/clio/viewer-file-gate.tsx
 msgid "Reload view"
@@ -38205,11 +38210,8 @@ msgstr "Επαναφόρτωση προβολής"
 msgid "Reload workspace"
 msgstr "Επαναφόρτωση χώρου εργασίας"
 
-#: src/components/clio/flow-step-details.tsx
-msgid "Reloading transcript…"
-msgstr "Επαναφόρτωση μεταγραφής…"
-
 #: src/components/clio/extension-library-list.tsx
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/marketplace-manager.tsx
 #: src/components/clio/settings-plugins.tsx
 msgid "Reloading…"

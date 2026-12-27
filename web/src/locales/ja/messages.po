@@ -16129,6 +16129,14 @@ msgstr "エージェント設定を更新できませんでした。"
 msgid "Could not refresh configuration."
 msgstr "構成を更新できませんでした。"
 
+#: src/components/clio/flow-step-details.tsx
+msgid "Could not refresh flow details: {error}"
+msgstr "フロー詳細を更新できませんでした: {error}"
+
+#: src/components/clio/flow-step-details.tsx
+msgid "Could not refresh flow details. Reload to try again."
+msgstr "フロー詳細を更新できませんでした。再読み込みしてもう一度お試しください。"
+
 #: src/components/clio/settings-hub-admin.tsx
 msgid "Could not refresh Hub status."
 msgstr "Hub の状態を更新できませんでした。"
@@ -38148,6 +38156,7 @@ msgstr "過去6か月以内のリリース"
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/extension-library-list.tsx
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/marketplace-manager.tsx
 #: src/components/clio/settings-plugins.tsx
 #: src/tauri/native-copy.ts
@@ -38191,10 +38200,6 @@ msgstr "ソースを再読み込み"
 msgid "Reload the conversation if anything looks out of date."
 msgstr "表示が古いように見える場合は、会話を再読み込みしてください。"
 
-#: src/components/clio/flow-step-details.tsx
-msgid "Reload transcript"
-msgstr "トランスクリプトを再読み込み"
-
 #: src/components/clio/mcp-app-frame-menu.tsx
 #: src/components/clio/viewer-file-gate.tsx
 msgid "Reload view"
@@ -38205,11 +38210,8 @@ msgstr "ビューを再読み込み"
 msgid "Reload workspace"
 msgstr "ワークスペースを再読み込み"
 
-#: src/components/clio/flow-step-details.tsx
-msgid "Reloading transcript…"
-msgstr "トランスクリプトを再読み込み中…"
-
 #: src/components/clio/extension-library-list.tsx
+#: src/components/clio/flow-step-details.tsx
 #: src/components/clio/marketplace-manager.tsx
 #: src/components/clio/settings-plugins.tsx
 msgid "Reloading…"

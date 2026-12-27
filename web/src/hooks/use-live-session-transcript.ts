@@ -11,7 +11,7 @@ import {
   type TransportGap,
 } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { t } from '@lingui/core/macro';
 import {
   dispatchA2uiVisualRequestFrame,
@@ -73,20 +73,36 @@ interface TranscriptState {
  * @param view - Distinguishes the snapshot cache entry of each surface that
  *   shows the same session (e.g. `'canvas'`, `'aside'`).
  */
+export interface LiveSessionTranscriptOptions {
+  /**
+   * Called when this session's transcript undergoes an authoritative history
+   * restore/rewind (live `session.rewind` / `session.undo` or a reconnect
+   * snapshot whose cursor/messages changed).
+   */
+  onAuthoritativeRestore?: () => void;
+}
+
 export function useLiveSessionTranscript(
   workspaceId: string,
   sessionId: string | undefined,
   view: string,
+  options?: LiveSessionTranscriptOptions,
 ) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);
   const stateKey = `${scope}\u0000${sessionId ?? ''}\u0000${view}`;
+  const onAuthoritativeRestoreRef = useRef(options?.onAuthoritativeRestore);
   const transcript = useQuery({
     queryKey: queryKeys.key('transcript', scope, sessionId, view),
     queryFn: ({ signal }) =>
       repository.transcript(sessionId!, signal, { limit: TRANSCRIPT_PAGE_SIZE }),
     enabled: Boolean(sessionId),
+  });
+  const refetchTranscriptRef = useRef(transcript.refetch);
+  useLayoutEffect(() => {
+    onAuthoritativeRestoreRef.current = options?.onAuthoritativeRestore;
+    refetchTranscriptRef.current = transcript.refetch;
   });
   const queryRevision = transcript.data ? transcript.dataUpdatedAt : 0;
   const querySnapshotRevision = transcript.data ? `q:${queryRevision}` : '';
@@ -115,8 +131,26 @@ export function useLiveSessionTranscript(
     const snapshot = transcript.data;
     const snapshotRevision = `q:${queryRevision}`;
     let cursor = snapshot.cursor;
+    let latestSnapshot = snapshot;
+    let reconciledFloor = parseSnapshotCursor(snapshot.cursor);
     let currentAttemptRevision = snapshotRevision;
     let activeBatcher: FrameBatcher<TransportFrame> | null = null;
+    let restoreQueued = false;
+    let restorePending = false;
+
+    const scheduleAuthoritativeRestore = (refetchTranscript: boolean) => {
+      restorePending = true;
+      if (restoreQueued || controller.signal.aborted) return;
+      restoreQueued = true;
+      queueMicrotask(() => {
+        restoreQueued = false;
+        if (controller.signal.aborted) return;
+        onAuthoritativeRestoreRef.current?.();
+        if (refetchTranscript) {
+          void refetchTranscriptRef.current({ cancelRefetch: true });
+        }
+      });
+    };
 
     const updateForCurrentAttempt = (
       expectedRevision: string,
@@ -179,6 +213,12 @@ export function useLiveSessionTranscript(
             ) {
               attemptBatcher.flush();
             }
+            if (
+              (frame.eventName === 'session.rewind' || frame.eventName === 'session.undo') &&
+              isLiveHistoryEventForSession(frame, sessionId, reconciledFloor)
+            ) {
+              scheduleAuthoritativeRestore(true);
+            }
             // An A2UI surface in this panel claims the capture requests named for it.
             dispatchA2uiVisualRequestFrame(frame);
           }
@@ -223,6 +263,9 @@ export function useLiveSessionTranscript(
               ...recordById(surfaces),
             }),
           };
+          const snapshotChanged = snapshotDiffers(latestSnapshot, reconciledSnapshot);
+          latestSnapshot = reconciledSnapshot;
+          reconciledFloor = parseSnapshotCursor(reconciledSnapshot.cursor) ?? reconciledFloor;
           reconnectRevisionRef.current += 1;
           const nextRevision = `r:${reconnectRevisionRef.current}`;
           currentAttemptRevision = nextRevision;
@@ -253,6 +296,10 @@ export function useLiveSessionTranscript(
               historyMutationVersion: base.historyMutationVersion + 1,
             };
           });
+          if (snapshotChanged || restorePending) {
+            restorePending = false;
+            onAuthoritativeRestoreRef.current?.();
+          }
         } catch {
           if (controller.signal.aborted) break;
           // If the service is still down, the next stream attempt will back off and retry.
@@ -313,7 +360,7 @@ export function useLiveSessionTranscript(
 
   const reload = useCallback(() => {
     if (!sessionId) return;
-    void transcript.refetch();
+    void transcript.refetch({ cancelRefetch: true });
   }, [sessionId, transcript]);
 
   const hasEarlier = Boolean(
@@ -557,7 +604,11 @@ export function useLiveSessionTranscript(
       return { status: 'partial', reason: 'gap' };
     }
     if (pagination.stalled) {
-      return { status: 'partial', reason: 'stalled', error: pagination.error };
+      return {
+        status: 'partial',
+        reason: 'stalled',
+        error: transcript.error?.message || pagination.error,
+      };
     }
     if (!pagination.startReached) {
       return { status: 'partial', reason: 'tail', error: pagination.error };
@@ -572,6 +623,7 @@ export function useLiveSessionTranscript(
     pagination.stalled,
     pagination.startReached,
     sessionId,
+    transcript.error?.message,
     transcript.isFetching,
     transcript.isPending,
   ]);
@@ -749,6 +801,51 @@ function reduceTranscriptBatch(
     entities: nextEntities,
     pagination: base.pagination.loading ? { ...base.pagination, loading: false } : base.pagination,
   };
+}
+
+function snapshotDiffers(
+  previous: Pick<TranscriptSnapshot, 'cursor' | 'messages'>,
+  next: Pick<TranscriptSnapshot, 'cursor' | 'messages'>,
+): boolean {
+  if (previous.cursor !== next.cursor || previous.messages.length !== next.messages.length) {
+    return true;
+  }
+  return previous.messages.some((message, index) => {
+    const candidate = next.messages[index];
+    return (
+      !candidate ||
+      message.id !== candidate.id ||
+      message.run_id !== candidate.run_id ||
+      message.completed_at !== candidate.completed_at ||
+      message.stop_reason !== candidate.stop_reason ||
+      Boolean(message.error_info) !== Boolean(candidate.error_info)
+    );
+  });
+}
+
+function isLiveHistoryEventForSession(
+  frame: TransportFrame,
+  sessionId: string,
+  reconciledFloor: number | null,
+): boolean {
+  const framePos = parseTimelineCursor(frame.cursor);
+  if (reconciledFloor !== null && framePos !== null && framePos <= reconciledFloor) {
+    return false;
+  }
+  const data = frame.data as
+    | {
+        entity_id?: unknown;
+        scope?: { session_id?: unknown };
+        payload?: { id?: unknown; session_id?: unknown };
+      }
+    | null
+    | undefined;
+  const targetSessionId =
+    (typeof data?.payload?.session_id === 'string' && data.payload.session_id) ||
+    (typeof data?.payload?.id === 'string' && data.payload.id.length > 0 ? data.payload.id : '') ||
+    (typeof data?.scope?.session_id === 'string' && data.scope.session_id) ||
+    (typeof data?.entity_id === 'string' ? data.entity_id : '');
+  return targetSessionId === sessionId;
 }
 
 function analyzeHistoryRemovalFrames(

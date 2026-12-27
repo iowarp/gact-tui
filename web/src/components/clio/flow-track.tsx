@@ -129,6 +129,7 @@ function buildVerticalStages(
  */
 export function FlowTrack({
   flow,
+  flowHandle,
   presentation,
   onOpenHandle,
   selected: controlledSelected,
@@ -146,6 +147,7 @@ export function FlowTrack({
   active = true,
 }: {
   sessionId?: string;
+  flowHandle?: string;
   questions?: readonly FlowQuestion[];
   flow: string;
   presentation: FlowPresentation;
@@ -388,6 +390,7 @@ export function FlowTrack({
       {showInlineDetails && pick ? (
         <FlowStepInlineBand
           elapsed={elapsed}
+          flowHandle={flowHandle}
           flows={presentation.flows}
           onClose={clearSelection}
           onOpenHandle={onOpenHandle}

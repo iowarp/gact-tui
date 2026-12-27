@@ -14,6 +14,10 @@ import { toast } from 'sonner';
 import { ToastDetailsDescription } from '@/components/ui/sonner';
 import { recordById } from '@/lib/entities';
 import { CONNECTOR_DEPENDENT_READS } from '@/hooks/use-connectors';
+import {
+  invalidateFlowRunsForHistoryRestore,
+  knownParentSessionId,
+} from '@/hooks/use-flow-run';
 import { queryKeys } from '@/lib/query-keys';
 import { retireReloadTranscript } from '@/lib/session-reload-cache';
 import {
@@ -171,6 +175,7 @@ export function useSessionLiveStream({
     const science = new ScienceEntryMerger(queryClient, settings.endpoint, sessionId);
     const liveSources = new LiveSourceRefresher(queryClient, settings.endpoint, scope, sessionId);
     let pendingHistoryResetTimer: number | undefined;
+    let pendingHistoryTargetSessionId: string | undefined;
     const isHistoryRemovalEvent = (eventName: string) =>
       eventName === 'message.deleted' ||
       eventName === 'session.undo' ||
@@ -182,13 +187,15 @@ export function useSessionLiveStream({
         queryClient.getQueryData(queryKeys.transcriptPage(scope, targetSessionId)),
       );
     };
-    const runAuthoritativeHistoryRefresh = () => {
+    const runAuthoritativeHistoryRefresh = (affectedSessionId = sessionId) => {
       if (pendingHistoryResetTimer !== undefined) {
         window.clearTimeout(pendingHistoryResetTimer);
         pendingHistoryResetTimer = undefined;
       }
+      pendingHistoryTargetSessionId = undefined;
       if (controller.signal.aborted) return;
       retireSessionTranscript(sessionId);
+      if (affectedSessionId !== sessionId) retireSessionTranscript(affectedSessionId);
       const streamPredicate = (query: Query) => refreshedByStream(query, queryClient);
       invalidations.dropKey(queryKeys.sessionObservabilityDetail(scope, sessionId, 'processes'));
       invalidations.dropKey(queryKeys.sessionObservability(scope, sessionId));
@@ -202,6 +209,12 @@ export function useSessionLiveStream({
         queryKey: queryKeys.sessionObservability(scope, sessionId),
         predicate: (query) => query.queryKey[3] !== 'processes' && streamPredicate(query),
       });
+      // Explicit history restore/rewind bypasses `refreshedByStream`'s settled
+      // flow exclusion only for the affected session and its known parent.
+      void invalidateFlowRunsForHistoryRestore(queryClient, scope, {
+        sessionId: affectedSessionId,
+        parentSessionId: knownParentSessionId(queryClient, settings.endpoint, affectedSessionId, true),
+      });
       invalidations.push(
         ...queryInvalidationKeysForEvent({
           endpoint: settings.endpoint,
@@ -213,12 +226,13 @@ export function useSessionLiveStream({
       );
       invalidations.flushThrottled();
     };
-    const scheduleAuthoritativeHistoryRefresh = () => {
+    const scheduleAuthoritativeHistoryRefresh = (affectedSessionId = sessionId) => {
+      pendingHistoryTargetSessionId = affectedSessionId;
       if (pendingHistoryResetTimer !== undefined) {
         window.clearTimeout(pendingHistoryResetTimer);
       }
       pendingHistoryResetTimer = window.setTimeout(
-        runAuthoritativeHistoryRefresh,
+        () => runAuthoritativeHistoryRefresh(pendingHistoryTargetSessionId ?? sessionId),
         STANDALONE_MESSAGE_DELETE_COALESCE_MS,
       );
     };
@@ -577,6 +591,9 @@ export function useSessionLiveStream({
               invalidatePluginPages(queryClient, scope);
               invalidateA2uiSessionCatalogs(queryClient, scope, sessionId);
             }
+            if (replayed.eventName === 'session.undo' || replayed.eventName === 'session.rewind') {
+              runAuthoritativeHistoryRefresh(frameScopeSessionId(replayed) ?? sessionId);
+            }
           }
         }
         const postReplayCursor = useLiveStore.getState().entities.session_cursors?.[sessionId];
@@ -868,11 +885,13 @@ export function useSessionLiveStream({
               batcher.flush();
             }
             if (frame.eventName === 'message.deleted') {
-              retireSessionTranscript(frameScopeSessionId(frame) ?? sessionId);
-              scheduleAuthoritativeHistoryRefresh();
+              const targetSessionId = frameScopeSessionId(frame) ?? sessionId;
+              retireSessionTranscript(targetSessionId);
+              scheduleAuthoritativeHistoryRefresh(targetSessionId);
             } else if (frame.eventName === 'session.undo' || frame.eventName === 'session.rewind') {
-              retireSessionTranscript(frameScopeSessionId(frame) ?? sessionId);
-              runAuthoritativeHistoryRefresh();
+              const targetSessionId = frameScopeSessionId(frame) ?? sessionId;
+              retireSessionTranscript(targetSessionId);
+              runAuthoritativeHistoryRefresh(targetSessionId);
             } else {
               const taskUpdate = taskUpdateForFrame(frame);
               invalidations.push(
