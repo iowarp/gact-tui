@@ -43,14 +43,19 @@ const DEFAULT_RECENT_ACTIVITY_COUNT = 5;
 type RecentActivityItem =
   | { kind: 'reasoning'; id: string; text: string; durationMs?: number }
   | { kind: 'tool'; id: string; tool: ToolInvocation }
-  | { kind: 'text'; id: string; text: string };
+  | { kind: 'text'; id: string; text: string }
+  | { kind: 'error'; id: string; text: string };
 
-const TERMINAL_ANSWER_STOP_REASONS = new Set([
-  'end_turn',
-  'stop',
-  'completed',
-  'length',
+const TERMINAL_ANSWER_STOP_REASONS = new Set(['end_turn', 'stop', 'completed']);
+
+const TRUNCATED_OR_FAILED_STOP_REASONS = new Set([
   'max_tokens',
+  'length',
+  'max_turn_requests',
+  'error',
+  'failed',
+  'cancelled',
+  'interrupted',
 ]);
 
 function isIntermediateAssistantBlock(block: Message['blocks'][number]): boolean {
@@ -74,8 +79,41 @@ function messageHasStreamingBlock(message: Message): boolean {
   return message.blocks.some((block) => 'streaming' in block && block.streaming === true);
 }
 
+function messageErrorDetail(message: Message): string | undefined {
+  const info = message.error_info;
+  if (info) {
+    const msg = typeof info.message === 'string' ? info.message.trim() : '';
+    if (msg) return msg;
+    const err = typeof info.error === 'string' ? info.error.trim() : '';
+    if (err) return err;
+    const code = typeof info.code === 'string' ? info.code.trim() : '';
+    if (code) return code.replaceAll('_', ' ');
+  }
+  for (let i = message.blocks.length - 1; i >= 0; i -= 1) {
+    const block = message.blocks[i]!;
+    if (block.type === 'error') {
+      const detail = block.message.trim() || block.code.trim();
+      if (detail) return detail;
+    }
+  }
+  const stopReason = message.stop_reason?.trim().toLowerCase() ?? '';
+  if (stopReason && TRUNCATED_OR_FAILED_STOP_REASONS.has(stopReason)) {
+    return stopReason.replaceAll('_', ' ');
+  }
+  return undefined;
+}
+
+function messageHasErrorOrTruncation(message: Message): boolean {
+  if (message.error_info != null) return true;
+  if (message.blocks.some((block) => block.type === 'error')) return true;
+  const stopReason = message.stop_reason?.trim().toLowerCase() ?? '';
+  return Boolean(stopReason && TRUNCATED_OR_FAILED_STOP_REASONS.has(stopReason));
+}
+
 function messageCompletedWithFinalAnswer(message: Message): boolean {
-  if (message.canvas || messageHasStreamingBlock(message)) return false;
+  if (message.canvas || messageHasStreamingBlock(message) || messageHasErrorOrTruncation(message)) {
+    return false;
+  }
   const stopReason = message.stop_reason?.trim().toLowerCase() ?? '';
   if (stopReason) return TERMINAL_ANSWER_STOP_REASONS.has(stopReason);
   return Boolean(message.completed_at);
@@ -85,9 +123,14 @@ function extractCompletedFinalAnswer(
   message: Message | undefined,
 ):
   | { status: 'matched'; text: string; blockIds: ReadonlySet<string> }
+  | { status: 'failed'; errorDetail?: string }
   | { status: 'intermediate' }
   | { status: 'missing' } {
   if (!message) return { status: 'missing' };
+
+  if (messageHasErrorOrTruncation(message)) {
+    return { status: 'failed', errorDetail: messageErrorDetail(message) };
+  }
 
   const hasAnyContent = message.blocks.some(
     (block) =>
@@ -130,26 +173,36 @@ function extractCompletedFinalAnswer(
 
 /**
  * Extract chronological assistant transcript items for the Recent activity peek
- * (reasoning passages, tool calls, and intermediate assistant commentary),
- * omitting the final completed assistant answer block that is shown in `Output`.
+ * (reasoning passages, tool calls, diagnostic errors, and intermediate
+ * assistant commentary), omitting the final completed assistant answer block
+ * that is shown in `Output`.
  */
 function extractRecentActivity(
   messages: readonly Message[],
   toolsById: Record<string, ToolInvocation>,
-  settled: boolean,
-): { items: RecentActivityItem[]; finalAnswer: string } {
+  canDeriveOutput: boolean,
+): {
+  items: RecentActivityItem[];
+  finalAnswer: string;
+  lastAssistantFailed: boolean;
+  lastAssistantError?: string;
+} {
   const allTools = Object.values(toolsById);
   const assistantMessages = messages.filter(
     (message) => message.role === 'assistant' && !isProjectionOnlyA2UIMessage(message),
   );
   const lastAssistant = assistantMessages.at(-1);
 
-  const completed = settled ? extractCompletedFinalAnswer(lastAssistant) : undefined;
+  const completed = canDeriveOutput ? extractCompletedFinalAnswer(lastAssistant) : undefined;
   const finalAnswer = completed?.status === 'matched' ? completed.text : '';
   const finalAnswerBlockIds = completed?.status === 'matched' ? completed.blockIds : undefined;
+  const lastAssistantFailed = Boolean(lastAssistant && messageHasErrorOrTruncation(lastAssistant));
+  const lastAssistantError =
+    lastAssistantFailed && lastAssistant ? messageErrorDetail(lastAssistant) : undefined;
 
   const items: RecentActivityItem[] = [];
   for (const message of assistantMessages) {
+    let sawErrorBlock = false;
     for (const block of message.blocks) {
       if (block.type === 'reasoning' && block.text.trim()) {
         items.push({
@@ -162,16 +215,32 @@ function extractRecentActivity(
         const tool = toolsById[block.tool_id];
         if (!tool || isQuestionWaitTool(tool, allTools)) continue;
         items.push({ kind: 'tool', id: `${message.id}:${block.id}`, tool });
+      } else if (block.type === 'error') {
+        sawErrorBlock = true;
+        const detail = block.message.trim() || block.code.trim();
+        if (detail) {
+          items.push({ kind: 'error', id: `${message.id}:${block.id}`, text: detail });
+        }
       } else if (block.type === 'text' && block.text.trim()) {
-        if (settled && message.id === lastAssistant?.id && finalAnswerBlockIds?.has(block.id)) {
+        if (
+          canDeriveOutput &&
+          message.id === lastAssistant?.id &&
+          finalAnswerBlockIds?.has(block.id)
+        ) {
           continue;
         }
         items.push({ kind: 'text', id: `${message.id}:${block.id}`, text: block.text.trim() });
       }
     }
+    if (!sawErrorBlock && messageHasErrorOrTruncation(message)) {
+      const detail = messageErrorDetail(message);
+      if (detail) {
+        items.push({ kind: 'error', id: `${message.id}:error-info`, text: detail });
+      }
+    }
   }
 
-  return { items, finalAnswer };
+  return { items, finalAnswer, lastAssistantFailed, lastAssistantError };
 }
 
 function normalizeRunId(value: string | null | undefined): string | undefined {
@@ -213,6 +282,7 @@ interface RunMessageEvidence {
   finalAnswer:
     | { status: 'matched'; text: string }
     | { status: 'ambiguous' }
+    | { status: 'failed'; errorDetail?: string }
     | { status: 'intermediate' }
     | { status: 'missing' };
 }
@@ -278,6 +348,8 @@ function indexVisibleRunEvidence(
       const extracted = extractCompletedFinalAnswer(lastAssistant);
       if (extracted.status === 'matched') {
         finalAnswer = { status: 'matched', text: extracted.text };
+      } else if (extracted.status === 'failed') {
+        finalAnswer = { status: 'failed', errorDetail: extracted.errorDetail };
       } else if (extracted.status === 'intermediate') {
         finalAnswer = { status: 'intermediate' };
       } else {
@@ -352,13 +424,47 @@ function samplePayloadValue(value: unknown): string {
 }
 
 /**
- * Whether a step or group member should render the per-turn history view.
- * Includes carried child follow-ups journaled as a single turn > 1 (e.g. `[2]`)
- * so they never fall back to the single-step layout and original turn-1 input.
+ * Every nonempty turn history (including `[T1]`) renders through `StepTurnsSection`
+ * so exact `run_id` / `output_run_id` identity applies instead of falling back
+ * to the child session's latest answer. Ordinary no-turn steps keep their layout.
  */
 function shouldShowTurnHistory(turns: readonly FlowCallTurn[] | undefined): boolean {
-  if (!turns || turns.length === 0) return false;
-  return turns.length > 1 || turns.some((entry) => entry.turn > 1);
+  return Boolean(turns && turns.length > 0);
+}
+
+type TurnLifecycle = 'running' | 'waiting' | 'completed' | 'terminal_no_output' | 'unknown';
+
+/**
+ * Classify a turn's raw lifecycle explicitly instead of inferring successful
+ * settlement from visual status tone or unknown statuses.
+ */
+function classifyTurnLifecycle(status?: string, outcome?: string): TurnLifecycle {
+  const raw = (status ?? '').trim().toLowerCase();
+  const normalizedOutcome = (outcome ?? '').trim().toLowerCase();
+  switch (raw) {
+    case 'running':
+    case 'dispatching':
+    case 'accepted':
+      return 'running';
+    case 'pending':
+    case 'queued':
+    case 'awaiting_input':
+      return 'waiting';
+    case 'completed':
+    case 'returned':
+    case 'returned_after_stop':
+    case 'rejected':
+    case 'output_rejected':
+      return normalizedOutcome === 'failed' ? 'terminal_no_output' : 'completed';
+    case 'failed':
+    case 'timed_out':
+    case 'cancelled':
+    case 'not_run':
+    case 'not_accepted':
+      return 'terminal_no_output';
+    default:
+      return 'unknown';
+  }
 }
 
 type TranscriptRunEvidence =
@@ -413,12 +519,12 @@ type TurnRunLink =
       partialError?: string;
     };
 
-function resolveTurnRunLink(
-  entry: FlowCallTurn,
+function resolveRunIdLink(
+  rawRunId: string | null | undefined,
   sharedRunIds: ReadonlySet<string>,
   evidence: TranscriptRunEvidence,
 ): TurnRunLink {
-  const runId = normalizeRunId(entry.run_id);
+  const runId = normalizeRunId(rawRunId);
   if (!runId) return { kind: 'missing_run_id' };
   if (sharedRunIds.has(runId)) return { kind: 'shared_run_id', runId };
   if (evidence.kind === 'loading') return { kind: 'loading', runId };
@@ -463,7 +569,7 @@ function hasExplicitTurnOutput(entry: FlowCallTurn): boolean {
 
 function turnInputEmptyMessage(
   turnNumber: number,
-  turnSettled: boolean,
+  lifecycle: TurnLifecycle,
   link: TurnRunLink,
   isFetchingFirstInput: boolean,
 ): string {
@@ -472,9 +578,9 @@ function turnInputEmptyMessage(
   }
   switch (link.kind) {
     case 'missing_run_id':
-      return turnSettled
-        ? t`This turn has no run link, so its input cannot be matched from the transcript. Open the transcript to inspect it directly.`
-        : t`No input was recorded on this turn, and it does not have a confirmed run link yet. Open the transcript to inspect it directly.`;
+      return lifecycle === 'running' || lifecycle === 'waiting'
+        ? t`No input was recorded on this turn, and it does not have a confirmed run link yet. Open the transcript to inspect it directly.`
+        : t`This turn has no input run link, so its input cannot be matched from the transcript. Open the transcript to inspect it directly.`;
     case 'shared_run_id':
       return t`Multiple turns share this run link, so Turn ${ph({ number: turnNumber })} cannot be matched unambiguously from the transcript. Open the transcript to inspect it directly.`;
     case 'gap':
@@ -504,18 +610,30 @@ function turnInputEmptyMessage(
 function turnOutputEmptyMessage(
   name: string,
   turnNumber: number,
-  turnSettled: boolean,
+  entryStatus: string,
+  lifecycle: TurnLifecycle,
   link: TurnRunLink,
 ): string {
-  if (!turnSettled) {
+  if (lifecycle === 'waiting') {
+    return entryStatus.trim().toLowerCase() === 'awaiting_input'
+      ? t`Waiting for input before ${ph({ name })} can finish Turn ${ph({ number: turnNumber })}.`
+      : t`Waiting to start Turn ${ph({ number: turnNumber })}.`;
+  }
+  if (lifecycle === 'running') {
     return t`Hasn't returned yet. ${ph({ name })} is still working.`;
+  }
+  if (lifecycle === 'terminal_no_output') {
+    return t`Turn ${ph({ number: turnNumber })} did not produce a completed output. Open the transcript to inspect any partial activity or errors.`;
+  }
+  if (lifecycle === 'unknown') {
+    return t`Turn ${ph({ number: turnNumber })}'s state is not confirmed, so no output is inferred from the transcript. Open the transcript to inspect it directly.`;
   }
   if (link.kind === 'loading') {
     return t`Loading the output…`;
   }
   switch (link.kind) {
     case 'missing_run_id':
-      return t`This turn has no run link, so its output cannot be matched from the transcript. Open the transcript to inspect it directly.`;
+      return t`This turn has no output run link, so its output cannot be matched from the transcript. Open the transcript to inspect it directly.`;
     case 'shared_run_id':
       return t`Multiple turns share this run link, so Turn ${ph({ number: turnNumber })} cannot be matched unambiguously from the transcript. Open the transcript to inspect it directly.`;
     case 'gap':
@@ -527,21 +645,26 @@ function turnOutputEmptyMessage(
         ? t`Earlier transcript messages could not be loaded completely, so Turn ${ph({ number: turnNumber })} is not in the loaded history. Reload or open the transcript.`
         : t`Turn ${ph({ number: turnNumber })} is not in the currently loaded transcript page. Load earlier messages or open the transcript.`;
     case 'not_found':
-      return t`No transcript messages match Turn ${ph({ number: turnNumber })}'s run link, and no direct output was recorded on this turn.`;
+      return t`No transcript messages match Turn ${ph({ number: turnNumber })}'s output run link, and no direct output was recorded on this turn.`;
     case 'matched':
       if (link.run.finalAnswer.status === 'ambiguous') {
-        return t`Multiple prompts share Turn ${ph({ number: turnNumber })}'s run link, so its output cannot be matched unambiguously. Open the transcript to inspect it directly.`;
+        return t`Multiple prompts share Turn ${ph({ number: turnNumber })}'s output run link, so its output cannot be matched unambiguously. Open the transcript to inspect it directly.`;
+      }
+      if (link.run.finalAnswer.status === 'failed') {
+        return link.run.finalAnswer.errorDetail
+          ? t`Turn ${ph({ number: turnNumber })}'s reply did not finish cleanly (${ph({ detail: link.run.finalAnswer.errorDetail })}), so it is not shown as final output. Open the transcript to inspect it directly.`
+          : t`Turn ${ph({ number: turnNumber })}'s reply was interrupted or truncated, so it is not shown as final output. Open the transcript to inspect it directly.`;
       }
       if (link.run.finalAnswer.status === 'intermediate') {
-        return t`Only intermediate activity was found for Turn ${ph({ number: turnNumber })}'s run link, with no completed final output. Open the transcript to inspect it directly.`;
+        return t`Only intermediate activity was found for Turn ${ph({ number: turnNumber })}'s output run link, with no completed final output. Open the transcript to inspect it directly.`;
       }
       if (link.partialReason === 'stalled') {
         return t`Earlier transcript messages could not be loaded completely, so Turn ${ph({ number: turnNumber })}'s output could not be verified. Reload or open the transcript.`;
       }
       if (link.partialReason === 'tail') {
-        return t`No completed output for Turn ${ph({ number: turnNumber })}'s run link is in the currently loaded transcript page. Load earlier messages or open the transcript.`;
+        return t`No completed output for Turn ${ph({ number: turnNumber })}'s output run link is in the currently loaded transcript page. Load earlier messages or open the transcript.`;
       }
-      return t`No completed output was recorded in the transcript for Turn ${ph({ number: turnNumber })}'s run link.`;
+      return t`No completed output was recorded in the transcript for Turn ${ph({ number: turnNumber })}'s output run link.`;
   }
 }
 
@@ -550,15 +673,20 @@ const PREVIEW_DELEGATION_PARSE_LIMIT = 4096;
 /** Compute a cheap single-line preview for one collapsed turn row without parsing full text. */
 function turnRowPreview(
   entry: FlowCallTurn,
-  link: TurnRunLink,
-  turnSettled: boolean,
+  inputLink: TurnRunLink,
+  outputLink: TurnRunLink,
+  lifecycle: TurnLifecycle,
   provenFirstInput?: { raw?: unknown; text?: string },
 ): string {
   const directOutput = samplePayloadValue(entry.answer) || samplePayloadValue(entry.output);
   if (directOutput) return formatInlinePreview(directOutput);
 
-  if (turnSettled && link.kind === 'matched' && link.run.finalAnswer.status === 'matched') {
-    return formatInlinePreview(link.run.finalAnswer.text.slice(0, PREVIEW_SAMPLE_CHARS));
+  if (
+    lifecycle === 'completed' &&
+    outputLink.kind === 'matched' &&
+    outputLink.run.finalAnswer.status === 'matched'
+  ) {
+    return formatInlinePreview(outputLink.run.finalAnswer.text.slice(0, PREVIEW_SAMPLE_CHARS));
   }
 
   const directInput = samplePayloadValue(entry.input);
@@ -572,8 +700,8 @@ function turnRowPreview(
     if (sampled) return formatInlinePreview(sampled);
   }
 
-  if (link.kind === 'matched' && link.run.prompt.status === 'matched') {
-    const promptText = link.run.prompt.text;
+  if (inputLink.kind === 'matched' && inputLink.run.prompt.status === 'matched') {
+    const promptText = inputLink.run.prompt.text;
     const sample =
       promptText.length <= PREVIEW_DELEGATION_PARSE_LIMIT
         ? delegationPrompt(promptText)
@@ -595,15 +723,17 @@ function turnDurationMs(startedAt?: string, completedAt?: string): number | unde
 function StepTurnBody({
   name,
   entry,
-  link,
-  turnSettled,
+  inputLink,
+  outputLink,
+  lifecycle,
   provenFirstInput,
   isFetchingInput,
 }: {
   name: string;
   entry: FlowCallTurn;
-  link: TurnRunLink;
-  turnSettled: boolean;
+  inputLink: TurnRunLink;
+  outputLink: TurnRunLink;
+  lifecycle: TurnLifecycle;
   provenFirstInput?: { raw?: unknown; text?: string };
   isFetchingInput: boolean;
 }) {
@@ -613,8 +743,8 @@ function StepTurnBody({
       provenFirstInput !== undefined &&
       (provenFirstInput.raw !== undefined || Boolean(provenFirstInput.text?.trim()));
     const matchedPrompt =
-      link.kind === 'matched' && link.run.prompt.status === 'matched'
-        ? link.run.prompt.text
+      inputLink.kind === 'matched' && inputLink.run.prompt.status === 'matched'
+        ? inputLink.run.prompt.text
         : undefined;
     const resolvedInput = hasDirectInput
       ? { raw: entry.input, text: undefined }
@@ -626,8 +756,10 @@ function StepTurnBody({
 
     const directOutputText = explicitTurnOutputText(entry);
     const matchedOutputText =
-      turnSettled && link.kind === 'matched' && link.run.finalAnswer.status === 'matched'
-        ? link.run.finalAnswer.text
+      lifecycle === 'completed' &&
+      outputLink.kind === 'matched' &&
+      outputLink.run.finalAnswer.status === 'matched'
+        ? outputLink.run.finalAnswer.text
         : undefined;
     const resolvedOutputText = directOutputText || matchedOutputText;
     const resolvedOutputRaw =
@@ -638,7 +770,7 @@ function StepTurnBody({
       outputText: resolvedOutputText,
       outputRaw: resolvedOutputRaw,
     };
-  }, [entry, link, provenFirstInput, turnSettled]);
+  }, [entry, inputLink, lifecycle, outputLink, provenFirstInput]);
 
   const turnNumber = entry.turn;
 
@@ -646,7 +778,7 @@ function StepTurnBody({
     <div className="grid min-w-0 gap-3 pb-3 pl-5 pt-1" data-slot="flow-step-turn-body">
       <FlowPayloadSection
         dialogTitle={t`${ph({ name })}, Turn ${ph({ number: turnNumber })}: Input`}
-        emptyMessage={turnInputEmptyMessage(turnNumber, turnSettled, link, isFetchingInput)}
+        emptyMessage={turnInputEmptyMessage(turnNumber, lifecycle, inputLink, isFetchingInput)}
         label={t`Input`}
         previewLines={3}
         raw={inputParsed.raw}
@@ -655,7 +787,13 @@ function StepTurnBody({
 
       <FlowPayloadSection
         dialogTitle={t`${ph({ name })}, Turn ${ph({ number: turnNumber })}: Output`}
-        emptyMessage={turnOutputEmptyMessage(name, turnNumber, turnSettled, link)}
+        emptyMessage={turnOutputEmptyMessage(
+          name,
+          turnNumber,
+          entry.status,
+          lifecycle,
+          outputLink,
+        )}
         label={t`Output`}
         previewLines={4}
         raw={outputRaw}
@@ -719,8 +857,14 @@ function StepTurnsSection({
   const sharedRunIds = useMemo(() => {
     const counts = new Map<string, number>();
     for (const entry of ordered) {
-      const runId = normalizeRunId(entry.run_id);
-      if (runId) counts.set(runId, (counts.get(runId) ?? 0) + 1);
+      const entryIds = new Set<string>();
+      const inputId = normalizeRunId(entry.run_id);
+      const outputId = normalizeRunId(entry.output_run_id);
+      if (inputId) entryIds.add(inputId);
+      if (outputId) entryIds.add(outputId);
+      for (const id of entryIds) {
+        counts.set(id, (counts.get(id) ?? 0) + 1);
+      }
     }
     const duplicates = new Set<string>();
     for (const [runId, count] of counts) {
@@ -733,13 +877,23 @@ function StepTurnsSection({
     () =>
       ordered.map((entry) => {
         const status = flowCallStatus(entry.status, entry.outcome);
-        const turnSettled = !['running', 'waiting', 'proposed'].includes(status.tone);
-        const link = resolveTurnRunLink(entry, sharedRunIds, transcriptEvidence);
+        const lifecycle = classifyTurnLifecycle(entry.status, entry.outcome);
+        const inputLink = resolveRunIdLink(entry.run_id, sharedRunIds, transcriptEvidence);
+        const outputLink = resolveRunIdLink(entry.output_run_id, sharedRunIds, transcriptEvidence);
         const provenFirst =
           entry.turn === 1 && hasProvenFirstInput ? fallbackFirstInput : undefined;
         const needsInput = !hasExplicitTurnInput(entry) && provenFirst === undefined;
-        const needsOutput = turnSettled && !hasExplicitTurnOutput(entry);
-        return { entry, status, turnSettled, link, provenFirst, needsInput, needsOutput };
+        const needsOutput = lifecycle === 'completed' && !hasExplicitTurnOutput(entry);
+        return {
+          entry,
+          status,
+          lifecycle,
+          inputLink,
+          outputLink,
+          provenFirst,
+          needsInput,
+          needsOutput,
+        };
       }),
     [fallbackFirstInput, hasProvenFirstInput, ordered, sharedRunIds, transcriptEvidence],
   );
@@ -753,9 +907,7 @@ function StepTurnsSection({
     let hasAmbiguousPrompt = false;
     let partialError: string | undefined;
 
-    for (const row of turnRows) {
-      if (!row.needsInput && !row.needsOutput) continue;
-      const { link } = row;
+    const inspectLink = (link: TurnRunLink, kind: 'input' | 'output') => {
       if (link.kind === 'gap') {
         needsReloadGap = true;
         if (!partialError && link.error) partialError = link.error;
@@ -764,15 +916,16 @@ function StepTurnsSection({
         else needsEarlierTail = true;
         if (!partialError && link.error) partialError = link.error;
       } else if (link.kind === 'matched') {
-        const missingNeededInput = row.needsInput && link.run.prompt.status === 'missing';
-        const missingNeededOutput = row.needsOutput && link.run.finalAnswer.status === 'missing';
-        if (
-          (row.needsInput && link.run.prompt.status === 'ambiguous') ||
-          (row.needsOutput && link.run.finalAnswer.status === 'ambiguous')
-        ) {
-          hasAmbiguousPrompt = true;
-        }
-        if ((missingNeededInput || missingNeededOutput) && link.partialReason) {
+        const ambiguous =
+          kind === 'input'
+            ? link.run.prompt.status === 'ambiguous'
+            : link.run.finalAnswer.status === 'ambiguous';
+        const missing =
+          kind === 'input'
+            ? link.run.prompt.status === 'missing'
+            : link.run.finalAnswer.status === 'missing';
+        if (ambiguous) hasAmbiguousPrompt = true;
+        if (missing && link.partialReason) {
           if (link.partialReason === 'stalled') needsReloadStalled = true;
           else needsEarlierTail = true;
           if (!partialError && link.partialError) partialError = link.partialError;
@@ -782,6 +935,11 @@ function StepTurnsSection({
       } else if (link.kind === 'missing_run_id') {
         hasMissingRunId = true;
       }
+    };
+
+    for (const row of turnRows) {
+      if (row.needsInput) inspectLink(row.inputLink, 'input');
+      if (row.needsOutput) inspectLink(row.outputLink, 'output');
     }
 
     let note: string | undefined;
@@ -802,7 +960,7 @@ function StepTurnsSection({
     } else if (hasAmbiguousPrompt) {
       note = t`Some turns have multiple prompts under the same run link and cannot be matched unambiguously. Open the transcript to inspect them directly.`;
     } else if (hasMissingRunId) {
-      note = t`Some turns have no run link, so their transcript prompts and outputs are not inferred automatically. Open the transcript to inspect them directly.`;
+      note = t`Some turns are missing a run link, so their transcript prompts or outputs are not inferred automatically. Open the transcript to inspect them directly.`;
     }
 
     return {
@@ -912,65 +1070,70 @@ function StepTurnsSection({
         }}
         ref={listRef}
       >
-        {turnRows.map(({ entry, status, turnSettled, link, provenFirst }, index) => {
-          const turnNumber = entry.turn;
-          const isOpen = openTurns.has(turnNumber);
-          const duration = rowDuration(turnDurationMs(entry.started_at, entry.completed_at));
-          const preview = isOpen ? '' : turnRowPreview(entry, link, turnSettled, provenFirst);
+        {turnRows.map(
+          ({ entry, status, lifecycle, inputLink, outputLink, provenFirst }, index) => {
+            const turnNumber = entry.turn;
+            const isOpen = openTurns.has(turnNumber);
+            const duration = rowDuration(turnDurationMs(entry.started_at, entry.completed_at));
+            const preview = isOpen
+              ? ''
+              : turnRowPreview(entry, inputLink, outputLink, lifecycle, provenFirst);
 
-          return (
-            <div
-              className="min-w-0"
-              data-open={isOpen ? 'true' : 'false'}
-              data-slot="flow-step-turn"
-              key={`${entry.invocation || entry.handle || entry.run_id || 'turn'}:${turnNumber}:${index}`}
-            >
-              <button
-                aria-expanded={isOpen}
-                className="flex w-full min-w-0 cursor-pointer items-center gap-2 py-1.5 text-left transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                onClick={() => toggleTurn(turnNumber)}
-                type="button"
+            return (
+              <div
+                className="min-w-0"
+                data-open={isOpen ? 'true' : 'false'}
+                data-slot="flow-step-turn"
+                key={`${entry.invocation || entry.handle || entry.run_id || entry.output_run_id || 'turn'}:${turnNumber}:${index}`}
               >
-                <ChevronRightIcon
-                  aria-hidden="true"
-                  className={cn(
-                    'size-3.5 shrink-0 text-muted-foreground transition-transform',
-                    isOpen && 'rotate-90',
-                  )}
-                />
-                <span className="shrink-0 text-xs font-medium text-foreground">
-                  {t`Turn ${ph({ number: turnNumber })}`}
-                </span>
-                <ClioStatus
-                  className="shrink-0 px-1.5 py-0 text-caption"
-                  label={status.label}
-                  value={status.value}
-                />
-                {duration ? (
-                  <span className="shrink-0 text-caption tabular-nums text-muted-foreground">
-                    {duration}
+                <button
+                  aria-expanded={isOpen}
+                  className="flex w-full min-w-0 cursor-pointer items-center gap-2 py-1.5 text-left transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  onClick={() => toggleTurn(turnNumber)}
+                  type="button"
+                >
+                  <ChevronRightIcon
+                    aria-hidden="true"
+                    className={cn(
+                      'size-3.5 shrink-0 text-muted-foreground transition-transform',
+                      isOpen && 'rotate-90',
+                    )}
+                  />
+                  <span className="shrink-0 text-xs font-medium text-foreground">
+                    {t`Turn ${ph({ number: turnNumber })}`}
                   </span>
-                ) : null}
-                {!isOpen && preview ? (
-                  <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-                    {preview}
-                  </span>
-                ) : null}
-              </button>
+                  <ClioStatus
+                    className="shrink-0 px-1.5 py-0 text-caption"
+                    label={status.label}
+                    value={status.value}
+                  />
+                  {duration ? (
+                    <span className="shrink-0 text-caption tabular-nums text-muted-foreground">
+                      {duration}
+                    </span>
+                  ) : null}
+                  {!isOpen && preview ? (
+                    <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                      {preview}
+                    </span>
+                  ) : null}
+                </button>
 
-              {isOpen ? (
-                <StepTurnBody
-                  entry={entry}
-                  isFetchingInput={isFetchingInput}
-                  link={link}
-                  name={name}
-                  provenFirstInput={provenFirst}
-                  turnSettled={turnSettled}
-                />
-              ) : null}
-            </div>
-          );
-        })}
+                {isOpen ? (
+                  <StepTurnBody
+                    entry={entry}
+                    inputLink={inputLink}
+                    isFetchingInput={isFetchingInput}
+                    lifecycle={lifecycle}
+                    name={name}
+                    outputLink={outputLink}
+                    provenFirstInput={provenFirst}
+                  />
+                ) : null}
+              </div>
+            );
+          },
+        )}
       </div>
     </div>
   );
@@ -1234,6 +1397,16 @@ function StepRecentActivity({
               </div>
             );
           }
+          if (item.kind === 'error') {
+            return (
+              <div
+                className="min-w-0 break-words py-1.5 text-xs leading-5 text-destructive"
+                key={item.id}
+              >
+                <span className="font-medium">{t`Error:`}</span> {item.text}
+              </div>
+            );
+          }
           return (
             <div className="min-w-0 py-1.5 text-xs leading-5 text-foreground/90" key={item.id}>
               <ContentMarkdown
@@ -1248,6 +1421,35 @@ function StepRecentActivity({
       </div>
     </div>
   );
+}
+
+function singleStepOutputEmptyMessage(
+  name: string,
+  status: FlowState,
+  isWorking: boolean,
+  canDeriveOutput: boolean,
+  isLoadingOutput: boolean,
+  lastAssistantFailed: boolean,
+  lastAssistantError?: string,
+): string {
+  if (status.value === 'waiting_user') {
+    return t`Waiting for input before ${ph({ name })} can finish.`;
+  }
+  if (isWorking) {
+    return t`Hasn't returned yet. ${ph({ name })} is still working.`;
+  }
+  if (status.tone === 'unknown') {
+    return t`State is not confirmed, so no output is inferred.`;
+  }
+  if (lastAssistantFailed) {
+    return lastAssistantError
+      ? t`The reply did not finish cleanly (${ph({ detail: lastAssistantError })}), so it is not shown as final output. Inspect Recent activity or open the transcript.`
+      : t`The reply was interrupted or truncated, so it is not shown as final output. Inspect Recent activity or open the transcript.`;
+  }
+  if (canDeriveOutput && isLoadingOutput) {
+    return t`Loading the output…`;
+  }
+  return t`No output was recorded.`;
 }
 
 function WorkflowStepBand({
@@ -1270,7 +1472,11 @@ function WorkflowStepBand({
   onClose: () => void;
 }) {
   const name = step.label ?? step.id;
-  const settled = !['running', 'waiting', 'proposed'].includes(step.status.tone);
+  const isWorking = ['running', 'waiting', 'proposed'].includes(step.status.tone);
+  const canDeriveTranscriptOutput =
+    step.status.tone === 'done' ||
+    step.status.tone === 'partial' ||
+    step.status.tone === 'blocked';
   const workspaceId = useLiveStore((state) =>
     sessionId ? (state.entities.sessions[sessionId]?.workspace_id ?? '') : '',
   );
@@ -1308,8 +1514,13 @@ function WorkflowStepBand({
 
   const liveTranscript = useLiveSessionTranscript(workspaceId, childSessionId, 'flow-step');
   const activity = useMemo(
-    () => extractRecentActivity(liveTranscript.messages, liveTranscript.entities.tools, settled),
-    [liveTranscript.messages, liveTranscript.entities.tools, settled],
+    () =>
+      extractRecentActivity(
+        liveTranscript.messages,
+        liveTranscript.entities.tools,
+        canDeriveTranscriptOutput,
+      ),
+    [liveTranscript.messages, liveTranscript.entities.tools, canDeriveTranscriptOutput],
   );
   const visibleRuns = useMemo(
     () => indexVisibleRunEvidence(liveTranscript.messages),
@@ -1325,7 +1536,7 @@ function WorkflowStepBand({
   const fallbackAnswer = useFlowTaskAnswer(
     step.handle,
     !showTurnHistory && Boolean(step.handle) && !hasDirectOutput && !childSessionId,
-    settled,
+    canDeriveTranscriptOutput,
   );
 
   const parsedInput = useMemo(() => {
@@ -1337,7 +1548,7 @@ function WorkflowStepBand({
   const outputText =
     directOutputText ||
     activity.finalAnswer ||
-    fallbackAnswer.data?.trim() ||
+    (canDeriveTranscriptOutput ? fallbackAnswer.data?.trim() : undefined) ||
     undefined;
   const outputRaw = step.output !== undefined ? step.output : outputText;
 
@@ -1355,7 +1566,7 @@ function WorkflowStepBand({
 
   const subtext = flowStepSubtext(step);
   const showInput = step.kind !== 'action';
-  const showOutput = Boolean(step.handle || hasDirectOutput || (!settled && step.kind !== 'tool'));
+  const showOutput = Boolean(step.handle || hasDirectOutput || (isWorking && step.kind !== 'tool'));
   const showActionDetail = step.kind === 'action' && !showOutput;
   const noteLines = step.note
     ? step.note
@@ -1462,14 +1673,16 @@ function WorkflowStepBand({
       {!showTurnHistory && showOutput ? (
         <FlowPayloadSection
           dialogTitle={t`${ph({ name })}: Output`}
-          emptyMessage={
-            !settled
-              ? t`Hasn't returned yet. ${ph({ name })} is still working.`
-              : fallbackAnswer.isFetching ||
-                  (Boolean(childSessionId) && liveTranscript.transcript.isFetching)
-                ? t`Loading the output…`
-                : t`No output was recorded.`
-          }
+          emptyMessage={singleStepOutputEmptyMessage(
+            name,
+            step.status,
+            isWorking,
+            canDeriveTranscriptOutput,
+            fallbackAnswer.isFetching ||
+              (Boolean(childSessionId) && liveTranscript.transcript.isFetching),
+            activity.lastAssistantFailed,
+            activity.lastAssistantError,
+          )}
           label={t`Output`}
           previewLines={4}
           raw={outputRaw}
@@ -1542,7 +1755,11 @@ function MemberStepBand({
   onClose: () => void;
 }) {
   const name = member.perspective?.trim() || member.label;
-  const settled = !['running', 'waiting', 'proposed'].includes(member.status.tone);
+  const isWorking = ['running', 'waiting', 'proposed'].includes(member.status.tone);
+  const canDeriveTranscriptOutput =
+    member.status.tone === 'done' ||
+    member.status.tone === 'partial' ||
+    member.status.tone === 'blocked';
   const workspaceId = useLiveStore((state) =>
     sessionId ? (state.entities.sessions[sessionId]?.workspace_id ?? '') : '',
   );
@@ -1577,8 +1794,13 @@ function MemberStepBand({
 
   const liveTranscript = useLiveSessionTranscript(workspaceId, childSessionId, 'flow-step');
   const activity = useMemo(
-    () => extractRecentActivity(liveTranscript.messages, liveTranscript.entities.tools, settled),
-    [liveTranscript.messages, liveTranscript.entities.tools, settled],
+    () =>
+      extractRecentActivity(
+        liveTranscript.messages,
+        liveTranscript.entities.tools,
+        canDeriveTranscriptOutput,
+      ),
+    [liveTranscript.messages, liveTranscript.entities.tools, canDeriveTranscriptOutput],
   );
   const visibleRuns = useMemo(
     () => indexVisibleRunEvidence(liveTranscript.messages),
@@ -1594,7 +1816,7 @@ function MemberStepBand({
   const fallbackAnswer = useFlowTaskAnswer(
     member.handle,
     !showTurnHistory && Boolean(member.handle) && !hasDirectOutput && !childSessionId,
-    settled,
+    canDeriveTranscriptOutput,
   );
 
   const parsedInput = useMemo(() => {
@@ -1606,7 +1828,7 @@ function MemberStepBand({
   const outputText =
     directOutputText ||
     activity.finalAnswer ||
-    fallbackAnswer.data?.trim() ||
+    (canDeriveTranscriptOutput ? fallbackAnswer.data?.trim() : undefined) ||
     undefined;
   const outputRaw = member.output !== undefined ? member.output : outputText;
 
@@ -1666,14 +1888,16 @@ function MemberStepBand({
       {!showTurnHistory ? (
         <FlowPayloadSection
           dialogTitle={t`${ph({ name })}: Output`}
-          emptyMessage={
-            !settled
-              ? t`Hasn't returned yet. ${ph({ name })} is still working.`
-              : fallbackAnswer.isFetching ||
-                  (Boolean(childSessionId) && liveTranscript.transcript.isFetching)
-                ? t`Loading the output…`
-                : t`No output was recorded.`
-          }
+          emptyMessage={singleStepOutputEmptyMessage(
+            name,
+            member.status,
+            isWorking,
+            canDeriveTranscriptOutput,
+            fallbackAnswer.isFetching ||
+              (Boolean(childSessionId) && liveTranscript.transcript.isFetching),
+            activity.lastAssistantFailed,
+            activity.lastAssistantError,
+          )}
           label={t`Output`}
           previewLines={4}
           raw={outputRaw}

@@ -286,6 +286,13 @@ export function flowCallStatus(status: string, outcome?: string, stall?: string)
         word: t({ message: 'started', context: 'flow step state' }),
         tone: 'running',
       };
+    case 'awaiting_input':
+      return {
+        value: 'waiting_user',
+        label: t`Awaiting input`,
+        word: t({ message: 'awaiting input', context: 'flow step state' }),
+        tone: 'waiting',
+      };
     case 'pending':
     case 'queued':
       return {
@@ -568,10 +575,10 @@ function normalizeTurnRunId(value: string | undefined): string | undefined {
 }
 
 /**
- * Preserve per-turn identity (`run_id`) and direct payloads when a workflow
- * execution/view row and its underlying `calls[]` record both carry `turns`.
- * Only merges when a single unambiguous entry matches by `(turn, invocation)`
- * or by unique `turn` when invocation is absent.
+ * Preserve per-turn identity (`run_id`, `output_run_id`) and direct payloads
+ * when a workflow execution/view row and its underlying `calls[]` record both
+ * carry `turns`. Only merges when a single unambiguous entry matches by
+ * `(turn, invocation)` or by unique `turn` when invocation is absent.
  */
 function mergeFlowCallTurns(
   primary: readonly FlowCallTurn[] | undefined,
@@ -582,6 +589,7 @@ function mergeFlowCallTurns(
 
   return primary.map((entry) => {
     const entryRunId = normalizeTurnRunId(entry.run_id);
+    const entryOutputRunId = normalizeTurnRunId(entry.output_run_id);
     const hasInvocation = entry.invocation.trim().length > 0;
     const exactMatches = hasInvocation
       ? fallback.filter(
@@ -600,11 +608,15 @@ function mergeFlowCallTurns(
     if (fallbackMatches.length !== 1) return entry;
     const match = fallbackMatches[0]!;
     const matchRunId = normalizeTurnRunId(match.run_id);
+    const matchOutputRunId = normalizeTurnRunId(match.output_run_id);
     if (entryRunId && matchRunId && entryRunId !== matchRunId) return entry;
+    if (entryOutputRunId && matchOutputRunId && entryOutputRunId !== matchOutputRunId) return entry;
     const mergedRunId = entryRunId ?? matchRunId;
+    const mergedOutputRunId = entryOutputRunId ?? matchOutputRunId;
     return {
       ...entry,
       ...(mergedRunId ? { run_id: mergedRunId } : {}),
+      ...(mergedOutputRunId ? { output_run_id: mergedOutputRunId } : {}),
       ...(entry.input === undefined && match.input !== undefined ? { input: match.input } : {}),
       ...(entry.output === undefined && match.output !== undefined ? { output: match.output } : {}),
       ...(entry.answer === undefined && match.answer !== undefined ? { answer: match.answer } : {}),
