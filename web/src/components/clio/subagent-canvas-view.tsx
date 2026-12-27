@@ -2,8 +2,9 @@ import type { Artifact, RunState, SubagentRun } from '@clio/core/v3';
 import { ArrowUpLeftIcon, WorkflowIcon } from 'lucide-react';
 import { useContext, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import { useActiveModelOptions } from '@/hooks/use-active-model-options';
-import { useFlowRun, useFlowTaskRecord } from '@/hooks/use-flow-run';
+import { useFlowRun, useFlowTaskRecord, useParentFlowRefresh } from '@/hooks/use-flow-run';
 import { useLiveSessionTranscript } from '@/hooks/use-live-session-transcript';
 import { useNow } from '@/hooks/use-now';
 import { useWorkspaceCapabilities } from '@/hooks/use-workspace-capabilities';
@@ -154,10 +155,18 @@ export function ClioSubagentCanvasView({
     [liveSubagent, subagent],
   );
   const childSessionId = storeSubagent.child_session_id;
-  const { entities, messages, transcript, earlier } = useLiveSessionTranscript(
+  const parentSessionId = activeSessionId || storeSubagent.session_id;
+  const { refresh: refreshParentFlow } = useParentFlowRefresh(
+    parentSessionId,
+    undefined,
+    childSessionId,
+    storeSubagent.id,
+  );
+  const { entities, messages, transcript, earlier, history } = useLiveSessionTranscript(
     workspaceId,
     childSessionId,
     'canvas',
+    { onAuthoritativeRestore: refreshParentFlow },
   );
   // The child's live turn, as the main conversation knows its own: the running
   // activity stays open step by step and folds once the answer begins.
@@ -294,12 +303,30 @@ export function ClioSubagentCanvasView({
         </>
       }
     >
-      {transcript.error && messages.length > 0 ? (
-        <Alert className="m-3 mb-0" variant="destructive">
-          <AlertTitle>{t`Child transcript unavailable`}</AlertTitle>
-          <AlertDescription>{transcript.error.message}</AlertDescription>
-        </Alert>
-      ) : null}
+      {(() => {
+        const gapError =
+          history.status === 'partial' && history.reason === 'gap' ? history.error : undefined;
+        const bannerError = transcript.error?.message ?? gapError;
+        if (!bannerError || (!gapError && messages.length === 0)) return null;
+        return (
+          <Alert className="m-3 mb-0" variant="destructive">
+            <AlertTitle>{t`Child transcript unavailable`}</AlertTitle>
+            <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+              <span>{bannerError}</span>
+              <Button
+                size="xs"
+                variant="outline"
+                disabled={transcript.isFetching}
+                onClick={() => {
+                  void transcript.refetch();
+                }}
+              >
+                {transcript.isFetching ? t`Reloading…` : t`Reload`}
+              </Button>
+            </AlertDescription>
+          </Alert>
+        );
+      })()}
       {flowData ? (
         <div className="shrink-0 border-b px-3 py-2">
           <FlowRunCard

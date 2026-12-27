@@ -35,6 +35,13 @@ import {
 } from '@/lib/connection-attempt';
 import { FrameBatcher } from '@/lib/streaming/frame-batcher';
 import {
+  isReplayablePostGapFrame,
+  MAX_GAP_OVERFLOW_RESYNCS,
+  MAX_GAP_RECOVERY_ATTEMPTS,
+  missedPostGapOverflow,
+  PostGapFrameBuffer,
+} from '@/lib/streaming/gap-recovery';
+import {
   abortableDelay,
   nextReconnectDelay,
   streamReconnectStep,
@@ -249,39 +256,9 @@ export function useSessionLiveStream({
     let gapRetryAttempts = 0;
     let gapOverflowResyncs = 0;
     let gapRetryDelay = STREAM_RECONNECT_BASE_MS;
-    let postGapFrames: TransportFrame[] = [];
-    let postGapOverflowed = false;
-    let postGapOverflowMaxCursor: number | null = null;
-    let postGapOverflowHasUnbounded = false;
+    const postGapBuffer = new PostGapFrameBuffer();
     let activeConnectedAt = 0;
     let activeStreamLive = false;
-    const resetPostGapBuffer = () => {
-      postGapFrames = [];
-      postGapOverflowed = false;
-      postGapOverflowMaxCursor = null;
-      postGapOverflowHasUnbounded = false;
-    };
-    const recordPostGapFrame = (frame: TransportFrame) => {
-      if (
-        frame.eventName === 'stream.gap' ||
-        frame.eventName === 'stream.live' ||
-        frame.eventName === 'stream.heartbeat'
-      ) {
-        return;
-      }
-      if (postGapFrames.length < MAX_POST_GAP_BUFFER) {
-        postGapFrames.push(frame);
-        return;
-      }
-      postGapOverflowed = true;
-      const pos = parseTimelineCursor(frame.cursor);
-      if (pos !== null) {
-        postGapOverflowMaxCursor =
-          postGapOverflowMaxCursor === null ? pos : Math.max(postGapOverflowMaxCursor, pos);
-      } else {
-        postGapOverflowHasUnbounded = true;
-      }
-    };
     const abortGapReconcile = (clearPending = true) => {
       gapGeneration += 1;
       if (gapReconcileController) {
@@ -292,7 +269,7 @@ export function useSessionLiveStream({
         gapRetryController.abort();
         gapRetryController = null;
       }
-      resetPostGapBuffer();
+      postGapBuffer.reset();
       if (clearPending) {
         gapRecoveryPending = false;
         gapRetryAttempts = 0;
@@ -466,9 +443,12 @@ export function useSessionLiveStream({
         queryClient.invalidateQueries({
           queryKey: externalAgentQueryKeys.diff(scope, sessionId),
         }),
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.key('task-flow', scope, sessionId),
-          predicate: (query) => refreshedByStream(query, queryClient),
+        // A disconnect snapshot absorbs any rewind/restore at or below its
+        // cursor with no replay, so refresh settled task-flow reads for the
+        // affected session and its known parent without broad settled polling.
+        invalidateFlowRunsForHistoryRestore(queryClient, scope, {
+          sessionId,
+          parentSessionId: knownParentSessionId(queryClient, settings.endpoint, sessionId, true),
         }),
         queryClient.invalidateQueries({
           queryKey: queryKeys.key('flow-questions', scope, sessionId),
@@ -524,11 +504,7 @@ export function useSessionLiveStream({
           return;
         }
         batcher.flush();
-        const buffered = postGapFrames;
-        const overflowed = postGapOverflowed;
-        const overflowMaxCursor = postGapOverflowMaxCursor;
-        const overflowUnbounded = postGapOverflowHasUnbounded;
-        resetPostGapBuffer();
+        const buffered = postGapBuffer.take();
         gapReconcileController = null;
         const snapshotFloor = parseSnapshotCursor(transcript.cursor);
         const reconciledCursor =
@@ -561,9 +537,10 @@ export function useSessionLiveStream({
           cursor: reconciledCursor,
           revisions: {},
         });
-        const framesToReplay = buffered.filter((candidate) =>
+        const framesToReplay = buffered.frames.filter((candidate) =>
           isReplayablePostGapFrame(candidate, snapshotFloor, transcript.cursor),
         );
+        const replayedFlowRefreshSessionIds = new Set<string>();
         if (framesToReplay.length > 0) {
           applyFrames(framesToReplay);
           for (const replayed of framesToReplay) {
@@ -592,7 +569,11 @@ export function useSessionLiveStream({
               invalidateA2uiSessionCatalogs(queryClient, scope, sessionId);
             }
             if (replayed.eventName === 'session.undo' || replayed.eventName === 'session.rewind') {
-              runAuthoritativeHistoryRefresh(frameScopeSessionId(replayed) ?? sessionId);
+              const targetSessionId = frameScopeSessionId(replayed) ?? sessionId;
+              if (!replayedFlowRefreshSessionIds.has(targetSessionId)) {
+                replayedFlowRefreshSessionIds.add(targetSessionId);
+                runAuthoritativeHistoryRefresh(targetSessionId);
+              }
             }
           }
         }
@@ -602,13 +583,7 @@ export function useSessionLiveStream({
         } else if (transcript.cursor !== undefined) {
           resumeCursor = reconciledCursor;
         }
-        const missedOverflowTail =
-          overflowed &&
-          (overflowUnbounded ||
-            snapshotFloor === null ||
-            overflowMaxCursor === null ||
-            overflowMaxCursor > snapshotFloor);
-        if (missedOverflowTail) {
+        if (missedPostGapOverflow(buffered, snapshotFloor)) {
           gapRetryAttempts = 0;
           if (gapOverflowResyncs === 0) {
             gapOverflowResyncs = 1;
@@ -690,10 +665,23 @@ export function useSessionLiveStream({
             queryKey: externalAgentQueryKeys.settings(scope, sessionId),
             exact: true,
           }),
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.key('task-flow', scope, sessionId),
-            predicate: (query) => refreshedByStream(query, queryClient),
-          }),
+          // A gap snapshot absorbs any rewind/restore at or below its cursor
+          // with no replay, so refresh settled task-flow reads for the affected
+          // session and its known parent unless a replayed history event for
+          // this session already triggered it above.
+          ...(!replayedFlowRefreshSessionIds.has(sessionId)
+            ? [
+                invalidateFlowRunsForHistoryRestore(queryClient, scope, {
+                  sessionId,
+                  parentSessionId: knownParentSessionId(
+                    queryClient,
+                    settings.endpoint,
+                    sessionId,
+                    true,
+                  ),
+                }),
+              ]
+            : []),
           queryClient.invalidateQueries({
             queryKey: queryKeys.key('flow-questions', scope, sessionId),
             predicate: (query) => refreshedByStream(query, queryClient),
@@ -717,7 +705,7 @@ export function useSessionLiveStream({
           return;
         }
         gapReconcileController = null;
-        resetPostGapBuffer();
+        postGapBuffer.reset();
         gapRecoveryPending = true;
         setStreamError(
           error instanceof Error
@@ -831,7 +819,7 @@ export function useSessionLiveStream({
               // on retry backoff after a failed read, never flip back to 'live'
               // or trigger per-frame reads.
               if (gapReconcileController !== null) {
-                recordPostGapFrame(frame);
+                postGapBuffer.push(frame);
               }
               const notice = streamNoticeForFrame(frame);
               if (notice)
@@ -1428,10 +1416,6 @@ class QueryInvalidationBatcher {
   }
 }
 
-const MAX_POST_GAP_BUFFER = 2_048;
-const MAX_GAP_RECOVERY_ATTEMPTS = 5;
-const MAX_GAP_OVERFLOW_RESYNCS = 4;
-
 function nextReconciledSessionCursors(
   current: Record<string, number> | undefined,
   sessionId: string,
@@ -1479,26 +1463,6 @@ function frameScopeSessionId(frame: TransportFrame): string | undefined {
     return data.payload.id;
   }
   return undefined;
-}
-
-function isReplayablePostGapFrame(
-  frame: TransportFrame,
-  snapshotFloor: number | null,
-  snapshotCursor: string | undefined,
-): boolean {
-  if (frame.eventName === 'stream.gap' || frame.eventName === 'stream.live') return false;
-  const framePos = parseTimelineCursor(frame.cursor);
-  if (framePos !== null) {
-    return snapshotFloor === null || framePos > snapshotFloor;
-  }
-  if (frame.cursor !== '' && frame.cursor !== '0') {
-    return frame.cursor !== snapshotCursor;
-  }
-  // Cursor-less transient frames: only idempotent snapshots/lifecycles are safe to
-  // replay after reconcile; never replay cursor-less append deltas.
-  return (
-    frame.eventName === 'a2ui.surface.upserted' || frame.eventName.startsWith('a2ui.action.')
-  );
 }
 
 function latestCursor(
