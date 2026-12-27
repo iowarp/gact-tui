@@ -1,7 +1,8 @@
-import type { ClioRepository, Session } from '@clio/core/v3';
+import { TransportError, type ClioRepository, type Session } from '@clio/core/v3';
 import { SearchIcon } from 'lucide-react';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { deleteFailure } from '@/lib/resource-delete';
 import type { AgentAnswerTextSelection, SelectionAction } from '@/lib/selection-actions';
 import { useRepository } from './use-repository';
 import { useSelectionAction } from './use-selection-action';
@@ -47,9 +48,79 @@ interface HeldAside {
   opening: boolean;
 }
 
-interface ActiveSide {
+interface TrackedSide {
   session: Session;
+  parentSessionId: string;
   repository: ClioRepository;
+}
+
+interface PendingOpen {
+  token: number;
+  parentSessionId: string;
+  repository: ClioRepository;
+}
+
+interface ActiveScope {
+  epoch: number;
+  sessionId: string;
+  repository: ClioRepository;
+}
+
+// Serialize side-session create POSTs per (repository, parentSessionId) so an
+// earlier in-flight create cannot arrive after a newer selection and retire it.
+const createQueuesByRepository = new WeakMap<ClioRepository, Map<string, Promise<void>>>();
+
+function enqueueParentCreate(
+  repository: ClioRepository,
+  parentSessionId: string,
+  run: () => Promise<void>,
+): Promise<void> {
+  let queues = createQueuesByRepository.get(repository);
+  if (!queues) {
+    queues = new Map();
+    createQueuesByRepository.set(repository, queues);
+  }
+  const previous = queues.get(parentSessionId) ?? Promise.resolve();
+  const next = previous.then(run, run);
+  const tail = next.then(
+    () => undefined,
+    () => undefined,
+  );
+  queues.set(parentSessionId, tail);
+  void tail.finally(() => {
+    const currentQueues = createQueuesByRepository.get(repository);
+    if (currentQueues?.get(parentSessionId) === tail) {
+      currentQueues.delete(parentSessionId);
+      if (currentQueues.size === 0) {
+        createQueuesByRepository.delete(repository);
+      }
+    }
+  });
+  return next;
+}
+
+function isSideSessionAlreadyGone(error: unknown): boolean {
+  const transportError =
+    error instanceof TransportError
+      ? error
+      : error instanceof Error && error.cause instanceof TransportError
+        ? error.cause
+        : undefined;
+  if (!transportError) return false;
+  return (
+    transportError.status === 404 ||
+    transportError.status === 410 ||
+    transportError.code === 'not_found' ||
+    transportError.code === 'session_not_found'
+  );
+}
+
+function closeFailureDescription(error: unknown): string {
+  if (error instanceof Error) {
+    const described = deleteFailure(error).trim();
+    if (described) return described;
+  }
+  return t`The service rejected it.`;
 }
 
 /**
@@ -76,33 +147,65 @@ export function useMoreDetails(
   });
   const current =
     held.sessionId === sessionId && held.repository === repository ? held : undefined;
-  const sideRef = useRef<ActiveSide | undefined>(undefined);
-  const unretiredSideRef = useRef<ActiveSide | undefined>(undefined);
+  const sideRef = useRef<TrackedSide | undefined>(undefined);
+  const unretiredSideRef = useRef<TrackedSide | undefined>(undefined);
+  const pendingOpenRef = useRef<PendingOpen | null>(null);
   const operationIdRef = useRef(0);
-  const openControllerRef = useRef<AbortController | null>(null);
+  const submitControllerRef = useRef<AbortController | null>(null);
+  const scopeEpochRef = useRef(0);
+  const activeScopeRef = useRef<ActiveScope | null>({
+    epoch: 0,
+    sessionId,
+    repository,
+  });
   const routeRef = useRef(route);
   useLayoutEffect(() => {
     routeRef.current = route;
   }, [route]);
 
-  const discardActive = useCallback((active: ActiveSide | undefined) => {
-    if (!active) return;
-    void active.repository.deleteSession(active.session.id).catch((error: unknown) => {
-      toast.error(t`The side conversation was not closed`, {
-        description: error instanceof Error ? error.message : t`The service rejected it.`,
+  const deleteSideSession = useCallback((target: TrackedSide, originScopeEpoch: number) => {
+    if (sideRef.current?.session.id === target.session.id) return;
+    void target.repository.deleteSession(target.session.id).catch((error: unknown) => {
+      if (isSideSessionAlreadyGone(error)) return;
+      const scope = activeScopeRef.current;
+      const inCurrentScope =
+        scope !== null &&
+        scope.epoch === originScopeEpoch &&
+        scope.repository === target.repository &&
+        scope.sessionId === target.parentSessionId &&
+        !sideRef.current &&
+        !pendingOpenRef.current;
+      if (inCurrentScope) {
+        toast.error(t`The side conversation was not closed`, {
+          id: `more-details-close:${target.session.id}`,
+          description: closeFailureDescription(error),
+        });
+        return;
+      }
+      console.warn('More details side conversation cleanup failed', {
+        parentSessionId: target.parentSessionId,
+        sideSessionId: target.session.id,
+        error,
       });
     });
   }, []);
 
-  const disposeAbandoned = useCallback(
-    (session: Session, originatingRepository: ClioRepository) => {
-      if (sideRef.current?.session.id === session.id) return;
-      void originatingRepository.deleteSession(session.id).catch(() => {
-        // Abandoned creations may already be retired by a replacement open or belong
-        // to a closed/switched connection; never surface late errors across selections.
-      });
+  const teardownTrackedSides = useCallback(
+    (originScopeEpoch: number) => {
+      operationIdRef.current += 1;
+      pendingOpenRef.current = null;
+      submitControllerRef.current?.abort();
+      submitControllerRef.current = null;
+      const active = sideRef.current;
+      const unretired = unretiredSideRef.current;
+      sideRef.current = undefined;
+      unretiredSideRef.current = undefined;
+      if (active) deleteSideSession(active, originScopeEpoch);
+      if (unretired && unretired.session.id !== active?.session.id) {
+        deleteSideSession(unretired, originScopeEpoch);
+      }
     },
-    [],
+    [deleteSideSession],
   );
 
   const submit = useCallback(
@@ -132,18 +235,24 @@ export function useMoreDetails(
   const open = useCallback(
     async (target: AgentAnswerTextSelection) => {
       const token = ++operationIdRef.current;
-      openControllerRef.current?.abort();
-      const controller = new AbortController();
-      openControllerRef.current = controller;
+      submitControllerRef.current?.abort();
+      submitControllerRef.current = null;
 
       const originatingRepository = repository;
+      const originatingSessionId = sessionId;
+      const originScopeEpoch = activeScopeRef.current?.epoch ?? scopeEpochRef.current;
       const previousSide = sideRef.current;
       sideRef.current = undefined;
       if (previousSide) {
         unretiredSideRef.current = previousSide;
       }
+      pendingOpenRef.current = {
+        token,
+        parentSessionId: originatingSessionId,
+        repository: originatingRepository,
+      };
       setHeld({
-        sessionId,
+        sessionId: originatingSessionId,
         repository: originatingRepository,
         selection: target,
         opening: true,
@@ -151,40 +260,79 @@ export function useMoreDetails(
 
       let created: Session | undefined;
       try {
-        created = await originatingRepository.openSideSession(
-          sessionId,
-          { text: target.text, message_id: target.messageId },
-          controller.signal,
-        );
-        if (operationIdRef.current !== token) {
-          disposeAbandoned(created, originatingRepository);
-          return;
-        }
-        // The service retired any earlier aside of this parent when it opened this one.
-        unretiredSideRef.current = undefined;
-        sideRef.current = { session: created, repository: originatingRepository };
-        setHeld({
-          sessionId,
-          repository: originatingRepository,
-          side: created,
-          selection: target,
-          opening: false,
+        await enqueueParentCreate(originatingRepository, originatingSessionId, async () => {
+          if (operationIdRef.current !== token) return;
+          // Do not abort a dispatched create POST: the service does not roll back on
+          // HTTP loss, so we must observe the returned ID to dispose obsolete creates.
+          const nextSide = await originatingRepository.openSideSession(originatingSessionId, {
+            text: target.text,
+            message_id: target.messageId,
+          });
+          // The service retired any earlier aside of this parent when it opened nextSide.
+          if (
+            unretiredSideRef.current?.parentSessionId === originatingSessionId &&
+            unretiredSideRef.current.repository === originatingRepository
+          ) {
+            unretiredSideRef.current = undefined;
+          }
+          const tracked: TrackedSide = {
+            session: nextSide,
+            parentSessionId: originatingSessionId,
+            repository: originatingRepository,
+          };
+          if (operationIdRef.current !== token) {
+            const pending = pendingOpenRef.current;
+            if (
+              pending &&
+              pending.parentSessionId === originatingSessionId &&
+              pending.repository === originatingRepository
+            ) {
+              unretiredSideRef.current = tracked;
+            } else {
+              deleteSideSession(tracked, originScopeEpoch);
+            }
+            return;
+          }
+          created = nextSide;
+          if (pendingOpenRef.current?.token === token) {
+            pendingOpenRef.current = null;
+          }
+          sideRef.current = tracked;
+          setHeld({
+            sessionId: originatingSessionId,
+            repository: originatingRepository,
+            side: nextSide,
+            selection: target,
+            opening: false,
+          });
         });
-        await submit(
-          originatingRepository,
-          created,
-          firstAsideQuestion(target.text),
-          controller.signal,
-        );
+        if (!created || operationIdRef.current !== token) return;
+        const submitController = new AbortController();
+        submitControllerRef.current = submitController;
+        try {
+          await submit(
+            originatingRepository,
+            created,
+            firstAsideQuestion(target.text),
+            submitController.signal,
+          );
+        } finally {
+          if (submitControllerRef.current === submitController) {
+            submitControllerRef.current = null;
+          }
+        }
       } catch (error) {
         if (operationIdRef.current !== token) return;
+        if (pendingOpenRef.current?.token === token) {
+          pendingOpenRef.current = null;
+        }
         if (!created && unretiredSideRef.current) {
           const unretired = unretiredSideRef.current;
           unretiredSideRef.current = undefined;
-          disposeAbandoned(unretired.session, unretired.repository);
+          deleteSideSession(unretired, originScopeEpoch);
         }
         setHeld((prev) =>
-          prev.sessionId === sessionId &&
+          prev.sessionId === originatingSessionId &&
           prev.repository === originatingRepository &&
           prev.selection === target
             ? { ...prev, opening: false }
@@ -193,48 +341,27 @@ export function useMoreDetails(
         toast.error(t`More details is unavailable`, {
           description: error instanceof Error ? error.message : t`The service rejected it.`,
         });
-      } finally {
-        if (openControllerRef.current === controller) {
-          openControllerRef.current = null;
-        }
       }
     },
-    [disposeAbandoned, repository, sessionId, submit],
+    [deleteSideSession, repository, sessionId, submit],
   );
 
   const close = useCallback(() => {
-    operationIdRef.current += 1;
-    openControllerRef.current?.abort();
-    openControllerRef.current = null;
-    const active = sideRef.current;
-    const unretired = unretiredSideRef.current;
-    sideRef.current = undefined;
-    unretiredSideRef.current = undefined;
+    const originScopeEpoch = activeScopeRef.current?.epoch ?? scopeEpochRef.current;
+    teardownTrackedSides(originScopeEpoch);
     setHeld({ sessionId, repository, opening: false });
-    discardActive(active);
-    if (unretired && unretired.session.id !== active?.session.id) {
-      disposeAbandoned(unretired.session, unretired.repository);
-    }
-  }, [discardActive, disposeAbandoned, repository, sessionId]);
+  }, [repository, sessionId, teardownTrackedSides]);
 
   // Leaving the session, switching connections, or unmounting closes any aside and
   // invalidates in-flight opens so late creations are disposed on their originating service.
-  useEffect(
-    () => () => {
-      operationIdRef.current += 1;
-      openControllerRef.current?.abort();
-      openControllerRef.current = null;
-      const active = sideRef.current;
-      const unretired = unretiredSideRef.current;
-      sideRef.current = undefined;
-      unretiredSideRef.current = undefined;
-      discardActive(active);
-      if (unretired && unretired.session.id !== active?.session.id) {
-        disposeAbandoned(unretired.session, unretired.repository);
-      }
-    },
-    [discardActive, disposeAbandoned, repository, sessionId],
-  );
+  useLayoutEffect(() => {
+    const epoch = ++scopeEpochRef.current;
+    activeScopeRef.current = { epoch, sessionId, repository };
+    return () => {
+      activeScopeRef.current = null;
+      teardownTrackedSides(epoch);
+    };
+  }, [repository, sessionId, teardownTrackedSides]);
 
   const ask = useCallback(
     async (text: string, expectedSideId?: string) => {
