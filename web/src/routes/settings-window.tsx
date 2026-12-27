@@ -31,7 +31,7 @@ import { SettingsWindowCloseContext } from '@/lib/settings-window-close';
 import {
   arrivedFromSearch,
   historyIndex,
-  settingsBackgroundRoute,
+  settingsBackgroundRouteForConnection,
   settingsCloseStep,
   settingsWorkspaceFromState,
   withoutSearchArrival,
@@ -102,7 +102,7 @@ export function SettingsWindow() {
   const markSectionsLoaded = useCallback(() => setSectionsLoaded(true), []);
   const settingsScope = connectionScope(settings);
   const workspaceRoute = returnRouteFromState(location.state, settings.endpoint, settingsScope);
-  const background = settingsBackgroundRoute(location, settings.endpoint, settingsScope);
+  const background = settingsBackgroundRouteForConnection(location, settings);
   const [searchParams] = useSearchParams();
   // `?q=` is the filtered window (Ctrl ? from the global search): its field stays
   // while the query is edited, even empty, until Esc clears it.
