@@ -1,6 +1,14 @@
-import type { Message, Session } from '@clio/core/v3';
+import type { ClioRepository, Message, Session } from '@clio/core/v3';
 import { EyeIcon, MessageSquareQuoteIcon, QuoteIcon, SendIcon } from 'lucide-react';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import {
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -14,8 +22,11 @@ import {
   resolveTranscriptRecoveryState,
   useLiveSessionTranscript,
 } from '@/hooks/use-live-session-transcript';
+import { connectionIdentityKey } from '@/lib/connection-scope';
 import type { AgentAnswerTextSelection } from '@/lib/selection-actions';
 import { isSessionActive } from '@/lib/session-state';
+import { useConnectionSettings } from '@/providers/connection-provider';
+import { RepositoryOverride } from '@/providers/repository-override-context';
 import { ClioConversation } from './conversation';
 import { ClioStatus } from './status';
 import { TranscriptRecoveryAlert } from './transcript-inline-states';
@@ -30,6 +41,18 @@ export interface ClioMoreDetailsPanelProps {
   onClose: () => void;
   /** Attach an aside answer to the main composer as a quote. */
   onAddToChat: (text: string) => void;
+}
+
+const overrideConnectionIds = new WeakMap<ClioRepository, number>();
+let nextOverrideConnectionId = 0;
+
+function overrideConnectionId(repository: ClioRepository): number {
+  let id = overrideConnectionIds.get(repository);
+  if (id === undefined) {
+    id = ++nextOverrideConnectionId;
+    overrideConnectionIds.set(repository, id);
+  }
+  return id;
 }
 
 /** An answer's final prose: its last text block (earlier ones narrate the work). */
@@ -54,21 +77,41 @@ export function ClioMoreDetailsPanel({
   onClose,
   onAddToChat,
 }: ClioMoreDetailsPanelProps) {
-  const [draft, setDraft] = useState('');
-  const [askingSideId, setAskingSideId] = useState<string | null>(null);
-  const [askError, setAskError] = useState<{ sideId: string; message: string } | null>(null);
-  const activeSideIdRef = useRef<string | undefined>(side?.id);
+  const override = useContext(RepositoryOverride);
+  const { settings } = useConnectionSettings();
+  const connectionKey = override
+    ? `override:${overrideConnectionId(override)}`
+    : `connection:${connectionIdentityKey(settings)}`;
+  const activeAsideKey = side
+    ? JSON.stringify([connectionKey, workspaceId, side.id, side.created_at])
+    : undefined;
+
+  const [trackedAsideKey, setTrackedAsideKey] = useState<string | undefined>(activeAsideKey);
+  const [draftState, setDraftState] = useState<{ key: string; text: string } | null>(null);
+  const [askingKey, setAskingKey] = useState<string | null>(null);
+  const [askError, setAskError] = useState<{ key: string; message: string } | null>(null);
+  if (trackedAsideKey !== activeAsideKey) {
+    setTrackedAsideKey(activeAsideKey);
+    setDraftState(null);
+    setAskingKey(null);
+    setAskError(null);
+  }
+  const activeAsideKeyRef = useRef<string | undefined>(activeAsideKey);
   const mountedRef = useRef(true);
-  const inFlightAskRef = useRef<{ token: number; sideId: string } | null>(null);
+  const inFlightAskRef = useRef<{ token: number; asideKey: string } | null>(null);
   const askTokenRef = useRef(0);
   useLayoutEffect(() => {
-    activeSideIdRef.current = side?.id;
-  }, [side?.id]);
+    activeAsideKeyRef.current = activeAsideKey;
+    askTokenRef.current += 1;
+    inFlightAskRef.current = null;
+  }, [activeAsideKey]);
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
-      activeSideIdRef.current = undefined;
+      activeAsideKeyRef.current = undefined;
+      askTokenRef.current += 1;
+      inFlightAskRef.current = null;
     };
   }, []);
   const { entities, messages, transcript, earlier, history, isReloading, reload } =
@@ -87,9 +130,10 @@ export function ClioMoreDetailsPanel({
   const answering = Boolean(
     side && isSessionActive(entities.sessions[side.id]?.state ?? 'completed'),
   );
-  const asking = Boolean(side && askingSideId === side.id);
+  const draft = activeAsideKey && draftState?.key === activeAsideKey ? draftState.text : '';
+  const asking = Boolean(activeAsideKey && askingKey === activeAsideKey);
   const visibleAskError =
-    side && askError && askError.sideId === side.id ? askError.message : undefined;
+    activeAsideKey && askError?.key === activeAsideKey ? askError.message : undefined;
   const canAsk = Boolean(side && !asking && !answering && draft.trim());
   const recovery = resolveTranscriptRecoveryState({
     active: Boolean(side),
@@ -110,33 +154,42 @@ export function ClioMoreDetailsPanel({
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const targetSideId = side?.id;
+    const targetAsideKey = activeAsideKey;
     const sentDraft = draft;
     const text = sentDraft.trim();
-    if (!targetSideId || !text || answering) return;
-    if (inFlightAskRef.current?.sideId === targetSideId) return;
+    if (!targetSideId || !targetAsideKey || !text || answering) return;
+    if (inFlightAskRef.current?.asideKey === targetAsideKey) return;
 
     const token = ++askTokenRef.current;
-    inFlightAskRef.current = { token, sideId: targetSideId };
-    setAskingSideId(targetSideId);
-    setAskError((current) => (current?.sideId === targetSideId ? null : current));
+    inFlightAskRef.current = { token, asideKey: targetAsideKey };
+    setAskingKey(targetAsideKey);
+    setAskError((current) => (current?.key === targetAsideKey ? null : current));
     try {
       const sent = await onAsk(text, targetSideId);
-      if (sent === false || activeSideIdRef.current !== targetSideId) return;
-      setDraft((current) => (current === sentDraft ? '' : current));
+      if (
+        sent === false ||
+        askTokenRef.current !== token ||
+        activeAsideKeyRef.current !== targetAsideKey
+      ) {
+        return;
+      }
+      setDraftState((current) =>
+        current && current.key === targetAsideKey && current.text === sentDraft ? null : current,
+      );
     } catch (error) {
-      if (activeSideIdRef.current !== targetSideId) return;
+      if (askTokenRef.current !== token || activeAsideKeyRef.current !== targetAsideKey) return;
       const message =
         error instanceof Error && error.message.trim()
           ? error.message
           : t`The service rejected it.`;
-      setAskError({ sideId: targetSideId, message });
+      setAskError({ key: targetAsideKey, message });
     } finally {
       if (inFlightAskRef.current?.token === token) {
         inFlightAskRef.current = null;
       }
       if (mountedRef.current) {
-        setAskingSideId((current) =>
-          askTokenRef.current === token && current === targetSideId ? null : current,
+        setAskingKey((current) =>
+          askTokenRef.current === token && current === targetAsideKey ? null : current,
         );
       }
     }
@@ -208,7 +261,10 @@ export function ClioMoreDetailsPanel({
             aria-label={t`Ask a follow-up question`}
             className="min-h-16 resize-none text-sm"
             disabled={!side}
-            onChange={(event) => setDraft(event.target.value)}
+            onChange={(event) => {
+              if (!activeAsideKey) return;
+              setDraftState({ key: activeAsideKey, text: event.target.value });
+            }}
             onKeyDown={(event) => {
               if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                 event.preventDefault();
