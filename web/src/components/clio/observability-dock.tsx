@@ -20,6 +20,7 @@ import { ActivityRecordFooter, ProvenanceSourceBar } from './observability-prove
 import { WorkspaceFoldersBar } from './workspace-folders';
 import { ClioStatus } from './status';
 import { isQuestionWaitTool } from './question-tool-presentation';
+import { taskFlow } from './task-flow-state';
 import {
   asyncProcessHandle,
   filterActivityTimelineHistoryProcesses,
@@ -214,7 +215,7 @@ export function ClioObservabilityView({
             timelineProcesses.some((candidate) => candidate.kind === 'agent')) ||
             // A started flow is its process row, labelled as the flow's run.
             ((tool.name === 'run_flow' || tool.name === 'run_workflow') &&
-              timelineProcesses.some((candidate) => candidate.flow)))
+              timelineProcesses.some((candidate) => Boolean(taskFlow(candidate)))))
         ) {
           return [];
         }
@@ -278,7 +279,7 @@ export function ClioObservabilityView({
               settled && !Number.isNaN(opened) && !Number.isNaN(closed) && closed >= opened
                 ? compactDuration(closed - opened)
                 : undefined;
-            const flowHandle = process.flow ? handle : undefined;
+            const flowHandle = taskFlow(process) ? handle : undefined;
             const onActivate =
               flowHandle && onOpenFlow
                 ? () => onOpenFlow(flowHandle, process.title)

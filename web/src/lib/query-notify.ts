@@ -1,4 +1,4 @@
-import { hashKey, QueryClientContext } from '@tanstack/react-query';
+import { hashKey, notifyManager, QueryClientContext } from '@tanstack/react-query';
 import type { QueryKey, QueryObserverResult } from '@tanstack/react-query';
 import { useCallback, useContext, useMemo, useSyncExternalStore } from 'react';
 
@@ -21,12 +21,15 @@ export function useQueryFetching(queryKey: QueryKey | undefined, enabled = true)
   const hash = queryKey ? hashKey(queryKey) : '';
   const active = Boolean(cache && queryKey) && enabled;
   const subscribe = useCallback(
-    (notify: () => void) =>
-      active && cache
-        ? cache.subscribe((event) => {
-            if (event.query.queryHash === hash) notify();
-          })
-        : () => {},
+    (notify: () => void) => {
+      if (!active || !cache) return () => {};
+      const onStoreChange = notifyManager.batchCalls(notify);
+      return cache.subscribe((event) => {
+        if (event.query.queryHash !== hash) return;
+        if (event.type !== 'added' && event.type !== 'updated' && event.type !== 'removed') return;
+        onStoreChange();
+      });
+    },
     [active, cache, hash],
   );
   const read = useMemo(

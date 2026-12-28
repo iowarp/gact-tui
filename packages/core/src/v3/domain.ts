@@ -397,6 +397,8 @@ export interface SubagentRun {
   result?: string;
   duration_ms?: number;
   model_choice?: ModelChoice;
+  /** Authoritative flow presence from task/process metadata when known. */
+  has_flow?: boolean;
   origin?: {
     kind: 'skill';
     name: string;
