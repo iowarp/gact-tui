@@ -85,6 +85,7 @@ import { useQueryFetching } from '@/lib/query-notify';
 import { buildSessionAttentionMap, sessionAttentionFor } from '@/lib/session-attention';
 import { DEFAULT_WORKSPACE_ID, workspaceName } from '@/lib/workspace-labels';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { useLiveStore } from '@/store/live-store';
 import {
   codeSessionRoute,
   codeWorktreeWorkspaceId,
@@ -125,20 +126,36 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
     limit: 50,
   });
 
-  const codeSessions = infiniteCodeSessions.data ?? NO_CODE_SESSIONS;
+  const allCodeSessions = infiniteCodeSessions.data ?? NO_CODE_SESSIONS;
+  // Direct Code threads only in the Code sidebar & landing list; delegated children
+  // stay owned by their parent session's Analytics/Tasks panel and still open in place
+  // when navigated to by URL.
+  const codeSessions = useMemo(
+    () => allCodeSessions.filter((item) => !item.parent_session_id?.trim()),
+    [allCodeSessions],
+  );
 
   const sessionId = routeSessionId.trim();
   const activeCodeSummary = useMemo(
-    () => (sessionId ? codeSessions.find((item) => item.id === sessionId) : undefined),
-    [codeSessions, sessionId],
+    () => (sessionId ? allCodeSessions.find((item) => item.id === sessionId) : undefined),
+    [allCodeSessions, sessionId],
   );
 
-  // Remember the active Code thread per connection so Agent <-> Code switches resume in place.
+  // Remember the active direct Code thread per connection so Agent <-> Code switches resume in place.
+  const liveSessionParentId = useLiveStore((state) =>
+    sessionId ? state.entities.sessions[sessionId]?.parent_session_id : undefined,
+  );
+  const activeCodeIsDelegated = Boolean(
+    activeCodeSummary?.parent_session_id?.trim() || liveSessionParentId?.trim(),
+  );
+  const activeCodeKnownDirect = Boolean(
+    activeCodeSummary && !activeCodeSummary.parent_session_id?.trim(),
+  );
   useEffect(() => {
-    if (sessionId) {
+    if (sessionId && activeCodeKnownDirect && !activeCodeIsDelegated) {
       rememberLastCodeSessionId(scope, sessionId);
     }
-  }, [scope, sessionId]);
+  }, [activeCodeIsDelegated, activeCodeKnownDirect, scope, sessionId]);
 
   const [newThreadDialog, setNewThreadDialog] = useState<{
     open: boolean;
@@ -158,7 +175,11 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
   );
 
   // Resolve the session's owning workspace for backend session APIs; Files & Changes use `session:<sid>`.
-  const tentativeWorkspaceId = activeCodeSummary?.workspace_id || DEFAULT_WORKSPACE_ID;
+  const liveSessionWorkspaceId = useLiveStore((state) =>
+    sessionId ? state.entities.sessions[sessionId]?.workspace_id : undefined,
+  );
+  const tentativeWorkspaceId =
+    activeCodeSummary?.workspace_id || liveSessionWorkspaceId || (sessionId ? '' : DEFAULT_WORKSPACE_ID);
   const worktreeWorkspaceId = sessionId ? codeWorktreeWorkspaceId(sessionId) : '';
 
   const a2uiCatalog = useA2uiCatalogRegistry(sessionId);
@@ -196,7 +217,7 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
     workspaces,
   } = data;
 
-  const workspaceId = session?.workspace_id || tentativeWorkspaceId;
+  const workspaceId = session?.workspace_id || tentativeWorkspaceId || DEFAULT_WORKSPACE_ID;
   useKnowledgeAttachment(workspaceId, composerDraft);
   const sessionHistory = useSessionHistoryActions(sessionId, workspaceId);
   const diffActions = useSessionDiffActions(sessionId);
@@ -449,7 +470,7 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
         sessionLookup={sessionLookup}
         activeSessionId={sessionId || undefined}
         activeWorkspaceId={workspaceId}
-        isLoadingSessions={infiniteCodeSessions.isLoading}
+        isLoadingSessions={externalAgents.isPending || infiniteCodeSessions.isLoading}
         hasMoreSessions={Boolean(infiniteCodeSessions.hasNextPage)}
         isFetchingMoreSessions={infiniteCodeSessions.isFetchingNextPage}
         onLoadMoreSessions={() => void infiniteCodeSessions.fetchNextPage()}
@@ -463,6 +484,7 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
     [
       codeAgent,
       codeSessions,
+      externalAgents.isPending,
       handleDeleteSession,
       handleRenameSession,
       handleSelectSession,
@@ -654,6 +676,8 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
   }
 
   const queryError = capabilities.error ?? workspaces.error ?? sessions.error ?? transcript.error;
+  const codeSessionsPending =
+    externalAgents.isPending || (Boolean(codeAgent?.id) && infiniteCodeSessions.isPending);
   if (
     !session &&
     !queryError &&
@@ -661,7 +685,8 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
       workspaces.isPending ||
       sessions.isPending ||
       allSessions.isPending ||
-      sessionLookupPending)
+      sessionLookupPending ||
+      codeSessionsPending)
   ) {
     return shellAround(
       activeCodeSummary?.title ?? t`Opening code thread`,
