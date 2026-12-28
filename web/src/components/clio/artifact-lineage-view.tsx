@@ -52,8 +52,10 @@ export function WorkspaceFileLineage({
   const repository = useRepository();
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);
+  // Workspace file lineage inspects explicit all-history artifact records under
+  // a separate cache key so it never shares or overwrites active-branch views.
   const listing = useQuery({
-    queryKey: queryKeys.sessionArtifacts(scope, sessionId ?? ''),
+    queryKey: queryKeys.sessionArtifacts(scope, sessionId ?? '', 'durable'),
     queryFn: ({ signal }) => repository.sessionArtifacts(sessionId!, signal),
     enabled: Boolean(sessionId),
   });

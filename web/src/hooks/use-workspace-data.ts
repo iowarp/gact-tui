@@ -11,6 +11,7 @@ import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   messageSnapshotCursors,
   parseSnapshotCursor,
+  SessionArtifactsScopeError,
   TransportError,
   type Session,
 } from '@clio/core/v3';
@@ -390,14 +391,27 @@ export function useWorkspaceData({
     transcript.data?.messages.length,
     transcript.data?.next_cursor,
   ]);
+  const sessionArtifactsKey = queryKeys.sessionArtifacts(scope, sessionId, 'active');
   const sessionArtifacts = useQuery({
-    queryKey: queryKeys.sessionArtifacts(scope, sessionId),
-    queryFn: ({ signal }) =>
-      loadSessionResource(surrounding, signal, () =>
-        repository.sessionArtifacts(sessionId, signal),
-      ),
+    queryKey: sessionArtifactsKey,
+    queryFn: async ({ signal }) => {
+      try {
+        return await loadSessionResource(surrounding, signal, () =>
+          repository.sessionArtifacts(sessionId, signal, { scope: 'active' }),
+        );
+      } catch (error) {
+        if (error instanceof SessionArtifactsScopeError) {
+          queryClient.setQueryData(sessionArtifactsKey, undefined);
+        }
+        throw error;
+      }
+    },
     enabled: Boolean(sessionId) && surrounding.enabled,
+    retry: (failures, error) =>
+      error instanceof SessionArtifactsScopeError ? false : retryRead(failures, error),
   });
+  const activeSessionArtifacts =
+    sessionArtifacts.data?.scope === 'active' ? sessionArtifacts.data : undefined;
   const streamSession =
     entities.sessions[sessionId] ?? sessions.data?.find((item) => item.id === sessionId);
   const sessionStreamSupported = workspaceRouteState.canOpenSessionStream(
@@ -690,16 +704,16 @@ export function useWorkspaceData({
     }
   }, [activeTranscriptData, scope, sessionId, transcript.isPlaceholderData]);
   useEffect(() => {
-    if (!sessionArtifacts.data && !activeTranscriptData) return;
+    if (!activeSessionArtifacts && !activeTranscriptData) return;
     // Live turns may announce older versions before a transcript refetch. Retain
     // every registered version, not just the head, so those links stay usable.
-    const registryArtifacts = sessionArtifacts.data
-      ? sessionArtifactVersionEntities(sessionArtifacts.data, sessionId)
+    const registryArtifacts = activeSessionArtifacts
+      ? sessionArtifactVersionEntities(activeSessionArtifacts, sessionId)
       : [];
     mergeSnapshots({
       artifacts: recordById([...(activeTranscriptData?.artifacts ?? []), ...registryArtifacts]),
     });
-  }, [activeTranscriptData, mergeSnapshots, sessionArtifacts.data, sessionId]);
+  }, [activeSessionArtifacts, activeTranscriptData, mergeSnapshots, sessionId]);
 
   const sessionCandidate = streamSession;
   const session =
@@ -816,19 +830,19 @@ export function useWorkspaceData({
     [entities.artifacts, sessionId],
   );
   const artifacts = useMemo(
-    () => sessionArtifactEntities(sessionArtifacts.data, transcriptArtifacts, sessionId),
-    [sessionArtifacts.data, sessionId, transcriptArtifacts],
+    () => sessionArtifactEntities(activeSessionArtifacts, transcriptArtifacts, sessionId),
+    [activeSessionArtifacts, sessionId, transcriptArtifacts],
   );
   const artifactEvidence = useMemo(() => {
-    const retained = sessionArtifacts.data
-      ? sessionArtifactVersionEntities(sessionArtifacts.data, sessionId)
+    const retained = activeSessionArtifacts
+      ? sessionArtifactVersionEntities(activeSessionArtifacts, sessionId)
       : [];
     return [
       ...new Map(
         [...transcriptArtifacts, ...retained].map((artifact) => [artifact.id, artifact]),
       ).values(),
     ];
-  }, [sessionArtifacts.data, sessionId, transcriptArtifacts]);
+  }, [activeSessionArtifacts, sessionId, transcriptArtifacts]);
   const liveSubagents = useMemo(
     () => Object.values(entities.subagents).filter((subagent) => subagent.session_id === sessionId),
     [entities.subagents, sessionId],

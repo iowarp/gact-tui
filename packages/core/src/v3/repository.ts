@@ -27,6 +27,7 @@ import type {
   Session,
   SessionPage,
   SessionArtifactListing,
+  SessionArtifactsScope,
   SessionDefaults,
   TranscriptPageOptions,
   TranscriptSnapshot,
@@ -83,6 +84,45 @@ const ARTIFACT_PAGE_SIZE = 200;
  * silently swallowed.
  */
 const MAX_ARTIFACT_PAGES = 100;
+
+/**
+ * Raised when the server fails to honor an explicitly requested artifact
+ * listing scope (for example an older server ignoring `scope=active` and
+ * returning unscoped durable history).
+ */
+export class SessionArtifactsScopeError extends Error {
+  public readonly code = 'session_artifacts_scope_mismatch' as const;
+  public readonly requestedScope: SessionArtifactsScope;
+  public readonly receivedScope: string | undefined;
+
+  public constructor(requestedScope: SessionArtifactsScope, receivedScope: string | undefined) {
+    super(
+      receivedScope
+        ? `Session artifacts returned scope "${receivedScope}" for requested scope "${requestedScope}".`
+        : `Session artifacts did not confirm requested scope "${requestedScope}".`,
+    );
+    this.name = 'SessionArtifactsScopeError';
+    this.requestedScope = requestedScope;
+    this.receivedScope = receivedScope;
+  }
+}
+
+/** Verify a decoded session artifact listing matches the requested scope contract. */
+export function assertSessionArtifactsScope<T extends { scope?: SessionArtifactsScope }>(
+  result: T,
+  requestedScope: SessionArtifactsScope | undefined,
+): T {
+  if (requestedScope === 'active') {
+    if (result.scope !== 'active') {
+      throw new SessionArtifactsScopeError('active', result.scope);
+    }
+    return result;
+  }
+  if (requestedScope === 'durable' && result.scope !== undefined && result.scope !== 'durable') {
+    throw new SessionArtifactsScopeError('durable', result.scope);
+  }
+  return result;
+}
 export class ClioRepository extends PolicyTelemetryRepository {
   public constructor(transport: ClioTransport, clientMetadataScope = '') {
     super(transport, clientMetadataScope);
@@ -428,17 +468,24 @@ export class ClioRepository extends PolicyTelemetryRepository {
     });
   }
 
-  /** Reads the complete session artifact registry, including descendant outputs and used inputs. */
+  /**
+   * Reads the session artifact registry, including descendant outputs and used inputs.
+   * Pass `{ scope: 'active' }` for current conversation views; omit or pass `'durable'`
+   * for explicit all-history lineage.
+   */
   public async sessionArtifacts(
     sessionId: string,
     signal?: AbortSignal,
+    options: { scope?: SessionArtifactsScope } = {},
   ): Promise<SessionArtifactListing> {
+    const requestedScope = options.scope;
     const produced = new Map<string, ArtifactRecord>();
     const used = new Map<string, ArtifactRecord>();
     const seenCursors = new Set<string>();
     let cursor: string | undefined;
     let childSessionIds: string[] = [];
     let includeChildren = false;
+    let confirmedScope: SessionArtifactsScope | undefined;
 
     for (let pageIndex = 0; pageIndex < MAX_ARTIFACT_PAGES; pageIndex += 1) {
       const query = new URLSearchParams({
@@ -446,13 +493,16 @@ export class ClioRepository extends PolicyTelemetryRepository {
         include_used: 'true',
         limit: String(ARTIFACT_PAGE_SIZE),
       });
+      if (requestedScope) query.set('scope', requestedScope);
       if (cursor) query.set('before', cursor);
       const page = await this.transport.request({
         method: 'GET',
         path: `/v1/sessions/${encodeURIComponent(sessionId)}/artifacts?${query.toString()}`,
-        decode: (value) => sessionArtifactListingSchema.parse(value),
+        decode: (value) =>
+          assertSessionArtifactsScope(sessionArtifactListingSchema.parse(value), requestedScope),
         signal,
       });
+      if (page.scope) confirmedScope = page.scope;
       includeChildren ||= page.include_children;
       childSessionIds = page.child_session_ids;
       for (const record of page.artifacts) {
@@ -463,6 +513,7 @@ export class ClioRepository extends PolicyTelemetryRepository {
       }
       if (!page.next_cursor) {
         return {
+          ...(confirmedScope ? { scope: confirmedScope } : {}),
           artifacts: [...produced.values()],
           used: [...used.values()],
           count: produced.size,
@@ -472,6 +523,7 @@ export class ClioRepository extends PolicyTelemetryRepository {
       }
       if (seenCursors.has(page.next_cursor)) {
         return {
+          ...(confirmedScope ? { scope: confirmedScope } : {}),
           artifacts: [...produced.values()],
           used: [...used.values()],
           count: produced.size,
@@ -484,6 +536,7 @@ export class ClioRepository extends PolicyTelemetryRepository {
       cursor = page.next_cursor;
     }
     return {
+      ...(confirmedScope ? { scope: confirmedScope } : {}),
       artifacts: [...produced.values()],
       used: [...used.values()],
       count: produced.size,

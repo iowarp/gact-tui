@@ -216,8 +216,14 @@ export const queryKeys = {
     limit: number,
     provenanceScope: 'active' | 'audit' = 'active',
   ) => ['execution-provenance', scope, sessionId, provider, limit, provenanceScope] as const,
-  sessionArtifacts: (scope: string, sessionId: string) =>
-    ['session-artifacts', scope, sessionId] as const,
+  sessionArtifacts: (
+    scope: string,
+    sessionId: string,
+    artifactScope?: 'active' | 'durable',
+  ) =>
+    artifactScope
+      ? (['session-artifacts', scope, sessionId, artifactScope] as const)
+      : (['session-artifacts', scope, sessionId] as const),
   sessionContext: (scope: string, sessionId: string) =>
     ['session-context', scope, sessionId] as const,
   sessionContextState: (scope: string, sessionId: string, agentScope: string) =>

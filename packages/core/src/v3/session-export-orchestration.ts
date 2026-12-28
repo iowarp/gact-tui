@@ -145,9 +145,21 @@ export async function captureSessionOrchestration(
       include_children: 'true',
       include_used: 'true',
       limit: '200',
+      scope: 'active',
     });
     if (artifactCursor) query.set('before', artifactCursor);
-    const page = record(await attempt(`${prefix}/artifacts?${query}`));
+    const path = `${prefix}/artifacts?${query}`;
+    const rawPage = await attempt(path);
+    const page = record(rawPage);
+    if (rawPage !== undefined && page?.scope !== 'active') {
+      fail(
+        path,
+        typeof page?.scope === 'string'
+          ? `Session artifacts returned scope "${page.scope}" for requested scope "active".`
+          : 'Session artifacts did not confirm requested scope "active".',
+      );
+      break;
+    }
     artifactCursor = text(page?.next_cursor) || undefined;
     if (!artifactCursor || seenArtifactCursors.has(artifactCursor)) break;
     seenArtifactCursors.add(artifactCursor);

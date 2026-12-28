@@ -209,6 +209,23 @@ export class ArchiveTransport implements ClioTransport {
     if (toolBodies !== undefined) return request.decode(toolBodies);
     const transcript = await this.transcript(request);
     if (transcript !== undefined) return request.decode(transcript);
+    // Validate `scope=active` artifact reads through `syntheticGet` even if a
+    // legacy archive stored an unscoped durable payload under a `?scope=active`
+    // key; fail closed when neither an explicit `scope: 'active'` capture nor an
+    // active view exists.
+    const artifactsMatch = request.path.match(SESSION_ARTIFACTS_PATH);
+    if (
+      artifactsMatch &&
+      new URLSearchParams(artifactsMatch[2] ?? '').get('scope') === 'active'
+    ) {
+      const synthetic = await this.syntheticGet(request);
+      if (synthetic !== undefined) return request.decode(synthetic);
+      throw new TransportError(
+        'This content was not captured in the archive. See export coverage.',
+        404,
+        'archive_content_unavailable',
+      );
+    }
     // Validate `scope=active` surface reads through `syntheticGet` even if a legacy
     // archive stored an unscoped durable payload under the `?scope=active` key;
     // fail closed if neither an explicit `scope: 'active'` capture nor an active
@@ -537,13 +554,72 @@ export class ArchiveTransport implements ClioTransport {
 
     const artifacts = request.path.match(SESSION_ARTIFACTS_PATH);
     if (artifacts) {
-      const sid = artifacts[1]!;
-      const prefix = `GET /v1/sessions/${sid}/artifacts?`;
-      for (const [key, entry] of Object.entries(this.snapshot.responses)) {
-        if (!key.startsWith(prefix)) continue;
-        const resolved = await this.resolveEntryJson(entry);
-        if (resolved !== undefined) return resolved;
+      const rawSid = artifacts[1]!;
+      const sid = decodeSessionId(rawSid);
+      const params = new URLSearchParams(artifacts[2] ?? '');
+      const requestedScope = params.get('scope');
+      const activeScope = requestedScope === 'active';
+      const requestedBefore = params.get('before') ?? '';
+      const prefix = `GET /v1/sessions/${rawSid}/artifacts?`;
+      const exactKey = sessionReviewRequestKey('GET', request.path);
+
+      const matchesBefore = (key: string): boolean => {
+        const query = key.slice(prefix.length);
+        return (new URLSearchParams(query).get('before') ?? '') === requestedBefore;
+      };
+
+      const candidateKeys = [
+        ...(this.snapshot.responses[exactKey] ? [exactKey] : []),
+        ...Object.keys(this.snapshot.responses).filter(
+          (key) => key !== exactKey && key.startsWith(prefix) && matchesBefore(key),
+        ),
+      ];
+
+      let capturedFallback: Record<string, unknown> | undefined;
+      for (const key of candidateKeys) {
+        const resolved = record(await this.resolveEntryJson(this.snapshot.responses[key]));
+        if (!resolved) continue;
+        if (activeScope) {
+          if (resolved.scope === 'active') return resolved;
+          continue;
+        }
+        if (requestedScope === 'durable') {
+          if (resolved.scope === undefined || resolved.scope === 'durable') return resolved;
+          continue;
+        }
+        if (resolved.scope === undefined || resolved.scope === 'durable') {
+          return resolved;
+        }
+        capturedFallback ??= resolved;
       }
+
+      if (activeScope) {
+        if (!requestedBefore && sid) {
+          // Existing offline exports created before `/artifacts?scope=active` lack a
+          // scoped registry capture, but still carry an active-branch `export-review`
+          // view. Never return unscoped durable registry records as `scope=active`;
+          // return an empty scoped listing so `ArchiveWorkbench` keeps active
+          // `view.artifacts` without leaking discarded history or breaking legacy files.
+          const view =
+            this.transcripts.views?.[sid] ??
+            (this.pieceStore?.sessionEntry(sid)
+              ? await this.pieceStore.loadSessionView(sid)
+              : undefined);
+          if (view) {
+            return {
+              scope: 'active',
+              artifacts: [],
+              used: [],
+              count: 0,
+              include_children: false,
+              child_session_ids: [],
+            };
+          }
+        }
+        return undefined;
+      }
+
+      if (capturedFallback) return capturedFallback;
     }
 
     const a2uiSurfaces = request.path.match(SESSION_A2UI_SURFACES_PATH);

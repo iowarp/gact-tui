@@ -411,6 +411,7 @@ export type {
   ArtifactVersion,
   ArtifactRecord,
   SessionArtifactListing,
+  SessionArtifactsScope,
   ArtifactDetail,
   ArtifactLineageNode,
   ArtifactLineageEdge,
