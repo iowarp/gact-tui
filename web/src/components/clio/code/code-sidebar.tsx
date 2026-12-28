@@ -252,6 +252,9 @@ export function CodeSidebar({
                 {agent.availability.message ? (
                   <p className="break-words opacity-90">{agent.availability.message}</p>
                 ) : null}
+                {agent.availability.fix ? (
+                  <p className="break-words text-muted-foreground">{agent.availability.fix}</p>
+                ) : null}
               </div>
             </div>
           ) : null}

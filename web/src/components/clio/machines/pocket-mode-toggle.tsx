@@ -6,6 +6,7 @@ import { connectionScope } from '@/lib/connection-scope';
 import { findCodeExternalAgent, useExternalAgents } from '@/lib/external-agents';
 import {
   lastWorkspaceRoute,
+  rememberNewConversationRoute,
   rememberWorkspaceRoute,
   sessionIdFromRoute,
   workspaceIdFromRoute,
@@ -43,9 +44,8 @@ export function PocketModeToggle({
   const value: PocketMode = onCodeSurface ? 'coding' : 'science';
 
   const codeUnavailableReason =
-    !onCodeSurface && !externalAgents.isLoading && (!codeAgent || !codeAgent.availability.available)
-      ? codeAgent?.availability.message ||
-        t`Code workspace is unavailable because the coding agent plugin is not active.`
+    !onCodeSurface && !externalAgents.isLoading && !codeAgent
+      ? t`Code workspace is unavailable because the coding agent plugin is not active.`
       : undefined;
 
   const handleValueChange = (next: PocketMode) => {
@@ -58,6 +58,8 @@ export function PocketModeToggle({
         const sid = sessionIdFromRoute(location.pathname);
         if (wsId && sid) {
           rememberWorkspaceRoute(settings.endpoint, wsId, sid, scope);
+        } else if (wsId) {
+          rememberNewConversationRoute(settings.endpoint, wsId, scope);
         }
       }
       const lastCodeId = readLastCodeSessionId(scope);
@@ -66,7 +68,7 @@ export function PocketModeToggle({
     }
 
     const agentRoute = lastWorkspaceRoute(settings.endpoint, scope);
-    void navigate(agentRoute && agentRoute !== '/' ? agentRoute : '/workspaces/ws_default/new');
+    void navigate(agentRoute || '/');
   };
 
   return (

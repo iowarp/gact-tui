@@ -27,6 +27,15 @@ export function rememberWorkspaceRoute(
   );
 }
 
+export function rememberNewConversationRoute(
+  endpoint: string,
+  workspaceId: string,
+  scope?: string,
+): void {
+  const key = scope ? scopedRouteKey(scope) : connectionRouteKey(endpoint);
+  localStorage.setItem(key, newConversationRoute(workspaceId));
+}
+
 export function rememberValidatedWorkspaceRoute(
   endpoint: string,
   workspaceId: string,
