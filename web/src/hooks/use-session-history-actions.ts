@@ -1,5 +1,6 @@
 import type { CheckpointRewind } from '@clio/core/v3';
 import { resetSessionActivityQueries } from '@/lib/conditional-poll';
+import { codeWorktreeWorkspaceId } from '@/components/clio/code/code-api';
 import { externalAgentQueryKeys } from '@/lib/external-agents';
 import { queryKeys } from '@/lib/query-keys';
 import { retireReloadTranscript } from '@/lib/session-reload-cache';
@@ -199,12 +200,19 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
       );
     }
     if (options?.includeExternalAgent) {
+      const worktreeWid = codeWorktreeWorkspaceId(targetSessionId);
       invalidations.push(
         queryClient.invalidateQueries({
           queryKey: externalAgentQueryKeys.settings(targetScope, targetSessionId),
         }),
         queryClient.invalidateQueries({
           queryKey: externalAgentQueryKeys.diff(targetScope, targetSessionId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: externalAgentQueryKeys.sessionsPrefix(targetScope),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.key('workspace-files', targetEndpoint, worktreeWid),
         }),
       );
     }

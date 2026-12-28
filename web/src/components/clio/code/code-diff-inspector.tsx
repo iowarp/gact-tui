@@ -39,9 +39,12 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { DiffLines } from '@/components/clio/diff-lines';
 import { NamedTooltip } from '@/components/clio/primitives/icon-button';
-import { ExternalAgentRequestError } from '@/lib/external-agents';
+import { ExternalAgentRequestError, sessionExternalAgentMeta } from '@/lib/external-agents';
+import { useLiveStore } from '@/store/live-store';
 import { cn } from '@/lib/utils';
 import {
+  isCodeRewindRecoveryError,
+  isCodeWorktreeMissingError,
   useCodeGitCommit,
   useCodeGitCreatePr,
   useCodeGitDiff,
@@ -205,9 +208,13 @@ function CodeDiffInspectorBody({
   const isDetached = Boolean(status?.detached);
   const hasBaseBranch = Boolean(status?.base_branch);
   const isGitRepo = Boolean(status?.is_git_repo);
-  const isWorktreeMissing =
-    statusQuery.error instanceof ExternalAgentRequestError &&
-    statusQuery.error.code === 'code_worktree_missing';
+  const isWorktreeMissing = isCodeWorktreeMissingError(statusQuery.error);
+  const liveSession = useLiveStore((state) => state.entities.sessions[sessionId]);
+  const hasPendingRewindMeta = Boolean(
+    sessionExternalAgentMeta(liveSession?.metadata)?.pendingRewind,
+  );
+  const isRewindRecovery =
+    isCodeRewindRecoveryError(statusQuery.error) || hasPendingRewindMeta;
 
   const anyMutating =
     commitMutation.isPending ||
@@ -464,6 +471,32 @@ function CodeDiffInspectorBody({
         <p className="text-xs text-muted-foreground">
           {t`Start a new code thread to create a fresh isolated worktree.`}
         </p>
+      </div>
+    );
+  }
+
+  if (isRewindRecovery) {
+    const recoveryError = isCodeRewindRecoveryError(statusQuery.error)
+      ? statusQuery.error
+      : new ExternalAgentRequestError(
+          t`This thread needs rewind recovery before continuing.`,
+          { status: 409, code: 'rewind_recovery_required', recoverable: true },
+        );
+    return (
+      <div className={cn('flex h-full flex-col gap-3 p-4', className)}>
+        <CodeInlineError error={recoveryError} />
+        <div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleRefresh}
+            className="cursor-pointer"
+          >
+            <RefreshIcon className="mr-1.5 size-3.5" />
+            {t`Retry`}
+          </Button>
+        </div>
       </div>
     );
   }

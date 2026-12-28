@@ -44,6 +44,7 @@ export function WorkspaceWorkbench({
   inStudy,
   diffActions,
   terminalActions,
+  terminalUnavailableDetail,
   requestedView,
   contextTargetId,
   onContextTargetChange,
@@ -68,6 +69,8 @@ export function WorkspaceWorkbench({
   workspaceFolders?: readonly WorkspaceSourceFolder[];
   diffActions: ReturnType<typeof useSessionDiffActions>;
   terminalActions: ReturnType<typeof useWorkspaceTerminalActions>;
+  /** Optional Desktop-only explanation when new terminal launches are blocked. */
+  terminalUnavailableDetail?: string;
   requestedView: ReturnType<typeof useObservabilityNavigation>['requestedView'];
   contextTargetId: string;
   onContextTargetChange: (targetId: string) => void;
@@ -144,6 +147,7 @@ export function WorkspaceWorkbench({
         resourcesError={workspaceResources.error?.message}
         resourcesPending={workspaceResources.isPending}
         onOpenTerminal={terminalActions.onOpenTerminal}
+        terminalUnavailableDetail={terminalUnavailableDetail}
         onOpenSubagent={navigation.openSubagent}
         subagents={data.subagents}
         finishedWorkHidden={Boolean(data.workPages?.hasMore || data.workPages?.history)}

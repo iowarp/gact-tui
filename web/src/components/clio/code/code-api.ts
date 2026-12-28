@@ -3,6 +3,7 @@ import type { Session, Workspace } from '@clio/core/v3';
 
 import { connectionScope } from '@/lib/connection-scope';
 import {
+  ExternalAgentRequestError,
   externalAgentQueryKeys,
   externalAgentRequest,
   sessionExternalAgentMeta,
@@ -44,6 +45,45 @@ export function codeSessionIdFromWorktreeWorkspaceId(
 
 export function codeSessionRoute(sessionId: string): string {
   return `/code/${encodeURIComponent(sessionId)}`;
+}
+
+export function isCodeWorktreeMissingError(error: unknown): boolean {
+  return (
+    error instanceof ExternalAgentRequestError &&
+    error.code === 'code_worktree_missing'
+  );
+}
+
+export function isCodeRewindRecoveryError(error: unknown): boolean {
+  return (
+    error instanceof ExternalAgentRequestError &&
+    error.code === 'rewind_recovery_required'
+  );
+}
+
+/**
+ * Resolves the isolated worktree cwd for new Code terminal launches.
+ * Returns `undefined` when the worktree is missing or the thread is in rewind
+ * recovery (via either session metadata or Git status 409), even if a stale
+ * cached Git status still holds the old path.
+ */
+export function resolveCodeTerminalCwd(options: {
+  externalMeta: ReturnType<typeof sessionExternalAgentMeta>;
+  gitStatusData?: Pick<CodeGitStatus, 'worktree_path'>;
+  gitStatusError?: unknown;
+}): string | undefined {
+  if (
+    isCodeWorktreeMissingError(options.gitStatusError) ||
+    isCodeRewindRecoveryError(options.gitStatusError) ||
+    options.externalMeta?.pendingRewind
+  ) {
+    return undefined;
+  }
+  return (
+    options.externalMeta?.worktree_path?.trim() ||
+    options.gitStatusData?.worktree_path?.trim() ||
+    undefined
+  );
 }
 
 function lastCodeSessionKey(scope: string): string {
