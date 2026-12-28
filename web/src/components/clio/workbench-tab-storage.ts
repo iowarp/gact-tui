@@ -1,9 +1,15 @@
 import type { WorkbenchTab } from './workbench-shared';
 import type { WorkbenchListView, WorkbenchTabListView } from './workbench-strip';
 import { workbenchTabIcons } from './workbench-tab-icons';
+import { isCodeWorktreeWorkspaceId } from './code/code-api';
 import { t } from '@lingui/core/macro';
 
 export const workTab: WorkbenchTab = { id: 'work', kind: 'work', label: t`Work` };
+
+/** The Git Changes tab for an isolated Code worktree session. */
+export function changesTab(sessionId: string): WorkbenchTab {
+  return { id: 'changes', kind: 'changes', label: t`Changes`, sessionId };
+}
 
 /** Tabs whose name is fixed by their kind, in the interface language. */
 const FIXED_TAB_LABELS: Partial<Record<WorkbenchTab['kind'], string>> = {
@@ -12,6 +18,7 @@ const FIXED_TAB_LABELS: Partial<Record<WorkbenchTab['kind'], string>> = {
   artifacts: t`Artifacts`,
   resources: t`Resources`,
   'science-log': t`Science log`,
+  changes: t`Changes`,
   plan: t`Plan`,
 };
 
@@ -111,7 +118,16 @@ export function saveWorkbenchState(workspaceId: string, state: RestoredWorkbench
  * Activity appears when its strip icon is chosen rather than by default. */
 export function restoredWorkbenchState(workspaceId: string): RestoredWorkbench {
   const first = listTab('files');
-  const fresh: RestoredWorkbench = { tabs: [first], activeTabId: first.id, pinnedIds: [] };
+  const codeSessionId = isCodeWorktreeWorkspaceId(workspaceId)
+    ? workspaceId.slice('session:'.length)
+    : undefined;
+  const fresh: RestoredWorkbench = codeSessionId
+    ? {
+        tabs: [first, changesTab(codeSessionId)],
+        activeTabId: 'changes',
+        pinnedIds: [],
+      }
+    : { tabs: [first], activeTabId: first.id, pinnedIds: [] };
   if (typeof window === 'undefined') return fresh;
   try {
     const parsed = JSON.parse(

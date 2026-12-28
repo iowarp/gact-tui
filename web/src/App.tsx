@@ -285,6 +285,7 @@ export default function App({ effectiveRoute }: { effectiveRoute?: EffectiveBack
               <Route element={<NewConversationPage />} path="/workspaces/:workspaceId/new" />
               <Route element={<ActivityPage />} path="/activity" />
               <Route element={<CodePage />} path="/code" />
+              <Route element={<CodePage />} path="/code/:sessionId" />
               <Route element={<RunsPage />} path="/runs" />
               <Route element={<InfrastructurePage />} path="/infrastructure/:section?" />
               <Route element={<PluginPageRoute />} path="/compute" />

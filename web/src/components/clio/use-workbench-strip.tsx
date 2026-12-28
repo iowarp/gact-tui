@@ -5,6 +5,7 @@ import {
   BotIcon,
   BoxIcon,
   CalendarClockIcon,
+  FileDiffIcon,
   FlaskConicalIcon,
   FolderIcon,
   GlobeIcon,
@@ -29,7 +30,7 @@ import { scienceLogTab } from './science-log-tab-state';
 import type { useWorkbenchTabListSlot } from './use-workbench-tab-list-slot';
 import { loadResourceViewers, pluginTab, type WorkbenchTab } from './workbench-shared';
 import type { WorkbenchListView, WorkbenchStripItem } from './workbench-strip';
-import { listTab, newBrowserPageTab } from './workbench-tab-storage';
+import { changesTab, listTab, newBrowserPageTab } from './workbench-tab-storage';
 import {
   OPEN_TERMINAL_EVENT,
   useWorkspaceCanvasControl,
@@ -49,6 +50,8 @@ export function useWorkbenchStrip({
   activeTabId,
   agentOpen,
   closeTabOrCanvas,
+  codeChangesCount,
+  codeChangesEnabled,
   inStudy,
   onOpenAgent,
   onOpenTerminal,
@@ -65,6 +68,8 @@ export function useWorkbenchStrip({
   /** The Agent window is open. */
   agentOpen: boolean;
   closeTabOrCanvas: (tabId: string) => void;
+  codeChangesCount?: number;
+  codeChangesEnabled?: boolean;
   inStudy?: boolean;
   onOpenAgent: () => void;
   onOpenTerminal?: () => void;
@@ -143,6 +148,15 @@ export function useWorkbenchStrip({
       count,
     });
   listItem('files', t`Files`, <FolderIcon />);
+  if (codeChangesEnabled && sessionId) {
+    stripItems.push({
+      id: 'changes',
+      label: t`Changes`,
+      icon: <FileDiffIcon />,
+      pressed: activeTabId === 'changes',
+      count: codeChangesCount && codeChangesCount > 0 ? codeChangesCount : undefined,
+    });
+  }
   listItem('sources', t`Sources`, <PaperclipIcon />);
   listItem('artifacts', t`Artifacts`, <BoxIcon />);
   listItem('activity', t`Activity`, <ActivityIcon />, runningSubagents);
@@ -228,6 +242,10 @@ export function useWorkbenchStrip({
     }
     if (id === 'agent') {
       onOpenAgent();
+      return;
+    }
+    if (id === 'changes') {
+      if (sessionId) toggleTab(changesTab(sessionId));
       return;
     }
     if (id === 'science-log') {

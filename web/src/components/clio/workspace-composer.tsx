@@ -39,6 +39,8 @@ export interface WorkspaceComposerProps {
   session: Session;
   sessionId: string;
   workspaceId: string;
+  /** Optional isolated file workspace scope for `@` references (e.g. `session:<sid>`). */
+  fileWorkspaceId?: string;
   state: RunState;
   data: Pick<
     WorkspaceData,
@@ -88,6 +90,7 @@ export function WorkspaceComposer({
   session,
   sessionId,
   workspaceId,
+  fileWorkspaceId,
   state,
   data,
   mutations,
@@ -264,6 +267,7 @@ export function WorkspaceComposer({
           references={draft.references}
           value={value}
           variant={variant}
+          fileWorkspaceId={fileWorkspaceId}
           workspaceId={workspaceId}
         />
       )}

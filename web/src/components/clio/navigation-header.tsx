@@ -29,10 +29,11 @@ import { NavigationPluginPages } from './navigation-plugin-pages';
 import { t } from '@lingui/core/macro';
 
 interface NavigationHeaderProps {
+  surface?: 'agent' | 'code';
   activeSessionId?: string;
   activeWorkspaceId?: string;
-  onNewSession: () => void;
-  onImportSession: () => void;
+  onNewSession?: () => void;
+  onImportSession?: () => void;
   attentionControl?: ReactNode;
 }
 
@@ -45,6 +46,7 @@ interface NavigationHeaderProps {
  * workspace menu open files; Runs is a tab in the right strip. Collapsed to icons, the same rows stack.
  */
 export function NavigationHeader({
+  surface = 'agent',
   activeSessionId,
   activeWorkspaceId,
   onNewSession,
@@ -142,6 +144,7 @@ export function NavigationHeader({
         </SidebarMenu>
       )}
       <MachinePicker />
+      {surface === 'agent' ? (
       <SidebarMenu className="gap-px px-2 pt-2 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:pt-0">
         <SidebarMenuItem className="group/new-row">
           <SidebarMenuButton
@@ -165,6 +168,7 @@ export function NavigationHeader({
               </>
             )}
           </SidebarMenuButton>
+          {onImportSession ? (
           <IconButton
             className="absolute right-1 top-1/2 -translate-y-1/2 group-data-[collapsible=icon]:hidden"
             icon={<UploadIcon />}
@@ -173,6 +177,7 @@ export function NavigationHeader({
             shortcut="import-conversation"
             size="sm"
           />
+          ) : null}
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton
@@ -222,6 +227,7 @@ export function NavigationHeader({
         </SidebarMenuItem>
         <NavigationPluginPages />
       </SidebarMenu>
+      ) : null}
     </SidebarHeader>
   );
 }

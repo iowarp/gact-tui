@@ -37,6 +37,9 @@ export function WorkspaceWorkbench({
   navigation,
   sessionId,
   workspaceId,
+  fileWorkspaceId,
+  codeChangesEnabled,
+  codeChangesCount,
   endpoint,
   inStudy,
   diffActions,
@@ -52,6 +55,12 @@ export function WorkspaceWorkbench({
   navigation: ObservabilityNavigation & Pick<ReturnType<typeof useWorkbenchNavigation>, 'requests'>;
   sessionId: string;
   workspaceId: string;
+  /** Optional isolated file workspace scope (e.g. `session:<sid>` for Code worktrees). */
+  fileWorkspaceId?: string;
+  /** Enable the Code worktree Changes tab and strip item. */
+  codeChangesEnabled?: boolean;
+  /** Badge count of changed files shown on the Changes strip icon. */
+  codeChangesCount?: number;
   /** The connected service; a new one starts a fresh workbench. */
   endpoint: string;
   inStudy: boolean | undefined;
@@ -146,7 +155,9 @@ export function WorkspaceWorkbench({
             changeId,
           })
         }
-        key={`${endpoint}:${workspaceId}`}
+        key={`${endpoint}:${fileWorkspaceId ?? workspaceId}`}
+        codeChangesCount={codeChangesCount}
+        codeChangesEnabled={codeChangesEnabled}
         requests={navigation.requests}
         sessionId={sessionId}
         sessionView={
@@ -161,7 +172,7 @@ export function WorkspaceWorkbench({
             views={TIMELINE_VIEWS}
           />
         }
-        workspaceId={workspaceId}
+        workspaceId={fileWorkspaceId ?? workspaceId}
       />
     </WorkbenchActivityProvider>
   );
