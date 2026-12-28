@@ -33,12 +33,12 @@ export function invalidateDelegationQueries(queryClient: QueryClient, endpoint: 
 /** List vault credentials, provider swarm catalog, ask-mode preferences, and sharing policy. */
 export function useAuthCredentials(enabled = true) {
   const repository = useRepository();
-  const { credentialsReady = true, settings } = useConnectionSettings();
+  const { credentialsReady = true, hasActiveConnection = true, settings } = useConnectionSettings();
 
   return useQuery({
     queryKey: queryKeys.key('auth-credentials', settings.endpoint),
     queryFn: ({ signal }) => repository.listAuthCredentials(signal),
-    enabled: enabled && credentialsReady && Boolean(settings.endpoint),
+    enabled: enabled && credentialsReady && hasActiveConnection && Boolean(settings.endpoint),
     staleTime: 15_000,
     retry: (failureCount, error) => !isAuthDelegationsUnsupported(error) && failureCount < 1,
   });
@@ -49,7 +49,7 @@ export function useAuthDelegations(
   options: ListAuthDelegationsOptions & { enabled?: boolean } = {},
 ) {
   const repository = useRepository();
-  const { credentialsReady = true, settings } = useConnectionSettings();
+  const { credentialsReady = true, hasActiveConnection = true, settings } = useConnectionSettings();
   const site = options.site ?? '';
   const provider = options.provider ?? '';
   const includeRecalled = options.include_recalled ?? false;
@@ -71,7 +71,11 @@ export function useAuthDelegations(
         },
         signal,
       ),
-    enabled: (options.enabled ?? true) && credentialsReady && Boolean(settings.endpoint),
+    enabled:
+      (options.enabled ?? true) &&
+      credentialsReady &&
+      hasActiveConnection &&
+      Boolean(settings.endpoint),
     staleTime: 15_000,
     retry: (failureCount, error) => !isAuthDelegationsUnsupported(error) && failureCount < 1,
   });
@@ -80,7 +84,7 @@ export function useAuthDelegations(
 /** List configured remote machines capable of receiving shared sign-ins. */
 export function useDelegationSites(options: { probe?: boolean; enabled?: boolean } = {}) {
   const repository = useRepository();
-  const { credentialsReady = true, settings } = useConnectionSettings();
+  const { credentialsReady = true, hasActiveConnection = true, settings } = useConnectionSettings();
   const probe = options.probe ?? false;
 
   return useQuery({
@@ -90,7 +94,11 @@ export function useDelegationSites(options: { probe?: boolean; enabled?: boolean
       probe ? 'probed' : 'cached',
     ),
     queryFn: ({ signal }) => repository.listDelegationSites(probe, signal),
-    enabled: (options.enabled ?? true) && credentialsReady && Boolean(settings.endpoint),
+    enabled:
+      (options.enabled ?? true) &&
+      credentialsReady &&
+      hasActiveConnection &&
+      Boolean(settings.endpoint),
     staleTime: 15_000,
     retry: (failureCount, error) => !isAuthDelegationsUnsupported(error) && failureCount < 1,
   });
@@ -99,12 +107,12 @@ export function useDelegationSites(options: { probe?: boolean; enabled?: boolean
 /** List pending launch delegation approval prompts awaiting a person's answer. */
 export function usePendingDelegations(enabled = true) {
   const repository = useRepository();
-  const { credentialsReady = true, settings } = useConnectionSettings();
+  const { credentialsReady = true, hasActiveConnection = true, settings } = useConnectionSettings();
 
   return useQuery({
     queryKey: queryKeys.key('auth-delegations-pending', settings.endpoint),
     queryFn: ({ signal }) => repository.listPendingDelegations(signal),
-    enabled: enabled && credentialsReady && Boolean(settings.endpoint),
+    enabled: enabled && credentialsReady && hasActiveConnection && Boolean(settings.endpoint),
     staleTime: 10_000,
     retry: (failureCount, error) => !isAuthDelegationsUnsupported(error) && failureCount < 1,
   });

@@ -25,11 +25,11 @@ function WorkspaceListBootstrap() {
  */
 export function InteractiveReadinessBootstrap() {
   const repository = useRepository();
-  const { credentialsReady, settings } = useConnectionSettings();
+  const { credentialsReady, hasActiveConnection = true, settings } = useConnectionSettings();
   const { pathname } = useLocation();
   const endpoint = settings.endpoint.trim();
   const scope = connectionScope(settings);
-  const enabled = credentialsReady && Boolean(endpoint);
+  const enabled = credentialsReady && hasActiveConnection && Boolean(endpoint);
   const includeWorkspaces = enabled && (pathname === '/' || pathname.startsWith('/workspaces/'));
 
   useQuery({

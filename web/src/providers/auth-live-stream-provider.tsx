@@ -111,7 +111,7 @@ function createGlobalStreamState(scope: string): GlobalStreamState {
 export function AuthLiveStreamSubscriber() {
   const repository = useRepository();
   const queryClient = useQueryClient();
-  const { credentialsReady, settings } = useConnectionSettings();
+  const { credentialsReady, hasActiveConnection = true, settings } = useConnectionSettings();
   const scope = connectionScope(settings);
   const token = settings.token;
   const [visible, setVisible] = useState(() =>
@@ -168,7 +168,7 @@ export function AuthLiveStreamSubscriber() {
       streamStateRef.current = createGlobalStreamState(scope);
       resetMemoryChangeSeenIds();
     }
-    if (!credentialsReady || !settings.endpoint || !visible) return;
+    if (!credentialsReady || !hasActiveConnection || !settings.endpoint || !visible) return;
     const controller = new AbortController();
     let reconnectDelay = STREAM_RECONNECT_BASE_MS;
 
@@ -340,7 +340,16 @@ export function AuthLiveStreamSubscriber() {
 
     void run();
     return () => controller.abort();
-  }, [credentialsReady, queryClient, repository, scope, settings.endpoint, token, visible]);
+  }, [
+    credentialsReady,
+    hasActiveConnection,
+    queryClient,
+    repository,
+    scope,
+    settings.endpoint,
+    token,
+    visible,
+  ]);
 
   return null;
 }

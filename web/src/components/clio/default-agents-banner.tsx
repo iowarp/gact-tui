@@ -27,12 +27,13 @@ const INSTALL_READS: readonly ClioQueryNamespace[] = ['service-health', 'connect
  */
 export function DefaultAgentsBanner() {
   const repository = useRepository();
-  const { credentialsReady, settings } = useConnectionSettings();
+  const { credentialsReady, hasActiveConnection = true, settings } = useConnectionSettings();
+  const active = credentialsReady && hasActiveConnection;
   const endpoint = settings.endpoint;
   const health = useQuery({
     queryKey: queryKeys.key('service-health', endpoint),
     queryFn: ({ signal }) => repository.serviceHealth(signal),
-    enabled: credentialsReady,
+    enabled: active,
     notifyOnChangeProps: QUERY_RESULT_FIELDS,
     refetchInterval: (query) => {
       if (query.state.status === 'error') return DEFAULT_AGENTS_UNAVAILABLE_POLL_MS;
@@ -42,7 +43,7 @@ export function DefaultAgentsBanner() {
         : false;
     },
   });
-  const row = credentialsReady ? unavailableDefaultMarketplace(health.data) : undefined;
+  const row = active ? unavailableDefaultMarketplace(health.data) : undefined;
   if (!row) return null;
   return <DefaultAgentsStrip key={endpoint} text={row.text} />;
 }

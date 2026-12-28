@@ -56,9 +56,9 @@ export function readStoredSettingsBrandName(endpoint?: string): string {
  */
 export function useSettingsBrandName(): string {
   const repository = useRepository();
-  const { settings } = useConnectionSettings();
+  const { credentialsReady = true, hasActiveConnection = true, settings } = useConnectionSettings();
   const supported = useAgentPluginsSupported();
-  const enabled = supported !== false;
+  const enabled = credentialsReady && hasActiveConnection && supported !== false;
   const defaults = useQuery({
     queryKey: queryKeys.sessionDefaults(settings.endpoint, connectionScope(settings)),
     queryFn: ({ signal }) => repository.sessionDefaults(signal),

@@ -410,18 +410,24 @@ function postureHomeKey(
  * state changes (including returning to a file store after the OS store worked).
  */
 export function SecretStorePostureBanner() {
-  const { credentialsReady, isManagedConnection, settings } = useConnectionSettings();
-  const postureQuery = useAuthPosture(credentialsReady);
+  const {
+    credentialsReady,
+    hasActiveConnection = true,
+    isManagedConnection,
+    settings,
+  } = useConnectionSettings();
+  const active = credentialsReady && hasActiveConnection;
+  const postureQuery = useAuthPosture(active);
   const [vaultDialogMode, setVaultDialogMode] = useState<EncryptedVaultDialogMode | null>(null);
   const dismissedRaw = useSyncExternalStore(subscribeDismissedStates, readDismissedRaw, () => '');
   const dismissedStates = useMemo(() => parseDismissedStates(dismissedRaw), [dismissedRaw]);
 
-  const posture = credentialsReady ? postureQuery.data : undefined;
+  const posture = active ? postureQuery.data : undefined;
   const isLocal = connectionIsLocal(settings, isManagedConnection);
   const homeKey = posture ? postureHomeKey(posture, isLocal, settings.endpoint) : undefined;
   const currentState = posture ? postureBannerState(posture) : undefined;
   const effectivePolicy = useEffectivePolicy(
-    credentialsReady && Boolean(currentState) && currentState !== 'os_keyring',
+    active && Boolean(currentState) && currentState !== 'os_keyring',
   );
   const storedDismissedState = homeKey ? dismissedStates[homeKey] : undefined;
 

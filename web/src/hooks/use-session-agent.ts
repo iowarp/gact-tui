@@ -42,10 +42,11 @@ function capabilityFlags(negotiation: CapabilityNegotiation) {
 
 function useAgentCapabilities() {
   const repository = useRepository();
-  const { settings } = useConnectionSettings();
+  const { credentialsReady = true, hasActiveConnection = true, settings } = useConnectionSettings();
   return useQuery({
     queryKey: queryKeys.capabilities(settings.endpoint, connectionScope(settings)),
     queryFn: ({ signal }) => repository.capabilities(signal),
+    enabled: credentialsReady && hasActiveConnection,
     select: capabilityFlags,
     // A restarting service stays unknown, not unsupported, until it answers again.
     refetchInterval: (query) =>
