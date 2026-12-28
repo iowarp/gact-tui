@@ -93,7 +93,9 @@ function lastCodeSessionKey(scope: string): string {
 export function readLastCodeSessionId(scope: string): string | undefined {
   if (typeof window === 'undefined') return undefined;
   try {
-    const value = window.sessionStorage.getItem(lastCodeSessionKey(scope))?.trim();
+    const key = lastCodeSessionKey(scope);
+    const value =
+      window.localStorage.getItem(key)?.trim() || window.sessionStorage.getItem(key)?.trim();
     return value || undefined;
   } catch {
     return undefined;
@@ -108,8 +110,11 @@ export function rememberLastCodeSessionId(
   try {
     const key = lastCodeSessionKey(scope);
     if (sessionId && sessionId.trim()) {
-      window.sessionStorage.setItem(key, sessionId.trim());
+      const normalized = sessionId.trim();
+      window.localStorage.setItem(key, normalized);
+      window.sessionStorage.removeItem(key);
     } else {
+      window.localStorage.removeItem(key);
       window.sessionStorage.removeItem(key);
     }
   } catch {

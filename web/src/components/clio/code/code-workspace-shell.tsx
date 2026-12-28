@@ -93,6 +93,7 @@ import {
   codeWorktreeWorkspaceId,
   isCodeRewindRecoveryError,
   isCodeWorktreeMissingError,
+  readLastCodeSessionId,
   rememberLastCodeSessionId,
   resolveCodeTerminalCwd,
   useCodeGitStatus,
@@ -266,6 +267,38 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
       rememberLastCodeSessionId(scope, sessionId);
     }
   }, [activeCodeIsDelegated, activeCodeKnownDirect, scope, sessionId]);
+
+  // Auto-open the remembered or most recent direct Code thread when landing on /code so
+  // switching via the header Agent/Code toggle enters the live three-pocket workspace
+  // directly whenever threads already exist.
+  useEffect(() => {
+    if (sessionId || codeSessionsPending || codeSessions.length === 0) return;
+    const remembered = readLastCodeSessionId(scope);
+    const preferred =
+      (remembered && codeSessions.find((item) => item.id === remembered)?.id) ||
+      codeSessions[0]?.id;
+    if (!preferred) return;
+    void navigate(codeSessionRoute(preferred), { replace: true });
+  }, [codeSessions, codeSessionsPending, navigate, scope, sessionId]);
+
+  // Clear a stale remembered Code thread ID if a direct URL resolves as unavailable so
+  // returning to /code falls back cleanly instead of looping back to a deleted thread.
+  const isUnavailableCodeThread = Boolean(
+    sessionId &&
+      !codeSessionsPending &&
+      !capabilities.isPending &&
+      !workspaces.isPending &&
+      !sessions.isPending &&
+      !allSessions.isPending &&
+      !sessionLookupPending &&
+      (!session || !isCoderSession),
+  );
+  useEffect(() => {
+    if (!isUnavailableCodeThread || !sessionId) return;
+    if (readLastCodeSessionId(scope) === sessionId) {
+      rememberLastCodeSessionId(scope, null);
+    }
+  }, [isUnavailableCodeThread, scope, sessionId]);
   useKnowledgeAttachment(workspaceId, composerDraft);
   const sessionHistory = useSessionHistoryActions(sessionId, workspaceId);
   const diffActions = useSessionDiffActions(sessionId);
@@ -860,6 +893,26 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
     />
   );
 
+  const repoRootPath = externalMeta?.repo_root?.trim() || gitStatus.data?.repo_root?.trim() || '';
+  const repoRootLabel = repoRootPath
+    ? repoRootPath.replace(/\\/gu, '/').replace(/\/+$/u, '').split('/').pop() || repoRootPath
+    : '';
+  const workspaceRootNormalized = activeWorkspace?.path
+    ? activeWorkspace.path.replace(/\\/gu, '/').replace(/\/+$/u, '').toLowerCase()
+    : '';
+  const repoRootNormalized = repoRootPath.replace(/\\/gu, '/').replace(/\/+$/u, '').toLowerCase();
+  const contextWorkspaceLabel =
+    repoRootLabel && (!activeWorkspace || (workspaceRootNormalized && repoRootNormalized !== workspaceRootNormalized))
+      ? repoRootLabel
+      : activeWorkspace
+        ? workspaceName(activeWorkspace)
+        : undefined;
+  const contextBranch = session.branch || externalMeta?.branch || gitStatus.data?.branch;
+  const contextSession =
+    contextBranch && contextBranch !== session.branch
+      ? { ...session, branch: contextBranch }
+      : session;
+
   return (
     <WorkspaceSessionProviders
       workspaceId={worktreeWorkspaceId}
@@ -899,9 +952,9 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
             contextBar={
               <WorkspaceContextBar
                 key={`${sessionKey}:context`}
-                session={session}
+                session={contextSession}
                 parentSession={data.parentSession}
-                workspaceLabel={activeWorkspace ? workspaceName(activeWorkspace) : undefined}
+                workspaceLabel={contextWorkspaceLabel}
                 endpoint={settings.endpoint}
                 history={sessionHistory}
                 navigationActions={navigationActions}
