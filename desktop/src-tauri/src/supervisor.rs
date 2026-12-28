@@ -27,6 +27,7 @@ use std::{path::PathBuf, thread};
 use crate::first_launch_setup::SetupChoices;
 use crate::supervisor_boot::{boot_attach_only, boot_sidecar};
 pub use crate::supervisor_launcher::locate_launcher;
+use crate::supervisor_shutdown::ShutdownOutcome;
 use crate::supervisor_state::SupervisorState;
 use crate::supervisor_types::{BackendHandle, BackendStartupStage, BackendStatus};
 
@@ -181,7 +182,7 @@ impl Supervisor {
     /// child first.
     pub fn restart(&self) {
         // Reap a stale child (e.g. a half-started launcher) before re-spawning.
-        self.shutdown();
+        let _ = self.shutdown();
         let launcher = match locate_launcher() {
             Ok(p) => p,
             Err(e) => {
@@ -204,8 +205,8 @@ impl Supervisor {
     /// child. On Windows, `Child::kill` is TerminateProcess on the launcher
     /// only — the grandchild kept running, leaking a clio process every
     /// time the app closed. The fix kills the whole process TREE.
-    pub fn shutdown(&self) {
-        self.state.shutdown();
+    pub fn shutdown(&self) -> ShutdownOutcome {
+        self.state.shutdown()
     }
 }
 

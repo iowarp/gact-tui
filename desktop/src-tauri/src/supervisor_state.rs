@@ -12,7 +12,7 @@ use std::{
 
 use crate::supervisor_boot_log::boot_log_line;
 use crate::supervisor_client_lease::{self, ClientLease};
-use crate::supervisor_shutdown::reap_owned_child_tree;
+use crate::supervisor_shutdown::{reap_owned_child_tree, ShutdownOutcome};
 use crate::supervisor_types::{BackendHandle, BackendStartupStage, BackendStatus};
 
 /// Lock a `Mutex` while recovering from poisoning.
@@ -160,11 +160,11 @@ impl SupervisorState {
                  a newer boot registered its child while this one was still recorded",
                 stale.id()
             ));
-            reap_owned_child_tree(stale, &previous_handle);
+            let _ = reap_owned_child_tree(stale, &previous_handle);
         }
     }
 
-    pub fn shutdown(&self) {
+    pub fn shutdown(&self) -> ShutdownOutcome {
         let (owned, lease) = {
             let mut guard = lock_recover(&self.inner);
             let owned = guard
@@ -177,7 +177,9 @@ impl SupervisorState {
             supervisor_client_lease::release(&lease);
         }
         if let Some((child, handle)) = owned {
-            reap_owned_child_tree(child, &handle);
+            reap_owned_child_tree(child, &handle)
+        } else {
+            ShutdownOutcome::NoChild
         }
     }
 }

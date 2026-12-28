@@ -123,7 +123,7 @@ fn update_clio_blocking(
         .try_state::<Mutex<Supervisor>>()
         .and_then(|state| lock_recover(&state).user_dir());
     if let Some(state) = app.try_state::<Mutex<Supervisor>>() {
-        lock_recover(&state).shutdown();
+        let _ = lock_recover(&state).shutdown();
     }
     std::thread::spawn(move || {
         let _lease = lease;
