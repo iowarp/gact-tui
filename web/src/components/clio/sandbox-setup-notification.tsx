@@ -20,7 +20,8 @@ const { agent } = vocab;
 /** Follow service-owned setup even after the user leaves Infrastructure. */
 export function SandboxSetupNotification() {
   const repository = useRepository();
-  const { credentialsReady, settings } = useConnectionSettings();
+  const { credentialsReady, hasActiveConnection = true, settings } = useConnectionSettings();
+  const active = credentialsReady && hasActiveConnection;
   const navigate = useNavigate();
   const observed = useRef('');
   const notified = useRef('');
@@ -30,11 +31,11 @@ export function SandboxSetupNotification() {
   const sandbox = useQuery({
     queryKey: queryKeys.key('sandbox-status', settings.endpoint),
     queryFn: ({ signal }) => repository.sandboxStatus(signal),
-    enabled: credentialsReady,
+    enabled: active,
     refetchInterval: (query) =>
       requested > 0 || query.state.data?.setup_in_progress ? SANDBOX_SETUP_POLL_MS : false,
   });
-  useSyncExternalAgentsWithSandbox(credentialsReady ? sandbox.data : undefined);
+  useSyncExternalAgentsWithSandbox(active ? sandbox.data : undefined);
   useEffect(() => {
     const row = sandbox.data;
     const progress = row?.setup_progress;

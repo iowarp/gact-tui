@@ -198,7 +198,11 @@ const VoiceSettingsContext = createContext<VoiceSettingsContextValue | null>(nul
 
 export function VoiceSettingsProvider({ children }: PropsWithChildren) {
   const desktop = isDesktopVoiceAvailable();
-  const { settings: connection } = useConnectionSettings();
+  const {
+    credentialsReady = true,
+    hasActiveConnection = true,
+    settings: connection,
+  } = useConnectionSettings();
   const [settings, setSettings] = useState<VoiceSettings>(readStoredSettings);
   const [modelController] = useState(
     () =>
@@ -346,7 +350,7 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
     }
 
     const endpoint = connection.endpoint.trim();
-    if (!endpoint) {
+    if (!credentialsReady || !hasActiveConnection || !endpoint) {
       keyController.setScope(elevenLabsScopeKey);
       return undefined;
     }
@@ -363,7 +367,15 @@ export function VoiceSettingsProvider({ children }: PropsWithChildren) {
       },
       { clearOnError: true },
     );
-  }, [connection.endpoint, connection.token, desktop, elevenLabsScopeKey, keyController]);
+  }, [
+    connection.endpoint,
+    connection.token,
+    credentialsReady,
+    desktop,
+    elevenLabsScopeKey,
+    hasActiveConnection,
+    keyController,
+  ]);
 
   // Subscribe to live model download progress events on desktop before reading
   // the definitive model status snapshot, so an auto-resumed transfer that

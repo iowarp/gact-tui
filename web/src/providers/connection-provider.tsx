@@ -15,11 +15,13 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  configuredDevEndpoint,
   ConnectionPersistenceError,
   ConnectionUserFacingError,
   defaultEndpoint,
   InfrastructureTargetGoneError,
   normalizeEndpoint,
+  servedEndpoint,
   warnIncompleteSignInCleanup,
   type ConnectionSettings,
   type SavedConnection,
@@ -174,6 +176,12 @@ interface ConnectionContextValue {
   getCurrentSettings: () => ConnectionSettings;
   recents: SavedConnection[];
   credentialsReady: boolean;
+  /**
+   * True once `settings.endpoint` names a real target (managed local service,
+   * remembered/connected service, agent-served page origin, or explicit dev
+   * backend URL) rather than the unchosen `DEFAULT_ENDPOINT` placeholder.
+   */
+  hasActiveConnection: boolean;
   managedConnectionReady: boolean;
   isManagedConnection: boolean;
   managedBackendStatus?: ManagedBackendStatus;
@@ -281,6 +289,7 @@ export function PracticeConnectionProvider({
       readOnly: false,
       recents,
       credentialsReady: true,
+      hasActiveConnection: true,
       managedConnectionReady: true,
       isManagedConnection: true,
       managedConnection: { endpoint, label },
@@ -377,6 +386,7 @@ export function ArchiveConnectionProvider({ children }: { children: ReactNode })
         readOnly: true,
         recents: [],
         credentialsReady: true,
+        hasActiveConnection: true,
         managedConnectionReady: true,
         isManagedConnection: false,
         beginSwitch: () => 0,
@@ -1277,12 +1287,18 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
     [runEndpointWrite],
   );
 
+  const hasActiveConnection =
+    managedConnectionReady ||
+    recents.length > 0 ||
+    Boolean(servedEndpoint() ?? configuredDevEndpoint());
+
   const value = useMemo<ConnectionContextValue>(
     () => ({
       settings,
       getCurrentSettings,
       recents,
       credentialsReady,
+      hasActiveConnection,
       managedConnectionReady,
       isManagedConnection,
       managedBackendStatus,
@@ -1307,6 +1323,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
       credentialsReady,
       forget,
       getCurrentSettings,
+      hasActiveConnection,
       isCurrentSwitch,
       isManagedConnection,
       managedConnection,

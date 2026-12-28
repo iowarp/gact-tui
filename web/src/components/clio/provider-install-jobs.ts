@@ -67,10 +67,11 @@ export function upsertProviderInstallJob(
 /** Every provider's latest install on the connected agent, polled while any runs. */
 export function useProviderInstallJobs() {
   const repository = useRepository();
-  const { settings } = useConnectionSettings();
+  const { credentialsReady = true, hasActiveConnection = true, settings } = useConnectionSettings();
   return useQuery({
     queryKey: providerInstallJobsKey(settings.endpoint),
     queryFn: ({ signal }) => repository.providerInstallJobs(signal),
+    enabled: credentialsReady && hasActiveConnection,
     staleTime: INSTALL_JOBS_STALE_MS,
     refetchInterval: (query) =>
       query.state.data?.some((job) => job.running) ? PROVIDER_INSTALL_POLL_MS : false,

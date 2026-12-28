@@ -22,13 +22,13 @@ interface CatalogRefreshAttempt {
 
 function useProviderCatalogQuery(enabled: boolean, notifyOnChangeProps?: []) {
   const repository = useRepository();
-  const { credentialsReady = true, settings } = useConnectionSettings();
+  const { credentialsReady = true, hasActiveConnection = true, settings } = useConnectionSettings();
   const scope = connectionScope(settings);
   const queryKey = queryKeys.providerCatalog(settings.endpoint, scope);
   const query = useQuery({
     queryKey,
     queryFn: ({ signal }) => repository.providerCatalog(false, signal),
-    enabled: enabled && credentialsReady,
+    enabled: enabled && credentialsReady && hasActiveConnection,
     staleTime: PROVIDER_CATALOG_STALE_TIME_MS,
     notifyOnChangeProps,
   });

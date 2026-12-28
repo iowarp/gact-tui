@@ -35,12 +35,13 @@ const FULL_WIDTH_STOP = /[。！？]$/u;
  */
 export function SandboxInactiveBanner() {
   const repository = useRepository();
-  const { credentialsReady, settings } = useConnectionSettings();
+  const { credentialsReady, hasActiveConnection = true, settings } = useConnectionSettings();
+  const active = credentialsReady && hasActiveConnection;
   const endpoint = settings.endpoint;
   const sandbox = useQuery({
     queryKey: queryKeys.key('sandbox-status', endpoint),
     queryFn: ({ signal }) => repository.sandboxStatus(signal),
-    enabled: credentialsReady,
+    enabled: active,
     refetchInterval: (query) => {
       const verdict = sandboxVerdict(query.state.data);
       if (query.state.data?.resolved === false) return SANDBOX_RESOLVING_POLL_MS;
@@ -51,13 +52,13 @@ export function SandboxInactiveBanner() {
   const health = useQuery({
     queryKey: queryKeys.key('service-health', endpoint),
     queryFn: ({ signal }) => repository.serviceHealth(signal),
-    enabled: credentialsReady && sandbox.isError && !sandbox.data,
+    enabled: active && sandbox.isError && !sandbox.data,
     notifyOnChangeProps: QUERY_RESULT_FIELDS,
   });
   const sandboxRow =
     sandbox.data ??
     (sandbox.isError ? health.data?.integrations.find((row) => row.name === 'sandbox') : undefined);
-  useSyncExternalAgentsWithSandbox(credentialsReady ? sandboxRow : undefined);
+  useSyncExternalAgentsWithSandbox(active ? sandboxRow : undefined);
   const verdict = sandboxVerdict(sandboxRow);
   const current = typeof verdict === 'object' ? `${endpoint}\u0000${verdict.key}` : null;
   const [acknowledged, setAcknowledged] = useState<string | null>(null);
@@ -68,7 +69,7 @@ export function SandboxInactiveBanner() {
   ) {
     setAcknowledged(null);
   }
-  if (!credentialsReady || typeof verdict !== 'object' || current === acknowledged) return null;
+  if (!active || typeof verdict !== 'object' || current === acknowledged) return null;
   return <SandboxInactiveStrip verdict={verdict} onAcknowledge={() => setAcknowledged(current)} />;
 }
 

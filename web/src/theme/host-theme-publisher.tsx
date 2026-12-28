@@ -101,11 +101,11 @@ function resolveSnapshot(active: ResolvedTheme): HostThemeSnapshot | null {
 /** Publishes CLIO's resolved appearance tokens to the host for plugin-served pages. */
 export function HostThemePublisher() {
   const repository = useRepository();
-  const { credentialsReady } = useConnectionSettings();
+  const { credentialsReady, hasActiveConnection = true } = useConnectionSettings();
   const { resolvedTheme } = useTheme();
 
   useEffect(() => {
-    if (!credentialsReady) return;
+    if (!credentialsReady || !hasActiveConnection) return;
     const controller = new AbortController();
     let deferTimer: number | undefined;
     let retryTimer: number | undefined;
@@ -136,7 +136,7 @@ export function HostThemePublisher() {
         window.clearTimeout(retryTimer);
       }
     };
-  }, [credentialsReady, repository, resolvedTheme]);
+  }, [credentialsReady, hasActiveConnection, repository, resolvedTheme]);
 
   return null;
 }

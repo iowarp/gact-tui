@@ -37,11 +37,11 @@ function useInvalidateSecretQueries() {
 
 export function useAuthPosture(enabled = true) {
   const repository = useRepository();
-  const { credentialsReady = true, settings } = useConnectionSettings();
+  const { credentialsReady = true, hasActiveConnection = true, settings } = useConnectionSettings();
   return useQuery({
     queryKey: queryKeys.key('auth-posture', connectionScope(settings)),
     queryFn: ({ signal }) => repository.authPosture(signal),
-    enabled: enabled && credentialsReady,
+    enabled: enabled && credentialsReady && hasActiveConnection,
     staleTime: 15_000,
     retry: false,
   });
