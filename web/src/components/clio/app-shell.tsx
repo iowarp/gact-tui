@@ -34,7 +34,6 @@ import { useWorkbenchSlotBounds, useWorkbenchSplitDrag } from './workbench-keepe
 import { OPEN_TERMINAL_EVENT } from './workspace-canvas-visibility-context';
 import { WindowBandLead } from './app-window-band';
 import { useOwnWindowBand } from './window-band-store';
-import { PocketModeToggle } from './machines/pocket-mode-toggle';
 import { TopBarEndHost } from './top-bar-end-context';
 import { HeaderIconButton } from './primitives/icon-button';
 import { useUpdatePane } from './update-page-host';
@@ -87,7 +86,6 @@ function MainBarLead() {
     <>
       {pocketHidden ? <WindowBandLead className="-ml-1.5" overRail={!isMobile} /> : null}
       <TopBarSidebarTrigger />
-      {pocketHidden ? <PocketModeToggle className="ml-0.5" /> : null}
     </>
   );
 }
