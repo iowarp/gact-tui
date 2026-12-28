@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type HTMLAttributes,
+  type KeyboardEventHandler,
   type MouseEvent,
   type ReactElement,
   type ReactNode,
@@ -410,6 +411,10 @@ export interface FrameTabProps extends Omit<HTMLAttributes<HTMLDivElement>, 'tit
   title?: string;
   onSelect?: () => void;
   onClose?: () => void;
+  /** Tab index applied to the internal tab button when `renderTrigger` is omitted. */
+  triggerTabIndex?: number;
+  /** Keydown handler applied to the internal tab button when `renderTrigger` is omitted. */
+  onTriggerKeyDown?: KeyboardEventHandler<HTMLButtonElement>;
   /**
    * Renders the tab control itself, for a host whose tabs come from a tabs
    * library (a Radix `TabsTrigger`). It receives the classes and contents to
@@ -419,10 +424,10 @@ export interface FrameTabProps extends Omit<HTMLAttributes<HTMLDivElement>, 'tit
 }
 
 /**
- * One open thing in a frame's tab row: the row's full 40px, icon, one-line
- * name, and on the active tab a 2px primary underline and a close mark (its
- * space is kept on every tab; another tab shows it under the pointer). Pinned tabs and, when the row is short of
- * room, inactive ones shrink to their icon.
+ * One open thing in a frame's tab row: compact content-sized pill/card tab with
+ * icon, one-line name, and an unmistakable rounded, filled, edged active state
+ * plus distinct hover. Pinned tabs and, when the row is short of room, inactive
+ * ones shrink to their icon.
  *
  * The close mark is a pointer affordance outside the accessibility tree. A
  * tablist may own nothing but tabs and a tab's children are presentational,
@@ -444,6 +449,8 @@ export const FrameTab = memo(
       title,
       onSelect,
       onClose,
+      triggerTabIndex,
+      onTriggerKeyDown,
       renderTrigger,
       className,
       ...rest
@@ -477,11 +484,10 @@ export const FrameTab = memo(
         {pinned ? <span className="sr-only">{t`, pinned`}</span> : null}
       </>
     );
-    // Close space is kept on every tab (9px pad + 13px mark + 7px gap) so
-    // activating one never shifts the row.
+    // Close space is kept on every closable tab so activating one never shifts the row.
     const triggerClassName = cn(
-      'flex h-full min-w-0 flex-1 items-center gap-[7px] outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset',
-      iconOnly ? 'justify-center px-2.5' : closable ? 'pr-[29px] pl-[9px]' : 'px-[9px]',
+      'flex h-full min-w-0 flex-1 items-center gap-1.5 rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-ring/70',
+      iconOnly ? 'justify-center px-2' : closable ? 'pr-7 pl-2.5' : 'px-2.5',
     );
     const hoverName = title ?? label;
     // The shared hover name, not a native title: a compacted or shortened tab
@@ -498,11 +504,11 @@ export const FrameTab = memo(
           data-changed={changed || undefined}
           data-pinned={pinned || undefined}
           className={cn(
-            // Spec .tab.on: foreground text over a 2px primary line, no fill. The
-            // line is its own layer so the trigger's background never covers it,
-            // and the tab fills the row above its border so nothing clips it.
-            'group/frame-tab relative flex h-full min-w-0 shrink-0 items-center text-menu whitespace-nowrap text-muted-foreground hover:text-foreground data-active:text-foreground data-active:after:pointer-events-none data-active:after:absolute data-active:after:inset-x-0 data-active:after:bottom-0 data-active:after:z-[1] data-active:after:h-0.5 data-active:after:bg-primary data-changed:[&_[data-slot=frame-tab-name]]:text-changed',
-            iconOnly ? 'w-[34px]' : 'max-w-56 min-w-[min(6rem,100%)]',
+            'group/frame-tab relative flex h-8 min-w-0 shrink-0 items-center rounded-[7px] border border-transparent text-menu font-normal whitespace-nowrap text-muted-foreground transition-colors',
+            '[&:not([data-active])]:hover:bg-menu-highlight/65 [&:not([data-active])]:hover:text-foreground dark:[&:not([data-active])]:hover:bg-muted/85',
+            'data-active:border-input data-active:bg-popover data-active:font-semibold data-active:text-foreground data-active:shadow-xs dark:data-active:bg-menu-highlight dark:data-active:shadow-none',
+            'data-changed:[&_[data-slot=frame-tab-name]]:text-changed',
+            iconOnly ? 'w-[34px]' : 'max-w-56',
             className,
           )}
           {...rest}
@@ -514,7 +520,9 @@ export const FrameTab = memo(
               type="button"
               role="tab"
               aria-selected={active}
+              tabIndex={triggerTabIndex}
               onClick={onSelect}
+              onKeyDown={onTriggerKeyDown}
               className={triggerClassName}
             >
               {contents}
@@ -530,7 +538,7 @@ export const FrameTab = memo(
                 onClose?.();
               }}
               className={cn(
-                'absolute top-1/2 right-[5px] grid size-[21px] -translate-y-1/2 cursor-pointer place-items-center rounded-[5px] text-faint hover:bg-menu-highlight hover:text-foreground',
+                'absolute top-1/2 right-1 grid size-5 -translate-y-1/2 cursor-pointer place-items-center rounded-[5px] text-faint hover:bg-menu-highlight hover:text-foreground dark:hover:bg-background/60',
                 !active && 'invisible group-hover/frame-tab:visible',
               )}
             >

@@ -134,7 +134,7 @@ export const NavTabs = memo(function NavTabs({
       data-slot="nav-tabs"
       ref={navRef}
       className={cn(
-        'relative flex min-w-0 shrink-0 items-stretch gap-0.5 self-stretch whitespace-nowrap data-name-wraps:flex-wrap',
+        'relative flex min-w-0 shrink-0 items-center gap-1 self-stretch whitespace-nowrap data-name-wraps:flex-wrap',
         className,
       )}
     >
@@ -146,10 +146,12 @@ export const NavTabs = memo(function NavTabs({
             aria-current={current ? 'page' : undefined}
             aria-label={tabLabel}
             className={cn(
-              'relative flex shrink-0 items-center gap-1.5 rounded-sm px-[7px] text-menu text-muted-foreground outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset',
-              !current && labelled && 'pr-2.5 hover:bg-hover',
+              'relative flex min-h-8 shrink-0 items-center gap-1.5 rounded-[7px] border border-transparent px-2 text-menu font-normal text-muted-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/70',
+              !current &&
+                'hover:bg-menu-highlight/65 hover:text-foreground dark:hover:bg-muted/85',
+              !current && labelled && 'pr-2.5',
               current &&
-                'min-w-0 shrink pr-2.5 font-medium text-foreground after:absolute after:inset-x-1 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary',
+                'min-w-0 shrink border-input bg-popover pr-2.5 font-semibold text-foreground shadow-xs dark:bg-menu-highlight dark:shadow-none',
             )}
             key={id}
             state={state}

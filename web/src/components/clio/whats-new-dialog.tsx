@@ -156,8 +156,8 @@ export function WhatsNewReleaseDialog({
       }
     >
       <Tabs value={current} onValueChange={setActive} className="gap-0">
-        <div className="-mx-2 flex h-10 min-w-0 items-center border-b border-border">
-          <TabsList className="h-10 min-w-0 flex-1 justify-start gap-0.5 overflow-hidden rounded-none bg-transparent p-0">
+        <div className="-mx-2 flex h-11 min-w-0 items-center border-b border-border bg-sidebar/60 px-2">
+          <TabsList className="h-full min-w-0 flex-1 items-center justify-start gap-1 overflow-hidden rounded-none bg-transparent p-0">
             {tabs.map((tab) => {
               const name = `${tab.label} ${tab.version}`;
               return (
@@ -169,10 +169,9 @@ export function WhatsNewReleaseDialog({
                   }
                   label={name}
                   title={tab.description}
-                  className="data-active:shadow-[inset_0_-2px_0_var(--primary)]"
                   renderTrigger={({ className, children }) => (
                     <TabsTrigger
-                      className={`${className} h-full justify-start border-0 bg-transparent py-0 text-menu font-normal text-inherit shadow-none data-[state=active]:border-transparent data-[state=active]:bg-transparent data-[state=active]:shadow-none dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-transparent`}
+                      className={`${className} h-full justify-start border-0 bg-transparent py-0 [font-weight:inherit] text-inherit shadow-none data-[state=inactive]:hover:bg-transparent data-[state=inactive]:hover:text-inherit data-[state=active]:border-transparent data-[state=active]:bg-transparent data-[state=active]:[font-weight:inherit] data-[state=active]:text-inherit data-[state=active]:shadow-none dark:data-[state=inactive]:hover:bg-transparent dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-transparent`}
                       value={tab.id}
                     >
                       {children}

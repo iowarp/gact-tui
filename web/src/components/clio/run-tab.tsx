@@ -402,7 +402,7 @@ export function RunTab({
       {embedded ? null : (
         <div
           aria-label={t`Open runs`}
-          className="flex h-[38px] shrink-0 items-center gap-1 border-b border-border px-1.5"
+          className="flex h-10 shrink-0 items-center gap-1 border-b border-border bg-sidebar/60 px-2"
           role="tablist"
         >
           {sheet ? (

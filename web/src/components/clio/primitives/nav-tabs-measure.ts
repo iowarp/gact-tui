@@ -1,10 +1,10 @@
 import { interfaceScale } from '@/theme/runtime';
 
-// Widths drawn by NavTabs' classes: a closed tab is 7 + 14 + 7, plus the 2px gap;
+// Widths drawn by NavTabs' classes: a closed tab is 8 + 14 + 8 + 2px border, plus the 4px gap;
 // the open tab adds its name, the 6px icon gap and 10px right padding. Px at the
 // default interface size; scaled by it, as the rem icons and gaps grow.
-export const CLOSED_TAB = 30;
-export const OPEN_TAB_CHROME = 37;
+export const CLOSED_TAB = 36;
+export const OPEN_TAB_CHROME = 42;
 /** The open tab's 14px icon and its 6px gap, which give way to a long word. */
 export const OPEN_TAB_ICON = 20;
 export const LIST_TRIGGER = 44;

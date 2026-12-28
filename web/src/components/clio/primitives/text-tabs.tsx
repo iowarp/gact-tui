@@ -1,5 +1,5 @@
 import { ChevronDownIcon } from 'lucide-react';
-import { memo, type ReactNode } from 'react';
+import { memo, useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { NamedTooltip } from './icon-button';
 
@@ -44,17 +44,42 @@ function TextTabsImpl<Value extends string>({
   keepFocus = false,
   className,
 }: TextTabsProps<Value>) {
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const activeEl = listRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    activeEl?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [value, tabs.length]);
+
+  const handleKeyDown = (index: number) => (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (keepFocus || tabs.length < 2) return;
+    let nextIndex = -1;
+    if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+    else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = tabs.length - 1;
+    if (nextIndex < 0) return;
+    event.preventDefault();
+    const nextTab = tabs[nextIndex];
+    if (!nextTab) return;
+    onValueChange(nextTab.value);
+    requestAnimationFrame(() => {
+      const buttons = listRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+      buttons?.[nextIndex]?.focus();
+    });
+  };
+
   return (
     <div
+      ref={listRef}
       aria-label={label}
       className={cn(
-        'flex h-8 min-w-0 items-stretch gap-3 overflow-hidden whitespace-nowrap',
+        'flex min-h-8 min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none] whitespace-nowrap',
         className,
       )}
       data-slot="text-tabs"
       role="tablist"
     >
-      {tabs.map((tab) => {
+      {tabs.map((tab, index) => {
         const selected = tab.value === value;
         // A count shows only where there are results.
         const count = tab.count === 0 ? undefined : tab.count;
@@ -70,16 +95,18 @@ function TextTabsImpl<Value extends string>({
             aria-label={compact ? name : undefined}
             aria-selected={selected}
             className={cn(
-              'relative inline-flex min-w-0 shrink-0 items-center gap-1.5 text-menu text-muted-foreground outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring',
-              'after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary after:opacity-0',
+              'relative inline-flex h-7 min-w-0 shrink-0 items-center gap-1.5 rounded-[7px] border border-transparent px-2.5 text-menu font-normal text-muted-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/70',
+              'data-[state=inactive]:hover:bg-menu-highlight/65 data-[state=inactive]:hover:text-foreground dark:data-[state=inactive]:hover:bg-muted/85',
               empty && 'text-faint focus-visible:text-muted-foreground',
-              selected && 'font-medium text-foreground after:opacity-100',
+              selected &&
+                'border-input bg-popover font-semibold text-foreground shadow-xs dark:bg-menu-highlight dark:shadow-none',
               '[&_svg]:size-3.5 [&_svg]:shrink-0',
             )}
             data-empty={empty || undefined}
             data-state={selected ? 'active' : 'inactive'}
             key={tab.value}
             onClick={() => onValueChange(tab.value)}
+            onKeyDown={handleKeyDown(index)}
             onMouseDown={keepFocus ? (event) => event.preventDefault() : undefined}
             role="tab"
             tabIndex={keepFocus ? -1 : selected ? 0 : -1}
