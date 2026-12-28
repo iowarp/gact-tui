@@ -292,9 +292,13 @@ export function groupCodeSessions(
 
     let group = groups.get(key);
     if (!group) {
-      const label =
-        workspace?.name?.trim() ||
-        (repoPath ? pathBasename(repoPath) : session.workspace_id || 'Workspace');
+      const repoRootDistinct =
+        Boolean(meta?.repo_root) &&
+        (!workspace?.path || normalizePathKey(meta!.repo_root!) !== normalizePathKey(workspace.path));
+      const label = repoRootDistinct
+        ? pathBasename(meta!.repo_root!)
+        : workspace?.name?.trim() ||
+          (repoPath ? pathBasename(repoPath) : session.workspace_id || 'Workspace');
       group = {
         key,
         label,

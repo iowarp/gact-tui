@@ -267,13 +267,34 @@ export function CodeSidebar({
                 {t`Loading code threads...`}
               </div>
             ) : groups.length === 0 ? (
-              <div className="space-y-1.5 px-2 py-6 text-center">
+              <div className="space-y-2 px-2 py-6 text-center">
                 <p className="text-xs font-medium text-sidebar-foreground">
                   {t`No code threads yet`}
                 </p>
                 <p className="text-[11px] leading-relaxed text-muted-foreground">
                   {t`Create a code thread to work in an isolated Git worktree alongside files and diffs.`}
                 </p>
+                {hasMoreSessions && onLoadMoreSessions ? (
+                  <div className="pt-1">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={onLoadMoreSessions}
+                      disabled={isFetchingMoreSessions}
+                      className="h-7 w-full cursor-pointer text-xs text-muted-foreground hover:text-sidebar-foreground"
+                    >
+                      {isFetchingMoreSessions ? (
+                        <>
+                          <Loader2Icon className="mr-1.5 size-3 animate-spin" />
+                          {t`Loading more...`}
+                        </>
+                      ) : (
+                        t`Load more threads`
+                      )}
+                    </Button>
+                  </div>
+                ) : null}
               </div>
             ) : (
               <div className="space-y-2.5">

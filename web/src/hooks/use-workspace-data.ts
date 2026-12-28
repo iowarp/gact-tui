@@ -391,7 +391,9 @@ export function useWorkspaceData({
     // open reads "Connecting" rather than the service probe's "Live".
     expected:
       sessionStreamSupported &&
-      (streamSession ? streamSession.workspace_id === workspaceId : !sessions.isFetched),
+      (streamSession
+        ? !workspaceId || streamSession.workspace_id === workspaceId
+        : !sessions.isFetched),
     initialCursor: transcript.data?.cursor,
     sessionId,
     workspaceId,
@@ -646,7 +648,10 @@ export function useWorkspaceData({
   }, [activeTranscriptData, mergeSnapshots, sessionArtifacts.data, sessionId]);
 
   const sessionCandidate = streamSession;
-  const session = sessionCandidate?.workspace_id === workspaceId ? sessionCandidate : undefined;
+  const session =
+    sessionCandidate && (!workspaceId || sessionCandidate.workspace_id === workspaceId)
+      ? sessionCandidate
+      : undefined;
   const sessionLookupPending = useRequestedSessionLookup(
     sessionId,
     Boolean(streamSession),
