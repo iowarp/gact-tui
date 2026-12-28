@@ -127,6 +127,8 @@ export interface ClioObservabilityDockProps {
   onOpenResource?: (resource: WorkspaceResource) => void;
   sessionState?: RunState;
   sessionId?: string;
+  session?: Session;
+  hasEarlierMessages?: boolean;
   workspaceId?: string;
   surfaceRef?: RefObject<HTMLElement | null>;
   toolbar?: boolean;

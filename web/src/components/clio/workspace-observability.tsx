@@ -26,11 +26,13 @@ export type ObservabilityData = Pick<
   | 'interactions'
   | 'processes'
   | 'runs'
+  | 'session'
   | 'sessionContext'
   | 'sessionObservability'
   | 'subagents'
   | 'tasks'
   | 'tools'
+  | 'transcript'
   | 'workPages'
   | 'workspaceResources'
 >;
@@ -86,6 +88,8 @@ function sharedProps(
     provenanceProviders: provenance.providers.data?.providers,
     resources: data.workspaceResources.data ?? [],
     runs: data.runs,
+    session: data.session,
+    hasEarlierMessages: Boolean(data.transcript.data?.next_cursor),
     sessionId,
     subagents: data.subagents,
     tasks: data.tasks,

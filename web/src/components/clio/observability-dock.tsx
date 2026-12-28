@@ -91,6 +91,8 @@ export function ClioObservabilityView({
   provenanceDegradation,
   onProvenanceProviderChange,
   resources,
+  session,
+  hasEarlierMessages,
   sessionId,
   sessions,
   onOpenArtifact,
@@ -134,18 +136,33 @@ export function ClioObservabilityView({
     () => waitActivityContext(tools, toolTurnContext),
     [toolTurnContext, tools],
   );
+  const currentSession = session ?? sessions?.find((item) => item.id === sessionId);
   const historyProcessItems = workPages?.history?.items;
   const eligibleHistoryProcesses = useMemo(
     () =>
       filterActivityTimelineHistoryProcesses(historyProcessItems ?? [], {
         sessionId,
+        session: currentSession,
+        hasEarlierMessages,
         messages,
         tools,
         runs,
+        subagents,
         executionProvenance,
         liveProcesses: processes,
       }),
-    [executionProvenance, historyProcessItems, messages, processes, runs, sessionId, tools],
+    [
+      currentSession,
+      executionProvenance,
+      hasEarlierMessages,
+      historyProcessItems,
+      messages,
+      processes,
+      runs,
+      sessionId,
+      subagents,
+      tools,
+    ],
   );
   const timelineProcesses = useMemo(
     () => [
