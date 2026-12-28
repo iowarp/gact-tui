@@ -18,6 +18,8 @@ import {
   invalidateFlowRunsForHistoryRestore,
   knownParentSessionId,
 } from '@/hooks/use-flow-run';
+import { resetA2uiSessionProcessors } from '@/lib/a2ui/registry-store';
+import { didSessionRewindOnReconcile, frameResetsA2uiSession } from '@/lib/a2ui/rewind-guard';
 import { queryKeys } from '@/lib/query-keys';
 import { retireReloadTranscript } from '@/lib/session-reload-cache';
 import {
@@ -433,16 +435,28 @@ export function useSessionLiveStream({
           exact: true,
         });
         queryClient.setQueryData(queryKeys.transcriptPage(scope, sessionId), transcript);
+        const reconciledMessages = recordById(transcript.messages);
+        const reconciledSurfaces = { ...recordById(transcript.surfaces), ...recordById(surfaces) };
+        if (
+          didSessionRewindOnReconcile(
+            priorEntities,
+            reconciledMessages,
+            reconciledSurfaces,
+            sessionId,
+          )
+        ) {
+          resetA2uiSessionProcessors(sessionId, scope);
+        }
         reconcileSnapshots(
           {
             workspaces: recordById(workspaces),
             sessions: recordById(sessions),
-            messages: recordById(transcript.messages),
+            messages: reconciledMessages,
             tools: recordById(transcript.tools),
             tasks: recordById(transcript.tasks),
             subagents: recordById(transcript.subagents),
             artifacts: recordById(transcript.artifacts),
-            surfaces: { ...recordById(transcript.surfaces), ...recordById(surfaces) },
+            surfaces: reconciledSurfaces,
             message_snapshot_cursors: messageSnapshotCursors(
               transcript.messages,
               transcript.cursor,
@@ -626,16 +640,28 @@ export function useSessionLiveStream({
           exact: true,
         });
         queryClient.setQueryData(queryKeys.transcriptPage(scope, sessionId), transcript);
+        const reconciledMessages = recordById(transcript.messages);
+        const reconciledSurfaces = { ...recordById(transcript.surfaces), ...recordById(surfaces) };
+        if (
+          didSessionRewindOnReconcile(
+            priorEntities,
+            reconciledMessages,
+            reconciledSurfaces,
+            sessionId,
+          )
+        ) {
+          resetA2uiSessionProcessors(sessionId, scope);
+        }
         reconcileSnapshots(
           {
             workspaces: recordById(workspaces),
             sessions: recordById(sessions),
-            messages: recordById(transcript.messages),
+            messages: reconciledMessages,
             tools: recordById(transcript.tools),
             tasks: recordById(transcript.tasks),
             subagents: recordById(transcript.subagents),
             artifacts: recordById(transcript.artifacts),
-            surfaces: { ...recordById(transcript.surfaces), ...recordById(surfaces) },
+            surfaces: reconciledSurfaces,
             message_snapshot_cursors: messageSnapshotCursors(
               transcript.messages,
               transcript.cursor,
@@ -680,6 +706,9 @@ export function useSessionLiveStream({
               });
               invalidatePluginPages(queryClient, scope);
               invalidateA2uiSessionCatalogs(queryClient, scope, sessionId);
+            }
+            if (frameResetsA2uiSession(replayed)) {
+              resetA2uiSessionProcessors(frameScopeSessionId(replayed) ?? sessionId, scope);
             }
             if (
               replayed.eventName === 'session.cleared' ||
@@ -999,6 +1028,9 @@ export function useSessionLiveStream({
               frame.eventName === 'session.rewind'
             ) {
               batcher.flush();
+            }
+            if (frameResetsA2uiSession(frame)) {
+              resetA2uiSessionProcessors(frameScopeSessionId(frame) ?? sessionId, scope);
             }
             if (frame.eventName === 'message.deleted') {
               const targetSessionId = frameScopeSessionId(frame) ?? sessionId;

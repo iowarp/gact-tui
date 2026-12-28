@@ -1,3 +1,4 @@
+import { resetA2uiSessionProcessors } from '@/lib/a2ui/registry-store';
 import { queryKeys } from '@/lib/query-keys';
 import { loadSessionReviewRenderer } from '@/lib/session-export/renderer-assets';
 import { useQueryClient } from '@tanstack/react-query';
@@ -532,6 +533,9 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
           );
         }
         if (isOriginConnection(origin)) {
+          if (result.deleted_message_ids.length > 0) {
+            resetA2uiSessionProcessors(targetSessionId, origin.scope);
+          }
           useLiveStore.getState().removeSessionMessages(targetSessionId, result.deleted_message_ids);
         }
         await refreshTranscript(targetSessionId, origin);

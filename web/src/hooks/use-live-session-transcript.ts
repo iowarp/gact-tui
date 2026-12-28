@@ -19,6 +19,8 @@ import {
   notifyA2uiViewersReconnected,
 } from '@/components/clio/a2ui-viewer-reporter';
 import { recordById } from '@/lib/entities';
+import { resetA2uiSessionProcessors } from '@/lib/a2ui/registry-store';
+import { didSessionRewindOnReconcile, frameResetsA2uiSession } from '@/lib/a2ui/rewind-guard';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { STREAM_RECONNECT_BASE_MS, TRANSCRIPT_PAGE_SIZE } from '@/lib/runtime-limits';
@@ -298,6 +300,10 @@ export function useLiveSessionTranscript(
     entities,
     pagination,
   } = state;
+  const latestEntitiesRef = useRef(entities);
+  useLayoutEffect(() => {
+    latestEntitiesRef.current = entities;
+  }, [entities]);
 
   useEffect(() => {
     if (!sessionId || !querySnapshot) {
@@ -469,6 +475,17 @@ export function useLiveSessionTranscript(
       const nextRevision = `r:${reconnectRevisionRef.current}`;
       currentAttemptRevision = nextRevision;
       startAttemptBatcher(nextRevision);
+      if (
+        didSessionRewindOnReconcile(
+          latestEntitiesRef.current,
+          recordById(reconciledSnapshot.messages),
+          recordById(reconciledSnapshot.surfaces),
+          sessionId,
+        ) ||
+        framesToReplay.some((replayed) => frameResetsA2uiSession(replayed))
+      ) {
+        resetA2uiSessionProcessors(sessionId, scope);
+      }
       setTranscriptState((current) => {
         if (controller.signal.aborted) return current;
         const base = matchesQueryState(current, stateKey, snapshot, queryRevision)
@@ -1015,6 +1032,12 @@ export function useLiveSessionTranscript(
               batcherSlot.current?.flush();
             }
             if (
+              frameResetsA2uiSession(frame) &&
+              isLiveHistoryEventForSession(frame, sessionId, reconciledFloor)
+            ) {
+              resetA2uiSessionProcessors(sessionId, scope);
+            }
+            if (
               frame.eventName === 'message.deleted' &&
               isLiveHistoryEventForSession(frame, sessionId, reconciledFloor)
             ) {
@@ -1117,7 +1140,17 @@ export function useLiveSessionTranscript(
       batcherSlot.current?.stop({ flush: false });
       batcherSlot.current = null;
     };
-  }, [queryClient, queryKey, queryRevision, querySnapshot, repository, sessionId, stateKey, workspaceId]);
+  }, [
+    queryClient,
+    queryKey,
+    queryRevision,
+    querySnapshot,
+    repository,
+    scope,
+    sessionId,
+    stateKey,
+    workspaceId,
+  ]);
 
   const olderRequestRef = useRef<{ id: number; controller: AbortController } | null>(null);
   const nextOlderRequestIdRef = useRef(0);

@@ -23,6 +23,8 @@ interface SessionEntry {
   snapshot: A2uiRegistrySnapshot;
   listeners: Set<() => void>;
   processors: Map<string, MessageProcessor<ReactComponentImplementation>>;
+  processorEpoch: number;
+  epochListeners: Set<() => void>;
 }
 
 /**
@@ -52,6 +54,8 @@ function entryForKey(key: string): SessionEntry {
       snapshot: { registry, catalogs: [], isLoading: true },
       listeners: new Set(),
       processors: new Map(),
+      processorEpoch: 0,
+      epochListeners: new Set(),
     };
     sessions.set(key, entry);
   }
@@ -145,8 +149,52 @@ export function unregisterA2uiSurfaceProcessor(
   sessionId: string,
   surfaceId: string,
   scope = '',
+  processor?: MessageProcessor<ReactComponentImplementation>,
 ): void {
-  sessions.get(sessionRegistryKey(scope, sessionId))?.processors.delete(surfaceId);
+  const processors = sessions.get(sessionRegistryKey(scope, sessionId))?.processors;
+  if (!processors) return;
+  if (processor !== undefined && processors.get(surfaceId) !== processor) return;
+  processors.delete(surfaceId);
+}
+
+/**
+ * Synchronously drops every active-branch surface processor registered for a
+ * session and advances its processor epoch so mounted active surfaces tear down
+ * stale pre-rewind client edits and rebuild from authoritative post-rewind
+ * state before the next ordinary message or action.
+ */
+export function resetA2uiSessionProcessors(sessionId: string, scope = ''): void {
+  const entry = sessions.get(sessionRegistryKey(scope, sessionId));
+  if (!entry) return;
+  entry.processors.clear();
+  entry.processorEpoch += 1;
+  for (const listener of entry.epochListeners) listener();
+}
+
+const NOOP_SUBSCRIBE = () => () => {};
+const ZERO_EPOCH = () => 0;
+
+/**
+ * Subscribes an active-branch surface to session-wide rewind/clear processor
+ * resets. Non-registering (read-only / durable / audit) viewers pass
+ * `enabled = false` so they stay unaffected.
+ */
+export function useA2uiSessionProcessorEpoch(
+  sessionId: string,
+  scope = '',
+  enabled = true,
+): number {
+  const key = sessionRegistryKey(scope, sessionId);
+  return useSyncExternalStore(
+    enabled
+      ? (onStoreChange) => {
+          const entry = entryForKey(key);
+          entry.epochListeners.add(onStoreChange);
+          return () => entry.epochListeners.delete(onStoreChange);
+        }
+      : NOOP_SUBSCRIBE,
+    enabled ? () => entryForKey(key).processorEpoch : ZERO_EPOCH,
+  );
 }
 
 /**

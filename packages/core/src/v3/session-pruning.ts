@@ -98,10 +98,10 @@ export function pruneSessionTranscriptWindow(
   entities: EntityState,
   sessionId: string,
   keepMessageIds: ReadonlySet<string>,
-  options?: { removeOwnedEntities?: boolean },
+  options?: { removeOwnedEntities?: boolean; removedMessageIds?: ReadonlySet<string> },
 ): EntityState {
   const removeOwnedEntities = options?.removeOwnedEntities ?? false;
-  const removed = new Set<string>();
+  const removed = new Set<string>(options?.removedMessageIds);
   const ownedByRemoved = new Set<string>();
   const keptMessages: EntityState['messages'] = {};
 
@@ -132,9 +132,16 @@ export function pruneSessionTranscriptWindow(
   }
   // A surface no evicted message owns is not part of any transcript page, so no
   // page refetch could bring it back: it stays with the conversation.
+  const invalidatedSurfaceRevisions = new Set<string>();
   for (const surface of Object.values(entities.surfaces)) {
     if (!surface.message_id || !removed.has(surface.message_id)) {
       referenced.add(surface.id);
+      // On explicit rollback, clear stale stream-owned revisions for surviving
+      // surfaces of this session so the post-rewind REST transcript refetch can
+      // replace pre-rewind wire records instead of being skipped by mergeEntityMap.
+      if (removeOwnedEntities && surface.session_id === sessionId) {
+        invalidatedSurfaceRevisions.add(surface.id);
+      }
     } else if (removeOwnedEntities && surface.session_id === sessionId) {
       ownedByRemoved.add(surface.id);
     }
@@ -171,7 +178,9 @@ export function pruneSessionTranscriptWindow(
   }
 
   next.revisions = Object.fromEntries(
-    Object.entries(entities.revisions).filter(([id]) => !removed.has(id)),
+    Object.entries(entities.revisions).filter(
+      ([id]) => !removed.has(id) && !invalidatedSurfaceRevisions.has(id),
+    ),
   );
   if (entities.message_snapshot_cursors) {
     const nextSnapshotCursors: Record<string, number> = {};
@@ -206,5 +215,8 @@ export function removeSessionMessagesFromState(
       .filter((message) => message.session_id === sessionId && !deleted.has(message.id))
       .map((message) => message.id),
   );
-  return pruneSessionTranscriptWindow(entities, sessionId, keep, { removeOwnedEntities: true });
+  return pruneSessionTranscriptWindow(entities, sessionId, keep, {
+    removeOwnedEntities: true,
+    removedMessageIds: deleted,
+  });
 }

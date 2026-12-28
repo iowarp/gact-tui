@@ -121,9 +121,13 @@ function isHostNearViewport(host: HTMLElement, scrollContainer: HTMLElement | nu
 
 export function DeferredA2UISurface({
   actionLifecycle,
+  readOnly = false,
+  registerClientMetadata = true,
   surface,
 }: {
   actionLifecycle?: A2UIActionLifecycle;
+  readOnly?: boolean;
+  registerClientMetadata?: boolean;
   surface: A2UISurface;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -254,7 +258,12 @@ export function DeferredA2UISurface({
     >
       {renderSurface ? (
         <A2uiViewerLeaseContext.Provider value={leaseContext}>
-          <ClioA2UISurface actionLifecycle={actionLifecycle} surface={surface} />
+          <ClioA2UISurface
+            actionLifecycle={actionLifecycle}
+            readOnly={readOnly}
+            registerClientMetadata={registerClientMetadata}
+            surface={surface}
+          />
         </A2uiViewerLeaseContext.Provider>
       ) : null}
     </div>
@@ -571,6 +580,7 @@ export const VirtualizedA2uiCaptureBridge = memo(function VirtualizedA2uiCapture
       <A2uiViewerLeaseContext.Provider value={activeLeaseContext}>
         <ClioA2UISurface
           actionLifecycle={activeCapture.actionLifecycle}
+          registerClientMetadata={false}
           surface={activeCapture.surface}
         />
       </A2uiViewerLeaseContext.Provider>
@@ -596,6 +606,8 @@ type MessageBlockViewProps = Omit<ClioConversationProps, 'messages'> & {
   omitTrailingSourcesBlockId?: string;
   /** Resolved trailing artifact block IDs rendered in ReplyFooter instead of inline. */
   omittedArtifactBlockIds?: ReadonlySet<string>;
+  /** True for preserved audit carriers (`msg_a2ui_preserved_*`) that must stay read-only. */
+  readOnlySurfaces?: boolean;
 };
 
 /**
@@ -740,6 +752,7 @@ function MessageBlockView({
   additionalSources,
   additionalSourcesBlockId,
   omitTrailingSourcesBlockId,
+  readOnlySurfaces = false,
 }: MessageBlockViewProps) {
   switch (block.type) {
     case 'text': {
@@ -831,6 +844,8 @@ function MessageBlockView({
       ) : surface ? (
         <DeferredA2UISurface
           actionLifecycle={actionLifecycles?.[block.surface_id]}
+          readOnly={readOnlySurfaces}
+          registerClientMetadata={!readOnlySurfaces}
           surface={surface}
         />
       ) : (

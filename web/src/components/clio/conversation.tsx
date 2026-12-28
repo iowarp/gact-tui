@@ -38,6 +38,7 @@ import {
   VirtualizedA2uiCaptureBridge,
 } from './conversation-message-blocks';
 import { ServerSurfaceRefusalRow } from './server-surface-refusal-row';
+import { isPreservedA2uiSurface } from '@/lib/a2ui/rewind-guard';
 import { useServerSurfaceRefusals } from '@/lib/a2ui/server-surface-refusals';
 import { ClioCompactionProgress } from './conversation-summarization';
 import { ClioTurnPreparation } from './turn-preparation';
@@ -379,6 +380,10 @@ function ConversationBody({
     entities.mcpAppRepository,
     !loading && !awaitingFirstPage,
   );
+  const messagesById = useMemo(
+    () => Object.fromEntries(messages.map((message) => [message.id, message])),
+    [messages],
+  );
   const detachedSurfaces = useMemo(
     () =>
       Object.values(entities.surfaces)
@@ -386,12 +391,16 @@ function ConversationBody({
           (surface) =>
             !referencedSurfaceIds.has(surface.id) &&
             surface.state !== 'deleted' &&
+            // Preserved rewind-audit carriers (`msg_a2ui_preserved_*`) hydrated from
+            // `GET /a2ui/surfaces` on reconnect are durable audit records, not live
+            // active-branch surfaces.
+            !isPreservedA2uiSurface(surface, messagesById) &&
             // The pending-response tray renders a surface awaiting the user's
             // answer; a detached copy here would mount the same surface twice.
             !surfaceAwaitsPendingResponse(entities.interactions, surface.id),
         )
         .sort((left, right) => left.revision - right.revision),
-    [entities.interactions, entities.surfaces, referencedSurfaceIds],
+    [entities.interactions, entities.surfaces, messagesById, referencedSurfaceIds],
   );
   const surfaceRefusals = useServerSurfaceRefusals(entities.sessionId);
   const activeRunIndex = activeRunId

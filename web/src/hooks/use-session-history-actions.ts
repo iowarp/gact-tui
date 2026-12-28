@@ -2,6 +2,7 @@ import type { CheckpointRewind } from '@clio/core/v3';
 import { resetSessionActivityQueries } from '@/lib/conditional-poll';
 import { codeWorktreeWorkspaceId } from '@/components/clio/code/code-api';
 import { externalAgentQueryKeys } from '@/lib/external-agents';
+import { resetA2uiSessionProcessors } from '@/lib/a2ui/registry-store';
 import { queryKeys } from '@/lib/query-keys';
 import { retireReloadTranscript } from '@/lib/session-reload-cache';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -140,6 +141,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
     );
     if (!isOriginConnection(origin)) return;
     if (deletedMessageIds.length > 0) {
+      resetA2uiSessionProcessors(targetSessionId, targetScope);
       removeSessionMessages(targetSessionId, deletedMessageIds);
     }
     if (canApplySessionUi(origin)) toast.success(successMessage);
