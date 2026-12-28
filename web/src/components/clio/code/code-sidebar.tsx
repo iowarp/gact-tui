@@ -74,27 +74,28 @@ export interface CodeSidebarProps {
   onRestoreArchivedSession?: (sessionId: string) => Promise<void>;
 }
 
-function sessionStatusLabel(
+type SessionStatusKey = 'running' | 'needs_input' | 'failed';
+
+function sessionStatusTone(
   state: string | undefined,
-  t: ReturnType<typeof useLingui>['t'],
-): { label: string; className: string } | null {
+): { key: SessionStatusKey; className: string } | null {
   switch (state) {
     case 'running':
       return {
-        label: t`Running`,
+        key: 'running',
         className:
           'border-status-running-foreground/25 bg-status-running text-status-running-foreground',
       };
     case 'waiting_approval':
     case 'waiting_input':
       return {
-        label: t`Needs input`,
+        key: 'needs_input',
         className: 'border-warning/30 bg-warning/10 text-warning-foreground',
       };
     case 'failed':
     case 'error':
       return {
-        label: t`Failed`,
+        key: 'failed',
         className: 'border-destructive/30 bg-destructive/10 text-destructive',
       };
     default:
@@ -350,7 +351,14 @@ export function CodeSidebar({
                             const isActive = session.id === activeSessionId;
                             const meta = sessionExternalAgentMeta(session.metadata);
                             const branch = session.branch || meta?.branch;
-                            const statusPill = sessionStatusLabel(session.state, t);
+                            const statusTone = sessionStatusTone(session.state);
+                            const statusLabel = statusTone
+                              ? statusTone.key === 'running'
+                                ? t`Running`
+                                : statusTone.key === 'needs_input'
+                                  ? t`Needs input`
+                                  : t`Failed`
+                              : null;
                             const timestamp = session.updated_at || session.created_at;
 
                             return (
@@ -374,19 +382,19 @@ export function CodeSidebar({
                                   </span>
                                   <span className="flex flex-wrap items-center gap-1.5 text-[10px] text-muted-foreground">
                                     {branch ? (
-                                      <span className="inline-flex max-w-[140px] items-center gap-1 truncate font-mono">
+                                      <span className="inline-flex max-w-[125px] items-center gap-1 truncate font-mono">
                                         <GitBranchIcon className="size-2.5 shrink-0" />
                                         <span className="truncate">{branch}</span>
                                       </span>
                                     ) : null}
-                                    {statusPill ? (
+                                    {statusTone && statusLabel ? (
                                       <span
                                         className={cn(
-                                          'inline-flex items-center rounded border px-1 py-0 text-[10px] font-medium',
-                                          statusPill.className,
+                                          'inline-flex shrink-0 items-center rounded border px-1 py-0 text-[10px] font-medium leading-tight',
+                                          statusTone.className,
                                         )}
                                       >
-                                        {statusPill.label}
+                                        {statusLabel}
                                       </span>
                                     ) : null}
                                     {timestamp ? (
