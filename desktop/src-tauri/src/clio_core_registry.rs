@@ -563,6 +563,29 @@ pub(crate) fn remove_daemon_pidfile(state_dir: &Path) {
     let _ = fs::remove_file(state_dir.join(DAEMON_PIDFILE_NAME));
 }
 
+fn daemon_pids_match(left: &DaemonPid, right: &DaemonPid) -> bool {
+    left.pid == right.pid
+        && match (left.created_at, right.created_at) {
+            (None, None) => true,
+            (Some(a), Some(b)) => a.to_bits() == b.to_bits(),
+            _ => false,
+        }
+}
+
+/// Remove the daemon pidfile only if the current on-disk record still matches
+/// `expected` (same PID and recorded creation timestamp). Prevents deleting a
+/// replacement daemon's pidfile after a concurrent restart or recovery.
+/// Returns `true` if a matching pidfile was removed.
+pub(crate) fn remove_daemon_pidfile_if_matches(state_dir: &Path, expected: &DaemonPid) -> bool {
+    let Some(current) = read_daemon_pidfile(state_dir) else {
+        return false;
+    };
+    if !daemon_pids_match(&current, expected) {
+        return false;
+    }
+    fs::remove_file(state_dir.join(DAEMON_PIDFILE_NAME)).is_ok()
+}
+
 /// List every LIVE client PID registered under
 /// `<state_dir>/clio-runtime.clients/`, deleting dead entries as a side
 /// effect — mirrors `clio_agent.arc.storage._live_client_pids` exactly so

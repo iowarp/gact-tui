@@ -1078,12 +1078,13 @@ pub(crate) fn shutdown_owned_services<R: tauri::Runtime>(
     // independent CLIO clients); this is the second line of defense that
     // stops it when THIS desktop's own client was the last one attached.
     let daemon_started = std::time::Instant::now();
-    release_idle_clio_core_daemon(managed_user_dir.as_deref());
+    let unconfirmed_daemon_pids = release_idle_clio_core_daemon(managed_user_dir.as_deref());
     let daemon_release_ms = daemon_started.elapsed().as_millis();
     let _ = package_installs.join();
     #[cfg(windows)]
     supervisor_boot_log::boot_log_line(&format_windows_quit_teardown_line(
         &supervisor_outcome,
+        &unconfirmed_daemon_pids,
         quit_started.elapsed().as_millis(),
         pre_shutdown_ms,
         supervisor_ms,
@@ -1092,7 +1093,7 @@ pub(crate) fn shutdown_owned_services<R: tauri::Runtime>(
     ));
     #[cfg(not(windows))]
     {
-        let _ = &supervisor_outcome;
+        let _ = (&supervisor_outcome, &unconfirmed_daemon_pids);
         supervisor_boot_log::boot_log_line(&format!(
             "desktop quit teardown complete: total_ms={} pre_shutdown_ms={} supervisor_ms={} \
              sweep_ms={} daemon_release_ms={}",
@@ -1108,12 +1109,44 @@ pub(crate) fn shutdown_owned_services<R: tauri::Runtime>(
 #[cfg(windows)]
 fn format_windows_quit_teardown_line(
     outcome: &supervisor_shutdown::ShutdownOutcome,
+    unconfirmed_daemon_pids: &[u32],
     total_ms: u128,
     pre_shutdown_ms: u128,
     supervisor_ms: u128,
     sweep_ms: u128,
     daemon_release_ms: u128,
 ) -> String {
+    if !unconfirmed_daemon_pids.is_empty() {
+        let supervisor_label = match outcome {
+            supervisor_shutdown::ShutdownOutcome::NoChild => "no_child".to_string(),
+            supervisor_shutdown::ShutdownOutcome::Clean => "clean".to_string(),
+            supervisor_shutdown::ShutdownOutcome::LauncherNonZero {
+                exit_code,
+                after_straggler_drain,
+            } => {
+                let code = exit_code.map_or_else(|| "unknown".to_string(), |c| c.to_string());
+                format!(
+                    "launcher_nonzero(exit_code={code}, \
+                     after_straggler_drain={after_straggler_drain})"
+                )
+            }
+            supervisor_shutdown::ShutdownOutcome::LauncherStatusUnavailable {
+                after_straggler_drain,
+            } => format!(
+                "launcher_status_unavailable(after_straggler_drain={after_straggler_drain})"
+            ),
+            supervisor_shutdown::ShutdownOutcome::Escalated { path } => {
+                format!("escalated({path})")
+            }
+        };
+        return format!(
+            "desktop quit teardown finished with unconfirmed clio-core daemon termination: \
+             supervisor_outcome={supervisor_label} \
+             unconfirmed_daemon_pids={unconfirmed_daemon_pids:?} total_ms={total_ms} \
+             pre_shutdown_ms={pre_shutdown_ms} supervisor_ms={supervisor_ms} sweep_ms={sweep_ms} \
+             daemon_release_ms={daemon_release_ms}"
+        );
+    }
     match outcome {
         supervisor_shutdown::ShutdownOutcome::NoChild => format!(
             "desktop quit teardown complete: supervisor_outcome=no_child total_ms={total_ms} \
@@ -1160,15 +1193,20 @@ fn format_windows_quit_teardown_line(
 /// leaves no live client registered; leave it running for any other attached
 /// client (a CLI, a dev server). Best-effort and logged either way — see
 /// `clio_core_daemon::release_idle_daemon_on_quit`.
-fn release_idle_clio_core_daemon(user_dir: Option<&std::path::Path>) {
+///
+/// Returns the PIDs of any daemons whose termination could not be confirmed,
+/// so the Windows quit teardown summary never claims clean completion when a
+/// daemon release failed.
+fn release_idle_clio_core_daemon(user_dir: Option<&std::path::Path>) -> Vec<u32> {
     let state_dirs = clio_core_registry::daemon_state_dirs_for_user(user_dir);
     if state_dirs.is_empty() {
         supervisor_boot_log::boot_log_line(
             "clio-core daemon release skipped: could not resolve any daemon state directory \
              (no CLIO_RUNTIME_STATE_DIR, no user_dir, and no home directory)",
         );
-        return;
+        return Vec::new();
     }
+    let mut unconfirmed_pids = Vec::new();
     for state_dir in state_dirs {
         match clio_core_daemon::release_idle_daemon_on_quit(&state_dir) {
             clio_core_daemon::DaemonOutcome::AlreadyGone => {}
@@ -1191,8 +1229,17 @@ fn release_idle_clio_core_daemon(user_dir: Option<&std::path::Path>) {
                     state_dir.display()
                 ));
             }
+            clio_core_daemon::DaemonOutcome::StopUnconfirmed(pid) => {
+                unconfirmed_pids.push(pid);
+                supervisor_boot_log::boot_log_line(&format!(
+                    "clio-core daemon (pid {pid}, {}) termination could not be confirmed on quit \
+                     — keeping pidfile for recovery",
+                    state_dir.display()
+                ));
+            }
         }
     }
+    unconfirmed_pids
 }
 
 /// Product-owned Quit action, invoked from the title-bar/hamburger close
