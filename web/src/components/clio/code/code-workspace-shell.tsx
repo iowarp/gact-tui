@@ -73,8 +73,10 @@ import { useComposerDraftInsertion } from '@/lib/composer-draft-actions';
 import { connectionIsLocal } from '@/lib/connection';
 import { connectionScope } from '@/lib/connection-scope';
 import {
+  ExternalAgentRequestError,
   externalAgentQueryKeys,
   findCodeExternalAgent,
+  isCodeExternalAgentSession,
   sessionExternalAgentMeta,
   useExternalAgents,
   useExternalAgentSessions,
@@ -141,21 +143,11 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
     [allCodeSessions, sessionId],
   );
 
-  // Remember the active direct Code thread per connection so Agent <-> Code switches resume in place.
-  const liveSessionParentId = useLiveStore((state) =>
-    sessionId ? state.entities.sessions[sessionId]?.parent_session_id : undefined,
+  // Track live session state so identity and parent_session_id checks stay reactive during hydration.
+  const liveSession = useLiveStore((state) =>
+    sessionId ? state.entities.sessions[sessionId] : undefined,
   );
-  const activeCodeIsDelegated = Boolean(
-    activeCodeSummary?.parent_session_id?.trim() || liveSessionParentId?.trim(),
-  );
-  const activeCodeKnownDirect = Boolean(
-    activeCodeSummary && !activeCodeSummary.parent_session_id?.trim(),
-  );
-  useEffect(() => {
-    if (sessionId && activeCodeKnownDirect && !activeCodeIsDelegated) {
-      rememberLastCodeSessionId(scope, sessionId);
-    }
-  }, [activeCodeIsDelegated, activeCodeKnownDirect, scope, sessionId]);
+  const liveSessionWorkspaceId = liveSession?.workspace_id;
 
   const [newThreadDialog, setNewThreadDialog] = useState<{
     open: boolean;
@@ -175,9 +167,6 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
   );
 
   // Resolve the session's owning workspace for backend session APIs; Files & Changes use `session:<sid>`.
-  const liveSessionWorkspaceId = useLiveStore((state) =>
-    sessionId ? state.entities.sessions[sessionId]?.workspace_id : undefined,
-  );
   const tentativeWorkspaceId =
     activeCodeSummary?.workspace_id || liveSessionWorkspaceId || (sessionId ? '' : DEFAULT_WORKSPACE_ID);
   const worktreeWorkspaceId = sessionId ? codeWorktreeWorkspaceId(sessionId) : '';
@@ -218,6 +207,47 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
   } = data;
 
   const workspaceId = session?.workspace_id || tentativeWorkspaceId || DEFAULT_WORKSPACE_ID;
+
+  // Verify actual CLIO Coder identity (both page-1 summaries and off-page session metadata).
+  // Non-Coder sessions (ordinary Agent chats or unrelated ACP peers like Claude Code) must
+  // never enter Code, render the Code composer, or overwrite the remembered direct Code thread.
+  const effectiveSession = session ?? (liveSession?.id === sessionId ? liveSession : undefined);
+  const codeSessionsPending =
+    externalAgents.isPending || (Boolean(codeAgent?.id) && infiniteCodeSessions.isPending);
+  const isCoderSession = Boolean(
+    activeCodeSummary ||
+      (effectiveSession && isCodeExternalAgentSession(effectiveSession.metadata)),
+  );
+  const isNonCodeSession = Boolean(
+    sessionId && effectiveSession && !codeSessionsPending && !isCoderSession,
+  );
+
+  // Redirect directly opened non-Coder session URLs back to their Agent workspace route.
+  useEffect(() => {
+    if (!isNonCodeSession || !effectiveSession?.workspace_id) return;
+    void navigate(
+      `/workspaces/${encodeURIComponent(effectiveSession.workspace_id)}/sessions/${encodeURIComponent(effectiveSession.id)}`,
+      { replace: true },
+    );
+  }, [effectiveSession?.id, effectiveSession?.workspace_id, isNonCodeSession, navigate]);
+
+  // Remember the active direct CLIO Coder thread per connection so Agent <-> Code switches
+  // resume in place, including off-page direct threads; never remember delegated children or
+  // non-Coder sessions.
+  const activeCodeIsDelegated = Boolean(
+    activeCodeSummary?.parent_session_id?.trim() ||
+      effectiveSession?.parent_session_id?.trim(),
+  );
+  const activeCodeKnownDirect = Boolean(
+    isCoderSession &&
+      (activeCodeSummary || (effectiveSession && effectiveSession.id === sessionId)) &&
+      !activeCodeIsDelegated,
+  );
+  useEffect(() => {
+    if (sessionId && activeCodeKnownDirect && !activeCodeIsDelegated) {
+      rememberLastCodeSessionId(scope, sessionId);
+    }
+  }, [activeCodeIsDelegated, activeCodeKnownDirect, scope, sessionId]);
   useKnowledgeAttachment(workspaceId, composerDraft);
   const sessionHistory = useSessionHistoryActions(sessionId, workspaceId);
   const diffActions = useSessionDiffActions(sessionId);
@@ -305,8 +335,22 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
     revealSessionView,
   );
   const openTasks = useCallback(() => openObservability(), [openObservability]);
+  // Live Git status count and verified isolated worktree path for the right-pocket Changes badge & terminals.
+  const gitStatus = useCodeGitStatus(sessionId || undefined, {
+    enabled: Boolean(sessionId && session && isCoderSession),
+    limit: 50,
+  });
+  const codeChangesCount = gitStatus.data?.files.length ?? 0;
+
   const externalMeta = sessionExternalAgentMeta(session?.metadata ?? activeCodeSummary?.metadata);
-  const terminalCwd = externalMeta?.worktree_path || activeWorkspace?.path;
+  const worktreeMissing =
+    gitStatus.error instanceof ExternalAgentRequestError &&
+    gitStatus.error.code === 'code_worktree_missing';
+  // Code terminal actions must open strictly inside the session's isolated Git worktree,
+  // never falling back to the parent workspace root when the worktree is pending or missing.
+  const terminalCwd = worktreeMissing
+    ? undefined
+    : externalMeta?.worktree_path?.trim() || gitStatus.data?.worktree_path?.trim() || undefined;
   const terminalActions = useWorkspaceTerminalActions(terminalCwd, revealWorkbench);
   const inStudy = useScienceLog(sessionId).data?.in_study;
   const openWork = useCallback(
@@ -400,13 +444,6 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
 
   const { navigationActions } = useWorkspaceNavigationActions(workspaceId, sessionId);
   const work = { runs: data.runs, tasks: data.tasks, tools: data.tools, processes: data.processes };
-
-  // Live Git status count for the right-pocket Changes badge.
-  const gitStatus = useCodeGitStatus(sessionId || undefined, {
-    enabled: Boolean(sessionId && session),
-    limit: 50,
-  });
-  const codeChangesCount = gitStatus.data?.files.length ?? 0;
 
   const handleSelectSession = useCallback(
     (nextId: string) => {
@@ -676,17 +713,16 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
   }
 
   const queryError = capabilities.error ?? workspaces.error ?? sessions.error ?? transcript.error;
-  const codeSessionsPending =
-    externalAgents.isPending || (Boolean(codeAgent?.id) && infiniteCodeSessions.isPending);
   if (
-    !session &&
-    !queryError &&
-    (capabilities.isPending ||
-      workspaces.isPending ||
-      sessions.isPending ||
-      allSessions.isPending ||
-      sessionLookupPending ||
-      codeSessionsPending)
+    (!session &&
+      !queryError &&
+      (capabilities.isPending ||
+        workspaces.isPending ||
+        sessions.isPending ||
+        allSessions.isPending ||
+        sessionLookupPending ||
+        codeSessionsPending)) ||
+    (Boolean(effectiveSession) && !isCoderSession && (codeSessionsPending || Boolean(effectiveSession?.workspace_id)))
   ) {
     return shellAround(
       activeCodeSummary?.title ?? t`Opening code thread`,
@@ -695,7 +731,7 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
     );
   }
 
-  if (!session) {
+  if (!session || !isCoderSession) {
     return shellAround(
       t`Code thread unavailable`,
       <WorkspaceUnavailable

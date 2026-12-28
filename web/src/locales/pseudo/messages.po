@@ -20671,6 +20671,7 @@ msgid "failed"
 msgstr ""
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/code/code-sidebar.tsx
 #: src/components/clio/composer-attachments.tsx
 #: src/components/clio/conversation-harness-injection.tsx
 #: src/components/clio/deploy-progress.tsx
@@ -29417,6 +29418,7 @@ msgstr ""
 msgid "needs input"
 msgstr ""
 
+#: src/components/clio/code/code-sidebar.tsx
 #: src/components/clio/session-work.tsx
 msgid "Needs input"
 msgstr ""
@@ -41266,6 +41268,7 @@ msgid "running"
 msgstr ""
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/code/code-sidebar.tsx
 #: src/components/clio/composer-run-announcer.tsx
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-diagram-source.ts
