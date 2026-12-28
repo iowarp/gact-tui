@@ -1339,10 +1339,20 @@ msgstr "{0, plural, one {escribe en # carpeta} other {escribe en # carpetas}}"
 msgid "{0, select, failed {Task failed} error {Task error} denied {Task denied} cancelled {Task cancelled} other {Task interrupted}}"
 msgstr "{0, select, failed {La tarea falló} error {Error en la tarea} denied {Tarea denegada} cancelled {Tarea cancelada} other {Tarea interrumpida}}"
 
+#. placeholder {0}: status?.ahead ?? 0
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "{0} ahead"
+msgstr "{0} por delante"
+
 #. placeholder {0}: session.child_count
 #: src/routes/activity-page.tsx
 msgid "{0} background tasks running"
 msgstr "{0} tareas en segundo plano en ejecución"
+
+#. placeholder {0}: status?.behind ?? 0
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "{0} behind"
+msgstr "{0} por detrás"
 
 #. placeholder {0}: resource.received_size
 #: src/lib/session-export/archive-workbench.tsx
@@ -7110,6 +7120,11 @@ msgstr "Acción enviada"
 msgid "Actions"
 msgstr "Acciones"
 
+#. placeholder {0}: session.title
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Actions for {0}"
+msgstr "Acciones para {0}"
+
 #: src/components/clio/run-actions.tsx
 msgid "Actions for {label}"
 msgstr "Acciones de {label}"
@@ -7624,6 +7639,7 @@ msgctxt "workflow change"
 msgid "added"
 msgstr "añadido"
 
+#: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/diff-lines.tsx
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/ndp-browser-tab.tsx
@@ -8101,6 +8117,10 @@ msgstr "Intentos del agente"
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Agent unavailable"
 msgstr "Agente no disponible"
+
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "Agent workspace"
+msgstr "Espacio del agente"
 
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Agent, tools and application changes shipped in this release."
@@ -8580,10 +8600,6 @@ msgstr "Ya está permitida."
 msgid "Already following {branch}"
 msgstr "Ya se sigue {branch}"
 
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Already up to date"
-msgstr "Ya está al día"
-
 #: src/components/clio/settings-voice.tsx
 msgid "Already used by {conflictLabel}."
 msgstr "Ya lo usa {conflictLabel}."
@@ -8603,6 +8619,10 @@ msgstr "Cerrar también los relés abiertos"
 #: src/components/clio/flow-detail-band.tsx
 msgid "Also produced"
 msgstr "También produjo"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Also remove untracked files"
+msgstr "Eliminar también los archivos sin seguimiento"
 
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "Also removed on arrival: {summary}"
@@ -8811,6 +8831,10 @@ msgstr "Otro equipo o dirección"
 #: src/components/clio/search-contact-email.tsx
 msgid "Another contact email (optional)"
 msgstr "Otro correo de contacto (opcional)"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Another Git operation is running"
+msgstr "Hay otra operación de Git en curso"
 
 #: src/components/clio/settings-plugins.tsx
 msgid "Another marketplace action is running"
@@ -9995,9 +10019,17 @@ msgstr "Creado por {agentNameType, select, common {el agente} other {{agent}}}"
 msgid "Authorization code or redirect URL"
 msgstr "Código de autorización o URL de redirección"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Auto (fast-forward or merge)"
+msgstr "Automático (avance rápido o fusión)"
+
 #: src/components/clio/plan-mode-label.ts
 msgid "Auto-execute"
 msgstr "Ejecución automática"
+
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Auto-generated"
+msgstr "Generado automáticamente"
 
 #: src/components/clio/session-behavior-options.ts
 msgid "Automatic"
@@ -10267,6 +10299,10 @@ msgstr "Volver a todos los tipos"
 msgid "Back to automations"
 msgstr "Volver a automatizaciones"
 
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "Back to Code workspace"
+msgstr "Volver al espacio de Código"
+
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/compute-page-view.tsx
 msgid "Back to Compute"
@@ -10411,17 +10447,10 @@ msgstr "Respuesta mala"
 msgid "Balance"
 msgstr "Saldo"
 
-#: src/routes/code-page.tsx
+#: src/components/clio/code/code-diff-inspector.tsx
+#: src/components/clio/code/code-new-thread.tsx
 msgid "Base branch"
 msgstr "Rama base"
-
-#: src/routes/code-page.tsx
-msgid "Base branch (current)"
-msgstr "Rama base (actual)"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Base:"
-msgstr "Base:"
 
 #: src/components/clio/science-log-panel.tsx
 msgid "Based on"
@@ -10714,6 +10743,11 @@ msgstr "rama de la conversación"
 msgid "Branch or tag"
 msgstr "Rama o etiqueta"
 
+#. placeholder {0}: result.outcome ?? 'unchanged'
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Branch was not landed ({0})."
+msgstr "La rama no se integró ({0})."
+
 #: src/components/clio/conversation-inspector.tsx
 msgid "Branched here"
 msgstr "Ramificada aquí"
@@ -10810,6 +10844,7 @@ msgstr "Explora en Descubrir todo lo que ofrecen tus marketplaces, activa conect
 msgid "Browse extensions"
 msgstr "Explorar extensiones"
 
+#: src/components/clio/code/code-new-thread.tsx
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Browse for a folder"
 msgstr "Buscar una carpeta"
@@ -11246,6 +11281,9 @@ msgstr "No se puede iniciar"
 
 #: src/components/clio/add-to-vocabulary.tsx
 #: src/components/clio/auth-delegations-panel.tsx
+#: src/components/clio/code/code-diff-inspector.tsx
+#: src/components/clio/code/code-new-thread.tsx
+#: src/components/clio/code/code-sidebar.tsx
 #: src/components/clio/comments/comment-editor.tsx
 #: src/components/clio/composer-queue-row.tsx
 #: src/components/clio/composer-toolbar-status.tsx
@@ -11520,9 +11558,17 @@ msgstr "Datos candidatos"
 msgid "Cannot be turned off: {required}"
 msgstr "No se puede desactivar: {required}"
 
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Cannot fast-forward because branches have diverged"
-msgstr "No se puede hacer avance rápido porque las ramas han divergido"
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Cannot create a pull request from a detached HEAD"
+msgstr "No se puede crear una solicitud de extracción desde un HEAD desacoplado"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Cannot land from a detached HEAD"
+msgstr "No se puede integrar desde un HEAD desacoplado"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Cannot push from a detached HEAD"
+msgstr "No se puede enviar desde un HEAD desacoplado"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "Cap how far a running workflow may grow. Unlimited leaves it to the workflow and the subagent limits."
@@ -11864,28 +11910,14 @@ msgstr "Cambió mientras se creaba el archivo"
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/session-rail-layout.ts
 #: src/components/clio/transcript-tool-bodies.tsx
+#: src/components/clio/use-workbench-strip.tsx
+#: src/components/clio/workbench-tab-storage.ts
 msgid "Changes"
 msgstr "Cambios"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Changes landed"
-msgstr "Cambios integrados"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Changes merged into base branch"
-msgstr "Cambios fusionados en la rama base"
 
 #: src/components/clio/plan-decision-controls.tsx
 msgid "Changes requested"
 msgstr "Cambios solicitados"
-
-#: src/routes/code-page.tsx
-msgid "Changes run in an isolated Git worktree."
-msgstr "Los cambios se ejecutan en un worktree de Git aislado."
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Changes squashed onto base branch"
-msgstr "Cambios aplastados sobre la rama base"
 
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "Changes while it ran"
@@ -12183,10 +12215,6 @@ msgstr "Buscando actualizaciones del cliente…"
 #: src/components/clio/workbench-activity-model.ts
 msgid "checking completion"
 msgstr "comprobando la finalización"
-
-#: src/routes/code-page.tsx
-msgid "Checking connected coding agents…"
-msgstr "Comprobando agentes de programación conectados…"
 
 #: src/components/clio/unified-auth-control.tsx
 msgid "Checking connection…"
@@ -13069,7 +13097,6 @@ msgid "Clear search"
 msgstr "Borrar búsqueda"
 
 #: src/components/clio/ndp-source-picker.tsx
-#: src/routes/code-page.tsx
 msgid "Clear selection"
 msgstr "Borrar selección"
 
@@ -13433,10 +13460,8 @@ msgid "Clusters could not load"
 msgstr "No se pudieron cargar los clústeres"
 
 #: src/components/clio/a2ui-presentation.ts
-#: src/components/clio/navigation-plugin-pages.tsx
 #: src/components/clio/server-surface-refusal-row.tsx
 #: src/components/clio/settings-folders-model.ts
-#: src/routes/code-page.tsx
 #: src/widget-gallery-demos.ts
 msgid "Code"
 msgstr "Código"
@@ -13466,26 +13491,60 @@ msgstr "Código de la celda {number}"
 msgid "Code only: its schema stays out of the prompt"
 msgstr "Solo código: su esquema queda fuera de la instrucción"
 
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Code plugin is unavailable"
+msgstr "El complemento de Código no está disponible"
+
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "Code thread unavailable"
+msgstr "Hilo de código no disponible"
+
 #: src/lib/a2ui/kernel-catalog.tsx
 msgid "Code unavailable"
 msgstr "Código no disponible"
+
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "Code workbench"
+msgstr "Panel de Código"
+
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "Code workbench empty"
+msgstr "Panel de Código vacío"
+
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "Code workbench loading"
+msgstr "Cargando panel de Código"
+
+#: src/components/clio/code/code-workspace-shell.tsx
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "Code workspace"
+msgstr "Espacio de Código"
+
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "Code workspace is unavailable because the coding agent plugin is not active."
+msgstr "El espacio de Código no está disponible porque el complemento del agente de programación no está activo."
+
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Code workspace navigation"
+msgstr "Navegación del espacio de Código"
+
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Coder settings"
+msgstr "Configuración de programación"
 
 #: src/lib/credential-location.ts
 #: src/lib/provider-availability.ts
 msgid "Codex requires an active ChatGPT Plus, Pro, Team, Edu, or Enterprise plan."
 msgstr "Codex requiere un plan activo de ChatGPT Plus, Pro, Team, Edu o Enterprise."
 
-#: src/components/clio/machines/pocket-mode-toggle.tsx
-msgid "Coding mode"
-msgstr "Modo programación"
-
 #: src/lib/plugin-presentation.ts
 msgid "Coding mode adds this plugin to the conversation."
 msgstr "El modo programación añade este complemento a la conversación."
 
-#: src/components/clio/machines/pocket-mode-toggle.tsx
-msgid "Coding mode, work in progress"
-msgstr "Modo programación, en desarrollo"
+#: src/components/clio/code/code-sidebar.tsx
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "Coding plugin unavailable"
+msgstr "Complemento de programación no disponible"
 
 #: src/components/clio/subagent-card.tsx
 #: src/components/clio/tool-compact-row.tsx
@@ -13745,6 +13804,7 @@ msgstr "Los comentarios se habilitan cuando la página está en directo aquí"
 msgid "Comments, revision history and editing are unavailable: its registered revision could not be loaded."
 msgstr "Los comentarios, el historial de revisiones y la edición no están disponibles: no se pudo cargar su revisión registrada."
 
+#: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/github-revision-picker.tsx
 #: src/components/clio/settings-plugins.tsx
 #: src/components/clio/tool-operation-contract.ts
@@ -13759,6 +13819,7 @@ msgstr "commit {short}"
 msgid "commit {short}, not on {branch}"
 msgstr "commit {short}, no está en {branch}"
 
+#: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/tool-presentation.ts
 msgid "Commit changes"
 msgstr "Confirmar cambios"
@@ -13771,9 +13832,31 @@ msgstr "Confirmar cambios en git"
 msgid "Commit ID"
 msgstr "ID del commit"
 
-#: src/components/clio/external-agent-diff-panel.tsx
+#: src/components/clio/code/code-diff-inspector.tsx
 msgid "Commit message"
 msgstr "Mensaje de commit"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Commit message (optional)"
+msgstr "Mensaje del commit (opcional)"
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "Commit or revert uncommitted changes in the worktree first."
+msgstr "Confirma o revierte primero los cambios sin confirmar del árbol de trabajo."
+
+#. placeholder {0}: result.branch
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Committed {shortSha} on {0}"
+msgstr "Confirmado {shortSha} en {0}"
+
+#. placeholder {0}: result.branch
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Committed changes on {0}"
+msgstr "Cambios confirmados en {0}"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Committing..."
+msgstr "Confirmando..."
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Common Metadata Framework (CMF)"
@@ -14157,6 +14240,10 @@ msgstr "Configurar {label}"
 msgid "Configure a new computer"
 msgstr "Configurar un equipo nuevo"
 
+#: src/components/clio/code/code-git-error.tsx
+msgid "Configure git user.name and user.email before committing."
+msgstr "Configura git user.name y user.email antes de confirmar cambios."
+
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Configure hop {hop}"
 msgstr "Configurar salto {hop}"
@@ -14180,6 +14267,10 @@ msgstr "Configurar política"
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Configure provider"
 msgstr "Configurar proveedor"
+
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Configure runtime options for the coding engine."
+msgstr "Configura las opciones de ejecución del motor de programación."
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Configure the destination"
@@ -14220,6 +14311,10 @@ msgstr "Confirmar frase de contraseña"
 #: src/lib/application-destinations.ts
 msgid "Confirm that {agent} itself and the components it depends on are ready."
 msgstr "Confirma que {agentNameType, select, common {el agente} other {{agent}}} y los componentes de los que depende están listos."
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "Confirm the revert action before discarding changes."
+msgstr "Confirma la acción de reversión antes de descartar los cambios."
 
 #: src/components/clio/plan-decision-controls.tsx
 msgid "Confirmation policy"
@@ -15816,14 +15911,6 @@ msgstr "No se pudo volver a permitir {name}"
 msgid "Could not change {key}: {message}"
 msgstr "No se pudo cambiar {key}: {message}"
 
-#: src/components/clio/machines/pocket-mode-toggle.tsx
-msgid "Could not change the conversation mode."
-msgstr "No se pudo cambiar el modo de conversación."
-
-#: src/components/clio/machines/pocket-mode-toggle.tsx
-msgid "Could not change the default conversation mode."
-msgstr "No se pudo cambiar el modo de conversación predeterminado."
-
 #: src/components/clio/settings-app-updates.tsx
 msgid "Could not check"
 msgstr "No se pudo comprobar"
@@ -15987,14 +16074,6 @@ msgstr "No se pudo instalar {target}"
 #: src/components/clio/comments/comment-session.tsx
 msgid "Could not keep the draft comments"
 msgstr "No se pudieron conservar los borradores de comentarios"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Could not land branch"
-msgstr "No se pudo integrar la rama"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Could not land branch due to merge conflicts"
-msgstr "No se pudo integrar la rama debido a conflictos de fusión"
 
 #: src/components/clio/host-folder-view.tsx
 msgid "Could not list this folder. {message}"
@@ -16285,10 +16364,6 @@ msgstr "No se pudieron compartir estos inicios de sesión."
 #: src/components/clio/managed-service-context.tsx
 msgid "Could not size the context yet: {message}"
 msgstr "Aún no se pudo dimensionar el contexto: {message}"
-
-#: src/routes/code-page.tsx
-msgid "Could not start external agent session"
-msgstr "No se pudo iniciar la sesión del agente externo"
 
 #: src/components/clio/mcp-sign-in.tsx
 msgid "Could not start signing in"
@@ -16631,6 +16706,15 @@ msgstr "Crear"
 msgid "Create {workspace}"
 msgstr "Crear {workspace}"
 
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Create a code thread to work in an isolated Git worktree alongside files and diffs."
+msgstr "Crea un hilo de código para trabajar en un árbol de trabajo de Git aislado junto con archivos y diferencias."
+
+#. placeholder {0}: status?.branch ?? ''
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Create a Git commit on branch {0}."
+msgstr "Crea un commit de Git en la rama {0}."
+
 #: src/components/clio/memory-documents.tsx
 msgid "Create a memory"
 msgstr "Crear una memoria"
@@ -16660,9 +16744,17 @@ msgstr "Crear otro espacio de trabajo"
 msgid "Create artifact"
 msgstr "Crear artefacto"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Create as draft pull request"
+msgstr "Crear como solicitud de extracción en borrador"
+
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "Create automation"
 msgstr "Crear automatización"
+
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Create code thread"
+msgstr "Crear hilo de código"
 
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Create dataset"
@@ -16696,9 +16788,17 @@ msgstr "Crear plan"
 msgid "Create plugin"
 msgstr "Crear complemento"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Create PR"
+msgstr "Crear PR"
+
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Create prompt"
 msgstr "Crear instrucción"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Create pull request"
+msgstr "Crear solicitud de extracción"
 
 #: src/components/clio/share-session-dialog.tsx
 msgid "Create share link"
@@ -16737,6 +16837,15 @@ msgstr "Creada en {hostLabel}. Abre la misma carpeta en Obsidian más tarde."
 msgid "Created on this host ({count})"
 msgstr "Creados en este host ({count})"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Created pull request"
+msgstr "Solicitud de extracción creada"
+
+#. placeholder {0}: result.number
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Created pull request #{0}"
+msgstr "Solicitud de extracción #{0} creada"
+
 #: src/lib/mcp-service-presentation.ts
 msgid "Creates a file or replaces its content in the workspace; each change can be undone."
 msgstr "Crea un archivo o reemplaza su contenido en el espacio de trabajo; cada cambio se puede deshacer."
@@ -16744,6 +16853,10 @@ msgstr "Crea un archivo o reemplaza su contenido en el espacio de trabajo; cada 
 #: src/components/clio/file-copy-dialog.tsx
 msgid "Creates an independent file in another workspace on this connected agent. The original stays in its workspace."
 msgstr "Crea un archivo independiente en otro espacio de trabajo de este agente conectado. El original permanece en su espacio de trabajo."
+
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Creates an isolated Git worktree so your main checkout stays clean."
+msgstr "Crea un árbol de trabajo de Git aislado para mantener limpia tu copia principal."
 
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Creating and editing agents"
@@ -16769,6 +16882,10 @@ msgstr "Creando memorias"
 msgid "Creating PowerPoint (.pptx) presentations will stop working."
 msgstr "Crear presentaciones de PowerPoint (.pptx) dejará de funcionar."
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Creating PR..."
+msgstr "Creando PR..."
+
 #: src/components/clio/obsidian-source-form.tsx
 msgid "Creating vault…"
 msgstr "Creando bóveda…"
@@ -16776,6 +16893,10 @@ msgstr "Creando bóveda…"
 #: src/components/clio/resource-dialogs.tsx
 msgid "Creating?"
 msgstr "Creando…"
+
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Creating..."
+msgstr "Creando..."
 
 #: src/components/clio/connection-empty-service.tsx
 msgid "Creating…"
@@ -16937,6 +17058,10 @@ msgstr "Pendientes actuales"
 #: src/components/clio/session-move-menu.tsx
 msgid "Current workspace"
 msgstr "Espacio de trabajo actual"
+
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Custom folder path"
+msgstr "Ruta de carpeta personalizada"
 
 #. placeholder {0}: schedule.cron
 #: src/components/clio/settings-schedule-fields.tsx
@@ -17282,6 +17407,8 @@ msgstr "Agentes predeterminados"
 msgid "Default agents aren’t installed"
 msgstr "Los agentes predeterminados no están instalados"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+#: src/components/clio/code/code-new-thread.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
 #: src/components/clio/settings-plugins.tsx
 msgid "Default branch"
@@ -17447,6 +17574,7 @@ msgstr "Delegación"
 
 #: src/components/clio/agent-library-row.tsx
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/code/code-sidebar.tsx
 #: src/components/clio/composer-queue-row.tsx
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/memory-documents.tsx
@@ -17488,6 +17616,10 @@ msgstr "¿Eliminar {title}?"
 #: src/components/clio/permission-operation-labels.ts
 msgid "Delete automation"
 msgstr "Eliminar automatización"
+
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Delete code thread?"
+msgstr "¿Eliminar el hilo de código?"
 
 #: src/components/clio/archived-sessions-dialog.tsx
 msgid "Delete conversation?"
@@ -17551,6 +17683,7 @@ msgstr "Eliminar widget"
 msgid "Delete…"
 msgstr "Eliminar…"
 
+#: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/session-work.tsx
 #: src/components/clio/source-review-panel.tsx
 msgid "Deleted"
@@ -17732,8 +17865,13 @@ msgstr "Derivado de"
 msgid "Desc"
 msgstr "Desc"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Describe what changed and why..."
+msgstr "Describe qué cambió y por qué..."
+
 #: src/components/clio/agent-package-item-detail.tsx
 #: src/components/clio/catalog-toolset.tsx
+#: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/extension-add-dialog.tsx
 #: src/components/clio/save-user-agent-dialog.tsx
 #: src/components/clio/science-log-panel.tsx
@@ -17822,6 +17960,11 @@ msgstr "Destinos"
 #: src/components/clio/settings-tools-options.ts
 msgid "Destructive"
 msgstr "Destructiva"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Detached HEAD"
+msgstr "HEAD desacoplado"
 
 #: src/components/clio/transcript-task-row.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -18017,13 +18160,17 @@ msgstr "¿No terminó? Pega aquí la dirección o el código"
 msgid "Diff"
 msgstr "Diferencias"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Diff comparison range"
+msgstr "Rango de comparación de diferencias"
+
 #: src/components/clio/diff-canvas-view.tsx
 msgid "Diff content unavailable"
 msgstr "Contenido de las diferencias no disponible"
 
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Diff truncated to keep the preview responsive."
-msgstr "Se recortó el diff para mantener fluida la vista previa."
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Diff output was truncated for display."
+msgstr "La salida de diferencias se truncó para mostrarla."
 
 #: src/lib/a2ui/kernel-catalog.tsx
 msgid "Diff unavailable"
@@ -18103,6 +18250,10 @@ msgstr "Descartar ediciones"
 msgid "Discard source and close"
 msgstr "Descartar la fuente y cerrar"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Discard uncommitted worktree changes"
+msgstr "Descartar los cambios sin confirmar del árbol de trabajo"
+
 #: src/components/clio/source-review-panel.tsx
 msgid "Discarding…"
 msgstr "Descartando…"
@@ -18181,6 +18332,7 @@ msgstr "Comentar"
 msgid "Disk space check"
 msgstr "Comprobación del espacio en disco"
 
+#: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/connect-card.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/infrastructure-runtime-packages.tsx
@@ -18196,6 +18348,7 @@ msgid "Dismiss close prompt"
 msgstr "Descartar el aviso de cierre"
 
 #: src/components/clio/auth-delegations-panel.tsx
+#: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/notice-strip.tsx
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "Dismiss notice"
@@ -18936,9 +19089,9 @@ msgstr "Duplicar regla"
 msgid "Duration: {seconds} seconds"
 msgstr "Duración: {seconds} segundos"
 
-#: src/routes/code-page.tsx
-msgid "e.g. Fix parser edge cases"
-msgstr "p. ej., Corregir casos límite del analizador"
+#: src/components/clio/code/code-new-thread.tsx
+msgid "e.g. Fix parser edge case"
+msgstr "p. ej., Corregir caso límite del analizador"
 
 #: src/components/clio/settings-fleet.tsx
 msgid "Each helper runs on the fast model unless you choose one for it here."
@@ -19587,6 +19740,10 @@ msgstr "Introduce un nombre de rama"
 msgid "Enter a commit ID…"
 msgstr "Introduce un ID de commit…"
 
+#: src/components/clio/code/code-git-error.tsx
+msgid "Enter a commit message before committing."
+msgstr "Escribe un mensaje de commit antes de confirmar."
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Enter a domain or pattern."
 msgstr "Introduce un dominio o patrón."
@@ -19623,6 +19780,10 @@ msgstr "Introduce una frase de contraseña."
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Enter a path or pattern."
 msgstr "Introduce una ruta o patrón."
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "Enter a pull request title before creating a pull request."
+msgstr "Escribe un título antes de crear la solicitud de extracción."
 
 #: src/components/clio/github-revision-picker.tsx
 msgid "Enter a repository first"
@@ -20625,17 +20786,9 @@ msgstr "La búsqueda rápida de archivos no está disponible, así que buscar ar
 msgid "Fast model"
 msgstr "Modelo rápido"
 
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Fast-forward {branch} only"
-msgstr "Solo avance rápido de {branch}"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Fast-forward or merge into {branch}"
-msgstr "Avance rápido o fusionar en {branch}"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Fast-forwarded base branch"
-msgstr "Rama base actualizada con avance rápido"
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Fast-forward only"
+msgstr "Solo avance rápido"
 
 #: src/widget-gallery-demos.ts
 msgid "Fasten the four mounting bolts"
@@ -22242,6 +22395,18 @@ msgstr "git y gh por HTTPS a repositorios de GitHub"
 msgid "git and gh over SSH to GitHub repositories"
 msgstr "git y gh por SSH a repositorios de GitHub"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Git changes actions"
+msgstr "Acciones de cambios de Git"
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "Git is not installed or not available in the backend environment."
+msgstr "Git no está instalado o no está disponible en el entorno del servidor."
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "Git operation failed."
+msgstr "La operación de Git falló."
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "git over SSH to GitHub through port 443, where port 22 is blocked"
 msgstr "git por SSH a GitHub mediante el puerto 443, cuando el puerto 22 está bloqueado"
@@ -22253,6 +22418,18 @@ msgstr "Repositorio Git o carpeta del host"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "GitHub archive downloads used to install plugins and skills"
 msgstr "Descargas de archivos de GitHub usadas para instalar complementos y habilidades"
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "GitHub CLI (gh) is not installed on this machine."
+msgstr "GitHub CLI (gh) no está instalada en este equipo."
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "GitHub CLI (gh) is not signed in. Authenticate with gh auth login and retry."
+msgstr "GitHub CLI (gh) no ha iniciado sesión. Autentícate con gh auth login y vuelve a intentarlo."
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "GitHub CLI timed out while creating the pull request."
+msgstr "Se agotó el tiempo de espera de GitHub CLI al crear la solicitud de extracción."
 
 #: src/lib/managed-packages-preparation.ts
 msgid "GitHub command-line tool"
@@ -24088,6 +24265,10 @@ msgstr "Inspeccionando {hostLabel}"
 msgid "Inspecting model storage…"
 msgstr "Inspeccionando el almacenamiento de modelos…"
 
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Inspecting repository..."
+msgstr "Inspeccionando el repositorio..."
+
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Inspecting system and process health from Python will stop working."
 msgstr "Inspeccionar el estado del sistema y de los procesos desde Python dejará de funcionar."
@@ -24426,6 +24607,11 @@ msgstr "Instrucción"
 msgid "Instructions"
 msgstr "Instrucciones"
 
+#. placeholder {0}: status?.branch ?? ''
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Integrate {0} into the main repository checkout."
+msgstr "Integra {0} en la copia principal del repositorio."
+
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Integration health"
 msgstr "Estado de las integraciones"
@@ -24643,6 +24829,10 @@ msgstr "es"
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Isolate"
 msgstr "Aislar"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Isolated worktree"
+msgstr "Árbol de trabajo aislado"
 
 #: src/components/clio/cad-model-view.tsx
 msgid "Isometric"
@@ -25382,17 +25572,33 @@ msgstr "Laboratorio"
 msgid "lab-relay now appears in Remote MCP servers with its tools ready for conversations and plugin pages."
 msgstr "lab-relay ahora aparece en Servidores MCP remotos con sus herramientas listas para conversaciones y páginas de complementos."
 
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Land changes"
-msgstr "Integrar cambios"
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Land branch to repository"
+msgstr "Integrar rama en el repositorio"
 
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Landing strategy"
-msgstr "Estrategia de integración"
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Land to repo"
+msgstr "Integrar al repo"
 
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Landing…"
-msgstr "Integrando…"
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Land worktree branch into base repository"
+msgstr "Integrar la rama del árbol de trabajo en el repositorio base"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Landed branch into {target}"
+msgstr "Rama integrada en {target}"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Landed changes into the repository"
+msgstr "Cambios integrados en el repositorio"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Landing stopped because of merge conflicts."
+msgstr "La integración se detuvo por conflictos de fusión."
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Landing..."
+msgstr "Integrando..."
 
 #: src/components/clio/settings-language.tsx
 #: src/components/clio/settings-voice.tsx
@@ -25573,13 +25779,13 @@ msgstr "Dejar al servicio: {title}"
 msgid "Leave a field empty to keep the engine’s default. After it starts, the values actually in force are shown here."
 msgstr "Deja un campo vacío para mantener el valor predeterminado del motor. Una vez iniciado, aquí se muestran los valores realmente vigentes."
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Leave blank to use default landing message"
+msgstr "Déjalo vacío para usar el mensaje de integración predeterminado"
+
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "Leave blank to use the connected service"
 msgstr "Déjalo vacío para usar el servicio conectado"
-
-#: src/routes/code-page.tsx
-msgid "Leave blank to use workspace root"
-msgstr "Déjalo vacío para usar la raíz del espacio de trabajo"
 
 #: src/components/clio/source-s3-fields.tsx
 msgid "Leave it empty for Amazon S3. For an S3-compatible store such as MinIO, Ceph or the Open Storage Network, enter its address."
@@ -26026,7 +26232,6 @@ msgstr "Cargar registros exactos de herramientas ({0})"
 #: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/workspace-text-view.tsx
 #: src/components/reui/cascader/cascader-i18n.tsx
-#: src/routes/code-page.tsx
 msgid "Load more"
 msgstr "Cargar más"
 
@@ -26066,6 +26271,10 @@ msgstr "Cargar más etiquetas"
 #: src/routes/activity-page.tsx
 msgid "Load more tasks"
 msgstr "Cargar más tareas"
+
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Load more threads"
+msgstr "Cargar más hilos"
 
 #: src/components/clio/async-task-list.tsx
 #: src/components/clio/workbench-activity-list.tsx
@@ -26305,9 +26514,17 @@ msgstr "Cargando opciones de capacidad…"
 msgid "Loading catalog"
 msgstr "Cargando catálogo"
 
+#: src/components/clio/workbench-tab-content.tsx
+msgid "Loading changes"
+msgstr "Cargando cambios"
+
 #: src/components/clio/a2ui-chart.tsx
 msgid "Loading chart…"
 msgstr "Cargando gráfico…"
+
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Loading code threads..."
+msgstr "Cargando hilos de código..."
 
 #: src/components/clio/settings-prompts.tsx
 msgid "Loading commands…"
@@ -26388,6 +26605,10 @@ msgstr "Cargando derivados"
 #: src/components/mermaidcn/mermaid-preview.tsx
 msgid "Loading diagram"
 msgstr "Cargando diagrama"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Loading diff..."
+msgstr "Cargando diferencias..."
 
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Loading document structure"
@@ -26551,6 +26772,7 @@ msgstr "Cargando modelos…"
 msgid "Loading more conversations…"
 msgstr "Cargando más conversaciones…"
 
+#: src/components/clio/code/code-sidebar.tsx
 #: src/components/reui/cascader/cascader-i18n.tsx
 #: src/routes/activity-page.tsx
 msgid "Loading more..."
@@ -26913,6 +27135,10 @@ msgstr "Cargando espacio de trabajo…"
 msgid "Loading workspaces…"
 msgstr "Cargando espacios de trabajo…"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Loading worktree changes..."
+msgstr "Cargando cambios del árbol de trabajo..."
+
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "Loading..."
 msgstr "Cargando..."
@@ -26930,7 +27156,6 @@ msgstr "Cargando..."
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/settings-schedule-dialog.tsx
 #: src/components/clio/workspace-directory-tree.tsx
-#: src/routes/code-page.tsx
 msgid "Loading…"
 msgstr "Cargando…"
 
@@ -28420,7 +28645,6 @@ msgid "Mo"
 msgstr "Lu"
 
 #: src/components/clio/composer-behavior-controls.tsx
-#: src/components/clio/machines/pocket-mode-toggle.tsx
 #: src/components/clio/message-reply-facts.tsx
 msgid "Mode"
 msgstr "Modo"
@@ -28667,6 +28891,10 @@ msgstr "Los moderadores no pueden mantener una conversación."
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Modes"
 msgstr "Modos"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Modified"
+msgstr "Modificado"
 
 #: src/components/clio/settings-schedule-time.ts
 msgid "Monday"
@@ -29375,9 +29603,16 @@ msgstr "Nuevas llegadas"
 msgid "New automation"
 msgstr "Nueva automatización"
 
-#: src/routes/code-page.tsx
-msgid "New Code session"
-msgstr "Nueva sesión de Código"
+#: src/components/clio/code/code-new-thread.tsx
+#: src/components/clio/code/code-sidebar.tsx
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "New code thread"
+msgstr "Nuevo hilo de código"
+
+#. placeholder {0}: group.label
+#: src/components/clio/code/code-sidebar.tsx
+msgid "New code thread in {0}"
+msgstr "Nuevo hilo de código en {0}"
 
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/navigation-header.tsx
@@ -29775,6 +30010,14 @@ msgstr "Aún no se ha registrado ninguna comprobación en segundo plano."
 msgid "No background processes are running."
 msgstr "No hay procesos en segundo plano en marcha."
 
+#: src/components/clio/code/code-git-error.tsx
+msgid "No base branch is configured for this code thread."
+msgstr "No hay una rama base configurada para este hilo de código."
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "No base branch is set for this thread"
+msgstr "No hay una rama base definida para este hilo"
+
 #: src/tauri/desktop-updater.ts
 msgid "No beta release feed is configured."
 msgstr "No hay ningún canal de versiones beta configurado."
@@ -29815,9 +30058,9 @@ msgstr "No hay ninguna entrada de catálogo disponible para `{name}`."
 msgid "No catalog returned by this Endpoint."
 msgstr "Esta dirección no devolvió ningún catálogo."
 
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "No changes in this worktree yet."
-msgstr "Todavía no hay cambios en este worktree."
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "No changed files"
+msgstr "No hay archivos modificados"
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "No changes yet"
@@ -29835,9 +30078,17 @@ msgstr "Aún no hay sitios de clúster"
 msgid "No clusters connected"
 msgstr "No hay clústeres conectados"
 
+#: src/components/clio/code/code-sidebar.tsx
+msgid "No code threads yet"
+msgstr "Todavía no hay hilos de código"
+
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "No code was included with this review."
 msgstr "No se incluyó código con esta revisión."
+
+#: src/components/clio/code/code-sidebar.tsx
+msgid "No coding engine plugin is currently registered."
+msgstr "No hay ningún complemento de motor de programación registrado actualmente."
 
 #: src/components/clio/composer-command-menu.tsx
 msgid "No command matches <0>{typed}</0>."
@@ -30058,10 +30309,6 @@ msgstr "Ninguna extensión coincide con “{term}”."
 msgid "No extensions yet."
 msgstr "Todavía no hay extensiones."
 
-#: src/routes/code-page.tsx
-msgid "No external coding agent plugin is installed yet."
-msgstr "Todavía no hay ningún complemento de agente de programación externo instalado."
-
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "No external MCP servers or plugins added yet."
 msgstr "Aún no hay servidores MCP ni complementos externos añadidos."
@@ -30165,6 +30412,10 @@ msgstr "Ningún fragmento menciona “{query}”."
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "no frames yet"
 msgstr "aún no hay fotogramas"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "No Git remote is configured"
+msgstr "No hay ningún remoto de Git configurado"
 
 #: src/components/clio/managed-service-target-utils.ts
 msgid "No GPU detected."
@@ -30926,10 +31177,6 @@ msgstr "Ningún servicio coincide con “{0}”"
 msgid "No services returned by this Endpoint."
 msgstr "Esta dirección no devolvió ningún servicio."
 
-#: src/routes/code-page.tsx
-msgid "No sessions with this agent yet."
-msgstr "Todavía no hay sesiones con este agente."
-
 #: src/components/clio/session-settings-tools.tsx
 msgid "No setting"
 msgstr "Sin ajuste"
@@ -31051,6 +31298,10 @@ msgstr "No hay ningún terminal aquí"
 msgid "No terms yet."
 msgstr "Aún no hay términos."
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "No textual diff available for this file."
+msgstr "No hay diferencias de texto disponibles para este archivo."
+
 #: src/components/clio/todo-tool-presentation.ts
 msgid "No todos in this list"
 msgstr "No hay pendientes en esta lista"
@@ -31086,6 +31337,14 @@ msgstr "Ningún mensaje de la transcripción coincide con el vínculo de ejecuci
 #: src/components/clio/flow-step-details.tsx
 msgid "No transcript messages match Turn {number}'s run link, and no direct input was recorded on this turn."
 msgstr "Ningún mensaje de la transcripción coincide con el vínculo de ejecución del Turno {number} y no se registró una entrada directa en este turno."
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "No uncommitted changes to commit"
+msgstr "No hay cambios sin confirmar para incluir en un commit"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "No uncommitted changes to revert"
+msgstr "No hay cambios sin confirmar para revertir"
 
 #: src/components/clio/source-review-panel.tsx
 msgid "No unpublished edits"
@@ -31260,6 +31519,10 @@ msgstr "No es un modelo de chat"
 #: src/components/clio/workbench-tab-row.tsx
 msgid "Not a file or artifact"
 msgstr "No es un archivo ni un artefacto"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Not a Git repository"
+msgstr "No es un repositorio Git"
 
 #: src/lib/session-export/archive-omission-model.ts
 msgid "Not a regular file"
@@ -31466,6 +31729,7 @@ msgid "not in the approved plan"
 msgstr "no está en el plan aprobado"
 
 #: src/lib/session-export/archive-omissions.tsx
+#: src/lib/session-export/archive-orchestration.tsx
 msgid "Not in this archive"
 msgstr "No incluido en este archivo"
 
@@ -32609,6 +32873,10 @@ msgstr "Por ahora, solo este equipo"
 msgid "Only this folder is available to knowledge tools. Existing notes and settings stay intact."
 msgstr "Solo esta carpeta está disponible para las herramientas de conocimiento. Las notas y los ajustes existentes se mantienen intactos."
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Only uncommitted changes can be reverted"
+msgstr "Solo se pueden revertir cambios sin confirmar"
+
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "Only version {version}"
 msgstr "Solo la versión {version}"
@@ -32628,7 +32896,6 @@ msgstr "abierto"
 #: src/components/clio/science-study-view.ts
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/routes/activity-page.tsx
-#: src/routes/code-page.tsx
 msgid "Open"
 msgstr "Abrir"
 
@@ -32656,6 +32923,11 @@ msgstr "Abrir"
 msgctxt "verb: tool action"
 msgid "Open"
 msgstr "Abrir"
+
+#. placeholder {0}: file.path
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Open {0}"
+msgstr "Abrir {0}"
 
 #. placeholder {0}: item.name
 #: src/components/clio/conversation-plugin-change.tsx
@@ -32814,6 +33086,11 @@ msgstr "Abre una conversación para comentar"
 msgid "Open a conversation to view HTML files in its browser."
 msgstr "Abre una conversación para ver archivos HTML en su navegador."
 
+#. placeholder {0}: status?.branch ?? ''
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Open a GitHub pull request from branch {0}."
+msgstr "Abre una solicitud de extracción de GitHub desde la rama {0}."
+
 #: src/components/clio/knowledge-vault-actions.tsx
 msgid "Open a note first"
 msgstr "Abre primero una nota"
@@ -32833,6 +33110,10 @@ msgstr "Abrir una copia PDF en {name}"
 #: src/lib/school/tutorials/relay.ts
 msgid "Open a plugin page"
 msgstr "Abrir una página de complemento"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Open a pull request from this branch"
+msgstr "Abrir una solicitud de extracción desde esta rama"
 
 #: src/components/clio/workbench-list-column.tsx
 msgid "Open a terminal"
@@ -32947,10 +33228,6 @@ msgstr "Abrir descargas"
 msgid "Open earlier flow attempt"
 msgstr "Abrir el intento anterior del flujo"
 
-#: src/routes/code-page.tsx
-msgid "Open Extensions"
-msgstr "Abrir Extensiones"
-
 #: src/components/ai-elements/sources.tsx
 msgid "Open file in side panel"
 msgstr "Abrir archivo en el panel lateral"
@@ -32958,6 +33235,10 @@ msgstr "Abrir archivo en el panel lateral"
 #: src/components/ai-elements/sources.tsx
 msgid "Open file in side panel: {path}"
 msgstr "Abrir archivo en el panel lateral: {path}"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Open file in worktree"
+msgstr "Abrir archivo en el árbol de trabajo"
 
 #: src/lib/school/tutorials/side-panel.ts
 msgid "Open files, artifacts and Shift+clicked items stay in the tab bar alongside Activity so you can jump back and forth."
@@ -33176,6 +33457,10 @@ msgstr "Abre Modelos para instalar Claude Code en el agente conectado."
 #: src/components/clio/file-viewer-take.tsx
 msgid "Open options"
 msgstr "Opciones de apertura"
+
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "Open or create a code thread to inspect its isolated Git worktree, files, inline diffs, and Git actions."
+msgstr "Abre o crea un hilo de código para inspeccionar su árbol de trabajo de Git aislado, archivos, diferencias en línea y acciones de Git."
 
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Open original"
@@ -33548,6 +33833,10 @@ msgstr "Abriendo una conversación paralela…"
 msgid "Opening another view needs a live workspace."
 msgstr "Abrir otra vista requiere un espacio de trabajo activo."
 
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "Opening code thread"
+msgstr "Abriendo hilo de código"
+
 #: src/components/clio/workspace-route-surfaces.tsx
 #: src/routes/workspace-page.tsx
 msgid "Opening conversation"
@@ -33726,10 +34015,6 @@ msgstr "opcional"
 #: src/gallery-skill-dialog.tsx
 msgid "Optional"
 msgstr "Opcional"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Optional commit message…"
-msgstr "Mensaje de commit opcional…"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Optional fast model for noticing candidate facts before curation. Leave blank to use the fleet or default model."
@@ -34451,6 +34736,10 @@ msgstr "Ruta o patrón, como D:/science/**"
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Path suggestion"
 msgstr "Sugerencia de ruta"
+
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Path to a Git repository or folder"
+msgstr "Ruta a un repositorio Git o carpeta"
 
 #: src/components/clio/model-storage-locations.tsx
 msgid "Paths are on {hostLabel}. New deployments inherit these locations."
@@ -36441,10 +36730,15 @@ msgstr "Descargar"
 msgid "Pull request #{number}"
 msgstr "Solicitud de cambios #{number}"
 
+#: src/components/clio/code/code-git-error.tsx
+msgid "Pull request creation requires an authenticated GitHub CLI (gh) and a GitHub remote."
+msgstr "Crear una solicitud de extracción requiere GitHub CLI (gh) autenticada y un remoto de GitHub."
+
 #: src/components/clio/marketplace-submit-dialog.tsx
 msgid "Pull request description"
 msgstr "Descripción de la solicitud de cambios"
 
+#: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/marketplace-submit-dialog.tsx
 msgid "Pull request title"
 msgstr "Título de la solicitud de cambios"
@@ -36452,6 +36746,16 @@ msgstr "Título de la solicitud de cambios"
 #: src/components/clio/science-log-panel.tsx
 msgid "Purpose"
 msgstr "Propósito"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Push"
+msgstr "Enviar"
+
+#. placeholder {0}: status?.branch ?? ''
+#. placeholder {1}: defaultRemote || 'origin'
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Push branch {0} to {1}"
+msgstr "Enviar la rama {0} a {1}"
 
 #: src/components/clio/external-agent-settings.tsx
 msgid "Push notifications"
@@ -36465,6 +36769,12 @@ msgstr "Pulsar para hablar"
 #: src/components/clio/marketplace-submit-dialog.tsx
 msgid "Push your private marketplace to a GitHub repository so you can install and load this plugin in another session or {agent} home."
 msgstr "Sube tu mercado privado a un repositorio de GitHub para poder instalar y cargar este complemento en otra sesión o entorno de {agent}."
+
+#. placeholder {0}: result.branch
+#. placeholder {1}: result.remote
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Pushed {0} to {1}"
+msgstr "Se envió {0} a {1}"
 
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Put the parts back together"
@@ -37292,10 +37602,6 @@ msgstr "Leyendo las capacidades de este equipo"
 msgid "Reading usage…"
 msgstr "Leyendo el uso…"
 
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Reading worktree diff…"
-msgstr "Leyendo diff del worktree…"
-
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Reading, editing, and recalculating Excel (.xlsx) spreadsheets will stop working."
 msgstr "Leer, editar y recalcular hojas de cálculo de Excel (.xlsx) dejará de funcionar."
@@ -37576,6 +37882,15 @@ msgstr "Recientes"
 msgid "Recent activity"
 msgstr "Actividad reciente"
 
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "Recent code threads"
+msgstr "Hilos de código recientes"
+
+#. placeholder {0}: status.commits.length
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Recent commits ({0})"
+msgstr "Commits recientes ({0})"
+
 #: src/components/clio/command-menu-result-groups.tsx
 msgid "Recent conversations"
 msgstr "Conversaciones recientes"
@@ -37615,10 +37930,6 @@ msgstr "Estado de envíos recientes"
 #: src/components/clio/tool-result-resource-memory.tsx
 msgid "Recent session excerpts"
 msgstr "Extractos recientes de la sesión"
-
-#: src/routes/code-page.tsx
-msgid "Recent sessions"
-msgstr "Sesiones recientes"
 
 #: src/components/clio/conversation-summarization.tsx
 msgid "Recent turns kept verbatim"
@@ -37909,7 +38220,6 @@ msgid "Refined from {forkedFromLabel}"
 msgstr "Refinado a partir de {forkedFromLabel}"
 
 #: src/components/clio/compute-page-view.tsx
-#: src/components/clio/external-agent-diff-panel.tsx
 #: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/knowledge-vault-actions.tsx
 #: src/components/clio/memory-creation-log.tsx
@@ -37927,6 +38237,10 @@ msgstr "Actualizar actividad"
 #: src/components/clio/ndp-source-picker.tsx
 msgid "Refresh catalog"
 msgstr "Actualizar catálogo"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Refresh changes"
+msgstr "Actualizar cambios"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Refresh compute jobs and sites"
@@ -38316,6 +38630,10 @@ msgstr "Recordatorios"
 #: src/components/clio/settings-prompts.tsx
 msgid "Reminders couldn’t be loaded."
 msgstr "No se pudieron cargar los recordatorios."
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Remote"
+msgstr "Remoto"
 
 #: src/lib/config-source-label.ts
 msgid "Remote access check"
@@ -38881,6 +39199,7 @@ msgstr "Al quitar el entorno de ejecución se conservan estas carpetas. Eliminar
 msgid "Removing…"
 msgstr "Quitando…"
 
+#: src/components/clio/code/code-sidebar.tsx
 #: src/components/clio/known-service-actions.tsx
 #: src/components/clio/session-management-menu.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
@@ -38902,6 +39221,10 @@ msgstr "Cambiar nombre de {workspace}"
 msgid "Rename agent"
 msgstr "Cambiar nombre del agente"
 
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Rename code thread"
+msgstr "Renombrar hilo de código"
+
 #: src/components/clio/resource-dialogs.tsx
 msgid "Rename conversation"
 msgstr "Cambiar nombre de la conversación"
@@ -38913,6 +39236,10 @@ msgstr "Renombrar, fijar, bifurcar, archivar"
 #: src/components/clio/session-context-bar.tsx
 msgid "Rename, pin, fork, archive. Branch {branch}"
 msgstr "Renombrar, fijar, bifurcar, archivar. Rama {branch}"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Renamed"
+msgstr "Renombrado"
 
 #: src/components/clio/settings-connection.tsx
 msgid "Renamed to {name}"
@@ -39257,9 +39584,9 @@ msgstr "Carpetas de repositorio en una rama, etiqueta o commit"
 msgid "Repository or folder link"
 msgstr "Enlace al repositorio o a la carpeta"
 
-#: src/routes/code-page.tsx
-msgid "Repository or folder path (optional — defaults to workspace root)"
-msgstr "Ruta del repositorio o carpeta (opcional — por defecto la raíz del espacio de trabajo)"
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Repository or folder path"
+msgstr "Ruta del repositorio o carpeta"
 
 #: src/components/clio/extension-add-dialog.tsx
 #: src/components/clio/extension-library-toolbar.tsx
@@ -39465,14 +39792,14 @@ msgstr "La investigación se bloqueó"
 msgid "Researcher"
 msgstr "Investigador"
 
+#: src/components/clio/job-card.tsx
+msgid "Reserved capacity"
+msgstr "Capacidad reservada"
+
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/settings-prompts.tsx
 msgid "Reserved name"
 msgstr "Nombre reservado"
-
-#: src/components/clio/job-card.tsx
-msgid "Reserved capacity"
-msgstr "Capacidad reservada"
 
 #: src/components/clio/settings-model-server-row.tsx
 msgid "Reset"
@@ -40151,6 +40478,7 @@ msgstr "Recuperación"
 #: src/components/clio/auth-delegations-panel.tsx
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/background-mcp-status.tsx
+#: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/composer-references.tsx
 #: src/components/clio/composer.tsx
@@ -40252,7 +40580,6 @@ msgstr "Recuperación"
 #: src/lib/session-export/archive-evidence.tsx
 #: src/offline-review.tsx
 #: src/routes/activity-page.tsx
-#: src/routes/code-page.tsx
 #: src/routes/connection-page.tsx
 #: src/routes/infrastructure-page.tsx
 msgid "Retry"
@@ -40440,13 +40767,51 @@ msgstr "Reutilizando {thing} ({identity}); se omitió {skippedText}"
 msgid "Reusing {things}. This should take under a minute."
 msgstr "Se reutiliza {things}. Debería tardar menos de un minuto."
 
+#. placeholder {0}: file.path
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Revert {0}"
+msgstr "Revertir {0}"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Revert all"
+msgstr "Revertir todo"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Revert all uncommitted changes?"
+msgstr "¿Revertir todos los cambios sin confirmar?"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Revert changes to {name}"
+msgstr "Revertir cambios en {name}"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Revert file"
+msgstr "Revertir archivo"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Revert file changes?"
+msgstr "¿Revertir los cambios del archivo?"
+
 #: src/components/clio/workbench-activity-model.ts
 msgid "reverted"
 msgstr "revertido"
 
+#. placeholder {0}: result.reverted_files[0]
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Reverted {0}"
+msgstr "Se revirtió {0}"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Reverted {count} files"
+msgstr "Se revirtieron {count} archivos"
+
 #: src/components/clio/workbench-activity-model.ts
 msgid "reverted, {lines}, {removed} removed"
 msgstr "revertido, {lines}, {removed} eliminadas"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Reverting..."
+msgstr "Revirtiendo..."
 
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
@@ -41212,6 +41577,11 @@ msgstr "Entorno de ejecución instalado. Elige un modelo para servir."
 msgid "Runtime is older than this app"
 msgstr "El entorno de ejecución es anterior a esta aplicación"
 
+#. placeholder {0}: agent.title || agent.id
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Runtime options exposed by {0}."
+msgstr "Opciones de ejecución expuestas por {0}."
+
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Runtime packages"
 msgstr "Paquetes de ejecución"
@@ -41377,6 +41747,7 @@ msgstr "Paquete de caso sanitizado recibido por el Hub de la organización."
 msgid "Saturday"
 msgstr "Sábado"
 
+#: src/components/clio/code/code-sidebar.tsx
 #: src/components/clio/composer-queue-row.tsx
 #: src/components/clio/connector-offer-response.tsx
 #: src/components/clio/known-service-actions.tsx
@@ -41925,16 +42296,13 @@ msgid "Science log entries cannot be added to a message yet"
 msgstr "Las entradas del registro científico aún no se pueden añadir a un mensaje"
 
 #: src/components/clio/markdown-content-link.tsx
+#: src/lib/session-export/archive-orchestration.tsx
 msgid "Science log unavailable in this view"
 msgstr "Registro científico no disponible en esta vista"
 
 #: src/components/clio/science-log-filter-bar.tsx
 msgid "Science log views"
 msgstr "Vistas del registro científico"
-
-#: src/components/clio/machines/pocket-mode-toggle.tsx
-msgid "Science mode"
-msgstr "Modo ciencia"
 
 #: src/lib/plugin-presentation.ts
 msgid "Science mode adds this plugin to the conversation."
@@ -41973,6 +42341,7 @@ msgstr "Ámbito: <0/>"
 msgid "score {score}"
 msgstr "puntuación {score}"
 
+#: src/components/clio/code/code-workspace-shell.tsx
 #: src/components/clio/injection-presentation.ts
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/run-presentation.ts
@@ -42696,17 +43065,13 @@ msgstr "Selecciona un paso"
 msgid "Select a step to inspect"
 msgstr "Selecciona un paso para inspeccionar"
 
-#: src/routes/code-page.tsx
-msgid "Select a workspace before starting a Code session."
-msgstr "Selecciona un espacio de trabajo antes de iniciar una sesión de Código."
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Select a workspace"
+msgstr "Selecciona un espacio de trabajo"
 
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Select a workspace in the toolbar first."
 msgstr "Primero selecciona un espacio de trabajo en la barra de herramientas."
-
-#: src/routes/code-page.tsx
-msgid "Select a workspace…"
-msgstr "Selecciona un espacio de trabajo…"
 
 #: src/components/clio/app-menu.tsx
 msgid "Select all"
@@ -42732,6 +43097,10 @@ msgstr "Selecciona al menos un proveedor aprobado en el paso 2 antes de compilar
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Select at least one shareable sign-in to preview how it works on this machine."
 msgstr "Selecciona al menos un inicio de sesión que se pueda compartir para ver cómo funciona en este equipo."
+
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Select base branch"
+msgstr "Selecciona la rama base"
 
 #: src/lib/health-messages.ts
 msgid "Select Check provider in Settings to confirm the sign-in."
@@ -43393,10 +43762,6 @@ msgstr "Conservación de la sesión no disponible."
 #: src/components/clio/tool-result-resource-memory.tsx
 msgid "Session summary"
 msgstr "Resumen de la sesión"
-
-#: src/routes/code-page.tsx
-msgid "Session title"
-msgstr "Título de la sesión"
 
 #: src/components/clio/session-access.tsx
 #: src/components/clio/session-context-bar.tsx
@@ -45384,6 +45749,10 @@ msgstr "Algo salió mal"
 msgid "Something went wrong while contacting the service."
 msgstr "Algo salió mal al contactar con el servicio."
 
+#: src/components/clio/code/code-git-error.tsx
+msgid "Something went wrong. Please try again."
+msgstr "Algo salió mal. Vuelve a intentarlo."
+
 #: src/components/clio/settings-notifications.tsx
 #: src/lib/settings-search-rows.ts
 msgid "Sound"
@@ -45626,9 +45995,9 @@ msgstr "Dispersa: {share}. {SPREAD_THIN_TOOLTIP}"
 msgid "Spreadsheet"
 msgstr "Hoja de cálculo"
 
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Squash onto {branch}"
-msgstr "Aplastar sobre {branch}"
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Squash commit"
+msgstr "Commit combinado (squash)"
 
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "SSE (legacy)"
@@ -45696,6 +46065,14 @@ msgstr "SSH empieza en el {agentNameType, select, common {agente} other {{agent}
 #: src/components/clio/infrastructure-topology.tsx
 msgid "SSH: {words}"
 msgstr "SSH: {words}"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Stage all modified and untracked files"
+msgstr "Preparar todos los archivos modificados y sin seguimiento"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Stage and commit worktree changes"
+msgstr "Preparar y confirmar cambios del árbol de trabajo"
 
 #: src/components/clio/permission-operation-labels.ts
 msgid "Stage files"
@@ -45796,13 +46173,17 @@ msgstr "Inicia {provider} o elige otro modelo de lenguaje en el selector de mode
 msgid "Start a conversation to see messages here"
 msgstr "Inicia una conversación para ver los mensajes aquí"
 
-#: src/routes/code-page.tsx
-msgid "Start a new Code session"
-msgstr "Iniciar una nueva sesión de Código"
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Start a new code thread to create a fresh isolated worktree."
+msgstr "Inicia un nuevo hilo de código para crear un nuevo árbol de trabajo aislado."
 
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Start a new deployment from the agents list. Everything in this walkthrough is scripted."
 msgstr "Inicia un nuevo despliegue desde la lista de agentes. Todo en este recorrido es simulado."
+
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Start a new isolated code thread"
+msgstr "Iniciar un nuevo hilo de código aislado"
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "Start a new one"
@@ -45815,6 +46196,10 @@ msgstr "Iniciar un agente remoto independiente"
 #: src/components/clio/external-agent-settings.tsx
 msgid "Start a session with this agent to view and change its live settings."
 msgstr "Inicia una sesión con este agente para ver y cambiar sus ajustes en vivo."
+
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Start an isolated coding thread backed by a dedicated worktree for a workspace or repository folder."
+msgstr "Inicia un hilo de programación aislado respaldado por un árbol de trabajo dedicado para un espacio o carpeta de repositorio."
 
 #: src/components/clio/managed-services.tsx
 msgid "Start completed. View logs for the server output."
@@ -46054,7 +46439,6 @@ msgstr "Iniciando, {elapsed}"
 #: src/lib/connector-presentation.ts
 #: src/lib/discover-card.ts
 #: src/lib/mcp-service-presentation.ts
-#: src/routes/code-page.tsx
 msgid "Starting…"
 msgstr "Iniciando…"
 
@@ -46698,6 +47082,10 @@ msgstr "Trayectorias de tormentas"
 msgid "Storm wind speed over time"
 msgstr "Velocidad del viento de las tormentas a lo largo del tiempo"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Strategy"
+msgstr "Estrategia"
+
 #: src/components/clio/artifact-card.tsx
 msgid "Stream"
 msgstr "Secuencia de datos"
@@ -47051,6 +47439,10 @@ msgstr "Resumen"
 #: src/components/clio/context-compaction-controls.tsx
 msgid "Summarize older context before the window fills."
 msgstr "Resume el contexto antiguo antes de que se llene la ventana."
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Summarize the changes..."
+msgstr "Resume los cambios..."
 
 #: src/components/clio/conversation-summarization.tsx
 msgid "Summarizing earlier messages…"
@@ -47428,6 +47820,10 @@ msgstr "Alto"
 #: src/components/clio/science-log-model.ts
 msgid "Target"
 msgstr "Objetivo"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Target branch"
+msgstr "Rama de destino"
 
 #: src/components/clio/flow-run-presentation.ts
 msgid "Target not reported"
@@ -48312,6 +48708,10 @@ msgstr "El portapapeles no está disponible o el navegador denegó el acceso."
 msgid "The code is long, so only its beginning is shown here."
 msgstr "El código es largo, así que aquí solo se muestra su principio."
 
+#: src/components/clio/code/code-git-error.tsx
+msgid "The coding engine is currently unavailable."
+msgstr "El motor de programación no está disponible en este momento."
+
 #: src/components/clio/comments/comment-session.tsx
 msgid "The comments could not be sent."
 msgstr "No se pudieron enviar los comentarios."
@@ -48344,6 +48744,10 @@ msgstr "La página de Cómputo pregunta cómo conectarse, lo prueba y lo guarda.
 #: src/components/clio/machines/machine-compute.tsx
 msgid "The Compute page isn't available"
 msgstr "La página de Cómputo no está disponible"
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "The configured Git remote is not hosted on GitHub."
+msgstr "El remoto de Git configurado no está alojado en GitHub."
 
 #: src/components/clio/connected-ssh-host-picker.tsx
 #: src/components/clio/sftp-source-login.tsx
@@ -48825,6 +49229,10 @@ msgstr "El entorno aislado de la herramienta interactiva no coincidía con su id
 #: src/components/clio/mcp-app-bridge.ts
 msgid "The interactive tool sandbox is not isolated from the workspace."
 msgstr "El entorno aislado de la herramienta interactiva no está aislado del espacio de trabajo."
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "The isolated worktree for this code thread is no longer present on disk."
+msgstr "El árbol de trabajo aislado de este hilo de código ya no existe en el disco."
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "The JavaScript packages {agent}'s document tools use."
@@ -49422,6 +49830,10 @@ msgstr "No se pudo preparar el informe. Puede que este servicio sea demasiado an
 msgid "The report holds the {wordmark} version, its health checks and its recent log. Passwords, keys and tokens are removed before you see it."
 msgstr "El informe contiene la versión de {wordmark}, sus comprobaciones de estado y su registro reciente. Las contraseñas, claves y tokens se quitan antes de que lo veas."
 
+#: src/components/clio/code/code-git-error.tsx
+msgid "The repository's base checkout has uncommitted changes. Clean or stash it before landing."
+msgstr "La copia base del repositorio tiene cambios sin confirmar. Límpiala o guárdala antes de integrar."
+
 #: src/components/clio/a2ui-surface.tsx
 #: src/lib/a2ui/server-surface.ts
 msgid "The request could not be completed."
@@ -49607,6 +50019,7 @@ msgid "The saved sign-in could not be removed."
 msgstr "No se pudo quitar el inicio de sesión guardado."
 
 #: src/components/clio/science-log-tab.tsx
+#: src/lib/session-export/archive-orchestration.tsx
 msgid "The science log could not be read"
 msgstr "No se pudo leer el registro científico"
 
@@ -49633,6 +50046,10 @@ msgstr "La sección no es un archivo registrado"
 #: src/components/clio/a2ui-tabs.tsx
 msgid "The selected dashboard tab is unavailable."
 msgstr "La pestaña seleccionada del panel no está disponible."
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "The selected Git remote was not found in this repository."
+msgstr "No se encontró el remoto de Git seleccionado en este repositorio."
 
 #: src/components/clio/knowledge-source-view.tsx
 msgid "The selected note"
@@ -50358,6 +50775,10 @@ msgstr "Tema"
 msgid "Then"
 msgstr "Después"
 
+#: src/components/clio/code/code-git-error.tsx
+msgid "There are no modified files to commit."
+msgstr "No hay archivos modificados para confirmar."
+
 #: src/components/clio/knowledge-source-view.tsx
 msgid "There are no notes yet. Add Markdown files to the folder and choose Refresh. This connection is read only."
 msgstr "Aún no hay notas. Añade archivos Markdown a la carpeta y elige Actualizar. Esta conexión es de solo lectura."
@@ -50734,6 +51155,10 @@ msgstr "Este cliente aún no puede ofrecer «{value}»."
 msgid "This closes \"{0}\" and stops its backing service."
 msgstr "Esto cierra \"{0}\" y detiene su servicio asociado."
 
+#: src/components/clio/code/code-git-error.tsx
+msgid "This coding backend does not support repository or Git operations."
+msgstr "Este servidor de programación no admite operaciones de repositorio o Git."
+
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/settings-prompts.tsx
 msgid "This command cannot run."
@@ -50845,10 +51270,6 @@ msgstr "Solo esta conversación. Predeterminado: ninguno"
 msgid "This conversation runs a defined subagent. Its plugins follow the conversation that started it."
 msgstr "Esta conversación ejecuta un subagente definido. Sus complementos siguen a la conversación que lo inició."
 
-#: src/components/clio/machines/pocket-mode-toggle.tsx
-msgid "This conversation runs a fixed helper agent whose mode cannot change."
-msgstr "Esta conversación usa un agente auxiliar fijo cuyo modo no puede cambiar."
-
 #: src/components/clio/session-settings-view.tsx
 msgid "This conversation runs from a script and nobody watches it, so a tool cannot wait for approval. Allow the tool or block it."
 msgstr "Esta conversación se ejecuta desde un script y nadie la supervisa, así que una herramienta no puede esperar aprobación. Permite la herramienta o bloquéala."
@@ -50889,6 +51310,11 @@ msgstr "Esta credencial proviene de tu entorno en lugar de guardarse localmente.
 msgid "This deeply nested field is available in Advanced API tools."
 msgstr "Este campo muy anidado está disponible en Herramientas de API avanzadas."
 
+#. placeholder {0}: deleteTarget?.title ?? ''
+#: src/components/clio/code/code-sidebar.tsx
+msgid "This deletes \"{0}\" and its conversation history."
+msgstr "Esto elimina \"{0}\" y su historial de conversación."
+
 #: src/components/clio/workspace-resource-derivatives.tsx
 msgid "This derivative is retained and available to bounded tools, but has no safe inline renderer."
 msgstr "Este derivado se conserva y está disponible para herramientas acotadas, pero no tiene un visor en línea seguro."
@@ -50896,6 +51322,15 @@ msgstr "Este derivado se conserva y está disponible para herramientas acotadas,
 #: src/hooks/use-known-connections.ts
 msgid "This device"
 msgstr "Este dispositivo"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "This discards all uncommitted changes in this isolated worktree. This cannot be undone."
+msgstr "Esto descarta todos los cambios sin confirmar en este árbol de trabajo aislado. Esta acción no se puede deshacer."
+
+#. placeholder {0}: revertTarget.path
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "This discards uncommitted changes in {0} inside this isolated worktree. This cannot be undone."
+msgstr "Esto descarta los cambios sin confirmar de {0} dentro de este árbol de trabajo aislado. Esta acción no se puede deshacer."
 
 #: src/widget-gallery.tsx
 msgid "This example could not be created."
@@ -50965,6 +51400,18 @@ msgstr "Esta carpeta está disponible para {agentNameType, select, common {el ag
 #: src/components/clio/host-folder-view.tsx
 msgid "This folder is empty."
 msgstr "Esta carpeta está vacía."
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "This folder is not a Git repository, so branch diffs and Git actions are unavailable."
+msgstr "Esta carpeta no es un repositorio Git, por lo que las diferencias de rama y las acciones de Git no están disponibles."
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "This folder is not a Git repository."
+msgstr "Esta carpeta no es un repositorio Git."
+
+#: src/components/clio/code/code-new-thread.tsx
+msgid "This folder is not a Git repository. Code edits will run without Git branch isolation or diff controls."
+msgstr "Esta carpeta no es un repositorio Git. Las ediciones de código se ejecutarán sin aislamiento de ramas ni controles de diferencias."
 
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 msgid "This forgets the imported host in this app. Your OpenSSH configuration and SSH keys remain on this computer."
@@ -51406,6 +51853,7 @@ msgid "This session has not recorded an effective {agent} toolset yet."
 msgstr "Esta sesión aún no ha registrado un conjunto de herramientas efectivo {agentNameType, select, common {del agente} other {de {agent}}}."
 
 #: src/components/clio/science-log-tab.tsx
+#: src/lib/session-export/archive-orchestration.tsx
 msgid "This session is not part of a study"
 msgstr "Esta sesión no forma parte de un estudio"
 
@@ -51510,6 +51958,10 @@ msgstr "Esta pestaña estaba desactualizada y se ha vuelto a leer. Inténtalo ot
 #: src/lib/friendly-error.ts
 msgid "This task has already moved on to a newer turn."
 msgstr "Esta tarea ya ha pasado a un turno más reciente."
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "This thread needs rewind recovery before continuing."
+msgstr "Este hilo necesita recuperación tras retroceso antes de continuar."
 
 #: src/components/clio/date-time-field.tsx
 msgid "This time does not exist in the local time zone. Choose another time."
@@ -51652,6 +52104,15 @@ msgstr "No se pudieron cargar las carpetas de este espacio de trabajo."
 msgid "This workspace’s name could not be loaded"
 msgstr "No se pudo cargar el nombre de este espacio de trabajo"
 
+#: src/components/clio/code/code-git-error.tsx
+msgid "This worktree is on a detached HEAD. Switch to a branch before pushing or landing."
+msgstr "Este árbol de trabajo está en un HEAD desacoplado. Cambia a una rama antes de enviar o integrar."
+
+#. placeholder {0}: status?.base_branch ?? ''
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "This worktree matches {0} with no uncommitted edits."
+msgstr "Este árbol de trabajo coincide con {0} y no tiene ediciones sin confirmar."
+
 #: src/components/clio/agent-needs-response.tsx
 msgid "Those with an empty required value ask for it when first used."
 msgstr "Los que tengan un valor obligatorio vacío lo pedirán la primera vez."
@@ -51663,6 +52124,26 @@ msgstr "Pensamiento"
 #: src/components/ai-elements/reasoning.tsx
 msgid "Thought for a few seconds"
 msgstr "Pensó durante unos segundos"
+
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Thread actions"
+msgstr "Acciones del hilo"
+
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "Thread deleted"
+msgstr "Hilo eliminado"
+
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "Thread renamed"
+msgstr "Hilo renombrado"
+
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Thread title"
+msgstr "Título del hilo"
+
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Thread title (optional)"
+msgstr "Título del hilo (opcional)"
 
 #: src/components/clio/settings-voice.tsx
 msgid "Threads"
@@ -51783,6 +52264,7 @@ msgstr "Temporizador finalizado"
 msgid "Timestamp"
 msgstr "Marca de tiempo"
 
+#: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/policy-payload-preview.tsx
 #: src/components/clio/science-log-panel.tsx
@@ -53255,6 +53737,10 @@ msgstr "Sesión sin título"
 msgid "Untitled view"
 msgstr "Vista sin título"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Untracked"
+msgstr "Sin seguimiento"
+
 #: src/components/clio/composer-references.tsx
 msgid "Up"
 msgstr "Arriba"
@@ -54110,10 +54596,6 @@ msgstr "Usa directamente la API del servidor CMF para conservar el linaje de los
 msgid "Uses the network directly"
 msgstr "Usa la red directamente"
 
-#: src/routes/code-page.tsx
-msgid "Uses your {agent} sign-in and model catalog"
-msgstr "Usa tu inicio de sesión y catálogo de modelos de {agent}"
-
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Uses your background memory models and follows the review policy in Create memories."
 msgstr "Usa tus modelos de memoria en segundo plano y sigue la política de revisión de Crear memorias."
@@ -54680,6 +55162,10 @@ msgstr "Secciones de voz"
 msgid "Voice settings"
 msgstr "Ajustes de voz"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Vs base"
+msgstr "Frente a la base"
+
 #: src/lib/health-messages.ts
 msgid "Wait a moment; this updates on its own."
 msgstr "Espera un momento; esto se actualiza solo."
@@ -54712,6 +55198,10 @@ msgstr "Espera a que termine la configuración y vuelve a seleccionar Configurar
 #: src/components/clio/tool-presentation.ts
 msgid "Wait for tasks"
 msgstr "Esperar tareas"
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "Wait for the active run to finish before running Git operations."
+msgstr "Espera a que finalice la ejecución activa antes de realizar operaciones de Git."
 
 #: src/lib/health-messages.ts
 msgid "Wait for the installation to finish, then try again; other work is unaffected."
@@ -55618,6 +56108,10 @@ msgstr "Palabras"
 msgid "Work"
 msgstr "Trabajo"
 
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "Work in an isolated Git worktree with live conversation, worktree file browsing, inline diffs, and commit, land, push, and PR controls."
+msgstr "Trabaja en un árbol de trabajo de Git aislado con conversación en vivo, exploración de archivos, diferencias en línea y controles para confirmar, integrar, enviar y crear PR."
+
 #: src/components/clio/workbench-activity-model.ts
 msgid "Work items"
 msgstr "Elementos de trabajo"
@@ -55689,6 +56183,7 @@ msgstr "Flujo de trabajo no disponible"
 msgid "Workflows"
 msgstr "Flujos de trabajo"
 
+#: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/observability-dock-shell.tsx
@@ -55730,6 +56225,10 @@ msgstr "Trabajando ahora"
 msgid "Working on it"
 msgstr "En curso"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Working tree is clean."
+msgstr "El árbol de trabajo está limpio."
+
 #: src/components/clio/document-workspace.tsx
 msgid "Working-copy conflict resolved against the confirmed artifact head."
 msgstr "Conflicto de la copia de trabajo resuelto con la versión confirmada del artefacto."
@@ -55760,6 +56259,7 @@ msgstr "Funciona en esta pantalla"
 msgid "Works only through {agent}'s agents: it does not open files, use the network or run commands itself."
 msgstr "Funciona solo a través de los agentes {agentNameType, select, common {del agente} other {de {agent}}}: no abre archivos, no usa la red ni ejecuta comandos por sí mismo."
 
+#: src/components/clio/code/code-new-thread.tsx
 #: src/components/clio/command-menu-result-groups.tsx
 #: src/components/clio/connection-empty-service.tsx
 #: src/components/clio/policy-payload-preview.tsx
@@ -55771,7 +56271,6 @@ msgstr "Funciona solo a través de los agentes {agentNameType, select, common {d
 #: src/hooks/use-settings-workspace-name.ts
 #: src/lib/global-search-commands.ts
 #: src/lib/turn-memory-sources.ts
-#: src/routes/code-page.tsx
 msgid "Workspace"
 msgstr "Espacio de trabajo"
 
@@ -55904,6 +56403,10 @@ msgstr "Ajustes del espacio de trabajo…"
 msgid "Workspace sources"
 msgstr "Fuentes del espacio de trabajo"
 
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "Workspace surface"
+msgstr "Entorno de trabajo"
+
 #: src/tauri/workspace-terminal.ts
 msgid "Workspace terminals are available in the installed desktop app."
 msgstr "Los terminales del espacio de trabajo solo están disponibles en la aplicación de escritorio instalada."
@@ -55958,9 +56461,13 @@ msgstr "Espacios de trabajo no listados"
 msgid "Workspaces not listed. Retry"
 msgstr "No se listaron los espacios de trabajo. Reintentar"
 
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Worktree changes"
-msgstr "Cambios del worktree"
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Worktree branch (optional)"
+msgstr "Rama del árbol de trabajo (opcional)"
+
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "Worktree files and changes"
+msgstr "Archivos y cambios del árbol de trabajo"
 
 #: src/components/clio/science-log-panel.tsx
 msgid "Would be disproved if"

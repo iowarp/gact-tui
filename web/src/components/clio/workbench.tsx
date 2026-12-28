@@ -135,6 +135,10 @@ export interface ClioWorkbenchProps {
   requests?: WorkbenchRequestSource;
   /** The session belongs to a study (its science log read says so); unknown hides the tab. */
   inStudy?: boolean;
+  /** Enable the Code worktree Changes tab and strip item. */
+  codeChangesEnabled?: boolean;
+  /** Badge count of changed files shown on the Changes strip icon. */
+  codeChangesCount?: number;
 }
 
 export type { ClioWorkbenchOpenRequest } from './workbench-open-request';
@@ -193,6 +197,8 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
       requestedOpen,
       requests,
       inStudy,
+      codeChangesEnabled,
+      codeChangesCount,
     },
     ref,
   ) {
@@ -491,6 +497,8 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
         activeTabId,
         agentOpen,
         closeTabOrCanvas,
+        codeChangesCount,
+        codeChangesEnabled,
         inStudy,
         onOpenAgent: () => setAgentOpen(true),
         onOpenTerminal,

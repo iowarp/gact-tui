@@ -46,6 +46,11 @@ const NdpBrowserTab = lazy(() =>
 const PluginTabView = lazy(() =>
   import('./plugin-tab-view').then((module) => ({ default: module.PluginTabView })),
 );
+const CodeDiffInspector = lazy(() =>
+  import('./code/code-diff-inspector').then((module) => ({
+    default: module.CodeDiffInspector,
+  })),
+);
 import { assertNever, fileName, loadResourceViewers, type WorkbenchTab } from './workbench-shared';
 import type { WorkbenchTabListView } from './workbench-strip';
 import { StateView } from './primitives/state-view';
@@ -175,6 +180,25 @@ export function WorkbenchTabContent({
             onOpenSubagent={onOpenSubagent}
             sessionId={sessionId}
             workspaceId={workspaceId}
+          />
+        </Suspense>
+      );
+    case 'changes':
+      return (
+        <Suspense fallback={<CanvasLoading label={t`Loading changes`} />}>
+          <CodeDiffInspector
+            key={tab.sessionId}
+            sessionId={tab.sessionId}
+            onOpenFile={(path) =>
+              onOpenTab({
+                id: `workspace-file:${workspaceId}:${path}`,
+                kind: 'workspace-file',
+                label: fileName(path),
+                path,
+                workspaceId,
+                backTo: 'files',
+              })
+            }
           />
         </Suspense>
       );

@@ -30,6 +30,7 @@ export type ClioQueryNamespace =
   | 'unified-auth-subject'
   | 'unified-auth-subjects'
   | 'capabilities'
+  | 'code-repo'
   | 'source-build-comparison'
   | 'commands'
   | 'connectors'

@@ -41,6 +41,8 @@ import {
   type WorkbenchRequest,
   type WorkbenchRequestSource,
 } from '@/lib/workbench-request-store';
+import { isCodeExternalAgentSession } from '@/lib/external-agents';
+import { codeSessionRoute } from '@/components/clio/code/code-api';
 import { t } from '@lingui/core/macro';
 
 interface UseWorkbenchNavigationInput {
@@ -143,6 +145,10 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
         return;
       }
       const child = allSessionsRef.current.find((item) => item.id === subagent.child_session_id);
+      if (child && isCodeExternalAgentSession(child.metadata)) {
+        void navigate(codeSessionRoute(child.id));
+        return;
+      }
       void navigate(
         `/workspaces/${encodeURIComponent(child?.workspace_id ?? workspaceId)}/sessions/${encodeURIComponent(subagent.child_session_id)}`,
       );
@@ -162,7 +168,9 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
       const owner = allSessionsRef.current.find((item) => item.id === ownerSessionId);
       if (owner) {
         void navigate(
-          `/workspaces/${encodeURIComponent(owner.workspace_id ?? workspaceId)}/sessions/${encodeURIComponent(ownerSessionId)}`,
+          isCodeExternalAgentSession(owner.metadata)
+            ? codeSessionRoute(owner.id)
+            : `/workspaces/${encodeURIComponent(owner.workspace_id ?? workspaceId)}/sessions/${encodeURIComponent(ownerSessionId)}`,
         );
         return true;
       }
@@ -176,6 +184,10 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
   const openConversation = useCallback(
     (conversationId: string) => {
       const owner = allSessionsRef.current.find((item) => item.id === conversationId);
+      if (owner && isCodeExternalAgentSession(owner.metadata)) {
+        void navigate(codeSessionRoute(owner.id));
+        return;
+      }
       void navigate(
         `/workspaces/${encodeURIComponent(owner?.workspace_id ?? workspaceId)}/sessions/${encodeURIComponent(conversationId)}`,
       );

@@ -100,6 +100,7 @@ export function ClioComposer({
   contextReferences = false,
   capabilitiesPending = false,
   workspaceId = '',
+  fileWorkspaceId,
   sessionId,
   externalAgentControl,
   commands = [],
@@ -281,6 +282,7 @@ export function ClioComposer({
     setSelectedReferences,
     workspaceId,
   );
+  const referenceWorkspaceId = fileWorkspaceId ?? workspaceId;
   const composerReferences = useComposerReferenceController({
     contextReferences,
     editorRef: inputRef,
@@ -289,7 +291,7 @@ export function ClioComposer({
     selectedReferences: sourceAttachments.inlineReferences,
     setInput,
     setSelectedReferences: sourceAttachments.setInlineReferences,
-    workspaceId,
+    workspaceId: referenceWorkspaceId,
   });
   const showReferences = composerReferences.open;
   const connectedSources = useComposerSources(
@@ -399,12 +401,12 @@ export function ClioComposer({
         : composerReferences.select(reference);
   });
   useEffect(() => {
-    if (!contextReferences || !workspaceId) return undefined;
+    if (!contextReferences || !referenceWorkspaceId) return undefined;
     return registerComposerReferenceTarget({
-      workspaceId,
+      workspaceId: referenceWorkspaceId,
       add: (reference) => addReferenceRef.current(reference),
     });
-  }, [contextReferences, workspaceId]);
+  }, [contextReferences, referenceWorkspaceId]);
 
   const { restoreFocusAfterSubmitRef, restoreInputFocusWhenReady } = useComposerFocus({
     inputRef,

@@ -1339,10 +1339,20 @@ msgstr "{0, plural, one {#個のフォルダーに書き込み} other {#個の�
 msgid "{0, select, failed {Task failed} error {Task error} denied {Task denied} cancelled {Task cancelled} other {Task interrupted}}"
 msgstr "{0, select, failed {タスクが失敗しました} error {タスクエラー} denied {タスクが拒否されました} cancelled {タスクがキャンセルされました} other {タスクが中断されました}}"
 
+#. placeholder {0}: status?.ahead ?? 0
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "{0} ahead"
+msgstr "{0}件先行"
+
 #. placeholder {0}: session.child_count
 #: src/routes/activity-page.tsx
 msgid "{0} background tasks running"
 msgstr "バックグラウンドタスク {0} 件を実行中"
+
+#. placeholder {0}: status?.behind ?? 0
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "{0} behind"
+msgstr "{0}件遅れ"
 
 #. placeholder {0}: resource.received_size
 #: src/lib/session-export/archive-workbench.tsx
@@ -7110,6 +7120,11 @@ msgstr "アクションを送信しました"
 msgid "Actions"
 msgstr "操作"
 
+#. placeholder {0}: session.title
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Actions for {0}"
+msgstr "{0} の操作"
+
 #: src/components/clio/run-actions.tsx
 msgid "Actions for {label}"
 msgstr "{label}の操作"
@@ -7624,6 +7639,7 @@ msgctxt "workflow change"
 msgid "added"
 msgstr "追加"
 
+#: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/diff-lines.tsx
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/ndp-browser-tab.tsx
@@ -8101,6 +8117,10 @@ msgstr "エージェントの試行"
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Agent unavailable"
 msgstr "エージェントは利用できません"
+
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "Agent workspace"
+msgstr "エージェントワークスペース"
 
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Agent, tools and application changes shipped in this release."
@@ -8580,10 +8600,6 @@ msgstr "すでに許可されています。"
 msgid "Already following {branch}"
 msgstr "すでに {branch} を追従中です"
 
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Already up to date"
-msgstr "すでに最新です"
-
 #: src/components/clio/settings-voice.tsx
 msgid "Already used by {conflictLabel}."
 msgstr "{conflictLabel} で既に使用されています。"
@@ -8603,6 +8619,10 @@ msgstr "開いているリレーも閉じる"
 #: src/components/clio/flow-detail-band.tsx
 msgid "Also produced"
 msgstr "その他の成果物"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Also remove untracked files"
+msgstr "未追跡ファイルも削除する"
 
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "Also removed on arrival: {summary}"
@@ -8811,6 +8831,10 @@ msgstr "ほかのコンピューターまたはアドレス"
 #: src/components/clio/search-contact-email.tsx
 msgid "Another contact email (optional)"
 msgstr "別の連絡先メールアドレス(任意)"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Another Git operation is running"
+msgstr "別の Git 操作が実行中です"
 
 #: src/components/clio/settings-plugins.tsx
 msgid "Another marketplace action is running"
@@ -9995,9 +10019,17 @@ msgstr "作成者：{agent}"
 msgid "Authorization code or redirect URL"
 msgstr "認証コードまたはリダイレクト URL"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Auto (fast-forward or merge)"
+msgstr "自動（早送りまたはマージ）"
+
 #: src/components/clio/plan-mode-label.ts
 msgid "Auto-execute"
 msgstr "自動実行"
+
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Auto-generated"
+msgstr "自動生成"
 
 #: src/components/clio/session-behavior-options.ts
 msgid "Automatic"
@@ -10267,6 +10299,10 @@ msgstr "すべての種類に戻る"
 msgid "Back to automations"
 msgstr "オートメーション一覧に戻る"
 
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "Back to Code workspace"
+msgstr "コードワークスペースに戻る"
+
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/compute-page-view.tsx
 msgid "Back to Compute"
@@ -10411,17 +10447,10 @@ msgstr "悪い応答"
 msgid "Balance"
 msgstr "残高"
 
-#: src/routes/code-page.tsx
+#: src/components/clio/code/code-diff-inspector.tsx
+#: src/components/clio/code/code-new-thread.tsx
 msgid "Base branch"
 msgstr "ベースブランチ"
-
-#: src/routes/code-page.tsx
-msgid "Base branch (current)"
-msgstr "ベースブランチ（現在）"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Base:"
-msgstr "ベース:"
 
 #: src/components/clio/science-log-panel.tsx
 msgid "Based on"
@@ -10714,6 +10743,11 @@ msgstr "会話のブランチ"
 msgid "Branch or tag"
 msgstr "ブランチまたはタグ"
 
+#. placeholder {0}: result.outcome ?? 'unchanged'
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Branch was not landed ({0})."
+msgstr "ブランチは反映されませんでした（{0}）。"
+
 #: src/components/clio/conversation-inspector.tsx
 msgid "Branched here"
 msgstr "ここで分岐"
@@ -10810,6 +10844,7 @@ msgstr "「見つける」でマーケットプレイスが提供するものを
 msgid "Browse extensions"
 msgstr "拡張機能を参照"
 
+#: src/components/clio/code/code-new-thread.tsx
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Browse for a folder"
 msgstr "フォルダーを参照"
@@ -11246,6 +11281,9 @@ msgstr "起動できません"
 
 #: src/components/clio/add-to-vocabulary.tsx
 #: src/components/clio/auth-delegations-panel.tsx
+#: src/components/clio/code/code-diff-inspector.tsx
+#: src/components/clio/code/code-new-thread.tsx
+#: src/components/clio/code/code-sidebar.tsx
 #: src/components/clio/comments/comment-editor.tsx
 #: src/components/clio/composer-queue-row.tsx
 #: src/components/clio/composer-toolbar-status.tsx
@@ -11520,9 +11558,17 @@ msgstr "候補となる事実"
 msgid "Cannot be turned off: {required}"
 msgstr "オフにできません：{required}"
 
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Cannot fast-forward because branches have diverged"
-msgstr "ブランチが分岐しているため早送りマージできません"
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Cannot create a pull request from a detached HEAD"
+msgstr "detached HEAD 状態からはプルリクエストを作成できません"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Cannot land from a detached HEAD"
+msgstr "detached HEAD 状態からは反映できません"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Cannot push from a detached HEAD"
+msgstr "detached HEAD 状態からはプッシュできません"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "Cap how far a running workflow may grow. Unlimited leaves it to the workflow and the subagent limits."
@@ -11864,28 +11910,14 @@ msgstr "アーカイブの作成中に変更されました"
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/session-rail-layout.ts
 #: src/components/clio/transcript-tool-bodies.tsx
+#: src/components/clio/use-workbench-strip.tsx
+#: src/components/clio/workbench-tab-storage.ts
 msgid "Changes"
 msgstr "変更"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Changes landed"
-msgstr "変更を反映しました"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Changes merged into base branch"
-msgstr "変更をベースブランチにマージしました"
 
 #: src/components/clio/plan-decision-controls.tsx
 msgid "Changes requested"
 msgstr "変更をリクエスト済み"
-
-#: src/routes/code-page.tsx
-msgid "Changes run in an isolated Git worktree."
-msgstr "変更は分離されたGitワークツリーで実行されます。"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Changes squashed onto base branch"
-msgstr "変更をベースブランチにスカッシュ統合しました"
 
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "Changes while it ran"
@@ -12183,10 +12215,6 @@ msgstr "クライアントのアップデートを確認中…"
 #: src/components/clio/workbench-activity-model.ts
 msgid "checking completion"
 msgstr "完了を確認中"
-
-#: src/routes/code-page.tsx
-msgid "Checking connected coding agents…"
-msgstr "接続済みのコーディングエージェントを確認中…"
 
 #: src/components/clio/unified-auth-control.tsx
 msgid "Checking connection…"
@@ -13069,7 +13097,6 @@ msgid "Clear search"
 msgstr "検索をクリア"
 
 #: src/components/clio/ndp-source-picker.tsx
-#: src/routes/code-page.tsx
 msgid "Clear selection"
 msgstr "選択を解除"
 
@@ -13433,10 +13460,8 @@ msgid "Clusters could not load"
 msgstr "クラスターを読み込めませんでした"
 
 #: src/components/clio/a2ui-presentation.ts
-#: src/components/clio/navigation-plugin-pages.tsx
 #: src/components/clio/server-surface-refusal-row.tsx
 #: src/components/clio/settings-folders-model.ts
-#: src/routes/code-page.tsx
 #: src/widget-gallery-demos.ts
 msgid "Code"
 msgstr "コード"
@@ -13466,26 +13491,60 @@ msgstr "セル{number}のコード"
 msgid "Code only: its schema stays out of the prompt"
 msgstr "コードのみ: スキーマはプロンプトに含まれません"
 
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Code plugin is unavailable"
+msgstr "コードプラグインは利用できません"
+
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "Code thread unavailable"
+msgstr "コードスレッドを利用できません"
+
 #: src/lib/a2ui/kernel-catalog.tsx
 msgid "Code unavailable"
 msgstr "コードは利用できません"
+
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "Code workbench"
+msgstr "コードワークベンチ"
+
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "Code workbench empty"
+msgstr "コードワークベンチは空です"
+
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "Code workbench loading"
+msgstr "コードワークベンチを読み込み中"
+
+#: src/components/clio/code/code-workspace-shell.tsx
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "Code workspace"
+msgstr "コードワークスペース"
+
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "Code workspace is unavailable because the coding agent plugin is not active."
+msgstr "コーディングエージェントプラグインが有効でないため、コードワークスペースは利用できません。"
+
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Code workspace navigation"
+msgstr "コードワークスペースのナビゲーション"
+
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Coder settings"
+msgstr "コーダー設定"
 
 #: src/lib/credential-location.ts
 #: src/lib/provider-availability.ts
 msgid "Codex requires an active ChatGPT Plus, Pro, Team, Edu, or Enterprise plan."
 msgstr "Codex の利用には有効な ChatGPT Plus、Pro、Team、Edu、または Enterprise プランが必要です。"
 
-#: src/components/clio/machines/pocket-mode-toggle.tsx
-msgid "Coding mode"
-msgstr "コーディングモード"
-
 #: src/lib/plugin-presentation.ts
 msgid "Coding mode adds this plugin to the conversation."
 msgstr "コーディングモードがこのプラグインを会話に追加します。"
 
-#: src/components/clio/machines/pocket-mode-toggle.tsx
-msgid "Coding mode, work in progress"
-msgstr "コーディングモード（開発中）"
+#: src/components/clio/code/code-sidebar.tsx
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "Coding plugin unavailable"
+msgstr "コーディングプラグインを利用できません"
 
 #: src/components/clio/subagent-card.tsx
 #: src/components/clio/tool-compact-row.tsx
@@ -13745,6 +13804,7 @@ msgstr "ページがここでライブになるとコメントできます"
 msgid "Comments, revision history and editing are unavailable: its registered revision could not be loaded."
 msgstr "コメント、リビジョン履歴、編集は利用できません: 登録されたリビジョンを読み込めませんでした。"
 
+#: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/github-revision-picker.tsx
 #: src/components/clio/settings-plugins.tsx
 #: src/components/clio/tool-operation-contract.ts
@@ -13759,6 +13819,7 @@ msgstr "コミット {short}"
 msgid "commit {short}, not on {branch}"
 msgstr "コミット {short}、{branch} にはありません"
 
+#: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/tool-presentation.ts
 msgid "Commit changes"
 msgstr "変更をコミット"
@@ -13771,9 +13832,31 @@ msgstr "変更を git にコミット"
 msgid "Commit ID"
 msgstr "コミットID"
 
-#: src/components/clio/external-agent-diff-panel.tsx
+#: src/components/clio/code/code-diff-inspector.tsx
 msgid "Commit message"
 msgstr "コミットメッセージ"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Commit message (optional)"
+msgstr "コミットメッセージ（任意）"
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "Commit or revert uncommitted changes in the worktree first."
+msgstr "先にワークツリーの未コミットの変更をコミットまたは元に戻してください。"
+
+#. placeholder {0}: result.branch
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Committed {shortSha} on {0}"
+msgstr "{0} に {shortSha} をコミットしました"
+
+#. placeholder {0}: result.branch
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Committed changes on {0}"
+msgstr "{0} に変更をコミットしました"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Committing..."
+msgstr "コミット中..."
 
 #: src/components/clio/policy-display-labels.ts
 msgid "Common Metadata Framework (CMF)"
@@ -14157,6 +14240,10 @@ msgstr "{label}を設定"
 msgid "Configure a new computer"
 msgstr "新しいコンピューターを設定"
 
+#: src/components/clio/code/code-git-error.tsx
+msgid "Configure git user.name and user.email before committing."
+msgstr "コミットする前に git の user.name と user.email を設定してください。"
+
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Configure hop {hop}"
 msgstr "ホップ{hop}を設定"
@@ -14180,6 +14267,10 @@ msgstr "ポリシーを設定"
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Configure provider"
 msgstr "プロバイダーを設定"
+
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Configure runtime options for the coding engine."
+msgstr "コーディングエンジンの実行時オプションを設定します。"
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Configure the destination"
@@ -14220,6 +14311,10 @@ msgstr "パスフレーズを確認"
 #: src/lib/application-destinations.ts
 msgid "Confirm that {agent} itself and the components it depends on are ready."
 msgstr "{agent}自体と、それが依存するコンポーネントの準備ができていることを確認します。"
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "Confirm the revert action before discarding changes."
+msgstr "変更を破棄する前に、元に戻す操作を確認してください。"
 
 #: src/components/clio/plan-decision-controls.tsx
 msgid "Confirmation policy"
@@ -15816,14 +15911,6 @@ msgstr "{name}を再度許可できませんでした"
 msgid "Could not change {key}: {message}"
 msgstr "{key}を変更できませんでした: {message}"
 
-#: src/components/clio/machines/pocket-mode-toggle.tsx
-msgid "Could not change the conversation mode."
-msgstr "会話モードを変更できませんでした。"
-
-#: src/components/clio/machines/pocket-mode-toggle.tsx
-msgid "Could not change the default conversation mode."
-msgstr "既定の会話モードを変更できませんでした。"
-
 #: src/components/clio/settings-app-updates.tsx
 msgid "Could not check"
 msgstr "確認できませんでした"
@@ -15987,14 +16074,6 @@ msgstr "{target} をインストールできませんでした"
 #: src/components/clio/comments/comment-session.tsx
 msgid "Could not keep the draft comments"
 msgstr "下書きのコメントを保持できませんでした"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Could not land branch"
-msgstr "ブランチを反映できませんでした"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Could not land branch due to merge conflicts"
-msgstr "マージ競合のためブランチを反映できませんでした"
 
 #: src/components/clio/host-folder-view.tsx
 msgid "Could not list this folder. {message}"
@@ -16285,10 +16364,6 @@ msgstr "これらのサインインを共有できませんでした。"
 #: src/components/clio/managed-service-context.tsx
 msgid "Could not size the context yet: {message}"
 msgstr "まだコンテキストのサイズを決定できません：{message}"
-
-#: src/routes/code-page.tsx
-msgid "Could not start external agent session"
-msgstr "外部エージェントのセッションを開始できませんでした"
 
 #: src/components/clio/mcp-sign-in.tsx
 msgid "Could not start signing in"
@@ -16631,6 +16706,15 @@ msgstr "作成"
 msgid "Create {workspace}"
 msgstr "{workspace}を作成"
 
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Create a code thread to work in an isolated Git worktree alongside files and diffs."
+msgstr "分離された Git ワークツリーでファイルや差分を確認しながら作業するコードスレッドを作成します。"
+
+#. placeholder {0}: status?.branch ?? ''
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Create a Git commit on branch {0}."
+msgstr "ブランチ {0} に Git コミットを作成します。"
+
 #: src/components/clio/memory-documents.tsx
 msgid "Create a memory"
 msgstr "メモリーを作成"
@@ -16660,9 +16744,17 @@ msgstr "別のワークスペースを作成"
 msgid "Create artifact"
 msgstr "成果物を作成"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Create as draft pull request"
+msgstr "ドラフトプルリクエストとして作成"
+
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "Create automation"
 msgstr "オートメーションを作成"
+
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Create code thread"
+msgstr "コードスレッドを作成"
 
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Create dataset"
@@ -16696,9 +16788,17 @@ msgstr "プランを作成"
 msgid "Create plugin"
 msgstr "プラグインを作成"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Create PR"
+msgstr "PR を作成"
+
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Create prompt"
 msgstr "プロンプトを作成"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Create pull request"
+msgstr "プルリクエストを作成"
 
 #: src/components/clio/share-session-dialog.tsx
 msgid "Create share link"
@@ -16737,6 +16837,15 @@ msgstr "{hostLabel}に作成しました。後で同じフォルダーをObsidia
 msgid "Created on this host ({count})"
 msgstr "このホストで作成 ({count})"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Created pull request"
+msgstr "プルリクエストを作成しました"
+
+#. placeholder {0}: result.number
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Created pull request #{0}"
+msgstr "プルリクエスト #{0} を作成しました"
+
 #: src/lib/mcp-service-presentation.ts
 msgid "Creates a file or replaces its content in the workspace; each change can be undone."
 msgstr "ワークスペースでファイルを作成するか、その内容を置き換えます。各変更は元に戻せます。"
@@ -16744,6 +16853,10 @@ msgstr "ワークスペースでファイルを作成するか、その内容を
 #: src/components/clio/file-copy-dialog.tsx
 msgid "Creates an independent file in another workspace on this connected agent. The original stays in its workspace."
 msgstr "この接続中のエージェント上の別のワークスペースに独立したファイルを作成します。元のファイルは元のワークスペースに残ります。"
+
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Creates an isolated Git worktree so your main checkout stays clean."
+msgstr "メインのチェックアウトをクリーンに保つため、分離された Git ワークツリーを作成します。"
 
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Creating and editing agents"
@@ -16769,6 +16882,10 @@ msgstr "メモリーを作成中"
 msgid "Creating PowerPoint (.pptx) presentations will stop working."
 msgstr "PowerPoint (.pptx) プレゼンテーションの作成ができなくなります。"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Creating PR..."
+msgstr "PR を作成中..."
+
 #: src/components/clio/obsidian-source-form.tsx
 msgid "Creating vault…"
 msgstr "保管庫を作成中…"
@@ -16776,6 +16893,10 @@ msgstr "保管庫を作成中…"
 #: src/components/clio/resource-dialogs.tsx
 msgid "Creating?"
 msgstr "作成中…"
+
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Creating..."
+msgstr "作成中..."
 
 #: src/components/clio/connection-empty-service.tsx
 msgid "Creating…"
@@ -16937,6 +17058,10 @@ msgstr "現在のToDo"
 #: src/components/clio/session-move-menu.tsx
 msgid "Current workspace"
 msgstr "現在のワークスペース"
+
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Custom folder path"
+msgstr "カスタムフォルダパス"
 
 #. placeholder {0}: schedule.cron
 #: src/components/clio/settings-schedule-fields.tsx
@@ -17282,6 +17407,8 @@ msgstr "既定のエージェント"
 msgid "Default agents aren’t installed"
 msgstr "既定のエージェントがインストールされていません"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+#: src/components/clio/code/code-new-thread.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
 #: src/components/clio/settings-plugins.tsx
 msgid "Default branch"
@@ -17447,6 +17574,7 @@ msgstr "委任"
 
 #: src/components/clio/agent-library-row.tsx
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/code/code-sidebar.tsx
 #: src/components/clio/composer-queue-row.tsx
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/memory-documents.tsx
@@ -17488,6 +17616,10 @@ msgstr "{title}を削除しますか？"
 #: src/components/clio/permission-operation-labels.ts
 msgid "Delete automation"
 msgstr "オートメーションを削除"
+
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Delete code thread?"
+msgstr "コードスレッドを削除しますか？"
 
 #: src/components/clio/archived-sessions-dialog.tsx
 msgid "Delete conversation?"
@@ -17551,6 +17683,7 @@ msgstr "ウィジェットを削除"
 msgid "Delete…"
 msgstr "削除…"
 
+#: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/session-work.tsx
 #: src/components/clio/source-review-panel.tsx
 msgid "Deleted"
@@ -17732,8 +17865,13 @@ msgstr "由来"
 msgid "Desc"
 msgstr "降順"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Describe what changed and why..."
+msgstr "変更内容とその理由を記述してください..."
+
 #: src/components/clio/agent-package-item-detail.tsx
 #: src/components/clio/catalog-toolset.tsx
+#: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/extension-add-dialog.tsx
 #: src/components/clio/save-user-agent-dialog.tsx
 #: src/components/clio/science-log-panel.tsx
@@ -17822,6 +17960,11 @@ msgstr "接続先"
 #: src/components/clio/settings-tools-options.ts
 msgid "Destructive"
 msgstr "破壊的"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Detached HEAD"
+msgstr "Detached HEAD"
 
 #: src/components/clio/transcript-task-row.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -18017,13 +18160,17 @@ msgstr "完了しませんでしたか？ここにアドレスまたはコード
 msgid "Diff"
 msgstr "差分"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Diff comparison range"
+msgstr "差分の比較範囲"
+
 #: src/components/clio/diff-canvas-view.tsx
 msgid "Diff content unavailable"
 msgstr "差分の内容を利用できません"
 
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Diff truncated to keep the preview responsive."
-msgstr "プレビューの応答性を保つため差分を省略しました。"
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Diff output was truncated for display."
+msgstr "表示のため差分出力は一部省略されました。"
 
 #: src/lib/a2ui/kernel-catalog.tsx
 msgid "Diff unavailable"
@@ -18103,6 +18250,10 @@ msgstr "編集を破棄"
 msgid "Discard source and close"
 msgstr "ソースを破棄して閉じる"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Discard uncommitted worktree changes"
+msgstr "ワークツリーの未コミットの変更を破棄"
+
 #: src/components/clio/source-review-panel.tsx
 msgid "Discarding…"
 msgstr "破棄中…"
@@ -18181,6 +18332,7 @@ msgstr "話し合う"
 msgid "Disk space check"
 msgstr "ディスク容量の確認"
 
+#: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/connect-card.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/infrastructure-runtime-packages.tsx
@@ -18196,6 +18348,7 @@ msgid "Dismiss close prompt"
 msgstr "終了確認を閉じる"
 
 #: src/components/clio/auth-delegations-panel.tsx
+#: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/notice-strip.tsx
 #: src/components/clio/secret-store-posture-notice.tsx
 msgid "Dismiss notice"
@@ -18936,9 +19089,9 @@ msgstr "ルールを複製"
 msgid "Duration: {seconds} seconds"
 msgstr "所要時間：{seconds}秒"
 
-#: src/routes/code-page.tsx
-msgid "e.g. Fix parser edge cases"
-msgstr "例: パーサーのエッジケースを修正"
+#: src/components/clio/code/code-new-thread.tsx
+msgid "e.g. Fix parser edge case"
+msgstr "例: パーサーの境界条件を修正"
 
 #: src/components/clio/settings-fleet.tsx
 msgid "Each helper runs on the fast model unless you choose one for it here."
@@ -19587,6 +19740,10 @@ msgstr "ブランチ名を入力してください"
 msgid "Enter a commit ID…"
 msgstr "コミットIDを入力…"
 
+#: src/components/clio/code/code-git-error.tsx
+msgid "Enter a commit message before committing."
+msgstr "コミットする前にコミットメッセージを入力してください。"
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Enter a domain or pattern."
 msgstr "ドメインまたはパターンを入力してください。"
@@ -19623,6 +19780,10 @@ msgstr "パスフレーズを入力してください。"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Enter a path or pattern."
 msgstr "パスまたはパターンを入力してください。"
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "Enter a pull request title before creating a pull request."
+msgstr "プルリクエストを作成する前にタイトルを入力してください。"
 
 #: src/components/clio/github-revision-picker.tsx
 msgid "Enter a repository first"
@@ -20625,17 +20786,9 @@ msgstr "高速ファイル検索を使用できないため、ファイル検索
 msgid "Fast model"
 msgstr "高速モデル"
 
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Fast-forward {branch} only"
-msgstr "{branch}を早送りマージのみ"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Fast-forward or merge into {branch}"
-msgstr "{branch}へ早送りまたはマージ"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Fast-forwarded base branch"
-msgstr "ベースブランチを早送りマージしました"
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Fast-forward only"
+msgstr "早送りのみ"
 
 #: src/widget-gallery-demos.ts
 msgid "Fasten the four mounting bolts"
@@ -22242,6 +22395,18 @@ msgstr "GitHub リポジトリへの HTTPS 経由の git および gh"
 msgid "git and gh over SSH to GitHub repositories"
 msgstr "GitHub リポジトリへの SSH 経由の git および gh"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Git changes actions"
+msgstr "Git 変更の操作"
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "Git is not installed or not available in the backend environment."
+msgstr "バックエンド環境に Git がインストールされていないか利用できません。"
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "Git operation failed."
+msgstr "Git 操作に失敗しました。"
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "git over SSH to GitHub through port 443, where port 22 is blocked"
 msgstr "ポート 22 がブロックされている場合のポート 443 経由の GitHub 向け SSH git"
@@ -22253,6 +22418,18 @@ msgstr "Gitリポジトリまたはホストのフォルダー"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "GitHub archive downloads used to install plugins and skills"
 msgstr "プラグインやスキルのインストールに使用される GitHub アーカイブのダウンロード"
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "GitHub CLI (gh) is not installed on this machine."
+msgstr "このマシンに GitHub CLI（gh）がインストールされていません。"
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "GitHub CLI (gh) is not signed in. Authenticate with gh auth login and retry."
+msgstr "GitHub CLI（gh）にサインインしていません。gh auth login で認証してから再試行してください。"
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "GitHub CLI timed out while creating the pull request."
+msgstr "プルリクエストの作成中に GitHub CLI がタイムアウトしました。"
 
 #: src/lib/managed-packages-preparation.ts
 msgid "GitHub command-line tool"
@@ -24088,6 +24265,10 @@ msgstr "{hostLabel}を検査中"
 msgid "Inspecting model storage…"
 msgstr "モデルストレージを検査中…"
 
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Inspecting repository..."
+msgstr "リポジトリを確認中..."
+
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Inspecting system and process health from Python will stop working."
 msgstr "Python からシステムとプロセスの状態を調べられなくなります。"
@@ -24426,6 +24607,11 @@ msgstr "指示"
 msgid "Instructions"
 msgstr "指示"
 
+#. placeholder {0}: status?.branch ?? ''
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Integrate {0} into the main repository checkout."
+msgstr "{0} をメインリポジトリのチェックアウトに反映します。"
+
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Integration health"
 msgstr "連携の状態"
@@ -24643,6 +24829,10 @@ msgstr "が次の日"
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Isolate"
 msgstr "単独表示"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Isolated worktree"
+msgstr "分離ワークツリー"
 
 #: src/components/clio/cad-model-view.tsx
 msgid "Isometric"
@@ -25382,17 +25572,33 @@ msgstr "ラボ"
 msgid "lab-relay now appears in Remote MCP servers with its tools ready for conversations and plugin pages."
 msgstr "lab-relayがリモートMCPサーバーに追加され、会話やプラグインページでツールを使えるようになりました。"
 
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Land changes"
-msgstr "変更を反映"
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Land branch to repository"
+msgstr "ブランチをリポジトリに反映"
 
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Landing strategy"
-msgstr "反映方法"
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Land to repo"
+msgstr "リポジトリに反映"
 
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Landing…"
-msgstr "反映中…"
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Land worktree branch into base repository"
+msgstr "ワークツリーブランチをベースリポジトリに反映"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Landed branch into {target}"
+msgstr "ブランチを {target} に反映しました"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Landed changes into the repository"
+msgstr "変更をリポジトリに反映しました"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Landing stopped because of merge conflicts."
+msgstr "マージ競合のため反映を中止しました。"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Landing..."
+msgstr "反映中..."
 
 #: src/components/clio/settings-language.tsx
 #: src/components/clio/settings-voice.tsx
@@ -25573,13 +25779,13 @@ msgstr "サービスに任せる: {title}"
 msgid "Leave a field empty to keep the engine’s default. After it starts, the values actually in force are shown here."
 msgstr "エンジンの既定値を使う場合はフィールドを空のままにしてください。開始後、実際に有効な値がここに表示されます。"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Leave blank to use default landing message"
+msgstr "空欄にすると既定の反映メッセージを使用します"
+
 #: src/components/clio/sanitized-case-bundle-dialog.tsx
 msgid "Leave blank to use the connected service"
 msgstr "空欄の場合は接続中のサービスを使用します"
-
-#: src/routes/code-page.tsx
-msgid "Leave blank to use workspace root"
-msgstr "空欄の場合はワークスペースルートを使用"
 
 #: src/components/clio/source-s3-fields.tsx
 msgid "Leave it empty for Amazon S3. For an S3-compatible store such as MinIO, Ceph or the Open Storage Network, enter its address."
@@ -26026,7 +26232,6 @@ msgstr "正確なツール記録を読み込む ({0})"
 #: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/workspace-text-view.tsx
 #: src/components/reui/cascader/cascader-i18n.tsx
-#: src/routes/code-page.tsx
 msgid "Load more"
 msgstr "さらに読み込む"
 
@@ -26066,6 +26271,10 @@ msgstr "さらにタグを読み込む"
 #: src/routes/activity-page.tsx
 msgid "Load more tasks"
 msgstr "さらにタスクを読み込む"
+
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Load more threads"
+msgstr "さらにスレッドを読み込む"
 
 #: src/components/clio/async-task-list.tsx
 #: src/components/clio/workbench-activity-list.tsx
@@ -26305,9 +26514,17 @@ msgstr "機能の選択肢を読み込み中…"
 msgid "Loading catalog"
 msgstr "カタログを読み込み中"
 
+#: src/components/clio/workbench-tab-content.tsx
+msgid "Loading changes"
+msgstr "変更を読み込み中"
+
 #: src/components/clio/a2ui-chart.tsx
 msgid "Loading chart…"
 msgstr "グラフを読み込み中…"
+
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Loading code threads..."
+msgstr "コードスレッドを読み込み中..."
 
 #: src/components/clio/settings-prompts.tsx
 msgid "Loading commands…"
@@ -26388,6 +26605,10 @@ msgstr "派生物を読み込み中"
 #: src/components/mermaidcn/mermaid-preview.tsx
 msgid "Loading diagram"
 msgstr "図を読み込み中"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Loading diff..."
+msgstr "差分を読み込み中..."
 
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Loading document structure"
@@ -26551,6 +26772,7 @@ msgstr "モデルを読み込み中…"
 msgid "Loading more conversations…"
 msgstr "会話をさらに読み込んでいます…"
 
+#: src/components/clio/code/code-sidebar.tsx
 #: src/components/reui/cascader/cascader-i18n.tsx
 #: src/routes/activity-page.tsx
 msgid "Loading more..."
@@ -26913,6 +27135,10 @@ msgstr "ワークスペースを読み込み中…"
 msgid "Loading workspaces…"
 msgstr "ワークスペースを読み込み中…"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Loading worktree changes..."
+msgstr "ワークツリーの変更を読み込み中..."
+
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "Loading..."
 msgstr "読み込み中..."
@@ -26930,7 +27156,6 @@ msgstr "読み込み中..."
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/settings-schedule-dialog.tsx
 #: src/components/clio/workspace-directory-tree.tsx
-#: src/routes/code-page.tsx
 msgid "Loading…"
 msgstr "読み込み中…"
 
@@ -28420,7 +28645,6 @@ msgid "Mo"
 msgstr "月"
 
 #: src/components/clio/composer-behavior-controls.tsx
-#: src/components/clio/machines/pocket-mode-toggle.tsx
 #: src/components/clio/message-reply-facts.tsx
 msgid "Mode"
 msgstr "モード"
@@ -28667,6 +28891,10 @@ msgstr "モデレーターは会話できません。"
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Modes"
 msgstr "モード"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Modified"
+msgstr "変更済み"
 
 #: src/components/clio/settings-schedule-time.ts
 msgid "Monday"
@@ -29375,9 +29603,16 @@ msgstr "新着"
 msgid "New automation"
 msgstr "新しいオートメーション"
 
-#: src/routes/code-page.tsx
-msgid "New Code session"
-msgstr "新しいCodeセッション"
+#: src/components/clio/code/code-new-thread.tsx
+#: src/components/clio/code/code-sidebar.tsx
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "New code thread"
+msgstr "新しいコードスレッド"
+
+#. placeholder {0}: group.label
+#: src/components/clio/code/code-sidebar.tsx
+msgid "New code thread in {0}"
+msgstr "{0} に新しいコードスレッドを作成"
 
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/navigation-header.tsx
@@ -29775,6 +30010,14 @@ msgstr "バックグラウンドチェックはまだ記録されていません
 msgid "No background processes are running."
 msgstr "実行中のバックグラウンドプロセスはありません。"
 
+#: src/components/clio/code/code-git-error.tsx
+msgid "No base branch is configured for this code thread."
+msgstr "このコードスレッドにはベースブランチが設定されていません。"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "No base branch is set for this thread"
+msgstr "このスレッドにベースブランチが設定されていません"
+
 #: src/tauri/desktop-updater.ts
 msgid "No beta release feed is configured."
 msgstr "ベータ版リリースのフィードが設定されていません。"
@@ -29815,9 +30058,9 @@ msgstr "`{name}`のカタログエントリはありません。"
 msgid "No catalog returned by this Endpoint."
 msgstr "このアドレスはカタログを返しませんでした。"
 
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "No changes in this worktree yet."
-msgstr "このワークツリーにはまだ変更がありません。"
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "No changed files"
+msgstr "変更されたファイルはありません"
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "No changes yet"
@@ -29835,9 +30078,17 @@ msgstr "まだクラスターサイトはありません"
 msgid "No clusters connected"
 msgstr "接続済みのクラスターはありません"
 
+#: src/components/clio/code/code-sidebar.tsx
+msgid "No code threads yet"
+msgstr "コードスレッドはまだありません"
+
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "No code was included with this review."
 msgstr "このレビューにはコードが含まれていません。"
+
+#: src/components/clio/code/code-sidebar.tsx
+msgid "No coding engine plugin is currently registered."
+msgstr "現在登録されているコーディングエンジンプラグインはありません。"
 
 #: src/components/clio/composer-command-menu.tsx
 msgid "No command matches <0>{typed}</0>."
@@ -30058,10 +30309,6 @@ msgstr "「{term}」に一致する拡張機能はありません。"
 msgid "No extensions yet."
 msgstr "拡張機能はまだありません。"
 
-#: src/routes/code-page.tsx
-msgid "No external coding agent plugin is installed yet."
-msgstr "外部コーディングエージェントのプラグインはまだインストールされていません。"
-
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "No external MCP servers or plugins added yet."
 msgstr "外部 MCP サーバーやプラグインはまだ追加されていません。"
@@ -30165,6 +30412,10 @@ msgstr "「{query}」に言及しているフラグメントはありません�
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "no frames yet"
 msgstr "まだフレームがありません"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "No Git remote is configured"
+msgstr "Git リモートが設定されていません"
 
 #: src/components/clio/managed-service-target-utils.ts
 msgid "No GPU detected."
@@ -30926,10 +31177,6 @@ msgstr "「{0}」に一致するサービスはありません"
 msgid "No services returned by this Endpoint."
 msgstr "このアドレスはサービスを返しませんでした。"
 
-#: src/routes/code-page.tsx
-msgid "No sessions with this agent yet."
-msgstr "このエージェントのセッションはまだありません。"
-
 #: src/components/clio/session-settings-tools.tsx
 msgid "No setting"
 msgstr "設定なし"
@@ -31051,6 +31298,10 @@ msgstr "ここにはターミナルがありません"
 msgid "No terms yet."
 msgstr "用語はまだありません。"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "No textual diff available for this file."
+msgstr "このファイルのテキスト差分は利用できません。"
+
 #: src/components/clio/todo-tool-presentation.ts
 msgid "No todos in this list"
 msgstr "このリストに ToDo はありません"
@@ -31086,6 +31337,14 @@ msgstr "ターン{number}の出力実行リンクに一致するトランスク�
 #: src/components/clio/flow-step-details.tsx
 msgid "No transcript messages match Turn {number}'s run link, and no direct input was recorded on this turn."
 msgstr "ターン{number}の実行リンクに一致するトランスクリプトメッセージがなく、このターンに直接の入力も記録されていません。"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "No uncommitted changes to commit"
+msgstr "コミットできる未コミットの変更がありません"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "No uncommitted changes to revert"
+msgstr "元に戻せる未コミットの変更がありません"
 
 #: src/components/clio/source-review-panel.tsx
 msgid "No unpublished edits"
@@ -31260,6 +31519,10 @@ msgstr "チャットモデルではありません"
 #: src/components/clio/workbench-tab-row.tsx
 msgid "Not a file or artifact"
 msgstr "ファイルでも成果物でもありません"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Not a Git repository"
+msgstr "Git リポジトリではありません"
 
 #: src/lib/session-export/archive-omission-model.ts
 msgid "Not a regular file"
@@ -31466,6 +31729,7 @@ msgid "not in the approved plan"
 msgstr "承認済み計画外"
 
 #: src/lib/session-export/archive-omissions.tsx
+#: src/lib/session-export/archive-orchestration.tsx
 msgid "Not in this archive"
 msgstr "このアーカイブに含まれないもの"
 
@@ -32609,6 +32873,10 @@ msgstr "今のところこのコンピューターのみ"
 msgid "Only this folder is available to knowledge tools. Existing notes and settings stay intact."
 msgstr "ナレッジツールが利用できるのはこのフォルダーのみです。既存のノートと設定はそのまま保持されます。"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Only uncommitted changes can be reverted"
+msgstr "未コミットの変更のみ元に戻せます"
+
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "Only version {version}"
 msgstr "バージョン{version}のみ"
@@ -32628,7 +32896,6 @@ msgstr "未解決"
 #: src/components/clio/science-study-view.ts
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/routes/activity-page.tsx
-#: src/routes/code-page.tsx
 msgid "Open"
 msgstr "開く"
 
@@ -32656,6 +32923,11 @@ msgstr "開く"
 msgctxt "verb: tool action"
 msgid "Open"
 msgstr "開く"
+
+#. placeholder {0}: file.path
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Open {0}"
+msgstr "{0} を開く"
 
 #. placeholder {0}: item.name
 #: src/components/clio/conversation-plugin-change.tsx
@@ -32814,6 +33086,11 @@ msgstr "コメントするには会話を開いてください"
 msgid "Open a conversation to view HTML files in its browser."
 msgstr "HTMLファイルをブラウザーで表示するには、会話を開いてください。"
 
+#. placeholder {0}: status?.branch ?? ''
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Open a GitHub pull request from branch {0}."
+msgstr "ブランチ {0} から GitHub プルリクエストを作成します。"
+
 #: src/components/clio/knowledge-vault-actions.tsx
 msgid "Open a note first"
 msgstr "先にノートを開いてください"
@@ -32833,6 +33110,10 @@ msgstr "{name}でPDFのコピーを開く"
 #: src/lib/school/tutorials/relay.ts
 msgid "Open a plugin page"
 msgstr "プラグインページを開く"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Open a pull request from this branch"
+msgstr "このブランチからプルリクエストを作成"
 
 #: src/components/clio/workbench-list-column.tsx
 msgid "Open a terminal"
@@ -32947,10 +33228,6 @@ msgstr "ダウンロードを開く"
 msgid "Open earlier flow attempt"
 msgstr "以前のフローの試行を開く"
 
-#: src/routes/code-page.tsx
-msgid "Open Extensions"
-msgstr "拡張機能を開く"
-
 #: src/components/ai-elements/sources.tsx
 msgid "Open file in side panel"
 msgstr "サイドパネルでファイルを開く"
@@ -32958,6 +33235,10 @@ msgstr "サイドパネルでファイルを開く"
 #: src/components/ai-elements/sources.tsx
 msgid "Open file in side panel: {path}"
 msgstr "サイドパネルでファイルを開く: {path}"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Open file in worktree"
+msgstr "ワークツリー内のファイルを開く"
 
 #: src/lib/school/tutorials/side-panel.ts
 msgid "Open files, artifacts and Shift+clicked items stay in the tab bar alongside Activity so you can jump back and forth."
@@ -33176,6 +33457,10 @@ msgstr "接続されたエージェントにClaude Codeをインストールす�
 #: src/components/clio/file-viewer-take.tsx
 msgid "Open options"
 msgstr "開き方のオプション"
+
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "Open or create a code thread to inspect its isolated Git worktree, files, inline diffs, and Git actions."
+msgstr "コードスレッドを開くか作成すると、分離された Git ワークツリー、ファイル、インライン差分、Git 操作を確認できます。"
 
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Open original"
@@ -33548,6 +33833,10 @@ msgstr "サイド会話を開いています…"
 msgid "Opening another view needs a live workspace."
 msgstr "別のビューを開くには、アクティブなワークスペースが必要です。"
 
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "Opening code thread"
+msgstr "コードスレッドを開いています"
+
 #: src/components/clio/workspace-route-surfaces.tsx
 #: src/routes/workspace-page.tsx
 msgid "Opening conversation"
@@ -33726,10 +34015,6 @@ msgstr "任意"
 #: src/gallery-skill-dialog.tsx
 msgid "Optional"
 msgstr "任意"
-
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Optional commit message…"
-msgstr "任意のコミットメッセージ…"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Optional fast model for noticing candidate facts before curation. Leave blank to use the fleet or default model."
@@ -34451,6 +34736,10 @@ msgstr "パスまたはパターン(例: D:/science/**)"
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Path suggestion"
 msgstr "パスの提案"
+
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Path to a Git repository or folder"
+msgstr "Git リポジトリまたはフォルダのパス"
 
 #: src/components/clio/model-storage-locations.tsx
 msgid "Paths are on {hostLabel}. New deployments inherit these locations."
@@ -36441,10 +36730,15 @@ msgstr "取得"
 msgid "Pull request #{number}"
 msgstr "プルリクエスト #{number}"
 
+#: src/components/clio/code/code-git-error.tsx
+msgid "Pull request creation requires an authenticated GitHub CLI (gh) and a GitHub remote."
+msgstr "プルリクエストの作成には、認証済みの GitHub CLI（gh）と GitHub リモートが必要です。"
+
 #: src/components/clio/marketplace-submit-dialog.tsx
 msgid "Pull request description"
 msgstr "プルリクエストの説明"
 
+#: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/marketplace-submit-dialog.tsx
 msgid "Pull request title"
 msgstr "プルリクエストのタイトル"
@@ -36452,6 +36746,16 @@ msgstr "プルリクエストのタイトル"
 #: src/components/clio/science-log-panel.tsx
 msgid "Purpose"
 msgstr "目的"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Push"
+msgstr "プッシュ"
+
+#. placeholder {0}: status?.branch ?? ''
+#. placeholder {1}: defaultRemote || 'origin'
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Push branch {0} to {1}"
+msgstr "ブランチ {0} を {1} にプッシュ"
 
 #: src/components/clio/external-agent-settings.tsx
 msgid "Push notifications"
@@ -36465,6 +36769,12 @@ msgstr "プッシュトゥトーク"
 #: src/components/clio/marketplace-submit-dialog.tsx
 msgid "Push your private marketplace to a GitHub repository so you can install and load this plugin in another session or {agent} home."
 msgstr "別のセッションや {agent} ホームでこのプラグインをインストールして読み込めるよう、プライベートマーケットプレイスを GitHub リポジトリにプッシュします。"
+
+#. placeholder {0}: result.branch
+#. placeholder {1}: result.remote
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Pushed {0} to {1}"
+msgstr "{0} を {1} にプッシュしました"
 
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Put the parts back together"
@@ -37292,10 +37602,6 @@ msgstr "このコンピューターの機能を読み取り中"
 msgid "Reading usage…"
 msgstr "使用量を読み取り中…"
 
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Reading worktree diff…"
-msgstr "ワークツリーの差分を読み込み中…"
-
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Reading, editing, and recalculating Excel (.xlsx) spreadsheets will stop working."
 msgstr "Excel (.xlsx) スプレッドシートの読み込み、編集、再計算ができなくなります。"
@@ -37576,6 +37882,15 @@ msgstr "最近"
 msgid "Recent activity"
 msgstr "最近のアクティビティ"
 
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "Recent code threads"
+msgstr "最近のコードスレッド"
+
+#. placeholder {0}: status.commits.length
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Recent commits ({0})"
+msgstr "最近のコミット（{0}）"
+
 #: src/components/clio/command-menu-result-groups.tsx
 msgid "Recent conversations"
 msgstr "最近の会話"
@@ -37615,10 +37930,6 @@ msgstr "最近の送信状況"
 #: src/components/clio/tool-result-resource-memory.tsx
 msgid "Recent session excerpts"
 msgstr "最近のセッションの抜粋"
-
-#: src/routes/code-page.tsx
-msgid "Recent sessions"
-msgstr "最近のセッション"
 
 #: src/components/clio/conversation-summarization.tsx
 msgid "Recent turns kept verbatim"
@@ -37909,7 +38220,6 @@ msgid "Refined from {forkedFromLabel}"
 msgstr "{forkedFromLabel}から改良"
 
 #: src/components/clio/compute-page-view.tsx
-#: src/components/clio/external-agent-diff-panel.tsx
 #: src/components/clio/infrastructure-telemetry.tsx
 #: src/components/clio/knowledge-vault-actions.tsx
 #: src/components/clio/memory-creation-log.tsx
@@ -37927,6 +38237,10 @@ msgstr "アクティビティを更新"
 #: src/components/clio/ndp-source-picker.tsx
 msgid "Refresh catalog"
 msgstr "カタログを更新"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Refresh changes"
+msgstr "変更を更新"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Refresh compute jobs and sites"
@@ -38316,6 +38630,10 @@ msgstr "リマインダー"
 #: src/components/clio/settings-prompts.tsx
 msgid "Reminders couldn’t be loaded."
 msgstr "リマインダーを読み込めませんでした。"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Remote"
+msgstr "リモート"
 
 #: src/lib/config-source-label.ts
 msgid "Remote access check"
@@ -38881,6 +39199,7 @@ msgstr "ランタイムを削除しても、これらのフォルダーは保持
 msgid "Removing…"
 msgstr "削除中…"
 
+#: src/components/clio/code/code-sidebar.tsx
 #: src/components/clio/known-service-actions.tsx
 #: src/components/clio/session-management-menu.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
@@ -38902,6 +39221,10 @@ msgstr "{workspace}の名前を変更"
 msgid "Rename agent"
 msgstr "エージェントの名前を変更"
 
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Rename code thread"
+msgstr "コードスレッドの名前を変更"
+
 #: src/components/clio/resource-dialogs.tsx
 msgid "Rename conversation"
 msgstr "会話の名前を変更"
@@ -38913,6 +39236,10 @@ msgstr "名前の変更、ピン留め、分岐、アーカイブ"
 #: src/components/clio/session-context-bar.tsx
 msgid "Rename, pin, fork, archive. Branch {branch}"
 msgstr "名前の変更、ピン留め、分岐、アーカイブ。ブランチ {branch}"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Renamed"
+msgstr "名前変更"
 
 #: src/components/clio/settings-connection.tsx
 msgid "Renamed to {name}"
@@ -39257,9 +39584,9 @@ msgstr "ブランチ、タグ、またはコミット時点のリポジトリフ
 msgid "Repository or folder link"
 msgstr "リポジトリまたはフォルダーのリンク"
 
-#: src/routes/code-page.tsx
-msgid "Repository or folder path (optional — defaults to workspace root)"
-msgstr "リポジトリまたはフォルダーのパス（任意・既定はワークスペースルート）"
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Repository or folder path"
+msgstr "リポジトリまたはフォルダのパス"
 
 #: src/components/clio/extension-add-dialog.tsx
 #: src/components/clio/extension-library-toolbar.tsx
@@ -39465,14 +39792,14 @@ msgstr "調査がブロックされました"
 msgid "Researcher"
 msgstr "リサーチャー"
 
+#: src/components/clio/job-card.tsx
+msgid "Reserved capacity"
+msgstr "確保容量"
+
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/settings-prompts.tsx
 msgid "Reserved name"
 msgstr "予約済みの名前"
-
-#: src/components/clio/job-card.tsx
-msgid "Reserved capacity"
-msgstr "確保容量"
 
 #: src/components/clio/settings-model-server-row.tsx
 msgid "Reset"
@@ -40151,6 +40478,7 @@ msgstr "検索取得"
 #: src/components/clio/auth-delegations-panel.tsx
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/background-mcp-status.tsx
+#: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/composer-references.tsx
 #: src/components/clio/composer.tsx
@@ -40252,7 +40580,6 @@ msgstr "検索取得"
 #: src/lib/session-export/archive-evidence.tsx
 #: src/offline-review.tsx
 #: src/routes/activity-page.tsx
-#: src/routes/code-page.tsx
 #: src/routes/connection-page.tsx
 #: src/routes/infrastructure-page.tsx
 msgid "Retry"
@@ -40440,13 +40767,51 @@ msgstr "{thing}（{identity}）を再利用中。{skippedText}を省略"
 msgid "Reusing {things}. This should take under a minute."
 msgstr "{things}を再利用します。1分以内に完了するはずです。"
 
+#. placeholder {0}: file.path
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Revert {0}"
+msgstr "{0} を元に戻す"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Revert all"
+msgstr "すべて元に戻す"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Revert all uncommitted changes?"
+msgstr "未コミットの変更をすべて元に戻しますか？"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Revert changes to {name}"
+msgstr "{name} への変更を元に戻す"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Revert file"
+msgstr "ファイルを元に戻す"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Revert file changes?"
+msgstr "ファイルの変更を元に戻しますか？"
+
 #: src/components/clio/workbench-activity-model.ts
 msgid "reverted"
 msgstr "元に戻しました"
 
+#. placeholder {0}: result.reverted_files[0]
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Reverted {0}"
+msgstr "{0} を元に戻しました"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Reverted {count} files"
+msgstr "{count} 件のファイルを元に戻しました"
+
 #: src/components/clio/workbench-activity-model.ts
 msgid "reverted, {lines}, {removed} removed"
 msgstr "元に戻しました、{lines}、{removed}行削除"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Reverting..."
+msgstr "元に戻しています..."
 
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
@@ -41212,6 +41577,11 @@ msgstr "ランタイムをインストールしました。提供するモデル
 msgid "Runtime is older than this app"
 msgstr "ランタイムがこのアプリより古い"
 
+#. placeholder {0}: agent.title || agent.id
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Runtime options exposed by {0}."
+msgstr "{0} が提供する実行時オプションです。"
+
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Runtime packages"
 msgstr "ランタイムパッケージ"
@@ -41377,6 +41747,7 @@ msgstr "匿名化ケースバンドルが組織 Hub で受信されました。"
 msgid "Saturday"
 msgstr "土曜日"
 
+#: src/components/clio/code/code-sidebar.tsx
 #: src/components/clio/composer-queue-row.tsx
 #: src/components/clio/connector-offer-response.tsx
 #: src/components/clio/known-service-actions.tsx
@@ -41925,16 +42296,13 @@ msgid "Science log entries cannot be added to a message yet"
 msgstr "サイエンスログのエントリーはまだメッセージに追加できません"
 
 #: src/components/clio/markdown-content-link.tsx
+#: src/lib/session-export/archive-orchestration.tsx
 msgid "Science log unavailable in this view"
 msgstr "このビューでは研究ログを利用できません"
 
 #: src/components/clio/science-log-filter-bar.tsx
 msgid "Science log views"
 msgstr "サイエンスログのビュー"
-
-#: src/components/clio/machines/pocket-mode-toggle.tsx
-msgid "Science mode"
-msgstr "サイエンスモード"
 
 #: src/lib/plugin-presentation.ts
 msgid "Science mode adds this plugin to the conversation."
@@ -41973,6 +42341,7 @@ msgstr "スコープ：<0/>"
 msgid "score {score}"
 msgstr "スコア{score}"
 
+#: src/components/clio/code/code-workspace-shell.tsx
 #: src/components/clio/injection-presentation.ts
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/run-presentation.ts
@@ -42696,17 +43065,13 @@ msgstr "ステップを選択"
 msgid "Select a step to inspect"
 msgstr "確認するステップを選択"
 
-#: src/routes/code-page.tsx
-msgid "Select a workspace before starting a Code session."
-msgstr "Codeセッションを開始する前にワークスペースを選択してください。"
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Select a workspace"
+msgstr "ワークスペースを選択"
 
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Select a workspace in the toolbar first."
 msgstr "まずツールバーでワークスペースを選択してください。"
-
-#: src/routes/code-page.tsx
-msgid "Select a workspace…"
-msgstr "ワークスペースを選択…"
 
 #: src/components/clio/app-menu.tsx
 msgid "Select all"
@@ -42732,6 +43097,10 @@ msgstr "このポリシーをコンパイルする前に、ステップ 2 で承
 #: src/components/clio/auth-delegations-panel.tsx
 msgid "Select at least one shareable sign-in to preview how it works on this machine."
 msgstr "このマシンでの動作をプレビューするには、共有可能なサインインを 1 つ以上選択してください。"
+
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Select base branch"
+msgstr "ベースブランチを選択"
 
 #: src/lib/health-messages.ts
 msgid "Select Check provider in Settings to confirm the sign-in."
@@ -43393,10 +43762,6 @@ msgstr "セッションの保持を利用できません。"
 #: src/components/clio/tool-result-resource-memory.tsx
 msgid "Session summary"
 msgstr "セッションの要約"
-
-#: src/routes/code-page.tsx
-msgid "Session title"
-msgstr "セッションタイトル"
 
 #: src/components/clio/session-access.tsx
 #: src/components/clio/session-context-bar.tsx
@@ -45384,6 +45749,10 @@ msgstr "問題が発生しました"
 msgid "Something went wrong while contacting the service."
 msgstr "サービスへの接続中に問題が発生しました。"
 
+#: src/components/clio/code/code-git-error.tsx
+msgid "Something went wrong. Please try again."
+msgstr "エラーが発生しました。もう一度お試しください。"
+
 #: src/components/clio/settings-notifications.tsx
 #: src/lib/settings-search-rows.ts
 msgid "Sound"
@@ -45626,9 +45995,9 @@ msgstr "薄く分散: {share}。{SPREAD_THIN_TOOLTIP}"
 msgid "Spreadsheet"
 msgstr "スプレッドシート"
 
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Squash onto {branch}"
-msgstr "{branch}にスカッシュ統合"
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Squash commit"
+msgstr "スカッシュコミット"
 
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "SSE (legacy)"
@@ -45696,6 +46065,14 @@ msgstr "SSHは接続中の{agent}から開始します。APIをホストして�
 #: src/components/clio/infrastructure-topology.tsx
 msgid "SSH: {words}"
 msgstr "SSH: {words}"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Stage all modified and untracked files"
+msgstr "変更されたファイルと未追跡ファイルをすべてステージング"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Stage and commit worktree changes"
+msgstr "ワークツリーの変更をステージングしてコミット"
 
 #: src/components/clio/permission-operation-labels.ts
 msgid "Stage files"
@@ -45796,13 +46173,17 @@ msgstr "{provider} を起動するか、モデル選択で別の言語モデル�
 msgid "Start a conversation to see messages here"
 msgstr "会話を開始すると、ここにメッセージが表示されます"
 
-#: src/routes/code-page.tsx
-msgid "Start a new Code session"
-msgstr "新しいCodeセッションを開始"
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Start a new code thread to create a fresh isolated worktree."
+msgstr "新しいコードスレッドを開始して、分離されたワークツリーを作成します。"
 
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Start a new deployment from the agents list. Everything in this walkthrough is scripted."
 msgstr "エージェント一覧から新しいデプロイを開始します。このガイドの操作はすべて模擬動作です。"
+
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Start a new isolated code thread"
+msgstr "分離された新しいコードスレッドを開始"
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "Start a new one"
@@ -45815,6 +46196,10 @@ msgstr "別のリモートエージェントを開始"
 #: src/components/clio/external-agent-settings.tsx
 msgid "Start a session with this agent to view and change its live settings."
 msgstr "このエージェントのライブ設定を確認・変更するにはセッションを開始してください。"
+
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Start an isolated coding thread backed by a dedicated worktree for a workspace or repository folder."
+msgstr "ワークスペースまたはリポジトリフォルダ専用のワークツリーを備えた、分離コーディングスレッドを開始します。"
 
 #: src/components/clio/managed-services.tsx
 msgid "Start completed. View logs for the server output."
@@ -46054,7 +46439,6 @@ msgstr "起動中、{elapsed}"
 #: src/lib/connector-presentation.ts
 #: src/lib/discover-card.ts
 #: src/lib/mcp-service-presentation.ts
-#: src/routes/code-page.tsx
 msgid "Starting…"
 msgstr "開始中…"
 
@@ -46698,6 +47082,10 @@ msgstr "嵐の経路"
 msgid "Storm wind speed over time"
 msgstr "嵐の風速の推移"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Strategy"
+msgstr "方式"
+
 #: src/components/clio/artifact-card.tsx
 msgid "Stream"
 msgstr "ストリーム"
@@ -47051,6 +47439,10 @@ msgstr "要約"
 #: src/components/clio/context-compaction-controls.tsx
 msgid "Summarize older context before the window fills."
 msgstr "ウィンドウがいっぱいになる前に古いコンテキストを要約します。"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Summarize the changes..."
+msgstr "変更内容を要約してください..."
 
 #: src/components/clio/conversation-summarization.tsx
 msgid "Summarizing earlier messages…"
@@ -47428,6 +47820,10 @@ msgstr "広め"
 #: src/components/clio/science-log-model.ts
 msgid "Target"
 msgstr "目標"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Target branch"
+msgstr "対象ブランチ"
 
 #: src/components/clio/flow-run-presentation.ts
 msgid "Target not reported"
@@ -48312,6 +48708,10 @@ msgstr "クリップボードを利用できないか、ブラウザーがアク
 msgid "The code is long, so only its beginning is shown here."
 msgstr "コードが長いため、ここでは冒頭のみを表示しています。"
 
+#: src/components/clio/code/code-git-error.tsx
+msgid "The coding engine is currently unavailable."
+msgstr "コーディングエンジンは現在利用できません。"
+
 #: src/components/clio/comments/comment-session.tsx
 msgid "The comments could not be sent."
 msgstr "コメントを送信できませんでした。"
@@ -48344,6 +48744,10 @@ msgstr "計算資源ページで接続方法を選び、テストして保存し
 #: src/components/clio/machines/machine-compute.tsx
 msgid "The Compute page isn't available"
 msgstr "計算資源ページを利用できません"
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "The configured Git remote is not hosted on GitHub."
+msgstr "設定されている Git リモートは GitHub でホストされていません。"
 
 #: src/components/clio/connected-ssh-host-picker.tsx
 #: src/components/clio/sftp-source-login.tsx
@@ -48825,6 +49229,10 @@ msgstr "インタラクティブツールのサンドボックスが機能IDと�
 #: src/components/clio/mcp-app-bridge.ts
 msgid "The interactive tool sandbox is not isolated from the workspace."
 msgstr "インタラクティブツールのサンドボックスがワークスペースから分離されていません。"
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "The isolated worktree for this code thread is no longer present on disk."
+msgstr "このコードスレッド用の分離ワークツリーがディスク上に存在しません。"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "The JavaScript packages {agent}'s document tools use."
@@ -49422,6 +49830,10 @@ msgstr "レポートを準備できませんでした。このサービスは古
 msgid "The report holds the {wordmark} version, its health checks and its recent log. Passwords, keys and tokens are removed before you see it."
 msgstr "レポートには{wordmark}のバージョン、状態チェック、最近のログが含まれます。パスワード、キー、トークンは表示前に削除されます。"
 
+#: src/components/clio/code/code-git-error.tsx
+msgid "The repository's base checkout has uncommitted changes. Clean or stash it before landing."
+msgstr "リポジトリのベースチェックアウトに未コミットの変更があります。反映する前に整理または退避してください。"
+
 #: src/components/clio/a2ui-surface.tsx
 #: src/lib/a2ui/server-surface.ts
 msgid "The request could not be completed."
@@ -49607,6 +50019,7 @@ msgid "The saved sign-in could not be removed."
 msgstr "保存されたサインインを削除できませんでした。"
 
 #: src/components/clio/science-log-tab.tsx
+#: src/lib/session-export/archive-orchestration.tsx
 msgid "The science log could not be read"
 msgstr "サイエンスログを読み取れませんでした"
 
@@ -49633,6 +50046,10 @@ msgstr "断面は登録済みのファイルではありません"
 #: src/components/clio/a2ui-tabs.tsx
 msgid "The selected dashboard tab is unavailable."
 msgstr "選択したダッシュボードのタブは利用できません。"
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "The selected Git remote was not found in this repository."
+msgstr "選択した Git リモートはこのリポジトリに見つかりません。"
 
 #: src/components/clio/knowledge-source-view.tsx
 msgid "The selected note"
@@ -50358,6 +50775,10 @@ msgstr "テーマ"
 msgid "Then"
 msgstr "その後"
 
+#: src/components/clio/code/code-git-error.tsx
+msgid "There are no modified files to commit."
+msgstr "コミット対象の変更ファイルがありません。"
+
 #: src/components/clio/knowledge-source-view.tsx
 msgid "There are no notes yet. Add Markdown files to the folder and choose Refresh. This connection is read only."
 msgstr "まだノートがありません。フォルダーにMarkdownファイルを追加して、「更新」を選択してください。この接続は読み取り専用です。"
@@ -50734,6 +51155,10 @@ msgstr "このクライアントはまだ「{value}」を提供できません�
 msgid "This closes \"{0}\" and stops its backing service."
 msgstr "「{0}」を閉じ、背後のサービスを停止します。"
 
+#: src/components/clio/code/code-git-error.tsx
+msgid "This coding backend does not support repository or Git operations."
+msgstr "このコーディングバックエンドはリポジトリ操作や Git 操作に対応していません。"
+
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/settings-prompts.tsx
 msgid "This command cannot run."
@@ -50845,10 +51270,6 @@ msgstr "この会話のみ。既定: なし"
 msgid "This conversation runs a defined subagent. Its plugins follow the conversation that started it."
 msgstr "この会話は定義済みのサブエージェントを実行しています。そのプラグインは開始元の会話に従います。"
 
-#: src/components/clio/machines/pocket-mode-toggle.tsx
-msgid "This conversation runs a fixed helper agent whose mode cannot change."
-msgstr "この会話は固定の補助エージェントで実行されており、モードを変更できません。"
-
 #: src/components/clio/session-settings-view.tsx
 msgid "This conversation runs from a script and nobody watches it, so a tool cannot wait for approval. Allow the tool or block it."
 msgstr "この会話はスクリプトから実行され、見ている人がいないため、ツールは承認を待てません。ツールを許可するか、ブロックしてください。"
@@ -50889,6 +51310,11 @@ msgstr "この認証情報はローカルに保存されておらず、環境か
 msgid "This deeply nested field is available in Advanced API tools."
 msgstr "この深くネストされたフィールドは［高度なAPIツール］で利用できます。"
 
+#. placeholder {0}: deleteTarget?.title ?? ''
+#: src/components/clio/code/code-sidebar.tsx
+msgid "This deletes \"{0}\" and its conversation history."
+msgstr "「{0}」とその会話履歴を削除します。"
+
 #: src/components/clio/workspace-resource-derivatives.tsx
 msgid "This derivative is retained and available to bounded tools, but has no safe inline renderer."
 msgstr "この派生物は保持されており、範囲が限定されたツールから利用できますが、安全なインラインレンダラーがありません。"
@@ -50896,6 +51322,15 @@ msgstr "この派生物は保持されており、範囲が限定されたツー
 #: src/hooks/use-known-connections.ts
 msgid "This device"
 msgstr "このデバイス"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "This discards all uncommitted changes in this isolated worktree. This cannot be undone."
+msgstr "この分離ワークツリー内の未コミットの変更をすべて破棄します。この操作は取り消せません。"
+
+#. placeholder {0}: revertTarget.path
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "This discards uncommitted changes in {0} inside this isolated worktree. This cannot be undone."
+msgstr "この分離ワークツリー内の {0} の未コミットの変更を破棄します。この操作は取り消せません。"
 
 #: src/widget-gallery.tsx
 msgid "This example could not be created."
@@ -50965,6 +51400,18 @@ msgstr "このフォルダーは{hostLabel}上の{agent}で利用できます。
 #: src/components/clio/host-folder-view.tsx
 msgid "This folder is empty."
 msgstr "このフォルダーは空です。"
+
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "This folder is not a Git repository, so branch diffs and Git actions are unavailable."
+msgstr "このフォルダは Git リポジトリではないため、ブランチ差分や Git 操作は利用できません。"
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "This folder is not a Git repository."
+msgstr "このフォルダは Git リポジトリではありません。"
+
+#: src/components/clio/code/code-new-thread.tsx
+msgid "This folder is not a Git repository. Code edits will run without Git branch isolation or diff controls."
+msgstr "このフォルダは Git リポジトリではありません。コード編集は Git ブランチ分離や差分コントロールなしで実行されます。"
 
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 msgid "This forgets the imported host in this app. Your OpenSSH configuration and SSH keys remain on this computer."
@@ -51406,6 +51853,7 @@ msgid "This session has not recorded an effective {agent} toolset yet."
 msgstr "このセッションでは、{agent}の有効なツールセットがまだ記録されていません。"
 
 #: src/components/clio/science-log-tab.tsx
+#: src/lib/session-export/archive-orchestration.tsx
 msgid "This session is not part of a study"
 msgstr "このセッションは研究に含まれていません"
 
@@ -51510,6 +51958,10 @@ msgstr "このタブは古くなっていたため、読み込み直しました
 #: src/lib/friendly-error.ts
 msgid "This task has already moved on to a newer turn."
 msgstr "このタスクはすでに新しいターンに進んでいます。"
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "This thread needs rewind recovery before continuing."
+msgstr "続行する前にこのスレッドの巻き戻し復旧が必要です。"
 
 #: src/components/clio/date-time-field.tsx
 msgid "This time does not exist in the local time zone. Choose another time."
@@ -51652,6 +52104,15 @@ msgstr "このワークスペースのフォルダーを読み込めませんで
 msgid "This workspace’s name could not be loaded"
 msgstr "このワークスペースの名前を読み込めませんでした"
 
+#: src/components/clio/code/code-git-error.tsx
+msgid "This worktree is on a detached HEAD. Switch to a branch before pushing or landing."
+msgstr "このワークツリーは detached HEAD 状態です。プッシュまたは反映する前にブランチへ切り替えてください。"
+
+#. placeholder {0}: status?.base_branch ?? ''
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "This worktree matches {0} with no uncommitted edits."
+msgstr "このワークツリーは {0} と一致しており、未コミットの編集はありません。"
+
 #: src/components/clio/agent-needs-response.tsx
 msgid "Those with an empty required value ask for it when first used."
 msgstr "必須の値が空のものは、初回利用時に入力を求めます。"
@@ -51663,6 +52124,26 @@ msgstr "思考"
 #: src/components/ai-elements/reasoning.tsx
 msgid "Thought for a few seconds"
 msgstr "数秒間思考しました"
+
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Thread actions"
+msgstr "スレッドの操作"
+
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "Thread deleted"
+msgstr "スレッドを削除しました"
+
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "Thread renamed"
+msgstr "スレッド名を変更しました"
+
+#: src/components/clio/code/code-sidebar.tsx
+msgid "Thread title"
+msgstr "スレッドのタイトル"
+
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Thread title (optional)"
+msgstr "スレッドのタイトル（任意）"
 
 #: src/components/clio/settings-voice.tsx
 msgid "Threads"
@@ -51783,6 +52264,7 @@ msgstr "タイマー終了"
 msgid "Timestamp"
 msgstr "タイムスタンプ"
 
+#: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/policy-payload-preview.tsx
 #: src/components/clio/science-log-panel.tsx
@@ -53255,6 +53737,10 @@ msgstr "無題のセッション"
 msgid "Untitled view"
 msgstr "無題のビュー"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Untracked"
+msgstr "未追跡"
+
 #: src/components/clio/composer-references.tsx
 msgid "Up"
 msgstr "上へ"
@@ -54110,10 +54596,6 @@ msgstr "CMFサーバーAPIを直接使用して成果物の系譜を保持しま
 msgid "Uses the network directly"
 msgstr "ネットワークを直接使用します"
 
-#: src/routes/code-page.tsx
-msgid "Uses your {agent} sign-in and model catalog"
-msgstr "{agent}のサインインとモデルカタログを使用します"
-
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Uses your background memory models and follows the review policy in Create memories."
 msgstr "バックグラウンドメモリーのモデルを使用し、「メモリーの作成」のレビューポリシーに従います。"
@@ -54680,6 +55162,10 @@ msgstr "音声のセクション"
 msgid "Voice settings"
 msgstr "音声設定"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Vs base"
+msgstr "ベース比較"
+
 #: src/lib/health-messages.ts
 msgid "Wait a moment; this updates on its own."
 msgstr "しばらくお待ちください。自動的に更新されます。"
@@ -54712,6 +55198,10 @@ msgstr "セットアップが完了するまで待ってから、「保護実行
 #: src/components/clio/tool-presentation.ts
 msgid "Wait for tasks"
 msgstr "タスクを待機"
+
+#: src/components/clio/code/code-git-error.tsx
+msgid "Wait for the active run to finish before running Git operations."
+msgstr "Git 操作を実行する前に、実行中の処理が完了するまでお待ちください。"
 
 #: src/lib/health-messages.ts
 msgid "Wait for the installation to finish, then try again; other work is unaffected."
@@ -55618,6 +56108,10 @@ msgstr "単語"
 msgid "Work"
 msgstr "作業"
 
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "Work in an isolated Git worktree with live conversation, worktree file browsing, inline diffs, and commit, land, push, and PR controls."
+msgstr "分離された Git ワークツリーで、ライブ会話、ファイル参照、インライン差分、コミット・反映・プッシュ・PR 作成を行えます。"
+
 #: src/components/clio/workbench-activity-model.ts
 msgid "Work items"
 msgstr "作業項目"
@@ -55689,6 +56183,7 @@ msgstr "ワークフローを利用できません"
 msgid "Workflows"
 msgstr "ワークフロー"
 
+#: src/components/clio/code/code-diff-inspector.tsx
 #: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/observability-dock-shell.tsx
@@ -55730,6 +56225,10 @@ msgstr "作業中"
 msgid "Working on it"
 msgstr "処理中"
 
+#: src/components/clio/code/code-diff-inspector.tsx
+msgid "Working tree is clean."
+msgstr "作業ツリーはクリーンです。"
+
 #: src/components/clio/document-workspace.tsx
 msgid "Working-copy conflict resolved against the confirmed artifact head."
 msgstr "作業コピーの競合を、確定した成果物の最新版に基づいて解決しました。"
@@ -55760,6 +56259,7 @@ msgstr "この画面で使用可能"
 msgid "Works only through {agent}'s agents: it does not open files, use the network or run commands itself."
 msgstr "{agent}のエージェントを通じてのみ動作します。自らファイルを開いたり、ネットワークを使用したり、コマンドを実行したりすることはありません。"
 
+#: src/components/clio/code/code-new-thread.tsx
 #: src/components/clio/command-menu-result-groups.tsx
 #: src/components/clio/connection-empty-service.tsx
 #: src/components/clio/policy-payload-preview.tsx
@@ -55771,7 +56271,6 @@ msgstr "{agent}のエージェントを通じてのみ動作します。自ら�
 #: src/hooks/use-settings-workspace-name.ts
 #: src/lib/global-search-commands.ts
 #: src/lib/turn-memory-sources.ts
-#: src/routes/code-page.tsx
 msgid "Workspace"
 msgstr "ワークスペース"
 
@@ -55904,6 +56403,10 @@ msgstr "ワークスペースの設定…"
 msgid "Workspace sources"
 msgstr "ワークスペースのソース"
 
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "Workspace surface"
+msgstr "ワークスペース切替"
+
 #: src/tauri/workspace-terminal.ts
 msgid "Workspace terminals are available in the installed desktop app."
 msgstr "ワークスペースのターミナルは、インストール済みのデスクトップアプリで利用できます。"
@@ -55958,9 +56461,13 @@ msgstr "ワークスペースが一覧にありません"
 msgid "Workspaces not listed. Retry"
 msgstr "ワークスペースを一覧表示できません。再試行"
 
-#: src/components/clio/external-agent-diff-panel.tsx
-msgid "Worktree changes"
-msgstr "ワークツリーの変更"
+#: src/components/clio/code/code-new-thread.tsx
+msgid "Worktree branch (optional)"
+msgstr "ワークツリーブランチ（任意）"
+
+#: src/components/clio/code/code-workspace-shell.tsx
+msgid "Worktree files and changes"
+msgstr "ワークツリーのファイルと変更"
 
 #: src/components/clio/science-log-panel.tsx
 msgid "Would be disproved if"

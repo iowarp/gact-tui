@@ -1,6 +1,9 @@
 import type { RunState } from '@clio/core/v3';
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
 import { clioStatusLabel } from '@/components/clio/status';
+import { codeSessionRoute } from '@/components/clio/code/code-api';
+import { isCodeExternalAgentSession } from '@/lib/external-agents';
+import { useLiveStore } from '@/store/live-store';
 import { isScheduledTask, type RunRow } from '@/routes/runs-rows';
 import { formatDuration } from '@/lib/format';
 import { formatCompactRelativeTime } from '@/lib/relative-time';
@@ -10,7 +13,12 @@ import { t } from '@lingui/core/macro';
 export const RUN_ACTIONS_WIDTH = 48;
 
 export function runConversationHref(row: RunRow, withFlow = true): string | undefined {
-  if (!row.workspaceId || !row.targetSessionId) return undefined;
+  if (!row.targetSessionId) return undefined;
+  const cachedSession = useLiveStore.getState().entities.sessions[row.targetSessionId];
+  if (cachedSession && isCodeExternalAgentSession(cachedSession.metadata)) {
+    return codeSessionRoute(row.targetSessionId);
+  }
+  if (!row.workspaceId) return undefined;
   const base = `/workspaces/${encodeURIComponent(row.workspaceId)}/sessions/${encodeURIComponent(row.targetSessionId)}`;
   return withFlow && row.flowHandle ? `${base}?flow=${encodeURIComponent(row.flowHandle)}` : base;
 }

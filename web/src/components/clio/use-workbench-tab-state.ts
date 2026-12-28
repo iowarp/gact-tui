@@ -16,6 +16,7 @@ const CONVERSATION_SCOPED_TAB_KINDS = new Set<WorkbenchTab['kind']>([
   'plugin',
   'mcp-app',
   'activity',
+  'changes',
   'diff',
   'plan',
   'flow',

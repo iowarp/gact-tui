@@ -73,8 +73,12 @@ import { STORE_REFUSED } from '@/components/clio/composer-failure';
 
 interface UseWorkspaceDataInput {
   contextTargetId: string;
+  /** Optional isolated file workspace scope (e.g. `session:<sid>` for Code worktrees). */
+  fileWorkspaceId?: string;
   /** Whether the Files view (workbench.tsx's fixed 'files' tab) is the currently mounted tab. */
   filesViewActive?: boolean;
+  /** Persist this workspace/session as the last Agent route (disabled for `/code`). */
+  rememberRoute?: boolean;
   sessionId: string;
   workspaceId: string;
 }
@@ -82,7 +86,9 @@ interface UseWorkspaceDataInput {
 /** Owns authoritative workspace/session reads and their normalized live projections. */
 export function useWorkspaceData({
   contextTargetId,
+  fileWorkspaceId,
   filesViewActive = false,
+  rememberRoute = true,
   sessionId,
   workspaceId,
 }: UseWorkspaceDataInput) {
@@ -649,9 +655,10 @@ export function useWorkspaceData({
   const workspace =
     entities.workspaces[workspaceId] ?? workspaces.data?.find((item) => item.id === workspaceId);
   useEffect(() => {
+    if (!rememberRoute) return;
     if (workspace?.id !== workspaceId) return;
     rememberValidatedWorkspaceRoute(settings.endpoint, workspaceId, session, scope);
-  }, [scope, session, settings.endpoint, workspace?.id, workspaceId]);
+  }, [rememberRoute, scope, session, settings.endpoint, workspace?.id, workspaceId]);
 
   const parentSession = session?.parent_session_id
     ? allSessions.data?.find((item) => item.id === session.parent_session_id)
@@ -676,17 +683,18 @@ export function useWorkspaceData({
   const contextObservability = useSessionObservability(contextTargetId, surrounding);
   const { hideDotFiles } = useAppearancePreferences();
   const filesScope = connectionScope(settings);
+  const effectiveFileWorkspaceId = fileWorkspaceId ?? workspaceId;
   const workspaceFilesKey = useMemo(
     () =>
       queryKeys.key(
         'workspace-files',
         settings.endpoint,
-        workspaceId,
+        effectiveFileWorkspaceId,
         `include_hidden=${!hideDotFiles}`,
         'directory=',
         filesScope,
       ),
-    [settings.endpoint, workspaceId, hideDotFiles, filesScope],
+    [settings.endpoint, effectiveFileWorkspaceId, hideDotFiles, filesScope],
   );
   const workspaceFiles = useQuery({
     // The Files-view-only "Hide dot files and folders" toggle is part of the
@@ -702,12 +710,12 @@ export function useWorkspaceData({
     queryKey: workspaceFilesKey,
     queryFn: ({ signal }) =>
       loadSessionResource(surrounding, signal, () =>
-        repository.workspaceFiles(workspaceId, signal, {
+        repository.workspaceFiles(effectiveFileWorkspaceId, signal, {
           includeHidden: !hideDotFiles,
           directory: '',
         }),
       ),
-    enabled: Boolean(workspaceId) && surrounding.enabled,
+    enabled: Boolean(effectiveFileWorkspaceId) && surrounding.enabled,
     // No live-event trigger for this view (owner decision, after a server-side
     // watcher produced an event storm): poll instead, but ONLY while the Files
     // view is actually the mounted tab -- GET /v1/workspaces/{wid}/files is a
