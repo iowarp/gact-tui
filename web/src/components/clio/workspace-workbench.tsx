@@ -81,8 +81,6 @@ export function WorkspaceWorkbench({
   const activity = useMemo(
     (): WorkbenchActivitySource => ({
       sessionId,
-      session: data.session,
-      hasEarlierMessages: Boolean(data.transcript.data?.next_cursor),
       tools: data.tools,
       processes: data.processes,
       subagents: data.subagents,
@@ -102,8 +100,6 @@ export function WorkspaceWorkbench({
     }),
     [
       sessionId,
-      data.session,
-      data.transcript.data?.next_cursor,
       data.tools,
       data.processes,
       data.subagents,

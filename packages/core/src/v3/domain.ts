@@ -518,6 +518,8 @@ export interface AsyncProcess {
   parent_session_id?: string;
   child_session_id?: string;
   parent_turn_id?: string;
+  /** Server-confirmed membership in the session's current active transcript branch. */
+  in_active_transcript?: boolean;
   task_path?: string[];
   handle_id?: string;
   host?: string;

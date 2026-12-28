@@ -81,14 +81,10 @@ export function SessionRailContent({
       !isQuestionProcess(process, questionTaskIds) &&
       !isDirectRootProcess(process, evidence.sessionId),
   );
-  const currentSession =
-    evidence.session ?? evidence.sessions?.find((item) => item.id === evidence.sessionId);
   const finishedRailProcesses = filterActivityTimelineHistoryProcesses(
     evidence.workPages?.history?.items ?? [],
     {
       sessionId: evidence.sessionId,
-      session: currentSession,
-      hasEarlierMessages: evidence.hasEarlierMessages,
       messages: evidence.messages,
       tools: evidence.tools,
       runs: evidence.runs,

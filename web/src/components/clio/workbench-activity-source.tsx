@@ -5,7 +5,6 @@ import type {
   Message,
   PendingInteraction,
   Run,
-  Session,
   SessionDiff,
   SubagentRun,
   Task,
@@ -24,8 +23,6 @@ import { activityItems, type ActivityItem } from './workbench-activity-model';
 /** The session records Activity reads, handed down once by the workspace. */
 export interface WorkbenchActivitySource {
   sessionId: string;
-  session?: Session;
-  hasEarlierMessages?: boolean;
   tools: readonly ToolInvocation[];
   processes: readonly AsyncProcess[];
   subagents: readonly SubagentRun[];
@@ -55,8 +52,6 @@ export function WorkbenchActivityProvider({
 }) {
   const {
     sessionId,
-    session,
-    hasEarlierMessages,
     tools,
     processes,
     subagents,
@@ -77,8 +72,6 @@ export function WorkbenchActivityProvider({
   const value = useMemo(
     () => ({
       sessionId,
-      session,
-      hasEarlierMessages,
       tools,
       processes,
       subagents,
@@ -97,8 +90,6 @@ export function WorkbenchActivityProvider({
     }),
     [
       sessionId,
-      session,
-      hasEarlierMessages,
       tools,
       processes,
       subagents,
@@ -149,8 +140,6 @@ export function useEligibleHistoryProcesses(
     if (!source || !source.workPages?.history?.items.length) return NONE;
     return filterEligibleHistoryProcesses(source.workPages.history.items, {
       sessionId: source.sessionId,
-      session: source.session,
-      hasEarlierMessages: source.hasEarlierMessages,
       messages,
       tools: source.tools,
       runs: source.runs,
@@ -195,8 +184,6 @@ export function useActivityItems(
     if (!history?.visible || !history.items.length) return NONE;
     return filterEligibleHistoryProcesses(history.items, {
       sessionId,
-      session: source.session,
-      hasEarlierMessages: source.hasEarlierMessages,
       messages,
       tools: source.tools,
       runs: source.runs,

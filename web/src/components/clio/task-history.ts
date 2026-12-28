@@ -3,7 +3,6 @@ import type {
   ExecutionProvenanceResult,
   Message,
   Run,
-  Session,
   SubagentRun,
   ToolInvocation,
 } from '@clio/core/v3';
@@ -27,8 +26,6 @@ export interface TaskPageControls {
 
 export interface FinishedWorkBranchContext {
   sessionId?: string;
-  session?: Session;
-  hasEarlierMessages?: boolean;
   messages: readonly Message[];
   tools: readonly ToolInvocation[];
   runs: readonly Run[];
@@ -129,11 +126,8 @@ function isClearCommandReceipt(message: Message): boolean {
   return Boolean(command && command.replace(/^\//u, '').trim().toLowerCase() === 'clear');
 }
 
-function authoritativeClearBoundaryMs(
-  session: Session | undefined,
-  messages: readonly Message[],
-): number | undefined {
-  let latest = parseTimestampMs(session?.metadata?.transcript_cleared_at);
+function loadedClearReceiptMs(messages: readonly Message[]): number | undefined {
+  let latest: number | undefined;
   for (const message of messages) {
     if (!isClearCommandReceipt(message)) continue;
     const ms = parseTimestampMs(message.completed_at ?? message.created_at);
@@ -144,52 +138,31 @@ function authoritativeClearBoundaryMs(
   return latest;
 }
 
-function collectDeletedRollbackIds(session: Session | undefined): Set<string> {
-  const deleted = new Set<string>();
-  const meta = session?.metadata;
-  if (!meta) return deleted;
-  const entries: unknown[] = [];
-  if (Array.isArray(meta.rollback_history)) {
-    entries.push(...meta.rollback_history);
-  } else if (meta.rollback_history && typeof meta.rollback_history === 'object') {
-    entries.push(meta.rollback_history);
+/** Distinct delegated child session id, never the parent session's shared `owner_session_id`. */
+function distinctChildSessionId(process: AsyncProcess, sessionId?: string): string | undefined {
+  const parentId = sessionId || process.parent_session_id?.trim() || undefined;
+  const childId = process.child_session_id?.trim() || undefined;
+  if (childId && childId !== parentId) return childId;
+  if (isDelegatedChildProcess(process, sessionId)) {
+    const ownerId = process.owner_session_id?.trim() || undefined;
+    if (ownerId && ownerId !== parentId) return ownerId;
   }
-  if (meta.last_rollback && typeof meta.last_rollback === 'object') {
-    entries.push(meta.last_rollback);
-  }
-  for (const entry of entries) {
-    if (!entry || typeof entry !== 'object') continue;
-    const record = entry as Record<string, unknown>;
-    for (const key of [
-      'deleted_call_ids',
-      'deleted_turn_ids',
-      'deleted_assistant_turn_ids',
-      'deleted_message_ids',
-    ] as const) {
-      const list = record[key];
-      if (!Array.isArray(list)) continue;
-      for (const value of list) {
-        if (typeof value === 'string' && value.trim()) deleted.add(value.trim());
-      }
-    }
-  }
-  return deleted;
+  return undefined;
 }
 
 function matchesLineageOwner(
   process: AsyncProcess,
   provenance: ExecutionProvenanceResult,
+  sessionId?: string,
 ): boolean {
   const lineage = provenance.session_lineage ?? [];
   if (!lineage.length) return false;
   const handle = asyncProcessHandle(process);
-  const childId = process.child_session_id?.trim() || undefined;
-  const ownerId = process.owner_session_id?.trim() || undefined;
+  const distinctChildId = distinctChildSessionId(process, sessionId);
   return lineage.some(
     (owner) =>
       (Boolean(owner.task_id) && (owner.task_id === process.id || owner.task_id === handle)) ||
-      (Boolean(childId) && owner.session_id === childId) ||
-      (Boolean(ownerId) && owner.session_id === ownerId),
+      (Boolean(distinctChildId) && owner.session_id === distinctChildId),
   );
 }
 
@@ -197,17 +170,21 @@ function matchesActiveProvenanceSpan(
   process: AsyncProcess,
   tokens: readonly string[],
   provenance: ExecutionProvenanceResult,
+  sessionId?: string,
 ): boolean {
   const spans = provenance.spans ?? [];
   if (!spans.length) return false;
   const handle = asyncProcessHandle(process);
-  const childId = process.child_session_id?.trim() || undefined;
-  const ownerId = process.owner_session_id?.trim() || undefined;
+  const distinctChildId = distinctChildSessionId(process, sessionId);
   const tokenSet = new Set(tokens);
   return spans.some((span) => {
     if (span.task_id && (span.task_id === process.id || span.task_id === handle)) return true;
-    if (childId && (span.session_id === childId || span.owner_session_id === childId)) return true;
-    if (ownerId && (span.session_id === ownerId || span.owner_session_id === ownerId)) return true;
+    if (
+      distinctChildId &&
+      (span.session_id === distinctChildId || span.owner_session_id === distinctChildId)
+    ) {
+      return true;
+    }
     if (span.invocation_id && tokenSet.size > 0) {
       for (const spanToken of splitReferenceTokens(span.invocation_id)) {
         if (tokenSet.has(spanToken)) return true;
@@ -227,12 +204,10 @@ function collectRetainedTranscriptRefs(
   retainedIds: Set<string>;
   postClearRetainedIds: Set<string>;
   retainedChildIds: Set<string>;
-  oldestLoadedMessageMs: number | undefined;
 } {
   const retainedIds = new Set<string>();
   const postClearRetainedIds = new Set<string>();
   const retainedChildIds = new Set<string>();
-  let oldestLoadedMessageMs: number | undefined;
 
   const addRetainedId = (value: unknown, isPostClear: boolean) => {
     if (typeof value !== 'string') return;
@@ -258,12 +233,6 @@ function collectRetainedTranscriptRefs(
   }
   for (const message of messages) {
     const messageMs = parseTimestampMs(message.created_at);
-    if (
-      messageMs !== undefined &&
-      (oldestLoadedMessageMs === undefined || messageMs < oldestLoadedMessageMs)
-    ) {
-      oldestLoadedMessageMs = messageMs;
-    }
     const postClear =
       clearedAtMs === undefined || (messageMs !== undefined && messageMs >= clearedAtMs);
     addRetainedId(message.id, postClear);
@@ -288,17 +257,17 @@ function collectRetainedTranscriptRefs(
     }
   }
 
-  return { retainedIds, postClearRetainedIds, retainedChildIds, oldestLoadedMessageMs };
+  return { retainedIds, postClearRetainedIds, retainedChildIds };
 }
 
 /**
  * Keep only finished history items that belong to the current active branch:
  * - exclude direct roots and other parents' tasks
  * - deduplicate against live processes
- * - enforce authoritative server `/clear` receipts and rollback ledgers
- * - when confirmed active provenance is loaded, require active lineage/span
- *   membership; when unavailable, require authoritative retained-transcript
- *   linkage while keeping genuine unloaded earlier-page tasks accessible
+ * - honor the server's authoritative `in_active_transcript` flag when present
+ * - on older servers without `in_active_transcript`, fail closed on unproven
+ *   earlier rows while keeping work proven by confirmed active provenance or
+ *   loaded retained transcript records accessible
  */
 export function filterEligibleHistoryProcesses(
   items: readonly AsyncProcess[],
@@ -307,8 +276,6 @@ export function filterEligibleHistoryProcesses(
   if (!items.length) return [];
   const {
     sessionId,
-    session,
-    hasEarlierMessages = false,
     messages,
     tools,
     runs,
@@ -321,10 +288,14 @@ export function filterEligibleHistoryProcesses(
 
   const liveHandles = new Set(liveProcesses.map(asyncProcessHandle));
   const seen = new Set<string>();
-  const clearedAtMs = authoritativeClearBoundaryMs(session, messages);
-  const deletedRollbackIds = collectDeletedRollbackIds(session);
-  const { retainedIds, postClearRetainedIds, retainedChildIds, oldestLoadedMessageMs } =
-    collectRetainedTranscriptRefs(messages, tools, runs, subagents, clearedAtMs);
+  const clearedAtMs = loadedClearReceiptMs(messages);
+  const { retainedIds, postClearRetainedIds, retainedChildIds } = collectRetainedTranscriptRefs(
+    messages,
+    tools,
+    runs,
+    subagents,
+    clearedAtMs,
+  );
 
   const eligible: AsyncProcess[] = [];
   for (const process of items) {
@@ -333,9 +304,14 @@ export function filterEligibleHistoryProcesses(
     if (isDirectRootProcess(process, sessionId)) continue;
     if (sessionId && process.parent_session_id && process.parent_session_id !== sessionId) continue;
 
-    const tokens = processReferenceTokens(process);
-    if (tokens.some((token) => deletedRollbackIds.has(token))) continue;
+    if (typeof process.in_active_transcript === 'boolean') {
+      if (!process.in_active_transcript) continue;
+      seen.add(handle);
+      eligible.push(process);
+      continue;
+    }
 
+    const tokens = processReferenceTokens(process);
     const startedMs = parseTimestampMs(process.created_at ?? process.updated_at);
     if (clearedAtMs !== undefined) {
       if (startedMs !== undefined) {
@@ -355,14 +331,14 @@ export function filterEligibleHistoryProcesses(
     if (executionProvenance) {
       if (delegated) {
         if (
-          !matchesLineageOwner(process, executionProvenance) &&
-          !matchesActiveProvenanceSpan(process, tokens, executionProvenance)
+          !matchesLineageOwner(process, executionProvenance, sessionId) &&
+          !matchesActiveProvenanceSpan(process, tokens, executionProvenance, sessionId)
         ) {
           continue;
         }
         provenEligible = true;
       } else if (!executionProvenance.truncated) {
-        if (!matchesActiveProvenanceSpan(process, tokens, executionProvenance)) {
+        if (!matchesActiveProvenanceSpan(process, tokens, executionProvenance, sessionId)) {
           continue;
         }
         provenEligible = true;
@@ -370,23 +346,13 @@ export function filterEligibleHistoryProcesses(
     }
 
     if (!provenEligible) {
-      const childId = process.child_session_id?.trim() || undefined;
-      const ownerId = process.owner_session_id?.trim() || undefined;
+      const distinctChildId = distinctChildSessionId(process, sessionId);
       const matchesRetained =
         retainedIds.has(process.id) ||
         retainedIds.has(handle) ||
         tokens.some((token) => retainedIds.has(token)) ||
-        Boolean(childId && retainedChildIds.has(childId)) ||
-        Boolean(ownerId && retainedChildIds.has(ownerId));
-
-      if (!matchesRetained) {
-        const fromEarlierUnloadedPage =
-          hasEarlierMessages &&
-          startedMs !== undefined &&
-          oldestLoadedMessageMs !== undefined &&
-          startedMs < oldestLoadedMessageMs;
-        if (!fromEarlierUnloadedPage) continue;
-      }
+        Boolean(distinctChildId && retainedChildIds.has(distinctChildId));
+      if (!matchesRetained) continue;
     }
 
     seen.add(handle);
