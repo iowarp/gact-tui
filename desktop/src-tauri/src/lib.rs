@@ -48,6 +48,7 @@ mod notifications;
 mod package_stamp;
 mod package_version;
 mod plugins;
+mod quit_lifecycle;
 mod quit_preferences;
 mod relay_lifecycle;
 mod remote_lifecycle;
@@ -104,7 +105,7 @@ mod viewer_origin;
 mod voice;
 mod workspace_terminal;
 
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::thread;
 use std::time::Duration;
@@ -171,22 +172,16 @@ static CLOSE_PROMPT_SEQ: AtomicU64 = AtomicU64::new(0);
 /// never regress an already-acked newer one.
 static CLOSE_PROMPT_ACKED_SEQ: AtomicU64 = AtomicU64::new(0);
 
-/// Guards every quit entry point — native `ExitRequested`/`Exit`/`Destroyed`,
-/// the tray Quit item, the hamburger/title-bar Quit action, the macOS app
-/// menu Quit, and the `quit_clio` command — so the owned process tree is
-/// reaped exactly once no matter which path gets there first or how many
-/// exit events the OS delivers on the way out.
-static QUIT_STARTED: AtomicBool = AtomicBool::new(false);
-
-/// Atomically claims the single quit attempt for this process.
-///
-/// Returns `true` for the caller that actually gets to run teardown, `false`
-/// for every later caller (including the `ExitRequested`/`Exit`/`Destroyed`
-/// events that `request_quit`'s own `app.exit(0)` goes on to trigger). A free
-/// function, not a method on an `AppHandle`, so it is unit-testable without
-/// booting a real Tauri runtime.
+/// Atomically claims the single quit attempt for this process and cancels any
+/// pending startup-window reveal so cold quits cannot re-show the window or
+/// launch backend boot after teardown begins.
 fn claim_quit() -> bool {
-    !QUIT_STARTED.swap(true, Ordering::SeqCst)
+    if quit_lifecycle::claim_quit() {
+        startup_window::cancel_pending_reveal();
+        true
+    } else {
+        false
+    }
 }
 
 /// The app's configuration and assets, generated once at build time.
@@ -363,6 +358,9 @@ pub fn run() {
             let boot_handle = app.handle().clone();
             startup_window::after_reveal(move || {
                 std::thread::spawn(move || {
+                    if quit_lifecycle::is_quit_started() {
+                        return;
+                    }
                     let app_data = match boot_handle.path().app_local_data_dir() {
                         Ok(dir) => dir,
                         Err(error) => {
@@ -466,8 +464,14 @@ pub fn run() {
                         None
                     };
 
+                    if quit_lifecycle::is_quit_started() {
+                        return;
+                    }
                     let sup = boot_handle.state::<Mutex<Supervisor>>();
                     let mut sup = supervisor_state::lock_recover(&sup);
+                    if quit_lifecycle::is_quit_started() {
+                        return;
+                    }
                     sup.set_working_dir(desktop_workspace);
                     sup.set_user_dir(desktop_user_dir);
                     sup.set_bundled_runtime(resource_dir, managed_storage);
@@ -547,31 +551,45 @@ pub fn run() {
                 // fallback covers a WebView that never mounts a listener.
                 #[cfg(not(target_os = "macos"))]
                 tauri::WindowEvent::CloseRequested { api, .. } => {
-                    api.prevent_close();
-                    let seq = CLOSE_PROMPT_SEQ.fetch_add(1, Ordering::SeqCst) + 1;
-                    let app_handle = window.app_handle().clone();
-                    let window_label = window.label().to_string();
-                    let _ = app_handle.emit(CLOSE_REQUESTED_EVENT, CloseRequestedPayload { seq });
-                    thread::spawn(move || {
-                        thread::sleep(CLOSE_PROMPT_ACK_TIMEOUT);
-                        // This specific request (seq) still unacked — a
-                        // later close request bumping the seq further
-                        // still counts as "handled" (its own prompt/ack
-                        // cycle is in flight), so compare, don't just
-                        // check "any ack ever happened".
-                        if CLOSE_PROMPT_ACKED_SEQ.load(Ordering::SeqCst) < seq {
-                            if let Some(voice) = app_handle.try_state::<voice::VoiceService>() {
-                                voice.release_capture_for_window(&window_label);
-                                if window_label != "main" {
-                                    voice.release_capture_for_window("main");
-                                }
-                            }
-                            if let Some(window) = app_handle.get_webview_window("main") {
-                                let _ = window.hide();
-                            }
-                            let _ = app_handle.emit(CLOSE_FALLBACK_HIDDEN_EVENT, ());
+                    match quit_lifecycle::handle_windows_close_requested() {
+                        quit_lifecycle::CloseRequestedDecision::AllowClose => {}
+                        quit_lifecycle::CloseRequestedDecision::IgnoreWhileQuitting => {
+                            api.prevent_close();
                         }
-                    });
+                        quit_lifecycle::CloseRequestedDecision::PromptUser => {
+                            api.prevent_close();
+                            let seq = CLOSE_PROMPT_SEQ.fetch_add(1, Ordering::SeqCst) + 1;
+                            let app_handle = window.app_handle().clone();
+                            let window_label = window.label().to_string();
+                            let _ =
+                                app_handle.emit(CLOSE_REQUESTED_EVENT, CloseRequestedPayload { seq });
+                            thread::spawn(move || {
+                                thread::sleep(CLOSE_PROMPT_ACK_TIMEOUT);
+                                if quit_lifecycle::is_quit_started() {
+                                    return;
+                                }
+                                // This specific request (seq) still unacked — a
+                                // later close request bumping the seq further
+                                // still counts as "handled" (its own prompt/ack
+                                // cycle is in flight), so compare, don't just
+                                // check "any ack ever happened".
+                                if CLOSE_PROMPT_ACKED_SEQ.load(Ordering::SeqCst) < seq {
+                                    if let Some(voice) =
+                                        app_handle.try_state::<voice::VoiceService>()
+                                    {
+                                        voice.release_capture_for_window(&window_label);
+                                        if window_label != "main" {
+                                            voice.release_capture_for_window("main");
+                                        }
+                                    }
+                                    if let Some(window) = app_handle.get_webview_window("main") {
+                                        let _ = window.hide();
+                                    }
+                                    let _ = app_handle.emit(CLOSE_FALLBACK_HIDDEN_EVENT, ());
+                                }
+                            });
+                        }
+                    }
                 }
                 // Hiding a focused window (e.g. Windows/Linux "Keep running"
                 // hide-to-tray via `getCurrentWindow().hide()`) delivers
@@ -593,7 +611,12 @@ pub fn run() {
                     if let Some(voice) = window.app_handle().try_state::<voice::VoiceService>() {
                         voice.release_capture_for_window(window.label());
                     }
-                    request_quit(window.app_handle());
+                    if quit_lifecycle::should_quit_on_window_destroyed(
+                        window.label(),
+                        startup_window::STARTUP_WINDOW,
+                    ) {
+                        request_quit(window.app_handle());
+                    }
                 }
                 _ => {}
             }
@@ -616,43 +639,33 @@ pub fn run() {
             tray::show_main_window(app_handle);
         }
         tauri::RunEvent::ExitRequested { code, api, .. } => {
-            // `code` is `None` only when the exit was requested by native
-            // interaction (tauri-runtime-wry's own "all windows closed"
-            // behavior) rather than by our own `AppHandle::exit()` call
-            // inside `request_quit` (which always carries `Some(code)`).
-            // Left unblocked, the event loop would tear down the instant
-            // this callback returns — racing (and likely abandoning
-            // mid-flight) request_quit's background reap thread, e.g.
-            // mid-POST to /v1/desktop/shutdown. Block it and drive our own
-            // guarded quit instead; Tauri 2.11 ignores `prevent_exit` only
-            // for the restart exit code, so this can never block our own
-            // `exit(0)` below.
-            if code.is_none() {
+            // Prevent premature event-loop exit until owned-service teardown
+            // has actually completed — covering both native last-window close
+            // (`code: None`) and external callers (`code: Some(c)`, e.g.
+            // `plugin-process::exit`). Once teardown completes and marks the
+            // quit coordinator done, our own `app.exit(code)` re-enters with
+            // `is_quit_completed() == true` and proceeds straight to `Exit`.
+            // `RESTART_EXIT_CODE` is left to `Exit` below so relays stay open.
+            let decision = quit_lifecycle::handle_exit_requested(code, tauri::RESTART_EXIT_CODE);
+            if decision.prevent_exit {
                 api.prevent_exit();
             }
-            // `AppHandle::restart` (plugin-process `relaunch()`, an update's
-            // relaunch) is a restart, not a quit: leave teardown to `Exit`
-            // below, which keeps relays open, instead of applying the
-            // remembered "close open relays" quit choice.
-            if code != Some(tauri::RESTART_EXIT_CODE) {
-                request_quit(app_handle);
+            if let Some(exit_code) = decision.trigger_quit_exit_code {
+                request_quit_with_exit_code(app_handle, QuitRelays::Remembered, exit_code);
             }
         }
         tauri::RunEvent::Exit => {
-            // The true last event Tauri will ever deliver: `run()` tears
-            // the process down immediately after this callback returns, so
-            // a background thread spawned here would race real process
-            // termination and might never finish. Some native exit paths
-            // (Windows WM_ENDSESSION on logoff/shutdown, macOS Dock Quit /
-            // session logout) deliver ONLY this event and skip
-            // ExitRequested entirely, so this is also the sole chance to
-            // reap on those paths. Run teardown synchronously right here;
-            // claim_quit() makes this a no-op if request_quit already
-            // handled it above (the common case).
-            if claim_quit() {
+            // The true last event Tauri will ever deliver: `run()` tears the
+            // process down immediately after this callback returns. If no quit
+            // started yet (e.g. Windows WM_ENDSESSION or `relaunch()`), run
+            // synchronous teardown right here. If a background `request_quit`
+            // or `restart_keeping_relays` thread is still tearing down, wait
+            // until it completes so the process never exits mid-teardown.
+            let _ = quit_lifecycle::handle_native_exit(|| {
+                startup_window::cancel_pending_reveal();
                 // A session ending (logoff, shutdown) cannot wait for remote sites.
                 shutdown_owned_services(app_handle, false);
-            }
+            });
         }
         _ => {}
     });
@@ -867,6 +880,14 @@ pub(crate) enum QuitRelays {
 
 /// [`request_quit`] with the relay choice made explicit.
 pub(crate) fn request_quit_with<R: tauri::Runtime>(app: &tauri::AppHandle<R>, relays: QuitRelays) {
+    request_quit_with_exit_code(app, relays, 0);
+}
+
+fn request_quit_with_exit_code<R: tauri::Runtime>(
+    app: &tauri::AppHandle<R>,
+    relays: QuitRelays,
+    exit_code: i32,
+) {
     if !claim_quit() {
         return;
     }
@@ -896,10 +917,26 @@ pub(crate) fn request_quit_with<R: tauri::Runtime>(app: &tauri::AppHandle<R>, re
         }
     }
     let app_handle = app.clone();
-    thread::spawn(move || {
-        shutdown_owned_services(&app_handle, close_relays);
-        app_handle.exit(0);
-    });
+    let run_teardown = move || {
+        {
+            let _complete = quit_lifecycle::complete_guard();
+            shutdown_owned_services(&app_handle, close_relays);
+        }
+        app_handle.exit(exit_code);
+    };
+    if let Err(error) = thread::Builder::new()
+        .name("clio-quit-teardown".to_owned())
+        .spawn(run_teardown)
+    {
+        supervisor_boot_log::boot_log_line(&format!(
+            "quit teardown thread spawn failed ({error}); running teardown synchronously"
+        ));
+        {
+            let _complete = quit_lifecycle::complete_guard();
+            shutdown_owned_services(app, close_relays);
+        }
+        app.exit(exit_code);
+    }
 }
 
 /// A user's Quit request: Cmd-Q and the app menu's Quit, the tray Quit and the
@@ -912,7 +949,7 @@ pub(crate) fn request_quit_with<R: tauri::Runtime>(app: &tauri::AppHandle<R>, re
 pub(crate) fn request_user_quit<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
     #[cfg(target_os = "macos")]
     {
-        if QUIT_STARTED.load(Ordering::SeqCst) {
+        if quit_lifecycle::is_quit_started() {
             return;
         }
         let seq = QUIT_PROMPT_SEQ.fetch_add(1, Ordering::SeqCst) + 1;
@@ -951,6 +988,7 @@ pub(crate) fn shutdown_owned_services<R: tauri::Runtime>(
     close_relays: bool,
 ) {
     let quit_started = std::time::Instant::now();
+    startup_window::cancel_pending_reveal();
     // A managed-package installer is independent of the backend: interrupt it
     // now and let it clean up while the rest stops. Joined before returning, so
     // a relaunched or moved copy (which waits for this process to exit) never
@@ -979,8 +1017,10 @@ pub(crate) fn shutdown_owned_services<R: tauri::Runtime>(
         if let Some(handle) = backend_handle.as_ref() {
             relay_lifecycle::close_relays(handle);
         }
-        if let Some(window) = app.get_webview_window("main") {
-            let _ = window.hide();
+        if !quit_lifecycle::is_native_exit_entered() {
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.hide();
+            }
         }
         if let Some(thread_handle) = remote_thread {
             let _ = thread_handle.join();
@@ -1029,7 +1069,8 @@ pub(crate) fn shutdown_owned_services<R: tauri::Runtime>(
     let supervisor_outcome = if let Some(state) = app.try_state::<Mutex<Supervisor>>() {
         // lock_recover, not plain lock(): a poisoned mutex here would silently
         // skip child reaping and leak the sidecar process tree on exit.
-        supervisor_state::lock_recover(&state).shutdown()
+        // `shutdown_for_quit` permanently blocks any racing post-quit boot.
+        supervisor_state::lock_recover(&state).shutdown_for_quit()
     } else {
         supervisor_shutdown::ShutdownOutcome::NoChild
     };
@@ -1296,10 +1337,26 @@ pub(crate) fn restart_keeping_relays<R: tauri::Runtime>(app: tauri::AppHandle<R>
     if !claim_quit() {
         return;
     }
-    thread::spawn(move || {
-        shutdown_owned_services(&app, false);
-        app.restart();
-    });
+    let fallback_app = app.clone();
+    if let Err(error) = thread::Builder::new()
+        .name("clio-restart-teardown".to_owned())
+        .spawn(move || {
+            {
+                let _complete = quit_lifecycle::complete_guard();
+                shutdown_owned_services(&app, false);
+            }
+            app.restart();
+        })
+    {
+        supervisor_boot_log::boot_log_line(&format!(
+            "restart teardown thread spawn failed ({error}); running teardown synchronously"
+        ));
+        {
+            let _complete = quit_lifecycle::complete_guard();
+            shutdown_owned_services(&fallback_app, false);
+        }
+        fallback_app.restart();
+    }
 }
 
 /// Frontend ack for [`CLOSE_REQUESTED_EVENT`]: called once the close

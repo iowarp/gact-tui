@@ -108,6 +108,9 @@ pub(crate) fn refresh_tray<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> 
 
 /// Restore and focus the existing main window.
 pub(crate) fn show_main_window<R: Runtime>(app: &AppHandle<R>) {
+    if crate::quit_lifecycle::is_quit_started() {
+        return;
+    }
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.show();
         let _ = window.unminimize();

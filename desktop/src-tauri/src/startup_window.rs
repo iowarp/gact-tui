@@ -53,6 +53,7 @@ type AfterReveal = Box<dyn FnOnce() + Send>;
 /// Reveal state plus the work held back until the window is on screen.
 struct RevealState {
     revealed: bool,
+    cancelled: bool,
     pending: Vec<AfterReveal>,
 }
 
@@ -60,13 +61,17 @@ impl RevealState {
     const fn new() -> Self {
         Self {
             revealed: false,
+            cancelled: false,
             pending: Vec::new(),
         }
     }
 
-    /// Queue `task` until the reveal, or hand it back when the window is already shown.
+    /// Queue `task` until the reveal, hand it back when already shown, or drop
+    /// it once desktop quit has cancelled any pending reveal.
     fn defer(&mut self, task: AfterReveal) -> Option<AfterReveal> {
-        if self.revealed {
+        if self.cancelled {
+            None
+        } else if self.revealed {
             Some(task)
         } else {
             self.pending.push(task);
@@ -74,13 +79,20 @@ impl RevealState {
         }
     }
 
-    /// Mark the window revealed and return the queued work, or `None` if it already was.
+    /// Mark the window revealed and return the queued work, or `None` if it
+    /// was already revealed or cancelled by desktop quit.
     fn reveal(&mut self) -> Option<Vec<AfterReveal>> {
-        if std::mem::replace(&mut self.revealed, true) {
+        if self.cancelled || std::mem::replace(&mut self.revealed, true) {
             None
         } else {
             Some(std::mem::take(&mut self.pending))
         }
+    }
+
+    /// Cancel any pending reveal and drop queued startup work on desktop quit.
+    fn cancel(&mut self) {
+        self.cancelled = true;
+        self.pending.clear();
     }
 }
 
@@ -88,6 +100,13 @@ static REVEAL: Mutex<RevealState> = Mutex::new(RevealState::new());
 
 fn reveal_state() -> std::sync::MutexGuard<'static, RevealState> {
     REVEAL.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// Prevent any deferred startup reveal (`reveal_after_fallback` or late
+/// `reveal_startup_window`) from re-showing the window or launching backend
+/// boot once desktop quit has begun.
+pub(crate) fn cancel_pending_reveal() {
+    reveal_state().cancel();
 }
 
 /// Run `task` once the startup window is visible, or now if it already is.
@@ -138,9 +157,16 @@ pub(crate) fn reveal_after_fallback<R: Runtime>(window: WebviewWindow<R>) {
 }
 
 fn reveal<R: Runtime>(window: &WebviewWindow<R>, source: &str) {
+    if crate::quit_lifecycle::is_quit_started() {
+        cancel_pending_reveal();
+        return;
+    }
     let Some(pending) = reveal_state().reveal() else {
         return;
     };
+    if crate::quit_lifecycle::is_quit_started() {
+        return;
+    }
     let now = Instant::now();
     eprintln!(
         "Startup window checkpoint: setup={} webview_created={} revealed={} source={source}",
@@ -151,6 +177,9 @@ fn reveal<R: Runtime>(window: &WebviewWindow<R>, source: &str) {
     let _ = window.show();
     let _ = window.set_focus();
     for task in pending {
+        if crate::quit_lifecycle::is_quit_started() {
+            break;
+        }
         task();
     }
 }

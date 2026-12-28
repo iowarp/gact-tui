@@ -141,7 +141,9 @@ impl Supervisor {
     /// keeps the user's existing LM configuration (ALCF / OpenAI / etc.)
     /// in play without us needing to mirror their env.
     pub fn start(&self, launcher: PathBuf) {
-        let generation = self.state.begin_boot();
+        let Some(generation) = self.state.begin_boot() else {
+            return;
+        };
         let state = self.state.clone();
         let working_dir = self.working_dir.clone();
         let user_dir = self.user_dir.clone();
@@ -168,7 +170,9 @@ impl Supervisor {
     /// attaches-only and surfaces a friendly "start your backend" error if
     /// nothing answers the attach probe.
     pub fn start_attach_only(&self) {
-        let generation = self.state.begin_boot();
+        let Some(generation) = self.state.begin_boot() else {
+            return;
+        };
         let state = self.state.clone();
         thread::spawn(move || {
             boot_attach_only(state, generation);
@@ -184,8 +188,14 @@ impl Supervisor {
     /// launcher failure mode identical to first boot) and reaps any prior
     /// child first.
     pub fn restart(&self) {
+        if self.state.is_permanently_stopped() {
+            return;
+        }
         // Reap a stale child (e.g. a half-started launcher) before re-spawning.
         let _ = self.shutdown();
+        if self.state.is_permanently_stopped() {
+            return;
+        }
         let launcher = match locate_launcher() {
             Ok(p) => p,
             Err(e) => {
@@ -201,7 +211,7 @@ impl Supervisor {
         self.start(launcher);
     }
 
-    /// Best-effort reap of the child process on app shutdown.
+    /// Best-effort reap of the child process on app shutdown or restart.
     ///
     /// W4 hardening finding: the child we spawn is the Go *launcher*, which
     /// in turn spawns the real `clio-agent-gact` (Python/uvicorn) as ITS
@@ -210,6 +220,13 @@ impl Supervisor {
     /// time the app closed. The fix kills the whole process TREE.
     pub fn shutdown(&self) -> ShutdownOutcome {
         self.state.shutdown()
+    }
+
+    /// Permanent shutdown for desktop quit: reaps any owned/starting child and
+    /// refuses any subsequent `start()` / `start_attach_only()` / `restart()`
+    /// attempt from racing background threads.
+    pub fn shutdown_for_quit(&self) -> ShutdownOutcome {
+        self.state.shutdown_for_quit()
     }
 }
 
