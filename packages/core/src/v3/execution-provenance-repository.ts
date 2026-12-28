@@ -13,6 +13,7 @@ import { conditionalRequest, type ConditionalReadResult } from './transport.js';
 function executionProvenancePath(sessionId: string, options: ExecutionProvenanceOptions): string {
   const query = new URLSearchParams();
   if (options.provider) query.set('provider', options.provider);
+  if (options.scope) query.set('scope', options.scope);
   if (options.includeChildren !== undefined) {
     query.set('include_children', String(options.includeChildren));
   }

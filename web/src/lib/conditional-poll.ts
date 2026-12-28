@@ -41,11 +41,38 @@ export function resetConditionalInteractions(
   }
 }
 
+/** Drop any cached ETag associated with one exact query key. */
+export function clearQueryEtag(queryKey: QueryKey): void {
+  etagCache.delete(hashKey(queryKey));
+}
+
+function clearMatchingQueryEtags(
+  queryClient: QueryClient,
+  queryKey: QueryKey,
+  predicate?: (query: Query) => boolean,
+): void {
+  const queries = queryClient.getQueryCache?.().findAll({ queryKey, predicate });
+  if (!queries) return;
+  for (const query of queries) {
+    etagCache.delete(query.queryHash);
+    // Infinite process queries cache per-page ETags under `[...queryKey, pageParam ?? 'first']`.
+    etagCache.delete(hashKey([...query.queryKey, 'first']));
+    const infiniteData = query.state.data as { pageParams?: readonly unknown[] } | undefined;
+    if (Array.isArray(infiniteData?.pageParams)) {
+      for (const param of infiniteData.pageParams) {
+        if (param !== undefined) {
+          etagCache.delete(hashKey([...query.queryKey, param]));
+        }
+      }
+    }
+  }
+}
+
 /**
  * Reset delta/paginated Activity queries (`processes` active & history plus
  * `execution-provenance`) so the next read fetches an authoritative first page
- * without `updated_since`, `cursor`, or `If-None-Match` after Undo/rewind or
- * recovery.
+ * without `updated_since`, `cursor`, or `If-None-Match` after Undo/rewind,
+ * `/clear`, or recovery.
  */
 export function resetSessionActivityQueries(
   queryClient: QueryClient,
@@ -62,6 +89,8 @@ export function resetSessionActivityQueries(
     ? queryKeys.key('execution-provenance', options.scope)
     : queryKeys.key('execution-provenance', options.scope, sessionId);
   const predicate = options.predicate;
+  clearMatchingQueryEtags(queryClient, processesKey, predicate);
+  clearMatchingQueryEtags(queryClient, provenanceKey, predicate);
   return Promise.all([
     queryClient.resetQueries({ queryKey: processesKey, predicate }),
     queryClient.resetQueries({ queryKey: provenanceKey, predicate }),
@@ -100,15 +129,18 @@ export function resetFamilyExecutionProvenanceQueries(
   relatedFamilyIds: ReadonlySet<string> = affectedSessionIds,
 ): Promise<unknown> {
   if (affectedSessionIds.size === 0 && relatedFamilyIds.size === 0) return Promise.resolve();
+  const provenanceKey = queryKeys.key('execution-provenance', scope);
+  const predicate = (query: Query) => {
+    const targetSessionId = query.queryKey[2];
+    if (typeof targetSessionId === 'string' && relatedFamilyIds.has(targetSessionId)) {
+      return true;
+    }
+    return provenanceTouchesSessions(query.state.data, affectedSessionIds);
+  };
+  clearMatchingQueryEtags(queryClient, provenanceKey, predicate);
   return queryClient.resetQueries({
-    queryKey: queryKeys.key('execution-provenance', scope),
-    predicate: (query) => {
-      const targetSessionId = query.queryKey[2];
-      if (typeof targetSessionId === 'string' && relatedFamilyIds.has(targetSessionId)) {
-        return true;
-      }
-      return provenanceTouchesSessions(query.state.data, affectedSessionIds);
-    },
+    queryKey: provenanceKey,
+    predicate,
   });
 }
 
@@ -222,7 +254,7 @@ export function mergeExecutionProvenance(
   previous: ExecutionProvenanceResult | undefined,
   incoming: ExecutionProvenanceResult,
 ): ExecutionProvenanceResult {
-  if (!previous || !incoming.delta) return incoming;
+  if (!previous || !incoming.delta || incoming.cursor_reset) return incoming;
   const hasNewRecords =
     incoming.spans.length > 0 ||
     incoming.nodes.length > 0 ||
@@ -235,11 +267,13 @@ export function mergeExecutionProvenance(
       ? incoming.session_lineage
       : previous.session_lineage;
   const nextCursor = incoming.cursor ?? previous.cursor;
+  const nextScope = incoming.scope ?? previous.scope;
   const nextTruncated = previous.truncated || incoming.truncated;
   const nextComplete = previous.complete && incoming.complete;
   if (
     !hasNewRecords &&
     nextCursor === previous.cursor &&
+    nextScope === previous.scope &&
     nextTruncated === previous.truncated &&
     nextComplete === previous.complete &&
     lineageEqual(previous.session_lineage, nextLineage)
@@ -248,6 +282,7 @@ export function mergeExecutionProvenance(
   }
   return {
     ...previous,
+    scope: nextScope,
     root_session_id: incoming.root_session_id ?? previous.root_session_id,
     session_lineage: nextLineage,
     complete: nextComplete,
@@ -261,6 +296,7 @@ export function mergeExecutionProvenance(
     edges: mergeById(previous.edges, incoming.edges),
     cursor: nextCursor,
     delta: undefined,
+    cursor_reset: undefined,
   };
 }
 

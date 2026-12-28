@@ -114,6 +114,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
       }),
       resetSessionActivityQueries(queryClient, targetEndpoint, targetSessionId, {
         scope: targetScope,
+        includeFamilyProvenance: true,
       }),
       queryClient.invalidateQueries({
         queryKey: queryKeys.sessionArtifacts(targetScope, targetSessionId),
@@ -193,6 +194,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
         }),
         resetSessionActivityQueries(queryClient, targetEndpoint, targetSessionId, {
           scope: targetScope,
+          includeFamilyProvenance: true,
         }),
       );
     }

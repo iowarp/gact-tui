@@ -95,9 +95,12 @@ const executionSessionLineageSchema = z.object({
   updated_at: z.string().optional(),
 });
 
+export const executionProvenanceScopeSchema = z.enum(['active', 'audit']);
+
 export const executionProvenanceSchema = z.object({
   schema_version: z.string(),
   provider: z.string(),
+  scope: executionProvenanceScopeSchema.optional(),
   session_id: z.string(),
   root_session_id: z.string().optional(),
   session_lineage: z.array(executionSessionLineageSchema).optional(),
@@ -112,4 +115,5 @@ export const executionProvenanceSchema = z.object({
   edges: z.array(executionEdgeSchema),
   cursor: z.string().nullable().optional(),
   delta: z.boolean().optional(),
+  cursor_reset: z.boolean().optional(),
 });

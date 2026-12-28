@@ -2,11 +2,17 @@ import { loadSessionResource, type SessionResourceLoading } from '@/lib/session-
 import type {
   ExecutionProvenanceDegradation,
   ExecutionProvenanceResult,
+  ExecutionProvenanceScope,
   ProvenanceProviderSummary,
 } from '@clio/core/v3';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
-import { etagFor, mergeExecutionProvenance, rememberEtag } from '@/lib/conditional-poll';
+import {
+  clearQueryEtag,
+  etagFor,
+  mergeExecutionProvenance,
+  rememberEtag,
+} from '@/lib/conditional-poll';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { EXECUTION_PROVENANCE_LIMIT, EXECUTION_PROVENANCE_PAGE } from '@/lib/runtime-limits';
@@ -14,8 +20,16 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { useRepository } from './use-repository';
 import { ph, plural, t } from '@lingui/core/macro';
 
-/** Owns provider discovery and the selected session execution-provenance snapshot. */
-export function useExecutionProvenance(sessionId: string, loading: SessionResourceLoading = {}) {
+/**
+ * Owns provider discovery and the selected session execution-provenance snapshot.
+ * Workspace Activity reads the active branch (`scope=active`); explicit audit
+ * views may pass `'audit'` to retain the full append-only ledger.
+ */
+export function useExecutionProvenance(
+  sessionId: string,
+  loading: SessionResourceLoading = {},
+  provenanceScope: ExecutionProvenanceScope = 'active',
+) {
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
@@ -51,10 +65,16 @@ export function useExecutionProvenance(sessionId: string, loading: SessionResour
       loading.enabled !== false,
   );
   // The newest page first; "Load earlier" widens the read one page at a time.
-  const pageOwner = `${scope}\u0000${sessionId}\u0000${provider}`;
+  const pageOwner = `${scope}\u0000${sessionId}\u0000${provider}\u0000${provenanceScope}`;
   const [page, setPage] = useState({ owner: pageOwner, limit: EXECUTION_PROVENANCE_PAGE });
   const limit = page.owner === pageOwner ? page.limit : EXECUTION_PROVENANCE_PAGE;
-  const executionQueryKey = queryKeys.executionProvenance(scope, sessionId, provider, limit);
+  const executionQueryKey = queryKeys.executionProvenance(
+    scope,
+    sessionId,
+    provider,
+    limit,
+    provenanceScope,
+  );
   const execution = useQuery({
     // A large optional graph must not evict the small log/work cache on departure.
     meta: { sessionCache: 'supplementary' },
@@ -67,14 +87,28 @@ export function useExecutionProvenance(sessionId: string, loading: SessionResour
       const etagKey = cursor ?? '';
       const result = await repository.executionProvenanceConditional(
         sessionId,
-        { provider, limit, cursor, ifNoneMatch: etagFor(executionQueryKey, Boolean(previous), etagKey) },
+        {
+          provider,
+          scope: provenanceScope,
+          limit,
+          cursor,
+          ifNoneMatch: etagFor(executionQueryKey, Boolean(previous), etagKey),
+        },
         signal,
       );
       if (result.status === 304) {
         if (previous) return rememberEtag(executionQueryKey, previous, result.etag, etagKey);
-        return await repository.executionProvenance(sessionId, { provider, limit }, signal);
+        return await repository.executionProvenance(
+          sessionId,
+          { provider, scope: provenanceScope, limit },
+          signal,
+        );
       }
       const merged = mergeExecutionProvenance(previous, result.data);
+      if (result.data.cursor_reset) {
+        clearQueryEtag(executionQueryKey);
+        return merged;
+      }
       return rememberEtag(executionQueryKey, merged, result.etag, etagKey);
     },
     enabled: canQuery,
@@ -82,7 +116,8 @@ export function useExecutionProvenance(sessionId: string, loading: SessionResour
     placeholderData: (previous, previousQuery) =>
       previousQuery?.queryKey[1] === scope &&
       previousQuery.queryKey[2] === sessionId &&
-      previousQuery.queryKey[3] === provider
+      previousQuery.queryKey[3] === provider &&
+      previousQuery.queryKey[5] === provenanceScope
         ? previous
         : undefined,
   });
