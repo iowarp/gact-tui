@@ -481,7 +481,7 @@ export function useExternalAgentSessions(
         matched.push({
           id: row.id,
           title: (row.title && row.title.trim()) || row.id,
-          workspace_id: row.workspace_id || 'ws_default',
+          workspace_id: typeof row.workspace_id === 'string' ? row.workspace_id : '',
           branch: meta.branch,
           state:
             typeof row.state === 'string'
