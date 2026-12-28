@@ -136,11 +136,12 @@ fn extract_provider_error_code(body: &str) -> Option<String> {
         value.get("status").and_then(|v| v.as_str()),
         value.get("code").and_then(|v| v.as_str()),
     ];
-    candidates
+    let code = candidates
         .into_iter()
         .flatten()
         .map(|s| s.trim().to_ascii_lowercase())
-        .find(|s| !s.is_empty())
+        .find(|s| !s.is_empty());
+    code
 }
 
 fn is_quota_provider_code(code: &str) -> bool {
@@ -205,11 +206,12 @@ pub fn exchange_single_use_token(
 
     match response {
         Ok(resp) => {
-            let parsed: SingleUseTokenPayload = resp.into_json().map_err(|_| {
-                TokenExchangeError::Unreachable(
-                    "Unexpected response from ElevenLabs token service.".to_string(),
-                )
-            })?;
+            let parsed: SingleUseTokenPayload =
+                serde_json::from_reader(resp.into_reader()).map_err(|_| {
+                    TokenExchangeError::Unreachable(
+                        "Unexpected response from ElevenLabs token service.".to_string(),
+                    )
+                })?;
             if parsed.token.trim().is_empty() {
                 return Err(TokenExchangeError::Unreachable(
                     "ElevenLabs returned an empty session token.".to_string(),
