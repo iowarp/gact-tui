@@ -53,7 +53,6 @@ export function NavigationHeader({
   onImportSession,
   attentionControl,
 }: NavigationHeaderProps) {
-  // Collapsed, the toggle moves to the top bar beside the breadcrumb.
   const { state: sidebarState, isMobile, setOpenMobile } = useSidebar();
   const location = useLocation();
   const navigate = useNavigate();
