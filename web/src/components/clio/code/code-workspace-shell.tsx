@@ -596,6 +596,9 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
                 {codeAgent.availability.message ? (
                   <p className="break-words opacity-90">{codeAgent.availability.message}</p>
                 ) : null}
+                {codeAgent.availability.fix ? (
+                  <p className="break-words text-muted-foreground">{codeAgent.availability.fix}</p>
+                ) : null}
               </div>
             </div>
           ) : null}
