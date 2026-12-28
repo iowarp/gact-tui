@@ -141,21 +141,10 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
     [allCodeSessions, sessionId],
   );
 
-  // Remember the active direct Code thread per connection so Agent <-> Code switches resume in place.
+  // Track live parent_session_id so delegated children never overwrite the remembered direct thread.
   const liveSessionParentId = useLiveStore((state) =>
     sessionId ? state.entities.sessions[sessionId]?.parent_session_id : undefined,
   );
-  const activeCodeIsDelegated = Boolean(
-    activeCodeSummary?.parent_session_id?.trim() || liveSessionParentId?.trim(),
-  );
-  const activeCodeKnownDirect = Boolean(
-    activeCodeSummary && !activeCodeSummary.parent_session_id?.trim(),
-  );
-  useEffect(() => {
-    if (sessionId && activeCodeKnownDirect && !activeCodeIsDelegated) {
-      rememberLastCodeSessionId(scope, sessionId);
-    }
-  }, [activeCodeIsDelegated, activeCodeKnownDirect, scope, sessionId]);
 
   const [newThreadDialog, setNewThreadDialog] = useState<{
     open: boolean;
@@ -218,6 +207,23 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
   } = data;
 
   const workspaceId = session?.workspace_id || tentativeWorkspaceId || DEFAULT_WORKSPACE_ID;
+
+  // Remember the active direct Code thread per connection so Agent <-> Code switches resume in place,
+  // even when the direct thread is outside the first loaded page; never remember delegated children.
+  const activeCodeIsDelegated = Boolean(
+    activeCodeSummary?.parent_session_id?.trim() ||
+      liveSessionParentId?.trim() ||
+      session?.parent_session_id?.trim(),
+  );
+  const activeCodeKnownDirect = Boolean(
+    (activeCodeSummary && !activeCodeSummary.parent_session_id?.trim()) ||
+      (session && session.id === sessionId && !session.parent_session_id?.trim()),
+  );
+  useEffect(() => {
+    if (sessionId && activeCodeKnownDirect && !activeCodeIsDelegated) {
+      rememberLastCodeSessionId(scope, sessionId);
+    }
+  }, [activeCodeIsDelegated, activeCodeKnownDirect, scope, sessionId]);
   useKnowledgeAttachment(workspaceId, composerDraft);
   const sessionHistory = useSessionHistoryActions(sessionId, workspaceId);
   const diffActions = useSessionDiffActions(sessionId);

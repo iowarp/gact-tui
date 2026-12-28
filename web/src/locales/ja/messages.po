@@ -20679,6 +20679,7 @@ msgid "failed"
 msgstr "失敗"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/code/code-sidebar.tsx
 #: src/components/clio/composer-attachments.tsx
 #: src/components/clio/conversation-harness-injection.tsx
 #: src/components/clio/deploy-progress.tsx
@@ -29434,6 +29435,7 @@ msgstr "要対応：{services}。"
 msgid "needs input"
 msgstr "入力が必要"
 
+#: src/components/clio/code/code-sidebar.tsx
 #: src/components/clio/session-work.tsx
 msgid "Needs input"
 msgstr "入力が必要"
@@ -41283,6 +41285,7 @@ msgid "running"
 msgstr "実行中"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/code/code-sidebar.tsx
 #: src/components/clio/composer-run-announcer.tsx
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-diagram-source.ts
