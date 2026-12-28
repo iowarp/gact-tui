@@ -6,7 +6,7 @@
 //! lock poisoning so one worker panic can't take the desktop down.
 
 use std::{
-    process::{Child, ExitStatus},
+    process::{Child, ChildStderr, ChildStdout, ExitStatus},
     sync::{Arc, Mutex, MutexGuard},
 };
 
@@ -82,9 +82,20 @@ impl SupervisorState {
     }
 
     pub fn begin_boot(&self) -> u64 {
-        let mut guard = lock_recover(&self.inner);
-        guard.generation = guard.generation.wrapping_add(1);
-        guard.generation
+        let (generation, stale_starting) = {
+            let mut guard = lock_recover(&self.inner);
+            guard.generation = guard.generation.wrapping_add(1);
+            (guard.generation, guard.starting_child.take())
+        };
+        if let Some(stale) = stale_starting {
+            boot_log_line(&format!(
+                "supervisor_state: reaping superseded starting sidecar (pid {}); \
+                 reason=superseded_boot_start",
+                stale.child.id()
+            ));
+            let _ = reap_owned_child_tree(stale.child, &stale.handle);
+        }
+        generation
     }
 
     pub fn is_boot_cancelled(&self, generation: u64) -> bool {
@@ -140,17 +151,35 @@ impl SupervisorState {
     }
 
     pub fn set_status_for_boot(&self, generation: u64, status: BackendStatus) -> bool {
-        let mut guard = lock_recover(&self.inner);
-        if guard.generation != generation {
-            return false;
-        }
-        if !matches!(
+        let is_terminal = matches!(
             status,
-            BackendStatus::Starting(BackendStartupStage::InstallingRuntime)
-        ) {
-            guard.handle.progress = None;
+            BackendStatus::Error(_) | BackendStatus::NeedsInstall
+        );
+        let stale_starting = {
+            let mut guard = lock_recover(&self.inner);
+            if guard.generation != generation {
+                return false;
+            }
+            if !matches!(
+                status,
+                BackendStatus::Starting(BackendStartupStage::InstallingRuntime)
+            ) {
+                guard.handle.progress = None;
+            }
+            guard.handle.status = status;
+            if is_terminal {
+                guard.starting_child.take()
+            } else {
+                None
+            }
+        };
+        if let Some(stale) = stale_starting {
+            boot_log_line(&format!(
+                "supervisor_state: reaping starting sidecar (pid {}); reason=boot_failed",
+                stale.child.id()
+            ));
+            let _ = reap_owned_child_tree(stale.child, &stale.handle);
         }
-        guard.handle.status = status;
         true
     }
 
@@ -177,62 +206,90 @@ impl SupervisorState {
         let lease = matches!(handle.status, BackendStatus::Ready)
             .then(|| supervisor_client_lease::register(&handle.url, &handle.bearer_token))
             .flatten();
-        let (accepted, displaced) = {
+        let (accepted, displaced_lease, displaced_child, displaced_starting) = {
             let mut guard = lock_recover(&self.inner);
             if guard.generation != generation {
-                (false, lease)
+                (false, lease, None, None)
             } else {
+                let previous_handle = guard.handle.clone();
                 guard.handle = handle;
-                (true, std::mem::replace(&mut guard.lease, lease))
+                let displaced_lease = std::mem::replace(&mut guard.lease, lease);
+                let displaced_child = guard.child.take().map(|child| (child, previous_handle));
+                let displaced_starting = guard.starting_child.take();
+                (true, displaced_lease, displaced_child, displaced_starting)
             }
         };
-        if let Some(stale) = displaced {
+        if let Some(stale) = displaced_lease {
             supervisor_client_lease::release(&stale);
+        }
+        if let Some((stale, previous_handle)) = displaced_child {
+            boot_log_line(&format!(
+                "supervisor_state: reaping previous managed sidecar (pid {}); \
+                 reason=attached_to_existing_backend",
+                stale.id()
+            ));
+            let _ = reap_owned_child_tree(stale, &previous_handle);
+        }
+        if let Some(stale) = displaced_starting {
+            boot_log_line(&format!(
+                "supervisor_state: reaping superseded starting sidecar (pid {}); \
+                 reason=attached_to_existing_backend",
+                stale.child.id()
+            ));
+            let _ = reap_owned_child_tree(stale.child, &stale.handle);
         }
         accepted
     }
 
-    /// Register a newly spawned launcher child immediately, before readiness
-    /// probing begins. If shutdown or a newer boot already cancelled this
-    /// generation, reaps the child immediately outside the lock and returns
-    /// `false`.
-    pub fn register_starting_child(
+    /// Atomically verify this boot generation is still active, spawn the
+    /// launcher child, extract its stdio pipes, and transfer `Child` ownership
+    /// into `starting_child` under the supervisor lock.
+    ///
+    /// Performing the final cancellation check, `spawn()`, and ownership
+    /// transfer under the same lock closes the race where `shutdown()` returns
+    /// `NoChild` after the last cancellation check while a detached boot thread
+    /// is mid-spawn. Probes, log-tee threads, and any displaced-child
+    /// termination all execute outside the lock.
+    pub fn spawn_starting_child<F>(
         &self,
         generation: u64,
         url: String,
         token: String,
-        child: Child,
-    ) -> bool {
+        spawn: F,
+    ) -> Result<Option<(Option<ChildStdout>, Option<ChildStderr>)>, std::io::Error>
+    where
+        F: FnOnce() -> std::io::Result<Child>,
+    {
         let starting_handle = BackendHandle {
             url,
             bearer_token: token,
             status: BackendStatus::Starting(BackendStartupStage::StartingService),
             progress: None,
         };
-        let (accepted, to_reap) = {
+        let (pipes, displaced) = {
             let mut guard = lock_recover(&self.inner);
             if guard.generation != generation {
-                (false, Some((child, starting_handle, "boot_cancelled")))
-            } else {
-                let displaced = guard
-                    .starting_child
-                    .replace(StartingChild {
-                        generation,
-                        handle: starting_handle,
-                        child,
-                    })
-                    .map(|stale| (stale.child, stale.handle, "superseded_starting_boot"));
-                (true, displaced)
+                return Ok(None);
             }
+            let mut child = spawn()?;
+            let stdout = child.stdout.take();
+            let stderr = child.stderr.take();
+            let displaced = guard.starting_child.replace(StartingChild {
+                generation,
+                handle: starting_handle,
+                child,
+            });
+            ((stdout, stderr), displaced)
         };
-        if let Some((stale, stale_handle, reason)) = to_reap {
+        if let Some(stale) = displaced {
             boot_log_line(&format!(
-                "supervisor_state: reaping in-flight sidecar child (pid {}); reason={reason}",
-                stale.id()
+                "supervisor_state: reaping displaced starting sidecar (pid {}); \
+                 reason=superseded_starting_boot",
+                stale.child.id()
             ));
-            let _ = reap_owned_child_tree(stale, &stale_handle);
+            let _ = reap_owned_child_tree(stale.child, &stale.handle);
         }
-        accepted
+        Ok(Some(pipes))
     }
 
     pub(crate) fn poll_starting_child(&self, generation: u64) -> StartingChildPoll {

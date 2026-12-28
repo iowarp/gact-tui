@@ -60,10 +60,6 @@ pub(crate) fn spawn_and_probe(
     let token = generate_token();
     let url = format!("http://{LAUNCHER_HOST}:{port}");
 
-    if state.is_boot_cancelled(generation) {
-        return Err(SpawnError::Cancelled);
-    }
-
     boot_log_line(&format!(
         "spawning launcher {launcher:?} on {LAUNCHER_HOST}:{port}"
     ));
@@ -91,21 +87,21 @@ pub(crate) fn spawn_and_probe(
         }
     }
 
-    let mut child = command
-        .spawn()
-        .map_err(|e| format!("spawn launcher {launcher:?}: {e}"))?;
+    let Some((stdout, stderr)) = state
+        .spawn_starting_child(generation, url.clone(), token.clone(), || command.spawn())
+        .map_err(|e| format!("spawn launcher {launcher:?}: {e}"))?
+    else {
+        return Err(SpawnError::Cancelled);
+    };
 
     // Tee child stdout/stderr to the boot log on background threads so a
-    // full pipe buffer can't deadlock the probe below.
-    if let Some(out) = child.stdout.take() {
+    // full pipe buffer can't deadlock the probe below. Spawned only after
+    // `SupervisorState` already owns the child (outside the lock).
+    if let Some(out) = stdout {
         thread::spawn(move || tee_to_boot_log(BufReader::new(out)));
     }
-    if let Some(err) = child.stderr.take() {
+    if let Some(err) = stderr {
         thread::spawn(move || tee_to_boot_log(BufReader::new(err)));
-    }
-
-    if !state.register_starting_child(generation, url.clone(), token.clone(), child) {
-        return Err(SpawnError::Cancelled);
     }
 
     match probe_capabilities(&url, &token, state, generation) {
