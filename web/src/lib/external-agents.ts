@@ -447,6 +447,7 @@ export function useExternalAgentSessions(
           title?: string;
           workspace_id?: string;
           state?: string;
+          status?: string;
           updated_at?: string;
           created_at?: string;
           parent_session_id?: string | null;
@@ -469,7 +470,12 @@ export function useExternalAgentSessions(
           title: (row.title && row.title.trim()) || row.id,
           workspace_id: row.workspace_id || 'ws_default',
           branch: meta.branch,
-          state: typeof row.state === 'string' ? row.state : undefined,
+          state:
+            typeof row.state === 'string'
+              ? row.state
+              : typeof row.status === 'string'
+                ? row.status
+                : undefined,
           updated_at: typeof row.updated_at === 'string' ? row.updated_at : undefined,
           created_at: typeof row.created_at === 'string' ? row.created_at : undefined,
           parent_session_id: row.parent_session_id ?? null,

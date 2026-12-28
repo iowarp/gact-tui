@@ -1,4 +1,5 @@
 import type { Session } from '@clio/core/v3';
+import { isCodeExternalAgentSession } from './external-agents';
 import { isManagedChildSession } from './session-state';
 
 const DEFAULT_RECENT_LIMIT = 8;
@@ -32,7 +33,8 @@ export function isPrimarySession(session: Session): boolean {
     session.session_kind !== 'lookup' &&
     // A plugin page's host-owned context belongs to no conversation.
     session.session_kind !== 'page' &&
-    !isManagedChildSession(session)
+    !isManagedChildSession(session) &&
+    !isCodeExternalAgentSession(session.metadata)
   );
 }
 
