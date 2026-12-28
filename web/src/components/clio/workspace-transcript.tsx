@@ -184,6 +184,8 @@ export function WorkspaceTranscript({
                 error={transcriptError}
                 onReload={reloadTranscript}
                 hasEarlierMessages={Boolean(transcript.data?.next_cursor)}
+                earlierCursor={transcript.data?.next_cursor ?? null}
+                authoritativeActiveSurfaces={transcript.data?.scope === 'active'}
                 awaitingFirstPage={transcript.isPending}
                 catchUpSyncing={catchUpSyncing}
                 loadingQueryKey={data.transcriptKey}

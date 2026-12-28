@@ -333,6 +333,7 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
     Boolean(sessionId) &&
     messageCount === 0 &&
     (transcript.data?.messages.length ?? 0) === 0 &&
+    !transcript.data?.next_cursor &&
     !transcriptError &&
     !conversationStarted;
   const transcriptFetching = useQueryFetching(data.transcriptKey, welcomeCandidate);

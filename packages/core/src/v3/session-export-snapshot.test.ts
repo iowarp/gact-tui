@@ -19,7 +19,7 @@ it('captures the authored dashboard only, naming files in inactive tabs by refer
         });
       if (request.path === '/v1/artifacts/detail-image/bytes')
         throw new Error('A dashboard export names its files; it never reads them whole');
-      if (request.path.endsWith('/a2ui/surfaces') || request.path.includes('/interactions'))
+      if (request.path.includes('/a2ui/surfaces') || request.path.includes('/interactions'))
         throw new Error('Unrelated chat state must not enter a dashboard bundle');
       return request.decode({});
     },
@@ -54,8 +54,8 @@ it('captures the authored dashboard only, naming files in inactive tabs by refer
 it('preserves the authoritative custody redirect and its actual owned image bytes', async () => {
   const transport: ClioTransport = {
     async request<T>(request: TransportRequest<T>): Promise<T> {
-      if (request.path.endsWith('/a2ui/surfaces'))
-        return request.decode({ surfaces: [{ url: 'artifact://image' }] });
+      if (request.path.includes('/a2ui/surfaces'))
+        return request.decode({ scope: 'active', surfaces: [{ url: 'artifact://image' }] });
       if (request.path.includes('/references/resolve?'))
         return request.decode({
           uri: 'artifact://image',
@@ -93,8 +93,8 @@ it('captures only this session closure, all table pages and identities, without 
     async request<T>(request: TransportRequest<T>): Promise<T> {
       requests.push(request);
       let value: unknown;
-      if (request.path.endsWith('/a2ui/surfaces'))
-        value = { surfaces: [], degradations: [{ reason: 'projection_failed' }] };
+      if (request.path.includes('/a2ui/surfaces'))
+        value = { scope: 'active', surfaces: [], degradations: [{ reason: 'projection_failed' }] };
       else if (request.path.endsWith('/references/resolve?uri=artifact%3A%2F%2Ftable-alias'))
         value = {
           uri: 'artifact://table-alias',
@@ -162,8 +162,8 @@ it.each([
       async request<T>(request: TransportRequest<T>): Promise<T> {
         paths.push(request.path);
         let value: unknown = {};
-        if (request.path.endsWith('/a2ui/surfaces'))
-          value = { surfaces: [{ dataUri: 'artifact://ws/printer@latest' }] };
+        if (request.path.includes('/a2ui/surfaces'))
+          value = { scope: 'active', surfaces: [{ dataUri: 'artifact://ws/printer@latest' }] };
         else if (request.path.includes('/references/resolve'))
           value = {
             uri: 'artifact://ws/printer@latest',
@@ -217,7 +217,7 @@ it("captures the session's published dashboards and the data they read", async (
     async request<T>(request: TransportRequest<T>): Promise<T> {
       paths.push(request.path);
       let value: unknown = {};
-      if (request.path.endsWith('/a2ui/surfaces')) value = { surfaces: [] };
+      if (request.path.includes('/a2ui/surfaces')) value = { scope: 'active', surfaces: [] };
       else if (request.path.endsWith('/root/dashboards'))
         value = [{ id: 'r1', title: 'Printer', artifact_id: 'artifact_dash', created_at: 't' }];
       else if (request.path.endsWith('/root/dashboards/artifact_dash'))

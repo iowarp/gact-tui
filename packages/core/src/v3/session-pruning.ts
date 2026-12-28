@@ -134,7 +134,10 @@ export function pruneSessionTranscriptWindow(
   // page refetch could bring it back: it stays with the conversation.
   const invalidatedSurfaceRevisions = new Set<string>();
   for (const surface of Object.values(entities.surfaces)) {
-    if (!surface.message_id || !removed.has(surface.message_id)) {
+    const explicitlyOwnedByRemoved =
+      (surface.message_id !== undefined && removed.has(surface.message_id)) ||
+      (removeOwnedEntities && ownedByRemoved.has(surface.id));
+    if (!explicitlyOwnedByRemoved) {
       referenced.add(surface.id);
       // On explicit rollback, clear stale stream-owned revisions for surviving
       // surfaces of this session so the post-rewind REST transcript refetch can
@@ -144,6 +147,9 @@ export function pruneSessionTranscriptWindow(
       }
     } else if (removeOwnedEntities && surface.session_id === sessionId) {
       ownedByRemoved.add(surface.id);
+      if (referenced.has(surface.id)) {
+        invalidatedSurfaceRevisions.add(surface.id);
+      }
     }
   }
 

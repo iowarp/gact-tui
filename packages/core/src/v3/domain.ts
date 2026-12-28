@@ -759,10 +759,20 @@ export interface PermissionLedgerItem {
   resolved_at?: string;
 }
 
+export type A2UISurfaceScope = 'durable' | 'active';
+
+export interface A2UISurfaceListSnapshot {
+  surfaces: A2UISurface[];
+  /** Present when the server explicitly honored `scope` (`"active"` or `"durable"`). */
+  scope?: A2UISurfaceScope;
+}
+
 export interface TranscriptSnapshot {
   cursor?: string;
   /** Set on a bounded page when older messages remain: request `before` this id. */
   next_cursor?: string | null;
+  /** Present when the server explicitly honored `scope` (`"active"` or `"durable"`). */
+  scope?: A2UISurfaceScope;
   messages: Message[];
   tools: ToolInvocation[];
   tasks: Task[];
@@ -784,6 +794,7 @@ export interface SessionPage {
 export interface TranscriptPageOptions {
   limit?: number;
   before?: string;
+  scope?: A2UISurfaceScope;
 }
 
 /** An inclusive byte range of a file, or its last `suffix` bytes. */

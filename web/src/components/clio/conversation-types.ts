@@ -70,6 +70,13 @@ export interface ClioConversationProps {
   /** Present when newer pages were evicted and can be refetched on scroll-down. */
   later?: LaterMessagesControl;
   /**
+   * True when the server returned an authoritative active-branch surface
+   * projection (`scope === 'active'`), so surviving non-rollback preservation
+   * carriers (e.g. compaction-only) stay active instead of being filtered as
+   * rewinds.
+   */
+  authoritativeActiveSurfaces?: boolean;
+  /**
    * The workspace this transcript is rendering, so a presentation block that
    * does not carry its own `workspace_id` (or a caller composing a message
    * outside the live session store) can still resolve which workspace a

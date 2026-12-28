@@ -1,5 +1,10 @@
 import { messageSnapshotCursors, type Message } from '@clio/core/v3';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  fetchActiveA2uiSurfacesSnapshot,
+  mergePagedA2uiSurfaces,
+  resolveActiveA2uiSurfaces,
+} from '@/lib/a2ui/rewind-guard';
 import { connectionScope } from '@/lib/connection-scope';
 import { recordById } from '@/lib/entities';
 import {
@@ -43,8 +48,15 @@ interface EvictedNewerPage {
 interface WindowState {
   windowKey: string;
   epoch: number;
-  /** The oldest message id when the conversation's start was reached. */
-  startId?: string;
+  /** True once the server reported `next_cursor: null` (conversation start reached). */
+  startReached: boolean;
+  /**
+   * Authoritative `before` cursor for the next older page (`undefined` = fall back
+   * to `initialNextCursor` / `oldestMessageId`; `null` = no more older pages).
+   */
+  nextCursor?: string | null;
+  /** Cursors already requested in this window epoch (prevents pagination loops). */
+  seenCursors: string[];
   /** Set true once an older page was evicted from the top (so earlier messages exist even if firstPageHasMore was false). */
   evictedOlder: boolean;
   loadingOlder: boolean;
@@ -61,6 +73,8 @@ function emptyWindowState(windowKey: string, epoch: number): WindowState {
   return {
     windowKey,
     epoch,
+    startReached: false,
+    seenCursors: [],
     evictedOlder: false,
     loadingOlder: false,
     loadedPages: [],
@@ -102,6 +116,7 @@ export function useTranscriptWindow(
   firstPageHasMore: boolean,
   oldestMessageId: string | undefined,
   loadedMessageCount: number,
+  initialNextCursor?: string | null,
 ): { earlier: EarlierMessages; later: LaterMessages } {
   const { settings } = useConnectionSettings();
   const repository = useRepository();
@@ -167,11 +182,17 @@ export function useTranscriptWindow(
   }, [cancelActiveRequest, repository, windowKey]);
 
   const hasLater = Boolean(sessionId) && state.evictedNewer.length > 0;
+  const olderRequestCursor =
+    state.nextCursor !== undefined
+      ? (state.nextCursor ?? undefined)
+      : state.evictedOlder
+        ? oldestMessageId
+        : (initialNextCursor ?? (firstPageHasMore ? oldestMessageId : undefined));
   const hasEarlier =
     Boolean(sessionId) &&
-    (firstPageHasMore || state.evictedOlder) &&
-    oldestMessageId !== undefined &&
-    state.startId !== oldestMessageId;
+    !state.startReached &&
+    olderRequestCursor !== undefined &&
+    !state.seenCursors.includes(olderRequestCursor);
 
   // Keep the store's detached flag aligned with whether newer pages are evicted.
   useEffect(() => {
@@ -194,7 +215,14 @@ export function useTranscriptWindow(
       if (epochRef.current !== targetEpoch) return;
       setState((current) =>
         current.windowKey === targetKey && current.epoch === targetEpoch
-          ? { ...current, evictedOlder: true, startId: undefined, loadedPages: [] }
+          ? {
+              ...current,
+              evictedOlder: true,
+              startReached: false,
+              nextCursor: undefined,
+              seenCursors: [],
+              loadedPages: [],
+            }
           : current,
       );
     });
@@ -205,7 +233,8 @@ export function useTranscriptWindow(
       stateRef.current.windowKey === windowKey
         ? stateRef.current
         : emptyWindowState(windowKey, epochRef.current);
-    if (!sessionId || !oldestMessageId || !hasEarlier || current.loadingOlder || current.loadingNewer)
+    const requestCursor = olderRequestCursor;
+    if (!sessionId || !requestCursor || !hasEarlier || current.loadingOlder || current.loadingNewer)
       return;
     // Snapshot the initial tail page if this is the first scroll-up from the tail.
     const basePages: LoadedPage[] =
@@ -225,39 +254,59 @@ export function useTranscriptWindow(
     repository
       .transcript(sessionId, controller.signal, {
         limit: TRANSCRIPT_PAGE_SIZE,
-        before: oldestMessageId,
+        before: requestCursor,
+        scope: 'active',
       })
       .then((page) => {
         if (!isCurrent()) return;
         finish();
-        const held = useLiveStore.getState().entities.messages;
+        const entities = useLiveStore.getState().entities;
+        const held = entities.messages;
         const adds = page.messages.some((message) => !(message.id in held));
-        addSnapshots({
-          messages: recordById(page.messages),
-          tools: recordById(page.tools),
-          tasks: recordById(page.tasks),
-          subagents: recordById(page.subagents),
-          surfaces: recordById(page.surfaces),
-          message_snapshot_cursors: messageSnapshotCursors(page.messages, page.cursor),
-        });
+        if (page.messages.length > 0 || page.surfaces.length > 0) {
+          addSnapshots({
+            messages: recordById(page.messages),
+            tools: recordById(page.tools),
+            tasks: recordById(page.tasks),
+            subagents: recordById(page.subagents),
+            surfaces: mergePagedA2uiSurfaces(
+              entities.surfaces,
+              page,
+              sessionId,
+              entities.deleted_message_cursors,
+            ),
+            message_snapshot_cursors: messageSnapshotCursors(page.messages, page.cursor),
+          });
+        }
 
-        const newPage: LoadedPage = {
-          before: oldestMessageId,
-          messageIds: page.messages.map((message) => message.id),
-        };
-        const nextPages = [newPage, ...basePages];
+        let nextPages = basePages;
         const newlyEvicted: EvictedNewerPage[] = [];
-        while (nextPages.length > TRANSCRIPT_WINDOW_MAX_PAGES) {
-          const evicted = nextPages.pop();
-          if (evicted) newlyEvicted.push({ before: evicted.before });
-        }
-        if (newlyEvicted.length > 0) {
-          setTranscriptWindowDetached(sessionId, true);
-          pruneSessionTranscript(sessionId, collectKeepIds(nextPages));
+        if (page.messages.length > 0) {
+          const newPage: LoadedPage = {
+            before: requestCursor,
+            messageIds: page.messages.map((message) => message.id),
+          };
+          nextPages = [newPage, ...basePages];
+          while (nextPages.length > TRANSCRIPT_WINDOW_MAX_PAGES) {
+            const evicted = nextPages.pop();
+            if (evicted) newlyEvicted.push({ before: evicted.before });
+          }
+          if (newlyEvicted.length > 0) {
+            setTranscriptWindowDetached(sessionId, true);
+            pruneSessionTranscript(sessionId, collectKeepIds(nextPages));
+          }
         }
 
+        const nextPageCursor = page.next_cursor ?? null;
         setState((prev) => {
           if (prev.windowKey !== windowKey || prev.epoch !== epoch) return prev;
+          const seenAfterRequest = prev.seenCursors.includes(requestCursor)
+            ? prev.seenCursors
+            : [...prev.seenCursors, requestCursor];
+          const cursorRepeated =
+            nextPageCursor !== null && seenAfterRequest.includes(nextPageCursor);
+          const stalledOnDuplicatePage =
+            !adds && page.messages.length > 0 && nextPageCursor !== null;
           return {
             ...prev,
             loadingOlder: false,
@@ -267,11 +316,9 @@ export function useTranscriptWindow(
               newlyEvicted.length > 0
                 ? [...prev.evictedNewer, ...newlyEvicted]
                 : prev.evictedNewer,
-            startId: !page.next_cursor
-              ? (page.messages[0]?.id ?? oldestMessageId)
-              : adds
-                ? undefined
-                : oldestMessageId,
+            seenCursors: seenAfterRequest,
+            nextCursor: nextPageCursor,
+            startReached: nextPageCursor === null || cursorRepeated || stalledOnDuplicatePage,
           };
         });
       })
@@ -291,7 +338,7 @@ export function useTranscriptWindow(
     addSnapshots,
     beginRequest,
     hasEarlier,
-    oldestMessageId,
+    olderRequestCursor,
     pruneSessionTranscript,
     repository,
     sessionId,
@@ -324,18 +371,24 @@ export function useTranscriptWindow(
         sessionId,
         controller.signal,
         target.before
-          ? { limit: TRANSCRIPT_PAGE_SIZE, before: target.before }
-          : { limit: TRANSCRIPT_PAGE_SIZE },
+          ? { limit: TRANSCRIPT_PAGE_SIZE, before: target.before, scope: 'active' }
+          : { limit: TRANSCRIPT_PAGE_SIZE, scope: 'active' },
       )
       .then((page) => {
         if (!isCurrent()) return;
         finish();
+        const entities = useLiveStore.getState().entities;
         addSnapshots({
           messages: recordById(page.messages),
           tools: recordById(page.tools),
           tasks: recordById(page.tasks),
           subagents: recordById(page.subagents),
-          surfaces: recordById(page.surfaces),
+          surfaces: mergePagedA2uiSurfaces(
+            entities.surfaces,
+            page,
+            sessionId,
+            entities.deleted_message_cursors,
+          ),
           message_snapshot_cursors: messageSnapshotCursors(page.messages, page.cursor),
         });
 
@@ -364,7 +417,9 @@ export function useTranscriptWindow(
             loadedPages: nextPages,
             evictedNewer: prev.evictedNewer.slice(0, -1),
             evictedOlder: prev.evictedOlder || evictedAnyOlder,
-            startId: evictedAnyOlder ? undefined : prev.startId,
+            startReached: evictedAnyOlder ? false : prev.startReached,
+            nextCursor: evictedAnyOlder ? undefined : prev.nextCursor,
+            seenCursors: evictedAnyOlder ? [] : prev.seenCursors,
           };
         });
       })
@@ -410,16 +465,29 @@ export function useTranscriptWindow(
     try {
       const page = await repository.transcript(sessionId, controller.signal, {
         limit: TRANSCRIPT_PAGE_SIZE,
+        scope: 'active',
       });
+      if (!isCurrent()) return;
+      const surfacesSnapshot = await fetchActiveA2uiSurfacesSnapshot(
+        repository,
+        sessionId,
+        controller.signal,
+      );
       if (!isCurrent()) return;
       finish();
       const tailIds = page.messages.map((message) => message.id);
+      const entities = useLiveStore.getState().entities;
       addSnapshots({
         messages: recordById(page.messages),
         tools: recordById(page.tools),
         tasks: recordById(page.tasks),
         subagents: recordById(page.subagents),
-        surfaces: recordById(page.surfaces),
+        surfaces: resolveActiveA2uiSurfaces(
+          page,
+          surfacesSnapshot,
+          sessionId,
+          entities.deleted_message_cursors,
+        ),
         message_snapshot_cursors: messageSnapshotCursors(page.messages, page.cursor),
       });
       pruneSessionTranscript(sessionId, new Set(tailIds));
@@ -428,6 +496,8 @@ export function useTranscriptWindow(
         ...emptyWindowState(windowKey, epoch),
         loadedPages: [{ before: undefined, messageIds: tailIds }],
         evictedOlder: Boolean(page.next_cursor),
+        nextCursor: page.next_cursor ?? null,
+        startReached: !page.next_cursor,
       });
     } catch (error: unknown) {
       if (!isCurrent()) return;

@@ -404,6 +404,7 @@ export function ClioSubagentCanvasView({
           sessionId={childSessionId}
           actionLifecycles={entities.a2ui_action_lifecycles}
           artifacts={entities.artifacts}
+          authoritativeActiveSurfaces={transcript.data?.scope === 'active'}
           earlier={earlier}
           error={transcript.error?.message}
           loading={transcript.isPending}

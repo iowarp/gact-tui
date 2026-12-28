@@ -17,7 +17,7 @@ export function useConversationPreview(sessionId: string) {
   const transcript = useQuery({
     queryKey: queryKeys.transcript(scope, sessionId, 'preview'),
     queryFn: ({ signal }) =>
-      repository.transcript(sessionId, signal, { limit: TRANSCRIPT_PAGE_SIZE }),
+      repository.transcript(sessionId, signal, { limit: TRANSCRIPT_PAGE_SIZE, scope: 'active' }),
     enabled: Boolean(sessionId),
     staleTime: 5000,
   });

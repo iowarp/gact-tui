@@ -38,7 +38,10 @@ import {
   VirtualizedA2uiCaptureBridge,
 } from './conversation-message-blocks';
 import { ServerSurfaceRefusalRow } from './server-surface-refusal-row';
-import { isPreservedA2uiSurface } from '@/lib/a2ui/rewind-guard';
+import {
+  collectA2uiSurfaceOwnership,
+  isDiscardedOrPreservedA2uiSurface,
+} from '@/lib/a2ui/rewind-guard';
 import { useServerSurfaceRefusals } from '@/lib/a2ui/server-surface-refusals';
 import { ClioCompactionProgress } from './conversation-summarization';
 import { ClioTurnPreparation } from './turn-preparation';
@@ -217,6 +220,7 @@ function ConversationBody({
   onReload,
   earlier,
   later,
+  authoritativeActiveSurfaces = false,
   bottomInset = 0,
   compactions,
   preparation,
@@ -380,27 +384,41 @@ function ConversationBody({
     entities.mcpAppRepository,
     !loading && !awaitingFirstPage,
   );
-  const messagesById = useMemo(
-    () => Object.fromEntries(messages.map((message) => [message.id, message])),
-    [messages],
+  const surfaceOwnership = useMemo(
+    () => collectA2uiSurfaceOwnership(sourceMessages, entities.sessionId),
+    [entities.sessionId, sourceMessages],
   );
+  const completeTranscript = !earlier?.hasEarlier;
   const detachedSurfaces = useMemo(
     () =>
       Object.values(entities.surfaces)
-        .filter(
-          (surface) =>
-            !referencedSurfaceIds.has(surface.id) &&
-            surface.state !== 'deleted' &&
-            // Preserved rewind-audit carriers (`msg_a2ui_preserved_*`) hydrated from
-            // `GET /a2ui/surfaces` on reconnect are durable audit records, not live
-            // active-branch surfaces.
-            !isPreservedA2uiSurface(surface, messagesById) &&
-            // The pending-response tray renders a surface awaiting the user's
-            // answer; a detached copy here would mount the same surface twice.
-            !surfaceAwaitsPendingResponse(entities.interactions, surface.id),
-        )
+        .filter((surface) => {
+          if (referencedSurfaceIds.has(surface.id)) return false;
+          // The pending-response tray renders a surface awaiting the user's
+          // answer; a detached copy here would mount the same surface twice.
+          if (surfaceAwaitsPendingResponse(entities.interactions, surface.id)) return false;
+          if (authoritativeActiveSurfaces) {
+            return surface.state !== 'deleted';
+          }
+          // Legacy servers without `scope=active`: filter preserved
+          // rewind-audit carriers (`msg_a2ui_preserved_*`) and raw durable
+          // snapshots referencing deleted original messages.
+          return (
+            !isDiscardedOrPreservedA2uiSurface(surface, surfaceOwnership, {
+              completeTranscript,
+            }) &&
+            !(surface.message_id && !surfaceOwnership.activeMessageIds.has(surface.message_id))
+          );
+        })
         .sort((left, right) => left.revision - right.revision),
-    [entities.interactions, entities.surfaces, messagesById, referencedSurfaceIds],
+    [
+      authoritativeActiveSurfaces,
+      completeTranscript,
+      entities.interactions,
+      entities.surfaces,
+      referencedSurfaceIds,
+      surfaceOwnership,
+    ],
   );
   const surfaceRefusals = useServerSurfaceRefusals(entities.sessionId);
   const activeRunIndex = activeRunId
@@ -699,8 +717,11 @@ function ConversationBody({
   const turnStarting =
     preparation?.sessionState === 'queued' || preparation?.sessionState === 'running';
   const emptyFetching = useQueryFetching(loadingQueryKey, messages.length === 0);
+  const hasEarlierActivity = Boolean(
+    earlier && (earlier.hasEarlier || earlier.loading || earlier.error),
+  );
   const emptyTranscript =
-    messages.length > 0
+    messages.length > 0 || hasEarlierActivity
       ? null
       : error
         ? 'error'

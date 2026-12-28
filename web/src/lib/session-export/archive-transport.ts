@@ -41,7 +41,8 @@ export interface ArchiveTranscripts {
   >;
 }
 
-const MESSAGES_PATH = /^\/v1\/sessions\/([^/?]+)\/messages(?:\?.*)?$/u;
+const MESSAGES_PATH = /^\/v1\/sessions\/([^/?]+)\/messages(?:\?(.*))?$/u;
+const SESSION_A2UI_SURFACES_PATH = /^\/v1\/sessions\/([^/?]+)\/a2ui\/surfaces(?:\?(.*))?$/u;
 const SESSION_TOOLS_PATH = /^\/v1\/sessions\/([^/?]+)\/tools\?(.+)$/u;
 const SCIENCE_LOG_PATH = /^\/v1\/sessions\/([^/?]+)\/science-log$/u;
 const SCIENCE_LOG_KEY = /^GET \/v1\/sessions\/([^/?]+)\/science-log$/u;
@@ -487,6 +488,54 @@ export class ArchiveTransport implements ClioTransport {
       }
     }
 
+    const a2uiSurfaces = request.path.match(SESSION_A2UI_SURFACES_PATH);
+    if (a2uiSurfaces) {
+      const rawSid = a2uiSurfaces[1]!;
+      const sid = decodeSessionId(rawSid);
+      const params = new URLSearchParams(a2uiSurfaces[2] ?? '');
+      const activeScope = params.get('scope') === 'active';
+      const fallbackKeys = activeScope
+        ? [
+            `GET /v1/sessions/${rawSid}/a2ui/surfaces`,
+            `GET /v1/sessions/${rawSid}/a2ui/surfaces?scope=active`,
+          ]
+        : [
+            `GET /v1/sessions/${rawSid}/a2ui/surfaces?scope=active`,
+            `GET /v1/sessions/${rawSid}/a2ui/surfaces`,
+          ];
+      let capturedUnscoped: Record<string, unknown> | undefined;
+      for (const key of fallbackKeys) {
+        const resolved = record(await this.resolveEntryJson(this.snapshot.responses[key]));
+        if (!resolved) continue;
+        if (!activeScope || resolved.scope === 'active') return resolved;
+        capturedUnscoped ??= resolved;
+      }
+      if (sid) {
+        // Older archives may have captured an unscoped durable `/a2ui/surfaces`
+        // response; prefer the archive's `export-review` view surfaces (already
+        // active-projected by the server) when answering `?scope=active`.
+        const view =
+          this.transcripts.views?.[sid] ??
+          (this.pieceStore?.sessionEntry(sid)
+            ? await this.pieceStore.loadSessionView(sid)
+            : undefined);
+        if (view?.surfaces) {
+          return {
+            ...(activeScope ? { scope: 'active' } : {}),
+            surfaces: view.surfaces,
+            degradations: [],
+          };
+        }
+        if (capturedUnscoped) return capturedUnscoped;
+        const sessionSurfaces = this.snapshot.sessions?.[sid];
+        if (Array.isArray(sessionSurfaces)) {
+          return { surfaces: sessionSurfaces, degradations: [] };
+        }
+      } else if (capturedUnscoped) {
+        return capturedUnscoped;
+      }
+    }
+
     return undefined;
   }
 
@@ -542,6 +591,8 @@ export class ArchiveTransport implements ClioTransport {
     const match = request.path.match(MESSAGES_PATH);
     if (!match) return undefined;
     const sessionId = decodeURIComponent(match[1]!);
+    const params = new URLSearchParams(match[2] ?? '');
+    const activeScope = params.get('scope') === 'active';
     const view =
       this.transcripts.views?.[sessionId] ??
       (this.pieceStore?.sessionEntry(sessionId)
@@ -549,6 +600,7 @@ export class ArchiveTransport implements ClioTransport {
         : undefined);
     if (!view) return undefined;
     return {
+      ...(activeScope ? { scope: 'active' } : {}),
       messages: view.messages,
       tools: view.tools ?? [],
       tasks: view.tasks ?? [],

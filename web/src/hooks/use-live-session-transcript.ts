@@ -20,7 +20,13 @@ import {
 } from '@/components/clio/a2ui-viewer-reporter';
 import { recordById } from '@/lib/entities';
 import { resetA2uiSessionProcessors } from '@/lib/a2ui/registry-store';
-import { didSessionRewindOnReconcile, frameResetsA2uiSession } from '@/lib/a2ui/rewind-guard';
+import {
+  didSessionRewindOnReconcile,
+  fetchActiveA2uiSurfacesSnapshot,
+  frameResetsA2uiSession,
+  mergePagedA2uiSurfaces,
+  withResolvedActiveA2uiSurfaces,
+} from '@/lib/a2ui/rewind-guard';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { STREAM_RECONNECT_BASE_MS, TRANSCRIPT_PAGE_SIZE } from '@/lib/runtime-limits';
@@ -199,16 +205,11 @@ async function fetchTranscriptWithSurfaces(
   // surfaces applied alongside it.
   const fresh = await repository.transcript(sessionId, signal, {
     limit: TRANSCRIPT_PAGE_SIZE,
+    scope: 'active',
   });
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
-  const surfaces = await repository.surfaces(sessionId, signal);
-  return {
-    ...fresh,
-    surfaces: Object.values({
-      ...recordById(fresh.surfaces),
-      ...recordById(surfaces),
-    }),
-  };
+  const surfacesSnapshot = await fetchActiveA2uiSurfacesSnapshot(repository, sessionId, signal);
+  return withResolvedActiveA2uiSurfaces(fresh, surfacesSnapshot, sessionId);
 }
 
 export function useLiveSessionTranscript(
@@ -229,8 +230,7 @@ export function useLiveSessionTranscript(
   const onAuthoritativeRestoreRef = useRef(options?.onAuthoritativeRestore);
   const transcript = useQuery({
     queryKey,
-    queryFn: ({ signal }) =>
-      repository.transcript(sessionId!, signal, { limit: TRANSCRIPT_PAGE_SIZE }),
+    queryFn: ({ signal }) => fetchTranscriptWithSurfaces(repository, sessionId!, signal),
     enabled: Boolean(sessionId),
   });
   const manualRecoverRef = useRef<((options?: { refreshParent?: boolean }) => void) | null>(null);
@@ -481,6 +481,8 @@ export function useLiveSessionTranscript(
           recordById(reconciledSnapshot.messages),
           recordById(reconciledSnapshot.surfaces),
           sessionId,
+          !reconciledSnapshot.next_cursor,
+          reconciledSnapshot.scope === 'active',
         ) ||
         framesToReplay.some((replayed) => frameResetsA2uiSession(replayed))
       ) {
@@ -1271,6 +1273,7 @@ export function useLiveSessionTranscript(
       .transcript(sessionId, controller.signal, {
         limit: TRANSCRIPT_PAGE_SIZE,
         before: requestCursor,
+        scope: 'active',
       })
       .then((page) => {
         const active = activeContextRef.current;
@@ -1319,11 +1322,49 @@ export function useLiveSessionTranscript(
             : [...current.pagination.seenCursors, requestCursor];
 
           if (mergedPage.newlyAddedCount === 0) {
-            // A page that adds no earlier messages must never unlock startReached or spin.
+            // An empty active-filtered intermediate page (e.g. a server page
+            // consisting solely of stripped rollback carriers) can still carry
+            // a strictly advancing `next_cursor` or reach the ledger start.
+            if (page.messages.length === 0) {
+              if (!nextPageCursor) {
+                return {
+                  ...current,
+                  entities: mergedPage.entities,
+                  pagination: {
+                    ...current.pagination,
+                    nextCursor: null,
+                    seenCursors: seenAfterRequest,
+                    loading: false,
+                    startReached: true,
+                    stalled: false,
+                    cursorInvalidated: false,
+                    error: undefined,
+                  },
+                };
+              }
+              if (!seenAfterRequest.includes(nextPageCursor)) {
+                return {
+                  ...current,
+                  entities: mergedPage.entities,
+                  pagination: {
+                    ...current.pagination,
+                    nextCursor: nextPageCursor,
+                    seenCursors: seenAfterRequest,
+                    loading: false,
+                    startReached: false,
+                    stalled: false,
+                    cursorInvalidated: false,
+                    error: undefined,
+                  },
+                };
+              }
+            }
+            // A non-empty duplicate page or repeated cursor must never unlock startReached or spin.
             return {
               ...current,
               pagination: {
                 ...current.pagination,
+                seenCursors: seenAfterRequest,
                 loading: false,
                 startReached: false,
                 stalled: true,
@@ -1983,7 +2024,10 @@ function mergeOlderPageIntoEntities(
     tasks: { ...recordById(page.tasks), ...base.tasks },
     subagents: { ...recordById(page.subagents), ...base.subagents },
     artifacts: { ...recordById(page.artifacts), ...base.artifacts },
-    surfaces: { ...recordById(page.surfaces), ...base.surfaces },
+    surfaces: {
+      ...mergePagedA2uiSurfaces(base.surfaces, page, sessionId, base.deleted_message_cursors),
+      ...base.surfaces,
+    },
     ...(snapshotCursorsChanged && nextSnapshotCursors
       ? { message_snapshot_cursors: nextSnapshotCursors }
       : {}),

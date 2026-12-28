@@ -173,6 +173,7 @@ export function WorkspacePage() {
   const welcomeCandidate =
     messageCount === 0 &&
     (transcript.data?.messages.length ?? 0) === 0 &&
+    !transcript.data?.next_cursor &&
     !transcriptError &&
     !conversationStarted;
   // Read at render for the first fetch; the leaf subscription catches later flips

@@ -148,7 +148,27 @@ export function ArchiveConversation({
       ]?.json as { artifact?: unknown } | undefined;
       return capturedArtifact?.artifact ? artifactSchema.parse(capturedArtifact.artifact) : artifact;
     });
+    const capturedSurfacesResponse =
+      snapshot.responses[
+        `GET /v1/sessions/${encodeURIComponent(sessionId)}/a2ui/surfaces?scope=active`
+      ]?.json ??
+      snapshot.responses[`GET /v1/sessions/${encodeURIComponent(sessionId)}/a2ui/surfaces`]?.json;
+    const legacyUnscopedSurfacesCapture =
+      capturedSurfacesResponse !== undefined &&
+      !(
+        typeof capturedSurfacesResponse === 'object' &&
+        capturedSurfacesResponse !== null &&
+        (capturedSurfacesResponse as { scope?: unknown }).scope === 'active'
+      );
     const sessionSurfaces = snapshotSessionSurfaces(snapshot, sessionId);
+    // Older archives captured raw durable `/a2ui/surfaces` (omitting `scope: 'active'`),
+    // which can include rewound surfaces or rolled-back revisions; prefer `view.surfaces`
+    // (projected by `export-review` on the active branch) for those archives.
+    const resolvedSurfaces = legacyUnscopedSurfacesCapture
+      ? view.surfaces
+      : sessionSurfaces.length > 0
+        ? sessionSurfaces
+        : view.surfaces;
     return {
       messages,
       feedback,
@@ -157,11 +177,7 @@ export function ArchiveConversation({
       tasks: index(view.tasks.map((value) => taskSchema.parse(value))),
       subagents: index(view.subagents.map((value) => subagentSchema.parse(value))),
       artifacts: index(artifacts),
-      surfaces: index(
-        (sessionSurfaces.length > 0 ? sessionSurfaces : view.surfaces).map((value) =>
-          a2uiSurfaceSchema.parse(value),
-        ),
-      ),
+      surfaces: index(resolvedSurfaces.map((value) => a2uiSurfaceSchema.parse(value))),
     };
   }, [sessionId, snapshot, view]);
 
