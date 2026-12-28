@@ -1,6 +1,6 @@
-import type { AsyncProcess, SubagentRun } from '@clio/core/v3';
+import type { AsyncProcess, Session, SubagentRun } from '@clio/core/v3';
 import { CircleStopIcon } from 'lucide-react';
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,13 +11,17 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/clio/primitives/icon-button';
+import { TaskPageContinuation } from './async-task-list';
 import type { SessionEvidenceActions } from './session-evidence-types';
 import { RunListRow } from './run-list-row';
 import { railRuns, type RailRun } from './rail-run-rows';
+import { showCompletedWork, type TaskPageControls } from './task-history';
 import { asyncProcessCancelKey } from '@/hooks/use-task-cancellation';
 import { formatTaskCancellationError } from '@/lib/friendly-error';
 import { mergeSessionSubagents } from '@/lib/session-agent-tasks';
+import { withSubagentOrigins } from '@/lib/subagent-origins';
 import { t, ph } from '@lingui/core/macro';
 
 /** Running lists what is running now; every run, finished ones too, is in Runs in the left bar. */
@@ -29,6 +33,10 @@ export type RailRunsProps = Pick<
 > & {
   processes: readonly AsyncProcess[];
   subagents: readonly SubagentRun[];
+  history?: TaskPageControls['history'];
+  historyProcesses?: readonly AsyncProcess[];
+  sessions?: readonly Session[];
+  sessionId?: string;
 };
 
 /**
@@ -39,6 +47,10 @@ export type RailRunsProps = Pick<
 export function RailRuns({
   processes,
   subagents,
+  history,
+  historyProcesses = [],
+  sessions,
+  sessionId,
   onOpenSubagent,
   onOpenFlow,
   onOpenRun,
@@ -47,6 +59,17 @@ export function RailRuns({
   const shown = railRuns(processes, subagents)
     .filter((run) => run.active)
     .slice(0, RAIL_RUN_LIMIT);
+  const finishedRuns = useMemo(() => {
+    if (!history?.visible || !historyProcesses.length) return [];
+    const historySubagents = withSubagentOrigins(
+      mergeSessionSubagents(subagents, historyProcesses),
+      sessions ?? [],
+    );
+    return railRuns(historyProcesses, historySubagents).filter((run) => !run.active);
+  }, [history?.visible, historyProcesses, sessions, subagents]);
+  const hasFinishedDisclosure = Boolean(
+    history && showCompletedWork(history, [], historyProcesses, sessionId),
+  );
   const [stopping, setStopping] = useState<RailRun>();
   const [pending, setPending] = useState<ReadonlySet<string>>(new Set());
   const submitting = useRef(new Set<string>());
@@ -135,6 +158,46 @@ export function RailRuns({
       {shown.length ? null : (
         <p className="flex h-7 items-center px-2 text-ui text-muted-foreground">{t`Nothing is running`}</p>
       )}
+      {hasFinishedDisclosure && history ? (
+        <div className="mt-1 grid gap-1 border-t border-border/60 pt-1">
+          <Button
+            aria-expanded={history.visible}
+            className="h-7 justify-start px-2 text-caption text-muted-foreground hover:text-foreground"
+            onClick={history.toggle}
+            size="sm"
+            variant="ghost"
+          >
+            {history.visible ? t`Hide finished work` : t`Show finished work`}
+          </Button>
+          {history.visible ? (
+            <>
+              {finishedRuns.map((run) => (
+                <RunListRow
+                  key={run.row.taskId}
+                  row={run.row}
+                  cancelRequested={false}
+                  showWorkspace={false}
+                  density="rail"
+                  onOpen={(event) => open(run, event.shiftKey ? 'conversation' : 'canvas')}
+                />
+              ))}
+              {history.error ? (
+                <p role="alert" className="px-2 py-1 text-xs text-destructive">
+                  {history.error}
+                </p>
+              ) : null}
+              <TaskPageContinuation
+                label={t`Load more finished work`}
+                pagination={{
+                  hasMore: history.hasMore,
+                  pending: history.pending,
+                  loadMore: history.loadMore,
+                }}
+              />
+            </>
+          ) : null}
+        </div>
+      ) : null}
       {error ? (
         <p role="alert" className="px-2 py-1 text-xs text-destructive">
           {error}

@@ -10,6 +10,10 @@ import { railRuns } from './rail-run-rows';
 import { RailRuns } from './rail-runs';
 import { sessionEvidenceItems } from './session-evidence-items';
 import {
+  filterActivityTimelineHistoryProcesses,
+  isDirectRootProcess,
+} from './task-history';
+import {
   normalizedFilePath,
   sessionFiles,
   sessionDiffs,
@@ -73,8 +77,21 @@ export function SessionRailContent({
   }
   // Pending asks have their own Questions section in Now; keep them out of Running.
   const runningProcesses = evidence.processes.filter(
-    (process) => !isQuestionProcess(process, questionTaskIds),
+    (process) =>
+      !isQuestionProcess(process, questionTaskIds) &&
+      !isDirectRootProcess(process, evidence.sessionId),
   );
+  const finishedRailProcesses = filterActivityTimelineHistoryProcesses(
+    evidence.workPages?.history?.items ?? [],
+    {
+      sessionId: evidence.sessionId,
+      messages: evidence.messages,
+      tools: evidence.tools,
+      runs: evidence.runs,
+      executionProvenance: evidence.executionProvenance,
+      liveProcesses: runningProcesses,
+    },
+  ).filter((process) => !isQuestionProcess(process, questionTaskIds));
   const activeRunCount = railRuns(runningProcesses, evidence.subagents).filter(
     (run) => run.active,
   ).length;
@@ -117,6 +134,10 @@ export function SessionRailContent({
             <RailRuns
               processes={runningProcesses}
               subagents={evidence.subagents}
+              history={evidence.workPages?.history}
+              historyProcesses={finishedRailProcesses}
+              sessions={evidence.sessions}
+              sessionId={evidence.sessionId}
               onOpenSubagent={evidence.onOpenSubagent}
               onOpenFlow={evidence.onOpenFlow}
               onOpenRun={evidence.onOpenRun}
