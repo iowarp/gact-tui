@@ -45,6 +45,42 @@ export interface CodeNewThreadDialogProps {
 
 const CUSTOM_WORKSPACE_VALUE = '__custom_path__';
 
+function normalizeFsPath(raw: string): string {
+  return raw.trim().replace(/\\/gu, '/').replace(/\/+$/u, '').toLowerCase();
+}
+
+function isPathInsideWorkspace(candidatePath: string, workspacePath: string | undefined): boolean {
+  if (!workspacePath) return false;
+  const candidate = normalizeFsPath(candidatePath);
+  const root = normalizeFsPath(workspacePath);
+  if (!candidate || !root) return false;
+  return candidate === root || candidate.startsWith(`${root}/`);
+}
+
+function findWorkspaceContainingPath(
+  workspaces: readonly Workspace[],
+  candidatePath: string,
+  preferredWorkspaceId?: string,
+): Workspace | undefined {
+  if (preferredWorkspaceId) {
+    const preferred = workspaces.find((ws) => ws.id === preferredWorkspaceId);
+    if (preferred && isPathInsideWorkspace(candidatePath, preferred.path)) {
+      return preferred;
+    }
+  }
+  let best: Workspace | undefined;
+  let bestLength = -1;
+  for (const ws of workspaces) {
+    if (!isPathInsideWorkspace(candidatePath, ws.path)) continue;
+    const len = normalizeFsPath(ws.path ?? '').length;
+    if (len > bestLength) {
+      best = ws;
+      bestLength = len;
+    }
+  }
+  return best;
+}
+
 export function CodeNewThreadDialog({
   open,
   onOpenChange,
@@ -76,27 +112,28 @@ export function CodeNewThreadDialog({
   useEffect(() => {
     if (!open) return;
     createSession.reset();
-    const preferredWorkspace =
-      (defaultWorkspaceId ? workspaces.find((ws) => ws.id === defaultWorkspaceId) : undefined) ??
-      (defaultRepoPath
-        ? workspaces.find(
-            (ws) =>
-              ws.path &&
-              ws.path.replace(/[\\/]+$/u, '').toLowerCase() ===
-                defaultRepoPath.replace(/[\\/]+$/u, '').toLowerCase(),
-          )
-        : undefined) ??
-      workspaces[0];
-
-    if (defaultRepoPath && !preferredWorkspace) {
-      setSelectedWorkspaceId(CUSTOM_WORKSPACE_VALUE);
-      setRepoPath(defaultRepoPath);
-    } else if (preferredWorkspace) {
-      setSelectedWorkspaceId(preferredWorkspace.id);
-      setRepoPath(defaultRepoPath || preferredWorkspace.path || '');
+    const trimmedDefaultRepo = defaultRepoPath?.trim() || '';
+    if (trimmedDefaultRepo) {
+      const containingWorkspace = findWorkspaceContainingPath(
+        workspaces,
+        trimmedDefaultRepo,
+        defaultWorkspaceId,
+      );
+      setSelectedWorkspaceId(
+        containingWorkspace ? containingWorkspace.id : CUSTOM_WORKSPACE_VALUE,
+      );
+      setRepoPath(trimmedDefaultRepo);
     } else {
-      setSelectedWorkspaceId(CUSTOM_WORKSPACE_VALUE);
-      setRepoPath(defaultRepoPath || '');
+      const preferredWorkspace =
+        (defaultWorkspaceId ? workspaces.find((ws) => ws.id === defaultWorkspaceId) : undefined) ??
+        workspaces[0];
+      if (preferredWorkspace) {
+        setSelectedWorkspaceId(preferredWorkspace.id);
+        setRepoPath(preferredWorkspace.path || '');
+      } else {
+        setSelectedWorkspaceId(CUSTOM_WORKSPACE_VALUE);
+        setRepoPath('');
+      }
     }
     setBaseBranch('');
     setBranchName('');
@@ -144,12 +181,7 @@ export function CodeNewThreadDialog({
       const selected = await openDialog({ directory: true, multiple: false });
       const picked = typeof selected === 'string' ? selected : undefined;
       if (picked) {
-        const matchingWorkspace = workspaces.find(
-          (ws) =>
-            ws.path &&
-            ws.path.replace(/[\\/]+$/u, '').toLowerCase() ===
-              picked.replace(/[\\/]+$/u, '').toLowerCase(),
-        );
+        const matchingWorkspace = findWorkspaceContainingPath(workspaces, picked);
         setSelectedWorkspaceId(matchingWorkspace ? matchingWorkspace.id : CUSTOM_WORKSPACE_VALUE);
         setRepoPath(picked);
         setBaseBranch('');
@@ -169,10 +201,15 @@ export function CodeNewThreadDialog({
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!agent || !canSubmit) return;
+    const workspaceIdForRequest =
+      selectedWorkspace &&
+      (!effectivePath || isPathInsideWorkspace(effectivePath, selectedWorkspace.path))
+        ? selectedWorkspace.id
+        : undefined;
     try {
       const created = await createSession.mutateAsync({
         agentId: agent.id,
-        workspaceId: selectedWorkspace?.id,
+        workspaceId: workspaceIdForRequest,
         repoPath: effectivePath || undefined,
         title: title.trim() || undefined,
         baseBranch: repoInfo?.is_git_repo && baseBranch.trim() ? baseBranch.trim() : undefined,
@@ -233,13 +270,9 @@ export function CodeNewThreadDialog({
                   id="code-new-repo-path"
                   value={repoPath}
                   onChange={(event) => {
-                    setRepoPath(event.target.value);
-                    const normalized = event.target.value.trim().replace(/[\\/]+$/u, '').toLowerCase();
-                    const matched = workspaces.find(
-                      (ws) =>
-                        ws.path &&
-                        ws.path.replace(/[\\/]+$/u, '').toLowerCase() === normalized,
-                    );
+                    const nextPath = event.target.value;
+                    setRepoPath(nextPath);
+                    const matched = findWorkspaceContainingPath(workspaces, nextPath);
                     setSelectedWorkspaceId(matched ? matched.id : CUSTOM_WORKSPACE_VALUE);
                   }}
                   placeholder={t`Path to a Git repository or folder`}
