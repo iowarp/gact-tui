@@ -240,6 +240,21 @@ function isStaleClearedSessionFrame(
   return clearedCursor !== undefined && framePos <= clearedCursor;
 }
 
+function isStaleClearedSessionMetadataFrame(
+  state: EntityState,
+  sessionId: string | undefined,
+  cursor: string | undefined,
+  entityRevision: number | undefined,
+): boolean {
+  if (!sessionId) return false;
+  const clearedCursor = state.cleared_session_cursors?.[sessionId];
+  if (clearedCursor === undefined) return false;
+  const timelinePos = parseTimelineCursor(cursor);
+  if (timelinePos !== null) return timelinePos <= clearedCursor;
+  const revPos = parseTimelineCursor(undefined, entityRevision);
+  return revPos !== null && revPos < clearedCursor;
+}
+
 function isStaleDeletedMessageFrame(
   state: EntityState,
   sessionId: string | undefined,
@@ -646,13 +661,29 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
       return applySessionCleared(base, sessionId, framePos);
     }
     case 'session.upserted': {
-      return upsertSessionSnapshot(base, revisions, sessionSchema.parse(envelope.payload));
+      const session = sessionSchema.parse(envelope.payload);
+      if (
+        isStaleClearedSessionMetadataFrame(base, session.id, frame.cursor, envelope.entity_revision)
+      ) {
+        return base;
+      }
+      return upsertSessionSnapshot(base, revisions, session);
     }
     case 'session.updated': {
       // `session.updated` carries either a full Session snapshot (e.g. fast
       // auto-title updates) or a lightweight metadata notice (e.g. plugin_updated).
       const parsed = sessionSchema.safeParse(envelope.payload);
       if (!parsed.success) return { ...base, revisions };
+      if (
+        isStaleClearedSessionMetadataFrame(
+          base,
+          parsed.data.id,
+          frame.cursor,
+          envelope.entity_revision,
+        )
+      ) {
+        return base;
+      }
       return upsertSessionSnapshot(base, revisions, parsed.data);
     }
     case 'message.block.upserted': {
