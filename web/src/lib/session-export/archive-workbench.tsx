@@ -64,7 +64,7 @@ import { archiveFileHref, type ArchiveFileInventory } from './archive-file-refer
 import { ArchiveScienceLog } from './archive-orchestration';
 import type { ArchiveRelationship, ArchiveTarget } from './archive-orchestration-model';
 import {
-  snapshotSessionSurfaces,
+  resolveArchiveSessionSurfaces,
   type ArchivePieceStore,
   type ArchiveSessionPieceEntry,
   type ArchiveSnapshot,
@@ -551,11 +551,17 @@ export function ArchiveWorkbench({
 
   const resultsCount = useMemo(() => {
     const surfaceCount = orderedSessions.reduce(
-      (sum, entry) => sum + snapshotSessionSurfaces(snapshot, entry.session.id).length,
+      (sum, entry) =>
+        sum +
+        resolveArchiveSessionSurfaces(
+          snapshot,
+          entry.session.id,
+          loadedViews[entry.session.id]?.surfaces,
+        ).length,
       0,
     );
     return dashboards.length + surfaceCount;
-  }, [dashboards.length, orderedSessions, snapshot]);
+  }, [dashboards.length, loadedViews, orderedSessions, snapshot]);
 
   const stripItems = useMemo<WorkbenchStripItem[]>(() => {
     const items: WorkbenchStripItem[] = [
@@ -925,7 +931,11 @@ export function ArchiveWorkbench({
             ))}
             {orderedSessions.map((entry) => (
               <A2uiReferenceSessionProvider key={entry.session.id} value={entry.session.id}>
-                {snapshotSessionSurfaces(snapshot, entry.session.id).map((view, index) => (
+                {resolveArchiveSessionSurfaces(
+                  snapshot,
+                  entry.session.id,
+                  loadedViews[entry.session.id]?.surfaces,
+                ).map((view, index) => (
                   <ArchiveSavedView key={index} value={view} />
                 ))}
               </A2uiReferenceSessionProvider>

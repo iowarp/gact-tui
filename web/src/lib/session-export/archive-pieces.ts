@@ -203,6 +203,44 @@ export function snapshotSessionSurfaces(
   return Array.isArray(entry.surfaces) ? entry.surfaces : [];
 }
 
+/**
+ * Resolve the active surfaces for an archived session.
+ *
+ * Scoped archives record `GET /v1/sessions/{sid}/a2ui/surfaces?scope=active`
+ * with `{ scope: 'active', surfaces }`. Legacy unscoped archives captured raw
+ * durable `/a2ui/surfaces` rows (omitting `scope: 'active'`), which may carry
+ * discarded surfaces or rolled-back edits on kept IDs; for those archives,
+ * prefer `viewSurfaces` (already projected on the active branch by `export-review`).
+ */
+export function resolveArchiveSessionSurfaces(
+  snapshot: ArchiveSnapshot | SessionReviewSnapshot,
+  sessionId: string,
+  viewSurfaces?: readonly unknown[],
+): unknown[] {
+  const encoded = encodeURIComponent(sessionId);
+  const activeEntry = snapshot.responses[`GET /v1/sessions/${encoded}/a2ui/surfaces?scope=active`];
+  const unscopedEntry = snapshot.responses[`GET /v1/sessions/${encoded}/a2ui/surfaces`];
+  for (const candidate of [activeEntry?.json, unscopedEntry?.json]) {
+    if (
+      typeof candidate === 'object' &&
+      candidate !== null &&
+      (candidate as { scope?: unknown }).scope === 'active' &&
+      Array.isArray((candidate as { surfaces?: unknown }).surfaces)
+    ) {
+      return (candidate as { surfaces: unknown[] }).surfaces;
+    }
+  }
+  const legacyUnscopedCapture = activeEntry !== undefined || unscopedEntry !== undefined;
+  if (legacyUnscopedCapture) {
+    return viewSurfaces ? [...viewSurfaces] : [];
+  }
+  if (viewSurfaces && viewSurfaces.length > 0) {
+    return [...viewSurfaces];
+  }
+  const sessionSurfaces = snapshotSessionSurfaces(snapshot, sessionId);
+  return sessionSurfaces.length > 0 ? sessionSurfaces : [...(viewSurfaces ?? [])];
+}
+
 /** Check whether a table entry is a deferred piece pointer rather than inline data. */
 export function isPieceJsonPointer(value: unknown): value is { piece_json: string } {
   return (

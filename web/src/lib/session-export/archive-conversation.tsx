@@ -31,7 +31,7 @@ import { messageMarkIds } from '@/lib/message-marks';
 import { useLiveStore } from '@/store/live-store';
 import { plural, t } from '@lingui/core/macro';
 import { withAskingCall, withForkSessionLink } from './archive-orchestration-model';
-import { snapshotSessionSurfaces, type ArchiveSnapshot } from './archive-pieces';
+import { resolveArchiveSessionSurfaces, type ArchiveSnapshot } from './archive-pieces';
 
 export interface ArchiveTranscriptView {
   messages: unknown[];
@@ -148,27 +148,7 @@ export function ArchiveConversation({
       ]?.json as { artifact?: unknown } | undefined;
       return capturedArtifact?.artifact ? artifactSchema.parse(capturedArtifact.artifact) : artifact;
     });
-    const capturedSurfacesResponse =
-      snapshot.responses[
-        `GET /v1/sessions/${encodeURIComponent(sessionId)}/a2ui/surfaces?scope=active`
-      ]?.json ??
-      snapshot.responses[`GET /v1/sessions/${encodeURIComponent(sessionId)}/a2ui/surfaces`]?.json;
-    const legacyUnscopedSurfacesCapture =
-      capturedSurfacesResponse !== undefined &&
-      !(
-        typeof capturedSurfacesResponse === 'object' &&
-        capturedSurfacesResponse !== null &&
-        (capturedSurfacesResponse as { scope?: unknown }).scope === 'active'
-      );
-    const sessionSurfaces = snapshotSessionSurfaces(snapshot, sessionId);
-    // Older archives captured raw durable `/a2ui/surfaces` (omitting `scope: 'active'`),
-    // which can include rewound surfaces or rolled-back revisions; prefer `view.surfaces`
-    // (projected by `export-review` on the active branch) for those archives.
-    const resolvedSurfaces = legacyUnscopedSurfacesCapture
-      ? view.surfaces
-      : sessionSurfaces.length > 0
-        ? sessionSurfaces
-        : view.surfaces;
+    const resolvedSurfaces = resolveArchiveSessionSurfaces(snapshot, sessionId, view.surfaces);
     return {
       messages,
       feedback,

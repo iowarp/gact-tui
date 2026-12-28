@@ -189,6 +189,16 @@ export class ArchiveTransport implements ClioTransport {
     if (toolBodies !== undefined) return request.decode(toolBodies);
     const transcript = await this.transcript(request);
     if (transcript !== undefined) return request.decode(transcript);
+    // Validate `scope=active` surface reads through `syntheticGet` even if a legacy
+    // archive stored an unscoped durable payload under the `?scope=active` key.
+    const a2uiSurfacesMatch = request.path.match(SESSION_A2UI_SURFACES_PATH);
+    if (
+      a2uiSurfacesMatch &&
+      new URLSearchParams(a2uiSurfacesMatch[2] ?? '').get('scope') === 'active'
+    ) {
+      const synthetic = await this.syntheticGet(request);
+      if (synthetic !== undefined) return request.decode(synthetic);
+    }
     let key = sessionReviewRequestKey(request.method, request.path);
     let response: ArchiveRecordedResponse | undefined = this.snapshot.responses[key];
     const hadAlias = Boolean(response?.same_as);
@@ -496,12 +506,12 @@ export class ArchiveTransport implements ClioTransport {
       const activeScope = params.get('scope') === 'active';
       const fallbackKeys = activeScope
         ? [
-            `GET /v1/sessions/${rawSid}/a2ui/surfaces`,
             `GET /v1/sessions/${rawSid}/a2ui/surfaces?scope=active`,
+            `GET /v1/sessions/${rawSid}/a2ui/surfaces`,
           ]
         : [
-            `GET /v1/sessions/${rawSid}/a2ui/surfaces?scope=active`,
             `GET /v1/sessions/${rawSid}/a2ui/surfaces`,
+            `GET /v1/sessions/${rawSid}/a2ui/surfaces?scope=active`,
           ];
       let capturedUnscoped: Record<string, unknown> | undefined;
       for (const key of fallbackKeys) {
