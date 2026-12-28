@@ -183,12 +183,27 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
   const [filesViewActive, setFilesViewActive] = useState(false);
   const [contextTargetId, setContextTargetId] = useContextTargetSelection(sessionId);
 
+  const resolveCodeFileWorkspaceId = useCallback(
+    (resolvedSession: Session | undefined) => {
+      if (!sessionId) return '';
+      if (
+        activeCodeSummary ||
+        (resolvedSession && isCodeExternalAgentSession(resolvedSession.metadata)) ||
+        (liveSession?.id === sessionId && isCodeExternalAgentSession(liveSession.metadata))
+      ) {
+        return codeWorktreeWorkspaceId(sessionId);
+      }
+      return '';
+    },
+    [activeCodeSummary, liveSession, sessionId],
+  );
+
   const data = useWorkspaceData({
     contextTargetId,
     filesViewActive,
     sessionId,
     workspaceId: tentativeWorkspaceId,
-    fileWorkspaceId: worktreeWorkspaceId || undefined,
+    fileWorkspaceId: resolveCodeFileWorkspaceId,
     rememberRoute: false,
   });
 

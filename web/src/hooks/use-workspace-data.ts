@@ -8,7 +8,12 @@ import {
 import { queryKeys } from '@/lib/query-keys';
 import { QUERY_RESULT_FIELDS } from '@/lib/query-notify';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
-import { messageSnapshotCursors, parseSnapshotCursor, TransportError } from '@clio/core/v3';
+import {
+  messageSnapshotCursors,
+  parseSnapshotCursor,
+  TransportError,
+  type Session,
+} from '@clio/core/v3';
 import { retryRead } from '@/lib/connection-attempt';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as workspaceRouteState from '@/components/clio/workspace-route-state';
@@ -73,8 +78,12 @@ import { STORE_REFUSED } from '@/components/clio/composer-failure';
 
 interface UseWorkspaceDataInput {
   contextTargetId: string;
-  /** Optional isolated file workspace scope (e.g. `session:<sid>` for Code worktrees). */
-  fileWorkspaceId?: string;
+  /**
+   * Optional isolated file workspace scope (e.g. `session:<sid>` for Code worktrees).
+   * Pass a resolver when the scope depends on verified session metadata; returning `''`
+   * keeps file queries disabled without falling back to `workspaceId`.
+   */
+  fileWorkspaceId?: string | ((session: Session | undefined) => string);
   /** Whether the Files view (workbench.tsx's fixed 'files' tab) is the currently mounted tab. */
   filesViewActive?: boolean;
   /** Persist this workspace/session as the last Agent route (disabled for `/code`). */
@@ -688,7 +697,9 @@ export function useWorkspaceData({
   const contextObservability = useSessionObservability(contextTargetId, surrounding);
   const { hideDotFiles } = useAppearancePreferences();
   const filesScope = connectionScope(settings);
-  const effectiveFileWorkspaceId = fileWorkspaceId ?? workspaceId;
+  const resolvedFileWorkspaceId =
+    typeof fileWorkspaceId === 'function' ? fileWorkspaceId(session) : fileWorkspaceId;
+  const effectiveFileWorkspaceId = resolvedFileWorkspaceId ?? workspaceId;
   const workspaceFilesKey = useMemo(
     () =>
       queryKeys.key(
