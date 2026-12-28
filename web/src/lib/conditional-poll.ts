@@ -254,7 +254,9 @@ export function mergeExecutionProvenance(
   previous: ExecutionProvenanceResult | undefined,
   incoming: ExecutionProvenanceResult,
 ): ExecutionProvenanceResult {
-  if (!previous || !incoming.delta || incoming.cursor_reset) return incoming;
+  if (!previous || !incoming.delta || incoming.cursor_reset || previous.scope !== incoming.scope) {
+    return incoming;
+  }
   const hasNewRecords =
     incoming.spans.length > 0 ||
     incoming.nodes.length > 0 ||

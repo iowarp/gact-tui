@@ -240,6 +240,13 @@ function evidenceRecordIssue(
       explanation: t`The recording source returned a limited number of records.`,
       consequence: t`This view cannot show the full sequence of work or all relationships between records.`,
     };
+  if (degradation && !degradation.partial)
+    return {
+      label: t`Recording unavailable`,
+      title: t`Activity records could not be read`,
+      explanation: t`The selected recording source is unavailable or reports a problem.`,
+      consequence: t`The evidence shown here may be limited to records available from other parts of the conversation. Technical details contain the source diagnostic.`,
+    };
   if (degradation?.partial && source?.name === 'native' && execution?.complete === false)
     return {
       label: t`Unfinished records`,
