@@ -290,14 +290,18 @@ fn system_hostname() -> String {
     }
 }
 
-/// Read the daemon pidfile at an explicit path without judging liveness.
-/// `None` when absent, empty, or the leading token isn't a valid PID.
-pub(crate) fn read_daemon_pidfile_path(pidfile: &Path) -> Option<DaemonPid> {
-    let text = fs::read_to_string(pidfile).ok()?;
+fn parse_daemon_pidfile_text(text: &str) -> Option<DaemonPid> {
     let mut parts = text.split_whitespace();
     let pid: u32 = parts.next()?.parse().ok()?;
     let created_at = parts.next().and_then(|token| token.parse::<f64>().ok());
     Some(DaemonPid { pid, created_at })
+}
+
+/// Read the daemon pidfile at an explicit path without judging liveness.
+/// `None` when absent, empty, or the leading token isn't a valid PID.
+pub(crate) fn read_daemon_pidfile_path(pidfile: &Path) -> Option<DaemonPid> {
+    let text = fs::read_to_string(pidfile).ok()?;
+    parse_daemon_pidfile_text(&text)
 }
 
 /// Read the daemon pidfile without judging liveness. `None` when absent,
@@ -575,7 +579,58 @@ fn daemon_pids_match(left: &DaemonPid, right: &DaemonPid) -> bool {
 /// Remove the daemon pidfile only if the current on-disk record still matches
 /// `expected` (same PID and recorded creation timestamp). Prevents deleting a
 /// replacement daemon's pidfile after a concurrent restart or recovery.
+///
+/// On Windows, opens the pidfile once with `GENERIC_READ | DELETE` and
+/// `FILE_SHARE_READ` (denying concurrent write and delete/rename sharing),
+/// parses and compares from that handle, and marks the same handle for
+/// deletion via `SetFileInformationByHandle(FileDispositionInfo)` so no
+/// replacement can slip in between compare and remove; any sharing conflict
+/// fails safely and returns `false`.
+///
 /// Returns `true` if a matching pidfile was removed.
+#[cfg(windows)]
+pub(crate) fn remove_daemon_pidfile_if_matches(state_dir: &Path, expected: &DaemonPid) -> bool {
+    use std::io::Read;
+    use std::os::windows::fs::OpenOptionsExt;
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::Foundation::GENERIC_READ;
+    use windows_sys::Win32::Storage::FileSystem::{
+        FileDispositionInfo, SetFileInformationByHandle, DELETE, FILE_DISPOSITION_INFO,
+        FILE_SHARE_READ,
+    };
+
+    let pidfile = state_dir.join(DAEMON_PIDFILE_NAME);
+    let mut file = match fs::OpenOptions::new()
+        .access_mode(GENERIC_READ | DELETE)
+        .share_mode(FILE_SHARE_READ)
+        .open(&pidfile)
+    {
+        Ok(file) => file,
+        Err(_) => return false,
+    };
+    let mut text = String::new();
+    if file.read_to_string(&mut text).is_err() {
+        return false;
+    }
+    let Some(current) = parse_daemon_pidfile_text(&text) else {
+        return false;
+    };
+    if !daemon_pids_match(&current, expected) {
+        return false;
+    }
+    let info = FILE_DISPOSITION_INFO { DeleteFile: 1 };
+    let ok = unsafe {
+        SetFileInformationByHandle(
+            file.as_raw_handle(),
+            FileDispositionInfo,
+            (&info as *const FILE_DISPOSITION_INFO).cast(),
+            std::mem::size_of::<FILE_DISPOSITION_INFO>() as u32,
+        )
+    };
+    ok != 0
+}
+
+#[cfg(not(windows))]
 pub(crate) fn remove_daemon_pidfile_if_matches(state_dir: &Path, expected: &DaemonPid) -> bool {
     let Some(current) = read_daemon_pidfile(state_dir) else {
         return false;
