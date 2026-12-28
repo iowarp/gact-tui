@@ -24,7 +24,16 @@ import {
   PaperclipIcon,
   ShieldCheckIcon,
 } from 'lucide-react';
-import { Suspense, lazy, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  Suspense,
+  lazy,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { ClioA2UISurface } from '@/components/clio/a2ui-surface';
 import { AgentCompositionView } from '@/components/clio/agent-composition-view';
 import { DiffCanvasView } from '@/components/clio/diff-canvas-view';
@@ -968,13 +977,57 @@ export function ArchiveWorkbench({
     }
   }
 
+  const orderedTabIds = useMemo(
+    () => [...primaryRowIds, ...detailTabs.map((detail) => detail.id)],
+    [primaryRowIds, detailTabs],
+  );
+  const detailTabIdSet = useMemo(
+    () => new Set(detailTabs.map((detail) => detail.id)),
+    [detailTabs],
+  );
+  const pendingFocusAfterCloseRef = useRef(false);
+  const handleTabKeyDown = (tabId: string) => (event: KeyboardEvent<HTMLButtonElement>) => {
+    const index = orderedTabIds.indexOf(tabId);
+    if (index < 0) return;
+    let nextId: string | undefined;
+    if (event.key === 'ArrowRight') {
+      nextId = orderedTabIds[(index + 1) % orderedTabIds.length];
+    } else if (event.key === 'ArrowLeft') {
+      nextId = orderedTabIds[(index - 1 + orderedTabIds.length) % orderedTabIds.length];
+    } else if (event.key === 'Home') {
+      nextId = orderedTabIds[0];
+    } else if (event.key === 'End') {
+      nextId = orderedTabIds[orderedTabIds.length - 1];
+    } else if ((event.key === 'Delete' || event.key === 'Backspace') && detailTabIdSet.has(tabId)) {
+      event.preventDefault();
+      pendingFocusAfterCloseRef.current = true;
+      onCloseDetailTab(tabId);
+      return;
+    } else {
+      return;
+    }
+    if (!nextId) return;
+    event.preventDefault();
+    onActiveTabIdChange(nextId);
+    requestAnimationFrame(() => {
+      const nextButton = tabStripRef.current?.querySelector<HTMLButtonElement>(
+        `[data-tab-id="${CSS.escape(nextId)}"] [role="tab"]`,
+      );
+      nextButton?.focus();
+    });
+  };
+
   const tabStripRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
     const strip = tabStripRef.current;
     if (!strip) return;
-    const activeEl = strip.querySelector<HTMLElement>('[aria-selected="true"]');
+    const activeEl = strip.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
     activeEl?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (pendingFocusAfterCloseRef.current) {
+      pendingFocusAfterCloseRef.current = false;
+      activeEl?.focus({ preventScroll: true });
+    }
   }, [activeTabId, open, detailTabs.length]);
 
   return (
@@ -996,39 +1049,46 @@ export function ArchiveWorkbench({
           <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
             {/* Single workbench tab row — no stacked headers, one control row */}
             <div
-              className="flex h-9 shrink-0 items-center justify-between gap-1 border-b border-border bg-muted/30 px-1.5"
+              className="flex h-11 shrink-0 items-center justify-between gap-1 border-b border-border bg-sidebar/60 px-2"
               data-slot="workbench-tab-row"
-              role="tablist"
             >
               <div
                 ref={tabStripRef}
-                className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto [scrollbar-width:none]"
+                aria-label={t`Workbench`}
+                className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto py-1 [scrollbar-width:none]"
+                role="tablist"
               >
-                {primaryRowIds.map((tabId) => (
-                  <FrameTab
-                    key={tabId}
-                    active={activeTabId === tabId}
-                    aria-selected={activeTabId === tabId}
-                    className="flex-none shrink-0"
-                    data-tab-id={tabId}
-                    label={PRIMARY_TAB_LABELS[tabId]}
-                    onSelect={() => onActiveTabIdChange(tabId)}
-                    role="tab"
-                  />
-                ))}
-                {detailTabs.map((detail) => (
-                  <FrameTab
-                    key={detail.id}
-                    active={activeTabId === detail.id}
-                    aria-selected={activeTabId === detail.id}
-                    className="max-w-44 flex-none shrink-0"
-                    data-tab-id={detail.id}
-                    label={detail.label}
-                    onClose={() => onCloseDetailTab(detail.id)}
-                    onSelect={() => onActiveTabIdChange(detail.id)}
-                    role="tab"
-                  />
-                ))}
+                {primaryRowIds.map((tabId) => {
+                  const active = activeTabId === tabId;
+                  return (
+                    <FrameTab
+                      key={tabId}
+                      active={active}
+                      className="flex-none shrink-0"
+                      data-tab-id={tabId}
+                      label={PRIMARY_TAB_LABELS[tabId]}
+                      onSelect={() => onActiveTabIdChange(tabId)}
+                      onTriggerKeyDown={handleTabKeyDown(tabId)}
+                      triggerTabIndex={active ? 0 : -1}
+                    />
+                  );
+                })}
+                {detailTabs.map((detail) => {
+                  const active = activeTabId === detail.id;
+                  return (
+                    <FrameTab
+                      key={detail.id}
+                      active={active}
+                      className="max-w-44 flex-none shrink-0"
+                      data-tab-id={detail.id}
+                      label={detail.label}
+                      onClose={() => onCloseDetailTab(detail.id)}
+                      onSelect={() => onActiveTabIdChange(detail.id)}
+                      onTriggerKeyDown={handleTabKeyDown(detail.id)}
+                      triggerTabIndex={active ? 0 : -1}
+                    />
+                  );
+                })}
               </div>
               <div className="flex shrink-0 items-center gap-0.5 pl-1">
                 <IconButton

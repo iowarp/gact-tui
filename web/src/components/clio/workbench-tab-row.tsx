@@ -69,8 +69,8 @@ import {
 import type { WorkbenchTab } from './workbench-shared';
 import { plural, t, ph } from '@lingui/core/macro';
 
-/** The tab list's gap (gap-0.5). */
-const TAB_GAP_PX = 2;
+/** The tab list's gap (gap-1). */
+const TAB_GAP_PX = 4;
 /** The "N more tabs" button (px-1.5, count and chevron) and the header gap before it. */
 const OVERFLOW_BUTTON_PX = 44;
 /** An icon-only tab (FrameTab's `w-[34px]`), to estimate what compacting one saves. */
@@ -294,6 +294,9 @@ export function WorkbenchTabRow({
   }, [fit, fitKey, measured.compacted, measured.shown, recency]);
 
   const closeTabKeys = useShortcutPresentation('close-tab')?.aria;
+  useEffect(() => {
+    activeTabRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [activeTabId, activeTabRef, tabs.length]);
   useShortcut(
     'close-tab',
     () => {
@@ -323,7 +326,7 @@ export function WorkbenchTabRow({
       // On the desktop the row is the right end of the window's top band: its empty
       // space moves the window. The window's buttons sit over the view strip's band
       // cell and the row's end, which leaves room for whatever they overhang.
-      className="flex h-14 shrink-0 items-center gap-1 border-b border-border bg-background pr-[calc(max(0px,var(--window-controls-width)-2.75rem)+0.5rem)] pl-1.5 select-none [contain:size_layout_style]"
+      className="flex h-14 shrink-0 items-center gap-1 border-b border-border bg-sidebar/60 pr-[calc(max(0px,var(--window-controls-width)-2.75rem)+0.5rem)] pl-2 select-none [contain:size_layout_style]"
       data-slot="canvas-header"
       data-tauri-drag-region="deep"
       ref={headerRef}
@@ -367,7 +370,7 @@ export function WorkbenchTabRow({
               value={shownTabs as WorkbenchTab[]}
             >
               <TabsList
-                className="h-full w-max items-stretch justify-start gap-0.5 rounded-none bg-transparent p-0 group-data-horizontal/tabs:h-full"
+                className="h-full w-max items-center justify-start gap-1 rounded-none bg-transparent p-0 group-data-horizontal/tabs:h-full"
                 variant="line"
               >
                 {shownTabs.map((tab) => {
@@ -409,7 +412,7 @@ export function WorkbenchTabRow({
                           <SortableItemHandle asChild>
                             <TabsTrigger
                               aria-keyshortcuts={closeTabKeys}
-                              className={`${className} h-full justify-start rounded-none border-0 bg-transparent py-0 font-normal text-inherit shadow-none after:hidden`}
+                              className={`${className} h-full justify-start border-0 bg-transparent py-0 [font-weight:inherit] text-inherit shadow-none after:hidden data-[state=inactive]:hover:bg-transparent data-[state=inactive]:hover:text-inherit data-[state=active]:border-transparent data-[state=active]:bg-transparent data-[state=active]:[font-weight:inherit] data-[state=active]:text-inherit data-[state=active]:shadow-none dark:data-[state=inactive]:hover:bg-transparent dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-transparent`}
                               onClick={() => {
                                 if (!active) onSelect(tab.id);
                               }}

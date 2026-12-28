@@ -86,9 +86,8 @@ export const WorkbenchStrip = memo(function WorkbenchStrip({
       // Under its icon, inside the rail: left of the rail is pocket content (tree labels).
       shortcutSide="under-icon"
       tooltipSide="left"
-      // The lit cell carries the spec's 2px primary bar on the window edge, no fill.
-      // w-full, not w-11: the strip's 1px border leaves 43px, and a 44px cell overflows the panel.
-      className="h-9 w-full rounded-none hover:bg-transparent aria-pressed:bg-transparent aria-pressed:after:absolute aria-pressed:after:inset-y-2 aria-pressed:after:right-0 aria-pressed:after:w-0.5 aria-pressed:after:rounded-full aria-pressed:after:bg-primary"
+      // Matches FrameTab's rounded, filled, edged selected state and distinct hover.
+      className="size-8 rounded-[7px] border border-transparent text-muted-foreground transition-colors [&:not([aria-pressed=true])]:hover:bg-menu-highlight/65 [&:not([aria-pressed=true])]:hover:text-foreground dark:[&:not([aria-pressed=true])]:hover:bg-muted/85 aria-pressed:border-input aria-pressed:bg-popover aria-pressed:text-foreground aria-pressed:shadow-xs dark:aria-pressed:bg-menu-highlight dark:aria-pressed:shadow-none"
     />
   );
   const tool = (item: WorkbenchStripItem) => {
