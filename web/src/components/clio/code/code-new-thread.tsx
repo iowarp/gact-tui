@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useLingui } from '@lingui/react/macro';
 import type { Workspace } from '@clio/core/v3';
 import {
@@ -28,8 +29,19 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { NamedTooltip } from '@/components/clio/primitives/icon-button';
+import { ModelSelectField } from '@/components/clio/model-select-field';
+import { useProviderGroups } from '@/hooks/use-provider-groups';
+import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { useCreateExternalAgentSession, type ExternalAgentEntry } from '@/lib/external-agents';
+import {
+  compactModelName,
+  findSelectedModelOption,
+  type ClioModelOption,
+} from '@/lib/model-options';
+import { queryKeys } from '@/lib/query-keys';
 import { inTauri } from '@/lib/transport/tauri-runtime';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { useCodeRepoInfo } from './code-api';
 import { CodeInlineError } from './code-git-error';
 
@@ -92,13 +104,25 @@ export function CodeNewThreadDialog({
 }: CodeNewThreadDialogProps) {
   const { t } = useLingui();
   const desktop = inTauri();
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
+  const repository = useRepository();
   const createSession = useCreateExternalAgentSession();
+  const { configuration: modelConfiguration, catalog, options: modelOptions } = useProviderGroups();
+  const sessionDefaults = useQuery({
+    queryKey: queryKeys.sessionDefaults(settings.endpoint, scope),
+    queryFn: ({ signal }) => repository.sessionDefaults(signal),
+    enabled: open,
+  });
 
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<string>('');
   const [repoPath, setRepoPath] = useState<string>('');
   const [baseBranch, setBaseBranch] = useState<string>('');
   const [branchName, setBranchName] = useState<string>('');
   const [title, setTitle] = useState<string>('');
+  const [chosenModel, setChosenModel] = useState<{ providerId: string; modelId: string } | null>(
+    null,
+  );
   const [pickingFolder, setPickingFolder] = useState(false);
 
   const selectedWorkspace = useMemo(
@@ -112,6 +136,7 @@ export function CodeNewThreadDialog({
   useEffect(() => {
     if (!open) return;
     createSession.reset();
+    setChosenModel(null);
     const trimmedDefaultRepo = defaultRepoPath?.trim() || '';
     if (trimmedDefaultRepo) {
       const containingWorkspace = findWorkspaceContainingPath(
@@ -191,6 +216,45 @@ export function CodeNewThreadDialog({
     }
   };
 
+  const defaultProviderId = sessionDefaults.data?.provider_id?.trim() || undefined;
+  const defaultModelId = sessionDefaults.data?.model_id?.trim() || undefined;
+  const configProviderId = modelConfiguration.data?.provider_id?.trim() || undefined;
+  const configModelId = modelConfiguration.data?.model?.trim() || undefined;
+  const inheritedLoading = sessionDefaults.isPending && !sessionDefaults.data;
+  const hasSessionDefaultPair = Boolean(defaultProviderId && defaultModelId);
+  const inheritedProviderId = inheritedLoading
+    ? undefined
+    : hasSessionDefaultPair
+      ? defaultProviderId
+      : defaultProviderId
+        ? defaultProviderId
+        : configProviderId;
+  const inheritedModelId = inheritedLoading
+    ? undefined
+    : hasSessionDefaultPair
+      ? defaultModelId
+      : defaultProviderId
+        ? defaultProviderId === configProviderId
+          ? configModelId
+          : undefined
+        : configModelId;
+  const effectiveProviderId = chosenModel ? chosenModel.providerId : inheritedProviderId;
+  const effectiveModelId = chosenModel ? chosenModel.modelId : inheritedModelId;
+  const selectedModel = findSelectedModelOption(modelOptions, effectiveProviderId, effectiveModelId);
+  const modelCatalogStatus =
+    catalog.isPending && !catalog.data
+      ? 'loading'
+      : catalog.error && !catalog.data
+        ? 'error'
+        : 'ready';
+  const modelPlaceholder = selectedModel
+    ? `${selectedModel.providerName ? `${selectedModel.providerName} / ` : ''}${compactModelName(selectedModel.id, selectedModel.label)}`
+    : effectiveModelId || t`Choose model`;
+
+  const handleChooseModel = (choice: ClioModelOption) => {
+    setChosenModel({ providerId: choice.providerId, modelId: choice.id });
+  };
+
   const canSubmit = Boolean(
     agent &&
       agent.availability.available &&
@@ -214,6 +278,8 @@ export function CodeNewThreadDialog({
         title: title.trim() || undefined,
         baseBranch: repoInfo?.is_git_repo && baseBranch.trim() ? baseBranch.trim() : undefined,
         branchName: repoInfo?.is_git_repo && branchName.trim() ? branchName.trim() : undefined,
+        providerId: chosenModel?.providerId,
+        modelId: chosenModel?.modelId,
       });
       onOpenChange(false);
       onCreated(created.session.id);
@@ -365,6 +431,23 @@ export function CodeNewThreadDialog({
                 </div>
               </div>
             ) : null}
+
+            <div className="space-y-1.5">
+              <Label htmlFor="code-new-model">{t`Model`}</Label>
+              <ModelSelectField
+                catalogStatus={modelCatalogStatus}
+                id="code-new-model"
+                inherited={!chosenModel}
+                modelId={effectiveModelId}
+                onChange={handleChooseModel}
+                onRetryCatalog={(id) => catalog.refreshCatalog(id)}
+                option={selectedModel}
+                options={modelOptions}
+                placeholder={modelPlaceholder}
+                providerId={effectiveProviderId}
+                title={t`Choose model`}
+              />
+            </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="code-new-title">{t`Thread title (optional)`}</Label>
