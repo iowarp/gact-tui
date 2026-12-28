@@ -11,6 +11,7 @@ import {
   type ConnectionActionOrigin,
 } from '@/hooks/use-connection-action-origin';
 import { useStableEvent } from '@/hooks/use-stable-event';
+import { scienceLogQueryKey } from '@/hooks/use-science-log';
 import { useRepository } from '@/hooks/use-repository';
 import { toast } from 'sonner';
 import { inTauri } from '@/lib/transport/tauri-runtime';
@@ -538,7 +539,12 @@ export function useWorkspaceNavigationActions(workspaceId: string, sessionId: st
           }
           useLiveStore.getState().removeSessionMessages(targetSessionId, result.deleted_message_ids);
         }
-        await refreshTranscript(targetSessionId, origin);
+        await Promise.all([
+          refreshTranscript(targetSessionId, origin),
+          queryClient.invalidateQueries({
+            queryKey: scienceLogQueryKey(origin.scope, targetSessionId),
+          }),
+        ]);
         if (!canApplyLiveUi(origin)) return;
         toast.success(
           plural(result.deleted_message_ids.length, {

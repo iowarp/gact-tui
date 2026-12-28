@@ -18,6 +18,7 @@ import {
   invalidateFlowRunsForHistoryRestore,
   knownParentSessionId,
 } from '@/hooks/use-flow-run';
+import { scienceLogQueryKey } from '@/hooks/use-science-log';
 import { resetA2uiSessionProcessors } from '@/lib/a2ui/registry-store';
 import {
   didSessionRewindOnReconcile,
@@ -245,7 +246,10 @@ export function useSessionLiveStream({
         }),
       );
       if (affectedSessionId !== sessionId) {
-        invalidations.push(queryKeys.transcript(scope, affectedSessionId));
+        invalidations.push(
+          queryKeys.transcript(scope, affectedSessionId),
+          scienceLogQueryKey(scope, affectedSessionId),
+        );
       }
       invalidations.flushThrottled();
     };
@@ -517,6 +521,9 @@ export function useSessionLiveStream({
         }),
         queryClient.invalidateQueries({
           queryKey: queryKeys.sessionArtifacts(scope, sessionId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: scienceLogQueryKey(scope, sessionId),
         }),
         queryClient.invalidateQueries({
           queryKey: queryKeys.sessionObservability(scope, sessionId),
@@ -819,6 +826,9 @@ export function useSessionLiveStream({
           }),
           queryClient.invalidateQueries({
             queryKey: queryKeys.sessionArtifacts(scope, sessionId),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: scienceLogQueryKey(scope, sessionId),
           }),
           queryClient.invalidateQueries({
             queryKey: queryKeys.queuedMessages(settings.endpoint, scope, sessionId),
@@ -1357,6 +1367,7 @@ export function queryInvalidationKeysForEvent({
       queryKeys.transcript(scope, sessionId),
       queryKeys.allSessionReads(endpoint),
       queryKeys.sessionArtifacts(scope, sessionId),
+      scienceLogQueryKey(scope, sessionId),
       queryKeys.sessionContext(scope, sessionId),
       queryKeys.pendingSteers(endpoint, scope, sessionId),
       queryKeys.sessionsWaiting(endpoint),
