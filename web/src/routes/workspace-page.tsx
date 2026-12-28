@@ -9,7 +9,9 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { Navigate, useParams, useSearchParams } from 'react-router-dom';
+import { isCodeExternalAgentSession } from '@/lib/external-agents';
+import { codeSessionRoute } from '@/components/clio/code/code-api';
 import { ClioAppShell } from '@/components/clio/app-shell';
 import { ClioCommandMenu } from '@/components/clio/command-menu';
 import { ClioMoreDetails } from '@/components/clio/more-details';
@@ -430,6 +432,10 @@ export function WorkspacePage() {
       />,
       t`Workspace canvas`,
     );
+  }
+
+  if (session && isCodeExternalAgentSession(session.metadata)) {
+    return <Navigate replace to={codeSessionRoute(session.id)} />;
   }
 
   const state: RunState =

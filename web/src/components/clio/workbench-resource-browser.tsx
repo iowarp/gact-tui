@@ -1,4 +1,5 @@
 import { ConnectedSourcePicker } from './connected-source-picker';
+import { isCodeWorktreeWorkspaceId } from './code/code-api';
 import type { Artifact, WorkspaceFileEntry } from '@clio/core/v3';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -291,7 +292,7 @@ export function FileBrowser({
             mode === 'tree' ? 'px-2 py-1.5' : 'p-2',
           )}
         >
-          {mode === 'tree' ? (
+          {isCodeWorktreeWorkspaceId(workspaceId) ? null : mode === 'tree' ? (
             <IconButton
               icon={<DatabaseIcon />}
               label={t`Sources`}
@@ -438,7 +439,7 @@ export function FileBrowser({
       )}
     </section>
   );
-  const sourcePicker = (
+  const sourcePicker = isCodeWorktreeWorkspaceId(workspaceId) ? null : (
     <ConnectedSourcePicker
       manageOnly
       workspaceId={workspaceId}

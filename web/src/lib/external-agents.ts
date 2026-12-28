@@ -91,50 +91,13 @@ export interface ExternalAgentSettingsState {
   } | null;
 }
 
-export interface ExternalAgentDiffFile {
-  path: string;
-  status: string;
-  insertions: number;
-  deletions: number;
-}
-
-export interface ExternalAgentDiff {
-  branch: string;
-  base_branch: string;
-  worktree_path: string;
-  files: ExternalAgentDiffFile[];
-  patch: string;
-  truncated: boolean;
-  dirty: boolean;
-}
-
-export type ExternalAgentLandStrategy = 'squash' | 'auto' | 'ff_only';
-
-export type ExternalAgentLandOutcome =
-  | 'squashed'
-  | 'fast_forward'
-  | 'merged'
-  | 'up_to_date'
-  | 'conflicts'
-  | 'not_fast_forward';
-
-export interface ExternalAgentLandResult {
-  landed: boolean;
-  outcome?: ExternalAgentLandOutcome | (string & {});
-  strategy?: ExternalAgentLandStrategy | (string & {});
-  source_branch?: string;
-  target_branch?: string;
-  commit_sha?: string | null;
-  conflicts?: string[];
-  message?: string;
-}
-
 export interface CreateExternalAgentSessionInput {
   agentId: string;
   workspaceId?: string;
   title?: string;
   repoPath?: string;
   baseBranch?: string;
+  branchName?: string;
   providerId?: string;
   modelId?: string;
 }
@@ -216,20 +179,44 @@ export function sessionExternalAgentMeta(
   };
 }
 
+export function isCodeExternalAgentSession(
+  metadata: Record<string, unknown> | null | undefined,
+): boolean {
+  const meta = sessionExternalAgentMeta(metadata);
+  if (!meta) return false;
+  const protocol = (meta.protocol ?? '').trim().toLowerCase();
+  const id = meta.id.trim().toLowerCase();
+  return (
+    protocol === 'acp' ||
+    id === 'clio-coder' ||
+    id === 'clio_coder' ||
+    id === 'coder' ||
+    id.endsWith(':clio-coder') ||
+    id.endsWith('/clio-coder')
+  );
+}
+
 export class ExternalAgentRequestError extends Error {
   readonly status: number;
   readonly code?: string;
   readonly recoverable?: boolean;
+  readonly details?: Record<string, unknown>;
 
   constructor(
     message: string,
-    options: { status: number; code?: string; recoverable?: boolean },
+    options: {
+      status: number;
+      code?: string;
+      recoverable?: boolean;
+      details?: Record<string, unknown>;
+    },
   ) {
     super(message);
     this.name = 'ExternalAgentRequestError';
     this.status = options.status;
     this.code = options.code;
     this.recoverable = options.recoverable;
+    this.details = options.details;
   }
 }
 
@@ -251,6 +238,7 @@ function readStructuredErrorObject(value: unknown): {
   code?: string;
   message?: string;
   recoverable?: boolean;
+  details?: Record<string, unknown>;
 } | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const record = value as Record<string, unknown>;
@@ -259,11 +247,15 @@ function readStructuredErrorObject(value: unknown): {
   const message =
     typeof record.message === 'string' && record.message.trim() ? record.message.trim() : undefined;
   const recoverable = typeof record.recoverable === 'boolean' ? record.recoverable : undefined;
-  if (!code && !message && recoverable === undefined) return null;
-  return { code, message, recoverable };
+  const details =
+    record.details && typeof record.details === 'object' && !Array.isArray(record.details)
+      ? (record.details as Record<string, unknown>)
+      : undefined;
+  if (!code && !message && recoverable === undefined && !details) return null;
+  return { code, message, recoverable, details };
 }
 
-async function externalAgentRequest<T>(
+export async function externalAgentRequest<T>(
   endpoint: string,
   token: string | undefined,
   path: string,
@@ -286,6 +278,7 @@ async function externalAgentRequest<T>(
     let detail = `${response.status} ${response.statusText}`;
     let code: string | undefined;
     let recoverable: boolean | undefined;
+    let details: Record<string, unknown> | undefined;
     try {
       const payload = (await response.json()) as {
         error?: unknown;
@@ -306,6 +299,7 @@ async function externalAgentRequest<T>(
       if (structuredError) {
         code = structuredError.code;
         recoverable = structuredError.recoverable;
+        details = structuredError.details;
         if (structuredError.message) {
           detail = structuredError.message;
         } else if (structuredError.code) {
@@ -326,6 +320,7 @@ async function externalAgentRequest<T>(
       status: response.status,
       code,
       recoverable,
+      details,
     });
   }
   return (await response.json()) as T;
@@ -406,6 +401,10 @@ export interface ExternalAgentSessionSummary {
   title: string;
   workspace_id: string;
   branch?: string;
+  state?: string;
+  updated_at?: string;
+  created_at?: string;
+  parent_session_id?: string | null;
   metadata?: Record<string, unknown>;
 }
 
@@ -447,6 +446,10 @@ export function useExternalAgentSessions(
           id?: string;
           title?: string;
           workspace_id?: string;
+          state?: string;
+          updated_at?: string;
+          created_at?: string;
+          parent_session_id?: string | null;
           metadata?: Record<string, unknown>;
         }>;
         next_cursor?: string | null;
@@ -466,6 +469,10 @@ export function useExternalAgentSessions(
           title: (row.title && row.title.trim()) || row.id,
           workspace_id: row.workspace_id || 'ws_default',
           branch: meta.branch,
+          state: typeof row.state === 'string' ? row.state : undefined,
+          updated_at: typeof row.updated_at === 'string' ? row.updated_at : undefined,
+          created_at: typeof row.created_at === 'string' ? row.created_at : undefined,
+          parent_session_id: row.parent_session_id ?? null,
           metadata: row.metadata,
         });
       }
@@ -1135,6 +1142,7 @@ export function useCreateExternalAgentSession() {
             title: input.title,
             repo_path: input.repoPath,
             base_branch: input.baseBranch,
+            branch_name: input.branchName,
             provider_id: input.providerId,
             model_id: input.modelId,
           }),
@@ -1160,60 +1168,6 @@ export function useCreateExternalAgentSession() {
           });
         }
       }
-    },
-  });
-}
-
-export function useSessionExternalAgentDiff(sessionId: string | undefined, enabled = true) {
-  const { settings } = useConnectionSettings();
-  const scope = connectionScope(settings);
-  return useQuery({
-    queryKey: externalAgentQueryKeys.diff(scope, sessionId ?? ''),
-    enabled: enabled && Boolean(settings.endpoint && sessionId),
-    staleTime: 4_000,
-    queryFn: ({ signal }) =>
-      externalAgentRequest<ExternalAgentDiff>(
-        settings.endpoint,
-        settings.token,
-        `/v1/sessions/${encodeURIComponent(sessionId ?? '')}/external-agent/diff`,
-        { signal },
-      ),
-  });
-}
-
-export function useLandExternalAgentBranch(sessionId: string | undefined) {
-  const { settings } = useConnectionSettings();
-  const scope = connectionScope(settings);
-  const queryClient = useQueryClient();
-  return useMutation({
-    onMutate: () => ({ scope, sessionId }),
-    mutationFn: async (input: {
-      strategy: ExternalAgentLandStrategy;
-      message?: string;
-      targetBranch?: string;
-    }) => {
-      if (!sessionId) throw new Error('No session selected');
-      return externalAgentRequest<ExternalAgentLandResult>(
-        settings.endpoint,
-        settings.token,
-        `/v1/sessions/${encodeURIComponent(sessionId)}/external-agent/land`,
-        {
-          method: 'POST',
-          body: JSON.stringify({
-            strategy: input.strategy,
-            message: input.message,
-            target_branch: input.targetBranch,
-          }),
-        },
-      );
-    },
-    onSuccess: (_result, _variables, context) => {
-      const targetScope = context?.scope ?? scope;
-      const targetSessionId = context?.sessionId ?? sessionId;
-      if (!targetSessionId) return;
-      void queryClient.invalidateQueries({
-        queryKey: externalAgentQueryKeys.diff(targetScope, targetSessionId),
-      });
     },
   });
 }

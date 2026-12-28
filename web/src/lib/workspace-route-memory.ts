@@ -69,7 +69,7 @@ export function returnRouteFromState(state: unknown, endpoint: string, scope?: s
       sourceEndpoint === endpoint &&
       scopeMatches &&
       typeof from === 'string' &&
-      from.startsWith('/workspaces/')
+      (from.startsWith('/workspaces/') || from.startsWith('/code'))
     ) {
       return from;
     }

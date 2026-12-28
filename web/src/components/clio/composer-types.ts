@@ -66,6 +66,8 @@ export interface ClioComposerProps extends ComposerQueueControls {
    */
   capabilitiesPending?: boolean;
   workspaceId?: string;
+  /** Optional isolated file workspace scope for `@` references (e.g. `session:<sid>`). */
+  fileWorkspaceId?: string;
   sessionId?: string;
   /** Optional inline settings strip for a connected external agent (ACP/A2A). */
   externalAgentControl?: ReactNode;
