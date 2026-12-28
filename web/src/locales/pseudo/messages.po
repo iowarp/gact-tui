@@ -49357,6 +49357,10 @@ msgstr ""
 msgid "The local runtime is unavailable. Restore the app and runtime to the same release."
 msgstr ""
 
+#: src/components/clio/study-report-banner.tsx
+msgid "The log changed after this was written"
+msgstr ""
+
 #. placeholder {0}: jobLogQuery.error.message
 #. placeholder {0}: log.error.message
 #. placeholder {0}: remoteJobLog.error.message

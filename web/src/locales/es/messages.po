@@ -49375,6 +49375,10 @@ msgstr "El entorno de ejecución local es más reciente que la versión de la ap
 msgid "The local runtime is unavailable. Restore the app and runtime to the same release."
 msgstr "El entorno de ejecución local no está disponible. Restaura la aplicación y el entorno de ejecución a la misma versión."
 
+#: src/components/clio/study-report-banner.tsx
+msgid "The log changed after this was written"
+msgstr "El registro cambió después de redactar esto"
+
 #. placeholder {0}: jobLogQuery.error.message
 #. placeholder {0}: log.error.message
 #. placeholder {0}: remoteJobLog.error.message

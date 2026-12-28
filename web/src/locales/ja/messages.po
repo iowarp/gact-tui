@@ -49375,6 +49375,10 @@ msgstr "ローカルランタイムは選択したアプリリリースより新
 msgid "The local runtime is unavailable. Restore the app and runtime to the same release."
 msgstr "ローカルランタイムは利用できません。アプリとランタイムを同じリリースに復元してください。"
 
+#: src/components/clio/study-report-banner.tsx
+msgid "The log changed after this was written"
+msgstr "作成後にログが変更されました"
+
 #. placeholder {0}: jobLogQuery.error.message
 #. placeholder {0}: log.error.message
 #. placeholder {0}: remoteJobLog.error.message

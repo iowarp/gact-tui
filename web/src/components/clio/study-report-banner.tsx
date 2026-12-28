@@ -2,7 +2,7 @@ import { AlertTriangleIcon, LoaderCircleIcon } from 'lucide-react';
 import { RetryIcon } from '@/lib/icon-vocabulary';
 import { useContext } from 'react';
 import { useWriteStudyReport } from '@/hooks/use-science-log';
-import type { StudyReportHeader } from '@/lib/study-report';
+import { studyReportStaleness, type StudyReportHeader } from '@/lib/study-report';
 import { useHasConnection } from '@/providers/connection-provider';
 import { formatDuration } from '@/lib/format';
 import { useSharedNow } from '@/lib/shared-clock';
@@ -11,8 +11,8 @@ import { plural, t } from '@lingui/core/macro';
 
 /**
  * Shown at the top of a compiled study report (`studies/<study>/report.md`) when
- * newer entries have been added to the session's science log since the report was
- * written. Lets the reader regenerate the report in place.
+ * the session's science log has changed since the report was written. Lets the
+ * reader regenerate the report in place.
  */
 export function StudyReportOutOfDateBar({
   meta,
@@ -47,20 +47,10 @@ function ConnectedStudyReportOutOfDateBar({
   const writeReport = useWriteStudyReport(sessionId, workspaceId);
   const { log, active: writing, startedAt, error } = writeReport;
   const now = useSharedNow(writing);
-  if (!log.data?.in_study) return null;
-  if (meta.study && log.data.study && log.data.study !== meta.study) return null;
+  const staleness = studyReportStaleness(meta, log.data);
+  if (!staleness) return null;
 
-  const report = log.data.report;
-  const serverCount =
-    report?.out_of_date &&
-    report.newer_entries > 0 &&
-    (meta.version === undefined || report.version == null || report.version === meta.version)
-      ? report.newer_entries
-      : 0;
-  const localCount =
-    meta.entriesAtWrite !== undefined ? Math.max(0, log.data.entries.length - meta.entriesAtWrite) : 0;
-  const newerEntries = Math.max(serverCount, localCount);
-  if (newerEntries <= 0) return null;
+  const { newerEntries } = staleness;
 
   return (
     <div
@@ -70,11 +60,13 @@ function ConnectedStudyReportOutOfDateBar({
     >
       <AlertTriangleIcon aria-hidden="true" className="size-4 shrink-0 text-warning" />
       <strong className="font-semibold text-foreground">{t`Out of date`}</strong>
-      <span className="min-w-0 flex-1 text-muted-foreground">
-        {plural(newerEntries, {
-          one: '# entry was added to the log after this was written',
-          other: '# entries were added to the log after this was written',
-        })}
+      <span className="min-w-40 flex-1 text-muted-foreground">
+        {newerEntries > 0
+          ? plural(newerEntries, {
+              one: '# entry was added to the log after this was written',
+              other: '# entries were added to the log after this was written',
+            })
+          : t`The log changed after this was written`}
       </span>
       {error ? <span className="text-destructive [overflow-wrap:anywhere]">{error}</span> : null}
       <button

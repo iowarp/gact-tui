@@ -49375,6 +49375,10 @@ msgstr "Το τοπικό περιβάλλον εκτέλεσης είναι ν�
 msgid "The local runtime is unavailable. Restore the app and runtime to the same release."
 msgstr "Το τοπικό περιβάλλον εκτέλεσης δεν είναι διαθέσιμο. Επαναφέρετε την εφαρμογή και το περιβάλλον εκτέλεσης στην ίδια έκδοση."
 
+#: src/components/clio/study-report-banner.tsx
+msgid "The log changed after this was written"
+msgstr "Το ημερολόγιο άλλαξε μετά τη σύνταξη"
+
 #. placeholder {0}: jobLogQuery.error.message
 #. placeholder {0}: log.error.message
 #. placeholder {0}: remoteJobLog.error.message
