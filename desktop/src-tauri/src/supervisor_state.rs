@@ -59,6 +59,12 @@ struct SupervisorInner {
     /// in-flight boot whose generation no longer matches exits promptly without
     /// spawning another sidecar or mutating supervisor state.
     generation: u64,
+    /// Set permanently when desktop quit starts tearing down owned services.
+    /// Unlike a recoverable `shutdown()` (used by `Supervisor::restart()` and
+    /// runtime updates), this refuses all subsequent `begin_boot()` attempts
+    /// atomically under the supervisor lock so a late `after_reveal` or
+    /// `retry_backend` thread can never spawn a sidecar after quit teardown.
+    permanently_stopped: bool,
     /// This desktop's registration with an attached server's client count.
     lease: Option<ClientLease>,
 }
@@ -76,14 +82,22 @@ impl SupervisorState {
                 child: None,
                 starting_child: None,
                 generation: 0,
+                permanently_stopped: false,
                 lease: None,
             })),
         }
     }
 
-    pub fn begin_boot(&self) -> u64 {
+    pub fn is_permanently_stopped(&self) -> bool {
+        lock_recover(&self.inner).permanently_stopped
+    }
+
+    pub fn begin_boot(&self) -> Option<u64> {
         let (generation, stale_starting) = {
             let mut guard = lock_recover(&self.inner);
+            if guard.permanently_stopped {
+                return None;
+            }
             guard.generation = guard.generation.wrapping_add(1);
             (guard.generation, guard.starting_child.take())
         };
@@ -95,11 +109,12 @@ impl SupervisorState {
             ));
             let _ = reap_owned_child_tree(stale.child, &stale.handle);
         }
-        generation
+        Some(generation)
     }
 
     pub fn is_boot_cancelled(&self, generation: u64) -> bool {
-        lock_recover(&self.inner).generation != generation
+        let guard = lock_recover(&self.inner);
+        guard.permanently_stopped || guard.generation != generation
     }
 
     pub fn snapshot(&self) -> BackendHandle {
@@ -157,7 +172,7 @@ impl SupervisorState {
         );
         let stale_starting = {
             let mut guard = lock_recover(&self.inner);
-            if guard.generation != generation {
+            if guard.permanently_stopped || guard.generation != generation {
                 return false;
             }
             if !matches!(
@@ -186,7 +201,7 @@ impl SupervisorState {
     /// Record the runtime preparation's latest progress line for the startup page.
     pub fn set_progress_for_boot(&self, generation: u64, line: &str) {
         let mut guard = lock_recover(&self.inner);
-        if guard.generation != generation {
+        if guard.permanently_stopped || guard.generation != generation {
             return;
         }
         if matches!(
@@ -208,7 +223,7 @@ impl SupervisorState {
             .flatten();
         let (accepted, displaced_lease, displaced_child, displaced_starting) = {
             let mut guard = lock_recover(&self.inner);
-            if guard.generation != generation {
+            if guard.permanently_stopped || guard.generation != generation {
                 (false, lease, None, None)
             } else {
                 let previous_handle = guard.handle.clone();
@@ -268,7 +283,7 @@ impl SupervisorState {
         };
         let (pipes, displaced) = {
             let mut guard = lock_recover(&self.inner);
-            if guard.generation != generation {
+            if guard.permanently_stopped || guard.generation != generation {
                 return Ok(None);
             }
             let mut child = spawn()?;
@@ -294,7 +309,7 @@ impl SupervisorState {
 
     pub(crate) fn poll_starting_child(&self, generation: u64) -> StartingChildPoll {
         let mut guard = lock_recover(&self.inner);
-        if guard.generation != generation {
+        if guard.permanently_stopped || guard.generation != generation {
             return StartingChildPoll::Cancelled;
         }
         let Some(starting) = guard.starting_child.as_mut() else {
@@ -319,7 +334,7 @@ impl SupervisorState {
     pub fn promote_starting_child(&self, generation: u64) -> bool {
         let (promoted, to_reap) = {
             let mut guard = lock_recover(&self.inner);
-            if guard.generation != generation {
+            if guard.permanently_stopped || guard.generation != generation {
                 let stale = if guard
                     .starting_child
                     .as_ref()
@@ -372,8 +387,22 @@ impl SupervisorState {
     }
 
     pub fn shutdown(&self) -> ShutdownOutcome {
+        self.shutdown_inner(false)
+    }
+
+    /// Permanent shutdown for desktop quit: cancels any in-flight boot, reaps
+    /// any active or starting sidecar, and refuses all future `begin_boot()`
+    /// attempts atomically under the supervisor lock.
+    pub fn shutdown_for_quit(&self) -> ShutdownOutcome {
+        self.shutdown_inner(true)
+    }
+
+    fn shutdown_inner(&self, permanent: bool) -> ShutdownOutcome {
         let (owned, starting, lease) = {
             let mut guard = lock_recover(&self.inner);
+            if permanent {
+                guard.permanently_stopped = true;
+            }
             guard.generation = guard.generation.wrapping_add(1);
             let owned = guard
                 .child

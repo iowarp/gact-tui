@@ -69,6 +69,9 @@ pub(crate) fn boot_log_size() -> Option<u64> {
 /// how the app's PATH was resolved. No-op when the path is unset (tests) or
 /// the file can't be opened.
 pub(crate) fn reset_boot_log(phase: &str) {
+    if crate::quit_lifecycle::is_quit_started() {
+        return;
+    }
     let Some(path) = boot_log_path() else { return };
     if let Ok(mut f) = File::create(&path) {
         let _ = writeln!(f, "=== backend {phase} log ===");
