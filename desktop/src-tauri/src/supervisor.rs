@@ -141,6 +141,7 @@ impl Supervisor {
     /// keeps the user's existing LM configuration (ALCF / OpenAI / etc.)
     /// in play without us needing to mirror their env.
     pub fn start(&self, launcher: PathBuf) {
+        let generation = self.state.begin_boot();
         let state = self.state.clone();
         let working_dir = self.working_dir.clone();
         let user_dir = self.user_dir.clone();
@@ -150,6 +151,7 @@ impl Supervisor {
         thread::spawn(move || {
             boot_sidecar(
                 state,
+                generation,
                 launcher,
                 working_dir,
                 user_dir,
@@ -166,9 +168,10 @@ impl Supervisor {
     /// attaches-only and surfaces a friendly "start your backend" error if
     /// nothing answers the attach probe.
     pub fn start_attach_only(&self) {
+        let generation = self.state.begin_boot();
         let state = self.state.clone();
         thread::spawn(move || {
-            boot_attach_only(state);
+            boot_attach_only(state, generation);
         });
     }
 
