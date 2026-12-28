@@ -209,8 +209,13 @@ export const queryKeys = {
     ['session-defaults', endpoint, scope] as const,
   provenanceProviders: (endpoint: string, scope: string) =>
     ['provenance-providers', endpoint, scope] as const,
-  executionProvenance: (scope: string, sessionId: string, provider: string, limit: number) =>
-    ['execution-provenance', scope, sessionId, provider, limit] as const,
+  executionProvenance: (
+    scope: string,
+    sessionId: string,
+    provider: string,
+    limit: number,
+    provenanceScope: 'active' | 'audit' = 'active',
+  ) => ['execution-provenance', scope, sessionId, provider, limit, provenanceScope] as const,
   sessionArtifacts: (scope: string, sessionId: string) =>
     ['session-artifacts', scope, sessionId] as const,
   sessionContext: (scope: string, sessionId: string) =>

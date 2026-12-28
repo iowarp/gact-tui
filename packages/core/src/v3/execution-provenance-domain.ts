@@ -110,9 +110,12 @@ export interface ExecutionProvenanceEntity {
   [key: string]: unknown;
 }
 
+export type ExecutionProvenanceScope = 'active' | 'audit';
+
 export interface ExecutionProvenanceResult {
   schema_version: string;
   provider: string;
+  scope?: ExecutionProvenanceScope;
   session_id: string;
   root_session_id?: string;
   session_lineage?: ExecutionSessionLineage[];
@@ -127,10 +130,12 @@ export interface ExecutionProvenanceResult {
   edges: ExecutionProvenanceEdge[];
   cursor?: string | null;
   delta?: boolean;
+  cursor_reset?: boolean;
 }
 
 export interface ExecutionProvenanceOptions {
   provider?: string;
+  scope?: ExecutionProvenanceScope;
   includeChildren?: boolean;
   limit?: number;
   cursor?: string;

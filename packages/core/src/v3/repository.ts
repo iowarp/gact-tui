@@ -678,6 +678,7 @@ export class ClioRepository extends PolicyTelemetryRepository {
     const query = new URLSearchParams();
     if (page?.limit) query.set('limit', String(page.limit));
     if (page?.before) query.set('before', page.before);
+    if (page?.scope) query.set('scope', page.scope);
     const value = await this.transport.request({
       method: 'GET',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/messages${query.size ? `?${query}` : ''}`,

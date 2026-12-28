@@ -73,7 +73,6 @@ import { useComposerDraftInsertion } from '@/lib/composer-draft-actions';
 import { connectionIsLocal } from '@/lib/connection';
 import { connectionScope } from '@/lib/connection-scope';
 import {
-  ExternalAgentRequestError,
   externalAgentQueryKeys,
   findCodeExternalAgent,
   isCodeExternalAgentSession,
@@ -82,6 +81,7 @@ import {
   useExternalAgentSessions,
   type ExternalAgentSessionSummary,
 } from '@/lib/external-agents';
+import { queryKeys } from '@/lib/query-keys';
 import { useLinkBrowserHost } from '@/lib/open-link';
 import { useQueryFetching } from '@/lib/query-notify';
 import { buildSessionAttentionMap, sessionAttentionFor } from '@/lib/session-attention';
@@ -91,7 +91,11 @@ import { useLiveStore } from '@/store/live-store';
 import {
   codeSessionRoute,
   codeWorktreeWorkspaceId,
+  isCodeRewindRecoveryError,
+  isCodeWorktreeMissingError,
+  readLastCodeSessionId,
   rememberLastCodeSessionId,
+  resolveCodeTerminalCwd,
   useCodeGitStatus,
 } from './code-api';
 import { CodeNewThreadDialog } from './code-new-thread';
@@ -183,12 +187,27 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
   const [filesViewActive, setFilesViewActive] = useState(false);
   const [contextTargetId, setContextTargetId] = useContextTargetSelection(sessionId);
 
+  const resolveCodeFileWorkspaceId = useCallback(
+    (resolvedSession: Session | undefined) => {
+      if (!sessionId) return '';
+      if (
+        activeCodeSummary ||
+        (resolvedSession && isCodeExternalAgentSession(resolvedSession.metadata)) ||
+        (liveSession?.id === sessionId && isCodeExternalAgentSession(liveSession.metadata))
+      ) {
+        return codeWorktreeWorkspaceId(sessionId);
+      }
+      return '';
+    },
+    [activeCodeSummary, liveSession, sessionId],
+  );
+
   const data = useWorkspaceData({
     contextTargetId,
     filesViewActive,
     sessionId,
     workspaceId: tentativeWorkspaceId,
-    fileWorkspaceId: worktreeWorkspaceId || undefined,
+    fileWorkspaceId: resolveCodeFileWorkspaceId,
     rememberRoute: false,
   });
 
@@ -248,6 +267,38 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
       rememberLastCodeSessionId(scope, sessionId);
     }
   }, [activeCodeIsDelegated, activeCodeKnownDirect, scope, sessionId]);
+
+  // Auto-open the remembered or most recent direct Code thread when landing on /code so
+  // switching via the header Agent/Code toggle enters the live three-pocket workspace
+  // directly whenever threads already exist.
+  useEffect(() => {
+    if (sessionId || codeSessionsPending || codeSessions.length === 0) return;
+    const remembered = readLastCodeSessionId(scope);
+    const preferred =
+      (remembered && codeSessions.find((item) => item.id === remembered)?.id) ||
+      codeSessions[0]?.id;
+    if (!preferred) return;
+    void navigate(codeSessionRoute(preferred), { replace: true });
+  }, [codeSessions, codeSessionsPending, navigate, scope, sessionId]);
+
+  // Clear a stale remembered Code thread ID if a direct URL resolves as unavailable so
+  // returning to /code falls back cleanly instead of looping back to a deleted thread.
+  const isUnavailableCodeThread = Boolean(
+    sessionId &&
+      !codeSessionsPending &&
+      !capabilities.isPending &&
+      !workspaces.isPending &&
+      !sessions.isPending &&
+      !allSessions.isPending &&
+      !sessionLookupPending &&
+      (!session || !isCoderSession),
+  );
+  useEffect(() => {
+    if (!isUnavailableCodeThread || !sessionId) return;
+    if (readLastCodeSessionId(scope) === sessionId) {
+      rememberLastCodeSessionId(scope, null);
+    }
+  }, [isUnavailableCodeThread, scope, sessionId]);
   useKnowledgeAttachment(workspaceId, composerDraft);
   const sessionHistory = useSessionHistoryActions(sessionId, workspaceId);
   const diffActions = useSessionDiffActions(sessionId);
@@ -315,6 +366,7 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
     Boolean(sessionId) &&
     messageCount === 0 &&
     (transcript.data?.messages.length ?? 0) === 0 &&
+    !transcript.data?.next_cursor &&
     !transcriptError &&
     !conversationStarted;
   const transcriptFetching = useQueryFetching(data.transcriptKey, welcomeCandidate);
@@ -340,18 +392,71 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
     enabled: Boolean(sessionId && session && isCoderSession),
     limit: 50,
   });
-  const codeChangesCount = gitStatus.data?.files.length ?? 0;
 
-  const externalMeta = sessionExternalAgentMeta(session?.metadata ?? activeCodeSummary?.metadata);
-  const worktreeMissing =
-    gitStatus.error instanceof ExternalAgentRequestError &&
-    gitStatus.error.code === 'code_worktree_missing';
+  const externalMeta = sessionExternalAgentMeta(
+    effectiveSession?.metadata ?? activeCodeSummary?.metadata,
+  );
+  const worktreeMissing = isCodeWorktreeMissingError(gitStatus.error);
+  const rewindRecoveryFromGit = isCodeRewindRecoveryError(gitStatus.error);
+  const rewindRecoveryFromMeta = Boolean(externalMeta?.pendingRewind);
+  const rewindRecoveryRequired = rewindRecoveryFromMeta || rewindRecoveryFromGit;
+  const worktreeBlocked = worktreeMissing || rewindRecoveryRequired;
+  const codeChangesCount = worktreeBlocked ? 0 : (gitStatus.data?.files.length ?? 0);
   // Code terminal actions must open strictly inside the session's isolated Git worktree,
-  // never falling back to the parent workspace root when the worktree is pending or missing.
-  const terminalCwd = worktreeMissing
-    ? undefined
-    : externalMeta?.worktree_path?.trim() || gitStatus.data?.worktree_path?.trim() || undefined;
+  // never falling back to the parent workspace root or launching new terminals while the
+  // worktree is missing or waiting on rewind recovery.
+  const terminalCwd = resolveCodeTerminalCwd({
+    externalMeta,
+    gitStatusData: gitStatus.data,
+    gitStatusError: gitStatus.error,
+  });
   const terminalActions = useWorkspaceTerminalActions(terminalCwd, revealWorkbench);
+  const terminalUnavailableDetail = rewindRecoveryRequired
+    ? t`This thread needs rewind recovery before continuing.`
+    : worktreeMissing
+      ? t`The isolated worktree for this code thread is no longer present on disk.`
+      : undefined;
+
+  // Keep cached Git status and worktree files synchronized across rewind recovery
+  // entry and resolution (including external/SSE session updates without restore).
+  const prevRecoverySignalRef = useRef<{
+    sessionId: string;
+    pendingRewind: boolean;
+    updatedAt?: string;
+  } | null>(null);
+  useEffect(() => {
+    const updatedAt = effectiveSession?.updated_at;
+    const prev = prevRecoverySignalRef.current;
+    prevRecoverySignalRef.current = {
+      sessionId,
+      pendingRewind: rewindRecoveryFromMeta,
+      updatedAt,
+    };
+    if (!sessionId || !prev || prev.sessionId !== sessionId) return;
+    const enteredRecoveryViaMeta = !prev.pendingRewind && rewindRecoveryFromMeta;
+    const resolvedWithStaleGitError =
+      rewindRecoveryFromGit &&
+      !rewindRecoveryFromMeta &&
+      (prev.pendingRewind || prev.updatedAt !== updatedAt);
+    if (!enteredRecoveryViaMeta && !resolvedWithStaleGitError) return;
+    void queryClient.invalidateQueries({
+      queryKey: externalAgentQueryKeys.diff(scope, sessionId),
+    });
+    if (worktreeWorkspaceId) {
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.key('workspace-files', settings.endpoint, worktreeWorkspaceId),
+      });
+    }
+  }, [
+    effectiveSession?.updated_at,
+    queryClient,
+    rewindRecoveryFromGit,
+    rewindRecoveryFromMeta,
+    scope,
+    sessionId,
+    settings.endpoint,
+    worktreeWorkspaceId,
+  ]);
   const inStudy = useScienceLog(sessionId).data?.in_study;
   const openWork = useCallback(
     () => revealWorkbench({ kind: 'resources', section: 'work' }),
@@ -788,6 +893,26 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
     />
   );
 
+  const repoRootPath = externalMeta?.repo_root?.trim() || gitStatus.data?.repo_root?.trim() || '';
+  const repoRootLabel = repoRootPath
+    ? repoRootPath.replace(/\\/gu, '/').replace(/\/+$/u, '').split('/').pop() || repoRootPath
+    : '';
+  const workspaceRootNormalized = activeWorkspace?.path
+    ? activeWorkspace.path.replace(/\\/gu, '/').replace(/\/+$/u, '').toLowerCase()
+    : '';
+  const repoRootNormalized = repoRootPath.replace(/\\/gu, '/').replace(/\/+$/u, '').toLowerCase();
+  const contextWorkspaceLabel =
+    repoRootLabel && (!activeWorkspace || (workspaceRootNormalized && repoRootNormalized !== workspaceRootNormalized))
+      ? repoRootLabel
+      : activeWorkspace
+        ? workspaceName(activeWorkspace)
+        : undefined;
+  const contextBranch = session.branch || externalMeta?.branch || gitStatus.data?.branch;
+  const contextSession =
+    contextBranch && contextBranch !== session.branch
+      ? { ...session, branch: contextBranch }
+      : session;
+
   return (
     <WorkspaceSessionProviders
       workspaceId={worktreeWorkspaceId}
@@ -827,9 +952,9 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
             contextBar={
               <WorkspaceContextBar
                 key={`${sessionKey}:context`}
-                session={session}
+                session={contextSession}
                 parentSession={data.parentSession}
-                workspaceLabel={activeWorkspace ? workspaceName(activeWorkspace) : undefined}
+                workspaceLabel={contextWorkspaceLabel}
                 endpoint={settings.endpoint}
                 history={sessionHistory}
                 navigationActions={navigationActions}
@@ -851,6 +976,7 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
                 inStudy={inStudy}
                 diffActions={diffActions}
                 terminalActions={terminalActions}
+                terminalUnavailableDetail={terminalUnavailableDetail}
                 requestedView={requestedView}
                 contextTargetId={contextTargetId}
                 onContextTargetChange={setContextTargetId}

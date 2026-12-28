@@ -31,7 +31,7 @@ import { messageMarkIds } from '@/lib/message-marks';
 import { useLiveStore } from '@/store/live-store';
 import { plural, t } from '@lingui/core/macro';
 import { withAskingCall, withForkSessionLink } from './archive-orchestration-model';
-import { snapshotSessionSurfaces, type ArchiveSnapshot } from './archive-pieces';
+import { resolveArchiveSessionSurfaces, type ArchiveSnapshot } from './archive-pieces';
 
 export interface ArchiveTranscriptView {
   messages: unknown[];
@@ -148,7 +148,7 @@ export function ArchiveConversation({
       ]?.json as { artifact?: unknown } | undefined;
       return capturedArtifact?.artifact ? artifactSchema.parse(capturedArtifact.artifact) : artifact;
     });
-    const sessionSurfaces = snapshotSessionSurfaces(snapshot, sessionId);
+    const resolvedSurfaces = resolveArchiveSessionSurfaces(snapshot, sessionId, view.surfaces);
     return {
       messages,
       feedback,
@@ -157,11 +157,7 @@ export function ArchiveConversation({
       tasks: index(view.tasks.map((value) => taskSchema.parse(value))),
       subagents: index(view.subagents.map((value) => subagentSchema.parse(value))),
       artifacts: index(artifacts),
-      surfaces: index(
-        (sessionSurfaces.length > 0 ? sessionSurfaces : view.surfaces).map((value) =>
-          a2uiSurfaceSchema.parse(value),
-        ),
-      ),
+      surfaces: index(resolvedSurfaces.map((value) => a2uiSurfaceSchema.parse(value))),
     };
   }, [sessionId, snapshot, view]);
 

@@ -1019,27 +1019,31 @@ fn unpack_model_archive(
             continue;
         }
 
-        let entry_path = entry
-            .path()
-            .map_err(|err| format!("Invalid path in model archive: {err}"))?;
+        let file_name = {
+            let entry_path = entry
+                .path()
+                .map_err(|err| format!("Invalid path in model archive: {err}"))?;
 
-        // Reject any archive entry containing path traversal components.
-        if entry_path.components().any(|c| {
-            matches!(
-                c,
-                Component::ParentDir | Component::RootDir | Component::Prefix(_)
-            )
-        }) {
-            continue;
-        }
+            // Reject any archive entry containing path traversal components.
+            if entry_path.components().any(|c| {
+                matches!(
+                    c,
+                    Component::ParentDir | Component::RootDir | Component::Prefix(_)
+                )
+            }) {
+                continue;
+            }
 
-        let Some(file_name) = entry_path.file_name().and_then(|n| n.to_str()) else {
-            continue;
+            let Some(name) = entry_path.file_name().and_then(|n| n.to_str()) else {
+                continue;
+            };
+
+            let Some(&required_name) = REQUIRED_MODEL_FILES.iter().find(|&&req| req == name) else {
+                continue;
+            };
+
+            required_name
         };
-
-        if !REQUIRED_MODEL_FILES.contains(&file_name) {
-            continue;
-        }
 
         let dest = staging_dir.join(file_name);
         let mut out_file =

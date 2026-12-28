@@ -108,8 +108,14 @@ pub(crate) enum DaemonOutcome {
     /// gone without needing a hard kill.
     StoppedCleanly(u32),
     /// Zero live clients; the clean stop did not confirm in time (or this
-    /// platform has no clean-stop path) and the daemon was hard-killed.
+    /// platform has no clean-stop path) and the daemon was confirmed dead after
+    /// a hard kill.
     StoppedByForce(u32),
+    /// Zero live clients; termination was attempted but process exit could not
+    /// be confirmed within the wait budget (for example `OpenProcess` access
+    /// denied, `TerminateProcess` failure, `WAIT_FAILED`, or timeout). The
+    /// matching daemon pidfile is preserved for recovery.
+    StopUnconfirmed(u32),
 }
 
 /// Quit-time release: prune the client registry, and if this desktop's own
@@ -151,13 +157,29 @@ fn decide_and_act(state_dir: &Path) -> DaemonOutcome {
         return DaemonOutcome::AlreadyGone;
     };
     if !clio_core_registry::pid_is_alive(daemon.pid, daemon.created_at) {
-        clio_core_registry::remove_daemon_pidfile(state_dir);
+        clio_core_registry::remove_daemon_pidfile_if_matches(state_dir, &daemon);
         return DaemonOutcome::AlreadyGone;
     }
     let outcome = stop_daemon(state_dir, &daemon);
-    clio_core_registry::remove_daemon_pidfile(state_dir);
-    #[cfg(windows)]
-    wait_for_daemon_log_pumps_eof(state_dir, Duration::from_millis(500));
+    match outcome {
+        DaemonOutcome::StoppedCleanly(_) | DaemonOutcome::StoppedByForce(_) => {
+            let removed = clio_core_registry::remove_daemon_pidfile_if_matches(state_dir, &daemon);
+            #[cfg(windows)]
+            if removed || clio_core_registry::read_daemon_pidfile(state_dir).is_none() {
+                wait_for_daemon_log_pumps_eof(state_dir, Duration::from_millis(500));
+            }
+            #[cfg(not(windows))]
+            let _ = removed;
+        }
+        DaemonOutcome::AlreadyGone => {
+            clio_core_registry::remove_daemon_pidfile_if_matches(state_dir, &daemon);
+        }
+        DaemonOutcome::StopUnconfirmed(_) | DaemonOutcome::LiveClientsPresent(_) => {
+            // Preserve the matching daemon pidfile for recovery when exit is
+            // unconfirmed; avoid waiting on log-pump EOF for a daemon that may
+            // still be running.
+        }
+    }
     outcome
 }
 
@@ -281,8 +303,11 @@ fn windows_stop_daemon(state_dir: &Path, daemon: &DaemonPid) -> DaemonOutcome {
     if !clio_core_registry::pid_is_alive(pid, daemon.created_at) {
         return DaemonOutcome::StoppedCleanly(pid);
     }
-    windows_terminate_and_wait(pid, WINDOWS_TERMINATE_WAIT_TIMEOUT);
-    DaemonOutcome::StoppedByForce(pid)
+    if windows_terminate_and_wait(pid, WINDOWS_TERMINATE_WAIT_TIMEOUT) {
+        DaemonOutcome::StoppedByForce(pid)
+    } else {
+        DaemonOutcome::StopUnconfirmed(pid)
+    }
 }
 
 /// Clean-stop-then-kill on Unix: no bundled daemon exe-path resolution

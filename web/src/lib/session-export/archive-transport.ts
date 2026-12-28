@@ -41,7 +41,8 @@ export interface ArchiveTranscripts {
   >;
 }
 
-const MESSAGES_PATH = /^\/v1\/sessions\/([^/?]+)\/messages(?:\?.*)?$/u;
+const MESSAGES_PATH = /^\/v1\/sessions\/([^/?]+)\/messages(?:\?(.*))?$/u;
+const SESSION_A2UI_SURFACES_PATH = /^\/v1\/sessions\/([^/?]+)\/a2ui\/surfaces(?:\?(.*))?$/u;
 const SESSION_TOOLS_PATH = /^\/v1\/sessions\/([^/?]+)\/tools\?(.+)$/u;
 const SCIENCE_LOG_PATH = /^\/v1\/sessions\/([^/?]+)\/science-log$/u;
 const SCIENCE_LOG_KEY = /^GET \/v1\/sessions\/([^/?]+)\/science-log$/u;
@@ -104,6 +105,19 @@ function scienceLogProvesSession(scienceLog: unknown, sessionId: string): boolea
   return branches.some((branch) => record(branch)?.['session_id'] === sessionId);
 }
 
+function scienceLogMatchesRequest(
+  scienceLog: unknown,
+  requestedSessionId: string,
+  hadAlias: boolean,
+): boolean {
+  if (scienceLogProvesSession(scienceLog, requestedSessionId)) return true;
+  if (hadAlias) return false;
+  const payload = record(scienceLog);
+  if (!payload || payload['in_study'] === true) return false;
+  const payloadSessionId = payload['session_id'];
+  return payloadSessionId === undefined || payloadSessionId === null || payloadSessionId === '';
+}
+
 /** Read captured responses and query captured tables; never contacts a live service. */
 export class ArchiveTransport implements ClioTransport {
   /** Each embedded file is decoded once, on its first read. */
@@ -138,10 +152,17 @@ export class ArchiveTransport implements ClioTransport {
   private async resolveEntryJson(
     entry: ArchiveRecordedResponse | undefined,
   ): Promise<unknown> {
-    if (!entry || entry.error || entry.same_as) return undefined;
-    if (entry.json !== undefined) return entry.json;
-    if (entry.piece_json !== undefined && this.pieceStore) {
-      return this.pieceStore.loadJsonPiece(entry.piece_json);
+    let current = entry;
+    const visited = new Set<ArchiveRecordedResponse>();
+    for (let hops = 0; current?.same_as && hops < 4; hops += 1) {
+      if (visited.has(current)) return undefined;
+      visited.add(current);
+      current = this.snapshot.responses[current.same_as];
+    }
+    if (!current || current.error || current.same_as) return undefined;
+    if (current.json !== undefined) return current.json;
+    if (current.piece_json !== undefined && this.pieceStore) {
+      return this.pieceStore.loadJsonPiece(current.piece_json);
     }
     return undefined;
   }
@@ -188,6 +209,23 @@ export class ArchiveTransport implements ClioTransport {
     if (toolBodies !== undefined) return request.decode(toolBodies);
     const transcript = await this.transcript(request);
     if (transcript !== undefined) return request.decode(transcript);
+    // Validate `scope=active` surface reads through `syntheticGet` even if a legacy
+    // archive stored an unscoped durable payload under the `?scope=active` key;
+    // fail closed if neither an explicit `scope: 'active'` capture nor an active
+    // view is available.
+    const a2uiSurfacesMatch = request.path.match(SESSION_A2UI_SURFACES_PATH);
+    if (
+      a2uiSurfacesMatch &&
+      new URLSearchParams(a2uiSurfacesMatch[2] ?? '').get('scope') === 'active'
+    ) {
+      const synthetic = await this.syntheticGet(request);
+      if (synthetic !== undefined) return request.decode(synthetic);
+      throw new TransportError(
+        'This content was not captured in the archive. See export coverage.',
+        404,
+        'archive_content_unavailable',
+      );
+    }
     let key = sessionReviewRequestKey(request.method, request.path);
     let response: ArchiveRecordedResponse | undefined = this.snapshot.responses[key];
     const hadAlias = Boolean(response?.same_as);
@@ -209,7 +247,16 @@ export class ArchiveTransport implements ClioTransport {
       aliasBroken = true;
       response = undefined;
     }
-    if (response && !response.same_as) return this.resolveResponse(request, response);
+    if (response && !response.same_as) {
+      if (hadAlias && SCIENCE_LOG_PATH.test(request.path) && !SCIENCE_LOG_KEY.test(key)) {
+        throw new TransportError(
+          'This content was not captured in the archive. See export coverage.',
+          404,
+          'archive_content_unavailable',
+        );
+      }
+      return this.resolveResponse(request, response, hadAlias);
+    }
 
     const scienceLog = await this.rootScienceLogFallback(request.path, {
       hadAlias,
@@ -268,6 +315,7 @@ export class ArchiveTransport implements ClioTransport {
   private async resolveResponse<T>(
     request: TransportRequest<T>,
     response: ArchiveRecordedResponse,
+    hadAlias = false,
   ): Promise<T> {
     if (response.error)
       throw new TransportError(
@@ -302,6 +350,17 @@ export class ArchiveTransport implements ClioTransport {
     }
     if (request.responseType === 'text' && value instanceof Uint8Array)
       value = new TextDecoder().decode(value);
+    const scienceLogMatch = request.path.match(SCIENCE_LOG_PATH);
+    if (scienceLogMatch) {
+      const requestedSessionId = decodeSessionId(scienceLogMatch[1]!);
+      if (!requestedSessionId || !scienceLogMatchesRequest(value, requestedSessionId, hadAlias)) {
+        throw new TransportError(
+          'This content was not captured in the archive. See export coverage.',
+          404,
+          'archive_content_unavailable',
+        );
+      }
+    }
     return request.decode(value);
   }
 
@@ -487,6 +546,57 @@ export class ArchiveTransport implements ClioTransport {
       }
     }
 
+    const a2uiSurfaces = request.path.match(SESSION_A2UI_SURFACES_PATH);
+    if (a2uiSurfaces) {
+      const rawSid = a2uiSurfaces[1]!;
+      const sid = decodeSessionId(rawSid);
+      const params = new URLSearchParams(a2uiSurfaces[2] ?? '');
+      const activeScope = params.get('scope') === 'active';
+      const fallbackKeys = activeScope
+        ? [
+            `GET /v1/sessions/${rawSid}/a2ui/surfaces?scope=active`,
+            `GET /v1/sessions/${rawSid}/a2ui/surfaces`,
+          ]
+        : [
+            `GET /v1/sessions/${rawSid}/a2ui/surfaces`,
+            `GET /v1/sessions/${rawSid}/a2ui/surfaces?scope=active`,
+          ];
+      let capturedUnscoped: Record<string, unknown> | undefined;
+      for (const key of fallbackKeys) {
+        const resolved = record(await this.resolveEntryJson(this.snapshot.responses[key]));
+        if (!resolved) continue;
+        if (!activeScope || resolved.scope === 'active') return resolved;
+        capturedUnscoped ??= resolved;
+      }
+      if (sid) {
+        // Older archives may have captured an unscoped durable `/a2ui/surfaces`
+        // response; prefer the archive's `export-review` view surfaces (already
+        // active-projected by the server) when answering `?scope=active`.
+        const view =
+          this.transcripts.views?.[sid] ??
+          (this.pieceStore?.sessionEntry(sid)
+            ? await this.pieceStore.loadSessionView(sid)
+            : undefined);
+        if (view?.surfaces) {
+          return {
+            ...(activeScope ? { scope: 'active' } : {}),
+            surfaces: view.surfaces,
+            degradations: [],
+          };
+        }
+        // Fail closed on `?scope=active` when neither a scoped active capture nor an
+        // active-branch view exists — never leak raw durable rows into active reads.
+        if (activeScope) return undefined;
+        if (capturedUnscoped) return capturedUnscoped;
+        const sessionSurfaces = this.snapshot.sessions?.[sid];
+        if (Array.isArray(sessionSurfaces)) {
+          return { surfaces: sessionSurfaces, degradations: [] };
+        }
+      } else if (!activeScope && capturedUnscoped) {
+        return capturedUnscoped;
+      }
+    }
+
     return undefined;
   }
 
@@ -542,6 +652,8 @@ export class ArchiveTransport implements ClioTransport {
     const match = request.path.match(MESSAGES_PATH);
     if (!match) return undefined;
     const sessionId = decodeURIComponent(match[1]!);
+    const params = new URLSearchParams(match[2] ?? '');
+    const activeScope = params.get('scope') === 'active';
     const view =
       this.transcripts.views?.[sessionId] ??
       (this.pieceStore?.sessionEntry(sessionId)
@@ -549,6 +661,7 @@ export class ArchiveTransport implements ClioTransport {
         : undefined);
     if (!view) return undefined;
     return {
+      ...(activeScope ? { scope: 'active' } : {}),
       messages: view.messages,
       tools: view.tools ?? [],
       tasks: view.tasks ?? [],

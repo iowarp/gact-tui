@@ -39,9 +39,12 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { DiffLines } from '@/components/clio/diff-lines';
 import { NamedTooltip } from '@/components/clio/primitives/icon-button';
-import { ExternalAgentRequestError } from '@/lib/external-agents';
+import { ExternalAgentRequestError, sessionExternalAgentMeta } from '@/lib/external-agents';
+import { useLiveStore } from '@/store/live-store';
 import { cn } from '@/lib/utils';
 import {
+  isCodeRewindRecoveryError,
+  isCodeWorktreeMissingError,
   useCodeGitCommit,
   useCodeGitCreatePr,
   useCodeGitDiff,
@@ -80,15 +83,15 @@ function splitFilePath(path: string): { dir: string; name: string } {
 function statusBadgeStyle(status: string): string {
   const code = status.trim().toUpperCase();
   if (code.startsWith('A') || code === '?' || code === '??') {
-    return 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300';
+    return 'border-success/30 bg-success/10 text-success-foreground';
   }
   if (code.startsWith('D')) {
-    return 'border-destructive/30 bg-destructive/10 text-destructive';
+    return 'border-destructive/30 bg-destructive/10 text-destructive-foreground';
   }
   if (code.startsWith('R')) {
-    return 'border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300';
+    return 'border-info/30 bg-info/10 text-info-foreground';
   }
-  return 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300';
+  return 'border-warning/30 bg-warning/10 text-warning-foreground';
 }
 
 function shortStatusCode(status: string, untracked?: boolean): string {
@@ -109,7 +112,7 @@ function CodeDiffInspectorBody({
 }: CodeDiffInspectorProps) {
   const { t } = useLingui();
   const [againstBase, setAgainstBase] = useState(true);
-  const [expandedFile, setExpandedFile] = useState<string | null>(null);
+  const [selectedFile, setSelectedFile] = useState<string | null>(null);
   const [commitsOpen, setCommitsOpen] = useState(false);
   const [notice, setNotice] = useState<ActionNotice | null>(null);
   const [actionError, setActionError] = useState<unknown>(null);
@@ -142,23 +145,10 @@ function CodeDiffInspectorBody({
   const status = statusQuery.data;
 
   const summaryDiffQuery = useCodeGitDiff(sessionId, {
-    enabled: Boolean(sessionId && status?.is_git_repo && againstBase),
-    againstBase: true,
-    includeUntracked: true,
-  });
-
-  const fileDiffQuery = useCodeGitDiff(sessionId, {
-    enabled: Boolean(sessionId && status?.is_git_repo && expandedFile),
-    path: expandedFile ?? undefined,
+    enabled: Boolean(sessionId && status?.is_git_repo && (againstBase || selectedFile === null)),
     againstBase,
     includeUntracked: true,
   });
-
-  const commitMutation = useCodeGitCommit(sessionId);
-  const revertMutation = useCodeGitRevert(sessionId);
-  const pushMutation = useCodeGitPush(sessionId);
-  const prMutation = useCodeGitCreatePr(sessionId);
-  const landMutation = useCodeGitLand(sessionId);
 
   const displayedFiles = useMemo<CodeGitChangedFile[]>(() => {
     const workingFiles = status?.files ?? [];
@@ -190,10 +180,23 @@ function CodeDiffInspectorBody({
     return Array.from(byPath.values()).sort((a, b) => a.path.localeCompare(b.path));
   }, [status?.files, summaryDiffQuery.data?.files, againstBase]);
 
-  const activeExpandedFile =
-    expandedFile && displayedFiles.some((file) => file.path === expandedFile)
-      ? expandedFile
+  const activeSelectedFile =
+    selectedFile && displayedFiles.some((file) => file.path === selectedFile)
+      ? selectedFile
       : null;
+
+  const fileDiffQuery = useCodeGitDiff(sessionId, {
+    enabled: Boolean(sessionId && status?.is_git_repo && activeSelectedFile),
+    path: activeSelectedFile ?? undefined,
+    againstBase,
+    includeUntracked: true,
+  });
+
+  const commitMutation = useCodeGitCommit(sessionId);
+  const revertMutation = useCodeGitRevert(sessionId);
+  const pushMutation = useCodeGitPush(sessionId);
+  const prMutation = useCodeGitCreatePr(sessionId);
+  const landMutation = useCodeGitLand(sessionId);
 
   const defaultRemote = useMemo(() => {
     const remotes = status?.remotes ?? [];
@@ -205,9 +208,14 @@ function CodeDiffInspectorBody({
   const isDetached = Boolean(status?.detached);
   const hasBaseBranch = Boolean(status?.base_branch);
   const isGitRepo = Boolean(status?.is_git_repo);
-  const isWorktreeMissing =
-    statusQuery.error instanceof ExternalAgentRequestError &&
-    statusQuery.error.code === 'code_worktree_missing';
+  const isWorktreeMissing = isCodeWorktreeMissingError(statusQuery.error);
+  const liveSession = useLiveStore((state) => state.entities.sessions[sessionId]);
+  const isSessionRunning = liveSession?.state === 'running';
+  const hasPendingRewindMeta = Boolean(
+    sessionExternalAgentMeta(liveSession?.metadata)?.pendingRewind,
+  );
+  const isRewindRecovery =
+    isCodeRewindRecoveryError(statusQuery.error) || hasPendingRewindMeta;
 
   const anyMutating =
     commitMutation.isPending ||
@@ -216,51 +224,65 @@ function CodeDiffInspectorBody({
     prMutation.isPending ||
     landMutation.isPending;
 
+  const runningGuardReason = isSessionRunning
+    ? t`Wait for the active run to finish before running Git operations.`
+    : undefined;
+
   const commitDisabledReason = !isGitRepo
     ? t`Not a Git repository`
-    : !hasWorkingChanges
-      ? t`No uncommitted changes to commit`
-      : anyMutating
-        ? t`Another Git operation is running`
-        : undefined;
+    : runningGuardReason
+      ? runningGuardReason
+      : !hasWorkingChanges
+        ? t`No uncommitted changes to commit`
+        : anyMutating
+          ? t`Another Git operation is running`
+          : undefined;
 
   const landDisabledReason = !isGitRepo
     ? t`Not a Git repository`
-    : isDetached
-      ? t`Cannot land from a detached HEAD`
-      : !hasBaseBranch
-        ? t`No base branch is set for this thread`
-        : anyMutating
-          ? t`Another Git operation is running`
-          : undefined;
+    : runningGuardReason
+      ? runningGuardReason
+      : isDetached
+        ? t`Cannot land from a detached HEAD`
+        : !hasBaseBranch
+          ? t`No base branch is set for this thread`
+          : anyMutating
+            ? t`Another Git operation is running`
+            : undefined;
 
   const pushDisabledReason = !isGitRepo
     ? t`Not a Git repository`
-    : isDetached
-      ? t`Cannot push from a detached HEAD`
-      : !hasRemote
-        ? t`No Git remote is configured`
-        : anyMutating
-          ? t`Another Git operation is running`
-          : undefined;
+    : runningGuardReason
+      ? runningGuardReason
+      : isDetached
+        ? t`Cannot push from a detached HEAD`
+        : !hasRemote
+          ? t`No Git remote is configured`
+          : anyMutating
+            ? t`Another Git operation is running`
+            : undefined;
 
   const prDisabledReason = !isGitRepo
     ? t`Not a Git repository`
-    : isDetached
-      ? t`Cannot create a pull request from a detached HEAD`
-      : !hasRemote
-        ? t`No Git remote is configured`
-        : anyMutating
-          ? t`Another Git operation is running`
-          : undefined;
+    : runningGuardReason
+      ? runningGuardReason
+      : isDetached
+        ? t`Cannot create a pull request from a detached HEAD`
+        : !hasRemote
+          ? t`No Git remote is configured`
+          : anyMutating
+            ? t`Another Git operation is running`
+            : undefined;
 
   const revertAllDisabledReason = !isGitRepo
     ? t`Not a Git repository`
-    : !hasWorkingChanges
-      ? t`No uncommitted changes to revert`
-      : anyMutating
-        ? t`Another Git operation is running`
-        : undefined;
+    : runningGuardReason
+      ? runningGuardReason
+      : !hasWorkingChanges
+        ? t`No uncommitted changes to revert`
+        : anyMutating
+          ? t`Another Git operation is running`
+          : undefined;
 
   const describeFileStatus = (file: CodeGitChangedFile): string => {
     if (file.untracked) return t`Untracked`;
@@ -274,8 +296,8 @@ function CodeDiffInspectorBody({
   const handleRefresh = () => {
     setActionError(null);
     void statusQuery.refetch();
-    if (againstBase) void summaryDiffQuery.refetch();
-    if (expandedFile) void fileDiffQuery.refetch();
+    if (againstBase || activeSelectedFile === null) void summaryDiffQuery.refetch();
+    if (activeSelectedFile) void fileDiffQuery.refetch();
   };
 
   const handleOpenCommit = () => {
@@ -442,10 +464,11 @@ function CodeDiffInspectorBody({
     }
   };
 
+  const activeDiffQuery = activeSelectedFile ? fileDiffQuery : summaryDiffQuery;
   const unifiedDiff =
-    fileDiffQuery.data?.unified_diff ??
-    fileDiffQuery.data?.diff_text ??
-    fileDiffQuery.data?.patch ??
+    activeDiffQuery.data?.unified_diff ??
+    activeDiffQuery.data?.diff_text ??
+    activeDiffQuery.data?.patch ??
     '';
 
   if (statusQuery.isLoading && !status) {
@@ -464,6 +487,32 @@ function CodeDiffInspectorBody({
         <p className="text-xs text-muted-foreground">
           {t`Start a new code thread to create a fresh isolated worktree.`}
         </p>
+      </div>
+    );
+  }
+
+  if (isRewindRecovery) {
+    const recoveryError = isCodeRewindRecoveryError(statusQuery.error)
+      ? statusQuery.error
+      : new ExternalAgentRequestError(
+          t`This thread needs rewind recovery before continuing.`,
+          { status: 409, code: 'rewind_recovery_required', recoverable: true },
+        );
+    return (
+      <div className={cn('flex h-full flex-col gap-3 p-4', className)}>
+        <CodeInlineError error={recoveryError} />
+        <div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleRefresh}
+            className="cursor-pointer"
+          >
+            <RefreshIcon className="mr-1.5 size-3.5" />
+            {t`Retry`}
+          </Button>
+        </div>
       </div>
     );
   }
@@ -686,6 +735,16 @@ function CodeDiffInspectorBody({
         </NamedTooltip>
       </div>
 
+      {isSessionRunning ? (
+        <div
+          role="status"
+          className="flex items-center gap-2 border-b border-border/80 bg-muted/20 px-3 py-1.5 text-[11px] text-muted-foreground"
+        >
+          <Loader2Icon className="size-3 shrink-0 animate-spin" />
+          <span>{t`Wait for the active run to finish before running Git operations.`}</span>
+        </div>
+      ) : null}
+
       {/* Action feedback / errors */}
       {actionError ? (
         <div className="border-b border-border/80 px-3 py-2">
@@ -740,14 +799,14 @@ function CodeDiffInspectorBody({
         </div>
       ) : null}
 
-      {/* Scrollable files + inline diff + commits */}
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      {/* Split changed-file list + full-height virtualized diff pane + recent commits */}
+      <div className="flex min-h-0 flex-1 flex-col">
         {!isGitRepo ? (
-          <div className="p-6 text-center text-xs text-muted-foreground">
+          <div className="flex-1 p-6 text-center text-xs text-muted-foreground">
             {t`This folder is not a Git repository, so branch diffs and Git actions are unavailable.`}
           </div>
         ) : displayedFiles.length === 0 ? (
-          <div className="space-y-1 p-6 text-center">
+          <div className="flex-1 space-y-1 p-6 text-center">
             <p className="text-sm font-medium text-foreground">{t`No changed files`}</p>
             <p className="text-xs text-muted-foreground">
               {againstBase && hasBaseBranch
@@ -756,35 +815,51 @@ function CodeDiffInspectorBody({
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-border/70">
-            {displayedFiles.map((file) => {
-              const isExpanded = activeExpandedFile === file.path;
-              const { dir, name } = splitFilePath(file.path);
-              const workingMatch = status?.files.find((f) => f.path === file.path);
-              const canRevertFile = Boolean(workingMatch) && !anyMutating;
+          <div className="flex min-h-0 flex-1 flex-col">
+            {/* Compact scrollable file list */}
+            <div className="max-h-[34%] shrink-0 divide-y divide-border/70 overflow-y-auto border-b border-border/80">
+              {displayedFiles.length > 1 ? (
+                <button
+                  type="button"
+                  onClick={() => setSelectedFile(null)}
+                  aria-pressed={activeSelectedFile === null}
+                  className={cn(
+                    'flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-1.5 text-left text-xs transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    activeSelectedFile === null
+                      ? 'bg-muted/50 font-medium text-foreground'
+                      : 'text-muted-foreground',
+                  )}
+                >
+                  <span>{t`Changed files`}</span>
+                  <span className="font-mono text-[11px] tabular-nums">
+                    {displayedFiles.length}
+                  </span>
+                </button>
+              ) : null}
 
-              return (
-                <div key={file.path} className="bg-background">
+              {displayedFiles.map((file) => {
+                const isSelected = activeSelectedFile === file.path;
+                const { dir, name } = splitFilePath(file.path);
+                const workingMatch = status?.files.find((f) => f.path === file.path);
+                const isDeleted = file.status.trim().toUpperCase().startsWith('D');
+                const canRevertFile = Boolean(workingMatch) && !anyMutating && !isSessionRunning;
+
+                return (
                   <div
+                    key={file.path}
                     className={cn(
-                      'group flex items-center gap-2 px-3 py-2 text-xs transition-colors hover:bg-muted/40',
-                      isExpanded && 'bg-muted/50',
+                      'group flex items-center gap-2 bg-background px-3 py-1.5 text-xs transition-colors hover:bg-muted/40',
+                      isSelected && 'bg-muted/50',
                     )}
                   >
                     <button
                       type="button"
                       onClick={() =>
-                        setExpandedFile((current) => (current === file.path ? null : file.path))
+                        setSelectedFile((current) => (current === file.path ? null : file.path))
                       }
-                      aria-expanded={isExpanded}
-                      className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
+                      aria-pressed={isSelected}
+                      className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xs text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      {isExpanded ? (
-                        <ChevronDownIcon className="size-3.5 shrink-0 text-muted-foreground" />
-                      ) : (
-                        <ChevronRightIcon className="size-3.5 shrink-0 text-muted-foreground" />
-                      )}
-
                       <NamedTooltip label={describeFileStatus(file)}>
                         <span
                           className={cn(
@@ -804,11 +879,9 @@ function CodeDiffInspectorBody({
                       </span>
 
                       {file.insertions > 0 || file.deletions > 0 ? (
-                        <span className="shrink-0 font-mono text-[11px]">
+                        <span className="shrink-0 font-mono text-[11px] tabular-nums">
                           {file.insertions > 0 ? (
-                            <span className="text-success">
-                              +{file.insertions}
-                            </span>
+                            <span className="text-success">+{file.insertions}</span>
                           ) : null}
                           {file.insertions > 0 && file.deletions > 0 ? ' ' : null}
                           {file.deletions > 0 ? (
@@ -819,7 +892,7 @@ function CodeDiffInspectorBody({
                     </button>
 
                     <div className="flex shrink-0 items-center gap-1">
-                      {onOpenFile ? (
+                      {onOpenFile && !isDeleted ? (
                         <NamedTooltip label={t`Open file in worktree`}>
                           <Button
                             type="button"
@@ -836,9 +909,11 @@ function CodeDiffInspectorBody({
 
                       <NamedTooltip
                         label={
-                          canRevertFile
-                            ? t`Revert changes to ${name}`
-                            : t`Only uncommitted changes can be reverted`
+                          isSessionRunning
+                            ? t`Wait for the active run to finish before running Git operations.`
+                            : canRevertFile
+                              ? t`Revert changes to ${name}`
+                              : t`Only uncommitted changes can be reverted`
                         }
                       >
                         <span className="inline-flex">
@@ -864,43 +939,63 @@ function CodeDiffInspectorBody({
                       </NamedTooltip>
                     </div>
                   </div>
+                );
+              })}
+            </div>
 
-                  {isExpanded ? (
-                    <div className="border-t border-border/60 bg-muted/10">
-                      {fileDiffQuery.isLoading ? (
-                        <div className="flex items-center gap-2 px-4 py-3 text-xs text-muted-foreground">
-                          <Loader2Icon className="size-3.5 animate-spin" />
-                          {t`Loading diff...`}
-                        </div>
-                      ) : fileDiffQuery.isError ? (
-                        <div className="p-3">
-                          <CodeInlineError error={fileDiffQuery.error} />
-                        </div>
-                      ) : unifiedDiff.trim() ? (
-                        <div>
-                          <DiffLines unified={unifiedDiff} className="max-h-[420px]" />
-                          {fileDiffQuery.data?.truncated ? (
-                            <p className="border-t border-border/60 px-3 py-1.5 text-[11px] text-muted-foreground">
-                              {t`Diff output was truncated for display.`}
-                            </p>
-                          ) : null}
-                        </div>
-                      ) : (
-                        <p className="px-4 py-3 text-xs text-muted-foreground">
-                          {t`No textual diff available for this file.`}
-                        </p>
-                      )}
-                    </div>
+            {/* Full-height virtualized diff pane filling 50% and 100% right panel heights */}
+            <div className="flex min-h-0 flex-1 flex-col bg-background">
+              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border/60 bg-muted/15 px-3 py-1.5 text-[11px] text-muted-foreground">
+                <span className="min-w-0 truncate font-mono">
+                  {activeSelectedFile ?? t`Changed files`}
+                </span>
+                {activeSelectedFile &&
+                onOpenFile &&
+                !displayedFiles
+                  .find((f) => f.path === activeSelectedFile)
+                  ?.status.trim()
+                  .toUpperCase()
+                  .startsWith('D') ? (
+                  <button
+                    type="button"
+                    onClick={() => onOpenFile(activeSelectedFile)}
+                    className="shrink-0 cursor-pointer font-sans text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                  >
+                    {t`Open file in worktree`}
+                  </button>
+                ) : null}
+              </div>
+
+              {activeDiffQuery.isLoading ? (
+                <div className="flex flex-1 items-center justify-center gap-2 px-4 py-6 text-xs text-muted-foreground">
+                  <Loader2Icon className="size-3.5 animate-spin" />
+                  {t`Loading diff...`}
+                </div>
+              ) : activeDiffQuery.isError ? (
+                <div className="p-3">
+                  <CodeInlineError error={activeDiffQuery.error} />
+                </div>
+              ) : unifiedDiff.trim() ? (
+                <div className="flex min-h-0 flex-1 flex-col">
+                  <DiffLines unified={unifiedDiff} className="min-h-0 flex-1" />
+                  {activeDiffQuery.data?.truncated ? (
+                    <p className="shrink-0 border-t border-border/60 px-3 py-1.5 text-[11px] text-muted-foreground">
+                      {t`Diff output was truncated for display.`}
+                    </p>
                   ) : null}
                 </div>
-              );
-            })}
+              ) : (
+                <p className="px-4 py-6 text-center text-xs text-muted-foreground">
+                  {t`No textual diff available for this file.`}
+                </p>
+              )}
+            </div>
           </div>
         )}
 
         {/* Recent commits section */}
         {isGitRepo && status && status.commits.length > 0 ? (
-          <div className="border-t border-border/80">
+          <div className="shrink-0 border-t border-border/80">
             <button
               type="button"
               onClick={() => setCommitsOpen((open) => !open)}
@@ -918,7 +1013,7 @@ function CodeDiffInspectorBody({
               </span>
             </button>
             {commitsOpen ? (
-              <ul className="divide-y divide-border/50 border-t border-border/60 px-3 py-1">
+              <ul className="max-h-48 divide-y divide-border/50 overflow-y-auto border-t border-border/60 px-3 py-1">
                 {status.commits.map((commit) => (
                   <li key={commit.sha} className="flex items-baseline gap-2 py-1.5 text-xs">
                     <span className="shrink-0 font-mono text-[11px] text-muted-foreground">

@@ -5,6 +5,29 @@ import {
   type RunState,
   type SubagentRun,
 } from '@clio/core/v3';
+import { settledTaskStatus } from '@/components/clio/flow-run-presentation';
+import { taskFlow } from '@/components/clio/task-flow-state';
+
+/**
+ * Classify whether an `AsyncProcess` record authoritatively has a CLIO flow,
+ * authoritatively has no flow, or is still ambiguous (non-terminal without flow metadata).
+ */
+export function classifyProcessFlow(
+  task: Pick<AsyncProcess, 'flow' | 'live_state' | 'status' | 'task_kind'> | undefined,
+): 'flow' | 'non-flow' | 'ambiguous' {
+  if (!task) return 'ambiguous';
+  if (taskFlow(task)) return 'flow';
+  if (task.flow?.id === 'react') return 'non-flow';
+  if (
+    settledTaskStatus({
+      live_state: task.live_state ?? '',
+      status: task.status ?? '',
+    })
+  ) {
+    return 'non-flow';
+  }
+  return 'ambiguous';
+}
 
 /** Filter operational work while keeping unresolved executions visible for inspection. */
 export function matchesRunState(state: RunState, filter: string): boolean {
@@ -69,8 +92,18 @@ export function mergeSessionSubagents(
   const merged = tasks.map((task) => {
     const id = task.handle ?? task.handle_id ?? task.id;
     const fromLive = liveById.get(id);
+    const { has_flow: liveHasFlow, ...fromLiveRest } = fromLive ?? {};
+    const flowClass = classifyProcessFlow(task);
+    const hasFlow =
+      flowClass === 'flow'
+        ? true
+        : flowClass === 'non-flow'
+          ? false
+          : liveHasFlow === true
+            ? true
+            : undefined;
     return {
-      ...fromLive,
+      ...fromLiveRest,
       id,
       session_id: task.parent_session_id ?? task.owner_session_id ?? '',
       child_session_id: task.child_session_id ?? task.owner_session_id,
@@ -79,6 +112,7 @@ export function mergeSessionSubagents(
       state: operationalRunStateSchema.parse(task.live_state || task.status),
       task: task.description ?? fromLive?.task,
       model_choice: task.model_choice ?? fromLive?.model_choice,
+      ...(hasFlow !== undefined ? { has_flow: hasFlow } : {}),
       ...(task.error_reason ? { summary: task.error_reason } : {}),
     };
   });

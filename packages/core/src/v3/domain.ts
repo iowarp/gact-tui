@@ -397,6 +397,8 @@ export interface SubagentRun {
   result?: string;
   duration_ms?: number;
   model_choice?: ModelChoice;
+  /** Authoritative flow presence from task/process metadata when known. */
+  has_flow?: boolean;
   origin?: {
     kind: 'skill';
     name: string;
@@ -518,6 +520,8 @@ export interface AsyncProcess {
   parent_session_id?: string;
   child_session_id?: string;
   parent_turn_id?: string;
+  /** Server-confirmed membership in the session's current active transcript branch. */
+  in_active_transcript?: boolean;
   task_path?: string[];
   handle_id?: string;
   host?: string;
@@ -757,10 +761,20 @@ export interface PermissionLedgerItem {
   resolved_at?: string;
 }
 
+export type A2UISurfaceScope = 'durable' | 'active';
+
+export interface A2UISurfaceListSnapshot {
+  surfaces: A2UISurface[];
+  /** Present when the server explicitly honored `scope` (`"active"` or `"durable"`). */
+  scope?: A2UISurfaceScope;
+}
+
 export interface TranscriptSnapshot {
   cursor?: string;
   /** Set on a bounded page when older messages remain: request `before` this id. */
   next_cursor?: string | null;
+  /** Present when the server explicitly honored `scope` (`"active"` or `"durable"`). */
+  scope?: A2UISurfaceScope;
   messages: Message[];
   tools: ToolInvocation[];
   tasks: Task[];
@@ -782,6 +796,7 @@ export interface SessionPage {
 export interface TranscriptPageOptions {
   limit?: number;
   before?: string;
+  scope?: A2UISurfaceScope;
 }
 
 /** An inclusive byte range of a file, or its last `suffix` bytes. */

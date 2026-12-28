@@ -234,6 +234,7 @@ export function ClioMoreDetailsPanel({
             <ClioConversation
               actionLifecycles={entities.a2ui_action_lifecycles}
               artifacts={entities.artifacts}
+              authoritativeActiveSurfaces={transcript.data?.scope === 'active'}
               earlier={exchangeEarlier}
               error={recovery.conversationError}
               loading={transcript.isPending}

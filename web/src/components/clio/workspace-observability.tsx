@@ -26,11 +26,13 @@ export type ObservabilityData = Pick<
   | 'interactions'
   | 'processes'
   | 'runs'
+  | 'session'
   | 'sessionContext'
   | 'sessionObservability'
   | 'subagents'
   | 'tasks'
   | 'tools'
+  | 'transcript'
   | 'workPages'
   | 'workspaceResources'
 >;

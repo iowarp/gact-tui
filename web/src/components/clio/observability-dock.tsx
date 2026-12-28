@@ -4,6 +4,8 @@ import { lazy, Suspense, useContext, useLayoutEffect, useMemo, useRef, useState 
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatDuration } from '@/lib/format';
+import { mergeSessionSubagents } from '@/lib/session-agent-tasks';
+import { withSubagentOrigins } from '@/lib/subagent-origins';
 import { ClioContextCanvasPanel } from './context-canvas-panel';
 import {
   artifactVersionByToolId,
@@ -18,6 +20,14 @@ import { ActivityRecordFooter, ProvenanceSourceBar } from './observability-prove
 import { WorkspaceFoldersBar } from './workspace-folders';
 import { ClioStatus } from './status';
 import { isQuestionWaitTool } from './question-tool-presentation';
+import { taskFlow } from './task-flow-state';
+import {
+  asyncProcessHandle,
+  filterActivityTimelineHistoryProcesses,
+  isDelegatedChildProcess,
+  isDirectRootProcess,
+  processInvocationRef,
+} from './task-history';
 import { getToolStatus, getToolSummary } from './tool-presentation';
 import { compactDuration, toolActivityName, toolTimingFact } from './workbench-activity-model';
 import type { SubagentOpenTarget } from './subagent-card';
@@ -49,6 +59,7 @@ export function ClioObservabilityView({
   contextFrames,
   messages,
   processes,
+  workPages,
   tools,
   runs,
   subagents,
@@ -70,6 +81,8 @@ export function ClioObservabilityView({
   onOpenFile,
   onOpenResource,
   onOpenSubagent,
+  onOpenFlow,
+  onOpenRun,
   executionProvenance,
   provenanceProviders,
   artifactProvenanceProvider,
@@ -122,11 +135,45 @@ export function ClioObservabilityView({
     () => waitActivityContext(tools, toolTurnContext),
     [toolTurnContext, tools],
   );
+  const historyProcessItems = workPages?.history?.items;
+  const eligibleHistoryProcesses = useMemo(
+    () =>
+      filterActivityTimelineHistoryProcesses(historyProcessItems ?? [], {
+        sessionId,
+        messages,
+        tools,
+        runs,
+        subagents,
+        executionProvenance,
+        liveProcesses: processes,
+      }),
+    [
+      executionProvenance,
+      historyProcessItems,
+      messages,
+      processes,
+      runs,
+      sessionId,
+      subagents,
+      tools,
+    ],
+  );
+  const timelineProcesses = useMemo(
+    () => [
+      ...processes.filter((process) => !isDirectRootProcess(process, sessionId)),
+      ...eligibleHistoryProcesses,
+    ],
+    [eligibleHistoryProcesses, processes, sessionId],
+  );
+  const drillInSubagents = useMemo(
+    () => withSubagentOrigins(mergeSessionSubagents(subagents, timelineProcesses), sessions ?? []),
+    [sessions, subagents, timelineProcesses],
+  );
   const activity = useMemo<ObservabilityActivityItem[]>(() => {
     const projected = executionProvenance?.session_lineage;
     const lineageBySession = new Map(projected?.map((owner) => [owner.session_id, owner]) ?? []);
     const processByOwner = new Map(
-      processes
+      timelineProcesses
         .filter(
           (process) =>
             process.kind === 'agent' && (process.owner_session_id || process.child_session_id),
@@ -165,10 +212,10 @@ export function ClioObservabilityView({
         if (
           !turnContext &&
           (((tool.name === 'spawn_agent_task' || tool.name === 'spawn_agents_parallel') &&
-            processes.some((candidate) => candidate.kind === 'agent')) ||
+            timelineProcesses.some((candidate) => candidate.kind === 'agent')) ||
             // A started flow is its process row, labelled as the flow's run.
             ((tool.name === 'run_flow' || tool.name === 'run_workflow') &&
-              processes.some((candidate) => candidate.flow)))
+              timelineProcesses.some((candidate) => Boolean(taskFlow(candidate)))))
         ) {
           return [];
         }
@@ -210,32 +257,63 @@ export function ClioObservabilityView({
       ...(projected && projected.length > 0
         ? childProjectionActivityItems(
             executionProvenance,
-            processes,
+            timelineProcesses,
             knownToolIds,
             onOpenFile,
             tools,
           )
-        : processes.map(
-            (process): ObservabilityActivityItem => ({
+        : timelineProcesses.map((process): ObservabilityActivityItem => {
+            const refId = processInvocationRef(process);
+            const refTurn = refId ? toolTurnContext.get(refId) : undefined;
+            const handle = asyncProcessHandle(process);
+            const opened = process.created_at ? Date.parse(process.created_at) : Number.NaN;
+            const closed = process.updated_at ? Date.parse(process.updated_at) : Number.NaN;
+            const settled = ![
+              'queued',
+              'running',
+              'pending',
+              'waiting_permission',
+              'waiting_user',
+            ].includes(process.live_state);
+            const durationFact =
+              settled && !Number.isNaN(opened) && !Number.isNaN(closed) && closed >= opened
+                ? compactDuration(closed - opened)
+                : undefined;
+            const flowHandle = taskFlow(process) ? handle : undefined;
+            const onActivate =
+              flowHandle && onOpenFlow
+                ? () => onOpenFlow(flowHandle, process.title)
+                : !isDelegatedChildProcess(process, sessionId) && onOpenRun
+                  ? () =>
+                      onOpenRun(
+                        handle,
+                        process.title,
+                        process.owner?.session_id ?? process.owner_session_id ?? sessionId,
+                      )
+                  : undefined;
+            return {
               id: process.id,
               kind: 'process',
               label: process.title,
               detail: asyncProcessDetail(process),
+              fact: durationFact,
               state: process.live_state,
               at: process.updated_at ?? process.created_at,
               groupId:
+                refTurn?.turnId ??
                 process.parent_turn_id ??
                 (process.kind === 'mcp-task' ? `mcp-task:${process.id}` : undefined),
               timing: process.updated_at || process.created_at ? 'event' : undefined,
-              rootSessionId: process.root_session_id,
+              rootSessionId: process.root_session_id ?? sessionId,
               ownerSessionId: process.child_session_id ?? process.owner_session_id,
               ownerLabel: process.title,
-              parentSessionId: process.parent_session_id,
+              parentSessionId: process.parent_session_id ?? sessionId,
               taskId: process.id,
               taskPath: process.task_path,
               depth: process.depth ?? process.task_path?.length,
-            }),
-          )),
+              onActivate,
+            };
+          })),
       ...agentInteractionActivityItems(
         interactions.filter((interaction) => {
           // A native ask_user question already has its own Ask row in `tools`.
@@ -250,7 +328,7 @@ export function ClioObservabilityView({
           }
           return true;
         }),
-        processes,
+        timelineProcesses,
         executionProvenance?.root_session_id ?? executionProvenance?.session_id,
       ),
     ];
@@ -277,7 +355,7 @@ export function ClioObservabilityView({
                 transcriptMessageId: item.transcriptMessageId ?? lifecycleContext.messageId,
               }
             : item;
-        const subagent = findSubagent(subagents, item.taskId, item.ownerSessionId);
+        const subagent = findSubagent(drillInSubagents, item.taskId, item.ownerSessionId);
         return subagent && onOpenSubagent
           ? {
               ...orderedItem,
@@ -290,14 +368,17 @@ export function ClioObservabilityView({
         return byTime;
       });
   }, [
+    drillInSubagents,
     executionProvenance,
     interactions,
     onOpenFile,
+    onOpenFlow,
+    onOpenRun,
     onOpenSubagent,
-    processes,
-    subagentTurnContext,
     runs,
-    subagents,
+    sessionId,
+    subagentTurnContext,
+    timelineProcesses,
     toolTurnContext,
     tools,
     waitTurnContext,
@@ -414,6 +495,7 @@ export function ClioObservabilityView({
             }
             renderHeader={renderHeader}
             turnStartedAt={turnStartedAt}
+            workPages={workPages}
           />
         ) : (
           <>

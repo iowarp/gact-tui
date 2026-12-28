@@ -80,7 +80,11 @@ function StudyViewPanel({
         />
       ) : parsed?.success ? (
         <div className="overflow-x-auto">
-          <ClioA2UISurface readOnly={readOnly || view.read_only} surface={parsed.data} />
+          <ClioA2UISurface
+            readOnly={readOnly || view.read_only}
+            registerClientMetadata={false}
+            surface={parsed.data}
+          />
         </div>
       ) : (
         <StateView kind="error" title={t`This view's dashboard could not be read.`} />

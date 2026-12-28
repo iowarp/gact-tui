@@ -20,8 +20,10 @@ use crate::supervisor_spawn::{spawn_and_probe, SpawnError};
 use crate::supervisor_state::SupervisorState;
 use crate::supervisor_types::{BackendStartupStage, BackendStatus};
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn boot_sidecar(
     state: SupervisorState,
+    generation: u64,
     launcher: PathBuf,
     working_dir: Option<PathBuf>,
     user_dir: Option<PathBuf>,
@@ -29,15 +31,22 @@ pub(crate) fn boot_sidecar(
     app_local_data_dir: Option<PathBuf>,
     setup_choices: Option<SetupChoices>,
 ) {
+    if state.is_boot_cancelled(generation) {
+        return;
+    }
+
     // Fresh transcript for this boot attempt so a later failure's
     // "Open logs" shows only the relevant run.
     reset_boot_log("boot");
     let started = std::time::Instant::now();
 
     // 1. Attach to an existing local server if reachable.
-    state.set_status(BackendStatus::Starting(
-        BackendStartupStage::CheckingExisting,
-    ));
+    if !state.set_status_for_boot(
+        generation,
+        BackendStatus::Starting(BackendStartupStage::CheckingExisting),
+    ) {
+        return;
+    }
     let owns_bundle = runtime_resource_dir
         .as_ref()
         .zip(app_local_data_dir.as_ref())
@@ -49,7 +58,12 @@ pub(crate) fn boot_sidecar(
                 "cannot authenticate to the attached backend: {reason}"
             ));
         }
-        state.set_attached_handle(handle);
+        let _ = state.set_attached_handle_for_boot(generation, handle);
+        return;
+    }
+
+    if state.is_boot_cancelled(generation) {
+        boot_log_line("boot cancelled after existing backend check");
         return;
     }
 
@@ -64,6 +78,11 @@ pub(crate) fn boot_sidecar(
     // daemon with live clients (another CLI, a dev server) is left alone.
     stop_orphaned_daemon_before_own_boot();
 
+    if state.is_boot_cancelled(generation) {
+        boot_log_line("boot cancelled before bundled runtime preparation");
+        return;
+    }
+
     // 3. Otherwise prepare the bundled runtime. Windows bundles carry one
     // compressed archive instead of tens of thousands of NSIS file entries.
     let bundled_runtime = match (
@@ -71,28 +90,36 @@ pub(crate) fn boot_sidecar(
         app_local_data_dir.as_deref(),
     ) {
         (Some(resource_dir), Some(app_data_dir)) => {
-            state.set_status(BackendStatus::Starting(
-                BackendStartupStage::InstallingRuntime,
-            ));
+            if !state.set_status_for_boot(
+                generation,
+                BackendStatus::Starting(BackendStartupStage::InstallingRuntime),
+            ) {
+                return;
+            }
             if let Some(line) = runtime_pack_provenance(resource_dir) {
                 boot_log_line(&line);
             }
             let report = |line: &str| {
                 boot_log_line(line);
-                state.set_progress(line);
+                state.set_progress_for_boot(generation, line);
             };
             match prepare_bundled_runtime(resource_dir, app_data_dir, &report) {
                 Ok(runtime) => runtime,
                 Err(error) => {
                     let message = format!("prepare bundled runtime: {error}");
                     boot_log_line(&message);
-                    state.set_status(BackendStatus::Error(message));
+                    let _ = state.set_status_for_boot(generation, BackendStatus::Error(message));
                     return;
                 }
             }
         }
         _ => None,
     };
+
+    if state.is_boot_cancelled(generation) {
+        boot_log_line("boot cancelled after bundled runtime preparation");
+        return;
+    }
 
     boot_log_line(&format!(
         "Startup checkpoint: bundled runtime ready {:.3}s",
@@ -123,7 +150,10 @@ pub(crate) fn boot_sidecar(
             boot_log_line(&format!(
                 "Preparing the runtime for this setup reason={reason}"
             ));
-            state.set_progress("Preparing the managed packages for this setup...");
+            state.set_progress_for_boot(
+                generation,
+                "Preparing the managed packages for this setup...",
+            );
             if let Err(error) = crate::execution_install::prepare_packages_after_setup(
                 runtime,
                 workspace,
@@ -132,7 +162,7 @@ pub(crate) fn boot_sidecar(
             ) {
                 let message = format!("prepare CLIO after setup: {error}");
                 boot_log_line(&message);
-                state.set_status(BackendStatus::Error(message));
+                let _ = state.set_status_for_boot(generation, BackendStatus::Error(message));
                 return;
             }
             if let Err(error) = first_launch_setup::record(storage, runtime, &choices) {
@@ -154,19 +184,28 @@ pub(crate) fn boot_sidecar(
                 Ok(PackageLaunch::Checked | PackageLaunch::CheckingAlongside) => {}
                 Err(error) => {
                     boot_log_line(&error);
-                    state.set_status(BackendStatus::Error(error));
+                    let _ = state.set_status_for_boot(generation, BackendStatus::Error(error));
                     return;
                 }
             }
         }
     }
+
+    if state.is_boot_cancelled(generation) {
+        boot_log_line("boot cancelled before spawning sidecar");
+        return;
+    }
+
     boot_log_line(&format!(
         "Startup checkpoint: managed package step done {:.3}s",
         started.elapsed().as_secs_f64()
     ));
-    state.set_status(BackendStatus::Starting(
-        BackendStartupStage::StartingService,
-    ));
+    if !state.set_status_for_boot(
+        generation,
+        BackendStatus::Starting(BackendStartupStage::StartingService),
+    ) {
+        return;
+    }
     if let Some(dir) = working_dir.as_deref() {
         boot_log_line(&format!("managed backend workspace={dir:?}"));
     }
@@ -174,32 +213,40 @@ pub(crate) fn boot_sidecar(
         boot_log_line(&format!("managed backend user_dir={dir:?}"));
     }
     let outcome = spawn_and_probe(
+        &state,
+        generation,
         &launcher,
         working_dir.as_deref(),
         user_dir.as_deref(),
         bundled_runtime.as_deref(),
     );
     match outcome {
-        Ok((handle, child)) => {
+        Ok(()) => {
             boot_log_line(&format!(
                 "Startup checkpoint: backend ready {:.3}s",
                 started.elapsed().as_secs_f64()
             ));
-            state.set_handle_and_child(handle, child);
             if let Some((runtime, workspace, user)) = check_after_start {
-                crate::execution_install::check_packages_in_background(runtime, workspace, user);
+                if !state.is_boot_cancelled(generation) {
+                    crate::execution_install::check_packages_in_background(
+                        runtime, workspace, user,
+                    );
+                }
             }
+        }
+        Err(SpawnError::Cancelled) => {
+            boot_log_line("boot cancelled during startup (shutdown or restart requested)");
         }
         // The launcher exited 2 (sidecar not found): this is a fresh install,
         // not a broken one. Surface NeedsInstall so the frontend auto-runs the
         // install (one swoop) instead of the manual error card.
         Err(SpawnError::NeedsInstall) => {
             boot_log_line("launcher reported the sidecar is not installed (exit 2)");
-            state.set_status(BackendStatus::NeedsInstall);
+            let _ = state.set_status_for_boot(generation, BackendStatus::NeedsInstall);
         }
         Err(SpawnError::Other(e)) => {
             boot_log_line(&format!("boot failed: {e}"));
-            state.set_status(BackendStatus::Error(e));
+            let _ = state.set_status_for_boot(generation, BackendStatus::Error(e));
         }
     }
 }
@@ -243,7 +290,10 @@ fn stop_orphaned_daemon_before_own_boot() {
 /// default) where the launcher is intentionally absent — a missing backend is
 /// NORMAL, so we surface a friendly "start your backend" error instead of
 /// `NeedsInstall`.
-pub(crate) fn boot_attach_only(state: SupervisorState) {
+pub(crate) fn boot_attach_only(state: SupervisorState, generation: u64) {
+    if state.is_boot_cancelled(generation) {
+        return;
+    }
     reset_boot_log("attach");
     if let Some(handle) = try_attach_existing() {
         boot_log_line("attached to an existing backend on the conventional port");
@@ -252,10 +302,13 @@ pub(crate) fn boot_attach_only(state: SupervisorState) {
                 "cannot authenticate to the attached backend: {reason}"
             ));
         }
-        state.set_attached_handle(handle);
+        let _ = state.set_attached_handle_for_boot(generation, handle);
+        return;
+    }
+    if state.is_boot_cancelled(generation) {
         return;
     }
     let msg = connect_mode_error();
     boot_log_line(&msg);
-    state.set_status(BackendStatus::Error(msg));
+    let _ = state.set_status_for_boot(generation, BackendStatus::Error(msg));
 }

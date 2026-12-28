@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useLingui } from '@lingui/react/macro';
 import type { Workspace } from '@clio/core/v3';
 import {
@@ -28,8 +29,19 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { NamedTooltip } from '@/components/clio/primitives/icon-button';
+import { ModelSelectField } from '@/components/clio/model-select-field';
+import { useProviderGroups } from '@/hooks/use-provider-groups';
+import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { useCreateExternalAgentSession, type ExternalAgentEntry } from '@/lib/external-agents';
+import {
+  compactModelName,
+  findSelectedModelOption,
+  type ClioModelOption,
+} from '@/lib/model-options';
+import { queryKeys } from '@/lib/query-keys';
 import { inTauri } from '@/lib/transport/tauri-runtime';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { useCodeRepoInfo } from './code-api';
 import { CodeInlineError } from './code-git-error';
 
@@ -45,6 +57,42 @@ export interface CodeNewThreadDialogProps {
 
 const CUSTOM_WORKSPACE_VALUE = '__custom_path__';
 
+function normalizeFsPath(raw: string): string {
+  return raw.trim().replace(/\\/gu, '/').replace(/\/+$/u, '').toLowerCase();
+}
+
+function isPathInsideWorkspace(candidatePath: string, workspacePath: string | undefined): boolean {
+  if (!workspacePath) return false;
+  const candidate = normalizeFsPath(candidatePath);
+  const root = normalizeFsPath(workspacePath);
+  if (!candidate || !root) return false;
+  return candidate === root || candidate.startsWith(`${root}/`);
+}
+
+function findWorkspaceContainingPath(
+  workspaces: readonly Workspace[],
+  candidatePath: string,
+  preferredWorkspaceId?: string,
+): Workspace | undefined {
+  if (preferredWorkspaceId) {
+    const preferred = workspaces.find((ws) => ws.id === preferredWorkspaceId);
+    if (preferred && isPathInsideWorkspace(candidatePath, preferred.path)) {
+      return preferred;
+    }
+  }
+  let best: Workspace | undefined;
+  let bestLength = -1;
+  for (const ws of workspaces) {
+    if (!isPathInsideWorkspace(candidatePath, ws.path)) continue;
+    const len = normalizeFsPath(ws.path ?? '').length;
+    if (len > bestLength) {
+      best = ws;
+      bestLength = len;
+    }
+  }
+  return best;
+}
+
 export function CodeNewThreadDialog({
   open,
   onOpenChange,
@@ -56,13 +104,25 @@ export function CodeNewThreadDialog({
 }: CodeNewThreadDialogProps) {
   const { t } = useLingui();
   const desktop = inTauri();
+  const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
+  const repository = useRepository();
   const createSession = useCreateExternalAgentSession();
+  const { configuration: modelConfiguration, catalog, options: modelOptions } = useProviderGroups();
+  const sessionDefaults = useQuery({
+    queryKey: queryKeys.sessionDefaults(settings.endpoint, scope),
+    queryFn: ({ signal }) => repository.sessionDefaults(signal),
+    enabled: open,
+  });
 
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<string>('');
   const [repoPath, setRepoPath] = useState<string>('');
   const [baseBranch, setBaseBranch] = useState<string>('');
   const [branchName, setBranchName] = useState<string>('');
   const [title, setTitle] = useState<string>('');
+  const [chosenModel, setChosenModel] = useState<{ providerId: string; modelId: string } | null>(
+    null,
+  );
   const [pickingFolder, setPickingFolder] = useState(false);
 
   const selectedWorkspace = useMemo(
@@ -76,27 +136,29 @@ export function CodeNewThreadDialog({
   useEffect(() => {
     if (!open) return;
     createSession.reset();
-    const preferredWorkspace =
-      (defaultWorkspaceId ? workspaces.find((ws) => ws.id === defaultWorkspaceId) : undefined) ??
-      (defaultRepoPath
-        ? workspaces.find(
-            (ws) =>
-              ws.path &&
-              ws.path.replace(/[\\/]+$/u, '').toLowerCase() ===
-                defaultRepoPath.replace(/[\\/]+$/u, '').toLowerCase(),
-          )
-        : undefined) ??
-      workspaces[0];
-
-    if (defaultRepoPath && !preferredWorkspace) {
-      setSelectedWorkspaceId(CUSTOM_WORKSPACE_VALUE);
-      setRepoPath(defaultRepoPath);
-    } else if (preferredWorkspace) {
-      setSelectedWorkspaceId(preferredWorkspace.id);
-      setRepoPath(defaultRepoPath || preferredWorkspace.path || '');
+    setChosenModel(null);
+    const trimmedDefaultRepo = defaultRepoPath?.trim() || '';
+    if (trimmedDefaultRepo) {
+      const containingWorkspace = findWorkspaceContainingPath(
+        workspaces,
+        trimmedDefaultRepo,
+        defaultWorkspaceId,
+      );
+      setSelectedWorkspaceId(
+        containingWorkspace ? containingWorkspace.id : CUSTOM_WORKSPACE_VALUE,
+      );
+      setRepoPath(trimmedDefaultRepo);
     } else {
-      setSelectedWorkspaceId(CUSTOM_WORKSPACE_VALUE);
-      setRepoPath(defaultRepoPath || '');
+      const preferredWorkspace =
+        (defaultWorkspaceId ? workspaces.find((ws) => ws.id === defaultWorkspaceId) : undefined) ??
+        workspaces[0];
+      if (preferredWorkspace) {
+        setSelectedWorkspaceId(preferredWorkspace.id);
+        setRepoPath(preferredWorkspace.path || '');
+      } else {
+        setSelectedWorkspaceId(CUSTOM_WORKSPACE_VALUE);
+        setRepoPath('');
+      }
     }
     setBaseBranch('');
     setBranchName('');
@@ -144,12 +206,7 @@ export function CodeNewThreadDialog({
       const selected = await openDialog({ directory: true, multiple: false });
       const picked = typeof selected === 'string' ? selected : undefined;
       if (picked) {
-        const matchingWorkspace = workspaces.find(
-          (ws) =>
-            ws.path &&
-            ws.path.replace(/[\\/]+$/u, '').toLowerCase() ===
-              picked.replace(/[\\/]+$/u, '').toLowerCase(),
-        );
+        const matchingWorkspace = findWorkspaceContainingPath(workspaces, picked);
         setSelectedWorkspaceId(matchingWorkspace ? matchingWorkspace.id : CUSTOM_WORKSPACE_VALUE);
         setRepoPath(picked);
         setBaseBranch('');
@@ -157,6 +214,45 @@ export function CodeNewThreadDialog({
     } finally {
       setPickingFolder(false);
     }
+  };
+
+  const defaultProviderId = sessionDefaults.data?.provider_id?.trim() || undefined;
+  const defaultModelId = sessionDefaults.data?.model_id?.trim() || undefined;
+  const configProviderId = modelConfiguration.data?.provider_id?.trim() || undefined;
+  const configModelId = modelConfiguration.data?.model?.trim() || undefined;
+  const inheritedLoading = sessionDefaults.isPending && !sessionDefaults.data;
+  const hasSessionDefaultPair = Boolean(defaultProviderId && defaultModelId);
+  const inheritedProviderId = inheritedLoading
+    ? undefined
+    : hasSessionDefaultPair
+      ? defaultProviderId
+      : defaultProviderId
+        ? defaultProviderId
+        : configProviderId;
+  const inheritedModelId = inheritedLoading
+    ? undefined
+    : hasSessionDefaultPair
+      ? defaultModelId
+      : defaultProviderId
+        ? defaultProviderId === configProviderId
+          ? configModelId
+          : undefined
+        : configModelId;
+  const effectiveProviderId = chosenModel ? chosenModel.providerId : inheritedProviderId;
+  const effectiveModelId = chosenModel ? chosenModel.modelId : inheritedModelId;
+  const selectedModel = findSelectedModelOption(modelOptions, effectiveProviderId, effectiveModelId);
+  const modelCatalogStatus =
+    catalog.isPending && !catalog.data
+      ? 'loading'
+      : catalog.error && !catalog.data
+        ? 'error'
+        : 'ready';
+  const modelPlaceholder = selectedModel
+    ? `${selectedModel.providerName ? `${selectedModel.providerName} / ` : ''}${compactModelName(selectedModel.id, selectedModel.label)}`
+    : effectiveModelId || t`Choose model`;
+
+  const handleChooseModel = (choice: ClioModelOption) => {
+    setChosenModel({ providerId: choice.providerId, modelId: choice.id });
   };
 
   const canSubmit = Boolean(
@@ -169,14 +265,21 @@ export function CodeNewThreadDialog({
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!agent || !canSubmit) return;
+    const workspaceIdForRequest =
+      selectedWorkspace &&
+      (!effectivePath || isPathInsideWorkspace(effectivePath, selectedWorkspace.path))
+        ? selectedWorkspace.id
+        : undefined;
     try {
       const created = await createSession.mutateAsync({
         agentId: agent.id,
-        workspaceId: selectedWorkspace?.id,
+        workspaceId: workspaceIdForRequest,
         repoPath: effectivePath || undefined,
         title: title.trim() || undefined,
         baseBranch: repoInfo?.is_git_repo && baseBranch.trim() ? baseBranch.trim() : undefined,
         branchName: repoInfo?.is_git_repo && branchName.trim() ? branchName.trim() : undefined,
+        providerId: chosenModel?.providerId,
+        modelId: chosenModel?.modelId,
       });
       onOpenChange(false);
       onCreated(created.session.id);
@@ -233,13 +336,9 @@ export function CodeNewThreadDialog({
                   id="code-new-repo-path"
                   value={repoPath}
                   onChange={(event) => {
-                    setRepoPath(event.target.value);
-                    const normalized = event.target.value.trim().replace(/[\\/]+$/u, '').toLowerCase();
-                    const matched = workspaces.find(
-                      (ws) =>
-                        ws.path &&
-                        ws.path.replace(/[\\/]+$/u, '').toLowerCase() === normalized,
-                    );
+                    const nextPath = event.target.value;
+                    setRepoPath(nextPath);
+                    const matched = findWorkspaceContainingPath(workspaces, nextPath);
                     setSelectedWorkspaceId(matched ? matched.id : CUSTOM_WORKSPACE_VALUE);
                   }}
                   placeholder={t`Path to a Git repository or folder`}
@@ -332,6 +431,23 @@ export function CodeNewThreadDialog({
                 </div>
               </div>
             ) : null}
+
+            <div className="space-y-1.5">
+              <Label htmlFor="code-new-model">{t`Model`}</Label>
+              <ModelSelectField
+                catalogStatus={modelCatalogStatus}
+                id="code-new-model"
+                inherited={!chosenModel}
+                modelId={effectiveModelId}
+                onChange={handleChooseModel}
+                onRetryCatalog={(id) => catalog.refreshCatalog(id)}
+                option={selectedModel}
+                options={modelOptions}
+                placeholder={modelPlaceholder}
+                providerId={effectiveProviderId}
+                title={t`Choose model`}
+              />
+            </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="code-new-title">{t`Thread title (optional)`}</Label>

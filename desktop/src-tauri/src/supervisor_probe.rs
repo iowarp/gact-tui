@@ -5,12 +5,13 @@
 //! genuine no-progress stall fails the probe.
 
 use std::{
-    process::{Child, ExitStatus},
+    process::ExitStatus,
     thread,
     time::{Duration, Instant},
 };
 
 use crate::supervisor_boot_log::boot_log_size;
+use crate::supervisor_state::{StartingChildPoll, SupervisorState};
 
 /// Fail only when the managed backend has emitted no startup progress for
 /// this long. This is deliberately not a total startup deadline: an HDD or a
@@ -31,6 +32,7 @@ struct StallWatch {
 
 #[derive(Debug)]
 pub(crate) enum ProbeError {
+    Cancelled,
     Exited(ExitStatus),
     Failed(String),
 }
@@ -58,17 +60,19 @@ impl StallWatch {
 pub(crate) fn probe_capabilities(
     url: &str,
     token: &str,
-    child: &mut Child,
+    state: &SupervisorState,
+    generation: u64,
 ) -> Result<(), ProbeError> {
     let endpoint = format!("{url}/v1/capabilities");
     let auth = format!("Bearer {token}");
     let mut progress = StallWatch::new(Instant::now(), boot_log_size());
     let mut last_err: String;
     loop {
-        match child.try_wait() {
-            Ok(Some(status)) => return Err(ProbeError::Exited(status)),
-            Ok(None) => {}
-            Err(error) => {
+        match state.poll_starting_child(generation) {
+            StartingChildPoll::Running => {}
+            StartingChildPoll::Cancelled => return Err(ProbeError::Cancelled),
+            StartingChildPoll::Exited(status) => return Err(ProbeError::Exited(status)),
+            StartingChildPoll::InspectError(error) => {
                 return Err(ProbeError::Failed(format!(
                     "could not inspect sidecar startup process: {error}"
                 )))
@@ -82,6 +86,9 @@ pub(crate) fn probe_capabilities(
             Ok(resp) if resp.status() == 200 => return Ok(()),
             Ok(resp) => last_err = format!("/v1/capabilities returned {}", resp.status()),
             Err(e) => last_err = format!("/v1/capabilities probe: {e}"),
+        }
+        if state.is_boot_cancelled(generation) {
+            return Err(ProbeError::Cancelled);
         }
         let now = Instant::now();
         progress.observe(now, boot_log_size());

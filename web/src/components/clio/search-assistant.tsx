@@ -255,6 +255,7 @@ export function ClioSearchAssistant({
           <ClioConversation
             sessionId={session.id}
             workspaceId={session.workspace_id}
+            authoritativeActiveSurfaces={transcript.data?.scope === 'active'}
             earlier={earlier}
             messages={messages}
             tools={entities.tools}

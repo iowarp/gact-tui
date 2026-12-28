@@ -18,6 +18,14 @@ import {
   invalidateFlowRunsForHistoryRestore,
   knownParentSessionId,
 } from '@/hooks/use-flow-run';
+import { resetA2uiSessionProcessors } from '@/lib/a2ui/registry-store';
+import {
+  didSessionRewindOnReconcile,
+  fetchActiveA2uiSurfacesSnapshot,
+  frameResetsA2uiSession,
+  resolveActiveA2uiSurfaces,
+  withResolvedActiveA2uiSurfaces,
+} from '@/lib/a2ui/rewind-guard';
 import { queryKeys } from '@/lib/query-keys';
 import { retireReloadTranscript } from '@/lib/session-reload-cache';
 import {
@@ -380,14 +388,16 @@ export function useSessionLiveStream({
       // event will not be replayed past `Last-Event-ID`) is already reflected.
       const transcript = await repository.transcript(sessionId, controller.signal, {
         limit: TRANSCRIPT_PAGE_SIZE,
+        scope: 'active',
       });
       if (controller.signal.aborted) return;
-      const [workspaces, sessions, surfaces] = await Promise.all([
+      const [workspaces, sessions, surfacesSnapshot] = await Promise.all([
         repository.workspaces(controller.signal),
         repository.sessionFamily(sessionId, controller.signal),
-        // The surfaces route folds every part, so a surface whose creation is older than
-        // the transcript page, or that a background script feeds, is not lost on reconnect.
-        repository.surfaces(sessionId, controller.signal),
+        // The active-scoped surfaces route folds every active part across the
+        // session, so older active surfaces survive reconnect while rewound
+        // rows stay excluded even when their carrier is paged out.
+        fetchActiveA2uiSurfacesSnapshot(repository, sessionId, controller.signal),
       ]);
       if (controller.signal.aborted) return;
       const snapshotFloor = parseSnapshotCursor(transcript.cursor);
@@ -432,17 +442,42 @@ export function useSessionLiveStream({
           queryKey: queryKeys.transcriptPage(scope, sessionId),
           exact: true,
         });
-        queryClient.setQueryData(queryKeys.transcriptPage(scope, sessionId), transcript);
+        const reconciledTranscript = withResolvedActiveA2uiSurfaces(
+          transcript,
+          surfacesSnapshot,
+          sessionId,
+          priorEntities.deleted_message_cursors,
+        );
+        queryClient.setQueryData(queryKeys.transcriptPage(scope, sessionId), reconciledTranscript);
+        const reconciledMessages = recordById(transcript.messages);
+        const reconciledSurfaces = resolveActiveA2uiSurfaces(
+          transcript,
+          surfacesSnapshot,
+          sessionId,
+          priorEntities.deleted_message_cursors,
+        );
+        if (
+          didSessionRewindOnReconcile(
+            priorEntities,
+            reconciledMessages,
+            reconciledSurfaces,
+            sessionId,
+            !transcript.next_cursor,
+            transcript.scope === 'active' || surfacesSnapshot?.scope === 'active',
+          )
+        ) {
+          resetA2uiSessionProcessors(sessionId, scope);
+        }
         reconcileSnapshots(
           {
             workspaces: recordById(workspaces),
             sessions: recordById(sessions),
-            messages: recordById(transcript.messages),
+            messages: reconciledMessages,
             tools: recordById(transcript.tools),
             tasks: recordById(transcript.tasks),
             subagents: recordById(transcript.subagents),
             artifacts: recordById(transcript.artifacts),
-            surfaces: { ...recordById(transcript.surfaces), ...recordById(surfaces) },
+            surfaces: reconciledSurfaces,
             message_snapshot_cursors: messageSnapshotCursors(
               transcript.messages,
               transcript.cursor,
@@ -546,14 +581,15 @@ export function useSessionLiveStream({
         // alongside it; events at `<= snapshotFloor` are filtered as stale.
         const transcript = await repository.transcript(sessionId, gapController.signal, {
           limit: TRANSCRIPT_PAGE_SIZE,
+          scope: 'active',
         });
         if (gapController.signal.aborted || controller.signal.aborted || gen !== gapGeneration) {
           return;
         }
-        const [workspaces, sessions, surfaces] = await Promise.all([
+        const [workspaces, sessions, surfacesSnapshot] = await Promise.all([
           repository.workspaces(gapController.signal),
           repository.sessionFamily(sessionId, gapController.signal),
-          repository.surfaces(sessionId, gapController.signal),
+          fetchActiveA2uiSurfacesSnapshot(repository, sessionId, gapController.signal),
         ]);
         if (gapController.signal.aborted || controller.signal.aborted || gen !== gapGeneration) {
           return;
@@ -625,17 +661,42 @@ export function useSessionLiveStream({
           queryKey: queryKeys.transcriptPage(scope, sessionId),
           exact: true,
         });
-        queryClient.setQueryData(queryKeys.transcriptPage(scope, sessionId), transcript);
+        const reconciledTranscript = withResolvedActiveA2uiSurfaces(
+          transcript,
+          surfacesSnapshot,
+          sessionId,
+          priorEntities.deleted_message_cursors,
+        );
+        queryClient.setQueryData(queryKeys.transcriptPage(scope, sessionId), reconciledTranscript);
+        const reconciledMessages = recordById(transcript.messages);
+        const reconciledSurfaces = resolveActiveA2uiSurfaces(
+          transcript,
+          surfacesSnapshot,
+          sessionId,
+          priorEntities.deleted_message_cursors,
+        );
+        if (
+          didSessionRewindOnReconcile(
+            priorEntities,
+            reconciledMessages,
+            reconciledSurfaces,
+            sessionId,
+            !transcript.next_cursor,
+            transcript.scope === 'active' || surfacesSnapshot?.scope === 'active',
+          )
+        ) {
+          resetA2uiSessionProcessors(sessionId, scope);
+        }
         reconcileSnapshots(
           {
             workspaces: recordById(workspaces),
             sessions: recordById(sessions),
-            messages: recordById(transcript.messages),
+            messages: reconciledMessages,
             tools: recordById(transcript.tools),
             tasks: recordById(transcript.tasks),
             subagents: recordById(transcript.subagents),
             artifacts: recordById(transcript.artifacts),
-            surfaces: { ...recordById(transcript.surfaces), ...recordById(surfaces) },
+            surfaces: reconciledSurfaces,
             message_snapshot_cursors: messageSnapshotCursors(
               transcript.messages,
               transcript.cursor,
@@ -680,6 +741,9 @@ export function useSessionLiveStream({
               });
               invalidatePluginPages(queryClient, scope);
               invalidateA2uiSessionCatalogs(queryClient, scope, sessionId);
+            }
+            if (frameResetsA2uiSession(replayed)) {
+              resetA2uiSessionProcessors(frameScopeSessionId(replayed) ?? sessionId, scope);
             }
             if (
               replayed.eventName === 'session.cleared' ||
@@ -999,6 +1063,9 @@ export function useSessionLiveStream({
               frame.eventName === 'session.rewind'
             ) {
               batcher.flush();
+            }
+            if (frameResetsA2uiSession(frame)) {
+              resetA2uiSessionProcessors(frameScopeSessionId(frame) ?? sessionId, scope);
             }
             if (frame.eventName === 'message.deleted') {
               const targetSessionId = frameScopeSessionId(frame) ?? sessionId;

@@ -196,7 +196,7 @@ export function CodeSidebar({
           />
 
           {/* Quick actions bar: New code thread + Coder settings */}
-          <div className="flex items-center gap-1.5 border-b border-sidebar-border/80 px-2.5 py-2 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:px-1.5">
+          <div className="flex items-center gap-1.5 border-b border-sidebar-border/80 px-2.5 py-2 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:border-b-0 group-data-[collapsible=icon]:px-1.5">
             <NamedTooltip
               label={
                 canCreate
@@ -204,7 +204,7 @@ export function CodeSidebar({
                   : agent?.availability.message || t`Code plugin is unavailable`
               }
             >
-              <span className="min-w-0 flex-1 group-data-[collapsible=icon]:w-full">
+              <span className="min-w-0 flex-1 group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:w-8">
                 <Button
                   type="button"
                   variant="outline"
@@ -214,7 +214,7 @@ export function CodeSidebar({
                     closeSheet();
                     onNewThread();
                   }}
-                  className="h-8 w-full cursor-pointer justify-start gap-2 text-xs font-medium group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+                  className="h-8 w-full cursor-pointer justify-start gap-2 text-xs font-medium group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
                 >
                   <AddIcon className="size-3.5 shrink-0" />
                   <span className="truncate group-data-[collapsible=icon]:hidden">
@@ -260,9 +260,10 @@ export function CodeSidebar({
             </div>
           ) : null}
 
-          {/* Grouped folder/repository Code threads */}
-          <SidebarContent className="gap-0 px-2 py-2 group-data-[collapsible=icon]:hidden">
-            {isLoadingSessions && sessions.length === 0 ? (
+          {/* Grouped folder/repository Code threads (keep SidebarContent flex-1 in icon mode so NavigationFooter stays pinned to the bottom) */}
+          <SidebarContent className="gap-0 px-2 py-2 group-data-[collapsible=icon]:p-0">
+            <div className="group-data-[collapsible=icon]:hidden">
+              {isLoadingSessions && sessions.length === 0 ? (
               <div className="flex items-center justify-center gap-2 py-8 text-xs text-muted-foreground">
                 <Loader2Icon className="size-3.5 animate-spin" />
                 {t`Loading code threads...`}
@@ -485,6 +486,7 @@ export function CodeSidebar({
                 ) : null}
               </div>
             )}
+            </div>
           </SidebarContent>
 
           <LocalSetupStatus />

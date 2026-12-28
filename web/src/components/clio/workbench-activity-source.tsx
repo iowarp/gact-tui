@@ -13,8 +13,10 @@ import type {
 } from '@clio/core/v3';
 import { createContext, useContext, useDeferredValue, useMemo, type ReactNode } from 'react';
 import { useLiveStore } from '@/store/live-store';
+import { mergeSessionSubagents } from '@/lib/session-agent-tasks';
 import type { TaskPageControls } from './async-task-list';
 import { sessionSources } from './observability-evidence-sources';
+import { filterEligibleHistoryProcesses, isDirectRootProcess } from './task-history';
 import { useSessionWork } from './use-session-work';
 import { activityItems, type ActivityItem } from './workbench-activity-model';
 
@@ -116,13 +118,36 @@ export function useWorkbenchActivitySource(): WorkbenchActivitySource | undefine
   return useContext(ActivitySourceContext);
 }
 
-/** The finished tasks a reader asked to see join the live ones, once each. */
-function withHistory(source: WorkbenchActivitySource): readonly AsyncProcess[] {
-  const history = source.workPages?.history;
-  if (!history?.visible || !history.items.length) return source.processes;
-  const handle = (task: AsyncProcess) => task.handle ?? task.handle_id ?? task.id;
-  const live = new Set(source.processes.map(handle));
-  return [...source.processes, ...history.items.filter((task) => !live.has(handle(task)))];
+/** Active-branch finished history rows eligible to join the parent's Activity Events list. */
+// oxlint-disable-next-line react/only-export-components
+export function useEligibleHistoryProcesses(
+  source: WorkbenchActivitySource | undefined,
+): readonly AsyncProcess[] {
+  const sessionId = source?.sessionId ?? '';
+  const hasHistory = Boolean(source?.workPages?.history?.items.length);
+  const messageMap = useLiveStore((state) =>
+    hasHistory ? state.entities.messages : NO_MESSAGES,
+  ) as Record<string, Message>;
+  const deferredMessages = useDeferredValue(messageMap);
+  const messages = useMemo(
+    () =>
+      hasHistory
+        ? Object.values(deferredMessages).filter((message) => message.session_id === sessionId)
+        : NONE,
+    [deferredMessages, hasHistory, sessionId],
+  );
+  return useMemo(() => {
+    if (!source || !source.workPages?.history?.items.length) return NONE;
+    return filterEligibleHistoryProcesses(source.workPages.history.items, {
+      sessionId: source.sessionId,
+      messages,
+      tools: source.tools,
+      runs: source.runs,
+      subagents: source.subagents,
+      executionProvenance: source.executionProvenance,
+      liveProcesses: source.processes,
+    });
+  }, [messages, source]);
 }
 
 /**
@@ -136,17 +161,48 @@ export function useActivityItems(
 ): readonly ActivityItem[] {
   const { sessionId } = source;
   const work = useSessionWork(sessionId);
+  const needsMessages = withSources || Boolean(source.workPages?.history?.items.length);
   // Citations live in messages, which change on every streamed word; read them
   // at low priority so typing and scrolling never wait on this list.
   const messageMap = useLiveStore((state) =>
-    withSources ? state.entities.messages : NO_MESSAGES,
+    needsMessages ? state.entities.messages : NO_MESSAGES,
   ) as Record<string, Message>;
   const deferredMessages = useDeferredValue(messageMap);
   const messages = useMemo(
-    () => Object.values(deferredMessages).filter((message) => message.session_id === sessionId),
-    [deferredMessages, sessionId],
+    () =>
+      needsMessages
+        ? Object.values(deferredMessages).filter((message) => message.session_id === sessionId)
+        : NONE,
+    [deferredMessages, needsMessages, sessionId],
   );
-  const processes = useMemo(() => withHistory(source), [source]);
+  const liveProcesses = useMemo(
+    () => source.processes.filter((process) => !isDirectRootProcess(process, sessionId)),
+    [sessionId, source.processes],
+  );
+  const visibleHistory = useMemo(() => {
+    const history = source.workPages?.history;
+    if (!history?.visible || !history.items.length) return NONE;
+    return filterEligibleHistoryProcesses(history.items, {
+      sessionId,
+      messages,
+      tools: source.tools,
+      runs: source.runs,
+      subagents: source.subagents,
+      executionProvenance: source.executionProvenance,
+      liveProcesses,
+    });
+  }, [liveProcesses, messages, sessionId, source]);
+  const processes = useMemo(
+    () => (visibleHistory.length ? [...liveProcesses, ...visibleHistory] : liveProcesses),
+    [liveProcesses, visibleHistory],
+  );
+  const subagents = useMemo(
+    () =>
+      visibleHistory.length
+        ? mergeSessionSubagents(source.subagents, visibleHistory)
+        : source.subagents,
+    [source.subagents, visibleHistory],
+  );
   const sources = useMemo(
     () =>
       withSources
@@ -165,7 +221,7 @@ export function useActivityItems(
       activityItems({
         tools: source.tools,
         processes,
-        subagents: source.subagents,
+        subagents,
         runs: source.runs,
         tasks: source.tasks,
         interactions: source.interactions,
@@ -174,7 +230,7 @@ export function useActivityItems(
         sources,
         work: work.data,
       }),
-    [processes, source, sources, work.data],
+    [processes, source, sources, subagents, work.data],
   );
 }
 

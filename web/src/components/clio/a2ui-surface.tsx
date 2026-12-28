@@ -107,6 +107,7 @@ function ClioA2UISurfaceContent({
   surface,
   viewport,
   readOnly: archived,
+  registerClientMetadata,
   catalogRegistry,
   captureArtifactId,
   visualFeedback,
@@ -126,6 +127,7 @@ function ClioA2UISurfaceContent({
   surface: DomainSurface;
   viewport: 'inline' | 'fullscreen';
   readOnly: boolean;
+  registerClientMetadata: boolean;
   catalogRegistry?: A2uiRegistrySnapshot;
   captureArtifactId?: string;
   visualFeedback?: boolean;
@@ -439,7 +441,7 @@ function ClioA2UISurfaceContent({
     catalogsLoading,
     latestHandleAction,
     handleValidationFailed,
-    !readOnly,
+    !readOnly && registerClientMetadata && surface.state !== 'deleted',
   );
   useEffect(() => {
     modelRef.current = model;
@@ -707,6 +709,7 @@ export function ClioA2UISurface({
   surface,
   viewport = 'inline',
   readOnly = false,
+  registerClientMetadata = true,
   catalogRegistry,
   captureArtifactId,
   visualFeedback,
@@ -718,6 +721,12 @@ export function ClioA2UISurface({
   surface: DomainSurface;
   viewport?: 'inline' | 'fullscreen';
   readOnly?: boolean;
+  /**
+   * Include this surface's `sendDataModel` state in the owning session's
+   * outbound `a2uiClientDataModel`. Set `false` for durable study/audit views
+   * and off-screen capture hosts that must not passively re-enter active turns.
+   */
+  registerClientMetadata?: boolean;
   catalogRegistry?: A2uiRegistrySnapshot;
   captureArtifactId?: string;
   visualFeedback?: boolean;
@@ -742,6 +751,7 @@ export function ClioA2UISurface({
           surface={surface}
           viewport={viewport}
           readOnly={readOnly}
+          registerClientMetadata={registerClientMetadata}
           catalogRegistry={catalogRegistry}
           captureArtifactId={captureArtifactId}
           visualFeedback={visualFeedback}

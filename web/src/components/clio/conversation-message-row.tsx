@@ -13,6 +13,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { Message, MessageContent } from '@/components/ai-elements/message';
 import { answerRevisions } from './answer-revisions';
 import { MessageBlockSequence, ReplyErrorLine } from './conversation-message-blocks';
+import { isPreservedA2uiMessage } from '@/lib/a2ui/rewind-guard';
 import { ReplyFooter } from './reply-footer';
 import { useBrowserPages } from './use-browser-pages';
 import {
@@ -414,6 +415,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
             blocks={message.blocks.filter((block) => !isParentDelegation(block))}
             messageId={message.id}
             messageSessionId={message.session_id}
+            readOnlySurfaces={isPreservedA2uiMessage(message)}
             {...entities}
           />
         </>
@@ -586,6 +588,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                             messageId={message.id}
                             messageAttentionIndex={messageAttentionIndex}
                             messageSessionId={message.session_id}
+                            readOnlySurfaces={isPreservedA2uiMessage(message)}
                             {...entities}
                             interactions={inlineActivityInteractions}
                           />
@@ -660,6 +663,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                       messageId={message.id}
                       messageAttentionIndex={messageAttentionIndex}
                       messageSessionId={message.session_id}
+                      readOnlySurfaces={isPreservedA2uiMessage(message)}
                       resourcesFirst={message.role === 'user'}
                       compactReferences={message.role === 'user'}
                       {...entities}

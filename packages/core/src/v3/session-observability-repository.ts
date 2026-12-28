@@ -88,6 +88,7 @@ const asyncProcessSchema = z
     parent_session_id: z.string().optional(),
     child_session_id: z.string().optional(),
     parent_turn_id: z.string().optional(),
+    in_active_transcript: z.boolean().optional(),
     task_path: z.array(z.string()).default([]),
     handle_id: z.string().optional(),
     turn: z.number().int().positive().nullable().optional(),

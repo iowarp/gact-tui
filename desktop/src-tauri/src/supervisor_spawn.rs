@@ -7,7 +7,6 @@
 use std::{
     io::{BufRead, BufReader},
     path::Path,
-    process::Child,
     thread,
 };
 
@@ -18,7 +17,7 @@ use crate::net_util::pick_free_port;
 use crate::supervisor_boot_log::boot_log_line;
 use crate::supervisor_probe::{probe_capabilities, ProbeError};
 use crate::supervisor_spawn_command::{launcher_spawn_command, LAUNCHER_HOST};
-use crate::supervisor_types::{BackendHandle, BackendStatus};
+use crate::supervisor_state::SupervisorState;
 
 /// Launcher exit code meaning "clio-agent-gact could not be resolved".
 /// Must stay in lockstep with `exitNotFound` in
@@ -31,6 +30,8 @@ pub(crate) const LAUNCHER_EXIT_NOT_FOUND: i32 = 2;
 /// of the manual error card.
 #[derive(Debug)]
 pub(crate) enum SpawnError {
+    /// Shutdown or a newer boot cancelled this spawn before readiness.
+    Cancelled,
     /// The launcher exited with [`LAUNCHER_EXIT_NOT_FOUND`]: no clio install.
     NeedsInstall,
     /// Any other failure (port allocation, spawn failure, startup stall, ...).
@@ -44,11 +45,17 @@ impl From<String> for SpawnError {
 }
 
 pub(crate) fn spawn_and_probe(
+    state: &SupervisorState,
+    generation: u64,
     launcher: &Path,
     working_dir: Option<&Path>,
     user_dir: Option<&Path>,
     bundled_runtime: Option<&Path>,
-) -> Result<(BackendHandle, Child), SpawnError> {
+) -> Result<(), SpawnError> {
+    if state.is_boot_cancelled(generation) {
+        return Err(SpawnError::Cancelled);
+    }
+
     let port = pick_free_port().map_err(|e| format!("port allocation failed: {e}"))?;
     let token = generate_token();
     let url = format!("http://{LAUNCHER_HOST}:{port}");
@@ -80,32 +87,33 @@ pub(crate) fn spawn_and_probe(
         }
     }
 
-    let mut child = command
-        .spawn()
-        .map_err(|e| format!("spawn launcher {launcher:?}: {e}"))?;
+    let Some((stdout, stderr)) = state
+        .spawn_starting_child(generation, url.clone(), token.clone(), || command.spawn())
+        .map_err(|e| format!("spawn launcher {launcher:?}: {e}"))?
+    else {
+        return Err(SpawnError::Cancelled);
+    };
 
     // Tee child stdout/stderr to the boot log on background threads so a
-    // full pipe buffer can't deadlock the probe below.
-    if let Some(out) = child.stdout.take() {
+    // full pipe buffer can't deadlock the probe below. Spawned only after
+    // `SupervisorState` already owns the child (outside the lock).
+    if let Some(out) = stdout {
         thread::spawn(move || tee_to_boot_log(BufReader::new(out)));
     }
-    if let Some(err) = child.stderr.take() {
+    if let Some(err) = stderr {
         thread::spawn(move || tee_to_boot_log(BufReader::new(err)));
     }
 
-    match probe_capabilities(&url, &token, &mut child) {
+    match probe_capabilities(&url, &token, state, generation) {
         Ok(()) => {
-            boot_log_line("sidecar answered /v1/capabilities — backend ready");
-            Ok((
-                BackendHandle {
-                    url,
-                    bearer_token: token,
-                    status: BackendStatus::Ready,
-                    progress: None,
-                },
-                child,
-            ))
+            if state.promote_starting_child(generation) {
+                boot_log_line("sidecar answered /v1/capabilities — backend ready");
+                Ok(())
+            } else {
+                Err(SpawnError::Cancelled)
+            }
         }
+        Err(ProbeError::Cancelled) => Err(SpawnError::Cancelled),
         Err(ProbeError::Exited(status)) if status.code() == Some(LAUNCHER_EXIT_NOT_FOUND) => {
             boot_log_line("launcher exited 2 (backend not found) — routing to first-run install");
             Err(SpawnError::NeedsInstall)
@@ -123,9 +131,7 @@ pub(crate) fn spawn_and_probe(
             boot_log_line(
                 "launcher is still running but its startup transcript stalled; terminating",
             );
-            // Best-effort reap so a half-started launcher isn't leaked.
-            let _ = child.kill();
-            let _ = child.wait();
+            state.abort_starting_child(generation);
             Err(SpawnError::Other(probe_err))
         }
     }

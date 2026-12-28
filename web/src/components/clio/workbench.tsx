@@ -123,6 +123,8 @@ export interface ClioWorkbenchProps {
   /** The Agent window before the conversation exists (a new conversation's draft agent). */
   agentView?: ReactNode;
   onOpenTerminal?: () => void;
+  /** Optional Desktop-only explanation shown in the Terminal list when launching is blocked. */
+  terminalUnavailableDetail?: string;
   /** A new conversation's Browser address: starts the conversation with the page open in it. */
   onOpenDraftBrowserPage?: (url: string) => Promise<void>;
   onOpenSubagent: (subagent: SubagentRun, target: SubagentOpenTarget) => void;
@@ -189,6 +191,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
       sessionView,
       agentView,
       onOpenTerminal,
+      terminalUnavailableDetail,
       onOpenDraftBrowserPage,
       onOpenSubagent,
       onUndoDiff,
@@ -605,6 +608,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
       onOpenDraftBrowserPage,
       onNewBrowserPage: () => openInstance(newBrowserPageTab),
       onOpenTerminal,
+      terminalUnavailableDetail,
       onRefreshFiles,
       onSelectTab: setActiveTabId,
       onRunsSelectedChange: setRunsSelected,

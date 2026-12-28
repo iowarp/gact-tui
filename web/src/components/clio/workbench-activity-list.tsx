@@ -43,6 +43,7 @@ import {
 import {
   fallbackActivityItems,
   useActivityItems,
+  useEligibleHistoryProcesses,
   useWorkbenchActivitySource,
   type WorkbenchActivitySource,
 } from './workbench-activity-source';
@@ -224,6 +225,7 @@ function ActivityColumn({
       : `/workspaces/${encodeURIComponent(workspaceId)}/sessions/${encodeURIComponent(sessionId)}`,
   };
   const history = source?.workPages?.history;
+  const eligibleHistory = useEligibleHistoryProcesses(source);
   const header = renderHeader(
     <>
       <Button
@@ -345,7 +347,7 @@ function ActivityColumn({
       ) : null}
       <div className="min-h-0 flex-1 overflow-y-auto p-1" data-slot="activity-scroll">
         {body}
-        {history && showCompletedWork(history) ? (
+        {history && showCompletedWork(history, [], eligibleHistory, sessionId) ? (
           <div className="grid gap-1 border-t border-border px-1 pt-1">
             <Button
               aria-expanded={history.visible}

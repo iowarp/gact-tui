@@ -114,6 +114,8 @@ type LiveConversationProps = Omit<
   sending?: boolean;
   /** The newest page left older messages unread (the transcript is paged). */
   hasEarlierMessages?: boolean;
+  /** Server-supplied `next_cursor` for the page immediately older than the initial page. */
+  earlierCursor?: string | null;
 };
 
 /** Isolates high-rate message updates from the surrounding workspace chrome. */
@@ -124,6 +126,7 @@ export function WorkspaceLiveConversation({
   sessionState,
   sending,
   hasEarlierMessages = false,
+  earlierCursor,
   ...props
 }: LiveConversationProps) {
   const session = useLiveStore((state) => state.entities.sessions[sessionId]);
@@ -195,6 +198,7 @@ export function WorkspaceLiveConversation({
     hasEarlierMessages,
     messages[0]?.id,
     messages.length,
+    earlierCursor,
   );
   const { pendingMessageIds: listedPending, cancellablePendingMessageIds: listedCancellable } =
     props;

@@ -33,6 +33,7 @@ import { artifactEvidenceLabel } from '@/lib/artifact-presentation';
 import { artifactDisplayName } from '@/lib/dashboard-presentation';
 import { formatResourceSize } from '@/lib/format';
 import { AddIcon, MoreIcon } from '@/lib/icon-vocabulary';
+import { inTauri } from '@/lib/transport/tauri-runtime';
 import { cn } from '@/lib/utils';
 import { ArtifactTypeIcon } from './artifact-type-icon';
 import { IconButton } from './primitives/icon-button';
@@ -121,6 +122,7 @@ export interface WorkbenchListColumnProps {
   onOpenSubagent: (subagent: SubagentRun) => void;
   // Terminal and Browser
   onOpenTerminal?: () => void;
+  terminalUnavailableDetail?: string;
   onOpenBrowserPage: (page: BrowserPage) => void;
   /** A new conversation's address: starts the conversation with the page open in it. */
   onOpenDraftBrowserPage?: (url: string) => Promise<void>;
@@ -710,13 +712,18 @@ function TerminalList({
   activeTabId,
   onSelectTab,
   onOpenTerminal,
+  terminalUnavailableDetail,
 }: WorkbenchListColumnProps) {
   const terminals = tabs.filter((tab) => tab.kind === 'terminal');
   if (!onOpenTerminal && !terminals.length)
     return (
       <StateView
         className="p-4"
-        detail={t`Terminals run in the desktop app, on this computer.`}
+        detail={
+          inTauri() && terminalUnavailableDetail
+            ? terminalUnavailableDetail
+            : t`Terminals run in the desktop app, on this computer.`
+        }
         kind="unavailable"
         size="panel"
         title={t`No terminal here`}

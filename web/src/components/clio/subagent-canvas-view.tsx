@@ -1,7 +1,15 @@
-import type { Artifact, RunState, SubagentRun } from '@clio/core/v3';
-import { useQueryClient } from '@tanstack/react-query';
+import type { Artifact, AsyncProcess, RunState, SubagentRun } from '@clio/core/v3';
+import { notifyManager, type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { ArrowUpLeftIcon, WorkflowIcon } from 'lucide-react';
-import { useContext, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useActiveModelOptions } from '@/hooks/use-active-model-options';
@@ -14,8 +22,11 @@ import {
 import { useLiveSessionTranscript } from '@/hooks/use-live-session-transcript';
 import { useNow } from '@/hooks/use-now';
 import { useWorkspaceCapabilities } from '@/hooks/use-workspace-capabilities';
+import { connectionScope } from '@/lib/connection-scope';
+import { sessionExternalAgentMeta } from '@/lib/external-agents';
 import { formatDuration } from '@/lib/format';
-import { agentTaskToSubagent } from '@/lib/session-agent-tasks';
+import { queryKeys } from '@/lib/query-keys';
+import { agentTaskToSubagent, classifyProcessFlow } from '@/lib/session-agent-tasks';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
 import { ClioConversation } from './conversation';
@@ -144,6 +155,89 @@ function stateFact(
   return span === undefined || span < 0 ? word : `${word} ${formatDuration(span, 'compact')}`;
 }
 
+function cachedProcessFlowClassification(
+  queryClient: QueryClient,
+  scope: string,
+  ownerSessionId: string | undefined,
+  handle: string | undefined,
+  childSessionId: string | undefined,
+): 'flow' | 'non-flow' | 'ambiguous' {
+  if (!scope || !ownerSessionId || (!handle && !childSessionId)) return 'ambiguous';
+  const queries = queryClient.getQueriesData<{ pages?: Array<{ items?: AsyncProcess[] }> }>({
+    queryKey: queryKeys.sessionObservabilityDetail(scope, ownerSessionId, 'processes'),
+  });
+  let sawNonFlow = false;
+  for (const [, data] of queries) {
+    const pages = data?.pages;
+    if (!pages) continue;
+    for (const page of pages) {
+      for (const item of page.items ?? []) {
+        const matchesHandle =
+          Boolean(handle) &&
+          (item.handle === handle || item.handle_id === handle || item.id === handle);
+        const matchesChild = Boolean(childSessionId) && item.child_session_id === childSessionId;
+        if (!matchesHandle && !matchesChild) continue;
+        const classification = classifyProcessFlow(item);
+        if (classification === 'flow') return 'flow';
+        if (classification === 'non-flow') sawNonFlow = true;
+      }
+    }
+  }
+  return sawNonFlow ? 'non-flow' : 'ambiguous';
+}
+
+function useCachedProcessFlowClassification(
+  queryClient: QueryClient,
+  scope: string,
+  ownerSessionId: string | undefined,
+  handle: string | undefined,
+  childSessionId: string | undefined,
+): 'flow' | 'non-flow' | 'ambiguous' {
+  const prefix = useMemo(
+    () =>
+      scope && ownerSessionId
+        ? queryKeys.sessionObservabilityDetail(scope, ownerSessionId, 'processes')
+        : undefined,
+    [ownerSessionId, scope],
+  );
+  const subscribe = useCallback(
+    (notify: () => void) => {
+      if (!prefix) return () => {};
+      const onStoreChange = notifyManager.batchCalls(notify);
+      return queryClient.getQueryCache().subscribe((event) => {
+        if (event.type !== 'added' && event.type !== 'updated' && event.type !== 'removed') return;
+        const key = event.query.queryKey;
+        if (key.length < prefix.length) return;
+        for (let index = 0; index < prefix.length; index += 1) {
+          if (key[index] !== prefix[index]) return;
+        }
+        onStoreChange();
+      });
+    },
+    [prefix, queryClient],
+  );
+  const getSnapshot = useCallback(
+    () =>
+      cachedProcessFlowClassification(queryClient, scope, ownerSessionId, handle, childSessionId),
+    [childSessionId, handle, ownerSessionId, queryClient, scope],
+  );
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+}
+
+function shouldProbeSubagentFlow(
+  hasSessionAndHandle: boolean,
+  subagentHasFlow: boolean | undefined,
+  processFlowClass: 'flow' | 'non-flow' | 'ambiguous',
+  isExternalAgent: boolean,
+): boolean {
+  if (!hasSessionAndHandle) return false;
+  if (processFlowClass === 'flow') return true;
+  if (processFlowClass === 'non-flow' || isExternalAgent) return false;
+  if (subagentHasFlow === true) return true;
+  if (subagentHasFlow === false) return false;
+  return true;
+}
+
 export function ClioSubagentCanvasView({
   activeSessionId,
   workspaceId,
@@ -156,13 +250,24 @@ export function ClioSubagentCanvasView({
   const navigation = useContext(PresentationNavigation);
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
+  const scope = connectionScope(settings);
   const liveSubagent = useLiveStore((state) =>
     subagent.id ? state.entities.subagents[subagent.id] : undefined,
   );
-  const storeSubagent = useMemo(
-    () => (liveSubagent ? { ...subagent, ...liveSubagent } : subagent),
-    [liveSubagent, subagent],
-  );
+  const storeSubagent = useMemo(() => {
+    if (!liveSubagent) return subagent;
+    const hasFlow =
+      liveSubagent.has_flow === true
+        ? true
+        : liveSubagent.has_flow === false
+          ? false
+          : subagent.has_flow;
+    return {
+      ...subagent,
+      ...liveSubagent,
+      ...(hasFlow !== undefined ? { has_flow: hasFlow } : {}),
+    };
+  }, [liveSubagent, subagent]);
   const storeParentForInitialChild = useLiveStore((state) =>
     storeSubagent.child_session_id
       ? state.entities.sessions[storeSubagent.child_session_id]?.parent_session_id
@@ -183,9 +288,10 @@ export function ClioSubagentCanvasView({
   const childSessionId = taskSubagent?.child_session_id || storeSubagent.child_session_id;
   const displayedFlowSessionId = taskSubagent?.session_id || storeSubagent.session_id || undefined;
   const displayedFlowHandle = taskSubagent?.id || storeSubagent.id || undefined;
-  const storeParentSessionId = useLiveStore((state) =>
-    childSessionId ? state.entities.sessions[childSessionId]?.parent_session_id : undefined,
+  const storeChildSession = useLiveStore((state) =>
+    childSessionId ? state.entities.sessions[childSessionId] : undefined,
   );
+  const storeParentSessionId = storeChildSession?.parent_session_id;
   const knownParent =
     storeParentSessionId ||
     (childSessionId
@@ -195,6 +301,19 @@ export function ClioSubagentCanvasView({
     knownParent ||
     displayedFlowSessionId ||
     (activeSessionId && activeSessionId !== childSessionId ? activeSessionId : undefined);
+  const processFlowClass = useCachedProcessFlowClassification(
+    queryClient,
+    scope,
+    displayedFlowSessionId || parentSessionId,
+    displayedFlowHandle,
+    childSessionId,
+  );
+  const canProbeDisplayedFlow = shouldProbeSubagentFlow(
+    Boolean(displayedFlowSessionId && displayedFlowHandle),
+    storeSubagent.has_flow,
+    processFlowClass,
+    Boolean(sessionExternalAgentMeta(storeChildSession?.metadata)),
+  );
   const parentFlow = useParentFlowRefresh(
     parentSessionId,
     undefined,
@@ -202,7 +321,7 @@ export function ClioSubagentCanvasView({
     displayedFlowHandle,
     {
       exactFlow:
-        displayedFlowSessionId && displayedFlowHandle
+        canProbeDisplayedFlow && displayedFlowSessionId && displayedFlowHandle
           ? { sessionId: displayedFlowSessionId, handle: displayedFlowHandle }
           : undefined,
       includeSelf: true,
@@ -275,10 +394,16 @@ export function ClioSubagentCanvasView({
     messages,
     session: childSession,
   });
+  const canProbeCurrentFlow = shouldProbeSubagentFlow(
+    Boolean(currentSubagent.session_id && currentSubagent.id),
+    currentSubagent.has_flow,
+    processFlowClass,
+    Boolean(sessionExternalAgentMeta((childSession ?? storeChildSession)?.metadata)),
+  );
   const flowRun = useFlowRun(
     currentSubagent.session_id,
     currentSubagent.id,
-    Boolean(currentSubagent.session_id && currentSubagent.id),
+    canProbeCurrentFlow,
   );
   const flowData = flowRun.data ?? undefined;
 
@@ -404,6 +529,7 @@ export function ClioSubagentCanvasView({
           sessionId={childSessionId}
           actionLifecycles={entities.a2ui_action_lifecycles}
           artifacts={entities.artifacts}
+          authoritativeActiveSurfaces={transcript.data?.scope === 'active'}
           earlier={earlier}
           error={transcript.error?.message}
           loading={transcript.isPending}

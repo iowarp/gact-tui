@@ -35,6 +35,7 @@ import {
   registrySnapshotSync,
   unregisterA2uiSurfaceProcessor,
   useA2uiRegistrySnapshot,
+  useA2uiSessionProcessorEpoch,
   type A2uiRegistrySnapshot,
 } from './registry-store';
 import { t } from '@lingui/core/macro';
@@ -583,6 +584,11 @@ export function useA2uiSurfaceModel(
   registerClientMetadata = true,
 ): A2uiProcessorResult {
   const scope = useOptionalConnectionScope();
+  const processorEpoch = useA2uiSessionProcessorEpoch(
+    surface.session_id,
+    scope,
+    registerClientMetadata,
+  );
   const entryRef = useRef<ProcessorEntry | undefined>(undefined);
   const degradedProtocolReportedRef = useRef(false);
   const [result, setResult] = useState<A2uiProcessorResult>(EMPTY_RESULT);
@@ -592,16 +598,17 @@ export function useA2uiSurfaceModel(
 
   useLayoutEffect(() => {
     return () => {
-      entryRef.current?.errorUnsubscribe();
+      const disposed = entryRef.current;
+      disposed?.errorUnsubscribe();
       entryRef.current = undefined;
       degradedProtocolReportedRef.current = false;
       if (registerClientMetadata) {
-        unregisterA2uiSurfaceProcessor(surface.session_id, surface.id, scope);
+        unregisterA2uiSurfaceProcessor(surface.session_id, surface.id, scope, disposed?.processor);
       }
     };
-    // Torn down only when the surface or connection identity itself changes.
+    // Torn down only when the surface, connection identity, or session rewind epoch changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [surface.id, surface.session_id, registerClientMetadata, scope]);
+  }, [surface.id, surface.session_id, registerClientMetadata, scope, processorEpoch]);
 
   useLayoutEffect(() => {
     // The registry has not resolved this session's catalogs yet — an empty
@@ -765,6 +772,7 @@ export function useA2uiSurfaceModel(
     onValidationFailed,
     registerClientMetadata,
     scope,
+    processorEpoch,
   ]);
 
   return result;

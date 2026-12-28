@@ -131,18 +131,16 @@ export async function captureSessionReview(
     };
     const raw = transcript as (SummaryRow & { children?: SummaryRow[] }) | undefined;
     const current = [raw, ...(raw?.children ?? [])].find((row) => row?.session?.id === sid);
+    const activeSurfacesPath = `${prefix}/a2ui/surfaces?scope=active`;
     const response = (
       selectedSurfaces?.[sid]
-        ? { surfaces: selectedSurfaces[sid] }
-        : await json(`${prefix}/a2ui/surfaces`)
+        ? { scope: 'active', surfaces: selectedSurfaces[sid] }
+        : await json(activeSurfacesPath)
     ) as {
+      scope?: string;
       surfaces: unknown[];
       degradations?: unknown[];
     };
-    if (selectedSurfaces?.[sid])
-      snapshot.responses[sessionReviewRequestKey('GET', `${prefix}/a2ui/surfaces`)] = {
-        json: response,
-      };
     if (response.degradations?.length && current?.surfaces) {
       snapshot.failures.push({
         path: `${prefix}/a2ui/surfaces`,
@@ -151,10 +149,20 @@ export async function captureSessionReview(
           JSON.stringify(response.degradations),
       });
       response.surfaces = current.surfaces;
-      snapshot.responses[sessionReviewRequestKey('GET', `${prefix}/a2ui/surfaces`)] = {
-        json: response,
-      };
+      response.scope = 'active';
+    } else if (!selectedSurfaces?.[sid] && response.scope !== 'active' && current?.surfaces) {
+      // Older servers that ignore `?scope=active` return raw durable rows; prefer
+      // `export-review`'s active-branch surface list so rewound surfaces do not
+      // enter offline review archives.
+      response.surfaces = current.surfaces;
+      response.scope = 'active';
     }
+    snapshot.responses[sessionReviewRequestKey('GET', activeSurfacesPath)] = {
+      json: response,
+    };
+    snapshot.responses[sessionReviewRequestKey('GET', `${prefix}/a2ui/surfaces`)] = {
+      json: response,
+    };
     for (const degradation of current?.degradations ?? [])
       snapshot.failures.push({
         path: `${prefix}/a2ui/surfaces`,

@@ -16,8 +16,13 @@ import type {
   A2uiReferenceResolution,
 } from './a2ui/index.js';
 import { resolveSessionReference, readResolvedReferenceBytes } from './a2ui/reference-transport.js';
-import type { A2UISurface } from './domain.js';
+import type {
+  A2UISurface,
+  A2UISurfaceListSnapshot,
+  A2UISurfaceScope,
+} from './domain.js';
 import { PresentationRepository } from './presentation-repository.js';
+import { a2uiSurfaceScopeSchema } from './repository-decoders.js';
 import { a2uiSurfaceSchema } from './schemas.js';
 import {
   a2uiActionReplySchema,
@@ -76,18 +81,42 @@ function pluginPagePath(pageId: string): string {
  * these are `ClioRepository`'s own public methods either way.
  */
 export class A2uiRepository extends PresentationRepository {
-  /** Every surface of a conversation, folded from all its parts (reconnect catch-up). */
-  public async surfaces(sessionId: string, signal?: AbortSignal): Promise<A2UISurface[]> {
+  /**
+   * Every surface of a conversation, folded from its parts. Passing
+   * `{ scope: 'active' }` asks the server for its authoritative session-wide
+   * active-branch projection; servers that honor it echo `scope: 'active'`.
+   */
+  public async surfacesSnapshot(
+    sessionId: string,
+    signal?: AbortSignal,
+    options?: { scope?: A2UISurfaceScope },
+  ): Promise<A2UISurfaceListSnapshot> {
+    const query = new URLSearchParams();
+    if (options?.scope) query.set('scope', options.scope);
     return this.transport.request({
       method: 'GET',
-      path: `/v1/sessions/${encodeURIComponent(sessionId)}/a2ui/surfaces`,
-      decode: (value) =>
-        z
-          .object({ surfaces: z.array(a2uiSurfaceSchema) })
+      path: `/v1/sessions/${encodeURIComponent(sessionId)}/a2ui/surfaces${query.size ? `?${query}` : ''}`,
+      decode: (value) => {
+        const parsed = z
+          .object({
+            surfaces: z.array(a2uiSurfaceSchema),
+            scope: a2uiSurfaceScopeSchema.optional(),
+          })
           .passthrough()
-          .parse(value).surfaces,
+          .parse(value);
+        return {
+          surfaces: parsed.surfaces,
+          ...(parsed.scope ? { scope: parsed.scope } : {}),
+        };
+      },
       signal,
     });
+  }
+
+  /** Every surface of a conversation, folded from all its parts (durable/default). */
+  public async surfaces(sessionId: string, signal?: AbortSignal): Promise<A2UISurface[]> {
+    const snapshot = await this.surfacesSnapshot(sessionId, signal);
+    return snapshot.surfaces;
   }
 
   /**

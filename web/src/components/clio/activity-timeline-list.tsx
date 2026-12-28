@@ -34,6 +34,7 @@ import {
   type CausalLane,
 } from './activity-causal';
 import { ActivityGlyph, type ObservabilityActivityItem } from './observability-activity';
+import { TaskPageContinuation, type TaskPageControls } from './async-task-list';
 import { IconButton } from './primitives/icon-button';
 import { ListRow } from './primitives/list-row';
 import { StateView } from './primitives/state-view';
@@ -112,6 +113,7 @@ export function ClioActivityTimelineList({
   renderHeader,
   notice,
   footer,
+  workPages,
 }: {
   items: readonly ObservabilityActivityItem[];
   messages: readonly Message[];
@@ -124,6 +126,8 @@ export function ClioActivityTimelineList({
   notice?: ReactNode;
   /** The record source and write folders, under the rows. */
   footer?: ReactNode;
+  /** Pagination controls for additional active and finished task pages. */
+  workPages?: TaskPageControls;
 }) {
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
@@ -345,6 +349,24 @@ export function ClioActivityTimelineList({
       {notice}
       <div className="min-h-0 flex-1 overflow-y-auto p-1" data-slot="activity-scroll">
         {body}
+        {workPages?.history?.error ? (
+          <p className="px-2 py-1 text-meta text-destructive" role="alert">
+            {workPages.history.error}
+          </p>
+        ) : null}
+        <TaskPageContinuation
+          label={t`Load more finished work`}
+          pagination={
+            workPages?.history
+              ? {
+                  hasMore: workPages.history.hasMore,
+                  pending: workPages.history.pending,
+                  loadMore: workPages.history.loadMore,
+                }
+              : undefined
+          }
+        />
+        <TaskPageContinuation label={t`Load more work`} pagination={workPages} />
       </div>
       {footer}
     </>

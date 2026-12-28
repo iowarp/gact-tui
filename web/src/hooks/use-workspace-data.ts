@@ -8,7 +8,12 @@ import {
 import { queryKeys } from '@/lib/query-keys';
 import { QUERY_RESULT_FIELDS } from '@/lib/query-notify';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
-import { messageSnapshotCursors, parseSnapshotCursor, TransportError } from '@clio/core/v3';
+import {
+  messageSnapshotCursors,
+  parseSnapshotCursor,
+  TransportError,
+  type Session,
+} from '@clio/core/v3';
 import { retryRead } from '@/lib/connection-attempt';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as workspaceRouteState from '@/components/clio/workspace-route-state';
@@ -16,6 +21,13 @@ import { sessionAgentLabel } from '@/lib/plugin-presentation';
 import { useInstalledAgents } from '@/hooks/use-session-agent';
 import { buildContextTargets, resolveContextSession } from '@/lib/context-targets';
 import { recordById } from '@/lib/entities';
+import { resetA2uiSessionProcessors } from '@/lib/a2ui/registry-store';
+import {
+  didSessionRewindOnReconcile,
+  fetchActiveA2uiSurfacesSnapshot,
+  resolveActiveA2uiSurfaces,
+  withResolvedActiveA2uiSurfaces,
+} from '@/lib/a2ui/rewind-guard';
 import { livePollInterval, useLiveStreamHealthy } from './use-live-poll-interval';
 import {
   ACTIVE_SESSION_POLL_MS,
@@ -73,8 +85,12 @@ import { STORE_REFUSED } from '@/components/clio/composer-failure';
 
 interface UseWorkspaceDataInput {
   contextTargetId: string;
-  /** Optional isolated file workspace scope (e.g. `session:<sid>` for Code worktrees). */
-  fileWorkspaceId?: string;
+  /**
+   * Optional isolated file workspace scope (e.g. `session:<sid>` for Code worktrees).
+   * Pass a resolver when the scope depends on verified session metadata; returning `''`
+   * keeps file queries disabled without falling back to `workspaceId`.
+   */
+  fileWorkspaceId?: string | ((session: Session | undefined) => string);
   /** Whether the Files view (workbench.tsx's fixed 'files' tab) is the currently mounted tab. */
   filesViewActive?: boolean;
   /** Persist this workspace/session as the last Agent route (disabled for `/code`). */
@@ -245,7 +261,14 @@ export function useWorkspaceData({
       });
       const snapshot = await repository.transcript(sessionId, signal, {
         limit: TRANSCRIPT_PAGE_SIZE,
+        scope: 'active',
       });
+      if (signal.aborted) return snapshot;
+      // Read session-wide active surfaces AFTER `transcript` so
+      // `snapshot.cursor` remains a guaranteed lower bound for companion
+      // surface state on initial load, reload, and post-rewind refetch.
+      const surfacesSnapshot = await fetchActiveA2uiSurfacesSnapshot(repository, sessionId, signal);
+      const mergedSnapshot = withResolvedActiveA2uiSurfaces(snapshot, surfacesSnapshot, sessionId);
       if (
         !signal.aborted &&
         startedQuery !== undefined &&
@@ -253,9 +276,9 @@ export function useWorkspaceData({
           startedQuery &&
         (retainer.isRetained(sessionId) || activeTargetRef.current === activeTargetKey)
       ) {
-        snapshotSync.recordTranscriptResolved(sessionId, snapshot.cursor, startedWhileLive);
+        snapshotSync.recordTranscriptResolved(sessionId, mergedSnapshot.cursor, startedWhileLive);
       }
-      return snapshot;
+      return mergedSnapshot;
     },
     enabled: Boolean(sessionId),
     placeholderData: () =>
@@ -557,7 +580,10 @@ export function useWorkspaceData({
       // The newest page only: the whole transcript of every owner was read here
       // (and re-read on each transcript invalidation) just to find a question's card.
       queryFn: ({ signal }) =>
-        repository.transcript(ownerSessionId, signal, { limit: TRANSCRIPT_PAGE_SIZE }),
+        repository.transcript(ownerSessionId, signal, {
+          limit: TRANSCRIPT_PAGE_SIZE,
+          scope: 'active',
+        }),
     })),
   });
   const interactionSurfaces = {
@@ -618,18 +644,46 @@ export function useWorkspaceData({
     // While the reader has scrolled far back into history (newer pages evicted),
     // a background tail refetch must not clobber their reading window.
     if (sessionId && useLiveStore.getState().detachedTranscriptSessions[sessionId]) return;
+    const priorEntities = useLiveStore.getState().entities;
     mergeSnapshots({
       messages: recordById(activeTranscriptData.messages),
       tools: recordById(activeTranscriptData.tools),
       tasks: recordById(activeTranscriptData.tasks),
       subagents: recordById(activeTranscriptData.subagents),
-      surfaces: recordById(activeTranscriptData.surfaces),
+      surfaces: sessionId
+        ? resolveActiveA2uiSurfaces(
+            activeTranscriptData,
+            undefined,
+            sessionId,
+            priorEntities.deleted_message_cursors,
+          )
+        : recordById(activeTranscriptData.surfaces),
       message_snapshot_cursors: messageSnapshotCursors(
         activeTranscriptData.messages,
         activeTranscriptData.cursor,
       ),
     });
-  }, [activeTranscriptData, mergeSnapshots, sessionId]);
+    if (sessionId) {
+      const nextEntities = useLiveStore.getState().entities;
+      // Comparing `priorEntities` against post-merge `nextEntities` ensures a
+      // live-rewind refetch that rolls back a retained same-ID surface to a
+      // lower revision resets its MessageProcessor cleanly, while a stale
+      // background refetch ignored by stream-owned `revisions` never triggers
+      // a false reset.
+      if (
+        didSessionRewindOnReconcile(
+          priorEntities,
+          nextEntities.messages,
+          nextEntities.surfaces,
+          sessionId,
+          !activeTranscriptData.next_cursor,
+          activeTranscriptData.scope === 'active',
+        )
+      ) {
+        resetA2uiSessionProcessors(sessionId, scope);
+      }
+    }
+  }, [activeTranscriptData, mergeSnapshots, scope, sessionId]);
   useEffect(() => {
     if (activeTranscriptData && !transcript.isPlaceholderData) {
       writeReloadTranscript(scope, sessionId, activeTranscriptData);
@@ -688,7 +742,9 @@ export function useWorkspaceData({
   const contextObservability = useSessionObservability(contextTargetId, surrounding);
   const { hideDotFiles } = useAppearancePreferences();
   const filesScope = connectionScope(settings);
-  const effectiveFileWorkspaceId = fileWorkspaceId ?? workspaceId;
+  const resolvedFileWorkspaceId =
+    typeof fileWorkspaceId === 'function' ? fileWorkspaceId(session) : fileWorkspaceId;
+  const effectiveFileWorkspaceId = resolvedFileWorkspaceId ?? workspaceId;
   const workspaceFilesKey = useMemo(
     () =>
       queryKeys.key(

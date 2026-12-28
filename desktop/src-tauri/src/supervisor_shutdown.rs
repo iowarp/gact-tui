@@ -315,16 +315,179 @@ fn request_graceful_shutdown(base_url: &str, bearer_token: &str) -> GracefulShut
     }
 }
 
+/// Summary of a managed sidecar shutdown so immediate Windows callers do not
+/// log an unqualified clean-teardown summary when the launcher exited non-zero,
+/// had unavailable exit status, or required forced escalation.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[cfg_attr(not(windows), allow(dead_code))]
+pub(crate) enum ShutdownOutcome {
+    NoChild,
+    Clean,
+    LauncherNonZero {
+        exit_code: Option<i32>,
+        after_straggler_drain: bool,
+    },
+    LauncherStatusUnavailable {
+        after_straggler_drain: bool,
+    },
+    Escalated {
+        path: &'static str,
+    },
+}
+
+#[cfg(windows)]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum WindowsLauncherExit {
+    Success,
+    NonZero(Option<i32>),
+    Unavailable(String),
+}
+
+#[cfg(windows)]
+impl WindowsLauncherExit {
+    fn is_clean(&self) -> bool {
+        matches!(self, Self::Success)
+    }
+
+    fn log_field(&self) -> String {
+        match self {
+            Self::Success => "launcher_exit_code=0".to_string(),
+            Self::NonZero(Some(code)) => format!("launcher_exit_code={code}"),
+            Self::NonZero(None) => "launcher_exit_code=nonzero_unknown".to_string(),
+            Self::Unavailable(reason) => {
+                format!("launcher_exit_status=unavailable, launcher_exit_error={reason:?}")
+            }
+        }
+    }
+
+    fn summary_phrase(&self) -> String {
+        match self {
+            Self::Success => "exited cleanly (exit_code=0)".to_string(),
+            Self::NonZero(Some(code)) => {
+                format!("exited with non-zero status (exit_code={code})")
+            }
+            Self::NonZero(None) => "exited with non-zero status (exit_code=unknown)".to_string(),
+            Self::Unavailable(reason) => format!("exited with unavailable status ({reason})"),
+        }
+    }
+}
+
+#[cfg(windows)]
+fn classify_windows_launcher_exit(
+    result: std::io::Result<Option<std::process::ExitStatus>>,
+) -> WindowsLauncherExit {
+    match result {
+        Ok(Some(status)) if status.success() => WindowsLauncherExit::Success,
+        Ok(Some(status)) => WindowsLauncherExit::NonZero(status.code()),
+        Ok(None) => WindowsLauncherExit::Unavailable(
+            "try_wait returned None after handle signaled".to_string(),
+        ),
+        Err(err) => WindowsLauncherExit::Unavailable(format!("try_wait failed: {err}")),
+    }
+}
+
+#[cfg(windows)]
+fn format_windows_graceful_exit_log(
+    exit: &WindowsLauncherExit,
+    launcher_pid: u32,
+    launcher_exit_ms: u128,
+    total_ms: u128,
+    spared_suffix: &str,
+    after_straggler_drain: bool,
+) -> (ShutdownOutcome, String) {
+    let drain_phrase = if after_straggler_drain {
+        " after straggler drain"
+    } else {
+        ""
+    };
+    let field = exit.log_field();
+    match exit {
+        WindowsLauncherExit::Success => (
+            ShutdownOutcome::Clean,
+            format!(
+                "supervisor_shutdown: completed cleanly{drain_phrase} \
+                 (path=graceful, launcher_pid={launcher_pid}, {field}, \
+                 launcher_exit_ms={launcher_exit_ms}, total_ms={total_ms}, \
+                 forced=0{spared_suffix})"
+            ),
+        ),
+        WindowsLauncherExit::NonZero(code) => {
+            let path = if after_straggler_drain {
+                "graceful_launcher_nonzero_after_straggler_drain"
+            } else {
+                "graceful_launcher_nonzero"
+            };
+            (
+                ShutdownOutcome::LauncherNonZero {
+                    exit_code: *code,
+                    after_straggler_drain,
+                },
+                format!(
+                    "[supervisor_shutdown] graceful shutdown exited with non-zero launcher \
+                     status{drain_phrase} (path={path}, launcher_pid={launcher_pid}, {field}, \
+                     launcher_exit_ms={launcher_exit_ms}, total_ms={total_ms}, \
+                     forced=0{spared_suffix})"
+                ),
+            )
+        }
+        WindowsLauncherExit::Unavailable(_) => {
+            let path = if after_straggler_drain {
+                "graceful_launcher_status_unavailable_after_straggler_drain"
+            } else {
+                "graceful_launcher_status_unavailable"
+            };
+            (
+                ShutdownOutcome::LauncherStatusUnavailable {
+                    after_straggler_drain,
+                },
+                format!(
+                    "[supervisor_shutdown] graceful shutdown exited with unavailable launcher \
+                     status{drain_phrase} (path={path}, launcher_pid={launcher_pid}, {field}, \
+                     launcher_exit_ms={launcher_exit_ms}, total_ms={total_ms}, \
+                     forced=0{spared_suffix})"
+                ),
+            )
+        }
+    }
+}
+
+#[cfg(windows)]
+fn report_windows_graceful_exit(
+    exit: &WindowsLauncherExit,
+    launcher_pid: u32,
+    launcher_exit_ms: u128,
+    total_ms: u128,
+    spared_suffix: &str,
+    after_straggler_drain: bool,
+) -> ShutdownOutcome {
+    let (outcome, message) = format_windows_graceful_exit_log(
+        exit,
+        launcher_pid,
+        launcher_exit_ms,
+        total_ms,
+        spared_suffix,
+        after_straggler_drain,
+    );
+    if !exit.is_clean() {
+        eprintln!("{message}");
+    }
+    boot_log_line(&message);
+    outcome
+}
+
 /// Best-effort reap of the launcher and any sidecar descendants.
 ///
 /// The launcher can spawn the real `clio-agent-gact` process underneath it.
 /// Reaping just the direct child leaks that grandchild on some platforms, so
 /// shutdown targets the process tree/group before waiting for the launcher.
-pub(crate) fn reap_owned_child_tree(mut child: Child, handle: &BackendHandle) {
-    reap_child_tree_with_shutdown(&mut child, Some(handle));
+pub(crate) fn reap_owned_child_tree(mut child: Child, handle: &BackendHandle) -> ShutdownOutcome {
+    reap_child_tree_with_shutdown(&mut child, Some(handle))
 }
 
-fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandle>) {
+fn reap_child_tree_with_shutdown(
+    child: &mut Child,
+    handle: Option<&BackendHandle>,
+) -> ShutdownOutcome {
     let shutdown_started = Instant::now();
     let launcher_pid = child.id();
 
@@ -377,6 +540,8 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
     #[cfg(windows)]
     let mut launcher_already_exited = false;
     #[cfg(windows)]
+    let mut windows_launcher_exit: Option<WindowsLauncherExit> = None;
+    #[cfg(windows)]
     let mut escalation_path = if graceful_requested {
         "stalled_force_killed"
     } else {
@@ -395,26 +560,25 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
                 .saturating_duration_since(Instant::now())
                 .as_millis()
                 .min(u128::from(u32::MAX - 1)) as u32;
-            let launcher_wait =
-                windows_wait_handle(child.as_raw_handle() as HANDLE, remaining_ms);
-            let launcher_exited = match launcher_wait {
+            let launcher_wait = windows_wait_handle(child.as_raw_handle() as HANDLE, remaining_ms);
+            let launcher_exit = match launcher_wait {
                 WindowsHandleWaitOutcome::Exited => {
-                    let _ = child.try_wait();
-                    true
+                    Some(classify_windows_launcher_exit(child.try_wait()))
                 }
-                WindowsHandleWaitOutcome::StillRunning => false,
+                WindowsHandleWaitOutcome::StillRunning => None,
                 WindowsHandleWaitOutcome::WaitFailed(err) => {
                     boot_log_line(&format!(
                         "[supervisor_shutdown] launcher handle wait failed \
                          (launcher_pid={launcher_pid}, win32_err={err}); \
                          treating launcher as still running"
                     ));
-                    false
+                    None
                 }
             };
             let launcher_exit_ms = shutdown_started.elapsed().as_millis();
-            if launcher_exited {
+            if let Some(exit) = launcher_exit {
                 launcher_already_exited = true;
+                windows_launcher_exit = Some(exit.clone());
                 if windows_everything_gone(&pinned, launcher_pid, launcher_created_at.unwrap_or(0))
                 {
                     let spared = windows_spared_daemon_helpers_summary(
@@ -427,13 +591,14 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
                     } else {
                         format!(", spared_daemon_helpers=[{spared}]")
                     };
-                    boot_log_line(&format!(
-                        "supervisor_shutdown: completed cleanly \
-                         (path=graceful, launcher_pid={launcher_pid}, \
-                         launcher_exit_ms={launcher_exit_ms}, total_ms={}, forced=0{spared_suffix})",
-                        shutdown_started.elapsed().as_millis()
-                    ));
-                    return;
+                    return report_windows_graceful_exit(
+                        &exit,
+                        launcher_pid,
+                        launcher_exit_ms,
+                        shutdown_started.elapsed().as_millis(),
+                        &spared_suffix,
+                        false,
+                    );
                 }
                 let straggler_deadline = Instant::now() + POST_LAUNCHER_STRAGGLER_GRACE;
                 windows_wait_for_pinned_exit(&pinned, straggler_deadline);
@@ -449,13 +614,14 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
                     } else {
                         format!(", spared_daemon_helpers=[{spared}]")
                     };
-                    boot_log_line(&format!(
-                        "supervisor_shutdown: completed cleanly after straggler drain \
-                         (path=graceful, launcher_pid={launcher_pid}, \
-                         launcher_exit_ms={launcher_exit_ms}, total_ms={}, forced=0{spared_suffix})",
-                        shutdown_started.elapsed().as_millis()
-                    ));
-                    return;
+                    return report_windows_graceful_exit(
+                        &exit,
+                        launcher_pid,
+                        launcher_exit_ms,
+                        shutdown_started.elapsed().as_millis(),
+                        &spared_suffix,
+                        true,
+                    );
                 }
                 let surviving = windows_surviving_descendants_summary(
                     &pinned,
@@ -463,13 +629,21 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
                     launcher_created_at.unwrap_or(0),
                 );
                 let message = format!(
-                    "[supervisor_shutdown] launcher exited cleanly after {launcher_exit_ms}ms \
-                     (launcher_pid={launcher_pid}), but straggler descendants remained after \
-                     {POST_LAUNCHER_STRAGGLER_GRACE:?}: [{surviving}]; force-reaping stragglers"
+                    "[supervisor_shutdown] launcher {} after {launcher_exit_ms}ms \
+                     (launcher_pid={launcher_pid}), {} straggler descendants remained after \
+                     {POST_LAUNCHER_STRAGGLER_GRACE:?}: [{surviving}]; force-reaping stragglers",
+                    exit.summary_phrase(),
+                    if exit.is_clean() { "but" } else { "and" },
                 );
                 eprintln!("{message}");
                 boot_log_line(&message);
-                escalation_path = "launcher_exited_stragglers_reaped";
+                escalation_path = match &exit {
+                    WindowsLauncherExit::Success => "launcher_exited_stragglers_reaped",
+                    WindowsLauncherExit::NonZero(_) => "launcher_nonzero_stragglers_reaped",
+                    WindowsLauncherExit::Unavailable(_) => {
+                        "launcher_status_unavailable_stragglers_reaped"
+                    }
+                };
             } else {
                 let surviving = windows_surviving_descendants_summary(
                     &pinned,
@@ -503,10 +677,10 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
                          (path=graceful, launcher_pid={launcher_pid}, total_ms={}, forced=0)",
                         shutdown_started.elapsed().as_millis()
                     ));
-                    return;
+                    return ShutdownOutcome::Clean;
                 }
                 #[cfg(not(any(windows, unix)))]
-                return;
+                return ShutdownOutcome::Clean;
             }
             if Instant::now() >= deadline {
                 boot_log_line(&format!(
@@ -663,7 +837,8 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
             let launcher_handle = child.as_raw_handle() as HANDLE;
             match windows_terminate_handle(launcher_handle) {
                 WindowsTerminateOutcome::AlreadyExited => {
-                    let _ = child.try_wait();
+                    windows_launcher_exit = Some(classify_windows_launcher_exit(child.try_wait()));
+                    launcher_already_exited = true;
                 }
                 WindowsTerminateOutcome::AlreadyTerminating => {
                     already_terminating_before_kill += 1;
@@ -753,6 +928,10 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
         } else {
             format!(", forced_failures=[{}]", failed_kills.join(", "))
         };
+        let launcher_exit_suffix = windows_launcher_exit
+            .as_ref()
+            .map(|exit| format!(", {}", exit.log_field()))
+            .unwrap_or_default();
         boot_log_line(&format!(
             "supervisor_shutdown: escalation complete \
              (path={escalation_path}, launcher_pid={launcher_pid}, \
@@ -763,12 +942,20 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
              launcher_kill_attempted={launcher_kill_attempted}, \
              launcher_killed={launcher_killed}, launcher_kill_failed={launcher_kill_failed}, \
              handle_wait_ms={}, handle_wait_incomplete={handle_wait_incomplete}, \
-             handle_wait_failed={handle_wait_failed}, total_ms={}{already_terminating_suffix}{incomplete_suffix}{failed_suffix})",
+             handle_wait_failed={handle_wait_failed}, total_ms={}{already_terminating_suffix}{incomplete_suffix}{failed_suffix}{launcher_exit_suffix})",
             wait_started.elapsed().as_millis(),
             shutdown_started.elapsed().as_millis()
         ));
         // `pinned` and `live_pinned`'s handles close here as they drop at
         // end of scope.
+        // If the launcher handle already signaled WAIT_OBJECT_0, return without
+        // entering the fallback `child.kill()` loop below (never force a dead
+        // launcher or spend an extra SHUTDOWN_GRACE if `try_wait()` was unavailable).
+        if launcher_already_exited {
+            return ShutdownOutcome::Escalated {
+                path: escalation_path,
+            };
+        }
     }
     // Unix: spawn_and_probe places the launcher and its descendants into a
     // dedicated process group. SIGTERM the whole group, then poll for it to
@@ -819,6 +1006,17 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
             Ok(None) => thread::sleep(Duration::from_millis(50)),
             Err(_) => break,
         }
+    }
+
+    #[cfg(windows)]
+    {
+        ShutdownOutcome::Escalated {
+            path: escalation_path,
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        ShutdownOutcome::Escalated { path: "escalated" }
     }
 }
 
@@ -1529,7 +1727,154 @@ mod tests {
             };
 
             let started = Instant::now();
-            reap_child_tree_with_shutdown(&mut child, Some(&handle));
+            let outcome = reap_child_tree_with_shutdown(&mut child, Some(&handle));
+            let elapsed = started.elapsed();
+
+            set_boot_log_path_for_test(None);
+            let log = std::fs::read_to_string(&log_path).unwrap_or_default();
+            let _ = std::fs::remove_file(&log_path);
+
+            assert_eq!(outcome, ShutdownOutcome::Clean);
+            assert!(
+                elapsed < GRACEFUL_SHUTDOWN_STALL,
+                "graceful shutdown took {elapsed:?}, expected < 3s; log:\n{log}"
+            );
+            assert!(matches!(child.try_wait(), Ok(Some(_))));
+            assert!(
+                log.contains("completed cleanly")
+                    && log.contains("path=graceful,")
+                    && log.contains("launcher_exit_code=0")
+                    && log.contains("forced=0"),
+                "expected clean graceful log without escalation; got:\n{log}"
+            );
+            assert!(
+                !log.contains("escalation complete"),
+                "unexpected forced escalation on clean shutdown:\n{log}"
+            );
+        }
+
+        #[test]
+        fn classify_windows_launcher_exit_distinguishes_zero_nonzero_and_unavailable() {
+            let zero_status = Command::new("cmd.exe")
+                .args(["/C", "exit /b 0"])
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .creation_flags(CREATE_NO_WINDOW)
+                .status()
+                .expect("exit 0 status");
+            let nonzero_status = Command::new("cmd.exe")
+                .args(["/C", "exit /b 1"])
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .creation_flags(CREATE_NO_WINDOW)
+                .status()
+                .expect("exit 1 status");
+
+            assert_eq!(
+                classify_windows_launcher_exit(Ok(Some(zero_status))),
+                WindowsLauncherExit::Success
+            );
+            assert_eq!(
+                classify_windows_launcher_exit(Ok(Some(nonzero_status))),
+                WindowsLauncherExit::NonZero(Some(1))
+            );
+            assert!(matches!(
+                classify_windows_launcher_exit(Ok(None)),
+                WindowsLauncherExit::Unavailable(_)
+            ));
+            assert!(matches!(
+                classify_windows_launcher_exit(Err(std::io::Error::new(
+                    std::io::ErrorKind::PermissionDenied,
+                    "access denied"
+                ))),
+                WindowsLauncherExit::Unavailable(_)
+            ));
+
+            for after_drain in [false, true] {
+                let (ok_outcome, ok_line) = format_windows_graceful_exit_log(
+                    &WindowsLauncherExit::Success,
+                    42,
+                    10,
+                    12,
+                    "",
+                    after_drain,
+                );
+                assert_eq!(ok_outcome, ShutdownOutcome::Clean);
+                assert!(ok_line.contains("completed cleanly"));
+                assert!(ok_line.contains("launcher_exit_code=0"));
+
+                let (nz_outcome, nz_line) = format_windows_graceful_exit_log(
+                    &WindowsLauncherExit::NonZero(Some(1)),
+                    42,
+                    10,
+                    12,
+                    "",
+                    after_drain,
+                );
+                assert_eq!(
+                    nz_outcome,
+                    ShutdownOutcome::LauncherNonZero {
+                        exit_code: Some(1),
+                        after_straggler_drain: after_drain,
+                    }
+                );
+                assert!(!nz_line.contains("completed cleanly"));
+                assert!(nz_line.contains("launcher_exit_code=1"));
+
+                let (unavail_outcome, unavail_line) = format_windows_graceful_exit_log(
+                    &WindowsLauncherExit::Unavailable("try_wait failed".into()),
+                    42,
+                    10,
+                    12,
+                    "",
+                    after_drain,
+                );
+                assert_eq!(
+                    unavail_outcome,
+                    ShutdownOutcome::LauncherStatusUnavailable {
+                        after_straggler_drain: after_drain,
+                    }
+                );
+                assert!(!unavail_line.contains("completed cleanly"));
+                assert!(unavail_line.contains("launcher_exit_status=unavailable"));
+            }
+        }
+
+        #[test]
+        fn graceful_shutdown_reports_nonzero_launcher_exit_without_claiming_clean() {
+            let _log_guard = BOOT_LOG_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+            let log_path = std::env::temp_dir()
+                .join(format!("clio-shutdown-nonzero-{}.log", std::process::id()));
+            let _ = std::fs::remove_file(&log_path);
+            set_boot_log_path_for_test(Some(log_path.clone()));
+
+            let mut child = Command::new("cmd.exe")
+                .args(["/C", "sort.exe >nul & exit /b 1"])
+                .stdin(Stdio::piped())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .creation_flags(CREATE_NO_WINDOW)
+                .spawn()
+                .expect("spawn nonzero cmd.exe");
+            let stdin = child.stdin.take().expect("child stdin");
+            let (tx, rx) = mpsc::channel();
+            thread::spawn(move || {
+                let _ = rx.recv();
+                drop(stdin);
+            });
+
+            let url = start_mock_shutdown_server("nonzero-tok", Some(tx));
+            let handle = BackendHandle {
+                url,
+                bearer_token: "nonzero-tok".into(),
+                status: BackendStatus::Ready,
+                progress: None,
+            };
+
+            let started = Instant::now();
+            let outcome = reap_child_tree_with_shutdown(&mut child, Some(&handle));
             let elapsed = started.elapsed();
 
             set_boot_log_path_for_test(None);
@@ -1537,17 +1882,104 @@ mod tests {
             let _ = std::fs::remove_file(&log_path);
 
             assert!(
+                matches!(
+                    outcome,
+                    ShutdownOutcome::LauncherNonZero {
+                        exit_code: Some(1),
+                        ..
+                    }
+                ),
+                "expected LauncherNonZero(Some(1)); got {outcome:?}; log:\n{log}"
+            );
+            assert!(
                 elapsed < GRACEFUL_SHUTDOWN_STALL,
-                "graceful shutdown took {elapsed:?}, expected < 3s; log:\n{log}"
-            );
-            assert!(matches!(child.try_wait(), Ok(Some(_))));
-            assert!(
-                log.contains("path=graceful") && log.contains("forced=0"),
-                "expected clean graceful log without escalation; got:\n{log}"
+                "nonzero launcher exit took {elapsed:?}, expected < 3s; log:\n{log}"
             );
             assert!(
-                !log.contains("escalation complete"),
-                "unexpected forced escalation on clean shutdown:\n{log}"
+                (log.contains("path=graceful_launcher_nonzero,")
+                    || log.contains("path=graceful_launcher_nonzero_after_straggler_drain,"))
+                    && log.contains("launcher_exit_code=1")
+                    && log.contains("forced=0"),
+                "expected nonzero graceful exit report; got:\n{log}"
+            );
+            assert!(
+                !log.contains("completed cleanly") && !log.contains("escalation complete"),
+                "nonzero launcher exit must not claim clean or escalate; got:\n{log}"
+            );
+        }
+
+        #[test]
+        fn graceful_shutdown_nonzero_launcher_with_stragglers_does_not_force_dead_launcher() {
+            let _log_guard = BOOT_LOG_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+            let log_path = std::env::temp_dir().join(format!(
+                "clio-shutdown-nonzero-straggler-{}.log",
+                std::process::id()
+            ));
+            let _ = std::fs::remove_file(&log_path);
+            set_boot_log_path_for_test(Some(log_path.clone()));
+
+            let mut child = Command::new("cmd.exe")
+                .args([
+                    "/C",
+                    "start /B ping.exe -n 30 127.0.0.1 >nul & sort.exe >nul & exit /b 1",
+                ])
+                .stdin(Stdio::piped())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .creation_flags(CREATE_NO_WINDOW)
+                .spawn()
+                .expect("spawn nonzero cmd.exe with straggler");
+            let parent_created_at =
+                windows_handle_created_at(child.as_raw_handle() as HANDLE).expect("parent ctime");
+            let descendants_before = wait_for_ping_descendant(child.id(), parent_created_at);
+            assert!(
+                descendants_before
+                    .iter()
+                    .any(|p| p.name.eq_ignore_ascii_case("ping.exe")),
+                "expected live ping.exe straggler before shutdown"
+            );
+
+            let stdin = child.stdin.take().expect("child stdin");
+            let (tx, rx) = mpsc::channel();
+            thread::spawn(move || {
+                let _ = rx.recv();
+                drop(stdin);
+            });
+
+            let url = start_mock_shutdown_server("straggler-nz-tok", Some(tx));
+            let handle = BackendHandle {
+                url,
+                bearer_token: "straggler-nz-tok".into(),
+                status: BackendStatus::Ready,
+                progress: None,
+            };
+
+            let outcome = reap_child_tree_with_shutdown(&mut child, Some(&handle));
+
+            set_boot_log_path_for_test(None);
+            let log = std::fs::read_to_string(&log_path).unwrap_or_default();
+            let _ = std::fs::remove_file(&log_path);
+
+            assert_eq!(
+                outcome,
+                ShutdownOutcome::Escalated {
+                    path: "launcher_nonzero_stragglers_reaped",
+                }
+            );
+            assert!(
+                windows_everything_gone(&descendants_before, child.id(), parent_created_at),
+                "straggler ping.exe must be reaped; log:\n{log}"
+            );
+            assert!(
+                log.contains("path=launcher_nonzero_stragglers_reaped")
+                    && log.contains("launcher_kill_attempted=false")
+                    && log.contains("launcher_killed=false")
+                    && log.contains("launcher_exit_code=1"),
+                "expected straggler reap without forcing dead launcher; got:\n{log}"
+            );
+            assert!(
+                !log.contains("exited cleanly") && !log.contains("completed cleanly"),
+                "nonzero launcher straggler reap must not claim clean exit; got:\n{log}"
             );
         }
 

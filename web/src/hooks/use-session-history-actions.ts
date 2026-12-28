@@ -1,6 +1,8 @@
 import type { CheckpointRewind } from '@clio/core/v3';
 import { resetSessionActivityQueries } from '@/lib/conditional-poll';
+import { codeWorktreeWorkspaceId } from '@/components/clio/code/code-api';
 import { externalAgentQueryKeys } from '@/lib/external-agents';
+import { resetA2uiSessionProcessors } from '@/lib/a2ui/registry-store';
 import { queryKeys } from '@/lib/query-keys';
 import { retireReloadTranscript } from '@/lib/session-reload-cache';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -114,6 +116,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
       }),
       resetSessionActivityQueries(queryClient, targetEndpoint, targetSessionId, {
         scope: targetScope,
+        includeFamilyProvenance: true,
       }),
       queryClient.invalidateQueries({
         queryKey: queryKeys.sessionArtifacts(targetScope, targetSessionId),
@@ -138,6 +141,7 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
     );
     if (!isOriginConnection(origin)) return;
     if (deletedMessageIds.length > 0) {
+      resetA2uiSessionProcessors(targetSessionId, targetScope);
       removeSessionMessages(targetSessionId, deletedMessageIds);
     }
     if (canApplySessionUi(origin)) toast.success(successMessage);
@@ -193,16 +197,24 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
         }),
         resetSessionActivityQueries(queryClient, targetEndpoint, targetSessionId, {
           scope: targetScope,
+          includeFamilyProvenance: true,
         }),
       );
     }
     if (options?.includeExternalAgent) {
+      const worktreeWid = codeWorktreeWorkspaceId(targetSessionId);
       invalidations.push(
         queryClient.invalidateQueries({
           queryKey: externalAgentQueryKeys.settings(targetScope, targetSessionId),
         }),
         queryClient.invalidateQueries({
           queryKey: externalAgentQueryKeys.diff(targetScope, targetSessionId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: externalAgentQueryKeys.sessionsPrefix(targetScope),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.key('workspace-files', targetEndpoint, worktreeWid),
         }),
       );
     }

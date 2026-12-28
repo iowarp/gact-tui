@@ -1,12 +1,21 @@
 import { loadSessionResource, type SessionResourceLoading } from '@/lib/session-resource-loading';
-import type {
-  ExecutionProvenanceDegradation,
-  ExecutionProvenanceResult,
-  ProvenanceProviderSummary,
+import {
+  assertProvenanceScope,
+  ExecutionProvenanceScopeError,
+  type ExecutionProvenanceDegradation,
+  type ExecutionProvenanceResult,
+  type ExecutionProvenanceScope,
+  type ProvenanceProviderSummary,
 } from '@clio/core/v3';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
-import { etagFor, mergeExecutionProvenance, rememberEtag } from '@/lib/conditional-poll';
+import {
+  clearQueryEtag,
+  etagFor,
+  mergeExecutionProvenance,
+  rememberEtag,
+} from '@/lib/conditional-poll';
+import { retryRead } from '@/lib/connection-attempt';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { EXECUTION_PROVENANCE_LIMIT, EXECUTION_PROVENANCE_PAGE } from '@/lib/runtime-limits';
@@ -14,8 +23,25 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { useRepository } from './use-repository';
 import { ph, plural, t } from '@lingui/core/macro';
 
-/** Owns provider discovery and the selected session execution-provenance snapshot. */
-export function useExecutionProvenance(sessionId: string, loading: SessionResourceLoading = {}) {
+function hasConfirmedScope(
+  value: ExecutionProvenanceResult | undefined,
+  provenanceScope: ExecutionProvenanceScope,
+): value is ExecutionProvenanceResult {
+  if (!value) return false;
+  if (provenanceScope === 'active') return value.scope === 'active';
+  return value.scope === undefined || value.scope === 'audit';
+}
+
+/**
+ * Owns provider discovery and the selected session execution-provenance snapshot.
+ * Workspace Activity reads the active branch (`scope=active`); explicit audit
+ * views may pass `'audit'` to retain the full append-only ledger.
+ */
+export function useExecutionProvenance(
+  sessionId: string,
+  loading: SessionResourceLoading = {},
+  provenanceScope: ExecutionProvenanceScope = 'active',
+) {
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
@@ -51,10 +77,16 @@ export function useExecutionProvenance(sessionId: string, loading: SessionResour
       loading.enabled !== false,
   );
   // The newest page first; "Load earlier" widens the read one page at a time.
-  const pageOwner = `${scope}\u0000${sessionId}\u0000${provider}`;
+  const pageOwner = `${scope}\u0000${sessionId}\u0000${provider}\u0000${provenanceScope}`;
   const [page, setPage] = useState({ owner: pageOwner, limit: EXECUTION_PROVENANCE_PAGE });
   const limit = page.owner === pageOwner ? page.limit : EXECUTION_PROVENANCE_PAGE;
-  const executionQueryKey = queryKeys.executionProvenance(scope, sessionId, provider, limit);
+  const executionQueryKey = queryKeys.executionProvenance(
+    scope,
+    sessionId,
+    provider,
+    limit,
+    provenanceScope,
+  );
   const execution = useQuery({
     // A large optional graph must not evict the small log/work cache on departure.
     meta: { sessionCache: 'supplementary' },
@@ -62,27 +94,58 @@ export function useExecutionProvenance(sessionId: string, loading: SessionResour
     // Its own lane: one slow graph read (seconds on a long session) must not hold
     // a shared-queue slot that the quick work, diff and context reads wait on.
     queryFn: async ({ signal }) => {
-      const previous = queryClient.getQueryData<ExecutionProvenanceResult>(executionQueryKey);
+      const cached = queryClient.getQueryData<ExecutionProvenanceResult>(executionQueryKey);
+      const previous = hasConfirmedScope(cached, provenanceScope) ? cached : undefined;
       const cursor = previous?.cursor ?? undefined;
       const etagKey = cursor ?? '';
-      const result = await repository.executionProvenanceConditional(
-        sessionId,
-        { provider, limit, cursor, ifNoneMatch: etagFor(executionQueryKey, Boolean(previous), etagKey) },
-        signal,
-      );
-      if (result.status === 304) {
-        if (previous) return rememberEtag(executionQueryKey, previous, result.etag, etagKey);
-        return await repository.executionProvenance(sessionId, { provider, limit }, signal);
+      try {
+        const result = await repository.executionProvenanceConditional(
+          sessionId,
+          {
+            provider,
+            scope: provenanceScope,
+            limit,
+            cursor,
+            ifNoneMatch: etagFor(executionQueryKey, Boolean(previous), etagKey),
+          },
+          signal,
+        );
+        if (result.status === 304) {
+          if (previous) return rememberEtag(executionQueryKey, previous, result.etag, etagKey);
+          const fallback = await repository.executionProvenance(
+            sessionId,
+            { provider, scope: provenanceScope, limit },
+            signal,
+          );
+          return assertProvenanceScope(fallback, provenanceScope);
+        }
+        const confirmed = assertProvenanceScope(result.data, provenanceScope);
+        const merged = mergeExecutionProvenance(previous, confirmed);
+        if (confirmed.cursor_reset) {
+          clearQueryEtag(executionQueryKey);
+          return merged;
+        }
+        return rememberEtag(executionQueryKey, merged, result.etag, etagKey);
+      } catch (error) {
+        if (error instanceof ExecutionProvenanceScopeError) {
+          clearQueryEtag(executionQueryKey);
+          if (provenanceScope === 'active') {
+            queryClient.setQueryData(executionQueryKey, undefined);
+          }
+        }
+        throw error;
       }
-      const merged = mergeExecutionProvenance(previous, result.data);
-      return rememberEtag(executionQueryKey, merged, result.etag, etagKey);
     },
     enabled: canQuery,
+    retry: (failures, error) =>
+      error instanceof ExecutionProvenanceScopeError ? false : retryRead(failures, error),
     // A wider page keeps the records already shown until it arrives.
     placeholderData: (previous, previousQuery) =>
       previousQuery?.queryKey[1] === scope &&
       previousQuery.queryKey[2] === sessionId &&
-      previousQuery.queryKey[3] === provider
+      previousQuery.queryKey[3] === provider &&
+      previousQuery.queryKey[5] === provenanceScope &&
+      hasConfirmedScope(previous, provenanceScope)
         ? previous
         : undefined,
   });
@@ -177,6 +240,13 @@ export function executionProvenanceDegradation({
       'provenance_provider_not_queryable',
       `${providerSummary.name} is ${providerSummary.status} and cannot be queried.`,
       providerSummary.name,
+    );
+  }
+  if (executionError instanceof ExecutionProvenanceScopeError) {
+    return unavailable(
+      'execution_provenance_active_scope_unavailable',
+      executionError.message,
+      provider,
     );
   }
   if (executionError) {

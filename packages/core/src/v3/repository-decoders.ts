@@ -29,10 +29,12 @@ export const sessionPageSchema = sessionListSchema.extend({
   next_cursor: z.string().nullable().optional(),
   total: z.number().int().nonnegative().nullable().optional(),
 });
+export const a2uiSurfaceScopeSchema = z.enum(['durable', 'active']);
 export const transcriptSchema = z.object({
   cursor: z.string().optional(),
   /** Oldest message id of a bounded page when older messages remain (`before=` it). */
   next_cursor: z.string().nullable().optional(),
+  scope: a2uiSurfaceScopeSchema.optional(),
   messages: z.array(messageSchema),
   tools: z.array(toolInvocationSchema).default([]),
   tasks: z.array(taskSchema).default([]),

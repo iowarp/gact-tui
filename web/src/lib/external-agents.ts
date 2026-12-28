@@ -141,6 +141,7 @@ export function sessionExternalAgentMeta(
   base_branch?: string;
   repo_root?: string;
   checkpoints: boolean;
+  pendingRewind: boolean;
   pendingRewindMessageId?: string;
   checkpoint?: CodeCheckpoint;
 } | null {
@@ -151,6 +152,21 @@ export function sessionExternalAgentMeta(
   if (typeof record.id !== 'string' || !record.id.trim()) return null;
   const point = record.checkpoint;
   const pending = record.pending_rewind;
+  const pendingRewindMessageId =
+    pending &&
+    typeof pending === 'object' &&
+    'message_id' in pending &&
+    typeof pending.message_id === 'string' &&
+    pending.message_id.trim()
+      ? pending.message_id.trim()
+      : undefined;
+  const pendingRewind =
+    Boolean(pendingRewindMessageId) ||
+    pending === true ||
+    (Boolean(pending) &&
+      typeof pending === 'object' &&
+      !Array.isArray(pending) &&
+      Object.keys(pending as Record<string, unknown>).length > 0);
   return {
     id: record.id.trim(),
     plugin_id:
@@ -164,14 +180,8 @@ export function sessionExternalAgentMeta(
     base_branch: typeof record.base_branch === 'string' ? record.base_branch : undefined,
     repo_root: typeof record.repo_root === 'string' ? record.repo_root : undefined,
     checkpoints: record.checkpoints === true,
-    pendingRewindMessageId:
-      pending &&
-      typeof pending === 'object' &&
-      'message_id' in pending &&
-      typeof pending.message_id === 'string' &&
-      pending.message_id.trim()
-        ? pending.message_id.trim()
-        : undefined,
+    pendingRewind,
+    pendingRewindMessageId,
     checkpoint:
       point && typeof point === 'object' && !Array.isArray(point)
         ? {
@@ -471,7 +481,7 @@ export function useExternalAgentSessions(
         matched.push({
           id: row.id,
           title: (row.title && row.title.trim()) || row.id,
-          workspace_id: row.workspace_id || 'ws_default',
+          workspace_id: typeof row.workspace_id === 'string' ? row.workspace_id : '',
           branch: meta.branch,
           state:
             typeof row.state === 'string'
