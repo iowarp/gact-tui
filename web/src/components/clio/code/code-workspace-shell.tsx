@@ -126,20 +126,36 @@ export function CodeWorkspaceShell({ sessionId: routeSessionId = '' }: CodeWorks
     limit: 50,
   });
 
-  const codeSessions = infiniteCodeSessions.data ?? NO_CODE_SESSIONS;
+  const allCodeSessions = infiniteCodeSessions.data ?? NO_CODE_SESSIONS;
+  // Direct Code threads only in the Code sidebar & landing list; delegated children
+  // stay owned by their parent session's Analytics/Tasks panel and still open in place
+  // when navigated to by URL.
+  const codeSessions = useMemo(
+    () => allCodeSessions.filter((item) => !item.parent_session_id?.trim()),
+    [allCodeSessions],
+  );
 
   const sessionId = routeSessionId.trim();
   const activeCodeSummary = useMemo(
-    () => (sessionId ? codeSessions.find((item) => item.id === sessionId) : undefined),
-    [codeSessions, sessionId],
+    () => (sessionId ? allCodeSessions.find((item) => item.id === sessionId) : undefined),
+    [allCodeSessions, sessionId],
   );
 
-  // Remember the active Code thread per connection so Agent <-> Code switches resume in place.
+  // Remember the active direct Code thread per connection so Agent <-> Code switches resume in place.
+  const liveSessionParentId = useLiveStore((state) =>
+    sessionId ? state.entities.sessions[sessionId]?.parent_session_id : undefined,
+  );
+  const activeCodeIsDelegated = Boolean(
+    activeCodeSummary?.parent_session_id?.trim() || liveSessionParentId?.trim(),
+  );
+  const activeCodeKnownDirect = Boolean(
+    activeCodeSummary && !activeCodeSummary.parent_session_id?.trim(),
+  );
   useEffect(() => {
-    if (sessionId) {
+    if (sessionId && activeCodeKnownDirect && !activeCodeIsDelegated) {
       rememberLastCodeSessionId(scope, sessionId);
     }
-  }, [scope, sessionId]);
+  }, [activeCodeIsDelegated, activeCodeKnownDirect, scope, sessionId]);
 
   const [newThreadDialog, setNewThreadDialog] = useState<{
     open: boolean;

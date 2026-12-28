@@ -133,6 +133,7 @@ export function sessionExternalAgentMeta(
   metadata: Record<string, unknown> | null | undefined,
 ): {
   id: string;
+  plugin_id?: string;
   protocol?: string;
   plugin_ref?: string;
   worktree_path?: string;
@@ -152,6 +153,10 @@ export function sessionExternalAgentMeta(
   const pending = record.pending_rewind;
   return {
     id: record.id.trim(),
+    plugin_id:
+      typeof record.plugin_id === 'string' && record.plugin_id.trim()
+        ? record.plugin_id.trim()
+        : undefined,
     protocol: typeof record.protocol === 'string' ? record.protocol : undefined,
     plugin_ref: typeof record.plugin_ref === 'string' ? record.plugin_ref : undefined,
     worktree_path: typeof record.worktree_path === 'string' ? record.worktree_path : undefined,
@@ -179,21 +184,23 @@ export function sessionExternalAgentMeta(
   };
 }
 
+export function isClioCoder(
+  agent: { id: string; plugin_id?: string; protocol?: string } | null | undefined,
+): boolean {
+  if (!agent) return false;
+  const id = agent.id.trim().toLowerCase();
+  if (id !== 'clio-coder') return false;
+  const protocol = (agent.protocol ?? '').trim().toLowerCase();
+  if (protocol && protocol !== 'acp') return false;
+  const pluginId = agent.plugin_id?.trim().toLowerCase();
+  if (pluginId && pluginId !== 'coding') return false;
+  return true;
+}
+
 export function isCodeExternalAgentSession(
   metadata: Record<string, unknown> | null | undefined,
 ): boolean {
-  const meta = sessionExternalAgentMeta(metadata);
-  if (!meta) return false;
-  const protocol = (meta.protocol ?? '').trim().toLowerCase();
-  const id = meta.id.trim().toLowerCase();
-  return (
-    protocol === 'acp' ||
-    id === 'clio-coder' ||
-    id === 'clio_coder' ||
-    id === 'coder' ||
-    id.endsWith(':clio-coder') ||
-    id.endsWith('/clio-coder')
-  );
+  return isClioCoder(sessionExternalAgentMeta(metadata));
 }
 
 export class ExternalAgentRequestError extends Error {
@@ -353,10 +360,6 @@ export function selectExternalAgentsForSurface(
   const available = matched.filter((entry) => entry.availability.available);
   const unavailable = matched.filter((entry) => !entry.availability.available);
   return [...available, ...unavailable];
-}
-
-export function isClioCoder(agent: { id: string; protocol?: string } | null): boolean {
-  return agent?.id === 'clio-coder' && agent.protocol === 'acp';
 }
 
 export function selectCodeExternalAgents(
