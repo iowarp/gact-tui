@@ -116,6 +116,7 @@ export function useWorkspaceData({
   const scope = connectionScope(settings);
   const entities = useLiveEntities();
   const mergeSnapshots = useLiveStore((state) => state.mergeSnapshots);
+  const addSnapshots = useLiveStore((state) => state.addSnapshots);
   const { capabilities, modelConfiguration } = useWorkspaceCapabilities();
   const activeTargetKey = sessionId ? `${scope}\0${sessionId}` : '';
   const activeTargetRef = useRef(activeTargetKey);
@@ -710,10 +711,18 @@ export function useWorkspaceData({
     const registryArtifacts = activeSessionArtifacts
       ? sessionArtifactVersionEntities(activeSessionArtifacts, sessionId)
       : [];
-    mergeSnapshots({
-      artifacts: recordById([...(activeTranscriptData?.artifacts ?? []), ...registryArtifacts]),
-    });
-  }, [activeSessionArtifacts, activeTranscriptData, mergeSnapshots, sessionId]);
+    const artifacts = recordById([
+      ...(activeTranscriptData?.artifacts ?? []),
+      ...registryArtifacts,
+    ]);
+    if (!activeSessionArtifacts && activeTranscriptData?.next_cursor) {
+      // Paginated transcript tail before authoritative active sessionArtifacts arrives:
+      // extend without pruning retained older-page artifacts.
+      addSnapshots({ artifacts });
+      return;
+    }
+    mergeSnapshots({ artifacts }, sessionId ? { sessionId } : undefined);
+  }, [activeSessionArtifacts, activeTranscriptData, addSnapshots, mergeSnapshots, sessionId]);
 
   const sessionCandidate = streamSession;
   const session =
