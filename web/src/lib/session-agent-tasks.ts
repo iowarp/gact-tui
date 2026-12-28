@@ -5,19 +5,12 @@ import {
   type RunState,
   type SubagentRun,
 } from '@clio/core/v3';
+import { settledTaskStatus } from '@/components/clio/flow-run-presentation';
 import { taskFlow } from '@/components/clio/task-flow-state';
-
-const ACTIVE_PROCESS_STATES = new Set([
-  'queued',
-  'running',
-  'pending',
-  'waiting_permission',
-  'waiting_user',
-]);
 
 /**
  * Classify whether an `AsyncProcess` record authoritatively has a CLIO flow,
- * authoritatively has no flow, or is still ambiguous (in-flight without flow metadata).
+ * authoritatively has no flow, or is still ambiguous (non-terminal without flow metadata).
  */
 export function classifyProcessFlow(
   task: Pick<AsyncProcess, 'flow' | 'live_state' | 'status' | 'task_kind'> | undefined,
@@ -25,8 +18,14 @@ export function classifyProcessFlow(
   if (!task) return 'ambiguous';
   if (taskFlow(task)) return 'flow';
   if (task.flow?.id === 'react') return 'non-flow';
-  const rawState = task.live_state || task.status;
-  if (rawState && !ACTIVE_PROCESS_STATES.has(rawState)) return 'non-flow';
+  if (
+    settledTaskStatus({
+      live_state: task.live_state ?? '',
+      status: task.status ?? '',
+    })
+  ) {
+    return 'non-flow';
+  }
   return 'ambiguous';
 }
 
@@ -95,7 +94,13 @@ export function mergeSessionSubagents(
     const fromLive = liveById.get(id);
     const flowClass = classifyProcessFlow(task);
     const hasFlow =
-      flowClass === 'flow' ? true : flowClass === 'non-flow' ? false : fromLive?.has_flow;
+      flowClass === 'flow'
+        ? true
+        : flowClass === 'non-flow'
+          ? false
+          : fromLive?.has_flow === true
+            ? true
+            : undefined;
     return {
       ...fromLive,
       id,
