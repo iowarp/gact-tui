@@ -92,17 +92,18 @@ export function mergeSessionSubagents(
   const merged = tasks.map((task) => {
     const id = task.handle ?? task.handle_id ?? task.id;
     const fromLive = liveById.get(id);
+    const { has_flow: liveHasFlow, ...fromLiveRest } = fromLive ?? {};
     const flowClass = classifyProcessFlow(task);
     const hasFlow =
       flowClass === 'flow'
         ? true
         : flowClass === 'non-flow'
           ? false
-          : fromLive?.has_flow === true
+          : liveHasFlow === true
             ? true
             : undefined;
     return {
-      ...fromLive,
+      ...fromLiveRest,
       id,
       session_id: task.parent_session_id ?? task.owner_session_id ?? '',
       child_session_id: task.child_session_id ?? task.owner_session_id,
