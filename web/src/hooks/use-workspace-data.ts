@@ -117,6 +117,7 @@ export function useWorkspaceData({
   const entities = useLiveEntities();
   const mergeSnapshots = useLiveStore((state) => state.mergeSnapshots);
   const addSnapshots = useLiveStore((state) => state.addSnapshots);
+  const clearSessionArtifacts = useLiveStore((state) => state.clearSessionArtifacts);
   const { capabilities, modelConfiguration } = useWorkspaceCapabilities();
   const activeTargetKey = sessionId ? `${scope}\0${sessionId}` : '';
   const activeTargetRef = useRef(activeTargetKey);
@@ -402,7 +403,15 @@ export function useWorkspaceData({
         );
       } catch (error) {
         if (error instanceof SessionArtifactsScopeError) {
-          queryClient.setQueryData(sessionArtifactsKey, undefined);
+          // TanStack Query's `setQueryData(key, undefined)` is a no-op; clear the
+          // cached entry's `data` directly and evict session artifacts from the
+          // live store so stale pre-rewind outputs cannot survive a failed refetch
+          // while still surfacing `SessionArtifactsScopeError`.
+          queryClient
+            .getQueryCache()
+            .find({ queryKey: sessionArtifactsKey, exact: true })
+            ?.setState({ data: undefined, dataUpdatedAt: 0 });
+          if (sessionId) clearSessionArtifacts(sessionId);
         }
         throw error;
       }
@@ -411,8 +420,12 @@ export function useWorkspaceData({
     retry: (failures, error) =>
       error instanceof SessionArtifactsScopeError ? false : retryRead(failures, error),
   });
+  const hasArtifactScopeMismatchError =
+    sessionArtifacts.error instanceof SessionArtifactsScopeError;
   const activeSessionArtifacts =
-    sessionArtifacts.data?.scope === 'active' ? sessionArtifacts.data : undefined;
+    !hasArtifactScopeMismatchError && sessionArtifacts.data?.scope === 'active'
+      ? sessionArtifacts.data
+      : undefined;
   const streamSession =
     entities.sessions[sessionId] ?? sessions.data?.find((item) => item.id === sessionId);
   const sessionStreamSupported = workspaceRouteState.canOpenSessionStream(
@@ -705,6 +718,10 @@ export function useWorkspaceData({
     }
   }, [activeTranscriptData, scope, sessionId, transcript.isPlaceholderData]);
   useEffect(() => {
+    if (hasArtifactScopeMismatchError) {
+      if (sessionId) clearSessionArtifacts(sessionId);
+      return;
+    }
     if (!activeSessionArtifacts && !activeTranscriptData) return;
     // Live turns may announce older versions before a transcript refetch. Retain
     // every registered version, not just the head, so those links stay usable.
@@ -715,14 +732,26 @@ export function useWorkspaceData({
       ...(activeTranscriptData?.artifacts ?? []),
       ...registryArtifacts,
     ]);
-    if (!activeSessionArtifacts && activeTranscriptData?.next_cursor) {
-      // Paginated transcript tail before authoritative active sessionArtifacts arrives:
-      // extend without pruning retained older-page artifacts.
+    const isTruncatedListing = Boolean(activeSessionArtifacts?.truncated);
+    const isPaginatedTranscriptOnly =
+      !activeSessionArtifacts && Boolean(activeTranscriptData?.next_cursor);
+    if (isTruncatedListing || isPaginatedTranscriptOnly) {
+      // Truncated active listing (page cap or cursor cycle) or paginated transcript
+      // tail before authoritative active sessionArtifacts arrives: extend without
+      // pruning older retained artifacts.
       addSnapshots({ artifacts });
       return;
     }
     mergeSnapshots({ artifacts }, sessionId ? { sessionId } : undefined);
-  }, [activeSessionArtifacts, activeTranscriptData, addSnapshots, mergeSnapshots, sessionId]);
+  }, [
+    activeSessionArtifacts,
+    activeTranscriptData,
+    addSnapshots,
+    clearSessionArtifacts,
+    hasArtifactScopeMismatchError,
+    mergeSnapshots,
+    sessionId,
+  ]);
 
   const sessionCandidate = streamSession;
   const session =
@@ -839,10 +868,14 @@ export function useWorkspaceData({
     [entities.artifacts, sessionId],
   );
   const artifacts = useMemo(
-    () => sessionArtifactEntities(activeSessionArtifacts, transcriptArtifacts, sessionId),
-    [activeSessionArtifacts, sessionId, transcriptArtifacts],
+    () =>
+      hasArtifactScopeMismatchError
+        ? []
+        : sessionArtifactEntities(activeSessionArtifacts, transcriptArtifacts, sessionId),
+    [activeSessionArtifacts, hasArtifactScopeMismatchError, sessionId, transcriptArtifacts],
   );
   const artifactEvidence = useMemo(() => {
+    if (hasArtifactScopeMismatchError) return [];
     const retained = activeSessionArtifacts
       ? sessionArtifactVersionEntities(activeSessionArtifacts, sessionId)
       : [];
@@ -851,7 +884,7 @@ export function useWorkspaceData({
         [...transcriptArtifacts, ...retained].map((artifact) => [artifact.id, artifact]),
       ).values(),
     ];
-  }, [activeSessionArtifacts, sessionId, transcriptArtifacts]);
+  }, [activeSessionArtifacts, hasArtifactScopeMismatchError, sessionId, transcriptArtifacts]);
   const liveSubagents = useMemo(
     () => Object.values(entities.subagents).filter((subagent) => subagent.session_id === sessionId),
     [entities.subagents, sessionId],

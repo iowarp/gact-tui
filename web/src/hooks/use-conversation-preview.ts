@@ -32,7 +32,13 @@ export function useConversationPreview(sessionId: string) {
         return await repository.sessionArtifacts(sessionId, signal, { scope: 'active' });
       } catch (error) {
         if (error instanceof SessionArtifactsScopeError) {
-          queryClient.setQueryData(artifactsKey, undefined);
+          // TanStack Query's `setQueryData(key, undefined)` is a no-op; clear the
+          // cached entry's `data` directly so stale pre-rewind outputs cannot
+          // survive a failed refetch while still surfacing the scope error.
+          queryClient
+            .getQueryCache()
+            .find({ queryKey: artifactsKey, exact: true })
+            ?.setState({ data: undefined, dataUpdatedAt: 0 });
         }
         throw error;
       }
@@ -42,7 +48,9 @@ export function useConversationPreview(sessionId: string) {
       error instanceof SessionArtifactsScopeError ? false : retryRead(failures, error),
     staleTime: 5000,
   });
-  const activeArtifacts = artifacts.data?.scope === 'active' ? artifacts.data : undefined;
+  const hasScopeMismatchError = artifacts.error instanceof SessionArtifactsScopeError;
+  const activeArtifacts =
+    !hasScopeMismatchError && artifacts.data?.scope === 'active' ? artifacts.data : undefined;
   return {
     messages: transcript.data?.messages ?? [],
     /** Older messages exist before these. */

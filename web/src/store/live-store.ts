@@ -119,6 +119,11 @@ interface LiveStore {
    * `message.deleted` / `session.undo` / `session.rewind` events.
    */
   removeSessionMessages: (sessionId: string, messageIds: readonly string[]) => void;
+  /**
+   * Evict all cached artifacts (and their revision/cursor entries) for `sessionId`
+   * without touching messages, tools, tasks, subagents, surfaces, or other sessions.
+   */
+  clearSessionArtifacts: (sessionId: string) => void;
   dropSessionData: (sessionId: string) => void;
   reset: () => void;
 }
@@ -1427,6 +1432,36 @@ export const useLiveStore = create<LiveStore>((set) => ({
       return next === state.entities
         ? { sessionTranscriptReconcileVersions: nextVersions }
         : { entities: next, sessionTranscriptReconcileVersions: nextVersions };
+    }),
+  clearSessionArtifacts: (sessionId) =>
+    set((state) => {
+      if (!sessionId) return state;
+      let changed = false;
+      const nextArtifacts: EntityState['artifacts'] = {};
+      const removedIds = new Set<string>();
+      for (const [id, artifact] of Object.entries(state.entities.artifacts)) {
+        if (artifact.session_id === sessionId) {
+          removedIds.add(id);
+          changed = true;
+        } else {
+          nextArtifacts[id] = artifact;
+        }
+      }
+      if (!changed) return state;
+      const nextRevisions = { ...state.entities.revisions };
+      const nextArtifactCursors = { ...state.entities.artifact_cursors };
+      for (const id of removedIds) {
+        delete nextRevisions[id];
+        delete nextArtifactCursors[id];
+      }
+      return {
+        entities: {
+          ...state.entities,
+          artifacts: nextArtifacts,
+          revisions: nextRevisions,
+          artifact_cursors: nextArtifactCursors,
+        },
+      };
     }),
   dropSessionData: (sessionId) =>
     set((state) => {
