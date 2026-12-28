@@ -100,6 +100,8 @@ export function withoutSessionsData(
     sessionIds,
   );
   next.cleared_session_cursors = withoutKeys(entities.cleared_session_cursors, sessionIds);
+  next.rollback_session_cursors = withoutKeys(entities.rollback_session_cursors, sessionIds);
+  next.artifact_cursors = withoutKeys(entities.artifact_cursors, removed);
   next.reconciled_session_cursors = withoutKeys(entities.reconciled_session_cursors, sessionIds);
   next.session_cursors = withoutKeys(entities.session_cursors, sessionIds);
   if (

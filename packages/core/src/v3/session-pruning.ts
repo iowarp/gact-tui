@@ -1,3 +1,4 @@
+import type { Artifact } from './artifact-domain.js';
 import type { EntityState } from './domain.js';
 
 const WINDOW_PRUNED_MAPS = [
@@ -7,6 +8,32 @@ const WINDOW_PRUNED_MAPS = [
   'surfaces',
   'a2ui_action_lifecycles',
 ] as const;
+
+export function artifactProducerString(
+  artifact: Pick<Artifact, 'producer'>,
+  field: 'message_id' | 'tool_call_id' | 'call_id' | 'session_id',
+): string | undefined {
+  const value = artifact.producer?.[field];
+  return typeof value === 'string' && value.length > 0 ? value : undefined;
+}
+
+export function isArtifactOwnedByMessages(
+  artifact: Pick<Artifact, 'id' | 'producer'>,
+  messageIds: ReadonlySet<string>,
+  ownedEntityIds: ReadonlySet<string>,
+  childSessionIds: ReadonlySet<string>,
+): boolean {
+  if (ownedEntityIds.has(artifact.id)) return true;
+  const producerMessageId = artifactProducerString(artifact, 'message_id');
+  if (producerMessageId !== undefined && messageIds.has(producerMessageId)) return true;
+  const producerToolCallId = artifactProducerString(artifact, 'tool_call_id');
+  if (producerToolCallId !== undefined && ownedEntityIds.has(producerToolCallId)) return true;
+  const producerCallId = artifactProducerString(artifact, 'call_id');
+  if (producerCallId !== undefined && ownedEntityIds.has(producerCallId)) return true;
+  const producerSessionId = artifactProducerString(artifact, 'session_id');
+  if (producerSessionId !== undefined && childSessionIds.has(producerSessionId)) return true;
+  return false;
+}
 
 const ACTIVE_ENTITY_STATES = new Set([
   'running',
@@ -98,16 +125,22 @@ export function pruneSessionTranscriptWindow(
   entities: EntityState,
   sessionId: string,
   keepMessageIds: ReadonlySet<string>,
-  options?: { removeOwnedEntities?: boolean; removedMessageIds?: ReadonlySet<string> },
+  options?: {
+    removeOwnedEntities?: boolean;
+    removedMessageIds?: ReadonlySet<string>;
+    rollbackCursor?: number | null;
+  },
 ): EntityState {
   const removeOwnedEntities = options?.removeOwnedEntities ?? false;
   const removed = new Set<string>(options?.removedMessageIds);
   const ownedByRemoved = new Set<string>();
   const keptMessages: EntityState['messages'] = {};
+  let messagesRemovedCount = 0;
 
   for (const [id, message] of Object.entries(entities.messages)) {
     if (message.session_id === sessionId && !keepMessageIds.has(id)) {
       removed.add(id);
+      messagesRemovedCount += 1;
       if (removeOwnedEntities) {
         for (const block of message.blocks) {
           for (const [key, value] of Object.entries(block)) {
@@ -132,7 +165,7 @@ export function pruneSessionTranscriptWindow(
   }
   // A surface no evicted message owns is not part of any transcript page, so no
   // page refetch could bring it back: it stays with the conversation.
-  const invalidatedSurfaceRevisions = new Set<string>();
+  const invalidatedRevisions = new Set<string>();
   for (const surface of Object.values(entities.surfaces)) {
     const explicitlyOwnedByRemoved =
       (surface.message_id !== undefined && removed.has(surface.message_id)) ||
@@ -143,16 +176,66 @@ export function pruneSessionTranscriptWindow(
       // surfaces of this session so the post-rewind REST transcript refetch can
       // replace pre-rewind wire records instead of being skipped by mergeEntityMap.
       if (removeOwnedEntities && surface.session_id === sessionId) {
-        invalidatedSurfaceRevisions.add(surface.id);
+        invalidatedRevisions.add(surface.id);
       }
     } else if (removeOwnedEntities && surface.session_id === sessionId) {
       ownedByRemoved.add(surface.id);
       if (referenced.has(surface.id)) {
-        invalidatedSurfaceRevisions.add(surface.id);
+        invalidatedRevisions.add(surface.id);
       }
     }
   }
 
+  // Track child sessions owned exclusively by removed subagent delegations so
+  // explicit rollback evicts delegated child artifacts without affecting
+  // retained turns or unrelated sessions.
+  const removedChildSessionIds = new Set<string>();
+  if (removeOwnedEntities) {
+    const keptChildSessionIds = new Set<string>();
+    for (const subagent of Object.values(entities.subagents)) {
+      if (subagent.session_id !== sessionId || !subagent.child_session_id) continue;
+      if (!ownedByRemoved.has(subagent.id) || referenced.has(subagent.id)) {
+        keptChildSessionIds.add(subagent.child_session_id);
+      }
+    }
+    for (const subagent of Object.values(entities.subagents)) {
+      if (subagent.session_id !== sessionId || !subagent.child_session_id) continue;
+      if (
+        ownedByRemoved.has(subagent.id) &&
+        !referenced.has(subagent.id) &&
+        !keptChildSessionIds.has(subagent.child_session_id)
+      ) {
+        removedChildSessionIds.add(subagent.child_session_id);
+      }
+    }
+  }
+
+  // When explicit rollback runs after the SSE rollback frame has already
+  // deleted these messages (so none were still present locally), constrain
+  // artifact invalidation to the recorded rollback cursor so concurrent
+  // post-rollback replacement artifacts retain stream ownership.
+  let artifactInvalidationFloor: number | null =
+    options?.rollbackCursor !== undefined ? options.rollbackCursor : null;
+  if (removeOwnedEntities && artifactInvalidationFloor === null && messagesRemovedCount === 0) {
+    let maxDeletedCursor: number | null = null;
+    for (const id of removed) {
+      const deletedCursor =
+        entities.deleted_message_cursors?.[sessionMessageCursorKey(sessionId, id)];
+      if (deletedCursor !== undefined && (maxDeletedCursor === null || deletedCursor > maxDeletedCursor)) {
+        maxDeletedCursor = deletedCursor;
+      }
+    }
+    const recordedRollback = entities.rollback_session_cursors?.[sessionId];
+    if (
+      recordedRollback !== undefined &&
+      (maxDeletedCursor === null || recordedRollback > maxDeletedCursor)
+    ) {
+      maxDeletedCursor = recordedRollback;
+    }
+    artifactInvalidationFloor = maxDeletedCursor;
+  }
+
+  let anyEntityChanged = messagesRemovedCount > 0;
   const next: EntityState = { ...entities, messages: keptMessages };
   for (const map of WINDOW_PRUNED_MAPS) {
     const rows = Reflect.get(entities, map) as Record<string, unknown> | undefined;
@@ -180,14 +263,81 @@ export function pruneSessionTranscriptWindow(
       }
       kept[id] = value;
     }
-    if (mapChanged) Reflect.set(next, map, kept);
+    if (mapChanged) {
+      Reflect.set(next, map, kept);
+      anyEntityChanged = true;
+    }
   }
 
-  next.revisions = Object.fromEntries(
-    Object.entries(entities.revisions).filter(
-      ([id]) => !removed.has(id) && !invalidatedSurfaceRevisions.has(id),
-    ),
-  );
+  // Artifacts are session-wide (including older transcript pages and delegated
+  // child outputs): pagination never evicts them. Explicit rollback evicts only
+  // artifacts provably owned by removed messages/subagents, and clears stale
+  // pre-rollback stream-ownership revisions on surviving unlinked artifacts of
+  // `sessionId` so the follow-up authoritative active listing reconciles them
+  // without dropping retained older-page outputs or concurrent replacements.
+  if (removeOwnedEntities) {
+    let artifactsChanged = false;
+    const keptArtifacts: EntityState['artifacts'] = {};
+    for (const [id, artifact] of Object.entries(entities.artifacts)) {
+      if (artifact.session_id !== sessionId) {
+        keptArtifacts[id] = artifact;
+        continue;
+      }
+      const artifactCursor = entities.artifact_cursors?.[id];
+      const strictlyPostRollback =
+        artifactInvalidationFloor !== null &&
+        artifactCursor !== undefined &&
+        artifactCursor > artifactInvalidationFloor;
+      if (
+        !strictlyPostRollback &&
+        !referenced.has(id) &&
+        isArtifactOwnedByMessages(artifact, removed, ownedByRemoved, removedChildSessionIds)
+      ) {
+        removed.add(id);
+        artifactsChanged = true;
+        continue;
+      }
+      keptArtifacts[id] = artifact;
+      if (!strictlyPostRollback && !referenced.has(id) && id in entities.revisions) {
+        invalidatedRevisions.add(id);
+      }
+    }
+    if (artifactsChanged) {
+      next.artifacts = keptArtifacts;
+      anyEntityChanged = true;
+    }
+  }
+
+  const nextRevisions: Record<string, number> = {};
+  let revisionsChanged = false;
+  for (const [id, revision] of Object.entries(entities.revisions)) {
+    if (removed.has(id) || invalidatedRevisions.has(id)) {
+      revisionsChanged = true;
+      continue;
+    }
+    nextRevisions[id] = revision;
+  }
+  if (revisionsChanged) {
+    next.revisions = nextRevisions;
+    anyEntityChanged = true;
+  }
+
+  if (entities.artifact_cursors) {
+    const nextArtifactCursors: Record<string, number> = {};
+    let artifactCursorsChanged = false;
+    for (const [id, cursor] of Object.entries(entities.artifact_cursors)) {
+      if (removed.has(id)) {
+        artifactCursorsChanged = true;
+        continue;
+      }
+      nextArtifactCursors[id] = cursor;
+    }
+    if (artifactCursorsChanged) {
+      next.artifact_cursors = nextArtifactCursors;
+      anyEntityChanged = true;
+    }
+  }
+
   if (entities.message_snapshot_cursors) {
     const nextSnapshotCursors: Record<string, number> = {};
     let snapshotChanged = false;
@@ -199,20 +349,24 @@ export function pruneSessionTranscriptWindow(
       }
       nextSnapshotCursors[key] = value;
     }
-    if (snapshotChanged) next.message_snapshot_cursors = nextSnapshotCursors;
+    if (snapshotChanged) {
+      next.message_snapshot_cursors = nextSnapshotCursors;
+      anyEntityChanged = true;
+    }
   }
-  return next;
+  return anyEntityChanged ? next : entities;
 }
 
 /**
  * Explicitly remove `messageIds` belonging to `sessionId` together with any
- * session-scoped tool/task/subagent/surface entities owned only by them.
+ * session-scoped tool/task/subagent/surface/artifact entities owned only by them.
  * Messages belonging to other sessions or branches reusing an id are untouched.
  */
 export function removeSessionMessagesFromState(
   entities: EntityState,
   sessionId: string,
   messageIds: readonly string[],
+  options?: { rollbackCursor?: number | null },
 ): EntityState {
   if (messageIds.length === 0) return entities;
   const deleted = new Set(messageIds);
@@ -224,5 +378,6 @@ export function removeSessionMessagesFromState(
   return pruneSessionTranscriptWindow(entities, sessionId, keep, {
     removeOwnedEntities: true,
     removedMessageIds: deleted,
+    rollbackCursor: options?.rollbackCursor,
   });
 }
