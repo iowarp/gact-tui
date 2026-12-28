@@ -1,7 +1,7 @@
 import type { WorkbenchTab } from './workbench-shared';
 import type { WorkbenchListView, WorkbenchTabListView } from './workbench-strip';
 import { workbenchTabIcons } from './workbench-tab-icons';
-import { isCodeWorktreeWorkspaceId } from './code/code-api';
+import { codeSessionIdFromWorktreeWorkspaceId } from './code/code-api';
 import { t } from '@lingui/core/macro';
 
 export const workTab: WorkbenchTab = { id: 'work', kind: 'work', label: t`Work` };
@@ -118,9 +118,7 @@ export function saveWorkbenchState(workspaceId: string, state: RestoredWorkbench
  * Activity appears when its strip icon is chosen rather than by default. */
 export function restoredWorkbenchState(workspaceId: string): RestoredWorkbench {
   const first = listTab('files');
-  const codeSessionId = isCodeWorktreeWorkspaceId(workspaceId)
-    ? workspaceId.slice('session:'.length)
-    : undefined;
+  const codeSessionId = codeSessionIdFromWorktreeWorkspaceId(workspaceId);
   const fresh: RestoredWorkbench = codeSessionId
     ? {
         tabs: [first, changesTab(codeSessionId)],
@@ -140,6 +138,9 @@ export function restoredWorkbenchState(workspaceId: string): RestoredWorkbench {
       for (const raw of record.tabs) {
         const candidate = migratedTab(raw);
         if (!isWorkbenchTab(candidate) || isLegacyListTab(candidate)) continue;
+        // Code worktrees never restore persisted terminal tabs across reloads so a
+        // stale or parent-root cwd can never re-attach to a worktree session.
+        if (codeSessionId && candidate.kind === 'terminal') continue;
         if (tabs.some((tab) => tab.id === candidate.id)) continue;
         tabs.push(
           candidate.kind === 'knowledge'
