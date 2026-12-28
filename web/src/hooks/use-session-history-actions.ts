@@ -18,6 +18,7 @@ import {
   invalidateFlowRunsForHistoryRestore,
   knownParentSessionId,
 } from './use-flow-run';
+import { scienceLogQueryKey } from './use-science-log';
 import { useRepository } from './use-repository';
 import { plural, t, ph } from '@lingui/core/macro';
 
@@ -122,6 +123,9 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
         queryKey: queryKeys.sessionArtifacts(targetScope, targetSessionId),
       }),
       queryClient.invalidateQueries({
+        queryKey: scienceLogQueryKey(targetScope, targetSessionId),
+      }),
+      queryClient.invalidateQueries({
         queryKey: queryKeys.sessionContext(targetScope, targetSessionId),
       }),
     ]);
@@ -187,6 +191,9 @@ export function useSessionHistoryActions(sessionId: string, workspaceId: string)
         }),
         queryClient.invalidateQueries({
           queryKey: queryKeys.sessionArtifacts(targetScope, targetSessionId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: scienceLogQueryKey(targetScope, targetSessionId),
         }),
         queryClient.invalidateQueries({
           queryKey: queryKeys.sessionObservability(targetScope, targetSessionId),
