@@ -230,15 +230,20 @@ export function resolveArchiveSessionSurfaces(
       return (candidate as { surfaces: unknown[] }).surfaces;
     }
   }
-  const legacyUnscopedCapture = activeEntry !== undefined || unscopedEntry !== undefined;
-  if (legacyUnscopedCapture) {
-    return viewSurfaces ? [...viewSurfaces] : [];
+  const sessionEntry = snapshot.sessions?.[sessionId];
+  if (
+    sessionEntry &&
+    !Array.isArray(sessionEntry) &&
+    (sessionEntry as { scope?: unknown }).scope === 'active' &&
+    Array.isArray(sessionEntry.surfaces)
+  ) {
+    return sessionEntry.surfaces;
   }
-  if (viewSurfaces && viewSurfaces.length > 0) {
-    return [...viewSurfaces];
-  }
-  const sessionSurfaces = snapshotSessionSurfaces(snapshot, sessionId);
-  return sessionSurfaces.length > 0 ? sessionSurfaces : [...(viewSurfaces ?? [])];
+  // Without an explicit `scope: 'active'` capture, rely on the active-branch
+  // `export-review` view (including when it is explicitly `[]` because every
+  // widget was rewound/discarded), and fail closed when no active view is
+  // loaded rather than resurrecting raw durable `snapshot.sessions` rows.
+  return viewSurfaces !== undefined ? [...viewSurfaces] : [];
 }
 
 /** Check whether a table entry is a deferred piece pointer rather than inline data. */
