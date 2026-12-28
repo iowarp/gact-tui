@@ -49374,6 +49374,10 @@ msgstr "The local runtime is newer than the selected app release. Check for a ma
 msgid "The local runtime is unavailable. Restore the app and runtime to the same release."
 msgstr "The local runtime is unavailable. Restore the app and runtime to the same release."
 
+#: src/components/clio/study-report-banner.tsx
+msgid "The log changed after this was written"
+msgstr "The log changed after this was written"
+
 #. placeholder {0}: jobLogQuery.error.message
 #. placeholder {0}: log.error.message
 #. placeholder {0}: remoteJobLog.error.message

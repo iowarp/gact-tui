@@ -1,3 +1,5 @@
+import type { ScienceLog } from '@clio/core/v3';
+
 /**
  * Metadata carried on line 1 of a compiled study report (`studies/<study>/report.md`):
  * `<!-- clio-study-report: {"study": "...", "version": 1, "entries_at_write": 31, ...} -->`
@@ -8,6 +10,11 @@ export interface StudyReportHeader {
   entriesAtWrite?: number;
   lastEntryId?: string;
   writtenAt?: string;
+}
+
+export interface StudyReportStaleness {
+  /** Number of entries known to have been added since this report was written. */
+  newerEntries: number;
 }
 
 export interface ParsedStudyReport {
@@ -47,4 +54,33 @@ export function parseStudyReportHeader(content: string): ParsedStudyReport | und
   } catch {
     return undefined;
   }
+}
+
+/**
+ * Determine whether an opened study report is out of date against the session's
+ * live science log, or `undefined` when it is current or belongs to another study.
+ */
+export function studyReportStaleness(
+  meta: StudyReportHeader,
+  log: ScienceLog | undefined,
+): StudyReportStaleness | undefined {
+  if (!log?.in_study) return undefined;
+  if (meta.study && log.study && log.study !== meta.study) return undefined;
+
+  const report = log.report;
+  const matchingReport =
+    report &&
+    (meta.version === undefined || report.version == null || report.version === meta.version)
+      ? report
+      : undefined;
+  const serverOutOfDate = Boolean(matchingReport?.out_of_date);
+  const serverCount =
+    serverOutOfDate && matchingReport && matchingReport.newer_entries > 0
+      ? matchingReport.newer_entries
+      : 0;
+  const localCount =
+    meta.entriesAtWrite !== undefined ? Math.max(0, log.entries.length - meta.entriesAtWrite) : 0;
+  const newerEntries = Math.max(serverCount, localCount);
+  if (!serverOutOfDate && newerEntries <= 0) return undefined;
+  return { newerEntries };
 }
