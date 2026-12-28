@@ -105,6 +105,19 @@ function scienceLogProvesSession(scienceLog: unknown, sessionId: string): boolea
   return branches.some((branch) => record(branch)?.['session_id'] === sessionId);
 }
 
+function scienceLogMatchesRequest(
+  scienceLog: unknown,
+  requestedSessionId: string,
+  hadAlias: boolean,
+): boolean {
+  if (scienceLogProvesSession(scienceLog, requestedSessionId)) return true;
+  if (hadAlias) return false;
+  const payload = record(scienceLog);
+  if (!payload || payload['in_study'] === true) return false;
+  const payloadSessionId = payload['session_id'];
+  return payloadSessionId === undefined || payloadSessionId === null || payloadSessionId === '';
+}
+
 /** Read captured responses and query captured tables; never contacts a live service. */
 export class ArchiveTransport implements ClioTransport {
   /** Each embedded file is decoded once, on its first read. */
@@ -234,7 +247,16 @@ export class ArchiveTransport implements ClioTransport {
       aliasBroken = true;
       response = undefined;
     }
-    if (response && !response.same_as) return this.resolveResponse(request, response);
+    if (response && !response.same_as) {
+      if (hadAlias && SCIENCE_LOG_PATH.test(request.path) && !SCIENCE_LOG_KEY.test(key)) {
+        throw new TransportError(
+          'This content was not captured in the archive. See export coverage.',
+          404,
+          'archive_content_unavailable',
+        );
+      }
+      return this.resolveResponse(request, response, hadAlias);
+    }
 
     const scienceLog = await this.rootScienceLogFallback(request.path, {
       hadAlias,
@@ -293,6 +315,7 @@ export class ArchiveTransport implements ClioTransport {
   private async resolveResponse<T>(
     request: TransportRequest<T>,
     response: ArchiveRecordedResponse,
+    hadAlias = false,
   ): Promise<T> {
     if (response.error)
       throw new TransportError(
@@ -327,6 +350,17 @@ export class ArchiveTransport implements ClioTransport {
     }
     if (request.responseType === 'text' && value instanceof Uint8Array)
       value = new TextDecoder().decode(value);
+    const scienceLogMatch = request.path.match(SCIENCE_LOG_PATH);
+    if (scienceLogMatch) {
+      const requestedSessionId = decodeSessionId(scienceLogMatch[1]!);
+      if (!requestedSessionId || !scienceLogMatchesRequest(value, requestedSessionId, hadAlias)) {
+        throw new TransportError(
+          'This content was not captured in the archive. See export coverage.',
+          404,
+          'archive_content_unavailable',
+        );
+      }
+    }
     return request.decode(value);
   }
 
